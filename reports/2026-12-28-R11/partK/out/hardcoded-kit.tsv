@@ -1,0 +1,187 @@
+file	line	kit selector	category	selector	property	value
+apps/shared/appkit.js	36	KIT	size	.k-toast	left	calc(12px + var(--il, 0px))
+apps/shared/appkit.js	36	KIT	size	.k-toast	right	calc(12px + var(--ir, 0px))
+apps/shared/appkit.js	36	KIT	size	.k-toast	max-width	560px
+apps/shared/appkit.js	38	KIT	size	.k-toast	min-height	56px
+apps/shared/appkit.js	38	KIT	spacing	.k-toast	padding	4px 4px 4px 16px
+apps/shared/appkit.js	38	KIT	spacing	.k-toast	gap	0 4px
+apps/shared/appkit.js	39	KIT	shadow	.k-toast	box-shadow	0 8px 24px rgba(0,0,0,.5)
+apps/shared/appkit.js	40	KIT	type-size	.k-toast	font	500 15px/1.35 var(--k-font-body)
+apps/shared/appkit.js	42	KIT	spacing	.k-toast > span:first-child	padding	8px 0
+apps/shared/appkit.js	43	KIT	spacing	.k-toast button	padding	0 12px
+apps/shared/appkit.js	44	KIT	type-size	.k-toast button	font	600 15px/1.2 var(--k-font-body)
+apps/shared/appkit.js	53	KIT	spacing	.k-btn, button.k-btn	padding	0 20px
+apps/shared/appkit.js	53	KIT	type-size	.k-btn, button.k-btn	font	600 15px/1.2 var(--k-font-body)
+apps/shared/appkit.js	55	KIT	spacing	.k-btn, button.k-btn	padding-top	6px
+apps/shared/appkit.js	55	KIT	spacing	.k-btn, button.k-btn	padding-bottom	6px
+apps/shared/appkit.js	57	KIT	spacing	.k-btn, button.k-btn	padding-left	10px
+apps/shared/appkit.js	57	KIT	spacing	.k-btn, button.k-btn	padding-right	10px
+apps/shared/appkit.js	57	KIT	spacing	.k-btn.text	padding-left	8px
+apps/shared/appkit.js	57	KIT	spacing	.k-btn.text	padding-right	8px
+apps/shared/appkit.js	60	KIT	spacing	.k-btn.text	padding	0 12px
+apps/shared/appkit.js	62	KIT	size	.k-btn .k-svg	width	20px
+apps/shared/appkit.js	62	KIT	size	.k-btn .k-svg	height	20px
+apps/shared/appkit.js	64	KIT	type-size	.k-ibtn, button.k-ibtn	font	600 15px/1 var(--k-font-body)
+apps/shared/appkit.js	66	KIT	spacing	.k-ibtn.on, button.k-ibtn.on	padding	0 14px
+apps/shared/appkit.js	66	KIT	color	.k-ibtn.on, button.k-ibtn.on	color	#1a0703
+apps/shared/appkit.js	67	KIT	size	.k-ibtn .k-svg, .k-ibtn svg	width	20px
+apps/shared/appkit.js	67	KIT	size	.k-ibtn .k-svg, .k-ibtn svg	height	20px
+apps/shared/appkit.js	69	KIT	spacing	.k-fab, button.k-fab	padding	0 20px 0 16px
+apps/shared/appkit.js	69	KIT	type-size	.k-fab, button.k-fab	font	600 16px/1 var(--k-font-body)
+apps/shared/appkit.js	69	KIT	shadow	.k-fab, button.k-fab	box-shadow	0 6px 18px rgba(0,0,0,.45)
+apps/shared/appkit.js	70	KIT	size	.k-fab .k-svg, .k-fab svg	width	24px
+apps/shared/appkit.js	70	KIT	size	.k-fab .k-svg, .k-fab svg	height	24px
+apps/shared/appkit.js	78	KIT	shadow	.k-bar	box-shadow	0 6px 14px -6px rgba(0,0,0,.65)
+apps/shared/appkit.js	79	KIT	size	.k-bar-logo	width	36px
+apps/shared/appkit.js	79	KIT	size	.k-bar-logo	height	36px
+apps/shared/appkit.js	79	KIT	size	.k-bar-logo	border-radius	10px
+apps/shared/appkit.js	79	KIT	shadow	.k-bar-logo	box-shadow	0 1px 6px rgba(0,0,0,.5)
+apps/shared/appkit.js	83	KIT	type-size	.k-hbtn, button.k-hbtn	font	600 16px/1 var(--k-font-body)
+apps/shared/appkit.js	86	KIT	size	.k-hbtn .k-svg, .k-hbtn svg	width	24px
+apps/shared/appkit.js	86	KIT	size	.k-hbtn .k-svg, .k-hbtn svg	height	24px
+apps/shared/appkit.js	94	KIT	shadow	.k-nav	box-shadow	0 -6px 14px -6px rgba(0,0,0,.65)
+apps/shared/appkit.js	95	KIT	size	.k-nav-in	max-width	640px
+apps/shared/appkit.js	97	KIT	spacing	.k-nav .k-tab	padding	0 2px
+apps/shared/appkit.js	98	KIT	type-size	.k-nav .k-tab	font	600 12px/1.2 var(--k-font-body)
+apps/shared/appkit.js	99	KIT	size	.k-nav .k-tab .k-tab-ic	width	56px
+apps/shared/appkit.js	99	KIT	size	.k-nav .k-tab .k-tab-ic	height	32px
+apps/shared/appkit.js	99	KIT	type-size	.k-nav .k-tab .k-tab-ic	font-size	20px
+apps/shared/appkit.js	100	KIT	size	.k-nav .k-tab-ic .k-svg, .k-nav .k-tab-ic svg	width	24px
+apps/shared/appkit.js	100	KIT	size	.k-nav .k-tab-ic .k-svg, .k-nav .k-tab-ic svg	height	24px
+apps/shared/appkit.js	101	KIT	type-size	.k-nav .k-tab .k-tab-l	font-size	calc(12px * var(--k-navk, 1))
+apps/shared/appkit.js	105	KIT	size	.k-nav .k-badge	top	6px
+apps/shared/appkit.js	105	KIT	size	.k-nav .k-badge	left	calc(50% + 8px)
+apps/shared/appkit.js	105	KIT	size	.k-nav .k-badge	min-width	18px
+apps/shared/appkit.js	105	KIT	size	.k-nav .k-badge	height	18px
+apps/shared/appkit.js	105	KIT	spacing	.k-nav .k-badge	padding	0 5px
+apps/shared/appkit.js	105	KIT	size	.k-nav .k-badge	border-radius	9px
+apps/shared/appkit.js	106	KIT	color	.k-nav .k-badge	color	#1a0703
+apps/shared/appkit.js	106	KIT	type-size	.k-nav .k-badge	font	700 11px/18px var(--k-font-body)
+apps/shared/appkit.js	122	KIT	size	.k-row, button.k-row, div.k-row, li.k-row	min-height	64px
+apps/shared/appkit.js	129	KIT	size	.k-row-av, .k-row .k-row-av	width	40px
+apps/shared/appkit.js	129	KIT	size	.k-row-av, .k-row .k-row-av	height	40px
+apps/shared/appkit.js	129	KIT	size	.k-row-av, .k-row .k-row-av	border-radius	20px
+apps/shared/appkit.js	130	KIT	type-size	.k-row-av, .k-row .k-row-av	font-size	20px
+apps/shared/appkit.js	131	KIT	size	.k-row .k-row-av .k-svg, .k-row .k-row-av svg	width	22px
+apps/shared/appkit.js	131	KIT	size	.k-row .k-row-av .k-svg, .k-row .k-row-av svg	height	22px
+apps/shared/appkit.js	133	KIT	spacing	.k-row-main, .k-row .k-row-main, button.k-row-main	gap	2px
+apps/shared/appkit.js	135	KIT	size	.k-row .k-row-tap, button.k-row-tap	min-height	48px
+apps/shared/appkit.js	139	KIT	size	button.k-row-main	min-height	48px
+apps/shared/appkit.js	141	KIT	spacing	.k-row-t .k-sz	margin-left	6px
+apps/shared/appkit.js	147	KIT	size	.k-chev, .k-row .k-chev	width	24px
+apps/shared/appkit.js	147	KIT	size	.k-chev, .k-row .k-chev	height	24px
+apps/shared/appkit.js	147	KIT	spacing	.k-chev, .k-row .k-chev	margin	0 4px 0 auto
+apps/shared/appkit.js	147	KIT	type-size	.k-chev, .k-row .k-chev	font-size	20px
+apps/shared/appkit.js	148	KIT	size	.k-chev .k-svg, .k-chev svg	width	20px
+apps/shared/appkit.js	148	KIT	size	.k-chev .k-svg, .k-chev svg	height	20px
+apps/shared/appkit.js	149	KIT	size	.k-dot	width	8px
+apps/shared/appkit.js	149	KIT	size	.k-dot	height	8px
+apps/shared/appkit.js	149	KIT	spacing	.k-dot	margin	0 6px 1px 0
+apps/shared/appkit.js	151	KIT	size	.k-card, .k-row.k-card, button.k-row.k-card	min-height	72px
+apps/shared/appkit.js	152	KIT	size	.k-row.k-card .k-row-av, .k-card .k-row-tap .k-row-av	width	48px
+apps/shared/appkit.js	152	KIT	size	.k-row.k-card .k-row-av, .k-card .k-row-tap .k-row-av	height	48px
+apps/shared/appkit.js	152	KIT	type-size	.k-row.k-card .k-row-av, .k-card .k-row-tap .k-row-av	font-size	26px
+apps/shared/appkit.js	155	KIT	spacing	.k-chip, button.k-chip	gap	6px
+apps/shared/appkit.js	156	KIT	type-size	.k-chip, button.k-chip	font	600 15px/1.2 var(--k-font-body)
+apps/shared/appkit.js	159	KIT	spacing	.k-chip, button.k-chip	padding-top	6px
+apps/shared/appkit.js	159	KIT	spacing	.k-chip, button.k-chip	padding-bottom	6px
+apps/shared/appkit.js	163	KIT	size	.k-vh	width	1px
+apps/shared/appkit.js	163	KIT	size	.k-vh	height	1px
+apps/shared/appkit.js	174	KIT	size	.k-sheet, div.k-sheet	max-width	640px
+apps/shared/appkit.js	175	KIT	shadow	.k-sheet, div.k-sheet	box-shadow	0 -8px 24px rgba(0,0,0,.4)
+apps/shared/appkit.js	176	KIT	size	.k-sheet::before	width	32px
+apps/shared/appkit.js	176	KIT	size	.k-sheet::before	height	4px
+apps/shared/appkit.js	176	KIT	spacing	.k-sheet::before	margin	10px auto 2px
+apps/shared/appkit.js	176	KIT	size	.k-sheet::before	border-radius	2px
+apps/shared/appkit.js	180	KIT	size	.k-sheet-head, div.k-sheet-head	min-height	56px
+apps/shared/appkit.js	185	KIT	type-size	.k-x, button.k-x	font	400 22px/1 var(--k-font-body)
+apps/shared/appkit.js	186	KIT	size	.k-x .k-svg, .k-x svg	width	24px
+apps/shared/appkit.js	186	KIT	size	.k-x .k-svg, .k-x svg	height	24px
+apps/shared/appkit.js	199	KIT	size	.k-sheet, .k-full	max-width	560px
+apps/shared/appkit.js	200	KIT	size	.k-full	max-width	720px
+apps/shared/appkit.js	202	KIT	size	.k-full > .k-sheet-head	min-height	64px
+apps/shared/appkit.js	214	KIT	spacing	.k-stat, div.k-stat	gap	2px
+apps/shared/appkit.js	214	KIT	size	.k-stat, div.k-stat	min-height	72px
+apps/shared/appkit.js	216	KIT	type-size	.k-stat-n, .k-stat .k-stat-n	font	var(--k-display-weight, 600) 24px/1.15 var(--k-font-display)
+apps/shared/appkit.js	222	KIT	spacing	.k-view button, .k-view > button	gap	6px
+apps/shared/appkit.js	222	KIT	spacing	.k-view button, .k-view > button	padding	0 12px
+apps/shared/appkit.js	226	KIT	size	.k-view .k-svg	width	20px
+apps/shared/appkit.js	226	KIT	size	.k-view .k-svg	height	20px
+apps/shared/appkit.js	235	KIT	type-size	.k-pcard-ph	font-size	64px
+apps/shared/appkit.js	237	KIT	size	.k-pcard-bd	min-height	72px
+apps/shared/appkit.js	250	KIT	size	.k-stats.k-money .k-stat	min-height	88px
+apps/shared/appkit.js	252	KIT	type-size	.k-stats.k-money .k-stat-n	font-size	22px
+apps/shared/appkit.js	253	KIT	type-size	.k-stat-s	font	400 12px/1.3 var(--k-font-body)
+apps/shared/appkit.js	257	KIT	type-size	.k-chart-top	font	400 12px/1 var(--k-font-body)
+apps/shared/appkit.js	257	KIT	spacing	.k-chart-top	margin	0 0 6px
+apps/shared/appkit.js	257	KIT	size	.k-chart-top	min-height	12px
+apps/shared/appkit.js	258	KIT	spacing	.k-bars	gap	2px
+apps/shared/appkit.js	258	KIT	size	.k-bars	height	148px
+apps/shared/appkit.js	259	KIT	spacing	.k-bar-m, button.k-bar-m	gap	4px
+apps/shared/appkit.js	259	KIT	spacing	.k-bar-m, button.k-bar-m	padding	0 0 2px
+apps/shared/appkit.js	260	KIT	type-size	.k-bar-m, button.k-bar-m	font	600 11px/1 var(--k-font-body)
+apps/shared/appkit.js	263	KIT	spacing	.k-bar-pair	gap	2px
+apps/shared/appkit.js	263	KIT	size	.k-bar-pair	height	116px
+apps/shared/appkit.js	264	KIT	size	.k-bar-pair i	width	7px
+apps/shared/appkit.js	264	KIT	size	.k-bar-pair i	border-radius	3px 3px 0 0
+apps/shared/appkit.js	265	KIT	fallback	.k-bar-pair i + i	background	var(--k-spent, #a9b4ff)
+apps/shared/appkit.js	267	KIT	size	.k-legend i	width	10px
+apps/shared/appkit.js	267	KIT	size	.k-legend i	height	10px
+apps/shared/appkit.js	267	KIT	spacing	.k-legend i	margin-right	6px
+apps/shared/appkit.js	267	KIT	size	.k-legend i	border-radius	2px
+apps/shared/appkit.js	267	KIT	fallback	.k-legend span + span i	background	var(--k-spent, #a9b4ff)
+apps/shared/appkit.js	272	KIT	size	.k-bd-row.k-bd-h	min-height	40px
+apps/shared/appkit.js	289	KIT	size	.k-hero-ph, div.k-hero-ph, span.k-hero-ph	max-height	280px
+apps/shared/appkit.js	291	KIT	size	.k-hero-av, .k-hero .k-hero-av	width	64px
+apps/shared/appkit.js	291	KIT	size	.k-hero-av, .k-hero .k-hero-av	height	64px
+apps/shared/appkit.js	292	KIT	type-size	.k-hero-av, .k-hero .k-hero-av	font-size	36px
+apps/shared/appkit.js	294	KIT	size	.k-hero-av .k-svg	width	32px
+apps/shared/appkit.js	294	KIT	size	.k-hero-av .k-svg	height	32px
+apps/shared/appkit.js	295	KIT	spacing	.k-hero-main, .k-hero .k-hero-main	gap	2px
+apps/shared/appkit.js	296	KIT	type-size	.k-hero-t, .k-hero .k-hero-t, h1.k-hero-t, h2.k-hero-t	font	var(--k-display-weight, 600) 26px/1.2 var(--k-font-display)
+apps/shared/appkit.js	305	KIT	type-size	.k-pill, button.k-pill, .k-pills > button	font	600 15px/1.2 var(--k-font-body)
+apps/shared/appkit.js	309	KIT	size	.k-pill .k-svg, .k-pill svg	width	20px
+apps/shared/appkit.js	309	KIT	size	.k-pill .k-svg, .k-pill svg	height	20px
+apps/shared/appkit.js	315	KIT	type-size	.k-tabs > button, .k-tabs > [role="tab"]	font	600 15px/1.2 var(--k-font-body)
+apps/shared/appkit.js	318	KIT	size	.k-tabs > [aria-selected="true"]::after	height	3px
+apps/shared/appkit.js	318	KIT	size	.k-tabs > [aria-selected="true"]::after	border-radius	3px 3px 0 0
+apps/shared/appkit.js	321	KIT	spacing	.k-tile, div.k-tile	gap	2px
+apps/shared/appkit.js	321	KIT	size	.k-tile, div.k-tile	min-height	88px
+apps/shared/appkit.js	322	KIT	spacing	.k-tile-l, .k-tile .k-tile-l	gap	6px
+apps/shared/appkit.js	323	KIT	size	.k-tile-l .k-svg, .k-tile-l svg	width	16px
+apps/shared/appkit.js	323	KIT	size	.k-tile-l .k-svg, .k-tile-l svg	height	16px
+apps/shared/appkit.js	324	KIT	type-size	.k-tile-v, .k-tile .k-tile-v	font	var(--k-display-weight, 600) 20px/1.2 var(--k-font-display)
+apps/shared/appkit.js	327	KIT	spacing	.k-kv, div.k-kv, .k-group > .k-kv	gap	2px var(--k-sp3)
+apps/shared/appkit.js	339	KIT	size	.k-empty, div.k-empty	max-width	560px
+apps/shared/appkit.js	341	KIT	size	.k-empty-pic, .k-empty .k-empty-pic	width	72px
+apps/shared/appkit.js	341	KIT	size	.k-empty-pic, .k-empty .k-empty-pic	height	72px
+apps/shared/appkit.js	341	KIT	size	.k-empty-pic, .k-empty .k-empty-pic	border-radius	18px
+apps/shared/appkit.js	342	KIT	type-size	.k-empty-pic, .k-empty .k-empty-pic	font-size	40px
+apps/shared/appkit.js	344	KIT	size	.k-empty-pic .k-svg, .k-empty-pic svg	width	36px
+apps/shared/appkit.js	344	KIT	size	.k-empty-pic .k-svg, .k-empty-pic svg	height	36px
+apps/shared/appkit.js	345	KIT	shadow	.k-empty-pic.k-logo	box-shadow	0 8px 24px rgba(0,0,0,.5)
+apps/shared/appkit.js	347	KIT	type-size	.k-empty-p, .k-empty .k-empty-p, p.k-empty-p	font	400 15px/1.45 var(--k-font-body)
+apps/shared/appkit.js	348	KIT	size	.k-empty-acts, .k-empty .k-empty-acts	max-width	360px
+apps/shared/appkit.js	356	KIT	size	details.k-fsect > summary	min-height	56px
+apps/shared/appkit.js	358	KIT	size	details.k-fsect > summary::after	width	9px
+apps/shared/appkit.js	358	KIT	size	details.k-fsect > summary::after	height	9px
+apps/shared/appkit.js	358	KIT	spacing	details.k-fsect > summary::after	margin	0 8px 0 auto
+apps/shared/appkit.js	362	KIT	spacing	details.k-fsect > summary .k-fsect-sub, details.k-fsect > summary > * > span	margin-left	6px
+apps/shared/appkit.js	363	KIT	size	details.k-fsect > summary:focus-visible	border-radius	8px
+apps/shared/appkit.js	365	KIT	spacing	.k-btn.k-wrap, button.k-btn.k-wrap	padding-top	10px
+apps/shared/appkit.js	365	KIT	spacing	.k-btn.k-wrap, button.k-btn.k-wrap	padding-bottom	10px
+apps/shared/appkit.js	367	KIT	spacing	.k-prohero, button.k-prohero, .k-group > .k-prohero	gap	16px
+apps/shared/appkit.js	367	KIT	spacing	.k-prohero, button.k-prohero, .k-group > .k-prohero	padding	16px 12px 16px 16px
+apps/shared/appkit.js	367	KIT	size	.k-prohero, button.k-prohero, .k-group > .k-prohero	min-height	88px
+apps/shared/appkit.js	367	KIT	size	.k-prohero, button.k-prohero, .k-group > .k-prohero	border-radius	28px
+apps/shared/appkit.js	368	KIT	size	.k-prohero .k-row-av, .k-prohero .c	width	56px
+apps/shared/appkit.js	368	KIT	size	.k-prohero .k-row-av, .k-prohero .c	height	56px
+apps/shared/appkit.js	368	KIT	size	.k-prohero .k-row-av, .k-prohero .c	border-radius	16px
+apps/shared/appkit.js	368	KIT	color	.k-prohero .k-row-av, .k-prohero .c	background	#f2b14c
+apps/shared/appkit.js	368	KIT	color	.k-prohero .k-row-av, .k-prohero .c	color	#3a2400
+apps/shared/appkit.js	369	KIT	size	.k-prohero .k-row-av svg, .k-prohero .c svg	width	28px
+apps/shared/appkit.js	369	KIT	size	.k-prohero .k-row-av svg, .k-prohero .c svg	height	28px
+apps/shared/appkit.js	369	KIT	color	.k-prohero .k-row-av svg, .k-prohero .c svg	color	#3a2400
+apps/shared/appkit.js	371	KIT	spacing	.k-bi	margin-right	6px
+apps/shared/appkit.js	371	KIT	size	.k-bi .k-svg	width	20px
+apps/shared/appkit.js	371	KIT	size	.k-bi .k-svg	height	20px

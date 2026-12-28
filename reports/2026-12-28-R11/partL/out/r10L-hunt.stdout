@@ -1,0 +1,87 @@
+== 1. Edit Bin on a colony whose quarantine since is no date, then a Notes-only save
+quarantine {"since":"Dec 99","days":30}: quarOf null · quarBad "Dec 99"
+   popup "⚠️ Quarantine Since Dec 99 Isn't A Real Date: Fix It In Edit Bin" · Edit Bin: In Quarantine false · Quarantine Days box "30" · line "Quarantine was saved since Dec 99, which isn't a real date, so it is off. Tick In Quarantine to start it today."
+   Notes-only Save → "✅ Saved: Q Bin" · changed: notes "n0" → "n1"
+quarantine {"since":"sometime","days":30}: quarOf null · quarBad "sometime"
+   popup "⚠️ Quarantine Since \"sometime\" Isn't A Date: Fix It In Edit Bin" · Edit Bin: In Quarantine false · Quarantine Days box "30" · line "Quarantine was saved since sometime, which isn't a real date, so it is off. Tick In Quarantine to start it today."
+   Notes-only Save → "✅ Saved: Q Bin" · changed: notes "n0" → "n1"
+quarantine {"since":"12/19/26","days":30}: quarOf {"since":"2026-12-19","days":30,"end":"2027-01-18"} · quarBad ""
+   popup "🩺 Quarantine: Day 6 Of 30 · Clears Jan 18" · Edit Bin: In Quarantine true · Quarantine Days box "30" · line ""
+   Notes-only Save → "✅ Saved: Q Bin" · changed: notes "n0" → "n1"
+quarantine {"since":"2026-12-19T10:00:00","days":30}: quarOf {"since":"2026-12-19","days":30,"end":"2027-01-18"} · quarBad ""
+   popup "🩺 Quarantine: Day 6 Of 30 · Clears Jan 18" · Edit Bin: In Quarantine true · Quarantine Days box "30" · line ""
+   Notes-only Save → "✅ Saved: Q Bin" · changed: notes "n0" → "n1"
+
+== 2. R9 polish: Buyer Book Undated, Edit Bin schedule text
+Buyer Book people: [["Lee",3,119,2]]
+Buyer Book row: ""
+Edit Bin schedule lines: ["Misting: \"100000 days\" isn't read, so every 7 days (the default) is used.","Protein: \"0.4\" is read as every 1 day.","Calcium: \"1.5 weeks\" is read as every 11 days."]
+Edit Bin boxes: mist "100000 days" protein "0.4" calcium "1.5 weeks"
+
+== 3. Pet Sitter Sheet trip dates in the shapes careIso now reads
+trip "2026-12-22" → "2026-12-30": careIso ["2026-12-22","2026-12-30"] · sitterLoad from/to ["2026-12-22","2026-12-30"] · awayNow {"from":"2026-12-22","to":"2026-12-29","back":"2026-12-30"}
+trip "12/22/26" → "12/30/26": careIso ["2026-12-22","2026-12-30"] · sitterLoad from/to ["2026-12-22","2026-12-30"] · awayNow {"from":"2026-12-22","to":"2026-12-29","back":"2026-12-30"}
+trip "2026-12-22T10:00:00" → "2026-12-30T10:00:00": careIso ["2026-12-22","2026-12-30"] · sitterLoad from/to ["2026-12-22","2026-12-30"] · awayNow {"from":"2026-12-22","to":"2026-12-29","back":"2026-12-30"}
+trip "22 December 2026" → "30 December 2026": careIso ["2026-12-22","2026-12-30"] · sitterLoad from/to ["2026-12-22","2026-12-30"] · awayNow {"from":"2026-12-22","to":"2026-12-29","back":"2026-12-30"}
+trip "2026.12.22" → "2026.12.30": careIso ["2026-12-22","2026-12-30"] · sitterLoad from/to ["2026-12-22","2026-12-30"] · awayNow {"from":"2026-12-22","to":"2026-12-29","back":"2026-12-30"}
+trip "Dec 22nd, 2026" → "Dec 30th, 2026": careIso ["2026-12-22","2026-12-30"] · sitterLoad from/to ["2026-12-22","2026-12-30"] · awayNow {"from":"2026-12-22","to":"2026-12-29","back":"2026-12-30"}
+trip "12-22-2026" → "12-30-2026": careIso ["2026-12-22","2026-12-30"] · sitterLoad from/to ["",""] · awayNow null
+
+== 4. One date, three readers: careIso (Leaflitter), ARC.oldDate (shared), isoLog's date check
+"2026-12-19"                   careIso "2026-12-19"   badDate false oldDate "2026-12-19"   isoLog ok 2026-12-19
+"12/19/2026"                   careIso "2026-12-19"   badDate false oldDate "2026-12-19"   isoLog ok 2026-12-19
+"12/19/26"                     careIso "2026-12-19"   badDate false oldDate "2026-12-19"   isoLog ok 2026-12-19
+"12-19-26"                     careIso "2026-12-19"   badDate false oldDate ""             isoLog refused "Date Must Be A Date Like 2026-12-26"
+"12.19.2026"                   careIso "2026-12-19"   badDate false oldDate ""             isoLog refused "Date Must Be A Date Like 2026-12-26"
+"2026/12/19"                   careIso "2026-12-19"   badDate false oldDate "2026-12-19"   isoLog ok 2026-12-19
+"2026.12.19"                   careIso "2026-12-19"   badDate false oldDate "2026-12-19"   isoLog refused "Date Must Be A Date Like 2026-12-26"
+"2026-12-19T10:00:00"          careIso "2026-12-19"   badDate false oldDate "2026-12-19"   isoLog refused "Date Must Be A Date Like 2026-12-26"
+"2026-12-19 10:00"             careIso "2026-12-19"   badDate false oldDate "2026-12-19"   isoLog refused "Date Must Be A Date Like 2026-12-26"
+"2026-12-20T02:00:00Z"         careIso "2026-12-20"   badDate false oldDate "2026-12-20"   isoLog refused "Date Must Be A Date Like 2026-12-26"
+"2026-12-19T23:30:00-07:00"    careIso "2026-12-19"   badDate false oldDate "2026-12-19"   isoLog refused "Date Must Be A Date Like 2026-12-26"
+"2026-12-19T10:00:00.123Z"     careIso "2026-12-19"   badDate false oldDate "2026-12-19"   isoLog refused "Date Must Be A Date Like 2026-12-26"
+"19 December 2026"             careIso "2026-12-19"   badDate false oldDate "2026-12-19"   isoLog refused "Date Must Be A Date Like 2026-12-26"
+"19 Dec 2026"                  careIso "2026-12-19"   badDate false oldDate "2026-12-19"   isoLog refused "Date Must Be A Date Like 2026-12-26"
+"19 Dec, 2026"                 careIso "2026-12-19"   badDate false oldDate "2026-12-19"   isoLog refused "Date Must Be A Date Like 2026-12-26"
+"Dec 19th, 2026"               careIso "2026-12-19"   badDate false oldDate "2026-12-19"   isoLog refused "Date Must Be A Date Like 2026-12-26"
+"December 19, 2026"            careIso "2026-12-19"   badDate false oldDate "2026-12-19"   isoLog refused "Date Must Be A Date Like 2026-12-26"
+"Dec 19"                       careIso "2026-12-19"   badDate false oldDate ""             isoLog refused "Date Must Be A Date Like 2026-12-26"
+"Dec. 19"                      careIso "2026-12-19"   badDate false oldDate ""             isoLog refused "Date Must Be A Date Like 2026-12-26"
+"19 Sept 2026"                 careIso "2026-09-19"   badDate false oldDate "2026-09-19"   isoLog refused "Date Must Be A Date Like 2026-12-26"
+"Sept 19, 2026"                careIso "2026-09-19"   badDate false oldDate "2026-09-19"   isoLog refused "Date Must Be A Date Like 2026-12-26"
+"12/19/99"                     careIso "2099-12-19"   badDate false oldDate "2099-12-19"   isoLog refused "Date Can't Be In The Future"
+"1/2/03"                       careIso "2003-01-02"   badDate false oldDate "2003-01-02"   isoLog ok 2003-01-02
+"19/12/2026"                   careIso ""             badDate true  oldDate ""             isoLog refused "Date Must Be A Date Like 2026-12-26"
+"2026-12-19T25:00:00"          careIso "2026-12-19"   badDate false oldDate "2026-12-19"   isoLog refused "Date Must Be A Date Like 2026-12-26"
+"Dec 19 2026 10:00"            careIso ""             badDate false oldDate ""             isoLog refused "Date Must Be A Date Like 2026-12-26"
+
+== 5. A colony's last_care in a two-digit-year or UTC-time shape (today Dec 24 2026, Phoenix)
+last_care "12/22/26" (careIso "2026-12-22"): popup "Misted + Fed✅ Due In 5dMisted 2d Ago · Every 7 Days"
+last_care "12/22/99" (careIso "2099-12-22"): popup "Misted + Fed✅ Due In 26668dMisted Dec 22, 2099 · Every 7 Days"
+last_care "2026-12-22T03:00:00Z" (careIso "2026-12-22"): popup "Misted + Fed✅ Due In 5dMisted 2d Ago · Every 7 Days"
+last_care "2026-12-23T05:30:00+00:00" (careIso "2026-12-23"): popup "Misted + Fed✅ Due In 6dMisted Yesterday · Every 7 Days"
+
+== 6. Restore: a purchase / sale whose Category no form or isoLog takes
+Bought cat "Teleporters": restorable · kept cat "Teleporters" · warn ""
+Bought cat "Isopods​": restorable · kept cat "Isopods​" · warn ""
+Bought cat "Ιsopods": restorable · kept cat "Ιsopods" · warn ""
+Sold cat "Supplies": restorable · kept cat "Supplies" · warn ""
+Sold cat "Teleporters": restorable · kept cat "Teleporters" · warn ""
+Bought cat "xxxxx…(5000)": restorable · kept cat "(5000 chars)" · warn ""
+
+== 7. Restore: a colony whose last_care is ahead of today in a two-digit year ("12/22/99")
+readBackup ok true · warn "2 Records Had Values No Form Takes, So They Were Left Out (A Colony Keeps The Rest): Shape: Misted & Fed 12/22/99 · Shape2: Misted & Fed 2099-12-22" · kept last_care [null,null]
+
+== 8. Note-only Edit Entry on entries whose Bin, Category or Event has outer spaces (older HA writes, Restore keeps them)
+ok Sold, Bin "Dairy Cow " (trailing space): "✅ Saved: Dec 20 · Dairy Cow · Sold 5 · $10 · → Lee · checked R10"
+ok Loss, Bin " Dairy Cow": "✅ Saved: Dec 20 · Dairy Cow · Loss 3 · checked R10"
+ok Bought, Category "Supplies ": "✅ Saved: Dec 20 · Dairy Cow · Bought 2 · $8 · Cork Bark · checked R10"
+     changed: tanks countBase undefined → {"n":40,"text":"","at":1798106408789,"seen":["e1"]}
+ok Bought, Category "Isopods ", What Starter Culture: "✅ Saved: Dec 20 · Dairy Cow · Bought 2 · $8 · Starter Culture · checked R10"
+     changed: tanks countBase undefined → {"n":40,"text":"","at":1798106409585,"seen":["e1"]}
+ok Bought, Category " Supplies", What Orange Dairy Cow: "✅ Saved: Dec 20 · Dairy Cow · Bought 2 · $8 · Orange Dairy Cow · checked R10"
+     changed: tanks countBase undefined → {"n":40,"text":"","at":1798106410396,"seen":["e1"]}
+ok Event "Sold " (trailing space): "✅ Saved: Dec 20 · Dairy Cow · Sold 5 · $10 · checked R10"
+
+== 9. Restore keeps an event with outer spaces as history, as written (the shape section 8 and r10L-blockers edit)
+readBackup ok true · kept events [" Sold ","Sold ","Bought "] · warn "3 Older Lines (\"Sold\", \"Bought\") Kept As History: They Don't Change A Count Or Money, As On The Phone They Came From"

@@ -1,0 +1,25 @@
+ok - Dairy Cow is linked to the guide
+ok - the colony page's Split: the new bin keeps the guide link, targets and care card
+ok - Colony Tools → Split: both new bins keep the guide (Dairy Cow #2:laevis-dairy-cow, Dairy Cow #3:laevis-dairy-cow)
+ok - isopod_add keeps kind springtail
+ok - a springtail split from its page is a springtail culture
+ok - Add Several Bins: every bin takes the guide's care
+ok - the toast names it (✅ Added 3 Bins: Rubber Ducky #1 To #3 · Care From The Guide: Rubber Ducky)
+ok - a species the guide doesn't know: no guide care
+ok - the guide finds a name from its first letters, or typed run together
+ok - cubar lists Cubaris
+ok - the strict search (linking) is unchanged
+ok - Blue Panda and Lemon Ducky ask instead of linking
+ok - Red Panda links to the Red Panda morph
+ok - a whole name (or a small typo) still links
+ok - None Of These stays chosen after editing the name
+ok - and the colony has no guide care
+ok - a split into Bravo goes through (✅ Split 5 From Alpha Into Bravo · Alpha Now 15)
+ok - a split into a new bin at the limit is still refused
+FAIL - Problems shows the one with a problem
+ok - with no problems left the filter goes back to All
+FAIL - a new problem later doesn't bring the filter back
+ok - the widget gets 7 days and a count
+ok - no decorative emoji in the widget
+ok - rows carry days late, most late first
+test1181: 2 failed

@@ -1,0 +1,14 @@
+browserType.launch: Executable doesn't exist at /opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell
+╔════════════════════════════════════════════════════════════╗
+║ Looks like Playwright was just installed or updated.       ║
+║ Please run the following command to download new browsers: ║
+║                                                            ║
+║     npx playwright install                                 ║
+║                                                            ║
+║ <3 Playwright Team                                         ║
+╚════════════════════════════════════════════════════════════╝
+    at bigText (/root/w/r11S/kt/test/test1363.js:21:51)
+    at async /root/w/r11S/kt/test/test1363.js:154:3 {
+  log: [],
+  name: 'Error'
+}

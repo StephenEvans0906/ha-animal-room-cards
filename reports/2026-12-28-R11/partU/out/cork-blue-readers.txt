@@ -1,0 +1,9 @@
+# In Blue safety net, Corkbark vs the Reptiles card, the same items (/root/w/r11wU)
+Corkbark errors: none
+SAME Blue13: app "In Blue, Feeding Paused" paused (In Blue) · alert - | card "In Blue, Feeding Paused" paused (In Blue) · alert -
+DIFF Blue14: app "Feed Due Today" on the list · alert In Blue 14 Days: Log The Shed | card "Next Feed Sat, Dec 26" not due yet · alert In Blue 14 Days: Log The Shed
+SAME Blue20: app "Feed Overdue Since Dec 15" on the list · alert In Blue 20 Days: Log The Shed | card "Feed Overdue Since Sat, Dec 19" on the list · alert In Blue 20 Days: Log The Shed
+SAME BlueText: app "Feed Overdue Since Dec 15" on the list · alert In Blue 20 Days: Log The Shed | card "Feed Overdue Since Sat, Dec 19" on the list · alert In Blue 20 Days: Log The Shed
+DIFF BlueShed: app "Feed Overdue Since Yesterday" on the list · alert - | card "Next Feed Sat, Dec 26" not due yet · alert -
+SAME BlueNotTracked: app "Feeding Not Tracked" none (none) · alert - | card "No Schedule" none (none) · alert -
+2 DIFF rows

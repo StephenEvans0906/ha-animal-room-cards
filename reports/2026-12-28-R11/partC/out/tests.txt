@@ -1,0 +1,104 @@
+# 84 exit 0; the 19 that exit 1 all stop at "npx playwright install" (no Chromium here): covered by the build session
+test200 exit 0 test200 ok
+test201 exit 0 test201 ok
+test202 exit 0 test202 ok
+test203 exit 0 test203 skipped: no Chromium
+test204 exit 0 test204 ok
+test205 exit 0 test205 ok
+test206 exit 0 test206 ok
+test207 exit 0 test207 ok
+test208 exit 0 test208 ok
+test209 exit 0 test209 ok
+test210 exit 0 test210 ok
+test2100 exit 0 test2100 ok
+test2101 exit 0 test2101 ok
+test2105 exit 0 test2105 ok
+test2106 exit 0 test2106 ok
+test211 exit 0 test211 ok
+test2110 exit 0 test2110 ok
+test2111 exit 0 test2111 ok
+test2120 exit 0 test2120 ok
+test2121 exit 0 test2121 ok
+test2125 exit 0 test2125 ok
+test2130 exit 0 test2130 ok
+test2132 exit 0 test2132 ok
+test2140 exit 0 test2140 ok
+test2141 exit 0 test2141 ok
+test2142 exit 0 test2142 ok
+test2143 exit 0 test2143 ok
+test2144 exit 0 test2144 ok
+test2145 exit 0 test2145 ok
+test2146 exit 0 test2146 ok
+test2147 exit 0 test2147 ok
+test2650 exit 0 test2650 ok
+test3220 exit 0 test3220: all passed
+test3233 exit 0 test3233: due first in all three apps
+test3270 exit 0 test3270 ok: breeding Edit sheets keep every untouched value; no change writes nothing
+test3271 exit 0 test3271 ok: Prey follows the Feeder; Good and Slugs follow each other
+test3272 exit 0 test3272 ok: For Sale, bulb and Vet saves keep what wasn't touched; five stored bulbs all edit
+test3273 exit 0 test3273 ok: gear and bulb dates and text targets read through the one reader
+test3274 exit 0 test3274 ok: Hand Over Records leaves out and names the values the forms would refuse
+test3275 exit 0 test3275 ok: the importer keeps and names a date-shaped Hatched / Acquired it can't read
+test3276 exit 0 test3276 ok: reptilelogic refuses junk naming the field; plain and old values still save
+test3277 exit 0 test3277 ok: the Pet Sitter Sheet refuses a phone with no digits; a long trip's hint says it's too long
+test3290 exit 0 test3290: all passed
+test3291 exit 0 test3291: all passed
+test3292 exit 0 test3292: all passed
+test3293 exit 0 test3293: all passed
+test3294 exit 0 test3294: all passed
+test3340 exit 0 test3340: due line colors win the cascade
+test3341 exit 0 test3341: Corkbark gear and bulbs follow Due First, on a trip too
+test3360 exit 0 test3360 ok: care and gear schedules read one way in Corkbark and the card; accents fold; over 3,650 days is n
+test3361 exit 0 test3361 ok: the card reads Day Temps / Humidity text as targets like Corkbark, without writing them
+test3362 exit 0 test3362 ok: Corkbark's level and the card's count stay in step both ways
+test3363 exit 0 test3363 ok: Clutch Edit changing only Eggs Laid keeps the stored Good and Slugs
+test3364 exit 0 test3364 ok: Import A Spreadsheet names each value it can't use, and imports the rest
+test3365 exit 0 test3365 ok: the reptile script copy refuses R7's junk and still saves old shapes left as they were
+test3366 exit 0 test3366 ok: Hand Over Records orders entries by date and leaves out R7's junk, naming it
+test3367 exit 0 test3367 ok: feeder culture Edit saved as shown says No Changes; untouched cultures and boxes keep what was st
+test3368 exit 0 test3368 ok: the Pet Sitter Sheet doesn't store the dates it filled in itself
+test3380 exit 0 test3380 ok
+test3381 exit 0 test3381 ok
+test3382 exit 0 test3382: all passed
+test3383 exit 0 test3383 ok
+test3410 exit 1 }
+test3411 exit 1 }
+test3412 exit 1 }
+test3413 exit 1 }
+test3414 exit 1 }
+test3430 exit 0 test3430: all passed
+test3431 exit 0 test3431 ok
+test3432 exit 0 test3432 ok
+test3433 exit 0 test3433 ok
+test3480 exit 1 }
+test3481 exit 1 }
+test3482 exit 1 }
+test3500 exit 0 test3500 ok
+test3501 exit 0 test3501 ok
+test3502 exit 0 test3502 ok
+test3503 exit 0 test3503 ok
+test3504 exit 0 test3504 ok
+test3520 exit 0 ok test3520
+test3521 exit 0 ok test3521
+test3522 exit 0 ok test3522
+test3530 exit 0 test3530: all passed
+test3531 exit 0 test3531: all passed
+test3532 exit 0 test3532: all passed
+test3533 exit 0 test3533: all passed
+test3534 exit 0 test3534: all passed
+test3540 exit 1 }
+test3542 exit 1 }
+test3543 exit 1 }
+test3544 exit 1 }
+test3545 exit 1 }
+test3546 exit 1 }
+test3547 exit 1 }
+test3548 exit 1 }
+test3552 exit 1 }
+test3553 exit 1 }
+test3554 exit 1 }
+test3560 exit 0 ok test3560
+test3561 exit 0 ok test3561
+test900 exit 0 test900 ok
+test902 exit 0 test902 ok
+test906 exit 0 test906 ok

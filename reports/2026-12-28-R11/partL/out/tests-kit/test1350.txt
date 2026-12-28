@@ -1,0 +1,19 @@
+ok - the charts module is loaded in the app
+ok - steps: [["2026-06-01",40],["2026-07-01",60],["2026-08-10",50],["2026-09-01",45],["2026-11-01",120],["2026-12-24",120]]
+ok - a Count Update dated before the bin was added isn't on the chart
+ok - the bin's own count agrees (120)
+ok - each event marked: count,count,sale,loss,count
+ok - a sale and a loss take their How Many off
+ok - pure series: [{"date":"2026-03-01","n":20},{"date":"2026-04-01","n":30},{"date":"2026-05-01","n":25},{"date":"2026-06-01","n":25,"now":true}] count,arrive,split
+ok - only a pre-added Count Update: nothing to draw
+ok - room: colonies and springtail cultures on their own charts
+ok - sum: a colony counts from its first number
+ok - the colony page draws the step chart, not the card's little line
+ok - chart label: Colony Size: About 40 On Jun 1, About 120 Now · 5 Events Marked
+ok - a mark says what happened
+FAIL - the heading says the change
+ok - a legend for the kinds shown
+ok - Colonies has Room Over Time
+ok - the room sheet: all colonies and springtail cultures
+ok - Back closes it
+test1350: 1 failed

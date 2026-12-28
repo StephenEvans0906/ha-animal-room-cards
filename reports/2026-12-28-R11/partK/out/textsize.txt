@@ -1,0 +1,32 @@
+siphon     main     (page) 22 text elements, 0 kinds under 13px
+siphon     today    (page) 27 text elements, 0 kinds under 13px
+siphon     log      (page) 23 text elements, 0 kinds under 13px
+siphon     money    (page) 1 text elements, 0 kinds under 13px
+siphon     more     (page) 35 text elements, 1 kinds under 13px:
+      12.0px span.soon (size from: #morehome .soon)  "Coming Soon"
+siphon     menu     (page) 31 text elements, 0 kinds under 13px
+siphon     add      (page) 22 text elements, 0 kinds under 13px
+siphon     detail   (page) 22 text elements, 0 kinds under 13px
+siphon     logsheet (page) 22 text elements, 0 kinds under 13px
+corkbark   main     (page) 32 text elements, 0 kinds under 13px
+corkbark   today    (page) 27 text elements, 0 kinds under 13px
+corkbark   log      (page) 67 text elements, 0 kinds under 13px
+corkbark   money    (page) 22 text elements, 1 kinds under 13px:
+      12.0px span.k-stat-s (size from: .k-stat-s)  "Nothing Sold"
+corkbark   more     (page) 42 text elements, 2 kinds under 13px:
+      12.8px span.sbadge (size from: .sbadge)  "Google Play ›"
+      12.8px span.sbadge.soon (size from: .sbadge)  "Coming Soon"
+corkbark   menu     (sheet sheet k-sheet) 12 text elements, 0 kinds under 13px
+corkbark   add      (sheet sheet k-full) 30 text elements, 0 kinds under 13px
+corkbark   detail   (page) 59 text elements, 0 kinds under 13px
+corkbark   logsheet (sheet sheet k-sheet) 40 text elements, 0 kinds under 13px
+leaflitter main     (page) 25 text elements, 0 kinds under 13px
+leaflitter today    (page) 14 text elements, 0 kinds under 13px
+leaflitter log      (page) 23 text elements, 0 kinds under 13px
+leaflitter money    (page) 39 text elements, 1 kinds under 13px:
+      12.0px span.k-stat-s (size from: .k-stat-s)  "1 Sale"
+leaflitter more     (page) 40 text elements, 0 kinds under 13px
+leaflitter menu     (page) 24 text elements, 0 kinds under 13px
+leaflitter add      (page) 24 text elements, 0 kinds under 13px
+leaflitter detail   (page) 25 text elements, 0 kinds under 13px
+leaflitter logsheet (page) 25 text elements, 0 kinds under 13px

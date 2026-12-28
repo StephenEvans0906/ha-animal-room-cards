@@ -1,0 +1,155 @@
+MISSING here: confirm-css-cascade.txt
+DIFFERS: d9L-count0.txt (1 lines only in R10, 1 only here)
+   R10:   tile: "🌘 Dairy Cow 🕯️ Needs Tending About 0 · 🍤 Protein Overdue"
+   now:   tile: "🌘Dairy Cow~0Needs Tending · Protein Overdue"
+same: d9L-dash-old.txt
+same: d9L-editentry.txt
+same: d9L-junkbin.txt
+same: d9L-lines.txt
+same: d9L-more.txt
+DIFFERS: d9L-old.txt (30 lines only in R10, 30 only here)
+   R10: BIN HA Add Text: tile "🪴 HA Add Text 🕯️ Needs Tending About 40 · 🍤 Protein Overdue" · count read 40 (means 40) · starter in Money [] ✗
+   R10: BIN First Card: tile "🪨 First Card 🕯️ Needs Tending About 40 · 🍤 Protein Overdue" · count read 40 (means 40) · CSV row "First Card,Isopods,40,about 40,2026-12-07,2026-12-10,2026-12-03,,,,,,10,25,\r" · last_care "Dec 10" read as "2026-12-10" · protein "Dec 3
+   R10: BIN Count Approx: tile "🪴 Count Approx 🕯️ Needs Tending About 40 · 🍤 Protein Overdue" · count read 40 (means 40)
+   R10: BIN Count Ish: tile "🕯️ Count Ish 🕯️ Needs Tending About 40 · 🍤 Protein Overdue" · count read 40 (means 40)
+   R10: BIN Count Range Adults: tile "🕯️ Count Range Adults 🕯️ Needs Tending About 25 · 🍤 Protein Overdue" · count read 25 (means 25)
+   R10: BIN Count Spaced Thousands: tile "🍄 Count Spaced Thousands 🕯️ Needs Tending About 1,500 · 🍤 Protein Overdue" · count read 1500 (means 1500)
+   now: BIN HA Add Text: tile "🪴HA Add Text~40Needs Tending · Protein Overdue" · count read 40 (means 40) · starter in Money [] ✗
+   now: BIN First Card: tile "🪨First Card~40Needs Tending · Protein Overdue" · count read 40 (means 40) · CSV row "First Card,Isopods,40,about 40,2026-12-07,2026-12-10,2026-12-03,,,,,,10,25,\r" · last_care "Dec 10" read as "2026-12-10" · protein "Dec 3" read as "2026
+   now: BIN Count Approx: tile "🪴Count Approx~40Needs Tending · Protein Overdue" · count read 40 (means 40)
+   now: BIN Count Ish: tile "🕯️Count Ish~40Needs Tending · Protein Overdue" · count read 40 (means 40)
+   now: BIN Count Range Adults: tile "🕯️Count Range Adults~25Needs Tending · Protein Overdue" · count read 25 (means 25)
+   now: BIN Count Spaced Thousands: tile "🍄Count Spaced Thousands~1,500Needs Tending · Protein Overdue" · count read 1500 (means 1500)
+same: d9L-restore.txt
+DIFFERS: d9L-sitter.txt (1 lines only in R10, 1 only here)
+   R10:   popup: "AddedDec 7 Colony Size" · colony age shown: "7 DaysProteinOverdue 3dNever L"
+   now:   popup: "AddedDec 7Misted " · colony age shown: "7 DaysProteinOverdue 3dNever L"
+same: d9L-supply.txt
+same: d9L-voice.txt
+MISSING here: r10L-blockers-dash.txt
+same: r10L-blockers.txt
+same: r10L-hunt.txt
+same: r10L-order.txt
+MISSING here: r11L-blockers-594b96e.txt
+MISSING here: r11L-blockers-kit.txt
+MISSING here: r11L-compare.txt
+MISSING here: r11L-crawl-594b96e.txt
+MISSING here: r11L-crawl-compare.txt
+MISSING here: r11L-crawl-kit.txt
+MISSING here: r11L-crawl-try.txt
+MISSING here: r11L-dash.txt
+MISSING here: r11L-detail.txt
+MISSING here: r11L-focus-594b96e.txt
+MISSING here: r11L-focus-kit.txt
+MISSING here: r11L-focus.txt
+MISSING here: r11L-hunt.txt
+same: r6L-dash-nochange.txt
+same: r6L-entry-side.txt
+DIFFERS: r6L-junk.txt (3 lines only in R10, 3 only here)
+   R10:    tile Junk Count: "🪴 Junk Count 🕯️ Needs Tending 🍤 Protein Overdue"
+   R10:    tile Junk Temps: "🪴 Junk Temps 🕯️ Needs Tending About 30 · 🍤 Protein Overdue"
+   R10:    tile Junk Dates: "🕯️ Junk Dates 🕯️ Needs Tending About 30 · 🍤 Protein Due · 🦴 Calcium Due"
+   now:    tile Junk Count: "🪴Junk CountNeeds Tending · Protein Overdue"
+   now:    tile Junk Temps: "🪴Junk Temps~30Needs Tending · Protein Overdue"
+   now:    tile Junk Dates: "🕯️Junk Dates~30Needs Tending · Protein Due · Calcium Due"
+DIFFERS: r6L-misc.txt (3 lines only in R10, 3 only here)
+   R10: Q True true: tile "🌿 Q True 🕯️ Needs Tending About 30 · 🍤 Protein Overdue" · popup [""] · Edit Bin "In Quarantine" ticked: false
+   R10: Q Since {"since":"2026-12-20","days":28}: tile "🍂 Q Since 🕯️ Needs Tending About 30 · 🍤 Protein Overdue · 🩺 Quarantine: 24 Days Left" · popup ["oblemNone LoggedAddedDec 1 🩺 Quarantine: Day 5 Of 28 · Clears Jan 17, 2027Colon"] · Edit Bin "In Quarantine" ti
+   R10: Q Old {"since":"Dec 20","days":"28"}: tile "🪨 Q Old 🕯️ Needs Tending About 30 · 🍤 Protein Overdue · 🩺 Quarantine: 24 Days Left" · popup ["oblemNone LoggedAddedDec 1 🩺 Quarantine: Day 5 Of 28 · Clears Jan 17, 2027Colon"] · Edit Bin "In Quarantine" ticked: 
+   now: Q True true: tile "🌿Q True~30Needs Tending · Protein Overdue" · popup [""] · Edit Bin "In Quarantine" ticked: false
+   now: Q Since {"since":"2026-12-20","days":28}: tile "🍂Q Since~30Needs Tending · Protein Overdue · Quarantine: 24 Days Left" · popup ["gged · Every 30 DaysCount30🩺 Quarantine: Day 5 Of 28 · Clears Jan 17, 2027Weekl"] · Edit Bin "In Quarantine" ticked: true
+   now: Q Old {"since":"Dec 20","days":"28"}: tile "🪨Q Old~30Needs Tending · Protein Overdue · Quarantine: 24 Days Left" · popup ["gged · Every 30 DaysCount30🩺 Quarantine: Day 5 Of 28 · Clears Jan 17, 2027Weekl"] · Edit Bin "In Quarantine" ticked: true
+same: r6L-nochange.txt
+same: r6L-readers.txt
+same: r6L-readers2.txt
+same: r6L-recheck.txt
+DIFFERS: r7L-duefirst.txt (36 lines only in R10, 36 only here)
+   R10: Checked No Record: tile "🔮  🌿 Tended About 30 · 🍤 Protein Overdue · 🦴 Calcium Overdue" · Today ["Protein 39d","Calcium 23d"]
+   R10: Checked Old Record: tile "🔮  🕯️ Needs Tending About 30 · 🍤 Protein Overdue · 🦴 Calcium Overdue" · Today ["Misting 7d","Protein 39d","Calcium 23d"]
+   R10: Every 1: tile "🪨  🕯️ Needs Tending About 30 · 🍤 Protein Overdue · 🦴 Calcium Overdue" · Today ["Misting","Protein 39d","Calcium 23d"]
+   R10: Fresh: tile "🪲  🌱 New About 30" · Today ["Misting"]
+   R10: Late: tile "🪲  🕯️ Needs Tending About 30 · 🍤 Protein Overdue · 🦴 Calcium Overdue" · Today ["Misting 7d","Protein 9d","Calcium 54d"]
+   R10: No Added: tile "🪵  🕯️ Needs Tending About 30 · 🍤 Protein Due · 🦴 Calcium Due" · Today ["Misting","Protein","Calcium"]
+   now: Checked No Record: tile "🔮~30Tended · Protein Overdue · Calcium Overdue" · Today ["Protein 39d","Calcium 23d"]
+   now: Checked Old Record: tile "🔮~30Needs Tending · Protein Overdue · Calcium Overdue" · Today ["Misting 7d","Protein 39d","Calcium 23d"]
+   now: Every 1: tile "🪨~30Needs Tending · Protein Overdue · Calcium Overdue" · Today ["Misting","Protein 39d","Calcium 23d"]
+   now: Fresh: tile "🪲~30New" · Today ["Misting"]
+   now: Late: tile "🪲~30Needs Tending · Protein Overdue · Calcium Overdue" · Today ["Misting 7d","Protein 9d","Calcium 54d"]
+   now: No Added: tile "🪵~30Needs Tending · Protein Due · Calcium Due" · Today ["Misting","Protein","Calcium"]
+same: r7L-event-case.txt
+same: r7L-nochange.txt
+same: r7L-readers.txt
+DIFFERS: r7L-restore.txt (2 lines only in R10, 2 only here)
+   R10: tiles: ["🪲 Base Huge 🕯️ Needs Tending 🍤 Protein Overdue","🔮 Base Junk 🕯️ Needs Tending About 30 · 🍤 Protein Overdue","🪵 Colony 🐛 🕯️ Needs Tending About 30 · 🍤 Protein Overdue","🌘 Colony 0 🕯️ Needs Tending About 30 · 🍤 Protein Overdue","🔮 Dup 🕯️ 
+   R10: money tab: "Money 💰 MoneyInSpentNet This MonthIn$29$29$29Spent$10$10$10Net+$19+$19+$19This YearIn$29$29$29Spent$10$10$10Net+$19+$19+$19 Details › 🧾 Purchase💵 Sale Or Trade LatestDupDec 22+$9DupDec 20−$10DupDec 20+$10DupDec 20+$10See All Money ›🧾Sales LogEv
+   now: tiles: ["🪲Base HugeNeeds Tending · Protein Overdue","🔮Base Junk~30Needs Tending · Protein Overdue","🪵Colony 🐛~30Needs Tending · Protein Overdue","🌘Colony 0~30Needs Tending · Protein Overdue","🔮Dup~10Needs Tending · Protein Overdue","🌘Every Text Neg~30Ne
+   now: money tab: "MoneyDecember 2026$29In3 Sales$10Spent1 Purchase+$19NetThis MonthPurchaseSale Or TradeLatestDupDec 22 · Sold+$9DupDec 20 · Sold+$10DupDec 20 · Sold+$10DupDec 20 · Isopods−$10See All Money ›2026$29JFMAMJJASONDInSpentBreakdownCategoryInSpentNetIsopod
+DIFFERS: r7L-trip.txt (2 lines only in R10, 2 only here)
+   R10: TODAY: Today💧 Tend All✈️ Away Until Tue, <today>Nothing shows as late while you're away, and reminders wait until you're back. Care due on these days shows on Wed, Dec 30.I'm BackPet Sitter SheetColoniesTodayLogMoneyMore
+   R10: POPUP: 🪲 Late✕ 💧 Misted + Fed 🍤 Protein🦴 Calcium 💵 Sale StatusCount30Misted + Fed✈️ With The SitterMisted 14d Ago · Every 7 DaysProtein✈️ With The SitterFed Protein 23d Ago · Every 14 DaysCalcium✈️ With The SitterNever Logged · Every 30 DaysLitter / Subst
+   now: TODAY: TodayTend All✈️ Away Until Tue, <today>Nothing shows as late while you're away, and reminders wait until you're back. Care due on these days shows on Wed, Dec 30.I'm BackPet Sitter SheetLogColoniesTodayLogMoneyMore
+   now: POPUP: Late🪲Late~30With The Sitter Misted + Fed ProteinCalcium Sale OverviewGrowthLogDetailsMisted + FedWith The SitterMisted 14d Ago · Every 7 DaysProteinWith The SitterFed Protein 23d Ago · Every 14 DaysCalciumWith The SitterNever Logged · Every 30 DaysCoun
+DIFFERS: r7L-voice.txt (1 lines only in R10, 1 only here)
+   R10: date 1999-01-01 → ok · entry {"type":"event","id":"app-<ts>","date":"1999-01-01","sortKey":915184804365,"species":"Dairy… (211 chars) · summary Jan 1 · Dairy Cow · Protein · bin count 40 · Money In [] fee []
+   now: date 1999-01-01 → ok · entry {"type":"event","id":"app-<ts>","date":"1999-01-01","sortKey":915184804416,"species":"Dairy… (211 chars) · summary Jan 1 · Dairy Cow · Protein · bin count 40 · Money In [] fee []
+DIFFERS: r8L-cascade.txt (0 lines only in R10, 4 only here)
+   now:                         color chain: span.duebig ← .kv span.duebig { inherit } spec 0,2,1  ⟶  span ← (none: inherits)  ⟶  div.kv.k-kv ← (none: inherits)  ⟶  div.k-group ← (none: inherits)  ⟶  div.k-dpanel ← (none: inherits)  ⟶  div.modal.k-full.k-detail ← .mod
+   now:                         color chain: span.duebig ← .kv span.duebig { inherit } spec 0,2,1  ⟶  span ← (none: inherits)  ⟶  div.kv.k-kv.k-intile ← (none: inherits)  ⟶  div.k-group ← (none: inherits)  ⟶  div.k-dpanel ← (none: inherits)  ⟶  div.modal.k-full.k-deta
+   now:                         color chain: span.duebig ← .kv span.duebig { inherit } spec 0,2,1  ⟶  span ← (none: inherits)  ⟶  div.kv.k-kv.k-intile ← (none: inherits)  ⟶  div.k-group ← (none: inherits)  ⟶  div.k-dpanel ← (none: inherits)  ⟶  div.modal.k-full.k-deta
+   now:                         color chain: span.duebig ← .kv span.duebig { inherit } spec 0,2,1  ⟶  span ← (none: inherits)  ⟶  div.kv.k-kv.k-intile ← (none: inherits)  ⟶  div.k-group ← (none: inherits)  ⟶  div.k-dpanel ← (none: inherits)  ⟶  div.modal.k-full.k-deta
+same: r8L-contrast.txt
+DIFFERS: r8L-hunt.txt (8 lines only in R10, 8 only here)
+   R10: tile: ["Open Soon","🍂 Soon ✈️ With The Sitter About 30"]
+   R10: Today tab: "Today💧 Tend All✈️ Away Until Tue, <today>Nothing shows as late while you're away, and reminders wait until you're back. Care due on these days shows on Wed, Dec 30.I'm BackPet Sitter Sheet ColoniesTodayLogMoneyMore"
+   R10: Money tab: "This MonthIn$0$0$0Spent$0$0$0Net$0$0$0This YearIn$0$0$0Spent$0$0$0Net$0$0$0 Nothing Logged YetDetails › 🧾 Purchase💵 Sale Or Trade 💰No Money Logged YetLog what you buy (cultures, supplies, food) and"
+   R10: popup history line for "loss 3": "Dec 22 · loss 3 ✏️✕"
+   R10: Money tab: "This MonthIn$5$5$5Spent$0$0$0Net+$5+$5+$5This YearIn$5$5$5Spent$0$0$0Net+$5+$5+$5 Details › 🧾 Purchase💵 Sale Or Trade LatestDairy CowDec 23+$5See All Money ›🧾Sales LogEvery sale with buyers, the Bu"
+   R10: tile: "🌘 Dairy Cow 🕯️ Needs Tending About 40 · 🍤 Protein Overdue"
+   now: tile: ["Open Soon","🍂Soon~30With The Sitter"]
+   now: Today tab: "TodayTend All✈️ Away Until Tue, <today>Nothing shows as late while you're away, and reminders wait until you're back. Care due on these days shows on Wed, Dec 30.I'm BackPet Sitter SheetLog ColoniesTodayLogMoneyMore"
+   now: Money tab: "This MonthPurchaseSale Or Trade💰No Money Logged YetLog what you buy (cultures, supplies, food) and what you sell or trade, and the totals for the month and year show here.Log A Purchase🪲Breeder Mone"
+   now: popup history line for "loss 3": "Dec 22 · loss 3 ✏️"
+   now: Money tab: "This MonthPurchaseSale Or TradeLatestDairy CowDec 23 · Sold+$5See All Money ›2026$5JFMAMJJASONDInSpentBreakdownCategoryInSpentNetIsopods$5—+$5🧾Sales LogEvery sale with buyers, the Buyer Book and your"
+   now: tile: "🌘Dairy Cow~40Needs Tending · Protein Overdue"
+same: r8L-nochange.txt
+same: r9L-entry-dates.txt
+DIFFERS: r9L-hunt.txt (17 lines only in R10, 17 only here)
+   R10: cat "Supplies" → ok · wrote 1 fields · count 40 · Money spends [["Dairy Cow","2026-12-24",30,"Supplies"]] · history ["Dec 24 · Bought 10 · $30 · Orange Dairy Cow ✏️✕"] · its backup's Restore warns []
+   R10:    Today: "Today💧 Tend All✈️ Away Until Tue, <today>Nothing shows as late while you're away, and reminders wait until you're back. Care due on these days shows on Wed, Dec 30.I'm BackPet Sitter Sheet🗓️ Coming UpDec 30Misting: Due 30Dec 31Misting: Due 31 Colo
+   R10:    Due 29: tile "🪴 Due 29 ✈️ With The Sitter About 30" · popup "Misted + Fed: \"✈️ With The Sitter\" [duebig] · \"Misted 2d Ago · Every 7 Days\"" · sitter mist next "2026-12-29"
+   R10:    Due 30: tile "🪵 Due 30 ✈️ With The Sitter About 30" · popup "Misted + Fed: \"✅ Due In 6d\" [duebig ] · \"Misted Yesterday · Every 7 Days\"" · sitter mist next "2026-12-30"
+   R10:    Due 31: tile "🌘 Due 31 ✈️ With The Sitter About 30" · popup "Misted + Fed: \"✅ Due In 7d\" [duebig ] · \"Misted Today · Every 7 Days\"" · sitter mist next "2026-12-31"
+   R10:    Due Jan 3: tile "🌙 Due Jan 3 ✈️ With The Sitter About 30" · popup "Misted + Fed: \"✅ Due In 10d\" [duebig ] · \"Misted Today · Every 10 Days\"" · sitter mist next "2027-01-03"
+   now: cat "Supplies" → ok · wrote 1 fields · count 40 · Money spends [["Dairy Cow","2026-12-24",30,"Supplies"]] · history ["Dec 24 · Bought 10 · $30 · Orange Dairy Cow ✏️"] · its backup's Restore warns []
+   now:    Today: "TodayTend All✈️ Away Until Tue, <today>Nothing shows as late while you're away, and reminders wait until you're back. Care due on these days shows on Wed, Dec 30.I'm BackPet Sitter SheetComing UpDec 30Misting: Due 30Dec 31Misting: Due 31Log Colonies
+   now:    Due 29: tile "🪴Due 29~30With The Sitter" · popup "Misted + Fed: \"✈️ With The Sitter\" [duebig] · \"Misted 2d Ago · Every 7 Days\"" · sitter mist next "2026-12-29"
+   now:    Due 30: tile "🪵Due 30~30With The Sitter" · popup "Misted + Fed: \"✅ Due In 6d\" [duebig ] · \"Misted Yesterday · Every 7 Days\"" · sitter mist next "2026-12-30"
+   now:    Due 31: tile "🌘Due 31~30With The Sitter" · popup "Misted + Fed: \"✅ Due In 7d\" [duebig ] · \"Misted Today · Every 7 Days\"" · sitter mist next "2026-12-31"
+   now:    Due Jan 3: tile "🌙Due Jan 3~30With The Sitter" · popup "Misted + Fed: \"✅ Due In 10d\" [duebig ] · \"Misted Today · Every 10 Days\"" · sitter mist next "2027-01-03"
+DIFFERS: r9L-sitter-old.txt (5 lines only in R10, 5 only here)
+   R10: trip "2026-12-22" to "2026-12-30": sitterLoad from/to ["2026-12-22","2026-12-30"] · awayNow {"from":"2026-12-22","to":"2026-12-29","back":"2026-12-30"} · tile "🍂 Soon ✈️ With The Sitter About 30" · popup "✈️ With The Sitter" · Today "Today💧 Tend All✈️ Away U
+   R10: trip "12/22/2026" to "12/30/2026": sitterLoad from/to ["2026-12-22","2026-12-30"] · awayNow {"from":"2026-12-22","to":"2026-12-29","back":"2026-12-30"} · tile "🍂 Soon ✈️ With The Sitter About 30" · popup "✈️ With The Sitter" · Today "Today💧 Tend All✈️ Away U
+   R10: trip "Dec 22, 2026" to "Dec 30, 2026": sitterLoad from/to ["2026-12-22","2026-12-30"] · awayNow {"from":"2026-12-22","to":"2026-12-29","back":"2026-12-30"} · tile "🍂 Soon ✈️ With The Sitter About 30" · popup "✈️ With The Sitter" · Today "Today💧 Tend All✈️ Aw
+   R10: trip "2026-12-22" to "Dec 99, 2026": sitterLoad from/to ["2026-12-22",""] · awayNow null · tile "🍂 Soon 🌿 Tended About 30" · popup "✅ Due In 3d" · Today "Today💧 Tend All🌿All Caught UpEvery colony is tended. Nice work.🗓️ Coming Up<today>Calcium: Soon<today
+   R10: trip "Dec 22" to "Dec 30": sitterLoad from/to ["",""] · awayNow null · tile "🍂 Soon 🌿 Tended About 30" · popup "✅ Due In 3d" · Today "Today💧 Tend All🌿All Caught UpEvery colony is tended. Nice work.🗓️ Coming Up<today>Calcium: Soon<today>Misting: Soon · Pro
+   now: trip "2026-12-22" to "2026-12-30": sitterLoad from/to ["2026-12-22","2026-12-30"] · awayNow {"from":"2026-12-22","to":"2026-12-29","back":"2026-12-30"} · tile "🍂Soon~30With The Sitter" · popup "✈️ With The Sitter" · Today "TodayTend All✈️ Away Until Tue, <tod
+   now: trip "12/22/2026" to "12/30/2026": sitterLoad from/to ["2026-12-22","2026-12-30"] · awayNow {"from":"2026-12-22","to":"2026-12-29","back":"2026-12-30"} · tile "🍂Soon~30With The Sitter" · popup "✈️ With The Sitter" · Today "TodayTend All✈️ Away Until Tue, <tod
+   now: trip "Dec 22, 2026" to "Dec 30, 2026": sitterLoad from/to ["2026-12-22","2026-12-30"] · awayNow {"from":"2026-12-22","to":"2026-12-29","back":"2026-12-30"} · tile "🍂Soon~30With The Sitter" · popup "✈️ With The Sitter" · Today "TodayTend All✈️ Away Until Tue, 
+   now: trip "2026-12-22" to "Dec 99, 2026": sitterLoad from/to ["2026-12-22",""] · awayNow null · tile "🍂Soon~30Tended" · popup "✅ Due In 3d" · Today "TodayTend All🌿All Caught UpEvery colony is tended. Nice work.Log SomethingComing Up<today>Calcium: Soon<today>Mist
+   now: trip "Dec 22" to "Dec 30": sitterLoad from/to ["",""] · awayNow null · tile "🍂Soon~30Tended" · popup "✅ Due In 3d" · Today "TodayTend All🌿All Caught UpEvery colony is tended. Nice work.Log SomethingComing Up<today>Calcium: Soon<today>Misting: Soon · Protein:
+DIFFERS: r9L-trip-maint.txt (12 lines only in R10, 12 only here)
+   R10: Today: "Today💧 Tend All✈️ Away Until Tue, <today>Nothing shows as late while you're away, and reminders wait until you're back. Care due on these days shows on Wed, Dec 30.I'm BackPet Sitter Sheet🗓️ Coming UpDec 31Misting: Real 27, Real 29 ColoniesTodayLogMo
+   R10:   Real 27: tile "🍂 Real 27 ✈️ With The Sitter About 30" · popup "✅ Due In 7d (Maintenance Day)" [duebig ] / "Misted 4d Ago · Every 7 Days" · sitter mist next "2026-12-31" · dueSchedule misting ["2026-12-31"]
+   R10:   Real 29: tile "🪵 Real 29 ✈️ With The Sitter About 30" · popup "✅ Due In 7d (Maintenance Day)" [duebig ] / "Misted 2d Ago · Every 7 Days" · sitter mist next "2026-12-31" · dueSchedule misting ["2026-12-31"]
+   R10:   Real Jan 1: tile "🪲 Real Jan 1 ✈️ With The Sitter About 30" · popup "✅ Due In 14d (Maintenance Day)" [duebig ] / "Misted Today · Every 8 Days" · sitter mist next "2027-01-07" · dueSchedule misting []
+   R10: Today: "Today💧 Tend All✈️ Away Until Tue, <today>Nothing shows as late while you're away, and reminders wait until you're back. Care due on these days shows on Wed, Dec 30.I'm BackPet Sitter Sheet🗓️ Coming UpDec 31Misting: Real 27, Real 29, Real Jan 1 · Prot
+   R10:   Real 27: tile "🍂 Real 27 ✈️ With The Sitter About 30" · popup "✈️ With The Sitter" [duebig] / "Misted 4d Ago · Every 7 Days" · sitter mist next "2026-12-24" · dueSchedule misting ["2026-12-24","2026-12-31"]
+   now: Today: "TodayTend All✈️ Away Until Tue, <today>Nothing shows as late while you're away, and reminders wait until you're back. Care due on these days shows on Wed, Dec 30.I'm BackPet Sitter SheetComing UpDec 31Misting: Real 27, Real 29Log ColoniesTodayLogMoneyM
+   now:   Real 27: tile "🍂Real 27~30With The Sitter" · popup "✅ Due In 7d (Maintenance Day)" [duebig ] / "Misted 4d Ago · Every 7 Days" · sitter mist next "2026-12-31" · dueSchedule misting ["2026-12-31"]
+   now:   Real 29: tile "🪵Real 29~30With The Sitter" · popup "✅ Due In 7d (Maintenance Day)" [duebig ] / "Misted 2d Ago · Every 7 Days" · sitter mist next "2026-12-31" · dueSchedule misting ["2026-12-31"]
+   now:   Real Jan 1: tile "🪲Real Jan 1~30With The Sitter" · popup "✅ Due In 14d (Maintenance Day)" [duebig ] / "Misted Today · Every 8 Days" · sitter mist next "2027-01-07" · dueSchedule misting []
+   now: Today: "TodayTend All✈️ Away Until Tue, <today>Nothing shows as late while you're away, and reminders wait until you're back. Care due on these days shows on Wed, Dec 30.I'm BackPet Sitter SheetComing UpDec 31Misting: Real 27, Real 29, Real Jan 1 · Protein: Re
+   now:   Real 27: tile "🍂Real 27~30With The Sitter" · popup "✈️ With The Sitter" [duebig] / "Misted 4d Ago · Every 7 Days" · sitter mist next "2026-12-24" · dueSchedule misting ["2026-12-24","2026-12-31"]
+same: r9L-voice.txt
+MISSING here: tests-kit.txt
+MISSING here: tests-plain.txt

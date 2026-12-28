@@ -1,0 +1,19 @@
+AssertionError [ERR_ASSERTION]: Today: Title Case
++ actual - expected
+
++ [
++   '"galWater" in "🐟\n      Black Rose40 galWater Change Overdue 1d"',
++   '"galWater" in "🦎\n      Lotl Lounge40 galWater Change In 5d"',
++   '"galWater" in "🦀\n      Murder Bowl29 galWater Change Overdue 9d"'
++ ]
+- []
+
+    at named (/root/w/r11S/kt/test/test515.js:31:80)
+    at /root/w/r11S/kt/test/test515.js:37:3 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: [Array],
+  expected: [],
+  operator: 'deepStrictEqual',
+  diff: 'simple'
+}

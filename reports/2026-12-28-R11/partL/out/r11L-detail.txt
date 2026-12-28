@@ -1,0 +1,27 @@
+Dairy Cow's page: tabs ["overview","growth","log","details"] · hero "🌘Dairy Cow~50New" · pills Misted + Fed | Protein | Calcium | Sale
+
+== overview: 0 buttons · selected true
+
+== growth: 1 buttons · selected true
+   📸 Share Colony                          #isochshare                              → popup "Share Colony"
+
+== log: 9 buttons · selected true
+   Log                                      #logbtn                                  → toast "⚠️ Enter The New Count"
+   Edit Dec 24 · Dairy Cow · Sold 10 · $35 · → Local  (gone)
+   Delete Dec 24 · Dairy Cow · Sold 10 · $35 · → Loca (gone)
+   Edit Dec 24 · Dairy Cow · Protein        (gone)
+   Delete Dec 24 · Dairy Cow · Protein      (gone)
+   Edit Dec 24 · Dairy Cow · Mancae Spotted (gone)
+   Delete Dec 24 · Dairy Cow · Mancae Spotted (gone)
+   Edit Dec 24 · Dairy Cow · Added · ~60    (gone)
+   Delete Dec 24 · Dairy Cow · Added · ~60  (gone)
+
+== details: 8 buttons · selected true
+   📖 Pick From Guide                       #gpick                                   → (same page)
+   ✅ Yes, Use Its Care                      [data-guse="laevis-dairy-cow"]           → toast "✅ Guide Linked: Dairy Cow · Targets Medium · 60–85°F · Care Card Filled"
+   Not This                                 [data-gno="laevis-dairy-cow"]            → toast "✅ Won't Suggest Dairy Cow For Dairy Cow"
+   ✏️ Edit Care                             #editcare                                → (same page)
+   ✏️ Edit                                  #editbtn                                 → (same page)
+   Bin Label: Dairy Cow                     #binlabel                                → popup "Bin Label"
+   Pet Sitter Sheet: Dairy Cow              #binsitter                               → Pet Sitter Sheet
+   🗄️ Archive                              #archbtn                                 → (same page)

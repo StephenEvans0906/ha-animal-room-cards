@@ -1,0 +1,4668 @@
+{
+ "screens": [
+  {
+   "key": "page:Corkbark",
+   "path": "main",
+   "controls": 22,
+   "noname": [],
+   "emojiName": [],
+   "placeholderOnly": [],
+   "small": [],
+   "inlineSmall": [],
+   "norole": []
+  },
+  {
+   "key": "sheet:Search",
+   "path": "main → Search",
+   "controls": 2,
+   "noname": [],
+   "emojiName": [],
+   "placeholderOnly": [],
+   "small": [],
+   "inlineSmall": [],
+   "norole": []
+  },
+  {
+   "key": "sheet:Add An Animal",
+   "path": "main → Add Animal",
+   "controls": 22,
+   "noname": [],
+   "emojiName": [],
+   "placeholderOnly": [],
+   "small": [],
+   "inlineSmall": [],
+   "norole": []
+  },
+  {
+   "key": "sheet:More Options",
+   "path": "main → More Options",
+   "controls": 9,
+   "noname": [],
+   "emojiName": [],
+   "placeholderOnly": [],
+   "small": [],
+   "inlineSmall": [],
+   "norole": []
+  },
+  {
+   "key": "page:Today",
+   "path": "main → Today: 5 Due",
+   "controls": 23,
+   "noname": [],
+   "emojiName": [],
+   "placeholderOnly": [],
+   "small": [],
+   "inlineSmall": [],
+   "norole": []
+  },
+  {
+   "key": "page:Sample: Noodle · Overview",
+   "path": "main → 🐍Sample: NoodleBall PythonFeed Overdue Since Dec ",
+   "controls": 27,
+   "noname": [],
+   "emojiName": [],
+   "placeholderOnly": [],
+   "small": [],
+   "inlineSmall": [],
+   "norole": []
+  },
+  {
+   "key": "page:Sample: Mango · Overview",
+   "path": "main → 🦎Sample: MangoLeopard GeckoFeed Due Today⚖️ 68 g ",
+   "controls": 28,
+   "noname": [],
+   "emojiName": [],
+   "placeholderOnly": [],
+   "small": [],
+   "inlineSmall": [],
+   "norole": []
+  },
+  {
+   "key": "page:Sample: Azul · Overview",
+   "path": "main → 🐸Sample: AzulBlue Poison Dart FrogLast Fed Yester",
+   "controls": 23,
+   "noname": [],
+   "emojiName": [],
+   "placeholderOnly": [],
+   "small": [],
+   "inlineSmall": [],
+   "norole": []
+  },
+  {
+   "key": "sheet:Feeding: 2 Due",
+   "path": "today → Feeding: Done For All 2",
+   "controls": 5,
+   "noname": [],
+   "emojiName": [],
+   "placeholderOnly": [],
+   "small": [],
+   "inlineSmall": [],
+   "norole": []
+  },
+  {
+   "key": "page:Log",
+   "path": "log",
+   "controls": 56,
+   "noname": [],
+   "emojiName": [],
+   "placeholderOnly": [],
+   "small": [],
+   "inlineSmall": [],
+   "norole": []
+  },
+  {
+   "key": "sheet:Edit Sample: Azul · Temp / Humidity",
+   "path": "log → Edit Entry",
+   "controls": 9,
+   "noname": [],
+   "emojiName": [],
+   "placeholderOnly": [],
+   "small": [],
+   "inlineSmall": [],
+   "norole": []
+  },
+  {
+   "key": "sheet:Edit Sample: Azul · Fed",
+   "path": "log → Edit Entry",
+   "controls": 11,
+   "noname": [],
+   "emojiName": [],
+   "placeholderOnly": [],
+   "small": [],
+   "inlineSmall": [],
+   "norole": []
+  },
+  {
+   "key": "sheet:Edit Sample: Mango · Weighed",
+   "path": "log → Edit Entry",
+   "controls": 7,
+   "noname": [],
+   "emojiName": [],
+   "placeholderOnly": [],
+   "small": [],
+   "inlineSmall": [],
+   "norole": []
+  },
+  {
+   "key": "page:Money",
+   "path": "money",
+   "controls": 25,
+   "noname": [],
+   "emojiName": [],
+   "placeholderOnly": [],
+   "small": [
+    "button.k-bar-m[data-act=kmonth][aria-label=January 2026: In $0, Spe] 27x118 \"January 2026: In $0, Spent $0\" (min-height from: button.k-bar-m)",
+    "button.k-bar-m[data-act=kmonth][aria-label=February 2026: In $0, Sp] 27x118 \"February 2026: In $0, Spent $0\" (min-height from: button.k-bar-m)",
+    "button.k-bar-m[data-act=kmonth][aria-label=March 2026: In $0, Spent] 27x118 \"March 2026: In $0, Spent $0\" (min-height from: button.k-bar-m)",
+    "button.k-bar-m[data-act=kmonth][aria-label=April 2026: In $0, Spent] 27x118 \"April 2026: In $0, Spent $0\" (min-height from: button.k-bar-m)",
+    "button.k-bar-m[data-act=kmonth][aria-label=May 2026: In $0, Spent $] 27x118 \"May 2026: In $0, Spent $0\" (min-height from: button.k-bar-m)",
+    "button.k-bar-m[data-act=kmonth][aria-label=June 2026: In $0, Spent ] 27x118 \"June 2026: In $0, Spent $120\" (min-height from: button.k-bar-m)",
+    "button.k-bar-m[data-act=kmonth][aria-label=July 2026: In $0, Spent ] 27x118 \"July 2026: In $0, Spent $0\" (min-height from: button.k-bar-m)",
+    "button.k-bar-m[data-act=kmonth][aria-label=August 2026: In $0, Spen] 27x118 \"August 2026: In $0, Spent $0\" (min-height from: button.k-bar-m)",
+    "button.k-bar-m[data-act=kmonth][aria-label=September 2026: In $0, S] 27x118 \"September 2026: In $0, Spent $\" (min-height from: button.k-bar-m)",
+    "button.k-bar-m[data-act=kmonth][aria-label=October 2026: In $0, Spe] 27x118 \"October 2026: In $0, Spent $0\" (min-height from: button.k-bar-m)",
+    "button.k-bar-m[data-act=kmonth][aria-label=November 2026: In $0, Sp] 27x118 \"November 2026: In $0, Spent $0\" (min-height from: button.k-bar-m)",
+    "button.k-bar-m[data-act=kmonth][aria-label=December 2026: In $0, Sp] 27x118 \"December 2026: In $0, Spent $0\" (min-height from: button.k-bar-m)"
+   ],
+   "inlineSmall": [],
+   "norole": []
+  },
+  {
+   "key": "sheet:Log A Purchase",
+   "path": "money → Purchase",
+   "controls": 16,
+   "noname": [],
+   "emojiName": [],
+   "placeholderOnly": [],
+   "small": [],
+   "inlineSmall": [],
+   "norole": []
+  },
+  {
+   "key": "sheet:Log A Sale",
+   "path": "money → Sale",
+   "controls": 16,
+   "noname": [],
+   "emojiName": [],
+   "placeholderOnly": [],
+   "small": [],
+   "inlineSmall": [],
+   "norole": []
+  },
+  {
+   "key": "page:More",
+   "path": "more",
+   "controls": 22,
+   "noname": [],
+   "emojiName": [],
+   "placeholderOnly": [],
+   "small": [],
+   "inlineSmall": [],
+   "norole": []
+  },
+  {
+   "key": "sheet:Corkbark Pro",
+   "path": "more → Corkbark ProRestore A Purchase Or See What Pro Add",
+   "controls": 2,
+   "noname": [],
+   "emojiName": [],
+   "placeholderOnly": [],
+   "small": [],
+   "inlineSmall": [],
+   "norole": []
+  },
+  {
+   "key": "page:Freezer & Feeders",
+   "path": "more → Freezer & FeedersNo Feeder Sizes Yet",
+   "controls": 10,
+   "noname": [],
+   "emojiName": [],
+   "placeholderOnly": [],
+   "small": [],
+   "inlineSmall": [],
+   "norole": []
+  },
+  {
+   "key": "page:Care Guide",
+   "path": "more → Care GuideTemps and prey size for 333 species",
+   "controls": 9,
+   "noname": [],
+   "emojiName": [],
+   "placeholderOnly": [],
+   "small": [],
+   "inlineSmall": [],
+   "norole": []
+  },
+  {
+   "key": "page:Power Outage",
+   "path": "more → Power OutageWhat to do when the heat goes off",
+   "controls": 8,
+   "noname": [],
+   "emojiName": [],
+   "placeholderOnly": [],
+   "small": [],
+   "inlineSmall": [],
+   "norole": []
+  },
+  {
+   "key": "sheet:Enclosure Labels",
+   "path": "more → Enclosure LabelsQR labels that open each animal",
+   "controls": 3,
+   "noname": [],
+   "emojiName": [],
+   "placeholderOnly": [],
+   "small": [],
+   "inlineSmall": [],
+   "norole": []
+  },
+  {
+   "key": "page:Settings",
+   "path": "more → SettingsMaintenance days, payday, reminders",
+   "controls": 36,
+   "noname": [],
+   "emojiName": [],
+   "placeholderOnly": [],
+   "small": [],
+   "inlineSmall": [],
+   "norole": []
+  },
+  {
+   "key": "sheet:What's New",
+   "path": "more → What's NewNotes for recent versions›",
+   "controls": 1,
+   "noname": [],
+   "emojiName": [],
+   "placeholderOnly": [],
+   "small": [],
+   "inlineSmall": [],
+   "norole": []
+  },
+  {
+   "key": "page:Supplies",
+   "path": "menu → Supplies",
+   "controls": 9,
+   "noname": [],
+   "emojiName": [],
+   "placeholderOnly": [],
+   "small": [],
+   "inlineSmall": [],
+   "norole": []
+  },
+  {
+   "key": "page:Breeding",
+   "path": "menu → Breeding",
+   "controls": 11,
+   "noname": [],
+   "emojiName": [],
+   "placeholderOnly": [],
+   "small": [],
+   "inlineSmall": [],
+   "norole": []
+  },
+  {
+   "key": "sheet:Log For Sample: Mango",
+   "path": "logsheet",
+   "controls": 35,
+   "noname": [],
+   "emojiName": [],
+   "placeholderOnly": [],
+   "small": [],
+   "inlineSmall": [],
+   "norole": []
+  },
+  {
+   "key": "sheet:Log Pairing",
+   "path": "logsheet → Paired",
+   "controls": 10,
+   "noname": [],
+   "emojiName": [],
+   "placeholderOnly": [],
+   "small": [],
+   "inlineSmall": [],
+   "norole": []
+  },
+  {
+   "key": "sheet:Log A Clutch",
+   "path": "logsheet → Clutch Laid",
+   "controls": 22,
+   "noname": [],
+   "emojiName": [],
+   "placeholderOnly": [],
+   "small": [],
+   "inlineSmall": [],
+   "norole": []
+  },
+  {
+   "key": "sheet:Edit Sample: Noodle",
+   "path": "detail → Edit Sample: Noodle",
+   "controls": 64,
+   "noname": [],
+   "emojiName": [],
+   "placeholderOnly": [],
+   "small": [],
+   "inlineSmall": [],
+   "norole": []
+  },
+  {
+   "key": "sheet:Log For Sample: Noodle",
+   "path": "detail → Weigh",
+   "controls": 23,
+   "noname": [],
+   "emojiName": [],
+   "placeholderOnly": [],
+   "small": [],
+   "inlineSmall": [],
+   "norole": []
+  },
+  {
+   "key": "page:Sample: Noodle · Growth",
+   "path": "dtab:1",
+   "controls": 29,
+   "noname": [],
+   "emojiName": [],
+   "placeholderOnly": [],
+   "small": [],
+   "inlineSmall": [],
+   "norole": [
+    "div.gchart[data-act=gpt] \"395 g310 gOct 25, 2026Dec 22, \"",
+    "div.gchart[data-act=gpt] \"JFMAMJJASON1D\""
+   ]
+  },
+  {
+   "key": "page:Sample: Noodle · History",
+   "path": "dtab:2",
+   "controls": 41,
+   "noname": [],
+   "emojiName": [],
+   "placeholderOnly": [],
+   "small": [],
+   "inlineSmall": [],
+   "norole": []
+  },
+  {
+   "key": "sheet:Edit Sample: Noodle · Weighed",
+   "path": "dtab:2 → Edit Entry",
+   "controls": 7,
+   "noname": [],
+   "emojiName": [],
+   "placeholderOnly": [],
+   "small": [],
+   "inlineSmall": [],
+   "norole": []
+  },
+  {
+   "key": "sheet:Edit Sample: Noodle · Shed",
+   "path": "dtab:2 → Edit Entry",
+   "controls": 9,
+   "noname": [],
+   "emojiName": [],
+   "placeholderOnly": [],
+   "small": [],
+   "inlineSmall": [],
+   "norole": []
+  },
+  {
+   "key": "sheet:Edit Sample: Noodle · In Blue",
+   "path": "dtab:2 → Edit Entry",
+   "controls": 5,
+   "noname": [],
+   "emojiName": [],
+   "placeholderOnly": [],
+   "small": [],
+   "inlineSmall": [],
+   "norole": []
+  },
+  {
+   "key": "sheet:Edit Sample: Noodle · Refused",
+   "path": "dtab:2 → Edit Entry",
+   "controls": 11,
+   "noname": [],
+   "emojiName": [],
+   "placeholderOnly": [],
+   "small": [],
+   "inlineSmall": [],
+   "norole": []
+  },
+  {
+   "key": "page:Sample: Noodle · Photos",
+   "path": "dtab:3",
+   "controls": 26,
+   "noname": [],
+   "emojiName": [],
+   "placeholderOnly": [],
+   "small": [],
+   "inlineSmall": [],
+   "norole": []
+  },
+  {
+   "key": "page:Sample: Noodle · Details",
+   "path": "dtab:4",
+   "controls": 34,
+   "noname": [],
+   "emojiName": [],
+   "placeholderOnly": [],
+   "small": [],
+   "inlineSmall": [],
+   "norole": []
+  },
+  {
+   "key": "sheet:Vet",
+   "path": "dtab:4 → 🏥 Add Your Vet's Number",
+   "controls": 6,
+   "noname": [],
+   "emojiName": [],
+   "placeholderOnly": [],
+   "small": [],
+   "inlineSmall": [],
+   "norole": []
+  },
+  {
+   "key": "sheet:Add A Bulb For Sample: Noodle",
+   "path": "dtab:4 → 💡 Add A UVB Or Heat Bulb",
+   "controls": 18,
+   "noname": [],
+   "emojiName": [],
+   "placeholderOnly": [],
+   "small": [],
+   "inlineSmall": [],
+   "norole": []
+  }
+ ],
+ "parts": {
+  ".k-bar": {
+   "where": "page:Corkbark",
+   "info": {
+    "min-height": {
+     "v": "64px",
+     "src": "kit",
+     "raw": "calc(var(--k-barh) + var(--k-it))"
+    },
+    "height": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "padding-top": {
+     "v": "0px",
+     "src": "kit",
+     "raw": "var(--k-it)"
+    },
+    "padding-right": {
+     "v": "8px",
+     "src": "kit",
+     "raw": "calc(var(--k-sp2) + var(--ir, 0px))"
+    },
+    "padding-bottom": {
+     "v": "0px",
+     "src": "kit",
+     "raw": "0"
+    },
+    "padding-left": {
+     "v": "16px",
+     "src": "kit",
+     "raw": "calc(var(--k-sp4) + var(--il, 0px))"
+    },
+    "font-size": {
+     "v": "16.0",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "font-weight": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "font-family": {
+     "v": "system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "line-height": {
+     "v": "1.45",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "color": {
+     "v": "#f6eadb",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "background-color": {
+     "v": "#06140a",
+     "src": "kit",
+     "raw": "var(--k-bg)"
+    },
+    "border-top-left-radius": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "gap": {
+     "v": "4px",
+     "src": "kit",
+     "raw": "var(--k-sp1)"
+    },
+    "white-space": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "overflow-x": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "text-overflow": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    }
+   },
+   "cls": "appbar k-bar",
+   "tag": "HEADER"
+  },
+  ".k-title": {
+   "where": "page:Corkbark",
+   "info": {
+    "min-height": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "height": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "padding-top": {
+     "v": "0px",
+     "src": "kit",
+     "raw": "0"
+    },
+    "padding-right": {
+     "v": "0px",
+     "src": "kit",
+     "raw": "0"
+    },
+    "padding-bottom": {
+     "v": "0px",
+     "src": "kit",
+     "raw": "0"
+    },
+    "padding-left": {
+     "v": "0px",
+     "src": "kit",
+     "raw": "0"
+    },
+    "font-size": {
+     "v": "22.0",
+     "src": "kit",
+     "raw": "var(--k-fs-t)"
+    },
+    "font-weight": {
+     "v": "600",
+     "src": "kit",
+     "raw": "var(--k-display-weight, 600)"
+    },
+    "font-family": {
+     "v": "Georgia, \"Iowan Old Style\", \"Palatino Linotype\", serif",
+     "src": "kit",
+     "raw": "var(--k-font-display)"
+    },
+    "line-height": {
+     "v": "1.20",
+     "src": "kit",
+     "raw": "1.2"
+    },
+    "color": {
+     "v": "#f0a344",
+     "src": "kit",
+     "raw": "var(--k-title)"
+    },
+    "background-color": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "border-top-left-radius": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "gap": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "white-space": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "overflow-x": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "text-overflow": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    }
+   },
+   "cls": "k-title",
+   "tag": "H1"
+  },
+  ".k-hbtn": {
+   "where": "page:Corkbark",
+   "info": {
+    "min-height": {
+     "v": "48px",
+     "src": "kit",
+     "raw": "var(--k-tap)"
+    },
+    "height": {
+     "v": "48px",
+     "src": "kit",
+     "raw": "var(--k-tap)"
+    },
+    "padding-top": {
+     "v": "0px",
+     "src": "kit",
+     "raw": "0"
+    },
+    "padding-right": {
+     "v": "0px",
+     "src": "kit",
+     "raw": "0"
+    },
+    "padding-bottom": {
+     "v": "0px",
+     "src": "kit",
+     "raw": "0"
+    },
+    "padding-left": {
+     "v": "0px",
+     "src": "kit",
+     "raw": "0"
+    },
+    "font-size": {
+     "v": "16.0",
+     "src": "kit",
+     "raw": "16px"
+    },
+    "font-weight": {
+     "v": "600",
+     "src": "kit",
+     "raw": "600"
+    },
+    "font-family": {
+     "v": "system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
+     "src": "kit",
+     "raw": "var(--k-font-body)"
+    },
+    "line-height": {
+     "v": "1.00",
+     "src": "kit",
+     "raw": "1"
+    },
+    "color": {
+     "v": "#f6eadb",
+     "src": "kit",
+     "raw": "var(--k-ink)"
+    },
+    "background-color": {
+     "v": "#112918",
+     "src": "kit",
+     "raw": "var(--k-surface-2)"
+    },
+    "border-top-left-radius": {
+     "v": "24px",
+     "src": "kit",
+     "raw": "var(--k-r3)"
+    },
+    "gap": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "white-space": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "overflow-x": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "text-overflow": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    }
+   },
+   "cls": "k-hbtn tonal tbtn",
+   "tag": "BUTTON"
+  },
+  ".k-nav": {
+   "where": "page:Corkbark",
+   "info": {
+    "min-height": {
+     "v": "64px",
+     "src": "kit",
+     "raw": "calc(var(--k-navh) + var(--k-ib))"
+    },
+    "height": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "padding-top": {
+     "v": "0px",
+     "src": "kit",
+     "raw": "0"
+    },
+    "padding-right": {
+     "v": "0px",
+     "src": "kit",
+     "raw": "var(--ir, 0px)"
+    },
+    "padding-bottom": {
+     "v": "0px",
+     "src": "kit",
+     "raw": "var(--k-ib)"
+    },
+    "padding-left": {
+     "v": "0px",
+     "src": "kit",
+     "raw": "var(--il, 0px)"
+    },
+    "font-size": {
+     "v": "16.0",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "font-weight": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "font-family": {
+     "v": "system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "line-height": {
+     "v": "1.45",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "color": {
+     "v": "#f6eadb",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "background-color": {
+     "v": "#0d2013",
+     "src": "kit",
+     "raw": "var(--k-surface)"
+    },
+    "border-top-left-radius": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "gap": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "white-space": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "overflow-x": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "text-overflow": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    }
+   },
+   "cls": "nav k-nav",
+   "tag": "NAV"
+  },
+  ".k-nav .k-tab": {
+   "where": "page:Corkbark",
+   "info": {
+    "min-height": {
+     "v": "64px",
+     "src": "kit",
+     "raw": "var(--k-navh)"
+    },
+    "height": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "padding-top": {
+     "v": "0px",
+     "src": "kit",
+     "raw": "0"
+    },
+    "padding-right": {
+     "v": "2px",
+     "src": "kit",
+     "raw": "2px"
+    },
+    "padding-bottom": {
+     "v": "0px",
+     "src": "kit",
+     "raw": "0"
+    },
+    "padding-left": {
+     "v": "2px",
+     "src": "kit",
+     "raw": "2px"
+    },
+    "font-size": {
+     "v": "12.0",
+     "src": "kit",
+     "raw": "12px"
+    },
+    "font-weight": {
+     "v": "600",
+     "src": "kit",
+     "raw": "600"
+    },
+    "font-family": {
+     "v": "system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
+     "src": "kit",
+     "raw": "var(--k-font-body)"
+    },
+    "line-height": {
+     "v": "1.20",
+     "src": "kit",
+     "raw": "1.2"
+    },
+    "color": {
+     "v": "#f6eadb",
+     "src": "kit",
+     "raw": "var(--k-ink)"
+    },
+    "background-color": {
+     "v": "transparent",
+     "src": "kit",
+     "raw": "transparent"
+    },
+    "border-top-left-radius": {
+     "v": "0px",
+     "src": "kit",
+     "raw": "0"
+    },
+    "gap": {
+     "v": "4px",
+     "src": "kit",
+     "raw": "var(--k-sp1)"
+    },
+    "white-space": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "overflow-x": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "text-overflow": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    }
+   },
+   "cls": "k-tab",
+   "tag": "BUTTON"
+  },
+  ".k-tab-l": {
+   "where": "page:Corkbark",
+   "info": {
+    "min-height": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "height": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "padding-top": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "padding-right": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "padding-bottom": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "padding-left": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "font-size": {
+     "v": "12.0",
+     "src": ".nav button > span:not(.ni):not(.badge)",
+     "raw": "calc(min(1em, 3.6vw) * var(--navk, 1))"
+    },
+    "font-weight": {
+     "v": "600",
+     "src": "kit",
+     "raw": "inherit"
+    },
+    "font-family": {
+     "v": "system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
+     "src": "kit",
+     "raw": "inherit"
+    },
+    "line-height": {
+     "v": "1.20",
+     "src": "kit",
+     "raw": "inherit"
+    },
+    "color": {
+     "v": "#f6eadb",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "background-color": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "border-top-left-radius": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "gap": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "white-space": {
+     "v": "nowrap",
+     "src": ".nav button > span:not(.ni):not(.badge)",
+     "raw": "nowrap"
+    },
+    "overflow-x": {
+     "v": "hidden",
+     "src": "kit",
+     "raw": "hidden"
+    },
+    "text-overflow": {
+     "v": "ellipsis",
+     "src": "kit",
+     "raw": "ellipsis"
+    }
+   },
+   "cls": "k-tab-l",
+   "tag": "SPAN"
+  },
+  ".k-fab": {
+   "where": "page:Corkbark",
+   "info": {
+    "min-height": {
+     "v": "56px",
+     "src": "kit",
+     "raw": "var(--k-fabh)"
+    },
+    "height": {
+     "v": "56px",
+     "src": "kit",
+     "raw": "var(--k-fabh)"
+    },
+    "padding-top": {
+     "v": "0px",
+     "src": "kit",
+     "raw": "0"
+    },
+    "padding-right": {
+     "v": "20px",
+     "src": "kit",
+     "raw": "20px"
+    },
+    "padding-bottom": {
+     "v": "0px",
+     "src": "kit",
+     "raw": "0"
+    },
+    "padding-left": {
+     "v": "16px",
+     "src": "kit",
+     "raw": "16px"
+    },
+    "font-size": {
+     "v": "16.0",
+     "src": "kit",
+     "raw": "16px"
+    },
+    "font-weight": {
+     "v": "600",
+     "src": "kit",
+     "raw": "600"
+    },
+    "font-family": {
+     "v": "system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
+     "src": "kit",
+     "raw": "var(--k-font-body)"
+    },
+    "line-height": {
+     "v": "1.00",
+     "src": "kit",
+     "raw": "1"
+    },
+    "color": {
+     "v": "#1f1004",
+     "src": "kit",
+     "raw": "var(--k-on-accent)"
+    },
+    "background-color": {
+     "v": "#f0a344",
+     "src": "kit",
+     "raw": "var(--k-accent)"
+    },
+    "border-top-left-radius": {
+     "v": "16px",
+     "src": "kit",
+     "raw": "var(--k-r2)"
+    },
+    "gap": {
+     "v": "8px",
+     "src": "kit",
+     "raw": "var(--k-sp2)"
+    },
+    "white-space": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "overflow-x": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "text-overflow": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    }
+   },
+   "cls": "fab k-fab",
+   "tag": "BUTTON"
+  },
+  ".k-toast": {
+   "where": "page:Corkbark",
+   "info": {
+    "min-height": {
+     "v": "56px",
+     "src": "kit",
+     "raw": "56px"
+    },
+    "height": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "padding-top": {
+     "v": "4px",
+     "src": "kit",
+     "raw": "4px"
+    },
+    "padding-right": {
+     "v": "4px",
+     "src": "kit",
+     "raw": "4px"
+    },
+    "padding-bottom": {
+     "v": "4px",
+     "src": "kit",
+     "raw": "4px"
+    },
+    "padding-left": {
+     "v": "16px",
+     "src": "kit",
+     "raw": "16px"
+    },
+    "font-size": {
+     "v": "15.0",
+     "src": "kit",
+     "raw": "15px"
+    },
+    "font-weight": {
+     "v": "500",
+     "src": "kit",
+     "raw": "500"
+    },
+    "font-family": {
+     "v": "system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
+     "src": "kit",
+     "raw": "var(--k-font-body)"
+    },
+    "line-height": {
+     "v": "1.35",
+     "src": "kit",
+     "raw": "1.35"
+    },
+    "color": {
+     "v": "#f6eadb",
+     "src": "kit",
+     "raw": "var(--k-ink)"
+    },
+    "background-color": {
+     "v": "#173822",
+     "src": "kit",
+     "raw": "var(--k-surface-3)"
+    },
+    "border-top-left-radius": {
+     "v": "12px",
+     "src": "kit",
+     "raw": "var(--k-r1)"
+    },
+    "gap": {
+     "v": "0 4px",
+     "src": "kit",
+     "raw": "0 4px"
+    },
+    "white-space": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "overflow-x": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "text-overflow": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    }
+   },
+   "cls": "toast k-toast",
+   "tag": "DIV"
+  },
+  ".k-btn.pri": {
+   "where": "page:Corkbark",
+   "info": {
+    "min-height": {
+     "v": "48px",
+     "src": ".sacts .btn",
+     "raw": "48px"
+    },
+    "height": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "padding-top": {
+     "v": "6px",
+     "src": "kit",
+     "raw": "6px"
+    },
+    "padding-right": {
+     "v": "20px",
+     "src": "kit",
+     "raw": "20px"
+    },
+    "padding-bottom": {
+     "v": "6px",
+     "src": "kit",
+     "raw": "6px"
+    },
+    "padding-left": {
+     "v": "20px",
+     "src": "kit",
+     "raw": "20px"
+    },
+    "font-size": {
+     "v": "15.0",
+     "src": "kit",
+     "raw": "15px"
+    },
+    "font-weight": {
+     "v": "600",
+     "src": "kit",
+     "raw": "600"
+    },
+    "font-family": {
+     "v": "system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
+     "src": "kit",
+     "raw": "var(--k-font-body)"
+    },
+    "line-height": {
+     "v": "1.20",
+     "src": "kit",
+     "raw": "1.2"
+    },
+    "color": {
+     "v": "#1f1004",
+     "src": ".k-btn.btn.acc",
+     "raw": "var(--k-on-accent)"
+    },
+    "background-color": {
+     "v": "#f0a344",
+     "src": ".k-btn.btn.acc",
+     "raw": "var(--k-accent)"
+    },
+    "border-top-left-radius": {
+     "v": "24px",
+     "src": "kit",
+     "raw": "var(--k-r3)"
+    },
+    "gap": {
+     "v": "8px",
+     "src": "kit",
+     "raw": "var(--k-sp2)"
+    },
+    "white-space": {
+     "v": "normal",
+     "src": "kit",
+     "raw": "normal"
+    },
+    "overflow-x": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "text-overflow": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    }
+   },
+   "cls": "k-btn pri btn acc",
+   "tag": "BUTTON"
+  },
+  ".k-btn.sec": {
+   "where": "page:Corkbark",
+   "info": {
+    "min-height": {
+     "v": "48px",
+     "src": ".sacts .btn",
+     "raw": "48px"
+    },
+    "height": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "padding-top": {
+     "v": "6px",
+     "src": "kit",
+     "raw": "6px"
+    },
+    "padding-right": {
+     "v": "20px",
+     "src": "kit",
+     "raw": "20px"
+    },
+    "padding-bottom": {
+     "v": "6px",
+     "src": "kit",
+     "raw": "6px"
+    },
+    "padding-left": {
+     "v": "20px",
+     "src": "kit",
+     "raw": "20px"
+    },
+    "font-size": {
+     "v": "15.0",
+     "src": "kit",
+     "raw": "15px"
+    },
+    "font-weight": {
+     "v": "600",
+     "src": "kit",
+     "raw": "600"
+    },
+    "font-family": {
+     "v": "system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
+     "src": "kit",
+     "raw": "var(--k-font-body)"
+    },
+    "line-height": {
+     "v": "1.20",
+     "src": "kit",
+     "raw": "1.2"
+    },
+    "color": {
+     "v": "#f6eadb",
+     "src": "kit",
+     "raw": "var(--k-ink)"
+    },
+    "background-color": {
+     "v": "#173822",
+     "src": "kit",
+     "raw": "var(--k-surface-3)"
+    },
+    "border-top-left-radius": {
+     "v": "24px",
+     "src": "kit",
+     "raw": "var(--k-r3)"
+    },
+    "gap": {
+     "v": "8px",
+     "src": "kit",
+     "raw": "var(--k-sp2)"
+    },
+    "white-space": {
+     "v": "normal",
+     "src": "kit",
+     "raw": "normal"
+    },
+    "overflow-x": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "text-overflow": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    }
+   },
+   "cls": "k-btn sec btn",
+   "tag": "BUTTON"
+  },
+  ".k-chip": {
+   "where": "page:Corkbark",
+   "info": {
+    "min-height": {
+     "v": "48px",
+     "src": "kit",
+     "raw": "var(--k-tap)"
+    },
+    "height": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "padding-top": {
+     "v": "6px",
+     "src": "kit",
+     "raw": "6px"
+    },
+    "padding-right": {
+     "v": "16px",
+     "src": "kit",
+     "raw": "var(--k-sp4)"
+    },
+    "padding-bottom": {
+     "v": "6px",
+     "src": "kit",
+     "raw": "6px"
+    },
+    "padding-left": {
+     "v": "16px",
+     "src": "kit",
+     "raw": "var(--k-sp4)"
+    },
+    "font-size": {
+     "v": "15.0",
+     "src": "kit",
+     "raw": "15px"
+    },
+    "font-weight": {
+     "v": "600",
+     "src": "kit",
+     "raw": "600"
+    },
+    "font-family": {
+     "v": "system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
+     "src": "kit",
+     "raw": "var(--k-font-body)"
+    },
+    "line-height": {
+     "v": "1.20",
+     "src": "kit",
+     "raw": "1.2"
+    },
+    "color": {
+     "v": "#f6eadb",
+     "src": "kit",
+     "raw": "var(--k-ink)"
+    },
+    "background-color": {
+     "v": "rgba(240,163,68,.18)",
+     "src": "kit",
+     "raw": "var(--k-accent-soft)"
+    },
+    "border-top-left-radius": {
+     "v": "24px",
+     "src": "kit",
+     "raw": "var(--k-r3)"
+    },
+    "gap": {
+     "v": "6px",
+     "src": "kit",
+     "raw": "6px"
+    },
+    "white-space": {
+     "v": "normal",
+     "src": "kit",
+     "raw": "normal"
+    },
+    "overflow-x": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "text-overflow": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    }
+   },
+   "cls": "k-chip",
+   "tag": "BUTTON"
+  },
+  ".k-row": {
+   "where": "page:Corkbark",
+   "info": {
+    "min-height": {
+     "v": "72px",
+     "src": "kit",
+     "raw": "72px"
+    },
+    "height": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "padding-top": {
+     "v": "12px",
+     "src": "kit",
+     "raw": "var(--k-sp3)"
+    },
+    "padding-right": {
+     "v": "8px",
+     "src": "kit",
+     "raw": "var(--k-sp2)"
+    },
+    "padding-bottom": {
+     "v": "12px",
+     "src": "kit",
+     "raw": "var(--k-sp3)"
+    },
+    "padding-left": {
+     "v": "12px",
+     "src": "kit",
+     "raw": "var(--k-sp3)"
+    },
+    "font-size": {
+     "v": "16.0",
+     "src": "kit",
+     "raw": "var(--k-fs-b)"
+    },
+    "font-weight": {
+     "v": "400",
+     "src": "kit",
+     "raw": "400"
+    },
+    "font-family": {
+     "v": "system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
+     "src": "kit",
+     "raw": "var(--k-font-body)"
+    },
+    "line-height": {
+     "v": "1.30",
+     "src": "kit",
+     "raw": "1.3"
+    },
+    "color": {
+     "v": "#f6eadb",
+     "src": "kit",
+     "raw": "var(--k-ink)"
+    },
+    "background-color": {
+     "v": "#0d2013",
+     "src": "kit",
+     "raw": "var(--k-surface)"
+    },
+    "border-top-left-radius": {
+     "v": "16px",
+     "src": "kit",
+     "raw": "var(--k-r2)"
+    },
+    "gap": {
+     "v": "12px",
+     "src": "kit",
+     "raw": "var(--k-sp3)"
+    },
+    "white-space": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "overflow-x": {
+     "v": "hidden",
+     "src": ".acard",
+     "raw": "hidden"
+    },
+    "text-overflow": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    }
+   },
+   "cls": "acard k-row k-card st-late",
+   "tag": "BUTTON"
+  },
+  ".k-row.k-card": {
+   "where": "page:Corkbark",
+   "info": {
+    "min-height": {
+     "v": "72px",
+     "src": "kit",
+     "raw": "72px"
+    },
+    "height": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "padding-top": {
+     "v": "12px",
+     "src": "kit",
+     "raw": "var(--k-sp3)"
+    },
+    "padding-right": {
+     "v": "8px",
+     "src": "kit",
+     "raw": "var(--k-sp2)"
+    },
+    "padding-bottom": {
+     "v": "12px",
+     "src": "kit",
+     "raw": "var(--k-sp3)"
+    },
+    "padding-left": {
+     "v": "12px",
+     "src": "kit",
+     "raw": "var(--k-sp3)"
+    },
+    "font-size": {
+     "v": "16.0",
+     "src": "kit",
+     "raw": "var(--k-fs-b)"
+    },
+    "font-weight": {
+     "v": "400",
+     "src": "kit",
+     "raw": "400"
+    },
+    "font-family": {
+     "v": "system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
+     "src": "kit",
+     "raw": "var(--k-font-body)"
+    },
+    "line-height": {
+     "v": "1.30",
+     "src": "kit",
+     "raw": "1.3"
+    },
+    "color": {
+     "v": "#f6eadb",
+     "src": "kit",
+     "raw": "var(--k-ink)"
+    },
+    "background-color": {
+     "v": "#0d2013",
+     "src": "kit",
+     "raw": "var(--k-surface)"
+    },
+    "border-top-left-radius": {
+     "v": "16px",
+     "src": "kit",
+     "raw": "var(--k-r2)"
+    },
+    "gap": {
+     "v": "12px",
+     "src": "kit",
+     "raw": "var(--k-sp3)"
+    },
+    "white-space": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "overflow-x": {
+     "v": "hidden",
+     "src": ".acard",
+     "raw": "hidden"
+    },
+    "text-overflow": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    }
+   },
+   "cls": "acard k-row k-card st-late",
+   "tag": "BUTTON"
+  },
+  ".k-row-t": {
+   "where": "page:Corkbark",
+   "info": {
+    "min-height": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "height": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "padding-top": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "padding-right": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "padding-bottom": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "padding-left": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "font-size": {
+     "v": "16.0",
+     "src": "kit",
+     "raw": "var(--k-fs-b)"
+    },
+    "font-weight": {
+     "v": "600",
+     "src": "kit",
+     "raw": "600"
+    },
+    "font-family": {
+     "v": "system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
+     "src": "kit",
+     "raw": "var(--k-font-body)"
+    },
+    "line-height": {
+     "v": "1.30",
+     "src": "kit",
+     "raw": "1.3"
+    },
+    "color": {
+     "v": "#f6eadb",
+     "src": "kit",
+     "raw": "var(--k-ink)"
+    },
+    "background-color": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "border-top-left-radius": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "gap": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "white-space": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "overflow-x": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "text-overflow": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    }
+   },
+   "cls": "k-row-t",
+   "tag": "SPAN"
+  },
+  ".k-row-sub": {
+   "where": "page:Corkbark",
+   "info": {
+    "min-height": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "height": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "padding-top": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "padding-right": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "padding-bottom": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "padding-left": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "font-size": {
+     "v": "14.0",
+     "src": "kit",
+     "raw": "var(--k-fs-l)"
+    },
+    "font-weight": {
+     "v": "400",
+     "src": ".acard .k-row-sub.ast",
+     "raw": "400"
+    },
+    "font-family": {
+     "v": "system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
+     "src": "kit",
+     "raw": "var(--k-font-body)"
+    },
+    "line-height": {
+     "v": "1.35",
+     "src": "kit",
+     "raw": "1.35"
+    },
+    "color": {
+     "v": "#dc664d",
+     "src": "kit",
+     "raw": "var(--k-late)"
+    },
+    "background-color": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "border-top-left-radius": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "gap": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "white-space": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "overflow-x": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "text-overflow": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    }
+   },
+   "cls": "k-row-sub ast late",
+   "tag": "SPAN"
+  },
+  ".k-row-av": {
+   "where": "page:Corkbark",
+   "info": {
+    "min-height": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "height": {
+     "v": "48px",
+     "src": "kit",
+     "raw": "48px"
+    },
+    "padding-top": {
+     "v": "0px",
+     "src": "kit",
+     "raw": "0"
+    },
+    "padding-right": {
+     "v": "0px",
+     "src": "kit",
+     "raw": "0"
+    },
+    "padding-bottom": {
+     "v": "0px",
+     "src": "kit",
+     "raw": "0"
+    },
+    "padding-left": {
+     "v": "0px",
+     "src": "kit",
+     "raw": "0"
+    },
+    "font-size": {
+     "v": "26.0",
+     "src": "kit",
+     "raw": "26px"
+    },
+    "font-weight": {
+     "v": "400",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "font-family": {
+     "v": "system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "line-height": {
+     "v": "1.00",
+     "src": "kit",
+     "raw": "1"
+    },
+    "color": {
+     "v": "#f0a344",
+     "src": "kit",
+     "raw": "var(--k-accent)"
+    },
+    "background-color": {
+     "v": "#112918",
+     "src": "kit",
+     "raw": "var(--k-surface-2)"
+    },
+    "border-top-left-radius": {
+     "v": "12px",
+     "src": "kit",
+     "raw": "var(--k-r1)"
+    },
+    "gap": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "white-space": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "overflow-x": {
+     "v": "hidden",
+     "src": "kit",
+     "raw": "hidden"
+    },
+    "text-overflow": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    }
+   },
+   "cls": "k-row-av",
+   "tag": "SPAN"
+  },
+  ".k-sect": {
+   "where": "page:Corkbark",
+   "info": {
+    "min-height": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "height": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "padding-top": {
+     "v": "0px",
+     "src": "kit",
+     "raw": "0"
+    },
+    "padding-right": {
+     "v": "0px",
+     "src": "kit",
+     "raw": "0"
+    },
+    "padding-bottom": {
+     "v": "0px",
+     "src": "kit",
+     "raw": "0"
+    },
+    "padding-left": {
+     "v": "0px",
+     "src": "kit",
+     "raw": "0"
+    },
+    "font-size": {
+     "v": "14.0",
+     "src": "kit",
+     "raw": "var(--k-fs-l)"
+    },
+    "font-weight": {
+     "v": "700",
+     "src": ".samplebar .sbt",
+     "raw": "700"
+    },
+    "font-family": {
+     "v": "Georgia, \"Iowan Old Style\", \"Palatino Linotype\", serif",
+     "src": "kit",
+     "raw": "var(--k-font-display)"
+    },
+    "line-height": {
+     "v": "1.30",
+     "src": "kit",
+     "raw": "1.3"
+    },
+    "color": {
+     "v": "#ecc58c",
+     "src": ".samplebar .sbt",
+     "raw": "var(--sand)"
+    },
+    "background-color": {
+     "v": "none",
+     "src": "kit",
+     "raw": "none"
+    },
+    "border-top-left-radius": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "gap": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "white-space": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "overflow-x": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "text-overflow": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    }
+   },
+   "cls": "sbt k-sect",
+   "tag": "DIV"
+  },
+  ".k-stat": {
+   "where": "page:Corkbark",
+   "info": {
+    "min-height": {
+     "v": "72px",
+     "src": "kit",
+     "raw": "72px"
+    },
+    "height": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "padding-top": {
+     "v": "8px",
+     "src": "kit",
+     "raw": "var(--k-sp2)"
+    },
+    "padding-right": {
+     "v": "4px",
+     "src": "kit",
+     "raw": "var(--k-sp1)"
+    },
+    "padding-bottom": {
+     "v": "8px",
+     "src": "kit",
+     "raw": "var(--k-sp2)"
+    },
+    "padding-left": {
+     "v": "4px",
+     "src": "kit",
+     "raw": "var(--k-sp1)"
+    },
+    "font-size": {
+     "v": "16.0",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "font-weight": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "font-family": {
+     "v": "system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "line-height": {
+     "v": "1.45",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "color": {
+     "v": "#f6eadb",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "background-color": {
+     "v": "#0d2013",
+     "src": "kit",
+     "raw": "var(--k-surface)"
+    },
+    "border-top-left-radius": {
+     "v": "16px",
+     "src": "kit",
+     "raw": "var(--k-r2)"
+    },
+    "gap": {
+     "v": "2px",
+     "src": "kit",
+     "raw": "2px"
+    },
+    "white-space": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "overflow-x": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "text-overflow": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    }
+   },
+   "cls": "k-stat",
+   "tag": "SPAN"
+  },
+  ".k-stat-n": {
+   "where": "page:Corkbark",
+   "info": {
+    "min-height": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "height": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "padding-top": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "padding-right": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "padding-bottom": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "padding-left": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "font-size": {
+     "v": "24.0",
+     "src": "kit",
+     "raw": "24px"
+    },
+    "font-weight": {
+     "v": "600",
+     "src": "kit",
+     "raw": "var(--k-display-weight, 600)"
+    },
+    "font-family": {
+     "v": "Georgia, \"Iowan Old Style\", \"Palatino Linotype\", serif",
+     "src": "kit",
+     "raw": "var(--k-font-display)"
+    },
+    "line-height": {
+     "v": "1.15",
+     "src": "kit",
+     "raw": "1.15"
+    },
+    "color": {
+     "v": "#f6eadb",
+     "src": "kit",
+     "raw": "var(--k-ink)"
+    },
+    "background-color": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "border-top-left-radius": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "gap": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "white-space": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "overflow-x": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "text-overflow": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    }
+   },
+   "cls": "k-stat-n",
+   "tag": "SPAN"
+  },
+  ".k-stat-l": {
+   "where": "page:Corkbark",
+   "info": {
+    "min-height": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "height": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "padding-top": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "padding-right": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "padding-bottom": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "padding-left": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "font-size": {
+     "v": "13.0",
+     "src": "kit",
+     "raw": "var(--k-fs-c)"
+    },
+    "font-weight": {
+     "v": "400",
+     "src": "kit",
+     "raw": "400"
+    },
+    "font-family": {
+     "v": "system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
+     "src": "kit",
+     "raw": "var(--k-font-body)"
+    },
+    "line-height": {
+     "v": "1.25",
+     "src": "kit",
+     "raw": "1.25"
+    },
+    "color": {
+     "v": "#8ca995",
+     "src": "kit",
+     "raw": "var(--k-muted)"
+    },
+    "background-color": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "border-top-left-radius": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "gap": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "white-space": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "overflow-x": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "text-overflow": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    }
+   },
+   "cls": "k-stat-l",
+   "tag": "SPAN"
+  },
+  ".k-view button": {
+   "where": "page:Corkbark",
+   "info": {
+    "min-height": {
+     "v": "48px",
+     "src": "kit",
+     "raw": "var(--k-tap)"
+    },
+    "height": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "padding-top": {
+     "v": "0px",
+     "src": "kit",
+     "raw": "0"
+    },
+    "padding-right": {
+     "v": "12px",
+     "src": "kit",
+     "raw": "12px"
+    },
+    "padding-bottom": {
+     "v": "0px",
+     "src": "kit",
+     "raw": "0"
+    },
+    "padding-left": {
+     "v": "12px",
+     "src": "kit",
+     "raw": "12px"
+    },
+    "font-size": {
+     "v": "14.0",
+     "src": "kit",
+     "raw": "var(--k-fs-l)"
+    },
+    "font-weight": {
+     "v": "600",
+     "src": "kit",
+     "raw": "600"
+    },
+    "font-family": {
+     "v": "system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
+     "src": "kit",
+     "raw": "var(--k-font-body)"
+    },
+    "line-height": {
+     "v": "1.00",
+     "src": "kit",
+     "raw": "1"
+    },
+    "color": {
+     "v": "#f6eadb",
+     "src": "kit",
+     "raw": "var(--k-ink)"
+    },
+    "background-color": {
+     "v": "rgba(240,163,68,.18)",
+     "src": "kit",
+     "raw": "var(--k-accent-soft)"
+    },
+    "border-top-left-radius": {
+     "v": "0px",
+     "src": "kit",
+     "raw": "0"
+    },
+    "gap": {
+     "v": "6px",
+     "src": "kit",
+     "raw": "6px"
+    },
+    "white-space": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "overflow-x": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "text-overflow": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    }
+   },
+   "cls": "",
+   "tag": "BUTTON"
+  },
+  ".k-full": {
+   "where": "sheet:Search",
+   "info": {
+    "min-height": {
+     "v": "100%",
+     "src": "kit",
+     "raw": "100%"
+    },
+    "height": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "padding-top": {
+     "v": "0px",
+     "src": "kit",
+     "raw": "0"
+    },
+    "padding-right": {
+     "v": "16px",
+     "src": "kit",
+     "raw": "var(--k-sp4)"
+    },
+    "padding-bottom": {
+     "v": "0px",
+     "src": "kit",
+     "raw": "0"
+    },
+    "padding-left": {
+     "v": "16px",
+     "src": "kit",
+     "raw": "var(--k-sp4)"
+    },
+    "font-size": {
+     "v": "16.0",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "font-weight": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "font-family": {
+     "v": "system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "line-height": {
+     "v": "1.45",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "color": {
+     "v": "#f6eadb",
+     "src": "kit",
+     "raw": "var(--k-ink)"
+    },
+    "background-color": {
+     "v": "#06140a",
+     "src": "kit",
+     "raw": "var(--k-bg)"
+    },
+    "border-top-left-radius": {
+     "v": "0px",
+     "src": "kit",
+     "raw": "0"
+    },
+    "gap": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "white-space": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "overflow-x": {
+     "v": "visible",
+     "src": "kit",
+     "raw": "visible"
+    },
+    "text-overflow": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    }
+   },
+   "cls": "sheet k-full",
+   "tag": "DIV"
+  },
+  ".k-sheet-head": {
+   "where": "sheet:Search",
+   "info": {
+    "min-height": {
+     "v": "64px",
+     "src": "kit",
+     "raw": "calc(var(--k-barh) + var(--k-it))"
+    },
+    "height": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "padding-top": {
+     "v": "0px",
+     "src": "kit",
+     "raw": "var(--k-it)"
+    },
+    "padding-right": {
+     "v": "16px",
+     "src": "kit",
+     "raw": "var(--k-sp4)"
+    },
+    "padding-bottom": {
+     "v": "0px",
+     "src": "kit",
+     "raw": "0"
+    },
+    "padding-left": {
+     "v": "4px",
+     "src": "kit",
+     "raw": "var(--k-sp1)"
+    },
+    "font-size": {
+     "v": "16.0",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "font-weight": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "font-family": {
+     "v": "system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "line-height": {
+     "v": "1.45",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "color": {
+     "v": "#f6eadb",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "background-color": {
+     "v": "#06140a",
+     "src": "kit",
+     "raw": "var(--k-sheet-bg)"
+    },
+    "border-top-left-radius": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "gap": {
+     "v": "8px",
+     "src": ".sheet .sh",
+     "raw": "8px"
+    },
+    "white-space": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "overflow-x": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "text-overflow": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    }
+   },
+   "cls": "sh k-sheet-head",
+   "tag": "DIV"
+  },
+  ".k-sheet-title": {
+   "where": "sheet:Search",
+   "info": {
+    "min-height": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "height": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "padding-top": {
+     "v": "0px",
+     "src": "kit",
+     "raw": "0"
+    },
+    "padding-right": {
+     "v": "0px",
+     "src": "kit",
+     "raw": "0"
+    },
+    "padding-bottom": {
+     "v": "0px",
+     "src": "kit",
+     "raw": "0"
+    },
+    "padding-left": {
+     "v": "0px",
+     "src": "kit",
+     "raw": "0"
+    },
+    "font-size": {
+     "v": "22.0",
+     "src": "kit",
+     "raw": "var(--k-fs-t)"
+    },
+    "font-weight": {
+     "v": "600",
+     "src": "kit",
+     "raw": "var(--k-display-weight, 600)"
+    },
+    "font-family": {
+     "v": "Georgia, \"Iowan Old Style\", \"Palatino Linotype\", serif",
+     "src": "kit",
+     "raw": "var(--k-font-display)"
+    },
+    "line-height": {
+     "v": "1.25",
+     "src": "kit",
+     "raw": "1.25"
+    },
+    "color": {
+     "v": "#f0a344",
+     "src": "kit",
+     "raw": "var(--k-title)"
+    },
+    "background-color": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "border-top-left-radius": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "gap": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "white-space": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "overflow-x": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "text-overflow": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    }
+   },
+   "cls": "k-sheet-title",
+   "tag": "H2"
+  },
+  ".k-x": {
+   "where": "sheet:Search",
+   "info": {
+    "min-height": {
+     "v": "48px",
+     "src": "kit",
+     "raw": "var(--k-tap)"
+    },
+    "height": {
+     "v": "48px",
+     "src": "kit",
+     "raw": "var(--k-tap)"
+    },
+    "padding-top": {
+     "v": "0px",
+     "src": "kit",
+     "raw": "0"
+    },
+    "padding-right": {
+     "v": "0px",
+     "src": "kit",
+     "raw": "0"
+    },
+    "padding-bottom": {
+     "v": "0px",
+     "src": "kit",
+     "raw": "0"
+    },
+    "padding-left": {
+     "v": "0px",
+     "src": "kit",
+     "raw": "0"
+    },
+    "font-size": {
+     "v": "22.0",
+     "src": "kit",
+     "raw": "22px"
+    },
+    "font-weight": {
+     "v": "400",
+     "src": "kit",
+     "raw": "400"
+    },
+    "font-family": {
+     "v": "system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
+     "src": "kit",
+     "raw": "var(--k-font-body)"
+    },
+    "line-height": {
+     "v": "1.00",
+     "src": "kit",
+     "raw": "1"
+    },
+    "color": {
+     "v": "#f6eadb",
+     "src": "kit",
+     "raw": "var(--k-ink)"
+    },
+    "background-color": {
+     "v": "transparent",
+     "src": "kit",
+     "raw": "transparent"
+    },
+    "border-top-left-radius": {
+     "v": "24px",
+     "src": "kit",
+     "raw": "var(--k-r3)"
+    },
+    "gap": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "white-space": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "overflow-x": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "text-overflow": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    }
+   },
+   "cls": "tbtn k-x",
+   "tag": "BUTTON"
+  },
+  ".k-btn.text": {
+   "where": "sheet:Add An Animal",
+   "info": {
+    "min-height": {
+     "v": "48px",
+     "src": "kit",
+     "raw": "var(--k-tap)"
+    },
+    "height": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "padding-top": {
+     "v": "0px",
+     "src": "kit",
+     "raw": "0"
+    },
+    "padding-right": {
+     "v": "12px",
+     "src": "kit",
+     "raw": "12px"
+    },
+    "padding-bottom": {
+     "v": "0px",
+     "src": "kit",
+     "raw": "0"
+    },
+    "padding-left": {
+     "v": "12px",
+     "src": "kit",
+     "raw": "12px"
+    },
+    "font-size": {
+     "v": "15.0",
+     "src": "kit",
+     "raw": "15px"
+    },
+    "font-weight": {
+     "v": "600",
+     "src": "kit",
+     "raw": "600"
+    },
+    "font-family": {
+     "v": "system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
+     "src": "kit",
+     "raw": "var(--k-font-body)"
+    },
+    "line-height": {
+     "v": "1.20",
+     "src": "kit",
+     "raw": "1.2"
+    },
+    "color": {
+     "v": "#f0a344",
+     "src": "kit",
+     "raw": "var(--k-accent)"
+    },
+    "background-color": {
+     "v": "transparent",
+     "src": "kit",
+     "raw": "transparent"
+    },
+    "border-top-left-radius": {
+     "v": "24px",
+     "src": "kit",
+     "raw": "var(--k-r3)"
+    },
+    "gap": {
+     "v": "8px",
+     "src": "kit",
+     "raw": "var(--k-sp2)"
+    },
+    "white-space": {
+     "v": "normal",
+     "src": "kit",
+     "raw": "normal"
+    },
+    "overflow-x": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "text-overflow": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    }
+   },
+   "cls": "link k-btn text",
+   "tag": "BUTTON"
+  },
+  ".k-sheet-foot": {
+   "where": "sheet:Add An Animal",
+   "info": {
+    "min-height": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "height": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "padding-top": {
+     "v": "12px",
+     "src": ".sheet .k-sheet-foot.acts.stick",
+     "raw": "var(--k-sp3)"
+    },
+    "padding-right": {
+     "v": "16px",
+     "src": ".sheet .k-sheet-foot.acts.stick",
+     "raw": "var(--k-sp4)"
+    },
+    "padding-bottom": {
+     "v": "12px",
+     "src": ".sheet .k-sheet-foot.acts.stick",
+     "raw": "calc(var(--k-sp3) + var(--k-ib))"
+    },
+    "padding-left": {
+     "v": "16px",
+     "src": ".sheet .k-sheet-foot.acts.stick",
+     "raw": "var(--k-sp4)"
+    },
+    "font-size": {
+     "v": "16.0",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "font-weight": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "font-family": {
+     "v": "system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "line-height": {
+     "v": "1.45",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "color": {
+     "v": "#f6eadb",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "background-color": {
+     "v": "#06140a",
+     "src": ".sheet .k-sheet-foot.acts.stick",
+     "raw": "var(--k-sheet-bg)"
+    },
+    "border-top-left-radius": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "gap": {
+     "v": "12px",
+     "src": ".sheet .k-sheet-foot.acts.stick",
+     "raw": "var(--k-sp3)"
+    },
+    "white-space": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "overflow-x": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "text-overflow": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    }
+   },
+   "cls": "k-sheet-foot acts stick",
+   "tag": "DIV"
+  },
+  ".k-fsect": {
+   "where": "sheet:Add An Animal",
+   "info": {
+    "min-height": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "height": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "padding-top": {
+     "v": "0px",
+     "src": "kit",
+     "raw": "0"
+    },
+    "padding-right": {
+     "v": "12px",
+     "src": "kit",
+     "raw": "var(--k-sp3)"
+    },
+    "padding-bottom": {
+     "v": "4px",
+     "src": "kit",
+     "raw": "var(--k-sp1)"
+    },
+    "padding-left": {
+     "v": "12px",
+     "src": "kit",
+     "raw": "var(--k-sp3)"
+    },
+    "font-size": {
+     "v": "16.0",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "font-weight": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "font-family": {
+     "v": "system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "line-height": {
+     "v": "1.45",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "color": {
+     "v": "#f6eadb",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "background-color": {
+     "v": "#0d2013",
+     "src": "kit",
+     "raw": "var(--k-surface)"
+    },
+    "border-top-left-radius": {
+     "v": "16px",
+     "src": "kit",
+     "raw": "var(--k-r2)"
+    },
+    "gap": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "white-space": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "overflow-x": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "text-overflow": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    }
+   },
+   "cls": "k-fsect",
+   "tag": "DETAILS"
+  },
+  ".k-group": {
+   "where": "sheet:More Options",
+   "info": {
+    "min-height": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "height": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "padding-top": {
+     "v": "0px",
+     "src": "kit",
+     "raw": "0"
+    },
+    "padding-right": {
+     "v": "0px",
+     "src": "kit",
+     "raw": "0"
+    },
+    "padding-bottom": {
+     "v": "0px",
+     "src": "kit",
+     "raw": "0"
+    },
+    "padding-left": {
+     "v": "0px",
+     "src": "kit",
+     "raw": "0"
+    },
+    "font-size": {
+     "v": "16.0",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "font-weight": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "font-family": {
+     "v": "system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "line-height": {
+     "v": "1.45",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "color": {
+     "v": "#f6eadb",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "background-color": {
+     "v": "#0d2013",
+     "src": "kit",
+     "raw": "var(--k-surface)"
+    },
+    "border-top-left-radius": {
+     "v": "16px",
+     "src": "kit",
+     "raw": "var(--k-r2)"
+    },
+    "gap": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "white-space": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "overflow-x": {
+     "v": "hidden",
+     "src": "kit",
+     "raw": "hidden"
+    },
+    "text-overflow": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    }
+   },
+   "cls": "k-group",
+   "tag": "DIV"
+  },
+  ".k-sheet": {
+   "where": "sheet:More Options",
+   "info": {
+    "min-height": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "height": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "padding-top": {
+     "v": "0px",
+     "src": "kit",
+     "raw": "0"
+    },
+    "padding-right": {
+     "v": "16px",
+     "src": "kit",
+     "raw": "var(--k-sp4)"
+    },
+    "padding-bottom": {
+     "v": "16px",
+     "src": "kit",
+     "raw": "calc(var(--k-sp4) + var(--k-ib))"
+    },
+    "padding-left": {
+     "v": "16px",
+     "src": "kit",
+     "raw": "var(--k-sp4)"
+    },
+    "font-size": {
+     "v": "16.0",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "font-weight": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "font-family": {
+     "v": "system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "line-height": {
+     "v": "1.45",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "color": {
+     "v": "#f6eadb",
+     "src": "kit",
+     "raw": "var(--k-ink)"
+    },
+    "background-color": {
+     "v": "#0d2013",
+     "src": "kit",
+     "raw": "var(--k-surface)"
+    },
+    "border-top-left-radius": {
+     "v": "28px",
+     "src": "kit",
+     "raw": "var(--k-r4)"
+    },
+    "gap": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "white-space": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "overflow-x": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "text-overflow": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    }
+   },
+   "cls": "sheet k-sheet",
+   "tag": "DIV"
+  },
+  ".k-hero-t": {
+   "where": "page:Sample: Noodle · Overview",
+   "info": {
+    "min-height": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "height": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "padding-top": {
+     "v": "0px",
+     "src": "kit",
+     "raw": "0"
+    },
+    "padding-right": {
+     "v": "0px",
+     "src": "kit",
+     "raw": "0"
+    },
+    "padding-bottom": {
+     "v": "0px",
+     "src": "kit",
+     "raw": "0"
+    },
+    "padding-left": {
+     "v": "0px",
+     "src": "kit",
+     "raw": "0"
+    },
+    "font-size": {
+     "v": "26.0",
+     "src": "kit",
+     "raw": "26px"
+    },
+    "font-weight": {
+     "v": "600",
+     "src": "kit",
+     "raw": "var(--k-display-weight, 600)"
+    },
+    "font-family": {
+     "v": "Georgia, \"Iowan Old Style\", \"Palatino Linotype\", serif",
+     "src": "kit",
+     "raw": "var(--k-font-display)"
+    },
+    "line-height": {
+     "v": "1.20",
+     "src": "kit",
+     "raw": "1.2"
+    },
+    "color": {
+     "v": "#f0a344",
+     "src": "kit",
+     "raw": "var(--k-title)"
+    },
+    "background-color": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "border-top-left-radius": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "gap": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "white-space": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "overflow-x": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "text-overflow": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    }
+   },
+   "cls": "k-hero-t",
+   "tag": "DIV"
+  },
+  ".k-hero-sub": {
+   "where": "page:Sample: Noodle · Overview",
+   "info": {
+    "min-height": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "height": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "padding-top": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "padding-right": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "padding-bottom": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "padding-left": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "font-size": {
+     "v": "14.0",
+     "src": "kit",
+     "raw": "var(--k-fs-l)"
+    },
+    "font-weight": {
+     "v": "400",
+     "src": "kit",
+     "raw": "400"
+    },
+    "font-family": {
+     "v": "system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
+     "src": "kit",
+     "raw": "var(--k-font-body)"
+    },
+    "line-height": {
+     "v": "1.35",
+     "src": "kit",
+     "raw": "1.35"
+    },
+    "color": {
+     "v": "#8ca995",
+     "src": "kit",
+     "raw": "var(--k-muted)"
+    },
+    "background-color": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "border-top-left-radius": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "gap": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "white-space": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "overflow-x": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "text-overflow": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    }
+   },
+   "cls": "k-hero-sub",
+   "tag": "SPAN"
+  },
+  ".k-pill": {
+   "where": "page:Sample: Noodle · Overview",
+   "info": {
+    "min-height": {
+     "v": "48px",
+     "src": "kit",
+     "raw": "var(--k-tap)"
+    },
+    "height": {
+     "v": "auto",
+     "src": "kit",
+     "raw": "auto"
+    },
+    "padding-top": {
+     "v": "0px",
+     "src": "kit",
+     "raw": "0"
+    },
+    "padding-right": {
+     "v": "16px",
+     "src": "kit",
+     "raw": "var(--k-sp4)"
+    },
+    "padding-bottom": {
+     "v": "0px",
+     "src": "kit",
+     "raw": "0"
+    },
+    "padding-left": {
+     "v": "16px",
+     "src": "kit",
+     "raw": "var(--k-sp4)"
+    },
+    "font-size": {
+     "v": "15.0",
+     "src": "kit",
+     "raw": "15px"
+    },
+    "font-weight": {
+     "v": "600",
+     "src": "kit",
+     "raw": "600"
+    },
+    "font-family": {
+     "v": "system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
+     "src": "kit",
+     "raw": "var(--k-font-body)"
+    },
+    "line-height": {
+     "v": "1.20",
+     "src": "kit",
+     "raw": "1.2"
+    },
+    "color": {
+     "v": "#f6eadb",
+     "src": "kit",
+     "raw": "var(--k-ink)"
+    },
+    "background-color": {
+     "v": "transparent",
+     "src": "kit",
+     "raw": "transparent"
+    },
+    "border-top-left-radius": {
+     "v": "24px",
+     "src": "kit",
+     "raw": "var(--k-r3)"
+    },
+    "gap": {
+     "v": "8px",
+     "src": "kit",
+     "raw": "var(--k-sp2)"
+    },
+    "white-space": {
+     "v": "nowrap",
+     "src": "kit",
+     "raw": "nowrap"
+    },
+    "overflow-x": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "text-overflow": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    }
+   },
+   "cls": "k-pill",
+   "tag": "BUTTON"
+  },
+  ".k-tabs > button": {
+   "where": "page:Sample: Noodle · Overview",
+   "info": {
+    "min-height": {
+     "v": "48px",
+     "src": "kit",
+     "raw": "var(--k-tap)"
+    },
+    "height": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "padding-top": {
+     "v": "0px",
+     "src": "kit",
+     "raw": "0"
+    },
+    "padding-right": {
+     "v": "12px",
+     "src": "kit",
+     "raw": "var(--k-sp3)"
+    },
+    "padding-bottom": {
+     "v": "0px",
+     "src": "kit",
+     "raw": "0"
+    },
+    "padding-left": {
+     "v": "12px",
+     "src": "kit",
+     "raw": "var(--k-sp3)"
+    },
+    "font-size": {
+     "v": "15.0",
+     "src": "kit",
+     "raw": "15px"
+    },
+    "font-weight": {
+     "v": "600",
+     "src": "kit",
+     "raw": "600"
+    },
+    "font-family": {
+     "v": "system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
+     "src": "kit",
+     "raw": "var(--k-font-body)"
+    },
+    "line-height": {
+     "v": "1.20",
+     "src": "kit",
+     "raw": "1.2"
+    },
+    "color": {
+     "v": "#f0a344",
+     "src": "kit",
+     "raw": "var(--k-accent)"
+    },
+    "background-color": {
+     "v": "transparent",
+     "src": "kit",
+     "raw": "transparent"
+    },
+    "border-top-left-radius": {
+     "v": "0px",
+     "src": "kit",
+     "raw": "0"
+    },
+    "gap": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "white-space": {
+     "v": "nowrap",
+     "src": "kit",
+     "raw": "nowrap"
+    },
+    "overflow-x": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "text-overflow": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    }
+   },
+   "cls": "",
+   "tag": "BUTTON"
+  },
+  ".k-tile": {
+   "where": "page:Sample: Noodle · Overview",
+   "info": {
+    "min-height": {
+     "v": "88px",
+     "src": "kit",
+     "raw": "88px"
+    },
+    "height": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "padding-top": {
+     "v": "12px",
+     "src": "kit",
+     "raw": "var(--k-sp3)"
+    },
+    "padding-right": {
+     "v": "12px",
+     "src": "kit",
+     "raw": "var(--k-sp3)"
+    },
+    "padding-bottom": {
+     "v": "12px",
+     "src": "kit",
+     "raw": "var(--k-sp3)"
+    },
+    "padding-left": {
+     "v": "12px",
+     "src": "kit",
+     "raw": "var(--k-sp3)"
+    },
+    "font-size": {
+     "v": "16.0",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "font-weight": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "font-family": {
+     "v": "system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "line-height": {
+     "v": "1.45",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "color": {
+     "v": "#dc664d",
+     "src": ".late",
+     "raw": "var(--late)"
+    },
+    "background-color": {
+     "v": "#0d2013",
+     "src": "kit",
+     "raw": "var(--k-surface)"
+    },
+    "border-top-left-radius": {
+     "v": "16px",
+     "src": "kit",
+     "raw": "var(--k-r2)"
+    },
+    "gap": {
+     "v": "2px",
+     "src": "kit",
+     "raw": "2px"
+    },
+    "white-space": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "overflow-x": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "text-overflow": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    }
+   },
+   "cls": "k-tile late",
+   "tag": "DIV"
+  },
+  ".k-tile-v": {
+   "where": "page:Sample: Noodle · Overview",
+   "info": {
+    "min-height": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "height": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "padding-top": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "padding-right": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "padding-bottom": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "padding-left": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "font-size": {
+     "v": "20.0",
+     "src": "kit",
+     "raw": "20px"
+    },
+    "font-weight": {
+     "v": "600",
+     "src": "kit",
+     "raw": "var(--k-display-weight, 600)"
+    },
+    "font-family": {
+     "v": "Georgia, \"Iowan Old Style\", \"Palatino Linotype\", serif",
+     "src": "kit",
+     "raw": "var(--k-font-display)"
+    },
+    "line-height": {
+     "v": "1.20",
+     "src": "kit",
+     "raw": "1.2"
+    },
+    "color": {
+     "v": "#dc664d",
+     "src": "kit",
+     "raw": "var(--k-late)"
+    },
+    "background-color": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "border-top-left-radius": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "gap": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "white-space": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "overflow-x": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "text-overflow": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    }
+   },
+   "cls": "k-tile-v",
+   "tag": "DIV"
+  },
+  ".k-kv": {
+   "where": "page:Sample: Noodle · Overview",
+   "info": {
+    "min-height": {
+     "v": "48px",
+     "src": "kit",
+     "raw": "var(--k-tap)"
+    },
+    "height": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "padding-top": {
+     "v": "12px",
+     "src": "kit",
+     "raw": "var(--k-sp3)"
+    },
+    "padding-right": {
+     "v": "16px",
+     "src": "kit",
+     "raw": "var(--k-sp4)"
+    },
+    "padding-bottom": {
+     "v": "12px",
+     "src": "kit",
+     "raw": "var(--k-sp3)"
+    },
+    "padding-left": {
+     "v": "16px",
+     "src": "kit",
+     "raw": "var(--k-sp4)"
+    },
+    "font-size": {
+     "v": "16.0",
+     "src": "kit",
+     "raw": "var(--k-fs-b)"
+    },
+    "font-weight": {
+     "v": "400",
+     "src": "kit",
+     "raw": "400"
+    },
+    "font-family": {
+     "v": "system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
+     "src": "kit",
+     "raw": "var(--k-font-body)"
+    },
+    "line-height": {
+     "v": "1.35",
+     "src": "kit",
+     "raw": "1.35"
+    },
+    "color": {
+     "v": "#f6eadb",
+     "src": "kit",
+     "raw": "var(--k-ink)"
+    },
+    "background-color": {
+     "v": "none",
+     "src": "kit",
+     "raw": "none"
+    },
+    "border-top-left-radius": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "gap": {
+     "v": "2px 12px",
+     "src": "kit",
+     "raw": "2px var(--k-sp3)"
+    },
+    "white-space": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "overflow-x": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "text-overflow": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    }
+   },
+   "cls": "k-kv",
+   "tag": "DIV"
+  },
+  ".k-ibtn": {
+   "where": "page:Log",
+   "info": {
+    "min-height": {
+     "v": "48px",
+     "src": "kit",
+     "raw": "var(--k-tap)"
+    },
+    "height": {
+     "v": "48px",
+     "src": "kit",
+     "raw": "var(--k-tap)"
+    },
+    "padding-top": {
+     "v": "0px",
+     "src": "kit",
+     "raw": "0"
+    },
+    "padding-right": {
+     "v": "0px",
+     "src": "kit",
+     "raw": "0"
+    },
+    "padding-bottom": {
+     "v": "0px",
+     "src": "kit",
+     "raw": "0"
+    },
+    "padding-left": {
+     "v": "0px",
+     "src": "kit",
+     "raw": "0"
+    },
+    "font-size": {
+     "v": "15.0",
+     "src": "kit",
+     "raw": "15px"
+    },
+    "font-weight": {
+     "v": "600",
+     "src": "kit",
+     "raw": "600"
+    },
+    "font-family": {
+     "v": "system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
+     "src": "kit",
+     "raw": "var(--k-font-body)"
+    },
+    "line-height": {
+     "v": "1.00",
+     "src": "kit",
+     "raw": "1"
+    },
+    "color": {
+     "v": "#8ca995",
+     "src": "kit",
+     "raw": "var(--k-muted)"
+    },
+    "background-color": {
+     "v": "transparent",
+     "src": "kit",
+     "raw": "transparent"
+    },
+    "border-top-left-radius": {
+     "v": "24px",
+     "src": "kit",
+     "raw": "var(--k-r3)"
+    },
+    "gap": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "white-space": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "overflow-x": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "text-overflow": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    }
+   },
+   "cls": "k-ibtn",
+   "tag": "BUTTON"
+  },
+  ".k-month-l": {
+   "where": "page:Money",
+   "info": {
+    "min-height": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "height": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "padding-top": {
+     "v": "0px",
+     "src": "kit",
+     "raw": "0"
+    },
+    "padding-right": {
+     "v": "0px",
+     "src": "kit",
+     "raw": "0"
+    },
+    "padding-bottom": {
+     "v": "0px",
+     "src": "kit",
+     "raw": "0"
+    },
+    "padding-left": {
+     "v": "0px",
+     "src": "kit",
+     "raw": "0"
+    },
+    "font-size": {
+     "v": "18.0",
+     "src": "kit",
+     "raw": "var(--k-fs-h)"
+    },
+    "font-weight": {
+     "v": "600",
+     "src": "kit",
+     "raw": "var(--k-display-weight, 600)"
+    },
+    "font-family": {
+     "v": "Georgia, \"Iowan Old Style\", \"Palatino Linotype\", serif",
+     "src": "kit",
+     "raw": "var(--k-font-display)"
+    },
+    "line-height": {
+     "v": "1.25",
+     "src": "kit",
+     "raw": "1.25"
+    },
+    "color": {
+     "v": "#f0a344",
+     "src": "kit",
+     "raw": "var(--k-title)"
+    },
+    "background-color": {
+     "v": "none",
+     "src": "kit",
+     "raw": "none"
+    },
+    "border-top-left-radius": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "gap": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "white-space": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "overflow-x": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "text-overflow": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    }
+   },
+   "cls": "k-month-l",
+   "tag": "SPAN"
+  },
+  ".k-bd-row": {
+   "where": "page:Money",
+   "info": {
+    "min-height": {
+     "v": "48px",
+     "src": "kit",
+     "raw": "var(--k-tap)"
+    },
+    "height": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "padding-top": {
+     "v": "4px",
+     "src": "kit",
+     "raw": "var(--k-sp1)"
+    },
+    "padding-right": {
+     "v": "16px",
+     "src": "kit",
+     "raw": "var(--k-sp4)"
+    },
+    "padding-bottom": {
+     "v": "4px",
+     "src": "kit",
+     "raw": "var(--k-sp1)"
+    },
+    "padding-left": {
+     "v": "16px",
+     "src": "kit",
+     "raw": "var(--k-sp4)"
+    },
+    "font-size": {
+     "v": "14.0",
+     "src": "kit",
+     "raw": "var(--k-fs-l)"
+    },
+    "font-weight": {
+     "v": "400",
+     "src": "kit",
+     "raw": "400"
+    },
+    "font-family": {
+     "v": "system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
+     "src": "kit",
+     "raw": "var(--k-font-body)"
+    },
+    "line-height": {
+     "v": "1.25",
+     "src": "kit",
+     "raw": "1.25"
+    },
+    "color": {
+     "v": "#f6eadb",
+     "src": "kit",
+     "raw": "var(--k-ink)"
+    },
+    "background-color": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "border-top-left-radius": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "gap": {
+     "v": "8px",
+     "src": "kit",
+     "raw": "var(--k-sp2)"
+    },
+    "white-space": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "overflow-x": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "text-overflow": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    }
+   },
+   "cls": "k-bd-row",
+   "tag": "DIV"
+  },
+  ".k-bar-m": {
+   "where": "page:Money",
+   "info": {
+    "min-height": {
+     "v": "48px",
+     "src": "kit",
+     "raw": "var(--k-tap)"
+    },
+    "height": {
+     "v": "100%",
+     "src": "kit",
+     "raw": "100%"
+    },
+    "padding-top": {
+     "v": "0px",
+     "src": "kit",
+     "raw": "0"
+    },
+    "padding-right": {
+     "v": "0px",
+     "src": "kit",
+     "raw": "0"
+    },
+    "padding-bottom": {
+     "v": "2px",
+     "src": "kit",
+     "raw": "2px"
+    },
+    "padding-left": {
+     "v": "0px",
+     "src": "kit",
+     "raw": "0"
+    },
+    "font-size": {
+     "v": "11.0",
+     "src": "kit",
+     "raw": "11px"
+    },
+    "font-weight": {
+     "v": "600",
+     "src": "kit",
+     "raw": "600"
+    },
+    "font-family": {
+     "v": "system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
+     "src": "kit",
+     "raw": "var(--k-font-body)"
+    },
+    "line-height": {
+     "v": "1.00",
+     "src": "kit",
+     "raw": "1"
+    },
+    "color": {
+     "v": "#8ca995",
+     "src": "kit",
+     "raw": "var(--k-muted)"
+    },
+    "background-color": {
+     "v": "none",
+     "src": "kit",
+     "raw": "none"
+    },
+    "border-top-left-radius": {
+     "v": "12px",
+     "src": "kit",
+     "raw": "var(--k-r1)"
+    },
+    "gap": {
+     "v": "4px",
+     "src": "kit",
+     "raw": "4px"
+    },
+    "white-space": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "overflow-x": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "text-overflow": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    }
+   },
+   "cls": "k-bar-m",
+   "tag": "BUTTON"
+  },
+  ".k-prohero": {
+   "where": "page:More",
+   "info": {
+    "min-height": {
+     "v": "88px",
+     "src": "kit",
+     "raw": "88px"
+    },
+    "height": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "padding-top": {
+     "v": "16px",
+     "src": "kit",
+     "raw": "16px"
+    },
+    "padding-right": {
+     "v": "12px",
+     "src": "kit",
+     "raw": "12px"
+    },
+    "padding-bottom": {
+     "v": "16px",
+     "src": "kit",
+     "raw": "16px"
+    },
+    "padding-left": {
+     "v": "16px",
+     "src": "kit",
+     "raw": "16px"
+    },
+    "font-size": {
+     "v": "16.0",
+     "src": "kit",
+     "raw": "var(--k-fs-b)"
+    },
+    "font-weight": {
+     "v": "400",
+     "src": "kit",
+     "raw": "400"
+    },
+    "font-family": {
+     "v": "system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
+     "src": "kit",
+     "raw": "var(--k-font-body)"
+    },
+    "line-height": {
+     "v": "1.30",
+     "src": "kit",
+     "raw": "1.3"
+    },
+    "color": {
+     "v": "#f6eadb",
+     "src": "kit",
+     "raw": "var(--k-ink)"
+    },
+    "background-color": {
+     "v": "linear-gradient(135deg, #173822, #0d2013)",
+     "src": "kit",
+     "raw": "linear-gradient(135deg, var(--k-surface-3), var(--k-surface))"
+    },
+    "border-top-left-radius": {
+     "v": "28px",
+     "src": "kit",
+     "raw": "28px"
+    },
+    "gap": {
+     "v": "16px",
+     "src": "kit",
+     "raw": "16px"
+    },
+    "white-space": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "overflow-x": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "text-overflow": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    }
+   },
+   "cls": "k-row k-prohero",
+   "tag": "BUTTON"
+  },
+  ".k-empty": {
+   "where": "page:Freezer & Feeders",
+   "info": {
+    "min-height": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "height": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "padding-top": {
+     "v": "24px",
+     "src": "kit",
+     "raw": "var(--k-sp5)"
+    },
+    "padding-right": {
+     "v": "16px",
+     "src": "kit",
+     "raw": "var(--k-sp4)"
+    },
+    "padding-bottom": {
+     "v": "24px",
+     "src": "kit",
+     "raw": "var(--k-sp5)"
+    },
+    "padding-left": {
+     "v": "16px",
+     "src": "kit",
+     "raw": "var(--k-sp4)"
+    },
+    "font-size": {
+     "v": "16.0",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "font-weight": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "font-family": {
+     "v": "system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "line-height": {
+     "v": "1.45",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "color": {
+     "v": "#f6eadb",
+     "src": "kit",
+     "raw": "var(--k-ink)"
+    },
+    "background-color": {
+     "v": "#0d2013",
+     "src": "kit",
+     "raw": "var(--k-surface)"
+    },
+    "border-top-left-radius": {
+     "v": "16px",
+     "src": "kit",
+     "raw": "var(--k-r2)"
+    },
+    "gap": {
+     "v": "8px",
+     "src": "kit",
+     "raw": "var(--k-sp2)"
+    },
+    "white-space": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "overflow-x": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "text-overflow": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    }
+   },
+   "cls": "k-empty empty",
+   "tag": "DIV"
+  },
+  ".k-empty-t": {
+   "where": "page:Freezer & Feeders",
+   "info": {
+    "min-height": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "height": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "padding-top": {
+     "v": "0px",
+     "src": "kit",
+     "raw": "0"
+    },
+    "padding-right": {
+     "v": "0px",
+     "src": "kit",
+     "raw": "0"
+    },
+    "padding-bottom": {
+     "v": "0px",
+     "src": "kit",
+     "raw": "0"
+    },
+    "padding-left": {
+     "v": "0px",
+     "src": "kit",
+     "raw": "0"
+    },
+    "font-size": {
+     "v": "18.0",
+     "src": "kit",
+     "raw": "var(--k-fs-h)"
+    },
+    "font-weight": {
+     "v": "600",
+     "src": "kit",
+     "raw": "var(--k-display-weight, 600)"
+    },
+    "font-family": {
+     "v": "Georgia, \"Iowan Old Style\", \"Palatino Linotype\", serif",
+     "src": "kit",
+     "raw": "var(--k-font-display)"
+    },
+    "line-height": {
+     "v": "1.30",
+     "src": "kit",
+     "raw": "1.3"
+    },
+    "color": {
+     "v": "#f0a344",
+     "src": "kit",
+     "raw": "var(--k-title)"
+    },
+    "background-color": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "border-top-left-radius": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "gap": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "white-space": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "overflow-x": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "text-overflow": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    }
+   },
+   "cls": "k-empty-t",
+   "tag": "H2"
+  }
+ },
+ "log": [],
+ "toasts": [
+  "main → Search: ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner",
+  "main → Add Animal: ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner",
+  "main → More Options: ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner",
+  "main → Today: 5 Due: ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner",
+  "main → All 3: ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner",
+  "main → Snakes 1: ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner",
+  "main → Lizards 1: ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner",
+  "main → Amphibians 1: ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner",
+  "main → List: ✅ Showing Animals As A List",
+  "main → 🐍Sample: NoodleBall PythonFeed Overdue Since Dec : ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner",
+  "main → 🦎Sample: MangoLeopard GeckoFeed Due Today⚖️ 68 g : ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner",
+  "main → 🐸Sample: AzulBlue Poison Dart FrogLast Fed Yester: ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner",
+  "today → Search: ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner",
+  "today → Feeding: Done For All 2: ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner",
+  "today → Sample: NoodleFeed Overdue Since Dec 22: ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner",
+  "today → Sample: MangoSpot Clean: Overdue 1d: ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner",
+  "today → Sample: MangoFeed Due Today: ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner",
+  "today → Sample: MangoWater Change Due Today: ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner",
+  "today → Sample: AzulMisting Due Today: ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner",
+  "log → Search: ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner",
+  "log → All: ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner",
+  "log → Feeds: ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner",
+  "log → Sheds: ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner",
+  "log → Weights: ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner",
+  "log → Care: ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner",
+  "log → Health: ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner",
+  "log → Breeding: ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner",
+  "log → Freezer: ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner",
+  "log → Edit Entry: ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner",
+  "money → Search: ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner",
+  "money → Previous Month: ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner",
+  "money → Next Month: ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner",
+  "money → Purchase: ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner",
+  "money → Sale: ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner",
+  "money → See All Money ›: ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner",
+  "money → January 2026: In $0, Spent $0: ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner",
+  "money → February 2026: In $0, Spent $0: ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner",
+  "money → March 2026: In $0, Spent $0: ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner",
+  "money → April 2026: In $0, Spent $0: ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner",
+  "money → May 2026: In $0, Spent $0: ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner",
+  "money → June 2026: In $0, Spent $120: ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner",
+  "money → July 2026: In $0, Spent $0: ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner",
+  "money → August 2026: In $0, Spent $0: ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner",
+  "money → September 2026: In $0, Spent $0: ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner",
+  "money → October 2026: In $0, Spent $0: ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner",
+  "money → November 2026: In $0, Spent $0: ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner",
+  "money → December 2026: In $0, Spent $0: ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner",
+  "more → Corkbark ProRestore A Purchase Or See What Pro Add: ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner",
+  "more → Freezer & FeedersNo Feeder Sizes Yet: ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner",
+  "more → Care GuideTemps and prey size for 333 species: ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner",
+  "more → Power OutageWhat to do when the heat goes off: ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner",
+  "more → Enclosure LabelsQR labels that open each animal: ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner",
+  "more → SettingsMaintenance days, payday, reminders: ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner",
+  "more → What's NewNotes for recent versions›: ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner",
+  "more → SiphonAquarium & Fish Tank TrackerGoogle Play ›: ⭐ Opening Siphon On Google Play…",
+  "more → LeaflitterIsopod Colony KeeperComing Soon: 🌱 Leaflitter Is Coming Soon",
+  "more → Version 1.0: ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner",
+  "menu → Log A PurchaseFood, gear, supplies: ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner",
+  "menu → Log A SaleAn animal or anything else sold: ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner",
+  "menu → Freezer & Feeders: ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner",
+  "menu → Supplies: ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner",
+  "menu → Breeding: ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner",
+  "menu → Care Guide: ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner",
+  "add → Basics: ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner",
+  "add → Hatchling: ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner",
+  "add → Juvenile: ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner",
+  "add → Adult: ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner",
+  "add → 🐍 Snake: ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner",
+  "add → 🦎 Lizard: ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner",
+  "add → 🐸 Amphibian: ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner",
+  "add → 🐢 Turtle / Tortoise: ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner",
+  "add → 🐾 Other: ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner",
+  "add → Feeding: ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner",
+  "add → Every N Days: ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner",
+  "add → Log Only, No Reminders: ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner",
+  "logsheet → Weight: ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner",
+  "logsheet → Shed: ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner",
+  "logsheet → Care: ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner",
+  "logsheet → Waste: ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner",
+  "logsheet → Handled: ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner",
+  "logsheet → Vet: ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner",
+  "logsheet → Medication: ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner",
+  "logsheet → Paired: ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner",
+  "logsheet → Clutch Laid: ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner",
+  "logsheet → Temp / Humidity: ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner",
+  "logsheet → Note: ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner",
+  "logsheet → Fruit Flies: ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner",
+  "detail → Edit Sample: Noodle: ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner",
+  "detail → Weigh: ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner",
+  "detail → Shed: ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner",
+  "detail → In Blue: ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner",
+  "detail → Care: ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner",
+  "detail → Temp / RH: ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner",
+  "detail → Note: ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner",
+  "detail → More: ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner",
+  "detail → Ball Python Care Guide: ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner",
+  "dtab:0 → Edit Sample: Noodle: ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner",
+  "dtab:0 → Weigh: ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner",
+  "dtab:0 → Shed: ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner",
+  "dtab:0 → In Blue: ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner",
+  "dtab:0 → Care: ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner",
+  "dtab:0 → Temp / RH: ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner",
+  "dtab:0 → Note: ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner",
+  "dtab:0 → More: ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner",
+  "dtab:0 → Ball Python Care Guide: ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner",
+  "dtab:1 → Edit Sample: Noodle: ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner",
+  "dtab:1 → Weigh: ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner",
+  "dtab:1 → Shed: ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner",
+  "dtab:1 → In Blue: ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner",
+  "dtab:1 → Care: ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner",
+  "dtab:1 → Temp / RH: ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner",
+  "dtab:1 → Note: ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner",
+  "dtab:1 → More: ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner",
+  "dtab:1 → Previous Point: ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner",
+  "dtab:1 → Next Point: ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner",
+  "dtab:2 → Edit Sample: Noodle: ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner",
+  "dtab:2 → Weigh: ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner",
+  "dtab:2 → Shed: ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner",
+  "dtab:2 → In Blue: ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner",
+  "dtab:2 → Care: ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner",
+  "dtab:2 → Temp / RH: ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner",
+  "dtab:2 → Note: ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner",
+  "dtab:2 → More: ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner",
+  "dtab:2 → Edit Entry: ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner",
+  "dtab:3 → Edit Sample: Noodle: ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner",
+  "dtab:3 → Weigh: ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner",
+  "dtab:3 → Shed: ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner",
+  "dtab:3 → In Blue: ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner",
+  "dtab:3 → Care: ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner",
+  "dtab:3 → Temp / RH: ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner",
+  "dtab:3 → Note: ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner",
+  "dtab:3 → More: ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner",
+  "dtab:4 → Edit Sample: Noodle: ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner",
+  "dtab:4 → Weigh: ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner",
+  "dtab:4 → Shed: ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner",
+  "dtab:4 → In Blue: ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner",
+  "dtab:4 → Care: ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner",
+  "dtab:4 → Temp / RH: ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner",
+  "dtab:4 → Note: ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner",
+  "dtab:4 → More: ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner",
+  "dtab:4 → Edit Details: ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner",
+  "dtab:4 → 🏥 Add Your Vet's Number: ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner",
+  "dtab:4 → Vet Sheet: ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner",
+  "dtab:4 → 💡 Add A UVB Or Heat Bulb: ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner"
+ ]
+}

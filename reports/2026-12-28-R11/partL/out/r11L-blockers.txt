@@ -1,0 +1,120 @@
+R11 part L blockers on iso-boot (no kit) · REPO /root/w/r11wL
+
+== 1a. Purchase-form order (Isopods 'Starter Culture', open) → Edit Entry → 📦 Arrived 10 into Dairy Cow (count 40)
+ok  one save: Category Supplies + What Cubaris
+      edits: "⚠️ An Online Order Stays In Isopods: Cancel The Order And Log The Purchase Again For Another Category"
+      order {"what":"Starter Culture","cat":"Isopods","order":"arrived"} · 📦 Arrived → "📦 Arrived: 10 Dairy Cow · Count Now 50" · count 40 → 50 · lineIssues []
+ok  one save: Category Other + What Orange Dairy Cow
+      edits: "⚠️ An Online Order Stays In Isopods: Cancel The Order And Log The Purchase Again For Another Category"
+      order {"what":"Starter Culture","cat":"Isopods","order":"arrived"} · 📦 Arrived → "📦 Arrived: 10 Dairy Cow · Count Now 50" · count 40 → 50 · lineIssues []
+ok  one save: Category Food + What Cubaris
+      edits: "⚠️ An Online Order Stays In Isopods: Cancel The Order And Log The Purchase Again For Another Category"
+      order {"what":"Starter Culture","cat":"Isopods","order":"arrived"} · 📦 Arrived → "📦 Arrived: 10 Dairy Cow · Count Now 50" · count 40 → 50 · lineIssues []
+ok  two saves: Category Supplies, then What Cubaris
+      edits: "⚠️ An Online Order Stays In Isopods: Cancel The Order And Log The Purchase Again For Another Category" ‖ "⚠️ Lines Stay Separate: Cubaris Can't Go Into Dairy Cow"
+      order {"what":"Starter Culture","cat":"Isopods","order":"arrived"} · 📦 Arrived → "📦 Arrived: 10 Dairy Cow · Count Now 50" · count 40 → 50 · lineIssues []
+ok  two saves: What 'Orange Dairy Cow', then Category Other
+      edits: "⚠️ Lines Stay Separate: Orange Dairy Cow Can't Go Into Dairy Cow" ‖ "⚠️ An Online Order Stays In Isopods: Cancel The Order And Log The Purchase Again For Another Category"
+      order {"what":"Starter Culture","cat":"Isopods","order":"arrived"} · 📦 Arrived → "📦 Arrived: 10 Dairy Cow · Count Now 50" · count 40 → 50 · lineIssues []
+ok  control: What 'Dairy Cow' (its own species) stays Isopods
+      edits: "✅ Saved: Dec 21 · Dairy Cow · Bought 10 · $30 · Dairy Cow"
+      order {"what":"Dairy Cow","cat":"Isopods","order":"arrived"} · 📦 Arrived → "📦 Arrived: 10 Dairy Cow · Count Now 50" · count 40 → 50 · lineIssues []
+
+== 1b. isopod_log (JS copy of the HA script)
+ok  open order, Supplies, 'Cubaris': "An Online Order Needs A Bin And The Isopods Category" · count now 40
+ok  open order, Other, 'Orange Dairy Cow': "An Online Order Needs A Bin And The Isopods Category" · count now 40
+ok  open order, Supplies, 'Cork Bark': "An Online Order Needs A Bin And The Isopods Category" · count now 40
+ok  open order, Isopods, 'Cubaris': "Cubaris isn't Dairy Cow's species, morph or line, so it can't go into that bin: add it as its own bin" · count now 40
+ok  open order, isopods (lower), 'Orange Dairy Cow': "Orange Dairy Cow isn't Dairy Cow's species, morph or line, so it can't go into that bin: add it as its own bin" · count now 40
+ok  open order, no Category, 'Cubaris': "Cubaris isn't Dairy Cow's species, morph or line, so it can't go into that bin: add it as its own bin" · count now 40
+ok  control: open order, Isopods, 'Starter Culture': "stored" · count now 50 · isopod_log Arrived: "An Arrived needs an open order on this colony: mark the order Arrived on the colony"
+
+== 1c. A real Restore (readBackup + restore) of a backup holding the entry, then 📦 Arrived / the count
+ok  open order Supplies 'Cubaris'
+      readBackup ok · warn "" · restore Replace Everything tapped · stored {"cat":"Supplies","order":"open","fx":false}
+      count after restore 40 · 📦 Arrived → "⚠️ Only Isopods Arrive Into A Colony: This Order Is Supplies. Set Its Category To Isopods In Edit Entry, Or Cancel The Order" · count 40 · lineIssues []
+ok  open order Other 'Orange Dairy Cow'
+      readBackup ok · warn "" · restore Replace Everything tapped · stored {"cat":"Other","order":"open","fx":false}
+      count after restore 40 · 📦 Arrived → "⚠️ Only Isopods Arrive Into A Colony: This Order Is Other. Set Its Category To Isopods In Edit Entry, Or Cancel The Order" · count 40 · lineIssues []
+ok  open order Supplies 'Cork Bark' (a real supply)
+      readBackup ok · warn "" · restore Replace Everything tapped · stored {"cat":"Supplies","order":"open","fx":false}
+      count after restore 40 · 📦 Arrived → "⚠️ Only Isopods Arrive Into A Colony: This Order Is Supplies. Set Its Category To Isopods In Edit Entry, Or Cancel The Order" · count 40 · lineIssues []
+ok  open order isopods (lower) 'Cubaris'
+      readBackup ok · warn "1 Purchase Put Another Species Or Line Into A Colony: Check Those Colonies" · restore Replace Everything tapped · stored {"cat":"isopods","order":"open","fx":false}
+      count after restore 40 · 📦 Arrived → "⚠️ Lines Stay Separate: Cubaris Can't Go Into Dairy Cow" · count 40 · lineIssues ["buy:Cubaris"]
+ok  open order 'Isopods\u200b' (look-alike) 'Cubaris'
+      readBackup ok · warn "" · restore Replace Everything tapped · stored {"cat":"Isopods​","order":"open","fx":false}
+      count after restore 40 · 📦 Arrived → "⚠️ Only Isopods Arrive Into A Colony: This Order Is Isopods​. Set Its Category To Isopods In Edit Entry, Or Cancel The Order" · count 40 · lineIssues []
+ok  open order no Category 'Orange Dairy Cow'
+      readBackup ok · warn "1 Purchase Put Another Species Or Line Into A Colony: Check Those Colonies" · restore Replace Everything tapped · stored {"order":"open","fx":false}
+      count after restore 40 · 📦 Arrived → "⚠️ Lines Stay Separate: Orange Dairy Cow Can't Go Into Dairy Cow" · count 40 · lineIssues ["buy:Orange Dairy Cow"]
+ok  counted Bought (fx.count) Supplies 'Cubaris'
+      readBackup ok · warn "" · restore Replace Everything tapped · stored {"cat":"Supplies","fx":true}
+      count after restore 40 · 📦 Arrived → "(not an open order)" · count 40 · lineIssues []
+ok  counted Bought (fx.count) Other 'Orange Dairy Cow'
+      readBackup ok · warn "" · restore Replace Everything tapped · stored {"cat":"Other","fx":true}
+      count after restore 40 · 📦 Arrived → "(not an open order)" · count 40 · lineIssues []
+ok  counted Bought (fx.count) Supplies 'Cork Bark'
+      readBackup ok · warn "" · restore Replace Everything tapped · stored {"cat":"Supplies","fx":true}
+      count after restore 40 · 📦 Arrived → "(not an open order)" · count 40 · lineIssues []
+ok  control: counted Bought Isopods 'Starter Culture'
+      readBackup ok · warn "" · restore Replace Everything tapped · stored {"cat":"Isopods","fx":true}
+      count after restore 40 · 📦 Arrived → "(not an open order)" · count 40 · lineIssues []
+
+== 1d. A counted purchase (not an order: isopod_log Bought 10 'Starter Culture' Isopods into Dairy Cow, 40 → 50), then Edit Entry
+✗   one save: Category Supplies + What Cubaris
+      edits: "✅ Saved: Dec 21 · Dairy Cow · Bought 10 · $30 · Cubaris"
+      entry {"what":"Cubaris","cat":"Supplies","fxCount":true} · count 50 → 50 · lineIssues [] · Restore warns ""
+✗   one save: Category Other + What Orange Dairy Cow
+      edits: "✅ Saved: Dec 21 · Dairy Cow · Bought 10 · $30 · Orange Dairy Cow"
+      entry {"what":"Orange Dairy Cow","cat":"Other","fxCount":true} · count 50 → 50 · lineIssues [] · Restore warns ""
+✗   two saves: Category Supplies, then What Cubaris
+      edits: "✅ Saved: Dec 21 · Dairy Cow · Bought 10 · $30 · Starter Culture" ‖ "✅ Saved: Dec 21 · Dairy Cow · Bought 10 · $30 · Cubaris"
+      entry {"what":"Cubaris","cat":"Supplies","fxCount":true} · count 50 → 50 · lineIssues [] · Restore warns ""
+ok  control: What Cubaris alone (Isopods kept)
+      edits: "⚠️ Lines Stay Separate: Cubaris Can't Go Into Dairy Cow"
+      entry {"what":"Starter Culture","cat":"Isopods","fxCount":true} · count 50 → 50 · lineIssues [] · Restore warns ""
+
+== 1f. That counted purchase, now Supplies 'Cubaris' (1d), then only How Many changed 10 → 30 in Edit Entry, and Delete + Undo
+✗   counted 'Starter Culture' → Supplies 'Cubaris' ("✅ Saved: Dec 21 · Dairy Cow · Bought 10 · $30 · Cubaris", count 50) → How Many 30: "✅ Saved: Dec 21 · Dairy Cow · Bought 30 · $30 · Cubaris · Dairy Cow Count Now 70" · count 50 → 70 · entry {"what":"Cubaris","cat":"Supplies","qty":30} · lineIssues []
+ok  control: Supplies 'Cork Bark' never counted → How Many 30: "✅ Saved: Dec 21 · Dairy Cow · Bought 30 · $30 · Cork Bark" · count 40
+
+== 1e. An order that arrived (counted as 'Starter Culture'), edited afterwards, then its Arrived deleted (the order reopens) and 📦 Arrived again
+ok  Category Supplies + What Cubaris
+      arrived "📦 Arrived: 10 Dairy Cow · Count Now 50" (count 50) · edits "✅ Saved: Dec 21 · Dairy Cow · Bought 10 · $30 · Cubaris" · lineIssues after edit ["buy:Cubaris"]
+      delete Arrived "🗑️ Deleted: Dec 24 · Dairy Cow · Arrived 10 · Dairy Cow Count Now 40 · Order Open Again" · order now {"what":"Cubaris","cat":"Supplies","order":"open"} · 📦 Arrived again → "⚠️ Only Isopods Arrive Into A Colony: This Order Is Supplies. Set Its Category To Isopods In Edit Entry, Or C · count 40
+ok  Category Supplies, then What Cubaris
+      arrived "📦 Arrived: 10 Dairy Cow · Count Now 50" (count 50) · edits "✅ Saved: Dec 21 · Dairy Cow · Bought 10 · $30 · Starter Culture" ‖ "✅ Saved: Dec 21 · Dairy Cow · Bought 10 · $30 · Cubaris" · lineIssues after edit ["buy:Cubaris"]
+      delete Arrived "🗑️ Deleted: Dec 24 · Dairy Cow · Arrived 10 · Dairy Cow Count Now 40 · Order Open Again" · order now {"what":"Cubaris","cat":"Supplies","order":"open"} · 📦 Arrived again → "⚠️ Only Isopods Arrive Into A Colony: This Order Is Supplies. Set Its Category To Isopods In Edit Entry, Or C · count 40
+
+== 2. Edit Entry Note-only (and Date-only) saves on the stored shapes R10 blocker 3 named: only the note (date) may change
+ok  Note-only · Event " Sold ": "✅ Saved: Dec 20 · Dairy Cow · Sold 5 · $10 · carrot · → Lee · checked R11" · changed ["note"] · count 40 → 40
+ok  Date-only · Event " Sold ": "✅ Saved: Dec 22 · Dairy Cow · Sold 5 · $10 · carrot · → Lee" · changed ["date","sortKey"] · count 40 → 40
+ok  Note-only · Event "Bought ": "✅ Saved: Dec 20 · Dairy Cow · Bought 5 · $10 · carrot · → Lee · checked R11" · changed ["note"] · count 40 → 40
+ok  Date-only · Event "Bought ": "✅ Saved: Dec 22 · Dairy Cow · Bought 5 · $10 · carrot · → Lee" · changed ["date","sortKey"] · count 40 → 40
+ok  Note-only · Event "Sold " (trailing): "✅ Saved: Dec 20 · Dairy Cow · Sold 5 · $10 · carrot · → Lee · checked R11" · changed ["note"] · count 40 → 40
+ok  Date-only · Event "Sold " (trailing): "✅ Saved: Dec 22 · Dairy Cow · Sold 5 · $10 · carrot · → Lee" · changed ["date","sortKey"] · count 40 → 40
+ok  Note-only · Event "  Loss": "✅ Saved: Dec 20 · Dairy Cow · Loss 5 · $10 · carrot · → Lee · checked R11" · changed ["note"] · count 40 → 40
+ok  Date-only · Event "  Loss": "✅ Saved: Dec 22 · Dairy Cow · Loss 5 · $10 · carrot · → Lee" · changed ["date","sortKey"] · count 40 → 40
+ok  Note-only · Event "": "✅ Saved: Dec 20 · Dairy Cow · Not Set 5 · $10 · carrot · → Lee · checked R11" · changed ["note"] · count 40 → 40
+ok  Date-only · Event "": "✅ Saved: Dec 22 · Dairy Cow · Not Set 5 · $10 · carrot · → Lee" · changed ["date","sortKey"] · count 40 → 40
+ok  Note-only · no Event key: "✅ Saved: Dec 20 · Dairy Cow · Not Set 5 · $10 · carrot · → Lee · checked R11" · changed ["note"] · count 40 → 40
+ok  Date-only · no Event key: "✅ Saved: Dec 22 · Dairy Cow · Not Set 5 · $10 · carrot · → Lee" · changed ["date","sortKey"] · count 40 → 40
+ok  Note-only · Event " sold " (lower, spaced): "✅ Saved: Dec 20 · Dairy Cow · sold 5 · $10 · carrot · → Lee · checked R11" · changed ["note"] · count 40 → 40
+ok  Date-only · Event " sold " (lower, spaced): "✅ Saved: Dec 22 · Dairy Cow · sold 5 · $10 · carrot · → Lee" · changed ["date","sortKey"] · count 40 → 40
+ok  Note-only · Event "Sold\u00a0" (no-break space): "✅ Saved: Dec 20 · Dairy Cow · Sold 5 · $10 · carrot · → Lee · checked R11" · changed ["note"] · count 40 → 40
+ok  Date-only · Event "Sold\u00a0" (no-break space): "✅ Saved: Dec 22 · Dairy Cow · Sold 5 · $10 · carrot · → Lee" · changed ["date","sortKey"] · count 40 → 40
+ok  Note-only · Event "\tTraded": "✅ Saved: Dec 20 · Dairy Cow · Traded 5 · $10 · carrot · → Lee · checked R11" · changed ["note"] · count 40 → 40
+ok  Date-only · Event "\tTraded": "✅ Saved: Dec 22 · Dairy Cow · Traded 5 · $10 · carrot · → Lee" · changed ["date","sortKey"] · count 40 → 40
+ok  Note-only · Bin "Dairy Cow " (Sold 5): "✅ Saved: Dec 20 · Dairy Cow · Sold 5 · $10 · carrot · → Lee · checked R11" · changed ["note"] · count 40 → 40
+ok  Date-only · Bin "Dairy Cow " (Sold 5): "✅ Saved: Dec 22 · Dairy Cow · Sold 5 · $10 · carrot · → Lee" · changed ["date","sortKey"] · count 40 → 40
+ok  Note-only · Bin " Dairy Cow" (Loss 3): "✅ Saved: Dec 20 · Dairy Cow · Loss 3 · checked R11" · changed ["note"] · count 40 → 40
+ok  Date-only · Bin " Dairy Cow" (Loss 3): "✅ Saved: Dec 22 · Dairy Cow · Loss 3" · changed ["date","sortKey"] · count 40 → 40
+ok  Note-only · Category "Supplies " (Bought): "✅ Saved: Dec 20 · Dairy Cow · Bought 5 · $10 · carrot · checked R11" · changed ["note"] · count 40 → 40 · bins written
+ok  Date-only · Category "Supplies " (Bought): "✅ Saved: Dec 22 · Dairy Cow · Bought 5 · $10 · carrot" · changed ["date","sortKey"] · count 40 → 40 · bins written
+ok  Note-only · Category " Isopods" (Sold): "✅ Saved: Dec 20 · Dairy Cow · Sold 5 · $10 · carrot · → Lee · checked R11" · changed ["note"] · count 40 → 40 · bins written
+ok  Date-only · Category " Isopods" (Sold): "✅ Saved: Dec 22 · Dairy Cow · Sold 5 · $10 · carrot · → Lee" · changed ["date","sortKey"] · count 40 → 40 · bins written
+ok  Note-only · Platform " eBay " (Sold): "✅ Saved: Dec 20 · Dairy Cow · Sold 5 · $10 · carrot · → Lee · checked R11" · changed ["note"] · count 40 → 40 · bins written
+ok  Date-only · Platform " eBay " (Sold): "✅ Saved: Dec 22 · Dairy Cow · Sold 5 · $10 · carrot · → Lee" · changed ["date","sortKey"] · count 40 → 40 · bins written
+
+✗ 4 case(s) broken

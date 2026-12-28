@@ -1,0 +1,23 @@
+594b96e (323 taps) against kit (298 taps)
+
+== colonies: 24 screens on 594b96e, 18 on kit
+   only on 594b96e: Species Guide · Dairy Cow | Care Card | Bin Label | sitter | Species Guide · Powder Orange | Species Guide · Rubber Ducky
+   only on kit: (none)
+
+== today: 9 screens on 594b96e, 13 on kit
+   only on 594b96e: Species Guide · Dairy Cow | Care Card | Bin Label | sitter
+   only on kit: Search | What Happened? | Powder Orange | Rubber Ducky | Purchase | Add A Colony | Cull Or Sell Out | Split Into New Bins
+
+== log: 10 screens on 594b96e, 10 on kit
+   only on 594b96e: (none)
+   only on kit: (none)
+
+== money: 9 screens on 594b96e, 17 on kit
+   only on 594b96e: (none)
+   only on kit: Search | What Happened? | Dairy Cow | Powder Orange | Rubber Ducky | Add A Colony | Cull Or Sell Out | Split Into New Bins
+
+== more: 41 screens on 594b96e, 41 on kit
+   only on 594b96e: (none)
+   only on kit: (none)
+
+errors: 594b96e 0, kit 0; bad text: 0 / 0; unnamed buttons: 0 / 0

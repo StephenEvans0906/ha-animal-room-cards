@@ -1,0 +1,156 @@
+# Step 5 Siphon: old phone /root/w/r11U/old-r6 (9061e608) and main phone /root/w/r11wU, one Home Assistant
+• [old] Add Tank Community 75
+    toast: ✅ Reminders Every 7 Days
+    toast: Filled in 7 water values. Change any target, then save.
+    toast: ✅ Added Community 75 · 2 Added Entries
+• [old] Add Tank Planted 40 Breeder
+    toast: ✅ Reminders Every 7 Days
+    toast: ✅ Added Planted 40 Breeder · 1 Added Entry
+• [old] Add Tank 20 Long Shrimp
+    toast: ✅ Reminders Every 7 Days
+    toast: ✅ Added 20 Long Shrimp · 2 Added Entries
+• [old] Add Tank Nano 12
+    toast: ✅ Reminders Every 7 Days
+    toast: ✅ Added Nano 12 · 1 Added Entry
+• [old] Add Tank Quarantine 10
+    toast: ✅ Reminders Every 7 Days
+    toast: ✅ Added Quarantine 10 · 1 Added Entry
+• [old] Community 75: 🍽️ Fed
+    toast: ✅ Logged: Fed · Community 75
+• [old] Planted 40 Breeder: 🍽️ Fed
+    toast: ✅ Logged: Fed · Planted 40 Breeder
+• [old] Community 75: 🍽️ Fed
+    toast: ✅ Logged: Fed · Community 75
+• [old] Planted 40 Breeder: 🍽️ Fed
+    toast: ✅ Logged: Fed · Planted 40 Breeder
+• [old] Community 75: 🍽️ Fed
+    toast: ✅ Logged: Fed · Community 75
+• [old] Planted 40 Breeder: 🍽️ Fed
+    toast: ✅ Logged: Fed · Planted 40 Breeder
+• [old] Community 75: 🍽️ Fed
+    toast: ✅ Logged: Fed · Community 75
+• [old] Planted 40 Breeder: 🍽️ Fed
+    toast: ✅ Logged: Fed · Planted 40 Breeder
+• [old] Community 75: 🍽️ Fed
+    toast: ✅ Logged: Fed · Community 75
+• [old] Planted 40 Breeder: 🍽️ Fed
+    toast: ✅ Logged: Fed · Planted 40 Breeder
+• [old] Community 75: 💧 30% Water Change
+    toast: ✅ Logged: Water Change · Community 75 · 30%
+• [old] Community 75: 🧪 Easy Green
+    toast: ✅ Logged: Dose · Community 75 · 2 Easy Green
+• [old] Community 75: 📊 Test (nitrate 20, pH 6.8)
+    toast: ✅ Logged: Test · Community 75 · pH 6.8 · Nitrate 20 ppm
+• [old] Planted 40 Breeder: 💧 50% Water Change
+    toast: ✅ Logged: Water Change · Planted 40 Breeder · 50%
+• [old] Planted 40 Breeder: 🧽 Filter
+    toast: ✅ Logged: Filter Clean · Planted 40 Breeder
+• [old] 20 Long Shrimp: 💧 10% Water Change
+    toast: ✅ Logged: Water Change · 20 Long Shrimp · 10%
+• [old] 20 Long Shrimp: Birth: 15 Cherry Shrimp
+    toast: ✅ Logged: Birth · 20 Long Shrimp · 15 Cherry Shrimp
+• [old] 20 Long Shrimp: Sale: 10 Cherry Shrimp to Club, $25
+    toast: ✅ Logged: Sale · 20 Long Shrimp · 10 Cherry Shrimp · $25
+• [old] Community 75: Loss: 1 Neon Tetra
+    toast: ✅ Logged: Loss · Community 75 · 1 Neon Tetra
+• [old] Nano 12: 💧 30% Water Change
+    toast: ✅ Logged: Water Change · Nano 12 · 30%
+• [old] Quarantine 10: 💧 30% Water Change
+    toast: ✅ Logged: Water Change · Quarantine 10 · 30%
+• [old] Purchase: Seachem Prime $12.99
+    toast: ✅ Logged: Purchase · Seachem Prime · $12.99
+• [old] Supply: Seachem Prime, 1 bottle, low at 1  !! ERROR no supadd
+    (no toast)
+• [old] Community 75: ✏️ Edit Tank, Panda Cory 6 → 7
+    toast: ✅ Saved Community 75 · Count Logged
+• [old] 📷 tank photo
+    (no toast)
+FAIL the old phone made its data
+      Supply: Seachem Prime, 1 bottle, low at 1: no supadd
+  ⇄ old Sync Now: Last sync: Home Assistant 5 tanks added, 30 log entries added; this phone no changes. Synced 9:00 AM. In Home Assistant: 5 Active, 0 Archived · 0 removed items.
+ok   Home Assistant has the old phone's 5 tanks (5), 30 log, 0 supplies
+  ⇄ main Sync Now (asked first: First sync. This is what it will do: • Home Assistant: no changes • This phone: 5 tanks added, 30 log entries added If it changes or removes anything on this ph): Last sync: Home Assistant no changes; this phone 5 tanks added, 30 log entries added. Synced 9:00 AM. In Home Assistant: 5 Active, 0 Archived · 0 removed items.
+ok   the main phone got everything (5 tanks, 30 log)
+ok   no page errors so far
+• [main] main: Community 75 [data-topin="1"]
+    toast: ✅ Top Off: 1 In (≈3.7 Gal)
+• [main] main: Planted 40 Breeder [data-topin="0.5"]
+    toast: ✅ Top Off: ½ In (≈1.4 Gal)
+• [main] main: Nano 12 [data-top="2"]
+    toast: ✅ Logged: Top Off · Nano 12 · 2 gal
+• [main] main: Community 75 Edit Tank → Top Off Every 7
+    toast: ✅ Saved Community 75
+• [main] main: Room Equipment RO/DI Cartridges
+    toast: ✅ Added RO/DI Cartridges
+• [main] main: Maintenance Days Sat
+    toast: ✅ Maintenance Days: Sat · Closest
+main's new things: {"topDays":7,"away":"Flagstaff","autoDoses":"Easy Green 2","seasons":"{\"wc\":{\"on\":[3,4,5,6,7,8,9,10]}}","cycling":"{\"on\":true,\"since\":\"2026-12-18\"}","tops":"0.5in/1.4gal,1in/3.7gal/75,2gal","time":"18:00,07:45","cause":"jumped","health":"Otocinclus:[\"Not Eating\"]:open","gear":"RO/DI Cartridges:rodi:6mo:2026-06-20:5-stage","shop":"Filter Floss","shopSeen":"Filter Floss"}
+  ⇄ main Sync Now: Last sync: Home Assistant 5 tanks changed, 6 log entries added, 2 supplies added; this phone no changes. Synced 10:00 AM. In Home Assistant: 5 Active, 0 Archived · 0 removed items.
+ok   Home Assistant holds every new thing as main wrote it
+  ⇄ old Sync Now: Last sync: nothing to change. Synced 11:00 AM. In Home Assistant: 5 Active, 0 Archived · 0 removed items.
+ok   the old phone holds every new thing as it came (nothing dropped on the way in)
+ok   the old phone shows the new records with no page error
+old phone sees: [["Community 75","Water Change Due Today","Neon Tetra=18,Panda Cory=7"],["Planted 40 Breeder","Water Change Due Today","Harlequin Rasbora=12"],["20 Long Shrimp","Water Change Off Season · Back In March","Cherry Shrimp=35,Nerite Snail=2"],["Nano 12","Water Change In 2d","Betta=1"],["Quarantine 10","Water Change Overdue 2d","Otocinclus=4"]]
+old phone, Community 75 page (start): Community 75 Community 7575 gal · FishWater Change Due Today OverviewWaterLivestockPhotosLog Water ChangeTodayLast Dec 13 · 30%Top OffIn 7dLast Dec 20 · 3.7 galFeedingFeed Due TodayLast Dec 19Last TestTodayNitrate 15 ppmGearIn 20dCanister FilterFedTestFilterTrimTreatEasy Green10% Water Change30% Water Change50% Water Change Top Off+½ In+1 In+2 In .arrs { display: flex; flex-direction: column; gap: 10px; margin: 12px 0; } .arr { border: 1px solid var(--t-line); border-radius: 14px; padding: 12px 14px; background: var(--a-s1, rgba(124,196,255,.05)); display: flex; flex-direction: column; gap: 6p
+ok   the old phone doesn't count main's Top Off as a water change (water change still due 2026-12-20)
+• [old] old: Community 75 Edit Tank: Panda Cory 7 → 8
+    toast: ✅ Saved Community 75 · Count Logged
+• [old] old: Nano 12 Edit Tank: Water Change Every 7 → 5
+    toast: ✅ Saved Nano 12
+• [old] old: 20 Long Shrimp Edit Tank: Save with no changes
+    toast: No Changes
+• [old] old: Community 75 Edit Entry on the Top Off
+    toast: ✅ Saved: Sun, Dec 20 · Community 75 · Top Off · 1 in (≈3.7 gal)
+• [old] old: Quarantine 10 Edit Entry on the Health case
+    toast: ✅ Saved: Sat, Dec 19 · Quarantine 10 · Health · Otocinclus · Not Eating
+old phone's Supplies list: []
+old: RO/DI Cartridges isn't in its Supplies
+old: Filter Floss isn't in its Supplies
+• [old] old: Community 75 💧 30% Water Change
+    toast: ✅ Logged: Water Change · Community 75 · 30%
+• [old] old: Nano 12 🍽️ Fed
+    toast: ✅ Logged: Fed · Nano 12
+ok   no page error on the old phone
+after the old phone's edits, the new things on it: {"topDays":7,"away":"Flagstaff","autoDoses":"Easy Green 2","seasons":"{\"wc\":{\"on\":[3,4,5,6,7,8,9,10]}}","cycling":"{\"on\":true,\"since\":\"2026-12-18\"}","tops":"0.5in/1.4gal,1in/3.7gal/75,2gal","time":"18:00,07:45","cause":"jumped","health":"Otocinclus:[\"Not Eating\"]:open","gear":"RO/DI Cartridges:rodi:6mo:2026-06-20:5-stage","shop":"Filter Floss","shopSeen":"Filter Floss"}
+  ⇄ old Sync Now: Last sync: Home Assistant 2 tanks changed, 3 log entries added, 2 log entries changed; this phone no changes. Synced 11:30 AM. In Home Assistant: 5 Active, 0 Archived · 0 removed items.
+  ⇄ main Sync Now: Last sync: nothing to change. Synced 12:00 PM. In Home Assistant: 5 Active, 0 Archived · 0 removed items.
+  ⇄ old Sync Now: Last sync: nothing to change. Synced 12:00 PM. In Home Assistant: 5 Active, 0 Archived · 0 removed items.
+  ⇄ main Sync Now: Last sync: nothing to change. Synced 12:00 PM. In Home Assistant: 5 Active, 0 Archived · 0 removed items.
+ok   main still has topDays after the old phone's edits and syncs (7)
+ok   main still has away after the old phone's edits and syncs ("Flagstaff")
+ok   main still has autoDoses after the old phone's edits and syncs ("Easy Green 2")
+ok   main still has seasons after the old phone's edits and syncs ("{\"wc\":{\"on\":[3,4,5,6,7,8,9,10]}}")
+ok   main still has cycling after the old phone's edits and syncs ("{\"on\":true,\"since\":\"2026-12-18\"}")
+ok   main still has tops after the old phone's edits and syncs ("0.5in/1.4gal,1in/3.7gal/75,2gal")
+ok   main still has time after the old phone's edits and syncs ("18:00,07:45")
+ok   main still has cause after the old phone's edits and syncs ("jumped")
+ok   main still has health after the old phone's edits and syncs ("Otocinclus:[\"Not Eating\"]:open")
+ok   main still has gear after the old phone's edits and syncs ("RO/DI Cartridges:rodi:6mo:2026-06-20:5-stage")
+ok   main still has shop after the old phone's edits and syncs ("Filter Floss")
+ok   main still has shopSeen after the old phone's edits and syncs ("Filter Floss")
+ok   main has the old phone's edits too (Panda Cory {"name":"Panda Cory","count":8,"base":{"rid":"r-community-75-pandacory","n":null,"ids":[],"not":[],"made":true}}, Nano 12 every 5)
+ok   main has the old phone's water change (1)
+  supply Filter Floss: {"id":"shop-mxw3da94","shop":true,"updated":1797786003496,"v":1}
+  supply RO/DI Cartridges: {"id":"rg-1797786003705","kind":"gear","gk":"rodi","every":6,"everyU":"mo","last":"2026-06-20","note":"5-stage","added":"2026-12-20","updated":1797786003705,"v":1}
+  log 2026-12-20 · Community 75 · Top Off · 1 in (≈3.7 gal): {"gal":3.7,"in":1,"std":"75","id":"app-1797786000316","tankId":"community-75","type":"topoff","date":"2026-12-20","sortKey":1797786000316,"ts":1797786000316,"source":"app","updated":1797789605743,"v":1,"note":"old phone note"}
+  log 2026-12-20 · Planted 40 Breeder · Top Off · 0.5 in (≈1.4 gal): {"gal":1.4,"in":0.5,"id":"app-1797786000905","tankId":"planted-40-breeder","type":"topoff","date":"2026-12-20","sortKey":1797786000905,"ts":1797786000905,"source":"app","updated":1797786000905,"v":1}
+  log 2026-12-20 · Nano 12 · Top Off · 2 gal: {"gal":2,"id":"app-1797786001485","tankId":"nano-12","type":"topoff","date":"2026-12-20","sortKey":1797786001485,"ts":1797786001485,"source":"app","updated":1797786001485,"v":1}
+  log 2026-12-19 · Quarantine 10 · Health · Otocinclus · Not Eating: {"symptoms":["Not Eating"],"id":"app-1797786003443","tankId":"quarantine-10","type":"health","date":"2026-12-19","sortKey":1797699603443,"ts":1797786003443,"source":"app","updated":1797789606913,"v":1,"what":"Otocinclus","note":"not eating, old phone note"}
+main's Shopping List: [["Filter Floss",false,false]] | Room Equipment: [["RO/DI Cartridges","2026-06-20",6,"mo"]] | Supplies: []
+main sees: [["Community 75","Water Change In 6d","2026-12-26"],["Planted 40 Breeder","Water Change In 6d","2026-12-26"],["20 Long Shrimp","Water Change Off Season · Back In March","2027-03-01"],["Nano 12","Water Change Due Today","2026-12-20"],["Quarantine 10","Water Change Overdue 2d","2026-12-18"]]
+ok   no page error on either phone at the end
+ok   both phones hold the same records at the end
+B: main closed the case and replaced the cartridges: {"outcome":"recovered","last":"2026-12-21"}
+• [old] old: Quarantine 10 Edit Entry on the Health case (B)
+    toast: ✅ Saved: Sat, Dec 19 · Quarantine 10 · Health · Otocinclus · Not Eating
+  ⇄ main Sync Now: Last sync: Home Assistant 1 log entry changed, 1 supply changed; this phone no changes. Synced 9:05 AM. In Home Assistant: 5 Active, 0 Archived · 0 removed items.
+  ⇄ old Sync Now: Last sync: Home Assistant 1 log entry changed; this phone 1 log entry changed, 1 supply changed. Synced 9:05 AM. In Home Assistant: 5 Active, 0 Archived · 0 removed items.
+  ⇄ main Sync Now: Last sync: Home Assistant no changes; this phone 1 log entry changed. Synced 9:05 AM. In Home Assistant: 5 Active, 0 Archived · 0 removed items.
+  ⇄ old Sync Now: Last sync: nothing to change. Synced 9:05 AM. In Home Assistant: 5 Active, 0 Archived · 0 removed items.
+B after the syncs, on main: {"case":{"outcome":"recovered","closed":"2026-12-21","note":"B: old phone note"},"rodi":{"last":"2026-12-21","done":1}}
+ok   B: the case stays Recovered (main) with the old phone's note
+ok   B: the cartridges stay ✓ Replaced (main) after the old phone's Qty edit
+ok   B: no page error
+
+FAILS:
+the old phone made its data

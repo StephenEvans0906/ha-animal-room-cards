@@ -1,0 +1,210 @@
+
+=== siphon: 37 screens, 527 controls checked; crawl errors: 0
+  noname: none
+  placeholderOnly: none
+  emojiName: none
+  norole: none
+  small: 7 kind(s)
+    - button.link.k-btn.text[id=jnprev][aria-label=Previous Page] 48x40 "Previous Page" (min-height from: .jnpgs .link)   @ sheet:Tank Journal
+    - button.link.k-btn.text[id=jnnext][aria-label=Next Page] 48x40 "Next Page" (min-height from: .jnpgs .link)   @ sheet:Tank Journal
+    - button.segb.shchip.on.k-chip 48x40 "This Year" (min-height from: .shchips .segb)   @ sheet:Tank Journal | sheet:Tank Journal | sheet:Tank Journal | sheet:Tank Journal
+    - button.segb.shchip.k-chip 48x40 "Last Year" (min-height from: .shchips .segb)   @ sheet:Tank Journal | sheet:Tank Journal | sheet:Tank Journal
+    - input[id=sheetfile][aria-label=Spreadsheet File] 1x1 "Spreadsheet File" (min-height from: #sheetfile)   @ page:Import From A Spreadsheet
+    - button.k-btn.pri.primary.small 48x40 "✓ Yes" (min-height from: .spacts .primary.small)   @ sheet:Black Rose · Livestock
+    - button.qb.small.k-btn.sec 48x40 "Not This" (min-height from: .spacts .qb.small)   @ sheet:Black Rose · Livestock
+  inlineSmall: none
+
+=== corkbark: 41 screens, 752 controls checked; crawl errors: 0
+  noname: none
+  placeholderOnly: none
+  emojiName: none
+  norole: 1 kind(s)
+    - div.gchart[data-act=gpt] "395 g310 gOct 25, 2026Dec 22, "   @ page:Sample: Noodle · Growth | page:Sample: Noodle · Growth
+  small: 1 kind(s)
+    - button.k-bar-m[data-act=kmonth][aria-label=January 2026: In $0, Spe] 27x118 "January 2026: In $0, Spent $0" (min-height from: button.k-bar-m)   @ page:Money | page:Money | page:Money | page:Money
+  inlineSmall: none
+
+=== leaflitter: 34 screens, 403 controls checked; crawl errors: 0
+  noname: none
+  placeholderOnly: none
+  emojiName: none
+  norole: none
+  small: 3 kind(s)
+    - button.k-bar-m[aria-label=January 2026: In $0, Spe] 27x118 "January 2026: In $0, Spent $0" (min-height from: button.k-bar-m)   @ page:Money | page:Money | page:Money | page:Money
+    - button.mbar[aria-label=January 2026: In $0, Spe] 999x26 "January 2026: In $0, Spent $0" (min-height from: none)   @ sheet:Money | sheet:Money | sheet:Money | sheet:Money
+    - button.mbar.on[aria-label=December 2026: In $35, S] 999x26 "December 2026: In $35, Spent $" (min-height from: none)   @ sheet:Money
+  inlineSmall: none
+
+=== kit parts side by side (first visible one in each app; value, then who sets it: kit = the kit's own rule)
+  .k-bar  (siphon, corkbark, leaflitter)
+      line-height            siphon: 1.45 [inherited/ua]  |  corkbark: 1.45 [inherited/ua]  |  leaflitter: 1.50 [inherited/ua]
+  .k-title  (siphon, corkbark, leaflitter)
+      font-weight            siphon: 600 [kit]  |  corkbark: 600 [kit]  |  leaflitter: 700 [kit]
+      white-space            siphon:  [inherited/ua]  |  corkbark:  [inherited/ua]  |  leaflitter: nowrap [.iso-bar h1]
+      overflow-x             siphon:  [inherited/ua]  |  corkbark:  [inherited/ua]  |  leaflitter: hidden [.iso-bar h1]
+      text-overflow          siphon:  [inherited/ua]  |  corkbark:  [inherited/ua]  |  leaflitter: ellipsis [.iso-bar h1]
+  .k-hbtn  (siphon, corkbark, leaflitter): same everywhere (only --k-* palette differs)
+  .k-nav  (siphon, corkbark, leaflitter)
+      line-height            siphon: 1.50 [inherited/ua]  |  corkbark: 1.45 [inherited/ua]  |  leaflitter: 1.50 [inherited/ua]
+  .k-nav .k-tab  (siphon, corkbark, leaflitter): same everywhere (only --k-* palette differs)
+  .k-tab-l  (siphon, corkbark, leaflitter)
+      font-size              siphon: 12.0 [kit]  |  corkbark: 12.0 [.nav button > span:not(.ni):not(.badge)]  |  leaflitter: 12.0 [kit]
+      white-space            siphon: nowrap [kit]  |  corkbark: nowrap [.nav button > span:not(.ni):not(.badge)]  |  leaflitter: nowrap [kit]
+  .k-fab  (siphon, corkbark, leaflitter): same everywhere (only --k-* palette differs)
+  .k-toast  (siphon, corkbark, leaflitter)
+      height                 siphon: 1px [#toast.hidden]  |  corkbark:  [inherited/ua]  |  leaflitter: 1px [#toast.hidden]
+      padding-top            siphon: 0px [#toast.hidden]  |  corkbark: 4px [kit]  |  leaflitter: 0px [#toast.hidden]
+      padding-right          siphon: 0px [#toast.hidden]  |  corkbark: 4px [kit]  |  leaflitter: 0px [#toast.hidden]
+      padding-bottom         siphon: 0px [#toast.hidden]  |  corkbark: 4px [kit]  |  leaflitter: 0px [#toast.hidden]
+      padding-left           siphon: 0px [#toast.hidden]  |  corkbark: 16px [kit]  |  leaflitter: 0px [#toast.hidden]
+      overflow-x             siphon: hidden [#toast.hidden]  |  corkbark:  [inherited/ua]  |  leaflitter: hidden [#toast.hidden]
+  .k-chip  (siphon, corkbark, leaflitter)
+      min-height             siphon: 48px [kit]  |  corkbark: 48px [kit]  |  leaflitter: 48px [.modal .iso-chips button]
+  .k-row  (siphon, corkbark, leaflitter)
+      min-height             siphon: 72px [kit]  |  corkbark: 72px [kit]  |  leaflitter: 64px [kit]
+      padding-top            siphon: 12px [#tanks .tr.k-card]  |  corkbark: 12px [kit]  |  leaflitter: 8px [kit]
+      padding-right          siphon: 8px [#tanks .tr.k-card]  |  corkbark: 8px [kit]  |  leaflitter: 8px [kit]
+      padding-bottom         siphon: 12px [#tanks .tr.k-card]  |  corkbark: 12px [kit]  |  leaflitter: 8px [kit]
+      padding-left           siphon: 12px [#tanks .tr.k-card]  |  corkbark: 12px [kit]  |  leaflitter: 16px [kit]
+      background-color       siphon: #10232a [#tanks .tr.k-card]  |  corkbark: #0d2013 [kit]  |  leaflitter: transparent [kit]
+      border-top-left-radius siphon: 16px [#tanks .tr.k-card]  |  corkbark: 16px [kit]  |  leaflitter: 0px [kit]
+      overflow-x             siphon:  [inherited/ua]  |  corkbark: hidden [.acard]  |  leaflitter:  [inherited/ua]
+  .k-row.k-card  (siphon, corkbark, leaflitter)
+      padding-top            siphon: 12px [#tanks .tr.k-card]  |  corkbark: 12px [kit]  |  leaflitter: 12px [kit]
+      padding-right          siphon: 8px [#tanks .tr.k-card]  |  corkbark: 8px [kit]  |  leaflitter: 8px [kit]
+      padding-bottom         siphon: 12px [#tanks .tr.k-card]  |  corkbark: 12px [kit]  |  leaflitter: 12px [kit]
+      padding-left           siphon: 12px [#tanks .tr.k-card]  |  corkbark: 12px [kit]  |  leaflitter: 12px [kit]
+      font-size              siphon: 16.0 [kit]  |  corkbark: 16.0 [kit]  |  leaflitter: 16.0 [.iso-row button.nmb]
+      font-weight            siphon: 400 [kit]  |  corkbark: 400 [kit]  |  leaflitter:  [.iso-row button.nmb]
+      font-family            siphon: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif [kit]  |  corkbark: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif [kit]  |  leaflitter: system-ui, sans-serif [.iso-row button.nmb]
+      line-height            siphon: 1.30 [kit]  |  corkbark: 1.30 [kit]  |  leaflitter: 1.50 [.iso-row button.nmb]
+      color                  siphon: #e8eef0 [kit]  |  corkbark: #f6eadb [kit]  |  leaflitter: #e9e2cf [.iso-row button.nmb]
+      background-color       siphon: #10232a [#tanks .tr.k-card]  |  corkbark: #0d2013 [kit]  |  leaflitter: #2e1f14 [kit]
+      border-top-left-radius siphon: 16px [#tanks .tr.k-card]  |  corkbark: 16px [kit]  |  leaflitter: 16px [kit]
+      overflow-x             siphon:  [inherited/ua]  |  corkbark: hidden [.acard]  |  leaflitter:  [inherited/ua]
+  .k-row-t  (siphon, corkbark, leaflitter): same everywhere (only --k-* palette differs)
+  .k-row-sub  (siphon, corkbark, leaflitter)
+      font-weight            siphon: 400 [kit]  |  corkbark: 400 [.acard .k-row-sub.ast]  |  leaflitter: 400 [kit]
+      color                  siphon: #ff8a7a [.tr .due.lv-late]  |  corkbark: #dc664d [kit]  |  leaflitter: #b8a98c [kit]
+      gap                    siphon: 8px [.tr .due]  |  corkbark:  [inherited/ua]  |  leaflitter:  [inherited/ua]
+  .k-row-av  (siphon, corkbark, leaflitter)
+      font-weight            siphon: 400 [inherited/ua]  |  corkbark: 400 [inherited/ua]  |  leaflitter:  [inherited/ua]
+  .k-sect  (siphon, corkbark, leaflitter)
+      font-weight            siphon: 600 [kit]  |  corkbark: 700 [.samplebar .sbt]  |  leaflitter: 600 [kit]
+      color                  siphon: #5fe0d0 [kit]  |  corkbark: #ecc58c [.samplebar .sbt]  |  leaflitter: #b9eaa0 [kit]
+  .k-stat  (siphon, corkbark, leaflitter)
+      line-height            siphon: 1.45 [inherited/ua]  |  corkbark: 1.45 [inherited/ua]  |  leaflitter: 1.50 [inherited/ua]
+  .k-stat-n  (siphon, corkbark, leaflitter)
+      font-weight            siphon: 600 [kit]  |  corkbark: 600 [kit]  |  leaflitter: 700 [kit]
+  .k-stat-l  (siphon, corkbark, leaflitter): same everywhere (only --k-* palette differs)
+  .k-view button  (siphon, corkbark, leaflitter): same everywhere (only --k-* palette differs)
+  .k-full  (siphon, corkbark, leaflitter)
+      padding-top            siphon: 0px [.modal]  |  corkbark: 0px [kit]  |  leaflitter: 0px [kit]
+      padding-right          siphon: 16px [.modal]  |  corkbark: 16px [kit]  |  leaflitter: 16px [kit]
+      padding-bottom         siphon: 112px [.modal]  |  corkbark: 0px [kit]  |  leaflitter: 0px [kit]
+      padding-left           siphon: 16px [.modal]  |  corkbark: 16px [kit]  |  leaflitter: 16px [kit]
+      line-height            siphon: 1.50 [inherited/ua]  |  corkbark: 1.45 [inherited/ua]  |  leaflitter: 1.50 [inherited/ua]
+      background-color       siphon: #0a181e [.modal]  |  corkbark: #06140a [kit]  |  leaflitter: #140b06 [kit]
+      border-top-left-radius siphon: 0px [.modal]  |  corkbark: 0px [kit]  |  leaflitter: 0px [kit]
+  .k-sheet-head  (siphon, corkbark, leaflitter)
+      line-height            siphon: 1.50 [inherited/ua]  |  corkbark: 1.45 [inherited/ua]  |  leaflitter: 1.50 [inherited/ua]
+      background-color       siphon: #0a181e [.modal > .mhead]  |  corkbark: #06140a [kit]  |  leaflitter: #140b06 [kit]
+      gap                    siphon: 4px [.modal > .mhead]  |  corkbark: 8px [.sheet .sh]  |  leaflitter: 4px [kit]
+  .k-sheet-title  (siphon, corkbark, leaflitter)
+      font-size              siphon: 22.0 [.modal > .mhead .mtitle]  |  corkbark: 22.0 [kit]  |  leaflitter: 22.0 [kit]
+      font-weight            siphon: 600 [.modal > .mhead .mtitle]  |  corkbark: 600 [kit]  |  leaflitter: 700 [kit]
+      color                  siphon: #5fe0d0 [.modal > .mhead .mtitle.k-sheet-title]  |  corkbark: #f0a344 [kit]  |  leaflitter: #b9eaa0 [kit]
+  .k-x  (siphon, corkbark, leaflitter)
+      min-height             siphon: 44px [.mhead .x]  |  corkbark: 48px [kit]  |  leaflitter: 48px [:host button.x]
+      color                  siphon: #e8eef0 [.x]  |  corkbark: #f6eadb [kit]  |  leaflitter: #e9e2cf [kit]
+  .k-btn.pri  (siphon, corkbark, leaflitter)
+      min-height             siphon: 48px [kit]  |  corkbark: 48px [.sacts .btn]  |  leaflitter: 48px [kit]
+      font-weight            siphon: 600 [kit]  |  corkbark: 600 [kit]  |  leaflitter: 800 [.iso-btn.gold]
+      color                  siphon: #03272b [kit]  |  corkbark: #1f1004 [.k-btn.btn.acc]  |  leaflitter: #13240c [kit]
+      background-color       siphon: #5fe0d0 [kit]  |  corkbark: #f0a344 [.k-btn.btn.acc]  |  leaflitter: #b9eaa0 [kit]
+  .k-btn.sec  (siphon, corkbark, leaflitter)
+      min-height             siphon: 48px [kit]  |  corkbark: 48px [.sacts .btn]  |  leaflitter: 48px [kit]
+      overflow-x             siphon: hidden [.qb]  |  corkbark:  [inherited/ua]  |  leaflitter:  [inherited/ua]
+      text-overflow          siphon: ellipsis [.qb]  |  corkbark:  [inherited/ua]  |  leaflitter:  [inherited/ua]
+  .k-sheet-foot  (siphon, corkbark, leaflitter)
+      padding-top            siphon: 12px [kit]  |  corkbark: 12px [.sheet .k-sheet-foot.acts.stick]  |  leaflitter: 12px [kit]
+      padding-right          siphon: 16px [kit]  |  corkbark: 16px [.sheet .k-sheet-foot.acts.stick]  |  leaflitter: 16px [kit]
+      padding-bottom         siphon: 12px [kit]  |  corkbark: 12px [.sheet .k-sheet-foot.acts.stick]  |  leaflitter: 12px [kit]
+      padding-left           siphon: 16px [kit]  |  corkbark: 16px [.sheet .k-sheet-foot.acts.stick]  |  leaflitter: 16px [kit]
+      font-size              siphon: 16.0 [inherited/ua]  |  corkbark: 16.0 [inherited/ua]  |  leaflitter: 12.8 [inherited/ua]
+      line-height            siphon: 1.50 [inherited/ua]  |  corkbark: 1.45 [inherited/ua]  |  leaflitter: 1.50 [inherited/ua]
+      background-color       siphon: #0a181e [kit]  |  corkbark: #06140a [.sheet .k-sheet-foot.acts.stick]  |  leaflitter: #140b06 [kit]
+      gap                    siphon: 12px [kit]  |  corkbark: 12px [.sheet .k-sheet-foot.acts.stick]  |  leaflitter: 12px [kit]
+  .k-group  (siphon, corkbark, leaflitter)
+      font-size              siphon: 16.0 [inherited/ua]  |  corkbark: 16.0 [inherited/ua]  |  leaflitter: 12.8 [inherited/ua]
+      line-height            siphon: 1.45 [inherited/ua]  |  corkbark: 1.45 [inherited/ua]  |  leaflitter: 1.50 [inherited/ua]
+      background-color       siphon: #0a181e [.amenu.k-msheet .k-group]  |  corkbark: #0d2013 [kit]  |  leaflitter: #2e1f14 [kit]
+  .k-msheet  (siphon; not seen in corkbark, leaflitter)
+      padding-top            siphon: 0px [.amenu.k-msheet]
+      padding-right          siphon: 16px [.amenu.k-msheet]
+      padding-bottom         siphon: 16px [.amenu.k-msheet]
+      padding-left           siphon: 16px [.amenu.k-msheet]
+      background-color       siphon: #10232a [.amenu.k-msheet]
+      border-top-left-radius siphon: 28px [.amenu.k-msheet]
+  .k-hero-t  (siphon, corkbark, leaflitter)
+      font-weight            siphon: 600 [kit]  |  corkbark: 600 [kit]  |  leaflitter: 700 [kit]
+  .k-hero-sub  (siphon, corkbark, leaflitter): same everywhere (only --k-* palette differs)
+  .k-pill  (siphon, corkbark, leaflitter)
+      line-height            siphon: 1.25 [.quick .qb]  |  corkbark: 1.20 [kit]  |  leaflitter: 1.20 [.quick .qb]
+      white-space            siphon: normal [.quick .qb]  |  corkbark: nowrap [kit]  |  leaflitter: normal [.quick .qb]
+      overflow-x             siphon: hidden [.qb]  |  corkbark:  [inherited/ua]  |  leaflitter: visible [.quick .qb]
+      text-overflow          siphon: ellipsis [.qb]  |  corkbark:  [inherited/ua]  |  leaflitter: clip [.quick .qb]
+  .k-tabs > button  (siphon, corkbark, leaflitter): same everywhere (only --k-* palette differs)
+  .k-tile  (siphon, corkbark, leaflitter)
+      line-height            siphon: 1.50 [inherited/ua]  |  corkbark: 1.45 [inherited/ua]  |  leaflitter: 1.50 [inherited/ua]
+      color                  siphon: #e8eef0 [inherited/ua]  |  corkbark: #dc664d [.late]  |  leaflitter: #e9e2cf [inherited/ua]
+  .k-tile-v  (siphon, corkbark, leaflitter)
+      font-weight            siphon: 600 [kit]  |  corkbark: 600 [kit]  |  leaflitter: 700 [kit]
+  .k-kv  (siphon, corkbark, leaflitter): same everywhere (only --k-* palette differs)
+  .k-btn.text  (siphon, corkbark, leaflitter)
+      min-height             siphon: 48px [button.link.small]  |  corkbark: 48px [kit]  |  leaflitter: 48px [.modal button.link]
+      padding-top            siphon: 0px [button.link.small]  |  corkbark: 0px [kit]  |  leaflitter: 0px [.modal button.link]
+      padding-right          siphon: 6px [button.link.small]  |  corkbark: 12px [kit]  |  leaflitter: 8px [.modal button.link]
+      padding-bottom         siphon: 0px [button.link.small]  |  corkbark: 0px [kit]  |  leaflitter: 0px [.modal button.link]
+      padding-left           siphon: 6px [button.link.small]  |  corkbark: 12px [kit]  |  leaflitter: 8px [.modal button.link]
+      font-size              siphon: 16.0 [.link.small]  |  corkbark: 15.0 [kit]  |  leaflitter: 14.0 [.link.small]
+  .k-empty  (siphon, corkbark, leaflitter)
+      line-height            siphon: 1.50 [inherited/ua]  |  corkbark: 1.45 [inherited/ua]  |  leaflitter: 1.50 [inherited/ua]
+  .k-empty-t  (siphon, corkbark, leaflitter)
+      font-weight            siphon: 600 [kit]  |  corkbark: 600 [kit]  |  leaflitter: 700 [kit]
+  .k-ibtn  (siphon, corkbark, leaflitter)
+      min-height             siphon: 48px [.lbtns .del]  |  corkbark: 48px [kit]  |  leaflitter: 48px [kit]
+      white-space            siphon: nowrap [.del]  |  corkbark:  [inherited/ua]  |  leaflitter: nowrap [.del]
+  .k-prohero  (siphon, corkbark, leaflitter)
+      min-height             siphon: 88px [#morehome .morepro]  |  corkbark: 88px [kit]  |  leaflitter: 88px [kit]
+      padding-top            siphon: 16px [#morehome .morepro]  |  corkbark: 16px [kit]  |  leaflitter: 16px [kit]
+      padding-right          siphon: 12px [#morehome .morepro]  |  corkbark: 12px [kit]  |  leaflitter: 12px [kit]
+      padding-bottom         siphon: 16px [#morehome .morepro]  |  corkbark: 16px [kit]  |  leaflitter: 16px [kit]
+      padding-left           siphon: 16px [#morehome .morepro]  |  corkbark: 16px [kit]  |  leaflitter: 16px [kit]
+      font-size              siphon: 16.0 [button]  |  corkbark: 16.0 [kit]  |  leaflitter: 16.0 [kit]
+      font-weight            siphon: 400 [#morehome .morepro]  |  corkbark: 400 [kit]  |  leaflitter: 400 [kit]
+      font-family            siphon: Roboto, system-ui, -apple-system, "Segoe UI", sans-serif [button]  |  corkbark: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif [kit]  |  leaflitter: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif [kit]
+      line-height            siphon: 1.50 [button]  |  corkbark: 1.30 [kit]  |  leaflitter: 1.30 [kit]
+      color                  siphon: #e8eef0 [#morehome .morepro]  |  corkbark: #f6eadb [kit]  |  leaflitter: #e9e2cf [kit]
+      background-color       siphon: linear-gradient(135deg, #17414a, #12313a) [#morehome .morepro]  |  corkbark: linear-gradient(135deg, #173822, #0d2013) [kit]  |  leaflitter: linear-gradient(135deg, #3a2818, #2e1f14) [kit]
+      border-top-left-radius siphon: 28px [#morehome .morepro]  |  corkbark: 28px [kit]  |  leaflitter: 28px [kit]
+      gap                    siphon: 16px [#morehome .morepro]  |  corkbark: 16px [kit]  |  leaflitter: 16px [kit]
+  .k-sheet  (siphon, corkbark, leaflitter)
+      padding-top            siphon: 18px [#tips .sheet]  |  corkbark: 0px [kit]  |  leaflitter: 10px [.iso-sheet .modal]
+      padding-right          siphon: 18px [#tips .sheet]  |  corkbark: 16px [kit]  |  leaflitter: 16px [kit]
+      padding-bottom         siphon: 16px [#tips .sheet]  |  corkbark: 16px [kit]  |  leaflitter: 16px [kit]
+      padding-left           siphon: 18px [#tips .sheet]  |  corkbark: 16px [kit]  |  leaflitter: 16px [kit]
+      font-size              siphon: 16.0 [inherited/ua]  |  corkbark: 16.0 [inherited/ua]  |  leaflitter: 12.8 [.small]
+      line-height            siphon: 1.50 [inherited/ua]  |  corkbark: 1.45 [inherited/ua]  |  leaflitter: 1.50 [inherited/ua]
+      background-color       siphon: #10232a [body.app #tips .sheet]  |  corkbark: #0d2013 [kit]  |  leaflitter: #2e1f14 [kit]
+      border-top-left-radius siphon: 28px [body.app #tips .sheet]  |  corkbark: 28px [kit]  |  leaflitter: 28px [kit]
+  .k-fsect  (corkbark, leaflitter; not seen in siphon)
+      font-size              corkbark: 16.0 [inherited/ua]  |  leaflitter: 12.8 [inherited/ua]
+      line-height            corkbark: 1.45 [inherited/ua]  |  leaflitter: 1.50 [inherited/ua]
+  .k-month-l  (corkbark, leaflitter; not seen in siphon)
+      font-weight            corkbark: 600 [kit]  |  leaflitter: 700 [kit]
+  .k-bd-row  (corkbark, leaflitter; not seen in siphon)
+      min-height             corkbark: 48px [kit]  |  leaflitter: 40px [kit]
+      font-size              corkbark: 14.0 [kit]  |  leaflitter: 13.0 [kit]
+      font-weight            corkbark: 400 [kit]  |  leaflitter: 600 [kit]
+  .k-bar-m  (corkbark, leaflitter; not seen in siphon): same everywhere (only --k-* palette differs)

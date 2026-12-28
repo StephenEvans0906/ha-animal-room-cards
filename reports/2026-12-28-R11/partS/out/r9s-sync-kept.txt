@@ -1,0 +1,45 @@
+# Part 1: the sync's cleaner in the app (window.ARC loaded). value → kept as / dropped; what the card reads it as
+log pct "30%" → pct "30%" | card reads 30
+log pct "150%" → pct undefined | card reads 150
+log pct "-30%" → pct undefined | card reads -30
+log pct "100.5%" → pct undefined | card reads 100.5
+log pct "30" → pct 30 | card reads 30
+sale price "$12.50" → price "$12.50" | card reads 12.5
+sale price "-$5" → price undefined | card reads -5
+sale price "$-5" → price undefined | card reads null
+sale price "$20,000,000" → price undefined | card reads 20000000
+sale price "20000000" → price undefined | card reads 20000000
+sale price "$1e3" → price undefined | card reads null
+added count "5 fish" → count "5 fish" | card reads 5
+added count "2,000,000 fish" → count undefined | card reads 2000000
+added count "2000000" → count undefined | card reads 2000000
+added count "-3 fish" → count undefined | card reads -3
+gear every "2 weeks" → every "2 weeks" | card reads 14
+gear every "5000 days" → every undefined | card reads 5000
+gear every "500 weeks" → every "500 weeks" | card reads 3500
+gear every "3650" → every 3650 | card reads 3650
+gear every "4000" → every undefined | card reads 4000
+wcDays "every 7 days" → wcDays "every 7 days" | card reads 7
+wcDays "5000 days" → wcDays undefined | card reads 5000
+wcDays "4000" → wcDays undefined | card reads 4000
+gear last "12/01/2026" → last "12/01/2026" | card reads "2026-12-01"
+gear last "12/01/2030" → last "12/01/2030" | card reads "2030-12-01"
+gear last "02/30/2026" → last undefined | card reads ""
+gear last "Dec 1, 2026" → last "Dec 1, 2026" | card reads "2026-12-01"
+log date "12/19/2026" → date "12/19/2026" | card reads "2026-12-19"
+log date "12/19/2030" → date "12/19/2030" | card reads "2030-12-19"
+log date "02/30/2026" → entry left alone: not a real date | card reads ""
+log date "Dec 19, 2026" → date "Dec 19, 2026" | card reads "2026-12-19"
+
+# Part 2: those shapes on the phone (today Sun Dec 20 2026)
+tank model: wcEvery 7 | lastWc {"uid":"l1","summary":"Planted · Water Change","status":"needs_action","description":"{\"v\":1,\"updated\":1,\"id\":\"l1\",\"tankId\":\"pl\",\"type\":\"wc\",\"date\":\"12/19/2026\",\"pct\":\"30%\"}","_d":{"v":1,"updated":1,"id":"l1","tankId":"pl","type":"wc","date":"2026-12-19","pct":30,"sortKey":1797638400000}} | gear: [["Sponge",14,"2026-12-15",-5],["HOB",3650,"2036-11-28",3631]]
+card log model (cleanLog): [["l6","2026-12-14","wc",null,null],["l5","2026-12-15","expense",null,null],["l4","2026-12-16","sale",null,null],["l3","2026-12-17","wc",null,null],["l2","2026-12-18","sale",null,12.5],["l1","2026-12-19","wc",30,null]]
+tank page rows: SpongeSpongeOverdue 5dCleaned 19d Ago · Every 14 Days  / HOBHOBDue In 3631dCleaned 19d Ago · Every 3650 Days  / Last Water ChangeSat, Dec 19 · 30% / Last Filter CleanTue, Dec 1 · Sponge / Water ChangesEvery 7 Days
+tank Log tab: Last Water ChangeSat, Dec 19 · 30% / Water ChangesEvery 7 Days
+Money (This Month): In$12.50Spent$0.00Net+$12.50
+Edit Entry l1 ("12/19/2026" "30%"), Save with nothing changed: "No Changes" | changed: (nothing)
+Edit Entry l2 ("12/18/2026" "$12.50"), Save with nothing changed: "No Changes" | changed: (nothing)
+Edit Entry l3 ("Dec 17, 2026" "150%"), Save with nothing changed: "No Changes" | changed: (nothing)
+Edit Entry l4 ("2026-12-16" "-$5"), Save with nothing changed: "No Changes" | changed: (nothing)
+Edit Entry l5 ("2026-12-15" "$20,000,000"), Save with nothing changed: "No Changes" | changed: (nothing)
+Edit Tank Planted, Save with nothing changed: "No Changes" | changed: (nothing)

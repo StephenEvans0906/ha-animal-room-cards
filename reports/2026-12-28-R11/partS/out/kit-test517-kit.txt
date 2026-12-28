@@ -1,0 +1,3 @@
+Error: nothing to tap
+    at Object.tap (/root/w/r11S/kt/test/app-boot.js:44:127)
+    at /root/w/r11S/kt/test/test517.js:28:11

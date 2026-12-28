@@ -1,0 +1,13 @@
+  tanks: none
+  today: none
+  log: none
+  money: none
+  money › Item: "📦 Bulk Order—$20−$201 Purchase · Last Dec 20" → the user's 📦 drawn as the kit's line icon
+  tanks (list): none
+  tanks (cards): none
+  tank page: none
+  tank livestock: none
+  tank log: none
+  + Log sheet: "🌱 Grow Out" → the user's 🌱 drawn as the kit's line icon
+
+2 button(s) where a name the user typed lost its own emoji on screen

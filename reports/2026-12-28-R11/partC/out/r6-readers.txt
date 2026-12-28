@@ -1,0 +1,97 @@
+Corkbark boot errors [] · clock: both Dec 21, 2026
+(The card feeds on Saturdays by design: compare which values are read, not the weekday.)
+
+== ctl: control: Feeds Every 7, fed 2026-12-18
+   Corkbark: feedDays 7 · last fed 2026-12-18 · "Next Feed Dec 25" (due 2026-12-25)
+   Card:     feedDays 7 · last fed "2026-12-18" · "Next Feed Sat, Dec 26" (due 2026-12-26)
+== fd1: Feeds Every "every 10 days" (HA chat), fed 2026-12-18
+   Corkbark: feedDays 10 · last fed 2026-12-18 · "Next Feed Dec 28" (due 2026-12-28)
+   Card:     feedDays 10 · last fed "2026-12-18" · "Next Feed Sat, Dec 26" (due 2026-12-26)
+== fd2: Feeds Every "10-14", fed 2026-12-18
+   Corkbark: feedDays 10 · last fed 2026-12-18 · "Next Feed Dec 28" (due 2026-12-28)
+   Card:     feedDays 10 · last fed "2026-12-18" · "Next Feed Sat, Dec 26" (due 2026-12-26)
+== fd3: Feeds Every "2 weeks", fed 2026-12-18
+   Corkbark: feedDays 14 · last fed 2026-12-18 · "Next Feed Jan 1, 2027" (due 2027-01-01)
+   Card:     feedDays 14 · last fed "2026-12-18" · "Next Feed Sat, Jan 2" (due 2027-01-02)
+== fd4: Feeds Every "10 days", fed 2026-12-18
+   Corkbark: feedDays 10 · last fed 2026-12-18 · "Next Feed Dec 28" (due 2026-12-28)
+   Card:     feedDays 10 · last fed "2026-12-18" · "Next Feed Sat, Dec 26" (due 2026-12-26)
+== dt1: fed, dated "12/18/2026" (HA chat date)
+   Corkbark: feedDays 7 · last fed 2026-12-18 · "Next Feed Dec 25" (due 2026-12-25)
+   Card:     feedDays 7 · last fed "2026-12-18" · "Next Feed Sat, Dec 26" (due 2026-12-26)
+== dt2: fed, dated "Dec 18, 2026"
+   Corkbark: feedDays 7 · last fed 2026-12-18 · "Next Feed Dec 25" (due 2026-12-25)
+   Card:     feedDays 7 · last fed "2026-12-18" · "Next Feed Sat, Dec 26" (due 2026-12-26)
+== dt3: fed, dated "2026-12-18T10:00:00"
+   Corkbark: feedDays 7 · last fed 2026-12-18 · "Next Feed Dec 25" (due 2026-12-25)
+   Card:     feedDays 7 · last fed "2026-12-18" · "Next Feed Sat, Dec 26" (due 2026-12-26)
+== dt4: weighed 1500 g dated "12/15/2026", then fed 40 g on 2026-12-18 (prey % check)
+   Corkbark: preyPct [10,15] · weight 1500 g 2026-12-15 · prey check {"pct":2.7,"state":"up"} · alerts ["Time To Size Up: Prey Is 3% Of Body Weight"]
+   Card:     preyPct [10,15] · weights [["2026-12-15",1500]] · prey check {"pct":2.7,"stepUp":true} · alerts ["Prey Is 2.7% Of Body Weight: Time To Step Up"]
+== pp1: Prey % "10-15%" (text), weighed 1500 g, fed 40 g
+   Corkbark: preyPct [10,15] · weight 1500 g 2026-12-15 · prey check {"pct":2.7,"state":"up"} · alerts ["Time To Size Up: Prey Is 3% Of Body Weight"]
+   Card:     preyPct [10,15] · weights [["2026-12-15",1500]] · prey check {"pct":2.7,"stepUp":true} · alerts ["Prey Is 2.7% Of Body Weight: Time To Step Up"]
+== pp2: Prey % ["10","15"] (strings), weighed 1500 g, fed 40 g
+   Corkbark: preyPct [10,15] · weight 1500 g 2026-12-15 · prey check {"pct":2.7,"state":"up"} · alerts ["Time To Size Up: Prey Is 3% Of Body Weight"]
+   Card:     preyPct [10,15] · weights [["2026-12-15",1500]] · prey check {"pct":2.7,"stepUp":true} · alerts ["Prey Is 2.7% Of Body Weight: Time To Step Up"]
+== tg1: Day target "84-88" (text)
+   Corkbark: targets [{"k":"tDay","label":"Day Temp","unit":"°F","min":84,"max":88}]
+             page: SpeciesBall PythonSexMaleTypeSnakeFeedingEvery 7 DaysWeightTrackedDay Temp84–88°FAcquiredJan 1, 2025✏️ Edit Details🏥 Add Your Vet's Number🩺 Vet Sheet💡 Add A UVB Or Heat Bulb❄️ Start Brumation📷 Add A Photo📋 Pet Sitter Sheet🗃️ Archive🗑️ Delete Animal
+   Card:     tgt as stored {"tDay":[84,88]}
+             popup: Details: SpeciesBall PythonSexMaleFeeds Every7 Days (Saturdays)Day Target84–88°FAcquiredJan 1, 2025 ✏️ Edit🧾 Purchase💵 Sale🗄️ Archive 
+== tg2: no targets, Day Temps "88-90°F warm hide" (dashboard note)
+   Corkbark: targets [{"k":"tDay","label":"Day Temp","unit":"°F","min":88,"max":90},{"k":"rhDay","label":"Day Humidity","unit":"%","min":55,"max":65}]
+             page: SpeciesBall PythonSexMaleTypeSnakeFeedingEvery 7 DaysWeightTrackedDay Temp88–90°F · Read From Day TempsDay Humidity55–65% · Read From HumidityDay Temps88-90°F warm hideHumidity55-65%AcquiredJan 1, 2025✏️ Edit Details🏥 Add Your Vet's Number🩺 Vet Sheet💡 Add A
+   Card:     tgt as stored undefined
+             popup: Details: SpeciesBall PythonSexMaleFeeds Every7 Days (Saturdays)Day Temp88-90°F warm hideHumidity55-65%Day Target88–90°F (Read From Day Temps)Day RH Target55–65% (Read From Humidity)AcquiredJan 1, 2025 ✏️ Edit🧾 Purchase💵 Sale🗄️ Archive 
+== aq1: Acquired "10/15/2026", never fed
+   Corkbark: feedDays 7 · last fed none · "Feed Overdue Since Oct 22" (due 2026-10-22)
+             page: SpeciesBall PythonSexMaleTypeSnakeFeedingEvery 7 DaysWeightTrackedAcquiredOct 15, 2026✏️ Edit Details🏥 Add Your Vet's Number🩺 Vet Sheet💡 Add A UVB Or Heat Bulb❄️ Start Brumation📷 Add A Photo📋 Pet Sitter Sheet🗃️ Archive🗑️ Delete Animal
+   Card:     feedDays 7 · last fed none · "No Feeds Logged" (due null)
+             popup: Details: SpeciesBall PythonSexMaleFeeds Every7 Days (Saturdays)Acquired10/15/2026 ✏️ Edit🧾 Purchase💵 Sale🗄️ Archive 
+== q1: Quarantine Since "12/01/2026", Days "60 days"
+   Corkbark: quarantine {"since":"2026-12-01","days":60,"day":21}
+             page: SpeciesBall PythonSexMaleTypeSnakeFeedingEvery 7 DaysWeightTrackedAcquiredJan 1, 2025QuarantineSince Dec 1, 2026 (60 Days)✏️ Edit Details🏥 Add Your Vet's Number🩺 Vet Sheet💡 Add A UVB Or Heat Bulb❄️ Start Brumation📷 Add A Photo📋 Pet Sitter Sheet🗃️ Archive
+   Card:     quarantine {"since":"2026-12-01","days":60,"end":"2027-01-30","left":40,"done":false}
+             popup: Details: SpeciesBall PythonSexMaleFeeds Every7 Days (Saturdays)AcquiredJan 1, 2025 ✏️ Edit🧾 Purchase💵 Sale🗄️ Archive 
+== q2: Quarantine Since "2026-12-01", Days "60 days"
+   Corkbark: quarantine {"since":"2026-12-01","days":60,"day":21}
+             page: SpeciesBall PythonSexMaleTypeSnakeFeedingEvery 7 DaysWeightTrackedAcquiredJan 1, 2025QuarantineSince Dec 1, 2026 (60 Days)✏️ Edit Details🏥 Add Your Vet's Number🩺 Vet Sheet💡 Add A UVB Or Heat Bulb❄️ Start Brumation📷 Add A Photo📋 Pet Sitter Sheet🗃️ Archive
+   Card:     quarantine {"since":"2026-12-01","days":60,"end":"2027-01-30","left":40,"done":false}
+             popup: Details: SpeciesBall PythonSexMaleFeeds Every7 Days (Saturdays)AcquiredJan 1, 2025 ✏️ Edit🧾 Purchase💵 Sale🗄️ Archive 
+== gr1: gear Thermostat every 180, last "06/01/2026" (HA chat date)
+   Corkbark: gear [{"name":"Thermostat","every":180,"last":"2026-06-01","due":"2026-11-28"}]
+   Card:     gear [{"name":"Thermostat","every":180,"last":"2026-06-01","due":"2026-11-28"}]
+== gr2: gear Thermostat every "180 days", last 2026-06-01
+   Corkbark: gear [{"name":"Thermostat","every":180,"last":"2026-06-01","due":"2026-11-28"}]
+   Card:     gear [{"name":"Thermostat","every":180,"last":"2026-06-01","due":"2026-11-28"}]
+== bu1: UVB bulb T5, went in "06/01/2026" (HA chat date) — Corkbark only
+   Corkbark: bulbs [{"label":"T5 HO UVB","since":"2026-06-01","replaceBy":"2027-06-01","state":"ok"}]
+   Card:     (the card has no bulbs)
+== cs0: care Misting every 3, careSet.mist "12/01/2026" (the day the schedule was set)
+   Corkbark: care [{"k":"mist","every":3,"due":"2026-12-04"}] · care read {"mist":3}
+   Card:     care [{"k":"mist","every":3,"due":"2026-12-04"}]
+== cs1: care Misting every "2 days" (text)
+   Corkbark: care [{"k":"mist","every":2,"due":"2026-12-21"}] · care read {"mist":2}
+   Card:     care [{"k":"mist","every":2,"due":"2026-12-21"}]
+== cs2: care Misting every "every 2 days"
+   Corkbark: care [{"k":"mist","every":2,"due":"2026-12-21"}] · care read {"mist":2}
+   Card:     care [{"k":"mist","every":2,"due":"2026-12-21"}]
+== rd1: reading tempF "88°F", rh "60%" (text)
+   Corkbark: last reading {"tempF":88,"rh":60,"date":"2026-12-20"}
+             page: SpeciesBall PythonSexMaleTypeSnakeFeedingEvery 7 DaysWeightTrackedAcquiredJan 1, 2025✏️ Edit Details🏥 Add Your Vet's Number🩺 Vet Sheet💡 Add A UVB Or Heat Bulb❄️ Start Brumation📷 Add A Photo📋 Pet Sitter Sheet🗃️ Archive🗑️ Delete Animal
+   Card:     popup: Details: SpeciesBall PythonSexMaleFeeds Every7 Days (Saturdays)AcquiredJan 1, 2025 ✏️ Edit🧾 Purchase💵 Sale🗄️ Archive  · status 
+== md1: medication course days "7 days" from 2026-12-18
+   Corkbark: course {"what":"Baytril","days":7} · today rows ["Feed Overdue Since Jan 8, 2025","Baytril: Day 4 Of 7, Dose Due"]
+   Card:     courses [{"what":"Baytril","days":7,"start":"2026-12-18","day":4}]
+== md2: medication course days 7 from "12/18/2026"
+   Corkbark: course {"what":"Baytril","days":7} · today rows ["Feed Overdue Since Jan 8, 2025","Baytril: Day 4 Of 7, Dose Due"]
+   Card:     courses [{"what":"Baytril","days":7,"start":"2026-12-18","day":4}]
+== sh1: sheds dated "11/15/2026" and 2026-12-15 (shed gap)
+   Corkbark: sheds ["2026-12-15","2026-11-15"] · avg null
+   Card:     sheds ["2026-12-15","2026-11-15"] · avg null
+== bl1: blue dated "12/19/2026" after a feed on 2026-12-10
+   Corkbark: feedDays 7 · last fed 2026-12-10 · "In Blue, Feeding Paused" (due null)
+   Card:     feedDays 7 · last fed "2026-12-10" · "In Blue, Feeding Paused" (due null)
+
+Corkbark errors: []

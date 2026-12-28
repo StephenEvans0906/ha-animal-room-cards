@@ -1,0 +1,30 @@
+ok - at least 3 older Siphon builds (3)
+ok - 3f33c12 (Dec 24 build (first with the app rig)): opens on the tanks, not the welcome screen
+ok - 3f33c12 (Dec 24 build (first with the app rig)): all 3 tanks (3)
+ok - 3f33c12 (Dec 24 build (first with the app rig)): all 461 log entries (461)
+ok - 3f33c12 (Dec 24 build (first with the app rig)): Black Rose is on the Tanks page
+ok - 3f33c12 (Dec 24 build (first with the app rig)): Murder Bowl is on the Tanks page
+ok - 3f33c12 (Dec 24 build (first with the app rig)): Lotl Lounge is on the Tanks page
+ok - 3f33c12 (Dec 24 build (first with the app rig)): a water change logs
+ok - 3f33c12 (Dec 24 build (first with the app rig)): a restart keeps everything and the new entry
+ok - 3f33c12 (Dec 24 build (first with the app rig)): the older entries are unchanged by the update
+ok - 94727f5 (Stocking Planner): opens on the tanks, not the welcome screen
+ok - 94727f5 (Stocking Planner): all 3 tanks (3)
+ok - 94727f5 (Stocking Planner): all 461 log entries (461)
+ok - 94727f5 (Stocking Planner): Black Rose is on the Tanks page
+ok - 94727f5 (Stocking Planner): Murder Bowl is on the Tanks page
+ok - 94727f5 (Stocking Planner): Lotl Lounge is on the Tanks page
+ok - 94727f5 (Stocking Planner): a water change logs
+ok - 94727f5 (Stocking Planner): a restart keeps everything and the new entry
+ok - 94727f5 (Stocking Planner): the older entries are unchanged by the update
+ok - 974b0a3 (Pet Sitter Sheet (fishroom/sitter.json)): opens on the tanks, not the welcome screen
+ok - 974b0a3 (Pet Sitter Sheet (fishroom/sitter.json)): all 3 tanks (3)
+ok - 974b0a3 (Pet Sitter Sheet (fishroom/sitter.json)): all 461 log entries (461)
+ok - 974b0a3 (Pet Sitter Sheet (fishroom/sitter.json)): Black Rose is on the Tanks page
+ok - 974b0a3 (Pet Sitter Sheet (fishroom/sitter.json)): Murder Bowl is on the Tanks page
+ok - 974b0a3 (Pet Sitter Sheet (fishroom/sitter.json)): Lotl Lounge is on the Tanks page
+ok - 974b0a3 (Pet Sitter Sheet (fishroom/sitter.json)): Pet Sitter details kept and in the backup file
+ok - 974b0a3 (Pet Sitter Sheet (fishroom/sitter.json)): a water change logs
+ok - 974b0a3 (Pet Sitter Sheet (fishroom/sitter.json)): a restart keeps everything and the new entry
+ok - 974b0a3 (Pet Sitter Sheet (fishroom/sitter.json)): the older entries are unchanged by the update
+test1800: all passed

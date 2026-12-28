@@ -1,0 +1,12 @@
+== 0. The script copy (reptile_update) stores these rows
+   5 gear pieces → ok · 10 own care items → ok · two own care items with one key → ok · gear "Thermostat" and "thermostat" → Thermostat Is Already In The Gear List
+
+== 1. Corkbark: Rex with 5 gear pieces and 10 own care items
+   page: gear rows 3 (Gear 1, Gear 2, Gear 3) · care rows 8 (Own Job 0, Own Job 1, Own Job 2, Own Job 3, Own Job 4, Own Job 5, Own Job 6, Own Job 7)
+   nothing changed: form gear boxes [] · toast "No Changes" · nothing written
+   only Notes changed: form gear boxes [] · toast "✅ Saved Rex" · WROTE notes: "calm" → "calm, eats well"
+
+== 2. The card: the same Rex
+   popup Care: Care💡 Gear 1Due In 10dDone 20d Ago · Every 30 Days✓ Done💡 Gear 2Due In 40dDone 20d Ago · Every 60 Days✓ Done💡 Gear 3Due In 70dDone 20d Ago · Every 90 Days✓ Done2 more gear pieces are saved but not shown here. Log SomethingNoteFedRefusedIn BlueShedWeighedWasteHandledCleanedVetMedicationDose GivenMovedPairedClutch Laid Log RecentNothing logged yet. Details & NotesSpeciesBall PythonSexMaleFeeds Every7 Days (Saturdays)AcquiredJan 1, 2025calm ✏️ Edit🧾 Purchase💵 Sale🗄️ Archive 
+   nothing changed: toast "No Changes" · nothing written
+   only Notes changed: toast "✅ Saved Rex" · WROTE notes: "calm" → "calm, eats well"

@@ -1,0 +1,166 @@
+siphon-ios/webview-update.html:14	<h1 id="t">Siphon Needs A Newer Android System WebView</h1>
+siphon-ios/webview-update.html:15	<p id="m">This phone's Android System WebView (the part of Android that draws Siphon's screens) is too old for Siphon. Update it from Google Play, then open Siphon again. Your data stays on the phone.</p>
+siphon-ios/webview-update.html:16	<a id="up" href="market://details?id=com.google.android.webview">Update Android System WebView</a>
+siphon-ios/billing.js:101	⏳ Purchase Pending: Siphon Pro Unlocks As Soon As Google Play Confirms The Payment
+siphon-ios/billing.js:121	⚠️ Siphon Pro Has Ended On This Google Account: Back To Siphon Free (Nothing Is Deleted)
+siphon-ios/billing.js:126	Google Play Billing isn't available on this phone
+siphon-ios/billing.js:139	Google Play sent an answer Siphon can't read
+siphon-ios/billing.js:157	⚠️ Couldn't Reach Google Play: 
+siphon-ios/billing.js:160	No Siphon Pro Found For This Google Account: Check The Play Store Uses The Account You Bought It With
+siphon-ios/billing.js:167	Google Play Billing isn't
+siphon-ios/billing.js:183	Siphon Pro isn't listed in Google Play yet
+siphon-ios/billing.js:205	Siphon Pro isn't listed in Google Play yet
+siphon-ios/billing.js:216	⚠️ Couldn't Buy Siphon Pro: Google Play Billing Isn't Available On This Phone
+siphon-ios/billing.js:218	⚠️ Siphon Pro Isn't Listed In Google Play Yet: Try Again Later
+siphon-ios/billing.js:231	⚠️ Couldn't Buy Siphon Pro: Google Play Didn't Confirm The Purchase
+siphon-ios/billing.js:242	⚠️ Couldn't Buy Siphon Pro: Google Play Didn't Confirm The Purchase
+siphon-ios/app.js:104	. Renews automatically until you cancel. Cancel anytime in Google Play: Subscriptions.
+siphon-ios/app.js:130	Google Play couldn't take the last payment: update it in Google Play to keep Siphon Pro.
+siphon-ios/app.js:130	Cancel anytime in Google Play: Subscriptions.
+siphon-ios/app.js:132	Getting The Prices From Google Play…
+siphon-ios/app.js:133	Siphon Pro unlocks as soon as Google Play confirms the payment.
+siphon-ios/app.js:134	You also have a subscription: cancel it in Google Play so it doesn't renew.
+siphon-ios/app.js:135	Buying Lifetime doesn't stop your subscription: cancel it in Google Play afterwards.
+siphon-ios/app.js:136	⚠️ Siphon Pro isn't listed in Google Play yet. 
+siphon-ios/app.js:138	This test build already has Siphon Pro. Buying works in the Google Play version.
+siphon-ios/app.js:139	Siphon Pro can be bought in the version of Siphon from Google Play.
+siphon-ios/app.js:143	Opening Google Play…
+siphon-ios/app.js:190	⏳ Purchase pending: Siphon Pro unlocks as soon as Google Play confirms the payment.
+siphon-ios/app.js:1136	Opening Google Play: Subscriptions…
+siphon-ios/app.js:1136	⚠️ Couldn't Open Google Play: 
+siphon-ios/app.js:1272	⚠️ Android blocked notifications for Siphon, so reminders can't show. Open Notification Settings, turn them on, and come back.
+siphon-ios/app.js:1281	⚠️ Notifications are off for Siphon, so no reminders can show. Tap Allow Notifications, or turn them on in Android Settings › Apps › Siphon › Notifications.
+siphon-ios/app.js:1282	⚠️ Phone Reminders Are On But Android Blocks Siphon's Notifications: See Phone Reminders In Siphon's Settings
+siphon-ios/app.js:1480	⚠️ Android Still Blocks Them: Open Android Settings › Apps › Siphon › Notifications And Turn Them On
+siphon-ios/app.js:1490	⚠️ Android Blocked Notifications For Siphon: Tap Open Notification Settings, Turn Them On, And Come Back
+siphon-ios/app.js:1491	⚠️ Notifications Are Off For Siphon: Open Android Settings › Apps › Siphon › Notifications And Turn Them On, Then Tap Again
+siphon-ios/app.js:1525	✅ Opening Android's Notification Settings For Siphon
+siphon-ios/app.js:1525	⚠️ Couldn't Open Android Settings: 
+siphon-ios/app.js:1566	, Google Play
+siphon-ios/app.js:1568	Android 
+siphon-ios/app.js:1640	Siphon Stopped While It Was Open (No Details From Android)
+siphon-ios/app.js:1665	https://github.com/StephenEvans0906/ha-animal-room-cards/releases/download/app-latest/fish-room.apk
+siphon-ios/app.js:1675	fish-room.apk
+siphon-ios/app.js:2594	Every night and after changes, Siphon backs up your tanks, log and photos to Google Drive (or a folder you choose). A new phone restores from it.
+siphon-ios/app.js:2628	⚠️ That File Isn't A Siphon Backup, So It Wasn't Used: Pick Another, Or Tap Back Up To Google Drive
+siphon-ios/app.js:2661	<div class="fbk-lhead">Where is your backup?</div><div class="muted small">Pick the backup file (for Google Drive, usually “Siphon Backup.json”) or the folder your old phone backed up to.</div><div class="row"><button id
+siphon-ios/app.js:3153	not a Google Play build
+siphon-ios/app.js:3248	⭐ Opening Siphon On Google Play…
+siphon-ios/app.js:3249	⚠️ Couldn't Open Google Play: 
+siphon-ios/drivebackup.js:80	Google Drive
+siphon-ios/drivebackup.js:124	Android no longer lets Siphon write to 
+siphon-ios/drivebackup.js:140	. These copies are on this phone only: choose Google Drive to be safe if the phone is lost.
+siphon-ios/importer.js:256	Save It As CSV First: In Excel, File → Save As → CSV (Comma Delimited). In Google Sheets, File → Download → Comma Separated Values (.csv). In Numbers, File → Export To → CSV. Then choose that file here.
+siphon-ios/appupdate.js:107	Opening Google Play…
+siphon-ios/index.html:342	<div class="muted small hidden" id="bk_photos" style="margin-top:10px">Backup files and Cloud Backup include your photos. Google's own phone backup keeps your tanks and log but not your photos (setting up a new phone str
+siphon-ios/index.html:352	<button class="primary" id="fbk_drive">☁️ Back Up To Google Drive</button>
+siphon-ios/index.html:394	<div class="muted">Bring your history from Excel, Google Sheets or another aquarium app: water tests, water changes, feeding, notes, livestock and purchases. Free, and nothing on the phone is replaced.</div>
+siphon-ios/index.html:473	<div class="muted">A rating or review on Google Play helps other fishkeepers find Siphon.</div>
+siphon-ios/index.html:474	<button id="rateplay">Rate Siphon On Google Play</button>
+siphon-ios/index.html:479	<div class="muted">Something not working? Send the developer a short report: your build, Android version, phone model and the errors Siphon noticed. Never your tanks, notes, livestock or values, and nothing leaves your p
+siphon-ios/index.html:504	<li>Cloud Backup: every night and after changes, to Google Drive or a folder you choose, so a lost phone doesn't mean lost records</li>
+siphon-ios/index.html:522	<div class="muted small hidden" id="propaid">Paid through Google Play. Siphon gets no payment details: Google Play only tells the app whether your Google account has Siphon Pro.</div>
+siphon-ios/card/animal-room-cards.js:5535	<div class="overlay" id="ov"><div class="modal small" role="dialog" aria-modal="true" aria-labelledby="mtitle"><div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1" role="heading" aria-level="2">Export</div><b
+siphon-ios/card/applayout.js:146	 :host { --a-top: #7cc4f2; --a-bg: #0a181e; --a-s1: #10232a; --a-s2: #163038; --a-s3: #1d3b45; --a-line: rgba(147,174,181,.16); --a-tx: #e8eef0; --a-mu: #a3bbc1; --a-ac: #5fe0d0; --a-acc: rgba(95,224,208,.16); --a-on: #0
+siphon-ios/problems.js:163	Crash (Android)
+siphon-ios/problems.js:249	, Google Play
+siphon-ios/problems.js:250	Android
+siphon-ios/problems.js:262	Android
+siphon-ios/ios.js:9	Open Android Settings › Apps › Siphon › Notifications
+siphon-ios/ios.js:10	in Android Settings › Apps › Siphon › Notifications
+siphon-ios/ios.js:12	Android blocked notifications for Siphon
+siphon-ios/ios.js:13	Android Blocked Notifications For Siphon
+siphon-ios/ios.js:14	But Android Blocks Siphon's Notifications
+siphon-ios/ios.js:15	Android Still Blocks Them
+siphon-ios/ios.js:16	Opening Android's Notification Settings For Siphon
+siphon-ios/ios.js:17	Couldn't Open Android Settings
+siphon-ios/ios.js:18	(No Details From Android)
+siphon-ios/ios.js:19	Google Play Billing isn't available on this phone
+siphon-ios/ios.js:20	Google Play Billing Isn't Available On This Phone
+siphon-ios/ios.js:21	Google Play sent an answer
+siphon-ios/ios.js:22	in Google Play yet
+siphon-ios/ios.js:23	Siphon Pro Has Ended On This Google Account
+siphon-ios/ios.js:24	For This Google Account: Check The Play Store Uses The Account You Bought It With
+siphon-ios/ios.js:25	Siphon Pro can be bought in the version of Siphon from Google Play.
+siphon-ios/ios.js:26	Buying works in the Google Play version.
+siphon-ios/ios.js:27	as soon as Google Play confirms
+siphon-ios/ios.js:28	As Soon As Google Play Confirms
+siphon-ios/ios.js:29	The Prices From Google Play
+siphon-ios/ios.js:30	In Google Play Yet
+siphon-ios/ios.js:31	Cancel anytime in Google Play: Subscriptions.
+siphon-ios/ios.js:32	cancel it in Google Play so it doesn't renew
+siphon-ios/ios.js:33	cancel it in Google Play afterwards
+siphon-ios/ios.js:34	Google Play couldn't take the last payment: update it in Google Play to keep Siphon Pro.
+siphon-ios/ios.js:35	Opening Google Play: Subscriptions…
+siphon-ios/ios.js:36	Opening Google Play…
+siphon-ios/ios.js:37	Couldn't Reach Google Play
+siphon-ios/ios.js:38	Google Play Didn't Confirm The Purchase
+siphon-ios/ios.js:39	Opening Siphon On Google Play…
+siphon-ios/ios.js:40	Couldn't Open Google Play
+siphon-ios/ios.js:92	your build, Android version, phone model
+cork-ios/webview-update.html:14	<h1 id="t">Corkbark Needs A Newer Android System WebView</h1>
+cork-ios/webview-update.html:15	<p id="m">This phone's Android System WebView (the part of Android that draws Corkbark's screens) is too old for Corkbark. Update it from Google Play, then open Corkbark again. Your data stays on the phone.</p>
+cork-ios/webview-update.html:16	<a id="up" href="market://details?id=com.google.android.webview">Update Android System WebView</a>
+cork-ios/rapp.js:313	Android Settings
+cork-ios/rapp.js:568	Google Play
+cork-ios/rapp.js:578	Google Play
+cork-ios/rapp.js:682	Google Drive
+cork-ios/rapp.js:682	Google Sheets, Excel or Numbers
+cork-ios/rapp.js:1417	Google Play
+cork-ios/importer.js:256	Save It As CSV First: In Excel, File → Save As → CSV (Comma Delimited). In Google Sheets, File → Download → Comma Separated Values (.csv). In Numbers, File → Export To → CSV. Then choose that file here.
+cork-ios/rbilling.js:68	Google Play Billing isn't available on this phone
+cork-ios/rbilling.js:69	Google Play Billing Isn't Available On This Phone
+cork-ios/rbilling.js:71	Google Play sent an answer
+cork-ios/rbilling.js:72	in Google Play yet
+cork-ios/rbilling.js:73	In Google Play Yet
+cork-ios/rbilling.js:74	As Soon As Google Play Confirms
+cork-ios/rbilling.js:75	Has Ended On This Google Account
+cork-ios/rbilling.js:76	For This Google Account: Check The Play Store Uses The Account You Bought It With
+cork-ios/rbilling.js:77	Couldn't Reach Google Play
+cork-ios/rbilling.js:78	Google Play Didn't Confirm The Purchase
+cork-ios/rbilling.js:122	 Unlocks As Soon As Google Play Confirms The Payment
+cork-ios/rbilling.js:142	 Has Ended On This Google Account: Back To 
+cork-ios/rbilling.js:147	Google Play Billing isn't available on this phone
+cork-ios/rbilling.js:160	Google Play sent an answer the app can't read
+cork-ios/rbilling.js:178	⚠️ Couldn't Reach Google Play: 
+cork-ios/rbilling.js:181	 Found For This Google Account: Check The Play Store Uses The Account You Bought It With
+cork-ios/rbilling.js:188	Google Play Billing isn't
+cork-ios/rbilling.js:204	 isn't listed in Google Play yet
+cork-ios/rbilling.js:226	 isn't listed in Google Play yet
+cork-ios/rbilling.js:237	: Google Play Billing Isn't Available On This Phone
+cork-ios/rbilling.js:239	 Isn't Listed In Google Play Yet: Try Again Later
+cork-ios/rbilling.js:252	: Google Play Didn't Confirm The Purchase
+cork-ios/rbilling.js:263	: Google Play Didn't Confirm The Purchase
+cork-ios/appupdate.js:107	Opening Google Play…
+leaf-ios/webview-update.html:14	<h1 id="t">Leaflitter Needs A Newer Android System WebView</h1>
+leaf-ios/webview-update.html:15	<p id="m">This phone's Android System WebView (the part of Android that draws Leaflitter's screens) is too old for Leaflitter. Update it from Google Play, then open Leaflitter again. Your data stays on the phone.</p>
+leaf-ios/webview-update.html:16	<a id="up" href="market://details?id=com.google.android.webview">Update Android System WebView</a>
+leaf-ios/isobilling.js:80	Google Play Billing isn't available on this phone
+leaf-ios/isobilling.js:81	Google Play Billing Isn't Available On This Phone
+leaf-ios/isobilling.js:83	Google Play sent an answer
+leaf-ios/isobilling.js:84	in Google Play yet
+leaf-ios/isobilling.js:85	In Google Play Yet
+leaf-ios/isobilling.js:86	As Soon As Google Play Confirms
+leaf-ios/isobilling.js:87	Has Ended On This Google Account
+leaf-ios/isobilling.js:88	For This Google Account: Check The Play Store Uses The Account You Bought It With
+leaf-ios/isobilling.js:89	Couldn't Reach Google Play
+leaf-ios/isobilling.js:90	Google Play Didn't Confirm The Purchase
+leaf-ios/isobilling.js:128	 Unlocks As Soon As Google Play Confirms The Payment
+leaf-ios/isobilling.js:148	 Has Ended On This Google Account: Back To The Free Version (Nothing Is Deleted)
+leaf-ios/isobilling.js:153	Google Play Billing isn't available on this phone
+leaf-ios/isobilling.js:166	Google Play sent an answer the app can't read
+leaf-ios/isobilling.js:184	⚠️ Couldn't Reach Google Play: 
+leaf-ios/isobilling.js:187	 Found For This Google Account: Check The Play Store Uses The Account You Bought It With
+leaf-ios/isobilling.js:194	Google Play Billing isn't
+leaf-ios/isobilling.js:210	 isn't listed in Google Play yet
+leaf-ios/isobilling.js:232	 isn't listed in Google Play yet
+leaf-ios/isobilling.js:243	: Google Play Billing Isn't Available On This Phone
+leaf-ios/isobilling.js:245	 Isn't Listed In Google Play Yet: Try Again Later
+leaf-ios/isobilling.js:258	: Google Play Didn't Confirm The Purchase
+leaf-ios/isobilling.js:269	: Google Play Didn't Confirm The Purchase
+leaf-ios/isolayout.js:29	Google Play
+leaf-ios/isolayout.js:666	Google Play
+leaf-ios/isoapp.js:577	Google Play subscriptions
+leaf-ios/isoapp.js:577	Google
+leaf-ios/lib/appupdate.js:107	Opening Google Play…
+leaf-ios/appconfig.js:10	Product ids to create in Play Console / App Store Connect (placeholders until Stephen creates them). Play: lifetime = one-time product; sub = subscription with base plans monthly and yearly (offer yearly-trial). iPhone: 

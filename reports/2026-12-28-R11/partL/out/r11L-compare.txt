@@ -1,0 +1,97 @@
+MISSING here: baseline-tests.txt
+same: confirm-css-cascade.txt
+same: d9L-count0.txt
+same: d9L-dash-old.txt
+same: d9L-editentry.txt
+MISSING here: d9L-fields.txt
+same: d9L-junkbin.txt
+same: d9L-lines.txt
+same: d9L-more.txt
+same: d9L-old.txt
+same: d9L-restore.txt
+same: d9L-sitter.txt
+same: d9L-supply.txt
+same: d9L-voice.txt
+DIFFERS: r10L-blockers-dash.txt (27 lines only in R10, 15 only here)
+   R10:    ✗   history " Sold " with every box: "✅ Saved: Dec 20 · Dairy Cow · Sold 5 · $10 · Starter Culture · → Lee · checked R10 · Dairy Cow Count Now 35"
+   R10:         UNTOUCHED FIELDS CHANGED: log:<id> event " Sold " → "Sold" | log:<id> seller "Bug Shop" → undefined
+   R10:         other lists: tanks:<id> count 40 → 35 | tanks:<id> countBase undefined → {"n":35,"text":"","at":<x>,"seen":<x>]}
+   R10:    ✗   history "Bought " with every box: "✅ Saved: Dec 20 · Dairy Cow · Bought 5 · $10 · Starter Culture · checked R10"
+   R10:         UNTOUCHED FIELDS CHANGED: log:<id> event "Bought " → "Bought" | log:<id> buyer "Lee" → undefined | log:<id> fee 1.5 → undefined
+   R10:    ✗   event "" (empty): "✅ Saved: Dec 20 · Dairy Cow · Misted & Fed · checked R10"
+   now:    ok  history " Sold " with every box: "✅ Saved: Dec 20 · Dairy Cow · Sold 5 · $10 · Starter Culture · → Lee · checked R10"
+   now:    ok  history "Bought " with every box: "✅ Saved: Dec 20 · Dairy Cow · Bought 5 · $10 · Starter Culture · → Lee · checked R10"
+   now:    ✗   event "" (empty): "✅ Saved: Dec 20 · Dairy Cow · Not Set 5 · carrot · checked R10"
+   now:         line lost ["?"]: "Dec 20 · Dairy Cow · ?" → "Dec 20 · Dairy Cow · Not Set 5 · carrot · checked R10"
+   now:    ✗   no event key: "✅ Saved: Dec 20 · Dairy Cow · Not Set 5 · carrot · checked R10"
+   now:         line lost ["?"]: "Dec 20 · Dairy Cow · ?" → "Dec 20 · Dairy Cow · Not Set 5 · carrot · checked R10"
+DIFFERS: r10L-blockers.txt (24 lines only in R10, 36 only here)
+   R10:    ✗   history " Sold " with every box: "✅ Saved: Dec 20 · Dairy Cow · Sold 5 · $10 · Starter Culture · → Lee · checked R10 · Dairy Cow Count Now 35"
+   R10:         UNTOUCHED FIELDS CHANGED: log:<id> event " Sold " → "Sold" | log:<id> seller "Bug Shop" → undefined
+   R10:         other lists: tanks:<id> count 40 → 35 | tanks:<id> countBase undefined → {"n":35,"text":"","at":<x>,"seen":<x>]}
+   R10:    ✗   history "Bought " with every box: "✅ Saved: Dec 20 · Dairy Cow · Bought 5 · $10 · Starter Culture · checked R10"
+   R10:         UNTOUCHED FIELDS CHANGED: log:<id> event "Bought " → "Bought" | log:<id> buyer "Lee" → undefined | log:<id> fee 1.5 → undefined
+   R10:    ✗   event "" (empty): "✅ Saved: Dec 20 · Dairy Cow · Misted & Fed · checked R10"
+   now:    ok  history " Sold " with every box: "✅ Saved: Dec 20 · Dairy Cow · Sold 5 · $10 · Starter Culture · → Lee · checked R10"
+   now:    ok  history "Bought " with every box: "✅ Saved: Dec 20 · Dairy Cow · Bought 5 · $10 · Starter Culture · → Lee · checked R10"
+   now:    ✗   event "" (empty): "✅ Saved: Dec 20 · Dairy Cow · Not Set 5 · carrot · checked R10"
+   now:         line lost ["?"]: "Dec 20 · Dairy Cow · ?" → "Dec 20 · Dairy Cow · Not Set 5 · carrot · checked R10"
+   now:    ✗   no event key: "✅ Saved: Dec 20 · Dairy Cow · Not Set 5 · carrot · checked R10"
+   now:         line lost ["?"]: "Dec 20 · Dairy Cow · ?" → "Dec 20 · Dairy Cow · Not Set 5 · carrot · checked R10"
+DIFFERS: r10L-hunt.txt (12 lines only in R10, 9 only here)
+   R10: ✗  Sold, Bin "Dairy Cow " (trailing space): "✅ Saved: Dec 20 · Dairy Cow · Sold 5 · $10 · → Lee · checked R10 · Dairy Cow Count Now 35"
+   R10:      changed: tanks count 40 → 35 | tanks countBase undefined → {"n":35,"text":"","at":<x>,"seen":<x>]} | log species "Dairy Cow " → "Dairy Cow"
+   R10: ✗  Loss, Bin " Dairy Cow": "✅ Saved: Dec 20 · Dairy Cow · Loss 3 · checked R10 · Dairy Cow Count Now 37"
+   R10:      changed: tanks count 40 → 37 | tanks countBase undefined → {"n":37,"text":"","at":<x>,"seen":<x>]} | log species " Dairy Cow" → "Dairy Cow"
+   R10: ✗  Bought, Category "Supplies ": "✅ Saved: Dec 20 · Dairy Cow · Bought 2 · $8 · Cork Bark · checked R10"
+   R10:      changed: tanks countBase undefined → {"n":40,"text":"","at":<x>,"seen":<x>]} | log cat "Supplies " → "Supplies"
+   now: ok Sold, Bin "Dairy Cow " (trailing space): "✅ Saved: Dec 20 · Dairy Cow · Sold 5 · $10 · → Lee · checked R10"
+   now: ok Loss, Bin " Dairy Cow": "✅ Saved: Dec 20 · Dairy Cow · Loss 3 · checked R10"
+   now: ok Bought, Category "Supplies ": "✅ Saved: Dec 20 · Dairy Cow · Bought 2 · $8 · Cork Bark · checked R10"
+   now:      changed: tanks countBase undefined → {"n":40,"text":"","at":<x>,"seen":<x>]}
+   now: ok Bought, Category "Isopods ", What Starter Culture: "✅ Saved: Dec 20 · Dairy Cow · Bought 2 · $8 · Starter Culture · checked R10"
+   now:      changed: tanks countBase undefined → {"n":40,"text":"","at":<x>,"seen":<x>]}
+MISSING here: r10L-order-558c103.txt
+DIFFERS: r10L-order.txt (19 lines only in R10, 16 only here)
+   R10: ✗ COUNTED  one save: Category Supplies + What Cubaris
+   R10:      steps: "✅ Saved: Dec 21 · Dairy Cow · Bought 10 · $30 · Cubaris"
+   R10:      order {"what":"Cubaris","cat":"Supplies","order":"open"} · 📦 Arrived 10 → "📦 Arrived: 10 Dairy Cow · Count Now 50" · Dairy Cow count 40 → 50 · lineIssues []
+   R10: ✗ COUNTED  one save: Category Other + What Orange Dairy Cow
+   R10:      steps: "✅ Saved: Dec 21 · Dairy Cow · Bought 10 · $30 · Orange Dairy Cow"
+   R10:      order {"what":"Orange Dairy Cow","cat":"Other","order":"open"} · 📦 Arrived 10 → "📦 Arrived: 10 Dairy Cow · Count Now 50" · Dairy Cow count 40 → 50 · lineIssues []
+   now: ok (counted, as it should: Isopods Starter Culture)  one save: Category Supplies + What Cubaris
+   now:      steps: "⚠️ An Online Order Stays In Isopods: Cancel The Order And Log The Purchase Again For Another Category"
+   now: ok (counted, as it should: Isopods Starter Culture)  one save: Category Other + What Orange Dairy Cow
+   now:      steps: "⚠️ An Online Order Stays In Isopods: Cancel The Order And Log The Purchase Again For Another Category"
+   now: ok (counted, as it should: Isopods Starter Culture)  two saves: Category Supplies, then What Cubaris
+   now:      steps: "⚠️ An Online Order Stays In Isopods: Cancel The Order And Log The Purchase Again For Another Category" ‖ "⚠️ Lines Stay Separate: Cubaris Can't Go Into Dairy Cow"
+same: r6L-dash-nochange.txt
+same: r6L-entry-side.txt
+same: r6L-junk.txt
+same: r6L-misc.txt
+same: r6L-nochange.txt
+same: r6L-readers.txt
+same: r6L-readers2.txt
+same: r6L-recheck.txt
+same: r7L-duefirst.txt
+same: r7L-event-case.txt
+same: r7L-nochange.txt
+same: r7L-readers.txt
+same: r7L-restore.txt
+same: r7L-trip.txt
+DIFFERS: r7L-voice.txt (1 lines only in R10, 1 only here)
+   R10: date 1999-01-01 → ok · entry {"type":"event","id":"app-<ts>","date":"1999-01-01","sortKey":915184804381,"species":"Dairy… (211 chars) · summary Jan 1 · Dairy Cow · Protein · bin count 40 · Money In [] fee []
+   now: date 1999-01-01 → ok · entry {"type":"event","id":"app-<ts>","date":"1999-01-01","sortKey":915184804365,"species":"Dairy… (211 chars) · summary Jan 1 · Dairy Cow · Protein · bin count 40 · Money In [] fee []
+same: r8L-cascade.txt
+same: r8L-contrast.txt
+DIFFERS: r8L-hunt.txt (1 lines only in R10, 1 only here)
+   R10: Today: "Today💧 Tend All💧 Mist + Feed (1)Dairy Cow💧 Done🍤 Protein (1)Dairy Cow🍤 Done🗓️ Coming UpDec 31Calcium: Dairy Cow ColoniesToday2, 2 DueLogMoneyMore"
+   now: Today: "Today💧 Tend All💧 Mist + Feed (1)Dairy Cow💧 Done🍤 Protein (1)Dairy CowProtein Due🍤 Done🗓️ Coming UpDec 31Calcium: Dairy Cow ColoniesToday2, 2 DueLogMoneyMore"
+same: r8L-nochange.txt
+same: r9L-entry-dates.txt
+DIFFERS: r9L-hunt.txt (1 lines only in R10, 1 only here)
+   R10: Today: "Today💧 Tend All💧 Mist + Feed (1)Bad Dates💧 Done🍤 Protein (1)Bad Dates🍤 Done🍂 Litter / Substrate Top-Up (1)Bad Dates🍂 Done🗓️ Coming UpDec 31Calcium: Bad Dates ColoniesToday3, 3 DueLogMoneyMore"
+   now: Today: "Today💧 Tend All💧 Mist + Feed (1)Bad Dates💧 Done🍤 Protein (1)Bad DatesProtein Due🍤 Done🍂 Litter / Substrate Top-Up (1)Bad DatesLitter / Substrate Top-Up Due🍂 Done🗓️ Coming UpDec 31Calcium: Bad Dates ColoniesToday3, 3 DueLogMoneyMore"
+same: r9L-sitter-old.txt
+same: r9L-trip-maint.txt
+same: r9L-voice.txt

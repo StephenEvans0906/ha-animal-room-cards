@@ -1,0 +1,4 @@
+test790 part 1 ok
+test790 part 2 ok
+test790: Chromium not available, skipped the timed part
+test790 ok

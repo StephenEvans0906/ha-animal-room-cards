@@ -1,0 +1,23 @@
+## 1. Started in other shapes (no log entries, today Dec 20 2026)
+tank | started saved | popup Started row | Share started | cycling offer (_cycOn) | water change status | gear next
+Iso Start | "2025-12-26" | "StartedDec 26, 2025 (12 mo)" | "2025-12-26" | err | "Water Change Due (None Logged Yet)" | [["Canister","2026-12-01","2026-12-31"]]
+US Start | "2025-12-26" | "StartedDec 26, 2025 (12 mo)" | "2025-12-26" | err | "Water Change Due (None Logged Yet)" | [["Canister","2026-12-01","2026-12-31"]]
+Month Start | "2025-12-26" | "StartedDec 26, 2025 (12 mo)" | "2025-12-26" | err | "Water Change Due (None Logged Yet)" | [["Canister","2026-12-01","2026-12-31"]]
+Year Start | "2025" | "Started2025" | "" | err | "Water Change Due (None Logged Yet)" | [["Canister","2026-12-01","2026-12-31"]]
+Vol About |  | "Started＋ Add Date" | "" | err | "Water Change In 7d" | []
+Vol Range |  | "Started＋ Add Date" | "" | err | "Water Change In 7d" | []
+Vol Tilde |  | "Started＋ Add Date" | "" | err | "Water Change In 7d" | []
+
+## 2. Last Done "12/01/2026": tank equipment vs Room Equipment
+tank equipment Canister: last="2026-12-01" next="2026-12-31" due=false
+Room Equipment Air Pump: last="2026-12-01" state={"next":"2026-12-31","due":false,"left":11,"base":"2026-12-01"}
+
+## 3. Text counts: a supply's On Hand vs a livestock row's count
+supply Prime qty saved "2 bottles" → list reads 2; low 1
+livestock Nerites count saved "12 adults" → model reads 12
+Supplies screen row: ""
+
+## 4. The same text in a tank's Volume (the card's own oldVal) and in a livestock count (ARC.oldNum)
+Vol About: saved "about 75 gal" → volume 75 (tankGal 75); the same text as a count → 75
+Vol Range: saved "75-80 gal" → volume 77.5 (tankGal 77.5); the same text as a count → 77.5
+Vol Tilde: saved "~75" → volume 75 (tankGal 75); the same text as a count → 75

@@ -1,0 +1,237 @@
+
+==== A (dashboard). One-box Edit Entry saves on every event shape: only that box may change
+
+-- Note only
+   ok  form event "Misted & Fed" with every box: "✅ Saved: Dec 20 · Dairy Cow · Misted & Fed · checked R10"
+        other lists: tanks:ha-b-0-txjfv last_care undefined → "2026-12-20"
+   ok  form event "Protein" with every box: "✅ Saved: Dec 20 · Dairy Cow · Protein · Starter Culture · checked R10"
+        other lists: tanks:ha-b-0-7v5vh protein undefined → "2026-12-20"
+   ok  form event "Calcium" with every box: "✅ Saved: Dec 20 · Dairy Cow · Calcium · Starter Culture · checked R10"
+        other lists: tanks:ha-b-0-4ysso calcium undefined → "2026-12-20"
+   ok  form event "Count Update" with every box: "✅ Saved: Dec 20 · Dairy Cow · Count Update 5 · checked R10 · Dairy Cow Count Now 5"
+        other lists: tanks:ha-b-0-tbdyj count 40 → 5 | tanks:ha-b-0-tbdyj countBase undefined → {"n":5,"text":"","at":1798461693043,"seen":["s4"]}
+   ok  form event "Sold" with every box: "✅ Saved: Dec 20 · Dairy Cow · Sold 5 · $10 · Starter Culture · → Lee · checked R10"
+        other lists: tanks:ha-b-0-l7z3i countBase undefined → {"n":40,"text":"","at":1798461694076,"seen":["s5"]}
+   ok  form event "Bought" with every box: "✅ Saved: Dec 20 · Dairy Cow · Bought 5 · $10 · Starter Culture · checked R10"
+        other lists: tanks:ha-b-0-rhb9r countBase undefined → {"n":40,"text":"","at":1798461695111,"seen":["s6"]}
+   ok  form event "Traded" with every box: "✅ Saved: Dec 20 · Dairy Cow · Traded 5 · Starter Culture · → Lee · checked R10"
+        other lists: tanks:ha-b-0-23rkm countBase undefined → {"n":40,"text":"","at":1798461696143,"seen":["s7"]}
+   ok  form event "Mancae Spotted" with every box: "✅ Saved: Dec 20 · Dairy Cow · Mancae Spotted · checked R10"
+        other lists: tanks:ha-b-0-a8b04 mancae undefined → "2026-12-20"
+   ok  form event "Mold / Mites" with every box: "✅ Saved: Dec 20 · Dairy Cow · Mold / Mites · checked R10"
+        other lists: tanks:ha-b-0-12kj4 problem undefined → "Dec 20: checked R10"
+   ok  form event "Problem Cleared" with every box: "✅ Saved: Dec 20 · Dairy Cow · Problem Cleared · checked R10"
+        other lists: tanks:ha-b-0-yfd8g problem undefined → ""
+   ok  form event "Litter / Substrate Top-Up" with every box: "✅ Saved: Dec 20 · Dairy Cow · Litter / Substrate Top-Up · checked R10"
+        other lists: tanks:ha-b-0-eg29v topup undefined → "2026-12-20"
+   ok  form event "Treatment" with every box: "✅ Saved: Dec 20 · Dairy Cow · Treatment 5 · checked R10"
+   ok  form event "Selected" with every box: "✅ Saved: Dec 20 · Dairy Cow · Selected 5 · checked R10"
+   ok  form event "Loss" with every box: "✅ Saved: Dec 20 · Dairy Cow · Loss 5 · checked R10"
+        other lists: tanks:ha-b-0-q1t3d countBase undefined → {"n":40,"text":"","at":1798461703387,"seen":["s14"]}
+   ok  form event "Note" with every box: "✅ Saved: Dec 20 · Dairy Cow · Note · checked R10"
+   ok  form event "Added" with every box: "✅ Saved: Dec 20 · Dairy Cow · Added 5 · checked R10"
+   ok  history "sold" with every box: "✅ Saved: Dec 20 · Dairy Cow · sold 5 · $10 · Starter Culture · → Lee · checked R10"
+   ok  history "bought" with every box: "✅ Saved: Dec 20 · Dairy Cow · bought 5 · $10 · Starter Culture · → Lee · checked R10"
+   ok  history "loss" with every box: "✅ Saved: Dec 20 · Dairy Cow · loss 5 · $10 · Starter Culture · → Lee · checked R10"
+   ok  history "count update" with every box: "✅ Saved: Dec 20 · Dairy Cow · count update 5 · $10 · Starter Culture · → Lee · checked R10"
+   ok  history "traded" with every box: "✅ Saved: Dec 20 · Dairy Cow · traded 5 · $10 · Starter Culture · → Lee · checked R10"
+   ok  history "misted & fed" with every box: "✅ Saved: Dec 20 · Dairy Cow · misted & fed 5 · $10 · Starter Culture · → Lee · checked R10"
+   ok  history "protein" with every box: "✅ Saved: Dec 20 · Dairy Cow · protein 5 · $10 · Starter Culture · → Lee · checked R10"
+   ok  history "SOLD" with every box: "✅ Saved: Dec 20 · Dairy Cow · SOLD 5 · $10 · Starter Culture · → Lee · checked R10"
+   ok  history " Sold " with every box: "✅ Saved: Dec 20 · Dairy Cow · Sold 5 · $10 · Starter Culture · → Lee · checked R10"
+   ok  history "Bought " with every box: "✅ Saved: Dec 20 · Dairy Cow · Bought 5 · $10 · Starter Culture · → Lee · checked R10"
+   ok  no form offers "Fed": "✅ Saved: Dec 20 · Dairy Cow · Fed 5 · $10 · Starter Culture · → Lee · checked R10"
+   ok  no form offers "Misted": "✅ Saved: Dec 20 · Dairy Cow · Misted 5 · $10 · Starter Culture · → Lee · checked R10"
+   ok  no form offers "Teleported": "✅ Saved: Dec 20 · Dairy Cow · Teleported 5 · $10 · Starter Culture · → Lee · checked R10"
+   ok  no form offers "Watered": "✅ Saved: Dec 20 · Dairy Cow · Watered 5 · $10 · Starter Culture · → Lee · checked R10"
+   ✗   event "" (empty): "✅ Saved: Dec 20 · Dairy Cow · Not Set 5 · carrot · checked R10"
+        line lost ["?"]: "Dec 20 · Dairy Cow · ?" → "Dec 20 · Dairy Cow · Not Set 5 · carrot · checked R10"
+   ✗   no event key: "✅ Saved: Dec 20 · Dairy Cow · Not Set 5 · carrot · checked R10"
+        line lost ["?"]: "Dec 20 · Dairy Cow · ?" → "Dec 20 · Dairy Cow · Not Set 5 · carrot · checked R10"
+   ok  HA Sold, numbers as text: "✅ Saved: Dec 20 · Dairy Cow · Sold 5 · $10 · → Lee · checked R10"
+        other lists: tanks:ha-b-0-b07mu countBase undefined → {"n":40,"text":"","at":1798461723024,"seen":["s33"]}
+   ok  HA Bought, cat "isopods", date 12/19/2026: "✅ Saved: Dec 19 · Dairy Cow · Bought 10 · $30 · Starter Culture · checked R10"
+        other lists: tanks:ha-b-0-haa4p countBase undefined → {"n":40,"text":"","at":1798461724052,"seen":["s34"]}
+   ok  HA Count Update "40 adults": "✅ Saved: Dec 20 · Dairy Cow · Count Update 40 adults · checked R10"
+        other lists: tanks:ha-b-0-x17xg countBase undefined → {"n":40,"text":"40 adults","at":1798461725084,"seen":["s35"]} | tanks:ha-b-0-x17xg countNote undefined → "40 adults"
+   ok  HA Misted & Fed with what "carrot": "✅ Saved: Dec 20 · Dairy Cow · Misted & Fed · checked R10"
+        other lists: tanks:ha-b-0-ei7rn last_care undefined → "2026-12-20"
+   ok  HA Loss with a price: "✅ Saved: Dec 20 · Dairy Cow · Loss 3 · checked R10"
+        other lists: tanks:ha-b-0-0a0ia countBase undefined → {"n":40,"text":"","at":1798461727164,"seen":["s37"]}
+   ok  HA Protein with qty: "✅ Saved: Dec 20 · Dairy Cow · Protein · fish food · checked R10"
+        other lists: tanks:ha-b-0-b6j8n protein undefined → "2026-12-20"
+   ok  HA Sold with seller (no such box): "✅ Saved: Dec 20 · Dairy Cow · Sold 2 · $8 · → Kim · checked R10"
+        other lists: tanks:ha-b-0-2ximq countBase undefined → {"n":40,"text":"","at":1798461729230,"seen":["s39"]}
+   ok  HA Sold, Category "Teleporters": "✅ Saved: Dec 20 · Dairy Cow · Sold 2 · $8 · → Kim · checked R10"
+        other lists: tanks:ha-b-0-zzvil countBase undefined → {"n":40,"text":"","at":1798461730261,"seen":["s40"]}
+   ok  HA Sold, price "$1,250.50", qty "14 adults": "✅ Saved: Dec 20 · Dairy Cow · Sold 14 adults · $1,250.50 · → Kim · checked R10"
+        other lists: tanks:ha-b-0-xf8m6 countBase undefined → {"n":40,"text":"","at":1798461731291,"seen":["s41"]}
+   ok  HA Sold, date "2026-12-19T10:00:00": "✅ Saved: Dec 19 · Dairy Cow · Sold 2 · $8 · → Kim · checked R10"
+        other lists: tanks:ha-b-0-1rfer countBase undefined → {"n":40,"text":"","at":1798461732317,"seen":["s42"]}
+   ok  HA Bought open order, shipped: "✅ Saved: Dec 20 · Dairy Cow · Bought 10 · $30 · Starter Culture · checked R10"
+        other lists: tanks:ha-b-0-b8ktt countBase undefined → {"n":40,"text":"","at":1798461733352,"seen":["s43"]}
+   ok  HA Bought arrived, alive / doa: "✅ Saved: Dec 20 · Dairy Cow · Bought 10 · $30 · Starter Culture · checked R10"
+        other lists: tanks:ha-b-0-ej0e4 countBase undefined → {"n":40,"text":"","at":1798461734402,"seen":["s44"]}
+   ok  HA Sold with DOA report: "✅ Saved: Dec 20 · Dairy Cow · Sold 2 · $8 · → Kim · checked R10"
+        other lists: tanks:ha-b-0-0lqll countBase undefined → {"n":40,"text":"","at":1798461735438,"seen":["s45"]}
+   ok  HA Bought noCount: "✅ Saved: Dec 20 · Dairy Cow · Bought 10 · $30 · Starter Culture · checked R10"
+        other lists: tanks:ha-b-0-hv9j0 countBase undefined → {"n":40,"text":"","at":1798461736465,"seen":["s46"]}
+   ok  HA Treatment 7 days: "✅ Saved: Dec 20 · Dairy Cow · Treatment 7 · checked R10"
+   ok  HA extra keys (source, who, ts): "✅ Saved: Dec 20 · Dairy Cow · Protein · fish food · checked R10"
+        other lists: tanks:ha-b-0-0hi7a protein undefined → "2026-12-20"
+
+-- Date only
+   ok  form event "Misted & Fed" with every box: "✅ Saved: Dec 22 · Dairy Cow · Misted & Fed · old note"
+        other lists: tanks:ha-b-0-tx9tl last_care undefined → "2026-12-22"
+   ok  form event "Protein" with every box: "✅ Saved: Dec 22 · Dairy Cow · Protein · Starter Culture · old note"
+        other lists: tanks:ha-b-0-u6x3m protein undefined → "2026-12-22"
+   ok  form event "Calcium" with every box: "✅ Saved: Dec 22 · Dairy Cow · Calcium · Starter Culture · old note"
+        other lists: tanks:ha-b-0-dst57 calcium undefined → "2026-12-22"
+   ok  form event "Count Update" with every box: "✅ Saved: Dec 22 · Dairy Cow · Count Update 5 · old note · Dairy Cow Count Now 5"
+        other lists: tanks:ha-b-0-fu0fm count 40 → 5 | tanks:ha-b-0-fu0fm countBase undefined → {"n":5,"text":"","at":1798461742640,"seen":["s4"]}
+   ok  form event "Sold" with every box: "✅ Saved: Dec 22 · Dairy Cow · Sold 5 · $10 · Starter Culture · → Lee · old note"
+        other lists: tanks:ha-b-0-tkw71 countBase undefined → {"n":40,"text":"","at":1798461743670,"seen":["s5"]}
+   ok  form event "Bought" with every box: "✅ Saved: Dec 22 · Dairy Cow · Bought 5 · $10 · Starter Culture · old note"
+        other lists: tanks:ha-b-0-323l6 countBase undefined → {"n":40,"text":"","at":1798461744718,"seen":["s6"]}
+   ok  form event "Traded" with every box: "✅ Saved: Dec 22 · Dairy Cow · Traded 5 · Starter Culture · → Lee · old note"
+        other lists: tanks:ha-b-0-c1zf1 countBase undefined → {"n":40,"text":"","at":1798461745764,"seen":["s7"]}
+   ok  form event "Mancae Spotted" with every box: "✅ Saved: Dec 22 · Dairy Cow · Mancae Spotted · old note"
+        other lists: tanks:ha-b-0-aqhzt mancae undefined → "2026-12-22"
+   ok  form event "Mold / Mites" with every box: "✅ Saved: Dec 22 · Dairy Cow · Mold / Mites · old note"
+        other lists: tanks:ha-b-0-k37yh problem undefined → "Dec 22: old note"
+   ok  form event "Problem Cleared" with every box: "✅ Saved: Dec 22 · Dairy Cow · Problem Cleared · old note"
+        other lists: tanks:ha-b-0-unf32 problem undefined → ""
+   ok  form event "Litter / Substrate Top-Up" with every box: "✅ Saved: Dec 22 · Dairy Cow · Litter / Substrate Top-Up · old note"
+        other lists: tanks:ha-b-0-ekx9z topup undefined → "2026-12-22"
+   ok  form event "Treatment" with every box: "✅ Saved: Dec 22 · Dairy Cow · Treatment 5 · old note"
+   ok  form event "Selected" with every box: "✅ Saved: Dec 22 · Dairy Cow · Selected 5 · old note"
+   ok  form event "Loss" with every box: "✅ Saved: Dec 22 · Dairy Cow · Loss 5 · old note"
+        other lists: tanks:ha-b-0-eh1v6 countBase undefined → {"n":40,"text":"","at":1798461753034,"seen":["s14"]}
+   ok  form event "Note" with every box: "✅ Saved: Dec 22 · Dairy Cow · Note · old note"
+   ok  form event "Added" with every box: "✅ Saved: Dec 22 · Dairy Cow · Added 5 · old note"
+   ok  history "sold" with every box: "✅ Saved: Dec 22 · Dairy Cow · sold 5 · $10 · Starter Culture · → Lee · old note"
+   ok  history "bought" with every box: "✅ Saved: Dec 22 · Dairy Cow · bought 5 · $10 · Starter Culture · → Lee · old note"
+   ok  history "loss" with every box: "✅ Saved: Dec 22 · Dairy Cow · loss 5 · $10 · Starter Culture · → Lee · old note"
+   ok  history "count update" with every box: "✅ Saved: Dec 22 · Dairy Cow · count update 5 · $10 · Starter Culture · → Lee · old note"
+   ok  history "traded" with every box: "✅ Saved: Dec 22 · Dairy Cow · traded 5 · $10 · Starter Culture · → Lee · old note"
+   ok  history "misted & fed" with every box: "✅ Saved: Dec 22 · Dairy Cow · misted & fed 5 · $10 · Starter Culture · → Lee · old note"
+   ok  history "protein" with every box: "✅ Saved: Dec 22 · Dairy Cow · protein 5 · $10 · Starter Culture · → Lee · old note"
+   ok  history "SOLD" with every box: "✅ Saved: Dec 22 · Dairy Cow · SOLD 5 · $10 · Starter Culture · → Lee · old note"
+   ok  history " Sold " with every box: "✅ Saved: Dec 22 · Dairy Cow · Sold 5 · $10 · Starter Culture · → Lee · old note"
+   ok  history "Bought " with every box: "✅ Saved: Dec 22 · Dairy Cow · Bought 5 · $10 · Starter Culture · → Lee · old note"
+   ok  no form offers "Fed": "✅ Saved: Dec 22 · Dairy Cow · Fed 5 · $10 · Starter Culture · → Lee · old note"
+   ok  no form offers "Misted": "✅ Saved: Dec 22 · Dairy Cow · Misted 5 · $10 · Starter Culture · → Lee · old note"
+   ok  no form offers "Teleported": "✅ Saved: Dec 22 · Dairy Cow · Teleported 5 · $10 · Starter Culture · → Lee · old note"
+   ok  no form offers "Watered": "✅ Saved: Dec 22 · Dairy Cow · Watered 5 · $10 · Starter Culture · → Lee · old note"
+   ✗   event "" (empty): "✅ Saved: Dec 22 · Dairy Cow · Not Set 5 · carrot · old note"
+        line lost ["?"]: "Dec 20 · Dairy Cow · ?" → "Dec 22 · Dairy Cow · Not Set 5 · carrot · old note"
+   ✗   no event key: "✅ Saved: Dec 22 · Dairy Cow · Not Set 5 · carrot · old note"
+        line lost ["?"]: "Dec 20 · Dairy Cow · ?" → "Dec 22 · Dairy Cow · Not Set 5 · carrot · old note"
+   ok  HA Sold, numbers as text: "✅ Saved: Dec 22 · Dairy Cow · Sold 5 · $10 · → Lee · old note"
+        other lists: tanks:ha-b-0-33oer countBase undefined → {"n":40,"text":"","at":1798461772768,"seen":["s33"]}
+   ok  HA Bought, cat "isopods", date 12/19/2026: "✅ Saved: Dec 22 · Dairy Cow · Bought 10 · $30 · Starter Culture"
+        other lists: tanks:ha-b-0-g8oj4 countBase undefined → {"n":40,"text":"","at":1798461773802,"seen":["s34"]}
+   ok  HA Count Update "40 adults": "✅ Saved: Dec 22 · Dairy Cow · Count Update 40 adults · old note"
+        other lists: tanks:ha-b-0-fta44 countBase undefined → {"n":40,"text":"40 adults","at":1798461774830,"seen":["s35"]} | tanks:ha-b-0-fta44 countNote undefined → "40 adults"
+   ok  HA Misted & Fed with what "carrot": "✅ Saved: Dec 22 · Dairy Cow · Misted & Fed · old note"
+        other lists: tanks:ha-b-0-4isrw last_care undefined → "2026-12-22"
+   ok  HA Loss with a price: "✅ Saved: Dec 22 · Dairy Cow · Loss 3 · old note"
+        other lists: tanks:ha-b-0-p2vhb countBase undefined → {"n":40,"text":"","at":1798461776885,"seen":["s37"]}
+   ok  HA Protein with qty: "✅ Saved: Dec 22 · Dairy Cow · Protein · fish food · old note"
+        other lists: tanks:ha-b-0-gr0bu protein undefined → "2026-12-22"
+   ok  HA Sold with seller (no such box): "✅ Saved: Dec 22 · Dairy Cow · Sold 2 · $8 · → Kim"
+        other lists: tanks:ha-b-0-bmy9m countBase undefined → {"n":40,"text":"","at":1798461778957,"seen":["s39"]}
+   ok  HA Sold, Category "Teleporters": "✅ Saved: Dec 22 · Dairy Cow · Sold 2 · $8 · → Kim"
+        other lists: tanks:ha-b-0-hw3jx countBase undefined → {"n":40,"text":"","at":1798461779988,"seen":["s40"]}
+   ok  HA Sold, price "$1,250.50", qty "14 adults": "✅ Saved: Dec 22 · Dairy Cow · Sold 14 adults · $1,250.50 · → Kim"
+        other lists: tanks:ha-b-0-ycqci countBase undefined → {"n":40,"text":"","at":1798461781016,"seen":["s41"]}
+   ok  HA Sold, date "2026-12-19T10:00:00": "✅ Saved: Dec 22 · Dairy Cow · Sold 2 · $8 · → Kim"
+        other lists: tanks:ha-b-0-yl8p3 countBase undefined → {"n":40,"text":"","at":1798461782051,"seen":["s42"]}
+   ok  HA Bought open order, shipped: "✅ Saved: Dec 22 · Dairy Cow · Bought 10 · $30 · Starter Culture"
+        other lists: tanks:ha-b-0-a6dp4 countBase undefined → {"n":40,"text":"","at":1798461783117,"seen":["s43"]}
+   ok  HA Bought arrived, alive / doa: "✅ Saved: Dec 22 · Dairy Cow · Bought 10 · $30 · Starter Culture"
+        other lists: tanks:ha-b-0-w0aiv countBase undefined → {"n":40,"text":"","at":1798461784116,"seen":["s44"]}
+   ok  HA Sold with DOA report: "✅ Saved: Dec 22 · Dairy Cow · Sold 2 · $8 · → Kim"
+        other lists: tanks:ha-b-0-bdsvw countBase undefined → {"n":40,"text":"","at":1798461785148,"seen":["s45"]}
+   ok  HA Bought noCount: "✅ Saved: Dec 22 · Dairy Cow · Bought 10 · $30 · Starter Culture"
+        other lists: tanks:ha-b-0-2jh20 countBase undefined → {"n":40,"text":"","at":1798461786171,"seen":["s46"]}
+   ok  HA Treatment 7 days: "✅ Saved: Dec 22 · Dairy Cow · Treatment 7 · old note"
+   ok  HA extra keys (source, who, ts): "✅ Saved: Dec 22 · Dairy Cow · Protein · fish food · old note"
+        other lists: tanks:ha-b-0-cyd3s protein undefined → "2026-12-22"
+
+-- How Many only
+   · form event "Misted & Fed" with every box: (no box qty)
+   · form event "Protein" with every box: (no box qty)
+   · form event "Calcium" with every box: (no box qty)
+   ok  form event "Count Update" with every box: "✅ Saved: Dec 20 · Dairy Cow · Count Update 4 · old note · Dairy Cow Count Now 4"
+        other lists: tanks:ha-b-0-7y13z count 40 → 4 | tanks:ha-b-0-7y13z countBase undefined → {"n":4,"text":"","at":1798461791383,"seen":["s4"]}
+   ok  form event "Sold" with every box: "✅ Saved: Dec 20 · Dairy Cow · Sold 4 · $10 · Starter Culture · → Lee · old note · Dairy Cow Count Now 41"
+        other lists: tanks:ha-b-0-kj8tr count 40 → 41 | tanks:ha-b-0-kj8tr countBase undefined → {"n":41,"text":"","at":1798461792429,"seen":["s5"]}
+   ok  form event "Bought" with every box: "✅ Saved: Dec 20 · Dairy Cow · Bought 4 · $10 · Starter Culture · old note"
+        other lists: tanks:ha-b-0-axuh5 countBase undefined → {"n":40,"text":"","at":1798461793457,"seen":["s6"]}
+   ok  form event "Traded" with every box: "✅ Saved: Dec 20 · Dairy Cow · Traded 4 · Starter Culture · → Lee · old note · Dairy Cow Count Now 41"
+        other lists: tanks:ha-b-0-b2m2f count 40 → 41 | tanks:ha-b-0-b2m2f countBase undefined → {"n":41,"text":"","at":1798461794478,"seen":["s7"]}
+   · form event "Mancae Spotted" with every box: (no box qty)
+   · form event "Mold / Mites" with every box: (no box qty)
+   · form event "Problem Cleared" with every box: (no box qty)
+   · form event "Litter / Substrate Top-Up" with every box: (no box qty)
+   ok  form event "Treatment" with every box: "✅ Saved: Dec 20 · Dairy Cow · Treatment 4 · old note"
+   ok  form event "Selected" with every box: "✅ Saved: Dec 20 · Dairy Cow · Selected 4 · old note"
+   ok  form event "Loss" with every box: "✅ Saved: Dec 20 · Dairy Cow · Loss 4 · old note · Dairy Cow Count Now 41"
+        other lists: tanks:ha-b-0-sr95z count 40 → 41 | tanks:ha-b-0-sr95z countBase undefined → {"n":41,"text":"","at":1798461800425,"seen":["s14"]}
+   · form event "Note" with every box: (no box qty)
+   ok  form event "Added" with every box: "✅ Saved: Dec 20 · Dairy Cow · Added 4 · old note"
+   · history "sold" with every box: (no box qty)
+   · history "bought" with every box: (no box qty)
+   · history "loss" with every box: (no box qty)
+   · history "count update" with every box: (no box qty)
+   · history "traded" with every box: (no box qty)
+   · history "misted & fed" with every box: (no box qty)
+   · history "protein" with every box: (no box qty)
+   · history "SOLD" with every box: (no box qty)
+   · history " Sold " with every box: (no box qty)
+   · history "Bought " with every box: (no box qty)
+   · no form offers "Fed": (no box qty)
+   · no form offers "Misted": (no box qty)
+   · no form offers "Teleported": (no box qty)
+   · no form offers "Watered": (no box qty)
+   · event "" (empty): (no box qty)
+   · no event key: (no box qty)
+   ok  HA Sold, numbers as text: "✅ Saved: Dec 20 · Dairy Cow · Sold 4 · $10 · → Lee · old note · Dairy Cow Count Now 41"
+        other lists: tanks:ha-b-0-m245m count 40 → 41 | tanks:ha-b-0-m245m countBase undefined → {"n":41,"text":"","at":1798461814724,"seen":["s33"]}
+   ok  HA Bought, cat "isopods", date 12/19/2026: "✅ Saved: Dec 19 · Dairy Cow · Bought 4 · $30 · Starter Culture · Dairy Cow Count Now 34"
+        other lists: tanks:ha-b-0-i8s6f count 40 → 34 | tanks:ha-b-0-i8s6f countBase undefined → {"n":34,"text":"","at":1798461815760,"seen":["s34"]}
+   ok  HA Count Update "40 adults": "✅ Saved: Dec 20 · Dairy Cow · Count Update 4 · old note · Dairy Cow Count Now 4"
+        other lists: tanks:ha-b-0-0ac18 count 40 → 4 | tanks:ha-b-0-0ac18 countBase undefined → {"n":4,"text":"","at":1798461816788,"seen":["s35"]}
+   · HA Misted & Fed with what "carrot": (no box qty)
+   ok  HA Loss with a price: "✅ Saved: Dec 20 · Dairy Cow · Loss 4 · old note · Dairy Cow Count Now 39"
+        other lists: tanks:ha-b-0-3h18w count 40 → 39 | tanks:ha-b-0-3h18w countBase undefined → {"n":39,"text":"","at":1798461818570,"seen":["s37"]}
+   · HA Protein with qty: (no box qty)
+   ok  HA Sold with seller (no such box): "✅ Saved: Dec 20 · Dairy Cow · Sold 4 · $8 · → Kim · Dairy Cow Count Now 38"
+        other lists: tanks:ha-b-0-sl9s4 count 40 → 38 | tanks:ha-b-0-sl9s4 countBase undefined → {"n":38,"text":"","at":1798461820323,"seen":["s39"]}
+   ok  HA Sold, Category "Teleporters": "✅ Saved: Dec 20 · Dairy Cow · Sold 4 · $8 · → Kim · Dairy Cow Count Now 38"
+        other lists: tanks:ha-b-0-4pwqf count 40 → 38 | tanks:ha-b-0-4pwqf countBase undefined → {"n":38,"text":"","at":1798461821356,"seen":["s40"]}
+   ok  HA Sold, price "$1,250.50", qty "14 adults": "✅ Saved: Dec 20 · Dairy Cow · Sold 4 · $1,250.50 · → Kim · Dairy Cow Count Now 50"
+        other lists: tanks:ha-b-0-zbh9i count 40 → 50 | tanks:ha-b-0-zbh9i countBase undefined → {"n":50,"text":"","at":1798461822393,"seen":["s41"]}
+   ok  HA Sold, date "2026-12-19T10:00:00": "✅ Saved: Dec 19 · Dairy Cow · Sold 4 · $8 · → Kim · Dairy Cow Count Now 38"
+        other lists: tanks:ha-b-0-r2jck count 40 → 38 | tanks:ha-b-0-r2jck countBase undefined → {"n":38,"text":"","at":1798461823420,"seen":["s42"]}
+   ok  HA Bought open order, shipped: "✅ Saved: Dec 20 · Dairy Cow · Bought 4 · $30 · Starter Culture"
+        other lists: tanks:ha-b-0-ei8o8 countBase undefined → {"n":40,"text":"","at":1798461824459,"seen":["s43"]}
+   ok  HA Bought arrived, alive / doa: "✅ Saved: Dec 20 · Dairy Cow · Bought 4 · $30 · Starter Culture"
+        other lists: tanks:ha-b-0-mfo0n countBase undefined → {"n":40,"text":"","at":1798461825498,"seen":["s44"]}
+   ok  HA Sold with DOA report: "✅ Saved: Dec 20 · Dairy Cow · Sold 4 · $8 · → Kim · Dairy Cow Count Now 38"
+        other lists: tanks:ha-b-0-28l6a count 40 → 38 | tanks:ha-b-0-28l6a countBase undefined → {"n":38,"text":"","at":1798461826527,"seen":["s45"]}
+   ok  HA Bought noCount: "✅ Saved: Dec 20 · Dairy Cow · Bought 4 · $30 · Starter Culture"
+        other lists: tanks:ha-b-0-8yhoy countBase undefined → {"n":40,"text":"","at":1798461827549,"seen":["s46"]}
+   ok  HA Treatment 7 days: "✅ Saved: Dec 20 · Dairy Cow · Treatment 4 · old note"
+   · HA extra keys (source, who, ts): (no box qty)
+
+   A (dashboard): 144 saves, 4 with an untouched field or line part changed or a refusal
+
+==== B1 (dashboard). Edit Entry, only the Category box changed
+   ok  "Cubaris" "Supplies" → Isopods: "⚠️ Lines Stay Separate: Cubaris Can't Go Into Dairy Cow" · stored cat "Supplies"
+   ok  "Cubaris" "Other" → Isopods: "⚠️ Lines Stay Separate: Cubaris Can't Go Into Dairy Cow" · stored cat "Other"
+   ok  "Cubaris" "supplies" → Isopods: "⚠️ Lines Stay Separate: Cubaris Can't Go Into Dairy Cow" · stored cat "supplies"
+   ok  "Orange Dairy Cow" "Supplies" → Isopods: "⚠️ Lines Stay Separate: Orange Dairy Cow Can't Go Into Dairy Cow" · stored cat "Supplies"
+   ok  "Orange Dairy Cow" "Other" → Isopods: "⚠️ Lines Stay Separate: Orange Dairy Cow Can't Go Into Dairy Cow" · stored cat "Other"
+   ok  "Orange Dairy Cow" "supplies" → Isopods: "⚠️ Lines Stay Separate: Orange Dairy Cow Can't Go Into Dairy Cow" · stored cat "supplies"

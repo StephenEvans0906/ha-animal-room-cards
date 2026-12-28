@@ -1,0 +1,43 @@
+
+== Corkbark iPhone 1.0 (store/ios-corkbark/listing.md)
+ok   name "Corkbark: Reptile Keeper" 24/30
+ok   subtitle "Feeding, Shed And Weight Log" 28/30
+ok   promotional text 157/170
+ok   keywords 99/100 bytes: snake,gecko,lizard,python,boa,chameleon,frog,amphibian,tortoise,husbandry,morph,feeder,tracker,care
+ok   keywords have no spaces
+ok   no keyword repeats the name or subtitle
+ok   no keyword twice
+ok   description 3937/4000
+ok   What's New 310/4000
+ok   no Google Play / Play Store / Android / APK in any paste-ready text
+ok   App Review notes name no other store
+
+== Leaflitter iPhone 1.0 (store/ios-leaflitter/listing.md)
+ok   name "Leaflitter: Isopod Keeper" 25/30
+ok   subtitle "Springtail And Colony Tracker" 29/30
+ok   promotional text 149/170
+ok   keywords 95/100 bytes: porcellio,armadillidium,cubaris,roly,poly,pillbug,bioactive,culture,bin,breeder,mancae,care,log
+ok   keywords have no spaces
+ok   no keyword repeats the name or subtitle
+ok   no keyword twice
+ok   description 3422/4000
+ok   What's New 311/4000
+ok   no Google Play / Play Store / Android / APK in any paste-ready text
+ok   App Review notes name no other store
+
+== Siphon iPhone 1.0.2 (store/ios/listing.md)
+ok   name "Siphon: Aquarium & Fish Tank" 28/30
+ok   subtitle "Water Tests, Logs & Reminders" 29/30
+ok   promotional text 161/170
+ok   keywords 98/100 bytes: shrimp,planted,aquascape,tracker,nitrate,ammonia,parameter,cycle,betta,guppy,axolotl,reef,breeding
+ok   keywords have no spaces
+ok   no keyword repeats the name or subtitle
+ok   no keyword twice
+ok   description 3991/4000
+     (no What's New block in this kit)
+ok   no Google Play / Play Store / Android / APK in any paste-ready text
+ok   App Review notes name no other store
+     store/ios/release-1.0.2.md: MISSING (1.0.1's is store/ios/release-1.0.1.md; 1.0.2 has no App Store What's New text yet)
+     Corkbark kit: "Before Submitting (Fixes Still To Make In The App)" section still there
+     Leaflitter kit: "Before Submitting (Fixes Still To Make In The App)" section still there
+     app/www/whatsnew.json's iPhone 1.0.2 entry: 3 lines, 2 of them already in 1.0.1's What's New (Maintenance Days; Away Dates)

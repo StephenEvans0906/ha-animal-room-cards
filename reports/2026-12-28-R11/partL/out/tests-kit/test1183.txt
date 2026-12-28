@@ -1,0 +1,8 @@
+ok - Colony Tools opens a dialog
+ok - everything behind the dialog is inert
+ok - focus moves into the dialog
+ok - closing it brings the page back
+ok - focus goes back to Colony Tools (<button class="k-hbtn tonal" data-isotool="tools" aria-label)
+ok - the Today tab reads Today and its count
+TypeError: Cannot read properties of null (reading 'click')
+    at /root/w/r11wL/test/test1183.js:84:24

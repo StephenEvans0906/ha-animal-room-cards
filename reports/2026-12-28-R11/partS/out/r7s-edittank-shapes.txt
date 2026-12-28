@@ -1,0 +1,29 @@
+# Siphon app: Edit Tank on odd shapes
+Nameless Gear | no change: "No Changes" | changed: (nothing)
+   one change (Water Change Every 5): "✅ Saved Nameless Gear" | changed: wcDays: 7 → 5
+Odd Button | no change: "No Changes" | changed: (nothing)
+   one change (Water Change Every 5): "✅ Saved Odd Button" | changed: wcDays: 7 → 5
+Odd Dates | no change: "No Changes" | changed: (nothing)
+   one change (Water Change Every 5): "✅ Saved Odd Dates" | changed: wcDays: 7 → 5
+Gear Every Words | no change: "No Changes" | changed: (nothing)
+   one change (Water Change Every 5): "✅ Saved Gear Every Words" | changed: wcDays: 7 → 5
+Odd Doses | no change: "No Changes" | changed: (nothing)
+   one change (Water Change Every 5): "✅ Saved Odd Doses" | changed: wcDays: 7 → 5
+Odd Ranges | no change: "No Changes" | changed: (nothing)
+   one change (Water Change Every 5): "✅ Saved Odd Ranges" | changed: wcDays: 7 → 5
+Flag Words | no change: "No Changes" | changed: (nothing)
+   one change (Water Change Every 5): "✅ Saved Flag Words" | changed: wcDays: 7 → 5
+Founders Object | no change: "No Changes" | changed: (nothing)
+   one change (Water Change Every 5): "✅ Saved Founders Object" | changed: wcDays: 7 → 5
+Odd Plants | no change: "No Changes" | changed: (nothing)
+   one change (Water Change Every 5): "✅ Saved Odd Plants" | changed: wcDays: 7 → 5
+Odd Trips | no change: "No Changes" | changed: (nothing)
+   one change (Water Change Every 5): "✅ Saved Odd Trips" | changed: wcDays: 7 → 5
+Odd Seasons | no change: "No Changes" | changed: (nothing)
+   one change (Water Change Every 5): "✅ Saved Odd Seasons" | changed: wcDays: 7 → 5
+Dup Rows | no change: "No Changes" | changed: (nothing)
+   one change (Water Change Every 5): "✅ Saved Dup Rows" | changed: wcDays: 7 → 5
+Volume Words | no change: "No Changes" | changed: (nothing)
+   one change (Water Change Every 5): "✅ Saved Volume Words" | changed: wcDays: 7 → 5
+Food Number | no change: "No Changes" | changed: (nothing)
+   one change (Water Change Every 5): "✅ Saved Food Number" | changed: wcDays: 7 → 5

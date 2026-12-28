@@ -1,0 +1,8 @@
+"Dec 99": date box "Dec 99" (type text) → "✅ Saved: Dec 99 · Zebra · Sold 2 · $10 · checked" · note undefined → "checked" · summary "Dec 99 · Zebra · Sold 2 · $10 · checked"
+"13/45/2026": date box "13/45/2026" (type text) → "✅ Saved: 13/45/2026 · Zebra · Sold 2 · $10 · checked" · note undefined → "checked" · summary "13/45/2026 · Zebra · Sold 2 · $10 · checked"
+"Feb 30": date box "Feb 30" (type text) → "✅ Saved: Feb 30 · Zebra · Sold 2 · $10 · checked" · note undefined → "checked" · summary "Feb 30 · Zebra · Sold 2 · $10 · checked"
+"12/19/26": date box "2026-12-19" (type date) → "✅ Saved: Dec 19 · Zebra · Sold 2 · $10 · checked" · note undefined → "checked" · summary "Dec 19 · Zebra · Sold 2 · $10 · checked"
+"2026-12-19T10:00:00": date box "2026-12-19" (type date) → "✅ Saved: Dec 19 · Zebra · Sold 2 · $10 · checked" · note undefined → "checked" · summary "Dec 19 · Zebra · Sold 2 · $10 · checked"
+"19 December 2026": date box "2026-12-19" (type date) → "✅ Saved: Dec 19 · Zebra · Sold 2 · $10 · checked" · note undefined → "checked" · summary "Dec 19 · Zebra · Sold 2 · $10 · checked"
+"12/19/2026": date box "2026-12-19" (type date) → "✅ Saved: Dec 19 · Zebra · Sold 2 · $10 · checked" · note undefined → "checked" · summary "Dec 19 · Zebra · Sold 2 · $10 · checked"
+"Dec 19": date box "2026-12-19" (type date) → "✅ Saved: Dec 19 · Zebra · Sold 2 · $10 · checked" · note undefined → "checked" · summary "Dec 19 · Zebra · Sold 2 · $10 · checked"

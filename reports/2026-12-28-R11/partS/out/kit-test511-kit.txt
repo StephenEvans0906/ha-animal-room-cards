@@ -1,0 +1,2 @@
+TypeError: Cannot read properties of null (reading 'textContent')
+    at /root/w/r11S/kt/test/test511.js:17:46

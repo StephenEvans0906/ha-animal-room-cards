@@ -1,0 +1,8 @@
+# Corkbark app vs Reptiles card, Due first rows, the same items; app today 2026-12-21; /root/w/r11wU
+Corkbark errors: none
+SAME kyle Misting: app "Overdue 2d" [red] "Misted 3d Ago · Every 1 Day" | card "Overdue 2d" [red] "Misted 3d Ago · Every 1 Day"
+SAME kyle Substrate Change: app "Due Today" [amber] "Never Logged · Every 90 Days" | card "Due Today" [amber] "Never Logged · Every 90 Days"
+SAME snakey Water Change: app "Due Today" [amber] "Never Logged · Every 3 Days" | card "Due Today" [amber] "Never Logged · Every 3 Days"
+SAME snakey Spot Clean: app "Due Today" [amber] "Never Logged · Every 7 Days" | card "Due Today" [amber] "Never Logged · Every 7 Days"
+app Today care/gear rows: ["Kyle: Misting: Overdue 2d","Kyle: Substrate Change Due Today","Snakey: Water Change Due Today","Snakey: Spot Clean Due Today"]
+0 DIFF rows; 0 rows agree on the status but word it differently

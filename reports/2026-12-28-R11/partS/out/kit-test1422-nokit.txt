@@ -1,0 +1,1 @@
+test1422 ok: the tank page's Breeding cards, logging from them, Move Fry with Undo

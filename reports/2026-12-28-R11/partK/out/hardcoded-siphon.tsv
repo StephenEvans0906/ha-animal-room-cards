@@ -1,0 +1,2346 @@
+file	line	kit selector	category	selector	property	value
+app/www/index.html	12		app-palette	:root	--bg	#0b1a1f
+app/www/index.html	12		app-palette	:root	--card	#12262d
+app/www/index.html	12		app-palette	:root	--line	#24414a
+app/www/index.html	12		app-palette	:root	--ink	#e6f4f3
+app/www/index.html	12		app-palette	:root	--muted	#9cb8b6
+app/www/index.html	12		app-palette	:root	--accent	#3fc8c0
+app/www/index.html	12		app-palette	:root	--warn	#f0b44a
+app/www/index.html	12		app-palette	:root	--bad	#f07a6c
+app/www/index.html	13		color-appvar	html, body	background	var(--bg)
+app/www/index.html	13		color-appvar	html, body	color	var(--ink)
+app/www/index.html	13		font	html, body	font	16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif
+app/www/index.html	14		size	main	max-width	560px
+app/www/index.html	14		spacing	main	padding	calc(16px + var(--it)) 16px calc(24px + var(--ib))
+app/www/index.html	15		spacing	header	gap	10px
+app/www/index.html	15		spacing	header	margin	8px 0 16px
+app/www/index.html	16		type-size	header .logo	font-size	32px
+app/www/index.html	17		type-size	h1	font-size	24px
+app/www/index.html	17		color-appvar	h1	color	var(--accent)
+app/www/index.html	18		spacing	h2	margin	0 0 8px
+app/www/index.html	18		type-size	h2	font-size	17px
+app/www/index.html	19		color-appvar	.card	background	var(--card)
+app/www/index.html	19		color-appvar	.card	border	1px solid var(--line)
+app/www/index.html	19		size	.card	border-radius	14px
+app/www/index.html	19		spacing	.card	padding	14px 16px
+app/www/index.html	19		spacing	.card	margin-bottom	14px
+app/www/index.html	20		spacing	.stats	gap	6px
+app/www/index.html	20		spacing	.stats	margin	4px 0 8px
+app/www/index.html	21		color	.stat	background	#0e2026
+app/www/index.html	21		size	.stat	border-radius	10px
+app/www/index.html	21		spacing	.stat	padding	8px 4px
+app/www/index.html	22		type-size	.stat b	font-size	24px
+app/www/index.html	22		color-appvar	.stat b	color	var(--accent)
+app/www/index.html	23		type-size	.stat span	font-size	13px
+app/www/index.html	23		color-appvar	.stat span	color	var(--muted)
+app/www/index.html	24		color-appvar	.muted	color	var(--muted)
+app/www/index.html	24		type-size	.muted	font-size	14px
+app/www/index.html	25		spacing	button, .btn	padding	4px 10px
+app/www/index.html	25		size	button, .btn	min-height	48px
+app/www/index.html	25		size	button, .btn	border-radius	12px
+app/www/index.html	25		color-appvar	button, .btn	border	1px solid var(--line)
+app/www/index.html	25		color	button, .btn	background	#183239
+app/www/index.html	25		color-appvar	button, .btn	color	var(--ink)
+app/www/index.html	25		spacing	button, .btn	margin-top	10px
+app/www/index.html	26		color-appvar	button.primary, .btn.primary	background	var(--accent)
+app/www/index.html	26		color-appvar	button.primary, .btn.primary	border-color	var(--accent)
+app/www/index.html	26		color	button.primary, .btn.primary	color	#062124
+app/www/index.html	27		color	button.primary.danger	background	#b84a35
+app/www/index.html	27		color	button.primary.danger	border-color	#b84a35
+app/www/index.html	27		color	button.primary.danger	color	#fff
+app/www/index.html	29		spacing	.row	gap	10px
+app/www/index.html	30		spacing	.row > *	margin-top	10px
+app/www/index.html	30		spacing	.row > *	padding-left	6px
+app/www/index.html	30		spacing	.row > *	padding-right	6px
+app/www/index.html	32		type-size	.row > *	font-size	15px
+app/www/index.html	33		size	input[type=file]	width	1px
+app/www/index.html	33		size	input[type=file]	height	1px
+app/www/index.html	34		size	textarea	min-height	140px
+app/www/index.html	34		spacing	textarea	margin-top	8px
+app/www/index.html	34		size	textarea	border-radius	10px
+app/www/index.html	34		color	textarea	border	1px solid #4f7580
+app/www/index.html	34		color	textarea	background	#0e2026
+app/www/index.html	34		color-appvar	textarea	color	var(--ink)
+app/www/index.html	34		font	textarea	font	13px/1.4 ui-monospace, monospace
+app/www/index.html	34		spacing	textarea	padding	10px
+app/www/index.html	35		spacing	ul.tanks	margin	6px 0 0
+app/www/index.html	36		spacing	ul.tanks li	padding	8px 0
+app/www/index.html	36		color-appvar	ul.tanks li	border-top	1px solid var(--line)
+app/www/index.html	36		spacing	ul.tanks li	gap	8px
+app/www/index.html	38		size	.msg	border-radius	12px
+app/www/index.html	38		spacing	.msg	padding	10px 14px
+app/www/index.html	38		spacing	.msg	margin-bottom	14px
+app/www/index.html	39		color	.msg.ok	background	#123a33
+app/www/index.html	39		color-appvar	.msg.ok	border	1px solid var(--accent)
+app/www/index.html	40		color	.msg.bad	background	#3a1d1a
+app/www/index.html	40		color-appvar	.msg.bad	border	1px solid var(--bad)
+app/www/index.html	41		color	.msg.warn	background	#3a2e14
+app/www/index.html	41		color-appvar	.msg.warn	border	1px solid var(--warn)
+app/www/index.html	44		size	#toast.hidden, #msg.hidden	width	1px
+app/www/index.html	44		size	#toast.hidden, #msg.hidden	height	1px
+app/www/index.html	47		color-appvar	#importcard:has(#file:focus-visible) label[for=file]	outline	2px solid var(--accent)
+app/www/index.html	48		size	input.text	min-height	48px
+app/www/index.html	48		spacing	input.text	margin-top	10px
+app/www/index.html	48		size	input.text	border-radius	10px
+app/www/index.html	48		color	input.text	border	1px solid #4f7580
+app/www/index.html	48		color	input.text	background	#0e2026
+app/www/index.html	48		color-appvar	input.text	color	var(--ink)
+app/www/index.html	48		spacing	input.text	padding	0 12px
+app/www/index.html	49		size	select.text	min-height	48px
+app/www/index.html	49		spacing	select.text	margin-top	6px
+app/www/index.html	49		size	select.text	border-radius	10px
+app/www/index.html	49		color	select.text	border	1px solid #4f7580
+app/www/index.html	49		color	select.text	background	#0e2026
+app/www/index.html	49		color-appvar	select.text	color	var(--ink)
+app/www/index.html	49		spacing	select.text	padding	0 10px
+app/www/index.html	50		spacing	label.lbl	margin-top	10px
+app/www/index.html	51		type-size	.small	font-size	13px
+app/www/index.html	52		color-appvar	.good	color	var(--accent)
+app/www/index.html	53		spacing	footer	margin-top	18px
+app/www/index.html	53		type-size	footer	font-size	13px
+app/www/index.html	53		color-appvar	footer	color	var(--muted)
+app/www/index.html	54		spacing	footer div + div	margin-top	2px
+app/www/index.html	56		size	footer button.link	min-height	44px
+app/www/index.html	56		spacing	footer button.link	margin	0 auto 4px
+app/www/index.html	56		spacing	footer button.link	padding	0 14px
+app/www/index.html	56		color-appvar	footer button.link	color	var(--accent)
+app/www/index.html	56		type-size	footer button.link	font-size	14px
+app/www/index.html	57		spacing	#fbaddr	margin-top	10px
+app/www/index.html	58		spacing	#cardview	padding	var(--it) 0 calc(16px + var(--ib))
+app/www/index.html	59		spacing	#cardhost	padding	8px
+app/www/index.html	59		size	#cardhost	max-width	1100px
+app/www/index.html	60		spacing	#syncline	margin	6px auto 0
+app/www/index.html	60		spacing	#syncline	padding	0 14px
+app/www/index.html	60		size	#syncline	min-height	40px
+app/www/index.html	60		color-appvar	#syncline	color	var(--muted)
+app/www/index.html	60		type-size	#syncline	font-size	14px
+app/www/index.html	61		spacing	#dataopen	margin	4px auto 0
+app/www/index.html	61		spacing	#dataopen	padding	0 18px
+app/www/index.html	61		size	#dataopen	min-height	44px
+app/www/index.html	61		color-appvar	#dataopen	color	var(--muted)
+app/www/index.html	62		size	.toast	left	12px
+app/www/index.html	62		size	.toast	right	12px
+app/www/index.html	62		size	.toast	bottom	calc(14px + var(--ib))
+app/www/index.html	62		size	.toast	max-width	520px
+app/www/index.html	62		spacing	.toast	gap	12px
+app/www/index.html	62		color	.toast	background	#16323d
+app/www/index.html	62		color	.toast	border	1px solid #2c5866
+app/www/index.html	62		size	.toast	border-radius	12px
+app/www/index.html	62		spacing	.toast	padding	10px 14px
+app/www/index.html	62		shadow	.toast	box-shadow	0 6px 24px rgba(0,0,0,.5)
+app/www/index.html	62		type-size	.toast	font-size	15px
+app/www/index.html	63		spacing	.toast	row-gap	6px
+app/www/index.html	67		spacing	#update	margin	6px auto 0
+app/www/index.html	67		spacing	#update	padding	0 14px
+app/www/index.html	67		size	#update	min-height	40px
+app/www/index.html	67		color-appvar	#update	border-color	var(--accent)
+app/www/index.html	67		color-appvar	#update	color	var(--accent)
+app/www/index.html	67		type-size	#update	font-size	14px
+app/www/index.html	68		spacing	#restore	margin-top	10px
+app/www/index.html	71		size	#prosheet .sheet	max-width	560px
+app/www/index.html	71		size	#prosheet .sheet	max-height	min(92vh, calc(100vh - var(--it) - 8px))
+app/www/index.html	71		color-appvar	#prosheet .sheet	background	var(--card)
+app/www/index.html	71		color-appvar	#prosheet .sheet	border	1px solid var(--line)
+app/www/index.html	71		size	#prosheet .sheet	border-radius	18px 18px 0 0
+app/www/index.html	71		spacing	#prosheet .sheet	padding	16px 18px calc(18px + var(--ib))
+app/www/index.html	72		spacing	#prosheet .shead	gap	10px
+app/www/index.html	74		size	#prosheet .profoot	bottom	calc(-18px - var(--ib, 0px))
+app/www/index.html	74		spacing	#prosheet .profoot	margin	8px -18px calc(-18px - var(--ib, 0px))
+app/www/index.html	74		spacing	#prosheet .profoot	padding	10px 18px calc(18px + var(--ib, 0px))
+app/www/index.html	74		color-appvar	#prosheet .profoot	background	var(--card)
+app/www/index.html	74		color-appvar	#prosheet .profoot	border-top	1px solid var(--line)
+app/www/index.html	76		type-size	#prosheet .shead h2	font-size	20px
+app/www/index.html	76		color-appvar	#prosheet .shead h2	color	var(--accent)
+app/www/index.html	77		size	#prosheet .shead button	width	48px
+app/www/index.html	77		type-size	#prosheet .shead button	font-size	20px
+app/www/index.html	78		spacing	#prosheet ul	margin	10px 0 4px
+app/www/index.html	78		spacing	#prosheet ul	padding-left	20px
+app/www/index.html	79		spacing	#prosheet li	margin	4px 0
+app/www/index.html	80		spacing	#proshot	margin	12px 0 4px
+app/www/index.html	81		size	#proshot img	max-width	260px
+app/www/index.html	81		size	#proshot img	border-radius	6px
+app/www/index.html	81		color	#proshot img	background	#fff
+app/www/index.html	81		shadow	#proshot img	box-shadow	0 4px 16px rgba(0,0,0,.4)
+app/www/index.html	82		spacing	#proshot figcaption	margin-top	10px
+app/www/index.html	83		type-size	#proprice	font-size	18px
+app/www/index.html	83		spacing	#proprice	margin-top	10px
+app/www/index.html	86		spacing	#proplans	gap	8px
+app/www/index.html	86		spacing	#proplans	margin	12px 0 6px
+app/www/index.html	87		spacing	#proplans .plan	gap	2px 12px
+app/www/index.html	87		size	#proplans .plan	min-height	64px
+app/www/index.html	87		spacing	#proplans .plan	padding	10px 14px
+app/www/index.html	87		color-appvar	#proplans .plan	border	1.5px solid var(--line)
+app/www/index.html	87		size	#proplans .plan	border-radius	16px
+app/www/index.html	88		color-appvar	#proplans .plan[aria-checked=true]	border-color	var(--accent)
+app/www/index.html	88		color	#proplans .plan[aria-checked=true]	background	rgba(95,224,208,.08)
+app/www/index.html	88		color-appvar	#proplans .plan[aria-checked=true]	box-shadow	0 0 0 1px var(--accent) inset
+app/www/index.html	90		type-size	#proplans .pbadge	font-size	12px
+app/www/index.html	90		color	#proplans .pbadge	color	#062124
+app/www/index.html	90		color-appvar	#proplans .pbadge	background	var(--accent)
+app/www/index.html	90		size	#proplans .pbadge	border-radius	10px
+app/www/index.html	90		spacing	#proplans .pbadge	padding	2px 8px
+app/www/index.html	90		spacing	#proplans .pbadge	margin-bottom	2px
+app/www/index.html	91		type-size	#proplans .pt	font-size	17px
+app/www/index.html	92		type-size	#proplans .pp	font-size	16px
+app/www/index.html	93		color-appvar	#proplans .ps	color	var(--muted)
+app/www/index.html	93		type-size	#proplans .ps	font-size	13px
+app/www/index.html	94		spacing	#prowhy	margin	8px 0 4px
+app/www/index.html	94		spacing	#prowhy	padding	10px 12px
+app/www/index.html	94		size	#prowhy	border-radius	14px
+app/www/index.html	94		color	#prowhy	color	#062124
+app/www/index.html	94		color-appvar	#prowhy	background	var(--accent)
+app/www/index.html	95		spacing	#prohave	margin	10px 0 4px
+app/www/index.html	95		spacing	#prohave	padding	10px 12px
+app/www/index.html	95		color-appvar	#prohave	border	1px solid var(--line)
+app/www/index.html	95		size	#prohave	border-radius	14px
+app/www/index.html	96		spacing	#prodisclose	margin	6px 2px 0
+app/www/index.html	98		spacing	.prolinks	gap	6px
+app/www/index.html	98		spacing	.prolinks	margin-top	6px
+app/www/index.html	99		size	.prolinks .link	min-height	48px
+app/www/index.html	99		spacing	.prolinks .link	padding	0 6px
+app/www/index.html	99		color-appvar	.prolinks .link	color	var(--accent)
+app/www/index.html	101		spacing	#tips	padding	16px
+app/www/index.html	102		size	#tips .sheet	max-width	420px
+app/www/index.html	102		color-appvar	#tips .sheet	background	var(--card)
+app/www/index.html	102		color-appvar	#tips .sheet	border	1px solid var(--line)
+app/www/index.html	102		size	#tips .sheet	border-radius	18px
+app/www/index.html	102		spacing	#tips .sheet	padding	18px 18px 16px
+app/www/index.html	103		type-size	#tips .tipicon	font-size	40px
+app/www/index.html	103		spacing	#tips .tipicon	margin-bottom	8px
+app/www/index.html	104		type-size	#tips h2	font-size	20px
+app/www/index.html	104		color-appvar	#tips h2	color	var(--accent)
+app/www/index.html	104		spacing	#tips h2	margin	0 0 6px
+app/www/index.html	107		spacing	#tips .tipdots	gap	6px
+app/www/index.html	107		spacing	#tips .tipdots	margin	12px 0 2px
+app/www/index.html	108		size	#tips .tipdots i	width	8px
+app/www/index.html	108		size	#tips .tipdots i	height	8px
+app/www/index.html	108		color-appvar	#tips .tipdots i	background	var(--line)
+app/www/index.html	109		color-appvar	#tips .tipdots i.on	background	var(--accent)
+app/www/index.html	111		spacing	#remopts	margin-top	6px
+app/www/index.html	112		spacing	#remopts .remh	margin-top	16px
+app/www/index.html	112		type-size	#remopts .remh	font-size	14px
+app/www/index.html	112		color-appvar	#remopts .remh	color	var(--ink)
+app/www/index.html	113		spacing	#remopts .remhint	margin-top	6px
+app/www/index.html	114		spacing	.chips	gap	8px
+app/www/index.html	114		spacing	.chips	margin-top	8px
+app/www/index.html	115		size	.chips button	min-height	44px
+app/www/index.html	115		spacing	.chips button	padding	0 14px
+app/www/index.html	115		size	.chips button	border-radius	999px
+app/www/index.html	115		type-size	.chips button	font-size	15px
+app/www/index.html	115		color	.chips button	background	#0e2026
+app/www/index.html	115		color-appvar	.chips button	color	var(--muted)
+app/www/index.html	116		color	.chips button[aria-pressed=true]	background	#123a33
+app/www/index.html	116		color-appvar	.chips button[aria-pressed=true]	border-color	var(--accent)
+app/www/index.html	116		color-appvar	.chips button[aria-pressed=true]	color	var(--ink)
+app/www/index.html	118		spacing	.chips.days	gap	6px
+app/www/index.html	119		type-size	.chips.days button	font-size	14px
+app/www/index.html	120		color	.chips.days button[aria-pressed=true]	background	#3a2e14
+app/www/index.html	120		color-appvar	.chips.days button[aria-pressed=true]	border-color	var(--warn)
+app/www/index.html	120		color-appvar	.chips.days button[aria-pressed=true]	color	var(--ink)
+app/www/index.html	120		color-appvar	.chips.days button[aria-pressed=true]	text-decoration-color	var(--warn)
+app/www/index.html	121		spacing	.seg	margin-top	8px
+app/www/index.html	121		color-appvar	.seg	border	1px solid var(--line)
+app/www/index.html	121		size	.seg	border-radius	12px
+app/www/index.html	122		size	.seg button	min-height	44px
+app/www/index.html	122		color	.seg button	background	#0e2026
+app/www/index.html	122		color-appvar	.seg button	color	var(--muted)
+app/www/index.html	123		color-appvar	.seg button + button	border-left	1px solid var(--line)
+app/www/index.html	124		color-appvar	.seg button[aria-pressed=true]	background	var(--accent)
+app/www/index.html	124		color	.seg button[aria-pressed=true]	color	#062124
+app/www/index.html	125		size	.toast button	min-height	40px
+app/www/index.html	125		spacing	.toast button	padding	0 14px
+app/www/index.html	125		color-appvar	.toast button	border-color	var(--accent)
+app/www/index.html	125		color-appvar	.toast button	color	var(--accent)
+app/www/index.html	127		spacing	#fbk .fbk-head, #jncard .fbk-head	gap	8px
+app/www/index.html	127		spacing	#fbk .fbk-head, #jncard .fbk-head	margin-bottom	10px
+app/www/index.html	129		type-size	.pill	font-size	12px
+app/www/index.html	129		color	.pill	color	#062124
+app/www/index.html	129		color-appvar	.pill	background	var(--accent)
+app/www/index.html	129		size	.pill	border-radius	999px
+app/www/index.html	129		spacing	.pill	padding	0 9px
+app/www/index.html	130		spacing	.fbk-box	gap	12px
+app/www/index.html	130		color	.fbk-box	background	#0e2026
+app/www/index.html	130		color-appvar	.fbk-box	border	1px solid var(--line)
+app/www/index.html	130		color	.fbk-box	border-left	4px solid #4f7580
+app/www/index.html	130		size	.fbk-box	border-radius	12px
+app/www/index.html	130		spacing	.fbk-box	padding	11px 12px
+app/www/index.html	131		color-appvar	.fbk-box[data-level=ok]	border-left-color	var(--accent)
+app/www/index.html	132		color-appvar	.fbk-box[data-level=note], .fbk-box[data-level=pro], .fbk-box[data-level=hold]	border-left-color	var(--warn)
+app/www/index.html	133		color-appvar	.fbk-box[data-level=warn]	border-color	var(--bad)
+app/www/index.html	133		color-appvar	.fbk-box[data-level=warn]	border-left-color	var(--bad)
+app/www/index.html	133		color	.fbk-box[data-level=warn]	background	#2a1a18
+app/www/index.html	134		type-size	.fbk-icon	font-size	24px
+app/www/index.html	137		color-appvar	.fbk-box[data-level=ok] .fbk-title	color	var(--accent)
+app/www/index.html	138		color	.fbk-box[data-level=warn] .fbk-title	color	#ffb4a8
+app/www/index.html	139		spacing	#fbk > button, #fbk_list > button, #fbk_pick > button	margin-top	10px
+app/www/index.html	140		type-size	#fbk_list .row > *, #fbk_pick .row > *	font-size	15px
+app/www/index.html	141		color	.pill.dim	background	#2c4a52
+app/www/index.html	141		color-appvar	.pill.dim	color	var(--ink)
+app/www/index.html	142		color-appvar	#fbk_list button.copy:disabled	color	var(--muted)
+app/www/index.html	144		spacing	#fbk_list	margin-top	12px
+app/www/index.html	144		color-appvar	#fbk_list	border-top	1px solid var(--line)
+app/www/index.html	144		spacing	#fbk_list	padding-top	10px
+app/www/index.html	145		spacing	#fbk_list .fbk-lhead	margin-bottom	2px
+app/www/index.html	146		spacing	#fbk_list button.copy	gap	2px
+app/www/index.html	146		spacing	#fbk_list button.copy	padding	8px 14px
+app/www/index.html	146		size	#fbk_list button.copy	min-height	56px
+app/www/index.html	149		size	#fbk_off	min-height	44px
+app/www/index.html	149		spacing	#fbk_off	margin	6px auto 0
+app/www/index.html	149		spacing	#fbk_off	padding	0 14px
+app/www/index.html	149		color-appvar	#fbk_off	color	var(--muted)
+app/www/index.html	149		type-size	#fbk_off	font-size	14px
+app/www/index.html	151		size	#sheetfile	width	1px
+app/www/index.html	151		size	#sheetfile	height	1px
+app/www/index.html	152		color-appvar	#sheetcard:has(#sheetfile:focus-visible) label[for=sheetfile]	outline	2px solid var(--accent)
+app/www/index.html	153		color-appvar	#sheetimp	background	var(--bg)
+app/www/index.html	154		size	#sheetimp .sibox	max-width	560px
+app/www/index.html	154		spacing	#sheetimp .sibox	padding	calc(12px + var(--it)) 16px calc(28px + var(--ib))
+app/www/index.html	155		spacing	#sheetimp .shead	gap	10px
+app/www/index.html	155		color-appvar	#sheetimp .shead	background	var(--bg)
+app/www/index.html	155		spacing	#sheetimp .shead	padding	6px 0 8px
+app/www/index.html	155		spacing	#sheetimp .shead	margin-bottom	8px
+app/www/index.html	155		color-appvar	#sheetimp .shead	border-bottom	1px solid var(--line)
+app/www/index.html	156		type-size	#sheetimp .shead h2	font-size	20px
+app/www/index.html	156		color-appvar	#sheetimp .shead h2	color	var(--accent)
+app/www/index.html	158		size	#sheetimp .shead button	width	48px
+app/www/index.html	158		size	#sheetimp .shead button	min-height	48px
+app/www/index.html	158		type-size	#sheetimp .shead button	font-size	20px
+app/www/index.html	159		type-size	#sheetimp .sistep	font-size	13px
+app/www/index.html	159		color-appvar	#sheetimp .sistep	color	var(--muted)
+app/www/index.html	159		spacing	#sheetimp .sistep	margin	0 0 10px
+app/www/index.html	160		spacing	.sifile	gap	10px
+app/www/index.html	161		type-size	.sifile .ic	font-size	28px
+app/www/index.html	163		color	.siq	background	#0e2026
+app/www/index.html	163		color-appvar	.siq	border	1px solid var(--line)
+app/www/index.html	163		size	.siq	border-radius	12px
+app/www/index.html	163		spacing	.siq	padding	10px 12px
+app/www/index.html	163		spacing	.siq	margin-top	10px
+app/www/index.html	165		spacing	.sicols	margin	4px 0 0
+app/www/index.html	166		spacing	.sicols li	gap	6px 12px
+app/www/index.html	166		spacing	.sicols li	padding	10px 0
+app/www/index.html	166		color-appvar	.sicols li	border-top	1px solid var(--line)
+app/www/index.html	169		type-size	.sicols .sm	font-size	13px
+app/www/index.html	169		color-appvar	.sicols .sm	color	var(--muted)
+app/www/index.html	171		color-appvar	.sicols li.off .h	color	var(--muted)
+app/www/index.html	172		color-appvar	.sicols li.off select.text	color	var(--muted)
+app/www/index.html	174		type-size	.sisum	font-size	18px
+app/www/index.html	174		color-appvar	.sisum	color	var(--ink)
+app/www/index.html	175		spacing	.sistats	gap	6px
+app/www/index.html	175		spacing	.sistats	margin	10px 0 4px
+app/www/index.html	176		type-size	.sistats .stat b	font-size	22px
+app/www/index.html	177		spacing	.sitanks	margin	4px 0 0
+app/www/index.html	178		spacing	.sitanks li	padding	10px 0
+app/www/index.html	178		color-appvar	.sitanks li	border-top	1px solid var(--line)
+app/www/index.html	181		type-size	.sitanks .new	font-size	12px
+app/www/index.html	181		color	.sitanks .new	color	#062124
+app/www/index.html	181		color-appvar	.sitanks .new	background	var(--accent)
+app/www/index.html	181		size	.sitanks .new	border-radius	6px
+app/www/index.html	181		spacing	.sitanks .new	padding	0 6px
+app/www/index.html	181		spacing	.sitanks .new	margin-left	6px
+app/www/index.html	182		color-appvar	.sitanks .arch	color	var(--warn)
+app/www/index.html	183		spacing	.sisample	margin	4px 0 0
+app/www/index.html	183		type-size	.sisample	font-size	14px
+app/www/index.html	184		spacing	.sisample li	padding	7px 0
+app/www/index.html	184		color-appvar	.sisample li	border-top	1px solid var(--line)
+app/www/index.html	186		spacing	#sheetimp details	margin-top	10px
+app/www/index.html	187		spacing	.helpq	margin-top	10px
+app/www/index.html	187		size	.helpq summary	min-height	48px
+app/www/index.html	187		spacing	.helpq .muted	margin	6px 0
+app/www/index.html	188		size	#sheetimp summary	min-height	44px
+app/www/index.html	188		spacing	#sheetimp summary	gap	8px
+app/www/index.html	190		color-appvar	#sheetimp summary::before	color	var(--accent)
+app/www/index.html	192		spacing	#sheetimp details ul	padding-left	18px
+app/www/index.html	192		type-size	#sheetimp details ul	font-size	14px
+app/www/index.html	192		color-appvar	#sheetimp details ul	color	var(--muted)
+app/www/index.html	193		spacing	#sheetimp details li	margin	3px 0
+app/www/index.html	194		size	.siprog	height	10px
+app/www/index.html	194		size	.siprog	border-radius	6px
+app/www/index.html	194		color	.siprog	background	#0e2026
+app/www/index.html	194		color-appvar	.siprog	border	1px solid var(--line)
+app/www/index.html	194		spacing	.siprog	margin	14px 0 8px
+app/www/index.html	195		color-appvar	.siprog i	background	var(--accent)
+app/www/index.html	196		type-size	.sitip	font-size	14px
+app/www/index.html	196		color-appvar	.sitip	color	var(--muted)
+app/www/index.html	197		spacing	.sitip ol	margin	6px 0 0
+app/www/index.html	197		spacing	.sitip ol	padding-left	20px
+app/www/index.html	199		spacing	#probcard .probmeta	gap	8px
+app/www/index.html	199		spacing	#probcard .probmeta	margin-top	8px
+app/www/index.html	200		type-size	#probcard .probmeta span	font-size	13px
+app/www/index.html	200		color-appvar	#probcard .probmeta span	color	var(--muted)
+app/www/index.html	201		size	#probclear	min-height	40px
+app/www/index.html	201		spacing	#probclear	padding	0 12px
+app/www/index.html	201		color-appvar	#probclear	color	var(--muted)
+app/www/index.html	201		type-size	#probclear	font-size	14px
+app/www/index.html	204		size	#probsheet .sheet	max-width	560px
+app/www/index.html	204		size	#probsheet .sheet	max-height	min(94vh, calc(100vh - var(--it) - 8px))
+app/www/index.html	204		color-appvar	#probsheet .sheet	background	var(--card)
+app/www/index.html	204		color-appvar	#probsheet .sheet	border	1px solid var(--line)
+app/www/index.html	204		size	#probsheet .sheet	border-radius	18px 18px 0 0
+app/www/index.html	204		spacing	#probsheet .sheet	padding	16px 18px calc(18px + var(--ib))
+app/www/index.html	205		spacing	#probsheet .shead	gap	10px
+app/www/index.html	206		type-size	#probsheet .shead h2	font-size	20px
+app/www/index.html	206		color-appvar	#probsheet .shead h2	color	var(--accent)
+app/www/index.html	208		size	#probsheet .shead button	width	48px
+app/www/index.html	208		type-size	#probsheet .shead button	font-size	20px
+app/www/index.html	209		font	#probwhat	font	15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif
+app/www/index.html	209		size	#probwhat	min-height	92px
+app/www/index.html	210		color	#probwhat::placeholder	color	#6f8d8b
+app/www/index.html	211		spacing	.probpriv	gap	10px
+app/www/index.html	211		spacing	.probpriv	margin-top	12px
+app/www/index.html	211		color	.probpriv	background	#123a33
+app/www/index.html	211		color	.probpriv	border	1px solid #23645a
+app/www/index.html	211		size	.probpriv	border-radius	12px
+app/www/index.html	211		spacing	.probpriv	padding	10px 12px
+app/www/index.html	211		type-size	.probpriv	font-size	14px
+app/www/index.html	212		type-size	.probpriv .ic	font-size	18px
+app/www/index.html	213		spacing	.probhead	gap	8px
+app/www/index.html	213		spacing	.probhead	margin-top	14px
+app/www/index.html	214		type-size	.probhead b	font-size	15px
+app/www/index.html	215		type-size	.probhead span	font-size	12px
+app/www/index.html	215		color-appvar	.probhead span	color	var(--muted)
+app/www/index.html	216		spacing	#probpreview	margin	6px 0 0
+app/www/index.html	216		color	#probpreview	background	#0a171b
+app/www/index.html	216		color-appvar	#probpreview	border	1px solid var(--line)
+app/www/index.html	216		size	#probpreview	border-radius	10px
+app/www/index.html	216		spacing	#probpreview	padding	10px 12px
+app/www/index.html	216		font	#probpreview	font	12px/1.45 ui-monospace, "SFMono-Regular", Menlo, monospace
+app/www/index.html	216		color	#probpreview	color	#c9dedd
+app/www/index.html	217		color-appvar	#probpreview:focus-visible	outline	2px solid var(--accent)
+app/www/index.html	218		spacing	#probsheet .sheet > button.primary	margin-top	14px
+app/www/index.html	219		spacing	#probaddr	margin-top	8px
+app/www/index.html	225		app-palette	body.app	--a-bg	#0a181e
+app/www/index.html	225		app-palette	body.app	--a-tx	#e8eef0
+app/www/index.html	225		app-palette	body.app	--a-mu	#a3bbc1
+app/www/index.html	225		app-palette	body.app	--a-ac	#5fe0d0
+app/www/index.html	225		app-palette	body.app	--a-acc	rgba(95,224,208,.16)
+app/www/index.html	225		app-palette	body.app	--a-on	#03272b
+app/www/index.html	225		app-palette	body.app	--a-line	rgba(147,174,181,.16)
+app/www/index.html	225		color-appvar	body.app	background	var(--a-bg)
+app/www/index.html	225		font	body.app	font-family	Roboto, system-ui, -apple-system, "Segoe UI", sans-serif
+app/www/index.html	226		color	html:has(body.app)	background	#0a181e
+app/www/index.html	230		spacing	body.app #syncline, body.app #update	margin-bottom	calc(var(--navh) + 8px)
+app/www/index.html	234	KIT	color	#appnav:not(.k-nav)	background	#0f2128
+app/www/index.html	234	KIT	color-appvar	#appnav:not(.k-nav)	border-top	1px solid var(--a-line)
+app/www/index.html	235	KIT	size	#appnav:not(.k-nav) [role=tablist]	max-width	640px
+app/www/index.html	236	KIT	size	#appnav:not(.k-nav) button	min-height	80px
+app/www/index.html	236	KIT	spacing	#appnav:not(.k-nav) button	padding	10px 2px 12px
+app/www/index.html	236	KIT	spacing	#appnav:not(.k-nav) button	gap	4px
+app/www/index.html	236	KIT	color-appvar	#appnav:not(.k-nav) button	color	var(--a-mu)
+app/www/index.html	236	KIT	type-size	#appnav:not(.k-nav) button	font-size	12px
+app/www/index.html	237	KIT	size	#appnav:not(.k-nav) .npill	width	64px
+app/www/index.html	237	KIT	size	#appnav:not(.k-nav) .npill	height	32px
+app/www/index.html	237	KIT	size	#appnav:not(.k-nav) .npill	border-radius	16px
+app/www/index.html	238	KIT	color-appvar	#appnav:not(.k-nav) button[aria-selected=true]	color	var(--a-tx)
+app/www/index.html	239	KIT	color-appvar	#appnav:not(.k-nav) button[aria-selected=true] .npill	background	var(--a-acc)
+app/www/index.html	239	KIT	color-appvar	#appnav:not(.k-nav) button[aria-selected=true] .npill	color	var(--a-ac)
+app/www/index.html	240	KIT	size	#appnav:not(.k-nav) .nbadge	top	6px
+app/www/index.html	240	KIT	size	#appnav:not(.k-nav) .nbadge	left	calc(50% + 10px)
+app/www/index.html	240	KIT	size	#appnav:not(.k-nav) .nbadge	min-width	18px
+app/www/index.html	240	KIT	size	#appnav:not(.k-nav) .nbadge	height	18px
+app/www/index.html	240	KIT	size	#appnav:not(.k-nav) .nbadge	border-radius	9px
+app/www/index.html	240	KIT	color	#appnav:not(.k-nav) .nbadge	background	#ff8a7a
+app/www/index.html	240	KIT	color	#appnav:not(.k-nav) .nbadge	color	#2a0600
+app/www/index.html	240	KIT	type-size	#appnav:not(.k-nav) .nbadge	font-size	11px
+app/www/index.html	240	KIT	spacing	#appnav:not(.k-nav) .nbadge	padding	0 5px
+app/www/index.html	248		spacing	html body.app main#dataview	margin-left	max(var(--navw), calc(var(--navw) + (100% - var(--navw) - 640px) / 2))
+app/www/index.html	249		spacing	#appnav	padding	calc(var(--it) + 16px) 0 var(--ib) var(--il)
+app/www/index.html	249		color-appvar	#appnav	border-right	1px solid var(--a-line)
+app/www/index.html	250		spacing	#appnav [role=tablist]	gap	4px
+app/www/index.html	251		size	#appnav button	min-height	72px
+app/www/index.html	251		spacing	#appnav button	padding	6px 2px 8px
+app/www/index.html	252		size	#appnav .npill	width	56px
+app/www/index.html	253		size	body.app .toast	left	calc(var(--navw) + 12px)
+app/www/index.html	257		size	body.app #probclear, body.app #privacy	min-height	48px
+app/www/index.html	258		spacing	body.app .shic	margin-right	8px
+app/www/index.html	258		size	body.app .shic svg	width	20px
+app/www/index.html	258		size	body.app .shic svg	height	20px
+app/www/index.html	260		size	#toastact::before	top	-4px
+app/www/index.html	260		size	#toastact::before	bottom	-4px
+app/www/index.html	260		size	#toastact2::before	top	-4px
+app/www/index.html	260		size	#toastact2::before	bottom	-4px
+app/www/index.html	264		size	body.app main#dataview	max-width	640px
+app/www/index.html	264		spacing	body.app main#dataview	padding	0 0 max(calc(var(--navh) + 32px + var(--ib)), var(--k-toastclear, 0px))
+app/www/index.html	265		color-appvar	body.app #dataview > header	background	var(--a-bg)
+app/www/index.html	265		size	body.app #dataview > header	min-height	calc(64px + var(--it))
+app/www/index.html	265		spacing	body.app #dataview > header	padding	var(--it) 4px 0 16px
+app/www/index.html	265		spacing	body.app #dataview > header	gap	4px
+app/www/index.html	267		type-size	body.app #dataview > header h1	font-size	22px
+app/www/index.html	268		size	body.app #moreback	width	48px
+app/www/index.html	268		size	body.app #moreback	min-width	48px
+app/www/index.html	268		size	body.app #moreback	height	48px
+app/www/index.html	268		size	body.app #moreback	border-radius	24px
+app/www/index.html	268		color-appvar	body.app #moreback	color	var(--a-tx)
+app/www/index.html	269		spacing	body.app #dataview[data-grp] > header	padding-left	8px
+app/www/index.html	270		spacing	body.app #dataview > .msg, body.app #dataview > section, body.app #dataview > footer	margin-left	16px
+app/www/index.html	270		spacing	body.app #dataview > .msg, body.app #dataview > section, body.app #dataview > footer	margin-right	16px
+app/www/index.html	280		color-appvar	body.app #dataview .card	background	var(--a-s1)
+app/www/index.html	280		size	body.app #dataview .card	border-radius	16px
+app/www/index.html	281		type-size	body.app #dataview h2	font-size	18px
+app/www/index.html	282		color-appvar	body.app #dataview .muted	color	var(--a-mu)
+app/www/index.html	283		color-appvar	body.app #dataview button.primary, body.app #dataview .btn.primary	background	var(--a-ac)
+app/www/index.html	283		color-appvar	body.app #dataview button.primary, body.app #dataview .btn.primary	border-color	var(--a-ac)
+app/www/index.html	283		color-appvar	body.app #dataview button.primary, body.app #dataview .btn.primary	color	var(--a-on)
+app/www/index.html	283		size	body.app #dataview button.primary, body.app #dataview .btn.primary	border-radius	24px
+app/www/index.html	284		color	body.app #dataview button:not(.primary):not(.link):not(.mrow):not(.morepro):not(#moreback)	background	#163038
+app/www/index.html	284		size	body.app #dataview button:not(.primary):not(.link):not(.mrow):not(.morepro):not(#moreback)	border-radius	24px
+app/www/index.html	285		spacing	#morehome .morepro	gap	16px
+app/www/index.html	285		size	#morehome .morepro	width	calc(100% - 32px)
+app/www/index.html	285		spacing	#morehome .morepro	margin	8px 16px 12px
+app/www/index.html	285		spacing	#morehome .morepro	padding	16px 12px 16px 16px
+app/www/index.html	285		size	#morehome .morepro	min-height	88px
+app/www/index.html	285		size	#morehome .morepro	border-radius	28px
+app/www/index.html	285		color	#morehome .morepro	background	linear-gradient(135deg, #17414a, #12313a)
+app/www/index.html	285		color-appvar	#morehome .morepro	color	var(--a-tx)
+app/www/index.html	286		size	#morehome .morepro .c	width	56px
+app/www/index.html	286		size	#morehome .morepro .c	height	56px
+app/www/index.html	286		size	#morehome .morepro .c	border-radius	16px
+app/www/index.html	286		color	#morehome .morepro .c	background	#f2b14c
+app/www/index.html	286		color	#morehome .morepro .c	color	#3a2400
+app/www/index.html	289		spacing	#morehome	padding	0 16px
+app/www/index.html	289		spacing	#morehome .morepro	margin	8px 0 12px
+app/www/index.html	291	KIT	spacing	#morehome .mrow:not(.k-row)	gap	16px
+app/www/index.html	291	KIT	size	#morehome .mrow:not(.k-row)	min-height	64px
+app/www/index.html	291	KIT	spacing	#morehome .mrow:not(.k-row)	padding	8px 12px 8px 20px
+app/www/index.html	291	KIT	color-appvar	#morehome .mrow:not(.k-row)	color	var(--a-tx)
+app/www/index.html	292	KIT	size	#morehome .mrow:not(.k-row) .c	width	40px
+app/www/index.html	292	KIT	size	#morehome .mrow:not(.k-row) .c	height	40px
+app/www/index.html	292	KIT	size	#morehome .mrow:not(.k-row) .c	border-radius	12px
+app/www/index.html	292	KIT	color-appvar	#morehome .mrow:not(.k-row) .c	background	var(--a-s2)
+app/www/index.html	292	KIT	color-appvar	#morehome .mrow:not(.k-row) .c	color	var(--a-ac)
+app/www/index.html	294	KIT	type-size	#morehome .t:not(.k-row-t)	font-size	16px
+app/www/index.html	295	KIT	type-size	#morehome .s:not(.k-row-sub)	font-size	13px
+app/www/index.html	295	KIT	color-appvar	#morehome .s:not(.k-row-sub)	color	var(--a-mu)
+app/www/index.html	295	KIT	spacing	#morehome .s:not(.k-row-sub)	margin-top	2px
+app/www/index.html	296		color-appvar	#morehome .ch	color	var(--a-mu)
+app/www/index.html	297		type-size	#morehome .pro	font-size	12px
+app/www/index.html	297		color	#morehome .pro	color	#3a2400
+app/www/index.html	297		color	#morehome .pro	background	#f2b14c
+app/www/index.html	297		size	#morehome .pro	border-radius	8px
+app/www/index.html	297		spacing	#morehome .pro	padding	2px 8px
+app/www/index.html	298	KIT	spacing	#morehome .mgh:not(.k-sect)	margin	20px 20px 4px
+app/www/index.html	298	KIT	type-size	#morehome .mgh:not(.k-sect)	font-size	14px
+app/www/index.html	298	KIT	color-appvar	#morehome .mgh:not(.k-sect)	color	var(--a-mu)
+app/www/index.html	300		type-size	body.app #dataview #morehome h2.mgh	font-size	14px
+app/www/index.html	300		spacing	body.app #dataview #morehome h2.mgh	margin	24px 4px 8px
+app/www/index.html	301		size	#morehome .msis img.c	width	40px
+app/www/index.html	301		size	#morehome .msis img.c	height	40px
+app/www/index.html	301		size	#morehome .msis img.c	border-radius	12px
+app/www/index.html	303		type-size	#morehome .soon	font-size	12px
+app/www/index.html	303		color-appvar	#morehome .soon	color	var(--a-mu)
+app/www/index.html	303		color-appvar	#morehome .soon	border	1px solid var(--a-mu)
+app/www/index.html	303		size	#morehome .soon	border-radius	8px
+app/www/index.html	303		spacing	#morehome .soon	padding	2px 8px
+app/www/index.html	305		color-appvar	body.app #tips .sheet, body.app #prosheet .sheet, body.app #probsheet .sheet	background	var(--a-s1)
+app/www/index.html	305		size	body.app #tips .sheet, body.app #prosheet .sheet, body.app #probsheet .sheet	border-radius	28px
+app/www/index.html	306		size	body.app #prosheet .sheet, body.app #probsheet .sheet	border-radius	28px 28px 0 0
+app/www/index.html	307		color-appvar	body.app #tips .tipicon	color	var(--a-ac)
+app/www/index.html	308		color-appvar	body.app #tips h2, body.app #prosheet .shead h2, body.app #probsheet .shead h2	color	var(--a-tx)
+app/www/index.html	324		spacing	style=	margin	0 0 14px
+app/www/index.html	336		spacing	style=	margin-top	10px
+app/www/index.html	341		spacing	style=	margin-top	10px
+app/www/index.html	342		spacing	style=	margin-top	10px
+app/www/index.html	384		spacing	style=	margin	10px 0 0
+app/www/index.html	424		spacing	style=	margin-top	8px
+app/www/index.html	425		spacing	style=	margin-top	4px
+app/www/index.html	444		spacing	style=	margin-top	14px
+app/www/index.html	473		spacing	style=	margin-top	12px
+app/www/index.html	474		spacing	style=	margin-top	10px
+cards/applayout.js	147		app-palette	:host	--a-top	#7cc4f2
+cards/applayout.js	147		app-palette	:host	--a-bg	#0a181e
+cards/applayout.js	147		app-palette	:host	--a-line	rgba(147,174,181,.16)
+cards/applayout.js	147		app-palette	:host	--a-tx	#e8eef0
+cards/applayout.js	147		app-palette	:host	--a-mu	#a3bbc1
+cards/applayout.js	147		app-palette	:host	--a-ac	#5fe0d0
+cards/applayout.js	147		app-palette	:host	--a-acc	rgba(95,224,208,.16)
+cards/applayout.js	147		app-palette	:host	--a-on	#03272b
+cards/applayout.js	147		app-palette	:host	--a-warn	#f2b14c
+cards/applayout.js	147		app-palette	:host	--a-late	#ff8a7a
+cards/applayout.js	147		app-palette	:host	--a-ok	#5fd39b
+cards/applayout.js	152		font	:host	font-family	Roboto, system-ui, -apple-system, "Segoe UI", sans-serif
+cards/applayout.js	153		color-appvar	ha-card.app	background	var(--a-bg)
+cards/applayout.js	153		spacing	ha-card.app	padding	0 0 max(calc(var(--navh, 80px) + 96px + var(--ib)), var(--k-toastclear, 0px))
+cards/applayout.js	153		color-appvar	ha-card.app	color	var(--a-tx)
+cards/applayout.js	156		size	button, select, input:not([type=checkbox]):not([type=radio]), summary	min-height	48px
+cards/applayout.js	158		size	button.link, button.del, button.x, .phbtn, .infob, button.primary.small, button.link.small	min-height	48px
+cards/applayout.js	158		size	button.link, button.del, button.x, .phbtn, .infob, button.primary.small, button.link.small	min-width	48px
+cards/applayout.js	159		size	.x	width	48px
+cards/applayout.js	159		size	.x	height	48px
+cards/applayout.js	159		size	.x	border-radius	24px
+cards/applayout.js	159		color-appvar	.x	color	var(--a-tx)
+cards/applayout.js	160		color-appvar	.muted, .tsub, .kv span:first-child, .msub	color	var(--a-mu)
+cards/applayout.js	163		color-appvar	button:focus-visible, summary:focus-visible, [tabindex]:focus-visible, select:focus-visibl	outline	2px solid var(--a-ac)
+cards/applayout.js	165		color-appvar	.sect	color	var(--a-tx)
+cards/applayout.js	165		spacing	.sect	margin	var(--sp5) 4px var(--sp2)
+cards/applayout.js	166		color-appvar	.sect2	color	var(--a-tx)
+cards/applayout.js	166		spacing	.sect2	padding	0 4px
+cards/applayout.js	167		color-appvar	.kv	border-bottom	1px solid var(--a-line)
+cards/applayout.js	167		spacing	.kv	padding	12px 4px
+cards/applayout.js	168		color	.banner	background	rgba(242,177,76,.14)
+cards/applayout.js	168		color-appvar	.banner	color	var(--a-warn)
+cards/applayout.js	168		spacing	.banner	padding	12px 14px
+cards/applayout.js	168		spacing	.banner	gap	10px
+cards/applayout.js	170		color-appvar	.badge	background	var(--a-s2)
+cards/applayout.js	170		color-appvar	.badge	color	var(--a-mu)
+cards/applayout.js	170		size	.badge	border-radius	13px
+cards/applayout.js	170		spacing	.badge	padding	3px 10px
+cards/applayout.js	171		color	.badge.warn	background	rgba(242,177,76,.12)
+cards/applayout.js	171		color-appvar	.badge.warn	color	var(--a-warn)
+cards/applayout.js	172		color-appvar	button.primary	background	var(--a-ac)
+cards/applayout.js	172		color-appvar	button.primary	color	var(--a-on)
+cards/applayout.js	172		size	button.primary	border-radius	24px
+cards/applayout.js	173		color-appvar	button.primary.alt	background	var(--a-s2)
+cards/applayout.js	173		color-appvar	button.primary.alt	color	var(--a-tx)
+cards/applayout.js	174		color-appvar	button.link	color	var(--a-ac)
+cards/applayout.js	175		color-appvar	select, input, textarea	background	var(--a-s1)
+cards/applayout.js	175		color	select, input, textarea	border	1px solid #5f818b
+cards/applayout.js	175		color-appvar	select, input, textarea	color	var(--a-tx)
+cards/applayout.js	177		color-appvar	.qb	background	var(--a-s2)
+cards/applayout.js	177		color-appvar	.qb	color	var(--a-tx)
+cards/applayout.js	177		size	.qb	border-radius	24px
+cards/applayout.js	177		spacing	.qb	padding	0 16px
+cards/applayout.js	178		color-appvar	.qb .ie, button.primary.alt .ie, .tchip .ie	color	var(--a-ac)
+cards/applayout.js	179		color-appvar	.segb	color	var(--a-tx)
+cards/applayout.js	179		color	.segb	border	1px solid rgba(163,187,193,.4)
+cards/applayout.js	179		size	.segb	border-radius	12px
+cards/applayout.js	180		color-appvar	.segb.on, .seg .segb.on, .seg.wrap .segb.on	background	var(--a-acc)
+cards/applayout.js	180		color-appvar	.segb.on, .seg .segb.on, .seg.wrap .segb.on	color	var(--a-ac)
+cards/applayout.js	181		size	label.chk	min-height	48px
+cards/applayout.js	181		spacing	label.chk	gap	10px
+cards/applayout.js	182		size	label.chk input[type=checkbox]	width	22px
+cards/applayout.js	182		size	label.chk input[type=checkbox]	height	22px
+cards/applayout.js	182		color-appvar	label.chk input[type=checkbox]	accent-color	var(--a-ac)
+cards/applayout.js	183		color-appvar	.tpanel .kv.lsrow > span:first-child, .tpanel .lsn	color	var(--a-tx)
+cards/applayout.js	184		color-appvar	.tpanel .graph > summary	color	var(--a-mu)
+cards/applayout.js	186		color-appvar	.overlay	background	var(--a-bg)
+cards/applayout.js	187		color-appvar	.modal	background	var(--a-bg)
+cards/applayout.js	187		spacing	.modal	padding	0 var(--sp4) calc(112px + var(--ib))
+cards/applayout.js	188		color-appvar	.modal > .mhead	background	var(--a-bg)
+cards/applayout.js	188		spacing	.modal > .mhead	padding	var(--it) 4px 0 4px
+cards/applayout.js	188		size	.modal > .mhead	min-height	64px
+cards/applayout.js	188		spacing	.modal > .mhead	gap	4px
+cards/applayout.js	190		color-appvar	.modal > .mhead .mtitle	color	var(--a-tx)
+cards/applayout.js	192		size	.adlg > .modal.small	max-width	420px
+cards/applayout.js	192		color-appvar	.adlg > .modal.small	background	var(--a-s1)
+cards/applayout.js	193		size	.adlg > .modal.small > .mhead	min-height	48px
+cards/applayout.js	195		size	.cxti .ie	width	24px
+cards/applayout.js	195		size	.cxti .ie	height	24px
+cards/applayout.js	199		size	.onbceleb	top	calc(14px + var(--it))
+cards/applayout.js	200		size	.overlay.apptab	bottom	var(--navh, 80px)
+cards/applayout.js	203	KIT	size	.overlay.apptab .modal > .mhead.k-bar	min-height	calc(64px + var(--it))
+cards/applayout.js	203	KIT	spacing	.overlay.apptab .modal > .mhead.k-bar	padding-right	calc(8px + var(--ir))
+cards/applayout.js	204		spacing	.overlay.apptab .modal	padding-bottom	max(104px, calc(var(--k-toastclear, 0px) - var(--navh, 80px)))
+cards/applayout.js	208		spacing	.msubtabs.mseg	gap	8px
+cards/applayout.js	209		spacing	.msubtabs.mseg > .mchip	padding	0 14px
+cards/applayout.js	209		size	.msubtabs.mseg > .mchip	min-height	48px
+cards/applayout.js	209		color	.msubtabs.mseg > .mchip	border	1px solid rgba(163,187,193,.4)
+cards/applayout.js	209		size	.msubtabs.mseg > .mchip	border-radius	12px
+cards/applayout.js	211		spacing	.appbar	gap	4px
+cards/applayout.js	211		size	.appbar	min-height	64px
+cards/applayout.js	211		spacing	.appbar	padding	var(--it) calc(4px + var(--ir)) 0 calc(var(--sp4) + var(--il))
+cards/applayout.js	211		color-appvar	.appbar	background	var(--a-bg)
+cards/applayout.js	213		spacing	.appbar h1.brand	gap	10px
+cards/applayout.js	214		size	.appbar h1.brand .mark	width	30px
+cards/applayout.js	214		size	.appbar h1.brand .mark	height	30px
+cards/applayout.js	216		size	.vh	width	1px
+cards/applayout.js	216		size	.vh	height	1px
+cards/applayout.js	216		spacing	.vh	margin	-1px
+cards/applayout.js	217		size	.ib	width	48px
+cards/applayout.js	217		size	.ib	height	48px
+cards/applayout.js	217		size	.ib	min-width	48px
+cards/applayout.js	217		size	.ib	border-radius	24px
+cards/applayout.js	217		color-appvar	.ib	color	var(--a-tx)
+cards/applayout.js	218		color-appvar	.ib:active	background	var(--a-s2)
+cards/applayout.js	220		color-appvar	.lt .d	color	var(--a-mu)
+cards/applayout.js	222		spacing	.lt h1	margin	2px 0 0
+cards/applayout.js	223		size	.apage	max-width	760px
+cards/applayout.js	226		size	.amenu	top	calc(56px + var(--it))
+cards/applayout.js	226		size	.amenu	right	8px
+cards/applayout.js	226		size	.amenu	min-width	220px
+cards/applayout.js	226		size	.amenu	max-width	calc(100vw - 16px)
+cards/applayout.js	226		color-appvar	.amenu	background	var(--a-s2)
+cards/applayout.js	226		shadow	.amenu	box-shadow	0 8px 28px rgba(0,0,0,.5)
+cards/applayout.js	226		spacing	.amenu	padding	8px 0
+cards/applayout.js	226		size	.amenu	max-height	calc(100vh - 72px - var(--it))
+cards/applayout.js	227		spacing	.amenu > button, .amenu > .phbtn	gap	14px
+cards/applayout.js	227		size	.amenu > button, .amenu > .phbtn	min-height	48px
+cards/applayout.js	227		spacing	.amenu > button, .amenu > .phbtn	padding	0 20px
+cards/applayout.js	227		color-appvar	.amenu > button, .amenu > .phbtn	color	var(--a-tx)
+cards/applayout.js	228		color-appvar	.amenu > button .ic	color	var(--a-mu)
+cards/applayout.js	229		color-appvar	.amenu > button.danger, .amenu > button.danger .ic	color	var(--a-late)
+cards/applayout.js	231		spacing	.prog	gap	12px
+cards/applayout.js	232		size	.prog .bar	height	8px
+cards/applayout.js	232		size	.prog .bar	border-radius	4px
+cards/applayout.js	232		color-appvar	.prog .bar	background	var(--a-s2)
+cards/applayout.js	233		color-appvar	.prog .bar i	background	var(--a-ac)
+cards/applayout.js	233		size	.prog .bar i	border-radius	4px
+cards/applayout.js	234		color-appvar	.prog span	color	var(--a-mu)
+cards/applayout.js	235		color-appvar	.gh	color	var(--a-mu)
+cards/applayout.js	236		spacing	.task	gap	4px
+cards/applayout.js	236		spacing	.task	padding	0 8px 0 0
+cards/applayout.js	237		spacing	.task .trow	gap	14px
+cards/applayout.js	237		size	.task .trow	min-height	64px
+cards/applayout.js	237		spacing	.task .trow	padding	8px 8px 8px var(--sp5)
+cards/applayout.js	238		size	.task .ti	width	40px
+cards/applayout.js	238		size	.task .ti	height	40px
+cards/applayout.js	238		size	.task .ti	border-radius	20px
+cards/applayout.js	238		color-appvar	.task .ti	background	var(--a-s2)
+cards/applayout.js	238		color-appvar	.task .ti	color	var(--a-ac)
+cards/applayout.js	241		color-appvar	.task .s	color	var(--a-mu)
+cards/applayout.js	241		spacing	.task .s	margin-top	2px
+cards/applayout.js	242		color-appvar	.task .s b	color	var(--a-late)
+cards/applayout.js	243		color-appvar	.task .s .arm	color	var(--a-ac)
+cards/applayout.js	244	KIT	size	.ck:not(.k-btn)	width	48px
+cards/applayout.js	244	KIT	size	.ck:not(.k-btn)	height	48px
+cards/applayout.js	244	KIT	size	.ck:not(.k-btn)	min-width	48px
+cards/applayout.js	244	KIT	color-appvar	.ck:not(.k-btn)	color	var(--a-mu)
+cards/applayout.js	246		size	.ck i	width	26px
+cards/applayout.js	246		size	.ck i	height	26px
+cards/applayout.js	246		size	.ck i	border-radius	15px
+cards/applayout.js	247		color-appvar	.ck.armed i	border-color	var(--a-ac)
+cards/applayout.js	247		color-appvar	.ck.armed i	background	var(--a-acc)
+cards/applayout.js	247		color-appvar	.ck.armed i	color	var(--a-ac)
+cards/applayout.js	248		color-appvar	.ck.on i	background	var(--a-ac)
+cards/applayout.js	248		color-appvar	.ck.on i	border-color	var(--a-ac)
+cards/applayout.js	248		color-appvar	.ck.on i	color	var(--a-on)
+cards/applayout.js	250		color-appvar	.task.done .t	color	var(--a-mu)
+cards/applayout.js	250		color	.task.done .t	text-decoration-color	rgba(163,187,193,.55)
+cards/applayout.js	253		spacing	.todayrun	gap	4px 8px
+cards/applayout.js	253		color-appvar	.todayrun	color	var(--a-mu)
+cards/applayout.js	253		type-size	.todayrun	font-size	14px
+cards/applayout.js	254		size	.todayrun .trb	min-height	48px
+cards/applayout.js	254		spacing	.todayrun .trb	padding	0 4px
+cards/applayout.js	255		spacing	.todayfoot button	gap	10px
+cards/applayout.js	257		size	.fab	right	max(16px, var(--ir))
+cards/applayout.js	257		size	.fab	bottom	calc(var(--navh, 80px) + 16px + var(--ib))
+cards/applayout.js	257		size	.fab	width	56px
+cards/applayout.js	257		size	.fab	height	56px
+cards/applayout.js	257		size	.fab	border-radius	16px
+cards/applayout.js	257		color-appvar	.fab	background	var(--a-ac)
+cards/applayout.js	257		color-appvar	.fab	color	var(--a-on)
+cards/applayout.js	257		spacing	.fab	gap	10px
+cards/applayout.js	257		shadow	.fab	box-shadow	0 6px 18px rgba(0,0,0,.45)
+cards/applayout.js	258		spacing	.logpill	gap	6px
+cards/applayout.js	258		size	.logpill	min-height	48px
+cards/applayout.js	258		size	.logpill	height	48px
+cards/applayout.js	258		spacing	.logpill	margin	0 4px
+cards/applayout.js	258		spacing	.logpill	padding	0 18px 0 14px
+cards/applayout.js	258		size	.logpill	border-radius	20px
+cards/applayout.js	258		color-appvar	.logpill	background	var(--a-ac)
+cards/applayout.js	258		color-appvar	.logpill	color	var(--a-on)
+cards/applayout.js	259		size	.xfab	right	max(16px, calc(var(--ir) + 16px))
+cards/applayout.js	259		size	.xfab	bottom	calc(var(--navh, 80px) + 16px + var(--toastlift, 0px))
+cards/applayout.js	259		size	.xfab	min-width	56px
+cards/applayout.js	259		size	.xfab	height	56px
+cards/applayout.js	259		spacing	.xfab	padding	0 20px 0 16px
+cards/applayout.js	259		size	.xfab	border-radius	16px
+cards/applayout.js	259		color-appvar	.xfab	background	var(--a-ac)
+cards/applayout.js	259		color-appvar	.xfab	color	var(--a-on)
+cards/applayout.js	259		spacing	.xfab	gap	8px
+cards/applayout.js	259		shadow	.xfab	box-shadow	0 6px 18px rgba(0,0,0,.45)
+cards/applayout.js	260		size	.xfab .ic	width	24px
+cards/applayout.js	260		size	.xfab .ic	height	24px
+cards/applayout.js	261		size	.xfab.mini	width	56px
+cards/applayout.js	263		size	.del, .rx, .lbtns .del, .mstep, .mperbtn, .mchip.segb, .shchips .segb, .shtheme, .shlayout	min-height	48px
+cards/applayout.js	264		size	.del, .rx, .lbtns .del, .mstep	min-width	48px
+cards/applayout.js	267		spacing	.seg:not(.shlayouts), .shchips, .msubtabs, .mviews, .days	gap	8px
+cards/applayout.js	268		size	.seg:not(.shlayouts) > .segb, .shchips > .segb, .msubtabs:not(.mseg) > .mchip, .mviews > .	min-width	48px
+cards/applayout.js	268		spacing	.seg:not(.shlayouts) > .segb, .shchips > .segb, .msubtabs:not(.mseg) > .mchip, .mviews > .	padding-left	14px
+cards/applayout.js	268		spacing	.seg:not(.shlayouts) > .segb, .shchips > .segb, .msubtabs:not(.mseg) > .mchip, .mviews > .	padding-right	14px
+cards/applayout.js	270		spacing	#wcq .quick	gap	8px
+cards/applayout.js	272		spacing	.calc .cxtabs	gap	6px
+cards/applayout.js	272		size	.calc .cxtabs .segb	min-width	56px
+cards/applayout.js	272		spacing	.calc .cxtabs .segb	padding	6px 8px
+cards/applayout.js	277		spacing	.erow[data-row="gear"]:not(.rhead), .erow[data-row="dose"]:not(.rhead), .erow[data-row="wp	gap	8px
+cards/applayout.js	280		size	.erow[data-row]:not(.rhead) > .rx	width	48px
+cards/applayout.js	280		size	.erow[data-row]:not(.rhead) > .rx	height	48px
+cards/applayout.js	280		size	.erow[data-row]:not(.rhead) > .rx	min-height	48px
+cards/applayout.js	283		size	.erow input, .erow select	min-height	48px
+cards/applayout.js	283		spacing	.erow input, .erow select	padding-top	10px
+cards/applayout.js	283		spacing	.erow input, .erow select	padding-bottom	10px
+cards/applayout.js	286		spacing	.erow .rsfx	gap	8px
+cards/applayout.js	286		color-appvar	.erow .rsfxu	color	var(--a-mu)
+cards/applayout.js	301		color-appvar	.erow[data-row="ls"]:not(.rhead)::before	color	var(--a-mu)
+cards/applayout.js	306		spacing	.seg.shlayouts	gap	6px
+cards/applayout.js	307		size	.phthumb:not(.phfill):not(.phbanner)::after	top	-10px
+cards/applayout.js	307		size	.phthumb:not(.phfill):not(.phbanner)::after	right	-10px
+cards/applayout.js	307		size	.phthumb:not(.phfill):not(.phbanner)::after	bottom	-10px
+cards/applayout.js	307		size	.phthumb:not(.phfill):not(.phbanner)::after	left	-10px
+cards/applayout.js	310		size	.xfab	width	56px
+cards/applayout.js	315		size	.xfab.tpx	bottom	calc(max(var(--navh, 80px), var(--ib)) + 16px + var(--toastlift, 0px))
+cards/applayout.js	318	KIT	size	.amenu.k-msheet, .amenu.k-msheet.up	max-width	640px
+cards/applayout.js	318	KIT	size	.amenu.k-msheet, .amenu.k-msheet.up	max-height	calc(100% - var(--it) - 8px)
+cards/applayout.js	318	KIT	shadow	.amenu.k-msheet, .amenu.k-msheet.up	box-shadow	0 -8px 24px rgba(0,0,0,.4)
+cards/applayout.js	319	KIT	size	.amenu.k-msheet::before	width	32px
+cards/applayout.js	319	KIT	size	.amenu.k-msheet::before	height	4px
+cards/applayout.js	319	KIT	spacing	.amenu.k-msheet::before	margin	10px auto 2px
+cards/applayout.js	319	KIT	size	.amenu.k-msheet::before	border-radius	2px
+cards/applayout.js	323		size	.amenu.up	bottom	calc(var(--navh, 80px) + 80px)
+cards/applayout.js	323		size	.amenu.up	right	max(16px, calc(var(--ir) + 16px))
+cards/applayout.js	326		spacing	.filters	gap	8px
+cards/applayout.js	326		spacing	.filters	padding	2px var(--sp4) var(--sp3)
+cards/applayout.js	328		size	.fc	min-height	48px
+cards/applayout.js	328		spacing	.fc	padding	0 16px
+cards/applayout.js	328		size	.fc	border-radius	12px
+cards/applayout.js	328		color	.fc	border	1px solid rgba(163,187,193,.4)
+cards/applayout.js	328		color-appvar	.fc	color	var(--a-tx)
+cards/applayout.js	328		spacing	.fc	gap	6px
+cards/applayout.js	329		color-appvar	.fc[aria-pressed=true], .fc[aria-checked=true]	background	var(--a-acc)
+cards/applayout.js	329		color-appvar	.fc[aria-pressed=true], .fc[aria-checked=true]	color	var(--a-ac)
+cards/applayout.js	332		spacing	#applog .alogf	gap	8px
+cards/applayout.js	333		color-appvar	#applog .alog	background	var(--a-s1)
+cards/applayout.js	341	KIT	type-size	#tanks .tr.k-card .kemo	font-size	26px
+cards/applayout.js	342		size	#tanks .trw.hasadd .addmini	left	44px
+cards/applayout.js	342		size	#tanks .trw.hasadd .addmini	top	calc(50% + 2px)
+cards/applayout.js	344	KIT	spacing	#tanks .tr.k-card .due i.k-dot	margin	0 6px 1px 0
+cards/applayout.js	351	KIT	spacing	#today .k-group .tgkids .task.k-row	padding-left	28px
+cards/applayout.js	364		color-appvar	.trhead	color	var(--a-mu)
+cards/applayout.js	366		spacing	.trows	gap	8px
+cards/applayout.js	369		spacing	.tr	gap	10px
+cards/applayout.js	369		size	.tr	min-height	76px
+cards/applayout.js	369		spacing	.tr	padding	10px 8px 10px 10px
+cards/applayout.js	369		color-appvar	.tr	background	var(--a-s1)
+cards/applayout.js	370		spacing	.trw.hasadd .tr	padding-right	36px
+cards/applayout.js	371		spacing	.trw:not(.hasadd) .tr	padding-right	36px
+cards/applayout.js	372		app-palette	.tr .trth	--wl	rgba(150,230,225,.5)
+cards/applayout.js	372		color	.tr .trth	background	radial-gradient(120% 80% at 20% 0%, rgba(255,255,255,.10), transparent 55%), linear-gradient(180deg,
+cards/applayout.js	372		size	.tr .trth	width	56px
+cards/applayout.js	372		size	.tr .trth	height	46px
+cards/applayout.js	372		size	.tr .trth	border-radius	12px
+cards/applayout.js	373		size	.tr .trth .ic	width	22px
+cards/applayout.js	373		size	.tr .trth .ic	height	22px
+cards/applayout.js	373		color	.tr .trth .ic	color	rgba(232,238,240,.85)
+cards/applayout.js	374		spacing	.tr .trtx	gap	2px
+cards/applayout.js	376		color-appvar	.tr .trnm .sz	color	var(--a-mu)
+cards/applayout.js	376		spacing	.tr .trnm .sz	margin-left	6px
+cards/applayout.js	377		color-appvar	.tr .due	color	var(--a-mu)
+cards/applayout.js	377		spacing	.tr .due	gap	8px
+cards/applayout.js	378		size	.tr .due i	width	8px
+cards/applayout.js	378		size	.tr .due i	height	8px
+cards/applayout.js	378		size	.tr .due i	border-radius	4px
+cards/applayout.js	378		color-appvar	.tr .due i	background	var(--a-ok)
+cards/applayout.js	379		color-appvar	.tr .due.lv-due i	background	var(--a-warn)
+cards/applayout.js	379		color-appvar	.tr .due.lv-due	color	var(--a-warn)
+cards/applayout.js	380		color-appvar	.tr .due.lv-late i	background	var(--a-late)
+cards/applayout.js	380		color-appvar	.tr .due.lv-late	color	var(--a-late)
+cards/applayout.js	381		color-appvar	.tr .due.lv-none i	background	var(--a-mu)
+cards/applayout.js	383		color-appvar	.tc .due.lv-muted, .tr .due.lv-muted, .tph .due.lv-muted	color	var(--a-mu)
+cards/applayout.js	384		color-appvar	.tc .due.lv-muted i, .tr .due.lv-muted i, .tph .due.lv-muted i	box-shadow	inset 0 0 0 1.5px var(--a-mu)
+cards/applayout.js	385		size	.tr .go	right	6px
+cards/applayout.js	385		color-appvar	.tr .go	color	var(--a-mu)
+cards/applayout.js	386		size	.trw .addmini	left	38px
+cards/applayout.js	386		size	.trw .addmini	top	calc(50% - 4px)
+cards/applayout.js	386		size	.trw .addmini	width	40px
+cards/applayout.js	386		size	.trw .addmini	height	40px
+cards/applayout.js	386		size	.trw .addmini	border-radius	20px
+cards/applayout.js	386		color-appvar	.trw .addmini	background	radial-gradient(circle, var(--a-s2) 0 12px, var(--a-s1) 12.5px 14px, transparent 14.5px)
+cards/applayout.js	386		color-appvar	.trw .addmini	background	var(--a-s2)
+cards/applayout.js	386		color-appvar	.trw .addmini	color	var(--a-tx)
+cards/applayout.js	387		size	.trw .addmini .ic	width	16px
+cards/applayout.js	387		size	.trw .addmini .ic	height	16px
+cards/applayout.js	388		size	.trw .addmini::before	top	-4px
+cards/applayout.js	388		size	.trw .addmini::before	right	-4px
+cards/applayout.js	388		size	.trw .addmini::before	bottom	-4px
+cards/applayout.js	388		size	.trw .addmini::before	left	-4px
+cards/applayout.js	391		size	.shmodal .shchips .segb::before, .shmodal .shtheme::before, .shmodal #shgo::before, .spact	top	-4px
+cards/applayout.js	391		size	.shmodal .shchips .segb::before, .shmodal .shtheme::before, .shmodal #shgo::before, .spact	bottom	-4px
+cards/applayout.js	394		spacing	.srt	gap	14px
+cards/applayout.js	394		size	.srt	min-height	52px
+cards/applayout.js	394		color-appvar	.srt	color	var(--a-tx)
+cards/applayout.js	394		size	.srt	border-radius	12px
+cards/applayout.js	395		size	.srt .rd	width	20px
+cards/applayout.js	395		size	.srt .rd	height	20px
+cards/applayout.js	395		color-appvar	.srt .rd	border	2px solid var(--a-mu)
+cards/applayout.js	396		color-appvar	.srt[aria-checked=true] .rd	border-color	var(--a-ac)
+cards/applayout.js	396		color-appvar	.srt[aria-checked=true] .rd	box-shadow	inset 0 0 0 4px var(--a-s1), inset 0 0 0 10px var(--a-ac)
+cards/applayout.js	397		spacing	.corder	gap	6px
+cards/applayout.js	398		spacing	.co	gap	8px
+cards/applayout.js	398		size	.co	min-height	52px
+cards/applayout.js	398		spacing	.co	padding	0 4px 0 8px
+cards/applayout.js	398		size	.co	border-radius	12px
+cards/applayout.js	398		color-appvar	.co	background	var(--a-s2)
+cards/applayout.js	399		shadow	.co.dragging	box-shadow	0 6px 18px rgba(0,0,0,.45)
+cards/applayout.js	400		size	.co .grip	width	44px
+cards/applayout.js	400		size	.co .grip	height	48px
+cards/applayout.js	400		color-appvar	.co .grip	color	var(--a-mu)
+cards/applayout.js	404		color-appvar	.tc	background	var(--a-s1)
+cards/applayout.js	405		spacing	.tc .bd	gap	6px 10px
+cards/applayout.js	405		spacing	.tc .bd	padding	12px 8px 14px 16px
+cards/applayout.js	409		color-appvar	.tc .nm .sz	color	var(--a-mu)
+cards/applayout.js	409		spacing	.tc .nm .sz	margin-left	6px
+cards/applayout.js	410		spacing	.tc .due	margin-top	3px
+cards/applayout.js	410		color-appvar	.tc .due	color	var(--a-mu)
+cards/applayout.js	410		spacing	.tc .due	gap	8px
+cards/applayout.js	411		size	.tc .due i	width	8px
+cards/applayout.js	411		size	.tc .due i	height	8px
+cards/applayout.js	411		size	.tc .due i	border-radius	4px
+cards/applayout.js	411		color-appvar	.tc .due i	background	var(--a-ok)
+cards/applayout.js	412		color-appvar	.tc .due.lv-due i	background	var(--a-warn)
+cards/applayout.js	412		color-appvar	.tc .due.lv-due	color	var(--a-warn)
+cards/applayout.js	413		color-appvar	.tc .due.lv-late i	background	var(--a-late)
+cards/applayout.js	413		color-appvar	.tc .due.lv-late	color	var(--a-late)
+cards/applayout.js	414		color-appvar	.tc .due.lv-none i	background	var(--a-mu)
+cards/applayout.js	415		spacing	.tc .chips	gap	6px
+cards/applayout.js	415		spacing	.tc .chips	margin-top	8px
+cards/applayout.js	416		size	.tc .chips span, .tchip	min-height	26px
+cards/applayout.js	416		spacing	.tc .chips span, .tchip	padding	2px 10px
+cards/applayout.js	416		size	.tc .chips span, .tchip	border-radius	13px
+cards/applayout.js	416		color-appvar	.tc .chips span, .tchip	background	var(--a-s2)
+cards/applayout.js	416		spacing	.tc .chips span, .tchip	gap	5px
+cards/applayout.js	416		color-appvar	.tc .chips span, .tchip	color	var(--a-mu)
+cards/applayout.js	417		color-appvar	.tc .chips span.warn	color	var(--a-warn)
+cards/applayout.js	417		color	.tc .chips span.warn	background	rgba(242,177,76,.12)
+cards/applayout.js	418		size	.tc .chips .ic	width	15px
+cards/applayout.js	418		size	.tc .chips .ic	height	15px
+cards/applayout.js	419		spacing	.tc .habline	gap	6px
+cards/applayout.js	419		spacing	.tc .habline	margin-top	6px
+cards/applayout.js	419		color-appvar	.tc .habline	color	var(--a-mu)
+cards/applayout.js	421		color-appvar	.tc .go	color	var(--a-mu)
+cards/applayout.js	423		color	.tc .fr	background	#08141a
+cards/applayout.js	424		size	.tpanel .wchart2	height	180px
+cards/applayout.js	427		color	.tc .noph	color	rgba(232,238,240,.85)
+cards/applayout.js	427		app-palette	.tc .noph	--wl	rgba(150,230,225,.5)
+cards/applayout.js	427		color	.tc .noph	background	radial-gradient(120% 80% at 20% 0%, rgba(255,255,255,.10), transparent 55%), linear-gradient(180deg,
+cards/applayout.js	428		app-palette	.tc .noph.g-fish, .tr .trth.g-fish	--wl	rgba(140,210,240,.5)
+cards/applayout.js	429		app-palette	.tc .noph.g-amphibian, .tr .trth.g-amphibian	--wl	rgba(180,225,160,.45)
+cards/applayout.js	430		app-palette	.tc .noph.g-shrimp, .tr .trth.g-shrimp	--wl	rgba(255,180,160,.45)
+cards/applayout.js	431		app-palette	.tc .noph.g-invert, .tr .trth.g-invert	--wl	rgba(170,190,255,.45)
+cards/applayout.js	433		color-appvar	.tc .noph svg.art .wv, .tr .trth svg.art .wv	stroke	var(--wl)
+cards/applayout.js	435		color	.tc .noph svg.art .bb, .tr .trth svg.art .bb	stroke	rgba(255,255,255,.28)
+cards/applayout.js	436		size	.tc .noph .gic	left	14px
+cards/applayout.js	436		size	.tc .noph .gic	bottom	12px
+cards/applayout.js	436		spacing	.tc .noph .gic	gap	6px
+cards/applayout.js	436		color	.tc .noph .gic	color	rgba(232,238,240,.75)
+cards/applayout.js	437		size	.tc .noph .gic .ic	width	22px
+cards/applayout.js	437		size	.tc .noph .gic .ic	height	22px
+cards/applayout.js	438		size	.tcw .addph	top	10px
+cards/applayout.js	438		size	.tcw .addph	right	10px
+cards/applayout.js	438		size	.tcw .addph	min-height	40px
+cards/applayout.js	438		spacing	.tcw .addph	padding	0 14px 0 10px
+cards/applayout.js	438		size	.tcw .addph	border-radius	20px
+cards/applayout.js	438		color	.tcw .addph	background	rgba(8,20,26,.72)
+cards/applayout.js	438		color-appvar	.tcw .addph	color	var(--a-tx)
+cards/applayout.js	438		spacing	.tcw .addph	gap	6px
+cards/applayout.js	439		size	.tcw .addph::before	top	-4px
+cards/applayout.js	439		size	.tcw .addph::before	right	-4px
+cards/applayout.js	439		size	.tcw .addph::before	bottom	-4px
+cards/applayout.js	439		size	.tcw .addph::before	left	-4px
+cards/applayout.js	440		size	.tcw .addph .ic	width	20px
+cards/applayout.js	440		size	.tcw .addph .ic	height	20px
+cards/applayout.js	443		color	.phthumb.phfill	background	#08141a
+cards/applayout.js	445		size	.phthumb.phfill img.phbg	top	-20px
+cards/applayout.js	445		size	.phthumb.phfill img.phbg	right	-20px
+cards/applayout.js	445		size	.phthumb.phfill img.phbg	bottom	-20px
+cards/applayout.js	445		size	.phthumb.phfill img.phbg	left	-20px
+cards/applayout.js	445		size	.phthumb.phfill img.phbg	width	calc(100% + 40px)
+cards/applayout.js	445		size	.phthumb.phfill img.phbg	height	calc(100% + 40px)
+cards/applayout.js	446		size	.phthumb.phfill img.phfg	max-height	260px
+cards/applayout.js	447		size	.phthumb.phfill.phhero img.phfg	max-height	min(48vh, 420px)
+cards/applayout.js	452		spacing	.tpage	padding	0 0 max(88px, calc(var(--k-toastclear, 0px) - var(--navh, 0px)))
+cards/applayout.js	455		spacing	.tpbar	gap	2px
+cards/applayout.js	455		size	.tpbar	min-height	64px
+cards/applayout.js	455		spacing	.tpbar	padding	var(--it) 4px 0
+cards/applayout.js	455		color-appvar	.tpbar	background	var(--a-bg)
+cards/applayout.js	456		size	.ttabs	top	calc(64px + var(--it))
+cards/applayout.js	456		color-appvar	.ttabs	background	var(--a-bg)
+cards/applayout.js	456		spacing	.ttabs	padding	0 8px
+cards/applayout.js	456		color-appvar	.ttabs	border-bottom	1px solid var(--a-line)
+cards/applayout.js	457		size	.ttab	min-height	48px
+cards/applayout.js	457		size	.ttab	min-width	48px
+cards/applayout.js	457		spacing	.ttab	padding	0 10px
+cards/applayout.js	457		color-appvar	.ttab	color	var(--a-mu)
+cards/applayout.js	458		color-appvar	.ttab[aria-selected=true]	color	var(--a-ac)
+cards/applayout.js	462		spacing	.tpanel > .banner	margin-bottom	8px
+cards/applayout.js	469		spacing	.tpanel .quick	gap	8px
+cards/applayout.js	469		spacing	.tpanel .quick	margin	var(--sp3) -16px 0
+cards/applayout.js	469		spacing	.tpanel .quick	padding	0 16px 2px
+cards/applayout.js	474		size	.tpanel .wchart2	border-radius	8px
+cards/applayout.js	475		color-appvar	.tpanel .graph	background	var(--a-s1)
+cards/applayout.js	475		spacing	.tpanel .graph	padding	4px 12px 12px
+cards/applayout.js	475		spacing	.tpanel .graph	margin-top	12px
+cards/applayout.js	476		color-appvar	.tpanel .insight	background	var(--a-acc)
+cards/applayout.js	476		spacing	.tpanel .insight	padding	12px 14px
+cards/applayout.js	476		color-appvar	.tpanel .insight	color	var(--a-tx)
+cards/applayout.js	477		spacing	.addphoto	gap	8px
+cards/applayout.js	478		spacing	.addphoto .phbtn	gap	8px
+cards/applayout.js	478		size	.addphoto .phbtn	min-height	48px
+cards/applayout.js	478		spacing	.addphoto .phbtn	padding	0 16px
+cards/applayout.js	478		size	.addphoto .phbtn	border-radius	24px
+cards/applayout.js	478		color-appvar	.addphoto .phbtn	background	var(--a-s2)
+cards/applayout.js	478		color-appvar	.addphoto .phbtn	color	var(--a-tx)
+cards/applayout.js	481		spacing	.tpacts	gap	8px
+cards/applayout.js	482		spacing	.tpacts > button	gap	8px
+cards/applayout.js	482		size	.tpacts > button	min-height	48px
+cards/applayout.js	482		spacing	.tpacts > button	padding	0 12px
+cards/applayout.js	484		spacing	.tdnone	gap	4px 12px
+cards/applayout.js	485		spacing	.startadd	padding	0 4px
+cards/applayout.js	485		size	.startadd	min-height	48px
+cards/applayout.js	491		spacing	.overlay.bsheet	padding-top	calc(var(--it, 0px) + 8px)
+cards/applayout.js	493		size	.bsheet .modal	max-width	640px
+cards/applayout.js	493		color-appvar	.bsheet .modal	background	var(--a-s1)
+cards/applayout.js	493		spacing	.bsheet .modal	padding	0 0 calc(16px + var(--ib) + var(--toastlift, 0px))
+cards/applayout.js	494		size	.bsheet .handle	width	32px
+cards/applayout.js	494		size	.bsheet .handle	height	4px
+cards/applayout.js	494		size	.bsheet .handle	border-radius	2px
+cards/applayout.js	494		color-appvar	.bsheet .handle	background	var(--a-mu)
+cards/applayout.js	494		spacing	.bsheet .handle	margin	10px auto 2px
+cards/applayout.js	495		spacing	.bsheet .mhead	padding	0 4px 0 var(--sp5)
+cards/applayout.js	497		color-appvar	.bsheet .bsm	color	var(--a-mu)
+cards/applayout.js	498		spacing	.bsheet .tanks	gap	8px
+cards/applayout.js	499		spacing	.kgrid	gap	4px
+cards/applayout.js	499		spacing	.kgrid	padding	4px 12px 8px
+cards/applayout.js	501		spacing	.kgrid button	gap	8px
+cards/applayout.js	501		spacing	.kgrid button	padding	10px 2px
+cards/applayout.js	501		color-appvar	.kgrid button	color	var(--a-tx)
+cards/applayout.js	502		size	.kgrid button .c	width	56px
+cards/applayout.js	502		size	.kgrid button .c	height	56px
+cards/applayout.js	502		size	.kgrid button .c	border-radius	18px
+cards/applayout.js	502		color-appvar	.kgrid button .c	background	var(--a-s2)
+cards/applayout.js	502		color-appvar	.kgrid button .c	color	var(--a-ac)
+cards/applayout.js	503		color-appvar	.ic.ktop	color	var(--a-top)
+cards/applayout.js	505		spacing	.lsrow	gap	6px
+cards/applayout.js	505		spacing	.lsrow	padding	0 12px 8px
+cards/applayout.js	506		spacing	.lmsearch	gap	8px
+cards/applayout.js	506		spacing	.lmsearch	margin	0 12px 8px
+cards/applayout.js	506		spacing	.lmsearch	padding	0 12px
+cards/applayout.js	506		size	.lmsearch	min-height	48px
+cards/applayout.js	506		size	.lmsearch	border-radius	12px
+cards/applayout.js	506		color-appvar	.lmsearch	background	var(--a-s2)
+cards/applayout.js	506		color-appvar	.lmsearch	color	var(--a-mu)
+cards/applayout.js	507		color-appvar	.lmsearch input	color	var(--a-tx)
+cards/applayout.js	507		size	.lmsearch input	min-height	44px
+cards/applayout.js	509		spacing	.lmform	gap	10px
+cards/applayout.js	509		spacing	.lmform	padding	4px 16px 8px
+cards/applayout.js	510		spacing	.lmf	gap	4px
+cards/applayout.js	510		color-appvar	.lmf	color	var(--a-mu)
+cards/applayout.js	511		size	.lmf input, .lmf select, .lmf textarea	min-height	48px
+cards/applayout.js	512		spacing	.lmchips	gap	6px
+cards/applayout.js	513		spacing	.lmbtns	gap	8px
+cards/applayout.js	513		spacing	.lmbtns	padding	8px 16px 12px
+cards/applayout.js	514		size	.lmbtns button	min-height	48px
+cards/applayout.js	514		spacing	.lmbtns button	gap	6px
+cards/applayout.js	516		color-appvar	.tgroup .gchev	color	var(--a-mu)
+cards/applayout.js	518		spacing	.tgkids	margin-left	20px
+cards/applayout.js	518		color-appvar	.tgkids	border-left	2px solid var(--a-line)
+cards/applayout.js	518		spacing	.tgkids	padding-left	6px
+cards/applayout.js	521		color-appvar	details.esect	background	var(--a-s1)
+cards/applayout.js	522		size	details.esect > summary	min-height	56px
+cards/applayout.js	522		spacing	details.esect > summary	gap	8px
+cards/applayout.js	524		size	details.esect > summary::after	width	9px
+cards/applayout.js	524		size	details.esect > summary::after	height	9px
+cards/applayout.js	524		spacing	details.esect > summary::after	margin	0 8px 0 auto
+cards/applayout.js	524		color-appvar	details.esect > summary::after	border-right	2px solid var(--a-mu)
+cards/applayout.js	524		color-appvar	details.esect > summary::after	border-bottom	2px solid var(--a-mu)
+cards/applayout.js	527		color-appvar	details.morenotes	background	var(--a-s1)
+cards/applayout.js	528		size	details.morenotes > summary	min-height	56px
+cards/applayout.js	528		spacing	details.morenotes > summary	gap	8px
+cards/applayout.js	530		spacing	details.morenotes .mnt	padding	8px 0
+cards/applayout.js	531		color-appvar	details.morenotes .mnh	color	var(--a-mu)
+cards/applayout.js	532		size	details.morenotes > summary::after	width	9px
+cards/applayout.js	532		size	details.morenotes > summary::after	height	9px
+cards/applayout.js	532		spacing	details.morenotes > summary::after	margin	0 8px 0 auto
+cards/applayout.js	532		color-appvar	details.morenotes > summary::after	border-right	2px solid var(--a-mu)
+cards/applayout.js	532		color-appvar	details.morenotes > summary::after	border-bottom	2px solid var(--a-mu)
+cards/applayout.js	535		size	.mrowbtn > .mname::before	width	7px
+cards/applayout.js	535		size	.mrowbtn > .mname::before	height	7px
+cards/applayout.js	535		color-appvar	.mrowbtn > .mname::before	border-right	2px solid var(--a-mu)
+cards/applayout.js	535		color-appvar	.mrowbtn > .mname::before	border-bottom	2px solid var(--a-mu)
+cards/applayout.js	538		color-appvar	.inputs .tlab	color	var(--a-mu)
+cards/applayout.js	542		app-palette	ha-card.app, .overlay, .bsheet	--a-spent	#a9b4ff
+cards/applayout.js	543		color	.out, .outc	color	var(--a-spent, #a9b4ff)
+cards/applayout.js	544		color	.mb-out, .mdot.out, .mdot2.out	background	var(--a-spent, #a9b4ff)
+cards/applayout.js	545		color-appvar	details.esect[open] > summary	border-bottom	1px solid var(--a-line)
+cards/applayout.js	553		color-appvar	.savebar	background	var(--a-bg)
+cards/applayout.js	558		size	#recentmore, #recentnewest, .onbnav button, .onbw .onblinks .link, .shacts button	min-height	48px
+cards/applayout.js	565		size	.bsheet .modal	max-width	560px
+cards/applayout.js	572		size	.overlay:not(.apptab):not(.bsheet):not(.adlg):not(:has(> .tpage)) > .modal	max-width	720px
+cards/applayout.js	572		color-appvar	.overlay:not(.apptab):not(.bsheet):not(.adlg):not(:has(> .tpage)) > .modal	border	1px solid var(--a-line)
+cards/applayout.js	574		size	.overlay.apptab > .modal	max-width	880px
+cards/applayout.js	581		size	.xfab	bottom	calc(16px + var(--ib) + var(--toastlift, 0px))
+cards/applayout.js	582		size	ha-card.app > .appbar, ha-card.app > .lt	max-width	760px
+cards/applayout.js	583		size	ha-card.app > .appbar:has(~ #tanks), ha-card.app > #tanks	max-width	1180px
+cards/applayout.js	591		size	#ov:has(> .tpage)	left	calc(var(--navw, 0px) + clamp(300px, 32vw, 400px))
+cards/applayout.js	591		color-appvar	#ov:has(> .tpage)	border-left	1px solid var(--a-line)
+cards/applayout.js	592		size	#ov > .tpage .phthumb.phfill.phhero img.phfg	max-height	min(40vh, 420px)
+cards/applayout.js	595		spacing	.hlbtns	margin-top	6px
+cards/applayout.js	677		spacing	style=	padding	8px 4px
+cards/applayout.js	679		spacing	style=	margin-top	12px
+cards/applayout.js	722		spacing	style=	margin-top	12px
+cards/applayout.js	735		spacing	style=	margin-top	8px
+cards/applayout.js	845		spacing	style=	padding	0 16px
+cards/applayout.js	850		spacing	style=	padding	0 16px
+cards/applayout.js	853		spacing	style=	padding	0 16px
+cards/applayout.js	861		spacing	style=	padding	0 16px
+cards/applayout.js	897		spacing	style=	padding	16px 4px
+cards/applayout.js	945		spacing	style=	margin-bottom	12px
+cards/applayout.js	981		spacing	style=	margin-bottom	8px
+cards/animal-room-cards.js	1198		spacing	style=	margin-top	8px
+cards/animal-room-cards.js	1199		spacing	style=	margin-top	12px
+cards/animal-room-cards.js	1200		spacing	style=	margin-top	6px
+cards/animal-room-cards.js	2467		spacing	style=	margin	6px 0
+cards/animal-room-cards.js	3270		spacing	style=	margin-top	8px
+cards/animal-room-cards.js	3298		spacing	style=	margin-top	8px
+cards/animal-room-cards.js	3367		spacing	style=	margin-top	8px
+cards/animal-room-cards.js	3969		spacing	style=	margin-top	12px
+cards/animal-room-cards.js	4037		spacing	style=	margin-top	12px
+cards/animal-room-cards.js	4312		size	style=	min-height	48px
+cards/animal-room-cards.js	4313		size	style=	min-height	48px
+cards/animal-room-cards.js	4313		spacing	style=	margin-top	6px
+cards/animal-room-cards.js	4332		spacing	style=	margin-top	12px
+cards/animal-room-cards.js	4340		spacing	style=	margin	10px 0
+cards/animal-room-cards.js	4341		spacing	style=	margin-top	10px
+cards/animal-room-cards.js	4448		size	style=	min-height	48px
+cards/animal-room-cards.js	4483		spacing	style=	margin-top	12px
+cards/animal-room-cards.js	4486		spacing	style=	margin	10px 0
+cards/animal-room-cards.js	4540		spacing	style=	margin-top	12px
+cards/animal-room-cards.js	4596		spacing	style=	margin	10px 0
+cards/animal-room-cards.js	4598		spacing	style=	margin-top	12px
+cards/animal-room-cards.js	4690		spacing	style=	margin-top	12px
+cards/animal-room-cards.js	5399		spacing	style=	margin-top	6px
+cards/animal-room-cards.js	5488		spacing	style=	margin-top	10px
+cards/animal-room-cards.js	5493		spacing	style=	margin-top	12px
+cards/animal-room-cards.js	5501		spacing	style=	margin-top	8px
+cards/animal-room-cards.js	5540		spacing	style=	margin-top	10px
+cards/animal-room-cards.js	5541		spacing	style=	margin-top	10px
+cards/animal-room-cards.js	5953		spacing	style=	gap	8px
+cards/animal-room-cards.js	6008		spacing	style=	gap	4px 16px
+cards/animal-room-cards.js	6008		spacing	style=	margin-top	10px
+cards/animal-room-cards.js	6110		spacing	style=	gap	6px
+cards/animal-room-cards.js	6110		spacing	style=	margin	6px 0
+cards/animal-room-cards.js	6114		spacing	style=	margin-top	8px
+cards/animal-room-cards.js	6125		spacing	style=	margin-top	8px
+cards/animal-room-cards.js	6125		size	style=	min-height	44px
+cards/animal-room-cards.js	6125		spacing	style=	margin-top	6px
+cards/animal-room-cards.js	6204		spacing	style=	margin-top	6px
+cards/animal-room-cards.js	6267		spacing	style=	padding	0 16px
+cards/animal-room-cards.js	6270		spacing	style=	padding	0 16px
+cards/animal-room-cards.js	6289		spacing	style=	gap	8px
+cards/animal-room-cards.js	6301		spacing	style=	margin-top	12px
+cards/animal-room-cards.js	7584		spacing	.jnprev	margin	8px 0 6px
+cards/animal-room-cards.js	7584		spacing	.jnprev	padding	12px
+cards/animal-room-cards.js	7584		size	.jnprev	border-radius	12px
+cards/animal-room-cards.js	7584		color	.jnprev	background	#5E6E73
+cards/animal-room-cards.js	7585		size	.jnprev svg	max-width	420px
+cards/animal-room-cards.js	7585		shadow	.jnprev svg	box-shadow	0 4px 18px rgba(0,0,0,.35)
+cards/animal-room-cards.js	7585		color	.jnprev svg	background	#fff
+cards/animal-room-cards.js	7586		spacing	.jnpgs	gap	14px
+cards/animal-room-cards.js	7586		spacing	.jnpgs	margin	0 0 6px
+cards/animal-room-cards.js	7587		size	.jnpgs .link	min-height	40px
+cards/animal-room-cards.js	7587		spacing	.jnpgs .link	padding	0 8px
+cards/animal-room-cards.js	7589		spacing	.jnfield	gap	6px
+cards/animal-room-cards.js	7591		spacing	.jndates	gap	10px
+cards/animal-room-cards.js	7591		spacing	.jndates	margin-top	8px
+cards/animal-room-cards.js	7592		spacing	.jndates label	gap	4px
+cards/animal-room-cards.js	7593		spacing	.jnnote	margin-top	12px
+cards/animal-room-cards.js	7596		spacing	.shprev	margin	8px 0 10px
+cards/animal-room-cards.js	7597		size	.shprev canvas	border-radius	14px
+cards/animal-room-cards.js	7597		shadow	.shprev canvas	box-shadow	0 6px 24px rgba(0,0,0,.35)
+cards/animal-room-cards.js	7597		color	.shprev canvas	background	#0F1E26
+cards/animal-room-cards.js	7599		spacing	.shacts	margin	4px 0 6px
+cards/animal-room-cards.js	7600		size	.shacts button	min-height	44px
+cards/animal-room-cards.js	7601		spacing	.shlab	margin	12px 0 6px
+cards/animal-room-cards.js	7602		spacing	.shlayouts .segb	gap	1px
+cards/animal-room-cards.js	7602		size	.shlayouts .segb	min-height	44px
+cards/animal-room-cards.js	7602		spacing	.shlayouts .segb	padding	6px 4px
+cards/animal-room-cards.js	7603		type-size	.shlayouts .segb .small	font-size	.72em
+cards/animal-room-cards.js	7605		color-appvar	.shlayouts .segb, .shchips .segb	border	1px solid var(--t-line, var(--divider-color))
+cards/animal-room-cards.js	7606		spacing	.shthemes	gap	6px
+cards/animal-room-cards.js	7607		spacing	.shtheme	gap	8px
+cards/animal-room-cards.js	7607		size	.shtheme	min-height	44px
+cards/animal-room-cards.js	7607		spacing	.shtheme	padding	6px 10px
+cards/animal-room-cards.js	7607		size	.shtheme	border-radius	10px
+cards/animal-room-cards.js	7607		color-appvar	.shtheme	border	1px solid var(--divider-color)
+cards/animal-room-cards.js	7607		color-appvar	.shtheme	background	var(--secondary-background-color)
+cards/animal-room-cards.js	7607		color-appvar	.shtheme	color	var(--primary-text-color)
+cards/animal-room-cards.js	7608		color-appvar	.shtheme.on	border-color	var(--t-accent, var(--primary-color))
+cards/animal-room-cards.js	7608		color-appvar	.shtheme.on	box-shadow	inset 0 0 0 1px var(--t-accent, var(--primary-color))
+cards/animal-room-cards.js	7609		spacing	.shsw	gap	3px
+cards/animal-room-cards.js	7609		size	.shsw	width	34px
+cards/animal-room-cards.js	7609		size	.shsw	height	26px
+cards/animal-room-cards.js	7609		size	.shsw	border-radius	7px
+cards/animal-room-cards.js	7610		size	.shsw i	width	8px
+cards/animal-room-cards.js	7610		size	.shsw i	height	8px
+cards/animal-room-cards.js	7611		spacing	.shchips	gap	6px
+cards/animal-room-cards.js	7612		size	.shchips .segb	min-height	40px
+cards/animal-room-cards.js	7612		spacing	.shchips .segb	padding	6px 12px
+cards/animal-room-cards.js	7612		size	.shchips .segb	border-radius	20px
+cards/animal-room-cards.js	7614		spacing	.shsub	margin-top	6px
+cards/animal-room-cards.js	7614		spacing	.shsub	padding-left	10px
+cards/animal-room-cards.js	7614		color-appvar	.shsub	border-left	2px solid var(--t-line, var(--divider-color))
+cards/animal-room-cards.js	7615		spacing	.shbtn	padding	0 12px
+cards/animal-room-cards.js	7618		spacing	.offrow	gap	4px 10px
+cards/animal-room-cards.js	7618		spacing	.offrow	margin-bottom	8px
+cards/animal-room-cards.js	7618		spacing	.offrow	padding	9px 12px
+cards/animal-room-cards.js	7618		size	.offrow	border-radius	12px
+cards/animal-room-cards.js	7618		color-appvar	.offrow	border	1px solid var(--divider-color)
+cards/animal-room-cards.js	7618		color-appvar	.offrow	border-left	4px solid var(--accent, var(--divider-color))
+cards/animal-room-cards.js	7618		color-appvar	.offrow	background	var(--card-background-color)
+cards/animal-room-cards.js	7618		color-appvar	.offrow	color	var(--primary-text-color)
+cards/animal-room-cards.js	7619		color-appvar	.offrow b	color	var(--primary-text-color)
+cards/animal-room-cards.js	7620		type-size	.offrow span	font-size	.92em
+cards/animal-room-cards.js	7621		spacing	.esec	margin	12px 0 4px
+cards/animal-room-cards.js	7622		spacing	.elabel	margin-bottom	4px
+cards/animal-room-cards.js	7623		spacing	.erow	gap	6px
+cards/animal-room-cards.js	7623		spacing	.erow	margin-bottom	6px
+cards/animal-room-cards.js	7625		spacing	.rsfx	gap	6px
+cards/animal-room-cards.js	7625		color-appvar	.rsfxu	color	var(--t-soft)
+cards/animal-room-cards.js	7625		type-size	.rsfxu	font-size	.9em
+cards/animal-room-cards.js	7628		spacing	.erow[data-row="gear"] > .gacts	gap	6px
+cards/animal-room-cards.js	7631		color-appvar	#rows_gear > .erow:not(:last-child)	border-bottom	1px solid var(--t-line)
+cards/animal-room-cards.js	7631		spacing	#rows_gear > .erow:not(:last-child)	padding-bottom	10px
+cards/animal-room-cards.js	7631		spacing	#rows_gear > .erow:not(:last-child)	margin-bottom	10px
+cards/animal-room-cards.js	7632		spacing	.gbtns	gap	6px
+cards/animal-room-cards.js	7635		spacing	.erow.rhead	margin-bottom	2px
+cards/animal-room-cards.js	7636		spacing	.erow .rf	gap	2px
+cards/animal-room-cards.js	7637		type-size	.erow .rfl	font-size	.78em
+cards/animal-room-cards.js	7639		spacing	details.morenotes	margin	12px 0 4px
+cards/animal-room-cards.js	7641		spacing	.plmini	gap	1px
+cards/animal-room-cards.js	7642		size	.plmini i	width	7px
+cards/animal-room-cards.js	7642		size	.plmini i	height	7px
+cards/animal-room-cards.js	7642		size	.plmini i	border-radius	1px
+cards/animal-room-cards.js	7642		color	.plmini i	background	rgba(124,196,255,.14)
+cards/animal-room-cards.js	7643		color-appvar	.plmini i.on	background	var(--t-ok)
+cards/animal-room-cards.js	7644		spacing	.plrow	gap	10px
+cards/animal-room-cards.js	7644		size	.plrow	min-height	44px
+cards/animal-room-cards.js	7644		spacing	.plrow	margin-bottom	6px
+cards/animal-room-cards.js	7644		spacing	.plrow	padding	8px 10px
+cards/animal-room-cards.js	7644		color-appvar	.plrow	border	1px solid var(--t-line)
+cards/animal-room-cards.js	7644		size	.plrow	border-radius	12px
+cards/animal-room-cards.js	7644		color	.plrow	background	rgba(124,196,255,.04)
+cards/animal-room-cards.js	7647		color-appvar	.pled	border	1px solid var(--t-accent)
+cards/animal-room-cards.js	7647		size	.pled	border-radius	12px
+cards/animal-room-cards.js	7647		spacing	.pled	padding	10px
+cards/animal-room-cards.js	7647		spacing	.pled	margin-bottom	8px
+cards/animal-room-cards.js	7648		spacing	.plgrid	gap	4px
+cards/animal-room-cards.js	7648		size	.plgrid	max-width	240px
+cards/animal-room-cards.js	7648		spacing	.plgrid	margin	4px 0
+cards/animal-room-cards.js	7649		size	.plc	min-height	44px
+cards/animal-room-cards.js	7649		size	.plc	border-radius	8px
+cards/animal-room-cards.js	7649		color-appvar	.plc	border	1px solid var(--t-line)
+cards/animal-room-cards.js	7649		color	.plc	background	rgba(124,196,255,.05)
+cards/animal-room-cards.js	7649		color	.plc	color	#04161c
+cards/animal-room-cards.js	7650		color-appvar	.plc.on	background	var(--t-ok)
+cards/animal-room-cards.js	7650		color-appvar	.plc.on	border-color	var(--t-ok)
+cards/animal-room-cards.js	7651		spacing	.plbar	gap	12px
+cards/animal-room-cards.js	7651		spacing	.plbar	margin-top	10px
+cards/animal-room-cards.js	7652		size	.plbar .primary	min-height	40px
+cards/animal-room-cards.js	7652		spacing	.plbar .primary	padding	6px 18px
+cards/animal-room-cards.js	7653		size	.phbtn	min-height	40px
+cards/animal-room-cards.js	7653		size	.phbtn	min-width	44px
+cards/animal-room-cards.js	7653		size	.phbtn	border-radius	10px
+cards/animal-room-cards.js	7653		color-appvar	.phbtn	border	1px solid var(--t-line)
+cards/animal-room-cards.js	7654		color-appvar	.hirow	background	color-mix(in srgb, var(--t-accent) 18%, transparent)
+cards/animal-room-cards.js	7654		size	.hirow	border-radius	8px
+cards/animal-room-cards.js	7654		color-appvar	.hirow	outline	2px solid var(--t-accent)
+cards/animal-room-cards.js	7655		color-appvar	.plreview	border	1px solid var(--t-warn)
+cards/animal-room-cards.js	7655		size	.plreview	border-radius	12px
+cards/animal-room-cards.js	7655		spacing	.plreview	padding	10px
+cards/animal-room-cards.js	7655		spacing	.plreview	margin-bottom	8px
+cards/animal-room-cards.js	7656		spacing	.plmap	gap	4px
+cards/animal-room-cards.js	7656		spacing	.plmap	margin	6px 0 4px
+cards/animal-room-cards.js	7657		color-appvar	.plcell, .plstrip	border	1px solid var(--t-line)
+cards/animal-room-cards.js	7657		size	.plcell, .plstrip	border-radius	8px
+cards/animal-room-cards.js	7657		spacing	.plcell, .plstrip	padding	4px 6px
+cards/animal-room-cards.js	7657		size	.plcell, .plstrip	min-height	44px
+cards/animal-room-cards.js	7657		color	.plcell, .plstrip	background	rgba(124,196,255,.04)
+cards/animal-room-cards.js	7657		spacing	.plcell, .plstrip	gap	2px 6px
+cards/animal-room-cards.js	7658		spacing	.plstrip	margin-top	4px
+cards/animal-room-cards.js	7659		type-size	.plcl	font-size	.72em
+cards/animal-room-cards.js	7660		spacing	.plstrip .plcl	margin-right	4px
+cards/animal-room-cards.js	7661		spacing	.plname	padding	2px 0
+cards/animal-room-cards.js	7661		size	.plname	min-height	28px
+cards/animal-room-cards.js	7661		color-appvar	.plname	color	var(--t-sky)
+cards/animal-room-cards.js	7661		type-size	.plname	font-size	.88em
+cards/animal-room-cards.js	7663		color-appvar	.plhist	border	1px solid var(--t-accent)
+cards/animal-room-cards.js	7663		size	.plhist	border-radius	12px
+cards/animal-room-cards.js	7663		spacing	.plhist	padding	8px 10px
+cards/animal-room-cards.js	7663		spacing	.plhist	margin	8px 0
+cards/animal-room-cards.js	7664		spacing	.plhh	gap	8px
+cards/animal-room-cards.js	7666		spacing	details.morenotes > summary	padding	6px 0
+cards/animal-room-cards.js	7667		type-size	details.morenotes .mnh	font-size	.85em
+cards/animal-room-cards.js	7667		color-appvar	details.morenotes .mnh	color	var(--t-soft)
+cards/animal-room-cards.js	7668		spacing	.savebar	margin-top	12px
+cards/animal-room-cards.js	7674		spacing	.mhead .edtop	margin-right	8px
+cards/animal-room-cards.js	7674		size	.mhead .edtop	min-height	40px
+cards/animal-room-cards.js	7674		spacing	.mhead .edtop	padding	6px 16px
+cards/animal-room-cards.js	7676		type-size	.erow.rhead > span	font-size	.78em
+cards/animal-room-cards.js	7678		spacing	.erow .cust	gap	6px
+cards/animal-room-cards.js	7681		size	.rx	min-height	40px
+cards/animal-room-cards.js	7681		size	.rx	border-radius	10px
+cards/animal-room-cards.js	7681		color-appvar	.rx	border	1px solid var(--t-line, var(--divider-color))
+cards/animal-room-cards.js	7682		spacing	.addrow	padding	8px
+cards/animal-room-cards.js	7682		size	.addrow	min-height	40px
+cards/animal-room-cards.js	7682		spacing	.addrow	margin-top	2px
+cards/animal-room-cards.js	7685		spacing	.days	gap	4px
+cards/animal-room-cards.js	7689		size	.day input	width	1px
+cards/animal-room-cards.js	7689		size	.day input	height	1px
+cards/animal-room-cards.js	7690		spacing	.day span	padding	8px 0
+cards/animal-room-cards.js	7690		size	.day span	border-radius	10px
+cards/animal-room-cards.js	7690		color-appvar	.day span	border	1px solid var(--t-line, var(--divider-color))
+cards/animal-room-cards.js	7690		size	.day span	min-height	44px
+cards/animal-room-cards.js	7691		color-appvar	.day input:checked + span	background	var(--t-accent)
+cards/animal-room-cards.js	7691		color-appvar	.day input:checked + span	border-color	var(--t-accent)
+cards/animal-room-cards.js	7691		color	.day input:checked + span	color	#1d1308
+cards/animal-room-cards.js	7692		color-appvar	.day input:focus-visible + span	outline	2px solid var(--t-accent)
+cards/animal-room-cards.js	7693		app-palette	:host	--t-ink	#e2f0f4
+cards/animal-room-cards.js	7693		app-palette	:host	--t-soft	#8db0bd
+cards/animal-room-cards.js	7693		app-palette	:host	--t-line	rgba(124,196,255,.16)
+cards/animal-room-cards.js	7693		app-palette	:host	--t-accent	#3fc8c0
+cards/animal-room-cards.js	7693		app-palette	:host	--t-sky	#7cc4ff
+cards/animal-room-cards.js	7693		app-palette	:host	--t-ok	#45cf9c
+cards/animal-room-cards.js	7693		app-palette	:host	--t-warn	#f2b84b
+cards/animal-room-cards.js	7693		app-palette	:host	--t-late	#ef6b6b
+cards/animal-room-cards.js	7694		color	ha-card	background	radial-gradient(70% 45% at 85% 0%, rgba(124,196,255,.14), transparent 70%), radial-gradient(60% 40% 
+cards/animal-room-cards.js	7694		color-appvar	ha-card	color	var(--t-ink)
+cards/animal-room-cards.js	7694		color	ha-card	border	1px solid #1d3b4a
+cards/animal-room-cards.js	7694		size	ha-card	border-radius	18px
+cards/animal-room-cards.js	7694		spacing	ha-card	padding	20px
+cards/animal-room-cards.js	7695		color	.title	background	linear-gradient(90deg, #8fe3dc, #7cc4ff)
+cards/animal-room-cards.js	7696		color-appvar	.big	color	var(--t-ink)
+cards/animal-room-cards.js	7697		color-appvar	.muted, .tsub, .kv span:first-child	color	var(--t-soft)
+cards/animal-room-cards.js	7699		type-size	.kv span.duebig, .rgrow span.duebig	font-size	1.1em
+cards/animal-room-cards.js	7699		color-appvar	.kv span.duebig.warnc, .rgrow span.duebig.warnc	color	var(--t-warn)
+cards/animal-room-cards.js	7699		color-appvar	.kv span.duebig.neg, .rgrow span.duebig.neg	color	var(--t-late)
+cards/animal-room-cards.js	7700		color-appvar	.sect	color	var(--t-accent)
+cards/animal-room-cards.js	7701		color	.sect2	color	#bfe6ee
+cards/animal-room-cards.js	7701		color-appvar	.sect2	border-bottom	1px solid var(--t-line)
+cards/animal-room-cards.js	7701		spacing	.sect2	padding-bottom	6px
+cards/animal-room-cards.js	7702		color	.tile	background	linear-gradient(165deg, rgba(124,196,255,.07), rgba(255,255,255,.02))
+cards/animal-room-cards.js	7702		color-appvar	.tile	border	1px solid var(--t-line)
+cards/animal-room-cards.js	7702		color-appvar	.tile	border-left	4px solid var(--t-line)
+cards/animal-room-cards.js	7702		size	.tile	border-radius	14px
+cards/animal-room-cards.js	7702		color-appvar	.tile	color	var(--t-ink)
+cards/animal-room-cards.js	7702		shadow	.tile	box-shadow	0 3px 14px rgba(0,0,0,.35)
+cards/animal-room-cards.js	7703		color	.tname	color	#f1fbfd
+cards/animal-room-cards.js	7704		color-appvar	.st-ok	border-left-color	var(--t-ok)
+cards/animal-room-cards.js	7704		color-appvar	.st-due	border-left-color	var(--t-warn)
+cards/animal-room-cards.js	7704		color-appvar	.st-late	border-left-color	var(--t-late)
+cards/animal-room-cards.js	7704		color	.st-planned	border-left-color	#4b6b7a
+cards/animal-room-cards.js	7705		color	.badge	background	rgba(124,196,255,.12)
+cards/animal-room-cards.js	7705		color	.badge	color	#bfe6ee
+cards/animal-room-cards.js	7706		color	.badge.warn	background	rgba(242,184,75,.10)
+cards/animal-room-cards.js	7706		color	.badge.warn	color	#f6c86a
+cards/animal-room-cards.js	7708		color	.badge.hab	background	rgba(63,200,192,.12)
+cards/animal-room-cards.js	7708		color	.badge.hab	color	#8fe3dc
+cards/animal-room-cards.js	7709		spacing	.habs	margin	10px 0 2px
+cards/animal-room-cards.js	7709		spacing	.habs	padding	9px 12px 10px
+cards/animal-room-cards.js	7709		size	.habs	border-radius	12px
+cards/animal-room-cards.js	7709		color	.habs	background	rgba(63,200,192,.06)
+cards/animal-room-cards.js	7709		color	.habs	border	1px solid rgba(63,200,192,.18)
+cards/animal-room-cards.js	7710		type-size	.habhd	font-size	.78em
+cards/animal-room-cards.js	7710		color-appvar	.habhd	color	var(--t-accent)
+cards/animal-room-cards.js	7710		spacing	.habhd	margin-bottom	6px
+cards/animal-room-cards.js	7711		type-size	.habl	font-size	.92em
+cards/animal-room-cards.js	7711		spacing	.habl	padding	3px 0
+cards/animal-room-cards.js	7712		color-appvar	.habl + .habl	border-top	1px solid var(--t-line)
+cards/animal-room-cards.js	7712		spacing	.habl + .habl	padding-top	6px
+cards/animal-room-cards.js	7712		spacing	.habl + .habl	margin-top	3px
+cards/animal-room-cards.js	7713		color	.habl.late	color	#8fe3dc
+cards/animal-room-cards.js	7714		spacing	.habl.sched	gap	6px 10px
+cards/animal-room-cards.js	7716		size	.habuse	min-height	44px
+cards/animal-room-cards.js	7718		color	.banner	background	rgba(242,184,75,.14)
+cards/animal-room-cards.js	7718		color-appvar	.banner	color	var(--t-warn)
+cards/animal-room-cards.js	7719		color	button.primary	background	linear-gradient(135deg, #3fc8c0, #3a9fd8)
+cards/animal-room-cards.js	7719		color	button.primary	color	#04161c
+cards/animal-room-cards.js	7719		shadow	button.primary	box-shadow	0 2px 10px rgba(0,0,0,.35)
+cards/animal-room-cards.js	7720		color	button.primary.alt	background	rgba(124,196,255,.08)
+cards/animal-room-cards.js	7720		color	button.primary.alt	color	#bfe6ee
+cards/animal-room-cards.js	7720		color	button.primary.alt	border	1px solid rgba(124,196,255,.28)
+cards/animal-room-cards.js	7721		color	.qb	background	rgba(124,196,255,.07)
+cards/animal-room-cards.js	7721		color-appvar	.qb	color	var(--t-ink)
+cards/animal-room-cards.js	7721		color-appvar	.qb	border	1px solid var(--t-line)
+cards/animal-room-cards.js	7722		color-appvar	.qb:active	background	var(--t-accent)
+cards/animal-room-cards.js	7722		color	.qb:active	color	#04161c
+cards/animal-room-cards.js	7723		color	.overlay	background	rgba(3,10,14,.7)
+cards/animal-room-cards.js	7724		color	.modal	background	linear-gradient(180deg, #11303f 0%, #0b1c26 100%)
+cards/animal-room-cards.js	7724		color-appvar	.modal	color	var(--t-ink)
+cards/animal-room-cards.js	7724		color	.modal	border	1px solid #245065
+cards/animal-room-cards.js	7724		size	.modal	border-radius	18px
+cards/animal-room-cards.js	7725		color	.mtitle	color	#bfe6ee
+cards/animal-room-cards.js	7726		color-appvar	.msub	color	var(--t-soft)
+cards/animal-room-cards.js	7727		color-appvar	.x	color	var(--t-soft)
+cards/animal-room-cards.js	7728		color	select, input, textarea, .ask textarea	background	#0a1820
+cards/animal-room-cards.js	7728		color-appvar	select, input, textarea, .ask textarea	color	var(--t-ink)
+cards/animal-room-cards.js	7728		color	select, input, textarea, .ask textarea	border	1px solid #4d7a8c
+cards/animal-room-cards.js	7730		color	.tile .tsub	color	#9dbfcc
+cards/animal-room-cards.js	7731		color-appvar	.link.danger, .del.on	color	var(--t-late)
+cards/animal-room-cards.js	7731		color-appvar	.link.danger, .del.on	border-color	var(--t-late)
+cards/animal-room-cards.js	7732		color-appvar	.del	color	var(--t-soft)
+cards/animal-room-cards.js	7733		color-appvar	.segb.on	background	var(--t-accent)
+cards/animal-room-cards.js	7733		color	.segb.on	color	#04161c
+cards/animal-room-cards.js	7733		color-appvar	.segb.on	border-color	var(--t-accent)
+cards/animal-room-cards.js	7734		color-appvar	button:focus-visible, summary:focus-visible, .mtitle:focus-visible	outline	2px solid var(--t-accent)
+cards/animal-room-cards.js	7736		color-appvar	select:focus, input:focus, textarea:focus	border-color	var(--t-accent)
+cards/animal-room-cards.js	7737		color	.kv, .logline	border-bottom-color	rgba(124,196,255,.10)
+cards/animal-room-cards.js	7738		color	button.money, .money	background	linear-gradient(135deg, rgba(63,200,192,.10), rgba(124,196,255,.05))
+cards/animal-room-cards.js	7738		color-appvar	button.money, .money	border	1px solid var(--t-line)
+cards/animal-room-cards.js	7738		color-appvar	button.money, .money	color	var(--t-ink)
+cards/animal-room-cards.js	7739		color	.money .big	color	#e9fbff
+cards/animal-room-cards.js	7740		color	.money .muted	color	#a9c8d3
+cards/animal-room-cards.js	7741		color-appvar	.pos	color	var(--t-ok)
+cards/animal-room-cards.js	7741		color-appvar	.neg	color	var(--t-late)
+cards/animal-room-cards.js	7741		color-appvar	.warnc	color	var(--t-warn)
+cards/animal-room-cards.js	7742		spacing	.insights	margin	4px 0 6px
+cards/animal-room-cards.js	7742		type-size	.insight	font-size	.92em
+cards/animal-room-cards.js	7742		spacing	.insight	padding	6px 9px
+cards/animal-room-cards.js	7742		spacing	.insight	margin	4px 0
+cards/animal-room-cards.js	7742		size	.insight	border-radius	10px
+cards/animal-room-cards.js	7742		color	.insight	background	color-mix(in srgb, var(--t-accent, #4fd1c5) 12%, transparent)
+cards/animal-room-cards.js	7743		color	.answer, .notes	background	rgba(124,196,255,.06)
+cards/animal-room-cards.js	7743		color-appvar	.answer, .notes	border	1px solid var(--t-line)
+cards/animal-room-cards.js	7744		color-appvar	.link	color	var(--t-sky)
+cards/animal-room-cards.js	7745		spacing	.seg.wrap	margin-top	8px
+cards/animal-room-cards.js	7746		spacing	.seg.wrap .segb	padding	6px 10px
+cards/animal-room-cards.js	7746		color	.seg.wrap .segb	background	rgba(124,196,255,.06)
+cards/animal-room-cards.js	7746		color-appvar	.seg.wrap .segb	color	var(--t-ink)
+cards/animal-room-cards.js	7746		color-appvar	.seg.wrap .segb	border-color	var(--t-line)
+cards/animal-room-cards.js	7747		color-appvar	.seg.wrap .segb.on	background	var(--t-accent)
+cards/animal-room-cards.js	7747		color	.seg.wrap .segb.on	color	#04161c
+cards/animal-room-cards.js	7747		color-appvar	.seg.wrap .segb.on	border-color	var(--t-accent)
+cards/animal-room-cards.js	7748		size	.wchart2	height	90px
+cards/animal-room-cards.js	7748		color	.wchart2	background	rgba(124,196,255,.05)
+cards/animal-room-cards.js	7750		type-size	.inputs .tlname	font-size	.8em
+cards/animal-room-cards.js	7750		spacing	.inputs .tlname	margin	0 0 2px 2px
+cards/animal-room-cards.js	7751		spacing	.inputs	gap	8px
+cards/animal-room-cards.js	7751		spacing	.inputs	margin	6px 0
+cards/animal-room-cards.js	7752		spacing	.suplist	gap	6px
+cards/animal-room-cards.js	7752		spacing	.suplist	margin-top	8px
+cards/animal-room-cards.js	7753		spacing	.suprow	gap	8px
+cards/animal-room-cards.js	7753		spacing	.suprow	padding	8px 10px
+cards/animal-room-cards.js	7753		color-appvar	.suprow	border	1px solid var(--t-line)
+cards/animal-room-cards.js	7753		size	.suprow	border-radius	12px
+cards/animal-room-cards.js	7753		color	.suprow	background	rgba(124,196,255,.04)
+cards/animal-room-cards.js	7755		size	.suprow .qb	min-height	40px
+cards/animal-room-cards.js	7755		size	.suprow .qb	min-width	44px
+cards/animal-room-cards.js	7755		spacing	.suprow .qb	padding	6px 10px
+cards/animal-room-cards.js	7756		color-appvar	.logedit	border-color	var(--t-accent)
+cards/animal-room-cards.js	7758		spacing	.inu	gap	6px
+cards/animal-room-cards.js	7761		spacing	.dims	gap	6px
+cards/animal-room-cards.js	7764		type-size	.modal.small	font-size	1em
+cards/animal-room-cards.js	7765		type-size	.modal.small .kv .small	font-size	.86em
+cards/animal-room-cards.js	7773		spacing	.quick.three .qb	padding	10px 8px
+cards/animal-room-cards.js	7776		spacing	.phrow	gap	8px
+cards/animal-room-cards.js	7776		spacing	.phrow	margin	6px 0
+cards/animal-room-cards.js	7777		size	.phbanner	max-height	180px
+cards/animal-room-cards.js	7777		size	.phbanner	border-radius	12px
+cards/animal-room-cards.js	7779		size	.phbanner img	max-height	180px
+cards/animal-room-cards.js	7780		size	.phbtn	min-width	36px
+cards/animal-room-cards.js	7780		size	.phbtn	min-height	36px
+cards/animal-room-cards.js	7780		color-appvar	.phbtn	border	1px solid var(--divider-color)
+cards/animal-room-cards.js	7780		size	.phbtn	border-radius	18px
+cards/animal-room-cards.js	7780		color-appvar	.phbtn	background	var(--secondary-background-color)
+cards/animal-room-cards.js	7780		color-appvar	.phbtn	color	var(--primary-text-color)
+cards/animal-room-cards.js	7780		spacing	.phbtn	padding	0 10px
+cards/animal-room-cards.js	7782		spacing	.plrw	gap	6px
+cards/animal-room-cards.js	7784		spacing	.plrw > .phthumb:not(:empty)	margin	0 0 6px 0
+cards/animal-room-cards.js	7784		size	.plrw > .phthumb:not(:empty)	width	36px
+cards/animal-room-cards.js	7784		size	.plrw > .phthumb:not(:empty)	height	36px
+cards/animal-room-cards.js	7785		size	.phthumb:not(.phbanner)	width	28px
+cards/animal-room-cards.js	7785		size	.phthumb:not(.phbanner)	height	28px
+cards/animal-room-cards.js	7785		spacing	.phthumb:not(.phbanner)	margin-right	6px
+cards/animal-room-cards.js	7787		color	.phv	color	#fff
+cards/animal-room-cards.js	7788		spacing	.phv .pvbar	gap	8px
+cards/animal-room-cards.js	7788		spacing	.phv .pvbar	padding	10px 14px
+cards/animal-room-cards.js	7789		size	.phv .pvbar button	min-width	44px
+cards/animal-room-cards.js	7789		size	.phv .pvbar button	min-height	44px
+cards/animal-room-cards.js	7789		color	.phv .pvbar button	border	1px solid rgba(255,255,255,.4)
+cards/animal-room-cards.js	7789		size	.phv .pvbar button	border-radius	22px
+cards/animal-room-cards.js	7789		color	.phv .pvbar button	color	#fff
+cards/animal-room-cards.js	7789		type-size	.phv .pvbar button	font-size	1.1em
+cards/animal-room-cards.js	7789		spacing	.phv .pvbar button	padding	0 14px
+cards/animal-room-cards.js	7790		color	.phv .pvbar button.danger	background	#b3261e
+cards/animal-room-cards.js	7790		color	.phv .pvbar button.danger	border-color	#b3261e
+cards/animal-room-cards.js	7794		spacing	details.graph	margin-top	8px
+cards/animal-room-cards.js	7795		color-appvar	details.graph > summary	color	var(--t-mute, var(--secondary-text-color))
+cards/animal-room-cards.js	7795		type-size	details.graph > summary	font-size	.9em
+cards/animal-room-cards.js	7795		spacing	details.graph > summary	padding	6px 0
+cards/animal-room-cards.js	7800		spacing	.lsname	gap	6px
+cards/animal-room-cards.js	7808		spacing	.kv.lsrow:has(.phbtn) .lsn	padding-top	calc((40px - 1.4em) / 2)
+cards/animal-room-cards.js	7809		spacing	.kv.lsrow:has(.phbtn) .lsname > .phthumb:not(:empty)	margin-top	6px
+cards/animal-room-cards.js	7810		type-size	.infob	font-size	.95em
+cards/animal-room-cards.js	7810		size	.infob	min-width	32px
+cards/animal-room-cards.js	7810		size	.infob	min-height	32px
+cards/animal-room-cards.js	7810		spacing	.infob	margin-left	4px
+cards/animal-room-cards.js	7810		color-appvar	.infob	color	var(--t-soft, var(--secondary-text-color))
+cards/animal-room-cards.js	7811		size	.lsgone	min-height	36px
+cards/animal-room-cards.js	7811		spacing	.lsgone	padding	4px 0
+cards/animal-room-cards.js	7811		spacing	.lsgone	margin-top	2px
+cards/animal-room-cards.js	7818		spacing	.kv	row-gap	2px
+cards/animal-room-cards.js	7832		spacing	.erows > .erow:not([data-row="ls"])	padding-bottom	8px
+cards/animal-room-cards.js	7832		spacing	.erows > .erow:not([data-row="ls"])	margin-bottom	8px
+cards/animal-room-cards.js	7832		color-appvar	.erows > .erow:not([data-row="ls"])	border-bottom	1px solid var(--t-line)
+cards/animal-room-cards.js	7838		size	.erow[data-row="ls"] > :nth-child(2)	max-width	calc(8ch + 26px)
+cards/animal-room-cards.js	7848		size	.segb, .day span	min-height	40px
+cards/animal-room-cards.js	7848		size	.dym button	min-height	44px
+cards/animal-room-cards.js	7851		size	.lbtns .del	min-width	40px
+cards/animal-room-cards.js	7851		size	.lbtns .del	min-height	40px
+cards/animal-room-cards.js	7852		size	.foot button, .foot .link	min-height	44px
+cards/animal-room-cards.js	7852		spacing	.foot button, .foot .link	padding-top	6px
+cards/animal-room-cards.js	7852		spacing	.foot button, .foot .link	padding-bottom	6px
+cards/animal-room-cards.js	7853		size	button[data-gear], #moneypro, #f_catchg	min-height	40px
+cards/animal-room-cards.js	7854		spacing	details > summary	padding	10px 0
+cards/animal-room-cards.js	7855		size	.mhead .x	min-width	40px
+cards/animal-room-cards.js	7855		size	.mhead .x	min-height	40px
+cards/animal-room-cards.js	7860		spacing	.mhead	row-gap	6px
+cards/animal-room-cards.js	7863		size	.mhead .x	min-width	44px
+cards/animal-room-cards.js	7863		size	.mhead .x	min-height	44px
+cards/animal-room-cards.js	7864		size	.infob	min-width	44px
+cards/animal-room-cards.js	7864		size	.infob	min-height	44px
+cards/animal-room-cards.js	7864		spacing	.infob	margin-top	-6px
+cards/animal-room-cards.js	7864		spacing	.infob	margin-bottom	-6px
+cards/animal-room-cards.js	7865		size	.rx, .lbtns .del	min-width	44px
+cards/animal-room-cards.js	7865		size	.rx, .lbtns .del	min-height	44px
+cards/animal-room-cards.js	7867		size	.phbtn::after	top	-4px
+cards/animal-room-cards.js	7867		size	.phbtn::after	right	-4px
+cards/animal-room-cards.js	7867		size	.phbtn::after	bottom	-4px
+cards/animal-room-cards.js	7867		size	.phbtn::after	left	-4px
+cards/animal-room-cards.js	7868		size	#gotanks, #clearsamples	min-height	44px
+cards/animal-room-cards.js	7870		spacing	.kv.lsrow .lscnt:has(.phbtn)	gap	4px
+cards/animal-room-cards.js	7870		size	.kv.lsrow .lscnt:has(.phbtn)	min-height	40px
+cards/animal-room-cards.js	7875		size	.wcax.r	right	2px
+cards/animal-room-cards.js	7875		color-appvar	.wcax.r	color	var(--t-warn)
+cards/animal-room-cards.js	7876		spacing	.wkey	gap	2px 12px
+cards/animal-room-cards.js	7876		spacing	.wkey	margin	4px 0 2px
+cards/animal-room-cards.js	7876		color-appvar	.wkey	color	var(--t-soft)
+cards/animal-room-cards.js	7877		spacing	.wkey span	gap	5px
+cards/animal-room-cards.js	7878		size	.wkey i	width	16px
+cards/animal-room-cards.js	7878		color-appvar	.wkey i	border-top	2px solid var(--t-accent)
+cards/animal-room-cards.js	7879		color-appvar	.wkey i.wk2	border-top	2px dashed var(--t-warn)
+cards/animal-room-cards.js	7879		color	.wkey i.wk3	border-top	2px dashed var(--t-sky, #7cc4ff)
+cards/animal-room-cards.js	7880		type-size	.wkey i.wk4	font-size	.8em
+cards/animal-room-cards.js	7881		spacing	.wovrow	margin-top	8px
+cards/animal-room-cards.js	7881		spacing	.wovrow .seg	margin-top	4px
+cards/animal-room-cards.js	7882		size	.wcax	left	2px
+cards/animal-room-cards.js	7882		type-size	.wcax	font-size	.7em
+cards/animal-room-cards.js	7882		spacing	.wcax	padding	0 3px
+cards/animal-room-cards.js	7882		size	.wcax	border-radius	4px
+cards/animal-room-cards.js	7882		color	.wcax	background	rgba(11,28,38,.7)
+cards/animal-room-cards.js	7882		color-appvar	.wcax	color	var(--t-soft)
+cards/animal-room-cards.js	7885		color-appvar	0%	box-shadow	0 0 0 3px var(--t-accent)
+cards/animal-room-cards.js	7886		color-appvar	.logedit.hiflash	outline	2px solid var(--t-accent)
+cards/animal-room-cards.js	7889		type-size	.spchip	font-size	.8em
+cards/animal-room-cards.js	7889		spacing	.spchip	margin	-4px 0 -4px
+cards/animal-room-cards.js	7889		size	.spchip	min-height	44px
+cards/animal-room-cards.js	7889		color-appvar	.spchip	color	var(--t-accent)
+cards/animal-room-cards.js	7890		spacing	.spchip > span	padding	4px 11px
+cards/animal-room-cards.js	7890		size	.spchip > span	border-radius	999px
+cards/animal-room-cards.js	7890		color-appvar	.spchip > span	border	1px solid var(--t-line)
+cards/animal-room-cards.js	7890		color	.spchip > span	background	rgba(63,200,192,.10)
+cards/animal-room-cards.js	7891		color-appvar	.spchip.spsug	color	var(--t-sky)
+cards/animal-room-cards.js	7893		color-appvar	.spchip[aria-expanded="true"] > span	border-color	var(--t-accent)
+cards/animal-room-cards.js	7894		color-appvar	.spcard	border	1px solid var(--t-accent)
+cards/animal-room-cards.js	7894		size	.spcard	border-radius	12px
+cards/animal-room-cards.js	7894		spacing	.spcard	padding	10px 12px
+cards/animal-room-cards.js	7894		spacing	.spcard	margin	10px 0
+cards/animal-room-cards.js	7894		color	.spcard	background	linear-gradient(180deg, rgba(63,200,192,.07), transparent 70%)
+cards/animal-room-cards.js	7896		spacing	.spnote	margin	8px 0 6px
+cards/animal-room-cards.js	7897		spacing	.spgrid	margin	4px 0 8px
+cards/animal-room-cards.js	7898		color-appvar	.spbox	border	1px solid var(--t-line)
+cards/animal-room-cards.js	7898		size	.spbox	border-radius	12px
+cards/animal-room-cards.js	7898		spacing	.spbox	padding	8px 12px
+cards/animal-room-cards.js	7898		spacing	.spbox	margin	10px 0 4px
+cards/animal-room-cards.js	7898		color	.spbox	background	rgba(124,196,255,.04)
+cards/animal-room-cards.js	7899		type-size	.sphead	font-size	.85em
+cards/animal-room-cards.js	7899		color-appvar	.sphead	color	var(--t-soft)
+cards/animal-room-cards.js	7899		spacing	.sphead	margin-bottom	4px
+cards/animal-room-cards.js	7900		spacing	.sptip	gap	8px
+cards/animal-room-cards.js	7900		spacing	.sptip	padding	2px 0
+cards/animal-room-cards.js	7901		color-appvar	.sptip + .sptip	border-top	1px solid var(--t-line)
+cards/animal-room-cards.js	7902		color-appvar	.sptip .rx	color	var(--t-soft)
+cards/animal-room-cards.js	7903		color-appvar	.spoff	color	var(--t-soft)
+cards/animal-room-cards.js	7904		size	.spbtn	min-height	44px
+cards/animal-room-cards.js	7905		spacing	.sprow	gap	6px 10px
+cards/animal-room-cards.js	7905		spacing	.sprow	padding	6px 0
+cards/animal-room-cards.js	7905		color-appvar	.sprow	border-top	1px solid var(--t-line)
+cards/animal-room-cards.js	7906		spacing	.spacts	gap	6px
+cards/animal-room-cards.js	7907		size	.spacts .qb.small, .spacts .primary.small	min-height	40px
+cards/animal-room-cards.js	7907		spacing	.spacts .qb.small, .spacts .primary.small	padding	6px 12px
+cards/animal-room-cards.js	7908		spacing	#spyesall	margin	6px 0 2px
+cards/animal-room-cards.js	7908		size	#spyesall	min-height	40px
+cards/animal-room-cards.js	7909		spacing	.erow[data-row="ls"] > .spline	gap	4px 10px
+cards/animal-room-cards.js	7909		spacing	.erow[data-row="ls"] > .spline	margin-top	-2px
+cards/animal-room-cards.js	7911		size	.spline .link.small	min-height	44px
+cards/animal-room-cards.js	7911		spacing	.spline .link.small	padding	0 2px
+cards/animal-room-cards.js	7912		color-appvar	.sppick	border	1px solid var(--t-accent)
+cards/animal-room-cards.js	7912		size	.sppick	border-radius	12px
+cards/animal-room-cards.js	7912		spacing	.sppick	padding	8px
+cards/animal-room-cards.js	7912		spacing	.sppick	margin	2px 0 6px
+cards/animal-room-cards.js	7913		spacing	.sppick .spres	gap	4px
+cards/animal-room-cards.js	7913		spacing	.sppick .spres	margin	6px 0
+cards/animal-room-cards.js	7914		spacing	.spopt	padding	8px 10px
+cards/animal-room-cards.js	7914		size	.spopt	min-height	44px
+cards/animal-room-cards.js	7914		size	.spopt	border-radius	10px
+cards/animal-room-cards.js	7914		color-appvar	.spopt	border	1px solid var(--t-line)
+cards/animal-room-cards.js	7914		color	.spopt	background	rgba(124,196,255,.05)
+cards/animal-room-cards.js	7914		color-appvar	.spopt	color	var(--t-ink)
+cards/animal-room-cards.js	7915		color-appvar	.spopt.on	border-color	var(--t-accent)
+cards/animal-room-cards.js	7915		color	.spopt.on	background	rgba(63,200,192,.14)
+cards/animal-room-cards.js	7916		color-appvar	.spsec	border	1px solid var(--t-line)
+cards/animal-room-cards.js	7916		size	.spsec	border-radius	12px
+cards/animal-room-cards.js	7916		spacing	.spsec	padding	8px 12px
+cards/animal-room-cards.js	7916		color	.spsec	background	rgba(63,200,192,.05)
+cards/animal-room-cards.js	7917		spacing	.sptg	gap	2px 10px
+cards/animal-room-cards.js	7917		spacing	.sptg	padding	6px 0
+cards/animal-room-cards.js	7917		color-appvar	.sptg	border-bottom	1px solid var(--t-line)
+cards/animal-room-cards.js	7918		color-appvar	.sptg .sptk	color	var(--t-soft)
+cards/animal-room-cards.js	7919		color-appvar	.sptg b	color	var(--t-accent)
+cards/animal-room-cards.js	7920		spacing	.spconf	margin	6px 0 2px
+cards/animal-room-cards.js	7921		spacing	.spuse	margin-top	8px
+cards/animal-room-cards.js	7921		size	.spuse	min-height	44px
+cards/animal-room-cards.js	7921		spacing	.spuse	padding	0 18px
+cards/animal-room-cards.js	7923		color	.pgcard	background	linear-gradient(180deg, rgba(69,207,156,.09), transparent 70%)
+cards/animal-room-cards.js	7923		color-appvar	.pgcard	border-color	var(--t-ok)
+cards/animal-room-cards.js	7924		spacing	.pgchips	gap	6px
+cards/animal-room-cards.js	7924		spacing	.pgchips	margin	8px 0 2px
+cards/animal-room-cards.js	7925		spacing	.pgc	padding	3px 10px
+cards/animal-room-cards.js	7925		size	.pgc	border-radius	999px
+cards/animal-room-cards.js	7925		color-appvar	.pgc	border	1px solid var(--t-line)
+cards/animal-room-cards.js	7925		color	.pgc	background	rgba(69,207,156,.10)
+cards/animal-room-cards.js	7925		type-size	.pgc	font-size	.8em
+cards/animal-room-cards.js	7926		spacing	.plhist .pgcard	margin	10px 0 2px
+cards/animal-room-cards.js	7927		spacing	.pgkeep	margin	2px 0 2px
+cards/animal-room-cards.js	7928		spacing	.pgline	gap	4px 10px
+cards/animal-room-cards.js	7928		spacing	.pgline	margin	2px 0 4px
+cards/animal-room-cards.js	7930		size	.pgline .link.small	min-height	44px
+cards/animal-room-cards.js	7930		spacing	.pgline .link.small	padding	0 2px
+cards/animal-room-cards.js	7931		spacing	.pglight	gap	6px 12px
+cards/animal-room-cards.js	7931		spacing	.pglight	margin	2px 0 8px
+cards/animal-room-cards.js	7932		color-appvar	.pglight .pgll	color	var(--t-soft)
+cards/animal-room-cards.js	7932		type-size	.pglight .pgll	font-size	.9em
+cards/animal-room-cards.js	7934		spacing	.actlist	gap	6px
+cards/animal-room-cards.js	7934		spacing	.actlist	margin	8px 0
+cards/animal-room-cards.js	7935		spacing	.actrow	gap	12px
+cards/animal-room-cards.js	7935		size	.actrow	min-height	48px
+cards/animal-room-cards.js	7935		spacing	.actrow	padding	8px 12px
+cards/animal-room-cards.js	7935		color-appvar	.actrow	border	1px solid var(--t-line)
+cards/animal-room-cards.js	7935		size	.actrow	border-radius	12px
+cards/animal-room-cards.js	7936		color-appvar	.actrow.on	border-color	var(--t-accent)
+cards/animal-room-cards.js	7936		color	.actrow.on	background	rgba(95,224,208,.08)
+cards/animal-room-cards.js	7938		size	.actbox	width	22px
+cards/animal-room-cards.js	7938		size	.actbox	height	22px
+cards/animal-room-cards.js	7938		size	.actbox	border-radius	6px
+cards/animal-room-cards.js	7938		color-appvar	.actbox	border	2px solid var(--t-soft)
+cards/animal-room-cards.js	7939		color-appvar	.actrow.on .actbox	background	var(--t-accent)
+cards/animal-room-cards.js	7939		color-appvar	.actrow.on .actbox	border-color	var(--t-accent)
+cards/animal-room-cards.js	7939		color	.actrow.on .actbox	color	#04161c
+cards/animal-room-cards.js	7941		spacing	.lbtns2	gap	8px
+cards/animal-room-cards.js	7941		spacing	.lbtns2	margin-top	12px
+cards/animal-room-cards.js	7941		size	.lbtns2 > button	min-height	48px
+cards/animal-room-cards.js	7942		spacing	.pausedacts	gap	8px
+cards/animal-room-cards.js	7943		size	.ptag	min-height	22px
+cards/animal-room-cards.js	7943		spacing	.ptag	padding	0 8px
+cards/animal-room-cards.js	7943		size	.ptag	border-radius	11px
+cards/animal-room-cards.js	7943		color	.ptag	background	rgba(242,177,76,.15)
+cards/animal-room-cards.js	7943		color	.ptag	color	var(--t-warn, #f2b14c)
+cards/animal-room-cards.js	7943		type-size	.ptag	font-size	.8em
+cards/animal-room-cards.js	7999		spacing	.onbw	padding	22px 16px 18px
+cards/animal-room-cards.js	7999		color	.onbw	background	radial-gradient(120% 90% at 50% 0%, rgba(63,200,192,.14), transparent 70%)
+cards/animal-room-cards.js	8000		type-size	.onbw .big	font-size	1.45em
+cards/animal-room-cards.js	8001		spacing	.onbw .onblead	margin	8px auto 16px
+cards/animal-room-cards.js	8002		spacing	.onbw .onbtime	margin-top	6px
+cards/animal-room-cards.js	8003		spacing	.onbw .onbor	gap	10px
+cards/animal-room-cards.js	8003		spacing	.onbw .onbor	margin	16px 0 10px
+cards/animal-room-cards.js	8003		color-appvar	.onbw .onbor	color	var(--t-soft)
+cards/animal-room-cards.js	8003		type-size	.onbw .onbor	font-size	.85em
+cards/animal-room-cards.js	8004		color-appvar	.onbw .onbor::before, .onbw .onbor::after	border-top	1px solid var(--t-line)
+cards/animal-room-cards.js	8005		spacing	.onbw .onblinks	gap	2px
+cards/animal-room-cards.js	8005		spacing	.onbw .onblinks	margin-top	12px
+cards/animal-room-cards.js	8006		size	.onbw .onblinks .link	min-height	44px
+cards/animal-room-cards.js	8007		size	.onbmodal	max-width	460px
+cards/animal-room-cards.js	8008		spacing	.onbstep	gap	8px
+cards/animal-room-cards.js	8008		spacing	.onbstep	margin	-2px 0 12px
+cards/animal-room-cards.js	8008		color-appvar	.onbstep	color	var(--t-soft)
+cards/animal-room-cards.js	8008		type-size	.onbstep	font-size	.85em
+cards/animal-room-cards.js	8009		spacing	.onbdots	gap	5px
+cards/animal-room-cards.js	8010		size	.onbdots i	width	22px
+cards/animal-room-cards.js	8010		size	.onbdots i	height	4px
+cards/animal-room-cards.js	8010		size	.onbdots i	border-radius	2px
+cards/animal-room-cards.js	8010		color-appvar	.onbdots i	background	var(--t-line)
+cards/animal-room-cards.js	8011		color-appvar	.onbdots i.on	background	var(--t-accent)
+cards/animal-room-cards.js	8012		type-size	.onbq	font-size	1.15em
+cards/animal-room-cards.js	8012		spacing	.onbq	margin	2px 0 4px
+cards/animal-room-cards.js	8013		spacing	.onbhint	margin-bottom	10px
+cards/animal-room-cards.js	8014		spacing	.onbchips	gap	8px
+cards/animal-room-cards.js	8014		spacing	.onbchips	margin	8px 0 4px
+cards/animal-room-cards.js	8017		spacing	.onbchip	padding	10px 12px
+cards/animal-room-cards.js	8017		size	.onbchip	min-height	52px
+cards/animal-room-cards.js	8017		size	.onbchip	border-radius	12px
+cards/animal-room-cards.js	8017		color	.onbchip	border	1px solid rgba(124,196,255,.22)
+cards/animal-room-cards.js	8017		color	.onbchip	background	rgba(124,196,255,.06)
+cards/animal-room-cards.js	8017		color-appvar	.onbchip	color	var(--t-ink)
+cards/animal-room-cards.js	8018		size	.onbchips.sizes .onbchip	min-height	44px
+cards/animal-room-cards.js	8018		spacing	.onbchips.sizes .onbchip	padding	8px 4px
+cards/animal-room-cards.js	8020		type-size	.onbchip span	font-size	.78em
+cards/animal-room-cards.js	8020		color-appvar	.onbchip span	color	var(--t-soft)
+cards/animal-room-cards.js	8020		spacing	.onbchip span	margin-top	2px
+cards/animal-room-cards.js	8021		color-appvar	.onbchip.on	border-color	var(--t-accent)
+cards/animal-room-cards.js	8021		color	.onbchip.on	background	rgba(63,200,192,.16)
+cards/animal-room-cards.js	8021		color-appvar	.onbchip.on	box-shadow	inset 0 0 0 1px var(--t-accent)
+cards/animal-room-cards.js	8022		color-appvar	.onbchip.on span	color	var(--t-ink)
+cards/animal-room-cards.js	8023		spacing	.onbspres	gap	4px
+cards/animal-room-cards.js	8023		spacing	.onbspres	margin-top	6px
+cards/animal-room-cards.js	8024		size	.onbspr	min-height	44px
+cards/animal-room-cards.js	8024		spacing	.onbspr	padding	8px 12px
+cards/animal-room-cards.js	8024		size	.onbspr	border-radius	10px
+cards/animal-room-cards.js	8024		color	.onbspr	border	1px solid rgba(124,196,255,.18)
+cards/animal-room-cards.js	8024		color	.onbspr	background	rgba(124,196,255,.05)
+cards/animal-room-cards.js	8024		color-appvar	.onbspr	color	var(--t-ink)
+cards/animal-room-cards.js	8025		color-appvar	.onbspr span	color	var(--t-soft)
+cards/animal-room-cards.js	8025		type-size	.onbspr span	font-size	.8em
+cards/animal-room-cards.js	8026		spacing	.onbtags	gap	6px
+cards/animal-room-cards.js	8026		spacing	.onbtags	margin	8px 0 4px
+cards/animal-room-cards.js	8027		size	.onbtag	min-height	36px
+cards/animal-room-cards.js	8027		spacing	.onbtag	padding	6px 10px
+cards/animal-room-cards.js	8027		size	.onbtag	border-radius	18px
+cards/animal-room-cards.js	8027		color-appvar	.onbtag	border	1px solid var(--t-accent)
+cards/animal-room-cards.js	8027		color	.onbtag	background	rgba(63,200,192,.14)
+cards/animal-room-cards.js	8027		color-appvar	.onbtag	color	var(--t-ink)
+cards/animal-room-cards.js	8028		spacing	.onbsize	gap	8px
+cards/animal-room-cards.js	8028		spacing	.onbsize	margin-top	8px
+cards/animal-room-cards.js	8031		spacing	.onbnav	gap	8px
+cards/animal-room-cards.js	8031		spacing	.onbnav	margin-top	16px
+cards/animal-room-cards.js	8033		size	.onbnav button	min-height	44px
+cards/animal-room-cards.js	8034		spacing	.onbnav .link	padding	0 6px
+cards/animal-room-cards.js	8035		size	.onbnav .primary	min-width	96px
+cards/animal-room-cards.js	8038		size	.onbdone .onbcheck	width	52px
+cards/animal-room-cards.js	8038		size	.onbdone .onbcheck	height	52px
+cards/animal-room-cards.js	8038		spacing	.onbdone .onbcheck	margin	2px auto 8px
+cards/animal-room-cards.js	8038		type-size	.onbdone .onbcheck	font-size	1.5em
+cards/animal-room-cards.js	8038		color	.onbdone .onbcheck	background	rgba(69,207,156,.16)
+cards/animal-room-cards.js	8038		color-appvar	.onbdone .onbcheck	color	var(--t-ok)
+cards/animal-room-cards.js	8039		spacing	.onbsum	margin	12px 0 4px
+cards/animal-room-cards.js	8039		color-appvar	.onbsum	border	1px solid var(--t-line)
+cards/animal-room-cards.js	8039		size	.onbsum	border-radius	12px
+cards/animal-room-cards.js	8039		spacing	.onbsum	padding	4px 12px
+cards/animal-room-cards.js	8040		spacing	.onbsum .kv	padding	8px 0
+cards/animal-room-cards.js	8041		color-appvar	.onbsum .kv + .kv	border-top	1px solid var(--t-line)
+cards/animal-room-cards.js	8043		spacing	.onbsample	gap	8px 12px
+cards/animal-room-cards.js	8043		color	.onbsample	background	rgba(124,196,255,.1)
+cards/animal-room-cards.js	8043		color-appvar	.onbsample	color	var(--t-ink)
+cards/animal-room-cards.js	8043		color	.onbsample	border	1px solid rgba(124,196,255,.28)
+cards/animal-room-cards.js	8044		color-appvar	.onbsample b	color	var(--t-sky)
+cards/animal-room-cards.js	8045		size	#removesample, #keepsample	min-height	44px
+cards/animal-room-cards.js	8046		spacing	.onbsure	gap	12px
+cards/animal-room-cards.js	8047		spacing	.onbsample	margin-bottom	10px
+cards/animal-room-cards.js	8048		color	.badge.onbbadge	background	rgba(124,196,255,.16)
+cards/animal-room-cards.js	8048		color-appvar	.badge.onbbadge	color	var(--t-sky)
+cards/animal-room-cards.js	8049		spacing	.onbempty	gap	6px 10px
+cards/animal-room-cards.js	8049		spacing	.onbempty	padding	8px 0 4px
+cards/animal-room-cards.js	8050		color-appvar	.onbempty > span	color	var(--t-soft)
+cards/animal-room-cards.js	8050		type-size	.onbempty > span	font-size	.9em
+cards/animal-room-cards.js	8051		size	.onbempty button	min-height	40px
+cards/animal-room-cards.js	8052		size	.coachring	border-radius	12px
+cards/animal-room-cards.js	8052		color	.coachring	box-shadow	0 0 0 3px var(--t-accent), 0 0 0 9999px rgba(2,10,14,.62)
+cards/animal-room-cards.js	8053		color	.coachdim	background	rgba(2,10,14,.62)
+cards/animal-room-cards.js	8054		size	.coachbub	left	12px
+cards/animal-room-cards.js	8054		size	.coachbub	right	12px
+cards/animal-room-cards.js	8054		size	.coachbub	max-width	420px
+cards/animal-room-cards.js	8054		spacing	.coachbub	padding	14px 14px 10px
+cards/animal-room-cards.js	8054		size	.coachbub	border-radius	14px
+cards/animal-room-cards.js	8054		color	.coachbub	background	#0f2a36
+cards/animal-room-cards.js	8054		color	.coachbub	border	1px solid rgba(124,196,255,.3)
+cards/animal-room-cards.js	8054		color-appvar	.coachbub	color	var(--t-ink)
+cards/animal-room-cards.js	8054		shadow	.coachbub	box-shadow	0 10px 30px rgba(0,0,0,.45)
+cards/animal-room-cards.js	8055		type-size	.coachbub .coachstep	font-size	.8em
+cards/animal-room-cards.js	8055		color-appvar	.coachbub .coachstep	color	var(--t-soft)
+cards/animal-room-cards.js	8056		type-size	.coachbub .coachtitle	font-size	1.05em
+cards/animal-room-cards.js	8056		spacing	.coachbub .coachtitle	margin	2px 0 4px
+cards/animal-room-cards.js	8058		spacing	.coachbub .onbnav	margin-top	10px
+cards/animal-room-cards.js	8060		spacing	.head.onbfresh	margin-bottom	10px
+cards/animal-room-cards.js	8061		spacing	.onbpickh	margin	10px 0 2px
+cards/animal-room-cards.js	8062		spacing	.onbpicks	gap	6px
+cards/animal-room-cards.js	8062		spacing	.onbpicks	margin	4px 0 10px
+cards/animal-room-cards.js	8063		size	.onbpick	min-height	40px
+cards/animal-room-cards.js	8063		spacing	.onbpick	padding	6px 12px
+cards/animal-room-cards.js	8063		size	.onbpick	border-radius	20px
+cards/animal-room-cards.js	8063		color	.onbpick	border	1px solid rgba(124,196,255,.28)
+cards/animal-room-cards.js	8063		color	.onbpick	background	rgba(124,196,255,.07)
+cards/animal-room-cards.js	8063		color-appvar	.onbpick	color	var(--t-ink)
+cards/animal-room-cards.js	8063		type-size	.onbpick	font-size	.92em
+cards/animal-room-cards.js	8064		color-appvar	.onbpick span	color	var(--t-accent)
+cards/animal-room-cards.js	8065		spacing	.onbls	gap	6px
+cards/animal-room-cards.js	8065		spacing	.onbls	margin	6px 0 6px
+cards/animal-room-cards.js	8066		spacing	.onblsr	gap	8px
+cards/animal-room-cards.js	8066		spacing	.onblsr	padding	4px 4px 4px 12px
+cards/animal-room-cards.js	8066		size	.onblsr	border-radius	12px
+cards/animal-room-cards.js	8066		color-appvar	.onblsr	border	1px solid var(--t-accent)
+cards/animal-room-cards.js	8066		color	.onblsr	background	rgba(63,200,192,.1)
+cards/animal-room-cards.js	8069		size	.onblsx	min-width	40px
+cards/animal-room-cards.js	8069		size	.onblsx	min-height	40px
+cards/animal-room-cards.js	8069		color-appvar	.onblsx	color	var(--t-soft)
+cards/animal-room-cards.js	8069		size	.onblsx	border-radius	10px
+cards/animal-room-cards.js	8071		type-size	.onbdone .onbkick	font-size	.85em
+cards/animal-room-cards.js	8071		color-appvar	.onbdone .onbkick	color	var(--t-accent)
+cards/animal-room-cards.js	8071		spacing	.onbdone .onbkick	margin-bottom	2px
+cards/animal-room-cards.js	8072		size	.onbcele	height	130px
+cards/animal-room-cards.js	8073		size	.onbcele i	bottom	10px
+cards/animal-room-cards.js	8073		size	.onbcele i	width	9px
+cards/animal-room-cards.js	8073		size	.onbcele i	height	9px
+cards/animal-room-cards.js	8073		color	.onbcele i	border	1.5px solid rgba(124,196,255,.75)
+cards/animal-room-cards.js	8073		color	.onbcele i	background	rgba(124,196,255,.12)
+cards/animal-room-cards.js	8074		size	.onbcele i:nth-child(2)	width	6px
+cards/animal-room-cards.js	8074		size	.onbcele i:nth-child(2)	height	6px
+cards/animal-room-cards.js	8075		size	.onbcele i:nth-child(3)	width	12px
+cards/animal-room-cards.js	8075		size	.onbcele i:nth-child(3)	height	12px
+cards/animal-room-cards.js	8075		size	.onbcele i:nth-child(4)	width	7px
+cards/animal-room-cards.js	8075		size	.onbcele i:nth-child(4)	height	7px
+cards/animal-room-cards.js	8076		size	.onbcele i:nth-child(6)	width	11px
+cards/animal-room-cards.js	8076		size	.onbcele i:nth-child(6)	height	11px
+cards/animal-room-cards.js	8077		size	.onbcele i:nth-child(7)	width	6px
+cards/animal-room-cards.js	8077		size	.onbcele i:nth-child(7)	height	6px
+cards/animal-room-cards.js	8079		color	.onbdone.first .onbcheck	box-shadow	0 0 0 0 rgba(69,207,156,.35)
+cards/animal-room-cards.js	8084		spacing	.coachceleb	margin	-2px 0 8px
+cards/animal-room-cards.js	8084		spacing	.coachceleb	padding	6px 10px
+cards/animal-room-cards.js	8084		size	.coachceleb	border-radius	10px
+cards/animal-room-cards.js	8084		color	.coachceleb	background	rgba(69,207,156,.14)
+cards/animal-room-cards.js	8084		color	.coachceleb	border	1px solid rgba(69,207,156,.35)
+cards/animal-room-cards.js	8084		type-size	.coachceleb	font-size	.9em
+cards/animal-room-cards.js	8085		size	.onbceleb	left	12px
+cards/animal-room-cards.js	8085		size	.onbceleb	right	12px
+cards/animal-room-cards.js	8085		size	.onbceleb	top	calc(14px + env(safe-area-inset-top, 0px))
+cards/animal-room-cards.js	8085		size	.onbceleb	max-width	420px
+cards/animal-room-cards.js	8085		spacing	.onbceleb	gap	12px
+cards/animal-room-cards.js	8085		spacing	.onbceleb	padding	12px 14px
+cards/animal-room-cards.js	8085		size	.onbceleb	border-radius	16px
+cards/animal-room-cards.js	8085		color	.onbceleb	border	1px solid rgba(69,207,156,.45)
+cards/animal-room-cards.js	8085		color	.onbceleb	background	linear-gradient(135deg, #10343a, #0f2a36)
+cards/animal-room-cards.js	8085		color-appvar	.onbceleb	color	var(--t-ink)
+cards/animal-room-cards.js	8085		shadow	.onbceleb	box-shadow	0 12px 30px rgba(0,0,0,.45)
+cards/animal-room-cards.js	8086		type-size	.onbcelei	font-size	1.6em
+cards/animal-room-cards.js	8087		spacing	.onbcelet	gap	2px
+cards/animal-room-cards.js	8088		type-size	.onbcelet span	font-size	.88em
+cards/animal-room-cards.js	8088		color-appvar	.onbcelet span	color	var(--t-soft)
+cards/animal-room-cards.js	8098		spacing	style=	margin-top	8px
+cards/animal-room-cards.js	8098		spacing	style=	margin	6px 0 12px
+cards/animal-room-cards.js	8160		spacing	style=	margin-top	16px
+cards/animal-room-cards.js	8172		spacing	style=	margin-top	14px
+cards/animal-room-cards.js	8426		size	.suprow .supnew	min-height	48px
+cards/animal-room-cards.js	8427		color-appvar	.supfc	color	var(--t-soft)
+cards/animal-room-cards.js	8428		spacing	.supchip	padding	1px 8px
+cards/animal-room-cards.js	8428		size	.supchip	border-radius	999px
+cards/animal-room-cards.js	8428		color	.supchip	background	rgba(242,184,75,.16)
+cards/animal-room-cards.js	8428		color-appvar	.supchip	color	var(--t-warn)
+cards/animal-room-cards.js	8431		spacing	.sxlab	margin	10px 0 4px
+cards/animal-room-cards.js	8432		spacing	.sxchips	gap	6px
+cards/animal-room-cards.js	8432		spacing	.sxchips	margin	4px 0
+cards/animal-room-cards.js	8433		size	.sxchip	min-width	48px
+cards/animal-room-cards.js	8433		size	.sxchip	min-height	48px
+cards/animal-room-cards.js	8433		spacing	.sxchip	padding	6px 10px
+cards/animal-room-cards.js	8433		size	.sxchip	border-radius	999px
+cards/animal-room-cards.js	8433		color-appvar	.sxchip	border	1px solid var(--t-line, var(--divider-color))
+cards/animal-room-cards.js	8433		color-appvar	.sxchip	color	var(--t-ink, var(--primary-text-color))
+cards/animal-room-cards.js	8434		color	.sxchip[aria-pressed="true"]	background	var(--a-acc, var(--t-accent, #3fc8c0))
+cards/animal-room-cards.js	8434		color	.sxchip[aria-pressed="true"]	color	var(--a-ac, #06222a)
+cards/animal-room-cards.js	8435		spacing	.sxrow	gap	8px
+cards/animal-room-cards.js	8435		spacing	.sxrow	padding	8px 0
+cards/animal-room-cards.js	8435		color-appvar	.sxrow	border-bottom	1px solid var(--t-line, var(--divider-color))
+cards/animal-room-cards.js	8437		spacing	.sxbtns	gap	6px
+cards/animal-room-cards.js	8438		size	.sxbtns button, .sxrow > button.primary	min-height	48px
+cards/animal-room-cards.js	8439		spacing	.sxcheck	gap	10px
+cards/animal-room-cards.js	8439		size	.sxcheck	min-height	48px
+cards/animal-room-cards.js	8439		spacing	.sxcheck	padding	4px 0
+cards/animal-room-cards.js	8440		size	.sxbox	width	26px
+cards/animal-room-cards.js	8440		size	.sxbox	height	26px
+cards/animal-room-cards.js	8440		size	.sxbox	border-radius	6px
+cards/animal-room-cards.js	8440		color-appvar	.sxbox	border	2px solid var(--t-accent, var(--primary-color))
+cards/animal-room-cards.js	8442		color	.shoprow.got .sxbox	background	var(--a-acc, var(--t-accent, #3fc8c0))
+cards/animal-room-cards.js	8442		color	.shoprow.got .sxbox	color	var(--a-ac, #06222a)
+cards/animal-room-cards.js	8444		size	.shopadd button	min-height	48px
+cards/animal-room-cards.js	8447		spacing	.fitentry	gap	12px
+cards/animal-room-cards.js	8447		spacing	.fitentry	margin	12px 0 2px
+cards/animal-room-cards.js	8447		spacing	.fitentry	padding	10px 14px
+cards/animal-room-cards.js	8447		size	.fitentry	min-height	56px
+cards/animal-room-cards.js	8447		size	.fitentry	border-radius	14px
+cards/animal-room-cards.js	8447		color-appvar	.fitentry	border	1px solid var(--t-line)
+cards/animal-room-cards.js	8447		color	.fitentry	background	linear-gradient(135deg, rgba(63,200,192,.12), rgba(124,196,255,.05) 70%)
+cards/animal-room-cards.js	8447		color-appvar	.fitentry	color	var(--t-ink)
+cards/animal-room-cards.js	8448		type-size	.fitentry .fiti	font-size	1.5em
+cards/animal-room-cards.js	8449		color-appvar	.fitentry b	color	var(--t-accent)
+cards/animal-room-cards.js	8451		color-appvar	.fitentry .fitgo	color	var(--t-soft)
+cards/animal-room-cards.js	8451		type-size	.fitentry .fitgo	font-size	1.2em
+cards/animal-room-cards.js	8452		spacing	.fitm .fitfor	margin	-2px 0 10px
+cards/animal-room-cards.js	8454		spacing	.fitres	gap	6px
+cards/animal-room-cards.js	8454		spacing	.fitres	margin	8px 0 4px
+cards/animal-room-cards.js	8455		spacing	.fitres .spopt	gap	8px
+cards/animal-room-cards.js	8456		color-appvar	.fitres .spopt i	color	var(--t-soft)
+cards/animal-room-cards.js	8456		type-size	.fitres .spopt i	font-size	.85em
+cards/animal-room-cards.js	8457		spacing	.fitpick	gap	10px
+cards/animal-room-cards.js	8457		spacing	.fitpick	padding	10px 12px
+cards/animal-room-cards.js	8457		size	.fitpick	border-radius	14px
+cards/animal-room-cards.js	8457		color-appvar	.fitpick	border	1px solid var(--t-accent)
+cards/animal-room-cards.js	8457		color	.fitpick	background	linear-gradient(180deg, rgba(63,200,192,.10), transparent 80%)
+cards/animal-room-cards.js	8459		type-size	.fitpick .fitpn b	font-size	1.08em
+cards/animal-room-cards.js	8460		spacing	.fitpick .fitfacts	gap	4px 6px
+cards/animal-room-cards.js	8460		spacing	.fitpick .fitfacts	margin-top	6px
+cards/animal-room-cards.js	8461		type-size	.fitpick .fitfact	font-size	.78em
+cards/animal-room-cards.js	8461		spacing	.fitpick .fitfact	padding	2px 8px
+cards/animal-room-cards.js	8461		size	.fitpick .fitfact	border-radius	999px
+cards/animal-room-cards.js	8461		color-appvar	.fitpick .fitfact	border	1px solid var(--t-line)
+cards/animal-room-cards.js	8461		color-appvar	.fitpick .fitfact	color	var(--t-soft)
+cards/animal-room-cards.js	8462		size	.fitpick .link	min-height	44px
+cards/animal-room-cards.js	8463		spacing	.fitcnt	gap	10px
+cards/animal-room-cards.js	8463		spacing	.fitcnt	margin	12px 0 4px
+cards/animal-room-cards.js	8464		color-appvar	.fitcnt label	color	var(--t-soft)
+cards/animal-room-cards.js	8465		color-appvar	.fitcnt .fitstep	border	1px solid var(--t-line)
+cards/animal-room-cards.js	8465		size	.fitcnt .fitstep	border-radius	12px
+cards/animal-room-cards.js	8466		size	.fitcnt .fitstep button	width	44px
+cards/animal-room-cards.js	8466		size	.fitcnt .fitstep button	min-height	44px
+cards/animal-room-cards.js	8466		color	.fitcnt .fitstep button	background	rgba(124,196,255,.06)
+cards/animal-room-cards.js	8466		color-appvar	.fitcnt .fitstep button	color	var(--t-ink)
+cards/animal-room-cards.js	8466		type-size	.fitcnt .fitstep button	font-size	1.2em
+cards/animal-room-cards.js	8467		size	.fitcnt .fitstep input	min-height	44px
+cards/animal-room-cards.js	8467		color-appvar	.fitcnt .fitstep input	border-left	1px solid var(--t-line)
+cards/animal-room-cards.js	8467		color-appvar	.fitcnt .fitstep input	border-right	1px solid var(--t-line)
+cards/animal-room-cards.js	8468		size	.fitv	border-radius	16px
+cards/animal-room-cards.js	8468		spacing	.fitv	padding	14px 14px 12px
+cards/animal-room-cards.js	8468		spacing	.fitv	margin	14px 0 8px
+cards/animal-room-cards.js	8468		color-appvar	.fitv	border	1px solid var(--t-line)
+cards/animal-room-cards.js	8469		color	.fitv.fit-good	border-color	rgba(69,207,156,.55)
+cards/animal-room-cards.js	8469		color	.fitv.fit-good	background	linear-gradient(160deg, rgba(69,207,156,.20), rgba(69,207,156,.03) 65%)
+cards/animal-room-cards.js	8470		color	.fitv.fit-know	border-color	rgba(242,184,75,.55)
+cards/animal-room-cards.js	8470		color	.fitv.fit-know	background	linear-gradient(160deg, rgba(242,184,75,.18), rgba(242,184,75,.03) 65%)
+cards/animal-room-cards.js	8471		color	.fitv.fit-bad	border-color	rgba(239,107,107,.6)
+cards/animal-room-cards.js	8471		color	.fitv.fit-bad	background	linear-gradient(160deg, rgba(239,107,107,.20), rgba(239,107,107,.03) 65%)
+cards/animal-room-cards.js	8472		spacing	.fitv .fitvh	gap	12px
+cards/animal-room-cards.js	8473		type-size	.fitv .fitvi	font-size	2em
+cards/animal-room-cards.js	8474		type-size	.fitv .fitvt	font-size	1.25em
+cards/animal-room-cards.js	8475		color-appvar	.fit-good .fitvt	color	var(--t-ok)
+cards/animal-room-cards.js	8475		color-appvar	.fit-know .fitvt	color	var(--t-warn)
+cards/animal-room-cards.js	8475		color-appvar	.fit-bad .fitvt	color	var(--t-late)
+cards/animal-room-cards.js	8476		spacing	.fitv .fitpills	gap	6px
+cards/animal-room-cards.js	8476		spacing	.fitv .fitpills	margin-top	10px
+cards/animal-room-cards.js	8477		type-size	.fitpill	font-size	.78em
+cards/animal-room-cards.js	8477		spacing	.fitpill	padding	3px 10px
+cards/animal-room-cards.js	8477		size	.fitpill	border-radius	999px
+cards/animal-room-cards.js	8477		color-appvar	.fitpill	border	1px solid var(--t-line)
+cards/animal-room-cards.js	8478		color-appvar	.fitpill.fit-bad	color	var(--t-late)
+cards/animal-room-cards.js	8478		color	.fitpill.fit-bad	border-color	rgba(239,107,107,.5)
+cards/animal-room-cards.js	8478		color-appvar	.fitpill.fit-know	color	var(--t-warn)
+cards/animal-room-cards.js	8478		color	.fitpill.fit-know	border-color	rgba(242,184,75,.5)
+cards/animal-room-cards.js	8478		color-appvar	.fitpill.fit-good	color	var(--t-ok)
+cards/animal-room-cards.js	8478		color	.fitpill.fit-good	border-color	rgba(69,207,156,.5)
+cards/animal-room-cards.js	8479		spacing	.fitgrp	margin	12px 0 4px
+cards/animal-room-cards.js	8480		spacing	.fitgrp .sphead	gap	6px
+cards/animal-room-cards.js	8481		color-appvar	.fitgrp.fit-bad .sphead	color	var(--t-late)
+cards/animal-room-cards.js	8481		color-appvar	.fitgrp.fit-know .sphead	color	var(--t-warn)
+cards/animal-room-cards.js	8481		color-appvar	.fitgrp.fit-good .sphead	color	var(--t-ok)
+cards/animal-room-cards.js	8482		spacing	.fitln	padding	8px 10px 8px 12px
+cards/animal-room-cards.js	8482		spacing	.fitln	margin	4px 0
+cards/animal-room-cards.js	8482		size	.fitln	border-radius	12px
+cards/animal-room-cards.js	8482		color	.fitln	background	rgba(124,196,255,.04)
+cards/animal-room-cards.js	8482		color-appvar	.fitln	border-left	3px solid var(--t-line)
+cards/animal-room-cards.js	8483		color-appvar	.fitgrp.fit-bad .fitln	border-left-color	var(--t-late)
+cards/animal-room-cards.js	8483		color-appvar	.fitgrp.fit-know .fitln	border-left-color	var(--t-warn)
+cards/animal-room-cards.js	8483		color-appvar	.fitgrp.fit-good .fitln	border-left-color	var(--t-ok)
+cards/animal-room-cards.js	8484		spacing	.fitwater	margin	12px 0 4px
+cards/animal-room-cards.js	8484		color-appvar	.fitwater	border	1px solid var(--t-line)
+cards/animal-room-cards.js	8484		size	.fitwater	border-radius	14px
+cards/animal-room-cards.js	8484		spacing	.fitwater	padding	6px 12px
+cards/animal-room-cards.js	8485		spacing	.fitwr	gap	2px 10px
+cards/animal-room-cards.js	8485		spacing	.fitwr	padding	8px 0
+cards/animal-room-cards.js	8486		color-appvar	.fitwr + .fitwr	border-top	1px solid var(--t-line)
+cards/animal-room-cards.js	8487		color-appvar	.fitwr .fitwk	color	var(--t-soft)
+cards/animal-room-cards.js	8488		color-appvar	.fitwr .fitwv	color	var(--t-accent)
+cards/animal-room-cards.js	8489		color-appvar	.fitwr .fitwv.none	color	var(--t-late)
+cards/animal-room-cards.js	8490		type-size	.fitwr .fitws	font-size	.82em
+cards/animal-room-cards.js	8490		color-appvar	.fitwr .fitws	color	var(--t-soft)
+cards/animal-room-cards.js	8491		color-appvar	.fitwr .fitws .neg	color	var(--t-late)
+cards/animal-room-cards.js	8492		size	.fitbar	height	8px
+cards/animal-room-cards.js	8492		size	.fitbar	border-radius	999px
+cards/animal-room-cards.js	8492		color	.fitbar	background	rgba(124,196,255,.10)
+cards/animal-room-cards.js	8492		spacing	.fitbar	margin	4px 0 2px
+cards/animal-room-cards.js	8493		size	.fitbar > span	border-radius	999px
+cards/animal-room-cards.js	8494		color	.fitbar .own	background	rgba(124,196,255,.28)
+cards/animal-room-cards.js	8495		color-appvar	.fitbar .win	background	var(--t-accent)
+cards/animal-room-cards.js	8496		size	.fitbar .tgt	top	-3px
+cards/animal-room-cards.js	8496		size	.fitbar .tgt	bottom	-3px
+cards/animal-room-cards.js	8496		color-appvar	.fitbar .tgt	border	2px solid var(--t-ink)
+cards/animal-room-cards.js	8496		size	.fitbar .tgt	border-radius	6px
+cards/animal-room-cards.js	8497		spacing	.fitall	margin	14px 0 4px
+cards/animal-room-cards.js	8498		size	.fitallb	min-height	48px
+cards/animal-room-cards.js	8499		size	#fitall.link	min-height	44px
+cards/animal-room-cards.js	8500		spacing	.fitrank	gap	6px
+cards/animal-room-cards.js	8500		spacing	.fitrank	margin-top	8px
+cards/animal-room-cards.js	8501		spacing	.fitrk	gap	10px
+cards/animal-room-cards.js	8501		spacing	.fitrk	padding	10px 12px
+cards/animal-room-cards.js	8501		size	.fitrk	min-height	52px
+cards/animal-room-cards.js	8501		size	.fitrk	border-radius	12px
+cards/animal-room-cards.js	8501		color-appvar	.fitrk	border	1px solid var(--t-line)
+cards/animal-room-cards.js	8501		color	.fitrk	background	rgba(124,196,255,.04)
+cards/animal-room-cards.js	8501		color-appvar	.fitrk	color	var(--t-ink)
+cards/animal-room-cards.js	8502		color-appvar	.fitrk.on	border-color	var(--t-accent)
+cards/animal-room-cards.js	8502		color	.fitrk.on	background	rgba(63,200,192,.10)
+cards/animal-room-cards.js	8503		type-size	.fitrk .fitrn	font-size	.85em
+cards/animal-room-cards.js	8503		color	.fitrk .fitrn	background	rgba(124,196,255,.12)
+cards/animal-room-cards.js	8504		color	.fitrk.fit-good .fitrn	background	rgba(69,207,156,.25)
+cards/animal-room-cards.js	8504		color-appvar	.fitrk.fit-good .fitrn	color	var(--t-ok)
+cards/animal-room-cards.js	8504		color	.fitrk.fit-know .fitrn	background	rgba(242,184,75,.22)
+cards/animal-room-cards.js	8504		color-appvar	.fitrk.fit-know .fitrn	color	var(--t-warn)
+cards/animal-room-cards.js	8504		color	.fitrk.fit-bad .fitrn	background	rgba(239,107,107,.22)
+cards/animal-room-cards.js	8504		color-appvar	.fitrk.fit-bad .fitrn	color	var(--t-late)
+cards/animal-room-cards.js	8507		spacing	.fitin	gap	0 10px
+cards/animal-room-cards.js	8507		spacing	.fitin	margin	8px 0 2px
+cards/animal-room-cards.js	8507		spacing	.fitin	padding	4px 6px 4px 12px
+cards/animal-room-cards.js	8507		size	.fitin	border-radius	12px
+cards/animal-room-cards.js	8507		color-appvar	.fitin	border	1px solid var(--t-line)
+cards/animal-room-cards.js	8508		color	.fitin.fit-good	border-color	rgba(69,207,156,.5)
+cards/animal-room-cards.js	8508		color	.fitin.fit-good	background	rgba(69,207,156,.08)
+cards/animal-room-cards.js	8508		color	.fitin.fit-know	border-color	rgba(242,184,75,.5)
+cards/animal-room-cards.js	8508		color	.fitin.fit-know	background	rgba(242,184,75,.08)
+cards/animal-room-cards.js	8508		color	.fitin.fit-bad	border-color	rgba(239,107,107,.55)
+cards/animal-room-cards.js	8508		color	.fitin.fit-bad	background	rgba(239,107,107,.08)
+cards/animal-room-cards.js	8510		size	.fitin .link	min-height	44px
+cards/animal-room-cards.js	8510		spacing	.fitin .link	padding	0 8px
+cards/animal-room-cards.js	8511		spacing	.fitnote	margin-top	12px
+cards/animal-room-cards.js	8963		size	<style>.suprow .qb.rgdone	min-height	48px
+cards/animal-room-cards.js	8963		size	<style>.suprow .qb.rgdone	min-width	48px
+cards/animal-room-cards.js	8972		size	style=	min-height	48px
+cards/animal-room-cards.js	8972		spacing	style=	margin-bottom	8px
+cards/animal-room-cards.js	8989		size	style=	min-height	48px
+cards/animal-room-cards.js	8989		size	style=	min-width	48px
+cards/animal-room-cards.js	8988		spacing	style=	margin-top	12px
+app/www/app.js	2835		spacing	style=	margin-top	6px
+app/www/app.js	2837		spacing	style=	margin-top	6px
+app/www/app.js	2975		spacing	style=	margin	10px 0
+app/www/app.js	2983		spacing	style=	margin	10px 0 0
+app/www/appupdate.js	94		size	.au button	min-height	48px
+app/www/appupdate.js	94		size	.au button	min-width	48px
+app/www/appupdate.js	94		size	.au button	border-radius	12px
+app/www/appupdate.js	94		spacing	.au button	padding	0 16px
+app/www/appupdate.js	95		color-appvar	.au .au_go	background	var(--au-accent)
+app/www/appupdate.js	95		color-appvar	.au .au_go	color	var(--au-on)
+app/www/appupdate.js	95		color-appvar	.au .au_no	color	var(--au-fg)
+app/www/appupdate.js	95		color-appvar	.au .au_no	border	1px solid var(--au-muted)
+app/www/appupdate.js	96		size	.au_ban	left	12px
+app/www/appupdate.js	96		size	.au_ban	right	12px
+app/www/appupdate.js	96		size	.au_ban	bottom	calc(12px + var(--navh,0px) + env(safe-area-inset-bottom,0px))
+app/www/appupdate.js	96		color-appvar	.au_ban	background	var(--au-card)
+app/www/appupdate.js	96		size	.au_ban	border-radius	14px
+app/www/appupdate.js	96		shadow	.au_ban	box-shadow	0 6px 24px rgba(0,0,0,.35)
+app/www/appupdate.js	96		spacing	.au_ban	gap	8px
+app/www/appupdate.js	96		spacing	.au_ban	padding	8px 8px 8px 14px
+app/www/appupdate.js	98		color-appvar	.au_full	background	var(--au-bg)
+app/www/appupdate.js	98		spacing	.au_full	gap	14px
+app/www/appupdate.js	98		spacing	.au_full	padding	24px
+app/www/appupdate.js	98		spacing	.au_full	padding-top	calc(24px + env(safe-area-inset-top,0px))
+app/www/appupdate.js	99		type-size	.au_full h2,.au_box h2	font-size	1.35em
+app/www/appupdate.js	99		color-appvar	.au_full p	color	var(--au-muted)
+app/www/appupdate.js	99		size	.au_full button	max-width	420px
+app/www/appupdate.js	100		spacing	.au_dim	padding	20px
+app/www/appupdate.js	101		color-appvar	.au_box	background	var(--au-card)
+app/www/appupdate.js	101		size	.au_box	border-radius	16px
+app/www/appupdate.js	101		spacing	.au_box	padding	20px
+app/www/appupdate.js	101		size	.au_box	max-width	420px
+app/www/appupdate.js	101		spacing	.au_box	gap	12px
+app/www/appupdate.js	102		spacing	.au_box ul	gap	6px
+app/www/appupdate.js	102		color-appvar	.au .au_msg	color	var(--au-fg)
+app/www/appupdate.js	102		spacing	.au_box h3	margin	6px 0 0
+app/www/appupdate.js	102		type-size	.au_box h3	font-size	1em
+app/www/appupdate.js	102		color-appvar	.au_box h3	color	var(--au-muted)
+app/www/arrival.js	372		spacing	.arrs	gap	10px
+app/www/arrival.js	372		spacing	.arrs	margin	12px 0
+app/www/arrival.js	373		color-appvar	.arr	border	1px solid var(--t-line)
+app/www/arrival.js	373		size	.arr	border-radius	14px
+app/www/arrival.js	373		spacing	.arr	padding	12px 14px
+app/www/arrival.js	373		color	.arr	background	var(--a-s1, rgba(124,196,255,.05))
+app/www/arrival.js	373		spacing	.arr	gap	6px
+app/www/arrival.js	374		type-size	.arr .arrt	font-size	1.02em
+app/www/arrival.js	374		color-appvar	.arr .arrt	color	var(--a-tx, var(--t-ink))
+app/www/arrival.js	375		spacing	.arr .arrh	gap	2px
+app/www/arrival.js	376		spacing	.arr .arrbtns	gap	8px
+app/www/arrival.js	376		spacing	.arr .arrbtns	margin-top	4px
+app/www/arrival.js	377		size	.arr .arrbtns > button, .arr .arrtest, .arr .arrdis	min-height	48px
+app/www/arrival.js	379		spacing	.arr .arrlist	gap	4px
+app/www/arrival.js	381		spacing	.arr .arrst	gap	12px
+app/www/arrival.js	381		size	.arr .arrst	min-height	56px
+app/www/arrival.js	381		spacing	.arr .arrst	padding	10px 8px
+app/www/arrival.js	381		size	.arr .arrst	border-radius	10px
+app/www/arrival.js	381		color-appvar	.arr .arrst	color	var(--a-tx, var(--t-ink))
+app/www/arrival.js	382		color	.arr .arrst:active	background	rgba(124,196,255,.10)
+app/www/arrival.js	383		color	.arr .arrst:focus-visible, .arrfin .arrdone:focus-visible	outline	2px solid var(--t-accent, #0b8f84)
+app/www/arrival.js	384		size	.arr .arrbox	width	26px
+app/www/arrival.js	384		size	.arr .arrbox	height	26px
+app/www/arrival.js	384		spacing	.arr .arrbox	margin-top	1px
+app/www/arrival.js	384		size	.arr .arrbox	border-radius	7px
+app/www/arrival.js	384		color	.arr .arrbox	border	2px solid var(--t-soft, #7a8b90)
+app/www/arrival.js	385		color	.arr .arrst[aria-checked="true"] .arrbox	background	var(--t-accent, #0b8f84)
+app/www/arrival.js	385		color	.arr .arrst[aria-checked="true"] .arrbox	border-color	var(--t-accent, #0b8f84)
+app/www/arrival.js	386		size	.arr .arrst[aria-checked="true"] .arrbox::after	left	7px
+app/www/arrival.js	386		size	.arr .arrst[aria-checked="true"] .arrbox::after	top	2px
+app/www/arrival.js	386		size	.arr .arrst[aria-checked="true"] .arrbox::after	width	6px
+app/www/arrival.js	386		size	.arr .arrst[aria-checked="true"] .arrbox::after	height	12px
+app/www/arrival.js	386		color	.arr .arrst[aria-checked="true"] .arrbox::after	border	solid #fff
+app/www/arrival.js	388		spacing	.arr .arrl	gap	2px
+app/www/arrival.js	390		color	.arr .arrdue	color	var(--t-accent, #0b8f84)
+app/www/arrival.js	391		color	.arr .arrwhen	color	var(--a-mu, var(--t-soft, #9fb3b8))
+app/www/arrival.js	392		spacing	.arr .arrtest	margin-left	46px
+app/www/arrival.js	396		spacing	.arrfin .arrdone	gap	2px
+app/www/arrival.js	396		size	.arrfin .arrdone	min-height	48px
+app/www/arrival.js	396		spacing	.arrfin .arrdone	padding	10px 14px
+app/www/arrival.js	396		color-appvar	.arrfin .arrdone	color	var(--a-tx, var(--t-ink))
+app/www/arrival.js	398		spacing	.arrfin .arrlist	padding	0 8px 8px
+app/www/away.js	295		color	#awayov	background	#0a181e
+app/www/away.js	295		color	#awayov	color	#e8eef0
+app/www/away.js	295		font	#awayov	font	16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif
+app/www/away.js	296		spacing	#awayov .awbar	gap	8px
+app/www/away.js	296		spacing	#awayov .awbar	padding	calc(var(--it, env(safe-area-inset-top, 0px)) + 8px) 8px 8px 16px
+app/www/away.js	296		color	#awayov .awbar	background	#0a181e
+app/www/away.js	296		color	#awayov .awbar	border-bottom	1px solid #2c4a53
+app/www/away.js	297		type-size	#awayov h1	font-size	20px
+app/www/away.js	297		color	#awayov h1	color	#e8eef0
+app/www/away.js	297		size	#awayov .awx	width	48px
+app/www/away.js	297		size	#awayov .awx	min-width	48px
+app/www/away.js	297		size	#awayov .awx	min-height	48px
+app/www/away.js	297		color	#awayov .awx	color	#e8eef0
+app/www/away.js	297		type-size	#awayov .awx	font-size	22px
+app/www/away.js	297		size	#awayov .awx	border-radius	24px
+app/www/away.js	298		size	#awayov .awwrap	max-width	720px
+app/www/away.js	298		spacing	#awayov .awwrap	padding	8px 16px max(calc(var(--ib, env(safe-area-inset-bottom, 0px)) + 40px), calc(var(--arc-overlay-bottom
+app/www/away.js	299		color	#awayov .awcard	background	#10232a
+app/www/away.js	299		color	#awayov .awcard	border	1px solid #2c4a53
+app/www/away.js	299		size	#awayov .awcard	border-radius	14px
+app/www/away.js	299		spacing	#awayov .awcard	padding	14px
+app/www/away.js	299		spacing	#awayov .awcard	margin	12px 0
+app/www/away.js	299		type-size	#awayov h2	font-size	17px
+app/www/away.js	299		spacing	#awayov h2	margin	0 0 8px
+app/www/away.js	299		color	#awayov h2	color	#e8eef0
+app/www/away.js	300		color	#awayov .awhint	color	#a3bbc1
+app/www/away.js	300		type-size	#awayov .awhint	font-size	14px
+app/www/away.js	300		spacing	#awayov .awhint	margin	4px 0 8px
+app/www/away.js	300		type-size	#awayov label	font-size	14px
+app/www/away.js	300		color	#awayov label	color	#a3bbc1
+app/www/away.js	300		spacing	#awayov label	margin	6px 0
+app/www/away.js	301		size	#awayov input	min-height	48px
+app/www/away.js	301		spacing	#awayov input	margin-top	4px
+app/www/away.js	301		spacing	#awayov input	padding	10px 12px
+app/www/away.js	301		color	#awayov input	border	1px solid #2c4a53
+app/www/away.js	301		size	#awayov input	border-radius	10px
+app/www/away.js	301		color	#awayov input	background	#0a181e
+app/www/away.js	301		color	#awayov input	color	#e8eef0
+app/www/away.js	302		spacing	#awayov .awrow	gap	10px
+app/www/away.js	303		spacing	#awayov .awchips	gap	8px
+app/www/away.js	303		spacing	#awayov .awchips	margin-top	4px
+app/www/away.js	303		size	#awayov .awchip	min-height	48px
+app/www/away.js	303		size	#awayov .awchip	min-width	48px
+app/www/away.js	303		spacing	#awayov .awchip	padding	8px 14px
+app/www/away.js	303		size	#awayov .awchip	border-radius	24px
+app/www/away.js	303		color	#awayov .awchip	border	1px solid #2c4a53
+app/www/away.js	303		color	#awayov .awchip	background	#0a181e
+app/www/away.js	303		color	#awayov .awchip	color	#e8eef0
+app/www/away.js	304		color	#awayov .awchip[aria-pressed="true"]	background	#5fe0d0
+app/www/away.js	304		color	#awayov .awchip[aria-pressed="true"]	border-color	#5fe0d0
+app/www/away.js	304		color	#awayov .awchip[aria-pressed="true"]	color	#03272b
+app/www/away.js	305		size	#awayov .awbtn	min-height	48px
+app/www/away.js	305		spacing	#awayov .awbtn	padding	10px 16px
+app/www/away.js	305		size	#awayov .awbtn	border-radius	12px
+app/www/away.js	305		color	#awayov .awbtn	border	1px solid #2c4a53
+app/www/away.js	305		color	#awayov .awbtn	background	#10232a
+app/www/away.js	305		color	#awayov .awbtn	color	#e8eef0
+app/www/away.js	306		color	#awayov .awbtn.p	background	#5fe0d0
+app/www/away.js	306		color	#awayov .awbtn.p	border-color	#5fe0d0
+app/www/away.js	306		color	#awayov .awbtn.p	color	#03272b
+app/www/away.js	306		color	#awayov .awbtn.d	color	#ffb4a8
+app/www/away.js	306		spacing	#awayov .awacts	gap	10px
+app/www/away.js	306		spacing	#awayov .awacts	margin-top	10px
+app/www/away.js	307		spacing	#awayov .awtrip	gap	4px
+app/www/away.js	307		spacing	#awayov .awtrip	padding	10px 0
+app/www/away.js	307		color	#awayov .awtrip	border-top	1px solid #2c4a53
+app/www/away.js	307		color	#awayov .awsub	color	#a3bbc1
+app/www/away.js	307		type-size	#awayov .awsub	font-size	14px
+app/www/away.js	308		color	#awayov .awnow	color	#5fe0d0
+app/www/away.js	308		color	#awayov :focus-visible	outline	2px solid #5fe0d0
+app/www/away.js	459		color-appvar	.awy	border	1px solid var(--t-line)
+app/www/away.js	459		size	.awy	border-radius	14px
+app/www/away.js	459		spacing	.awy	padding	12px 14px
+app/www/away.js	459		spacing	.awy	margin	4px 16px 12px
+app/www/away.js	459		color	.awy	background	var(--a-s1, rgba(124,196,255,.05))
+app/www/away.js	459		spacing	.awy	gap	6px
+app/www/away.js	460		type-size	.awy .awyt	font-size	1.02em
+app/www/away.js	460		color-appvar	.awy .awyt	color	var(--a-tx, var(--t-ink))
+app/www/away.js	461		spacing	.awy .awybtns	gap	8px
+app/www/away.js	461		spacing	.awy .awybtns	margin-top	4px
+app/www/away.js	462		size	.awy .awybtns > button	min-height	48px
+app/www/away.js	463		spacing	.awy .awyl	margin	2px 0 0
+app/www/away.js	463		spacing	.awy .awyl	padding-left	20px
+app/www/away.js	464		spacing	.awy.awysoon	padding	0 2px
+app/www/away.js	465		size	.awy.awysoon button	min-height	48px
+app/www/breeding.js	244		spacing	.brlist	gap	8px
+app/www/breeding.js	246		spacing	.brrow > summary, .tpanel details.brrow > summary	gap	4px
+app/www/breeding.js	246		size	.brrow > summary, .tpanel details.brrow > summary	min-height	48px
+app/www/breeding.js	246		spacing	.brrow > summary, .tpanel details.brrow > summary	padding	12px 14px
+app/www/breeding.js	248		size	.brrow > summary::after	right	14px
+app/www/breeding.js	248		size	.brrow > summary::after	top	12px
+app/www/breeding.js	248		color-appvar	.brrow > summary::after	color	var(--t-soft)
+app/www/breeding.js	251		spacing	.brrow > :not(summary)	margin-left	14px
+app/www/breeding.js	251		spacing	.brrow > :not(summary)	margin-right	14px
+app/www/breeding.js	252		spacing	.brrow > :last-child	margin-bottom	12px
+app/www/breeding.js	253		spacing	.brn	gap	2px
+app/www/breeding.js	253		spacing	.brn	padding-right	22px
+app/www/breeding.js	254		type-size	.brhd	font-size	.95em
+app/www/breeding.js	255		spacing	.brstats	gap	6px
+app/www/breeding.js	255		spacing	.brstats	margin-bottom	8px
+app/www/breeding.js	256		spacing	.brst	gap	4px
+app/www/breeding.js	256		spacing	.brst	padding	6px 10px
+app/www/breeding.js	256		size	.brst	border-radius	12px
+app/www/breeding.js	256		color-appvar	.brst	border	1px solid var(--t-line)
+app/www/breeding.js	256		type-size	.brst	font-size	.9em
+app/www/breeding.js	258		spacing	.brabout	margin-bottom	8px
+app/www/breeding.js	259		size	.tpanel .brchart, .brchart	border-radius	8px
+app/www/breeding.js	260		spacing	.brchartw	margin-top	4px
+app/www/breeding.js	261		spacing	.bracts	gap	8px
+app/www/breeding.js	261		spacing	.bracts	margin-top	10px
+app/www/breeding.js	262		size	.bracts .brb	min-height	48px
+app/www/breeding.js	262		spacing	.bracts .brb	gap	6px
+app/www/breeding.js	263		spacing	.brm .brbody	gap	8px
+app/www/breeding.js	263		spacing	.brm .brbody	padding-bottom	24px
+app/www/breeding.js	264		spacing	.brm .brh3	margin	16px 0 4px
+app/www/breeding.js	264		type-size	.brm .brh3	font-size	1.05em
+app/www/breeding.js	264		color-appvar	.brm .brh3	color	var(--a-tx, var(--t-ink))
+app/www/breeding.js	265		spacing	.brm .brl	gap	6px
+app/www/breeding.js	266		spacing	.brm .britem	gap	12px
+app/www/breeding.js	266		size	.brm .britem	min-height	56px
+app/www/breeding.js	266		spacing	.brm .britem	padding	10px 14px
+app/www/breeding.js	266		size	.brm .britem	border-radius	14px
+app/www/breeding.js	266		color-appvar	.brm .britem	border	1px solid var(--t-line)
+app/www/breeding.js	266		color	.brm .britem	background	var(--a-s1, rgba(124,196,255,.05))
+app/www/breeding.js	266		color-appvar	.brm .britem	color	var(--a-tx, var(--t-ink))
+app/www/breeding.js	268		color-appvar	.brm .brgo	color	var(--t-soft)
+app/www/breeding.js	268		type-size	.brm .brgo	font-size	1.2em
+app/www/breeding.js	269		spacing	.brm .brtot	gap	2px
+app/www/breeding.js	269		spacing	.brm .brtot	padding	4px 2px 8px
+app/www/breeding.js	270		type-size	.brm .brtot b	font-size	1.4em
+app/www/breeding.js	271		size	.brm .brpro	min-height	48px
+app/www/breeding.js	272		spacing	.brm .brempty	padding	4px 2px
+app/www/cycling.js	224		color-appvar	.cyc	border	1px solid var(--t-line)
+app/www/cycling.js	224		size	.cyc	border-radius	14px
+app/www/cycling.js	224		spacing	.cyc	padding	12px 14px
+app/www/cycling.js	224		spacing	.cyc	margin	12px 0
+app/www/cycling.js	224		color	.cyc	background	var(--a-s1, rgba(124,196,255,.05))
+app/www/cycling.js	224		spacing	.cyc	gap	6px
+app/www/cycling.js	225		type-size	.cyc .cyct	font-size	1.02em
+app/www/cycling.js	225		color-appvar	.cyc .cyct	color	var(--a-tx, var(--t-ink))
+app/www/cycling.js	226		spacing	.cyc .cych	gap	2px
+app/www/cycling.js	227		spacing	.cyc .cycsteps	margin	4px 0
+app/www/cycling.js	227		spacing	.cyc .cycsteps	gap	6px
+app/www/cycling.js	228		spacing	.cyc .cycst	gap	4px
+app/www/cycling.js	228		type-size	.cyc .cycst	font-size	.88em
+app/www/cycling.js	228		color	.cyc .cycst	color	var(--a-mu, var(--t-soft, #9fb3b8))
+app/www/cycling.js	229		color	.cyc .cycst.on	border-color	var(--t-accent, #0b8f84)
+app/www/cycling.js	229		color-appvar	.cyc .cycst.on	color	var(--a-tx, var(--t-ink))
+app/www/cycling.js	230		color-appvar	.cyc .cycst.done	color	var(--a-tx, var(--t-ink))
+app/www/cycling.js	231		size	.cyc .cycdot	width	30px
+app/www/cycling.js	231		size	.cyc .cycdot	height	30px
+app/www/cycling.js	231		size	.cyc .cycdot	border-radius	15px
+app/www/cycling.js	231		type-size	.cyc .cycdot	font-size	.9em
+app/www/cycling.js	232		color	.cyc .cycst.done .cycdot, .cyc .cycst.on .cycdot	background	var(--t-accent, #0b8f84)
+app/www/cycling.js	232		color	.cyc .cycst.done .cycdot, .cyc .cycst.on .cycdot	border-color	var(--t-accent, #0b8f84)
+app/www/cycling.js	232		color	.cyc .cycst.done .cycdot, .cyc .cycst.on .cycdot	color	#fff
+app/www/cycling.js	233		color	.cyc .cyclooks b	color	var(--t-accent, #0b8f84)
+app/www/cycling.js	234		spacing	.cyc .cycbtns	gap	8px
+app/www/cycling.js	234		spacing	.cyc .cycbtns	margin-top	4px
+app/www/cycling.js	235		size	.cyc .cycbtns > button	min-height	48px
+app/www/cycling.js	236		spacing	.cyc .cycbtns > .link	padding-left	8px
+app/www/cycling.js	236		spacing	.cyc .cycbtns > .link	padding-right	8px
+app/www/cycling.js	237		size	.cyc .sr	width	1px
+app/www/cycling.js	237		size	.cyc .sr	height	1px
+app/www/guide.js	285		spacing	.sgdm .sgdbody	gap	8px
+app/www/guide.js	285		spacing	.sgdm .sgdbody	padding-bottom	24px
+app/www/guide.js	286		spacing	.sgdm .sgdh	margin	16px 0 4px
+app/www/guide.js	286		type-size	.sgdm .sgdh	font-size	1.05em
+app/www/guide.js	286		color-appvar	.sgdm .sgdh	color	var(--a-tx, var(--t-ink))
+app/www/guide.js	287		spacing	.sgdm .sgdsearch	gap	6px
+app/www/guide.js	288		size	.sgdm .sgdq	min-height	48px
+app/www/guide.js	289		spacing	.sgdm .sgdlist	gap	6px
+app/www/guide.js	290		spacing	.sgdm .sgdit	gap	12px
+app/www/guide.js	290		size	.sgdm .sgdit	min-height	56px
+app/www/guide.js	290		spacing	.sgdm .sgdit	padding	10px 14px
+app/www/guide.js	290		size	.sgdm .sgdit	border-radius	14px
+app/www/guide.js	290		color-appvar	.sgdm .sgdit	border	1px solid var(--t-line)
+app/www/guide.js	290		color	.sgdm .sgdit	background	var(--a-s1, rgba(124,196,255,.05))
+app/www/guide.js	290		color-appvar	.sgdm .sgdit	color	var(--a-tx, var(--t-ink))
+app/www/guide.js	291		spacing	.sgdm .sgdn	gap	2px
+app/www/guide.js	293		color-appvar	.sgdm .sgdgo	color	var(--t-soft)
+app/www/guide.js	293		type-size	.sgdm .sgdgo	font-size	1.2em
+app/www/guide.js	294		spacing	.sgdm .sgdchips	gap	8px
+app/www/guide.js	295		size	.sgdm .sgdchip	min-height	48px
+app/www/guide.js	295		spacing	.sgdm .sgdchip	padding	8px 14px
+app/www/guide.js	295		size	.sgdm .sgdchip	border-radius	24px
+app/www/guide.js	295		color-appvar	.sgdm .sgdchip	border	1px solid var(--t-line)
+app/www/guide.js	295		color-appvar	.sgdm .sgdchip	background	var(--a-s1, transparent)
+app/www/guide.js	295		color-appvar	.sgdm .sgdchip	color	var(--a-tx, var(--t-ink))
+app/www/guide.js	296		color	.sgdm .sgdchip[aria-pressed="true"]	background	var(--a-acc, rgba(95,224,208,.16))
+app/www/guide.js	296		color-appvar	.sgdm .sgdchip[aria-pressed="true"]	border-color	var(--t-accent)
+app/www/guide.js	297		spacing	.sgdm .sgdacts	gap	8px
+app/www/guide.js	297		spacing	.sgdm .sgdacts	margin-top	8px
+app/www/guide.js	298		size	.sgdm .sgdacts > button, .sgdm .sgdmore, .sgdm .sgdset	min-height	48px
+app/www/guide.js	299		spacing	.sgdm .sgdempty	padding	4px 2px
+app/www/guide.js	300		spacing	.sgdm .sgdct	margin-top	8px
+app/www/guide.js	301		spacing	.sgdm .sgdct th, .sgdm .sgdct td	padding	10px 6px
+app/www/guide.js	301		color-appvar	.sgdm .sgdct th, .sgdm .sgdct td	border-bottom	1px solid var(--t-line)
+app/www/guide.js	302		color-appvar	.sgdm .sgdct thead th	color	var(--t-accent)
+app/www/guide.js	303		color-appvar	.sgdm .sgdct tbody th	color	var(--t-soft)
+app/www/guide.js	304		color-appvar	.sgdm .sgdct tr.dif td	color	var(--a-tx, var(--t-ink))
+app/www/guide.js	305		color	.sgdm .sgdct tr.dif th, .sgdm .sgdct tr.dif td	background	rgba(242,177,76,.10)
+app/www/guide.js	306		type-size	.sgdm .sgddif	font-size	.85em
+app/www/guide.js	306		color-appvar	.sgdm .sgddif	color	var(--a-warn, var(--t-warn))
+app/www/guide.js	307		color-appvar	.sgdm .sgdct tr.sgdov td	color	var(--t-soft)
+app/www/guide.js	307		type-size	.sgdm .sgdct tr.sgdov td	font-size	.9em
+app/www/guide.js	308		color-appvar	.sgdm .sgdct tr.sgdov.none td	color	var(--a-late, var(--t-late))
+app/www/guide.js	309		spacing	.sgdm .sgdcap	padding-bottom	4px
+app/www/guide.js	310		spacing	.sgdm .sgdhere	margin-top	2px
+app/www/guide.js	311		size	.sgdopen	min-height	48px
+app/www/ios.js	51		spacing	style=	margin-top	8px
+app/www/ios.js	52		spacing	style=	margin-top	8px
+app/www/planner.js	442		spacing	.plnm .lf	gap	6px
+app/www/planner.js	443		size	.plnm .lf input	min-height	48px
+app/www/planner.js	444		spacing	.plnm .plnsize	gap	6px
+app/www/planner.js	445		spacing	.plnm .plndims	gap	8px
+app/www/planner.js	446		spacing	.plnm .plnor	margin-top	2px
+app/www/planner.js	448		spacing	.plnm .plnrows	gap	6px
+app/www/planner.js	449		spacing	.plnm .plnrow	gap	8px
+app/www/planner.js	449		spacing	.plnm .plnrow	padding	8px 10px
+app/www/planner.js	449		size	.plnm .plnrow	border-radius	14px
+app/www/planner.js	449		color-appvar	.plnm .plnrow	border	1px solid var(--t-line)
+app/www/planner.js	449		color	.plnm .plnrow	background	var(--a-s1, rgba(124,196,255,.05))
+app/www/planner.js	451		spacing	.plnm .plnstep	gap	4px
+app/www/planner.js	452		size	.plnm .plnb	min-width	48px
+app/www/planner.js	452		size	.plnm .plnb	min-height	48px
+app/www/planner.js	452		size	.plnm .plnb	border-radius	24px
+app/www/planner.js	452		color-appvar	.plnm .plnb	border	1px solid var(--t-line)
+app/www/planner.js	452		color-appvar	.plnm .plnb	color	var(--a-tx, var(--t-ink))
+app/www/planner.js	452		type-size	.plnm .plnb	font-size	1.15em
+app/www/planner.js	454		spacing	.plnm .plnverdict	gap	8px
+app/www/planner.js	454		spacing	.plnm .plnverdict	padding	12px 14px
+app/www/planner.js	454		size	.plnm .plnverdict	border-radius	14px
+app/www/planner.js	454		color-appvar	.plnm .plnverdict	border	1px solid var(--t-line)
+app/www/planner.js	455		color-appvar	.plnm .plnverdict.lv-bad	border-color	var(--a-late, var(--t-late))
+app/www/planner.js	455		color	.plnm .plnverdict.lv-bad	background	rgba(240,110,110,.10)
+app/www/planner.js	456		color-appvar	.plnm .plnverdict.lv-know	border-color	var(--a-warn, var(--t-warn))
+app/www/planner.js	456		color	.plnm .plnverdict.lv-know	background	rgba(242,177,76,.10)
+app/www/planner.js	457		color-appvar	.plnm .plnverdict.lv-good	border-color	var(--t-accent)
+app/www/planner.js	457		color	.plnm .plnverdict.lv-good	background	rgba(95,224,208,.10)
+app/www/planner.js	458		spacing	.plnm .plncrowd	gap	4px 10px
+app/www/planner.js	458		spacing	.plnm .plncrowd	padding	8px 2px
+app/www/planner.js	459		size	.plnm .plncrowd .plnbar	height	8px
+app/www/planner.js	459		size	.plnm .plncrowd .plnbar	border-radius	4px
+app/www/planner.js	459		color-appvar	.plnm .plncrowd .plnbar	background	var(--t-line)
+app/www/planner.js	460		color-appvar	.plnm .plncrowd .plnbar i	background	var(--t-accent)
+app/www/planner.js	461		color-appvar	.plnm .plncrowd.lv-know .plnbar i	background	var(--a-warn, var(--t-warn))
+app/www/planner.js	462		color-appvar	.plnm .plncrowd.lv-bad .plnbar i	background	var(--a-late, var(--t-late))
+app/www/planner.js	464		spacing	.plnm .plngrp	gap	6px
+app/www/planner.js	464		spacing	.plnm .plngrp	margin-top	6px
+app/www/planner.js	466		spacing	.plnm .plnwater .sptg, .plnm .sptg	gap	4px 10px
+app/www/planner.js	466		spacing	.plnm .plnwater .sptg, .plnm .sptg	padding	6px 0
+app/www/planner.js	467		color-appvar	.plnm .sptk	color	var(--t-soft)
+app/www/planner.js	468		color-appvar	.plnm .neg	color	var(--a-late, var(--t-late))
+app/www/planner.js	469		spacing	.plnm .plnplant	padding	6px 12px
+app/www/planner.js	470		size	.plnm .plnacts .link.danger	min-height	48px
+app/www/planner.js	470		color-appvar	.plnm .plnacts .link.danger	color	var(--a-late, var(--t-late))
+app/www/sitter-siphon.js	196		color-appvar	#sitterov h1	color	var(--st-ink)
+app/www/sitter-siphon.js	196		type-size	#sitterov h1	font-size	20px
+app/www/sitter-siphon.js	196		size	#sitterov .stx	width	48px
+app/www/sitter-siphon.js	197		size	#sitterov .stchip	border-radius	24px
+app/www/sitter-siphon.js	197		size	#sitterov .stbtn	border-radius	12px
+app/www/sitter-siphon.js	198		spacing	#sitterov textarea	margin-top	4px
+app/www/sitter-siphon.js	198		size	#sitterov textarea	min-height	96px
+app/www/sitter-siphon.js	198		color-appvar	#sitterov textarea	border-color	var(--st-line)
+app/www/sitter-siphon.js	198		color-appvar	#sitterov textarea	background	var(--st-bg)

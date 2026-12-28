@@ -1,0 +1,52 @@
+# Step 4 Leaflitter: old build old-r10 (2dc9f773 2026-12-27 test890: raw size budget 1.65 MB for R9 (trim queued)) -> main
+ok   🌱 Species: Dairy Cow, 60: ✅ Added Dairy Cow. Care card and targets from the guide (Dairy Cow).
+ok   🌱 Species: Rubber Ducky, 30: ✅ Added Rubber Ducky. Care card and targets from the guide (Rubber Ducky).
+ok   🌱 Species: Powder Blue, 40: ✅ Added Powder Blue. Care card and targets from the guide (Powder Blue).
+ok   Dairy Cow: first quick button: ✅ Logged: Dec 10 · Dairy Cow · Misted & Fed
+ok   Rubber Ducky: first quick button: ✅ Logged: Dec 10 · Rubber Ducky · Misted & Fed
+ok   Powder Blue: first quick button: ✅ Logged: Dec 10 · Powder Blue · Misted & Fed
+ok   Dairy Cow: second quick button: ✅ Logged: Dec 10 · Dairy Cow · Protein
+ok   Sale: 10 Rubber Ducky $60 to Sam (the card's own log script): ✅ Logged: Dec 10 · Dairy Cow · Protein
+ok   Split 10 Dairy Cow into a new bin Dairy Cow #2: ✅ Split 10 From Dairy Cow Into Dairy Cow #2 (New Bin) · Dairy Cow Now 50
+ok   Supply: Leaf Litter, 2 bags: ✅ Saved: Leaf Litter
+ok   Edit Bin Powder Blue: notes: ✅ Saved: Powder Blue
+ok   the old build did every step
+old phone: 4 bins, 11 log, 1 supplies; Dairy Cow=50,Dairy Cow #2=10,Powder Blue=40,Rubber Ducky=20
+ok   main rewrites no record just by starting
+ok   the same bins and counts (Dairy Cow=50,Dairy Cow #2=10,Powder Blue=40,Rubber Ducky=20)
+ok   the same care days for the next 14 days
+ok   main: today draws
+ok   main: colonies draws
+ok   main: log draws
+ok   main: money draws
+ok   main: more draws
+ok   no page error
+ok   Dairy Cow: Edit Bin → Save with no change keeps everything (No Changes)
+ok   Rubber Ducky: Edit Bin → Save with no change keeps everything (No Changes)
+ok   Powder Blue: Edit Bin → Save with no change keeps everything (No Changes)
+ok   Dairy Cow #2: Edit Bin → Save with no change keeps everything (No Changes)
+ok   More has Maintenance Days
+ok   saved (✅ Maintenance Days: Sat · Closest)
+care days without: ["2026-12-13:Misting/Rubber Ducky","2026-12-17:Misting/Dairy Cow+Misting/Dairy Cow #2+Misting/Powder Blue"]
+care days with Maintenance Days on: ["2026-12-13:Misting/Rubber Ducky","2026-12-17:Misting/Dairy Cow #2","2026-12-19:Misting/Dairy Cow+Misting/Powder Blue"]
+ok   Misting/Rubber Ducky: next due 2026-12-13 -> 2026-12-13 (Sun)
+ok   Misting/Dairy Cow #2: next due 2026-12-17 -> 2026-12-17 (Thu)
+ok   Misting/Dairy Cow: next due 2026-12-17 -> 2026-12-19 (Sat)
+ok   Misting/Powder Blue: next due 2026-12-17 -> 2026-12-19 (Sat)
+reminders on: 2026-12-13,2026-12-17,2026-12-19
+ok   Maintenance Days off: every care day back (✅ Maintenance Days Off)
+ok   Purchase 3 "Orange Dairy Cow" into Dairy Cow: refused (⚠️ Lines Stay Separate: Orange Dairy Cow Can't Go Into Dairy Cow. Pick ➕ New Bin Under Bin) 50 → 50
+ok   Purchase 3 "Cubaris" into Dairy Cow: refused (⚠️ Lines Stay Separate: Cubaris Can't Go Into Dairy Cow. Pick ➕ New Bin Under Bin) 50 → 50
+ok   Purchase 3 "Rubber Ducky" into Dairy Cow: refused (⚠️ Lines Stay Separate: Rubber Ducky Can't Go Into Dairy Cow. Pick ➕ New Bin Under Bin) 50 → 50
+ok   Purchase 3 "Dairy Cow" into Dairy Cow: added (✅ Logged: Dec 10 · Dairy Cow · Bought 3 · $10 · Dairy Cow · Count Now 53) 50 → 53
+ok   Split 2 Dairy Cow into Rubber Ducky: refused (⚠️ Lines Stay Separate: Dairy Cow Can't Go Into Rubber Ducky)
+ok   Split 2 Dairy Cow into Dairy Cow #2: split (✅ Split 2 From Dairy Cow Into Dairy Cow #2 · Dairy Cow Now 51)
+ok   Powder Blue made a Mixed Bin named Cleanup Crew (✅ Saved: Cleanup Crew · Mixed Bin On · Renamed From Powder Blue · 2 Log Entries Moved)
+ok   Purchase 3 "Rubber Ducky" into Cleanup Crew: added (✅ Logged: Dec 10 · Cleanup Crew · Bought 3 · $10 · Rubber Ducky · Count Now 43) 40 → 43
+ok   Split 2 Cleanup Crew into Dairy Cow: refused (⚠️ Lines Stay Separate: Cleanup Crew Can't Go Into Dairy Cow)
+ok   Split 2 Dairy Cow into Cleanup Crew: split (✅ Split 2 From Dairy Cow Into Cleanup Crew · Dairy Cow Now 49)
+ok   no page error after all of that
+ok   the old backup restores in main unchanged (✅ Restored: 4 Colonies, 11 Log Entries)
+
+FAILS:
+(none)

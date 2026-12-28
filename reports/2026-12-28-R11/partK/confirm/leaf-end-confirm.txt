@@ -1,0 +1,12 @@
+now (c1ebc77a):
+  apps/isopod/src/isolayout.js:62: .iso-app { min-height: 100vh; min-height: 100dvh; box-sizing: border-box; padding: calc(var(--it, 0px) + 60px) calc(16px + var(--ir, 0px)) max(calc(var(--ib, 0px) + 88px)
+  apps/isopod/src/isolayout.js:183: .iso-fab.k-dfab { z-index: 52; } .k-fabband { --k-bandz: 20; } .k-fabband.k-dband { --k-bandz: 51; } /* (+ Log's band: under it, over the list; a colony page's over the p
+  apps/isopod/src/isolayout.js:194: .iso-app[data-page=colonies] { padding-bottom: max(calc(var(--ib, 0px) + 160px), var(--k-toastclear, 0px)); }
+  apps/shared/appkit.js:25: --k-tap: 48px; --k-barh: 64px; --k-navh: 64px; --k-fabh: 56px;
+  apps/shared/appkit.js:27: --k-navbar: calc(var(--k-navh) + var(--k-ib)); /* the tab bar's whole height (an app that measures its bar sets it: Siphon) */
+  apps/shared/appkit.js:110: .k-fabband { position: fixed; left: 0; right: 0; bottom: var(--k-navbar); height: calc(var(--k-fabh) + 2 * var(--k-sp4)); margin: 0; padding: 0; background: var(--k-bg); 
+  with a 24px gesture bar: tab bar 88px, + Log's opaque band reaches 176px from the bottom (z-index 20, over the page);
+  Today / Log / Money end padding 112px → the last 64px of each page stay behind the band at its end (colonies: 184px, clears)
+
+R10 (594b96e): + Log (id="isofab") is drawn at isolayout.js:264, only in the colonies page's return (no band, no + Log on Today, Log or Money)
+  264: + (c.live.length && !s.open && !s.modal && !s.isoTool ? `<button class="iso-fab" id="isofab" aria-label="Log Something">＋ Log</button>` : "");

@@ -1,0 +1,32 @@
+# Corkbark (the kit loaded: true, <style data-appkit> 1); errors none
+palette: .late #dc664d · .warn #e8a640 · small line #8ca995 · the kit's .k-row-sub.late #dc664d / .warn #e8a640
+ok   Corkbark animal page [phone] "Overdue 20d" .tdue.late (red) → #dc664d from .late {var(--late)} [styles.css] · 19.2px (small 14.72px) · 700
+ok   Corkbark animal page [phone] "Due In 1d" .tdue.warn (amber) → #e8a640 from .warn {var(--warn)} [styles.css] · 19.2px (small 14.72px) · 700
+ok   Corkbark animal page [phone] "Due Today" .tdue.warn (amber) → #e8a640 from .warn {var(--warn)} [styles.css] · 19.2px (small 14.72px) · 700
+ok   Corkbark animal page [phone] "Overdue 27d" .tdue.late (red) → #dc664d from .late {var(--late)} [styles.css] · 19.2px (small 14.72px) · 700
+ok   Corkbark animal page [phone] "Replaced 10d Ago" .tdue (plain) → #f6eadb from body {var(--ink)} [styles.css] · 19.2px (small 14.72px) · 700
+ok   Corkbark Rex (log: "No Feeds Logged Yet") main list "No Feeds Logged Yet" (plain) → words #8ca995, dot #8ca995
+ok   Corkbark Ada (due: "Feed Due Today") main list "Feed Due Today" (amber) → words #e8a640, dot #e8a640
+ok   Corkbark Gus (log: "No Feeds Logged Yet") main list "No Feeds Logged Yet" (plain) → words #8ca995, dot #8ca995
+
+# Leaflitter (the kit loaded: true, kit styles in the card 0, document 1)
+palette (colony page): .neg #d9825b · .bad #e2a45c · .muted #b3ab94 · the kit's .k-row-sub.late #e8735a / .warn #e3a857 (main list)
+FAIL Leaflitter: the main list's red / amber (#e8735a / #e3a857, the kit's --k-late / --k-warn) aren't the colony page's Due First red / amber (#d9825b / #e2a45c)
+ok   Leaflitter colony page [phone] "Never Logged" .duebig (plain) → #e9e2cf from .kv span.duebig {inherit} [shadow <style #0>] · 16.37px (small 11.9px) · 700
+ok   Leaflitter colony page [phone] "Due Today" .duebig.bad (amber) → #e2a45c from .kv span.duebig.bad {#e2a45c} [shadow <style #0>] · 16.37px (small 11.9px) · 700
+ok   Leaflitter colony page [phone] "Overdue 8d" .duebig.neg (red) → #d9825b from .kv span.duebig.neg {#d9825b} [shadow <style #0>] · 16.37px (small 11.9px) · 700
+ok   Leaflitter colony page [phone] "Due In 27d" .duebig (plain) → #e9e2cf from .kv span.duebig {inherit} [shadow <style #0>] · 16.37px (small 11.9px) · 700
+ok   Leaflitter Dairy Cow main list "Tended · Protein Due" (plain) → words #b8a98c, dot #b9eaa0
+ok   Leaflitter Powder Blue main list "Tended" (plain) → words #b8a98c, dot #b9eaa0
+ok   Leaflitter Rubber Ducky main list "Needs Tending · Protein Overdue" (red) → words #e8735a, dot #e8735a
+
+# Siphon (the kit loaded: true, kit styles in the card 0); errors none
+palette (tank page): late #ff8a7a · warn #f2b14c · muted #a3bbc1 / (unset--w-soft) / #a3bbc1 · kit --k-late #ff8a7a / --k-warn #f2b14c
+ok   Siphon tank page [phone] "Due In 37d" .duebig (plain) → #e8eef0 from .kv span.duebig {inherit} [shadow <style #0>] · 16.37px (small 13px) · 700
+ok   Siphon tank page [phone] "Overdue 1d" .duebig.neg (red) → #ff8a7a from .kv span.duebig.neg {var(--t-late)} [shadow <style #0>] · 16.37px (small 13px) · 700
+ok   Siphon tank page [phone] "Overdue 8d" .duebig.neg (red) → #ff8a7a from .kv span.duebig.neg {var(--t-late)} [shadow <style #0>] · 16.37px (small 13px) · 700
+ok   Siphon Betta, Water Change In 6d (class k-row-sub due lv-muted) main list "Water Change In 6d" (plain) → words #a3bbc1, dot none
+ok   Siphon Planted, Water Change Overdue 2d (class k-row-sub due lv-late late) main list "Water Change Overdue 2d" (red) → words #ff8a7a, dot #ff8a7a
+ok   Siphon Shrimp, Water Change Due Today (class k-row-sub due lv-due warn) main list "Water Change Due Today" (amber) → words #f2b14c, dot #f2b14c
+
+1 FAIL

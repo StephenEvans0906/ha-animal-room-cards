@@ -1,0 +1,20 @@
+
+== kit: 186 hard-coded declarations
+  by category (all / in a rule on a .k-* selector): size 100/100, spacing 44/44, shadow 7/7, type-size 28/28, color 5/5, fallback 2/2
+  per file: apps/shared/appkit.js 186
+
+== siphon: 2345 hard-coded declarations
+  by category (all / in a rule on a .k-* selector): app-palette 41/0, color-appvar 524/11, font 7/0, size 596/23, spacing 776/11, type-size 135/6, color 252/3, shadow 14/1
+  per file: cards/animal-room-cards.js 925, app/www/index.html 546, cards/applayout.js 528, app/www/away.js 85, app/www/breeding.js 47, app/www/guide.js 46, app/www/planner.js 45, app/www/arrival.js 42, app/www/appupdate.js 34, app/www/cycling.js 32, app/www/sitter-siphon.js 9, app/www/app.js 4, app/www/ios.js 2
+
+== corkbark: 549 hard-coded declarations
+  by category (all / in a rule on a .k-* selector): app-palette 11/0, color-appvar 137/5, font 8/1, size 107/7, spacing 173/11, color 63/5, type-size 48/4, shadow 2/0
+  per file: apps/reptile/www/styles.css 537, apps/reptile/www/rapp.js 8, apps/reptile/www/rfeeders.js 2, apps/reptile/www/link.js 1, apps/reptile/www/rbreedui.js 1
+
+== leaflitter: 708 hard-coded declarations
+  by category (all / in a rule on a .k-* selector): app-palette 24/0, color-appvar 124/0, font 19/0, type-size 46/0, size 147/5, color 150/1, spacing 192/6, shadow 6/0
+  per file: apps/isopod/src/isolayout.js 241, cards/isopod-room-card.js 204, apps/isopod/src/index.html 80, apps/isopod/src/isocharts.js 64, apps/isopod/src/isoguide.js 35, apps/isopod/src/isoarrive.js 30, apps/isopod/src/isosell.js 23, apps/isopod/src/isolabel.js 16, apps/isopod/src/isobreed.js 10, apps/isopod/src/isoroom.js 3, apps/isopod/src/isoapp.js 2
+
+== shared: 639 hard-coded declarations
+  by category (all / in a rule on a .k-* selector): spacing 257/0, type-size 71/0, size 121/0, color 73/0, color-appvar 114/0, shadow 2/0, font 1/0
+  per file: cards/shared.js 445, cards/phototimeline.js 82, app/www/sitter.js 78, app/www/appupdate.js 34

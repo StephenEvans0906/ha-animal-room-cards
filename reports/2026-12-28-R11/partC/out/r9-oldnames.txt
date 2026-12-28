@@ -1,0 +1,14 @@
+Corkbark Edit Animal, name 70 characters, only Notes typed: toast "✅ Saved Rex rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr" · error "" · wrote ["notes"]
+   card (use_logic), same: toast "✅ Saved Rex rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr"
+Corkbark Edit Animal, name 70 characters, every word capitalized, only Notes typed: toast "✅ Saved Pastel Lesser Clown Het Pied Female 2024 From Bob Smith Reptiles #12A" · error "" · wrote ["notes"]
+   card (use_logic), same: toast "✅ Saved Pastel Lesser Clown Het Pied Female 2024 From Bob Smith Reptiles #12A"
+Corkbark Edit Animal, name 68 characters as an older importer kept it (lower-case words), only Notes typed: toast "✅ Saved Pastel lesser clown het pied female 2024 from Bob Smith reptiles #12" · error "" · wrote ["notes"]
+   card (use_logic), same: toast "✅ Saved Pastel lesser clown het pied female 2024 from Bob Smith reptiles #12"
+Corkbark Edit Animal, name in lower case "rex", only Notes typed: toast "✅ Saved rex" · error "" · wrote ["notes"]
+   card (use_logic), same: toast "✅ Saved rex"
+Corkbark Edit Animal, species 100 characters, only Notes typed: toast "✅ Saved Rex" · error "" · wrote ["notes"]
+   card (use_logic), same: toast "✅ Saved Rex"
+Corkbark Edit Animal, gear name 70 characters, only Notes typed: toast "✅ Saved Rex" · error "" · wrote ["notes"]
+   card (use_logic), same: toast "✅ Saved Rex"
+Corkbark Edit Animal, notes 2,500 characters (Notes is the box typed in), only Notes typed: toast "⚠️ Notes Can Be Up To 2,000 Characters" · error "" · nothing written
+   card (use_logic), same: toast "⚠️ Not Saved: Notes Can Be Up To 2,000 Characters"

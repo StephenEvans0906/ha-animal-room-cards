@@ -1,0 +1,29 @@
+REPO /root/w/r11wS kit false
+
+A: one tank, water change every 30 days, done Dec 20 (nothing due this week: 'All Caught Up')
+  tap Today: errors none
+  card tab "today" · title "Today" · Today tab selected true · Tanks selected false
+  shows: All Caught UpNothing is due in the next week. · tank list on screen false
+  tap Log: errors none · card tab "log" · Log selected true · Lone Tank's entry on screen true
+  RESULT: ok
+
+B: one tank with no schedule ('Nothing Scheduled Yet')
+  tap Today: errors none
+  card tab "today" · title "Today" · Today tab selected true · Tanks selected false
+  shows: All Caught UpNothing is due in the next week. · tank list on screen false
+  tap Log: errors none · card tab "log" · Log selected true · Lone Tank's entry on screen true
+  RESULT: ok
+
+C: water change every 10 days, done Dec 20 (due Dec 30, in 2 days: 'Nothing Due Today' with Upcoming)
+  tap Today: errors none
+  card tab "today" · title "Today" · Today tab selected true · Tanks selected false
+  shows: Nothing Due Today · tank list on screen false
+  tap Log: errors none · card tab "log" · Log selected true · Lone Tank's entry on screen true
+  RESULT: ok
+
+D: water change every 7 days, done Dec 20 (due today: control)
+  tap Today: errors none
+  card tab "today" · title "Today" · Today tab selected true · Tanks selected false
+  shows: (no empty state) · tank list on screen false
+  tap Log: errors none · card tab "log" · Log selected true · Lone Tank's entry on screen true
+  RESULT: ok

@@ -1,0 +1,10 @@
+# Leaflitter: a purchase's Category as stored before R9; /root/w/r11wU
+  stored "isopods": IsopodLogic.catOf → "Isopods", isoCat → true
+  stored "ISOPODS": IsopodLogic.catOf → "Isopods", isoCat → true
+  stored " Isopods ": IsopodLogic.catOf → "Isopods", isoCat → true
+  stored "Isopod": IsopodLogic.catOf → "Isopods", isoCat → true
+  stored "Isopods": IsopodLogic.catOf → "Isopods", isoCat → true
+  stored "supplies": IsopodLogic.catOf → "Supplies", isoCat → false
+  stored "Supplies": IsopodLogic.catOf → "Supplies", isoCat → false
+  Money → By Category rows: ["Isopods (key \"Isopods\"): $72 in 5","Supplies (key \"Supplies\"): $11 in 2"]
+  SAME: the five Isopods spellings are one row (isoCat reads them as one)

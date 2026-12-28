@@ -1,0 +1,8 @@
+# Dashboard card
+H1 rename 'Copper' → 'Copper (Seachem)' and add a new 'Copper' in one save: "⚠️ Copper Is Listed Twice" | changed: (nothing)
+   waterParams: [{"k":"c_copper","name":"Copper","lo":0,"hi":0.1}] | rows: Copper (0–0.1)0.05
+H2 add 'Iron' and 'Iron!' in one save: "⚠️ Iron! Is Listed Twice" | changed: (nothing)
+   waterParams: []
+H3 before: Copper (0–0.1)0.06 / Iron (0–0.5)0.2
+H3 swap 'Copper' <-> 'Iron' names in one save: "✅ Saved Swap Custom" | changed: waterParams: [{"k":"c_copper","name":"Copper","lo":0,"hi":0.1},{"k":"c_iron","name":"Iron","lo":0,"hi":0.5}] → [{"k":"c_iron","name":"Iron","lo":0,"hi":0.5},{"k":"c_copper","name":"Copper","lo":0,"hi":0.1}]
+   waterParams: [{"k":"c_iron","name":"Iron","lo":0,"hi":0.5},{"k":"c_copper","name":"Copper","lo":0,"hi":0.1}] | rows: Iron (0–0.5)0.2 / Copper (0–0.1)0.06

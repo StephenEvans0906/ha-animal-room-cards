@@ -1,0 +1,15 @@
+== mode later · maint {"days":[4],"mode":"later"}
+Today: "TodayTend All✈️ Away Until Tue, Dec 29Nothing shows as late while you're away, and reminders wait until you're back. Care due on these days shows on Wed, Dec 30.I'm BackPet Sitter SheetComing UpDec 31Misting: Real 27, Real 29Log ColoniesTodayLogMoneyMore"
+  Real 27: tile "🍂Real 27~30With The Sitter" · popup "✅ Due In 7d (Maintenance Day)" [duebig ] / "Misted 4d Ago · Every 7 Days" · sitter mist next "2026-12-31" · dueSchedule misting ["2026-12-31"]
+  Real 29: tile "🪵Real 29~30With The Sitter" · popup "✅ Due In 7d (Maintenance Day)" [duebig ] / "Misted 2d Ago · Every 7 Days" · sitter mist next "2026-12-31" · dueSchedule misting ["2026-12-31"]
+  Real Jan 1: tile "🪲Real Jan 1~30With The Sitter" · popup "✅ Due In 14d (Maintenance Day)" [duebig ] / "Misted Today · Every 8 Days" · sitter mist next "2027-01-07" · dueSchedule misting []
+== mode earlier · maint {"days":[4],"mode":"earlier"}
+Today: "TodayTend All✈️ Away Until Tue, Dec 29Nothing shows as late while you're away, and reminders wait until you're back. Care due on these days shows on Wed, Dec 30.I'm BackPet Sitter SheetComing UpDec 31Misting: Real 27, Real 29, Real Jan 1 · Protein: Real 27, Real 29, Real Jan 1Log ColoniesTodayLogMon"
+  Real 27: tile "🍂Real 27~30With The Sitter" · popup "✈️ With The Sitter" [duebig] / "Misted 4d Ago · Every 7 Days" · sitter mist next "2026-12-24" · dueSchedule misting ["2026-12-24","2026-12-31"]
+  Real 29: tile "🪵Real 29~30With The Sitter" · popup "✈️ With The Sitter" [duebig] / "Misted 2d Ago · Every 7 Days" · sitter mist next "2026-12-24" · dueSchedule misting ["2026-12-24","2026-12-31"]
+  Real Jan 1: tile "🪲Real Jan 1~30With The Sitter" · popup "✅ Due In 7d (Maintenance Day)" [duebig ] / "Misted Today · Every 8 Days" · sitter mist next "2026-12-31" · dueSchedule misting ["2026-12-31"]
+== mode closest · maint {"days":[4],"mode":"closest"}
+Today: "TodayTend All✈️ Away Until Tue, Dec 29Nothing shows as late while you're away, and reminders wait until you're back. Care due on these days shows on Wed, Dec 30.I'm BackPet Sitter SheetComing UpDec 31Misting: Real 27, Real 29, Real Jan 1 · Protein: Real 27, Real 29, Real Jan 1Log ColoniesTodayLogMon"
+  Real 27: tile "🍂Real 27~30With The Sitter" · popup "✈️ With The Sitter" [duebig] / "Misted 4d Ago · Every 7 Days" · sitter mist next "2026-12-24" · dueSchedule misting ["2026-12-24","2026-12-31"]
+  Real 29: tile "🪵Real 29~30With The Sitter" · popup "✅ Due In 7d (Maintenance Day)" [duebig ] / "Misted 2d Ago · Every 7 Days" · sitter mist next "2026-12-31" · dueSchedule misting ["2026-12-31"]
+  Real Jan 1: tile "🪲Real Jan 1~30With The Sitter" · popup "✅ Due In 7d (Maintenance Day)" [duebig ] / "Misted Today · Every 8 Days" · sitter mist next "2026-12-31" · dueSchedule misting ["2026-12-31"]

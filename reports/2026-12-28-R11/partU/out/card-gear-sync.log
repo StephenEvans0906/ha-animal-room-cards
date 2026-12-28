@@ -1,0 +1,173 @@
+# R10 part U: gear renames / swaps on the Reptiles card (/root/w/r11wU), synced into Corkbark (/root/w/r11wU)
+ok   first sync: the phone holds Rex and Gus exactly as Home Assistant does
+ok   the card names Rex's fourth gear piece (Spare Lamp) on the page and in Edit (R9 #6)
+  Rex Corkbark: ["Thermostat: Due In 24d · Replaced 6d Ago · Every 30 Days [plain]","Heat Mat: Due In 44d · Replaced 16d Ago · Every 60 Days [plain]","UVB Tube: Due In 169d · Bulb Changed 11d Ago · Every 180 Days [plain]"]
+  Rex card:     ["Thermostat: Due In 24d · Replaced 6d Ago · Every 30 Days [plain]","Heat Mat: Due In 44d · Replaced 16d Ago · Every 60 Days [plain]","UVB Tube: Due In 169d · Bulb Changed 11d Ago · Every 180 Days [plain]"]
+ok   Rex: Corkbark and the card show the same gear rows before any edit
+  Gus Corkbark: ["Cork Hide: Due In 9d · Replaced 81d Ago · Every 90 Days [plain]","Screen Clean: Overdue 6d · Replaced 20d Ago · Every 14 Days [late]"]
+  Gus card:     ["Cork Hide: Due In 9d · Replaced 81d Ago · Every 90 Days [plain]","Screen Clean: Overdue 6d · Replaced 20d Ago · Every 14 Days [late]"]
+ok   Gus: Corkbark and the card show the same gear rows before any edit
+
+## 1. Rex: rename Thermostat → Thermostat Probe (✓ Dec 15 since its stored Last Nov 1) (stand-in scripts)
+  card: "✅ Saved Rex"
+  HA gear changes: ["row 0 name: \"Thermostat\" -> \"Thermostat Probe\"","row 0 last: \"2026-11-01\" -> \"2026-12-15\""]
+ok   1. Rex: rename Thermostat → Thermostat Probe (✓ Dec 15 since its stored Last Nov 1): Home Assistant holds the expected gear and nothing else changed
+  ⇄ phone Sync Now: done · "✅ Synced: Home Assistant no changes; this phone 1 animal changed."
+ok   1. Rex: rename Thermostat → Thermostat Probe (✓ Dec 15 since its stored Last Nov 1): after Sync Now the phone holds Rex exactly as Home Assistant does
+  Corkbark: ["Thermostat Probe: Due In 24d · Replaced 6d Ago · Every 30 Days [plain]","Heat Mat: Due In 44d · Replaced 16d Ago · Every 60 Days [plain]","UVB Tube: Due In 169d · Bulb Changed 11d Ago · Every 180 Days [plain]"]
+  card:     ["Thermostat Probe: Due In 24d · Replaced 6d Ago · Every 30 Days [plain]","Heat Mat: Due In 44d · Replaced 16d Ago · Every 60 Days [plain]","UVB Tube: Due In 169d · Bulb Changed 11d Ago · Every 180 Days [plain]"]
+ok   1. Rex: rename Thermostat → Thermostat Probe (✓ Dec 15 since its stored Last Nov 1): Corkbark and the card show the same gear rows
+ok   1. Rex: rename Thermostat → Thermostat Probe (✓ Dec 15 since its stored Last Nov 1): Corkbark Edit Animal Rex saved with no change writes nothing ("No Changes")
+
+## 2. Rex: swap Heat Mat ↔ UVB Tube (names typed in each other's row) (stand-in scripts)
+  card: "✅ Saved Rex"
+  HA gear changes: ["row 1 id: \"g-hm\" -> \"g-uv\"","row 1 name: \"Heat Mat\" -> \"UVB Tube\"","row 1 kind: \"heat\" -> \"uvb\"","row 1 every: 60 -> 180","row 1 last: \"2026-11-20\" -> \"2026-08-01\"","row 1 note: \"under tub\" -> undefined","row 1 brand: undefined -> \"Arcadia\"","row 2 id: \"g-uv\" -> \"g-hm\"","row 2 name: \"UVB Tube\" -> \"Heat Mat\"","row 2 kind: \"uvb\" -> \"heat\"","row 2 every: 180 -> 60","row 2 last: \"2026-08-01\" -> \"2026-11-20\"","row 2 brand: \"Arcadia\" -> undefined","row 2 note: undefined -> \"under tub\""]
+ok   2. Rex: swap Heat Mat ↔ UVB Tube (names typed in each other's row): Home Assistant holds the expected gear and nothing else changed
+  ⇄ phone Sync Now: done · "✅ Synced: Home Assistant no changes; this phone 1 animal changed."
+ok   2. Rex: swap Heat Mat ↔ UVB Tube (names typed in each other's row): after Sync Now the phone holds Rex exactly as Home Assistant does
+  Corkbark: ["Thermostat Probe: Due In 24d · Replaced 6d Ago · Every 30 Days [plain]","UVB Tube: Due In 169d · Bulb Changed 11d Ago · Every 180 Days [plain]","Heat Mat: Due In 44d · Replaced 16d Ago · Every 60 Days [plain]"]
+  card:     ["Thermostat Probe: Due In 24d · Replaced 6d Ago · Every 30 Days [plain]","UVB Tube: Due In 169d · Bulb Changed 11d Ago · Every 180 Days [plain]","Heat Mat: Due In 44d · Replaced 16d Ago · Every 60 Days [plain]"]
+ok   2. Rex: swap Heat Mat ↔ UVB Tube (names typed in each other's row): Corkbark and the card show the same gear rows
+ok   2. Rex: swap Heat Mat ↔ UVB Tube (names typed in each other's row): Corkbark Edit Animal Rex saved with no change writes nothing ("No Changes")
+
+## 3. Rex: rename Thermostat Probe onto Spare Lamp (the 4th, hidden piece's name) (stand-in scripts)
+  card: "⚠️ Spare Lamp Is Already In The Gear List"
+  HA gear changes: []
+ok   3. Rex: rename Thermostat Probe onto Spare Lamp (the 4th, hidden piece's name): refused, nothing written ("⚠️ Spare Lamp Is Already In The Gear List")
+  ⇄ phone Sync Now: done · "✅ Synced: Nothing To Change"
+ok   3. Rex: rename Thermostat Probe onto Spare Lamp (the 4th, hidden piece's name): after Sync Now the phone holds Rex exactly as Home Assistant does
+  Corkbark: ["Thermostat Probe: Due In 24d · Replaced 6d Ago · Every 30 Days [plain]","UVB Tube: Due In 169d · Bulb Changed 11d Ago · Every 180 Days [plain]","Heat Mat: Due In 44d · Replaced 16d Ago · Every 60 Days [plain]"]
+  card:     ["Thermostat Probe: Due In 24d · Replaced 6d Ago · Every 30 Days [plain]","UVB Tube: Due In 169d · Bulb Changed 11d Ago · Every 180 Days [plain]","Heat Mat: Due In 44d · Replaced 16d Ago · Every 60 Days [plain]"]
+ok   3. Rex: rename Thermostat Probe onto Spare Lamp (the 4th, hidden piece's name): Corkbark and the card show the same gear rows
+ok   3. Rex: rename Thermostat Probe onto Spare Lamp (the 4th, hidden piece's name): Corkbark Edit Animal Rex saved with no change writes nothing ("No Changes")
+
+## 4. Gus: rename Cork Hide (no kind, made in Corkbark) → Cork Hide XL (stand-in scripts)
+  card: "✅ Saved Gus"
+  HA gear changes: ["row 0 name: \"Cork Hide\" -> \"Cork Hide XL\""]
+ok   4. Gus: rename Cork Hide (no kind, made in Corkbark) → Cork Hide XL: Home Assistant holds the expected gear and nothing else changed
+  ⇄ phone Sync Now: done · "✅ Synced: Home Assistant no changes; this phone 1 animal changed."
+ok   4. Gus: rename Cork Hide (no kind, made in Corkbark) → Cork Hide XL: after Sync Now the phone holds Gus exactly as Home Assistant does
+  Corkbark: ["Cork Hide XL: Due In 9d · Replaced 81d Ago · Every 90 Days [plain]","Screen Clean: Overdue 6d · Replaced 20d Ago · Every 14 Days [late]"]
+  card:     ["Cork Hide XL: Due In 9d · Replaced 81d Ago · Every 90 Days [plain]","Screen Clean: Overdue 6d · Replaced 20d Ago · Every 14 Days [late]"]
+ok   4. Gus: rename Cork Hide (no kind, made in Corkbark) → Cork Hide XL: Corkbark and the card show the same gear rows
+ok   4. Gus: rename Cork Hide (no kind, made in Corkbark) → Cork Hide XL: Corkbark Edit Animal Gus saved with no change writes nothing ("No Changes")
+
+## 5. Gus: rename Screen Clean (Every "2 weeks", Last "12/01/2026") → Screen Wipe (stand-in scripts)
+  card: "✅ Saved Gus"
+  HA gear changes: ["row 1 name: \"Screen Clean\" -> \"Screen Wipe\""]
+ok   5. Gus: rename Screen Clean (Every "2 weeks", Last "12/01/2026") → Screen Wipe: Home Assistant holds the expected gear and nothing else changed
+  ⇄ phone Sync Now: done · "✅ Synced: Home Assistant no changes; this phone 1 animal changed."
+ok   5. Gus: rename Screen Clean (Every "2 weeks", Last "12/01/2026") → Screen Wipe: after Sync Now the phone holds Gus exactly as Home Assistant does
+  Corkbark: ["Cork Hide XL: Due In 9d · Replaced 81d Ago · Every 90 Days [plain]","Screen Wipe: Overdue 6d · Replaced 20d Ago · Every 14 Days [late]"]
+  card:     ["Cork Hide XL: Due In 9d · Replaced 81d Ago · Every 90 Days [plain]","Screen Wipe: Overdue 6d · Replaced 20d Ago · Every 14 Days [late]"]
+ok   5. Gus: rename Screen Clean (Every "2 weeks", Last "12/01/2026") → Screen Wipe: Corkbark and the card show the same gear rows
+ok   5. Gus: rename Screen Clean (Every "2 weeks", Last "12/01/2026") → Screen Wipe: Corkbark Edit Animal Gus saved with no change writes nothing ("No Changes")
+
+## 6. Gus: case-only rename Screen Wipe → screen wipe (stand-in scripts)
+  card: "No Changes"
+  HA gear changes: []
+  ⇄ phone Sync Now: done · "✅ Synced: Nothing To Change"
+ok   6. Gus: case-only rename Screen Wipe → screen wipe: after Sync Now the phone holds Gus exactly as Home Assistant does
+  Corkbark: ["Cork Hide XL: Due In 9d · Replaced 81d Ago · Every 90 Days [plain]","Screen Wipe: Overdue 6d · Replaced 20d Ago · Every 14 Days [late]"]
+  card:     ["Cork Hide XL: Due In 9d · Replaced 81d Ago · Every 90 Days [plain]","Screen Wipe: Overdue 6d · Replaced 20d Ago · Every 14 Days [late]"]
+ok   6. Gus: case-only rename Screen Wipe → screen wipe: Corkbark and the card show the same gear rows
+ok   6. Gus: case-only rename Screen Wipe → screen wipe: Corkbark Edit Animal Gus saved with no change writes nothing ("No Changes")
+
+## 7. phone ✓ Thermostat Probe: "✅ Logged: Rex Thermostat Probe Replaced"
+  ⇄ phone Sync Now: done · "✅ Synced: Home Assistant 1 log entry added; this phone no changes."
+  Corkbark: ["Thermostat Probe: Due In 30d · Replaced Today · Every 30 Days [plain]","UVB Tube: Due In 169d · Bulb Changed 11d Ago · Every 180 Days [plain]","Heat Mat: Due In 44d · Replaced 16d Ago · Every 60 Days [plain]"]
+  card:     ["Thermostat Probe: Due In 30d · Replaced Today · Every 30 Days [plain]","UVB Tube: Due In 169d · Bulb Changed 11d Ago · Every 180 Days [plain]","Heat Mat: Due In 44d · Replaced 16d Ago · Every 60 Days [plain]"]
+ok   7. the phone's ✓ under the new name reaches the card (Due In 30d), both pages agree
+
+## 8. card renames Heat Mat → Heat Mat 2 while the phone (not synced yet) ✓s Rex's Water Change
+  phone care ✓: "✅ Logged: Rex Water Changed"
+  card: "✅ Saved Rex"
+  ⇄ phone Sync Now: done · "✅ Synced: Home Assistant 1 log entry added; this phone 1 animal changed."
+ok   8. the card's rename survives the phone's care ✓ on the same animal (phone ["Thermostat Probe","UVB Tube","Heat Mat 2","Spare Lamp"], HA ["Thermostat Probe","UVB Tube","Heat Mat 2","Spare Lamp"])
+ok   8. the phone's care ✓ is kept too (1 care entry today on the phone)
+
+# again with the card's use_logic (the script copy); Home Assistant reset to the seed, the phone syncs it in
+  ⇄ phone Sync Now: review · "✅ Synced: Home Assistant no changes; this phone 2 animals changed, 2 log entries removed."
+ok   reset: the phone holds the seed again
+
+## 1. Rex: rename Thermostat → Thermostat Probe (✓ Dec 15 since its stored Last Nov 1) (script copy)
+  card: "✅ Saved Rex"
+  HA gear changes: ["row 0 name: \"Thermostat\" -> \"Thermostat Probe\"","row 0 last: \"2026-11-01\" -> \"2026-12-15\""]
+ok   1. Rex: rename Thermostat → Thermostat Probe (✓ Dec 15 since its stored Last Nov 1): Home Assistant holds the expected gear and nothing else changed
+  ⇄ phone Sync Now: done · "✅ Synced: Home Assistant no changes; this phone 1 animal changed."
+ok   1. Rex: rename Thermostat → Thermostat Probe (✓ Dec 15 since its stored Last Nov 1): after Sync Now the phone holds Rex exactly as Home Assistant does
+  Corkbark: ["Thermostat Probe: Due In 24d · Replaced 6d Ago · Every 30 Days [plain]","Heat Mat: Due In 44d · Replaced 16d Ago · Every 60 Days [plain]","UVB Tube: Due In 169d · Bulb Changed 11d Ago · Every 180 Days [plain]"]
+  card:     ["Thermostat Probe: Due In 24d · Replaced 6d Ago · Every 30 Days [plain]","Heat Mat: Due In 44d · Replaced 16d Ago · Every 60 Days [plain]","UVB Tube: Due In 169d · Bulb Changed 11d Ago · Every 180 Days [plain]"]
+ok   1. Rex: rename Thermostat → Thermostat Probe (✓ Dec 15 since its stored Last Nov 1): Corkbark and the card show the same gear rows
+ok   1. Rex: rename Thermostat → Thermostat Probe (✓ Dec 15 since its stored Last Nov 1): Corkbark Edit Animal Rex saved with no change writes nothing ("No Changes")
+
+## 2. Rex: swap Heat Mat ↔ UVB Tube (names typed in each other's row) (script copy)
+  card: "✅ Saved Rex"
+  HA gear changes: ["row 1 id: \"g-hm\" -> \"g-uv\"","row 1 name: \"Heat Mat\" -> \"UVB Tube\"","row 1 kind: \"heat\" -> \"uvb\"","row 1 every: 60 -> 180","row 1 last: \"2026-11-20\" -> \"2026-08-01\"","row 1 note: \"under tub\" -> undefined","row 1 brand: undefined -> \"Arcadia\"","row 2 id: \"g-uv\" -> \"g-hm\"","row 2 name: \"UVB Tube\" -> \"Heat Mat\"","row 2 kind: \"uvb\" -> \"heat\"","row 2 every: 180 -> 60","row 2 last: \"2026-08-01\" -> \"2026-11-20\"","row 2 brand: \"Arcadia\" -> undefined","row 2 note: undefined -> \"under tub\""]
+ok   2. Rex: swap Heat Mat ↔ UVB Tube (names typed in each other's row): Home Assistant holds the expected gear and nothing else changed
+  ⇄ phone Sync Now: done · "✅ Synced: Home Assistant no changes; this phone 1 animal changed."
+ok   2. Rex: swap Heat Mat ↔ UVB Tube (names typed in each other's row): after Sync Now the phone holds Rex exactly as Home Assistant does
+  Corkbark: ["Thermostat Probe: Due In 24d · Replaced 6d Ago · Every 30 Days [plain]","UVB Tube: Due In 169d · Bulb Changed 11d Ago · Every 180 Days [plain]","Heat Mat: Due In 44d · Replaced 16d Ago · Every 60 Days [plain]"]
+  card:     ["Thermostat Probe: Due In 24d · Replaced 6d Ago · Every 30 Days [plain]","UVB Tube: Due In 169d · Bulb Changed 11d Ago · Every 180 Days [plain]","Heat Mat: Due In 44d · Replaced 16d Ago · Every 60 Days [plain]"]
+ok   2. Rex: swap Heat Mat ↔ UVB Tube (names typed in each other's row): Corkbark and the card show the same gear rows
+ok   2. Rex: swap Heat Mat ↔ UVB Tube (names typed in each other's row): Corkbark Edit Animal Rex saved with no change writes nothing ("No Changes")
+
+## 3. Rex: rename Thermostat Probe onto Spare Lamp (the 4th, hidden piece's name) (script copy)
+  card: "⚠️ Spare Lamp Is Already In The Gear List"
+  HA gear changes: []
+ok   3. Rex: rename Thermostat Probe onto Spare Lamp (the 4th, hidden piece's name): refused, nothing written ("⚠️ Spare Lamp Is Already In The Gear List")
+  ⇄ phone Sync Now: done · "✅ Synced: Nothing To Change"
+ok   3. Rex: rename Thermostat Probe onto Spare Lamp (the 4th, hidden piece's name): after Sync Now the phone holds Rex exactly as Home Assistant does
+  Corkbark: ["Thermostat Probe: Due In 24d · Replaced 6d Ago · Every 30 Days [plain]","UVB Tube: Due In 169d · Bulb Changed 11d Ago · Every 180 Days [plain]","Heat Mat: Due In 44d · Replaced 16d Ago · Every 60 Days [plain]"]
+  card:     ["Thermostat Probe: Due In 24d · Replaced 6d Ago · Every 30 Days [plain]","UVB Tube: Due In 169d · Bulb Changed 11d Ago · Every 180 Days [plain]","Heat Mat: Due In 44d · Replaced 16d Ago · Every 60 Days [plain]"]
+ok   3. Rex: rename Thermostat Probe onto Spare Lamp (the 4th, hidden piece's name): Corkbark and the card show the same gear rows
+ok   3. Rex: rename Thermostat Probe onto Spare Lamp (the 4th, hidden piece's name): Corkbark Edit Animal Rex saved with no change writes nothing ("No Changes")
+
+## 4. Gus: rename Cork Hide (no kind, made in Corkbark) → Cork Hide XL (script copy)
+  card: "✅ Saved Gus"
+  HA gear changes: ["row 0 name: \"Cork Hide\" -> \"Cork Hide XL\""]
+ok   4. Gus: rename Cork Hide (no kind, made in Corkbark) → Cork Hide XL: Home Assistant holds the expected gear and nothing else changed
+  ⇄ phone Sync Now: done · "✅ Synced: Home Assistant no changes; this phone 1 animal changed."
+ok   4. Gus: rename Cork Hide (no kind, made in Corkbark) → Cork Hide XL: after Sync Now the phone holds Gus exactly as Home Assistant does
+  Corkbark: ["Cork Hide XL: Due In 9d · Replaced 81d Ago · Every 90 Days [plain]","Screen Clean: Overdue 6d · Replaced 20d Ago · Every 14 Days [late]"]
+  card:     ["Cork Hide XL: Due In 9d · Replaced 81d Ago · Every 90 Days [plain]","Screen Clean: Overdue 6d · Replaced 20d Ago · Every 14 Days [late]"]
+ok   4. Gus: rename Cork Hide (no kind, made in Corkbark) → Cork Hide XL: Corkbark and the card show the same gear rows
+ok   4. Gus: rename Cork Hide (no kind, made in Corkbark) → Cork Hide XL: Corkbark Edit Animal Gus saved with no change writes nothing ("No Changes")
+
+## 5. Gus: rename Screen Clean (Every "2 weeks", Last "12/01/2026") → Screen Wipe (script copy)
+  card: "✅ Saved Gus"
+  HA gear changes: ["row 1 name: \"Screen Clean\" -> \"Screen Wipe\""]
+ok   5. Gus: rename Screen Clean (Every "2 weeks", Last "12/01/2026") → Screen Wipe: Home Assistant holds the expected gear and nothing else changed
+  ⇄ phone Sync Now: done · "✅ Synced: Home Assistant no changes; this phone 1 animal changed."
+ok   5. Gus: rename Screen Clean (Every "2 weeks", Last "12/01/2026") → Screen Wipe: after Sync Now the phone holds Gus exactly as Home Assistant does
+  Corkbark: ["Cork Hide XL: Due In 9d · Replaced 81d Ago · Every 90 Days [plain]","Screen Wipe: Overdue 6d · Replaced 20d Ago · Every 14 Days [late]"]
+  card:     ["Cork Hide XL: Due In 9d · Replaced 81d Ago · Every 90 Days [plain]","Screen Wipe: Overdue 6d · Replaced 20d Ago · Every 14 Days [late]"]
+ok   5. Gus: rename Screen Clean (Every "2 weeks", Last "12/01/2026") → Screen Wipe: Corkbark and the card show the same gear rows
+ok   5. Gus: rename Screen Clean (Every "2 weeks", Last "12/01/2026") → Screen Wipe: Corkbark Edit Animal Gus saved with no change writes nothing ("No Changes")
+
+## 6. Gus: case-only rename Screen Wipe → screen wipe (script copy)
+  card: "No Changes"
+  HA gear changes: []
+  ⇄ phone Sync Now: done · "✅ Synced: Nothing To Change"
+ok   6. Gus: case-only rename Screen Wipe → screen wipe: after Sync Now the phone holds Gus exactly as Home Assistant does
+  Corkbark: ["Cork Hide XL: Due In 9d · Replaced 81d Ago · Every 90 Days [plain]","Screen Wipe: Overdue 6d · Replaced 20d Ago · Every 14 Days [late]"]
+  card:     ["Cork Hide XL: Due In 9d · Replaced 81d Ago · Every 90 Days [plain]","Screen Wipe: Overdue 6d · Replaced 20d Ago · Every 14 Days [late]"]
+ok   6. Gus: case-only rename Screen Wipe → screen wipe: Corkbark and the card show the same gear rows
+ok   6. Gus: case-only rename Screen Wipe → screen wipe: Corkbark Edit Animal Gus saved with no change writes nothing ("No Changes")
+
+## 7. phone ✓ Thermostat Probe: "✅ Logged: Rex Thermostat Probe Replaced"
+  ⇄ phone Sync Now: done · "✅ Synced: Home Assistant 1 log entry added; this phone no changes."
+  Corkbark: ["Thermostat Probe: Due In 30d · Replaced Today · Every 30 Days [plain]","UVB Tube: Due In 169d · Bulb Changed 11d Ago · Every 180 Days [plain]","Heat Mat: Due In 44d · Replaced 16d Ago · Every 60 Days [plain]"]
+  card:     ["Thermostat Probe: Due In 30d · Replaced Today · Every 30 Days [plain]","UVB Tube: Due In 169d · Bulb Changed 11d Ago · Every 180 Days [plain]","Heat Mat: Due In 44d · Replaced 16d Ago · Every 60 Days [plain]"]
+ok   7. the phone's ✓ under the new name reaches the card (Due In 30d), both pages agree
+
+## 8. card renames Heat Mat → Heat Mat 2 while the phone (not synced yet) ✓s Rex's Water Change
+  phone care ✓: "✅ Logged: Rex Water Changed"
+  card: "✅ Saved Rex"
+  ⇄ phone Sync Now: done · "✅ Synced: Home Assistant 1 log entry added; this phone 1 animal changed."
+ok   8. the card's rename survives the phone's care ✓ on the same animal (phone ["Thermostat Probe","UVB Tube","Heat Mat 2","Spare Lamp"], HA ["Thermostat Probe","UVB Tube","Heat Mat 2","Spare Lamp"])
+ok   8. the phone's care ✓ is kept too (1 care entry today on the phone)
+ok   no page error on the phone
+
+FAILS:
+(none)

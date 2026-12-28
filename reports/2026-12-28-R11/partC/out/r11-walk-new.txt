@@ -1,0 +1,328 @@
+[fresh/empty]   Animals: CorkbarkWelcome To CorkbarkSnakes, lizards, frogs and more: feedings, sheds, weights, humidity and the freezer in one place.Add Your First Animal🧪 Try With Sample AnimalsRestore From A Backup1. Add an animal: a name and
+[fresh/empty] tab today → data: none
+[fresh/empty]   today: Today📅Nothing To Do YetFeeds, care and freezer reminders show here once you add an animal.Add Your First AnimalAnimalsTodayLogMoneyMore
+[fresh/empty] tab log → data: none
+[fresh/empty]   log: LogAllFeedsShedsWeightsCareHealthBreedingFreezer📓Nothing Logged YetFeeds, sheds, weights and care you log show here, newest first.Add Your First AnimalAnimalsTodayLogMoneyMore
+[fresh/empty] tab money → data: none
+[fresh/empty]   money: MoneyDecember 2026$0InNothing Sold$0SpentNothing Bought$0NetThis MonthPurchaseSale💵No Money Logged YetLog what you buy and sell to see where the money goes. Freezer purchases with a price count here too.Log A PurchaseAn
+[fresh/empty] tab more → data: none
+[fresh/empty]   more: More⭐Corkbark ProRestore A Purchase Or See What Pro AddsYour Room🧊Freezer & FeedersNo Feeder Sizes Yet🧴SuppliesSubstrate, supplements, insects…🥚BreedingPairings, Clutches, Hatch Rates🗃️Archived Animals0 ArchivedGuide
+[fresh/empty] More → freezer → data: none
+[fresh/empty]   freezer: Freezer & Feeders🧊No Feeder Sizes YetAdd the frozen feeders you keep (Small Mice, Weaned Rats…) to count them and get a warning before you run out.Add A Feeder SizeLive CulturesFruit fly cultures, roach and cricket colo
+[fresh/empty] More → supplies → data: none
+[fresh/empty]   supplies: Supplies🧴No Supplies YetKeep track of substrate, calcium, vitamins, feeder insects and anything that runs out or expires. Today shows what's low.Add A SupplyAnimalsTodayLogMoneyMore
+[fresh/empty] More → breeding → data: none
+[fresh/empty]   breeding: Breeding💞 Pairing🥚 Clutch🥚No Breeding Logged YetLog pairings, locks and clutches to follow the eggs from the day they're laid to the day they hatch, then add the hatchlings as animals in one tap.💞 Log A PairingOr Log
+[fresh/empty] More → archived → data: none
+[fresh/empty]   archived: Archived Animals🗃️Nothing ArchivedAn animal you archive (sold, rehomed or passed away) keeps its history here.AnimalsTodayLogMoneyMore
+[fresh/empty] More → backup → data: none
+[fresh/empty]   backup: Backup & RestoreSave A BackupOne file with every animal, log entry, freezer count and photo. Keep it somewhere safe, such as Google Drive or email.Photos: 0 · About 0.1 MB in backups⬇️ Save Backup FileSpreadsheetsCSV fil
+[fresh/empty] Search with nothing → data: none
+[fresh/empty]   search: SearchSearchNo MatchesNothing Matches “rex”. Try fewer words or another name.Clear Search
+[fresh/samples] Try With Sample Animals → toast: ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner · data: animals+(Sample: Mango){archived=false, acquired=2026-08-26, added=2026-12-24, species=Leopard Gecko, guide=leopard-gecko, group=lizard, stage=adult, sex=Female, feedMode=schedule, feedDays=3, prey=Dubia Roaches, trackWeight=true, tgt={"tDay":[75,85],"bask":[88,92],"rhDay":[30,40]}, care={"spot":2,"water":1}, careSet={"spot":"2026-12-21","water":"2026-12-23"}, sample=true, name=Sample: Mango} ; animals+(Sample: Noodle){archived=false, acquired=2026-06-07, added=2026-12-24, species=Ball Python, guide=ball-python, group=snake, stage=juv, sex=Male, feedMode=schedule, feedDays=7, prey=Small Rat, trackWeight=true, tgt={"tDay":[78,82],"bask":[88,92],"rhDay":[55,65]}, sample=true, name=Sample: Noodle} ; animals+(Sample: Azul){archived=false, acquired=2026-09-25, added=2026-12-24, species=Blue Poison Dart Frog, guide=blue-poison-dart-frog, group=amphibian, stage=adult, feedMode=log, feedDays=2, prey=Fruit Flies, trackWeight=false, tgt={"tDay":[70,78],"rhDay":[80,100]}, care={"mist":1}, careSet={"mist":"2026-12-23"}, sample=true, name=Sample: Azul} ; log+(2026-11-24 · Sample: Mango · Weighed · 61 g){animalId=sample_mango, type=weight, date=2026-11-24, grams=61, sample=true} ; log+(2026-12-04 · Sample: Mango · Weighed · 63 g){animalId=sample_mango, type=weight, date=2026-12-04, grams=63, sample=true} ; log+(2026-12-14 · Sample: Mango · Weighed · 66 g){animalId=sample_mango, type=weight, date=2026-12-14, grams=66, sample=true} ; log+(2026-12-23 · Sample: Mango · Weighed · 68 g){animalId=sample_mango, type=weight, date=2026-12-23, grams=68, sample=true} ; log+(2026-12-15 · Sample: Mango · Fed · Dubia Roaches · 6){animalId=sample_mango, type=feed, date=2026-12-15, prey=Dubia Roaches, fromShop=true, count=6, sample=true} ; log+(2026-12-18 · Sample: Mango · Fed · Dubia Roaches · 6){animalId=sample_mango, type=feed, date=2026-12-18, prey=Dubia Roaches, fromShop=true, count=6, sample=true} ; log+(2026-12-21 · Sample: Mango · Fed · Dubia Roaches · 6){animalId=sample_mango, type=feed, date=2026-12-21, prey=Dubia Roaches, fromShop=true, count=6, sample=true} ; log+(2026-12-12 · Sample: Mango · Shed · clean){animalId=sample_mango, type=shed, date=2026-12-12, quality=clean, sample=true} ; log+(2026-10-25 · Sample: Noodle · Weighed · 310 g){animalId=sample_noodle, type=weight, date=2026-10-25, grams=310, sample=true} ; log+(2026-11-24 · Sample: Noodle · Weighed · 352 g){animalId=sample_noodle, type=weight, date=2026-11-24, grams=352, sample=true} ; log+(2026-12-22 · Sample: Noodle · Weighed · 395 g){animalId=sample_noodle, type=weight, date=2026-12-22, grams=395, sample=true} ; log+(2026-12-08 · Sample: Noodle · Fed · Small Rat){animalId=sample_noodle, type=feed, date=2026-12-08, prey=Small Rat, fromShop=true, sample=true} ; log+(2026-12-15 · Sample: Noodle · Refused · Small Rat){animalId=sample_noodle, type=refuse, date=2026-12-15, prey=Small Rat, fromShop=true, sample=true} ; log+(2026-12-16 · Sample: Noodle · In Blue){animalId=sample_noodle, type=blue, date=2026-12-16, sample=true} ; log+(2026-12-21 · Sample: Noodle · Shed · clean){animalId=sample_noodle, type=shed, date=2026-12-21, quality=clean, sample=true} ; log+(2026-12-19 · Sample: Azul · Fed · Fruit Flies){animalId=sample_azul, type=feed, date=2026-12-19, prey=Fruit Flies, fromShop=true, sample=true, dusted=true} ; log+(2026-12-21 · Sample: Azul · Fed · Fruit Flies){animalId=sample_azul, type=feed, date=2026-12-21, prey=Fruit Flies, fromShop=true, sample=true, dusted=true} ; log+(2026-12-23 · Sample: Azul · Fed · Fruit Flies){animalId=sample_azul, type=feed, date=2026-12-23, prey=Fruit Flies, fromShop=true, sample=true, dusted=true} ; log+(2026-12-24 · Sample: Azul · Temp / RH){animalId=sample_azul, type=reading, date=2026-12-24, sample=true, rh=88, tempF=74, night=false} ; log+(2026-06-07 · Sample: Noodle · Expense · Ball Python · $120){animalId=sample_noodle, type=expense, date=2026-06-07, price=120, what=Ball Python, cat=Animals, sample=true}
+[fresh/samples]   animals: Sample: Mango, Sample: Noodle, Sample: Azul
+[fresh/samples] Remove Samples → toast: ✅ Removed 3 Sample Animals · data: animals-(Sample: Mango){archived=false, acquired=2026-08-26, added=2026-12-24, species=Leopard Gecko, guide=leopard-gecko, group=lizard, stage=adult, sex=Female, feedMode=schedule, feedDays=3, prey=Dubia Roaches, trackWeight=true, tgt={"tDay":[75,85],"bask":[88,92],"rhDay":[30,40]}, care={"spot":2,"water":1}, careSet={"spot":"2026-12-21","water":"2026-12-23"}, sample=true, name=Sample: Mango} ; animals-(Sample: Noodle){archived=false, acquired=2026-06-07, added=2026-12-24, species=Ball Python, guide=ball-python, group=snake, stage=juv, sex=Male, feedMode=schedule, feedDays=7, prey=Small Rat, trackWeight=true, tgt={"tDay":[78,82],"bask":[88,92],"rhDay":[55,65]}, sample=true, name=Sample: Noodle} ; animals-(Sample: Azul){archived=false, acquired=2026-09-25, added=2026-12-24, species=Blue Poison Dart Frog, guide=blue-poison-dart-frog, group=amphibian, stage=adult, feedMode=log, feedDays=2, prey=Fruit Flies, trackWeight=false, tgt={"tDay":[70,78],"rhDay":[80,100]}, care={"mist":1}, careSet={"mist":"2026-12-23"}, sample=true, name=Sample: Azul} ; log-(2026-11-24 · Sample: Mango · Weighed · 61 g){animalId=sample_mango, type=weight, date=2026-11-24, grams=61, sample=true} ; log-(2026-12-04 · Sample: Mango · Weighed · 63 g){animalId=sample_mango, type=weight, date=2026-12-04, grams=63, sample=true} ; log-(2026-12-14 · Sample: Mango · Weighed · 66 g){animalId=sample_mango, type=weight, date=2026-12-14, grams=66, sample=true} ; log-(2026-12-23 · Sample: Mango · Weighed · 68 g){animalId=sample_mango, type=weight, date=2026-12-23, grams=68, sample=true} ; log-(2026-12-15 · Sample: Mango · Fed · Dubia Roaches · 6){animalId=sample_mango, type=feed, date=2026-12-15, prey=Dubia Roaches, fromShop=true, count=6, sample=true} ; log-(2026-12-18 · Sample: Mango · Fed · Dubia Roaches · 6){animalId=sample_mango, type=feed, date=2026-12-18, prey=Dubia Roaches, fromShop=true, count=6, sample=true} ; log-(2026-12-21 · Sample: Mango · Fed · Dubia Roaches · 6){animalId=sample_mango, type=feed, date=2026-12-21, prey=Dubia Roaches, fromShop=true, count=6, sample=true} ; log-(2026-12-12 · Sample: Mango · Shed · clean){animalId=sample_mango, type=shed, date=2026-12-12, quality=clean, sample=true} ; log-(2026-10-25 · Sample: Noodle · Weighed · 310 g){animalId=sample_noodle, type=weight, date=2026-10-25, grams=310, sample=true} ; log-(2026-11-24 · Sample: Noodle · Weighed · 352 g){animalId=sample_noodle, type=weight, date=2026-11-24, grams=352, sample=true} ; log-(2026-12-22 · Sample: Noodle · Weighed · 395 g){animalId=sample_noodle, type=weight, date=2026-12-22, grams=395, sample=true} ; log-(2026-12-08 · Sample: Noodle · Fed · Small Rat){animalId=sample_noodle, type=feed, date=2026-12-08, prey=Small Rat, fromShop=true, sample=true} ; log-(2026-12-15 · Sample: Noodle · Refused · Small Rat){animalId=sample_noodle, type=refuse, date=2026-12-15, prey=Small Rat, fromShop=true, sample=true} ; log-(2026-12-16 · Sample: Noodle · In Blue){animalId=sample_noodle, type=blue, date=2026-12-16, sample=true} ; log-(2026-12-21 · Sample: Noodle · Shed · clean){animalId=sample_noodle, type=shed, date=2026-12-21, quality=clean, sample=true} ; log-(2026-12-19 · Sample: Azul · Fed · Fruit Flies){animalId=sample_azul, type=feed, date=2026-12-19, prey=Fruit Flies, fromShop=true, sample=true, dusted=true} ; log-(2026-12-21 · Sample: Azul · Fed · Fruit Flies){animalId=sample_azul, type=feed, date=2026-12-21, prey=Fruit Flies, fromShop=true, sample=true, dusted=true} ; log-(2026-12-23 · Sample: Azul · Fed · Fruit Flies){animalId=sample_azul, type=feed, date=2026-12-23, prey=Fruit Flies, fromShop=true, sample=true, dusted=true} ; log-(2026-12-24 · Sample: Azul · Temp / RH){animalId=sample_azul, type=reading, date=2026-12-24, sample=true, rh=88, tempF=74, night=false} ; log-(2026-06-07 · Sample: Noodle · Expense · Ball Python · $120){animalId=sample_noodle, type=expense, date=2026-06-07, price=120, what=Ball Python, cat=Animals, sample=true}
+[fresh/samples]   after: CorkbarkWelcome To CorkbarkSnakes, lizards, frogs and more: feedings, sheds, wei
+[animal/add] Add → Cancel with nothing typed → data: none
+[animal/add] Add → type a name → Cancel → data: none
+[animal/add] Add → tap outside with a name typed → toast: Tap Cancel To Throw Away What You Typed · sheet open: Add An Animal · data: none
+[animal/add] Add → Save with no name → sheet error: ⚠️ Name: Give The Animal A Name · sheet open: Add An Animal · data: none
+[animal/add] Save with Feeds Every 'abc' → sheet error: ⚠️ Feeds Every: Enter A Whole Number · sheet open: Add An Animal · data: none
+[animal/add] Save with Feeds Every '0' → toast: ✅ Added Zed · data: animals+(Zed){archived=false, acquired=2026-12-24, added=2026-12-24, species=, group=other, morph=, sex=, prey=, freezerItem=, hatched=, enclosure=, notes=, care={}, careOwn=[], feedMode=none, noFeedTracking=true, feedDays=, trackWeight=true, stage=, sched=days, guide=, preyPct=, gear=[], qSince=, qDays=, qEnded=false, careSet={}, arrival={"on":"2026-12-24","state":"offer","steps":[{"k":"heat","t":"Check …, name=Zed}
+[animal/add] Add Rex (ball python, every 7, prey Small Rat) → toast: ✅ Added Rex · data: animals+(Rex){archived=false, acquired=2026-12-24, added=2026-12-24, species=Ball Python, group=snake, morph=, sex=, prey=Small Rat, freezerItem=, hatched=, enclosure=, notes=, care={}, careOwn=[], feedMode=schedule, noFeedTracking=false, feedDays=7, trackWeight=true, stage=, sched=days, guide=, preyPct=, gear=[], qSince=, qDays=, qEnded=false, careSet={}, arrival={"on":"2026-12-24","state":"offer","steps":[{"k":"heat","t":"Check …, name=Rex}
+[animal/add]   toast go button: Arrival Checklist
+[animal/add] Add Luna with Add And Start Another → toast: ✅ Added Luna · sheet open: Add An Animal · data: animals+(Luna){archived=false, acquired=2026-12-24, added=2026-12-24, species=Ball Python, group=snake, morph=, sex=, prey=, freezerItem=, hatched=, enclosure=, notes=, care={}, careOwn=[], feedMode=schedule, noFeedTracking=false, feedDays=7, trackWeight=true, stage=, sched=days, guide=, preyPct=, gear=[], qSince=, qDays=, qEnded=false, careSet={}, arrival={"on":"2026-12-24","state":"offer","steps":[{"k":"heat","t":"Check …, name=Luna}
+[animal/add]   sheet after Add And Start Another: Add An Animal species "Ball Python"
+[animal/edit] Open Rex → data: none
+[animal/edit] Edit Rex → Save with nothing changed → toast: No Changes · data: none
+[animal/edit] Edit Rex → notes → Cancel → data: none
+[animal/edit] Edit Rex → notes, morph → Save → toast: ✅ Saved Rex · data: animals~(Rex){morph=Pastel, notes=Shy at night}
+[animal/edit] Edit Rex → name blank → Save → sheet error: ⚠️ Name: Give The Animal A Name · sheet open: Edit Rex · data: none
+[animal/edit] Edit Rex → name 'Luna' (taken) → Save → sheet error: ⚠️ Name: Luna Already Exists · sheet open: Edit Rex · data: none
+[animal/archive] Open Rex → Details → data: none
+[animal/archive] Archive (tap 1) → data: none
+[animal/archive] Archive (tap 2) → toast: ✅ Archived Rex · data: animals~(Rex){archived=true, archivedOn=2026-12-24, forSale=null}
+[animal/archive] Undo archive → toast: ↩️ Undone · data: animals~(Rex){archived=false, archivedOn=undefined, forSale=undefined}
+[animal/archive] Archive again (2 taps) → toast: ✅ Archived Rex · data: animals~(Rex){archived=true, archivedOn=2026-12-24, forSale=null}
+[animal/archive] More → Archived → Bring Back → toast: ✅ Rex Is Back · data: animals~(Rex){archived=false, archivedOn=null, archivedWhy=null}
+[animal/delete] Delete Luna (2 taps) → toast: ✅ Deleted Luna · data: animals-(Luna){archived=false, acquired=2026-12-24, added=2026-12-24, species=Ball Python, group=snake, morph=, sex=, prey=, freezerItem=, hatched=, enclosure=, notes=, care={}, careOwn=[], feedMode=schedule, noFeedTracking=false, feedDays=7, trackWeight=true, stage=, sched=days, guide=, preyPct=, gear=[], qSince=, qDays=, qEnded=false, careSet={}, arrival={"on":"2026-12-24","state":"offer","steps":[{"k":"heat","t":"Check …, name=Luna} ; deleted+(luna){list=animals, deleted=1798124400000, summary=Luna}
+[animal/delete] Undo delete → toast: ↩️ Undone · data: animals+(Luna){archived=false, acquired=2026-12-24, added=2026-12-24, species=Ball Python, group=snake, morph=, sex=, prey=, freezerItem=, hatched=, enclosure=, notes=, care={}, careOwn=[], feedMode=schedule, noFeedTracking=false, feedDays=7, trackWeight=true, stage=, sched=days, guide=, preyPct=, gear=[], qSince=, qDays=, qEnded=false, careSet={}, arrival={"on":"2026-12-24","state":"offer","steps":[{"k":"heat","t":"Check …, name=Luna} ; deleted-(luna){list=animals, deleted=1798124400000, summary=Luna}
+[animal/delete]   animals now: Zed, Rex, Luna
+[logs/setup] Edit Rex: weights on, misting every 2 → toast: ✅ Saved Rex · data: animals~(Rex){care={"mist":2}, careSet={"mist":"2026-12-24"}}
+[logs/quick] ✓ Fed on the page → toast: ✅ Logged: Rex Fed · data: log+(2026-12-24 · Rex · Fed · Small Rat){animalId=rex, type=feed, date=2026-12-24, prey=Small Rat, fromShop=true}
+[logs/quick] Undo the feed → toast: ↩️ Undone · data: log-(2026-12-24 · Rex · Fed · Small Rat){animalId=rex, type=feed, date=2026-12-24, prey=Small Rat, fromShop=true}
+[logs/quick] ✓ Fed again → toast: ✅ Logged: Rex Fed · data: log+(2026-12-24 · Rex · Fed · Small Rat){animalId=rex, type=feed, date=2026-12-24, prey=Small Rat, fromShop=true}
+[logs/forms] Log → Fed → Cancel → data: none
+[logs/forms] Log → Fed with prey and weight → toast: ✅ Logged: Rex Fed · data: log+(2026-12-24 · Rex · Fed · Medium Rat · 90 g){animalId=rex, type=feed, date=2026-12-24, prey=Medium Rat, preyG=90, fromShop=true}
+[logs/forms] Log → Fed with prey weight 'abc' → sheet error: ⚠️ Prey Weight: Enter A Number · sheet open: Log For Rex · data: none
+[logs/forms] Log → Refused → toast: ✅ Logged: Rex Refused · data: log+(2026-12-24 · Rex · Refused · Small Rat){animalId=rex, type=refuse, date=2026-12-24, prey=Small Rat, fromShop=true}
+[logs/forms] Log → Weight blank → sheet error: ⚠️ Weight: Enter A Number · sheet open: Log For Rex · data: none
+[logs/forms] Log → Weight 'abc' → sheet error: ⚠️ Weight: Enter A Number · sheet open: Log For Rex · data: none
+[logs/forms] Log → Weight -5 → sheet error: ⚠️ Weight: Can't Be Negative · sheet open: Log For Rex · data: none
+[logs/forms] Log → Weight 1,5 → sheet error: ⚠️ Weight: Use A Period For Decimals (3.5) · sheet open: Log For Rex · data: none
+[logs/forms] Log → Weight 350 → toast: ✅ Logged: Rex Weighed 350 g (12.3 oz) · data: animals~(Rex){arrival={"on":"2026-12-24","state":"offer","steps":[{"k":"heat","t":"Check …} ; log+(2026-12-24 · Rex · Weighed · 350 g){animalId=rex, type=weight, date=2026-12-24, grams=350}
+[logs/forms] Log → Shed (Stuck pieces) → toast: ✅ Logged: Rex Shed: In Pieces · data: log+(2026-12-24 · Rex · Shed · pieces){animalId=rex, type=shed, date=2026-12-24, quality=pieces}
+[logs/forms] Log → Temp / RH: humidity 150 → sheet error: ⚠️ Humidity: Enter A Number From 0 To 100 · sheet open: Log For Rex · data: none
+[logs/forms] Log → Temp / RH: nothing → sheet error: ⚠️ Enter The Humidity, The Temperature, Or Both · sheet open: Log For Rex · data: none
+[logs/forms] Log → Temp / RH: 85°F 60% → toast: ✅ Logged: Rex 60% Humidity · 85°F · data: log+(2026-12-24 · Rex · Temp / RH){animalId=rex, type=reading, date=2026-12-24, night=false, rh=60, tempF=85}
+[logs/forms] Log → Care (Misting) → toast: ✅ Logged: Rex Misted · data: log+(2026-12-24 · Rex · Care · Misted){animalId=rex, type=care, date=2026-12-24, what=Misted, care=mist}
+[logs/forms] Log → Note with nothing → toast: ✅ Logged: Rex Note · data: log+(2026-12-24 · Rex · Note){animalId=rex, type=note, date=2026-12-24}
+[logs/forms] Log → Note 'Rubbed nose' → data: none
+[logs/forms] Log → More → Medication with no name → sheet error: ⚠️ Medication: Enter Its Name · sheet open: Log For Rex · data: none
+[logs/forms] Medication Baytril, course 3 days → toast: ✅ Logged: Rex Medication · data: log+(2026-12-24 · Rex · Medication · Baytril){animalId=rex, type=med, date=2026-12-24, what=Baytril, doseMl=0.2, days=3}
+[logs/forms] Log → Vet with fecal Negative → toast: ✅ Logged: Rex Vet · Fecal: Negative · data: log+(2026-12-24 · Rex · Vet){animalId=rex, type=vet, date=2026-12-24, fecal=neg}
+[logs/forms] Log → In Blue → toast: ✅ Logged: Rex In Blue · data: log+(2026-12-24 · Rex · In Blue){animalId=rex, type=blue, date=2026-12-24}
+[logs/forms]   kinds offered on Log: feed,refuse,weight,shed,blue,care,waste,handle,clean,vet,med,pair,clutch,reading,note
+[logs/today] Today (2 days on) → data: none
+[logs/today]   today: TodayNeeds DoingRexMisting Due TodayDoneRexBaytril: Day 3 Of 3, Dose DueDose GivenRexPrey Too Big: 26% Of Body WeightLogAnimalsToday2, 2 DueLogMoneyMore
+[logs/today] Today: Dose Given → toast: ✅ Logged: Rex Baytril Dose (Day 3 Of 3) · data: log+(2026-12-26 · Rex · Dose Given · Baytril){animalId=rex, type=dose, date=2026-12-26, what=Baytril, doseMl=0.2}
+[logs/today] Today: Misting Done → toast: ✅ Logged: Rex Misted · data: log+(2026-12-26 · Rex · Care · Misted){animalId=rex, type=care, date=2026-12-26, what=Misted, care=mist}
+[logs/today] Undo Done → toast: ↩️ Undone · data: log-(2026-12-26 · Rex · Care · Misted){animalId=rex, type=care, date=2026-12-26, what=Misted, care=mist}
+[logs/today] Today: Misting Done again → toast: ✅ Logged: Rex Misted · data: log+(2026-12-26 · Rex · Care · Misted){animalId=rex, type=care, date=2026-12-26, what=Misted, care=mist}
+[logs/today]   today Jan 3: TodayNeeds DoingRexMisting: Overdue 6dDoneRexPrey Too Big: 26% Of Body WeightLogAnimalsToday1, 1 DueLogMoneyMore
+[logs/today] Today: Fed (Rex due) → toast: ✅ Logged: Rex Fed · data: log+(2027-01-03 · Rex · Fed · Small Rat){animalId=rex, type=feed, date=2027-01-03, prey=Small Rat, fromShop=true}
+[logs/edit entry] History → Edit the feed → Save unchanged → toast: No Changes · data: none
+[logs/edit entry] Edit the feed → prey 'Large Rat' → Save → toast: ✅ Saved: Rex Fed · data: log~(2027-01-03 · Rex · Fed · Large Rat){prey=Large Rat}
+[logs/edit entry] Edit the feed → Refused → Save → toast: ✅ Saved: Rex Refused · data: log~(2027-01-03 · Rex · Refused · Large Rat){type=refuse}
+[logs/edit entry] Edit the feed → Cancel after a change → data: none
+[logs/edit entry] Edit the weight → 'abc' → Save → sheet error: ⚠️ Weight: Enter A Number · sheet open: Edit Rex · Weighed · data: none
+[logs/edit entry] Edit the weight → 360 → Save → toast: ✅ Saved: Rex Weighed · data: log~(2026-12-24 · Rex · Weighed · 360 g){grams=360}
+[logs/delete entry] Delete the note (tap 1) → data: none
+[logs/delete entry] Delete the note (tap 2) → toast: ✅ Deleted: Rex Note · data: log-(2026-12-24 · Rex · Note){animalId=rex, type=note, date=2026-12-24} ; deleted+(app-1798124400011){list=log, deleted=1798988400000, summary=2026-12-24 · Rex · Note}
+[logs/delete entry] Undo delete → toast: ↩️ Undone · data: log+(2026-12-24 · Rex · Note){animalId=rex, type=note, date=2026-12-24} ; deleted-(app-1798124400011){list=log, deleted=1798988400000, summary=2026-12-24 · Rex · Note}
+[logs/delete entry] Log tab: filter Weights → data: none
+[logs/delete entry]   log filtered: LogAllFeedsShedsWeightsCareHealthBreedingFreezerDec 24, 2026Rex · Weighed · 360 g (12.7 oz)LogAnimalsToday1, 1 DueLogMoneyMore
+[logs/delete entry] Log tab: delete the weight from the Log tab (2 taps) → toast: ✅ Deleted: Rex Weighed · data: animals~(Rex){arrival={"on":"2026-12-24","state":"offer","steps":[{"k":"heat","t":"Check …} ; log-(2026-12-24 · Rex · Weighed · 360 g){animalId=rex, type=weight, date=2026-12-24, grams=360} ; deleted+(app-1798124400006){list=log, deleted=1798988400000, summary=2026-12-24 · Rex · Weighed · 360 g}
+[logs/delete entry] Log tab: filter All → data: none
+[logs/delete entry]   log entries: 13
+[gear/gear] Edit Rex: gear Thermostat every 'abc' → sheet error: ⚠️ Replace Every: Enter A Whole Number · sheet open: Edit Rex · data: none
+[gear/gear] gear Thermostat every 1, Heat Mat every 2 → toast: ✅ Saved Rex · data: animals~(Rex){gear=[{"name":"Thermostat","every":1,"last":"2026-12-24"},{"name":"Heat …}
+[gear/gear] own care 'Soak' every 3 → toast: ✅ Saved Rex · data: animals~(Rex){care={"own_perch_check":3}, careOwn=[{"k":"own_perch_check","name":"Perch Check","every":3}], careSet={"own_perch_check":"2026-12-24"}}
+[gear/gear] Edit Rex: rename Thermostat → Thermostat 2 → toast: ✅ Saved Rex · data: animals~(Rex){gear=[{"name":"Thermostat 2","every":1,"last":"2026-12-24"},{"name":"Hea…}
+[gear/gear] Edit Rex: rename onto Heat Mat (taken) → toast: ⚠️ Heat Mat Is Already In The Gear List · sheet open: Edit Rex · data: none
+[gear/bulbs] Add A Bulb with no name/type → toast: ✅ Added: Rex T5 HO UVB · Replace By Dec 24, 2027 · data: animals~(Rex){bulbs=[{"id":"b-my1ouao5","kind":"uvb","type":"t5","brand":"","strength":…}
+[gear/bulbs]   bulb sheet: 
+[gear/bulbs] Add A Bulb (first type, Arcadia, 6 months) → data: none
+[gear/bulbs]   bulbs: [{"id":"b-my1ouao5","kind":"uvb","type":"t5","brand":"","strength":"","installed":"2026-12-24"}]
+[gear/bulbs] Bulb Changed → toast: ✅ Logged: Rex T5 HO UVB Changed · Replace By Dec 24, 2027 · data: log+(2026-12-24 · Rex · Bulb · T5 HO UVB){animalId=rex, type=bulb, date=2026-12-24, what=T5 HO UVB, bulb=b-my1ouao5}
+[gear/bulbs] Undo Bulb Changed → toast: ↩️ Undone · data: log-(2026-12-24 · Rex · Bulb · T5 HO UVB){animalId=rex, type=bulb, date=2026-12-24, what=T5 HO UVB, bulb=b-my1ouao5}
+[gear/bulbs] Edit bulb → brand 'ReptiSun' → Save → toast: ✅ Saved: Rex ReptiSun T5 HO UVB · Replace By Dec 24, 2027 · data: animals~(Rex){bulbs=[{"id":"b-my1ouao5","kind":"uvb","type":"t5","brand":"ReptiSun","st…}
+[gear/bulbs] Edit bulb → Save unchanged → toast: No Changes · data: none
+[gear/bulbs] Remove bulb (from Edit) → toast: ✅ Removed: Rex ReptiSun T5 HO UVB · data: animals~(Rex){bulbs=[]}
+[gear/today] Today (3 days on) → data: none
+[gear/today]   today: TodayNeeds DoingRexThermostat 2: Overdue 2dReplacedRexHeat Mat: Overdue 1dReplacedRexPerch Check Due TodayDoneLogAnimalsToday3, 3 DueLogMoneyMore
+[gear/today] Today: Thermostat 2 ✓ → toast: ✅ Logged: Rex Thermostat 2 Replaced · data: log+(2026-12-27 · Rex · Gear · Thermostat 2){animalId=rex, type=gear, date=2026-12-27, what=Thermostat 2}
+[gear/today] Undo gear ✓ → toast: ↩️ Undone · data: log-(2026-12-27 · Rex · Gear · Thermostat 2){animalId=rex, type=gear, date=2026-12-27, what=Thermostat 2}
+[gear/today] Today: own care Done → toast: ✅ Logged: Rex Perch Check Done · data: log+(2026-12-27 · Rex · Care · Perch Check){animalId=rex, type=care, date=2026-12-27, what=Perch Check, care=own_perch_check}
+[gear/today]   gear now: [{"name":"Thermostat 2","every":1,"last":"2026-12-24"},{"name":"Heat Mat","every":2,"last":"2026-12-24"}] · careOwn [{"k":"own_perch_check","name":"Perch Check","every":3}]
+[freezer/sizes] Add A Feeder Size with no name → sheet error: ⚠️ Name: Enter The Feeder Size · sheet open: Add A Feeder Size · data: none
+[freezer/sizes] … count 'lots' → sheet error: ⚠️ How Many: Enter A Whole Number · sheet open: Add A Feeder Size · data: none
+[freezer/sizes] … Small Rat 10, Warn At 3 → toast: ✅ Added Small Rat · data: log+(2026-12-24 · Freezer · Recount 10 · Small Rat){type=freezer, item=small_rat, kind=count, qty=10, date=2026-12-24, animalId=null, note=null} ; freezer+(Small Rat){name=Small Rat, low=3, grams=null}
+[freezer/sizes]   freezer: [{"id":"small_rat","name":"Small Rat","low":3,"grams":null,"updated":1798124400000,"v":1}]
+[freezer/sizes] Bought → 5 for $12.50 → toast: ✅ Bought 5 Small Rat · data: log+(2026-12-24 · Freezer · Bought 5 · Small Rat · $12.5){type=freezer, item=small_rat, kind=buy, qty=5, date=2026-12-24, animalId=null, note=null, price=12.5} ; freezer~(Small Rat){unitCost=2.5, costNote=Last purchase 2026-12-24: $12.5 for 5}
+[freezer/sizes] Bought → 0 → sheet error: ⚠️ How Many: Enter A Whole Number From 1 To 100,000 · sheet open: Bought Small Rat · data: none
+[freezer/sizes] Recount → 12 → toast: ✅ Small Rat Recounted: 12 · data: log+(2026-12-24 · Freezer · Recount 12 · Small Rat){type=freezer, item=small_rat, kind=count, qty=12, date=2026-12-24, animalId=null, note=null}
+[freezer/sizes] Edit Rex: Freezer Feeder Small Rat → toast: ✅ Saved Rex · data: animals~(Rex){freezerItem=small_rat}
+[freezer/sizes] ✓ Fed pulls one → toast: ✅ Logged: Rex Fed · Small Rat Taken From The Freezer (11 Left) · data: log+(2026-12-24 · Rex · Fed){animalId=rex, type=feed, date=2026-12-24, freezerItem=small_rat} ; log+(2026-12-24 · Freezer · Pulled 1 · Small Rat){type=freezer, item=small_rat, kind=pull, qty=1, date=2026-12-24, animalId=rex, note=null}
+[freezer/sizes]   count: 11
+[freezer/sizes] Undo the feed (puts it back?) → toast: ↩️ Undone · data: log-(2026-12-24 · Rex · Fed){animalId=rex, type=feed, date=2026-12-24, freezerItem=small_rat} ; log-(2026-12-24 · Freezer · Pulled 1 · Small Rat){type=freezer, item=small_rat, kind=pull, qty=1, date=2026-12-24, animalId=rex, note=null}
+[freezer/sizes]   count after undo: 12
+[freezer/sizes] Edit size → name 'Small Rats', warn 2 → toast: ✅ Saved Small Rats · data: freezer~(Small Rats){name=Small Rats, low=2}
+[freezer/sizes] Edit size → No Longer Used → toast: ✅ Saved Small Rats · data: freezer~(Small Rats){unused=true}
+[freezer/sizes] Use Again → toast: ✅ Small Rats Is Back In The Freezer List · data: freezer~(Small Rats){unused=false}
+[freezer/sizes]   freezer screen: Freezer & FeedersFrozen12Small RatsAbout 12 Weeks Left · Rex · $2.50 EachLast Restock Today: 5 For $12.50BoughtRecountEditLive CulturesFruit fly cultures, roach and cricket colonies, isopods and springtails: get a nudge when one needs feeding, watering or restarting.➕ Add A CultureRestocks And Pulls
+[supplies/supplies] Add A Supply with no name → sheet error: ⚠️ Name: Enter The Supply · sheet open: Add A Supply · data: none
+[supplies/supplies] … Calcium With D3, expires 2027-03-01 → toast: ✅ Added Calcium With D3 · data: supplies+(Calcium With D3){name=Calcium With D3, level=ok, expires=2027-03-01}
+[supplies/supplies] Level → Low → toast: ✅ Calcium With D3: Low · data: supplies~(Calcium With D3){level=low}
+[supplies/supplies] Level → Out → toast: ✅ Calcium With D3: Out · data: supplies~(Calcium With D3){level=out}
+[supplies/supplies] Undo → toast: ↩️ Undone · data: supplies~(Calcium With D3){level=low}
+[supplies/supplies] Edit → Save unchanged → toast: No Changes · data: none
+[supplies/supplies] Edit → name 'Calcium + D3' → toast: ✅ Saved Calcium + D3 · data: supplies~(Calcium + D3){name=Calcium + D3}
+[supplies/supplies] Today shows it low? → data: none
+[supplies/supplies]   today: Today📅Nothing To Do YetFeeds, care and freezer reminders show here once you add an animal.Add Your First AnimalAnimalsTodayLogMoneyMore
+[supplies/supplies] Delete (2 taps) → toast: ✅ Removed Calcium + D3 · data: supplies-(Calcium + D3){name=Calcium + D3, level=low, expires=2027-03-01} ; deleted+(calcium_with_d3){list=supplies, deleted=1798124400000, summary=Calcium + D3}
+[supplies/supplies] Undo delete → toast: ↩️ Undone · data: supplies+(Calcium + D3){name=Calcium + D3, level=low, expires=2027-03-01} ; deleted-(calcium_with_d3){list=supplies, deleted=1798124400000, summary=Calcium + D3}
+[supplies/supplies]   supplies: [["Calcium + D3","low"]]
+[cultures/cultures] Freezer & Feeders → Add A Culture → sheet open: Add A Culture · data: none
+[cultures/cultures]   culture sheet: Add A CultureWhatFruit FliesSpringtailsIsopodsDubia RoachesCricketsBlack Soldier Fly LarvaeMealwormsOtherName (Optional)StartedRestart Every (Days) (Optional)Feed / Water Every (Days) (Optional)Fruit fly cultures are usually restarted every 1–2 weeks
+[cultures/cultures] … Save with no name → toast: ✅ Added Fruit Flies · data: settings+(cultures){value=[{"id":"cf-my1ouao0","name":"Fruit Flies","kind":"ff","started":"20…}
+[cultures/cultures] … Dubia, care every 7 → data: none
+[cultures/cultures]   settings keys: pro,cultures · cultures [{"id":"cf-my1ouao0","name":"Fruit Flies","kind":"ff","started":"2026-12-24","restart":14,"care":null,"level":"ok","lastCare":""}]
+[cultures/cultures] Culture cared for → toast: ✅ Fruit Flies: Fed / Watered · data: settings~(cultures){value=[{"id":"cf-my1ouao0","name":"Fruit Flies","kind":"ff","started":"20…}
+[cultures/cultures] Culture level Low → toast: ✅ Fruit Flies: Marked Low · data: settings~(cultures){value=[{"id":"cf-my1ouao0","name":"Fruit Flies","kind":"ff","started":"20…}
+[cultures/cultures] Edit culture → Save unchanged → toast: No Changes · data: none
+[cultures/cultures] Delete culture (2 taps) → toast: ✅ Deleted Fruit Flies · data: settings~(cultures){value=[]}
+[cultures/cultures]   freezer & feeders: Freezer & Feeders🧊No Feeder Sizes YetAdd the frozen feeders you keep (Small Mice, Weaned Rats…) to count them and get a warning before you run out.Add A Feeder SizeLive CulturesFruit fly cultures, ro
+[breeding/father Atlas] Pairing for Luna → toast: ✅ Logged: Luna Paired With Atlas · data: log+(2026-09-01 · Luna · Paired · Atlas){animalId=luna, type=pair, date=2026-09-01, what=Atlas, mateId=atlas}
+[breeding/father Atlas]   clutch Father: "atlas" / 0
+[breeding/father Atlas] Clutch: 6 eggs → toast: ✅ Logged: Luna Clutch Laid · 6 Eggs · data: log+(2026-10-01 · Luna · Clutch Laid · 6 · Atlas){animalId=luna, type=clutch, date=2026-10-01, what=Atlas, count=6, mateId=atlas}
+[breeding/father Atlas] Clutch page → data: none
+[breeding/father Atlas]   clutch page: Luna's ClutchIncubating: Day 85Luna × Atlas · Typical Range Unknown🔦Candled➖Egg Loss🐣HatchedLaidOct 1, 2026IncubatingDay 85MotherLunaFatherAtlasEggs Laid6Good6Slugs / Infertile0Hatched0Still Incubating6 EggsHatch WindowTypical Range UnknownExpected HatchNot 
+[breeding/father Atlas] Candled: 1 slug → toast: ✅ Logged: Candled Luna's Clutch · 6 Good · 0 Slugs · data: log+(2026-12-24 · Luna · Candle){animalId=luna, type=candle, date=2026-12-24, clutchId=app-1798124400001, good=6, slugs=0}
+[breeding/father Atlas] Egg Loss: 1 → toast: ✅ Logged: 1 Egg Lost From Luna's Clutch · data: log+(2026-12-24 · Luna · Eggloss · 1){animalId=luna, type=eggloss, date=2026-12-24, count=1, clutchId=app-1798124400001}
+[breeding/father Atlas] Hatched: 9 (more than left) → sheet error: ⚠️ How Many Hatched: Only 5 Eggs Are Still Incubating · sheet open: Hatched: Luna's Clutch · data: none
+[breeding/father Atlas] Hatched: 2 → toast: ✅ Logged: 2 Hatched From Luna's Clutch · 3 Eggs Still Incubating · data: log+(2026-12-01 · Luna · Hatch · 2){animalId=luna, type=hatch, date=2026-12-01, count=2, clutchId=app-1798124400001}
+[breeding/father Atlas] Make All hatchlings → toast: ✅ Added 2 Hatchlings From Luna's Clutch · data: animals+(Hatchling #1){archived=false, acquired=2026-12-01, added=2026-12-24, species=Ball Python, guide=, group=snake, morph=, hets=, sex=, stage=baby, feedMode=schedule, noFeedTracking=false, feedDays=7, trackWeight=true, prey=, freezerItem=, hatched=2026-12-01, dam=luna, sire=atlas, sireName=, clutchId=app-1798124400001, hatchNo=1, lineage=Luna × Atlas, care={}, careSet={}, gear=[], qSince=, qDays=, name=Hatchling #1} ; animals+(Hatchling #2){archived=false, acquired=2026-12-01, added=2026-12-24, species=Ball Python, guide=, group=snake, morph=, hets=, sex=, stage=baby, feedMode=schedule, noFeedTracking=false, feedDays=7, trackWeight=true, prey=, freezerItem=, hatched=2026-12-01, dam=luna, sire=atlas, sireName=, clutchId=app-1798124400001, hatchNo=2, lineage=Luna × Atlas, care={}, careSet={}, gear=[], qSince=, qDays=, name=Hatchling #2}
+[breeding/father Atlas]   hatchlings: 2 · Hatchling #1 sire "" lineage 12; Hatchling #2 sire "" lineage 12
+[breeding/father Atlas] Edit the clutch entry → Save unchanged → toast: No Changes · data: none
+[breeding/father Zeus] Pairing for Luna → toast: ✅ Logged: Luna Paired With Zeus · data: log+(2026-09-01 · Luna · Paired · Zeus){animalId=luna, type=pair, date=2026-09-01, what=Zeus}
+[breeding/father Zeus]   clutch Father: "__other" / 4
+[breeding/father Zeus] Clutch: 6 eggs → toast: ✅ Logged: Luna Clutch Laid · 6 Eggs · data: log+(2026-10-01 · Luna · Clutch Laid · 6 · Zeus){animalId=luna, type=clutch, date=2026-10-01, what=Zeus, count=6}
+[breeding/father Zeus] Clutch page → data: none
+[breeding/father Zeus]   clutch page: Luna's ClutchIncubating: Day 85Luna × Zeus · Typical Range Unknown🔦Candled➖Egg Loss🐣HatchedLaidOct 1, 2026IncubatingDay 85MotherLunaFatherZeusEggs Laid6Good6Slugs / Infertile0Hatched0Still Incubating6 EggsHatch WindowTypical Range UnknownExpected HatchNot Se
+[breeding/father Zeus] Candled: 1 slug → toast: ✅ Logged: Candled Luna's Clutch · 6 Good · 0 Slugs · data: log+(2026-12-24 · Luna · Candle){animalId=luna, type=candle, date=2026-12-24, clutchId=app-1798124400001, good=6, slugs=0}
+[breeding/father Zeus] Egg Loss: 1 → toast: ✅ Logged: 1 Egg Lost From Luna's Clutch · data: log+(2026-12-24 · Luna · Eggloss · 1){animalId=luna, type=eggloss, date=2026-12-24, count=1, clutchId=app-1798124400001}
+[breeding/father Zeus] Hatched: 9 (more than left) → sheet error: ⚠️ How Many Hatched: Only 5 Eggs Are Still Incubating · sheet open: Hatched: Luna's Clutch · data: none
+[breeding/father Zeus] Hatched: 2 → toast: ✅ Logged: 2 Hatched From Luna's Clutch · 3 Eggs Still Incubating · data: log+(2026-12-01 · Luna · Hatch · 2){animalId=luna, type=hatch, date=2026-12-01, count=2, clutchId=app-1798124400001}
+[breeding/father Zeus] Make All hatchlings → toast: ✅ Added 2 Hatchlings From Luna's Clutch · data: animals+(Hatchling #1){archived=false, acquired=2026-12-01, added=2026-12-24, species=Ball Python, guide=, group=snake, morph=, hets=, sex=, stage=baby, feedMode=schedule, noFeedTracking=false, feedDays=7, trackWeight=true, prey=, freezerItem=, hatched=2026-12-01, dam=luna, sire=, sireName=Zeus, clutchId=app-1798124400001, hatchNo=1, lineage=Luna × Zeus, care={}, careSet={}, gear=[], qSince=, qDays=, name=Hatchling #1} ; animals+(Hatchling #2){archived=false, acquired=2026-12-01, added=2026-12-24, species=Ball Python, guide=, group=snake, morph=, hets=, sex=, stage=baby, feedMode=schedule, noFeedTracking=false, feedDays=7, trackWeight=true, prey=, freezerItem=, hatched=2026-12-01, dam=luna, sire=, sireName=Zeus, clutchId=app-1798124400001, hatchNo=2, lineage=Luna × Zeus, care={}, careSet={}, gear=[], qSince=, qDays=, name=Hatchling #2}
+[breeding/father Zeus]   hatchlings: 2 · Hatchling #1 sire "Zeus" lineage 11; Hatchling #2 sire "Zeus" lineage 11
+[breeding/father Zeus] Edit the clutch entry → Save unchanged → toast: No Changes · data: none
+[breeding/long father] Pairing for Luna → toast: ✅ Logged: Luna Paired With Pastel Enchi Clown Het Pied Proven Male From Bob Smith Reptiles Phoenix (2024) #12 · data: log+(2026-09-01 · Luna · Paired · Pastel Enchi Clown Het Pied Proven Mal…){animalId=luna, type=pair, date=2026-09-01, what=Pastel Enchi Clown Het Pied Proven Male From Bob Smith Reptiles Pho…}
+[breeding/long father]   clutch Father: "__other" / 82
+[breeding/long father] Clutch: 6 eggs → toast: ✅ Logged: Luna Clutch Laid · 6 Eggs · data: log+(2026-10-01 · Luna · Clutch Laid · 6 · Pastel Enchi Clown Het Pied P…){animalId=luna, type=clutch, date=2026-10-01, what=Pastel Enchi Clown Het Pied Proven Male From Bob Smith Reptiles Pho…, count=6}
+[breeding/long father] Clutch page → data: none
+[breeding/long father]   clutch page: Luna's ClutchIncubating: Day 85Luna × Pastel Enchi Clown Het Pied Proven Male From Bob Smith Reptiles Phoenix (2024) #12 · Typical Range Unknown🔦Candled➖Egg Loss🐣HatchedLaidOct 1, 2026IncubatingDay 85MotherLunaFatherPastel Enchi Clown Het Pied Proven Male Fr
+[breeding/long father] Candled: 1 slug → toast: ✅ Logged: Candled Luna's Clutch · 6 Good · 0 Slugs · data: log+(2026-12-24 · Luna · Candle){animalId=luna, type=candle, date=2026-12-24, clutchId=app-1798124400001, good=6, slugs=0}
+[breeding/long father] Egg Loss: 1 → toast: ✅ Logged: 1 Egg Lost From Luna's Clutch · data: log+(2026-12-24 · Luna · Eggloss · 1){animalId=luna, type=eggloss, date=2026-12-24, count=1, clutchId=app-1798124400001}
+[breeding/long father] Hatched: 9 (more than left) → sheet error: ⚠️ How Many Hatched: Only 5 Eggs Are Still Incubating · sheet open: Hatched: Luna's Clutch · data: none
+[breeding/long father] Hatched: 2 → toast: ✅ Logged: 2 Hatched From Luna's Clutch · 3 Eggs Still Incubating · data: log+(2026-12-01 · Luna · Hatch · 2){animalId=luna, type=hatch, date=2026-12-01, count=2, clutchId=app-1798124400001}
+[breeding/long father] Make All hatchlings → toast: ✅ Added 2 Hatchlings From Luna's Clutch · Father's Name Is Longer Than 80 Characters: Cut To Fit · data: animals+(Hatchling #1){archived=false, acquired=2026-12-01, added=2026-12-24, species=Ball Python, guide=, group=snake, morph=, hets=, sex=, stage=baby, feedMode=schedule, noFeedTracking=false, feedDays=7, trackWeight=true, prey=, freezerItem=, hatched=2026-12-01, dam=luna, sire=, sireName=Pastel Enchi Clown Het Pied Proven Male From Bob Smith Reptiles Pho…, clutchId=app-1798124400001, hatchNo=1, lineage=Luna × Pastel Enchi Clown Het Pied Proven Male From Bob Smith Repti…, care={}, careSet={}, gear=[], qSince=, qDays=, name=Hatchling #1} ; animals+(Hatchling #2){archived=false, acquired=2026-12-01, added=2026-12-24, species=Ball Python, guide=, group=snake, morph=, hets=, sex=, stage=baby, feedMode=schedule, noFeedTracking=false, feedDays=7, trackWeight=true, prey=, freezerItem=, hatched=2026-12-01, dam=luna, sire=, sireName=Pastel Enchi Clown Het Pied Proven Male From Bob Smith Reptiles Pho…, clutchId=app-1798124400001, hatchNo=2, lineage=Luna × Pastel Enchi Clown Het Pied Proven Male From Bob Smith Repti…, care={}, careSet={}, gear=[], qSince=, qDays=, name=Hatchling #2}
+[breeding/long father]   hatchlings: 2 · Hatchling #1 sire "Pastel Enchi Clown Het Pied Proven Male From Bob Smith Reptiles Phoenix (2024) #" lineage 89; Hatchling #2 sire "Pastel Enchi Clown Het Pied Proven Male From Bob Smith Reptiles Phoenix (2024) #" lineage 89
+[breeding/long father] Edit the clutch entry → Save unchanged → toast: No Changes · data: none
+[money/money] Money tab (empty) → data: none
+[money/money]   money: MoneyDecember 2026$0InNothing Sold$0SpentNothing Bought$0NetThis MonthPurchaseSale💵No Money Logged YetLog what you buy and sell to see where the money goes. Freezer purchases with a price count here too.Log A PurchaseLogAnimalsTodayLogMoneyMore
+[money/money] Purchase → Save empty → sheet error: ⚠️ What: Enter What It Was · sheet open: Log A Purchase · data: none
+[money/money] Purchase → price 'abc' → sheet error: ⚠️ Cost: Enter A Number · sheet open: Log A Purchase · data: none
+[money/money] Purchase → price -4 → sheet error: ⚠️ Cost: Can't Be Negative · sheet open: Log A Purchase · data: none
+[money/money] Purchase → Substrate $24.99 → toast: ✅ Purchase Logged: Substrate $24.99 · data: log+(2026-12-24 · General · Expense · Substrate · $24.99){animalId=null, type=expense, date=2026-12-24, price=24.99, what=Substrate, cat=Supplies}
+[money/money] Purchase → Cancel after typing → data: none
+[money/money]   sale sheet: Log A SaleWhatPrice $How Many (Optional)Buyer (Optional)Fees $ (Optional)CategoryAnimalFeedersSuppliesOtherFor (Optional)GeneralRexDate📦 Shipped? Add ShippingShipped OnCarrier (Optional)Pick OneUPSFedExUSPSDHLOtherTracking Number (Optional)ArrivedNot YetArrived OKArrived Dead (DOA)Note (Optional)Ca
+[money/money] Sale → Rex $150, Archive As Sold → toast: ✅ Sale Logged: Rex $150 · Rex Archived As Sold · data: animals~(Rex){archived=true, archivedWhy=sold, archivedOn=2026-12-24, forSale=null} ; log+(2026-12-24 · Rex · Sale · Rex · $150 · → Sam){animalId=rex, type=sale, date=2026-12-24, price=150, what=Rex, cat=Animal, buyer=Sam}
+[money/money]   money after: MoneyDecember 2026$150In1 Sale$24.99Spent1 Purchase+$125.01NetThis MonthPurchaseSaleLatest🐍RexToday · Sold · To Sam+$150🧾SubstrateToday · Supplies−$24.99See All Money ›2026$150JFMAMJJASONDInSpentBreakdownCategoryInSpentNetAnimal$150—+$150Supplies—$24.99−$24.99AnimalsTodayLogMoneyMore
+[money/money] Month ← (Nov) → data: none
+[money/money]   money Nov: MoneyNovember 2026$0InNothing Sold$0SpentNothing Bought$0NetThis MonthPurchaseSaleLatestNothing Logged In November 2026See All Money ›2026$150JFMAMJJASONDInSpentBreakdownNothing Logged In November 202
+[money/money] Month → (Dec) → data: none
+[money/money] See All Money → data: none
+[money/money]   all money:  Purchase+$125.01NetThis MonthPurchaseSaleLatest🐍RexToday · Sold · To Sam+$150🧾SubstrateToday · Supplies−$24.99All MoneyTodayRex · Sale · Rex · To Sam+$150Purchase · Substrate−$24.992026$150JFMAMJJASONDInSpentBreakdownCategoryInSpentNetAnimal$150—+$150Supplies—$24.99−$24.99AnimalsTodayLogMoneyMore
+[money/money] Edit the purchase → $30 → Save → toast: ✅ Saved: Purchase · data: log~(2026-12-24 · General · Expense · Substrate · $30){price=30}
+[money/money] Edit the sale → Save unchanged → toast: No Changes · data: none
+[money/money] Delete the purchase (2 taps) → toast: ✅ Deleted: Purchase · data: log-(2026-12-24 · General · Expense · Substrate · $30){animalId=null, type=expense, date=2026-12-24, price=30, what=Substrate, cat=Supplies} ; deleted+(app-1798124400001){list=log, deleted=1798124400000, summary=2026-12-24 · General · Expense · Substrate · $30}
+[money/money] Undo → toast: ↩️ Undone · data: log+(2026-12-24 · General · Expense · Substrate · $30){animalId=null, type=expense, date=2026-12-24, price=30, what=Substrate, cat=Supplies} ; deleted-(app-1798124400001){list=log, deleted=1798124400000, summary=2026-12-24 · General · Expense · Substrate · $30}
+[money/money]   Rex archived: true forSale null
+[money/money]   chart/breakdown present: {"chart":true,"breakdown":true,"tiles":3}
+[screens/search] Search 'pastel' → data: none
+[screens/search]   results: Animals (1)RexBall Python · Pastel
+[screens/search] Search 'small rat' → data: none
+[screens/search]   results: Animals (1)RexBall Python · PastelLog (1)Today · Rex · FedSmall Rat
+[screens/search] Search 'zzzz' → data: none
+[screens/search]   results: No MatchesNothing Matches “zzzz”. Try fewer words or another name.Clear Search
+[screens/search] Search 'rex' → open it → data: none
+[screens/search]   page: Rex
+[screens/views] Photo Cards → toast: ✅ Showing Animals As Photo Cards · data: none
+[screens/views]   cards shown: 1 rows 0
+[screens/detail] tab overview → data: none
+[screens/detail]   overview: Rex🐍RexBall Python · PastelNext Feed Dec 31FedRefusedWeighShedIn BlueCareTemp / RHNoteMoreAdd A PhotoOverviewGrowthHistoryPhotosDetailsFeedingIn 7dLast Today · Small RatLast ShedNot YetLog One To StartWeightNot YetNot Weighed Yet📋 New Arr
+[screens/detail] tab growth → data: none
+[screens/detail]   growth: Rex🐍RexBall Python · PastelNext Feed Dec 31FedRefusedWeighShedIn BlueCareTemp / RHNoteMoreAdd A PhotoOverviewGrowthHistoryPhotosDetailsWeightNo weights yet. Tap Weigh to start the chart.ShedsNo sheds logged yet.Feedings A MonthJFMAMJJASON1
+[screens/detail] tab history → data: none
+[screens/detail]   history: Rex🐍RexBall Python · PastelNext Feed Dec 31FedRefusedWeighShedIn BlueCareTemp / RHNoteMoreAdd A PhotoOverviewGrowthHistoryPhotosDetailsTodayFed · Small RatLogAnimalsTodayLogMoneyMore
+[screens/detail] tab photos → data: none
+[screens/detail]   photos: Rex🐍RexBall Python · PastelNext Feed Dec 31FedRefusedWeighShedIn BlueCareTemp / RHNoteMoreAdd A PhotoOverviewGrowthHistoryPhotosDetails📷No Photos YetAdd a photo now and then to see how Rex grows. Every photo is kept here, newest first.📷 
+[screens/detail] tab details → data: none
+[screens/detail]   details: Rex🐍RexBall Python · PastelNext Feed Dec 31FedRefusedWeighShedIn BlueCareTemp / RHNoteMoreAdd A PhotoOverviewGrowthHistoryPhotosDetailsSpeciesBall PythonMorphPastelPreySmall RatTypeSnakeFeedingEvery 7 DaysWeightTrackedAcquiredDec 24, 2026✏
+[screens/detail]   tiles: 
+[screens/detail]   pills: Fed | Refused | Weigh | Shed | In Blue | Care | Temp / RH | Note | More | Add A Photo
+[screens/detail] + Log on the animal page → sheet open: Log For Rex · data: none
+[screens/detail]   sheet: Log For Rex
+[screens/menus] ⋮ More Options → data: none
+[screens/menus]   ⋮ rows: purchase, sale, more:freezer, more:supplies, more:breeding, more:guide, more:archived, more:backup
+[screens/menus] ⋮ → purchase → sheet open: Log A Purchase · data: none
+[screens/menus]   purchase: sheet Log A Purchase
+[screens/menus] ⋮ → sale → sheet open: Log A Sale · data: none
+[screens/menus]   sale: sheet Log A Sale
+[screens/menus] ⋮ → more:freezer → data: none
+[screens/menus]   more:freezer: screen Freezer & Feeders
+[screens/menus] ⋮ → more:supplies → data: none
+[screens/menus]   more:supplies: screen Supplies
+[screens/menus] ⋮ → more:breeding → data: none
+[screens/menus]   more:breeding: screen Breeding
+[screens/menus] ⋮ → more:guide → data: none
+[screens/menus]   more:guide: screen Care Guide
+[screens/menus] ⋮ → more:archived → data: none
+[screens/menus]   more:archived: screen Archived Animals
+[screens/menus] ⋮ → more:backup → data: none
+[screens/menus]   more:backup: screen Backup & Restore
+[screens/menus] More tab → data: none
+[screens/menus]   More rows: more:pro, more:freezer, more:supplies, more:breeding, more:archived, more:guide, more:outage, more:sitter, more:labels, more:settings, more:backup, more:feedback
+[screens/menus] more:pro → data: none
+[screens/menus]   more:pro: sheet Corkbark Pro · More⭐Corkbark ProUnlockedYour Room🧊Freezer & FeedersNo Feeder Sizes Yet🧴SuppliesSubstrate, supplements, insects…🥚Bree
+[screens/menus] more:freezer → data: none
+[screens/menus]   more:freezer: screen Freezer & Feeders · Freezer & Feeders🧊No Feeder Sizes YetAdd the frozen feeders you keep (Small Mice, Weaned Rats…) to count them and get a
+[screens/menus] more:supplies → data: none
+[screens/menus]   more:supplies: screen Supplies · Supplies🧴No Supplies YetKeep track of substrate, calcium, vitamins, feeder insects and anything that runs out or expire
+[screens/menus] more:breeding → data: none
+[screens/menus]   more:breeding: screen Breeding · Breeding💞 Pairing🥚 Clutch🥚No Breeding Logged YetLog pairings, locks and clutches to follow the eggs from the day they
+[screens/menus] more:archived → data: none
+[screens/menus]   more:archived: screen Archived Animals · Archived Animals🗃️Nothing ArchivedAn animal you archive (sold, rehomed or passed away) keeps its history here.AnimalsTo
+[screens/menus] more:guide → data: none
+[screens/menus]   more:guide: screen Care Guide · Care GuideSearchAllSnakesLizardsGeckosChameleonsTurtlesTortoisesFrogsSalamandersCaeciliansAckie MonitorVaranus acanthuru
+[screens/menus] more:outage → data: none
+[screens/menus]   more:outage: screen Power Outage · Power OutageRight AwayKeep enclosure doors and lids shut to hold the heat in.Cover enclosures with blankets or towels, l
+[screens/menus] more:sitter → data: none
+[screens/menus]   more:sitter: screen More · More⭐Corkbark ProUnlockedYour Room🧊Freezer & FeedersNo Feeder Sizes Yet🧴SuppliesSubstrate, supplements, insects…🥚Bree
+[screens/menus] more:labels → data: none
+[screens/menus]   more:labels: sheet Enclosure Labels · More⭐Corkbark ProUnlockedYour Room🧊Freezer & FeedersNo Feeder Sizes Yet🧴SuppliesSubstrate, supplements, insects…🥚Bree
+[screens/menus] more:settings → data: none
+[screens/menus]   more:settings: screen Settings · SettingsMaintenance DaysMonTueWedThuFriSatSunMove Due DatesEarlierClosestLaterJobs still follow their schedules; their d
+[screens/menus] more:backup → data: none
+[screens/menus]   more:backup: screen Backup & Restore · Backup & RestoreSave A BackupOne file with every animal, log entry, freezer count and photo. Keep it somewhere safe, suc
+[screens/menus] more:feedback → toast: ✉️ Opening Your Email App · data: none
+[screens/menus]   more:feedback: screen More · More⭐Corkbark ProUnlockedYour Room🧊Freezer & FeedersNo Feeder Sizes Yet🧴SuppliesSubstrate, supplements, insects…🥚Bree
+[free/limit] Add A1 → toast: ✅ Added A1 · data: animals+(A1){archived=false, acquired=2026-12-24, added=2026-12-24, species=, group=other, morph=, sex=, prey=, freezerItem=, hatched=, enclosure=, notes=, care={}, careOwn=[], feedMode=schedule, noFeedTracking=false, feedDays=7, trackWeight=true, stage=, sched=days, guide=, preyPct=, gear=[], qSince=, qDays=, qEnded=false, careSet={}, arrival={"on":"2026-12-24","state":"offer","steps":[{"k":"heat","t":"Check …, name=A1}
+[free/limit] Add A2 → toast: ✅ Added A2 · data: animals+(A2){archived=false, acquired=2026-12-24, added=2026-12-24, species=, group=other, morph=, sex=, prey=, freezerItem=, hatched=, enclosure=, notes=, care={}, careOwn=[], feedMode=schedule, noFeedTracking=false, feedDays=7, trackWeight=true, stage=, sched=days, guide=, preyPct=, gear=[], qSince=, qDays=, qEnded=false, careSet={}, arrival={"on":"2026-12-24","state":"offer","steps":[{"k":"heat","t":"Check …, name=A2}
+[free/limit] Add A3 → toast: ✅ Added A3 · data: animals+(A3){archived=false, acquired=2026-12-24, added=2026-12-24, species=, group=other, morph=, sex=, prey=, freezerItem=, hatched=, enclosure=, notes=, care={}, careOwn=[], feedMode=schedule, noFeedTracking=false, feedDays=7, trackWeight=true, stage=, sched=days, guide=, preyPct=, gear=[], qSince=, qDays=, qEnded=false, careSet={}, arrival={"on":"2026-12-24","state":"offer","steps":[{"k":"heat","t":"Check …, name=A3}
+[free/limit] Add A4 → toast: ✅ Added A4 · data: animals+(A4){archived=false, acquired=2026-12-24, added=2026-12-24, species=, group=other, morph=, sex=, prey=, freezerItem=, hatched=, enclosure=, notes=, care={}, careOwn=[], feedMode=schedule, noFeedTracking=false, feedDays=7, trackWeight=true, stage=, sched=days, guide=, preyPct=, gear=[], qSince=, qDays=, qEnded=false, careSet={}, arrival={"on":"2026-12-24","state":"offer","steps":[{"k":"heat","t":"Check …, name=A4}
+[free/limit] Add A5 → toast: ✅ Added A5 · data: animals+(A5){archived=false, acquired=2026-12-24, added=2026-12-24, species=, group=other, morph=, sex=, prey=, freezerItem=, hatched=, enclosure=, notes=, care={}, careOwn=[], feedMode=schedule, noFeedTracking=false, feedDays=7, trackWeight=true, stage=, sched=days, guide=, preyPct=, gear=[], qSince=, qDays=, qEnded=false, careSet={}, arrival={"on":"2026-12-24","state":"offer","steps":[{"k":"heat","t":"Check …, name=A5}
+[free/limit] Add a 6th → data: none
+[free/limit]   sheet: Corkbark ProFree keeps up to 5 active animals with everything else included. Corkbark Pro removes the limit.You have 5 active animals, and Corkbark Free keeps 5. Archive one to add another, or get Corkbark Pro for no limit.Prices and purchase come with the store release. Archived animals don't count
+[free/limit] Archive A1 → add A6 → toast: ✅ Archived A1 ⟫ ✅ Added A6 · data: animals~(A1){archived=true, archivedOn=2026-12-24, forSale=null} ; animals+(A6){archived=false, acquired=2026-12-24, added=2026-12-24, species=, group=other, morph=, sex=, prey=, freezerItem=, hatched=, enclosure=, notes=, care={}, careOwn=[], feedMode=schedule, noFeedTracking=false, feedDays=7, trackWeight=true, stage=, sched=days, guide=, preyPct=, gear=[], qSince=, qDays=, qEnded=false, careSet={}, arrival={"on":"2026-12-24","state":"offer","steps":[{"k":"heat","t":"Check …, name=A6}
+[free/limit] Bring A1 back (over the limit) → data: none
+[free/limit]   sheet: Corkbark ProFree keeps up to 5 active animals with everything else included. Corkbark Pro removes the limit.You have 5 active animals, and Corkbark Free keeps 5. Archive one to bring this one back, or get Corkbark Pro for no limit.Prices and purchase come with the store release. Archived animals don
+[free/limit] Samples with 5 animals → toast: ⚠️ Samples Are Only For An Empty App · data: none
+[free/limit]   active (not samples): 5 · all 5
+[free/limit] Pro test switch on → toast: ✅ Corkbark Pro Unlocked (Test Build) · data: settings+(pro){value=true}
+[free/limit] Add a 6th with Pro → toast: ✅ Added A7 · data: animals+(A7){archived=false, acquired=2026-12-24, added=2026-12-24, species=, group=other, morph=, sex=, prey=, freezerItem=, hatched=, enclosure=, notes=, care={}, careOwn=[], feedMode=schedule, noFeedTracking=false, feedDays=7, trackWeight=true, stage=, sched=days, guide=, preyPct=, gear=[], qSince=, qDays=, qEnded=false, careSet={}, arrival={"on":"2026-12-24","state":"offer","steps":[{"k":"heat","t":"Check …, name=A7}
+[free/limit]   active now: 6
+[backup/export] Save Backup File → toast: ✅ Backup File Saved · data: none
+[backup/export]   file: corkbark-backup-2026-12-24.json · 2157 chars
+[backup/export] Hand Over Rex's Records → toast: ✅ Records File Saved · data: none
+[backup/export]   records file: corkbark-records-rex-2026-12-24.json
+[backup/restore] Restore the backup (sheet) → sheet open: Restore This Backup? · data: none
+[backup/restore]   restore sheet: Restore This Backup?1 Animal, 1 Log Entries, 0 Feeder Sizes.Everything on this phone now is replaced.CancelRestore
+[backup/restore] Restore → Save → toast: ✅ Restored 1 Animal And 1 Log Entry · data: animals+(Rex){archived=false, acquired=2026-12-24, added=2026-12-24, species=Ball Python, group=snake, morph=, sex=, prey=Small Rat, freezerItem=, hatched=, enclosure=, notes=, care={}, careOwn=[], feedMode=schedule, noFeedTracking=false, feedDays=7, trackWeight=true, stage=, sched=days, guide=, preyPct=, gear=[], qSince=, qDays=, qEnded=false, careSet={}, arrival={"on":"2026-12-24","state":"offer","steps":[{"k":"heat","t":"Check …, name=Rex} ; log+(2026-12-24 · Rex · Fed · Small Rat){animalId=rex, type=feed, date=2026-12-24, prey=Small Rat, fromShop=true}
+[backup/restore]   animals: Rex · logs 1
+[backup/restore] Undo Restore → toast: ↩️ Restore Undone · data: animals-(Rex){archived=false, acquired=2026-12-24, added=2026-12-24, species=Ball Python, group=snake, morph=, sex=, prey=Small Rat, freezerItem=, hatched=, enclosure=, notes=, care={}, careOwn=[], feedMode=schedule, noFeedTracking=false, feedDays=7, trackWeight=true, stage=, sched=days, guide=, preyPct=, gear=[], qSince=, qDays=, qEnded=false, careSet={}, arrival={"on":"2026-12-24","state":"offer","steps":[{"k":"heat","t":"Check …, name=Rex} ; log-(2026-12-24 · Rex · Fed · Small Rat){animalId=rex, type=feed, date=2026-12-24, prey=Small Rat, fromShop=true}
+[backup/restore]   animals after undo: 
+[backup/hand over] Open the records file → sheet open: Add Rex? · data: none
+[backup/hand over]   hand over sheet: Add Rex?Ball Python1 Entry: 1 Feed · Made Dec 24, 2026Cancel📥 Add Rex
+[backup/hand over] Add Rex → toast: ✅ Added Rex With 1 Entry · data: animals+(Rex){archived=false, acquired=2026-12-24, added=2026-12-24, species=Ball Python, group=snake, feedMode=schedule, feedDays=7, prey=Small Rat, trackWeight=true, care={}, careOwn=[], careSet={}, name=Rex} ; log+(2026-12-24 · Rex · Fed · Small Rat){type=feed, date=2026-12-24, prey=Small Rat, fromShop=true, importKey=ho-13tjril, animalId=rex}
+[backup/hand over]   animals: Rex (1 entries)
+[backup/hand over] Open the records file again → Save (tap 1) → sheet error: ⚠️ Already Added: Tap Again To Add A Second Copy · sheet open: Add Rex 2? · data: none
+[backup/spreadsheet] Import A Spreadsheet (2 animals) → sheet open: Import A Spreadsheet · data: none
+[backup/spreadsheet]   import sheet: Import A Spreadsheetanimals.csv🦎 A List Of Animals🦎 2 New Animals: Noodle, PancakeColumns Read: Name, Species, Sex, Morph, Weight (g)Adds to what's on this phone; nothing is replaced. Undo takes it all back out.Cancel📥 Import 2
+[backup/spreadsheet] Import → Save → toast: ✅ Imported 2 Animals · data: animals+(Noodle){archived=false, acquired=2026-12-24, added=2026-12-24, species=Ball Python, morph=Pastel, sex=Male, group=snake, name=Noodle} ; animals+(Pancake){archived=false, acquired=2026-12-24, added=2026-12-24, species=Leopard Gecko, sex=Female, group=lizard, name=Pancake}
+[backup/spreadsheet]   animals: Rex, Noodle, Pancake
+[backup/spreadsheet] Import A Spreadsheet (a log) → sheet open: Import A Spreadsheet · data: none
+[backup/spreadsheet]   import sheet: Import A Spreadsheetlog.csv📓 Feeds, Sheds And WeightsDates Like 3/4/2026 MeanMonth / Day (Mar 4)Day / Month (3 Apr)📓 1 Feed · 1 WeightDec 1, 2026 To Dec 5, 2026Columns Read: Date, Animal, Type, Prey, WeightAdds to what's on this phone; nothing is replaced. Undo takes it all back out.Cancel📥 Impor
+[backup/spreadsheet] Import → Save → toast: ✅ Imported 2 Entries · data: log+(2026-12-01 · Noodle · Fed · Small Rat){animalId=noodle, type=feed, date=2026-12-01, prey=Small Rat, importKey=im-17ig23g} ; log+(2026-12-05 · Noodle · Weighed · 860 g){animalId=noodle, type=weight, date=2026-12-05, grams=860, importKey=im-1ctdnbu}
+[backup/spreadsheet]   Noodle entries: feed 2026-12-01, weight 2026-12-05
+[sitter/sitter] Pet Sitter Sheet → Save untouched → toast: ✅ Sitter Details Already Saved · data: none
+[sitter/sitter]   trip after untouched save: undefined away undefined
+[sitter/sitter] Pet Sitter Sheet → trip Dec 25-31, sitter feeds → toast: ✅ Sitter Details Already Saved · data: none
+[sitter/sitter]   sitter: {}
+[sitter/sitter] Today during the trip → data: none
+[sitter/sitter]   today: Today✅All Caught UpNothing is due today.Log SomethingLogAnimalsTodayLogMoneyMore
+[sitter/sitter] I'm Away on → data: none
+[sitter/sitter] I'm Back → data: none
+[sitter/sitter]   away: undefined
+thrown errors in all boots: 0

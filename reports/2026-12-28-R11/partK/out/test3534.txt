@@ -1,0 +1,4 @@
+ok - privacy pages: the iPhone app collects no data (Corkbark, Leaflitter)
+ok - the code sends nothing: 31 files, no analytics, no crash reporting
+ok - checklist: Corkbark and Leaflitter link each other on iPhone once their App Store ids are recorded
+test3534: all passed

@@ -1,0 +1,640 @@
+file	line	kit selector	category	selector	property	value
+cards/shared.js	313		spacing	style=	margin-top	6px
+cards/shared.js	314		spacing	style=	margin-top	6px
+cards/shared.js	640		spacing	style=	margin-top	10px
+cards/shared.js	651		spacing	.grid	gap	7px
+cards/shared.js	651		spacing	.tile	padding	7px 9px
+cards/shared.js	651		type-size	.tname	font-size	.95em
+cards/shared.js	651		type-size	.tstat	font-size	.85em
+cards/shared.js	651		spacing	.tstat	margin-top	2px
+cards/shared.js	651		type-size	.tsub	font-size	.74em
+cards/shared.js	651		type-size	.badge	font-size	.7em
+cards/shared.js	651		spacing	.sect2	margin	12px 0 6px
+cards/shared.js	651		spacing	ha-card	padding	14px
+cards/shared.js	657		spacing	style=	margin-top	10px
+cards/shared.js	684		size	.phsrc .phsrcsh	max-width	520px
+cards/shared.js	684		spacing	.phsrc .phsrcsh	padding	16px 16px calc(16px + env(safe-area-inset-bottom,0px))
+cards/shared.js	684		size	.phsrc .phsrcsh	border-radius	20px 20px 0 0
+cards/shared.js	684		color	.phsrc .phsrcsh	background	var(--card-background-color,#16262b)
+cards/shared.js	684		color	.phsrc .phsrcsh	color	var(--primary-text-color,#fff)
+cards/shared.js	684		spacing	.phsrc .phsrcsh	gap	10px
+cards/shared.js	685		spacing	.phsrc h2	margin	0 0 4px
+cards/shared.js	685		type-size	.phsrc h2	font-size	1.1em
+cards/shared.js	686		size	.phsrc button	min-height	48px
+cards/shared.js	686		size	.phsrc button	border-radius	14px
+cards/shared.js	686		color	.phsrc button	border	1px solid var(--divider-color,rgba(255,255,255,.2))
+cards/shared.js	686		color	.phsrc button	background	var(--secondary-background-color,rgba(255,255,255,.06))
+cards/shared.js	686		type-size	.phsrc button	font-size	1em
+cards/shared.js	686		spacing	.phsrc button	padding	0 16px
+cards/shared.js	898		spacing	style=	margin-top	12px
+cards/shared.js	951		spacing	style=	margin-top	8px
+cards/shared.js	951		size	style=	min-height	44px
+cards/shared.js	951		spacing	style=	margin-top	6px
+cards/shared.js	1019		spacing	style=	margin-top	8px
+cards/shared.js	1019		size	style=	min-height	44px
+cards/shared.js	1019		spacing	style=	margin-top	6px
+cards/shared.js	1097		spacing	style=	margin	4px 0
+cards/shared.js	1300		spacing	style=	margin-top	6px
+cards/shared.js	1333		spacing	style=	margin-top	8px
+cards/shared.js	1659		spacing	style=	margin-top	10px
+cards/shared.js	1999		spacing	> .mt-l:not(.mt-h)	margin-top	3px
+cards/shared.js	2002		type-size	.big	font-size	1em
+cards/shared.js	2006		size	.ma-x	width	1px
+cards/shared.js	2006		size	.ma-x	height	1px
+cards/shared.js	2008		color-appvar	> .mrow > .mamt[data-l]::before	color	var(--secondary-text-color)
+cards/shared.js	2010		spacing	> .mchip	padding	4px 8px
+cards/shared.js	2010		color-appvar	> .mchip	border-bottom	1px solid var(--divider-color)
+cards/shared.js	2016		spacing	ha-card	padding	16px
+cards/shared.js	2017		spacing	.head	gap	12px
+cards/shared.js	2017		spacing	.head	margin-bottom	12px
+cards/shared.js	2018		spacing	.hbtns button	padding-left	6px
+cards/shared.js	2018		spacing	.hbtns button	padding-right	6px
+cards/shared.js	2019		type-size	.head .hbtns button	font-size	.86em
+cards/shared.js	2019		spacing	.head .hbtns button	padding-left	3px
+cards/shared.js	2019		spacing	.head .hbtns button	padding-right	3px
+cards/shared.js	2020		type-size	.title	font-size	1.5em
+cards/shared.js	2021		type-size	.big	font-size	1.15em
+cards/shared.js	2021		spacing	.big	margin-top	2px
+cards/shared.js	2022		color-appvar	.muted	color	var(--secondary-text-color)
+cards/shared.js	2022		type-size	.muted	font-size	.9em
+cards/shared.js	2023		type-size	.small	font-size	.8em
+cards/shared.js	2024		spacing	.grid	gap	10px
+cards/shared.js	2025		color-appvar	.tile	border	1px solid var(--divider-color)
+cards/shared.js	2025		color-appvar	.tile	border-left	5px solid var(--divider-color)
+cards/shared.js	2025		size	.tile	border-radius	12px
+cards/shared.js	2025		spacing	.tile	padding	10px 12px
+cards/shared.js	2025		color-appvar	.tile	background	var(--card-background-color)
+cards/shared.js	2025		color-appvar	.tile	color	var(--primary-text-color)
+cards/shared.js	2027		color	.st-ok	border-left-color	var(--success-color, #43a047)
+cards/shared.js	2028		color	.st-due	border-left-color	var(--warning-color, #ffa000)
+cards/shared.js	2029		color	.st-late	border-left-color	var(--error-color, #db4437)
+cards/shared.js	2030		color	.st-blue	border-left-color	#4f8bd6
+cards/shared.js	2031		color-appvar	.st-planned	border-left-color	var(--secondary-text-color)
+cards/shared.js	2032		type-size	.tname	font-size	1.05em
+cards/shared.js	2033		spacing	.tstat	margin-top	4px
+cards/shared.js	2033		type-size	.tstat	font-size	.92em
+cards/shared.js	2034		spacing	.tsub	margin-top	2px
+cards/shared.js	2034		type-size	.tsub	font-size	.8em
+cards/shared.js	2034		color-appvar	.tsub	color	var(--secondary-text-color)
+cards/shared.js	2035		spacing	.sens	margin-top	4px
+cards/shared.js	2035		type-size	.sens	font-size	.85em
+cards/shared.js	2036		color	.in	color	var(--success-color, #43a047)
+cards/shared.js	2036		color	.out	color	var(--warning-color, #ffa000)
+cards/shared.js	2037		spacing	.badge	margin-top	4px
+cards/shared.js	2037		type-size	.badge	font-size	.75em
+cards/shared.js	2037		spacing	.badge	padding	2px 6px
+cards/shared.js	2037		size	.badge	border-radius	8px
+cards/shared.js	2037		color-appvar	.badge	background	var(--secondary-background-color)
+cards/shared.js	2038		color	.badge.warn	background	rgba(255,160,0,.18)
+cards/shared.js	2038		color	.badge.warn	color	var(--warning-color, #ffa000)
+cards/shared.js	2039		spacing	.banner	margin-top	8px
+cards/shared.js	2039		spacing	.banner	padding	8px 10px
+cards/shared.js	2039		size	.banner	border-radius	10px
+cards/shared.js	2039		color	.banner	background	rgba(255,160,0,.15)
+cards/shared.js	2039		color	.banner	color	var(--warning-color, #ffa000)
+cards/shared.js	2040		color-appvar	button.primary	background	var(--primary-color)
+cards/shared.js	2040		color	button.primary	color	var(--text-primary-color, #fff)
+cards/shared.js	2040		size	button.primary	border-radius	10px
+cards/shared.js	2040		spacing	button.primary	padding	10px 14px
+cards/shared.js	2041		color-appvar	button.primary.alt	background	var(--secondary-background-color)
+cards/shared.js	2041		color-appvar	button.primary.alt	color	var(--primary-text-color)
+cards/shared.js	2041		color-appvar	button.primary.alt	border	1px solid var(--divider-color)
+cards/shared.js	2042		spacing	button.primary.small	padding	6px 10px
+cards/shared.js	2042		type-size	button.primary.small	font-size	.85em
+cards/shared.js	2044		spacing	button.wide	margin-top	10px
+cards/shared.js	2045		spacing	.sect	margin	16px 0 6px
+cards/shared.js	2045		type-size	.sect	font-size	.78em
+cards/shared.js	2045		color-appvar	.sect	color	var(--secondary-text-color)
+cards/shared.js	2046		spacing	.sect.sect-row	gap	8px
+cards/shared.js	2048		spacing	.sect2	margin	18px 0 8px
+cards/shared.js	2048		type-size	.sect2	font-size	1.05em
+cards/shared.js	2049		spacing	.sect2	column-gap	8px
+cards/shared.js	2050		spacing	.kv	gap	12px
+cards/shared.js	2050		spacing	.kv	padding	5px 0
+cards/shared.js	2050		color-appvar	.kv	border-bottom	1px solid var(--divider-color)
+cards/shared.js	2050		type-size	.kv	font-size	.93em
+cards/shared.js	2051		color-appvar	.kv > span:first-child	color	var(--secondary-text-color)
+cards/shared.js	2053		spacing	.kv.kv-stack	gap	2px
+cards/shared.js	2055		spacing	.notes	margin-top	10px
+cards/shared.js	2055		spacing	.notes	padding	10px
+cards/shared.js	2055		size	.notes	border-radius	10px
+cards/shared.js	2055		color-appvar	.notes	background	var(--secondary-background-color)
+cards/shared.js	2055		type-size	.notes	font-size	.9em
+cards/shared.js	2056		spacing	.overlay	padding	max(24px, calc(env(safe-area-inset-top, 0px) + 8px)) 8px var(--arc-overlay-bottom, 24px)
+cards/shared.js	2057		color	.modal	background	var(--card-background-color, #1c1c1c)
+cards/shared.js	2057		color-appvar	.modal	color	var(--primary-text-color)
+cards/shared.js	2057		size	.modal	border-radius	16px
+cards/shared.js	2057		spacing	.modal	padding	16px
+cards/shared.js	2057		size	.modal	max-width	560px
+cards/shared.js	2057		shadow	.modal	box-shadow	0 8px 30px rgba(0,0,0,.4)
+cards/shared.js	2058		size	.modal.small	max-width	420px
+cards/shared.js	2060		type-size	.mtitle	font-size	1.35em
+cards/shared.js	2061		color-appvar	.msub	color	var(--secondary-text-color)
+cards/shared.js	2061		spacing	.msub	margin-top	2px
+cards/shared.js	2061		type-size	.msub	font-size	.9em
+cards/shared.js	2062		color-appvar	.x	color	var(--primary-text-color)
+cards/shared.js	2062		type-size	.x	font-size	1.4em
+cards/shared.js	2062		spacing	.x	padding	4px 8px
+cards/shared.js	2063		spacing	.quick	gap	8px
+cards/shared.js	2063		spacing	.quick	margin	10px 0 4px
+cards/shared.js	2066		color-appvar	.qb	border	1px solid var(--divider-color)
+cards/shared.js	2066		size	.qb	border-radius	10px
+cards/shared.js	2066		spacing	.qb	padding	12px 4px
+cards/shared.js	2066		color-appvar	.qb	background	var(--secondary-background-color)
+cards/shared.js	2066		color-appvar	.qb	color	var(--primary-text-color)
+cards/shared.js	2066		size	.qb	min-height	44px
+cards/shared.js	2067		spacing	select, input, textarea	padding	10px
+cards/shared.js	2067		spacing	select, input, textarea	margin-top	6px
+cards/shared.js	2067		size	select, input, textarea	border-radius	10px
+cards/shared.js	2067		color-appvar	select, input, textarea	border	1px solid var(--divider-color)
+cards/shared.js	2067		color-appvar	select, input, textarea	background	var(--secondary-background-color)
+cards/shared.js	2067		color-appvar	select, input, textarea	color	var(--primary-text-color)
+cards/shared.js	2068		spacing	input[type=checkbox]	margin	0 6px 0 0
+cards/shared.js	2069		spacing	label	margin-top	10px
+cards/shared.js	2069		type-size	label	font-size	.9em
+cards/shared.js	2071		spacing	.row2	gap	8px
+cards/shared.js	2071		spacing	.row2	margin-top	6px
+cards/shared.js	2075		size	.row2 > label	min-width	min(100%, calc(8ch + 22px))
+cards/shared.js	2076		spacing	.logline	gap	8px
+cards/shared.js	2076		spacing	.logline	padding	6px 0
+cards/shared.js	2076		color-appvar	.logline	border-bottom	1px solid var(--divider-color)
+cards/shared.js	2076		type-size	.logline	font-size	.9em
+cards/shared.js	2077		color-appvar	.del	color	var(--secondary-text-color)
+cards/shared.js	2077		size	.del	border-radius	8px
+cards/shared.js	2077		spacing	.del	padding	2px 8px
+cards/shared.js	2078		color	.del.on	color	var(--error-color, #db4437)
+cards/shared.js	2078		color	.del.on	border-color	var(--error-color, #db4437)
+cards/shared.js	2079		spacing	.ask	gap	8px
+cards/shared.js	2079		spacing	.ask	margin-bottom	10px
+cards/shared.js	2081		spacing	.answer	padding	12px
+cards/shared.js	2081		size	.answer	border-radius	12px
+cards/shared.js	2081		color-appvar	.answer	background	var(--secondary-background-color)
+cards/shared.js	2081		spacing	.answer	margin-bottom	12px
+cards/shared.js	2082		spacing	.ahead	gap	8px
+cards/shared.js	2083		spacing	.good	margin	6px 0
+cards/shared.js	2083		color	.good	color	var(--success-color, #43a047)
+cards/shared.js	2084		spacing	.bad	margin	6px 0
+cards/shared.js	2084		color	.bad	color	var(--warning-color, #ffa000)
+cards/shared.js	2085		spacing	.fzgrid	gap	8px
+cards/shared.js	2086		spacing	.fz	gap	8px
+cards/shared.js	2086		spacing	.fz	padding	10px 12px
+cards/shared.js	2086		color-appvar	.fz	border	1px solid var(--divider-color)
+cards/shared.js	2086		size	.fz	border-radius	12px
+cards/shared.js	2087		color	.fz.low	border-color	var(--warning-color, #ffa000)
+cards/shared.js	2088		spacing	.fllist	gap	6px
+cards/shared.js	2088		spacing	.fllist	margin-top	8px
+cards/shared.js	2089		spacing	.flrow	gap	10px
+cards/shared.js	2089		spacing	.flrow	padding	8px 10px
+cards/shared.js	2089		color-appvar	.flrow	border	1px solid var(--divider-color)
+cards/shared.js	2089		size	.flrow	border-radius	12px
+cards/shared.js	2091		spacing	.flbtns	gap	8px
+cards/shared.js	2091		spacing	.flbtns	margin-top	6px
+cards/shared.js	2092		size	.flnum	min-width	24px
+cards/shared.js	2092		size	.flnum	height	24px
+cards/shared.js	2092		color	.flnum	background	var(--primary-color, #888)
+cards/shared.js	2092		color	.flnum	color	#fff
+cards/shared.js	2092		type-size	.flnum	font-size	.85em
+cards/shared.js	2093		spacing	.flmain	gap	2px
+cards/shared.js	2094		type-size	.fzn	font-size	1.4em
+cards/shared.js	2095		spacing	.wchart	margin-top	4px
+cards/shared.js	2096		spacing	.hbtns	gap	8px
+cards/shared.js	2100		spacing	.foot	gap	18px
+cards/shared.js	2100		spacing	.foot	margin-top	16px
+cards/shared.js	2103		spacing	.logline.two .l1	gap	10px
+cards/shared.js	2105		color-appvar	.link	color	var(--primary-color)
+cards/shared.js	2105		spacing	.link	padding	6px 0
+cards/shared.js	2107		color	.link.danger	color	var(--error-color, #db4437)
+cards/shared.js	2109		spacing	.dym	margin	8px 0
+cards/shared.js	2109		spacing	.dym	padding	10px
+cards/shared.js	2109		color	.dym	border	1px solid var(--t-warn, #e8a640)
+cards/shared.js	2109		size	.dym	border-radius	12px
+cards/shared.js	2109		spacing	.dym	gap	8px
+cards/shared.js	2110		spacing	.catline	margin	2px 0 10px
+cards/shared.js	2111		spacing	.first	padding	18px 14px
+cards/shared.js	2111		spacing	.first	margin-top	12px
+cards/shared.js	2111		color-appvar	.first	border	1px solid var(--t-line, var(--divider-color))
+cards/shared.js	2111		size	.first	border-radius	12px
+cards/shared.js	2112		size	button.link, button.del, button.primary.small, button.x	min-height	40px
+cards/shared.js	2112		size	button.link, button.del, button.primary.small, button.x	min-width	40px
+cards/shared.js	2112		spacing	button.link.small	padding	0 6px
+cards/shared.js	2113		color	.pos	color	var(--success-color, #43a047)
+cards/shared.js	2113		color	.neg	color	var(--error-color, #db4437)
+cards/shared.js	2113		color	.warnc	color	var(--warning-color, #ffa000)
+cards/shared.js	2114		spacing	.seg	gap	6px
+cards/shared.js	2114		spacing	.seg	margin-top	4px
+cards/shared.js	2115		color-appvar	.segb	border	1px solid var(--divider-color)
+cards/shared.js	2115		size	.segb	border-radius	8px
+cards/shared.js	2115		spacing	.segb	padding	6px
+cards/shared.js	2115		color-appvar	.segb	background	var(--secondary-background-color)
+cards/shared.js	2115		color-appvar	.segb	color	var(--primary-text-color)
+cards/shared.js	2116		color-appvar	.segb.on	background	var(--primary-color)
+cards/shared.js	2116		color	.segb.on	color	var(--text-primary-color, #fff)
+cards/shared.js	2116		color-appvar	.segb.on	border-color	var(--primary-color)
+cards/shared.js	2117		size	.hist	height	80px
+cards/shared.js	2117		spacing	.hist	margin-top	4px
+cards/shared.js	2117		size	.hist	border-radius	8px
+cards/shared.js	2117		color-appvar	.hist	background	var(--secondary-background-color)
+cards/shared.js	2118		spacing	.logedit	padding	10px
+cards/shared.js	2118		spacing	.logedit	margin	6px 0
+cards/shared.js	2118		color-appvar	.logedit	border	1px solid var(--primary-color)
+cards/shared.js	2118		size	.logedit	border-radius	10px
+cards/shared.js	2119		spacing	.lbtns	gap	2px
+cards/shared.js	2120		spacing	.kv.gear button	margin-top	4px
+cards/shared.js	2121		color-appvar	button.money	background	var(--card-background-color)
+cards/shared.js	2121		color-appvar	button.money	color	var(--primary-text-color)
+cards/shared.js	2122		spacing	.money.slim	gap	12px
+cards/shared.js	2122		spacing	.money.slim	padding	8px 12px
+cards/shared.js	2123		spacing	.yrpick	gap	8px
+cards/shared.js	2123		spacing	.yrpick	margin	0 0 10px
+cards/shared.js	2125		spacing	.money	gap	24px
+cards/shared.js	2125		spacing	.money	padding	10px 12px
+cards/shared.js	2125		color-appvar	.money	border	1px solid var(--divider-color)
+cards/shared.js	2125		size	.money	border-radius	12px
+cards/shared.js	2125		spacing	.money	margin-bottom	4px
+cards/shared.js	2128		spacing	.mt-grid	gap	3px .5em
+cards/shared.js	2130		type-size	.mt-grid > .mt-l	font-size	.9em
+cards/shared.js	2131		type-size	.mt-grid > .mt-h	font-size	.78em
+cards/shared.js	2132		type-size	.mt-grid > .mt-h.mt-l	font-size	.95em
+cards/shared.js	2133		type-size	.mt-v	font-size	1.02em
+cards/shared.js	2135		type-size	.mt-k	font-size	.85em
+cards/shared.js	2136		spacing	.mt-extra	gap	16px
+cards/shared.js	2136		spacing	.mt-extra	margin-top	6px
+cards/shared.js	2136		type-size	.money .mt-extra .big	font-size	1.05em
+cards/shared.js	2137		spacing	.mt-foot	margin-top	6px
+cards/shared.js	2138		spacing	.mper	margin	0 0 8px
+cards/shared.js	2139		spacing	.mchips, .mtabs	gap	6px
+cards/shared.js	2140		spacing	.mchips > .mchip, .mtabs > .mchip	padding	4px 11px
+cards/shared.js	2141		type-size	.mchip	font-size	.85em
+cards/shared.js	2141		size	.mchip	min-height	36px
+cards/shared.js	2141		spacing	.mchip	padding	4px 10px
+cards/shared.js	2141		size	.mchip	border-radius	18px
+cards/shared.js	2141		color-appvar	.mchip	border	1px solid var(--divider-color)
+cards/shared.js	2142		color-appvar	.mchip.on	background	var(--primary-color)
+cards/shared.js	2142		color-appvar	.mchip.on	border-color	var(--primary-color)
+cards/shared.js	2142		color	.mchip.on	color	var(--text-primary-color, #fff)
+cards/shared.js	2143		spacing	.mnav	gap	8px
+cards/shared.js	2143		spacing	.mnav	margin	8px 0 4px
+cards/shared.js	2144		type-size	.mlabel	font-size	1.1em
+cards/shared.js	2146		type-size	.mperbtn	font-size	1.1em
+cards/shared.js	2146		size	.mperbtn	min-height	40px
+cards/shared.js	2146		spacing	.mperbtn	padding	4px 10px
+cards/shared.js	2146		size	.mperbtn	border-radius	10px
+cards/shared.js	2147		type-size	.mpertail::after	font-size	.8em
+cards/shared.js	2148		color-appvar	.mperbtn:hover, .mperbtn[aria-expanded="true"]	border-color	var(--divider-color)
+cards/shared.js	2148		color-appvar	.mperbtn:hover, .mperbtn[aria-expanded="true"]	background	var(--secondary-background-color)
+cards/shared.js	2151		size	.mstep-sp	min-width	44px
+cards/shared.js	2152		spacing	.msheet	margin	4px 0 8px
+cards/shared.js	2152		spacing	.msheet	padding	10px
+cards/shared.js	2152		color-appvar	.msheet	border	1px solid var(--divider-color)
+cards/shared.js	2152		size	.msheet	border-radius	12px
+cards/shared.js	2152		color-appvar	.msheet	background	var(--secondary-background-color)
+cards/shared.js	2152		spacing	.msheet	gap	8px
+cards/shared.js	2154		type-size	.mstep	font-size	1.4em
+cards/shared.js	2154		size	.mstep	min-width	44px
+cards/shared.js	2154		size	.mstep	min-height	40px
+cards/shared.js	2154		size	.mstep	border-radius	10px
+cards/shared.js	2154		color-appvar	.mstep	border	1px solid var(--divider-color)
+cards/shared.js	2156		spacing	.mpick	gap	8px
+cards/shared.js	2158		spacing	.msum	gap	8px
+cards/shared.js	2158		spacing	.msum	padding	10px 0 2px
+cards/shared.js	2158		color-appvar	.msum	border-top	1px solid var(--divider-color)
+cards/shared.js	2161		spacing	.mcmps	gap	8px
+cards/shared.js	2161		spacing	.mcmps	margin	-2px 0 4px
+cards/shared.js	2162		type-size	.mcmp	font-size	.78em
+cards/shared.js	2162		color-appvar	.mcmp	color	var(--secondary-text-color)
+cards/shared.js	2164		color	.mcmp.pos	color	var(--success-color, #43a047)
+cards/shared.js	2164		color	.mcmp.neg	color	var(--error-color, #db4437)
+cards/shared.js	2167		spacing	.mcountrow	gap	2px 10px
+cards/shared.js	2167		spacing	.mcountrow	margin-bottom	6px
+cards/shared.js	2168		color	.mattn	color	var(--warning-color, #ef8a00)
+cards/shared.js	2168		size	.mattn	min-height	32px
+cards/shared.js	2169		color	.mfee	color	var(--warning-color, #ef8a00)
+cards/shared.js	2169		spacing	.mfee	margin-top	1px
+cards/shared.js	2171		color	.inc	color	var(--success-color, #43a047)
+cards/shared.js	2171		color	.outc	color	var(--warning-color, #ef8a00)
+cards/shared.js	2172		spacing	.mlock	padding	10px 12px
+cards/shared.js	2172		color-appvar	.mlock	border	1px dashed var(--divider-color)
+cards/shared.js	2172		size	.mlock	border-radius	10px
+cards/shared.js	2172		spacing	.mlock	margin	8px 0
+cards/shared.js	2173		spacing	.mchart	margin	10px 0 8px
+cards/shared.js	2174		spacing	.mbars	gap	2px
+cards/shared.js	2174		size	.mbars	height	112px
+cards/shared.js	2174		spacing	.mbars	padding-top	12px
+cards/shared.js	2175		size	.maxis	top	-2px
+cards/shared.js	2175		size	.maxis	left	2px
+cards/shared.js	2175		type-size	.maxis	font-size	.68em
+cards/shared.js	2176		size	.mbars::before	top	12px
+cards/shared.js	2176		color-appvar	.mbars::before	border-top	1px dashed var(--divider-color)
+cards/shared.js	2177		spacing	.mbar	padding	2px 1px 0
+cards/shared.js	2177		size	.mbar	border-radius	6px
+cards/shared.js	2178		color-appvar	.mbar.on	border-color	var(--t-accent, var(--primary-color))
+cards/shared.js	2179		spacing	.mb-pair	gap	1px
+cards/shared.js	2179		color-appvar	.mb-pair	border-bottom	1px solid var(--divider-color)
+cards/shared.js	2182		spacing	.mnavmid	gap	2px 6px
+cards/shared.js	2183		size	.mtoday	min-height	32px
+cards/shared.js	2183		spacing	.mtoday	padding	2px 10px
+cards/shared.js	2183		type-size	.mtoday	font-size	.78em
+cards/shared.js	2185		spacing	.mpertable	margin	2px 0 12px
+cards/shared.js	2189		size	.mb-in, .mb-out	max-width	10px
+cards/shared.js	2189		size	.mb-in, .mb-out	border-radius	2px 2px 0 0
+cards/shared.js	2190		color	.mb-in, .mdot.in	background	var(--success-color, #43a047)
+cards/shared.js	2190		color	.mb-out, .mdot.out	background	var(--warning-color, #ffa000)
+cards/shared.js	2191		color-appvar	.mbar.lock .mb-pair	background	repeating-linear-gradient(135deg, transparent 0 4px, var(--divider-color) 4px 6px)
+cards/shared.js	2192		type-size	.mb-lab	font-size	.72em
+cards/shared.js	2193		spacing	.mlegend	gap	4px 12px
+cards/shared.js	2193		spacing	.mlegend	margin-top	4px
+cards/shared.js	2194		size	.mdot	width	9px
+cards/shared.js	2194		size	.mdot	height	9px
+cards/shared.js	2194		size	.mdot	border-radius	2px
+cards/shared.js	2194		spacing	.mdot	margin-right	4px
+cards/shared.js	2195		spacing	.mtabs	margin	10px 0 8px
+cards/shared.js	2196		spacing	.msubtabs	gap	6px
+cards/shared.js	2196		spacing	.msubtabs	margin	0 0 8px
+cards/shared.js	2198		spacing	.msubtabs > .muted	margin-right	2px
+cards/shared.js	2198		spacing	.msubtabs > .mchip	padding	4px 11px
+cards/shared.js	2198		size	.msubtabs > .mchip	min-height	32px
+cards/shared.js	2203		spacing	.mtable	column-gap	14px
+cards/shared.js	2204		spacing	.mrow	column-gap	14px
+cards/shared.js	2204		spacing	.mrow	padding	7px 0
+cards/shared.js	2204		color-appvar	.mrow	border-bottom	1px solid var(--divider-color)
+cards/shared.js	2204		type-size	.mrow	font-size	.93em
+cards/shared.js	2207		spacing	button.mrow	padding	8px 0
+cards/shared.js	2207		type-size	button.mrow	font-size	.93em
+cards/shared.js	2207		size	button.mrow	min-height	44px
+cards/shared.js	2208		color-appvar	button.mrow:hover	background-color	var(--secondary-background-color)
+cards/shared.js	2217		size	.mtable .ma-x	width	1px
+cards/shared.js	2217		size	.mtable .ma-x	height	1px
+cards/shared.js	2220		spacing	.mrow > .mrsub	margin-top	1px
+cards/shared.js	2226		type-size	.mthead > span	font-size	.84em
+cards/shared.js	2228		spacing	.mthb	padding	4px 0
+cards/shared.js	2228		size	.mthb	min-height	32px
+cards/shared.js	2230		color-appvar	.mthead > * > .mthb[aria-pressed="true"]	color	var(--primary-text-color)
+cards/shared.js	2231		type-size	.msortar	font-size	.8em
+cards/shared.js	2232		spacing	.mtable, .mtable > .mrow	column-gap	20px
+cards/shared.js	2237		spacing	.mdrill	margin	0 0 4px .45em
+cards/shared.js	2237		spacing	.mdrill	padding	2px 0 6px .65em
+cards/shared.js	2237		color-appvar	.mdrill	border-left	2px solid var(--divider-color)
+cards/shared.js	2237		color-appvar	.mdrill	border-bottom	1px solid var(--divider-color)
+cards/shared.js	2240		spacing	button.mitem	gap	10px
+cards/shared.js	2240		spacing	button.mitem	padding	9px 2px
+cards/shared.js	2240		color-appvar	button.mitem	border-bottom	1px solid var(--divider-color)
+cards/shared.js	2240		type-size	button.mitem	font-size	.9em
+cards/shared.js	2240		size	button.mitem	min-height	48px
+cards/shared.js	2241		color-appvar	button.mitem:hover	background-color	var(--secondary-background-color)
+cards/shared.js	2243		spacing	.mi-sub	margin-top	1px
+cards/shared.js	2244		size	.mdot2	width	9px
+cards/shared.js	2244		size	.mdot2	height	9px
+cards/shared.js	2244		color	.mdot2	background	var(--success-color, #43a047)
+cards/shared.js	2245		color	.mdot2.out	background	var(--warning-color, #ffa000)
+cards/shared.js	2245		color	.mdot2.trade	background	var(--info-color, #039be5)
+cards/shared.js	2246		size	.msr	width	1px
+cards/shared.js	2246		size	.msr	height	1px
+cards/shared.js	2250		spacing	.mmonth	gap	0 12px
+cards/shared.js	2250		spacing	.mmonth	margin	16px 0 2px
+cards/shared.js	2250		spacing	.mmonth	padding-bottom	4px
+cards/shared.js	2250		color-appvar	.mmonth	border-bottom	1px solid var(--divider-color)
+cards/shared.js	2250		color-appvar	.mmonth	color	var(--secondary-text-color)
+cards/shared.js	2250		type-size	.mmonth	font-size	.88em
+cards/shared.js	2255		color-appvar	.msubtabs.mseg	border	1px solid var(--divider-color)
+cards/shared.js	2255		size	.msubtabs.mseg	border-radius	10px
+cards/shared.js	2256		color-appvar	.msubtabs.mseg > .mchip	border-left	1px solid var(--divider-color)
+cards/shared.js	2256		spacing	.msubtabs.mseg > .mchip	padding	4px 2px
+cards/shared.js	2256		type-size	.msubtabs.mseg > .mchip	font-size	.8em
+cards/shared.js	2256		size	.msubtabs.mseg > .mchip	min-height	38px
+cards/shared.js	2260		spacing	.mmodal > .mhead	row-gap	6px
+cards/shared.js	2262		spacing	.mhbtns	gap	6px
+cards/shared.js	2263		size	.mhbtns > .primary	min-height	36px
+cards/shared.js	2263		spacing	.mhbtns > .primary	padding	4px 10px
+cards/shared.js	2263		type-size	.mhbtns > .primary	font-size	.85em
+cards/shared.js	2265		spacing	.mhbtns > .primary	padding	4px 9px
+cards/shared.js	2266		type-size	.mgear	font-size	1.2em
+cards/shared.js	2267		spacing	.msetpanel	margin	4px 0 8px
+cards/shared.js	2267		spacing	.msetpanel	padding	10px 12px
+cards/shared.js	2267		color-appvar	.msetpanel	border	1px solid var(--divider-color)
+cards/shared.js	2267		size	.msetpanel	border-radius	12px
+cards/shared.js	2267		color-appvar	.msetpanel	background	var(--secondary-background-color)
+cards/shared.js	2269		type-size	.mnote	font-size	.8em
+cards/shared.js	2270		spacing	.mmonthly	margin	-2px 0 6px
+cards/shared.js	2271		spacing	.mrename	margin	6px 0 8px
+cards/shared.js	2271		spacing	.mrename .mentrybtns	margin-top	8px
+cards/shared.js	2273		spacing	.morder, .marrive	padding	8px 0
+cards/shared.js	2273		color-appvar	.morder, .marrive	border-bottom	1px solid var(--divider-color)
+cards/shared.js	2274		spacing	.morder .mentrybtns, .marrive .mentrybtns	margin-top	8px
+cards/shared.js	2275		spacing	.ordersrow	margin	6px 0 2px
+cards/shared.js	2275		size	.ordersrow .link	min-height	36px
+cards/shared.js	2276		spacing	label.chk	gap	8px
+cards/shared.js	2276		spacing	label.chk	margin-top	8px
+cards/shared.js	2278		color-appvar	button.mitem.open	background-color	var(--secondary-background-color)
+cards/shared.js	2279		spacing	.mentry	margin	0 0 6px
+cards/shared.js	2279		spacing	.mentry	padding	8px 12px 12px
+cards/shared.js	2279		size	.mentry	border-radius	0 0 12px 12px
+cards/shared.js	2279		color-appvar	.mentry	background	var(--secondary-background-color)
+cards/shared.js	2279		color-appvar	.mentry	border-bottom	1px solid var(--divider-color)
+cards/shared.js	2280		spacing	.mentryamt	margin	6px 0 8px
+cards/shared.js	2281		spacing	.mentrybtns	gap	8px
+cards/shared.js	2281		spacing	.mentrybtns	margin-top	14px
+cards/shared.js	2281		size	.mentrybtns > button	min-height	44px
+cards/shared.js	2282		color	.mentrydel.on	border-color	var(--error-color, #db4437)
+cards/shared.js	2282		color	.mentrydel.on	color	var(--error-color, #db4437)
+cards/shared.js	2283		spacing	.mq	margin-bottom	4px
+cards/shared.js	2286		spacing	.mordhead	gap	6px 10px
+cards/shared.js	2286		spacing	.mordhead	margin	10px 0 2px
+cards/shared.js	2286		spacing	.mordhead	padding-top	10px
+cards/shared.js	2286		color-appvar	.mordhead	border-top	1px solid var(--divider-color)
+cards/shared.js	2287		type-size	.mordtitle	font-size	1.1em
+cards/shared.js	2287		spacing	.mordsub	margin-bottom	6px
+cards/shared.js	2290		spacing	.mhead	gap	8px
+cards/phototimeline.js	150		spacing	.ptl	padding	4px 0 12px
+cards/phototimeline.js	151		spacing	.ptl-g + .ptl-g	margin-top	18px
+cards/phototimeline.js	152		spacing	.ptl-h	gap	8px
+cards/phototimeline.js	152		spacing	.ptl-h	margin	6px 0 10px
+cards/phototimeline.js	153		type-size	.ptl-h h3	font-size	1.05em
+cards/phototimeline.js	154		color	.ptl-h .ptl-n	color	var(--secondary-text-color, #9ab)
+cards/phototimeline.js	154		type-size	.ptl-h .ptl-n	font-size	.9em
+cards/phototimeline.js	155		size	.ptl-b	min-height	48px
+cards/phototimeline.js	155		spacing	.ptl-b	padding	0 16px
+cards/phototimeline.js	155		size	.ptl-b	border-radius	24px
+cards/phototimeline.js	155		color	.ptl-b	border	1px solid var(--divider-color, #355)
+cards/phototimeline.js	155		spacing	.ptl-b	gap	6px
+cards/phototimeline.js	156		color	.ptl-b.on	background	var(--primary-color, #5fd3c6)
+cards/phototimeline.js	156		color	.ptl-b.on	color	#062b2e
+cards/phototimeline.js	158		spacing	.ptl-tip	margin	0 0 10px
+cards/phototimeline.js	158		type-size	.ptl-tip	font-size	.92em
+cards/phototimeline.js	158		color	.ptl-tip	color	var(--secondary-text-color, #9ab)
+cards/phototimeline.js	159		spacing	.ptl-grid	gap	12px
+cards/phototimeline.js	160		size	.ptl-it	border-radius	16px
+cards/phototimeline.js	160		color	.ptl-it	background	rgba(127,127,127,.12)
+cards/phototimeline.js	160		size	.ptl-it	min-height	48px
+cards/phototimeline.js	161		color	.ptl-it[aria-pressed=true]	border-color	var(--primary-color, #5fd3c6)
+cards/phototimeline.js	162		color	.ptl-ph	background	#0006
+cards/phototimeline.js	167		spacing	.ptl-m	padding	8px 10px 10px
+cards/phototimeline.js	167		type-size	.ptl-m	font-size	.9em
+cards/phototimeline.js	168		color	.ptl-m .a	color	var(--secondary-text-color, #9ab)
+cards/phototimeline.js	168		spacing	.ptl-m .c	margin-top	2px
+cards/phototimeline.js	169		size	.ptl-badge	top	8px
+cards/phototimeline.js	169		size	.ptl-badge	left	8px
+cards/phototimeline.js	169		spacing	.ptl-badge	padding	2px 8px
+cards/phototimeline.js	169		size	.ptl-badge	border-radius	12px
+cards/phototimeline.js	169		color	.ptl-badge	background	#000a
+cards/phototimeline.js	169		color	.ptl-badge	color	#fff
+cards/phototimeline.js	169		type-size	.ptl-badge	font-size	.8em
+cards/phototimeline.js	170		size	.ptl-chk	top	8px
+cards/phototimeline.js	170		size	.ptl-chk	right	8px
+cards/phototimeline.js	170		size	.ptl-chk	width	28px
+cards/phototimeline.js	170		size	.ptl-chk	height	28px
+cards/phototimeline.js	170		color	.ptl-chk	background	var(--primary-color, #5fd3c6)
+cards/phototimeline.js	170		color	.ptl-chk	color	#062b2e
+cards/phototimeline.js	171		spacing	.ptl-empty	padding	18px 4px
+cards/phototimeline.js	171		color	.ptl-empty	color	var(--secondary-text-color, #9ab)
+cards/phototimeline.js	172		color	.ptlv	background	#000
+cards/phototimeline.js	172		color	.ptlv	color	#fff
+cards/phototimeline.js	173		spacing	.ptlv .vb	gap	8px
+cards/phototimeline.js	173		spacing	.ptlv .vb	padding	8px 10px
+cards/phototimeline.js	176		size	.ptlv button	min-width	48px
+cards/phototimeline.js	176		size	.ptlv button	min-height	48px
+cards/phototimeline.js	176		spacing	.ptlv button	padding	0 14px
+cards/phototimeline.js	176		size	.ptlv button	border-radius	24px
+cards/phototimeline.js	176		color	.ptlv button	border	1px solid #fff4
+cards/phototimeline.js	176		color	.ptlv button	background	#ffffff14
+cards/phototimeline.js	176		color	.ptlv button	color	#fff
+cards/phototimeline.js	177		color	.ptlv button.arm	background	#c0392b
+cards/phototimeline.js	177		color	.ptlv button.arm	border-color	#c0392b
+cards/phototimeline.js	181		spacing	.ptlv .cap	padding	4px 14px
+cards/phototimeline.js	182		spacing	.ptlv .ce	gap	8px
+cards/phototimeline.js	182		spacing	.ptlv .ce	padding	6px 10px
+cards/phototimeline.js	183		size	.ptlv .ce input	min-height	48px
+cards/phototimeline.js	183		size	.ptlv .ce input	border-radius	12px
+cards/phototimeline.js	183		color	.ptlv .ce input	border	1px solid #fff6
+cards/phototimeline.js	183		color	.ptlv .ce input	background	#111
+cards/phototimeline.js	183		color	.ptlv .ce input	color	#fff
+cards/phototimeline.js	183		spacing	.ptlv .ce input	padding	0 12px
+cards/phototimeline.js	185		spacing	.ptlv .cmp	gap	8px
+cards/phototimeline.js	185		spacing	.ptlv .cmp	padding	0 8px
+cards/phototimeline.js	187		color	.ptlv .cmp .side .box	background	#111
+cards/phototimeline.js	187		size	.ptlv .cmp .side .box	border-radius	12px
+cards/phototimeline.js	189		spacing	.ptlv .cmp .side .lb	padding	6px 2px
+cards/phototimeline.js	189		type-size	.ptlv .cmp .side .lb	font-size	.92em
+cards/phototimeline.js	193		spacing	.ptlv .sl	padding	0 8px
+cards/phototimeline.js	194		color	.ptlv .sl .box	background	#111
+cards/phototimeline.js	194		size	.ptlv .sl .box	border-radius	12px
+cards/phototimeline.js	196		size	.ptlv .sl .box .lineV	width	3px
+cards/phototimeline.js	196		color	.ptlv .sl .box .lineV	background	#fff
+cards/phototimeline.js	197		size	.ptlv .sl input[type=range]	min-height	48px
+cards/phototimeline.js	198		spacing	.ptlv .sl .lbs	gap	8px
+cards/phototimeline.js	198		type-size	.ptlv .sl .lbs	font-size	.92em
+cards/phototimeline.js	199		spacing	.ptlv .apart	padding	6px
+cards/phototimeline.js	200		spacing	.ptlv .seg	gap	6px
+cards/phototimeline.js	201		color	.ptlv .seg button[aria-pressed=true]	background	#fff
+cards/phototimeline.js	201		color	.ptlv .seg button[aria-pressed=true]	color	#000
+app/www/sitter.js	441		color-appvar	#sitterov	background	var(--st-bg)
+app/www/sitter.js	441		color-appvar	#sitterov	color	var(--st-ink)
+app/www/sitter.js	441		font	#sitterov	font	16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif
+app/www/sitter.js	442		spacing	#sitterov .stbar	gap	8px
+app/www/sitter.js	442		spacing	#sitterov .stbar	padding	calc(var(--it, env(safe-area-inset-top, 0px)) + 8px) 8px 8px 16px
+app/www/sitter.js	442		color-appvar	#sitterov .stbar	background	var(--st-bg)
+app/www/sitter.js	442		color-appvar	#sitterov .stbar	border-bottom	1px solid var(--st-line)
+app/www/sitter.js	443		type-size	#sitterov .stbar h1	font-size	20px
+app/www/sitter.js	443		size	#sitterov .stx	min-width	48px
+app/www/sitter.js	443		size	#sitterov .stx	min-height	48px
+app/www/sitter.js	443		color-appvar	#sitterov .stx	color	var(--st-ink)
+app/www/sitter.js	443		type-size	#sitterov .stx	font-size	22px
+app/www/sitter.js	443		size	#sitterov .stx	border-radius	24px
+app/www/sitter.js	444		size	#sitterov .stwrap	max-width	720px
+app/www/sitter.js	444		spacing	#sitterov .stwrap	padding	8px 16px max(calc(var(--ib, env(safe-area-inset-bottom, 0px)) + 40px), calc(var(--arc-overlay-bottom
+app/www/sitter.js	444		color-appvar	#sitterov .stcard	background	var(--st-card)
+app/www/sitter.js	444		color-appvar	#sitterov .stcard	border	1px solid var(--st-line)
+app/www/sitter.js	444		size	#sitterov .stcard	border-radius	14px
+app/www/sitter.js	444		spacing	#sitterov .stcard	padding	14px
+app/www/sitter.js	444		spacing	#sitterov .stcard	margin	12px 0
+app/www/sitter.js	445		type-size	#sitterov h2	font-size	17px
+app/www/sitter.js	445		spacing	#sitterov h2	margin	0 0 8px
+app/www/sitter.js	445		color-appvar	#sitterov .sthint	color	var(--st-soft)
+app/www/sitter.js	445		type-size	#sitterov .sthint	font-size	14px
+app/www/sitter.js	445		spacing	#sitterov .sthint	margin	4px 0 8px
+app/www/sitter.js	446		type-size	#sitterov label	font-size	14px
+app/www/sitter.js	446		color-appvar	#sitterov label	color	var(--st-soft)
+app/www/sitter.js	446		spacing	#sitterov label	margin	6px 0
+app/www/sitter.js	446		spacing	#sitterov label.stcheck	gap	12px
+app/www/sitter.js	446		size	#sitterov label.stcheck	min-height	48px
+app/www/sitter.js	446		spacing	#sitterov label.stcheck	margin	8px 0 0
+app/www/sitter.js	446		type-size	#sitterov label.stcheck	font-size	15px
+app/www/sitter.js	446		color-appvar	#sitterov label.stcheck	color	var(--st-ink)
+app/www/sitter.js	446		size	#sitterov .stcheck input	width	24px
+app/www/sitter.js	446		size	#sitterov .stcheck input	height	24px
+app/www/sitter.js	446		color-appvar	#sitterov .stcheck input	accent-color	var(--st-accent)
+app/www/sitter.js	446		size	#sitterov input,#sitterov textarea	min-height	48px
+app/www/sitter.js	446		spacing	#sitterov input,#sitterov textarea	margin-top	4px
+app/www/sitter.js	446		spacing	#sitterov input,#sitterov textarea	padding	10px 12px
+app/www/sitter.js	446		color-appvar	#sitterov input,#sitterov textarea	border	1px solid var(--st-line)
+app/www/sitter.js	446		size	#sitterov input,#sitterov textarea	border-radius	10px
+app/www/sitter.js	446		color-appvar	#sitterov input,#sitterov textarea	background	var(--st-bg)
+app/www/sitter.js	446		color-appvar	#sitterov input,#sitterov textarea	color	var(--st-ink)
+app/www/sitter.js	447		size	#sitterov textarea	min-height	96px
+app/www/sitter.js	447		spacing	#sitterov .strow	gap	10px
+app/www/sitter.js	448		spacing	#sitterov .stchips	gap	8px
+app/www/sitter.js	448		size	#sitterov .stchip	min-height	48px
+app/www/sitter.js	448		spacing	#sitterov .stchip	padding	8px 14px
+app/www/sitter.js	448		size	#sitterov .stchip	border-radius	24px
+app/www/sitter.js	448		color-appvar	#sitterov .stchip	border	1px solid var(--st-line)
+app/www/sitter.js	448		color-appvar	#sitterov .stchip	background	var(--st-bg)
+app/www/sitter.js	448		color-appvar	#sitterov .stchip	color	var(--st-ink)
+app/www/sitter.js	449		color-appvar	#sitterov .stchip[aria-pressed="true"]	background	var(--st-accent)
+app/www/sitter.js	449		color-appvar	#sitterov .stchip[aria-pressed="true"]	border-color	var(--st-accent)
+app/www/sitter.js	449		color-appvar	#sitterov .stchip[aria-pressed="true"]	color	var(--st-on)
+app/www/sitter.js	449		spacing	#sitterov .stlinks	gap	8px
+app/www/sitter.js	449		spacing	#sitterov .stlinks	margin-top	8px
+app/www/sitter.js	450		size	#sitterov .stbtn	min-height	48px
+app/www/sitter.js	450		spacing	#sitterov .stbtn	padding	10px 16px
+app/www/sitter.js	450		size	#sitterov .stbtn	border-radius	12px
+app/www/sitter.js	450		color-appvar	#sitterov .stbtn	border	1px solid var(--st-line)
+app/www/sitter.js	450		color-appvar	#sitterov .stbtn	background	var(--st-card)
+app/www/sitter.js	450		color-appvar	#sitterov .stbtn	color	var(--st-ink)
+app/www/sitter.js	451		color-appvar	#sitterov .stbtn.p	background	var(--st-accent)
+app/www/sitter.js	451		color-appvar	#sitterov .stbtn.p	border-color	var(--st-accent)
+app/www/sitter.js	451		color-appvar	#sitterov .stbtn.p	color	var(--st-on)
+app/www/sitter.js	451		spacing	#sitterov .stacts	gap	10px
+app/www/sitter.js	452		color	#sitterov .stprev	background	#fff
+app/www/sitter.js	452		size	#sitterov .stprev	border-radius	8px
+app/www/sitter.js	452		color-appvar	#sitterov .stprev	border	1px solid var(--st-line)
+app/www/sitter.js	453		spacing	#sitterov .stpager	gap	8px
+app/www/sitter.js	453		spacing	#sitterov .stpager	margin-top	8px
+app/www/sitter.js	453		size	#sitterov details summary	min-height	48px
+app/www/sitter.js	454		type-size	#sitterov .stsum	font-size	15px
+app/www/sitter.js	454		spacing	#sitterov .stsum	margin	6px 0 0
+app/www/sitter.js	454		spacing	#sitterov .stsum li	margin	2px 0
+app/www/sitter.js	585		spacing	style=	padding	12px
+app/www/sitter.js	630		spacing	style=	padding	12px
+app/www/appupdate.js	94		size	.au button	min-height	48px
+app/www/appupdate.js	94		size	.au button	min-width	48px
+app/www/appupdate.js	94		size	.au button	border-radius	12px
+app/www/appupdate.js	94		spacing	.au button	padding	0 16px
+app/www/appupdate.js	95		color-appvar	.au .au_go	background	var(--au-accent)
+app/www/appupdate.js	95		color-appvar	.au .au_go	color	var(--au-on)
+app/www/appupdate.js	95		color-appvar	.au .au_no	color	var(--au-fg)
+app/www/appupdate.js	95		color-appvar	.au .au_no	border	1px solid var(--au-muted)
+app/www/appupdate.js	96		size	.au_ban	left	12px
+app/www/appupdate.js	96		size	.au_ban	right	12px
+app/www/appupdate.js	96		size	.au_ban	bottom	calc(12px + var(--navh,0px) + env(safe-area-inset-bottom,0px))
+app/www/appupdate.js	96		color-appvar	.au_ban	background	var(--au-card)
+app/www/appupdate.js	96		size	.au_ban	border-radius	14px
+app/www/appupdate.js	96		shadow	.au_ban	box-shadow	0 6px 24px rgba(0,0,0,.35)
+app/www/appupdate.js	96		spacing	.au_ban	gap	8px
+app/www/appupdate.js	96		spacing	.au_ban	padding	8px 8px 8px 14px
+app/www/appupdate.js	98		color-appvar	.au_full	background	var(--au-bg)
+app/www/appupdate.js	98		spacing	.au_full	gap	14px
+app/www/appupdate.js	98		spacing	.au_full	padding	24px
+app/www/appupdate.js	98		spacing	.au_full	padding-top	calc(24px + env(safe-area-inset-top,0px))
+app/www/appupdate.js	99		type-size	.au_full h2,.au_box h2	font-size	1.35em
+app/www/appupdate.js	99		color-appvar	.au_full p	color	var(--au-muted)
+app/www/appupdate.js	99		size	.au_full button	max-width	420px
+app/www/appupdate.js	100		spacing	.au_dim	padding	20px
+app/www/appupdate.js	101		color-appvar	.au_box	background	var(--au-card)
+app/www/appupdate.js	101		size	.au_box	border-radius	16px
+app/www/appupdate.js	101		spacing	.au_box	padding	20px
+app/www/appupdate.js	101		size	.au_box	max-width	420px
+app/www/appupdate.js	101		spacing	.au_box	gap	12px
+app/www/appupdate.js	102		spacing	.au_box ul	gap	6px
+app/www/appupdate.js	102		color-appvar	.au .au_msg	color	var(--au-fg)
+app/www/appupdate.js	102		spacing	.au_box h3	margin	6px 0 0
+app/www/appupdate.js	102		type-size	.au_box h3	font-size	1em
+app/www/appupdate.js	102		color-appvar	.au_box h3	color	var(--au-muted)

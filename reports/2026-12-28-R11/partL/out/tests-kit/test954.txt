@@ -1,0 +1,16 @@
+ok - backup file handed to the share sheet
+ok - backup holds every colony and entry
+ok - backup confirmed with a toast
+ok - restore shows what's in the file first
+ok - restored data is the same as the backup
+FAIL - restore confirmed and drawn
+ok - second restore replaced everything
+ok - Undo Restore brings back what was there
+ok - unreadable refused, nothing changed
+ok - a Siphon backup refused, nothing changed
+ok - a newer backup refused, nothing changed
+ok - a damaged list refused, nothing changed
+ok - CSV export through the share sheet
+ok - widget has today's list
+ok - widget redrawn after a change, at most 5 rows
+test954: 1 failed

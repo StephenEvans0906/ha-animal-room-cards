@@ -1,0 +1,550 @@
+file	line	kit selector	category	selector	property	value
+apps/reptile/www/styles.css	6		app-palette	:root	--bg	#06140a
+apps/reptile/www/styles.css	6		app-palette	:root	--card	#0d2013
+apps/reptile/www/styles.css	6		app-palette	:root	--line	#1e4129
+apps/reptile/www/styles.css	6		app-palette	:root	--ink	#f6eadb
+apps/reptile/www/styles.css	6		app-palette	:root	--soft	#8ca995
+apps/reptile/www/styles.css	6		app-palette	:root	--accent	#f0a344
+apps/reptile/www/styles.css	7		app-palette	:root	--sand	#ecc58c
+apps/reptile/www/styles.css	7		app-palette	:root	--ok	#93b46c
+apps/reptile/www/styles.css	7		app-palette	:root	--warn	#e8a640
+apps/reptile/www/styles.css	7		app-palette	:root	--late	#dc664d
+apps/reptile/www/styles.css	7		app-palette	:root	--blue	#6f9bd1
+apps/reptile/www/styles.css	14		color-appvar	html, body	background	var(--bg)
+apps/reptile/www/styles.css	14		color-appvar	html, body	color	var(--ink)
+apps/reptile/www/styles.css	14		font	html, body	font	16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif
+apps/reptile/www/styles.css	17		size	.vh	width	1px
+apps/reptile/www/styles.css	17		size	.vh	height	1px
+apps/reptile/www/styles.css	19		font	.serif	font-family	Georgia, "Iowan Old Style", "Palatino Linotype", serif
+apps/reptile/www/styles.css	22		spacing	.appbar	gap	8px
+apps/reptile/www/styles.css	22		size	.appbar	min-height	56px
+apps/reptile/www/styles.css	23		spacing	.appbar	padding	calc(6px + var(--it)) calc(12px + var(--ir)) 6px calc(16px + var(--il))
+apps/reptile/www/styles.css	23		color	.appbar	background	#07120a
+apps/reptile/www/styles.css	23		color-appvar	.appbar	border-bottom	1px solid var(--line)
+apps/reptile/www/styles.css	25		font	.appbar h1	font	600 1.35rem/1.2 Georgia, serif
+apps/reptile/www/styles.css	25		color-appvar	.appbar h1	color	var(--sand)
+apps/reptile/www/styles.css	28		spacing	.appbar .acts	gap	6px
+apps/reptile/www/styles.css	30		size	.tbtn	min-height	48px
+apps/reptile/www/styles.css	30		size	.tbtn	min-width	48px
+apps/reptile/www/styles.css	30		spacing	.tbtn	padding	0 12px
+apps/reptile/www/styles.css	30		size	.tbtn	border-radius	12px
+apps/reptile/www/styles.css	30		color-appvar	.tbtn	border	1px solid var(--line)
+apps/reptile/www/styles.css	30		color-appvar	.tbtn	background	var(--card)
+apps/reptile/www/styles.css	30		type-size	.tbtn	font-size	.95rem
+apps/reptile/www/styles.css	31		type-size	.tbtn.icon	font-size	1.2rem
+apps/reptile/www/styles.css	32		color-appvar	.tbtn.acc	background	var(--accent)
+apps/reptile/www/styles.css	32		color-appvar	.tbtn.acc	border-color	var(--accent)
+apps/reptile/www/styles.css	32		color	.tbtn.acc	color	#1f1004
+apps/reptile/www/styles.css	34		size	main	max-width	760px
+apps/reptile/www/styles.css	34		spacing	main	padding	12px calc(16px + var(--ir)) max(calc(var(--navh) + 96px + var(--ib)), var(--k-toastclear, 0px)) calc
+apps/reptile/www/styles.css	38		color	.nav	background	#09170d
+apps/reptile/www/styles.css	38		color-appvar	.nav	border-top	1px solid var(--line)
+apps/reptile/www/styles.css	39		spacing	.nav button	gap	2px
+apps/reptile/www/styles.css	39		spacing	.nav button	padding	4px 2px
+apps/reptile/www/styles.css	39		color-appvar	.nav button	color	var(--soft)
+apps/reptile/www/styles.css	39		type-size	.nav button	font-size	.78rem
+apps/reptile/www/styles.css	40		type-size	.nav button .ni	font-size	1.3rem
+apps/reptile/www/styles.css	41		color-appvar	.nav button[aria-current=page]	color	var(--accent)
+apps/reptile/www/styles.css	44		size	.nav .badge	top	6px
+apps/reptile/www/styles.css	44		size	.nav .badge	left	calc(50% + 6px)
+apps/reptile/www/styles.css	44		spacing	.nav .badge	margin-left	2px
+apps/reptile/www/styles.css	44		size	.nav .badge	border-radius	999px
+apps/reptile/www/styles.css	44		color-appvar	.nav .badge	background	var(--late)
+apps/reptile/www/styles.css	44		color	.nav .badge	color	#fff
+apps/reptile/www/styles.css	44		type-size	.nav .badge	font-size	.7rem
+apps/reptile/www/styles.css	47		size	.fab	right	calc(18px + var(--ir))
+apps/reptile/www/styles.css	47		size	.fab	bottom	calc(var(--navh) + 18px + var(--ib) + var(--toastlift, 0px))
+apps/reptile/www/styles.css	47		spacing	.fab	gap	8px
+apps/reptile/www/styles.css	49		size	.fab	min-height	56px
+apps/reptile/www/styles.css	49		spacing	.fab	padding	0 22px
+apps/reptile/www/styles.css	49		size	.fab	border-radius	18px
+apps/reptile/www/styles.css	49		color-appvar	.fab	background	var(--accent)
+apps/reptile/www/styles.css	49		color	.fab	color	#1f1004
+apps/reptile/www/styles.css	49		type-size	.fab	font-size	1.05rem
+apps/reptile/www/styles.css	49		shadow	.fab	box-shadow	0 6px 20px rgba(0,0,0,.45)
+apps/reptile/www/styles.css	52		color	.card	background	linear-gradient(165deg, var(--card2) 0%, #0b1b10 100%)
+apps/reptile/www/styles.css	52		color-appvar	.card	border	1px solid var(--line)
+apps/reptile/www/styles.css	52		size	.card	border-radius	16px
+apps/reptile/www/styles.css	52		spacing	.card	padding	14px 16px
+apps/reptile/www/styles.css	52		spacing	.card	margin-bottom	12px
+apps/reptile/www/styles.css	53		spacing	.sect	margin	18px 2px 8px
+apps/reptile/www/styles.css	53		font	.sect	font	600 1.05rem/1.3 Georgia, serif
+apps/reptile/www/styles.css	53		color-appvar	.sect	color	var(--sand)
+apps/reptile/www/styles.css	54		spacing	.sect:first-child	margin-top	4px
+apps/reptile/www/styles.css	55		color-appvar	.muted	color	var(--soft)
+apps/reptile/www/styles.css	56		type-size	.small	font-size	.88rem
+apps/reptile/www/styles.css	57		color-appvar	.ok	color	var(--ok)
+apps/reptile/www/styles.css	57		color-appvar	.warn	color	var(--warn)
+apps/reptile/www/styles.css	57		color-appvar	.late	color	var(--late)
+apps/reptile/www/styles.css	57		color	.blue	color	var(--blue)
+apps/reptile/www/styles.css	60		spacing	.grid	gap	12px
+apps/reptile/www/styles.css	62		size	main	max-width	1100px
+apps/reptile/www/styles.css	63		size	.acard	border-radius	18px
+apps/reptile/www/styles.css	63		color-appvar	.acard	border	1px solid var(--line)
+apps/reptile/www/styles.css	63		color-appvar	.acard	border-left	5px solid var(--line)
+apps/reptile/www/styles.css	63		color-appvar	.acard	background	var(--card)
+apps/reptile/www/styles.css	64		color-appvar	.acard.st-ok	border-left-color	var(--ok)
+apps/reptile/www/styles.css	64		color-appvar	.acard.st-due	border-left-color	var(--warn)
+apps/reptile/www/styles.css	64		color-appvar	.acard.st-late	border-left-color	var(--late)
+apps/reptile/www/styles.css	64		color	.acard.st-blue	border-left-color	var(--blue)
+apps/reptile/www/styles.css	65		color	.ph	background	#050d07
+apps/reptile/www/styles.css	66		size	.ph .bgb	top	-20px
+apps/reptile/www/styles.css	66		size	.ph .bgb	right	-20px
+apps/reptile/www/styles.css	66		size	.ph .bgb	bottom	-20px
+apps/reptile/www/styles.css	66		size	.ph .bgb	left	-20px
+apps/reptile/www/styles.css	68		type-size	.ph .noph	font-size	3rem
+apps/reptile/www/styles.css	69		spacing	.acard .ab	padding	10px 14px 12px
+apps/reptile/www/styles.css	72		size	.ph.none	width	76px
+apps/reptile/www/styles.css	72		color	.ph.none	background	#09160d
+apps/reptile/www/styles.css	73		type-size	.ph.none .noph	font-size	2.2rem
+apps/reptile/www/styles.css	75		font	.acard .an	font	600 1.2rem/1.25 Georgia, serif
+apps/reptile/www/styles.css	75		color	.acard .an	color	#fbefdd
+apps/reptile/www/styles.css	76		color-appvar	.acard .as	color	var(--soft)
+apps/reptile/www/styles.css	76		type-size	.acard .as	font-size	.9rem
+apps/reptile/www/styles.css	77		spacing	.acard .ast	margin-top	4px
+apps/reptile/www/styles.css	78		spacing	.chips	gap	6px
+apps/reptile/www/styles.css	78		spacing	.chips	margin-top	6px
+apps/reptile/www/styles.css	79		size	.chip	min-height	26px
+apps/reptile/www/styles.css	79		spacing	.chip	padding	2px 10px
+apps/reptile/www/styles.css	79		size	.chip	border-radius	999px
+apps/reptile/www/styles.css	79		color	.chip	background	#183621
+apps/reptile/www/styles.css	79		color-appvar	.chip	color	var(--sand)
+apps/reptile/www/styles.css	79		type-size	.chip	font-size	.82rem
+apps/reptile/www/styles.css	80		color	.chip.warn	background	rgba(232,166,64,.16)
+apps/reptile/www/styles.css	80		color-appvar	.chip.warn	color	var(--warn)
+apps/reptile/www/styles.css	81		color	.chip.late	background	rgba(220,102,77,.18)
+apps/reptile/www/styles.css	81		color	.chip.late	color	#f3a08f
+apps/reptile/www/styles.css	84		spacing	.trow	gap	8px 12px
+apps/reptile/www/styles.css	84		spacing	.trow	padding	12px 14px
+apps/reptile/www/styles.css	84		spacing	.trow	margin-bottom	8px
+apps/reptile/www/styles.css	84		size	.trow	border-radius	14px
+apps/reptile/www/styles.css	84		color-appvar	.trow	border	1px solid var(--line)
+apps/reptile/www/styles.css	84		color-appvar	.trow	border-left	4px solid var(--line)
+apps/reptile/www/styles.css	84		color-appvar	.trow	background	var(--card)
+apps/reptile/www/styles.css	85		color-appvar	.trow.s-late	border-left-color	var(--late)
+apps/reptile/www/styles.css	85		color-appvar	.trow.s-due	border-left-color	var(--warn)
+apps/reptile/www/styles.css	85		color-appvar	.trow.s-warn	border-left-color	var(--warn)
+apps/reptile/www/styles.css	85		color	.trow.s-soon	border-left-color	var(--blue)
+apps/reptile/www/styles.css	85		color-appvar	.trow.s-ok	border-left-color	var(--ok)
+apps/reptile/www/styles.css	86		size	.trow .tt	min-height	48px
+apps/reptile/www/styles.css	88		color-appvar	.trow .tx	color	var(--soft)
+apps/reptile/www/styles.css	88		type-size	.trow .tx	font-size	.92rem
+apps/reptile/www/styles.css	89		type-size	.trow .tdue	font-size	1.2em
+apps/reptile/www/styles.css	90		spacing	.trow .tdo	gap	6px
+apps/reptile/www/styles.css	91		size	.qb	min-height	48px
+apps/reptile/www/styles.css	91		spacing	.qb	padding	0 14px
+apps/reptile/www/styles.css	91		size	.qb	border-radius	12px
+apps/reptile/www/styles.css	91		color-appvar	.qb	border	1px solid var(--line)
+apps/reptile/www/styles.css	91		color	.qb	background	#122b1a
+apps/reptile/www/styles.css	92		color-appvar	.qb.acc	background	var(--accent)
+apps/reptile/www/styles.css	92		color-appvar	.qb.acc	border-color	var(--accent)
+apps/reptile/www/styles.css	92		color	.qb.acc	color	#1f1004
+apps/reptile/www/styles.css	93		color	.qb.arm	background	#5a2a20
+apps/reptile/www/styles.css	93		color-appvar	.qb.arm	border-color	var(--late)
+apps/reptile/www/styles.css	93		color	.qb.arm	color	#fff
+apps/reptile/www/styles.css	95		spacing	.stat3	gap	8px
+apps/reptile/www/styles.css	96		color	.stat3 > div	background	#09160d
+apps/reptile/www/styles.css	96		color-appvar	.stat3 > div	border	1px solid var(--line)
+apps/reptile/www/styles.css	96		size	.stat3 > div	border-radius	12px
+apps/reptile/www/styles.css	96		spacing	.stat3 > div	padding	8px
+apps/reptile/www/styles.css	97		type-size	.stat3 b	font-size	min(1.3rem, 4.6vw)
+apps/reptile/www/styles.css	98		color-appvar	.stat3 span	color	var(--soft)
+apps/reptile/www/styles.css	98		type-size	.stat3 span	font-size	.8rem
+apps/reptile/www/styles.css	101	KIT	spacing	.empty:not(.k-empty)	padding	36px 18px
+apps/reptile/www/styles.css	102	KIT	type-size	.empty:not(.k-empty) .ei	font-size	3.2rem
+apps/reptile/www/styles.css	103	KIT	spacing	.empty:not(.k-empty) h2	margin	12px 0 6px
+apps/reptile/www/styles.css	103	KIT	font	.empty:not(.k-empty) h2	font	600 1.3rem Georgia, serif
+apps/reptile/www/styles.css	103	KIT	color-appvar	.empty:not(.k-empty) h2	color	var(--sand)
+apps/reptile/www/styles.css	104	KIT	spacing	.empty:not(.k-empty) p	margin	0 auto 14px
+apps/reptile/www/styles.css	104	KIT	color-appvar	.empty:not(.k-empty) p	color	var(--soft)
+apps/reptile/www/styles.css	105		spacing	.btn	gap	6px
+apps/reptile/www/styles.css	105		size	.btn	min-height	48px
+apps/reptile/www/styles.css	105		spacing	.btn	padding	0 18px
+apps/reptile/www/styles.css	105		size	.btn	border-radius	14px
+apps/reptile/www/styles.css	105		color-appvar	.btn	border	1px solid var(--line)
+apps/reptile/www/styles.css	105		color-appvar	.btn	background	var(--card2)
+apps/reptile/www/styles.css	106		color-appvar	.btn.acc	background	var(--accent)
+apps/reptile/www/styles.css	106		color-appvar	.btn.acc	border-color	var(--accent)
+apps/reptile/www/styles.css	106		color	.btn.acc	color	#1f1004
+apps/reptile/www/styles.css	107		spacing	.btn.wide	margin-top	10px
+apps/reptile/www/styles.css	108		color	.btn.danger	background	#3a1d1a
+apps/reptile/www/styles.css	108		color-appvar	.btn.danger	border-color	var(--late)
+apps/reptile/www/styles.css	108		color	.btn.danger	color	#ffb4a8
+apps/reptile/www/styles.css	109		color	.btn.arm	background	#b84a35
+apps/reptile/www/styles.css	109		color	.btn.arm	border-color	#b84a35
+apps/reptile/www/styles.css	109		color	.btn.arm	color	#fff
+apps/reptile/www/styles.css	111	KIT	color	.k-btn.btn.danger	background	#3a1d1a
+apps/reptile/www/styles.css	111	KIT	color	.k-btn.btn.danger	color	#ffb4a8
+apps/reptile/www/styles.css	111	KIT	color-appvar	.k-btn.btn.danger	box-shadow	inset 0 0 0 1px var(--late)
+apps/reptile/www/styles.css	112	KIT	color	.k-btn.btn.arm	background	#b84a35
+apps/reptile/www/styles.css	112	KIT	color	.k-btn.btn.arm	color	#fff
+apps/reptile/www/styles.css	114		color-appvar	.link	color	var(--accent)
+apps/reptile/www/styles.css	114		size	.link	min-height	48px
+apps/reptile/www/styles.css	114		spacing	.link	padding	0 8px
+apps/reptile/www/styles.css	118		type-size	.status	font-size	1.1rem
+apps/reptile/www/styles.css	119	KIT	spacing	.qgrid:not(.k-pills)	gap	8px
+apps/reptile/www/styles.css	119	KIT	spacing	.qgrid:not(.k-pills)	margin	12px 0
+apps/reptile/www/styles.css	121	KIT	spacing	.qgrid:not(.k-pills) button	gap	2px
+apps/reptile/www/styles.css	121	KIT	size	.qgrid:not(.k-pills) button	min-height	64px
+apps/reptile/www/styles.css	121	KIT	spacing	.qgrid:not(.k-pills) button	padding	6px 2px
+apps/reptile/www/styles.css	121	KIT	size	.qgrid:not(.k-pills) button	border-radius	14px
+apps/reptile/www/styles.css	121	KIT	color-appvar	.qgrid:not(.k-pills) button	border	1px solid var(--line)
+apps/reptile/www/styles.css	121	KIT	color-appvar	.qgrid:not(.k-pills) button	background	var(--card)
+apps/reptile/www/styles.css	121	KIT	type-size	.qgrid:not(.k-pills) button	font-size	min(.82rem, 3.4vw)
+apps/reptile/www/styles.css	122	KIT	type-size	.qgrid:not(.k-pills) button .qi	font-size	1.35rem
+apps/reptile/www/styles.css	123	KIT	spacing	.kv:not(.k-group)	gap	6px 12px
+apps/reptile/www/styles.css	124		color-appvar	.kv > span:nth-child(odd)	color	var(--soft)
+apps/reptile/www/styles.css	126		spacing	.kv > span:nth-child(even)	margin-bottom	6px
+apps/reptile/www/styles.css	130		spacing	.lday	margin	14px 2px 6px
+apps/reptile/www/styles.css	130		color-appvar	.lday	color	var(--sand)
+apps/reptile/www/styles.css	130		type-size	.lday	font-size	.95rem
+apps/reptile/www/styles.css	131		spacing	.lrow	gap	4px 10px
+apps/reptile/www/styles.css	131		spacing	.lrow	padding	10px 12px
+apps/reptile/www/styles.css	131		color-appvar	.lrow	border-bottom	1px solid var(--line)
+apps/reptile/www/styles.css	135		color-appvar	.lrow .ln	color	var(--soft)
+apps/reptile/www/styles.css	135		type-size	.lrow .ln	font-size	.9rem
+apps/reptile/www/styles.css	137		color-appvar	.list	background	var(--card)
+apps/reptile/www/styles.css	137		color-appvar	.list	border	1px solid var(--line)
+apps/reptile/www/styles.css	137		size	.list	border-radius	14px
+apps/reptile/www/styles.css	137		spacing	.list	padding	0 4px
+apps/reptile/www/styles.css	138		spacing	.fchips	gap	6px
+apps/reptile/www/styles.css	138		spacing	.fchips	margin	4px 0 8px
+apps/reptile/www/styles.css	139		size	.fchips button, .pick button	min-height	48px
+apps/reptile/www/styles.css	139		spacing	.fchips button, .pick button	padding	0 16px
+apps/reptile/www/styles.css	139		size	.fchips button, .pick button	border-radius	999px
+apps/reptile/www/styles.css	139		color-appvar	.fchips button, .pick button	border	1px solid var(--line)
+apps/reptile/www/styles.css	139		color-appvar	.fchips button, .pick button	background	var(--card)
+apps/reptile/www/styles.css	139		color-appvar	.fchips button, .pick button	color	var(--soft)
+apps/reptile/www/styles.css	139		type-size	.fchips button, .pick button	font-size	.92rem
+apps/reptile/www/styles.css	140		color	.fchips button[aria-pressed=true], .pick button[aria-pressed=true]	background	rgba(240,163,68,.18)
+apps/reptile/www/styles.css	140		color-appvar	.fchips button[aria-pressed=true], .pick button[aria-pressed=true]	border-color	var(--accent)
+apps/reptile/www/styles.css	140		color-appvar	.fchips button[aria-pressed=true], .pick button[aria-pressed=true]	color	var(--ink)
+apps/reptile/www/styles.css	143		spacing	.mlist button	gap	12px
+apps/reptile/www/styles.css	143		size	.mlist button	min-height	56px
+apps/reptile/www/styles.css	143		spacing	.mlist button	padding	10px 14px
+apps/reptile/www/styles.css	143		color-appvar	.mlist button	border-bottom	1px solid var(--line)
+apps/reptile/www/styles.css	145		type-size	.mlist .mi	font-size	1.3rem
+apps/reptile/www/styles.css	147		color-appvar	.mlist .ms	color	var(--soft)
+apps/reptile/www/styles.css	147		type-size	.mlist .ms	font-size	.88rem
+apps/reptile/www/styles.css	148		color-appvar	.mlist .chev	color	var(--soft)
+apps/reptile/www/styles.css	149		spacing	.foot	margin-top	18px
+apps/reptile/www/styles.css	149		color-appvar	.foot	color	var(--soft)
+apps/reptile/www/styles.css	149		type-size	.foot	font-size	.85rem
+apps/reptile/www/styles.css	150		color-appvar	.foot button	color	var(--soft)
+apps/reptile/www/styles.css	150		size	.foot button	min-height	48px
+apps/reptile/www/styles.css	150		spacing	.foot button	padding	0 14px
+apps/reptile/www/styles.css	153		spacing	.frow	gap	8px 12px
+apps/reptile/www/styles.css	154		type-size	.frow .fc	font-size	2rem
+apps/reptile/www/styles.css	156		type-size	.frow .fn b	font-size	1.05rem
+apps/reptile/www/styles.css	162		color	.overlay	background	rgba(3,9,5,.7)
+apps/reptile/www/styles.css	163		spacing	.overlay	padding	calc(var(--it) + 12px) calc(12px + var(--ir)) calc(var(--ib) + 12px + var(--toasth, 0px)) calc(12px 
+apps/reptile/www/styles.css	164		size	.sheet	max-width	620px
+apps/reptile/www/styles.css	164		color	.sheet	background	linear-gradient(175deg, #122c1a 0%, #09170d 100%)
+apps/reptile/www/styles.css	165		color	.sheet	border	1px solid #285435
+apps/reptile/www/styles.css	165		size	.sheet	border-radius	22px
+apps/reptile/www/styles.css	165		spacing	.sheet	padding	14px 18px 20px
+apps/reptile/www/styles.css	167		spacing	.sheet .sh	gap	8px
+apps/reptile/www/styles.css	168		font	.sheet h2	font	600 1.3rem/1.25 Georgia, serif
+apps/reptile/www/styles.css	168		color-appvar	.sheet h2	color	var(--sand)
+apps/reptile/www/styles.css	170		spacing	.sheet label	margin-top	12px
+apps/reptile/www/styles.css	170		type-size	.sheet label	font-size	.95rem
+apps/reptile/www/styles.css	171		color-appvar	.sheet label .opt	color	var(--soft)
+apps/reptile/www/styles.css	172		spacing	.sheet input:not([type=checkbox]), .sheet select, .sheet textarea	margin-top	4px
+apps/reptile/www/styles.css	172		size	.sheet input:not([type=checkbox]), .sheet select, .sheet textarea	min-height	48px
+apps/reptile/www/styles.css	172		spacing	.sheet input:not([type=checkbox]), .sheet select, .sheet textarea	padding	0 12px
+apps/reptile/www/styles.css	172		size	.sheet input:not([type=checkbox]), .sheet select, .sheet textarea	border-radius	12px
+apps/reptile/www/styles.css	172		color	.sheet input:not([type=checkbox]), .sheet select, .sheet textarea	border	1px solid #2a5838
+apps/reptile/www/styles.css	172		color	.sheet input:not([type=checkbox]), .sheet select, .sheet textarea	background	#060e08
+apps/reptile/www/styles.css	172		color-appvar	.sheet input:not([type=checkbox]), .sheet select, .sheet textarea	color	var(--ink)
+apps/reptile/www/styles.css	173		size	.sheet textarea	min-height	80px
+apps/reptile/www/styles.css	173		spacing	.sheet textarea	padding	10px 12px
+apps/reptile/www/styles.css	174		spacing	.sheet .row2	gap	0 10px
+apps/reptile/www/styles.css	176		spacing	.sheet .check	gap	10px
+apps/reptile/www/styles.css	176		size	.sheet .check	min-height	48px
+apps/reptile/www/styles.css	177		size	.sheet .check input	width	22px
+apps/reptile/www/styles.css	177		size	.sheet .check input	height	22px
+apps/reptile/www/styles.css	177		color-appvar	.sheet .check input	accent-color	var(--accent)
+apps/reptile/www/styles.css	178		spacing	.sheet .hint	margin-top	4px
+apps/reptile/www/styles.css	178		color-appvar	.sheet .hint	color	var(--soft)
+apps/reptile/www/styles.css	178		type-size	.sheet .hint	font-size	.86rem
+apps/reptile/www/styles.css	179		spacing	.sheet .err	margin-top	6px
+apps/reptile/www/styles.css	179		color	.sheet .err	color	#ffb4a8
+apps/reptile/www/styles.css	180		spacing	.sheet .pick	gap	6px
+apps/reptile/www/styles.css	180		spacing	.sheet .pick	margin-top	6px
+apps/reptile/www/styles.css	181		spacing	.sheet .acts	gap	10px
+apps/reptile/www/styles.css	181		spacing	.sheet .acts	margin-top	18px
+apps/reptile/www/styles.css	186		size	.toast button	min-height	48px
+apps/reptile/www/styles.css	190		size	.toast.hidden	width	1px
+apps/reptile/www/styles.css	190		size	.toast.hidden	height	1px
+apps/reptile/www/styles.css	192		spacing	.lrow .lacts	gap	8px
+apps/reptile/www/styles.css	195	KIT	size	.appbar .logo:not(.k-bar-logo)	width	34px
+apps/reptile/www/styles.css	195	KIT	size	.appbar .logo:not(.k-bar-logo)	height	34px
+apps/reptile/www/styles.css	195	KIT	size	.appbar .logo:not(.k-bar-logo)	border-radius	9px
+apps/reptile/www/styles.css	195	KIT	color	.appbar .logo:not(.k-bar-logo)	box-shadow	0 1px 0 rgba(255,255,255,.06), 0 2px 8px rgba(0,0,0,.4)
+apps/reptile/www/styles.css	196		spacing	.summary	gap	4px 14px
+apps/reptile/www/styles.css	196		size	.summary	min-height	52px
+apps/reptile/www/styles.css	196		spacing	.summary	margin	2px 0 10px
+apps/reptile/www/styles.css	196		spacing	.summary	padding	10px 14px
+apps/reptile/www/styles.css	196		size	.summary	border-radius	16px
+apps/reptile/www/styles.css	196		color-appvar	.summary	border	1px solid var(--line)
+apps/reptile/www/styles.css	197		color	.summary	background	radial-gradient(120% 140% at 0% 0%, #1d4529 0%, #0e2214 55%, #0a180e 100%)
+apps/reptile/www/styles.css	197		type-size	.summary	font-size	.95rem
+apps/reptile/www/styles.css	197		color	.summary	color	#9bb6a3
+apps/reptile/www/styles.css	198		color-appvar	.summary b	color	var(--ink)
+apps/reptile/www/styles.css	198		type-size	.summary b	font-size	1.15rem
+apps/reptile/www/styles.css	198		spacing	.summary b	margin-right	3px
+apps/reptile/www/styles.css	199		color-appvar	.summary .warn b	color	var(--warn)
+apps/reptile/www/styles.css	199		color-appvar	.summary .late b	color	var(--late)
+apps/reptile/www/styles.css	200		color	.summary .chev	color	#9bb6a3
+apps/reptile/www/styles.css	200		type-size	.summary .chev	font-size	1.2rem
+apps/reptile/www/styles.css	201		spacing	.fchips .cnt	margin-left	4px
+apps/reptile/www/styles.css	201		color-appvar	.fchips .cnt	color	var(--soft)
+apps/reptile/www/styles.css	202		color-appvar	.fchips button[aria-pressed=true] .cnt	color	var(--accent)
+apps/reptile/www/styles.css	203		spacing	.sect.gsect	margin-top	14px
+apps/reptile/www/styles.css	205		size	.acard > .chev	right	12px
+apps/reptile/www/styles.css	205		size	.acard > .chev	bottom	10px
+apps/reptile/www/styles.css	205		color-appvar	.acard > .chev	color	var(--soft)
+apps/reptile/www/styles.css	205		type-size	.acard > .chev	font-size	1.25rem
+apps/reptile/www/styles.css	206		spacing	.acard .ab	padding-right	28px
+apps/reptile/www/styles.css	207		size	.acard:has(.ph.none) .ph.none	width	64px
+apps/reptile/www/styles.css	209		spacing	.firsthow	margin	22px auto 0
+apps/reptile/www/styles.css	209		spacing	.firsthow	padding	14px 16px
+apps/reptile/www/styles.css	209		color-appvar	.firsthow	border	1px solid var(--line)
+apps/reptile/www/styles.css	209		size	.firsthow	border-radius	16px
+apps/reptile/www/styles.css	209		color-appvar	.firsthow	background	var(--card)
+apps/reptile/www/styles.css	209		color-appvar	.firsthow	color	var(--soft)
+apps/reptile/www/styles.css	210		spacing	.firsthow li	padding	4px 0
+apps/reptile/www/styles.css	211		color-appvar	.firsthow b	color	var(--accent)
+apps/reptile/www/styles.css	211		spacing	.firsthow b	margin-right	4px
+apps/reptile/www/styles.css	212		size	.studio .sicon	width	44px
+apps/reptile/www/styles.css	212		size	.studio .sicon	height	44px
+apps/reptile/www/styles.css	212		size	.studio .sicon	border-radius	11px
+apps/reptile/www/styles.css	213		size	.studio button	min-height	68px
+apps/reptile/www/styles.css	214		spacing	.sbadge	padding	4px 10px
+apps/reptile/www/styles.css	214		size	.sbadge	border-radius	999px
+apps/reptile/www/styles.css	214		color-appvar	.sbadge	border	1px solid var(--accent)
+apps/reptile/www/styles.css	214		color-appvar	.sbadge	color	var(--accent)
+apps/reptile/www/styles.css	214		type-size	.sbadge	font-size	.8rem
+apps/reptile/www/styles.css	215		color-appvar	.sbadge.soon	border-color	var(--line)
+apps/reptile/www/styles.css	215		color-appvar	.sbadge.soon	color	var(--soft)
+apps/reptile/www/styles.css	215		color	.sbadge.soon	background	#102717
+apps/reptile/www/styles.css	216		spacing	.sheet .pick + input	margin-top	8px
+apps/reptile/www/styles.css	220		spacing	.grow	gap	2px
+apps/reptile/www/styles.css	220		size	.grow	min-height	48px
+apps/reptile/www/styles.css	220		spacing	.grow	padding	10px 12px
+apps/reptile/www/styles.css	220		color	.grow	border-bottom	1px solid rgba(255,255,255,.06)
+apps/reptile/www/styles.css	222		spacing	.sugg .card	margin	8px 0
+apps/reptile/www/styles.css	223		spacing	.sugg .card .btn	margin-top	8px
+apps/reptile/www/styles.css	224		size	button.chip	min-height	48px
+apps/reptile/www/styles.css	224		type-size	button.chip	font-size	.85rem
+apps/reptile/www/styles.css	225		spacing	#g_q	margin-bottom	8px
+apps/reptile/www/styles.css	226		spacing	main input:not([type=checkbox])	margin-top	4px
+apps/reptile/www/styles.css	226		size	main input:not([type=checkbox])	min-height	48px
+apps/reptile/www/styles.css	226		spacing	main input:not([type=checkbox])	padding	0 12px
+apps/reptile/www/styles.css	226		size	main input:not([type=checkbox])	border-radius	12px
+apps/reptile/www/styles.css	226		color	main input:not([type=checkbox])	border	1px solid #2a5838
+apps/reptile/www/styles.css	226		color	main input:not([type=checkbox])	background	#060e08
+apps/reptile/www/styles.css	226		color-appvar	main input:not([type=checkbox])	color	var(--ink)
+apps/reptile/www/styles.css	227		spacing	main .row2	gap	0 10px
+apps/reptile/www/styles.css	228		spacing	main .card .acts	gap	10px
+apps/reptile/www/styles.css	228		spacing	main .card .acts	margin-top	12px
+apps/reptile/www/styles.css	234		spacing	.bigtext .kv > span:nth-child(even)	margin-bottom	6px
+apps/reptile/www/styles.css	238		spacing	.bigtext .tabs button	padding	0 12px
+apps/reptile/www/styles.css	242		type-size	.nav button > span:not(.ni):not(.badge)	font-size	calc(min(1em, 3.6vw) * var(--navk, 1))
+apps/reptile/www/styles.css	246		size	.lrow .lacts .qb	min-width	48px
+apps/reptile/www/styles.css	247		color-appvar	.nav .badge	background	var(--late)
+apps/reptile/www/styles.css	247		color	.nav .badge	color	#1a0b05
+apps/reptile/www/styles.css	249		spacing	.bigtext .studio .sbadge	margin-left	58px
+apps/reptile/www/styles.css	252		spacing	.gacts	margin	4px 0 12px
+apps/reptile/www/styles.css	253		size	.gacts .qb	min-height	48px
+apps/reptile/www/styles.css	254		spacing	.gsh	margin	14px 2px 6px
+apps/reptile/www/styles.css	254		font	.gsh	font	600 1rem/1.3 Georgia, serif
+apps/reptile/www/styles.css	254		color-appvar	.gsh	color	var(--sand)
+apps/reptile/www/styles.css	255		spacing	.gshare	margin-top	12px
+apps/reptile/www/styles.css	255		spacing	.gshare	padding	10px 12px
+apps/reptile/www/styles.css	255		color-appvar	.gshare	border	1px solid var(--line)
+apps/reptile/www/styles.css	255		size	.gshare	border-radius	12px
+apps/reptile/www/styles.css	255		color-appvar	.gshare	background	var(--card2)
+apps/reptile/www/styles.css	257		spacing	.gshare p	margin	4px 0
+apps/reptile/www/styles.css	258		color-appvar	.gshare.ks-alone	border-left	4px solid var(--warn)
+apps/reptile/www/styles.css	259		color-appvar	.gshare.ks-group, .gshare.ks-pairs	border-left	4px solid var(--ok)
+apps/reptile/www/styles.css	260		spacing	.cmp	gap	6px
+apps/reptile/www/styles.css	261		spacing	.cmp-row	padding	8px 10px
+apps/reptile/www/styles.css	261		color-appvar	.cmp-row	border	1px solid var(--line)
+apps/reptile/www/styles.css	261		size	.cmp-row	border-radius	10px
+apps/reptile/www/styles.css	261		color-appvar	.cmp-row	background	var(--card)
+apps/reptile/www/styles.css	262		color-appvar	.cmp-row.diff	border-color	var(--accent)
+apps/reptile/www/styles.css	262		color	.cmp-row.diff	background	rgba(240,163,68,.08)
+apps/reptile/www/styles.css	263		spacing	.cmp-l	gap	4px 8px
+apps/reptile/www/styles.css	264		type-size	.cmp-mark	font-size	.82rem
+apps/reptile/www/styles.css	264		color-appvar	.cmp-mark	color	var(--soft)
+apps/reptile/www/styles.css	265		color-appvar	.cmp-row.diff .cmp-mark	color	var(--accent)
+apps/reptile/www/styles.css	266		spacing	.cmp-v	gap	6px 12px
+apps/reptile/www/styles.css	266		spacing	.cmp-v	margin-top	4px
+apps/reptile/www/styles.css	268		spacing	.cmp-o	margin-top	4px
+apps/reptile/www/styles.css	268		type-size	.cmp-o	font-size	.86rem
+apps/reptile/www/styles.css	268		color-appvar	.cmp-o	color	var(--ok)
+apps/reptile/www/styles.css	269		color-appvar	.cmp-o.none	color	var(--warn)
+apps/reptile/www/styles.css	271		spacing	.arr h2	margin	0 0 4px
+apps/reptile/www/styles.css	271		type-size	.arr h2	font-size	1.05rem
+apps/reptile/www/styles.css	272		spacing	.arr .arracts	gap	8px
+apps/reptile/www/styles.css	272		spacing	.arr .arracts	margin-top	10px
+apps/reptile/www/styles.css	273		spacing	.arr .arrhead	gap	4px 12px
+apps/reptile/www/styles.css	274		spacing	.arrsteps	gap	6px
+apps/reptile/www/styles.css	274		spacing	.arrsteps	margin-top	8px
+apps/reptile/www/styles.css	275		spacing	.arrstep	gap	12px
+apps/reptile/www/styles.css	275		size	.arrstep	min-height	48px
+apps/reptile/www/styles.css	275		spacing	.arrstep	padding	10px 12px
+apps/reptile/www/styles.css	275		size	.arrstep	border-radius	12px
+apps/reptile/www/styles.css	275		color-appvar	.arrstep	border	1px solid var(--line)
+apps/reptile/www/styles.css	275		color	.arrstep	background	#0e2214
+apps/reptile/www/styles.css	276		size	.arrstep .arrbox	min-width	28px
+apps/reptile/www/styles.css	276		size	.arrstep .arrbox	min-height	28px
+apps/reptile/www/styles.css	276		size	.arrstep .arrbox	border-radius	8px
+apps/reptile/www/styles.css	276		color-appvar	.arrstep .arrbox	border	2px solid var(--soft)
+apps/reptile/www/styles.css	277		color-appvar	.arrstep.on .arrbox	background	var(--ok)
+apps/reptile/www/styles.css	277		color-appvar	.arrstep.on .arrbox	border-color	var(--ok)
+apps/reptile/www/styles.css	277		color	.arrstep.on .arrbox	color	#06140a
+apps/reptile/www/styles.css	278		color-appvar	.arrstep.on b	color	var(--soft)
+apps/reptile/www/styles.css	279		spacing	.arrstep .arrtx	gap	2px
+apps/reptile/www/styles.css	280		color	.arrstep .arrdue	color	var(--blue)
+apps/reptile/www/styles.css	281		color-appvar	.arrstep .arrdue.warn	color	var(--warn)
+apps/reptile/www/styles.css	282		color-appvar	.arrstep .arrwhen	color	var(--ok)
+apps/reptile/www/styles.css	283		size	.arrline	min-height	48px
+apps/reptile/www/styles.css	283		spacing	.arrline	padding	0 4px
+apps/reptile/www/styles.css	283		color-appvar	.arrline	color	var(--ok)
+apps/reptile/www/styles.css	284		spacing	.arr.done	padding-top	4px
+apps/reptile/www/styles.css	284		spacing	.arr.done	padding-bottom	4px
+apps/reptile/www/styles.css	285		spacing	.bigtext .arr	padding-left	10px
+apps/reptile/www/styles.css	285		spacing	.bigtext .arr	padding-right	10px
+apps/reptile/www/styles.css	286		spacing	.bigtext .arrstep	gap	8px
+apps/reptile/www/styles.css	286		spacing	.bigtext .arrstep	padding	10px 8px
+apps/reptile/www/styles.css	288		spacing	.phead	margin	0 0 8px
+apps/reptile/www/styles.css	289		spacing	.pgrid	gap	10px
+apps/reptile/www/styles.css	290		spacing	.pcell	gap	2px
+apps/reptile/www/styles.css	290		size	.pcell	min-height	48px
+apps/reptile/www/styles.css	290		spacing	.pcell	padding	6px 6px 10px
+apps/reptile/www/styles.css	290		size	.pcell	border-radius	14px
+apps/reptile/www/styles.css	290		color-appvar	.pcell	border	1px solid var(--line)
+apps/reptile/www/styles.css	290		color-appvar	.pcell	background	var(--card)
+apps/reptile/www/styles.css	290		color-appvar	.pcell	color	var(--ink)
+apps/reptile/www/styles.css	291		color-appvar	.pcell.cover	border-color	var(--accent)
+apps/reptile/www/styles.css	292		size	.pth	border-radius	10px
+apps/reptile/www/styles.css	292		color	.pth	background	#020805
+apps/reptile/www/styles.css	294		spacing	.pd	margin-top	6px
+apps/reptile/www/styles.css	295		color-appvar	.pcov	color	var(--accent)
+apps/reptile/www/styles.css	295		type-size	.pcov	font-size	.85rem
+apps/reptile/www/styles.css	296		color-appvar	.pa	color	var(--soft)
+apps/reptile/www/styles.css	296		type-size	.pa	font-size	.85rem
+apps/reptile/www/styles.css	297		type-size	.pc, .pcap	font-size	.9rem
+apps/reptile/www/styles.css	298		size	.pview	height	min(58vh, 560px)
+apps/reptile/www/styles.css	298		size	.pview	border-radius	14px
+apps/reptile/www/styles.css	298		color	.pview	background	#020805
+apps/reptile/www/styles.css	300		spacing	.pnav	gap	10px
+apps/reptile/www/styles.css	300		spacing	.pnav	margin	10px 0 0
+apps/reptile/www/styles.css	301		size	.pnav .qb	min-width	48px
+apps/reptile/www/styles.css	301		type-size	.pnav .qb	font-size	1.5rem
+apps/reptile/www/styles.css	301		spacing	.pnav .qb	padding	0 12px
+apps/reptile/www/styles.css	303		spacing	.ba	gap	8px
+apps/reptile/www/styles.css	306		color-appvar	.balab	color	var(--accent)
+apps/reptile/www/styles.css	306		spacing	.balab	margin-bottom	4px
+apps/reptile/www/styles.css	307		type-size	.apart	font-size	1.15rem
+apps/reptile/www/styles.css	307		color-appvar	.apart	color	var(--sand)
+apps/reptile/www/styles.css	307		spacing	.apart	margin	10px 0 4px
+apps/reptile/www/styles.css	308		spacing	.thumbs	gap	6px
+apps/reptile/www/styles.css	308		spacing	.thumbs	margin	4px 0 8px
+apps/reptile/www/styles.css	309		size	.thumbs button	width	56px
+apps/reptile/www/styles.css	309		size	.thumbs button	height	56px
+apps/reptile/www/styles.css	309		spacing	.thumbs button	padding	2px
+apps/reptile/www/styles.css	309		size	.thumbs button	border-radius	10px
+apps/reptile/www/styles.css	309		color-appvar	.thumbs button	border	2px solid var(--line)
+apps/reptile/www/styles.css	309		color	.thumbs button	background	#020805
+apps/reptile/www/styles.css	310		color-appvar	.thumbs button[aria-pressed=true]	border-color	var(--accent)
+apps/reptile/www/styles.css	310		color	.thumbs button[aria-pressed=true]	box-shadow	0 0 0 2px rgba(240,163,68,.35)
+apps/reptile/www/styles.css	311		size	.thumbs .pth	border-radius	7px
+apps/reptile/www/styles.css	315		size	.ph	height	200px
+apps/reptile/www/styles.css	316		size	.pth	height	150px
+apps/reptile/www/styles.css	316		size	.bacell .pth	height	200px
+apps/reptile/www/styles.css	319		spacing	.firstacts	gap	10px
+apps/reptile/www/styles.css	319		spacing	.firstacts	margin	0 auto 6px
+apps/reptile/www/styles.css	321		color-appvar	.samplebar, .hintcard	border-color	var(--accent)
+apps/reptile/www/styles.css	322		color-appvar	.samplebar .sbt, .hintcard .sbt	color	var(--sand)
+apps/reptile/www/styles.css	323		spacing	.samplebar p, .hintcard p	margin	4px 0 10px
+apps/reptile/www/styles.css	324		spacing	.sacts	gap	8px
+apps/reptile/www/styles.css	325		size	.sacts .btn	min-height	48px
+apps/reptile/www/styles.css	326		spacing	.sheet details.moredet	margin-top	16px
+apps/reptile/www/styles.css	326		color-appvar	.sheet details.moredet	border-top	1px solid var(--line)
+apps/reptile/www/styles.css	326		spacing	.sheet details.moredet	padding-top	4px
+apps/reptile/www/styles.css	327		size	.sheet details.moredet > summary	min-height	48px
+apps/reptile/www/styles.css	327		spacing	.sheet details.moredet > summary	gap	6px
+apps/reptile/www/styles.css	327		color-appvar	.sheet details.moredet > summary	color	var(--accent)
+apps/reptile/www/styles.css	328		size	.sheet .acts.stick	bottom	-20px
+apps/reptile/www/styles.css	328		spacing	.sheet .acts.stick	padding	10px 0 16px
+apps/reptile/www/styles.css	328		color	.sheet .acts.stick	background	linear-gradient(180deg, rgba(9,23,13,0) 0, #09170d 14px)
+apps/reptile/www/styles.css	330		size	.gchart	min-height	48px
+apps/reptile/www/styles.css	332		color-appvar	.gsvg .gline	stroke	var(--accent)
+apps/reptile/www/styles.css	333		color-appvar	.gsvg .gdot	fill	var(--sand)
+apps/reptile/www/styles.css	334		color-appvar	.gsvg .gdot.sel	fill	var(--accent)
+apps/reptile/www/styles.css	334		color-appvar	.gsvg .gdot.sel	stroke	var(--ink)
+apps/reptile/www/styles.css	335		color-appvar	.gsvg .gaxis	stroke	var(--line)
+apps/reptile/www/styles.css	336		color-appvar	.gsvg .gsel	stroke	var(--soft)
+apps/reptile/www/styles.css	337		color	.gsvg .gshed	stroke	var(--blue)
+apps/reptile/www/styles.css	338		color-appvar	.gsvg .gbar	fill	var(--ok)
+apps/reptile/www/styles.css	339		color-appvar	.gsvg .gbar.sel	fill	var(--accent)
+apps/reptile/www/styles.css	340		color	.gsvg .gshd	fill	var(--blue)
+apps/reptile/www/styles.css	341		color-appvar	.gsvg .gshd.bad	fill	var(--warn)
+apps/reptile/www/styles.css	342		color-appvar	.gsvg .gtxt	fill	var(--soft)
+apps/reptile/www/styles.css	342		type-size	.gsvg .gtxt	font-size	11px
+apps/reptile/www/styles.css	343		spacing	.gread	gap	6px
+apps/reptile/www/styles.css	343		spacing	.gread	margin-top	4px
+apps/reptile/www/styles.css	344		type-size	.gread .gval	font-size	.92rem
+apps/reptile/www/styles.css	345		size	.gread .tbtn	min-width	48px
+apps/reptile/www/styles.css	345		size	.gread .tbtn	min-height	48px
+apps/reptile/www/styles.css	347		spacing	.glegend	gap	6px
+apps/reptile/www/styles.css	348		size	.gkey.shed	width	14px
+apps/reptile/www/styles.css	348		color	.gkey.shed	border-top	2px dashed var(--blue)
+apps/reptile/www/styles.css	349		spacing	.gstats	margin-bottom	8px
+apps/reptile/www/styles.css	351		spacing	.sprev	margin	4px auto 12px
+apps/reptile/www/styles.css	351		size	.sprev	border-radius	12px
+apps/reptile/www/styles.css	351		color-appvar	.sprev	border	1px solid var(--line)
+apps/reptile/www/styles.css	355		color	.acard.st-brum	border-left-color	var(--blue)
+apps/reptile/www/styles.css	356		spacing	.vetprev	margin	12px 0 8px
+apps/reptile/www/styles.css	356		size	.vetprev	border-radius	8px
+apps/reptile/www/styles.css	356		color	.vetprev	background	#fff
+apps/reptile/www/styles.css	356		shadow	.vetprev	box-shadow	0 1px 6px rgba(0,0,0,.35)
+apps/reptile/www/styles.css	358		spacing	.vetpg	gap	8px
+apps/reptile/www/styles.css	359		size	.vetpg .btn	min-height	48px
+apps/reptile/www/styles.css	361		spacing	.bulkbar	gap	8px
+apps/reptile/www/styles.css	361		spacing	.bulkbar	margin	0 0 10px
+apps/reptile/www/styles.css	362		type-size	.bulkbar .bulklbl	font-size	14px
+apps/reptile/www/styles.css	362		color-appvar	.bulkbar .bulklbl	color	var(--soft)
+apps/reptile/www/styles.css	363		color	.bulklist .bulkrow	border-bottom	1px solid rgba(255,255,255,.06)
+apps/reptile/www/styles.css	366		color	.lprev svg	background	#fff
+apps/reptile/www/styles.css	366		size	.lprev svg	border-radius	8px
+apps/reptile/www/styles.css	366		spacing	.lprev svg	margin	6px 0 10px
+apps/reptile/www/styles.css	367		size	.hoimg img	max-height	200px
+apps/reptile/www/styles.css	367		size	.hoimg img	border-radius	10px
+apps/reptile/www/styles.css	368		spacing	.steps	margin	4px 0 0
+apps/reptile/www/styles.css	368		spacing	.steps li	margin	6px 0
+apps/reptile/www/styles.css	369		spacing	.famh	margin-top	10px
+apps/reptile/www/styles.css	369		spacing	.chips.fam, .chips.sharemore, .chips.archwhy	margin-top	6px
+apps/reptile/www/styles.css	370		spacing	.imbad	margin	4px 0 0
+apps/reptile/www/styles.css	371		spacing	.fsline	margin	2px auto 0
+apps/reptile/www/styles.css	373	KIT	spacing	.k-row .tdo .qb	padding	0 16px
+apps/reptile/www/styles.css	376	KIT	type-size	.mlist.k-group .k-row-av	font-size	1.3rem
+apps/reptile/www/styles.css	381	KIT	spacing	.sheet.k-full .acts.stick, .sheet .k-sheet-foot.acts	margin-top	18px
+apps/reptile/www/styles.css	394	KIT	size	.sheet details.k-fsect[data-ksec="feeding"] > summary + label	width	1px
+apps/reptile/www/styles.css	394	KIT	size	.sheet details.k-fsect[data-ksec="feeding"] > summary + label	height	1px
+apps/reptile/www/styles.css	394	KIT	spacing	.sheet details.k-fsect[data-ksec="feeding"] > summary + label	margin	-1px
+apps/reptile/www/link.js	1365		size	style=	min-height	48px
+apps/reptile/www/rapp.js	381		spacing	style=	margin-left	-8px
+apps/reptile/www/rapp.js	566		spacing	style=	padding	0 4px
+apps/reptile/www/rapp.js	568		spacing	style=	padding	0 4px
+apps/reptile/www/rapp.js	587		spacing	style=	margin-top	10px
+apps/reptile/www/rapp.js	590		spacing	style=	margin	0 0 8px
+apps/reptile/www/rapp.js	594		spacing	style=	margin-top	8px
+apps/reptile/www/rapp.js	751		spacing	style=	margin-top	8px
+apps/reptile/www/rapp.js	1398		spacing	style=	margin-top	8px
+apps/reptile/www/rbreedui.js	64		spacing	style=	gap	2px 12px
+apps/reptile/www/rfeeders.js	114		spacing	style=	margin-top	8px
+apps/reptile/www/rfeeders.js	116		spacing	style=	margin	0 0 8px

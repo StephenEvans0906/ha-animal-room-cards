@@ -1,0 +1,6 @@
+after Today: errors 1, card tab today
+1. tap Lone Tank on the screen: new errors 1; tank page open false · state.open local-my7iw18r-1-0umvb6
+2. tap + Log: new errors 1; sheet open false
+3. tap Tanks: new errors 0; card tab tanks; then tap the tank: 
+   tank page open true
+4. log a water change, then Today: new errors 0; card tab today; title "Today"

@@ -1,0 +1,6 @@
+# Leaflitter: schedule text, Edit Bin box vs what the app uses; today 2026-12-24; /root/w/r11wU
+SAME Spring topup: Edit Bin box "2 weeks" (placeholder "None") | the app uses every 14 | Status row "Overdue 9dTopped Up 23d Ago · Every 14 Days" | sitter every 14
+SAME Texty mist: Edit Bin box "every other day" (placeholder "7") | the app uses every 2 | Status row "Due TodayMisted 2d Ago · Every 2 Days" | sitter every 2
+SAME Texty protein: Edit Bin box "3 weeks" (placeholder "14") | the app uses every 21 | Status row "Overdue 2dFed Protein 23d Ago · Every 21 Days" | sitter every 21
+SAME Texty calcium: Edit Bin box "weekly" (placeholder "30") | the app uses every 7 | Status row "Due In 3dGave Calcium 4d Ago · Every 7 Days" | sitter every 7
+0 DIFF rows

@@ -1,0 +1,4 @@
+ok - iPhone: 13 messages, none names Google Play, Play Store or Android
+ok - Android: the Google Play words are unchanged
+ok - the two billing files share one iPhone word list; Apple's subscriptions page
+test3531: all passed

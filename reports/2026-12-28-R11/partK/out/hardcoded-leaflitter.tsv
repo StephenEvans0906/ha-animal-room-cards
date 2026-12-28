@@ -1,0 +1,709 @@
+file	line	kit selector	category	selector	property	value
+apps/isopod/src/index.html	13		app-palette	:root	--bg	#140b06
+apps/isopod/src/index.html	13		app-palette	:root	--card	#2e1f14
+apps/isopod/src/index.html	13		app-palette	:root	--line	#4a3423
+apps/isopod/src/index.html	13		app-palette	:root	--ink	#e9e2cf
+apps/isopod/src/index.html	13		app-palette	:root	--soft	#b8ac98
+apps/isopod/src/index.html	13		app-palette	:root	--gold	#b9eaa0
+apps/isopod/src/index.html	13		app-palette	:root	--leaf	#b9eaa0
+apps/isopod/src/index.html	13		app-palette	:root	--parch	#efe6d0
+apps/isopod/src/index.html	14		color-appvar	html, body	background	var(--bg)
+apps/isopod/src/index.html	14		color-appvar	html, body	color	var(--ink)
+apps/isopod/src/index.html	14		font	html, body	font	16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif
+apps/isopod/src/index.html	15		color-appvar	#boot	color	var(--soft)
+apps/isopod/src/index.html	15		font	#boot	font-family	Georgia, serif
+apps/isopod/src/index.html	15		type-size	#boot	font-size	1.2em
+apps/isopod/src/index.html	19		size	#toast button	min-height	48px
+apps/isopod/src/index.html	20		size	#toast.hidden	width	1px
+apps/isopod/src/index.html	20		size	#toast.hidden	height	1px
+apps/isopod/src/index.html	23		color	#appsheet	background	rgba(12,7,4,.6)
+apps/isopod/src/index.html	23		spacing	#appsheet	padding	calc(var(--it) + 12px) calc(12px + var(--ir)) calc(max(var(--ib), var(--arc-overlay-bottom, 0px)) + 
+apps/isopod/src/index.html	28		size	#appsheet .sheet	max-width	640px
+apps/isopod/src/index.html	28		color	#appsheet .sheet	background	linear-gradient(170deg, #2e1f14, #140b06)
+apps/isopod/src/index.html	28		size	#appsheet .sheet	border-radius	28px 28px 0 0
+apps/isopod/src/index.html	28		spacing	#appsheet .sheet	padding	14px 18px calc(22px + var(--ib, 0px))
+apps/isopod/src/index.html	29		spacing	#appsheet .shead	gap	10px
+apps/isopod/src/index.html	30		font	#appsheet h2	font-family	Georgia, serif
+apps/isopod/src/index.html	30		type-size	#appsheet h2	font-size	1.35em
+apps/isopod/src/index.html	30		color	#appsheet h2	color	var(--gold)
+apps/isopod/src/index.html	32		size	#appsheet .x	width	48px
+apps/isopod/src/index.html	32		size	#appsheet .x	height	48px
+apps/isopod/src/index.html	32		color-appvar	#appsheet .x	color	var(--soft)
+apps/isopod/src/index.html	32		type-size	#appsheet .x	font-size	20px
+apps/isopod/src/index.html	34		color-appvar	#appsheet .muted	color	var(--soft)
+apps/isopod/src/index.html	34		type-size	#appsheet .muted	font-size	14px
+apps/isopod/src/index.html	35		size	#appsheet .btn	min-height	50px
+apps/isopod/src/index.html	35		spacing	#appsheet .btn	margin-top	10px
+apps/isopod/src/index.html	35		size	#appsheet .btn	border-radius	14px
+apps/isopod/src/index.html	35		color-appvar	#appsheet .btn	border	1px solid var(--line)
+apps/isopod/src/index.html	35		color	#appsheet .btn	background	#2a1c12
+apps/isopod/src/index.html	35		color-appvar	#appsheet .btn	color	var(--parch)
+apps/isopod/src/index.html	35		spacing	#appsheet .btn	padding	4px 12px
+apps/isopod/src/index.html	36		color	#appsheet .btn.primary	background	var(--gold)
+apps/isopod/src/index.html	36		color	#appsheet .btn.primary	color	#13240c
+apps/isopod/src/index.html	36		color	#appsheet .btn.primary	border-color	var(--gold)
+apps/isopod/src/index.html	37		color	#appsheet .btn.danger	background	#8a3b24
+apps/isopod/src/index.html	37		color	#appsheet .btn.danger	border-color	#b8643f
+apps/isopod/src/index.html	38		spacing	#appsheet .mdchips	gap	8px
+apps/isopod/src/index.html	38		spacing	#appsheet .mdchips	margin	8px 0 4px
+apps/isopod/src/index.html	39		size	#appsheet .mdchips button	min-height	48px
+apps/isopod/src/index.html	39		size	#appsheet .mdchips button	min-width	48px
+apps/isopod/src/index.html	39		spacing	#appsheet .mdchips button	padding	4px 12px
+apps/isopod/src/index.html	39		size	#appsheet .mdchips button	border-radius	24px
+apps/isopod/src/index.html	39		color-appvar	#appsheet .mdchips button	border	1px solid var(--line)
+apps/isopod/src/index.html	39		color	#appsheet .mdchips button	background	#2a1c12
+apps/isopod/src/index.html	39		color-appvar	#appsheet .mdchips button	color	var(--parch)
+apps/isopod/src/index.html	40		color	#appsheet .mdchips button[aria-pressed="true"]	background	var(--gold)
+apps/isopod/src/index.html	40		color	#appsheet .mdchips button[aria-pressed="true"]	border-color	var(--gold)
+apps/isopod/src/index.html	40		color	#appsheet .mdchips button[aria-pressed="true"]	color	#13240c
+apps/isopod/src/index.html	41		spacing	#appsheet .mdseg	margin	8px 0 4px
+apps/isopod/src/index.html	42		size	#appsheet .mdseg button	min-height	48px
+apps/isopod/src/index.html	42		size	#appsheet .mdseg button	min-width	48px
+apps/isopod/src/index.html	42		spacing	#appsheet .mdseg button	padding	4px 12px
+apps/isopod/src/index.html	42		color-appvar	#appsheet .mdseg button	border	1px solid var(--line)
+apps/isopod/src/index.html	42		color	#appsheet .mdseg button	background	#2a1c12
+apps/isopod/src/index.html	42		color-appvar	#appsheet .mdseg button	color	var(--parch)
+apps/isopod/src/index.html	43		size	#appsheet .mdseg button:first-child	border-radius	14px 0 0 14px
+apps/isopod/src/index.html	43		size	#appsheet .mdseg button:last-child	border-radius	0 14px 14px 0
+apps/isopod/src/index.html	44		color	#appsheet .mdseg button[aria-pressed="true"]	background	var(--gold)
+apps/isopod/src/index.html	44		color	#appsheet .mdseg button[aria-pressed="true"]	border-color	var(--gold)
+apps/isopod/src/index.html	44		color	#appsheet .mdseg button[aria-pressed="true"]	color	#13240c
+apps/isopod/src/index.html	45		color-appvar	#appsheet .plan	border	1px solid var(--line)
+apps/isopod/src/index.html	45		size	#appsheet .plan	border-radius	14px
+apps/isopod/src/index.html	45		spacing	#appsheet .plan	padding	10px 14px
+apps/isopod/src/index.html	45		spacing	#appsheet .plan	margin-top	8px
+apps/isopod/src/index.html	45		spacing	#appsheet .plan	gap	10px
+apps/isopod/src/index.html	46		color-appvar	#appsheet .plan b	color	var(--parch)
+apps/isopod/src/index.html	47		spacing	#appsheet .kv	gap	10px
+apps/isopod/src/index.html	47		spacing	#appsheet .kv	padding	6px 0
+apps/isopod/src/index.html	47		color-appvar	#appsheet .kv	border-bottom	1px solid var(--line)
+apps/isopod/src/index.html	48		size	input[type=file]	width	1px
+apps/isopod/src/index.html	48		size	input[type=file]	height	1px
+cards/isopod-room-card.js	538		spacing	style=	margin-top	12px
+cards/isopod-room-card.js	574		spacing	style=	margin-top	8px
+cards/isopod-room-card.js	1268		spacing	style=	margin	6px 0 4px
+cards/isopod-room-card.js	1268		size	style=	min-height	48px
+cards/isopod-room-card.js	1360		spacing	style=	margin	10px 0 4px
+cards/isopod-room-card.js	1360		size	style=	min-height	48px
+cards/isopod-room-card.js	1370		size	style=	min-height	48px
+cards/isopod-room-card.js	1359		size	style=	min-height	48px
+cards/isopod-room-card.js	1372		spacing	style=	margin-top	12px
+cards/isopod-room-card.js	1664		spacing	style=	margin-top	12px
+cards/isopod-room-card.js	2067		size	style=	min-height	48px
+cards/isopod-room-card.js	2202		spacing	style=	margin	8px 0 14px
+cards/isopod-room-card.js	2207		spacing	style=	margin-top	10px
+cards/isopod-room-card.js	2316		app-palette	:host	--w-moss	#3f5a3a
+cards/isopod-room-card.js	2316		app-palette	:host	--w-leaf	#8fae6b
+cards/isopod-room-card.js	2316		app-palette	:host	--w-gold	#c9a45c
+cards/isopod-room-card.js	2316		app-palette	:host	--w-parch	#efe6d0
+cards/isopod-room-card.js	2316		app-palette	:host	--w-ink	#e9e2cf
+cards/isopod-room-card.js	2316		app-palette	:host	--w-soft	#b3ab94
+cards/isopod-room-card.js	2316		app-palette	:host	--w-terra	#b8643f
+cards/isopod-room-card.js	2316		app-palette	:host	--t-accent	var(--w-gold)
+cards/isopod-room-card.js	2316		font	:host	font-family	system-ui, sans-serif
+cards/isopod-room-card.js	2317		color	ha-card	background	radial-gradient(ellipse at top left, #2f4029 0%, var(--w-bg1) 55%), var(--w-bg1)
+cards/isopod-room-card.js	2317		color-appvar	ha-card	color	var(--w-ink)
+cards/isopod-room-card.js	2317		size	ha-card	border-radius	18px
+cards/isopod-room-card.js	2317		color	ha-card	border	1px solid #4b5f40
+cards/isopod-room-card.js	2317		shadow	ha-card	box-shadow	inset 0 0 40px rgba(0,0,0,.35)
+cards/isopod-room-card.js	2317		spacing	ha-card	padding	20px
+cards/isopod-room-card.js	2319		font	.title	font-family	"Cormorant Garamond", "Cinzel", Georgia, "Times New Roman", serif
+cards/isopod-room-card.js	2319		type-size	.title	font-size	1.7em
+cards/isopod-room-card.js	2319		color	.title	color	var(--w-gold)
+cards/isopod-room-card.js	2319		spacing	.title	margin-bottom	4px
+cards/isopod-room-card.js	2320		font	.big	font-family	Georgia, serif
+cards/isopod-room-card.js	2320		color-appvar	.big	color	var(--w-parch)
+cards/isopod-room-card.js	2320		type-size	.big	font-size	1.3em
+cards/isopod-room-card.js	2321		color-appvar	.muted, .tsub, .kv span:first-child	color	var(--w-soft)
+cards/isopod-room-card.js	2323		type-size	.kv span.duebig	font-size	1.1em
+cards/isopod-room-card.js	2323		color	.kv span.duebig.bad	color	#e2a45c
+cards/isopod-room-card.js	2323		color	.kv span.duebig.neg	color	#d9825b
+cards/isopod-room-card.js	2325		color	.tile	background	linear-gradient(160deg, #2e3b29, #232d20)
+cards/isopod-room-card.js	2325		color-appvar	.tile	color	var(--w-ink)
+cards/isopod-room-card.js	2325		color	.tile	border	1px solid #4b5f40
+cards/isopod-room-card.js	2325		size	.tile	border-radius	14px
+cards/isopod-room-card.js	2325		spacing	.tile	padding	12px 14px
+cards/isopod-room-card.js	2325		shadow	.tile	box-shadow	0 2px 8px rgba(0,0,0,.35)
+cards/isopod-room-card.js	2327		color-appvar	.tile.done	border	1px solid var(--w-leaf)
+cards/isopod-room-card.js	2327		color-appvar	.tile.done	border-left	4px solid var(--w-leaf)
+cards/isopod-room-card.js	2328		color	.tile.due	border	1px solid #7a5a3a
+cards/isopod-room-card.js	2328		color-appvar	.tile.due	border-left	4px solid var(--w-terra)
+cards/isopod-room-card.js	2329		type-size	.temoji	font-size	1.6em
+cards/isopod-room-card.js	2329		spacing	.temoji	margin-bottom	4px
+cards/isopod-room-card.js	2330		font	.tname	font-family	Georgia, serif
+cards/isopod-room-card.js	2330		color-appvar	.tname	color	var(--w-parch)
+cards/isopod-room-card.js	2331		color-appvar	button.primary	background	var(--w-moss)
+cards/isopod-room-card.js	2331		color-appvar	button.primary	color	var(--w-parch)
+cards/isopod-room-card.js	2331		color	button.primary	border	1px solid var(--w-gold)
+cards/isopod-room-card.js	2331		size	button.primary	border-radius	10px
+cards/isopod-room-card.js	2331		spacing	button.primary	padding	10px 16px
+cards/isopod-room-card.js	2331		shadow	button.primary	box-shadow	0 2px 8px rgba(0,0,0,.35)
+cards/isopod-room-card.js	2332		color	button.primary.alt	background	rgba(63,90,58,.28)
+cards/isopod-room-card.js	2332		color-appvar	button.primary.alt	color	var(--w-parch)
+cards/isopod-room-card.js	2332		color	button.primary.alt	border	1px solid #5c6e4e
+cards/isopod-room-card.js	2334		color	.overlay	background	rgba(10,14,10,.6)
+cards/isopod-room-card.js	2335		color	.modal	background	linear-gradient(170deg, #263222, #1b241d)
+cards/isopod-room-card.js	2335		color-appvar	.modal	color	var(--w-ink)
+cards/isopod-room-card.js	2335		size	.modal	border-radius	18px
+cards/isopod-room-card.js	2335		color	.modal	border	1px solid var(--w-gold)
+cards/isopod-room-card.js	2336		font	.mtitle	font-family	"Cormorant Garamond", Georgia, serif
+cards/isopod-room-card.js	2336		color	.mtitle	color	var(--w-gold)
+cards/isopod-room-card.js	2336		type-size	.mtitle	font-size	1.5em
+cards/isopod-room-card.js	2337		color-appvar	.msub	color	var(--w-soft)
+cards/isopod-room-card.js	2338		color-appvar	.x	color	var(--w-soft)
+cards/isopod-room-card.js	2339		color	.qb	background	#2e3b29
+cards/isopod-room-card.js	2339		color-appvar	.qb	color	var(--w-parch)
+cards/isopod-room-card.js	2339		color	.qb	border	1px solid #4b5f40
+cards/isopod-room-card.js	2339		size	.qb	border-radius	12px
+cards/isopod-room-card.js	2340		color-appvar	.qb.on	border-color	var(--w-leaf)
+cards/isopod-room-card.js	2340		color	.qb.on	background	#33452b
+cards/isopod-room-card.js	2341		font	.sect	font-family	Georgia, serif
+cards/isopod-room-card.js	2341		color	.sect	color	var(--w-gold)
+cards/isopod-room-card.js	2342		font	.sect2	font-family	Georgia, serif
+cards/isopod-room-card.js	2342		color	.sect2	color	var(--w-gold)
+cards/isopod-room-card.js	2342		color	.sect2	border-bottom	1px solid #36452f
+cards/isopod-room-card.js	2342		spacing	.sect2	padding-bottom	6px
+cards/isopod-room-card.js	2343		color	.kv	border-bottom	1px solid #36452f
+cards/isopod-room-card.js	2344		color-appvar	.care	background	var(--w-parch)
+cards/isopod-room-card.js	2344		color	.care	color	#3a3226
+cards/isopod-room-card.js	2344		size	.care	border-radius	10px
+cards/isopod-room-card.js	2344		spacing	.care	padding	10px 12px
+cards/isopod-room-card.js	2344		color	.care	border	1px solid #d6c7a1
+cards/isopod-room-card.js	2344		color	.care	box-shadow	inset 0 0 12px rgba(120,90,40,.15)
+cards/isopod-room-card.js	2344		spacing	.care	margin-top	10px
+cards/isopod-room-card.js	2345		font	.ct	font-family	Georgia, serif
+cards/isopod-room-card.js	2345		color	.ct	color	#6b4a1f
+cards/isopod-room-card.js	2345		spacing	.ct	margin-bottom	2px
+cards/isopod-room-card.js	2346		font	.sci	font-family	Georgia, serif
+cards/isopod-room-card.js	2346		color-appvar	.sci	color	var(--w-leaf)
+cards/isopod-room-card.js	2347		color-appvar	.looks	color	var(--w-parch)
+cards/isopod-room-card.js	2347		spacing	.looks	margin-top	2px
+cards/isopod-room-card.js	2348		color	.note, .notes, .answer	background	#2a3626
+cards/isopod-room-card.js	2348		color	.note, .notes, .answer	border	1px solid #5a6e48
+cards/isopod-room-card.js	2348		size	.note, .notes, .answer	border-radius	12px
+cards/isopod-room-card.js	2348		color-appvar	.note, .notes, .answer	color	var(--w-ink)
+cards/isopod-room-card.js	2349		spacing	.note	padding	10px
+cards/isopod-room-card.js	2350		color	select, input, textarea, .ask textarea	background	#1f291c
+cards/isopod-room-card.js	2350		color-appvar	select, input, textarea, .ask textarea	color	var(--w-parch)
+cards/isopod-room-card.js	2350		color	select, input, textarea, .ask textarea	border	1px solid #4b5f40
+cards/isopod-room-card.js	2350		size	select, input, textarea, .ask textarea	border-radius	10px
+cards/isopod-room-card.js	2351		color	select:focus, input:focus, textarea:focus, .ask textarea:focus	border-color	var(--w-gold)
+cards/isopod-room-card.js	2352		color	.logline	border-bottom	1px solid #36452f
+cards/isopod-room-card.js	2353		color	.link	color	var(--w-gold)
+cards/isopod-room-card.js	2354		color	.link.danger	color	#d9825b
+cards/isopod-room-card.js	2355		color-appvar	.good, .pos	color	var(--w-leaf)
+cards/isopod-room-card.js	2356		color	.bad, .banner	color	#e2a45c
+cards/isopod-room-card.js	2357		color	.banner	background	rgba(184,100,63,.22)
+cards/isopod-room-card.js	2357		color	.banner	border	1px solid rgba(184,100,63,.45)
+cards/isopod-room-card.js	2358		color	.neg	color	#d9825b
+cards/isopod-room-card.js	2359		color	.badge	background	#2e3b29
+cards/isopod-room-card.js	2359		color	.badge	color	var(--w-gold)
+cards/isopod-room-card.js	2359		color	.badge	border	1px solid #4b5f40
+cards/isopod-room-card.js	2360		color	.badge.warn	background	rgba(184,100,63,.22)
+cards/isopod-room-card.js	2360		color	.badge.warn	color	#e2a45c
+cards/isopod-room-card.js	2361		color	.logedit	border-color	var(--w-gold)
+cards/isopod-room-card.js	2362		color	button.money, .money	background	linear-gradient(160deg, #2b3826, #202a1e)
+cards/isopod-room-card.js	2362		color	button.money, .money	border	1px solid #4b5f40
+cards/isopod-room-card.js	2362		color-appvar	button.money, .money	color	var(--w-ink)
+cards/isopod-room-card.js	2362		spacing	button.money, .money	margin-top	10px
+cards/isopod-room-card.js	2363		color-appvar	.money .big	color	var(--w-parch)
+cards/isopod-room-card.js	2364		spacing	.wk	gap	6px
+cards/isopod-room-card.js	2364		spacing	.wk	margin-top	4px
+cards/isopod-room-card.js	2365		size	.wkc	min-width	44px
+cards/isopod-room-card.js	2365		spacing	.wkc	padding	4px 2px
+cards/isopod-room-card.js	2365		size	.wkc	border-radius	10px
+cards/isopod-room-card.js	2365		color	.wkc	border	1px solid #4b5f40
+cards/isopod-room-card.js	2365		color	.wkc	background	#222c1f
+cards/isopod-room-card.js	2366		type-size	.wkc b	font-size	1.1em
+cards/isopod-room-card.js	2367		type-size	.wkc small	font-size	.7em
+cards/isopod-room-card.js	2367		color-appvar	.wkc small	color	var(--w-soft)
+cards/isopod-room-card.js	2368		color-appvar	.wkc.y	border-color	var(--w-leaf)
+cards/isopod-room-card.js	2368		color-appvar	.wkc.y	color	var(--w-leaf)
+cards/isopod-room-card.js	2369		color-appvar	.wkc.n	border-color	var(--w-terra)
+cards/isopod-room-card.js	2369		color	.wkc.n	color	#d9825b
+cards/isopod-room-card.js	2378		size	.grow	height	70px
+cards/isopod-room-card.js	2378		spacing	.grow	margin	4px 0 2px
+cards/isopod-room-card.js	2379		spacing	.srow	margin	0 0 6px
+cards/isopod-room-card.js	2379		spacing	.srow	padding	10px 12px
+cards/isopod-room-card.js	2379		size	.srow	border-radius	12px
+cards/isopod-room-card.js	2379		color	.srow	border	1px solid #4b5f40
+cards/isopod-room-card.js	2379		color	.srow	background	#2e3b29
+cards/isopod-room-card.js	2379		color-appvar	.srow	color	var(--w-parch)
+cards/isopod-room-card.js	2379		size	.srow	min-height	44px
+cards/isopod-room-card.js	2380		spacing	#sq	margin-bottom	8px
+cards/isopod-room-card.js	2381		size	.phbanner	max-height	180px
+cards/isopod-room-card.js	2381		size	.phbanner	border-radius	12px
+cards/isopod-room-card.js	2383		size	.phbanner img	max-height	180px
+cards/isopod-room-card.js	2384		size	.phbtn	min-width	36px
+cards/isopod-room-card.js	2384		size	.phbtn	min-height	36px
+cards/isopod-room-card.js	2384		color-appvar	.phbtn	border	1px solid var(--divider-color)
+cards/isopod-room-card.js	2384		size	.phbtn	border-radius	18px
+cards/isopod-room-card.js	2384		color-appvar	.phbtn	background	var(--secondary-background-color)
+cards/isopod-room-card.js	2384		color-appvar	.phbtn	color	var(--primary-text-color)
+cards/isopod-room-card.js	2384		spacing	.phbtn	padding	0 10px
+cards/isopod-room-card.js	2386		size	.phthumb:not(.phbanner)	width	28px
+cards/isopod-room-card.js	2386		size	.phthumb:not(.phbanner)	height	28px
+cards/isopod-room-card.js	2386		spacing	.phthumb:not(.phbanner)	margin-right	6px
+cards/isopod-room-card.js	2388		color	.phv	color	#fff
+cards/isopod-room-card.js	2389		spacing	.phv .pvbar	gap	8px
+cards/isopod-room-card.js	2389		spacing	.phv .pvbar	padding	10px 14px
+cards/isopod-room-card.js	2390		size	.phv .pvbar button	min-width	44px
+cards/isopod-room-card.js	2390		size	.phv .pvbar button	min-height	44px
+cards/isopod-room-card.js	2390		color	.phv .pvbar button	border	1px solid rgba(255,255,255,.4)
+cards/isopod-room-card.js	2390		size	.phv .pvbar button	border-radius	22px
+cards/isopod-room-card.js	2390		color	.phv .pvbar button	color	#fff
+cards/isopod-room-card.js	2390		type-size	.phv .pvbar button	font-size	1.1em
+cards/isopod-room-card.js	2390		spacing	.phv .pvbar button	padding	0 14px
+cards/isopod-room-card.js	2391		color	.phv .pvbar button.danger	background	#b3261e
+cards/isopod-room-card.js	2391		color	.phv .pvbar button.danger	border-color	#b3261e
+cards/isopod-room-card.js	2395		color	.segb.on, .mchip.on	background	var(--w-gold)
+cards/isopod-room-card.js	2395		color	.segb.on, .mchip.on	border-color	var(--w-gold)
+cards/isopod-room-card.js	2395		color	.segb.on, .mchip.on	color	#161f14
+cards/isopod-room-card.js	2402		spacing	.kv.sup > span:last-child, .kv.order > span:last-child, .kv.exrow > span:last-child	gap	6px
+cards/isopod-room-card.js	2405		color	button.mitem.open, .mentry	background-color	#2e3b29
+cards/isopod-room-card.js	2405		color-appvar	button.mitem.open, .mentry	color	var(--w-ink)
+cards/isopod-room-card.js	2406		color	.phbtn	background	#2e3b29
+cards/isopod-room-card.js	2406		color-appvar	.phbtn	color	var(--w-parch)
+cards/isopod-room-card.js	2406		color	.phbtn	border-color	#4b5f40
+cards/isopod-room-card.js	2409		size	.kv .del, .kv button.link.small, button.x, .logedit button.primary, .modal .row2 > button.	min-height	44px
+cards/isopod-room-card.js	2410		size	.kv .del, button.x	min-width	44px
+cards/isopod-room-card.js	2413		spacing	.lchips	gap	8px
+cards/isopod-room-card.js	2413		spacing	.lchips	margin	2px 0 8px
+cards/isopod-room-card.js	2414		size	.lchips button	min-height	48px
+cards/isopod-room-card.js	2414		size	.lchips button	min-width	48px
+cards/isopod-room-card.js	2414		spacing	.lchips button	padding	4px 14px
+cards/isopod-room-card.js	2414		size	.lchips button	border-radius	24px
+cards/isopod-room-card.js	2414		color	.lchips button	border	1px solid #4b5f40
+cards/isopod-room-card.js	2414		color	.lchips button	background	rgba(63,90,58,.28)
+cards/isopod-room-card.js	2414		color-appvar	.lchips button	color	var(--w-parch)
+cards/isopod-room-card.js	2415		color	.lchips button.on	background	var(--w-gold)
+cards/isopod-room-card.js	2415		color	.lchips button.on	border-color	var(--w-gold)
+cards/isopod-room-card.js	2415		color	.lchips button.on	color	#161f14
+cards/isopod-room-card.js	2416		type-size	.qb .qfood	font-size	.78em
+cards/isopod-room-card.js	2417		spacing	.lwarn	margin	4px 0 8px
+cards/isopod-room-card.js	2418		spacing	.lwarn .small	margin	4px 0 8px
+cards/isopod-room-card.js	2419		size	.lwarn button.primary	min-height	48px
+apps/isopod/src/isoapp.js	176		spacing	style=	margin	12px 0 0
+apps/isopod/src/isoapp.js	708		spacing	style=	margin-top	14px
+apps/isopod/src/isoarrive.js	201		color	<style>.nac	border	1px solid #4b5f40
+apps/isopod/src/isoarrive.js	201		size	<style>.nac	border-radius	14px
+apps/isopod/src/isoarrive.js	201		spacing	<style>.nac	padding	10px 12px
+apps/isopod/src/isoarrive.js	201		spacing	<style>.nac	margin	10px 0
+apps/isopod/src/isoarrive.js	201		color	<style>.nac	background	rgba(46,59,41,.45)
+apps/isopod/src/isoarrive.js	201		type-size	.nac .nach	font-size	1.05em
+apps/isopod/src/isoarrive.js	201		spacing	.nac .nach	margin	0 0 4px
+apps/isopod/src/isoarrive.js	201		spacing	.nac .nacbtns	gap	8px
+apps/isopod/src/isoarrive.js	201		spacing	.nac .nacbtns	margin-top	8px
+apps/isopod/src/isoarrive.js	201		size	.nac button.nacb	min-height	48px
+apps/isopod/src/isoarrive.js	201		size	.nac button.nacb	min-width	48px
+apps/isopod/src/isoarrive.js	201		spacing	.nac button.nacb	padding	6px 16px
+apps/isopod/src/isoarrive.js	201		size	.nac button.nacb	border-radius	12px
+apps/isopod/src/isoarrive.js	201		color	.nac button.nacb:not(.primary)	border	1px solid var(--w-gold,#c9a45c)
+apps/isopod/src/isoarrive.js	201		color	.nac button.nacb:not(.primary)	color	var(--w-gold,#c9a45c)
+apps/isopod/src/isoarrive.js	201		spacing	.nac .nacrow	gap	10px
+apps/isopod/src/isoarrive.js	201		size	.nac .nacrow	min-height	48px
+apps/isopod/src/isoarrive.js	201		spacing	.nac .nacrow	margin	4px 0
+apps/isopod/src/isoarrive.js	201		spacing	.nac .nacrow	padding	8px 10px
+apps/isopod/src/isoarrive.js	201		size	.nac .nacrow	border-radius	12px
+apps/isopod/src/isoarrive.js	201		color	.nac .nacrow	border	1px solid #4b5f40
+apps/isopod/src/isoarrive.js	201		color	.nac .nacrow[aria-checked=true]	border-color	var(--w-gold,#c9a45c)
+apps/isopod/src/isoarrive.js	201		size	.nac .nacbox	height	26px
+apps/isopod/src/isoarrive.js	201		color	.nac .nacbox	border	2px solid var(--w-gold,#c9a45c)
+apps/isopod/src/isoarrive.js	201		size	.nac .nacbox	border-radius	7px
+apps/isopod/src/isoarrive.js	201		type-size	.nac .nacn,.nac .nacd	font-size	.88em
+apps/isopod/src/isoarrive.js	201		size	.nac .naclink	min-height	48px
+apps/isopod/src/isoarrive.js	201		spacing	.nac .naclink	margin	0 0 4px 36px
+apps/isopod/src/isoarrive.js	201		spacing	.nac .naclink	padding	4px 10px
+apps/isopod/src/isoarrive.js	201		size	.nac button.nacdone	min-height	48px
+apps/isopod/src/isobreed.js	88		spacing	style=	margin	-4px 0 10px
+apps/isopod/src/isobreed.js	88		spacing	style=	margin	4px 0 10px
+apps/isopod/src/isobreed.js	148		spacing	style=	margin	-2px 0 8px
+apps/isopod/src/isobreed.js	151		spacing	style=	margin	4px 0 10px
+apps/isopod/src/isobreed.js	205		spacing	style=	margin	-2px 0 8px
+apps/isopod/src/isobreed.js	207		spacing	style=	margin-top	8px
+apps/isopod/src/isobreed.js	303		spacing	style=	margin-bottom	10px
+apps/isopod/src/isobreed.js	311		spacing	style=	margin	-4px 0 8px
+apps/isopod/src/isobreed.js	312		spacing	style=	margin	-4px 0 8px
+apps/isopod/src/isobreed.js	319		spacing	style=	margin-top	12px
+apps/isopod/src/isocharts.js	231		spacing	style=	margin-top	10px
+apps/isopod/src/isocharts.js	239		spacing	style=	margin-top	10px
+apps/isopod/src/isocharts.js	432		spacing	.isoch	margin	4px 0 6px
+apps/isopod/src/isocharts.js	433		size	.isoch-svg	max-height	220px
+apps/isopod/src/isocharts.js	434		spacing	.isoch-legend	gap	4px 14px
+apps/isopod/src/isocharts.js	434		type-size	.isoch-legend	font-size	.82em
+apps/isopod/src/isocharts.js	434		color-appvar	.isoch-legend	color	var(--w-soft)
+apps/isopod/src/isocharts.js	434		spacing	.isoch-legend	margin-top	2px
+apps/isopod/src/isocharts.js	435		spacing	.isoch-legend span	gap	5px
+apps/isopod/src/isocharts.js	436		spacing	.isoch-hint	margin	8px 0 4px
+apps/isopod/src/isocharts.js	437		spacing	.isoch-chip	gap	1px
+apps/isopod/src/isocharts.js	437		color-appvar	.isoch-chip	border	1px solid var(--w-leaf)
+apps/isopod/src/isocharts.js	437		size	.isoch-chip	border-radius	14px
+apps/isopod/src/isocharts.js	437		spacing	.isoch-chip	padding	8px 12px
+apps/isopod/src/isocharts.js	437		color-appvar	.isoch-chip	color	var(--w-leaf)
+apps/isopod/src/isocharts.js	437		size	.isoch-chip	min-height	48px
+apps/isopod/src/isocharts.js	438		color-appvar	.isoch-chip small	color	var(--w-soft)
+apps/isopod/src/isocharts.js	438		type-size	.isoch-chip small	font-size	.86em
+apps/isopod/src/isocharts.js	439		spacing	.isoch-row	margin	0 0 10px
+apps/isopod/src/isocharts.js	439		spacing	.isoch-row	padding	8px 12px
+apps/isopod/src/isocharts.js	439		size	.isoch-row	border-radius	14px
+apps/isopod/src/isocharts.js	439		color-appvar	.isoch-row	background	linear-gradient(160deg, var(--iso-card), var(--iso-card2))
+apps/isopod/src/isocharts.js	439		color-appvar	.isoch-row	border	1px solid var(--iso-line)
+apps/isopod/src/isocharts.js	440		spacing	.isoch-link	gap	10px
+apps/isopod/src/isocharts.js	440		size	.isoch-link	min-height	48px
+apps/isopod/src/isocharts.js	440		spacing	.isoch-link	padding	8px 0
+apps/isopod/src/isocharts.js	441		color-appvar	.isoch-link + .isoch-link	border-top	1px solid var(--iso-line)
+apps/isopod/src/isocharts.js	442		color-appvar	.isoch-nm small	color	var(--w-soft)
+apps/isopod/src/isocharts.js	442		type-size	.isoch-nm small	font-size	.88em
+apps/isopod/src/isocharts.js	443		color-appvar	.isoch-stats b.pos, .isoch-mrow .pos	color	var(--w-leaf)
+apps/isopod/src/isocharts.js	443		color	.isoch-stats b.neg, .isoch-mrow .neg	color	#e07a5f
+apps/isopod/src/isocharts.js	444		color-appvar	.isoch-mrow	border-top	1px solid var(--iso-line)
+apps/isopod/src/isocharts.js	444		spacing	.isoch-mrow	padding	10px 0
+apps/isopod/src/isocharts.js	446		spacing	.isoch-mh	gap	10px
+apps/isopod/src/isocharts.js	447		spacing	.isoch-mg	gap	2px 16px
+apps/isopod/src/isocharts.js	447		color-appvar	.isoch-mg	color	var(--w-soft)
+apps/isopod/src/isocharts.js	447		type-size	.isoch-mg	font-size	.92em
+apps/isopod/src/isocharts.js	447		spacing	.isoch-mg	margin-top	2px
+apps/isopod/src/isocharts.js	448		color-appvar	.isoch-mg b	color	var(--w-parch)
+apps/isopod/src/isocharts.js	449		color-appvar	.isoch-mrow small	color	var(--w-soft)
+apps/isopod/src/isocharts.js	449		type-size	.isoch-mrow small	font-size	.84em
+apps/isopod/src/isocharts.js	450		spacing	.isoch-prev	margin	4px 0 10px
+apps/isopod/src/isocharts.js	451		size	.isoch-prev img	max-width	360px
+apps/isopod/src/isocharts.js	451		size	.isoch-prev img	border-radius	12px
+apps/isopod/src/isocharts.js	451		color-appvar	.isoch-prev img	border	1px solid var(--iso-line)
+apps/isopod/src/isocharts.js	452		size	.isoch-prev.story img	max-width	220px
+apps/isopod/src/isocharts.js	453		spacing	.isoch-seg	gap	8px
+apps/isopod/src/isocharts.js	453		spacing	.isoch-seg	margin	8px 0
+apps/isopod/src/isocharts.js	454		size	.isoch-seg .segb	border-radius	12px
+apps/isopod/src/isocharts.js	454		color-appvar	.isoch-seg .segb	border	1px solid var(--iso-line)
+apps/isopod/src/isocharts.js	454		color	.isoch-seg .segb	background	rgba(74,48,32,.55)
+apps/isopod/src/isocharts.js	454		color-appvar	.isoch-seg .segb	color	var(--w-parch)
+apps/isopod/src/isocharts.js	454		spacing	.isoch-seg .segb	padding	4px 10px
+apps/isopod/src/isocharts.js	455		color-appvar	.isoch-seg .segb small	color	var(--w-soft)
+apps/isopod/src/isocharts.js	455		type-size	.isoch-seg .segb small	font-size	.8em
+apps/isopod/src/isocharts.js	456		color-appvar	.isoch-seg .segb.on	border-color	var(--w-leaf)
+apps/isopod/src/isocharts.js	456		color-appvar	.isoch-seg .segb.on	color	var(--w-leaf)
+apps/isopod/src/isocharts.js	457		spacing	.isoch-tog	gap	10px
+apps/isopod/src/isocharts.js	457		size	.isoch-tog	min-height	48px
+apps/isopod/src/isocharts.js	458		size	.isoch-tog input	width	24px
+apps/isopod/src/isocharts.js	458		size	.isoch-tog input	height	24px
+apps/isopod/src/isocharts.js	459		spacing	.isoch-size	margin	4px 0 8px
+apps/isopod/src/isocharts.js	460		size	.isoch-size input	min-height	48px
+apps/isopod/src/isocharts.js	460		spacing	.isoch-size input	margin-top	4px
+apps/isopod/src/isoguide.js	327		spacing	.gchips	gap	8px
+apps/isopod/src/isoguide.js	327		spacing	.gchips	margin	6px 0
+apps/isopod/src/isoguide.js	327		size	.gchip	min-height	48px
+apps/isopod/src/isoguide.js	327		spacing	.gchip	padding	4px 14px
+apps/isopod/src/isoguide.js	327		size	.gchip	border-radius	22px
+apps/isopod/src/isoguide.js	327		color	.gchip	border	1px solid #4b5f40
+apps/isopod/src/isoguide.js	327		color	.gchip	background	#2e3b29
+apps/isopod/src/isoguide.js	327		color	.gchip	color	var(--w-parch,#efe6d0)
+apps/isopod/src/isoguide.js	327		color	.gchip[aria-pressed=true]	border-color	var(--w-gold,#c9a45c)
+apps/isopod/src/isoguide.js	327		color	.gchip[aria-pressed=true]	background	#3f5a3a
+apps/isopod/src/isoguide.js	327		size	.grow	min-height	48px
+apps/isopod/src/isoguide.js	327		spacing	.grow	padding	8px 4px
+apps/isopod/src/isoguide.js	327		color	.grow	border-top	1px solid #36452f
+apps/isopod/src/isoguide.js	327		color	.grow small	color	var(--w-soft,#b3ab94)
+apps/isopod/src/isoguide.js	327		color	.gsci	color	var(--w-soft,#b3ab94)
+apps/isopod/src/isoguide.js	327		spacing	.gnote	margin	8px 0
+apps/isopod/src/isoguide.js	327		spacing	.gsub	margin	10px 0 2px
+apps/isopod/src/isoguide.js	327		color	.gsub	color	var(--w-leaf,#b9eaa0)
+apps/isopod/src/isoguide.js	327		spacing	.gmix	margin	6px 0
+apps/isopod/src/isoguide.js	327		spacing	.gacts	gap	8px
+apps/isopod/src/isoguide.js	327		spacing	.gacts	margin-top	8px
+apps/isopod/src/isoguide.js	327		size	.gacts button	min-height	48px
+apps/isopod/src/isoguide.js	327		spacing	.gcmp	margin	8px 0
+apps/isopod/src/isoguide.js	327		spacing	.gcmp th,.gcmp td	padding	4px
+apps/isopod/src/isoguide.js	327		color	.gcmp thead th	color	var(--w-leaf,#b9eaa0)
+apps/isopod/src/isoguide.js	327		spacing	.gcmp thead th	padding-bottom	8px
+apps/isopod/src/isoguide.js	327		color	.gcmp tbody th	color	var(--w-soft,#b3ab94)
+apps/isopod/src/isoguide.js	327		color	.gcmp tbody th	border-top	1px solid #36452f
+apps/isopod/src/isoguide.js	327		spacing	.gcmp tbody th	padding-top	8px
+apps/isopod/src/isoguide.js	327		spacing	.gcmp tbody td	padding-bottom	8px
+apps/isopod/src/isoguide.js	327		color	.gcmp tbody.gdiff	background	rgba(185,234,160,.08)
+apps/isopod/src/isoguide.js	327		spacing	.gdm	margin-left	8px
+apps/isopod/src/isoguide.js	327		color	.gdm	color	var(--w-leaf,#b9eaa0)
+apps/isopod/src/isoguide.js	327		type-size	.gdm	font-size	.9em
+apps/isopod/src/isoguide.js	567		spacing	style=	margin-top	12px
+apps/isopod/src/isolabel.js	185		spacing	style=	margin	0 0 8px
+apps/isopod/src/isolabel.js	188		spacing	style=	margin	2px 0 10px
+apps/isopod/src/isolabel.js	193		spacing	.isolbl-card	gap	12px
+apps/isopod/src/isolabel.js	193		color-appvar	.isolbl-card	border	1px dashed var(--iso-line)
+apps/isopod/src/isolabel.js	193		size	.isolbl-card	border-radius	12px
+apps/isopod/src/isolabel.js	193		spacing	.isolbl-card	padding	10px
+apps/isopod/src/isolabel.js	193		spacing	.isolbl-card	margin	0 0 8px
+apps/isopod/src/isolabel.js	193		color	.isolbl-card	background	#fbf7ef
+apps/isopod/src/isolabel.js	193		color	.isolbl-card	color	#1e1a16
+apps/isopod/src/isolabel.js	194		size	.isolbl-qr	border-radius	4px
+apps/isopod/src/isolabel.js	195		spacing	.isolbl-txt	gap	2px
+apps/isopod/src/isolabel.js	196		type-size	.isolbl-txt b	font-size	1.05em
+apps/isopod/src/isolabel.js	196		type-size	.isolbl-txt span	font-size	.9em
+apps/isopod/src/isolabel.js	196		color	.isolbl-txt span	color	#4a4038
+apps/isopod/src/isolabel.js	196		type-size	.isolbl-txt small	font-size	.8em
+apps/isopod/src/isolabel.js	196		color	.isolbl-txt small	color	#6b6157
+apps/isopod/src/isolayout.js	61		app-palette	:host	--w-moss	#3a2818
+apps/isopod/src/isolayout.js	61		app-palette	:host	--w-leaf	#b9eaa0
+apps/isopod/src/isolayout.js	61		app-palette	:host	--w-gold	#b9eaa0
+apps/isopod/src/isolayout.js	61		app-palette	:host	--t-accent	#b9eaa0
+apps/isopod/src/isolayout.js	61		app-palette	:host	--w-terra	#e3a857
+apps/isopod/src/isolayout.js	61		app-palette	:host	--iso-line	#4a3423
+apps/isopod/src/isolayout.js	61		app-palette	:host	--iso-card	#2e1f14
+apps/isopod/src/isolayout.js	61		app-palette	:host	--iso-amber	#e3a857
+apps/isopod/src/isolayout.js	62		spacing	.iso-app	padding	calc(var(--it, 0px) + 60px) calc(16px + var(--ir, 0px)) max(calc(var(--ib, 0px) + 88px), var(--k-toa
+apps/isopod/src/isolayout.js	62		color	.iso-app	background	radial-gradient(ellipse 120% 70% at top left, #4a3020 0%, #24150c 50%, #140b06 100%) fixed, #140b06
+apps/isopod/src/isolayout.js	62		color-appvar	.iso-app	color	var(--w-ink)
+apps/isopod/src/isolayout.js	63		size	.iso-wrap	max-width	760px
+apps/isopod/src/isolayout.js	63		spacing	.iso-wrap	padding-top	10px
+apps/isopod/src/isolayout.js	64	KIT	spacing	.iso-wrap > .k-empty:first-child	margin-top	calc(var(--k-sp3) - 6px)
+apps/isopod/src/isolayout.js	65		spacing	.iso-bar	gap	6px
+apps/isopod/src/isolayout.js	65		spacing	.iso-bar	padding	calc(var(--it, 0px) + 6px) calc(10px + var(--ir, 0px)) 6px calc(16px + var(--il, 0px))
+apps/isopod/src/isolayout.js	65		color	.iso-bar	background	#140b06
+apps/isopod/src/isolayout.js	65		shadow	.iso-bar	box-shadow	0 6px 14px -6px rgba(0,0,0,.65)
+apps/isopod/src/isolayout.js	67		size	.iso-bar .iso-logo	width	36px
+apps/isopod/src/isolayout.js	67		size	.iso-bar .iso-logo	height	36px
+apps/isopod/src/isolayout.js	67		size	.iso-bar .iso-logo	border-radius	10px
+apps/isopod/src/isolayout.js	67		shadow	.iso-bar .iso-logo	box-shadow	0 1px 6px rgba(0,0,0,.5)
+apps/isopod/src/isolayout.js	68		font	.iso-bar h1	font-family	"Cormorant Garamond", Georgia, serif
+apps/isopod/src/isolayout.js	68		type-size	.iso-bar h1	font-size	1.45em
+apps/isopod/src/isolayout.js	68		color	.iso-bar h1	color	var(--w-gold)
+apps/isopod/src/isolayout.js	69		size	.iso-bar .ib	min-width	48px
+apps/isopod/src/isolayout.js	69		size	.iso-bar .ib	min-height	48px
+apps/isopod/src/isolayout.js	69		spacing	.iso-bar .ib	padding	0 12px
+apps/isopod/src/isolayout.js	69		size	.iso-bar .ib	border-radius	24px
+apps/isopod/src/isolayout.js	69		color-appvar	.iso-bar .ib	border	1px solid var(--iso-line)
+apps/isopod/src/isolayout.js	69		color	.iso-bar .ib	background	rgba(74,48,32,.5)
+apps/isopod/src/isolayout.js	69		color-appvar	.iso-bar .ib	color	var(--w-parch)
+apps/isopod/src/isolayout.js	72		font	.iso-sum	font-family	Georgia, serif
+apps/isopod/src/isolayout.js	72		color-appvar	.iso-sum	color	var(--w-parch)
+apps/isopod/src/isolayout.js	72		type-size	.iso-sum	font-size	1.08em
+apps/isopod/src/isolayout.js	72		spacing	.iso-sum	margin	6px 2px 12px
+apps/isopod/src/isolayout.js	73		spacing	.iso-stats	gap	8px
+apps/isopod/src/isolayout.js	73		spacing	.iso-stats	margin	2px 0 12px
+apps/isopod/src/isolayout.js	74		color-appvar	.iso-stats > div	background	linear-gradient(160deg, var(--iso-card), var(--iso-card2))
+apps/isopod/src/isolayout.js	74		color-appvar	.iso-stats > div	border	1px solid var(--iso-line)
+apps/isopod/src/isolayout.js	74		size	.iso-stats > div	border-radius	14px
+apps/isopod/src/isolayout.js	74		spacing	.iso-stats > div	padding	8px 6px
+apps/isopod/src/isolayout.js	75		font	.iso-stats b	font-family	Georgia, serif
+apps/isopod/src/isolayout.js	75		type-size	.iso-stats b	font-size	1.3em
+apps/isopod/src/isolayout.js	75		color-appvar	.iso-stats b	color	var(--w-parch)
+apps/isopod/src/isolayout.js	76		color-appvar	.iso-stats b.warn	color	var(--iso-amber)
+apps/isopod/src/isolayout.js	76		color-appvar	.iso-stats b.leaf	color	var(--w-leaf)
+apps/isopod/src/isolayout.js	77		color-appvar	.iso-stats span	color	var(--w-soft)
+apps/isopod/src/isolayout.js	77		type-size	.iso-stats span	font-size	.78em
+apps/isopod/src/isolayout.js	80		color-appvar	:host .care	background	linear-gradient(160deg, var(--iso-card), var(--iso-card2))
+apps/isopod/src/isolayout.js	80		color	:host .care	color	var(--w-parch, #efe6d0)
+apps/isopod/src/isolayout.js	80		color-appvar	:host .care	border	1px solid var(--iso-line)
+apps/isopod/src/isolayout.js	81		color-appvar	:host .care .ct	color	var(--w-leaf)
+apps/isopod/src/isolayout.js	82		size	.iso-vh	width	1px
+apps/isopod/src/isolayout.js	82		size	.iso-vh	height	1px
+apps/isopod/src/isolayout.js	88		type-size	:host(.bigtext) .iso-stats b	font-size	1.1em
+apps/isopod/src/isolayout.js	90		type-size	:host(.bigtext) .iso-bar h1	font-size	1.2em
+apps/isopod/src/isolayout.js	93		type-size	.iso-nav button .tl	font-size	min(1em, 3.6vw)
+apps/isopod/src/isolayout.js	94		type-size	:host(.bigtext) .iso-nav button .tl	font-size	min(.85em, 2.3vw)
+apps/isopod/src/isolayout.js	96		spacing	.iso-app .grid	gap	10px
+apps/isopod/src/isolayout.js	99		size	.iso-app .tile	min-height	120px
+apps/isopod/src/isolayout.js	99		color	.iso-app .tile	background	linear-gradient(160deg, #33231a, #22160d)
+apps/isopod/src/isolayout.js	99		color-appvar	.iso-app .tile	border-color	var(--iso-line)
+apps/isopod/src/isolayout.js	99		size	.iso-app .tile	border-radius	16px
+apps/isopod/src/isolayout.js	100		color-appvar	.iso-app .tile.done	border-color	var(--iso-line)
+apps/isopod/src/isolayout.js	100		color-appvar	.iso-app .tile.done	border-left-color	var(--w-leaf)
+apps/isopod/src/isolayout.js	101		color	.iso-app .tile.due	border-color	#6b4a2a
+apps/isopod/src/isolayout.js	101		color-appvar	.iso-app .tile.due	border-left-color	var(--iso-amber)
+apps/isopod/src/isolayout.js	103		color	.iso-nav	background	#140b06
+apps/isopod/src/isolayout.js	103		color-appvar	.iso-nav	border-top	1px solid var(--iso-line)
+apps/isopod/src/isolayout.js	103		spacing	.iso-nav	padding	4px calc(4px + var(--ir, 0px)) calc(var(--ib, 0px) + 4px) calc(4px + var(--il, 0px))
+apps/isopod/src/isolayout.js	104		size	.iso-nav .in	max-width	760px
+apps/isopod/src/isolayout.js	105		spacing	.iso-nav button	gap	1px
+apps/isopod/src/isolayout.js	105		size	.iso-nav button	min-height	60px
+apps/isopod/src/isolayout.js	105		spacing	.iso-nav button	padding	4px 2px
+apps/isopod/src/isolayout.js	105		size	.iso-nav button	border-radius	14px
+apps/isopod/src/isolayout.js	105		color-appvar	.iso-nav button	color	var(--w-soft)
+apps/isopod/src/isolayout.js	105		type-size	.iso-nav button	font-size	.78em
+apps/isopod/src/isolayout.js	106		size	.iso-nav button .ic	width	52px
+apps/isopod/src/isolayout.js	106		size	.iso-nav button .ic	height	28px
+apps/isopod/src/isolayout.js	106		size	.iso-nav button .ic	border-radius	14px
+apps/isopod/src/isolayout.js	107		size	.iso-nav button .ic svg	width	22px
+apps/isopod/src/isolayout.js	107		size	.iso-nav button .ic svg	height	22px
+apps/isopod/src/isolayout.js	109		color	.iso-nav button[aria-current=page]	color	var(--w-gold)
+apps/isopod/src/isolayout.js	110		color	.iso-nav button[aria-current=page] .ic	background	rgba(185,234,160,.16)
+apps/isopod/src/isolayout.js	111		size	.iso-nav .nb	top	2px
+apps/isopod/src/isolayout.js	111		size	.iso-nav .nb	left	calc(50% + 6px)
+apps/isopod/src/isolayout.js	111		size	.iso-nav .nb	min-width	20px
+apps/isopod/src/isolayout.js	111		size	.iso-nav .nb	height	20px
+apps/isopod/src/isolayout.js	111		spacing	.iso-nav .nb	padding	0 5px
+apps/isopod/src/isolayout.js	111		size	.iso-nav .nb	border-radius	10px
+apps/isopod/src/isolayout.js	111		color-appvar	.iso-nav .nb	background	var(--iso-amber)
+apps/isopod/src/isolayout.js	111		color	.iso-nav .nb	color	#1a0f05
+apps/isopod/src/isolayout.js	111		type-size	.iso-nav .nb	font-size	12px
+apps/isopod/src/isolayout.js	112		size	.iso-fab	right	calc(16px + var(--ir, 0px))
+apps/isopod/src/isolayout.js	112		size	.iso-fab	bottom	calc(var(--ib, 0px) + 84px + var(--toastlift, 0px))
+apps/isopod/src/isolayout.js	112		size	.iso-fab	min-height	56px
+apps/isopod/src/isolayout.js	112		spacing	.iso-fab	padding	0 24px
+apps/isopod/src/isolayout.js	112		size	.iso-fab	border-radius	28px
+apps/isopod/src/isolayout.js	112		color	.iso-fab	background	var(--w-gold)
+apps/isopod/src/isolayout.js	112		color	.iso-fab	color	#13240c
+apps/isopod/src/isolayout.js	112		type-size	.iso-fab	font-size	1.05em
+apps/isopod/src/isolayout.js	112		shadow	.iso-fab	box-shadow	0 6px 18px rgba(0,0,0,.55)
+apps/isopod/src/isolayout.js	113		color-appvar	.iso-card	background	linear-gradient(160deg, var(--iso-card), var(--iso-card2))
+apps/isopod/src/isolayout.js	113		color-appvar	.iso-card	border	1px solid var(--iso-line)
+apps/isopod/src/isolayout.js	113		size	.iso-card	border-radius	16px
+apps/isopod/src/isolayout.js	113		spacing	.iso-card	padding	12px 14px
+apps/isopod/src/isolayout.js	113		spacing	.iso-card	margin	0 0 12px
+apps/isopod/src/isolayout.js	114		spacing	.iso-card h2	margin	0 0 6px
+apps/isopod/src/isolayout.js	114		font	.iso-card h2	font-family	Georgia, serif
+apps/isopod/src/isolayout.js	114		color	.iso-card h2	color	var(--w-gold)
+apps/isopod/src/isolayout.js	114		type-size	.iso-card h2	font-size	1.1em
+apps/isopod/src/isolayout.js	115		spacing	.iso-row	gap	10px
+apps/isopod/src/isolayout.js	115		spacing	.iso-row	padding	8px 0
+apps/isopod/src/isolayout.js	115		color-appvar	.iso-row	border-top	1px solid var(--iso-line)
+apps/isopod/src/isolayout.js	115		size	.iso-row	min-height	48px
+apps/isopod/src/isolayout.js	118		color-appvar	.iso-row .nm small, .iso-row .nmb small	color	var(--w-soft)
+apps/isopod/src/isolayout.js	118		type-size	.iso-row .nm small, .iso-row .nmb small	font-size	.88em
+apps/isopod/src/isolayout.js	119		size	.iso-row .go, .iso-btn	min-height	48px
+apps/isopod/src/isolayout.js	119		spacing	.iso-row .go, .iso-btn	padding	0 14px
+apps/isopod/src/isolayout.js	119		size	.iso-row .go, .iso-btn	border-radius	12px
+apps/isopod/src/isolayout.js	119		color-appvar	.iso-row .go, .iso-btn	border	1px solid var(--iso-line)
+apps/isopod/src/isolayout.js	119		color	.iso-row .go, .iso-btn	background	rgba(74,48,32,.55)
+apps/isopod/src/isolayout.js	119		color-appvar	.iso-row .go, .iso-btn	color	var(--w-parch)
+apps/isopod/src/isolayout.js	120		color	.iso-btn.gold	background	var(--w-gold)
+apps/isopod/src/isolayout.js	120		color	.iso-btn.gold	color	#13240c
+apps/isopod/src/isolayout.js	120		color	.iso-btn.gold	border-color	var(--w-gold)
+apps/isopod/src/isolayout.js	121		size	.iso-row button.nmb	min-height	44px
+apps/isopod/src/isolayout.js	122		spacing	.iso-btns	gap	8px
+apps/isopod/src/isolayout.js	122		spacing	.iso-btns	margin-top	8px
+apps/isopod/src/isolayout.js	124		color	.iso-sample	border-color	var(--w-gold)
+apps/isopod/src/isolayout.js	125		font	.iso-sample h2	font-family	Georgia, serif
+apps/isopod/src/isolayout.js	125		color	.iso-sample h2	color	var(--w-gold)
+apps/isopod/src/isolayout.js	125		spacing	.iso-sample h2	margin	0 0 4px
+apps/isopod/src/isolayout.js	125		type-size	.iso-sample h2	font-size	1.1em
+apps/isopod/src/isolayout.js	126		color-appvar	.iso-sample p	color	var(--w-soft)
+apps/isopod/src/isolayout.js	126		spacing	.iso-sample p	margin	0 0 10px
+apps/isopod/src/isolayout.js	127		spacing	.iso-sample .iso-btns	gap	8px
+apps/isopod/src/isolayout.js	129		spacing	.iso-steps	margin	0 auto 14px
+apps/isopod/src/isolayout.js	129		color-appvar	.iso-steps	color	var(--w-ink)
+apps/isopod/src/isolayout.js	130		spacing	.iso-steps li	gap	10px
+apps/isopod/src/isolayout.js	130		spacing	.iso-steps li	padding	4px 0
+apps/isopod/src/isolayout.js	132		spacing	.iso-chips	gap	8px
+apps/isopod/src/isolayout.js	133		size	.iso-chips button	min-height	48px
+apps/isopod/src/isolayout.js	133		spacing	.iso-chips button	padding	0 16px
+apps/isopod/src/isolayout.js	133		size	.iso-chips button	border-radius	24px
+apps/isopod/src/isolayout.js	133		color-appvar	.iso-chips button	border	1px solid var(--iso-line)
+apps/isopod/src/isolayout.js	133		color	.iso-chips button	background	#2a1c12
+apps/isopod/src/isolayout.js	133		color-appvar	.iso-chips button	color	var(--w-parch)
+apps/isopod/src/isolayout.js	134		color	.iso-chips button.on	background	rgba(185,234,160,.16)
+apps/isopod/src/isolayout.js	134		color	.iso-chips button.on	border-color	var(--w-gold)
+apps/isopod/src/isolayout.js	134		color	.iso-chips button.on	color	var(--w-gold)
+apps/isopod/src/isolayout.js	135		spacing	.iso-filter	margin	0 0 12px
+apps/isopod/src/isolayout.js	136		spacing	.iso-group	margin	0 0 12px
+apps/isopod/src/isolayout.js	137		spacing	.iso-group h3	gap	8px
+apps/isopod/src/isolayout.js	137		spacing	.iso-group h3	margin	0 0 4px
+apps/isopod/src/isolayout.js	137		font	.iso-group h3	font-family	Georgia, serif
+apps/isopod/src/isolayout.js	137		color	.iso-group h3	color	var(--w-gold)
+apps/isopod/src/isolayout.js	137		type-size	.iso-group h3	font-size	1.05em
+apps/isopod/src/isolayout.js	138		color-appvar	.iso-group h3 small	color	var(--w-soft)
+apps/isopod/src/isolayout.js	138		font	.iso-group h3 small	font-family	system-ui, sans-serif
+apps/isopod/src/isolayout.js	138		type-size	.iso-group h3 small	font-size	.82em
+apps/isopod/src/isolayout.js	139		color-appvar	.iso-row .st-due	color	var(--iso-amber)
+apps/isopod/src/isolayout.js	139		color-appvar	.iso-row .st-ok	color	var(--w-leaf)
+apps/isopod/src/isolayout.js	140		color-appvar	.iso-more button.iso-row	border-top	1px solid var(--iso-line)
+apps/isopod/src/isolayout.js	143		color-appvar	.iso-more .chev	color	var(--w-soft)
+apps/isopod/src/isolayout.js	144		size	.iso-more .ico	width	44px
+apps/isopod/src/isolayout.js	144		size	.iso-more .ico	height	44px
+apps/isopod/src/isolayout.js	144		size	.iso-more .ico	border-radius	11px
+apps/isopod/src/isolayout.js	146	KIT	spacing	.k-group .muted.small	padding	6px 16px 10px
+apps/isopod/src/isolayout.js	148	KIT	size	.k-krow > .go.k-ibtn	right	44px
+apps/isopod/src/isolayout.js	148	KIT	size	.k-krow > .go.k-ibtn	top	12px
+apps/isopod/src/isolayout.js	148	KIT	spacing	.k-krow:has(> .go) > .k-row .k-row-main	padding-right	44px
+apps/isopod/src/isolayout.js	151		spacing	.iso-sup	margin-bottom	8px
+apps/isopod/src/isolayout.js	151		spacing	.iso-wrap.iso-money	padding-top	16px
+apps/isopod/src/isolayout.js	151	KIT	spacing	.iso-row .go.k-btn	padding	0 16px
+apps/isopod/src/isolayout.js	152		spacing	.iso-more .soon	padding	4px 10px
+apps/isopod/src/isolayout.js	152		size	.iso-more .soon	border-radius	12px
+apps/isopod/src/isolayout.js	152		color-appvar	.iso-more .soon	border	1px solid var(--iso-line)
+apps/isopod/src/isolayout.js	152		color-appvar	.iso-more .soon	color	var(--w-soft)
+apps/isopod/src/isolayout.js	152		type-size	.iso-more .soon	font-size	.82em
+apps/isopod/src/isolayout.js	153		spacing	.iso-check	gap	10px
+apps/isopod/src/isolayout.js	153		size	.iso-check	min-height	48px
+apps/isopod/src/isolayout.js	154		size	.iso-check input	width	24px
+apps/isopod/src/isolayout.js	154		size	.iso-check input	height	24px
+apps/isopod/src/isolayout.js	154		size	.iso-check input	min-height	24px
+apps/isopod/src/isolayout.js	155		color-appvar	.iso-ver	color	var(--w-soft)
+apps/isopod/src/isolayout.js	155		type-size	.iso-ver	font-size	.85em
+apps/isopod/src/isolayout.js	155		spacing	.iso-ver	margin	16px 0 4px
+apps/isopod/src/isolayout.js	155		size	.iso-ver	min-height	44px
+apps/isopod/src/isolayout.js	156		color	.iso-pro	border-color	var(--w-gold)
+apps/isopod/src/isolayout.js	158		color	.qb	background	#2a1c12
+apps/isopod/src/isolayout.js	158		color-appvar	.qb	border-color	var(--iso-line)
+apps/isopod/src/isolayout.js	159		color	button.primary	background	var(--w-gold)
+apps/isopod/src/isolayout.js	159		color	button.primary	color	#13240c
+apps/isopod/src/isolayout.js	159		color	button.primary	border-color	var(--w-gold)
+apps/isopod/src/isolayout.js	160		color	button.primary.alt	background	rgba(74,48,32,.55)
+apps/isopod/src/isolayout.js	160		color-appvar	button.primary.alt	color	var(--w-parch)
+apps/isopod/src/isolayout.js	160		color-appvar	button.primary.alt	border-color	var(--iso-line)
+apps/isopod/src/isolayout.js	161		color	.care	background	#efe6d0
+apps/isopod/src/isolayout.js	162		color	.qb.on	background	#2f3a22
+apps/isopod/src/isolayout.js	162		color-appvar	.qb.on	border-color	var(--w-leaf)
+apps/isopod/src/isolayout.js	163		color	.wkc	background	#22160d
+apps/isopod/src/isolayout.js	163		color-appvar	.wkc	border-color	var(--iso-line)
+apps/isopod/src/isolayout.js	164		color	.note	background	#2e1f14
+apps/isopod/src/isolayout.js	164		color-appvar	.note	border-color	var(--iso-line)
+apps/isopod/src/isolayout.js	164		color-appvar	.note	color	var(--w-ink)
+apps/isopod/src/isolayout.js	165		color	.badge, .srow	background	#2a1c12
+apps/isopod/src/isolayout.js	165		color-appvar	.badge, .srow	border-color	var(--iso-line)
+apps/isopod/src/isolayout.js	166		color-appvar	button.money, .money	background	linear-gradient(160deg, var(--iso-card), var(--iso-card2))
+apps/isopod/src/isolayout.js	166		color-appvar	button.money, .money	border-color	var(--iso-line)
+apps/isopod/src/isolayout.js	167		color-appvar	.sect2, .logline	border-color	var(--iso-line)
+apps/isopod/src/isolayout.js	168		color	select, input, textarea	background	#1a100a
+apps/isopod/src/isolayout.js	168		color-appvar	select, input, textarea	border-color	var(--iso-line)
+apps/isopod/src/isolayout.js	169		color-appvar	.kv	border-color	var(--iso-line)
+apps/isopod/src/isolayout.js	172		spacing	.overlay	padding	calc(var(--it, 0px) + 12px) 12px calc(max(var(--arc-overlay-bottom, 0px), var(--ib, 0px)) + 12px)
+apps/isopod/src/isolayout.js	173	KIT	size	.modal:not(.k-sheet):not(.k-full), .modal.small:not(.k-sheet):not(.k-full)	max-width	640px
+apps/isopod/src/isolayout.js	173	KIT	size	.modal:not(.k-sheet):not(.k-full), .modal.small:not(.k-sheet):not(.k-full)	border-radius	22px
+apps/isopod/src/isolayout.js	173	KIT	spacing	.modal:not(.k-sheet):not(.k-full), .modal.small:not(.k-sheet):not(.k-full)	padding	14px 16px 20px
+apps/isopod/src/isolayout.js	173	KIT	color	.modal:not(.k-sheet):not(.k-full), .modal.small:not(.k-sheet):not(.k-full)	background	linear-gradient(170deg, #2e1f14, #140b06)
+apps/isopod/src/isolayout.js	178	KIT	size	.overlay.k-dpage	bottom	var(--k-navbar, calc(64px + var(--ib, 0px)))
+apps/isopod/src/isolayout.js	181	KIT	spacing	.overlay.k-dpage > .modal.k-detail	padding-bottom	max(88px, calc(var(--k-toastclear, 0px) - var(--k-navbar, 88px)))
+apps/isopod/src/isolayout.js	187		size	.modal input, .modal select, .modal textarea	min-height	48px
+apps/isopod/src/isolayout.js	187		type-size	.modal input, .modal select, .modal textarea	font-size	16px
+apps/isopod/src/isolayout.js	188		size	.modal button.primary	min-height	48px
+apps/isopod/src/isolayout.js	189		size	.modal .x	min-width	48px
+apps/isopod/src/isolayout.js	189		size	.modal .x	min-height	48px
+apps/isopod/src/isolayout.js	190		spacing	.iso-sheet .modal	padding-top	10px
+apps/isopod/src/isolayout.js	191		spacing	.iso-sheet .sect2	margin	14px 0 4px
+apps/isopod/src/isolayout.js	194		spacing	.iso-app[data-page=colonies]	padding-bottom	max(calc(var(--ib, 0px) + 160px), var(--k-toastclear, 0px))
+apps/isopod/src/isolayout.js	196		size	:host .modal .row2 > button.primary, :host .logedit button.primary, :host .kv button.link.	min-height	48px
+apps/isopod/src/isolayout.js	197		size	:host .gchip, :host .msubtabs.mseg > .mchip	min-width	48px
+apps/isopod/src/isolayout.js	199		spacing	:host .phsrc .phsrcsh	padding-bottom	calc(16px + max(var(--ib, 0px), var(--arc-overlay-bottom, 0px)))
+apps/isopod/src/isolayout.js	202		spacing	.iso-hhead	gap	8px
+apps/isopod/src/isolayout.js	204		size	.qb, .modal button.link, .lbtns button, .mchip, .segb, .modal .iso-chips button, summary	min-height	48px
+apps/isopod/src/isolayout.js	205		size	.lbtns button	min-width	48px
+apps/isopod/src/isolayout.js	206		spacing	.modal button.link	padding	0 8px
+apps/isopod/src/isolayout.js	472		spacing	style=	margin	12px 0
+apps/isopod/src/isolayout.js	499		spacing	style=	padding	6px 4px 2px
+apps/isopod/src/isolayout.js	520		spacing	style=	margin	2px 0 8px
+apps/isopod/src/isolayout.js	522		spacing	style=	margin-top	14px
+apps/isopod/src/isoroom.js	109		spacing	style=	margin	16px 0 4px
+apps/isopod/src/isoroom.js	105		spacing	style=	margin-top	14px
+apps/isopod/src/isoroom.js	106		spacing	style=	margin-top	14px
+apps/isopod/src/isosell.js	115		spacing	style=	margin	0 0 8px
+apps/isopod/src/isosell.js	166		spacing	style=	margin-top	12px
+apps/isopod/src/isosell.js	271		spacing	style=	margin	0 0 8px
+apps/isopod/src/isosell.js	482		spacing	style=	margin	4px 0 10px
+apps/isopod/src/isosell.js	484		size	.isosell-row	min-height	48px
+apps/isopod/src/isosell.js	485		type-size	.isosell-b	font-size	.8em
+apps/isopod/src/isosell.js	485		color-appvar	.isosell-b	color	var(--w-soft)
+apps/isopod/src/isosell.js	486		spacing	.isosell-chip	margin-left	6px
+apps/isopod/src/isosell.js	487		color-appvar	.isosell-av	border-top	1px solid var(--iso-line)
+apps/isopod/src/isosell.js	487		spacing	.isosell-av	padding	8px 0
+apps/isopod/src/isosell.js	490		spacing	.isosell-on	gap	10px
+apps/isopod/src/isosell.js	490		size	.isosell-on	min-height	48px
+apps/isopod/src/isosell.js	491		size	.isosell-on input	width	24px
+apps/isopod/src/isosell.js	491		size	.isosell-on input	height	24px
+apps/isopod/src/isosell.js	492		color-appvar	.isosell-on small	color	var(--w-soft)
+apps/isopod/src/isosell.js	493		spacing	.isosell-av .row3	gap	8px
+apps/isopod/src/isosell.js	494		size	.isosell-av .row3 input	min-height	48px
+apps/isopod/src/isosell.js	495		type-size	.isosell-pre	font-size	.92em
+apps/isopod/src/isosell.js	495		color	.isosell-pre	background	rgba(74,48,32,.45)
+apps/isopod/src/isosell.js	495		color-appvar	.isosell-pre	border	1px solid var(--iso-line)
+apps/isopod/src/isosell.js	495		size	.isosell-pre	border-radius	12px
+apps/isopod/src/isosell.js	495		spacing	.isosell-pre	padding	10px
+apps/isopod/src/isosell.js	495		spacing	.isosell-pre	margin	4px 0 10px

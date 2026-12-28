@@ -1,0 +1,37 @@
+ok   own items saved Title Case :: [{"k":"own_outdoor_time","name":"Outdoor Time","every":1}]
+     Today Dec 2: BlueMisting Due TodayDone | AzureMisting Due TodayDone | ShellyOutdoor Time Due TodayDone
+ok   Done For All: Misting (2) offered :: Misting (2)
+ok   Done on an own item toasts with its name :: ✅ Logged: Shelly Outdoor Time Done
+     bulk misting sheet: Misting: 2 DueClear any you didn't get to.Blue · Misting Due TodayAzure · Misting Due TodayCancelLog Done
+ok   Done For All Misting: both frogs logged, one toast :: ✅ Logged: Misting Done For 2
+ok   …no misting rows left today
+     Today Dec 15 bulk buttons: Feeding (3) , Misting (2) , Leaf Litter Top-Up (2) | rows: BlueFeed Overdue Since Dec 3FedRefused | BlueMisting: Overdue 12dDone | AzureFeed Overdue Since Dec 3FedRefused | AzureMisting: Overdue 12dDone | ShellyFeed Overdue Since Dec 3FedRefused | ShellyOutdoor Time: Overdue 12dDone | BlueLeaf Litter Top-Up Due TodayDone | AzureLeaf Litter Top-Up Due TodayDone
+ok   Done For All: Leaf Litter Top-Up (2) offered (own item on 2 animals) :: Feeding (3),Misting (2),Leaf Litter Top-Up (2)
+     Dec 18 rows: BlueFeed Overdue Since Dec 3FedRefused | BlueMisting: Overdue 15dDone | AzureFeed Overdue Since Dec 3FedRefused | AzureMisting: Overdue 15dDone | ShellyFeed Overdue Since Dec 3FedRefused | ShellyOutdoor Time: Overdue 15dDone | BlueLeaf Litter Top-Up: Overdue 3dDone | AzureLeaf Litter Top-Up: Overdue 3dDone
+     rename own item toast: ✅ Saved Shelly · careOwn [{"k":"own_outdoor_time","name":"Outdoor Pen Time","every":1}]
+     after rename, Shelly careDue: Outdoor Pen Time due 2026-12-03 last 2026-12-02
+ok   rename keeps the item's history (last done Dec 2, not 'never') :: Outdoor Pen Time due 2026-12-03 last 2026-12-02
+ok   clearing the name (and days) removes the own item :: []
+     past Outdoor Time entries still in the log: Outdoor Time
+     own row 2 not offered (max reached at 2)
+     quarantine on the page: Start ChecklistDismissEnclosureFeedingEvery 7 Days🚧 Quarantine: Day 1 Of 3030 Days Left · Ends Jan 19, 2027 · Service This One Last · Fecal: Not Done YetEnd Quarantine
+     Jan 19 quarantine rows: NewbieQuarantine Done · Fecal: Not Done YetEnd Quarantine
+ok   quarantine end shows End Quarantine on Today on day 30 :: BlueFeed Overdue Since Dec 3, 2026FedRefused | BlueMisting: Overdue 47dDone | AzureFeed Overdue Since Dec 3, 2026FedRefused | AzureMisting: Overdue 47dDone | ShellyFeed Overdue Since Dec 3, 2026FedRefused | BlueLeaf Litter Top-Up: Overdue 35dDone | AzureLeaf Litter Top-Up: Overdue 35dDone | NewbieFeed Overdue Since Dec 27, 2026FedRefused | NewbieQuarantine Done · Fecal: Not Done YetEnd Quarantine
+     End Quarantine toast: ✅ Newbie: Quarantine Ended
+ok   End Quarantine clears the row
+     quarantine with no days: Start ChecklistDismissEnclosureFeedingEvery 7 Days🚧 Quarantine: Day 1 Of 6060 Days Left · Ends Mar 20 · Service This One Last · Fecal: Not Do | ne YetEnd Quarantine
+ok   Details has a brumation button :: brumstart#shelly: ❄️ Start Brumation
+     brumation sheet: Start Brumation For ShellyStartedWhile brumating, feeding reminders and refusal notes pause, and Today asks for a weigh-in once a week. Care schedules carry on.Note (Optional)CancelStart Brumation
+     future start: ⚠️ That Date Is In The Future
+     start toast: ✅ Brumation Started For Shelly: Feeding Reminders Paused
+     Feb 10 rows: BlueFeed Overdue Since Dec 3, 2026FedRefused | BlueMisting: Overdue 69dDone | AzureFeed Overdue Since Dec 3, 2026FedRefused | AzureMisting: Overdue 69dDone | BlueLeaf Litter Top-Up: Overdue 57dDone | AzureLeaf Litter Top-Up: Overdue 57dDone | NewbieFeed Overdue Since Dec 27, 2026FedRefused | ShellyBrumation Weigh-InWeigh | NoDaysFeed Overdue Since Jan 26 · 🧤 Quarantine: Service LastFedRefused
+ok   no feeding row for Shelly while brumating :: ShellyBrumation Weigh-InWeigh
+     Overview brum: brumend#shelly: End Brumation
+ok   Overview has End Brumation while brumating
+     end sheet: End Brumation For ShellyBrumating since Jan 19 (day 23).EndedFeeding reminders come back, with the first feed a week after it ended (or sooner on a shorter schedule).Note (Optional)CancelEnd Brumation
+     end before start: ⚠️ Shelly Started On Jan 19: Pick That Day Or Later
+     end toast: ✅ Brumation Ended For Shelly: Feeding Reminders Are Back On
+     Feb 11 Shelly rows: 🐢ShellyNext Feed Feb 17
+ok   no thrown errors
+
+0 FAIL / 14 checks

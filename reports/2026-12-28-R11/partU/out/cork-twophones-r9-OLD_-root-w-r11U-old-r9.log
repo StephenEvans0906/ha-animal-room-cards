@@ -1,0 +1,51 @@
+# Step 5 Corkbark: old phone old-r9 (558c103f) and main, one Home Assistant
+ok   the old phone made its data
+  ⇄ old signed in; first sync (plan: First sync. This is what it will do: • Home Assistant: 3 animals added, 13 log entries added, 2 feeder sizes added • This phone: no changes ): ✅ Synced: Home Assistant 3 animals added, 13 log entries added, 2 feeder sizes added; this phone no changes.
+ok   Home Assistant has the old phone's 3 animals and 13 log entries
+  ⇄ main signed in; first sync (plan: First sync. This is what it will do: • Home Assistant: no changes • This phone: 3 animals added, 13 log entries added, 2 feeder sizes added ): ✅ Synced: Home Assistant no changes; this phone 3 animals added, 13 log entries added, 2 feeder sizes added.
+ok   main got everything
+main: Kyle's own care item: ✅ Saved Kyle
+main: Loki Keep Exact Date: ✅ Saved Loki
+main: Kyle UVB bulb: ✅ Added: Kyle T5 HO UVB · Replace By Jun 1, 2027 (Moved From Gear)
+main: Loki brumation: ✅ Brumation Started For Loki: Feeding Reminders Paused
+main's new things: {"careOwn":"[{\"k\":\"own_outdoor_time\",\"name\":\"Outdoor Time\",\"every\":3}]","checkup":12,"bulbs":1,"forSale":"{\"since\":\"2026-12-20\",\"price\":400,\"note\":\"proven\"}","keepExact":true,"brum":1,"dust":"\"d3\"","fecal":"pos","ship":"{\"date\":\"2026-12-21\",\"carrier\":\"FedEx\",\"track\":\"7700 2222\"}"} | Kyle's own care: Outdoor Time every 3: 2026-12-23
+  ⇄ main Sync Now: done · ✅ Synced: Home Assistant 3 animals changed, 4 log entries added; this phone no changes.
+ok   Home Assistant holds them as main wrote them
+  ⇄ old Sync Now: review→ok · ✅ Synced: Home Assistant no changes; this phone 3 animals changed, 4 log entries added.
+ok   the old phone holds them as they came
+ok   the old phone shows them with no page error
+old phone sees: [{"name":"Kyle","due":"2026-12-22","status":"Next Feed Dec 22","care":"mist:2026-12-19,substrate:2027-03-10,own_outdoor_time:2026-12-23","gear":""},{"name":"Snakey","due":"2026-12-25","status":"Next Feed Dec 25","care":"water:2026-12-13,spot:2026-12-17","gear":""},{"name":"Loki","due":null,"status":"Brumating Since Dec 15, Feeding Paused","care":"","gear":""}]
+old: Edit Animal Kyle, Save with no change: No Changes
+old: Edit Animal Snakey: notes: ✅ Saved Snakey
+old: Edit Animal Loki, Save with no change: No Changes
+old: Edit Entry on main's dusted feed: note: No Changes
+old: Fed Kyle (quick feed): ✅ Logged: Kyle Fed · Calcium + D3
+after the old phone's edits: {"careOwn":"[{\"k\":\"own_outdoor_time\",\"name\":\"Outdoor Time\",\"every\":3}]","checkup":12,"bulbs":1,"forSale":"{\"since\":\"2026-12-20\",\"price\":400,\"note\":\"proven\"}","keepExact":true,"brum":1,"dust":"\"d3\"","fecal":"pos","ship":"{\"date\":\"2026-12-21\",\"carrier\":\"FedEx\",\"track\":\"7700 2222\"}"}
+  ⇄ old Sync Now: done · ✅ Synced: Home Assistant 1 animal changed, 1 log entry added; this phone no changes.
+ok   main rewrites none of its records just by starting again
+  Kyle: fields the old phone's sync changed in Home Assistant: 
+  Snakey: fields the old phone's sync changed in Home Assistant: notes: "" -> "old phone note"
+  Loki: fields the old phone's sync changed in Home Assistant: 
+  ⇄ main Sync Now: review→ok · ✅ Synced: Home Assistant no changes; this phone 1 animal changed, 1 log entry added.
+  ⇄ old Sync Now: done · ✅ Synced: Nothing To Change
+  ⇄ main Sync Now: done · ✅ Synced: Nothing To Change
+ok   both phones hold the same records after the syncs
+ok   main still has careOwn ("[{\"k\":\"own_outdoor_time\",\"name\":\"Outdoor Time\",\"every\":3}]")
+ok   main still has checkup (12)
+ok   main still has bulbs (1)
+ok   main still has forSale ("{\"since\":\"2026-12-20\",\"price\":400,\"note\":\"proven\"}")
+ok   main still has keepExact (true)
+ok   main still has brum (1)
+ok   main still has dust ("\"d3\"")
+ok   main still has fecal ("pos")
+ok   main still has ship ("{\"date\":\"2026-12-21\",\"carrier\":\"FedEx\",\"track\":\"7700 2222\"}")
+ok   Kyle's own care item still works on main (Outdoor Time every 3: 2026-12-23)
+ok   main has the old phone's note
+Kyle's care on main after the old phone's Edit Animal: {"mist":1,"substrate":90,"own_outdoor_time":3} (own_outdoor_time gone from care; careOwn keeps Every 3)
+ok   main keeps each animal's Prey (Kyle: "Dubia Roaches", Snakey: "Small Mice", Loki: "Small Mice")
+main: Loki's Edit Animal Prey box shows "Small Mice"; Snakey Fed on main: ✅ Logged: Snakey Fed (2026-12-20 · Snakey · Fed · Small Mice · prey "Small Mice")
+ok   main's Edit Animal doesn't show junk in Prey ("Small Mice")
+ok   no page error on either phone
+
+FAILS:
+(none)

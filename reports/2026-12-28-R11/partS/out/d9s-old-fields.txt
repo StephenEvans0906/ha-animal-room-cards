@@ -1,0 +1,52 @@
+## Model
+Sched Strings: id="s1" wcDays=7 feedDays=2 testDays=14 topDays=3 started="2026-11-01" status="Water Change In 6d" nextWc="2026-12-26"
+Sched Words: id="s2" wcDays=7 feedDays=1 testDays=7 topDays=3 started="2026-11-01" status="Water Change Due (None Logged Yet)" nextWc="2026-11-08"
+Sched Comma: id="s3" wcDays=30 feedDays=2 testDays="" topDays="" started="2026-11-01" status="Water Change Overdue 19d" nextWc="2026-12-01"
+Old Rows: id="lv" wcDays=7 feedDays=0 testDays=undefined topDays=undefined started="2026-11-01" status="Water Change In 1d" nextWc="2026-12-21"
+No Id Tank: id="~noid~u-noid" wcDays=7 feedDays=0 testDays=undefined topDays=undefined started="2026-11-01" status="Water Change Due (None Logged Yet)" nextWc="2026-11-08"
+No V Tank: id="nov" wcDays=7 feedDays=0 testDays=undefined topDays=undefined started="2026-11-01" status="Water Change Due (None Logged Yet)" nextWc="2026-11-08"
+US Start Date: id="d1" wcDays=7 feedDays=0 testDays=undefined topDays=undefined started="2025-12-26" status="Water Change Due (None Logged Yet)" nextWc="2026-01-02"
+Year Start: id="d2" wcDays=7 feedDays=0 testDays=undefined topDays=undefined started="2025" status="Water Change Due (None Logged Yet)" nextWc="2025-01-08"
+Text Ranges: id="wp" wcDays=7 feedDays=0 testDays=undefined topDays=undefined started="2026-11-01" status="Water Change Due (None Logged Yet)" nextWc="2026-11-08"
+Old Rows livestock: [["Ember Tetras",null],["Cherry Shrimp",12],["Otos",null],["Nerites",12],["Mystery Row",null]]
+Old Rows gear: [["Canister",null,"2026-12-01",false,null],["HOB",30,"2026-11-01",false,"2026-12-01"],["Sponge",30,"2026-11-01",false,"2026-12-01"],["UV",30,"2026-12-01",false,"2026-12-31"]]
+Old Rows gearDue: ["HOB","Sponge"]
+Text Ranges wp: [{"k":"temp","lo":72,"hi":78},{"k":"ph","lo":6.5,"hi":7},{"k":"no3","hi":20}]
+Text Ranges latest: {"temp":{"v":78,"date":"2026-12-19"},"ph":{"v":7.3,"date":"2026-12-19"},"no3":{"v":5,"date":"2026-12-19"}}
+Text Ranges tests: [{"v":1,"updated":1,"id":"l1","tankId":"wp","type":"test","date":"2026-12-18","sortKey":1,"p_temp":78,"p_ph":7.2},{"v":1,"updated":1,"id":"l2","tankId":"wp","type":"test","date":"2026-12-19","sortKey":2,"p_temp":78,"p_ph":7.3,"p_no3":5}]
+Logs as read: [{"id":"l1","type":"test","date":"2026-12-18","p_temp":78,"p_ph":7.2},{"id":"l2","type":"test","date":"2026-12-19","p_temp":78,"p_ph":7.3,"p_no3":5},{"id":"l4","type":"wc","date":"2026-12-05","pct":30},{"id":"l5","type":"added","date":"2026-12-10","count":12},{"id":"l6","type":"sale","date":"2026-12-12","count":2,"price":12},{"id":"l7","type":"sale","date":"2026-12-13","count":1,"price":12.5},{"type":"wc","date":"2026-12-14","pct":25},{"id":"l9","type":"topoff","date":"2026-12-15","gal":2},{"id":"l3","type":"wc","date":"2026-12-19","pct":30}]
+Sched Strings lastWc: "2026-12-19" lastTop: {"v":1,"updated":1,"id":"l9","tankId":"s1","type":"topoff","date":"2026-12-15","gal":2,"sortKey":1797292800000}
+Widget / Today rows: ["wc|d2|30% Water Change|late=711","wc|d1|30% Water Change|late=352","topoff|s2|Top Off|late=46","wc|~noid~u-noid|30% Water Change|late=42","wc|nov|30% Water Change|late=42","wc|s2|30% Water Change|late=42","test|s2|Water Test|late=42","wc|wp|30% Water Change|late=42","test|s1|Water Test|late=35","gear|lv|Clean HOB|late=19","gear|lv|Clean Sponge|late=19","wc|s3|30% Water Change|late=19","topoff|s1|Top Off · 2 gal|late=2","feed|s3|Feed|late=0","feed|s1|Feed|late=0","feed|s2|Feed|late=0"]
+Log CSV head: ﻿Date,Tank,Type,What,Count,Percent,Price,Fee,Buyer,Platform,From,Category,Amount,Unit,Temp (°F),pH,Nitrate (ppm),Note
+Log CSV rows: ["2026-12-18,Text Ranges,Test,,,,,,,,,,,,78,7.2,,\r","2026-12-19,Text Ranges,Test,,,,,,,,,,,,78,7.3,5,\r","2026-12-05,Sched Strings,Water Change,,,30,,,,,,,,,,,,\r","2026-12-10,Old Rows,Added,Cherry Shrimp,12,,,,,,,,,,,,,\r","2026-12-12,Old Rows,Sale,Cherry Shrimp,2,,12,,,,,Shrimp,,,,,,\r","2026-12-13,Old Rows,Sale,Cherry Shrimp,1,,12.5,,,,,Shrimp,,,,,,\r","2026-12-14,Old Rows,Water Change,,,25,,,,,,,,,,,,\r","2026-12-15,Sched Strings,Top Off,,,,,,,,,,,,,,,\r","2026-12-19,Sched Strings,Water Change,,,30,,,,,,,,,,,,\r",""]
+Money CSV: ["﻿Date,Kind,Tank,What,Qty,Amount $,Fee $,Category,Buyer,Platform,From,Status,Note\r","2026-12-12,Sale,Old Rows,Cherry Shrimp,2,12,,Shrimp,,,,,\r","2026-12-13,Sale,Old Rows,Cherry Shrimp,1,12.5,,Shrimp,,,,,\r",""]
+Money sales read: [["Cherry Shrimp",12,"2026-12-12"],["Cherry Shrimp",12.5,"2026-12-13"]] unpriced: []
+
+## Edit Tank: unchanged save, then one change (Water Change 5)
+Sched Strings: boxes ed_wcDays="7" ed_feedDays="2" ed_testDays="14" ed_topDays="3" ed_started="2026-11-01"
+   unchanged save: "No Changes" (record unchanged)
+   one change: "✅ Saved Sched Strings" wcDays: "7" → 5
+Sched Words: boxes ed_wcDays="7" ed_feedDays="1" ed_testDays="7" ed_topDays="3" ed_started="2026-11-01"
+   unchanged save: "No Changes" (record unchanged)
+   one change: "✅ Saved Sched Words" wcDays: "7 days" → 5
+Sched Comma: boxes ed_wcDays="30" ed_feedDays="2" ed_testDays="" ed_topDays="" ed_started="2026-11-01"
+   unchanged save: "No Changes" (record unchanged)
+   one change: "✅ Saved Sched Comma" wcDays: "10,5" → 5
+Old Rows: boxes ed_wcDays="7" ed_feedDays="" ed_testDays="" ed_topDays="" ed_started="2026-11-01" rows [Ember Tetras:, Cherry Shrimp:12, Otos:, Nerites:12, Mystery Row:] gear [Canister/canister//Cleaned//2026-12-01, HOB/hob/30/Cleaned//2026-11-01, Sponge/sponge/30/Cleaned//2026-11-01, UV/canister/30/Bulb Changed//2026-12-01]
+   unchanged save: "No Changes" (record unchanged)
+   one change: "✅ Saved Old Rows" wcDays: 7 → 5
+No Id Tank: boxes ed_wcDays="7" ed_feedDays="" ed_testDays="" ed_topDays="" ed_started="2026-11-01"
+   unchanged save: "No Changes" (record unchanged)
+   one change: "✅ Saved No Id Tank" wcDays: 7 → 5; id: undefined → "no-id-tank"
+No V Tank: boxes ed_wcDays="7" ed_feedDays="" ed_testDays="" ed_topDays="" ed_started="2026-11-01"
+   unchanged save: "No Changes" (record unchanged)
+   one change: "✅ Saved No V Tank" wcDays: 7 → 5
+US Start Date: boxes ed_wcDays="7" ed_feedDays="" ed_testDays="" ed_topDays="" ed_started="12/26/2025"
+   unchanged save: "No Changes" (record unchanged)
+   one change: "✅ Saved US Start Date" wcDays: 7 → 5
+Year Start: boxes ed_wcDays="7" ed_feedDays="" ed_testDays="" ed_topDays="" ed_started="2025"
+   unchanged save: "No Changes" (record unchanged)
+   one change: "✅ Saved Year Start" wcDays: 7 → 5
+Text Ranges: boxes ed_wcDays="7" ed_feedDays="" ed_testDays="" ed_topDays="" ed_started="2026-11-01"
+   unchanged save: "No Changes" (record unchanged)
+   one change: "✅ Saved Text Ranges" wcDays: 7 → 5

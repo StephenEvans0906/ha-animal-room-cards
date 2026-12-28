@@ -1,0 +1,4 @@
+# Dashboard card
+stored: [{"what":"Easy Green","amount":1,"unit":"mL","every":3},{"what":"Easy Green","amount":2,"unit":"mL","every":7}]
+rows: 🧪 Easy GreenDue In 1dDosed 2d Ago · Every 3 Days / 🧪 Easy GreenDue In 1dDosed 2d Ago · Every 3 Days
+Edit Tank, nothing changed: "No Changes" | changed: []

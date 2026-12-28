@@ -1,0 +1,26 @@
+ok   clutch logged on Luna with Atlas as mate :: {"id":"app-1790866800003","animalId":"luna","type":"clutch","date":"2026-10-01","sortKey":1790866800003,"ts":1790866800003,"source":"app","what":"Atlas","count":8,"updated":1790866800003,"v":1,"incF":88,"mateId":"atlas"}
+     clutch page: Incubating: Day 1Luna × Atlas · Typical Range Unknown🔦Candled➖Egg Loss🐣HatchedLaidOct 1, 2026IncubatingDay 1MotherLunaFatherAtlasEggs Laid8Good8Slugs / Infertile0Hatched0Still Incubating8 EggsIncubator88°FHatch WindowTypical Range UnknownExpected HatchNot SetHistoryTodayClutch Laid · 8 Eggs · Father Atlas · 88°F✏️✕
+     Today (Oct 1): 🥚 Luna × Atlas · 8 EggsIncubating: Day 1 · Laid Today
+     Today (Nov 25): 🥚 Luna × Atlas · 8 EggsIncubating: Day 56 · Laid Oct 1
+ok   clutch page has Hatched :: bredit#app-1790866800003: ✏️ | brcandle#app-1790866800003: 🔦Candled | brloss#app-1790866800003: ➖Egg Loss | brhatch#app-1790866800003: 🐣Hatched
+     hatch toast: ✅ Logged: 8 Hatched From Luna's Clutch
+     hatchlings sheet: Hatchlings: Luna × Atlas✕Each one is added with Ball Python, Luna as mother, Atlas as father and Today as its hatch day. Change any name first.Free keeps up to 5 active animals: room for 3 more. Corkbark Pro removes the limit.NameMorph (Optional)➕ Add Hatchling #1NameMorph (Optional)➕ Add Hatchling 
+ok   Make All on Free with 2 active: 3 added, 5 wait :: 5 active :: ✅ Added 3 Hatchlings From Luna's Clutch · Free Keeps Up To 5 Active Animals: 5 Still Waiting For Corkbark Pro
+ok   hatchling carries dam, sire, clutchId, hatched :: {"dam":"luna","sire":"atlas","hatched":"2026-11-25","stage":"baby","feedDays":7}
+     hatchling Family card: FamilyMotherLunaFatherAtlasClutch Mates: 2Hatchling #2Hatchling #3🏥 Add Your Vet's Number🩺 Vet Sheet💡 Add A UVB Or Heat Bulb❄️ Start Brumation📷 Add A Photo📋 Pet Sitter Sheet🗃️ Archive🗑️ Delete Animal
+ok   hatchling Family names Luna and Atlas as parents
+     family links: animal#luna: Luna | animal#atlas: Atlas | animal#hatchling_2: Hatchling #2 | animal#hatchling_3: Hatchling #3
+ok   tapping Luna in the tree opens Luna :: luna
+     Luna Family card: FamilyOffspring: 3 (1 Clutch)Hatchling #1Hatchling #2Hatchling #3🏥 Add Your Vet's Number🩺 Vet Sheet💡 Add A UVB Or Heat Bulb❄️ Start Brumation📷 Add A Photo📋 Pet Sitter Sheet🗃️ Archive🗑️ Delete Animal
+ok   Luna's Family shows Offspring 3 (1 clutch)
+     archive first tap shows: archive#hatchling_1: Tap Again To Archive | archwhy#hatchling_1=sold: Sold | archwhy#hatchling_1=rehomed: Rehomed | archwhy#hatchling_1=died: Passed Away | archwhy#hatchling_1=escaped: Escaped
+     archive toast: ✅ Archived Hatchling #1: Sold
+     Luna Family after one sold: FamilyOffspring: 3 (1 Clutch)Hatchling #1 (Archived)Hatchling #2Hatchling #3🏥 Add Your Vet's Number🩺 Vet Sheet💡 Add A UVB Or Heat Bulb❄️ Start Brumation📷 Add A Photo📋 Pet Sitter Sheet🗃️ Archive🗑️ Delete Animal
+     second Make All: ✅ Added Hatchling #4 · Free Keeps Up To 5 Active Animals: 4 Still Waiting For Corkbark Pro
+ok   no thrown errors (A)
+     samples on: real active 2, Gate.canAddActive true
+ok   with samples: ➕ Animal still opens the form (samples don't count)
+     hatchlings sheet with samples: Hatchlings: Luna × Atlas✕Each one is added with Ball Python, Luna as mother, Atlas as father and Today as its hatch day. Change any name first.Free keeps up to 5 active animals: room for 3 more. Corkbark Pro removes the limit.NameMorph (Optional)➕ Add Hatchlin
+ok   with samples on: Make All adds 3 (as ➕ Animal would), not refused :: 5 real active :: toasts ["✅ Logged: 8 Hatched From Luna's Clutch","✅ Added 3 Hatchlings From Luna's Clutch · Free Keeps Up To 5 Active Animals: 5 Still Waiting For Corkbark Pro"] :: sheet 
+
+0 FAIL / 10 checks

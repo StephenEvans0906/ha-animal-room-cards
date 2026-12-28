@@ -1,0 +1,24 @@
+Dec 9 · Dairy Cow · Sold 10 · $1,250.50
+   boxes {"date":"2026-12-09","event":"Sold","species":"Dairy Cow","qty":"10","price":"1,250.50","what":"","cat":"","buyer":"Kim","platform":"","fee":"","note":""}
+   no change → "No Changes" (kept)
+   Note changed → "✅ Saved: Dec 9 · Dairy Cow · Sold 10 · $1,250.50 · → Kim · checked in D9" (rest kept)
+Dec 10 · General · Bought · $12.99 each · Leaf Litter
+   boxes {"date":"2026-12-10","event":"Bought","species":"","qty":"","price":"12.99 each","what":"Leaf Litter","cat":"Supplies","seller":"","platform":"","note":""}
+   no change → "No Changes" (kept)
+   Note changed → "✅ Saved: Dec 10 · General · Bought · 12.99 each · Leaf Litter · checked in D9" (rest kept)
+Dec 11 · Zebra · Sold 1,500
+   boxes {"date":"2026-12-11","event":"Sold","species":"Zebra","qty":"1,500","price":"30","what":"","cat":"","buyer":"","platform":"","fee":"","note":""}
+   no change → "No Changes" (kept)
+   Note changed → "✅ Saved: Dec 11 · Zebra · Sold 1,500 · $30 · checked in D9" (rest kept)
+Dec 11 · Zebra · Loss 3 adults
+   boxes {"date":"2026-12-11","event":"Loss","species":"Zebra","qty":"3 adults","note":""}
+   no change → "No Changes" (kept)
+   Note changed → "✅ Saved: Dec 11 · Zebra · Loss 3 adults · checked in D9" (rest kept)
+12/12 · Zebra · Protein
+   boxes {"date":"2026-12-12","event":"Protein","species":"Zebra","what":"","note":""}
+   no change → "No Changes" (kept)
+   Note changed → "✅ Saved: Dec 12 · Zebra · Protein · checked in D9" (rest kept)
+Dec 13 · Zebra · Misted & Fed
+   boxes {"date":"2026-12-13","event":"Misted & Fed","species":"Zebra","note":""}
+   no change → "No Changes" (kept)
+   Note changed → "✅ Saved: Dec 13 · Zebra · Misted & Fed · checked in D9" (rest kept)

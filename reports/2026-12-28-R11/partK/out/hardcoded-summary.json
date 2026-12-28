@@ -1,0 +1,514 @@
+{
+ "kit": {
+  "total": 186,
+  "byCat": {
+   "size": {
+    "all": 100,
+    "kit": 100
+   },
+   "spacing": {
+    "all": 44,
+    "kit": 44
+   },
+   "shadow": {
+    "all": 7,
+    "kit": 7
+   },
+   "type-size": {
+    "all": 28,
+    "kit": 28
+   },
+   "color": {
+    "all": 5,
+    "kit": 5
+   },
+   "fallback": {
+    "all": 2,
+    "kit": 2
+   }
+  },
+  "perFile": {
+   "apps/shared/appkit.js": 186
+  },
+  "kitRules": [
+   "apps/shared/appkit.js:36  .k-toast { left: calc(12px + var(--il, 0px)) }  [size]",
+   "apps/shared/appkit.js:36  .k-toast { right: calc(12px + var(--ir, 0px)) }  [size]",
+   "apps/shared/appkit.js:36  .k-toast { max-width: 560px }  [size]",
+   "apps/shared/appkit.js:38  .k-toast { min-height: 56px }  [size]",
+   "apps/shared/appkit.js:38  .k-toast { padding: 4px 4px 4px 16px }  [spacing]",
+   "apps/shared/appkit.js:38  .k-toast { gap: 0 4px }  [spacing]",
+   "apps/shared/appkit.js:39  .k-toast { box-shadow: 0 8px 24px rgba(0,0,0,.5) }  [shadow]",
+   "apps/shared/appkit.js:40  .k-toast { font: 500 15px/1.35 var(--k-font-body) }  [type-size]",
+   "apps/shared/appkit.js:42  .k-toast > span:first-child { padding: 8px 0 }  [spacing]",
+   "apps/shared/appkit.js:43  .k-toast button { padding: 0 12px }  [spacing]",
+   "apps/shared/appkit.js:44  .k-toast button { font: 600 15px/1.2 var(--k-font-body) }  [type-size]",
+   "apps/shared/appkit.js:53  .k-btn, button.k-btn { padding: 0 20px }  [spacing]",
+   "apps/shared/appkit.js:53  .k-btn, button.k-btn { font: 600 15px/1.2 var(--k-font-body) }  [type-size]",
+   "apps/shared/appkit.js:55  .k-btn, button.k-btn { padding-top: 6px }  [spacing]",
+   "apps/shared/appkit.js:55  .k-btn, button.k-btn { padding-bottom: 6px }  [spacing]",
+   "apps/shared/appkit.js:57  .k-btn, button.k-btn { padding-left: 10px }  [spacing]",
+   "apps/shared/appkit.js:57  .k-btn, button.k-btn { padding-right: 10px }  [spacing]",
+   "apps/shared/appkit.js:57  .k-btn.text { padding-left: 8px }  [spacing]",
+   "apps/shared/appkit.js:57  .k-btn.text { padding-right: 8px }  [spacing]",
+   "apps/shared/appkit.js:60  .k-btn.text { padding: 0 12px }  [spacing]",
+   "apps/shared/appkit.js:62  .k-btn .k-svg { width: 20px }  [size]",
+   "apps/shared/appkit.js:62  .k-btn .k-svg { height: 20px }  [size]",
+   "apps/shared/appkit.js:64  .k-ibtn, button.k-ibtn { font: 600 15px/1 var(--k-font-body) }  [type-size]",
+   "apps/shared/appkit.js:66  .k-ibtn.on, button.k-ibtn.on { padding: 0 14px }  [spacing]",
+   "apps/shared/appkit.js:66  .k-ibtn.on, button.k-ibtn.on { color: #1a0703 }  [color]",
+   "apps/shared/appkit.js:67  .k-ibtn .k-svg, .k-ibtn svg { width: 20px }  [size]",
+   "apps/shared/appkit.js:67  .k-ibtn .k-svg, .k-ibtn svg { height: 20px }  [size]",
+   "apps/shared/appkit.js:69  .k-fab, button.k-fab { padding: 0 20px 0 16px }  [spacing]",
+   "apps/shared/appkit.js:69  .k-fab, button.k-fab { font: 600 16px/1 var(--k-font-body) }  [type-size]",
+   "apps/shared/appkit.js:69  .k-fab, button.k-fab { box-shadow: 0 6px 18px rgba(0,0,0,.45) }  [shadow]",
+   "apps/shared/appkit.js:70  .k-fab .k-svg, .k-fab svg { width: 24px }  [size]",
+   "apps/shared/appkit.js:70  .k-fab .k-svg, .k-fab svg { height: 24px }  [size]",
+   "apps/shared/appkit.js:78  .k-bar { box-shadow: 0 6px 14px -6px rgba(0,0,0,.65) }  [shadow]",
+   "apps/shared/appkit.js:79  .k-bar-logo { width: 36px }  [size]",
+   "apps/shared/appkit.js:79  .k-bar-logo { height: 36px }  [size]",
+   "apps/shared/appkit.js:79  .k-bar-logo { border-radius: 10px }  [size]",
+   "apps/shared/appkit.js:79  .k-bar-logo { box-shadow: 0 1px 6px rgba(0,0,0,.5) }  [shadow]",
+   "apps/shared/appkit.js:83  .k-hbtn, button.k-hbtn { font: 600 16px/1 var(--k-font-body) }  [type-size]",
+   "apps/shared/appkit.js:86  .k-hbtn .k-svg, .k-hbtn svg { width: 24px }  [size]",
+   "apps/shared/appkit.js:86  .k-hbtn .k-svg, .k-hbtn svg { height: 24px }  [size]",
+   "apps/shared/appkit.js:94  .k-nav { box-shadow: 0 -6px 14px -6px rgba(0,0,0,.65) }  [shadow]",
+   "apps/shared/appkit.js:95  .k-nav-in { max-width: 640px }  [size]",
+   "apps/shared/appkit.js:97  .k-nav .k-tab { padding: 0 2px }  [spacing]",
+   "apps/shared/appkit.js:98  .k-nav .k-tab { font: 600 12px/1.2 var(--k-font-body) }  [type-size]",
+   "apps/shared/appkit.js:99  .k-nav .k-tab .k-tab-ic { width: 56px }  [size]",
+   "apps/shared/appkit.js:99  .k-nav .k-tab .k-tab-ic { height: 32px }  [size]",
+   "apps/shared/appkit.js:99  .k-nav .k-tab .k-tab-ic { font-size: 20px }  [type-size]",
+   "apps/shared/appkit.js:100  .k-nav .k-tab-ic .k-svg, .k-nav .k-tab-ic svg { width: 24px }  [size]",
+   "apps/shared/appkit.js:100  .k-nav .k-tab-ic .k-svg, .k-nav .k-tab-ic svg { height: 24px }  [size]",
+   "apps/shared/appkit.js:101  .k-nav .k-tab .k-tab-l { font-size: calc(12px * var(--k-navk, 1)) }  [type-size]",
+   "apps/shared/appkit.js:105  .k-nav .k-badge { top: 6px }  [size]",
+   "apps/shared/appkit.js:105  .k-nav .k-badge { left: calc(50% + 8px) }  [size]",
+   "apps/shared/appkit.js:105  .k-nav .k-badge { min-width: 18px }  [size]",
+   "apps/shared/appkit.js:105  .k-nav .k-badge { height: 18px }  [size]",
+   "apps/shared/appkit.js:105  .k-nav .k-badge { padding: 0 5px }  [spacing]",
+   "apps/shared/appkit.js:105  .k-nav .k-badge { border-radius: 9px }  [size]",
+   "apps/shared/appkit.js:106  .k-nav .k-badge { color: #1a0703 }  [color]",
+   "apps/shared/appkit.js:106  .k-nav .k-badge { font: 700 11px/18px var(--k-font-body) }  [type-size]",
+   "apps/shared/appkit.js:122  .k-row, button.k-row, div.k-row, li.k-row { min-height: 64px }  [size]",
+   "apps/shared/appkit.js:129  .k-row-av, .k-row .k-row-av { width: 40px }  [size]",
+   "apps/shared/appkit.js:129  .k-row-av, .k-row .k-row-av { height: 40px }  [size]",
+   "apps/shared/appkit.js:129  .k-row-av, .k-row .k-row-av { border-radius: 20px }  [size]",
+   "apps/shared/appkit.js:130  .k-row-av, .k-row .k-row-av { font-size: 20px }  [type-size]",
+   "apps/shared/appkit.js:131  .k-row .k-row-av .k-svg, .k-row .k-row-av svg { width: 22px }  [size]",
+   "apps/shared/appkit.js:131  .k-row .k-row-av .k-svg, .k-row .k-row-av svg { height: 22px }  [size]",
+   "apps/shared/appkit.js:133  .k-row-main, .k-row .k-row-main, button.k-row-main { gap: 2px }  [spacing]",
+   "apps/shared/appkit.js:135  .k-row .k-row-tap, button.k-row-tap { min-height: 48px }  [size]",
+   "apps/shared/appkit.js:139  button.k-row-main { min-height: 48px }  [size]",
+   "apps/shared/appkit.js:141  .k-row-t .k-sz { margin-left: 6px }  [spacing]",
+   "apps/shared/appkit.js:147  .k-chev, .k-row .k-chev { width: 24px }  [size]",
+   "apps/shared/appkit.js:147  .k-chev, .k-row .k-chev { height: 24px }  [size]",
+   "apps/shared/appkit.js:147  .k-chev, .k-row .k-chev { margin: 0 4px 0 auto }  [spacing]",
+   "apps/shared/appkit.js:147  .k-chev, .k-row .k-chev { font-size: 20px }  [type-size]",
+   "apps/shared/appkit.js:148  .k-chev .k-svg, .k-chev svg { width: 20px }  [size]",
+   "apps/shared/appkit.js:148  .k-chev .k-svg, .k-chev svg { height: 20px }  [size]",
+   "apps/shared/appkit.js:149  .k-dot { width: 8px }  [size]",
+   "apps/shared/appkit.js:149  .k-dot { height: 8px }  [size]",
+   "apps/shared/appkit.js:149  .k-dot { margin: 0 6px 1px 0 }  [spacing]",
+   "apps/shared/appkit.js:151  .k-card, .k-row.k-card, button.k-row.k-card { min-height: 72px }  [size]",
+   "apps/shared/appkit.js:152  .k-row.k-card .k-row-av, .k-card .k-row-tap .k-row-av { width: 48px }  [size]",
+   "apps/shared/appkit.js:152  .k-row.k-card .k-row-av, .k-card .k-row-tap .k-row-av { height: 48px }  [size]",
+   "apps/shared/appkit.js:152  .k-row.k-card .k-row-av, .k-card .k-row-tap .k-row-av { font-size: 26px }  [type-size]",
+   "apps/shared/appkit.js:155  .k-chip, button.k-chip { gap: 6px }  [spacing]",
+   "apps/shared/appkit.js:156  .k-chip, button.k-chip { font: 600 15px/1.2 var(--k-font-body) }  [type-size]",
+   "apps/shared/appkit.js:159  .k-chip, button.k-chip { padding-top: 6px }  [spacing]",
+   "apps/shared/appkit.js:159  .k-chip, button.k-chip { padding-bottom: 6px }  [spacing]",
+   "apps/shared/appkit.js:163  .k-vh { width: 1px }  [size]",
+   "apps/shared/appkit.js:163  .k-vh { height: 1px }  [size]",
+   "apps/shared/appkit.js:174  .k-sheet, div.k-sheet { max-width: 640px }  [size]",
+   "apps/shared/appkit.js:175  .k-sheet, div.k-sheet { box-shadow: 0 -8px 24px rgba(0,0,0,.4) }  [shadow]",
+   "apps/shared/appkit.js:176  .k-sheet::before { width: 32px }  [size]",
+   "apps/shared/appkit.js:176  .k-sheet::before { height: 4px }  [size]",
+   "apps/shared/appkit.js:176  .k-sheet::before { margin: 10px auto 2px }  [spacing]",
+   "apps/shared/appkit.js:176  .k-sheet::before { border-radius: 2px }  [size]",
+   "apps/shared/appkit.js:180  .k-sheet-head, div.k-sheet-head { min-height: 56px }  [size]",
+   "apps/shared/appkit.js:185  .k-x, button.k-x { font: 400 22px/1 var(--k-font-body) }  [type-size]",
+   "apps/shared/appkit.js:186  .k-x .k-svg, .k-x svg { width: 24px }  [size]",
+   "apps/shared/appkit.js:186  .k-x .k-svg, .k-x svg { height: 24px }  [size]",
+   "apps/shared/appkit.js:199  .k-sheet, .k-full { max-width: 560px }  [size]",
+   "apps/shared/appkit.js:200  .k-full { max-width: 720px }  [size]",
+   "apps/shared/appkit.js:202  .k-full > .k-sheet-head { min-height: 64px }  [size]",
+   "apps/shared/appkit.js:214  .k-stat, div.k-stat { gap: 2px }  [spacing]",
+   "apps/shared/appkit.js:214  .k-stat, div.k-stat { min-height: 72px }  [size]",
+   "apps/shared/appkit.js:216  .k-stat-n, .k-stat .k-stat-n { font: var(--k-display-weight, 600) 24px/1.15 var(--k-font-display) }  [type-size]",
+   "apps/shared/appkit.js:222  .k-view button, .k-view > button { gap: 6px }  [spacing]",
+   "apps/shared/appkit.js:222  .k-view button, .k-view > button { padding: 0 12px }  [spacing]",
+   "apps/shared/appkit.js:226  .k-view .k-svg { width: 20px }  [size]",
+   "apps/shared/appkit.js:226  .k-view .k-svg { height: 20px }  [size]",
+   "apps/shared/appkit.js:235  .k-pcard-ph { font-size: 64px }  [type-size]",
+   "apps/shared/appkit.js:237  .k-pcard-bd { min-height: 72px }  [size]",
+   "apps/shared/appkit.js:250  .k-stats.k-money .k-stat { min-height: 88px }  [size]",
+   "apps/shared/appkit.js:252  .k-stats.k-money .k-stat-n { font-size: 22px }  [type-size]",
+   "apps/shared/appkit.js:253  .k-stat-s { font: 400 12px/1.3 var(--k-font-body) }  [type-size]",
+   "apps/shared/appkit.js:257  .k-chart-top { font: 400 12px/1 var(--k-font-body) }  [type-size]",
+   "apps/shared/appkit.js:257  .k-chart-top { margin: 0 0 6px }  [spacing]",
+   "apps/shared/appkit.js:257  .k-chart-top { min-height: 12px }  [size]",
+   "apps/shared/appkit.js:258  .k-bars { gap: 2px }  [spacing]",
+   "apps/shared/appkit.js:258  .k-bars { height: 148px }  [size]",
+   "apps/shared/appkit.js:259  .k-bar-m, button.k-bar-m { gap: 4px }  [spacing]",
+   "apps/shared/appkit.js:259  .k-bar-m, button.k-bar-m { padding: 0 0 2px }  [spacing]",
+   "apps/shared/appkit.js:260  .k-bar-m, button.k-bar-m { font: 600 11px/1 var(--k-font-body) }  [type-size]",
+   "apps/shared/appkit.js:263  .k-bar-pair { gap: 2px }  [spacing]",
+   "apps/shared/appkit.js:263  .k-bar-pair { height: 116px }  [size]",
+   "apps/shared/appkit.js:264  .k-bar-pair i { width: 7px }  [size]",
+   "apps/shared/appkit.js:264  .k-bar-pair i { border-radius: 3px 3px 0 0 }  [size]",
+   "apps/shared/appkit.js:265  .k-bar-pair i + i { background: var(--k-spent, #a9b4ff) }  [fallback]",
+   "apps/shared/appkit.js:267  .k-legend i { width: 10px }  [size]",
+   "apps/shared/appkit.js:267  .k-legend i { height: 10px }  [size]",
+   "apps/shared/appkit.js:267  .k-legend i { margin-right: 6px }  [spacing]",
+   "apps/shared/appkit.js:267  .k-legend i { border-radius: 2px }  [size]",
+   "apps/shared/appkit.js:267  .k-legend span + span i { background: var(--k-spent, #a9b4ff) }  [fallback]",
+   "apps/shared/appkit.js:272  .k-bd-row.k-bd-h { min-height: 40px }  [size]",
+   "apps/shared/appkit.js:289  .k-hero-ph, div.k-hero-ph, span.k-hero-ph { max-height: 280px }  [size]",
+   "apps/shared/appkit.js:291  .k-hero-av, .k-hero .k-hero-av { width: 64px }  [size]",
+   "apps/shared/appkit.js:291  .k-hero-av, .k-hero .k-hero-av { height: 64px }  [size]",
+   "apps/shared/appkit.js:292  .k-hero-av, .k-hero .k-hero-av { font-size: 36px }  [type-size]",
+   "apps/shared/appkit.js:294  .k-hero-av .k-svg { width: 32px }  [size]",
+   "apps/shared/appkit.js:294  .k-hero-av .k-svg { height: 32px }  [size]",
+   "apps/shared/appkit.js:295  .k-hero-main, .k-hero .k-hero-main { gap: 2px }  [spacing]",
+   "apps/shared/appkit.js:296  .k-hero-t, .k-hero .k-hero-t, h1.k-hero-t, h2.k-hero-t { font: var(--k-display-weight, 600) 26px/1.2 var(--k-font-display) }  [type-size]",
+   "apps/shared/appkit.js:305  .k-pill, button.k-pill, .k-pills > button { font: 600 15px/1.2 var(--k-font-body) }  [type-size]",
+   "apps/shared/appkit.js:309  .k-pill .k-svg, .k-pill svg { width: 20px }  [size]",
+   "apps/shared/appkit.js:309  .k-pill .k-svg, .k-pill svg { height: 20px }  [size]",
+   "apps/shared/appkit.js:315  .k-tabs > button, .k-tabs > [role=\"tab\"] { font: 600 15px/1.2 var(--k-font-body) }  [type-size]",
+   "apps/shared/appkit.js:318  .k-tabs > [aria-selected=\"true\"]::after { height: 3px }  [size]",
+   "apps/shared/appkit.js:318  .k-tabs > [aria-selected=\"true\"]::after { border-radius: 3px 3px 0 0 }  [size]",
+   "apps/shared/appkit.js:321  .k-tile, div.k-tile { gap: 2px }  [spacing]",
+   "apps/shared/appkit.js:321  .k-tile, div.k-tile { min-height: 88px }  [size]",
+   "apps/shared/appkit.js:322  .k-tile-l, .k-tile .k-tile-l { gap: 6px }  [spacing]",
+   "apps/shared/appkit.js:323  .k-tile-l .k-svg, .k-tile-l svg { width: 16px }  [size]",
+   "apps/shared/appkit.js:323  .k-tile-l .k-svg, .k-tile-l svg { height: 16px }  [size]",
+   "apps/shared/appkit.js:324  .k-tile-v, .k-tile .k-tile-v { font: var(--k-display-weight, 600) 20px/1.2 var(--k-font-display) }  [type-size]",
+   "apps/shared/appkit.js:327  .k-kv, div.k-kv, .k-group > .k-kv { gap: 2px var(--k-sp3) }  [spacing]",
+   "apps/shared/appkit.js:339  .k-empty, div.k-empty { max-width: 560px }  [size]",
+   "apps/shared/appkit.js:341  .k-empty-pic, .k-empty .k-empty-pic { width: 72px }  [size]",
+   "apps/shared/appkit.js:341  .k-empty-pic, .k-empty .k-empty-pic { height: 72px }  [size]",
+   "apps/shared/appkit.js:341  .k-empty-pic, .k-empty .k-empty-pic { border-radius: 18px }  [size]",
+   "apps/shared/appkit.js:342  .k-empty-pic, .k-empty .k-empty-pic { font-size: 40px }  [type-size]",
+   "apps/shared/appkit.js:344  .k-empty-pic .k-svg, .k-empty-pic svg { width: 36px }  [size]",
+   "apps/shared/appkit.js:344  .k-empty-pic .k-svg, .k-empty-pic svg { height: 36px }  [size]",
+   "apps/shared/appkit.js:345  .k-empty-pic.k-logo { box-shadow: 0 8px 24px rgba(0,0,0,.5) }  [shadow]",
+   "apps/shared/appkit.js:347  .k-empty-p, .k-empty .k-empty-p, p.k-empty-p { font: 400 15px/1.45 var(--k-font-body) }  [type-size]",
+   "apps/shared/appkit.js:348  .k-empty-acts, .k-empty .k-empty-acts { max-width: 360px }  [size]",
+   "apps/shared/appkit.js:356  details.k-fsect > summary { min-height: 56px }  [size]",
+   "apps/shared/appkit.js:358  details.k-fsect > summary::after { width: 9px }  [size]",
+   "apps/shared/appkit.js:358  details.k-fsect > summary::after { height: 9px }  [size]",
+   "apps/shared/appkit.js:358  details.k-fsect > summary::after { margin: 0 8px 0 auto }  [spacing]",
+   "apps/shared/appkit.js:362  details.k-fsect > summary .k-fsect-sub, details.k-fsect > summary > * > span { margin-left: 6px }  [spacing]",
+   "apps/shared/appkit.js:363  details.k-fsect > summary:focus-visible { border-radius: 8px }  [size]",
+   "apps/shared/appkit.js:365  .k-btn.k-wrap, button.k-btn.k-wrap { padding-top: 10px }  [spacing]",
+   "apps/shared/appkit.js:365  .k-btn.k-wrap, button.k-btn.k-wrap { padding-bottom: 10px }  [spacing]",
+   "apps/shared/appkit.js:367  .k-prohero, button.k-prohero, .k-group > .k-prohero { gap: 16px }  [spacing]",
+   "apps/shared/appkit.js:367  .k-prohero, button.k-prohero, .k-group > .k-prohero { padding: 16px 12px 16px 16px }  [spacing]",
+   "apps/shared/appkit.js:367  .k-prohero, button.k-prohero, .k-group > .k-prohero { min-height: 88px }  [size]",
+   "apps/shared/appkit.js:367  .k-prohero, button.k-prohero, .k-group > .k-prohero { border-radius: 28px }  [size]",
+   "apps/shared/appkit.js:368  .k-prohero .k-row-av, .k-prohero .c { width: 56px }  [size]",
+   "apps/shared/appkit.js:368  .k-prohero .k-row-av, .k-prohero .c { height: 56px }  [size]",
+   "apps/shared/appkit.js:368  .k-prohero .k-row-av, .k-prohero .c { border-radius: 16px }  [size]",
+   "apps/shared/appkit.js:368  .k-prohero .k-row-av, .k-prohero .c { background: #f2b14c }  [color]",
+   "apps/shared/appkit.js:368  .k-prohero .k-row-av, .k-prohero .c { color: #3a2400 }  [color]",
+   "apps/shared/appkit.js:369  .k-prohero .k-row-av svg, .k-prohero .c svg { width: 28px }  [size]",
+   "apps/shared/appkit.js:369  .k-prohero .k-row-av svg, .k-prohero .c svg { height: 28px }  [size]",
+   "apps/shared/appkit.js:369  .k-prohero .k-row-av svg, .k-prohero .c svg { color: #3a2400 }  [color]",
+   "apps/shared/appkit.js:371  .k-bi { margin-right: 6px }  [spacing]",
+   "apps/shared/appkit.js:371  .k-bi .k-svg { width: 20px }  [size]",
+   "apps/shared/appkit.js:371  .k-bi .k-svg { height: 20px }  [size]"
+  ]
+ },
+ "siphon": {
+  "total": 2345,
+  "byCat": {
+   "app-palette": {
+    "all": 41,
+    "kit": 0
+   },
+   "color-appvar": {
+    "all": 524,
+    "kit": 11
+   },
+   "font": {
+    "all": 7,
+    "kit": 0
+   },
+   "size": {
+    "all": 596,
+    "kit": 23
+   },
+   "spacing": {
+    "all": 776,
+    "kit": 11
+   },
+   "type-size": {
+    "all": 135,
+    "kit": 6
+   },
+   "color": {
+    "all": 252,
+    "kit": 3
+   },
+   "shadow": {
+    "all": 14,
+    "kit": 1
+   }
+  },
+  "perFile": {
+   "app/www/index.html": 546,
+   "cards/applayout.js": 528,
+   "cards/animal-room-cards.js": 925,
+   "app/www/app.js": 4,
+   "app/www/appupdate.js": 34,
+   "app/www/arrival.js": 42,
+   "app/www/away.js": 85,
+   "app/www/breeding.js": 47,
+   "app/www/cycling.js": 32,
+   "app/www/guide.js": 46,
+   "app/www/ios.js": 2,
+   "app/www/planner.js": 45,
+   "app/www/sitter-siphon.js": 9
+  },
+  "kitRules": [
+   "app/www/index.html:234  #appnav:not(.k-nav) { background: #0f2128 }  [color]",
+   "app/www/index.html:234  #appnav:not(.k-nav) { border-top: 1px solid var(--a-line) }  [color-appvar]",
+   "app/www/index.html:235  #appnav:not(.k-nav) [role=tablist] { max-width: 640px }  [size]",
+   "app/www/index.html:236  #appnav:not(.k-nav) button { min-height: 80px }  [size]",
+   "app/www/index.html:236  #appnav:not(.k-nav) button { padding: 10px 2px 12px }  [spacing]",
+   "app/www/index.html:236  #appnav:not(.k-nav) button { gap: 4px }  [spacing]",
+   "app/www/index.html:236  #appnav:not(.k-nav) button { color: var(--a-mu) }  [color-appvar]",
+   "app/www/index.html:236  #appnav:not(.k-nav) button { font-size: 12px }  [type-size]",
+   "app/www/index.html:237  #appnav:not(.k-nav) .npill { width: 64px }  [size]",
+   "app/www/index.html:237  #appnav:not(.k-nav) .npill { height: 32px }  [size]",
+   "app/www/index.html:237  #appnav:not(.k-nav) .npill { border-radius: 16px }  [size]",
+   "app/www/index.html:238  #appnav:not(.k-nav) button[aria-selected=true] { color: var(--a-tx) }  [color-appvar]",
+   "app/www/index.html:239  #appnav:not(.k-nav) button[aria-selected=true] .npill { background: var(--a-acc) }  [color-appvar]",
+   "app/www/index.html:239  #appnav:not(.k-nav) button[aria-selected=true] .npill { color: var(--a-ac) }  [color-appvar]",
+   "app/www/index.html:240  #appnav:not(.k-nav) .nbadge { top: 6px }  [size]",
+   "app/www/index.html:240  #appnav:not(.k-nav) .nbadge { left: calc(50% + 10px) }  [size]",
+   "app/www/index.html:240  #appnav:not(.k-nav) .nbadge { min-width: 18px }  [size]",
+   "app/www/index.html:240  #appnav:not(.k-nav) .nbadge { height: 18px }  [size]",
+   "app/www/index.html:240  #appnav:not(.k-nav) .nbadge { border-radius: 9px }  [size]",
+   "app/www/index.html:240  #appnav:not(.k-nav) .nbadge { background: #ff8a7a }  [color]",
+   "app/www/index.html:240  #appnav:not(.k-nav) .nbadge { color: #2a0600 }  [color]",
+   "app/www/index.html:240  #appnav:not(.k-nav) .nbadge { font-size: 11px }  [type-size]",
+   "app/www/index.html:240  #appnav:not(.k-nav) .nbadge { padding: 0 5px }  [spacing]",
+   "app/www/index.html:291  #morehome .mrow:not(.k-row) { gap: 16px }  [spacing]",
+   "app/www/index.html:291  #morehome .mrow:not(.k-row) { min-height: 64px }  [size]",
+   "app/www/index.html:291  #morehome .mrow:not(.k-row) { padding: 8px 12px 8px 20px }  [spacing]",
+   "app/www/index.html:291  #morehome .mrow:not(.k-row) { color: var(--a-tx) }  [color-appvar]",
+   "app/www/index.html:292  #morehome .mrow:not(.k-row) .c { width: 40px }  [size]",
+   "app/www/index.html:292  #morehome .mrow:not(.k-row) .c { height: 40px }  [size]",
+   "app/www/index.html:292  #morehome .mrow:not(.k-row) .c { border-radius: 12px }  [size]",
+   "app/www/index.html:292  #morehome .mrow:not(.k-row) .c { background: var(--a-s2) }  [color-appvar]",
+   "app/www/index.html:292  #morehome .mrow:not(.k-row) .c { color: var(--a-ac) }  [color-appvar]",
+   "app/www/index.html:294  #morehome .t:not(.k-row-t) { font-size: 16px }  [type-size]",
+   "app/www/index.html:295  #morehome .s:not(.k-row-sub) { font-size: 13px }  [type-size]",
+   "app/www/index.html:295  #morehome .s:not(.k-row-sub) { color: var(--a-mu) }  [color-appvar]",
+   "app/www/index.html:295  #morehome .s:not(.k-row-sub) { margin-top: 2px }  [spacing]",
+   "app/www/index.html:298  #morehome .mgh:not(.k-sect) { margin: 20px 20px 4px }  [spacing]",
+   "app/www/index.html:298  #morehome .mgh:not(.k-sect) { font-size: 14px }  [type-size]",
+   "app/www/index.html:298  #morehome .mgh:not(.k-sect) { color: var(--a-mu) }  [color-appvar]",
+   "cards/applayout.js:203  .overlay.apptab .modal > .mhead.k-bar { min-height: calc(64px + var(--it)) }  [size]",
+   "cards/applayout.js:203  .overlay.apptab .modal > .mhead.k-bar { padding-right: calc(8px + var(--ir)) }  [spacing]",
+   "cards/applayout.js:244  .ck:not(.k-btn) { width: 48px }  [size]",
+   "cards/applayout.js:244  .ck:not(.k-btn) { height: 48px }  [size]",
+   "cards/applayout.js:244  .ck:not(.k-btn) { min-width: 48px }  [size]",
+   "cards/applayout.js:244  .ck:not(.k-btn) { color: var(--a-mu) }  [color-appvar]",
+   "cards/applayout.js:318  .amenu.k-msheet, .amenu.k-msheet.up { max-width: 640px }  [size]",
+   "cards/applayout.js:318  .amenu.k-msheet, .amenu.k-msheet.up { max-height: calc(100% - var(--it) - 8px) }  [size]",
+   "cards/applayout.js:318  .amenu.k-msheet, .amenu.k-msheet.up { box-shadow: 0 -8px 24px rgba(0,0,0,.4) }  [shadow]",
+   "cards/applayout.js:319  .amenu.k-msheet::before { width: 32px }  [size]",
+   "cards/applayout.js:319  .amenu.k-msheet::before { height: 4px }  [size]",
+   "cards/applayout.js:319  .amenu.k-msheet::before { margin: 10px auto 2px }  [spacing]",
+   "cards/applayout.js:319  .amenu.k-msheet::before { border-radius: 2px }  [size]",
+   "cards/applayout.js:341  #tanks .tr.k-card .kemo { font-size: 26px }  [type-size]",
+   "cards/applayout.js:344  #tanks .tr.k-card .due i.k-dot { margin: 0 6px 1px 0 }  [spacing]",
+   "cards/applayout.js:351  #today .k-group .tgkids .task.k-row { padding-left: 28px }  [spacing]"
+  ]
+ },
+ "corkbark": {
+  "total": 549,
+  "byCat": {
+   "app-palette": {
+    "all": 11,
+    "kit": 0
+   },
+   "color-appvar": {
+    "all": 137,
+    "kit": 5
+   },
+   "font": {
+    "all": 8,
+    "kit": 1
+   },
+   "size": {
+    "all": 107,
+    "kit": 7
+   },
+   "spacing": {
+    "all": 173,
+    "kit": 11
+   },
+   "color": {
+    "all": 63,
+    "kit": 5
+   },
+   "type-size": {
+    "all": 48,
+    "kit": 4
+   },
+   "shadow": {
+    "all": 2,
+    "kit": 0
+   }
+  },
+  "perFile": {
+   "apps/reptile/www/styles.css": 537,
+   "apps/reptile/www/link.js": 1,
+   "apps/reptile/www/rapp.js": 8,
+   "apps/reptile/www/rbreedui.js": 1,
+   "apps/reptile/www/rfeeders.js": 2
+  },
+  "kitRules": [
+   "apps/reptile/www/styles.css:101  .empty:not(.k-empty) { padding: 36px 18px }  [spacing]",
+   "apps/reptile/www/styles.css:102  .empty:not(.k-empty) .ei { font-size: 3.2rem }  [type-size]",
+   "apps/reptile/www/styles.css:103  .empty:not(.k-empty) h2 { margin: 12px 0 6px }  [spacing]",
+   "apps/reptile/www/styles.css:103  .empty:not(.k-empty) h2 { font: 600 1.3rem Georgia, serif }  [font]",
+   "apps/reptile/www/styles.css:103  .empty:not(.k-empty) h2 { color: var(--sand) }  [color-appvar]",
+   "apps/reptile/www/styles.css:104  .empty:not(.k-empty) p { margin: 0 auto 14px }  [spacing]",
+   "apps/reptile/www/styles.css:104  .empty:not(.k-empty) p { color: var(--soft) }  [color-appvar]",
+   "apps/reptile/www/styles.css:111  .k-btn.btn.danger { background: #3a1d1a }  [color]",
+   "apps/reptile/www/styles.css:111  .k-btn.btn.danger { color: #ffb4a8 }  [color]",
+   "apps/reptile/www/styles.css:111  .k-btn.btn.danger { box-shadow: inset 0 0 0 1px var(--late) }  [color-appvar]",
+   "apps/reptile/www/styles.css:112  .k-btn.btn.arm { background: #b84a35 }  [color]",
+   "apps/reptile/www/styles.css:112  .k-btn.btn.arm { color: #fff }  [color]",
+   "apps/reptile/www/styles.css:119  .qgrid:not(.k-pills) { gap: 8px }  [spacing]",
+   "apps/reptile/www/styles.css:119  .qgrid:not(.k-pills) { margin: 12px 0 }  [spacing]",
+   "apps/reptile/www/styles.css:121  .qgrid:not(.k-pills) button { gap: 2px }  [spacing]",
+   "apps/reptile/www/styles.css:121  .qgrid:not(.k-pills) button { min-height: 64px }  [size]",
+   "apps/reptile/www/styles.css:121  .qgrid:not(.k-pills) button { padding: 6px 2px }  [spacing]",
+   "apps/reptile/www/styles.css:121  .qgrid:not(.k-pills) button { border-radius: 14px }  [size]",
+   "apps/reptile/www/styles.css:121  .qgrid:not(.k-pills) button { border: 1px solid var(--line) }  [color-appvar]",
+   "apps/reptile/www/styles.css:121  .qgrid:not(.k-pills) button { background: var(--card) }  [color-appvar]",
+   "apps/reptile/www/styles.css:121  .qgrid:not(.k-pills) button { font-size: min(.82rem, 3.4vw) }  [type-size]",
+   "apps/reptile/www/styles.css:122  .qgrid:not(.k-pills) button .qi { font-size: 1.35rem }  [type-size]",
+   "apps/reptile/www/styles.css:123  .kv:not(.k-group) { gap: 6px 12px }  [spacing]",
+   "apps/reptile/www/styles.css:195  .appbar .logo:not(.k-bar-logo) { width: 34px }  [size]",
+   "apps/reptile/www/styles.css:195  .appbar .logo:not(.k-bar-logo) { height: 34px }  [size]",
+   "apps/reptile/www/styles.css:195  .appbar .logo:not(.k-bar-logo) { border-radius: 9px }  [size]",
+   "apps/reptile/www/styles.css:195  .appbar .logo:not(.k-bar-logo) { box-shadow: 0 1px 0 rgba(255,255,255,.06), 0 2px 8px rgba(0,0,0,.4) }  [color]",
+   "apps/reptile/www/styles.css:373  .k-row .tdo .qb { padding: 0 16px }  [spacing]",
+   "apps/reptile/www/styles.css:376  .mlist.k-group .k-row-av { font-size: 1.3rem }  [type-size]",
+   "apps/reptile/www/styles.css:381  .sheet.k-full .acts.stick, .sheet .k-sheet-foot.acts { margin-top: 18px }  [spacing]",
+   "apps/reptile/www/styles.css:394  .sheet details.k-fsect[data-ksec=\"feeding\"] > summary + label { width: 1px }  [size]",
+   "apps/reptile/www/styles.css:394  .sheet details.k-fsect[data-ksec=\"feeding\"] > summary + label { height: 1px }  [size]",
+   "apps/reptile/www/styles.css:394  .sheet details.k-fsect[data-ksec=\"feeding\"] > summary + label { margin: -1px }  [spacing]"
+  ]
+ },
+ "leaflitter": {
+  "total": 708,
+  "byCat": {
+   "app-palette": {
+    "all": 24,
+    "kit": 0
+   },
+   "color-appvar": {
+    "all": 124,
+    "kit": 0
+   },
+   "font": {
+    "all": 19,
+    "kit": 0
+   },
+   "type-size": {
+    "all": 46,
+    "kit": 0
+   },
+   "size": {
+    "all": 147,
+    "kit": 5
+   },
+   "color": {
+    "all": 150,
+    "kit": 1
+   },
+   "spacing": {
+    "all": 192,
+    "kit": 6
+   },
+   "shadow": {
+    "all": 6,
+    "kit": 0
+   }
+  },
+  "perFile": {
+   "apps/isopod/src/index.html": 80,
+   "cards/isopod-room-card.js": 204,
+   "apps/isopod/src/isoapp.js": 2,
+   "apps/isopod/src/isoarrive.js": 30,
+   "apps/isopod/src/isobreed.js": 10,
+   "apps/isopod/src/isocharts.js": 64,
+   "apps/isopod/src/isoguide.js": 35,
+   "apps/isopod/src/isolabel.js": 16,
+   "apps/isopod/src/isolayout.js": 241,
+   "apps/isopod/src/isoroom.js": 3,
+   "apps/isopod/src/isosell.js": 23
+  },
+  "kitRules": [
+   "apps/isopod/src/isolayout.js:64  .iso-wrap > .k-empty:first-child { margin-top: calc(var(--k-sp3) - 6px) }  [spacing]",
+   "apps/isopod/src/isolayout.js:146  .k-group .muted.small { padding: 6px 16px 10px }  [spacing]",
+   "apps/isopod/src/isolayout.js:148  .k-krow > .go.k-ibtn { right: 44px }  [size]",
+   "apps/isopod/src/isolayout.js:148  .k-krow > .go.k-ibtn { top: 12px }  [size]",
+   "apps/isopod/src/isolayout.js:148  .k-krow:has(> .go) > .k-row .k-row-main { padding-right: 44px }  [spacing]",
+   "apps/isopod/src/isolayout.js:151  .iso-row .go.k-btn { padding: 0 16px }  [spacing]",
+   "apps/isopod/src/isolayout.js:173  .modal:not(.k-sheet):not(.k-full), .modal.small:not(.k-sheet):not(.k-full) { max-width: 640px }  [size]",
+   "apps/isopod/src/isolayout.js:173  .modal:not(.k-sheet):not(.k-full), .modal.small:not(.k-sheet):not(.k-full) { border-radius: 22px }  [size]",
+   "apps/isopod/src/isolayout.js:173  .modal:not(.k-sheet):not(.k-full), .modal.small:not(.k-sheet):not(.k-full) { padding: 14px 16px 20px }  [spacing]",
+   "apps/isopod/src/isolayout.js:173  .modal:not(.k-sheet):not(.k-full), .modal.small:not(.k-sheet):not(.k-full) { background: linear-gradient(170deg, #2e1f14, #140b06) }  [color]",
+   "apps/isopod/src/isolayout.js:178  .overlay.k-dpage { bottom: var(--k-navbar, calc(64px + var(--ib, 0px))) }  [size]",
+   "apps/isopod/src/isolayout.js:181  .overlay.k-dpage > .modal.k-detail { padding-bottom: max(88px, calc(var(--k-toastclear, 0px) - var(--k-navbar, 88px))) }  [spacing]"
+  ]
+ },
+ "shared": {
+  "total": 639,
+  "byCat": {
+   "spacing": {
+    "all": 257,
+    "kit": 0
+   },
+   "type-size": {
+    "all": 71,
+    "kit": 0
+   },
+   "size": {
+    "all": 121,
+    "kit": 0
+   },
+   "color": {
+    "all": 73,
+    "kit": 0
+   },
+   "color-appvar": {
+    "all": 114,
+    "kit": 0
+   },
+   "shadow": {
+    "all": 2,
+    "kit": 0
+   },
+   "font": {
+    "all": 1,
+    "kit": 0
+   }
+  },
+  "perFile": {
+   "cards/shared.js": 445,
+   "cards/phototimeline.js": 82,
+   "app/www/sitter.js": 78,
+   "app/www/appupdate.js": 34
+  },
+  "kitRules": []
+ }
+}

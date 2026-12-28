@@ -1,0 +1,156 @@
+== 1. Edit Entry on older lower-case lines kept as history: change only the Note
+WROTE "Dec 20 · Dairy Cow · sold 5 · $10" (boxes {"date":"2026-12-20","event":"sold","species":"Dairy Cow","note":""}) → "✅ Saved: Dec 20 · Dairy Cow · sold 5 · $10 · checked in R9"
+         log:seed-log-0 summary "Dec 20 · Dairy Cow · sold 5 · $10" → "Dec 20 · Dairy Cow · sold 5 · $10 · checked in R9"
+         log:seed-log-0 note undefined → "checked in R9"
+         count 40 → 40 · Money {"sales":[["Dairy Cow","2026-12-12",12]],"spends":[]} → {"sales":[["Dairy Cow","2026-12-12",12]],"spends":[]}
+WROTE "Dec 21 · Dairy Cow · bought 10 · $30 · Orange Dairy Cow" (boxes {"date":"2026-12-21","event":"bought","species":"Dairy Cow","note":""}) → "✅ Saved: Dec 21 · Dairy Cow · bought 10 · $30 · Orange Dairy Cow · checked in R9"
+         log:seed-log-1 summary "Dec 21 · Dairy Cow · bought 10 · $30 · Orange Dairy Cow" → "Dec 21 · Dairy Cow · bought 10 · $30 · Orange Dairy Cow · checked in R9"
+         log:seed-log-1 note undefined → "checked in R9"
+         count 40 → 40 · Money {"sales":[["Dairy Cow","2026-12-12",12]],"spends":[]} → {"sales":[["Dairy Cow","2026-12-12",12]],"spends":[]}
+WROTE "Dec 22 · Dairy Cow · loss 3" (boxes {"date":"2026-12-22","event":"loss","species":"Dairy Cow","note":""}) → "✅ Saved: Dec 22 · Dairy Cow · loss 3 · checked in R9"
+         log:seed-log-2 summary "Dec 22 · Dairy Cow · loss 3" → "Dec 22 · Dairy Cow · loss 3 · checked in R9"
+         log:seed-log-2 note undefined → "checked in R9"
+         count 40 → 40 · Money {"sales":[["Dairy Cow","2026-12-12",12]],"spends":[]} → {"sales":[["Dairy Cow","2026-12-12",12]],"spends":[]}
+WROTE "Dec 22 · Dairy Cow · bought 12 · $20 · Starter Culture" (boxes {"date":"2026-12-22","event":"bought","species":"Dairy Cow","note":""}) → "✅ Saved: Dec 22 · Dairy Cow · bought 12 · $20 · Starter Culture · checked in R9"
+         log:seed-log-3 summary "Dec 22 · Dairy Cow · bought 12 · $20 · Starter Culture" → "Dec 22 · Dairy Cow · bought 12 · $20 · Starter Culture · checked in R9"
+         log:seed-log-3 note undefined → "checked in R9"
+         count 40 → 40 · Money {"sales":[["Dairy Cow","2026-12-12",12]],"spends":[]} → {"sales":[["Dairy Cow","2026-12-12",12]],"spends":[]}
+WROTE "Dec 23 · Dairy Cow · count update 55" (boxes {"date":"2026-12-23","event":"count update","species":"Dairy Cow","note":""}) → "✅ Saved: Dec 23 · Dairy Cow · count update 55 · checked in R9"
+         log:seed-log-4 summary "Dec 23 · Dairy Cow · count update 55" → "Dec 23 · Dairy Cow · count update 55 · checked in R9"
+         log:seed-log-4 note undefined → "checked in R9"
+         count 40 → 40 · Money {"sales":[["Dairy Cow","2026-12-12",12]],"spends":[]} → {"sales":[["Dairy Cow","2026-12-12",12]],"spends":[]}
+WROTE "Dec 10 · Dairy Cow · Fed · carrot" (boxes {"date":"2026-12-10","event":"Fed","species":"Dairy Cow","note":""}) → "✅ Saved: Dec 10 · Dairy Cow · Fed · carrot · checked in R9"
+         log:seed-log-5 summary "Dec 10 · Dairy Cow · Fed · carrot" → "Dec 10 · Dairy Cow · Fed · carrot · checked in R9"
+         log:seed-log-5 note undefined → "checked in R9"
+         count 40 → 40 · Money {"sales":[["Dairy Cow","2026-12-12",12]],"spends":[]} → {"sales":[["Dairy Cow","2026-12-12",12]],"spends":[]}
+WROTE "Dec 11 · Dairy Cow · Teleported 5" (boxes {"date":"2026-12-11","event":"Teleported","species":"Dairy Cow","note":""}) → "✅ Saved: Dec 11 · Dairy Cow · Teleported 5 · checked in R9"
+         log:seed-log-6 summary "Dec 11 · Dairy Cow · Teleported 5" → "Dec 11 · Dairy Cow · Teleported 5 · checked in R9"
+         log:seed-log-6 note undefined → "checked in R9"
+         count 40 → 40 · Money {"sales":[["Dairy Cow","2026-12-12",12]],"spends":[]} → {"sales":[["Dairy Cow","2026-12-12",12]],"spends":[]}
+WROTE "Dec 12 · Dairy Cow · Sold 4 · $12 · → Kim" (boxes {"date":"2026-12-12","event":"Sold","species":"Dairy Cow","qty":"4","price":"12","what":"","cat":"","buyer":"Kim","platform":"Facebook","fee":"1","note":""}) → "✅ Saved: Dec 12 · Dairy Cow · Sold 4 · $12 · → Kim · checked in R9"
+         tanks:seed-tanks-0 countBase undefined → {"n":40,"text":"","at":1798106406631,"seen":["h8"]}
+         log:seed-log-7 summary "Dec 12 · Dairy Cow · Sold 4 · $12 · → Kim" → "Dec 12 · Dairy Cow · Sold 4 · $12 · → Kim · checked in R9"
+         log:seed-log-7 note undefined → "checked in R9"
+         count 40 → 40 · Money {"sales":[["Dairy Cow","2026-12-12",12]],"spends":[]} → {"sales":[["Dairy Cow","2026-12-12",12]],"spends":[]}
+KEPT  "Dec 20 · Dairy Cow · sold 5 · $10" nothing changed → "No Changes"
+KEPT  "Dec 21 · Dairy Cow · bought 10 · $30 · Orange Dairy Cow" nothing changed → "No Changes"
+KEPT  "Dec 22 · Dairy Cow · loss 3" nothing changed → "No Changes"
+KEPT  "Dec 22 · Dairy Cow · bought 12 · $20 · Starter Culture" nothing changed → "No Changes"
+KEPT  "Dec 23 · Dairy Cow · count update 55" nothing changed → "No Changes"
+KEPT  "Dec 10 · Dairy Cow · Fed · carrot" nothing changed → "No Changes"
+KEPT  "Dec 11 · Dairy Cow · Teleported 5" nothing changed → "No Changes"
+KEPT  "Dec 12 · Dairy Cow · Sold 4 · $12 · → Kim" nothing changed → "No Changes"
+
+== 2. A purchase in Dairy Cow renamed to another line (owner's rule: refused)
+HELD  Edit Entry "Dec 20 · Dairy Cow · Bought 10 · $30 · Starter Culture" set {"what":"Orange Dairy Cow"} → "⚠️ Lines Stay Separate: Orange Dairy Cow Can't Go Into Dairy Cow"
+HELD  Edit Entry "Dec 20 · Dairy Cow · Bought 10 · $30 · Starter Culture" set {"what":"Cubaris"} → "⚠️ Lines Stay Separate: Cubaris Can't Go Into Dairy Cow"
+HELD  Edit Entry "Dec 21 · Dairy Cow · Bought 2 · $8 · Cork Bark" set {"what":"Cubaris","cat":"Isopods"} → "⚠️ Lines Stay Separate: Cubaris Can't Go Into Dairy Cow"
+WROTE Edit Entry "Dec 21 · Dairy Cow · Bought 2 · $8 · Cork Bark" set {"what":"Cubaris"} → "✅ Saved: Dec 21 · Dairy Cow · Bought 2 · $8 · Cubaris"
+         tanks:seed-tanks-0 countBase undefined → {"n":40,"text":"","at":1798106416735,"seen":["p2"]}
+         log:seed-log-1 summary "Dec 21 · Dairy Cow · Bought 2 · $8 · Cork Bark" → "Dec 21 · Dairy Cow · Bought 2 · $8 · Cubaris"
+         log:seed-log-1 what "Cork Bark" → "Cubaris"
+HELD  Edit Entry "Dec 22 · Dairy Cow · Bought 5 · $20 · Dairy Cow" set {"what":"Cubaris"} → "⚠️ Lines Stay Separate: Cubaris Can't Go Into Dairy Cow"
+WROTE Edit Entry "Dec 20 · Dairy Cow · Bought 10 · $30 · Starter Culture" set {"what":"Dairy Cow"} → "✅ Saved: Dec 20 · Dairy Cow · Bought 10 · $30 · Dairy Cow"
+         tanks:seed-tanks-0 countBase undefined → {"n":40,"text":"","at":1798106418402,"seen":["p1"]}
+         log:seed-log-0 summary "Dec 20 · Dairy Cow · Bought 10 · $30 · Starter Culture" → "Dec 20 · Dairy Cow · Bought 10 · $30 · Dairy Cow"
+         log:seed-log-0 what "Starter Culture" → "Dairy Cow"
+HELD  Edit Entry "Dec 21 · Dairy Cow · Bought 5 · $20 · Cubaris" only Category → "Isopods" (choices ["","Isopods","Supplies","Food","Substrate","Enclosure","Other"]) → "⚠️ Lines Stay Separate: Cubaris Can't Go Into Dairy Cow" · Dairy Cow count 40 → 40
+         Dairy Cow line warning on the popup: [] · app lineIssues [{"bin":"Dairy Cow","key":"buy:p5","kind":"buy","what":"Orange Dairy Cow"}]
+         this phone's backup, Restore warns: ["1 Purchase Put Another Species Or Line Into A Colony: Check Those Colonies"]
+         then a backdated Count Update 40 on Dec 19 → true · Dairy Cow count 40
+HELD  Edit Entry "Dec 22 · Dairy Cow · Bought 10 · $30 · Orange Dairy Cow" only Category → "Isopods" (choices ["","Isopods","Supplies","Food","Substrate","Enclosure","Other","isopods"]) → "⚠️ Lines Stay Separate: Orange Dairy Cow Can't Go Into Dairy Cow" · Dairy Cow count 40 → 40
+         Dairy Cow line warning on the popup: [] · app lineIssues [{"bin":"Dairy Cow","key":"buy:p5","kind":"buy","what":"Orange Dairy Cow"}]
+         this phone's backup, Restore warns: ["1 Purchase Put Another Species Or Line Into A Colony: Check Those Colonies"]
+         then a backdated Count Update 40 on Dec 19 → true · Dairy Cow count 40
+HELD  Money Rename "Starter Culture" (1 entries) → "Cubaris" → "⚠️ Renamed 0 Of 1: ⚠️ Lines Stay Separate: Cubaris Can't Go Into Dairy Cow"
+WROTE Money Rename "Cork Bark" (1 entries) → "Cubaris" → "✅ Renamed 1 Entry To Cubaris"
+         tanks:seed-tanks-0 countBase undefined → {"n":40,"text":"","at":1798106423031,"seen":["p2"]}
+         log:seed-log-1 summary "Dec 21 · Dairy Cow · Bought 2 · $8 · Cork Bark" → "Dec 21 · Dairy Cow · Bought 2 · $8 · Cubaris"
+         log:seed-log-1 what "Cork Bark" → "Cubaris"
+HELD  Money Rename "Starter Culture" (1 entries) → "Orange Dairy Cow" → "⚠️ Renamed 0 Of 1: ⚠️ Lines Stay Separate: Orange Dairy Cow Can't Go Into Dairy Cow"
+WROTE Money Rename "Cork Bark" (1 entries) → "Orange Dairy Cow" → "✅ Renamed 1 Entry To Orange Dairy Cow"
+         tanks:seed-tanks-0 countBase undefined → {"n":40,"text":"","at":1798106424095,"seen":["p2"]}
+         log:seed-log-1 summary "Dec 21 · Dairy Cow · Bought 2 · $8 · Cork Bark" → "Dec 21 · Dairy Cow · Bought 2 · $8 · Orange Dairy Cow"
+         log:seed-log-1 what "Cork Bark" → "Orange Dairy Cow"
+HELD  Money Rename "Starter Culture" (1 entries) → "Cork Bark Cubaris" → "⚠️ Renamed 0 Of 1: ⚠️ Lines Stay Separate: Cork Bark Cubaris Can't Go Into Dairy Cow"
+WROTE Money Rename "Cork Bark" (1 entries) → "Cork Bark Cubaris" → "✅ Renamed 1 Entry To Cork Bark Cubaris"
+         tanks:seed-tanks-0 countBase undefined → {"n":40,"text":"","at":1798106425151,"seen":["p2"]}
+         log:seed-log-1 summary "Dec 21 · Dairy Cow · Bought 2 · $8 · Cork Bark" → "Dec 21 · Dairy Cow · Bought 2 · $8 · Cork Bark Cubaris"
+         log:seed-log-1 what "Cork Bark" → "Cork Bark Cubaris"
+
+== 3. isopod_log copy: Bought another line into Dairy Cow with Category spelled another way
+cat "Isopods" → refused "Orange Dairy Cow isn't Dairy Cow's species, morph or line, so it can't go into that bin: add it as its own bin"
+cat "isopods" → refused "Orange Dairy Cow isn't Dairy Cow's species, morph or line, so it can't go into that bin: add it as its own bin"
+cat "ISOPODS" → refused "Orange Dairy Cow isn't Dairy Cow's species, morph or line, so it can't go into that bin: add it as its own bin"
+cat "Isopods " → refused "Orange Dairy Cow isn't Dairy Cow's species, morph or line, so it can't go into that bin: add it as its own bin"
+cat "Isopod" → refused "Orange Dairy Cow isn't Dairy Cow's species, morph or line, so it can't go into that bin: add it as its own bin"
+cat "Livestock" → refused "Category Must Be One Of Isopods, Supplies, Food, Substrate, Enclosure, Other"
+cat "Supplies" → ok · wrote 1 fields · count 40 · Money spends [["Dairy Cow","2026-12-24",30,"Supplies"]] · history ["Dec 24 · Bought 10 · $30 · Orange Dairy Cow ✏️"] · its backup's Restore warns []
+         Edit Entry, nothing changed: cat box "Supplies" → "No Changes"
+
+== 4. Dates ARC.oldDate reads but careIso doesn't (today Thu Dec 24)
+careIso / badDate / ARC.oldDate: [["12/19/26","2026-12-19",false,"2026-12-19"],["2026-12-19T10:00:00","2026-12-19",false,"2026-12-19"],["19 December 2026","2026-12-19",false,"2026-12-19"],["Dec 19th, 2026","2026-12-19",false,"2026-12-19"],["2026.12.19","2026-12-19",false,"2026-12-19"],["December 19 2026","2026-12-19",false,"2026-12-19"],["12-19-2026","2026-12-19",false,""]]
+"12/19/26": popup ["Misted + Fed: \"✅ Due In 2d\" [duebig bad] · \"Misted 5d Ago · Every 7 Days\"","Protein: \"Due In 9d\" [duebig ] · \"Fed Protein 5d Ago · Every 14 Days\""] · Money sales [["Shape","2026-12-19",50]] · on Log tab true · Today plan [["2026-12-24",["Calcium"]],["2026-12-26",["Misting"]],["2027-01-02",["Protein"]]] · isopod_log Protein date → ok, stored date "2026-12-19" · Restore warn []
+"2026-12-19T10:00:00": popup ["Misted + Fed: \"✅ Due In 2d\" [duebig bad] · \"Misted 5d Ago · Every 7 Days\"","Protein: \"Due In 9d\" [duebig ] · \"Fed Protein 5d Ago · Every 14 Days\""] · Money sales [["Shape","2026-12-19",50]] · on Log tab true · Today plan [["2026-12-24",["Calcium"]],["2026-12-26",["Misting"]],["2027-01-02",["Protein"]]] · isopod_log Protein date → refused "Date Must Be A Date Like 2026-12-26" · Restore warn []
+"19 December 2026": popup ["Misted + Fed: \"✅ Due In 2d\" [duebig bad] · \"Misted 5d Ago · Every 7 Days\"","Protein: \"Due In 9d\" [duebig ] · \"Fed Protein 5d Ago · Every 14 Days\""] · Money sales [["Shape","2026-12-19",50]] · on Log tab true · Today plan [["2026-12-24",["Calcium"]],["2026-12-26",["Misting"]],["2027-01-02",["Protein"]]] · isopod_log Protein date → refused "Date Must Be A Date Like 2026-12-26" · Restore warn []
+"Dec 19th, 2026": popup ["Misted + Fed: \"✅ Due In 2d\" [duebig bad] · \"Misted 5d Ago · Every 7 Days\"","Protein: \"Due In 9d\" [duebig ] · \"Fed Protein 5d Ago · Every 14 Days\""] · Money sales [["Shape","2026-12-19",50]] · on Log tab true · Today plan [["2026-12-24",["Calcium"]],["2026-12-26",["Misting"]],["2027-01-02",["Protein"]]] · isopod_log Protein date → refused "Date Must Be A Date Like 2026-12-26" · Restore warn []
+"2026.12.19": popup ["Misted + Fed: \"✅ Due In 2d\" [duebig bad] · \"Misted 5d Ago · Every 7 Days\"","Protein: \"Due In 9d\" [duebig ] · \"Fed Protein 5d Ago · Every 14 Days\""] · Money sales [["Shape","2026-12-19",50]] · on Log tab true · Today plan [["2026-12-24",["Calcium"]],["2026-12-26",["Misting"]],["2027-01-02",["Protein"]]] · isopod_log Protein date → refused "Date Must Be A Date Like 2026-12-26" · Restore warn []
+"December 19 2026": popup ["Misted + Fed: \"✅ Due In 2d\" [duebig bad] · \"Misted 5d Ago · Every 7 Days\"","Protein: \"Due In 9d\" [duebig ] · \"Fed Protein 5d Ago · Every 14 Days\""] · Money sales [["Shape","2026-12-19",50]] · on Log tab true · Today plan [["2026-12-24",["Calcium"]],["2026-12-26",["Misting"]],["2027-01-02",["Protein"]]] · isopod_log Protein date → refused "Date Must Be A Date Like 2026-12-26" · Restore warn []
+"12-19-2026": popup ["Misted + Fed: \"✅ Due In 2d\" [duebig bad] · \"Misted 5d Ago · Every 7 Days\"","Protein: \"Due In 9d\" [duebig ] · \"Fed Protein 5d Ago · Every 14 Days\""] · Money sales [["Shape","2026-12-19",50]] · on Log tab true · Today plan [["2026-12-24",["Calcium"]],["2026-12-26",["Misting"]],["2027-01-02",["Protein"]]] · isopod_log Protein date → refused "Date Must Be A Date Like 2026-12-26" · Restore warn []
+
+== 5. Pet Sitter trip edges (today Thu Dec 24)
+-- trip Dec 22-30: from "2026-12-22" to "2026-12-30" · awayNow {"from":"2026-12-22","to":"2026-12-29","back":"2026-12-30"}
+   Today: "TodayTend All✈️ Away Until Tue, Dec 29Nothing shows as late while you're away, and reminders wait until you're back. Care due on these days shows on Wed, Dec 30.I'm BackPet Sitter SheetComing UpDec 30Misting: Due 30Dec 31Misting: Due 31Log ColoniesTodayLogMone"
+   Due 29: tile "🪴Due 29~30With The Sitter" · popup "Misted + Fed: \"✈️ With The Sitter\" [duebig] · \"Misted 2d Ago · Every 7 Days\"" · sitter mist next "2026-12-29"
+   Due 30: tile "🪵Due 30~30With The Sitter" · popup "Misted + Fed: \"✅ Due In 6d\" [duebig ] · \"Misted Yesterday · Every 7 Days\"" · sitter mist next "2026-12-30"
+   Due 31: tile "🌘Due 31~30With The Sitter" · popup "Misted + Fed: \"✅ Due In 7d\" [duebig ] · \"Misted Today · Every 7 Days\"" · sitter mist next "2026-12-31"
+   Due Jan 3: tile "🌙Due Jan 3~30With The Sitter" · popup "Misted + Fed: \"✅ Due In 10d\" [duebig ] · \"Misted Today · Every 10 Days\"" · sitter mist next "2027-01-03"
+-- open-ended trip: from "2026-12-22" to "" · awayNow null
+   Today: "TodayTend All🌿All Caught UpEvery colony is tended. Nice work.Log SomethingComing UpDec 29Misting: Due 29Dec 30Misting: Due 30Dec 31Misting: Due 31Log ColoniesTodayLogMoneyMore"
+   Due 29: tile "🪴Due 29~30Tended" · popup "Misted + Fed: \"✅ Due In 5d\" [duebig ] · \"Misted 2d Ago · Every 7 Days\"" · sitter mist next "2026-12-29"
+   Due 30: tile "🪵Due 30~30Tended" · popup "Misted + Fed: \"✅ Due In 6d\" [duebig ] · \"Misted Yesterday · Every 7 Days\"" · sitter mist next "2026-12-30"
+   Due 31: tile "🌘Due 31~30Tended" · popup "Misted + Fed: \"✅ Due In 7d\" [duebig ] · \"Misted Today · Every 7 Days\"" · sitter mist next "2026-12-31"
+   Due Jan 3: tile "🌙Due Jan 3~30Tended" · popup "Misted + Fed: \"✅ Due In 10d\" [duebig ] · \"Misted Today · Every 10 Days\"" · sitter mist next "2027-01-03"
+
+== 6. Restore: colonies "🐛" and "🐛 ", with their logs, and a Waitlist want for "🐛"
+readBackup: ok true · skipped [] · warn ["2 Records Had Values No Form Takes, So They Were Renamed: \"🐛 \": Renamed Colony 🐛 2 (A Bin Name Needs A Letter) · \"🐛\": Renamed Colony 🐛 (A Bin Name Needs A Letter)","1 Waitlist Want Follows Its Renamed Colony: Kim: 🐛 → Colony 🐛"]
+toast: "✅ Restored: 2 Colonies, 2 Log Entries"
+bin "Colony 🐛": {"id":"c1","added":"2026-12-01","count":10}
+bin "Colony 🐛 2": {"id":"c2","added":"2026-12-01","count":20}
+log "Dec 20 · Colony 🐛 · Sold 2 · $4": species "Colony 🐛"
+log "Dec 20 · Colony 🐛 2 · Sold 3 · $6": species "Colony 🐛 2"
+buyers: {"v":1,"b":{"kim":{"name":"Kim","wants":[{"id":"w9","what":"Colony 🐛","at":"2026-12-20","n":2}]}}}
+
+== 7. Impossible dates stored in place (synced from HA / older data): every reader
+popup: ["Litter / Substrate: \"Overdue 9d\" [duebig neg] · \"13/45/2026 Isn't A Real Date · Every 14 Days\"","Misted + Fed: \"Due Today\" [duebig bad] · \"Dec 99 Isn't A Real Date · Every 7 Days\"","Protein: \"Overdue 9d\" [duebig neg] · \"Feb 30 Isn't A Real Date · Every 14 Days\"","Calcium: \"Due In 7d\" [duebig ] · \"2026-02-30 Isn't A Real Date · Every 30 Days\""]
+popup Mancae: ["Mancae SeenDec 0 Isn't A Real Date"]
+tile: ["🌘Bad Dates~40Needs Tending · Protein Overdue · Top-Up Overdue"]
+Today: "TodayTend All💧 Mist + Feed (1)Bad DatesMisted + Fed Due💧 Done🍤 Protein (1)Bad DatesProtein Due🍤 Done🍂 Litter / Substrate Top-Up (1)Bad DatesLitter / Substrate Top-Up Due🍂 DoneComing UpDec 31Calcium: Bad DatesLog ColoniesToday3, 3 DueLogMoneyMore"
+Money: {"sales":[["Bad Dates","",70],["Bad Dates","2026-12-20",5]],"spends":[]}
+Log tab: "Dec 99" shown false · "Isn't A Real Date" false
+sitter: [["mist","2026-12-24"],["protein","2026-12-15"],["calcium","2026-12-31"],["topup","2026-12-15"]]
+reminders: [{"id":9101,"title":"🪲 1 Colony To Tend Today","body":"Misting: Bad Dates · Protein: Bad Dates · Top-Up: Bad Dates","schedule":{"at":"2026-12-25T09:00:00.000Z","allowWhileIdle":true},"isExactNotification":false,"extra":{"wall":"2026-12-25T09:00"}},{"id":9102,"title":"�… (3246 chars)
+log CSV row: ",Bad Dates,Sold,2,70,,,Lee,,,,,Dec 22 · Bad Dates · Sold 2 · $70 · → Lee\r"
+bins CSV: "Bad Dates,Isopods,40,,2026-12-01,Dec 99,Feb 30,2026-02-30,Dec 0,,,,,,\r"
+sale sheet: "Sale: Bad DatesDateDec 99 Isn't A Real DateBinBad DatesSold2Total$70BuyerLee📦 ShippingNot marked as shipped.📦 Add ShippingArrival☠️ Buyer Reports DOA 📒 Lee's Page"
+widget: {"title":"Due Today","sub":"1 Of 1 Colony","rows":[{"name":"Bad Dates","what":"Misting, Protein, Top-Up","late":9}],"count":1,"empty":"Nothing needs care today.","days":{"2026-12-24":{"sub":"1 Of 1 Colony","rows":[{"name":"Bad Dates","what":"Misting, Protein, Top-Up","l… (1287 chars)
+
+== 8. Available List, Sales Log and Buyer Book on older shapes
+Available List text:
+🍂 Available Now · Dec 24
+Zebra · 10 ct · Ask · 148 Ready
+Dairy Cow (A) · 10 ct · $25 · 31 Ready
+Dairy Cow (Line B) · 10 ct · Ask · 17 Ready
+Message me to order.
+Available List rows: [["Zebra",["Zebra"],1500,148,true,null,10],["Dairy Cow (A)",["Dairy Cow","Dairy Cow #2"],350,31,true,25,10],["Q Bin",["Q Bin"],300,28,false,null,10],["Dairy Cow (Line B)",["Dairy Cow (Line B)","Dairy Cow #3"],210,17,true,null,10],["Magic Potion",["Magic Potion"],25,0,false,null,10]]
+Buyer Book: [["Lee",3,140,25],["Kim",0,0,0]]
+Sales Log rows: [["2026-12-20",40,"Lee"],["2026-12-19",30,"Lee"],["",70,"Lee"]]
+Sales Log sheet: "Sales Log2026All Time 2Sales 15Sold $70Taken In $4.67Avg Each 📒 Buyer Book📣 Available ListWaitlistKimWaiting For Colony 🐛 · 2 Wanted · Since Dec 20› Top BuyersLee2 Entries · 15 Isopods$70 Sales In 2026 ZebraDec 20 · 10 Sold · To Lee$40ZebraDec 19 · 5 Sold · To Lee$30 ⬇️ Export Money CSV💰 Open Mo"
+Money: {"sales":[["Zebra","2026-12-20",40],["Zebra","",70],["Zebra","2026-12-19",30]],"spends":[]}
+Q Bin (quarantine since "Dec 99") popup mentions quarantine: true · "Isn't A Real Date": true · tile ["🪨Q Bin~300Needs Tending · Protein Overdue · Calcium Overdue"]
+Q Bin Edit Bin: In Quarantine ticked false
+restoreJunk on Q Bin: [{"k":"quarantine","said":"Quarantine Since Dec 99 For 30 Days"}] · since "2026-02-30": [{"k":"quarantine","said":"Quarantine Since 2026-02-30 For 30 Days"}]
+restoreJunk {"type":"event","event":"Sold","date":"2026-12-20","species":"Zebra","qty":1,"price":5,"ship":{"date":"Dec 99"}}: [{"k":"ship","said":"Shipping Dec 99","part":true}]
+restoreJunk {"type":"event","event":"Bought","date":"2026-12-20","species":"Zebra","qty":1,"price":5,"order":"arrived","arrived":"Feb 30"}: [{"k":"arrived","said":"Arrived Feb 30","part":true}]
+restoreJunk {"type":"event","event":"Treatment","date":"2026-12-20","species":"Zebra","qty":14,"start":"Dec 99"}: []
+restoreJunk {"added":"Dec 99"}: [{"k":"added","said":"Added Dec 99"}]

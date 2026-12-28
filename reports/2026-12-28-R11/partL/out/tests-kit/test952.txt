@@ -1,0 +1,32 @@
+FAIL - starts on Colonies
+ok - five tabs in order
+ok - empty Colonies: what it's for, Add Species, Try Samples
+ok - no Log button with no colonies
+ok - empty today page explains itself
+ok - empty log page explains itself
+ok - empty money page explains itself
+ok - Add Species opens as a sheet
+ok - species added, name in Title Case
+ok - add confirmed with a toast, no research promised
+FAIL - tile drawn without Researching Care
+ok - samples only into an empty grove
+ok - Log sheet: colonies, Purchase, Sale, Tend All, Add
+ok - Back closes the Log sheet
+ok - a colony from the sheet opens its page
+ok - no Research button in the app
+ok - quick button saves and says so
+ok - Back closes the colony page
+ok - Today's Done marks it misted and says so
+ok - Today page
+ok - Back from Today goes to Colonies
+ok - Back on Colonies leaves the app
+ok - Log lists entries with their buttons
+ok - More has backup
+ok - More has restore
+ok - More has storage
+ok - More has feedback
+ok - More has privacy
+ok - build line
+ok - Send Feedback opens an email with the build
+ok - 7 taps: no Home Assistant link in this build
+test952: 2 failed

@@ -1,0 +1,8 @@
+checklist offer on the colony page: true
+rows: 5
+focused before: 0
+after the tap: step 0 true · focus on (nothing)
+48px rules in the checklist's own style: nacrow false · nacb false · naclink false · nacdone false
+the checklist's <style> is elsewhere; any style with .nacrow in the shadow root: true
+Log Something: a Count Update of 45, then Log: toast "⚠️ Enter The New Count" · focus now BUTTON#logbtn "Log" · same button: true
+the Misted + Fed quick button (the hero's pill on the new look): toast "✅ Logged: Dec 24 · Mystery Isopods · Misted & Fed" · focus now (nothing)

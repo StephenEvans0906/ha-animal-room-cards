@@ -1,0 +1,20 @@
+ok - 3 sample colonies, every record marked (8 entries)
+ok - the toast confirms, with Undo
+ok - the banner, with Remove Samples and Keep Them
+FAIL - Colonies looks alive
+ok - Today shows the banner too
+ok - Undo takes them away
+ok - samples don't count toward the free limit
+ok - 3 of your own fit beside the samples; the 4th is refused
+ok - Keep Them is refused when they wouldn't fit
+ok - Save A Backup File leaves the samples and their entries out
+ok - (the copy kept before a restore has everything)
+ok - hasSamples() is what the owner link checks
+ok - isolink.js passes it to RoomLink (which won't sync sample data)
+ok - Remove Samples: only your colonies stay; the banner goes
+ok - confirmed
+ok - Undo puts the samples back
+ok - Keep Them: ordinary colonies, no banner
+ok - confirmed; they count now
+ok - Undo makes them samples again
+test1384: 1 failed

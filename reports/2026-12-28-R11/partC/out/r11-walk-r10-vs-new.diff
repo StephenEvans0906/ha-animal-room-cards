@@ -1,0 +1,21 @@
+147c147
+< [breeding/long father] Make All hatchlings → toast: ⚠️ Sire Can Be Up To 80 Characters · data: none
+---
+> [breeding/long father] Make All hatchlings → toast: ✅ Added 2 Hatchlings From Luna's Clutch · Father's Name Is Longer Than 80 Characters: Cut To Fit · data: animals+(Hatchling #1){archived=false, acquired=2026-12-01, added=2026-12-24, species=Ball Python, guide=, group=snake, morph=, hets=, sex=, stage=baby, feedMode=schedule, noFeedTracking=false, feedDays=7, trackWeight=true, prey=, freezerItem=, hatched=2026-12-01, dam=luna, sire=, sireName=Pastel Enchi Clown Het Pied Proven Male From Bob Smith Reptiles Pho…, clutchId=app-N, hatchNo=1, lineage=Luna × Pastel Enchi Clown Het Pied Proven Male From Bob Smith Repti…, care={}, careSet={}, gear=[], qSince=, qDays=, name=Hatchling #1} ; animals+(Hatchling #2){archived=false, acquired=2026-12-01, added=2026-12-24, species=Ball Python, guide=, group=snake, morph=, hets=, sex=, stage=baby, feedMode=schedule, noFeedTracking=false, feedDays=7, trackWeight=true, prey=, freezerItem=, hatched=2026-12-01, dam=luna, sire=, sireName=Pastel Enchi Clown Het Pied Proven Male From Bob Smith Reptiles Pho…, clutchId=app-N, hatchNo=2, lineage=Luna × Pastel Enchi Clown Het Pied Proven Male From Bob Smith Repti…, care={}, careSet={}, gear=[], qSince=, qDays=, name=Hatchling #2}
+167c167
+< [screens/views] Photo Cards → data: none
+---
+> [screens/views] Photo Cards → toast: ✅ Showing Animals As Photo Cards · data: none
+174a175,182
+> [screens/menus] ⋮ → purchase → sheet open: Log A Purchase · data: none
+> [screens/menus] ⋮ → sale → sheet open: Log A Sale · data: none
+> [screens/menus] ⋮ → more:freezer → data: none
+> [screens/menus] ⋮ → more:supplies → data: none
+> [screens/menus] ⋮ → more:breeding → data: none
+> [screens/menus] ⋮ → more:guide → data: none
+> [screens/menus] ⋮ → more:archived → data: none
+> [screens/menus] ⋮ → more:backup → data: none
+175a184
+> [screens/menus] more:pro → data: none
+186d194
+< [screens/menus] more:pro → data: none

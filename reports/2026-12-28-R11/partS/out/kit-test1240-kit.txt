@@ -1,0 +1,6 @@
+test1240 part 1 ok
+test1240 part 2 ok
+test1240 part 3 ok
+test1240 part 4 ok
+test1240 part 5 ok
+test1240 ok

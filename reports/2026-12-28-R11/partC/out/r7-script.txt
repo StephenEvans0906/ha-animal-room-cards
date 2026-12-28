@@ -1,0 +1,61 @@
+== A. reptile_update (changes) with values R6 didn't try
+   update {"price":-150} → refused: Paid Can't Be Negative · stores -
+   update {"price":"abc"} → refused: Paid Must Be A Number · stores -
+   update {"paid":-150} → refused: Paid Can't Be Negative · stores -
+   update {"careSet":{"mist":"2099-01-01"}} → refused: Care Start Can't Be In The Future · stores -
+   update {"care":{"mist":3},"careSet":{"mist":"2099-01-01"}} → refused: Care Start Can't Be In The Future · stores -
+   update {"careSet":{"mist":"soon"}} → refused: Care Start Must Be A Date (YYYY-MM-DD) · stores -
+   update {"gear":[{"name":"UVB Tube","every":-5,"last":"2099-12-01"}]} → refused: UVB Tube Every Can't Be Negative · stores -
+   update {"gear":[{"name":"Thermostat","every":"abc","last":"yesterday"}]} → refused: Thermostat Every Must Be A Whole Number · stores -
+   update {"bulbs":[{"id":"b9","kind":"uvb","type":"t5","installed":"not a date","months":999}]} → refused: Bulb Went In Must Be A Date (YYYY-MM-DD) · stores -
+   update {"careOwn":[{"k":"own_x","name":"","every":-3}]} → refused: Own Care Items: Give Each One A Name · stores -
+   update {"forSale":{"since":"2099-01-01","price":"-5"}} → refused: For Sale Price Can't Be Negative · stores -
+   update {"archived":"no"} → ok · stores {"species":"Ball Python","sex":"Male","feedDays":7,"acquired":"2025-01-01","added":"2025-01-01","archived":false}
+   update {"archived":"false"} → ok · stores {"species":"Ball Python","sex":"Male","feedDays":7,"acquired":"2025-01-01","added":"2025-01-01","archived":false}
+   update {"noFeedTracking":"false"} → ok · stores {"species":"Ball Python","sex":"Male","feedDays":7,"acquired":"2025-01-01","added":"2025-01-01","noFeedTracking":false}
+   update {"trackWeight":"no"} → ok · stores {"species":"Ball Python","sex":"Male","feedDays":7,"acquired":"2025-01-01","added":"2025-01-01","trackWeight":false}
+   update {"keepExact":"no"} → ok · stores {"species":"Ball Python","sex":"Male","feedDays":7,"acquired":"2025-01-01","added":"2025-01-01","keepExact":false}
+   update {"feedMode":"bogus"} → refused: Feeding Must Be schedule, log Or none · stores -
+   update {"qSince":"2026-02-30"} → refused: Quarantine Since Must Be A Date (YYYY-MM-DD) · stores -
+   update {"acquired":"2026-02-30"} → ok · stores {"species":"Ball Python","sex":"Male","feedDays":7,"acquired":"2026-02-30","added":"2025-01-01"}
+   update {"acquired":"2099"} → refused: Acquired Can't Be In The Future · stores -
+   update {"hatched":"13/40/2099"} → refused: Hatched Can't Be In The Future · stores -
+   update {"tgt":{"foo":999,"tDay":[80,90]}} → refused: Unknown Target foo: Use tDay, tNight, bask, water, rhDay, rhNight, dayStart Or dayEnd · stores -
+   update {"name":"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx → refused: Name Can Be Up To 60 Characters · stores -
+   update {"species":"<b>Snake</b>yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy → refused: Species Can Be Up To 80 Characters · stores -
+
+== B. reptile_log with values R6 didn't try (Luna has an 8-egg clutch c1)
+   log {"type":"clutch","animal":"Luna","count":0} → refused: How Many Must Be 1 To 500 · stores -
+   log {"type":"clutch","animal":"Luna","count":8,"extra":{"good":50,"slugs":40}} → refused: Good And Slugs Are More Than The 8 Eggs Laid · stores -
+   log {"type":"candle","animal":"Luna","extra":{"clutchId":"c1","good":50}} → ok · stores {"type":"candle","date":"2026-12-21","clutchId":"c1","good":50}
+   log {"type":"hatch","animal":"Luna","count":400,"extra":{"clutchId":"c1"}} → ok · stores {"type":"hatch","date":"2026-12-21","count":400,"clutchId":"c1"}
+   log {"type":"eggloss","animal":"Luna","count":300,"extra":{"clutchId":"c1"}} → ok · stores {"type":"eggloss","date":"2026-12-21","count":300,"clutchId":"c1"}
+   log {"type":"candle","animal":"Luna","extra":{"clutchId":"nope","good":3}} → ok · stores {"type":"candle","date":"2026-12-21","clutchId":"nope","good":3}
+   log {"type":"reading","animal":"Rex"} → refused: Reading: Give A Temp Or Humidity · stores -
+   log {"type":"care","animal":"Rex","extra":{"care":"bogus"}} → refused: Care: Give Which Care (mist, water, spot, substrate, dust, soak) · stores -
+   log {"type":"care","animal":"Rex"} → refused: Care: Give Which Care (mist, water, spot, substrate, dust, soak) · stores -
+   log {"type":"bulb","animal":"Rex","extra":{"bulb":"nope"}} → refused: Rex Has No Bulb nope · stores -
+   log {"type":"gear","animal":"Rex"} → refused: That Piece Isn't In Rex's Gear · stores -
+   log {"type":"med","animal":"Rex","extra":{"days":7}} → refused: Medication: Give The Medicine (what) · stores -
+   log {"type":"dose","animal":"Rex","extra":{"doseMl":0.0001}} → refused: Dose Given: Give The Medicine (what) · stores -
+   log {"type":"feed","animal":"Rex","prey":"pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp → refused: Prey Can Be Up To 80 Characters · stores -
+   log {"type":"clutch","animal":"Luna","count":8,"extra":{"expect":"2099-99-99","incF":88}} → refused: Expected Hatch Must Be A Date (YYYY-MM-DD) · stores -
+   log {"type":"brum","animal":"Rex","extra":{"phase":"bogus"}} → refused: Brumation Must Be start Or end · stores -
+   log {"type":"handle","animal":"Rex","extra":{"minutes":-30}} → refused: Minutes Can't Be Negative · stores -
+   log {"type":"shed","animal":"Rex","quality":"<img src=x onerror=1>"} → refused: Shed Quality Must Be A Word Like Complete · stores -
+
+== C. Corkbark with the stored results
+   {"price":-150}: (refused, nothing to show)
+   {"price":"abc"}: (refused, nothing to show)
+   {"care":{"mist":3},"careSet":{"mist":"2099-01-01"}}: (refused, nothing to show)
+   {"gear":[{"name":"UVB Tube","every":-5,"last":"2099-12-01"}]}: (refused, nothing to show)
+   {"archived":"no"}: archived false · feedMode schedule · status "Feed Overdue Since Jan 8, 2025" · care [] · gear []
+      overview: 🐍RexBall Python · MaleFeed Overdue Since Jan 8, 2025FedRefusedWeighShedIn BlueCareTemp / RHNoteMoreAdd A PhotoOverviewGrowthHistoryPhotosDetailsFeeding712d LateNo Feeds Logged YetLast ShedNot YetLog One To StartWeightNot YetNot Weighed YetEnclosureFeedingEvery 7 Days
+      details: SpeciesBall PythonSexMaleTypeSnakeFeedingEvery 7 DaysWeightTrackedAcquiredJan 1, 2025✏️ Edit Details🏥 Add Your Vet's Number🩺 Vet Sheet💡 Add A UVB Or Heat Bulb❄️ Start Brumation📷 Add A Photo📋 Pet Sitter Sheet🗃️ Archive🗑️ Delete Animal
+   {"noFeedTracking":"false"}: archived false · feedMode schedule · status "Feed Overdue Since Jan 8, 2025" · care [] · gear []
+      overview: 🐍RexBall Python · MaleFeed Overdue Since Jan 8, 2025FedRefusedWeighShedIn BlueCareTemp / RHNoteMoreAdd A PhotoOverviewGrowthHistoryPhotosDetailsFeeding712d LateNo Feeds Logged YetLast ShedNot YetLog One To StartWeightNot YetNot Weighed YetEnclosureFeedingEvery 7 Days
+      details: SpeciesBall PythonSexMaleTypeSnakeFeedingEvery 7 DaysWeightTrackedAcquiredJan 1, 2025✏️ Edit Details🏥 Add Your Vet's Number🩺 Vet Sheet💡 Add A UVB Or Heat Bulb❄️ Start Brumation📷 Add A Photo📋 Pet Sitter Sheet🗃️ Archive🗑️ Delete Animal
+   {"acquired":"2099"}: (refused, nothing to show)
+   Luna after a scripted candle {"clutchId":"c1","good":50}: Breeding🥚 Luna · 8 EggsIncubating: Day 27 · Laid Nov 25💞 Log Pairing🥚 Clutch Laid · errors []
+   Luna after a scripted hatch {"clutchId":"c1"} count 400: Breeding🥚 Luna · 8 EggsLaid Nov 25 · 400 Of 8 Hatched · 400 Waiting To Be Added💞 Log Pairing🥚 Clutch Laid · errors []
+   Luna after a scripted eggloss {"clutchId":"c1"} count 300: Breeding🥚 Luna · 8 EggsLaid Nov 25 · None Hatched💞 Log Pairing🥚 Clutch Laid · errors []

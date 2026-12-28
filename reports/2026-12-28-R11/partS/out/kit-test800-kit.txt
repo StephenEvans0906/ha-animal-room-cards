@@ -1,0 +1,23 @@
+Error: Uncaught [TypeError: K.empty is not a function]
+    at reportException (/root/w/repo/node_modules/jsdom/lib/jsdom/living/helpers/runtime-script-errors.js:66:24)
+    at innerInvokeEventListeners (/root/w/repo/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:353:9)
+    at invokeEventListeners (/root/w/repo/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:286:3)
+    at HTMLButtonElementImpl._dispatch (/root/w/repo/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:233:9)
+    at fireAnEvent (/root/w/repo/node_modules/jsdom/lib/jsdom/living/helpers/events.js:18:36)
+    at HTMLButtonElementImpl.click (/root/w/repo/node_modules/jsdom/lib/jsdom/living/nodes/HTMLElement-impl.js:85:5)
+    at HTMLButtonElement.click (/root/w/repo/node_modules/jsdom/lib/jsdom/living/generated/HTMLElement.js:108:34)
+    at Object.tap (/root/w/r11S/kt/test/app-boot.js:44:159)
+    at /root/w/r11S/kt/test/test800.js:94:33 TypeError: K.empty is not a function
+    at eval (eval at boot (/root/w/r11S/kt/test/app-boot.js:32:77), <anonymous>:731:49)
+    at Object.todayHtml (eval at boot (/root/w/r11S/kt/test/app-boot.js:32:77), <anonymous>:734:111)
+    at FishRoomCard._drawPage (eval at boot (/root/w/r11S/kt/test/app-boot.js:32:77), <anonymous>:6270:23)
+    at FishRoomCard._render (eval at boot (/root/w/r11S/kt/test/app-boot.js:32:77), <anonymous>:5901:23)
+    at FishRoomCard.appTab (eval at boot (/root/w/r11S/kt/test/app-boot.js:32:77), <anonymous>:1798:10)
+    at cardTab (eval at boot (/root/w/r11S/kt/test/app-boot.js:32:77), <anonymous>:470:36)
+    at navGo (eval at boot (/root/w/r11S/kt/test/app-boot.js:32:77), <anonymous>:462:9)
+    at HTMLButtonElement.eval (eval at boot (/root/w/r11S/kt/test/app-boot.js:32:77), <anonymous>:360:41)
+    at HTMLButtonElement.callTheUserObjectsOperation (/root/w/repo/node_modules/jsdom/lib/jsdom/living/generated/EventListener.js:26:30)
+    at innerInvokeEventListeners (/root/w/repo/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:350:25)
+TypeError: Cannot read properties of null (reading 'textContent')
+    at txt (/root/w/r11S/kt/test/test800.js:95:43)
+    at /root/w/r11S/kt/test/test800.js:97:44

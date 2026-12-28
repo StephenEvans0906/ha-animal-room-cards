@@ -1,0 +1,312 @@
+# R9 part U: Corkbark gear (Every blank / 0, renames) on old builds' data; main /root/w/r11wU
+
+## old-room (3541799d)
+  old phone refused Every ["","0","180"]: "⚠️ Replace Every: Enter A Whole Number Above 0"
+  old phone: Add An Animal with gear Every ["","","180"]: "✅ Added Gus" · stored gear [{"name":"Cork Hide","every":0,"last":"2026-12-10"},{"name":"Heat Mat","every":0,"last":"2026-12-10"},{"name":"UVB Tube","every":180,"last":"2026-12-10"}]
+  old phone: ✓ Heat Mat on Dec 12: "✅ Logged: Gus Heat Mat Replaced"
+  stored (with the card / chat's kind and note): [{"name":"Cork Hide","every":0,"last":"2026-12-10","note":"cork round"},{"name":"Heat Mat","every":0,"last":"2026-12-10","kind":"heat","note":"Herpstat"},{"name":"UVB Tube","every":180,"last":"2026-12-10","kind":"uvb"}]
+ok   old-room: main starts with no page error
+ok   old-room: main rewrites nothing at start
+  main's gear rows: ["Cork Hide: Replaced 11d Ago · No Schedule [plain]","Heat Mat: Replaced 9d Ago · No Schedule [plain]","UVB Tube: Due In 169d · Bulb Changed 11d Ago · Every 180 Days [plain]"]
+  card's gear rows: ["Cork Hide: Replaced 11d Ago · No Schedule [plain]","Heat Mat: Replaced 9d Ago · No Schedule [plain]","UVB Tube: Due In 169d · Bulb Changed 11d Ago · Every 180 Days [plain]"]
+ok   old-room: main shows Cork Hide and Heat Mat as No Schedule
+ok   old-room: the card shows Cork Hide and Heat Mat as No Schedule
+ok   old-room: app and card give the same gear rows word for word
+ok   old-room: app and card list the same gear rows
+ok   old-room: Edit Animal → Save with no change writes nothing ("No Changes")
+ok   old-room: rename Cork Hide → Cork Hide XL changes only its name ("✅ Saved Gus"; page: Cork Hide XL: Replaced 11d Ago · No Schedule [plain])
+ok   old-room: rename Heat Mat → Heat Pad changes only its name ("✅ Saved Gus"; page: Heat Pad: Replaced 9d Ago · No Schedule [plain])
+ok   old-room: the renamed Heat Pad keeps its Dec 12 ✓ as Last ("2026-12-12")
+ok   old-room: rename UVB Tube → UVB T5 changes only its name ("✅ Saved Gus"; page: UVB T5: Due In 169d · Bulb Changed 11d Ago · Every 180 Days [plain])
+ok   old-room: the UVB Tube's Every cleared saves as No Schedule ("✅ Saved Gus"; stored {"name":"UVB Tube","every":0,"last":"2026-12-10","kind":"uvb"})
+ok   old-room: card (stand-in scripts) rename Heat Mat → Heat Pad changes only its name ("✅ Saved Gus")
+ok   old-room: card (stand-in scripts) rename Cork Hide → Cork Hide XL changes only its name ("✅ Saved Gus")
+ok   old-room: card (script copy) rename Heat Mat → Heat Pad changes only its name ("✅ Saved Gus")
+ok   old-room: card (script copy) rename Cork Hide → Cork Hide XL changes only its name ("✅ Saved Gus")
+  old phone refused Every ["","0","180"]: "⚠️ Replace Every: Enter A Whole Number Above 0"
+  main: rename Heat Mat → Heat Pad and clear UVB Tube's Every: "✅ Saved Gus" · [{"name":"Cork Hide","every":0,"last":"2026-12-10","note":"cork round"},{"name":"Heat Pad","every":0,"last":"2026-12-12","kind":"heat","note":"Herpstat"},{"name":"UVB Tube","every":0,"last":"2026-12-10","kind":"uvb"}]
+  ⇄ main Sync Now: done · "✅ Synced: Home Assistant 1 animal changed; this phone no changes."
+  ⇄ old Sync Now: review · "✅ Synced: Home Assistant no changes; this phone 1 animal changed."
+ok   old-room: the old phone holds main's gear as main wrote it
+  old phone's gear rows: ["Cork Hide:  · Last Dec 10 [-]","Heat Pad:  · Last Dec 12 [-]","UVB Tube:  · Last Dec 10 [-]"]
+  old: Edit Animal, no change: "✅ Saved Gus"
+  old: fed Gus: "✅ Logged: Gus Fed"
+  ⇄ old Sync Now: done · "✅ Synced: Home Assistant 1 animal changed, 1 log entry added; this phone no changes."
+FAIL old-room: Home Assistant still holds main's gear after the old phone's edits
+      [{"name":"Cork Hide","every":0,"last":"2026-12-10","note":"cork round"},{"name":"Heat Pad","every":0,"last":"2026-12-12","kind":"heat","note":"Herpstat"},{"name":"UVB Tube","every":0,"last":"2026-12-10","kind":"uvb"}]
+         -> [{"name":"Cork Hide","every":0,"last":"2026-12-10"},{"name":"Heat Pad","every":0,"last":"2026-12-12"},{"name":"UVB Tube","every":0,"last":"2026-12-10"}]
+  ⇄ main Sync Now: review · "✅ Synced: Home Assistant no changes; this phone 1 animal changed, 1 log entry added."
+FAIL old-room: main still holds Heat Pad (Last, kind, note) and the No Schedule rows
+      [{"name":"Cork Hide","every":0,"last":"2026-12-10","note":"cork round"},{"name":"Heat Pad","every":0,"last":"2026-12-12","kind":"heat","note":"Herpstat"},{"name":"UVB Tube","every":0,"last":"2026-12-10","kind":"uvb"}]
+         -> [{"name":"Cork Hide","every":0,"last":"2026-12-10"},{"name":"Heat Pad","every":0,"last":"2026-12-12"},{"name":"UVB Tube","every":0,"last":"2026-12-10"}]
+  main's gear rows after: ["Cork Hide: Replaced 11d Ago · No Schedule [plain]","Heat Pad: Replaced 9d Ago · No Schedule [plain]","UVB Tube: Replaced 11d Ago · No Schedule [plain]"]
+ok   old-room: no page error on either phone
+
+## old-27 (8546da2d)
+  old phone refused Every ["","0","180"]: "⚠️ Replace Every: Enter A Whole Number Above 0"
+  old phone: Add An Animal with gear Every ["","","180"]: "✅ Added Gus" · stored gear [{"name":"Cork Hide","every":0,"last":"2026-12-10"},{"name":"Heat Mat","every":0,"last":"2026-12-10"},{"name":"UVB Tube","every":180,"last":"2026-12-10"}]
+  old phone: ✓ Heat Mat on Dec 12: "✅ Logged: Gus Heat Mat Replaced"
+  stored (with the card / chat's kind and note): [{"name":"Cork Hide","every":0,"last":"2026-12-10","note":"cork round"},{"name":"Heat Mat","every":0,"last":"2026-12-10","kind":"heat","note":"Herpstat"},{"name":"UVB Tube","every":180,"last":"2026-12-10","kind":"uvb"}]
+ok   old-27: main starts with no page error
+ok   old-27: main rewrites nothing at start
+  main's gear rows: ["Cork Hide: Replaced 11d Ago · No Schedule [plain]","Heat Mat: Replaced 9d Ago · No Schedule [plain]","UVB Tube: Due In 169d · Bulb Changed 11d Ago · Every 180 Days [plain]"]
+  card's gear rows: ["Cork Hide: Replaced 11d Ago · No Schedule [plain]","Heat Mat: Replaced 9d Ago · No Schedule [plain]","UVB Tube: Due In 169d · Bulb Changed 11d Ago · Every 180 Days [plain]"]
+ok   old-27: main shows Cork Hide and Heat Mat as No Schedule
+ok   old-27: the card shows Cork Hide and Heat Mat as No Schedule
+ok   old-27: app and card give the same gear rows word for word
+ok   old-27: app and card list the same gear rows
+ok   old-27: Edit Animal → Save with no change writes nothing ("No Changes")
+ok   old-27: rename Cork Hide → Cork Hide XL changes only its name ("✅ Saved Gus"; page: Cork Hide XL: Replaced 11d Ago · No Schedule [plain])
+ok   old-27: rename Heat Mat → Heat Pad changes only its name ("✅ Saved Gus"; page: Heat Pad: Replaced 9d Ago · No Schedule [plain])
+ok   old-27: the renamed Heat Pad keeps its Dec 12 ✓ as Last ("2026-12-12")
+ok   old-27: rename UVB Tube → UVB T5 changes only its name ("✅ Saved Gus"; page: UVB T5: Due In 169d · Bulb Changed 11d Ago · Every 180 Days [plain])
+ok   old-27: the UVB Tube's Every cleared saves as No Schedule ("✅ Saved Gus"; stored {"name":"UVB Tube","every":0,"last":"2026-12-10","kind":"uvb"})
+ok   old-27: card (stand-in scripts) rename Heat Mat → Heat Pad changes only its name ("✅ Saved Gus")
+ok   old-27: card (stand-in scripts) rename Cork Hide → Cork Hide XL changes only its name ("✅ Saved Gus")
+ok   old-27: card (script copy) rename Heat Mat → Heat Pad changes only its name ("✅ Saved Gus")
+ok   old-27: card (script copy) rename Cork Hide → Cork Hide XL changes only its name ("✅ Saved Gus")
+  old phone refused Every ["","0","180"]: "⚠️ Replace Every: Enter A Whole Number Above 0"
+  main: rename Heat Mat → Heat Pad and clear UVB Tube's Every: "✅ Saved Gus" · [{"name":"Cork Hide","every":0,"last":"2026-12-10","note":"cork round"},{"name":"Heat Pad","every":0,"last":"2026-12-12","kind":"heat","note":"Herpstat"},{"name":"UVB Tube","every":0,"last":"2026-12-10","kind":"uvb"}]
+  ⇄ main Sync Now: done · "✅ Synced: Home Assistant 1 animal changed; this phone no changes."
+  ⇄ old Sync Now: review · "✅ Synced: Home Assistant no changes; this phone 1 animal changed."
+ok   old-27: the old phone holds main's gear as main wrote it
+  old phone's gear rows: ["Cork Hide:  · Last Dec 10 [-]","Heat Pad:  · Last Dec 12 [-]","UVB Tube:  · Last Dec 10 [-]"]
+  old: Edit Animal, no change: "✅ Saved Gus"
+  old: fed Gus: "✅ Logged: Gus Fed"
+  ⇄ old Sync Now: done · "✅ Synced: Home Assistant 1 animal changed, 1 log entry added; this phone no changes."
+FAIL old-27: Home Assistant still holds main's gear after the old phone's edits
+      [{"name":"Cork Hide","every":0,"last":"2026-12-10","note":"cork round"},{"name":"Heat Pad","every":0,"last":"2026-12-12","kind":"heat","note":"Herpstat"},{"name":"UVB Tube","every":0,"last":"2026-12-10","kind":"uvb"}]
+         -> [{"name":"Cork Hide","every":0,"last":"2026-12-10"},{"name":"Heat Pad","every":0,"last":"2026-12-12"},{"name":"UVB Tube","every":0,"last":"2026-12-10"}]
+  ⇄ main Sync Now: review · "✅ Synced: Home Assistant no changes; this phone 1 animal changed, 1 log entry added."
+FAIL old-27: main still holds Heat Pad (Last, kind, note) and the No Schedule rows
+      [{"name":"Cork Hide","every":0,"last":"2026-12-10","note":"cork round"},{"name":"Heat Pad","every":0,"last":"2026-12-12","kind":"heat","note":"Herpstat"},{"name":"UVB Tube","every":0,"last":"2026-12-10","kind":"uvb"}]
+         -> [{"name":"Cork Hide","every":0,"last":"2026-12-10"},{"name":"Heat Pad","every":0,"last":"2026-12-12"},{"name":"UVB Tube","every":0,"last":"2026-12-10"}]
+  main's gear rows after: ["Cork Hide: Replaced 11d Ago · No Schedule [plain]","Heat Pad: Replaced 9d Ago · No Schedule [plain]","UVB Tube: Replaced 11d Ago · No Schedule [plain]"]
+ok   old-27: no page error on either phone
+
+## old-r6 (9061e608)
+  old phone refused Every ["","0","180"]: "⚠️ Replace Every: Enter A Whole Number From 1 To 3,650"
+  old phone: Add An Animal with gear Every ["","","180"]: "✅ Added Gus" · stored gear [{"name":"Cork Hide","every":0,"last":"2026-12-10"},{"name":"Heat Mat","every":0,"last":"2026-12-10"},{"name":"UVB Tube","every":180,"last":"2026-12-10"}]
+  old phone: ✓ Heat Mat on Dec 12: "✅ Logged: Gus Heat Mat Replaced"
+  stored (with the card / chat's kind and note): [{"name":"Cork Hide","every":0,"last":"2026-12-10","note":"cork round"},{"name":"Heat Mat","every":0,"last":"2026-12-10","kind":"heat","note":"Herpstat"},{"name":"UVB Tube","every":180,"last":"2026-12-10","kind":"uvb"}]
+ok   old-r6: main starts with no page error
+ok   old-r6: main rewrites nothing at start
+  main's gear rows: ["Cork Hide: Replaced 11d Ago · No Schedule [plain]","Heat Mat: Replaced 9d Ago · No Schedule [plain]","UVB Tube: Due In 169d · Bulb Changed 11d Ago · Every 180 Days [plain]"]
+  card's gear rows: ["Cork Hide: Replaced 11d Ago · No Schedule [plain]","Heat Mat: Replaced 9d Ago · No Schedule [plain]","UVB Tube: Due In 169d · Bulb Changed 11d Ago · Every 180 Days [plain]"]
+ok   old-r6: main shows Cork Hide and Heat Mat as No Schedule
+ok   old-r6: the card shows Cork Hide and Heat Mat as No Schedule
+ok   old-r6: app and card give the same gear rows word for word
+ok   old-r6: app and card list the same gear rows
+ok   old-r6: Edit Animal → Save with no change writes nothing ("No Changes")
+ok   old-r6: rename Cork Hide → Cork Hide XL changes only its name ("✅ Saved Gus"; page: Cork Hide XL: Replaced 11d Ago · No Schedule [plain])
+ok   old-r6: rename Heat Mat → Heat Pad changes only its name ("✅ Saved Gus"; page: Heat Pad: Replaced 9d Ago · No Schedule [plain])
+ok   old-r6: the renamed Heat Pad keeps its Dec 12 ✓ as Last ("2026-12-12")
+ok   old-r6: rename UVB Tube → UVB T5 changes only its name ("✅ Saved Gus"; page: UVB T5: Due In 169d · Bulb Changed 11d Ago · Every 180 Days [plain])
+ok   old-r6: the UVB Tube's Every cleared saves as No Schedule ("✅ Saved Gus"; stored {"name":"UVB Tube","every":0,"last":"2026-12-10","kind":"uvb"})
+ok   old-r6: card (stand-in scripts) rename Heat Mat → Heat Pad changes only its name ("✅ Saved Gus")
+ok   old-r6: card (stand-in scripts) rename Cork Hide → Cork Hide XL changes only its name ("✅ Saved Gus")
+ok   old-r6: card (script copy) rename Heat Mat → Heat Pad changes only its name ("✅ Saved Gus")
+ok   old-r6: card (script copy) rename Cork Hide → Cork Hide XL changes only its name ("✅ Saved Gus")
+  old phone refused Every ["","0","180"]: "⚠️ Replace Every: Enter A Whole Number From 1 To 3,650"
+  main: rename Heat Mat → Heat Pad and clear UVB Tube's Every: "✅ Saved Gus" · [{"name":"Cork Hide","every":0,"last":"2026-12-10","note":"cork round"},{"name":"Heat Pad","every":0,"last":"2026-12-12","kind":"heat","note":"Herpstat"},{"name":"UVB Tube","every":0,"last":"2026-12-10","kind":"uvb"}]
+  ⇄ main Sync Now: done · "✅ Synced: Home Assistant 1 animal changed; this phone no changes."
+  ⇄ old Sync Now: review · "✅ Synced: Home Assistant no changes; this phone 1 animal changed."
+ok   old-r6: the old phone holds main's gear as main wrote it
+  old phone's gear rows: ["Cork Hide:  · Last Dec 10 [-]","Heat Pad:  · Last Dec 12 [-]","UVB Tube:  · Last Dec 10 [-]"]
+  old: Edit Animal, no change: "No Changes"
+  old: fed Gus: "✅ Logged: Gus Fed"
+  ⇄ old Sync Now: done · "✅ Synced: Home Assistant 1 log entry added; this phone no changes."
+ok   old-r6: Home Assistant still holds main's gear after the old phone's edits
+  ⇄ main Sync Now: review · "✅ Synced: Home Assistant no changes; this phone 1 log entry added."
+ok   old-r6: main still holds Heat Pad (Last, kind, note) and the No Schedule rows
+  main's gear rows after: ["Cork Hide: Replaced 11d Ago · No Schedule [plain]","Heat Pad: Replaced 9d Ago · No Schedule [plain]","UVB Tube: Bulb Changed 11d Ago · No Schedule [plain]"]
+ok   old-r6: no page error on either phone
+
+## old-r7 (9839512e)
+  old phone refused Every ["","0","180"]: "⚠️ Replace Every: Enter A Whole Number From 1 To 3,650"
+  old phone: Add An Animal with gear Every ["","","180"]: "✅ Added Gus" · stored gear [{"name":"Cork Hide","every":0,"last":"2026-12-10"},{"name":"Heat Mat","every":0,"last":"2026-12-10"},{"name":"UVB Tube","every":180,"last":"2026-12-10"}]
+  old phone: ✓ Heat Mat on Dec 12: "✅ Logged: Gus Heat Mat Replaced"
+  stored (with the card / chat's kind and note): [{"name":"Cork Hide","every":0,"last":"2026-12-10","note":"cork round"},{"name":"Heat Mat","every":0,"last":"2026-12-10","kind":"heat","note":"Herpstat"},{"name":"UVB Tube","every":180,"last":"2026-12-10","kind":"uvb"}]
+ok   old-r7: main starts with no page error
+ok   old-r7: main rewrites nothing at start
+  main's gear rows: ["Cork Hide: Replaced 11d Ago · No Schedule [plain]","Heat Mat: Replaced 9d Ago · No Schedule [plain]","UVB Tube: Due In 169d · Bulb Changed 11d Ago · Every 180 Days [plain]"]
+  card's gear rows: ["Cork Hide: Replaced 11d Ago · No Schedule [plain]","Heat Mat: Replaced 9d Ago · No Schedule [plain]","UVB Tube: Due In 169d · Bulb Changed 11d Ago · Every 180 Days [plain]"]
+ok   old-r7: main shows Cork Hide and Heat Mat as No Schedule
+ok   old-r7: the card shows Cork Hide and Heat Mat as No Schedule
+ok   old-r7: app and card give the same gear rows word for word
+ok   old-r7: app and card list the same gear rows
+ok   old-r7: Edit Animal → Save with no change writes nothing ("No Changes")
+ok   old-r7: rename Cork Hide → Cork Hide XL changes only its name ("✅ Saved Gus"; page: Cork Hide XL: Replaced 11d Ago · No Schedule [plain])
+ok   old-r7: rename Heat Mat → Heat Pad changes only its name ("✅ Saved Gus"; page: Heat Pad: Replaced 9d Ago · No Schedule [plain])
+ok   old-r7: the renamed Heat Pad keeps its Dec 12 ✓ as Last ("2026-12-12")
+ok   old-r7: rename UVB Tube → UVB T5 changes only its name ("✅ Saved Gus"; page: UVB T5: Due In 169d · Bulb Changed 11d Ago · Every 180 Days [plain])
+ok   old-r7: the UVB Tube's Every cleared saves as No Schedule ("✅ Saved Gus"; stored {"name":"UVB Tube","every":0,"last":"2026-12-10","kind":"uvb"})
+ok   old-r7: card (stand-in scripts) rename Heat Mat → Heat Pad changes only its name ("✅ Saved Gus")
+ok   old-r7: card (stand-in scripts) rename Cork Hide → Cork Hide XL changes only its name ("✅ Saved Gus")
+ok   old-r7: card (script copy) rename Heat Mat → Heat Pad changes only its name ("✅ Saved Gus")
+ok   old-r7: card (script copy) rename Cork Hide → Cork Hide XL changes only its name ("✅ Saved Gus")
+  old phone refused Every ["","0","180"]: "⚠️ Replace Every: Enter A Whole Number From 1 To 3,650"
+  main: rename Heat Mat → Heat Pad and clear UVB Tube's Every: "✅ Saved Gus" · [{"name":"Cork Hide","every":0,"last":"2026-12-10","note":"cork round"},{"name":"Heat Pad","every":0,"last":"2026-12-12","kind":"heat","note":"Herpstat"},{"name":"UVB Tube","every":0,"last":"2026-12-10","kind":"uvb"}]
+  ⇄ main Sync Now: done · "✅ Synced: Home Assistant 1 animal changed; this phone no changes."
+  ⇄ old Sync Now: review · "✅ Synced: Home Assistant no changes; this phone 1 animal changed."
+ok   old-r7: the old phone holds main's gear as main wrote it
+  old phone's gear rows: ["Cork Hide:  · Last Dec 10 [-]","Heat Pad:  · Last Dec 12 [-]","UVB Tube:  · Last Dec 10 [-]"]
+  old: Edit Animal, no change: "No Changes"
+  old: fed Gus: "✅ Logged: Gus Fed"
+  ⇄ old Sync Now: done · "✅ Synced: Home Assistant 1 log entry added; this phone no changes."
+ok   old-r7: Home Assistant still holds main's gear after the old phone's edits
+  ⇄ main Sync Now: review · "✅ Synced: Home Assistant no changes; this phone 1 log entry added."
+ok   old-r7: main still holds Heat Pad (Last, kind, note) and the No Schedule rows
+  main's gear rows after: ["Cork Hide: Replaced 11d Ago · No Schedule [plain]","Heat Pad: Replaced 9d Ago · No Schedule [plain]","UVB Tube: Bulb Changed 11d Ago · No Schedule [plain]"]
+ok   old-r7: no page error on either phone
+
+## old-r8 (e743c5c4)
+  old phone refused Every ["","0","180"]: "⚠️ Replace Every: Enter A Whole Number From 1 To 3,650"
+  old phone refused Every ["","","180"]: "⚠️ Cork Hide Every Must Be 1 To 3,650"
+  old phone: Add An Animal with gear Every ["60","90","180"]: "✅ Added Gus" · stored gear [{"name":"Cork Hide","every":60,"last":"2026-12-10"},{"name":"Heat Mat","every":90,"last":"2026-12-10"},{"name":"UVB Tube","every":180,"last":"2026-12-10"}]
+  old phone: ✓ Heat Mat on Dec 12: "✅ Logged: Gus Heat Mat Replaced"
+  stored (with the card / chat's kind and note): [{"name":"Cork Hide","every":60,"last":"2026-12-10","note":"cork round"},{"name":"Heat Mat","every":90,"last":"2026-12-10","kind":"heat","note":"Herpstat"},{"name":"UVB Tube","every":180,"last":"2026-12-10","kind":"uvb"}]
+ok   old-r8: main starts with no page error
+ok   old-r8: main rewrites nothing at start
+  main's gear rows: ["Cork Hide: Due In 49d · Replaced 11d Ago · Every 60 Days [plain]","Heat Mat: Due In 81d · Replaced 9d Ago · Every 90 Days [plain]","UVB Tube: Due In 169d · Bulb Changed 11d Ago · Every 180 Days [plain]"]
+  card's gear rows: ["Cork Hide: Due In 49d · Replaced 11d Ago · Every 60 Days [plain]","Heat Mat: Due In 81d · Replaced 9d Ago · Every 90 Days [plain]","UVB Tube: Due In 169d · Bulb Changed 11d Ago · Every 180 Days [plain]"]
+ok   old-r8: app and card list the same gear rows
+ok   old-r8: Edit Animal → Save with no change writes nothing ("No Changes")
+ok   old-r8: rename Cork Hide → Cork Hide XL changes only its name ("✅ Saved Gus"; page: Cork Hide XL: Due In 49d · Replaced 11d Ago · Every 60 Days [plain])
+ok   old-r8: rename Heat Mat → Heat Pad changes only its name ("✅ Saved Gus"; page: Heat Pad: Due In 81d · Replaced 9d Ago · Every 90 Days [plain])
+ok   old-r8: the renamed Heat Pad keeps its Dec 12 ✓ as Last ("2026-12-12")
+ok   old-r8: rename UVB Tube → UVB T5 changes only its name ("✅ Saved Gus"; page: UVB T5: Due In 169d · Bulb Changed 11d Ago · Every 180 Days [plain])
+ok   old-r8: the UVB Tube's Every cleared saves as No Schedule ("✅ Saved Gus"; stored {"name":"UVB Tube","every":0,"last":"2026-12-10","kind":"uvb"})
+ok   old-r8: card (stand-in scripts) rename Heat Mat → Heat Pad changes only its name ("✅ Saved Gus")
+ok   old-r8: card (stand-in scripts) rename Cork Hide → Cork Hide XL changes only its name ("✅ Saved Gus")
+ok   old-r8: card (script copy) rename Heat Mat → Heat Pad changes only its name ("✅ Saved Gus")
+ok   old-r8: card (script copy) rename Cork Hide → Cork Hide XL changes only its name ("✅ Saved Gus")
+  old phone refused Every ["","0","180"]: "⚠️ Replace Every: Enter A Whole Number From 1 To 3,650"
+  old phone refused Every ["","","180"]: "⚠️ Cork Hide Every Must Be 1 To 3,650"
+  main: rename Heat Mat → Heat Pad and clear UVB Tube's Every: "✅ Saved Gus" · [{"name":"Cork Hide","every":60,"last":"2026-12-10","note":"cork round"},{"name":"Heat Pad","every":90,"last":"2026-12-12","kind":"heat","note":"Herpstat"},{"name":"UVB Tube","every":0,"last":"2026-12-10","kind":"uvb"}]
+  ⇄ main Sync Now: done · "✅ Synced: Home Assistant 1 animal changed; this phone no changes."
+  ⇄ old Sync Now: review · "✅ Synced: Home Assistant no changes; this phone 1 animal changed."
+ok   old-r8: the old phone holds main's gear as main wrote it
+  old phone's gear rows: ["Cork Hide: Due In 49d · Replaced 11d Ago · Every 60 Days [plain]","Heat Pad: Due In 81d · Replaced 9d Ago · Every 90 Days [plain]","UVB Tube: Replaced 11d Ago · No Schedule [plain]"]
+  old: Edit Animal, no change: "No Changes"
+  old: fed Gus: "✅ Logged: Gus Fed"
+  ⇄ old Sync Now: done · "✅ Synced: Home Assistant 1 log entry added; this phone no changes."
+ok   old-r8: Home Assistant still holds main's gear after the old phone's edits
+  ⇄ main Sync Now: review · "✅ Synced: Home Assistant no changes; this phone 1 log entry added."
+ok   old-r8: main still holds Heat Pad (Last, kind, note) and the No Schedule rows
+  main's gear rows after: ["Cork Hide: Due In 49d · Replaced 11d Ago · Every 60 Days [plain]","Heat Pad: Due In 81d · Replaced 9d Ago · Every 90 Days [plain]","UVB Tube: Bulb Changed 11d Ago · No Schedule [plain]"]
+ok   old-r8: no page error on either phone
+
+## old-r9 (558c103f)
+  old phone: Add An Animal with gear Every ["","0","180"]: "✅ Added Gus" · stored gear [{"name":"Cork Hide","every":0,"last":"2026-12-10"},{"name":"Heat Mat","every":0,"last":"2026-12-10"},{"name":"UVB Tube","every":180,"last":"2026-12-10"}]
+  old phone: ✓ Heat Mat on Dec 12: "✅ Logged: Gus Heat Mat Replaced"
+  stored (with the card / chat's kind and note): [{"name":"Cork Hide","every":0,"last":"2026-12-10","note":"cork round"},{"name":"Heat Mat","every":0,"last":"2026-12-10","kind":"heat","note":"Herpstat"},{"name":"UVB Tube","every":180,"last":"2026-12-10","kind":"uvb"}]
+ok   old-r9: main starts with no page error
+ok   old-r9: main rewrites nothing at start
+  main's gear rows: ["Cork Hide: Replaced 11d Ago · No Schedule [plain]","Heat Mat: Replaced 9d Ago · No Schedule [plain]","UVB Tube: Due In 169d · Bulb Changed 11d Ago · Every 180 Days [plain]"]
+  card's gear rows: ["Cork Hide: Replaced 11d Ago · No Schedule [plain]","Heat Mat: Replaced 9d Ago · No Schedule [plain]","UVB Tube: Due In 169d · Bulb Changed 11d Ago · Every 180 Days [plain]"]
+ok   old-r9: main shows Cork Hide and Heat Mat as No Schedule
+ok   old-r9: the card shows Cork Hide and Heat Mat as No Schedule
+ok   old-r9: app and card give the same gear rows word for word
+ok   old-r9: app and card list the same gear rows
+ok   old-r9: Edit Animal → Save with no change writes nothing ("No Changes")
+ok   old-r9: rename Cork Hide → Cork Hide XL changes only its name ("✅ Saved Gus"; page: Cork Hide XL: Replaced 11d Ago · No Schedule [plain])
+ok   old-r9: rename Heat Mat → Heat Pad changes only its name ("✅ Saved Gus"; page: Heat Pad: Replaced 9d Ago · No Schedule [plain])
+ok   old-r9: the renamed Heat Pad keeps its Dec 12 ✓ as Last ("2026-12-12")
+ok   old-r9: rename UVB Tube → UVB T5 changes only its name ("✅ Saved Gus"; page: UVB T5: Due In 169d · Bulb Changed 11d Ago · Every 180 Days [plain])
+ok   old-r9: the UVB Tube's Every cleared saves as No Schedule ("✅ Saved Gus"; stored {"name":"UVB Tube","every":0,"last":"2026-12-10","kind":"uvb"})
+ok   old-r9: card (stand-in scripts) rename Heat Mat → Heat Pad changes only its name ("✅ Saved Gus")
+ok   old-r9: card (stand-in scripts) rename Cork Hide → Cork Hide XL changes only its name ("✅ Saved Gus")
+ok   old-r9: card (script copy) rename Heat Mat → Heat Pad changes only its name ("✅ Saved Gus")
+ok   old-r9: card (script copy) rename Cork Hide → Cork Hide XL changes only its name ("✅ Saved Gus")
+  main: rename Heat Mat → Heat Pad and clear UVB Tube's Every: "✅ Saved Gus" · [{"name":"Cork Hide","every":0,"last":"2026-12-10","note":"cork round"},{"name":"Heat Pad","every":0,"last":"2026-12-12","kind":"heat","note":"Herpstat"},{"name":"UVB Tube","every":0,"last":"2026-12-10","kind":"uvb"}]
+  ⇄ main Sync Now: done · "✅ Synced: Home Assistant 1 animal changed; this phone no changes."
+  ⇄ old Sync Now: review · "✅ Synced: Home Assistant no changes; this phone 1 animal changed."
+ok   old-r9: the old phone holds main's gear as main wrote it
+  old phone's gear rows: ["Cork Hide: Replaced 11d Ago · No Schedule [plain]","Heat Pad: Replaced 9d Ago · No Schedule [plain]","UVB Tube: Bulb Changed 11d Ago · No Schedule [plain]"]
+  old: Edit Animal, no change: "No Changes"
+  old: fed Gus: "✅ Logged: Gus Fed"
+  ⇄ old Sync Now: done · "✅ Synced: Home Assistant 1 log entry added; this phone no changes."
+ok   old-r9: Home Assistant still holds main's gear after the old phone's edits
+  ⇄ main Sync Now: review · "✅ Synced: Home Assistant no changes; this phone 1 log entry added."
+ok   old-r9: main still holds Heat Pad (Last, kind, note) and the No Schedule rows
+  main's gear rows after: ["Cork Hide: Replaced 11d Ago · No Schedule [plain]","Heat Pad: Replaced 9d Ago · No Schedule [plain]","UVB Tube: Bulb Changed 11d Ago · No Schedule [plain]"]
+ok   old-r9: no page error on either phone
+
+## old-r10 (2dc9f773)
+  old phone: Add An Animal with gear Every ["","0","180"]: "✅ Added Gus" · stored gear [{"name":"Cork Hide","every":0,"last":"2026-12-10"},{"name":"Heat Mat","every":0,"last":"2026-12-10"},{"name":"UVB Tube","every":180,"last":"2026-12-10"}]
+  old phone: ✓ Heat Mat on Dec 12: "✅ Logged: Gus Heat Mat Replaced"
+  stored (with the card / chat's kind and note): [{"name":"Cork Hide","every":0,"last":"2026-12-10","note":"cork round"},{"name":"Heat Mat","every":0,"last":"2026-12-10","kind":"heat","note":"Herpstat"},{"name":"UVB Tube","every":180,"last":"2026-12-10","kind":"uvb"}]
+ok   old-r10: main starts with no page error
+ok   old-r10: main rewrites nothing at start
+  main's gear rows: ["Cork Hide: Replaced 11d Ago · No Schedule [plain]","Heat Mat: Replaced 9d Ago · No Schedule [plain]","UVB Tube: Due In 169d · Bulb Changed 11d Ago · Every 180 Days [plain]"]
+  card's gear rows: ["Cork Hide: Replaced 11d Ago · No Schedule [plain]","Heat Mat: Replaced 9d Ago · No Schedule [plain]","UVB Tube: Due In 169d · Bulb Changed 11d Ago · Every 180 Days [plain]"]
+ok   old-r10: main shows Cork Hide and Heat Mat as No Schedule
+ok   old-r10: the card shows Cork Hide and Heat Mat as No Schedule
+ok   old-r10: app and card give the same gear rows word for word
+ok   old-r10: app and card list the same gear rows
+ok   old-r10: Edit Animal → Save with no change writes nothing ("No Changes")
+ok   old-r10: rename Cork Hide → Cork Hide XL changes only its name ("✅ Saved Gus"; page: Cork Hide XL: Replaced 11d Ago · No Schedule [plain])
+ok   old-r10: rename Heat Mat → Heat Pad changes only its name ("✅ Saved Gus"; page: Heat Pad: Replaced 9d Ago · No Schedule [plain])
+ok   old-r10: the renamed Heat Pad keeps its Dec 12 ✓ as Last ("2026-12-12")
+ok   old-r10: rename UVB Tube → UVB T5 changes only its name ("✅ Saved Gus"; page: UVB T5: Due In 169d · Bulb Changed 11d Ago · Every 180 Days [plain])
+ok   old-r10: the UVB Tube's Every cleared saves as No Schedule ("✅ Saved Gus"; stored {"name":"UVB Tube","every":0,"last":"2026-12-10","kind":"uvb"})
+ok   old-r10: card (stand-in scripts) rename Heat Mat → Heat Pad changes only its name ("✅ Saved Gus")
+ok   old-r10: card (stand-in scripts) rename Cork Hide → Cork Hide XL changes only its name ("✅ Saved Gus")
+ok   old-r10: card (script copy) rename Heat Mat → Heat Pad changes only its name ("✅ Saved Gus")
+ok   old-r10: card (script copy) rename Cork Hide → Cork Hide XL changes only its name ("✅ Saved Gus")
+  main: rename Heat Mat → Heat Pad and clear UVB Tube's Every: "✅ Saved Gus" · [{"name":"Cork Hide","every":0,"last":"2026-12-10","note":"cork round"},{"name":"Heat Pad","every":0,"last":"2026-12-12","kind":"heat","note":"Herpstat"},{"name":"UVB Tube","every":0,"last":"2026-12-10","kind":"uvb"}]
+  ⇄ main Sync Now: done · "✅ Synced: Home Assistant 1 animal changed; this phone no changes."
+  ⇄ old Sync Now: review · "✅ Synced: Home Assistant no changes; this phone 1 animal changed."
+ok   old-r10: the old phone holds main's gear as main wrote it
+  old phone's gear rows: ["Cork Hide: Replaced 11d Ago · No Schedule [plain]","Heat Pad: Replaced 9d Ago · No Schedule [plain]","UVB Tube: Bulb Changed 11d Ago · No Schedule [plain]"]
+  old: Edit Animal, no change: "No Changes"
+  old: fed Gus: "✅ Logged: Gus Fed"
+  ⇄ old Sync Now: done · "✅ Synced: Home Assistant 1 log entry added; this phone no changes."
+ok   old-r10: Home Assistant still holds main's gear after the old phone's edits
+  ⇄ main Sync Now: review · "✅ Synced: Home Assistant no changes; this phone 1 log entry added."
+ok   old-r10: main still holds Heat Pad (Last, kind, note) and the No Schedule rows
+  main's gear rows after: ["Cork Hide: Replaced 11d Ago · No Schedule [plain]","Heat Pad: Replaced 9d Ago · No Schedule [plain]","UVB Tube: Bulb Changed 11d Ago · No Schedule [plain]"]
+ok   old-r10: no page error on either phone
+
+## old-fix (f0e16d0a)
+  old phone: Add An Animal with gear Every ["","0","180"]: "✅ Added Gus" · stored gear [{"name":"Cork Hide","every":0,"last":"2026-12-10"},{"name":"Heat Mat","every":0,"last":"2026-12-10"},{"name":"UVB Tube","every":180,"last":"2026-12-10"}]
+  old phone: ✓ Heat Mat on Dec 12: "✅ Logged: Gus Heat Mat Replaced"
+  stored (with the card / chat's kind and note): [{"name":"Cork Hide","every":0,"last":"2026-12-10","note":"cork round"},{"name":"Heat Mat","every":0,"last":"2026-12-10","kind":"heat","note":"Herpstat"},{"name":"UVB Tube","every":180,"last":"2026-12-10","kind":"uvb"}]
+ok   old-fix: main starts with no page error
+ok   old-fix: main rewrites nothing at start
+  main's gear rows: ["Cork Hide: Replaced 11d Ago · No Schedule [plain]","Heat Mat: Replaced 9d Ago · No Schedule [plain]","UVB Tube: Due In 169d · Bulb Changed 11d Ago · Every 180 Days [plain]"]
+  card's gear rows: ["Cork Hide: Replaced 11d Ago · No Schedule [plain]","Heat Mat: Replaced 9d Ago · No Schedule [plain]","UVB Tube: Due In 169d · Bulb Changed 11d Ago · Every 180 Days [plain]"]
+ok   old-fix: main shows Cork Hide and Heat Mat as No Schedule
+ok   old-fix: the card shows Cork Hide and Heat Mat as No Schedule
+ok   old-fix: app and card give the same gear rows word for word
+ok   old-fix: app and card list the same gear rows
+ok   old-fix: Edit Animal → Save with no change writes nothing ("No Changes")
+ok   old-fix: rename Cork Hide → Cork Hide XL changes only its name ("✅ Saved Gus"; page: Cork Hide XL: Replaced 11d Ago · No Schedule [plain])
+ok   old-fix: rename Heat Mat → Heat Pad changes only its name ("✅ Saved Gus"; page: Heat Pad: Replaced 9d Ago · No Schedule [plain])
+ok   old-fix: the renamed Heat Pad keeps its Dec 12 ✓ as Last ("2026-12-12")
+ok   old-fix: rename UVB Tube → UVB T5 changes only its name ("✅ Saved Gus"; page: UVB T5: Due In 169d · Bulb Changed 11d Ago · Every 180 Days [plain])
+ok   old-fix: the UVB Tube's Every cleared saves as No Schedule ("✅ Saved Gus"; stored {"name":"UVB Tube","every":0,"last":"2026-12-10","kind":"uvb"})
+ok   old-fix: card (stand-in scripts) rename Heat Mat → Heat Pad changes only its name ("✅ Saved Gus")
+ok   old-fix: card (stand-in scripts) rename Cork Hide → Cork Hide XL changes only its name ("✅ Saved Gus")
+ok   old-fix: card (script copy) rename Heat Mat → Heat Pad changes only its name ("✅ Saved Gus")
+ok   old-fix: card (script copy) rename Cork Hide → Cork Hide XL changes only its name ("✅ Saved Gus")
+  main: rename Heat Mat → Heat Pad and clear UVB Tube's Every: "✅ Saved Gus" · [{"name":"Cork Hide","every":0,"last":"2026-12-10","note":"cork round"},{"name":"Heat Pad","every":0,"last":"2026-12-12","kind":"heat","note":"Herpstat"},{"name":"UVB Tube","every":0,"last":"2026-12-10","kind":"uvb"}]
+  ⇄ main Sync Now: done · "✅ Synced: Home Assistant 1 animal changed; this phone no changes."
+  ⇄ old Sync Now: review · "✅ Synced: Home Assistant no changes; this phone 1 animal changed."
+ok   old-fix: the old phone holds main's gear as main wrote it
+  old phone's gear rows: ["Cork Hide: Replaced 11d Ago · No Schedule [plain]","Heat Pad: Replaced 9d Ago · No Schedule [plain]","UVB Tube: Bulb Changed 11d Ago · No Schedule [plain]"]
+  old: Edit Animal, no change: "No Changes"
+  old: fed Gus: "✅ Logged: Gus Fed"
+  ⇄ old Sync Now: done · "✅ Synced: Home Assistant 1 log entry added; this phone no changes."
+ok   old-fix: Home Assistant still holds main's gear after the old phone's edits
+  ⇄ main Sync Now: review · "✅ Synced: Home Assistant no changes; this phone 1 log entry added."
+ok   old-fix: main still holds Heat Pad (Last, kind, note) and the No Schedule rows
+  main's gear rows after: ["Cork Hide: Replaced 11d Ago · No Schedule [plain]","Heat Pad: Replaced 9d Ago · No Schedule [plain]","UVB Tube: Bulb Changed 11d Ago · No Schedule [plain]"]
+ok   old-fix: no page error on either phone
+
+FAILS:
+old-room: Home Assistant still holds main's gear after the old phone's edits
+old-room: main still holds Heat Pad (Last, kind, note) and the No Schedule rows
+old-27: Home Assistant still holds main's gear after the old phone's edits
+old-27: main still holds Heat Pad (Last, kind, note) and the No Schedule rows

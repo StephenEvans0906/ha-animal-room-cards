@@ -1,0 +1,4 @@
+siphon     main     aria-dialog-name: div[aria-labelledby="tiptitle"]  <div class="sheet k-sheet" role="dialog" aria-modal="true" aria-labelledby="tiptitle" aria-describedby="tiptext">
+siphon     main     button-name: #update  <button id="update" class="hidden"></button>
+corkbark   main     button-name: #toastgo  <button id="toastgo" type="button" class="hidden"></button>
+leaflitter main     aria-dialog-name: #appsheet  <div id="appsheet" class="hidden" role="dialog" aria-modal="true" aria-labelledby="sheett">

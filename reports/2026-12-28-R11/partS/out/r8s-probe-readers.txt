@@ -1,0 +1,11 @@
+readNum count "1e3" {"err":"⚠️ Count Must Be A Whole Number"} price {"err":"⚠️ Price Must Be A Number"}
+readNum count "1E3" {"err":"⚠️ Count Must Be A Whole Number"} price {"err":"⚠️ Price Must Be A Number"}
+readNum count "2.5e1" {"err":"⚠️ Count Must Be A Whole Number"} price {"err":"⚠️ Price Must Be A Number"}
+readNum count "1,5" {"err":"⚠️ Use A Period For Decimals (3.5)"} price {"err":"⚠️ Use A Period For Decimals (3.5)"}
+readNum count "½" {"err":"⚠️ Count Must Be A Whole Number"} price {"err":"⚠️ Price Must Be A Number"}
+rawTankGal size "1,5 gal" null
+rawTankGal size "999999 gal" 999999
+rawTankGal size "40g Breeder" 40
+rawTankGal size "1e3 gal" null
+rawTankGal size "0 gal" null
+count,pct,days,days1,money,amount,value,pos,count1,big null

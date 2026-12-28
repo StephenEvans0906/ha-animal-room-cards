@@ -1,0 +1,4 @@
+ok - iPhone: 13 messages, none names Google Play, Play Store or Android
+ok - Android: the Google Play words are unchanged
+ok - Manage Subscription: Apple's page on iPhone, Google Play's on Android
+test3530: all passed

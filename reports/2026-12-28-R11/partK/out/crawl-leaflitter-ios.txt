@@ -1,0 +1,12 @@
+Error: Not implemented: window.open
+    at module.exports (/root/w/repo/node_modules/jsdom/lib/jsdom/browser/not-implemented.js:9:17)
+    at /root/w/repo/node_modules/jsdom/lib/jsdom/browser/Window.js:962:7
+    at eval (eval at leaflitter (/root/w/r11K/repro/boot.js:87:38), <anonymous>:663:41)
+    at HTMLButtonElement.eval (eval at leaflitter (/root/w/r11K/repro/boot.js:87:38), <anonymous>:663:75)
+    at HTMLButtonElement.callTheUserObjectsOperation (/root/w/repo/node_modules/jsdom/lib/jsdom/living/generated/EventListener.js:26:30)
+    at innerInvokeEventListeners (/root/w/repo/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:350:25)
+    at invokeEventListeners (/root/w/repo/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:286:3)
+    at HTMLButtonElementImpl._dispatch (/root/w/repo/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:233:9)
+    at fireAnEvent (/root/w/repo/node_modules/jsdom/lib/jsdom/living/helpers/events.js:18:36)
+    at HTMLButtonElementImpl.click (/root/w/repo/node_modules/jsdom/lib/jsdom/living/nodes/HTMLElement-impl.js:85:5) undefined
+leaflitter 35 screens 146562ms 0 errors

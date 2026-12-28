@@ -1,0 +1,9 @@
+siphon     document                       APPKIT.mounted=true kit <style>=1 kit parts=150 has .k-nav 
+siphon     <fish-room-card> shadow root   APPKIT.mounted=true kit <style>=0 kit parts=61  → UNSTYLED on the fallback path: k-bar k-title k-hbtn k-stats k-stat k-stat-n k-stat-l k-chips k-chip k-chip-n k-listhead k-sect k-view k-rows … (25 kinds)
+siphon     after one more redraw: kit <style> in the shadow root = 0
+leaflitter document                       APPKIT.mounted=true kit <style>=1 kit parts=5  
+leaflitter <isopod-room-card> shadow root APPKIT.mounted=true kit <style>=0 kit parts=98 has .k-nav → UNSTYLED on the fallback path: k-bar k-bar-logo k-title k-vh k-hbtn k-sect k-emo k-btn k-stats k-stat k-stat-n k-stat-l k-row k-bi … (34 kinds)
+leaflitter after one more redraw: kit <style> in the shadow root = 0
+corkbark   document                       APPKIT.mounted=true kit <style>=1 kit parts=104 has .k-nav 
+
+2 root(s) draw kit parts with no kit CSS on the fallback path (iOS 16.0-16.3)

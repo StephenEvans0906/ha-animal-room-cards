@@ -1,0 +1,13 @@
+# Siphon app: one box changed inside an odd row
+Odd Button · gear row 1 (act 'Polished'): Every 30 → 21: "✅ Saved Odd Button"
+   equipmentList: [{"name":"Canister","kind":"canister","every":30,"act":"Polished"},{"name":"CO2","kind":"co2","every":30,"act":"Checked","act2":"Polished"}] → [{"name":"Canister","kind":"canister","every":21,"act":"Polished"},{"name":"CO2","kind":"co2","every":30,"act":"Checked","act2":"Polished"}]
+Odd Dates · gear row 2 (added '12/01/2026'): Every 7 → 10: "✅ Saved Odd Dates"
+   equipmentList: [{"name":"Canister","kind":"canister","every":30,"added":"abc"},{"name":"HOB","kind":"hob","every":7,"added":"12/01/2026"}] → [{"name":"Canister","kind":"canister","every":30,"added":"abc"},{"name":"HOB","kind":"hob","every":10,"added":"12/01/2026"}]
+Gear Every Words · gear row 2 (every 'abc'): Name Sponge → Sponge Filter: "✅ Saved Gear Every Words"
+   equipmentList: [{"name":"Canister","kind":"canister","every":"2 weeks","added":"12/01/2026"},{"name":"Sponge","kind":"sponge","every":"abc"}] → [{"name":"Canister","kind":"canister","every":"2 weeks","added":"12/01/2026"},{"name":"Sponge Filter","kind":"sponge","every":"abc"}]
+Odd Doses · dose row 1 (amount '2 mL'): Every 7 → 3: "✅ Saved Odd Doses"
+   doses: [{"what":"Prime","amount":"2 mL","unit":"mL","every":7},{"what":"Excel","amount":1,"unit":"mL","every":"weekly"}] → [{"what":"Prime","amount":"2 mL","unit":"mL","every":3},{"what":"Excel","amount":1,"unit":"mL","every":"weekly"}]
+Odd Ranges · range row 1 ('ph2', lo '6,5', hi 'abc'): Max → 8: "✅ Saved Odd Ranges"
+   waterParams: [{"k":"ph2","name":"pH Probe","lo":"6,5","hi":"abc"},{"k":"ph","lo":6.5,"hi":7.5}] → [{"k":"ph2","name":"pH Probe","lo":"6,5","hi":8},{"k":"ph","lo":6.5,"hi":7.5}]
+Quarantine Words · Quarantine Days '14 days' → 21: "✅ Saved Quarantine Words"
+   qDays: "14 days" → 21

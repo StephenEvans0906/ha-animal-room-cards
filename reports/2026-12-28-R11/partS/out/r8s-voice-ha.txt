@@ -1,0 +1,45 @@
+## fish_log
+topoff extra.gal 500 into a 20 gal tank → REFUSED "Top Off Can't Be More Than Black Rose Holds (20 gal)"
+topoff extra.in 40 into a 16 in tall tank → REFUSED "Top Off Can't Be More Than Black Rose Is Tall (16 in)"
+wc pct 30 with extra.gal 50 (more than the tank) → REFUSED "Water Change Can't Be More Than Black Rose Holds (20 gal)"
+date in the future 2027-03-01 → REFUSED "⚠️ That Date Is In The Future"
+dose unit 🐟 → REFUSED "Unit Must Be A Word (Like mL Or Drops)"
+dose amount 0 → REFUSED "Amount Must Be More Than 0, Up To 1,000,000"
+feed extra.amount 0 → REFUSED "Amount Must Be More Than 0, Up To 1,000,000"
+dose with no what → REFUSED "Say Which Product"
+expense count 0 → REFUSED "Count Must Be 1 To 100,000"
+sale count 0 → REFUSED "Count Must Be 1 To 100,000"
+sale fee 50 on price 10 → OK "2026-12-20 · Black Rose · Sale · Ember Tetras · 1 · $10" | stored {"id":"br","name":"Black Rose","group":"Fish","wcDays":7,"size":"20 gal","volume":20,"dimL":24,"dimW":12,"dimH":16,"livestock":[{"name":"Ember Tetras","count":11,"base":{"rid":"r-br-embertetras","n":12,"ids":[],"own":[]}}],"equipmentList":[{"name":"Canister","
+test p_ph 7 with time ' 07:45 ' → OK "2026-12-20 · Black Rose · Test" | stored {"p_ph":7,"time":"07:45","id":"ha-1797786000000","tankId":"br","type":"test","date":"2026-12-20","sortKey":1797777900000,"ts":1797786000000,"source":"ha","updated":1797786000000,"v":1}
+test custom p_orp '1,5' → REFUSED "Use A Period For Decimals (3.5)"
+type 'xyz' → REFUSED "Type Must Be One Of: wc, topoff, test, loss, birth, filter, dose, sale, count, added, note, trim, molt, berried, expense, feed, treat, spawn, fry, health"
+what 5000 characters → OK "2026-12-20 · Black Rose · Note" | stored {"id":"ha-1797786000000","tankId":"br","type":"note","date":"2026-12-20","sortKey":1797786000000,"ts":1797786000000,"source":"ha","updated":1797786000000,"v":1,"note":"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+
+## fish_tank_update
+gear name '   ' → REFUSED "An Equipment Row Needs A Name"
+gear act 'Polished' → REFUSED "Button For Canister Must Be One Of: Cleaned, Refilled, Replaced, Changed, Bulb Changed, Checked, Serviced, Done"
+gear added 'abc' → REFUSED "Added For Canister Must Be A Date Up To Today (YYYY-MM-DD)"
+gear added 2027-06-01 (future) → REFUSED "Added For Canister Must Be A Date Up To Today (YYYY-MM-DD)"
+gear last 2027-06-01 (future) → REFUSED "Last Done For Canister Is In The Future"
+gear every '30 weeks' → OK "Updated Black Rose: equipmentList" | stored {"id":"br","name":"Black Rose","group":"Fish","wcDays":7,"size":"20 gal","volume":20,"dimL":24,"dimW":12,"dimH":16,"livestock":[{"name":"Ember Tetras","count":12}],"equipmentList":[{"name":"Canister","kind":"canister","every":"30 weeks"}],"doses":[{"what":"Pri
+gear every '9999 months' → REFUSED "Every (Days) For Canister Must Be 0 To 3,650"
+two gear rows named Canister / canister → REFUSED "\"canister\" is in the equipment list twice. Give each a different name."
+dose what '   ' → REFUSED "A Dose Row Needs A Product"
+dose unit 🐟 → REFUSED "Unit For Prime Must Be A Word (Like mL Or Drops)"
+dose amount 0 → REFUSED "Dose Amount For Prime Must Be More Than 0"
+range pH lo 8 hi 6 (Min over Max) → REFUSED "pH: Min Is Higher Than Max"
+range custom k '🐟' lo 1 → REFUSED "A Water Value Needs A Key Made Of Letters (Like ph Or c_copper)"
+livestock two rows 'Otos' and 'otos' → REFUSED "\"otos\" is in the livestock list twice. Put them on one row."
+livestock count 1.5 → REFUSED "Count For Ember Tetras Must Be A Whole Number"
+seasons junk → REFUSED "Months For wc Must Be 1 To 12"
+away dates junk → REFUSED "A Trip's From And To Must Be Dates (YYYY-MM-DD)"
+archived 'yes' → REFUSED "Archived Must Be True Or False"
+quarantine 'abc' → REFUSED "Quarantine Tank Must Be True Or False"
+name '   ' → REFUSED "Give the tank a name"
+size 'abc' → OK "Updated Black Rose: size" | stored {"id":"br","name":"Black Rose","group":"Fish","wcDays":7,"size":"abc","volume":20,"dimL":24,"dimW":12,"dimH":16,"livestock":[{"name":"Ember Tetras","count":12}],"equipmentList":[{"name":"Canister","kind":"canister","every":30}],"doses":[{"what":"Prime","amount
+feedDays 0.5 → REFUSED "Feed Every Must Be A Whole Number"
+dimL 0 → REFUSED "Length Must Be More Than 0, Up To 100,000"
+wcDays '7 days' → REFUSED "Water Change Every Must Be A Whole Number"
+testDays -1 → REFUSED "Test Every Can't Be Negative"
+notes 50000 characters → OK "Updated Black Rose: notes" | stored {"id":"br","name":"Black Rose","group":"Fish","wcDays":7,"size":"20 gal","volume":20,"dimL":24,"dimW":12,"dimH":16,"livestock":[{"name":"Ember Tetras","count":12}],"equipmentList":[{"name":"Canister","kind":"canister","every":30}],"doses":[{"what":"Prime","amo
+food '🐟' → OK "Updated Black Rose: food" | stored {"id":"br","name":"Black Rose","group":"Fish","wcDays":7,"size":"20 gal","volume":20,"dimL":24,"dimW":12,"dimH":16,"livestock":[{"name":"Ember Tetras","count":12}],"equipmentList":[{"name":"Canister","kind":"canister","every":30}],"doses":[{"what":"Prime","amo

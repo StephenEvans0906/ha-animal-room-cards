@@ -1,0 +1,10 @@
+(1) model totals (rmodel.js money.month): {"in":1250.5,"out":60,"net":1190.5}
+    Money screen: Money🧾 Purchase💵 SaleThis Month$1,250.50In$60Spent+$1,190.50NetThis Year (2026)$1,250.50In$60Spent+$1,190.50NetAll Time$1,250.50In$60Spent+$1,190.50NetTransactionsDec 12Purchase · Lamp−$20✏️✕Dec 11Purchase · Substrate−$40✏️✕Dec 10Rex · Sale · Rex Baby+$1,250.50✏️✕🦎Animals📅Today1, 1 Due📓Log💵Money☰More
+    See All Money rows: Purchase · Lamp−$20✏️✕ | Purchase · Substrate−$40✏️✕ | Rex · Sale · Rex Baby+$1,250.50✏️✕
+    Edit Entry price box for the $1,250.50 sale: "1250.5"
+(2) Photo Cards picked: no switch on this build · cards 0
+    after a restart: cards 0 · rows 0 · pref null
+(3) Search 'substrate': Log (1)Dec 11 · PurchaseSubstrate · log result button true
+    tap it → Edit Purchase · price box "40"
+    month switcher buttons: 
+errors: []

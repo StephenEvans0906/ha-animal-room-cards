@@ -1,0 +1,5 @@
+Dose "0,5" mL per 10 gal, 20 gal tank → calculator: ⚠️ Use A Period For Decimals (3.5) | Edit Tank / Log Something (readNum): ⚠️ Use A Period For Decimals (3.5)
+Dose "12,5" mL per 10 gal, 20 gal tank → calculator: ⚠️ Use A Period For Decimals (3.5) | Edit Tank / Log Something (readNum): ⚠️ Use A Period For Decimals (3.5)
+Dose "1,5" mL per 10 gal, 20 gal tank → calculator: ⚠️ Use A Period For Decimals (3.5) | Edit Tank / Log Something (readNum): ⚠️ Use A Period For Decimals (3.5)
+Dose "2.5" mL per 10 gal, 20 gal tank → calculator: rate {"amt":2.5,"unit":"mL","per":10,"perUnit":"gal"}, tank dose 5 | Edit Tank / Log Something (readNum): 2.5
+Water Volume "12,5" gal → calculator volume null | readNum: ⚠️ Use A Period For Decimals (3.5)

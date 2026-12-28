@@ -1,0 +1,213 @@
+# Fish Room card (dashboard): theme late #ef6b6b, warn #f2b84b, muted #8db0bd / (unset --w-soft)
+## Room Equipment rows (main page): 4
+ok   Fish card Room Equipment [phone] "Overdue 21d" .duebig.neg (red) → color #ef6b6b from .rgrow span.duebig.neg {var(--t-late)} [shadow <style #0>] · 17.6px (label 16px, small 12.8px) from .rgrow span.duebig {1.1em} [shadow <style #0>] · weight 700
+ok   Fish card Room Equipment [phone] "Due In 2d" .duebig.warnc (amber) → color #f2b84b from .rgrow span.duebig.warnc {var(--t-warn)} [shadow <style #0>] · 17.6px (label 16px, small 12.8px) from .rgrow span.duebig {1.1em} [shadow <style #0>] · weight 700
+ok   Fish card Room Equipment [phone] "Checked 3d Ago" .duebig (plain) → color #e2f0f4 from .rgrow span.duebig {inherit} [shadow <style #0>] · 17.6px (label 16px, small 12.8px) from .rgrow span.duebig {1.1em} [shadow <style #0>] · weight 700
+ok   Fish card Room Equipment [phone] "Due In 69d" .duebig (plain) → color #e2f0f4 from .rgrow span.duebig {inherit} [shadow <style #0>] · 17.6px (label 16px, small 12.8px) from .rgrow span.duebig {1.1em} [shadow <style #0>] · weight 700
+ok   Fish card Room Equipment [desktop] "Overdue 21d" .duebig.neg (red) → color #ef6b6b from .rgrow span.duebig.neg {var(--t-late)} [shadow <style #0>] · 17.6px (label 16px, small 12.8px) from .rgrow span.duebig {1.1em} [shadow <style #0>] · weight 700
+ok   Fish card Room Equipment [desktop] "Due In 2d" .duebig.warnc (amber) → color #f2b84b from .rgrow span.duebig.warnc {var(--t-warn)} [shadow <style #0>] · 17.6px (label 16px, small 12.8px) from .rgrow span.duebig {1.1em} [shadow <style #0>] · weight 700
+ok   Fish card Room Equipment [desktop] "Checked 3d Ago" .duebig (plain) → color #e2f0f4 from .rgrow span.duebig {inherit} [shadow <style #0>] · 17.6px (label 16px, small 12.8px) from .rgrow span.duebig {1.1em} [shadow <style #0>] · weight 700
+ok   Fish card Room Equipment [desktop] "Due In 69d" .duebig (plain) → color #e2f0f4 from .rgrow span.duebig {inherit} [shadow <style #0>] · 17.6px (label 16px, small 12.8px) from .rgrow span.duebig {1.1em} [shadow <style #0>] · weight 700
+  rules matching Room Equipment "Overdue 21d":
+   color: var(--error-color, #db4437)  ←  .neg  (0,1,0) shadow <style #0> @ cards/shared.js:2113
+   color: var(--t-late)  ←  .neg  (0,1,0) shadow <style #0> @ cards/animal-room-cards.js:7741
+   color: inherit  ←  .rgrow span.duebig  (0,2,1) shadow <style #0> @ cards/animal-room-cards.js:7699
+   color: var(--t-late)  ←  .rgrow span.duebig.neg  (0,3,1) shadow <style #0> @ cards/animal-room-cards.js:7699
+   font-size: 1.1em  ←  .rgrow span.duebig  (0,2,1) shadow <style #0> @ cards/animal-room-cards.js:7699
+   font-weight: 700  ←  .rgrow span.duebig  (0,2,1) shadow <style #0> @ cards/animal-room-cards.js:7699
+## tank popup Equipment + Regular Doses: 6
+ok   Fish card tank popup [phone] "Due Today" .duebig.warnc (amber) → color #f2b84b from .kv span.duebig.warnc {var(--t-warn)} [shadow <style #0>] · 16.37px (label 14.88px, small 11.9px) from .kv span.duebig {1.1em} [shadow <style #0>] · weight 700
+ok   Fish card tank popup [phone] "Never Logged" .duebig (plain) → color #e2f0f4 from .kv span.duebig {inherit} [shadow <style #0>] · 16.37px (label 14.88px, small 11.9px) from .kv span.duebig {1.1em} [shadow <style #0>] · weight 700
+ok   Fish card tank popup [phone] "Due In 34d" .duebig (plain) → color #e2f0f4 from .kv span.duebig {inherit} [shadow <style #0>] · 16.37px (label 14.88px, small 11.9px) from .kv span.duebig {1.1em} [shadow <style #0>] · weight 700
+ok   Fish card tank popup [phone] "Due In 2d" .duebig.warnc (amber) → color #f2b84b from .kv span.duebig.warnc {var(--t-warn)} [shadow <style #0>] · 16.37px (label 14.88px, small 11.9px) from .kv span.duebig {1.1em} [shadow <style #0>] · weight 700
+ok   Fish card tank popup [phone] "Overdue 11d" .duebig.neg (red) → color #ef6b6b from .kv span.duebig.neg {var(--t-late)} [shadow <style #0>] · 16.37px (label 14.88px, small 11.9px) from .kv span.duebig {1.1em} [shadow <style #0>] · weight 700
+ok   Fish card tank popup [phone] "Checked 3d Ago" .duebig (plain) → color #e2f0f4 from .kv span.duebig {inherit} [shadow <style #0>] · 16.37px (label 14.88px, small 11.9px) from .kv span.duebig {1.1em} [shadow <style #0>] · weight 700
+ok   Fish card tank popup [desktop] "Due Today" .duebig.warnc (amber) → color #f2b84b from .kv span.duebig.warnc {var(--t-warn)} [shadow <style #0>] · 16.37px (label 14.88px, small 11.9px) from .kv span.duebig {1.1em} [shadow <style #0>] · weight 700
+ok   Fish card tank popup [desktop] "Never Logged" .duebig (plain) → color #e2f0f4 from .kv span.duebig {inherit} [shadow <style #0>] · 16.37px (label 14.88px, small 11.9px) from .kv span.duebig {1.1em} [shadow <style #0>] · weight 700
+ok   Fish card tank popup [desktop] "Due In 34d" .duebig (plain) → color #e2f0f4 from .kv span.duebig {inherit} [shadow <style #0>] · 16.37px (label 14.88px, small 11.9px) from .kv span.duebig {1.1em} [shadow <style #0>] · weight 700
+ok   Fish card tank popup [desktop] "Due In 2d" .duebig.warnc (amber) → color #f2b84b from .kv span.duebig.warnc {var(--t-warn)} [shadow <style #0>] · 16.37px (label 14.88px, small 11.9px) from .kv span.duebig {1.1em} [shadow <style #0>] · weight 700
+ok   Fish card tank popup [desktop] "Overdue 11d" .duebig.neg (red) → color #ef6b6b from .kv span.duebig.neg {var(--t-late)} [shadow <style #0>] · 16.37px (label 14.88px, small 11.9px) from .kv span.duebig {1.1em} [shadow <style #0>] · weight 700
+ok   Fish card tank popup [desktop] "Checked 3d Ago" .duebig (plain) → color #e2f0f4 from .kv span.duebig {inherit} [shadow <style #0>] · 16.37px (label 14.88px, small 11.9px) from .kv span.duebig {1.1em} [shadow <style #0>] · weight 700
+  rules matching tank popup "Overdue 11d":
+   color: var(--error-color, #db4437)  ←  .neg  (0,1,0) shadow <style #0> @ cards/shared.js:2113
+   color: var(--t-late)  ←  .neg  (0,1,0) shadow <style #0> @ cards/animal-room-cards.js:7741
+   color: var(--t-soft)  ←  .kv span:first-child  (0,2,1) shadow <style #0> @ cards/animal-room-cards.js:7697
+   color: inherit  ←  .kv span.duebig  (0,2,1) shadow <style #0> @ cards/animal-room-cards.js:7699
+   color: var(--t-late)  ←  .kv span.duebig.neg  (0,3,1) shadow <style #0> @ cards/animal-room-cards.js:7699
+   font-size: 1.1em  ←  .kv span.duebig  (0,2,1) shadow <style #0> @ cards/animal-room-cards.js:7699
+   font-weight: 700  ←  .kv span.duebig  (0,2,1) shadow <style #0> @ cards/animal-room-cards.js:7699
+
+# Fish Room card (dashboard) with page settings accent + compact density: theme late #ef6b6b, warn #f2b84b, muted #8db0bd / (unset --w-soft)
+## Room Equipment rows (main page): 4
+ok   Fish card Room Equipment [phone] "Overdue 21d" .duebig.neg (red) → color #ef6b6b from .rgrow span.duebig.neg {var(--t-late)} [shadow <style #0>] · 17.6px (label 16px, small 12.8px) from .rgrow span.duebig {1.1em} [shadow <style #0>] · weight 700
+ok   Fish card Room Equipment [phone] "Due In 2d" .duebig.warnc (amber) → color #f2b84b from .rgrow span.duebig.warnc {var(--t-warn)} [shadow <style #0>] · 17.6px (label 16px, small 12.8px) from .rgrow span.duebig {1.1em} [shadow <style #0>] · weight 700
+ok   Fish card Room Equipment [phone] "Checked 3d Ago" .duebig (plain) → color #e2f0f4 from .rgrow span.duebig {inherit} [shadow <style #0>] · 17.6px (label 16px, small 12.8px) from .rgrow span.duebig {1.1em} [shadow <style #0>] · weight 700
+ok   Fish card Room Equipment [phone] "Due In 69d" .duebig (plain) → color #e2f0f4 from .rgrow span.duebig {inherit} [shadow <style #0>] · 17.6px (label 16px, small 12.8px) from .rgrow span.duebig {1.1em} [shadow <style #0>] · weight 700
+ok   Fish card Room Equipment [desktop] "Overdue 21d" .duebig.neg (red) → color #ef6b6b from .rgrow span.duebig.neg {var(--t-late)} [shadow <style #0>] · 17.6px (label 16px, small 12.8px) from .rgrow span.duebig {1.1em} [shadow <style #0>] · weight 700
+ok   Fish card Room Equipment [desktop] "Due In 2d" .duebig.warnc (amber) → color #f2b84b from .rgrow span.duebig.warnc {var(--t-warn)} [shadow <style #0>] · 17.6px (label 16px, small 12.8px) from .rgrow span.duebig {1.1em} [shadow <style #0>] · weight 700
+ok   Fish card Room Equipment [desktop] "Checked 3d Ago" .duebig (plain) → color #e2f0f4 from .rgrow span.duebig {inherit} [shadow <style #0>] · 17.6px (label 16px, small 12.8px) from .rgrow span.duebig {1.1em} [shadow <style #0>] · weight 700
+ok   Fish card Room Equipment [desktop] "Due In 69d" .duebig (plain) → color #e2f0f4 from .rgrow span.duebig {inherit} [shadow <style #0>] · 17.6px (label 16px, small 12.8px) from .rgrow span.duebig {1.1em} [shadow <style #0>] · weight 700
+## tank popup Equipment + Regular Doses: 6
+ok   Fish card tank popup [phone] "Due Today" .duebig.warnc (amber) → color #f2b84b from .kv span.duebig.warnc {var(--t-warn)} [shadow <style #0>] · 16.37px (label 14.88px, small 11.9px) from .kv span.duebig {1.1em} [shadow <style #0>] · weight 700
+ok   Fish card tank popup [phone] "Never Logged" .duebig (plain) → color #e2f0f4 from .kv span.duebig {inherit} [shadow <style #0>] · 16.37px (label 14.88px, small 11.9px) from .kv span.duebig {1.1em} [shadow <style #0>] · weight 700
+ok   Fish card tank popup [phone] "Due In 34d" .duebig (plain) → color #e2f0f4 from .kv span.duebig {inherit} [shadow <style #0>] · 16.37px (label 14.88px, small 11.9px) from .kv span.duebig {1.1em} [shadow <style #0>] · weight 700
+ok   Fish card tank popup [phone] "Due In 2d" .duebig.warnc (amber) → color #f2b84b from .kv span.duebig.warnc {var(--t-warn)} [shadow <style #0>] · 16.37px (label 14.88px, small 11.9px) from .kv span.duebig {1.1em} [shadow <style #0>] · weight 700
+ok   Fish card tank popup [phone] "Overdue 11d" .duebig.neg (red) → color #ef6b6b from .kv span.duebig.neg {var(--t-late)} [shadow <style #0>] · 16.37px (label 14.88px, small 11.9px) from .kv span.duebig {1.1em} [shadow <style #0>] · weight 700
+ok   Fish card tank popup [phone] "Checked 3d Ago" .duebig (plain) → color #e2f0f4 from .kv span.duebig {inherit} [shadow <style #0>] · 16.37px (label 14.88px, small 11.9px) from .kv span.duebig {1.1em} [shadow <style #0>] · weight 700
+ok   Fish card tank popup [desktop] "Due Today" .duebig.warnc (amber) → color #f2b84b from .kv span.duebig.warnc {var(--t-warn)} [shadow <style #0>] · 16.37px (label 14.88px, small 11.9px) from .kv span.duebig {1.1em} [shadow <style #0>] · weight 700
+ok   Fish card tank popup [desktop] "Never Logged" .duebig (plain) → color #e2f0f4 from .kv span.duebig {inherit} [shadow <style #0>] · 16.37px (label 14.88px, small 11.9px) from .kv span.duebig {1.1em} [shadow <style #0>] · weight 700
+ok   Fish card tank popup [desktop] "Due In 34d" .duebig (plain) → color #e2f0f4 from .kv span.duebig {inherit} [shadow <style #0>] · 16.37px (label 14.88px, small 11.9px) from .kv span.duebig {1.1em} [shadow <style #0>] · weight 700
+ok   Fish card tank popup [desktop] "Due In 2d" .duebig.warnc (amber) → color #f2b84b from .kv span.duebig.warnc {var(--t-warn)} [shadow <style #0>] · 16.37px (label 14.88px, small 11.9px) from .kv span.duebig {1.1em} [shadow <style #0>] · weight 700
+ok   Fish card tank popup [desktop] "Overdue 11d" .duebig.neg (red) → color #ef6b6b from .kv span.duebig.neg {var(--t-late)} [shadow <style #0>] · 16.37px (label 14.88px, small 11.9px) from .kv span.duebig {1.1em} [shadow <style #0>] · weight 700
+ok   Fish card tank popup [desktop] "Checked 3d Ago" .duebig (plain) → color #e2f0f4 from .kv span.duebig {inherit} [shadow <style #0>] · 16.37px (label 14.88px, small 11.9px) from .kv span.duebig {1.1em} [shadow <style #0>] · weight 700
+
+# Siphon app (layout: app, cards/applayout.js): theme late #ff8a7a, warn #f2b14c, muted #a3bbc1 / (unset --w-soft) / #a3bbc1
+## tank page due lines: 5
+ok   Siphon app tank page [phone] "Due Today" .duebig.warnc (amber) → color #f2b14c from .kv span.duebig.warnc {var(--t-warn)} [shadow <style #0>] · 16.37px (label 14.88px, small 13px) from .kv span.duebig {1.1em} [shadow <style #0>] · weight 700
+ok   Siphon app tank page [phone] "Due In 36d" .duebig (plain) → color #e8eef0 from .kv span.duebig {inherit} [shadow <style #0>] · 16.37px (label 14.88px, small 13px) from .kv span.duebig {1.1em} [shadow <style #0>] · weight 700
+ok   Siphon app tank page [phone] "Overdue 2d" .duebig.neg (red) → color #ff8a7a from .kv span.duebig.neg {var(--t-late)} [shadow <style #0>] · 16.37px (label 14.88px, small 13px) from .kv span.duebig {1.1em} [shadow <style #0>] · weight 700
+ok   Siphon app tank page [phone] "Overdue 9d" .duebig.neg (red) → color #ff8a7a from .kv span.duebig.neg {var(--t-late)} [shadow <style #0>] · 16.37px (label 14.88px, small 13px) from .kv span.duebig {1.1em} [shadow <style #0>] · weight 700
+ok   Siphon app tank page [phone] "Checked Yesterday" .duebig (plain) → color #e8eef0 from .kv span.duebig {inherit} [shadow <style #0>] · 16.37px (label 14.88px, small 13px) from .kv span.duebig {1.1em} [shadow <style #0>] · weight 700
+ok   Siphon app tank page [desktop] "Due Today" .duebig.warnc (amber) → color #f2b14c from .kv span.duebig.warnc {var(--t-warn)} [shadow <style #0>] · 16.37px (label 14.88px, small 13px) from .kv span.duebig {1.1em} [shadow <style #0>] · weight 700
+ok   Siphon app tank page [desktop] "Due In 36d" .duebig (plain) → color #e8eef0 from .kv span.duebig {inherit} [shadow <style #0>] · 16.37px (label 14.88px, small 13px) from .kv span.duebig {1.1em} [shadow <style #0>] · weight 700
+ok   Siphon app tank page [desktop] "Overdue 2d" .duebig.neg (red) → color #ff8a7a from .kv span.duebig.neg {var(--t-late)} [shadow <style #0>] · 16.37px (label 14.88px, small 13px) from .kv span.duebig {1.1em} [shadow <style #0>] · weight 700
+ok   Siphon app tank page [desktop] "Overdue 9d" .duebig.neg (red) → color #ff8a7a from .kv span.duebig.neg {var(--t-late)} [shadow <style #0>] · 16.37px (label 14.88px, small 13px) from .kv span.duebig {1.1em} [shadow <style #0>] · weight 700
+ok   Siphon app tank page [desktop] "Checked Yesterday" .duebig (plain) → color #e8eef0 from .kv span.duebig {inherit} [shadow <style #0>] · 16.37px (label 14.88px, small 13px) from .kv span.duebig {1.1em} [shadow <style #0>] · weight 700
+  rules matching Siphon app tank page "Overdue 2d":
+   color: var(--error-color, #db4437)  ←  .neg  (0,1,0) shadow <style #0> @ cards/shared.js:2113
+   color: var(--t-late)  ←  .neg  (0,1,0) shadow <style #0> @ cards/animal-room-cards.js:7741
+   color: var(--t-soft)  ←  .kv span:first-child  (0,2,1) shadow <style #0> @ cards/animal-room-cards.js:7697
+   color: inherit  ←  .kv span.duebig  (0,2,1) shadow <style #0> @ cards/animal-room-cards.js:7699
+   color: var(--a-mu)  ←  .kv span:first-child  (0,2,1) shadow <style #0> @ cards/applayout.js:160
+   color: var(--t-late)  ←  .kv span.duebig.neg  (0,3,1) shadow <style #0> @ cards/animal-room-cards.js:7699
+   font-size: 1.1em  ←  .kv span.duebig  (0,2,1) shadow <style #0> @ cards/animal-room-cards.js:7699
+   font-weight: 700  ←  .kv span.duebig  (0,2,1) shadow <style #0> @ cards/animal-room-cards.js:7699
+  rules matching Siphon app tank page (plain) "Due In 36d":
+   color: var(--t-soft)  ←  .kv span:first-child  (0,2,1) shadow <style #0> @ cards/animal-room-cards.js:7697
+   color: inherit  ←  .kv span.duebig  (0,2,1) shadow <style #0> @ cards/animal-room-cards.js:7699
+   color: var(--a-mu)  ←  .kv span:first-child  (0,2,1) shadow <style #0> @ cards/applayout.js:160
+   font-size: 1.1em  ←  .kv span.duebig  (0,2,1) shadow <style #0> @ cards/animal-room-cards.js:7699
+   font-weight: 700  ←  .kv span.duebig  (0,2,1) shadow <style #0> @ cards/animal-room-cards.js:7699
+## Room Equipment rows in the app: 3
+ok   Siphon app Room Equipment [phone] "Overdue 19d" .duebig.neg (red) → color #ff8a7a from .rgrow span.duebig.neg {var(--t-late)} [shadow <style #0>] · 17.6px (label 16px, small 13px) from .rgrow span.duebig {1.1em} [shadow <style #0>] · weight 700
+ok   Siphon app Room Equipment [phone] "Due Today" .duebig.warnc (amber) → color #f2b14c from .rgrow span.duebig.warnc {var(--t-warn)} [shadow <style #0>] · 17.6px (label 16px, small 13px) from .rgrow span.duebig {1.1em} [shadow <style #0>] · weight 700
+ok   Siphon app Room Equipment [phone] "Due In 71d" .duebig (plain) → color #e8eef0 from .rgrow span.duebig {inherit} [shadow <style #0>] · 17.6px (label 16px, small 13px) from .rgrow span.duebig {1.1em} [shadow <style #0>] · weight 700
+ok   Siphon app Room Equipment [desktop] "Overdue 19d" .duebig.neg (red) → color #ff8a7a from .rgrow span.duebig.neg {var(--t-late)} [shadow <style #0>] · 17.6px (label 16px, small 13px) from .rgrow span.duebig {1.1em} [shadow <style #0>] · weight 700
+ok   Siphon app Room Equipment [desktop] "Due Today" .duebig.warnc (amber) → color #f2b14c from .rgrow span.duebig.warnc {var(--t-warn)} [shadow <style #0>] · 17.6px (label 16px, small 13px) from .rgrow span.duebig {1.1em} [shadow <style #0>] · weight 700
+ok   Siphon app Room Equipment [desktop] "Due In 71d" .duebig (plain) → color #e8eef0 from .rgrow span.duebig {inherit} [shadow <style #0>] · 17.6px (label 16px, small 13px) from .rgrow span.duebig {1.1em} [shadow <style #0>] · weight 700
+  rules matching Siphon app Room Equipment "Overdue 19d":
+   color: var(--error-color, #db4437)  ←  .neg  (0,1,0) shadow <style #0> @ cards/shared.js:2113
+   color: var(--t-late)  ←  .neg  (0,1,0) shadow <style #0> @ cards/animal-room-cards.js:7741
+   color: inherit  ←  .rgrow span.duebig  (0,2,1) shadow <style #0> @ cards/animal-room-cards.js:7699
+   color: var(--t-late)  ←  .rgrow span.duebig.neg  (0,3,1) shadow <style #0> @ cards/animal-room-cards.js:7699
+   font-size: 1.1em  ←  .rgrow span.duebig  (0,2,1) shadow <style #0> @ cards/animal-room-cards.js:7699
+   font-weight: 700  ←  .rgrow span.duebig  (0,2,1) shadow <style #0> @ cards/animal-room-cards.js:7699
+
+# Reptiles card (dashboard): theme late #dc664d, warn #e8a640, muted #a9997f / (unset --w-soft)
+## animal popup Care / Gear: 6
+ok   Reptiles card [phone] "Due In 1d" .duebig.warnc (amber) → color #e8a640 from .kv span.duebig.warnc {var(--t-warn)} [shadow <style #0>] · 16.37px (label 14.88px, small 11.9px) from .kv span.duebig {1.1em} [shadow <style #0>] · weight 700
+ok   Reptiles card [phone] "Overdue 4d" .duebig.late (red) → color #dc664d from .kv span.duebig.late {var(--t-late)} [shadow <style #0>] · 16.37px (label 14.88px, small 11.9px) from .kv span.duebig {1.1em} [shadow <style #0>] · weight 700
+ok   Reptiles card [phone] "Due In 20d" .duebig (plain) → color #efe6d6 from .kv span.duebig {inherit} [shadow <style #0>] · 16.37px (label 14.88px, small 11.9px) from .kv span.duebig {1.1em} [shadow <style #0>] · weight 700
+ok   Reptiles card [phone] "Due In 162d" .duebig (plain) → color #efe6d6 from .kv span.duebig {inherit} [shadow <style #0>] · 16.37px (label 14.88px, small 11.9px) from .kv span.duebig {1.1em} [shadow <style #0>] · weight 700
+ok   Reptiles card [phone] "Done 10d Ago" .duebig (plain) → color #efe6d6 from .kv span.duebig {inherit} [shadow <style #0>] · 16.37px (label 14.88px, small 11.9px) from .kv span.duebig {1.1em} [shadow <style #0>] · weight 700
+ok   Reptiles card [phone] "Overdue 10d" .duebig.late (red) → color #dc664d from .kv span.duebig.late {var(--t-late)} [shadow <style #0>] · 16.37px (label 14.88px, small 11.9px) from .kv span.duebig {1.1em} [shadow <style #0>] · weight 700
+ok   Reptiles card [desktop] "Due In 1d" .duebig.warnc (amber) → color #e8a640 from .kv span.duebig.warnc {var(--t-warn)} [shadow <style #0>] · 16.37px (label 14.88px, small 11.9px) from .kv span.duebig {1.1em} [shadow <style #0>] · weight 700
+ok   Reptiles card [desktop] "Overdue 4d" .duebig.late (red) → color #dc664d from .kv span.duebig.late {var(--t-late)} [shadow <style #0>] · 16.37px (label 14.88px, small 11.9px) from .kv span.duebig {1.1em} [shadow <style #0>] · weight 700
+ok   Reptiles card [desktop] "Due In 20d" .duebig (plain) → color #efe6d6 from .kv span.duebig {inherit} [shadow <style #0>] · 16.37px (label 14.88px, small 11.9px) from .kv span.duebig {1.1em} [shadow <style #0>] · weight 700
+ok   Reptiles card [desktop] "Due In 162d" .duebig (plain) → color #efe6d6 from .kv span.duebig {inherit} [shadow <style #0>] · 16.37px (label 14.88px, small 11.9px) from .kv span.duebig {1.1em} [shadow <style #0>] · weight 700
+ok   Reptiles card [desktop] "Done 10d Ago" .duebig (plain) → color #efe6d6 from .kv span.duebig {inherit} [shadow <style #0>] · 16.37px (label 14.88px, small 11.9px) from .kv span.duebig {1.1em} [shadow <style #0>] · weight 700
+ok   Reptiles card [desktop] "Overdue 10d" .duebig.late (red) → color #dc664d from .kv span.duebig.late {var(--t-late)} [shadow <style #0>] · 16.37px (label 14.88px, small 11.9px) from .kv span.duebig {1.1em} [shadow <style #0>] · weight 700
+  rules matching Reptiles card "Overdue 4d":
+   color: var(--t-late)  ←  .late  (0,1,0) shadow <style #0> @ cards/reptile-room-card.js:2043
+   color: var(--t-soft)  ←  .kv span:first-child  (0,2,1) shadow <style #0> @ cards/reptile-room-card.js:1982
+   color: inherit  ←  .kv span.duebig  (0,2,1) shadow <style #0> @ cards/reptile-room-card.js:1984
+   color: var(--t-late)  ←  .kv span.duebig.late  (0,3,1) shadow <style #0> @ cards/reptile-room-card.js:1984
+   font-size: 1.1em  ←  .kv span.duebig  (0,2,1) shadow <style #0> @ cards/reptile-room-card.js:1984
+   font-weight: 700  ←  .kv span.duebig  (0,2,1) shadow <style #0> @ cards/reptile-room-card.js:1984
+
+# Reptiles card (dashboard) with page settings accent + compact density: theme late #dc664d, warn #e8a640, muted #a9997f / (unset --w-soft)
+## animal popup Care / Gear: 6
+ok   Reptiles card [phone] "Due In 1d" .duebig.warnc (amber) → color #e8a640 from .kv span.duebig.warnc {var(--t-warn)} [shadow <style #0>] · 16.37px (label 14.88px, small 11.9px) from .kv span.duebig {1.1em} [shadow <style #0>] · weight 700
+ok   Reptiles card [phone] "Overdue 4d" .duebig.late (red) → color #dc664d from .kv span.duebig.late {var(--t-late)} [shadow <style #0>] · 16.37px (label 14.88px, small 11.9px) from .kv span.duebig {1.1em} [shadow <style #0>] · weight 700
+ok   Reptiles card [phone] "Due In 20d" .duebig (plain) → color #efe6d6 from .kv span.duebig {inherit} [shadow <style #0>] · 16.37px (label 14.88px, small 11.9px) from .kv span.duebig {1.1em} [shadow <style #0>] · weight 700
+ok   Reptiles card [phone] "Due In 162d" .duebig (plain) → color #efe6d6 from .kv span.duebig {inherit} [shadow <style #0>] · 16.37px (label 14.88px, small 11.9px) from .kv span.duebig {1.1em} [shadow <style #0>] · weight 700
+ok   Reptiles card [phone] "Done 10d Ago" .duebig (plain) → color #efe6d6 from .kv span.duebig {inherit} [shadow <style #0>] · 16.37px (label 14.88px, small 11.9px) from .kv span.duebig {1.1em} [shadow <style #0>] · weight 700
+ok   Reptiles card [phone] "Overdue 10d" .duebig.late (red) → color #dc664d from .kv span.duebig.late {var(--t-late)} [shadow <style #0>] · 16.37px (label 14.88px, small 11.9px) from .kv span.duebig {1.1em} [shadow <style #0>] · weight 700
+ok   Reptiles card [desktop] "Due In 1d" .duebig.warnc (amber) → color #e8a640 from .kv span.duebig.warnc {var(--t-warn)} [shadow <style #0>] · 16.37px (label 14.88px, small 11.9px) from .kv span.duebig {1.1em} [shadow <style #0>] · weight 700
+ok   Reptiles card [desktop] "Overdue 4d" .duebig.late (red) → color #dc664d from .kv span.duebig.late {var(--t-late)} [shadow <style #0>] · 16.37px (label 14.88px, small 11.9px) from .kv span.duebig {1.1em} [shadow <style #0>] · weight 700
+ok   Reptiles card [desktop] "Due In 20d" .duebig (plain) → color #efe6d6 from .kv span.duebig {inherit} [shadow <style #0>] · 16.37px (label 14.88px, small 11.9px) from .kv span.duebig {1.1em} [shadow <style #0>] · weight 700
+ok   Reptiles card [desktop] "Due In 162d" .duebig (plain) → color #efe6d6 from .kv span.duebig {inherit} [shadow <style #0>] · 16.37px (label 14.88px, small 11.9px) from .kv span.duebig {1.1em} [shadow <style #0>] · weight 700
+ok   Reptiles card [desktop] "Done 10d Ago" .duebig (plain) → color #efe6d6 from .kv span.duebig {inherit} [shadow <style #0>] · 16.37px (label 14.88px, small 11.9px) from .kv span.duebig {1.1em} [shadow <style #0>] · weight 700
+ok   Reptiles card [desktop] "Overdue 10d" .duebig.late (red) → color #dc664d from .kv span.duebig.late {var(--t-late)} [shadow <style #0>] · 16.37px (label 14.88px, small 11.9px) from .kv span.duebig {1.1em} [shadow <style #0>] · weight 700
+
+# Corkbark app (apps/reptile/www/styles.css): .late #dc664d (.late), .warn #e8a640 (.warn), the row's small line (.trow .tx) #8ca995 (.trow .tx)
+## animal page Care / Gear / UVB rows: 7
+ok   Corkbark app [phone] "Overdue 20d" .tdue.late (red) → color #dc664d from .late {var(--late)} [styles.css] · 19.2px (label 16px, small 14.72px) from .trow .tdue {1.2em} [styles.css] · weight 700
+ok   Corkbark app [phone] "Due In 7d" .tdue (plain) → color #f6eadb from body {var(--ink)} [styles.css] · 19.2px (label 16px, small 14.72px) from .trow .tdue {1.2em} [styles.css] · weight 700
+ok   Corkbark app [phone] "Due Today" .tdue.warn (amber) → color #e8a640 from .warn {var(--warn)} [styles.css] · 19.2px (label 16px, small 14.72px) from .trow .tdue {1.2em} [styles.css] · weight 700
+ok   Corkbark app [phone] "Overdue 53d" .tdue.late (red) → color #dc664d from .late {var(--late)} [styles.css] · 19.2px (label 16px, small 14.72px) from .trow .tdue {1.2em} [styles.css] · weight 700
+ok   Corkbark app [phone] "Due In 30d" .tdue (plain) → color #f6eadb from button {inherit} [styles.css] · 19.2px (label 16px, small 14.72px) from .trow .tdue {1.2em} [styles.css] · weight 700
+ok   Corkbark app [phone] "Overdue 27d" .tdue.late (red) → color #dc664d from .late {var(--late)} [styles.css] · 19.2px (label 16px, small 14.72px) from .trow .tdue {1.2em} [styles.css] · weight 700
+ok   Corkbark app [phone] "Replaced 10d Ago" .tdue (plain) → color #f6eadb from body {var(--ink)} [styles.css] · 19.2px (label 16px, small 14.72px) from .trow .tdue {1.2em} [styles.css] · weight 700
+ok   Corkbark app [desktop] "Overdue 20d" .tdue.late (red) → color #dc664d from .late {var(--late)} [styles.css] · 19.2px (label 16px, small 14.72px) from .trow .tdue {1.2em} [styles.css] · weight 700
+ok   Corkbark app [desktop] "Due In 7d" .tdue (plain) → color #f6eadb from body {var(--ink)} [styles.css] · 19.2px (label 16px, small 14.72px) from .trow .tdue {1.2em} [styles.css] · weight 700
+ok   Corkbark app [desktop] "Due Today" .tdue.warn (amber) → color #e8a640 from .warn {var(--warn)} [styles.css] · 19.2px (label 16px, small 14.72px) from .trow .tdue {1.2em} [styles.css] · weight 700
+ok   Corkbark app [desktop] "Overdue 53d" .tdue.late (red) → color #dc664d from .late {var(--late)} [styles.css] · 19.2px (label 16px, small 14.72px) from .trow .tdue {1.2em} [styles.css] · weight 700
+ok   Corkbark app [desktop] "Due In 30d" .tdue (plain) → color #f6eadb from button {inherit} [styles.css] · 19.2px (label 16px, small 14.72px) from .trow .tdue {1.2em} [styles.css] · weight 700
+ok   Corkbark app [desktop] "Overdue 27d" .tdue.late (red) → color #dc664d from .late {var(--late)} [styles.css] · 19.2px (label 16px, small 14.72px) from .trow .tdue {1.2em} [styles.css] · weight 700
+ok   Corkbark app [desktop] "Replaced 10d Ago" .tdue (plain) → color #f6eadb from body {var(--ink)} [styles.css] · 19.2px (label 16px, small 14.72px) from .trow .tdue {1.2em} [styles.css] · weight 700
+  rules matching Corkbark app "Overdue 20d":
+   color: var(--late)  ←  .late  (0,1,0) styles.css @ apps/reptile/www/styles.css:57
+   font-size: 1.2em  ←  .trow .tdue  (0,2,0) styles.css @ apps/reptile/www/styles.css:89
+   font-weight: 700  ←  .trow .tdue  (0,2,0) styles.css @ apps/reptile/www/styles.css:89
+
+# Isopods card (dashboard): .neg #d9825b, .bad #e2a45c, .muted #b3ab94
+## colony popup Status rows: 4
+ok   Isopods card [phone] "✅ Due In 2d" .duebig.bad (amber) → color #e2a45c from .kv span.duebig.bad {#e2a45c} [shadow <style #0>] · 16.37px (label 14.88px, small 11.9px) from .kv span.duebig {1.1em} [shadow <style #0>] · weight 700
+ok   Isopods card [phone] "Overdue 6d" .duebig.neg (red) → color #d9825b from .kv span.duebig.neg {#d9825b} [shadow <style #0>] · 16.37px (label 14.88px, small 11.9px) from .kv span.duebig {1.1em} [shadow <style #0>] · weight 700
+ok   Isopods card [phone] "Due In 29d" .duebig (plain) → color #e9e2cf from .kv span.duebig {inherit} [shadow <style #0>] · 16.37px (label 14.88px, small 11.9px) from .kv span.duebig {1.1em} [shadow <style #0>] · weight 700
+ok   Isopods card [phone] "Never Logged" .duebig (plain) → color #e9e2cf from .kv span.duebig {inherit} [shadow <style #0>] · 16.37px (label 14.88px, small 11.9px) from .kv span.duebig {1.1em} [shadow <style #0>] · weight 700
+ok   Isopods card [desktop] "✅ Due In 2d" .duebig.bad (amber) → color #e2a45c from .kv span.duebig.bad {#e2a45c} [shadow <style #0>] · 16.37px (label 14.88px, small 11.9px) from .kv span.duebig {1.1em} [shadow <style #0>] · weight 700
+ok   Isopods card [desktop] "Overdue 6d" .duebig.neg (red) → color #d9825b from .kv span.duebig.neg {#d9825b} [shadow <style #0>] · 16.37px (label 14.88px, small 11.9px) from .kv span.duebig {1.1em} [shadow <style #0>] · weight 700
+ok   Isopods card [desktop] "Due In 29d" .duebig (plain) → color #e9e2cf from .kv span.duebig {inherit} [shadow <style #0>] · 16.37px (label 14.88px, small 11.9px) from .kv span.duebig {1.1em} [shadow <style #0>] · weight 700
+ok   Isopods card [desktop] "Never Logged" .duebig (plain) → color #e9e2cf from .kv span.duebig {inherit} [shadow <style #0>] · 16.37px (label 14.88px, small 11.9px) from .kv span.duebig {1.1em} [shadow <style #0>] · weight 700
+  rules matching Isopods card "Overdue 6d":
+   color: var(--error-color, #db4437)  ←  .neg  (0,1,0) shadow <style #0> @ cards/shared.js:2113
+   color: #d9825b  ←  .neg  (0,1,0) shadow <style #0> @ cards/isopod-room-card.js:2358
+   color: var(--w-soft)  ←  .kv span:first-child  (0,2,1) shadow <style #0> @ cards/isopod-room-card.js:2321
+   color: inherit  ←  .kv span.duebig  (0,2,1) shadow <style #0> @ cards/isopod-room-card.js:2323
+   color: #d9825b  ←  .kv span.duebig.neg  (0,3,1) shadow <style #0> @ cards/isopod-room-card.js:2323
+   font-size: 1.1em  ←  .kv span.duebig  (0,2,1) shadow <style #0> @ cards/isopod-room-card.js:2323
+   font-weight: 700  ←  .kv span.duebig  (0,2,1) shadow <style #0> @ cards/isopod-room-card.js:2323
+
+# Isopods card (dashboard) with page settings accent + compact density: .neg #d9825b, .bad #e2a45c, .muted #b3ab94
+## colony popup Status rows: 4
+ok   Isopods card [phone] "✅ Due In 2d" .duebig.bad (amber) → color #e2a45c from .kv span.duebig.bad {#e2a45c} [shadow <style #0>] · 16.37px (label 14.88px, small 11.9px) from .kv span.duebig {1.1em} [shadow <style #0>] · weight 700
+ok   Isopods card [phone] "Overdue 6d" .duebig.neg (red) → color #d9825b from .kv span.duebig.neg {#d9825b} [shadow <style #0>] · 16.37px (label 14.88px, small 11.9px) from .kv span.duebig {1.1em} [shadow <style #0>] · weight 700
+ok   Isopods card [phone] "Due In 29d" .duebig (plain) → color #e9e2cf from .kv span.duebig {inherit} [shadow <style #0>] · 16.37px (label 14.88px, small 11.9px) from .kv span.duebig {1.1em} [shadow <style #0>] · weight 700
+ok   Isopods card [phone] "Never Logged" .duebig (plain) → color #e9e2cf from .kv span.duebig {inherit} [shadow <style #0>] · 16.37px (label 14.88px, small 11.9px) from .kv span.duebig {1.1em} [shadow <style #0>] · weight 700
+ok   Isopods card [desktop] "✅ Due In 2d" .duebig.bad (amber) → color #e2a45c from .kv span.duebig.bad {#e2a45c} [shadow <style #0>] · 16.37px (label 14.88px, small 11.9px) from .kv span.duebig {1.1em} [shadow <style #0>] · weight 700
+ok   Isopods card [desktop] "Overdue 6d" .duebig.neg (red) → color #d9825b from .kv span.duebig.neg {#d9825b} [shadow <style #0>] · 16.37px (label 14.88px, small 11.9px) from .kv span.duebig {1.1em} [shadow <style #0>] · weight 700
+ok   Isopods card [desktop] "Due In 29d" .duebig (plain) → color #e9e2cf from .kv span.duebig {inherit} [shadow <style #0>] · 16.37px (label 14.88px, small 11.9px) from .kv span.duebig {1.1em} [shadow <style #0>] · weight 700
+ok   Isopods card [desktop] "Never Logged" .duebig (plain) → color #e9e2cf from .kv span.duebig {inherit} [shadow <style #0>] · 16.37px (label 14.88px, small 11.9px) from .kv span.duebig {1.1em} [shadow <style #0>] · weight 700
+
+# Leaflitter app (isolayout.js APP.css): .neg #d9825b, .bad #e2a45c, .muted #b3ab94
+## colony page Status rows: 4
+ok   Leaflitter app [phone] "Due Today" .duebig.bad (amber) → color #e2a45c from .kv span.duebig.bad {#e2a45c} [shadow <style #0>] · 16.37px (label 14.88px, small 11.9px) from .kv span.duebig {1.1em} [shadow <style #0>] · weight 700
+ok   Leaflitter app [phone] "Overdue 8d" .duebig.neg (red) → color #d9825b from .kv span.duebig.neg {#d9825b} [shadow <style #0>] · 16.37px (label 14.88px, small 11.9px) from .kv span.duebig {1.1em} [shadow <style #0>] · weight 700
+ok   Leaflitter app [phone] "Due In 27d" .duebig (plain) → color #e9e2cf from .kv span.duebig {inherit} [shadow <style #0>] · 16.37px (label 14.88px, small 11.9px) from .kv span.duebig {1.1em} [shadow <style #0>] · weight 700
+ok   Leaflitter app [phone] "Never Logged" .duebig (plain) → color #e9e2cf from .kv span.duebig {inherit} [shadow <style #0>] · 16.37px (label 14.88px, small 11.9px) from .kv span.duebig {1.1em} [shadow <style #0>] · weight 700
+ok   Leaflitter app [desktop] "Due Today" .duebig.bad (amber) → color #e2a45c from .kv span.duebig.bad {#e2a45c} [shadow <style #0>] · 16.37px (label 14.88px, small 11.9px) from .kv span.duebig {1.1em} [shadow <style #0>] · weight 700
+ok   Leaflitter app [desktop] "Overdue 8d" .duebig.neg (red) → color #d9825b from .kv span.duebig.neg {#d9825b} [shadow <style #0>] · 16.37px (label 14.88px, small 11.9px) from .kv span.duebig {1.1em} [shadow <style #0>] · weight 700
+ok   Leaflitter app [desktop] "Due In 27d" .duebig (plain) → color #e9e2cf from .kv span.duebig {inherit} [shadow <style #0>] · 16.37px (label 14.88px, small 11.9px) from .kv span.duebig {1.1em} [shadow <style #0>] · weight 700
+ok   Leaflitter app [desktop] "Never Logged" .duebig (plain) → color #e9e2cf from .kv span.duebig {inherit} [shadow <style #0>] · 16.37px (label 14.88px, small 11.9px) from .kv span.duebig {1.1em} [shadow <style #0>] · weight 700
+  rules matching Leaflitter app "Overdue 8d":
+   color: var(--error-color, #db4437)  ←  .neg  (0,1,0) shadow <style #0> @ cards/shared.js:2113
+   color: #d9825b  ←  .neg  (0,1,0) shadow <style #0> @ cards/isopod-room-card.js:2358
+   color: var(--w-soft)  ←  .kv span:first-child  (0,2,1) shadow <style #0> @ cards/isopod-room-card.js:2321
+   color: inherit  ←  .kv span.duebig  (0,2,1) shadow <style #0> @ cards/isopod-room-card.js:2323
+   color: #d9825b  ←  .kv span.duebig.neg  (0,3,1) shadow <style #0> @ cards/isopod-room-card.js:2323
+   font-size: 1.1em  ←  .kv span.duebig  (0,2,1) shadow <style #0> @ cards/isopod-room-card.js:2323
+   font-weight: 700  ←  .kv span.duebig  (0,2,1) shadow <style #0> @ cards/isopod-room-card.js:2323
+
+0 FAIL

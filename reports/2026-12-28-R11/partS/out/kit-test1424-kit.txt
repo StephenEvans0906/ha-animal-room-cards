@@ -1,0 +1,1 @@
+test1424 ok: journal Breeding table, backups keep the new kinds, old backups restore

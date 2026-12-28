@@ -1,0 +1,21 @@
+ok   proForAll Play build: 7 animals added, no limit :: 7
+     Pro sheet (closed test): Corkbark Pro✕Free keeps up to 5 active animals with everything else included. Corkbark Pro removes the limit.⭐ Corkbark Pro Is Unlocked For Every Tester. Thank You For Testing!Close
+ok   closed test: More says Unlocked
+ok   closed test: no test switch, no 'Test Build' anywhere
+     Pro sheet at the limit (Play, nothing bought): Corkbark Pro✕Free keeps up to 5 active animals with everything else included. Corkbark Pro removes the limit. Archived animals don't count.You have 5 active animals, and Corkbark Free keeps 5. Archive one to add another, or get Corkbark Pro for no limit.Google Play Billing isn't available on this phone, so Corkbark Pro can't be bought here.Not NowRestore Purchase
+ok   Play build at 5: ➕ Animal opens the Pro sheet
+ok   …the sheet says why it opened (you have 5 / the limit is reached) :: it only describes Pro
+ok   …and offers Restore Purchase
+ok   Play build: no test switch
+ok   Play build: settings.pro (a test build's switch in a restored backup) does not unlock
+ok   Play build with a cached lifetime purchase: Pro while offline
+ok   …6 animals added
+     Pro sheet (owned): Corkbark Pro✕Free keeps up to 5 active animals with everything else included. Corkbark Pro removes the limit. Archived animals don't count.⭐ Corkbark Pro Is Unlocked. Thank You!CloseRestore Purchase
+     billing API: PRODUCT,SUB,PLANS,ORDER,state,check,loadPrices,loadPrice,buy,restore,start,savings,owned,lifetime,sub,pending
+ok   Pro lapsed with 7: all 7 still listed and openable
+ok   Pro lapsed: logging on the 7th animal still works :: ✅ Logged: B7 Fed
+ok   Pro lapsed: ➕ Animal → Pro sheet
+     More → Pro line, free with 7 active: ⭐Corkbark ProFree: Up To 5 Active Animals · You Have 7›
+ok   no thrown errors
+
+0 FAIL / 14 checks

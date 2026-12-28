@@ -1,0 +1,6 @@
+ok - the logo in Colonies' bar
+ok - no Today badge with nothing due
+ok - Today's badge (2) matches what Today lists (2)
+ok - the badge is in the tab's label
+TypeError: Cannot read properties of null (reading 'textContent')
+    at /root/w/r11wL/test/test1041.js:19:34

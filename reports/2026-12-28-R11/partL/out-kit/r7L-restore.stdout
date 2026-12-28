@@ -1,0 +1,25 @@
+readBackup: ok true · skipped ["log: Dup Sold","log: Dup Note"] · warn ["11 Records Had Values No Form Takes, So 9 Left Out (A Colony Keeps The Rest), 2 Renamed: 0: Renamed Colony 0 (A Bin Name Needs A Letter) · 🐛: Renamed Colony 🐛 (A Bin Name Needs A Letter) · Base Junk: Count -500 · Base Huge: Count 999999999 · Supply Text Count: Count 999999999 adults · Dup Sold: DOA Report 999999 Dead, Refund -50, 2026-12-21 · And 5 More"]
+sheet: "It has 9 colonies, 5 log entries, 2 supplies, plus your Pet Sitter Sheet details (2 damaged records left out).⚠️ 11 Records Had Values No Form Takes, So 9 Left Out (A Colony Keeps The Rest), 2 Renamed: 0: Renamed Colony 0 (A Bin Name Needs A Letter) · 🐛: Renamed Colony 🐛 (A Bin Name Needs A Letter) · Base Junk: Count -500 · Base Huge: Count 999999999 · Supply Text Count: Count 999999999 adults ·"
+toast: "✅ Restored: 9 Colonies, 5 Log Entries"
+bin "Colony 🐛": {"id":"r1","added":"2026-12-01","count":30}
+bin "Colony 0": {"id":"r2","added":"2026-12-01","count":30}
+bin "Base Junk": {"id":"r3","added":"2026-12-01","count":30}
+bin "Base Huge": {"id":"r4","added":"2026-12-01"}
+bin "NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN… (200 chars)": {"id":"r5","added":"2026-12-01","count":30}
+bin "Long Notes": {"id":"r6","added":"2026-12-01","count":30,"notes":"zzzzzzzz… (200054 chars)
+bin "Supply Text Count": {"id":"r7","added":"2026-12-01"}
+bin "Every Text Neg": {"id":"r8","added":"2026-12-01","count":30,"every":{"protein… (92 chars)
+bin "Dup": {"id":"r9","added":"2026-12-01","count":10}
+log "Dec 20 · Dup · Sold 5 · $10": {"type":"event","id":"g1","date":"2026-12-20","species":"Dup","event":"Sold","qty":5,"price":10}
+log "Dec 20 · Dup · Sold 2 · $10": {"type":"event","id":"g2","date":"2026-12-20","species":"Dup","event":"Sold","qty":2,"price":10}
+log "Dec 20 · Dup · Bought 10": {"type":"event","id":"g3","date":"2026-12-20","species":"Dup","event":"Bought","qty":10,"price":10,"order":"arrived"}
+log "Dec 21 · Dup · Teleported 5": {"type":"event","id":"g4","date":"2026-12-21","species":"Dup","event":"Teleported","qty":5}
+log "Dec 22 · Dup · Sold 3": {"type":"event","id":"g7","date":"2026-12-22","species":"Dup","event":"Sold","qty":3,"price":9}
+supply "Supply Big Text": {"id":"u1","qty":"999999999 bags","low":"1e9"}
+supply "ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss… (200 chars)": {"id":"u2","qty":2}
+sitter stored: owner.name 80 chars, owner.phone 40 chars, notes 2000 chars, away true from "2026-12-30" to "2026-12-01", itemNotes.r1 600 chars
+buyers stored: {"v":1,"b":{"kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk… (859 chars)
+counts: [["Base Huge",null],["Base Junk",30],["Colony 🐛",30],["Colony 0",30],["Dup",10],["Every Text Neg",30],["Long Notes",30],["NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN… (200 chars)",30],["Supply Text Count",null]]
+Money: In [["Dup",10,5,null],["Dup",10,2,null],["Dup",9,3,null]] · Refunds null
+tiles: ["🪲Base HugeNeeds Tending · Protein Overdue","🔮Base Junk~30Needs Tending · Protein Overdue","🪵Colony 🐛~30Needs Tending · Protein Overdue","🌘Colony 0~30Needs Tending · Protein Overdue","🔮Dup~10Needs Tending · Protein Overdue","🌘Every Text Neg~30Needs Tending · Protein Overdue","🕯️Long Notes~30Needs Tending · Protein Overdue","🍄NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN… (236 chars)","🌿Supply Text CountNeeds Tending · Protein Overdue"]
+money tab: "MoneyDecember 2026$29In3 Sales$10Spent1 Purchase+$19NetThis MonthPurchaseSale Or TradeLatestDupDec 22 · Sold+$9DupDec 20 · Sold+$10DupDec 20 · Sold+$10DupDec 20 · Isopods−$10See All Money ›2026$29JFMAMJJASONDInSpentBreakdownCategoryInSpentNetIsopods$29$10+$19🧾Sales LogEvery sale with buyers, the Bu"

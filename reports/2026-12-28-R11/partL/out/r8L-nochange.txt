@@ -1,0 +1,40 @@
+== 1. Edit Entry → Save with nothing changed
+KEPT   Edit Entry "Dec 10 · Dairy Cow · Misted" (boxes {"date":"2026-12-10","event":"Misted","species":"Dairy Cow","note":""}) → "No Changes"
+KEPT   Edit Entry "Dec 10 · Dairy Cow · Fed · carrot" (boxes {"date":"2026-12-10","event":"Fed","species":"Dairy Cow","note":""}) → "No Changes"
+KEPT   Edit Entry "Dec 11 · Dairy Cow · Teleported 5" (boxes {"date":"2026-12-11","event":"Teleported","species":"Dairy Cow","note":""}) → "No Changes"
+KEPT   Edit Entry "Dec 12 · Dairy Cow · sold 5 · $10" (boxes {"date":"2026-12-12","event":"sold","species":"Dairy Cow","note":""}) → "No Changes"
+KEPT   Edit Entry "Dec 21 · Dairy Cow · Sold 2 · $50" (boxes {"date":"13/45/2026","event":"Sold","species":"Dairy Cow","qty":"2","price":"50","what":"","cat":"","buyer":"","platform":"","fee":"","note":""}) → "No Changes"
+KEPT   Edit Entry "Dec 22 · Dairy Cow · Protein · fish food" (boxes {"date":"Dec 99","event":"Protein","species":"Dairy Cow","what":"fish food","note":""}) → "No Changes"
+KEPT   Edit Entry "Feb 30 · Dairy Cow · Calcium" (boxes {"date":"Feb 30","event":"Calcium","species":"Dairy Cow","what":"","note":""}) → "No Changes"
+KEPT   Edit Entry "Dec 14 · Dairy Cow · Sold 1.5k · $300" (boxes {"date":"2026-12-14","event":"Sold","species":"Dairy Cow","qty":"1.5k","price":"300","what":"","cat":"","buyer":"","platform":"","fee":"","note":""}) → "No Changes"
+KEPT   Edit Entry "Dec 15 · Dairy Cow · Bought 10 · $30 · Dairy Cow" (boxes {"date":"2026-12-15","event":"Bought","species":"Dairy Cow","qty":"10","price":"30","what":"Dairy Cow","cat":"","seller":"","platform":"","note":""}) → "No Changes"
+KEPT   Edit Entry "2026-12-16 · Dairy Cow · Loss" (boxes {"date":"2026-12-16","event":"Loss","species":"Dairy Cow","qty":"2","note":"xxxxxxxxxxxxxxxxxxxx…(300)"}) → "No Changes"
+
+== 2. Edit Bin → Save with nothing changed
+KEPT   Edit Bin "Dairy Cow" → "No Changes"
+KEPT   Edit Bin "Colony 🐛" → "No Changes"
+KEPT   Edit Bin "Every Odd" → "No Changes"
+KEPT   Edit Bin "Bad Dates" → "No Changes"
+KEPT   Edit Bin "Base Text" → "No Changes"
+
+== 3. Edit Bin → change only Notes
+WROTE  Edit Bin "Dairy Cow" (Notes only) → "✅ Saved: Dairy Cow"
+         tanks:seed-tanks-0 notes undefined → "checked in R8"
+         tanks:seed-tanks-0 updated undefined → 1798106414778
+         tanks:seed-tanks-0 v undefined → 1
+WROTE  Edit Bin "Colony 🐛" (Notes only) → "✅ Saved: Colony 🐛"
+         tanks:seed-tanks-1 notes undefined → "checked in R8"
+         tanks:seed-tanks-1 updated undefined → 1798106415809
+         tanks:seed-tanks-1 v undefined → 1
+WROTE  Edit Bin "Every Odd" (Notes only) → "✅ Saved: Every Odd"
+         tanks:seed-tanks-2 notes undefined → "checked in R8"
+         tanks:seed-tanks-2 updated undefined → 1798106416843
+         tanks:seed-tanks-2 v undefined → 1
+WROTE  Edit Bin "Bad Dates" (Notes only) → "✅ Saved: Bad Dates"
+         tanks:seed-tanks-3 notes undefined → "checked in R8"
+         tanks:seed-tanks-3 updated undefined → 1798106417867
+         tanks:seed-tanks-3 v undefined → 1
+WROTE  Edit Bin "Base Text" (Notes only) → "✅ Saved: Base Text"
+         tanks:seed-tanks-4 notes undefined → "checked in R8"
+         tanks:seed-tanks-4 updated undefined → 1798106418927
+         tanks:seed-tanks-4 v undefined → 1

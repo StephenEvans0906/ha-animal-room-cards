@@ -1,0 +1,96 @@
+== 1. a job due later in the trip (trip Dec 22-30, today Thu Dec 24)
+tile: ["Open Soon","🍂 Soon ✈️ With The Sitter About 30"]
+popup Misted + Fed: "✈️ With The Sitter" [duebig] · "Misted 4d Ago · Every 7 Days"
+popup Protein: "✈️ With The Sitter" [duebig] · "Fed Protein 11d Ago · Every 14 Days"
+popup Calcium: "✈️ With The Sitter" [duebig] · "Gave Calcium 28d Ago · Every 30 Days"
+dueSchedule (card, 10 days): [["2026-12-26",["Calcium"]],["2026-12-27",["Misting","Protein"]]]
+IsoRoom.plan: undefined
+Today tab: "Today💧 Tend All✈️ Away Until Tue, Dec 29Nothing shows as late while you're away, and reminders wait until you're back. Care due on these days shows on Wed, Dec 30.I'm BackPet Sitter Sheet ColoniesTodayLogMoneyMore"
+Pet Sitter Sheet item: {"id":"t1","name":"Soon","sub":"About 30 Isopods","kind":"isopod","feed":{"every":7,"next":"2026-12-27","food":"Veggies (Carrot Or Squash)","src":"you"},"tasks":[{"key":"mist","label":"Mist","every":7,"next":"2026-12-27","how":"A light spray on the damp side; never flood the bin","src":"you"},{"key":"protein","label":"Add Protein","every":14,"next":"2026-12-27","how":… (694 chars)
+
+== 2. Restore: lines an older script.isopod_log saved in lower case (moved nothing when saved)
+readBackup: ok true · skipped [] · warn ["3 Older Lines (\"sold\", \"bought\", \"loss\") Kept As History: They Don't Change A Count Or Money, As On The Phone They Came From"]
+toast: "✅ Restored: 1 Colony, 4 Log Entries"
+log "Dec 20 · Dairy Cow · sold 5 · $10": event "sold" what undefined
+log "Dec 21 · Dairy Cow · bought 10 · $30 · Orange Dairy Cow": event "bought" what "Orange Dairy Cow"
+log "Dec 22 · Dairy Cow · loss 3": event "loss" what undefined
+log "2026-12-23 · Dairy Cow · Note": event "Note" what undefined
+count stored 40 · binCount 40
+Money: {"sales":[],"spends":[]}
+Money tab: "This MonthIn$0$0$0Spent$0$0$0Net$0$0$0This YearIn$0$0$0Spent$0$0$0Net$0$0$0 Nothing Logged YetDetails › 🧾 Purchase💵 Sale Or Trade 💰No Money Logged YetLog what you buy (cultures, supplies, food) and"
+popup count: "40"
+popup history line for "loss 3": "Dec 22 · loss 3 ✏️✕"
+backdated Count Update 40 on Dec 19 → true · count now 40 (the same file on the phone it came from: 40, as those lines moved nothing there)
+without Restore (the lines as synced from Home Assistant): Money {"sales":[],"spends":[]} · count 40
+
+== 3. Restore: a no-letter name put right onto a name the file already has
+readBackup: ok true · skipped [] · warn ["2 Records Had Values No Form Takes, So They Were Renamed: 0: Renamed Colony 0 2 (A Bin Name Needs A Letter) · 🐛: Renamed Colony 🐛 2 (A Bin Name Needs A Letter)"]
+toast: "✅ Restored: 4 Colonies, 3 Log Entries"
+bin "Colony 🐛 2": {"id":"c1","added":"2026-12-01","count":10}
+bin "Colony 🐛": {"id":"c2","added":"2026-12-01","count":20}
+bin "Colony 0 2": {"id":"c3","added":"2026-12-01","count":5}
+bin "Colony 0": {"id":"c4","added":"2026-12-01","count":6}
+log "Dec 20 · Colony 🐛 2 · Sold 2 · $4": species "Colony 🐛 2"
+log "Dec 20 · Colony 🐛 · Sold 3 · $6": species "Colony 🐛"
+log "Dec 21 · Ghost · Protein": species "Ghost"
+two bins with one name: false
+(the same file without the bin named Colony 🐛 / Colony 0)
+readBackup: ok true · skipped [] · warn ["2 Records Had Values No Form Takes, So They Were Renamed: 0: Renamed Colony 0 (A Bin Name Needs A Letter) · 🐛: Renamed Colony 🐛 (A Bin Name Needs A Letter)"]
+toast: "✅ Restored: 2 Colonies, 2 Log Entries"
+bin "Colony 🐛"
+bin "Colony 0"
+log "Dec 20 · Colony 🐛 · Sold 2 · $4": species "Colony 🐛"
+log "Dec 21 · Ghost · Protein": species "Ghost"
+
+== 4. Restore: dates no reader takes
+readBackup: ok true · skipped ["log: Dairy Cow Sold","log: Dairy Cow Sold","log: Dairy Cow Bought"] · warn ["4 Records Had Values No Form Takes, So They Were Left Out (A Colony Keeps The Rest): Dairy Cow: Misted & Fed Dec 99, Protein Feb 30, Calcium Jun 31, Mancae Spotted Dec 0 · Dairy Cow Sold: Date 13/45/2026 · Dairy Cow Sold: Date Dec 99 · Dairy Cow Bought: Date Feb 30"]
+toast: "✅ Restored: 1 Colony, 1 Log Entry"
+bin: {"id":"d1","added":"2026-12-01","count":40}
+log "Dec 23 · Dairy Cow · Sold 1 · $5": date "2026-12-23"
+card reads: careIso [["Dec 99",""],["Feb 30",""],["Jun 31",""],["Dec 0",""],["13/45/2026",""]]
+Money: {"sales":[["Dairy Cow","2026-12-23",5]],"spends":[]}
+Money tab: "This MonthIn$5$5$5Spent$0$0$0Net+$5+$5+$5This YearIn$5$5$5Spent$0$0$0Net+$5+$5+$5 Details › 🧾 Purchase💵 Sale Or Trade LatestDairy CowDec 23+$5See All Money ›🧾Sales LogEvery sale with buyers, the Bu"
+popup Misted + Fed: "Due TodayNever Logged · Every 7 Days"
+popup Protein: "Overdue 9dNever Logged · Every 14 Days"
+popup Calcium: "Due In 7dNever Logged · Every 30 Days"
+popup Mancae Seen: "—"
+tile: "🌘 Dairy Cow 🕯️ Needs Tending About 40 · 🍤 Protein Overdue"
+dueSchedule: [["2026-12-24",["Misting","Protein 9d"]],["2026-12-25",[]],["2026-12-26",[]]]
+Log tab mentions: [["13/45",false],["Dec 99",false],["Feb 30",false],["Mar 2",false]]
+
+== 5. Restore: supply text values and a reversed trip
+readBackup: ok true · skipped ["supplies: Moss"] · warn ["1 Record Had Values No Form Takes, So It Was Left Out (A Colony Keeps The Rest): Moss: On Hand -5 bags, Low At -1"]
+toast: "✅ Restored: 1 Colony, 0 Log Entries"
+supply "Leaf Litter": {"id":"s1","qty":"999999999 bags","low":"1e9"}
+supply "Coco": {"id":"s3","qty":2,"low":"0x10"}
+card supply reads: [["Coco",{"n":2,"unit":""},"0x10"],["Leaf Litter",{"n":999999999,"unit":"bags"},"1e9"]]
+sitter stored: away true from "2026-12-30" to "2026-12-01" · IsoRoom.awayNow null
+Today: "Today💧 Tend All💧 Mist + Feed (1)Dairy Cow💧 Done🍤 Protein (1)Dairy CowProtein Due🍤 Done🗓️ Coming UpDec 31Calcium: Dairy Cow ColoniesToday2, 2 DueLogMoneyMore"
+Pet Sitter Sheet trip boxes: from "2026-12-30" to "2027-01-05" away true
+
+== 6. Restore: a Bought / Split In naming another line, in a Dairy Cow bin (the forms and isopod_log refuse these)
+readBackup: ok true · skipped [] · warn ["2 Purchases Put Another Species Or Line Into A Colony: Check Those Colonies","1 Split Moved Animals Between Two Different Species Or Lines: Check Those Colonies"]
+toast: "✅ Restored: 2 Colonies, 4 Log Entries"
+log "Dec 20 · Dairy Cow · Bought 10 · $30 · Orange Dairy Cow": {"type":"event","id":"y1","date":"2026-12-20","sortKey":1797768000000,"species":"Dairy Cow","event":"Bought","qty":10,"price":30,"what":"Orange Dairy Cow","fx":{"bin":"Da… (213 chars)
+log "Dec 21 · Dairy Cow · Bought 5 · $20 · Cubaris": {"type":"event","id":"y2","date":"2026-12-21","sortKey":1797854400000,"species":"Dairy Cow","event":"Bought","qty":5,"price":20,"what":"Cubaris","fx":{"bin":"Dairy Cow","… (203 chars)
+log "Dec 22 · Cubaris · Split 3": {"type":"event","id":"y3","date":"2026-12-22","sortKey":1797940800000,"species":"Cubaris","event":"Split","qty":3,"pair":"p1","fx":{"bin":"Cubaris","at":3,"count":18}}
+log "Dec 22 · Dairy Cow · Split In 3": {"type":"event","id":"y4","date":"2026-12-22","sortKey":1797940800000,"species":"Dairy Cow","event":"Split In","qty":3,"pair":"p1","fx":{"bin":"Dairy Cow","at":4,"count":45}}
+counts: [["Dairy Cow",40],["Cubaris",15]]
+card's line check on these: "(no _lineIssues)"
+Dairy Cow history: ["Dec 22 · Split In 3 ✏️✕","Dec 21 · Bought 5 · $20 · Cubaris ✏️✕","Dec 20 · Bought 10 · $30 · Orange Dairy Cow ✏️✕"]
+
+== 7. isopod_log copy: text the forms cap at 200 (What, Buyer) or 40 (carrier)
+Sold buyer 300 → refused "Buyer Can Be At Most 200 Characters"
+Sold platform 300 → refused "Platform Can Be At Most 200 Characters"
+Bought seller 300 → refused "Seller Can Be At Most 200 Characters"
+Protein what 300 → refused "What Can Be At Most 200 Characters"
+Sold what 300 (General) → refused "What Can Be At Most 200 Characters"
+the forms: Sale What / Buyer maxlength 200 (cards/shared.js:1500, :1508); Purchase What 200 (:1374)
+
+== 8. schedule text no box takes (Edit Bin: whole 0-3,650)
+every.mist "100000 days": everyOf null · popup "✅ Due In 3dMisted 4d Ago · Every 7 Days" · Edit Bin box "100000 days" · Today dates ["2026-12-27"] · sitter null
+every.mist "999 months": everyOf null · popup "✅ Due In 3dMisted 4d Ago · Every 7 Days" · Edit Bin box "999 months" · Today dates ["2026-12-27"] · sitter null
+every.mist "0.4": everyOf 1 · popup "Overdue 3dMisted 4d Ago · Every 1 Day" · Edit Bin box "0.4" · Today dates ["2026-12-24"] · sitter null
+every.mist "1.5 weeks": everyOf 11 · popup "✅ Due In 7dMisted 4d Ago · Every 11 Days" · Edit Bin box "1.5 weeks" · Today dates ["2026-12-31"] · sitter null
+every.mist "2.5": everyOf 3 · popup "Overdue 1dMisted 4d Ago · Every 3 Days" · Edit Bin box "2.5" · Today dates ["2026-12-24"] · sitter null
+every.mist "1 year": everyOf 365 · popup "✅ Due In 361dMisted 4d Ago · Every 365 Days" · Edit Bin box "1 year" · Today dates [] · sitter null

@@ -1,0 +1,6 @@
+# Leaflitter on the new look (kit true): main list row level vs the colony page's Due First rows; today 2026-12-24; /root/w/r11wU
+DIFF Protein Today: main list "Tended · Protein Due" dot .k-dot.ok (ok) | colony page Litter / Substrate: Never Logged · Misted + Fed: ✅ Due In 6d · Protein: Due Today [amber] · Calcium: Due In 27d (warn) | Today ["Protein"] | _dueNow "-"
+SAME Protein Late: main list "Tended · Protein Overdue" dot .k-dot.late (late) | colony page Litter / Substrate: Never Logged · Misted + Fed: ✅ Due In 6d · Protein: Overdue 8d [red] · Calcium: Due In 27d (late) | Today ["Protein"] | _dueNow "-"
+SAME Mist Due: main list "Needs Tending" dot .k-dot.warn (warn) | colony page Litter / Substrate: Never Logged · Misted + Fed: Due Today [amber] · Protein: Due In 10d · Calcium: Due In 27d (warn) | Today ["Misting"] | _dueNow "-"
+SAME All Fine: main list "Tended" dot .k-dot.ok (ok) | colony page Litter / Substrate: Never Logged · Misted + Fed: ✅ Due In 6d · Protein: Due In 10d · Calcium: Due In 27d (ok) | Today [] | _dueNow "-"
+1 DIFF rows

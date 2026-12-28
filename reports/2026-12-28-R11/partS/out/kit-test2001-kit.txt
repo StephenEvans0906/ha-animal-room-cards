@@ -1,0 +1,1 @@
+test2001 ok: a test's time through FishLogic (app and Home Assistant zones), the importer, backup, sync cleaner, CSV and journal

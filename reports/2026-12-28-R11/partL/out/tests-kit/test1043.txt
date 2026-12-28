@@ -1,0 +1,2 @@
+TypeError: Cannot read properties of null (reading 'click')
+    at /root/w/r11wL/test/test1043.js:19:44

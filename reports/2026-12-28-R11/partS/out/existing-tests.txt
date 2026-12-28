@@ -1,0 +1,30 @@
+test35 exit 0 test35 ok
+test47 exit 0 test47 ok
+test3176 exit 0 test3176 ok
+test3233 exit 0 test3233: due first in all three apps
+test3250 exit 0 test3250 ok
+test3251 exit 0 test3251 ok
+test3252 exit 0 test3252 ok
+test3253 exit 0 test3253 ok
+test3254 exit 0 test3254 ok
+test3255 exit 0 test3255 ok
+test3256 exit 0 test3256 ok
+test3257 exit 0 test3257 ok
+test3340 exit 0 test3340: due line colors win the cascade
+test3343 exit 0 test3343: Siphon rows follow Seasonal Schedules, Today's button, Room Equipment 
+test3350 exit 0 test3350 ok
+test3351 exit 0 test3351 ok
+test3352 exit 0 test3352 ok
+test3353 exit 0 test3353 ok
+test3354 exit 0 test3354 ok
+test3390 exit 0 test3390: the sync and Restore keep the text the card reads
+test3391 exit 0 test3391: renames keep a dose's history, a water value's key and seasonal rules;
+test3392 exit 0 test3392: importer numbers, the scripts' seasons / away / unit checks, Away no-c
+test3393 exit 0 test3393: on a Pet Sitter trip the due rows say With The Sitter
+test3440 exit 0 test3440: the sync keeps text values only within the plain numbers' ranges
+test3441 exit 0 test3441: fish_tank_update refuses a dose rename onto a taken name, trips and ru
+test3442 exit 0 test3442: a dose renamed onto a taken name is refused; a renamed custom value's 
+test3443 exit 0 test3443: the importer makes one water change from two columns, and Qty follows 
+test3444 exit 0 test3444: Edit Entry summaries read kept values with the card's readers
+test3445 exit 0 test3445: a Siphon job due later in a trip says With The Sitter, up to the last 
+test3446 exit 0 test3446: the sitter sheet reads trip days with ARC.oldDate; "Dec 15" is this ye

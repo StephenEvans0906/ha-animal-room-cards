@@ -1,0 +1,11 @@
+Bought, cat of 5000 characters → refused "Category Can Be At Most 200 Characters"
+Sold, cat "Isopods" → ok · stored cat "Isopods" pair undefined what undefined · count 35
+Sold, cat "Teleporters" → refused "Category Must Be One Of Isopods, Other"
+Sold, pair of 5000 characters → refused "Pair Can Be At Most 200 Characters"
+Protein, cat "Food" → ok · stored cat "Food" pair undefined what undefined · count 40
+Bought, cat "isopods", Starter Culture 10 → ok · stored cat "Isopods" pair undefined what 15 · count 50
+Bought, cat "Isopods", Starter Culture 10 → ok · stored cat "Isopods" pair undefined what 15 · count 50
+Protein, what of 200 → ok · stored cat undefined pair undefined what 200 · count 40
+Protein, what of 201 → refused "What Can Be At Most 200 Characters"
+Protein, what of 200 + outer spaces → ok · stored cat undefined pair undefined what 200 · count 40
+Sold, buyer of 100 emoji (200 UTF-16 units) → ok · stored cat undefined pair undefined what undefined · count 39

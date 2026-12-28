@@ -1,0 +1,57 @@
+
+== siphon
+   surfaces (lighter should mean higher): bg #0a181e L=0.0081, surface #10232a L=0.0148, surface-2 #163038 L=0.0257, surface-3 #1d3b45 L=0.0382
+   ok  15.42:1 (needs 4.5) --k-ink #e8eef0 on --k-bg #0a181e: page text
+   ok  13.83:1 (needs 4.5) --k-ink #e8eef0 on --k-surface #10232a: rows, cards, sheets
+   ok   8.05:1 (needs 4.5) --k-muted #a3bbc1 on --k-surface #10232a: a row's second line, labels
+   ok   8.98:1 (needs 4.5) --k-muted #a3bbc1 on --k-bg #0a181e: muted text on the page
+   ok  11.24:1 (needs 4.5) --k-accent #5fe0d0 on --k-bg #0a181e: titles, text buttons on the page
+   ok  10.08:1 (needs 3) --k-accent #5fe0d0 on --k-surface #10232a: text buttons in a sheet, icons
+   ok   9.83:1 (needs 4.5) --k-on-accent #03272b on --k-accent #5fe0d0: primary pill, + Log
+   ok  10.16:1 (needs 4.5) --k-ink #e8eef0 on --k-surface-3 #1d3b45: toast, secondary pill
+   ok   7.40:1 (needs 4.5) --k-accent #5fe0d0 on --k-surface-3 #1d3b45: the toast's Undo
+   ok   7.08:1 (needs 4.5) --k-late #ff8a7a on --k-surface #10232a: late / overdue lines
+   ok   8.62:1 (needs 4.5) --k-warn #f2b14c on --k-surface #10232a: due-soon lines
+   ok   8.70:1 (needs 4.5) --k-ok #5fd39b on --k-surface #10232a: ok lines, money in
+   ok   8.05:1 (needs 4.5) --k-muted #a3bbc1 on --k-surface #10232a: tab bar labels (12px)
+   ok   8.63:1 (needs 3) --k-accent #5fe0d0 on --k-surface-2 #163038: the row avatar's icon / the active tab's icon
+   ok   8.52:1 the kit's fixed #1a0703 on siphon's --k-late: Today's badge, a delete waiting for its 2nd tap
+   (the kit's fixed Pro avatar #f2b14c / #3a2400 = 7.80:1, the same amber in every app; siphon's own --k-warn is #f2b14c)
+
+== corkbark
+   surfaces (lighter should mean higher): bg #06140a L=0.0056, surface #0d2013 L=0.0117, surface-2 #112918 L=0.0177, surface-3 #173822 L=0.0313
+   ok  15.92:1 (needs 4.5) --k-ink #f6eadb on --k-bg #06140a: page text
+   ok  14.36:1 (needs 4.5) --k-ink #f6eadb on --k-surface #0d2013: rows, cards, sheets
+   ok   6.67:1 (needs 4.5) --k-muted #8ca995 on --k-surface #0d2013: a row's second line, labels
+   ok   7.39:1 (needs 4.5) --k-muted #8ca995 on --k-bg #06140a: muted text on the page
+   ok   9.02:1 (needs 4.5) --k-accent #f0a344 on --k-bg #06140a: titles, text buttons on the page
+   ok   8.13:1 (needs 3) --k-accent #f0a344 on --k-surface #0d2013: text buttons in a sheet, icons
+   ok   8.84:1 (needs 4.5) --k-on-accent #1f1004 on --k-accent #f0a344: primary pill, + Log
+   ok  10.90:1 (needs 4.5) --k-ink #f6eadb on --k-surface-3 #173822: toast, secondary pill
+   ok   6.17:1 (needs 4.5) --k-accent #f0a344 on --k-surface-3 #173822: the toast's Undo
+   ok   4.91:1 (needs 4.5) --k-late #dc664d on --k-surface #0d2013: late / overdue lines
+   ok   8.08:1 (needs 4.5) --k-warn #e8a640 on --k-surface #0d2013: due-soon lines
+   ok   7.29:1 (needs 4.5) --k-ok #93b46c on --k-surface #0d2013: ok lines, money in
+   ok   6.67:1 (needs 4.5) --k-muted #8ca995 on --k-surface #0d2013: tab bar labels (12px)
+   ok   7.40:1 (needs 3) --k-accent #f0a344 on --k-surface-2 #112918: the row avatar's icon / the active tab's icon
+   ok   5.63:1 the kit's fixed #1a0703 on corkbark's --k-late: Today's badge, a delete waiting for its 2nd tap
+   (the kit's fixed Pro avatar #f2b14c / #3a2400 = 7.80:1, the same amber in every app; corkbark's own --k-warn is #e8a640)
+
+== leaflitter
+   surfaces (lighter should mean higher): bg #140b06 L=0.0040, surface #2e1f14 L=0.0161, surface-2 #22160d L=0.0094, surface-3 #3a2818 L=0.0248  ← --k-surface-2 is DARKER than the step below it
+   ok  15.04:1 (needs 4.5) --k-ink #e9e2cf on --k-bg #140b06: page text
+   ok  12.29:1 (needs 4.5) --k-ink #e9e2cf on --k-surface #2e1f14: rows, cards, sheets
+   ok   6.88:1 (needs 4.5) --k-muted #b8a98c on --k-surface #2e1f14: a row's second line, labels
+   ok   8.42:1 (needs 4.5) --k-muted #b8a98c on --k-bg #140b06: muted text on the page
+   ok  14.20:1 (needs 4.5) --k-accent #b9eaa0 on --k-bg #140b06: titles, text buttons on the page
+   ok  11.60:1 (needs 3) --k-accent #b9eaa0 on --k-surface #2e1f14: text buttons in a sheet, icons
+   ok  11.93:1 (needs 4.5) --k-on-accent #13240c on --k-accent #b9eaa0: primary pill, + Log
+   ok  10.85:1 (needs 4.5) --k-ink #e9e2cf on --k-surface-3 #3a2818: toast, secondary pill
+   ok  10.25:1 (needs 4.5) --k-accent #b9eaa0 on --k-surface-3 #3a2818: the toast's Undo
+   ok   5.32:1 (needs 4.5) --k-late #e8735a on --k-surface #2e1f14: late / overdue lines
+   ok   7.57:1 (needs 4.5) --k-warn #e3a857 on --k-surface #2e1f14: due-soon lines
+   ok  11.60:1 (needs 4.5) --k-ok #b9eaa0 on --k-surface #2e1f14: ok lines, money in
+   ok   6.88:1 (needs 4.5) --k-muted #b8a98c on --k-surface #2e1f14: tab bar labels (12px)
+   ok  12.91:1 (needs 3) --k-accent #b9eaa0 on --k-surface-2 #22160d: the row avatar's icon / the active tab's icon
+   ok   6.54:1 the kit's fixed #1a0703 on leaflitter's --k-late: Today's badge, a delete waiting for its 2nd tap
+   (the kit's fixed Pro avatar #f2b14c / #3a2400 = 7.80:1, the same amber in every app; leaflitter's own --k-warn is #e3a857)

@@ -1,0 +1,47 @@
+## seasons
+on [true] → REFUSED "Months For wc Must Be 1 To 12"
+on [[4]] → REFUSED "Months For wc Must Be 1 To 12"
+on ['4.0'] → REFUSED "Months For wc Must Be 1 To 12"
+on [' 4 '] → OK "Updated Black Rose: seasons" | stored {"on":[" 4 "]} | card SEASON.clean reads {"on":[4]}
+on [4, 4, 4] → OK "Updated Black Rose: seasons" | stored {"on":[4,4,4]} | card SEASON.clean reads {"on":[4]}
+on {} → REFUSED "Months For wc Must Be 1 To 12"
+alt every '10' → OK "Updated Black Rose: seasons" | stored {"alt":{"m":[12],"every":"10"}} | card SEASON.clean reads {"alt":{"m":[12],"every":10}}
+alt every 10.5 → REFUSED "Every (Days) For wc Must Be 1 To 3,650"
+alt every true → REFUSED "Every (Days) For wc Must Be 1 To 3,650"
+alt m []  → REFUSED "Months For wc Must Be 1 To 12"
+alt with no m → REFUSED "Months For wc Must Be 1 To 12"
+rule {} (no on, no alt) → OK "Updated Black Rose: seasons" | stored {} | card SEASON.clean reads null
+rule with extra key → REFUSED "A Rule For wc Can Only Have on And alt (m, every)"
+rule 'abc' → REFUSED "Months For wc Must Be 1 To 12"
+key dose:nothing (no such dose) → OK "Updated Black Rose: seasons" | stored {"on":[4]} | card SEASON.clean reads {"on":[4]}
+key gear:winter filter → OK "Updated Black Rose: seasons" | stored {"on":[4]} | card SEASON.clean reads {"on":[4]}
+key top → OK "Updated Black Rose: seasons" | stored {"on":[4]} | card SEASON.clean reads {"on":[4]}
+key test → OK "Updated Black Rose: seasons" | stored {"on":[4]} | card SEASON.clean reads {"on":[4]}
+key 'gear:winter  filter' (two spaces) → OK "Updated Black Rose: seasons" | stored {"on":[4]} | card SEASON.clean reads {"on":[4]}
+seasons [] (an array) → REFUSED "Seasons Must Be A Set Of Rules"
+
+## away
+id {} → REFUSED "Each Trip Needs An Id (Up To 40 Letters Or Digits)"
+id '' → REFUSED "Each Trip Needs An Id (Up To 40 Letters Or Digits)"
+from 2026-02-30 → REFUSED "A Trip's From And To Must Be Dates (YYYY-MM-DD)"
+room 'yes' → REFUSED "A Trip's Room Must Be True Or False"
+note 141 chars → REFUSED "A Trip's Note Can Be Up To 140 Characters"
+note 5 (a number) → REFUSED "A Trip's Note Can Be Up To 140 Characters"
+two trips, same id → REFUSED "Two Trips Have The Id \"x\""
+trip 3 years long → REFUSED "A Trip Can Be Up To 120 Days"
+trip in 1990 → REFUSED "That Trip Is Over A Year Ago"
+extra field 5,000 chars → REFUSED "A Trip Can Only Have id, from, to, note And room (Not \"junk\")"
+a trip that is a string → REFUSED "Each Trip Needs An Id (Up To 40 Letters Or Digits)"
+400 trips → REFUSED "Up To 20 Trips Are Kept"
+
+## dose units
+unit "mL" → fish_log OK (stored "mL") | fish_tank_update OK (stored "mL")
+unit "ml/gal" → fish_log OK (stored "ml/gal") | fish_tank_update OK (stored "ml/gal")
+unit "drops" → fish_log OK (stored "drops") | fish_tank_update OK (stored "drops")
+unit "%" → fish_log REFUSED "Unit Must Be A Word (Like mL Or Drops)" | fish_tank_update REFUSED "Unit For Prime Must Be A Word (Like mL Or Drops)"
+unit "µL" → fish_log OK (stored "µL") | fish_tank_update OK (stored "µL")
+unit "1/2 tsp" → fish_log REFUSED "Unit Must Be A Word (Like mL Or Drops)" | fish_tank_update REFUSED "Unit For Prime Must Be A Word (Like mL Or Drops)"
+unit "tsp." → fish_log OK (stored "tsp.") | fish_tank_update OK (stored "tsp.")
+unit "aaaaaaaaaaaaaaaaaaaaa" → fish_log REFUSED "Unit Must Be A Word (Like mL Or Drops)" | fish_tank_update REFUSED "Unit For Prime Must Be A Word (Like mL Or Drops)"
+unit "mL\n" → fish_log OK (stored "mL") | fish_tank_update OK (stored "mL")
+unit " mL " → fish_log OK (stored "mL") | fish_tank_update OK (stored "mL")

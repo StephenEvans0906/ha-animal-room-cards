@@ -1,0 +1,6 @@
+ok - More: Siphon's App Store page, Leaflitter Coming Soon, no Google words
+ok - Pro sheet, Manage Subscription and Restore Purchase name the App Store only
+ok - blocked notifications: the iPhone's Settings, not Android's
+ok - iPhone: every tab and all 12 More screens name no Google / Play / Android
+ok - the Play build: Google Play and Android Settings as before
+test3532: all passed

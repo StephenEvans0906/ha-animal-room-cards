@@ -1,0 +1,242 @@
+
+=== phone, Maintenance Days off, no trip
+Checked No Record: tile "🔮  🌿 Tended About 30 · 🍤 Protein Overdue · 🦴 Calcium Overdue" · Today ["Protein 39d","Calcium 23d"]
+   Misted + Fed       BIG "✅ Tended" [plain] colour inherit (.kv span.duebig) · small "No Misting Date Yet · Every 7 Days"
+   Protein            BIG "Overdue 39d" [neg] colour #d9825b (.kv span.duebig.neg) · small "Never Logged · Every 14 Days"
+   Calcium            BIG "Overdue 23d" [neg] colour #d9825b (.kv span.duebig.neg) · small "Never Logged · Every 30 Days"
+   Litter / Substrate BIG "Never Logged" [plain] colour inherit (.kv span.duebig) · small "No Schedule"
+Checked Old Record: tile "🔮  🕯️ Needs Tending About 30 · 🍤 Protein Overdue · 🦴 Calcium Overdue" · Today ["Misting 7d","Protein 39d","Calcium 23d"]
+   Misted + Fed       BIG "Overdue 7d" [neg] colour #d9825b (.kv span.duebig.neg) · small "Misted 14d Ago · Every 7 Days"
+   Protein            BIG "Overdue 39d" [neg] colour #d9825b (.kv span.duebig.neg) · small "Never Logged · Every 14 Days"
+   Calcium            BIG "Overdue 23d" [neg] colour #d9825b (.kv span.duebig.neg) · small "Never Logged · Every 30 Days"
+   Litter / Substrate BIG "Never Logged" [plain] colour inherit (.kv span.duebig) · small "No Schedule"
+Every 1: tile "🪨  🕯️ Needs Tending About 30 · 🍤 Protein Overdue · 🦴 Calcium Overdue" · Today ["Misting","Protein 39d","Calcium 23d"]
+   Misted + Fed       BIG "Due Today" [bad] colour #e2a45c (.kv span.duebig.bad) · small "Misted Yesterday · Every 1 Day"
+   Protein            BIG "Overdue 39d" [neg] colour #d9825b (.kv span.duebig.neg) · small "Never Logged · Every 14 Days"
+   Calcium            BIG "Overdue 23d" [neg] colour #d9825b (.kv span.duebig.neg) · small "Never Logged · Every 30 Days"
+   Litter / Substrate BIG "Never Logged" [plain] colour inherit (.kv span.duebig) · small "No Schedule"
+Fresh: tile "🪲  🌱 New About 30" · Today ["Misting"]
+   Misted + Fed       BIG "Due Today" [bad] colour #e2a45c (.kv span.duebig.bad) · small "Never Logged · Every 7 Days"
+   Protein            BIG "Due In 11d" [plain] colour inherit (.kv span.duebig) · small "Never Logged · Every 14 Days"
+   Calcium            BIG "Due In 27d" [plain] colour inherit (.kv span.duebig) · small "Never Logged · Every 30 Days"
+   Litter / Substrate BIG "Never Logged" [plain] colour inherit (.kv span.duebig) · small "No Schedule"
+Late: tile "🪲  🕯️ Needs Tending About 30 · 🍤 Protein Overdue · 🦴 Calcium Overdue" · Today ["Misting 7d","Protein 9d","Calcium 54d"]
+   Misted + Fed       BIG "Overdue 7d" [neg] colour #d9825b (.kv span.duebig.neg) · small "Misted 14d Ago · Every 7 Days"
+   Protein            BIG "Overdue 9d" [neg] colour #d9825b (.kv span.duebig.neg) · small "Fed Protein 23d Ago · Every 14 Days"
+   Calcium            BIG "Overdue 54d" [neg] colour #d9825b (.kv span.duebig.neg) · small "Gave Calcium 84d Ago · Every 30 Days"
+   Litter / Substrate BIG "Never Logged" [plain] colour inherit (.kv span.duebig) · small "No Schedule"
+No Added: tile "🪵  🕯️ Needs Tending About 30 · 🍤 Protein Due · 🦴 Calcium Due" · Today ["Misting","Protein","Calcium"]
+   Misted + Fed       BIG "Due Today" [bad] colour #e2a45c (.kv span.duebig.bad) · small "Never Logged · Every 7 Days"
+   Protein            BIG "Due Today" [bad] colour #e2a45c (.kv span.duebig.bad) · small "Never Logged · Every 14 Days"
+   Calcium            BIG "Due Today" [bad] colour #e2a45c (.kv span.duebig.bad) · small "Never Logged · Every 30 Days"
+   Litter / Substrate BIG "Never Logged" [plain] colour inherit (.kv span.duebig) · small "No Schedule"
+No Added Old Text: tile "🌿  🕯️ Needs Tending About 30 · 🍤 Protein Due · 🦴 Calcium Due" · Today ["Misting","Protein","Calcium"]
+   Misted + Fed       BIG "Due Today" [bad] colour #e2a45c (.kv span.duebig.bad) · small "Never Logged · Every 7 Days"
+   Protein            BIG "Due Today" [bad] colour #e2a45c (.kv span.duebig.bad) · small "Never Logged · Every 14 Days"
+   Calcium            BIG "Due Today" [bad] colour #e2a45c (.kv span.duebig.bad) · small "Never Logged · Every 30 Days"
+   Litter / Substrate BIG "Never Logged" [plain] colour inherit (.kv span.duebig) · small "No Schedule"
+No Schedule: tile "🪲  🌿 Tended About 30" · Today []
+   Misted + Fed       BIG "✅ Misted 4d Ago" [plain] colour inherit (.kv span.duebig) · small "No Schedule"
+   Protein            BIG "Fed Protein 9d Ago" [plain] colour inherit (.kv span.duebig) · small "No Schedule"
+   Calcium            BIG "Never Logged" [plain] colour inherit (.kv span.duebig) · small "No Schedule"
+   Litter / Substrate BIG "Never Logged" [plain] colour inherit (.kv span.duebig) · small "No Schedule"
+No Schedule Never: tile "🪲  🌿 Tended About 30" · Today []
+   Misted + Fed       BIG "Never Logged" [plain] colour inherit (.kv span.duebig) · small "No Schedule"
+   Protein            BIG "Never Logged" [plain] colour inherit (.kv span.duebig) · small "No Schedule"
+   Calcium            BIG "Never Logged" [plain] colour inherit (.kv span.duebig) · small "No Schedule"
+   Litter / Substrate BIG "Never Logged" [plain] colour inherit (.kv span.duebig) · small "No Schedule"
+Soon: tile "🍂  🌿 Tended About 30 · 🦴 Calcium Due · 🍂 Top-Up Overdue" · Today ["Calcium","Top-Up 4d"]
+   Misted + Fed       BIG "✅ Due In 3d" [bad] colour #e2a45c (.kv span.duebig.bad) · small "Misted 4d Ago · Every 7 Days"
+   Protein            BIG "Due In 1d" [bad] colour #e2a45c (.kv span.duebig.bad) · small "Fed Protein 13d Ago · Every 14 Days"
+   Calcium            BIG "Due Today" [bad] colour #e2a45c (.kv span.duebig.bad) · small "Gave Calcium 30d Ago · Every 30 Days"
+   Litter / Substrate BIG "Overdue 4d" [neg] colour #d9825b (.kv span.duebig.neg) · small "Topped Up 14d Ago · Every 10 Days"
+Springs: tile "🌙  🌿 Tended 🌀 Springtails" · Today []
+   Misted + Fed       BIG "✅ Due In 5d" [plain] colour inherit (.kv span.duebig) · small "Misted 2d Ago · Every 7 Days"
+   Litter / Substrate BIG "Never Logged" [plain] colour inherit (.kv span.duebig) · small "No Schedule"
+Text Dates: tile "🌘  🌿 Tended About 30" · Today []
+   Misted + Fed       BIG "✅ Due In 3d" [bad] colour #e2a45c (.kv span.duebig.bad) · small "Misted 4d Ago · Every 7 Days"
+   Protein            BIG "Due In 10d" [plain] colour inherit (.kv span.duebig) · small "Fed Protein 4d Ago · Every 14 Days"
+   Calcium            BIG "Due In 7d" [plain] colour inherit (.kv span.duebig) · small "Never Logged · Every 30 Days"
+   Litter / Substrate BIG "Never Logged" [plain] colour inherit (.kv span.duebig) · small "No Schedule"
+
+=== phone, Maintenance Days on (Monday, closest)
+Checked No Record: tile "🔮  🌿 Tended About 30 · 🍤 Protein Overdue · 🦴 Calcium Overdue" · Today ["Protein 38d","Calcium 17d"]
+   Misted + Fed       BIG "✅ Tended" [plain] colour inherit (.kv span.duebig) · small "No Misting Date Yet · Every 7 Days"
+   Protein            BIG "Overdue 38d" [neg] colour #d9825b (.kv span.duebig.neg) · small "Never Logged · Every 14 Days"
+   Calcium            BIG "Overdue 17d" [neg] colour #d9825b (.kv span.duebig.neg) · small "Never Logged · Every 30 Days"
+   Litter / Substrate BIG "Never Logged" [plain] colour inherit (.kv span.duebig) · small "No Schedule"
+Checked Old Record: tile "🔮  🕯️ Needs Tending About 30 · 🍤 Protein Overdue · 🦴 Calcium Overdue" · Today ["Misting 3d","Protein 38d","Calcium 17d"]
+   Misted + Fed       BIG "Overdue 3d" [neg] colour #d9825b (.kv span.duebig.neg) · small "Misted 14d Ago · Every 7 Days"
+   Protein            BIG "Overdue 38d" [neg] colour #d9825b (.kv span.duebig.neg) · small "Never Logged · Every 14 Days"
+   Calcium            BIG "Overdue 17d" [neg] colour #d9825b (.kv span.duebig.neg) · small "Never Logged · Every 30 Days"
+   Litter / Substrate BIG "Never Logged" [plain] colour inherit (.kv span.duebig) · small "No Schedule"
+Every 1: tile "🪨  🕯️ Needs Tending About 30 · 🍤 Protein Overdue · 🦴 Calcium Overdue" · Today ["Misting","Protein 38d","Calcium 17d"]
+   Misted + Fed       BIG "Due Today" [bad] colour #e2a45c (.kv span.duebig.bad) · small "Misted Yesterday · Every 1 Day"
+   Protein            BIG "Overdue 38d" [neg] colour #d9825b (.kv span.duebig.neg) · small "Never Logged · Every 14 Days"
+   Calcium            BIG "Overdue 17d" [neg] colour #d9825b (.kv span.duebig.neg) · small "Never Logged · Every 30 Days"
+   Litter / Substrate BIG "Never Logged" [plain] colour inherit (.kv span.duebig) · small "No Schedule"
+Fresh: tile "🪲  🌱 New About 30" · Today ["Misting"]
+   Misted + Fed       BIG "Due Today" [bad] colour #e2a45c (.kv span.duebig.bad) · small "Never Logged · Every 7 Days"
+   Protein            BIG "Due In 11d" [plain] colour inherit (.kv span.duebig) · small "Never Logged · Every 14 Days"
+   Calcium            BIG "Due In 25d (Maintenance Day)" [plain] colour inherit (.kv span.duebig) · small "Never Logged · Every 30 Days"
+   Litter / Substrate BIG "Never Logged" [plain] colour inherit (.kv span.duebig) · small "No Schedule"
+Late: tile "🪲  🕯️ Needs Tending About 30 · 🍤 Protein Overdue · 🦴 Calcium Overdue" · Today ["Misting 3d","Protein 3d","Calcium 52d"]
+   Misted + Fed       BIG "Overdue 3d" [neg] colour #d9825b (.kv span.duebig.neg) · small "Misted 14d Ago · Every 7 Days"
+   Protein            BIG "Overdue 3d" [neg] colour #d9825b (.kv span.duebig.neg) · small "Fed Protein 23d Ago · Every 14 Days"
+   Calcium            BIG "Overdue 52d" [neg] colour #d9825b (.kv span.duebig.neg) · small "Gave Calcium 84d Ago · Every 30 Days"
+   Litter / Substrate BIG "Never Logged" [plain] colour inherit (.kv span.duebig) · small "No Schedule"
+No Added: tile "🪵  🕯️ Needs Tending About 30 · 🍤 Protein Due · 🦴 Calcium Due" · Today ["Misting","Protein","Calcium"]
+   Misted + Fed       BIG "Due Today" [bad] colour #e2a45c (.kv span.duebig.bad) · small "Never Logged · Every 7 Days"
+   Protein            BIG "Due Today" [bad] colour #e2a45c (.kv span.duebig.bad) · small "Never Logged · Every 14 Days"
+   Calcium            BIG "Due Today" [bad] colour #e2a45c (.kv span.duebig.bad) · small "Never Logged · Every 30 Days"
+   Litter / Substrate BIG "Never Logged" [plain] colour inherit (.kv span.duebig) · small "No Schedule"
+No Added Old Text: tile "🌿  🕯️ Needs Tending About 30 · 🍤 Protein Due · 🦴 Calcium Due" · Today ["Misting","Protein","Calcium"]
+   Misted + Fed       BIG "Due Today" [bad] colour #e2a45c (.kv span.duebig.bad) · small "Never Logged · Every 7 Days"
+   Protein            BIG "Due Today" [bad] colour #e2a45c (.kv span.duebig.bad) · small "Never Logged · Every 14 Days"
+   Calcium            BIG "Due Today" [bad] colour #e2a45c (.kv span.duebig.bad) · small "Never Logged · Every 30 Days"
+   Litter / Substrate BIG "Never Logged" [plain] colour inherit (.kv span.duebig) · small "No Schedule"
+No Schedule: tile "🪲  🌿 Tended About 30" · Today []
+   Misted + Fed       BIG "✅ Misted 4d Ago" [plain] colour inherit (.kv span.duebig) · small "No Schedule"
+   Protein            BIG "Fed Protein 9d Ago" [plain] colour inherit (.kv span.duebig) · small "No Schedule"
+   Calcium            BIG "Never Logged" [plain] colour inherit (.kv span.duebig) · small "No Schedule"
+   Litter / Substrate BIG "Never Logged" [plain] colour inherit (.kv span.duebig) · small "No Schedule"
+No Schedule Never: tile "🪲  🌿 Tended About 30" · Today []
+   Misted + Fed       BIG "Never Logged" [plain] colour inherit (.kv span.duebig) · small "No Schedule"
+   Protein            BIG "Never Logged" [plain] colour inherit (.kv span.duebig) · small "No Schedule"
+   Calcium            BIG "Never Logged" [plain] colour inherit (.kv span.duebig) · small "No Schedule"
+   Litter / Substrate BIG "Never Logged" [plain] colour inherit (.kv span.duebig) · small "No Schedule"
+Soon: tile "🍂  🌿 Tended About 30 · 🍂 Top-Up Overdue" · Today ["Top-Up 3d"]
+   Misted + Fed       BIG "✅ Due In 4d (Maintenance Day)" [plain] colour inherit (.kv span.duebig) · small "Misted 4d Ago · Every 7 Days"
+   Protein            BIG "Due In 4d (Maintenance Day)" [plain] colour inherit (.kv span.duebig) · small "Fed Protein 13d Ago · Every 14 Days"
+   Calcium            BIG "Due In 4d (Maintenance Day)" [plain] colour inherit (.kv span.duebig) · small "Gave Calcium 30d Ago · Every 30 Days"
+   Litter / Substrate BIG "Overdue 3d" [neg] colour #d9825b (.kv span.duebig.neg) · small "Topped Up 14d Ago · Every 10 Days"
+Springs: tile "🌙  🌿 Tended 🌀 Springtails" · Today []
+   Misted + Fed       BIG "✅ Due In 4d (Maintenance Day)" [plain] colour inherit (.kv span.duebig) · small "Misted 2d Ago · Every 7 Days"
+   Litter / Substrate BIG "Never Logged" [plain] colour inherit (.kv span.duebig) · small "No Schedule"
+Text Dates: tile "🌘  🌿 Tended About 30" · Today []
+   Misted + Fed       BIG "✅ Due In 4d (Maintenance Day)" [plain] colour inherit (.kv span.duebig) · small "Misted 4d Ago · Every 7 Days"
+   Protein            BIG "Due In 11d (Maintenance Day)" [plain] colour inherit (.kv span.duebig) · small "Fed Protein 4d Ago · Every 14 Days"
+   Calcium            BIG "Due In 4d (Maintenance Day)" [plain] colour inherit (.kv span.duebig) · small "Never Logged · Every 30 Days"
+   Litter / Substrate BIG "Never Logged" [plain] colour inherit (.kv span.duebig) · small "No Schedule"
+
+(IsoRoom.awayNow: {"from":"2026-12-22","to":"2026-12-29","back":"2026-12-30"})
+
+=== phone, on a trip (Dec 22-30)
+Checked No Record: tile "🔮  ✈️ With The Sitter About 30" · Today ["Protein 39d","Calcium 23d"]
+   Misted + Fed       BIG "✅ Tended" [plain] colour inherit (.kv span.duebig) · small "No Misting Date Yet · Every 7 Days"
+   Protein            BIG "✈️ With The Sitter" [plain] colour inherit (.kv span.duebig) · small "Never Logged · Every 14 Days"
+   Calcium            BIG "✈️ With The Sitter" [plain] colour inherit (.kv span.duebig) · small "Never Logged · Every 30 Days"
+   Litter / Substrate BIG "Never Logged" [plain] colour inherit (.kv span.duebig) · small "No Schedule"
+Checked Old Record: tile "🔮  ✈️ With The Sitter About 30" · Today ["Misting 7d","Protein 39d","Calcium 23d"]
+   Misted + Fed       BIG "✈️ With The Sitter" [plain] colour inherit (.kv span.duebig) · small "Misted 14d Ago · Every 7 Days"
+   Protein            BIG "✈️ With The Sitter" [plain] colour inherit (.kv span.duebig) · small "Never Logged · Every 14 Days"
+   Calcium            BIG "✈️ With The Sitter" [plain] colour inherit (.kv span.duebig) · small "Never Logged · Every 30 Days"
+   Litter / Substrate BIG "Never Logged" [plain] colour inherit (.kv span.duebig) · small "No Schedule"
+Every 1: tile "🪨  ✈️ With The Sitter About 30" · Today ["Misting","Protein 39d","Calcium 23d"]
+   Misted + Fed       BIG "✈️ With The Sitter" [plain] colour inherit (.kv span.duebig) · small "Misted Yesterday · Every 1 Day"
+   Protein            BIG "✈️ With The Sitter" [plain] colour inherit (.kv span.duebig) · small "Never Logged · Every 14 Days"
+   Calcium            BIG "✈️ With The Sitter" [plain] colour inherit (.kv span.duebig) · small "Never Logged · Every 30 Days"
+   Litter / Substrate BIG "Never Logged" [plain] colour inherit (.kv span.duebig) · small "No Schedule"
+Fresh: tile "🪲  ✈️ With The Sitter About 30" · Today ["Misting"]
+   Misted + Fed       BIG "✈️ With The Sitter" [plain] colour inherit (.kv span.duebig) · small "Never Logged · Every 7 Days"
+   Protein            BIG "Due In 11d" [plain] colour inherit (.kv span.duebig) · small "Never Logged · Every 14 Days"
+   Calcium            BIG "Due In 27d" [plain] colour inherit (.kv span.duebig) · small "Never Logged · Every 30 Days"
+   Litter / Substrate BIG "Never Logged" [plain] colour inherit (.kv span.duebig) · small "No Schedule"
+Late: tile "🪲  ✈️ With The Sitter About 30" · Today ["Misting 7d","Protein 9d","Calcium 54d"]
+   Misted + Fed       BIG "✈️ With The Sitter" [plain] colour inherit (.kv span.duebig) · small "Misted 14d Ago · Every 7 Days"
+   Protein            BIG "✈️ With The Sitter" [plain] colour inherit (.kv span.duebig) · small "Fed Protein 23d Ago · Every 14 Days"
+   Calcium            BIG "✈️ With The Sitter" [plain] colour inherit (.kv span.duebig) · small "Gave Calcium 84d Ago · Every 30 Days"
+   Litter / Substrate BIG "Never Logged" [plain] colour inherit (.kv span.duebig) · small "No Schedule"
+No Added: tile "🪵  ✈️ With The Sitter About 30" · Today ["Misting","Protein","Calcium"]
+   Misted + Fed       BIG "✈️ With The Sitter" [plain] colour inherit (.kv span.duebig) · small "Never Logged · Every 7 Days"
+   Protein            BIG "✈️ With The Sitter" [plain] colour inherit (.kv span.duebig) · small "Never Logged · Every 14 Days"
+   Calcium            BIG "✈️ With The Sitter" [plain] colour inherit (.kv span.duebig) · small "Never Logged · Every 30 Days"
+   Litter / Substrate BIG "Never Logged" [plain] colour inherit (.kv span.duebig) · small "No Schedule"
+No Added Old Text: tile "🌿  ✈️ With The Sitter About 30" · Today ["Misting","Protein","Calcium"]
+   Misted + Fed       BIG "✈️ With The Sitter" [plain] colour inherit (.kv span.duebig) · small "Never Logged · Every 7 Days"
+   Protein            BIG "✈️ With The Sitter" [plain] colour inherit (.kv span.duebig) · small "Never Logged · Every 14 Days"
+   Calcium            BIG "✈️ With The Sitter" [plain] colour inherit (.kv span.duebig) · small "Never Logged · Every 30 Days"
+   Litter / Substrate BIG "Never Logged" [plain] colour inherit (.kv span.duebig) · small "No Schedule"
+No Schedule: tile "🪲  ✈️ With The Sitter About 30" · Today []
+   Misted + Fed       BIG "✅ Misted 4d Ago" [plain] colour inherit (.kv span.duebig) · small "No Schedule"
+   Protein            BIG "Fed Protein 9d Ago" [plain] colour inherit (.kv span.duebig) · small "No Schedule"
+   Calcium            BIG "Never Logged" [plain] colour inherit (.kv span.duebig) · small "No Schedule"
+   Litter / Substrate BIG "Never Logged" [plain] colour inherit (.kv span.duebig) · small "No Schedule"
+No Schedule Never: tile "🪲  ✈️ With The Sitter About 30" · Today []
+   Misted + Fed       BIG "Never Logged" [plain] colour inherit (.kv span.duebig) · small "No Schedule"
+   Protein            BIG "Never Logged" [plain] colour inherit (.kv span.duebig) · small "No Schedule"
+   Calcium            BIG "Never Logged" [plain] colour inherit (.kv span.duebig) · small "No Schedule"
+   Litter / Substrate BIG "Never Logged" [plain] colour inherit (.kv span.duebig) · small "No Schedule"
+Soon: tile "🍂  ✈️ With The Sitter About 30" · Today ["Calcium","Top-Up 4d"]
+   Misted + Fed       BIG "✈️ With The Sitter" [plain] colour inherit (.kv span.duebig) · small "Misted 4d Ago · Every 7 Days"
+   Protein            BIG "✈️ With The Sitter" [plain] colour inherit (.kv span.duebig) · small "Fed Protein 13d Ago · Every 14 Days"
+   Calcium            BIG "✈️ With The Sitter" [plain] colour inherit (.kv span.duebig) · small "Gave Calcium 30d Ago · Every 30 Days"
+   Litter / Substrate BIG "✈️ With The Sitter" [plain] colour inherit (.kv span.duebig) · small "Topped Up 14d Ago · Every 10 Days"
+Springs: tile "🌙  ✈️ With The Sitter 🌀 Springtails" · Today []
+   Misted + Fed       BIG "✈️ With The Sitter" [plain] colour inherit (.kv span.duebig) · small "Misted 2d Ago · Every 7 Days"
+   Litter / Substrate BIG "Never Logged" [plain] colour inherit (.kv span.duebig) · small "No Schedule"
+Text Dates: tile "🌘  ✈️ With The Sitter About 30" · Today []
+   Misted + Fed       BIG "✈️ With The Sitter" [plain] colour inherit (.kv span.duebig) · small "Misted 4d Ago · Every 7 Days"
+   Protein            BIG "Due In 10d" [plain] colour inherit (.kv span.duebig) · small "Fed Protein 4d Ago · Every 14 Days"
+   Calcium            BIG "Due In 7d" [plain] colour inherit (.kv span.duebig) · small "Never Logged · Every 30 Days"
+   Litter / Substrate BIG "Never Logged" [plain] colour inherit (.kv span.duebig) · small "No Schedule"
+
+=== dashboard (Isopod Grove card, clock Dec 24 2026)
+Fresh: tile "🪲  🌱 New ⏳ Researching Care… About 30" · Today ["Misting"]
+   Misted + Fed       BIG "Due Today" [bad] colour #e2a45c (.kv span.duebig.bad) · small "Never Logged · Every 7 Days"
+   Protein            BIG "Due In 11d" [plain] colour inherit (.kv span.duebig) · small "Never Logged · Every 14 Days"
+   Calcium            BIG "Due In 27d" [plain] colour inherit (.kv span.duebig) · small "Never Logged · Every 30 Days"
+   Litter / Substrate BIG "Never Logged" [plain] colour inherit (.kv span.duebig) · small "No Schedule"
+Soon: tile "🍂  🌿 Tended ⏳ Researching Care… About 30 · 🦴 Calcium Due · 🍂 Top-Up Overdue" · Today ["Calcium","Top-Up 4d"]
+   Misted + Fed       BIG "✅ Due In 3d" [bad] colour #e2a45c (.kv span.duebig.bad) · small "Misted 4d Ago · Every 7 Days"
+   Protein            BIG "Due In 1d" [bad] colour #e2a45c (.kv span.duebig.bad) · small "Fed Protein 13d Ago · Every 14 Days"
+   Calcium            BIG "Due Today" [bad] colour #e2a45c (.kv span.duebig.bad) · small "Gave Calcium 30d Ago · Every 30 Days"
+   Litter / Substrate BIG "Overdue 4d" [neg] colour #d9825b (.kv span.duebig.neg) · small "Topped Up 14d Ago · Every 10 Days"
+Late: tile "🪲  🕯️ Needs Tending ⏳ Researching Care… About 30 · 🍤 Protein Overdue · 🦴 Calcium Overdue" · Today ["Misting 7d","Protein 9d","Calcium 54d"]
+   Misted + Fed       BIG "Overdue 7d" [neg] colour #d9825b (.kv span.duebig.neg) · small "Misted 14d Ago · Every 7 Days"
+   Protein            BIG "Overdue 9d" [neg] colour #d9825b (.kv span.duebig.neg) · small "Fed Protein 23d Ago · Every 14 Days"
+   Calcium            BIG "Overdue 54d" [neg] colour #d9825b (.kv span.duebig.neg) · small "Gave Calcium 84d Ago · Every 30 Days"
+   Litter / Substrate BIG "Never Logged" [plain] colour inherit (.kv span.duebig) · small "No Schedule"
+No Added: tile "🪵  🕯️ Needs Tending ⏳ Researching Care… About 30 · 🍤 Protein Due · 🦴 Calcium Due" · Today ["Misting","Protein","Calcium"]
+   Misted + Fed       BIG "Due Today" [bad] colour #e2a45c (.kv span.duebig.bad) · small "Never Logged · Every 7 Days"
+   Protein            BIG "Due Today" [bad] colour #e2a45c (.kv span.duebig.bad) · small "Never Logged · Every 14 Days"
+   Calcium            BIG "Due Today" [bad] colour #e2a45c (.kv span.duebig.bad) · small "Never Logged · Every 30 Days"
+   Litter / Substrate BIG "Never Logged" [plain] colour inherit (.kv span.duebig) · small "No Schedule"
+No Added Old Text: tile "🌿  🕯️ Needs Tending ⏳ Researching Care… About 30 · 🍤 Protein Due · 🦴 Calcium Due" · Today ["Misting","Protein","Calcium"]
+   Misted + Fed       BIG "Due Today" [bad] colour #e2a45c (.kv span.duebig.bad) · small "Never Logged · Every 7 Days"
+   Protein            BIG "Due Today" [bad] colour #e2a45c (.kv span.duebig.bad) · small "Never Logged · Every 14 Days"
+   Calcium            BIG "Due Today" [bad] colour #e2a45c (.kv span.duebig.bad) · small "Never Logged · Every 30 Days"
+   Litter / Substrate BIG "Never Logged" [plain] colour inherit (.kv span.duebig) · small "No Schedule"
+No Schedule: tile "🪲  🌿 Tended ⏳ Researching Care… About 30" · Today []
+   Misted + Fed       BIG "✅ Misted 4d Ago" [plain] colour inherit (.kv span.duebig) · small "No Schedule"
+   Protein            BIG "Fed Protein 9d Ago" [plain] colour inherit (.kv span.duebig) · small "No Schedule"
+   Calcium            BIG "Never Logged" [plain] colour inherit (.kv span.duebig) · small "No Schedule"
+   Litter / Substrate BIG "Never Logged" [plain] colour inherit (.kv span.duebig) · small "No Schedule"
+No Schedule Never: tile "🪲  🌿 Tended ⏳ Researching Care… About 30" · Today []
+   Misted + Fed       BIG "Never Logged" [plain] colour inherit (.kv span.duebig) · small "No Schedule"
+   Protein            BIG "Never Logged" [plain] colour inherit (.kv span.duebig) · small "No Schedule"
+   Calcium            BIG "Never Logged" [plain] colour inherit (.kv span.duebig) · small "No Schedule"
+   Litter / Substrate BIG "Never Logged" [plain] colour inherit (.kv span.duebig) · small "No Schedule"
+Springs: tile "🌙  🌿 Tended ⏳ Researching Care… 🌀 Springtails" · Today []
+   Misted + Fed       BIG "✅ Due In 5d" [plain] colour inherit (.kv span.duebig) · small "Misted 2d Ago · Every 7 Days"
+   Litter / Substrate BIG "Never Logged" [plain] colour inherit (.kv span.duebig) · small "No Schedule"
+Checked No Record: tile "🔮  🌿 Tended ⏳ Researching Care… About 30 · 🍤 Protein Overdue · 🦴 Calcium Overdue" · Today ["Protein 39d","Calcium 23d"]
+   Misted + Fed       BIG "✅ Tended" [plain] colour inherit (.kv span.duebig) · small "No Misting Date Yet · Every 7 Days"
+   Protein            BIG "Overdue 39d" [neg] colour #d9825b (.kv span.duebig.neg) · small "Never Logged · Every 14 Days"
+   Calcium            BIG "Overdue 23d" [neg] colour #d9825b (.kv span.duebig.neg) · small "Never Logged · Every 30 Days"
+   Litter / Substrate BIG "Never Logged" [plain] colour inherit (.kv span.duebig) · small "No Schedule"
+Checked Old Record: tile "🔮  🕯️ Needs Tending ⏳ Researching Care… About 30 · 🍤 Protein Overdue · 🦴 Calcium Overdue" · Today ["Misting 7d","Protein 39d","Calcium 23d"]
+   Misted + Fed       BIG "Overdue 7d" [neg] colour #d9825b (.kv span.duebig.neg) · small "Misted 14d Ago · Every 7 Days"
+   Protein            BIG "Overdue 39d" [neg] colour #d9825b (.kv span.duebig.neg) · small "Never Logged · Every 14 Days"
+   Calcium            BIG "Overdue 23d" [neg] colour #d9825b (.kv span.duebig.neg) · small "Never Logged · Every 30 Days"
+   Litter / Substrate BIG "Never Logged" [plain] colour inherit (.kv span.duebig) · small "No Schedule"
+Every 1: tile "🪨  🕯️ Needs Tending ⏳ Researching Care… About 30 · 🍤 Protein Overdue · 🦴 Calcium Overdue" · Today ["Misting","Protein 39d","Calcium 23d"]
+   Misted + Fed       BIG "Due Today" [bad] colour #e2a45c (.kv span.duebig.bad) · small "Misted Yesterday · Every 1 Day"
+   Protein            BIG "Overdue 39d" [neg] colour #d9825b (.kv span.duebig.neg) · small "Never Logged · Every 14 Days"
+   Calcium            BIG "Overdue 23d" [neg] colour #d9825b (.kv span.duebig.neg) · small "Never Logged · Every 30 Days"
+   Litter / Substrate BIG "Never Logged" [plain] colour inherit (.kv span.duebig) · small "No Schedule"
+Text Dates: tile "🌘  🌿 Tended ⏳ Researching Care… About 30" · Today []
+   Misted + Fed       BIG "✅ Due In 3d" [bad] colour #e2a45c (.kv span.duebig.bad) · small "Misted 4d Ago · Every 7 Days"
+   Protein            BIG "Due In 10d" [plain] colour inherit (.kv span.duebig) · small "Fed Protein 4d Ago · Every 14 Days"
+   Calcium            BIG "Due In 7d" [plain] colour inherit (.kv span.duebig) · small "Never Logged · Every 30 Days"
+   Litter / Substrate BIG "Never Logged" [plain] colour inherit (.kv span.duebig) · small "No Schedule"

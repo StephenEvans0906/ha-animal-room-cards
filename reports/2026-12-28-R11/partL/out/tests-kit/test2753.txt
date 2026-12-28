@@ -1,0 +1,15 @@
+ok - the label's QR opens the app itself (leaflitter://colony/bin-rd)
+ok - and it's a small code
+ok - a label printed before still opens
+ok - the old bin got an id and its label a QR (bin-my1e4i8l-zebra)
+ok - a removed colony's label says so (⚠️ That Label's Colony (Orange Cream) Was Removed From This Phone)
+ok - an unknown one as before
+ok - Edit Bin is open
+ok - it asks before dropping what's typed
+ok - both answers are full buttons
+ok - Keep Typing keeps the form (✅ Kept What You Typed)
+ok - Open goes to the colony and says so (Discarded Changes)
+ok - with nothing typed it opens at once
+TypeError: Cannot read properties of null (reading 'textContent')
+    at tile (/root/w/r11wL/test/test2753.js:54:60)
+    at /root/w/r11wL/test/test2753.js:55:43

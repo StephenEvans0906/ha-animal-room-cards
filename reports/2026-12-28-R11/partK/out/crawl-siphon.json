@@ -1,0 +1,4256 @@
+{
+ "screens": [
+  {
+   "key": "page:Siphon: Tanks",
+   "path": "main",
+   "controls": 19,
+   "noname": [],
+   "emojiName": [],
+   "placeholderOnly": [],
+   "small": [],
+   "inlineSmall": [],
+   "norole": []
+  },
+  {
+   "key": "sheet:Search",
+   "path": "main → Search",
+   "controls": 2,
+   "noname": [],
+   "emojiName": [],
+   "placeholderOnly": [],
+   "small": [],
+   "inlineSmall": [],
+   "norole": []
+  },
+  {
+   "key": "sheet:Add A Tank",
+   "path": "main → Add A Tank",
+   "controls": 38,
+   "noname": [],
+   "emojiName": [],
+   "placeholderOnly": [],
+   "small": [],
+   "inlineSmall": [],
+   "norole": []
+  },
+  {
+   "key": "sheet:More Options",
+   "path": "main → More Options",
+   "controls": 9,
+   "noname": [],
+   "emojiName": [],
+   "placeholderOnly": [],
+   "small": [],
+   "inlineSmall": [],
+   "norole": []
+  },
+  {
+   "key": "sheet:Black Rose · Overview",
+   "path": "main → Black Rose, 40 gal, Water Change Overdue 1d",
+   "controls": 23,
+   "noname": [],
+   "emojiName": [],
+   "placeholderOnly": [],
+   "small": [],
+   "inlineSmall": [],
+   "norole": []
+  },
+  {
+   "key": "sheet:Lotl Lounge · Overview",
+   "path": "main → Lotl Lounge, 40 gal, Water Change In 5d",
+   "controls": 24,
+   "noname": [],
+   "emojiName": [],
+   "placeholderOnly": [],
+   "small": [],
+   "inlineSmall": [],
+   "norole": []
+  },
+  {
+   "key": "sheet:Murder Bowl · Overview",
+   "path": "main → Murder Bowl, 29 gal, Water Change Overdue 9d",
+   "controls": 23,
+   "noname": [],
+   "emojiName": [],
+   "placeholderOnly": [],
+   "small": [],
+   "inlineSmall": [],
+   "norole": []
+  },
+  {
+   "key": "page:Today",
+   "path": "today",
+   "controls": 18,
+   "noname": [],
+   "emojiName": [],
+   "placeholderOnly": [],
+   "small": [],
+   "inlineSmall": [],
+   "norole": []
+  },
+  {
+   "key": "sheet:Lotl Lounge · Log",
+   "path": "today → Done: Fed Axolotl Pellets, Lotl Lounge",
+   "controls": 28,
+   "noname": [],
+   "emojiName": [],
+   "placeholderOnly": [],
+   "small": [],
+   "inlineSmall": [],
+   "norole": []
+  },
+  {
+   "key": "page:Log",
+   "path": "log",
+   "controls": 24,
+   "noname": [],
+   "emojiName": [],
+   "placeholderOnly": [],
+   "small": [],
+   "inlineSmall": [],
+   "norole": []
+  },
+  {
+   "key": "sheet:Money",
+   "path": "money",
+   "controls": 4,
+   "noname": [],
+   "emojiName": [],
+   "placeholderOnly": [],
+   "small": [],
+   "inlineSmall": [],
+   "norole": []
+  },
+  {
+   "key": "sheet:Purchase",
+   "path": "money → Log A Purchase",
+   "controls": 11,
+   "noname": [],
+   "emojiName": [],
+   "placeholderOnly": [],
+   "small": [],
+   "inlineSmall": [],
+   "norole": []
+  },
+  {
+   "key": "sheet:Sale",
+   "path": "money → Log A Sale",
+   "controls": 12,
+   "noname": [],
+   "emojiName": [],
+   "placeholderOnly": [],
+   "small": [],
+   "inlineSmall": [],
+   "norole": []
+  },
+  {
+   "key": "sheet:Tank Journal",
+   "path": "money → Tank Journal",
+   "controls": 20,
+   "noname": [],
+   "emojiName": [],
+   "placeholderOnly": [],
+   "small": [
+    "button.link.k-btn.text[id=jnprev][aria-label=Previous Page] 48x40 \"Previous Page\" (min-height from: .jnpgs .link)",
+    "button.link.k-btn.text[id=jnnext][aria-label=Next Page] 48x40 \"Next Page\" (min-height from: .jnpgs .link)",
+    "button.segb.shchip.on.k-chip 48x40 \"This Year\" (min-height from: .shchips .segb)",
+    "button.segb.shchip.k-chip 48x40 \"Last Year\" (min-height from: .shchips .segb)",
+    "button.segb.shchip.k-chip 48x40 \"All Time\" (min-height from: .shchips .segb)",
+    "button.segb.shchip.k-chip 48x40 \"Custom Dates\" (min-height from: .shchips .segb)",
+    "button.segb.shchip.on.k-chip 48x40 \"Cover\" (min-height from: .shchips .segb)",
+    "button.segb.shchip.on.k-chip 48x40 \"Summary\" (min-height from: .shchips .segb)",
+    "button.segb.shchip.on.k-chip 48x40 \"Livestock\" (min-height from: .shchips .segb)",
+    "button.segb.shchip.on.k-chip 48x40 \"Losses\" (min-height from: .shchips .segb)",
+    "button.segb.shchip.on.k-chip 48x40 \"Water\" (min-height from: .shchips .segb)",
+    "button.segb.shchip.on.k-chip 48x40 \"Maintenance\" (min-height from: .shchips .segb)",
+    "button.segb.shchip.on.k-chip 48x40 \"Money\" (min-height from: .shchips .segb)",
+    "button.segb.shchip.on.k-chip 48x40 \"Photos\" (min-height from: .shchips .segb)",
+    "button.segb.shchip.on.k-chip 48x40 \"Notes\" (min-height from: .shchips .segb)"
+   ],
+   "inlineSmall": [],
+   "norole": []
+  },
+  {
+   "key": "page:More",
+   "path": "more",
+   "controls": 18,
+   "noname": [],
+   "emojiName": [],
+   "placeholderOnly": [],
+   "small": [],
+   "inlineSmall": [],
+   "norole": []
+  },
+  {
+   "key": "page:Import From A Spreadsheet",
+   "path": "more → Import From A SpreadsheetAlso Controller Logs And ",
+   "controls": 8,
+   "noname": [],
+   "emojiName": [],
+   "placeholderOnly": [],
+   "small": [
+    "input[id=sheetfile][aria-label=Spreadsheet File] 1x1 \"Spreadsheet File\" (min-height from: #sheetfile)"
+   ],
+   "inlineSmall": [],
+   "norole": []
+  },
+  {
+   "key": "sheet:Away Dates",
+   "path": "more → Away DatesMark A Trip So Nothing Shows Late",
+   "controls": 3,
+   "noname": [],
+   "emojiName": [],
+   "placeholderOnly": [],
+   "small": [],
+   "inlineSmall": [],
+   "norole": []
+  },
+  {
+   "key": "sheet:Pet Sitter Sheet",
+   "path": "more → Pet Sitter SheetFeeding Days And Contacts For A Tr",
+   "controls": 22,
+   "noname": [],
+   "emojiName": [],
+   "placeholderOnly": [],
+   "small": [],
+   "inlineSmall": [],
+   "norole": []
+  },
+  {
+   "key": "sheet:Maintenance Days",
+   "path": "more → Maintenance DaysDue Dates On The Days You Do Tank ",
+   "controls": 13,
+   "noname": [],
+   "emojiName": [],
+   "placeholderOnly": [],
+   "small": [],
+   "inlineSmall": [],
+   "norole": []
+  },
+  {
+   "key": "sheet:Calculators",
+   "path": "more → CalculatorsWater Change, Dosing, Volume",
+   "controls": 14,
+   "noname": [],
+   "emojiName": [],
+   "placeholderOnly": [],
+   "small": [],
+   "inlineSmall": [],
+   "norole": []
+  },
+  {
+   "key": "sheet:Log From Anywhere",
+   "path": "more → Quick Tips",
+   "controls": 2,
+   "noname": [],
+   "emojiName": [],
+   "placeholderOnly": [],
+   "small": [],
+   "inlineSmall": [],
+   "norole": []
+  },
+  {
+   "key": "sheet:What's New",
+   "path": "more → What's NewNotes For Recent Versions",
+   "controls": 1,
+   "noname": [],
+   "emojiName": [],
+   "placeholderOnly": [],
+   "small": [],
+   "inlineSmall": [],
+   "norole": []
+  },
+  {
+   "key": "page:About",
+   "path": "more → AboutBuild: local",
+   "controls": 8,
+   "noname": [],
+   "emojiName": [],
+   "placeholderOnly": [],
+   "small": [],
+   "inlineSmall": [],
+   "norole": []
+  },
+  {
+   "key": "sheet:Add Room Equipment",
+   "path": "menu → Add Room Equipment",
+   "controls": 11,
+   "noname": [],
+   "emojiName": [],
+   "placeholderOnly": [],
+   "small": [],
+   "inlineSmall": [],
+   "norole": []
+  },
+  {
+   "key": "sheet:Species & Plant Guide",
+   "path": "menu → Species & Plant Guide",
+   "controls": 20,
+   "noname": [],
+   "emojiName": [],
+   "placeholderOnly": [],
+   "small": [],
+   "inlineSmall": [],
+   "norole": []
+  },
+  {
+   "key": "sheet:Stocking Planner",
+   "path": "menu → Plan A Tank",
+   "controls": 2,
+   "noname": [],
+   "emojiName": [],
+   "placeholderOnly": [],
+   "small": [],
+   "inlineSmall": [],
+   "norole": []
+  },
+  {
+   "key": "sheet:Breeding",
+   "path": "menu → Breeding",
+   "controls": 1,
+   "noname": [],
+   "emojiName": [],
+   "placeholderOnly": [],
+   "small": [],
+   "inlineSmall": [],
+   "norole": []
+  },
+  {
+   "key": "sheet:Sort Tanks",
+   "path": "menu → Sort Tanks",
+   "controls": 7,
+   "noname": [],
+   "emojiName": [],
+   "placeholderOnly": [],
+   "small": [],
+   "inlineSmall": [],
+   "norole": []
+  },
+  {
+   "key": "sheet:Log",
+   "path": "logsheet",
+   "controls": 19,
+   "noname": [],
+   "emojiName": [],
+   "placeholderOnly": [],
+   "small": [],
+   "inlineSmall": [],
+   "norole": []
+  },
+  {
+   "key": "sheet:Black Rose · Log",
+   "path": "logsheet → Water Change",
+   "controls": 32,
+   "noname": [],
+   "emojiName": [],
+   "placeholderOnly": [],
+   "small": [],
+   "inlineSmall": [],
+   "norole": []
+  },
+  {
+   "key": "sheet:Black Rose · Water",
+   "path": "dtab:1",
+   "controls": 24,
+   "noname": [],
+   "emojiName": [],
+   "placeholderOnly": [],
+   "small": [],
+   "inlineSmall": [],
+   "norole": []
+  },
+  {
+   "key": "sheet:Black Rose · Livestock",
+   "path": "dtab:2",
+   "controls": 28,
+   "noname": [],
+   "emojiName": [],
+   "placeholderOnly": [],
+   "small": [
+    "button.k-btn.pri.primary.small 48x40 \"✓ Yes\" (min-height from: .spacts .primary.small)",
+    "button.qb.small.k-btn.sec 48x40 \"Not This\" (min-height from: .spacts .qb.small)"
+   ],
+   "inlineSmall": [],
+   "norole": []
+  },
+  {
+   "key": "sheet:Edit Black Rose",
+   "path": "dmenu → Edit Tank",
+   "controls": 20,
+   "noname": [],
+   "emojiName": [],
+   "placeholderOnly": [],
+   "small": [],
+   "inlineSmall": [],
+   "norole": []
+  },
+  {
+   "key": "sheet:Automatic Doses",
+   "path": "dmenu → Automatic Doses",
+   "controls": 2,
+   "noname": [],
+   "emojiName": [],
+   "placeholderOnly": [],
+   "small": [],
+   "inlineSmall": [],
+   "norole": []
+  },
+  {
+   "key": "sheet:Seasonal Schedules",
+   "path": "dmenu → Seasonal Schedules",
+   "controls": 4,
+   "noname": [],
+   "emojiName": [],
+   "placeholderOnly": [],
+   "small": [],
+   "inlineSmall": [],
+   "norole": []
+  },
+  {
+   "key": "sheet:Move Livestock",
+   "path": "dmenu → Move Livestock",
+   "controls": 7,
+   "noname": [],
+   "emojiName": [],
+   "placeholderOnly": [],
+   "small": [],
+   "inlineSmall": [],
+   "norole": []
+  },
+  {
+   "key": "sheet:Plan Additions",
+   "path": "dmenu → Plan Additions",
+   "controls": 6,
+   "noname": [],
+   "emojiName": [],
+   "placeholderOnly": [],
+   "small": [],
+   "inlineSmall": [],
+   "norole": []
+  }
+ ],
+ "parts": {
+  ".k-bar": {
+   "where": "page:Siphon: Tanks",
+   "info": {
+    "min-height": {
+     "v": "64px",
+     "src": "kit",
+     "raw": "calc(var(--k-barh) + var(--k-it))"
+    },
+    "height": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "padding-top": {
+     "v": "0px",
+     "src": "kit",
+     "raw": "var(--k-it)"
+    },
+    "padding-right": {
+     "v": "8px",
+     "src": "kit",
+     "raw": "calc(var(--k-sp2) + var(--ir, 0px))"
+    },
+    "padding-bottom": {
+     "v": "0px",
+     "src": "kit",
+     "raw": "0"
+    },
+    "padding-left": {
+     "v": "16px",
+     "src": "kit",
+     "raw": "calc(var(--k-sp4) + var(--il, 0px))"
+    },
+    "font-size": {
+     "v": "16.0",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "font-weight": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "font-family": {
+     "v": "Roboto, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "line-height": {
+     "v": "1.45",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "color": {
+     "v": "#e8eef0",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "background-color": {
+     "v": "#0a181e",
+     "src": "kit",
+     "raw": "var(--k-bg)"
+    },
+    "border-top-left-radius": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "gap": {
+     "v": "4px",
+     "src": "kit",
+     "raw": "var(--k-sp1)"
+    },
+    "white-space": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "overflow-x": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "text-overflow": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    }
+   },
+   "cls": "appbar k-bar",
+   "tag": "DIV"
+  },
+  ".k-title": {
+   "where": "page:Siphon: Tanks",
+   "info": {
+    "min-height": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "height": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "padding-top": {
+     "v": "0px",
+     "src": "kit",
+     "raw": "0"
+    },
+    "padding-right": {
+     "v": "0px",
+     "src": "kit",
+     "raw": "0"
+    },
+    "padding-bottom": {
+     "v": "0px",
+     "src": "kit",
+     "raw": "0"
+    },
+    "padding-left": {
+     "v": "0px",
+     "src": "kit",
+     "raw": "0"
+    },
+    "font-size": {
+     "v": "22.0",
+     "src": "kit",
+     "raw": "var(--k-fs-t)"
+    },
+    "font-weight": {
+     "v": "600",
+     "src": "kit",
+     "raw": "var(--k-display-weight, 600)"
+    },
+    "font-family": {
+     "v": "Roboto, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+     "src": "kit",
+     "raw": "var(--k-font-display)"
+    },
+    "line-height": {
+     "v": "1.20",
+     "src": "kit",
+     "raw": "1.2"
+    },
+    "color": {
+     "v": "#5fe0d0",
+     "src": "kit",
+     "raw": "var(--k-title)"
+    },
+    "background-color": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "border-top-left-radius": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "gap": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "white-space": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "overflow-x": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "text-overflow": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    }
+   },
+   "cls": "k-title",
+   "tag": "H1"
+  },
+  ".k-hbtn": {
+   "where": "page:Siphon: Tanks",
+   "info": {
+    "min-height": {
+     "v": "48px",
+     "src": "kit",
+     "raw": "var(--k-tap)"
+    },
+    "height": {
+     "v": "48px",
+     "src": "kit",
+     "raw": "var(--k-tap)"
+    },
+    "padding-top": {
+     "v": "0px",
+     "src": "kit",
+     "raw": "0"
+    },
+    "padding-right": {
+     "v": "0px",
+     "src": "kit",
+     "raw": "0"
+    },
+    "padding-bottom": {
+     "v": "0px",
+     "src": "kit",
+     "raw": "0"
+    },
+    "padding-left": {
+     "v": "0px",
+     "src": "kit",
+     "raw": "0"
+    },
+    "font-size": {
+     "v": "16.0",
+     "src": "kit",
+     "raw": "16px"
+    },
+    "font-weight": {
+     "v": "600",
+     "src": "kit",
+     "raw": "600"
+    },
+    "font-family": {
+     "v": "system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
+     "src": "kit",
+     "raw": "var(--k-font-body)"
+    },
+    "line-height": {
+     "v": "1.00",
+     "src": "kit",
+     "raw": "1"
+    },
+    "color": {
+     "v": "#e8eef0",
+     "src": "kit",
+     "raw": "var(--k-ink)"
+    },
+    "background-color": {
+     "v": "#163038",
+     "src": "kit",
+     "raw": "var(--k-surface-2)"
+    },
+    "border-top-left-radius": {
+     "v": "24px",
+     "src": "kit",
+     "raw": "var(--k-r3)"
+    },
+    "gap": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "white-space": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "overflow-x": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "text-overflow": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    }
+   },
+   "cls": "ib k-hbtn tonal",
+   "tag": "BUTTON"
+  },
+  ".k-nav": {
+   "where": "page:Siphon: Tanks",
+   "info": {
+    "min-height": {
+     "v": "64px",
+     "src": "kit",
+     "raw": "calc(var(--k-navh) + var(--k-ib))"
+    },
+    "height": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "padding-top": {
+     "v": "0px",
+     "src": "kit",
+     "raw": "0"
+    },
+    "padding-right": {
+     "v": "0px",
+     "src": "kit",
+     "raw": "var(--ir, 0px)"
+    },
+    "padding-bottom": {
+     "v": "0px",
+     "src": "kit",
+     "raw": "var(--k-ib)"
+    },
+    "padding-left": {
+     "v": "0px",
+     "src": "kit",
+     "raw": "var(--il, 0px)"
+    },
+    "font-size": {
+     "v": "16.0",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "font-weight": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "font-family": {
+     "v": "Roboto, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "line-height": {
+     "v": "1.50",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "color": {
+     "v": "#e6f4f3",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "background-color": {
+     "v": "#10232a",
+     "src": "kit",
+     "raw": "var(--k-surface)"
+    },
+    "border-top-left-radius": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "gap": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "white-space": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "overflow-x": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "text-overflow": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    }
+   },
+   "cls": "k-nav",
+   "tag": "NAV"
+  },
+  ".k-nav .k-tab": {
+   "where": "page:Siphon: Tanks",
+   "info": {
+    "min-height": {
+     "v": "64px",
+     "src": "kit",
+     "raw": "var(--k-navh)"
+    },
+    "height": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "padding-top": {
+     "v": "0px",
+     "src": "kit",
+     "raw": "0"
+    },
+    "padding-right": {
+     "v": "2px",
+     "src": "kit",
+     "raw": "2px"
+    },
+    "padding-bottom": {
+     "v": "0px",
+     "src": "kit",
+     "raw": "0"
+    },
+    "padding-left": {
+     "v": "2px",
+     "src": "kit",
+     "raw": "2px"
+    },
+    "font-size": {
+     "v": "12.0",
+     "src": "kit",
+     "raw": "12px"
+    },
+    "font-weight": {
+     "v": "600",
+     "src": "kit",
+     "raw": "600"
+    },
+    "font-family": {
+     "v": "system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
+     "src": "kit",
+     "raw": "var(--k-font-body)"
+    },
+    "line-height": {
+     "v": "1.20",
+     "src": "kit",
+     "raw": "1.2"
+    },
+    "color": {
+     "v": "#e8eef0",
+     "src": "kit",
+     "raw": "var(--k-ink)"
+    },
+    "background-color": {
+     "v": "transparent",
+     "src": "kit",
+     "raw": "transparent"
+    },
+    "border-top-left-radius": {
+     "v": "0px",
+     "src": "kit",
+     "raw": "0"
+    },
+    "gap": {
+     "v": "4px",
+     "src": "kit",
+     "raw": "var(--k-sp1)"
+    },
+    "white-space": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "overflow-x": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "text-overflow": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    }
+   },
+   "cls": "k-tab",
+   "tag": "BUTTON"
+  },
+  ".k-tab-l": {
+   "where": "page:Siphon: Tanks",
+   "info": {
+    "min-height": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "height": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "padding-top": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "padding-right": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "padding-bottom": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "padding-left": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "font-size": {
+     "v": "12.0",
+     "src": "kit",
+     "raw": "calc(12px * var(--k-navk, 1))"
+    },
+    "font-weight": {
+     "v": "600",
+     "src": "kit",
+     "raw": "inherit"
+    },
+    "font-family": {
+     "v": "system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
+     "src": "kit",
+     "raw": "inherit"
+    },
+    "line-height": {
+     "v": "1.20",
+     "src": "kit",
+     "raw": "inherit"
+    },
+    "color": {
+     "v": "#e8eef0",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "background-color": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "border-top-left-radius": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "gap": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "white-space": {
+     "v": "nowrap",
+     "src": "kit",
+     "raw": "nowrap"
+    },
+    "overflow-x": {
+     "v": "hidden",
+     "src": "kit",
+     "raw": "hidden"
+    },
+    "text-overflow": {
+     "v": "ellipsis",
+     "src": "kit",
+     "raw": "ellipsis"
+    }
+   },
+   "cls": "k-tab-l",
+   "tag": "SPAN"
+  },
+  ".k-fab": {
+   "where": "page:Siphon: Tanks",
+   "info": {
+    "min-height": {
+     "v": "56px",
+     "src": "kit",
+     "raw": "var(--k-fabh)"
+    },
+    "height": {
+     "v": "56px",
+     "src": "kit",
+     "raw": "var(--k-fabh)"
+    },
+    "padding-top": {
+     "v": "0px",
+     "src": "kit",
+     "raw": "0"
+    },
+    "padding-right": {
+     "v": "20px",
+     "src": "kit",
+     "raw": "20px"
+    },
+    "padding-bottom": {
+     "v": "0px",
+     "src": "kit",
+     "raw": "0"
+    },
+    "padding-left": {
+     "v": "16px",
+     "src": "kit",
+     "raw": "16px"
+    },
+    "font-size": {
+     "v": "16.0",
+     "src": "kit",
+     "raw": "16px"
+    },
+    "font-weight": {
+     "v": "600",
+     "src": "kit",
+     "raw": "600"
+    },
+    "font-family": {
+     "v": "system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
+     "src": "kit",
+     "raw": "var(--k-font-body)"
+    },
+    "line-height": {
+     "v": "1.00",
+     "src": "kit",
+     "raw": "1"
+    },
+    "color": {
+     "v": "#03272b",
+     "src": "kit",
+     "raw": "var(--k-on-accent)"
+    },
+    "background-color": {
+     "v": "#5fe0d0",
+     "src": "kit",
+     "raw": "var(--k-accent)"
+    },
+    "border-top-left-radius": {
+     "v": "16px",
+     "src": "kit",
+     "raw": "var(--k-r2)"
+    },
+    "gap": {
+     "v": "8px",
+     "src": "kit",
+     "raw": "var(--k-sp2)"
+    },
+    "white-space": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "overflow-x": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "text-overflow": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    }
+   },
+   "cls": "xfab k-fab ",
+   "tag": "BUTTON"
+  },
+  ".k-toast": {
+   "where": "page:Siphon: Tanks",
+   "info": {
+    "min-height": {
+     "v": "56px",
+     "src": "kit",
+     "raw": "56px"
+    },
+    "height": {
+     "v": "1px",
+     "src": "#toast.hidden",
+     "raw": "1px"
+    },
+    "padding-top": {
+     "v": "0px",
+     "src": "#toast.hidden",
+     "raw": "0"
+    },
+    "padding-right": {
+     "v": "0px",
+     "src": "#toast.hidden",
+     "raw": "0"
+    },
+    "padding-bottom": {
+     "v": "0px",
+     "src": "#toast.hidden",
+     "raw": "0"
+    },
+    "padding-left": {
+     "v": "0px",
+     "src": "#toast.hidden",
+     "raw": "0"
+    },
+    "font-size": {
+     "v": "15.0",
+     "src": "kit",
+     "raw": "15px"
+    },
+    "font-weight": {
+     "v": "500",
+     "src": "kit",
+     "raw": "500"
+    },
+    "font-family": {
+     "v": "system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
+     "src": "kit",
+     "raw": "var(--k-font-body)"
+    },
+    "line-height": {
+     "v": "1.35",
+     "src": "kit",
+     "raw": "1.35"
+    },
+    "color": {
+     "v": "#e8eef0",
+     "src": "kit",
+     "raw": "var(--k-ink)"
+    },
+    "background-color": {
+     "v": "#1d3b45",
+     "src": "kit",
+     "raw": "var(--k-surface-3)"
+    },
+    "border-top-left-radius": {
+     "v": "12px",
+     "src": "kit",
+     "raw": "var(--k-r1)"
+    },
+    "gap": {
+     "v": "0 4px",
+     "src": "kit",
+     "raw": "0 4px"
+    },
+    "white-space": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "overflow-x": {
+     "v": "hidden",
+     "src": "#toast.hidden",
+     "raw": "hidden"
+    },
+    "text-overflow": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    }
+   },
+   "cls": "toast k-toast hidden",
+   "tag": "DIV"
+  },
+  ".k-chip": {
+   "where": "page:Siphon: Tanks",
+   "info": {
+    "min-height": {
+     "v": "48px",
+     "src": "kit",
+     "raw": "var(--k-tap)"
+    },
+    "height": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "padding-top": {
+     "v": "6px",
+     "src": "kit",
+     "raw": "6px"
+    },
+    "padding-right": {
+     "v": "16px",
+     "src": "kit",
+     "raw": "var(--k-sp4)"
+    },
+    "padding-bottom": {
+     "v": "6px",
+     "src": "kit",
+     "raw": "6px"
+    },
+    "padding-left": {
+     "v": "16px",
+     "src": "kit",
+     "raw": "var(--k-sp4)"
+    },
+    "font-size": {
+     "v": "15.0",
+     "src": "kit",
+     "raw": "15px"
+    },
+    "font-weight": {
+     "v": "600",
+     "src": "kit",
+     "raw": "600"
+    },
+    "font-family": {
+     "v": "system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
+     "src": "kit",
+     "raw": "var(--k-font-body)"
+    },
+    "line-height": {
+     "v": "1.20",
+     "src": "kit",
+     "raw": "1.2"
+    },
+    "color": {
+     "v": "#e8eef0",
+     "src": "kit",
+     "raw": "var(--k-ink)"
+    },
+    "background-color": {
+     "v": "rgba(95,224,208,.16)",
+     "src": "kit",
+     "raw": "var(--k-accent-soft)"
+    },
+    "border-top-left-radius": {
+     "v": "24px",
+     "src": "kit",
+     "raw": "var(--k-r3)"
+    },
+    "gap": {
+     "v": "6px",
+     "src": "kit",
+     "raw": "6px"
+    },
+    "white-space": {
+     "v": "normal",
+     "src": "kit",
+     "raw": "normal"
+    },
+    "overflow-x": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "text-overflow": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    }
+   },
+   "cls": "fc k-chip",
+   "tag": "BUTTON"
+  },
+  ".k-row": {
+   "where": "page:Siphon: Tanks",
+   "info": {
+    "min-height": {
+     "v": "72px",
+     "src": "kit",
+     "raw": "72px"
+    },
+    "height": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "padding-top": {
+     "v": "12px",
+     "src": "#tanks .tr.k-card",
+     "raw": "var(--sp3)"
+    },
+    "padding-right": {
+     "v": "8px",
+     "src": "#tanks .tr.k-card",
+     "raw": "var(--sp2)"
+    },
+    "padding-bottom": {
+     "v": "12px",
+     "src": "#tanks .tr.k-card",
+     "raw": "var(--sp3)"
+    },
+    "padding-left": {
+     "v": "12px",
+     "src": "#tanks .tr.k-card",
+     "raw": "var(--sp3)"
+    },
+    "font-size": {
+     "v": "16.0",
+     "src": "kit",
+     "raw": "var(--k-fs-b)"
+    },
+    "font-weight": {
+     "v": "400",
+     "src": "kit",
+     "raw": "400"
+    },
+    "font-family": {
+     "v": "system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
+     "src": "kit",
+     "raw": "var(--k-font-body)"
+    },
+    "line-height": {
+     "v": "1.30",
+     "src": "kit",
+     "raw": "1.3"
+    },
+    "color": {
+     "v": "#e8eef0",
+     "src": "kit",
+     "raw": "var(--k-ink)"
+    },
+    "background-color": {
+     "v": "#10232a",
+     "src": "#tanks .tr.k-card",
+     "raw": "var(--k-surface)"
+    },
+    "border-top-left-radius": {
+     "v": "16px",
+     "src": "#tanks .tr.k-card",
+     "raw": "var(--k-r2)"
+    },
+    "gap": {
+     "v": "12px",
+     "src": "kit",
+     "raw": "var(--k-sp3)"
+    },
+    "white-space": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "overflow-x": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "text-overflow": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    }
+   },
+   "cls": "tr k-row k-card",
+   "tag": "BUTTON"
+  },
+  ".k-row.k-card": {
+   "where": "page:Siphon: Tanks",
+   "info": {
+    "min-height": {
+     "v": "72px",
+     "src": "kit",
+     "raw": "72px"
+    },
+    "height": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "padding-top": {
+     "v": "12px",
+     "src": "#tanks .tr.k-card",
+     "raw": "var(--sp3)"
+    },
+    "padding-right": {
+     "v": "8px",
+     "src": "#tanks .tr.k-card",
+     "raw": "var(--sp2)"
+    },
+    "padding-bottom": {
+     "v": "12px",
+     "src": "#tanks .tr.k-card",
+     "raw": "var(--sp3)"
+    },
+    "padding-left": {
+     "v": "12px",
+     "src": "#tanks .tr.k-card",
+     "raw": "var(--sp3)"
+    },
+    "font-size": {
+     "v": "16.0",
+     "src": "kit",
+     "raw": "var(--k-fs-b)"
+    },
+    "font-weight": {
+     "v": "400",
+     "src": "kit",
+     "raw": "400"
+    },
+    "font-family": {
+     "v": "system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
+     "src": "kit",
+     "raw": "var(--k-font-body)"
+    },
+    "line-height": {
+     "v": "1.30",
+     "src": "kit",
+     "raw": "1.3"
+    },
+    "color": {
+     "v": "#e8eef0",
+     "src": "kit",
+     "raw": "var(--k-ink)"
+    },
+    "background-color": {
+     "v": "#10232a",
+     "src": "#tanks .tr.k-card",
+     "raw": "var(--k-surface)"
+    },
+    "border-top-left-radius": {
+     "v": "16px",
+     "src": "#tanks .tr.k-card",
+     "raw": "var(--k-r2)"
+    },
+    "gap": {
+     "v": "12px",
+     "src": "kit",
+     "raw": "var(--k-sp3)"
+    },
+    "white-space": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "overflow-x": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "text-overflow": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    }
+   },
+   "cls": "tr k-row k-card",
+   "tag": "BUTTON"
+  },
+  ".k-row-t": {
+   "where": "page:Siphon: Tanks",
+   "info": {
+    "min-height": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "height": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "padding-top": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "padding-right": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "padding-bottom": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "padding-left": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "font-size": {
+     "v": "16.0",
+     "src": "kit",
+     "raw": "var(--k-fs-b)"
+    },
+    "font-weight": {
+     "v": "600",
+     "src": "kit",
+     "raw": "600"
+    },
+    "font-family": {
+     "v": "system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
+     "src": "kit",
+     "raw": "var(--k-font-body)"
+    },
+    "line-height": {
+     "v": "1.30",
+     "src": "kit",
+     "raw": "1.3"
+    },
+    "color": {
+     "v": "#e8eef0",
+     "src": "kit",
+     "raw": "var(--k-ink)"
+    },
+    "background-color": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "border-top-left-radius": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "gap": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "white-space": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "overflow-x": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "text-overflow": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    }
+   },
+   "cls": "k-row-t",
+   "tag": "SPAN"
+  },
+  ".k-row-sub": {
+   "where": "page:Siphon: Tanks",
+   "info": {
+    "min-height": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "height": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "padding-top": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "padding-right": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "padding-bottom": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "padding-left": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "font-size": {
+     "v": "14.0",
+     "src": "kit",
+     "raw": "var(--k-fs-l)"
+    },
+    "font-weight": {
+     "v": "400",
+     "src": "kit",
+     "raw": "400"
+    },
+    "font-family": {
+     "v": "system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
+     "src": "kit",
+     "raw": "var(--k-font-body)"
+    },
+    "line-height": {
+     "v": "1.35",
+     "src": "kit",
+     "raw": "1.35"
+    },
+    "color": {
+     "v": "#ff8a7a",
+     "src": ".tr .due.lv-late",
+     "raw": "var(--a-late)"
+    },
+    "background-color": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "border-top-left-radius": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "gap": {
+     "v": "8px",
+     "src": ".tr .due",
+     "raw": "8px"
+    },
+    "white-space": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "overflow-x": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "text-overflow": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    }
+   },
+   "cls": "k-row-sub due lv-late late",
+   "tag": "SPAN"
+  },
+  ".k-row-av": {
+   "where": "page:Siphon: Tanks",
+   "info": {
+    "min-height": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "height": {
+     "v": "48px",
+     "src": "kit",
+     "raw": "48px"
+    },
+    "padding-top": {
+     "v": "0px",
+     "src": "kit",
+     "raw": "0"
+    },
+    "padding-right": {
+     "v": "0px",
+     "src": "kit",
+     "raw": "0"
+    },
+    "padding-bottom": {
+     "v": "0px",
+     "src": "kit",
+     "raw": "0"
+    },
+    "padding-left": {
+     "v": "0px",
+     "src": "kit",
+     "raw": "0"
+    },
+    "font-size": {
+     "v": "26.0",
+     "src": "kit",
+     "raw": "26px"
+    },
+    "font-weight": {
+     "v": "400",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "font-family": {
+     "v": "system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "line-height": {
+     "v": "1.00",
+     "src": "kit",
+     "raw": "1"
+    },
+    "color": {
+     "v": "#5fe0d0",
+     "src": "kit",
+     "raw": "var(--k-accent)"
+    },
+    "background-color": {
+     "v": "#163038",
+     "src": "kit",
+     "raw": "var(--k-surface-2)"
+    },
+    "border-top-left-radius": {
+     "v": "12px",
+     "src": "kit",
+     "raw": "var(--k-r1)"
+    },
+    "gap": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "white-space": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "overflow-x": {
+     "v": "hidden",
+     "src": "kit",
+     "raw": "hidden"
+    },
+    "text-overflow": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    }
+   },
+   "cls": "k-row-av",
+   "tag": "SPAN"
+  },
+  ".k-sect": {
+   "where": "page:Siphon: Tanks",
+   "info": {
+    "min-height": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "height": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "padding-top": {
+     "v": "0px",
+     "src": "kit",
+     "raw": "0"
+    },
+    "padding-right": {
+     "v": "0px",
+     "src": "kit",
+     "raw": "0"
+    },
+    "padding-bottom": {
+     "v": "0px",
+     "src": "kit",
+     "raw": "0"
+    },
+    "padding-left": {
+     "v": "0px",
+     "src": "kit",
+     "raw": "0"
+    },
+    "font-size": {
+     "v": "14.0",
+     "src": "kit",
+     "raw": "var(--k-fs-l)"
+    },
+    "font-weight": {
+     "v": "600",
+     "src": "kit",
+     "raw": "600"
+    },
+    "font-family": {
+     "v": "Roboto, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+     "src": "kit",
+     "raw": "var(--k-font-display)"
+    },
+    "line-height": {
+     "v": "1.30",
+     "src": "kit",
+     "raw": "1.3"
+    },
+    "color": {
+     "v": "#5fe0d0",
+     "src": "kit",
+     "raw": "var(--k-sect, var(--k-title))"
+    },
+    "background-color": {
+     "v": "none",
+     "src": "kit",
+     "raw": "none"
+    },
+    "border-top-left-radius": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "gap": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "white-space": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "overflow-x": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "text-overflow": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    }
+   },
+   "cls": "k-sect",
+   "tag": "H2"
+  },
+  ".k-stat": {
+   "where": "page:Siphon: Tanks",
+   "info": {
+    "min-height": {
+     "v": "72px",
+     "src": "kit",
+     "raw": "72px"
+    },
+    "height": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "padding-top": {
+     "v": "8px",
+     "src": "kit",
+     "raw": "var(--k-sp2)"
+    },
+    "padding-right": {
+     "v": "4px",
+     "src": "kit",
+     "raw": "var(--k-sp1)"
+    },
+    "padding-bottom": {
+     "v": "8px",
+     "src": "kit",
+     "raw": "var(--k-sp2)"
+    },
+    "padding-left": {
+     "v": "4px",
+     "src": "kit",
+     "raw": "var(--k-sp1)"
+    },
+    "font-size": {
+     "v": "16.0",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "font-weight": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "font-family": {
+     "v": "Roboto, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "line-height": {
+     "v": "1.45",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "color": {
+     "v": "#e8eef0",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "background-color": {
+     "v": "#10232a",
+     "src": "kit",
+     "raw": "var(--k-surface)"
+    },
+    "border-top-left-radius": {
+     "v": "16px",
+     "src": "kit",
+     "raw": "var(--k-r2)"
+    },
+    "gap": {
+     "v": "2px",
+     "src": "kit",
+     "raw": "2px"
+    },
+    "white-space": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "overflow-x": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "text-overflow": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    }
+   },
+   "cls": "k-stat",
+   "tag": "SPAN"
+  },
+  ".k-stat-n": {
+   "where": "page:Siphon: Tanks",
+   "info": {
+    "min-height": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "height": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "padding-top": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "padding-right": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "padding-bottom": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "padding-left": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "font-size": {
+     "v": "24.0",
+     "src": "kit",
+     "raw": "24px"
+    },
+    "font-weight": {
+     "v": "600",
+     "src": "kit",
+     "raw": "var(--k-display-weight, 600)"
+    },
+    "font-family": {
+     "v": "Roboto, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+     "src": "kit",
+     "raw": "var(--k-font-display)"
+    },
+    "line-height": {
+     "v": "1.15",
+     "src": "kit",
+     "raw": "1.15"
+    },
+    "color": {
+     "v": "#e8eef0",
+     "src": "kit",
+     "raw": "var(--k-ink)"
+    },
+    "background-color": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "border-top-left-radius": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "gap": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "white-space": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "overflow-x": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "text-overflow": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    }
+   },
+   "cls": "k-stat-n",
+   "tag": "SPAN"
+  },
+  ".k-stat-l": {
+   "where": "page:Siphon: Tanks",
+   "info": {
+    "min-height": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "height": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "padding-top": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "padding-right": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "padding-bottom": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "padding-left": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "font-size": {
+     "v": "13.0",
+     "src": "kit",
+     "raw": "var(--k-fs-c)"
+    },
+    "font-weight": {
+     "v": "400",
+     "src": "kit",
+     "raw": "400"
+    },
+    "font-family": {
+     "v": "system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
+     "src": "kit",
+     "raw": "var(--k-font-body)"
+    },
+    "line-height": {
+     "v": "1.25",
+     "src": "kit",
+     "raw": "1.25"
+    },
+    "color": {
+     "v": "#a3bbc1",
+     "src": "kit",
+     "raw": "var(--k-muted)"
+    },
+    "background-color": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "border-top-left-radius": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "gap": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "white-space": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "overflow-x": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "text-overflow": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    }
+   },
+   "cls": "k-stat-l",
+   "tag": "SPAN"
+  },
+  ".k-view button": {
+   "where": "page:Siphon: Tanks",
+   "info": {
+    "min-height": {
+     "v": "48px",
+     "src": "kit",
+     "raw": "var(--k-tap)"
+    },
+    "height": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "padding-top": {
+     "v": "0px",
+     "src": "kit",
+     "raw": "0"
+    },
+    "padding-right": {
+     "v": "12px",
+     "src": "kit",
+     "raw": "12px"
+    },
+    "padding-bottom": {
+     "v": "0px",
+     "src": "kit",
+     "raw": "0"
+    },
+    "padding-left": {
+     "v": "12px",
+     "src": "kit",
+     "raw": "12px"
+    },
+    "font-size": {
+     "v": "14.0",
+     "src": "kit",
+     "raw": "var(--k-fs-l)"
+    },
+    "font-weight": {
+     "v": "600",
+     "src": "kit",
+     "raw": "600"
+    },
+    "font-family": {
+     "v": "system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
+     "src": "kit",
+     "raw": "var(--k-font-body)"
+    },
+    "line-height": {
+     "v": "1.00",
+     "src": "kit",
+     "raw": "1"
+    },
+    "color": {
+     "v": "#e8eef0",
+     "src": "kit",
+     "raw": "var(--k-ink)"
+    },
+    "background-color": {
+     "v": "rgba(95,224,208,.16)",
+     "src": "kit",
+     "raw": "var(--k-accent-soft)"
+    },
+    "border-top-left-radius": {
+     "v": "0px",
+     "src": "kit",
+     "raw": "0"
+    },
+    "gap": {
+     "v": "6px",
+     "src": "kit",
+     "raw": "6px"
+    },
+    "white-space": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "overflow-x": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "text-overflow": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    }
+   },
+   "cls": "",
+   "tag": "BUTTON"
+  },
+  ".k-full": {
+   "where": "sheet:Search",
+   "info": {
+    "min-height": {
+     "v": "100%",
+     "src": "kit",
+     "raw": "100%"
+    },
+    "height": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "padding-top": {
+     "v": "0px",
+     "src": ".modal",
+     "raw": "0"
+    },
+    "padding-right": {
+     "v": "16px",
+     "src": ".modal",
+     "raw": "var(--sp4)"
+    },
+    "padding-bottom": {
+     "v": "112px",
+     "src": ".modal",
+     "raw": "calc(112px + var(--ib))"
+    },
+    "padding-left": {
+     "v": "16px",
+     "src": ".modal",
+     "raw": "var(--sp4)"
+    },
+    "font-size": {
+     "v": "16.0",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "font-weight": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "font-family": {
+     "v": "Roboto, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "line-height": {
+     "v": "1.50",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "color": {
+     "v": "#e8eef0",
+     "src": "kit",
+     "raw": "var(--k-ink)"
+    },
+    "background-color": {
+     "v": "#0a181e",
+     "src": ".modal",
+     "raw": "var(--a-bg)"
+    },
+    "border-top-left-radius": {
+     "v": "0px",
+     "src": ".modal",
+     "raw": "0"
+    },
+    "gap": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "white-space": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "overflow-x": {
+     "v": "visible",
+     "src": "kit",
+     "raw": "visible"
+    },
+    "text-overflow": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    }
+   },
+   "cls": "modal k-full",
+   "tag": "DIV"
+  },
+  ".k-sheet-head": {
+   "where": "sheet:Search",
+   "info": {
+    "min-height": {
+     "v": "64px",
+     "src": "kit",
+     "raw": "calc(var(--k-barh) + var(--k-it))"
+    },
+    "height": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "padding-top": {
+     "v": "0px",
+     "src": "kit",
+     "raw": "var(--k-it)"
+    },
+    "padding-right": {
+     "v": "16px",
+     "src": "kit",
+     "raw": "var(--k-sp4)"
+    },
+    "padding-bottom": {
+     "v": "0px",
+     "src": "kit",
+     "raw": "0"
+    },
+    "padding-left": {
+     "v": "4px",
+     "src": "kit",
+     "raw": "var(--k-sp1)"
+    },
+    "font-size": {
+     "v": "16.0",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "font-weight": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "font-family": {
+     "v": "Roboto, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "line-height": {
+     "v": "1.50",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "color": {
+     "v": "#e8eef0",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "background-color": {
+     "v": "#0a181e",
+     "src": ".modal > .mhead",
+     "raw": "var(--a-bg)"
+    },
+    "border-top-left-radius": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "gap": {
+     "v": "4px",
+     "src": ".modal > .mhead",
+     "raw": "4px"
+    },
+    "white-space": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "overflow-x": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "text-overflow": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    }
+   },
+   "cls": "mhead k-sheet-head",
+   "tag": "DIV"
+  },
+  ".k-sheet-title": {
+   "where": "sheet:Search",
+   "info": {
+    "min-height": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "height": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "padding-top": {
+     "v": "0px",
+     "src": "kit",
+     "raw": "0"
+    },
+    "padding-right": {
+     "v": "0px",
+     "src": "kit",
+     "raw": "0"
+    },
+    "padding-bottom": {
+     "v": "0px",
+     "src": "kit",
+     "raw": "0"
+    },
+    "padding-left": {
+     "v": "0px",
+     "src": "kit",
+     "raw": "0"
+    },
+    "font-size": {
+     "v": "22.0",
+     "src": ".modal > .mhead .mtitle",
+     "raw": "var(--fs-t)"
+    },
+    "font-weight": {
+     "v": "600",
+     "src": ".modal > .mhead .mtitle",
+     "raw": "600"
+    },
+    "font-family": {
+     "v": "Roboto, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+     "src": "kit",
+     "raw": "var(--k-font-display)"
+    },
+    "line-height": {
+     "v": "1.25",
+     "src": "kit",
+     "raw": "1.25"
+    },
+    "color": {
+     "v": "#5fe0d0",
+     "src": ".modal > .mhead .mtitle.k-sheet-title",
+     "raw": "var(--k-title)"
+    },
+    "background-color": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "border-top-left-radius": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "gap": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "white-space": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "overflow-x": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "text-overflow": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    }
+   },
+   "cls": "mtitle k-sheet-title",
+   "tag": "DIV"
+  },
+  ".k-x": {
+   "where": "sheet:Search",
+   "info": {
+    "min-height": {
+     "v": "44px",
+     "src": ".mhead .x",
+     "raw": "44px"
+    },
+    "height": {
+     "v": "48px",
+     "src": "kit",
+     "raw": "var(--k-tap)"
+    },
+    "padding-top": {
+     "v": "0px",
+     "src": "kit",
+     "raw": "0"
+    },
+    "padding-right": {
+     "v": "0px",
+     "src": "kit",
+     "raw": "0"
+    },
+    "padding-bottom": {
+     "v": "0px",
+     "src": "kit",
+     "raw": "0"
+    },
+    "padding-left": {
+     "v": "0px",
+     "src": "kit",
+     "raw": "0"
+    },
+    "font-size": {
+     "v": "22.0",
+     "src": "kit",
+     "raw": "22px"
+    },
+    "font-weight": {
+     "v": "400",
+     "src": "kit",
+     "raw": "400"
+    },
+    "font-family": {
+     "v": "system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
+     "src": "kit",
+     "raw": "var(--k-font-body)"
+    },
+    "line-height": {
+     "v": "1.00",
+     "src": "kit",
+     "raw": "1"
+    },
+    "color": {
+     "v": "#e8eef0",
+     "src": ".x",
+     "raw": "var(--a-tx)"
+    },
+    "background-color": {
+     "v": "transparent",
+     "src": "kit",
+     "raw": "transparent"
+    },
+    "border-top-left-radius": {
+     "v": "24px",
+     "src": "kit",
+     "raw": "var(--k-r3)"
+    },
+    "gap": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "white-space": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "overflow-x": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "text-overflow": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    }
+   },
+   "cls": "x k-x",
+   "tag": "BUTTON"
+  },
+  ".k-btn.pri": {
+   "where": "sheet:Add A Tank",
+   "info": {
+    "min-height": {
+     "v": "48px",
+     "src": "kit",
+     "raw": "var(--k-tap)"
+    },
+    "height": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "padding-top": {
+     "v": "6px",
+     "src": "kit",
+     "raw": "6px"
+    },
+    "padding-right": {
+     "v": "20px",
+     "src": "kit",
+     "raw": "20px"
+    },
+    "padding-bottom": {
+     "v": "6px",
+     "src": "kit",
+     "raw": "6px"
+    },
+    "padding-left": {
+     "v": "20px",
+     "src": "kit",
+     "raw": "20px"
+    },
+    "font-size": {
+     "v": "15.0",
+     "src": "kit",
+     "raw": "15px"
+    },
+    "font-weight": {
+     "v": "600",
+     "src": "kit",
+     "raw": "600"
+    },
+    "font-family": {
+     "v": "system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
+     "src": "kit",
+     "raw": "var(--k-font-body)"
+    },
+    "line-height": {
+     "v": "1.20",
+     "src": "kit",
+     "raw": "1.2"
+    },
+    "color": {
+     "v": "#03272b",
+     "src": "kit",
+     "raw": "var(--k-on-accent)"
+    },
+    "background-color": {
+     "v": "#5fe0d0",
+     "src": "kit",
+     "raw": "var(--k-accent)"
+    },
+    "border-top-left-radius": {
+     "v": "24px",
+     "src": "kit",
+     "raw": "var(--k-r3)"
+    },
+    "gap": {
+     "v": "8px",
+     "src": "kit",
+     "raw": "var(--k-sp2)"
+    },
+    "white-space": {
+     "v": "normal",
+     "src": "kit",
+     "raw": "normal"
+    },
+    "overflow-x": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "text-overflow": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    }
+   },
+   "cls": "k-btn pri primary",
+   "tag": "BUTTON"
+  },
+  ".k-btn.sec": {
+   "where": "sheet:Add A Tank",
+   "info": {
+    "min-height": {
+     "v": "48px",
+     "src": "kit",
+     "raw": "var(--k-tap)"
+    },
+    "height": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "padding-top": {
+     "v": "6px",
+     "src": "kit",
+     "raw": "6px"
+    },
+    "padding-right": {
+     "v": "20px",
+     "src": "kit",
+     "raw": "20px"
+    },
+    "padding-bottom": {
+     "v": "6px",
+     "src": "kit",
+     "raw": "6px"
+    },
+    "padding-left": {
+     "v": "20px",
+     "src": "kit",
+     "raw": "20px"
+    },
+    "font-size": {
+     "v": "15.0",
+     "src": "kit",
+     "raw": "15px"
+    },
+    "font-weight": {
+     "v": "600",
+     "src": "kit",
+     "raw": "600"
+    },
+    "font-family": {
+     "v": "system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
+     "src": "kit",
+     "raw": "var(--k-font-body)"
+    },
+    "line-height": {
+     "v": "1.20",
+     "src": "kit",
+     "raw": "1.2"
+    },
+    "color": {
+     "v": "#e8eef0",
+     "src": "kit",
+     "raw": "var(--k-ink)"
+    },
+    "background-color": {
+     "v": "#1d3b45",
+     "src": "kit",
+     "raw": "var(--k-surface-3)"
+    },
+    "border-top-left-radius": {
+     "v": "24px",
+     "src": "kit",
+     "raw": "var(--k-r3)"
+    },
+    "gap": {
+     "v": "8px",
+     "src": "kit",
+     "raw": "var(--k-sp2)"
+    },
+    "white-space": {
+     "v": "normal",
+     "src": "kit",
+     "raw": "normal"
+    },
+    "overflow-x": {
+     "v": "hidden",
+     "src": ".qb",
+     "raw": "hidden"
+    },
+    "text-overflow": {
+     "v": "ellipsis",
+     "src": ".qb",
+     "raw": "ellipsis"
+    }
+   },
+   "cls": "qb addrow k-btn sec",
+   "tag": "BUTTON"
+  },
+  ".k-sheet-foot": {
+   "where": "sheet:Add A Tank",
+   "info": {
+    "min-height": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "height": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "padding-top": {
+     "v": "12px",
+     "src": "kit",
+     "raw": "var(--k-sp3)"
+    },
+    "padding-right": {
+     "v": "16px",
+     "src": "kit",
+     "raw": "var(--k-sp4)"
+    },
+    "padding-bottom": {
+     "v": "12px",
+     "src": "kit",
+     "raw": "calc(var(--k-sp3) + var(--k-ib))"
+    },
+    "padding-left": {
+     "v": "16px",
+     "src": "kit",
+     "raw": "var(--k-sp4)"
+    },
+    "font-size": {
+     "v": "16.0",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "font-weight": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "font-family": {
+     "v": "Roboto, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "line-height": {
+     "v": "1.50",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "color": {
+     "v": "#e8eef0",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "background-color": {
+     "v": "#0a181e",
+     "src": "kit",
+     "raw": "var(--k-sheet-bg)"
+    },
+    "border-top-left-radius": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "gap": {
+     "v": "12px",
+     "src": "kit",
+     "raw": "var(--k-sp3)"
+    },
+    "white-space": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "overflow-x": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "text-overflow": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    }
+   },
+   "cls": "row2 savebar k-sheet-foot",
+   "tag": "DIV"
+  },
+  ".k-group": {
+   "where": "sheet:More Options",
+   "info": {
+    "min-height": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "height": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "padding-top": {
+     "v": "0px",
+     "src": "kit",
+     "raw": "0"
+    },
+    "padding-right": {
+     "v": "0px",
+     "src": "kit",
+     "raw": "0"
+    },
+    "padding-bottom": {
+     "v": "0px",
+     "src": "kit",
+     "raw": "0"
+    },
+    "padding-left": {
+     "v": "0px",
+     "src": "kit",
+     "raw": "0"
+    },
+    "font-size": {
+     "v": "16.0",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "font-weight": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "font-family": {
+     "v": "Roboto, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "line-height": {
+     "v": "1.45",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "color": {
+     "v": "#e8eef0",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "background-color": {
+     "v": "#0a181e",
+     "src": ".amenu.k-msheet .k-group",
+     "raw": "var(--k-bg)"
+    },
+    "border-top-left-radius": {
+     "v": "16px",
+     "src": "kit",
+     "raw": "var(--k-r2)"
+    },
+    "gap": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "white-space": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "overflow-x": {
+     "v": "hidden",
+     "src": "kit",
+     "raw": "hidden"
+    },
+    "text-overflow": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    }
+   },
+   "cls": "k-group",
+   "tag": "DIV"
+  },
+  ".k-msheet": {
+   "where": "sheet:More Options",
+   "info": {
+    "min-height": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "height": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "padding-top": {
+     "v": "0px",
+     "src": ".amenu.k-msheet",
+     "raw": "0"
+    },
+    "padding-right": {
+     "v": "16px",
+     "src": ".amenu.k-msheet",
+     "raw": "var(--k-sp4)"
+    },
+    "padding-bottom": {
+     "v": "16px",
+     "src": ".amenu.k-msheet",
+     "raw": "calc(var(--k-sp4) + var(--ib))"
+    },
+    "padding-left": {
+     "v": "16px",
+     "src": ".amenu.k-msheet",
+     "raw": "var(--k-sp4)"
+    },
+    "font-size": {
+     "v": "16.0",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "font-weight": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "font-family": {
+     "v": "Roboto, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "line-height": {
+     "v": "1.45",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "color": {
+     "v": "#e8eef0",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "background-color": {
+     "v": "#10232a",
+     "src": ".amenu.k-msheet",
+     "raw": "var(--k-surface)"
+    },
+    "border-top-left-radius": {
+     "v": "28px",
+     "src": ".amenu.k-msheet",
+     "raw": "var(--k-r4)"
+    },
+    "gap": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "white-space": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "overflow-x": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "text-overflow": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    }
+   },
+   "cls": "amenu k-msheet",
+   "tag": "DIV"
+  },
+  ".k-hero-t": {
+   "where": "sheet:Black Rose · Overview",
+   "info": {
+    "min-height": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "height": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "padding-top": {
+     "v": "0px",
+     "src": "kit",
+     "raw": "0"
+    },
+    "padding-right": {
+     "v": "0px",
+     "src": "kit",
+     "raw": "0"
+    },
+    "padding-bottom": {
+     "v": "0px",
+     "src": "kit",
+     "raw": "0"
+    },
+    "padding-left": {
+     "v": "0px",
+     "src": "kit",
+     "raw": "0"
+    },
+    "font-size": {
+     "v": "26.0",
+     "src": "kit",
+     "raw": "26px"
+    },
+    "font-weight": {
+     "v": "600",
+     "src": "kit",
+     "raw": "var(--k-display-weight, 600)"
+    },
+    "font-family": {
+     "v": "Roboto, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+     "src": "kit",
+     "raw": "var(--k-font-display)"
+    },
+    "line-height": {
+     "v": "1.20",
+     "src": "kit",
+     "raw": "1.2"
+    },
+    "color": {
+     "v": "#5fe0d0",
+     "src": "kit",
+     "raw": "var(--k-title)"
+    },
+    "background-color": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "border-top-left-radius": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "gap": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "white-space": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "overflow-x": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "text-overflow": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    }
+   },
+   "cls": "mtitle k-hero-t",
+   "tag": "H1"
+  },
+  ".k-hero-sub": {
+   "where": "sheet:Black Rose · Overview",
+   "info": {
+    "min-height": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "height": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "padding-top": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "padding-right": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "padding-bottom": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "padding-left": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "font-size": {
+     "v": "14.0",
+     "src": "kit",
+     "raw": "var(--k-fs-l)"
+    },
+    "font-weight": {
+     "v": "400",
+     "src": "kit",
+     "raw": "400"
+    },
+    "font-family": {
+     "v": "system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
+     "src": "kit",
+     "raw": "var(--k-font-body)"
+    },
+    "line-height": {
+     "v": "1.35",
+     "src": "kit",
+     "raw": "1.35"
+    },
+    "color": {
+     "v": "#a3bbc1",
+     "src": "kit",
+     "raw": "var(--k-muted)"
+    },
+    "background-color": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "border-top-left-radius": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "gap": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "white-space": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "overflow-x": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "text-overflow": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    }
+   },
+   "cls": "m k-hero-sub",
+   "tag": "DIV"
+  },
+  ".k-pill": {
+   "where": "sheet:Black Rose · Overview",
+   "info": {
+    "min-height": {
+     "v": "48px",
+     "src": "kit",
+     "raw": "var(--k-tap)"
+    },
+    "height": {
+     "v": "auto",
+     "src": "kit",
+     "raw": "auto"
+    },
+    "padding-top": {
+     "v": "0px",
+     "src": "kit",
+     "raw": "0"
+    },
+    "padding-right": {
+     "v": "16px",
+     "src": "kit",
+     "raw": "var(--k-sp4)"
+    },
+    "padding-bottom": {
+     "v": "0px",
+     "src": "kit",
+     "raw": "0"
+    },
+    "padding-left": {
+     "v": "16px",
+     "src": "kit",
+     "raw": "var(--k-sp4)"
+    },
+    "font-size": {
+     "v": "15.0",
+     "src": "kit",
+     "raw": "15px"
+    },
+    "font-weight": {
+     "v": "600",
+     "src": "kit",
+     "raw": "600"
+    },
+    "font-family": {
+     "v": "system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
+     "src": "kit",
+     "raw": "var(--k-font-body)"
+    },
+    "line-height": {
+     "v": "1.25",
+     "src": ".quick .qb",
+     "raw": "1.25"
+    },
+    "color": {
+     "v": "#e8eef0",
+     "src": "kit",
+     "raw": "var(--k-ink)"
+    },
+    "background-color": {
+     "v": "transparent",
+     "src": "kit",
+     "raw": "transparent"
+    },
+    "border-top-left-radius": {
+     "v": "24px",
+     "src": "kit",
+     "raw": "var(--k-r3)"
+    },
+    "gap": {
+     "v": "8px",
+     "src": "kit",
+     "raw": "var(--k-sp2)"
+    },
+    "white-space": {
+     "v": "normal",
+     "src": ".quick .qb",
+     "raw": "normal"
+    },
+    "overflow-x": {
+     "v": "hidden",
+     "src": ".qb",
+     "raw": "hidden"
+    },
+    "text-overflow": {
+     "v": "ellipsis",
+     "src": ".qb",
+     "raw": "ellipsis"
+    }
+   },
+   "cls": "qb k-pill",
+   "tag": "BUTTON"
+  },
+  ".k-tabs > button": {
+   "where": "sheet:Black Rose · Overview",
+   "info": {
+    "min-height": {
+     "v": "48px",
+     "src": "kit",
+     "raw": "var(--k-tap)"
+    },
+    "height": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "padding-top": {
+     "v": "0px",
+     "src": "kit",
+     "raw": "0"
+    },
+    "padding-right": {
+     "v": "12px",
+     "src": "kit",
+     "raw": "var(--k-sp3)"
+    },
+    "padding-bottom": {
+     "v": "0px",
+     "src": "kit",
+     "raw": "0"
+    },
+    "padding-left": {
+     "v": "12px",
+     "src": "kit",
+     "raw": "var(--k-sp3)"
+    },
+    "font-size": {
+     "v": "15.0",
+     "src": "kit",
+     "raw": "15px"
+    },
+    "font-weight": {
+     "v": "600",
+     "src": "kit",
+     "raw": "600"
+    },
+    "font-family": {
+     "v": "system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
+     "src": "kit",
+     "raw": "var(--k-font-body)"
+    },
+    "line-height": {
+     "v": "1.20",
+     "src": "kit",
+     "raw": "1.2"
+    },
+    "color": {
+     "v": "#5fe0d0",
+     "src": "kit",
+     "raw": "var(--k-accent)"
+    },
+    "background-color": {
+     "v": "transparent",
+     "src": "kit",
+     "raw": "transparent"
+    },
+    "border-top-left-radius": {
+     "v": "0px",
+     "src": "kit",
+     "raw": "0"
+    },
+    "gap": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "white-space": {
+     "v": "nowrap",
+     "src": "kit",
+     "raw": "nowrap"
+    },
+    "overflow-x": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "text-overflow": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    }
+   },
+   "cls": "ttab",
+   "tag": "BUTTON"
+  },
+  ".k-tile": {
+   "where": "sheet:Black Rose · Overview",
+   "info": {
+    "min-height": {
+     "v": "88px",
+     "src": "kit",
+     "raw": "88px"
+    },
+    "height": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "padding-top": {
+     "v": "12px",
+     "src": "kit",
+     "raw": "var(--k-sp3)"
+    },
+    "padding-right": {
+     "v": "12px",
+     "src": "kit",
+     "raw": "var(--k-sp3)"
+    },
+    "padding-bottom": {
+     "v": "12px",
+     "src": "kit",
+     "raw": "var(--k-sp3)"
+    },
+    "padding-left": {
+     "v": "12px",
+     "src": "kit",
+     "raw": "var(--k-sp3)"
+    },
+    "font-size": {
+     "v": "16.0",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "font-weight": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "font-family": {
+     "v": "Roboto, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "line-height": {
+     "v": "1.50",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "color": {
+     "v": "#e8eef0",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "background-color": {
+     "v": "#10232a",
+     "src": "kit",
+     "raw": "var(--k-surface)"
+    },
+    "border-top-left-radius": {
+     "v": "16px",
+     "src": "kit",
+     "raw": "var(--k-r2)"
+    },
+    "gap": {
+     "v": "2px",
+     "src": "kit",
+     "raw": "2px"
+    },
+    "white-space": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "overflow-x": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "text-overflow": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    }
+   },
+   "cls": "nc k-tile late",
+   "tag": "DIV"
+  },
+  ".k-tile-v": {
+   "where": "sheet:Black Rose · Overview",
+   "info": {
+    "min-height": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "height": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "padding-top": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "padding-right": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "padding-bottom": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "padding-left": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "font-size": {
+     "v": "20.0",
+     "src": "kit",
+     "raw": "20px"
+    },
+    "font-weight": {
+     "v": "600",
+     "src": "kit",
+     "raw": "var(--k-display-weight, 600)"
+    },
+    "font-family": {
+     "v": "Roboto, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+     "src": "kit",
+     "raw": "var(--k-font-display)"
+    },
+    "line-height": {
+     "v": "1.20",
+     "src": "kit",
+     "raw": "1.2"
+    },
+    "color": {
+     "v": "#ff8a7a",
+     "src": "kit",
+     "raw": "var(--k-late)"
+    },
+    "background-color": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "border-top-left-radius": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "gap": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "white-space": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "overflow-x": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "text-overflow": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    }
+   },
+   "cls": "v k-tile-v",
+   "tag": "DIV"
+  },
+  ".k-kv": {
+   "where": "sheet:Black Rose · Overview",
+   "info": {
+    "min-height": {
+     "v": "48px",
+     "src": "kit",
+     "raw": "var(--k-tap)"
+    },
+    "height": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "padding-top": {
+     "v": "12px",
+     "src": "kit",
+     "raw": "var(--k-sp3)"
+    },
+    "padding-right": {
+     "v": "16px",
+     "src": "kit",
+     "raw": "var(--k-sp4)"
+    },
+    "padding-bottom": {
+     "v": "12px",
+     "src": "kit",
+     "raw": "var(--k-sp3)"
+    },
+    "padding-left": {
+     "v": "16px",
+     "src": "kit",
+     "raw": "var(--k-sp4)"
+    },
+    "font-size": {
+     "v": "16.0",
+     "src": "kit",
+     "raw": "var(--k-fs-b)"
+    },
+    "font-weight": {
+     "v": "400",
+     "src": "kit",
+     "raw": "400"
+    },
+    "font-family": {
+     "v": "system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
+     "src": "kit",
+     "raw": "var(--k-font-body)"
+    },
+    "line-height": {
+     "v": "1.35",
+     "src": "kit",
+     "raw": "1.35"
+    },
+    "color": {
+     "v": "#e8eef0",
+     "src": "kit",
+     "raw": "var(--k-ink)"
+    },
+    "background-color": {
+     "v": "none",
+     "src": "kit",
+     "raw": "none"
+    },
+    "border-top-left-radius": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "gap": {
+     "v": "2px 12px",
+     "src": "kit",
+     "raw": "2px var(--k-sp3)"
+    },
+    "white-space": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "overflow-x": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "text-overflow": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    }
+   },
+   "cls": "kv gear k-kv",
+   "tag": "DIV"
+  },
+  ".k-btn.text": {
+   "where": "sheet:Lotl Lounge · Overview",
+   "info": {
+    "min-height": {
+     "v": "48px",
+     "src": "button.link.small",
+     "raw": "48px"
+    },
+    "height": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "padding-top": {
+     "v": "0px",
+     "src": "button.link.small",
+     "raw": "0"
+    },
+    "padding-right": {
+     "v": "6px",
+     "src": "button.link.small",
+     "raw": "6px"
+    },
+    "padding-bottom": {
+     "v": "0px",
+     "src": "button.link.small",
+     "raw": "0"
+    },
+    "padding-left": {
+     "v": "6px",
+     "src": "button.link.small",
+     "raw": "6px"
+    },
+    "font-size": {
+     "v": "16.0",
+     "src": ".link.small",
+     "raw": "inherit"
+    },
+    "font-weight": {
+     "v": "600",
+     "src": "kit",
+     "raw": "600"
+    },
+    "font-family": {
+     "v": "system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
+     "src": "kit",
+     "raw": "var(--k-font-body)"
+    },
+    "line-height": {
+     "v": "1.20",
+     "src": "kit",
+     "raw": "1.2"
+    },
+    "color": {
+     "v": "#5fe0d0",
+     "src": "kit",
+     "raw": "var(--k-accent)"
+    },
+    "background-color": {
+     "v": "transparent",
+     "src": "kit",
+     "raw": "transparent"
+    },
+    "border-top-left-radius": {
+     "v": "24px",
+     "src": "kit",
+     "raw": "var(--k-r3)"
+    },
+    "gap": {
+     "v": "8px",
+     "src": "kit",
+     "raw": "var(--k-sp2)"
+    },
+    "white-space": {
+     "v": "normal",
+     "src": "kit",
+     "raw": "normal"
+    },
+    "overflow-x": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "text-overflow": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    }
+   },
+   "cls": "link small startadd k-btn text",
+   "tag": "BUTTON"
+  },
+  ".k-empty": {
+   "where": "sheet:Lotl Lounge · Overview",
+   "info": {
+    "min-height": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "height": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "padding-top": {
+     "v": "24px",
+     "src": "kit",
+     "raw": "var(--k-sp5)"
+    },
+    "padding-right": {
+     "v": "16px",
+     "src": "kit",
+     "raw": "var(--k-sp4)"
+    },
+    "padding-bottom": {
+     "v": "24px",
+     "src": "kit",
+     "raw": "var(--k-sp5)"
+    },
+    "padding-left": {
+     "v": "16px",
+     "src": "kit",
+     "raw": "var(--k-sp4)"
+    },
+    "font-size": {
+     "v": "16.0",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "font-weight": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "font-family": {
+     "v": "Roboto, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "line-height": {
+     "v": "1.50",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "color": {
+     "v": "#e8eef0",
+     "src": "kit",
+     "raw": "var(--k-ink)"
+    },
+    "background-color": {
+     "v": "#10232a",
+     "src": "kit",
+     "raw": "var(--k-surface)"
+    },
+    "border-top-left-radius": {
+     "v": "16px",
+     "src": "kit",
+     "raw": "var(--k-r2)"
+    },
+    "gap": {
+     "v": "8px",
+     "src": "kit",
+     "raw": "var(--k-sp2)"
+    },
+    "white-space": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "overflow-x": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "text-overflow": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    }
+   },
+   "cls": "k-empty onbempty",
+   "tag": "DIV"
+  },
+  ".k-empty-t": {
+   "where": "sheet:Lotl Lounge · Overview",
+   "info": {
+    "min-height": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "height": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "padding-top": {
+     "v": "0px",
+     "src": "kit",
+     "raw": "0"
+    },
+    "padding-right": {
+     "v": "0px",
+     "src": "kit",
+     "raw": "0"
+    },
+    "padding-bottom": {
+     "v": "0px",
+     "src": "kit",
+     "raw": "0"
+    },
+    "padding-left": {
+     "v": "0px",
+     "src": "kit",
+     "raw": "0"
+    },
+    "font-size": {
+     "v": "18.0",
+     "src": "kit",
+     "raw": "var(--k-fs-h)"
+    },
+    "font-weight": {
+     "v": "600",
+     "src": "kit",
+     "raw": "var(--k-display-weight, 600)"
+    },
+    "font-family": {
+     "v": "Roboto, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+     "src": "kit",
+     "raw": "var(--k-font-display)"
+    },
+    "line-height": {
+     "v": "1.30",
+     "src": "kit",
+     "raw": "1.3"
+    },
+    "color": {
+     "v": "#5fe0d0",
+     "src": "kit",
+     "raw": "var(--k-title)"
+    },
+    "background-color": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "border-top-left-radius": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "gap": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "white-space": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "overflow-x": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "text-overflow": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    }
+   },
+   "cls": "k-empty-t",
+   "tag": "DIV"
+  },
+  ".k-ibtn": {
+   "where": "sheet:Lotl Lounge · Log",
+   "info": {
+    "min-height": {
+     "v": "48px",
+     "src": ".lbtns .del",
+     "raw": "48px"
+    },
+    "height": {
+     "v": "48px",
+     "src": "kit",
+     "raw": "var(--k-tap)"
+    },
+    "padding-top": {
+     "v": "0px",
+     "src": "kit",
+     "raw": "0"
+    },
+    "padding-right": {
+     "v": "0px",
+     "src": "kit",
+     "raw": "0"
+    },
+    "padding-bottom": {
+     "v": "0px",
+     "src": "kit",
+     "raw": "0"
+    },
+    "padding-left": {
+     "v": "0px",
+     "src": "kit",
+     "raw": "0"
+    },
+    "font-size": {
+     "v": "15.0",
+     "src": "kit",
+     "raw": "15px"
+    },
+    "font-weight": {
+     "v": "600",
+     "src": "kit",
+     "raw": "600"
+    },
+    "font-family": {
+     "v": "system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
+     "src": "kit",
+     "raw": "var(--k-font-body)"
+    },
+    "line-height": {
+     "v": "1.00",
+     "src": "kit",
+     "raw": "1"
+    },
+    "color": {
+     "v": "#a3bbc1",
+     "src": "kit",
+     "raw": "var(--k-muted)"
+    },
+    "background-color": {
+     "v": "transparent",
+     "src": "kit",
+     "raw": "transparent"
+    },
+    "border-top-left-radius": {
+     "v": "24px",
+     "src": "kit",
+     "raw": "var(--k-r3)"
+    },
+    "gap": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "white-space": {
+     "v": "nowrap",
+     "src": ".del",
+     "raw": "nowrap"
+    },
+    "overflow-x": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "text-overflow": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    }
+   },
+   "cls": "k-ibtn del",
+   "tag": "BUTTON"
+  },
+  ".k-prohero": {
+   "where": "page:More",
+   "info": {
+    "min-height": {
+     "v": "88px",
+     "src": "#morehome .morepro",
+     "raw": "88px"
+    },
+    "height": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "padding-top": {
+     "v": "16px",
+     "src": "#morehome .morepro",
+     "raw": "16px"
+    },
+    "padding-right": {
+     "v": "12px",
+     "src": "#morehome .morepro",
+     "raw": "12px"
+    },
+    "padding-bottom": {
+     "v": "16px",
+     "src": "#morehome .morepro",
+     "raw": "16px"
+    },
+    "padding-left": {
+     "v": "16px",
+     "src": "#morehome .morepro",
+     "raw": "16px"
+    },
+    "font-size": {
+     "v": "16.0",
+     "src": "button",
+     "raw": "inherit"
+    },
+    "font-weight": {
+     "v": "400",
+     "src": "#morehome .morepro",
+     "raw": "400"
+    },
+    "font-family": {
+     "v": "Roboto, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+     "src": "button",
+     "raw": "inherit"
+    },
+    "line-height": {
+     "v": "1.50",
+     "src": "button",
+     "raw": "inherit"
+    },
+    "color": {
+     "v": "#e8eef0",
+     "src": "#morehome .morepro",
+     "raw": "var(--a-tx)"
+    },
+    "background-color": {
+     "v": "linear-gradient(135deg, #17414a, #12313a)",
+     "src": "#morehome .morepro",
+     "raw": "linear-gradient(135deg, #17414a, #12313a)"
+    },
+    "border-top-left-radius": {
+     "v": "28px",
+     "src": "#morehome .morepro",
+     "raw": "28px"
+    },
+    "gap": {
+     "v": "16px",
+     "src": "#morehome .morepro",
+     "raw": "16px"
+    },
+    "white-space": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "overflow-x": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "text-overflow": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    }
+   },
+   "cls": "morepro k-prohero",
+   "tag": "BUTTON"
+  },
+  ".k-sheet": {
+   "where": "sheet:Log From Anywhere",
+   "info": {
+    "min-height": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "height": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "padding-top": {
+     "v": "18px",
+     "src": "#tips .sheet",
+     "raw": "18px"
+    },
+    "padding-right": {
+     "v": "18px",
+     "src": "#tips .sheet",
+     "raw": "18px"
+    },
+    "padding-bottom": {
+     "v": "16px",
+     "src": "#tips .sheet",
+     "raw": "16px"
+    },
+    "padding-left": {
+     "v": "18px",
+     "src": "#tips .sheet",
+     "raw": "18px"
+    },
+    "font-size": {
+     "v": "16.0",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "font-weight": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "font-family": {
+     "v": "Roboto, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "line-height": {
+     "v": "1.50",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "color": {
+     "v": "#e8eef0",
+     "src": "kit",
+     "raw": "var(--k-ink)"
+    },
+    "background-color": {
+     "v": "#10232a",
+     "src": "body.app #tips .sheet",
+     "raw": "var(--a-s1)"
+    },
+    "border-top-left-radius": {
+     "v": "28px",
+     "src": "body.app #tips .sheet",
+     "raw": "28px"
+    },
+    "gap": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "white-space": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "overflow-x": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    },
+    "text-overflow": {
+     "v": "",
+     "src": "inherited/ua",
+     "raw": ""
+    }
+   },
+   "cls": "sheet k-sheet",
+   "tag": "DIV"
+  }
+ },
+ "log": [],
+ "toasts": [
+  "main → List: ✅ Showing Tanks As A List",
+  "today → Log: Clean Canister Filter, Black Rose: Tap Again To Log: Clean Canister Filter · Black Rose",
+  "today → Log: Clean HOB Filter, Murder Bowl: Tap Again To Log: Clean HOB Filter · Murder Bowl",
+  "today → Log All: Water Change · 2 Tanks Overdue: Tap Again To Log: Water Change · 2 Tanks Overdue",
+  "today → Log: Feed Micro Pellets, Black Rose: Tap Again To Log: Feed Micro Pellets · Black Rose",
+  "add → Remind Me Every 7 Days: ✅ Reminders Every 7 Days",
+  "add → Just Track: ✅ Just Tracking, No Reminders",
+  "detail → Filter: ✅ Logged: Filter Clean · Black Rose",
+  "detail → Trim: ✅ Logged: Trim · Black Rose",
+  "detail → 10% Water Change: ✅ Logged: Water Change · Black Rose · 10%",
+  "detail → 30% Water Change: ✅ Logged: Water Change · Black Rose · 30%",
+  "detail → 50% Water Change: ✅ Logged: Water Change · Black Rose · 50%",
+  "detail → Top Off: ✅ Logged: Top Off · Black Rose",
+  "detail → Top Off ½ In: ✅ Top Off: ½ In (≈1.4 Gal)",
+  "detail → Top Off 1 In: ✅ Top Off: 1 In (≈2.8 Gal)",
+  "dtab:0 → Filter: ✅ Logged: Filter Clean · Black Rose",
+  "dtab:0 → Trim: ✅ Logged: Trim · Black Rose",
+  "dtab:0 → 10% Water Change: ✅ Logged: Water Change · Black Rose · 10%",
+  "dtab:0 → 30% Water Change: ✅ Logged: Water Change · Black Rose · 30%",
+  "dtab:0 → 50% Water Change: ✅ Logged: Water Change · Black Rose · 50%",
+  "dtab:0 → Top Off: ✅ Logged: Top Off · Black Rose",
+  "dtab:0 → Top Off ½ In: ✅ Top Off: ½ In (≈1.4 Gal)",
+  "dtab:0 → Top Off 1 In: ✅ Top Off: 1 In (≈2.8 Gal)",
+  "dtab:1 → Filter: ✅ Logged: Filter Clean · Black Rose",
+  "dtab:1 → Trim: ✅ Logged: Trim · Black Rose",
+  "dtab:1 → 10% Water Change: ✅ Logged: Water Change · Black Rose · 10%",
+  "dtab:1 → 30% Water Change: ✅ Logged: Water Change · Black Rose · 30%",
+  "dtab:1 → 50% Water Change: ✅ Logged: Water Change · Black Rose · 50%",
+  "dtab:1 → Top Off: ✅ Logged: Top Off · Black Rose",
+  "dtab:1 → Top Off ½ In: ✅ Top Off: ½ In (≈1.4 Gal)",
+  "dtab:1 → Top Off 1 In: ✅ Top Off: 1 In (≈2.8 Gal)",
+  "dtab:2 → Filter: ✅ Logged: Filter Clean · Black Rose",
+  "dtab:2 → Trim: ✅ Logged: Trim · Black Rose",
+  "dtab:2 → 10% Water Change: ✅ Logged: Water Change · Black Rose · 10%",
+  "dtab:2 → 30% Water Change: ✅ Logged: Water Change · Black Rose · 30%",
+  "dtab:2 → 50% Water Change: ✅ Logged: Water Change · Black Rose · 50%",
+  "dtab:2 → Top Off: ✅ Logged: Top Off · Black Rose",
+  "dtab:2 → Top Off ½ In: ✅ Top Off: ½ In (≈1.4 Gal)",
+  "dtab:2 → Top Off 1 In: ✅ Top Off: 1 In (≈2.8 Gal)",
+  "dtab:3 → Filter: ✅ Logged: Filter Clean · Black Rose",
+  "dtab:3 → Trim: ✅ Logged: Trim · Black Rose",
+  "dtab:3 → 10% Water Change: ✅ Logged: Water Change · Black Rose · 10%",
+  "dtab:3 → 30% Water Change: ✅ Logged: Water Change · Black Rose · 30%",
+  "dtab:3 → 50% Water Change: ✅ Logged: Water Change · Black Rose · 50%",
+  "dtab:3 → Top Off: ✅ Logged: Top Off · Black Rose",
+  "dtab:3 → Top Off ½ In: ✅ Top Off: ½ In (≈1.4 Gal)",
+  "dtab:3 → Top Off 1 In: ✅ Top Off: 1 In (≈2.8 Gal)"
+ ]
+}

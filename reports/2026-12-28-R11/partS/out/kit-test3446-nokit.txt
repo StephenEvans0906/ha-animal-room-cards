@@ -1,0 +1,1 @@
+test3446: the sitter sheet reads trip days with ARC.oldDate; "Dec 15" is this year's Dec 15

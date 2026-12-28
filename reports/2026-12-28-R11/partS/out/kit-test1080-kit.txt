@@ -1,0 +1,44 @@
+test1080 part 1 ok
+test1080 part 2 ok
+AssertionError [ERR_ASSERTION]: log: the screen is exactly what a redraw draws
++ actual - expected
+... Skipped lines
+
+  '<style>\n' +
+    'ha-card { padding: 16px; }\n' +
+    '.head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 12px; }\n' +
+    '@media (max-width: 560px) { .head { flex-direction: column; } .hbtns { width: 100%; flex-wrap: wrap; justify-content: stretch; } .hbtns button { flex: 1 1 auto; min-width: 0; padding-left: 6px; padding-right: 6px; } .hbtns.four { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); } }\n' +
+    '@media (max-width: 440px) { .hbtns:not(.four) button { flex: 1 1 auto; } .head .hbtns button { font-size: .86em; padding-left: 3px; padding-right: 3px; letter-spacing: -.01em; } }\n' +
+...
+    '.dym { margin: 8px 0; padding: 10px; border: 1px solid var(--t-warn, #e8a640); border-radius: 12px; display: flex; flex-direction: column; gap: 8px; }\n' +
++   '.dym .dymq { font-weight: 600; } .catline { margin: 2px 0 10px; } .amtc { font-weight: 600; }'... 281234 more characters
+-   '.dym .dymq { font-weight: 600; } .catline { margin: 2px 0 10px; } .amtc { font-weight: 600; }'... 281286 more characters
+
+    at /root/w/r11S/kt/test/test1080.js:91:14 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: '<style>\n' +
+    'ha-card { padding: 16px; }\n' +
+    '.head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 12px; }\n' +
+    '@media (max-width: 560px) { .head { flex-direction: column; } .hbtns { width: 100%; flex-wrap: wrap; justify-content: stretch; } .hbtns button { flex: 1 1 auto; min-width: 0; padding-left: 6px; padding-right: 6px; } .hbtns.four { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); } }\n' +
+    '@media (max-width: 440px) { .hbtns:not(.four) button { flex: 1 1 auto; } .head .hbtns button { font-size: .86em; padding-left: 3px; padding-right: 3px; letter-spacing: -.01em; } }\n' +
+    '.title { font-size: 1.5em; font-weight: 700; }\n' +
+    '.big { font-size: 1.15em; font-weight: 600; margin-top: 2px; }\n' +
+    '.muted { color: var(--secondary-text-color); font-size: .9em; }\n' +
+    '.small { font-size: .8em; }\n' +
+    '.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 10px; }\n' +
+    '...',
+  expected: '<style>\n' +
+    'ha-card { padding: 16px; }\n' +
+    '.head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 12px; }\n' +
+    '@media (max-width: 560px) { .head { flex-direction: column; } .hbtns { width: 100%; flex-wrap: wrap; justify-content: stretch; } .hbtns button { flex: 1 1 auto; min-width: 0; padding-left: 6px; padding-right: 6px; } .hbtns.four { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); } }\n' +
+    '@media (max-width: 440px) { .hbtns:not(.four) button { flex: 1 1 auto; } .head .hbtns button { font-size: .86em; padding-left: 3px; padding-right: 3px; letter-spacing: -.01em; } }\n' +
+    '.title { font-size: 1.5em; font-weight: 700; }\n' +
+    '.big { font-size: 1.15em; font-weight: 600; margin-top: 2px; }\n' +
+    '.muted { color: var(--secondary-text-color); font-size: .9em; }\n' +
+    '.small { font-size: .8em; }\n' +
+    '.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 10px; }\n' +
+    '...',
+  operator: 'strictEqual',
+  diff: 'simple'
+}

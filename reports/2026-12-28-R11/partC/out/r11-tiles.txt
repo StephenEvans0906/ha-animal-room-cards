@@ -1,0 +1,18 @@
+frog (no feeding, no weights), no trip:
+   hero status: Feeding Not Tracked
+   tiles: Misting5d LateNever Logged [k-tile late] | Gear4d LateMister Filter [k-tile late]
+   rows: 💧 Humidity TargetsSet day and night humidity to get a warning when a reading is off.Set Targets | MistingOverdue 5dNever Logged · Every 1 DayDone | Mister FilterOverdue 4dReplaced 34d Ago · Every 30 DaysReplaced
+frog on a Pet Sitter trip Dec 22 – Dec 30:
+   hero status: Feeding Not Tracked
+   tiles: Misting5d LateNever Logged [k-tile] | Gear4d LateMister Filter [k-tile]
+   rows: 💧 Humidity TargetsSet day and night humidity to get a warning when a reading is off.Set Targets | MistingWith The SitterNever Logged · Every 1 DayDone | Mister FilterWith The SitterReplaced 34d Ago · Every 30 DaysReplaced
+no trip:
+   hero status: Feed Overdue Since Dec 17
+   tiles: Feeding7d LateLast 2 Weeks Ago · Small Rat [k-tile late] | Last ShedNot YetLog One To Start [k-tile] | WeightNot YetNot Weighed Yet [k-tile] | Day Temp80–88°FNo Reading Yet [k-tile]
+   rows under them: Water ChangeOverdue 11dNever Logged · Every 3 DaysDone | ThermostatOverdue 4dReplaced 34d Ago · Every 30 DaysReplaced
+   Today: TodayNeeds DoingRexWater Change: Overdue 11dDoneRexFeed Overdue Since Dec 17FedRefusedRexThermostat: Overdue 4dReplaced
+on a Pet Sitter trip Dec 22 – Dec 30:
+   hero status: With The Sitter (Back Dec 30)
+   tiles: Feeding7d LateLast 2 Weeks Ago · Small Rat [k-tile ok] | Last ShedNot YetLog One To Start [k-tile] | WeightNot YetNot Weighed Yet [k-tile] | Day Temp80–88°FNo Reading Yet [k-tile]
+   rows under them: Water ChangeWith The SitterNever Logged · Every 3 DaysDone | ThermostatWith The SitterReplaced 34d Ago · Every 30 DaysReplaced
+   Today: Today✈️ Away Until Dec 29From your Pet Sitter Sheet (Dec 22 – Dec 30). Nothing shows as late while you're away, and reminders wait until you're back.I'm Back✅All Caught UpNothing is due today.Log Something

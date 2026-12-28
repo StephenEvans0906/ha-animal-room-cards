@@ -1,0 +1,26 @@
+Split In (exact, control) → refused "A split is made in the app or on the dashboard, where the line check runs: open the colony and use Split"
+   lineIssues: Cannot read properties of undefined (reading 'map')
+split in (lower case) → refused "A split is made in the app or on the dashboard, where the line check runs: open the colony and use Split"
+   lineIssues: Cannot read properties of undefined (reading 'map')
+"Split In " (trailing space) → refused "A split is made in the app or on the dashboard, where the line check runs: open the colony and use Split"
+   lineIssues: Cannot read properties of undefined (reading 'map')
+" Split" (leading space) → refused "A split is made in the app or on the dashboard, where the line check runs: open the colony and use Split"
+   lineIssues: Cannot read properties of undefined (reading 'map')
+Bought what Zebra (exact, control) → refused "Zebra isn't Dairy Cow's species, morph or line, so it can't go into that bin: add it as its own bin"
+   lineIssues: Cannot read properties of undefined (reading 'map')
+bought what Zebra (lower case) → refused "Zebra isn't Dairy Cow's species, morph or line, so it can't go into that bin: add it as its own bin"
+   lineIssues: Cannot read properties of undefined (reading 'map')
+"Bought " what Orange Dairy Cow (trailing space) → refused "Orange Dairy Cow isn't Dairy Cow's species, morph or line, so it can't go into that bin: add it as its own bin"
+   lineIssues: Cannot read properties of undefined (reading 'map')
+"Arrived " (trailing space, no order) → refused "An Arrived needs its order: mark the order Arrived on the colony"
+   lineIssues: Cannot read properties of undefined (reading 'map')
+sold (lower case) → ok · stored event "Sold" what undefined · summary "Dec 24 · Dairy Cow · Sold 5 · $10" · counts {"Dairy Cow":35,"Zebra":20} · Money In [10] Spent [] · Dairy Cow last_care undefined protein undefined
+   lineIssues: Cannot read properties of undefined (reading 'map')
+"Sold " (trailing space) → ok · stored event "Sold" what undefined · summary "Dec 24 · Dairy Cow · Sold 5 · $10" · counts {"Dairy Cow":35,"Zebra":20} · Money In [10] Spent [] · Dairy Cow last_care undefined protein undefined
+   lineIssues: Cannot read properties of undefined (reading 'map')
+count update 0 (lower case) → ok · stored event "Count Update" what undefined · summary "Dec 24 · Dairy Cow · Count Update 0" · counts {"Dairy Cow":0,"Zebra":20} · Money In [] Spent [] · Dairy Cow last_care undefined protein undefined
+   lineIssues: Cannot read properties of undefined (reading 'map')
+"Misted & Fed " (trailing space) → ok · stored event "Misted & Fed" what undefined · summary "Dec 24 · Dairy Cow · Misted & Fed" · counts {"Dairy Cow":40,"Zebra":20} · Money In [] Spent [] · Dairy Cow last_care "2026-12-24" protein undefined
+   lineIssues: Cannot read properties of undefined (reading 'map')
+protein (lower case) → ok · stored event "Protein" what undefined · summary "Dec 24 · Dairy Cow · Protein" · counts {"Dairy Cow":40,"Zebra":20} · Money In [] Spent [] · Dairy Cow last_care undefined protein "2026-12-24"
+   lineIssues: Cannot read properties of undefined (reading 'map')

@@ -1,0 +1,1 @@
+test851 ok: Same As Another Tank copies water values and custom values to another tank

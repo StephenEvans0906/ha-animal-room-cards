@@ -1,0 +1,12 @@
+AssertionError [ERR_ASSERTION]: Fed first ()
+
+undefined !== 'fed'
+
+    at /root/w/r11S/kt/test/test2851.js:48:10 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: undefined,
+  expected: 'fed',
+  operator: 'strictEqual',
+  diff: 'simple'
+}

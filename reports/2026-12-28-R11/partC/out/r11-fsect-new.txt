@@ -1,0 +1,6 @@
+Feeds Every 'abc' with Feeding collapsed: sections Basics:open, Feeding:open, More Details (Optional):open · error "⚠️ Feeds Every: Enter A Whole Number" · the box's section CLOSED · focus on the box true
+Feeds Every 'abc' (sections as they open): sections Basics:open, Feeding:open, More Details (Optional):open · error "⚠️ Feeds Every: Enter A Whole Number" · the box's section open · focus on the box true
+gear Every 'abc' (More Details closed): sections Basics:open, Feeding:open, More Details (Optional):open · error "⚠️ Replace Every: Enter A Whole Number" · the box's section open · focus on the box true
+Paid '-5' (More Details closed): no box a_paid
+Quarantine Days 'x': sections Basics:open, Feeding:open, More Details (Optional):open · error "⚠️ Quarantine Days: Enter A Whole Number" · the box's section open · focus on the box true
+name blank with Basics collapsed: sections Basics:open, Feeding:open, More Details (Optional):open · error "⚠️ Name: Give The Animal A Name" · the box's section CLOSED · focus on the box true

@@ -1,0 +1,1 @@
+test1426 ok: Log Something, Edit Entry and Delete with the new kinds

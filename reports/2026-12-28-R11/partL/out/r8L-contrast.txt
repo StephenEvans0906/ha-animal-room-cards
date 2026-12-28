@@ -1,0 +1,8 @@
+plain (--w-ink)        #e9e2cf: dashboard modal top #263222 10.40:1 · dashboard modal bottom #1b241d 12.34:1 · app modal top #2e1f14 12.29:1 · app modal bottom #140b06 15.04:1
+amber .bad             #e2a45c: dashboard modal top #263222 6.21:1 · dashboard modal bottom #1b241d 7.37:1 · app modal top #2e1f14 7.33:1 · app modal bottom #140b06 8.98:1
+red .neg               #d9825b: dashboard modal top #263222 4.67:1 · dashboard modal bottom #1b241d 5.54:1 · app modal top #2e1f14 5.52:1 · app modal bottom #140b06 6.75:1
+small line (--w-soft)  #b3ab94: dashboard modal top #263222 5.87:1 · dashboard modal bottom #1b241d 6.96:1 · app modal top #2e1f14 6.93:1 · app modal bottom #140b06 8.49:1
+amber vs red: CIEDE2000 14.4 (≈2.3 is a just-noticeable difference; 10+ clearly different)
+amber vs plain: CIEDE2000 22.0; red vs plain 29.1
+deuteranopia: amber #c8b65d red #aea05a ΔE 7.1
+protanopia:   amber #b9a855 red #998d58 ΔE 10.2

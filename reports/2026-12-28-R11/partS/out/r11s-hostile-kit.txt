@@ -1,0 +1,3 @@
+hero: <img src=x id=pwn onerror="window.__p=1">Tom & "Jerry's"
+window.__p: undefined · errors: none
+clean: no markup from a name, no escaped text

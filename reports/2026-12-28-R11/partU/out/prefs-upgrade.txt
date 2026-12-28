@@ -1,0 +1,322 @@
+# R11 part U: view preferences across the update to the new look (main c1ebc77a)
+
+## Siphon play (e2ac8b85) -> main
+notes: sort set by the old Sort Tanks sheet (✅ Sorted By Size); Money This Year + Group By Item by the old card's own _setMoneyPer / _saveMoneyView; moneyTile by its own setter
+old phone's choices: {"arc/fish-room-card/pref.moneyView":"{\"preset\":\"thisYear\",\"tab\":\"item\"}","fishroom/pref.firstLog":"1","fishroom/pref.moneyTile":"small","fishroom/pref.tankSort":"{\"mode\":\"size\",\"order\":[]}"}
+old Tanks order (uids): local-mxhqtku5-6-0h1411,local-mxhqtji8-1-2to6v0,local-mxhqtk71-4-lijnbj,local-mxhqtlha-9-mjuou5,local-mxhqtm2q-b-zgjfza; old Money opens on {"k":"year","a":"2026"} / item
+ok   main starts with no page error
+ok   main changes no stored view choice at start (4 keys)
+ok   Tanks order the same in the sort picked (5 tanks)
+ok   the new look's List / Photo Cards switch shows (cards; 1 photos on this phone)
+ok   the switch matches what is drawn (photo cards)
+ok   Money opens on {"k":"year","a":"2026"} / item
+ok   the Money tab draws This Year and Group By Item (label "2026", Group By item)
+ok   Money On The Main Page is still read as Always Small ("small")
+
+## Siphon ios (096de95a) -> main
+notes: sort set by the old Sort Tanks sheet (✅ Sorted By Size); Money This Year + Group By Item by the old card's own _setMoneyPer / _saveMoneyView; moneyTile by its own setter
+old phone's choices: {"arc/fish-room-card/pref.moneyView":"{\"preset\":\"thisYear\",\"tab\":\"item\"}","fishroom/pref.firstLog":"1","fishroom/pref.moneyTile":"small","fishroom/pref.tankSort":"{\"mode\":\"size\",\"order\":[]}"}
+old Tanks order (uids): local-mxhqtkxd-6-cizbek,local-mxhqtjit-1-5hu2b5,local-mxhqtka8-4-z2ma9q,local-mxhqtlmo-9-3r5x69,local-mxhqtm9y-b-oag9i1; old Money opens on {"k":"year","a":"2026"} / item
+ok   main starts with no page error
+ok   main changes no stored view choice at start (4 keys)
+ok   Tanks order the same in the sort picked (5 tanks)
+ok   the new look's List / Photo Cards switch shows (cards; 1 photos on this phone)
+ok   the switch matches what is drawn (photo cards)
+ok   Money opens on {"k":"year","a":"2026"} / item
+ok   the Money tab draws This Year and Group By Item (label "2026", Group By item)
+ok   Money On The Main Page is still read as Always Small ("small")
+
+## Siphon ios101 (42ce1fd2) -> main
+notes: sort set by the old Sort Tanks sheet (✅ Sorted By Size); Money This Year + Group By Item by the old card's own _setMoneyPer / _saveMoneyView; moneyTile by its own setter
+old phone's choices: {"arc/fish-room-card/pref.moneyView":"{\"preset\":\"thisYear\",\"tab\":\"item\"}","fishroom/pref.firstLog":"1","fishroom/pref.moneyTile":"small","fishroom/pref.tankSort":"{\"mode\":\"size\",\"order\":[]}"}
+old Tanks order (uids): local-mxhqtjhv-1-df1bsl,local-mxhqtk3g-4-l3h36k,local-mxhqtkov-6-taoz35,local-mxhqtl9t-9-xmtu0t,local-mxhqtlu5-b-ipe9g8; old Money opens on {"k":"year","a":"2026"} / item
+ok   main starts with no page error
+ok   main changes no stored view choice at start (4 keys)
+ok   Tanks order the same in the sort picked (5 tanks)
+ok   the new look's List / Photo Cards switch shows (list; 0 photos on this phone)
+ok   the switch matches what is drawn (list)
+ok   Money opens on {"k":"year","a":"2026"} / item
+ok   the Money tab draws This Year and Group By Item (label "2026", Group By item)
+ok   Money On The Main Page is still read as Always Small ("small")
+
+## Siphon old-27 (8546da2d) -> main
+notes: sort set by the old Sort Tanks sheet (✅ Sorted By Size); Money This Year + Group By Item by the old card's own _setMoneyPer / _saveMoneyView; moneyTile by its own setter
+old phone's choices: {"arc/fish-room-card/pref.moneyView":"{\"preset\":\"thisYear\",\"tab\":\"item\"}","fishroom/pref.firstLog":"1","fishroom/pref.moneyTile":"small","fishroom/pref.tankSort":"{\"mode\":\"size\",\"order\":[]}"}
+old Tanks order (uids): local-mxhqtjgu-1-m0h2g9,local-mxhqtk29-4-rw8d7l,local-mxhqtkoe-6-diqqua,local-mxhqtl8m-9-2pywd0,local-mxhqtltz-b-8cnyg5; old Money opens on {"k":"year","a":"2026"} / item
+ok   main starts with no page error
+ok   main changes no stored view choice at start (4 keys)
+ok   Tanks order the same in the sort picked (5 tanks)
+ok   the new look's List / Photo Cards switch shows (list; 0 photos on this phone)
+ok   the switch matches what is drawn (list)
+ok   Money opens on {"k":"year","a":"2026"} / item
+ok   the Money tab draws This Year and Group By Item (label "2026", Group By item)
+ok   Money On The Main Page is still read as Always Small ("small")
+
+## Siphon old-r6 (9061e608) -> main
+notes: sort set by the old Sort Tanks sheet (✅ Sorted By Size); Money This Year + Group By Item by the old card's own _setMoneyPer / _saveMoneyView; moneyTile by its own setter
+old phone's choices: {"arc/fish-room-card/pref.moneyView":"{\"preset\":\"thisYear\",\"tab\":\"item\"}","fishroom/pref.firstLog":"1","fishroom/pref.moneyTile":"small","fishroom/pref.tankSort":"{\"mode\":\"size\",\"order\":[]}"}
+old Tanks order (uids): local-mxhqtji5-1-j8yrmr,local-mxhqtk39-4-9e4qwo,local-mxhqtkog-6-7dzaao,local-mxhqtl8x-9-z8x9wk,local-mxhqtltl-b-0iesmk; old Money opens on {"k":"year","a":"2026"} / item
+ok   main starts with no page error
+ok   main changes no stored view choice at start (4 keys)
+ok   Tanks order the same in the sort picked (5 tanks)
+ok   the new look's List / Photo Cards switch shows (list; 0 photos on this phone)
+ok   the switch matches what is drawn (list)
+ok   Money opens on {"k":"year","a":"2026"} / item
+ok   the Money tab draws This Year and Group By Item (label "2026", Group By item)
+ok   Money On The Main Page is still read as Always Small ("small")
+
+## Siphon old-r7 (9839512e) -> main
+notes: sort set by the old Sort Tanks sheet (✅ Sorted By Size); Money This Year + Group By Item by the old card's own _setMoneyPer / _saveMoneyView; moneyTile by its own setter
+old phone's choices: {"arc/fish-room-card/pref.moneyView":"{\"preset\":\"thisYear\",\"tab\":\"item\"}","fishroom/pref.firstLog":"1","fishroom/pref.moneyTile":"small","fishroom/pref.tankSort":"{\"mode\":\"size\",\"order\":[]}"}
+old Tanks order (uids): local-mxhqtjhc-1-cumeu7,local-mxhqtk2n-4-ttd8qu,local-mxhqtko0-6-v6t3xp,local-mxhqtl8k-9-hmz3wj,local-mxhqtlsv-b-1qz9yt; old Money opens on {"k":"year","a":"2026"} / item
+ok   main starts with no page error
+ok   main changes no stored view choice at start (4 keys)
+ok   Tanks order the same in the sort picked (5 tanks)
+ok   the new look's List / Photo Cards switch shows (list; 0 photos on this phone)
+ok   the switch matches what is drawn (list)
+ok   Money opens on {"k":"year","a":"2026"} / item
+ok   the Money tab draws This Year and Group By Item (label "2026", Group By item)
+ok   Money On The Main Page is still read as Always Small ("small")
+
+## Siphon old-r8 (e743c5c4) -> main
+notes: sort set by the old Sort Tanks sheet (✅ Sorted By Size); Money This Year + Group By Item by the old card's own _setMoneyPer / _saveMoneyView; moneyTile by its own setter
+old phone's choices: {"arc/fish-room-card/pref.moneyView":"{\"preset\":\"thisYear\",\"tab\":\"item\"}","fishroom/pref.firstLog":"1","fishroom/pref.moneyTile":"small","fishroom/pref.tankSort":"{\"mode\":\"size\",\"order\":[]}"}
+old Tanks order (uids): local-mxhqtjjt-1-4is4bh,local-mxhqtk6p-4-zs7od1,local-mxhqtkvi-6-jf3qng,local-mxhqtlk8-9-y9aqb6,local-mxhqtm8s-b-jxvlk2; old Money opens on {"k":"year","a":"2026"} / item
+ok   main starts with no page error
+ok   main changes no stored view choice at start (4 keys)
+ok   Tanks order the same in the sort picked (5 tanks)
+ok   the new look's List / Photo Cards switch shows (list; 0 photos on this phone)
+ok   the switch matches what is drawn (list)
+ok   Money opens on {"k":"year","a":"2026"} / item
+ok   the Money tab draws This Year and Group By Item (label "2026", Group By item)
+ok   Money On The Main Page is still read as Always Small ("small")
+
+## Siphon old-r9 (558c103f) -> main
+notes: sort set by the old Sort Tanks sheet (✅ Sorted By Size); Money This Year + Group By Item by the old card's own _setMoneyPer / _saveMoneyView; moneyTile by its own setter
+old phone's choices: {"arc/fish-room-card/pref.moneyView":"{\"preset\":\"thisYear\",\"tab\":\"item\"}","fishroom/pref.firstLog":"1","fishroom/pref.moneyTile":"small","fishroom/pref.tankSort":"{\"mode\":\"size\",\"order\":[]}"}
+old Tanks order (uids): local-mxhqtjgv-1-g70c4r,local-mxhqtk2l-4-4l3y2v,local-mxhqtkq6-6-12zqdu,local-mxhqtla9-9-g3cm11,local-mxhqtlur-b-m47w4v; old Money opens on {"k":"year","a":"2026"} / item
+ok   main starts with no page error
+ok   main changes no stored view choice at start (4 keys)
+ok   Tanks order the same in the sort picked (5 tanks)
+ok   the new look's List / Photo Cards switch shows (list; 0 photos on this phone)
+ok   the switch matches what is drawn (list)
+ok   Money opens on {"k":"year","a":"2026"} / item
+ok   the Money tab draws This Year and Group By Item (label "2026", Group By item)
+ok   Money On The Main Page is still read as Always Small ("small")
+
+## Siphon old-r10 (2dc9f773) -> main
+notes: sort set by the old Sort Tanks sheet (✅ Sorted By Size); Money This Year + Group By Item by the old card's own _setMoneyPer / _saveMoneyView; moneyTile by its own setter
+old phone's choices: {"arc/fish-room-card/pref.moneyView":"{\"preset\":\"thisYear\",\"tab\":\"item\"}","fishroom/pref.firstLog":"1","fishroom/pref.moneyTile":"small","fishroom/pref.tankSort":"{\"mode\":\"size\",\"order\":[]}"}
+old Tanks order (uids): local-mxhqtjha-1-ucgxq7,local-mxhqtk2o-4-xq6zer,local-mxhqtko3-6-oa3bj2,local-mxhqtl8r-9-x3j8ti,local-mxhqtlt9-b-9yw327; old Money opens on {"k":"year","a":"2026"} / item
+ok   main starts with no page error
+ok   main changes no stored view choice at start (4 keys)
+ok   Tanks order the same in the sort picked (5 tanks)
+ok   the new look's List / Photo Cards switch shows (list; 0 photos on this phone)
+ok   the switch matches what is drawn (list)
+ok   Money opens on {"k":"year","a":"2026"} / item
+ok   the Money tab draws This Year and Group By Item (label "2026", Group By item)
+ok   Money On The Main Page is still read as Always Small ("small")
+
+## Siphon old-fix (f0e16d0a) -> main
+notes: sort set by the old Sort Tanks sheet (✅ Sorted By Size); Money This Year + Group By Item by the old card's own _setMoneyPer / _saveMoneyView; moneyTile by its own setter
+old phone's choices: {"arc/fish-room-card/pref.moneyView":"{\"preset\":\"thisYear\",\"tab\":\"item\"}","fishroom/pref.firstLog":"1","fishroom/pref.moneyTile":"small","fishroom/pref.tankSort":"{\"mode\":\"size\",\"order\":[]}"}
+old Tanks order (uids): local-mxhqtjj2-1-n9dvp4,local-mxhqtk5c-4-vx0bn0,local-mxhqtkrl-6-xfw51t,local-mxhqtlcg-9-01lt3g,local-mxhqtlxn-b-qr19w1; old Money opens on {"k":"year","a":"2026"} / item
+ok   main starts with no page error
+ok   main changes no stored view choice at start (4 keys)
+ok   Tanks order the same in the sort picked (5 tanks)
+ok   the new look's List / Photo Cards switch shows (list; 0 photos on this phone)
+ok   the switch matches what is drawn (list)
+ok   Money opens on {"k":"year","a":"2026"} / item
+ok   the Money tab draws This Year and Group By Item (label "2026", Group By item)
+ok   Money On The Main Page is still read as Always Small ("small")
+
+## Corkbark old-room (3541799d) -> main
+old phone's per-phone keys: {"corkbark/hints":"{\"today\":1,\"log\":1}","corkbark/pref.vet":"{\"name\":\"Dr Lee\",\"phone\":\"555-0101\"}"}
+ok   main starts with no page error
+ok   main changes no per-phone key at start (2 keys; hints {"today":1,"log":1,"first":1})
+ok   no saved choice opens as List, the new look's default (list)
+ok   the same animals in the same order (3)
+ok   Photo Cards picked in main is kept over a restart (✅ Showing Animals As Photo Cards)
+ok   the other keys are still as the old phone stored them
+
+## Corkbark old-c0 (b7284353) -> main
+old phone's per-phone keys: {"corkbark/hints":"{\"today\":1,\"log\":1}","corkbark/pref.vet":"{\"name\":\"Dr Lee\",\"phone\":\"555-0101\"}"}
+ok   main starts with no page error
+ok   main changes no per-phone key at start (2 keys; hints {"today":1,"log":1,"first":1})
+ok   no saved choice opens as List, the new look's default (list)
+note the animals' order: b728435 (Dec 24, never shipped) lists them as added (kyle,snakey,loki); every build from 3541799 on lists them as main does (snakey,loki,kyle): not the new look
+ok   Photo Cards picked in main is kept over a restart (✅ Showing Animals As Photo Cards)
+ok   the other keys are still as the old phone stored them
+
+## Corkbark old-27 (8546da2d) -> main
+old phone's per-phone keys: {"corkbark/hints":"{\"first\":1}","corkbark/pref.vet":"{\"name\":\"Dr Lee\",\"phone\":\"555-0101\"}"}
+ok   main starts with no page error
+ok   main changes no per-phone key at start (2 keys; hints {"first":1})
+ok   no saved choice opens as List, the new look's default (list)
+ok   the same animals in the same order (3)
+ok   Photo Cards picked in main is kept over a restart (✅ Showing Animals As Photo Cards)
+ok   the other keys are still as the old phone stored them
+
+## Corkbark old-r6 (9061e608) -> main
+old phone's per-phone keys: {"corkbark/hints":"{\"first\":1}","corkbark/pref.vet":"{\"name\":\"Dr Lee\",\"phone\":\"555-0101\"}"}
+ok   main starts with no page error
+ok   main changes no per-phone key at start (2 keys; hints {"first":1})
+ok   no saved choice opens as List, the new look's default (list)
+ok   the same animals in the same order (3)
+ok   Photo Cards picked in main is kept over a restart (✅ Showing Animals As Photo Cards)
+ok   the other keys are still as the old phone stored them
+
+## Corkbark old-r7 (9839512e) -> main
+old phone's per-phone keys: {"corkbark/hints":"{\"first\":1}","corkbark/pref.vet":"{\"name\":\"Dr Lee\",\"phone\":\"555-0101\"}"}
+ok   main starts with no page error
+ok   main changes no per-phone key at start (2 keys; hints {"first":1})
+ok   no saved choice opens as List, the new look's default (list)
+ok   the same animals in the same order (3)
+ok   Photo Cards picked in main is kept over a restart (✅ Showing Animals As Photo Cards)
+ok   the other keys are still as the old phone stored them
+
+## Corkbark old-r8 (e743c5c4) -> main
+old phone's per-phone keys: {"corkbark/hints":"{\"first\":1}","corkbark/pref.vet":"{\"name\":\"Dr Lee\",\"phone\":\"555-0101\"}"}
+ok   main starts with no page error
+ok   main changes no per-phone key at start (2 keys; hints {"first":1})
+ok   no saved choice opens as List, the new look's default (list)
+ok   the same animals in the same order (3)
+ok   Photo Cards picked in main is kept over a restart (✅ Showing Animals As Photo Cards)
+ok   the other keys are still as the old phone stored them
+
+## Corkbark old-r9 (558c103f) -> main
+old phone's per-phone keys: {"corkbark/hints":"{\"first\":1}","corkbark/pref.vet":"{\"name\":\"Dr Lee\",\"phone\":\"555-0101\"}"}
+ok   main starts with no page error
+ok   main changes no per-phone key at start (2 keys; hints {"first":1})
+ok   no saved choice opens as List, the new look's default (list)
+ok   the same animals in the same order (3)
+ok   Photo Cards picked in main is kept over a restart (✅ Showing Animals As Photo Cards)
+ok   the other keys are still as the old phone stored them
+
+## Corkbark old-r10 (2dc9f773) -> main
+old phone's per-phone keys: {"corkbark/hints":"{\"first\":1}","corkbark/pref.vet":"{\"name\":\"Dr Lee\",\"phone\":\"555-0101\"}"}
+ok   main starts with no page error
+ok   main changes no per-phone key at start (2 keys; hints {"first":1})
+ok   no saved choice opens as List, the new look's default (list)
+ok   the same animals in the same order (3)
+ok   Photo Cards picked in main is kept over a restart (✅ Showing Animals As Photo Cards)
+ok   the other keys are still as the old phone stored them
+
+## Corkbark old-fix (f0e16d0a) -> main
+old phone's per-phone keys: {"corkbark/hints":"{\"first\":1}","corkbark/pref.vet":"{\"name\":\"Dr Lee\",\"phone\":\"555-0101\"}"}
+ok   main starts with no page error
+ok   main changes no per-phone key at start (2 keys; hints {"first":1})
+ok   no saved choice opens as List, the new look's default (list)
+ok   the same animals in the same order (3)
+ok   Photo Cards picked in main is kept over a restart (✅ Showing Animals As Photo Cards)
+ok   the other keys are still as the old phone stored them
+
+## Leaflitter old-room (3541799d) -> main
+ok   [no choice] main changes no stored choice at start ({"arc/isopod-room-card/pref.moneyView":"{\"preset\":\"lastYear\"}"})
+ok   [no choice] the colonies show as a List (the new look's default; the old build showed its tile grid) (switch list)
+ok   [no choice] See All Money opens on the old phone's period ({"k":"year","a":"2025"})
+ok   [list] main changes no stored choice at start ({"arc/isopod-room-card/pref.moneyView":"{\"preset\":\"lastYear\"}","isopod/view":"list"})
+ok   [list] the colonies show as a List as picked (switch list)
+ok   [list] See All Money opens on the old phone's period ({"k":"year","a":"2025"})
+ok   Photo Cards picked in main is kept over a restart (stored "tiles")
+ok   [tiles] main changes no stored choice at start ({"arc/isopod-room-card/pref.moneyView":"{\"preset\":\"lastYear\"}","isopod/view":"tiles"})
+ok   [tiles] the colonies show as Photo Cards as picked (switch cards)
+ok   [tiles] See All Money opens on the old phone's period ({"k":"year","a":"2025"})
+
+## Leaflitter old-l0 (a56859d6) -> main
+ok   [no choice] main changes no stored choice at start ({"arc/isopod-room-card/pref.moneyView":"{\"preset\":\"lastYear\"}"})
+ok   [no choice] the colonies show as a List (the new look's default; the old build showed its tile grid) (switch list)
+ok   [no choice] See All Money opens on the old phone's period ({"k":"year","a":"2025"})
+ok   [list] main changes no stored choice at start ({"arc/isopod-room-card/pref.moneyView":"{\"preset\":\"lastYear\"}","isopod/view":"list"})
+ok   [list] the colonies show as a List as picked (switch list)
+ok   [list] See All Money opens on the old phone's period ({"k":"year","a":"2025"})
+ok   Photo Cards picked in main is kept over a restart (stored "tiles")
+ok   [tiles] main changes no stored choice at start ({"arc/isopod-room-card/pref.moneyView":"{\"preset\":\"lastYear\"}","isopod/view":"tiles"})
+ok   [tiles] the colonies show as Photo Cards as picked (switch cards)
+ok   [tiles] See All Money opens on the old phone's period ({"k":"year","a":"2025"})
+
+## Leaflitter old-27 (8546da2d) -> main
+ok   [no choice] main changes no stored choice at start ({"arc/isopod-room-card/pref.moneyView":"{\"preset\":\"lastYear\"}"})
+ok   [no choice] the colonies show as a List (the new look's default; the old build showed its tile grid) (switch list)
+ok   [no choice] See All Money opens on the old phone's period ({"k":"year","a":"2025"})
+ok   [list] main changes no stored choice at start ({"arc/isopod-room-card/pref.moneyView":"{\"preset\":\"lastYear\"}","isopod/view":"list"})
+ok   [list] the colonies show as a List as picked (switch list)
+ok   [list] See All Money opens on the old phone's period ({"k":"year","a":"2025"})
+ok   Photo Cards picked in main is kept over a restart (stored "tiles")
+ok   [tiles] main changes no stored choice at start ({"arc/isopod-room-card/pref.moneyView":"{\"preset\":\"lastYear\"}","isopod/view":"tiles"})
+ok   [tiles] the colonies show as Photo Cards as picked (switch cards)
+ok   [tiles] See All Money opens on the old phone's period ({"k":"year","a":"2025"})
+
+## Leaflitter old-r6 (9061e608) -> main
+ok   [no choice] main changes no stored choice at start ({"arc/isopod-room-card/pref.moneyView":"{\"preset\":\"lastYear\"}"})
+ok   [no choice] the colonies show as a List (the new look's default; the old build showed its tile grid) (switch list)
+ok   [no choice] See All Money opens on the old phone's period ({"k":"year","a":"2025"})
+ok   [list] main changes no stored choice at start ({"arc/isopod-room-card/pref.moneyView":"{\"preset\":\"lastYear\"}","isopod/view":"list"})
+ok   [list] the colonies show as a List as picked (switch list)
+ok   [list] See All Money opens on the old phone's period ({"k":"year","a":"2025"})
+ok   Photo Cards picked in main is kept over a restart (stored "tiles")
+ok   [tiles] main changes no stored choice at start ({"arc/isopod-room-card/pref.moneyView":"{\"preset\":\"lastYear\"}","isopod/view":"tiles"})
+ok   [tiles] the colonies show as Photo Cards as picked (switch cards)
+ok   [tiles] See All Money opens on the old phone's period ({"k":"year","a":"2025"})
+
+## Leaflitter old-r7 (9839512e) -> main
+ok   [no choice] main changes no stored choice at start ({"arc/isopod-room-card/pref.moneyView":"{\"preset\":\"lastYear\"}"})
+ok   [no choice] the colonies show as a List (the new look's default; the old build showed its tile grid) (switch list)
+ok   [no choice] See All Money opens on the old phone's period ({"k":"year","a":"2025"})
+ok   [list] main changes no stored choice at start ({"arc/isopod-room-card/pref.moneyView":"{\"preset\":\"lastYear\"}","isopod/view":"list"})
+ok   [list] the colonies show as a List as picked (switch list)
+ok   [list] See All Money opens on the old phone's period ({"k":"year","a":"2025"})
+ok   Photo Cards picked in main is kept over a restart (stored "tiles")
+ok   [tiles] main changes no stored choice at start ({"arc/isopod-room-card/pref.moneyView":"{\"preset\":\"lastYear\"}","isopod/view":"tiles"})
+ok   [tiles] the colonies show as Photo Cards as picked (switch cards)
+ok   [tiles] See All Money opens on the old phone's period ({"k":"year","a":"2025"})
+
+## Leaflitter old-r8 (e743c5c4) -> main
+ok   [no choice] main changes no stored choice at start ({"arc/isopod-room-card/pref.moneyView":"{\"preset\":\"lastYear\"}"})
+ok   [no choice] the colonies show as a List (the new look's default; the old build showed its tile grid) (switch list)
+ok   [no choice] See All Money opens on the old phone's period ({"k":"year","a":"2025"})
+ok   [list] main changes no stored choice at start ({"arc/isopod-room-card/pref.moneyView":"{\"preset\":\"lastYear\"}","isopod/view":"list"})
+ok   [list] the colonies show as a List as picked (switch list)
+ok   [list] See All Money opens on the old phone's period ({"k":"year","a":"2025"})
+ok   Photo Cards picked in main is kept over a restart (stored "tiles")
+ok   [tiles] main changes no stored choice at start ({"arc/isopod-room-card/pref.moneyView":"{\"preset\":\"lastYear\"}","isopod/view":"tiles"})
+ok   [tiles] the colonies show as Photo Cards as picked (switch cards)
+ok   [tiles] See All Money opens on the old phone's period ({"k":"year","a":"2025"})
+
+## Leaflitter old-r9 (558c103f) -> main
+ok   [no choice] main changes no stored choice at start ({"arc/isopod-room-card/pref.moneyView":"{\"preset\":\"lastYear\"}"})
+ok   [no choice] the colonies show as a List (the new look's default; the old build showed its tile grid) (switch list)
+ok   [no choice] See All Money opens on the old phone's period ({"k":"year","a":"2025"})
+ok   [list] main changes no stored choice at start ({"arc/isopod-room-card/pref.moneyView":"{\"preset\":\"lastYear\"}","isopod/view":"list"})
+ok   [list] the colonies show as a List as picked (switch list)
+ok   [list] See All Money opens on the old phone's period ({"k":"year","a":"2025"})
+ok   Photo Cards picked in main is kept over a restart (stored "tiles")
+ok   [tiles] main changes no stored choice at start ({"arc/isopod-room-card/pref.moneyView":"{\"preset\":\"lastYear\"}","isopod/view":"tiles"})
+ok   [tiles] the colonies show as Photo Cards as picked (switch cards)
+ok   [tiles] See All Money opens on the old phone's period ({"k":"year","a":"2025"})
+
+## Leaflitter old-r10 (2dc9f773) -> main
+ok   [no choice] main changes no stored choice at start ({"arc/isopod-room-card/pref.moneyView":"{\"preset\":\"lastYear\"}"})
+ok   [no choice] the colonies show as a List (the new look's default; the old build showed its tile grid) (switch list)
+ok   [no choice] See All Money opens on the old phone's period ({"k":"year","a":"2025"})
+ok   [list] main changes no stored choice at start ({"arc/isopod-room-card/pref.moneyView":"{\"preset\":\"lastYear\"}","isopod/view":"list"})
+ok   [list] the colonies show as a List as picked (switch list)
+ok   [list] See All Money opens on the old phone's period ({"k":"year","a":"2025"})
+ok   Photo Cards picked in main is kept over a restart (stored "tiles")
+ok   [tiles] main changes no stored choice at start ({"arc/isopod-room-card/pref.moneyView":"{\"preset\":\"lastYear\"}","isopod/view":"tiles"})
+ok   [tiles] the colonies show as Photo Cards as picked (switch cards)
+ok   [tiles] See All Money opens on the old phone's period ({"k":"year","a":"2025"})
+
+## Leaflitter old-fix (f0e16d0a) -> main
+ok   [no choice] main changes no stored choice at start ({"arc/isopod-room-card/pref.moneyView":"{\"preset\":\"lastYear\"}"})
+ok   [no choice] the colonies show as a List (the new look's default; the old build showed its tile grid) (switch list)
+ok   [no choice] See All Money opens on the old phone's period ({"k":"year","a":"2025"})
+ok   [list] main changes no stored choice at start ({"arc/isopod-room-card/pref.moneyView":"{\"preset\":\"lastYear\"}","isopod/view":"list"})
+ok   [list] the colonies show as a List as picked (switch list)
+ok   [list] See All Money opens on the old phone's period ({"k":"year","a":"2025"})
+ok   Photo Cards picked in main is kept over a restart (stored "tiles")
+ok   [tiles] main changes no stored choice at start ({"arc/isopod-room-card/pref.moneyView":"{\"preset\":\"lastYear\"}","isopod/view":"tiles"})
+ok   [tiles] the colonies show as Photo Cards as picked (switch cards)
+ok   [tiles] See All Money opens on the old phone's period ({"k":"year","a":"2025"})
+
+0 FAIL

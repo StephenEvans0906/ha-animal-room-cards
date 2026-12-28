@@ -1,0 +1,11 @@
+sheet ids: st_from:yes st_to:yes st_away:no stsave:yes stclose:yes stpdf:yes
+after Away ticked: toast ""
+after Save: toast "✅ Sitter Details Saved" · sheet still open true
+settings.sitter: {"v":1,"owner":{"name":"Stephen","phone":"555-0100"},"backup":{"name":"","phone":""},"vet":{"name":"","phone":""},"notes":"","itemNotes":{},"from":"2026-12-26","to":"2027-01-01","skip":[]} · settings.away: undefined
+Today 2026-12-27: Today✏️ Log✈️ Away Until Dec 31From your Pet Sitter Sheet (Dec 26 – Jan 1). Nothing shows as late while you're away, and reminders wait until you're back.I'm Back✅All Caught UpNothing is due today.🦎Animals📅Today📓Log💵Money☰More
+  Rex page 2026-12-27: Water ChangeWith The SitterNever Logged · Every 3 DaysDone | ThermostatDue In 4dReplaced 26d Ago · Every 30 DaysReplaced
+Today 2026-12-31: Today✏️ Log✈️ Away Until TodayFrom your Pet Sitter Sheet (Dec 26 – Jan 1). Nothing shows as late while you're away, and reminders wait until you're back.I'm Back✅All Caught UpNothing is due today.🦎Animals📅Today📓Log💵Money☰More
+  Rex page 2026-12-31: Water ChangeWith The SitterNever Logged · Every 3 DaysDone | ThermostatWith The SitterReplaced 30d Ago · Every 30 DaysReplaced
+Today 2027-01-02: Today✏️ Log👋 Welcome Back2 things came due while you were away (Dec 26 – Dec 31). They count from yesterday, not as late.Feeding: RexThermostat: RexGot ItNeeds DoingRexWater Change: Overdue 10dDoneRexFeed Overdue Since YesterdayFedRefusedRexThermostat: Overdu
+  Rex page 2027-01-02: Water ChangeOverdue 10dNever Logged · Every 3 DaysDone | ThermostatOverdue 1dReplaced 32d Ago · Every 30 DaysReplaced
+errors: []

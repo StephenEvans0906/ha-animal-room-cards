@@ -1,0 +1,39 @@
+ok - off (the default): every due date as its schedule has it
+ok - More has Maintenance Days, saying Off
+ok - weekday chips, Monday first (Mon,Tue,Wed,Thu,Fri,Sat,Sun)
+ok - Move Due Dates: Earlier | Closest | Later, Closest picked
+ok - the muted line under it
+FAIL - every chip and button is at least 48px tall
+ok - a chip toggles
+ok - Save toasts ("✅ Maintenance Days: Mon · Closest")
+ok - stored as {days, mode} ({"days":[1],"mode":"closest"})
+ok - the More row says Mon · Closest
+ok - misting every 7 days, last Sun Dec 20: due Mon Dec 28 (was Sun Dec 27): 2026-12-28
+ok - misting every 3 days (shorter than the 7-day gap): stays Sat Dec 26
+ok - Keep Exact Date: stays Sun Dec 27
+ok - overdue counts from the moved date: real Thu Dec 17, rolled on to Mon Dec 21 → 3 days late (3)
+ok - a quarantine countdown never moves (Thu Dec 31)
+ok - the reminder for Sun Dec 27 has Zebra, not Dairy Cow (Misting: Zebra, Orange Vigor)
+ok - the reminder on Mon Dec 28 names Dairy Cow (Misting: Dairy Cow, Orange Vigor)
+ok - the widget's Mon Dec 28 lists Dairy Cow, its Sun Dec 27 doesn't
+ok - the widget's today: Orange Vigor 3 days late
+ok - the reminder and the schedule agree on every day ()
+ok - Today lists Orange Vigor as due
+ok - the Today badge counts what's due today: 1 (1)
+ok - the colony popup: "Due In 3d (Maintenance Day)" (R7 #31: one wording)
+ok - Edit Bin has Keep Exact Date while Maintenance Days are on
+ok - saved on the bin with a toast ("✅ Saved: Dairy Cow")
+ok - and its date is exact again: Sun Dec 27
+ok - turned off: the field is removed and the date moves again
+ok - Mon + Fri, Earlier: Sun Dec 27 → Fri Dec 25 (2026-12-25)
+ok - Mon + Fri, Later: Sun Dec 27 → Mon Dec 28
+ok - without the app's setting (the dashboard card): Sun Dec 27, unmoved
+ok - the backup has it ({"days":[1],"mode":"closest"})
+ok - a new phone starts with Maintenance Days off
+ok - restored on a new phone: Mon · Closest
+ok - and the restored colony's misting is on Mon Dec 28
+ok - Undo Restore: off again, as the phone had it
+ok - an older backup without it keeps the phone's setting
+ok - turned off: "✅ Maintenance Days Off", nothing stored
+ok - Edit Bin has no Keep Exact Date while they're off
+test2961: 1 failed

@@ -1,0 +1,115 @@
+
+== colonies: 19 tappable
+  Search                                   #searchbtn                                         → popup:🔍 Search
+  Add A Colony                             #addbtn                                            → popup:Add A Colony · 3 inner
+  Colony Tools                             button[data-isotool="tools"]                       → popup:Colony Tools · 6 inner
+  Remove Samples                           button[data-app="samplesclear"]                    → toast "✅ Removed 3 Sample Colonies"
+  Keep Them                                button[data-app="sampleskeep"]                     → toast "✅ Kept 3 Colonies As Your Own"
+  📈Room Over TimeAll your colonies added  #isochroom                                         → popup:Room Over Time · 1 inner
+  All 4                                    button[data-isofilter="all"]                       → (nothing seen)
+  Needs Care 2                             button[data-isofilter="due"]                       → (page changed)
+  List                                     button[data-kview="list"]                          → toast "✅ Showing Colonies As A List"
+  Photo Cards                              button[data-kview="cards"]                         → toast "✅ Showing Colonies As Photo Cards"
+  🌘Dairy Cow~50New · On Order             button[data-open="Dairy Cow"]                      → popup:Dairy Cow · 12 inner
+  🌿Powder Orange~25New                    button[data-open="Powder Orange"]                  → popup:Powder Orange · 10 inner
+  🍄Rubber Ducky~24New                     button[data-open="Rubber Ducky"]                   → popup:Rubber Ducky · 10 inner
+  Log Something                            #isofab                                            → popup:What Happened? · 10 inner
+  Colonies                                 button[data-tab="colonies"]                        → (nothing seen)
+  Today2, 2 Due                            button[data-tab="today"]                           → (page changed)
+  Log                                      button[data-tab="log"]                             → (page changed)
+  Money                                    button[data-tab="money"]                           → (page changed)
+  More                                     button[data-tab="more"]                            → (page changed)
+
+== today: 13 tappable
+  Search                                   #searchbtn                                         → popup:🔍 Search
+  Remove Samples                           button[data-app="samplesclear"]                    → toast "✅ Removed 3 Sample Colonies"
+  Keep Them                                button[data-app="sampleskeep"]                     → toast "✅ Kept 3 Colonies As Your Own"
+  Dairy CowProtein Due                     button[data-open="Dairy Cow"]                      → popup:Dairy Cow · 12 inner
+  Protein: Dairy Cow                       button[data-qlog="Protein"][data-bin="Dairy Cow"]  → toast "✅ Logged: Dec 24 · Dairy Cow · Protein"
+  Calcium: Dairy Cow                       button[data-qlog="Calcium"][data-bin="Dairy Cow"]  → toast "✅ Logged: Dec 24 · Dairy Cow · Calcium"
+  Edit                                     button[data-supedit="own-supplies-0"]              → popup:Edit Oak Leaves · 4 inner
+  Log Something                            #isofab                                            → popup:What Happened? · 10 inner
+  Colonies                                 button[data-tab="colonies"]                        → (page changed)
+  Today2, 2 Due                            button[data-tab="today"]                           → (nothing seen)
+  Log                                      button[data-tab="log"]                             → (page changed)
+  Money                                    button[data-tab="money"]                           → (page changed)
+  More                                     button[data-tab="more"]                            → (page changed)
+
+== log: 33 tappable
+  Search                                   #searchbtn                                         → popup:🔍 Search
+  All                                      button[data-isologf="all"]                         → (nothing seen)
+  Care                                     button[data-isologf="care"]                        → (page changed)
+  Counts                                   button[data-isologf="counts"]                      → (page changed)
+  Sales                                    button[data-isologf="sales"]                       → (page changed)
+  Edit Dec 23 · General · Bought · $12 · L button[data-editlog="own-log-2"][data-eid="todo.is → (page changed)
+  Delete Dec 23 · General · Bought · $12 · button[data-del="own-log-2"][data-eid="todo.isopod → (page changed)
+  Edit Dec 22 · Dairy Cow · Sold 5 · $25   button[data-editlog="own-log-1"][data-eid="todo.is → (page changed)
+  Delete Dec 22 · Dairy Cow · Sold 5 · $25 button[data-del="own-log-1"][data-eid="todo.isopod → (page changed)
+  Edit Dec 21 · Dairy Cow · Bought 10 · $3 button[data-editlog="own-log-0"][data-eid="todo.is → (page changed)
+  Delete Dec 21 · Dairy Cow · Bought 10 ·  button[data-del="own-log-0"][data-eid="todo.isopod → (page changed)
+  Log Something                            #isofab                                            → popup:What Happened? · 10 inner
+  Colonies                                 button[data-tab="colonies"]                        → (page changed)
+  Today2, 2 Due                            button[data-tab="today"]                           → (page changed)
+  Log                                      button[data-tab="log"]                             → (nothing seen)
+  Money                                    button[data-tab="money"]                           → (page changed)
+  More                                     button[data-tab="more"]                            → (page changed)
+
+== money: 24 tappable
+  Search                                   #searchbtn                                         → popup:🔍 Search
+  Previous Month                           button[data-kmonth="2026-11"]                      → (page changed)
+  Purchase                                 #buyopen                                           → popup:Purchase · 3 inner
+  Sale Or Trade                            #saleopen                                          → popup:Sale · 5 inner
+  See All Money ›                          #moneyopen2                                        → popup:Money · 29 inner
+  January 2026: In $0, Spent $0            button[data-kmonth="2026-01"]                      → (page changed)
+  February 2026: In $0, Spent $0           button[data-kmonth="2026-02"]                      → (page changed)
+  March 2026: In $0, Spent $0              button[data-kmonth="2026-03"]                      → (page changed)
+  April 2026: In $0, Spent $0              button[data-kmonth="2026-04"]                      → (page changed)
+  May 2026: In $0, Spent $0                button[data-kmonth="2026-05"]                      → (page changed)
+  June 2026: In $0, Spent $0               button[data-kmonth="2026-06"]                      → (page changed)
+  July 2026: In $0, Spent $0               button[data-kmonth="2026-07"]                      → (page changed)
+  August 2026: In $0, Spent $0             button[data-kmonth="2026-08"]                      → (page changed)
+  September 2026: In $0, Spent $0          button[data-kmonth="2026-09"]                      → (page changed)
+  October 2026: In $0, Spent $0            button[data-kmonth="2026-10"]                      → (page changed)
+  December 2026: In $60, Spent $54.99      button[data-kmonth="2026-12"]                      → (nothing seen)
+  🧾Sales LogEvery sale with buyers, the B button[data-isotool="sales"]                       → popup:Sales Log · 9 inner
+  🪲Breeder MoneyMoney in and out, profit  #isochmoney                                        → popup:Breeder Money · 3 inner
+  Log Something                            #isofab                                            → popup:What Happened? · 10 inner
+  Colonies                                 button[data-tab="colonies"]                        → (page changed)
+  Today2, 2 Due                            button[data-tab="today"]                           → (page changed)
+  Log                                      button[data-tab="log"]                             → (page changed)
+  Money                                    button[data-tab="money"]                           → (nothing seen)
+  More                                     button[data-tab="more"]                            → (page changed)
+
+== more: 24 tappable
+  ⭐Pro (Unlocked On This Test Build)Unlimi button[data-app="pro"]                             → sheet:⭐ Pro · 1 inner
+  🛒 Copy Shopping List                    #supshop                                           → toast "⚠️ Couldn't Copy: this browser won't copy"
+  ➕ Supply                                 #supadd                                            → popup:Add A Supply · 3 inner
+  Used One: Oak Leaves                     button[data-supused="own-supplies-0"]              → toast "✅ Oak Leaves: Used 1 · Now 1 bag · Low"
+  Bought One: Oak Leaves                   button[data-supbought="own-supplies-0"]            → toast "✅ Oak Leaves: Bought 1 · Now 3 bags"
+  Edit Oak Leaves                          button[data-supedit="own-supplies-0"]              → popup:Edit Oak Leaves · 4 inner
+  📖Species GuideCare for 166 species and  #guideopen                                         → popup:Species Guide · 39 inner
+  🔔Daily ReminderOff                      button[data-app="reminders"]                       → sheet:🔔 Daily Reminder · 2 inner
+  🗓️Maintenance DaysOff                   button[data-app="maint"]                           → sheet:🗓️ Maintenance Days · 11 inner
+  🧾Pet Sitter SheetFeeding days, checks a button[data-app="sitter"]                          → sitter
+  ⬇️ExportCSV of colonies, log and money,  #exportopen                                        → popup:⬇️ Export · 8 inner
+  💾Save A Backup FileEverything on this p button[data-app="backup"]                          → toast "✅ Ready To Save: leaflitter-backup-2026-12-24.json"
+  📂Restore From A BackupReplaces what's o button[data-app="restore"]                         → (nothing seen)
+  📱Phone Data4 Colonies · 11 Log Entries  button[data-app="storage"]                         → sheet:📱 Phone Data · 1 inner
+  ✉️Send FeedbackIdeas, questions or somet button[data-app="feedback"]                        → (nothing seen)
+  🔒PrivacyNo account, no tracking: your d button[data-app="privacy"]                         → sheet:🔒 Privacy
+  ✨What's NewNotes for recent versions     button[data-app="whatsnew"]                        → (nothing seen)
+  SiphonAquarium keeper: tanks, water test #isosiphon                                         → toast "Opening Siphon On Google Play…"
+  CorkbarkReptile keeper: feeding, sheds a #isocorkbark                                       → toast "🦎 Corkbark Is Coming Soon: Watch For It On Google Play"
+  Colonies                                 button[data-tab="colonies"]                        → (page changed)
+  Today2, 2 Due                            button[data-tab="today"]                           → (page changed)
+  Log                                      button[data-tab="log"]                             → (page changed)
+  Money                                    button[data-tab="money"]                           → (page changed)
+  More                                     button[data-tab="more"]                            → (nothing seen)
+
+== 298 taps in 265s
+
+== Page errors (0)
+
+== NaN / undefined / null / [object Object] on screen (0)
+
+== Buttons with no accessible name (0)

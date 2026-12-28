@@ -1,0 +1,38 @@
+1. readBackup of the junk file: ok true · skipped ["log: Junk Count Sold","log: Junk Temps Sold","log: Junk Dates Protein","log: Junk Line Treatment","supplies: Junk Supply"] · warn ["1 Purchase Put Another Species Or Line Into A Colony: Check Those Colonies","1 Colony Has Two Lines In Its Line Box Or Name: Give Each Line Its Own Bin","10 Records Had Values No Form Takes, So They Were Left Out (A Colony Keeps The Rest): Junk Count: Count -40, Starter Size -10, Starter Price 5000000, Every 99999 Days, Every -3 Days · Junk Temps: Moisture soaking, Temperature 150-200 · Junk Dates: Added 2099-01-01, Misted & Fed 2099-01-01, Quarantine Since 2099-01-01 For 99999 Days · Junk Line: Kind beetle, Mixed yes · Junk Sell: Starter Size abc, Available List Price -12 · Junk Count Sold: How Many 999999999, Fees -3 · And 4 More"]
+   sheet: "It has 5 colonies, 2 log entries, 0 supplies, plus your Pet Sitter Sheet details (5 damaged records left out).⚠️ 1 Purchase Put Another Species Or Line Into A Colony: Check Those Colonies⚠️ 1 Colony Has Two Lines In Its Line Box Or Name: Give Each Line Its Own Bin⚠️ 10 Records Had Values No Form Tak"
+   toast: "✅ Restored: 5 Colonies, 2 Log Entries"
+   bin Junk Count: {"id":"j1","added":"2026-12-01"}
+   bin Junk Temps: {"id":"j2","added":"2026-12-01","count":30}
+   bin Junk Dates: {"id":"j3","count":30,"protein":"not a date"}
+   bin Junk Line: {"id":"j4","added":"2026-12-01","count":30,"line":"A x B","gen":"F1/F2"}
+   bin Junk Sell: {"id":"j5","added":"2026-12-01","count":200}
+   log "Dec 22 · Junk Line · Count Update abc": {"type":"event","id":"jl4","date":"2026-12-22","species":"Junk Line","event":"Count Update","qty":"abc"}
+   log "Dec 23 · Junk Line · Bought · Zebra": {"type":"event","id":"jl6","date":"2026-12-23","species":"Junk Line","event":"Bought","qty":5,"price":10,"what":"Orange Dairy Cow"}
+   Money: In [] · Spent [["Junk Line",10]] · Need A Look []
+   tile Junk Count: "🪴Junk CountNeeds Tending · Protein Overdue"
+   tile Junk Temps: "🪴Junk Temps~30Needs Tending · Protein Overdue"
+   tile Junk Dates: "🕯️Junk Dates~30Needs Tending · Protein Due · Calcium Due"
+   room check against the restored readings: {"warm":[],"cold":[],"ok":0,"ranged":0} · room store {"v":1,"readings":[{"at":1798102800000,"t":74}]}
+   Maintenance Days now "{\"days\":[1],\"mode\":\"closest\"}" · reminder at "09:00"
+   due schedule (first 6): [{"date":"2026-12-24","items":[{"bin":"Junk Count","kind":"Misting","late":0},{"bin":"Junk Count","kind":"Protein","late":3},{"bin":"Junk Dates","kind":"Misting","late":0},{"bin":"Junk Dates","kind":"Protein","late":0},{"bin":"Junk Dates","kind":"Calcium","late":0},{"bin":"Junk Line","kind":"Misting","late":0},{"bin":"Junk Line","kind":"Protein","late":3},{"bin":"Junk Sell","kind":"Misting","late":0},{"bin":"Junk Sell","kind":"Protein","late":3},{"bin":"Junk Temps","kind":"Misting","late":0},{"bin":"Junk Temps","kind":"Protein","late":3}],"named":["Misting: Junk Count, Junk Dates, Junk Line, Junk Sell, Junk Temps","Protein: Junk Count, Junk Dates, Junk Line, Junk Sell, Junk Temps","Calcium: Junk Dates"]},{"date":"2026-12-25","items":[],"named":[]},{"date":"2026-12-26","items":[],"named":[]},{"date":"2026-12-27","items":[],"named":[]},{"date":"2026-12-28","items":[{"bin":"Junk Count","kind":"Calcium","late":0},{"bin":"Junk Line","kind":"Calcium","late":0},{"bin":"Junk Sell","kind":"Calcium","late":0},{"bin":"Junk Temps","kind":"Calcium","late":0}],"named":["Calcium: Junk Count, Junk Line, Junk Sell, Junk Temps"]},{"date":"2026-12-29","items":[],"named":[]}]
+   health scan: no NaN / undefined / null
+   Today: ".head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 12px; } @media (max-width: 560px) { .head { flex-direction: column; } .hbtns { width: 100%; flex-wrap: wrap; justify-content: stretch; } .hbtns button { flex: 1 1 auto; min-width: 0; padding-left: 6px; padding-right: 6px; } .hbtns.four { display: grid; grid-template-columns: repeat(2, minmax(0"
+2. isopod_add tgt t [150, 200] → "Temperatures Must Be Whole °F From 40 To 100, Low Then High" · stored undefined · room range null
+2. isopod_add tgt moist Humid, t text → "ok" · stored {"tgt":{"moist":"humid","t":[70,80]}} · room range [70,80]
+   Edit Bin, Save with no change → "No Changes" (kept)
+2. isopod_add tgt t ['abc', 80] → "Temperatures Must Be Whole °F From 40 To 100, Low Then High" · stored undefined · room range null
+2. isopod_add guide not in the guide → "Guide Isn't One Of The Guide's Species" · stored undefined · room range null
+2. isopod_add care as a string → "ok" · stored {} · room range null
+   Edit Bin, Save with no change → "No Changes" (kept)
+3. Tgt Array {"moist":"humid","t":[70,80]}: room check [70,80] · popup "Care Targets" "Humid · 70–80°F" · Edit Bin boxes {"lo":"70","hi":"80","phLo":"Optional","phHi":"Optional","from":""} · Pet Sitter Sheet temp [70,80]
+3. Tgt String {"moist":"humid","t":"70-80"}: room check [70,80] · popup "Care Targets" "Humid · 70–80°F" · Edit Bin boxes {"lo":"","hi":"","phLo":"70","phHi":"80","from":"The room check uses 70–80°F from the saved target until you type your own."} · Pet Sitter Sheet temp [70,80]
+3. Care Only "72-80°F is ideal.": room check [72,80] · popup "Care Targets" "72–80°F" · Edit Bin boxes {"lo":"","hi":"","phLo":"72","phHi":"80","from":"The room check uses 72–80°F from the care card until you type your own."} · Pet Sitter Sheet temp [72,80]
+3. Tgt Blank Low {"t":["",80]}: room check null · popup "Care Targets" "(no row)" · Edit Bin boxes {"lo":"","hi":"80","phLo":"Optional","phHi":"Optional","from":""} · Pet Sitter Sheet temp undefined
+3. Tgt Reversed {"t":[80,70]}: room check null · popup "Care Targets" "(no row)" · Edit Bin boxes {"lo":"80","hi":"70","phLo":"Optional","phHi":"Optional","from":""} · Pet Sitter Sheet temp undefined
+4a. Available List opened, nothing typed, Copy → "✅ Copied The Available List (2 Lines)"
+    copied "🍂 Available Now · Dec 24\nDairy Cow · 10 ct · Ask · 8 Ready\nZebra · 10 ct · $15 · 8 Ready\nMessage me to order."
+    bins' sell before [["Dairy Cow",null,null],["Zebra",{"size":10,"price":15},null],["Zebra #2",{"size":20,"price":30},null]]
+    after [["Dairy Cow",null,null],["Zebra",{"size":10,"price":15},null],["Zebra #2",{"size":20,"price":30},null]]
+4b. Dairy Cow (100 counted, ) Ready typed 500, Copy → "⚠️ Dairy Cow: Ready Can Be At Most 8, What The Bins Can Spare At 10 Ct (Each Keeps 20)" · copied "🍂 Available Now · Dec 24\nDairy Cow · 10 ct · Ask · 8 Ready\nZebra · 10 ct · $15 · 8 Ready\nMessage me to order."
+4c. Dairy Cow Ready typed 3, then Starter Size 20: Ready box now "4" · list line "Dairy Cow · 20 ct · Ask · 4 Ready"
+4d. Dairy Cow Starter Size 200 (100 counted): Ready box "8" · Copy → "✅ Copied The Available List (1 Line) · Prices Kept For Next Time" · copied "🍂 Available Now · Dec 24\nZebra · 10 ct · $15 · 8 Ready\nMessage me to order." · sell kept {"size":200}

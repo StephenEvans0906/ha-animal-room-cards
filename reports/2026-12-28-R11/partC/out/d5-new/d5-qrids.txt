@@ -1,0 +1,17 @@
+ok   "🐍🐍" (id "animal_1798124400") → corkbark://a/animal_1798124400 opens it :: opened animal_1798124400
+ok     its QR fits (version ≤ 10)
+ok   "Ñandú" (id "and") → corkbark://a/and opens it :: opened and
+ok     its QR fits (version ≤ 10)
+ok   "李小龙" (id "animal_1798124400_1798124400") → corkbark://a/animal_1798124400_1798124400 opens it :: opened animal_1798124400_1798124400
+ok     its QR fits (version ≤ 10)
+ok   "Mr Noodle 2" (id "mr_noodle_2") → corkbark://a/mr_noodle_2 opens it :: opened mr_noodle_2
+ok     its QR fits (version ≤ 10)
+ok   "Mr. Noodle #2" (id "mr_noodle_2_1798124400") → corkbark://a/mr_noodle_2_1798124400 opens it :: opened mr_noodle_2_1798124400
+ok     its QR fits (version ≤ 10)
+ok   "A/B?c#d" (id "a_b_c_d") → corkbark://a/a_b_c_d opens it :: opened a_b_c_d
+ok     its QR fits (version ≤ 10)
+ok   every animal has its own id :: animal_1798124400 , and , animal_1798124400_1798124400 , mr_noodle_2 , mr_noodle_2_1798124400 , a_b_c_d
+ok   after Restore on another phone, every printed label still opens its animal
+     hand-over: seller id mr_noodle_2_1798124400, buyer id mr_noodle_2; the seller's label on the buyer's phone: toast "⚠️ That Label's Animal Isn't On This Phone"
+
+0 FAIL / 14 checks

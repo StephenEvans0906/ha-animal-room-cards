@@ -1,0 +1,149 @@
+REPO /root/w/r11verify kit true
+Error: Uncaught [TypeError: K.empty is not a function]
+    at reportException (/root/w/repo/node_modules/jsdom/lib/jsdom/living/helpers/runtime-script-errors.js:66:24)
+    at innerInvokeEventListeners (/root/w/repo/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:353:9)
+    at invokeEventListeners (/root/w/repo/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:286:3)
+    at HTMLButtonElementImpl._dispatch (/root/w/repo/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:233:9)
+    at fireAnEvent (/root/w/repo/node_modules/jsdom/lib/jsdom/living/helpers/events.js:18:36)
+    at HTMLButtonElementImpl.click (/root/w/repo/node_modules/jsdom/lib/jsdom/living/nodes/HTMLElement-impl.js:85:5)
+    at HTMLButtonElement.click (/root/w/repo/node_modules/jsdom/lib/jsdom/living/generated/HTMLElement.js:108:34)
+    at Object.tap (/root/w/r11ver/S/repro/s-boot.js:61:159)
+    at /root/w/r11ver/S/repro/r11s-today-empty.js:18:13 TypeError: K.empty is not a function
+    at eval (eval at ev (/root/w/r11ver/S/repro/s-boot.js:33:40), <anonymous>:732:15)
+    at todayHtml (eval at ev (/root/w/r11ver/S/repro/s-boot.js:33:40), <anonymous>:734:111)
+    at APP.todayHtml (eval at ev (/root/w/r11ver/S/repro/s-boot.js:33:40), <anonymous>:452:22)
+    at FishRoomCard._drawPage (eval at ev (/root/w/r11ver/S/repro/s-boot.js:33:40), <anonymous>:6270:23)
+    at FishRoomCard._render (eval at ev (/root/w/r11ver/S/repro/s-boot.js:33:40), <anonymous>:5901:23)
+    at C._render (eval at ev (/root/w/r11ver/S/repro/s-boot.js:33:40), <anonymous>:202:149)
+    at FishRoomCard.appTab (eval at ev (/root/w/r11ver/S/repro/s-boot.js:33:40), <anonymous>:1798:10)
+    at cardTab (eval at ev (/root/w/r11ver/S/repro/s-boot.js:33:40), <anonymous>:470:36)
+    at navGo (eval at ev (/root/w/r11ver/S/repro/s-boot.js:33:40), <anonymous>:462:9)
+    at HTMLButtonElement.eval (eval at ev (/root/w/r11ver/S/repro/s-boot.js:33:40), <anonymous>:360:41)
+
+A: one tank, water change every 30 days, done Dec 20 (nothing due this week: 'All Caught Up')
+  tap Today: errors K.empty is not a function
+  card tab "today" · title "Siphon: Tanks" · Today tab selected false · Tanks selected true
+  shows: (no empty state) · tank list on screen true
+Error: Uncaught [TypeError: K.empty is not a function]
+    at reportException (/root/w/repo/node_modules/jsdom/lib/jsdom/living/helpers/runtime-script-errors.js:66:24)
+    at innerInvokeEventListeners (/root/w/repo/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:353:9)
+    at invokeEventListeners (/root/w/repo/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:286:3)
+    at HTMLButtonElementImpl._dispatch (/root/w/repo/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:233:9)
+    at fireAnEvent (/root/w/repo/node_modules/jsdom/lib/jsdom/living/helpers/events.js:18:36)
+    at HTMLButtonElementImpl.click (/root/w/repo/node_modules/jsdom/lib/jsdom/living/nodes/HTMLElement-impl.js:85:5)
+    at HTMLButtonElement.click (/root/w/repo/node_modules/jsdom/lib/jsdom/living/generated/HTMLElement.js:108:34)
+    at Object.tap (/root/w/r11ver/S/repro/s-boot.js:61:159)
+    at /root/w/r11ver/S/repro/r11s-today-empty.js:26:15 TypeError: K.empty is not a function
+    at eval (eval at ev (/root/w/r11ver/S/repro/s-boot.js:33:40), <anonymous>:732:15)
+    at todayHtml (eval at ev (/root/w/r11ver/S/repro/s-boot.js:33:40), <anonymous>:734:111)
+    at APP.todayHtml (eval at ev (/root/w/r11ver/S/repro/s-boot.js:33:40), <anonymous>:452:22)
+    at FishRoomCard._drawPage (eval at ev (/root/w/r11ver/S/repro/s-boot.js:33:40), <anonymous>:6270:23)
+    at FishRoomCard._render (eval at ev (/root/w/r11ver/S/repro/s-boot.js:33:40), <anonymous>:5901:23)
+    at C._render (eval at ev (/root/w/r11ver/S/repro/s-boot.js:33:40), <anonymous>:202:149)
+    at FishRoomCard.appTab (eval at ev (/root/w/r11ver/S/repro/s-boot.js:33:40), <anonymous>:1798:10)
+    at cardTab (eval at ev (/root/w/r11ver/S/repro/s-boot.js:33:40), <anonymous>:472:14)
+    at navGo (eval at ev (/root/w/r11ver/S/repro/s-boot.js:33:40), <anonymous>:462:9)
+    at HTMLButtonElement.eval (eval at ev (/root/w/r11ver/S/repro/s-boot.js:33:40), <anonymous>:360:41)
+  tap Log: errors K.empty is not a function · card tab "today" · Log selected false · Lone Tank's entry on screen true
+  RESULT: BROKEN
+Error: Uncaught [TypeError: K.empty is not a function]
+    at reportException (/root/w/repo/node_modules/jsdom/lib/jsdom/living/helpers/runtime-script-errors.js:66:24)
+    at innerInvokeEventListeners (/root/w/repo/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:353:9)
+    at invokeEventListeners (/root/w/repo/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:286:3)
+    at HTMLButtonElementImpl._dispatch (/root/w/repo/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:233:9)
+    at fireAnEvent (/root/w/repo/node_modules/jsdom/lib/jsdom/living/helpers/events.js:18:36)
+    at HTMLButtonElementImpl.click (/root/w/repo/node_modules/jsdom/lib/jsdom/living/nodes/HTMLElement-impl.js:85:5)
+    at HTMLButtonElement.click (/root/w/repo/node_modules/jsdom/lib/jsdom/living/generated/HTMLElement.js:108:34)
+    at Object.tap (/root/w/r11ver/S/repro/s-boot.js:61:159)
+    at /root/w/r11ver/S/repro/r11s-today-empty.js:18:13 TypeError: K.empty is not a function
+    at eval (eval at ev (/root/w/r11ver/S/repro/s-boot.js:33:40), <anonymous>:732:15)
+    at todayHtml (eval at ev (/root/w/r11ver/S/repro/s-boot.js:33:40), <anonymous>:734:111)
+    at APP.todayHtml (eval at ev (/root/w/r11ver/S/repro/s-boot.js:33:40), <anonymous>:452:22)
+    at FishRoomCard._drawPage (eval at ev (/root/w/r11ver/S/repro/s-boot.js:33:40), <anonymous>:6270:23)
+    at FishRoomCard._render (eval at ev (/root/w/r11ver/S/repro/s-boot.js:33:40), <anonymous>:5901:23)
+    at C._render (eval at ev (/root/w/r11ver/S/repro/s-boot.js:33:40), <anonymous>:202:149)
+    at FishRoomCard.appTab (eval at ev (/root/w/r11ver/S/repro/s-boot.js:33:40), <anonymous>:1798:10)
+    at cardTab (eval at ev (/root/w/r11ver/S/repro/s-boot.js:33:40), <anonymous>:470:36)
+    at navGo (eval at ev (/root/w/r11ver/S/repro/s-boot.js:33:40), <anonymous>:462:9)
+    at HTMLButtonElement.eval (eval at ev (/root/w/r11ver/S/repro/s-boot.js:33:40), <anonymous>:360:41)
+
+B: one tank with no schedule ('Nothing Scheduled Yet')
+  tap Today: errors K.empty is not a function
+  card tab "today" · title "Siphon: Tanks" · Today tab selected false · Tanks selected true
+  shows: (no empty state) · tank list on screen true
+Error: Uncaught [TypeError: K.empty is not a function]
+    at reportException (/root/w/repo/node_modules/jsdom/lib/jsdom/living/helpers/runtime-script-errors.js:66:24)
+    at innerInvokeEventListeners (/root/w/repo/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:353:9)
+    at invokeEventListeners (/root/w/repo/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:286:3)
+    at HTMLButtonElementImpl._dispatch (/root/w/repo/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:233:9)
+    at fireAnEvent (/root/w/repo/node_modules/jsdom/lib/jsdom/living/helpers/events.js:18:36)
+    at HTMLButtonElementImpl.click (/root/w/repo/node_modules/jsdom/lib/jsdom/living/nodes/HTMLElement-impl.js:85:5)
+    at HTMLButtonElement.click (/root/w/repo/node_modules/jsdom/lib/jsdom/living/generated/HTMLElement.js:108:34)
+    at Object.tap (/root/w/r11ver/S/repro/s-boot.js:61:159)
+    at /root/w/r11ver/S/repro/r11s-today-empty.js:26:15 TypeError: K.empty is not a function
+    at eval (eval at ev (/root/w/r11ver/S/repro/s-boot.js:33:40), <anonymous>:732:15)
+    at todayHtml (eval at ev (/root/w/r11ver/S/repro/s-boot.js:33:40), <anonymous>:734:111)
+    at APP.todayHtml (eval at ev (/root/w/r11ver/S/repro/s-boot.js:33:40), <anonymous>:452:22)
+    at FishRoomCard._drawPage (eval at ev (/root/w/r11ver/S/repro/s-boot.js:33:40), <anonymous>:6270:23)
+    at FishRoomCard._render (eval at ev (/root/w/r11ver/S/repro/s-boot.js:33:40), <anonymous>:5901:23)
+    at C._render (eval at ev (/root/w/r11ver/S/repro/s-boot.js:33:40), <anonymous>:202:149)
+    at FishRoomCard.appTab (eval at ev (/root/w/r11ver/S/repro/s-boot.js:33:40), <anonymous>:1798:10)
+    at cardTab (eval at ev (/root/w/r11ver/S/repro/s-boot.js:33:40), <anonymous>:472:14)
+    at navGo (eval at ev (/root/w/r11ver/S/repro/s-boot.js:33:40), <anonymous>:462:9)
+    at HTMLButtonElement.eval (eval at ev (/root/w/r11ver/S/repro/s-boot.js:33:40), <anonymous>:360:41)
+  tap Log: errors K.empty is not a function · card tab "today" · Log selected false · Lone Tank's entry on screen true
+  RESULT: BROKEN
+Error: Uncaught [TypeError: K.empty is not a function]
+    at reportException (/root/w/repo/node_modules/jsdom/lib/jsdom/living/helpers/runtime-script-errors.js:66:24)
+    at innerInvokeEventListeners (/root/w/repo/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:353:9)
+    at invokeEventListeners (/root/w/repo/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:286:3)
+    at HTMLButtonElementImpl._dispatch (/root/w/repo/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:233:9)
+    at fireAnEvent (/root/w/repo/node_modules/jsdom/lib/jsdom/living/helpers/events.js:18:36)
+    at HTMLButtonElementImpl.click (/root/w/repo/node_modules/jsdom/lib/jsdom/living/nodes/HTMLElement-impl.js:85:5)
+    at HTMLButtonElement.click (/root/w/repo/node_modules/jsdom/lib/jsdom/living/generated/HTMLElement.js:108:34)
+    at Object.tap (/root/w/r11ver/S/repro/s-boot.js:61:159)
+    at /root/w/r11ver/S/repro/r11s-today-empty.js:18:13 TypeError: K.empty is not a function
+    at todayHtml (eval at ev (/root/w/r11ver/S/repro/s-boot.js:33:40), <anonymous>:735:341)
+    at APP.todayHtml (eval at ev (/root/w/r11ver/S/repro/s-boot.js:33:40), <anonymous>:452:22)
+    at FishRoomCard._drawPage (eval at ev (/root/w/r11ver/S/repro/s-boot.js:33:40), <anonymous>:6270:23)
+    at FishRoomCard._render (eval at ev (/root/w/r11ver/S/repro/s-boot.js:33:40), <anonymous>:5901:23)
+    at C._render (eval at ev (/root/w/r11ver/S/repro/s-boot.js:33:40), <anonymous>:202:149)
+    at FishRoomCard.appTab (eval at ev (/root/w/r11ver/S/repro/s-boot.js:33:40), <anonymous>:1798:10)
+    at cardTab (eval at ev (/root/w/r11ver/S/repro/s-boot.js:33:40), <anonymous>:470:36)
+    at navGo (eval at ev (/root/w/r11ver/S/repro/s-boot.js:33:40), <anonymous>:462:9)
+    at HTMLButtonElement.eval (eval at ev (/root/w/r11ver/S/repro/s-boot.js:33:40), <anonymous>:360:41)
+    at HTMLButtonElement.callTheUserObjectsOperation (/root/w/repo/node_modules/jsdom/lib/jsdom/living/generated/EventListener.js:26:30)
+
+C: water change every 10 days, done Dec 20 (due Dec 30, in 2 days: 'Nothing Due Today' with Upcoming)
+  tap Today: errors K.empty is not a function
+  card tab "today" · title "Siphon: Tanks" · Today tab selected false · Tanks selected true
+  shows: (no empty state) · tank list on screen true
+Error: Uncaught [TypeError: K.empty is not a function]
+    at reportException (/root/w/repo/node_modules/jsdom/lib/jsdom/living/helpers/runtime-script-errors.js:66:24)
+    at innerInvokeEventListeners (/root/w/repo/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:353:9)
+    at invokeEventListeners (/root/w/repo/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:286:3)
+    at HTMLButtonElementImpl._dispatch (/root/w/repo/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:233:9)
+    at fireAnEvent (/root/w/repo/node_modules/jsdom/lib/jsdom/living/helpers/events.js:18:36)
+    at HTMLButtonElementImpl.click (/root/w/repo/node_modules/jsdom/lib/jsdom/living/nodes/HTMLElement-impl.js:85:5)
+    at HTMLButtonElement.click (/root/w/repo/node_modules/jsdom/lib/jsdom/living/generated/HTMLElement.js:108:34)
+    at Object.tap (/root/w/r11ver/S/repro/s-boot.js:61:159)
+    at /root/w/r11ver/S/repro/r11s-today-empty.js:26:15 TypeError: K.empty is not a function
+    at todayHtml (eval at ev (/root/w/r11ver/S/repro/s-boot.js:33:40), <anonymous>:735:341)
+    at APP.todayHtml (eval at ev (/root/w/r11ver/S/repro/s-boot.js:33:40), <anonymous>:452:22)
+    at FishRoomCard._drawPage (eval at ev (/root/w/r11ver/S/repro/s-boot.js:33:40), <anonymous>:6270:23)
+    at FishRoomCard._render (eval at ev (/root/w/r11ver/S/repro/s-boot.js:33:40), <anonymous>:5901:23)
+    at C._render (eval at ev (/root/w/r11ver/S/repro/s-boot.js:33:40), <anonymous>:202:149)
+    at FishRoomCard.appTab (eval at ev (/root/w/r11ver/S/repro/s-boot.js:33:40), <anonymous>:1798:10)
+    at cardTab (eval at ev (/root/w/r11ver/S/repro/s-boot.js:33:40), <anonymous>:472:14)
+    at navGo (eval at ev (/root/w/r11ver/S/repro/s-boot.js:33:40), <anonymous>:462:9)
+    at HTMLButtonElement.eval (eval at ev (/root/w/r11ver/S/repro/s-boot.js:33:40), <anonymous>:360:41)
+    at HTMLButtonElement.callTheUserObjectsOperation (/root/w/repo/node_modules/jsdom/lib/jsdom/living/generated/EventListener.js:26:30)
+  tap Log: errors K.empty is not a function · card tab "today" · Log selected false · Lone Tank's entry on screen true
+  RESULT: BROKEN
+
+D: water change every 7 days, done Dec 20 (due today: control)
+  tap Today: errors none
+  card tab "today" · title "Today" · Today tab selected true · Tanks selected false
+  shows: (no empty state) · tank list on screen false
+  tap Log: errors none · card tab "log" · Log selected true · Lone Tank's entry on screen true
+  RESULT: ok
