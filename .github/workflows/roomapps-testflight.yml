@@ -1,0 +1,48 @@
+# Corkbark or Leaflitter to TestFlight on GitHub's Macs: the same steps as Codemagic's corkbark-testflight /
+# leaflitter-testflight (scripts/roomapp-ios/web.sh, then testflight.sh), for when Codemagic's free minutes are used up.
+# Run by hand only. Build numbers are 6000 + this workflow's run number, above anything Codemagic sent (5000 + its build
+# number), so Apple never refuses a number it has already had. The Apple key comes from GitHub Secrets and is never printed.
+name: roomapps-testflight
+on:
+  workflow_dispatch:
+    inputs:
+      app:
+        description: "corkbark or leaflitter"
+        required: true
+        type: choice
+        options: [corkbark, leaflitter]
+      pro_for_all:
+        description: "Pro for everyone: tick ONLY for TestFlight testers. Never for the App Store"
+        type: boolean
+        default: false
+      runner:
+        description: "Which Mac; try another when one kind has no free machine"
+        type: choice
+        options: [macos-15, macos-26, macos-15-intel]
+        default: macos-15
+permissions:
+  contents: read
+concurrency:
+  group: roomapps-testflight-${{ inputs.app }}
+  cancel-in-progress: false
+jobs:
+  testflight:
+    runs-on: ${{ inputs.runner || 'macos-15' }}
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - name: The newest Xcode here
+        run: sudo xcode-select -s "$(ls -d /Applications/Xcode_*.app | grep -vi beta | sort -V | tail -1)"; xcodebuild -version
+      - name: The room apps' iPhone checks
+        run: npm install --no-audit --no-fund && node test/test907.js && node test/test2223.js && node test/test3520.js && node test/test3521.js && node test/test3522.js
+      - name: Web files, stamped as an iPhone build (no Home Assistant link)
+        run: scripts/roomapp-ios/web.sh "${{ inputs.app }}" "$((6000 + ${{ github.run_number }}))" "${{ github.sha }}" "${{ inputs.pro_for_all && 'true' || 'false' }}"
+      - name: Sign, build and send to TestFlight
+        env:
+          KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          ISSUER: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          KEY_P8: ${{ secrets.APP_STORE_CONNECT_KEY_P8 }}
+          TEAM: ${{ secrets.APPLE_TEAM_ID }}
+        run: scripts/roomapp-ios/testflight.sh "${{ inputs.app }}" "$((6000 + ${{ github.run_number }}))"
