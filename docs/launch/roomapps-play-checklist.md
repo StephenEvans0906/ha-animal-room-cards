@@ -145,3 +145,10 @@ Each app's `play-console.md` section 3, step by step:
 | 9. 14 days | about 30 min in all | 14 days |
 | 10. Production | 60 min | review up to 7 days each |
 | **Total** | **about 6 hours of Stephen's time** | **about 3 to 4 weeks from start to live** |
+
+## Decision (2026-12-28): Testers Community Again
+
+Stephen will buy Testers Community's plan again, once per app (as Siphon: `docs/launch/testers.md`), once each closed test
+is approved. When bought, add their group (`testers-community@googlegroups.com`, or whatever they name) to that app's
+Closed testing track alongside `corkbark-testers` / `leaflitter-testers`. The 14 days count from when 12 testers have opted in.
+
