@@ -187,7 +187,7 @@ label.chk input[type=checkbox] { width: 22px; height: 22px; margin: 0; accent-co
 .modal { max-width: none !important; width: 100%; min-height: 100%; align-self: flex-start; /* (not stretched to the window: it grows with its content, so its bottom padding comes after the last button) */ border: 0 !important; border-radius: 0 !important; box-shadow: none !important; background: var(--a-bg) !important; padding: 0 var(--sp4) calc(112px + var(--ib)) !important; box-sizing: border-box; }
 .modal > .mhead { position: sticky; top: 0; z-index: 6; background: var(--a-bg); margin: 0 calc(-1 * var(--sp4)) var(--sp2); padding: var(--it) 4px 0 4px; min-height: 64px; gap: 4px; }
 .modal > .mhead > .x { order: -1; }
-.modal > .mhead .mtitle { font-size: var(--fs-t); font-weight: 600; color: var(--a-tx); }
+.modal > .mhead .mtitle { font-size: var(--fs-t); font-weight: 600; color: var(--a-tx); } .modal > .mhead .mtitle.k-title, .modal > .mhead .mtitle.k-sheet-title { color: var(--k-title); } /* (a kit bar's or sheet's title in the accent, as in the other two apps) */
 .overlay.adlg:has(> .modal.small) { background: rgba(0,0,0,.62) !important; align-items: center !important; padding: var(--sp4) !important; }
 .adlg > .modal.small { min-height: 0; max-width: 420px !important; border-radius: var(--r4) !important; background: var(--a-s1) !important; padding: var(--sp5) !important; }
 .adlg > .modal.small > .mhead { position: static; background: none; margin: 0 0 var(--sp2); padding: 0; min-height: 48px; }
