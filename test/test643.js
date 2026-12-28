@@ -63,6 +63,19 @@ const txt = (el) => (el ? el.textContent.replace(/\s+/g, " ").trim() : ""), tick
   c._requestRender(true);
   assert.strictEqual(txt($(".sv b")), "80%", "an update does not fight the slider");
   bar.dispatchEvent(new w.Event("change", { bubbles: true }));
+  const said = [], hear = (e) => said.push(e.detail.message);
+  w.addEventListener("hass-notification", hear);
+  for (const v of ["60", "70", "80"]) { const b = $("input[type=range]"); b.value = v; b.dispatchEvent(new w.Event("change", { bubbles: true })); }
+  await tick();
+  assert.deepStrictEqual(said, [], "dialing in the brightness shows no messages");
+  assert.deepStrictEqual(calls.splice(1).map((x) => x[2].brightness_pct), [60, 70, 80]);
+  const service = c._hass.callService;
+  c._hass.callService = () => Promise.reject(new Error("No Answer"));
+  $("input[type=range]").dispatchEvent(new w.Event("change", { bubbles: true }));
+  await tick();
+  assert.deepStrictEqual(said.splice(0), ["Failed: No Answer"], "a failed change still says so");
+  c._hass.callService = service;
+  w.removeEventListener("hass-notification", hear);
   so("Warm").click();
   so("Turn Off").click();
   await tick();
