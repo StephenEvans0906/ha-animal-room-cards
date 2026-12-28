@@ -581,7 +581,7 @@
     /*@test*/const b = $("pfree"); if (b) b.onclick = () => { pref("previewFree", PRO.active ? "1" : null); closeSheet(); render(); toast(PRO.active ? "⭐ Pro On (Test Build)" : `Free Version: ${PRO.limit} Active Colonies`); };/*@end-test*/
     document.querySelectorAll("#sheetbody [data-buy]").forEach((el) => { el.onclick = () => BILL.buy(el.dataset.buy).then(() => proSheet(true)); });
     const rs = $("prestore"); if (rs) rs.onclick = () => BILL.restore().then(() => proSheet(true));
-    const mg = $("pmanage"); if (mg) mg.onclick = () => { const u = IsoBilling.MANAGE(CFG.appId); if (window.__openUrl) window.__openUrl(u); else window.open(u, "_blank"); };
+    const mg = $("pmanage"); if (mg) mg.onclick = () => { const u = IOS ? IsoBilling.IOS_MANAGE : IsoBilling.MANAGE(CFG.appId); if (window.__openUrl) window.__openUrl(u); else window.open(u, "_blank"); };
   }
   function dataSheet() {
     const c = store.counts();

@@ -77,3 +77,12 @@ Until `claude/roomapps-ios` is merged, Claude starts these on that branch (Codem
 36. Screenshots and the Pro sheet picture: Claude makes them (`store/ios-*/screenshots.md`) and sends them for you to look at.
 37. Paste the listing from the kit, add the three products to the version, pick the paid build → **Add For Review**.
 Before step 37, Claude fixes what the kits list under "Before Submitting" in its report (store words on iPhone).
+
+## TODO: The Two Apps' App Store Ids (Cross-Links On iPhone)
+The store words on iPhone are fixed (`claude/ios-words`, test3530-3534): both apps name the App Store, not Google Play, and
+Siphon's row opens its App Store page (`https://apps.apple.com/app/id6851736963`). Corkbark and Leaflitter have no App Store
+ids yet, so on an iPhone each app's row for the other stays **Coming Soon** with no link.
+- TODO: when App Store Connect shows Leaflitter's Apple ID (App Information › Apple ID), record it here and set `iosUrl` on
+  Leaflitter's row in `apps/reptile/www/rapp.js` (`STUDIO`).
+- TODO: when Corkbark's Apple ID is known, record it here and give Leaflitter's Corkbark row an iPhone link in
+  `apps/isopod/src/isolayout.js` (beside `SIPHON_IOS_URL`).

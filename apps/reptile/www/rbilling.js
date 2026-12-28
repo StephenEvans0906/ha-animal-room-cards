@@ -61,6 +61,26 @@
     return pct >= 1 ? pct : null;
   }
 
+  // The iPhone's words for the store messages below (App Review turns down an iPhone app that names Google Play): create()
+  // passes every toast, price error and check error through iosText on an iPhone build; Android's words stay as written.
+  // The same swaps as Siphon's app/www/ios.js, and the same list in both room apps' billing files (test3530-3534).
+  const IOS_WORDS = [
+    ["Google Play Billing isn't available on this phone", "The App Store isn't available on this iPhone"],
+    ["Google Play Billing Isn't Available On This Phone", "The App Store Isn't Available On This iPhone"],
+    ["App Store purchases aren't available on this phone", "App Store purchases aren't available on this iPhone"],
+    ["Google Play sent an answer", "The App Store sent an answer"],
+    ["in Google Play yet", "in the App Store yet"],
+    ["In Google Play Yet", "In The App Store Yet"],
+    ["As Soon As Google Play Confirms", "As Soon As The App Store Confirms"],
+    ["Has Ended On This Google Account", "Has Ended On This Apple Account"],
+    ["For This Google Account: Check The Play Store Uses The Account You Bought It With", "For This Apple Account: Check The App Store Uses The Account You Bought It With"],
+    ["Couldn't Reach Google Play", "Couldn't Reach The App Store"],
+    ["Google Play Didn't Confirm The Purchase", "The App Store Didn't Confirm The Purchase"],
+  ];
+  const iosText = (s) => { let t = String(s == null ? "" : s); for (const [a, b] of IOS_WORDS) if (t.includes(a)) t = t.split(a).join(b); return t; };
+  // Manage Subscription where the plugin can't open the iPhone's own sheet: Apple's subscriptions page
+  const IOS_MANAGE = "https://apps.apple.com/account/subscriptions";
+
   function create(opts) {
     const pr0 = opts.products || {};
     if (pr0.lifetime) PRODUCT = pr0.lifetime;
@@ -69,8 +89,9 @@
     IOS_PLANS = { yearly: { productId: pr0.iosYearly || "reptile_pro_yearly", type: "subs", months: 12 }, monthly: { productId: pr0.iosMonthly || "reptile_pro_monthly", type: "subs", months: 1 }, lifetime: { productId: PRODUCT, type: "inapp" } };
     const NAME = opts.name || "Pro", FREE = opts.freeName || "Free";
     const plugin = opts.plugin, storage = opts.storage || null;
-    const toast = opts.toast || (() => {}), onChange = opts.onChange || (() => {});
     const ios = !!opts.ios; // StoreKit 2 (the App Store) instead of Google Play Billing, through the same plugin
+    const say = ios ? iosText : (m) => m, toast0 = opts.toast || (() => {}), onChange = opts.onChange || (() => {});
+    const toast = (m) => toast0(say(m));
     const plans = ios ? IOS_PLANS : PLANS;
     const now = opts.now || (() => Date.now());
     const read = () => {
@@ -123,7 +144,7 @@
     }
     // ask the store what this account has (run inside the queue): the one-time product and the subscription
     async function checkNow(why) {
-      if (!plugin) return { ok: false, error: "Google Play Billing isn't available on this phone" };
+      if (!plugin) return { ok: false, error: say("Google Play Billing isn't available on this phone") };
       let list = [];
       try {
         if (ios) { // (one list: the lifetime purchase and the subscription, only what gives access now)
@@ -136,7 +157,7 @@
           if (!Array.isArray(a) || !Array.isArray(b)) list = null; else list = a.concat(b);
         }
       } catch (e) { return { ok: false, error: msgOf(e) }; }
-      if (!Array.isArray(list)) return { ok: false, error: "Google Play sent an answer the app can't read" };
+      if (!Array.isArray(list)) return { ok: false, error: say("Google Play sent an answer the app can't read") };
       return { ok: true, state: await apply(list.filter((t) => kindOf(t)), why) };
     }
     const check = (why) => queue(() => checkNow(why));
@@ -164,7 +185,7 @@
     function loadPrices() {
       return queue(async () => {
         // (said on the sheet, never left on "Loading prices…": a phone or build with no store billing, test1903)
-        if (!plugin) { st.priceErr = `${ios ? "App Store purchases aren't" : "Google Play Billing isn't"} available on this phone, so ${NAME} can't be bought here.`; onChange(); return null; }
+        if (!plugin) { st.priceErr = say(`${ios ? "App Store purchases aren't" : "Google Play Billing isn't"} available on this phone, so ${NAME} can't be bought here.`); onChange(); return null; }
         const prices = {};
         if (ios) {
           let err = "";
@@ -180,7 +201,7 @@
             }
           } catch (e) { err = msgOf(e); }
           st.prices = prices;
-          st.priceErr = Object.keys(prices).length ? "" : err || `${NAME} isn't listed in Google Play yet`;
+          st.priceErr = Object.keys(prices).length ? "" : say(err) || say(`${NAME} isn't listed in Google Play yet`);
           onChange();
           return prices;
         }
@@ -271,7 +292,7 @@
     };
   }
   const MANAGE = (pkg, sub = SUB) => `https://play.google.com/store/account/subscriptions?sku=${sub}&package=${encodeURIComponent(pkg)}`;
-  const api = { create, PRODUCT, SUB, PLANS, IOS_PLANS, ORDER, CACHE, givesPro, savings, MANAGE, stateOf, kindOf };
+  const api = { create, PRODUCT, SUB, PLANS, IOS_PLANS, ORDER, CACHE, givesPro, savings, MANAGE, IOS_MANAGE, IOS_WORDS, iosText, stateOf, kindOf };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   if (root) root.ReptileBilling = api;
 })(typeof window !== "undefined" ? window : null);
