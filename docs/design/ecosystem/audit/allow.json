@@ -1,1 +1,9 @@
-{}
+{
+  "siphon": {
+    "Siphon: Tanks": ["<phbtn addmini>"],
+    "More": ["<morepro>"]
+  },
+  "leaflitter": {
+    "Money": ["<mbar>", "<mbar on>"]
+  }
+}

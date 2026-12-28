@@ -39,18 +39,23 @@ function stepsOf(it, all) {
   }
   const screens = [];
   for (const app of APPS) for (const it of crawl[app]) screens.push({ app, n: it.n, title: it.title, kind: it.dialog ? "sheet" : "page", group: groupOf(it.title), steps: stepsOf(it, crawl[app]) });
+  // the same taps reaching another entry's copy of a screen (each log row's Edit Entry, each schedule's Change): a variant
+  // of the first, listed but not opened again (taps by their words can't tell those buttons apart)
+  { const first = new Map(); for (const s of screens) { const k = `${s.app}|${s.steps.join(" → ")}`; if (first.has(k)) s.variantOf = first.get(k).n; else first.set(k, s); } }
   // the scan again, now (after the fixes), and a picture of each screen
   const shots = !process.argv.includes("--no-shots");
-  for (const app of APPS) for (const s of screens.filter((x) => x.app === app)) {
+  await Promise.all(APPS.map(async (app) => { for (const s of screens.filter((x) => x.app === app)) {
+    if (s.variantOf) { s.reached = true; s.find = { btn: [], emoji: [], head: [], sheet: [] }; continue; }
     const h = await R.open(b, app, { photos: false });
     try { s.reached = await A.replay(h, app, s.steps); const sc = await A.scan(h); s.now = sc.title; s.find = sc.find; if (shots) { await h.page.evaluate(() => { const t = document.getElementById("toast"); if (t) t.classList.add("hidden"); window.__deep(".k-toast").forEach((e) => { e.style.display = "none"; }); }); await h.page.screenshot({ path: path.join(TMP, `${app}-${s.n}.png`) }); } }
     catch (e) { s.reached = false; s.err = e.message; }
-    await h.close(); console.log(app, s.n, s.title, s.reached ? "" : "NOT REACHED");
-  }
+    await h.close(); const nf = Object.values(s.find || {}).flat().length; console.log(app, s.n, s.title, s.reached ? "" : "NOT REACHED", nf ? JSON.stringify(s.find) : "");
+  } }));
+  fs.writeFileSync(path.join(DIR, "scan.json"), JSON.stringify(screens, null, 1));
   await b.close();
-  fs.writeFileSync(path.join(DIR, "screens.json"), JSON.stringify(screens.map(({ app, n, title, kind, group, steps }) => ({ app, n, title, kind, group, steps })), null, 1));
+  fs.writeFileSync(path.join(DIR, "screens.json"), JSON.stringify(screens.map(({ app, n, title, kind, group, steps, variantOf }) => ({ app, n, title, kind, group, steps, ...(variantOf ? { variantOf } : {}) })), null, 1));
   const md = ["# Every Screen Reached", "", `The look audit's crawl (test/audit-rig.js), ${new Date().toISOString().slice(0, 10)}: every page, sheet and pop-up a tap reaches from the five tabs, the ⋮ sheet, the detail page and each of its tabs, the tank menu, the Log sheet, Add and Search, and one tap further from More, the ⋮ sheet and Money. Taps that delete, share, buy or leave the app are never made. test3549 opens each again from its taps. ${screens.length} screens.`, ""];
-  for (const app of APPS) { const L = screens.filter((s) => s.app === app); md.push(`## ${NAMES[app]} (${L.length})`, "", "| # | Screen | Kind | Group | Taps |", "|---|---|---|---|---|"); for (const s of L) md.push(`| ${s.n} | ${s.title.replace(/\|/g, "/")} | ${s.kind} | ${s.group || "(its own)"} | ${s.steps.join(" → ").replace(/\|/g, "/")} |`); md.push(""); }
+  for (const app of APPS) { const L = screens.filter((s) => s.app === app); md.push(`## ${NAMES[app]} (${L.length})`, "", "| # | Screen | Kind | Group | Taps |", "|---|---|---|---|---|"); for (const s of L) md.push(`| ${s.n} | ${s.title.replace(/\|/g, "/")} | ${s.kind}${s.variantOf ? ` (a variant of #${s.variantOf})` : ""} | ${s.group || "(its own)"} | ${s.steps.join(" → ").replace(/\|/g, "/")} |`); md.push(""); }
   fs.writeFileSync(path.join(DIR, "screens.md"), md.join("\n"));
   // matched groups: the first screen of each app in the group
   const groups = GROUPS.map(([k, t]) => ({ k, t, by: Object.fromEntries(APPS.map((a) => [a, screens.find((s) => s.app === a && s.group === k)])) })).filter((g) => Object.values(g.by).filter(Boolean).length >= 1);

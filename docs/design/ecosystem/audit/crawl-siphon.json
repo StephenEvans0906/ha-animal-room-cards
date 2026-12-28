@@ -1,0 +1,914 @@
+[
+ {
+  "key": "page:Siphon: Tanks",
+  "title": "Siphon: Tanks",
+  "dialog": false,
+  "root": "main",
+  "path": "main",
+  "find": {
+   "btn": [
+    "Add Photo For Axolotl Tank <phbtn addmini>",
+    "Add Photo For Bichir Planted <phbtn addmini>",
+    "Add Photo For Blue Crayfish <phbtn addmini>",
+    "Add Photo For Cory Tank <phbtn addmini>"
+   ],
+   "emoji": [],
+   "head": [],
+   "sheet": []
+  },
+  "n": 1
+ },
+ {
+  "key": "sheet:Search",
+  "title": "Search",
+  "dialog": true,
+  "root": "main",
+  "path": "main → Search",
+  "find": {
+   "btn": [],
+   "emoji": [],
+   "head": [],
+   "sheet": []
+  },
+  "n": 2
+ },
+ {
+  "key": "sheet:Add A Tank",
+  "title": "Add A Tank",
+  "dialog": true,
+  "root": "main",
+  "path": "main → Add A Tank",
+  "find": {
+   "btn": [],
+   "emoji": [],
+   "head": [],
+   "sheet": []
+  },
+  "n": 3
+ },
+ {
+  "key": "sheet:More Options",
+  "title": "More Options",
+  "dialog": true,
+  "root": "main",
+  "path": "main → More Options",
+  "find": {
+   "btn": [],
+   "emoji": [],
+   "head": [],
+   "sheet": []
+  },
+  "n": 4
+ },
+ {
+  "key": "sheet:Axolotl Tank",
+  "title": "Axolotl Tank",
+  "dialog": true,
+  "root": "main",
+  "path": "main → Axolotl Tank, 40 gal, Water Change In 5d",
+  "find": {
+   "btn": [],
+   "emoji": [],
+   "head": [],
+   "sheet": []
+  },
+  "n": 5
+ },
+ {
+  "key": "sheet:Add A Photo",
+  "title": "Add A Photo",
+  "dialog": true,
+  "root": "main",
+  "path": "main → Add Photo For Axolotl Tank",
+  "find": {
+   "btn": [
+    "📷 Take Photo <>",
+    "🖼️ Choose From Photos <>",
+    "Cancel <phsrcx>"
+   ],
+   "emoji": [
+    "📷 Take Photo",
+    "🖼️ Choose From Photos"
+   ],
+   "head": [
+    "Add A Photo <>"
+   ],
+   "sheet": [
+    "Add A Photo <div.phsrcsh>"
+   ]
+  },
+  "n": 6
+ },
+ {
+  "key": "sheet:Bichir Planted",
+  "title": "Bichir Planted",
+  "dialog": true,
+  "root": "main",
+  "path": "main → Bichir Planted, 55 gal, Water Change In 4d",
+  "find": {
+   "btn": [],
+   "emoji": [],
+   "head": [],
+   "sheet": []
+  },
+  "n": 7
+ },
+ {
+  "key": "sheet:Blue Crayfish",
+  "title": "Blue Crayfish",
+  "dialog": true,
+  "root": "main",
+  "path": "main → Blue Crayfish, 29 gal, Water Change In 6d",
+  "find": {
+   "btn": [],
+   "emoji": [],
+   "head": [],
+   "sheet": []
+  },
+  "n": 8
+ },
+ {
+  "key": "sheet:Cory Tank",
+  "title": "Cory Tank",
+  "dialog": true,
+  "root": "main",
+  "path": "main → Cory Tank, 40 gal, Water Change In 4d",
+  "find": {
+   "btn": [],
+   "emoji": [],
+   "head": [],
+   "sheet": []
+  },
+  "n": 9
+ },
+ {
+  "key": "sheet:Guppy Tank",
+  "title": "Guppy Tank",
+  "dialog": true,
+  "root": "main",
+  "path": "main → Guppy Tank, 40 gal, Water Change Overdue 1d",
+  "find": {
+   "btn": [],
+   "emoji": [],
+   "head": [],
+   "sheet": []
+  },
+  "n": 10
+ },
+ {
+  "key": "sheet:Planted Community",
+  "title": "Planted Community",
+  "dialog": true,
+  "root": "main",
+  "path": "main → Planted Community, 40 gal, Water Change In 1d",
+  "find": {
+   "btn": [],
+   "emoji": [],
+   "head": [],
+   "sheet": []
+  },
+  "n": 11
+ },
+ {
+  "key": "page:Today",
+  "title": "Today",
+  "dialog": false,
+  "root": "today",
+  "path": "today",
+  "find": {
+   "btn": [],
+   "emoji": [],
+   "head": [],
+   "sheet": []
+  },
+  "n": 12
+ },
+ {
+  "key": "page:Log",
+  "title": "Log",
+  "dialog": false,
+  "root": "log",
+  "path": "log",
+  "find": {
+   "btn": [],
+   "emoji": [],
+   "head": [],
+   "sheet": []
+  },
+  "n": 13
+ },
+ {
+  "key": "sheet:Money",
+  "title": "Money",
+  "dialog": true,
+  "root": "money",
+  "path": "money",
+  "find": {
+   "btn": [],
+   "emoji": [],
+   "head": [],
+   "sheet": []
+  },
+  "n": 14
+ },
+ {
+  "key": "sheet:Purchase",
+  "title": "Purchase",
+  "dialog": true,
+  "root": "money",
+  "path": "money → Purchase",
+  "find": {
+   "btn": [],
+   "emoji": [],
+   "head": [],
+   "sheet": []
+  },
+  "n": 15
+ },
+ {
+  "key": "sheet:Sale",
+  "title": "Sale",
+  "dialog": true,
+  "root": "money",
+  "path": "money → Sale",
+  "find": {
+   "btn": [],
+   "emoji": [],
+   "head": [],
+   "sheet": []
+  },
+  "n": 16
+ },
+ {
+  "key": "sheet:Tank Journal",
+  "title": "Tank Journal",
+  "dialog": true,
+  "root": "money",
+  "path": "money → Tank Journal",
+  "find": {
+   "btn": [],
+   "emoji": [],
+   "head": [],
+   "sheet": []
+  },
+  "n": 17
+ },
+ {
+  "key": "page:More",
+  "title": "More",
+  "dialog": false,
+  "root": "more",
+  "path": "more",
+  "find": {
+   "btn": [
+    "Siphon ProUnlocked: Thank You! <morepro>"
+   ],
+   "emoji": [],
+   "head": [],
+   "sheet": []
+  },
+  "n": 18
+ },
+ {
+  "key": "page:Phone Reminders",
+  "title": "Phone Reminders",
+  "dialog": false,
+  "root": "more",
+  "path": "more → Phone RemindersOff",
+  "find": {
+   "btn": [
+    "Turn On Phone Reminders <>"
+   ],
+   "emoji": [],
+   "head": [],
+   "sheet": []
+  },
+  "n": 19
+ },
+ {
+  "key": "page:Import From A Spreadsheet",
+  "title": "Import From A Spreadsheet",
+  "dialog": false,
+  "root": "more",
+  "path": "more → Import From A SpreadsheetAlso Controller Logs And ",
+  "find": {
+   "btn": [
+    "Download A Template <>"
+   ],
+   "emoji": [],
+   "head": [],
+   "sheet": []
+  },
+  "n": 20
+ },
+ {
+  "key": "sheet:Away Dates",
+  "title": "Away Dates",
+  "dialog": true,
+  "root": "more",
+  "path": "more → Away DatesMark A Trip So Nothing Shows Late",
+  "find": {
+   "btn": [],
+   "emoji": [],
+   "head": [
+    "Away Dates <>"
+   ],
+   "sheet": []
+  },
+  "n": 21
+ },
+ {
+  "key": "sheet:Pet Sitter Sheet",
+  "title": "Pet Sitter Sheet",
+  "dialog": true,
+  "root": "more",
+  "path": "more → Pet Sitter SheetFeeding Days And Contacts For A Tr",
+  "find": {
+   "btn": [],
+   "emoji": [],
+   "head": [
+    "Pet Sitter Sheet <>"
+   ],
+   "sheet": []
+  },
+  "n": 22
+ },
+ {
+  "key": "sheet:Maintenance Days",
+  "title": "Maintenance Days",
+  "dialog": true,
+  "root": "more",
+  "path": "more → Maintenance DaysDue Dates On The Days You Do Tank ",
+  "find": {
+   "btn": [],
+   "emoji": [],
+   "head": [],
+   "sheet": []
+  },
+  "n": 23
+ },
+ {
+  "key": "sheet:Calculators",
+  "title": "Calculators",
+  "dialog": true,
+  "root": "more",
+  "path": "more → CalculatorsWater Change, Dosing, Volume",
+  "find": {
+   "btn": [],
+   "emoji": [],
+   "head": [],
+   "sheet": []
+  },
+  "n": 24
+ },
+ {
+  "key": "sheet:Log From Anywhere",
+  "title": "Log From Anywhere",
+  "dialog": true,
+  "root": "more",
+  "path": "more → Quick Tips",
+  "find": {
+   "btn": [],
+   "emoji": [],
+   "head": [],
+   "sheet": []
+  },
+  "n": 25
+ },
+ {
+  "key": "sheet:What's New",
+  "title": "What's New",
+  "dialog": true,
+  "root": "more",
+  "path": "more → What's NewNotes For Recent Versions",
+  "find": {
+   "btn": [],
+   "emoji": [],
+   "head": [],
+   "sheet": []
+  },
+  "n": 26
+ },
+ {
+  "key": "page:About",
+  "title": "About",
+  "dialog": false,
+  "root": "more",
+  "path": "more → AboutBuild 1 · 0000000 · Dec 20, 2026",
+  "find": {
+   "btn": [
+    "Rate Siphon On Google Play <>"
+   ],
+   "emoji": [],
+   "head": [],
+   "sheet": []
+  },
+  "n": 27
+ },
+ {
+  "key": "sheet:Add Room Equipment",
+  "title": "Add Room Equipment",
+  "dialog": true,
+  "root": "menu",
+  "path": "menu → Add Room Equipment",
+  "find": {
+   "btn": [],
+   "emoji": [],
+   "head": [],
+   "sheet": []
+  },
+  "n": 28
+ },
+ {
+  "key": "sheet:Species & Plant Guide",
+  "title": "Species & Plant Guide",
+  "dialog": true,
+  "root": "menu",
+  "path": "menu → Species & Plant Guide",
+  "find": {
+   "btn": [],
+   "emoji": [],
+   "head": [],
+   "sheet": []
+  },
+  "n": 29
+ },
+ {
+  "key": "sheet:Stocking Planner",
+  "title": "Stocking Planner",
+  "dialog": true,
+  "root": "menu",
+  "path": "menu → Plan A Tank",
+  "find": {
+   "btn": [],
+   "emoji": [],
+   "head": [],
+   "sheet": []
+  },
+  "n": 30
+ },
+ {
+  "key": "sheet:Breeding",
+  "title": "Breeding",
+  "dialog": true,
+  "root": "menu",
+  "path": "menu → Breeding",
+  "find": {
+   "btn": [],
+   "emoji": [],
+   "head": [],
+   "sheet": []
+  },
+  "n": 31
+ },
+ {
+  "key": "sheet:Export",
+  "title": "Export",
+  "dialog": true,
+  "root": "menu",
+  "path": "menu → Export",
+  "find": {
+   "btn": [],
+   "emoji": [],
+   "head": [],
+   "sheet": []
+  },
+  "n": 32
+ },
+ {
+  "key": "sheet:Sort Tanks",
+  "title": "Sort Tanks",
+  "dialog": true,
+  "root": "menu",
+  "path": "menu → Sort Tanks",
+  "find": {
+   "btn": [],
+   "emoji": [],
+   "head": [],
+   "sheet": []
+  },
+  "n": 33
+ },
+ {
+  "key": "sheet:Log",
+  "title": "Log",
+  "dialog": true,
+  "root": "logsheet",
+  "path": "logsheet",
+  "find": {
+   "btn": [
+    "Several Tanks <fc>",
+    "Axolotl Tank <fc>",
+    "Bichir Planted <fc>",
+    "Blue Crayfish <fc>"
+   ],
+   "emoji": [],
+   "head": [],
+   "sheet": []
+  },
+  "n": 34
+ },
+ {
+  "key": "sheet:Edit Axolotl Tank",
+  "title": "Edit Axolotl Tank",
+  "dialog": true,
+  "root": "detail",
+  "path": "detail → Edit Tank",
+  "find": {
+   "btn": [],
+   "emoji": [],
+   "head": [],
+   "sheet": []
+  },
+  "n": 35
+ },
+ {
+  "key": "sheet:Move Livestock",
+  "title": "Move Livestock",
+  "dialog": true,
+  "root": "detail",
+  "path": "detail → Move Livestock",
+  "find": {
+   "btn": [],
+   "emoji": [],
+   "head": [],
+   "sheet": []
+  },
+  "n": 36
+ },
+ {
+  "key": "sheet:Axolotl Tank · Overview",
+  "title": "Axolotl Tank · Overview",
+  "dialog": true,
+  "root": "dtab:0",
+  "path": "dtab:0",
+  "find": {
+   "btn": [],
+   "emoji": [],
+   "head": [],
+   "sheet": []
+  },
+  "n": 37
+ },
+ {
+  "key": "sheet:More Options · Overview",
+  "title": "More Options · Overview",
+  "dialog": true,
+  "root": "dtab:0",
+  "path": "dtab:0 → More Options",
+  "find": {
+   "btn": [],
+   "emoji": [],
+   "head": [],
+   "sheet": []
+  },
+  "n": 38
+ },
+ {
+  "key": "sheet:Axolotl Tank · Log",
+  "title": "Axolotl Tank · Log",
+  "dialog": true,
+  "root": "dtab:0",
+  "path": "dtab:0 → Test",
+  "find": {
+   "btn": [],
+   "emoji": [],
+   "head": [],
+   "sheet": []
+  },
+  "n": 39
+ },
+ {
+  "key": "sheet:Add A Photo · Overview",
+  "title": "Add A Photo · Overview",
+  "dialog": true,
+  "root": "dtab:0",
+  "path": "dtab:0 → Add Photo: Axolotl Tank",
+  "find": {
+   "btn": [
+    "📷 Take Photo <>",
+    "🖼️ Choose From Photos <>",
+    "Cancel <phsrcx>"
+   ],
+   "emoji": [
+    "📷 Take Photo",
+    "🖼️ Choose From Photos"
+   ],
+   "head": [
+    "Add A Photo <>"
+   ],
+   "sheet": [
+    "Add A Photo <div.phsrcsh>"
+   ]
+  },
+  "n": 40
+ },
+ {
+  "key": "sheet:Axolotl Tank · Water",
+  "title": "Axolotl Tank · Water",
+  "dialog": true,
+  "root": "dtab:1",
+  "path": "dtab:1",
+  "find": {
+   "btn": [],
+   "emoji": [],
+   "head": [],
+   "sheet": []
+  },
+  "n": 41
+ },
+ {
+  "key": "sheet:More Options · Water",
+  "title": "More Options · Water",
+  "dialog": true,
+  "root": "dtab:1",
+  "path": "dtab:1 → More Options",
+  "find": {
+   "btn": [],
+   "emoji": [],
+   "head": [],
+   "sheet": []
+  },
+  "n": 42
+ },
+ {
+  "key": "sheet:Axolotl Tank · Livestock",
+  "title": "Axolotl Tank · Livestock",
+  "dialog": true,
+  "root": "dtab:2",
+  "path": "dtab:2",
+  "find": {
+   "btn": [
+    "Will It Fit? Check A Fish Before You Buy <fitentry>"
+   ],
+   "emoji": [],
+   "head": [],
+   "sheet": []
+  },
+  "n": 43
+ },
+ {
+  "key": "sheet:More Options · Livestock",
+  "title": "More Options · Livestock",
+  "dialog": true,
+  "root": "dtab:2",
+  "path": "dtab:2 → More Options",
+  "find": {
+   "btn": [],
+   "emoji": [],
+   "head": [],
+   "sheet": []
+  },
+  "n": 44
+ },
+ {
+  "key": "sheet:Add A Photo · Livestock",
+  "title": "Add A Photo · Livestock",
+  "dialog": true,
+  "root": "dtab:2",
+  "path": "dtab:2 → Add Photo: Axolotl",
+  "find": {
+   "btn": [
+    "📷 Take Photo <>",
+    "🖼️ Choose From Photos <>",
+    "Cancel <phsrcx>"
+   ],
+   "emoji": [
+    "📷 Take Photo",
+    "🖼️ Choose From Photos"
+   ],
+   "head": [
+    "Add A Photo <>"
+   ],
+   "sheet": [
+    "Add A Photo <div.phsrcsh>"
+   ]
+  },
+  "n": 45
+ },
+ {
+  "key": "sheet:Will It Fit?",
+  "title": "Will It Fit?",
+  "dialog": true,
+  "root": "dtab:2",
+  "path": "dtab:2 → Will It Fit? Check A Fish Before You Buy It For Ax",
+  "find": {
+   "btn": [],
+   "emoji": [],
+   "head": [],
+   "sheet": []
+  },
+  "n": 46
+ },
+ {
+  "key": "sheet:Axolotl Tank · Photos",
+  "title": "Axolotl Tank · Photos",
+  "dialog": true,
+  "root": "dtab:3",
+  "path": "dtab:3",
+  "find": {
+   "btn": [
+    "Add Photo: Axolotl Tank <phbtn ptl-b>"
+   ],
+   "emoji": [],
+   "head": [
+    "Axolotl Tank · 0 Photos <>"
+   ],
+   "sheet": []
+  },
+  "n": 47
+ },
+ {
+  "key": "sheet:More Options · Photos",
+  "title": "More Options · Photos",
+  "dialog": true,
+  "root": "dtab:3",
+  "path": "dtab:3 → More Options",
+  "find": {
+   "btn": [],
+   "emoji": [],
+   "head": [],
+   "sheet": []
+  },
+  "n": 48
+ },
+ {
+  "key": "sheet:Add A Photo · Photos",
+  "title": "Add A Photo · Photos",
+  "dialog": true,
+  "root": "dtab:3",
+  "path": "dtab:3 → Add Photo: Axolotl Tank",
+  "find": {
+   "btn": [
+    "📷 Take Photo <>",
+    "🖼️ Choose From Photos <>",
+    "Cancel <phsrcx>"
+   ],
+   "emoji": [
+    "📷 Take Photo",
+    "🖼️ Choose From Photos"
+   ],
+   "head": [
+    "Add A Photo <>"
+   ],
+   "sheet": [
+    "Add A Photo <div.phsrcsh>"
+   ]
+  },
+  "n": 49
+ },
+ {
+  "key": "sheet:More Options · Log",
+  "title": "More Options · Log",
+  "dialog": true,
+  "root": "dtab:4",
+  "path": "dtab:4 → More Options",
+  "find": {
+   "btn": [],
+   "emoji": [],
+   "head": [],
+   "sheet": []
+  },
+  "n": 50
+ },
+ {
+  "key": "sheet:Automatic Doses",
+  "title": "Automatic Doses",
+  "dialog": true,
+  "root": "dmenu",
+  "path": "dmenu → Automatic Doses",
+  "find": {
+   "btn": [],
+   "emoji": [],
+   "head": [],
+   "sheet": []
+  },
+  "n": 51
+ },
+ {
+  "key": "sheet:Seasonal Schedules",
+  "title": "Seasonal Schedules",
+  "dialog": true,
+  "root": "dmenu",
+  "path": "dmenu → Seasonal Schedules",
+  "find": {
+   "btn": [],
+   "emoji": [],
+   "head": [],
+   "sheet": []
+  },
+  "n": 52
+ },
+ {
+  "key": "sheet:Plan Additions",
+  "title": "Plan Additions",
+  "dialog": true,
+  "root": "dmenu",
+  "path": "dmenu → Plan Additions",
+  "find": {
+   "btn": [],
+   "emoji": [],
+   "head": [],
+   "sheet": []
+  },
+  "n": 53
+ },
+ {
+  "key": "sheet:Today Is Your List",
+  "title": "Today Is Your List",
+  "dialog": true,
+  "root": "more",
+  "path": "more → Quick Tips → Next",
+  "find": {
+   "btn": [],
+   "emoji": [],
+   "head": [],
+   "sheet": []
+  },
+  "n": 54
+ },
+ {
+  "key": "sheet:New Plan",
+  "title": "New Plan",
+  "dialog": true,
+  "root": "menu",
+  "path": "menu → Plan A Tank → New Plan",
+  "find": {
+   "btn": [],
+   "emoji": [],
+   "head": [],
+   "sheet": []
+  },
+  "n": 55
+ },
+ {
+  "key": "sheet:Add A Pump Line",
+  "title": "Add A Pump Line",
+  "dialog": true,
+  "root": "dmenu",
+  "path": "dmenu → Automatic Doses → Add A Pump Line",
+  "find": {
+   "btn": [],
+   "emoji": [],
+   "head": [],
+   "sheet": []
+  },
+  "n": 56
+ },
+ {
+  "key": "sheet:Water Changes",
+  "title": "Water Changes",
+  "dialog": true,
+  "root": "dmenu",
+  "path": "dmenu → Seasonal Schedules → Change",
+  "find": {
+   "btn": [],
+   "emoji": [],
+   "head": [],
+   "sheet": []
+  },
+  "n": 57
+ },
+ {
+  "key": "sheet:Feeding",
+  "title": "Feeding",
+  "dialog": true,
+  "root": "dmenu",
+  "path": "dmenu → Seasonal Schedules → Change",
+  "find": {
+   "btn": [],
+   "emoji": [],
+   "head": [],
+   "sheet": []
+  },
+  "n": 58
+ },
+ {
+  "key": "sheet:Sponge Filter",
+  "title": "Sponge Filter",
+  "dialog": true,
+  "root": "dmenu",
+  "path": "dmenu → Seasonal Schedules → Change",
+  "find": {
+   "btn": [],
+   "emoji": [],
+   "head": [],
+   "sheet": []
+  },
+  "n": 59
+ },
+ {
+  "key": "sheet:Chiller Fan",
+  "title": "Chiller Fan",
+  "dialog": true,
+  "root": "dmenu",
+  "path": "dmenu → Seasonal Schedules → Change",
+  "find": {
+   "btn": [],
+   "emoji": [],
+   "head": [],
+   "sheet": []
+  },
+  "n": 60
+ }
+]

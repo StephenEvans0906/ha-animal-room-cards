@@ -588,17 +588,21 @@ details.k-fsect > summary:focus-visible { outline: 2px solid var(--k-accent); ou
     if (!root || !root.querySelectorAll) return 0; let n = 0;
     const has = (e) => /(^|\s)k-/.test(e.getAttribute("class") || "");
     // an app's own sheet or dialog (a chart, a sale, the update notice, the photo source): the kit's sheet look
-    root.querySelectorAll(".sheet:not(.k-sheet):not(.k-full), .au_box, .phsrcsh").forEach((d) => { if (!has(d)) { d.classList.add("k-sheet"); n++; } });
-    root.querySelectorAll("h2:not([class]), h3:not([class])").forEach((h) => { if (!h.closest("summary, button, .k-hero, .k-empty, .k-sheet-head, .k-bar, .k-tile")) { h.classList.add("k-sect"); n++; } });
-    root.querySelectorAll('[role="dialog"]:not([class])').forEach((d) => { d.classList.add("k-full"); n++; });
-    root.querySelectorAll(".sect, .sbt, .gsect, .sgdh, .brh3").forEach((h) => { if (!has(h) && !h.closest("summary, button, .k-hero, .k-empty, .k-sheet-head, .k-bar")) { h.classList.add("k-sect"); n++; } });
+    const each = (sel, fn) => root.querySelectorAll(sel).forEach((e) => { try { fn(e); } catch (x) { /* one odd element never stops the rest */ } });
+    each(".sheet:not(.k-sheet):not(.k-full), .au_box, .phsrcsh", (d) => { if (!has(d)) { d.classList.add("k-sheet"); n++; } });
+    each('[role="dialog"]:not([class])', (d) => { d.classList.add("k-full"); n++; });
+    // an untitled page or sheet title (an h1 the app drew): the kit's sheet title; other headings: the kit's section heading
+    each("h1:not([class])", (h) => { if (!h.closest(".k-bar, .k-hero, .k-empty, .k-sheet-head, button")) { h.classList.add("k-sheet-title"); n++; } });
+    each("h2:not([class]), h3:not([class]), [role=heading]:not([class])", (h) => { if (!h.closest("summary, button, .k-hero, .k-empty, .k-sheet-head, .k-bar, .k-tile")) { h.classList.add("k-sect"); n++; } });
+    each(".sect, .sbt, .gsect, .sgdh, .brh3, .ptl-h, .ptlh", (h) => { if (!has(h) && !h.closest("summary, button, .k-hero, .k-empty, .k-sheet-head, .k-bar")) { h.classList.add("k-sect"); n++; } });
     // a sheet's or page's title starts with no emoji (the kit's titles never do; kept hidden so the title reads as before)
-    root.querySelectorAll(".k-sheet-title, .k-title, .mtitle, .k-sect").forEach((h) => {
+    each(".k-sheet-title, .k-title, .mtitle, .k-sect", (h) => {
       const t = [...h.childNodes].find((x) => x.nodeType === 3 && x.textContent.trim()); if (!t || t !== [...h.childNodes].find((x) => x.nodeType === 3 || x.nodeType === 1)) return;
       const m = EMO_LEAD.exec(t.textContent); if (!m || !(BTN_IC[m[1]] || BTN_IC[m[1].replace(/\uFE0F/g, "")])) return;
       const sp = W.document.createElement("span"); sp.className = "k-emo"; sp.hidden = true; sp.textContent = m[0]; t.textContent = t.textContent.slice(m[0].length); h.insertBefore(sp, t); n++;
     });
     root.querySelectorAll("button, a.btn, a.link").forEach((b) => {
+      try {
       if (b.closest("svg, .k-nav, .k-tabs, .k-pills")) return;
       if (!has(b)) {
         const c = b.classList, inChips = b.parentElement && b.parentElement.matches(".chips, .pick, .lchips, .fchips, .gchips, .iso-chips, .mchips, .seg, .segs, .mtabs, .msubtabs");
@@ -607,21 +611,26 @@ details.k-fsect > summary:focus-visible { outline: 2px solid var(--k-accent); ou
         else if (c.contains("link")) c.add("k-btn", "text");
         else if ((c.contains("primary") || c.contains("btn")) && (c.contains("alt") || c.contains("sec") || c.contains("ghost"))) c.add("k-btn", "sec");
         else if (c.contains("primary") || c.contains("btn") || c.contains("acc")) c.add("k-btn", "pri");
-        else if (c.contains("srt") || c.contains("britem") || c.contains("mrowbtn")) c.add("k-row");
+        else if (c.contains("fc")) c.add("k-chip");
+        else if (c.contains("srt") || c.contains("britem") || c.contains("mrowbtn") || c.contains("fitentry") || c.contains("iso-row")) c.add("k-row");
+        else if (c.contains("phbtn") && c.contains("ptl-b")) c.add("k-btn", "sec");
+        else if ((c.contains("phbtn") && !c.contains("addmini")) || c.contains("del")) c.add("k-ibtn");
         else if (c.contains("awbtn") && c.contains("p")) c.add("k-btn", "pri");
-        else if (c.contains("awbtn") || c.contains("phsrcx") || (!b.getAttribute("class") && b.closest(".k-sheet, .k-full, .k-msheet") && !b.closest(".k-row, .k-group, .k-chips, .k-sheet-head, summary"))) c.add("k-btn", "sec");
+        else if (c.contains("awbtn") || c.contains("phsrcx") || (!b.getAttribute("class") && b.textContent.trim().length > 2 && !b.closest(".k-row, .k-group, .k-chips, .k-sheet-head, summary, .k-bar, .k-tabs, .k-month"))) c.add("k-btn", "sec");
         else if (c.contains("mperbtn")) c.add("k-month-l");
         else if (c.contains("qb") || c.contains("tbtn") || [...c].some((x) => /^(stbtn|au_go|iso-btn)$/.test(x))) c.add("k-btn", "sec");
         else if (c.contains("mstep") || c.contains("mthb")) c.add("k-ibtn");
         if (has(b)) n++;
       }
       // a leading emoji the kit draws as a line icon (only in the button's first text, never an item's avatar)
-      const t = [...b.childNodes].find((x) => x.nodeType === 3 && x.textContent.trim()) || null;
-      if (!t || b.querySelector(":scope > .k-svg, :scope > svg") && t !== b.firstChild) return;
+      let t = null; { const wk = W.document.createTreeWalker(b, 4); for (let x = wk.nextNode(); x; x = wk.nextNode()) { if (!x.textContent.trim()) continue; const hid = x.parentElement && x.parentElement.closest("[hidden], .k-bi, svg"); if (hid && b.contains(hid)) continue; t = x; break; } } // (hidden inside the button only: a closed tab's panel still gets its icons)
+      if (t && t.parentElement && t.parentElement.closest(".k-row-av, .k-hero-av, .k-empty-pic")) return; // (an avatar: rowIcons' job, or the item's own emoji)
+      if (!t || b.querySelector(".k-bi")) return;
       const m = EMO_LEAD.exec(t.textContent); if (!m) return;
       const k = BTN_IC[m[1]] || BTN_IC[m[1].replace(/\uFE0F/g, "")]; if (!k || !P[k]) return;
       const sp = W.document.createElement("span"); sp.className = "k-bi"; sp.setAttribute("aria-hidden", "true"); sp.innerHTML = `${icon(k, 20)}<span class="k-emo" hidden>${m[1]}</span>`;
-      t.textContent = t.textContent.slice(m[0].length); b.insertBefore(sp, t); n++;
+      t.textContent = t.textContent.slice(m[0].length); t.parentNode.insertBefore(sp, t); n++;
+      } catch (e) { /* one odd button never stops the rest */ }
     });
     return n;
   }

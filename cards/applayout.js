@@ -1280,7 +1280,8 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
     kitWelcome(card, r);
     kitMoney(card, r, s);
     r.querySelector("[data-kmx]")?.addEventListener("click", () => r.getElementById("menuclose")?.click());
-    if (W.APPKIT && W.APPKIT.kitify) W.APPKIT.kitify(r); // (the look audit: every heading and button the kit's) // (the ⋮ sheet's ×: as a tap on its scrim)
+    if (W.APPKIT && W.APPKIT.kitify) W.APPKIT.kitify(r); // (the look audit: every heading and button the kit's)
+    if (W.APPKIT && W.APPKIT.watch) W.APPKIT.watch(r); // (and what the card adds later: the photo source, the Photo Timeline) // (the ⋮ sheet's ×: as a tap on its scrim)
     // Tanks' List / Photo Cards switch: kept on this phone, with a toast
     r.querySelectorAll("#tanks [data-kview]").forEach((el) => el.addEventListener("click", () => {
       const v = el.dataset.kview, ok = W.APPKIT.pref(VIEW_KEY, v) != null;
