@@ -18,7 +18,8 @@
   "leaflitter": {
     "Money": [
       "<mbar>",
-      "<mbar on>"
+      "<mbar on>",
+      "<mthb>"
     ]
   }
 }

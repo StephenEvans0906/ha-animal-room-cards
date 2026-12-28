@@ -4,7 +4,7 @@
   "n": 1,
   "title": "Siphon: Tanks",
   "kind": "page",
-  "group": null,
+  "group": "main",
   "steps": [
    "main"
   ],
@@ -2624,7 +2624,7 @@
   "n": 1,
   "title": "Leaflitter: Colonies",
   "kind": "page",
-  "group": null,
+  "group": "main",
   "steps": [
    "main"
   ],
@@ -2642,7 +2642,7 @@
   "n": 2,
   "title": "🔍 Search",
   "kind": "sheet",
-  "group": null,
+  "group": "search",
   "steps": [
    "main",
    "Search"
@@ -2925,7 +2925,11 @@
     "September 2026: In $0, Spent $0 <mbar>",
     "October 2026: In $0, Spent $0 <mbar>",
     "November 2026: In $0, Spent $0 <mbar>",
-    "December 2026: In $35, Spent $12.99 <mbar on>"
+    "December 2026: In $35, Spent $12.99 <mbar on>",
+    "Sort By Category <mthb>",
+    "Sort By In <mthb>",
+    "Sort By Spent <mthb>",
+    "Sort By Net <mthb>"
    ],
    "emoji": [],
    "head": [],
@@ -3088,7 +3092,7 @@
   "n": 25,
   "title": "⬇️ Export",
   "kind": "sheet",
-  "group": null,
+  "group": "export",
   "steps": [
    "more",
    "ExportCSV of colonies, log and money, or a full ba"

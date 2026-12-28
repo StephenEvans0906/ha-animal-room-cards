@@ -6,7 +6,7 @@ The look audit's crawl (test/audit-rig.js), 2026-12-28: every page, sheet and po
 
 | # | Screen | Kind | Group | Taps |
 |---|---|---|---|---|
-| 1 | Siphon: Tanks | page | (its own) | main |
+| 1 | Siphon: Tanks | page | main | main |
 | 2 | Search | sheet | search | main → Search |
 | 3 | Add A Tank | sheet | add | main → Add A Tank |
 | 4 | More Options | sheet | menu | main → More Options |
@@ -154,8 +154,8 @@ The look audit's crawl (test/audit-rig.js), 2026-12-28: every page, sheet and po
 
 | # | Screen | Kind | Group | Taps |
 |---|---|---|---|---|
-| 1 | Leaflitter: Colonies | page | (its own) | main |
-| 2 | 🔍 Search | sheet | (its own) | main → Search |
+| 1 | Leaflitter: Colonies | page | main | main |
+| 2 | 🔍 Search | sheet | search | main → Search |
 | 3 | Add A Colony | sheet | add | main → Add A Colony |
 | 4 | Colony Tools | sheet | menu | main → Colony Tools |
 | 5 | Room Over Time | sheet | (its own) | main → 📈Room Over TimeAll your colonies added up, and sp |
@@ -178,7 +178,7 @@ The look audit's crawl (test/audit-rig.js), 2026-12-28: every page, sheet and po
 | 22 | 🔔 Daily Reminder | sheet | reminders | more → Daily ReminderOff |
 | 23 | 🗓️ Maintenance Days | sheet | maint | more → Maintenance DaysOff |
 | 24 | Pet Sitter Sheet | sheet | sitter | more → Pet Sitter SheetFeeding days, checks and contacts  |
-| 25 | ⬇️ Export | sheet | (its own) | more → ExportCSV of colonies, log and money, or a full ba |
+| 25 | ⬇️ Export | sheet | export | more → ExportCSV of colonies, log and money, or a full ba |
 | 26 | 📱 Phone Data | sheet | backup | more → Phone Data3 Colonies · 8 Log Entries |
 | 27 | What's New | sheet | whatsnew | more → What's NewNotes for recent versions |
 | 28 | Add Several Bins | sheet | (its own) | menu → Add Several BinsA new species or line in numbered  |

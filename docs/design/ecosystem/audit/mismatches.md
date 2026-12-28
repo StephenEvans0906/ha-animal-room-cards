@@ -4,9 +4,9 @@ Each matched group (the same job in each app) and, per screen, what the scan fou
 
 ## Main List
 
-- Siphon: no counterpart
+- Siphon #1 Siphon: Tanks: btn: Add Photo For Axolotl Tank <phbtn addmini>; Add Photo For Bichir Planted <phbtn addmini>; Add Photo For Blue Crayfish <phbtn addmini>; Add Photo For Cory Tank <phbtn addmini>
 - Corkbark #1 Corkbark: all kit
-- Leaflitter: no counterpart
+- Leaflitter #1 Leaflitter: Colonies: all kit
 
 ## Today
 
@@ -42,7 +42,7 @@ Each matched group (the same job in each app) and, per screen, what the scan fou
 
 - Siphon #2 Search: all kit
 - Corkbark #2 Search: all kit
-- Leaflitter: no counterpart
+- Leaflitter #2 🔍 Search: all kit
 
 ## Add Sheet
 
@@ -132,7 +132,7 @@ Each matched group (the same job in each app) and, per screen, what the scan fou
 
 - Siphon #32 Export: all kit
 - Corkbark: no counterpart
-- Leaflitter: no counterpart
+- Leaflitter #25 ⬇️ Export: all kit
 
 ## Settings
 
@@ -172,7 +172,6 @@ Each matched group (the same job in each app) and, per screen, what the scan fou
 
 ## Screens With No Counterpart
 
-- Siphon #1 Siphon: Tanks: btn: Add Photo For Axolotl Tank <phbtn addmini>; Add Photo For Bichir Planted <phbtn addmini>; Add Photo For Blue Crayfish <phbtn addmini>; Add Photo For Cory Tank <phbtn addmini>
 - Siphon #5 Axolotl Tank: all kit
 - Siphon #7 Bichir Planted: all kit
 - Siphon #8 Blue Crayfish: all kit
@@ -230,15 +229,12 @@ Each matched group (the same job in each app) and, per screen, what the scan fou
 - Corkbark #76 Blue Poison Dart Frog: all kit
 - Corkbark #77 Leopard Gecko: all kit
 - Corkbark #78 Add A Supply: all kit
-- Leaflitter #1 Leaflitter: Colonies: all kit
-- Leaflitter #2 🔍 Search: all kit
 - Leaflitter #5 Room Over Time: all kit
 - Leaflitter #6 Dairy Cow: all kit
 - Leaflitter #7 Powder Orange: all kit
 - Leaflitter #8 Rubber Ducky: all kit
 - Leaflitter #18 Breeder Money: all kit
 - Leaflitter #20 Add A Supply: all kit
-- Leaflitter #25 ⬇️ Export: all kit
 - Leaflitter #28 Add Several Bins: all kit
 - Leaflitter #29 Split Into New Bins: all kit
 - Leaflitter #30 Cull Or Sell Out: all kit
@@ -265,7 +261,11 @@ These are allowed in `allow.json` (test3549-3554 accept them and nothing else):
 - **Siphon Pro's hero card on More** (`.morepro`): the Pro entry is a hero card above the groups. Corkbark and
   Leaflitter show Pro as a kit row inside a group. The owner hasn't decided between hero and row yet; see the report.
 - **The chart bars in Leaflitter's full Money pop-up** (`.mbar`, "See All Money ›"): each bar is a button so TalkBack
-  can read a month's totals, but it is a data mark drawn as a bar, not a button the kit styles. The pop-up's period
+  can read a month's totals, but it is a data mark drawn as a bar, not a button the kit styles. Its breakdown table's column sort headers (`.mthb`) stay the pop-up's own too: the kit's round icon button spilled their words (test522). The pop-up's period
   label, tabs and chips are the kit's. Siphon and Corkbark open their kit Money screen instead of this pop-up.
+
+- **Siphon's water change pick in Add A Tank** (`#wcq .qb`: "🔔 Remind Me Every 7 Days" and its partner): a two-up
+  segment of long labels that wrap at 2× text. The kit's chip and button both cut them short at 2× (test522), so they
+  keep Siphon's own wrapping segment buttons and their emoji until the kit has a wrapping two-up choice.
 
 The display font weight (`--k-display-weight`: Leaflitter 700, the others 600) is a per-app token, as the owner decided.
