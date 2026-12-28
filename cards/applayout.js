@@ -388,6 +388,7 @@ label.chk input[type=checkbox] { width: 22px; height: 22px; margin: 0; accent-co
 .trw .addmini .ic { width: 16px; height: 16px; }
 .trw .addmini::before { content: ""; position: absolute; top: -4px; right: -4px; bottom: -4px; left: -4px; } /* (a small camera on the thumbnail's corner, 48px to tap) */
 /* 48px to tap where the card's own rules draw a control smaller (Share Tank's chips and buttons, the guide's Yes / Not This): the look stays the same */
+.shchips > .segb { white-space: normal; max-width: 100%; overflow-wrap: anywhere; } /* (2x text with a wider font: "Made With Siphon" wraps inside its chip, never past it) */
 .shmodal .shchips .segb, .shmodal .shtheme, .shmodal #shgo, .spacts .qb.small, .spacts .primary.small { position: relative; } .spacts .qb.small { overflow: visible; }
 .shmodal .shchips .segb::before, .shmodal .shtheme::before, .shmodal #shgo::before, .spacts .qb.small::before, .spacts .primary.small::before { content: ""; position: absolute; top: -4px; right: 0; bottom: -4px; left: 0; }
 /* Sort Tanks */
