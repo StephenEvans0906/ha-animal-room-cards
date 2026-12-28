@@ -1223,7 +1223,7 @@
       (m0, e, t, p, acts) => K.empty({ pic: e, title: t, text: p, acts: acts.replace(/(<button type="button" class="k-btn pri[^>]*>)(➕|✏️|🧾) /, (m1, b, e) => `${b}${K.icon(e === "🧾" ? "receipt" : "plus", 20)}`), cls: "empty" }));
     const next = (K ? K.chips(kEmpty(html), ["fchips", "pick"]).replace(/<span class="cnt">/g, '<span class="cnt k-chip-n">') : html) + nav;
     const app = $("app");
-    if (app.__html !== next) { app.innerHTML = next; app.__html = next; if (K) kitKv(app); }
+    if (app.__html !== next) { app.innerHTML = next; app.__html = next; if (K) kitKv(app); if (K && K.rowIcons && ui.tab === "more" && !ui.animal) K.rowIcons(app); } // (More's rows: the kit's line icons)
     fitNav();
   }
   // the shared app kit's key / value rows (step 10): a card that holds only facts (<div class="card"><div class="kv">, pairs of
@@ -1253,12 +1253,33 @@
     if (i >= 0) out = out.slice(0, i) + '<div class="k-sheet-foot acts' + out.slice(i + '<div class="acts'.length);
     return out;
   }
+  // Add / Edit Animal with the shared kit: Siphon's form sections (Basics, Feeding, More Details), each a card that opens
+  // and closes on its heading; what's open is kept while the app runs (ui.fsec). Every field stays where the save reads it.
+  function kitFormSections(sh) {
+    const K = W.APPKIT; if (!sh || !K || !K.fsect || sh.querySelector("details.k-fsect")) return;
+    ui.fsec = ui.fsec || { basics: true, feeding: true, more: false };
+    const keep = (k, open) => { ui.fsec[k] = open; };
+    const kids = [...sh.children], basics = [], feeding = []; let cur = null, more = null;
+    for (const el of kids) {
+      if (el.matches(".grab, .sh, .k-sheet-head, .err, .acts, .k-sheet-foot, style")) continue;
+      if (el.tagName === "DETAILS" && el.classList.contains("moredet")) { more = el; cur = null; continue; }
+      if (el.tagName === "LABEL" && !cur) cur = basics;
+      if (el.tagName === "LABEL" && /^Feeding\b/.test(el.textContent.trim())) cur = feeding;
+      if (cur && !el.querySelector(".k-btn")) cur.push(el);
+    }
+    if (basics.length + feeding.length < 4) return;
+    K.fsect(basics, { key: "basics", title: "Basics", open: ui.fsec.basics !== false, onToggle: keep });
+    K.fsect(feeding, { key: "feeding", title: "Feeding", open: ui.fsec.feeding !== false, onToggle: keep });
+    if (more) { K.fsect([more], { key: "more", onToggle: keep }); if (ui.fsec.more) more.open = true; }
+  }
   function openSheet(kind, data = {}) {
     const ae = D.activeElement; if (!ui.sheet && ae && ae !== D.body && !$("sheethost").contains(ae)) opener = { el: ae, act: ae.dataset && ae.dataset.act, id: ae.dataset && ae.dataset.id };
     $("app").inert = true;
     ui.sheet = { kind, ...data };
     const html = kitSheet(sheetHtml(ui.sheet)), K = W.APPKIT, full = K && FULL_SHEETS.includes(kind);
     $("sheethost").innerHTML = `<div class="overlay${K ? " k-scrim" : ""}" data-act="sheetbg"><div class="sheet${K ? (full ? " k-full" : " k-sheet") : ""}" role="dialog" aria-modal="true" aria-labelledby="shtitle"><div class="grab${K ? " k-grab" : ""}" aria-hidden="true"></div>${html}</div></div>`;
+    if (K && K.rowIcons && kind === "mainmenu") K.rowIcons($("sheethost")); // (More Options' rows: the kit's line icons, as Siphon's)
+    if (K && K.fsect && kind === "animal") kitFormSections($("sheethost").querySelector(".sheet"));
     const first = $("sheethost").querySelector("[autofocus]") || $("shtitle"); if (first) first.focus({ preventScroll: true });
     bindSheet();
     // a redraw of the same form (a Kind / Type pick) passes keepInit: what it showed when it first opened still counts

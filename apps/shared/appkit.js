@@ -343,7 +343,19 @@ button.k-stats { cursor: pointer; }
 .k-empty-acts > .k-btn, .k-empty-acts > button { width: 100%; margin: 0; }
 .k-empty-acts > .k-btn.text, .k-empty-acts > button.k-btn.text { min-height: var(--k-tap); }`;
 
-  const css = FIXED + TOAST + BTN + BAR + NAV + ROWS + SHEET + LIST + MONEY + DETAIL + EMPTY;
+  // a long form's sections (Siphon's Add / Edit Tank: Basics, Schedules...): a card per section that opens and closes on
+  // its heading, the chevron on the right. Used where a form has more than about 8 fields; a short form stays flat.
+  const FSECT = `
+details.k-fsect { display: block; box-sizing: border-box; margin: var(--k-sp3) 0 0; padding: 0 var(--k-sp3) var(--k-sp1); background: var(--k-surface); border: 0; border-radius: var(--k-r2); }
+details.k-fsect > summary { display: flex; align-items: center; gap: var(--k-sp2); min-height: 56px; margin: 0; padding: 0; list-style: none; cursor: pointer; font: 600 var(--k-fs-b)/1.3 var(--k-font-body); color: var(--k-ink); }
+details.k-fsect > summary::-webkit-details-marker { display: none; }
+details.k-fsect > summary::after { content: ""; flex: none; width: 9px; height: 9px; margin: 0 8px 0 auto; border-right: 2px solid var(--k-muted); border-bottom: 2px solid var(--k-muted); transform: rotate(45deg); transition: transform .15s; }
+details.k-fsect[open] > summary::after { transform: rotate(-135deg); }
+details.k-fsect[open] > summary { border-bottom: 1px solid var(--k-line); margin-bottom: var(--k-sp2); }
+details.k-fsect > summary > * { margin: 0; padding: 0; border: 0; font: inherit; color: inherit; text-transform: none; letter-spacing: 0; }
+details.k-fsect > summary .k-fsect-sub, details.k-fsect > summary > * > span { font-weight: 400; font-size: var(--k-fs-c); color: var(--k-muted); margin-left: 6px; }
+details.k-fsect > summary:focus-visible { outline: 2px solid var(--k-accent); outline-offset: 2px; border-radius: 8px; }`;
+  const css = FIXED + TOAST + BTN + BAR + NAV + ROWS + SHEET + LIST + MONEY + DETAIL + EMPTY + FSECT;
 
   // ---------- line icons (24 × 24, stroked in currentColor) ----------
   const P = {
@@ -384,6 +396,25 @@ button.k-stats { cursor: pointer; }
     egg: '<path d="M12 3.5c3.6 0 6.5 5.4 6.5 9.6a6.5 6.5 0 0 1-13 0c0-4.2 2.9-9.6 6.5-9.6z"/>',
     box: '<path d="M3.5 7.5 12 3.5l8.5 4v9L12 20.5l-8.5-4z"/><path d="M3.5 7.5 12 11.5l8.5-4M12 11.5v9"/>',
     split: '<path d="M12 20v-6M12 14 6 8M12 14l6-6M6 4v4h4M18 4v4h-4"/>',
+    snow: '<path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/><path d="M9.5 4.5 12 7l2.5-2.5M9.5 19.5 12 17l2.5 2.5"/>',
+    bottle: '<path d="M10 3h4v3h-4zM9 6h6l1 3v10.5a1.5 1.5 0 0 1-1.5 1.5h-5A1.5 1.5 0 0 1 8 19.5V9z"/><path d="M8 13h8"/>',
+    archive: '<rect x="3.5" y="4.5" width="17" height="4" rx="1"/><path d="M5 8.5v10a1.5 1.5 0 0 0 1.5 1.5h11a1.5 1.5 0 0 0 1.5-1.5v-10M10 12.5h4"/>',
+    book: '<path d="M12 6.5C10 5 7 4.5 4 5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V5c-3-.5-6 0-8 1.5zM12 6.5v13"/>',
+    clipboard: '<rect x="5" y="4.5" width="14" height="16.5" rx="2"/><path d="M9 4.5V3h6v1.5M9 10h6M9 14h6M9 18h3"/>',
+    tag: '<path d="M3.5 12.5V4.5a1 1 0 0 1 1-1h8L21 12l-8.5 8.5z"/><circle cx="8.5" cy="8.5" r="1.5"/>',
+    gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>',
+    cloud: '<path d="M7 18.5a4 4 0 0 1-.6-8A5.5 5.5 0 0 1 17 9a4.5 4.5 0 0 1 .5 9.5z"/>',
+    star: '<path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z"/>',
+    mail: '<rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M3.5 7l8.5 6 8.5-6"/>',
+    bell: '<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>',
+    download: '<path d="M12 4v11M7 10.5l5 5 5-5M5 19.5h14"/>',
+    folder: '<path d="M3.5 6.5a1 1 0 0 1 1-1h5l2 2.5h8a1 1 0 0 1 1 1v9.5a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1z"/>',
+    phone: '<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/>',
+    lock: '<rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/>',
+    sparkle: '<path d="M12 3.5l1.8 5.2 5.2 1.8-5.2 1.8L12 17.5l-1.8-5.2L5 10.5l5.2-1.8z"/><path d="M18.5 16v4M16.5 18h4"/>',
+    scissors: '<circle cx="6.5" cy="7" r="2.5"/><circle cx="6.5" cy="17" r="2.5"/><path d="M8.6 8.5 20 17M8.6 15.5 20 7"/>',
+    calc: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8.5 11h.01M12 11h.01M15.5 11h.01M8.5 14.5h.01M12 14.5h.01M15.5 14.5h.01M8.5 18h.01M12 18h.01M15.5 18h.01"/>',
+    chart: '<path d="M4 19.5h16M6 15l4-4.5 3.5 3 5-6.5"/>',
     refuse: '<circle cx="12" cy="12" r="8"/><path d="M6.4 6.4l11.2 11.2"/>',
     eye: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',
     mist: '<path d="M8 10h7v10.5H8zM10 10V7h3v3M13 8.5h3"/><path d="M18.5 5.5h.01M20.5 8h.01M18.5 10.5h.01"/>',
@@ -525,6 +556,25 @@ button.k-stats { cursor: pointer; }
   // an empty state: { pic (html: the app icon <img>, an emoji or a line icon), title, text, acts (buttons html), cls }
   const empty = ({ pic = "", title = "", text = "", acts = "", cls = "", tag = "h2", logo = false, after = "" }) => `<div class="k-empty${cls ? ` ${cls}` : ""}">${pic ? `<span class="k-empty-pic${logo ? " k-logo" : ""}" aria-hidden="true">${pic}</span>` : ""}<${tag} class="k-empty-t">${title}</${tag}>${text ? `<p class="k-empty-p">${text}</p>` : ""}${acts ? `<div class="k-empty-acts">${acts}</div>` : ""}${after}</div>`;
   // the + Log button's face: the plus line icon and the word
+  // a More list's or menu sheet's row icons (Corkbark and Leaflitter drew emoji in .k-row-av): the kit's line icons, as
+  // Siphon's (the owner: one look). Only these emoji: an item's own avatar (an animal, a colony) is never one of them.
+  const ROW_IC = { "🧊": "snow", "🧴": "bottle", "🥚": "egg", "🗃️": "archive", "🗃": "archive", "📖": "book", "🔦": "bolt", "📋": "clipboard", "🔖": "tag", "🏷️": "tag", "⚙️": "gear", "⚙": "gear", "💾": "cloud", "⭐": "star", "✉️": "mail", "✉": "mail", "🧾": "receipt", "💵": "cash", "🔔": "bell", "🗓️": "today", "🗓": "today", "📅": "today", "⬇️": "download", "⬇": "download", "📂": "folder", "📱": "phone", "🔒": "lock", "✨": "sparkle", "📦": "box", "✂️": "scissors", "✂": "scissors", "🧮": "calc", "▦": "grid", "📈": "chart", "🧪": "flask", "🛒": "receipt" };
+  function rowIcons(root) {
+    if (!root || !root.querySelectorAll) return 0; let n = 0;
+    root.querySelectorAll(".k-row-av").forEach((av) => { if (av.querySelector("svg, img")) return; const t = av.textContent.trim(), k = ROW_IC[t]; if (!k) return; av.innerHTML = icon(k, 22); av.setAttribute("aria-hidden", "true"); n++; });
+    return n;
+  }
+  // fsect(nodes, { key, title (html), open, onToggle }): the nodes (one run of a form's fields, in order) moved into one
+  // details.k-fsect put where the first one was; a node that is itself a <details> becomes the section (its summary kept)
+  function fsect(nodes, { key = "", title = "", open = true, onToggle } = {}) {
+    nodes = (nodes || []).filter(Boolean); if (!nodes.length || !W.document) return null;
+    let d;
+    if (nodes.length === 1 && nodes[0].tagName === "DETAILS") { d = nodes[0]; d.classList.add("k-fsect"); }
+    else { d = W.document.createElement("details"); d.className = "k-fsect"; d.innerHTML = `<summary>${title}</summary>`; nodes[0].before(d); nodes.forEach((n) => d.appendChild(n)); d.open = !!open; }
+    if (key) d.dataset.ksec = key;
+    if (onToggle) d.addEventListener("toggle", () => onToggle(key, d.open));
+    return d;
+  }
   const fabband = `<div class="k-fabband" aria-hidden="true"></div>`;
   const fab = (word = "Log") => `${icon("plus", 24)}<span class="k-fab-l">${word}</span>`;
 
@@ -548,6 +598,6 @@ button.k-stats { cursor: pointer; }
     });
   }
 
-  W.APPKIT = { version: 1, css, mount, mounted, icon, lineBtns, logRow, chipN, chips, viewSwitch, pref, stats, money, fab, fabband, hbtns, fitNav, hero, empty, tiles, ICONS: P };
+  W.APPKIT = { version: 1, css, mount, mounted, icon, lineBtns, logRow, chipN, chips, viewSwitch, pref, stats, money, fab, fabband, rowIcons, ROW_IC, fsect, hbtns, fitNav, hero, empty, tiles, ICONS: P };
   if (W.document) mount(W.document);
 })();

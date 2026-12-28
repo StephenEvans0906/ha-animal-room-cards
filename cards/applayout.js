@@ -313,6 +313,13 @@ label.chk input[type=checkbox] { width: 22px; height: 22px; margin: 0; accent-co
 .k-fabband { --k-bandz: 994; } .k-fabband.tpx { --k-bandz: 999; } /* (under + Log; a tank page's over the page) */
 #ov:has(input:focus, textarea:focus, select:focus) ~ .k-fabband, ha-card.app:has(input:focus, textarea:focus, select:focus) .k-fabband { display: none; } /* (with + Log, while typing) */
 .xfab.tpx { bottom: calc(max(var(--navh, 80px), var(--ib)) + 16px + var(--toastlift, 0px)); z-index: 999; } /* (above the tab bar, where + Log sits on every tab; over the page, under a sheet that comes after it) */
+.mmodal > .mhead.k-bar > .mhbtns:empty { display: none; } /* (no gap before Money's Search) */
+.amenu-back.k-mback { background: rgba(0,0,0,.62); }
+.amenu.k-msheet, .amenu.k-msheet.up { display: block; top: auto; bottom: 0; left: 0; right: 0; width: 100%; min-width: 0; max-width: 640px; max-height: calc(100% - var(--it) - 8px); margin: 0 auto; overflow-y: auto; overscroll-behavior: contain; box-sizing: border-box; padding: 0 var(--k-sp4) calc(var(--k-sp4) + var(--ib)); border-radius: var(--k-r4) var(--k-r4) 0 0; background: var(--k-surface); box-shadow: 0 -8px 24px rgba(0,0,0,.4); --k-sheet-bg: var(--k-surface); }
+.amenu.k-msheet::before { content: ""; display: block; width: 32px; height: 4px; margin: 10px auto 2px; border-radius: 2px; background: var(--k-muted); opacity: .5; }
+.amenu.k-msheet .k-group { background: var(--k-bg); } .amenu.k-msheet .k-group > * { width: 100%; }
+.amenu.k-msheet .k-row.danger .k-row-t, .amenu.k-msheet .k-row.danger .k-row-av { color: var(--k-late); }
+.amenu.k-msheet .k-row-end { color: var(--k-muted); } .amenu.k-msheet .k-row:focus-visible { outline: 2px solid var(--k-accent); outline-offset: -2px; }
 .amenu.up { top: auto; bottom: calc(var(--navh, 80px) + 80px); right: max(16px, calc(var(--ir) + 16px)); }
 .overlay.apptab .mhbtns #moneybuy, .overlay.apptab .mhbtns #moneysale { display: none; } /* (Money's + Add opens them) */
 /* Tanks */
@@ -512,7 +519,7 @@ label.chk input[type=checkbox] { width: 22px; height: 22px; margin: 0; accent-co
 
 /* Edit Tank: sections that open and close; a water value, its min and max on one row */
 details.esect { background: var(--a-s1); border-radius: var(--r2); margin-top: var(--sp3); padding: 0 var(--sp3); }
-details.esect > summary { min-height: 56px; display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: var(--fs-b); list-style: none; cursor: pointer; }
+details.esect > summary { padding: 0; min-height: 56px; display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: var(--fs-b); list-style: none; cursor: pointer; }
 details.esect > summary::-webkit-details-marker { display: none; }
 details.esect > summary::after { content: ""; width: 9px; height: 9px; margin: 0 8px 0 auto; border-right: 2px solid var(--a-mu); border-bottom: 2px solid var(--a-mu); transform: rotate(45deg); transition: transform .15s; }
 details.esect[open] > summary::after { transform: rotate(-135deg); }
@@ -604,7 +611,12 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
   const xfab = (id, icon, word, label, cls = "", extra = "") => `${W.APPKIT && W.APPKIT.fabband ? W.APPKIT.fabband.replace('class="k-fabband"', `class="k-fabband${cls ? ` ${cls}` : ""}"`) : ""}<button class="xfab k-fab ${cls}" id="${id}" aria-label="${esc(label)}" ${extra}>${ic(icon, 24)}<span class="xl" aria-hidden="true">${esc(word)}</span></button>`;
   const ib = (id, icon, label, extra = "") => `<button class="ib" id="${id}" aria-label="${esc(label)}" ${extra}>${ic(icon)}</button>`;
   // an overflow menu: items [{id, icon, label, attrs, danger}], with an invisible backdrop that closes it
-  const menu = (items) => `<button class="amenu-back" id="menuclose" aria-label="Close Menu" tabindex="-1"></button><div class="amenu" id="amenu" role="menu">${items.filter(Boolean).map((x) => x.html ? x.html : `<button role="menuitem" ${x.id ? `id="${x.id}"` : ""} ${x.proxy ? `data-proxy="${x.proxy}"` : ""} ${x.attrs || ""} class="${x.danger ? "danger" : ""}">${ic(x.icon, 22)}<span>${esc(x.label)}</span></button>`).join("")}</div>`;
+  // with the shared app kit the ⋮ menu is the kit's bottom sheet, as Corkbark's More Options and Leaflitter's Colony Tools:
+  // a scrim (still #menuclose), a handle, the title and ×, the items as one group of rows (line icon, name, chevron); the
+  // same #amenu role="menu" and [role="menuitem"] buttons, so the card's keys, focus and taps work as before
+  const menuK = (items) => { const K = W.APPKIT, money = items.some((x) => x && x.proxy === "moneybuy");
+    return `<button class="amenu-back k-mback" id="menuclose" aria-label="Close Menu" tabindex="-1"></button><div class="amenu k-msheet${money ? " up" : ""}" id="amenu" role="menu" aria-label="${money ? "Purchase Or Sale" : "More Options"}"><div class="k-sheet-head" aria-hidden="true"><div class="k-sheet-title">${money ? "Purchase Or Sale" : "More Options"}</div><button class="k-x" type="button" tabindex="-1" data-kmx="1">${K.icon("close")}</button></div><div class="k-group">${items.filter(Boolean).map((x) => x.html ? x.html : `<button role="menuitem" ${x.id ? `id="${x.id}"` : ""} ${x.proxy ? `data-proxy="${x.proxy}"` : ""} ${x.attrs || ""} class="k-row${x.danger ? " danger" : ""}"><span class="k-row-av" aria-hidden="true">${ic(x.icon, 22)}</span><span class="k-row-main"><span class="k-row-t">${esc(x.label)}</span></span><span class="k-row-end" aria-hidden="true">${K.icon("chev", 20)}</span></button>`).join("")}</div></div>`; };
+  const menu = (items) => W.APPKIT ? menuK(items) : `<button class="amenu-back" id="menuclose" aria-label="Close Menu" tabindex="-1"></button><div class="amenu" id="amenu" role="menu">${items.filter(Boolean).map((x) => x.html ? x.html : `<button role="menuitem" ${x.id ? `id="${x.id}"` : ""} ${x.proxy ? `data-proxy="${x.proxy}"` : ""} ${x.attrs || ""} class="${x.danger ? "danger" : ""}">${ic(x.icon, 22)}<span>${esc(x.label)}</span></button>`).join("")}</div>`;
   const KIND_ICON = { wc: "drop", topoff: "topoff", feed: "food", test: "flask", gear: "wrench", filter: "cycle", dose: "dropper", treat: "pill", quar: "health", trim: "scissors", note: "note", added: "fish", loss: "loss", health: "health", photo: "camera", expense: "receipt", sale: "dollar" };
   const GROUP_SHOW = { Invert: "Invertebrates" };
   // a tank with no photo: its frame shows water tinted by the tank's group, a waterline and a few bubbles (drawn, never a fake photo)
@@ -1225,6 +1237,16 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
     // (Money's own button says + Log, as on every tab and in the other two apps; it still offers Purchase or Sale)
     const mf = r.getElementById("moneyadd");
     if (mf && mf.querySelector(".xl") && mf.querySelector(".xl").textContent !== "Log") { mf.querySelector(".xl").textContent = "Log"; mf.setAttribute("aria-label", "Log A Purchase Or Sale"); }
+    // (Search in Money's bar, as Corkbark's and Leaflitter's: it opens Transactions and puts the cursor in its search box)
+    const mbar = r.querySelector(".overlay.apptab .mmodal > .mhead.k-bar");
+    if (mbar && !mbar.querySelector("#kmsearch") && !s.moneyLocked) {
+      const sb = document.createElement("button"); sb.type = "button"; sb.id = "kmsearch"; sb.className = "k-hbtn tonal"; sb.setAttribute("aria-label", "Search Transactions"); sb.innerHTML = K.icon("search");
+      sb.addEventListener("click", () => {
+        const t = r.querySelector('[data-mview="txn"], [data-mview="sales"], [data-mview="buys"]'); if (t && t.getAttribute("aria-selected") !== "true") t.click();
+        setTimeout(() => { const q = card.shadowRoot.getElementById("moneyq"); if (!q) return; try { q.scrollIntoView({ block: "center" }); } catch (e) { /* old WebView */ } q.focus(); }, 80);
+      });
+      mbar.appendChild(sb); // (last: the empty .mhbtns before it takes no room)
+    }
     const m = r.querySelector(".overlay.apptab .modal.mmodal"), per0 = m && m.querySelector(":scope > .mper");
     if (!m || !per0 || m.querySelector(".kmoney") || m.querySelector(".mlock")) return;
     const mm = card._model().money, sales = mm.moneySales || [], spends = mm.moneySpends || [];
@@ -1257,6 +1279,7 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
     kitDetail(card, r);
     kitWelcome(card, r);
     kitMoney(card, r, s);
+    r.querySelector("[data-kmx]")?.addEventListener("click", () => r.getElementById("menuclose")?.click()); // (the ⋮ sheet's ×: as a tap on its scrim)
     // Tanks' List / Photo Cards switch: kept on this phone, with a toast
     r.querySelectorAll("#tanks [data-kview]").forEach((el) => el.addEventListener("click", () => {
       const v = el.dataset.kview, ok = W.APPKIT.pref(VIEW_KEY, v) != null;

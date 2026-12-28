@@ -587,6 +587,7 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
     // added after the draw, so the popup markup (the dashboard card's) stays as it is
     if (W.APPKIT) r.querySelectorAll(".overlay button.primary").forEach((b) => b.classList.add("k-btn", b.classList.contains("alt") ? "sec" : "pri"));
     if (W.APPKIT) kitSheets(card, r, s);
+    if (W.APPKIT && W.APPKIT.rowIcons) { if (tab(card) === "more" && !s.open) W.APPKIT.rowIcons(r.querySelector(".iso-app")); if (s.isoTool === "tools") r.querySelectorAll(".overlay").forEach((o) => W.APPKIT.rowIcons(o)); } // (More's and Colony Tools' rows: the kit's line icons, as Siphon's)
     if (ARC.photoTL && r.getElementById("isophsize")) ARC.photoTL.sizeNote(r.getElementById("isophsize")); // (Photo Timeline: what the photos add to a backup)
     // a colony opened from the Log sheet closes the sheet
     if (s.open && s.isoSheet) s.isoSheet = false;
@@ -689,6 +690,7 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
       const full = ov.id === "ov" && (s.modal === "add" || !!s.editing || detail);
       ov.classList.add("k-scrim"); m.classList.add(full ? "k-full" : "k-sheet"); ov.classList.toggle("k-dpage", detail);
       if (detail) { kitDetail(card, r, s, m); return; }
+      if (ov.id === "ov" && s.editing && !s.modal) kitFormSections(Kt, s, m);
       const h = m.querySelector(":scope > .mhead"); if (!h) return;
       h.classList.add("k-sheet-head");
       const t = h.querySelector(".mtitle"); if (t) t.classList.add("k-sheet-title");
@@ -710,6 +712,25 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
         m.querySelector("[data-ksqclear]").addEventListener("click", () => { const i = r.getElementById("sq"); if (!i) return; i.value = ""; i.dispatchEvent(new Event("input", { bubbles: true })); i.focus(); });
       }
     });
+  }
+  // Edit Bin with the shared kit: Siphon's form sections (Basics, Bin, Care Schedule, Care Targets), each a card that opens
+  // and closes on its heading (what's open is kept while the app runs: s.isoFsec); a short form (Add A Colony) stays flat
+  function kitFormSections(Kt, s, m) {
+    if (!Kt.fsect || m.querySelector("details.k-fsect") || m.querySelectorAll("input, select, textarea").length <= 8) return;
+    s.isoFsec = s.isoFsec || {};
+    const keep = (k, open) => { s.isoFsec[k] = open; }, isOpen = (k) => s.isoFsec[k] !== false;
+    const groups = [{ key: "basics", title: "Basics", nodes: [] }]; let g = groups[0];
+    for (const el of [...m.children]) {
+      if (el.matches(".mhead, .k-sheet-head, .k-sheet-foot, style") || el.querySelector("#edsave, #bsave")) continue;
+      if (el.classList.contains("sect")) { const t = (el.firstChild && el.firstChild.nodeType === 3 ? el.firstChild.textContent : el.textContent).trim(); g = { key: /target/i.test(t) ? "targets" : /schedule/i.test(t) ? "schedule" : `s${groups.length}`, head: el, nodes: [] }; groups.push(g); continue; }
+      if (g.key === "basics" && (el.matches("label.chk") || /quarantine/i.test(el.textContent)) ) { g = { key: "bin", title: "Bin", nodes: [] }; groups.push(g); }
+      g.nodes.push(el);
+    }
+    for (const x of groups) {
+      if (!x.nodes.length && !x.head) continue;
+      const d = Kt.fsect(x.head ? [x.head, ...x.nodes] : x.nodes, { key: x.key, title: x.title || "", open: isOpen(x.key), onToggle: keep });
+      if (d && x.head) { const sm = d.querySelector(":scope > summary"); sm.appendChild(x.head); x.head.classList.remove("k-sect"); } // (the heading, with its small note, is the section's summary)
+    }
   }
   // a colony's page with the shared app kit (step 10): the card's popup (the dashboard's markup) becomes the kit's detail page
   // after the draw, as Siphon's tank and Corkbark's animal: the bar (← back, the name, Share Colony and Edit as round icon
