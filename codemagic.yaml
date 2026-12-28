@@ -115,6 +115,8 @@ workflows:
     artifacts:
       - shots/**/*.png
       - "*.log"
+      - shots/**/*.txt
+      - shots/**/*.ips
   corkbark-testflight:
     name: Corkbark To TestFlight
     instance_type: mac_mini_m2
@@ -149,6 +151,8 @@ workflows:
     artifacts:
       - shots/**/*.png
       - "*.log"
+      - shots/**/*.txt
+      - shots/**/*.ips
   leaflitter-testflight:
     name: Leaflitter To TestFlight
     instance_type: mac_mini_m2
