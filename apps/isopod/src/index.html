@@ -24,7 +24,8 @@
   #toast { cursor: pointer; }
   /* the Pet Sitter Sheet's full-screen page (lib/sitter.js) sits over everything: its toasts show above it */
   html.sitter-open #toast { z-index: 2147483001; }
-  #appsheet .sheet { width: 100%; max-width: 640px; max-height: 100%; overflow-y: auto; overscroll-behavior: contain; box-sizing: border-box; background: linear-gradient(170deg, #2e1f14, #140b06); border: 1px solid var(--gold); border-radius: 22px; padding: 14px 18px 22px; }
+  #appsheet { align-items: flex-end; padding-bottom: 0; } /* (a bottom sheet, as every other sheet: the owner) */
+  #appsheet .sheet { width: 100%; max-width: 640px; max-height: 100%; overflow-y: auto; overscroll-behavior: contain; box-sizing: border-box; background: linear-gradient(170deg, #2e1f14, #140b06); border: 0; border-radius: 28px 28px 0 0; padding: 14px 18px calc(22px + var(--ib, 0px)); }
   #appsheet .shead { display: flex; align-items: center; gap: 10px; }
   #appsheet h2 { flex: 1; margin: 0; font-family: Georgia, serif; font-weight: 600; font-size: 1.35em; color: var(--gold); }
   #appsheet h2:focus { outline: none; }

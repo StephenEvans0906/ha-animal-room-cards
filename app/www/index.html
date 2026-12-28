@@ -285,6 +285,7 @@
   #morehome .morepro { display: flex; align-items: center; gap: 16px; width: calc(100% - 32px); margin: 8px 16px 12px; padding: 16px 12px 16px 16px; min-height: 88px; border: 0; border-radius: 28px; background: linear-gradient(135deg, #17414a, #12313a); color: var(--a-tx); text-align: left; justify-content: flex-start; font-weight: 400; }
   #morehome .morepro .c { width: 56px; height: 56px; border-radius: 16px; background: #f2b14c; color: #3a2400; display: grid; place-items: center; flex: none; }
   /* rows, groups and headings: the shared kit's (.k-row / .k-group / .k-sect); only what the kit doesn't say is here */
+  body.app #dataview .k-sheet-title:focus, body.app #dataview h1:focus, body.app #dataview h2:focus, body.app #dataview [tabindex="-1"]:focus { outline: none !important; box-shadow: none !important; } /* (a heading focus moved to: no box) */
   #morehome { padding: 0 16px; } #morehome .morepro { width: 100%; margin: 8px 0 12px; }
   #morehome .k-group .mstudio + .k-row, #morehome .mstudio li + li { border-top: 1px solid var(--k-line); }
   #morehome .mrow:not(.k-row) { display: flex; align-items: center; gap: 16px; width: 100%; min-height: 64px; margin: 0; padding: 8px 12px 8px 20px; border: 0; border-radius: 0; background: none; color: var(--a-tx); text-align: left; justify-content: flex-start; font-weight: 400; }

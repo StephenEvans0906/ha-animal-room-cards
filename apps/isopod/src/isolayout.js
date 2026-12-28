@@ -688,7 +688,7 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
     r.querySelectorAll(".overlay").forEach((ov) => {
       const m = ov.querySelector(":scope > .modal"); if (!m) return;
       const detail = ov.id === "ov" && !!s.open && !s.modal && !s.editing && !!m.querySelector(":scope > .quick, :scope > .foot");
-      const full = ov.id === "ov" && (s.modal === "add" || !!s.editing || detail);
+      const full = ov.id === "ov" && (s.modal === "add" || s.modal === "search" || !!s.editing || detail); // (Search: the kit's full-height sheet in all three apps)
       ov.classList.add("k-scrim"); m.classList.add(full ? "k-full" : "k-sheet"); ov.classList.toggle("k-dpage", detail);
       if (detail) { kitDetail(card, r, s, m); return; }
       if (ov.id === "ov" && s.editing && !s.modal) kitFormSections(Kt, s, m);

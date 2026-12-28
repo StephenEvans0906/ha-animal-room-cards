@@ -28,7 +28,7 @@ Each matched group (the same job in each app) and, per screen, what the scan fou
 
 ## More
 
-- Siphon #18 More: btn: Siphon ProUnlocked: Thank You! <morepro>
+- Siphon #18 More: all kit
 - Corkbark #24 More: all kit
 - Leaflitter #19 More: all kit
 
@@ -249,7 +249,7 @@ Each matched group (the same job in each app) and, per screen, what the scan fou
 - Leaflitter #44 Local Expo: all kit
 - Leaflitter #45 Sale: Dairy Cow: all kit
 
-Findings left: 5.
+Findings left: 4.
 
 ## Left Different On Purpose
 

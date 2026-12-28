@@ -335,9 +335,7 @@
   "reached": true,
   "now": "More",
   "find": {
-   "btn": [
-    "Siphon ProUnlocked: Thank You! <morepro>"
-   ],
+   "btn": [],
    "emoji": [],
    "head": [],
    "sheet": []

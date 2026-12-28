@@ -357,6 +357,11 @@ details.k-fsect > summary .k-fsect-sub, details.k-fsect > summary > * > span { f
 details.k-fsect > summary:focus-visible { outline: 2px solid var(--k-accent); outline-offset: 2px; border-radius: 8px; }
 .k-sheet-title:focus, .k-sheet-title:focus-visible, .k-sect:focus, .k-sect:focus-visible { outline: none; box-shadow: none; } /* (a heading the app moves focus to: no ring, as the kit's bar title) */
 .k-btn.k-wrap, button.k-btn.k-wrap { height: auto; min-height: var(--k-tap); white-space: normal; overflow-wrap: anywhere; text-overflow: clip; overflow: visible; flex-wrap: wrap; padding-top: 10px; padding-bottom: 10px; line-height: 1.3; }
+/* the Pro hero card at the top of More (Siphon's, in all three; the owner): a big rounded card, a gold star tile, the name and one line */
+.k-prohero, button.k-prohero, .k-group > .k-prohero { display: flex; align-items: center; gap: 16px; width: 100%; box-sizing: border-box; margin: var(--k-sp2) 0 var(--k-sp3); padding: 16px 12px 16px 16px; min-height: 88px; border: 0; border-radius: 28px; background: linear-gradient(135deg, var(--k-surface-3), var(--k-surface)); color: var(--k-ink); text-align: left; box-shadow: none; }
+.k-prohero .k-row-av, .k-prohero .c { flex: none; display: grid; place-items: center; width: 56px; height: 56px; border-radius: 16px; background: #f2b14c; color: #3a2400; }
+.k-prohero .k-row-av svg, .k-prohero .c svg { width: 28px; height: 28px; color: #3a2400; }
+.k-group.k-prohost { background: none; border: 0; overflow: visible; } .k-prohost > .k-prohero { margin: var(--k-sp2) 0 var(--k-sp3); }
 .k-bi { display: inline-flex; align-items: center; margin-right: 6px; vertical-align: -4px; } .k-bi .k-svg { width: 20px; height: 20px; } .k-btn .k-bi, .k-chip .k-bi, .k-pill .k-bi { margin-right: 0; }`;
   const css = FIXED + TOAST + BTN + BAR + NAV + ROWS + SHEET + LIST + MONEY + DETAIL + EMPTY + FSECT;
 
@@ -603,6 +608,8 @@ details.k-fsect > summary:focus-visible { outline: 2px solid var(--k-accent); ou
       const m = EMO_LEAD.exec(t.textContent); if (!m || !(BTN_IC[m[1]] || BTN_IC[m[1].replace(/\uFE0F/g, "")])) return;
       const sp = W.document.createElement("span"); sp.className = "k-emo"; sp.hidden = true; sp.textContent = m[0]; t.textContent = t.textContent.slice(m[0].length); h.insertBefore(sp, t); n++;
     });
+    // the Pro entry on More is the kit's hero card (Siphon's .morepro; Corkbark's and Leaflitter's Pro rows, moved to the top)
+    each('.morepro, [data-act="more:pro"], .k-row[data-app="pro"]', (b) => { if (b.classList.contains("k-prohero")) return; b.classList.add("k-prohero"); const g = b.parentElement; if (g && g.classList.contains("k-group")) { if (g.children.length === 1) g.classList.add("k-prohost"); else { const host = W.document.createElement("div"); host.className = "k-group k-prohost"; const top = g.parentElement.querySelector(":scope > .k-sect, :scope > .sect, :scope > .k-group") || g; top.before(host); host.appendChild(b); } } n++; });
     root.querySelectorAll("button, a.btn, a.link").forEach((b) => {
       try {
       if (b.closest("svg, .k-nav, .k-tabs, .k-pills, .k-toast, #toast, #wcq")) return; // (#wcq: Siphon's two-up water change pick, audit/left-different.md)

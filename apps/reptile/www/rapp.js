@@ -1243,7 +1243,7 @@
   let opener = null;
   // the shared app kit's sheets (apps/shared/appkit.js): Add / Edit An Animal full screen, every other sheet a bottom sheet;
   // the head's title and ×, the last row of buttons a sticky footer (Cancel + the primary pill), chip rows kit chips
-  const FULL_SHEETS = ["animal"];
+  const FULL_SHEETS = ["animal", "search"]; // (Search: the kit's full-height sheet in all three apps)
   function kitSheet(html) {
     const K = W.APPKIT; if (!K) return html;
     let out = K.chips(html, ["fchips", "pick"]).replace(/<span class="cnt">/g, '<span class="cnt k-chip-n">')
