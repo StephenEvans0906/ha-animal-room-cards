@@ -588,6 +588,12 @@ details.k-fsect > summary:focus-visible { outline: 2px solid var(--k-accent); ou
     if (!root || !root.querySelectorAll) return 0; let n = 0;
     const has = (e) => /(^|\s)k-/.test(e.getAttribute("class") || "");
     root.querySelectorAll(".sect, .sbt, .gsect").forEach((h) => { if (!has(h) && !h.closest("summary, button, .k-hero, .k-empty, .k-sheet-head, .k-bar")) { h.classList.add("k-sect"); n++; } });
+    // a sheet's or page's title starts with no emoji (the kit's titles never do; kept hidden so the title reads as before)
+    root.querySelectorAll(".k-sheet-title, .k-title, .mtitle, .k-sect").forEach((h) => {
+      const t = [...h.childNodes].find((x) => x.nodeType === 3 && x.textContent.trim()); if (!t || t !== [...h.childNodes].find((x) => x.nodeType === 3 || x.nodeType === 1)) return;
+      const m = EMO_LEAD.exec(t.textContent); if (!m || !(BTN_IC[m[1]] || BTN_IC[m[1].replace(/\uFE0F/g, "")])) return;
+      const sp = W.document.createElement("span"); sp.className = "k-emo"; sp.hidden = true; sp.textContent = m[0]; t.textContent = t.textContent.slice(m[0].length); h.insertBefore(sp, t); n++;
+    });
     root.querySelectorAll("button, a.btn, a.link").forEach((b) => {
       if (b.closest("svg, .k-nav, .k-tabs, .k-pills")) return;
       if (!has(b)) {

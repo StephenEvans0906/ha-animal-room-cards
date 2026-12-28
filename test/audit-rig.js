@@ -100,4 +100,16 @@ async function crawl(b, app, { shots = null, log = () => {} } = {}) {
   }
   return out;
 }
-module.exports = { crawl, SCAN, R };
+// replay(h, app, steps): from a fresh boot, the root then each tap by its exact words (the screens.md path); true when every
+// tap was found. scan(h): the recorded scan of what's on top now.
+const CLICKABLE = `const dlg = window.__deep('[role="dialog"], .k-sheet, .k-full, .k-msheet, .bsheet .modal, .overlay > .modal, .sheet').filter(window.__vis).filter((e) => !e.closest("[inert]")).pop(); return window.__deep("button, [role=button], a[href], summary").filter(window.__vis).filter((e) => (!dlg || dlg.contains(e)) && !e.closest("[inert], .k-nav, .k-fabband"));`;
+async function replay(h, app, steps) {
+  await root(h, app, steps[0]);
+  for (const want of steps.slice(1)) {
+    const ok = await h.page.evaluate(([src, want]) => { const all = new Function(src)(); const e = all.find((x) => (x.getAttribute("aria-label") || x.textContent || "").trim().replace(/\s+/g, " ").slice(0, 50) === want); if (!e) return false; try { e.scrollIntoView({ block: "center" }); } catch (x) { /* fine */ } e.click(); return true; }, [CLICKABLE, want]);
+    if (!ok) return false; await h.wait(900);
+  }
+  return true;
+}
+const scan = (h) => h.page.evaluate(SCAN);
+module.exports = { crawl, replay, scan, SCAN, R };
