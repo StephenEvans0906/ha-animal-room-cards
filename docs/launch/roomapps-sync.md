@@ -50,9 +50,10 @@ Safety rules (Siphon's, unchanged):
   and syncs when it's back. A sign-in Home Assistant no longer accepts signs the phone out (data kept): sign in again.
 
 ## What stays on the phone only
-- **Corkbark:** Settings (Feeding Day, After A Refusal, Payday and Paid Every, Feeding Days After Payday), animal photos,
-  reminders, the widget, Pro.
-- **Leaflitter:** Page Settings (`todo.isopod_notes` is not kept in the app), photos, the daily reminder, the widget, Pro.
+- **Corkbark:** Settings (Feeding Day, After A Refusal, Payday and Paid Every, Feeding Days After Payday), photo captions,
+  reminders, the widget, Pro. (Animal photos sync: docs/launch/roomapps-photosync.md.)
+- **Leaflitter:** Page Settings (`todo.isopod_notes` is not kept in the app), the daily reminder, the widget, Pro.
+  (Photos sync: docs/launch/roomapps-photosync.md.)
 - **Dashboard only:** `todo.reptile_briefing` (the Reptile page's settings) and `sensor.reptile_feeding_schedule`.
 
 ## Builds
@@ -91,7 +92,7 @@ script or helper changes are needed: the sync writes plain todo items, as the ca
 - A colony or animal changed on both sides between syncs: the newer record wins whole. Siphon joins tank fields
   field-by-field; the room apps don't (yet). Example: deleting an Isopod log entry on the phone and another on the
   dashboard before a sync recomputes the same colony on both sides; the newer one is kept.
-- Photos don't sync (they live in files on the phone; the cards keep none).
+- Photos sync through Home Assistant's media folder, not the todo lists: see docs/launch/roomapps-photosync.md.
 - The sign-in can't be tested on a desktop browser preview (the button says so); the emulator check doesn't sign in.
 - Only one Home Assistant per phone. Sample data never syncs (Corkbark has none; Leaflitter's samples are ordinary
   records, so add them only before linking, or archive them).

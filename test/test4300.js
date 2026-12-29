@@ -87,7 +87,7 @@ async function card(pg, data, config) {
   assert.strictEqual(fw.ReptileGate.isPro(), true, "the dashboard is never limited");
   await tap('[data-act="tab"][data-t="animals"]'); await tap('[data-act="animal"][data-id="pip"]');
   assert.ok(/Pip/.test(text()) && /Ball Python/.test(text()), "Pip's page");
-  assert.ok(!$('[data-act="atab"][data-t="photos"]') && $('[data-act="atab"][data-t="history"]'), "the animal page has no Photos tab (photos are kept by the phone app)");
+  assert.ok($('[data-act="atab"][data-t="photos"]') && $('[data-act="atab"][data-t="history"]'), "the animal page has its Photos tab (Home Assistant's media folder: apps/shared/photosync.js)");
   assert.ok(!$('[data-act="samples"]'), "no sample animals");
   assert.strictEqual(H.calls.length, 0, "looking writes nothing");
 

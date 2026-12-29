@@ -90,7 +90,7 @@ never has, or because their files are not in the list:
 | Daily Reminder, widgets | phone notifications and home screen |
 | Maintenance Days | a setting kept on the phone (IsoApp.maint); see gaps |
 | Pet Sitter Sheet, Away Dates, Room Reading (isositter.js, isoroom.js) | their data lives in phone files (sitter.json, room.json) |
-| Photo Timeline, Photos tab (phototimeline.js) | phone photo storage; the card's own 📷 Photo stays |
+| Photo Timeline, Photos tab (phototimeline.js) | not loaded; the card's own 📷 Photo stays and now shows and adds photos in Home Assistant's media folder `onemoretank/leaflitter/` (docs/launch/roomapps-photosync.md; `ha_photos: false`: this browser's only) |
 | Send Feedback, Privacy, What's New, version line, More From One More Tank Studio | app and store items |
 
 Kept that the app hides: 🔄 Research (Gemini) on the colony page and the Ask box (in More), unless the config turns them

@@ -103,8 +103,9 @@ The only existing file that changes is `cards/animal-room-cards.js`, in three sp
 
 ## Gaps compared with the app
 
-- No photos from the phone: the app's photos live on the phone. The dashboard has its own browser-only photo store,
-  as the plain card always had, so 📷 works per browser. The tank page's Photos tab (Photo Timeline) is not loaded.
+- Photos: the phone's photos come through Home Assistant's media folder (`onemoretank/siphon/`,
+  docs/launch/roomapps-photosync.md), shown beside this browser's own photo store; 📷 here uploads to the folder
+  (`ha_photos: false`: this browser's photos only, as the plain card always had). The tank page's Photos tab (Photo Timeline) is not loaded.
 - Away Dates, Pet Sitter Sheet, Maintenance Days, Stocking Planner (plans are kept per device), Cycling Tracker and New
   Arrival Checklists are not loaded. The last two patch every Fish Room card's saves, which would change a plain card
   on the same page.

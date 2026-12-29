@@ -31,5 +31,5 @@ Count or rename on one device.
   expected. A Count fixes it.
 
 ## Other
-- **Photos stay on the device** that took them (they're in that device's backups, not synced to Home Assistant).
+- **Photos stay on the device** that took them, except in the phone apps signed in to the Home Assistant link and on the dashboard's App tabs (`layout: "app"` with the add-on), which share them through Home Assistant's media folder (docs/launch/roomapps-photosync.md).
 - **Pro in the store builds:** all three apps sell Pro through Google Play Billing (and the App Store on iPhone) once a build without `proForAll` / `pro_for_all` goes to production; the closed test's builds give every tester Pro.

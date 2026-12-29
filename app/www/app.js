@@ -1839,6 +1839,14 @@
     if (!local || !(await readJson(OWED_FILE))) return;
     await recountAfterSync({ status: "done", counts: {}, changedPhone: false }, null);
   }
+  // the phone's photos and Home Assistant's media folder (its siphon folder, card/photosync.js): what went, in one line, or ""
+  async function photoSync(conn) {
+    const PS = window.PhotoSync, PH = window.ARC && window.ARC.photos;
+    if (!PS || !PH || !PH.available() || !P.CapacitorHttp || !auth) return "";
+    const r = await PS.run({ app: "siphon", call: (m) => conn.call(m), http: PS.capHttp(P.CapacitorHttp, () => auth), store: PS.arcStore(PH, "siphon"), state: PS.fileState(store.backend), haId: hostOf(auth.base) });
+    if ((r.got || r.removedPhone) && card) { card._phNewest = Object.create(null); if (card._render) card._render(); widgetLater(); }
+    return PS.summary(r);
+  }
   async function haSync({ manual = false, approve = false } = {}) {
     if (!auth || haBusy) return;
     // an automatic sync (resume, a change in the card, a timer) never replaces a plan that is waiting for the person's OK
@@ -1899,11 +1907,14 @@
           return;
         }
         $("sync_plan").classList.add("hidden");
+        // photos, on the same connection (card/photosync.js, docs/launch/roomapps-photosync.md): never fails the sync, says
+        // what didn't go ("📷 3 Photos Not Sent: …") and tries it again next time
+        const pics = await photoSync(conn).catch(() => "");
         const toHA = FishSync.describeLists(r.counts.byList.toHA), toPh = FishSync.describeLists(r.counts.byList.toPhone);
         // records Home Assistant sent that Siphon left alone or cleaned are said here too, not only in a review
         const odd = (r.plan && Array.isArray(r.plan.notes) ? r.plan.notes : []), oddTxt = odd.length ? ` ⚠️ Left alone: ${odd.join("; ")}.` : "";
         const fixed = (r.plan && Array.isArray(r.plan.cleaned) ? r.plan.cleaned : []), fixedTxt = fixed.length ? ` Cleaned: ${fixed.join("; ")}.` : "";
-        const did = (toHA || toPh || r.counts.markers ? `Last sync: Home Assistant ${toHA || "no changes"}; this phone ${toPh || "no changes"}.` : "Last sync: nothing to change.") + oddTxt + fixedTxt;
+        const did = (toHA || toPh || r.counts.markers ? `Last sync: Home Assistant ${toHA || "no changes"}; this phone ${toPh || "no changes"}.` : "Last sync: nothing to change.") + oddTxt + fixedTxt + (pics ? ` ${pics}.` : "");
         if (r.left.length) {
           $("ha_detail").textContent = `${did} ⚠️ Still different after syncing: ${r.left.join(", ")}. Tap Sync Now to try again.`;
           syncLine("⚠️ Sync Didn't Finish (Tap Here)");
@@ -1962,6 +1973,21 @@
     haView("out"); say("Sign-in cancelled. Nothing changed.", "ok");
   });
   $("ha_check").addEventListener("click", () => haSync({ manual: true }));
+  // 📷 Photo Sync: On / Off (this phone only; tanks and the log keep syncing either way)
+  async function photoButton() {
+    const PS = window.PhotoSync, b = $("ha_photos"); if (!b) return;
+    if (!PS || !(window.ARC && window.ARC.photos)) { b.classList.add("hidden"); return; }
+    const off = await PS.isOff(PS.fileState(store.backend));
+    b.textContent = PS.offLabel(off); b.setAttribute("aria-pressed", off ? "false" : "true"); b.classList.remove("hidden");
+  }
+  if ($("ha_photos")) {
+    photoButton().catch(() => {});
+    $("ha_photos").addEventListener("click", async () => {
+      const PS = window.PhotoSync; if (!PS) return;
+      try { const off = await lockRun(() => PS.setOff(PS.fileState(store.backend), $("ha_photos").getAttribute("aria-pressed") === "true")); await photoButton(); toast({ message: PS.offToast(off) }); }
+      catch (e) { toast({ message: `⚠️ Couldn't Change Photo Sync: ${(e && e.message) || "Try Again"}` }); }
+    });
+  }
   $("ha_signout").addEventListener("click", async () => {
     if (!confirmOut) { confirmOut = true; signoutArmed = performance.now(); $("ha_signout").textContent = "Tap Again To Sign Out"; return; }
     if (performance.now() - signoutArmed < 500) return; // a double tap is not the confirmation

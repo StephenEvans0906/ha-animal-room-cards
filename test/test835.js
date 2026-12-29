@@ -21,6 +21,7 @@ function bundle() {
   fs.mkdirSync(path.join(d, "card"));
   for (const f of CARD) fs.copyFileSync(path.join(ROOT, "cards", f), path.join(d, "card", f));
   fs.copyFileSync(path.join(ROOT, "apps/shared/appkit.js"), path.join(d, "card", "appkit.js")); // (as app/scripts/copy-card.js)
+  fs.copyFileSync(path.join(ROOT, "apps/shared/photosync.js"), path.join(d, "card", "photosync.js")); // (as app/scripts/copy-card.js; strip-ha.js takes it out)
   return d;
 }
 
