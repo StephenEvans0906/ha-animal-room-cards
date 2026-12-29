@@ -1,5 +1,5 @@
 // The species guide reaches both places: the dashboard bundle (dist) has it before the Fish Room card, and the app's
-// page loads species-data.js and species.js from app/www. Loading it twice keeps the first copy.
+// page loads species.js from app/www and fetches species-data.js on first use. Loading it twice keeps the first copy.
 const assert = require("assert");
 const fs = require("fs");
 const path = require("path");
@@ -24,10 +24,12 @@ const read = (p) => fs.readFileSync(path.join(__dirname, "..", p), "utf8");
     // a second load (app + bundle on one page) keeps the first
     const first = w.SpeciesData; w.eval(read("app/www/species.js")); assert.strictEqual(w.SpeciesData, first, "loaded twice: first kept");
   }
-  // the app page: both files, from app/www, before app.js
+  // the app page: the rules (species.js) before app.js; the data is fetched on first use from SPECIES_DATA_SRC, not a
+  // script tag (test5200)
   const html = read("app/www/index.html");
   const at = (s) => html.indexOf(`<script src="${s}"></script>`);
-  assert.ok(at("species-data.js") > 0 && at("species.js") > at("species-data.js") && at("species.js") < at("app.js"), "index.html loads the guide");
+  assert.ok(at("species.js") > 0 && at("species.js") < at("app.js"), "index.html loads the guide's rules");
+  assert.ok(at("species-data.js") < 0 && /window\.SPECIES_DATA_SRC = "species-data\.js"/.test(html), "the data is not loaded at start: fetched on first use");
   assert.ok(fs.existsSync(path.join(__dirname, "../app/www/species-data.js")) && fs.existsSync(path.join(__dirname, "../app/www/species.js")), "files in app/www (packed into the APK)");
   {
     const dom = new JSDOM("<!doctype html><body></body>", { runScripts: "outside-only", url: "https://localhost/" });

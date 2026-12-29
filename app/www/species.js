@@ -523,6 +523,48 @@
     const w = (s) => ({ ...s, w: s.w || "fresh", school: +s.school > 1 ? +s.school : 0 });
     return { a: A, b: B, rows: cmpRows(w(A), w(B), CMP_KEYS, RANGE_KEYS) };
   };
-  root.SpeciesData = { _v: 1, load: (d) => { MCACHE.clear(); load(d); }, get list() { return LIST; }, byId, search, match, overlap, warnings, fit, fitRank, crowdAll, mates, compare, cmpRows, plural, norm, tokens, dist, sources, RANGE_KEYS };
+  // ---- the data on first use (the Siphon app; tests 5200-5201) ----
+  // The app's page doesn't load species-data.js with a script tag (it is large and only needed once something asks for a
+  // species): it sets window.SPECIES_DATA_SRC, and the first call that reads the guide while it is empty fetches the file
+  // (need()). Until it is in, the list is empty, so pages show their "still loading" line; once it is in, ready() callbacks
+  // run and a "speciesready" event fires on window (the app redraws). The dashboard bundle fetches its own guide chunk
+  // (build/lazy.js) and the tests load the data first, so for them need() has nothing to do.
+  let pend = null, failAt = 0;
+  const waiters = [];
+  const arrived = () => {
+    if (!LIST.length && Array.isArray(root.SPECIES_DATA)) { MCACHE.clear(); load(root.SPECIES_DATA); }
+    if (!LIST.length) return false;
+    waiters.splice(0).forEach((f) => { try { f(); } catch (e) { /* one listener's failure is not the guide's */ } });
+    try { if (typeof root.dispatchEvent === "function" && typeof root.Event === "function") root.dispatchEvent(new root.Event("speciesready")); } catch (e) { /* no events here */ }
+    return true;
+  };
+  // Promise (true once the guide is in), or null where there is nothing to fetch. A failed fetch can be tried again after
+  // 10 seconds (a drawing page asks often; a tap always counts as asking).
+  const need = () => {
+    if (LIST.length) return Promise.resolve(true);
+    if (Array.isArray(root.SPECIES_DATA)) return Promise.resolve(arrived());
+    if (pend) return pend;
+    const src = root.SPECIES_DATA_SRC, d = root.document;
+    if (typeof src !== "string" || !src || !d || typeof d.createElement !== "function") return null;
+    if (failAt && Date.now() - failAt < 10000) return null;
+    pend = new Promise((resolve, reject) => {
+      const el = d.createElement("script");
+      el.src = src; el.async = true;
+      const end = (err) => { clearTimeout(timer); el.onload = el.onerror = null; try { el.remove(); } catch (e) {} pend = null; if (!err && arrived()) { failAt = 0; resolve(true); } else { failAt = Date.now(); reject(err || new Error("species guide: not ready")); } };
+      const timer = setTimeout(() => end(new Error("species guide: timed out")), 20000);
+      el.onload = () => end(null);
+      el.onerror = () => end(new Error(`species guide: could not load ${src}`));
+      (d.head || d.documentElement).appendChild(el);
+    });
+    pend.catch(() => {}); // (a caller that doesn't wait isn't an unhandled rejection)
+    return pend;
+  };
+  const wake = () => { if (!LIST.length && !pend) need(); };
+  // ready(fn): fn runs once the guide is in (at once when it already is); starts the fetch
+  const ready = (fn) => { if (typeof fn !== "function") return; if (LIST.length) { fn(); return; } waiters.push(fn); wake(); };
+  // every reader starts the fetch when the guide is still empty (and answers from what is there: nothing, until it arrives)
+  const lazy = (f) => function () { if (!LIST.length) wake(); return f.apply(this, arguments); };
+  root.SpeciesData = { _v: 1, load: (d) => { const was = LIST.length > 0; MCACHE.clear(); load(d); if (!was && LIST.length) arrived(); }, get list() { if (!LIST.length) wake(); return LIST; }, get loaded() { return LIST.length > 0; }, need, ready,
+    byId: lazy(byId), search: lazy(search), match: lazy(match), overlap: lazy(overlap), warnings: lazy(warnings), fit: lazy(fit), fitRank: lazy(fitRank), crowdAll: lazy(crowdAll), mates: lazy(mates), compare: lazy(compare), cmpRows, plural, norm, tokens, dist, sources, RANGE_KEYS };
   load(root.SPECIES_DATA);
 })();
