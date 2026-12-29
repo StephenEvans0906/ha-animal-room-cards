@@ -1351,8 +1351,8 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
   function spFindRes(card, t, q) {
     if (!String(q || "").trim()) return `<div class="muted small">Type a name, like Neon Tetra or Blue Dream</div>`;
     const res = card.speciesSearch(q, 6, { w: card._spWater(t) });
-    if (!res.length) return `<div class="muted small">Not In The Guide</div>`;
-    return res.map((y) => `<button type="button" class="spopt" data-spfset="${esc(y.id)}"><b>${esc(y.n)}</b> <i class="muted small">${esc(y.sci)}</i>${y.via !== y.n && y.via !== y.sci ? `<span class="muted small"> · ${esc(y.via)}</span>` : ""}</button>`).join("");
+    if (!res.length) return `<div class="muted small">Not In The Guide</div>${card._ownNoMatchHtml ? card._ownNoMatchHtml(q, "spfq") : ""}`;
+    return res.map((y) => `<button type="button" class="spopt" data-spfset="${esc(y.id)}"><b>${esc(y.n)}</b> <i class="muted small">${esc(y.sci)}</i>${y.via !== y.n && y.via !== y.sci ? `<span class="muted small"> · ${esc(y.via)}</span>` : ""}${card._spOwnTag ? card._spOwnTag(y.id) : ""}</button>`).join("") + (card._ownNoMatchHtml ? card._ownNoMatchHtml(q, "spfq", true) : "");
   }
   function spFindHtml(card, t, x) {
     const f = card._state.spFind; if (!f || f.uid !== t.uid || f.name !== x.name) return "";

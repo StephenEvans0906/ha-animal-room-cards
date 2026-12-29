@@ -263,8 +263,10 @@
   const addResHtml = (card, g) => {
     const q = String(g.q || "").trim(); if (!q) return "";
     const res = S_(card).search(q, 8);
-    if (!res.length) return `<div class="muted sgdempty">Nothing in the guide matches “${esc(q)}”. Try another name, or the scientific name.</div>`;
-    return `<div class="sgdlist" role="list">${res.map((x) => { const s = S_(card).byId(x.id); return `<div role="listitem"><button type="button" class="sgdit" data-plnadd="${esc(x.id)}"><span class="sgdn"><b>${esc(x.n)}</b><span class="muted small">${esc([s.g === "Invert" ? "Invertebrate" : s.g, (WATERS.find((w) => w[0] === (s.w || "fresh")) || WATERS[0])[1], +s.school > 1 ? `Groups Of ${s.school}+` : ""].filter(Boolean).join(" · "))}</span></span><span class="sgdgo" aria-hidden="true">＋</span></button></div>`; }).join("")}</div>`;
+    // (Your Own Species, app/www/ownspecies.js: the ways to add one the guide doesn't have)
+    const own = (more) => (ARC.OWNSP ? ARC.OWNSP.noMatchHtml(card, q, "plnq", more) : "");
+    if (!res.length) return `<div class="muted sgdempty">Nothing in the guide matches “${esc(q)}”. Try another name, or the scientific name.</div>${own(false)}`;
+    return `<div class="sgdlist" role="list">${res.map((x) => { const s = S_(card).byId(x.id); return `<div role="listitem"><button type="button" class="sgdit" data-plnadd="${esc(x.id)}"><span class="sgdn"><b>${esc(x.n)}</b><span class="muted small">${esc([s.g === "Invert" ? "Invertebrate" : s.g, (WATERS.find((w) => w[0] === (s.w || "fresh")) || WATERS[0])[1], +s.school > 1 ? `Groups Of ${s.school}+` : "", s.own ? "⭐ Your Species" : ""].filter(Boolean).join(" · "))}</span></span><span class="sgdgo" aria-hidden="true">＋</span></button></div>`; }).join("")}</div>${own(true)}`;
   };
   const summaryHtml = (card, g) => {
     const S = S_(card), d = g.draft, inp = inputOf(card, d), res = calc(S, inp);
