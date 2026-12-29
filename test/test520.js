@@ -4,8 +4,8 @@
 // top-most element at points along its middle, and no content's visible box (clipped by its scroll box) reaches into
 // it. A tank page covers the bar (hidden); at 900x760 the bar is the rail (docs/launch/fold-tablet.md) and stays. With Android's own insets (--sat/--sab from MainActivity: a 24px status bar, a
 // 48px Samsung taskbar), a tank page's tabs and the Log sheet end above the taskbar and a solid bar sits under the status bar. Also the Tanks cards: every card's photo frame is the same 16:10 shape, a
-// card without a photo shows drawn water and an Add Photo button (which opens the photo picker for that tank), a card
-// in a row isn't stretched to its neighbor, and 900 wide shows 3 columns (2 at 640, 1 at 360).
+// card without a photo shows a short strip of drawn water and an Add Photo button (which opens the photo picker for that
+// tank), cards in a row are one height (Dec 29 2026), and 900 wide shows 3 columns (2 at 640, 1 at 360).
 const assert = require("assert");
 let S, chromium;
 try { ({ chromium } = require("playwright")); S = require("../scripts/store-shots.js"); } catch (e) { console.log("test520 skipped: no Playwright"); process.exit(0); }
@@ -120,19 +120,22 @@ const check = (p, where) => p.evaluate((where) => {
       const r = await h.page.evaluate(() => {
         const R = document.querySelector("fish-room-card").shadowRoot;
         const cards = [...R.querySelectorAll(".tcards > .tcw")];
-        const fr = cards.map((c) => c.querySelector(".tc .fr").getBoundingClientRect());
+        const fr = cards.filter((c) => !c.querySelector(".tc.k-pcard-noph")).map((c) => c.querySelector(".tc .fr").getBoundingClientRect());
+        const strip = cards.filter((c) => c.querySelector(".tc.k-pcard-noph")).map((c) => Math.round(c.querySelector(".tc .fr").getBoundingClientRect().height));
+        const rows = {}; cards.forEach((c) => { const r = c.getBoundingClientRect(); (rows[Math.round(r.top)] = rows[Math.round(r.top)] || []).push(Math.round(r.height)); });
         const tops = [...new Set(cards.map((c) => Math.round(c.getBoundingClientRect().top)))];
-        const stretched = cards.filter((c) => { const t = c.querySelector(".tc"); const bd = t.querySelector(".bd").getBoundingClientRect(); return t.getBoundingClientRect().bottom - bd.bottom > 2; }).length;
-        const noph = cards.filter((c) => !c.querySelector(".phfill img"));
-        return { n: cards.length, ratios: fr.map((x) => +(x.width / x.height).toFixed(2)), cols: cards.filter((c) => Math.round(c.getBoundingClientRect().top) === tops[0]).length, stretched,
+        const uneven = Object.values(rows).filter((hs) => Math.max(...hs) - Math.min(...hs) > 1).length;
+        const noph = cards.filter((c) => c.querySelector(".tc.k-pcard-noph"));
+        return { n: cards.length, ratios: fr.map((x) => +(x.width / x.height).toFixed(2)), strip, cols: cards.filter((c) => Math.round(c.getBoundingClientRect().top) === tops[0]).length, uneven,
           noph: noph.length, art: noph.filter((c) => c.querySelector(".noph svg.art") && getComputedStyle(c.querySelector(".noph")).display !== "none").length,
           add: noph.filter((c) => c.querySelector(".addph[data-photo]") && getComputedStyle(c.querySelector(".addph")).display !== "none").length,
           addOnPhoto: cards.filter((c) => c.querySelector(".phfill img") && c.querySelector(".addph") && getComputedStyle(c.querySelector(".addph")).display !== "none").length };
       });
       assert.ok(r.n >= 6, `${w}: the cards (${r.n})`);
       r.ratios.forEach((x) => assert.ok(Math.abs(x - 1.6) < 0.03, `${w}: a 16:10 frame (${x})`));
+      r.strip.forEach((x) => assert.ok(x >= 64 && x <= 88, `${w}: a card without a photo has a short strip of water (${x}px), Dec 29 2026`));
       assert.strictEqual(r.cols, cols, `${w}: ${cols} columns`);
-      assert.strictEqual(r.stretched, 0, `${w}: no card stretched past its text`);
+      assert.strictEqual(r.uneven, 0, `${w}: cards in a row are one height (Dec 29 2026: their names and chevrons line up)`);
       assert.strictEqual(r.art, r.noph, `${w}: every card without a photo shows the drawn water`);
       assert.strictEqual(r.add, r.noph, `${w}: and an Add Photo button`);
       assert.strictEqual(r.addOnPhoto, 0, `${w}: no Add Photo over a photo`);

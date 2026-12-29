@@ -26,7 +26,7 @@ let recsLog = () => [];
   tabs.forEach((x) => { const p = R(`#${x.getAttribute("aria-controls")}`); assert.ok(p && p.getAttribute("role") === "tabpanel" && p.getAttribute("aria-labelledby") === x.id); });
   assert.deepStrictEqual(tabs.map((x) => x.getAttribute("aria-selected")), ["true", "false", "false", "false"]);
   assert.ok(!R("#tp-overview").hidden && R("#tp-water").hidden);
-  assert.ok(R(".k-pills [data-wc]") && R("#tp-overview .nexts .nc"), "Overview: quick buttons (the kit's pills above the tabs) and status cards");
+  assert.ok(R('.k-pills [data-qjob="wc"]') && R(".k-qmenu [data-wc]") && R("#tp-overview .nexts .nc"), "Overview: quick buttons (the kit's pills above the tabs, Water Change's %s in its menu) and status cards");
   assert.ok(R("#tp-water details.graph[open]"), "Water: the graph, open");
   assert.ok(R("#tp-livestock #lsinfo"), "Livestock: the list");
   if (h.w.SpeciesData && h.w.SpeciesData.fit) assert.ok(R("#tp-livestock #fitbtn"), "Livestock: Will It Fit? (Check Before You Buy)");
@@ -43,7 +43,7 @@ let recsLog = () => [];
   // a quick water change: one tap, Undo
   await h.tap("#tt-overview");
   const n = h.list("log").length;
-  await h.tap(R(".k-pills [data-wc=\"30\"]"), 300);
+  await h.tap(R('.k-pills [data-qjob="wc"]'), 50); await h.tap(R(".k-qmenu [data-wc=\"30\"]"), 300);
   assert.strictEqual(h.list("log").length, n + 1); assert.ok(/^✅ Logged/.test(h.toast()));
   // the menu
   await h.tap("#tpmenu");

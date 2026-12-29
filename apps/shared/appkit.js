@@ -105,10 +105,7 @@
 .k-tab:focus-visible { outline: 2px solid var(--k-accent); outline-offset: -4px; }
 .k-nav .k-badge { position: absolute; top: 6px; left: calc(50% + 8px); box-sizing: border-box; min-width: 18px; height: 18px; margin: 0; padding: 0 5px; border-radius: 9px;
   background: var(--k-late); color: var(--k-bg); font: 700 var(--k-fs-s)/18px var(--k-font-body); text-align: center; }
-.k-fab, button.k-fab { position: fixed; right: calc(var(--k-sp4) + var(--ir, 0px)); bottom: calc(var(--k-navbar) + var(--k-sp4) + var(--toastlift, 0px)); }
-/* the band behind + Log (APPKIT.fabband, drawn just before the button): opaque, from the tab bar up to + Log's top edge
-   and a gap, so at rest no row of the page sits under + Log; each page's end padding already clears it when scrolled */
-.k-fabband { position: fixed; left: 0; right: 0; bottom: var(--k-navbar); height: calc(var(--k-fabh) + 2 * var(--k-sp4)); margin: 0; padding: 0; background: var(--k-bg); z-index: var(--k-bandz, 1); }`;
+.k-fab, button.k-fab { position: fixed; right: calc(var(--k-sp4) + var(--ir, 0px)); bottom: calc(var(--k-navbar) + var(--k-sp4) + var(--toastlift, 0px)); }`;
 
 
   // ---------- rows, groups, section headings, chips (step 6): Siphon's row (a 40px round icon, a title and a muted line,
@@ -235,7 +232,13 @@ button.k-stats { cursor: pointer; }
   background: var(--k-surface); color: var(--k-ink); font: inherit; text-align: left; box-shadow: none; cursor: pointer; }
 .k-pcard-ph { position: relative; display: grid; place-items: center; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; background: var(--k-surface-2); font-size: 64px; line-height: 1; }
 .k-pcard-ph img, .k-pcard-ph canvas { position: absolute; top: 0; right: 0; bottom: 0; left: 0; width: 100%; height: 100%; object-fit: cover; }
-.k-pcard-bd { display: flex; align-items: center; gap: var(--k-sp3); min-height: 72px; padding: var(--k-sp3) var(--k-sp2) var(--k-sp3) var(--k-sp4); box-sizing: border-box; }
+.k-pcard-bd { display: flex; flex: 1 1 auto; align-items: flex-start; gap: var(--k-sp3); min-height: 72px; padding: var(--k-sp3) var(--k-sp2) var(--k-sp3) var(--k-sp4); box-sizing: border-box; }
+/* (cards side by side are one height, the body filling the rest, its words from the top, so names and status lines line up
+   across a row and the chevron sits by the name, not in the middle of a taller neighbour's body) */
+.k-pcards { align-items: stretch; } .k-pcard-bd > .k-chev { align-self: flex-start; margin-top: 1px; }
+/* no photo: a short strip of the art or emoji, not a photo-sized box (set by the app where it knows, and by the photo
+   painter when a photo comes or goes; a class, not :has(), for WebViews before Chrome 105) */
+.k-pcard.k-pcard-noph .k-pcard-ph { aspect-ratio: auto; height: 76px; padding-top: 0; font-size: 40px; }
 .k-pcard:focus-visible { outline: 2px solid var(--k-accent); outline-offset: 2px; }`;
 
   // ---------- Money (step 9): Siphon's month switcher (.k-month) and In / Spent / Net tiles with the change from last month
@@ -328,6 +331,10 @@ button.k-stats { cursor: pointer; }
 .k-tile-v, .k-tile .k-tile-v { display: block; margin: 0; font: var(--k-display-weight, 600) var(--k-fs-h)/1.2 var(--k-font-display); color: var(--k-ink); overflow-wrap: break-word; }
 .k-tile.warn .k-tile-v, .k-tile-v.warn { color: var(--k-warn); } .k-tile.late .k-tile-v, .k-tile-v.late { color: var(--k-late); } .k-tile.ok .k-tile-v, .k-tile-v.ok { color: var(--k-ok); }
 .k-tile-s, .k-tile .k-tile-s { display: block; margin: 0; font: 400 var(--k-fs-c)/1.3 var(--k-font-body); color: var(--k-muted); overflow-wrap: break-word; }
+/* a tile that does something (APPKIT.tiles with act): the same look as a button, 44px+ (it is 88px), and a pressed state */
+button.k-tile { width: 100%; align-items: stretch; text-align: left; font: inherit; color: inherit; cursor: pointer; appearance: none; -webkit-appearance: none; -webkit-tap-highlight-color: transparent; box-shadow: none; transition: background-color .12s ease, transform .12s ease; }
+button.k-tile:active { background: var(--k-surface-2); transform: scale(.98); }
+button.k-tile:focus-visible { outline: 2px solid var(--k-accent); outline-offset: 2px; }
 .k-kv, div.k-kv, .k-group > .k-kv { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: nowrap; gap: 2px var(--k-sp3); box-sizing: border-box; min-height: var(--k-tap); margin: 0; padding: var(--k-sp3) var(--k-sp4);
   border: 0; background: none; font: 400 var(--k-fs-b)/1.35 var(--k-font-body); color: var(--k-ink); }
 .k-group > .k-kv + .k-kv, .k-group > .k-kv + *, .k-group > * + .k-kv { border-top: 1px solid var(--k-line); }
@@ -373,7 +380,26 @@ details.k-fsect > summary:focus-visible { outline: 2px solid var(--k-accent); ou
 .k-prohero .k-row-av svg, .k-prohero .c svg { width: 28px; height: 28px; color: var(--k-bg); }
 .k-group.k-prohost { background: none; border: 0; overflow: visible; } .k-prohost > .k-prohero { margin: var(--k-sp2) 0 var(--k-sp3); }
 .k-bi { display: inline-flex; align-items: center; margin-right: 6px; vertical-align: -4px; } .k-bi .k-svg { width: 20px; height: 20px; } .k-btn .k-bi, .k-chip .k-bi, .k-pill .k-bi { margin-right: 0; }`;
-  const css = FIXED + TOAST + BTN + BAR + NAV + ROWS + SHEET + LIST + MONEY + DETAIL + EMPTY + FSECT;
+  // ---------- a quick action's pop-up menu (R12, Dec 29 2026): one tile per job; a job with presets (Water Change 10 / 30 /
+  // 50%, Top Off amounts, each saved dose, Fed / Refused) opens a small menu anchored to its tile, and one tap on a choice
+  // does what its own button did (most save at once with the usual Undo toast). The choices ARE the app's own buttons, moved
+  // into the menu, so their handlers stay theirs. Below the tile, above it when there's no room; over + Log; closes on a tap
+  // outside (that tap does nothing else), Escape or a scroll; role="menu", the first choice focused, arrows move.
+  // At most 6 tiles, 3 across (.k-q6): the app puts "More" last when there are more jobs.
+  const QMENU = `
+.k-pills.k-q6, div.k-pills.k-pills.k-q6 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.k-qopen .k-qchev { display: inline-flex; margin: 0 0 0 2px; vertical-align: -3px; } .k-qopen .k-qchev .k-svg, .k-qopen .k-qchev svg { width: 14px; height: 14px; color: var(--k-muted); }
+.k-qopen[aria-expanded="true"] { background: var(--k-accent-soft); border-color: var(--k-accent); }
+.k-qmenu { position: fixed; z-index: 2147483000; top: 0; left: 0; box-sizing: border-box; min-width: 220px; max-width: calc(100vw - 24px); max-height: 70vh; overflow-y: auto; margin: 0; padding: var(--k-sp2) 0;
+  border: 1px solid var(--k-line); border-radius: var(--k-r2); background: var(--k-surface-3); color: var(--k-ink); box-shadow: 0 10px 28px rgba(0,0,0,.55); }
+.k-qmenu[hidden] { display: none !important; }
+.k-qmenu > button, .k-qmenu > [role="menuitem"] { display: flex; flex-direction: row; align-items: center; justify-content: flex-start; gap: var(--k-sp3); box-sizing: border-box; width: 100%; min-width: 0; min-height: 48px; height: auto;
+  margin: 0; padding: 10px 16px; border: 0; border-radius: 0; background: transparent; color: inherit; font: 500 var(--k-fs-b)/1.3 var(--k-font-body); text-align: left; white-space: normal; box-shadow: none; filter: none; cursor: pointer; }
+.k-qmenu > button:active, .k-qmenu > button:hover, .k-qmenu > button:focus-visible { background: var(--k-surface-2); outline: none; }
+.k-qmenu > button:disabled { opacity: .5; }
+.k-qmenu > button .k-svg, .k-qmenu > button svg { width: 20px; height: 20px; flex: none; color: var(--k-accent); }
+.k-qmenu > .k-qother { border-top: 1px solid var(--k-line); }`;
+  const css = FIXED + TOAST + BTN + BAR + NAV + ROWS + SHEET + LIST + MONEY + DETAIL + EMPTY + FSECT + QMENU;
 
   // ---------- line icons (24 × 24, stroked in currentColor) ----------
   const P = {
@@ -399,6 +425,7 @@ details.k-fsect > summary:focus-visible { outline: 2px solid var(--k-accent); ou
     share: '<circle cx="17.5" cy="5.5" r="2.5"/><circle cx="6.5" cy="12" r="2.5"/><circle cx="17.5" cy="18.5" r="2.5"/><path d="M8.7 10.8l6.6-4M8.7 13.2l6.6 4"/>',
     camera: '<path d="M4 8h3l1.5-2.5h7L17 8h3v11H4z"/><circle cx="12" cy="13.2" r="3.4"/>',
     chev: '<path d="M9.5 6l6 6-6 6"/>',
+    chevd: '<path d="M6 9.5l6 6 6-6"/>',
     bolt: '<path d="M13 3 5 13.5h6L10 21l8-10.5h-6z"/>',
     next: '<path d="M5 12h14M13 6l6 6-6 6"/>',
     food: '<path d="M3.5 11.5h17a8.5 8.5 0 0 1-17 0z"/><path d="M9 4.5c-.8 1 .8 1.8 0 3M13 4.5c-.8 1 .8 1.8 0 3"/>',
@@ -583,9 +610,15 @@ details.k-fsect > summary:focus-visible { outline: 2px solid var(--k-accent); ou
 
   // the detail page's hero: { av (photo / emoji / icon html), title, sub, status, lv: ok|warn|late, id (the title's id), tag }
   const hero = ({ av = "", title = "", sub = "", status = "", lv = "", id = "", tag = "h1", attrs = "" }) => `<div class="k-hero"><span class="k-hero-av" aria-hidden="true">${av}</span><div class="k-hero-main"><${tag} class="k-hero-t"${id ? ` id="${id}" tabindex="-1"` : ""}${attrs ? ` ${attrs}` : ""}>${title}</${tag}>${sub ? `<span class="k-hero-sub">${sub}</span>` : ""}${status ? `<span class="k-hero-st${lv ? ` ${lv}` : ""}"><i class="k-dot${lv ? ` ${lv}` : ""}"></i>${status}</span>` : ""}</div></div>`;
-  // the detail page's 2-up status tiles (as Siphon's tank page): [{ icon, label, value, sub, lv: ok|warn|late }], the text
-  // already escaped; the first four, each a label with its line icon, a big value in the due color and a small line
-  const tiles = (list) => { const L = (list || []).filter(Boolean).slice(0, 4); return L.length ? `<div class="k-tiles">${L.map((t) => `<div class="k-tile${t.lv ? ` ${t.lv}` : ""}"><div class="k-tile-l">${t.icon ? icon(t.icon, 18) : ""}${t.label}</div><div class="k-tile-v">${t.value}</div>${t.sub ? `<div class="k-tile-s">${t.sub}</div>` : ""}</div>`).join("")}</div>` : ""; };
+  // the detail page's 2-up status tiles (as Siphon's tank page): [{ icon, label, value, sub, lv: ok|warn|late, act, attrs }],
+  // the text already escaped; the first four, each a label with its line icon, a big value in the due color and a small line.
+  // A tile with `act` (what a tap does, e.g. "Log Water Change") is a button: `attrs` are its own (data-act ..., read by the
+  // app's handler) and its name reads the tile and then the action ("Water Change: As Needed, Last Dec 29, 50%. Log Water Change")
+  const tileAria = (t) => `${t.label}: ${t.value}${t.sub ? `, ${String(t.sub).replace(/\s+·\s+/g, ", ")}` : ""}. ${t.act}`.replace(/"/g, "&quot;");
+  const tile = (t) => (t.act
+    ? `<button type="button" class="k-tile k-tact${t.lv ? ` ${t.lv}` : ""}"${t.attrs ? ` ${t.attrs}` : ""} aria-label="${tileAria(t)}"><span class="k-tile-l" aria-hidden="true">${t.icon ? icon(t.icon, 18) : ""}${t.label}</span><span class="k-tile-v" aria-hidden="true">${t.value}</span>${t.sub ? `<span class="k-tile-s" aria-hidden="true">${t.sub}</span>` : ""}</button>`
+    : `<div class="k-tile${t.lv ? ` ${t.lv}` : ""}"><div class="k-tile-l">${t.icon ? icon(t.icon, 18) : ""}${t.label}</div><div class="k-tile-v">${t.value}</div>${t.sub ? `<div class="k-tile-s">${t.sub}</div>` : ""}</div>`);
+  const tiles = (list) => { const L = (list || []).filter(Boolean).slice(0, 4); return L.length ? `<div class="k-tiles">${L.map(tile).join("")}</div>` : ""; };
   // an empty state: { pic (html: the app icon <img>, an emoji or a line icon), title, text, acts (buttons html), cls }
   const empty = ({ pic = "", title = "", text = "", acts = "", cls = "", tag = "h2", logo = false, after = "" }) => `<div class="k-empty${cls ? ` ${cls}` : ""}">${pic ? `<span class="k-empty-pic${logo ? " k-logo" : ""}" aria-hidden="true">${pic}</span>` : ""}<${tag} class="k-empty-t">${title}</${tag}>${text ? `<p class="k-empty-p">${text}</p>` : ""}${acts ? `<div class="k-empty-acts">${acts}</div>` : ""}${after}</div>`;
   // the + Log button's face: the plus line icon and the word
@@ -687,7 +720,6 @@ details.k-fsect > summary:focus-visible { outline: 2px solid var(--k-accent); ou
     });
     return n;
   }
-  const fabband = `<div class="k-fabband" aria-hidden="true"></div>`;
   const fab = (word = "Log") => `${icon("plus", 24)}<span class="k-fab-l">${word}</span>`;
 
   // a header's buttons ("🔍", "➕ Animal", "🌱 Add", "⋯"...): round icon-only .k-hbtn (tonal on a main tab), the words kept
@@ -720,7 +752,57 @@ details.k-fsect > summary:focus-visible { outline: 2px solid var(--k-accent); ou
     const mo = new W.MutationObserver(soon); mo.observe(node, { childList: true, subtree: true }); watchers.push({ mo, soon });
     run();
   }
-  W.APPKIT = { version: 1, css, mount, mounted, icon, lineBtns, logRow, chipN, chips, viewSwitch, pref, stats, money, fab, fabband, rowIcons, ROW_IC, fsect, kitify, watch, stat, BTN_IC, hbtns, fitNav, hero, empty, tiles, ICONS: P };
+  // the tile that opens a menu, and the menu: items is the choices' html (the app's own buttons; each gets role="menuitem")
+  let qmN = 0;
+  const qmenu = ({ label, ic = "", items = "", cls = "", attrs = "", pill = true, text = "" }) => {
+    const id = `kqm${++qmN}`;
+    const its = String(items).replace(/<button\b(?![^>]*\brole=)/g, '<button role="menuitem" tabindex="-1"');
+    return { tile: `<button type="button" class="${pill ? "k-pill " : ""}k-qopen${cls ? ` ${cls}` : ""}" aria-haspopup="menu" aria-expanded="false" aria-controls="${id}" data-kqm="${id}"${attrs ? ` ${attrs}` : ""}>${ic ? `<span class="qi" aria-hidden="true">${ic}</span>` : ""}<span class="k-qlabel">${text || label}<span class="k-qchev" aria-hidden="true">${icon("chevd", 14)}</span></span></button>`,
+      menu: `<div class="k-qmenu" role="menu" id="${id}" aria-label="${label}" hidden>${its}</div>` };
+  };
+  // one set of listeners per root (a card's shadow root, or the document): opens, places, closes the menus under it
+  function qmenuBind(root) {
+    if (!root || root.__kqm) return; root.__kqm = true;
+    const win = (root.ownerDocument || root).defaultView || W;
+    let open = null;
+    const items = (m) => [...m.querySelectorAll('[role="menuitem"]')].filter((b) => !b.disabled && b.offsetParent !== null);
+    const close = (back) => { if (!open) return; const { m, o } = open; open = null; m.hidden = true; if (o.isConnected) { o.setAttribute("aria-expanded", "false"); if (back) try { o.focus({ preventScroll: true }); } catch (e) { /* gone */ } } };
+    const place = (m, o) => {
+      const r = o.getBoundingClientRect(), vw = win.innerWidth, vh = win.innerHeight, gap = 4, edge = 12;
+      m.style.maxHeight = ""; m.style.minWidth = `${Math.max(220, Math.round(r.width))}px`;
+      const w = m.offsetWidth, h = m.offsetHeight;
+      const left = Math.max(edge, Math.min(r.left, vw - w - edge));
+      let top = r.bottom + gap;
+      if (top + h > vh - edge) { const up = r.top - gap - h; if (up >= edge) top = up; else { top = Math.max(edge, vh - edge - h); if (h > vh - 2 * edge) { m.style.maxHeight = `${vh - 2 * edge}px`; top = edge; } } }
+      m.style.left = `${Math.round(left)}px`; m.style.top = `${Math.round(top)}px`;
+    };
+    const show = (o) => {
+      const m = root.getElementById ? root.getElementById(o.dataset.kqm) : null; if (!m) return;
+      close(false); m.hidden = false; o.setAttribute("aria-expanded", "true"); place(m, o); open = { m, o };
+      const f = items(m)[0]; if (f) try { f.focus({ preventScroll: true }); } catch (e) { /* no focus */ }
+    };
+    // (capture: a tap outside an open menu only closes it)
+    root.addEventListener("click", (e) => {
+      const t = e.target && e.target.closest ? e.target : null; if (!t) return;
+      const o = t.closest(".k-qopen");
+      if (open && !open.m.contains(t)) { const same = o === open.o; close(false); e.stopPropagation(); e.preventDefault(); if (!same && o) show(o); return; }
+      if (o && !open) { e.stopPropagation(); e.preventDefault(); show(o); }
+    }, true);
+    // (bubble: a choice's own handler has run; the menu closes)
+    root.addEventListener("click", (e) => { if (open && e.target && e.target.closest && e.target.closest('.k-qmenu [role="menuitem"]')) close(false); });
+    root.addEventListener("keydown", (e) => {
+      if (!open) return;
+      const L = items(open.m), i = L.indexOf(e.target);
+      if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); close(true); }
+      else if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); const n = L[(i + (e.key === "ArrowDown" ? 1 : L.length - 1)) % L.length]; if (n) n.focus(); }
+      else if (e.key === "Home" || e.key === "End") { e.preventDefault(); const n = e.key === "Home" ? L[0] : L[L.length - 1]; if (n) n.focus(); }
+      else if (e.key === "Tab") close(false);
+    }, true);
+    win.addEventListener("scroll", (e) => { if (open && !(e.target && e.target.nodeType === 1 && open.m.contains(e.target))) close(false); }, true);
+    win.addEventListener("resize", () => close(false));
+    win.addEventListener("popstate", () => close(false));
+  }
+  W.APPKIT = { version: 1, css, mount, mounted, icon, lineBtns, logRow, chipN, chips, viewSwitch, pref, stats, money, fab, rowIcons, ROW_IC, fsect, kitify, watch, stat, BTN_IC, hbtns, fitNav, hero, empty, tiles, qmenu, qmenuBind, ICONS: P };
   // (the dashboard add-on dist/app-look.js sets APPKIT_CARDS_ONLY: its styles, all .k-* classes and --k-* colors, still go on the
   // page, but the look pass rewrites only its own cards, never Home Assistant's page)
   if (W.document && W.APPKIT_CARDS_ONLY) mount(W.document);

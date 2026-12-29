@@ -313,8 +313,6 @@ label.chk input[type=checkbox] { width: 22px; height: 22px; margin: 0; accent-co
   .xfab { padding: 0; width: 56px; } .xfab .xl { display: none; }
   #ov:has(input:focus, textarea:focus, select:focus) ~ .xfab, ha-card.app:has(input:focus, textarea:focus, select:focus) .xfab { display: none; }
 }
-.k-fabband { --k-bandz: 994; } .k-fabband.tpx { --k-bandz: 999; } /* (under + Log; a tank page's over the page) */
-#ov:has(input:focus, textarea:focus, select:focus) ~ .k-fabband, ha-card.app:has(input:focus, textarea:focus, select:focus) .k-fabband { display: none; } /* (with + Log, while typing) */
 .xfab.tpx { bottom: calc(max(var(--navh, 80px), var(--ib)) + 16px + var(--toastlift, 0px)); z-index: 999; } /* (above the tab bar, where + Log sits on every tab; over the page, under a sheet that comes after it) */
 .mmodal > .mhead.k-bar > .mhbtns:empty { display: none; } /* (no gap before Money's Search) */
 .amenu-back.k-mback { background: rgba(0,0,0,.62); }
@@ -346,16 +344,17 @@ label.chk input[type=checkbox] { width: 22px; height: 22px; margin: 0; accent-co
 #tanks .tr.k-card .k-row-sub.due { display: block; } #tanks .tr.k-card .k-row-sub.due.lv-muted { color: var(--k-muted); }
 #tanks .tr.k-card .due i.k-dot { margin: 0 6px 1px 0; } /* (a quiet one stays a hollow dot, as everywhere in Siphon) */
 #tanks .tc.k-pcard { border: 1px solid var(--k-line); border-radius: var(--k-r2); }
+.k-qmenu > .qb { gap: 6px; } .k-qmenu > .qb .qwc { display: inline; } /* (a quick menu's choice: "💧 30% Water Change" on one line) */
 .kmoneyon > .msumc, .kmoneyon .msumc { display: none !important; } /* (the kit's tiles say In / Spent / Net) */
 .kmoney { margin: 0 0 var(--sp2); } .kmoneyon .mnav.k-month { margin-top: var(--sp3); } /* (12 under the bar, as Corkbark's and Leaflitter's) */ .kmoneyon .mnav.k-month .mstep { border: 0 !important; }
 .kmoneyon .mnav.k-month .mperbtn { color: var(--k-title); font-size: var(--k-fs-h); }
 #applog .alog.k-group { padding: 0; } #applog .alog.k-group > .logline.k-row { border-bottom: 0; }
 #today > section, #today > .todayfoot { padding: 0 var(--sp4); } #today .gh.k-sect { margin: var(--sp5) var(--sp1) var(--sp2); }
 #today .k-group .task.k-row { padding-left: var(--sp4); padding-right: var(--sp1); } #today .k-group .tgkids .task.k-row { border-top: 1px solid var(--k-line); padding-left: 28px; }
-.tcards { display: grid; grid-template-columns: 1fr; gap: var(--sp3); padding: 0 var(--sp4); align-items: start; }
+.tcards { display: grid; grid-template-columns: 1fr; gap: var(--sp3); padding: 0 var(--sp4); align-items: stretch; }
 @media (min-width: 640px) { .tcards { grid-template-columns: 1fr 1fr; } }
 @media (min-width: 840px) { .tcards { grid-template-columns: 1fr 1fr 1fr; } }
-.tcw { position: relative; min-width: 0; }
+.tcw { position: relative; min-width: 0; display: flex; flex-direction: column; } .tcw > .tc { flex: 1 1 auto; } /* (two cards in a row: one height) */
 /* a tank card off screen isn't styled, laid out or painted until it nears the screen (a big room: a fresh Tanks page and
    the page going inert under a tank page cost a few cards, not all of them); the size it had is kept for the scrollbar.
    (the focus ring, 4px outside a card, stays visible: overflow-clip-margin; a WebView without it draws every card as before) */
@@ -406,8 +405,8 @@ label.chk input[type=checkbox] { width: 22px; height: 22px; margin: 0; accent-co
 .co .cmove .ic { transform: rotate(-90deg); } .co .cmove.dn .ic { transform: rotate(90deg); }
 .co .cmove[disabled] { opacity: .35; }
 .tc { display: flex; flex-direction: column; width: 100%; padding: 0; border: 0; border-radius: var(--r3); background: var(--a-s1); overflow: hidden; color: inherit; font: inherit; text-align: left; cursor: pointer; }
-.tc .bd { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 12px 8px 14px 16px; }
-.tc .bd > .go { margin-left: auto; }
+.tc .bd { display: flex; flex: 1 1 auto; flex-wrap: wrap; align-items: flex-start; align-content: flex-start; gap: 6px 10px; padding: 12px 8px 14px 16px; }
+.tc .bd { position: relative; padding-right: 40px; } .tc .bd > .go { position: absolute; top: 13px; right: 8px; margin: 0; } /* (words from the top, the chevron by the name, not after the chips: a row of cards lines up) */
 .tc .nm { flex: 1 1 11em; min-width: 0; }
 .tc .nm b { font-size: var(--fs-h); font-weight: 600; overflow-wrap: break-word; }
 .tc .nm .sz { color: var(--a-mu); font-size: var(--fs-l); margin-left: 6px; }
@@ -443,6 +442,7 @@ label.chk input[type=checkbox] { width: 22px; height: 22px; margin: 0; accent-co
 .tcw .addph::before { content: ""; position: absolute; top: -4px; right: -4px; bottom: -4px; left: -4px; } /* 48px to tap */
 .tcw .addph .ic { width: 20px; height: 20px; }
 .tcw:has(.phfill:not(:empty)) .addph { display: none; }
+.tc.k-pcard-noph .fr { aspect-ratio: auto; height: 76px; padding-top: 0; } /* (no photo: a short strip of the water art, with Add Photo in it) */
 /* photos at their own shape: never cropped; a tall one sits on a blurred copy of itself */
 .phthumb.phfill { position: relative; display: block; width: 100%; height: auto; max-height: none; margin: 0; border-radius: 0; overflow: hidden; background: #08141a; cursor: default; }
 .phthumb.phfill.phhero { cursor: zoom-in; }
@@ -592,7 +592,6 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
   ha-card.app:has(~ #ov > .tpage) > * { max-width: none !important; margin-left: 0 !important; margin-right: 0 !important; }
   ha-card.app:has(~ #ov > .tpage) .tcards, ha-card.app:has(~ #ov > .tpage) .trows { grid-template-columns: 1fr !important; }
   ha-card.app:has(~ #ov > .tpage) > .xfab { display: none; }
-  .k-fabband { display: none; } /* (a wide screen: + Log at the corner, no tab bar under it) */
   #ov:has(> .tpage) { left: calc(var(--navw, 0px) + clamp(300px, 32vw, 400px)) !important; border-left: 1px solid var(--a-line); }
   #ov > .tpage .phthumb.phfill.phhero img.phfg { max-height: min(40vh, 420px); }
 }
@@ -613,7 +612,7 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
     ? `<div class="appbar"><span style="flex:1"></span>${actions}</div><div class="lt">${date ? `<div class="d">${esc(date)}</div>` : ""}<h1 id="apptitle" tabindex="-1">${esc(title)}</h1></div>`
     : `<div class="appbar"><h1 id="apptitle" tabindex="-1">${esc(title)}</h1>${actions}</div>`;
   // the one main button (the same place on every page): an icon and its word; it shrinks to the icon while scrolling down
-  const xfab = (id, icon, word, label, cls = "", extra = "") => `${W.APPKIT && W.APPKIT.fabband ? W.APPKIT.fabband.replace('class="k-fabband"', `class="k-fabband${cls ? ` ${cls}` : ""}"`) : ""}<button class="xfab k-fab ${cls}" id="${id}" aria-label="${esc(label)}" ${extra}>${ic(icon, 24)}<span class="xl" aria-hidden="true">${esc(word)}</span></button>`;
+  const xfab = (id, icon, word, label, cls = "", extra = "") => `<button class="xfab k-fab ${cls}" id="${id}" aria-label="${esc(label)}" ${extra}>${ic(icon, 24)}<span class="xl" aria-hidden="true">${esc(word)}</span></button>`;
   const ib = (id, icon, label, extra = "") => `<button class="ib" id="${id}" aria-label="${esc(label)}" ${extra}>${ic(icon)}</button>`;
   // an overflow menu: items [{id, icon, label, attrs, danger}], with an invisible backdrop that closes it
   // with the shared app kit the ⋮ menu is the kit's bottom sheet, as Corkbark's More Options and Leaflitter's Colony Tools:
@@ -751,8 +750,10 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
     const f = card._appCardFacts(t);
     const ph = card._phThumbFill ? card._phThumbFill(t) : "";
     const g = GROUP_ART[t.group] || GROUP_ART.Other, P = PH(card);
-    const add = !hasPhoto && ph && P && P.available() && !t.archived && card._phBtn ? card._phBtn(P.tankKey(t.id), t.name, `${ic("camera", 20)}Add Photo`).replace('class="phbtn"', 'class="phbtn addph"') : "";
-    return `<div class="tcw">${add}<button class="tc${W.APPKIT ? " k-pcard" : ""}" data-open="${esc(t.uid)}" aria-label="${esc(t.name)}${f.size ? `, ${esc(f.size)}` : ""}${f.status ? `, ${esc(f.status)}` : ""}"><span class="fr">${ph}<span class="noph ${g.cls}" aria-hidden="true">${WATER_ART}<span class="gic">${ic(g.icon)}${esc(g.label)}</span></span></span>
+    const add = !hasPhoto && ph && P && P.available() && !t.archived && card._phBtn ? card._phBtn(P.tankKey(t.id), t.name, `${ic("camera", 20)}Add Photo`).replace('class="phbtn"', 'class="phbtn addph"').replace(/aria-label="Add Photo: /, 'aria-label="Add Photo For ') : "";
+    // (no photo, known: hasPhoto false, or photos can't be kept here): a short strip; the photo painter changes it if one comes
+    const noph = W.APPKIT && (hasPhoto === false || !(P && P.available()));
+    return `<div class="tcw">${add}<button class="tc${W.APPKIT ? " k-pcard" : ""}${noph ? " k-pcard-noph" : ""}" data-open="${esc(t.uid)}" aria-label="${esc(t.name)}${f.size ? `, ${esc(f.size)}` : ""}${f.status ? `, ${esc(f.status)}` : ""}"><span class="fr">${ph}<span class="noph ${g.cls}" aria-hidden="true">${WATER_ART}<span class="gic">${ic(g.icon)}${esc(g.label)}</span></span></span>
       <span class="bd"><span class="nm"><b>${esc(t.name)}</b>${f.size ? `<span class="sz">${esc(f.size)}</span>` : ""}${f.badge || ""}${card._isPaused(t) ? ` <span class="ptag">Pro Ended</span>` : ""}
       ${f.status ? `<span class="due lv-${f.level}"><i></i>${esc(f.status)}</span>` : ""}
       ${f.chips.length ? `<span class="chips">${f.chips.map((c) => `<span class="${c.warn ? "warn" : ""}">${ic(c.icon, 15)}${esc(c.text)}</span>`).join("")}</span>` : ""}${f.hab ? `<span class="habline">${f.hab}</span>` : ""}</span>
@@ -846,7 +847,7 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
     };
     const kitList = () => {
       const all = withPh.concat(noPh);
-      const list = view === "cards" ? `<div class="tcards k-pcards">${all.map((t) => (t.broken ? card._tile(t) : tankCard(card, t, !!has[t.uid]))).join("")}</div>`
+      const list = view === "cards" ? `<div class="tcards k-pcards">${all.map((t) => (t.broken ? card._tile(t) : tankCard(card, t, has[t.uid]))).join("")}</div>`
         : `<div class="trows k-rows">${all.map((t) => (t.broken ? card._tile(t) : tankRowKit(card, t, !!has[t.uid]))).join("")}</div>`;
       return `<div class="kmain"><div class="k-listhead"><h2 class="k-sect">Your Tanks</h2>${K.viewSwitch(view, "Show Tanks As")}</div>${list}</div><div style="padding:0 16px">${ctx.plannedHtml}${ctx.archivedHtml}</div>`;
     };
@@ -881,6 +882,41 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
   // Last Fed and Last Tested each have a tile; Last Top Off (its inches), Last Filter Clean, Started and the rest stay)
   const TILE_ROW = { "Water Change": "Last Water Change", Feeding: "Last Fed", "Last Test": "Last Tested" };
   const statusLeft = (html, cards) => cards.reduce((h, c) => (TILE_ROW[c.label] ? h.replace(new RegExp(`<div class="kv"><span>${TILE_ROW[c.label]}</span>[\\s\\S]*?</div>\\s*`), "") : h), String(html || ""));
+  // the tank page's quick actions with the kit (R12, Dec 29 2026: 10-14 buttons was too many): one tile per job, at most 6
+  // (3 across), jobs due first, then the ones this tank logs most, then the rest in the card's order; with more than 6 jobs
+  // the 6th is More (the Log tab, every option). A job with presets is one tile with a pop-up menu of the card's own buttons
+  // (Water Change 10 / 30 / 50% and Other Amount…, Top Off and its amounts and Other Amount…, each saved dose and Other…,
+  // each animal that molted): a tap on a choice saves it with Undo, as the button did. One-button jobs (Fed, Test, Filter,
+  // Trim, Treat) stay as they were. Buttons of jobs past the 6th stay in the page, hidden, as the Log tab offers them.
+  const QJOB = [["wc", "Water Change", "drop"], ["topoff", "Top Off", "topoff"], ["dose", "Dose", "dropper"], ["molt", "Molted", "shrimp"], ["feed", "Fed"], ["test", "Test"], ["filter", "Filter"], ["trim", "Trim"], ["treat", "Treat"]];
+  function quickFold(t, html) {
+    const K = W.APPKIT, B = String(html).match(/<button\b[\s\S]*?<\/button>/g) || [];
+    const has = (b, a) => new RegExp(`\\sdata-${a}(=|\\s|>)`).test(b), val = (b, a) => { const m = new RegExp(`\\sdata-${a}="([^"]*)"`).exec(b); return m ? m[1] : null; };
+    const jobs = [];
+    const job = (k) => { let j = jobs.find((x) => x.k === k); if (!j) { j = { k, at: jobs.length, btns: [] }; jobs.push(j); } return j; };
+    for (const b of B) {
+      const k = has(b, "wc") ? "wc" : has(b, "top") || has(b, "topin") ? "topoff" : has(b, "dose") || has(b, "doseform") ? "dose" : has(b, "molt") ? "molt" : has(b, "feed") ? "feed" : has(b, "test") ? "test"
+        : val(b, "ft") === "filter" ? "filter" : val(b, "ft") === "trim" || has(b, "trimform") ? "trim" : has(b, "treat") ? "treat" : `x${jobs.length}`;
+      job(k).btns.push(b);
+    }
+    // due first, then most logged (this tank's history), then the card's order
+    const today = W.ARC.todayStr ? W.ARC.todayStr() : "", n = {};
+    (t.logs || []).forEach((l) => { const ty = l && l._d && l._d.type; if (ty) n[ty] = (n[ty] || 0) + 1; });
+    const due = { wc: !!(t.nextWc && today && t.nextWc <= today), topoff: !!(t.topInfo && (t.topInfo.due || t.topInfo.late)), feed: t.feedStatus === "due" || t.feedStatus === "late",
+      test: !!(t.testInfo && (t.testInfo.due || t.testInfo.late)), dose: !!(t.doseDue || []).length, treat: !!(t.treatRun || []).length };
+    jobs.sort((a, b) => (due[b.k] ? 1 : 0) - (due[a.k] ? 1 : 0) || (n[b.k] || 0) - (n[a.k] || 0) || a.at - b.at);
+    const more = jobs.length > 6, shown = more ? jobs.slice(0, 5) : jobs, rest = more ? jobs.slice(5) : [];
+    const pill = (b) => b.replace(/class="qb\b/, 'class="qb k-pill');
+    let menus = "";
+    const tiles = shown.map((j) => {
+      const def = QJOB.find((x) => x[0] === j.k), other = j.k === "wc" ? `<button class="qb k-qother" data-tlog="wc">Other Amount…</button>` : j.k === "topoff" ? `<button class="qb k-qother" data-tlog="topoff">Other Amount…</button>`
+        : j.k === "dose" && !j.btns.some((b) => has(b, "doseform")) ? `<button class="qb k-qother" data-doseform="1">Other…</button>` : "";
+      if (!K || !K.qmenu || !def || !def[2] || j.btns.length + (other ? 1 : 0) < 2) return j.btns.map(pill).join("");
+      const m = K.qmenu({ label: def[1], ic: ic(def[2], 20), items: j.btns.join("") + other, cls: "qb", attrs: `data-qjob="${j.k}"${j.btns.every((b) => / disabled[ >]/.test(b)) ? " disabled" : ""}` });
+      menus += m.menu; return m.tile;
+    }).join("") + (more ? `<button class="qb k-pill" data-tlog="more" aria-label="More: Everything You Can Log">${ic("plus", 20)}More</button>` : "");
+    return `<div class="quick k-pills k-q6" role="group" aria-label="Log Something">${tiles}</div>${menus}${rest.length ? `<div class="k-qhide" hidden>${rest.map((j) => j.btns.join("")).join("")}</div>` : ""}`;
+  }
   function tankPage(card, t, p) {
     // (Photos: the Photo Timeline, cards/phototimeline.js, where the app loaded it)
     const ptlOn = !!(W.ARC.photoTL && PH(card) && PH(card).available() && t.id);
@@ -891,12 +927,18 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
     // (with the shared app kit, the page is the kit's detail page: the bar, a hero, quick actions as one row of pills above
     // the underline tabs, 2-up status tiles, sections as kit headings and groups; see kitDetail for the parts drawn by the card)
     const K = W.APPKIT, kl = (l) => (l === "due" ? "due warn" : l || "");
-    const nexts = cards.length ? (K ? `<div class="nexts k-tiles">${cards.map((c) => `<div class="nc k-tile ${kl(c.level)}"><div class="l k-tile-l">${ic(c.icon, 18)}${esc(c.label)}</div><div class="v k-tile-v">${esc(c.value)}</div>${c.sub ? `<div class="s k-tile-s">${esc(c.sub)}</div>` : ""}</div>`).join("")}</div>`
+    // (each tile is a button: a tap opens that job's form on the Log tab, the form Log Something uses; a filter's tile its
+    // Filter Clean form, another piece of gear its own buttons on the Overview; nothing is logged until the form is saved)
+    const tAct = (c) => (c.tlog === "wc" ? "Log Water Change" : c.tlog === "topoff" ? "Log Top Off" : c.tlog === "feed" ? "Log Feeding" : c.tlog === "test" ? "Log Water Test" : c.tlog === "gear" ? (c.filter ? "Log Filter Clean" : `Go To ${c.sub}`) : "");
+    const tAria = (c) => `${c.label}: ${c.value}${c.sub ? `, ${c.sub.replace(/\s+·\s+/g, ", ")}` : ""}. ${tAct(c)}`;
+    const nexts = cards.length ? (K ? `<div class="nexts k-tiles">${cards.map((c) => (c.tlog && !t.archived
+      ? `<button type="button" class="nc k-tile k-tact ${kl(c.level)}" data-tlog="${esc(c.tlog)}"${c.gear ? ` data-tgear="${esc(c.gear)}"` : ""} aria-label="${esc(tAria(c))}"><span class="l k-tile-l" aria-hidden="true">${ic(c.icon, 18)}${esc(c.label)}</span><span class="v k-tile-v" aria-hidden="true">${esc(c.value)}</span>${c.sub ? `<span class="s k-tile-s" aria-hidden="true">${esc(c.sub)}</span>` : ""}</button>`
+      : `<div class="nc k-tile ${kl(c.level)}"><div class="l k-tile-l">${ic(c.icon, 18)}${esc(c.label)}</div><div class="v k-tile-v">${esc(c.value)}</div>${c.sub ? `<div class="s k-tile-s">${esc(c.sub)}</div>` : ""}</div>`)).join("")}</div>`
       : `<div class="nexts">${cards.map((c) => `<div class="nc ${c.level || ""}"><div class="l">${ic(c.icon, 18)}${esc(c.label)}</div><div class="v">${esc(c.value)}</div>${c.sub ? `<div class="s">${esc(c.sub)}</div>` : ""}</div>`).join("")}</div>`) : "";
     // (the quick buttons' rows as one scrolling row of pills under the hero; anything else drawn with them stays on the Overview)
     let qBtns = "";
     const qRest = K ? String(p.quickHtml || "").replace(/<div class="quick[^"]*">([\s\S]*?)<\/div>/g, (m, inner) => { qBtns += inner; return ""; }) : "";
-    const quickK = qBtns ? `<div class="quick k-pills" role="group" aria-label="Log Something">${qBtns.replace(/class="qb\b/g, 'class="qb k-pill')}</div>` : "";
+    const quickK = qBtns ? quickFold(t, qBtns) : "";
     const photosOn = PH(card) && PH(card).available();
     const addPh = photosOn && !t.archived ? `<div class="addphoto" data-noph="1">${card._phBtn(PH(card).tankKey(t.id), t.name, `${ic("camera", 20)}Add Photo`)}</div>` : "";
     const overview = `${p.alerts.filter((x) => !(K && cards.some((c) => c.value === x))).map((x) => `<div class="banner">${ic("warn", 20)}<span>${esc(x)}</span></div>`).join("")}${nexts}${K ? qRest : p.quickHtml}${p.ordHtml}${p.doseHist}${p.gearBlock}
@@ -1295,6 +1337,7 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
     kitDetail(card, r);
     kitWelcome(card, r);
     kitMoney(card, r, s);
+    if (W.APPKIT && W.APPKIT.qmenuBind) W.APPKIT.qmenuBind(r); // (the quick actions' pop-up menus)
     r.querySelector("[data-kmx]")?.addEventListener("click", () => r.getElementById("menuclose")?.click());
     if (W.APPKIT) r.querySelectorAll(".mrowbtn").forEach((b) => b.setAttribute("data-kown", "")); // (Money's Breakdown rows are the person's names: "📦 Bulk Order" keeps its 📦, R11 finding 14)
     if (W.APPKIT && W.APPKIT.kitify) W.APPKIT.kitify(r); // (the look audit: every heading and button the kit's)

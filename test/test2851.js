@@ -44,9 +44,11 @@ const { boot, seed, tick } = require("./app-boot.js");
   assert.ok(/Tanks|All/.test(h.R('[data-appgroup="all"]').textContent));
   // #3: Fed leads the quick buttons
   await h.tap(h.RA("[data-open]").find((b) => /Black Rose/.test(b.textContent)), 150);
-  const qb = h.RA(".k-pills .qb").map((b) => b.dataset.feed ? "fed" : b.dataset.wc ? "wc" : b.dataset.top != null || b.dataset.topin != null ? "top" : "other");
-  assert.strictEqual(qb[0], "fed", `Fed first (${qb.join(",")})`);
-  assert.ok(qb.indexOf("wc") > qb.indexOf("fed") && qb.lastIndexOf("other") < qb.indexOf("wc") && qb.indexOf("top") > qb.lastIndexOf("wc"), `everyday row, then Water Change, then Top Off (${qb.join(",")})`);
+  // (R12, Dec 29 2026: one tile per job, at most 6, what's due first, then what the tank logs most; Water Change's and Top
+  // Off's amounts in their tile's menu; test5100 checks the order in a browser)
+  const qb = h.RA(".k-pills > button").map((b) => b.dataset.qjob || (b.dataset.feed ? "fed" : b.dataset.tlog === "more" ? "more" : "other"));
+  assert.ok(qb.length <= 6 && qb.includes("wc") && !h.RA(".k-pills [data-wc]").length, `one Water Change tile, at most 6 (${qb.join(",")})`);
+  assert.ok(qb.length < 6 || qb[5] === "more" || !h.R(".k-qhide"), `More last when jobs are left out (${qb.join(",")})`);
   // #12: ⓘ on Livestock
   await h.tap('[data-ttab="livestock"]', 150);
   const inf = h.R("#lsinfo");

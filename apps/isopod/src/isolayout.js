@@ -182,7 +182,7 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
 .overlay.k-dpage > .modal.k-detail { flex: none !important; height: auto !important; max-height: none !important; min-height: 100%; box-sizing: border-box; } /* (it grows with its content, so its end padding counts) */
 .overlay.k-dpage > .modal.k-detail { padding-bottom: max(88px, calc(var(--k-toastclear, 0px) - var(--k-navbar, 88px))) !important; } /* (its end clears the floating + Log: 16 + 56 + 16) */
 .modal.k-detail > .k-tabs { margin-top: var(--k-sp1); } /* (a flex column doesn't collapse the pills' and tabs' margins: the same gap as the other two apps) */
-.iso-fab.k-dfab { z-index: 52; } .k-fabband { --k-bandz: 20; } .k-fabband.k-dband { --k-bandz: 51; } /* (+ Log's band: under it, over the list; a colony page's over the page) */
+.iso-fab.k-dfab { z-index: 52; } /* (a colony page's + Log over the page) */
 .k-group > .kv.k-intile[hidden], .k-dpanel[hidden] { display: none !important; } /* (a Status row a tile shows; a tab not picked) */ /* (over the colony's page, which sits over the list) */
 .modal.k-full { display: flex; flex-direction: column; } .modal.k-full > * { flex: none; } .modal.k-full > .k-sheet-foot { margin-top: auto; } /* (a short form's Cancel / Add still at the bottom) */
 .k-sheet-foot > button.primary { flex: 1 1 0; } .k-sheet-foot > button.primary:not(.alt) { flex: 1.4 1 0; }
@@ -330,7 +330,8 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
   }
   function kCardBin(card, b, ws, we) {
     const x = kBin(card, b, ws, we), ph = x.key ? card._phThumb(x.key, "kph", b.summary) : "";
-    return `<button class="k-pcard" data-open="${esc(b.summary)}"><span class="k-pcard-ph" aria-hidden="true">${x.emo}${ph}</span><span class="k-pcard-bd"><span class="k-row-main"><span class="k-row-t">${esc(b.summary)}${x.n != null ? `<span class="k-sz">~${esc(x.n.toLocaleString("en-US"))}</span>` : ""}</span><span class="k-row-sub${x.lv ? ` ${x.lv}` : ""}"><i class="k-dot ${x.lv || "ok"}"></i>${esc(x.sub)}</span></span><span class="k-chev">${kic("chev", 20)}</span></span></button>`;
+    const N = card._phNewest, has = x.key && N && x.key in N ? !!N[x.key] : !ph ? false : null; // (unknown until the painter looks: a short strip, which it opens up for a photo)
+    return `<button class="k-pcard${has ? "" : " k-pcard-noph"}" data-open="${esc(b.summary)}"><span class="k-pcard-ph" aria-hidden="true">${x.emo}${ph}</span><span class="k-pcard-bd"><span class="k-row-main"><span class="k-row-t">${esc(b.summary)}${x.n != null ? `<span class="k-sz">~${esc(x.n.toLocaleString("en-US"))}</span>` : ""}</span><span class="k-row-sub${x.lv ? ` ${x.lv}` : ""}"><i class="k-dot ${x.lv || "ok"}"></i>${esc(x.sub)}</span></span><span class="k-chev">${kic("chev", 20)}</span></span></button>`;
   }
   // the list view with the kit: grouped by species, each a heading (its bins and count) over its rows
   function kColonyList(card, list) {
@@ -373,7 +374,7 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
     }
     return bar(card, "Colonies", `<button class="ib" id="searchbtn" aria-label="Search">🔍</button>${c.live.length ? `<button class="ib" id="addbtn" aria-label="Add A Colony">🌱<span class="ibt"> Add</span></button>` : ""}<button class="ib" data-isotool="tools" aria-label="Colony Tools">⋯</button>`, true)
       + `<div class="iso-wrap">${body}${card._archivedHtml(c.archived.map((x) => ({ key: x.summary, name: x.summary })))}</div>`
-      + (c.live.length && !s.open && !s.modal && !s.isoTool ? `${W.APPKIT && W.APPKIT.fabband ? W.APPKIT.fabband : ""}<button class="iso-fab k-fab" id="isofab" aria-label="Log Something">${W.APPKIT ? W.APPKIT.fab("Log") : "＋ Log"}</button>` : "");
+      + (c.live.length && !s.open && !s.modal && !s.isoTool ? `<button class="iso-fab k-fab" id="isofab" aria-label="Log Something">${W.APPKIT ? W.APPKIT.fab("Log") : "＋ Log"}</button>` : "");
   }
 
   // the line under the stat boxes: only what the boxes don't already say (orders, supplies, a problem kind bins share), no
@@ -385,7 +386,7 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
     } catch (e) { return ""; }
   }
   // + Log on Today and the Log (the shared kit, as on Colonies): the band behind it and the button, which opens the Log sheet
-  function logFab(card, c) { const s = st(card); return K() && c.live.length && !s.open && !s.modal && !s.isoTool ? `${K().fabband}<button class="iso-fab k-fab" id="isofab" aria-label="Log Something">${K().fab("Log")}</button>` : ""; }
+  function logFab(card, c) { const s = st(card); return K() && c.live.length && !s.open && !s.modal && !s.isoTool ? `<button class="iso-fab k-fab" id="isofab" aria-label="Log Something">${K().fab("Log")}</button>` : ""; }
   function today(card, c) {
     // Room And Trips (isoroom.js): while away the due lists wait (one Away card instead); after a trip, Welcome Back
     const R = app() && W.IsoRoom ? W.IsoRoom : null, away = R ? R.awayNow() : null, wb = R && !away ? R.justBack() : null;
@@ -567,7 +568,7 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
     if (s.isoLbl && (s.open || s.modal)) s.isoLbl = null;
     // + Log on a colony's page too (the approved draft, as Siphon's tank and Corkbark's animal): it goes to the page's own Log form
     const ob = s.open && !s.modal && !s.editing && !s.isoTool && K() ? c.live.find((b) => b.summary === s.open) : null;
-    const dfab = ob ? `${K().fabband.replace('class="k-fabband"', 'class="k-fabband k-dband"')}<button class="iso-fab k-fab k-dfab" id="isodfab" aria-label="Log Something For ${esc(ob.summary)}">${K().fab("Log")}</button>` : "";
+    const dfab = ob ? `<button class="iso-fab k-fab k-dfab" id="isodfab" aria-label="Log Something For ${esc(ob.summary)}">${K().fab("Log")}</button>` : "";
     return `<div class="iso-app" data-page="${t}"${/id="isofab"/.test(html) ? " data-fab" : ""}>${html}</div>${nav(card, c)}${sheet}${tool}${chart}${lbl}${dfab}`;
   }
 
@@ -828,7 +829,7 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
     const foot = m.querySelector(":scope > .foot");
     if (foot) { foot.classList.add("k-dfoot"); foot.querySelectorAll(":scope > button").forEach((bt) => bt.classList.add("k-btn", "sec")); }
     // (each fact once: with a Count tile, the hero's line doesn't say the count again)
-    if ((kitTiles(Kt, m, b) || []).includes("Count") && x.n != null) { const hs = hEl.querySelector(".k-hero-sub"), rest = sub0 ? sub0.textContent.trim() : ""; if (hs) { if (rest) hs.textContent = rest; else hs.remove(); } }
+    if ((kitTiles(Kt, m, b, card, s) || []).includes("Count") && x.n != null) { const hs = hEl.querySelector(".k-hero-sub"), rest = sub0 ? sub0.textContent.trim() : ""; if (hs) { if (rest) hs.textContent = rest; else hs.remove(); } }
     kitTabs(card, s, m);
     if (fo && fo !== r.activeElement && fo.isConnected && !fo.closest("[hidden]")) { try { fo.focus({ preventScroll: true }); } catch (e) { /* no focus here */ } }
   }
@@ -836,7 +837,20 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
   // Protein, Calcium (springtails: Litter / Substrate) and Count, read from the card's own Status rows, which stay in the
   // page hidden (the facts they show) above the rest of the rows
   const TILE_IC = { "Misted + Fed": "drop", Protein: "food", Calcium: "bone", "Litter / Substrate": "leaf", Count: "isopod" };
-  function kitTiles(Kt, m, b) {
+  // (each tile is a button, R12: Misted + Fed does what its pill does (saved at once, with Undo); Protein, Calcium, Litter /
+  // Substrate and Count open the Log tab on that entry's form, its first box ready; nothing else is logged by the tap)
+  const TILE_EV = { Protein: "Protein", Calcium: "Calcium", "Litter / Substrate": "Litter / Substrate Top-Up", Count: "Count Update" };
+  function tileTap(card, s, k) {
+    const r = card.shadowRoot;
+    if (k === "Misted + Fed") { const q = r.querySelector('#ov [data-q="Misted & Fed"]'); if (q && !q.disabled) q.click(); return; }
+    const ev = TILE_EV[k]; if (!ev) return;
+    s.ev = ev; s.isoDtab = "log"; card._skipIds = /^(qty|fnote)$/; card._render();
+    const m = r.querySelector("#ov > .modal.k-detail"); if (m) kitTab(m, s, "log");
+    const f = r.querySelector("#ov #qty") || r.querySelector("#ov #ffood") || r.querySelector("#ov #ev"); if (!f) return;
+    try { (r.querySelector("#ov #ev") || f).scrollIntoView({ block: "center" }); } catch (e) { /* no scroll */ }
+    try { f.focus({ preventScroll: true }); } catch (e) { /* no focus */ }
+  }
+  function kitTiles(Kt, m, b, card, s) {
     if (m.querySelector(":scope > .k-tiles")) return;
     const g = m.querySelector(".k-group"); if (!g || !Kt.tiles) return;
     const rows = [...g.querySelectorAll(":scope > .kv")], by = {};
@@ -852,11 +866,13 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
       const sub = sm ? sm.textContent.trim() : k === "Count" && mancae ? `Mancae Seen ${mancae.children[1].textContent.trim()}` : "";
       if (!sm && k === "Count" && mancae) { mancae.hidden = true; mancae.classList.add("k-intile"); g.appendChild(mancae); } // (each fact once: the Count tile says it)
       by[k].hidden = true; by[k].classList.add("k-intile"); g.appendChild(by[k]); // (to the end: the first row shown starts the group, no line above it)
-      return { icon: TILE_IC[k], label: esc(k), value: esc(val), sub: esc(sub), lv };
+      const act = b && !(b._d || {}).archived && card ? (k === "Misted + Fed" ? (m.querySelector('[data-q="Misted & Fed"]') ? "Log Misted + Fed" : "") : TILE_EV[k] && [...m.querySelectorAll("#ev option")].some((o) => o.value === TILE_EV[k]) ? `Log ${TILE_EV[k]}` : "") : "";
+      return { icon: TILE_IC[k], label: esc(k), value: esc(val), sub: esc(sub), lv, ...(act ? { act: esc(act), attrs: `data-ktile="${esc(k)}"` } : {}) };
     });
     const box = document.createElement("div"); box.innerHTML = Kt.tiles(list);
     const head = g.previousElementSibling && g.previousElementSibling.classList.contains("sect") ? g.previousElementSibling : g;
-    head.before(box.firstElementChild);
+    const tl = box.firstElementChild; head.before(tl);
+    tl.querySelectorAll("[data-ktile]").forEach((t) => t.addEventListener("click", () => tileTap(card, s, t.dataset.ktile)));
     return keys;
   }
   // the colony page's underline tabs (the kit's .k-tabs, as Siphon's and Corkbark's): the card's sections, all kept, each

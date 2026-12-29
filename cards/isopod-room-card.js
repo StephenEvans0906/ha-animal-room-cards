@@ -792,6 +792,7 @@ class IsopodRoomCard extends RoomCardBase {
       if (!el.isConnected) return;
       const banner = el.classList.contains("phbanner");
       const ok = d && P.validData(d.data);
+      { const pc = el.closest(".k-pcard"); if (pc) pc.classList.toggle("k-pcard-noph", !ok); } // (Leaflitter's photo card: a short strip without one)
       el.innerHTML = ok ? `<img src="${esc(d.data)}" alt="${banner ? "Bin Photo" : "Photo"}" loading="lazy">` : "";
       if (ok) { el.setAttribute("role", "button"); el.setAttribute("tabindex", "0"); el.setAttribute("aria-label", el.dataset.label ? `View Photos: ${el.dataset.label}` : "View Photos"); } else { el.removeAttribute("role"); el.removeAttribute("tabindex"); el.removeAttribute("aria-label"); }
       d = ok ? d : null;
