@@ -69,6 +69,9 @@ const make = async (broken) => {
   click($$(".tab")[1]); await tick(); assert.strictEqual($(".hm svg").textContent, ""); click($(".hm .rp")); await tick(); assert.strictEqual($(".hm svg").textContent, "DEN"); click($(".hm .rp")); click($$(".tab")[0]); c._config.wall.map.labels = true; await put(); assert.match($(".hm svg").textContent, /Hall/); calls.length = 0;
   // holding a room opens its level
   fire($(".hm polygon"), "pointerdown"); await tick(700); fire($(".hm polygon"), "click"); await tick(); assert.ok($(".sheet")); assert.strictEqual(calls.length, 0);
+  // the held room is drawn again before the finger lifts: still not a tap; the next real tap works
+  c._closeSheet(); await tick(); const held = $(".hm polygon"); fire(held, "pointerdown"); await tick(700); const twin = held.cloneNode(true); held.replaceWith(twin); fire(twin, "click"); await tick(); assert.ok($(".sheet")); assert.strictEqual(calls.length, 0, "the light is left alone");
+  c._closeSheet(); await tick(); fire(twin, "pointerdown"); fire(twin, "pointerup"); fire(twin, "click"); await tick(); assert.strictEqual(calls.length, 1); calls.length = 0;
   // no pictures: the plain tiles and the drawn plan
   const b = await make(true); assert.strictEqual(b.$$(".lt").length, 4); assert.ok(!b.$(".hm")); b.click(b.$(".lt")); await tick(); assert.strictEqual(b.calls.length, 1); b.click(b.$$(".tab")[1]); await tick(); assert.ok(b.$(".pl"));
   console.log("test1603 ok"); process.exit(0);

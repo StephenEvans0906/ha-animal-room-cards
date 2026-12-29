@@ -213,6 +213,7 @@ this._entities = [...new Set([...this._entities, "sun.sun", ...(((config.scene |
 }
 _initShadow() {
 super._initShadow();
+this.shadowRoot.addEventListener("click", (e) => { if (!this._suppressClickEl) return; this._suppressClickEl = null; e.preventDefault(); e.stopPropagation(); }, true);
 const s = document.createElement("style");
 s.textContent = STYLE;
 const sr = this.shadowRoot, box = (this._sheetEl = document.createElement("div"));

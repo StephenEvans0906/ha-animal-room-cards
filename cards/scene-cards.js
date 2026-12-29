@@ -231,6 +231,8 @@ const define = (Base) => {
 
     _initShadow() {
       super._initShadow();
+      // Letting go after a hold is never a tap, even when the held element was drawn again or something opened under the finger
+      this.shadowRoot.addEventListener("click", (e) => { if (!this._suppressClickEl) return; this._suppressClickEl = null; e.preventDefault(); e.stopPropagation(); }, true);
       const s = document.createElement("style");
       s.textContent = STYLE;
       const sr = this.shadowRoot, box = (this._sheetEl = document.createElement("div"));
