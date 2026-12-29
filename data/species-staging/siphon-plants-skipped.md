@@ -736,6 +736,10 @@ online) that are not in `siphon-plants.json`, grouped by reason. Names are as th
 - Taxiphyllum barbieri "Java moss"
 - Vesicularia
 
+## Pond plant: the only temperature source is a 39-86 F pond range and no source gives its size (1)
+
+- Stratiotes aloides
+
 ## Marine macroalgae (not added)
 
 Chaetomorpha, Caulerpa (incl. C. prolifera, C. racemosa, C. serrulata, C. taxifolia), Gracilaria, Halimeda, Ulva, Botryocladia,

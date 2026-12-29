@@ -253,7 +253,6 @@ Source keys: as in `window.PLANT_SRC`, plus one new key that needs a row there b
 - saururus-chinensis: Saururus Chinensis (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/saururus-chinensis; Wikipedia https://en.wikipedia.org/wiki/Saururus_chinensis
 - schismatoglottis-roseospatha: Schismatoglottis Roseospatha: Flowgrow https://www.flowgrow.de/db/aquaticplants/schismatoglottis-roseospatha; Aquasabi https://www.aquasabi.de/Schismatoglottis-roseospatha_1; Buce Plant https://www.buceplant.com/products/schismatoglottis-roseopatha
 - spiranthes-odorata: Spiranthes Odorata: Flowgrow https://www.flowgrow.de/db/aquaticplants/spiranthes-odorata; Aquasabi https://www.aquasabi.de/Spiranthes-odorata_1; Wikipedia https://en.wikipedia.org/wiki/Spiranthes_odorata
-- stratiotes-aloides: Stratiotes Aloides (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/stratiotes-aloides; Wikipedia https://en.wikipedia.org/wiki/Stratiotes_aloides
 - syngonanthus-inundatus: Syngonanthus Inundatus (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/syngonanthus-cf-inundatus
 - taxiphyllum-taxirameum: Taxiphyllum Taxirameum (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/taxiphyllum-taxirameum
 - utricularia-aurea: Utricularia Aurea (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/utricularia-aurea
