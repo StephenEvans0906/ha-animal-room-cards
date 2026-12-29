@@ -72,11 +72,13 @@
 .iso-bar .ib:disabled { opacity: .55; }
 /* a heading the app moves focus to (a popup's title) shows no ring: the shared kit's rule */ .mtitle[tabindex="-1"]:focus, h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus, [role=heading][tabindex="-1"]:focus { outline: none; }
 .iso-sum { font-family: Georgia, serif; font-style: italic; color: var(--w-parch); font-size: 1.08em; margin: 6px 2px 12px; overflow-wrap: anywhere; }
-.iso-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 2px 0 12px; }
-.iso-stats > div { background: linear-gradient(160deg, var(--iso-card), var(--iso-card2)); border: 1px solid var(--iso-line); border-radius: 14px; padding: 8px 6px; text-align: center; min-width: 0; }
-.iso-stats b { display: block; font-family: Georgia, serif; font-size: 1.3em; color: var(--w-parch); font-weight: 600; overflow-wrap: anywhere; line-height: 1.2; }
+/* (cut-off text, test5002: a tile is never narrower than its widest word or amount, "$12,345.6 / 7"; the ones that don't fit beside
+   the others go on the next line) */
+.iso-stats { display: flex; flex-wrap: wrap; gap: 8px; margin: 2px 0 12px; }
+.iso-stats > div { flex: 1 1 calc(25% - 6px); background: linear-gradient(160deg, var(--iso-card), var(--iso-card2)); border: 1px solid var(--iso-line); border-radius: 14px; padding: 8px 6px; text-align: center; min-width: min-content; box-sizing: border-box; }
+.iso-stats b { display: block; font-family: Georgia, serif; font-size: 1.3em; color: var(--w-parch); font-weight: 600; overflow-wrap: break-word; line-height: 1.2; white-space: nowrap; } /* (one number: "−" never on a line of its own) */
 .iso-stats b.warn { color: var(--iso-amber); } .iso-stats b.leaf { color: var(--w-leaf); }
-.iso-stats span { display: block; color: var(--w-soft); font-size: .78em; overflow-wrap: anywhere; }
+.iso-stats span { display: block; color: var(--w-soft); font-size: .78em; overflow-wrap: break-word; }
 /* the care card in the app: Leaflitter's brown and leaf green instead of the dashboard's parchment (cream on the dark
    brown theme stood out; parchment #efe6d0 on #2e1f14 is 12.9:1, leaf green on it 11.2:1, both AA) */
 :host .care { background: linear-gradient(160deg, var(--iso-card), var(--iso-card2)); color: var(--w-parch, #efe6d0); border: 1px solid var(--iso-line); box-shadow: none; }
@@ -85,7 +87,7 @@
 :host(.bigtext) .iso-row { flex-wrap: wrap; }
 :host(.bigtext) .iso-row .nm { flex: 1 1 calc(100% - 64px); overflow-wrap: break-word; }
 /* large text (isoapp.js sets "bigtext" on the card when the screen is under ~21 lines of text wide): stack, never cut words */
-:host(.bigtext) .iso-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+:host(.bigtext) .iso-stats > div { flex-basis: calc(50% - 4px); }
 :host(.bigtext) .iso-stats b, :host(.bigtext) .iso-stats span { overflow-wrap: normal; }
 :host(.bigtext) .iso-stats b { font-size: 1.1em; }
 :host(.bigtext) .iso-bar .iso-logo, :host(.bigtext) .iso-bar .ibt { display: none; }
@@ -93,8 +95,8 @@
 :host(.bigtext) .iso-app .grid { grid-template-columns: minmax(0, 1fr); }
 :host(.bigtext) .iso-app .tname { overflow-wrap: break-word; }
 .iso-nav button .tl { font-size: min(1em, 3.6vw); }
-:host(.bigtext) .iso-nav button .tl { font-size: min(.85em, 2.3vw); } /* 2x text: whole tab names, not "Col…" */
-@media (max-width: 359px) { .iso-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+:host(.bigtext) .iso-nav button .tl { font-size: calc(min(.85em, 2.3vw) * var(--k-navk, 1)); } /* 2x text: whole tab names, not "Col…" (and the kit's fitNav factor on top, test5002) */
+@media (max-width: 359px) { .iso-stats > div { flex-basis: calc(50% - 4px); } }
 .iso-app .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 @media (min-width: 600px) { .iso-app .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (min-width: 900px) { .iso-app .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
@@ -121,13 +123,13 @@
 .iso-row .go, .iso-btn { min-height: 48px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--iso-line); background: rgba(74,48,32,.55); color: var(--w-parch); font: inherit; font-weight: 600; cursor: pointer; flex: 0 0 auto; }
 .iso-btn.gold { background: var(--w-gold); color: #13240c; border-color: var(--w-gold); font-weight: 600; } /* (R11: the kit's weight) */
 .iso-row button.nmb { flex: 1 1 auto; min-width: 0; text-align: left; background: none; border: 0; color: inherit; font: inherit; padding: 0; cursor: pointer; min-height: 44px; }
-.iso-btns { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; margin-top: 8px; }
+.iso-btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; } .iso-btns > * { flex: 1 1 140px; min-width: min-content; } /* (cut-off text, test5002: a button never narrower than its longest word, "Purchas / e" at big text) */
 .iso-btn.wide { width: 100%; }
 .iso-sample { border-color: var(--w-gold); }
 .iso-sample h2 { font-family: Georgia, serif; color: var(--w-gold); margin: 0 0 4px; font-size: 1.1em; }
 .iso-sample p { color: var(--w-soft); margin: 0 0 10px; }
 .iso-sample .iso-btns { display: flex; flex-wrap: wrap; gap: 8px; }
-.iso-sample .iso-btns .iso-btn { flex: 1 1 8rem; }
+.iso-sample .iso-btns .iso-btn { flex: 1 1 8rem; min-width: min-content; }
 .iso-steps { text-align: left; max-width: 34ch; margin: 0 auto 14px; padding: 0; list-style: none; color: var(--w-ink); }
 .iso-steps li { display: flex; gap: 10px; align-items: flex-start; padding: 4px 0; }
 .iso-steps li span { flex: 0 0 auto; }

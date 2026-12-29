@@ -7363,7 +7363,9 @@ class FishRoomCard extends RoomCardBase {
     if (!sp) { if (!S || !(window.ARC && window.ARC.APP && window.ARC.APP.spFindHtml) || (window.ARC.LOOK && !this._app()) || zeroRow(x) || t.archived || t.broken || !String(x.name || "").trim()) return ""; const f = this._state.spFind, open = !!(f && f.uid === t.uid && f.name === x.name);
       return `<br><button type="button" class="spchip spfind" data-spfind="${esc(x.name)}" aria-expanded="${open}" aria-label="Find Species: ${esc(x.name)}"><span>🔎 Find Species</span></button>`; }
     const on = this._state.spInfo && this._state.spInfo.uid === t.uid && this._state.spInfo.id === sp.id;
-    return `<br><button type="button" class="spchip" data-spinfo="${esc(sp.id)}" aria-expanded="${!!on}" aria-label="Care Card: ${esc(sp.n)}"><span>ⓘ ${esc(sp.n)}</span></button>`;
+    // (the row already named as the species, "Clown Pleco" / "ⓘ Clown Pleco": a short "ⓘ Care", not the same words twice)
+    const same = String(x.name || "").replace(/\s+/g, "").toLowerCase() === String(sp.n || "").replace(/\s+/g, "").toLowerCase();
+    return `<br><button type="button" class="spchip${same ? " spcare" : ""}" data-spinfo="${esc(sp.id)}" aria-expanded="${!!on}" aria-label="Care Card: ${esc(sp.n)}"><span>ⓘ ${same ? "Care" : esc(sp.n)}</span></button>`;
   }
   // 🔎 Find Species under an unlinked row (the app: applayout.js spFindHtml / spFindBind)
   _spFindHtml(t, x) { const A = window.ARC && window.ARC.APP; return A && A.spFindHtml ? A.spFindHtml(this, t, x) : ""; }
@@ -7989,8 +7991,9 @@ details > summary { padding: 10px 0; }
 @media (prefers-reduced-motion: reduce) { .logedit.hiflash { animation: none; outline: 2px solid var(--t-accent); } }
 /* species guide: care card, matches, tips, the Edit Tank species line and Suggested Targets */
 /* a chip is a small pill inside a 44px tap area */
-.spchip { font: inherit; font-size: .8em; font-weight: 600; padding: 0; margin: -4px 0 -4px; min-height: 44px; display: inline-flex; align-items: center; border: 0; background: none; color: var(--t-accent); cursor: pointer; text-align: left; }
-.spchip > span { display: inline-block; padding: 4px 11px; border-radius: 999px; border: 1px solid var(--t-line); background: rgba(63,200,192,.10); overflow-wrap: break-word; line-height: 1.3; }
+.spchip { font: inherit; font-size: .8em; font-weight: 600; padding: 0; margin: -4px 0 -4px; min-height: 44px; max-width: 100%; display: inline-flex; align-items: center; justify-content: flex-start; border: 0; background: none; color: var(--t-accent); cursor: pointer; text-align: left; }
+.spchip > span { display: inline-block; max-width: 100%; box-sizing: border-box; padding: 4px 11px; border-radius: 999px; border: 1px solid var(--t-line); background: rgba(63,200,192,.10); overflow-wrap: break-word; line-height: 1.3; text-align: left; }
+.kv .spchip > span:last-child { text-align: left; } /* (not the row's right-aligned value: "ⓘ Leopard / Ctenopoma" wraps from the left) */
 .spchip.spsug { color: var(--t-sky); }
 .spchip.spsug > span { background: transparent; border-style: dashed; }
 .spchip[aria-expanded="true"] > span { border-color: var(--t-accent); }

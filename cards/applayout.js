@@ -844,7 +844,7 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
       const d = card._appToday ? card._appToday() : { due: [] }, late = d.due.filter((r) => r.late > 0).length, dueN = d.due.length - late;
       const fishN = live.reduce((n, t) => n + (t.livestock || []).reduce((m, x) => m + (x && +x.count > 0 ? +x.count : 0), 0), 0);
       // (the strip is a button to Today, as Corkbark's and Leaflitter's are: the due work is what you tap it for)
-      return `<div class="kmain">${K.stats([[live.length, live.length === 1 ? "Tank" : "Tanks"], [dueN, "Due Today", dueN ? "warn" : ""], [late, "Overdue", late ? "late" : ""], [fishN || "—", "Livestock"]], `data-gotoday aria-label="Today: ${dueN + late} Due${late ? `, ${late} Overdue` : ""}"`)}</div>`;
+      return `<div class="kmain">${K.stats([[live.length, live.length === 1 ? "Tank" : "Tanks"], [dueN, "Due Today", dueN ? "warn" : ""], [late, "Overdue", late ? "late" : ""], [fishN ? fishN.toLocaleString("en-US") : "—", "Livestock"]], `data-gotoday aria-label="Today: ${dueN + late} Due${late ? `, ${late} Overdue` : ""}"`)}</div>`;
     };
     const kitList = () => {
       const all = withPh.concat(noPh);
