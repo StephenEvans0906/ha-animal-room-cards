@@ -712,5 +712,8 @@ details.k-fsect > summary:focus-visible { outline: 2px solid var(--k-accent); ou
     run();
   }
   W.APPKIT = { version: 1, css, mount, mounted, icon, lineBtns, logRow, chipN, chips, viewSwitch, pref, stats, money, fab, fabband, rowIcons, ROW_IC, fsect, kitify, watch, stat, BTN_IC, hbtns, fitNav, hero, empty, tiles, ICONS: P };
-  if (W.document) { mount(W.document); if (W.document.readyState === "loading") W.document.addEventListener("DOMContentLoaded", () => watch(W.document)); else watch(W.document); }
+  // (the dashboard add-on dist/app-look.js sets APPKIT_CARDS_ONLY: its styles, all .k-* classes and --k-* colors, still go on the
+  // page, but the look pass rewrites only its own cards, never Home Assistant's page)
+  if (W.document && W.APPKIT_CARDS_ONLY) mount(W.document);
+  else if (W.document) { mount(W.document); if (W.document.readyState === "loading") W.document.addEventListener("DOMContentLoaded", () => watch(W.document)); else watch(W.document); }
 })();

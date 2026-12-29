@@ -9,7 +9,8 @@ const check = (ok, msg) => { if (ok) console.log(`ok - ${msg}`); else { failed++
 const read = (p) => fs.readFileSync(path.join(ROOT, p), "utf8");
 
 // 1. the dashboard bundle and its lazy chunks: no sitter code or words
-for (const f of fs.readdirSync(path.join(ROOT, "dist")).filter((f) => f.endsWith(".js"))) {
+// (dist/app-look.js is left out: the add-on that draws the apps' own screens on the dashboard, Corkbark's sitter sheet included)
+for (const f of fs.readdirSync(path.join(ROOT, "dist")).filter((f) => f.endsWith(".js") && f !== "app-look.js")) {
   const t = read(`dist/${f}`);
   check(!/SitterSheet|Pet Sitter Sheet|sitter-siphon/.test(t), `dist/${f}: no Pet Sitter Sheet`);
 }
