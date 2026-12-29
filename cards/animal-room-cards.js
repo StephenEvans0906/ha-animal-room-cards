@@ -3465,7 +3465,7 @@ class FishRoomCard extends RoomCardBase {
       <div id="ed_lineWrap" ${t.group === "Shrimp" || String(t.line || "").trim() ? "" : "hidden"}>${inp("line", "Strain / Line")}</div><div class="row2">${!t.started || /^\d{4}-\d{2}-\d{2}$/.test(t.started) ? `<label>Started<input id="ed_started" type="date" value="${v("started")}"></label>` : inp("started", "Started")}${inp("startedNote", "Start Note")}</div>${startBef()}
       `)}
       ${sec("schedule", "Schedules", `
-      ${window.ARC && window.ARC.APP ? `<div class="muted small" id="ed_remhint">${this._pro() ? "Due tasks show on Today. For phone notifications, turn on More → Phone Reminders." : "Due tasks show on Today. Phone notifications come with Siphon Pro."}</div>` : ""}
+      ${window.ARC && window.ARC.APP && !window.ARC.LOOK ? `<div class="muted small" id="ed_remhint">${this._pro() ? "Due tasks show on Today. For phone notifications, turn on More → Phone Reminders." : "Due tasks show on Today. Phone notifications come with Siphon Pro."}</div>` : ""}
       ${isNew ? `<div class="esec" id="wcq"><div class="elabel">Water Change Reminders?</div><div class="quick"><button type="button" class="qb segb ${this._state.wcPick === 7 ? "on" : ""}" id="wcq7" aria-pressed="${this._state.wcPick === 7}">🔔 Remind Me Every 7 Days</button><button type="button" class="qb segb ${this._state.wcPick === 0 ? "on" : ""}" id="wcq0" aria-pressed="${this._state.wcPick === 0}">📋 Just Track</button></div></div>` : ""}
       <label>Water Change Every (Days)<input id="ed_wcDays" inputmode="numeric" placeholder="Off" value="${v("wcDays")}"></label>${bef("wcDays")}
       <label>Test Every (Days)<input id="ed_testDays" inputmode="numeric" placeholder="Off" value="${v("testDays")}"></label>${bef("testDays")}
@@ -6345,7 +6345,7 @@ class FishRoomCard extends RoomCardBase {
   _bind(t, buyCfg, saleCfg, tanks, live) {
     const r = this.shadowRoot, s = this._state;
     this._bindCommon("fish_assistant");
-    if (!this._gearTitled && window.ARC && window.ARC.APP && window.ARC.APP.gearTitleOnce) setTimeout(() => window.ARC.APP.gearTitleOnce(this), 0);
+    if (!this._gearTitled && window.ARC && window.ARC.APP && !window.ARC.LOOK && window.ARC.APP.gearTitleOnce) setTimeout(() => window.ARC.APP.gearTitleOnce(this), 0);
     this._bindPurchase(buyCfg);
     this._bindSale(saleCfg);
     r.getElementById("addtankbtn")?.addEventListener("click", () => { s.open = null; s.modal = this._atTankLimit() ? "prolimit" : "addtank"; s.wcPick = null; this._render(); });
@@ -7261,7 +7261,7 @@ class FishRoomCard extends RoomCardBase {
   _spChip(t, x) {
     const S = this._sp(), sp = S && x.species ? S.byId(x.species) : null;
     // not linked (or its suggestion answered "Not This"): pick the species yourself, where the ⓘ chip goes
-    if (!sp) { if (!S || !(window.ARC && window.ARC.APP && window.ARC.APP.spFindHtml) || zeroRow(x) || t.archived || t.broken || !String(x.name || "").trim()) return ""; const f = this._state.spFind, open = !!(f && f.uid === t.uid && f.name === x.name);
+    if (!sp) { if (!S || !(window.ARC && window.ARC.APP && window.ARC.APP.spFindHtml) || (window.ARC.LOOK && !this._app()) || zeroRow(x) || t.archived || t.broken || !String(x.name || "").trim()) return ""; const f = this._state.spFind, open = !!(f && f.uid === t.uid && f.name === x.name);
       return `<br><button type="button" class="spchip spfind" data-spfind="${esc(x.name)}" aria-expanded="${open}" aria-label="Find Species: ${esc(x.name)}"><span>🔎 Find Species</span></button>`; }
     const on = this._state.spInfo && this._state.spInfo.uid === t.uid && this._state.spInfo.id === sp.id;
     return `<br><button type="button" class="spchip" data-spinfo="${esc(sp.id)}" aria-expanded="${!!on}" aria-label="Care Card: ${esc(sp.n)}"><span>ⓘ ${esc(sp.n)}</span></button>`;
