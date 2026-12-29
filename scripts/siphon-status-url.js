@@ -13,6 +13,8 @@ async function call(method, body) {
   console.log("::add-mask::" + URL);
   await call("PATCH", { data: { type: "apps", id: APP, attributes: { subscriptionStatusUrl: URL, subscriptionStatusUrlForSandbox: URL, subscriptionStatusUrlVersion: "V2", subscriptionStatusUrlVersionForSandbox: "V2" } } });
   const a = (await call("GET")).data.attributes;
+  for (const k of ["subscriptionStatusUrl", "subscriptionStatusUrlForSandbox"]) console.log(`${k}: ${a[k] === URL ? "new link" : "differs"} (length ${String(a[k] || "").length} vs ${URL.length}, same start ${String(a[k] || "").slice(0, 40) === URL.slice(0, 40)})`);
+  console.log(`versions: ${a.subscriptionStatusUrlVersion} / ${a.subscriptionStatusUrlVersionForSandbox}`);
   const ok = a.subscriptionStatusUrl === URL && a.subscriptionStatusUrlForSandbox === URL && a.subscriptionStatusUrlVersion === "V2";
   console.log(ok ? "Apple now sends Siphon's purchase notices (live and sandbox) to the new link." : "::error::Apple didn't keep the new link");
   if (!ok) process.exit(1);
