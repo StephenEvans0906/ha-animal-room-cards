@@ -1041,8 +1041,14 @@ const say = `<div class="sl" role="status">${esc(this._planNote || this._tv(c.li
     _drawCam() {
       const v = this._live; if (!v) return;
       const live = (this._st(v.x.entity) || {}).state === "streaming" && (this._st(v.x.timer) || {}).state === "active", on = (this._st(v.x.timer) || {}).state === "active", over = !live && ((v.was && !on) || v.bad || Date.now() - v.asked >= v.limit);
-      if (live) { v.was = true; if (!v.film) this._filmCam(v); else if (v.film.setConfig) v.film.hass = this._hass; }
-      else if (v.film) { v.film = null; v.shown = false; v.el.querySelector(".film").replaceChildren(); }
+      if (live) {
+        v.was = true;
+        // The camera says it is running a second or two before its video is there. Asked too soon, the request fails and is only tried again 10 seconds later
+        const lead = (v.up = v.up || Date.now()) + (this._config.wall.map.cam_lead ?? 3000) - Date.now();
+        if (!v.film && lead > 0) { clearTimeout(v.lead); v.lead = setTimeout(() => this._drawCam(), lead); }
+        else if (!v.film) this._filmCam(v); else if (v.film.setConfig) v.film.hass = this._hass;
+      }
+      else if (v.up) { v.up = 0; v.film = null; v.shown = false; v.el.querySelector(".film").replaceChildren(); }
       // The camera runs before its video is on the screen: until then this is still the last picture, and it says so
       if (live && !v.shown) { v.shown = this._airs(v.el.querySelector(".film")); if (!v.shown) { clearTimeout(v.look); v.look = setTimeout(() => this._drawCam(), 400); } }
       const airing = Boolean(live && v.shown);
@@ -1065,7 +1071,7 @@ const say = `<div class="sl" role="status">${esc(this._planNote || this._tv(c.li
     }
     _shutCam() {
       const v = this._live; if (!v) return;
-      this._live = null; clearTimeout(v.t); clearTimeout(v.end);
+      this._live = null; clearTimeout(v.t); clearTimeout(v.end); clearTimeout(v.lead);
       v.el.remove(); this._behind(false);
       this._syncBack();
       this._camCall(v.x, "close").catch(() => {});
