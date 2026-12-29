@@ -6,7 +6,7 @@ const assert = require("assert"), fs = require("fs"), path = require("path"), { 
   w.ImageData = class { constructor(d, a, b) { if (b === undefined) { b = a; a = d; d = new Uint8ClampedArray(a * b * 4); } this.data = d; this.width = a; this.height = b; } };
   w.HTMLCanvasElement.prototype.getContext = () => ({ drawImage() {}, getImageData: (x, y, a, b) => ({ data: new Uint8ClampedArray(a * b * 4).fill(90) }), putImageData() {} });
   w.Image = class { set src(p) { setTimeout(() => this.onload(), 1); } };
-  const films = []; w.loadCardHelpers = async () => ({ createCardElement: (c) => { const e = w.document.createElement("div"); e.className = "film-card"; e.setConfig = () => {}; e.cfg = c; films.push(e); return e; } });
+  const films = []; let airs = false; w.loadCardHelpers = async () => ({ createCardElement: (c) => { const e = w.document.createElement("div"); e.className = "film-card"; e.setConfig = () => {}; e.cfg = c; const video = w.document.createElement("video"); Object.defineProperty(video, "readyState", { get: () => (airs ? 4 : 0) }); e.attachShadow({ mode: "open" }).append(video); films.push(e); return e; } });
   for (const f of ["../cards/home-card.js", "../dist/scene-cards.js"]) w.eval(fs.readFileSync(path.join(__dirname, f), "utf8"));
   await tick();
   let skew = 0; const now = w.Date.now.bind(w.Date); w.Date.now = () => now() + skew;
@@ -28,12 +28,12 @@ const assert = require("assert"), fs = require("fs"), path = require("path"), { 
   for (let i = 0; i < 12; i++) click($(".cam .shell")); await tick();
   assert.strictEqual($$(".live").length, 1); assert.deepStrictEqual(calls, [["script", "look", "camera.gate", "open"]]); assert.match(say(), /^Waking Up The Camera · Last Picture · /); assert.match($(".live img").src, /snap-gate$/, "the newer picture first"); assert.strictEqual($(".stage, .spot").inert, true);
   await put({ "timer.gate": { state: "active" } }); assert.strictEqual(films.length, 0);
-  await put({ "camera.gate": { state: "streaming" } }); await tick(); assert.strictEqual(films.length, 1); assert.strictEqual(films[0].cfg.entity, "camera.gate"); assert.strictEqual(films[0].cfg.camera_view, "live"); assert.match(say(), /^Live/); assert.ok($(".again").hidden);
+  await put({ "camera.gate": { state: "streaming" } }); await tick(); assert.strictEqual(films.length, 1); assert.strictEqual(films[0].cfg.entity, "camera.gate"); assert.strictEqual(films[0].cfg.camera_view, "live"); assert.match(say(), /^Starting The Video · Last Picture/, "not live before the video is on the screen"); assert.strictEqual($(".live").className, "live"); airs = true; await tick(450); assert.match(say(), /^Live/); assert.ok($(".again").hidden);
   await put({ "light.den": { state: "off" } }); assert.strictEqual(films.length, 1, "the video is not started again by other changes"); assert.ok(films[0].isConnected); assert.strictEqual(films[0].hass, c._hass);
   // the window's own class names never meet the page's (".go" is the button row: the title once sat beside the video)
   assert.strictEqual($(".live").className, "live airing"); assert.ok(!/(^|\})\s*\.airing\b/m.test($("style").textContent));
   // it drops while its time still runs: it is being started again, not paused
-  await put({ "camera.gate": { state: "idle" } }); assert.match(say(), /^Waking Up/); assert.ok($(".again").hidden); await put({ "camera.gate": { state: "streaming" } }); assert.match(say(), /^Live/); films.shift();
+  await put({ "camera.gate": { state: "idle" } }); assert.match(say(), /^Waking Up/); assert.ok($(".again").hidden); await put({ "camera.gate": { state: "streaming" } }); await tick(450); assert.match(say(), /^Live/); films.shift();
   assert.match($(".cam .body").getAttribute("transform"), /^rotate\(\d+\)$/); assert.strictEqual($$("#camShell").length, 1, "one set of paints");
   // its time is up
   await put({ "timer.gate": { state: "idle" } }); assert.match(say(), /Paused/); assert.ok(!$(".film-card")); assert.strictEqual($(".again").textContent, "Keep Watching"); assert.ok(!$(".again").hidden);

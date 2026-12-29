@@ -910,13 +910,17 @@ const say = `<div class="sl" role="status">${esc(this._planNote || this._tv(c.li
       const v = this._live; if (!v) return;
       const live = (this._st(v.x.entity) || {}).state === "streaming" && (this._st(v.x.timer) || {}).state === "active", on = (this._st(v.x.timer) || {}).state === "active", over = !live && ((v.was && !on) || v.bad || Date.now() - v.asked >= v.limit);
       if (live) { v.was = true; if (!v.film) this._filmCam(v); else if (v.film.setConfig) v.film.hass = this._hass; }
-      else if (v.film) { v.film = null; v.el.querySelector(".film").replaceChildren(); }
-      v.el.classList.toggle("airing", live);
-      const say = live ? "Live · A Few Seconds Behind" : over ? (v.was ? "Paused To Save Battery" : `Camera Didn't Answer · Last Picture${v.when}`) : `${v.busy ? "Getting Ready · Up To 2 Minutes" : "Waking Up The Camera"} · Last Picture${v.when}`, line = v.el.querySelector("small"), again = v.el.querySelector(".again");
+      else if (v.film) { v.film = null; v.shown = false; v.el.querySelector(".film").replaceChildren(); }
+      // The camera runs before its video is on the screen: until then this is still the last picture, and it says so
+      if (live && !v.shown) { v.shown = this._airs(v.el.querySelector(".film")); if (!v.shown) { clearTimeout(v.look); v.look = setTimeout(() => this._drawCam(), 400); } }
+      const airing = Boolean(live && v.shown);
+      v.el.classList.toggle("airing", airing);
+      const say = airing ? "Live · A Few Seconds Behind" : live ? `Starting The Video · Last Picture${v.when}` : over ? (v.was ? "Paused To Save Battery" : `Camera Didn't Answer · Last Picture${v.when}`) : `${v.busy ? "Getting Ready · Up To 2 Minutes" : "Waking Up The Camera"} · Last Picture${v.when}`, line = v.el.querySelector("small"), again = v.el.querySelector(".again");
       if (line.textContent !== say) line.textContent = say;
       again.hidden = !over; again.textContent = v.was ? "Keep Watching" : "Try Again";
       if (over) v.end = v.end || setTimeout(() => this._shutCam(), 45000); // nobody is looking any more: back to the house
     }
+    _airs(root) { for (const e of root.querySelectorAll("*")) if ((e.localName === "video" && e.readyState > 1) || (e.localName === "img" && e.naturalWidth > 0) || (e.shadowRoot && this._airs(e.shadowRoot))) return true; return false; }
     async _filmCam(v) {
       const mark = (v.film = {});
       try {
