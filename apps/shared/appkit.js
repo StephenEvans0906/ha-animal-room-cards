@@ -250,7 +250,7 @@ button.k-stats { cursor: pointer; }
 .k-month .k-hbtn:disabled { opacity: .35; }
 .k-stats.k-money .k-stat { align-items: flex-start; justify-content: flex-start; min-height: 88px; padding: var(--k-sp3); text-align: left; }
 .k-stats.k-money .k-stat-l { order: -1; font-size: var(--k-fs-c); }
-.k-stats.k-money .k-stat-n { font-size: var(--k-fs-t); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; overflow-wrap: normal; }
+.k-stats.k-money .k-stat-n { font-size: var(--k-fs-t); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; overflow-wrap: normal; } .k-stats.k-money .k-stat-n.k-long { font-size: var(--k-fs-h); } .k-stats.k-money .k-stat-n.k-longer { font-size: var(--k-fs-b); }
 .k-stat-s { display: block; max-width: 100%; font: 400 var(--k-fs-s)/1.3 var(--k-font-body); color: var(--k-muted); overflow-wrap: anywhere; }
 .k-btns { display: flex; flex-wrap: wrap; gap: var(--k-sp3); margin: 0 0 var(--k-sp2); } .k-btns > .k-btn { flex: 1 1 0; min-width: max-content; padding: 0 var(--k-sp3); } /* (at big text the two go one under the other) */
 .k-more, button.k-more { display: block; min-height: var(--k-tap); margin: var(--k-sp2) auto 0; padding: 0 var(--k-sp4); border: 0; background: none; color: var(--k-accent); font: 600 var(--k-fs-b)/1 var(--k-font-body); box-shadow: none; cursor: pointer; }
@@ -513,6 +513,10 @@ details.k-fsect > summary:focus-visible { outline: 2px solid var(--k-accent); ou
   const ymAdd = (ym, n) => { const [y, m] = ym.split("-").map(Number), d = new Date(y, m - 1 + n, 1); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`; };
   const usd = (v) => { const a = Math.abs(+v || 0), c = Math.round(a * 100) % 100 !== 0; return `$${a.toLocaleString("en-US", { minimumFractionDigits: c ? 2 : 0, maximumFractionDigits: 2 })}`; };
   const signed = (v) => `${v > 0 ? "+" : v < 0 ? "−" : ""}${usd(v)}`;
+  // the Money tiles: whole dollars, so "$729.60" and "−$39.60" fit a third of a phone (the rows keep the cents), and a
+  // long one ("$12,345") a size smaller instead of cut off with "…"
+  const tileUsd = (v) => usd(Math.round(+v || 0)), tileSigned = (v) => { const r = Math.round(+v || 0); return `${r > 0 ? "+" : r < 0 ? "−" : ""}${usd(r)}`; };
+  const tileFit = (s) => (String(s).length > 7 ? " k-long k-longer" : String(s).length > 5 ? " k-long" : "");
   function sums(entries, ym) {
     // (R11: a trade (trade: true) is counted as a Trade, not a Sale; a sale's fee (fee: true) isn't a Purchase, as See All Money)
     const o = { in: 0, spent: 0, nIn: 0, nOut: 0, nTr: 0, nFee: 0 };
@@ -542,12 +546,12 @@ details.k-fsect > summary:focus-visible { outline: 2px solid var(--k-accent); ou
     const both = (x, y) => [x, y].filter(Boolean).join(" · ");
     const inN = both(c.nIn ? q(c.nIn, "Sale", "Sales") : "", c.nTr ? q(c.nTr, "Trade", "Trades") : ""), outN = both(c.nOut ? q(c.nOut, "Purchase", "Purchases") : "", c.nFee ? q(c.nFee, "Fee", "Fees") : "");
     return `<div class="k-stats k-3 k-money">`
-      + `<div class="k-stat"><span class="k-stat-n${c.in ? " ok" : ""}">${usd(c.in)}</span><span class="k-stat-l">In</span><span class="k-stat-s">${vs(c, p, pYm, "in", inN || "Nothing Sold")}</span></div>`
-      + `<div class="k-stat"><span class="k-stat-n">${usd(c.spent)}</span><span class="k-stat-l">Spent</span><span class="k-stat-s">${vs(c, p, pYm, "spent", outN || "Nothing Bought")}</span></div>`
-      + `<div class="k-stat"><span class="k-stat-n${c.net > 0 ? " ok" : c.net < 0 ? " late" : ""}">${signed(c.net)}</span><span class="k-stat-l">Net</span><span class="k-stat-s">${vs(c, p, pYm, "net", "This Month")}</span></div></div>`;
+      + `<div class="k-stat"><span class="k-stat-n${c.in ? " ok" : ""}${tileFit(tileUsd(c.in))}">${tileUsd(c.in)}</span><span class="k-stat-l">In</span><span class="k-stat-s">${vs(c, p, pYm, "in", inN || "Nothing Sold")}</span></div>`
+      + `<div class="k-stat"><span class="k-stat-n${tileFit(tileUsd(c.spent))}">${tileUsd(c.spent)}</span><span class="k-stat-l">Spent</span><span class="k-stat-s">${vs(c, p, pYm, "spent", outN || "Nothing Bought")}</span></div>`
+      + `<div class="k-stat"><span class="k-stat-n${Math.round(c.net) > 0 ? " ok" : Math.round(c.net) < 0 ? " late" : ""}${tileFit(tileSigned(c.net))}">${tileSigned(c.net)}</span><span class="k-stat-l">Net</span><span class="k-stat-s">${vs(c, p, pYm, "net", "This Month")}</span></div></div>`;
   }
   // Latest: the month's newest entries as kit rows (the amount at the end, green in, red out)
-  const latestRows = (list) => list.map((e) => `<${e.attrs ? `button type="button" ${e.attrs}` : "div"} class="k-row${e.cls ? ` ${e.cls}` : ""}"><span class="k-row-av" aria-hidden="true">${e.icon || (e.in ? icon("cash", 22) : icon("receipt", 22))}</span><span class="k-row-main"><span class="k-row-t">${q(e.title)}</span>${e.sub ? `<span class="k-row-sub">${q(e.sub)}</span>` : ""}</span><span class="k-row-amt ${e.in ? "in" : "out"}">${e.trade && !(+e.amt) ? "Trade" : `${e.in ? "+" : "−"}${usd(e.amt)}`}</span></${e.attrs ? "button" : "div"}>`).join("");
+  const latestRows = (list) => list.map((e) => `<${e.attrs ? `button type="button" ${e.attrs}` : "div"} class="k-row${e.cls ? ` ${e.cls}` : ""}"><span class="k-row-av" aria-hidden="true">${e.icon || (e.in ? icon("cash", 22) : icon("receipt", 22))}</span><span class="k-row-main"><span class="k-row-t">${q(e.title)}</span>${e.sub ? `<span class="k-row-sub">${q(e.sub)}</span>` : ""}</span><span class="k-row-amt ${e.in ? "in" : "out"}">${e.trade && !(+e.amt) ? "Trade" : !(+e.amt) ? "Free" : `${e.in ? "+" : "−"}${usd(e.amt)}`}</span></${e.attrs ? "button" : "div"}>`).join("");
   // the chart: the year of the month shown, In and Spent per month; a month's pair picks it (not one still to come)
   function moneyChart(entries, ym, today) {
     const y = ym.slice(0, 4), months = Array.from({ length: 12 }, (_, i) => `${y}-${String(i + 1).padStart(2, "0")}`), S = months.map((m) => sums(entries, m));
@@ -565,7 +569,7 @@ details.k-fsect > summary:focus-visible { outline: 2px solid var(--k-accent); ou
     if (!rows.length) return `<div class="k-group k-breakdown"><div class="k-bd-row"><span>Nothing Logged In ${q(moneyLabel(ym))}</span></div></div>`;
     return `<div class="k-group k-breakdown" role="table" aria-label="Breakdown By ${q(by)}"><div class="k-bd-row k-bd-h" role="row"><span role="columnheader">${q(by)}</span><span role="columnheader">In</span><span role="columnheader">Spent</span><span role="columnheader">Net</span></div>${rows.map(([k, x]) => `<div class="k-bd-row" role="row"><span role="cell">${q(k)}</span><span role="cell" class="${x.in ? "in" : ""}">${x.in ? usd(x.in) : "—"}</span><span role="cell" class="${x.out ? "out" : ""}">${x.out ? usd(x.out) : "—"}</span><span role="cell">${signed(Math.round((x.in - x.out) * 100) / 100)}</span></div>`).join("")}</div>`;
   }
-  const money = { sums, vs, usd, signed, ymAdd, label: moneyLabel, nav: monthNav, tiles: moneyTiles, latest: latestRows, chart: moneyChart, breakdown: moneyBreakdown };
+  const money = { sums, vs, usd, signed, tileUsd, tileSigned, tileFit, ymAdd, label: moneyLabel, nav: monthNav, tiles: moneyTiles, latest: latestRows, chart: moneyChart, breakdown: moneyBreakdown };
   // the tab bar at big text (Android's font size up to 200%): when a label doesn't fit its fifth of the bar, all five shrink by
   // the same factor (--k-navk) until the widest fits (whole words, never "Mon…"; as Corkbark's fitNav did). Call it after
   // the bar is drawn and on resize.
