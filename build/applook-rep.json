@@ -1,0 +1,21 @@
+[
+  { "css": "apps/reptile/www/styles.css", "into": "CorkbarkDash.css" },
+  "cards/applook-rep-open.js",
+  "apps/reptile/www/config.js",
+  "apps/shared/appkit.js",
+  "app/www/reptilelogic.js",
+  "apps/reptile/www/rmodel.js",
+  "apps/reptile/www/rstore.js",
+  "apps/reptile/www/rbreed.js",
+  "apps/reptile/www/rbreedui.js",
+  "apps/reptile/www/rfeeders.js",
+  "cards/journal.js",
+  "app/www/sitter.js",
+  "apps/reptile/www/rsitter.js",
+  "apps/reptile/www/rlabel.js",
+  "apps/reptile/www/rshare.js",
+  "apps/reptile/www/rvet.js",
+  "apps/reptile/www/rapp.js",
+  "cards/applook-rep-close.js",
+  "cards/applook-rep.js"
+]
