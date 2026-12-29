@@ -32,7 +32,7 @@ const tilesOf = async (T, id) => {
   T = await boot(store({ from: "2026-12-22", to: "2026-12-30" }));
   assert.ok(T.R.model.away && T.R.model.away.now, "on the trip");
   rex = await tilesOf(T, "rex");
-  assert.ok(/With The Sitter/.test(T.$(".k-hero").textContent), "the hero says With The Sitter");
+  assert.ok(!T.$(".k-hero .k-hero-st"), "the hero has no status line: the Feeding tile says it (declutter, Dec 29 2026)");
   for (const l of ["Feeding", "Gear"]) { const t = rex.find((x) => x.l === l); assert.ok(t && t.v === "With The Sitter" && !/\b(late|warn|ok)\b/.test(t.c), `${l}: ${J(rex)}`); }
   fern = await tilesOf(T, "fern");
   const mist = fern.find((t) => /Mist/.test(t.l));

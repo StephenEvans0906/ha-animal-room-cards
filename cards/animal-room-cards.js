@@ -1842,7 +1842,7 @@ class FishRoomCard extends RoomCardBase {
       if (this._phSrcClose()) return true; // 📷 Add A Photo's Take Photo / Choose From Photos sheet sits over everything
       if (s.appMenu) { const m = s.appMenu; s.appMenu = null; this._render(); this._appFocus = m === "tank" ? "#tpmenu" : m === "money" ? "#moneyadd" : "#appmenu"; this._appDoFocus(); return true; }
       if (s.logSheet && s.logMk) { s.logMk = null; this._render(); this._appFocus = "#logsheett"; this._appDoFocus(); return true; } // (Back from the several-tanks form: back to the tanks)
-      if (s.logSheet) { Object.assign(s, { logSheet: false, logMulti: false, logMk: null, logQ: "" }); this._render(); this._appFocus = s.open ? "#tpfab" : "#appfab"; this._appDoFocus(); return true; }
+      if (s.logSheet) { Object.assign(s, { logSheet: false, logMulti: false, logMk: null, logQ: "" }); this._render(); this._appFocus = s.open ? "#tpfab" : "#appfab, #todayfirst"; this._appDoFocus(); return true; }
       if (s.sortSheet) { s.sortSheet = false; this._render(); this._appFocus = "#appmenu"; this._appDoFocus(); return true; }
       return false;
     }
@@ -2014,7 +2014,8 @@ class FishRoomCard extends RoomCardBase {
     const openSheet = () => { s.logSheet = true; if (s.open) s.logTank = s.open; this._render(); this._appFocus = "#logsheett"; this._appDoFocus(); };
     r.getElementById("tpfab")?.addEventListener("click", openSheet);
     r.getElementById("appfab")?.addEventListener("click", openSheet);
-    const closeSheet = () => { Object.assign(s, { logSheet: false, logMulti: false, logMk: null, logQ: "" }); this._render(); this._appFocus = s.open ? "#tpfab" : "#appfab"; this._appDoFocus(); };
+    if (!r.getElementById("appfab")) r.getElementById("todayfirst")?.addEventListener("click", openSheet); // (Today's Log Something, with no + Log there)
+    const closeSheet = () => { Object.assign(s, { logSheet: false, logMulti: false, logMk: null, logQ: "" }); this._render(); this._appFocus = s.open ? "#tpfab" : "#appfab, #todayfirst"; this._appDoFocus(); };
     r.getElementById("sheetclose")?.addEventListener("click", closeSheet);
     const sov = r.getElementById("sheetov"); if (sov) sov.addEventListener("click", (e) => { if (e.target === sov) closeSheet(); });
     r.querySelectorAll("[data-logtank]").forEach((el) => el.addEventListener("click", () => { const pt = (this._model().tanks || []).find((x) => x.uid === el.dataset.logtank); if (pt && this._isPaused(pt)) { s.logSheet = false; this._pausedInfo(pt); return; } s.logTank = el.dataset.logtank; this._render(); this._appFocus = `[data-logtank="${String(s.logTank).replace(/["\\]/g, "\\$&")}"]`; this._appDoFocus(); }));
@@ -6268,8 +6269,9 @@ class FishRoomCard extends RoomCardBase {
       else if (tab === "tanks") page = APP.tanksHtml(this, { tanks, live, welcome: body, sampleBanner, plannedHtml: plannedApp, suppliesHtml: supplies.length || shopN ? suppliesHtml : suppliesHtml.replace('<button class="primary alt small" id="supadd">➕ Supply</button>', ""), archivedHtml: this._archivedHtml(archived.map((x) => ({ key: x.uid, name: x.name }))), calc: this._calcOn(), orders: ordN, rack: live.some((x) => (x.group || "Other") === "Shrimp") });
       else if (tab === "money") page = APP.appBar("Money");
       else page = APP.todayHtml(this) + (sampleBanner ? `<div style="padding:0 16px">${sampleBanner}</div>` : "");
-      // the main button, the same on every page: + Log on Tanks and Today (a tank page has its own), + Add (Purchase / Sale) on Money
-      const fab = live.length && (tab === "tanks" || tab === "today") ? APP.xfab("appfab", "plus", "Log", "Log Something") : "";
+      // the main button: + Log on Tanks (a tank page has its own), + Add (Purchase / Sale) on Money; none on Today, which is
+      // for checking off (its rows have their own buttons) and whose last row it would cover
+      const fab = live.length && tab === "tanks" ? APP.xfab("appfab", "plus", "Log", "Log Something") : "";
       const moneyFab = tab === "money" && s.modal === "money" ? APP.xfab("moneyadd", "plus", "Add", "Add A Purchase Or Sale", "", `aria-haspopup="menu" aria-expanded="${s.appMenu === "money"}"`)
         + (s.appMenu === "money" ? APP.menu([{ proxy: "moneybuy", icon: "receipt", label: "Purchase" }, { proxy: "moneysale", icon: "dollar", label: "Sale" }]).replace('class="amenu"', 'class="amenu up"') : "") : "";
       // a small popup with nothing to type (the Siphon Pro limit, Can't Show This One) stays a dialog; every form is a page

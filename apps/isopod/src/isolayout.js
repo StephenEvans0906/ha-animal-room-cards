@@ -369,13 +369,21 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
       if (Bt) for (const b of c.live) { if ((b._d || {}).kind === "springtail") continue; const x = Bt.countOf(b); if (x.n != null) { tot += x.n; anyCount = true; } }
       const probs = counts.problem, due = dueCount(card, c) - probs; // (problems have their own box)
       const stats = K() ? K().stats([[c.live.length, c.live.length === 1 ? "Colony" : "Colonies"], [anyCount ? (tot >= 10000 ? `${(tot / 1000).toFixed(tot >= 100000 ? 0 : 1)}k` : tot.toLocaleString("en-US")) : "—", "Isopods", "ok"], [due, "Due", due ? "warn" : ""], [probs, probs === 1 ? "Problem" : "Problems", probs ? "late" : ""]], `data-tab="today" aria-label="Today: ${due} Due${probs ? `, ${probs} ${probs === 1 ? "Problem" : "Problems"}` : ""}"`) : `<div class="iso-stats"><div><b>${c.live.length}</b><span>${c.live.length === 1 ? "Colony" : "Colonies"}</span></div><div><b class="leaf">${anyCount ? (tot >= 10000 ? `${(tot / 1000).toFixed(tot >= 100000 ? 0 : 1)}k` : tot.toLocaleString("en-US")) : "—"}</b><span>Isopods</span></div><div><b class="${due ? "warn" : ""}">${due}</b><span>Due</span></div><div><b class="${probs ? "warn" : ""}">${probs}</b><span>${probs === 1 ? "Problem" : "Problems"}</span></div></div>`;
-      body = `${samplesBar()}${stats}${firstHint(c)}<div class="iso-sum">${esc(c.summary)}</div>${X() ? X().roomRowHtml(card, c) : ""}${chips}${K() ? `<div class="k-listhead"><h2 class="k-sect">Your Colonies</h2>${K().viewSwitch(s.isoView === "list" ? "list" : "cards", "Show Colonies As")}</div>${s.isoView === "list" ? kColonyList(card, shown) : `<div class="k-pcards">${(() => { const [ws, we] = weekBounds(); return shown.map((b) => kCardBin(card, b, ws, we)).join(""); })()}</div>`}` : s.isoView === "list" ? colonyList(card, shown) : `<div class="grid">${colonyTiles(card, shown)}</div>`}`;
+      body = `${samplesBar()}${stats}${firstHint(c)}${(() => { const x = homeExtra(card, c); return x ? `<div class="iso-sum">${esc(x)}</div>` : ""; })()}${X() ? X().roomRowHtml(card, c) : ""}${chips}${K() ? `<div class="k-listhead"><h2 class="k-sect">Your Colonies</h2>${K().viewSwitch(s.isoView === "list" ? "list" : "cards", "Show Colonies As")}</div>${s.isoView === "list" ? kColonyList(card, shown) : `<div class="k-pcards">${(() => { const [ws, we] = weekBounds(); return shown.map((b) => kCardBin(card, b, ws, we)).join(""); })()}</div>`}` : s.isoView === "list" ? colonyList(card, shown) : `<div class="grid">${colonyTiles(card, shown)}</div>`}`;
     }
     return bar(card, "Colonies", `<button class="ib" id="searchbtn" aria-label="Search">🔍</button>${c.live.length ? `<button class="ib" id="addbtn" aria-label="Add A Colony">🌱<span class="ibt"> Add</span></button>` : ""}<button class="ib" data-isotool="tools" aria-label="Colony Tools">⋯</button>`, true)
       + `<div class="iso-wrap">${body}${card._archivedHtml(c.archived.map((x) => ({ key: x.summary, name: x.summary })))}</div>`
       + (c.live.length && !s.open && !s.modal && !s.isoTool ? `${W.APPKIT && W.APPKIT.fabband ? W.APPKIT.fabband : ""}<button class="iso-fab k-fab" id="isofab" aria-label="Log Something">${W.APPKIT ? W.APPKIT.fab("Log") : "＋ Log"}</button>` : "");
   }
 
+  // the line under the stat boxes: only what the boxes don't already say (orders, supplies, a problem kind bins share), no
+  // "1 Of 3 Colonies Need Tending" or "⚠️ 1 Problem" (declutter, Dec 29 2026); none when there's nothing else
+  function homeExtra(card, c) {
+    try {
+      const nOrd = card._openOrders ? card._openOrders().length : 0, sup = card._supplyState ? card._supplyState() : {};
+      return [nOrd ? `📦 ${nOrd} On Order` : "", sup.low ? `${sup.low} Suppl${sup.low === 1 ? "y" : "ies"} Low` : "", sup.exp ? `${sup.exp} Suppl${sup.exp === 1 ? "y" : "ies"} Expiring` : "", card._kindLine ? card._kindLine(c.live) : ""].filter(Boolean).join(" · ");
+    } catch (e) { return ""; }
+  }
   // + Log on Today and the Log (the shared kit, as on Colonies): the band behind it and the button, which opens the Log sheet
   function logFab(card, c) { const s = st(card); return K() && c.live.length && !s.open && !s.modal && !s.isoTool ? `${K().fabband}<button class="iso-fab k-fab" id="isofab" aria-label="Log Something">${K().fab("Log")}</button>` : ""; }
   function today(card, c) {
@@ -390,13 +398,17 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
     // (with the shared kit: each kind of job is a kit heading over one card of kit rows: the colony, then its one-tap button)
     const k = !!K(), go = (attrs, label, words) => `<button class="go${k ? " k-btn pri" : ""}" ${attrs}${label ? ` aria-label="${esc(label)}"` : ""}>${words}</button>`;
     const sect = (title, rows) => (k ? kSect(title, rows) : `<div class="iso-card"><h2>${title}</h2>${rows}</div>`);
-    if (mist.length) cards.push(sect(`💧 Mist + Feed (${mist.length})`, mist.map((b) => k ? kRow(kic("drop"), esc(b.summary), "Misted + Fed Due", `data-open="${esc(b.summary)}"`, go(`data-tend="${esc(b.summary)}"`, `Misted + Fed: ${b.summary}`, "💧 Done"), "warn")
+    // (a late job says how late, short as in Siphon and Corkbark: "Protein Overdue 5d", red; due today stays "Protein Due",
+    // amber. Not around a trip, whose days don't count as late)
+    const lateBy = {}; if (!(R && (away || wb || (R.trip && R.trip())))) { try { ((card.dueSchedule(1)[0] || {}).items || []).forEach((it) => { lateBy[`${it.kind}|${it.bin}`] = it.late; }); } catch (e) { /* no lateness: "Due" */ } }
+    const dueSub = (what, word, bin) => { const n = lateBy[`${word}|${bin}`] || 0; return n > 0 ? [`${what} Overdue ${n}d`, "late"] : [`${what} Due`, "warn"]; };
+    if (mist.length) cards.push(sect(`💧 Mist + Feed (${mist.length})`, mist.map((b) => k ? kRow(kic("drop"), esc(b.summary), dueSub("Misted + Fed", "Misting", b.summary)[0], `data-open="${esc(b.summary)}"`, go(`data-tend="${esc(b.summary)}"`, `Misted + Fed: ${b.summary}`, "💧 Done"), dueSub("Misted + Fed", "Misting", b.summary)[1])
       : `<div class="iso-row"><button class="nmb" data-open="${esc(b.summary)}">${esc(b.summary)}</button><button class="go" data-tend="${esc(b.summary)}" aria-label="Misted + Fed: ${esc(b.summary)}">💧 Done</button></div>`).join("")));
     for (const k of ["protein", "calcium", "topup"]) {
       const names = due[k] || [];
       if (!names.length) continue;
       const [ic, word] = SCHED_WORD[k], ev = k === "topup" ? "Litter / Substrate Top-Up" : word;
-      cards.push(sect(`${ic} ${esc(word)} (${names.length})`, names.map((n) => k ? kRow(kic(evIcon(word)), esc(n), `${esc(word)} Due`, `data-open="${esc(n)}"`, go(`data-qlog="${esc(ev)}" data-bin="${esc(n)}"`, `${word}: ${n}`, `${ic} Done`), "warn")
+      cards.push(sect(`${ic} ${esc(word)} (${names.length})`, names.map((n) => k ? kRow(kic(evIcon(word)), esc(n), esc(dueSub(word, { protein: "Protein", calcium: "Calcium", topup: "Top-Up" }[k], n)[0]), `data-open="${esc(n)}"`, go(`data-qlog="${esc(ev)}" data-bin="${esc(n)}"`, `${word}: ${n}`, `${ic} Done`), dueSub(word, { protein: "Protein", calcium: "Calcium", topup: "Top-Up" }[k], n)[1])
         : `<div class="iso-row"><button class="nmb" data-open="${esc(n)}">${esc(n)}</button><button class="go" data-qlog="${esc(ev)}" data-bin="${esc(n)}" aria-label="${esc(word)}: ${esc(n)}">${ic} Done</button></div>`).join("")));
     }
     const probs = c.live.filter((b) => String(b._d.problem || "").trim());
@@ -425,7 +437,7 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
     // (with the shared kit: Search as on the other tabs, and Tend All keeps its words: a lone drop wouldn't say what it does)
     return bar(card, "Today", W.APPKIT ? `<button class="ib" id="searchbtn" aria-label="Search">🔍</button>${c.live.length ? `<button class="k-btn sec" id="tendall" ${st(card).tendingAll || !mist.length ? "disabled" : ""}>Tend All</button>` : ""}`
       : c.live.length ? `<button class="ib" id="tendall" ${st(card).tendingAll || !mist.length ? "disabled" : ""}>💧 Tend All</button>` : "")
-      + `<div class="iso-wrap">${samplesBar()}${body}</div>` + logFab(card, c);
+      + `<div class="iso-wrap">${samplesBar()}${body}</div>`; // (no + Log on Today: it is for checking off, and + Log covered its last row)
   }
 
   function logPage(card, c) {
@@ -815,7 +827,8 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
     });
     const foot = m.querySelector(":scope > .foot");
     if (foot) { foot.classList.add("k-dfoot"); foot.querySelectorAll(":scope > button").forEach((bt) => bt.classList.add("k-btn", "sec")); }
-    kitTiles(Kt, m, b);
+    // (each fact once: with a Count tile, the hero's line doesn't say the count again)
+    if ((kitTiles(Kt, m, b) || []).includes("Count") && x.n != null) { const hs = hEl.querySelector(".k-hero-sub"), rest = sub0 ? sub0.textContent.trim() : ""; if (hs) { if (rest) hs.textContent = rest; else hs.remove(); } }
     kitTabs(card, s, m);
     if (fo && fo !== r.activeElement && fo.isConnected && !fo.closest("[hidden]")) { try { fo.focus({ preventScroll: true }); } catch (e) { /* no focus here */ } }
   }
@@ -837,12 +850,14 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
       if (/^✅\s*/.test(val)) { val = val.replace(/^✅\s*/, ""); lv = "ok"; }
       val = val.replace(/^[\p{Extended_Pictographic}\uFE0F\s]+/u, "") || val;
       const sub = sm ? sm.textContent.trim() : k === "Count" && mancae ? `Mancae Seen ${mancae.children[1].textContent.trim()}` : "";
+      if (!sm && k === "Count" && mancae) { mancae.hidden = true; mancae.classList.add("k-intile"); g.appendChild(mancae); } // (each fact once: the Count tile says it)
       by[k].hidden = true; by[k].classList.add("k-intile"); g.appendChild(by[k]); // (to the end: the first row shown starts the group, no line above it)
       return { icon: TILE_IC[k], label: esc(k), value: esc(val), sub: esc(sub), lv };
     });
     const box = document.createElement("div"); box.innerHTML = Kt.tiles(list);
     const head = g.previousElementSibling && g.previousElementSibling.classList.contains("sect") ? g.previousElementSibling : g;
     head.before(box.firstElementChild);
+    return keys;
   }
   // the colony page's underline tabs (the kit's .k-tabs, as Siphon's and Corkbark's): the card's sections, all kept, each
   // under one tab by its heading; the tab is remembered while the colony is open (s.isoDtab), + Log opens Log

@@ -45,7 +45,8 @@ const assert = require("assert");
     R.same("detail + Log bottom", v((x) => x.fab.bottom)); R.same("detail + Log right", v((x) => x.fab.right)); R.same("detail + Log height", v((x) => x.fab.h), 0);
     R.same("detail tab bar top", v((x) => x.nav.y)); R.same("detail tab bar height", v((x) => x.nav.h));
     R.same("detail back left", v((x) => x.back.x)); R.same("detail back top", v((x) => x.back.y)); R.same("detail title left", v((x) => x.title.x)); R.same("detail title height", v((x) => x.title.h));
-    R.same("detail tabs top", v((x) => x.tabsTop)); R.same("detail tiles top", v((x) => x.tilesTop));
+    // (the tabs and tiles start where each app's quick actions end: a grid of every button, more rows for more buttons; declutter Dec 29 2026)
+    for (const x of Object.values(g)) assert.ok(x.tilesTop > x.tabsTop, "tiles under the tabs");
     R.same("detail last button right", v((x) => x.hbtn.right)); R.same("detail last button top", v((x) => x.hbtn.y));
     await R.closeAll(all);
   } finally { await b.close(); }

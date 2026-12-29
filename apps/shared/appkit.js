@@ -277,7 +277,7 @@ button.k-stats { cursor: pointer; }
 
   // ---------- the detail page (step 10): a tank / animal / colony as a full page in every app: the kit's bar (back arrow, the
   // item's name, its share and menu buttons), a hero (.k-hero: the item's own photo or its emoji in a 64px box, the name in the
-  // display font, size or species, a status line with a dot), quick actions as one scrolling row of 48px pills (.k-pills /
+  // display font, size or species, a status line with a dot), quick actions as a compact grid of equal tiles, all on screen at 360px (.k-pills /
   // .k-pill), underline page tabs (.k-tabs, where the app has tabs), 2-up status tiles (.k-tiles / .k-tile), then sections
   // as kit headings and groups, facts as key / value rows (.k-kv). A photo the app shows wide sits above the hero (.k-hero-ph).
   const DETAIL = `
@@ -296,14 +296,16 @@ button.k-stats { cursor: pointer; }
 .k-hero-main, .k-hero .k-hero-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 0; }
 .k-hero-t, .k-hero .k-hero-t, h1.k-hero-t, h2.k-hero-t { display: block; margin: 0; padding: 0; font: var(--k-display-weight, 600) var(--k-fs-t)/1.2 var(--k-font-display); color: var(--k-title); letter-spacing: 0; overflow-wrap: break-word; }
 .k-hero-t:focus { outline: none; }
+.k-hero .k-hero-t { position: absolute !important; width: 1px !important; height: 1px !important; margin: 0 !important; padding: 0 !important; overflow: hidden !important; clip-path: inset(50%) !important; white-space: nowrap !important; } /* (the bar above already shows the name: one copy on screen; a screen reader still reads Siphon's h1) */
 .k-hero-sub, .k-hero .k-hero-sub { display: block; margin: 0; font: 400 var(--k-fs-l)/1.35 var(--k-font-body); color: var(--k-muted); overflow-wrap: anywhere; }
 .k-hero-st, .k-hero .k-hero-st { display: flex; align-items: baseline; gap: 0; margin: 0; font: 600 var(--k-fs-l)/1.35 var(--k-font-body); color: var(--k-muted); overflow-wrap: anywhere; }
 .k-hero-st .k-dot { flex: none; align-self: center; }
 .k-hero-st.ok { color: var(--k-ok); } .k-hero-st.warn { color: var(--k-warn); } .k-hero-st.late { color: var(--k-late); }
-.k-pills, div.k-pills { display: flex; flex-wrap: nowrap; gap: var(--k-sp2); box-sizing: border-box; margin: var(--k-sp2) calc(-1 * var(--k-sp4)) var(--k-sp1); padding: var(--k-sp1) var(--k-sp4); overflow-x: auto; overflow-y: hidden; scrollbar-width: none; background: none; border: 0; }
-.k-pills::-webkit-scrollbar { display: none; }
-.k-pill, button.k-pill, .k-pills > button { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: var(--k-sp2); box-sizing: border-box; width: auto; min-width: var(--k-tap); min-height: var(--k-tap); height: auto; margin: 0;
-  padding: 0 var(--k-sp4); border: 1px solid var(--k-line); border-radius: var(--k-r3); background: transparent; color: var(--k-ink); font: 600 var(--k-fs-l)/1.2 var(--k-font-body); text-align: center; white-space: nowrap;
+/* quick actions: a compact grid of equal tiles (icon over the word), every one on screen at 360px (no sideways scroll hiding
+   any; 5 across at 360 and 412, more on a wide screen; with the phone's big text kitify widens them: --k-pillmin) */
+.k-pills, div.k-pills.k-pills { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--k-pillmin, 58px), 1fr)); gap: var(--k-sp2); box-sizing: border-box; margin: var(--k-sp2) 0 var(--k-sp1); padding: var(--k-sp1) 0; overflow: visible; background: none; border: 0; }
+.k-pill, button.k-pill, .k-pills > button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--k-sp1); box-sizing: border-box; width: auto; min-width: 0; min-height: 64px; height: auto; margin: 0;
+  padding: var(--k-sp2) 2px; border: 1px solid var(--k-line); border-radius: var(--k-r2); background: transparent; color: var(--k-ink); font: 600 var(--k-fs-c)/1.2 var(--k-font-body); text-align: center; white-space: normal; overflow-wrap: normal; word-break: normal;
   box-shadow: none; cursor: pointer; filter: none; }
 .k-pill.on, .k-pills > button.on, .k-pill[aria-pressed="true"] { background: var(--k-accent-soft); border-color: var(--k-accent); }
 .k-pill:disabled { opacity: .5; }
@@ -627,6 +629,9 @@ details.k-fsect > summary:focus-visible { outline: 2px solid var(--k-accent); ou
     const each = (sel, fn) => root.querySelectorAll(sel).forEach((e) => { try { fn(e); } catch (x) { /* one odd element never stops the rest */ } });
     each(".sheet:not(.k-sheet):not(.k-full), .au_box, .phsrcsh", (d) => { if (!has(d)) { d.classList.add("k-sheet"); n++; } });
     each('[role="dialog"]:not([class])', (d) => { d.classList.add("k-full"); n++; });
+    // the quick actions' grid: each tile at least 4.4 times its text size (58px at the usual 13px), so a word never clips
+    // with the phone's big text (text zoom doesn't grow em lengths, so it's measured)
+    each(".k-pills", (g) => { const b = g.querySelector("button"); if (!b) return; const px = parseFloat(getComputedStyle(b).fontSize) || 13, v = `${Math.max(58, Math.round(px * 4.4))}px`; if (g.style.getPropertyValue("--k-pillmin") !== v) g.style.setProperty("--k-pillmin", v); });
     // an untitled page or sheet title (an h1 the app drew): the kit's sheet title; other headings: the kit's section heading
     each("h1:not([class])", (h) => { if (!h.closest(".k-bar, .k-hero, .k-empty, .k-sheet-head, button")) { h.classList.add("k-sheet-title"); n++; } });
     each("h2:not([class]), h3:not([class]), [role=heading]:not([class])", (h) => { if (!h.closest("summary, button, .k-hero, .k-empty, .k-sheet-head, .k-bar, .k-tile")) { h.classList.add("k-sect"); n++; } });

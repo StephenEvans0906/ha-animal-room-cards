@@ -64,7 +64,7 @@ const lg = (o) => ({ uid: "l" + Math.random(), summary: "x", description: JSON.s
   assert.ok(/Noodle Started On Dec 12: Pick That Day Or Later/.test($("#sherr").textContent), $("#sherr").textContent);
   fill("b_end", "2026-12-24"); await click('[data-act="save"]');
   assert.strictEqual(toast(), "✅ Brumation Ended For Noodle: Feeding Reminders Are Back On");
-  assert.ok(/Next Feed Dec 31/.test($("main").textContent), "first feed a week after the end");
+  assert.ok(/Next Feed Dec 31/.test(R.model.byId[R.ui.animal].statusText) && /Feeding\s*In 7d/.test($("main").textContent), "first feed a week after the end (the Feeding tile says it; declutter: no hero status line)");
   await click("#toastact"); assert.ok(/Brumating Since Dec 12/.test($("main").textContent), "Undo: brumating again");
   await click('[data-act="brumend"]'); $(".b_also").checked = true; await click('[data-act="save"]');
   assert.strictEqual(toast(), "✅ Brumation Ended For Noodle And Pickle: Feeding Reminders Are Back On");

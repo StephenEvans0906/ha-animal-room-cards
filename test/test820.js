@@ -32,7 +32,7 @@ rig("test820", { width: 370, height: 860 }, async (open) => {
   await h.page.click("#nav_money"); await h.until(() => !!document.querySelector("fish-room-card").shadowRoot.querySelector("#ov.apptab .modal"), null, "Money");
   const mo = await h.box("#ov.apptab > .modal");
   assert.ok(mo.w <= 881, `800x1280: Money at most 880 wide (${mo.w})`);
-  await h.page.click("#nav_today"); await h.wait(300);
+  await h.page.click("#nav_tanks"); await h.wait(300); // (+ Log from Tanks: Today has none, declutter Dec 29 2026)
   await h.R("#appfab").click(); await h.until(() => !!document.querySelector("fish-room-card").shadowRoot.querySelector("#sheetov .modal"), null, "sheet");
   const sh = await h.box("#sheetov .modal");
   assert.ok(sh.w <= 561 && sh.b < v.height - 20 && sh.y > 20 && Math.abs((sh.x + sh.r) / 2 - v.width / 2) < 2, `800x1280: the Log sheet is a centered dialog (${JSON.stringify(sh)})`);

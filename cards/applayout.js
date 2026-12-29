@@ -468,7 +468,8 @@ label.chk input[type=checkbox] { width: 22px; height: 22px; margin: 0; accent-co
 .tpage > .k-hero, .tpage > .k-hero-ph { margin-left: var(--k-sp4); margin-right: var(--k-sp4); }
 .tpage > .phthumb.k-hero-ph { width: auto; margin-bottom: var(--k-sp3); } .tpage > .phthumb.k-hero-ph img.phfg { max-height: none; }
 .tpage > .tpbar + .k-hero, .tpage > .tpbar + .k-hero-ph, .tpage > .tpbar + .k-hero-ph:empty + .k-hero { margin-top: var(--k-sp3); }
-.tpage > .k-pills, .tpage > .k-tabs { margin-left: 0; margin-right: 0; }
+.tpage > .k-tabs { margin-left: 0; margin-right: 0; }
+.tpage > div.k-pills.k-pills { margin-left: var(--k-sp4); margin-right: var(--k-sp4); } /* (the quick actions' grid: in the gutter, as the hero) */
 .tpage > .k-tabs ~ .tpanel { padding-top: 0; } /* (the tabs' own 12px gap above the tiles, as Corkbark's and Leaflitter's) */
 .tpanel .quick { display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 8px; margin: var(--sp3) -16px 0; padding: 0 16px 2px; scrollbar-width: none; }
 .tpanel .quick .qb { flex: none; white-space: nowrap; width: auto; }
@@ -876,6 +877,10 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
     (Array.isArray(t.plants2) ? t.plants2 : []).forEach((x) => { if (x && x.id != null) g.push({ key: P.plantKey(t.id, x.id), label: String(x.name || "Plant"), sub: t.name }); });
     return `<div class="ptl" data-ptl="${esc(JSON.stringify(g))}" data-ptl-name="${esc(t.name)}" data-ptl-sub="${esc(sub)}" data-ptl-brand="Siphon"></div>`;
   }
+  // the tank page's Status rows with the kit: what a status tile above already says isn't said again (Last Water Change,
+  // Last Fed and Last Tested each have a tile; Last Top Off (its inches), Last Filter Clean, Started and the rest stay)
+  const TILE_ROW = { "Water Change": "Last Water Change", Feeding: "Last Fed", "Last Test": "Last Tested" };
+  const statusLeft = (html, cards) => cards.reduce((h, c) => (TILE_ROW[c.label] ? h.replace(new RegExp(`<div class="kv"><span>${TILE_ROW[c.label]}</span>[\\s\\S]*?</div>\\s*`), "") : h), String(html || ""));
   function tankPage(card, t, p) {
     // (Photos: the Photo Timeline, cards/phototimeline.js, where the app loaded it)
     const ptlOn = !!(W.ARC.photoTL && PH(card) && PH(card).available() && t.id);
@@ -894,8 +899,8 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
     const quickK = qBtns ? `<div class="quick k-pills" role="group" aria-label="Log Something">${qBtns.replace(/class="qb\b/g, 'class="qb k-pill')}</div>` : "";
     const photosOn = PH(card) && PH(card).available();
     const addPh = photosOn && !t.archived ? `<div class="addphoto" data-noph="1">${card._phBtn(PH(card).tankKey(t.id), t.name, `${ic("camera", 20)}Add Photo`)}</div>` : "";
-    const overview = `${p.alerts.map((x) => `<div class="banner">${ic("warn", 20)}<span>${esc(x)}</span></div>`).join("")}${nexts}${K ? qRest : p.quickHtml}${p.ordHtml}${p.doseHist}${p.gearBlock}
-      ${card._sect("Status")}<div class="lcard">${p.statusHtml}</div>
+    const overview = `${p.alerts.filter((x) => !(K && cards.some((c) => c.value === x))).map((x) => `<div class="banner">${ic("warn", 20)}<span>${esc(x)}</span></div>`).join("")}${nexts}${K ? qRest : p.quickHtml}${p.ordHtml}${p.doseHist}${p.gearBlock}
+      ${card._sect("Status")}<div class="lcard">${K ? statusLeft(p.statusHtml, cards) : p.statusHtml}</div>
       ${card._sect("Tank Details")}${p.info ? `<div class="lcard">${p.info}</div>` : `<div class="lcard tdnone"><span class="muted">No details yet.</span><button type="button" class="link small" id="tdadd">Add Details</button></div>`}${addPh}
       ${card._isPaused(t) ? "" : `<div class="tpacts"><button class="primary alt" id="editbtn">${ic("edit", 20)}Edit Tank</button>${!t.archived ? `<button class="primary alt" id="movebtn">${ic("move", 20)}Move Livestock</button>` : ""}</div>`}`;
     // (the Graph opens on the Water tab, unless it was closed by hand on this tank)
@@ -923,7 +928,7 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
       ${K ? `<div class="tpbar k-bar"><button class="ib k-hbtn" id="close" aria-label="Back">${ic("back")}</button><span class="tpname k-title" aria-hidden="true">${esc(t.name)}</span>${(card._shareOn() && !t.archived ? ib("sharebtn", "share", "Share Tank") : "").replace('class="ib"', 'class="ib k-hbtn"')}${ib("tpmenu", "vmore", "More Options", `aria-haspopup="menu" aria-expanded="${s.appMenu === "tank"}"`).replace('class="ib"', 'class="ib k-hbtn"')}</div>`
         : `<div class="tpbar"><button class="ib" id="close" aria-label="Back">${ic("back")}</button><span class="tpname" aria-hidden="true">${esc(t.name)}</span>${card._shareOn() && !t.archived ? ib("sharebtn", "share", "Share Tank") : ""}${ib("tpmenu", "vmore", "More Options", `aria-haspopup="menu" aria-expanded="${s.appMenu === "tank"}"`)}</div>`}
       ${photosOn ? `<span class="phthumb phbanner phhero phfill${K ? " k-hero-ph" : ""}" data-thumb="${esc(PH(card).tankKey(t.id))}" data-label="${esc(t.name)}"></span>` : ""}
-      ${K ? `<div class="tph k-hero"><span class="k-hero-av" aria-hidden="true">${GROUP_EMOJI[t.group] || GROUP_EMOJI.Other}</span><div class="k-hero-main"><h1 class="mtitle k-hero-t" id="mtitle" tabindex="-1">${esc(t.name)}</h1>${meta ? `<div class="m k-hero-sub">${esc(meta)}</div>` : ""}${facts.status ? `<div class="msub due lv-${facts.level} k-hero-st${facts.level === "late" ? " late" : facts.level === "due" ? " warn" : facts.level === "muted" ? "" : " ok"}"><i class="k-dot${facts.level === "late" ? " late" : facts.level === "due" ? " warn" : facts.level === "muted" ? "" : " ok"}"></i>${esc(facts.status)}</div>` : ""}</div></div>${quickK}`
+      ${K ? `<div class="tph k-hero"><span class="k-hero-av" aria-hidden="true">${GROUP_EMOJI[t.group] || GROUP_EMOJI.Other}</span><div class="k-hero-main"><h1 class="mtitle k-hero-t" id="mtitle" tabindex="-1">${esc(t.name)}</h1>${meta ? `<div class="m k-hero-sub">${esc(meta)}</div>` : ""}${facts.status && !cards.length ? `<div class="msub due lv-${facts.level} k-hero-st${facts.level === "late" ? " late" : facts.level === "due" ? " warn" : facts.level === "muted" ? "" : " ok"}"><i class="k-dot${facts.level === "late" ? " late" : facts.level === "due" ? " warn" : facts.level === "muted" ? "" : " ok"}"></i>${esc(facts.status)}</div>` : ""}</div></div>${quickK}`
         : `<div class="tph"><h1 class="mtitle" id="mtitle" tabindex="-1">${esc(t.name)}</h1>${meta ? `<div class="m">${esc(meta)}</div>` : ""}${facts.status ? `<div class="msub due lv-${facts.level}"><i></i>${esc(facts.status)}</div>` : ""}</div>`}
       <div class="ttabs${K ? " k-tabs" : ""}" role="tablist" aria-label="Tank Sections">${TABS.map(([k, n]) => `<button class="ttab" role="tab" id="tt-${k}" data-ttab="${k}" aria-selected="${k === tab}" aria-controls="tp-${k}" tabindex="${k === tab ? 0 : -1}">${n}</button>`).join("")}</div>
       ${panel("overview", overview)}${panel("water", water)}${panel("livestock", `${p.lsBlock}${W.ARC.BREED ? W.ARC.BREED.tankBlock(card, t) : ""}${p.mapHtml}`)}${ptlOn ? panel("photos", ptlHost(card, t)) : ""}${panel("log", `${card._sect("Log Something")}${p.logFormHtml}${card._sect("Recent")}${p.recentHtml}`)}
