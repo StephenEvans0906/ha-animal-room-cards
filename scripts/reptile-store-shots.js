@@ -43,7 +43,8 @@ const SHOTS = [
 function seed() {
   const L = window.ReptileLogic, db = window.__reptile.db, NOWMS = Date.now();
   let t = NOWMS - 400 * 864e5;
-  const d = (n) => { const x = new Date(NOWMS - n * 864e5); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, "0")}-${String(x.getDate()).padStart(2, "0")}`; };
+  // Arizona's date (UTC-7, no daylight saving), as the logic checks it: the machine's own date is a day ahead from 5 PM in Arizona on a UTC runner
+  const d = (n) => { const x = new Date(NOWMS - n * 864e5 - 7 * 36e5); return `${x.getUTCFullYear()}-${String(x.getUTCMonth() + 1).padStart(2, "0")}-${String(x.getUTCDate()).padStart(2, "0")}`; };
   // (each animal is added on its acquired day, noon in Arizona: the logic refuses an Acquired date after the day it is added on)
   const add = (name, ch) => { const p = L.update(db.forLogic(), { animal: name, add: true, changes: ch }, new Date(ch.acquired + "T12:00:00-07:00").getTime() + (++t % 1000)); if (!p.result.ok) throw new Error("seed: " + name + " " + p.result.error); db.apply(p); };
   const lg = (x, ago) => {
