@@ -815,6 +815,33 @@ const define = (Base) => {
     _renderSheet() { super._renderSheet(); this._dialText(); }
   }
   if (!customElements.get("wall-home-card")) customElements.define("wall-home-card", WallCard);
+  // Shows the first card of another dashboard, so a login can open to it without a second copy of its settings.
+  // { from: "dashboard-path", hide_menu: true }: hide_menu puts the side menu away once per page load (the button at the top still opens it)
+  class WallFrame extends HTMLElement {
+    setConfig(c) { if (!c || !c.from) throw new Error("wall-frame-card: from is needed"); this._c = c; this.style.display = "block"; }
+    set hass(h) {
+      this._h = h;
+      if (this._c.hide_menu && !this._hid) { this._hid = true; this._menu = h.dockedSidebar !== undefined && h.dockedSidebar !== "always_hidden"; this._put(); }
+      if (this._card) this._card.hass = h; else this._load();
+    }
+    connectedCallback() { this._put(); if (this._h && !this._card) this._load(); }
+    disconnectedCallback() { clearTimeout(this._t); this._t = null; }
+    _put() { if (this._menu && this.isConnected) { this._menu = false; this.dispatchEvent(new CustomEvent("hass-dock-sidebar", { detail: { dock: "always_hidden" }, bubbles: true, composed: true })); } }
+    async _load() {
+      if (this._busy || this._t) return;
+      this._busy = true;
+      try {
+        const cfg = await this._h.callWS({ type: "lovelace/config", url_path: this._c.from }), card = cfg.views[0].cards[0], el = document.createElement(String(card.type).replace(/^custom:/, ""));
+        el.setConfig(card); el.hass = this._h;
+        this.replaceChildren(el); this._card = el;
+      } catch (e) {
+        this.innerHTML = `<div role="status" style="padding:40px;text-align:center;font-size:18px">Couldn't Load This Page · Trying Again</div>`;
+        if (this.isConnected) this._t = setTimeout(() => { this._t = null; this._load(); }, 10000);
+      } finally { this._busy = false; }
+    }
+    getCardSize() { return 12; }
+  }
+  if (!customElements.get("wall-frame-card")) customElements.define("wall-frame-card", WallFrame);
   if (!customElements.get("scene-home-card")) customElements.define("scene-home-card", SceneCard);
   if (!customElements.get("truck-xray-card")) customElements.define("truck-xray-card", class extends SceneCard {});
 };
