@@ -43,6 +43,16 @@ async function card(pg, data, config) {
   const data = await R.fixtures(NOW);
   const nLog = data["todo.reptile_log"].length;
 
+  // ---- 0. Home Assistant makes and fills the card before the add-on (1.3 MB) has loaded: the add-on takes it over at once ----
+  {
+    const pl = page({ addon: false });
+    const { c: c0 } = await card(pl, data, { layout: "app", app_base: BASE });
+    assert.ok(!c0.querySelector("iframe[data-corkbark]"), "before the add-on: the card as it is");
+    pl.w.eval(LOOK); await sleep(600);
+    assert.ok(c0.querySelector("iframe[data-corkbark]"), "a card filled before the add-on loaded is taken over without waiting for its next update");
+    pl.dom.window.close();
+  }
+
   // ---- 1. the screens, from Home Assistant's lists ----
   const pg = page({ twice: true });
   assert.ok(pg.w.CorkbarkDash && typeof pg.w.CorkbarkDash.source === "function" && pg.w.CorkbarkDash.css.length > 1000, "the add-on and Corkbark's styles are in the bundle");

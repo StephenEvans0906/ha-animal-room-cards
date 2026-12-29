@@ -316,6 +316,17 @@
     Pr.connectedCallback = function () { if (CB.isApp(this)) { if (this.__corkbark) this.__corkbark.connected(); return; } return cc && cc.call(this); };
     Pr.disconnectedCallback = function () { if (CB.isApp(this)) { if (this.__corkbark) this.__corkbark.disconnected(); return; } return dc && dc.call(this); };
     Pr._render = function () { if (CB.isApp(this)) return; return rr && rr.apply(this, arguments); };
+    // a card Home Assistant made and filled before this add-on arrived (it loads after the main bundle, and the dashboard
+    // doesn't wait for it): take it over now rather than at its next update, which may be a long time coming
+    takeOverLate(Card);
+  };
+  const takeOverLate = (Card) => {
+    const found = [], q = [W.document]; let seen = 0;
+    while (q.length && seen < 20000) {
+      const r = q.shift();
+      for (const e of r.querySelectorAll ? r.querySelectorAll("*") : []) { seen++; if (e instanceof Card) found.push(e); if (e.shadowRoot) q.push(e.shadowRoot); }
+    }
+    for (const c of found) if (CB.isApp(c) && !c.__corkbark && (c._hass || c.hass)) { try { c.hass = c._hass || c.hass; } catch (e) { /* next */ } }
   };
   if (W.customElements) {
     const C = W.customElements.get("reptile-room-card");

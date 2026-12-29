@@ -40,7 +40,8 @@ ha-card.app { min-height: calc(100vh - var(--alk-t, 0px)); }
 .amenu { top: calc(var(--alk-t, 0px) + 56px) !important; right: calc(var(--alk-r, 0px) + 8px) !important; max-width: calc(100% - 16px); }
 .amenu.up { top: auto !important; }
 .xfab, .k-fab, button.k-fab, .fab { right: calc(var(--alk-r, 0px) + 16px) !important; bottom: calc(var(--navh) + var(--ib) + 16px + var(--toastlift, 0px)) !important; }
-.k-fabband { left: var(--alk-l, 0px) !important; right: var(--alk-r, 0px) !important; bottom: calc(var(--navh) + var(--ib)) !important; }
+/* no solid strip behind + Log on the dashboard (it hid a row until you scrolled; Corkbark and Leaflitter float theirs too) */
+.k-fabband { display: none !important; }
 .onbceleb, .coachbub { left: calc(var(--alk-l, 0px) + 12px) !important; right: calc(var(--alk-r, 0px) + 12px) !important; }
 @media (min-width: 840px) and (min-height: 500px) {
   /* a wide screen keeps the bottom bar (the app's rail is the app's own shell): + Log stays above it */
