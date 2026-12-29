@@ -109,3 +109,8 @@ Free tier: 5 active animals. No other discounts or products: the app ignores any
 - Keep 12 or more opted in for 14 straight days (aim for 15 to 20), then **Apply for production** (Siphon's answers:
   `docs/launch/testers.md` section 7). Production: United States only; upload a **new** bundle with Pro for everyone
   **off** (never promote the closed-test bundle).
+
+## AI-Made Images (Store Listing Question)
+
+**Yes** for the icon and the feature graphic: they were designed with an AI assistant as vector drawings (code). **No** for the
+screenshots: real app screens with sample data. (Stephen, 2026-12-28.)
