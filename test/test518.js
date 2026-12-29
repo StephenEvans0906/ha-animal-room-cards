@@ -2,7 +2,7 @@
 // is never cropped. On the Tanks cards and the tank page every photo is drawn with object-fit: contain at its own shape
 // (the box it sits in has the photo's own aspect, or the photo is letterboxed inside it), the blurred copy behind it is
 // stretched (fill), never cropped, and nothing in the app shows a photo with object-fit: cover or background-size: cover.
-// And one main button on every page (+ Log; on Money it still offers Purchase or Sale), bottom right, never over a check circle, a quick button
+// And one main button on every page but Today (+ Log; on Money it still offers Purchase or Sale), bottom right, never over a check circle, a quick button
 // or the last card; it shrinks to its icon while scrolling down.
 const assert = require("assert");
 let S, chromium;
@@ -49,7 +49,7 @@ try { ({ chromium } = require("playwright")); S = require("../scripts/store-shot
     u = await under("tank page", "#ov"); assert.deepStrictEqual(u.bad, []); assert.ok(/^Log Something For /.test(u.label), "tank page: + Log for this tank");
     await h.R("#close").click(); await h.wait(300);
     await h.page.click("#nav_today"); await h.wait(400);
-    u = await under("Today"); assert.deepStrictEqual(u.bad, []); assert.strictEqual(u.word, "Log");
+    u = await under("Today"); assert.deepStrictEqual(u.bad, ["Today: no main button"], "Today: no + Log (it is for checking off; declutter, Dec 29 2026)");
     await h.page.click("#nav_money"); await h.wait(500);
     u = await under("Money", "#ov"); assert.deepStrictEqual(u.bad, []); assert.strictEqual(u.word, "Log"); // (with the shared kit Money's button says + Log too)
     assert.strictEqual(await h.page.evaluate(() => [...document.querySelector("fish-room-card").shadowRoot.querySelectorAll("#moneybuy, #moneysale")].filter((e) => e.getClientRects().length).length), 0, "Money: no Purchase / Sale pills in its top bar");

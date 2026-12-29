@@ -8,7 +8,8 @@ const path = require("path");
 const { boot, tick, J } = require("./problems-rig.js");
 const javaDir = path.join(__dirname, "../app/android/app/src/main/java/io/github/stephenevans0906/fishroom");
 (async () => {
-  const crash = { t: Date.UTC(2026, 11, 22, 18, 30), type: "java.lang.NullPointerException", msg: "Attempt to invoke virtual method", stack: "at io.github.stephenevans0906.fishroom.SiphonWidget.onUpdate(SiphonWidget.java:55)\n", thread: "main", version: "1.0.410" };
+  const crash = { t: Math.floor(Date.now() / 60000) * 60000 - 3 * 3600000, // (a few hours ago: the review prompt counts the last week's crashes; a fixed date aged out)
+    type: "java.lang.NullPointerException", msg: "Attempt to invoke virtual method", stack: "at io.github.stephenevans0906.fishroom.SiphonWidget.onUpdate(SiphonWidget.java:55)\n", thread: "main", version: "1.0.410" };
   // 1. with the plugin
   const a = await boot({ crash });
   await tick(2800); // (offered once the start-up messages had their turn)

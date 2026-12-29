@@ -108,8 +108,8 @@ const read = (f) => fs.readFileSync(path.join(__dirname, "..", f), "utf8");
   assert.ok(R("#sharebtn")); { await h.tap("#sharebtn"); check("Share Tank", R("#ov")); heads(R("#ov"), "Share Tank"); await h.tap("#close"); }
   await h.tap("#close");
 
-  // the main Log button: focus in and back
-  await h.tap($("nav_today"));
+  // the main Log button: focus in and back (on Tanks: Today has none, declutter Dec 29 2026)
+  await h.tap($("nav_tanks"));
   R("#appfab").focus(); await h.tap("#appfab");
   assert.strictEqual(r().activeElement && r().activeElement.id, "logsheett");
   await h.tap("#sheetclose");
