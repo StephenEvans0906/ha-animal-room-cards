@@ -150,6 +150,31 @@ h2 { font-size:20px; font-weight:700; letter-spacing:0; text-transform:none; col
 [data-act], .dock button, .so, .sheet button { transition:opacity .12s; } [data-act]:active, .dock button:active, .so:active, .sheet button:active { opacity:.55; }
 `;
 
+const WEATHER = { "clear-night": "mdi:weather-night", cloudy: "mdi:weather-cloudy", fog: "mdi:weather-fog", hail: "mdi:weather-hail", lightning: "mdi:weather-lightning", "lightning-rainy": "mdi:weather-lightning-rainy", partlycloudy: "mdi:weather-partly-cloudy", pouring: "mdi:weather-pouring", rainy: "mdi:weather-rainy", snowy: "mdi:weather-snowy", "snowy-rainy": "mdi:weather-snowy-rainy", sunny: "mdi:weather-sunny", windy: "mdi:weather-windy", "windy-variant": "mdi:weather-windy-variant" };
+// The wall page (wall-home-card), on top of the ember look
+const WALL = `
+:host { display:flex; flex-direction:column; gap:20px; padding:20px; user-select:none; -webkit-user-select:none; touch-action:manipulation; } .modal-root, .pops { position:absolute; }
+:host([data-look=ember]) .stage .hero { padding:0; max-width:none; display:flex; flex-direction:row; justify-content:space-between; align-items:flex-end; gap:16px; font-size:18px; font-weight:600; color:var(--muted); }
+.clk { font:400 84px/.95 var(--hf); letter-spacing:-.03em; color:var(--text); min-height:80px; font-variant-numeric:lining-nums tabular-nums; } .when1 > :last-child { margin-top:8px; color:var(--text); }
+.sky { text-align:right; cursor:pointer; } .sky > :first-child { display:flex; align-items:center; justify-content:flex-end; gap:10px; margin-bottom:8px; } .sky b { font:400 48px/1 var(--hf); color:var(--text); } .sky ha-icon { --mdc-icon-size:40px; color:var(--on); }
+.spot { display:flex; flex-direction:column; gap:14px; min-width:0; min-height:0; } .box { flex:1; min-height:0; display:grid; }
+.tabs { flex:none; display:grid; grid-auto-flow:column; grid-auto-columns:1fr; gap:6px; padding:6px; border-radius:18px; background:var(--surface); } .tab { min-height:52px; display:flex; align-items:center; justify-content:center; gap:10px; border-radius:13px; font-size:18px; font-weight:700; color:var(--muted); cursor:pointer; } .tab[aria-pressed=true] { background:var(--in); color:var(--acc); }
+.lts { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); grid-auto-rows:minmax(104px,1fr); gap:12px; }
+.lt { display:flex; flex-direction:column; justify-content:space-between; gap:8px; padding:18px; border-radius:20px; background:var(--surface); font-size:19px; font-weight:700; line-height:1.2; cursor:pointer; transition:background .25s,color .25s,opacity .12s; } .lt ha-icon { --mdc-icon-size:32px; color:var(--muted); } .lt small { display:block; margin-top:4px; font-size:16px; font-weight:600; color:var(--muted); }
+.lt.lit { background:linear-gradient(160deg,var(--c),color-mix(in srgb,var(--c) 78%,#7a4a1c)); color:var(--ci); } .lt.lit :is(ha-icon,small) { color:inherit; } .lt.gone { color:var(--muted); } .lt.gone ha-icon { color:var(--warn); }
+.vac { display:flex; flex-direction:column; gap:12px; min-height:0; } .vac .sl { font-size:17px; font-weight:600; } .vac .pl { flex:1; min-height:320px; height:auto; } .vb { display:grid; grid-auto-flow:column; grid-auto-columns:1fr; gap:10px; }
+.vac .so { flex:none; min-height:56px; display:flex; align-items:center; justify-content:center; gap:8px; border-radius:16px; background:var(--surface); font-size:17px; font-weight:700; cursor:pointer; } .vac .so.on { background:var(--acc); color:var(--bg); }
+.dial { display:flex; align-items:center; gap:16px; padding-top:18px; border-top:1px solid var(--line); } .in { flex:1; min-width:0; display:flex; align-items:center; gap:14px; font-size:18px; font-weight:700; cursor:pointer; } .in b { font:400 52px/1 var(--hf); color:var(--acc); } .in small { display:block; margin-top:3px; font-size:15px; font-weight:600; color:var(--muted); }
+.set { flex:none; display:flex; align-items:center; gap:4px; } .set b { min-width:58px; text-align:center; font-size:24px; font-weight:700; } .set b.wait { color:var(--acc); } .stp { width:56px; height:56px; border-radius:50%; background:var(--in); display:grid; place-items:center; font-size:28px; font-weight:600; cursor:pointer; }
+.gb { display:flex; align-items:center; gap:12px; min-height:56px; padding:0 14px; border-radius:16px; background:var(--surface); font-size:17px; font-weight:700; line-height:1.2; cursor:pointer; } .gb ha-icon { flex:none; --mdc-icon-size:28px; color:var(--acc); } .gb small { display:block; margin-top:2px; font-size:14px; font-weight:600; color:var(--muted); } .gb.on { background:var(--acc); color:var(--bg); } .gb.on :is(ha-icon,small) { color:inherit; }
+.go { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; } .go .gb { min-height:84px; }
+:host([data-look=ember]) .wrap { padding:0; margin:0; max-width:none; width:100%; } :host([data-look=ember]) .cols { columns:auto; } .lt:active { opacity:.7; }
+@media (min-width:960px) and (min-height:640px) {
+  :host { display:grid; box-sizing:border-box; min-height:0; height:calc(100dvh - var(--top,0px)); overflow:hidden; padding:24px 28px calc(24px + env(safe-area-inset-bottom)); gap:20px 36px; grid-template-columns:minmax(0,1.06fr) minmax(0,1fr); grid-template-rows:auto auto minmax(0,1fr) auto; }
+  .spot { grid-column:1; grid-row:1/-1; } .stage { grid-column:2; grid-row:1; } .dial { grid-column:2; grid-row:2; } .wrap { grid-column:2; grid-row:3; overflow:hidden auto; scrollbar-width:none; } .go { grid-column:2; grid-row:4; }
+}
+`;
+
 // Cards with their own look, restyled when an ember page holds them. Adopted sheets stay when the card redraws itself.
 const FLAT = "background:none;border:0;border-top:1px solid var(--line);border-radius:0;padding:20px 0;", HEAD = "font:500 24px/1.2 var(--hf);letter-spacing:0;text-transform:none;color:var(--text);";
 const TOKENS = ":host{background:none;min-height:0;--surface:#261d18;--surface-alt:#32271f;--surface-mini:#261d18;--hero-glow:#32271f;--track:#32271f;--line:#3f322b;--line-over:#3f322b;--text:#f3e9de;--muted:#b8a493;--mini-ico:#b8a493;--good:#a3c087;--warn:#ecb35f;--bad:#f28673;--on:#f3cf7c;--gold:#f3cf7c;--info:#9dbbd0;--font:Figtree,system-ui,sans-serif;font-family:var(--font);color:var(--text)}button:active,[role=button]:active{opacity:.6}:focus-visible{outline:3px solid #e8915f;outline-offset:2px}";
@@ -249,7 +274,7 @@ const define = (Base) => {
       // Right after a send the button rests, so a double tap can't start the whole house
       if (this._planRest) return `${svg}<div class="so">Sent</div>`;
       const names = rooms.filter(on).map((r) => r.clean), tap = names.length ? { action: "perform", service: p.service, data: { room: names.join(", ") }, toast: `${names.length > 2 ? `${names.length} Rooms` : names.join(" + ")} Sent` } : p.all.tap;
-      const send = () => { this._picked.clear(); this._planRest = setTimeout(() => { this._planRest = null; redraw(); }, 5000); this._executeTap(tap); redraw(); };
+      const send = () => { if (tap.confirm) return void this._runTap(tap); this._picked.clear(); this._planRest = setTimeout(() => { this._planRest = null; redraw(); }, 5000); this._executeTap(tap); redraw(); };
       return `${svg}<div class="so on"${this._regAction(null, null, send)}>${esc(names.length ? `Clean ${names.length > 2 ? `${names.length} Rooms` : names.join(" + ")}` : p.all.name)}</div>`;
     }
     // Up and down for a thermostat: the number moves at once, and only where it stops is sent
@@ -531,16 +556,19 @@ const define = (Base) => {
       return `${this._sectionHeader(sec)}<div class="days wd num">${row}</div>${more}`;
     }
 
+    // What a light tile shows: on, offline, its level in words and its color
+    _lamp(i) {
+      const st = i.entity ? this._st(i.entity) : null, gone = Boolean(i.entity && (!st || st.state === "unavailable"));
+      const on = i.on_t ? this._truthy(i.on_t) : Boolean(st && st.state === "on"), a = (st && st.attributes) || {}, br = Number(a.brightness);
+      const sub = i.state_t ? this._tv(i.state_t) : gone ? "Offline" : !on ? "Off" : br > 0 ? `${Math.max(1, Math.round((br / 255) * 100))}%` : "On";
+      const rgb = a.color_mode && !/color_temp|white/.test(a.color_mode) && Array.isArray(a.rgb_color) && a.rgb_color.length >= 3 ? a.rgb_color.slice(0, 3).map((n) => Math.max(0, Math.min(255, Number(n) || 0))) : null;
+      return { on, gone, sub, rgb, dark: rgb && rgb[0] * 0.299 + rgb[1] * 0.587 + rgb[2] * 0.114 < 120 };
+    }
     _renderTiles(sec) {
       if (!sec.plan) return super._renderTiles(sec);
       const rooms = (sec.items || []).filter((i) => this._isShown(i)).map((i) => {
-        const st = i.entity ? this._st(i.entity) : null, gone = i.entity && (!st || st.state === "unavailable");
-        const on = i.on_t ? this._truthy(i.on_t) : Boolean(st && st.state === "on");
-        const a = (st && st.attributes) || {}, br = Number(a.brightness);
-        const sub = i.state_t ? this._tv(i.state_t) : gone ? "Offline" : !on ? "Off" : br > 0 ? `${Math.max(1, Math.round((br / 255) * 100))}%` : "On";
-        const rgb = a.color_mode && !/color_temp|white/.test(a.color_mode) && Array.isArray(a.rgb_color) && a.rgb_color.length >= 3 ? a.rgb_color.slice(0, 3).map((n) => Math.max(0, Math.min(255, Number(n) || 0))) : null;
+        const { on, gone, sub, rgb, dark } = this._lamp(i);
         const quiet = !gone && /^(Off|On|100%)$/.test(sub); // the color already says it: the Ember look hides these words from sight only
-        const dark = rgb && rgb[0] * 0.299 + rgb[1] * 0.587 + rgb[2] * 0.114 < 120;
         const style = `grid-column:span ${Number(i.w) || 2};grid-row:span ${Number(i.h) || 1}${on ? `;--c:${rgb ? `rgb(${rgb.join(",")})` : "var(--on)"};--ci:${dark ? "#fff;--on:#0000" : "#3d2700"}` : ""}`;
         const bg = on && dark ? `;background:rgb(${rgb.join(",")})` : "";
         return `<div class="rm${on ? " lit" : ""}${gone ? " gone" : ""}" style="${style}${bg}"${this._regAction(i.tap, i.hold)}>${esc(i.name)}<small${quiet ? ` class="q"` : ""}>${gone ? `<ha-icon icon="mdi:power-plug-off-outline"></ha-icon>` : ""}${esc(sub)}</small></div>`;
@@ -587,6 +615,114 @@ const define = (Base) => {
         `</svg>${btns}${tires}</div>${chips.length ? `<div class="meta" style="justify-content:center">${chips.join("")}</div>` : ""}`;
     }
   }
+  // A page for a tablet on the wall: everything fits one screen. On the left a large spot with buttons above it that change what it holds
+  // (lights, a floor plan for the vacuum); on the right the clock, thermostat, the config's sections and a row of large buttons.
+  // wall: { modes: [{ name, icon, items: [light tiles] } or { name, icon, sheet: "a sheet with a plan" }], idle: seconds,
+  //   dial: { entity, service, limits, now_t, line_t, step_t, tap, buttons: [...] }, go: [{ name, icon, state_t, on_t, tap }], hero uses hi_t for the day's range }
+  class WallCard extends SceneCard {
+    setConfig(config) {
+      super.setConfig({ look: "ember", scene: {}, hero: {}, ...config });
+      const w = config.wall || {};
+      this._mode = 0;
+      this._entities = [...new Set([...this._entities, ...(w.modes || []).flatMap((m) => (m.items || []).map((i) => i.entity)), (w.dial || {}).entity].filter(Boolean))];
+    }
+    connectedCallback() {
+      super.connectedCallback();
+      this._clockT = this._clockT || setInterval(() => this._tock(), 2000);
+      this._fit = this._fit || (() => this._place());
+      window.addEventListener("resize", this._fit);
+    }
+    disconnectedCallback() {
+      super.disconnectedCallback();
+      clearInterval(this._clockT); this._clockT = null;
+      clearTimeout(this._idleT); this._idleT = null;
+      window.removeEventListener("resize", this._fit);
+    }
+    _initShadow() {
+      super._initShadow();
+      const s = document.createElement("style");
+      s.textContent = WALL;
+      this._sheetEl.before(s);
+      this._sheetEl.className = "pops";
+      for (const ev of ["pointerdown", "input", "keydown"]) this.shadowRoot.addEventListener(ev, () => this._awake());
+    }
+    _buildStructure() {
+      super._buildStructure();
+      if (!this._stageEl) return;
+      const was = this._parts, make = (cls) => Object.assign(document.createElement("div"), { className: cls });
+      if (was) for (const el of Object.values(was)) el.remove();
+      const p = this._parts = { spot: make("spot"), dial: make("dial"), go: make("go") };
+      this._stageEl.before(p.spot);
+      this._stageEl.after(p.dial);
+      this._pageEl.after(p.go);
+    }
+    // Nobody has touched it for a while: close what was left open and go back to the first view
+    _awake() {
+      clearTimeout(this._idleT);
+      this._idleT = setTimeout(() => {
+        this._idleT = null;
+        if (this._confirmState) this._closeConfirm();
+        if (this._sheet) this._closeSheet();
+        this._picked.clear();
+        this._mode = 0;
+        this._requestRender(true);
+      }, (Number((this._config.wall || {}).idle) || 60) * 1000);
+    }
+    _behind(off) { super._behind(off); for (const el of Object.values(this._parts || {})) el.inert = off; }
+    _place() {
+      const top = `${Math.max(0, Math.round(this.getBoundingClientRect().top + (window.scrollY || 0)))}px`;
+      if (this._top !== top) this.style.setProperty("--top", (this._top = top));
+    }
+    _tock() {
+      const el = this._heroEl && this._heroEl.querySelector(".clk"), d = new Date(Date.now()), t = `${d.getHours() % 12 || 12}:${String(d.getMinutes()).padStart(2, "0")}`;
+      if (el && el.textContent !== t) el.textContent = t;
+      if (this._day !== undefined && this._day !== d.getDate()) this._requestRender(true);
+    }
+    // Same markup as before: leave it, or a tap that is under way gets lost
+    _put(el, html) { if (el._html !== html) { el._html = html; el.innerHTML = html; } }
+    _renderHero() {
+      if (!this._heroEl || !this._parts) return;
+      const h = this._config.hero, d = new Date(Date.now()), wx = this._st(h.weather), temp = wx && wx.attributes ? Number(wx.attributes.temperature) : NaN, [ico, word] = wx ? [WEATHER[wx.state] || "mdi:weather-partly-cloudy", String(wx.state).replace("clear-night", "clear").replace("partlycloudy", "partly cloudy").replace("lightning-rainy", "thunderstorms").replace("-variant", "").replace(/[-_]/g, " ").replace(/\b\w/g, (c) => c.toUpperCase())] : [];
+      this._day = d.getDate();
+      this._put(this._heroEl, `<div class="when1"><div class="clk num"></div><div>${esc(d.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" }))}</div></div>${wx && Number.isFinite(temp) ? `<div class="sky"${this._regAction({ action: "more-info", entity: h.weather })}><div><ha-icon icon="${ico}"></ha-icon><b class="num">${Math.round(temp)}°</b></div><div>${esc(word)}${h.hi_t && this._tv(h.hi_t) ? ` · ${esc(this._tv(h.hi_t))}` : ""}</div></div>` : ""}`);
+      this._tock();
+      this._place();
+      this._drawSpot();
+      this._drawDial();
+      this._put(this._parts.go, ((this._config.wall || {}).go || []).filter((b) => this._isShown(b)).map((b) => this._big(b)).join(""));
+    }
+    _big(b) { return `<div class="gb${b.on_t && this._truthy(b.on_t) ? " on" : ""}"${this._regAction(b.tap)}><ha-icon icon="${esc(b.icon)}"></ha-icon><div>${esc(b.name)}${b.state_t && this._tv(b.state_t) ? `<small>${esc(this._tv(b.state_t))}</small>` : ""}</div></div>`; }
+    _drawSpot() {
+      const modes = (this._config.wall || {}).modes || [], m = modes[this._mode] || modes[0];
+      if (!m) return;
+      const tabs = modes.length > 1 ? `<div class="tabs">${modes.map((x) => `<div class="tab" aria-pressed="${x === m}"${this._regAction(null, null, () => { this._mode = modes.indexOf(x); this._picked.clear(); this._requestRender(true); })}><ha-icon icon="${esc(x.icon)}"></ha-icon>${esc(x.name)}</div>`).join("")}</div>` : "";
+      let body = "";
+      if (m.sheet) {
+        const c = (this._config.sheets || {})[m.sheet] || {}, items = (c.items || []).filter((i) => this._isShown(i));
+        body = `<div class="vac"><div class="sl" role="status">${esc(this._planNote || this._tv(c.line_t))}</div>${c.plan ? this._planBody(c.plan) : ""}<div class="vb">${items.map((i) => `<div class="so"${this._regAction(i.tap)}><ha-icon icon="${esc(i.icon)}"></ha-icon>${esc(i.name)}</div>`).join("")}</div></div>`;
+      } else {
+        body = `<div class="lts">${(m.items || []).filter((i) => this._isShown(i)).map((i) => {
+          const l = this._lamp(i), c = l.rgb ? `rgb(${l.rgb.join(",")})` : "var(--on)";
+          return `<div class="lt${l.on ? " lit" : ""}${l.gone ? " gone" : ""}" aria-pressed="${l.on}" style="grid-column:span ${Number(i.w) || 1}${l.on ? `;--c:${c};--ci:${l.dark ? "#fff" : "#2b1c05"}` : ""}"${this._regAction(i.tap, i.hold)}><ha-icon icon="${esc(l.gone ? "mdi:power-plug-off-outline" : i.icon || "mdi:lightbulb")}"></ha-icon><div>${esc(i.name)}<small>${esc(l.sub)}</small></div></div>`;
+        }).join("")}</div>`;
+      }
+      this._put(this._parts.spot, `${tabs}<div class="box">${body}</div>`);
+    }
+    _drawDial() {
+      const c = (this._config.wall || {}).dial;
+      if (!c) return;
+      const now = this._dialNow(c), can = now && (!c.step_t || this._truthy(c.step_t)), step = (by, sign, aria) => `<div class="stp" aria-label="${aria}"${this._regAction({ action: "dial", by, dial: c })}>${sign}</div>`;
+      this._put(this._parts.dial, `<div class="in"${this._regAction(c.tap)}><b class="num">${esc(this._tv(c.now_t))}</b><div>${esc(c.name || "Inside")}<small>${esc(this._tv(c.line_t))}</small></div></div>${can ? `<div class="set">${step(-1, "−", "Cooler")}<b class="num"></b>${step(1, "+", "Warmer")}</div>` : ""}${(c.buttons || []).filter((b) => this._isShown(b)).map((b) => this._big(b)).join("")}`);
+      this._dialText();
+    }
+    // The number moves with the finger; the buttons around it stay the same ones
+    _dialText() {
+      const c = (this._config.wall || {}).dial, el = this._parts && this._parts.dial.querySelector(".set b"), now = c && el && this._dialNow(c);
+      if (now) { el.textContent = `${now.v}°`; el.classList.toggle("wait", now.wait); }
+    }
+    _renderSheet() { super._renderSheet(); this._dialText(); }
+  }
+  if (!customElements.get("wall-home-card")) customElements.define("wall-home-card", WallCard);
   if (!customElements.get("scene-home-card")) customElements.define("scene-home-card", SceneCard);
   if (!customElements.get("truck-xray-card")) customElements.define("truck-xray-card", class extends SceneCard {});
 };
