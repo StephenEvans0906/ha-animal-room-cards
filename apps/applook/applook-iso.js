@@ -65,8 +65,6 @@
 :host .iso-bar, :host .iso-bar.k-bar { position: sticky; top: var(--al-top); left: auto; right: auto; margin: 0 -16px; z-index: 20; }
 /* the tab bar: the bottom of the card, kept at the bottom of the screen while the page scrolls */
 :host .iso-nav, :host .iso-nav.k-nav { position: sticky; bottom: 0; left: auto; right: auto; z-index: 20; }
-/* + Log's band runs the screen's width: on a computer it would cover the sidebar, so the list just scrolls under + Log */
-:host .k-fabband { display: none; }
 /* a colony's page and the full-screen forms (Add, Edit, Search) start under Home Assistant's header, as its own pages do;
    bottom sheets dim the whole screen, as its dialogs do */
 :host .overlay.k-dpage, :host .overlay.k-scrim:has(> .k-full) { top: var(--al-top); }

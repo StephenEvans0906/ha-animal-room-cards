@@ -20,7 +20,7 @@ const VIEW = { width: 412, height: Math.floor((PHONE.height - 2 * PHONE.bezel) /
 const FRAME = { width: 1080, height: 1920, capHeight: 280 };
 
 const SHOTS = [
-  { file: "1-animals.png", caption: "Every Snake, Lizard And Frog At A Glance", run: async (h) => { await h.page.evaluate(() => { document.querySelector(".fab").style.display = "none"; const band = document.querySelector(".k-fabband"); if (band) band.style.display = "none"; }); } }, // (the Log button, and the solid band behind it, would sit over a card)
+  { file: "1-animals.png", caption: "Every Snake, Lizard And Frog At A Glance", run: async (h) => { await h.page.evaluate(() => { document.querySelector(".fab").style.display = "none"; }); } }, // (the Log button would sit over a card)
   { file: "2-animal.png", caption: "Feedings, Sheds And Weights In One Place", run: async (h) => { await h.tap('[data-act="animal"][data-id="pip"]'); } },
   { file: "3-prey-size.png", caption: "Know When It's Time To Size Up", run: async (h) => { await h.tap('[data-act="animal"][data-id="pip"]'); await h.showTop(".apage main .sect");
     await h.page.evaluate(() => { document.querySelector(".appbar").style.background = "#07120a"; }); } }, // (solid bar: the rows scrolled under it don't show through)
@@ -158,11 +158,11 @@ async function openApp(browser) {
   return h;
 }
 
-// rows and cards cut by the bottom tabs, the solid band behind the Log button (.k-fabband) or the screen edge are hidden,
+// rows and cards cut by the bottom tabs or the screen edge are hidden,
 // so nothing shows half cut off
 async function trimRows(page) {
   await page.evaluate(() => {
-    const tops = [".nav", ".k-fabband"].map((q) => document.querySelector(q)).filter((e) => e && e.getClientRects().length && getComputedStyle(e).visibility !== "hidden").map((e) => e.getBoundingClientRect().top);
+    const tops = [".nav"].map((q) => document.querySelector(q)).filter((e) => e && e.getClientRects().length && getComputedStyle(e).visibility !== "hidden").map((e) => e.getBoundingClientRect().top);
     const limit = Math.min(innerHeight, ...tops);
     const sel = "main > *, main .grid > *, main .list > *, main .k-group > *, main .k-rows > *";
     const all = [...document.querySelectorAll(sel)], leaves = all.filter((e) => !all.some((o) => o !== e && e.contains(o)));

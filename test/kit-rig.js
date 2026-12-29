@@ -37,12 +37,12 @@ function buildCork() {
 }
 const insetJs = `(() => { const s = () => { const d = document.documentElement.style; d.setProperty("--sat", "${INSETS.t}px"); d.setProperty("--sab", "${INSETS.b}px"); }; if (document.documentElement) s(); else new MutationObserver((m, o) => { if (document.documentElement) { o.disconnect(); s(); } }).observe(document, { childList: true }); })();`;
 
-async function open(browser, app, { dpr = 1, samples = true, photos = false } = {}) {
+async function open(browser, app, { dpr = 1, samples = true, photos = false, noPhoto = [] } = {}) {
   const errors = [];
   let h;
   if (app === "siphon") {
     const srv = await S.serve();
-    const o = await S.openApp(browser, `http://127.0.0.1:${srv.address().port}/`, { photos, view: { width: 412, height: 915 }, dpr, init: insetJs, seed: samples });
+    const o = await S.openApp(browser, `http://127.0.0.1:${srv.address().port}/`, { photos, noPhoto, view: { width: 412, height: 915 }, dpr, init: insetJs, seed: samples });
     h = { ctx: o.ctx, page: o.page, srv };
   } else {
     const WWW = app === "corkbark" ? buildCork() : buildLeaf();

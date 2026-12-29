@@ -40,19 +40,16 @@ ha-card.app { min-height: calc(100vh - var(--alk-t, 0px)); }
 .amenu { top: calc(var(--alk-t, 0px) + 56px) !important; right: calc(var(--alk-r, 0px) + 8px) !important; max-width: calc(100% - 16px); }
 .amenu.up { top: auto !important; }
 .xfab, .k-fab, button.k-fab, .fab { right: calc(var(--alk-r, 0px) + 16px) !important; bottom: calc(var(--navh) + var(--ib) + 16px + var(--toastlift, 0px)) !important; }
-/* no solid strip behind + Log on the dashboard (it hid a row until you scrolled; Corkbark and Leaflitter float theirs too) */
-.k-fabband { display: none !important; }
 .onbceleb, .coachbub { left: calc(var(--alk-l, 0px) + 12px) !important; right: calc(var(--alk-r, 0px) + 12px) !important; }
 @media (min-width: 840px) and (min-height: 500px) {
   /* a wide screen keeps the bottom bar (the app's rail is the app's own shell): + Log stays above it */
   .xfab { bottom: calc(var(--navh) + var(--ib) + 16px + var(--toastlift, 0px)) !important; }
-  .k-fabband { display: none; }
   #ov:has(> .tpage) { left: calc(var(--alk-l, 0px) + clamp(300px, 32vw, 400px)) !important; }
 }
 /* phone-only words and buttons (the app's own shell answers them; a dashboard has none of it) */
 #ed_remhint, [data-sitter], #todaypro, .ptag, #ex_jsonnp, #restoreopen, [data-widget], #widgettip, .kv:has(#ex_json) { display: none !important; } /* (and the backup file: backups are the app's) */
 /* More covers the card's page: its + Log is not More's */
-:host([data-alkmore]) .xfab, :host([data-alkmore]) .k-fabband, :host([data-alkmore]) .amenu, :host([data-alkmore]) .amenu-back { display: none !important; }
+:host([data-alkmore]) .xfab, :host([data-alkmore]) .amenu, :host([data-alkmore]) .amenu-back { display: none !important; }
 /* the bottom tab bar (the kit's .k-nav) in the card's column */
 #alknav { position: fixed; z-index: 998; left: var(--alk-l, 0px); right: var(--alk-r, 0px); bottom: 0; }
 #alknav.cover { visibility: hidden; }

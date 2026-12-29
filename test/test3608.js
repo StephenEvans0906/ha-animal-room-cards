@@ -1,7 +1,6 @@
 // test3608 (R11 finding 13, and one found on the way): Siphon's Tank Journal ‹ Prev / Next › are 48px tall in the app (an
 // app rule that outranks the card's 40px one; the dashboard card is unchanged), and a tank page's Log tab opened without
-// a redraw takes away + Log's solid band (.k-fabband) along with + Log, as a redraw draws it (the band would hide the end
-// of the Log form).
+// a redraw takes away + Log, as a redraw does (+ Log floats: no band behind it, Dec 29 2026).
 const assert = require("assert");
 const { boot, seed } = require("./app-boot.js");
 const spec = (sel) => { const ids = (sel.match(/#[\w-]+/g) || []).length, cls = (sel.match(/\.[\w-]+|\[[^\]]+\]|:(?!:)[\w-]+/g) || []).length, el = (sel.replace(/[#.][\w-]+|\[[^\]]+\]|:[\w-]+/g, " ").match(/\b[a-z][\w-]*\b/g) || []).length; return ids * 10000 + cls * 100 + el; };
@@ -15,11 +14,11 @@ const spec = (sel) => { const ids = (sel.match(/#[\w-]+/g) || []).length, cls = 
   assert.ok(/min-height:\s*48px/.test(appRule[1]) && spec(appRule[0].trim()) > spec(".jnpgs .link"), `48px, and it outranks the card's (${appRule[0].trim()})`);
   // the tank page's Log tab, shown without a redraw
   await h.tap(h.R("[data-open]"), 200);
-  assert.ok(h.R("#tpfab") && h.R(".k-fabband.tpx"), "Overview: + Log and its band");
+  assert.ok(h.R("#tpfab") && !h.R(".k-fabband"), "Overview: + Log, no band behind it");
   await h.tap("#tt-log", 80);
   assert.ok(!h.R("#tpfab"), "Log tab: no + Log");
-  assert.ok(!h.R(".k-fabband.tpx"), "Log tab: no band left behind either");
+  assert.ok(!h.R(".k-fabband"), "Log tab: no band either");
   await h.tap("#tt-overview", 120);
-  assert.ok(h.R("#tpfab") && h.R(".k-fabband.tpx"), "back on Overview: both again");
+  assert.ok(h.R("#tpfab") && !h.R(".k-fabband"), "back on Overview: + Log again");
   console.log("test3608 ok"); process.exit(0);
 })().catch((e) => { console.error(e); process.exit(1); });

@@ -16,7 +16,7 @@ const J = JSON.stringify;
     assert.strictEqual(e.recs("log").length, 1, "the setup's Added entry");
     assert.ok(e.w.localStorage.getItem("fishroom/pref.firstLog") !== "1", "not the moment yet");
     e.R("gddone").click(); await tick(400);
-    assert.ok(/1 Of 3/.test(e.R("coach").textContent) && /Tap 💧 30% Water Change now to log it/.test(e.R("coach").textContent), "the first stop asks for the real tap");
+    assert.ok(/1 Of 3/.test(e.R("coach").textContent) && /Tap 💧 Water Change and pick 30%/.test(e.R("coach").textContent), "the first stop asks for the real tap");
     e.root().querySelector('#ov [data-wc="30"]').click(); await tick(500);
     assert.ok(e.recs("log").some((l) => l.d.type === "wc" && l.d.pct === 30), "logged");
     assert.ok(/2 Of 3/.test(e.R("coach").textContent), "the tour moved on");

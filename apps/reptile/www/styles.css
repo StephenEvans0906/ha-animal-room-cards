@@ -49,7 +49,6 @@ main { max-width: 760px; margin: 0 auto; padding: 12px calc(16px + var(--ir)) ma
 /* floating Log button */
 .fab { position: fixed; z-index: 25; right: calc(18px + var(--ir)); bottom: calc(var(--navh) + 18px + var(--ib) + var(--toastlift, 0px)); transition: bottom .15s; display: flex; align-items: center; gap: 8px;
   min-height: 56px; padding: 0 22px; border-radius: 18px; border: 0; background: var(--accent); color: #1f1004; font-weight: 700; font-size: 1.05rem; box-shadow: 0 6px 20px rgba(0,0,0,.45); }
-.k-fabband { --k-bandz: 24; } /* (+ Log's band: under it, over the page: apps/shared/appkit.js) */
 
 /* cards and rows */
 .card { background: linear-gradient(165deg, var(--card2) 0%, #0b1b10 100%); border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; margin-bottom: 12px; }

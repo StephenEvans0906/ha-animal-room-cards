@@ -100,7 +100,7 @@ async function chrome(page) {
     document.body.appendChild(d);
   }, STATUS);
 }
-// Leaflitter's screens are inside the card's shadow root: rows and cards the bottom tabs, the band behind the Log button or an
+// Leaflitter's screens are inside the card's shadow root: rows and cards the bottom tabs or an
 // open sheet's button bar would cut are left out (a row in a grouped box is taken out, so the box ends at its last whole row)
 async function trimDeep(page) {
   const info = await page.evaluate((sab) => {
@@ -108,7 +108,7 @@ async function trimDeep(page) {
     const q = (sel) => roots.flatMap((r) => [...r.querySelectorAll(sel)]);
     const shown = (e) => e.getClientRects().length > 0 && getComputedStyle(e).visibility !== "hidden";
     const sheet = q(".k-sheet").find(shown);
-    const bars = sheet ? q(".k-sheet-foot").filter((e) => shown(e) && sheet.contains(e)) : q(".k-fabband, .k-nav").filter(shown);
+    const bars = sheet ? q(".k-sheet-foot").filter((e) => shown(e) && sheet.contains(e)) : q(".k-nav").filter(shown);
     // (a sheet that scrolls on past the screen: its content stops above the home indicator)
     const limit = Math.min(sheet ? innerHeight - sab : innerHeight, ...bars.map((e) => e.getBoundingClientRect().top));
     const log = [];

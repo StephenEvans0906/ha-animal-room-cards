@@ -666,6 +666,7 @@ const F_GROUPS = ["Fish", "Amphibian", "Invert", "Shrimp", "Other"];
 const GEAR_LABEL = { canister: "Canister", hob: "HOB", sponge: "Sponge", co2: "CO2", chiller: "Chiller", wavemaker: "Wavemaker", airpump: "Air Pump", heater: "Heater", light: "Light", other: "Other" };
 // what a piece's button says (and the word for it everywhere: "✓ Refilled", "Refilled 14d Ago", "Last Refilled"); stored on the
 // piece as `act` (and `act2`, a second button) only when changed in Edit Tank, else from its name and kind (GEAR_ACT_DEFAULT)
+const FILTER_GEAR = ["canister", "hob", "sponge"]; // (a filter: its status tile opens Filter Clean)
 const GEAR_ACTS = ["Cleaned", "Refilled", "Replaced", "Changed", "Bulb Changed", "Checked", "Serviced", "Done"];
 // the word in Due lines: "CO2 Check Due", "Drop Checker Refill Overdue"
 const ACT_NOUN = { Cleaned: "Clean", Refilled: "Refill", Replaced: "Replacement", Changed: "Change", "Bulb Changed": "Bulb Change", Checked: "Check", Serviced: "Service", Done: "" };
@@ -1747,24 +1748,24 @@ class FishRoomCard extends RoomCardBase {
     const leftOf = (next) => { const n = daysBetween(today, next); return n < 0 ? -this._lateDays(t, next, today) : n; }; // (Away Dates: trip days don't count)
     const inDays = (n) => (n < 0 ? `Overdue ${-n}d` : n === 0 ? "Today" : n === 1 ? "Tomorrow" : `In ${n}d`);
     const lastWc = t.lastWc ? `Last ${prettyShort(t.lastWc._d.date)}${t.lastWc._d.pct ? ` · ${t.lastWc._d.pct}%` : ""}` : "None Logged Yet";
-    if (String(t.wcDays) === "0") out.push({ icon: "drop", label: "Water Change", value: "As Needed", sub: lastWc });
-    else if (t.nextWc) { const n = leftOf(t.nextWc); out.push({ icon: "drop", label: "Water Change", value: inDays(n), sub: n > 0 && t.wcMaint ? `${WDAYS[wday(t.nextWc)]} (Maintenance Day) · ${lastWc}` : lastWc, level: n < 0 ? "late" : n === 0 ? "due" : "" }); }
-    else out.push({ icon: "drop", label: "Water Change", value: "None Logged Yet", sub: "" });
+    if (String(t.wcDays) === "0") out.push({ icon: "drop", label: "Water Change", value: "As Needed", sub: lastWc, tlog: "wc" });
+    else if (t.nextWc) { const n = leftOf(t.nextWc); out.push({ icon: "drop", label: "Water Change", value: inDays(n), sub: n > 0 && t.wcMaint ? `${WDAYS[wday(t.nextWc)]} (Maintenance Day) · ${lastWc}` : lastWc, level: n < 0 ? "late" : n === 0 ? "due" : "", tlog: "wc" }); }
+    else out.push({ icon: "drop", label: "Water Change", value: "None Logged Yet", sub: "", tlog: "wc" });
     // Top Off: only on a tank that tops off (a schedule or one logged), its own dates, never the Water Change's (test1401)
     if (t.topInfo || t.lastTop) {
       const lt = t.lastTop ? `Last ${prettyShort(t.lastTop._d.date)}${+t.lastTop._d.gal > 0 ? ` · ${fmtNum(+t.lastTop._d.gal)} gal` : ""}` : "None Logged Yet";
-      if (t.topInfo && t.topInfo.next) { const n = leftOf(t.topInfo.next); out.push({ icon: "topoff", label: "Top Off", value: inDays(n), sub: lt, level: n < 0 ? "late" : n === 0 ? "due" : "" }); }
-      else out.push({ icon: "topoff", label: "Top Off", value: t.lastTop ? agoT(t.lastTop._d.date) : "None Logged Yet", sub: t.lastTop ? lt : "" });
+      if (t.topInfo && t.topInfo.next) { const n = leftOf(t.topInfo.next); out.push({ icon: "topoff", label: "Top Off", value: inDays(n), sub: lt, level: n < 0 ? "late" : n === 0 ? "due" : "", tlog: "topoff" }); }
+      else out.push({ icon: "topoff", label: "Top Off", value: t.lastTop ? agoT(t.lastTop._d.date) : "None Logged Yet", sub: t.lastTop ? lt : "", tlog: "topoff" });
     }
     if (t.feedDays || t.lastFed) {
       const fedToday = t.lastFed && t.lastFed._d.date === today;
-      out.push({ icon: "food", label: "Feeding", value: fedToday ? "Fed Today" : t.feedText || "No Schedule", sub: t.nextFeed && t.feedStatus === "ok" && t.nextFeed > today ? `Next ${pretty(t.nextFeed)}${t.feedMaint ? " (Maintenance Day)" : ""}` : t.lastFed ? `Last ${prettyShort(t.lastFed._d.date)}` : "", level: t.feedStatus === "late" ? "late" : t.feedStatus === "due" ? "due" : "" });
+      out.push({ icon: "food", label: "Feeding", value: fedToday ? "Fed Today" : t.feedText || "No Schedule", sub: t.nextFeed && t.feedStatus === "ok" && t.nextFeed > today ? `Next ${pretty(t.nextFeed)}${t.feedMaint ? " (Maintenance Day)" : ""}` : t.lastFed ? `Last ${prettyShort(t.lastFed._d.date)}` : "", level: t.feedStatus === "late" ? "late" : t.feedStatus === "due" ? "due" : "", tlog: "feed" });
     }
     const lt = t.lastTest && t.lastTest._d.date, bad = (t.outRange || [])[0];
     const val = bad ? `${wpName(bad.p)} ${fmtVal(bad.p, bad.v)}` : (() => { const p = (t.wp || []).find((x) => x.k === "no3" && t.latest[x.k]) || (t.wp || []).find((x) => t.latest[x.k]); return p ? `${wpName(p)} ${fmtVal(p, t.latest[p.k].v)}` : ""; })();
-    out.push({ icon: "flask", label: "Last Test", value: lt ? agoT(lt) : "None Yet", sub: val, level: t.testInfo && t.testInfo.late ? "late" : t.testInfo && t.testInfo.due ? "due" : "" });
+    out.push({ icon: "flask", label: "Last Test", value: lt ? agoT(lt) : "None Yet", sub: val, level: t.testInfo && t.testInfo.late ? "late" : t.testInfo && t.testInfo.due ? "due" : "", tlog: "test" });
     const g = (t.gear || []).filter((x) => x.next).sort((a, b) => (a.next < b.next ? -1 : a.next > b.next ? 1 : 0))[0];
-    if (g) { const n = leftOf(g.next); out.push({ icon: "wrench", label: "Gear", value: inDays(n), sub: titleName(g.name), level: n < 0 ? "late" : n === 0 ? "due" : "" }); }
+    if (g) { const n = leftOf(g.next); out.push({ icon: "wrench", label: "Gear", value: inDays(n), sub: titleName(g.name), level: n < 0 ? "late" : n === 0 ? "due" : "", tlog: "gear", gear: g.name, filter: FILTER_GEAR.includes(g.kind) }); }
     return out;
   }
   // Today: exactly the widget's rows (widgetRows), what was logged today, and the next six days
@@ -1878,7 +1879,7 @@ class FishRoomCard extends RoomCardBase {
     if (!t || (cur === "log" && !(t.archived || this._isPaused(t)))) return false; // (the + Log button comes back: a redraw)
     s.ttab = k;
     TABS.forEach((x, i) => { const on = x === k; if (on) panels[i].removeAttribute("hidden"); else panels[i].setAttribute("hidden", ""); btns[i].setAttribute("aria-selected", String(on)); btns[i].setAttribute("tabindex", on ? "0" : "-1"); });
-    if (k === "log" && fab) { const band = fab.previousElementSibling; if (band && band.classList.contains("k-fabband")) band.remove(); fab.remove(); ov.querySelector(".tpage").removeAttribute("aria-owns"); } // (and the kit's band behind it, which would hide the form's end) // (none on the Log tab, so the page owns nothing)
+    if (k === "log" && fab) { fab.remove(); ov.querySelector(".tpage").removeAttribute("aria-owns"); } // (none on the Log tab, so the page owns nothing)
     this._appTabQuicks = (this._appTabQuicks || 0) + 1; // (tests)
     return true;
   }
@@ -1908,6 +1909,27 @@ class FishRoomCard extends RoomCardBase {
     s.ttab = "log"; s.ev = k; s.whatSel = null; s.trimSel = []; this._skipIds = F_NEW_EV; this._appEvSeen = k;
     this._render();
     this._appFocus = "#ev"; this._appDoFocus();
+  }
+  // a status tile on the app's tank page: Water Change, Top Off, Feeding and Last Test open the Log tab on that form (as the
+  // Log sheet and the quick buttons do) with its first box ready; a filter's Gear tile opens Filter Clean for it, other gear
+  // goes to its own ✓ buttons on the Overview (each saves with Undo). Nothing is logged until Log is tapped.
+  _appTileLog(t, k, gname) {
+    const s = this._state, r = this.shadowRoot;
+    if (!t || t.archived || this._isPaused(t) || !["wc", "topoff", "feed", "test", "gear", "more"].includes(k)) return;
+    if (k === "more") { Object.assign(s, { ttab: "log", editLog: null, confirmDel: null }); this._render(); const e = r.getElementById("ev"); if (e) { try { e.scrollIntoView({ block: "start" }); } catch (x) { /* no scroll */ } e.focus({ preventScroll: true }); } return; } // (the 6th quick tile: the Log tab, every option)
+    const g = k === "gear" ? (t.gear || []).find((x) => x.name === gname) : null;
+    if (k === "gear" && !(g && FILTER_GEAR.includes(g.kind))) {
+      const b = [...r.querySelectorAll("[data-gear]")].find((x) => x.dataset.gear === gname);
+      if (b) { try { (b.closest(".kv") || b).scrollIntoView({ block: "center" }); } catch (e) { /* no scroll */ } b.focus({ preventScroll: true }); }
+      return;
+    }
+    const ev = k === "gear" ? "filter" : k;
+    Object.assign(s, { ev, ttab: "log", whatSel: null, trimSel: [], editLog: null, confirmDel: null }); this._skipIds = F_NEW_EV; this._appEvSeen = ev;
+    this._render();
+    const f = r.querySelector({ wc: "#f_pct", topoff: "#f_gal", feed: "#f_what", test: "[id^=f_p_]", filter: "#f_what" }[ev]);
+    if (f && ev === "filter" && g) { f.defaultValue = g.name; f.value = g.name; } // (its name, as its own ✓ button logs it)
+    try { (r.getElementById("ev") || f).scrollIntoView({ block: "start" }); } catch (e) { /* no scroll */ }
+    if (f) try { f.focus({ preventScroll: true }); } catch (e) { /* no focus */ }
   }
   // Breeding (app/www/breeding.js): a row's button opens Log Something on that kind and animal (the Log tab's own form:
   // date, note, Undo), and Move Fry opens Move Livestock on that animal, marked as fry
@@ -2649,7 +2671,7 @@ class FishRoomCard extends RoomCardBase {
   _busyMark() {
     const ov = this.shadowRoot && this.shadowRoot.getElementById("ov");
     if (!ov || !this._state.open) return false;
-    ov.querySelectorAll(".quick .qb, [data-gear], #logbtn, [data-tdose], [data-tend], [data-start]").forEach((b) => { b.disabled = true; });
+    ov.querySelectorAll(".quick .qb, .k-qmenu .qb, [data-gear], #logbtn, [data-tdose], [data-tend], [data-start]").forEach((b) => { b.disabled = true; });
     return true;
   }
   // a Filter Clean entry's summary with its word instead ("… · Checked · Heater", as Recent says it), for the Deleted / Undone toasts
@@ -5300,6 +5322,7 @@ class FishRoomCard extends RoomCardBase {
       if (!el.isConnected) return;
       const banner = el.classList.contains("phbanner");
       const ok = d && (P.ok ? P.ok(d) : P.validData(d.data));
+      { const pc = el.closest(".k-pcard"); if (pc) pc.classList.toggle("k-pcard-noph", !ok); } // (the app's photo card: a short strip without one)
       // (the app's photo cards and tank page: the photo whole at its own shape on a blurred copy of itself, never cropped)
       const fill = el.classList.contains("phfill"), noview = el.classList.contains("phnoview");
       if (!ok) el.textContent = "";
@@ -6722,6 +6745,8 @@ class FishRoomCard extends RoomCardBase {
       return this._logVia("fish_log", { ...base, type: "filter", what: el.dataset.gear, extra: { act } }, key, F_LOG, "", `✓ ${act} ${el.dataset.gear}`);
     })));
     quick("molt", (el) => this._logVia("fish_log", { ...base, type: "molt", what: el.dataset.molt }, key, F_LOG));
+    // the app's status tiles (cards/applayout.js tank page): each opens its job's form (_appTileLog); nothing is logged by the tap
+    r.querySelectorAll("[data-tlog]").forEach((el) => el.addEventListener("click", () => this._appTileLog(t, el.dataset.tlog, el.dataset.tgear)));
     // Smart Reminders: a fixed schedule set to the usual, with Undo
     r.querySelectorAll("[data-habuse]").forEach((el) => el.addEventListener("click", this._once(`${key}|habuse|${el.dataset.habuse}`, () => this._habUse(t, el.dataset.habuse))));
     quick("feed", () => this._logVia("fish_log", { ...base, type: "feed", ...(t.food ? { what: t.food } : {}) }, key, F_LOG));
@@ -8090,7 +8115,8 @@ const ONB_WC = [[7, "Every Week"], [14, "Every 2 Weeks"], [30, "Every Month"], [
 const ONB_STEPS = 3; // name, what lives in it, size and water changes (then the Ready screen)
 // the tour after the first tank: [selector of the real button (null: no button), title, text]
 const ONB_TOUR = [
-  ['[data-wc="30"]', "One-Tap Water Change", "Changed water today? Tap 💧 30% Water Change now to log it (or 10% / 50%). Every entry has Undo, and the next reminder counts from today."],
+  // (the app's Water Change tile first, R12: its menu has the %s; the dashboard's 30% button otherwise)
+  ['[data-qjob="wc"], [data-wc="30"]', "One-Tap Water Change", "Changed water today? Tap 💧 Water Change and pick 30% (or 10% / 50%) to log it. Every entry has Undo, and the next reminder counts from today."],
   ["[data-test]", "Log A Water Test", "Tap 📊 Test and type what your test kit shows. Anything outside this tank's targets is flagged."],
   [null, "Add The Home Screen Widget", (window.SiphonIOS && window.SiphonIOS.widgetTip) || "Long-press an empty spot on your home screen, tap Widgets and drag Siphon out: it shows what's due today, at a glance."],
 ];
@@ -8473,7 +8499,7 @@ Object.assign(FishRoomCard.prototype, {
     const ring = r.getElementById("coachring"), bub = r.getElementById("coach");
     const place = () => {
       if (!bub) return;
-      const el = sel && r.querySelector(`#ov ${sel}`), H = window.innerHeight || 640;
+      const el = sel && sel.split(", ").map((x) => r.querySelector(`#ov ${x}`)).find(Boolean), H = window.innerHeight || 640;
       const toastRoom = parseFloat(getComputedStyle(this).getPropertyValue("--arc-overlay-bottom")) || 0, floor = H - Math.max(8, Math.min(toastRoom, H * 0.4));
       bub.style.maxHeight = "";
       if (!el || !ring) { // (no button: in the middle, and never past the screen or under the toast)
@@ -8495,7 +8521,7 @@ Object.assign(FishRoomCard.prototype, {
       if (top === 12 && above < 12) bub.style.maxHeight = `${Math.max(140, roomAbove)}px`;
       else if (top + bh > floor) bub.style.maxHeight = `${Math.max(140, floor - top)}px`;
     };
-    const el = sel && r.querySelector(`#ov ${sel}`);
+    const el = sel && sel.split(", ").map((x) => r.querySelector(`#ov ${x}`)).find(Boolean);
     // a tall bubble (big text, small screen): the button goes near the top so the bubble has room under it
     const tall = bub && (bub.offsetHeight || 0) > (window.innerHeight || 640) * 0.42;
     if (this._coachScrolled !== s.coach) {

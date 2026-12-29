@@ -1,7 +1,7 @@
 // test3646 (R11 finding 13, Corkbark's look): on iPhone the page follows Settings › Accessibility › Text Size as Siphon's
 // does (the same steps, up to 150%, told again when the size changes) and the window behind the page is the app's --k-bg
-// (never #161310); delete buttons use the kit's danger color (--k-late) and no reds of their own; the `.k-fabband` rule is
-// its own rule, not inside `.fab { }` (where it broke the + Log button's rule).
+// (never #161310); delete buttons use the kit's danger color (--k-late) and no reds of their own; the + Log button's rule is
+// whole (no band rule behind + Log any more: it floats, Dec 29 2026).
 const assert = require("assert");
 const fs = require("fs"), path = require("path");
 const { JSDOM } = require("jsdom");
@@ -25,10 +25,8 @@ assert.ok(/UIContentSizeCategory\.didChangeNotification/.test(swift), "told agai
 const dom = new JSDOM(`<style>${css}</style>`);
 const rules = [...dom.window.document.styleSheets[0].cssRules];
 const rule = (sel) => rules.find((r) => r.selectorText === sel);
-assert.ok(rule(".k-fabband") && rule(".k-fabband").style.getPropertyValue("--k-bandz").trim() === "24", "the band rule stands alone");
+assert.ok(!/k-fabband/.test(css), "no band behind + Log");
 const fab = rule(".fab"); assert.ok(fab && /min-height: 56px/.test(fab.cssText) && /border-radius: 18px/.test(fab.cssText), "the + Log rule is whole");
-const fabText = css.slice(css.indexOf(".fab {"), css.indexOf("}", css.indexOf(".fab {")));
-assert.ok(!/k-fabband/.test(fabText), "no .k-fabband inside .fab { }");
 for (const sel of [".k-btn.btn.danger", ".k-btn.btn.arm"]) {
   const r = rule(sel); assert.ok(r, sel);
   assert.ok(/var\(--k-late\)/.test(r.cssText) && !/#(b84a35|ffb4a8|3a1d1a)/i.test(r.cssText), `${sel}: ${r.cssText}`);
