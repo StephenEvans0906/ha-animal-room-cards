@@ -3,15 +3,15 @@
 const { token } = require("./roomapp-ios/apple.js");
 const APP = "6851736963", URL = (process.env.NEW_URL || "").trim();
 async function call(method, body) {
-  const r = await fetch(`https://api.appstoreconnect.apple.com/v1/apps/${APP}` + (method === "GET" ? "?fields[apps]=subscriptionStatusUrl,subscriptionStatusUrlForSandbox,subscriptionStatusUrlVersion" : ""), { method, headers: { Authorization: "Bearer " + token(), "Content-Type": "application/json" }, body: body && JSON.stringify(body) });
+  const r = await fetch(`https://api.appstoreconnect.apple.com/v1/apps/${APP}` + (method === "GET" ? "?fields[apps]=subscriptionStatusUrl,subscriptionStatusUrlForSandbox,subscriptionStatusUrlVersion,subscriptionStatusUrlVersionForSandbox" : ""), { method, headers: { Authorization: "Bearer " + token(), "Content-Type": "application/json" }, body: body && JSON.stringify(body) });
   const j = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(`${method}: Apple said ${r.status} ` + (j.errors || []).map((e) => e.code).join(", "));
+  if (!r.ok) throw new Error(`${method}: Apple said ${r.status} ` + (j.errors || []).map((e) => e.code + " " + String(e.detail || "").replace(/https?:\/\/\S+/g, "(link)")).join(", "));
   return j;
 }
 (async () => {
   if (!/^https:\/\/hooks\.nabu\.casa\/\S+$/.test(URL)) throw new Error("NEW_URL secret is missing or isn't a Nabu Casa webhook link");
   console.log("::add-mask::" + URL);
-  await call("PATCH", { data: { type: "apps", id: APP, attributes: { subscriptionStatusUrl: URL, subscriptionStatusUrlForSandbox: URL, subscriptionStatusUrlVersion: "V2" } } });
+  await call("PATCH", { data: { type: "apps", id: APP, attributes: { subscriptionStatusUrl: URL, subscriptionStatusUrlForSandbox: URL, subscriptionStatusUrlVersion: "V2", subscriptionStatusUrlVersionForSandbox: "V2" } } });
   const a = (await call("GET")).data.attributes;
   const ok = a.subscriptionStatusUrl === URL && a.subscriptionStatusUrlForSandbox === URL && a.subscriptionStatusUrlVersion === "V2";
   console.log(ok ? "Apple now sends Siphon's purchase notices (live and sandbox) to the new link." : "::error::Apple didn't keep the new link");
