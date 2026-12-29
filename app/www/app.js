@@ -568,8 +568,10 @@
     if (!startCard() || !card._mdOpen) { toast({ message: "⏳ Still Opening: Try Again In A Moment" }); return; }
     navGo("tanks"); card._mdOpen(); moreBack = { grp: "", modal: "maintdays" };
   }
-  // what the backups carry besides the lists: the Pet Sitter Sheet's settings and Maintenance Days
-  const backupExtra = () => { const o = { ...((sitter && sitter.extra()) || {}), ...(maintSaved ? { maint: maintSaved } : {}) }; return Object.keys(o).length ? o : null; };
+  // what the backups carry besides the lists: the Pet Sitter Sheet's settings, Maintenance Days and Your Own Species
+  // (ownspecies.js; a restore merges them by id in store.js importBackup)
+  const ownSp = () => { try { const O = window.ARC && window.ARC.OWNSP, a = O ? O.all() : []; return a.length ? { ownSpecies: a } : {}; } catch (e) { return {}; } };
+  const backupExtra = () => { const o = { ...((sitter && sitter.extra()) || {}), ...(maintSaved ? { maint: maintSaved } : {}), ...ownSp() }; return Object.keys(o).length ? o : null; };
   window.ARC.fishBackupExtra = backupExtra;
   function sitterOpen(only) {
     if (!sitter) return;
@@ -2063,6 +2065,7 @@
   function goBack() {
     if (AU && AU.isBlocked()) return false; // Update Required: Back leaves the app
     if (AU && AU.back()) return true; // What's New (the card or the list)
+    if (window.ARC && window.ARC.OWNSP && window.ARC.OWNSP.isOpen()) return window.ARC.OWNSP.back(); // Add Your Own Species (its email text first, then the form)
     if (sitter && sitter.isOpen()) return sitter.back(); // the Pet Sitter Sheet sits over everything (closing saves what was typed)
     if (window.ARC && window.ARC.AWAY && window.ARC.AWAY.isOpen()) return window.ARC.AWAY.back(); // Away Dates (its form first, then the screen)
     if (probForm && probForm.isOpen()) return probForm.close(); // Report A Problem sits over everything

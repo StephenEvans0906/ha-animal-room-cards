@@ -58,6 +58,71 @@
     guideP = (W.__guideLoader ? W.__guideLoader() : add("rguide-data.js").then(() => add("rguide.js"))).then(() => { if (!G()) throw new Error("guide"); return G(); }).catch((e) => { guideP = null; throw e; });
     return guideP;
   }
+  // ---------- Your Own Species (free; apps/shared/ownspkit.js, copied in by scripts/configure.js; tests 4703, 4704, 4706) ----------
+  // species the keeper adds when the guide doesn't have them: guide entries with the guide's own keys (rguide-data.js) and
+  // own: true, kept in db.settings.ownSpecies (this phone and the backup file; never synced: the link moves only the lists),
+  // handed to the guide as window.REPTILE_OWN (refresh()), so search, pages, Use These Settings, fill, compare and share
+  // treat them like built-in ones. Suggest It To Us: an email to CFG.feedbackEmail in the keeper's own email app.
+  const OWN_GROUPS = ["Snake", "Lizard", "Gecko", "Chameleon", "Turtle", "Tortoise", "Frog", "Salamander", "Caecilian"].map((g) => [g, g]);
+  const OWN_FIELDS = [
+    { k: "n", t: "text", label: "Common Name", req: true, max: 80, ph: "e.g. Mexican Black Kingsnake" },
+    { k: "sci", t: "text", label: "Scientific Name", max: 100, ph: "e.g. Lampropeltis getula nigrita" },
+    { k: "g", t: "chips", label: "Group", req: true, opts: OWN_GROUPS },
+    { k: "hab", t: "chips", label: "Habitat", opts: ["Terrestrial", "Arboreal", "Semi-Arboreal", "Semi-Aquatic", "Aquatic", "Fossorial", "Saxicolous"].map((x) => [x, x]) },
+    { t: "head", label: "Temperatures And Humidity", hint: "Leave a row blank if you don't know it." },
+    { k: "day", t: "range", label: "Day Temp", unit: "°F", min: 40, max: 130, dec: 0 },
+    { k: "night", t: "range", label: "Night Temp", unit: "°F", min: 40, max: 130, dec: 0 },
+    { k: "bask", t: "range", label: "Basking Spot", unit: "°F", min: 60, max: 160, dec: 0 },
+    { k: "water", t: "range", label: "Water Temp", unit: "°F", min: 40, max: 100, dec: 0 },
+    { k: "rh", t: "range", label: "Humidity Day", unit: "%", min: 0, max: 100, int: true },
+    { k: "rhN", t: "range", label: "Humidity Night", unit: "%", min: 0, max: 100, int: true },
+    { t: "head", label: "Size And Feeding" },
+    { k: "len", t: "range", label: "Adult Size", unit: "In", min: 0.5, max: 400, dec: 1 },
+    { k: "lenU", t: "chips", label: "Size Measured As", opts: [["total", "Total Length"], ["svl", "Snout To Vent"], ["shell", "Shell Length"]] },
+    { k: "life", t: "range", label: "Lifespan", unit: "Years", min: 1, max: 150, int: true },
+    { k: "diet", t: "select", label: "Diet", opts: ["Insects", "Rodents", "Omnivore", "Herbivore", "Carnivore", "Mostly Plants", "Fruit Diet And Insects", "Insects And Meat", "Earthworms And Insects", "Fish And Worms", "Aquatic Invertebrates"].map((x) => [x, x]) },
+    { k: "feed.baby", t: "range", label: "Feeding (Hatchling)", unit: "Days Between Feeds", min: 1, max: 90, int: true },
+    { k: "feed.juv", t: "range", label: "Feeding (Juvenile)", unit: "Days Between Feeds", min: 1, max: 90, int: true },
+    { k: "feed.adult", t: "range", label: "Feeding (Adult)", unit: "Days Between Feeds", min: 1, max: 90, int: true },
+    { k: "prey.grow", t: "range", label: "Prey Size Growing", unit: "% Of Body Weight", min: 1, max: 50, int: true },
+    { k: "prey.adult", t: "range", label: "Prey Size Adult", unit: "% Of Body Weight", min: 1, max: 50, int: true },
+    { t: "head", label: "Care" },
+    { k: "uvb", t: "chips", label: "UVB", opts: ["Required", "Recommended", "Optional", "Not Needed"].map((x) => [x, x]) },
+    { k: "zone", t: "chips", label: "Ferguson Zone", opts: [[1, "Zone 1"], [2, "Zone 2"], [3, "Zone 3"], [4, "Zone 4"]] },
+    { k: "encl", t: "text", label: "Enclosure Minimum", max: 60, ph: "e.g. 4×2×2 ft" },
+    { k: "temp", t: "text", label: "Temperament", max: 200, ph: "e.g. Calm once settled" },
+    { k: "lvl", t: "chips", label: "Level", opts: ["Beginner", "Intermediate", "Advanced"].map((x) => [x, x]) },
+    { k: "note", t: "area", label: "Notes", max: 300, ph: "Anything worth knowing" },
+  ];
+  const ownList = () => (db && Array.isArray(db.settings.ownSpecies) ? db.settings.ownSpecies : []);
+  const OWN = W.OWNSPKIT ? W.OWNSPKIT.create({
+    appName: CFG.appName, address: () => CFG.feedbackEmail, fields: OWN_FIELDS, max: 200,
+    intro: "Not in the guide? Add it with the values from your care sheet or breeder. Picking it for an animal fills its targets just like the guide's own species.",
+    editIntro: "Changes apply to its guide page; animals that use it keep their own settings until you use these again.",
+    theme: { bg: "#06140a", card: "#0d2013", line: "#1e4129", ink: "#f6eadb", muted: "#b9cbbd", acc: "#f0a344", accInk: "#1f1004", danger: "#ffb4a8" },
+    builtin: (n) => { const g = G(); if (!g) return null; const k = g.key(n); return k ? g.base().find((e) => g.key(e.n) === k) || null : null; },
+    // (only whole pairs: a prey size or feeding needs both of its rows to mean anything)
+    finish: (e) => { const o = { ...e, syn: [], own: true, unc: [], src: [] }; if (o.prey && !(o.prey.grow && o.prey.adult)) delete o.prey; if (o.len && !o.lenU) o.lenU = "total"; return o; },
+    list: ownList,
+    save: (list, how) => run(() => { db.settings.ownSpecies = list; return { msg: how.kind === "del" ? `Deleted ${how.entry.n}` : how.kind === "edit" ? `Saved Changes To ${how.entry.n}` : `Added ${how.entry.n} To Your Species` }; }, { close: false }),
+    toast: (m) => toast(m),
+    usedBy: (id) => { const a = model ? model.active.concat(model.archived || []).filter((x) => x.guide === id).map((x) => x.name) : []; return a.length ? `${a.length === 1 ? "1 animal uses" : `${a.length} animals use`} it (${a.slice(0, 6).join(", ")}${a.length > 6 ? "…" : ""}). ${a.length === 1 ? "It keeps" : "They keep"} every setting; only the link to its guide page goes.` : ""; },
+    done: (e, ctx) => {
+      // back where it came from: the Add / Edit Animal form with it picked, or its guide page
+      if (ctx && ctx.from === "animal" && ui.sheet && ui.sheet.kind === "animal" && $("a_species")) { useGuide(e.id, null, true); return; }
+      openSheet("guide", { id: e.id }); addRecent(e.id); if (ui.more === "guide" && !ui.animal) render();
+    },
+    gone: (id) => { if (ui.sheet && ui.sheet.kind === "guide" && ui.sheet.id === id) closeSheet(); },
+    openUrl: (u) => { W.__lastMail = u; if (!W.__noDownload) W.location.href = u; },
+  }) : null;
+  const ownOpen = (o) => loadGuide().then(() => OWN.open(o)).catch(() => toast("⚠️ Couldn't Open The Care Guide"));
+  // a search with no match (q: what was typed), or a quiet "Not Listed?" line under results that may not be the one
+  function ownMissHtml(q, from, more) {
+    if (!OWN) return "";
+    const t = String(q || "").trim().slice(0, 80);
+    const b = (act, label) => `<button type="button" class="${more ? "chip" : "k-btn sec btn"}" data-act="${act}" data-q="${esc(t)}" data-from="${esc(from)}">${label}</button>`;
+    return `<div class="chips ownnm">${more ? `<span class="muted small">Not Listed?</span>` : ""}${b("ownadd", "➕ Add Your Own Species")}${OWN.address() ? b("ownsug", "✉️ Suggest It To Us") : ""}</div>`;
+  }
   // nothing stored may ever stop the app starting (D9 #3): if the model can't be built, it's built again without the
   // log entries it can't read, then with no log at all (Backup and Settings still open), and the records stay as stored
   const refresh = () => {
@@ -67,7 +132,9 @@
     try { model = M.build(db.lists, o); } catch (e) {
       try { model = M.build({ ...db.lists, log: (db.lists.log || []).filter((it) => M.readDate(M.P(it.description).date)) }, o); } catch (e2) { model = M.build({ ...db.lists, log: [] }, { today: today(), settings: {} }); }
     }
-    addRows(model); return model;
+    addRows(model);
+    W.REPTILE_OWN = OWN ? OWN.cleanAll(ownList()) : []; // (Your Own Species, for the guide: after every save, Undo and restore)
+    return model;
   };
   // rows the model doesn't make: live cultures (rfeeders.js) and yearly checkups; sorted in as the model sorts (test2120, test2132)
   function addRows(m) {
@@ -731,9 +798,14 @@
   function guideList() {
     const g = G(); if (!g) return `<p class="muted">Opening The Care Guide…</p>`;
     const r = g.search(ui.gq || "", { group: ui.gg || "" });
-    if (!r.length) return `<p class="muted">No Species Found. Try Another Name.</p>`;
-    return `<div class="list">${r.map((e) => `<button type="button" class="grow" data-act="gshow" data-id="${esc(e.id)}"><b>${esc(e.n)}</b><span class="muted small"><i>${esc(e.sci)}</i> · ${esc(e.g)} · ${esc(e.lvl)}</span></button>`).join("")}</div>`;
+    const q = String(ui.gq || "").trim();
+    if (!r.length) return `<p class="muted">No Species Found. Try Another Name${OWN && q ? ", or add it yourself" : ""}.</p>${q ? ownMissHtml(q, "guide") : ""}`;
+    return `<div class="list">${r.map((e) => `<button type="button" class="grow" data-act="gshow" data-id="${esc(e.id)}"><b>${esc(e.n)}</b><span class="muted small">${ownSub(e)}</span></button>`).join("")}</div>${q ? (r.some((e) => g.key(e.n) === g.key(q)) ? "" : ownMissHtml(q, "guide", true)) : !(W.REPTILE_OWN || []).length ? ownButtons("Not In The Guide?") : ""}`;
   }
+  // Your Species' two buttons (the Care Guide's home: under Your Species, or under the list when there are none yet)
+  const ownButtons = (lead) => (OWN ? `<div class="chips ownnm">${lead ? `<span class="muted small">${lead}</span>` : ""}<button type="button" class="k-btn sec btn" data-act="ownadd" data-q="" data-from="guide">➕ Add Your Own Species</button>${OWN.address() ? `<button type="button" class="k-btn sec btn" data-act="ownsug" data-q="" data-from="guide">✉️ Suggest It To Us</button>` : ""}</div>` : "");
+  // a species row's second line: a keeper's own one says so
+  const ownSub = (e) => (e.own ? [e.sci ? `<i>${esc(e.sci)}</i>` : "", esc(e.g), "⭐ Your Species"] : [`<i>${esc(e.sci)}</i>`, esc(e.g), esc(e.lvl)]).filter(Boolean).join(" · ");
   function guideScreen() {
     if (!G()) loadGuide().then(() => render()).catch(() => toast("⚠️ Couldn't Open The Care Guide"));
     return appbar("Care Guide", "", true) + `<main>${guideHome()}<label class="vh" for="g_q">Search</label><input id="g_q" type="search" value="${esc(ui.gq || "")}" placeholder="Search A Species" autocomplete="off"><div class="fchips" role="group" aria-label="Group">${[["", "All"]].concat((G() ? G().GROUPS : []).map((x) => [x, x + "s"])).map(([k, t]) => `<button type="button" data-act="ggroup" data-g="${esc(k)}" aria-pressed="${(ui.gg || "") === k}">${esc(t)}</button>`).join("")}</div><div id="glist">${guideList()}</div><p class="muted small">Long-term keeping ranges from public care sheets, kept conservative. "About" or "Approximate" marks values not yet confirmed in two sources. Picking a species for an animal fills its targets; you can change every one.</p></main>`;
@@ -746,9 +818,14 @@
     const g = G(); if (!g || !g.yours) return "";
     const mine = g.yours(model.active), recent = recentIds().map((id) => g.byId(id)).filter(Boolean);
     const row = (e, sub) => `<button type="button" class="grow" data-act="gshow" data-id="${esc(e.id)}"><b>${esc(e.n)}</b><span class="muted small">${sub}</span></button>`;
+    // Your Species: the keeper's own, and the two ways to add one the guide doesn't have
+    const own = OWN ? (W.REPTILE_OWN || []).slice().sort((a, b) => a.n.localeCompare(b.n)) : [];
+    // (with none yet, only the two buttons, under the list: guideList)
+    const ownH = own.length ? `<div class="sect gsect" role="heading" aria-level="2">Your Species</div><div class="list">${own.map((e) => row(e, ownSub(e))).join("")}</div>${ownButtons()}` : "";
     return (mine.length ? `<div class="sect gsect" role="heading" aria-level="2">Your Animals</div><div class="list">${mine.map((x) => row(x.e, esc(x.names.join(", ")))).join("")}</div>` : "")
-      + (recent.length ? `<div class="sect gsect" role="heading" aria-level="2">Recently Viewed</div><div class="list">${recent.map((e) => row(e, `<i>${esc(e.sci)}</i> · ${esc(e.g)}`)).join("")}</div>` : "")
-      + (mine.length || recent.length ? `<div class="sect gsect" role="heading" aria-level="2">All Species</div>` : "");
+      + (recent.length ? `<div class="sect gsect" role="heading" aria-level="2">Recently Viewed</div><div class="list">${recent.map((e) => row(e, e.own ? ownSub(e) : `<i>${esc(e.sci)}</i> · ${esc(e.g)}`)).join("")}</div>` : "")
+      + ownH
+      + (mine.length || recent.length || ownH ? `<div class="sect gsect" role="heading" aria-level="2">All Species</div>` : "");
   }
   // "Can Share An Enclosure?" on a species page: what the guide's own words say (ReptileGuide.share)
   function shareHtml(e) {
@@ -794,7 +871,7 @@
   }
   function guideCardHtml(e) {
     const g = G(); if (!g || !e) return "";
-    return `<div class="kv">${g.card(e).map(([k, v]) => `<span>${esc(k)}</span><span>${esc(v)}</span>`).join("")}</div>${e.note ? `<p class="small">💡 ${esc(e.note)}</p>` : ""}${g.sourceLine && g.sourceLine(e) ? `<p class="muted small">${esc(g.sourceLine(e))}</p>` : ""}`;
+    return `<div class="kv">${g.card(e).map(([k, v]) => `<span>${esc(k)}</span><span>${esc(v)}</span>`).join("")}</div>${e.note ? `<p class="small">💡 ${esc(e.note)}</p>` : ""}${e.own ? `<p class="muted small">⭐ Your Species: the values you entered. Kept on this phone and in your backups.</p>` : g.sourceLine && g.sourceLine(e) ? `<p class="muted small">${esc(g.sourceLine(e))}</p>` : ""}`;
   }
   function archivedScreen() {
     const rows = model.archived.map((a) => `<div class="trow"><button type="button" class="tt" data-act="animal" data-id="${esc(a.id)}"><div class="tn">${esc(a.name)}</div><div class="tx">${esc([a.species, [whyLabel(a.archivedWhy), M.realDate(a.archivedOn) ? M.pretty(a.archivedOn, model.today) : ""].filter(Boolean).join(" ")].filter(Boolean).join(" · "))}</div></button><div class="tdo"><button type="button" class="qb" data-act="unarchive" data-id="${esc(a.id)}">Bring Back</button></div></div>`).join("");
@@ -1611,7 +1688,7 @@
     }
     if (s.kind === "guide") {
       const e = G() && G().byId(s.id); if (!e) return sh("Care Guide") + `<p class="muted">This species isn't in the guide.</p>`;
-      return sh(e.n) + `<p class="muted"><i>${esc(e.sci)}</i>${e.syn && e.syn.length ? ` · Also: ${esc(e.syn.join(", "))}` : ""}</p><div class="chips gacts"><button type="button" class="qb" data-act="gapply" data-id="${esc(e.id)}">🌡️ Use These Settings</button><button type="button" class="qb" data-act="gcompare" data-id="${esc(e.id)}">⚖️ Compare</button></div>${guideCardHtml(e)}${shareHtml(e)}<p class="muted small">General keeping ranges, not veterinary advice. Watch your own animal and adjust.</p><div class="acts"><button type="button" class="k-btn pri btn acc" data-act="close">Done</button></div>`;
+      return sh(e.n) + `<p class="muted"><i>${esc(e.sci)}</i>${e.syn && e.syn.length ? ` · Also: ${esc(e.syn.join(", "))}` : ""}</p><div class="chips gacts"><button type="button" class="qb" data-act="gapply" data-id="${esc(e.id)}">🌡️ Use These Settings</button><button type="button" class="qb" data-act="gcompare" data-id="${esc(e.id)}">⚖️ Compare</button>${e.own && OWN ? `<button type="button" class="qb" data-act="ownedit" data-id="${esc(e.id)}">✏️ Edit</button>${OWN.address() ? `<button type="button" class="qb" data-act="ownsugid" data-id="${esc(e.id)}">✉️ Suggest It To Us</button>` : ""}` : ""}</div>${guideCardHtml(e)}${shareHtml(e)}<p class="muted small">General keeping ranges, not veterinary advice. Watch your own animal and adjust.</p><div class="acts"><button type="button" class="k-btn pri btn acc" data-act="close">Done</button></div>`;
     }
     if (s.kind === "gcompare") {
       const g = G(), e = g && g.byId(s.id); if (!e) return sh("Compare") + `<p class="muted">This species isn't in the guide.</p>`;
@@ -1774,7 +1851,9 @@
     }
     const m = g.match(q), others = g.search(q, { limit: 5 }).filter((e) => !m || e.id !== m.entry.id).slice(0, m ? 3 : 4);
     box.innerHTML = (m ? `<div class="card"><div>Is This <b>${esc(m.entry.n)}</b> <i class="muted">(${esc(m.entry.sci)})</i>?</div><button type="button" class="k-btn pri btn acc" data-act="guse" data-id="${esc(m.entry.id)}">📖 Use Its Care Info</button></div>` : "")
-      + (others.length ? `<div class="chips">${m ? `<span class="muted small">Or:</span>` : `<span class="muted small">Pick A Species:</span>`}${others.map((e) => `<button type="button" class="chip" data-act="guse" data-id="${esc(e.id)}">${esc(e.n)}</button>`).join("")}</div>` : "");
+      + (others.length ? `<div class="chips">${m ? `<span class="muted small">Or:</span>` : `<span class="muted small">Pick A Species:</span>`}${others.map((e) => `<button type="button" class="chip" data-act="guse" data-id="${esc(e.id)}">${esc(e.n)}</button>`).join("")}</div>` : "")
+      // (not in the guide: add it as one of the keeper's own, or ask for it; under a near match, the same quietly)
+      + (OWN && !(m && m.exact) ? (!m && !others.length ? `<div class="hint">Not in the guide yet.</div>${ownMissHtml(q, "animal")}` : ownMissHtml(q, "animal", true)) : "");
   }
   // fill the form from the guide (feeding for the life stage, prey size rule, targets); every box stays editable
   function useGuide(id, only, quiet) {
@@ -2994,6 +3073,10 @@
       // falls through: the chips toggle like the others
       case "pickdust": case "pickq": case "picks": case "pickc": case "pickn": case "picksch": case "pickship": el.parentNode.querySelectorAll("button").forEach((b) => { const on = b === el; b.setAttribute("aria-pressed", on); }); break;
       case "guse": useGuide(id); break;
+      case "ownadd": if (OWN) ownOpen({ q: el.dataset.q || "", ctx: { from: el.dataset.from || "guide" } }); break;
+      case "ownsug": if (OWN) OWN.suggest({ n: el.dataset.q || "" }, { from: el.dataset.from || "guide" }); break;
+      case "ownedit": if (OWN) ownOpen({ edit: id, ctx: { from: "guide" } }); break;
+      case "ownsugid": if (OWN) { const e = OWN.get(id); if (e) OWN.suggest(OWN.formOf(e), { from: "guide" }); else toast("⚠️ That Species Is Gone"); } break;
       case "pickst": el.parentNode.querySelectorAll("button").forEach((b) => { const on = b === el; b.setAttribute("aria-pressed", on); }); if (val("a_guide") && G()) useGuide(val("a_guide"), "stage"); break;
       case "gshow": loadGuide().then((g) => { const e = g.byId(id); if (e) { openSheet("guide", { id }); addRecent(id); if (ui.more === "guide" && !ui.animal) render(); } else toast("⚠️ That Species Isn't In The Guide"); }).catch(() => toast("⚠️ Couldn't Open The Care Guide")); break;
       case "gcompare": case "gcmpre": openSheet("gcompare", { id }); break;
@@ -3022,6 +3105,7 @@
     if (AU && AU.isBlocked()) return false; // Update Required: Back leaves the app
     if (AUL && AUL.back()) return true; // What's New (the card or the list)
     if (W.SitterSheet && W.SitterSheet.back()) return true;
+    if (OWN && OWN.isOpen()) return OWN.back(); // Your Own Species (its email text first, then the form)
     // Back on a sheet with typing in it warns first (as a tap outside does); a second Back within 5 s throws it away
     if (ui.sheet) {
       if (ui.sheet.dirty && !(ui.sheet.backAt && Date.now() - ui.sheet.backAt < 5000)) { ui.sheet.backAt = Date.now(); toast("⚠️ Not Saved Yet: Press Back again to throw away what you typed."); return true; }

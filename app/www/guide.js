@@ -77,7 +77,10 @@
   // ---------- pieces ----------
   const item = (key, title, sub, extra) => `<button type="button" class="sgdit" data-sgdgo="${esc(key)}"><span class="sgdn"><b>${esc(title)}</b>${sub ? `<span class="muted small">${esc(sub)}</span>` : ""}${extra || ""}</span><span class="sgdgo" aria-hidden="true">›</span></button>`;
   const h3 = (t) => `<h3 class="sgdh">${esc(t)}</h3>`;
-  const spSub = (s) => [s.g === "Invert" ? "Invertebrate" : s.g, WATER[s.w || "fresh"]].filter(Boolean).join(" · ");
+  const spSub = (s) => [s.g === "Invert" ? "Invertebrate" : s.g, WATER[s.w || "fresh"], s.own ? "⭐ Your Species" : ""].filter(Boolean).join(" · ");
+  // Your Own Species (app/www/ownspecies.js): the ways to add one, when it is loaded
+  const O = () => ARC.OWNSP || null;
+  const ownMiss = (card, q, more) => (O() ? O().noMatchHtml(card, q, "sgdq", more) : "");
   const plSub = (p) => ["Plant", TYPE[p.type] || ""].filter(Boolean).join(" · ");
   // a kind of animal typed ("snail", "shrimp", "fish"): the species search leaves those words out (they name no one
   // species), so the matching Browse lists are offered, opened with the search cleared
@@ -87,10 +90,10 @@
     const sp = S(card).search(q, 8), pl = P(card) ? P(card).search(q, 6) : [];
     const grp = groupsOf(q).map((k) => BROWSE.find((b) => b[0] === k)).filter(Boolean).map(([k, n, f]) => [k, n, S(card).list.filter(f).length]).filter((x) => x[2]);
     const grpHtml = grp.length ? `<div class="sgdchips" role="group" aria-label="Browse The Guide">${grp.map(([k, n, c]) => `<button type="button" class="sgdchip" data-sgdgrp="sp-${esc(k)}">${esc(`All ${n} (${c})`)}</button>`).join("")}</div>` : "";
-    if (!sp.length && !pl.length && grpHtml) return grpHtml;
-    if (!sp.length && !pl.length) return `<div class="muted sgdempty">Nothing in the guide matches “${esc(q)}”. Try another name, or the scientific name.</div>`;
+    if (!sp.length && !pl.length && grpHtml) return grpHtml + ownMiss(card, q, true);
+    if (!sp.length && !pl.length) return `<div class="muted sgdempty">Nothing in the guide matches “${esc(q)}”. Try another name, or the scientific name.</div>${ownMiss(card, q)}`;
     const via = (x) => (x.via && x.via !== x.n && x.via !== x.sci ? ` · ${x.via}` : "");
-    return `${grpHtml}<div class="sgdlist" role="list">${sp.map((x) => `<div role="listitem">${item(`sp:${x.id}`, x.n, spSub(S(card).byId(x.id)) + via(x))}</div>`).join("")}${pl.map((x) => `<div role="listitem">${item(`pl:${x.id}`, x.n, plSub(P(card).byId(x.id)) + via(x))}</div>`).join("")}</div>`;
+    return `${grpHtml}<div class="sgdlist" role="list">${sp.map((x) => `<div role="listitem">${item(`sp:${x.id}`, x.n, spSub(S(card).byId(x.id)) + via(x))}</div>`).join("")}${pl.map((x) => `<div role="listitem">${item(`pl:${x.id}`, x.n, plSub(P(card).byId(x.id)) + via(x))}</div>`).join("")}</div>${ownMiss(card, q, true)}`;
   };
   const browseHtml = (card, v) => {
     const chips = [...BROWSE.map(([k, n]) => [`sp-${k}`, n]), ...(P(card) ? PL_BROWSE.map(([k, n]) => [`pl-${k}`, n]) : [])];
@@ -116,8 +119,17 @@
     const rec = recent().map((k) => { const [kind, id] = k.split(/:(.*)/s), x = kind === "sp" ? S(card).byId(id) : P(card) ? P(card).byId(id) : null; return x ? { k, x, kind } : null; }).filter(Boolean);
     return `${h3("Your Tanks' Species")}${msp.length ? `<div class="sgdlist" role="list">${msp.map((o) => `<div role="listitem">${item(`sp:${o.id}`, o.x.n, `In ${names(o.names)}`)}</div>`).join("")}</div>` : `<div class="muted sgdempty">No species linked yet. Open a tank's Edit Tank and link its livestock to the species guide, or search above.</div>`}
       ${h3("Your Plants")}${mpl.length ? `<div class="sgdlist" role="list">${mpl.map((o) => `<div role="listitem">${item(`pl:${o.id}`, o.x.n, `In ${names(o.names)}`)}</div>`).join("")}</div>` : `<div class="muted sgdempty">No plants linked yet. Add plants on a tank's Tank Map, then accept their care info.</div>`}
+      ${ownHtml(card)}
       ${h3("Recently Viewed")}${rec.length ? `<div class="sgdlist" role="list">${rec.map((o) => `<div role="listitem">${item(o.k, o.x.n, o.kind === "sp" ? spSub(o.x) : plSub(o.x))}</div>`).join("")}</div>` : `<div class="muted sgdempty">Species and plants you open show up here, on this phone.</div>`}
       ${browseHtml(card, v)}`;
+  };
+  // this phone's own species (ownspecies.js), with the button that adds one
+  const ownHtml = (card) => {
+    if (!O()) return "";
+    O().bindCard(card);
+    const own = O().all().filter((x) => S(card).byId(x.id)).sort((a, b) => a.n.localeCompare(b.n));
+    return O().kit(`${h3("Your Species")}${own.length ? `<div class="sgdlist" role="list">${own.map((x) => `<div role="listitem">${item(`sp:${x.id}`, x.n, spSub(x))}</div>`).join("")}</div>` : `<div class="muted sgdempty">Keep a fish, shrimp or snail the guide doesn't have? Add it with its care values and the Tank Planner checks it too.</div>`}
+      <div class="sgdacts" data-ownq=""><button type="button" class="primary alt" data-ownadd="">➕ Add Your Own Species</button><button type="button" class="primary alt" data-ownsug="">✉️ Suggest It To Us</button></div>`); // (drawn in the app's look: #sgdres redraws by itself)
   };
   // the tanks a species or plant is in now
   const inTanks = (card, kind, id) => tanks(card).filter((t) => (kind === "sp" ? spIn(t) : plIn(t)).includes(id)).map((t) => t.name);
@@ -126,7 +138,7 @@
     const shared = (x) => (x.win && x.win.t ? `<span class="muted small">Shared Temp ${esc(card._spRange("t", x.win.t))}${x.win.ph ? ` · pH ${esc(card._spRange("ph", x.win.ph))}` : ""}</span>` : "");
     const list = (xs, good) => (xs.length ? `<div class="sgdlist" role="list">${xs.map((x) => { const o = S(card).byId(x.id); return `<div role="listitem">${item(`sp:${x.id}`, o.n, x.why, good ? shared(x) : "")}</div>`; }).join("")}</div>`
       : `<div class="muted sgdempty">${good ? "No species in the guide pass every check with these. Keep species separate, or check one with Compare." : "No clear conflicts found in the guide."}</div>`);
-    return `${here.length ? `<div class="muted small sgdhere">In ${esc(names(here))}</div>` : ""}${card._spCardHtml(sp, { guide: true })}
+    return `${here.length ? `<div class="muted small sgdhere">In ${esc(names(here))}</div>` : ""}${card._spCardHtml(sp, { guide: true })}${sp.own && O() ? O().pageActsHtml(card, sp) : ""}
       <div class="sgdacts"><button type="button" class="primary alt" id="sgdcmp">Compare</button><button type="button" class="primary alt" id="sgduseopen">Use These Settings</button></div>
       ${h3("Good Tankmates")}${list(m.good, true)}
       ${h3("Bad Tankmates")}${list(m.bad, false)}

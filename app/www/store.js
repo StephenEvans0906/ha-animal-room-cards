@@ -169,7 +169,9 @@
     const maint = isObj(doc.maint) ? doc.maint : null;
     // Stocking Planner plans (optional; older backups have none): passed on as they are, the app cleans and merges them
     const plans = Array.isArray(doc.plans) ? doc.plans.filter((p) => isObj(p) && typeof p.id === "string" && !scrubTree(p).bad).slice(0, 500) : null;
-    return { ok: true, lists, counts: countsOf(lists), photos, plans, sitter, maint, skipped, skippedBy, missing, empty: LISTS.every((n) => !lists[n].length), exported: typeof doc.exported === "string" ? doc.exported : null };
+    // Your Own Species (optional; app/www/ownspecies.js cleans and merges them): passed on as they are
+    const ownSpecies = Array.isArray(doc.ownSpecies) ? doc.ownSpecies.filter((x) => isObj(x) && typeof x.id === "string" && !scrubTree(x).bad).slice(0, 500) : null;
+    return { ok: true, lists, counts: countsOf(lists), photos, plans, ownSpecies, sitter, maint, skipped, skippedBy, missing, empty: LISTS.every((n) => !lists[n].length), exported: typeof doc.exported === "string" ? doc.exported : null };
   }
   // Make one backup record safe for the card, in place. null and "" (the card's "not set") are left as they are.
   function cleanRecord(list, d, opts = {}) {
@@ -536,6 +538,8 @@
       await this.clearLost();
       // a backup's Stocking Planner plans join this phone's (by id; none is removed). A backup without plans leaves them alone.
       if (Array.isArray(parsed.plans) && parsed.plans.length) { try { const G = typeof window !== "undefined" ? window : globalThis; if (G.ARC && G.ARC.PLANS) G.ARC.PLANS.merge(parsed.plans); } catch (e) { /* the plans are extra: the lists are saved */ } }
+      // and its own species join this phone's the same way (by id; none is removed)
+      if (Array.isArray(parsed.ownSpecies) && parsed.ownSpecies.length) { try { const G = typeof window !== "undefined" ? window : globalThis; if (G.ARC && G.ARC.OWNSP) G.ARC.OWNSP.merge(parsed.ownSpecies); } catch (e) { /* the species are extra: the lists are saved */ } }
       // the import date is only for show: all the lists are saved, so a failure here doesn't undo the import
       this.meta = { ...this.meta, importedAt: new Date().toISOString(), backupExported: parsed.exported || null };
       this.metaFailed = false;

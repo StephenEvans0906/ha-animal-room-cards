@@ -48,7 +48,8 @@ if (fs.existsSync(src)) {
 // and Siphon's spreadsheet reader app/www/importer.js, which Import A Spreadsheet (www/rimport.js) reads files with
 // and the store update check and What's New (app/www/appupdate.js, shared with Siphon and Leaflitter)
 // and Add A Job (app/www/carejobs.js, the keeper's own jobs, shared with Siphon and Leaflitter)
-for (const [from, to] of [['app/www/sitter.js', 'sitter.js'], ['cards/journal.js', 'journal.js'], ['app/www/importer.js', 'importer.js'], ['app/www/appupdate.js', 'appupdate.js'], ['apps/shared/appkit.js', 'appkit.js'], ['app/www/carejobs.js', 'carejobs.js']]) {
+// and Your Own Species' form and rules (apps/shared/ownspkit.js, shared with Leaflitter)
+for (const [from, to] of [['app/www/sitter.js', 'sitter.js'], ['cards/journal.js', 'journal.js'], ['app/www/importer.js', 'importer.js'], ['app/www/appupdate.js', 'appupdate.js'], ['apps/shared/appkit.js', 'appkit.js'], ['app/www/carejobs.js', 'carejobs.js'], ['apps/shared/ownspkit.js', 'ownspkit.js']]) {
   const p = path.join(root, '..', '..', from);
   if (!fs.existsSync(p)) { console.error(from + ' not found'); process.exit(1); }
   fs.copyFileSync(p, path.join(www, to));

@@ -14,3 +14,5 @@ www/appupdate.js
 www/appkit.js
 # copied from ../../app/www/carejobs.js by scripts/configure.js (Add A Job, shared with Siphon and Leaflitter)
 www/carejobs.js
+# copied from ../shared/ownspkit.js by scripts/configure.js (Your Own Species, shared with Leaflitter)
+www/ownspkit.js

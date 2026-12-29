@@ -5666,7 +5666,7 @@ class FishRoomCard extends RoomCardBase {
     }
     const raw = (eid) => this._items(eid).map((x) => ({ summary: x.summary, status: x.status, description: x.description }));
     const ext = window.ARC && typeof window.ARC.fishBackupExtra === "function" ? window.ARC.fishBackupExtra() : null; // (the app's own extras, e.g. its Pet Sitter Sheet settings; the dashboard has none)
-    const doc = { format: "fish-room-backup", version: 1, exported: new Date().toISOString(), ...(ext && typeof ext === "object" ? { ...(ext.sitter ? { sitter: ext.sitter } : {}), ...(ext.maint ? { maint: ext.maint } : {}) } : {}), lists: { tanks: raw(F_TANKS), log: raw(F_LOG), supplies: raw(F_SUP), notes: raw("todo.fish_notes"), deleted: raw(F_DEL) } };
+    const doc = { format: "fish-room-backup", version: 1, exported: new Date().toISOString(), ...(ext && typeof ext === "object" ? { ...(ext.sitter ? { sitter: ext.sitter } : {}), ...(ext.maint ? { maint: ext.maint } : {}), ...(Array.isArray(ext.ownSpecies) ? { ownSpecies: ext.ownSpecies } : {}) } : {}), lists: { tanks: raw(F_TANKS), log: raw(F_LOG), supplies: raw(F_SUP), notes: raw("todo.fish_notes"), deleted: raw(F_DEL) } };
     const plans = this._app() && window.ARC && window.ARC.PLANS ? window.ARC.PLANS.all() : []; if (plans.length) doc.plans = plans; // (Stocking Planner, app only)
     return { name: `siphon-backup-${today}.json`, text: JSON.stringify(doc, null, 2), mime: "application/json" };
   }
@@ -7373,6 +7373,10 @@ class FishRoomCard extends RoomCardBase {
   _plnOn() { return this._app() && !!(window.ARC && window.ARC.PLANNER) && !!this._sp(); }
   // Breeding (the app only: app/www/breeding.js, window.ARC.BREED; tests 1420-1429)
   _brOn() { return this._app() && !!(window.ARC && window.ARC.BREED); }
+  // Your Own Species (the app only: app/www/ownspecies.js, window.ARC.OWNSP; tests 4700-4706): a search with no match offers
+  // ➕ Add Your Own Species and ✉️ Suggest It To Us; results mark the phone's own species
+  _ownNoMatchHtml(q, inId, more) { const O = window.ARC && window.ARC.OWNSP; return O && this._app() ? O.noMatchHtml(this, q, inId, more) : ""; }
+  _spOwnTag(id) { const S = this._sp(), sp = S && S.byId(id); return sp && sp.own ? `<span class="muted small"> · ⭐ Your Species</span>` : ""; }
   _sgdBtn(key, name) { return this._sgdOn() ? `<button type="button" class="link small sgdopen" data-sgdopen="${esc(key)}" aria-label="Open In Guide: ${esc(name)}">Open In Guide</button>` : ""; }
   _wpDefault() { return WP_DEFAULT.slice(); }
   // the care card, in the livestock section
@@ -7388,7 +7392,7 @@ class FishRoomCard extends RoomCardBase {
     return `<div class="spcard" role="region" aria-label="Care Card: ${esc(sp.n)}"><div class="plhh"><span><b>${esc(sp.n)}</b><br><i class="muted small">${esc(sp.sci || "")}</i></span>${gd ? "" : `<button type="button" class="link" id="spclose">Close</button>`}</div>
       ${sp.note ? `<div class="spnote">${esc(sp.note)}</div>` : ""}
       <div class="spgrid">${rows.filter(([, v]) => v).map(([k, v]) => `<div class="kv"><span>${k}</span><span>${esc(v)}</span></div>`).join("")}</div>
-      <div class="muted small">Typical ranges from common care guides${u.size ? "; ≈ marks values the guides agree on less" : ""}.${gd ? "" : " Not linked right? Change it in ✏️ Edit."}</div>${(() => { const S = this._sp(), src = S && S.sources ? S.sources(sp) : null; return src && src.line ? `<div class="muted small spsrc">${esc(src.line)}</div>` : ""; })()}${gd ? "" : this._sgdBtn(`sp:${sp.id}`, sp.n)}</div>`;
+      <div class="muted small">${sp.own ? "⭐ Your Species: the values you entered" : `Typical ranges from common care guides${u.size ? "; ≈ marks values the guides agree on less" : ""}`}.${gd ? "" : " Not linked right? Change it in ✏️ Edit."}</div>${(() => { const S = this._sp(), src = S && S.sources ? S.sources(sp) : null; return src && src.line ? `<div class="muted small spsrc">${esc(src.line)}</div>` : ""; })()}${gd ? "" : this._sgdBtn(`sp:${sp.id}`, sp.n)}</div>`;
   }
   // under the tank popup's livestock: the care card open, matches to accept, and the tips
   _spTipsHtml(t) {
@@ -7481,8 +7485,8 @@ class FishRoomCard extends RoomCardBase {
   _spResHtml(q, cur) {
     const res = this.speciesSearch(q, 6, { w: this._spFormWater() });
     if (!String(q || "").trim()) return `<div class="muted small">Type a name, like Neon Tetra or Blue Dream</div>`;
-    if (!res.length) return `<div class="muted small">Not In The Guide</div>`;
-    return res.map((x) => `<button type="button" class="spopt${x.id === cur ? " on" : ""}" data-spset="${esc(x.id)}"><b>${esc(x.n)}</b> <i class="muted small">${esc(x.sci)}</i>${x.via !== x.n && x.via !== x.sci ? `<span class="muted small"> · ${esc(x.via)}</span>` : ""}</button>`).join("");
+    if (!res.length) return `<div class="muted small">Not In The Guide</div>${this._ownNoMatchHtml(q)}`;
+    return res.map((x) => `<button type="button" class="spopt${x.id === cur ? " on" : ""}" data-spset="${esc(x.id)}"><b>${esc(x.n)}</b> <i class="muted small">${esc(x.sci)}</i>${x.via !== x.n && x.via !== x.sci ? `<span class="muted small"> · ${esc(x.via)}</span>` : ""}${this._spOwnTag(x.id)}</button>`).join("") + this._ownNoMatchHtml(q, "", true);
   }
   // Suggested Targets: the overlap of the linked rows' ranges, beside the tank's targets now
   _spEdRefresh() {
@@ -8274,7 +8278,7 @@ Object.assign(FishRoomCard.prototype, {
   _gdSpRes(q) {
     const g = this._state.gd; if (!String(q || "").trim()) return "";
     const res = this.speciesSearch(q, 6).filter((x) => !(g.sp || []).includes(x.id));
-    return res.length ? res.map((x) => `<button type="button" class="onbspr" data-gdsp="${esc(x.id)}"><b>${esc(x.n)}</b> <span>${esc(x.sci || "")}</span></button>`).join("") : `<div class="muted small">No Match: Pick a kind above, or add it later</div>`;
+    return res.length ? res.map((x) => `<button type="button" class="onbspr" data-gdsp="${esc(x.id)}"><b>${esc(x.n)}</b> <span>${esc(x.sci || "")}</span>${this._spOwnTag(x.id)}</button>`).join("") + this._ownNoMatchHtml(q, "gd_spq", true) : `<div class="muted small">No Match: Pick a kind above, or add it later</div>${this._ownNoMatchHtml(q, "gd_spq")}`;
   },
   // targets and group from the picked species (with the kind's preset, or the usual ammonia / nitrite / nitrate, for the rest)
   _gdSpFields(k) {
@@ -8748,8 +8752,8 @@ Object.assign(FishRoomCard.prototype, {
   _fitResHtml(f, t) {
     const q = String(f.q || "").trim(); if (!q) return `<div class="muted small">Type a fish, shrimp or snail you're thinking of buying.</div>`;
     const res = this._sp().search(q, 6, { w: this._spWater(t, undefined, undefined, []) || undefined });
-    if (!res.length) return `<div class="muted small">Nothing in the species guide matches “${esc(q)}”.</div>`;
-    return res.map((x) => `<button type="button" class="spopt" data-fitsp="${esc(x.id)}"><span><b>${esc(x.n)}</b>${x.via && x.via !== x.n && x.via !== x.sci ? ` <span class="muted small">(${esc(x.via)})</span>` : ""}<br><i>${esc(x.sci)}</i></span><span aria-hidden="true">›</span></button>`).join("");
+    if (!res.length) return `<div class="muted small">Nothing in the species guide matches “${esc(q)}”.</div>${this._ownNoMatchHtml(q, "fitq")}`;
+    return res.map((x) => `<button type="button" class="spopt" data-fitsp="${esc(x.id)}"><span><b>${esc(x.n)}</b>${x.via && x.via !== x.n && x.via !== x.sci ? ` <span class="muted small">(${esc(x.via)})</span>` : ""}${this._spOwnTag(x.id)}<br><i>${esc(x.sci)}</i></span><span aria-hidden="true">›</span></button>`).join("") + this._ownNoMatchHtml(q, "fitq", true);
   },
   // below the species: the check (redrawn alone as the count changes)
   _fitOutHtml(f, t) {
