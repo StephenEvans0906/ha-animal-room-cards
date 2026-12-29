@@ -18,7 +18,8 @@ function fakeApple() {
     const body = opt && opt.body ? JSON.parse(opt.body) : null, id = () => "id-" + ++n;
     let m;
     if (bare === "v1/apps/6853262620") return ok({ id: "6853262620", attributes: { bundleId: "app.onemoretank.reptiles" } });
-    if (bare.endsWith("/appPriceSchedule")) return S.appPrice ? ok(S.appPrice) : nf();
+    if (bare.endsWith("/appPriceSchedule")) return ok(S.appPrice || { id: "sched-empty", type: "appPriceSchedules" }); // Apple: an empty schedule for a new app
+    if (/^v1\/appPriceSchedules\/[^/]+\/manualPrices$/.test(bare)) return ok(S.appPrice ? [{ id: "ap-1", type: "appPrices" }] : []);
     if (bare.endsWith("/appAvailabilityV2")) return S.appAvail ? ok(S.appAvail) : nf();
     if ((m = /^v1\/subscriptionPricePoints\/([^/]+)\/equalizations$/.exec(bare))) return ok([{ id: "eq-CAN", relationships: { territory: { data: { type: "territories", id: "CAN" } } } }, { id: "eq-LKA", relationships: { territory: { data: { type: "territories", id: "LKA" } } } }]);
     if (bare === "v1/territories") return ok([{ id: "CAN" }, { id: "USA" }, { id: "LKA" }]);

@@ -36,6 +36,7 @@ const ALLOWED = [
   /^GET v1\/subscriptions\/[\w-]+\/(pricePoints|subscriptionLocalizations|prices|subscriptionAvailability|introductoryOffers|appStoreReviewScreenshot)$/,
   /^POST v2\/inAppPurchases$/, /^POST v1\/(inAppPurchaseLocalizations|inAppPurchasePriceSchedules|inAppPurchaseAvailabilities|inAppPurchaseAppStoreReviewScreenshots)$/,
   /^POST v1\/(subscriptionGroups|subscriptionGroupLocalizations|subscriptions|subscriptionLocalizations|subscriptionPrices|subscriptionAvailabilities|subscriptionIntroductoryOffers|subscriptionAppStoreReviewScreenshots)$/,
+  /^GET v1\/appPriceSchedules\/[^/]+\/manualPrices$/,
   /^POST v1\/appPriceSchedules$/, /^POST v2\/appAvailabilities$/,
   /^PATCH v1\/(inAppPurchaseAppStoreReviewScreenshots|subscriptionAppStoreReviewScreenshots|subscriptionGracePeriods)\/[\w-]+$/,
 ];
@@ -101,7 +102,9 @@ async function run({ app, apply = false, fetch = globalThis.fetch, token, log = 
 
   // ---- the app: Free, United States only
   const sched = (await get(api, `v1/apps/${A.id}/appPriceSchedule`)).data;
-  await step("app price Free (USD 0)", sched, async () => {
+  // A new app answers with an empty schedule: count it as set only when it holds a price.
+  const priced = sched && ((await get(api, `v1/appPriceSchedules/${sched.id}/manualPrices?limit=1`)).data || []).length > 0;
+  await step("app price Free (USD 0)", priced ? sched : null, async () => {
     const pp = await pricePoint(api, `v1/apps/${A.id}/appPricePoints?filter[territory]=${TERRITORY}&limit=200`, "0.0");
     return (await api.call("POST", "v1/appPriceSchedules", { data: { type: "appPriceSchedules", relationships: { app: rel("apps", A.id), baseTerritory: rel("territories", TERRITORY), manualPrices: { data: [{ type: "appPrices", id: "${p0}" }] } } }, included: [{ type: "appPrices", id: "${p0}", attributes: { startDate: null }, relationships: { appPricePoint: rel("appPricePoints", pp) } }] })).data;
   });
