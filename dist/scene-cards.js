@@ -154,6 +154,8 @@ const WALL = `
 .hm text { font:700 25px var(--font,sans-serif); letter-spacing:.09em; fill:#f6ecdc; opacity:.78; text-anchor:middle; pointer-events:none; paint-order:stroke; stroke:#0b0908cc; stroke-width:7px; stroke-linejoin:round; } .hm text.up { opacity:1; } .hm text.sm { font-size:22px; letter-spacing:0; } .hm text.bad { fill:var(--warn); }
 .box .wait { display:grid; place-items:center; color:var(--muted); font-size:18px; font-weight:600; }
 .hm .ex { position:absolute; top:0; right:0; display:flex; gap:10px; } .hm .ex div { min-height:48px; display:flex; align-items:center; gap:8px; padding:0 16px; border-radius:16px; background:var(--surface); font-size:16px; font-weight:700; cursor:pointer; } .hm .ex .lit { background:var(--on); color:#2b1c05; } .hm .ex ha-icon { --mdc-icon-size:22px; }
+.hm .cam { cursor:pointer; } .hm .cam .hit { fill:transparent; } .hm .cam .disc { fill:#14100ecc; stroke:#f3e9de66; stroke-width:2.5; } .hm .cam path { fill:#f3e9de; } .hm .cam.on .disc { fill:var(--acc); stroke:#fff; } .hm .cam.on path { fill:#1b1512; } .hm .cam.on .ring { fill:none; stroke:var(--acc); stroke-width:6; transform-box:fill-box; transform-origin:center; animation:camring 1.6s ease-out infinite; } @keyframes camring { from { transform:scale(.9); opacity:.9; } to { transform:scale(1.7); opacity:0; } } .hm .cam:focus-visible { outline:none; } .hm .cam:focus-visible .disc { stroke:var(--acc); stroke-width:5; } @media (prefers-reduced-motion:reduce) { .hm .cam.on .ring { animation:none; } }
+.live { position:fixed; inset:0; z-index:20; display:flex; flex-direction:column; background:#0b0908; color:var(--text); padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); } .live header { display:flex; align-items:center; gap:14px; padding:14px 20px; } .live h2 { margin:0; flex:1; min-width:0; font:500 26px/1.2 var(--hf); } .live h2 small { display:block; margin-top:2px; font:600 16px/1.3 var(--font,sans-serif); color:var(--muted); } .live.go h2 small { color:var(--good); } .live button { min-height:52px; padding:0 22px; border:0; border-radius:16px; background:var(--in); color:var(--text); font:700 17px var(--font,sans-serif); cursor:pointer; } .live button.again { background:var(--acc); color:var(--bg); } .live button[hidden] { display:none; } .live .view { position:relative; flex:1; min-height:0; } .live .view > * { position:absolute; inset:0; width:100%; height:100%; } .live img { object-fit:contain; } .live img[hidden] { display:none; } .live:not(.go) img { opacity:.6; } .live .film { display:grid; align-content:center; overflow:hidden; --ha-card-border-width:0; --ha-card-border-radius:0; --ha-card-background:none; } .live .film > * { display:block; width:min(100%,(100dvh - 90px)*16/9); margin:0 auto; }
 .vac { display:flex; flex-direction:column; gap:12px; min-height:0; } .vac .sl { font-size:17px; font-weight:600; } .vac .pl { flex:1; min-height:320px; height:auto; } .vb { display:grid; grid-auto-flow:column; grid-auto-columns:1fr; gap:10px; }
 .vac .so { flex:none; min-height:56px; display:flex; align-items:center; justify-content:center; gap:8px; border-radius:16px; background:var(--surface); font-size:17px; font-weight:700; cursor:pointer; } .vac .so.on { background:var(--acc); color:var(--bg); }
 .dial { display:flex; align-items:center; gap:16px; padding-top:18px; border-top:1px solid var(--line); } .in { flex:1; min-width:0; display:flex; align-items:center; gap:14px; font-size:18px; font-weight:700; cursor:pointer; } .in b { font:400 52px/1 var(--hf); color:var(--acc); } .in small { display:block; margin-top:3px; font-size:15px; font-weight:600; color:var(--muted); }
@@ -657,7 +659,7 @@ setConfig(config) {
 super.setConfig({ look: "ember", scene: {}, hero: {}, ...config });
 const w = config.wall || {};
 this._mode = 0;
-this._entities = [...new Set([...this._entities, ...(w.modes || []).flatMap((m) => (m.items || []).map((i) => i.entity)), (w.dial || {}).entity, ...(((w.map || {}).swaps || {}).entities || [])].filter(Boolean))];
+this._entities = [...new Set([...this._entities, ...(w.modes || []).flatMap((m) => (m.items || []).map((i) => i.entity)), (w.dial || {}).entity, ...(((w.map || {}).swaps || {}).entities || []), ...((w.map || {}).cams || []).flatMap((x) => [x.entity, x.fallback, x.sees, x.timer])].filter(Boolean))];
 }
 connectedCallback() {
 super.connectedCallback();
@@ -668,7 +670,8 @@ window.addEventListener("resize", this._fit);
 disconnectedCallback() {
 super.disconnectedCallback();
 clearInterval(this._clockT); this._clockT = null;
-clearTimeout(this._idleT); this._idleT = null;
+clearTimeout(this._idleT); this._idleT = null; clearTimeout(this._glowT);
+this._shutCam();
 window.removeEventListener("resize", this._fit);
 }
 _initShadow() {
@@ -740,6 +743,7 @@ this._tock();
 this._place();
 this._drawSpot();
 this._drawDial();
+this._drawCam();
 this._parts.go.className = this._side ? "go vac" : "go";
 this._morph(this._parts.go, this._side || ((this._config.wall || {}).go || []).filter((b) => this._isShown(b)).map((b) => this._big(b)).join(""));
 }
@@ -759,7 +763,7 @@ const map = this._config.wall.map, all = (m.items || []).filter((i) => this._isS
 const shape = (i, l) => { const a = `class="rp" aria-label="${esc(`${i.name}, ${l.sub}`)}" aria-pressed="${l.on}"${this._regAction(i.tap, i.hold)}`; return i.spot ? `<circle cx="${i.spot[0]}" cy="${i.spot[1]}" r="${Number(i.spot[2]) || 60}" ${a}/>` : `<polygon points="${i.area.map((q) => q.join(",")).join(" ")}" ${a}/>`; };
 const word = (i, l) => i.at && (l.gone || this._labels()) ? this._mapWord(i.text || [i.name], i.at, l.on) + (/^(On|Off|100%)$/.test(l.sub) ? "" : `<text class="sm${l.gone ? " bad" : " up"}" x="${i.at[0]}" y="${i.at[1] + 9 + ((i.text || [1]).length + 1) * 15}">${esc(l.sub)}</text>`) : "";
 const seen = at.map((i) => [i, this._lamp(i)]);
-body = this._mapBody((this._labels() ? map.words || [] : []).map((x) => this._mapWord(x.text, x.at)).join("") + seen.sort((a, b) => (a[0].spot ? 1 : 0) - (b[0].spot ? 1 : 0)).map((x) => shape(...x)).join("") + seen.map((x) => word(...x)).join(""),
+body = this._mapBody((this._labels() ? map.words || [] : []).map((x) => this._mapWord(x.text, x.at)).join("") + seen.sort((a, b) => (a[0].spot ? 1 : 0) - (b[0].spot ? 1 : 0)).map((x) => shape(...x)).join("") + seen.map((x) => word(...x)).join("") + (map.cams || []).map((x) => this._camIcon(x)).join(""),
 all.filter((i) => !at.includes(i)).map((i) => { const l = this._lamp(i); return `<div class="${l.on ? "lit" : ""}" aria-pressed="${l.on}"${this._regAction(i.tap, i.hold)}><ha-icon icon="${esc(l.gone ? "mdi:power-plug-off-outline" : i.icon || "mdi:lightbulb")}"></ha-icon>${esc(i.name)}</div>`; }).join(""));
 } else if (this._config.wall.map && !(this._map && this._map.failed)) {
 body = `<div class="wait" role="status">Loading The House</div>`;
@@ -780,6 +784,69 @@ if (host) this._map.show(modes.flatMap((x) => x.items || []).filter((i) => i.lam
 _mapOk() { return Boolean(this._map && this._map.ready); }
 _mapWord(t, at, up) { return t.map((l, i) => `<text class="${up ? "up" : ""}" x="${at[0]}" y="${at[1] + 9 + (i - (t.length - 1) / 2) * 30}">${esc(l)}</text>`).join(""); }
 _mapBody(inner, extra = "") { const [w, h] = this._config.wall.map.size; return `<div class="hm" style="--ar:${w / h}"><div class="fit"><svg viewBox="0 0 ${w} ${h}" role="group" aria-label="House Map">${inner}</svg></div>${extra ? `<div class="ex">${extra}</div>` : ""}</div>`; }
+_camIcon(x) {
+const s = this._st(x.sees), ago = s ? Date.now() - Date.parse(s.last_changed) : NaN, on = Boolean(s) && (s.state === "on" || (s.state === "off" && ago < 60000 && this._glowed && this._glowed.has(x.sees)));
+this._glowed = this._glowed || new Set();
+if (s && s.state === "on") this._glowed.add(x.sees); else if (!on) this._glowed.delete(x.sees); else { clearTimeout(this._glowT); this._glowT = setTimeout(() => this._requestRender(true), 60500 - ago); }
+const [a, b] = x.at;
+return `<g class="cam${on ? " on" : ""}" aria-label="${esc(`${x.name} Camera${on ? ", Someone There" : ""}`)}"${this._regAction(null, null, () => this._openCam(x))}><circle class="hit" cx="${a}" cy="${b}" r="58"/><circle class="ring" cx="${a}" cy="${b}" r="30" fill="none"/><circle class="disc" cx="${a}" cy="${b}" r="30"/><path transform="translate(${a - 20} ${b - 20}) scale(1.667)" d="M17,10.5V7A1,1 0 0,0 16,6H4A1,1 0 0,0 3,7V17A1,1 0 0,0 4,18H16A1,1 0 0,0 17,17V13.5L21,17.5V6.5L17,10.5Z"/></g>`;
+}
+_camCall(x, action) { const [d, n] = String((this._config.wall.map || {}).cam_service || "").split("."); return n ? Promise.resolve().then(() => this._hass.callService(d, n, { cam: x.entity, action })) : Promise.resolve(); }
+_openCam(x) {
+if (this._live) return;
+const el = Object.assign(document.createElement("div"), { className: "live" });
+el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", `${x.name} Camera`);
+el.innerHTML = `<header><h2>${esc(x.name)}<small role="status"></small></h2><button type="button" class="again" hidden>Try Again</button><button type="button" class="shut">Close</button></header><div class="view"><img alt="" hidden><div class="film"></div></div>`;
+const v = (this._live = { x, el, film: null });
+el.querySelector(".shut").addEventListener("click", () => this._shutCam());
+el.querySelector(".again").addEventListener("click", () => this._askCam());
+el.addEventListener("keydown", (e) => { if (e.key === "Escape") { e.preventDefault(); this._shutCam(); } });
+this._sheetEl.after(el);
+this._behind(true);
+el.querySelector(".shut").focus();
+const cam = this._st(x.entity) || {}, ev = this._st(x.fallback), pic = (s) => s && s.state !== "unavailable" && (s.attributes || {}).entity_picture, own = pic(cam), snap = pic(ev), evAt = ev ? Date.parse(ev.state) : NaN, late = snap && !(own && Date.parse(cam.last_changed) > evAt), img = el.querySelector("img");
+v.when = late && Number.isFinite(evAt) ? ` · ${seenAt(ev.state)}` : "";
+img.onload = () => { img.hidden = false; };
+img.onerror = () => { img.hidden = true; v.when = ""; if (late && own) { img.onerror = null; img.src = own; } };
+if (late || own) img.src = late ? snap : own;
+this._askCam();
+}
+_askCam() {
+const v = this._live; if (!v) return;
+const busy = (this._st(v.x.entity) || {}).state === "streaming" && (this._st(v.x.timer) || {}).state !== "active"; // still ending the last time: it has to finish first
+Object.assign(v, { asked: Date.now(), limit: busy ? 190000 : 85000, busy, was: false, bad: false });
+clearTimeout(v.t); v.t = setTimeout(() => this._drawCam(), v.limit + 100);
+clearTimeout(v.end); v.end = null;
+this._camCall(v.x, "open").catch(() => { if (this._live === v) { v.bad = true; this._drawCam(); } });
+this._drawCam();
+}
+_drawCam() {
+const v = this._live; if (!v) return;
+const live = (this._st(v.x.entity) || {}).state === "streaming" && (this._st(v.x.timer) || {}).state === "active", over = !live && (v.was || v.bad || Date.now() - v.asked >= v.limit);
+if (live) { v.was = true; if (!v.film) this._filmCam(v); else if (v.film.setConfig) v.film.hass = this._hass; }
+else if (v.film) { v.film = null; v.el.querySelector(".film").replaceChildren(); }
+v.el.classList.toggle("go", live);
+const say = live ? "Live · About 10 Seconds Behind" : over ? (v.was ? "Paused To Save Battery" : `Camera Didn't Answer · Last Picture${v.when}`) : `${v.busy ? "Getting Ready · Up To 2 Minutes" : "Waking Up The Camera"} · Last Picture${v.when}`, line = v.el.querySelector("small"), again = v.el.querySelector(".again");
+if (line.textContent !== say) line.textContent = say;
+again.hidden = !over; again.textContent = v.was ? "Keep Watching" : "Try Again";
+if (over) v.end = v.end || setTimeout(() => this._shutCam(), 45000); // nobody is looking any more: back to the house
+}
+async _filmCam(v) {
+const mark = (v.film = {});
+try {
+const make = (await window.loadCardHelpers()).createCardElement, none = { action: "none" };
+if (this._live !== v || v.film !== mark) return;
+const el = make({ type: "picture-entity", entity: v.x.entity, camera_view: "live", show_name: false, show_state: false, tap_action: none, hold_action: none, double_tap_action: none });
+el.hass = this._hass; v.film = el;
+v.el.querySelector(".film").replaceChildren(el);
+} catch (e) { if (this._live === v && v.film === mark) { v.film = null; v.bad = true; } }
+}
+_shutCam() {
+const v = this._live; if (!v) return;
+this._live = null; clearTimeout(v.t); clearTimeout(v.end);
+v.el.remove(); this._behind(false);
+this._camCall(v.x, "close").catch(() => {});
+}
 _drawDial() {
 const c = (this._config.wall || {}).dial;
 if (!c) return;
