@@ -171,9 +171,13 @@ const WALL = `
 .live { position:fixed; inset:0; z-index:20; display:flex; flex-direction:column; background:#0b0908; color:var(--text); padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); } .live header { display:flex; align-items:center; gap:14px; padding:14px 20px; } .live h2 { display:block; margin:0; flex:1; min-width:0; font:500 26px/1.2 var(--hf); } .live h2 small { display:block; margin-top:2px; font:600 16px/1.3 var(--font,sans-serif); color:var(--muted); } .live.airing h2 small { color:var(--good); } .live button { min-height:52px; padding:0 22px; border:0; border-radius:16px; background:var(--in); color:var(--text); font:700 17px var(--font,sans-serif); cursor:pointer; } .live button.again { background:var(--acc); color:var(--bg); } .live button[hidden] { display:none; } .live .view { position:relative; flex:1; min-height:0; } .live .view > * { position:absolute; inset:0; width:100%; height:100%; } .live img { object-fit:contain; } .live img[hidden] { display:none; } .live:not(.airing) img { opacity:.6; } .live .film { display:grid; align-content:center; overflow:hidden; --ha-card-border-width:0; --ha-card-border-radius:0; --ha-card-background:none; } .live .film > * { display:block; width:min(100%,(100dvh - 90px)*16/9); margin:0 auto; }
 .vac { display:flex; flex-direction:column; gap:12px; min-height:0; } .vac .sl { font-size:17px; font-weight:600; } .vac .pl { flex:1; min-height:320px; height:auto; } .vb { display:grid; grid-auto-flow:column; grid-auto-columns:1fr; gap:10px; }
 .vac .so { flex:none; min-height:56px; display:flex; align-items:center; justify-content:center; gap:8px; border-radius:16px; background:var(--surface); font-size:17px; font-weight:700; cursor:pointer; } .vac .so.on { background:var(--acc); color:var(--bg); }
-.dial { display:flex; align-items:center; gap:16px; padding-top:18px; border-top:1px solid var(--line); } .in { flex:1; min-width:0; display:flex; align-items:center; gap:14px; font-size:18px; font-weight:700; cursor:pointer; } .in b { font:400 52px/1 var(--hf); color:var(--acc); } .in small { display:block; margin-top:3px; font-size:15px; font-weight:600; color:var(--muted); }
+.dial { display:flex; align-items:center; gap:16px; padding-top:18px; border-top:1px solid var(--line); } .in { flex:1; min-width:0; display:flex; align-items:center; gap:14px; font-size:18px; font-weight:700; cursor:pointer; } .in b { font:400 52px/1 var(--hf); color:var(--acc); } .in small { display:block; margin-top:3px; font-size:17px; font-weight:600; color:var(--muted); }
 .set { flex:none; display:flex; align-items:center; gap:4px; } .set b { min-width:58px; text-align:center; font-size:24px; font-weight:700; } .set b.wait { color:var(--acc); } .stp { width:56px; height:56px; border-radius:50%; background:var(--in); display:grid; place-items:center; font-size:28px; font-weight:600; cursor:pointer; }
-.gb { display:flex; align-items:center; gap:12px; min-height:56px; padding:0 14px; border-radius:16px; background:var(--surface); font-size:17px; font-weight:700; line-height:1.2; cursor:pointer; } .gb ha-icon { flex:none; --mdc-icon-size:28px; color:var(--acc); } .gb small { display:block; margin-top:2px; font-size:14px; font-weight:600; color:var(--muted); } .gb.on { background:var(--acc); color:var(--bg); } .gb.on :is(ha-icon,small) { color:inherit; }
+.gb { display:flex; align-items:center; gap:12px; min-height:56px; padding:0 14px; border-radius:16px; background:var(--surface); font-size:17px; font-weight:700; line-height:1.2; cursor:pointer; } .gb ha-icon { flex:none; --mdc-icon-size:28px; color:var(--muted); } .gb small { display:block; margin-top:2px; font-size:16px; font-weight:600; color:var(--muted); } .gb.on { background:var(--acc); color:var(--bg); } .gb.on :is(ha-icon,small) { color:inherit; }
+.tell { display:none; } :host([data-tell]) .tell { display:grid; gap:10px; } .tell > div { display:flex; align-items:center; gap:14px; min-height:56px; padding:0 16px; border-radius:16px; background:var(--surface); font-size:18px; font-weight:700; line-height:1.25; cursor:pointer; } .tell ha-icon { flex:none; --mdc-icon-size:28px; color:var(--warn); } .tell small { font-size:16px; font-weight:600; color:var(--muted); margin-left:10px; }
+.tab small { margin-left:8px; font-size:15px; font-weight:600; color:var(--good); } .sl small { display:block; margin-top:4px; font-size:16px; font-weight:600; color:var(--muted); } .dim { position:fixed; inset:0; z-index:15; background:#000; opacity:0; pointer-events:none; transition:opacity .25s; } .dim.on { opacity:.66; transition:opacity 3s; }
+.modal-sheet { min-width:min(420px,90vw); } .modal-q { font-size:20px; line-height:1.35; } .modal-actions .mbtn { min-height:60px; min-width:120px; padding:0 24px; font-size:18px; border-radius:16px; }
+.pops input[type=range] { -webkit-appearance:none; appearance:none; height:52px; background:none; } .pops input[type=range]::-webkit-slider-runnable-track { height:16px; border-radius:8px; background:var(--surface-alt,#3f322b); } .pops input[type=range]::-moz-range-track { height:16px; border-radius:8px; background:var(--surface-alt,#3f322b); } .pops input[type=range]::-webkit-slider-thumb { -webkit-appearance:none; width:40px; height:40px; margin-top:-12px; border:0; border-radius:50%; background:var(--acc); } .pops input[type=range]::-moz-range-thumb { width:40px; height:40px; border:0; border-radius:50%; background:var(--acc); }
 .go { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); gap:12px; } .go .gb { min-height:84px; }
 .go.vac { display:flex; } .spot { order:-2; } .go.vac { order:-1; } .go.vac .so { min-height:64px; font-size:19px; } .go.vac .sl { font-size:18px; }
 :host([data-look=ember]) .wrap { padding:0; margin:0; max-width:none; width:100%; } :host([data-look=ember]) .cols { columns:auto; } .lt:active { opacity:.7; }
@@ -182,6 +186,8 @@ const WALL = `
   :host { display:grid; box-sizing:border-box; min-height:0; height:calc(100dvh - var(--top,0px)); overflow:hidden; padding:24px 28px calc(24px + env(safe-area-inset-bottom)); gap:20px 36px; grid-template-columns:minmax(0,1.06fr) minmax(0,1fr); grid-template-rows:auto auto minmax(0,1fr) auto; }
   .hm { container-type:size; } .hm .fit { width:min(100cqw,100cqh*var(--ar)); } /* one screen: the map fills the height that is left; on a phone the page scrolls and the map is as wide as the page */
   .spot { grid-column:1; grid-row:1/-1; } .stage { grid-column:2; grid-row:1; } .dial { grid-column:2; grid-row:2; } .wrap { grid-column:2; grid-row:3; overflow:hidden auto; scrollbar-width:none; } .go { grid-column:2; grid-row:4; }
+  :host([data-tell]) { grid-template-rows:auto auto minmax(0,1fr) auto auto; } .tell { grid-column:2; grid-row:4; } :host([data-tell]) .go { grid-row:5; }
+  .pops .sheet-bg { justify-content:flex-end; padding:0 28px; background:linear-gradient(90deg,#0000 46%,#000c 54%); } .pops .sheet { width:min(528px,47vw); box-sizing:border-box; } /* over the right side, so the house stays in view while its light changes */
 }
 `;
 
@@ -286,7 +292,7 @@ const define = (Base) => {
         `${rooms.map((r) => word(r.text || [r.name], r.at, on(r) ? "on" : r.clean ? "" : "no")).join("")}${(p.words || []).map((x) => word(x.text, x.at, "no")).join("")}${bot ? `<circle class="bot" cx="${bot[0]}" cy="${bot[1]}" r="24"/>` : ""}</svg>`;
       // On the picture of the house: rooms carry their own shape there (map: { points, at, text, dot }), so the drawn plan stays as the spare
       if (p.on_map && this._mapOk()) {
-        const q = rooms.filter((r) => r.map), i = inRoom && inRoom.map, b2 = p.home_t && this._truthy(p.home_t) ? p.map_dock : i ? i.dot || [i.at[0], i.at[1] + 42] : null;
+        const q = rooms.filter((r) => r.map), b2 = this._botAt(p);
         svg = this._mapBody(q.map((r) => `<polygon class="rp${on(r) ? " on" : ""}" points="${pts(r.map.points)}" aria-label="${esc(r.name)}" aria-pressed="${on(r)}"${this._regAction(null, null, pick(r))}/>`).join("") + q.filter((r) => on(r) || this._labels()).map((r) => this._mapWord(r.map.text || [r.name], r.map.at, on(r))).join("") + (b2 ? `<circle class="bot" cx="${b2[0]}" cy="${b2[1]}" r="15"/>` : ""));
       }
       if (!can) return [svg, ""];
@@ -297,6 +303,12 @@ const define = (Base) => {
       return [svg, `<div class="so on"${this._regAction(null, null, send)}>${esc(names.length ? `Clean ${names.length > 2 ? `${names.length} Rooms` : names.join(" + ")}` : p.all.name)}</div>`];
     }
     _mapOk() { return false; }
+    // Where the vacuum is on the picture of the house
+    _botAt(p) {
+      if (p.home_t && this._truthy(p.home_t)) return p.map_dock;
+      const here = p.here_t && String(this._tv(p.here_t) || "").toLowerCase().trim(), r = here && (p.rooms || []).find((x) => String(x.clean || "").toLowerCase().trim() === here), i = r && r.map;
+      return i ? i.dot || [i.at[0], i.at[1] + 42] : null;
+    }
     // map.labels false: a name only where it says something (a chosen room, a lamp that is offline)
     _labels() { return ((this._config.wall || {}).map || {}).labels !== false; }
     // Up and down for a thermostat: the number moves at once, and only where it stops is sent
@@ -359,7 +371,8 @@ const define = (Base) => {
       let body = "";
       // "Name|Small text|Right side|Where a tap goes|bad, warn or good", one per line
       const lines = (l) => l.split(/\r?\n/).map((x) => x.split("|").map((y) => y.trim())).filter((x) => x[0]).map(([a, b, tag, go, tone]) => `<div${this._regAction(this._goTo(go))}><span>${esc(a)}</span>${b ? `<small>${esc(b)}</small>` : ""}${tag ? `<em class="${/^(bad|warn|good)$/.test(tone) ? tone : ""}">${esc(tag)}</em>` : ""}</div>`).join("");
-      if (c.need) body = `<div class="sr">${this._needs().map((a) => `<div${this._regAction(this._needTap(a))}><span>${esc(a)}</span></div>`).join("") || "<div>Nothing Needs You</div>"}</div>`;
+      if (c.days) body = `<div class="sr">${lines(this._days()) || "<div>No Forecast Right Now</div>"}</div>`;
+      else if (c.need) body = `<div class="sr">${this._needs().map((a) => `<div${this._regAction(this._needTap(a))}><span>${esc(a)}</span></div>`).join("") || "<div>Nothing Needs You</div>"}</div>`;
       else if (c.pkg) body = this._pkgBody(c, btn, lines);
       else if (c.light) {
         const st = this._st(c.light), a = (st && st.attributes) || {}, on = Boolean(st && st.state === "on"), modes = a.supported_color_modes || [], send = (data, toast) => ({ action: "perform", service: "light.turn_on", data: { entity_id: c.light, ...data }, toast });
@@ -368,7 +381,7 @@ const define = (Base) => {
           const want = this._want && Date.now() < this._want.until ? this._want.v : 0, pct = want ? want : on ? Math.max(1, Math.round((Number(a.brightness || 255) / 255) * 100)) : 0, dim = modes.some((m) => m !== "onoff");
           const whites = modes.includes("color_temp") ? [["Warm", 2700], ["Neutral", 4000], ["Cool", 6000]].map(([name, k]) => btn({ name, tap: send({ color_temp_kelvin: k }, `${name} Sent`) })).join("") : "";
           body = `<div class="sv"><b class="num">${on || want ? (dim ? `${pct}%` : "On") : "Off"}</b></div>${dim ? `<input type="range" min="1" max="100" value="${pct || 1}" aria-label="Brightness">` : ""}${whites ? `<div class="sg">${whites}</div>` : ""}` +
-            btn({ name: on ? "Turn Off" : "Turn On", tap: { action: "perform", service: on ? "light.turn_off" : "light.turn_on", data: { entity_id: c.light }, toast: on ? "Off Sent" : "On Sent" } }) + (modes.some((m) => /^(hs|xy|rgb|rgbw|rgbww)$/.test(m)) ? btn({ name: "More Colors", tap: { action: "more-info", entity: c.light } }, "lk") : "");
+            btn({ name: on ? "Turn Off" : "Turn On", tap: { action: "perform", service: `${c.light.startsWith("light.") ? "light" : "homeassistant"}.turn_${on ? "off" : "on"}`, data: { entity_id: c.light }, toast: on ? "Off Sent" : "On Sent" } }) + (modes.some((m) => /^(hs|xy|rgb|rgbw|rgbww)$/.test(m)) ? btn({ name: "More Colors", tap: { action: "more-info", entity: c.light } }, "lk") : "");
         }
       } else {
         const items = (c.items || []).filter((i) => this._isShown(i)), chips = (c.chips || []).map((x) => this._renderChip(x)).filter(Boolean);
@@ -751,6 +764,7 @@ const define = (Base) => {
       super.disconnectedCallback();
       clearInterval(this._clockT); this._clockT = null;
       clearTimeout(this._idleT); this._idleT = null; clearTimeout(this._glowT);
+      for (const u of this._skies || []) u.then((f) => { if (typeof f === "function") f(); }).catch(() => {}); this._skies = null;
       this._shutCam();
       window.removeEventListener("resize", this._fit);
       window.removeEventListener("popstate", this._back); this._leaving = false;
@@ -761,6 +775,7 @@ const define = (Base) => {
       s.textContent = WALL;
       this._sheetEl.before(s);
       this._sheetEl.className = "pops";
+      this._dimEl = Object.assign(document.createElement("div"), { className: "dim" }); this._sheetEl.after(this._dimEl);
       for (const ev of ["pointerdown", "input", "keydown"]) this.shadowRoot.addEventListener(ev, () => this._awake());
     }
     _buildStructure() {
@@ -768,13 +783,50 @@ const define = (Base) => {
       if (!this._stageEl) return;
       const was = this._parts, make = (cls) => Object.assign(document.createElement("div"), { className: cls });
       if (was) for (const el of Object.values(was)) el.remove();
-      const p = this._parts = { spot: make("spot"), dial: make("dial"), go: make("go") };
+      const p = this._parts = { spot: make("spot"), dial: make("dial"), go: make("go"), tell: make("tell") };
       this._stageEl.before(p.spot);
       this._stageEl.after(p.dial);
-      this._pageEl.after(p.go);
+      this._pageEl.after(p.tell, p.go);
     }
+    // hero.days: a weather entity for the days in the weather pop-up; wall.rain: { entity, hours } for "Rain Around 4 PM"
+    _watchSky() {
+      const conn = this._hass && this._hass.connection, ask = (key, entity_id, forecast_type) => {
+        if (!entity_id || !conn || !conn.subscribeMessage) return;
+        this._skies.push(Promise.resolve(conn.subscribeMessage((m) => { this._sky2[key] = (m && m.forecast) || []; this._requestRender(true); }, { type: "weather/subscribe_forecast", forecast_type, entity_id })).catch(() => null));
+      };
+      if (this._skies || !conn || !this.isConnected) return;
+      this._skies = []; this._sky2 = this._sky2 || {};
+      ask("days", (this._config.hero || {}).days, "daily"); ask("rain", ((this._config.wall || {}).rain || {}).entity, "hourly");
+    }
+    _word(s) { return String(s || "").replace("clear-night", "clear").replace("partlycloudy", "partly cloudy").replace("lightning-rainy", "thunderstorms").replace("-variant", "").replace(/[-_]/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()); }
+    _days() {
+      return ((this._sky2 || {}).days || []).slice(0, 6).map((f) => {
+        const d = new Date(f.datetime), today = d.toDateString() === new Date(Date.now()).toDateString(), wet = Number(f.precipitation), odds = Number(f.precipitation_probability), n = (v) => `${Math.round(Number(v))}°`;
+        return `${today ? "Today" : d.toLocaleDateString("en-US", { weekday: "long" })}|${this._word(f.condition).replace(/^Clear$/, "Sunny")}${odds >= 20 ? ` · ${odds}% Rain` : wet >= 0.02 ? ` · ${wet.toFixed(1)} in Rain` : ""}|${n(f.temperature)}${Number.isFinite(Number(f.templow)) && f.templow !== null ? ` / ${n(f.templow)}` : ""}`;
+      }).join("\n");
+    }
+    _rainNote() {
+      const c = (this._config.wall || {}).rain, now = Date.now();
+      const f = c && ((this._sky2 || {}).rain || []).find((x) => { const t = Date.parse(x.datetime); return t + 3600000 > now && t < now + (c.hours || 12) * 3600000 && Number(x.precipitation_probability) >= (c.odds || 50); });
+      return f ? { text: Date.parse(f.datetime) <= now ? "Rain Expected Now" : `Rain Around ${new Date(f.datetime).toLocaleTimeString("en-US", { hour: "numeric" })}`, more: `${Math.round(f.precipitation_probability)}% Chance`, icon: "mdi:weather-rainy", tap: (this._config.hero || {}).tap } : null;
+    }
+    // Lines that show only while they matter. wall.notes: [{ text_t, more_t, icon, tap }]: an empty text hides it
+    _drawTell() {
+      const list = ((this._config.wall || {}).notes || []).map((n) => ({ ...n, text: this._tv(n.text_t), more: n.more_t ? this._tv(n.more_t) : "" })).concat(this._rainNote() || []).filter((n) => n.text).slice(0, 3), show = list.length && !this._side;
+      this.toggleAttribute("data-tell", Boolean(show));
+      this._put(this._parts.tell, show ? list.map((n) => `<div role="status"${this._regAction(n.tap)}><ha-icon icon="${esc(n.icon)}"></ha-icon><span>${esc(n.text)}${n.more ? `<small>${esc(n.more)}</small>` : ""}</span></div>`).join("") : "");
+    }
+    // wall.dim: { from: 22, to: 6 } (hours): darker overnight until someone touches it
+    _dimNow() {
+      const c = (this._config.wall || {}).dim, h = new Date(Date.now()).getHours(), night = c && (c.from > c.to ? h >= c.from || h < c.to : h >= c.from && h < c.to);
+      const on = Boolean(night && !this._live && !this._sheet && !this._confirmState && Date.now() - (this._touched || 0) > ((this._config.wall || {}).idle || 60) * 1000);
+      if (this._dimEl) this._dimEl.classList.toggle("on", on);
+    }
+    // Nobody is using it: safe to load the page again
+    get resting() { return !this._live && !this._sheet && !this._confirmState && !this._picked.size && Date.now() - (this._touched || 0) > 120000; }
     // Nobody has touched it for a while: close what was left open and go back to the first view
     _awake() {
+      this._touched = Date.now(); this._dimNow();
       clearTimeout(this._idleT);
       this._idleT = setTimeout(() => {
         this._idleT = null;
@@ -793,6 +845,7 @@ const define = (Base) => {
     _tock() {
       const el = this._heroEl && this._heroEl.querySelector(".clk"), d = new Date(Date.now()), t = `${d.getHours() % 12 || 12}:${String(d.getMinutes()).padStart(2, "0")}`;
       if (el && el.textContent !== t) el.textContent = t;
+      this._dimNow();
       if (this._day !== undefined && this._day !== d.getDate()) this._requestRender(true);
     }
     // Changes only what is different and leaves every other element where it is: the picture never leaves the page, and a tap under way keeps its button
@@ -820,14 +873,16 @@ const define = (Base) => {
     _put(el, html) { if (el._html !== html) { el._html = html; el.innerHTML = html; } }
     _renderHero() {
       if (!this._heroEl || !this._parts) return;
-      const h = this._config.hero, d = new Date(Date.now()), wx = this._st(h.weather), temp = wx && wx.attributes ? Number(wx.attributes.temperature) : NaN, [ico, word] = wx ? [WEATHER[wx.state] || "mdi:weather-partly-cloudy", String(wx.state).replace("clear-night", "clear").replace("partlycloudy", "partly cloudy").replace("lightning-rainy", "thunderstorms").replace("-variant", "").replace(/[-_]/g, " ").replace(/\b\w/g, (c) => c.toUpperCase())] : [];
+      this._watchSky();
+      const h = this._config.hero, d = new Date(Date.now()), wx = this._st(h.weather), temp = wx && wx.attributes ? Number(wx.attributes.temperature) : NaN, dark = (this._st("sun.sun") || {}).state === "below_horizon", [ico, word] = wx ? [(dark && { sunny: "mdi:weather-night", partlycloudy: "mdi:weather-night-partly-cloudy" }[wx.state]) || WEATHER[wx.state] || "mdi:weather-partly-cloudy", this._word(dark && wx.state === "sunny" ? "clear" : wx.state)] : [];
       this._day = d.getDate();
-      this._put(this._heroEl, `<div class="when1"><div class="clk num"></div><div>${esc(d.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" }))}</div></div>${wx && Number.isFinite(temp) ? `<div class="sky"${this._regAction({ action: "more-info", entity: h.weather })}><div><ha-icon icon="${ico}"></ha-icon><b class="num">${Math.round(temp)}°</b></div><div>${esc(word)}${h.hi_t && this._tv(h.hi_t) ? ` · ${esc(this._tv(h.hi_t))}` : ""}</div></div>` : ""}`);
+      this._put(this._heroEl, `<div class="when1"><div class="clk num"></div><div>${esc(d.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" }))}</div></div>${wx && Number.isFinite(temp) ? `<div class="sky"${this._regAction(h.tap || { action: "more-info", entity: h.weather })}><div><ha-icon icon="${ico}"></ha-icon><b class="num">${Math.round(temp)}°</b></div><div>${esc(word)}${h.hi_t && this._tv(h.hi_t) ? ` · ${esc(this._tv(h.hi_t))}` : ""}</div></div>` : ""}`);
       this._tock();
       this._place();
       this._drawSpot();
       this._drawDial();
       this._drawCam();
+      this._drawTell();
       this._parts.go.className = this._side ? "go vac" : "go";
       this._morph(this._parts.go, this._side || ((this._config.wall || {}).go || []).filter((b) => this._isShown(b)).map((b) => this._big(b)).join(""));
     }
@@ -835,20 +890,23 @@ const define = (Base) => {
     _drawSpot() {
       const modes = (this._config.wall || {}).modes || [], m = modes[this._mode] || modes[0];
       if (!m) return;
-      const tabs = modes.length > 1 ? `<div class="tabs">${modes.map((x) => `<div class="tab" aria-pressed="${x === m}"${this._regAction(null, null, () => { this._mode = modes.indexOf(x); this._picked.clear(); this._requestRender(true); })}><ha-icon icon="${esc(x.icon)}"></ha-icon>${esc(x.name)}</div>`).join("")}</div>` : "";
+      const tabs = modes.length > 1 ? `<div class="tabs">${modes.map((x) => `<div class="tab" aria-pressed="${x === m}"${this._regAction(null, null, () => { this._mode = modes.indexOf(x); this._picked.clear(); this._requestRender(true); })}><ha-icon icon="${esc(x.icon)}"></ha-icon><span>${esc(x.name)}${x.state_t && this._tv(x.state_t) ? `<small>${esc(this._tv(x.state_t))}</small>` : ""}</span></div>`).join("")}</div>` : "";
       let body = "";
       this._side = "";
       if (m.sheet) {
         const c = (this._config.sheets || {})[m.sheet] || {}, items = (c.items || []).filter((i) => this._isShown(i));
-const say = `<div class="sl" role="status">${esc(this._planNote || this._tv(c.line_t))}</div>`, [plan, send] = c.plan ? this._planParts(c.plan) : ["", ""], more = `<div class="vb">${items.map((i) => `<div class="so"${this._regAction(i.tap)}><ha-icon icon="${esc(i.icon)}"></ha-icon>${esc(i.name)}</div>`).join("")}</div>`;
+const say = `<div class="sl" role="status">${esc(this._planNote || this._tv(c.line_t))}${c.plan && c.plan.hint && !this._picked.size && this._truthy(c.plan.go_t) ? `<small>${esc(c.plan.hint)}</small>` : ""}</div>`, [plan, send] = c.plan ? this._planParts(c.plan) : ["", ""], more = `<div class="vb">${items.map((i) => `<div class="so"${this._regAction(i.tap)}><ha-icon icon="${esc(i.icon)}"></ha-icon>${esc(i.name)}</div>`).join("")}</div>`;
         // On the picture of the house nothing moves between the views: what belongs to this one takes the place of the large buttons
         if (c.plan && c.plan.on_map && this._mapOk()) { body = plan; this._side = say + send + more; } else body = `<div class="vac">${say}${plan}${send}${more}</div>`;
       } else if (this._mapOk()) {
         const map = this._config.wall.map, all = (m.items || []).filter((i) => this._isShown(i)), at = all.filter((i) => i.area || i.spot);
-        const shape = (i, l) => { const a = `class="rp" aria-label="${esc(`${i.name}, ${l.sub}`)}" aria-pressed="${l.on}"${this._regAction(i.tap, i.hold)}`; return i.spot ? `<circle cx="${i.spot[0]}" cy="${i.spot[1]}" r="${Number(i.spot[2]) || 60}" ${a}/>` : `<polygon points="${i.area.map((q) => q.join(",")).join(" ")}" ${a}/>`; };
+        const shape = (i, l) => { const a = `class="rp" aria-label="${esc(`${i.name}, ${l.sub}`)}" aria-pressed="${l.on}"${l.gone ? this._regAction(null, i.hold, () => this._toast(`${i.name} Is Offline`)) : this._regAction(i.tap, i.hold)}`; return i.spot ? `<circle cx="${i.spot[0]}" cy="${i.spot[1]}" r="${Number(i.spot[2]) || 60}" ${a}/>` : `<polygon points="${i.area.map((q) => q.join(",")).join(" ")}" ${a}/>`; };
         const word = (i, l) => i.at && (l.gone || this._labels()) ? this._mapWord(i.text || [i.name], i.at, l.on) + (/^(On|Off|100%)$/.test(l.sub) ? "" : `<text class="sm${l.gone ? " bad" : " up"}" x="${i.at[0]}" y="${i.at[1] + 9 + ((i.text || [1]).length + 1) * 15}">${esc(l.sub)}</text>`) : "";
-        const seen = at.map((i) => [i, this._lamp(i)]);
-        body = this._mapBody((this._labels() ? map.words || [] : []).map((x) => this._mapWord(x.text, x.at)).join("") + seen.sort((a, b) => (a[0].spot ? 1 : 0) - (b[0].spot ? 1 : 0)).map((x) => shape(...x)).join("") + seen.map((x) => word(...x)).join("") + ((map.cams || []).length ? CAM_PAINT : "") + (map.cams || []).map((x) => this._camIcon(x)).join(""),
+        const seen = at.map((i) => [i, this._lamp(i)]), away = Boolean(map.away_t && this._truthy(map.away_t));
+        // map.spots: [{ name, points, tap or say, away: false }]: things on the map that aren't lights. say: why nothing happens there
+        const spots = (map.spots || []).filter((x) => !(away && x.away === false)).map((x) => `<polygon points="${x.points.map((q) => q.join(",")).join(" ")}" class="rp" aria-label="${esc(x.name)}"${x.tap ? this._regAction(x.tap) : this._regAction(null, null, () => this._toast(x.say))}/>`).join("");
+        const vac = modes.map((x) => ((this._config.sheets || {})[x.sheet] || {}).plan).find((x) => x && x.on_map), bot = vac && vac.home_t && !this._truthy(vac.home_t) && !(vac.off_t && this._truthy(vac.off_t)) ? this._botAt(vac) : null;
+        body = this._mapBody((this._labels() ? map.words || [] : []).map((x) => this._mapWord(x.text, x.at)).join("") + seen.sort((a, b) => (a[0].spot ? 1 : 0) - (b[0].spot ? 1 : 0)).map((x, n, l) => (n === l.findIndex((y) => y[0].spot) ? spots : "") + shape(...x)).join("") + (at.some((i) => i.spot) ? "" : spots) + (bot ? `<circle class="bot" cx="${bot[0]}" cy="${bot[1]}" r="15"/>` : "") + seen.map((x) => word(...x)).join("") + ((map.cams || []).length ? CAM_PAINT : "") + (map.cams || []).map((x) => this._camIcon(x)).join(""),
           all.filter((i) => !at.includes(i)).map((i) => { const l = this._lamp(i); return `<div class="${l.on ? "lit" : ""}" aria-pressed="${l.on}"${this._regAction(i.tap, i.hold)}><ha-icon icon="${esc(l.gone ? "mdi:power-plug-off-outline" : i.icon || "mdi:lightbulb")}"></ha-icon>${esc(i.name)}</div>`; }).join(""));
       } else if (this._config.wall.map && !(this._map && this._map.failed)) {
         body = `<div class="wait" role="status">Loading The House</div>`;
@@ -892,7 +950,7 @@ const say = `<div class="sl" role="status">${esc(this._planNote || this._tv(c.li
       el.addEventListener("keydown", (e) => { if (e.key === "Escape") { e.preventDefault(); this._shutCam(); } });
       this._sheetEl.after(el);
       this._behind(true);
-      this._markCam();
+      this._syncBack();
       el.querySelector(".shut").focus();
       const cam = this._st(x.entity) || {}, ev = this._st(x.fallback), pic = (s) => s && s.state !== "unavailable" && (s.attributes || {}).entity_picture, own = pic(cam), snap = pic(ev), evAt = ev ? Date.parse(ev.state) : NaN, late = snap && !(own && Date.parse(cam.last_changed) > evAt), img = el.querySelector("img");
       v.when = late && Number.isFinite(evAt) ? ` · ${seenAt(ev.state)}` : "";
@@ -902,11 +960,31 @@ const say = `<div class="sl" role="status">${esc(this._planNote || this._tv(c.li
       this._askCam();
     }
     // The device's Back closes the camera, not the page: an open camera is one step in the browser's history, taken out again when it is closed any other way
-    _onCam() { return Boolean((history.state || {}).wallCam); }
-    _markCam() { if (!this._leaving && !this._onCam()) history.pushState({ wallCam: true }, ""); }
+    // The same goes for every pop-up and question here.
+    _marked() { return Boolean((history.state || {}).wallPop); }
+    _syncBack() {
+      if (this._leaving || !this.isConnected) return;
+      const open = Boolean(this._confirmState || this._live || this._sheet), on = this._marked();
+      if (open && !on) history.pushState({ wallPop: true }, "");
+      else if (!open && on) { this._leaving = true; history.back(); }
+    }
     _wentBack() {
-      if (this._leaving) { this._leaving = false; if (this._live) this._markCam(); return; }
-      if (this._live && !this._onCam()) this._shutCam(); // still on it: something opened over the camera was closed
+      if (this._leaving) { this._leaving = false; return void this._syncBack(); }
+      if (this._marked()) return; // still on it: something opened over the pop-up was closed
+      if (this._confirmState) this._closeConfirm(); else if (this._live) this._shutCam(); else if (this._sheet) this._closeSheet();
+    }
+    _openConfirm(tap) { super._openConfirm(tap); this._syncBack(); }
+    _closeConfirm() { super._closeConfirm(); this._syncBack(); }
+    _closeSheet() { super._closeSheet(); this._syncBack(); }
+    _executeTap(tap) {
+      if (tap && tap.action === "mode") { this._mode = tap.mode; this._picked.clear(); return void this._requestRender(true); }
+      // Leaving a pop-up for another page: its step has to be out of the history first, or it would take the new page with it
+      if (this._sheet && tap && (tap.action === "navigate" || tap.action === "more-info")) {
+        this._closeSheet();
+        const t0 = Date.now(), go = () => { if (this._leaving && Date.now() - t0 < 500) return void setTimeout(go, 20); super._executeTap(tap); };
+        return void go();
+      }
+      super._executeTap(tap); this._syncBack();
     }
     _askCam() {
       const v = this._live; if (!v) return;
@@ -946,7 +1024,7 @@ const say = `<div class="sl" role="status">${esc(this._planNote || this._tv(c.li
       const v = this._live; if (!v) return;
       this._live = null; clearTimeout(v.t); clearTimeout(v.end);
       v.el.remove(); this._behind(false);
-      if (this._onCam() && !this._leaving) { this._leaving = true; history.back(); }
+      this._syncBack();
       this._camCall(v.x, "close").catch(() => {});
     }
     _drawDial() {
@@ -973,8 +1051,19 @@ const say = `<div class="sl" role="status">${esc(this._planNote || this._tv(c.li
       if (this._c.hide_menu && !this._hid) { this._hid = true; this._menu = h.dockedSidebar !== undefined && h.dockedSidebar !== "always_hidden"; this._put(); }
       if (this._card) this._card.hass = h; else this._load();
     }
-    connectedCallback() { this._put(); if (this._h && !this._card) this._load(); }
-    disconnectedCallback() { clearTimeout(this._t); this._t = null; }
+    connectedCallback() { this._put(); if (this._h && !this._card) this._load(); if (this._c && this._c.refresh) this._w = setInterval(() => this._check(), 60000); }
+    disconnectedCallback() { clearTimeout(this._t); this._t = null; clearInterval(this._w); }
+    // refresh: true: a screen nobody reloads by hand. When the page or its cards were changed it loads itself again, once nobody is using it
+    async _check() {
+      if (this._old) { if (this._card && this._card.resting !== false) this._reload(); return; }
+      if (this._asking || !this._card || Date.now() - (this._checked || 0) < 590000) return;
+      this._asking = true; this._checked = Date.now();
+      try {
+        const now = JSON.stringify(await Promise.all([this._h.callWS({ type: "lovelace/resources" }), this._h.callWS({ type: "lovelace/config", url_path: this._c.from })]));
+        if (this._was === undefined) this._was = now; else if (now !== this._was) this._old = true;
+      } catch (e) { /* offline: next time */ } finally { this._asking = false; }
+    }
+    _reload() { location.reload(); }
     _put() { if (this._menu && this.isConnected) { this._menu = false; this.dispatchEvent(new CustomEvent("hass-dock-sidebar", { detail: { dock: "always_hidden" }, bubbles: true, composed: true })); } }
     async _load() {
       if (this._busy || this._t) return;
@@ -1285,7 +1374,7 @@ class MonthCard extends HTMLElement {
 .d.old{opacity:.6}.d{position:relative}.d.sh{background:var(--shb,color-mix(in srgb,var(--info) 34%,var(--surface)))}.d.sh::before{content:"";position:absolute;inset:0 0 auto;height:var(--shl,0);background:var(--info)}.d.now{box-shadow:inset 0 0 0 3px var(--acc);opacity:1}.d[aria-pressed=true]{background:var(--text);color:var(--bg);opacity:1}
 .dots{display:flex;gap:3px;height:6px}.dots u{width:6px;height:6px;border-radius:6px}.names{display:none}.lg{position:absolute;inset:auto 0 0;display:grid;gap:2px}.lg u{height:4px}.d:has(.lg){padding-bottom:11px}button:active{opacity:.6}
 .key{display:flex;flex-wrap:wrap;gap:0 2px;margin-top:8px;font-size:14px}.key>*{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 6px;border-radius:14px}.key i{width:11px;height:11px;border-radius:4px}.key button[aria-pressed=false]{opacity:.45;text-decoration:line-through}
-.r{width:100%;display:grid;grid-template-columns:88px 1fr;gap:12px;padding:12px var(--ix,4px);border-top:1px solid var(--lr,var(--line));text-align:left;font-weight:700;align-items:baseline;overflow-wrap:anywhere}h2+.r{border:0}.r .w{color:var(--acc);font-weight:800}.r span i{display:inline-block;width:9px;height:9px;border-radius:9px;margin-right:8px}.r small{display:block;font-size:14px;font-weight:600;color:var(--muted)}.r .full{white-space:pre-line;margin-top:4px}.r.past,.mb{opacity:.7}button.r{grid-template-columns:88px 1fr 12px}button.r::after{content:"";align-self:center;width:8px;height:8px;border:solid var(--muted);border-width:0 2px 2px 0;transform:rotate(45deg)}button.r[aria-expanded=true]::after{transform:rotate(-135deg)}.b .r{border:0;padding:9px var(--ix,4px)}h3{margin:14px var(--ix,4px) 2px;font-size:15px;font-weight:600;color:var(--muted)}.go{font:600 15px var(--font);color:var(--muted);min-height:44px;margin:-10px 0;padding:0}
+.r{width:100%;display:grid;grid-template-columns:88px 1fr;gap:12px;padding:12px var(--ix,4px);border-top:1px solid var(--lr,var(--line));text-align:left;font-weight:700;align-items:baseline;overflow-wrap:anywhere}h2+.r{border:0}.r .w{color:var(--acc);font-weight:800}.r span i{display:inline-block;width:9px;height:9px;border-radius:9px;margin-right:8px}.r small{display:block;font-size:14px;font-weight:600;color:var(--muted)}.r .full{white-space:pre-line;margin-top:4px}${c.big ? ".r{font-size:18px}.r small,h3{font-size:16px}" : ""}.r.past,.mb{opacity:.7}button.r{grid-template-columns:88px 1fr 12px}button.r::after{content:"";align-self:center;width:8px;height:8px;border:solid var(--muted);border-width:0 2px 2px 0;transform:rotate(45deg)}button.r[aria-expanded=true]::after{transform:rotate(-135deg)}.b .r{border:0;padding:9px var(--ix,4px)}h3{margin:14px var(--ix,4px) 2px;font-size:15px;font-weight:600;color:var(--muted)}.go{font:600 15px var(--font);color:var(--muted);min-height:44px;margin:-10px 0;padding:0}
 p{margin:0;padding:6px var(--ix,4px);color:var(--muted)}.err{color:var(--bad)}.mo{min-height:44px;color:var(--acc);font-weight:700;padding:0 4px}
 @media(min-width:720px){.all{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}.m{grid-column:span 2}.names.one s{-webkit-line-clamp:4!important}.d{height:116px;padding:6px}.d em{position:absolute;right:6px;top:5px}.d{position:relative;justify-content:flex-start;gap:3px}.dots{display:none}.names{display:block;font-size:13px;line-height:1.3}.names s{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;text-decoration:none;overflow:hidden;line-height:1.15;margin-bottom:4px;overflow-wrap:break-word;border-left:3px solid var(--e);padding-left:4px}.r{grid-template-columns:78px 1fr}button.r{grid-template-columns:78px 1fr 12px}}
 @media(min-width:1200px){.all.wide{grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);grid-template-rows:auto 1fr;column-gap:40px}.wide .m{grid-column:1;grid-row:1/3}}

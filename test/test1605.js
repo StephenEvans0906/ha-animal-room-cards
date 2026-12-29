@@ -52,7 +52,7 @@ const assert = require("assert"), fs = require("fs"), path = require("path"), { 
   await back(); assert.ok(!$(".live")); assert.strictEqual(w.location.pathname, "/wall", "still on the wall"); assert.strictEqual(H.state.page, "wall"); assert.strictEqual($(".spot").inert, false); assert.deepStrictEqual(calls.map((x) => x[3]), ["open", "close"]);
   for (let i = 0; i < 6; i++) { click(cams()[0]); await tick(); click($(".shut")); await tick(80); assert.strictEqual(H.state.page, "wall"); } assert.strictEqual(H.length, steps + 1, "no steps pile up");
   // closed and opened again before the browser has gone back: the new window stays, and Back still closes it
-  click(cams()[0]); await tick(); click($(".shut")); click(cams()[1]); await tick(80); assert.ok($(".live")); assert.strictEqual(H.state.wallCam, true); await back(); assert.ok(!$(".live")); assert.strictEqual(w.location.pathname, "/wall");
+  click(cams()[0]); await tick(); click($(".shut")); click(cams()[1]); await tick(80); assert.ok($(".live")); assert.strictEqual(H.state.wallPop, true); await back(); assert.ok(!$(".live")); assert.strictEqual(w.location.pathname, "/wall");
   // something opened over the camera closes first
   click(cams()[0]); await tick(); H.pushState({ dialog: "x" }, ""); await back(); assert.ok($(".live")); await back(); assert.ok(!$(".live")); assert.strictEqual(w.location.pathname, "/wall");
   await back(); assert.strictEqual(w.location.pathname, "/before", "with no camera open Back leaves as before"); H.forward(); await tick(80);
