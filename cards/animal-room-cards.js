@@ -1684,7 +1684,7 @@ class FishRoomCard extends RoomCardBase {
   _app() { return !!(this._config && this._config.layout === "app" && window.ARC && window.ARC.APP); }
   // @lazy extras (dashboard bundle: fetched on first use, build/build.js; the app and tests load this file whole)
   // a tank's photo for its card on the Tanks list (never cropped; not a viewer: the card opens the tank)
-  _phThumbFill(t) { return window.ARC.photos && window.ARC.photos.available() && t.id ? `<span class="phthumb phfill phnoview" data-thumb="${esc(window.ARC.photos.tankKey(t.id))}"></span>` : ""; }
+  _phThumbFill(t) { return this._P() && this._P().available() && t.id ? `<span class="phthumb phfill phnoview" data-thumb="${esc(this._P().tankKey(t.id))}"></span>` : ""; }
   _appCardFacts(t) {
     // ("Since Mar 2025": the month name is worked out once per date, not per tank on every redraw)
     const sinceOf = (d) => SINCE.get(d) || (SINCE.set(d, `Since ${new Date(`${d}T12:00:00`).toLocaleDateString("en-US", { month: "short", year: "numeric" })}`), SINCE.get(d));
@@ -1842,7 +1842,7 @@ class FishRoomCard extends RoomCardBase {
       if (this._phSrcClose()) return true; // 📷 Add A Photo's Take Photo / Choose From Photos sheet sits over everything
       if (s.appMenu) { const m = s.appMenu; s.appMenu = null; this._render(); this._appFocus = m === "tank" ? "#tpmenu" : m === "money" ? "#moneyadd" : "#appmenu"; this._appDoFocus(); return true; }
       if (s.logSheet && s.logMk) { s.logMk = null; this._render(); this._appFocus = "#logsheett"; this._appDoFocus(); return true; } // (Back from the several-tanks form: back to the tanks)
-      if (s.logSheet) { Object.assign(s, { logSheet: false, logMulti: false, logMk: null, logQ: "" }); this._render(); this._appFocus = s.open ? "#tpfab" : "#appfab"; this._appDoFocus(); return true; }
+      if (s.logSheet) { Object.assign(s, { logSheet: false, logMulti: false, logMk: null, logQ: "" }); this._render(); this._appFocus = s.open ? "#tpfab" : "#appfab, #todayfirst"; this._appDoFocus(); return true; }
       if (s.sortSheet) { s.sortSheet = false; this._render(); this._appFocus = "#appmenu"; this._appDoFocus(); return true; }
       return false;
     }
@@ -1898,7 +1898,7 @@ class FishRoomCard extends RoomCardBase {
     if (k === "sale") { Object.assign(s, { modal: "sale", saleType: "Sold", saleFor: String(t.id || ""), saleCat: null, saleWhat: null, open: null, editing: null, editLog: null, confirmDel: null }); this._render(); this._appFocus = "#mtitle"; this._appDoFocus(); return; }
     Object.assign(s, { modal: s.modal === "money" ? null : s.modal, open: t.uid, editing: null, sharing: null, moving: null, editLog: null, confirmDel: null, ttabKeep: true });
     if (s.modal) s.modal = null;
-    if (k === "photo") { s.ttab = "overview"; this._render(); if (window.ARC.photos && window.ARC.photos.available()) this._phPick(window.ARC.photos.tankKey(t.id)); return; }
+    if (k === "photo") { s.ttab = "overview"; this._render(); if (this._P() && this._P().available()) this._phPick(this._P().tankKey(t.id)); return; }
     s.ttab = "log"; s.ev = k; s.whatSel = null; s.trimSel = []; this._skipIds = F_NEW_EV; this._appEvSeen = k;
     this._render();
     this._appFocus = "#ev"; this._appDoFocus();
@@ -2014,7 +2014,8 @@ class FishRoomCard extends RoomCardBase {
     const openSheet = () => { s.logSheet = true; if (s.open) s.logTank = s.open; this._render(); this._appFocus = "#logsheett"; this._appDoFocus(); };
     r.getElementById("tpfab")?.addEventListener("click", openSheet);
     r.getElementById("appfab")?.addEventListener("click", openSheet);
-    const closeSheet = () => { Object.assign(s, { logSheet: false, logMulti: false, logMk: null, logQ: "" }); this._render(); this._appFocus = s.open ? "#tpfab" : "#appfab"; this._appDoFocus(); };
+    if (!r.getElementById("appfab")) r.getElementById("todayfirst")?.addEventListener("click", openSheet); // (Today's Log Something, with no + Log there)
+    const closeSheet = () => { Object.assign(s, { logSheet: false, logMulti: false, logMk: null, logQ: "" }); this._render(); this._appFocus = s.open ? "#tpfab" : "#appfab, #todayfirst"; this._appDoFocus(); };
     r.getElementById("sheetclose")?.addEventListener("click", closeSheet);
     const sov = r.getElementById("sheetov"); if (sov) sov.addEventListener("click", (e) => { if (e.target === sov) closeSheet(); });
     r.querySelectorAll("[data-logtank]").forEach((el) => el.addEventListener("click", () => { const pt = (this._model().tanks || []).find((x) => x.uid === el.dataset.logtank); if (pt && this._isPaused(pt)) { s.logSheet = false; this._pausedInfo(pt); return; } s.logTank = el.dataset.logtank; this._render(); this._appFocus = `[data-logtank="${String(s.logTank).replace(/["\\]/g, "\\$&")}"]`; this._appDoFocus(); }));
@@ -3270,7 +3271,7 @@ class FishRoomCard extends RoomCardBase {
       ${gone.length ? `<div class="muted small" style="margin-top:8px">Removed</div>${gone.map((p) => `<div class="kv"><span>${esc(p.name)}</span><span><button type="button" class="link" data-plundo="${esc(p.id)}">↩️ Restore</button></span></div>`).join("")}` : ""}`;
   }
   _plRowHtml(p, st) {
-    const th = st.tank && (st.saved || []).includes(p.id) ? this._phThumb(window.ARC.photos.plantKey(st.tank, p.id), "", p.name || "Plant") : "";
+    const th = st.tank && (st.saved || []).includes(p.id) ? this._phThumb(this._P().plantKey(st.tank, p.id), "", p.name || "Plant") : "";
     return st.open === p.id ? this._plEditorHtml(p, st)
       : `<div class="plrw">${th}<button type="button" class="plrow" data-plopen="${esc(p.id)}" aria-label="Edit ${esc(p.name || "Plant")}"><span class="pln">${p.name ? esc(p.name) : `<span class="muted">No Name Yet</span>`}</span>${plMini(p.cells)}<span class="muted small plt">${esc(plTagsTxt(p))}</span></button></div>`;
   }
@@ -3300,7 +3301,7 @@ class FishRoomCard extends RoomCardBase {
       <div class="muted small">Seen from above, back of the tank at the top. Tap every spot it grows.</div>
       <div class="seg wrap" role="group" aria-label="Tags">${PL_TAGS.map(([k, n]) => `<button type="button" class="segb${tags.includes(k) ? " on" : ""}" data-pltag="${k}" aria-pressed="${tags.includes(k)}">${n}</button>`).join("")}</div>
       <label>Note<input id="pl_note" value="${esc(p.note || "")}" placeholder="e.g. from the club auction"></label>
-      <div class="plbar">${st.tank && (st.saved || []).includes(p.id) ? `${this._phThumb(window.ARC.photos.plantKey(st.tank, p.id), "", p.name || "Plant")}<button type="button" class="phbtn" data-photo="${esc(window.ARC.photos.plantKey(st.tank, p.id))}" aria-label="Add Photo: ${esc(p.name || "This Plant")}">📷</button>` : `<span class="muted small">Save To Add Photos</span>`}<button type="button" class="link danger" id="pl_rm">Remove</button><button type="button" class="primary" id="pl_done">Done</button></div>
+      <div class="plbar">${st.tank && (st.saved || []).includes(p.id) ? `${this._phThumb(this._P().plantKey(st.tank, p.id), "", p.name || "Plant")}<button type="button" class="phbtn" data-photo="${esc(this._P().plantKey(st.tank, p.id))}" aria-label="Add Photo: ${esc(p.name || "This Plant")}">📷</button>` : `<span class="muted small">Save To Add Photos</span>`}<button type="button" class="link danger" id="pl_rm">Remove</button><button type="button" class="primary" id="pl_done">Done</button></div>
     </div>`;
   }
   // taps in the Plants section: they change the list being edited (saved with Edit Tank's Save)
@@ -3374,7 +3375,7 @@ class FishRoomCard extends RoomCardBase {
     const keys = new Set([p.name, ...(Array.isArray(p.names) ? p.names : [])].map(plKey).filter(Boolean));
     const byName = (w) => keys.has(plKey(w)) || String(w || "").split(",").some((x) => keys.has(plKey(x)));
     const trims = t.logs.filter((l) => l._d.type === "trim" && (Array.isArray(l._d.plantIds) ? l._d.plantIds.some((id) => ids.has(String(id))) : byName(l._d.what))).slice().reverse();
-    const pk = window.ARC.photos.plantKey(t.id, p.id);
+    const pk = this._P().plantKey(t.id, p.id);
     return `<div class="plhist" role="region" aria-label="History Of ${esc(p.name)}"><div class="plhh"><span>${this._phThumb(pk, "", p.name)}<b>${esc(p.name)}</b></span><span>${p.gone ? "" : this._phBtn(pk, p.name)} <button type="button" class="link" id="plhistclose">Close</button></span></div>
       <div class="kv"><span>Where</span><span>${esc(plWhere(p)) || `<span class="muted">Not Placed Yet</span>`}</span></div>
       <div class="kv"><span>Added</span><span>${p.added ? esc(pretty(p.added)) : `<span class="muted">Not Recorded</span>`}</span></div>
@@ -4827,7 +4828,7 @@ class FishRoomCard extends RoomCardBase {
     const app = !!(window.ARC && window.ARC.sharePng);
     const pw = o.layout === "story" ? 540 : o.layout === "wide" ? 600 : 540, ph = Math.round((pw * L.h) / L.w);
     const chip = (attr, k, label, on, extra = "") => `<button type="button" class="segb shchip ${on ? "on" : ""}" ${attr}="${esc(k)}" aria-pressed="${on}" ${extra}>${esc(label)}</button>`;
-    const P = window.ARC.photos;
+    const P = this._P();
     const showChips = SC.SECTIONS.map(([k, label]) => k === "photo" && !hasPhoto
       ? (P && P.available() ? `<button type="button" class="segb shchip" id="shaddphoto" data-key="${esc(P.tankKey(t.id))}" aria-label="Add Photo: ${esc(t.name)}">📷 Add Photo</button>`
         : `<button type="button" class="segb shchip" disabled aria-disabled="true" aria-label="Photo: No Photo Yet">No Photo Yet</button>`)
@@ -4872,7 +4873,7 @@ class FishRoomCard extends RoomCardBase {
     return this._shPhotoP;
   }
   async _shareReadPhoto(t) {
-    const P = window.ARC.photos;
+    const P = this._P();
     if (!P || !P.available()) return;
     try {
       const list = await P.list(P.tankKey(t.id)), cov = P.cover ? P.cover(list) : list && list[0]; // (the cover: Set As Cover's pick, else the newest)
@@ -4998,7 +4999,7 @@ class FishRoomCard extends RoomCardBase {
   // the photos of the journal's tanks (and their livestock rows), read once per opening; PNG / WebP made JPEG for the PDF
   // (coverOnly: just each tank's newest photo, for the Free preview of page 1)
   _jnLoad(scope, coverOnly) {
-    const P = window.ARC.photos;
+    const P = this._P();
     if (!P || !P.available()) return Promise.resolve();
     const key = coverOnly ? scope + "|cover" : scope;
     if (this._jnPhFor === key && this._jnPhP) return this._jnPhP;
@@ -5157,7 +5158,7 @@ class FishRoomCard extends RoomCardBase {
   // a Move that took every animal of a row (it is at 0 now): the row's photos go with them, to the row they're in now on
   // the other tank (its id from the Moved In entry, else the id that row has or will get). Returns the toast's note.
   async _phFollowMove(t, row, dest, what, inId, full) {
-    const P = window.ARC.photos;
+    const P = this._P();
     if (!row || !P.available() || typeof P.rekey !== "function") return "";
     try {
       const src = this._items(F_TANKS).map((x) => parse(x.description)).find((x) => x && x.id === t.id);
@@ -5172,9 +5173,9 @@ class FishRoomCard extends RoomCardBase {
       return n ? ` · ${n === 1 ? "Its Photo Moved" : "Its Photos Moved"} Too` : "";
     } catch (e) { return " · ⚠️ Photos Stayed On The Old Row"; }
   }
-  _phBtn(key, label, text = "📷") { return window.ARC.photos.available() ? `<button class="phbtn" data-photo="${esc(key)}" aria-label="Add Photo: ${esc(label)}">${text}</button>` : ""; }
+  _phBtn(key, label, text = "📷") { return this._P().available() ? `<button class="phbtn" data-photo="${esc(key)}" aria-label="Add Photo: ${esc(label)}">${text}</button>` : ""; }
   // label: what the photo is of (for "View Photos: <label>")
-  _phThumb(key, cls = "", label = "") { return window.ARC.photos.available() ? `<span class="phthumb ${cls}" data-thumb="${esc(key)}" data-label="${esc(label)}"></span>` : ""; }
+  _phThumb(key, cls = "", label = "") { return this._P().available() ? `<span class="phthumb ${cls}" data-thumb="${esc(key)}" data-label="${esc(label)}"></span>` : ""; }
   _phBind() {
     if (this._phBound) return;
     this._phBound = true;
@@ -5194,7 +5195,7 @@ class FishRoomCard extends RoomCardBase {
   _phFill() {
     if (window.ARC.photoTL && this._app && this._app()) window.ARC.photoTL.fill(this); // (the app's Photos tab: cards/phototimeline.js)
     this._phSrcKeep();
-    const P = window.ARC.photos;
+    const P = this._P();
     if (!P.available()) return;
     if (this._phRev !== P.rev) { this._phNewest = Object.create(null); this._phRev = P.rev; if (this._phImgs) this._phImgs.clear(); } // a backup restore added photos
     this._phNewest = this._phNewest || Object.create(null);
@@ -5253,7 +5254,7 @@ class FishRoomCard extends RoomCardBase {
     });
   }
   _phPick(key) {
-    const P = window.ARC.photos;
+    const P = this._P();
     if (!P.available()) { this._toast("⚠️ Couldn't Save The Photo: This Browser Can't Keep Photos"); return; }
     // the camera (capture: the phone's camera app) or the photo picker; both save through _phSave the same way
     const open = (cam) => {
@@ -5270,7 +5271,7 @@ class FishRoomCard extends RoomCardBase {
     if (this._app()) this._phSource(open); else open(false);
   }
   async _phSave(key, file) {
-    const P = window.ARC.photos;
+    const P = this._P();
     try {
       const data = await P.resize(file);
       try { await P.add(key, data); }
@@ -5283,19 +5284,19 @@ class FishRoomCard extends RoomCardBase {
       this._toast("✅ Photo Saved");
       await this._phRefresh(key);
       // the app's Tanks: a tank's first photo moves it from the rows to the cards (and the photo cache knows it now)
-      if (this._app && this._app() && window.ARC.photos) { try { const l = await window.ARC.photos.list(key); this._phNewest[key] = l[0] || null; } catch (e) { /* drawn next time */ } this._render(); }
+      if (this._app && this._app() && this._P()) { try { const l = await this._P().list(key); this._phNewest[key] = l[0] || null; } catch (e) { /* drawn next time */ } this._render(); }
     } catch (e) { this._toast(`⚠️ Couldn't Save The Photo: ${(e && e.message) || e}`); }
   }
   // reload one key's newest photo and repaint (and the viewer, if it's showing this key)
   async _phRefresh(key) {
     this._phNewest = this._phNewest || Object.create(null);
     delete this._phNewest[key];
-    if (this._pv && this._pv.key === key) { try { this._pv.list = await window.ARC.photos.list(key); } catch (e) { this._pv.list = []; } this._pv.i = Math.min(this._pv.i, Math.max(0, this._pv.list.length - 1)); this._pv.del = false; this._phViewer(); }
+    if (this._pv && this._pv.key === key) { try { this._pv.list = await this._P().list(key); } catch (e) { this._pv.list = []; } this._pv.i = Math.min(this._pv.i, Math.max(0, this._pv.list.length - 1)); this._pv.del = false; this._phViewer(); }
     this._phFill();
   }
   async _phOpen(key, from) {
     try {
-      const list = await window.ARC.photos.list(key);
+      const list = await this._P().list(key);
       if (!list.length) return;
       this._pv = { key, list, i: 0, del: false, focus: true, from: from || null };
       this._phViewer();
@@ -5348,7 +5349,7 @@ class FishRoomCard extends RoomCardBase {
     const act = this.shadowRoot.activeElement, had = act && el.contains(act) ? (act.dataset && act.dataset.pv) || "box" : null;
     const d = new Date(+cur.at), when = isNaN(d) ? "" : d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
     el.innerHTML = `<div class="pvbar"><span>${v.i + 1} / ${n}${when ? ` · ${esc(when)}` : ""}</span><button data-pv="close" aria-label="Close">✕</button></div>
-      <div class="pvimg">${window.ARC.photos.validData(cur.data) ? `<img src="${esc(cur.data)}" alt="Photo ${v.i + 1} Of ${n}">` : ""}</div>
+      <div class="pvimg">${this._P().validData(cur.data) ? `<img src="${esc(cur.data)}" alt="Photo ${v.i + 1} Of ${n}">` : ""}</div>
       <div class="pvbar"><button data-pv="prev" aria-label="Previous Photo" ${n < 2 ? "disabled" : ""}>‹</button><button data-pv="del" class="${v.del ? "danger" : ""}">${v.del ? "Tap Again To Delete" : "🗑️ Delete"}</button><button data-pv="next" aria-label="Next Photo" ${n < 2 ? "disabled" : ""}>›</button></div>`;
     if (el.parentNode !== this.shadowRoot) this.shadowRoot.appendChild(el);
     if (v.focus) { v.focus = false; el.focus(); }
@@ -5361,7 +5362,7 @@ class FishRoomCard extends RoomCardBase {
     if (v.busy) return; // a quick second tap while the first is deleting
     v.busy = true;
     const cur = v.list[v.i];
-    try { await window.ARC.photos.remove(cur.id); this._toast("✅ Photo Deleted"); }
+    try { await this._P().remove(cur.id); this._toast("✅ Photo Deleted"); }
     catch (e) { v.busy = false; v.del = false; this._phViewer(); this._toast(`⚠️ Couldn't Delete The Photo: ${(e && e.message) || e}`); return; }
     v.busy = false;
     v.list.splice(v.i, 1); v.i = Math.min(v.i, v.list.length - 1); v.del = false;
@@ -5371,7 +5372,7 @@ class FishRoomCard extends RoomCardBase {
   // the photo keys something on screen can show: every tank (archived too), its livestock rows and its plants (removed
   // plants too: they can be restored). Photos of removed rows, deleted tanks and never-saved plants are "not attached".
   _phAttached() {
-    const P = window.ARC.photos, keys = new Set(), loose = new Set();
+    const P = this._P(), keys = new Set(), loose = new Set();
     (this._model().tanks || []).forEach((t) => {
       if (t.id == null || t.id === "") return;
       keys.add(P.tankKey(t.id));
@@ -5384,7 +5385,7 @@ class FishRoomCard extends RoomCardBase {
     return (k) => keys.has(k) || loose.has(String(k).split(":")[1]);
   }
   async _phOrphans() {
-    const P = window.ARC.photos;
+    const P = this._P();
     if (!P.available() || !(this._model().tanks || []).length) return []; // nothing loaded yet: say nothing
     const on = this._phAttached();
     return (await P.all()).filter((x) => !on(x.key));
@@ -5405,7 +5406,7 @@ class FishRoomCard extends RoomCardBase {
     const doDel = async () => {
       let ok = false; try { ok = window.confirm(`Delete ${n} photo${n === 1 ? "" : "s"} that ${n === 1 ? "isn't" : "aren't"} attached to any tank, livestock or plant? This can't be undone.`); } catch (e) { ok = false; }
       if (!ok) { this._toast("Nothing Deleted"); return; }
-      try { const k = await window.ARC.photos.removeMany(list.map((x) => x.id)); this._toast(`✅ Deleted ${k} Photo${k === 1 ? "" : "s"}`); }
+      try { const k = await this._P().removeMany(list.map((x) => x.id)); this._toast(`✅ Deleted ${k} Photo${k === 1 ? "" : "s"}`); }
       catch (e) { this._toast(`⚠️ Couldn't Delete The Photos: ${(e && e.message) || e}`); }
       this._phNewest = Object.create(null);
       this._phOrphanShow();
@@ -5415,7 +5416,7 @@ class FishRoomCard extends RoomCardBase {
   // id per session (rekey never deletes; a failed move is tried again on a later render; a restore, which can bring
   // back photos under the old id, lets it look again)
   _phRekeyMerged() {
-    const P = window.ARC.photos;
+    const P = this._P();
     if (!P.available() || typeof P.rekey !== "function") return;
     const done = PH_REKEYED;
     if (done.rev !== P.rev) { done.clear(); done.rev = P.rev; }
@@ -5438,14 +5439,14 @@ class FishRoomCard extends RoomCardBase {
     if (!a && !b) return;
     let base = 0, ph = { n: 0, size: 0 };
     try { base = this._exportData("json").text.length; } catch (e) { return; }
-    try { const P = window.ARC.photos; if (P.available()) { const l = await (P.index ? P.index() : P.all()); ph = { n: l.length, size: l.reduce((n, x) => n + (x.size != null ? x.size : String(x.data || "").length) + 60, 0) }; } } catch (e) { ph = null; }
+    try { const P = this._P(); if (P.available()) { const l = await (P.index ? P.index() : P.all()); ph = { n: l.length, size: l.reduce((n, x) => n + (x.size != null ? x.size : String(x.data || "").length) + 60, 0) }; } } catch (e) { ph = null; }
     const mb = (n) => (n < 1048576 ? "Under 1 MB" : `About ${Math.round(n / 1048576)} MB`);
     if (a && a.isConnected) a.textContent = ph ? ` · ${ph.n ? `${ph.n} Photo${ph.n === 1 ? "" : "s"} · ` : ""}${mb(base + ph.size)}` : "";
     if (b && b.isConnected) b.textContent = ` · ${mb(base)}`;
   }
   // Full Backup: the file plus this device's photos (base64). Over 50 MB: asks first.
   async _backupWithPhotos(file) {
-    const P = window.ARC.photos;
+    const P = window.ARC.photos; // (this device's own photos: Home Assistant's are in Home Assistant's backups)
     if (!P.available()) return file;
     let all;
     try { all = await P.all(); } catch (e) { this._toast(`⚠️ Couldn't Read The Photos, So The Backup Has None: ${(e && e.message) || e}`); return file; }
@@ -5456,7 +5457,7 @@ class FishRoomCard extends RoomCardBase {
       if (!ok) { this._toast("Backup Made Without Photos"); return file; }
     }
     const doc = JSON.parse(file.text);
-    doc.photos = all.map((x) => (window.ARC.photos.out ? window.ARC.photos.out(x) : { key: x.key, at: x.at, data: x.data }));
+    doc.photos = all.map((x) => (P.out ? P.out(x) : { key: x.key, at: x.at, data: x.data }));
     return { ...file, text: JSON.stringify(doc, null, 2) };
   }
   // ---- export: CSV spreadsheets and a full JSON backup ----
@@ -5536,8 +5537,8 @@ class FishRoomCard extends RoomCardBase {
       <div class="msub">Spreadsheet files (CSV) open in Excel, Google Sheets or Numbers.</div>
       ${row("Full Log", `Every Entry, One Row Each (${logs.length})`, "ex_log")}
       ${row("Sales &amp; Purchases", "One Year, For Taxes", "ex_money", `<select id="ex_year" aria-label="Year">${years.map((y) => `<option ${y === yr ? "selected" : ""}>${y}</option>`).join("")}</select>`)}
-      ${row("Full Backup", this._hass && this._hass.local ? `Tanks, Log, Supplies And Photos (Backup File)${app ? `<span id="ex_json_sz"></span>` : ""}` : "Tanks, Log, Supplies And Page Settings (Backup File)", "ex_json")}${app && this._hass && this._hass.local && window.ARC.photos.available() ? row("Backup Without Photos", `Tanks, Log And Supplies (Backup File)<span id="ex_jsonnp_sz"></span>`, "ex_jsonnp") : ""}
-      ${window.ARC.photos.available() ? `<div class="muted small" style="margin-top:10px">Photos stay on this device (included in exported backups)</div><div id="phorph" aria-live="polite"></div>` : ""}
+      ${row("Full Backup", this._hass && this._hass.local ? `Tanks, Log, Supplies And Photos (Backup File)${app ? `<span id="ex_json_sz"></span>` : ""}` : "Tanks, Log, Supplies And Page Settings (Backup File)", "ex_json")}${app && this._hass && this._hass.local && this._P().available() ? row("Backup Without Photos", `Tanks, Log And Supplies (Backup File)<span id="ex_jsonnp_sz"></span>`, "ex_jsonnp") : ""}
+      ${this._P().available() ? `<div class="muted small" style="margin-top:10px">Photos stay on this device (included in exported backups)</div><div id="phorph" aria-live="polite"></div>` : ""}
       ${app ? "" : `<div class="muted small" style="margin-top:10px">If a download doesn't start in the Home Assistant app, tap Copy and paste it into a note or email.</div>`}
     </div></div>`;
   }
@@ -6143,7 +6144,7 @@ class FishRoomCard extends RoomCardBase {
       const qLine = (x) => { const q = t.quar.find((y) => y.name === x.name); return !q || !q.since || zeroRow(x) || t.archived ? "" : `<br><span class="small ${q.done ? "muted" : "warnc"}">${q.done ? "✅ Quarantine Done" : `🩺 Clear On ${esc(pretty(q.clear))}`}</span><br><span class="muted small">In Since ${esc(pretty(q.since))}${q.done ? "" : ` · Day ${q.day} Of ${t.qDays}`}</span>`; };
       // a row at 0 (every one moved or sold) stays in the data, so a later Added / Count lands on it, but isn't in the list:
       // "▸ N Moved, Sold Or Lost" at the bottom shows them (while the popup is open; Edit Tank still lists them to remove)
-      const lsRow0 = (x) => { const pk = window.ARC.photos.rowKey(t.id, this._phRid(t, x)); const hi = s.hiLs && ((x.base && x.base.rid && s.hiLs.rid === x.base.rid) || (!s.hiLs.rid && s.hiLs.name === x.name)); const nm = `<span class="lsname">${this._phThumb(pk, "", x.name)}<span class="lsn">${esc(x.name)}${this._spChip(t, x)}</span></span>`; return zeroRow(x) ? `<div class="kv lsrow muted${hi ? " hirow" : ""}">${nm}<span>0 · Moved, Sold Or Lost ${this._phBtn(pk, x.name)}</span></div>` : `<div class="kv lsrow${hi ? " hirow" : ""}"${hi ? ' aria-current="true"' : ""}>${nm}<span><span class="lscnt">${x.count == null ? `<span class="muted">Not Counted</span>` : esc(fmtCount(x.count))} ${this._phBtn(pk, x.name)}</span>${qLine(x)}</span></div>`; };
+      const lsRow0 = (x) => { const pk = this._P().rowKey(t.id, this._phRid(t, x)); const hi = s.hiLs && ((x.base && x.base.rid && s.hiLs.rid === x.base.rid) || (!s.hiLs.rid && s.hiLs.name === x.name)); const nm = `<span class="lsname">${this._phThumb(pk, "", x.name)}<span class="lsn">${esc(x.name)}${this._spChip(t, x)}</span></span>`; return zeroRow(x) ? `<div class="kv lsrow muted${hi ? " hirow" : ""}">${nm}<span>0 · Moved, Sold Or Lost ${this._phBtn(pk, x.name)}</span></div>` : `<div class="kv lsrow${hi ? " hirow" : ""}"${hi ? ' aria-current="true"' : ""}>${nm}<span><span class="lscnt">${x.count == null ? `<span class="muted">Not Counted</span>` : esc(fmtCount(x.count))} ${this._phBtn(pk, x.name)}</span>${qLine(x)}</span></div>`; };
       const lsRow = (x) => lsRow0(x) + this._spFindHtml(t, x);
       const lsOn = t.livestock.filter((x) => !zeroRow(x)), lsOut = t.livestock.filter((x) => zeroRow(x));
       const hiOut = s.hiLs && lsOut.some((x) => (x.base && x.base.rid && s.hiLs.rid === x.base.rid) || (!s.hiLs.rid && s.hiLs.name === x.name));
@@ -6241,7 +6242,7 @@ class FishRoomCard extends RoomCardBase {
         titleHtml: esc(t.name),
         subtitle: t.archived ? "Archived" : `${t.statusText}${t.nextWc && t.nextWc > todayStr() ? ` · Next ${prettyIn(t.nextWc, true)}${t.wcMaint ? " (Maintenance Day)" : ""}` : ""}`,
         alerts,
-        quickHtml: (window.ARC.photos.available() || this._shareOn() || this._jnOn() ? `<div class="phrow">${window.ARC.photos.available() ? `${this._phThumb(window.ARC.photos.tankKey(t.id), "phbanner", t.name)}${this._phBtn(window.ARC.photos.tankKey(t.id), t.name, "📷 Add Photo")}` : ""}${this._shareOn() ? `<button class="phbtn shbtn" id="sharebtn">📸 Share Tank</button>` : ""}${this._jnOn() ? `<button class="phbtn shbtn" id="jnbtn">📖 Tank Journal</button>` : ""}</div>` : "") + quickHtml,
+        quickHtml: (this._P().available() || this._shareOn() || this._jnOn() ? `<div class="phrow">${this._P().available() ? `${this._phThumb(this._P().tankKey(t.id), "phbanner", t.name)}${this._phBtn(this._P().tankKey(t.id), t.name, "📷 Add Photo")}` : ""}${this._shareOn() ? `<button class="phbtn shbtn" id="sharebtn">📸 Share Tank</button>` : ""}${this._jnOn() ? `<button class="phbtn shbtn" id="jnbtn">📖 Tank Journal</button>` : ""}</div>` : "") + quickHtml,
         statusHtml,
         blocksHtml,
         logFormHtml: t.archived ? `<div class="muted small">Archived: Unarchive To Log</div>` : this._isPaused(t) ? `<div class="muted small">Paused: Siphon Pro Ended</div>` : logFormHtml,
@@ -6268,8 +6269,9 @@ class FishRoomCard extends RoomCardBase {
       else if (tab === "tanks") page = APP.tanksHtml(this, { tanks, live, welcome: body, sampleBanner, plannedHtml: plannedApp, suppliesHtml: supplies.length || shopN ? suppliesHtml : suppliesHtml.replace('<button class="primary alt small" id="supadd">➕ Supply</button>', ""), archivedHtml: this._archivedHtml(archived.map((x) => ({ key: x.uid, name: x.name }))), calc: this._calcOn(), orders: ordN, rack: live.some((x) => (x.group || "Other") === "Shrimp") });
       else if (tab === "money") page = APP.appBar("Money");
       else page = APP.todayHtml(this) + (sampleBanner ? `<div style="padding:0 16px">${sampleBanner}</div>` : "");
-      // the main button, the same on every page: + Log on Tanks and Today (a tank page has its own), + Add (Purchase / Sale) on Money
-      const fab = live.length && (tab === "tanks" || tab === "today") ? APP.xfab("appfab", "plus", "Log", "Log Something") : "";
+      // the main button: + Log on Tanks (a tank page has its own), + Add (Purchase / Sale) on Money; none on Today, which is
+      // for checking off (its rows have their own buttons) and whose last row it would cover
+      const fab = live.length && tab === "tanks" ? APP.xfab("appfab", "plus", "Log", "Log Something") : "";
       const moneyFab = tab === "money" && s.modal === "money" ? APP.xfab("moneyadd", "plus", "Add", "Add A Purchase Or Sale", "", `aria-haspopup="menu" aria-expanded="${s.appMenu === "money"}"`)
         + (s.appMenu === "money" ? APP.menu([{ proxy: "moneybuy", icon: "receipt", label: "Purchase" }, { proxy: "moneysale", icon: "dollar", label: "Sale" }]).replace('class="amenu"', 'class="amenu up"') : "") : "";
       // a small popup with nothing to type (the Siphon Pro limit, Can't Show This One) stays a dialog; every form is a page
@@ -6843,7 +6845,7 @@ class FishRoomCard extends RoomCardBase {
     const today = todayStr(), all = this._hlCases(t);
     const open = all.filter((l) => !l._d.outcome), shut = all.filter((l) => l._d.outcome && l._d.closed && daysBetween(l._d.closed, today) < 7);
     if (!open.length && !shut.length) return "";
-    const act = !t.archived && !this._isPaused(t), P = window.ARC.photos, ph = P && P.available();
+    const act = !t.archived && !this._isPaused(t), P = this._P(), ph = P && P.available();
     const row = (l) => {
       const d = l._d, title = this._hlTitle(d), key = this._hlKey(d.id), day = d.date ? Math.max(1, daysBetween(d.date, today) + 1) : 0;
       const courses = (t.treats || []).filter((x) => x.health != null && String(x.health) === String(d.id));

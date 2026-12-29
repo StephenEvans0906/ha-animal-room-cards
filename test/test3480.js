@@ -20,12 +20,17 @@ const assert = require("assert");
       assert.ok(d.bar && d.back && d.back.w === 48 && d.back.h === 48 && d.back.x <= 16, `${app}: the kit's bar with a 48px back arrow at the left (${JSON.stringify(d.back)})`);
       d.av = await h.k(".k-hero .k-hero-av"); d.t = await h.k(".k-hero .k-hero-t"); d.st = await h.k(".k-hero .k-hero-st");
       assert.ok(d.av && d.av.w === 64 && d.av.h === 64 && d.av.radius === "16px", `${app}: the 64px emoji box (${JSON.stringify(d.av)})`);
-      assert.ok(d.t && d.t.text.length > 1 && d.st && d.st.text.length > 1, `${app}: the name and a status line`);
-      assert.ok(await h.k(".k-hero-st .k-dot"), `${app}: the status line's dot`);
+      // (declutter, Dec 29 2026: the bar shows the name, so the hero's copy is off screen (Siphon's h1 still read aloud), and a
+      // status line a tile already says is left out: Siphon's water change, Corkbark's feeding; Leaflitter's stays)
+      assert.ok(!d.t || (d.t.w <= 1 && d.t.h <= 1), `${app}: one copy of the name on screen, in the bar (${JSON.stringify(d.t)})`);
+      if (app === "leaflitter") { assert.ok(d.st && d.st.text.length > 1, `${app}: a status line`); assert.ok(await h.k(".k-hero-st .k-dot"), `${app}: the status line's dot`); }
+      else assert.ok(!d.st, `${app}: no status line the tiles repeat (${JSON.stringify(d.st)})`);
       d.pills = await h.kAll(".k-pills .k-pill");
-      assert.ok(d.pills.length >= 3 && d.pills.every((p) => p.h >= 48 && p.radius === `${p.h / 2}px`), `${app}: quick actions as 48px pills (${JSON.stringify(d.pills.slice(0, 3))})`);
-      assert.ok(new Set(d.pills.map((p) => p.y)).size === 1, `${app}: one row of pills`);
-      assert.ok(d.pills[0].y > d.t.y, `${app}: the pills under the hero`);
+      // (declutter: a compact grid of equal tiles, every one on screen, no sideways scroll)
+      const vw = await h.page.evaluate(() => innerWidth);
+      assert.ok(d.pills.length >= 3 && d.pills.every((p) => p.h >= 48 && p.x >= 0 && p.x + p.w <= vw), `${app}: quick actions as 48px+ tiles, all on screen (${JSON.stringify(d.pills.slice(0, 3))})`);
+      assert.ok(new Set(d.pills.map((p) => p.w)).size === 1, `${app}: equal widths`);
+      assert.ok(d.pills[0].y > d.av.y, `${app}: the quick actions under the hero`);
       d.kv = await h.kAll(".k-group > .k-kv");
       assert.ok(d.kv.length >= 3 && d.kv.every((x) => x.h >= 48), `${app}: facts as kit key / value rows (${d.kv.length})`);
       assert.ok((await h.kAll(".k-sect")).length >= 1, `${app}: kit section headings`);
@@ -37,9 +42,7 @@ const assert = require("assert");
     const v = (f) => ({ s: f(g.siphon), c: f(g.corkbark), l: f(g.leaflitter) });
     R.same("bar height", v((x) => x.bar.h)); R.same("back arrow left", v((x) => x.back.x));
     R.same("hero box left", v((x) => x.av.x)); R.same("hero box top", v((x) => x.av.y), 4);
-    R.same("hero name size", v((x) => x.t.fontSize), 0); R.same("hero name left", v((x) => x.t.x));
-    R.same("status size", v((x) => x.st.fontSize), 0);
-    R.same("pill height", v((x) => x.pills[0].h), 0); R.same("first pill left", v((x) => x.pills[0].x)); R.same("pill text size", v((x) => x.pills[0].fontSize), 0);
+    R.same("first pill left", v((x) => x.pills[0].x)); R.same("pill text size", v((x) => x.pills[0].fontSize), 0);
     R.same("fact row left", v((x) => x.kv[0].x)); R.same("fact row width", v((x) => x.kv[0].w)); R.same("fact text size", v((x) => x.kv[0].fontSize), 0);
     // back to the main list
     const BACK = { siphon: "#close", corkbark: "[data-act=back]", leaflitter: "#close" };

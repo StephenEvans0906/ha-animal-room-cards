@@ -74,6 +74,8 @@ ha-card.app { min-height: calc(100vh - var(--alk-t, 0px)); }
 #alkmore .k-row-t { font-size: 16px; font-weight: 500; overflow-wrap: anywhere; }
 #alkmore .k-row-sub { font-size: 13px; color: var(--k-muted); margin-top: 2px; overflow-wrap: anywhere; }
 #alkmore .k-chev { color: var(--k-muted); flex: none; }
+#alkmore .al-ask { padding: 12px 14px; background: var(--k-surface); border-radius: 16px; }
+#alkmore .al-ask .ask { margin: 0; }
 #alkmore .alknote { margin: 16px 4px 0; font-size: 13px; color: var(--k-muted); }
 `;
 
@@ -176,7 +178,10 @@ ha-card.app { min-height: calc(100vh - var(--alk-t, 0px)); }
   function moreHtml(card) {
     const mk = ARC.APP && ARC.APP.MARK ? ARC.APP.MARK.replace('class="mark"', 'class="mark k-bar-logo"') : "";
     const about = card._alkAbout ? `<p class="alknote" id="alkabout">Your tanks, log and money come from Home Assistant's Fish Room lists, so everything here is what the Fish Room card shows. Siphon Pro, backups, phone reminders and widgets are in the Siphon app only.</p>` : "";
-    return `<div class="appbar k-bar">${mk}<h1 id="alkmoretitle" class="k-title" tabindex="-1">More</h1></div><div class="alkin">${ROWS(card)}${about}</div>`;
+    const askOn = !(card._config && card._config.ask === false) && typeof card._askHtml === "function";
+    // the Fish Room card's Ask box (script.fish_assistant): log in your own words or ask, as on the classic page
+    const ask = askOn ? `<h2 class="k-sect" id="alkg_ask">Ask</h2><div class="al-ask" role="group" aria-labelledby="alkg_ask">${card._askHtml("Log Or Ask Anything…")}<p class="alknote">Log in your own words, ask a question, or change this page's settings.</p></div>` : "";
+    return `<div class="appbar k-bar">${mk}<h1 id="alkmoretitle" class="k-title" tabindex="-1">More</h1></div><div class="alkin">${ROWS(card)}${ask}${about}</div>`;
   }
   function moreAct(card, k) {
     const s = card._state;
@@ -198,7 +203,13 @@ ha-card.app { min-height: calc(100vh - var(--alk-t, 0px)); }
     if (!m) {
       m = card._alkMoreEl = W.document.createElement("div");
       m.id = "alkmore"; m.setAttribute("role", "region"); m.setAttribute("aria-labelledby", "alkmoretitle");
-      m.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("[data-alkmore]"); if (b) moreAct(card, b.dataset.alkmore); });
+      m.addEventListener("click", (e) => {
+        const t = e.target.closest ? e.target : null; if (!t) return;
+        if (t.closest("#askbtn")) { card._ask("fish_assistant"); return; }
+        if (t.closest("#ansclose")) { Object.assign(card._state, { answer: null, askConv: null }); card._render(); return; }
+        const b = t.closest("[data-alkmore]"); if (b) moreAct(card, b.dataset.alkmore);
+      });
+      m.addEventListener("keydown", (e) => { if (e.target && e.target.id === "asktext" && e.key === "Enter" && !e.shiftKey) { e.preventDefault(); card._ask("fish_assistant"); } });
     }
     const html = moreHtml(card);
     if (m._html !== html) { m.innerHTML = html; m._html = html; }
@@ -242,6 +253,9 @@ ha-card.app { min-height: calc(100vh - var(--alk-t, 0px)); }
     const app0 = P._app;
     const extrasIn = () => !(ARC.chunk && ARC.chunk.has && ARC.chunk.has("extras")) || !!ARC.fishExtras;
     P._app = function () { return app0.call(this) && extrasIn(); };
+    // photos: Home Assistant's media folder beside this browser's own (apps/shared/photosync.js, docs/launch/roomapps-photosync.md)
+    const ph0 = P._P;
+    P._P = function () { const base = ph0 ? ph0.call(this) : ARC.photos; return W.PhotoSync && base && this._app() ? W.PhotoSync.forCard(this, "siphon", base) : base; };
     const css0 = P._styleExtra;
     P._styleExtra = function (...a) { return (css0 ? css0.apply(this, a) : "") + (this._app() ? CSS : ""); };
     const r0 = P._render;

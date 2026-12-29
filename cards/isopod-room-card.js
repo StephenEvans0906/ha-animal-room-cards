@@ -696,7 +696,7 @@ class IsopodRoomCard extends RoomCardBase {
   async _removeItem(eid, it) {
     const pk = eid === I_LOG ? this._entryKey(parse(it.description)) : "";
     const res = await super._removeItem(eid, it);
-    const P = window.ARC.photos;
+    const P = this._P();
     if (pk && P.available()) { try { const l = await P.list(pk); if (l.length) { await P.removeMany(l.map((x) => x.id)); res.note = `${res.note || ""} · ${l.length === 1 ? "Its Photo" : `Its ${l.length} Photos`} Deleted Too`; } } catch (e) { res.note = `${res.note || ""} · ⚠️ Its Photos Stayed On This Device`; } }
     const d = parse(it.description);
     if (eid !== I_LOG || d.type !== "event" || !d.species || !(DATE_EV[d.event] || PROB_EV.includes(d.event) || CNT_EV.includes(d.event))) return res;
@@ -752,9 +752,9 @@ class IsopodRoomCard extends RoomCardBase {
     }
     this._phPick(key);
   }
-  _phBtn(key, label, text = "📷") { return window.ARC.photos.available() ? `<button class="phbtn" data-photo="${esc(key)}" aria-label="Add Photo: ${esc(label)}">${text}</button>` : ""; }
+  _phBtn(key, label, text = "📷") { return this._P().available() ? `<button class="phbtn" data-photo="${esc(key)}" aria-label="Add Photo: ${esc(label)}">${text}</button>` : ""; }
   // label: what the photo is of (for "View Photos: <label>")
-  _phThumb(key, cls = "", label = "") { return window.ARC.photos.available() ? `<span class="phthumb ${cls}" data-thumb="${esc(key)}" data-label="${esc(label)}"></span>` : ""; }
+  _phThumb(key, cls = "", label = "") { return this._P().available() ? `<span class="phthumb ${cls}" data-thumb="${esc(key)}" data-label="${esc(label)}"></span>` : ""; }
   _phBind() {
     if (this._phBound) return;
     this._phBound = true;
@@ -773,7 +773,7 @@ class IsopodRoomCard extends RoomCardBase {
   // fill the thumbnails in the page (called after each render)
   // the phone app's Photo Timeline for a colony (cards/phototimeline.js, app layout only: the dashboard draws nothing here)
   _ptlHtml(key, name, d) {
-    if (!(this._config && this._config.layout === "app" && window.ARC.photoTL && window.ARC.photos.available())) return "";
+    if (!(this._config && this._config.layout === "app" && window.ARC.photoTL && this._P().available())) return "";
     // (Added is kept as "Dec 24, 2026" or YYYY-MM-DD)
     // (R6: read the card's one way, iAddedIso: a yearless "Dec 7" is this year, never 2001; text that isn't a date: none)
     const start = iAddedIso(d && d.added) || "";
@@ -783,7 +783,7 @@ class IsopodRoomCard extends RoomCardBase {
   _phFill() {
     if (window.ARC.photoTL) window.ARC.photoTL.fill(this);
     this._phSrcKeep();
-    const P = window.ARC.photos;
+    const P = this._P();
     if (!P.available()) return;
     if (this._phRev !== P.rev) { this._phNewest = Object.create(null); this._phRev = P.rev; } // a backup restore added photos
     this._phNewest = this._phNewest || Object.create(null);
@@ -808,7 +808,7 @@ class IsopodRoomCard extends RoomCardBase {
     });
   }
   _phPick(key) {
-    const P = window.ARC.photos;
+    const P = this._P();
     if (!P.available()) { this._toast("⚠️ Couldn't Save The Photo: This Browser Can't Keep Photos"); return; }
     // the camera (capture: the phone's camera app) or the photo picker; both save through _phSave the same way
     const open = (cam) => {
@@ -825,7 +825,7 @@ class IsopodRoomCard extends RoomCardBase {
     if (this._config && this._config.layout === "app") this._phSource(open); else open(false);
   }
   async _phSave(key, file) {
-    const P = window.ARC.photos;
+    const P = this._P();
     try {
       const data = await P.resize(file);
       try { await P.add(key, data); }
@@ -843,12 +843,12 @@ class IsopodRoomCard extends RoomCardBase {
   async _phRefresh(key) {
     this._phNewest = this._phNewest || Object.create(null);
     delete this._phNewest[key];
-    if (this._pv && this._pv.key === key) { try { this._pv.list = await window.ARC.photos.list(key); } catch (e) { this._pv.list = []; } this._pv.i = Math.min(this._pv.i, Math.max(0, this._pv.list.length - 1)); this._pv.del = false; this._phViewer(); }
+    if (this._pv && this._pv.key === key) { try { this._pv.list = await this._P().list(key); } catch (e) { this._pv.list = []; } this._pv.i = Math.min(this._pv.i, Math.max(0, this._pv.list.length - 1)); this._pv.del = false; this._phViewer(); }
     this._phFill();
   }
   async _phOpen(key, from) {
     try {
-      const list = await window.ARC.photos.list(key);
+      const list = await this._P().list(key);
       if (!list.length) return;
       this._pv = { key, list, i: 0, del: false, focus: true, from: from || null };
       this._phViewer();
@@ -901,7 +901,7 @@ class IsopodRoomCard extends RoomCardBase {
     const act = this.shadowRoot.activeElement, had = act && el.contains(act) ? (act.dataset && act.dataset.pv) || "box" : null;
     const d = new Date(+cur.at), when = isNaN(d) ? "" : d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
     el.innerHTML = `<div class="pvbar"><span>${v.i + 1} / ${n}${when ? ` · ${esc(when)}` : ""}</span><button data-pv="close" aria-label="Close">✕</button></div>
-      <div class="pvimg">${window.ARC.photos.validData(cur.data) ? `<img src="${esc(cur.data)}" alt="Photo ${v.i + 1} Of ${n}">` : ""}</div>
+      <div class="pvimg">${this._P().validData(cur.data) ? `<img src="${esc(cur.data)}" alt="Photo ${v.i + 1} Of ${n}">` : ""}</div>
       <div class="pvbar"><button data-pv="prev" aria-label="Previous Photo" ${n < 2 ? "disabled" : ""}>‹</button><button data-pv="del" class="${v.del ? "danger" : ""}">${v.del ? "Tap Again To Delete" : "🗑️ Delete"}</button><button data-pv="next" aria-label="Next Photo" ${n < 2 ? "disabled" : ""}>›</button></div>`;
     if (el.parentNode !== this.shadowRoot) this.shadowRoot.appendChild(el);
     if (v.focus) { v.focus = false; el.focus(); }
@@ -914,7 +914,7 @@ class IsopodRoomCard extends RoomCardBase {
     if (v.busy) return; // a quick second tap while the first is deleting
     v.busy = true;
     const cur = v.list[v.i];
-    try { await window.ARC.photos.remove(cur.id); this._toast("✅ Photo Deleted"); }
+    try { await this._P().remove(cur.id); this._toast("✅ Photo Deleted"); }
     catch (e) { v.busy = false; v.del = false; this._phViewer(); this._toast(`⚠️ Couldn't Delete The Photo: ${(e && e.message) || e}`); return; }
     v.busy = false;
     v.list.splice(v.i, 1); v.i = Math.min(v.i, v.list.length - 1); v.del = false;
@@ -976,7 +976,7 @@ class IsopodRoomCard extends RoomCardBase {
   // an entry of a bin with an id gets 📷 (and its photo) beside ✏️ / ✕
   _lineBtns(eid, l, conf) {
     const html = super._lineBtns(eid, l, conf);
-    if (eid !== I_LOG || !window.ARC.photos.available()) return html;
+    if (eid !== I_LOG || !this._P().available()) return html;
     const d = l._d || parse(l.description), pk = d.type === "event" ? this._entryKey(d) : "";
     const label = `${d.event || "Entry"} ${prettyIn(careIso(d.date)) || ""}`.trim();
     return pk ? html.replace('<span class="lbtns">', `<span class="lbtns">${this._phThumb(pk, "", label)}${this._phBtn(pk, label)}`) : html;
@@ -2181,7 +2181,7 @@ class IsopodRoomCard extends RoomCardBase {
         footerHtml: this._itemFooterHtml({
           archived: Boolean(d.archived),
           confirmKey: name,
-          extraHtml: `${window.ARC.photos.available() ? `<button class="link" id="binphoto" aria-label="Add Photo: ${esc(name)}">📷 Photo</button>` : ""}${noResearch ? "" : `<button class="link" id="rr" ${s.researching ? "disabled" : ""}>${s.researching === name ? "⏳ Researching…" : "🔄 Research"}</button>`}`,
+          extraHtml: `${this._P().available() ? `<button class="link" id="binphoto" aria-label="Add Photo: ${esc(name)}">📷 Photo</button>` : ""}${noResearch ? "" : `<button class="link" id="rr" ${s.researching ? "disabled" : ""}>${s.researching === name ? "⏳ Researching…" : "🔄 Research"}</button>`}`,
         }),
       });
     } catch (e) {

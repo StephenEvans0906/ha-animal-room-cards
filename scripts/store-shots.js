@@ -171,7 +171,7 @@ function serve() {
     const srv = http.createServer((q, r) => {
       let p = decodeURIComponent(q.url.split("?")[0]); if (p === "/") p = "/index.html";
       if (p === "/build.json") { r.writeHead(200, { "content-type": "application/json" }); return r.end(JSON.stringify({ number: 1, commit: "0000000", date: "2026-12-20" })); }
-      const file = p === "/card/appkit.js" ? path.join(ROOT, "apps/shared/appkit.js") : p.startsWith("/card/") ? path.join(ROOT, "cards", path.basename(p)) : path.join(WWW, path.normalize(p));
+      const file = p === "/card/appkit.js" || p === "/card/photosync.js" ? path.join(ROOT, "apps/shared", path.basename(p)) : p.startsWith("/card/") ? path.join(ROOT, "cards", path.basename(p)) : path.join(WWW, path.normalize(p));
       fs.readFile(file, (e, d) => { if (e) { r.writeHead(404); return r.end("no"); } r.writeHead(200, { "content-type": TYPES[path.extname(p)] || "text/plain" }); r.end(d); });
     });
     srv.listen(0, "127.0.0.1", () => res(srv));

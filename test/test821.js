@@ -31,6 +31,7 @@ rig("test821", { width: 880, height: 720 }, async (open) => {
     const lt = await h.box(".lt h1, .lt.kdate .d"), pg = await h.box("#today"); // (the shared kit's header: Today's title is in the bar, its date over the list)
     assert.ok(lt.x - pg.x >= 0 && lt.x - pg.x <= 40, `${tag}: Today's title lines up with its list (${lt.x} vs ${pg.x})`);
     // the Log sheet: a centered dialog
+    await h.page.click("#nav_tanks"); await h.wait(300); // (+ Log from Tanks: Today has none, declutter Dec 29 2026)
     await h.R("#appfab").click(); await h.until(() => !!document.querySelector("fish-room-card").shadowRoot.querySelector("#sheetov .modal"), null, "sheet");
     const sh = await h.box("#sheetov .modal");
     assert.ok(sh.w <= 561 && sh.y > 10 && sh.b < v.height - 10, `${tag}: the Log sheet is a dialog (${JSON.stringify(sh)})`);

@@ -78,7 +78,7 @@ Screens: `rep/dash-*.png` (412×915 at 1×, plus `dash-wide-01-animals.png` at 1
 | Send Feedback, What's New, update notices | App-store things (appupdate.js isn't bundled). |
 | Sample animals | Would write sample records into the real lists. |
 | More From One More Tank Studio, the version line, "Your data stays on this phone" | Store links / phone wording; the foot says "Your Reptile Lists In Home Assistant". |
-| Photos tab and photo buttons | Photos are kept in the phone app's files; a photo tap says "📷 Photos Are Kept In The Corkbark App" (toast). |
+| Photo captions (and, with `ha_photos: false` or without photosync.js, the Photos tab and photo buttons) | The Photos tab shows Home Assistant's media folder `onemoretank/corkbark/` (docs/launch/roomapps-photosync.md); captions stay in the app. With the option off, a photo tap says "📷 Photos Are Kept In The Corkbark App" (toast). |
 | Settings → Daily Reminder | A phone notification. |
 | Widgets, reminders, Android Back, deep links | Phone-only (no Capacitor in the frame: those calls do nothing). |
 

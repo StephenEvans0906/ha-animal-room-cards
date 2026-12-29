@@ -236,6 +236,21 @@
       idx.push(e); await writeIdx(id, idx);
       return { ...e };
     });
+    // a photo from elsewhere (Home Assistant's media folder: apps/shared/photosync.js) at its own time; it becomes the cover
+    // only when `cover` says so (the newest stays the cover otherwise). One already at that time is left as it is.
+    db.putPhoto = (id, dataUrl, at, cover) => serial(async () => {
+      if (!okId(id) || !PT.okData(dataUrl) || !(Math.round(+at) > 0)) throw new Error("Not A Photo");
+      const idx = await readIdx(id), t = Math.round(+at);
+      if (idx.some((x) => x.at === t)) return null;
+      const e = { at: t, cap: "", cover: !!cover };
+      await pwrite(fileOf(id, e), dataUrl);
+      if ((await pread(fileOf(id, e))) !== dataUrl) throw new Error("The Phone Didn't Save The Photo");
+      // (a newer photo takes over a cover that was only the newest; a picked one stays)
+      const top = PT.order(idx)[0], cur = idx.find((x) => x.cover);
+      if (cover || !top || (t > top.at && (!cur || cur === top))) { idx.forEach((x) => { x.cover = false; }); e.cover = true; }
+      idx.push(e); await writeIdx(id, idx);
+      return { ...e };
+    });
     const edit = (id, fn) => serial(async () => { const idx = await readIdx(id), before = idx.map((x) => ({ ...x })); const r = fn(idx); if (r === false) return null; await writeIdx(id, idx); return before; });
     // these return the index as it was before (for Undo: db.photoUndo(id, before)), or null when nothing changed
     db.setCover = (id, at) => edit(id, (idx) => { if (!idx.some((x) => x.at === +at)) return false; idx.forEach((x) => { x.cover = x.at === +at; }); });

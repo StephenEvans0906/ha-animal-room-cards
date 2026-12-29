@@ -170,5 +170,18 @@
     card._toast(msg);
   }
 
-  ARC.APPLOOK_ISO = { dash, css: CSS, moreHtml, assets, base: BASE };
+  // ---------- photos: Home Assistant's media folder beside this browser's own (apps/shared/photosync.js) ----------
+  // a photo added here goes to onemoretank/leaflitter/ and reaches the Leaflitter app at its next Sync; the app's go both ways
+  const hookPhotos = (C) => {
+    const Pr = C && C.prototype; if (!Pr || Pr.__alPhotos) return;
+    Pr.__alPhotos = true;
+    const ph0 = Pr._P;
+    Pr._P = function () { const base = ph0 ? ph0.call(this) : ARC.photos; return W.PhotoSync && base && dash(this) ? W.PhotoSync.forCard(this, "leaflitter", base) : base; };
+  };
+  if (W.customElements) {
+    const C = W.customElements.get("isopod-room-card");
+    if (C) hookPhotos(C); else W.customElements.whenDefined("isopod-room-card").then(() => hookPhotos(W.customElements.get("isopod-room-card"))).catch(() => {});
+  }
+
+  ARC.APPLOOK_ISO = { dash, css: CSS, moreHtml, assets, base: BASE, hookPhotos };
 })();

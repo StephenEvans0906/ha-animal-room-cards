@@ -1,4 +1,5 @@
 [
+  "apps/shared/photosync.js",
   "apps/shared/appkit.js",
   "apps/isopod/src/isobreed.js",
   "apps/isopod/src/isolayout.js",

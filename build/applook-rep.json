@@ -1,5 +1,6 @@
 [
   { "css": "apps/reptile/www/styles.css", "into": "CorkbarkDash.css" },
+  "apps/shared/photosync.js",
   "cards/applook-rep-open.js",
   "apps/reptile/www/config.js",
   "apps/shared/appkit.js",

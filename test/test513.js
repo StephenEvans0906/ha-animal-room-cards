@@ -64,6 +64,7 @@ let recsLog = () => [];
   assert.ok(!R("#sheetov") && R("#ov .tpage") && card()._state.ttab === "log" && R("#ev").value === "added", "Livestock → Added form");
   // from Today, Purchase with a tank picked
   await h.tap("#close"); await h.tap(h.$("nav_today"));
+  assert.ok(!R("#appfab"), "no + Log on Today"); await h.tap(h.$("nav_tanks")); // (declutter: + Log from Tanks)
   await h.tap("#appfab");
   card()._state.logTank = null; await h.render();
   assert.ok(RA("[data-logtank]")[0].getAttribute("aria-checked") === "true" && RA("[data-logkind]").every((x) => !x.disabled), "nothing used yet: the first tank picked, the kinds on");
@@ -78,7 +79,7 @@ let recsLog = () => [];
   // the audit's P1: the sheet opened from Tanks or Today with nothing used yet shows a tank as picked, and ONE tap on a
   // kind logs for it (it said "Pick A Tank First" because the shown pick wasn't the real one)
   const toasts = []; h.w.document.addEventListener("hass-notification", (e) => toasts.push(String(e.detail && e.detail.message)));
-  for (const tab of ["nav_tanks", "nav_today"]) {
+  for (const tab of ["nav_tanks"]) { // (Today has no + Log since the declutter, Dec 29 2026)
     await h.tap("#close"); await h.tap(h.$(tab));
     card()._state.logTank = null; card()._state.open = null; await h.render();
     await h.tap("#appfab");

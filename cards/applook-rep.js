@@ -79,6 +79,8 @@
       this.keep = null; // the screen to come back to after the frame was taken off the page and put back
     }
     get cfg() { return this.card._config || {}; }
+    // Home Assistant's media folder for photos (apps/shared/photosync.js), unless the card says ha_photos: false
+    get haPhotos() { return !!W.PhotoSync && this.cfg.ha_photos !== false; }
     // the first hass, and every one after it
     setHass(h) {
       const first = !this.started; this.card._hass = h;
@@ -173,7 +175,8 @@
       if (this.keep && this.R && this.R.ui) { Object.assign(this.R.ui, this.keep); this.keep = null; this.R.render(); }
       if (this.pullDue) this.pull();
     }
-    // the store's files: the lists come from Home Assistant; settings stay in this browser (as on a phone); photos stay in the app
+    // the store's files: the lists come from Home Assistant; settings stay in this browser (as on a phone); photos are
+    // Home Assistant's media folder (photos(db) below), never files here
     backend() {
       const mem = Object.create(null), self = this, LS = W.localStorage, KEY = "corkbark-dashboard/settings";
       return {
@@ -221,9 +224,64 @@
           else if (self.pullDue) setTimeout(() => self.pull(), 0);
         }
       };
-      db.photo = async () => ""; db.photoList = async () => []; db.photoData = async () => ""; db.timelineData = async () => [];
-      db.photoStats = async () => ({ count: 0, bytes: 0 }); db.movePhotos = async () => ({ moved: 0, left: 0 }); db.tidyPhotos = async () => 0;
-      db.addPhoto = async () => { throw new Error("Photos Stay In The Corkbark App"); };
+      this.photos(db);
+    }
+    // the animals' photos: Home Assistant's media folder, onemoretank/corkbark/ (apps/shared/photosync.js), the same
+    // photos the Corkbark app syncs. A photo added here goes there; one deleted here goes once Undo has run out (as the
+    // app's files do); Set As Cover marks the file. Captions stay in the app. Without the photo code: none, as before.
+    photos(db) {
+      const self = this, PS = this.haPhotos ? W.PhotoSync : null;
+      db.movePhotos = async () => ({ moved: 0, left: 0 }); db.tidyPhotos = async () => 0;
+      if (!PS) {
+        db.photo = async () => ""; db.photoList = async () => []; db.photoData = async () => ""; db.timelineData = async () => [];
+        db.photoStats = async () => ({ count: 0, bytes: 0 });
+        db.addPhoto = async () => { throw new Error("Photos Stay In The Corkbark App"); };
+        return;
+      }
+      const C = PS.client("corkbark", () => self.card._hass), key = (id) => `animal:${id}`;
+      const hidden = new Set(), hk = (id, at) => `${id}|${+at}`; // deleted here, until Undo has run out
+      // newest first, exactly one cover (the picked one, else the newest), as rstore.js keeps it
+      const idx = async (id) => {
+        const l = (await C.of(key(id))).filter((x) => !hidden.has(hk(id, x.at))), c = l.find((x) => x.cover) || l[0];
+        return l.map((x) => ({ at: x.at, cap: "", cover: x === c, name: x.name }));
+      };
+      // a signed link from this page's own address (the frame's base is Corkbark's folder)
+      const url = async (x) => { const u = await C.url(x.name); return u.startsWith("/") ? W.location.origin + u : u; };
+      const plain = (l) => l.map(({ at, cap, cover }) => ({ at, cap, cover }));
+      db.photoList = async (id) => plain(await idx(id));
+      db.photoData = async (id, at) => { const x = (await idx(id)).find((e) => e.at === +at); return x ? url(x) : ""; };
+      db.photo = async (id) => { const x = (await idx(id)).find((e) => e.cover); return x ? url(x).catch(() => "") : ""; };
+      db.timelineData = async (id) => (await Promise.all((await idx(id)).map(async (x) => { try { return { at: x.at, cap: "", cover: x.cover, data: await url(x) }; } catch (e) { return null; } }))).filter(Boolean);
+      db.photoStats = async () => ({ count: C.items.length, bytes: 0 });
+      db.addPhoto = async (id, dataUrl) => {
+        const at = await C.add(key(id), dataUrl);
+        if ((await C.of(key(id))).some((x) => x.cover)) await C.setCover(key(id), null); // (a new photo is the cover, as in the app)
+        return { at, cap: "", cover: true };
+      };
+      db.removePhoto = async (id, at) => { const before = await db.photoList(id); if (!before.some((e) => e.at === +at)) return null; hidden.add(hk(id, at)); return before; };
+      db.photoUndo = async (id, before) => {
+        const keep = new Set((before || []).map((e) => +e.at));
+        for (const x of await C.of(key(id))) { if (keep.has(x.at)) hidden.delete(hk(id, x.at)); else hidden.add(hk(id, x.at)); }
+        const was = (before || []).find((e) => e.cover), now = (await idx(id)).find((e) => e.cover);
+        if (was && now && was.at !== now.at) await C.setCover(key(id), was.at);
+      };
+      db.purgePhoto = async (id, at) => {
+        if (!hidden.has(hk(id, at))) return false;
+        const x = (await C.of(key(id))).find((e) => e.at === +at);
+        if (x) await C.remove(x.name);
+        hidden.delete(hk(id, at));
+        return true;
+      };
+      db.setCover = async (id, at) => { const before = await db.photoList(id); if (!before.some((e) => e.at === +at)) return null; await C.setCover(key(id), at); return before; };
+      db.setCaption = async () => { throw new Error("Captions Stay In The Corkbark App"); };
+      // Home Assistant's folder changed (the phone synced, another browser): covers and timelines read again
+      if (this.photosOff) this.photosOff();
+      this.photosOff = C.on(async () => {
+        const X = self.R; if (!X || !X.photos || self.db !== db) return;
+        if (X.tl) Object.keys(X.tl).forEach((k) => { delete X.tl[k]; });
+        for (const it of db.lists.animals) { const id = (P(it.description) || {}).id; if (!id) continue; const c = await db.photo(id).catch(() => ""); if (c) X.photos[id] = c; else delete X.photos[id]; }
+        try { X.render(); } catch (e) { /* next draw */ }
+      });
     }
     // the writes: deletion records first (a cut-off delete is finished by the next sync), then adds and changes, then removes
     async send(ops) {
@@ -265,7 +323,7 @@
     // phone-only parts taken off the screens, every time the app draws (docs/design/applook/rep.md, "Hidden")
     watch(w, d) {
       const prune = () => {
-        for (const sel of HIDE) d.querySelectorAll(sel).forEach((el) => el.remove());
+        for (const sel of this.haPhotos ? HIDE_PH : HIDE) d.querySelectorAll(sel).forEach((el) => el.remove());
         // the More screen's studio list and its heading; its foot line about this phone
         d.querySelectorAll(".studio").forEach((el) => { const h = el.previousElementSibling; if (h && /\bsect\b/.test(h.className)) h.remove(); el.remove(); });
         d.querySelectorAll(".foot div").forEach((el) => { if (/stays on this phone/i.test(el.textContent)) el.textContent = "Your Reptile Lists In Home Assistant"; });
@@ -277,8 +335,10 @@
         d.querySelectorAll(".mlist").forEach((g) => { if (!g.children.length) { const h = g.previousElementSibling; if (h && /\bsect\b/.test(h.className)) h.remove(); g.remove(); } });
       };
       if (w.MutationObserver) new w.MutationObserver(prune).observe(d.body, { childList: true, subtree: true });
-      // photo buttons: photos are kept by the phone app, so a tap says so (every button answers)
+      // photo buttons: without Home Assistant's photos (no photo code, or ha_photos: false) photos are kept by the phone
+      // app, so a tap says so
       d.addEventListener("click", (e) => {
+        if (this.haPhotos) return;
         const b = e.target && e.target.closest && e.target.closest('[data-act="photo"], [data-act^="ph"], [data-act="fspic"]');
         if (!b) return;
         e.preventDefault(); e.stopImmediatePropagation();
@@ -287,8 +347,9 @@
     }
   }
   // what the dashboard leaves out (phone-only): Pro and purchases, backups and restores, the Home Assistant link screen,
-  // Send Feedback, What's New, sample animals, the build line, the Photos tab
-  const HIDE = ['[data-act="more:backup"]', '[data-act="more:pro"]', '[data-act="more:feedback"]', '[data-act="more:sync"]', '[data-act="whatsnew"]', '[data-act="studio"]', '[data-act="samples"]', '[data-act="buildline"]', '[data-act="atab"][data-t="photos"]', '[data-act="protest"]'];
+  // Send Feedback, What's New, sample animals, the build line (and the Photos tab without the photo code), a caption's editor
+  const HIDE0 = ['[data-act="more:backup"]', '[data-act="more:pro"]', '[data-act="more:feedback"]', '[data-act="more:sync"]', '[data-act="whatsnew"]', '[data-act="studio"]', '[data-act="samples"]', '[data-act="buildline"]', '[data-act="protest"]'];
+  const HIDE = HIDE0.concat('[data-act="atab"][data-t="photos"]'), HIDE_PH = HIDE0.concat('[data-act="phcap"]');
   // the frame is the screen: no outer page scroll, the tab bar at the frame's foot
   const DASH_CSS = "html,body{min-height:100%}body.dash{overscroll-behavior:contain}";
 

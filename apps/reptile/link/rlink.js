@@ -3,7 +3,7 @@
 // together into www/link.js, which rapp.js loads on a test build; a store build (REPTILE_RELEASE=1) has no link.js.
 // The phone keeps the same todo items as the Reptile Room card (todo.reptiles, todo.reptile_log, todo.reptile_freezer,
 // todo.reptile_supplies, todo.reptile_deleted), so records go across whole. Settings (feeding day, payday, retry days)
-// and photos stay on the phone.
+// stay on the phone; photos go to Home Assistant's media folder (apps/shared/photosync.js, docs/launch/roomapps-photosync.md).
 (function () {
   "use strict";
   const W = window;
@@ -65,12 +65,22 @@
         catch (e) { d.restore(before); throw e; }
       },
     };
+    // photos that came from Home Assistant (or went): the covers and timelines are read again, then the screen redrawn
+    async function photosAgain() {
+      const X = W.__reptile, d = R.db(); if (!X || !X.photos) { R.redraw(); return; }
+      if (X.tl) Object.keys(X.tl).forEach((k) => { delete X.tl[k]; });
+      for (const it of d.lists.animals) { const id = (P(it.description) || {}).id; if (!id) continue; const p = await d.photo(id).catch(() => ""); if (p) X.photos[id] = p; else delete X.photos[id]; }
+      R.redraw();
+    }
     const lock = (fn) => R.lock(async () => { const d = R.db(); if (fixMarkers(d)) await d.save(); return fn(); });
     const skin = { card: "card", head: "sect", muted: "muted small", input: "", btn: "btn", primary: "btn acc", row: "acts", warn: "warn small" };
     const link = W.RoomLink.create({
       app: "corkbark", store, lock, native, ios, plugins,
       toast: (m) => R.toast(m), redraw: () => R.redraw(), onPhoneChanged: () => R.changed(), openScreen: () => R.openMore("sync"),
       testBuild: () => R.testBuild(), hasSamples: () => !!(R.hasSamples && R.hasSamples()),
+      // photos (apps/shared/photosync.js): every animal's timeline, to and from Home Assistant's media folder
+      photos: () => (W.PhotoSync && R.db().putPhoto ? W.PhotoSync.corkStore(R.db(), () => R.db().lists.animals.map((it) => (P(it.description) || {}).id).filter((x) => typeof x === "string")) : null),
+      onPhotosChanged: photosAgain,
     });
     link.delegate(W.document);
     link.start().catch(() => {});
