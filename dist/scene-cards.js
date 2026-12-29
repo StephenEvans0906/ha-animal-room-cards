@@ -667,6 +667,8 @@ super.connectedCallback();
 this._clockT = this._clockT || setInterval(() => this._tock(), 2000);
 this._fit = this._fit || (() => this._place());
 window.addEventListener("resize", this._fit);
+this._back = this._back || (() => this._wentBack());
+window.addEventListener("popstate", this._back);
 }
 disconnectedCallback() {
 super.disconnectedCallback();
@@ -674,6 +676,7 @@ clearInterval(this._clockT); this._clockT = null;
 clearTimeout(this._idleT); this._idleT = null; clearTimeout(this._glowT);
 this._shutCam();
 window.removeEventListener("resize", this._fit);
+window.removeEventListener("popstate", this._back); this._leaving = false;
 }
 _initShadow() {
 super._initShadow();
@@ -804,6 +807,7 @@ el.querySelector(".again").addEventListener("click", () => this._askCam());
 el.addEventListener("keydown", (e) => { if (e.key === "Escape") { e.preventDefault(); this._shutCam(); } });
 this._sheetEl.after(el);
 this._behind(true);
+this._markCam();
 el.querySelector(".shut").focus();
 const cam = this._st(x.entity) || {}, ev = this._st(x.fallback), pic = (s) => s && s.state !== "unavailable" && (s.attributes || {}).entity_picture, own = pic(cam), snap = pic(ev), evAt = ev ? Date.parse(ev.state) : NaN, late = snap && !(own && Date.parse(cam.last_changed) > evAt), img = el.querySelector("img");
 v.when = late && Number.isFinite(evAt) ? ` · ${seenAt(ev.state)}` : "";
@@ -811,6 +815,12 @@ img.onload = () => { img.hidden = false; };
 img.onerror = () => { img.hidden = true; v.when = ""; if (late && own) { img.onerror = null; img.src = own; } };
 if (late || own) img.src = late ? snap : own;
 this._askCam();
+}
+_onCam() { return Boolean((history.state || {}).wallCam); }
+_markCam() { if (!this._leaving && !this._onCam()) history.pushState({ wallCam: true }, ""); }
+_wentBack() {
+if (this._leaving) { this._leaving = false; if (this._live) this._markCam(); return; }
+if (this._live && !this._onCam()) this._shutCam(); // still on it: something opened over the camera was closed
 }
 _askCam() {
 const v = this._live; if (!v) return;
@@ -849,6 +859,7 @@ _shutCam() {
 const v = this._live; if (!v) return;
 this._live = null; clearTimeout(v.t); clearTimeout(v.end);
 v.el.remove(); this._behind(false);
+if (this._onCam() && !this._leaving) { this._leaving = true; history.back(); }
 this._camCall(v.x, "close").catch(() => {});
 }
 _drawDial() {

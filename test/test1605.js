@@ -45,7 +45,18 @@ const assert = require("assert"), fs = require("fs"), path = require("path"), { 
   click($$(".cam")[1]); await tick(); assert.match($(".live img").src, /snap-yard$/); skew += 86000; await put({ "light.den": { state: "on" } }); assert.match(say(), /Didn't Answer/); assert.strictEqual($(".again").textContent, "Try Again");
   fail = true; click($(".again")); await tick(); assert.match(say(), /Didn't Answer/); fail = false; click($(".again")); await tick(); assert.match(say(), /^Waking/);
   $(".live").dispatchEvent(new w.KeyboardEvent("keydown", { key: "Escape", bubbles: true })); assert.ok(!$(".live"));
+  // the device's Back closes the camera and stays on this page; closing it any other way leaves no extra step behind
+  await tick(80); const H = w.history, back = async () => { H.back(); await tick(80); }, cams = () => $$(".cam");
+  H.replaceState({ page: "before" }, "", "/before"); H.pushState({ page: "wall" }, "", "/wall"); const steps = H.length;
+  calls.length = 0; click(cams()[0]); await tick(); assert.strictEqual(H.length, steps + 1); assert.strictEqual(w.location.pathname, "/wall");
+  await back(); assert.ok(!$(".live")); assert.strictEqual(w.location.pathname, "/wall", "still on the wall"); assert.strictEqual(H.state.page, "wall"); assert.strictEqual($(".spot").inert, false); assert.deepStrictEqual(calls.map((x) => x[3]), ["open", "close"]);
+  for (let i = 0; i < 6; i++) { click(cams()[0]); await tick(); click($(".shut")); await tick(80); assert.strictEqual(H.state.page, "wall"); } assert.strictEqual(H.length, steps + 1, "no steps pile up");
+  // closed and opened again before the browser has gone back: the new window stays, and Back still closes it
+  click(cams()[0]); await tick(); click($(".shut")); click(cams()[1]); await tick(80); assert.ok($(".live")); assert.strictEqual(H.state.wallCam, true); await back(); assert.ok(!$(".live")); assert.strictEqual(w.location.pathname, "/wall");
+  // something opened over the camera closes first
+  click(cams()[0]); await tick(); H.pushState({ dialog: "x" }, ""); await back(); assert.ok($(".live")); await back(); assert.ok(!$(".live")); assert.strictEqual(w.location.pathname, "/wall");
+  await back(); assert.strictEqual(w.location.pathname, "/before", "with no camera open Back leaves as before"); H.forward(); await tick(80);
   // leaving the page ends it
-  await tick(); calls.length = 0; click($(".cam")); await tick(); assert.strictEqual(calls.length, 1); calls.length = 0; c.remove(); await tick(); assert.deepStrictEqual(calls, [["script", "look", "camera.gate", "close"]]);
+  await tick(); calls.length = 0; click($(".cam")); await tick(); assert.strictEqual(calls.length, 1); calls.length = 0; H.pushState({ page: "other" }, "", "/other"); c.remove(); await tick(80); assert.deepStrictEqual(calls, [["script", "look", "camera.gate", "close"]]); assert.strictEqual(w.location.pathname, "/other", "going somewhere else is not undone");
   console.log("test1605 ok"); process.exit(0);
 })().catch((e) => { console.error(e); process.exit(1); });
