@@ -1,6 +1,6 @@
 # Siphon species sweep, part A (freshwater fish of the Americas): skipped candidates
 
-Companion to `siphon-americas.json` (543 new entries). Candidates came from every Seriously Fish profile whose native range includes a North, Central or South American country, the LiveAquaria freshwater-fish collection, and the Aquarium Glaser fish archive (English posts in the characin, killifish/livebearer, cichlid, ray, knifefish, bony-tongue, living-fossil, puffer, lungfish, halfbeak, mudminnow and other groups, plus scientific names in the slugs of the German posts). FishBase was used to confirm family, native range and water type and to fill values Seriously Fish or LiveAquaria did not give.
+Companion to `siphon-americas.json` (541 new entries). Candidates came from every Seriously Fish profile whose native range includes a North, Central or South American country, the LiveAquaria freshwater-fish collection, and the Aquarium Glaser fish archive (English posts in the characin, killifish/livebearer, cichlid, ray, knifefish, bony-tongue, living-fossil, puffer, lungfish, halfbeak, mudminnow and other groups, plus scientific names in the slugs of the German posts). FishBase was used to confirm family, native range and water type and to fill values Seriously Fish or LiveAquaria did not give.
 
 ## Sources that could not be used
 
@@ -45,6 +45,8 @@ Companion to `siphon-americas.json` (543 new entries). Candidates came from ever
 - *Pseudopristella simulata*: old name of Hyphessobrycon simulatus (added under that name)
 - *Pygocentrus ternetzi*: FishBase treats it as Pygocentrus nattereri (red-bellied-piranha, already in guide)
 - *Serrasalmus niger*: old name of Serrasalmus rhombeus (added under that name)
+- *Geophagus* sp. 'Pindaré': already in the guide as a synonym of altifrons-eartheater (Geophagus sp. Pindare)
+- *Copella nattereri*: Seriously Fish lists it as a synonym of *Copella meinkeni* (spotted-splashing-tetra, added here with it in `syn`)
 - *Symphysodon discus*: covered by existing discus entry (lists Heckel Discus, Red Discus)
 
 In addition, 144 Seriously Fish profiles of American non-catfish and many LiveAquaria/Glaser names matched an existing entry's scientific name or synonym exactly and were dropped without a separate line here.
@@ -84,6 +86,8 @@ Not added: LiveAquaria lumped or hybrid stock with no single species: *Pterophyl
 - Unparseable Glaser titles (e.g. "Surprise, surprise! …") whose binomial could not be read and that FishBase did not resolve were treated as non-candidates.
 
 ## Notes on the new entries
+
+- *Atractosteus tropicus* is named "Central American Gar": "Tropical Gar" can't be matched, because it competes with the existing florida-gar synonym "Gar".
 
 - Values come from Seriously Fish where it has a profile (234 entries), then LiveAquaria care facts, then FishBase aquarium ranges. Any field with no sourced value uses a typical value for the group and is listed in `unc`; FishBase wild-tolerance temperatures (e.g. 20-40 °C) and single-value pH figures were widened or replaced and marked `unc`.
 - `kh` is rarely published; it is sourced only from LiveAquaria and otherwise estimated from hardness and marked `unc`.
