@@ -78,7 +78,7 @@ const make = async (broken) => {
   click($$(".tab")[1]); await tick(); assert.strictEqual($(".hm svg").textContent, ""); click($(".hm .rp")); await tick(); assert.strictEqual($(".hm svg").textContent, "DEN"); click($(".hm .rp")); click($$(".tab")[0]); c._config.wall.map.labels = true; await put(); assert.match($(".hm svg").textContent, /Hall/); calls.length = 0;
   // a finger on a room does not tint it, and the tablet adds no box of its own
   { const css = $$("style").map((x) => x.textContent).join(""); assert.doesNotMatch(css, /\.hm [^{}]*:active/); assert.match(css, /\.hm, \.hm \* \{ -webkit-tap-highlight-color:transparent/);
-    const at = css.indexOf("container-type:size"); assert.ok(at > css.indexOf("@media (min-width:960px) and (min-height:640px)"), "only the one-screen layout measures the map by the height left over: on a phone that is zero"); assert.ok(css.indexOf("container-type:inline-size") > 0); }
+    const at = css.indexOf("container-type:size"); assert.ok(at > css.indexOf("@media (min-width:960px) and (min-height:640px)"), "only the one-screen layout measures the map by the height left over: on a phone that is zero"); assert.ok(css.indexOf("container-type:inline-size") > 0); assert.match(css, /max-width:479px[^@]*\.dial \{ flex-wrap:wrap/, "on a phone the thermostat buttons get their own line"); }
   // holding a room opens its level
   fire($(".hm polygon"), "pointerdown"); await tick(700); fire($(".hm polygon"), "click"); await tick(); assert.ok($(".sheet")); assert.strictEqual(calls.length, 0);
   // the held room is drawn again before the finger lifts: still not a tap; the next real tap works

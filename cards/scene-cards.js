@@ -175,7 +175,7 @@ const WALL = `
 .go { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); gap:12px; } .go .gb { min-height:84px; }
 .go.vac { display:flex; } .spot { order:-2; } .go.vac { order:-1; } .go.vac .so { min-height:64px; font-size:19px; } .go.vac .sl { font-size:18px; }
 :host([data-look=ember]) .wrap { padding:0; margin:0; max-width:none; width:100%; } :host([data-look=ember]) .cols { columns:auto; } .lt:active { opacity:.7; }
-@media (max-width:479px) { :host([data-look=ember]) .stage .hero { font-size:15px; } }
+@media (max-width:479px) { :host([data-look=ember]) .stage .hero { font-size:15px; } .dial { flex-wrap:wrap; justify-content:space-between; } .dial .in { flex:1 1 100%; } }
 @media (min-width:960px) and (min-height:640px) {
   :host { display:grid; box-sizing:border-box; min-height:0; height:calc(100dvh - var(--top,0px)); overflow:hidden; padding:24px 28px calc(24px + env(safe-area-inset-bottom)); gap:20px 36px; grid-template-columns:minmax(0,1.06fr) minmax(0,1fr); grid-template-rows:auto auto minmax(0,1fr) auto; }
   .hm { container-type:size; } .hm .fit { width:min(100cqw,100cqh*var(--ar)); } /* one screen: the map fills the height that is left; on a phone the page scrolls and the map is as wide as the page */
