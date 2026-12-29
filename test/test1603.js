@@ -27,7 +27,7 @@ const make = async (broken) => {
   w.document.body.appendChild(c);
   const st = { "light.den": { state: "off", attributes: {} }, "light.loft": { state: "off", attributes: {} }, "light.shed": { state: "unavailable", attributes: {} }, "light.extra": { state: "on", attributes: {} } };
   const t = { go: "True", away: "False" };
-  const put = async (x = {}, y = {}) => { Object.assign(st, x); Object.assign(t, y); c.hass = { user: { id: "u" }, states: { ...st }, callService: (...a) => { calls.push(a.slice(0, 3)); return Promise.resolve(); }, callWS: (m) => { signed.push(m); return Promise.resolve({ path: m.path }); }, connection: { subscribeMessage: () => Promise.resolve(() => {}) } }; c._tplValues = { ...(c._tplValues || {}), ...t }; if (c._tv) c._tv = (k) => t[k] ?? ""; c._requestRender(true); await tick(); };
+  const put = async (x = {}, y = {}) => { Object.assign(st, x); Object.assign(t, y); c.hass = { user: { id: "u" }, states: { ...st }, callService: (...a) => { calls.push(a.slice(0, 3)); return Promise.resolve(); }, callWS: (m) => { signed.push(m); return Promise.resolve({ path: m.path }); }, connection: { subscribeMessage: () => Promise.resolve(() => {}) } }; c._tplValues = { ...(c._tplValues || {}), ...t }; if (c._tv) c._tv = (k) => t[k] ?? ""; c._requestRender(true); await tick(260); };
   await put();
   for (let i = 0; i < 40 && c._map.busy; i++) await tick(20);
   await tick();
@@ -35,7 +35,7 @@ const make = async (broken) => {
   return { w, c, $, $$, click, fire, put, calls, drawn, signed };
 };
 (async () => {
-  const { c, $, $$, click, fire, put, calls, drawn, signed } = await make(false);
+  const { w, c, $, $$, click, fire, put, calls, drawn, signed } = await make(false);
   assert.strictEqual(signed.length, 5); assert.ok(signed.every((m) => m.type === "auth/sign_path" && m.path.startsWith("/media/local/x/")), "every picture is asked for with a sign-in");
   assert.ok($(".hm canvas")); assert.ok(!$(".lt")); assert.strictEqual($$(".hm .rp").length, 3); assert.strictEqual($$(".ex div").length, 1); assert.ok($(".ex .lit")); assert.match($("svg").textContent, /Hall.*Den <b>/); assert.match($("svg").textContent, /Offline/);
   const last = () => drawn[drawn.length - 1].d.data, px = (x, y = 0) => last()[(y * 4 + x) * 4], n0 = drawn.length, dark = px(0);
@@ -46,6 +46,13 @@ const make = async (broken) => {
   await put({ "light.den": { state: "on", attributes: { brightness: 255 } } }); assert.ok(px(0) > dim);
   await put({ "light.den": { state: "on", attributes: { brightness: 255, color_mode: "hs", rgb_color: [0, 0, 255] } } }); assert.ok(last()[2] > last()[0] + 40, "a blue lamp looks blue");
   const n1 = drawn.length; await put({ "light.extra": { state: "off", attributes: {} } }); assert.strictEqual(drawn.length, n1, "nothing is drawn again when no lamp on the map changed"); assert.ok(n1 > n0);
+  // switching one room leaves the others exactly as they were
+  await put({ "light.loft": { state: "off", attributes: {} }, "light.shed": { state: "off", attributes: {} }, "light.den": { state: "off", attributes: {} } });
+  await put({ "light.loft": { state: "on", attributes: {} } }); const other = px(3); await put({ "light.den": { state: "on", attributes: {} } }); assert.strictEqual(px(3), other, "the other room does not change"); await put({ "light.den": { state: "off", attributes: {} } }); assert.strictEqual(px(3), other);
+  // bulbs reporting one after another: one drawing, and the picture never leaves the page
+  const n2 = drawn.length; let gone = 0; const mo = new w.MutationObserver((l) => { for (const r of l) for (const x of r.removedNodes) if (x.localName === "canvas" || (x.querySelector && x.querySelector("canvas"))) gone++; }); mo.observe(c.shadowRoot, { childList: true, subtree: true });
+  const poly = $(".hm polygon"); for (const b of [60, 120, 200, 255]) { put({ "light.den": { state: "on", attributes: { brightness: b } } }); await tick(30); } await tick(400);
+  assert.strictEqual(drawn.length, n2 + 1, "one drawing for four reports"); assert.strictEqual(gone, 0, "the picture stays on the page"); assert.strictEqual($(".hm polygon"), poly, "a tap under way keeps its room"); mo.disconnect(); await put({ "light.loft": { state: "off", attributes: {} }, "light.shed": { state: "unavailable", attributes: {} } });
   // the part that changes
   await put({}, { away: "True" }); assert.strictEqual(drawn[drawn.length - 1].x, 2); assert.strictEqual(drawn[drawn.length - 1].d.width, 2); await put({}, { away: "False" }); assert.strictEqual(drawn[drawn.length - 1].x, 0);
   // twelve quick taps on a room, while the light changes underneath

@@ -607,16 +607,19 @@ if (!this.ready) return;
 const want = new Map(), inside = new Set(this.c.outside || []); let lit = 0;
 for (const l of lights) if (l.on) {
 const k = 0.22 + 0.78 * (l.br / 255), c = l.rgb ? lin(l.rgb.map((v) => v * 0.9 + 25)) : lin(l.tint || [255, 210, 160]);
-want.set(l.lamp, c.map((v) => v * k)); if (!inside.has(l.lamp)) lit += k / 5;
+want.set(l.lamp, c.map((v) => v * k)); if (!inside.has(l.lamp)) lit = 0.5; // the same for one lamp or many, so switching one room leaves the others alone
 }
 const key = JSON.stringify([...want, away]);
 if (key === this.key) return;
-const first = !this.key; this.key = key; this.job = [want, away, Math.min(1, lit), first];
-if (!this.frame) this.frame = requestAnimationFrame(() => { this.frame = null; this.draw(...this.job); });
+const first = !this.key, t = Date.now(); this.key = key; this.job = [want, away, lit, first];
+if (first) return void this.draw(...this.job);
+if (!this.wait) this.since = t;
+clearTimeout(this.wait);
+this.wait = setTimeout(() => { this.wait = null; this.draw(...this.job); }, Math.max(0, Math.min(140, this.since + 500 - t)));
 }
 draw(want, away, lit, first) {
 const [now, was] = this.els, [w, h] = this.c.size, x = now.getContext("2d");
-if (!first) { was.style.transition = "none"; was.getContext("2d").drawImage(now, 0, 0); was.style.opacity = 1; void was.offsetWidth; was.style.transition = ""; }
+if (!first) { const seen = Number(getComputedStyle(was).opacity) || 0, y = was.getContext("2d"); was.style.transition = "none"; y.globalAlpha = 1 - seen; y.drawImage(now, 0, 0); y.globalAlpha = 1; was.style.opacity = 1; /* starts from exactly what is on screen, even in the middle of a fade */ void was.offsetWidth; was.style.transition = ""; }
 x.putImageData(new ImageData(mixMap(this.main, want, [0, 0, w, h], lit), w, h), 0, 0);
 const q = this.c.awayAt;
 if (away && q && this.away.length) x.putImageData(new ImageData(mixMap(this.away, want, q, lit), q[2], q[3]), q[0], q[1]);
@@ -681,6 +684,26 @@ const el = this._heroEl && this._heroEl.querySelector(".clk"), d = new Date(Date
 if (el && el.textContent !== t) el.textContent = t;
 if (this._day !== undefined && this._day !== d.getDate()) this._requestRender(true);
 }
+_morph(el, html) {
+if (el._html === html) return;
+el._html = html;
+const t = document.createElement("template"); t.innerHTML = html;
+const walk = (a, b) => {
+const old = [...a.childNodes].filter((n) => n.localName !== "canvas"), next = [...b.childNodes];
+next.forEach((n, i) => {
+const o = old[i];
+if (!o) a.appendChild(n);
+else if (o.nodeName !== n.nodeName) o.replaceWith(n);
+else if (!n.attributes) { if (o.data !== n.data) o.data = n.data; } else {
+for (const { name, value } of [...n.attributes]) if (o.getAttribute(name) !== value) o.setAttribute(name, value);
+for (const { name } of [...o.attributes]) if (!n.hasAttribute(name)) o.removeAttribute(name);
+walk(o, n);
+}
+});
+for (const o of old.slice(next.length)) o.remove();
+};
+walk(el, t.content);
+}
 _put(el, html) { if (el._html !== html) { el._html = html; el.innerHTML = html; } }
 _renderHero() {
 if (!this._heroEl || !this._parts) return;
@@ -717,7 +740,7 @@ const l = this._lamp(i), c = l.rgb ? `rgb(${l.rgb.join(",")})` : "var(--on)";
 return `<div class="lt${l.on ? " lit" : ""}${l.gone ? " gone" : ""}" aria-pressed="${l.on}" style="grid-column:span ${Number(i.w) || 1}${l.on ? `;--c:${c};--ci:${l.dark ? "#fff" : "#2b1c05"}` : ""}"${this._regAction(i.tap, i.hold)}><ha-icon icon="${esc(l.gone ? "mdi:power-plug-off-outline" : i.icon || "mdi:lightbulb")}"></ha-icon><div>${esc(i.name)}<small>${esc(l.sub)}</small></div></div>`;
 }).join("")}</div>`;
 }
-this._put(this._parts.spot, `${tabs}<div class="box">${body}</div>`);
+this._morph(this._parts.spot, `${tabs}<div class="box">${body}</div>`);
 const map = this._config.wall.map, host = this._parts.spot.querySelector(".hm .fit");
 if (!map) return;
 if (!this._map) { this._map = new HouseMap(map, () => this._hass, () => this._requestRender(true)); }
