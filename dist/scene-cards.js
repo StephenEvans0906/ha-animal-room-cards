@@ -176,6 +176,7 @@ const WALL = `
 .hm { container-type:size; } .hm .fit { width:min(100cqw,100cqh*var(--ar)); } /* one screen: the map fills the height that is left; on a phone the page scrolls and the map is as wide as the page */
 .spot { grid-column:1; grid-row:1/-1; } .stage { grid-column:2; grid-row:1; } .dial { grid-column:2; grid-row:2; } .wrap { grid-column:2; grid-row:3; overflow:hidden auto; scrollbar-width:none; } .go { grid-column:2; grid-row:4; }
 :host([data-tell]) { grid-template-rows:auto auto minmax(0,1fr) auto auto; } .tell { grid-column:2; grid-row:4; } :host([data-tell]) .go { grid-row:5; }
+@media (max-height:830px) { :host { gap:14px 36px; padding:18px 28px calc(18px + env(safe-area-inset-bottom)); } .dial { padding-top:14px; } .go .gb { min-height:66px; } .tell { gap:8px !important; } .tell > div { min-height:54px; } } /* an iPad on its side: room for the notes without cutting off what is above them */
 .pops .sheet-bg { justify-content:flex-end; padding:0 28px; background:linear-gradient(90deg,#0000 46%,#000c 54%); } .pops .sheet { width:min(528px,47vw); box-sizing:border-box; } /* over the right side, so the house stays in view while its light changes */
 }
 `;
@@ -754,7 +755,7 @@ _tellSoon() {
 const c = (this._config.wall || {}).tomorrow, card = c && this.shadowRoot && this.shadowRoot.querySelector("month-card"), d = new Date(Date.now());
 if (!card) return;
 const name = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1).toLocaleDateString("en-US", { weekday: "long" }), wx = (this._days().split("\n").find((l) => l.startsWith(`${name}|`)) || "").split("|").slice(1).reverse();
-card.soon = d.getHours() >= (c.from || 16) ? [c.text_t && this._tv(c.text_t), ...wx].filter(Boolean).join(" · ") : "";
+card.soon = d.getHours() >= (c.from ?? 16) ? [c.text_t && this._tv(c.text_t), ...wx].filter(Boolean).join(" · ") : "";
 }
 _dimNow() {
 const c = (this._config.wall || {}).dim, h = new Date(Date.now()).getHours(), night = c && (c.from > c.to ? h >= c.from || h < c.to : h >= c.from && h < c.to);
