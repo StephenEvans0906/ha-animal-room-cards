@@ -168,7 +168,7 @@ const WALL = `
 .hm text { font:700 25px var(--font,sans-serif); letter-spacing:.09em; fill:#f6ecdc; opacity:.78; text-anchor:middle; pointer-events:none; paint-order:stroke; stroke:#0b0908cc; stroke-width:7px; stroke-linejoin:round; } .hm text.up { opacity:1; } .hm text.sm { font-size:22px; letter-spacing:0; } .hm text.bad { fill:var(--warn); }
 .box .wait { display:grid; place-items:center; color:var(--muted); font-size:18px; font-weight:600; }
 .hm .ex { position:absolute; top:0; right:0; display:flex; gap:10px; } .hm .ex div { min-height:48px; display:flex; align-items:center; gap:8px; padding:0 16px; border-radius:16px; background:var(--surface); font-size:16px; font-weight:700; cursor:pointer; } .hm .ex .lit { background:var(--on); color:#2b1c05; } .hm .ex ha-icon { --mdc-icon-size:22px; }
-.hm .cam { cursor:pointer; } .hm .cam .hit { fill:transparent; } .hm .cam .shade { fill:url(#camShade); } .hm .cam .body { opacity:.75; transition:opacity .6s; } .hm .cam:is(.on,:focus-visible) .body { opacity:1; } .hm .cam .mount { fill:#6d655d; } .hm .cam .arm { fill:#4a433d; } .hm .cam .shell { fill:url(#camShell); } .hm .cam .face { fill:#15110f; } .hm .cam .lens { fill:url(#camLens); } .hm .cam .glint { fill:#dff1ff; opacity:.85; } .hm .cam .lamp { fill:#a39a90; } .hm .cam .beam { fill:url(#camBeam); opacity:0; transition:opacity .6s; } .hm .cam.on .beam { opacity:1; animation:cambeam 2.4s ease-in-out infinite; } .hm .cam.on .lamp { fill:var(--acc); } @keyframes cambeam { 50% { opacity:.55; } } .hm .cam:focus-visible { outline:none; } .hm .cam:focus-visible .shell { stroke:var(--acc); stroke-width:4; } @media (prefers-reduced-motion:reduce) { .hm .cam.on .beam { animation:none; } }
+.hm .cam { cursor:pointer; } .hm .cam .hit { fill:transparent; } .hm .cam .shade { fill:url(#camShade); } .hm .cam .body { opacity:.75; transition:opacity .6s; } .hm .cam:is(.on,:focus-visible) .body { opacity:1; } .hm .cam .mount { fill:#6d655d; } .hm .cam .arm { fill:#4a433d; } .hm .cam .shell { fill:url(#camShell); } .hm .cam .face { fill:#15110f; } .hm .cam .lens { fill:url(#camLens); } .hm .cam .glint { fill:#dff1ff; opacity:.85; } .hm .cam .lamp { fill:#a39a90; } .hm .cam .beam { fill:url(#camBeam); opacity:0; transition:opacity .6s; } .hm .cam.on .beam { opacity:1; animation:cambeam 2.4s ease-in-out infinite; } .hm .cam.on .lamp { fill:var(--acc); } .hm .cam.gone .body { opacity:.3; filter:grayscale(1); } @keyframes cambeam { 50% { opacity:.55; } } .hm .cam:focus-visible { outline:none; } .hm .cam:focus-visible .shell { stroke:var(--acc); stroke-width:4; } @media (prefers-reduced-motion:reduce) { .hm .cam.on .beam { animation:none; } }
 .live { position:fixed; inset:0; z-index:20; display:flex; flex-direction:column; background:#0b0908; color:var(--text); padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); } .live header { display:flex; align-items:center; gap:14px; padding:14px 20px; } .live h2 { display:block; margin:0; flex:1; min-width:0; font:500 26px/1.2 var(--hf); } .live h2 small { display:block; margin-top:2px; font:600 16px/1.3 var(--font,sans-serif); color:var(--muted); } .live.airing h2 small { color:var(--good); } .live button { min-height:52px; padding:0 22px; border:0; border-radius:16px; background:var(--in); color:var(--text); font:700 17px var(--font,sans-serif); cursor:pointer; } .live button.again { background:var(--acc); color:var(--bg); } .live button[hidden] { display:none; } .live .view { position:relative; flex:1; min-height:0; } .live .view > * { position:absolute; inset:0; width:100%; height:100%; } .live img { object-fit:contain; } .live img[hidden] { display:none; } .live:not(.airing) img { opacity:.6; } .live .film { display:grid; align-content:center; overflow:hidden; --ha-card-border-width:0; --ha-card-border-radius:0; --ha-card-background:none; } .live .film > * { display:block; width:min(100%,(100dvh - 90px)*16/9); margin:0 auto; }
 .vac { display:flex; flex-direction:column; gap:12px; min-height:0; } .vac .sl { font-size:17px; font-weight:600; } .vac .pl { flex:1; min-height:320px; height:auto; } .vb { display:grid; grid-auto-flow:column; grid-auto-columns:1fr; gap:10px; }
 .vac .so { flex:none; min-height:56px; display:flex; align-items:center; justify-content:center; gap:8px; border-radius:16px; background:var(--surface); font-size:17px; font-weight:700; cursor:pointer; } .vac .so.on { background:var(--acc); color:var(--bg); }
@@ -177,6 +177,9 @@ const WALL = `
 .gb { display:flex; align-items:center; gap:12px; min-height:56px; padding:0 14px; border-radius:16px; background:var(--surface); font-size:17px; font-weight:700; line-height:1.2; cursor:pointer; } .gb ha-icon { flex:none; --mdc-icon-size:28px; color:var(--muted); } .gb small { display:block; margin-top:2px; font-size:16px; font-weight:600; color:var(--muted); } .gb.on { background:var(--acc); color:var(--bg); } .gb.on :is(ha-icon,small) { color:inherit; }
 .wrap .ln small { font-size:17px; } .tell { display:none; } :host([data-tell]) .tell { display:grid; gap:10px; } .tell > div { display:flex; align-items:center; gap:14px; min-height:56px; padding:0 16px; border-radius:16px; background:var(--surface); font-size:18px; font-weight:700; line-height:1.25; cursor:pointer; } .tell ha-icon { flex:none; --mdc-icon-size:28px; color:var(--warn); } .tell small { font-size:16px; font-weight:600; color:var(--muted); margin-left:10px; }
 .tell.two { grid-template-columns:repeat(2,minmax(0,1fr)); } .tell.two > div { gap:10px; padding:4px 12px; font-size:17px; line-height:1.2; } .tell.two small { display:block; margin:1px 0 0; font-size:15px; }
+.tell.two.more { grid-template-columns:repeat(2,minmax(0,1fr)) auto; } .tell .rest { grid-column:3; grid-row:1/-1; flex-direction:column; justify-content:center; gap:0 !important; } .tell.two .rest small { margin:0; }
+.lost { position:fixed; z-index:18; top:calc(14px + env(safe-area-inset-top)); left:50%; transform:translateX(-50%); padding:12px 24px; border-radius:16px; background:var(--warn); color:#1b1512; font-size:18px; font-weight:700; text-align:center; } .lost[hidden] { display:none; } .lost small { display:block; font-size:15px; font-weight:600; } :host([data-lost]) .spot .box { filter:grayscale(1) brightness(.6); }
+.live nav { display:flex; gap:6px; } .live nav button { padding:0 13px; font-size:15px; color:var(--muted); } .live nav button[aria-pressed=true] { background:var(--acc); color:var(--bg); } .live nav button:disabled { opacity:.4; text-decoration:line-through; } @media (max-width:959px) { .live header { flex-wrap:wrap; } .live nav { order:3; flex:1 1 100%; flex-wrap:wrap; } .live nav button { flex:1; white-space:nowrap; } }
 .tab small { margin-left:8px; font-size:15px; font-weight:600; color:var(--good); } .sl small { display:block; margin-top:4px; font-size:16px; font-weight:600; color:var(--muted); } .dim { position:fixed; inset:0; z-index:15; background:#000; opacity:0; pointer-events:none; transition:opacity .25s; } .dim.on { opacity:.66; transition:opacity 3s; }
 .modal-sheet { min-width:min(420px,90vw); } .modal-q { font-size:20px; line-height:1.35; } .modal-actions .mbtn { min-height:60px; min-width:120px; padding:0 24px; font-size:18px; border-radius:16px; }
 .pops input[type=range] { -webkit-appearance:none; appearance:none; height:52px; background:none; } .pops input[type=range]::-webkit-slider-runnable-track { height:16px; border-radius:8px; background:var(--surface-alt,#3f322b); } .pops input[type=range]::-moz-range-track { height:16px; border-radius:8px; background:var(--surface-alt,#3f322b); } .pops input[type=range]::-webkit-slider-thumb { -webkit-appearance:none; width:40px; height:40px; margin-top:-12px; border:0; border-radius:50%; background:var(--acc); } .pops input[type=range]::-moz-range-thumb { width:40px; height:40px; border:0; border-radius:50%; background:var(--acc); }
@@ -375,6 +378,8 @@ const define = (Base) => {
       // "Name|Small text|Right side|Where a tap goes|bad, warn or good", one per line
       const lines = (l) => l.split(/\r?\n/).map((x) => x.split("|").map((y) => y.trim())).filter((x) => x[0]).map(([a, b, tag, go, tone]) => `<div${this._regAction(this._goTo(go))}><span>${esc(a)}</span>${b ? `<small>${esc(b)}</small>` : ""}${tag ? `<em class="${/^(bad|warn|good)$/.test(tone) ? tone : ""}">${esc(tag)}</em>` : ""}</div>`).join("");
       if (c.days) body = `<div class="sr">${lines(this._days()) || "<div>No Forecast Right Now</div>"}</div>`;
+      else if (c.rows) body = `<div class="sr">${lines(c.rows())}</div>`;
+      else if (c.notes) body = `<div class="sr">${(this._told || []).map((n) => `<div${n.run || n.tap ? this._regAction(null, null, () => { this._closeSheet(); if (n.run) n.run(); else this._executeTap(n.tap); }) : ""}><span>${esc(n.text)}</span>${n.more ? `<small>${esc(n.more)}</small>` : ""}</div>`).join("") || "<div>Nothing Right Now</div>"}</div>`;
       else if (c.need) body = `<div class="sr">${this._needs().map((a) => `<div${this._regAction(this._needTap(a))}><span>${esc(a)}</span></div>`).join("") || "<div>Nothing Needs You</div>"}</div>`;
       else if (c.pkg) body = this._pkgBody(c, btn, lines);
       else if (c.light) {
@@ -766,7 +771,7 @@ const define = (Base) => {
     disconnectedCallback() {
       super.disconnectedCallback();
       clearInterval(this._clockT); this._clockT = null;
-      clearTimeout(this._idleT); this._idleT = null; clearTimeout(this._glowT); clearTimeout(this._undoT); this._undo = null;
+      clearTimeout(this._idleT); this._idleT = null; for (const t of Object.values(this._glowT || {})) clearTimeout(t); clearTimeout(this._undoT); this._undo = null; this._lostAt = 0;
       for (const u of this._skies || []) u.then((f) => { if (typeof f === "function") f(); }).catch(() => {}); this._skies = null;
       this._shutCam();
       window.removeEventListener("resize", this._fit);
@@ -779,6 +784,7 @@ const define = (Base) => {
       this._sheetEl.before(s);
       this._sheetEl.className = "pops";
       this._dimEl = Object.assign(document.createElement("div"), { className: "dim" }); this._sheetEl.after(this._dimEl);
+      this._lostEl = Object.assign(document.createElement("div"), { className: "lost", hidden: true }); this._lostEl.setAttribute("role", "status"); this._lostEl.innerHTML = "Not Connected<small>Lights And Doors May Be Out Of Date</small>"; this._dimEl.after(this._lostEl);
       for (const ev of ["pointerdown", "input", "keydown"]) this.shadowRoot.addEventListener(ev, () => this._awake());
     }
     _buildStructure() {
@@ -818,19 +824,24 @@ const define = (Base) => {
     }
     // How many packages are due today. Only the number: what is in them may be a present
     _boxNote() {
-      const d = new Date(Date.now()), day = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`, n = ((this._sky2 || {}).boxes || []).filter((x) => x.status !== "completed" && String(x.due || "").slice(0, 10) === day).length;
-      return n ? { text: `${n} ${n === 1 ? "Package" : "Packages"} Due Today`, icon: "mdi:package-variant-closed" } : null;
+      const d = new Date(Date.now()), day = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`, due = (f) => ((this._sky2 || {}).boxes || []).filter((x) => x.status !== "completed" && f(String(x.due || "").slice(0, 10))).length, n = due((x) => x === day);
+      const rows = () => [["Due Today", (x) => x === day], ["Late", (x) => x && x < day], ["Due Later", (x) => x > day], ["No Date Yet", (x) => !x]].map(([t, f]) => [t, due(f)]).filter((x) => x[1]).map((x) => x.join("||")).join("\n") || "Nothing Due";
+      return n ? { text: `${n} ${n === 1 ? "Package" : "Packages"} Due Today`, icon: "mdi:package-variant-closed", run: () => this._openOwn({ title: "Packages", rows }) } : null;
     }
-    // Lines that show only while they matter, the most urgent first. wall.notes: [{ text_t, more_t, icon, tap }]: an empty text hides it.
+    // A pop-up that isn't in the config's sheets
+    _openOwn(sheet) { this._sheet = sheet; this._sliding = false; this._picked.clear(); this._drawn = false; this._requestRender(true); this._syncBack(); }
+    // Lines that show only while they matter, the most urgent first. wall.notes: [{ text_t, more_t, icon, tap, wake }]: an empty text hides it. wake: true (and a person at a camera): the page is bright at night for its first 10 minutes.
     // { cams: true }: someone in front of a camera (its `where`: "In The Yard"); { arriving: "todo.x" }: packages due today; { rain: true }: where the rain line goes (else last)
     _drawTell() {
       const own = (this._config.wall || {}).notes || [], cams = ((this._config.wall || {}).map || {}).cams || [];
-      const all = own.flatMap((n) => n.cams ? cams.filter((x) => this._sees(x)).map((x) => ({ text: `Person ${x.where || `At ${x.name}`}`, icon: "mdi:account-eye", run: () => this._openCam(x) })) : n.arriving ? this._boxNote() || [] : n.rain ? this._rainNote() || [] : { ...n, text: this._tv(n.text_t), more: n.more_t ? this._tv(n.more_t) : "" }).concat(own.some((n) => n.rain) ? [] : this._rainNote() || []).filter((n) => n.text);
+      const all = own.flatMap((n) => n.cams ? cams.filter((x) => this._sees(x)).map((x) => ({ text: `Person ${x.where || `At ${x.name}`}`, icon: "mdi:account-eye", wake: true, run: () => this._openCam(x) })) : n.arriving ? this._boxNote() || [] : n.rain ? this._rainNote() || [] : { ...n, text: this._tv(n.text_t), more: n.more_t ? this._tv(n.more_t) : "" }).concat(own.some((n) => n.rain) ? [] : this._rainNote() || []).filter((n) => n.text);
       const key = all.map((n) => n.text).join("|"); if (this._tellKey !== key) { this._tellKey = key; this._tellMax = 4; }
-      const list = all.slice(0, this._tellMax), show = list.length && !this._side, el = this._parts.tell;
+      const list = all.slice(0, this._tellMax), show = list.length && !this._side, el = this._parts.tell, rest = all.length - list.length, loud = all.filter((n) => n.wake).map((n) => n.text);
+      if (loud.some((t) => !(this._loud || []).includes(t))) this._loudAt = Date.now();
+      this._loud = loud; this._told = all; this._dimNow();
       this.toggleAttribute("data-tell", Boolean(show));
-      el.classList.toggle("two", list.length > 1);
-      this._put(el, show ? list.map((n) => `<div role="status"${n.run ? this._regAction(null, null, n.run) : this._regAction(n.tap)}><ha-icon icon="${esc(n.icon)}"></ha-icon><span>${esc(n.text)}${n.more ? `<small>${esc(n.more)}</small>` : ""}</span></div>`).join("") : "");
+      el.classList.toggle("two", list.length > 1); el.classList.toggle("more", rest > 0);
+      this._put(el, show ? list.map((n) => `<div role="status"${n.run ? this._regAction(null, null, n.run) : this._regAction(n.tap)}><ha-icon icon="${esc(n.icon)}"></ha-icon><span>${esc(n.text)}${n.more ? `<small>${esc(n.more)}</small>` : ""}</span></div>`).join("") + (rest > 0 ? `<div class="rest" aria-label="${rest} More"${this._regAction(null, null, () => this._openOwn({ title: "Right Now", notes: true }))}>+${rest}<small>More</small></div>` : "") : "");
       // On a low screen a second row would push the page's own lines out of view: keep the two that matter most
       if (show && list.length > 2) requestAnimationFrame(() => { const w = this._pageEl; if (w && this._tellMax > 2 && getComputedStyle(this).display === "grid" && w.scrollHeight > w.clientHeight + 2) { this._tellMax = 2; this._drawTell(); } });
     }
@@ -841,10 +852,21 @@ const define = (Base) => {
       const name = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1).toLocaleDateString("en-US", { weekday: "long" }), wx = (this._days().split("\n").find((l) => l.startsWith(`${name}|`)) || "").split("|").slice(1).reverse();
       card.soon = d.getHours() >= (c.from ?? 16) ? [c.text_t && this._tv(c.text_t), ...wx].filter(Boolean).join(" · ") : "";
     }
+    // { from: 22, to: 6 }: is it between these hours
+    _during(c) { const h = new Date(Date.now()).getHours(); return Boolean(c && (c.from > c.to ? h >= c.from || h < c.to : h >= c.from && h < c.to)); }
+    // The connection is gone: what is on the page may be old, and a tap would wait and be sent much later
+    get _lost() { const h = this._hass; return Boolean(h && (h.connected === false || (h.connection && h.connection.connected === false))); }
+    _link() {
+      if (!this._lost) this._lostAt = 0; else if (!this._lostAt) this._lostAt = Date.now();
+      const show = Boolean(this._lostAt && Date.now() - this._lostAt >= 5000);
+      if (this._lostEl && this._lostEl.hidden === show) { this._lostEl.hidden = !show; this.toggleAttribute("data-lost", show); }
+    }
+    // A light with ask: { from, to } asks before it goes on between those hours (someone may be asleep there)
+    _tapLight(i) { this._runTap(this._during(i.ask) && !this._lamp(i).on ? { ...i.tap, confirm: `Turn on the ${i.ask.name || i.name} light?`, yes: "Turn On" } : i.tap); }
     // wall.dim: { from: 22, to: 6 } (hours): darker overnight until someone touches it
     _dimNow() {
-      const c = (this._config.wall || {}).dim, h = new Date(Date.now()).getHours(), night = c && (c.from > c.to ? h >= c.from || h < c.to : h >= c.from && h < c.to);
-      const on = Boolean(night && !this._live && !this._sheet && !this._confirmState && Date.now() - (this._touched || 0) > ((this._config.wall || {}).idle || 60) * 1000);
+      const loud = (this._loud || []).length && Date.now() - this._loudAt < 600000;
+      const on = Boolean(this._during((this._config.wall || {}).dim) && !loud && !this._live && !this._sheet && !this._confirmState && Date.now() - (this._touched || 0) > ((this._config.wall || {}).idle || 60) * 1000);
       if (this._dimEl) this._dimEl.classList.toggle("on", on);
     }
     // Nobody is using it: safe to load the page again
@@ -872,6 +894,7 @@ const define = (Base) => {
       if (el && el.textContent !== t) el.textContent = t;
       this._tellSoon();
       this._dimNow();
+      this._link();
       if (this._day !== undefined && this._day !== d.getDate()) this._requestRender(true);
     }
     // Changes only what is different and leaves every other element where it is: the picture never leaves the page, and a tap under way keeps its button
@@ -938,7 +961,7 @@ const say = `<div class="sl" role="status">${esc(this._planNote || this._tv(c.li
         if (c.plan && c.plan.on_map && this._mapOk()) { body = plan; this._side = say + send + more; } else body = `<div class="vac">${say}${plan}${send}${more}</div>`;
       } else if (this._mapOk()) {
         const map = this._config.wall.map, all = (m.items || []).filter((i) => this._isShown(i)), at = all.filter((i) => i.area || i.spot);
-        const shape = (i, l) => { const a = `class="rp" aria-label="${esc(`${i.name}, ${l.sub}`)}" aria-pressed="${l.on}"${l.gone ? this._regAction(null, i.hold, () => this._toast(`${i.name} Is Offline`)) : this._regAction(i.tap, i.hold)}`; return i.spot ? `<circle cx="${i.spot[0]}" cy="${i.spot[1]}" r="${Number(i.spot[2]) || 60}" ${a}/>` : `<polygon points="${i.area.map((q) => q.join(",")).join(" ")}" ${a}/>`; };
+        const shape = (i, l) => { const a = `class="rp" aria-label="${esc(`${i.name}, ${l.sub}`)}" aria-pressed="${l.on}"${l.gone ? this._regAction(null, i.hold, () => this._toast(`${i.name} Is Offline`)) : i.ask ? this._regAction(null, i.hold, () => this._tapLight(i)) : this._regAction(i.tap, i.hold)}`; return i.spot ? `<circle cx="${i.spot[0]}" cy="${i.spot[1]}" r="${Number(i.spot[2]) || 60}" ${a}/>` : `<polygon points="${i.area.map((q) => q.join(",")).join(" ")}" ${a}/>`; };
         const word = (i, l) => i.at && (l.gone || this._labels()) ? this._mapWord(i.text || [i.name], i.at, l.on) + (/^(On|Off|100%)$/.test(l.sub) ? "" : `<text class="sm${l.gone ? " bad" : " up"}" x="${i.at[0]}" y="${i.at[1] + 9 + ((i.text || [1]).length + 1) * 15}">${esc(l.sub)}</text>`) : "";
         const seen = at.map((i) => [i, this._lamp(i)]), away = Boolean(map.away_t && this._truthy(map.away_t));
         // map.spots: [{ name, points, tap or say, away: false }]: things on the map that aren't lights. say: why nothing happens there
@@ -951,7 +974,7 @@ const say = `<div class="sl" role="status">${esc(this._planNote || this._tv(c.li
       } else {
         body = `<div class="lts">${(m.items || []).filter((i) => this._isShown(i)).map((i) => {
           const l = this._lamp(i), c = l.rgb ? `rgb(${l.rgb.join(",")})` : "var(--on)";
-          return `<div class="lt${l.on ? " lit" : ""}${l.gone ? " gone" : ""}" aria-pressed="${l.on}" style="grid-column:span ${Number(i.w) || 1}${l.on ? `;--c:${c};--ci:${l.dark ? "#fff" : "#2b1c05"}` : ""}"${this._regAction(i.tap, i.hold)}><ha-icon icon="${esc(l.gone ? "mdi:power-plug-off-outline" : i.icon || "mdi:lightbulb")}"></ha-icon><div>${esc(i.name)}<small>${esc(l.sub)}</small></div></div>`;
+          return `<div class="lt${l.on ? " lit" : ""}${l.gone ? " gone" : ""}" aria-pressed="${l.on}" style="grid-column:span ${Number(i.w) || 1}${l.on ? `;--c:${c};--ci:${l.dark ? "#fff" : "#2b1c05"}` : ""}"${i.ask ? this._regAction(null, i.hold, () => this._tapLight(i)) : this._regAction(i.tap, i.hold)}><ha-icon icon="${esc(l.gone ? "mdi:power-plug-off-outline" : i.icon || "mdi:lightbulb")}"></ha-icon><div>${esc(i.name)}<small>${esc(l.sub)}</small></div></div>`;
         }).join("")}</div>`;
       }
       this._morph(this._parts.spot, `${tabs}<div class="box">${body}</div>`);
@@ -968,25 +991,31 @@ const say = `<div class="sl" role="status">${esc(this._planNote || this._tv(c.li
     _mapBody(inner, extra = "") { const [w, h] = this._config.wall.map.size; return `<div class="hm" style="--ar:${w / h}"><div class="fit"><svg viewBox="0 0 ${w} ${h}" role="group" aria-label="House Map">${inner}</svg></div>${extra ? `<div class="ex">${extra}</div>` : ""}</div>`; }
     // Cameras on the map. The icon glows while the camera sees someone and for a minute after
     _sees(x) {
-      const s = this._st(x.sees), ago = s ? Date.now() - Date.parse(s.last_changed) : NaN, on = Boolean(s) && (s.state === "on" || (s.state === "off" && ago < 60000 && this._glowed && this._glowed.has(x.sees)));
-      this._glowed = this._glowed || new Set();
-      if (s && s.state === "on") this._glowed.add(x.sees); else if (!on) this._glowed.delete(x.sees); else { clearTimeout(this._glowT); this._glowT = setTimeout(() => this._requestRender(true), 60500 - ago); }
+      const s = this._st(x.sees), ago = s ? Date.now() - Date.parse(s.last_changed) : NaN, seen = (this._glowed = this._glowed || new Set()), at = (this._glowT = this._glowT || {});
+      const stuck = Boolean(s && s.state === "on" && ago >= 600000), on = Boolean(s) && !stuck && (s.state === "on" || (s.state === "off" && ago < 60000 && seen.has(x.sees))); // on for 10 minutes: the sensor hangs, nobody stands there that long
+      if (s && s.state === "on" && !stuck) seen.add(x.sees); else if (!on) seen.delete(x.sees);
+      clearTimeout(at[x.sees]); if (on && ago >= 0) at[x.sees] = setTimeout(() => this._requestRender(true), (s.state === "on" ? 600500 : 60500) - ago);
       return on;
     }
     _camIcon(x) {
-      const on = this._sees(x);
+      const gone = (this._st(x.entity) || {}).state === "unavailable", on = !gone && this._sees(x);
       const [a, b] = x.at;
       // A little camera on a wall mount, drawn like the house: turned to where it looks (x.look: degrees, 0 = right, 90 = down). Someone there: its light comes on and it lights up what it sees
-      return `<g class="cam${on ? " on" : ""}" aria-label="${esc(`${x.name} Camera${on ? ", Someone There" : ""}`)}" transform="translate(${a} ${b})"${this._regAction(null, null, () => this._openCam(x))}><circle class="hit" r="58"/><g transform="rotate(${Number(x.look) || 0})"><path class="beam" d="M16,-7 L132,-62 A146,146 0 0 1 132,62 L16,7 Z"/></g><ellipse class="shade" cx="2" cy="7" rx="23" ry="14"/><g class="body" transform="rotate(${Number(x.look) || 0}) scale(.62)"><rect class="mount" x="-40" y="-12" width="8" height="24" rx="4"/><rect class="arm" x="-35" y="-4" width="18" height="8"/><rect class="shell" x="-24" y="-16" width="48" height="32" rx="13"/><path class="face" d="M13,-15.5 A13,13 0 0 1 24,-3 V3 A13,13 0 0 1 13,15.5 Q9,0 13,-15.5 Z"/><ellipse class="lens" cx="17.5" cy="0" rx="4.5" ry="7.5"/><circle class="glint" cx="18.5" cy="-3" r="1.7"/><circle class="lamp" cx="1" cy="0" r="4"/></g></g>`;
+      return `<g class="cam${on ? " on" : ""}${gone ? " gone" : ""}" aria-label="${esc(`${x.name} Camera${on ? ", Someone There" : gone ? ", Offline" : ""}`)}" transform="translate(${a} ${b})"${this._regAction(null, null, () => this._openCam(x))}><circle class="hit" r="58"/><g transform="rotate(${Number(x.look) || 0})"><path class="beam" d="M16,-7 L132,-62 A146,146 0 0 1 132,62 L16,7 Z"/></g><ellipse class="shade" cx="2" cy="7" rx="23" ry="14"/><g class="body" transform="rotate(${Number(x.look) || 0}) scale(.62)"><rect class="mount" x="-40" y="-12" width="8" height="24" rx="4"/><rect class="arm" x="-35" y="-4" width="18" height="8"/><rect class="shell" x="-24" y="-16" width="48" height="32" rx="13"/><path class="face" d="M13,-15.5 A13,13 0 0 1 24,-3 V3 A13,13 0 0 1 13,15.5 Q9,0 13,-15.5 Z"/><ellipse class="lens" cx="17.5" cy="0" rx="4.5" ry="7.5"/><circle class="glint" cx="18.5" cy="-3" r="1.7"/><circle class="lamp" cx="1" cy="0" r="4"/></g></g>`;
     }
     _camCall(x, action) { const [d, n] = String((this._config.wall.map || {}).cam_service || "").split("."); return n ? Promise.resolve().then(() => this._hass.callService(d, n, { cam: x.entity, action })) : Promise.resolve(); }
     // One camera over the whole page. A battery camera has to wake up: until then its last picture. The service starts it and ends it (its timer runs while it may be shown), this only asks.
-    _openCam(x) {
+    // from: the camera that was open until now: opening this one ends it, so it isn't closed on its own
+    _openCam(x, from) {
       if (this._live) return;
+      if (this._lost) return void this._toast("Not Connected");
+      if ((this._st(x.entity) || {}).state === "unavailable") return void this._toast(`${x.name} Camera Is Offline`);
+      const all = (this._config.wall.map || {}).cams || [];
       const el = Object.assign(document.createElement("div"), { className: "live" });
       el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", `${x.name} Camera`);
-      el.innerHTML = `<header><h2>${esc(x.name)}<small role="status"></small></h2><button type="button" class="again" hidden>Try Again</button><button type="button" class="shut">Close</button></header><div class="view"><img alt="" hidden><div class="film"></div></div>`;
-      const v = (this._live = { x, el, film: null });
+      el.innerHTML = `<header><h2>${esc(x.name)}<small role="status"></small></h2>${all.length > 1 ? `<nav aria-label="Cameras">${all.map((y, n) => `<button type="button" data-cam="${n}" aria-pressed="${y === x}">${esc(y.name)}</button>`).join("")}</nav>` : ""}<button type="button" class="again" hidden>Try Again</button><button type="button" class="shut">Close</button></header><div class="view"><img alt="" hidden><div class="film"></div></div>`;
+      const v = (this._live = { x, el, film: null, from });
+      for (const b of el.querySelectorAll("[data-cam]")) b.addEventListener("click", () => this._swapCam(all[b.dataset.cam]));
       el.querySelector(".shut").addEventListener("click", () => this._shutCam());
       el.querySelector(".again").addEventListener("click", () => this._askCam());
       el.addEventListener("keydown", (e) => { if (e.key === "Escape") { e.preventDefault(); this._shutCam(); } });
@@ -999,7 +1028,13 @@ const say = `<div class="sl" role="status">${esc(this._planNote || this._tv(c.li
       img.onload = () => { img.hidden = false; };
       img.onerror = () => { img.hidden = true; v.when = ""; if (late && own) { img.onerror = null; img.src = own; } };
       if (late || own) img.src = late ? snap : own;
-      this._askCam();
+      if (from) { v.t = setTimeout(() => this._askCam(), 700); this._drawCam(); } else this._askCam(); // someone looking for the right camera: only the one they stop at is woken
+    }
+    _swapCam(x) {
+      const v = this._live; if (!v || v.x === x || this._lost || (this._st(x.entity) || {}).state === "unavailable") return;
+      const from = v.asked ? v.x : v.from;
+      this._live = null; for (const t of [v.t, v.end, v.lead, v.look]) clearTimeout(t);
+      v.el.remove(); this._openCam(x, from);
     }
     // The device's Back closes the camera, not the page: an open camera is one step in the browser's history, taken out again when it is closed any other way
     // The same goes for every pop-up and question here.
@@ -1019,6 +1054,7 @@ const say = `<div class="sl" role="status">${esc(this._planNote || this._tv(c.li
     _closeConfirm() { super._closeConfirm(); this._syncBack(); }
     _closeSheet() { super._closeSheet(); this._syncBack(); }
     _executeTap(tap) {
+      if (this._lost && tap && (tap.action === "perform" || tap.action === "dial")) return void this._toast("Not Connected");
       if (tap && tap.action === "mode") { this._mode = tap.mode; this._picked.clear(); return void this._requestRender(true); }
       // Leaving a pop-up for another page: its step has to be out of the history first, or it would take the new page with it
       if (this._sheet && tap && (tap.action === "navigate" || tap.action === "more-info")) {
@@ -1032,7 +1068,7 @@ const say = `<div class="sl" role="status">${esc(this._planNote || this._tv(c.li
     _askCam() {
       const v = this._live; if (!v) return;
       const busy = (this._st(v.x.entity) || {}).state === "streaming" && (this._st(v.x.timer) || {}).state !== "active"; // still ending the last time: it has to finish first
-      Object.assign(v, { asked: Date.now(), limit: busy ? 190000 : 85000, busy, was: false, bad: false });
+      Object.assign(v, { from: null, asked: Date.now(), limit: busy ? 190000 : 85000, busy, was: false, bad: false });
       clearTimeout(v.t); v.t = setTimeout(() => this._drawCam(), v.limit + 100);
       clearTimeout(v.end); v.end = null;
       this._camCall(v.x, "open").catch(() => { if (this._live === v) { v.bad = true; this._drawCam(); } });
@@ -1040,6 +1076,8 @@ const say = `<div class="sl" role="status">${esc(this._planNote || this._tv(c.li
     }
     _drawCam() {
       const v = this._live; if (!v) return;
+      for (const b of v.el.querySelectorAll("[data-cam]")) b.disabled = (this._st(this._config.wall.map.cams[b.dataset.cam].entity) || {}).state === "unavailable";
+      if (!v.asked) { v.el.querySelector("small").textContent = `Waking Up The Camera · Last Picture${v.when}`; return; }
       const live = (this._st(v.x.entity) || {}).state === "streaming" && (this._st(v.x.timer) || {}).state === "active", on = (this._st(v.x.timer) || {}).state === "active", over = !live && ((v.was && !on) || v.bad || Date.now() - v.asked >= v.limit);
       if (live) {
         v.was = true;
@@ -1074,7 +1112,7 @@ const say = `<div class="sl" role="status">${esc(this._planNote || this._tv(c.li
       this._live = null; clearTimeout(v.t); clearTimeout(v.end); clearTimeout(v.lead);
       v.el.remove(); this._behind(false);
       this._syncBack();
-      this._camCall(v.x, "close").catch(() => {});
+      const x = v.asked ? v.x : v.from; if (x) this._camCall(x, "close").catch(() => {});
     }
     _drawDial() {
       const c = (this._config.wall || {}).dial;

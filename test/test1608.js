@@ -1,0 +1,46 @@
+// Wall page: cameras offline, a person sensor that hangs, switching cameras, no connection, asking before a bedroom light at night, bright for urgent notes, taps on notes. Sample names only.
+"use strict";
+const assert = require("assert"), fs = require("fs"), path = require("path"), { JSDOM } = require("jsdom"), tick = (ms = 40) => new Promise((r) => setTimeout(r, ms));
+(async () => {
+  const w = new JSDOM("<!DOCTYPE html><body></body>", { url: "http://localhost/", runScripts: "outside-only", pretendToBeVisual: true }).window;
+  w.ImageData = class { constructor(d, a, b) { if (b === undefined) { b = a; a = d; d = new Uint8ClampedArray(a * b * 4); } this.data = d; this.width = a; this.height = b; } };
+  w.HTMLCanvasElement.prototype.getContext = () => ({ drawImage() {}, getImageData: (x, y, a, b) => ({ data: new Uint8ClampedArray(a * b * 4).fill(90) }), putImageData() {} });
+  w.Image = class { set src(p) { setTimeout(() => this.onload(), 1); } };
+  w.loadCardHelpers = async () => ({ createCardElement: () => w.document.createElement("div") });
+  for (const f of ["../cards/home-card.js", "../dist/scene-cards.js"]) w.eval(fs.readFileSync(path.join(__dirname, f), "utf8"));
+  await tick();
+  let skew = new Date().setHours(12, 0, 0, 0) - Date.now(); const now = w.Date.now.bind(w.Date); w.Date.now = () => now() + skew;
+  const T = { bad: "{{ bad }}", door: "{{ door }}" }, tpl = {}, sub = {}, calls = [], toasts = [], c = w.document.createElement("wall-home-card"), toggle = (e) => ({ action: "perform", service: "light.toggle", data: { entity_id: e }, quiet: true });
+  const cam = (n, at) => ({ name: n, entity: `camera.${n}`, sees: `binary_sensor.${n}`, timer: `timer.${n}`, at, look: 0 }), names = ["Gate", "Yard", "Shed"];
+  c.setConfig({ hero: {}, templates: T, sheets: { doors: { title: "Doors", line_t: "door" } }, sections: [], wall: { idle: 60, dim: { from: 22, to: 6 }, notes: [{ text_t: "bad", icon: "mdi:a", wake: true }, { cams: true }, { text_t: "door", icon: "mdi:b", tap: { action: "sheet", sheet: "doors" } }, { arriving: "todo.box" }],
+    map: { dir: "/media/local/x", size: [4, 2], cam_service: "script.look", cam_lead: 50, layers: [{ file: "a.jpg", at: [0, 0, 4, 2], max: 1, base: 0 }], cams: names.map((n, i) => cam(n, [i, 1])) },
+    modes: [{ name: "Lights", icon: "mdi:a", items: [{ name: "Bed", entity: "light.bed", area: [[0, 0], [2, 0], [2, 2]], ask: { from: 22, to: 6 }, tap: toggle("light.bed") }, { name: "Den", entity: "light.den", area: [[2, 0], [4, 0], [4, 2]], tap: toggle("light.den") }] }] } });
+  c.addEventListener("hass-notification", (e) => toasts.push(e.detail.message));
+  w.document.body.appendChild(c); const said = c._toast.bind(c); c._toast = (m) => { toasts.push(m); said(m); };
+  const iso = (ago = 0) => new Date(w.Date.now() - ago).toISOString(), val = { bad: "", door: "" }, st = { "light.bed": { state: "off", attributes: {} }, "light.den": { state: "off", attributes: {} } };
+  for (const n of names) Object.assign(st, { [`camera.${n}`]: { state: "idle", last_changed: iso(9e6), attributes: {} }, [`binary_sensor.${n}`]: { state: "off", last_changed: iso(9e6) }, [`timer.${n}`]: { state: "idle" } });
+  const conn = { connected: true, subscribeMessage: (cb, m) => { if (m.type === "render_template") { const k = Object.keys(T).find((x) => m.template === T[x]); if (k) { tpl[k] = cb; cb({ result: val[k] }); } } else sub[m.entity_id] = cb; return Promise.resolve(() => {}); } };
+  const put = async (x = {}) => { for (const [k, v] of Object.entries(x)) if (k in val) { val[k] = v; tpl[k]({ result: v }); } else st[k] = { ...st[k], ...v }; c.hass = { user: { id: "u" }, states: { ...st }, callService: (...a) => { calls.push([a[1], a[2].cam || a[2].entity_id, a[2].action].filter(Boolean).join(" ")); return Promise.resolve(); }, callWS: (m) => Promise.resolve({ path: m.path }), connection: conn }; await tick(); };
+  await put(); for (let i = 0; i < 40 && c._map.busy; i++) await tick(20); await tick();
+  const $ = (x) => c.shadowRoot.querySelector(x), $$ = (x) => [...c.shadowRoot.querySelectorAll(x)], click = (el) => { for (const n of ["pointerdown", "pointerup", "click"]) el.dispatchEvent(new w.Event(n, { bubbles: true, composed: true })); }, notes = () => $$(".tell > div").map((e) => e.textContent), took = () => calls.splice(0), room = (n) => $$(".hm .rp").find((e) => e.getAttribute("aria-label").startsWith(n));
+  // an offline camera looks it, and a tap says so instead of waiting for it
+  await put({ "camera.Shed": { state: "unavailable" } }); assert.strictEqual($$(".cam.gone").length, 1); assert.match($(".cam.gone").getAttribute("aria-label"), /Shed Camera, Offline/); click($(".cam.gone .shell")); await tick(); assert.ok(!$(".live")); assert.deepStrictEqual(toasts.splice(0).slice(0, 1), ["Shed Camera Is Offline"]);
+  // a sensor that hangs: after 10 minutes nobody is there any more, also without news from it
+  await put({ "binary_sensor.Yard": { state: "on", last_changed: iso(599300) } }); assert.deepStrictEqual(notes(), ["Person At Yard"]); await tick(1500); assert.deepStrictEqual(notes(), []); assert.ok(!$(".cam.on")); await put({ "binary_sensor.Yard": { state: "off", last_changed: iso() } }); assert.deepStrictEqual(notes(), []);
+  // switching: only the camera they stop at is woken, the one before isn't closed on its own; offline ones can't be picked
+  click($(".cam .shell")); await tick(); const b = (n) => $$(".live [data-cam]")[n]; assert.strictEqual($$(".live [data-cam]").length, 3); assert.strictEqual(b(0).getAttribute("aria-pressed"), "true"); assert.ok(b(2).disabled); assert.deepStrictEqual(took(), ["look Gate".replace("Gate", "camera.Gate") + " open"]);
+  await put({ "camera.Shed": { state: "idle" } }); assert.ok(!b(2).disabled); for (const n of [1, 2, 0, 1]) b(n).click(); await tick(); assert.strictEqual($$(".live").length, 1); assert.match($(".live h2").textContent, /^YardWaking Up/); assert.deepStrictEqual(took(), []); await tick(800); assert.deepStrictEqual(took(), ["look camera.Yard open"]);
+  b(0).click(); await tick(); $(".live .shut").click(); await tick(900); assert.ok(!$(".live")); assert.deepStrictEqual(took(), ["look camera.Yard close"], "closed before the next one was asked: the one still running is closed"); assert.strictEqual($(".spot").inert, false); assert.ok(!(w.history.state || {}).wallPop);
+  // a bedroom asks before its light goes on at night: not by day, not to switch it off; other rooms never
+  click(room("Bed")); await tick(); assert.deepStrictEqual(took(), ["toggle light.bed"]); skew += 11 * 36e5; click(room("Den")); await tick(); assert.deepStrictEqual(took(), ["toggle light.den"]);
+  for (let i = 0; i < 6; i++) click(room("Bed")); await tick(); assert.match($(".modal-q").textContent, /Turn on the Bed light\?/); assert.deepStrictEqual(took(), []); click($(".mbtn.cancel")); await tick(80); assert.deepStrictEqual(took(), []); click(room("Bed")); await tick(); click($(".mbtn.confirm")); await tick(80); assert.deepStrictEqual(took(), ["toggle light.bed"]);
+  await put({ "light.bed": { state: "on" } }); click(room("Bed")); await tick(); assert.ok(!$(".modal-q")); assert.deepStrictEqual(took(), ["toggle light.bed"]);
+  // at night the page is dark, but bright for the first 10 minutes of something urgent; a door is not
+  const dark = () => { c._tock(); return $(".dim").classList.contains("on"); }; skew += 61000; assert.ok(dark()); await put({ door: "Door Open" }); assert.ok(dark()); await put({ bad: "Internet Is Down" }); assert.ok(!dark()); skew += 601000; assert.ok(dark()); await put({ bad: "" }); await put({ "binary_sensor.Gate": { state: "on", last_changed: iso() } }); assert.ok(!dark()); await put({ "binary_sensor.Gate": { state: "off", last_changed: iso(9e6) } }); assert.ok(dark());
+  // a tap on a note opens what it is about; packages: numbers only
+  click($(".tell > div")); await tick(); assert.match($(".pops h2").textContent, /Doors/); click($(".pops .sx")); await tick(80); const d = new Date(w.Date.now()), day = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; sub["todo.box"]({ items: [{ summary: "Secret Present", due: day }, { summary: "Secret Two", due: "2999-01-01" }] }); await tick();
+  click($$(".tell > div")[1]); await tick(); assert.deepStrictEqual($$(".pops .sr > div").map((e) => e.textContent), ["Due Today1", "Due Later1"]); assert.ok(!c.shadowRoot.innerHTML.includes("Secret")); click($(".pops .sx")); await tick(80); assert.ok(!$(".pops .sheet"));
+  // no connection: it says so after 5 seconds, and nothing is sent late; back again, it is gone
+  toasts.length = 0; conn.connected = false; c._tock(); assert.ok($(".lost").hidden, "a short drop says nothing"); click(room("Den")); await tick(); assert.deepStrictEqual(took(), []); assert.strictEqual(toasts[0], "Not Connected"); click($(".cam .shell")); await tick(); assert.ok(!$(".live")); skew += 5100; c._tock(); assert.ok(!$(".lost").hidden); assert.ok(c.hasAttribute("data-lost")); conn.connected = true; c._tock(); assert.ok($(".lost").hidden); assert.ok(!c.hasAttribute("data-lost")); click(room("Den")); await tick(); assert.deepStrictEqual(took(), ["toggle light.den"]);
+  c.remove(); console.log("test1608 ok"); process.exit(0);
+})().catch((e) => { console.error(e); process.exit(1); });
