@@ -63,5 +63,5 @@ const watch = (root, getHass) => {
   fill(root, getHass);
 };
 
-window.harPrivatePhotos = { attr, watch, resolve };
+window.harPrivatePhotos = { attr, watch, resolve, sign };
 })();

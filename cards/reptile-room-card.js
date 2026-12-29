@@ -737,9 +737,9 @@ class ReptileRoomCard extends RoomCardBase {
   // ---- photos (Phase R7): kept on this device (ARC.photos, IndexedDB), never synced. Keys: animal:<animal id>,
   // entry:<log entry id> (a shed or a weight). Keys use ids, so a rename keeps them; deleting an entry deletes its photos.
   // (the methods below are copied from the Fish card, as the playbook says: never edited there for this card's sake)
-  _phBtn(key, label, text = "📷") { return window.ARC.photos.available() ? `<button class="phbtn" data-photo="${esc(key)}" aria-label="Add Photo: ${esc(label)}">${text}</button>` : ""; }
+  _phBtn(key, label, text = "📷") { return this._P().available() ? `<button class="phbtn" data-photo="${esc(key)}" aria-label="Add Photo: ${esc(label)}">${text}</button>` : ""; }
   // label: what the photo is of (for "View Photos: <label>")
-  _phThumb(key, cls = "", label = "") { return window.ARC.photos.available() ? `<span class="phthumb ${cls}" data-thumb="${esc(key)}" data-label="${esc(label)}"></span>` : ""; }
+  _phThumb(key, cls = "", label = "") { return this._P().available() ? `<span class="phthumb ${cls}" data-thumb="${esc(key)}" data-label="${esc(label)}"></span>` : ""; }
   _phBind() {
     if (this._phBound) return;
     this._phBound = true;
@@ -757,7 +757,7 @@ class ReptileRoomCard extends RoomCardBase {
   }
   // fill the thumbnails in the page (called after each render)
   _phFill() {
-    const P = window.ARC.photos;
+    const P = this._P();
     if (!P.available()) return;
     if (this._phRev !== P.rev) { this._phNewest = Object.create(null); this._phRev = P.rev; } // a backup restore added photos
     this._phNewest = this._phNewest || Object.create(null);
@@ -782,7 +782,7 @@ class ReptileRoomCard extends RoomCardBase {
     });
   }
   _phPick(key) {
-    const P = window.ARC.photos;
+    const P = this._P();
     if (!P.available()) { this._toast("⚠️ Couldn't Save The Photo: This Browser Can't Keep Photos"); return; }
     const inp = document.createElement("input");
     inp.type = "file"; inp.accept = "image/*"; inp.style.display = "none";
@@ -793,7 +793,7 @@ class ReptileRoomCard extends RoomCardBase {
     inp.click();
   }
   async _phSave(key, file) {
-    const P = window.ARC.photos;
+    const P = this._P();
     try {
       const data = await P.resize(file);
       try { await P.add(key, data); }
@@ -811,12 +811,12 @@ class ReptileRoomCard extends RoomCardBase {
   async _phRefresh(key) {
     this._phNewest = this._phNewest || Object.create(null);
     delete this._phNewest[key];
-    if (this._pv && this._pv.key === key) { try { this._pv.list = await window.ARC.photos.list(key); } catch (e) { this._pv.list = []; } this._pv.i = Math.min(this._pv.i, Math.max(0, this._pv.list.length - 1)); this._pv.del = false; this._phViewer(); }
+    if (this._pv && this._pv.key === key) { try { this._pv.list = await this._P().list(key); } catch (e) { this._pv.list = []; } this._pv.i = Math.min(this._pv.i, Math.max(0, this._pv.list.length - 1)); this._pv.del = false; this._phViewer(); }
     this._phFill();
   }
   async _phOpen(key, from) {
     try {
-      const list = await window.ARC.photos.list(key);
+      const list = await this._P().list(key);
       if (!list.length) return;
       this._pv = { key, list, i: 0, del: false, focus: true, from: from || null };
       this._phViewer();
@@ -869,7 +869,7 @@ class ReptileRoomCard extends RoomCardBase {
     const act = this.shadowRoot.activeElement, had = act && el.contains(act) ? (act.dataset && act.dataset.pv) || "box" : null;
     const d = new Date(+cur.at), when = isNaN(d) ? "" : d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
     el.innerHTML = `<div class="pvbar"><span>${v.i + 1} / ${n}${when ? ` · ${esc(when)}` : ""}</span><button data-pv="close" aria-label="Close">✕</button></div>
-      <div class="pvimg">${window.ARC.photos.validData(cur.data) ? `<img src="${esc(cur.data)}" alt="Photo ${v.i + 1} Of ${n}">` : ""}</div>
+      <div class="pvimg">${this._P().validData(cur.data) ? `<img src="${esc(cur.data)}" alt="Photo ${v.i + 1} Of ${n}">` : ""}</div>
       <div class="pvbar"><button data-pv="prev" aria-label="Previous Photo" ${n < 2 ? "disabled" : ""}>‹</button><button data-pv="del" class="${v.del ? "danger" : ""}">${v.del ? "Tap Again To Delete" : "🗑️ Delete"}</button><button data-pv="next" aria-label="Next Photo" ${n < 2 ? "disabled" : ""}>›</button></div>`;
     if (el.parentNode !== this.shadowRoot) this.shadowRoot.appendChild(el);
     if (v.focus) { v.focus = false; el.focus(); }
@@ -882,7 +882,7 @@ class ReptileRoomCard extends RoomCardBase {
     if (v.busy) return; // a quick second tap while the first is deleting
     v.busy = true;
     const cur = v.list[v.i];
-    try { await window.ARC.photos.remove(cur.id); this._toast("✅ Photo Deleted"); }
+    try { await this._P().remove(cur.id); this._toast("✅ Photo Deleted"); }
     catch (e) { v.busy = false; v.del = false; this._phViewer(); this._toast(`⚠️ Couldn't Delete The Photo: ${(e && e.message) || e}`); return; }
     v.busy = false;
     v.list.splice(v.i, 1); v.i = Math.min(v.i, v.list.length - 1); v.del = false;
@@ -897,7 +897,7 @@ class ReptileRoomCard extends RoomCardBase {
       const an = this._items(R_ANIMALS).find((x) => (parse(x.description) || {}).id === md.animalId), cur = an ? parse(an.description) || {} : null;
       if (an && rFold(cur.enclosure) === rFold(md.what)) { const r2 = await this._script("reptile_update", { animal: an.summary, changes: { enclosure: md.from } }); const said = r2.ok ? `Enclosure Back To ${md.from || "None"}` : `⚠️ Enclosure Not Put Back: ${r2.error}`; res.note = `${res.note || ""} · ${said}`; res.kept = said; }
     }
-    const id = eid === R_LOG && it ? (parse(it.description) || {}).id : null, P = window.ARC.photos;
+    const id = eid === R_LOG && it ? (parse(it.description) || {}).id : null, P = this._P();
     if (id && P.available()) { try { const l = await P.list(`entry:${id}`); if (l.length) { await P.removeMany(l.map((x) => x.id)); res.note = `${res.note || ""} · ${l.length === 1 ? "Its Photo" : `Its ${l.length} Photos`} Deleted Too`; } } catch (e) { res.note = `${res.note || ""} · ⚠️ Its Photos Stayed On This Device`; } }
     return res;
   }
@@ -1516,7 +1516,7 @@ class ReptileRoomCard extends RoomCardBase {
         const wList = wl.slice(0, nW).map((w, i) => { const prev = wl[i + 1], d = prev ? w.g - prev.g : null, pk = w.id ? `entry:${w.id}` : ""; return `<div class="kv"><span>${pk ? this._phThumb(pk, "", `Weight ${prettyIn(w.date)}`) : ""}${esc(prettyIn(w.date))}</span><span>${esc(fmtG(w.g))}${d != null ? ` <span class="muted">${d >= 0 ? "+" : "−"}${+Math.abs(d).toFixed(1)} g</span>` : ""}${pk ? ` ${this._phBtn(pk, `Weight ${prettyIn(w.date)}`)}` : ""}</span></div>`; }).join("") + this._rMore("w", nW, wl.length);
         const nS = more.shed || 6, sl = a.sheds.slice().reverse();
         const sList = sl.slice(0, nS).map((x) => { const pk = x.id ? `entry:${x.id}` : ""; return `<div class="kv"><span>${pk ? this._phThumb(pk, "", `Shed ${prettyIn(x.date)}`) : ""}${esc(prettyIn(x.date))}</span><span>${esc(x.quality ? rTitleCase(x.quality) : "Shed")}${x.gap ? ` <span class="muted">${x.gap}d After The Last</span>` : ""}${pk ? ` ${this._phBtn(pk, `Shed ${prettyIn(x.date)}`)}` : ""}</span></div>`; }).join("") + this._rMore("shed", nS, sl.length);
-        const pKey = `animal:${a.id}`, phHtml = window.ARC.photos.available() ? `<div class="phrow">${this._phThumb(pKey, "phbanner", a.name)}${this._phBtn(pKey, a.name, "📷 Photo")}</div>` : "";
+        const pKey = `animal:${a.id}`, phHtml = this._P().available() ? `<div class="phrow">${this._phThumb(pKey, "phbanner", a.name)}${this._phBtn(pKey, a.name, "📷 Photo")}</div>` : "";
         const cs = this._courses(a), q = this._quar(a);
         const medHtml = cs.length ? `${this._sect("Medication")}${cs.map((c) => c.running ? `<div class="kv"><span>💊 ${esc(c.what)}<div class="muted small">Day ${c.day} Of ${c.days} · ${c.given} Of ${c.days} Doses Given</div></span><span>${c.dosedToday ? "✅ Dosed Today" : `<button class="small" data-dose="${esc(c.uid)}">💊 Dose Given</button>`}</span></div>` : `<div class="kv"><span>💊 ${esc(c.what)}</span><span class="muted">Finished ${esc(prettyIn(c.end))}: ${c.given} Of ${c.days} Doses Given</span></div>`).join("")}` : "";
         const qHtml = q ? `<div class="kv"><span>🩺 Quarantine</span><span>${q.done ? `Done ${esc(prettyIn(q.end))}` : `${q.left} Days Left (Until ${esc(prettyIn(q.end))})`}</span></div>` : "";

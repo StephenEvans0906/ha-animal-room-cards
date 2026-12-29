@@ -242,6 +242,9 @@ ha-card.app { min-height: calc(100vh - var(--alk-t, 0px)); }
     const app0 = P._app;
     const extrasIn = () => !(ARC.chunk && ARC.chunk.has && ARC.chunk.has("extras")) || !!ARC.fishExtras;
     P._app = function () { return app0.call(this) && extrasIn(); };
+    // photos: Home Assistant's media folder beside this browser's own (apps/shared/photosync.js, docs/launch/roomapps-photosync.md)
+    const ph0 = P._P;
+    P._P = function () { const base = ph0 ? ph0.call(this) : ARC.photos; return W.PhotoSync && base && this._app() ? W.PhotoSync.forCard(this, "siphon", base) : base; };
     const css0 = P._styleExtra;
     P._styleExtra = function (...a) { return (css0 ? css0.apply(this, a) : "") + (this._app() ? CSS : ""); };
     const r0 = P._render;

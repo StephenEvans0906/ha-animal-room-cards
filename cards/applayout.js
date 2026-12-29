@@ -8,6 +8,8 @@
 // and _logVia, so nothing here has rules of its own.
 (function () {
   const W = typeof window !== "undefined" ? window : globalThis;
+  // the photo store a card draws from (the card's own _P: ARC.photos, or the dashboard's Home Assistant photos in dist/app-look.js)
+  const PH = (card) => (card && card._P ? card._P() : W.ARC.photos);
   const ARC = (W.ARC = W.ARC || {});
   if (ARC.APP) return;
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -747,7 +749,7 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
   function tankCard(card, t, hasPhoto) {
     const f = card._appCardFacts(t);
     const ph = card._phThumbFill ? card._phThumbFill(t) : "";
-    const g = GROUP_ART[t.group] || GROUP_ART.Other, P = W.ARC.photos;
+    const g = GROUP_ART[t.group] || GROUP_ART.Other, P = PH(card);
     const add = !hasPhoto && ph && P && P.available() && !t.archived && card._phBtn ? card._phBtn(P.tankKey(t.id), t.name, `${ic("camera", 20)}Add Photo`).replace('class="phbtn"', 'class="phbtn addph"') : "";
     return `<div class="tcw">${add}<button class="tc${W.APPKIT ? " k-pcard" : ""}" data-open="${esc(t.uid)}" aria-label="${esc(t.name)}${f.size ? `, ${esc(f.size)}` : ""}${f.status ? `, ${esc(f.status)}` : ""}"><span class="fr">${ph}<span class="noph ${g.cls}" aria-hidden="true">${WATER_ART}<span class="gic">${ic(g.icon)}${esc(g.label)}</span></span></span>
       <span class="bd"><span class="nm"><b>${esc(t.name)}</b>${f.size ? `<span class="sz">${esc(f.size)}</span>` : ""}${f.badge || ""}${card._isPaused(t) ? ` <span class="ptag">Pro Ended</span>` : ""}
@@ -759,7 +761,7 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
   // emoji when it has none (with the small Add Photo camera on it), the name and size, the status dot and words, a chevron
   const GROUP_EMOJI = { Fish: "🐟", Amphibian: "🦎", Shrimp: "🦐", Invert: "🦀", Other: "🌿" };
   function tankRowKit(card, t, hasPhoto) {
-    const f = card._appCardFacts(t), P = W.ARC.photos, lv = f.level === "late" ? "late" : f.level === "due" ? "warn" : "";
+    const f = card._appCardFacts(t), P = PH(card), lv = f.level === "late" ? "late" : f.level === "due" ? "warn" : "";
     const add = !hasPhoto && P && P.available() && !t.archived && t.id && card._phBtn ? card._phBtn(P.tankKey(t.id), t.name, ic("camera", 20)).replace('class="phbtn"', 'class="phbtn addmini"').replace(/aria-label="Add Photo: /, 'aria-label="Add Photo For ') : "";
     const av = hasPhoto && card._phThumbFill ? card._phThumbFill(t) : `<span class="kemo">${GROUP_EMOJI[t.group] || GROUP_EMOJI.Other}</span>`;
     return `<div class="trw${add ? " hasadd" : ""}"><button class="tr k-row k-card" data-open="${esc(t.uid)}" aria-label="${esc(t.name)}${f.size ? `, ${esc(f.size)}` : ""}${f.status ? `, ${esc(f.status)}` : ""}"><span class="k-row-av" aria-hidden="true">${av}</span>
@@ -767,7 +769,7 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
   }
   // a tank without a photo: one compact row (drawn water as its thumbnail), with a small Add Photo button
   function tankRow(card, t) {
-    const f = card._appCardFacts(t), g = GROUP_ART[t.group] || GROUP_ART.Other, P = W.ARC.photos;
+    const f = card._appCardFacts(t), g = GROUP_ART[t.group] || GROUP_ART.Other, P = PH(card);
     const add = P && P.available() && !t.archived && t.id && card._phBtn ? card._phBtn(P.tankKey(t.id), t.name, ic("camera", 20)).replace('class="phbtn"', 'class="phbtn addmini"').replace(/aria-label="Add Photo: /, 'aria-label="Add Photo For ') : "";
     return `<div class="trw${add ? " hasadd" : ""}"><button class="tr" data-open="${esc(t.uid)}" aria-label="${esc(t.name)}${f.size ? `, ${esc(f.size)}` : ""}${f.status ? `, ${esc(f.status)}` : ""}"><span class="trth noph ${g.cls}" aria-hidden="true">${WATER_ART}${ic(g.icon, 22)}</span>
       <span class="trtx"><span class="trnm"><b>${esc(t.name)}</b>${f.size ? `<span class="sz">${esc(f.size)}</span>` : ""}${card._isPaused(t) ? ` <span class="ptag">Pro Ended</span>` : ""}</span>${f.status ? `<span class="due lv-${f.level}"><i></i>${esc(f.status)}</span>` : ""}</span><span class="go">${ic("chev", 22)}</span></button>${add}</div>`;
@@ -797,7 +799,7 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
   }
   // which tanks have a photo: the card's photo cache; the ones not looked up yet are looked up once, then Tanks draws again
   function photoState(card, list) {
-    const P = W.ARC.photos, out = {};
+    const P = PH(card), out = {};
     if (!P || !P.available()) return out;
     if (card._phRev !== P.rev) { card._phNewest = Object.create(null); card._phRev = P.rev; }
     const N = card._phNewest = card._phNewest || Object.create(null), need = [];
@@ -867,7 +869,7 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
   // ---------- tank page ----------
   // the Photos tab: the tank's photos, then each livestock row's and plant's that has any (cards/phototimeline.js draws them)
   function ptlHost(card, t) {
-    const P = W.ARC.photos, started = /^\d{4}-\d{2}-\d{2}/.test(String(t.started || "")) ? String(t.started).slice(0, 10) : /^\d{4}-\d{2}-\d{2}/.test(String(t.added || "")) ? String(t.added).slice(0, 10) : "";
+    const P = PH(card), started = /^\d{4}-\d{2}-\d{2}/.test(String(t.started || "")) ? String(t.started).slice(0, 10) : /^\d{4}-\d{2}-\d{2}/.test(String(t.added || "")) ? String(t.added).slice(0, 10) : "";
     const facts = card._appCardFacts ? card._appCardFacts(t) : {}, sub = [facts.size, t.group ? GROUP_SHOW[t.group] || t.group : ""].filter(Boolean).join(" · ");
     const g = [{ key: P.tankKey(t.id), label: t.name, start: started, ageWord: "Tank Age", sub }];
     (t.livestock || []).forEach((x) => { if (x && x.name != null && card._phRid) g.push({ key: P.rowKey(t.id, card._phRid(t, x)), label: String(x.name), sub: t.name }); });
@@ -876,7 +878,7 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
   }
   function tankPage(card, t, p) {
     // (Photos: the Photo Timeline, cards/phototimeline.js, where the app loaded it)
-    const ptlOn = !!(W.ARC.photoTL && W.ARC.photos && W.ARC.photos.available() && t.id);
+    const ptlOn = !!(W.ARC.photoTL && PH(card) && PH(card).available() && t.id);
     const TABS = [["overview", "Overview"], ["water", "Water"], ["livestock", "Livestock"], ...(ptlOn ? [["photos", "Photos"]] : []), ["log", "Log"]];
     const s = card._state, tab = TABS.some((x) => x[0] === s.ttab) ? s.ttab : "overview";
     const panel = (k, html) => `<div class="tpanel" role="tabpanel" id="tp-${k}" aria-labelledby="tt-${k}" ${k === tab ? "" : "hidden"}>${html}</div>`;
@@ -890,8 +892,8 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
     let qBtns = "";
     const qRest = K ? String(p.quickHtml || "").replace(/<div class="quick[^"]*">([\s\S]*?)<\/div>/g, (m, inner) => { qBtns += inner; return ""; }) : "";
     const quickK = qBtns ? `<div class="quick k-pills" role="group" aria-label="Log Something">${qBtns.replace(/class="qb\b/g, 'class="qb k-pill')}</div>` : "";
-    const photosOn = W.ARC.photos && W.ARC.photos.available();
-    const addPh = photosOn && !t.archived ? `<div class="addphoto" data-noph="1">${card._phBtn(W.ARC.photos.tankKey(t.id), t.name, `${ic("camera", 20)}Add Photo`)}</div>` : "";
+    const photosOn = PH(card) && PH(card).available();
+    const addPh = photosOn && !t.archived ? `<div class="addphoto" data-noph="1">${card._phBtn(PH(card).tankKey(t.id), t.name, `${ic("camera", 20)}Add Photo`)}</div>` : "";
     const overview = `${p.alerts.map((x) => `<div class="banner">${ic("warn", 20)}<span>${esc(x)}</span></div>`).join("")}${nexts}${K ? qRest : p.quickHtml}${p.ordHtml}${p.doseHist}${p.gearBlock}
       ${card._sect("Status")}<div class="lcard">${p.statusHtml}</div>
       ${card._sect("Tank Details")}${p.info ? `<div class="lcard">${p.info}</div>` : `<div class="lcard tdnone"><span class="muted">No details yet.</span><button type="button" class="link small" id="tdadd">Add Details</button></div>`}${addPh}
@@ -900,7 +902,7 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
     const water = p.waterHtml ? (card._state.wgraph === false ? p.waterHtml : p.waterHtml.replace(/<details class="graph"(?![^>]*\bopen\b)/, '<details class="graph" open')) : `<div class="muted" style="padding:16px 4px">Planned tanks have no water tests yet.</div>`;
     const m = s.appMenu === "tank" ? menu([
       card._isPaused(t) ? null : { proxy: "editbtn", icon: "edit", label: "Edit Tank" },
-      photosOn && !t.archived ? { html: card._phBtn(W.ARC.photos.tankKey(t.id), t.name, `${ic("camera", 22)}<span>Add Photo</span>`).replace('class="phbtn"', 'class="phbtn" role="menuitem"') } : null,
+      photosOn && !t.archived ? { html: card._phBtn(PH(card).tankKey(t.id), t.name, `${ic("camera", 22)}<span>Add Photo</span>`).replace('class="phbtn"', 'class="phbtn" role="menuitem"') } : null,
       card._shareOn() && !t.archived ? { proxy: "sharebtn", icon: "share", label: "Share Tank" } : null,
       card._jnOn() ? { id: "jnbtn", icon: "journal", label: "Tank Journal" } : null,
       W.SitterSheet && W.SiphonSitter && !t.archived && !t.planned ? { attrs: `data-sitter="${esc(t.id)}"`, icon: "sitter", label: "Pet Sitter Sheet" } : null,
@@ -920,7 +922,7 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
     return `<div class="overlay" id="ov"><div class="modal tpage" role="dialog" aria-modal="true" aria-labelledby="mtitle"${owns ? ` aria-owns="${owns}"` : ""}>
       ${K ? `<div class="tpbar k-bar"><button class="ib k-hbtn" id="close" aria-label="Back">${ic("back")}</button><span class="tpname k-title" aria-hidden="true">${esc(t.name)}</span>${(card._shareOn() && !t.archived ? ib("sharebtn", "share", "Share Tank") : "").replace('class="ib"', 'class="ib k-hbtn"')}${ib("tpmenu", "vmore", "More Options", `aria-haspopup="menu" aria-expanded="${s.appMenu === "tank"}"`).replace('class="ib"', 'class="ib k-hbtn"')}</div>`
         : `<div class="tpbar"><button class="ib" id="close" aria-label="Back">${ic("back")}</button><span class="tpname" aria-hidden="true">${esc(t.name)}</span>${card._shareOn() && !t.archived ? ib("sharebtn", "share", "Share Tank") : ""}${ib("tpmenu", "vmore", "More Options", `aria-haspopup="menu" aria-expanded="${s.appMenu === "tank"}"`)}</div>`}
-      ${photosOn ? `<span class="phthumb phbanner phhero phfill${K ? " k-hero-ph" : ""}" data-thumb="${esc(W.ARC.photos.tankKey(t.id))}" data-label="${esc(t.name)}"></span>` : ""}
+      ${photosOn ? `<span class="phthumb phbanner phhero phfill${K ? " k-hero-ph" : ""}" data-thumb="${esc(PH(card).tankKey(t.id))}" data-label="${esc(t.name)}"></span>` : ""}
       ${K ? `<div class="tph k-hero"><span class="k-hero-av" aria-hidden="true">${GROUP_EMOJI[t.group] || GROUP_EMOJI.Other}</span><div class="k-hero-main"><h1 class="mtitle k-hero-t" id="mtitle" tabindex="-1">${esc(t.name)}</h1>${meta ? `<div class="m k-hero-sub">${esc(meta)}</div>` : ""}${facts.status ? `<div class="msub due lv-${facts.level} k-hero-st${facts.level === "late" ? " late" : facts.level === "due" ? " warn" : facts.level === "muted" ? "" : " ok"}"><i class="k-dot${facts.level === "late" ? " late" : facts.level === "due" ? " warn" : facts.level === "muted" ? "" : " ok"}"></i>${esc(facts.status)}</div>` : ""}</div></div>${quickK}`
         : `<div class="tph"><h1 class="mtitle" id="mtitle" tabindex="-1">${esc(t.name)}</h1>${meta ? `<div class="m">${esc(meta)}</div>` : ""}${facts.status ? `<div class="msub due lv-${facts.level}"><i></i>${esc(facts.status)}</div>` : ""}</div>`}
       <div class="ttabs${K ? " k-tabs" : ""}" role="tablist" aria-label="Tank Sections">${TABS.map(([k, n]) => `<button class="ttab" role="tab" id="tt-${k}" data-ttab="${k}" aria-selected="${k === tab}" aria-controls="tp-${k}" tabindex="${k === tab ? 0 : -1}">${n}</button>`).join("")}</div>
@@ -938,7 +940,7 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
     const pick = ok.some((t) => t.uid === s.logTank) ? s.logTank : ok.length ? ok[0].uid : ""; // (always one picked: the tank you came from, the last one used, else the first)
     if (s.logMulti) return logSheetMulti(card, ok, pick);
     s.logTank = pick || null; // (the tank shown as picked is the one a kind logs for: no "Pick A Tank First" after the sheet said which)
-    const photosOn = W.ARC.photos && W.ARC.photos.available();
+    const photosOn = PH(card) && PH(card).available();
     return `<div class="overlay bsheet" id="sheetov"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="logsheett"><div class="handle" aria-hidden="true"></div>
       <div class="mhead"><div class="mtitle" id="logsheett" tabindex="-1" role="heading" aria-level="2">Log</div><button class="x" id="sheetclose" aria-label="Close">${ic("close")}</button></div>
       ${(() => { const t = tanks.find((x) => x.uid === pick), sz = t && card._appCardFacts ? card._appCardFacts(t).size : ""; return t ? `<div class="bsm bpick" aria-live="polite">Logging for <b>${esc(t.name)}</b>${sz ? ` · ${esc(sz)}` : ""}</div>` : `<div class="bsm">Pick a tank, then what you did.</div>`; })()}
@@ -955,7 +957,7 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
     s.logSel = s.logSel.filter((u) => tanks.some((t) => t.uid === u));
     const q = String(s.logQ || "").trim().toLowerCase(), n = s.logSel.length;
     const shown = q ? tanks.filter((t) => String(t.name).toLowerCase().includes(q)) : tanks;
-    const photosOn = W.ARC.photos && W.ARC.photos.available();
+    const photosOn = PH(card) && PH(card).available();
     const mk = MULTI_KINDS.includes(s.logMk) ? s.logMk : null, v = s.logMv || {};
     const byIn = mk === "topoff" && topByIn(card, tanks.filter((t) => s.logSel.includes(t.uid)));
     const head = `<div class="handle" aria-hidden="true"></div><div class="mhead"><div class="mtitle" id="logsheett" tabindex="-1" role="heading" aria-level="2">Log</div><button class="x" id="sheetclose" aria-label="Close">${ic("close")}</button></div>`;

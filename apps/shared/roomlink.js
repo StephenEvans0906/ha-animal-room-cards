@@ -19,6 +19,7 @@
   const lib = (name, file) => (root && root[name]) || (typeof module === "object" && module.exports ? require(file) : null);
   const HAAuth = () => lib("HAAuth", "../../app/www/haauth.js");
   const Sync = () => lib("FishSync", "../../app/www/sync.js");
+  const Photos = () => lib("PhotoSync", "./photosync.js");
 
   // the commit that added site/link/<app>/index.html: the fallback client_id can never change under a signed-in phone
   const PIN = "92d3c7210222ee18f9a783d364366ca2a15687b3";
@@ -98,7 +99,9 @@
 
   // o: { app: "corkbark" | "leaflitter", store: {lists, backend, applyOps, restoreLists, isEmpty, lost?, clearLost?},
   //      lock(fn) (runs fn with the app's own saves waiting), toast(msg), redraw(), onPhoneChanged(), openScreen(),
-  //      testBuild() (true on a GitHub test build), ios, native, plugins (Capacitor.Plugins), WebSocket, hasSamples() }
+  //      testBuild() (true on a GitHub test build), ios, native, plugins (Capacitor.Plugins), WebSocket, hasSamples(),
+  //      photos() (the phone's photo store for apps/shared/photosync.js: PhotoSync.arcStore / corkStore; none: photos stay
+  //      on the phone), photoHttp (tests: in place of Capacitor's HTTP), onPhotosChanged() }
   function create(o) {
     const app = APPS[o.app];
     if (!app) throw new Error(`Unknown app ${o.app}`);
@@ -184,6 +187,27 @@
       lines.push("If it changes or removes anything on this phone, a copy of the phone is saved first.");
       return lines.join("\n");
     }
+    // ---- photos: after the records' sync, the same connection (apps/shared/photosync.js). Never fails the sync: what
+    // didn't go is one line in the result ("📷 3 Photos Not Sent: …") and is tried again next time.
+    async function photoSync(conn) {
+      const PS = Photos();
+      if (!PS || !o.photos) return "";
+      let ps = null;
+      try { ps = o.photos(); } catch (e) { ps = null; }
+      const web = o.photoHttp || (P.CapacitorHttp ? PS.capHttp(P.CapacitorHttp, () => st.auth) : null);
+      if (!ps || !web) return "";
+      const r = await PS.run({ app: o.app, call: (m) => conn.call(m), http: web, store: ps, state: PS.fileState(be()), haId: hostOf(st.auth.base) });
+      st.photoLine = PS.summary(r);
+      if ((r.got || r.removedPhone) && o.onPhotosChanged) { try { await o.onPhotosChanged(); } catch (e) { /* redrawn later */ } }
+      return st.photoLine;
+    }
+    // 📷 Photo Sync: On / Off (this phone only; records keep syncing either way)
+    async function photosOnOff() {
+      const PS = Photos(); if (!PS) return null;
+      try { st.photoOff = await lock(() => PS.setOff(PS.fileState(be()), !st.photoOff)); st.photoLine = ""; redraw(); toast(PS.offToast(st.photoOff)); }
+      catch (e) { toast(`⚠️ Couldn't Change Photo Sync: ${(e && e.message) || "Try Again"}`); }
+      return null;
+    }
     const countsOf = (lists) => app.stats.map(([k, label]) => `${(lists && lists[k] ? lists[k].length : 0).toLocaleString("en-US")} ${label}`).join(" · ");
     function changed() {
       if (!st.auth || st.busy) return;
@@ -230,14 +254,15 @@
           const toHA = S.describeLists(r.counts.byList.toHA), toPh = S.describeLists(r.counts.byList.toPhone);
           const ren = r.pre && Array.isArray(r.pre.renamed) && r.pre.renamed.length ? ` Renamed ${r.pre.renamed.map(([a, b]) => `${a} To ${b}`).join(", ")}: Home Assistant already has a bin with that name.` : "";
           const odd = (r.plan && r.plan.notes && r.plan.notes.length ? ` ⚠️ Left alone: ${r.plan.notes.join("; ")}.` : "") + ren;
-          const did = (toHA || toPh || r.counts.markers ? `Home Assistant ${toHA || "no changes"}; this phone ${toPh || "no changes"}.` : "Nothing to change.") + odd;
+          const pics = await photoSync(conn).catch(() => "");
+          const did = (toHA || toPh || r.counts.markers ? `Home Assistant ${toHA || "no changes"}; this phone ${toPh || "no changes"}.` : "Nothing to change.") + odd + (pics ? ` ${pics}.` : "");
           if (r.left.length) {
             set({ status: ok, plan: null, detail: `${did} ⚠️ Still different after syncing: ${r.left.join(", ")}. Tap Sync Now to try again.`, line: "⚠️ Sync Didn't Finish" });
             if (manual) toast(`⚠️ Sync Didn't Finish: ${r.left.join(", ")} still differ. Tap Sync Now to try again.`);
           } else {
             st.lastOk = Date.now();
             set({ status: ok, plan: null, detail: did, line: `✅ Synced ${clock(st.lastOk)}` });
-            if (manual) toast(toHA || toPh || r.counts.markers ? `✅ Synced: ${did}` : "✅ Synced: Nothing To Change");
+            if (manual) toast(toHA || toPh || r.counts.markers || pics ? `✅ Synced: ${did}` : "✅ Synced: Nothing To Change");
           }
         } finally { conn.close(); }
       } catch (e) {
@@ -375,7 +400,8 @@
           <p class="${c("muted", "muted")}" id="rl_last">${esc(st.lastOk ? `Last Sync: ${clock(st.lastOk)}` : "Not Synced Yet")}${ha ? ` · ${esc(ha)}` : ""}</p>
           ${st.detail ? `<p class="${c("muted", "muted")}" id="rl_detail">${esc(st.detail)}</p>` : ""}
           ${st.plan ? `<div class="${c("warn", "warn")}" id="rl_plan" style="white-space:pre-line">${esc(st.plan)}</div><div class="${c("row", "row")}">${btn("planno", "Not Now")}${btn("plango", "Sync", true, st.busy ? " disabled" : "")}</div>` : ""}
-          <div class="${c("row", "row")}">${btn("sync", "🔄 Sync Now", false, st.busy ? " disabled" : "")}${btn("signout", st.confirmOut ? "Tap Again To Sign Out" : "Sign Out")}</div>`;
+          <div class="${c("row", "row")}">${btn("sync", "🔄 Sync Now", false, st.busy ? " disabled" : "")}${btn("signout", st.confirmOut ? "Tap Again To Sign Out" : "Sign Out")}</div>
+          ${Photos() && o.photos ? `<div class="${c("row", "row")}">${btn("photos", Photos().offLabel(st.photoOff), false, ` aria-pressed="${st.photoOff ? "false" : "true"}"`)}</div>` : ""}`;
       }
       const undo = st.restoreAt ? `<div class="${c("row", "row")}">${btn("restore", st.confirmRestore ? "Tap Again To Restore" : "↩️ Undo Last Sync On This Phone")}</div><p class="${c("muted", "muted")}">Copy saved ${esc(clock(st.restoreAt))}, from before the last sync that changed or removed records on this phone. Restoring puts the phone back as it was then; the next sync asks before changing anything.</p>` : "";
       return `<div class="${c("card", "card")}" id="rl_card"><h2 class="${c("head", "sect")}">Home Assistant</h2>${body}${undo}</div>`;
@@ -405,6 +431,7 @@
       if (name === "planno") { set({ plan: null, line: "⚠️ Not Synced: Waiting For Your OK" }); toast("Sync Skipped: Nothing Changed"); return null; }
       if (name === "signout") return signOut();
       if (name === "restore") return restore();
+      if (name === "photos") return photosOnOff();
       return null;
     }
 
@@ -418,6 +445,7 @@
         if (state && state.lastSync) st.lastOk = state.lastSync;
         st.url = (st.auth && st.auth.base) || (pend && pend.base) || "";
         await showRestore();
+        { const PS = Photos(); st.photoOff = !!(PS && o.photos && (await PS.isOff(PS.fileState(be())))); }
         if (st.auth && !st.owner) await setOwner(true).catch(() => {}); // signed in before the link was hidden: it stays
         st.view = st.auth ? "in" : pend && canSignIn && Date.now() - pend.at < 15 * 60000 ? "wait" : "out";
       })();

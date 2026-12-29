@@ -11,3 +11,6 @@ for (const f of ["shared.js", "share-card.js", "calculators.js", "journal.js", "
 // the shared app kit (all three apps; never in the dashboard bundle)
 fs.copyFileSync(path.join(root, "apps", "shared", "appkit.js"), path.join(out, "appkit.js"));
 console.log("copied apps/shared/appkit.js -> www/card/appkit.js");
+// photo sync with Home Assistant's media folder (all three apps and the dashboard's app look; docs/launch/roomapps-photosync.md)
+fs.copyFileSync(path.join(root, "apps", "shared", "photosync.js"), path.join(out, "photosync.js"));
+console.log("copied apps/shared/photosync.js -> www/card/photosync.js");

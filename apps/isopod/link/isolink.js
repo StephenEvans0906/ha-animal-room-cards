@@ -3,7 +3,7 @@
 // together into www/link.js, which isoapp.js loads on a test build; a store build (ISO_RELEASE=1) has no link.js.
 // The phone's Store keeps the same todo items as the Isopod Grove card (todo.isopods = "tanks", todo.isopod_log,
 // todo.isopod_supplies, todo.isopod_deleted), written by the same card code, so records go across whole. Page Settings
-// (todo.isopod_notes), reminders and photos stay on the phone.
+// (todo.isopod_notes) and reminders stay on the phone; photos go to Home Assistant's media folder (apps/shared/photosync.js).
 (function () {
   "use strict";
   const W = window;
@@ -22,6 +22,9 @@
       onPhoneChanged: () => { A.local.notify(); A.changed(); },
       openScreen: () => { const c = A.card(); if (c && c._state) { c._state.tab = "more"; c._state.open = null; c._state.modal = null; A.render(); } },
       testBuild: () => true, hasSamples: () => !!(A.hasSamples && A.hasSamples()),
+      // photos (apps/shared/photosync.js): each colony's and log entry's, to and from Home Assistant's media folder
+      photos: () => { const ph = W.ARC && W.ARC.photos; return W.PhotoSync && ph && ph.available() ? W.PhotoSync.arcStore(ph, "leaflitter", (k) => /^(tank|row):iso-/.test(k)) : null; },
+      onPhotosChanged: () => { const c = A.card(); if (c) c._phNewest = Object.create(null); A.render(); },
     });
     link.section = () => link.html(skin);
     link.delegate(W.document);

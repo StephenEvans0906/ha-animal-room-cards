@@ -554,6 +554,9 @@ class RoomCardBase extends HTMLElement {
   setConfig(config) { this._config = config || {}; }
   getCardSize() { return 10; }
   getGridOptions() { return { columns: "full" }; }
+  // the photo store this card draws from: ARC.photos (this device). The dashboard's app look (dist/app-look.js) gives a
+  // `layout: "app"` card one that adds the Home Assistant photos (apps/shared/photosync.js)
+  _P() { return window.ARC.photos; }
   // Optional config `open: "<item key>"` opens that item's detail popup once the data has loaded (used for screenshots and deep links).
   _autoOpen() {
     const want = this._config && this._config.open;
@@ -2451,13 +2454,13 @@ const PHOTOS = (() => {
     // every photo on this device (for a backup)
     async all() { return (await tx("readonly", (st) => reqP(st.getAll()))).filter(okRec).sort(newestFirst); },
     async count() { return (await tx("readonly", (st) => reqP(st.count()))); },
-    // what is stored, without the photos' data: [{id, key, at, size (characters of its data)}], read one photo at a time so
+    // what is stored, without the photos' data: [{id, key, at, size (characters of its data), cover (only when set)}], read one photo at a time so
     // a big collection is never held in memory at once (the app's photo files and backup sizes use it)
     async index() {
       return tx("readonly", (st) => new Promise((res, rej) => {
         const out = [], c = st.openCursor();
         c.onerror = () => rej(c.error || new Error("storage error"));
-        c.onsuccess = () => { const cur = c.result; if (!cur) { res(out.sort(newestFirst)); return; } const v = cur.value; if (v && validKey(v.key) && typeof v.data === "string" && v.data.startsWith("data:image/")) out.push({ id: v.id, key: v.key, at: v.at, size: v.data.length }); cur.continue(); };
+        c.onsuccess = () => { const cur = c.result; if (!cur) { res(out.sort(newestFirst)); return; } const v = cur.value; if (v && validKey(v.key) && typeof v.data === "string" && v.data.startsWith("data:image/")) out.push(v.cover ? { id: v.id, key: v.key, at: v.at, size: v.data.length, cover: true } : { id: v.id, key: v.key, at: v.at, size: v.data.length }); cur.continue(); };
       }));
     },
     // one photo by its id ({id, key, data, at}), or null

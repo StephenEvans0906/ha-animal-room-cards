@@ -9,6 +9,9 @@
 const fs = require("fs"), path = require("path");
 
 const FILES = ["haauth.js", "sync.js"];
+// photo sync with Home Assistant's media folder (apps/shared/photosync.js, copied by app/scripts/copy-card.js): only the
+// link uses it, so it goes too
+const CARD_FILES = ["card/photosync.js"];
 // What must not be left anywhere in the folder afterwards: the sign-in addresses and the sync module's names.
 const BANNED = [/\/auth\/authorize/, /\/auth\/token/, /auth-callback/, /\/api\/websocket/, /root\.HAAuth\s*=/, /root\.FishSync\s*=/, /<script src="(haauth|sync)\.js">/, /Sign in to your own Home Assistant/];
 
@@ -30,7 +33,8 @@ function strip(dir) {
   for (const f of FILES) fs.rmSync(path.join(dir, f), { force: true });
   const ix = path.join(dir, "index.html");
   let html = fs.readFileSync(ix, "utf8");
-  for (const f of FILES) html = html.replace(new RegExp(`\\s*<script src="${f.replace(".", "\\.")}"></script>`), "");
+  for (const f of CARD_FILES) fs.rmSync(path.join(dir, f), { force: true });
+  for (const f of FILES.concat(CARD_FILES)) html = html.replace(new RegExp(`\\s*<script src="${f.replace(/\./g, "\\.")}"></script>`), "");
   html = stubCard(html);
   fs.writeFileSync(ix, html);
   const bad = check(dir);
@@ -46,7 +50,7 @@ function check(dir) {
       const p = path.join(d, e.name);
       if (e.isDirectory()) { walk(p); continue; }
       if (!/\.(js|html|json|css)$/.test(e.name)) continue;
-      if (FILES.includes(e.name)) { bad.push(`${path.relative(dir, p)}: the file itself`); continue; }
+      if (FILES.includes(e.name) || CARD_FILES.includes(path.relative(dir, p).split(path.sep).join("/"))) { bad.push(`${path.relative(dir, p)}: the file itself`); continue; }
       const t = fs.readFileSync(p, "utf8");
       for (const re of BANNED) if (re.test(t)) bad.push(`${path.relative(dir, p)}: ${re}`);
     }
@@ -55,7 +59,7 @@ function check(dir) {
   return bad;
 }
 
-module.exports = { strip, check, FILES, BANNED };
+module.exports = { strip, check, FILES, CARD_FILES, BANNED };
 if (require.main === module) {
   const dir = path.resolve(process.argv[2] || path.join(__dirname, "..", "App", "App", "public"));
   try { strip(dir); console.log(`No Home Assistant sign-in or sync code in ${dir}`); }
