@@ -1,0 +1,12 @@
+[
+  "apps/shared/appkit.js",
+  "apps/isopod/src/isobreed.js",
+  "apps/isopod/src/isolayout.js",
+  "apps/isopod/src/isoguide-data.js",
+  "apps/isopod/src/isoguide.js",
+  "apps/isopod/src/isoarrive.js",
+  "apps/isopod/src/isocharts.js",
+  "apps/isopod/src/isolabel.js",
+  "apps/isopod/src/isosell.js",
+  "apps/applook/applook-iso.js"
+]
