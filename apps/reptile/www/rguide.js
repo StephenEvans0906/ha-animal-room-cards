@@ -10,14 +10,23 @@
 })(typeof self !== "undefined" ? self : this, function (root) {
   "use strict";
   let DATA = null;
-  const data = () => {
+  const base = () => {
     if (DATA) return DATA;
     let d = root && root.REPTILE_GUIDE;
     if (!d && typeof require === "function") { try { d = require("./rguide-data.js"); } catch (e) { d = null; } }
     if (Array.isArray(d)) DATA = d;
     return DATA || [];
   };
-  const ready = () => data().length > 0;
+  // the keeper's own species (Your Own Species, rapp.js: window.REPTILE_OWN, entries with these same keys and own: true)
+  // come after the built-in ones, so search, the species pages, fill, compare and share treat them the same
+  let OWNREF = null, ALL = null;
+  const data = () => {
+    const b = base(), o = root && Array.isArray(root.REPTILE_OWN) ? root.REPTILE_OWN : null;
+    if (!o || !o.length || !b.length) return b;
+    if (o !== OWNREF || !ALL || ALL.length !== b.length + o.length) { OWNREF = o; ALL = b.concat(o); }
+    return ALL;
+  };
+  const ready = () => base().length > 0;
   // words that say how many, which sex, age or morph, not which species ("Female Pastel Ball Python Hatchling")
   const GENERIC = new Set(["male", "female", "baby", "babies", "hatchling", "hatchlings", "juvenile", "juvie", "adult", "subadult", "sub", "pair", "trio", "group", "colony", "breeder", "young", "cb", "wc", "ch", "captive", "bred", "het", "hets", "poss", "possible", "normal", "wild", "type", "morph", "the", "a", "an", "of", "and", "my", "pet", "s"]);
   const strip = (s) => String(s == null ? "" : s).normalize("NFD").replace(/[\u0300-\u036f]/g, "");
@@ -86,10 +95,10 @@
   function card(e) {
     if (!e) return [];
     const size = pair(e.len) ? `${rng(e.len)} in${e.lenU === "svl" ? " (Snout To Vent)" : e.lenU === "shell" ? " (Shell)" : ""}` : "";
-    const rows = [["Group", [e.g, e.hab].filter(Boolean).join(" · ")], ["Day Temp", rng(e.day, " °F")], ["Night Temp", rng(e.night, " °F")], ["Basking Spot", e.bask ? rng(e.bask, " °F") : "None Needed"], e.water ? ["Water Temp", rng(e.water, " °F")] : null,
-      ["Humidity Day", e.rh ? rng(e.rh, "%") : "Fully Aquatic"], ["Humidity Night", e.rhN ? rng(e.rhN, "%") : ""], ["Adult Size", size], ["Lifespan", pair(e.life) ? `${rng(e.life)} Years` : ""], ["Diet", e.diet],
+    const rows = [["Group", [e.g, e.hab].filter(Boolean).join(" · ")], ["Day Temp", rng(e.day, " °F")], ["Night Temp", rng(e.night, " °F")], ["Basking Spot", e.bask ? rng(e.bask, " °F") : e.own ? "" : "None Needed"], e.water ? ["Water Temp", rng(e.water, " °F")] : null,
+      ["Humidity Day", e.rh ? rng(e.rh, "%") : e.own ? "" : "Fully Aquatic"], ["Humidity Night", e.rhN ? rng(e.rhN, "%") : ""], ["Adult Size", size], ["Lifespan", pair(e.life) ? `${rng(e.life)} Years` : ""], ["Diet", e.diet],
       ...(e.feed ? STAGES.map(([k, t]) => [`Feeding (${t})`, days(e.feed[k])]) : []),
-      e.prey ? ["Prey Size", `${rng(e.prey.grow, "%")} Of Body Weight Growing, ${rng(e.prey.adult, "%")} Adult`] : null,
+      e.prey && pair(e.prey.grow) && pair(e.prey.adult) ? ["Prey Size", `${rng(e.prey.grow, "%")} Of Body Weight Growing, ${rng(e.prey.adult, "%")} Adult`] : null,
       ["UVB", `${e.uvb || ""}${e.zone ? ` (Ferguson Zone ${e.zone})` : ""}`], ["Enclosure", e.encl ? `${e.encl} Minimum` : ""], ["Temperament", e.temp], ["Level", e.lvl]];
     const field = (k) => ({ "Day Temp": "day", "Night Temp": "night", "Basking Spot": "bask", "Humidity Day": "rh", "Humidity Night": "rhN", "Adult Size": "len", "Lifespan": "life", "Water Temp": "water", "Enclosure": "encl", "UVB": "uvb", "Diet": "diet" }[k] || (/^Feeding \(/.test(k) ? "feed" : ""));
     return rows.filter((r) => r && r[1]).map(([k, v]) => [k, unconf(e, field(k), v)]);
@@ -164,8 +173,8 @@
       R("Group", (e) => [e.g, e.hab].filter(Boolean).join(" · ")),
       R("Day Temp", (e) => rng(e.day, " °F"), () => overlap(a.day, b.day, " °F"), "day"),
       R("Night Temp", (e) => rng(e.night, " °F"), () => overlap(a.night, b.night, " °F"), "night"),
-      R("Basking", (e) => (e.bask ? rng(e.bask, " °F") : "None Needed"), () => overlap(a.bask, b.bask, " °F"), "bask"),
-      R("Humidity", (e) => (e.rh ? rng(e.rh, "%") : "Fully Aquatic"), () => overlap(a.rh, b.rh, "%"), "rh"),
+      R("Basking", (e) => (e.bask ? rng(e.bask, " °F") : e.own ? "" : "None Needed"), () => overlap(a.bask, b.bask, " °F"), "bask"),
+      R("Humidity", (e) => (e.rh ? rng(e.rh, "%") : e.own ? "" : "Fully Aquatic"), () => overlap(a.rh, b.rh, "%"), "rh"),
       R("Adult Size", size, () => (a.lenU === b.lenU ? overlap(a.len, b.len, " in") : ""), "len"),
       R("Enclosure Minimum", (e) => e.encl || "", null, "encl"),
       R("Diet", (e) => e.diet || "", null, "diet"),
@@ -193,5 +202,5 @@
     if (!id) return (list || []).slice(0, RECENT_MAX);
     return [id, ...(Array.isArray(list) ? list : []).filter((x) => x !== id && typeof x === "string")].slice(0, RECENT_MAX);
   }
-  return { data, ready, byId, search, match, fill, card, score, key, STAGES, GROUPS, SRC, sources, sourceLine, rng, days, share, compare, overlap, yours, recentAdd, RECENT_MAX, _reset: () => { DATA = null; } };
+  return { data, base, ready, byId, search, match, fill, card, score, key, STAGES, GROUPS, SRC, sources, sourceLine, rng, days, share, compare, overlap, yours, recentAdd, RECENT_MAX, _reset: () => { DATA = null; ALL = null; OWNREF = null; } };
 });

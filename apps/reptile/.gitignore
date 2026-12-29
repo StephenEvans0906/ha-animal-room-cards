@@ -12,3 +12,5 @@ www/link.js
 www/appupdate.js
 # copied from ../shared/appkit.js by scripts/configure.js (the shared app kit)
 www/appkit.js
+# copied from ../shared/ownspkit.js by scripts/configure.js (Your Own Species, shared with Leaflitter)
+www/ownspkit.js

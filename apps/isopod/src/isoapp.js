@@ -196,7 +196,7 @@
   // restore has everything
   function backupDoc({ skipSamples = false } = {}) {
     const l = store.lists, keep = skipSamples ? notSample() : () => true;
-    return { format: "isopod-backup", v: 1, app: CFG.appName, made: new Date().toISOString(), lists: { bins: l.tanks.filter((x) => keep("tanks", x)), log: l.log.filter((x) => keep("log", x)), supplies: l.supplies.filter((x) => keep("supplies", x)), deleted: l.deleted, notes: [] }, sitter: SITTER, buyers: BUYERS, room: ROOM, remind: { on: pref("remind") === "on", at: /^\d{2}:\d{2}$/.test(pref("remindAt") || "") ? pref("remindAt") : "09:00" }, maint: maint() };
+    return { format: "isopod-backup", v: 1, app: CFG.appName, made: new Date().toISOString(), lists: { bins: l.tanks.filter((x) => keep("tanks", x)), log: l.log.filter((x) => keep("log", x)), supplies: l.supplies.filter((x) => keep("supplies", x)), deleted: l.deleted, notes: [] }, sitter: SITTER, buyers: BUYERS, room: ROOM, remind: { on: pref("remind") === "on", at: /^\d{2}:\d{2}$/.test(pref("remindAt") || "") ? pref("remindAt") : "09:00" }, maint: maint(), ...(ARC.ISOOWN ? { ownSpecies: ARC.ISOOWN.all() } : {}) };
   }
   // the backup file: the lists plus every photo on this phone (photos stay on the phone otherwise, never synced)
   const PHOTO_KEY = /^(tank:iso-[^:]+|row:iso-[^:]+:[^:]+)$/, PHOTO_DATA = /^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/;
@@ -372,7 +372,9 @@
     const room = doc.room && typeof doc.room === "object" && !Array.isArray(doc.room) ? roomNorm(doc.room) : null;
     // Maintenance Days (newer backups, tests 2960-2962): a backup made before them has none, and the phone's are kept
     const mt = doc.maint && typeof doc.maint === "object" && !Array.isArray(doc.maint) && window.IsopodLogic ? IsopodLogic.maintNorm(doc.maint) : null;
-    return { ok: true, parsed, photos, sitter, remind, buyers, room, maint: mt, warn };
+    // Your Own Species (newer backups, isoownsp.js): a backup made before them has none, and the phone's are kept
+    const ownSpecies = ARC.ISOOWN ? ARC.ISOOWN.fromBackup(doc.ownSpecies) : null;
+    return { ok: true, parsed, photos, sitter, remind, buyers, room, maint: mt, ownSpecies, warn };
   }
   // a restored reminder setting: on a new phone, notifications are asked for (the tap on Replace Everything); if they're
   // blocked, reminders stay off and the toast says so. Returns a note for the toast ("" when nothing to say).
@@ -410,6 +412,7 @@
         if (r.room) { try { await roomSave(r.room); } catch (e) { toast(`⚠️ Room Readings Not Restored: ${(e && e.message) || e}`); } }
         let remNote = ""; try { remNote = await remindRestore(r.remind, true); } catch (e) { remNote = ""; }
         if (r.maint) maintSave(r.maint);
+        if (r.ownSpecies && ARC.ISOOWN) { try { ARC.ISOOWN.restore(r.ownSpecies); } catch (e) { toast(`⚠️ Your Species Not Restored: ${(e && e.message) || e}`); } }
         // photos: added after the lists are safe; a photo that can't be kept doesn't undo the restore. Which ones were
         // added is noted, so Undo Restore takes exactly those away again (with their photo files, test1901).
         let phNote = ""; restoredPhotos = [];
@@ -430,7 +433,7 @@
     let t = null; try { t = await store.backend.read("before-restore.json"); } catch (e) { t = null; }
     const r = t ? readBackup(t, { allowEmpty: true, asIs: true }) : { ok: false, error: "There's no copy from before the restore." };
     if (!r.ok) { toast(`⚠️ Couldn't Undo: ${r.error}`); return; }
-    try { await local.run(async () => { await store.importBackup(r.parsed); await store.load(); }); if (card && card._dropUndos) card._dropUndos(); if (r.sitter) await sitterSave(r.sitter); if (r.buyers) await buyersSave(r.buyers); if (r.room) await roomSave(r.room); if (r.maint) maintSave(r.maint); await remindRestore(r.remind, false).catch(() => {}); if (restoredPhotos.length && ARC.photos && ARC.photos.removeMany) { const ids = restoredPhotos; restoredPhotos = []; await ARC.photos.removeMany(ids).catch(() => {}); if (card && card._phFill) card._phFill(); } pref("restoredAt", null); local.notify(); /*@test*/if (LINK) LINK.imported();/*@end-test*/ toast("↩️ Undone: Your Data Is Back As It Was"); }
+    try { await local.run(async () => { await store.importBackup(r.parsed); await store.load(); }); if (card && card._dropUndos) card._dropUndos(); if (r.sitter) await sitterSave(r.sitter); if (r.buyers) await buyersSave(r.buyers); if (r.room) await roomSave(r.room); if (r.maint) maintSave(r.maint); if (r.ownSpecies && ARC.ISOOWN) ARC.ISOOWN.restore(r.ownSpecies); await remindRestore(r.remind, false).catch(() => {}); if (restoredPhotos.length && ARC.photos && ARC.photos.removeMany) { const ids = restoredPhotos; restoredPhotos = []; await ARC.photos.removeMany(ids).catch(() => {}); if (card && card._phFill) card._phFill(); } pref("restoredAt", null); local.notify(); /*@test*/if (LINK) LINK.imported();/*@end-test*/ toast("↩️ Undone: Your Data Is Back As It Was"); }
     catch (e) { toast(`⚠️ Couldn't Undo: ${(e && e.message) || e}`); }
   }
   $("file").addEventListener("change", (e) => {
@@ -798,6 +801,7 @@
       if (AUL && AUL.back()) return; // What's New (the card or the list)
       // the Pet Sitter Sheet covers everything: it closes first (keeping what was typed)
       if (window.IsoSitter && IsoSitter.back()) return;
+      if (ARC.ISOOWN && ARC.ISOOWN.isOpen()) { ARC.ISOOWN.back(); return; } // Your Own Species: its email text first, then the form
       if (sheetOpen()) { closeSheet(); return; }
       if (card && card._phSrcClose && card._phSrcClose()) return; // 📷 Add A Photo's Take Photo / Choose From Photos sheet
       if (card && ARC.photoTL && ARC.photoTL.back(card)) return; // the Photo Timeline's viewer / Before & After first
