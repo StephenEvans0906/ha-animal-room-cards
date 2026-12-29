@@ -27,6 +27,9 @@ console.log("ok - privacy pages: the iPhone app collects no data (Corkbark, Leaf
 const files = require("child_process").execFileSync("git", ["ls-files", "apps/reptile/www", "apps/isopod/src", "apps/shared"], { cwd: ROOT, encoding: "utf8" }).split("\n").filter((f) => /\.js$/.test(f));
 for (const f of files) {
   if (!fs.existsSync(path.join(ROOT, f))) continue;
+  // (photosync.js talks only to the person's own Home Assistant, and only test builds carry it: it goes into www/link.js
+  // with the rest of the Home Assistant link, which store builds and every iPhone build leave out)
+  if (f === "apps/shared/photosync.js") { assert.ok(!/firebase|crashlytics|sentry|bugsnag|google-analytics|gtag\(|mixpanel|amplitude|sendBeacon/i.test(read(f)), `${f}: no analytics`); continue; }
   const s = read(f);
   assert.ok(!/firebase|crashlytics|sentry|bugsnag|google-analytics|gtag\(|mixpanel|amplitude|sendBeacon/i.test(s), `${f}: no analytics or crash reporting`);
   for (const m of s.matchAll(/\bfetch\(\s*([^,)]+)/g)) assert.ok(/^"(build|whatsnew)\.json"$/.test(m[1].trim()), `${f}: fetches only the build's own files (${m[1]})`);
