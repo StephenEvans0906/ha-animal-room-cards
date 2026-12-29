@@ -1,0 +1,749 @@
+# Plant guide sweep: skipped candidates
+
+Candidates found in the catalogs (Tropica, Flowgrow, Aquasabi, Buce Plant, Aquarium Co-Op, LiveAquaria; Dennerle has no plant catalog
+online) that are not in `siphon-plants.json`, grouped by reason. Names are as the source spells them.
+
+## Already in the guide (419)
+
+- Aegagropila linnaei: marimo
+- Alternanthera reineckii: alternanthera-reineckii
+- Alternanthera reineckii "Lilacina": alternanthera-lilacina
+- Alternanthera reineckii "Rosaefolia": alternanthera-reineckii-pink
+- Alternanthera reineckii 'Mini': alternanthera-reineckii-mini
+- Alternanthera reineckii 'Pink': alternanthera-reineckii-pink
+- Alternanthera reineckii 'Rosaefolia' ('Pink'): alternanthera-reineckii
+- Alternanthera reineckii 'Rosanervig': alternanthera-rosanervig
+- Alternanthera reineckii var 'roseafolia': alternanthera-reineckii-pink
+- Alternanthera sessilis: alternanthera-sessilis
+- Ammannia crassicaulis: ammannia-crassicaulis
+- Ammannia gracilis: ammannia-gracilis
+- Ammannia pedicellata 'Golden': ammannia-pedicellata
+- Ammannia senegalensis: ammannia-senegalensis
+- Ammannia sp. 'Sulawesi': rotala-sunset
+- Anubias "nangi": anubias-nangi
+- Anubias afzelii: anubias-afzelii
+- Anubias afzelii ("congensis"): anubias-afzelii
+- Anubias barteri 'Coin Leaf': anubias-coin-leaf
+- Anubias barteri 'Mini Coin': anubias-mini-coin
+- Anubias barteri 'Petite': anubias-petite
+- Anubias barteri var. 'Coffeefolia': anubias-coffeefolia
+- Anubias barteri var. barteri: anubias-barteri
+- Anubias barteri var. barteri (Broad Leaf Selection): anubias-barteri
+- Anubias barteri var. caladiifolia: anubias-caladiifolia
+- Anubias barteri var. coffeifolia: anubias-coffeefolia
+- Anubias barteri var. congensis: anubias-heterophylla
+- Anubias barteri var. glabra: anubias-glabra
+- Anubias barteri var. nana: anubias-nana
+- Anubias barteri var. nana 'Bonsai': anubias-petite
+- Anubias barteri var. nana 'Bonsai' ('Mini Mini'): anubias-petite
+- Anubias barteri var. nana 'Golden': anubias-golden
+- Anubias barteri var. nana 'Kirin': anubias-kirin
+- Anubias barteri var. nana 'Petite' ('Bonsai'): anubias-petite
+- Anubias barteri var. nana 'Pinto': anubias-pinto
+- Anubias barteri var. nana 'Snow White: anubias-white
+- Anubias barteri var. nana 'White': anubias-white
+- Anubias coffeefolia: anubias-coffeefolia
+- Anubias gigantea: anubias-gigantea
+- Anubias gracilis: anubias-gracilis
+- Anubias hastifolia: anubias-hastifolia
+- Anubias heterophylla: anubias-heterophylla
+- Anubias heterophylla 'Lanceolata': anubias-glabra
+- Anubias lanceolata / Anubias afzelii: anubias-glabra
+- Anubias nana: anubias-nana
+- Aponogeton Madagascariensis / Madagascar Lace Bulb: lace-plant
+- Aponogeton boivinianus: aponogeton-boivinianus
+- Aponogeton crispus: aponogeton-crispus
+- Aponogeton henkelianus: lace-plant
+- Aponogeton longiplumulosus: aponogeton-longiplumulosus
+- Aponogeton madagascariensis var. madagascariensis: lace-plant
+- Aponogeton natans: aponogeton-natans
+- Aponogeton rigidifolius: aponogeton-rigidifolius
+- Aponogeton ulvaceus: aponogeton-ulvaceus
+- Azolla cristata: azolla
+- Azolla filiculoides: azolla
+- Bacopa australis: bacopa-australis
+- Bacopa caroliniana: bacopa-caroliniana
+- Bacopa monnieri: bacopa-monnieri
+- Bacopa salzmannii: bacopa-salzmannii
+- Bacopa salzmannii 'Purple': bacopa-salzmannii
+- Bacopa sp. "Colorata": bacopa-colorata
+- Barclaya longifolia: barclaya-longifolia
+- Blyxa aubertii: blyxa-aubertii
+- Blyxa japonica var. japonica: blyxa-japonica
+- Bolbitis heteroclita "difformis": bolbitis-baby-leaf
+- Bolbitis heudelotii: bolbitis
+- Bucephalandra: bucephalandra
+- Bucephalandra Green Wavy: bucephalandra-wavy-green
+- Bucephalandra pygmaea "Bukit Kelam / Sintang": bucephalandra-bukit-kelam
+- Bucephalandra pygmaea 'Bukit Kelam': bucephalandra-bukit-kelam
+- Bucephalandra sordidula 'Blue': bucephalandra-blue
+- Bucephalandra sp. "Brownie Ghost": bucephalandra-brownie-ghost
+- Bucephalandra sp. "Kedagang": bucephalandra-kedagang
+- Bucephalandra sp. "Lamandau Mini Red": bucephalandra-lamandau
+- Bucephalandra sp. "Mini Needle Leaf": bucephalandra-needle-leaf
+- Bucephalandra sp. "Theia": bucephalandra-theia
+- Bucephalandra sp. 'Black Pearl': bucephalandra-black-pearl
+- Bucephalandra sp. 'Godzilla': bucephalandra-godzilla
+- Bucephalandra sp. 'Lamandau': bucephalandra-lamandau
+- Bucephalandra sp. 'Needle Leaf': bucephalandra-needle-leaf
+- Bucephalandra sp. 'Red': bucephalandra-red
+- Cabomba aquatica: cabomba-aquatica
+- Cabomba caroliniana var. caroliniana: cabomba-caroliniana
+- Cabomba furcata: cabomba-furcata
+- Cabomba furcata ("piauhyensis"): cabomba-furcata
+- Cardamine lyrata: chinese-ivy
+- Ceratophyllum demersum: hornwort
+- Ceratophyllum demursum: hornwort
+- Ceratopteris cornuta: water-sprite-broad
+- Ceratopteris pteridoides: floating-water-sprite
+- Ceratopteris thalictroides: water-sprite
+- Crinum calamistratum: crinum-calamistratum
+- Crinum natans: crinum-natans
+- Crinum thaianum: crinum-thaianum
+- Cryptocoryne Affinis Red: cryptocoryne-wendtii-red
+- Cryptocoryne affinis: cryptocoryne-affinis
+- Cryptocoryne albida: cryptocoryne-albida
+- Cryptocoryne albida 'Brown': cryptocoryne-albida, cryptocoryne-wendtii-brown
+- Cryptocoryne albida 'Red': cryptocoryne-wendtii-red
+- Cryptocoryne aponogetifolia: cryptocoryne-aponogetifolia
+- Cryptocoryne beckettii: cryptocoryne-beckettii
+- Cryptocoryne beckettii "Petchii": cryptocoryne-beckettii
+- Cryptocoryne cordata var. cordata: cryptocoryne-cordata
+- Cryptocoryne cordata var. siamensis: cryptocoryne-cordata
+- Cryptocoryne cordata var. siamensis 'Rosanervig': cryptocoryne-cordata-rosanervig
+- Cryptocoryne crispatula: cryptocoryne-balansae
+- Cryptocoryne crispatula var. balansae: cryptocoryne-balansae
+- Cryptocoryne crispatula var. tonkinensis: cryptocoryne-tonkinensis
+- Cryptocoryne hudoroi: cryptocoryne-hudoroi
+- Cryptocoryne moehlmannii: cryptocoryne-moehlmannii
+- Cryptocoryne nevillii: cryptocoryne-willisii
+- Cryptocoryne nurii: cryptocoryne-nurii
+- Cryptocoryne parva: cryptocoryne-parva
+- Cryptocoryne pontederiifolia: cryptocoryne-pontederiifolia
+- Cryptocoryne pygmaea: cryptocoryne-pygmaea
+- Cryptocoryne sp. "Wallisii": cryptocoryne-willisii
+- Cryptocoryne spiralis 'Red': cryptocoryne-wendtii-red
+- Cryptocoryne spiralis var. spiralis: cryptocoryne-spiralis
+- Cryptocoryne undulata: cryptocoryne-undulata
+- Cryptocoryne undulata 'Green': cryptocoryne-wendtii-green
+- Cryptocoryne undulata ("axelrodii"): cryptocoryne-undulata
+- Cryptocoryne undulatus 'Red': cryptocoryne-wendtii-red
+- Cryptocoryne usteriana: cryptocoryne-usteriana
+- Cryptocoryne walkeri: cryptocoryne-walkeri
+- Cryptocoryne walkeri "lutea": cryptocoryne-lutea
+- Cryptocoryne wendtii: cryptocoryne-wendtii
+- Cryptocoryne wendtii "brown": cryptocoryne-wendtii-brown
+- Cryptocoryne wendtii ''braun'': cryptocoryne-wendtii-brown
+- Cryptocoryne wendtii ''grün'': cryptocoryne-wendtii-green
+- Cryptocoryne wendtii 'Flamingo': cryptocoryne-flamingo
+- Cryptocoryne wendtii 'Flamingo' ('Pink Panther'): cryptocoryne-flamingo
+- Cryptocoryne wendtii 'Green Gecko': cryptocoryne-green-gecko
+- Cryptocoryne wendtii 'Green': cryptocoryne-wendtii-green
+- Cryptocoryne wendtii 'Mi Oya': cryptocoryne-wendtii-mi-oya
+- Cryptocoryne wendtii 'Tropica': cryptocoryne-wendtii-tropica
+- Cryptocoryne willisii: cryptocoryne-willisii
+- Cryptocoryne × purpurea: cryptocoryne-purpurea
+- Cryptocoryne × willisii "lucens": cryptocoryne-lucens
+- Cryptocoryne × willisii "nevillii": cryptocoryne-willisii
+- Cuphea anagalloidea: cuphea-anagalloidea
+- Cyperus helferi: cyperus-helferi
+- Didiplis diandra: didiplis-diandra
+- Echinodorus 'Aquartica': echinodorus-aquartica
+- Echinodorus 'Big Bear': kleiner-baer
+- Echinodorus 'Großer Bär': kleiner-baer
+- Echinodorus 'Marble Queen': marble-queen-sword
+- Echinodorus 'Ozelot': ozelot-sword
+- Echinodorus 'Red Diamond': echinodorus-red-diamond
+- Echinodorus 'Red Flame': red-flame-sword
+- Echinodorus 'Red Rubin': rubin-sword
+- Echinodorus 'Reni': echinodorus-reni
+- Echinodorus 'Rosé': echinodorus-rose
+- Echinodorus 'Rubin': rubin-sword
+- Echinodorus 'Vesuvius': vesuvius-sword
+- Echinodorus Bleheri / Amazon Sword - Large: amazon-sword
+- Echinodorus Dschungelstar Nr. 2 'Kleiner Bär': kleiner-baer
+- Echinodorus Horemanii Red Sword: echinodorus-uruguayensis
+- Echinodorus bleheri: amazon-sword
+- Echinodorus cordifolius: radican-sword
+- Echinodorus cordifolius 'Tropica Marble Queen': marble-queen-sword
+- Echinodorus grisebachii 'Amazonicus': amazon-sword
+- Echinodorus grisebachii 'Bleherae': amazon-sword
+- Echinodorus grisebachii 'Parviflorus': dwarf-amazon-sword
+- Echinodorus grisebachii 'Tropica': dwarf-amazon-sword
+- Echinodorus horemanii 'Red': echinodorus-uruguayensis
+- Echinodorus osiris: melon-sword
+- Echinodorus parviflorus: dwarf-amazon-sword
+- Echinodorus quadricostatus: echinodorus-quadricostatus
+- Echinodorus uruguayensis: echinodorus-uruguayensis
+- Echinodorus uruguayensis ("africanus"): echinodorus-uruguayensis
+- Echinodorus x barthii: echinodorus-barthii
+- Echinodorus × barthii: echinodorus-barthii
+- Egeria densa: anacharis
+- Eichhornia crassipes: water-hyacinth
+- Elatine hydropiper: elatine-hydropiper
+- Eleocharis acicularis: dwarf-hairgrass
+- Eleocharis montevidensis: giant-hairgrass
+- Eleocharis parvula: eleocharis-mini
+- Eleocharis parvula 'Mini': eleocharis-mini
+- Eleocharis pusilla: eleocharis-mini
+- Eleocharis pusilla 'Mini': eleocharis-mini
+- Eleocharis pusilla ("E. parvula"): eleocharis-mini
+- Eleocharis sp. "Montevidensis ADA": giant-hairgrass
+- Eleocharis sp. 'Mini': eleocharis-mini
+- Eleocharis vivipara: umbrella-hairgrass
+- Elodea canadensis: elodea-canadensis
+- Eriocaulon cinereum: eriocaulon-cinereum
+- Eriocaulon sp. 'Vietnam': eriocaulon-vietnam
+- Fissidens fontanus: fissidens
+- Fissidens fontanus "Phoenix Moss": fissidens
+- Fissidens nobilis: fissidens-nobilis
+- Fontinalis antipyretica: willow-moss
+- Glossostigma elatinoides: glossostigma
+- Gratiola viscidula: gratiola-viscidula
+- Hedyotis salzmannii: hedyotis-salzmannii
+- Helanthium bolivianum "quadricostatus var. xinguensis": echinodorus-quadricostatus
+- Helanthium bolivianum "quadricostatus": echinodorus-quadricostatus
+- Helanthium bolivianum 'Vesuvius': vesuvius-sword
+- Helanthium tenellum: pygmy-chain-sword
+- Helanthium tenellum ("Red"): pygmy-chain-sword
+- Hemianthus callitrichoides: dwarf-baby-tears
+- Hemianthus callitrichoides "Cuba": dwarf-baby-tears
+- Hemianthus glomeratus: pearlweed
+- Hemianthus micranthemoides: pearlweed
+- Heteranthera dubia: heteranthera-dubia
+- Heteranthera zosterifolia: stargrass
+- Hottonia palustris: hottonia-palustris
+- Hydrocotyle cf. tripartita: hydrocotyle-japan
+- Hydrocotyle leucocephala: brazilian-pennywort
+- Hydrocotyle sibthorpioides: hydrocotyle-mini
+- Hydrocotyle tripartita "Mini": hydrocotyle-tripartita-mini
+- Hydrocotyle tripartita 'Japan': hydrocotyle-japan
+- Hydrocotyle verticillata: whorled-pennywort
+- Hygrophila Siamensis: hygrophila-53b
+- Hygrophila araguaia: hygrophila-araguaia
+- Hygrophila corymbosa: hygrophila-corymbosa, hygrophila-stricta
+- Hygrophila corymbosa "Siamensis": hygrophila-53b
+- Hygrophila corymbosa "Stricta" ("Angustifolia Rubra"): hygrophila-stricta
+- Hygrophila corymbosa 'Compact': hygrophila-compact
+- Hygrophila corymbosa 'Kompakt': hygrophila-compact
+- Hygrophila corymbosa 'Siamensis 53B': hygrophila-53b
+- Hygrophila costata: hygrophila-costata
+- Hygrophila difformis: water-wisteria
+- Hygrophila lancea "Araguaia": hygrophila-araguaia
+- Hygrophila pinnatifida: hygrophila-pinnatifida
+- Hygrophila polysperma: hygrophila-polysperma
+- Hygrophila polysperma ''Ceylon'': hygrophila-ceylon
+- Hygrophila polysperma 'Rosanervig': hygrophila-sunset
+- Hygrophila polysperma 'Sunset' ('Rosanervig'): hygrophila-sunset
+- Hygrophila salicifolia: willow-hygro
+- Hygrophila sp. 'Tiger': hygrophila-tiger
+- Juncus repens: juncus-repens
+- Lagenandra meeboldii "Rot" ("Red"): lagenandra-meeboldii
+- Lagenandra meeboldii 'Red': lagenandra-meeboldii
+- Lemna minor: duckweed
+- Leptodictyum riparium: stringy-moss
+- Lilaeopsis brasiliensis: micro-sword
+- Lilaeopsis mauritiana: lilaeopsis-mauritiana
+- Limnobium laevigatum: amazon-frogbit
+- Limnobium spongia: american-frogbit
+- Limnophila aquatica: limnophila-aquatica
+- Limnophila aromatica: limnophila-aromatica
+- Limnophila heterophylla: limnophila-heterophylla
+- Limnophila hippuridoides: limnophila-hippuridoides
+- Limnophila rugosa: limnophila-rugosa
+- Limnophila sessiliflora: limnophila-sessiliflora
+- Limnophila sp. "Vietnam": limnophila-vietnam
+- Limnophila sp. 'Mini Vietnam' / Limnophila 'Vietnam': limnophila-vietnam
+- Lindernia rotundifolia: lindernia-rotundifolia
+- Lindernia rotundifolia 'Variegated': lindernia-rotundifolia
+- Lindernia sp. 'India': lindernia-india
+- Littorella uniflora: littorella-uniflora
+- Lobelia cardinalis: lobelia-cardinalis
+- Lobelia cardinalis "Dwarf": lobelia-mini
+- Lobelia cardinalis 'Kleine Form': lobelia-mini
+- Lobelia cardinalis 'Mini': lobelia-mini
+- Lomariopsis cf. lineata: subwassertang
+- Ludwigia "Rubin": ludwigia-rubin
+- Ludwigia Peruensis/Glandulosa: ludwigia-peruensis
+- Ludwigia arcuata: ludwigia-arcuata
+- Ludwigia brevipes: ludwigia-brevipes
+- Ludwigia glandulosa: ludwigia-peruensis
+- Ludwigia glandulosa 'Peruensis' / Ludwigia 'Diamond': ludwigia-peruensis
+- Ludwigia inclinata: ludwigia-inclinata
+- Ludwigia inclinata "Red": ludwigia-repens-red
+- Ludwigia inclinata var. verticillata "Cuba": ludwigia-cuba
+- Ludwigia inclinata var. verticillata "Pantanal": ludwigia-pantanal
+- Ludwigia inclinata var. verticillata 'White': ludwigia-white
+- Ludwigia natans 'Super Red': ludwigia-super-red
+- Ludwigia ovalis: ludwigia-ovalis
+- Ludwigia palustris: ludwigia-palustris
+- Ludwigia palustris "Red": ludwigia-repens-red
+- Ludwigia palustris "Super Red": ludwigia-super-red
+- Ludwigia palustris var. sphaerocarpa: ludwigia-sphaerocarpa
+- Ludwigia repens: ludwigia-repens
+- Ludwigia sedioides: mosaic-plant
+- Ludwigia sedoides: mosaic-plant
+- Ludwigia senegalensis: ludwigia-senegalensis
+- Ludwigia senegalensis ("Guinea"): ludwigia-senegalensis
+- Ludwigia sp. 'Atlantis': ludwigia-atlantis
+- Ludwigia sp. 'Dark Orange' ('Atlantis'): ludwigia-atlantis
+- Ludwigia sphaerocarpa: ludwigia-sphaerocarpa
+- Lysimachia nummularia 'Aurea': creeping-jenny
+- Marsilea crenata: marsilea-minuta
+- Marsilea hirsuta: marsilea
+- Marsilea minuta: marsilea-minuta
+- Mayaca fluviatilis: mayaca-fluviatilis
+- Micranthemum callitrichoides 'Cuba': dwarf-baby-tears
+- Micranthemum glomeratum: pearlweed
+- Micranthemum tweediei: monte-carlo
+- Micranthemum tweediei 'Monte Carlo': monte-carlo
+- Micranthemum tweediei ("Montecarlo-3"): monte-carlo
+- Micranthemum umbrosum: micranthemum-umbrosum
+- Microsorum pteropus: java-fern
+- Microsorum pteropus "Needle Leaf": java-fern-needle
+- Microsorum pteropus "True Needle Leaf": java-fern
+- Microsorum pteropus 'Broad Leaf': java-fern-latifolia
+- Microsorum pteropus 'Latifolia': java-fern-latifolia
+- Microsorum pteropus 'Narrow': java-fern-narrow
+- Microsorum pteropus 'Petit': java-fern-petite
+- Microsorum pteropus 'Petite': java-fern-petite
+- Microsorum pteropus 'Philippine': java-fern-philippine
+- Microsorum pteropus 'Trident': java-fern-trident
+- Microsorum pteropus 'Windeløv': java-fern-windelov
+- Moneywort: bacopa-monnieri
+- Monosolenium tenerum: pellia
+- Murdannia keisak: murdannia-keisak
+- Myriophyllum aquaticum: parrots-feather
+- Myriophyllum aquaticum ("Normalform"): parrots-feather
+- Myriophyllum mattogrossense: myriophyllum-mattogrossense
+- Myriophyllum simulans: myriophyllum-simulans
+- Myriophyllum sp. "Guyana": myriophyllum-guyana
+- Myriophyllum tuberculatum: myriophyllum-tuberculatum
+- Najas guadalupensis: guppy-grass
+- Najas indica: najas-indica
+- Nesaea pedicellata 'Golden': ammannia-pedicellata
+- Nymphaea lotus: green-tiger-lotus
+- Nymphaea lotus 'grün': red-tiger-lotus
+- Nymphaea lotus 'rot': red-tiger-lotus
+- Nymphaea stellata: dwarf-lily
+- Nymphoides aquatica: banana-plant
+- Nymphoides hydrophylla 'Taiwan': nymphoides-taiwan
+- Nymphoides sp. 'Taiwan' ('Flipper'): nymphoides-taiwan
+- Phyllanthus fluitans: red-root-floater
+- Pistia stratiotes: water-lettuce
+- Pogostemon Helferi 'Downoi': downoi
+- Pogostemon deccanensis: pogostemon-deccanensis
+- Pogostemon deccanensis ("erectus"): pogostemon-deccanensis
+- Pogostemon erectus: pogostemon-erectus
+- Pogostemon helferi: downoi
+- Pogostemon quadrifolius: octopus-plant
+- Pogostemon stellatus: pogostemon-stellatus
+- Pogostemon stellatus 'Broad Leaf': pogostemon-broad-leaf
+- Pogostemon yatabeanus: pogostemon-yatabeanus
+- Potamogeton gayi: potamogeton-gayi
+- Proserpinaca palustris: proserpinaca-palustris
+- Proserpinaca palustris 'Cuba': proserpinaca-palustris
+- Ranunculus inundatus: ranunculus-inundatus
+- Riccardia chamedryfolia: mini-pellia
+- Riccardia graeffei: riccardia-graeffei
+- Riccia fluitans: riccia
+- Ricciocarpos natans: ricciocarpus
+- Rotala (Ammania) Bonsai: rotala-bonsai
+- Rotala Florida Sunset: rotala-sunset
+- Rotala indica: rotala-bonsai
+- Rotala indica 'Bonsai': rotala-bonsai
+- Rotala macrandra: rotala-macrandra
+- Rotala macrandra "Green" ("Wavy"): rotala-macrandra
+- Rotala macrandra 'Bangladesh': rotala-bangladesh
+- Rotala macrandra 'Mini Butterfly': rotala-mini-butterfly
+- Rotala macrandra 'Mini Pink': rotala-mini-butterfly
+- Rotala macrandra 'Pearl': rotala-pearl
+- Rotala macrandra 'Variegated': rotala-macrandra-variegated
+- Rotala mexicana: rotala-mexicana
+- Rotala mexicana "Goiás": rotala-mexicana
+- Rotala mexicana 'Bangladesh': rotala-bangladesh
+- Rotala ramosior: rotala-ramosior
+- Rotala ramosior "Florida": rotala-florida
+- Rotala ramosior "Sunset": rotala-sunset
+- Rotala rotundifolia: rotala-rotundifolia
+- Rotala rotundifolia "H'Ra" ("Gia Lai"): rotala-hra
+- Rotala rotundifolia "Singapore Blood Red": rotala-blood-red
+- Rotala rotundifolia 'Blood Red': rotala-blood-red
+- Rotala rotundifolia 'Ceylon': rotala-ceylon
+- Rotala rotundifolia 'Colorata': rotala-colorata
+- Rotala rotundifolia 'Green': rotala-rotundifolia
+- Rotala rotundifolia 'Orange Juice': rotala-orange-juice
+- Rotala rotundifolia 'Pink': rotala-ceylon
+- Rotala sp. ''Nanjenshan'': rotala-nanjenshan
+- Rotala sp. 'Vietnam': rotala-vietnam
+- Rotala wallichii: rotala-wallichii
+- Rotala wallichii "Bangladesh": rotala-bangladesh
+- Sagittaria platyphylla: sagittaria-platyphylla
+- Sagittaria subulata: dwarf-sagittaria
+- Sagittaria subulata "Needle Leaf": sagittaria-needle-leaf
+- Sagittaria subulata "Pusilla": dwarf-sagittaria
+- Salvinia auriculata agg.: salvinia-auriculata
+- Salvinia minima: salvinia
+- Salvinia natans: salvinia-natans
+- Schismatoglottis prietoi: schismatoglottis-prietoi
+- Shinnersia rivularis: shinnersia-rivularis
+- Shinnersia rivularis 'Weiß-Grün': shinnersia-rivularis
+- Solenostoma tetragonum: pearl-moss
+- Spirodela polyrhiza: spirodela-polyrhiza
+- Spirodela polyrrhiza: spirodela-polyrhiza
+- Staurogyne repens: staurogyne-repens
+- Staurogyne sp. "Bihar": staurogyne-bihar
+- Staurogyne sp. "Porto Velho": staurogyne-porto-velho
+- Syngonanthus macrocaulon: syngonanthus-macrocaulon
+- Taxiphyllum 'Flame': flame-moss
+- Taxiphyllum alternans: taiwan-moss
+- Taxiphyllum alternans "Taiwan Moss": taiwan-moss
+- Taxiphyllum barbieri: java-moss
+- Taxiphyllum barbieri 'Bogor Moss': java-moss
+- Taxiphyllum sp. "Flame Moss": flame-moss
+- Taxiphyllum sp. "Spiky Moss": spiky-moss
+- Taxiphyllum sp. 'Peacock': peacock-moss
+- Taxiphyllum sp. 'Spiky': spiky-moss
+- Tonina fluviatilis: tonina-fluviatilis
+- Utricularia graminifolia: utricularia-graminifolia
+- Vallisneria 'Torta': corkscrew-val
+- Vallisneria Nana: vallisneria-nana
+- Vallisneria americana: jungle-val
+- Vallisneria asiatica var. biwaensis: corkscrew-val
+- Vallisneria gracilis: jungle-val, vallisneria-nana
+- Vallisneria nana "Tiger": vallisneria-tiger
+- Vallisneria sp.: vallisneria
+- Vallisneria sp. "asiatica": corkscrew-val
+- Vallisneria spiralis: italian-val
+- Vallisneria spiralis "Tortifolia": corkscrew-val
+- Vallisneria spiralis 'Tiger': vallisneria-tiger
+- Vesicularia Montagnei: christmas-moss
+- Vesicularia dubyana: singapore-moss
+- Vesicularia ferriei: weeping-moss
+- Vesicularia ferriei "Weeping Moss": weeping-moss
+- Vesicularia montagnei "Christmas Moss": christmas-moss
+- Vesicularia sp. "Mini Christmas Moss": mini-christmas-moss
+- Wolffia arrhiza: wolffia
+
+## Same plant as another new entry (15)
+
+- Acorus gramineus
+- Alternanthera reineckii 'Green'
+- Anubias barteri var. nana 'Petite White'
+- Anubias barteri var. nana 'Round Leaf' ('Coin')
+- Aponogeton robinsonii "Laos"
+- Bacopa amplexicaulis / Bacopa caroliniana
+- Bucephalandra Brownie Phoenix (Farmed)
+- Echinodonus "Hadi Red Pearl"
+- Echinodorus 'Ozelot Green'
+- Echinodorus palifolius
+- Echinodorus xinguensis
+- Ludwigia repens x arcuata
+- Mayaca sellowiana / Mayaca sellowiniana
+- Persicaria praetermissa / Polygonum praetermissum
+- Rorippa aquatica / Armoracia aquatica
+
+## Terrarium or houseplant, not an aquarium plant (123)
+
+- Aglaonema simplex (https://www.buceplant.com/products/aglaonema-simplex)
+- Alocasia Gageana Albo (https://www.buceplant.com/products/alocasia-gageana-albo)
+- Alocasia Gageana Aurea (https://www.buceplant.com/products/alocasia-gageana-aurea)
+- Anthurium crystallinum 'Silver Blush' (https://www.aquasabi.de/Anthurium-crystallinum-Silver-Blush-Pot-L)
+- Anthurium scandens (https://www.aquasabi.de/Anthurium-scandens-Pot-L)
+- Ardisia Dino (https://www.buceplant.com/products/ardisia-dino)
+- Ardisia sp. 'Black Type 2' (https://www.buceplant.com/products/ardisia-black-type-2)
+- Ardisia sp. 'Blue' (https://www.buceplant.com/products/ardisia-blue)
+- Ardisia sp. 'Green' (https://www.buceplant.com/products/ardisia-sp-green)
+- Ardisia sp. 'Pink Line Type 2' (https://www.buceplant.com/products/ardisia-sp-pink-line-type-2)
+- Ardisia sp. 'Pink Line' (https://www.buceplant.com/products/ardisia-sp-pink-line)
+- Ardisia sp. 'Pink Lips' (https://www.buceplant.com/products/ardisia-sp-pink-lips)
+- Ardisia sp. 'Silver' (https://www.buceplant.com/products/ardisia-silver)
+- Ardisia sp. 'Tricolor Type 2' (https://www.buceplant.com/products/ardisia-sp-tricolor-type-2)
+- Begonia 'Arabian Sunset' (https://www.buceplant.com/products/begonia-arabian-sunset)
+- Begonia 'Benigo Pink' (https://www.aquasabi.de/Begonia-Benigo-Pink-Pot-L)
+- Begonia 'Red Heart' (https://www.aquasabi.de/Begonia-Red-Heart-Pot-L)
+- Begonia × albopicta (https://www.aquasabi.de/Begonia-albopicta-Pot-L)
+- Chlorophytum bichetii (https://www.flowgrow.de/db/aquaticplants/chlorophytum-bichetii)
+- Cordyline fruticosa (https://www.flowgrow.de/db/aquaticplants/cordyline-fruticosa-c-terminalis)
+- Cordyline fruticosa 'Red Edge' (https://www.aquasabi.de/Cordyline-fruticosa-Red-Edge_1)
+- Crassula helmsii (https://www.flowgrow.de/db/aquaticplants/crassula-helmsii)
+- Crassula ovata (https://www.aquasabi.de/Crassula-ovata_1)
+- Davallia parvula (https://www.buceplant.com/products/davallia-parvula)
+- Davallia repens (https://www.buceplant.com/products/davallia-repens)
+- Dendroconche annabellae (https://www.buceplant.com/products/dendroconche-annabellae-bolbitis)
+- Dieffenbachia spp. (https://www.flowgrow.de/db/aquaticplants/dieffenbachia-spp)
+- Dipteracanthus elastica (https://www.buceplant.com/products/dipteracanthus-elastica)
+- Dracaena fragrans 'Compacta' (https://www.aquasabi.de/Dracaena-fragrans-Compacta-Pot-L)
+- Dracaena reflexa var. angustifolia 'Colorama' (https://www.aquasabi.de/Dracaena-reflexa-var-angustifolia-Colorama_1)
+- Dracaena reflexa var. angustifolia (D. marginata) (https://www.aquasabi.de/Dracaena-reflexa-var-angustifolia-D-marginata_1)
+- Dracaena sanderiana (https://www.flowgrow.de/db/aquaticplants/dracaena-sanderiana)
+- Dracaena trifasciata (Sansevieria trifasciata) 'Hahnii' (https://www.aquasabi.de/Dracaena-trifasciata-Sansevieria-trifasciata-Hahnii_1)
+- Drosera adelae (https://www.aquasabi.de/Drosera-adelae_1)
+- Drosera capensis (https://www.aquasabi.de/Drosera-capensis_1)
+- Drosera capensis 'Red' (https://www.aquasabi.de/Drosera-capensis-Red)
+- Drosera nidiformis x natalensis (https://www.aquasabi.de/Drosera-nidiformis-x-natalensis_1)
+- Drosera prolifera (https://www.aquasabi.de/Drosera-prolifera-Aqua-Art_1)
+- Drosera rotundifolia (https://www.aquasabi.de/Drosera-rotundifolia_1)
+- Drosera slackii (https://www.aquasabi.de/Drosera-slackii-Aqua-Art_1)
+- Drosera sp. "Lantau Island" (https://www.aquasabi.de/Drosera-sp-Lantau-Island-Aqua-Art_1)
+- Drosera spatulata (https://www.aquasabi.de/Drosera-spatulata-Aqua-Art_1)
+- Drosera spatulata 'Labill' (https://www.buceplant.com/products/drosera-spatulata-labill-aquatic-farmer-tissue-culture)
+- Drosera spatulata 'Lovellae' (https://www.buceplant.com/products/drosera-spatulata-lovellae-aquatic-farmer-tissue-culture)
+- Fenestratarum culum (https://www.buceplant.com/products/fenestratarum-culum)
+- Fenestratarum mulyadii (https://www.buceplant.com/products/fenestratarum-mulyadii)
+- Fittonia albivenis (https://www.buceplant.com/products/fittonia-albivenis)
+- Fittonia albivenis "Pink" (https://www.aquasabi.de/Fittonia-albivenis-Pink_1)
+- Fittonia albivenis "Red" (https://www.aquasabi.de/Fittonia-albivenis-Red-Pot-L)
+- Fittonia albivenis & Vesicularia Montagnei (https://www.buceplant.com/products/fittonia-albivenis-on-clay-moss-ball)
+- Fittonia albivenis 'Skeleton' (https://www.buceplant.com/products/fittonia-albivenis-skeleton)
+- Fittonia albivenis 'White Anne' (https://www.aquasabi.de/Fittonia-albivenis-White-Anne-Pot-L)
+- Fittonia verschaffeltii (https://www.flowgrow.de/db/aquaticplants/fittonia-verschaffeltii)
+- Fittonia verschaffeltii 'Argyroneura' (F. "argyronauta") (https://www.flowgrow.de/db/aquaticplants/fittonia-verschaffeltii-argyroneura-f-argyronauta)
+- Hemigraphis colorata (https://www.flowgrow.de/db/aquaticplants/hemigraphis-colorata)
+- Hemigraphis repanda (https://www.flowgrow.de/db/aquaticplants/hemigraphis-repanda)
+- Hemigraphis repanda 'Green' (https://www.buceplant.com/products/hemigraphis-repanda)
+- Heterogonium pinnatum (https://www.buceplant.com/products/heterogonium-pinnatum)
+- Labisia sp. 'Brown Type 2' (https://www.buceplant.com/products/labisia-sp-brown-type-2)
+- Labisia sp. 'Jangkang' (https://www.buceplant.com/products/labisia-jangkang)
+- Labisia sp. 'Musim' (https://www.buceplant.com/products/labisia-musim)
+- Labisia sp. 'Pinnatifidum Brown' (https://www.buceplant.com/products/labisia-sp-pinnatifidum-brown)
+- Labisia sp. 'Pinnatifidum Green' (https://www.buceplant.com/products/labisia-sp-pinnatifidum-green)
+- Labisia sp. 'Turtle Back' (https://www.buceplant.com/products/labisia-sp-turtle-back)
+- Leea zippeliana sp. 'Papua' (https://www.buceplant.com/products/leea-zippeliana-sp-papua)
+- Marcgravia Sintenisii (https://www.buceplant.com/products/marcgravia-sintenisii)
+- Pellionia repens (https://www.buceplant.com/products/begonia-pellionia-repens)
+- Peperomia 'Hope' (https://www.aquasabi.de/Peperomia-Hope_1)
+- Peperomia clusiifolia 'Jewelry' (https://www.aquasabi.de/Peperomia-clusiifolia-Jewelry-Pot-L)
+- Peperomia emarginella (https://tropica.com/products/peperomia-emarginella)
+- Peperomia obtusifolia (https://www.aquasabi.de/Peperomia-obtusifolia-Pot-L)
+- Peperomia orba 'Pixie Lime' (https://www.aquasabi.de/Peperomia-orba-Pixie-Lime-Pot-L)
+- Peperomia pereskiifolia (https://www.aquasabi.de/Peperomia-pereskiifolia-Pot-L)
+- Peperomia prostrata (https://tropica.com/products/peperomia-prostrata)
+- Peperomia quadrangularis (angulata) (https://www.aquasabi.de/Peperomia-quadrangularis-angulata-Pot-L)
+- Peperomia serpens 'Variegata' (https://www.aquasabi.de/Peperomia-serpens-Variegata-Pot-L)
+- Peperomia tetragona (https://www.aquasabi.de/Peperomia-tetragona_1)
+- Philodendron 'Florida Green' (https://www.aquasabi.de/Philodendron-Florida-Green-Pot-L)
+- Philodendron 'Pink Princess' (https://www.aquasabi.de/Philodendron-Pink-Princess_1)
+- Philodendron Billietiae (https://www.buceplant.com/products/philodendron-billietiae)
+- Philodendron Bipennifolium (https://www.buceplant.com/products/philodendron-bipennifolium)
+- Philodendron Florida Beauty (https://www.buceplant.com/products/philodendron-florida-beauty)
+- Philodendron Golden Saw (https://www.buceplant.com/products/philodendron-golden-saw)
+- Philodendron Minarum (https://www.buceplant.com/products/philodendron-minarum)
+- Philodendron Paraiso Verde (https://www.buceplant.com/products/philodendron-paraiso-verde)
+- Philodendron Ring of Fire (https://www.buceplant.com/products/philodendron-ring-of-fire)
+- Philodendron White Knight (https://www.buceplant.com/products/philodendron-white-knight)
+- Philodendron White Princess (https://www.buceplant.com/products/philodendron-white-princess)
+- Philodendron White Wizard (https://www.buceplant.com/products/philodendron-white-wizard)
+- Philodendron hederaceum 'Brasil' (https://www.aquasabi.de/Philodendron-hederaceum-Brasil-Pot-L)
+- Philodendron hederaceum var. hederaceum (https://www.aquasabi.de/Philodendron-hederaceum-var-hederaceum_1)
+- Philodendron hederaceum var. oxycardium (https://www.aquasabi.de/Philodendron-hederaceum-var-oxycardium_1)
+- Philodendron sp. 'Mini Midget' (https://tropica.com/products/philodendron-sp-mini-midget)
+- Pinguicula 'Aphrodite Clone Mini' (https://www.aquasabi.de/Pinguicula-Aphrodite-Clone-Mini-Aqua-Art_1)
+- Pinguicula 'Cherry Blossom' (https://www.aquasabi.de/Pinguicula-Cherry-Blossom-Aqua-Art_1)
+- Pinguicula 'Florian' (https://www.aquasabi.de/Pinguicula-Florian-Aqua-Art_1)
+- Pinguicula 'Niklas' (https://www.aquasabi.de/Pinguicula-Niklas-Aqua-Art_1)
+- Pinguicula 'Red Starfish' (https://www.aquasabi.de/Pinguicula-Red-Starfish_1)
+- Pinguicula 'Sethos' (https://www.aquasabi.de/Pinguicula-Sethos_1)
+- Pinguicula 'Tina' (https://www.aquasabi.de/Pinguicula-Tina_1)
+- Pteris ensiformis (https://www.buceplant.com/products/pteris-ensiformis)
+- Rhaphidophora beccarii (https://www.flowgrow.de/db/aquaticplants/rhaphidophora-beccarii)
+- Rhaphidophora decursiva (https://www.aquasabi.de/Rhaphidophora-decursiva-Pot-L)
+- Rhaphidophora tetrasperma (https://www.aquasabi.de/Rhaphidophora-tetrasperma-Pot-L)
+- Rhodobryum giganteum (https://www.buceplant.com/products/umbrella-moss)
+- Saxifraga stolonifera (https://www.buceplant.com/products/saxifraga-stolonifera-strawberry-begonia)
+- Selaginella erythropus 'Ruby Red' (https://www.buceplant.com/products/selaginella-erythropus-ruby-red-club-moss)
+- Selaginella kraussiana (https://www.buceplant.com/products/selaginella-kraussiana-club-moss)
+- Selaginella kraussiana 'Aurea' (https://www.buceplant.com/products/selaginella-kraussiana-aurea)
+- Selaginella martensii (https://www.aquasabi.de/Selaginella-martensii-Pot-L)
+- Selaginella moellendorffii (https://www.buceplant.com/products/selaginella-moellendorffii)
+- Selaginella pulvinata (https://www.buceplant.com/products/selaginella-pulvinata)
+- Selaginella siamensis Hieron. (https://www.buceplant.com/products/selaginella-siamensis-hieron)
+- Selaginella sp. 'Brown' (https://www.buceplant.com/products/selaginella-sp-brown)
+- Selaginella sp. 'Indonesia' (https://www.buceplant.com/products/selaginella-indonesia)
+- Selaginella uncinata (https://tropica.com/products/selaginella-uncinata-406-tc)
+- Selaginella wallichii (https://www.buceplant.com/products/selaginella-plana)
+- Selaginella willdenowii (https://www.flowgrow.de/db/aquaticplants/selaginella-willdenowii)
+- Spathiphyllum tasson (https://www.liveaquaria.com/products/brazilian-sword)
+- Spathiphyllum wallisii (https://www.aquasabi.de/Spathiphyllum-wallisii_1)
+- Streptocarpus saxorum (https://tropica.com/products/streptocarpus-saxorum)
+- Syngonium podophyllum 'Pixie' (https://www.aquasabi.de/Syngonium-podophyllum-Pixie_1)
+- Syngonium spp. (https://www.flowgrow.de/db/aquaticplants/syngonium-spp)
+
+## Flowgrow page has no care values and no shop sells it (5)
+
+- Echinodorus inpai (https://www.flowgrow.de/db/aquaticplants/echinodorus-inpai)
+- Echinodorus latifolius (https://www.flowgrow.de/db/aquaticplants/echinodorus-latifolius)
+- Echinodorus parviflorus (E. "peruensis") (https://www.flowgrow.de/db/aquaticplants/echinodorus-parviflorus-e-peruensis)
+- Lilaeopsis ruthiana (https://www.flowgrow.de/db/aquaticplants/lilaeopsis-ruthiana)
+- Potamogeton octandrus (https://www.flowgrow.de/db/aquaticplants/potamogeton-octandrus)
+
+## Flowgrow: aquarium suitability unknown; not sold by any catalog checked (14)
+
+- Ceratopteris richardii (https://www.flowgrow.de/db/aquaticplants/ceratopteris-richardii)
+- Eichhornia heterosperma (https://www.flowgrow.de/db/aquaticplants/eichhornia-heterosperma)
+- Hottonia inflata (https://www.flowgrow.de/db/aquaticplants/hottonia-inflata)
+- Lindernia anagallis (https://www.flowgrow.de/db/aquaticplants/lindernia-anagallis)
+- Ludwigia pilosa (https://www.flowgrow.de/db/aquaticplants/ludwigia-pilosa)
+- Marsilea drummondii (https://www.flowgrow.de/db/aquaticplants/marsilea-drummondii)
+- Marsilea exarata (https://www.flowgrow.de/db/aquaticplants/marsilea-exarata)
+- Myriophyllum hippuroides (https://www.flowgrow.de/db/aquaticplants/myriophyllum-hippuroides)
+- Myriophyllum propinquum (https://www.flowgrow.de/db/aquaticplants/myriophyllum-propinquum)
+- Myriophyllum quitense (https://www.flowgrow.de/db/aquaticplants/myriophyllum-quitense)
+- Ranunculus papulentus (https://www.flowgrow.de/db/aquaticplants/ranunculus-papulentus)
+- Sagittaria graminea (https://www.flowgrow.de/db/aquaticplants/sagittaria-graminea)
+- Sagittaria teres (https://www.flowgrow.de/db/aquaticplants/sagittaria-teres)
+- Vallisneria natans (https://www.flowgrow.de/db/aquaticplants/vallisneria-natans, https://www.flowgrow.de/db/aquaticplants/vallisneria-sp-natans)
+
+## Flowgrow: not in aquarium culture and not commercially available either; not sold by any catalog checked (4)
+
+- Bucephalandra motleyana (https://www.flowgrow.de/db/aquaticplants/bucephalandra-motleyana)
+- Ectropothecium zollingeri (https://www.flowgrow.de/db/aquaticplants/ectropothecium-zollingeri)
+- Lilaeopsis attenuata (https://www.flowgrow.de/db/aquaticplants/lilaeopsis-attenuata)
+- Ludwigia perennis (https://www.flowgrow.de/db/aquaticplants/ludwigia-perennis)
+
+## Flowgrow: not suitable for aquariums (4)
+
+- Climacium japonicum (https://www.flowgrow.de/db/aquaticplants/climacium-japonicum)
+- Ophiopogon japonicus (https://www.flowgrow.de/db/aquaticplants/ophiopogon-japonicus, https://www.aquasabi.de/Ophiopogon-japonicus_1)
+- Ottelia mesenterium (https://www.flowgrow.de/db/aquaticplants/ottelia-mesenterium)
+- Trichomanes javanicum (https://www.flowgrow.de/db/aquaticplants/trichomanes-javanicum, https://www.buceplant.com/products/trichomanes-javanicum)
+
+## Flowgrow: probably not in aquarium culture and not commercially available either; not sold by any catalog checked (3)
+
+- Echinodorus macrophyllus (https://www.flowgrow.de/db/aquaticplants/echinodorus-macrophyllus, https://www.flowgrow.de/db/aquaticplants/echinodorus-sp-macrophyllus)
+- Echinodorus scaber (https://www.flowgrow.de/db/aquaticplants/echinodorus-scaber)
+- Rotala verticillaris (https://www.flowgrow.de/db/aquaticplants/rotala-verticillaris)
+
+## Flowgrow: rarely or not available commercially; not sold by any catalog checked (79)
+
+- Aldrovanda vesiculosa (https://www.flowgrow.de/db/aquaticplants/aldrovanda-vesiculosa)
+- Ammannia latifolia (https://www.flowgrow.de/db/aquaticplants/ammannia-latifolia)
+- Anubias gilletii (https://www.flowgrow.de/db/aquaticplants/anubias-gilletii)
+- Apalanthe granatensis (https://www.flowgrow.de/db/aquaticplants/apalanthe-granatensis)
+- Azolla pinnata (https://www.flowgrow.de/db/aquaticplants/azolla-pinnata)
+- Bacopa serpyllifolia (https://www.flowgrow.de/db/aquaticplants/bacopa-serpyllifolia)
+- Baldellia ranunculoides (https://www.flowgrow.de/db/aquaticplants/baldellia-ranunculoides)
+- Bolbitis heteroclita "cuspidata" (https://www.flowgrow.de/db/aquaticplants/bolbitis-heteroclita-cuspidata)
+- Bolbitis sp. "Sungai Kabo" (https://www.flowgrow.de/db/aquaticplants/bolbitis-sp-sungai-kabo)
+- Bucephalandra pygmaea "Kapit" (https://www.flowgrow.de/db/aquaticplants/bucephalandra-pygmaea-kapit)
+- Bucephalandra sp. "Black Leaf" (https://www.flowgrow.de/db/aquaticplants/bucephalandra-sp-black-leaf)
+- Bucephalandra sp. "Bodok" (https://www.flowgrow.de/db/aquaticplants/bucephalandra-sp-bodok)
+- Bucephalandra sp. "Gunung Sumpit" (https://www.flowgrow.de/db/aquaticplants/bucephalandra-sp-gunung-sumpit)
+- Bucephalandra sp. "Pancur Aji" (https://www.flowgrow.de/db/aquaticplants/bucephalandra-sp-pancur-aji)
+- Bucephalandra sp. "Riam Macan" (https://www.flowgrow.de/db/aquaticplants/bucephalandra-sp-riam-macan)
+- Bucephalandra sp. "Sekadau 1" (https://www.flowgrow.de/db/aquaticplants/bucephalandra-sp-sekadau-1, https://www.flowgrow.de/db/aquaticplants/bucephalandra-sp-sekadau-2)
+- Bucephalandra sp. "Semuntai" (https://www.flowgrow.de/db/aquaticplants/bucephalandra-sp-semuntai)
+- Bucephalandra sp. "Serian" (https://www.flowgrow.de/db/aquaticplants/bucephalandra-sp-serian)
+- Bucephalandra sp. "Sungai Ayak" (https://www.flowgrow.de/db/aquaticplants/bucephalandra-sp-sungai-ayak)
+- Cabomba palaeformis 'Rotbraun' (https://www.flowgrow.de/db/aquaticplants/cabomba-palaeformis-rotbraun)
+- Callicostella prabaktiana (https://www.flowgrow.de/db/aquaticplants/callicostella-prabaktiana)
+- Calliergonella cuspidata (https://www.flowgrow.de/db/aquaticplants/calliergonella-cuspidata)
+- Callitriche terrestris (https://www.flowgrow.de/db/aquaticplants/callitriche-terrestris)
+- Cryptocoryne coronata (https://www.flowgrow.de/db/aquaticplants/cryptocoryne-coronata)
+- Cryptocoryne dewitii (https://www.flowgrow.de/db/aquaticplants/cryptocoryne-dewitii)
+- Cryptocoryne fusca (https://www.flowgrow.de/db/aquaticplants/cryptocoryne-fusca)
+- Cryptocoryne griffithii (https://www.flowgrow.de/db/aquaticplants/cryptocoryne-griffithii)
+- Cycnogeton procerum (https://www.flowgrow.de/db/aquaticplants/cycnogeton-procerum)
+- Diodia cf. kuntzei (https://www.flowgrow.de/db/aquaticplants/diodia-cf-kuntzei)
+- Diodia virginiana (https://www.flowgrow.de/db/aquaticplants/diodia-virginiana)
+- Echinodorus berteroi (https://www.flowgrow.de/db/aquaticplants/echinodorus-berteroi)
+- Echinodorus grandiflorus (https://www.flowgrow.de/db/aquaticplants/echinodorus-grandiflorus)
+- Echinodorus opacus (https://www.flowgrow.de/db/aquaticplants/echinodorus-opacus)
+- Echinodorus paniculatus (https://www.flowgrow.de/db/aquaticplants/echinodorus-paniculatus)
+- Echinodorus portoalegrensis (https://www.flowgrow.de/db/aquaticplants/echinodorus-portoalegrensis)
+- Echinodorus tunicatus (https://www.flowgrow.de/db/aquaticplants/echinodorus-tunicatus)
+- Eichhornia azurea (rotstängelige Form) (https://www.flowgrow.de/db/aquaticplants/eichhornia-azurea-rotstangelige-form)
+- Eriocaulon sp. "Goiás" (https://www.flowgrow.de/db/aquaticplants/eriocaulon-sp-goias)
+- Eriocaulon sp. "Mato Grosso" (https://www.flowgrow.de/db/aquaticplants/eriocaulon-sp-mato-grosso)
+- Fontinalis hypnoides (https://www.flowgrow.de/db/aquaticplants/fontinalis-hypnoides)
+- Gratiola virginiana (https://www.flowgrow.de/db/aquaticplants/gratiola-virginiana)
+- Helanthium sp. "Longifolius" (https://www.flowgrow.de/db/aquaticplants/helanthium-sp-longifolius)
+- Hydrothrix gardneri (https://www.flowgrow.de/db/aquaticplants/hydrothrix-gardneri)
+- Hygrophila lancea "Sarawak" (https://www.flowgrow.de/db/aquaticplants/hygrophila-lancea-sarawak)
+- Hygrophila sp. 'Bold' (https://www.flowgrow.de/db/aquaticplants/hygrophila-sp-bold)
+- Lagarosiphon cordofanus (https://www.flowgrow.de/db/aquaticplants/lagarosiphon-cordofanus)
+- Lagenandra meeboldii "Grün" ("Green") (https://www.flowgrow.de/db/aquaticplants/lagenandra-meeboldii-grun-green)
+- Lagenandra meeboldii "Pink" (https://www.flowgrow.de/db/aquaticplants/lagenandra-meeboldii-pink)
+- Lagenandra nairii (https://www.flowgrow.de/db/aquaticplants/lagenandra-nairii)
+- Limnophila barteri (https://www.flowgrow.de/db/aquaticplants/limnophila-barteri)
+- Limnophila sp. "Broad" (https://www.flowgrow.de/db/aquaticplants/limnophila-sp-broad)
+- Limnophila sp. 'Gigantea' (https://www.flowgrow.de/db/aquaticplants/limnophila-sp-gigantea)
+- Lindernia dubia (https://www.flowgrow.de/db/aquaticplants/lindernia-dubia)
+- Ludwigia inclinata var. verticillata "Araguaia" (https://www.flowgrow.de/db/aquaticplants/ludwigia-inclinata-var-verticillata-araguaia)
+- Ludwigia ovalis 'Pink' (https://www.flowgrow.de/db/aquaticplants/ludwigia-ovalis-pink)
+- Ludwigia × lacustris (https://www.flowgrow.de/db/aquaticplants/ludwigia-lacustris)
+- Myriophyllum aquaticum var. santacatarinense (https://www.flowgrow.de/db/aquaticplants/myriophyllum-aquaticum-var-santacatarinense)
+- Najas conferta (https://www.flowgrow.de/db/aquaticplants/najas-conferta)
+- Najas horrida "Lake Edward" (https://www.flowgrow.de/db/aquaticplants/najas-horrida-lake-edward)
+- Najas marina (https://www.flowgrow.de/db/aquaticplants/najas-marina)
+- Nymphaea gardneriana (https://www.flowgrow.de/db/aquaticplants/nymphaea-gardneriana)
+- Nymphaea glandulifera (https://www.flowgrow.de/db/aquaticplants/nymphaea-glandulifera)
+- Nymphaea micrantha "Gefleckt" (https://www.flowgrow.de/db/aquaticplants/nymphaea-micrantha-gefleckt)
+- Nymphaea minuta (https://www.flowgrow.de/db/aquaticplants/nymphaea-minuta)
+- Nymphaea rudgeana (https://www.flowgrow.de/db/aquaticplants/nymphaea-rudgeana)
+- Persicaria hydropiperoides (https://www.flowgrow.de/db/aquaticplants/persicaria-hydropiperoides)
+- Persicaria sp. "acre" (https://www.flowgrow.de/db/aquaticplants/persicaria-polygonum-sp-acre)
+- Persicaria sp. 'Porto Velho' (https://www.flowgrow.de/db/aquaticplants/persicaria-sp-porto-velho)
+- Pilotrichaceae sp. (https://www.flowgrow.de/db/aquaticplants/pilotrichaceae-sp)
+- Poaceae sp. "Purple Bamboo" (https://www.flowgrow.de/db/aquaticplants/poaceae-sp-purple-bamboo)
+- Potamogeton schweinfurthii (https://www.flowgrow.de/db/aquaticplants/potamogeton-schweinfurthii)
+- Proserpinaca pectinata (https://www.flowgrow.de/db/aquaticplants/proserpinaca-pectinata)
+- Rhynchospora albescens (https://www.flowgrow.de/db/aquaticplants/rhynchospora-albescens)
+- Sagittaria subulata "Needle" (https://www.flowgrow.de/db/aquaticplants/sagittaria-subulata-needle)
+- Sphaerocaryum malaccense (https://www.flowgrow.de/db/aquaticplants/sphaerocaryum-malaccense)
+- Staurogyne sp. 'Low Grow' (https://www.flowgrow.de/db/aquaticplants/staurogyne-sp-low-grow)
+- Staurogyne stolonifera (https://www.flowgrow.de/db/aquaticplants/staurogyne-stolonifera-hygrophila-sp-rio-araguaia)
+- Utricularia sp. "pink" (https://www.flowgrow.de/db/aquaticplants/utricularia-sp-pink)
+- Wolffiella welwitschii (https://www.flowgrow.de/db/aquaticplants/wolffiella-welwitschii)
+
+## An alga; the guide has no type for algae (1)
+
+- Caloglossa cf. beccarii (https://www.flowgrow.de/db/aquaticplants/caloglossa-cf-beccarii)
+
+## No source gives any care value (12)
+
+- Acorus gramineus 'Minimus Aureus'
+- Acorus gramineus 'Variegatus'
+- Blood Vomit (Centrolepis Drummondiana)
+- Bucephalandra Brownie Kapuas
+- Eriocaulon Aquaticum
+- Glossostigma elatinoides 'Compact'
+- Microsorum musifolium 'Crocodyllus'
+- Mystery Converting Cryptocoryne Wendtii
+- Ophiopogon japonicus 'Kyoto Dwarf'
+- Ophiopogon japonicus 'Variegatus'
+- Utricularia calycifida
+- Utricularia longifolia
+
+## No usable scientific name (1)
+
+- a
+
+## Not one plant (genus only, a combo, or a growth stage) (14)
+
+- Anubias
+- Anubias barteri var. nana & Vesicularia montagnei
+- Bolbitis heteroclita attached to Vesicularia montagnei
+- Cryptocoryne albida ("costata")
+- Cryptocoryne palawanensis ("pygmaea")
+- Echinodorus "
+- Hygrophila pinnatifida & moss
+- Microsorum - Anubias 'Duet'
+- Microsorum pteropus 'Prothallium'
+- Rotala
+- Solenostoma tetragonum "Gunung Sumpit"
+- Taxiphyllum
+- Taxiphyllum barbieri "Java moss"
+- Vesicularia
+
+## Marine macroalgae (not added)
+
+Chaetomorpha, Caulerpa (incl. C. prolifera, C. racemosa, C. serrulata, C. taxifolia), Gracilaria, Halimeda, Ulva, Botryocladia,
+Halymenia, Codium, Agardhiella, red mangrove (Rhizophora mangle) and seagrasses. None of the catalogs checked lists them today
+(LiveAquaria's store data has no macroalgae, and the others sell freshwater plants only), and the guide cannot express them without
+new fields: its types are freshwater growth forms, `t`/`ph` would need marine ranges, and the care card's rules (CO2, goldfish and
+cichlids, root tabs) are freshwater ones. Caulerpa taxifolia (Mediterranean strain) is also on the US federal noxious weed list.
+
+## Not used as a source
+
+- dennerle.com: the site sells no live plants (fertilizer and plant care only); no plant pages to read.
