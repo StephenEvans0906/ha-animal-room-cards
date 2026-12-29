@@ -4,6 +4,9 @@
 //    made with PRO_FOR_ALL "false", paid Pro), 2. answers
 //    export compliance (no non-exempt encryption) if the build still asks, 3. puts that build on version 1.0, 4. sends the
 //    three Pro products along (Apple reviews a first purchase together with the version), 5. submits the version.
+// First submission of a new app: Apple refuses inAppPurchaseSubmissions for its first purchases (409 STATE_ERROR); they
+// must be ticked on the version page in App Store Connect and go in with the version (a browser step). Later versions
+// with new products can use this script as is.
 // Without --apply it only reads and prints what it would do. It refuses Siphon and every request off its list, and it
 // stops before submitting if the listing, App Privacy or a product isn't ready. Needs KEY_ID, ISSUER, KEY_P8 (as listing.js).
 const { APPS } = require("./listing.js");
