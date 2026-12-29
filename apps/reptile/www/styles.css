@@ -394,3 +394,8 @@ main .card .acts .btn { flex: 1 1 9rem; }
 main > .k-empty:first-child { margin-top: 0; } /* (the page already starts 12 under the bar, as the empty state does in every app) */
 /* (Add / Edit Animal's Feeding section: its title says it, so the chips' own label is for screen readers only) */
 .sheet details.k-fsect[data-ksec="feeding"] > summary + label { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+/* a feed row with Pulled as well as Fed and Refused (the dashboard's Feeding List button): the buttons go under the name */
+.trow:has(.qpull) { flex-wrap: wrap; } .trow:has(.qpull) > .tt { flex: 1 1 100%; } .trow:has(.qpull) > .tdo { margin-left: auto; }
+/* What To Buy on the Freezer screen, and its lines on Today's Freezer card */
+.buycard .buyrow { padding-top: 8px; } .buycard .buyrow + .buyrow { border-top: 1px solid var(--line); margin-top: 8px; }
+.buyline { margin-top: 6px; color: var(--sand); } .oldchip { margin-left: 6px; vertical-align: middle; min-height: 22px; font-size: .75rem; }

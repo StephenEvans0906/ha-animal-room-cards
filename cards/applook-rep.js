@@ -16,6 +16,12 @@
   if (CB.host) return; // (loaded twice: the first copy stays)
   const LISTS = { animals: "todo.reptiles", log: "todo.reptile_log", freezer: "todo.reptile_freezer", supplies: "todo.reptile_supplies", deleted: "todo.reptile_deleted" };
   const NAMES = Object.keys(LISTS);
+  // Home Assistant's feeding schedule (script.reptile_feeding_due keeps it in this sensor), as the Reptile Room card reads it
+  const SCHEDULE = "sensor.reptile_feeding_schedule";
+  // ?animal=<key> links (Home Assistant's notifications open /reptile-room/animals?animal=<key>): the keys that differ from
+  // the animal's id or name, the same as the card's R_LINK_ALIASES (cards/reptile-room-card.js); test4600 checks they match
+  const LINK_ALIASES = { snakey: "gtp", betty: "carpet", loki: "bp_jennie", kyle: "cham", zachary_s_ball: "bp", liam_s_ball: "bp_liam2", cal_king: "calking" };
+  const slug = (s) => String(s == null ? "" : s).toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "");
   const P = (s) => { try { const x = JSON.parse(s); return x && typeof x === "object" && !Array.isArray(x) ? x : null; } catch (e) { return null; } };
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const st = (it) => (it && it.status === "completed" ? "completed" : "needs_action");
@@ -84,17 +90,50 @@
     // the first hass, and every one after it
     setHass(h) {
       const first = !this.started; this.card._hass = h;
-      if (first) { this.started = true; this.mount(); return; }
+      if (first) { this.started = true; this.listen(true); this.readLink(); this.schedSig = this.schedKey(); this.mount(); return; }
+      // Home Assistant's feeding schedule changed: the app's due dates are worked out again with it
+      const ss = this.schedKey();
+      if (ss !== this.schedSig) { this.schedSig = ss; const R = this.R; if (R && R.lock) R.lock(async () => { R.refresh(); R.render(); }).catch(() => {}); }
       // a list's state (its count) changed and no subscription told us: read it again
       const sig = NAMES.map((l) => { const s = h.states && h.states[LISTS[l]]; return s ? `${s.state}|${s.last_changed || ""}|${s.last_updated || ""}` : "-"; }).join(",");
       if (this.sig != null && sig !== this.sig && !this.subs) this.reload().catch(() => {});
       this.sig = sig;
     }
-    connected() { if (this.started && (!this.frame || !this.frame.isConnected || !this.frame.contentWindow || !this.frame.contentWindow.__corkbarkDash)) this.mount(); else if (this.started) this.subscribe(); }
+    connected() { if (this.started) { this.listen(true); this.readLink(); } if (this.started && (!this.frame || !this.frame.isConnected || !this.frame.contentWindow || !this.frame.contentWindow.__corkbarkDash)) this.mount(); else if (this.started) this.subscribe(); }
     disconnected() {
       try { const u = this.R && this.R.ui; if (u) this.keep = { tab: u.tab, animal: u.animal, more: u.more, atab: u.atab }; } catch (e) { /* gone */ }
-      this.unsubscribe();
+      this.unsubscribe(); this.listen(false);
     }
+    // ---------- ?animal=<key>: that animal's page, as the card opens its pop-up (_readLink / _applyLink) ----------
+    listen(on) {
+      if (!this.onLoc) this.onLoc = () => { this.readLink(); this.applyLink(); };
+      ["location-changed", "popstate"].forEach((t) => { W.removeEventListener(t, this.onLoc); if (on) W.addEventListener(t, this.onLoc); });
+    }
+    readLink() { try { const k = new URLSearchParams(W.location.search).get("animal"); if (k) this.linkKey = k; } catch (e) { /* no address */ } }
+    // matched as the card matches it: the alias, else the id; then the record's own link key, then the name (or the name the
+    // dashboard shows it by) made into a key; animals still kept first, then archived ones. The parameter is then taken off.
+    applyLink() {
+      const R = this.R, m = R && R.model, w0 = this.frame && this.frame.isConnected && this.frame.contentWindow;
+      // (only the frame on the page takes the link: one taken off while it started leaves it for the next)
+      if (!this.linkKey || !m || !R.ui || !w0 || w0.__reptile !== R) return;
+      const raw = this.linkKey, key = slug(raw); this.linkKey = null;
+      const id = LINK_ALIASES[key] || key, shown = (W.ARC && W.ARC.DISPLAY_NAMES) || {};
+      const recKey = (a) => { const it = R.db && (R.db.lists.animals || []).find((x) => x.uid === a.uid); return slug((P(it && it.description) || {}).key); };
+      const pick = (l) => l.find((a) => a.id === id) || l.find((a) => recKey(a) === key) || l.find((a) => slug(a.name) === key || slug(shown[a.id]) === key);
+      const a = pick(m.animals.filter((x) => !x.archived)) || pick(m.animals);
+      try { const u = new URL(W.location.href); if (u.searchParams.has("animal")) { u.searchParams.delete("animal"); W.history.replaceState(W.history.state, "", u.pathname + u.search + u.hash); } } catch (e) { /* no address */ }
+      const w = this.frame && this.frame.contentWindow;
+      if (!a) { if (w && w.__reptileToast) w.__reptileToast(`⚠️ No Animal Matches That Link (${String(raw).slice(0, 40)})`); return; }
+      Object.assign(R.ui, { tab: "animals", more: null, clutch: null, animal: a.id, atab: "overview", open: null });
+      R.render();
+      try { if (w) w.scrollTo(0, 0); } catch (e) { /* jsdom */ }
+    }
+    // the sensor's schedule, for the app's due dates: {today, animals: [{id, due, last}]} (rmodel.js opts.haDue)
+    schedule() {
+      const st = this.card._hass && this.card._hass.states && this.card._hass.states[SCHEDULE], at = st && st.attributes;
+      return at && at.today && Array.isArray(at.animals) ? { today: String(at.today), animals: at.animals } : null;
+    }
+    schedKey() { const st = this.card._hass && this.card._hass.states && this.card._hass.states[SCHEDULE]; return st ? `${st.last_updated || ""}|${st.attributes ? JSON.stringify(st.attributes) : ""}` : "-"; }
     unsubscribe() { (this.subs || []).forEach((p) => Promise.resolve(p).then((u) => typeof u === "function" && u()).catch(() => {})); this.subs = null; }
     subscribe() {
       const h = this.card._hass, c = h && h.connection;
@@ -156,6 +195,8 @@
       // the app's switches for a page that isn't the phone app: no Home Assistant link file, start when told
       w.__reptileManualStart = true; w.__noLinkFile = true;
       w.__vetLoader = () => Promise.resolve(); // (journal.js and rvet.js are in the bundle)
+      // the Feeding List's 🧊 Pulled on Today's feed rows (the card has it), and Home Assistant's feeding schedule
+      w.__pulledButton = true; w.__haFeedDue = () => this.schedule();
       // Home Assistant's lists first: the app opens on them
       for (const l of NAMES) {
         if (this.ha[l]) continue;
@@ -171,8 +212,11 @@
       S.open = async (be) => { const db = await open0(be); self.wire(db); return db; };
       this.watch(w, d);
       await w.__reptileStart(this.backend());
+      // (a frame taken off the page while it started: the one put in its place is the app now)
+      if (!this.frame || this.frame.contentWindow !== w) return;
       this.R = w.__reptile;
       if (this.keep && this.R && this.R.ui) { Object.assign(this.R.ui, this.keep); this.keep = null; this.R.render(); }
+      this.applyLink();
       if (this.pullDue) this.pull();
     }
     // the store's files: the lists come from Home Assistant; settings stay in this browser (as on a phone); photos are
@@ -320,6 +364,51 @@
       // read back what was written (the subscription brings it too; this way the next save starts from it)
       for (const l of lists) { try { this.ha[l] = await L.read(l); } catch (e) { /* the subscription will bring it */ } }
     }
+    // ---------- Ask (Gemini: script.reptile_assistant, as the card's Ask box, cards/shared.js _ask) ----------
+    askOn() {
+      if (this.cfg.ask === false) return false;
+      const sv = this.card._hass && this.card._hass.services;
+      return !sv || !sv.script || !!sv.script.reptile_assistant;
+    }
+    askBox(w, d) {
+      if (this.askEl && this.askEl.ownerDocument === d) return this.askEl;
+      const el = (this.askEl = d.createElement("div"));
+      el.id = "cbask";
+      el.innerHTML = `<div class="sect k-sect" role="heading" aria-level="2" id="cbask_h">Ask</div><div class="card cbask" role="group" aria-labelledby="cbask_h"><label class="vh" for="cbask_t">Log Or Ask Anything</label><textarea id="cbask_t" rows="2" placeholder="Log Or Ask Anything…"></textarea><div class="cbask_acts"><button type="button" class="k-btn pri btn acc" id="cbask_go">Send</button></div><div id="cbask_out" aria-live="polite"></div><p class="muted small">Log in your own words, or ask a question. What Gemini logs is saved to your reptile lists in Home Assistant.</p></div>`;
+      const go = () => this.ask(w, d);
+      el.addEventListener("click", (e) => {
+        const t = e.target && e.target.closest ? e.target : null; if (!t) return;
+        if (t.closest("#cbask_go")) go();
+        else if (t.closest("#cbask_x")) { this.askConv = null; el.querySelector("#cbask_out").innerHTML = ""; if (w.__reptileToast) w.__reptileToast("Answer Closed"); }
+      });
+      el.addEventListener("keydown", (e) => { if (e.target && e.target.id === "cbask_t" && e.key === "Enter" && !e.shiftKey) { e.preventDefault(); go(); } });
+      return el;
+    }
+    async ask(w, d) {
+      const el = this.askBox(w, d), box = el.querySelector("#cbask_t"), btn = el.querySelector("#cbask_go"), out = el.querySelector("#cbask_out");
+      const toast = (m) => { if (w.__reptileToast) w.__reptileToast(m); };
+      const text = box.value.trim();
+      if (this.asking) return;
+      if (!text) { toast("Type What To Log Or Ask First"); box.focus(); return; }
+      this.asking = true; btn.disabled = true; box.disabled = true; btn.textContent = "⏳";
+      out.innerHTML = `<div class="muted cbans">⏳ Working On: “${esc(text)}”…</div>`;
+      const data = { text }; if (this.askConv) data.conversation_id = this.askConv;
+      let res;
+      try { const r = await this.link.ws({ type: "call_service", domain: "script", service: "reptile_assistant", service_data: data, return_response: true }); res = (r && r.response) || { error: "No Answer" }; }
+      catch (e) { res = { error: this.link.why(e) }; }
+      const done = Array.isArray(res.done) ? res.done : [], failed = Array.isArray(res.failed) ? res.failed : [];
+      if (res.reply !== undefined) {
+        this.askConv = res.conversation_id || null; box.value = "";
+        out.innerHTML = `<div class="cbans"><div class="cbans_h"><span class="muted">You: ${esc(text)}</span><button type="button" class="k-btn sec btn" id="cbask_x" aria-label="Close The Answer">✕</button></div>${done.length ? `<div class="ok">${done.map((x) => `✅ ${esc(x)}`).join("<br>")}</div>` : ""}${failed.length ? `<div class="late">${failed.map((x) => `⚠️ Not Logged: ${esc(x)}`).join("<br>")}</div>` : ""}<div>${esc(res.reply || "No answer came back.")}</div></div>`;
+        toast(done.length ? `✅ Logged ${done.length} Thing${done.length === 1 ? "" : "s"}${failed.length ? ` · ⚠️ ${failed.length} Not Logged` : ""}` : failed.length ? `⚠️ ${failed.length} Not Logged` : "✅ Gemini Answered");
+        // what Gemini wrote is in Home Assistant's lists: read them again
+        this.reload().catch(() => {});
+      } else {
+        out.innerHTML = `<div class="cbans late">⚠️ Couldn't Reach Gemini: ${esc(res.error || "No Answer")}. Nothing Was Logged.</div>`;
+        toast(`⚠️ Couldn't Reach Gemini: ${String(res.error || "No Answer").slice(0, 80)}`);
+      }
+      this.asking = false; btn.disabled = false; box.disabled = false; btn.textContent = "Send";
+    }
     // phone-only parts taken off the screens, every time the app draws (docs/design/applook/rep.md, "Hidden")
     watch(w, d) {
       const prune = () => {
@@ -333,6 +422,9 @@
         d.querySelectorAll('[data-act="remon"]').forEach((el) => { const c = el.closest(".card"); if (c) c.remove(); });
         // a group of More rows left empty
         d.querySelectorAll(".mlist").forEach((g) => { if (!g.children.length) { const h = g.previousElementSibling; if (h && /\bsect\b/.test(h.className)) h.remove(); g.remove(); } });
+        // the Ask box (script.reptile_assistant) on More, above its foot line, as the card has it
+        const u = this.R && this.R.ui, main = d.querySelector("#app main");
+        if (u && u.tab === "more" && !u.more && !u.animal && !u.clutch && main && this.askOn()) { const el = this.askBox(w, d); if (!main.contains(el)) main.insertBefore(el, main.querySelector(".foot")); }
       };
       if (w.MutationObserver) new w.MutationObserver(prune).observe(d.body, { childList: true, subtree: true });
       // photo buttons: without Home Assistant's photos (no photo code, or ha_photos: false) photos are kept by the phone
@@ -351,11 +443,14 @@
   const HIDE0 = ['[data-act="more:backup"]', '[data-act="more:pro"]', '[data-act="more:feedback"]', '[data-act="more:sync"]', '[data-act="whatsnew"]', '[data-act="studio"]', '[data-act="samples"]', '[data-act="buildline"]', '[data-act="protest"]'];
   const HIDE = HIDE0.concat('[data-act="atab"][data-t="photos"]'), HIDE_PH = HIDE0.concat('[data-act="phcap"]');
   // the frame is the screen: no outer page scroll, the tab bar at the frame's foot
-  const DASH_CSS = "html,body{min-height:100%}body.dash{overscroll-behavior:contain}";
+  const DASH_CSS = "html,body{min-height:100%}body.dash{overscroll-behavior:contain}"
+    // the Ask box on More
+    + "#cbask textarea{display:block;width:100%;box-sizing:border-box;min-height:64px;padding:10px 12px;border-radius:12px;border:1px solid #2a5838;background:#060e08;color:var(--ink);font:inherit;resize:vertical}"
+    + ".cbask_acts{display:flex;justify-content:flex-end;margin-top:8px}.cbans{margin-top:10px;overflow-wrap:anywhere}.cbans>div{margin-top:6px}.cbans_h{display:flex;align-items:center;justify-content:space-between;gap:8px}.cbans_h .btn{min-width:48px;min-height:48px;padding:0}";
 
   CB.host = (card) => card.__corkbark || (card.__corkbark = new Host(card));
   CB.isApp = (card) => !!(card && card._config && card._config.layout === "app" && CB.source);
-  CB.diff = diff; CB.keyOf = keyOf; CB.LISTS = LISTS;
+  CB.diff = diff; CB.keyOf = keyOf; CB.LISTS = LISTS; CB.LINK_ALIASES = LINK_ALIASES; CB.SCHEDULE = SCHEDULE;
 
   // ---------- the Reptile Room card hands itself over when set to layout: "app" ----------
   const patch = (Card) => {

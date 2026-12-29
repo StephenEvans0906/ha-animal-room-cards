@@ -282,6 +282,34 @@
   const STAGE = { baby: "Hatchling", juv: "Juvenile", adult: "Adult" };
   // the prey rule when the guide gives none: growing snakes 10-15% of body weight, adults 5-7%
   const PREY_RULE = { grow: [10, 15], adult: [5, 7] };
+  // the freezer: a purchase still in it past this many days is Old (9 months, as the Reptile Room card has it)
+  const OLD_DAYS = 270, SHOP_DAYS = 21, ORDER_LEAD = 14, ORDER_DAYS = 35;
+  // What To Buy (the Reptile Room card's buying rules, in the app). A size with Bought From "Mail Order" (source "order")
+  // that runs short before an order could arrive (2 weeks: ordered by Friday, it ships the next week) is Order Or Bridge:
+  // order a bag, or bridge the gap with single feeders from the shop; one that runs short within 5 weeks, or is at its
+  // Warn At, is Order Soon. Any other size (the shop) that is at its Warn At or runs short within 3 weeks is on the Shop
+  // Run, with how many to buy. Sizes set No Longer Used are never here.
+  function shoppingOf(fz) {
+    const shop = [], bridge = [], soon = [];
+    fz.forEach((f) => {
+      const floor = f.warnAt != null ? f.warnAt + 1 - f.count : 0, atLow = f.warnAt != null && f.count <= f.warnAt;
+      const bag = num(f.bag) > 0 ? Math.round(num(f.bag)) : null;
+      if (!f.order) { const need = f.feedsIn(SHOP_DAYS); if (f.count < need || atLow) shop.push({ f, qty: Math.max(1, need - f.count, floor) }); return; }
+      const lead = f.feedsIn(ORDER_LEAD), later = f.feedsIn(ORDER_DAYS);
+      if (f.count < lead) bridge.push({ f, qty: lead - f.count, bag });
+      else if (f.count < later || atLow) soon.push({ f, qty: Math.max(1, later - f.count, floor), bag });
+    });
+    return { shop, bridge, soon };
+  }
+  // a pull logged for this animal after its last feed or refusal, and not that feed's own pull (logged with it, 1 ms later):
+  // a feeder out of the freezer for the coming feed
+  const pullAhead = (l, a) => {
+    if (l.d.animalId !== a.id) return false;
+    const o = a.lastOffer; if (!o) return true;
+    return l.d.sortKey > o.d.sortKey && !(l.d.date === o.d.date && Math.abs((l.d.ts || 0) - (o.d.ts || 0)) <= 5);
+  };
+  // "3 Small Fuzzy Mice", "1 Hopper Mouse": the size's own plural when it has one
+  const fzQty = (f, n) => `${n} ${n === 1 || !txt(f.plural).trim() ? f.name : titleCase(txt(f.plural).trim())}`;
   // prey size is checked for snakes (the Type, else guessed from the species) and any animal given its own prey size target
   const isSnake = (a) => groupOf(a) === "snake" || !!(a.preyPct && a.preyPct.length === 2);
   // biweekly paydays from one known payday; feeding on the first feed weekday (Saturday unless set) on or after each
@@ -340,6 +368,9 @@
     const payWd = feedDay >= 0 ? feedDay : 6;
     const payNext = payAnchor ? payFeedOnOrAfter(today, payAnchor, payEvery, payWd) : "";
     const md = maintOf(st);
+    // opts.haDue: {today, animals: [{id, due, last}]} as sensor.reptile_feeding_schedule holds it; only one made today counts
+    const hs = opts.haDue && typeof opts.haDue === "object" ? opts.haDue : null;
+    const haDue = hs && hs.today === today && Array.isArray(hs.animals) ? Object.fromEntries(hs.animals.filter((x) => x && x.id && x.due).map((x) => [String(x.id), { due: String(x.due), last: x.last ? String(x.last) : "" }])) : null;
     const logs = (lists.log || []).map((l) => ({ uid: l.uid, summary: txt(l.summary), d: cleanLog(P(l.description)) })).sort((a, b) => (a.d.sortKey || 0) - (b.d.sortKey || 0) || (a.d.ts || 0) - (b.d.ts || 0));
     const freezer = (lists.freezer || []).map((f) => { const d = P(f.description); return { ...d, uid: f.uid, id: txt(d.id) || `uid:${f.uid}`, name: titleCase(txt(d.name) || txt(f.summary) || "?"), low: num(d.low), grams: num(d.grams) > 0 ? num(d.grams) : null }; });
     const animals = (lists.animals || []).map((it) => {
@@ -391,6 +422,11 @@
           const from = realDate(a.added) && a.added > a.acquired ? a.added : a.acquired;
           due = arrDay && arrDay >= (realDate(a.added) ? a.added : a.arrival.on) ? arrDay : roundUp(addDays(from, every), from); fresh = true;
         }
+        // Home Assistant's feeding schedule (the dashboard only: opts.haDue, from script.reptile_feeding_due's sensor, made
+        // today) wins only while it has seen this animal's latest feed or refusal, as the Reptile Room card has it: right
+        // after a tap it still holds the old due date for a few seconds
+        const hd = haDue && haDue[a.id];
+        if (hd && realDate(hd.due) && !(hd.last && lastOffer && hd.last !== `${lastOffer.d.date} ${lastOffer.d.type}`)) { due = hd.due; fresh = false; }
         if (!due) { status = "new"; statusText = "No Feeds Logged Yet"; }
         else if (fresh && due > today) { status = "new"; statusText = "No Feeds Logged Yet"; }
         else if (due > today) { status = "ok"; statusText = `Next Feed ${pretty(due, today)}`; }
@@ -538,16 +574,34 @@
       // replayed in order and never below 0: a deleted or lowered buy can't leave a negative count (a pull with none
       // left takes nothing, as Fed does then)
       let count = base ? Math.max(0, +base.d.qty || 0) : 0;
-      fl.filter((l) => l.d.sortKey > bk && (l.d.kind === "buy" || l.d.kind === "pull")).sort((x, y) => x.d.sortKey - y.d.sortKey).forEach((l) => { count = Math.max(0, count + (l.d.kind === "buy" ? +l.d.qty || 0 : -(+l.d.qty || 1))); });
+      // (an online order, as the Reptile Room card logs it, counts from the moment it arrived: never while open or once
+      // cancelled; a buy with no order is in the freezer when logged)
+      const inHand = (l) => l.d.kind !== "buy" || !l.d.order || l.d.order === "arrived";
+      const at = (l) => (l.d.kind === "buy" && l.d.order === "arrived" ? num(l.d.arrivedKey) || l.d.sortKey : l.d.sortKey);
+      fl.filter((l) => at(l) > bk && (l.d.kind === "buy" || l.d.kind === "pull") && inHand(l)).sort((x, y) => at(x) - at(y)).forEach((l) => { count = Math.max(0, count + (l.d.kind === "buy" ? +l.d.qty || 0 : -(+l.d.qty || 1))); });
       const eaters = active.filter((a) => a.feedMode !== "none" && a.freezerItem === f.id);
       const perWeek = eaters.filter((a) => a.feedMode === "schedule" && !a.brum).reduce((s, a) => s + 7 / (a.feedDays || 7), 0);
       const weeks = perWeek ? count / perWeek : null;
-      const low = (f.low != null && count <= f.low) || (weeks != null && weeks < 2);
+      const order = f.source === "order";
+      // low: at or under Warn At, or under 2 weeks left (a mail-order size: 5 weeks, time to order; as the card has it)
+      const low = (f.low != null && count <= f.low) || (weeks != null && weeks < (order ? 5 : 2));
       const buys = fl.filter((l) => l.d.kind === "buy"), lastBuy = buys[buys.length - 1];
       // cost each: from the newest buy with a price that's still in the log (an edited or deleted buy changes it)
       const priced = fl.filter((l) => l.d.kind === "buy" && num(l.d.price) != null && +l.d.qty > 0).pop();
-      return { ...f, count, eaters, perWeek, weeks, low, empty: count <= 0, unitCost: priced ? Math.round((+priced.d.price / +priced.d.qty) * 100) / 100 : null, lastBuy: lastBuy ? lastBuy.d.date : "", lastBuyQty: lastBuy ? +lastBuy.d.qty || 0 : 0, lastBuyPrice: lastBuy ? num(lastBuy.d.price) : null, restocks: buys.slice(-10).reverse() };
+      // Old: the oldest purchase still in the freezer (first in, first out: the newest buys cover the count) is over
+      // 270 days (9 months) old, as the card works it out
+      let need = count, oldest = ""; for (const b of buys.filter(inHand).slice().reverse()) { if (need <= 0) break; oldest = b.d.date; need -= +b.d.qty || 0; }
+      const oldDays = oldest && count > 0 ? daysBetween(oldest, today) : null;
+      // feeds from this size in the next n days (Every N Days animals with a due date; a feeder already pulled for the
+      // coming feed is out of the count, so that feed needs none)
+      const feedsIn = (n) => eaters.filter((a) => a.feedMode === "schedule" && !a.brum && a.due).reduce((s, a) => {
+        const end = addDays(today, n), from = a.due > today ? a.due : today; if (from > end) return s;
+        const ahead = logs.some((l) => l.d.type === "freezer" && l.d.kind === "pull" && l.d.item === f.id && pullAhead(l, a));
+        return s + Math.max(0, 1 + Math.floor(daysBetween(from, end) / (a.feedDays || 7)) - (ahead ? 1 : 0));
+      }, 0);
+      return { ...f, warnAt: f.low, count, eaters, perWeek, weeks, low, order, empty: count <= 0, oldest, oldDays, old: oldDays != null && oldDays > OLD_DAYS, feedsIn, unitCost: priced ? Math.round((+priced.d.price / +priced.d.qty) * 100) / 100 : null, lastBuy: lastBuy ? lastBuy.d.date : "", lastBuyQty: lastBuy ? +lastBuy.d.qty || 0 : 0, lastBuyPrice: lastBuy ? num(lastBuy.d.price) : null, restocks: buys.slice(-10).reverse() };
     });
+    const shopping = shoppingOf(fz);
     // Today: what needs doing, the most urgent first
     const todayRows = [];
     active.forEach((a) => {
@@ -594,7 +648,7 @@
     const byCare = new Map();
     todayRows.filter((r) => r.kind === "care").forEach((r) => { const g = r.care.own ? "own:" + r.care.name.toLowerCase() : r.care.k; if (!byCare.has(g)) byCare.set(g, { key: "care:" + g, label: r.care.name, rows: [] }); byCare.get(g).rows.push(r); });
     byCare.forEach((g) => { if (g.rows.length >= 2) bulk.push(g); });
-    return { today, away, maint: md, bulk, pay, supplies, animals, active, archived: animals.filter((a) => a.archived), byId, logs, freezer: fz, allFreezer: freezer, todayRows, upcoming, money, dueCount };
+    return { today, away, maint: md, bulk, pay, supplies, animals, active, archived: animals.filter((a) => a.archived), byId, logs, freezer: fz, allFreezer: freezer, shopping, todayRows, upcoming, money, dueCount };
   }
 
   // the home-screen widget's rows (at most 10; the widget shows as many as its size holds and "+N More"): late and due
@@ -679,5 +733,5 @@
     return { ...r, steps, count: n, total: steps.length, allDone: all, doneOn: all ? steps.map((s) => s.doneOn).sort().pop() : "", late: !all && steps.some((s) => !s.done && s.dueDate && s.dueDate < today) };
   }
 
-  return { BULB_TYPES, BULB_MAX, BULB_SOON, gearAct, addMonths, bulbType, strengthOf, bulbLabel, isDueRow, GEAR_MAX, GROUPS, guessGroup, groupOf, FEED_MODES, feedModeOf, TGT, rangeOf, readNum, readRange, readTemp, readDate, readDays, readExpiry, sexOf, stageOf, fold, build, widgetData, P, txt, num, realDate, addDays, daysBetween, localToday, pretty, ago, fmtG, g2oz, fmtWeight, money, titleCase, CARE, careOf, cleanOwn, ownKey, OWN_MAX, awayOf, LABEL, QUALITY, QPICK, BADSHED, STAGE, PREY_RULE, WEEKDAYS, dnum, payFeedOnOrAfter, maintSnap, maintOf, maintClean, maintGap, maintLabel, maintLands, maintLandsTxt, MAINT_MODES, MAINT_DAYS, onOrAfterWeekday, isSnake, arrivalSteps, cleanArrival, arrivalView };
+  return { OLD_DAYS, fzQty, pullAhead, BULB_TYPES, BULB_MAX, BULB_SOON, gearAct, addMonths, bulbType, strengthOf, bulbLabel, isDueRow, GEAR_MAX, GROUPS, guessGroup, groupOf, FEED_MODES, feedModeOf, TGT, rangeOf, readNum, readRange, readTemp, readDate, readDays, readExpiry, sexOf, stageOf, fold, build, widgetData, P, txt, num, realDate, addDays, daysBetween, localToday, pretty, ago, fmtG, g2oz, fmtWeight, money, titleCase, CARE, careOf, cleanOwn, ownKey, OWN_MAX, awayOf, LABEL, QUALITY, QPICK, BADSHED, STAGE, PREY_RULE, WEEKDAYS, dnum, payFeedOnOrAfter, maintSnap, maintOf, maintClean, maintGap, maintLabel, maintLands, maintLandsTxt, MAINT_MODES, MAINT_DAYS, onOrAfterWeekday, isSnake, arrivalSteps, cleanArrival, arrivalView };
 });
