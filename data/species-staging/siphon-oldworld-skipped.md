@@ -1,6 +1,6 @@
 # Old World freshwater/brackish sweep: skipped candidates
-Companion to `siphon-oldworld.json` (952 new entries). Candidates came from every Seriously Fish species profile whose distribution is mainly in Africa, Asia, Europe or Oceania (1,821 profiles read), the Aquarium Glaser fish archive (about 3,400 English and German posts, matched by scientific name) and LiveAquaria's current freshwater collections (286 products). www.fishkeepingworld.com could not be reached from this job (the network refused the host), so nothing comes from it.
-Skipped: **505** candidates (counts by reason below).
+Companion to `siphon-oldworld.json` (942 new entries). Candidates came from every Seriously Fish species profile whose distribution is mainly in Africa, Asia, Europe or Oceania (1,821 profiles read), the Aquarium Glaser fish archive (about 3,400 English and German posts, matched by scientific name) and LiveAquaria's current freshwater collections (286 products). www.fishkeepingworld.com could not be reached from this job (the network refused the host), so nothing comes from it.
+Skipped: **515** candidates (counts by reason below).
 
 ## Already in species-data.js (266)
 Matched by scientific name, old name or synonym (gender endings ignored).
@@ -315,7 +315,21 @@ No FishBase summary and no Seriously Fish profile, so the valid name and any car
 - Hybrids or mixed lots: Dragon Blood Peacock, Red Peacock, Mbuna Mixed Cichlid, Bitterling - Assorted.
 - Trade names that do not identify one species: Fan Dance Goby, Flying Arrow Goby, Red Lips Goby, Zig Zag Yellow Tail Eel, Panda Barb.
 
+## Dropped after the guide tests (10)
+Undescribed forms known only by a numbered trade code. Their names are too alike for the guide's name search to tell apart.
+- *Pangio sp. 'PAN01'*: undescribed kuhli loach known only by a code; the codes PAN01-PAN05 are too alike for name search
+- *Pangio sp. 'PAN02'*: same as PAN01
+- *Pangio sp. 'PAN03'*: same as PAN01
+- *Pangio sp. 'PAN05'*: same as PAN01
+- *Schistura sp. 3*: unidentified loach known only as "Schistura sp. 3"; numbered names are indistinguishable in search
+- *Schistura sp. 6*: same as Schistura sp. 3
+- *Schistura sp. 7*: same as Schistura sp. 3
+- *Sewellia sp. 'SEW02'*: undescribed hillstream loach known only by a code; SEW02-SEW04 are too alike for name search
+- *Sewellia sp. 'SEW03'*: same as SEW02
+- *Sewellia sp. 'SEW04'*: same as SEW02
+
 ## How values were filled (for review)
 - Seriously Fish quick facts (°F, pH, dGH, max SL, aquarium volume, temperament, social, difficulty) were used as given; size is SL × 1.2 (aquarium total length) as in the guide; tank is the SF volume rounded to a standard US size.
 - Where a value had no source, it was taken from the median of sourced congeners (or from adult size for tank) and the field is listed in `unc`. KH is almost always `unc`.
+- Values outside the guide's limits (wild extremes such as pH 3 or 36 °F, one-value ranges) were narrowed to a keeping range inside the source range and marked `unc`.
 - Entries from Glaser or LiveAquaria only (125) have temperament, group size and care level marked `unc` unless LiveAquaria lists them.
