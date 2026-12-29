@@ -50,7 +50,7 @@ FOR EVERY TANK
 LIVESTOCK THAT STAYS RIGHT
 • Counts that follow what you log: added, born, sold, lost, recounted
 • Shrimp colony estimates, molts, berried females and breeding notes
-• Species & Plant Guide: a guide to 745 fish, shrimp, snails, crabs and more, with care cards, Good and Bad Tankmates, Compare, and Use These Settings for a tank's water targets
+• Species & Plant Guide: a guide to 747 fish, shrimp, snails, crabs and more, with care cards, Good and Bad Tankmates, Compare, and Use These Settings for a tank's water targets
 • Will It Fit? Check a fish against your tank's size, water and tankmates before you buy
 
 ON YOUR HOME SCREEN
