@@ -21,7 +21,7 @@ const day = (n) => n.extra.wall.slice(0, 10);
   const ln = fakeLN();
   const t = await boot({}, D(24, 15, 0), (w) => { w.Capacitor = { isNativePlatform: () => false, Plugins: { LocalNotifications: ln } }; });
   await t.addAnimal("Noodle", { a_feed: "5" });
-  await t.click(t.$$('[data-act="animal"]').find((b) => b.textContent.includes("Noodle"))); await t.click('.qgrid [data-act="quickfeed"]'); await t.click('[data-act="back"]');
+  await t.click(t.$$('[data-act="animal"]').find((b) => b.textContent.includes("Noodle"))); await t.click('.qgrid [data-act="quickfeed"], .k-qmenu [data-act="quickfeed"]'); await t.click('[data-act="back"]');
   await t.click('[data-act="tab"][data-t="more"]'); await t.click('[data-act="more:settings"]'); await t.click('[data-act="remon"][data-v="1"]'); await t.sleep(60);
   const noodle = t.R.model.animals.find((a) => a.name === "Noodle");
   assert.deepStrictEqual(ln.types.map((x) => [x.id, x.actions.map((a) => [a.id, a.title, a.foreground])]), [["cb-feed", [["fed", "Fed", true], ["refused", "Refused", true]]], ["cb-care", [["done", "Done", true]]]]);
@@ -59,7 +59,7 @@ const day = (n) => n.extra.wall.slice(0, 10);
   const u = await boot({}, D(24, 15, 0), (w) => { w.Capacitor = { isNativePlatform: () => false, Plugins: { LocalNotifications: ln2 } }; });
   await u.addAnimal("Noodle", { a_feed: "4" });
   await u.addAnimal("Ziggy", { a_feed: "2", a_care_mist: "1" });
-  for (const n of ["Noodle", "Ziggy"]) { await u.click(u.$$('[data-act="animal"]').find((b) => b.textContent.includes(n))); await u.click('.qgrid [data-act="quickfeed"]'); await u.click('[data-act="back"]'); }
+  for (const n of ["Noodle", "Ziggy"]) { await u.click(u.$$('[data-act="animal"]').find((b) => b.textContent.includes(n))); await u.click('.qgrid [data-act="quickfeed"], .k-qmenu [data-act="quickfeed"]'); await u.click('[data-act="back"]'); }
   await u.click('[data-act="tab"][data-t="more"]'); await u.click('[data-act="more:settings"]'); await u.click('[data-act="remon"][data-v="1"]'); await u.sleep(60);
   const z = u.R.model.animals.find((a) => a.name === "Ziggy"), on = (d) => ln2.scheduled.find((n) => day(n) === d);
   const d25 = on("2026-12-25"), d26 = on("2026-12-26"), d31 = ln2.scheduled.find((n) => day(n) === "2026-12-28" && n.groupSummary);

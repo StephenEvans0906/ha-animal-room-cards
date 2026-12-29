@@ -35,7 +35,7 @@ const { boot, sleep } = require("./reptile-app-rig.js");
   // the quick Fed keeps the powder (0 extra taps)
   setNow(Date.parse("2026-12-22T15:00:00")); R.refresh(); R.render();
   await page("Pip");
-  await click('.qgrid [data-act="quickfeed"]');
+  await click('.qgrid [data-act="quickfeed"], .k-qmenu [data-act="quickfeed"]');
   assert.strictEqual(toast(), "✅ Logged: Pip Fed · Calcium + D3"); assert.strictEqual(lastLog("Pip").d.dust, "d3");
   // Plain saves as plain and isn't called dusted
   await openFed("Pip"); await click('[data-act="pickdust"][data-v="plain"]'); await click('[data-act="save"]');

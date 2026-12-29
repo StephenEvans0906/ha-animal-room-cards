@@ -98,7 +98,7 @@ const snake = (id, d) => item("a-" + id, id, { id, species: "Ball Python", feedD
   assert.ok(t.$(".oldchip") && t.$(".oldchip").textContent === "Old", "the Old flag");
   assert.ok(/Oldest In The Freezer Bought Feb 20 \(307 Days Ago\): Use These First/.test(t.$("main").textContent), t.$("main").textContent.slice(0, 400));
   // Duke fed today from the freezer (the phone's Fed takes one out), then short: Order Or Bridge
-  await t.click('[data-act="tab"][data-t="animals"]'); await t.click('[data-act="animal"][data-id="duke"]'); await t.click('.qgrid [data-act="quickfeed"]');
+  await t.click('[data-act="tab"][data-t="animals"]'); await t.click('[data-act="animal"][data-id="duke"]'); await t.click('.qgrid [data-act="quickfeed"], .k-qmenu [data-act="quickfeed"]');
   assert.ok(/Small Rats Taken From The Freezer \(2 Left\)/.test(t.toast()), t.toast());
   await t.click('[data-act="tab"][data-t="more"]'); await t.click('[data-act="more:freezer"]');
   await t.click('[data-act="fzcount"][data-id="small_rats"]'); t.fill("z_qty", "0"); await t.click('[data-act="save"]');

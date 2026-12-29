@@ -9,7 +9,7 @@ const { boot } = require("./reptile-app-rig.js");
   await t.click('[data-act="animal"]');
   // set the feeder through Edit so quick Fed pulls from it
   await t.click('.appbar [data-act="editanimal"]'); t.w.document.getElementById("a_fz").value = "small_rats"; await t.click('[data-act="save"]');
-  await t.click('.qgrid [data-act="quickfeed"]');
+  await t.click('.qgrid [data-act="quickfeed"], .k-qmenu [data-act="quickfeed"]');
   await t.click('.qgrid [data-kind="weight"]'); t.fill("f_g", "400"); await t.click('[data-act="save"]');
   await t.click('[data-act="atab"][data-t="history"]');
   // edit the weight: blank refused, then 405 saved, same id, v 2, line updated

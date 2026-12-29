@@ -27,7 +27,7 @@ const fakeLN = (grant = "granted") => {
   assert.strictEqual(t.toast(), "✅ Daily Reminder On: 8 AM");
   // feeds: Noodle fed today (next Dec 31), Ziggy fed today (next Dec 26); misting daily from today
   await t.click('[data-act="tab"][data-t="animals"]');
-  for (const n of ["Noodle", "Ziggy"]) { await t.click(t.$$('[data-act="animal"]').find((b) => b.textContent.includes(n))); await t.click('.qgrid [data-act="quickfeed"]'); await t.click('[data-act="back"]'); }
+  for (const n of ["Noodle", "Ziggy"]) { await t.click(t.$$('[data-act="animal"]').find((b) => b.textContent.includes(n))); await t.click('.qgrid [data-act="quickfeed"], .k-qmenu [data-act="quickfeed"]'); await t.click('[data-act="back"]'); }
   await t.sleep(30);
   const plan = t.R.reminderPlan();
   // today's 8 AM has passed: Dec 25..30 only (7 days from today, today skipped)

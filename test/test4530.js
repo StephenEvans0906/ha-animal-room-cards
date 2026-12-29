@@ -30,7 +30,7 @@ const day = (n) => n.extra.wall.slice(0, 10);
   await t.addAnimal("Noodle", { a_feed: "4" });
   await t.addAnimal("Ziggy", { a_feed: "2", a_care_mist: "1" });
   await t.addAnimal("Bean", { a_feed: "4" });
-  for (const n of ["Noodle", "Ziggy", "Bean"]) { await t.click(t.$$('[data-act="animal"]').find((b) => b.textContent.includes(n))); await t.click('.qgrid [data-act="quickfeed"]'); await t.click('[data-act="back"]'); }
+  for (const n of ["Noodle", "Ziggy", "Bean"]) { await t.click(t.$$('[data-act="animal"]').find((b) => b.textContent.includes(n))); await t.click('.qgrid [data-act="quickfeed"], .k-qmenu [data-act="quickfeed"]'); await t.click('[data-act="back"]'); }
   await t.click('[data-act="tab"][data-t="more"]'); await t.click('[data-act="more:settings"]'); await t.click('[data-act="remon"][data-v="1"]'); await t.sleep(80);
   const all = () => [...ln.pending.values()].filter((n) => n.extra && n.extra.rem === "cb");
   assert.ok(!ln.pending.has(7102) && !ln.pending.has(123456789), "the old one-a-day reminder and a stray of ours are gone");
