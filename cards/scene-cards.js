@@ -166,13 +166,14 @@ const WALL = `
 .hm .bot { fill:var(--good); stroke:var(--bg); stroke-width:4; pointer-events:none; } .hm .rp { fill:transparent; stroke:none; cursor:pointer; } .hm .rp:active { fill:#ffffff1f; } .hm .rp.on { fill:color-mix(in srgb,var(--acc) 42%,transparent); stroke:var(--acc); stroke-width:5; } .hm .rp:focus-visible { outline:none; stroke:var(--acc); stroke-width:5; }
 .hm text { font:700 25px var(--font,sans-serif); letter-spacing:.09em; fill:#f6ecdc; opacity:.78; text-anchor:middle; pointer-events:none; paint-order:stroke; stroke:#0b0908cc; stroke-width:7px; stroke-linejoin:round; } .hm text.up { opacity:1; } .hm text.sm { font-size:22px; letter-spacing:0; } .hm text.bad { fill:var(--warn); }
 .box .wait { display:grid; place-items:center; color:var(--muted); font-size:18px; font-weight:600; }
-.hm .ex { position:absolute; top:0; right:0; display:flex; gap:10px; } .hm .ex div { min-height:48px; display:flex; align-items:center; gap:8px; padding:0 16px; border-radius:16px; background:var(--surface); font-size:16px; font-weight:700; cursor:pointer; } .hm .ex .lit { background:var(--on); color:#2b1c05; } .hm .ex ha-icon { --mdc-icon-size:22px; } .vac .hm { min-height:320px; }
+.hm .ex { position:absolute; top:0; right:0; display:flex; gap:10px; } .hm .ex div { min-height:48px; display:flex; align-items:center; gap:8px; padding:0 16px; border-radius:16px; background:var(--surface); font-size:16px; font-weight:700; cursor:pointer; } .hm .ex .lit { background:var(--on); color:#2b1c05; } .hm .ex ha-icon { --mdc-icon-size:22px; }
 .vac { display:flex; flex-direction:column; gap:12px; min-height:0; } .vac .sl { font-size:17px; font-weight:600; } .vac .pl { flex:1; min-height:320px; height:auto; } .vb { display:grid; grid-auto-flow:column; grid-auto-columns:1fr; gap:10px; }
 .vac .so { flex:none; min-height:56px; display:flex; align-items:center; justify-content:center; gap:8px; border-radius:16px; background:var(--surface); font-size:17px; font-weight:700; cursor:pointer; } .vac .so.on { background:var(--acc); color:var(--bg); }
 .dial { display:flex; align-items:center; gap:16px; padding-top:18px; border-top:1px solid var(--line); } .in { flex:1; min-width:0; display:flex; align-items:center; gap:14px; font-size:18px; font-weight:700; cursor:pointer; } .in b { font:400 52px/1 var(--hf); color:var(--acc); } .in small { display:block; margin-top:3px; font-size:15px; font-weight:600; color:var(--muted); }
 .set { flex:none; display:flex; align-items:center; gap:4px; } .set b { min-width:58px; text-align:center; font-size:24px; font-weight:700; } .set b.wait { color:var(--acc); } .stp { width:56px; height:56px; border-radius:50%; background:var(--in); display:grid; place-items:center; font-size:28px; font-weight:600; cursor:pointer; }
 .gb { display:flex; align-items:center; gap:12px; min-height:56px; padding:0 14px; border-radius:16px; background:var(--surface); font-size:17px; font-weight:700; line-height:1.2; cursor:pointer; } .gb ha-icon { flex:none; --mdc-icon-size:28px; color:var(--acc); } .gb small { display:block; margin-top:2px; font-size:14px; font-weight:600; color:var(--muted); } .gb.on { background:var(--acc); color:var(--bg); } .gb.on :is(ha-icon,small) { color:inherit; }
 .go { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); gap:12px; } .go .gb { min-height:84px; }
+.go.vac { display:flex; } .spot { order:-2; } .go.vac { order:-1; } .go.vac .so { min-height:64px; font-size:19px; } .go.vac .sl { font-size:18px; }
 :host([data-look=ember]) .wrap { padding:0; margin:0; max-width:none; width:100%; } :host([data-look=ember]) .cols { columns:auto; } .lt:active { opacity:.7; }
 @media (min-width:960px) and (min-height:640px) {
   :host { display:grid; box-sizing:border-box; min-height:0; height:calc(100dvh - var(--top,0px)); overflow:hidden; padding:24px 28px calc(24px + env(safe-area-inset-bottom)); gap:20px 36px; grid-template-columns:minmax(0,1.06fr) minmax(0,1fr); grid-template-rows:auto auto minmax(0,1fr) auto; }
@@ -263,7 +264,9 @@ const define = (Base) => {
     _closeSheet() { this._sheet = null; this._sliding = false; this._sheetEl.innerHTML = ""; this._behind(false); }
     // plan: a floor plan drawn from the config (this file is public, so no home's layout belongs in it). Taps pick rooms; the button under it sends them.
     // { view, rooms: [{ name, clean, note (why it can't be picked), text: [lines], at, points }], gaps, fixtures, outline, words, dock, here_t, home_t, go_t, service, all: { name, tap } }
-    _planBody(p) {
+    _planBody(p) { return this._planParts(p).join(""); }
+    // [the plan, the button that sends]
+    _planParts(p) {
       const low = (x) => String(x || "").toLowerCase().trim(), pts = (l) => l.map((q) => q.join(",")).join(" "), can = this._truthy(p.go_t), rooms = p.rooms || [];
       if (!can) this._picked.clear();
       const on = (r) => this._picked.has(r.clean), redraw = () => this._requestRender(true);
@@ -278,16 +281,18 @@ const define = (Base) => {
       // On the picture of the house: rooms carry their own shape there (map: { points, at, text, dot }), so the drawn plan stays as the spare
       if (p.on_map && this._mapOk()) {
         const q = rooms.filter((r) => r.map), i = inRoom && inRoom.map, b2 = p.home_t && this._truthy(p.home_t) ? p.map_dock : i ? i.dot || [i.at[0], i.at[1] + 42] : null;
-        svg = this._mapBody(q.map((r) => `<polygon class="rp${on(r) ? " on" : ""}" points="${pts(r.map.points)}" aria-label="${esc(r.name)}" aria-pressed="${on(r)}"${this._regAction(null, null, pick(r))}/>`).join("") + q.map((r) => this._mapWord(r.map.text || [r.name], r.map.at, on(r))).join("") + (b2 ? `<circle class="bot" cx="${b2[0]}" cy="${b2[1]}" r="15"/>` : ""));
+        svg = this._mapBody(q.map((r) => `<polygon class="rp${on(r) ? " on" : ""}" points="${pts(r.map.points)}" aria-label="${esc(r.name)}" aria-pressed="${on(r)}"${this._regAction(null, null, pick(r))}/>`).join("") + q.filter((r) => on(r) || this._labels()).map((r) => this._mapWord(r.map.text || [r.name], r.map.at, on(r))).join("") + (b2 ? `<circle class="bot" cx="${b2[0]}" cy="${b2[1]}" r="15"/>` : ""));
       }
-      if (!can) return svg;
+      if (!can) return [svg, ""];
       // Right after a send the button rests, so a double tap can't start the whole house
-      if (this._planRest) return `${svg}<div class="so">Sent</div>`;
+      if (this._planRest) return [svg, `<div class="so">Sent</div>`];
       const names = rooms.filter(on).map((r) => r.clean), tap = names.length ? { action: "perform", service: p.service, data: { room: names.join(", ") }, toast: `${names.length > 2 ? `${names.length} Rooms` : names.join(" + ")} Sent` } : p.all.tap;
       const send = () => { if (tap.confirm) return void this._runTap(tap); this._picked.clear(); this._planRest = setTimeout(() => { this._planRest = null; redraw(); }, 5000); this._executeTap(tap); redraw(); };
-      return `${svg}<div class="so on"${this._regAction(null, null, send)}>${esc(names.length ? `Clean ${names.length > 2 ? `${names.length} Rooms` : names.join(" + ")}` : p.all.name)}</div>`;
+      return [svg, `<div class="so on"${this._regAction(null, null, send)}>${esc(names.length ? `Clean ${names.length > 2 ? `${names.length} Rooms` : names.join(" + ")}` : p.all.name)}</div>`];
     }
     _mapOk() { return false; }
+    // map.labels false: a name only where it says something (a chosen room, a lamp that is offline)
+    _labels() { return ((this._config.wall || {}).map || {}).labels !== false; }
     // Up and down for a thermostat: the number moves at once, and only where it stops is sent
     _dialNow(d) {
       const st = this._st(d.entity), v = st && st.attributes && st.attributes.temperature, t = this._turned;
@@ -628,7 +633,7 @@ const define = (Base) => {
   }
   // A picture of a house that is lit by its real lights. Each layer is what one lamp adds (light values, stored as square roots so dark
   // parts stay smooth); they are added up here with every lamp's own brightness and color. "base" layers are the house with no lights and with many.
-  // map: { dir, size: [w, h], layers: [{ file, at: [x, y, w, h], max, lamp | base }], away: [layers for the part that changes], awayAt, away_t, words }
+  // map: { dir, size: [w, h], layers: [{ file, at: [x, y, w, h], max, lamp | base }], away: [layers for the part that changes], awayAt, away_t, words, labels }
   const lin = (c) => c.map((v) => (v / 255) ** 2.2);
   const TONE = new Uint8ClampedArray(6001);
   for (let i = 0; i <= 6000; i++) { const v = (i / 2000) ** 2 * 1.15; TONE[i] = 255 * Math.max(0, Math.min(1, (v * (2.51 * v + 0.03)) / (v * (2.43 * v + 0.59) + 0.14))) ** (1 / 2.2) + 0.5; }
@@ -787,7 +792,8 @@ const define = (Base) => {
       this._place();
       this._drawSpot();
       this._drawDial();
-      this._put(this._parts.go, ((this._config.wall || {}).go || []).filter((b) => this._isShown(b)).map((b) => this._big(b)).join(""));
+      this._parts.go.className = this._side ? "go vac" : "go";
+      this._morph(this._parts.go, this._side || ((this._config.wall || {}).go || []).filter((b) => this._isShown(b)).map((b) => this._big(b)).join(""));
     }
     _big(b) { return `<div class="gb${b.on_t && this._truthy(b.on_t) ? " on" : ""}"${this._regAction(b.tap)}><ha-icon icon="${esc(b.icon)}"></ha-icon><div>${esc(b.name)}${b.state_t && this._tv(b.state_t) ? `<small>${esc(this._tv(b.state_t))}</small>` : ""}</div></div>`; }
     _drawSpot() {
@@ -795,15 +801,18 @@ const define = (Base) => {
       if (!m) return;
       const tabs = modes.length > 1 ? `<div class="tabs">${modes.map((x) => `<div class="tab" aria-pressed="${x === m}"${this._regAction(null, null, () => { this._mode = modes.indexOf(x); this._picked.clear(); this._requestRender(true); })}><ha-icon icon="${esc(x.icon)}"></ha-icon>${esc(x.name)}</div>`).join("")}</div>` : "";
       let body = "";
+      this._side = "";
       if (m.sheet) {
         const c = (this._config.sheets || {})[m.sheet] || {}, items = (c.items || []).filter((i) => this._isShown(i));
-        body = `<div class="vac"><div class="sl" role="status">${esc(this._planNote || this._tv(c.line_t))}</div>${c.plan ? this._planBody(c.plan) : ""}<div class="vb">${items.map((i) => `<div class="so"${this._regAction(i.tap)}><ha-icon icon="${esc(i.icon)}"></ha-icon>${esc(i.name)}</div>`).join("")}</div></div>`;
+const say = `<div class="sl" role="status">${esc(this._planNote || this._tv(c.line_t))}</div>`, [plan, send] = c.plan ? this._planParts(c.plan) : ["", ""], more = `<div class="vb">${items.map((i) => `<div class="so"${this._regAction(i.tap)}><ha-icon icon="${esc(i.icon)}"></ha-icon>${esc(i.name)}</div>`).join("")}</div>`;
+        // On the picture of the house nothing moves between the views: what belongs to this one takes the place of the large buttons
+        if (c.plan && c.plan.on_map && this._mapOk()) { body = plan; this._side = say + send + more; } else body = `<div class="vac">${say}${plan}${send}${more}</div>`;
       } else if (this._mapOk()) {
         const map = this._config.wall.map, all = (m.items || []).filter((i) => this._isShown(i)), at = all.filter((i) => i.area || i.spot);
         const shape = (i, l) => { const a = `class="rp" aria-label="${esc(`${i.name}, ${l.sub}`)}" aria-pressed="${l.on}"${this._regAction(i.tap, i.hold)}`; return i.spot ? `<circle cx="${i.spot[0]}" cy="${i.spot[1]}" r="${Number(i.spot[2]) || 60}" ${a}/>` : `<polygon points="${i.area.map((q) => q.join(",")).join(" ")}" ${a}/>`; };
-        const word = (i, l) => i.at ? this._mapWord(i.text || [i.name], i.at, l.on) + (/^(On|Off|100%)$/.test(l.sub) ? "" : `<text class="sm${l.gone ? " bad" : " up"}" x="${i.at[0]}" y="${i.at[1] + 9 + ((i.text || [1]).length + 1) * 15}">${esc(l.sub)}</text>`) : "";
+        const word = (i, l) => i.at && (l.gone || this._labels()) ? this._mapWord(i.text || [i.name], i.at, l.on) + (/^(On|Off|100%)$/.test(l.sub) ? "" : `<text class="sm${l.gone ? " bad" : " up"}" x="${i.at[0]}" y="${i.at[1] + 9 + ((i.text || [1]).length + 1) * 15}">${esc(l.sub)}</text>`) : "";
         const seen = at.map((i) => [i, this._lamp(i)]);
-        body = this._mapBody((map.words || []).map((x) => this._mapWord(x.text, x.at)).join("") + seen.sort((a, b) => (a[0].spot ? 1 : 0) - (b[0].spot ? 1 : 0)).map((x) => shape(...x)).join("") + seen.map((x) => word(...x)).join(""),
+        body = this._mapBody((this._labels() ? map.words || [] : []).map((x) => this._mapWord(x.text, x.at)).join("") + seen.sort((a, b) => (a[0].spot ? 1 : 0) - (b[0].spot ? 1 : 0)).map((x) => shape(...x)).join("") + seen.map((x) => word(...x)).join(""),
           all.filter((i) => !at.includes(i)).map((i) => { const l = this._lamp(i); return `<div class="${l.on ? "lit" : ""}" aria-pressed="${l.on}"${this._regAction(i.tap, i.hold)}><ha-icon icon="${esc(l.gone ? "mdi:power-plug-off-outline" : i.icon || "mdi:lightbulb")}"></ha-icon>${esc(i.name)}</div>`; }).join(""));
       } else if (this._config.wall.map && !(this._map && this._map.failed)) {
         body = `<div class="wait" role="status">Loading The House</div>`;
