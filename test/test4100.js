@@ -119,6 +119,21 @@ const NOW = "2026-12-20T10:00:00";
   await click('[data-alkmore="about"]');
   assert.ok(R.getElementById("alkabout") && /Home Assistant/.test(toasts[toasts.length - 1] || "") === false && /About/.test(toasts[toasts.length - 1]), "About answers with a toast");
 
+  // the Fish Room card's Ask box is on More (script.fish_assistant), and it works from there (More is drawn outside the card's page)
+  assert.ok(R.getElementById("asktext") && R.getElementById("alkmore").contains(R.getElementById("askbtn")), "More has the Ask box");
+  const asked = [], script0 = card._script;
+  card._script = async (svc, data) => { asked.push([svc, data && data.text]); return { reply: "Done.", done: ["Fed Planted Community"], failed: [] }; };
+  R.getElementById("asktext").value = "fed planted community";
+  await click("#askbtn", 120);
+  assert.deepStrictEqual(asked, [["fish_assistant", "fed planted community"]], "Send asks the Fish Room assistant");
+  assert.ok(/Fed Planted Community/.test(txt(R.getElementById("alkmore"))) && /Logged 1 thing/.test(toasts[toasts.length - 1]), "the answer shows on More, with a toast");
+  const ta = R.getElementById("asktext"); ta.value = "and the shrimp rack";
+  ta.dispatchEvent(new w.KeyboardEvent("keydown", { key: "Enter", bubbles: true })); await tick(120);
+  assert.strictEqual(asked.length, 2, "Enter sends too");
+  await click("#ansclose");
+  assert.ok(!/Fed Planted Community/.test(txt(R.getElementById("alkmore"))) && !s.answer, "✕ clears the answer");
+  card._script = script0;
+
   // ---- a save through the card's own path: Done on Today's Water Change ----
   await click("#alk_today");
   assert.ok(!R.getElementById("alkmore"), "More closed by Today");
