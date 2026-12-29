@@ -61,7 +61,9 @@
   // nothing stored may ever stop the app starting (D9 #3): if the model can't be built, it's built again without the
   // log entries it can't read, then with no log at all (Backup and Settings still open), and the records stay as stored
   const refresh = () => {
-    const o = { today: today(), settings: db.settings };
+    // (on the dashboard: Home Assistant's feeding schedule, sensor.reptile_feeding_schedule, handed in by the host)
+    let haDue = null; try { haDue = typeof W.__haFeedDue === "function" ? W.__haFeedDue() : null; } catch (e) { haDue = null; }
+    const o = { today: today(), settings: db.settings, haDue };
     try { model = M.build(db.lists, o); } catch (e) {
       try { model = M.build({ ...db.lists, log: (db.lists.log || []).filter((it) => M.readDate(M.P(it.description).date)) }, o); } catch (e2) { model = M.build({ ...db.lists, log: [] }, { today: today(), settings: {} }); }
     }
@@ -447,7 +449,7 @@
   function todayScreen() {
     const m = model;
     const rowBtns = (r) => {
-      if (r.kind === "feed") return `<button type="button" class="qb acc" data-act="quickfeed" data-id="${esc(r.a.id)}">Fed</button><button type="button" class="qb" data-act="log" data-id="${esc(r.a.id)}" data-kind="refuse">Refused</button>`;
+      if (r.kind === "feed") return `${W.__pulledButton && r.a.freezerItem && m.freezer.some((f) => f.id === r.a.freezerItem) ? (pulledFor(r.a) ? `<button type="button" class="qb qpull" disabled aria-label="${esc(r.a.name)}: Pulled">✓ Pulled</button>` : `<button type="button" class="qb qpull" data-act="pullnow" data-id="${esc(r.a.id)}" aria-label="${esc(r.a.name)}: Pulled From The Freezer">Pulled</button>`) : ""}<button type="button" class="qb acc" data-act="quickfeed" data-id="${esc(r.a.id)}">Fed</button><button type="button" class="qb" data-act="log" data-id="${esc(r.a.id)}" data-kind="refuse">Refused</button>`;
       if (r.kind === "care") return `<button type="button" class="qb acc" data-act="caredone" data-id="${esc(r.a.id)}" data-care="${esc(r.care.k)}">Done</button>`;
       if (r.kind === "freezer") return `<button type="button" class="qb" data-act="fzbuy" data-id="${esc(r.f.id)}">Bought</button>`;
       if (r.kind === "dose") return `<button type="button" class="qb acc" data-act="dosegiven" data-id="${esc(r.a.id)}">Dose Given</button>`;
@@ -470,7 +472,7 @@
     const kr = (r) => `<div class="trow k-row s-${r.state}"><button type="button" class="tt k-row-tap" ${r.a ? `data-act="animal" data-id="${esc(r.a.id)}"` : r.sup ? `data-act="more:supplies"` : `data-act="more:freezer"`}><span class="k-row-av" aria-hidden="true">${K.icon(TIC[r.kind] || "note", 22)}</span><span class="k-row-main"><span class="tn k-row-t">${esc(r.a ? r.a.name : r.sup ? "Supplies" : r.cult ? "Live Cultures" : "Freezer")}</span><span class="tx k-row-sub${r.state === "late" ? " late" : r.state === "due" || r.state === "warn" ? " warn" : ""}">${twoWay(r.text, todayShort(r))}${r.q ? ` · <span class="warn">🧤 Quarantine: Service Last</span>` : ""}</span></span></button><div class="tdo k-row-end">${rowBtns(r)}</div></div>`;
     const rows = K ? `<div class="k-group">${m.todayRows.map(kr).join("")}</div>` : m.todayRows.map((r) => `<div class="trow s-${r.state}"><button type="button" class="tt" ${r.a ? `data-act="animal" data-id="${esc(r.a.id)}"` : r.sup ? `data-act="more:supplies"` : `data-act="more:freezer"`}><div class="tn">${esc(r.a ? r.a.name : r.sup ? "Supplies" : r.cult ? "Live Cultures" : "Freezer")}</div><div class="tx">${twoWay(r.text, todayShort(r))}${r.q ? ` · <span class="warn">🧤 Quarantine: Service Last</span>` : ""}</div></button><div class="tdo">${rowBtns(r)}</div></div>`).join("");
     const up = K ? `<div class="k-group">${m.upcoming.map((a) => `<div class="trow k-row s-ok"><button type="button" class="tt k-row-tap" data-act="animal" data-id="${esc(a.id)}"><span class="k-row-av" aria-hidden="true">${emoji(a)}</span><span class="k-row-main"><span class="tn k-row-t">${esc(a.name)}</span><span class="tx k-row-sub">${esc(a.statusText)}</span></span></button></div>`).join("")}</div>` : m.upcoming.map((a) => `<div class="trow s-ok"><button type="button" class="tt" data-act="animal" data-id="${esc(a.id)}"><div class="tn">${esc(a.name)}</div><div class="tx">${esc(a.statusText)}</div></button></div>`).join("");
-    const fz = m.freezer.length ? `<button type="button" class="card" style="display:block;width:100%;text-align:left" data-act="more:freezer"><div class="small muted">Freezer</div><div class="chips">${m.freezer.map((f) => `<span class="chip ${f.empty ? "late" : f.low ? "warn" : ""}">${esc(f.count)} ${esc(f.name)}</span>`).join("")}</div></button>` : "";
+    const fz = m.freezer.length ? `<button type="button" class="card" style="display:block;width:100%;text-align:left" data-act="more:freezer"><div class="small muted">Freezer</div><div class="chips">${m.freezer.map((f) => `<span class="chip ${f.empty ? "late" : f.low ? "warn" : ""}">${esc(f.count)} ${esc(f.name)}${f.old ? " · Old" : ""}</span>`).join("")}</div>${buyLines(m)}</button>` : "";
     const pay = m.pay && m.pay.all.length ? `<div class="card"><div class="small muted">Payday Feeding</div><div><b>${esc(M.pretty(m.pay.next, m.today))}</b> · ${m.pay.animals.length ? esc(m.pay.animals.map((a) => a.name).join(", ")) : "Nothing Due That Day"}</div></div>` : "";
     // one short row, not a stack of wide buttons above the list: "✅ Done For All: Feeding (10) Misting (5)" (flow review, test2400)
     const bulk = (m.bulk || []).length ? `<div class="bulkbar" role="group" aria-label="Done For All Due"><span class="bulklbl" aria-hidden="true">✅ Done For All:</span>${m.bulk.map((g) => `<button type="button" class="qb" data-act="bulk" data-k="${esc(g.key)}" aria-label="${esc(g.label)}: Done For All ${g.rows.length}">${esc(g.label)} (${g.rows.length})</button>`).join("")}</div>` : "";
@@ -587,14 +589,35 @@
     try { W.__lastOpen = url; if (!W.__noDownload) W.open(url, "_system"); toast(`⭐ Opening ${x.name} ${ios ? "In" : "On"} ${where}…`); }
     catch (e) { toast(`⚠️ Couldn't Open ${where}: ${(e && e.message) || e}`); }
   }
+  // What To Buy (rmodel.js shoppingOf, the Reptile Room card's rules): the Shop Run (shop sizes low or running short within
+  // 3 weeks, each with Bought), Order Or Bridge (a mail-order size short before an order could arrive: order a bag, or
+  // bridge with single feeders from the shop) and Order Soon. Today shows them in a line each; the Freezer screen in full.
+  const byVendor = (l) => { const g = new Map(); l.forEach((x) => { const v = String(x.f.vendor || "").trim(); if (!g.has(v)) g.set(v, []); g.get(v).push(x); }); return [...g]; };
+  function buyLines(m) {
+    const b = m.shopping; if (!b) return "";
+    const line = (icon, t, l) => byVendor(l).map(([v, xs]) => `<div class="small buyline"><b>${icon} ${t}${v ? ` · ${esc(v)}` : ""}:</b> ${esc(xs.map((x) => M.fzQty(x.f, x.qty)).join(", "))}</div>`).join("");
+    return (b.shop.length ? line("🏪", "Shop Run", b.shop) : "") + (b.bridge.length ? line("📦", "Order Or Bridge", b.bridge) : "");
+  }
+  function buyHtml() {
+    const b = model.shopping; if (!b || !(b.shop.length + b.bridge.length + b.soon.length)) return "";
+    const left = (f) => `${f.count} Left${f.weeks != null ? ` (About ${Math.max(0, Math.floor(f.weeks))} ${Math.floor(f.weeks) === 1 ? "Week" : "Weeks"})` : ""}`;
+    const bagTxt = (x) => (x.bag ? `Order A Bag Of ${x.bag}` : "Place An Order");
+    const row = (x, what, sub, qty) => `<div class="frow buyrow"><div class="fn"><b>${esc(what)}</b><span class="muted small">${esc(sub)}</span></div><button type="button" class="qb acc" data-act="fzbuy" data-id="${esc(x.f.id)}" data-qty="${esc(qty)}" aria-label="Bought: ${esc(x.f.name)}">Bought</button></div>`;
+    // (no emoji on a card's heading: the kit's headings have none)
+    const card = (t, l, r) => byVendor(l).map(([v, xs]) => `<div class="card buycard"><div class="sbt">${t}${v ? ` · ${esc(v)}` : ""}</div>${xs.map(r).join("")}</div>`).join("");
+    return `<div class="sect" role="heading" aria-level="2">What To Buy</div>`
+      + card("Shop Run", b.shop, (x) => row(x, M.fzQty(x.f, x.qty), `${left(x.f)} · Enough For The Next 3 Weeks`, x.qty))
+      + card("Order Or Bridge", b.bridge, (x) => row(x, M.fzQty(x.f, x.qty), `${left(x.f)} · Short Before An Order Could Arrive: ${bagTxt(x)}, Or Bridge With ${x.qty} From The Shop`, x.bag || x.qty))
+      + card("Order Soon", b.soon, (x) => row(x, x.bag ? `${x.f.name}: Bag Of ${x.bag}` : M.fzQty(x.f, x.qty), `${left(x.f)} · ${bagTxt(x)} Within 2 Weeks`, x.bag || x.qty));
+  }
   function freezerScreen() {
     // sizes hidden with "No Longer Used": listed at the bottom, each with Use Again
     const hid = model.allFreezer.filter((f) => f.unused);
     const hidden = hid.length ? `<div class="sect" role="heading" aria-level="2">Hidden Sizes</div>${hid.map((f) => `<div class="trow"><div class="tt"><div class="tn">${esc(f.name)}</div><div class="tx">No Longer Used</div></div><div class="tdo"><button type="button" class="qb" data-act="fzunhide" data-id="${esc(f.id)}">Use Again</button></div></div>`).join("")}` : "";
-    const rows = model.freezer.map((f) => `<div class="card"><div class="frow"><div class="fc ${f.empty ? "late" : f.low ? "warn" : ""}">${esc(f.count)}</div><div class="fn"><b>${esc(f.name)}</b><span class="muted small">${f.weeks != null ? `About ${Math.max(0, Math.floor(f.weeks))} ${Math.floor(f.weeks) === 1 ? "Week" : "Weeks"} Left` : "No Animal Eats These Yet"}${f.eaters.length ? ` · ${esc(f.eaters.map((a) => a.name).join(", "))}` : ""}${f.unitCost ? ` · ${M.money(f.unitCost)} Each` : ""}${f.grams ? ` · ${esc(M.fmtWeight(f.grams))} Each` : ""}</span>${f.lastBuy ? `<span class="muted small">Last Restock ${esc(M.pretty(f.lastBuy, model.today))}: ${f.lastBuyQty}${f.lastBuyPrice != null ? ` For ${M.money(f.lastBuyPrice)}` : ""}</span>` : ""}</div></div><div class="chips" style="margin-top:10px"><button type="button" class="qb acc" data-act="fzbuy" data-id="${esc(f.id)}">Bought</button><button type="button" class="qb" data-act="fzcount" data-id="${esc(f.id)}">Recount</button><button type="button" class="qb" data-act="fzedit" data-id="${esc(f.id)}">Edit</button></div></div>`).join("");
+    const rows = model.freezer.map((f) => `<div class="card"><div class="frow"><div class="fc ${f.empty ? "late" : f.low ? "warn" : ""}">${esc(f.count)}</div><div class="fn"><b>${esc(f.name)}${f.old ? ` <span class="chip warn oldchip" title="Bought ${esc(M.pretty(f.oldest, model.today))}">Old</span>` : ""}</b>${f.source === "order" || f.source === "shop" || f.vendor ? `<span class="muted small">${f.source === "order" ? "📦 Mail Order" : "🏪 Shop"}${f.vendor ? ` · ${esc(f.vendor)}` : ""}${f.source === "order" && M.num(f.bag) > 0 ? ` · Bags Of ${esc(M.num(f.bag))}` : ""}</span>` : ""}${f.old ? `<span class="muted small warn">Oldest In The Freezer Bought ${esc(M.pretty(f.oldest, model.today))} (${f.oldDays} Days Ago): Use These First</span>` : ""}<span class="muted small">${f.weeks != null ? `About ${Math.max(0, Math.floor(f.weeks))} ${Math.floor(f.weeks) === 1 ? "Week" : "Weeks"} Left` : "No Animal Eats These Yet"}${f.eaters.length ? ` · ${esc(f.eaters.map((a) => a.name).join(", "))}` : ""}${f.unitCost ? ` · ${M.money(f.unitCost)} Each` : ""}${f.grams ? ` · ${esc(M.fmtWeight(f.grams))} Each` : ""}</span>${f.lastBuy ? `<span class="muted small">Last Restock ${esc(M.pretty(f.lastBuy, model.today))}: ${f.lastBuyQty}${f.lastBuyPrice != null ? ` For ${M.money(f.lastBuyPrice)}` : ""}</span>` : ""}</div></div><div class="chips" style="margin-top:10px"><button type="button" class="qb acc" data-act="fzbuy" data-id="${esc(f.id)}">Bought</button><button type="button" class="qb" data-act="fzcount" data-id="${esc(f.id)}">Recount</button><button type="button" class="qb" data-act="fzedit" data-id="${esc(f.id)}">Edit</button></div></div>`).join("");
     // Freezer & Feeders: the frozen sizes, then the live cultures (rfeeders.js), then restocks and pulls
     const cult = FD ? FD.sectionHtml() : "", hasCult = FD && FD.moreSub();
-    return appbar(FD ? "Freezer & Feeders" : "Freezer", `<button type="button" class="tbtn" data-act="fzadd">➕ Size</button>${hasCult ? `<button type="button" class="tbtn" data-act="cfadd">➕ Culture</button>` : ""}`, true) + `<main>${rows ? (FD ? `<div class="sect" role="heading" aria-level="2">Frozen</div>` : "") + rows : hidden ? "" : hasCult ? `<div class="card"><p class="muted small" style="margin:0 0 8px">Add the frozen feeders you keep (Small Mice, Weaned Rats…) to count them and get a warning before you run out.</p><button type="button" class="k-btn sec btn wide" data-act="fzadd">➕ Add A Feeder Size</button></div>` : `<div class="empty"><div class="ei">🧊</div><h2>No Feeder Sizes Yet</h2><p>Add the frozen feeders you keep (Small Mice, Weaned Rats…) to count them and get a warning before you run out.</p><button type="button" class="k-btn pri btn acc" data-act="fzadd">➕ Add A Feeder Size</button></div>`}${hidden}${cult}${rows ? `<div class="sect" role="heading" aria-level="2">Restocks And Pulls</div>${logRows(model.logs.filter((l) => l.d.type === "freezer").slice().reverse().slice(0, 40), { empty: "Nothing Logged Yet" })}` : ""}</main>`;
+    return appbar(FD ? "Freezer & Feeders" : "Freezer", `<button type="button" class="tbtn" data-act="fzadd">➕ Size</button>${hasCult ? `<button type="button" class="tbtn" data-act="cfadd">➕ Culture</button>` : ""}`, true) + `<main>${buyHtml()}${rows ? (FD ? `<div class="sect" role="heading" aria-level="2">Frozen</div>` : "") + rows : hidden ? "" : hasCult ? `<div class="card"><p class="muted small" style="margin:0 0 8px">Add the frozen feeders you keep (Small Mice, Weaned Rats…) to count them and get a warning before you run out.</p><button type="button" class="k-btn sec btn wide" data-act="fzadd">➕ Add A Feeder Size</button></div>` : `<div class="empty"><div class="ei">🧊</div><h2>No Feeder Sizes Yet</h2><p>Add the frozen feeders you keep (Small Mice, Weaned Rats…) to count them and get a warning before you run out.</p><button type="button" class="k-btn pri btn acc" data-act="fzadd">➕ Add A Feeder Size</button></div>`}${hidden}${cult}${rows ? `<div class="sect" role="heading" aria-level="2">Restocks And Pulls</div>${logRows(model.logs.filter((l) => l.d.type === "freezer").slice().reverse().slice(0, 40), { empty: "Nothing Logged Yet" })}` : ""}</main>`;
   }
   function suppliesScreen() {
     const lv = [["ok", "Plenty"], ["low", "Low"], ["out", "Out"]];
@@ -1399,7 +1422,7 @@
         const dustRow = !FD ? `<label class="check"><input type="checkbox" id="f_dust"> Dusted (Calcium / Vitamins)</label>` : `<label>Dusting</label><div class="pick" role="group" aria-label="Dusting">${FD.DUST.map(([v, t]) => `<button type="button" data-act="pickdust" data-v="${v}" aria-pressed="${v === dust}">${esc(t)}</button>`).join("")}</div>`;
         extra = `<label for="f_prey">Food <span class="opt">(Optional)</span></label><div class="pick" role="group" aria-label="Pick A Food">${picks.map((n) => `<button type="button" data-act="pickprey" data-v="${esc(n)}" aria-pressed="${fold(lastPrey) === fold(n)}">${esc(n)}</button>`).join("")}</div><input id="f_prey" value="${esc(lastPrey)}" autocomplete="off" maxlength="80" aria-label="Food" placeholder="Or type what you fed">${k === "feed" ? `<div class="row2"><label>How Many <span class="opt">(Optional)</span><input id="f_cnt" inputmode="numeric"></label><div></div></div>${dustRow}` : ""}`;
       }
-      else if (k === "feed" || k === "refuse") extra = `${model.freezer.length ? `<label>Feeder<select id="f_fz">${fzSel(a && a.freezerItem)}</select></label>` : ""}<div class="row2"><label>Prey <span class="opt">(Optional)</span><input id="f_prey" value="${esc(a ? a.prey : "")}" autocomplete="off" maxlength="80"></label><label>Prey Weight (g) <span class="opt">(Optional)</span><input id="f_preyg" inputmode="decimal" value="${esc((() => { const f = a && model.freezer.find((x) => x.id === a.freezerItem); return f && f.grams ? M.fmtG(f.grams) : ""; })())}"></label></div>${model.freezer.length ? `<label class="check"><input type="checkbox" id="f_pull" ${a && a.freezerItem ? "checked" : ""}> Take One Out Of The Freezer Count</label>` : ""}`;
+      else if (k === "feed" || k === "refuse") extra = `${model.freezer.length ? `<label>Feeder<select id="f_fz">${fzSel(a && a.freezerItem)}</select></label>` : ""}<div class="row2"><label>Prey <span class="opt">(Optional)</span><input id="f_prey" value="${esc(a ? a.prey : "")}" autocomplete="off" maxlength="80"></label><label>Prey Weight (g) <span class="opt">(Optional)</span><input id="f_preyg" inputmode="decimal" value="${esc((() => { const f = a && model.freezer.find((x) => x.id === a.freezerItem); return f && f.grams ? M.fmtG(f.grams) : ""; })())}"></label></div>${model.freezer.length ? `<label class="check"><input type="checkbox" id="f_pull" ${a && a.freezerItem && !pulledFor(a) ? "checked" : ""}> Take One Out Of The Freezer Count</label>${a && a.freezerItem && pulledFor(a) ? `<div class="hint">One Was Already Pulled For This Feed</div>` : ""}` : ""}`;
       if (k === "reading") { const rr = (key) => a && M.rangeOf(a.tgt, key); const night = s.night != null ? s.night : new Date(now()).getHours() >= 19 || new Date(now()).getHours() < 7; const hum = `<label>Humidity (%) <span class="opt">(Optional)</span><input id="f_rh" inputmode="decimal"></label>`, tmp = `<label>Temp (°F) <span class="opt">(Optional)</span><input id="f_tf" inputmode="decimal"></label>`; extra = `<label>Taken</label><div class="pick" role="group">${[["0", "Day"], ["1", "Night"]].map(([v, t]) => `<button type="button" data-act="pickn" data-v="${v}" aria-pressed="${(v === "1") === night}">${t}</button>`).join("")}</div><div class="row2">${a && a.group === "amphibian" ? hum + tmp : tmp + hum}</div>${a && a.targets.length ? `<div class="hint">Targets: ${esc(a.targets.map((t) => `${t.label} ${fmtRange(t)}`).join(" · "))}</div>` : `<div class="hint">Set targets in Edit to get a warning when a reading is off.</div>`}`; }
       if (k === "weight") extra = `<label>Weight (g)<input id="f_g" inputmode="decimal" autofocus aria-describedby="f_oz"></label><div class="hint" id="f_oz">${a && a.lastW ? `Last: ${esc(M.fmtWeight(a.lastW.g))}` : ""}</div><label>Length (in) <span class="opt">(Optional)</span><input id="f_len" inputmode="decimal"></label>`;
       if (k === "shed") extra = `<label>Shed</label><div class="pick" role="group">${M.QPICK.map((q) => [q, M.QUALITY[q]]).map(([q, t], i) => `<button type="button" data-act="pickq" data-v="${q}" aria-pressed="${i === 0}">${t}</button>`).join("")}</div>`;
@@ -1425,11 +1448,11 @@
     if (s.kind === "photosrc") return sh("Add A Photo") + `<button type="button" class="k-btn sec btn wide" data-act="phcam" autofocus>📷 Take Photo</button><button type="button" class="k-btn sec btn wide" data-act="phlib">🖼️ Choose From Photos</button><div class="acts"><button type="button" class="k-btn sec btn" data-act="close">Cancel</button></div>`;
     if (s.kind === "fzitem") {
       const f = s.id ? model.allFreezer.find((x) => x.id === s.id) : null;
-      return sh(f ? `Edit ${f.name}` : "Add A Feeder Size") + `<label>Name<input id="z_name" value="${esc(f ? f.name : "")}" autocomplete="off" maxlength="60" placeholder="Small Rats" ${f ? "" : "autofocus"}></label><div class="row2"><label>Warn At <span class="opt">(Optional)</span><input id="z_low" inputmode="numeric" value="${esc(f && f.low != null ? f.low : "")}"></label>${f ? "<div></div>" : `<label>How Many Now <span class="opt">(Optional)</span><input id="z_qty" inputmode="numeric"></label>`}</div><div class="row2"><label>Each Weighs (g) <span class="opt">(Optional)</span><input id="z_grams" inputmode="decimal" value="${esc(f && f.grams ? f.grams : "")}"></label><div></div></div><div class="hint">A warning shows when the count reaches this, or when less than two weeks are left.</div>${f ? `<label class="check"><input type="checkbox" id="z_unused" ${f.unused ? "checked" : ""}> No Longer Used (Hide It)</label>` : ""}` + acts(f ? "Save Changes" : "Add Size");
+      return sh(f ? `Edit ${f.name}` : "Add A Feeder Size") + `<label>Name<input id="z_name" value="${esc(f ? f.name : "")}" autocomplete="off" maxlength="60" placeholder="Small Rats" ${f ? "" : "autofocus"}></label><div class="row2"><label>Warn At <span class="opt">(Optional)</span><input id="z_low" inputmode="numeric" value="${esc(f && f.low != null ? f.low : "")}"></label>${f ? "<div></div>" : `<label>How Many Now <span class="opt">(Optional)</span><input id="z_qty" inputmode="numeric"></label>`}</div><div class="row2"><label>Each Weighs (g) <span class="opt">(Optional)</span><input id="z_grams" inputmode="decimal" value="${esc(f && f.grams ? f.grams : "")}"></label><div></div></div><div class="hint">A warning shows when the count reaches this, or when less than two weeks are left (five for mail order).</div><div class="row2"><label>Bought From <span class="opt">(Optional)</span><select id="z_src">${[["", "Not Set"], ["shop", "🏪 A Shop"], ["order", "📦 Mail Order"]].concat(f && f.source && !["shop", "order"].includes(f.source) ? [[f.source, `${f.source} (As Saved)`]] : []).map(([v, t]) => `<option value="${esc(v)}" ${(f && f.source ? f.source : "") === v ? "selected" : ""}>${esc(t)}</option>`).join("")}</select></label><label>Shop Or Seller <span class="opt">(Optional)</span><input id="z_vendor" value="${esc(f && f.vendor ? f.vendor : "")}" autocomplete="off" maxlength="60"></label></div><div class="row2"><label>Bag Size <span class="opt">(Mail Order)</span><input id="z_bag" inputmode="numeric" value="${esc(f && f.bag != null && f.bag !== "" ? f.bag : "")}"></label><div></div></div><div class="hint">What To Buy on the Freezer screen lists shop sizes for a Shop Run, and mail-order sizes to order (or bridge from the shop) before they run out.</div>${f ? `<label class="check"><input type="checkbox" id="z_unused" ${f.unused ? "checked" : ""}> No Longer Used (Hide It)</label>` : ""}` + acts(f ? "Save Changes" : "Add Size");
     }
     if (s.kind === "fzbuy" || s.kind === "fzcount") {
       const f = model.freezer.find((x) => x.id === s.id); if (!f) return sh("Freezer") + `<p class="muted">This size is gone.</p>`;
-      return sh(s.kind === "fzbuy" ? `Bought ${f.name}` : `Recount ${f.name}`) + `<div class="row2"><label>${s.kind === "fzbuy" ? "How Many" : "How Many Are In The Freezer"}<input id="z_qty" inputmode="numeric" autofocus></label>${s.kind === "fzbuy" ? `<label>Total Paid $ <span class="opt">(Optional)</span><input id="z_price" inputmode="decimal"></label>` : "<div></div>"}</div><div class="hint">Now: ${esc(f.count)}</div><div class="row2"><label>Date<input id="z_date" type="date" value="${today()}" max="${today()}"></label><div></div></div>` + acts("Save");
+      return sh(s.kind === "fzbuy" ? `Bought ${f.name}` : `Recount ${f.name}`) + `<div class="row2"><label>${s.kind === "fzbuy" ? "How Many" : "How Many Are In The Freezer"}<input id="z_qty" inputmode="numeric" autofocus${s.kind === "fzbuy" && s.qty > 0 ? ` value="${esc(s.qty)}"` : ""}></label>${s.kind === "fzbuy" ? `<label>Total Paid $ <span class="opt">(Optional)</span><input id="z_price" inputmode="decimal"></label>` : "<div></div>"}</div><div class="hint">Now: ${esc(f.count)}</div><div class="row2"><label>Date<input id="z_date" type="date" value="${today()}" max="${today()}"></label><div></div></div>` + acts("Save");
     }
     // why the Pro sheet opened (D5): at the free limit, the count and what to do about it
     const proWhy = (s) => { const n = model.active.filter((a) => !a.sample).length; return s.why && !Gate.isPro() && n >= Gate.limit ? `<p class="warn" id="prowhy">You have ${n} active animals, and ${esc(CFG.appName)} Free keeps ${Gate.limit}. Archive one to ${s.why === "back" ? "bring this one back" : s.why === "hatch" ? "make room for hatchlings" : "add another"}, or get ${esc(CFG.proName)} for no limit.</p>` : ""; };
@@ -1903,17 +1926,22 @@
       const low = numIn("z_low", "Warn At", { min: 0, max: 100000, int: true }); if (low.err) return sheetErr(low.err, "z_low");
       const qty = f ? { v: null } : numIn("z_qty", "How Many", { min: 0, max: 100000, int: true }); if (qty.err) return sheetErr(qty.err, "z_qty");
       const zg = numIn("z_grams", "Each Weighs", { min: 0.01, max: 100000 }); if (zg.err) return sheetErr(zg.err, "z_grams");
+      const bag = numIn("z_bag", "Bag Size", { min: 1, max: 100000, int: true }); if (bag.err) return sheetErr(bag.err, "z_bag");
+      const src = $("z_src") ? $("z_src").value : "", vendor = $("z_vendor") ? val("z_vendor").replace(/\s+/g, " ").trim().slice(0, 60) : "";
+      // (Bought From, Shop Or Seller and Bag Size: a box left empty leaves no field)
+      const buyF = { source: src || undefined, vendor: vendor || undefined, bag: bag.v == null ? undefined : bag.v };
       return run(() => {
         if (f) {
           const it = db.lists.freezer.find((x) => x.uid === f.uid); const d = M.P(it.description);
-          const ch = { name, low: low.v, grams: zg.v, unused: !!($("z_unused") && $("z_unused").checked) };
-          [["name", "z_name"], ["low", "z_low"], ["grams", "z_grams"], ["unused", "z_unused"]].forEach(([k, id]) => { if (same(id)) delete ch[k]; });
+          const ch = { name, low: low.v, grams: zg.v, unused: !!($("z_unused") && $("z_unused").checked), ...buyF };
+          [["name", "z_name"], ["low", "z_low"], ["grams", "z_grams"], ["unused", "z_unused"], ["source", "z_src"], ["vendor", "z_vendor"], ["bag", "z_bag"]].forEach(([k, id]) => { if (same(id)) delete ch[k]; });
+          ["source", "vendor", "bag"].forEach((k) => { if (k in ch && ch[k] === undefined) { delete ch[k]; delete d[k]; } });
           Object.assign(d, ch, { updated: now(), v: 1 }); it.description = JSON.stringify(d); if (ch.name) it.summary = name;
           return { msg: `Saved ${name}` };
         }
         let id = name.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "") || "feeder";
         if (db.lists.freezer.some((x) => M.P(x.description).id === id)) id += "_" + Math.floor(now() / 1000);
-        db.lists.freezer.push({ uid: S.newUid(), summary: name, status: "needs_action", description: JSON.stringify({ id, name, low: low.v, grams: zg.v, updated: now(), v: 1 }) });
+        db.lists.freezer.push({ uid: S.newUid(), summary: name, status: "needs_action", description: JSON.stringify({ id, name, low: low.v, grams: zg.v, ...buyF, updated: now(), v: 1 }) });
         if (qty.v != null) { const r = logEntry({ type: "freezer", item: id, kind: "count", qty: qty.v, date: today() }); if (!r.ok) return { error: r.error }; }
         return { msg: `Added ${name}` };
       });
@@ -2249,6 +2277,21 @@
 
   // ---------- actions ----------
   const animalById = (id) => model.byId[id];
+  // a feeder already pulled (thawing) for this animal's coming feed: a pull logged after its last feed or refusal, in the
+  // last 2 days (as the Reptile Room card's Feeding List counts it); its Fed doesn't take another out of the freezer
+  function pulledFor(a) {
+    if (!a || !model) return false;
+    const from = M.addDays(model.today, -2);
+    return model.logs.some((l) => l.d.type === "freezer" && l.d.kind === "pull" && (l.d.date || "") >= from && M.pullAhead(l, a));
+  }
+  // 🧊 Pulled (the Feeding List's button on the Reptile Room card): one feeder out of the freezer to thaw, logged as a pull
+  function pullNow(id) {
+    const a = animalById(id), fz = a && a.freezerItem && model.freezer.find((f) => f.id === a.freezerItem); if (!a) return;
+    if (!fz) { toast("⚠️ No Freezer Size Set For This Animal: Edit It To Pick One"); return; }
+    if (pulledFor(a)) { toast(`Already Pulled For ${a.name}`); return; }
+    if (fz.count <= 0) { toast(`⚠️ The Freezer Shows No ${fz.name} Left: Recount Or Log A Purchase`); return; }
+    run(() => { const r = logEntry({ type: "freezer", item: fz.id, kind: "pull", qty: 1, animal: a.name, date: today() }); return r.ok ? { msg: `Pulled 1 ${fz.name} For ${a.name} (${fz.count - 1} Left)` } : { error: r.error }; });
+  }
   function quickFeed(id) {
     const a = animalById(id); if (!a) return;
     run(() => feedNow(a));
@@ -2264,10 +2307,11 @@
     if (dk && dk !== "plain") x.extra = { dust: dk, dusted: true };
     const r = logEntry(x); if (!r.ok) return { error: r.error };
     // the freezer never goes below 0: with none counted, the feed is logged and the count is left for a Recount
-    const pull = fz && fz.count > 0;
+    // (a feeder already pulled for this feed isn't taken again)
+    const had = fz && pulledFor(a), pull = fz && fz.count > 0 && !had;
     if (pull) { const r2 = logEntry({ type: "freezer", item: fz.id, kind: "pull", qty: 1, animal: a.name, date: today() }); if (!r2.ok) return { error: r2.error }; }
     if (left && fz) left[fz.id] = Math.max(0, fz.count - (pull ? 1 : 0));
-    return { id: r.id, msg: `Logged: ${a.name} Fed${x.extra ? ` · ${FD.dustName(x.extra.dust)}` : ""}${pull ? ` · ${fz.name} Taken From The Freezer (${fz.count - 1} Left)` : fz ? ` · The Freezer Shows No ${fz.name} Left: Recount Or Log A Purchase` : ""}` };
+    return { id: r.id, msg: `Logged: ${a.name} Fed${x.extra ? ` · ${FD.dustName(x.extra.dust)}` : ""}${pull ? ` · ${fz.name} Taken From The Freezer (${fz.count - 1} Left)` : had ? ` · ${fz.name} Already Pulled` : fz ? ` · The Freezer Shows No ${fz.name} Left: Recount Or Log A Purchase` : ""}` };
   }
   function careDone(id, k) {
     const a = animalById(id), c = a && M.careOf(a).find((r) => r[0] === k); if (!a || !c) return;
@@ -2628,7 +2672,7 @@
     if (real && Date.now() - closedAt < 450 && !el.closest(".sheet")) return;
     // one-tap actions ignore a repeat within 1.5 s (a double tap logs once)
     if (act === "arrstep" && real && Date.now() - arrAt < 600) return;
-    if (["quickfeed", "caredone", "dosegiven", "gearrep", "suplevel", "qend", "arrstep", "arrstart", "arrdismiss", "bulbchg"].includes(act) && real) { const key = act + ":" + id + ":" + (el.dataset.care || el.dataset.g || el.dataset.b || el.dataset.v || el.dataset.k || ""); if (lastQuick.k === key && Date.now() - lastQuick.t < 1500) return; lastQuick = { k: key, t: Date.now() }; }
+    if (["quickfeed", "pullnow", "caredone", "dosegiven", "gearrep", "suplevel", "qend", "arrstep", "arrstart", "arrdismiss", "bulbchg"].includes(act) && real) { const key = act + ":" + id + ":" + (el.dataset.care || el.dataset.g || el.dataset.b || el.dataset.v || el.dataset.k || ""); if (lastQuick.k === key && Date.now() - lastQuick.t < 1500) return; lastQuick = { k: key, t: Date.now() }; }
     // tap-twice actions: the first tap arms, a tap elsewhere disarms
     if (act === "delsup") {
       if (ui.open !== "delsup:" + id) { ui.open = "delsup:" + id; el.classList.remove("danger"); el.classList.add("arm"); el.textContent = "Tap Again To Remove"; return; }
@@ -2687,6 +2731,7 @@
       case "editanimal": openSheet("animal", { id }); break;
       case "log": { const k = el.dataset.kind; if (BR && BR.openFor(k, id || ui.animal || "")) break; openSheet("log", { id: id || (ui.animal || ""), type: k && k !== "more" ? k : "feed" }); break; }
       case "quickfeed": quickFeed(id); break;
+      case "pullnow": pullNow(id); break;
       case "bulk": openSheet("bulk", { key: el.dataset.k }); break;
       case "awayoff": setAway("off", model.away && model.away.key, "I'm Back: Due Dates Count As Usual"); break;
       case "awayon": setAway("off", "", model.away ? `I'm Away Until ${M.pretty(model.away.last, model.today)}: Nothing Shows As Late` : "I'm Away"); break;
@@ -2722,7 +2767,7 @@
       case "fzadd": openSheet("fzitem"); break;
       case "fzedit": openSheet("fzitem", { id }); break;
       case "fzunhide": { const f = model.allFreezer.find((x) => x.id === id); if (f) run(() => { const it = db.lists.freezer.find((x) => x.uid === f.uid); const d = M.P(it.description); d.unused = false; d.updated = now(); d.v = (+d.v || 1) + 1; it.description = JSON.stringify(d); return { msg: `${f.name} Is Back In The Freezer List` }; }, { close: false }); break; }
-      case "fzbuy": openSheet("fzbuy", { id }); break;
+      case "fzbuy": openSheet("fzbuy", { id, qty: /^\d{1,6}$/.test(el.dataset.qty || "") ? +el.dataset.qty : null }); break;
       case "fzcount": openSheet("fzcount", { id }); break;
       case "setfd": run(() => { db.settings.feedDay = +el.dataset.v; return { msg: `Feeding Day: ${+el.dataset.v < 0 ? "Any Day" : M.WEEKDAYS[+el.dataset.v]}` }; }, { close: false }); break;
       case "mdday": case "mdmode": {

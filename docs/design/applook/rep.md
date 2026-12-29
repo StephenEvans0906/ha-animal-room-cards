@@ -57,6 +57,33 @@ opens) and, as a fallback, `styles.css` come from there, so they are always from
   like that; deleting one animal with its history stays well under it). A list Home Assistant didn't answer for is
   never written. Deletion records keep the card's shape (`{id, list, deleted, summary, v: 1}`).
 
+## What the classic page did, done here too (Reptiles switch-over, test4600)
+
+- **One-animal links**: `/reptile-room/animals?animal=<key>` (Home Assistant's notifications) opens that animal's page,
+  matched as the card matches it: the card's alias list (`R_LINK_ALIASES`, kept the same: test4600), the id, the
+  record's own `key`, the name (or the name the dashboard shows it by) made into a key; kept animals first, then archived.
+  The parameter is then taken off. `location-changed` / `popstate` while the view is open open the next link. A link that
+  matches nothing says "⚠️ No Animal Matches That Link".
+- **Ask box** (script.reptile_assistant, as the card's `_askHtml` / `_ask`) on More above its foot line: the answer, ✅ what
+  was logged and ⚠️ what wasn't, a toast for every outcome, the conversation carried on; after an answer the lists are read
+  again (the assistant writes to them). Hidden with `ask: false` or when Home Assistant has no script.reptile_assistant.
+- **Home Assistant's feeding schedule**: the host hands `sensor.reptile_feeding_schedule` (script.reptile_feeding_due) to
+  Corkbark's model (rmodel.js `opts.haDue`); its due date wins only while it was made today and has seen the animal's
+  latest feed or refusal (its `last` is that entry's "date type"), exactly the card's rule. A changed sensor redraws.
+  Without the sensor, Corkbark's own sums (Feeding Day Saturday) give the same dates as the Saturday rules ("after a
+  meal, the first Saturday at least interval − 3 days later; after a refusal, the first Saturday at least 4 days later;
+  blue pauses until the shed, then the first Saturday after it"): checked on a copy of the real lists for 70 days of feeds,
+  refusals and sheds, 0 differences (not committed: private data).
+- **🧊 Pulled** on Today's feed rows (the Feeding List's button; dashboard only, `__pulledButton`): logs a freezer pull
+  (qty 1) for that animal; the row then says ✓ Pulled. A Fed after it (quick Fed, Done For All, the feed sheet's Take One
+  Out) doesn't take a second one out.
+- **What To Buy** (the card's Order Or Bridge banner and the old Shop Run, in Corkbark itself, so phones have it too; see
+  AGENTS.md "Corkbark freezer buying"): on the Freezer screen, and in a line on Today's Freezer card.
+
+Note: Corkbark's Fed (quick Fed, the feed sheet with Take One Out checked) takes a feeder out of the freezer, as on the
+phone; the classic card's Fed never did (only Pulled deducts). On the dashboard, tap Pulled when thawing, or uncheck Take
+One Out in the feed sheet, for a feed from store-bought feeders.
+
 ## Tabs and screens (all from Home Assistant's lists)
 
 Animals · Today · Log · Money · More, exactly as the app: animal pages (Overview, Growth, History, Details), every log
@@ -86,10 +113,10 @@ Screens: `rep/dash-*.png` (412×915 at 1×, plus `dash-wide-01-animals.png` at 1
 
 - **Settings live in this browser** (localStorage `corkbark-dashboard/settings`), as they live on each phone: Feeding
   Day (default **Saturday**, matching the card), payday, maintenance days, refusal days. They are not in Home Assistant.
-- **Due dates are Corkbark's own** (rmodel.js with that Feeding Day). The card prefers `sensor.reptile_feeding_schedule`
-  (script.reptile_feeding_due) when it is current; the two can differ on edge cases (payday feeding, a moved feed day).
+- **Due dates**: Home Assistant's schedule when current (above), else Corkbark's own with this browser's Feeding Day
+  (default Saturday). Changing Feeding Day or Maintenance Days in Settings here moves Corkbark's own dates in this browser
+  only (the sensor still wins while current).
 - **todo.reptile_briefing page settings** (section order / hiding / labels) don't apply: the app has its own layout.
-- The card's **Ask box** (script.reptile_assistant) isn't in the app's screens.
 - Phone **Back** button leaves the dashboard view (the app's own ← buttons and Escape work).
 - Downloads (Pet Sitter PDF, labels PDF, share pictures, Hand Over Records) use a normal browser download; not checked
   inside the Home Assistant companion app.
