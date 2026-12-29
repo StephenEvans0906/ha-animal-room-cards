@@ -1427,7 +1427,8 @@
         let kept = false;
         if (retry.length && P.SiphonWidget.putBack) { try { await P.SiphonWidget.putBack({ queue: JSON.stringify(retry) }); kept = true; } catch (e) {} }
         const siri = q.every((it) => it && it.from === "siri"); // (a Siphon Pro "Mark Done" said to Siri on iPhone)
-        const okMsg = !done.length ? "" : siri ? `✅ Logged From Siri: ${done.join(" · ")}` : `✅ Logged From Widget: ${done.join(" · ")}`;
+        const rem = q.every((it) => it && it.from === "reminder"); // (Log It on a phone reminder: test4520)
+        const okMsg = !done.length ? "" : siri ? `✅ Logged From Siri: ${done.join(" · ")}` : rem ? `✅ Logged From Reminder: ${done.join(" · ")}` : `✅ Logged From Widget: ${done.join(" · ")}`;
         if (bad.length) {
           toast({ message: `${okMsg ? `${okMsg} · ` : ""}⚠️ Not Logged: ${bad.join(" · ")}${kept ? " · Still Waiting On The Widget: Siphon Tries Again Next Time It Opens" : ""}` });
           if (ids.length && card._toastUndo) setTimeout(() => card._toastUndo(okMsg, "todo.fish_log", ids), 6000); // Undo for the ones that did log
@@ -1549,6 +1550,9 @@
       // (one timer, restarted by each tap: a later tap's "Tap To Undo" is never taken from under it)
       let remTakeTimer = null;
       if (RN.addListener) { try { RN.addListener("reminderQueued", (ev) => { clearTimeout(remTakeTimer); remTakeTimer = setTimeout(() => { try { widgetTake(); } catch (e) {} }, ((ev && +ev.undoMs) || 6000) + 1000); }); } catch (e) {} }
+    } else if (LN.addListener) {
+      // an older shell without SiphonReminders: its one daily summary (several tanks, no buttons) opens Today when tapped
+      try { LN.addListener("localNotificationActionPerformed", (ev) => { const id = +(ev && ev.notification && ev.notification.id); if (id >= 7000 && id < 7014 && APPL) navGo("today"); }); } catch (e) {}
     }
     setTimeout(() => remApply(false), 2500); // app start: once the card has its data
   }
