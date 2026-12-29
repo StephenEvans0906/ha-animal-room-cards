@@ -89,3 +89,9 @@ ids yet, so on an iPhone each app's row for the other stays **Coming Soon** with
   Leaflitter's row in `apps/reptile/www/rapp.js` (`STUDIO`).
 - TODO: when Corkbark's Apple ID is known, record it here and give Leaflitter's Corkbark row an iPhone link in
   `apps/isopod/src/isolayout.js` (beside `SIPHON_IOS_URL`).
+
+## Log
+- 2026-12-28: steps 33-34 (internal TestFlight group "Me" with Stephen) done by `.github/workflows/testflight-me.yml` for both apps.
+- 2026-12-28: both 1.0 builds got Guideline 2.1 "Information Needed" (screen recording + 7 answers). Replied with Stephen's TestFlight recordings and the answers (also saved in each app's App Review notes), resubmitted the same evening with the subscription group, Yearly, Monthly and Lifetime. The sent text is the PC copy's `handoff-6-apple-reply.md` adjusted to match the videos (Corkbark: refused feeding instead of adding an animal; Leaflitter: calcium and protein instead of adding a colony, count and note; purchase described as a TestFlight test purchase).
+- Next new app: put the 7 answers in App Review notes before the first submission, and have Stephen record a TestFlight video first.
+
