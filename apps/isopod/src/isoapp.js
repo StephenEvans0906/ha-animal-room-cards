@@ -674,7 +674,7 @@
     clearTimeout(widgetTimer);
     widgetTimer = setTimeout(() => { const j = widgetJson(); if (j && P.IsoWidget && P.IsoWidget.update) P.IsoWidget.update({ json: JSON.stringify(j) }).catch(() => {}); }, 400);
   }
-  // ---------- phone reminders: one a day at the chosen time, on days something is due (the next 14 days) ----------
+  // ---------- phone reminders: one per colony a day at the chosen time, on days something is due (the next 14 days) ----------
   // Inexact (isExactNotification: false, as Siphon's): with exact alarms not allowed (Android 12+; the manifest drops the
   // permission, scripts/android.js) the plugin would open "Alarms & reminders" on every schedule. allowWhileIdle: Doze.
   // extra.wall: the clock time, kept after a time-zone change by native ReminderZoneReceiver.java (test1930).
@@ -734,32 +734,65 @@
     if (typed) { const label = logs && b ? "Log It" : b ? `Open ${b.summary}` : "Open Today"; toast({ message: `⚠️ Not Saved Yet: Save or cancel this first, or tap ${label} to leave what you typed.`, action: { text: label, action: () => { goOn().catch(() => {}); } }, duration: 8000 }); return; }
     await goOn();
   }
+  // one notification per colony per day (Stephen, 29 Dec 2026), stacked under one heading: Android's group with a summary
+  // ("Leaflitter · 5 Colonies To Tend"), iPhone's thread. At most REM_CAP a day (the most overdue first; the summary says
+  // how many more) and REM_BUDGET in all (iPhone keeps 64): a later day that doesn't fit gets one notification for the day.
+  // Ids are stable per colony and day, so a new plan replaces rather than adds.
+  const REM_GROUP = "leaflitter.reminders", REM_CAP = 30, REM_BUDGET = 60, REM_SAVED = "isopod/remids";
+  const remId = (k) => { let h = 2166136261; for (const c of String(k)) { h ^= c.codePointAt(0); h = Math.imul(h, 16777619) >>> 0; } return 200000000 + (h % 1900000000); };
+  const remSaved = () => { try { const v = JSON.parse(localStorage.getItem(REM_SAVED) || "[]"); return Array.isArray(v) ? v.filter((x) => Number.isInteger(x)) : []; } catch (e) { return []; } };
+  const remSaveIds = (ids) => { try { localStorage.setItem(REM_SAVED, JSON.stringify(ids.slice(0, 200))); } catch (e) { /* the plugin's own list is checked too */ } };
   function remPlan() {
     if (!card) return [];
-    const [hh, mm] = remAt().split(":").map(Number), now = Date.now(), out = [];
+    const [hh, mm] = remAt().split(":").map(Number), now = Date.now(), out = [], used = new Set();
+    const idOf = (k) => { let id = remId(k); while (used.has(id)) id = id >= 2099999999 ? 200000000 : id + 1; used.add(id); return id; };
     const days = dueByDay(14);
     let live = []; try { live = card._model().bins.filter((b) => !b._d.archived); } catch (e) { live = []; }
-    days.forEach((d, i) => {
-      if (!d.items.length) return;
+    let left = REM_BUDGET;
+    for (const d of days) {
+      if (!d.items.length) continue;
       const [y, m, dd] = d.date.split("-").map(Number), at = new Date(y, m - 1, dd, hh, mm, 0, 0);
-      if (at.getTime() <= now + 60000) return;
-      const bins = [...new Set(d.items.map((x) => x.bin))], n = bins.length;
-      // a day about one colony: a tap opens its page (extra.bin, extra.binId); several open Today. Buttons only when the day
-      // is exactly one job for one colony (Misted + Fed, or Done for Protein / Calcium / Top-Up): never several from one press
-      const extra = { wall: `${d.date}T${remAt()}`, day: d.date };
-      if (n === 1) { extra.bin = bins[0]; const b = live.find((x) => x.summary === bins[0]); if (b && b._d && b._d.id) extra.binId = String(b._d.id); }
-      const one = d.items.length === 1 ? d.items[0] : null, ev = one ? REM_EV[one.kind] : "";
-      if (ev) extra.ev = ev;
-      out.push({ id: REM_IDS[i], title: `🪲 ${n} ${n === 1 ? "Colony" : "Colonies"} To Tend Today`, body: d.named.join(" · ").slice(0, 240), schedule: { at, allowWhileIdle: true }, isExactNotification: false, extra, ...(ev ? { actionTypeId: ev === "Misted & Fed" ? REM_MIST : REM_DONE } : {}) });
-    });
+      if (at.getTime() <= now + 60000) continue;
+      const base = { wall: `${d.date}T${remAt()}`, day: d.date, rem: "lf" };
+      const note = (o) => ({ schedule: { at, allowWhileIdle: true }, isExactNotification: false, group: REM_GROUP, threadIdentifier: REM_GROUP, ...o });
+      const by = new Map();
+      d.items.forEach((it) => { if (!by.has(it.bin)) by.set(it.bin, []); by.get(it.bin).push(it); });
+      const items = [...by.entries()].map(([bin, its]) => ({ bin, its, late: Math.max(0, ...its.map((x) => +x.late || 0)) })).sort((p, q) => q.late - p.late || p.bin.localeCompare(q.bin));
+      const shown = items.slice(0, REM_CAP), more = items.length - shown.length, sum = !IOS && shown.length > 1;
+      if (left < shown.length + (sum ? 1 : 0)) {
+        if (left < 1) break;
+        out.push(note({ id: idOf(`day|${d.date}`), title: `🪲 ${items.length} ${items.length === 1 ? "Colony" : "Colonies"} To Tend Today`, body: d.named.join(" · ").slice(0, 240), extra: base }));
+        left -= 1; continue;
+      }
+      for (const it of shown) {
+        const extra = { ...base, bin: it.bin }, b = live.find((x) => x.summary === it.bin);
+        if (b && b._d && b._d.id) extra.binId = String(b._d.id);
+        // misting due: Misted + Fed (its other jobs in the text); else one job alone: Done; else no button
+        const kinds = [...new Set(it.its.map((x) => x.kind))];
+        const ev = kinds.includes("Misting") ? REM_EV.Misting : kinds.length === 1 ? REM_EV[kinds[0]] || "" : "";
+        if (ev) extra.ev = ev;
+        out.push(note({ id: idOf(`c|${extra.binId || it.bin}|${d.date}`), title: `🪲 ${it.bin}: ${kinds.length} ${kinds.length === 1 ? "Job" : "Jobs"} Today`, body: kinds.map((k) => `${k}: ${it.bin}`).join(" · ").slice(0, 240), extra, ...(ev ? { actionTypeId: ev === "Misted & Fed" ? REM_MIST : REM_DONE } : {}) }));
+      }
+      if (sum) out.push(note({ id: idOf(`sum|${d.date}`), groupSummary: true, title: `${BRAND} · ${items.length} ${items.length === 1 ? "Colony" : "Colonies"} To Tend`,
+        body: shown.map((it) => it.bin).join(" · ") + (more ? ` · Showing The First ${REM_CAP}, ${more} More In The App` : ""),
+        inboxList: shown.map((it) => `${it.bin}: ${[...new Set(it.its.map((x) => x.kind))].join(", ")}`).concat(more ? [`+${more} More: Open Today`] : []),
+        summaryText: more ? `Showing ${REM_CAP} Of ${items.length}` : `${items.length} To Tend`, extra: { ...base, summary: true } }));
+      left -= shown.length + (sum ? 1 : 0);
+    }
     return out;
   }
   async function remSchedule() {
     if (!LN) return;
     try {
       await remTypes();
-      await LN.cancel({ notifications: REM_IDS.map((id) => ({ id })) });
-      if (remOn()) { const list = remPlan(); if (list.length) await LN.schedule({ notifications: list }); }
+      // cancelled first: the old one-a-day ids (9100-9113, before 29 Dec 2026: an update never leaves both), the ids set
+      // last time (kept on this phone) and any pending reminder of ours the plugin still lists
+      const ids = new Set(REM_IDS.concat(remSaved()));
+      if (LN.getPending) { try { (((await LN.getPending()) || {}).notifications || []).forEach((n) => { if (n && n.extra && n.extra.rem === "lf") ids.add(+n.id); }); } catch (e) { /* the saved ids are enough */ } }
+      await LN.cancel({ notifications: [...ids].filter((id) => Number.isInteger(id)).map((id) => ({ id })) });
+      const list = remOn() ? remPlan() : [];
+      if (list.length) await LN.schedule({ notifications: list });
+      remSaveIds(list.map((n) => n.id));
     } catch (e) { /* reminders stay as they were; the settings sheet says if they can't be set */ }
   }
   function remSoon() { clearTimeout(remTimer); remTimer = setTimeout(remSchedule, 800); }

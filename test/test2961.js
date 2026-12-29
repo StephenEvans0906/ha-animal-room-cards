@@ -61,16 +61,18 @@ const restore = async (h, text) => { await h.w.IsoApp.restore(text); await tick(
   // Today, the widget and the reminder agree (all from dueOf)
   const plan = A.remPlan(), dbd = sch;
   const remDays = plan.map((n) => n.extra.wall.slice(0, 10));
-  const r27 = plan.find((n) => n.extra.wall.startsWith("2026-12-27"));
+  // (one per colony since 29 Dec 2026, test4530: a day's reminders read together)
+  const dayN = (date) => { const l = plan.filter((n) => n.extra.wall.startsWith(date)); return l.length ? { body: l.map((n) => n.body).join(" · ") } : null; };
+  const r27 = dayN("2026-12-27");
   check(r27 && /Zebra/.test(r27.body) && !/Dairy Cow/.test(r27.body), `the reminder for Sun Dec 27 has Zebra, not Dairy Cow (${r27 && r27.body})`);
-  const r28 = plan.find((n) => n.extra.wall.startsWith("2026-12-28"));
+  const r28 = dayN("2026-12-28");
   check(r28 && /Dairy Cow/.test(r28.body), `the reminder on Mon Dec 28 names Dairy Cow (${r28 && r28.body})`);
   await tick(600);
   const wj = a.widget[a.widget.length - 1];
   check(wj && wj.days["2026-12-28"].rows.some((r) => r.name === "Dairy Cow") && !wj.days["2026-12-27"].rows.some((r) => r.name === "Dairy Cow"), "the widget's Mon Dec 28 lists Dairy Cow, its Sun Dec 27 doesn't");
   check(wj && wj.rows.some((r) => r.name === "Orange Vigor" && r.late === 3), "the widget's today: Orange Vigor 3 days late");
   const bad = A.remPlan().length ? [] : ["none"]; // (the plan is the widget's and Today's: dueByDay)
-  for (const d of dbd.slice(1)) { const n = plan.find((x) => x.extra.wall.startsWith(d.date)); const want = [...new Set(d.items.map((it) => it.bin))]; if (want.length && !(n && want.every((b) => n.body.includes(b)))) bad.push(d.date); if (!want.length && n && !/Orange Vigor/.test(n.body)) bad.push(d.date); }
+  for (const d of dbd.slice(1)) { const n = dayN(d.date); const want = [...new Set(d.items.map((it) => it.bin))]; if (want.length && !(n && want.every((b) => n.body.includes(b)))) bad.push(d.date); if (!want.length && n && !/Orange Vigor/.test(n.body)) bad.push(d.date); }
   check(!bad.length, `the reminder and the schedule agree on every day (${bad})`);
   await a.tab("today");
   const todayTxt = a.$(".iso-app") ? a.$(".iso-app").textContent : a.sr().textContent;

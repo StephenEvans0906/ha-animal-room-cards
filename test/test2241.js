@@ -49,7 +49,8 @@ const badge = (h) => { const n = h.$('.iso-nav [data-tab="today"] .nb'); return 
   // reminders: nothing on Dec 24-26 (Back, Dec 27, is the first day home: Duet D3 #10), the day back has everything that fell due
   const plan = o.w.IsoApp.remPlan(), days = plan.map((n) => n.extra.wall.slice(0, 10));
   check(!days.some((d) => d >= "2026-12-24" && d <= "2026-12-26"), `no reminder on trip days (${days.join(",")})`);
-  const back = plan.find((n) => n.extra.wall.startsWith("2026-12-28"));
+  // (one per colony since 29 Dec 2026, test4530: the day's reminders together)
+  const dayN = plan.filter((n) => n.extra.wall.startsWith("2026-12-28")), back = dayN.length ? { body: dayN.map((n) => n.body).join(" · ") } : null;
   check(back && /Rubber Ducky/.test(back.body) && /Zebra/.test(back.body), `the day back reminds about both (${back && back.body})`);
   // the widget
   await tick(600);

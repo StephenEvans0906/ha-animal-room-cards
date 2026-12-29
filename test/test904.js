@@ -1,5 +1,5 @@
 // Reptile app: the daily reminder. Off by default; On asks for permission (refused: a toast, stays off); one
-// notification a day at the chosen hour for the next 7 days, each with that day's due feeds and care, none on days with
+// notification per animal a day at the chosen hour for the next 7 days, each with its due feeds and care, none on days with
 // nothing due; no hour between 10 PM and 7 AM can be chosen or scheduled; every save reschedules (old ones cancelled first);
 // tapping the notification opens Today.
 const assert = require("assert");
@@ -34,12 +34,14 @@ const fakeLN = (grant = "granted") => {
   assert.ok(plan.every((n) => n.schedule.at.getHours() === 8 && n.schedule.at.getMinutes() === 0));
   const byDay = Object.fromEntries(plan.map((n) => [n.schedule.at.getDate(), n]));
   assert.ok(!byDay[24], "today's hour is gone");
-  assert.strictEqual(byDay[25].title, "1 Thing Due Today"); assert.strictEqual(byDay[25].body, "Misting for Ziggy.");
-  assert.strictEqual(byDay[26].title, "2 Things Due Today"); assert.strictEqual(byDay[26].body, "Feed Ziggy. Misting for Ziggy.");
+  // (one per animal per day since 29 Dec 2026, test4530: only Ziggy is due on these days, so one each and no summary)
+  assert.ok(plan.filter((n) => n.schedule.at.getDate() <= 26).length === 2, "one notification a day for Ziggy alone");
+  assert.strictEqual(byDay[25].title, "Ziggy: 1 Thing Due Today"); assert.strictEqual(byDay[25].body, "Misting for Ziggy.");
+  assert.strictEqual(byDay[26].title, "Ziggy: 2 Things Due Today"); assert.strictEqual(byDay[26].body, "Feed Ziggy. Misting for Ziggy.");
   assert.ok(new Set(plan.map((n) => n.id)).size === plan.length);
   // scheduled on the fake phone, old ones cancelled first, every time
   assert.strictEqual(ln.scheduled.length, plan.length); assert.ok(ln.cancelled.length >= 3);
-  assert.ok(ln.cancelled.every((ids) => ids.length === 7));
+  assert.ok(ln.cancelled.every((ids) => [7100, 7101, 7102, 7103, 7104, 7105, 7106].every((id) => ids.includes(id))), "the old one-a-day ids are always cancelled too");
   // a day with nothing due: no misting, Noodle only → only feed days
   await t.click('[data-act="animal"]'); await t.click('.appbar [data-act="editanimal"]');
   t.fill("a_care_mist", ""); await t.click('[data-act="save"]'); await t.click('[data-act="back"]');

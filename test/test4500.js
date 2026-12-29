@@ -1,6 +1,6 @@
-// Corkbark reminder buttons (test4500): a day's reminder about one feed has Fed / Refused, about one care job Done
-// (Capacitor action types, registered before scheduling, foreground so iPhone opens the app); a day about several
-// animals has no buttons. extra.animal: a tap opens that animal's page, a grouped reminder opens Today. Fed and Done
+// Corkbark reminder buttons (test4500): one reminder per animal per day (test4530); a feed due has Fed / Refused (its
+// other jobs in the text), one care job alone Done (Capacitor action types, registered before scheduling, foreground so
+// iPhone opens the app); the day's summary (several animals) has no buttons. extra.animal: a tap opens that animal's page, a grouped reminder opens Today. Fed and Done
 // log through Today's own buttons (the same entry, the toast with Undo, the reminders planned again); the same press
 // delivered twice logs once; a job no longer due logs nothing; Refused opens Today's Refused form.
 const assert = require("assert");
@@ -62,15 +62,17 @@ const day = (n) => n.extra.wall.slice(0, 10);
   for (const n of ["Noodle", "Ziggy"]) { await u.click(u.$$('[data-act="animal"]').find((b) => b.textContent.includes(n))); await u.click('.qgrid [data-act="quickfeed"]'); await u.click('[data-act="back"]'); }
   await u.click('[data-act="tab"][data-t="more"]'); await u.click('[data-act="more:settings"]'); await u.click('[data-act="remon"][data-v="1"]'); await u.sleep(60);
   const z = u.R.model.animals.find((a) => a.name === "Ziggy"), on = (d) => ln2.scheduled.find((n) => day(n) === d);
-  const d25 = on("2026-12-25"), d26 = on("2026-12-26"), d31 = on("2026-12-28");
+  const d25 = on("2026-12-25"), d26 = on("2026-12-26"), d31 = ln2.scheduled.find((n) => day(n) === "2026-12-28" && n.groupSummary);
+  const d28 = ln2.scheduled.filter((n) => day(n) === "2026-12-28" && !n.groupSummary);
   assert.strictEqual(d25.body, "Misting for Ziggy."); assert.strictEqual(d25.actionTypeId, "cb-care"); assert.strictEqual(d25.extra.animal, z.id); assert.ok(d25.extra.care);
-  assert.strictEqual(d26.body, "Feed Ziggy. Misting for Ziggy."); assert.strictEqual(d26.actionTypeId, undefined, "two jobs: no button"); assert.strictEqual(d26.extra.animal, z.id);
-  assert.ok(/Noodle/.test(d31.body) && /Ziggy/.test(d31.body)); assert.strictEqual(d31.actionTypeId, undefined, "several animals: no button"); assert.strictEqual(d31.extra.animal, undefined);
+  assert.strictEqual(d26.body, "Feed Ziggy. Misting for Ziggy."); assert.strictEqual(d26.actionTypeId, "cb-feed", "a feed and care: Fed / Refused"); assert.strictEqual(d26.extra.animal, z.id);
+  assert.deepStrictEqual(d28.map((n) => [n.extra.animal, n.actionTypeId]).sort(), [[u.R.model.animals.find((a) => a.name === "Noodle").id, "cb-feed"], [z.id, "cb-feed"]].sort(), "Dec 28: one each, both with Fed");
+  assert.ok(d31 && /Noodle/.test(d31.body) && /Ziggy/.test(d31.body)); assert.strictEqual(d31.actionTypeId, undefined, "the summary: no button"); assert.strictEqual(d31.extra.animal, undefined);
   // taps
   ln2.listeners.localNotificationActionPerformed({ actionId: "tap", notification: d26 }); await u.sleep(40);
   assert.strictEqual(u.R.ui.animal, z.id, "a one-animal reminder opens its page");
   ln2.listeners.localNotificationActionPerformed({ actionId: "tap", notification: d31 }); await u.sleep(40);
-  assert.ok(u.$('[data-t="today"][aria-current="page"]') && !u.R.ui.animal, "a grouped reminder opens Today");
+  assert.ok(u.$('[data-t="today"][aria-current="page"]') && !u.R.ui.animal, "the summary opens Today");
   // Done on Dec 25, twice delivered: one care entry, as Today's Done writes it
   u.setNow(D(25)); u.R.refresh(); u.R.render();
   const cares = () => u.R.model.byId[z.id].logs.filter((l) => l.d.type === "care");

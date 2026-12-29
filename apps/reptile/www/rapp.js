@@ -241,13 +241,19 @@
   }
 
   // ---------- daily reminder (phone notification) ----------
-  // One notification a day at the chosen hour, for the next 7 days, each with that day's due feeds, care and low
-  // feeders (worked out ahead from the same model); a day with nothing due gets none. Quiet hours: never 10 PM–7 AM.
+  // At the chosen hour, for the next 7 days: one notification per animal with something due that day (its feeds, care,
+  // doses...) and one for used-up feeders, stacked under a summary (worked out ahead from the same model); a day with
+  // nothing due gets none. Quiet hours: never 10 PM–7 AM. (REM_IDS: the one-a-day ids before 29 Dec 2026, still cancelled.)
   // Inexact (isExactNotification: false, as Siphon's): the manifest leaves the exact-alarm permission out, and without it the
   // plugin would open Android 12+'s "Alarms & reminders" screen on every schedule (each resume). Android may move a daily
   // reminder by some minutes; allowWhileIdle still lets it through Doze and battery saver. extra.wall is the clock time, so
   // after a time-zone change ReminderZoneReceiver.java moves it to that time where the phone is now (test1930).
   const QUIET_FROM = 22, QUIET_TO = 7, REM_IDS = [7100, 7101, 7102, 7103, 7104, 7105, 7106], REM_FEED = "cb-feed", REM_CARE = "cb-care";
+  // per animal and day (stable, so a new plan replaces rather than adds): a number from "a|<animal>|<day>" (FNV-1a)
+  const REM_GROUP = "corkbark.reminders", REM_CAP = 30, REM_BUDGET = 60, REM_SAVED = "corkbark/pref.remids";
+  const remId = (k) => { let h = 2166136261; for (const c of String(k)) { h ^= c.codePointAt(0); h = Math.imul(h, 16777619) >>> 0; } return 200000000 + (h % 1900000000); };
+  const remSaved = () => { try { const v = JSON.parse(W.localStorage.getItem(REM_SAVED) || "[]"); return Array.isArray(v) ? v.filter((x) => Number.isInteger(x)) : []; } catch (e) { return []; } };
+  const remSave = (ids) => { try { W.localStorage.setItem(REM_SAVED, JSON.stringify(ids.slice(0, 200))); } catch (e) { /* the plugin's own list is checked too */ } };
   const remHour = () => { const h = Math.round(+((db.settings.remind || {}).hour)); return h >= QUIET_TO && h < QUIET_FROM ? h : 8; };
   // Due first (AGENTS.md): a schedule row's first line under its name is when it is due (late red, due today or within 3 days
   // amber), then when it was last done and how often
@@ -273,7 +279,12 @@
   const hourLabel = (h) => `${h % 12 || 12} ${h < 12 ? "AM" : "PM"}`;
   function reminderPlan() {
     const r = db.settings.remind || {}; if (!r.on) return [];
-    const out = [], h = remHour(), t0 = today();
+    // one notification per animal per day (Stephen, 29 Dec 2026), stacked under one heading: Android's group with a summary
+    // ("Corkbark · 9 Animals Due"), iPhone's thread. At most REM_CAP a day (the most overdue first; the summary says how
+    // many more), and REM_BUDGET in all (iPhone keeps 64): a later day that doesn't fit gets one notification for the day
+    const out = [], h = remHour(), t0 = today(), ios = iosApp(), used = new Set(), brand = String(CFG.appName || "Corkbark").replace(/ Test$/, "");
+    const idOf = (k) => { let id = remId(k); while (used.has(id)) id = id >= 2099999999 ? 200000000 : id + 1; used.add(id); return id; };
+    let left = REM_BUDGET;
     for (let i = 0; i < 7; i++) {
       const day = M.addDays(t0, i), [y, mo, d] = day.split("-").map(Number), at = new Date(y, mo - 1, d, h, 0, 0);
       if (at.getTime() <= now()) continue;
@@ -281,28 +292,57 @@
       // a UVB bulb: on its Replace By day (or after), and once on the day its 3-week reminder starts
       const rows = m.todayRows.filter((x) => M.isDueRow(x) || (x.kind === "bulb" && x.bulb.left === M.BULB_SOON) || (x.kind === "freezer" && x.state === "late"));
       if (!rows.length) continue;
-      const feeds = rows.filter((x) => x.kind === "feed").map((x) => x.a.name), care = rows.filter((x) => x.kind === "care"), fz = rows.filter((x) => x.kind === "freezer");
-      const parts = [];
-      if (feeds.length) parts.push(`Feed ${feeds.length > 2 ? `${feeds.slice(0, -1).join(", ")} and ${feeds[feeds.length - 1]}` : feeds.join(" and ")}.`);
-      rows.filter((x) => x.kind === "dose").forEach((x) => parts.push(`${x.a.course.what} dose for ${x.a.name}.`));
-      rows.filter((x) => x.kind === "gear").forEach((x) => parts.push(`Replace the ${x.gear.name} for ${x.a.name}.`));
-      rows.filter((x) => x.kind === "bulb").forEach((x) => parts.push(x.soon ? `${x.a.name}'s ${x.bulb.label} bulb: replace by ${M.pretty(x.bulb.replaceBy)}.` : `Replace ${x.a.name}'s ${x.bulb.label} bulb.`));
-      rows.filter((x) => x.kind === "weigh").forEach((x) => parts.push(`Brumation weigh-in for ${x.a.name}.`));
-      care.slice(0, 4).forEach((c) => parts.push(`${c.care.name} for ${c.a.name}.`));
-      if (care.length > 4) parts.push(`${care.length - 4} more care tasks.`);
-      fz.forEach((f) => parts.push(`${f.f.name} are used up.`));
-      const n = feeds.length + care.length + rows.filter((x) => ["dose", "gear", "bulb", "weigh"].includes(x.kind)).length;
-      // a day about one animal: a tap opens its page (extra.animal); a grouped day opens Today (tab). Buttons only when the
-      // day is exactly one feed (Fed / Refused) or one care job (Done): one button never logs several animals (test4500)
-      const ids = [...new Set(rows.map((x) => (x.a ? x.a.id : "")))], aid = ids.length === 1 && ids[0] ? ids[0] : "";
-      const one = rows.length === 1 && aid ? rows[0] : null;
-      const extra = { tab: "today", wall: `${day}T${String(h).padStart(2, "0")}:00`, day };
-      if (aid) extra.animal = aid;
-      const btn = one && one.kind === "feed" ? REM_FEED : one && one.kind === "care" && one.care && one.care.k ? REM_CARE : "";
-      if (btn === REM_CARE) extra.care = one.care.k;
-      out.push({ id: REM_IDS[i], title: n ? `${n} ${n === 1 ? "Thing" : "Things"} Due Today` : "Freezer Needs Restocking", body: parts.join(" "), schedule: { at, allowWhileIdle: true }, isExactNotification: false, extra, smallIcon: "ic_stat_reptile", ...(btn ? { actionTypeId: btn } : {}) });
+      const base = { tab: "today", wall: `${day}T${String(h).padStart(2, "0")}:00`, day, rem: "cb" };
+      const note = (o) => ({ schedule: { at, allowWhileIdle: true }, isExactNotification: false, smallIcon: "ic_stat_reptile", group: REM_GROUP, threadIdentifier: REM_GROUP, ...o });
+      // each animal's jobs (the freezer's used-up feeders are one item of their own, opening Today), most overdue first
+      const by = new Map();
+      rows.forEach((x) => { const k = x.a ? x.a.id : ""; if (!by.has(k)) by.set(k, []); by.get(k).push(x); });
+      const items = [...by.entries()].map(([k, rs]) => ({ k, rs, a: rs[0].a || null, late: Math.max(0, ...rs.map((x) => +x.late || 0)) }))
+        .sort((p, q) => (p.a ? 0 : 1) - (q.a ? 0 : 1) || q.late - p.late || String(p.a ? p.a.name : "").localeCompare(String(q.a ? q.a.name : "")));
+      const shown = items.slice(0, REM_CAP), more = items.length - shown.length, animals = items.filter((x) => x.a).length;
+      const sum = !ios && shown.length > 1; // (iPhone stacks a thread by itself; a summary there would be one more notification)
+      if (left < shown.length + (sum ? 1 : 0)) {
+        // the budget is used up by nearer days: this day gets one notification, with no buttons (planned whole at the next open)
+        if (left < 1) break;
+        out.push(note({ id: idOf(`day|${day}`), title: animals ? `${animals} ${animals === 1 ? "Animal" : "Animals"} Due Today` : "Freezer Needs Restocking", body: remParts(rows).join(" "), extra: base }));
+        left -= 1; continue;
+      }
+      shown.forEach((it) => {
+        const n = it.rs.filter((x) => ["feed", "care", "dose", "gear", "bulb", "weigh"].includes(x.kind)).length;
+        const extra = { ...base };
+        let btn = "";
+        if (it.a) {
+          extra.animal = it.a.id;
+          // a feed due: Fed / Refused (its other jobs are in the text); else one care job: Done; else no button
+          const care = it.rs.filter((x) => x.kind === "care");
+          if (it.rs.some((x) => x.kind === "feed")) btn = REM_FEED;
+          else if (it.rs.length === 1 && care.length === 1 && care[0].care && care[0].care.k) { btn = REM_CARE; extra.care = care[0].care.k; }
+        }
+        out.push(note({ id: idOf(it.a ? `a|${it.a.id}|${day}` : `fz|${day}`), title: it.a ? `${it.a.name}: ${n} ${n === 1 ? "Thing" : "Things"} Due Today` : "Freezer Needs Restocking", body: remParts(it.rs).join(" "), extra, ...(btn ? { actionTypeId: btn } : {}) }));
+      });
+      if (sum) {
+        const names = shown.map((it) => (it.a ? it.a.name : "Freezer"));
+        out.push(note({ id: idOf(`sum|${day}`), groupSummary: true, title: animals ? `${brand} · ${animals} ${animals === 1 ? "Animal" : "Animals"} Due` : `${brand} · Freezer Needs Restocking`,
+          body: names.join(" · ") + (more ? ` · Showing The First ${REM_CAP}, ${more} More In The App` : ""), inboxList: shown.map((it) => (it.a ? `${it.a.name}: ${remParts(it.rs)[0] || "Due Today"}` : `Freezer: ${remParts(it.rs).join(" ")}`)).concat(more ? [`+${more} More: Open Today`] : []),
+          summaryText: more ? `Showing ${REM_CAP} Of ${items.length}` : `${items.length} Due`, extra: { ...base, summary: true } }));
+      }
+      left -= shown.length + (sum ? 1 : 0);
     }
     return out;
+  }
+  // what a reminder says about some of the day's rows (one animal's, or the whole day's)
+  function remParts(rows) {
+    const feeds = rows.filter((x) => x.kind === "feed").map((x) => x.a.name), care = rows.filter((x) => x.kind === "care"), fz = rows.filter((x) => x.kind === "freezer");
+    const parts = [];
+    if (feeds.length) parts.push(`Feed ${feeds.length > 2 ? `${feeds.slice(0, -1).join(", ")} and ${feeds[feeds.length - 1]}` : feeds.join(" and ")}.`);
+    rows.filter((x) => x.kind === "dose").forEach((x) => parts.push(`${x.a.course.what} dose for ${x.a.name}.`));
+    rows.filter((x) => x.kind === "gear").forEach((x) => parts.push(`Replace the ${x.gear.name} for ${x.a.name}.`));
+    rows.filter((x) => x.kind === "bulb").forEach((x) => parts.push(x.soon ? `${x.a.name}'s ${x.bulb.label} bulb: replace by ${M.pretty(x.bulb.replaceBy)}.` : `Replace ${x.a.name}'s ${x.bulb.label} bulb.`));
+    rows.filter((x) => x.kind === "weigh").forEach((x) => parts.push(`Brumation weigh-in for ${x.a.name}.`));
+    care.slice(0, 4).forEach((c) => parts.push(`${c.care.name} for ${c.a.name}.`));
+    if (care.length > 4) parts.push(`${care.length - 4} more care tasks.`);
+    fz.forEach((f) => parts.push(`${f.f.name} are used up.`));
+    return parts;
   }
   let remSeq = Promise.resolve(), remTypesSet = false;
   // the reminder's buttons (Capacitor action types). Both open the app (Android's plugin always does; foreground on iPhone,
@@ -322,8 +362,13 @@
     const LN = W.Capacitor && W.Capacitor.Plugins && W.Capacitor.Plugins.LocalNotifications; if (!LN) return remSeq;
     remSeq = remSeq.then(async () => {
       await remTypes(LN);
-      try { await LN.cancel({ notifications: REM_IDS.map((id) => ({ id })) }); } catch (e) { /* none yet */ }
+      // cancelled first: the old one-a-day ids (7100-7106, before 29 Dec 2026: an update never leaves both), the ids set
+      // last time (kept on this phone) and any pending reminder of ours the plugin still lists
+      const ids = new Set(REM_IDS.concat(remSaved()));
+      if (LN.getPending) { try { (((await LN.getPending()) || {}).notifications || []).forEach((n) => { if (n && n.extra && n.extra.rem === "cb") ids.add(+n.id); }); } catch (e) { /* the saved ids are enough */ } }
+      try { await LN.cancel({ notifications: [...ids].filter((id) => Number.isInteger(id)).map((id) => ({ id })) }); } catch (e) { /* none yet */ }
       if (plan.length) await LN.schedule({ notifications: plan });
+      remSave(plan.map((n) => n.id));
     }).catch(() => {});
     return remSeq;
   }

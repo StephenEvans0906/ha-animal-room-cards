@@ -1,6 +1,6 @@
 // Leaflitter reminder buttons (test4510): a day's reminder about one colony's one job has Misted + Fed (misting) or Done
 // (Protein, Calcium, Top-Up), registered as Capacitor action types before scheduling (foreground: iPhone opens the app); a
-// day about several colonies has none. extra.bin / extra.binId: a tap opens that colony, a grouped reminder Today. The
+// day's summary (several colonies, test4530) has none. extra.bin / extra.binId: a tap opens that colony, a grouped reminder Today. The
 // buttons log through Today's own Done (card._tendBin / card._quickLog: same entry, toast with Undo, reminders planned
 // again); the same press delivered twice logs once; a job not due any more logs nothing.
 const { boot, check, done, tick } = require("./iso-boot.js");
@@ -26,14 +26,16 @@ const shape = (d) => JSON.stringify(Object.fromEntries(Object.entries({ ...d, fx
   check(a.w.__ln.early === 0, "registered before anything is scheduled");
   let plan = a.w.IsoApp.remPlan();
   const ducky = a.bins().find((b) => b.name === "Rubber Ducky");
-  const d25 = plan.find((n) => n.extra.day === "2026-12-25"), d31 = plan.find((n) => n.extra.day === "2026-12-31");
+  const d25 = plan.find((n) => n.extra.day === "2026-12-25"), d31 = plan.find((n) => n.extra.day === "2026-12-31" && n.groupSummary);
+  const c31 = plan.filter((n) => n.extra.day === "2026-12-31" && !n.groupSummary);
   check(d25 && d25.actionTypeId === "lf-mist" && d25.extra.bin === "Rubber Ducky" && d25.extra.binId === ducky.d.id && d25.extra.ev === "Misted & Fed", "one colony's misting: Misted + Fed, its id in extra: " + JSON.stringify(d25));
-  check(d31 && /3 Colonies/.test(d31.title) && !d31.actionTypeId && !d31.extra.bin && !d31.extra.binId, "three colonies: no button, no colony: " + JSON.stringify(d31));
+  check(d31 && /^Leaflitter · 3 Colonies To Tend$/.test(d31.title) && !d31.actionTypeId && !d31.extra.bin && !d31.extra.binId, "three colonies: a summary with no button and no colony: " + JSON.stringify(d31));
+  check(c31.length === 3 && c31.every((n) => n.actionTypeId === "lf-mist" && n.extra.bin && n.group === d31.group && n.threadIdentifier === d31.group), "and one per colony, each with Misted + Fed, in its group: " + JSON.stringify(c31.map((n) => n.extra.bin)));
   // taps: one colony → its page; grouped → Today
   fire({ actionId: "tap", notification: d25 }); await tick(80);
   check(a.card._state.open === "Rubber Ducky", "a one-colony reminder opens that colony");
   fire({ actionId: "tap", notification: d31 }); await tick(80);
-  check(a.card._state.tab === "today" && !a.card._state.open, "a grouped reminder opens Today");
+  check(a.card._state.tab === "today" && !a.card._state.open, "the summary opens Today");
   // Misted + Fed, delivered twice (a cold start): logged once, with the toast and Undo
   const n0 = entries(a, "Rubber Ducky", "Misted & Fed").length;
   fire({ actionId: "tend", notification: d25 }); fire({ actionId: "tend", notification: d25 }); await tick(900);
