@@ -78,6 +78,8 @@
     bug: '<rect x="7.5" y="8" width="9" height="12" rx="4.5"/><path d="M12 8v12M9.5 8a2.5 2.5 0 0 1 5 0M4 13h3.5M16.5 13H20M5 8.5l2.8 1.8M19 8.5l-2.8 1.8M5 18l2.8-1.8M19 18l-2.8-1.8"/>',
     play: '<path d="M8 5v14l11-7z"/>',
     hash: '<path d="M9.5 4 8 20M16 4l-1.5 16M4.5 9h15M4 15h15"/>',
+    // Add A Job (app/www/carejobs.js): the shared kit's clipboard, so a job looks the same in all three apps
+    clipboard: '<rect x="5" y="4.5" width="14" height="16.5" rx="2"/><path d="M9 4.5V3h6v1.5M9 10h6M9 14h6M9 18h3"/>',
     info: '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.8h.01"/>',
     egg: '<path d="M12 3.5c3.6 0 6.5 5.4 6.5 9.6a6.5 6.5 0 0 1-13 0c0-4.2 2.9-9.6 6.5-9.6z"/>',
     shrimp: '<path d="M18.5 6.5c-4.5-2-10.5 0-12 5-1 3.5 1.5 7 5 7 2.5 0 4-1.5 4-3.5"/><path d="M15.5 15c-2 0-3-1.5-2.5-3 .5-2 3-2.5 4.5-1.5M6.5 11.5 3 10M7.5 9 5 6.5"/><path d="M15.5 15l2 3 2-.5"/>',
@@ -622,7 +624,7 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
   const menuK = (items) => { const K = W.APPKIT, money = items.some((x) => x && x.proxy === "moneybuy");
     return `<button class="amenu-back k-mback" id="menuclose" aria-label="Close Menu" tabindex="-1"></button><div class="amenu k-msheet${money ? " up" : ""}" id="amenu" role="menu" aria-label="${money ? "Purchase Or Sale" : "More Options"}"><div class="k-sheet-head" aria-hidden="true"><div class="k-sheet-title">${money ? "Purchase Or Sale" : "More Options"}</div><button class="k-x" type="button" tabindex="-1" data-kmx="1" aria-label="Close Menu">${K.icon("close")}</button></div><div class="k-group">${items.filter(Boolean).map((x) => x.html ? x.html : `<button role="menuitem" ${x.id ? `id="${x.id}"` : ""} ${x.proxy ? `data-proxy="${x.proxy}"` : ""} ${x.attrs || ""} class="k-row${x.danger ? " danger" : ""}"><span class="k-row-av" aria-hidden="true">${ic(x.icon, 22)}</span><span class="k-row-main"><span class="k-row-t">${esc(x.label)}</span></span><span class="k-row-end" aria-hidden="true">${K.icon("chev", 20)}</span></button>`).join("")}</div></div>`; };
   const menu = (items) => W.APPKIT ? menuK(items) : `<button class="amenu-back" id="menuclose" aria-label="Close Menu" tabindex="-1"></button><div class="amenu" id="amenu" role="menu">${items.filter(Boolean).map((x) => x.html ? x.html : `<button role="menuitem" ${x.id ? `id="${x.id}"` : ""} ${x.proxy ? `data-proxy="${x.proxy}"` : ""} ${x.attrs || ""} class="${x.danger ? "danger" : ""}">${ic(x.icon, 22)}<span>${esc(x.label)}</span></button>`).join("")}</div>`;
-  const KIND_ICON = { wc: "drop", topoff: "topoff", feed: "food", test: "flask", gear: "wrench", filter: "cycle", dose: "dropper", treat: "pill", quar: "health", trim: "scissors", note: "note", added: "fish", loss: "loss", health: "health", photo: "camera", expense: "receipt", sale: "dollar" };
+  const KIND_ICON = { job: "clipboard", wc: "drop", topoff: "topoff", feed: "food", test: "flask", gear: "wrench", filter: "cycle", dose: "dropper", treat: "pill", quar: "health", trim: "scissors", note: "note", added: "fish", loss: "loss", health: "health", photo: "camera", expense: "receipt", sale: "dollar" };
   const GROUP_SHOW = { Invert: "Invertebrates" };
   // a tank with no photo: its frame shows water tinted by the tank's group, a waterline and a few bubbles (drawn, never a fake photo)
   const GROUP_ART = { Fish: { cls: "g-fish", icon: "fish", label: "Fish" }, Amphibian: { cls: "g-amphibian", icon: "newt", label: "Amphibian" }, Shrimp: { cls: "g-shrimp", icon: "shrimp", label: "Shrimp" }, Invert: { cls: "g-invert", icon: "shrimp", label: "Invertebrates" }, Other: { cls: "g-other", icon: "tank", label: "Tank" } };
@@ -731,7 +733,7 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
     const body = !total && !d.upcoming.length
       ? (() => { // no tank has a schedule ("No Reminders" at setup): say so, not "All Caught Up"
         const live = card._model().tanks.filter((t) => !t.archived && !t.broken && !t.planned);
-        const sched = live.some((t) => +t.wcDays > 0 || +t.testDays > 0 || +t.feedDays > 0 || (t.gear || []).some((g) => +g.every > 0) || (Array.isArray(t.doses) && t.doses.length));
+        const sched = live.some((t) => +t.wcDays > 0 || +t.testDays > 0 || +t.feedDays > 0 || (t.gear || []).some((g) => +g.every > 0) || (Array.isArray(t.doses) && t.doses.length) || (t.jobList || []).some((j) => !j.paused && !j.finished));
         const logBtn = live.length ? `<button class="k-btn pri" id="todayfirst">${ic("plus", 20)}Log Something</button>` : "";
         if (K) return live.length && !sched ? K.empty({ pic: ic("today", 36), title: "Nothing Scheduled Yet", text: "Set how often you change water in a tank's Edit Tank → Schedules, and it shows here when it's due.", acts: logBtn, cls: "tempty" })
           : K.empty({ pic: ic("check", 36), title: "All Caught Up", text: "Nothing is due in the next week.", acts: logBtn, cls: "tempty" });
@@ -915,6 +917,7 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
       // Automatic Doses / Seasonal Schedules: on the Overview where they matter (see _adTankHtml, _seTankHtml), else here
       card._adOpen && !t.archived && !t.planned && !t.broken && !card._isPaused(t) && !card._adTankHtml(t) ? { attrs: `data-adopen="${esc(t.uid)}"`, icon: "dropper", label: "Automatic Doses" } : null,
       card._seTankHtml && !t.archived && !t.planned && !card._seTankHtml(t) && card._seKeys(t).length ? { attrs: `data-seopen="${esc(t.uid)}"`, icon: "leaf", label: "Seasonal Schedules" } : null,
+      W.CareJobs && card._jobOpen && !t.archived && !t.planned && !t.broken && !card._isPaused(t) ? { attrs: 'data-jobadd="1"', icon: "clipboard", label: "Add A Job" } : null,
       !t.archived && !card._isPaused(t) ? { proxy: "movebtn", icon: "move", label: "Move Livestock" } : null,
       card._calcOn() && !t.archived ? { attrs: 'data-calc=""', icon: "calc", label: "Calculators" } : null,
       card._plnOn && card._plnOn() && !t.archived && !t.broken ? { id: "plnadd", icon: "fish", label: "Plan Additions" } : null,

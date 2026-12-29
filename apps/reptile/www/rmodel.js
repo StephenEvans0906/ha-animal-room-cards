@@ -248,7 +248,7 @@
     return { now, past: periods.reverse() };
   }
   // a Today row that counts as due (the badge, the widget, the daily reminder): a bulb only once its Replace By comes
-  const isDueRow = (r) => ["feed", "care", "dose", "gear", "weigh"].includes(r.kind) || (r.kind === "bulb" && !r.soon);
+  const isDueRow = (r) => ["feed", "care", "dose", "gear", "weigh", "job"].includes(r.kind) || (r.kind === "bulb" && !r.soon);
   // animal types: [key, plural (filter chip), singular (the Type pick), emoji]
   const GROUPS = [["snake", "Snakes", "Snake", "🐍"], ["lizard", "Lizards", "Lizard", "🦎"], ["amphibian", "Amphibians", "Amphibian", "🐸"], ["turtle", "Turtles", "Turtle / Tortoise", "🐢"], ["other", "Other", "Other", "🐾"]];
   const GROUP_KEYS = GROUPS.map((g) => g[0]);
@@ -485,6 +485,10 @@
         const raw = from ? addDays(from, ev) : today, dueD = from ? snap(raw, from, ev) : raw, late = daysBetween(dueD, today);
         return { k, name, done, own: !!own, every: ev, last: lastD, due: dueD, late, isDue: late >= 0, moved: dueD !== raw };
       }).filter(Boolean);
+      // Add A Job (app/www/carejobs.js, tests 4800-4809): the keeper's own jobs, kept on the animal as `jobs`; a Done is a
+      // Note naming the job (its `job` id), so Undo or Delete of the entry puts it back; Maintenance Days move them too
+      const CJ = (typeof window !== "undefined" ? window : globalThis).CareJobs;
+      const jobList = CJ && !a.archived ? CJ.list(a.jobs, mine.filter((l) => l.d.job || l.d.type === "note").map((l) => l.d), today, { from: readDate(a.added) || "", snap: md ? (d, last, ev) => snap(d, last || d, ev) : null }) : [];
       const lastW = weights.length ? weights[weights.length - 1] : null;
       // the newest Temp / Humidity reading, checked against the day or night target it was taken for
       let lastReading = null, lastRh = null, lastT = null;
@@ -533,7 +537,7 @@
         return { name, act: gearAct(g), every, last: lastD, due: dueD, late, isDue: late != null && late >= 0, moved: dueD !== raw };
       });
       const bulbs = bulbsOf(a, mine, today, snap);
-      return { ...a, bulbList: bulbs, brum: brum.now, brumPast: brum.past, trackWeight: trackW, lastReading, targets, logs: mine, lastFeed, lastOffer, lastShed, weights, lastW, due, feedMoved: feedMoved && !!due, keepExact: !!a.keepExact, status, statusText, alerts, streak, sheds, shedAvg, sinceShed, shedSoon, careDue, course, quarantine, gearList: gear, badShed, blueSince, preySize: prey, prey: a.prey === "[object Object]" ? "" : a.prey, growth, payday };
+      return { ...a, bulbList: bulbs, brum: brum.now, brumPast: brum.past, trackWeight: trackW, lastReading, targets, logs: mine, lastFeed, lastOffer, lastShed, weights, lastW, due, feedMoved: feedMoved && !!due, keepExact: !!a.keepExact, status, statusText, alerts, streak, sheds, shedAvg, sinceShed, shedSoon, careDue, jobList, course, quarantine, gearList: gear, badShed, blueSince, preySize: prey, prey: a.prey === "[object Object]" ? "" : a.prey, growth, payday };
     });
     const byId = Object.create(null); animals.forEach((a) => { byId[a.id] = a; });
     const active = animals.filter((a) => !a.archived);
@@ -553,6 +557,13 @@
         if (!c.isDue) { if (later(c.due)) c.away = true; return; }
         if (away.now) { c.away = true; c.isDue = false; }
         else if (onTrip(c.due)) { away.shifted.push({ a, what: c.name }); c.awayDue = c.due; c.due = home; c.late = daysBetween(home, today); }
+      });
+      // (the keeper's own jobs too, as care: Add A Job)
+      (a.jobList || []).forEach((j) => {
+        if (j.paused || j.finished) return;
+        if (!j.isDue) { if (later(j.next)) j.away = true; return; }
+        if (away.now) { j.away = true; j.isDue = false; }
+        else if (onTrip(j.next)) { away.shifted.push({ a, what: j.name }); j.awayDue = j.next; j.next = home; j.left = daysBetween(today, home); j.late = Math.max(0, -j.left); }
       });
       // gear and UVB bulbs rest with the trip too (D3): no row or reminder on trip days; one that came due counts from Back
       a.gearList.forEach((g) => {
@@ -608,6 +619,7 @@
       if (a.status === "late") todayRows.push({ kind: "feed", state: "late", a, text: a.statusText, rank: 0, late: daysBetween(a.feedFrom || a.due, today) });
       else if (a.status === "due") todayRows.push({ kind: "feed", state: "due", a, text: a.statusText, rank: 1, late: 0 });
       a.careDue.filter((c) => c.isDue).forEach((c) => todayRows.push({ kind: "care", state: c.late > 0 ? "late" : "due", a, care: c, text: c.late > 0 ? `${c.name}: Overdue ${c.late}d` : `${c.name} Due Today`, rank: c.late > 0 ? 0 : 1, late: c.late }));
+      (a.jobList || []).filter((j) => j.isDue && !j.away).forEach((j) => todayRows.push({ kind: "job", state: j.late > 0 ? "late" : "due", a, job: j, text: j.late > 0 ? `${j.name}: Overdue ${j.late}d` : `${j.name} Due Today`, rank: j.late > 0 ? 0 : 1, late: j.late }));
       a.alerts.forEach((al) => todayRows.push({ kind: "alert", state: "warn", a, text: al.text, rank: 2 }));
       if (a.course && !a.course.dosed) todayRows.push({ kind: "dose", state: "due", a, text: `${a.course.what}: Day ${a.course.day} Of ${a.course.days}, Dose Due`, rank: 1 });
       if (a.quarantine && a.quarantine.done) todayRows.push({ kind: "quarantine", state: "ok", a, text: "Quarantine Done", rank: 3 });

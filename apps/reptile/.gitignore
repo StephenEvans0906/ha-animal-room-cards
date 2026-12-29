@@ -12,3 +12,5 @@ www/link.js
 www/appupdate.js
 # copied from ../shared/appkit.js by scripts/configure.js (the shared app kit)
 www/appkit.js
+# copied from ../../app/www/carejobs.js by scripts/configure.js (Add A Job, shared with Siphon and Leaflitter)
+www/carejobs.js
