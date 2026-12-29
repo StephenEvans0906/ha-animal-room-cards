@@ -27,6 +27,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .appbar h1:focus { outline: none; }
 .appbar .acts { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
 .appbar.k-bar .acts { flex-wrap: nowrap; gap: var(--k-sp1); } /* (the kit's round buttons: one row, 4 apart) */
+/* (cut-off text, test5001: a bar with worded buttons, Breeding's Pairing and Clutch, puts them under the title when the title's
+   longest word wouldn't fit beside them on a narrow phone or at big text, "Breedi / ng") */
+.appbar.k-bar:has(> .acts > .k-btn) { flex-wrap: wrap; row-gap: 0; padding-bottom: var(--k-sp1); } .appbar.k-bar:has(> .acts > .k-btn) > h1.k-title { flex-basis: min-content; } .appbar.k-bar:has(> .acts > .k-btn) > .acts { margin-left: auto; }
 .tbtn { min-height: 48px; min-width: 48px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); font-weight: 600; font-size: .95rem; }
 .tbtn.icon { padding: 0; font-size: 1.2rem; }
 .tbtn.acc { background: var(--accent); border-color: var(--accent); color: #1f1004; }
@@ -85,8 +88,8 @@ main { max-width: 760px; margin: 0 auto; padding: 12px calc(16px + var(--ir)) ma
 .trow.s-late { border-left-color: var(--late); } .trow.s-due { border-left-color: var(--warn); } .trow.s-warn { border-left-color: var(--warn); } .trow.s-soon { border-left-color: var(--blue); } .trow.s-ok { border-left-color: var(--ok); }
 .trow .tt { flex: 1 1 9rem; min-width: 0; min-height: 48px; text-align: left; background: none; border: 0; padding: 0; }
 .trow div.tt { min-height: 0; } /* (a plain line such as an animal's warning: the 48px is for tappable rows, test3650) */
-.trow .tn { font-weight: 700; overflow-wrap: anywhere; }
-.trow .tx { color: var(--soft); font-size: .92rem; overflow-wrap: anywhere; }
+.trow .tn { font-weight: 700; overflow-wrap: break-word; }
+.trow .tx { color: var(--soft); font-size: .92rem; overflow-wrap: break-word; }
 .trow .tdue { font-size: 1.2em; font-weight: 700; overflow-wrap: anywhere; }
 .trow .tdo { display: flex; flex-wrap: wrap; gap: 6px; margin-left: auto; }
 .qb { min-height: 48px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--line); background: #122b1a; font-weight: 600; }
@@ -132,7 +135,7 @@ svg.chart { width: 100%; height: auto; display: block; }
 .lday { margin: 14px 2px 6px; color: var(--sand); font-weight: 700; font-size: .95rem; }
 .lrow { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding: 10px 12px; border-bottom: 1px solid var(--line); }
 .lrow:last-child { border-bottom: 0; }
-.lrow .lt { flex: 1 1 12rem; min-width: 0; overflow-wrap: anywhere; }
+.lrow .lt { flex: 1 1 12rem; min-width: 0; overflow-wrap: break-word; }
 .lrow .lk { font-weight: 700; }
 .lrow .ln { color: var(--soft); font-size: .9rem; }
 .lrow .amt { font-weight: 700; font-variant-numeric: tabular-nums; }
@@ -324,7 +327,7 @@ main .card .acts .btn { flex: 1 1 9rem; }
 .samplebar .sbt, .hintcard .sbt { font-weight: 700; color: var(--sand); }
 .samplebar p, .hintcard p { margin: 4px 0 10px; }
 .sacts { display: flex; flex-wrap: wrap; gap: 8px; }
-.sacts .btn { flex: 1 1 8rem; min-height: 48px; }
+.sacts .btn { flex: 1 1 8rem; min-height: 48px; min-width: min-content; } /* (cut-off text, test5001: never narrower than its longest word, "Sample / s" at big text) */
 .sheet details.moredet { margin-top: 16px; border-top: 1px solid var(--line); padding-top: 4px; }
 .sheet details.moredet > summary { min-height: 48px; display: flex; align-items: center; gap: 6px; font-weight: 700; color: var(--accent); cursor: pointer; }
 .sheet .acts.stick { position: sticky; bottom: -20px; padding: 10px 0 16px; background: linear-gradient(180deg, rgba(9,23,13,0) 0, #09170d 14px); z-index: 2; }
@@ -374,9 +377,9 @@ main .card .acts .btn { flex: 1 1 9rem; }
 /* the shared kit's rows (apps/shared/appkit.js .k-row, step 6): a row's own buttons are 48px pills (Fed, Refused, Done) */
 .k-row .tdo .qb { border-radius: var(--k-r3); border: 0; padding: 0 16px; background: var(--k-surface-3); color: var(--k-ink); }
 .k-row .tdo .qb.acc { background: var(--k-accent); color: var(--k-on-accent); }
-.trow.k-row { margin: 0; border-left: 0; flex-wrap: nowrap; } .k-group > .lrow.k-row { border-bottom: 0; }
+.trow.k-row { margin: 0; border-left: 0; } .k-group > .lrow.k-row { border-bottom: 0; }
 .mlist.k-group .k-row-av { font-size: 1.3rem; }
-.lrow.k-row { flex-wrap: nowrap; }
+/* (cut-off text, test5001: a kit row's buttons go under the name when a word of it wouldn't fit beside them, "Noodles / worth") */
 /* the shared kit's sheets (step 7): a bottom sheet ends above the toast (--toasth), a full-screen one keeps its footer clear of it */
 .overlay.k-scrim { --k-sheet-b: var(--toasth, 0px); }
 .overlay.k-scrim:has(> .k-full) { padding-bottom: var(--toasth, 0px); }
