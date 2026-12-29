@@ -16,9 +16,11 @@ Staged by group: Crab (salt) 17, Invert (salt) 71, Invert (fresh) 4, Snail (fres
 
 ## Merge notes
 
-- I merged the staged entries into a scratch copy of `app/www/species-data.js`. test330, 331, 332, 333 and 338 pass, as long as test330's 460 KB size cap is raised.
-- **That cap will fail on merge.** The merged file is about 849 KB (the current file is about 422 KB). The cap needs raising, or the guide needs splitting or lazy-loading.
-- test330's "at least 250 species" and test338's "coverage kept" still hold.
+- I merged the staged entries into a scratch copy of `app/www/species-data.js` and ran the 88 tests that read the guide. All of them pass except these three:
+  - **test330: the 460 KB size cap.** The merged file is about 849 KB (the current file is about 422 KB). The cap needs raising, or the guide needs splitting or lazy-loading.
+  - **test700 and test1311: the species count in the store text.** The store/site copy states the guide's species count ("guide to N fish"); that count must be updated to the merged total.
+- These checks hold on the merged copy: test330's "at least 250 species", test338's "coverage kept", and test1140 (sources, value sanity).
+- Two pH ranges narrower than 0.3 (a test1140 rule) were widened to 8.1–8.4, with `ph` added to `unc`: auriga-butterflyfish (8.2–8.4) and deepwater-candy-basslet (8.1–8.2).
 
 ## Suggested synonyms for existing entries (freshwater shrimp and snail color lines)
 
