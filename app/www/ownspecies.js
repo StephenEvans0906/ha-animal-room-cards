@@ -68,9 +68,18 @@
   const all = () => store.all();
   const get = (id) => all().find((x) => x.id === id) || null;
   // the guide with this phone's species in it (SpeciesData.load: search, links, fit, mates and the planner all read it)
+  let waiting = false;
   function apply() {
     const S = W.SpeciesData; if (!S || typeof S.load !== "function") return false;
-    if (!builtins) builtins = Array.isArray(W.SPECIES_DATA) ? W.SPECIES_DATA.filter((s) => s && !s.own) : [];
+    if (!builtins) {
+      // the guide loads on first use (species.js need()): until it is in, loading only this phone's species would make the
+      // guide look loaded with none of the built-ins, so they join when it arrives ("speciesready"), without fetching it now
+      if (!Array.isArray(W.SPECIES_DATA)) {
+        if (!waiting && typeof W.addEventListener === "function") { waiting = true; W.addEventListener("speciesready", () => { waiting = false; apply(); }, { once: true }); }
+        return true;
+      }
+      builtins = W.SPECIES_DATA.filter((s) => s && !s.own);
+    }
     const ids = new Set(builtins.map((s) => s.id));
     S.load(builtins.concat(all().filter((x) => !ids.has(x.id))));
     return true;
