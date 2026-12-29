@@ -61,22 +61,36 @@ Branch `claude/launch-reminders`. Tests 870-872 (plus the existing 65, 120, 310-
 - Force stop (Settings › Force Stop, or some phones' "clean up" that force-stops) clears Android alarms until Siphon
   is opened again. No app can avoid that.
 
-## What each reminder offers (29 Dec 2026, branch `claude/notif-actions`, tests 4500, 4510, 4520)
-Buttons only ever log one thing: a reminder that covers several animals, colonies or jobs has no log button, only a tap.
+## What each reminder offers (29 Dec 2026, branches `claude/notif-actions` then `claude/notif-per-item`, tests 4500-4530)
+Corkbark and Leaflitter post **one notification per animal / colony per day** (Stephen's choice), so nearly every
+reminder carries a button. A button only ever logs one job for one animal or colony.
 
 | App | Reminder | Buttons | Tap opens |
 |---|---|---|---|
-| Siphon (native `SiphonReminders`, unchanged buttons) | one notification per task, bundled under the day's summary | Log It · In 2 Hours · Tomorrow (a water test, treatment or quarantine: Open) | **that tank's page** (was Today); Open still goes to the test form |
+| Siphon (native `SiphonReminders`, unchanged buttons) | one notification per task, bundled under the day's summary | Log It · In 2 Hours · Tomorrow (a water test, treatment or quarantine: Open) | **that tank's page**; Open still goes to the test form |
 | Siphon | the day's summary (or One Summary A Day) | none | Today |
-| Siphon (older shell, LocalNotifications only) | one daily summary | none | Today (new: before, the app just opened) |
-| Corkbark | a day with exactly one feed | **Fed** · **Refused** | that animal's page |
-| Corkbark | a day with exactly one care job (misting etc.) | **Done** | that animal's page |
-| Corkbark | a day with several jobs for one animal (or one dose, gear, bulb, weigh-in) | none | that animal's page |
-| Corkbark | a day with several animals, or the freezer | none | Today |
-| Leaflitter | a day with exactly one colony's misting | **Misted + Fed** | that colony's page |
-| Leaflitter | a day with exactly one colony's Protein / Calcium / Top-Up | **Done** | that colony's page |
-| Leaflitter | one colony with several jobs (or Quarantine Done) | none | that colony's page |
-| Leaflitter | several colonies | none | Today |
+| Siphon (older shell, LocalNotifications only) | one daily summary | none | Today |
+| Corkbark | an animal with a feed due (other jobs listed in the text) | **Fed** · **Refused** | that animal's page |
+| Corkbark | an animal with exactly one care job (misting etc.) | **Done** | that animal's page |
+| Corkbark | an animal with several non-feed jobs, or only a dose, gear, bulb or weigh-in | none | that animal's page |
+| Corkbark | used-up feeders | none | Today |
+| Leaflitter | a colony with misting due (other jobs listed) | **Misted + Fed** | that colony's page |
+| Leaflitter | a colony with exactly one Protein / Calcium / Top-Up | **Done** | that colony's page |
+| Leaflitter | a colony with several other jobs, or Quarantine Done | none | that colony's page |
+| Both | the day's summary (Android, 2+ due): "Corkbark · 9 Animals Due", "Leaflitter · 5 Colonies To Tend" | none | Today |
+
+The stack: every reminder has `group` (Android) and `threadIdentifier` (iPhone) `corkbark.reminders` /
+`leaflitter.reminders`. On Android a `groupSummary` notification per day (2+ due) heads the stack, with an inbox list of
+each animal's first job; on iPhone the thread stacks them and no summary is posted (it would be one more notification).
+At most 30 per day, most overdue first; the summary then says "Showing The First 30, N More In The App" and its last line
+"+N More: Open Today". At most 60 scheduled in all (iPhone keeps 64), nearest days first; a later day that doesn't fit
+gets one notification for the whole day (no buttons), and is planned in full at the next open.
+
+Ids: a number from "a|&lt;animal id&gt;|&lt;day&gt;" ("c|&lt;colony id&gt;|&lt;day&gt;", "sum|&lt;day&gt;"; FNV-1a), stable, so a new plan
+replaces the old one. Every schedule first cancels the old one-a-day ids (Corkbark 7100-7106, Leaflitter 9100-9113:
+an updating phone never gets both), the ids it set last time (kept on the phone: `corkbark/pref.remids`,
+`isopod/remids`) and any pending reminder the plugin lists with `extra.rem` "cb" / "lf". Reminder time, quiet hours and
+the on/off setting are as before.
 
 How it works (Corkbark `rapp.js` `reminderPlan` / `reminderAction`, Leaflitter `isoapp.js` `remPlan` / `remAction`):
 - The action types (`cb-feed`, `cb-care`, `lf-mist`, `lf-done`) are registered with `LocalNotifications.registerActionTypes`
@@ -99,7 +113,8 @@ Phone checks (only a real phone can prove these):
    animal, "✅ Logged: … Fed" with Undo, one feed in History. Same with the phone locked (Android asks to unlock first).
 2. iPhone: long-press the same reminder: Fed and Refused show; Fed opens the app and logs once.
 3. Leaflitter, one colony due: Misted + Fed from the shade, app closed and app open.
-4. A day with two animals due: no buttons; a tap opens Today.
+4. A day with two animals due: two notifications stacked under "Corkbark · 2 Animals Due" (Android) or one stack
+   (iPhone), each with Fed; a tap on the summary opens Today. 30+ animals: the summary says how many more.
 5. Siphon: tap a task notification (not a button): the tank's page; tap the summary: Today.
 
 ## Phone check list for Stephen (only a real phone can prove these)
