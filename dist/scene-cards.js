@@ -149,6 +149,11 @@ const WALL = `
 .lts { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); grid-auto-rows:minmax(104px,1fr); gap:12px; }
 .lt { display:flex; flex-direction:column; justify-content:space-between; gap:8px; padding:18px; border-radius:20px; background:var(--surface); font-size:19px; font-weight:700; line-height:1.2; cursor:pointer; transition:background .25s,color .25s,opacity .12s; } .lt ha-icon { --mdc-icon-size:32px; color:var(--muted); } .lt small { display:block; margin-top:4px; font-size:16px; font-weight:600; color:var(--muted); }
 .lt.lit { background:linear-gradient(160deg,var(--c),color-mix(in srgb,var(--c) 78%,#7a4a1c)); color:var(--ci); } .lt.lit :is(ha-icon,small) { color:inherit; } .lt.gone { color:var(--muted); } .lt.gone ha-icon { color:var(--warn); }
+.hm { position:relative; min-width:0; min-height:0; flex:1; container-type:size; display:grid; place-items:center; overflow:hidden; } .hm .fit { position:relative; aspect-ratio:var(--ar); width:min(100cqw,100cqh*var(--ar)); } .hm :is(canvas,svg) { position:absolute; inset:0; width:100%; height:100%; } .hm canvas { border-radius:20px; pointer-events:none; } .hm canvas + canvas { transition:opacity .45s; }
+.hm .bot { fill:var(--good); stroke:var(--bg); stroke-width:4; pointer-events:none; } .hm .rp { fill:transparent; stroke:none; cursor:pointer; } .hm .rp:active { fill:#ffffff1f; } .hm .rp.on { fill:color-mix(in srgb,var(--acc) 42%,transparent); stroke:var(--acc); stroke-width:5; } .hm .rp:focus-visible { outline:none; stroke:var(--acc); stroke-width:5; }
+.hm text { font:700 25px var(--font,sans-serif); letter-spacing:.09em; fill:#f6ecdc; opacity:.78; text-anchor:middle; pointer-events:none; paint-order:stroke; stroke:#0b0908cc; stroke-width:7px; stroke-linejoin:round; } .hm text.up { opacity:1; } .hm text.sm { font-size:22px; letter-spacing:0; } .hm text.bad { fill:var(--warn); }
+.box .wait { display:grid; place-items:center; color:var(--muted); font-size:18px; font-weight:600; }
+.hm .ex { position:absolute; top:0; right:0; display:flex; gap:10px; } .hm .ex div { min-height:48px; display:flex; align-items:center; gap:8px; padding:0 16px; border-radius:16px; background:var(--surface); font-size:16px; font-weight:700; cursor:pointer; } .hm .ex .lit { background:var(--on); color:#2b1c05; } .hm .ex ha-icon { --mdc-icon-size:22px; } .vac .hm { min-height:320px; }
 .vac { display:flex; flex-direction:column; gap:12px; min-height:0; } .vac .sl { font-size:17px; font-weight:600; } .vac .pl { flex:1; min-height:320px; height:auto; } .vb { display:grid; grid-auto-flow:column; grid-auto-columns:1fr; gap:10px; }
 .vac .so { flex:none; min-height:56px; display:flex; align-items:center; justify-content:center; gap:8px; border-radius:16px; background:var(--surface); font-size:17px; font-weight:700; cursor:pointer; } .vac .so.on { background:var(--acc); color:var(--bg); }
 .dial { display:flex; align-items:center; gap:16px; padding-top:18px; border-top:1px solid var(--line); } .in { flex:1; min-width:0; display:flex; align-items:center; gap:14px; font-size:18px; font-weight:700; cursor:pointer; } .in b { font:400 52px/1 var(--hf); color:var(--acc); } .in small { display:block; margin-top:3px; font-size:15px; font-weight:600; color:var(--muted); }
@@ -242,15 +247,20 @@ const note = (t) => { clearTimeout(this._planNoteT); this._planNote = t; if (t) 
 const word = (t, at, cls) => t.map((l, i) => `<text class="${cls}" x="${at[0]}" y="${at[1] + 18 + (i - (t.length - 1) / 2) * 58}">${esc(l)}</text>`).join("");
 const pick = (r) => () => { if (!r.clean) return note(`${r.name}: ${r.note || "Not Mapped Yet"}`); if (!can) return note("Pause It First"); if (this._planNote) note(""); if (on(r)) this._picked.delete(r.clean); else this._picked.add(r.clean); redraw(); };
 const here = p.here_t && low(this._tv(p.here_t)), inRoom = here && rooms.find((r) => low(r.clean) === here), bot = p.home_t && this._truthy(p.home_t) ? p.dock : inRoom ? inRoom.dot || [inRoom.at[0], inRoom.at[1] + 75] : null;
-const svg = `<svg class="pl" viewBox="${p.view.join(" ")}" role="group" aria-label="Floor Plan">${rooms.map((r) => `<polygon class="rp${on(r) ? " on" : ""}" points="${pts(r.points)}" aria-label="${esc(r.name)}" aria-pressed="${on(r)}"${this._regAction(null, null, pick(r))}/>`).join("")}` +
+let svg = `<svg class="pl" viewBox="${p.view.join(" ")}" role="group" aria-label="Floor Plan">${rooms.map((r) => `<polygon class="rp${on(r) ? " on" : ""}" points="${pts(r.points)}" aria-label="${esc(r.name)}" aria-pressed="${on(r)}"${this._regAction(null, null, pick(r))}/>`).join("")}` +
 `${(p.gaps || []).map(([a, b]) => `<path class="gap" d="M${a.join(" ")}L${b.join(" ")}"/>`).join("")}${(p.fixtures || []).map((f) => `<polygon class="fx" points="${pts(f)}"/>`).join("")}${p.outline ? `<polygon class="out" points="${pts(p.outline)}"/>` : ""}` +
 `${rooms.map((r) => word(r.text || [r.name], r.at, on(r) ? "on" : r.clean ? "" : "no")).join("")}${(p.words || []).map((x) => word(x.text, x.at, "no")).join("")}${bot ? `<circle class="bot" cx="${bot[0]}" cy="${bot[1]}" r="24"/>` : ""}</svg>`;
+if (p.on_map && this._mapOk()) {
+const q = rooms.filter((r) => r.map), i = inRoom && inRoom.map, b2 = p.home_t && this._truthy(p.home_t) ? p.map_dock : i ? i.dot || [i.at[0], i.at[1] + 42] : null;
+svg = this._mapBody(q.map((r) => `<polygon class="rp${on(r) ? " on" : ""}" points="${pts(r.map.points)}" aria-label="${esc(r.name)}" aria-pressed="${on(r)}"${this._regAction(null, null, pick(r))}/>`).join("") + q.map((r) => this._mapWord(r.map.text || [r.name], r.map.at, on(r))).join("") + (b2 ? `<circle class="bot" cx="${b2[0]}" cy="${b2[1]}" r="15"/>` : ""));
+}
 if (!can) return svg;
 if (this._planRest) return `${svg}<div class="so">Sent</div>`;
 const names = rooms.filter(on).map((r) => r.clean), tap = names.length ? { action: "perform", service: p.service, data: { room: names.join(", ") }, toast: `${names.length > 2 ? `${names.length} Rooms` : names.join(" + ")} Sent` } : p.all.tap;
 const send = () => { if (tap.confirm) return void this._runTap(tap); this._picked.clear(); this._planRest = setTimeout(() => { this._planRest = null; redraw(); }, 5000); this._executeTap(tap); redraw(); };
 return `${svg}<div class="so on"${this._regAction(null, null, send)}>${esc(names.length ? `Clean ${names.length > 2 ? `${names.length} Rooms` : names.join(" + ")}` : p.all.name)}</div>`;
 }
+_mapOk() { return false; }
 _dialNow(d) {
 const st = this._st(d.entity), v = st && st.attributes && st.attributes.temperature, t = this._turned;
 if (!st || typeof v !== "number" || !Number.isFinite(v)) return null;
@@ -556,6 +566,63 @@ wheel("fl", 4, 80) + wheel("fr", 192, 80) + wheel("rl", 4, 372) + wheel("rr", 19
 `</svg>${btns}${tires}</div>${chips.length ? `<div class="meta" style="justify-content:center">${chips.join("")}</div>` : ""}`;
 }
 }
+const lin = (c) => c.map((v) => (v / 255) ** 2.2);
+const TONE = new Uint8ClampedArray(6001);
+for (let i = 0; i <= 6000; i++) { const v = (i / 2000) ** 2 * 1.15; TONE[i] = 255 * Math.max(0, Math.min(1, (v * (2.51 * v + 0.03)) / (v * (2.43 * v + 0.59) + 0.14))) ** (1 / 2.2) + 0.5; }
+const mixMap = (layers, want, box, lit) => {
+const [bx, by, bw, bh] = box, sum = new Float32Array(bw * bh * 3);
+for (const l of layers) {
+const t = l.lamp ? want.get(l.lamp) : Array(3).fill(l.base ? lit : 1 - lit);
+if (!t || !(t[0] + t[1] + t[2] > 0)) continue;
+const T = t.map((k) => { const a = new Float32Array(256); for (let i = 0; i < 256; i++) a[i] = (i / 255) ** 2 * l.max * k; return a; }), [R, G, B] = T, d = l.px, [lx, ly, lw, lh] = l.at;
+for (let y = Math.max(ly, by), ye = Math.min(ly + lh, by + bh); y < ye; y++) {
+let i = ((y - ly) * lw + Math.max(0, bx - lx)) * 3, o = ((y - by) * bw + Math.max(0, lx - bx)) * 3;
+for (let n = Math.min(lx + lw, bx + bw) - Math.max(lx, bx); n > 0; n--, i += 3, o += 3) { sum[o] += R[d[i]]; sum[o + 1] += G[d[i + 1]]; sum[o + 2] += B[d[i + 2]]; }
+}
+}
+const out = new Uint8ClampedArray(bw * bh * 4);
+for (let i = 0, o = 0; o < out.length; i += 3, o += 4) { out[o] = TONE[Math.min(6000, Math.sqrt(sum[i]) * 2000) | 0]; out[o + 1] = TONE[Math.min(6000, Math.sqrt(sum[i + 1]) * 2000) | 0]; out[o + 2] = TONE[Math.min(6000, Math.sqrt(sum[i + 2]) * 2000) | 0]; out[o + 3] = 255; }
+return out;
+};
+class HouseMap {
+constructor(c, hass, done) { this.c = c; this.hass = hass; this.done = done; this.els = [0, 1].map(() => Object.assign(document.createElement("canvas"), { width: c.size[0], height: c.size[1] })); this.els[1].style.opacity = 0; }
+load() {
+if (this.ready || this.busy || Date.now() < (this.again || 0)) return;
+this.busy = true;
+const one = async (l) => {
+const r = await this.hass().callWS({ type: "auth/sign_path", path: `${this.c.dir}/${l.file}`, expires: 600 }), img = new Image();
+await new Promise((yes, no) => { const slow = setTimeout(() => no(new Error("too slow")), 20000); img.onload = () => { clearTimeout(slow); yes(); }; img.onerror = () => { clearTimeout(slow); no(new Error("no picture")); }; img.src = r.path; });
+const [, , w, h] = l.at, cv = Object.assign(document.createElement("canvas"), { width: w, height: h }), x = cv.getContext("2d", { willReadFrequently: true });
+x.drawImage(img, 0, 0, w, h);
+const d = x.getImageData(0, 0, w, h).data, px = new Uint8Array(w * h * 3);
+for (let i = 0, o = 0; o < px.length; i += 4, o += 3) { px[o] = d[i]; px[o + 1] = d[i + 1]; px[o + 2] = d[i + 2]; }
+cv.width = cv.height = 0; // gives the memory back at once on an iPad
+return { ...l, px };
+};
+(async () => { const get = async (list) => { const a = []; for (const l of list || []) a.push(await one(l)); return a; }; this.main = await get(this.c.layers); this.away = await get(this.c.away); this.ready = true; })()
+.catch(() => { this.failed = true; this.again = Date.now() + 60000; }).then(() => { this.busy = false; this.done(); });
+}
+show(lights, away) {
+if (!this.ready) return;
+const want = new Map(), inside = new Set(this.c.outside || []); let lit = 0;
+for (const l of lights) if (l.on) {
+const k = 0.22 + 0.78 * (l.br / 255), c = l.rgb ? lin(l.rgb.map((v) => v * 0.9 + 25)) : lin(l.tint || [255, 210, 160]);
+want.set(l.lamp, c.map((v) => v * k)); if (!inside.has(l.lamp)) lit += k / 5;
+}
+const key = JSON.stringify([...want, away]);
+if (key === this.key) return;
+const first = !this.key; this.key = key; this.job = [want, away, Math.min(1, lit), first];
+if (!this.frame) this.frame = requestAnimationFrame(() => { this.frame = null; this.draw(...this.job); });
+}
+draw(want, away, lit, first) {
+const [now, was] = this.els, [w, h] = this.c.size, x = now.getContext("2d");
+if (!first) { was.style.transition = "none"; was.getContext("2d").drawImage(now, 0, 0); was.style.opacity = 1; void was.offsetWidth; was.style.transition = ""; }
+x.putImageData(new ImageData(mixMap(this.main, want, [0, 0, w, h], lit), w, h), 0, 0);
+const q = this.c.awayAt;
+if (away && q && this.away.length) x.putImageData(new ImageData(mixMap(this.away, want, q, lit), q[2], q[3]), q[0], q[1]);
+was.style.opacity = 0;
+}
+}
 class WallCard extends SceneCard {
 setConfig(config) {
 super.setConfig({ look: "ember", scene: {}, hero: {}, ...config });
@@ -635,6 +702,15 @@ let body = "";
 if (m.sheet) {
 const c = (this._config.sheets || {})[m.sheet] || {}, items = (c.items || []).filter((i) => this._isShown(i));
 body = `<div class="vac"><div class="sl" role="status">${esc(this._planNote || this._tv(c.line_t))}</div>${c.plan ? this._planBody(c.plan) : ""}<div class="vb">${items.map((i) => `<div class="so"${this._regAction(i.tap)}><ha-icon icon="${esc(i.icon)}"></ha-icon>${esc(i.name)}</div>`).join("")}</div></div>`;
+} else if (this._mapOk()) {
+const map = this._config.wall.map, all = (m.items || []).filter((i) => this._isShown(i)), at = all.filter((i) => i.area || i.spot);
+const shape = (i, l) => { const a = `class="rp" aria-label="${esc(`${i.name}, ${l.sub}`)}" aria-pressed="${l.on}"${this._regAction(i.tap, i.hold)}`; return i.spot ? `<circle cx="${i.spot[0]}" cy="${i.spot[1]}" r="${Number(i.spot[2]) || 60}" ${a}/>` : `<polygon points="${i.area.map((q) => q.join(",")).join(" ")}" ${a}/>`; };
+const word = (i, l) => i.at ? this._mapWord(i.text || [i.name], i.at, l.on) + (/^(On|Off|100%)$/.test(l.sub) ? "" : `<text class="sm${l.gone ? " bad" : " up"}" x="${i.at[0]}" y="${i.at[1] + 9 + ((i.text || [1]).length + 1) * 15}">${esc(l.sub)}</text>`) : "";
+const seen = at.map((i) => [i, this._lamp(i)]);
+body = this._mapBody((map.words || []).map((x) => this._mapWord(x.text, x.at)).join("") + seen.sort((a, b) => (a[0].spot ? 1 : 0) - (b[0].spot ? 1 : 0)).map((x) => shape(...x)).join("") + seen.map((x) => word(...x)).join(""),
+all.filter((i) => !at.includes(i)).map((i) => { const l = this._lamp(i); return `<div class="${l.on ? "lit" : ""}" aria-pressed="${l.on}"${this._regAction(i.tap, i.hold)}><ha-icon icon="${esc(l.gone ? "mdi:power-plug-off-outline" : i.icon || "mdi:lightbulb")}"></ha-icon>${esc(i.name)}</div>`; }).join(""));
+} else if (this._config.wall.map && !(this._map && this._map.failed)) {
+body = `<div class="wait" role="status">Loading The House</div>`;
 } else {
 body = `<div class="lts">${(m.items || []).filter((i) => this._isShown(i)).map((i) => {
 const l = this._lamp(i), c = l.rgb ? `rgb(${l.rgb.join(",")})` : "var(--on)";
@@ -642,7 +718,16 @@ return `<div class="lt${l.on ? " lit" : ""}${l.gone ? " gone" : ""}" aria-presse
 }).join("")}</div>`;
 }
 this._put(this._parts.spot, `${tabs}<div class="box">${body}</div>`);
+const map = this._config.wall.map, host = this._parts.spot.querySelector(".hm .fit");
+if (!map) return;
+if (!this._map) { this._map = new HouseMap(map, () => this._hass, () => this._requestRender(true)); }
+this._map.load();
+if (host && this._map.els[0].parentNode !== host) host.prepend(...this._map.els);
+if (host) this._map.show(modes.flatMap((x) => x.items || []).filter((i) => i.lamp).map((i) => ({ lamp: i.lamp, tint: i.tint, ...this._lamp(i), br: Number(((this._st(i.entity) || {}).attributes || {}).brightness) || 255 })), Boolean(map.away_t && this._truthy(map.away_t)));
 }
+_mapOk() { return Boolean(this._map && this._map.ready); }
+_mapWord(t, at, up) { return t.map((l, i) => `<text class="${up ? "up" : ""}" x="${at[0]}" y="${at[1] + 9 + (i - (t.length - 1) / 2) * 30}">${esc(l)}</text>`).join(""); }
+_mapBody(inner, extra = "") { const [w, h] = this._config.wall.map.size; return `<div class="hm" style="--ar:${w / h}"><div class="fit"><svg viewBox="0 0 ${w} ${h}" role="group" aria-label="House Map">${inner}</svg></div>${extra ? `<div class="ex">${extra}</div>` : ""}</div>`; }
 _drawDial() {
 const c = (this._config.wall || {}).dial;
 if (!c) return;
