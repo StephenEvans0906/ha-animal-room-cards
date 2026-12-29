@@ -61,6 +61,47 @@ Branch `claude/launch-reminders`. Tests 870-872 (plus the existing 65, 120, 310-
 - Force stop (Settings › Force Stop, or some phones' "clean up" that force-stops) clears Android alarms until Siphon
   is opened again. No app can avoid that.
 
+## What each reminder offers (29 Dec 2026, branch `claude/notif-actions`, tests 4500, 4510, 4520)
+Buttons only ever log one thing: a reminder that covers several animals, colonies or jobs has no log button, only a tap.
+
+| App | Reminder | Buttons | Tap opens |
+|---|---|---|---|
+| Siphon (native `SiphonReminders`, unchanged buttons) | one notification per task, bundled under the day's summary | Log It · In 2 Hours · Tomorrow (a water test, treatment or quarantine: Open) | **that tank's page** (was Today); Open still goes to the test form |
+| Siphon | the day's summary (or One Summary A Day) | none | Today |
+| Siphon (older shell, LocalNotifications only) | one daily summary | none | Today (new: before, the app just opened) |
+| Corkbark | a day with exactly one feed | **Fed** · **Refused** | that animal's page |
+| Corkbark | a day with exactly one care job (misting etc.) | **Done** | that animal's page |
+| Corkbark | a day with several jobs for one animal (or one dose, gear, bulb, weigh-in) | none | that animal's page |
+| Corkbark | a day with several animals, or the freezer | none | Today |
+| Leaflitter | a day with exactly one colony's misting | **Misted + Fed** | that colony's page |
+| Leaflitter | a day with exactly one colony's Protein / Calcium / Top-Up | **Done** | that colony's page |
+| Leaflitter | one colony with several jobs (or Quarantine Done) | none | that colony's page |
+| Leaflitter | several colonies | none | Today |
+
+How it works (Corkbark `rapp.js` `reminderPlan` / `reminderAction`, Leaflitter `isoapp.js` `remPlan` / `remAction`):
+- The action types (`cb-feed`, `cb-care`, `lf-mist`, `lf-done`) are registered with `LocalNotifications.registerActionTypes`
+  before the first schedule. Each notification carries `actionTypeId` only when it is about one job, and `extra.animal` /
+  `extra.bin` + `extra.binId` when it is about one animal or colony (`extra.tab: "today"` and `extra.wall` are kept).
+- Every button opens the app: Capacitor's Android plugin always starts the activity for an action, and the actions are
+  `foreground` on iPhone (they show on a long press). The app then logs through Today's own button code: Corkbark
+  `feedNow` (Fed) and `careDone` (Done) inside `run()`; Leaflitter `card._tendBin` / `card._quickLog`. Same entry, same
+  checks, same sync, then the reminders are planned again. Refused opens Today's Refused form (Today's Refused is a form too).
+- **Confirmation: the app's own toast with Undo** ("✅ Logged: Noodle Fed", "✅ Logged: Dec 24 · Rubber Ducky · Misted &
+  Fed"), on the animal's or colony's page. Chosen over a follow-up notification because the app is in front anyway on both
+  phones, and the toast is the one that carries Undo. Siphon keeps its "Logged ✓ · Tap To Undo" notification and its
+  open toast now says "✅ Logged From Reminder: …".
+- Twice delivered (Android cold start, the page reloaded): each press is kept on the phone by notification id + day (+ the
+  animal or colony and job), so it logs once. A job that isn't due any more (logged in the app meanwhile) logs nothing
+  and says "✅ Nothing To Log: …". A gone animal or colony: "⚠️ Not Logged: … Isn't On This Phone", and Today.
+
+Phone checks (only a real phone can prove these):
+1. Corkbark, one animal due tomorrow: set the reminder hour, wait for it, tap Fed with the app swiped away: it opens on the
+   animal, "✅ Logged: … Fed" with Undo, one feed in History. Same with the phone locked (Android asks to unlock first).
+2. iPhone: long-press the same reminder: Fed and Refused show; Fed opens the app and logs once.
+3. Leaflitter, one colony due: Misted + Fed from the shade, app closed and app open.
+4. A day with two animals due: no buttons; a tap opens Today.
+5. Siphon: tap a task notification (not a button): the tank's page; tap the summary: Today.
+
 ## Phone check list for Stephen (only a real phone can prove these)
 Android (Pro, reminders on):
 1. Set the reminder 3 minutes ahead, lock the phone, leave it on the table: it comes (Doze).

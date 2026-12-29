@@ -247,7 +247,7 @@
   // plugin would open Android 12+'s "Alarms & reminders" screen on every schedule (each resume). Android may move a daily
   // reminder by some minutes; allowWhileIdle still lets it through Doze and battery saver. extra.wall is the clock time, so
   // after a time-zone change ReminderZoneReceiver.java moves it to that time where the phone is now (test1930).
-  const QUIET_FROM = 22, QUIET_TO = 7, REM_IDS = [7100, 7101, 7102, 7103, 7104, 7105, 7106];
+  const QUIET_FROM = 22, QUIET_TO = 7, REM_IDS = [7100, 7101, 7102, 7103, 7104, 7105, 7106], REM_FEED = "cb-feed", REM_CARE = "cb-care";
   const remHour = () => { const h = Math.round(+((db.settings.remind || {}).hour)); return h >= QUIET_TO && h < QUIET_FROM ? h : 8; };
   // Due first (AGENTS.md): a schedule row's first line under its name is when it is due (late red, due today or within 3 days
   // amber), then when it was last done and how often
@@ -292,15 +292,36 @@
       if (care.length > 4) parts.push(`${care.length - 4} more care tasks.`);
       fz.forEach((f) => parts.push(`${f.f.name} are used up.`));
       const n = feeds.length + care.length + rows.filter((x) => ["dose", "gear", "bulb", "weigh"].includes(x.kind)).length;
-      out.push({ id: REM_IDS[i], title: n ? `${n} ${n === 1 ? "Thing" : "Things"} Due Today` : "Freezer Needs Restocking", body: parts.join(" "), schedule: { at, allowWhileIdle: true }, isExactNotification: false, extra: { tab: "today", wall: `${day}T${String(h).padStart(2, "0")}:00` }, smallIcon: "ic_stat_reptile" });
+      // a day about one animal: a tap opens its page (extra.animal); a grouped day opens Today (tab). Buttons only when the
+      // day is exactly one feed (Fed / Refused) or one care job (Done): one button never logs several animals (test4500)
+      const ids = [...new Set(rows.map((x) => (x.a ? x.a.id : "")))], aid = ids.length === 1 && ids[0] ? ids[0] : "";
+      const one = rows.length === 1 && aid ? rows[0] : null;
+      const extra = { tab: "today", wall: `${day}T${String(h).padStart(2, "0")}:00`, day };
+      if (aid) extra.animal = aid;
+      const btn = one && one.kind === "feed" ? REM_FEED : one && one.kind === "care" && one.care && one.care.k ? REM_CARE : "";
+      if (btn === REM_CARE) extra.care = one.care.k;
+      out.push({ id: REM_IDS[i], title: n ? `${n} ${n === 1 ? "Thing" : "Things"} Due Today` : "Freezer Needs Restocking", body: parts.join(" "), schedule: { at, allowWhileIdle: true }, isExactNotification: false, extra, smallIcon: "ic_stat_reptile", ...(btn ? { actionTypeId: btn } : {}) });
     }
     return out;
   }
-  let remSeq = Promise.resolve();
+  let remSeq = Promise.resolve(), remTypesSet = false;
+  // the reminder's buttons (Capacitor action types). Both open the app (Android's plugin always does; foreground on iPhone,
+  // where they show on a long press), log through Today's own button code, and the app's toast with Undo confirms it.
+  async function remTypes(LN) {
+    if (remTypesSet || !LN.registerActionTypes) return;
+    try {
+      await LN.registerActionTypes({ types: [
+        { id: REM_FEED, actions: [{ id: "fed", title: "Fed", foreground: true }, { id: "refused", title: "Refused", foreground: true }] },
+        { id: REM_CARE, actions: [{ id: "done", title: "Done", foreground: true }] },
+      ] });
+      remTypesSet = true;
+    } catch (e) { /* the reminders still come, without buttons */ }
+  }
   function scheduleReminders() {
     const plan = reminderPlan(); W.__reminders = plan;
     const LN = W.Capacitor && W.Capacitor.Plugins && W.Capacitor.Plugins.LocalNotifications; if (!LN) return remSeq;
     remSeq = remSeq.then(async () => {
+      await remTypes(LN);
       try { await LN.cancel({ notifications: REM_IDS.map((id) => ({ id })) }); } catch (e) { /* none yet */ }
       if (plan.length) await LN.schedule({ notifications: plan });
     }).catch(() => {});
@@ -316,6 +337,43 @@
     if (h < QUIET_TO || h >= QUIET_FROM) { toast("⚠️ Reminders Don't Go Out Between 10 PM And 7 AM"); return; }
     db.settings.remind = { on: !!on, hour: h };
     run(() => ({ msg: on ? `Daily Reminder On: ${hourLabel(h)}` : "Daily Reminder Off" }), { close: false, noUndo: true });
+  }
+
+  // A reminder tapped or one of its buttons (test4500). A tap: the animal's page when the reminder is about one animal,
+  // else Today. Fed and Done log through Today's own buttons (quickFeed's feedNow, careDone: the same entry, the same
+  // checks, the toast with Undo, then the reminders are planned again); Refused opens the Refused form, as Today's
+  // Refused does. Android can hand the same press over twice (a cold start, the page reloaded): each reminder (its id and
+  // day, the animal and job) logs at most once, kept on this phone. Nothing is logged when it isn't due any more (logged meanwhile).
+  const REM_ACTED = "corkbark/pref.remacted";
+  const remActed = () => { try { const v = JSON.parse(W.localStorage.getItem(REM_ACTED) || "[]"); return Array.isArray(v) ? v.filter((x) => typeof x === "string") : []; } catch (e) { return []; } };
+  const remActedSet = (list) => { try { W.localStorage.setItem(REM_ACTED, JSON.stringify(list.slice(-40))); return true; } catch (e) { return false; } };
+  async function reminderAction(ev) {
+    const n = (ev && ev.notification) || {}, x = n.extra && typeof n.extra === "object" ? n.extra : {}, act = String((ev && ev.actionId) || "tap");
+    if (act === "dismiss") return;
+    if (model && model.today !== today()) refresh();
+    const a = typeof x.animal === "string" && model ? model.byId[x.animal] : null;
+    const leave = () => { if (W.SitterSheet && W.SitterSheet.back) W.SitterSheet.back(); closeSheet(); };
+    const toToday = () => { leave(); go(() => { ui.tab = "today"; ui.animal = null; ui.more = null; }); };
+    const toAnimal = () => { leave(); go(() => { ui.tab = "animals"; ui.more = null; ui.clutch = null; ui.animal = a.id; ui.atab = "overview"; }); };
+    const logs = ["fed", "refused", "done"].includes(act);
+    const key = a && logs ? `${n.id}|${typeof x.day === "string" ? x.day : String(x.wall || "").slice(0, 10)}|${a.id}|${act}|${x.care || ""}` : "";
+    if (key && remActed().includes(key)) return; // (the same press again: done the first time)
+    const goOn = async () => {
+      if (!logs) { if (a) toAnimal(); else toToday(); return; }
+      if (!a) { toToday(); toast("⚠️ Not Logged: That Animal Isn't On This Phone"); return; }
+      const done = remActed(); if (done.includes(key)) return;
+      toAnimal();
+      if (act === "refused") { remActedSet(done.concat(key)); openSheet("log", { id: a.id, type: "refuse" }); return; }
+      const row = model.todayRows.find((r) => r.a && r.a.id === a.id && (act === "fed" ? r.kind === "feed" : r.kind === "care" && r.care && r.care.k === x.care));
+      if (!row) { toast(act === "fed" ? `✅ Nothing To Log: ${a.name} Isn't Due A Feed Now` : `✅ Nothing To Log: That Care Isn't Due For ${a.name} Now`); return; }
+      if (!remActedSet(done.concat(key))) { toast("⚠️ Not Logged: This Phone Couldn't Save That. Use Today's Button."); return; }
+      while (busy || holding) await new Promise((r) => setTimeout(r, 30)); // (marked first: a second delivery meanwhile stops above)
+      const ok = act === "fed" ? await run(() => feedNow(a)) : await careDone(a.id, x.care);
+      if (!ok) remActedSet(remActed().filter((k) => k !== key)); // not saved (its toast says why): the button can try again
+    };
+    // a form with typed text isn't thrown away by a reminder: it stays, and the toast offers to go on (as a scanned label)
+    if (ui.sheet && ui.sheet.dirty) { toast(`⚠️ Not Saved Yet: Save or cancel this first, or tap ${logs && a ? "Log It" : a ? `Open ${a.name}` : "Open Today"} to leave what you typed.`, null, { label: logs && a ? "Log It" : a ? `Open ${a.name}` : "Open Today", fn: () => { goOn().catch(() => {}); } }); return; }
+    await goOn();
   }
 
   // ---------- helpers for screens ----------
@@ -2271,7 +2329,7 @@
   }
   function careDone(id, k) {
     const a = animalById(id), c = a && M.careOf(a).find((r) => r[0] === k); if (!a || !c) return;
-    run(() => { const r = logEntry({ type: "care", animal: a.name, what: c[2], date: today(), extra: { care: k } }); return r.ok ? { msg: `Logged: ${a.name} ${c[3] ? `${c[2]} Done` : c[2]}` } : { error: r.error }; });
+    return run(() => { const r = logEntry({ type: "care", animal: a.name, what: c[2], date: today(), extra: { care: k } }); return r.ok ? { msg: `Logged: ${a.name} ${c[3] ? `${c[2]} Done` : c[2]}` } : { error: r.error }; });
   }
   // ---------- New Arrival Checklist: start, dismiss, check off (a feed step logs a feed; Weigh opens the weigh form) ----------
   // arrivalMark runs inside run(): it saves the step's state on the animal (ReptileLogic update, like Edit) → the step or {error}.
@@ -2881,7 +2939,8 @@
       App.addListener("resume", () => { refresh(); render(); pushWidget(); scheduleReminders(); if (billing) billing.check("resume"); if (AU) AU.check(false).catch(() => {}); /*@test*/if (LINK) LINK.resume();/*@end-test*/ });
     }
     const LN = C && C.Plugins && C.Plugins.LocalNotifications;
-    if (LN && LN.addListener) LN.addListener("localNotificationActionPerformed", () => { closeSheet(); go(() => { ui.tab = "today"; ui.animal = null; ui.more = null; }); });
+    // a reminder's tap or button, while running or from a cold start (the plugin keeps it until this listener is added)
+    if (LN && LN.addListener) LN.addListener("localNotificationActionPerformed", (ev) => { reminderAction(ev).catch(() => {}); });
     scheduleReminders();
     // the day changes at midnight: redraw so "Today" moves on
     setInterval(() => { if (model && model.today !== today()) { refresh(); render(); pushWidget(); scheduleReminders(); } }, 60000);

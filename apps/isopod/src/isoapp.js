@@ -681,23 +681,83 @@
   const LN = P.LocalNotifications || null, REM_IDS = Array.from({ length: 14 }, (_, i) => 9100 + i);
   const remOn = () => pref("remind") === "on", remAt = () => (/^\d{2}:\d{2}$/.test(pref("remindAt") || "") ? pref("remindAt") : "09:00");
   const hourLabel = (hm) => { const h = +hm.slice(0, 2); return `${h % 12 || 12}:${hm.slice(3)} ${h < 12 ? "AM" : "PM"}`; };
-  let remTimer = null;
+  let remTimer = null, remTypesSet = false;
+  // the reminder's buttons (Capacitor action types) and the Today button each one stands for (the job's word in dueSchedule
+  // → the event Today's Done logs)
+  const REM_MIST = "lf-mist", REM_DONE = "lf-done";
+  const REM_EV = { Misting: "Misted & Fed", Protein: "Protein", Calcium: "Calcium", "Top-Up": "Litter / Substrate Top-Up" };
+  async function remTypes() {
+    if (remTypesSet || !LN || !LN.registerActionTypes) return;
+    try {
+      // (both open the app: Android's plugin always does; foreground on iPhone, where they show on a long press)
+      await LN.registerActionTypes({ types: [
+        { id: REM_MIST, actions: [{ id: "tend", title: "Misted + Fed", foreground: true }] },
+        { id: REM_DONE, actions: [{ id: "done", title: "Done", foreground: true }] },
+      ] });
+      remTypesSet = true;
+    } catch (e) { /* the reminders still come, without buttons */ }
+  }
+  // A reminder tapped or its button (test4510). A tap: the colony's page when it's about one colony, else Today. Misted +
+  // Fed and Done log through Today's own Done (card._tendBin / card._quickLog: the same entry, checks, toast with Undo,
+  // then the reminders are planned again). The same press handed over twice (a cold start) logs once: each reminder (its
+  // id and day, the colony and job) is kept on this phone. Nothing is logged when the job isn't due any more.
+  const REM_ACTED = "isopod/remacted";
+  const remActed = () => { try { const v = JSON.parse(localStorage.getItem(REM_ACTED) || "[]"); return Array.isArray(v) ? v.filter((x) => typeof x === "string") : []; } catch (e) { return []; } };
+  const remActedSet = (list) => { try { localStorage.setItem(REM_ACTED, JSON.stringify(list.slice(-40))); return true; } catch (e) { return false; } };
+  async function remAction(ev) {
+    const n = (ev && ev.notification) || {}, x = n.extra && typeof n.extra === "object" ? n.extra : {}, act = String((ev && ev.actionId) || "tap");
+    if (act === "dismiss" || !card || !card._state) return;
+    const bins = card._model().bins || [];
+    const b = (x.binId && bins.find((y) => String((y._d && y._d.id) || "") === String(x.binId))) || (typeof x.bin === "string" && bins.find((y) => y.summary === x.bin)) || null;
+    const toToday = () => { if (window.IsoSitter && IsoSitter.isOpen && IsoSitter.isOpen()) IsoSitter.back(); if (sheetOpen()) closeSheet(); if (ARC.ISOAPP && ARC.ISOAPP.go) ARC.ISOAPP.go(card, "today"); else { Object.assign(card._state, { tab: "today", modal: null, open: null }); render(); } };
+    const logs = act === "tend" || act === "done", want = logs && Object.values(REM_EV).includes(x.ev) ? x.ev : "";
+    const key = b && want ? `${n.id}|${typeof x.day === "string" ? x.day : String(x.wall || "").slice(0, 10)}|${x.binId || x.bin}|${want}` : "";
+    if (key && remActed().includes(key)) return; // (the same press again: logged the first time)
+    const goOn = async () => {
+      if (!logs) { if (b) openColony(b); else toToday(); return; }
+      if (!b || b._d.archived) { toToday(); toast("⚠️ Not Logged: That Colony Isn't On This Phone"); return; }
+      openColony(b);
+      const done = remActed();
+      if (!want || done.includes(key)) return;
+      const word = Object.keys(REM_EV).find((k) => REM_EV[k] === want);
+      let due = false;
+      try { due = want === "Misted & Fed" ? (card._mistDue ? card._mistDue(b) : b.status !== "completed") : ((card.dueSchedule(1)[0] || {}).items || []).some((it) => it.bin === b.summary && it.kind === word); } catch (e) { due = false; }
+      if (!due) { toast(`✅ Nothing To Log: ${want === "Misted & Fed" ? "Misted + Fed" : word} Isn't Due For ${b.summary} Now`); return; }
+      if (!remActedSet(done.concat(key))) { toast("⚠️ Not Logged: This Phone Couldn't Save That. Use Today's Done."); return; }
+      let ok = false;
+      try { ok = !!(await (want === "Misted & Fed" ? card._tendBin(b.summary, true) : card._quickLog(b.summary, want))); } catch (e) { ok = false; toast(`⚠️ Not Logged: ${(e && e.message) || e}`); }
+      if (!ok) remActedSet(remActed().filter((k) => k !== key)); // not saved (its toast says why): the button can try again
+    };
+    // something typed and not saved yet (as a bin label's link): it stays, and the toast offers to go on
+    let typed = false;
+    try { typed = !!(card._edKey && card._edSig() !== card._edClean) || !!(card._state.isoTool && ARC.ISOBREED && ARC.ISOBREED.typed(card)); } catch (e) { typed = false; }
+    if (typed) { const label = logs && b ? "Log It" : b ? `Open ${b.summary}` : "Open Today"; toast({ message: `⚠️ Not Saved Yet: Save or cancel this first, or tap ${label} to leave what you typed.`, action: { text: label, action: () => { goOn().catch(() => {}); } }, duration: 8000 }); return; }
+    await goOn();
+  }
   function remPlan() {
     if (!card) return [];
     const [hh, mm] = remAt().split(":").map(Number), now = Date.now(), out = [];
     const days = dueByDay(14);
+    let live = []; try { live = card._model().bins.filter((b) => !b._d.archived); } catch (e) { live = []; }
     days.forEach((d, i) => {
       if (!d.items.length) return;
       const [y, m, dd] = d.date.split("-").map(Number), at = new Date(y, m - 1, dd, hh, mm, 0, 0);
       if (at.getTime() <= now + 60000) return;
-      const n = new Set(d.items.map((x) => x.bin)).size;
-      out.push({ id: REM_IDS[i], title: `🪲 ${n} ${n === 1 ? "Colony" : "Colonies"} To Tend Today`, body: d.named.join(" · ").slice(0, 240), schedule: { at, allowWhileIdle: true }, isExactNotification: false, extra: { wall: `${d.date}T${remAt()}` } });
+      const bins = [...new Set(d.items.map((x) => x.bin))], n = bins.length;
+      // a day about one colony: a tap opens its page (extra.bin, extra.binId); several open Today. Buttons only when the day
+      // is exactly one job for one colony (Misted + Fed, or Done for Protein / Calcium / Top-Up): never several from one press
+      const extra = { wall: `${d.date}T${remAt()}`, day: d.date };
+      if (n === 1) { extra.bin = bins[0]; const b = live.find((x) => x.summary === bins[0]); if (b && b._d && b._d.id) extra.binId = String(b._d.id); }
+      const one = d.items.length === 1 ? d.items[0] : null, ev = one ? REM_EV[one.kind] : "";
+      if (ev) extra.ev = ev;
+      out.push({ id: REM_IDS[i], title: `🪲 ${n} ${n === 1 ? "Colony" : "Colonies"} To Tend Today`, body: d.named.join(" · ").slice(0, 240), schedule: { at, allowWhileIdle: true }, isExactNotification: false, extra, ...(ev ? { actionTypeId: ev === "Misted & Fed" ? REM_MIST : REM_DONE } : {}) });
     });
     return out;
   }
   async function remSchedule() {
     if (!LN) return;
     try {
+      await remTypes();
       await LN.cancel({ notifications: REM_IDS.map((id) => ({ id })) });
       if (remOn()) { const list = remPlan(); if (list.length) await LN.schedule({ notifications: list }); }
     } catch (e) { /* reminders stay as they were; the settings sheet says if they can't be set */ }
@@ -821,6 +881,8 @@
     await sitterRead(); await roomRead();
     if (store.lists.tanks.some((x) => !isSampleIt(x))) pref("hintFirst", "1"); // a phone with colonies already never sees first-run hints
     startCard();
+    // a reminder's tap or button, while running or from a cold start (the plugin keeps it until this listener is added)
+    if (LN && LN.addListener) { try { LN.addListener("localNotificationActionPerformed", (ev) => { setTimeout(() => { remAction(ev).catch(() => {}); }, 0); }); } catch (e) { /* no taps */ } }
     startPhotoFiles();
     startUpdates();
     /*@test*/loadLink();/*@end-test*/
