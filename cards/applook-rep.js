@@ -1,0 +1,324 @@
+// Corkbark on the dashboard, part 3 of 3 (dist/app-look.js, loaded after dist/ha-animal-room-cards.js; docs/design/applook/rep.md).
+// A Reptile Room card set to `layout: "app"` draws the Corkbark app's own screens (apps/reptile/www/rapp.js, unchanged)
+// with Home Assistant's lists as its data. Without this file, or without the option, the card is exactly as before.
+//
+// How: the card's shadow root holds one frame (an about:blank iframe, same origin). Corkbark's files (between
+// applook-rep-open.js and applook-rep-close.js) run once per frame with the frame's window and document, so the app's
+// document-wide code, its styles and its fixed tab bar and sheets work as on the phone, inside the card's box, and never
+// cover Home Assistant's header. Corkbark's store (rstore.js) opens on a backend that reads the five todo lists, and its
+// save sends the records that changed (by their id, as the sync engine does: app/www/sync.js applyHA) to Home Assistant
+// as todo.add_item / todo.update_item / todo.remove_item, then reads them back. A save Home Assistant refuses throws, so
+// the app puts everything back and its toast says Not Saved. Lists changed elsewhere (the card, a script, the phone's
+// sync) are pushed in by todo/item/subscribe and redrawn.
+(() => {
+  const W = window;
+  const CB = (W.CorkbarkDash = W.CorkbarkDash || {});
+  if (CB.host) return; // (loaded twice: the first copy stays)
+  const LISTS = { animals: "todo.reptiles", log: "todo.reptile_log", freezer: "todo.reptile_freezer", supplies: "todo.reptile_supplies", deleted: "todo.reptile_deleted" };
+  const NAMES = Object.keys(LISTS);
+  const P = (s) => { try { const x = JSON.parse(s); return x && typeof x === "object" && !Array.isArray(x) ? x : null; } catch (e) { return null; } };
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const st = (it) => (it && it.status === "completed" ? "completed" : "needs_action");
+  const clean = (it) => ({ uid: String(it.uid), summary: String(it.summary == null ? "" : it.summary), status: st(it), description: it.description == null ? "" : String(it.description) });
+
+  // ---------- where Corkbark's own files are (its pictures, styles and the care guide, fetched on first use) ----------
+  // dist/app-look.js on jsDelivr pinned to a commit: .../ha-animal-room-cards@<sha>/dist/app-look.js -> .../@<sha>/apps/reptile/www/
+  // (a module script has no currentScript: read it from a stack trace, as build/lazy.js does). Card option app_base wins.
+  const FILE = /((?:https?|file):\/\/[^\s()'"]*?\/)app-look\.js/;
+  const findBase = () => {
+    try { const s = document.currentScript && document.currentScript.src; const m = s && FILE.exec(s); if (m) return m[1]; } catch (e) { /* next */ }
+    try { throw new Error("where"); } catch (e) { const m = FILE.exec(String(e && e.stack)); if (m) return m[1]; }
+    try { const el = document.querySelector('script[src*="app-look.js"]'); const m = el && FILE.exec(el.src); if (m) return m[1]; } catch (e) { /* none */ }
+    return "";
+  };
+  const DIST = findBase();
+  const appBase = (cfg) => (cfg && cfg.app_base ? String(cfg.app_base).replace(/\/?$/, "/") : DIST ? DIST.replace(/dist\/$/, "") + "apps/reptile/www/" : "");
+
+  // ---------- record keys and the diff (what the sync engine would send) ----------
+  // a record is known by its description's id; a deletion record by what it deleted and when (one id can be deleted twice)
+  const keyOf = (list, it) => {
+    const d = P(it.description);
+    if (list === "deleted") return d && d.id != null ? `d:${d.list}:${d.id}:${d.deleted}` : `u:${it.uid}`;
+    return d && d.id != null && d.id !== "" ? `i:${d.id}` : `u:${it.uid}`;
+  };
+  const same = (a, b) => a.summary === b.summary && st(a) === st(b) && String(a.description) === String(b.description);
+  const byKey = (list, arr) => { const m = new Map(); for (const it of arr || []) m.set(keyOf(list, it), it); return m; };
+  function diff(list, was, now) {
+    const om = byKey(list, was), nm = byKey(list, now), ops = [];
+    for (const [k, it] of nm) { const o = om.get(k); if (!o) ops.push({ op: "add", list, key: k, it }); else if (!same(o, it)) ops.push({ op: "update", list, key: k, it }); }
+    for (const [k, it] of om) if (!nm.has(k)) ops.push({ op: "remove", list, key: k, it });
+    return ops;
+  }
+  // two copies of a list hold the same records (uids aside: the app's new records keep their own until read back)
+  const sameList = (list, a, b) => { if ((a || []).length !== (b || []).length) return false; const m = byKey(list, b); for (const it of a || []) { const o = m.get(keyOf(list, it)); if (!o || !same(o, it)) return false; } return true; };
+
+  // ---------- one card's link to Home Assistant ----------
+  function haLink(card) {
+    const hass = () => card._hass;
+    const ws = (msg) => {
+      const h = hass(); if (!h) return Promise.reject(new Error("Not Connected To Home Assistant"));
+      if (h.connection && h.connection.sendMessagePromise) return h.connection.sendMessagePromise(msg);
+      if (h.callWS) return h.callWS(msg);
+      return Promise.reject(new Error("Not Connected To Home Assistant"));
+    };
+    const why = (e) => (e && (e.message || (e.error && e.error.message) || e.code)) || String(e || "No Answer");
+    const read = async (list) => {
+      const r = await ws({ type: "todo/item/list", entity_id: LISTS[list] });
+      if (!r || !Array.isArray(r.items)) throw new Error(`${LISTS[list]} Sent Nothing Readable`);
+      return r.items.filter((x) => x && x.uid != null).map(clean);
+    };
+    const svc = (service, list, data) => ws({ type: "call_service", domain: "todo", service, target: { entity_id: LISTS[list] }, service_data: data });
+    return { ws, why, read, svc };
+  }
+
+  // ---------- the host: one per card ----------
+  class Host {
+    constructor(card) {
+      this.card = card; this.link = haLink(card);
+      this.ha = {}; this.missing = new Set(); this.saving = false; this.subs = null; this.db = null; this.R = null; this.frame = null;
+      this.keep = null; // the screen to come back to after the frame was taken off the page and put back
+    }
+    get cfg() { return this.card._config || {}; }
+    // the first hass, and every one after it
+    setHass(h) {
+      const first = !this.started; this.card._hass = h;
+      if (first) { this.started = true; this.mount(); return; }
+      // a list's state (its count) changed and no subscription told us: read it again
+      const sig = NAMES.map((l) => { const s = h.states && h.states[LISTS[l]]; return s ? `${s.state}|${s.last_changed || ""}|${s.last_updated || ""}` : "-"; }).join(",");
+      if (this.sig != null && sig !== this.sig && !this.subs) this.reload().catch(() => {});
+      this.sig = sig;
+    }
+    connected() { if (this.started && (!this.frame || !this.frame.isConnected || !this.frame.contentWindow || !this.frame.contentWindow.__corkbarkDash)) this.mount(); else if (this.started) this.subscribe(); }
+    disconnected() {
+      try { const u = this.R && this.R.ui; if (u) this.keep = { tab: u.tab, animal: u.animal, more: u.more, atab: u.atab }; } catch (e) { /* gone */ }
+      this.unsubscribe();
+    }
+    unsubscribe() { (this.subs || []).forEach((p) => Promise.resolve(p).then((u) => typeof u === "function" && u()).catch(() => {})); this.subs = null; }
+    subscribe() {
+      const h = this.card._hass, c = h && h.connection;
+      if (this.subs || !c || !c.subscribeMessage) return;
+      this.subs = NAMES.map((l) => {
+        const p = c.subscribeMessage((m) => { this.ha[l] = (m && Array.isArray(m.items) ? m.items : []).filter((x) => x && x.uid != null).map(clean); this.missing.delete(l); this.pull(); }, { type: "todo/item/subscribe", entity_id: LISTS[l] });
+        if (p && p.catch) p.catch(() => {});
+        return p;
+      });
+    }
+    async reload() { for (const l of NAMES) { try { this.ha[l] = await this.link.read(l); this.missing.delete(l); } catch (e) { if (!this.ha[l]) this.ha[l] = []; this.missing.add(l); } } this.pull(); }
+    // Home Assistant's lists into the app, when they hold something the app doesn't (never during a save: after it)
+    pull() {
+      const db = this.db, R = this.R;
+      if (!db || !R || this.saving) { this.pullDue = true; return; }
+      this.pullDue = false;
+      R.lock(async () => {
+        let changed = false;
+        for (const l of NAMES) {
+          const h = this.ha[l]; if (!h) continue;
+          if (!sameList(l, db.lists[l], h)) { db.lists[l] = h.map((x) => ({ ...x })); changed = true; }
+          this.base[l] = db.lists[l].map((x) => ({ ...x }));
+        }
+        if (changed) { R.refresh(); R.render(); }
+      }).catch(() => {});
+    }
+    // the frame and Corkbark in it
+    mount() {
+      const card = this.card;
+      if (!card.isConnected || !CB.source) return;
+      if (!card.shadowRoot) card.attachShadow({ mode: "open" });
+      // (a frame taken off the page lost its document: everything is read again into a new one)
+      this.db = null; this.R = null; this.ha = {}; this.missing = new Set();
+      const root = card.shadowRoot, cfg = this.cfg;
+      const h = cfg.height ? String(cfg.height) : "calc(100dvh - var(--header-height, 56px) - env(safe-area-inset-top, 0px))";
+      // the frame is the card's own child, shown through a slot: an iframe inside a shadow root gets no window in some
+      // browsers' test doubles (jsdom), and a slotted one draws in the same place
+      root.innerHTML = `<style>:host{display:block;background:#06140a;border-radius:var(--ha-card-border-radius,12px);overflow:hidden}::slotted(iframe){display:block;width:100%;height:${esc(h).replace(/;/g, "")};min-height:480px;border:0;background:#06140a;color-scheme:dark}.cberr{padding:24px;color:#f6eadb;font:16px system-ui,sans-serif}</style><slot></slot>`;
+      if (this.frame) this.frame.remove();
+      const f = (this.frame = document.createElement("iframe"));
+      f.title = "Corkbark"; f.setAttribute("data-corkbark", "");
+      card.appendChild(f);
+      const w = f.contentWindow, d = f.contentDocument;
+      if (!w || !d) { f.remove(); root.innerHTML += `<div class="cberr">⚠️ Corkbark Couldn't Open Here</div>`; return; }
+      this.subscribe();
+      this.boot(w, d).catch((e) => { try { d.body.innerHTML = `<div style="padding:24px;color:#f6eadb;font:16px system-ui,sans-serif"><h2>⚠️ Couldn't Open Your Reptile Lists</h2><p>${esc(e && e.message)}</p></div>`; } catch (e2) { /* gone */ } });
+    }
+    async boot(w, d) {
+      const base = appBase(this.cfg);
+      w.__corkbarkDash = true;
+      d.documentElement.lang = "en";
+      d.head.innerHTML = `<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="dark">${base ? `<base href="${esc(base)}">` : ""}`;
+      // Corkbark's styles: injected when the bundle carries them (CorkbarkDash.css), else read from its folder
+      if (CB.css) { const s = d.createElement("style"); s.textContent = CB.css; d.head.appendChild(s); }
+      else if (base) { const l = d.createElement("link"); l.rel = "stylesheet"; l.href = base + "styles.css"; d.head.appendChild(l); }
+      const s2 = d.createElement("style"); s2.textContent = DASH_CSS; d.head.appendChild(s2);
+      d.body.className = "dash";
+      d.body.innerHTML = `<div id="app" aria-live="off"></div><div id="sheethost"></div><div id="toast" class="toast k-toast hidden" role="status" aria-live="polite"><span id="toastmsg"></span><button id="toastact" type="button" class="hidden">Undo</button><button id="toastgo" type="button" class="hidden"></button></div><input id="photofile" type="file" accept="image/*" class="vh" aria-hidden="true" tabindex="-1"><input id="backupfile" type="file" accept="application/json,.json,text/plain" class="vh" aria-hidden="true" tabindex="-1">`;
+      // the app's switches for a page that isn't the phone app: no Home Assistant link file, start when told
+      w.__reptileManualStart = true; w.__noLinkFile = true;
+      w.__vetLoader = () => Promise.resolve(); // (journal.js and rvet.js are in the bundle)
+      // Home Assistant's lists first: the app opens on them
+      for (const l of NAMES) {
+        if (this.ha[l]) continue;
+        try { this.ha[l] = await this.link.read(l); } catch (e) { if (l === "animals") throw new Error(`${LISTS.animals}: ${this.link.why(e)}`); this.ha[l] = []; this.missing.add(l); }
+      }
+      const wf = w.fetch ? w.fetch.bind(w) : null;
+      const fetchIn = (u, o) => (/^(build|whatsnew)\.json$/.test(String(u)) || !wf ? Promise.reject(new Error("not on the dashboard")) : wf(u, o));
+      const bind = (k) => (typeof w[k] === "function" ? w[k].bind(w) : undefined);
+      CB.source.call(w, w, d, w, w, w.location, w.localStorage, w.navigator, bind("getComputedStyle"), fetchIn, bind("setTimeout"), bind("clearTimeout"), bind("setInterval"), bind("clearInterval"), bind("requestAnimationFrame") || ((fn) => w.setTimeout(() => fn(Date.now()), 16)), bind("cancelAnimationFrame") || ((id) => w.clearTimeout(id)), bind("matchMedia"), bind("scrollTo") || (() => {}));
+      const S = w.ReptileStore;
+      if (!S || !w.__reptileStart) throw new Error("Corkbark's files didn't load");
+      const self = this, open0 = S.open;
+      S.open = async (be) => { const db = await open0(be); self.wire(db); return db; };
+      this.watch(w, d);
+      await w.__reptileStart(this.backend());
+      this.R = w.__reptile;
+      if (this.keep && this.R && this.R.ui) { Object.assign(this.R.ui, this.keep); this.keep = null; this.R.render(); }
+      if (this.pullDue) this.pull();
+    }
+    // the store's files: the lists come from Home Assistant; settings stay in this browser (as on a phone); photos stay in the app
+    backend() {
+      const mem = Object.create(null), self = this, LS = W.localStorage, KEY = "corkbark-dashboard/settings";
+      return {
+        async read(n) {
+          const m = /^(animals|log|freezer|supplies|deleted)\.json$/.exec(n);
+          if (m) return JSON.stringify(self.ha[m[1]] || []);
+          if (n === "settings.json") {
+            let s = null; try { s = P(LS.getItem(KEY)); } catch (e) { s = null; }
+            // the dashboard is never limited (Pro), and feeds land on Saturdays as the Reptile Room card has them
+            return JSON.stringify({ feedDay: 6, ...(s || {}), pro: true });
+          }
+          if (/^photos?[-/]/.test(n)) return null;
+          return n in mem ? mem[n] : null;
+        },
+        async write(n, t) {
+          if (/^photos?[-/]/.test(n)) throw new Error("Photos Stay In The Corkbark App");
+          if (n === "settings.json") { LS.setItem(KEY, t); return; }
+          mem[n] = t;
+        },
+        async remove(n) { delete mem[n]; },
+        async list() { return []; },
+      };
+    }
+    // the store's save: the records the app changed go to Home Assistant, the settings to this browser
+    wire(db) {
+      this.db = db; this.base = {};
+      for (const l of NAMES) this.base[l] = (db.lists[l] || []).map((x) => ({ ...x }));
+      const self = this, LS = W.localStorage;
+      db.save = async () => {
+        self.saving = true;
+        try {
+          const ops = [];
+          for (const l of NAMES) ops.push(...diff(l, self.base[l], db.lists[l] || []));
+          if (ops.length) await self.send(ops);
+          for (const l of NAMES) self.base[l] = (db.lists[l] || []).map((x) => ({ ...x }));
+          try { const { pro, ...s } = db.settings || {}; void pro; LS.setItem("corkbark-dashboard/settings", JSON.stringify(s)); } catch (e) { /* private mode: settings last until the page closes */ }
+          db.version++;
+        } catch (e) {
+          // the app puts its copy back; Home Assistant may hold part of the change, so its lists are read again after
+          self.reloadAfter = true;
+          throw e;
+        } finally {
+          self.saving = false;
+          if (self.reloadAfter) { self.reloadAfter = false; setTimeout(() => self.reload().catch(() => {}), 0); }
+          else if (self.pullDue) setTimeout(() => self.pull(), 0);
+        }
+      };
+      db.photo = async () => ""; db.photoList = async () => []; db.photoData = async () => ""; db.timelineData = async () => [];
+      db.photoStats = async () => ({ count: 0, bytes: 0 }); db.movePhotos = async () => ({ moved: 0, left: 0 }); db.tidyPhotos = async () => 0;
+      db.addPhoto = async () => { throw new Error("Photos Stay In The Corkbark App"); };
+    }
+    // the writes: deletion records first (a cut-off delete is finished by the next sync), then adds and changes, then removes
+    async send(ops) {
+      const L = this.link;
+      const bad = ops.find((o) => this.missing.has(o.list));
+      if (bad) throw new Error(`Home Assistant Has No ${LISTS[bad.list]}`);
+      // a save that would take away most of a list is never sent from here (a wiped copy looks just like that); deleting an
+      // animal with its history stays well under it
+      for (const l of NAMES) {
+        const n = ops.filter((o) => o.list === l && o.op === "remove").length, of = (this.base[l] || []).length;
+        if (n >= 10 && n > of / 2) throw new Error(`That Would Remove ${n} Of ${of} Records From ${LISTS[l]}`);
+      }
+      const lists = [...new Set(ops.map((o) => o.list))], now = {};
+      try { for (const l of lists) now[l] = await L.read(l); } catch (e) { throw new Error(`Couldn't Reach Home Assistant (${L.why(e)})`); }
+      const find = (l, k) => (now[l] || []).find((x) => keyOf(l, x) === k);
+      const order = [...ops.filter((o) => o.list === "deleted" && o.op === "add"), ...ops.filter((o) => o.op !== "remove" && !(o.list === "deleted" && o.op === "add")), ...ops.filter((o) => o.op === "remove")];
+      const removes = {}, done = [];
+      const call = async (service, list, data) => { try { await L.svc(service, list, data); } catch (e) { throw new Error(`Home Assistant Didn't Save (${L.why(e)})`); } };
+      let later = false;
+      for (const o of order) {
+        const h = find(o.list, o.key), it = o.it;
+        if (o.op === "remove") { if (h) (removes[o.list] = removes[o.list] || []).push(h.uid); continue; }
+        if (h) { if (!same(h, it)) await call("update_item", o.list, { item: h.uid, rename: it.summary, description: it.description, status: st(it) }); }
+        else { await call("add_item", o.list, { item: it.summary, description: it.description }); if (st(it) === "completed") later = true; }
+        done.push(o);
+      }
+      for (const [l, uids] of Object.entries(removes)) await call("remove_item", l, { item: uids });
+      // add_item can't set "completed": set it on what was just added
+      if (later) {
+        for (const o of done) {
+          if (o.op === "remove" || st(o.it) !== "completed") continue;
+          const fresh = await L.read(o.list).catch(() => []), h = fresh.find((x) => keyOf(o.list, x) === o.key);
+          if (h && st(h) !== "completed") await call("update_item", o.list, { item: h.uid, status: "completed" });
+        }
+      }
+      // read back what was written (the subscription brings it too; this way the next save starts from it)
+      for (const l of lists) { try { this.ha[l] = await L.read(l); } catch (e) { /* the subscription will bring it */ } }
+    }
+    // phone-only parts taken off the screens, every time the app draws (docs/design/applook/rep.md, "Hidden")
+    watch(w, d) {
+      const prune = () => {
+        for (const sel of HIDE) d.querySelectorAll(sel).forEach((el) => el.remove());
+        // the More screen's studio list and its heading; its foot line about this phone
+        d.querySelectorAll(".studio").forEach((el) => { const h = el.previousElementSibling; if (h && /\bsect\b/.test(h.className)) h.remove(); el.remove(); });
+        d.querySelectorAll(".foot div").forEach((el) => { if (/stays on this phone/i.test(el.textContent)) el.textContent = "Your Reptile Lists In Home Assistant"; });
+        d.querySelectorAll(".firsthow li").forEach((el) => { if (/leaves this phone/i.test(el.textContent)) el.innerHTML = "<b>3.</b> Today shows what's due. Everything saves to Home Assistant."; });
+        d.querySelectorAll('[data-act="more:settings"] .ms, [data-act="more:settings"] .k-row-sub').forEach((el) => { if (/reminders/i.test(el.textContent)) el.textContent = "Maintenance days, feeding day, payday"; });
+        // Settings: the phone's Daily Reminder card
+        d.querySelectorAll('[data-act="remon"]').forEach((el) => { const c = el.closest(".card"); if (c) c.remove(); });
+        // a group of More rows left empty
+        d.querySelectorAll(".mlist").forEach((g) => { if (!g.children.length) { const h = g.previousElementSibling; if (h && /\bsect\b/.test(h.className)) h.remove(); g.remove(); } });
+      };
+      if (w.MutationObserver) new w.MutationObserver(prune).observe(d.body, { childList: true, subtree: true });
+      // photo buttons: photos are kept by the phone app, so a tap says so (every button answers)
+      d.addEventListener("click", (e) => {
+        const b = e.target && e.target.closest && e.target.closest('[data-act="photo"], [data-act^="ph"], [data-act="fspic"]');
+        if (!b) return;
+        e.preventDefault(); e.stopImmediatePropagation();
+        if (w.__reptileToast) w.__reptileToast("📷 Photos Are Kept In The Corkbark App");
+      }, true);
+    }
+  }
+  // what the dashboard leaves out (phone-only): Pro and purchases, backups and restores, the Home Assistant link screen,
+  // Send Feedback, What's New, sample animals, the build line, the Photos tab
+  const HIDE = ['[data-act="more:backup"]', '[data-act="more:pro"]', '[data-act="more:feedback"]', '[data-act="more:sync"]', '[data-act="whatsnew"]', '[data-act="studio"]', '[data-act="samples"]', '[data-act="buildline"]', '[data-act="atab"][data-t="photos"]', '[data-act="protest"]'];
+  // the frame is the screen: no outer page scroll, the tab bar at the frame's foot
+  const DASH_CSS = "html,body{min-height:100%}body.dash{overscroll-behavior:contain}";
+
+  CB.host = (card) => card.__corkbark || (card.__corkbark = new Host(card));
+  CB.isApp = (card) => !!(card && card._config && card._config.layout === "app" && CB.source);
+  CB.diff = diff; CB.keyOf = keyOf; CB.LISTS = LISTS;
+
+  // ---------- the Reptile Room card hands itself over when set to layout: "app" ----------
+  const patch = (Card) => {
+    const Pr = Card && Card.prototype;
+    if (!Pr || Pr.__corkbarkPatched) return;
+    Pr.__corkbarkPatched = true;
+    let o = Pr, desc = null; while (o && !desc) { desc = Object.getOwnPropertyDescriptor(o, "hass"); o = Object.getPrototypeOf(o); }
+    const setH = desc && desc.set, cc = Pr.connectedCallback, dc = Pr.disconnectedCallback, rr = Pr._render;
+    Object.defineProperty(Pr, "hass", {
+      configurable: true, enumerable: desc ? desc.enumerable : false,
+      get() { return desc && desc.get ? desc.get.call(this) : this._hass; },
+      set(h) {
+        if (!CB.isApp(this)) { if (setH) setH.call(this, h); else this._hass = h; return; }
+        // a card already drawn the usual way (the add-on loaded after it): its own subscriptions stop
+        if (this._subs && !this.__corkbark && dc) { try { dc.call(this); } catch (e) { /* gone */ } }
+        CB.host(this).setHass(h);
+      },
+    });
+    Pr.connectedCallback = function () { if (CB.isApp(this)) { if (this.__corkbark) this.__corkbark.connected(); return; } return cc && cc.call(this); };
+    Pr.disconnectedCallback = function () { if (CB.isApp(this)) { if (this.__corkbark) this.__corkbark.disconnected(); return; } return dc && dc.call(this); };
+    Pr._render = function () { if (CB.isApp(this)) return; return rr && rr.apply(this, arguments); };
+  };
+  if (W.customElements) {
+    const C = W.customElements.get("reptile-room-card");
+    if (C) patch(C); else W.customElements.whenDefined("reptile-room-card").then(() => patch(W.customElements.get("reptile-room-card"))).catch(() => {});
+  }
+})();
