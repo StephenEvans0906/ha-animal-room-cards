@@ -1,0 +1,22 @@
+name: TestFlight for Stephen
+# Puts the account holder on an internal TestFlight group for Corkbark and Leaflitter (and Siphon, harmless if already
+# there), and answers missing export compliance, so new builds show in the TestFlight app. Prints no names or addresses.
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  me:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Add Stephen to TestFlight
+        env:
+          KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          ISSUER: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          KEY_P8: ${{ secrets.APP_STORE_CONNECT_KEY_P8 }}
+        run: node scripts/roomapp-ios/testflight-me.js 6853262620 6853262657
