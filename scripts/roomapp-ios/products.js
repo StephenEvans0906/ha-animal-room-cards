@@ -32,6 +32,7 @@ const ALLOWED = [
   /^GET v1\/apps\/(\d+)$/, /^GET v1\/territories$/, /^GET v1\/apps\/(\d+)\/(inAppPurchasesV2|subscriptionGroups|appPricePoints|subscriptionGracePeriod|appPriceSchedule|appAvailabilityV2)$/,
   /^GET v1\/subscriptionGroups\/[\w-]+\/(subscriptions|subscriptionGroupLocalizations)$/,
   /^GET v2\/inAppPurchases\/[\w-]+\/(pricePoints|inAppPurchaseLocalizations|iapPriceSchedule|inAppPurchaseAvailability|appStoreReviewScreenshot)$/,
+  /^GET v1\/subscriptionPricePoints\/[^/]+\/equalizations$/,
   /^GET v1\/subscriptions\/[\w-]+\/(pricePoints|subscriptionLocalizations|prices|subscriptionAvailability|introductoryOffers|appStoreReviewScreenshot)$/,
   /^POST v2\/inAppPurchases$/, /^POST v1\/(inAppPurchaseLocalizations|inAppPurchasePriceSchedules|inAppPurchaseAvailabilities|inAppPurchaseAppStoreReviewScreenshots)$/,
   /^POST v1\/(subscriptionGroups|subscriptionGroupLocalizations|subscriptions|subscriptionLocalizations|subscriptionPrices|subscriptionAvailabilities|subscriptionIntroductoryOffers|subscriptionAppStoreReviewScreenshots)$/,
@@ -157,6 +158,20 @@ async function run({ app, apply = false, fetch = globalThis.fetch, token, log = 
       const pp = await pricePoint(api, `v1/subscriptions/${s.id}/pricePoints?filter[territory]=${TERRITORY}&limit=200`, S.price);
       return (await api.call("POST", "v1/subscriptionPrices", { data: { type: "subscriptionPrices", attributes: { startDate: null, preserveCurrentPrice: false }, relationships: { subscription: rel("subscriptions", s.id), territory: rel("territories", TERRITORY), subscriptionPricePoint: rel("subscriptionPricePoints", pp) } } })).data;
     });
+    // Apple keeps a subscription at Missing Metadata until it has a price in every territory (175), even though it is sold
+    // only in the US: add Apple's own equivalents of the US price wherever one is missing.
+    if (apply || pr.length) {
+      const have = (await api.call("GET", `v1/subscriptions/${s.id}/prices?include=territory&limit=200`)).data || [];
+      const priced = new Set(have.map((x) => x.relationships && x.relationships.territory && x.relationships.territory.data && x.relationships.territory.data.id).filter(Boolean));
+      const usPP = await pricePoint(api, `v1/subscriptions/${s.id}/pricePoints?filter[territory]=${TERRITORY}&limit=200`, S.price);
+      let eq = [], next = `v1/subscriptionPricePoints/${usPP}/equalizations?include=territory&limit=200`;
+      while (next) { const j = await api.call("GET", next); eq = eq.concat(j.data || []); next = j.links && j.links.next ? j.links.next.replace(BASE, "") : null; }
+      const todoEq = eq.map((x) => ({ pp: x.id, t: x.relationships && x.relationships.territory && x.relationships.territory.data && x.relationships.territory.data.id })).filter((x) => x.t && !priced.has(x.t));
+      await step(`${S.productId} matching prices in ${todoEq.length} more territories`, todoEq.length ? null : true, async () => {
+        for (const x of todoEq) await api.call("POST", "v1/subscriptionPrices", { data: { type: "subscriptionPrices", attributes: { startDate: null, preserveCurrentPrice: false }, relationships: { subscription: rel("subscriptions", s.id), territory: rel("territories", x.t), subscriptionPricePoint: rel("subscriptionPricePoints", x.pp) } } });
+        return true;
+      });
+    }
     if (P.trial && S.period === "ONE_YEAR") {
       const io = (await api.call("GET", `v1/subscriptions/${s.id}/introductoryOffers?limit=5`)).data || [];
       await step(`${S.productId} free 1-week trial`, io.length ? io : null, async () => (await api.call("POST", "v1/subscriptionIntroductoryOffers", { data: { type: "subscriptionIntroductoryOffers", attributes: { duration: "ONE_WEEK", offerMode: "FREE_TRIAL", numberOfPeriods: 1, startDate: null, endDate: null }, relationships: { subscription: rel("subscriptions", s.id), territory: rel("territories", TERRITORY) } } })).data);

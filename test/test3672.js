@@ -6,7 +6,7 @@ const assert = require("assert");
 const P = require("../scripts/roomapp-ios/products.js");
 
 function fakeApple() {
-  const S = { iaps: [], groups: [], subs: [], gl: [], loc: {}, prices: {}, avail: {}, offers: {}, shots: {}, appPrice: null, appAvail: null, grace: { id: "gp-1", attributes: { optIn: false } } };
+  const S = { subPrices: {}, iaps: [], groups: [], subs: [], gl: [], loc: {}, prices: {}, avail: {}, offers: {}, shots: {}, appPrice: null, appAvail: null, grace: { id: "gp-1", attributes: { optIn: false } } };
   const calls = []; let n = 0;
   const ok = (data, extra) => ({ ok: true, status: 200, json: async () => ({ data, ...(extra || {}) }) });
   const nf = () => ({ ok: false, status: 404, json: async () => ({ errors: [{ code: "NOT_FOUND", title: "x" }] }) });
@@ -20,6 +20,7 @@ function fakeApple() {
     if (bare === "v1/apps/6853262620") return ok({ id: "6853262620", attributes: { bundleId: "app.onemoretank.reptiles" } });
     if (bare.endsWith("/appPriceSchedule")) return S.appPrice ? ok(S.appPrice) : nf();
     if (bare.endsWith("/appAvailabilityV2")) return S.appAvail ? ok(S.appAvail) : nf();
+    if ((m = /^v1\/subscriptionPricePoints\/([^/]+)\/equalizations$/.exec(bare))) return ok([{ id: "eq-CAN", relationships: { territory: { data: { type: "territories", id: "CAN" } } } }, { id: "eq-LKA", relationships: { territory: { data: { type: "territories", id: "LKA" } } } }]);
     if (bare === "v1/territories") return ok([{ id: "CAN" }, { id: "USA" }, { id: "LKA" }]);
     if (bare.endsWith("/appPricePoints")) return ok([{ id: "app-free", attributes: { customerPrice: "0.0" } }]);
     if (bare === "v1/apps/6853262620/inAppPurchasesV2") return ok(S.iaps);
@@ -29,7 +30,7 @@ function fakeApple() {
     if ((m = /^v1\/subscriptions\/([\w-]+)\/pricePoints$/.exec(bare))) return ok(points(S.subs.find((s) => s.id === m[1]).attributes.productId.endsWith("yearly") ? "29.99" : "3.99"));
     if ((m = /\/([\w-]+)\/(inAppPurchaseLocalizations|subscriptionLocalizations|subscriptionGroupLocalizations)$/.exec(bare))) return ok(S.loc[m[1]] || []);
     if ((m = /\/([\w-]+)\/(iapPriceSchedule)$/.exec(bare))) return S.prices[m[1]] ? ok(S.prices[m[1]]) : nf();
-    if ((m = /\/([\w-]+)\/prices$/.exec(bare))) return ok(S.prices[m[1]] ? [S.prices[m[1]]] : []);
+    if ((m = /\/([\w-]+)\/prices$/.exec(bare))) return ok((S.subPrices[m[1]] || []).map((x) => ({ id: x.id, relationships: { territory: { data: { type: "territories", id: x.t } } } })));
     if ((m = /\/([\w-]+)\/(inAppPurchaseAvailability|subscriptionAvailability)$/.exec(bare))) return S.avail[m[1]] ? ok(S.avail[m[1]]) : nf();
     if ((m = /\/([\w-]+)\/introductoryOffers$/.exec(bare))) return ok(S.offers[m[1]] || []);
     if ((m = /\/([\w-]+)\/appStoreReviewScreenshot$/.exec(bare))) return S.shots[m[1]] ? ok(S.shots[m[1]]) : nf();
@@ -42,7 +43,7 @@ function fakeApple() {
       else if (t === "subscriptions") S.subs.push(made);
       else if (/Localizations$/.test(t)) { const o = owner("inAppPurchaseV2") || owner("subscription") || owner("subscriptionGroup"); (S.loc[o] = S.loc[o] || []).push(made); }
       else if (t === "inAppPurchasePriceSchedules") S.prices[owner("inAppPurchase")] = { ...made, pp: body.included[0].relationships.inAppPurchasePricePoint.data.id };
-      else if (t === "subscriptionPrices") S.prices[owner("subscription")] = { ...made, pp: r.subscriptionPricePoint.data.id };
+      else if (t === "subscriptionPrices") { const o = owner("subscription"); (S.subPrices[o] = S.subPrices[o] || []).push({ id: made.id, t: r.territory.data.id, pp: r.subscriptionPricePoint.data.id }); }
       else if (/Availabilities$/.test(t) && t !== "appAvailabilities") S.avail[owner("inAppPurchase") || owner("subscription")] = made;
       else if (t === "subscriptionIntroductoryOffers") S.offers[owner("subscription")] = [made];
       else if (t === "appPriceSchedules") S.appPrice = { ...made, pp: body.included[0].relationships.appPricePoint.data.id };
@@ -75,7 +76,9 @@ function fakeApple() {
   assert.strictEqual(S.groups[0].attributes.referenceName, "Corkbark Pro");
   assert.deepStrictEqual([sub("reptile_pro_yearly").attributes.subscriptionPeriod, sub("reptile_pro_yearly").attributes.groupLevel], ["ONE_YEAR", 1]);
   assert.deepStrictEqual([sub("reptile_pro_monthly").attributes.subscriptionPeriod, sub("reptile_pro_monthly").attributes.groupLevel], ["ONE_MONTH", 2]);
-  assert.strictEqual(S.prices[sub("reptile_pro_yearly").id].pp, "pp-29.99"); assert.strictEqual(S.prices[sub("reptile_pro_monthly").id].pp, "pp-3.99");
+  const usp = (id) => S.subPrices[sub(id).id].find((x) => x.t === "USA").pp;
+  assert.strictEqual(usp("reptile_pro_yearly"), "pp-29.99"); assert.strictEqual(usp("reptile_pro_monthly"), "pp-3.99");
+  assert.deepStrictEqual(S.subPrices[sub("reptile_pro_yearly").id].map((x) => x.t).sort(), ["CAN", "LKA", "USA"], "Apple's equivalents in every other territory");
   assert.deepStrictEqual(S.offers[sub("reptile_pro_yearly").id][0].attributes.offerMode, "FREE_TRIAL"); assert.ok(!S.offers[sub("reptile_pro_monthly").id], "the free week is on Yearly only");
   assert.strictEqual(S.loc[sub("reptile_pro_yearly").id][0].attributes.description, "Unlimited active animals, billed yearly");
   assert.strictEqual(S.appPrice.pp, "app-free"); assert.deepStrictEqual([S.appAvail.on, S.appAvail.all], [["USA"], 3], "every territory listed, only the US on");
