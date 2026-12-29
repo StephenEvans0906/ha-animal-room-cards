@@ -30,6 +30,8 @@ const assert = require("assert"), fs = require("fs"), path = require("path"), { 
   await put({ "timer.gate": { state: "active" } }); assert.strictEqual(films.length, 0);
   await put({ "camera.gate": { state: "streaming" } }); await tick(); assert.strictEqual(films.length, 1); assert.strictEqual(films[0].cfg.entity, "camera.gate"); assert.strictEqual(films[0].cfg.camera_view, "live"); assert.match(say(), /^Live/); assert.ok($(".again").hidden);
   await put({ "light.den": { state: "off" } }); assert.strictEqual(films.length, 1, "the video is not started again by other changes"); assert.ok(films[0].isConnected); assert.strictEqual(films[0].hass, c._hass);
+  // the window's own class names never meet the page's (".go" is the button row: the title once sat beside the video)
+  assert.strictEqual($(".live").className, "live airing"); assert.ok(!/(^|\})\s*\.airing\b/m.test($("style").textContent));
   // it drops while its time still runs: it is being started again, not paused
   await put({ "camera.gate": { state: "idle" } }); assert.match(say(), /^Waking Up/); assert.ok($(".again").hidden); await put({ "camera.gate": { state: "streaming" } }); assert.match(say(), /^Live/); films.shift();
   assert.match($(".cam .body").getAttribute("transform"), /^rotate\(\d+\)$/); assert.strictEqual($$("#camShell").length, 1, "one set of paints");
