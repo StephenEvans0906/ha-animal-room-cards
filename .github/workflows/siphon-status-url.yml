@@ -1,0 +1,23 @@
+name: Siphon purchase notice link
+# Points Siphon's App Store Server Notifications at the link in the SIPHON_STATUS_URL secret. Run by hand after
+# making a new Home Assistant webhook. Prints only whether Apple kept it, never the link.
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  set:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Give Apple the new link
+        env:
+          KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          ISSUER: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          KEY_P8: ${{ secrets.APP_STORE_CONNECT_KEY_P8 }}
+          NEW_URL: ${{ secrets.SIPHON_STATUS_URL }}
+        run: node scripts/siphon-status-url.js
