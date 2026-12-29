@@ -10,6 +10,10 @@ on:
         required: true
         type: choice
         options: [corkbark, leaflitter]
+      compare:
+        description: "Instead: only print Siphon's and this app's subscriptions, read-only"
+        type: boolean
+        default: false
       dry_run:
         description: "Dry run: only print what it would do"
         type: boolean
@@ -37,4 +41,7 @@ jobs:
           KEY_P8: ${{ secrets.APP_STORE_CONNECT_KEY_P8 }}
           APP: ${{ inputs.app }}
           DRY: ${{ inputs.dry_run }}
-        run: node scripts/roomapp-ios/submit.js "$APP" $([ "$DRY" = "true" ] || echo --apply)
+          CMP: ${{ inputs.compare }}
+        run: |
+          if [ "$CMP" = "true" ]; then node scripts/roomapp-ios/compare-subs.js 6851736963 $([ "$APP" = corkbark ] && echo 6853262620 || echo 6853262657); exit 0; fi
+          node scripts/roomapp-ios/submit.js "$APP" $([ "$DRY" = "true" ] || echo --apply)
