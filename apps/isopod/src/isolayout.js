@@ -229,6 +229,8 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
   // how many things Today lists as due (misting, protein / calcium / top-up, problems): the Today tab's badge
   // colonies whose quarantine is over (the widget and reminders say "Quarantine Done" too): turned off in Edit Bin
   const quarDone = (card, c) => { const t = ARC.todayStr ? ARC.todayStr() : ""; return card._quarantine ? c.live.filter((b) => { const q = card._quarantine(b); return q && t && q.end <= t; }) : []; };
+  // the colonies' own jobs due today or late (Add A Job, app/www/carejobs.js): [{b, j}], the latest first
+  const dueJobs = (card, live) => { if (!card._jobsOf) return []; const out = []; live.forEach((b) => { try { card._jobsOf(b).forEach((j) => { if (j.isDue && !j.paused && !j.finished) out.push({ b, j }); }); } catch (e) { /* a bad record: nothing due */ } }); return out.sort((x, y) => y.j.late - x.j.late); };
   function dueCount(card, c) {
     // (Away Dates: nothing is due while away, except on colonies left off the Pet Sitter Sheet)
     const own = W.IsoRoom && W.IsoRoom.awayNow() ? (W.IsoRoom.skipped ? W.IsoRoom.skipped() : new Set()) : null;
@@ -237,8 +239,9 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
     const mist = live.filter((b) => (card._mistDue ? card._mistDue(b) : b.status !== "completed")).length;
     const sched = ["protein", "calcium", "topup"].reduce((a, k) => a + (((c.sched || {})[k] || []).filter(mine).length), 0);
     const probs = live.filter((b) => String(b._d.problem || "").trim()).length;
-    if (own) return mist + sched + probs;
-    return mist + sched + probs + quarDone(card, c).length;
+    const jobs = dueJobs(card, live).length; // (Add A Job)
+    if (own) return mist + sched + probs + jobs;
+    return mist + sched + probs + jobs + quarDone(card, c).length;
   }
   function nav(card, c) {
     const t = tab(card), n = c ? dueCount(card, c) : 0;
@@ -414,6 +417,10 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
     const probs = c.live.filter((b) => String(b._d.problem || "").trim());
     if (probs.length) cards.push(sect(`⚠️ Problems (${probs.length})`, probs.map((b) => k ? kRow(kic("warn"), esc(b.summary), esc(b._d.problem), `data-open="${esc(b.summary)}"`, go(`data-qlog="Problem Cleared" data-bin="${esc(b.summary)}"`, "", "✅ Cleared"), "late")
       : `<div class="iso-row"><button class="nmb" data-open="${esc(b.summary)}">${esc(b.summary)}<small>${esc(b._d.problem)}</small></button><button class="go" data-qlog="Problem Cleared" data-bin="${esc(b.summary)}">✅ Cleared</button></div>`).join("")));
+    // the colonies' own jobs (Add A Job): the job, its colony and how late, then Done (a Note naming the job)
+    const jd = dueJobs(card, c.live.filter((b) => mine(b.summary)));
+    if (jd.length) cards.push(sect(`📋 Jobs (${jd.length})`, jd.map(({ b, j }) => { const when = j.late > 0 ? `Overdue ${j.late}d` : "Due Today", said = `${b.summary} · ${when}`; return k ? kRow(kic("clipboard"), esc(j.name), esc(said), `data-open="${esc(b.summary)}"`, go(`data-jobdo="${esc(j.id)}" data-bin="${esc(b.summary)}"`, `Done: ${j.name}, ${b.summary}`, "✅ Done"), j.late > 0 ? "late" : "warn")
+      : `<div class="iso-row"><button class="nmb" data-open="${esc(b.summary)}">${esc(j.name)}<small>${esc(said)}</small></button><button class="go" data-jobdo="${esc(j.id)}" data-bin="${esc(b.summary)}" aria-label="Done: ${esc(j.name)}, ${esc(b.summary)}">✅ Done</button></div>`; }).join("")));
     const qd = quarDone(card, c);
     if (qd.length) cards.push(sect(`🩺 Quarantine Done (${qd.length})`, qd.map((b) => k ? kRow(kic("health"), esc(b.summary), "Turn It Off In Edit Bin", `data-open="${esc(b.summary)}"`, `<button class="go k-btn sec" data-open="${esc(b.summary)}" aria-label="Open ${esc(b.summary)}">Open</button>`)
       : `<div class="iso-row"><button class="nmb" data-open="${esc(b.summary)}">${esc(b.summary)}<small>Turn It Off In Edit Bin</small></button><button class="go" data-open="${esc(b.summary)}" aria-label="Open ${esc(b.summary)}">Open</button></div>`).join("")));
@@ -566,7 +573,7 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
     const lbl = s.isoLbl && !s.open && !s.modal && ARC.ISOLABEL ? ARC.ISOLABEL.sheetHtml(card) : "";
     if (s.isoLbl && (s.open || s.modal)) s.isoLbl = null;
     // + Log on a colony's page too (the approved draft, as Siphon's tank and Corkbark's animal): it goes to the page's own Log form
-    const ob = s.open && !s.modal && !s.editing && !s.isoTool && K() ? c.live.find((b) => b.summary === s.open) : null;
+    const ob = s.open && !s.modal && !s.editing && !s.jobFor && !s.isoTool && K() ? c.live.find((b) => b.summary === s.open) : null;
     const dfab = ob ? `${K().fabband.replace('class="k-fabband"', 'class="k-fabband k-dband"')}<button class="iso-fab k-fab k-dfab" id="isodfab" aria-label="Log Something For ${esc(ob.summary)}">${K().fab("Log")}</button>` : "";
     return `<div class="iso-app" data-page="${t}"${/id="isofab"/.test(html) ? " data-fab" : ""}>${html}</div>${nav(card, c)}${sheet}${tool}${chart}${lbl}${dfab}`;
   }
@@ -645,7 +652,7 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
         const t = e.target; if (!t || !t.closest) return;
         const inSheet = !!t.closest(".overlay, .modal") && !t.closest(".iso-nav");
         if (!inSheet && !r.querySelector(".overlay") && tappedThrough(card)) { e.stopPropagation(); e.preventDefault(); return; }
-        if (inSheet || t.closest("[data-tend], [data-qlog]")) card._isoSheetTapAt = Date.now();
+        if (inSheet || t.closest("[data-tend], [data-qlog], [data-jobdo]")) card._isoSheetTapAt = Date.now();
       }, true);
     }
     // Split's Into box starts on ➕ New Bin (it started on another colony, so a typed new name was ignored); a choice is kept
@@ -675,6 +682,7 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
     // so it would land on the next colony's Done and log that one too)
     const doneGuard = (fn) => (e) => { const now = Date.now(); if (now - (card._isoDoneAt || 0) < (W.__isoTapGuardMs != null ? W.__isoTapGuardMs : 900)) return; card._isoDoneAt = now; return fn(e); };
     r.querySelectorAll("[data-tend]").forEach((el) => el.addEventListener("click", doneGuard(card._once(`q:${el.dataset.tend}:Misted & Fed`, () => card._tendBin(el.dataset.tend, true)))));
+    r.querySelectorAll("[data-jobdo]").forEach((el) => el.addEventListener("click", doneGuard(card._once(`jobdone|${el.dataset.jobdo}`, () => { const b = card._model().bins.find((x) => x.summary === el.dataset.bin && !x._d.archived); return b && card._jobDone ? card._jobDone(b, el.dataset.jobdo) : false; }))));
     r.querySelectorAll("[data-qlog]").forEach((el) => el.addEventListener("click", doneGuard(card._once(`q:${el.dataset.bin}:${el.dataset.qlog}`, () => (card._quickLog ? card._quickLog(el.dataset.bin, el.dataset.qlog) : card._logVia("isopod_log", { species: el.dataset.bin, event: el.dataset.qlog }, el.dataset.bin, I_LOG))))));
     // breeder tools (isobreed.js): from Colonies' ⋯, the Log sheet and the first-run card
     r.querySelectorAll("[data-isotool]").forEach((el) => { if (!el.closest("#isotoolov") && el.dataset.isotool && B()) el.addEventListener("click", () => B().open(card, el.dataset.isotool)); });
@@ -740,7 +748,7 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
       h.classList.add("k-sheet-head");
       const t = h.querySelector(".mtitle"); if (t) t.classList.add("k-sheet-title");
       const x = h.querySelector(".x"); if (x && !x.classList.contains("k-x")) { x.classList.add("k-x"); x.innerHTML = Kt.icon("close"); }
-      const save = m.querySelector("#edsave, #addgo, #bsave, #ssave");
+      const save = m.querySelector("#edsave, #addgo, #bsave, #ssave, #jbsave");
       let foot = save && save.parentElement !== m ? save.parentElement : null;
       if (save && !foot) { foot = document.createElement("div"); foot.className = "row2"; save.before(foot); foot.appendChild(save); }
       if (save && save.id === "addgo" && foot && !foot.querySelector("#addcancel")) {
@@ -862,7 +870,7 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
   // the colony page's underline tabs (the kit's .k-tabs, as Siphon's and Corkbark's): the card's sections, all kept, each
   // under one tab by its heading; the tab is remembered while the colony is open (s.isoDtab), + Log opens Log
   const DTABS = [["overview", "Overview"], ["growth", "Growth"], ["log", "Log"], ["photos", "Photos"], ["details", "Details"]];
-  const SECT_TAB = { Status: "overview", "Weekly Tending": "overview", "Colony Size": "growth", "Photo Timeline": "photos", "Log Something": "log", Recent: "log", "Species Guide": "details", "Care Card": "details" };
+  const SECT_TAB = { Status: "overview", Jobs: "overview", "Weekly Tending": "overview", "Colony Size": "growth", "Photo Timeline": "photos", "Log Something": "log", Recent: "log", "Species Guide": "details", "Care Card": "details" };
   function kitTabs(card, s, m) {
     if (s.isoDtabFor !== s.open) { s.isoDtabFor = s.open; s.isoDtab = "overview"; }
     if (m.querySelector(":scope > .k-tabs")) return;
@@ -915,5 +923,5 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
     return false;
   }
 
-  ARC.ISOAPP = { get css() { return css + (X() ? X().css : "") + (ARC.ISOLABEL ? ARC.ISOLABEL.css : "") + (ARC.ISOSELL ? ARC.ISOSELL.css : ""); }, page, bind, back, go, TABS, headLevels };
+  ARC.ISOAPP = { icon: (n, size) => kic(n, size), get css() { return css + (X() ? X().css : "") + (ARC.ISOLABEL ? ARC.ISOLABEL.css : "") + (ARC.ISOSELL ? ARC.ISOSELL.css : ""); }, page, bind, back, go, TABS, headLevels };
 })();

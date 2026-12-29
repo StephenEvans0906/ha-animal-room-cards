@@ -26,7 +26,7 @@ async function boot({ files = {}, pro = true, tipsSeen = true, layout = true, no
     App: { addListener(ev, fn) { if (ev === "backButton") backs.push(fn); return { remove() {} }; }, async getLaunchUrl() { return null; }, async minimizeApp() { left.n++; }, async exitApp() { left.n++; } },
     CapacitorHttp: { async request() { throw new Error("offline"); } } } };
   w.ARC_DEVICE_DATES = true;
-  const list = [...(kit ? ["apps/shared/appkit.js"] : []), "cards/shared.js", "cards/calculators.js", ...(layout ? ["cards/applayout.js"] : []), "cards/animal-room-cards.js", "app/www/species-data.js", "app/www/species.js", "app/www/store.js", "app/www/fishlogic.js", "app/www/localhass.js", "app/www/haauth.js", "app/www/sync.js", "app/www/app.js"];
+  const list = [...(kit ? ["apps/shared/appkit.js"] : []), "app/www/carejobs.js", "cards/shared.js", "cards/calculators.js", ...(layout ? ["cards/applayout.js"] : []), "cards/animal-room-cards.js", "app/www/species-data.js", "app/www/species.js", "app/www/store.js", "app/www/fishlogic.js", "app/www/localhass.js", "app/www/haauth.js", "app/www/sync.js", "app/www/app.js"];
   if (before) before(w); // (a test's own additions: an IndexedDB, more of the Filesystem, ...)
   list.splice(list.indexOf("app/www/app.js"), 0, ...extra); // (and more of the app's scripts, before app.js)
   for (const f of list) if (fs.existsSync(path.join(__dirname, "..", f))) w.eval(read(f));

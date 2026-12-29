@@ -281,14 +281,14 @@
       // a UVB bulb: on its Replace By day (or after), and once on the day its 3-week reminder starts
       const rows = m.todayRows.filter((x) => M.isDueRow(x) || (x.kind === "bulb" && x.bulb.left === M.BULB_SOON) || (x.kind === "freezer" && x.state === "late"));
       if (!rows.length) continue;
-      const feeds = rows.filter((x) => x.kind === "feed").map((x) => x.a.name), care = rows.filter((x) => x.kind === "care"), fz = rows.filter((x) => x.kind === "freezer");
+      const feeds = rows.filter((x) => x.kind === "feed").map((x) => x.a.name), care = rows.filter((x) => x.kind === "care" || x.kind === "job" /* (Add A Job: said as care is) */), fz = rows.filter((x) => x.kind === "freezer");
       const parts = [];
       if (feeds.length) parts.push(`Feed ${feeds.length > 2 ? `${feeds.slice(0, -1).join(", ")} and ${feeds[feeds.length - 1]}` : feeds.join(" and ")}.`);
       rows.filter((x) => x.kind === "dose").forEach((x) => parts.push(`${x.a.course.what} dose for ${x.a.name}.`));
       rows.filter((x) => x.kind === "gear").forEach((x) => parts.push(`Replace the ${x.gear.name} for ${x.a.name}.`));
       rows.filter((x) => x.kind === "bulb").forEach((x) => parts.push(x.soon ? `${x.a.name}'s ${x.bulb.label} bulb: replace by ${M.pretty(x.bulb.replaceBy)}.` : `Replace ${x.a.name}'s ${x.bulb.label} bulb.`));
       rows.filter((x) => x.kind === "weigh").forEach((x) => parts.push(`Brumation weigh-in for ${x.a.name}.`));
-      care.slice(0, 4).forEach((c) => parts.push(`${c.care.name} for ${c.a.name}.`));
+      care.slice(0, 4).forEach((c) => parts.push(`${(c.care || c.job).name} for ${c.a.name}.`));
       if (care.length > 4) parts.push(`${care.length - 4} more care tasks.`);
       fz.forEach((f) => parts.push(`${f.f.name} are used up.`));
       const n = feeds.length + care.length + rows.filter((x) => ["dose", "gear", "bulb", "weigh"].includes(x.kind)).length;
@@ -449,6 +449,7 @@
     const rowBtns = (r) => {
       if (r.kind === "feed") return `<button type="button" class="qb acc" data-act="quickfeed" data-id="${esc(r.a.id)}">Fed</button><button type="button" class="qb" data-act="log" data-id="${esc(r.a.id)}" data-kind="refuse">Refused</button>`;
       if (r.kind === "care") return `<button type="button" class="qb acc" data-act="caredone" data-id="${esc(r.a.id)}" data-care="${esc(r.care.k)}">Done</button>`;
+      if (r.kind === "job") return `<button type="button" class="qb acc" data-act="jobdone" data-id="${esc(r.a.id)}" data-job="${esc(r.job.id)}" aria-label="Done: ${esc(r.job.name)} For ${esc(r.a.name)}">Done</button>`;
       if (r.kind === "freezer") return `<button type="button" class="qb" data-act="fzbuy" data-id="${esc(r.f.id)}">Bought</button>`;
       if (r.kind === "dose") return `<button type="button" class="qb acc" data-act="dosegiven" data-id="${esc(r.a.id)}">Dose Given</button>`;
       if (r.kind === "gear") return `<button type="button" class="qb acc" data-act="gearrep" data-id="${esc(r.a.id)}" data-g="${esc(r.gear.name)}">${esc(r.gear.act || "Replaced")}</button>`;
@@ -466,7 +467,7 @@
     const todayShort = (r) => (r.kind === "feed" && r.state === "late" ? shortSt(r.a) : r.kind === "bulb" && r.state === "late" && r.late > 0 ? `${r.bulb.label}: Overdue ${r.late}d` : r.text);
     const K = W.APPKIT;
     // (with the shared kit: Today's rows are kit rows in one card per section, the job's icon first, its buttons at the end)
-    const TIC = { feed: "food", care: "drop", freezer: "box", dose: "health", gear: "wrench", bulb: "bolt", weigh: "scale", quarantine: "health", quar: "health", supply: "box", shed: "shed", culture: "leaf", checkup: "health" };
+    const TIC = { job: "clipboard", feed: "food", care: "drop", freezer: "box", dose: "health", gear: "wrench", bulb: "bolt", weigh: "scale", quarantine: "health", quar: "health", supply: "box", shed: "shed", culture: "leaf", checkup: "health" };
     const kr = (r) => `<div class="trow k-row s-${r.state}"><button type="button" class="tt k-row-tap" ${r.a ? `data-act="animal" data-id="${esc(r.a.id)}"` : r.sup ? `data-act="more:supplies"` : `data-act="more:freezer"`}><span class="k-row-av" aria-hidden="true">${K.icon(TIC[r.kind] || "note", 22)}</span><span class="k-row-main"><span class="tn k-row-t">${esc(r.a ? r.a.name : r.sup ? "Supplies" : r.cult ? "Live Cultures" : "Freezer")}</span><span class="tx k-row-sub${r.state === "late" ? " late" : r.state === "due" || r.state === "warn" ? " warn" : ""}">${twoWay(r.text, todayShort(r))}${r.q ? ` · <span class="warn">🧤 Quarantine: Service Last</span>` : ""}</span></span></button><div class="tdo k-row-end">${rowBtns(r)}</div></div>`;
     const rows = K ? `<div class="k-group">${m.todayRows.map(kr).join("")}</div>` : m.todayRows.map((r) => `<div class="trow s-${r.state}"><button type="button" class="tt" ${r.a ? `data-act="animal" data-id="${esc(r.a.id)}"` : r.sup ? `data-act="more:supplies"` : `data-act="more:freezer"`}><div class="tn">${esc(r.a ? r.a.name : r.sup ? "Supplies" : r.cult ? "Live Cultures" : "Freezer")}</div><div class="tx">${twoWay(r.text, todayShort(r))}${r.q ? ` · <span class="warn">🧤 Quarantine: Service Last</span>` : ""}</div></button><div class="tdo">${rowBtns(r)}</div></div>`).join("");
     const up = K ? `<div class="k-group">${m.upcoming.map((a) => `<div class="trow k-row s-ok"><button type="button" class="tt k-row-tap" data-act="animal" data-id="${esc(a.id)}"><span class="k-row-av" aria-hidden="true">${emoji(a)}</span><span class="k-row-main"><span class="tn k-row-t">${esc(a.name)}</span><span class="tx k-row-sub">${esc(a.statusText)}</span></span></button></div>`).join("")}</div>` : m.upcoming.map((a) => `<div class="trow s-ok"><button type="button" class="tt" data-act="animal" data-id="${esc(a.id)}"><div class="tn">${esc(a.name)}</div><div class="tx">${esc(a.statusText)}</div></button></div>`).join("");
@@ -773,6 +774,7 @@
       if (a.guide) body += `<button type="button" class="k-btn sec btn wide" data-act="gshow" data-id="${esc(a.guide)}">📖 ${esc(a.species || "Species")} Care Guide</button>`;
       if (a.careDue.length) body += `<div class="sect" role="heading" aria-level="2">Care Schedule</div>` + a.careDue.map((c) => `<div class="trow s-${c.isDue ? (c.late > 0 ? "late" : "due") : "ok"}"><div class="tt"><div class="tn">${esc(c.name)}</div>${c.away ? `<div class="tdue">With The Sitter</div>` : dueLine(c.late, c.moved)}<div class="tx">${c.last ? `${esc(c.done)} ${esc(agoS(c.last))}` : "Never Logged"} · ${everyDays(c.every)}${mdLands(a, c.every) ? ` · <span class="muted mdlands">${esc(mdLands(a, c.every))}</span>` : ""}</div></div>${a.archived ? "" : `<div class="tdo"><button type="button" class="qb ${c.isDue ? "acc" : ""}" data-act="caredone" data-id="${esc(a.id)}" data-care="${esc(c.k)}">Done</button></div>`}</div>`).join("");
       if (a.careDue.length || ownHidden(a) > 0) body += hiddenNote(ownHidden(a), "own care item", "own care items");
+      body += jobsHtml(a); // (Add A Job)
       body += lightingHtml(a);
       if (a.gearList.length) body += `<div class="sect" role="heading" aria-level="2">Gear</div>` + a.gearList.map((g) => `<div class="trow s-${g.isDue ? (g.late > 0 ? "late" : "due") : "ok"}"><div class="tt"><div class="tn">${esc(g.name)}</div>${g.away ? `<div class="tdue">With The Sitter</div><div class="tx">${g.last ? `${esc(g.act)} ${esc(agoS(g.last))}` : "Never Logged"} · ${everyDays(g.every)}</div>` : g.due ? `${dueLine(g.late, g.moved)}<div class="tx">${g.last ? `${esc(g.act)} ${esc(agoS(g.last))}` : "Never Logged"} · ${everyDays(g.every)}</div>` : `<div class="tdue">${g.last ? `${esc(g.act)} ${esc(agoS(g.last))}` : "Never Logged"}</div><div class="tx">${g.every ? everyDays(g.every) : "No Schedule"}</div>`}</div>${a.archived ? "" : `<div class="tdo"><button type="button" class="qb ${g.isDue ? "acc" : ""}" data-act="gearrep" data-id="${esc(a.id)}" data-g="${esc(g.name)}">${esc(g.act)}</button></div>`}</div>`).join("") + hiddenNote(gearHidden(a), "gear piece", "gear pieces");
     } else if (ui.atab === "growth" && RS()) {
@@ -1372,6 +1374,7 @@
   function sheetHtml(s) {
     const td = today();
     if (s.kind === "bulb") return bulbSheet(s);
+    if (s.kind === "job") return jobSheet(s); // (Add A Job)
     if (s.kind === "brum") return brumSheet(s);
     if (s.kind === "vet") return vetSheet(s);
     if (s.kind === "share") return shareSheet(s);
@@ -1589,6 +1592,7 @@
     if (pv) { let x0 = null; pv.addEventListener("touchstart", (e) => { x0 = e.touches[0].clientX; }, { passive: true }); pv.addEventListener("touchend", (e) => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 50) photoStep(dx < 0 ? 1 : -1); }); }
     $("sheethost").querySelectorAll("input, textarea, select").forEach((e) => e.addEventListener("input", () => { if (ui.sheet && e.id !== "q_text" && e.id !== "gc_q") ui.sheet.dirty = true; /* (a search box is no typing to lose) */ }));
     const tw = $("a_tw"); if (tw) tw.addEventListener("change", () => { if (ui.sheet) ui.sheet.twTouched = true; });
+    if (ui.sheet && ui.sheet.kind === "job" && W.CareJobs) W.CareJobs.bindForm($("sheethost"), "jb"); // (Add A Job's Repeat)
     const sp = $("a_species"); if (sp) sp.addEventListener("change", () => { if (ui.sheet && !ui.sheet.id && !pressed("pickt")) typeDefaults(M.guessGroup(sp.value)); });
     const q = $("q_text"); if (q) q.addEventListener("input", () => { ui.sheet.q = q.value; $("q_res").innerHTML = searchHtml(q.value); });
     const gq = $("gc_q"); if (gq) gq.addEventListener("input", () => { const e = G() && G().byId(ui.sheet.id); ui.sheet.q = gq.value; if (e) $("gc_res").innerHTML = compareList(e, gq.value); });
@@ -1675,6 +1679,7 @@
   function saveSheet() {
     const s = ui.sheet; if (!s) return;
     if (s.kind === "bulb") return saveBulb(s);
+    if (s.kind === "job") return saveJob(s);
     if (s.kind === "brum") return saveBrum(s);
     if (s.kind === "forsale") return saveForSale(s);
     if (s.kind === "import") return saveImport(s);
@@ -2092,6 +2097,51 @@
       const by = rb ? ` · Replace By ${M.pretty(rb, today())}` : "";
       return { msg: `${old ? "Saved" : "Added"}: ${a.name} ${label}${by}${gearUvb ? " (Moved From Gear)" : ""}` };
     });
+  }
+  // ---------- Add A Job (app/www/carejobs.js, tests 4800-4809): the keeper's own jobs on an animal, kept on its record as
+  // `jobs` (so they back up, restore and sync with it); Done is a Note naming the job, Undo as every save. Free. ----------
+  const CJ = () => W.CareJobs || null;
+  const rawJobs = (a) => { const it = db.lists.animals.find((x) => x.uid === a.uid), r = it && M.P(it.description); return r && Array.isArray(r.jobs) ? r.jobs : []; };
+  function jobsHtml(a) {
+    const C = CJ(); if (!C || a.archived) return "";
+    const list = (a.jobList || []).slice(), rank = (j) => (j.finished ? 2 : j.paused ? 1 : 0);
+    list.sort((x, y) => rank(x) - rank(y) || String(x.next).localeCompare(String(y.next)));
+    const add = C.addHtml({ attrs: `data-act="jobadd" data-id="${esc(a.id)}"` });
+    if (!list.length) return `<style>${C.CSS}</style>${add}`;
+    const rows = C.rowsHtml(list, { today: model.today, icon: W.APPKIT ? W.APPKIT.icon("clipboard", 22) : "", attrs: (k, st) => `data-act="job${k}" data-id="${esc(a.id)}" data-job="${esc(st.id)}"` });
+    return `<style>${C.CSS}</style><div class="sect" role="heading" aria-level="2">Jobs</div>${rows}${add}`;
+  }
+  function jobSheet(s) {
+    const C = CJ(), a = model.byId[s.id]; if (!C || !a) return sh("Add A Job") + `<p class="muted">This animal is gone.</p>`;
+    const cur = s.job ? C.clean(rawJobs(a)).find((j) => j.id === s.job) : null;
+    if (s.job && !cur) return sh("Edit Job") + `<p class="muted">That job is gone.</p>`;
+    return sh(cur ? `Edit Job: ${cur.name}` : "Add A Job") + `<p class="muted small">${esc(a.name)}${cur ? "" : " · Jobs of your own, beside feeding and care: they show on Today and in reminders when due."}</p><style>${C.CSS}</style>${C.formHtml(cur, { p: "jb", today: model.today })}${acts(cur ? "Save" : "Add Job")}${C.moreHtml(cur, { attrs: (k) => `data-act="job${k}" data-id="${esc(a.id)}" data-job="${esc(cur.id)}"`, armed: ui.open === "jobdel:" + cur?.id })}`;
+  }
+  // the animal's whole jobs list saved through ReptileLogic's update (Undo through run())
+  const jobsPut = (a, next, msg) => run(() => { const r = updateAnimal(a, { jobs: next }); return r.ok ? { msg } : { error: r.error || "Not Saved" }; });
+  function saveJob(s) {
+    const C = CJ(), a = model.byId[s.id]; if (!C || !a) return sheetErr("This Animal Is Gone");
+    const raw = rawJobs(a), jobs = C.clean(raw), old = s.job ? jobs.find((j) => j.id === s.job) : null;
+    if (s.job && !old) return sheetErr("That Job Is Gone");
+    const got = C.readForm($("sheethost"), { p: "jb", old, others: jobs, today: model.today });
+    if (got.err) return sheetErr(got.err.replace(/^Not Saved: /, ""), got.field);
+    if (old && JSON.stringify(C.store(old)) === JSON.stringify(C.store({ ...old, ...got.job }))) { closeSheet(); toast("No Changes"); return false; }
+    return jobsPut(a, C.put(raw, got.job.id, got.job), old ? `Job Saved: ${got.job.name}` : `Job Added: ${got.job.name} · ${C.everyText(C.clean([got.job])[0])}`);
+  }
+  function jobPause(id, jid) {
+    const C = CJ(), a = model.byId[id]; if (!C || !a) return;
+    const raw = rawJobs(a), j = C.clean(raw).find((x) => x.id === jid); if (!j) return;
+    jobsPut(a, C.put(raw, jid, { ...j, paused: !j.paused }), j.paused ? `Job Resumed: ${j.name}` : `Job Paused: ${j.name} · It won't come due until you resume it.`);
+  }
+  function jobDelete(id, jid) {
+    const C = CJ(), a = model.byId[id]; if (!C || !a) return;
+    const raw = rawJobs(a), j = C.clean(raw).find((x) => x.id === jid); if (!j) return;
+    run(() => { const r = updateAnimal(a, { jobs: C.put(raw, jid, null) }); return r.ok ? { msg: `Job Deleted: ${j.name}` } : { error: r.error || "Not Saved" }; }, { icon: "🗑️" });
+  }
+  function jobDone(id, jid) {
+    const a = model.byId[id], j = a && (a.jobList || []).find((x) => x.id === jid); if (!j) return;
+    if (j.paused || j.finished) { toast(j.paused ? "⚠️ That Job Is Paused: Resume It First" : "⚠️ That Job Is Already Done"); return; }
+    run(() => { const r = logEntry({ type: "note", animal: a.name, what: j.name, date: today(), extra: { job: j.id } }); return r.ok ? { msg: `Done: ${a.name} ${j.name}` } : { error: r.error }; });
   }
   function removeBulb(id, bid) {
     const a = model.byId[id]; if (!a) return;
@@ -2628,13 +2678,17 @@
     if (real && Date.now() - closedAt < 450 && !el.closest(".sheet")) return;
     // one-tap actions ignore a repeat within 1.5 s (a double tap logs once)
     if (act === "arrstep" && real && Date.now() - arrAt < 600) return;
-    if (["quickfeed", "caredone", "dosegiven", "gearrep", "suplevel", "qend", "arrstep", "arrstart", "arrdismiss", "bulbchg"].includes(act) && real) { const key = act + ":" + id + ":" + (el.dataset.care || el.dataset.g || el.dataset.b || el.dataset.v || el.dataset.k || ""); if (lastQuick.k === key && Date.now() - lastQuick.t < 1500) return; lastQuick = { k: key, t: Date.now() }; }
+    if (["quickfeed", "caredone", "jobdone", "dosegiven", "gearrep", "suplevel", "qend", "arrstep", "arrstart", "arrdismiss", "bulbchg"].includes(act) && real) { const key = act + ":" + id + ":" + (el.dataset.care || el.dataset.job || el.dataset.g || el.dataset.b || el.dataset.v || el.dataset.k || ""); if (lastQuick.k === key && Date.now() - lastQuick.t < 1500) return; lastQuick = { k: key, t: Date.now() }; }
     // tap-twice actions: the first tap arms, a tap elsewhere disarms
     if (act === "delsup") {
       if (ui.open !== "delsup:" + id) { ui.open = "delsup:" + id; el.classList.remove("danger"); el.classList.add("arm"); el.textContent = "Tap Again To Remove"; return; }
       ui.open = null; const x = model.supplies.find((y) => y.id === id);
       if (x) run(() => { db.remove("supplies", x.uid, now()); return { msg: `Removed ${x.name}` }; });
       return;
+    }
+    if (act === "jobdel") {
+      if (ui.open !== "jobdel:" + el.dataset.job) { ui.open = "jobdel:" + el.dataset.job; el.classList.remove("danger"); el.classList.add("arm"); el.textContent = "Tap Again To Delete"; toast("Tap Again To Delete This Job"); return; }
+      ui.open = null; jobDelete(id, el.dataset.job); return;
     }
     if (act === "delbulb") {
       if (ui.open !== "delbulb:" + el.dataset.b) { ui.open = "delbulb:" + el.dataset.b; el.classList.remove("danger"); el.classList.add("arm"); el.textContent = "Tap Again To Remove"; return; }
@@ -2696,6 +2750,10 @@
       case "arrstep": arrivalStep(id, el.dataset.k); break;
       case "arrline": ui.arrOpen = ui.arrOpen === id ? null : id; render(); arrivalFocus(id, ""); break;
       case "caredone": careDone(id, el.dataset.care); break;
+      case "jobadd": if (model.byId[id] && !model.byId[id].archived) openSheet("job", { id }); break;
+      case "jobedit": if (model.byId[id] && !model.byId[id].archived) openSheet("job", { id, job: el.dataset.job }); break;
+      case "jobdone": jobDone(id, el.dataset.job); break;
+      case "jobpause": jobPause(id, el.dataset.job); break;
       case "unarchive": if (!Gate.canAddActive(model)) openSheet("pro", { why: "back" }); else setAnimal(id, { archived: false, archivedWhy: null, archivedOn: null }, `${animalById(id).name} Is Back`); break;
       case "photo": seeHint("first"); openSheet("photosrc", { id }); break;
       case "samples": addSamples(); break;

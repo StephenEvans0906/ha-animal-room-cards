@@ -432,6 +432,9 @@ const isoLog = (bin, input, opts = {}) => {
   const summary = `${said} · ${sp || "General"} · ${ev}${q0 ? ` ${native(q)}` : ""}${p ? ` · $${p}` : ""}${[w, by ? `→ ${by}` : "", n].filter(Boolean).map((x) => ` · ${x}`).join("")}`;
   const e = { type: "event", id, date: d, sortKey, species: sp, event: ev };
   if (q0) e.qty = native(q); if (p) e.price = native(p); if (w) e.what = w; if (c) e.cat = c; if (by) e.buyer = by; if (n) e.note = n;
+  // (Add A Job, app/www/carejobs.js: a Note done for a bin's own job names it; Home Assistant's script, which keeps no
+  // `job`, still counts by its What)
+  { const jb = tr(input.job); if (jb && ev === "Note") e.job = jb.slice(0, 40); }
   if (pl) e.platform = pl; if (fe) e.fee = native(fe); if (se) e.seller = se; if (nc && ev === "Bought") e.noCount = true;
   if (pr) e.pair = pr; if (["open", "arrived", "cancelled"].includes(od)) e.order = od;
   const stamp = () => { e.updated = now; e.v = 1; };

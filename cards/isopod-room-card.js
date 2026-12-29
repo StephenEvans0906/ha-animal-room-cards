@@ -538,6 +538,93 @@ class IsopodRoomCard extends RoomCardBase {
   // quarantine: {since, days}; null when off
   // (R6: one reader, IsopodLogic.quarOf: a since of "Dec 20" or "12/20/2026" is on here as everywhere else)
   _quarantine(b) { return quarOf(b._d); }
+  // ---- Add A Job (app/www/carejobs.js, tests 4800-4809): a bin's own jobs, kept in its record as `jobs` (so they sync and
+  // back up with it), in its popup with Done, on Today, in the reminders and the widget (dueSchedule). Free. ----
+  // (a Done is a Note naming the job; Home Assistant's script keeps no `job`, so its What, the job's name, counts too)
+  _jobsOf(b, today = todayStr()) {
+    const CJ = window.CareJobs, d = b && (b._d || parse(b.description)); if (!CJ || !d || d.archived || !Array.isArray(d.jobs)) return [];
+    const ents = IsoLogic.ents(this._items(I_LOG), b.summary).map((x) => x.d).filter((e) => e && (e.job || e.event === "Note"));
+    const M = maintSet();
+    return CJ.list(d.jobs, ents, today, { from: iAddedIso(d.added), snap: M ? (due, last, every) => maintSnap(due, M, { today, lastDone: last || due, every, exact: d.maintExact === true }) : null });
+  }
+  _jobRaw(b) { const d = parse((this._items(I_BINS).find((x) => x.uid === b.uid) || {}).description); return Array.isArray(d.jobs) ? d.jobs : []; }
+  _jobsBlockHtml(b, busy) {
+    const CJ = window.CareJobs; if (!CJ || !b || b._d.archived) return "";
+    const rank = (j) => (j.finished ? 2 : j.paused ? 1 : 0), list = this._jobsOf(b).sort((x, y) => rank(x) - rank(y) || String(x.next).localeCompare(String(y.next)));
+    const add = CJ.addHtml({ disabled: busy });
+    if (!list.length) return `<style>${CJ.CSS}</style>${add}`;
+    return `<style>${CJ.CSS}</style>${this._sect("Jobs")}${CJ.rowsHtml(list, { today: todayStr(), icon: window.ARC.ISOAPP && window.ARC.ISOAPP.icon ? window.ARC.ISOAPP.icon("clipboard", 22) : "" /* (the app's icons; none on the dashboard) */, busy })}${add}`;
+  }
+  _jobFormHtml(b) {
+    const CJ = window.CareJobs, s = this._state, cur = s.jobEdit === "new" ? null : CJ.clean(this._jobRaw(b)).find((j) => j.id === s.jobEdit) || null;
+    return `<div class="overlay" id="ov"><div class="modal small" role="dialog" aria-modal="true" aria-labelledby="mtitle"><style>${CJ.CSS}</style><div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1">${cur ? `Edit Job: ${esc(cur.name)}` : "Add A Job"}</div><button class="x" id="close" aria-label="Close">✕</button></div>
+      <div class="muted small">${esc(b.summary)}${cur ? "" : " · Jobs of your own, beside misting and feeding: they show on Today and in reminders when due."}</div>
+      ${CJ.formHtml(cur, { p: "jb", today: todayStr() })}
+      <div class="cj-acts"><button class="primary alt" id="jbcancel">Cancel</button><button class="primary" id="jbsave" ${s.busy ? "disabled" : ""}>${cur ? "Save" : "Add Job"}</button></div>
+      ${CJ.moreHtml(cur, { armed: !!cur && s.jobArm === cur.id })}</div></div>`;
+  }
+  _jobOpen(b, id) {
+    if (!b || b._d.archived || !window.CareJobs) return;
+    if (id !== "new" && !window.CareJobs.clean(this._jobRaw(b)).some((j) => j.id === id)) { this._toast("⚠️ That Job Is Gone"); return; }
+    Object.assign(this._state, { jobFor: b.summary, jobEdit: id, jobArm: null }); this._render();
+  }
+  _jobClose() { Object.assign(this._state, { jobFor: null, jobEdit: null, jobArm: null }); }
+  // the bin's whole jobs list saved; Undo puts back the list it had (only while nothing changed it since)
+  async _jobWrite(b, next, msg, undoMsg) {
+    const before = this._jobRaw(b), cur = parse((this._items(I_BINS).find((x) => x.uid === b.uid) || {}).description);
+    try { await this._hass.callService("todo", "update_item", { entity_id: I_BINS, item: b.uid, description: JSON.stringify(this._stamp(I_BINS, { ...cur, jobs: next })) }); }
+    catch (e) { this._toast(`⚠️ Not Saved: ${e.message || e}`); return false; }
+    this._jobClose();
+    const saved = JSON.stringify(next);
+    this._toastAct(msg, async () => {
+      const it = this._items(I_BINS).find((x) => x.uid === b.uid), now = parse(it && it.description);
+      if (!it || JSON.stringify(Array.isArray(now.jobs) ? now.jobs : []) !== saved) { this._toast(`⚠️ Couldn't Undo: ${b.summary}'s Jobs Changed Since`); return; }
+      try { await this._hass.callService("todo", "update_item", { entity_id: I_BINS, item: b.uid, description: JSON.stringify(this._stamp(I_BINS, { ...now, jobs: before })) }); this._toast(`↩️ Undone: ${undoMsg}`); }
+      catch (e) { this._toast(`⚠️ Couldn't Undo: ${e.message || e}`); }
+      this._render();
+    });
+    this._render();
+    return true;
+  }
+  async _jobSave(b) {
+    const CJ = window.CareJobs, s = this._state, r = this.shadowRoot, raw = this._jobRaw(b), jobs = CJ.clean(raw), old = s.jobEdit === "new" ? null : jobs.find((j) => j.id === s.jobEdit);
+    if (s.jobEdit !== "new" && !old) { this._toast("⚠️ Not Saved: That Job Is Gone"); return false; }
+    const got = CJ.readForm(r, { p: "jb", old, others: jobs, today: todayStr() });
+    if (got.err) { this._toast(`⚠️ ${got.err}`); const f = r.getElementById(got.field); if (f) f.focus(); return false; }
+    if (old && JSON.stringify(CJ.store(old)) === JSON.stringify(CJ.store({ ...old, ...got.job }))) { this._toast("No Changes"); this._jobClose(); this._render(); return false; }
+    return this._jobWrite(b, CJ.put(raw, got.job.id, got.job), old ? `✅ Job Saved: ${got.job.name}` : `✅ Job Added: ${got.job.name} · ${CJ.everyText(CJ.clean([got.job])[0])}`, old ? `${old.name} Back As It Was` : `${got.job.name} Removed`);
+  }
+  async _jobPause(b, id) {
+    const CJ = window.CareJobs, raw = this._jobRaw(b), j = CJ.clean(raw).find((x) => x.id === id); if (!j) return false;
+    return this._jobWrite(b, CJ.put(raw, id, { ...j, paused: !j.paused }), j.paused ? `✅ Job Resumed: ${j.name}` : `✅ Job Paused: ${j.name} · It won't come due until you resume it.`, j.paused ? `${j.name} Paused Again` : `${j.name} Resumed`);
+  }
+  async _jobDelete(b, id) {
+    const CJ = window.CareJobs, raw = this._jobRaw(b), j = CJ.clean(raw).find((x) => x.id === id); if (!j) return false;
+    return this._jobWrite(b, CJ.put(raw, id, null), `🗑️ Job Deleted: ${j.name}`, `${j.name} Is Back`);
+  }
+  // Done: a Note naming the job (the log's Undo takes it back, so the job is due again as it was)
+  async _jobDone(b, id) {
+    const j = this._jobsOf(b).find((x) => x.id === id); if (!j) return false;
+    if (j.paused || j.finished) { this._toast(j.paused ? "⚠️ That Job Is Paused: Resume It First" : "⚠️ That Job Is Already Done"); return false; }
+    return this._logVia("isopod_log", { species: b.summary, event: "Note", what: j.name, job: j.id }, b.summary, I_LOG);
+  }
+  _jobBind(b) {
+    const r = this.shadowRoot, s = this._state; if (!b || !window.CareJobs) return;
+    r.querySelectorAll("[data-jobadd]").forEach((el) => el.addEventListener("click", () => this._jobOpen(b, "new")));
+    r.querySelectorAll("[data-jobedit]").forEach((el) => el.addEventListener("click", () => this._jobOpen(b, el.dataset.jobedit)));
+    r.querySelectorAll("[data-jobdone]").forEach((el) => el.addEventListener("click", this._once(`jobdone|${el.dataset.jobdone}`, () => this._jobDone(b, el.dataset.jobdone))));
+    if (s.jobFor !== b.summary) return;
+    window.CareJobs.bindForm(r, "jb");
+    r.getElementById("jbcancel")?.addEventListener("click", () => { if (!this._cancelOk()) return; this._jobClose(); this._render(); });
+    r.getElementById("jbsave")?.addEventListener("click", this._once(`jbsave|${b.summary}|${s.jobEdit}`, () => this._jobSave(b)));
+    r.querySelectorAll("[data-jobpause]").forEach((el) => el.addEventListener("click", this._once(`jobpause|${el.dataset.jobpause}|${/Resume/.test(el.textContent) ? "on" : "off"}`, () => this._jobPause(b, el.dataset.jobpause))));
+    r.querySelectorAll("[data-jobdel]").forEach((el) => el.addEventListener("click", () => {
+      const id = el.dataset.jobdel;
+      if (s.jobArm !== id) { s.jobArm = id; el.textContent = "Tap Again To Delete"; el.classList.add("arm"); this._toast("Tap Again To Delete This Job"); this._armFor("jobdel", () => s.jobArm === id, () => { s.jobArm = null; const x = r.querySelector("[data-jobdel]"); if (x) { x.textContent = "🗑️ Delete Job"; x.classList.remove("arm"); } }); return; }
+      if (this._armFresh("jobdel")) return;
+      s.jobArm = null; this._jobDelete(b, id);
+    }));
+  }
   _careEditHtml(b) {
     const c = b._d.care && typeof b._d.care === "object" && !b._d.care.error ? b._d.care : {};
     const f = [["name", "Species (Scientific + Hobby Name)", 1], ["looks", "Looks", 1], ["difficulty", "Difficulty", 1], ...CARE.map(([k, , t]) => [k, t, 2])];
@@ -998,6 +1085,7 @@ class IsopodRoomCard extends RoomCardBase {
     if (s.modal === "supply") return `sup:${s.supEdit || ""}`;
     if (s.modal) return null;
     if (s.editing) return `ed:${s.editing}`;
+    if (s.jobFor) return `job:${s.jobFor}:${s.jobEdit}`;
     if (s.editCare) return `care:${s.editCare}`;
     if (s.open && r.getElementById("fnote")) return `bin:${s.open}`;
     return null;
@@ -1036,6 +1124,7 @@ class IsopodRoomCard extends RoomCardBase {
     if (s.fromSearch && s.open && !s.editing && !s.editLog) { Object.assign(s, { open: null, modal: "search", fromSearch: false, confirmDel: null }); this._render(); return true; }
     if (s.editing && !s.modal) { s.editing = null; this._render(); return true; }
     if (s.editCare && !s.modal) { s.editCare = null; this._render(); return true; }
+    if (s.jobFor && !s.modal) { this._jobClose(); this._render(); return true; } // (Add A Job: back to its bin)
     return false;
   }
   // (the guide's own screens count: an entry, its Compare and Use These Settings steps open at the top)
@@ -1777,6 +1866,7 @@ class IsopodRoomCard extends RoomCardBase {
     // (Maintenance Days on: a later day lists what the app will show as due that day if nothing is tended before, worked
     // out as that day, so a missed care day's job comes back on the care day it rolls on to; R5 blocker 5)
     const today = todayStr(), live = this._model().bins.filter((b) => !b._d.archived), out = [], mOn = maintOn(maintSet());
+    const jobs = window.CareJobs ? live.map((b) => ({ b, list: this._jobsOf(b, today) })).filter((x) => x.list.length) : [];
     for (let i = 0; i < days; i++) {
       const date = addDays(today, i), items = [];
       for (const b of live) for (const [k, , word] of SCHED) {
@@ -1787,6 +1877,8 @@ class IsopodRoomCard extends RoomCardBase {
         if (on === date) items.push({ bin: b.summary, kind: word, late: Math.max(0, x.late) });
       }
       for (const b of live) { const q = this._quarantine(b); if (q && (q.end === date || (i === 0 && q.end < today))) items.push({ bin: b.summary, kind: "Quarantine Done", late: Math.max(0, daysBetween(q.end, today)) }); }
+      // the bins' own jobs (Add A Job), named by the job: "Clean Glass: Rubber Ducky"
+      jobs.forEach(({ b, list }) => list.forEach((j) => { if (j.paused || j.finished || !j.next) return; if (i === 0 ? j.next <= today : j.next === date) items.push({ bin: b.summary, kind: j.name, late: i === 0 ? j.late : 0, job: j.id }); }));
       const by = {}; items.forEach((it) => { (by[it.kind] = by[it.kind] || []).push(it.bin); });
       out.push({ date, items, named: Object.entries(by).map(([k, v]) => `${k}: ${v.join(", ")}`) });
     }
@@ -2100,6 +2192,8 @@ class IsopodRoomCard extends RoomCardBase {
         richItems: true,
         settingsHtml: `<label class="yrpick">Money On The Main Page<select id="moneypref">${[["auto", "Auto (Big Once Something Is Sold)"], ["show", "Always Big"], ["small", "Always Small"]].map(([k, n]) => `<option value="${k}" ${k === this._moneyPref() ? "selected" : ""}>${n}</option>`).join("")}</select></label>`,
       });
+    } else if (b && s.jobFor === b.summary && window.CareJobs) {
+      modal = this._jobFormHtml(b); // (Add A Job / Edit Job, over its bin)
     } else if (b && s.editCare === b.summary) {
       modal = this._careEditHtml(b);
     } else if (b && s.editing === b.summary) {
@@ -2145,7 +2239,7 @@ class IsopodRoomCard extends RoomCardBase {
         ${CARE.map(([k, i, t]) => care[k] ? `<div class="care"><div class="ct">${i} ${t}</div><div>${esc(care[k])}</div></div>` : "").join("")}
         <div class="muted small">Confidence: ${esc(care.confidence)}<br>Sources: ${esc(Array.isArray(care.sources) ? care.sources.join(", ") : care.sources)}${d.researched ? ` · Researched ${esc(d.researched)}` : ""}${care.edited ? ` · Edited ${esc(showDate(care.edited))}` : ""}</div>`;
       const bk = this._binKey(b);
-      const blocksHtml = `${bk ? this._phThumb(bk, "phbanner", name) : ""}${bk ? this._ptlHtml(bk, name, d) : ""}${this._coursesHtml(b)}${this._ordersHtml(name)}${this._growthHtml(b)}${this._weeksHtml(b, weeks)}${this._ig() ? this._ig().binHtml(this, b) : ""}${this._sect("Care Card", { right: `<button class="link small" id="editcare">✏️ Edit Care</button>` })}${careHtml}`;
+      const blocksHtml = `${this._jobsBlockHtml(b, busy)}${bk ? this._phThumb(bk, "phbanner", name) : ""}${bk ? this._ptlHtml(bk, name, d) : ""}${this._coursesHtml(b)}${this._ordersHtml(name)}${this._growthHtml(b)}${this._weeksHtml(b, weeks)}${this._ig() ? this._ig().binHtml(this, b) : ""}${this._sect("Care Card", { right: `<button class="link small" id="editcare">✏️ Edit Care</button>` })}${careHtml}`;
       const logFormHtml = `<select id="ev" aria-label="What Happened">${evOpts.map((e) => `<option value="${esc(e)}" ${e === ev ? "selected" : ""}>${esc(e)}</option>`).join("")}</select>
         ${qp ? `<input id="qty" inputmode="numeric" placeholder="${esc(qp)}" aria-label="${esc(qp)}">` : ""}
         ${ev === "Split" ? `<label>Into<select id="fsplit">${bins.filter((x) => !x._d.archived && x.summary !== name).map((x) => `<option value="${esc(x.summary)}">${esc(x.summary)}${(() => { const c = this._lineCheck(name, x.summary); return c.unsure ? " · Can't Tell" : c.block ? " · Other Line" : ""; })()}</option>`).join("")}<option value="${I_NEW_BIN}">➕ New Bin</option></select></label><div id="fsplitwarn"></div><input id="fsplitnew" maxlength="200" aria-label="New Bin Name" placeholder="New Bin Name (Blank: ${esc(this._nextBinName(name))})">` : ""}
@@ -2232,7 +2326,7 @@ class IsopodRoomCard extends RoomCardBase {
     ["sh_date", "sh_pack", "sh_car", "sh_trk"].forEach((id) => r.getElementById(id)?.addEventListener("input", shKeep));
     r.getElementById("sh_pack")?.addEventListener("change", shKeep);
     r.querySelectorAll("[data-open]").forEach((el) => el.addEventListener("click", () => {
-      Object.assign(s, { open: el.dataset.open, modal: null, ev: EVENTS[0], confirmDel: null, editing: null, confirmArch: null, editLog: null, recentN: 12, fromSearch: s.modal === "search", editCare: null, arriving: null, confirmCancelOrder: null });
+      Object.assign(s, { open: el.dataset.open, modal: null, ev: EVENTS[0], confirmDel: null, editing: null, confirmArch: null, editLog: null, recentN: 12, fromSearch: s.modal === "search", editCare: null, jobFor: null, jobEdit: null, arriving: null, confirmCancelOrder: null });
       this._render();
     }));
     r.getElementById("exportopen")?.addEventListener("click", () => { Object.assign(s, { modal: "export", open: null }); this._render(); });
@@ -2276,6 +2370,7 @@ class IsopodRoomCard extends RoomCardBase {
     r.getElementById("editcare")?.addEventListener("click", () => { const c = b._d.care && typeof b._d.care === "object" && !b._d.care.error ? b._d.care : {}; s.editCare = b.summary; s.careBase = { uid: b.uid, care: { ...c } }; this._render(); });
     r.getElementById("cecancel")?.addEventListener("click", () => { if (!this._cancelOk()) return; s.editCare = null; this._render(); });
     r.getElementById("cesave")?.addEventListener("click", () => this._saveCare(b));
+    if (b && !s.modal) this._jobBind(b); // (Add A Job)
     r.getElementById("recentmore")?.addEventListener("click", () => { s.recentN = Math.max(12, +s.recentN || 12) + 12; this._render(); });
     r.getElementById("binphoto")?.addEventListener("click", () => this._binPhoto(b));
     r.getElementById("rr")?.addEventListener("click", this._once("rr", () => this._research(b.summary)));

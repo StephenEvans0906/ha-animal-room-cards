@@ -4,6 +4,7 @@
   "cards/applook-rep-open.js",
   "apps/reptile/www/config.js",
   "apps/shared/appkit.js",
+  "app/www/carejobs.js",
   "app/www/reptilelogic.js",
   "apps/reptile/www/rmodel.js",
   "apps/reptile/www/rstore.js",

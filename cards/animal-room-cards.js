@@ -1337,14 +1337,17 @@ class FishRoomCard extends RoomCardBase {
       const riseT = alertsOn ? live.filter((t) => (t.rising || []).some((p) => !t.latest[p.k] || !realDate(t.latest[p.k].date) || daysBetween(t.latest[p.k].date, d) <= 30)) : [];
       const qT = live.filter((t) => (t.quar || []).some((x) => x.since && x.count !== 0 && x.clear === d));
       const doseN = live.reduce((n, t) => n + doseOf(t), 0), treatN = live.reduce((n, t) => n + treatOf(t), 0);
+      // the keeper's own jobs (Add A Job), each named with its tanks: "Clean Glass Due: Reef, Nano"
+      const jobBy = new Map(); if (window.CareJobs) for (const t of live) for (const j of t.jobList || []) if (window.CareJobs.dueBy(j, d)) { const k = nameKey(j.name); if (!jobBy.has(k)) jobBy.set(k, { name: titleName(j.name), tanks: [] }); jobBy.get(k).tanks.push(t.name); }
+      const jobN = [...jobBy.values()].reduce((n, x) => n + x.tanks.length, 0);
       const roomL = room.filter(({ x, st }) => { if (!i || !MSon) return st.due || (i > 0 && !!st.next && st.next <= d); const s2 = this._rgState(x, d); return s2.due; }).map(({ x, st }) => this._rgTitle(x, st.act)), roomN = roomL.length;
       const wcN = wcT.length, feedN = feedT.length, gearN = gearT.length, supN = supL.length, expN = expL.length, testN = testT.length, riseN = riseT.length;
-      const text = [wcN ? `${wcN} Water Change${wcN > 1 ? "s" : ""} Due` : "", topN ? `${topN} Top Off${topN > 1 ? "s" : ""} Due` : "", riseN ? `${riseN} Rising` : "", feedN ? `${feedN} Feeding${feedN > 1 ? "s" : ""} Due` : "", gearN ? `Gear Due On ${gearN} Tank${gearN > 1 ? "s" : ""}` : "", roomN ? `${roomN} Room Equipment Due` : "", supN ? `${supN} Suppl${supN > 1 ? "ies" : "y"} Low` : "", expN ? `${expN} Suppl${expN > 1 ? "ies" : "y"} Expiring` : "", outN ? `${outN} Suppl${outN > 1 ? "ies" : "y"} Running Out` : "", testN ? `${testN} Test${testN > 1 ? "s" : ""} Due` : "", doseN ? `${doseN} Dose${doseN > 1 ? "s" : ""} Due` : "", treatN ? `${treatN} Treatment${treatN > 1 ? "s" : ""} Due` : "", ...qT.map((t) => `Quarantine Done: ${t.name}`)].filter(Boolean).join(" · ");
+      const text = [wcN ? `${wcN} Water Change${wcN > 1 ? "s" : ""} Due` : "", topN ? `${topN} Top Off${topN > 1 ? "s" : ""} Due` : "", riseN ? `${riseN} Rising` : "", feedN ? `${feedN} Feeding${feedN > 1 ? "s" : ""} Due` : "", gearN ? `Gear Due On ${gearN} Tank${gearN > 1 ? "s" : ""}` : "", roomN ? `${roomN} Room Equipment Due` : "", supN ? `${supN} Suppl${supN > 1 ? "ies" : "y"} Low` : "", expN ? `${expN} Suppl${expN > 1 ? "ies" : "y"} Expiring` : "", outN ? `${outN} Suppl${outN > 1 ? "ies" : "y"} Running Out` : "", testN ? `${testN} Test${testN > 1 ? "s" : ""} Due` : "", doseN ? `${doseN} Dose${doseN > 1 ? "s" : ""} Due` : "", treatN ? `${treatN} Treatment${treatN > 1 ? "s" : ""} Due` : "", jobN ? `${jobN} Job${jobN > 1 ? "s" : ""} Due` : "", ...qT.map((t) => `Quarantine Done: ${t.name}`)].filter(Boolean).join(" · ");
       // the same, naming up to 3 tanks (or supplies) per kind, for the phone reminder
       const nm = (label, list) => (list.length ? `${label}: ${list.slice(0, 3).join(", ")}${list.length > 3 ? ` +${list.length - 3}` : ""}` : "");
       const names = (ts) => ts.map((t) => t.name);
       const named = [nm("Water Change Due", names(wcT)), nm("Top Off Due", names(topT)), nm("Rising", names(riseT)), nm("Feeding Due", names(feedT)), nm("Gear Due", names(gearT)), roomN === 1 ? `${roomL[0]} · Room Equipment` : nm("Room Equipment Due", roomL), nm(supN > 1 ? "Supplies Low" : "Supply Low", supL.map((x) => x.name)), nm(expN > 1 ? "Supplies Expiring" : "Supply Expiring", expL.map((x) => x.name)), nm("Running Out Soon", outL.map((x) => x.name)), nm("Test Due", names(testT)),
-        nm(doseN > 1 ? "Doses Due" : "Dose Due", names(live.filter((t) => doseOf(t)))), nm("Treatment Due", names(live.filter((t) => treatOf(t)))), nm("Quarantine Done", names(qT))].filter(Boolean);
+        nm(doseN > 1 ? "Doses Due" : "Dose Due", names(live.filter((t) => doseOf(t)))), nm("Treatment Due", names(live.filter((t) => treatOf(t)))), ...[...jobBy.values()].map((x) => nm(`${x.name} Due`, x.tanks)), nm("Quarantine Done", names(qT))].filter(Boolean);
       if (text) out.push({ date: d, text, named });
     }
     return out;
@@ -1419,6 +1422,8 @@ class FishRoomCard extends RoomCardBase {
         if (ti) { tl.extra = topExtra(t, ti); tl.detail = topDetail(ti, g); } else if (g) { tl.extra = { gal: g }; tl.detail = ` · ${fmtNum(g)} gal`; }
         add({ key: `topoff|${t.id}`, tank: t.id, kind: "topoff", title: `Top Off${g ? ` · ${topAmt({ gal: g, in: ti })}` : ""}`, sub: t.name, late: fut ? this._lateDays(t, t.topInfo.next, d) : lateOf(t.topInfo.left), log: tl });
       }
+      // the keeper's own jobs (Add A Job): Done logs a Note naming the job, the same entry the tank page's Done makes
+      if (window.CareJobs) for (const j of t.jobList || []) if (window.CareJobs.dueBy(j, d)) add({ key: `job|${t.id}|${j.id}`, tank: t.id, kind: "job", title: titleName(j.name), sub: t.name, late: this._lateDays(t, j.next, d), log: { type: "note", what: j.name, extra: { job: j.id } } });
     }
     // Room Equipment (no one tank's): a piece due that day, as a tank's equipment is, but no Log It (its tap opens its
     // sheet: `tank` "rg:<uid>" is what the widget's and a reminder's open note carry back to widgetOpen)
@@ -1431,7 +1436,7 @@ class FishRoomCard extends RoomCardBase {
     } catch (e) { /* (a piece that can't be read is left off) */ }
     // v2 short forms (test152), so a small widget never cuts a word: name (the task without its amount), amt ("2 ml",
     // shown on the second line), kindLabel (one short word for a 1x1), tankShort (see _shortTank), lateText ("6d Late")
-    const KL = { wc: "Water Change", feed: "Feed", topoff: "Top Off", gear: "Gear", dose: "Dose", test: "Test", treat: "Treat", quar: "QT Done" };
+    const KL = { wc: "Water Change", feed: "Feed", topoff: "Top Off", gear: "Gear", dose: "Dose", test: "Test", treat: "Treat", quar: "QT Done", job: "Job" };
     const allNames = tanks.filter((x) => !x.archived && !x.planned).map((x) => titleName(x.name));
     for (const r of out) {
       const m = r.kind === "dose" || r.kind === "topoff" ? r.title.match(/^(.*) · ([\d½][^·]*)$/) : null;
@@ -1523,7 +1528,7 @@ class FishRoomCard extends RoomCardBase {
     const t = row && this._model().tanks.find((x) => x.id === row.tank && !x.archived);
     // refused: logging it again later can't work, so the app doesn't keep it on the widget
     if (!t) return { ok: false, refused: true, error: "That Tank Is Gone Or Archived" };
-    if (!row.log || typeof row.log !== "object" || !["wc", "topoff", "feed", "filter", "dose"].includes(row.log.type)) return { ok: false, refused: true, error: "Nothing To Log" };
+    if (!row.log || typeof row.log !== "object" || !(["wc", "topoff", "feed", "filter", "dose"].includes(row.log.type) || (row.log.type === "note" && row.log.extra && row.log.extra.job))) return { ok: false, refused: true, error: "Nothing To Log" }; // (a note only as a job's Done)
     // (at: when it was ticked, so the day's list keeps it in time order)
     return this._script("fish_log", { ...row.log, tank: t.id, ...(realDate(date) && date <= todayStr() ? { date, ...(Number(at) > 0 ? { at: Number(at) } : {}) } : {}) });
   }
@@ -1696,6 +1701,7 @@ class FishRoomCard extends RoomCardBase {
       const today = todayStr(), next = [];
       if (t.nextWc && String(t.wcDays) !== "0") next.push({ d: t.nextWc, text: String(t.statusText || "") });
       if (t.testInfo && t.testInfo.next) next.push({ d: t.testInfo.next, label: "Water Test" });
+      (t.jobList || []).forEach((j) => { if (!j.paused && !j.finished && j.next) next.push({ d: j.next, label: titleName(j.name) }); }); // (Add A Job)
       next.sort((a, b) => String(a.d).localeCompare(String(b.d)));
       const n = next[0];
       if (n) {
@@ -1771,8 +1777,8 @@ class FishRoomCard extends RoomCardBase {
     for (const t of live) for (const l of t.logs || []) {
       const d = l._d || {}; if (d.date !== today) continue;
       const title = d.type === "wc" ? `${+d.pct > 0 ? `${d.pct}% ` : ""}Water Change` : d.type === "topoff" ? `Top Off${topAmt(d) ? ` · ${topAmt(d)}` : ""}` : d.type === "feed" ? `Fed${d.what ? ` ${titleName(d.what)}` : ""}` : d.type === "filter" ? `${d.act || "Cleaned"} ${titleName(d.what || "Filter")}`
-        : d.type === "dose" ? `Dosed ${titleName(d.what || "")}`.trim() : d.type === "test" ? "Water Test" : d.type === "treat" ? `Treated: ${titleName(d.what || "")}` : "";
-      if (title) done.push({ kind: { filter: "gear" }[d.type] || d.type, title, sub: t.name, tank: t.uid });
+        : d.type === "dose" ? `Dosed ${titleName(d.what || "")}`.trim() : d.type === "test" ? "Water Test" : d.type === "treat" ? `Treated: ${titleName(d.what || "")}` : d.type === "note" && d.job && d.what ? titleName(d.what) : "";
+      if (title) done.push({ kind: { filter: "gear", note: "job" }[d.type] || d.type, title, sub: t.name, tank: t.uid });
     }
     const seen = new Set(due.map((r) => r.key)), upcoming = [];
     for (let i = 1; i <= 7; i++) { // the next 7 days: a weekly water change logged today shows as next week's
@@ -2339,7 +2345,10 @@ class FishRoomCard extends RoomCardBase {
         }
       }
       const doses = Array.isArray(t.doses) ? t.doses : [];
-      return { ...t, maintMoved: [...moved], wcMaint: moved.has("wc"), feedMaint: moved.has("feed"), falling, swings, insights, logs: mine, lastWc, lastTop, topInfo, lastFilter, filterLast, status, statusText, nextWc, moltInfo, est, estFrom, berriedLast, health, gear, gearDue, testInfo, doseAll, doseDue, treats, treatRun, treatDone, qDays, quar, quarNext, quarLeft, quarDone, livestock, wp, tests, lastTest, latest, outRange, rising, lastFed, feedDays, fastDays, feedStatus, feedText, nextFeed, doses };
+      // Add A Job (app/www/carejobs.js): the keeper's own jobs, due like the others; Maintenance Days move a repeating one
+      // (a Done is a Note naming the job, so Undo or Delete of that entry puts the job back as it was)
+      const CJ = window.CareJobs, jobList = CJ && !t.planned ? CJ.list(t.jobs, dated.filter((l) => l._d.job || l._d.type === "note").map((l) => l._d), today, { from: from0, snap: MS ? (due, lastD, every) => maintSnap(due, MS, { today: maintDay || today, lastDone: lastD, every, exact }) : null }) : [];
+      return { ...t, jobList, maintMoved: [...moved], wcMaint: moved.has("wc"), feedMaint: moved.has("feed"), falling, swings, insights, logs: mine, lastWc, lastTop, topInfo, lastFilter, filterLast, status, statusText, nextWc, moltInfo, est, estFrom, berriedLast, health, gear, gearDue, testInfo, doseAll, doseDue, treats, treatRun, treatDone, qDays, quar, quarNext, quarLeft, quarDone, livestock, wp, tests, lastTest, latest, outRange, rising, lastFed, feedDays, fastDays, feedStatus, feedText, nextFeed, doses };
     };
     // one tank that can't be worked out is still listed (as "Can't Show This One") and the others are unaffected
     const tanks = this._items(F_TANKS).filter((it) => it && typeof it === "object").map((it) => { try { const x = build(it), sf = stdOf(parse(it.description), x, it.summary); if (sf) Object.defineProperty(x, "_std", { value: sf, enumerable: false }); return x; } catch (e) { return brokenTank(it); } }); // (an assumed standard footprint, test3115: never written back)
@@ -2780,6 +2789,7 @@ class FishRoomCard extends RoomCardBase {
     if (s.modal === "buy" || s.modal === "sale") return s.modal;
     if (s.modal === "supply") return `sup:${s.supEdit || ""}`;
     if (s.modal === "autodose" && s.adEdit) return `ad:${s.adEdit}`;
+    if (s.modal === "job") return `job:${s.jobEdit}`;
     if (s.modal === "rackwc") return r.getElementById("rwc_pct") ? "rackwc" : null;
     if (s.modal) return null;
     if (s.moving && r.getElementById("mv_count")) return `mv:${s.moving}`;
@@ -2837,6 +2847,7 @@ class FishRoomCard extends RoomCardBase {
     // Shopping List back to the list
     if ((s.modal === "autodose" && s.adEdit) || (s.modal === "seasons" && s.seKey)) { s.adEdit = null; s.seKey = null; this._render(); return true; }
     if ((s.modal === "autodose" || s.modal === "seasons") && s.open) { s.modal = null; s.ttabKeep = true; this._render(); return true; }
+    if (s.modal === "job" && s.open) { Object.assign(s, { modal: null, jobEdit: null, jobArm: null, ttabKeep: true }); this._render(); return true; } // (Add A Job: back to its tank)
     if (s.modal === "buy" && s.shopBack) { s.shopBack = false; s.modal = "shop"; this._render(); return true; }
     // (the app: Purchase or Sale picked in a tank page's Log sheet goes back to that tank)
     if (this._app() && s.appReturn && (s.modal === "buy" || s.modal === "sale")) { const u = s.appReturn; s.appReturn = null; s.modal = null; s.open = this._model().tanks.some((x) => x.uid === u) ? u : null; s.ttabKeep = true; this._render(); return true; }
@@ -4297,6 +4308,88 @@ class FishRoomCard extends RoomCardBase {
   _adSince(t, sid) { return AUTODOSE.list(t).filter((x) => String(x.sid || x.id) === sid).map((x) => x.from).sort()[0] || ""; }
   // the tank page's Automatic Doses: its pump lines and the button that sets them up (only where a pump could matter: the
   // tank has lines, Regular Doses, or a dose logged from a supply with a bottle size)
+  // ---- Add A Job (app/www/carejobs.js, tests 4800-4809): a tank's own jobs, kept in its record as `jobs` (so they sync and
+  // back up with it), on its page with Done, Today and the reminders through widgetRows / dueSchedule. Free. ----
+  _jobsBlockHtml(t, busy) {
+    const CJ = window.CareJobs; if (!CJ || !t || t.planned || t.broken) return "";
+    const list = t.jobList || [], ro = !!(t.archived || this._isPaused(t));
+    if (!list.length) return ro ? "" : `<style>${CJ.CSS}</style>${CJ.addHtml({ disabled: busy })}`;
+    const rank = (j) => (j.finished ? 2 : j.paused ? 1 : 0), shown = list.slice().sort((a, b) => rank(a) - rank(b) || String(a.next).localeCompare(String(b.next)));
+    return `<style>${CJ.CSS}</style>${this._sect("Jobs")}${CJ.rowsHtml(shown, { today: todayStr(), icon: window.ARC.APP && window.ARC.APP.ic ? window.ARC.APP.ic("clipboard", 22) : "" /* (the app layout's icons; none on the dashboard) */, busy, readOnly: ro })}${ro ? "" : CJ.addHtml({ disabled: busy })}`;
+  }
+  _jobRaw(t) { const raw = this._spRaw(t.uid); return Array.isArray(raw.jobs) ? raw.jobs : []; }
+  _jobOpen(t, id) {
+    if (!t || t.archived || this._isPaused(t)) return;
+    if (id !== "new" && !window.CareJobs.clean(this._jobRaw(t)).some((j) => j.id === id)) { this._refuse("That Job Is Gone"); return; }
+    Object.assign(this._state, { open: t.uid, modal: "job", jobEdit: id, jobArm: null }); this._render();
+    this._appFocus = "#jb_name"; if (this._appDoFocus) this._appDoFocus();
+  }
+  _jobFormHtml(t) {
+    const CJ = window.CareJobs, s = this._state, cur = s.jobEdit === "new" ? null : CJ.clean(this._jobRaw(t)).find((j) => j.id === s.jobEdit) || null, busy = !!s.busy;
+    return `<div class="overlay" id="ov"><div class="modal small" role="dialog" aria-modal="true" aria-labelledby="mtitle"><style>${CJ.CSS}</style><div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1" role="heading" aria-level="2">${cur ? `Edit Job: ${esc(cur.name)}` : "Add A Job"}</div><button class="x" id="close" aria-label="Close">✕</button></div>
+      <div class="muted small">${esc(t.name)}${cur ? "" : " · Jobs of your own, beside water changes and feeding: they show on Today and in reminders when due."}</div>
+      ${CJ.formHtml(cur, { p: "jb", today: todayStr() })}
+      <div class="cj-acts"><button class="primary alt" id="jbcancel">Cancel</button><button class="primary" id="jbsave" ${busy ? "disabled" : ""}>${cur ? "Save" : "Add Job"}</button></div>
+      ${CJ.moreHtml(cur, { armed: !!cur && s.jobArm === cur.id })}</div></div>`;
+  }
+  // save the tank's whole jobs list; Undo puts back the list it had (refused once the jobs changed again since)
+  async _jobWrite(t, next, msg, undoMsg) {
+    const s = this._state, before = this._jobRaw(t);
+    s.busy = "jobs"; this._render();
+    let res; try { res = await this._script("fish_tank_update", { tank: t.id, changes: { jobs: next } }); } catch (e) { res = { ok: false, error: e.message || String(e) }; }
+    s.busy = null;
+    if (!res || !res.ok) { this._toast(`⚠️ Not Saved: ${(res && res.error) || "Try Again"}`); this._render(); return false; }
+    const saved = JSON.stringify(next);
+    Object.assign(s, { modal: null, jobEdit: null, jobArm: null, ttabKeep: true });
+    this._spUndoToast(msg, async () => {
+      const t2 = this._model().tanks.find((x) => x.uid === t.uid);
+      if (!t2 || JSON.stringify(this._jobRaw(t2)) !== saved) { this._toast(`⚠️ Couldn't Undo: ${t.name}'s Jobs Changed Since`); return; }
+      const r2 = await this._script("fish_tank_update", { tank: t.id, changes: { jobs: before } }).catch((e) => ({ ok: false, error: e.message || String(e) }));
+      this._toast(r2 && r2.ok ? `↩️ Undone: ${undoMsg}` : `⚠️ Couldn't Undo: ${(r2 && r2.error) || "Try Again"}`); this._render();
+    });
+    this._render();
+    return true;
+  }
+  async _jobSave(t) {
+    const CJ = window.CareJobs, s = this._state, r = this.shadowRoot; if (s.busy) return;
+    const raw = this._jobRaw(t), jobs = CJ.clean(raw), old = s.jobEdit === "new" ? null : jobs.find((j) => j.id === s.jobEdit);
+    if (s.jobEdit !== "new" && !old) { this._refuse("Not Saved: That Job Is Gone"); return; }
+    const got = CJ.readForm(r, { p: "jb", old, others: jobs, today: todayStr() });
+    if (got.err) { this._refuse(got.err); const f = r.getElementById(got.field); if (f) f.focus(); return; }
+    if (old && JSON.stringify(CJ.store(old)) === JSON.stringify(CJ.store({ ...old, ...got.job }))) { this._toast("No Changes"); Object.assign(s, { modal: null, jobEdit: null, ttabKeep: true }); this._render(); return; }
+    return this._jobWrite(t, CJ.put(raw, got.job.id, got.job), old ? `✅ Job Saved: ${got.job.name}` : `✅ Job Added: ${got.job.name} · ${CJ.everyText(CJ.clean([got.job])[0])}`, old ? `${old.name} Back As It Was` : `${got.job.name} Removed`);
+  }
+  async _jobPause(t, id) {
+    const CJ = window.CareJobs, raw = this._jobRaw(t), j = CJ.clean(raw).find((x) => x.id === id); if (!j || this._state.busy) return;
+    return this._jobWrite(t, CJ.put(raw, id, { ...j, paused: !j.paused }), j.paused ? `✅ Job Resumed: ${j.name}` : `✅ Job Paused: ${j.name} · It won't come due until you resume it.`, j.paused ? `${j.name} Paused Again` : `${j.name} Resumed`);
+  }
+  async _jobDelete(t, id) {
+    const CJ = window.CareJobs, raw = this._jobRaw(t), j = CJ.clean(raw).find((x) => x.id === id); if (!j || this._state.busy) return;
+    await this._jobWrite(t, CJ.put(raw, id, null), `🗑️ Job Deleted: ${j.name}`, `${j.name} Is Back`);
+  }
+  // Done: a Note naming the job (its Undo takes the entry back, so the job is due again as it was)
+  async _jobDone(t, id) {
+    const j = (t.jobList || []).find((x) => x.id === id); if (!j || this._state.busy) return;
+    if (j.paused || j.finished) { this._refuse(j.paused ? "That Job Is Paused: Resume It First" : "That Job Is Already Done"); return; }
+    return this._logVia("fish_log", { type: "note", tank: t.id, what: j.name, extra: { job: j.id } }, t.uid, F_LOG, "", `✅ Done: ${titleName(j.name)} · ${t.name}`);
+  }
+  _jobBindPage(t) {
+    const r = this.shadowRoot, s = this._state; if (!t || !window.CareJobs) return;
+    r.querySelectorAll("[data-jobadd]").forEach((el) => el.addEventListener("click", () => this._jobOpen(t, "new")));
+    r.querySelectorAll("[data-jobedit]").forEach((el) => el.addEventListener("click", () => this._jobOpen(t, el.dataset.jobedit)));
+    r.querySelectorAll("[data-jobdone]").forEach((el) => el.addEventListener("click", this._once(`jobdone|${el.dataset.jobdone}`, () => this._jobDone(t, el.dataset.jobdone))));
+    if (s.modal !== "job") return;
+    window.CareJobs.bindForm(r, "jb");
+    r.getElementById("jbcancel")?.addEventListener("click", () => { if (!this._cancelOk()) return; Object.assign(s, { modal: null, jobEdit: null, jobArm: null, ttabKeep: true }); this._render(); });
+    r.getElementById("jbsave")?.addEventListener("click", this._once(`jbsave|${t.uid}|${s.jobEdit}`, () => this._jobSave(t)));
+    r.querySelectorAll("[data-jobpause]").forEach((el) => el.addEventListener("click", this._once(`jobpause|${el.dataset.jobpause}|${/Resume/.test(el.textContent) ? "on" : "off"}`, () => this._jobPause(t, el.dataset.jobpause))));
+    r.querySelectorAll("[data-jobdel]").forEach((el) => el.addEventListener("click", () => {
+      const id = el.dataset.jobdel;
+      if (s.jobArm !== id) { s.jobArm = id; el.textContent = "Tap Again To Delete"; this._toast("Tap Again To Delete This Job"); this._armFor("jobdel", () => s.jobArm === id, () => { s.jobArm = null; const b = r.querySelector("[data-jobdel]"); if (b) b.textContent = "🗑️ Delete Job"; }); return; }
+      if (this._armFresh("jobdel")) return;
+      s.jobArm = null; this._jobDelete(t, id);
+    }));
+  }
   _adTankHtml(t) {
     if (!t || t.planned || t.archived || t.broken || this._isPaused(t)) return "";
     const ls = AUTODOSE.lines(t), today = todayStr();
@@ -5936,8 +6029,9 @@ class FishRoomCard extends RoomCardBase {
     const riseN = this._show("alerts") ? live.filter((t) => (t.rising || []).length).length : 0;
     const trendN = this._show("alerts") ? live.filter((t) => (t.falling || []).length || (t.swings || []).length).length : 0; // 📉 Falling or ⚡ Swing
     const qDoneT = live.filter((t) => (t.quarDone || []).length);
+    const jobN = live.reduce((n, t) => n + (t.jobList || []).filter((j) => j.isDue).length, 0); // (Add A Job)
     const ordN = (this._model().openOrders || []).length;
-    const dueTxt = [ordN ? `📦 ${ordN} On Order` : "", wcN ? `${wcN} Water Change${wcN > 1 ? "s" : ""} Due` : "", topN ? `${topN} Top Off${topN > 1 ? "s" : ""} Due` : "", oorN ? `${oorN} Out Of Range` : "", riseN ? `${riseN} Rising` : "", trendN ? `${trendN} Water Warning${trendN > 1 ? "s" : ""}` : "", feedN ? `${feedN} Feeding${feedN > 1 ? "s" : ""} Due` : "", gearN ? `Gear Due On ${gearN} Tank${gearN > 1 ? "s" : ""}` : "", supN ? `${supN} Suppl${supN > 1 ? "ies" : "y"} Low` : "", expN ? `${expN} Suppl${expN > 1 ? "ies" : "y"} Expiring` : "", testN ? `${testN} Test${testN > 1 ? "s" : ""} Due` : "", doseN ? `${doseN} Dose${doseN > 1 ? "s" : ""} Due` : "", treatN ? `${treatN} Treatment${treatN > 1 ? "s" : ""} Due` : "", ...qDoneT.map((t) => `Quarantine Done: ${t.name}`)].filter(Boolean).join(" · ");
+    const dueTxt = [ordN ? `📦 ${ordN} On Order` : "", wcN ? `${wcN} Water Change${wcN > 1 ? "s" : ""} Due` : "", topN ? `${topN} Top Off${topN > 1 ? "s" : ""} Due` : "", oorN ? `${oorN} Out Of Range` : "", riseN ? `${riseN} Rising` : "", trendN ? `${trendN} Water Warning${trendN > 1 ? "s" : ""}` : "", feedN ? `${feedN} Feeding${feedN > 1 ? "s" : ""} Due` : "", gearN ? `Gear Due On ${gearN} Tank${gearN > 1 ? "s" : ""}` : "", supN ? `${supN} Suppl${supN > 1 ? "ies" : "y"} Low` : "", expN ? `${expN} Suppl${expN > 1 ? "ies" : "y"} Expiring` : "", testN ? `${testN} Test${testN > 1 ? "s" : ""} Due` : "", doseN ? `${doseN} Dose${doseN > 1 ? "s" : ""} Due` : "", treatN ? `${treatN} Treatment${treatN > 1 ? "s" : ""} Due` : "", jobN ? `${jobN} Job${jobN > 1 ? "s" : ""} Due` : "", ...qDoneT.map((t) => `Quarantine Done: ${t.name}`)].filter(Boolean).join(" · ");
     const groups = F_GROUPS.concat([...new Set(live.map((t) => t.group).filter((g) => !F_GROUPS.includes(g)))]);
     const tankBodyOf = () => groups.map((g) => {
       const ts = live.filter((t) => (t.group || "Other") === g).sort((a, b) => (+a.order || 99) - (+b.order || 99));
@@ -6021,6 +6115,8 @@ class FishRoomCard extends RoomCardBase {
       modal = this._supHtml(this._supForm(s.supEdit));
     } else if (s.modal === "shop") {
       modal = this._shopHtml(); // Shopping List
+    } else if (s.modal === "job" && t && window.CareJobs) {
+      modal = this._jobFormHtml(t); // Add A Job / Edit Job
     } else if (s.modal === "autodose" && t) {
       modal = this._adHtml(); // Automatic Doses (Siphon Pro)
     } else if (s.modal === "maintdays") {
@@ -6231,7 +6327,7 @@ class FishRoomCard extends RoomCardBase {
       const doseHist0 = doseHist; doseHist = `${doseHist0}${this._adTankHtml(t)}${this._seTankHtml(t)}`;
       const ordHtml = this._hlBlockHtml(t, busy) + (!t.planned && (t.orders || []).length ? `${this._sect("On Order")}${t.orders.map((l) => this._orderHtml(l)).join("")}` : "");
       const lsBlock = `${this._sect(`Livestock <button class="infob" id="lsinfo" aria-expanded="${!!s.lsInfo}"${s.lsInfo || !APP ? ' aria-controls="lsinfotxt"' : ""} aria-label="How Counts Work">ⓘ</button>`, { rawTitle: true })}${s.lsInfo ? `<div class="muted small" id="lsinfotxt">Counts come from your log: Added, Birth, Loss, Sale and Count entries. ✏️ Edit sets one by hand.</div>` : ""}${lsHtml}${this._hlLossHtml(t)}`;
-      const gearBlock = `${t.gear.length ? `${this._sect("Equipment")}${gearHtml}` : t.archived ? "" : `${this._sect("Equipment")}${this._onbEmpty("No Equipment Yet. Add a filter or heater to get cleaning reminders.", `<button class="primary alt small" data-onbfix="gear">🧽 Add Equipment</button>`)}`}`;
+      const gearBlock = `${t.gear.length ? `${this._sect("Equipment")}${gearHtml}` : t.archived ? "" : `${this._sect("Equipment")}${this._onbEmpty("No Equipment Yet. Add a filter or heater to get cleaning reminders.", `<button class="primary alt small" data-onbfix="gear">🧽 Add Equipment</button>`)}`}` + this._jobsBlockHtml(t, busy);
       const mapHtml = this._tankMapHtml(t);
       const blocksHtml = `${ordHtml}${lsBlock}${mapHtml}${waterHtml}${doseHist}${gearBlock}`;
       const subtitle = t.archived ? "Archived" : `${t.statusText}${t.nextWc && t.nextWc > todayStr() ? ` · Next ${prettyIn(t.nextWc, true)}${t.wcMaint ? " (Maintenance Day)" : ""}` : ""}`;
@@ -6419,6 +6515,7 @@ class FishRoomCard extends RoomCardBase {
     r.querySelectorAll("[data-seopen]").forEach((el) => el.addEventListener("click", () => { Object.assign(s, { open: el.dataset.seopen, modal: "seasons", seKey: null }); this._render(); }));
     if (s.modal === "shop") this._shopBind();
     if (s.modal === "autodose") this._adBind();
+    if (t && !t.planned && (!s.modal || s.modal === "job")) this._jobBindPage(t); // Add A Job
     if (s.modal === "seasons") this._seBind();
     if (s.modal === "maintdays") this._mdBind();
     if (s.modal === "supply") {
