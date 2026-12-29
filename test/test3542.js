@@ -23,7 +23,7 @@ const assert = require("assert"), path = require("path");
         for (const p of pills) assert.ok(p.svg && !p.emo, `${app} item ${i}: "${p.t}" draws a line icon, no emoji`);
         const av = await h.page.evaluate(() => { const e = window.__deep(".k-hero-av").filter(window.__vis).pop(); return e ? e.textContent.trim() : ""; });
         assert.ok(/\p{Extended_Pictographic}/u.test(av), `${app} item ${i}: the hero keeps the item's emoji avatar`);
-        const sz = await h.page.evaluate(() => window.__deep(".k-pills > button svg").filter(window.__vis).map((e) => Math.round(e.getBoundingClientRect().width)));
+        const sz = await h.page.evaluate(() => window.__deep(".k-pills > button svg").filter((e) => window.__vis(e) && !e.closest(".k-qchev")).map((e) => Math.round(e.getBoundingClientRect().width)));
         assert.ok(sz.every((w) => w === 20), `${app} item ${i}: the pills' icons are 20px (${sz})`);
       }
       assert.deepStrictEqual(h.errors, [], `${app}: no page errors`);

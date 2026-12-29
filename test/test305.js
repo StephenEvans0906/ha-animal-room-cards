@@ -28,7 +28,7 @@ require("../app/scripts/copy-card.js"); // the rig serves app/www/card/: refresh
     assert.ok(/Living Room Is Ready/.test(await h.R("#ov").textContent()));
     await h.R("#gddone").click(); await h.wait(700); await look("6-tour-wc");
     // the ring sits on the real button
-    const ring = await h.R("#coachring").boundingBox(), btn = await h.R('#ov [data-wc="30"]').boundingBox(), bub = await h.R("#coach").boundingBox();
+    const ring = await h.R("#coachring").boundingBox(), btn = await h.R('#ov [data-qjob="wc"], #ov [data-wc="30"]').first().boundingBox(), bub = await h.R("#coach").boundingBox();
     assert.ok(ring && btn && Math.abs(ring.x + 6 - btn.x) < 3 && Math.abs(ring.y + 6 - btn.y) < 3, `ring on the button ${JSON.stringify([ring, btn])}`);
     assert.ok(bub.y + bub.height <= height && bub.y >= 0, "the tour's box is on screen");
     assert.ok(bub.y >= btn.y + btn.height || bub.y + bub.height <= btn.y, "and doesn't cover the button");

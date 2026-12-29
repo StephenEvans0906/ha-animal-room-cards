@@ -883,7 +883,7 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
   const TILE_ROW = { "Water Change": "Last Water Change", Feeding: "Last Fed", "Last Test": "Last Tested" };
   const statusLeft = (html, cards) => cards.reduce((h, c) => (TILE_ROW[c.label] ? h.replace(new RegExp(`<div class="kv"><span>${TILE_ROW[c.label]}</span>[\\s\\S]*?</div>\\s*`), "") : h), String(html || ""));
   // the tank page's quick actions with the kit (R12, Dec 29 2026: 10-14 buttons was too many): one tile per job, at most 6
-  // (3 across), jobs due first, then the ones this tank logs most, then the rest in the card's order; with more than 6 jobs
+  // (3 across), jobs due first, then the ones this tank logs most, then Water Change, Fed, Test, Top Off, Dose, Filter, Trim, Treat; with more than 6 jobs
   // the 6th is More (the Log tab, every option). A job with presets is one tile with a pop-up menu of the card's own buttons
   // (Water Change 10 / 30 / 50% and Other Amount…, Top Off and its amounts and Other Amount…, each saved dose and Other…,
   // each animal that molted): a tap on a choice saves it with Undo, as the button did. One-button jobs (Fed, Test, Filter,
@@ -904,7 +904,8 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
     (t.logs || []).forEach((l) => { const ty = l && l._d && l._d.type; if (ty) n[ty] = (n[ty] || 0) + 1; });
     const due = { wc: !!(t.nextWc && today && t.nextWc <= today), topoff: !!(t.topInfo && (t.topInfo.due || t.topInfo.late)), feed: t.feedStatus === "due" || t.feedStatus === "late",
       test: !!(t.testInfo && (t.testInfo.due || t.testInfo.late)), dose: !!(t.doseDue || []).length, treat: !!(t.treatRun || []).length };
-    jobs.sort((a, b) => (due[b.k] ? 1 : 0) - (due[a.k] ? 1 : 0) || (n[b.k] || 0) - (n[a.k] || 0) || a.at - b.at);
+    const PRI = ["wc", "feed", "test", "topoff", "dose", "filter", "trim", "treat", "molt"], pri = (j) => { const i = PRI.indexOf(j.k); return i < 0 ? PRI.length + j.at : i; }; // (a new tank: Water Change first)
+    jobs.sort((a, b) => (due[b.k] ? 1 : 0) - (due[a.k] ? 1 : 0) || (n[b.k] || 0) - (n[a.k] || 0) || pri(a) - pri(b));
     const more = jobs.length > 6, shown = more ? jobs.slice(0, 5) : jobs, rest = more ? jobs.slice(5) : [];
     const pill = (b) => b.replace(/class="qb\b/, 'class="qb k-pill');
     let menus = "";

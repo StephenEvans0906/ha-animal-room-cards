@@ -8011,7 +8011,8 @@ const ONB_WC = [[7, "Every Week"], [14, "Every 2 Weeks"], [30, "Every Month"], [
 const ONB_STEPS = 3; // name, what lives in it, size and water changes (then the Ready screen)
 // the tour after the first tank: [selector of the real button (null: no button), title, text]
 const ONB_TOUR = [
-  ['[data-wc="30"]', "One-Tap Water Change", "Changed water today? Tap 💧 30% Water Change now to log it (or 10% / 50%). Every entry has Undo, and the next reminder counts from today."],
+  // (the app's Water Change tile first, R12: its menu has the %s; the dashboard's 30% button otherwise)
+  ['[data-qjob="wc"], [data-wc="30"]', "One-Tap Water Change", "Changed water today? Tap 💧 Water Change and pick 30% (or 10% / 50%) to log it. Every entry has Undo, and the next reminder counts from today."],
   ["[data-test]", "Log A Water Test", "Tap 📊 Test and type what your test kit shows. Anything outside this tank's targets is flagged."],
   [null, "Add The Home Screen Widget", (window.SiphonIOS && window.SiphonIOS.widgetTip) || "Long-press an empty spot on your home screen, tap Widgets and drag Siphon out: it shows what's due today, at a glance."],
 ];
@@ -8394,7 +8395,7 @@ Object.assign(FishRoomCard.prototype, {
     const ring = r.getElementById("coachring"), bub = r.getElementById("coach");
     const place = () => {
       if (!bub) return;
-      const el = sel && r.querySelector(`#ov ${sel}`), H = window.innerHeight || 640;
+      const el = sel && sel.split(", ").map((x) => r.querySelector(`#ov ${x}`)).find(Boolean), H = window.innerHeight || 640;
       const toastRoom = parseFloat(getComputedStyle(this).getPropertyValue("--arc-overlay-bottom")) || 0, floor = H - Math.max(8, Math.min(toastRoom, H * 0.4));
       bub.style.maxHeight = "";
       if (!el || !ring) { // (no button: in the middle, and never past the screen or under the toast)
@@ -8416,7 +8417,7 @@ Object.assign(FishRoomCard.prototype, {
       if (top === 12 && above < 12) bub.style.maxHeight = `${Math.max(140, roomAbove)}px`;
       else if (top + bh > floor) bub.style.maxHeight = `${Math.max(140, floor - top)}px`;
     };
-    const el = sel && r.querySelector(`#ov ${sel}`);
+    const el = sel && sel.split(", ").map((x) => r.querySelector(`#ov ${x}`)).find(Boolean);
     // a tall bubble (big text, small screen): the button goes near the top so the bubble has room under it
     const tall = bub && (bub.offsetHeight || 0) > (window.innerHeight || 640) * 0.42;
     if (this._coachScrolled !== s.coach) {
