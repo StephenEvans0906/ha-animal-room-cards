@@ -603,27 +603,35 @@ for (let i = 0, o = 0; o < px.length; i += 4, o += 3) { px[o] = d[i]; px[o + 1] 
 cv.width = cv.height = 0; // gives the memory back at once on an iPad
 return { ...l, px };
 };
-(async () => { const get = async (list) => { const a = []; for (const l of list || []) a.push(await one(l)); return a; }; this.main = await get(this.c.layers); this.away = await get(this.c.away); this.ready = true; })()
+(async () => { const get = async (list) => { const a = []; for (const l of list || []) a.push(await one(l)); return a; }; this.main = await get(this.c.layers); this.away = await get(this.c.away); this.ready = true; this.busy = false; this.done(); await this.doors(get);  })()
 .catch(() => { this.failed = true; this.again = Date.now() + 60000; }).then(() => { this.busy = false; this.done(); });
 }
-show(lights, away) {
+async doors(get) {
+const all = Object.entries((this.c.swaps || {}).sets || {}), sets = {};
+if (!all.length) return;
+for (let n = 0; n < 3 && !this.sets; n++) try { for (const [k, l] of all) sets[k] = sets[k] || await get(l); this.sets = sets; this.key += "+"; } catch (e) { await new Promise((yes) => setTimeout(yes, 20000)); }
+}
+show(lights, away, doors = "") {
 if (!this.ready) return;
 const want = new Map(), inside = new Set(this.c.outside || []); let lit = 0;
 for (const l of lights) if (l.on) {
 const k = 0.22 + 0.78 * (l.br / 255), c = l.rgb ? lin(l.rgb.map((v) => v * 0.9 + 25)) : lin(l.tint || [255, 210, 160]);
 want.set(l.lamp, c.map((v) => v * k)); if (!inside.has(l.lamp)) lit = 0.5; // the same for one lamp or many, so switching one room leaves the others alone
 }
-const key = JSON.stringify([...want, away]);
+const key = JSON.stringify([...want, away, doors]);
 if (key === this.key) return;
-const first = !this.key, t = Date.now(); this.key = key; this.job = [want, away, lit, first];
+const first = !this.key, t = Date.now(); this.key = key; this.job = [want, away, lit, first, doors];
 if (first) return void this.draw(...this.job);
 if (!this.wait) this.since = t;
 clearTimeout(this.wait);
 this.wait = setTimeout(() => { this.wait = null; this.draw(...this.job); }, Math.max(0, Math.min(140, this.since + 500 - t)));
 }
-draw(want, away, lit, first) {
+draw(want, away, lit, first, doors) {
 const [w, h] = this.c.size, next = mixMap(this.main, want, [0, 0, w, h], lit), q = this.c.awayAt;
-if (away && q && this.away.length) { const part = mixMap(this.away, want, q, lit), n = q[2] * 4; for (let y = 0; y < q[3]; y++) next.set(part.subarray(y * n, (y + 1) * n), ((q[1] + y) * w + q[0]) * 4); }
+const put = (layers, b) => { const part = mixMap(layers, want, b, lit), n = b[2] * 4; for (let y = 0; y < b[3]; y++) next.set(part.subarray(y * n, (y + 1) * n), ((b[1] + y) * w + b[0]) * 4); };
+if (away && q && this.away.length) put(this.away, q);
+const sets = this.sets || {}, set = (away && sets[`${doors}-away`]) || sets[doors];
+if (set && set.length) put(set, this.c.swaps.at);
 cancelAnimationFrame(this.frame);
 if (first || !this.seen) { this.seen = next; return void this.els[0].getContext("2d").putImageData(new ImageData(next, w, h), 0, 0); }
 const seen = this.seen; let x0 = w, y0 = h, x1 = -1, y1 = -1;
@@ -647,7 +655,7 @@ setConfig(config) {
 super.setConfig({ look: "ember", scene: {}, hero: {}, ...config });
 const w = config.wall || {};
 this._mode = 0;
-this._entities = [...new Set([...this._entities, ...(w.modes || []).flatMap((m) => (m.items || []).map((i) => i.entity)), (w.dial || {}).entity].filter(Boolean))];
+this._entities = [...new Set([...this._entities, ...(w.modes || []).flatMap((m) => (m.items || []).map((i) => i.entity)), (w.dial || {}).entity, ...(((w.map || {}).swaps || {}).entities || [])].filter(Boolean))];
 }
 connectedCallback() {
 super.connectedCallback();
@@ -765,7 +773,7 @@ if (!map) return;
 if (!this._map) { this._map = new HouseMap(map, () => this._hass, () => this._requestRender(true)); }
 this._map.load();
 if (host && this._map.els[0].parentNode !== host) host.prepend(...this._map.els);
-if (host) this._map.show(modes.flatMap((x) => x.items || []).filter((i) => i.lamp).map((i) => ({ lamp: i.lamp, tint: i.tint, ...this._lamp(i), br: Number(((this._st(i.entity) || {}).attributes || {}).brightness) || 255 })), Boolean(map.away_t && this._truthy(map.away_t)));
+if (host) this._map.show(modes.flatMap((x) => x.items || []).filter((i) => i.lamp).map((i) => ({ lamp: i.lamp, tint: i.tint, ...this._lamp(i), br: Number(((this._st(i.entity) || {}).attributes || {}).brightness) || 255 })), Boolean(map.away_t && this._truthy(map.away_t)), ((map.swaps || {}).entities || []).map((e) => ((this._st(e) || {}).state === "on" ? 1 : 0)).join(""));
 }
 _mapOk() { return Boolean(this._map && this._map.ready); }
 _mapWord(t, at, up) { return t.map((l, i) => `<text class="${up ? "up" : ""}" x="${at[0]}" y="${at[1] + 9 + (i - (t.length - 1) / 2) * 30}">${esc(l)}</text>`).join(""); }
