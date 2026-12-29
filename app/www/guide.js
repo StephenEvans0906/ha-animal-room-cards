@@ -25,6 +25,7 @@
     ["fresh", "Freshwater Fish", (s) => s.g === "Fish" && (s.w || "fresh") === "fresh"], ["salt", "Saltwater Fish", (s) => s.g === "Fish" && s.w === "salt"],
     ["brackish", "Brackish Water", (s) => s.w === "brackish"], ["shrimp", "Shrimp", (s) => s.g === "Shrimp" && s.w !== "brackish"], ["snail", "Snails", (s) => s.g === "Snail" && s.w !== "brackish"],
     ["crab", "Crabs And Crayfish", (s) => (s.g === "Crab" || s.g === "Crayfish") && s.w !== "brackish"], ["amph", "Amphibians", (s) => s.g === "Amphibian"], ["inv", "Other Invertebrates", (s) => s.g === "Invert" && s.w !== "brackish"],
+    ["coral", "Corals", (s) => s.g === "Coral"],
   ];
   const PL_BROWSE = Object.entries({ stem: "Stem Plants", rosette: "Rosettes", crypt: "Crypts", sword: "Swords", epiphyte: "Epiphytes", carpet: "Carpets", moss: "Mosses", floater: "Floating Plants", bulb: "Bulbs", grass: "Grass-Like Plants" });
 
@@ -81,7 +82,7 @@
   const plSub = (p) => ["Plant", TYPE[p.type] || ""].filter(Boolean).join(" · ");
   // a kind of animal typed ("snail", "shrimp", "fish"): the species search leaves those words out (they name no one
   // species), so the matching Browse lists are offered, opened with the search cleared
-  const GROUPW = { snail: ["snail"], shrimp: ["shrimp"], prawn: ["shrimp"], crab: ["crab"], crayfish: ["crab"], crawfish: ["crab"], lobster: ["crab"], frog: ["amph"], amphibian: ["amph"], newt: ["amph"], axolotl: ["amph"], fish: ["fresh", "salt", "brackish"], invertebrate: ["inv", "shrimp", "snail", "crab"], invert: ["inv", "shrimp", "snail", "crab"] };
+  const GROUPW = { snail: ["snail"], shrimp: ["shrimp"], prawn: ["shrimp"], crab: ["crab"], crayfish: ["crab"], crawfish: ["crab"], lobster: ["crab"], frog: ["amph"], amphibian: ["amph"], newt: ["amph"], axolotl: ["amph"], fish: ["fresh", "salt", "brackish"], invertebrate: ["inv", "shrimp", "snail", "crab"], invert: ["inv", "shrimp", "snail", "crab"], coral: ["coral"], polyp: ["coral"] };
   const groupsOf = (q) => { const out = []; for (const w of String(q || "").toLowerCase().split(/[^a-z]+/)) { const k = GROUPW[w] || GROUPW[w.replace(/(es|s)$/, "")] || GROUPW[w.replace(/s$/, "")]; if (k) k.forEach((x) => { if (!out.includes(x)) out.push(x); }); } return out; };
   const resHtml = (card, q) => {
     const sp = S(card).search(q, 8), pl = P(card) ? P(card).search(q, 6) : [];

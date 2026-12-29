@@ -17,7 +17,7 @@ Thanks for trying Siphon! New in this update:
 • Graph overlays to compare values, and the time of day on water tests.
 • Import controller logs (Apex, GHL, Seneye, Hanna) and ICP lab results, free.
 • Much quicker in big fish rooms, with lots of tanks and photos.
-• Bigger care guides: 745 fish and invertebrates and 303 plants, each checked against trusted sources.
+• Bigger care guides: 1029 fish and invertebrates and 303 plants, each checked against trusted sources.
 • Quick Actions and Siri for logging and what's due today.
 • A Test Timer on the Water Test form, and Will It Fit? now counts all your fish together.
 • Log a Top Off by the inch or by the gallon. Standard tank sizes fill in on their own. It never counts as a water change.

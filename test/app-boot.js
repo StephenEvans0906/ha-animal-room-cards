@@ -8,7 +8,7 @@ const { JSDOM } = require("jsdom");
 const read = (p) => fs.readFileSync(path.join(__dirname, "..", p), "utf8");
 const tick = (ms = 40) => new Promise((r) => setTimeout(r, ms));
 const NOW = "2026-12-20T10:00:00";
-async function boot({ files = {}, pro = true, tipsSeen = true, layout = true, now = NOW, widgetOpen = "", before = null, extra = [], kit = true } = {}) {
+async function boot({ files = {}, pro = true, tipsSeen = true, layout = true, now = NOW, widgetOpen = "", before = null, extra = [], kit = true, lazySpecies = null } = {}) {
   for (const k of ["tanks", "log", "deleted", "supplies"]) if (!(`fishroom/${k}.json` in files)) files[`fishroom/${k}.json`] = "[]";
   const dom = new JSDOM(read("app/www/index.html").replace(/<script src="[^"]+"><\/script>/g, ""), { runScripts: "outside-only", url: "https://localhost/", pretendToBeVisual: true });
   const w = dom.window; w.fetch = async () => { throw new Error("x"); }; w.Element.prototype.scrollIntoView = () => {}; w.scrollTo = () => {};
@@ -27,6 +27,22 @@ async function boot({ files = {}, pro = true, tipsSeen = true, layout = true, no
     CapacitorHttp: { async request() { throw new Error("offline"); } } } };
   w.ARC_DEVICE_DATES = true;
   const list = [...(kit ? ["apps/shared/appkit.js"] : []), "cards/shared.js", "cards/calculators.js", ...(layout ? ["cards/applayout.js"] : []), "cards/animal-room-cards.js", "app/www/species-data.js", "app/www/species.js", "app/www/store.js", "app/www/fishlogic.js", "app/www/localhass.js", "app/www/haauth.js", "app/www/sync.js", "app/www/app.js"];
+  // lazySpecies: { delay, fail } loads the guide data the way the phone does (test5200): not at start; the first reader
+  // adds a <script src="species-data.js"> (SpeciesData.need), which this runs after `delay` ms (or fails). asked: the srcs.
+  const asked = [];
+  if (lazySpecies) {
+    list.splice(list.indexOf("app/www/species-data.js"), 1);
+    w.SPECIES_DATA_SRC = "species-data.js";
+    const ap = w.document.head.appendChild.bind(w.document.head);
+    w.document.head.appendChild = (el) => {
+      if (el && el.tagName === "SCRIPT" && el.src) {
+        asked.push(el.getAttribute("src"));
+        setTimeout(() => { if (lazySpecies.fail) { if (el.onerror) el.onerror(new w.Event("error")); return; } w.eval(read("app/www/species-data.js")); if (el.onload) el.onload(); }, lazySpecies.delay || 300);
+        return el;
+      }
+      return ap(el);
+    };
+  }
   if (before) before(w); // (a test's own additions: an IndexedDB, more of the Filesystem, ...)
   list.splice(list.indexOf("app/www/app.js"), 0, ...extra); // (and more of the app's scripts, before app.js)
   for (const f of list) if (fs.existsSync(path.join(__dirname, "..", f))) w.eval(read(f));
@@ -46,7 +62,7 @@ async function boot({ files = {}, pro = true, tipsSeen = true, layout = true, no
   const back = async () => { const n = left.n; backs.forEach((f) => f()); await tick(60); return left.n === n; };
   const shown = (el) => !!el && !el.closest(".hidden") && !el.closest("[hidden]");
   const sq = (s) => String(s || "").replace(/\s+/g, " ").trim();
-  return { w, files, $, card, root, R, RA, list: list2, recs, send, toast, tap, back, left, shown, sq, tick, render: async () => { card()._render(); await tick(); } };
+  return { w, files, asked, $, card, root, R, RA, list: list2, recs, send, toast, tap, back, left, shown, sq, tick, render: async () => { card()._render(); await tick(); } };
 }
 // a few tanks through the app's own scripts (as Try Sample Tanks writes them)
 async function seed(h) {

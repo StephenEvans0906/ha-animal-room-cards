@@ -1149,6 +1149,15 @@
   // back online: check with Google Play again (a refund, or a pending payment that went through)
   window.addEventListener("online", () => { if (billing) billing.check("online"); });
 
+  // ---- the species guide data (species-data.js): not loaded at start; the first page that reads the guide fetches it
+  // (SpeciesData.need, species.js) and the card is drawn again once it's in. A few seconds after start, with the app
+  // idle, it is fetched anyway, so tank pages' species links and tips are ready by the time someone looks (test5200).
+  window.addEventListener("speciesready", () => { try { if (card && card._render) card._render(); } catch (e) {} });
+  setTimeout(() => {
+    const go = () => { try { const S = window.SpeciesData; if (S && S.need && !S.loaded) S.need(); } catch (e) {} };
+    if (typeof window.requestIdleCallback === "function") window.requestIdleCallback(go, { timeout: 4000 }); else go();
+  }, 3000);
+
   // ---- Phone Reminders (Siphon Pro): one local notification a day for the next 14 days, at the chosen time, from the card's dueSchedule() ----
   const LN = P.LocalNotifications, REM = "fishroom/pref.reminders", REM_IDS = Array.from({ length: 14 }, (_, i) => ({ id: 7000 + i }));
   const remPref = () => {

@@ -44,9 +44,11 @@ assert.ok(read("dist/ha-animal-room-cards.guide.js").trimEnd().endsWith("window.
 // 3. minified, names kept: the card classes and custom element names read as in the source
 for (const s of ["class FishRoomCard", "class IsopodRoomCard", '"fish-room-card"', '"reptile-room-card"', '"isopod-room-card"', '"morning-brief-card"']) assert.ok(main.includes(s), `kept: ${s}`);
 assert.ok(/"esbuild": "\d+\.\d+\.\d+"/.test(read("package.json")), "the minifier's version is pinned (CI rebuilds dist/ and compares)");
-// 4. the Siphon app: unchanged, loads every card file and the guide itself, never the chunk loader
+// 4. the Siphon app: loads every card file and the plant guide itself, never the chunk loader; the species data it fetches
+// on first use (SPECIES_DATA_SRC, SpeciesData.need: test5200)
 const html = read("app/www/index.html");
-for (const s of ["card/shared.js", "card/share-card.js", "card/calculators.js", "card/journal.js", "card/animal-room-cards.js", "species-data.js", "plant-data.js"]) assert.ok(html.includes(`<script src="${s}"></script>`), `app loads ${s}`);
+for (const s of ["card/shared.js", "card/share-card.js", "card/calculators.js", "card/journal.js", "card/animal-room-cards.js", "species.js", "plant-data.js"]) assert.ok(html.includes(`<script src="${s}"></script>`), `app loads ${s}`);
+assert.ok(!html.includes('<script src="species-data.js"></script>') && html.includes('window.SPECIES_DATA_SRC = "species-data.js"'), "app fetches the species data on first use");
 assert.ok(!/lazy\.js|ha-animal-room-cards/.test(html), "the app doesn't load the bundle or the loader");
 const copy = read("app/scripts/copy-card.js");
 for (const f of ["share-card.js", "calculators.js", "journal.js"]) assert.ok(copy.includes(`"${f}"`), `app copies ${f}`);

@@ -141,7 +141,7 @@ Siphon's column is from the code.
 | Controller / monitor data | ❌ in the store app (the HA dashboard has sensors) | Apex Fusion, GHL Connect, Seneye, Hanna Lab, ReefBeat, HYDROS (own apps); AquaticLog and Reef Trak import Apex / Seneye [S] | **Them** for live data. CSV import (gap #7) closes most of it without an account. |
 | Light schedules | 🟡 text note | ReefBeat, BlueIQ, GHL, Apex (they control the lights) [S] | Different jobs: they switch lights, Siphon only needs to record the times (gap #15) |
 | CO2 | 🟡 CO2 gear kind, cylinder refill forecast, Planted (CO2) preset | JBL ProScan works out CO2 from pH and KH [S] | Add a **CO2 From pH / KH** line to the hardness calculator (S). Then Siphon is ahead. |
-| Species database | ✅ 745 species, 303 plants, every entry sourced, Good / Bad Tankmates, Compare | Aquarimate (Aquaribase), AquaHome, Fishkeeper [S] | **Siphon**: sourced entries and Use These Settings. Rivals' reviews complain about wrong entries (competitor-gaps #7). |
+| Species database | ✅ 1029 species, 303 plants, every entry sourced, Good / Bad Tankmates, Compare | Aquarimate (Aquaribase), AquaHome, Fishkeeper [S] | **Siphon**: sourced entries and Use These Settings. Rivals' reviews complain about wrong entries (competitor-gaps #7). |
 | Compatibility / stocking | ✅ Will It Fit? (crowding of all fish together), Stocking Planner, Good Additions | Aquabuildr (with fixes, sex ratios), TankSync [S] | **About level**. Aquabuildr's "suggested fixes" and sex ratios are worth copying into the Planner (S): "add 2 more to make a group of 6". |
 | Disease help | 🟡 Treatment courses, Medication calculator, quarantine countdown | AI photo apps (Fish Disease Identifier, AI Aquarium Doctor) [S]; Reef Buddy photo analysis [S] | **Siphon's record-keeping is safer.** A Health Log (gap #4) gives the history without guessing. |
 | Medication tracking | ✅ Treatment entry with days, Start Treatment from the calculator | None seen | **Siphon** |
@@ -174,7 +174,7 @@ Each line is backed by code on `main`. The "unlike others" parts rest on snippet
 - **Learns your routine**: Smart Reminders suggest a schedule from your own log, and you can log right from the notification.
 - **Sales as well as spending**: the Money tab shows what the room earns, not only what it costs.
 - **A Pet Sitter Sheet in one tap**: a printable feeding plan and checklist for a trip.
-- **Plan before you buy**: Will It Fit? and the Stocking Planner check the whole tank's stock together, from 745 sourced species and 303 plants.
+- **Plan before you buy**: Will It Fit? and the Stocking Planner check the whole tank's stock together, from 1029 sourced species and 303 plants.
 - **Racks are easy**: Log For Several Tanks does one water change for 12 tanks in one go.
 - **No account, no ads, works offline**: your data stays on your phone, with free restore and import from other apps or spreadsheets.
 - **3 tanks free**, where some rivals stop at one.

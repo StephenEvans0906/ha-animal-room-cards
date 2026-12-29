@@ -338,3 +338,334 @@ pH, notes). Planet Inverts is a parked domain.
 ### Still Approximate (55)
 
 `african-clawed-frog`, `apricot-crayfish`, `arrow-crab`, `astraea-snail`, `babaulti-shrimp`, `blood-parrot-cichlid`, `blue-eye-cichlid`, `blue-leg-hermit-crab`, `camel-shrimp`, `candy-cane-tetra`, `cerith-snail`, `chocolate-chip-starfish`, `chopstick-snail`, `coral-banded-shrimp`, `fairy-wrasse`, `feather-duster-worm`, `flowerhorn-cichlid`, `gold-laser-cory`, `japanese-fire-belly-newt`, `japanese-trapdoor-snail`, `king-tiger-pleco`, `limpet-nerite-snail`, `long-spined-urchin`, `marbled-crayfish`, `matano-crab`, `maxima-clam`, `nassarius-snail`, `peacock-mantis-shrimp`, `peppermint-shrimp`, `piano-snail`, `pincushion-urchin`, `pistol-shrimp`, `porcelain-crab`, `quilted-melania`, `red-swamp-crayfish`, `rubber-eel`, `ruby-red-dragonet`, `sally-lightfoot-crab`, `saulosi-cichlid`, `scarlet-hermit-crab`, `scarlet-pleco`, `sea-hare`, `serpent-star`, `skunk-cleaner-shrimp`, `spanish-ribbed-newt`, `springers-dottyback`, `taiwan-reef-cichlid`, `thunderbolt-crayfish`, `tiger-tail-cucumber`, `trochus-snail`, `turbo-snail`, `tuxedo-urchin`, `umbee-cichlid`, `weitzmani-cory`, `yabby`.
+
+## v2.3: Niche Catfish And Reef Corals (Dec 29 2026)
+
+A tester who keeps uncommon fish found no black or harlequin lancer and no true jaguar catfish. This pass filled the catfish
+niches the popularity-based passes missed, and the reef corals and anemones reef keepers look for first. Every value comes from
+the pages in the entry's `src`: Seriously Fish quick facts (size, aquarium, temperature, pH, hardness), FishBase (environment and
+maximum length), Wikipedia, LiveAquaria product facts (reef temperature, pH, salinity, light, flow) and Aquarium Glaser's fish
+archive (L-numbers). Planet Catfish refused the requests (HTTP 403), so it isn't a source here.
+
+- **Rules kept:** a value no source gives is stored as the genus's usual range and marked "About" (`unc`); KH is never in these
+  sources, so it is always "About"; an entry with only one site is *approximate* (all its numbers "About"). FishBase's stock
+  Corydoras hardness (2-25 dGH) counts as unsourced. An L-number is a synonym only when one of the entry's pages names it.
+- **Names:** the harlequin lancer is *Bagroides melapterus* (Wikipedia: "harlequin lancer catfish"), so "Harlequin Catfish",
+  "Harlequin Lancer", "Marble Lancer" and "Marbled Lancer" find it; the black lancer is *Bagrichthys macracanthus*. "Harlequin"
+  alone is still the rasbora and "Jaguar" alone the cichlid (test5201).
+- **Corals** are a new group (`g: "Coral"`, a Corals chip in Browse). The guide has no light or flow fields, so each note says
+  them (from LiveAquaria where it has the coral); colony size and minimum tank are "About".
+- **Loading:** the data file is now fetched on first use in Siphon (test5200), so its size doesn't slow the app's start.
+
+| Group | Before | After | Added |
+|---|---|---|---|
+| Corydoras, Aspidoras, Scleromystax | 36 | 89 | +53 |
+| Plecos and other loricariids (L-numbers) | 27 | 87 | +60 |
+| Otocinclus and relatives | 2 | 10 | +8 |
+| Banjo, glass and other catfish | 10 | 36 | +26 |
+| Synodontis and other squeakers | 7 | 27 | +20 |
+| Pims and heptapterids | 4 | 22 | +18 |
+| Thorny catfish (doradids) | 2 | 14 | +12 |
+| Reef clean-up crew (snails, hermits, cleaner shrimp) | 21 | 29 | +8 |
+| Reef anemones | 2 | 8 | +6 |
+| Bagrids (lancers, Mystus, Horabagrus…) | 0 | 18 | +18 |
+| Driftwood catfish (Liosomadoras, Tatia…) | 0 | 12 | +12 |
+| Corals (soft, LPS, SPS) | 0 | 41 | +41 |
+| **Total** | 111 | 393 | +282 |
+
+### Added In v2.3 (282)
+
+- `black-lancer` (Black Lancer, *Bagrichthys macracanthus*): sf:bagrichthys-macracanthus, fb:Bagrichthys-macracanthus, wp:Bagrichthys_macracanthus
+- `harlequin-lancer` (Harlequin Lancer, *Bagroides melapterus*): fb:Bagroides-melapterus, wp:Bagroides_melapterus
+- `white-whisker-lancer` (White-Whisker Lancer, *Bagrichthys majusculus*): sf:bagrichthys-majusculus, fb:Bagrichthys-majusculus, wp:Bagrichthys_majusculus
+- `jaguar-catfish` (Jaguar Catfish, *Liosomadoras oncinus*): sf:liosomadoras-oncinus, fb:Liosomadoras-oncinus, wp:Liosomadoras_oncinus
+- `false-jaguar-catfish` (False Jaguar Catfish, *Liosomadoras morrowi*): sf:liosomadoras-morrowi, fb:Liosomadoras-morrowi, wp:Liosomadoras_morrowi
+- `pantanal-cory` (Pantanal Cory, *Hoplisoma pantanalense*): sf:corydoras-pantanalensis, fb:Corydoras-pantanalensis, wp:Corydoras_pantanalensis
+- `davidsandsi-cory` (Sands' Cory, *Hoplisoma davidsandsi*): sf:hoplisoma-davidsandsi, fb:Hoplisoma-davidsandsi
+- `atropersonatus-cory` (Atropersonatus Cory, *Hoplisoma atropersonatum*): sf:hoplisoma-atropersonatum, fb:Hoplisoma-atropersonatum, wp:Hoplisoma_atropersonatum
+- `napo-cory` (Napo Cory, *Hoplisoma napoense*): sf:corydoras-napoensis, fb:Corydoras-napoensis
+- `oiapoque-cory` (Oiapoque Cory, *Hoplisoma oiapoquense*): sf:hoplisoma-oiapoquense, fb:Corydoras-oiapoquensis
+- `ambiacus-cory` (Ambiacus Cory, *Hoplisoma ambiacum*): sf:corydoras-ambiacus, fb:Corydoras-ambiacus, wp:Corydoras_ambiacus
+- `guapore-cory` (Guapore Cory, *Hoplisoma guapore*): sf:corydoras-guapore, fb:Corydoras-guapore, wp:Corydoras_guapore
+- `haraldschultzi-cory` (Harald Schultz's Cory, *Hoplisoma haraldschultzi*): sf:corydoras-haraldschultzi, fb:Corydoras-haraldschultzi, wp:Corydoras_haraldschultzi
+- `seussi-cory` (Seuss's Cory, *Hoplisoma seussi*): sf:corydoras-seussi, fb:Corydoras-seussi, wp:Corydoras_seussi
+- `sychri-cory` (Sychri Cory, *Brochis sychri*): fb:Brochis-sychri, wp:Brochis_sychri
+- `semiaquilus-cory` (Semiaquilus Cory, *Brochis semiaquilus*): sf:corydoras-semiaquilus, fb:Corydoras-semiaquilus, wp:Corydoras_semiaquilus
+- `pulcher-cory` (Pulcher Cory, *Hoplisoma pulchrum*): fb:Corydoras-pulcher
+- `polystictus-cory` (Polystictus Cory, *Hoplisoma polystictum*): sf:hoplisoma-polystictum, fb:Hoplisoma-polystictum, wp:Hoplisoma_polystictum
+- `blue-cory` (Blue Cory, *Corydoras nattereri*): sf:corydoras-nattereri, fb:Corydoras-nattereri, wp:Corydoras_nattereri
+- `ehrhardti-cory` (Ehrhardt's Cory, *Corydoras ehrhardti*): sf:corydoras-ehrhardti, fb:Corydoras-ehrhardti, wp:Corydoras_ehrhardti
+- `narcissus-cory` (Narcissus Cory, *Brochis narcissus*): sf:corydoras-narcissus, fb:Corydoras-narcissus, wp:Corydoras_narcissus
+- `pastaza-cory` (Pastaza Cory, *Brochis pastazensis*): sf:corydoras-pastazensis, fb:Corydoras-pastazensis, wp:Corydoras_pastazensis
+- `leopardus-cory` (Leopardus Cory, *Brochis leopardus*): sf:brochis-leopardus, fb:Brochis-leopardus, wp:Brochis_leopardus
+- `virginiae-cory` (Virginia's Cory, *Hoplisoma virginiae*): sf:corydoras-virginiae, fb:Corydoras-virginiae, wp:Corydoras_virginiae
+- `araguaia-cory` (Araguaia Cory, *Hoplisoma araguaiaense*): fb:Hoplisoma-araguaiaense
+- `burgessi-cory` (Burgess's Cory, *Hoplisoma burgessi*): sf:hoplisoma-burgessi, fb:Hoplisoma-burgessi
+- `zygatus-cory` (Zygatus Cory, *Osteogaster zygata*): sf:osteogaster-zygata, fb:Osteogaster-zygata
+- `tukano-cory` (Tukano Cory, *Hoplisoma tukano*): fb:Hoplisoma-tukano
+- `coppename-cory` (Coppename Cory, *Hoplisoma coppenamense*): fb:Corydoras-coppenamensis
+- `ourastigma-cory` (Ourastigma Cory, *Brochis ourastigma*): sf:corydoras-ourastigma, fb:Corydoras-ourastigma
+- `fowleri-cory` (Fowler's Cory, *Brochis fowleri*): sf:corydoras-fowleri, fb:Corydoras-fowleri, wp:Corydoras_fowleri
+- `simulatus-cory` (Simulatus Cory, *Brochis simulatus*): sf:corydoras-simulatus, fb:Corydoras-simulatus, wp:Corydoras_simulatus
+- `aurofrenatus-cory` (Aurofrenatus Cory, *Hoplisoma aurofrenatum*): sf:corydoras-aurofrenatus, fb:Corydoras-aurofrenatus
+- `osteocarus-cory` (Osteocarus Cory, *Hoplisoma osteocarum*): fb:Hoplisoma-osteocarum, wp:Hoplisoma_osteocarum
+- `gracilis-cory` (Gracilis Cory, *Hoplisoma gracile*): sf:corydoras-gracilis, fb:Corydoras-gracilis
+- `guianensis-cory` (Guiana Cory, *Hoplisoma guianense*): fb:Hoplisoma-guianense
+- `delphax-cory` (Delphax Cory, *Hoplisoma delphax*): sf:corydoras-delphax, fb:Corydoras-delphax
+- `ornatus-cory` (Ornate Cory, *Hoplisoma ornatum*): sf:corydoras-ornatus, fb:Corydoras-ornatus, wp:Corydoras_ornatus
+- `caudimaculatus-cory` (Caudimaculatus Cory, *Hoplisoma caudimaculatum*): sf:hoplisoma-caudimaculatum, fb:Hoplisoma-caudimaculatum, wp:Hoplisoma_caudimaculatum
+- `bondi-cory` (Bond's Cory, *Hoplisoma bondi*): sf:hoplisoma-bondi, fb:Hoplisoma-bondi, wp:Hoplisoma_bondi
+- `sanchesi-cory` (Sanches' Cory, *Hoplisoma sanchesi*): fb:Hoplisoma-sanchesi
+- `condiscipulus-cory` (Condiscipulus Cory, *Hoplisoma condiscipulum*): sf:corydoras-condiscipulus, fb:Corydoras-condiscipulus, wp:Corydoras_condiscipulus
+- `britskii-cory` (Britski's Cory, *Brochis britskii*): sf:brochis-britskii, fb:Brochis-britskii, wp:Brochis_britskii
+- `multiradiatus-cory` (Hognosed Brochis, *Brochis multiradiatus*): sf:brochis-multiradiatus, fb:Brochis-multiradiatus, wp:Brochis_multiradiatus
+- `septentrionalis-cory` (Septentrionalis Cory, *Corydoras septentrionalis*): sf:corydoras-septentrionalis, fb:Corydoras-septentrionalis, wp:Corydoras_septentrionalis
+- `crimmeni-cory` (Crimmen's Cory, *Hoplisoma crimmeni*): fb:Corydoras-crimmeni
+- `acutus-cory` (Acutus Cory, *Hoplisoma acutum*): sf:corydoras-acutus, fb:Corydoras-acutus, wp:Corydoras_acutus
+- `evelynae-cory` (Evelyn's Cory, *Hoplisoma evelynae*): fb:Hoplisoma-evelynae, wp:Hoplisoma_evelynae
+- `prionotos-cory` (Prionotos Cory, *Scleromystax prionotos*): sf:scleromystax-prionotos, fb:Scleromystax-prionotos, wp:Scleromystax_prionotos
+- `macropterus-cory` (Sailfin Cory, *Scleromystax macropterus*): sf:scleromystax-macropterus, fb:Scleromystax-macropterus, wp:Scleromystax_macropterus
+- `kronei-cory` (Krone's Cory, *Scleromystax kronei*): sf:corydoras-kronei, fb:Corydoras-kronei
+- `lacerdai-cory` (Lacerda's Cory, *Scleromystax lacerdai*): fb:Scleromystax-lacerdai
+- `salmacis-cory` (Salmacis Cory, *Scleromystax salmacis*): sf:scleromystax-salmacis, fb:Scleromystax-salmacis, wp:Scleromystax_salmacis
+- `spilotus-aspidoras` (Spotted Aspidoras, *Aspidoras spilotus*): sf:aspidoras-spilotus, fb:Aspidoras-spilotus
+- `albater-aspidoras` (Albater Aspidoras, *Aspidoras albater*): fb:Aspidoras-albater
+- `fuscoguttatus-aspidoras` (Dusky Aspidoras, *Aspidoras fuscoguttatus*): fb:Aspidoras-fuscoguttatus, wp:Aspidoras_fuscoguttatus
+- `lakoi-aspidoras` (Lako's Aspidoras, *Aspidoras lakoi*): fb:Aspidoras-lakoi, wp:Aspidoras_lakoi
+- `poecilus-aspidoras` (Poecilus Aspidoras, *Aspidoras poecilus*): fb:Aspidoras-poecilus
+- `l129-pleco` (Colombian Zebra Pleco, *Hypancistrus debilittera*): fb:Hypancistrus-debilittera, wp:Hypancistrus_debilittera, ag:fischarchiv/l129-var-hypancistrus-debilittera/
+- `furunculus-pleco` (Furunculus Pleco, *Hypancistrus furunculus*): fb:Hypancistrus-furunculus, wp:Hypancistrus_furunculus
+- `l174-pleco` (L174 Pleco, *Hypancistrus yudja*): fb:Hypancistrus-yudja, wp:Hypancistrus_yudja, ag:fischarchiv/l66-ist-jetzt-hypancistrus-seideli/
+- `l236-pleco` (L236 Pleco, *Hypancistrus sp. L236*): ag:fischarchiv/hypancistrus-l236xx/
+- `l136-pleco` (L136 Pleco, *Hypancistrus sp. L136*): sf:hypancistrus-sp-l136
+- `angelicus-pleco` (Angelicus Pleco, *Hypancistrus sp. L004*): sf:hypancistrus-sp-l004
+- `lunaorum-pleco` (Lunaorum Pleco, *Hypancistrus lunaorum*): fb:Hypancistrus-lunaorum, wp:Hypancistrus_lunaorum
+- `vittata-pleco` (Vittata Pleco, *Peckoltia vittata*): fb:Peckoltia-vittata, wp:Peckoltia_vittata
+- `braueri-pleco` (Brauer's Pleco, *Peckoltia braueri*): fb:Peckoltia-braueri, wp:Peckoltia_braueri
+- `lineola-pleco` (Lineola Pleco, *Peckoltia lineola*): fb:Peckoltia-lineola, wp:Peckoltia_lineola
+- `sabaji-pleco` (Sabaji Pleco, *Peckoltia sabaji*): fb:Peckoltia-sabaji, wp:Peckoltia_sabaji
+- `l147-pleco` (L147 Pleco, *Ancistomus sp. L147*): sf:peckoltia-sp-l147
+- `l038-pleco` (L038 Pleco, *Peckoltia sp. L038*): sf:peckoltia-sp-l038
+- `l076-pleco` (L076 Pleco, *Peckoltia sp. L076*): sf:peckoltia-sp-l076
+- `l135-pleco` (L135 Pleco, *Peckoltia sp. L135*): ag:fischarchiv/peckoltia-sp-l135/
+- `oligospila-pleco` (Oligospila Pleco, *Peckoltia oligospila*): sf:peckoltia-oligospila, fb:Peckoltia-oligospila, wp:Peckoltia_oligospila
+- `cavatica-pleco` (Cavatica Pleco, *Peckoltia cavatica*): fb:Peckoltia-cavatica, wp:Peckoltia_cavatica
+- `changae-pleco` (Changae Pleco, *Panaqolus changae*): fb:Panaqolus-changae, wp:Panaqolus_changae
+- `nocturnus-pleco` (Nocturnus Pleco, *Panaqolus nocturnus*): fb:Panaqolus-nocturnus, wp:Panaqolus_nocturnus
+- `tiger-panaqolus` (Tiger Pleco, *Panaqolus sp. L002*): ag:fischarchiv/panaqolus-sp-l2/
+- `gnomus-pleco` (Gnomus Pleco, *Panaqolus gnomus*): fb:Panaqolus-gnomus, wp:Panaqolus_gnomus
+- `purusiensis-pleco` (Purus Pleco, *Panaqolus purusiensis*): fb:Panaqolus-purusiensis, wp:Panaqolus_purusiensis
+- `blue-eye-pleco` (Blue Eye Pleco, *Panaque cochliodon*): fb:Panaque-cochliodon, wp:Panaque_cochliodon
+- `bathyphilus-pleco` (Bathyphilus Pleco, *Panaque bathyphilus*): fb:Panaque-bathyphilus, wp:Panaque_bathyphilus
+- `titan-pleco` (Titan Pleco, *Panaque titan*): fb:Panaque-titan, wp:Panaque_titan
+- `medusa-pleco` (Medusa Pleco, *Ancistrus ranunculus*): sf:ancistrus-ranunculus, fb:Ancistrus-ranunculus, wp:Ancistrus_ranunculus
+- `hoplogenys-bristlenose` (Spotted Bristlenose, *Ancistrus hoplogenys*): fb:Ancistrus-hoplogenys, wp:Ancistrus_hoplogenys
+- `cirrhosus-bristlenose` (Cirrhosus Bristlenose, *Ancistrus cirrhosus*): fb:Ancistrus-cirrhosus, wp:Ancistrus_cirrhosus
+- `claro-bristlenose` (Dwarf Bristlenose, *Ancistrus claro*): sf:ancistrus-claro, fb:Ancistrus-claro, wp:Ancistrus_claro, ag:fischarchiv/ancistrus-claro/
+- `tamboensis-bristlenose` (Tambo Bristlenose, *Ancistrus tamboensis*): fb:Ancistrus-tamboensis, wp:Ancistrus_tamboensis
+- `megalostomus-bristlenose` (Megalostomus Bristlenose, *Ancistrus megalostomus*): fb:Ancistrus-megalostomus, wp:Ancistrus_megalostomus
+- `triradiatus-bristlenose` (Triradiatus Bristlenose, *Ancistrus triradiatus*): sf:ancistrus-triradiatus, fb:Ancistrus-triradiatus, wp:Ancistrus_triradiatus
+- `l091-pleco` (Three Beacon Pleco, *Leporacanthicus triactis*): sf:leporacanthicus-triactis, fb:Leporacanthicus-triactis, wp:Leporacanthicus_triactis
+- `sugar-spot-pleco` (Sugar Spot Pleco, *Leporacanthicus joselimai*): sf:leporacanthicus-joselimai, fb:Leporacanthicus-joselimai, wp:Leporacanthicus_joselimai
+- `heterodon-pleco` (Heterodon Pleco, *Leporacanthicus heterodon*): sf:leporacanthicus-heterodon, fb:Leporacanthicus-heterodon, wp:Leporacanthicus_heterodon
+- `l048-pleco` (Pariolispos Pleco, *Scobinancistrus pariolispos*): fb:Scobinancistrus-pariolispos, wp:Scobinancistrus_pariolispos
+- `l273-pleco` (Titanic Pleco, *Pseudacanthicus sp. L273*): ag:fischarchiv/pseudacanthicus-sp-l273-titanic/
+- `spinosus-pleco` (Spinosus Cactus Pleco, *Pseudacanthicus spinosus*): fb:Pseudacanthicus-spinosus, wp:Pseudacanthicus_spinosus
+- `beggini-pleco` (Beggin's Pleco, *Baryancistrus beggini*): sf:baryancistrus-beggini, fb:Baryancistrus-beggini, wp:Baryancistrus_beggini
+- `l142-pleco` (Big White Spot Pleco, *Baryancistrus sp. L142*): sf:baryancistrus-sp-l142
+- `punctatissimus-pleco` (Punctatissimus Pleco, *Spectracanthicus punctatissimus*): fb:Spectracanthicus-punctatissimus, wp:Spectracanthicus_punctatissimus
+- `zuanoni-pleco` (Zuanoni Pleco, *Spectracanthicus zuanoni*): fb:Spectracanthicus-zuanoni, wp:Spectracanthicus_zuanoni
+- `golden-pleco-hypostomus` (Golden Hypostomus, *Hypostomus luteus*): fb:Hypostomus-luteus, wp:Hypostomus_luteus
+- `blue-eye-hypostomus` (Blue Eye Hypostomus, *Hypostomus soniae*): fb:Hypostomus-soniae, wp:Hypostomus_soniae
+- `spotted-hypostomus` (Spotted Hypostomus, *Hypostomus punctatus*): fb:Hypostomus-punctatus, wp:Hypostomus_punctatus
+- `orinoco-sailfin-pleco` (Orinoco Sailfin Pleco, *Pterygoplichthys multiradiatus*): fb:Pterygoplichthys-multiradiatus, wp:Pterygoplichthys_multiradiatus
+- `nudiventris-pleco` (Nudiventris Pleco, *Parancistrus nudiventris*): fb:Parancistrus-nudiventris, wp:Parancistrus_nudiventris
+- `asurini-pleco` (Asurini Pleco, *Pseudancistrus asurini*): fb:Pseudancistrus-asurini, wp:Pseudancistrus_asurini
+- `lasiancistrus-pleco` (Schomburgk's Pleco, *Lasiancistrus schomburgkii*): fb:Lasiancistrus-schomburgkii, wp:Lasiancistrus_schomburgkii
+- `anthrax-pleco` (Anthrax Pleco, *Pseudolithoxus anthrax*): fb:Pseudolithoxus-anthrax, wp:Pseudolithoxus_anthrax
+- `dumus-pleco` (Dumus Pleco, *Pseudolithoxus dumus*): fb:Pseudolithoxus-dumus, wp:Pseudolithoxus_dumus
+- `formosae-rubbernose` (Formosae Rubbernose, *Chaetostoma formosae*): sf:chaetostoma-formosae, fb:Chaetostoma-formosae, wp:Chaetostoma_formosae
+- `thomsoni-rubbernose` (Thomson's Rubbernose, *Chaetostoma thomsoni*): fb:Chaetostoma-thomsoni, wp:Chaetostoma_thomsoni
+- `milesi-rubbernose` (Spotted Rubbernose, *Chaetostoma milesi*): fb:Chaetostoma-milesi, wp:Chaetostoma_milesi
+- `lanceolata-whiptail` (Lanceolate Whiptail, *Rineloricaria lanceolata*): sf:rineloricaria-lanceolata, fb:Rineloricaria-lanceolata, wp:Rineloricaria_lanceolata
+- `parva-whiptail` (Dwarf Whiptail, *Rineloricaria parva*): sf:rineloricaria-parva, fb:Rineloricaria-parva, wp:Rineloricaria_parva
+- `eigenmanni-whiptail` (Eigenmann's Whiptail, *Rineloricaria eigenmanni*): sf:rineloricaria-eigenmanni, fb:Rineloricaria-eigenmanni, wp:Rineloricaria_eigenmanni
+- `panama-sturisoma` (Panama Sturisoma, *Sturisoma panamense*): fb:Sturisoma-panamense, wp:Sturisoma_panamense
+- `lamontichthys` (Lamontichthys, *Lamontichthys filamentosus*): sf:lamontichthys-filamentosus, fb:Lamontichthys-filamentosus, wp:Lamontichthys_filamentosus
+- `pseudohemiodon` (Pseudohemiodon, *Pseudohemiodon apithanos*): fb:Pseudohemiodon-apithanos, wp:Pseudohemiodon_apithanos
+- `macrospilus-oto` (Macrospilus Oto, *Otocinclus macrospilus*): sf:otocinclus-macrospilus, fb:Otocinclus-macrospilus, wp:Otocinclus_macrospilus
+- `vestitus-oto` (Vestitus Oto, *Otocinclus vestitus*): fb:Otocinclus-vestitus, wp:Otocinclus_vestitus
+- `huaorani-oto` (Huaorani Oto, *Otocinclus huaorani*): fb:Otocinclus-huaorani, wp:Otocinclus_huaorani
+- `mariae-oto` (Mariae Oto, *Otocinclus mariae*): fb:Otocinclus-mariae, wp:Otocinclus_mariae
+- `red-fin-oto` (Red Fin Oto, *Parotocinclus maculicauda*): fb:Parotocinclus-maculicauda, wp:Parotocinclus_maculicauda
+- `jumbo-oto` (Jumbo Oto, *Parotocinclus jumbo*): fb:Parotocinclus-jumbo, wp:Parotocinclus_jumbo
+- `brazilian-oto` (Brazilian Oto, *Hisonotus leucofrenatus*): fb:Hisonotus-leucofrenatus, wp:Hisonotus_leucofrenatus
+- `hypoptopoma` (Hypoptopoma, *Hypoptopoma gulare*): fb:Hypoptopoma-gulare, wp:Hypoptopoma_gulare
+- `yellow-band-synodontis` (Yellow Band Synodontis, *Synodontis flavitaeniatus*): sf:synodontis-flavitaeniatus, fb:Synodontis-flavitaeniatus, wp:Synodontis_flavitaeniatus
+- `granulosus-synodontis` (Granulosus Synodontis, *Synodontis granulosus*): sf:synodontis-granulosus, fb:Synodontis-granulosus, wp:Synodontis_granulosus
+- `albertis-synodontis` (Albert's Synodontis, *Synodontis alberti*): sf:synodontis-alberti, fb:Synodontis-alberti, wp:Synodontis_alberti
+- `brichards-synodontis` (Brichard's Synodontis, *Synodontis brichardi*): sf:synodontis-brichardi, fb:Synodontis-brichardi, wp:Synodontis_brichardi
+- `schoutedens-synodontis` (Schouteden's Synodontis, *Synodontis schoutedeni*): sf:synodontis-schoutedeni, fb:Synodontis-schoutedeni, wp:Synodontis_schoutedeni
+- `nigrita-synodontis` (Nigrita Synodontis, *Synodontis nigrita*): sf:synodontis-nigrita, fb:Synodontis-nigrita, wp:Synodontis_nigrita
+- `ocellifer-synodontis` (Ocellated Synodontis, *Synodontis ocellifer*): sf:synodontis-ocellifer, fb:Synodontis-ocellifer, wp:Synodontis_ocellifer
+- `notatus-synodontis` (One-Spot Synodontis, *Synodontis notatus*): sf:synodontis-notatus, fb:Synodontis-notatus, wp:Synodontis_notatus
+- `greshoffi-synodontis` (Greshoff's Synodontis, *Synodontis greshoffi*): sf:synodontis-greshoffi, fb:Synodontis-greshoffi, wp:Synodontis_greshoffi
+- `polli-synodontis` (Poll's Synodontis, *Synodontis polli*): sf:synodontis-polli, fb:Synodontis-polli, wp:Synodontis_polli
+- `njassae-synodontis` (Malawi Squeaker, *Synodontis njassae*): sf:synodontis-njassae, fb:Synodontis-njassae, wp:Synodontis_njassae
+- `bigmouth-synodontis` (Bigmouth Synodontis, *Synodontis contractus*): sf:synodontis-contractus, fb:Synodontis-contractus, wp:Synodontis_contractus
+- `pleurops-synodontis` (Pleurops Synodontis, *Synodontis pleurops*): sf:synodontis-pleurops, fb:Synodontis-pleurops, wp:Synodontis_pleurops
+- `soloni-synodontis` (Soloni Synodontis, *Synodontis soloni*): fb:Synodontis-soloni, wp:Synodontis_soloni
+- `schall-synodontis` (Wahrindi, *Synodontis schall*): sf:synodontis-schall, fb:Synodontis-schall, wp:Synodontis_schall
+- `membranaceus-synodontis` (Moustache Synodontis, *Synodontis membranaceus*): sf:synodontis-membranaceus, fb:Synodontis-membranaceus, wp:Synodontis_membranaceus
+- `tessmanni-synodontis` (Tessmann's Synodontis, *Synodontis tessmanni*): fb:Synodontis-tessmanni, wp:Synodontis_tessmanni
+- `paynes-catfish` (Payne's Synodontis, *Mochokiella paynei*): fb:Mochokiella-paynei, wp:Mochokiella_paynei
+- `dwarf-synodontis` (Dwarf Synodontis, *Microsynodontis batesii*): sf:microsynodontis-batesii, fb:Microsynodontis-batesii, wp:Microsynodontis_batesii
+- `african-suckermouth-catfish` (African Suckermouth Catfish, *Chiloglanis cameronensis*): fb:Chiloglanis-cameronensis, wp:Chiloglanis_cameronensis
+- `striped-dwarf-catfish` (Striped Dwarf Catfish, *Mystus vittatus*): fb:Mystus-vittatus, wp:Mystus_vittatus
+- `tengara-catfish` (Tengara Catfish, *Mystus tengara*): fb:Mystus-tengara, wp:Mystus_tengara
+- `bleekers-mystus` (Bleeker's Mystus, *Mystus bleekeri*): sf:mystus-bleekeri, fb:Mystus-bleekeri
+- `mysticetus-catfish` (Mysticetus Catfish, *Mystus mysticetus*): sf:mystus-mysticetus, fb:Mystus-mysticetus
+- `long-whiskered-catfish` (Long-Whiskered Catfish, *Mystus gulio*): fb:Mystus-gulio, wp:Mystus_gulio
+- `asian-redtail-catfish` (Asian Redtail Catfish, *Hemibagrus wyckioides*): sf:hemibagrus-wyckioides, fb:Hemibagrus-wyckioides, wp:Hemibagrus_wyckioides
+- `yellow-mystus` (Yellow Mystus, *Hemibagrus nemurus*): sf:hemibagrus-nemurus, fb:Hemibagrus-nemurus, wp:Hemibagrus_nemurus
+- `sun-catfish` (Sun Catfish, *Horabagrus brachysoma*): sf:horabagrus-brachysoma, fb:Horabagrus-brachysoma, wp:Horabagrus_brachysoma
+- `collared-sun-catfish` (Imperial Catfish, *Horabagrus nigricollaris*): sf:horabagrus-nigricollaris, fb:Horabagrus-nigricollaris, wp:Horabagrus_nigricollaris
+- `asian-bumblebee-catfish` (Asian Bumblebee Catfish, *Pseudomystus siamensis*): sf:pseudomystus-siamensis, fb:Pseudomystus-siamensis
+- `stenomus-catfish` (Stenomus Catfish, *Leiocassis stenomus*): fb:Leiocassis-stenomus
+- `yellow-catfish` (Yellow Catfish, *Tachysurus fulvidraco*): fb:Tachysurus-fulvidraco, wp:Tachysurus_fulvidraco
+- `giraffe-catfish` (Giraffe Catfish, *Auchenoglanis occidentalis*): fb:Auchenoglanis-occidentalis, wp:Auchenoglanis_occidentalis
+- `african-bullhead` (African Bullhead, *Lophiobagrus cyclurus*): sf:lophiobagrus-cyclurus, fb:Lophiobagrus-cyclurus, wp:Lophiobagrus_cyclurus
+- `ornate-chrysichthys` (Ornate Chrysichthys, *Chrysichthys ornatus*): fb:Chrysichthys-ornatus
+- `perugia-woodcat` (Perugia Woodcat, *Tatia perugiae*): fb:Tatia-perugiae
+- `tatia-intermedia` (Intermedia Woodcat, *Tatia intermedia*): fb:Tatia-intermedia
+- `aulopygia-woodcat` (Aulopygia Woodcat, *Tatia aulopygia*): fb:Tatia-aulopygia
+- `striped-woodcat` (Striped Woodcat, *Trachelyopterichthys taeniatus*): fb:Trachelyopterichthys-taeniatus, wp:Trachelyopterichthys_taeniatus
+- `zamora-woodcat` (Zamora Woodcat, *Auchenipterichthys coracoideus*): sf:auchenipterichthys-coracoideus, fb:Auchenipterichthys-coracoideus, wp:Auchenipterichthys_coracoideus
+- `thoracatus-woodcat` (Thoracatus Woodcat, *Auchenipterichthys thoracatus*): fb:Auchenipterichthys-thoracatus, wp:Auchenipterichthys_thoracatus
+- `dolphin-catfish` (Dolphin Catfish, *Ageneiosus magoi*): fb:Ageneiosus-magoi, wp:Ageneiosus_magoi
+- `galeatus-woodcat` (Galeatus Woodcat, *Trachelyopterus galeatus*): fb:Trachelyopterus-galeatus
+- `heckels-woodcat` (Heckel's Woodcat, *Centromochlus heckelii*): fb:Centromochlus-heckelii
+- `tympanopleura` (Tympanopleura, *Tympanopleura atronasus*): fb:Tympanopleura-atronasus, wp:Tympanopleura_atronasus
+- `spiny-catfish` (Spiny Catfish, *Acanthodoras cataphractus*): sf:acanthodoras-cataphractus, fb:Acanthodoras-cataphractus, wp:Acanthodoras_cataphractus
+- `spinosissimus-catfish` (Spinosissimus Catfish, *Acanthodoras spinosissimus*): sf:acanthodoras-spinosissimus, fb:Acanthodoras-spinosissimus, wp:Acanthodoras_spinosissimus
+- `amblydoras` (Amblydoras, *Amblydoras affinis*): fb:Amblydoras-affinis, wp:Amblydoras_affinis
+- `nheco-catfish` (Nheco Catfish, *Amblydoras nheco*): fb:Amblydoras-nheco, wp:Amblydoras_nheco
+- `hancocks-doradid` (Hancock's Doradid, *Platydoras hancockii*): fb:Platydoras-hancockii
+- `orinoco-doradid` (Orinoco Raphael, *Orinocodoras eigenmanni*): fb:Orinocodoras-eigenmanni, wp:Orinocodoras_eigenmanni
+- `mother-of-snails` (Mother-Of-Snails Catfish, *Megalodoras uranoscopus*): sf:megalodoras-uranoscopus, fb:Megalodoras-uranoscopus, wp:Megalodoras_uranoscopus
+- `ripsaw-catfish` (Ripsaw Catfish, *Oxydoras niger*): sf:oxydoras-niger, fb:Oxydoras-niger, wp:Oxydoras_niger
+- `granulated-catfish` (Granulated Catfish, *Pterodoras granulosus*): fb:Pterodoras-granulosus, wp:Pterodoras_granulosus
+- `anadoras` (Anadoras, *Anadoras grypus*): fb:Anadoras-grypus, wp:Anadoras_grypus
+- `scorpiodoras` (Scorpiodoras, *Scorpiodoras heckelii*): fb:Scorpiodoras-heckelii, wp:Scorpiodoras_heckelii
+- `hassar-catfish` (Hassar Catfish, *Hassar orestis*): sf:hassar-orestis, fb:Hassar-orestis, wp:Hassar_orestis
+- `blochs-pim` (Bloch's Pimelodus, *Pimelodus blochii*): fb:Pimelodus-blochii, wp:Pimelodus_blochii
+- `ornate-pim` (Ornate Pim, *Pimelodus ornatus*): sf:pimelodus-ornatus, fb:Pimelodus-ornatus, wp:Pimelodus_ornatus
+- `spotted-pim` (Spotted Pimelodus, *Pimelodus maculatus*): sf:pimelodus-maculatus, fb:Pimelodus-maculatus, wp:Pimelodus_maculatus
+- `graceful-pimelodella` (Graceful Pimelodella, *Pimelodella gracilis*): fb:Pimelodella-gracilis
+- `crested-pimelodella` (Crested Pimelodella, *Pimelodella cristata*): fb:Pimelodella-cristata
+- `sailfin-pim` (Sailfin Pim, *Leiarius pictus*): sf:leiarius-pictus, fb:Leiarius-pictus, wp:Leiarius_pictus
+- `marbled-pim` (Marbled Pim, *Leiarius marmoratus*): fb:Leiarius-marmoratus, wp:Leiarius_marmoratus
+- `zebra-shovelnose` (Zebra Shovelnose Catfish, *Brachyplatystoma tigrinum*): sf:brachyplatystoma-tigrinum, fb:Brachyplatystoma-tigrinum, wp:Brachyplatystoma_tigrinum
+- `juruense-catfish` (Juruense Catfish, *Brachyplatystoma juruense*): sf:brachyplatystoma-juruense, fb:Brachyplatystoma-juruense, wp:Brachyplatystoma_juruense
+- `lima-shovelnose` (Lima Shovelnose Catfish, *Sorubim lima*): sf:sorubim-lima, fb:Sorubim-lima, wp:Sorubim_lima
+- `vulture-catfish` (Vulture Catfish, *Calophysus macropterus*): fb:Calophysus-macropterus, wp:Calophysus_macropterus
+- `perrunichthys` (Perruno Catfish, *Perrunichthys perruno*): fb:Perrunichthys-perruno, wp:Perrunichthys_perruno
+- `sturio-catfish` (Sturio Catfish, *Platystomatichthys sturio*): fb:Platystomatichthys-sturio, wp:Platystomatichthys_sturio
+- `bumblebee-toad-catfish` (Bumblebee Toad Catfish, *Pseudopimelodus bufonius*): sf:pseudopimelodus-bufonius, fb:Pseudopimelodus-bufonius
+- `frog-catfish` (Frog Catfish, *Batrochoglanis raninus*): fb:Batrochoglanis-raninus
+- `silver-catfish` (Silver Catfish, *Rhamdia quelen*): fb:Rhamdia-quelen
+- `goeldiella` (Goeldiella, *Goeldiella eques*): fb:Goeldiella-eques, wp:Goeldiella_eques
+- `whiteband-pim` (Whiteband Pim, *Pimelodus albofasciatus*): fb:Pimelodus-albofasciatus
+- `mottled-banjo-catfish` (Mottled Banjo Catfish, *Platystacus cotylephorus*): sf:platystacus-cotylephorus, fb:Platystacus-cotylephorus, wp:Platystacus_cotylephorus
+- `warty-banjo-catfish` (Warty Banjo Catfish, *Bunocephalus verrucosus*): fb:Bunocephalus-verrucosus
+- `giant-glass-catfish` (Giant Glass Catfish, *Kryptopterus bicirrhis*): sf:kryptopterus-bicirrhis, fb:Kryptopterus-bicirrhis, wp:Kryptopterus_bicirrhis
+- `minor-glass-catfish` (Lesser Glass Catfish, *Kryptopterus minor*): fb:Kryptopterus-minor, wp:Kryptopterus_minor
+- `african-glass-catfish` (African Glass Catfish, *Pareutropius debauwi*): fb:Pareutropius-debauwi, wp:Pareutropius_debauwi
+- `buffes-glass-catfish` (Buffe's Glass Catfish, *Pareutropius buffei*): sf:pareutropius-buffei, fb:Pareutropius-buffei, wp:Pareutropius_buffei
+- `butter-catfish` (Butter Catfish, *Ompok bimaculatus*): sf:ompok-bimaculatus, fb:Ompok-bimaculatus, wp:Ompok_bimaculatus
+- `bleekers-sheatfish` (Bleeker's Sheatfish, *Phalacronotus bleekeri*): sf:phalacronotus-bleekeri, fb:Phalacronotus-bleekeri, wp:Phalacronotus_bleekeri
+- `moth-catfish` (Moth Catfish, *Hara hara*): fb:Hara-hara, wp:Hara_hara
+- `sicula-catfish` (Sicula Catfish, *Erethistoides sicula*): fb:Erethistoides-sicula, wp:Erethistoides_sicula
+- `bumblebee-stream-catfish` (Akysis Vespa, *Akysis vespa*): sf:akysis-vespa, fb:Akysis-vespa, wp:Akysis_vespa
+- `prashadi-catfish` (Prashad's Catfish, *Akysis prashadi*): sf:akysis-prashadi, fb:Akysis-prashadi
+- `glyptothorax` (Glyptothorax, *Glyptothorax trilineatus*): fb:Glyptothorax-trilineatus
+- `cascarudo` (Cascarudo, *Callichthys callichthys*): fb:Callichthys-callichthys, wp:Callichthys_callichthys
+- `pectorale-catfish` (Dwarf Hoplo, *Lepthoplosternum pectorale*): fb:Lepthoplosternum-pectorale, wp:Lepthoplosternum_pectorale
+- `atipa-hoplo` (Atipa Hoplo, *Hoplosternum littorale*): fb:Hoplosternum-littorale, wp:Hoplosternum_littorale
+- `walking-catfish` (Walking Catfish, *Clarias batrachus*): sf:clarias-batrachus, fb:Clarias-batrachus, wp:Clarias_batrachus
+- `stinging-catfish` (Stinging Catfish, *Heteropneustes fossilis*): sf:heteropneustes-fossilis, fb:Heteropneustes-fossilis, wp:Heteropneustes_fossilis
+- `striped-eel-catfish` (Striped Eel Catfish, *Plotosus lineatus*): fb:Plotosus-lineatus, wp:Plotosus_lineatus
+- `brown-bullhead` (Brown Bullhead, *Ameiurus nebulosus*): fb:Ameiurus-nebulosus, wp:Ameiurus_nebulosus
+- `stonecat` (Stonecat, *Noturus flavus*): fb:Noturus-flavus, wp:Noturus_flavus
+- `black-bullhead` (Black Bullhead, *Ameiurus melas*): fb:Ameiurus-melas, wp:Ameiurus_melas
+- `whale-catfish` (Whale Catfish, *Cetopsis coecutiens*): sf:cetopsis-coecutiens, fb:Cetopsis-coecutiens, wp:Cetopsis_coecutiens
+- `marbled-whale-catfish` (Marbled Whale Catfish, *Helogenes marmoratus*): fb:Helogenes-marmoratus, wp:Helogenes_marmoratus
+- `pencil-catfish` (Pencil Catfish, *Trichomycterus areolatus*): fb:Trichomycterus-areolatus, wp:Trichomycterus_areolatus
+- `schilbe-catfish` (Silver Butter Catfish, *Schilbe intermedius*): fb:Schilbe-intermedius, wp:Schilbe_intermedius
+- `zoanthids` (Zoanthids, *Zoanthus spp.*): wp:Zoanthus, la:colony-polyp-zoanthus-corals
+- `palythoa` (Palythoa, *Palythoa spp.*): wp:Palythoa
+- `discosoma-mushroom` (Mushroom Coral, *Discosoma spp.*): wp:Discosoma, la:lavender-mushroom-coral
+- `rhodactis-mushroom` (Rhodactis Mushroom, *Rhodactis spp.*): wp:Rhodactis, la:hairy-mushroom-coral
+- `ricordea-florida` (Ricordea Florida, *Ricordea florida*): wp:Ricordea_florida
+- `ricordea-yuma` (Ricordea Yuma, *Ricordea yuma*): wp:Ricordea_yuma
+- `giant-cup-mushroom` (Elephant Ear Mushroom, *Amplexidiscus fenestrafer*): wp:Amplexidiscus_fenestrafer, la:giant-cup-mushroom
+- `hammer-coral` (Hammer Coral, *Fimbriaphyllia ancora*): wp:Fimbriaphyllia_ancora, la:hammer-coral-1
+- `torch-coral` (Torch Coral, *Euphyllia glabrescens*): wp:Euphyllia_glabrescens, la:torch-coral
+- `frogspawn-coral` (Frogspawn Coral, *Fimbriaphyllia divisa*): wp:Fimbriaphyllia_divisa, la:frogspawn-coral
+- `duncan-coral` (Duncan Coral, *Duncanopsammia axifuga*): wp:Duncanopsammia_axifuga, la:duncanopsammia-coral
+- `acan-coral` (Acan Coral, *Micromussa lordhowensis*): wp:Micromussa_lordhowensis, la:acan-brain-coral-4-5-wysiwyg
+- `chalice-coral` (Chalice Coral, *Echinophyllia spp.*): wp:Echinophyllia, la:chalice-coral
+- `montipora` (Montipora, *Montipora spp.*): wp:Montipora, la:montipora-coral-red-orange-2-5-wysiwyg
+- `acropora` (Acropora, *Acropora spp.*): wp:Acropora, la:assorted-acropora-coral
+- `pocillopora` (Pocillopora, *Pocillopora damicornis*): wp:Pocillopora_damicornis, la:green-cauliflower-pocillopora-coral
+- `birdsnest-coral` (Birdsnest Coral, *Seriatopora hystrix*): wp:Seriatopora_hystrix, la:birdsnest-coral
+- `stylophora` (Stylophora, *Stylophora pistillata*): wp:Stylophora_pistillata, la:stylophora-coral-frag
+- `toadstool-leather` (Toadstool Leather Coral, *Sarcophyton spp.*): wp:Sarcophyton, la:green-polyp-toadstool-mushroom-leather-coral
+- `finger-leather` (Finger Leather Coral, *Sinularia spp.*): wp:Sinularia, la:sinularia-finger-leather-coral
+- `cabbage-leather` (Cabbage Leather Coral, *Sinularia dura*): la:green-cabbage-leather-coral
+- `green-star-polyps` (Green Star Polyps, *Pachyclavularia violacea*): wp:Briareum_violaceum, la:metallic-green-starburst-polyp
+- `pulsing-xenia` (Pulsing Xenia, *Xenia spp.*): wp:Xenia_(coral)
+- `waving-hand-coral` (Waving Hand Coral, *Anthelia spp.*): wp:Anthelia_(coral), la:waving-hand-thick-stem
+- `kenya-tree-coral` (Kenya Tree Coral, *Capnella spp.*): la:kenya-tree-coral
+- `clove-polyps` (Clove Polyps, *Clavularia spp.*): wp:Clavularia, la:jasmine-polyp-rock
+- `briareum` (Briareum, *Briareum asbestinum*): wp:Briareum_asbestinum, la:sea-stalk-briareum-waiting-on-photo
+- `open-brain-coral` (Open Brain Coral, *Trachyphyllia geoffroyi*): wp:Trachyphyllia_geoffroyi, la:brain-coral-trachyphyllia
+- `lobophyllia` (Lobophyllia, *Lobophyllia spp.*): wp:Lobophyllia, la:brain-coral-lobophyllia
+- `favia-brain-coral` (Favia Brain Coral, *Dipsastraea spp.*): wp:Dipsastraea, la:favites-brain-coral-3-5-wysiwyg
+- `goniopora` (Goniopora, *Goniopora spp.*): wp:Goniopora, la:flower-pot-coral-long-polyp
+- `candy-cane-coral` (Candy Cane Coral, *Caulastraea furcata*): wp:Caulastraea_furcata, la:candy-cane-coral-frag
+- `long-tentacle-plate-coral` (Long Tentacle Plate Coral, *Heliofungia actiniformis*): wp:Heliofungia_actiniformis, la:plate-coral-long-tentacle
+- `doughnut-coral` (Doughnut Coral, *Cynarina lacrymalis*): wp:Cynarina, la:red-cynarina-button-coral
+- `scolymia` (Scolymia, *Homophyllia australis*): la:australian-scolymia-coral-frag
+- `elegance-coral` (Elegance Coral, *Catalaphyllia jardinei*): wp:Catalaphyllia, la:elegance-coral
+- `bubble-coral` (Bubble Coral, *Plerogyra sinuosa*): wp:Plerogyra_sinuosa, la:bubble-coral-green
+- `pipe-organ-coral` (Pipe Organ Coral, *Tubipora musica*): wp:Tubipora_musica, la:pipe-organ-coral
+- `blastomussa` (Blastomussa, *Blastomussa wellsi*): wp:Blastomussa
+- `galaxea` (Galaxea, *Galaxea fascicularis*): wp:Galaxea_fascicularis
+- `sun-coral` (Sun Coral, *Tubastraea spp.*): wp:Tubastraea
+- `ritteri-anemone` (Ritteri Anemone, *Heteractis magnifica*): wp:Heteractis_magnifica
+- `sebae-anemone` (Sebae Anemone, *Heteractis crispa*): wp:Heteractis_crispa, la:sebae-anemone
+- `long-tentacle-anemone` (Long Tentacle Anemone, *Macrodactyla doreensis*): wp:Macrodactyla_doreensis, la:long-tentacle-anemone
+- `carpet-anemone` (Haddon's Carpet Anemone, *Stichodactyla haddoni*): wp:Stichodactyla_haddoni
+- `mini-carpet-anemone` (Mini Carpet Anemone, *Stichodactyla tapetum*): wp:Stichodactyla_tapetum, la:mini-carpet-anemone
+- `rock-flower-anemone` (Rock Flower Anemone, *Phymanthus crucifer*): wp:Phymanthus_crucifer
+- `electric-blue-hermit-crab` (Electric Blue Hermit Crab, *Calcinus elegans*): wp:Calcinus_elegans, la:electric-blue-hermit-crab
+- `halloween-hermit-crab` (Halloween Hermit Crab, *Ciliopagurus strigatus*): wp:Ciliopagurus_strigatus, la:halloween-hermit-crab
+- `margarita-snail` (Margarita Snail, *Margarites pupillus*): wp:Margarites_pupillus, la:margarita-snail
+- `reef-nerite-snail` (Reef Nerite Snail, *Nerita spp.*): wp:Nerita, la:nerite-snail
+- `bumblebee-snail` (Bumblebee Snail, *Engina mendicaria*): wp:Engina_mendicaria, la:bumble-bee-snail
+- `stomatella-snail` (Stomatella Snail, *Stomatella varia*): wp:Stomatella
+- `pederson-cleaner-shrimp` (Pederson Cleaner Shrimp, *Ancylomenes pedersoni*): wp:Ancylomenes_pedersoni, la:pederson-cleaner-shrimp
+- `anemone-shrimp` (Anemone Shrimp, *Ancylomenes holthuisi*): wp:Ancylomenes_holthuisi
+
+### Not Added
+
+- Undescribed L-numbers with no page at an allowed source: L097, L173, L211, L213, L250, L262, L270, L306, L340, L345, L397, L401, L411.
+- Already in the guide under another entry: *Hypancistrus contradens* (Snowball Pleco), *Hypostomus plecostomus* (Common Pleco),
+  *Dianema urostriatum* (Porthole Catfish).
+- Fish that outgrow any home aquarium: *Wallago attu*, *Silurus glanis*, *Pangasius sanitwongsei*, *Sperata seenghala*; and the candiru.
+- L-number synonyms no source page names (left out, not guessed): L030, L031, L075, L082, L124, L147b, L160, L172, L176, L199, L204, L206, L235, L240, L257, L271, L301, L349, L351, L445.
+
+### Still Approximate (107)
+
+`albater-aspidoras`, `angelicus-pleco`, `araguaia-cory`, `aulopygia-woodcat`, `l142-pleco`, `blood-parrot-cichlid`, `blue-eye-cichlid`, `candy-cane-tetra`, `coppename-cory`, `crested-pimelodella`, `crimmeni-cory`, `flowerhorn-cichlid`, `frog-catfish`, `galeatus-woodcat`, `glyptothorax`, `gold-laser-cory`, `graceful-pimelodella`, `guianensis-cory`, `hancocks-doradid`, `heckels-woodcat`, `tatia-intermedia`, `king-tiger-pleco`, `l038-pleco`, `l076-pleco`, `l135-pleco`, `l136-pleco`, `l147-pleco`, `l236-pleco`, `lacerdai-cory`, `ornate-chrysichthys`, `perugia-woodcat`, `poecilus-aspidoras`, `pulcher-cory`, `sanchesi-cory`, `saulosi-cichlid`, `scarlet-pleco`, `silver-catfish`, `stenomus-catfish`, `taiwan-reef-cichlid`, `tiger-panaqolus`, `l273-pleco`, `tukano-cory`, `umbee-cichlid`, `warty-banjo-catfish`, `weitzmani-cory`, `whiteband-pim`, `african-clawed-frog`, `japanese-fire-belly-newt`, `rubber-eel`, `spanish-ribbed-newt`, `babaulti-shrimp`, `chopstick-snail`, `japanese-trapdoor-snail`, `limpet-nerite-snail`, `piano-snail`, `quilted-melania`, `apricot-crayfish`, `least-dwarf-crayfish`, `marbled-crayfish`, `red-swamp-crayfish`, `texas-dwarf-crayfish`, `thunderbolt-crayfish`, `yabby`, `matano-crab`, `fairy-wrasse`, `ruby-red-dragonet`, `springers-dottyback`, `anemone-shrimp`, `camel-shrimp`, `coral-banded-shrimp`, `peppermint-shrimp`, `pistol-shrimp`, `skunk-cleaner-shrimp`, `astraea-snail`, `cerith-snail`, `nassarius-snail`, `stomatella-snail`, `trochus-snail`, `turbo-snail`, `arrow-crab`, `blue-leg-hermit-crab`, `porcelain-crab`, `sally-lightfoot-crab`, `scarlet-hermit-crab`, `chocolate-chip-starfish`, `feather-duster-worm`, `carpet-anemone`, `long-spined-urchin`, `maxima-clam`, `peacock-mantis-shrimp`, `pincushion-urchin`, `ritteri-anemone`, `rock-flower-anemone`, `sea-hare`, `serpent-star`, `tiger-tail-cucumber`, `tuxedo-urchin`, `blastomussa`, `cabbage-leather`, `galaxea`, `kenya-tree-coral`, `palythoa`, `pulsing-xenia`, `ricordea-florida`, `ricordea-yuma`, `scolymia`, `sun-coral`

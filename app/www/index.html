@@ -576,7 +576,8 @@
 <div id="toast" class="toast k-toast hidden" role="status" aria-live="polite"><span id="toasttext"></span><button id="toastact" class="hidden"></button><button id="toastact2" class="hidden"></button></div>
 <!-- card/ is copied from ../../cards by `npm run card` (and in the APK build); it's the same code the HA dashboard runs -->
 <script>window.ARC_DEVICE_DATES = true; // dates follow this phone's clock, like app/www/fishlogic.js
-window.SIPHON_FEEDBACK_EMAIL = "siphon.app.help@gmail.com"; // Send Feedback on the Phone Data page</script>
+window.SIPHON_FEEDBACK_EMAIL = "siphon.app.help@gmail.com"; // Send Feedback on the Phone Data page
+window.SPECIES_DATA_SRC = "species-data.js"; // the species guide data: fetched on first use, not at start (SpeciesData.need, species.js)</script>
 <script src="photokeeper.js"></script>
 <script src="ios.js"></script>
 <script src="card/appkit.js"></script>
@@ -589,7 +590,6 @@ window.SIPHON_FEEDBACK_EMAIL = "siphon.app.help@gmail.com"; // Send Feedback on 
 <script src="card/animal-room-cards.js"></script>
 <script src="store.js"></script>
 <script src="fishlogic.js"></script>
-<script src="species-data.js"></script>
 <script src="species.js"></script>
 <script src="plant-data.js"></script>
 <script src="plants.js"></script>
