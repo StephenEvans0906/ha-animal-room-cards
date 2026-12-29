@@ -162,8 +162,8 @@ const WALL = `
 .lts { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); grid-auto-rows:minmax(104px,1fr); gap:12px; }
 .lt { display:flex; flex-direction:column; justify-content:space-between; gap:8px; padding:18px; border-radius:20px; background:var(--surface); font-size:19px; font-weight:700; line-height:1.2; cursor:pointer; transition:background .25s,color .25s,opacity .12s; } .lt ha-icon { --mdc-icon-size:32px; color:var(--muted); } .lt small { display:block; margin-top:4px; font-size:16px; font-weight:600; color:var(--muted); }
 .lt.lit { background:linear-gradient(160deg,var(--c),color-mix(in srgb,var(--c) 78%,#7a4a1c)); color:var(--ci); } .lt.lit :is(ha-icon,small) { color:inherit; } .lt.gone { color:var(--muted); } .lt.gone ha-icon { color:var(--warn); }
-.hm { position:relative; min-width:0; min-height:0; flex:1; container-type:size; display:grid; place-items:center; overflow:hidden; } .hm .fit { position:relative; aspect-ratio:var(--ar); width:min(100cqw,100cqh*var(--ar)); } .hm :is(canvas,svg) { position:absolute; inset:0; width:100%; height:100%; } .hm canvas { border-radius:20px; pointer-events:none; } .hm canvas + canvas { transition:opacity .45s; }
-.hm .bot { fill:var(--good); stroke:var(--bg); stroke-width:4; pointer-events:none; } .hm .rp { fill:transparent; stroke:none; cursor:pointer; } .hm .rp:active { fill:#ffffff1f; } .hm .rp.on { fill:color-mix(in srgb,var(--acc) 42%,transparent); stroke:var(--acc); stroke-width:5; } .hm .rp:focus-visible { outline:none; stroke:var(--acc); stroke-width:5; }
+.hm, .hm * { -webkit-tap-highlight-color:transparent; } .hm { position:relative; min-width:0; min-height:0; flex:1; container-type:size; display:grid; place-items:center; overflow:hidden; } .hm .fit { position:relative; aspect-ratio:var(--ar); width:min(100cqw,100cqh*var(--ar)); } .hm :is(canvas,svg) { position:absolute; inset:0; width:100%; height:100%; } .hm canvas { border-radius:20px; pointer-events:none; }
+.hm .bot { fill:var(--good); stroke:var(--bg); stroke-width:4; pointer-events:none; } .hm .rp { fill:transparent; stroke:none; cursor:pointer; } .hm .rp.on { fill:color-mix(in srgb,var(--acc) 42%,transparent); stroke:var(--acc); stroke-width:5; } .hm .rp:focus-visible { outline:none; stroke:var(--acc); stroke-width:5; }
 .hm text { font:700 25px var(--font,sans-serif); letter-spacing:.09em; fill:#f6ecdc; opacity:.78; text-anchor:middle; pointer-events:none; paint-order:stroke; stroke:#0b0908cc; stroke-width:7px; stroke-linejoin:round; } .hm text.up { opacity:1; } .hm text.sm { font-size:22px; letter-spacing:0; } .hm text.bad { fill:var(--warn); }
 .box .wait { display:grid; place-items:center; color:var(--muted); font-size:18px; font-weight:600; }
 .hm .ex { position:absolute; top:0; right:0; display:flex; gap:10px; } .hm .ex div { min-height:48px; display:flex; align-items:center; gap:8px; padding:0 16px; border-radius:16px; background:var(--surface); font-size:16px; font-weight:700; cursor:pointer; } .hm .ex .lit { background:var(--on); color:#2b1c05; } .hm .ex ha-icon { --mdc-icon-size:22px; }
@@ -655,7 +655,7 @@ const define = (Base) => {
     return out;
   };
   class HouseMap {
-    constructor(c, hass, done) { this.c = c; this.hass = hass; this.done = done; this.els = [0, 1].map(() => Object.assign(document.createElement("canvas"), { width: c.size[0], height: c.size[1] })); this.els[1].style.opacity = 0; }
+    constructor(c, hass, done) { this.c = c; this.hass = hass; this.done = done; this.els = [Object.assign(document.createElement("canvas"), { width: c.size[0], height: c.size[1] })]; }
     load() {
       if (this.ready || this.busy || Date.now() < (this.again || 0)) return;
       this.busy = true;
@@ -690,13 +690,26 @@ const define = (Base) => {
       clearTimeout(this.wait);
       this.wait = setTimeout(() => { this.wait = null; this.draw(...this.job); }, Math.max(0, Math.min(140, this.since + 500 - t)));
     }
+    // One picture, and only the part that changed is drawn again: nothing outside it is touched. (Two stacked pictures fading into each other made every room flash on an iPad.)
     draw(want, away, lit, first) {
-      const [now, was] = this.els, [w, h] = this.c.size, x = now.getContext("2d");
-      if (!first) { const seen = Number(getComputedStyle(was).opacity) || 0, y = was.getContext("2d"); was.style.transition = "none"; y.globalAlpha = 1 - seen; y.drawImage(now, 0, 0); y.globalAlpha = 1; was.style.opacity = 1; /* starts from exactly what is on screen, even in the middle of a fade */ void was.offsetWidth; was.style.transition = ""; }
-      x.putImageData(new ImageData(mixMap(this.main, want, [0, 0, w, h], lit), w, h), 0, 0);
-      const q = this.c.awayAt;
-      if (away && q && this.away.length) x.putImageData(new ImageData(mixMap(this.away, want, q, lit), q[2], q[3]), q[0], q[1]);
-      was.style.opacity = 0;
+      const [w, h] = this.c.size, next = mixMap(this.main, want, [0, 0, w, h], lit), q = this.c.awayAt;
+      if (away && q && this.away.length) { const part = mixMap(this.away, want, q, lit), n = q[2] * 4; for (let y = 0; y < q[3]; y++) next.set(part.subarray(y * n, (y + 1) * n), ((q[1] + y) * w + q[0]) * 4); }
+      cancelAnimationFrame(this.frame);
+      if (first || !this.seen) { this.seen = next; return void this.els[0].getContext("2d").putImageData(new ImageData(next, w, h), 0, 0); }
+      const seen = this.seen; let x0 = w, y0 = h, x1 = -1, y1 = -1;
+      for (let y = 0, i = 0; y < h; y++) for (let x = 0; x < w; x++, i += 4) if (Math.abs(next[i] - seen[i]) > 2 || Math.abs(next[i + 1] - seen[i + 1]) > 2 || Math.abs(next[i + 2] - seen[i + 2]) > 2) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; y1 = y; }
+      if (x1 < 0) return;
+      const bw = x1 - x0 + 1, bh = y1 - y0 + 1, part = new ImageData(bw, bh), d = part.data, cut = (a) => { const o = new Uint8ClampedArray(d.length); for (let y = 0; y < bh; y++) { const i = ((y0 + y) * w + x0) * 4; o.set(a.subarray(i, i + bw * 4), y * bw * 4); } return o; }, from = cut(seen), to = cut(next), [D, A, B] = [d, from, to].map((v) => new Uint32Array(v.buffer));
+      let start = null;
+      const step = (t) => {
+        if (start === null) start = t;
+        const k = Math.min(1, (t - start) / 400);
+        if (k < 1) { const m = Math.round(k * 256), r = 256 - m; for (let i = 0; i < D.length; i++) { const f = A[i], g = B[i]; D[i] = f === g ? f : ((((f & 0xff00ff) * r + (g & 0xff00ff) * m) >>> 8) & 0xff00ff) | ((((f >>> 8) & 0xff00ff) * r + ((g >>> 8) & 0xff00ff) * m) & 0xff00ff00); } } else d.set(to); // two colors at a time: quick enough for an old tablet
+        for (let y = 0; y < bh; y++) seen.set(d.subarray(y * bw * 4, (y + 1) * bw * 4), ((y0 + y) * w + x0) * 4); // always what is on screen, so a tap in the middle of a fade goes on from there
+        this.els[0].getContext("2d").putImageData(part, x0, y0);
+        if (k < 1) this.frame = requestAnimationFrame(step);
+      };
+      this.frame = requestAnimationFrame(step);
     }
   }
   // A page for a tablet on the wall: everything fits one screen. On the left a large spot with buttons above it that change what it holds
