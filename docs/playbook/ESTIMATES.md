@@ -77,3 +77,4 @@ Times are UTC in this log (Stephen is Arizona time = UTC-7; quote him local time
 | 2026-12-29 1:43 PM AZ | Reptiles dashboard switch-over (one-animal links, Ask box, Pulled and shop-run banner, Home Assistant feeding schedule, real-data test) plus Corkbark freezer: old-stock flag and shop vs mail-order buying | 2.5-4 h, done 4:15-5:45 PM | |
 | 2026-12-29 1:55 PM AZ | Siphon: Add Your Own Species (used by the Tank Planner) + Suggest It To Us email (Vi's idea) | 2-3 h, done 5:00-6:00 PM | |
 | 2026-12-29 1:55 PM AZ | Add A Job: custom repeating or one-time jobs in all three apps (Vi's idea) | 3-5 h, done 6:00-8:00 PM | |
+| 2026-12-29 2:37 PM AZ | Cut-off text sweep: every screen, all three apps and dashboards, worst-case data at 320-800 wide and largest text; fixes plus a permanent test | 2-4 h, done 4:45-6:45 PM | |
