@@ -25,11 +25,14 @@ const assert = require("assert"), fs = require("fs"), path = require("path"), { 
   await put({ "binary_sensor.yard": { state: "on", last_changed: t0() } }); assert.strictEqual($$(".cam.on").length, 1); assert.match($(".cam.on").getAttribute("aria-label"), /Yard Camera, Someone There/);
   await put({ "binary_sensor.yard": { state: "off", last_changed: t0() } }); assert.ok($(".cam.on")); skew += 61000; await put({ "light.den": { state: "on" } }); assert.ok(!$(".cam.on"), "a minute later it is dark again");
   // twelve quick taps: one window, one request, and no light is touched
-  for (let i = 0; i < 12; i++) click($(".cam .disc")); await tick();
+  for (let i = 0; i < 12; i++) click($(".cam .shell")); await tick();
   assert.strictEqual($$(".live").length, 1); assert.deepStrictEqual(calls, [["script", "look", "camera.gate", "open"]]); assert.match(say(), /^Waking Up The Camera · Last Picture · /); assert.match($(".live img").src, /snap-gate$/, "the newer picture first"); assert.strictEqual($(".stage, .spot").inert, true);
   await put({ "timer.gate": { state: "active" } }); assert.strictEqual(films.length, 0);
   await put({ "camera.gate": { state: "streaming" } }); await tick(); assert.strictEqual(films.length, 1); assert.strictEqual(films[0].cfg.entity, "camera.gate"); assert.strictEqual(films[0].cfg.camera_view, "live"); assert.match(say(), /^Live/); assert.ok($(".again").hidden);
   await put({ "light.den": { state: "off" } }); assert.strictEqual(films.length, 1, "the video is not started again by other changes"); assert.ok(films[0].isConnected); assert.strictEqual(films[0].hass, c._hass);
+  // it drops while its time still runs: it is being started again, not paused
+  await put({ "camera.gate": { state: "idle" } }); assert.match(say(), /^Waking Up/); assert.ok($(".again").hidden); await put({ "camera.gate": { state: "streaming" } }); assert.match(say(), /^Live/); films.shift();
+  assert.match($(".cam .body").getAttribute("transform"), /^rotate\(\d+\)$/); assert.strictEqual($$("#camShell").length, 1, "one set of paints");
   // its time is up
   await put({ "timer.gate": { state: "idle" } }); assert.match(say(), /Paused/); assert.ok(!$(".film-card")); assert.strictEqual($(".again").textContent, "Keep Watching"); assert.ok(!$(".again").hidden);
   click($(".again")); await tick(); assert.match(say(), /^Getting Ready · Up To 2 Minutes/, "still ending the last time"); assert.strictEqual(calls.length, 2);
