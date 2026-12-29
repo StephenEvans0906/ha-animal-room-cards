@@ -838,7 +838,8 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
     const kitStrip = () => {
       const d = card._appToday ? card._appToday() : { due: [] }, late = d.due.filter((r) => r.late > 0).length, dueN = d.due.length - late;
       const fishN = live.reduce((n, t) => n + (t.livestock || []).reduce((m, x) => m + (x && +x.count > 0 ? +x.count : 0), 0), 0);
-      return `<div class="kmain">${K.stats([[live.length, live.length === 1 ? "Tank" : "Tanks"], [dueN, "Due Today", dueN ? "warn" : ""], [late, "Overdue", late ? "late" : ""], [fishN || "—", "Livestock"]])}</div>`;
+      // (the strip is a button to Today, as Corkbark's and Leaflitter's are: the due work is what you tap it for)
+      return `<div class="kmain">${K.stats([[live.length, live.length === 1 ? "Tank" : "Tanks"], [dueN, "Due Today", dueN ? "warn" : ""], [late, "Overdue", late ? "late" : ""], [fishN || "—", "Livestock"]], `data-gotoday aria-label="Today: ${dueN + late} Due${late ? `, ${late} Overdue` : ""}"`)}</div>`;
     };
     const kitList = () => {
       const all = withPh.concat(noPh);
@@ -987,6 +988,12 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
   // ---- app-only card behaviour (kept out of the dashboard bundle): sort, several tanks, Today's groups, chip rows ----
   function sortBind(card) {
     const r = card.shadowRoot, s = card._state, APP = window.ARC.APP;
+    // the stat strip: Today, through the bottom bar's own Today button (the phone app's, or the dashboard's), so the bar
+    // shows where you are
+    r.querySelectorAll("[data-gotoday]").forEach((el) => el.addEventListener("click", () => {
+      const b = r.getElementById("alk_today") || (W.document && (W.document.getElementById("nav_today") || W.document.getElementById("alk_today")));
+      if (b) b.click(); else if (card.appTab) card.appTab("today");
+    }));
     r.getElementById("sortopen")?.addEventListener("click", () => { s.appMenu = null; s.sortSheet = true; card._render(); card._appFocus = "#sortsheett"; card._appDoFocus(); });
     if (!s.sortSheet) return;
     const close = () => { s.sortSheet = false; card._render(); card._appFocus = "#appmenu"; card._appDoFocus(); };
