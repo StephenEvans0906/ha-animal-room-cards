@@ -35,7 +35,7 @@
   function startBilling() {
     const NP = W.Capacitor && W.Capacitor.Plugins && W.Capacitor.Plugins.NativePurchases;
     if (!storeBuild() || betaBuild() || billing || !W.ReptileBilling) return;
-    billing = W.ReptileBilling.create({ plugin: NP || null, storage: W.localStorage, ios: build.store === "ios", name: CFG.proName, freeName: `${CFG.appName} Free`, products: CFG.products, toast: (m) => toast(m), onChange: () => { render(); if (ui.sheet && ui.sheet.kind === "pro") openSheet("pro", { why: ui.sheet.why }); } });
+    billing = W.ReptileBilling.create({ plugin: NP || null, storage: W.localStorage, ios: build.store === "ios", name: CFG.proName, freeName: `${CFG.appName} Free`, products: CFG.products, toast: (m) => toast(m), onChange: () => { render(); if (ui.sheet && ui.sheet.kind === "pro") openSheet("pro", { why: ui.sheet.why }); if (CB) CB.start().catch(() => {}); } });
     billing.start().catch(() => {});
   }
   let AU = null, AUL = null; // store updates and What's New (appupdate.js, copied in by scripts/configure.js; tests 3130-3149)
@@ -268,6 +268,7 @@
       await db.save();
       refresh(); render(); pushWidget(); scheduleReminders();
       /*@test*/if (LINK) LINK.changed();/*@end-test*/
+      if (CB) CB.changed();
       if (opts.close !== false) closeSheet();
       const after = db.snapshot();
       toast(`${opts.icon || "✅"} ${r.msg}`, opts.noUndo ? null : async () => {
@@ -956,6 +957,50 @@
       toast(how === "shared" ? "✅ Automatic Backup Ready: Pick Where To Keep It" : `✅ Saved ${name}`);
     } catch (e) { toast(e && /cancel/i.test(String(e.message)) ? "Automatic Backup Not Shared" : "⚠️ Couldn't Share The Automatic Backup"); }
   }
+  // ---- Cloud Backup (Corkbark Pro; Android): Siphon's, ported. Every night and after changes, a copy of the animals,
+  // log, freezer, settings and photos goes to one backup file on Google Drive or to a folder Android's picker offers.
+  // The rules are Siphon's drivebackup.js (SiphonFolderBackup.forApp), the card is apps/shared/cloudui.js, the copying is
+  // the RoomBackup plugin (Siphon's Java, made by apps/shared/android/roombackup.js). Restoring is free: the chosen copy
+  // opens Restore This Backup? (the copy from before it and Undo Restore come with it). No plugin (iPhone): no card. ----
+  function cloudSetup() {
+    const C = W.Capacitor, RB = C && C.Plugins && C.Plugins.RoomBackup;
+    if (CB || !RB || !W.SiphonFolderBackup || !W.CloudBackupUI || !db) return CB;
+    const realIds = () => new Set(abRealLists().animals.map((it) => M.P(it.description).id).filter(Boolean));
+    const kit = W.SiphonFolderBackup.forApp({
+      prefix: "corkbark", app: CFG.appName, pro: CFG.proName, format: S.FORMAT, version: 1, main: ["animal", "animals"], where: "More → Backup & Restore",
+      data: {
+        lists: () => abRealLists(),
+        count: (l) => ({ main: l.animals.length, log: l.log.length, other: l.freezer.length + l.supplies.length }),
+        hashParts: (l) => S.LISTS.map((k) => l[k]),
+        empty: () => Object.fromEntries(S.LISTS.map((k) => [k, []])),
+        parsed: (p) => ({ main: p.counts.animals, log: p.counts.log, other: p.counts.freezer, photos: p.counts.photos, exported: null }),
+        // photos: every animal's timeline, as Save Backup File writes them (photos: each cover; photoTimeline: all)
+        photoDoc: (list) => { const photoTimeline = {}, cover = {}; for (const x of list) (photoTimeline[x.key] = photoTimeline[x.key] || []).push({ at: x.at, cap: x.cap || "", cover: !!x.cover, data: x.data }); for (const [id, t] of Object.entries(photoTimeline)) cover[id] = (t.find((e) => e.cover) || t[0]).data; return { photos: cover, photoTimeline }; },
+        addPhotos: (parsed, pp) => { if (!(pp && pp.ok)) return false; parsed.timeline = { ...(pp.timeline || {}), ...(parsed.timeline || {}) }; parsed.photos = { ...(pp.photos || {}), ...(parsed.photos || {}) }; parsed.counts.photos = (parsed.counts.photos || 0) + ((pp.counts && pp.counts.photos) || 0); return true; },
+        plans: false,
+      },
+    });
+    const photoSrc = {
+      available: () => true,
+      count: async () => { let n = 0; for (const id of realIds()) n += (await db.photoList(id)).length; return n; },
+      all: async () => { const out = []; for (const id of realIds()) for (const e of await db.timelineData(id)) out.push({ key: id, at: e.at, cap: e.cap, cover: e.cover, data: e.data }); return out; },
+      out: (x) => x,
+    };
+    CB = W.CloudBackupUI.create({
+      plugin: RB, kit, app: CFG.appName, pro: CFG.proName, words: { main: ["Animal", "Animals"], mainLower: "animals" },
+      cls: { pri: "k-btn pri btn acc wide", sec: "k-btn sec btn wide", row: "cbk-row" },
+      folderDeps: { extra: () => ({ settings: db.settings }), photos: () => photoSrc, isPro: () => Gate.isPro(), note: (m) => { if (/^Error: /.test(m)) abNote(m.replace(/^Error: /, "")); } },
+      parse: (t) => S.readBackup(t),
+      isEmpty: (p) => !(p.counts.animals + p.counts.log),
+      openRestore: (info, label) => openSheet("restore", { info, cloud: label }),
+      openPro: () => openSheet("pro", { why: "cloud" }),
+      toast: (m) => toast(m),
+      redraw: () => { if (ui.more === "backup" && !ui.animal && !ui.sheet) render(); },
+    });
+    CB.cardHtml = () => CB.html();
+    return CB;
+  }
+  W.__cloud = () => CB; // (tests)
   function backupScreen() {
     return appbar("Backup & Restore", "", true) + `<main><div class="card"><div class="sect" role="heading" aria-level="2" style="margin-top:0">Save A Backup</div><p class="muted small">One file with every animal, log entry, freezer count and photo. Keep it somewhere safe, such as ${iosApp() ? "iCloud Drive" : "Google Drive"} or email.</p>${photoSizeLine()}<button type="button" class="k-btn pri btn acc wide" data-act="export">⬇️ Save Backup File</button></div>${autoCard()}${CB ? CB.cardHtml() : ""}<div class="card"><div class="sect" role="heading" aria-level="2" style="margin-top:0">Spreadsheets</div><p class="muted small">CSV files that open in ${iosApp() ? "Numbers or Excel" : "Google Sheets, Excel or Numbers"}. For reading only: restore needs the backup file.</p><div class="chips"><button type="button" class="qb" data-act="csv" data-v="animals">📄 Animals</button><button type="button" class="qb" data-act="csv" data-v="log">📄 Log</button><button type="button" class="qb" data-act="csv" data-v="money">📄 Money</button></div></div>${IM() ? `<div class="card"><div class="sect" role="heading" aria-level="2" style="margin-top:0">Add From A File</div><p class="muted small">Another app's spreadsheet (animals, feeds, sheds, weights), a temperature and humidity sensor's CSV, or Hand-Over Records from another keeper. Adds to what's here: nothing is replaced.</p><button type="button" class="k-btn sec btn wide" data-act="addfile">📥 Import A Spreadsheet Or Records</button></div>` : ""}<div class="card"><div class="sect" role="heading" aria-level="2" style="margin-top:0">Restore</div><p class="muted small">Replaces everything on this phone with the backup's content.</p><button type="button" class="k-btn sec btn wide" data-act="import">📂 Restore From A File</button></div></main>`;
   }
@@ -2267,7 +2312,7 @@
         return { msg: `Added ${name}` };
       });
     }
-    if (s.kind === "restore") return doRestore(s.info);
+    if (s.kind === "restore") { const fromCloud = !!s.cloud; return doRestore(s.info).then((ok) => { if (ok && fromCloud && CB) CB.restored().catch(() => {}); return ok; }); }
   }
 
   // Edit Entry: the changed fields are written into the same record (same id and time, so sync and Undo still match it),
@@ -3002,6 +3047,8 @@
   }
   let buildTaps = 0;
 
+  // Cloud Backup's card (cloudui.js: its buttons carry data-cb)
+  D.addEventListener("click", (ev) => { const el = ev.target.closest("[data-cb]"); if (el && CB && !el.disabled) CB.tap(el); });
   D.addEventListener("click", (ev) => {
     const el = ev.target.closest("[data-act]"); if (!el) return;
     const act = el.dataset.act, id = el.dataset.id;
@@ -3274,14 +3321,16 @@
     render(); pushWidget();
     startUpdates();
     setTimeout(() => { autoBackup().catch(() => {}); }, 0);
+    if (cloudSetup()) setTimeout(() => { CB.start().catch(() => {}); }, 0);
     /*@test*/loadLink();/*@end-test*/
     const C = W.Capacitor, App = C && C.Plugins && C.Plugins.App;
     if (App && App.addListener) {
       App.addListener("backButton", () => { if (!back()) App.exitApp(); });
+      App.addListener("pause", () => { if (CB) CB.paused(); });
       // a scanned Enclosure Label (corkbark://a/<id>) opens its animal, while running or from a cold start
       App.addListener("appUrlOpen", (ev) => { if (ev && ev.url) openLink(ev.url); });
       if (App.getLaunchUrl) App.getLaunchUrl().then((r) => { if (r && r.url) openLink(r.url); }).catch(() => {});
-      App.addListener("resume", () => { refresh(); render(); pushWidget(); scheduleReminders(); autoBackup().catch(() => {}); if (billing) billing.check("resume"); if (AU) AU.check(false).catch(() => {}); /*@test*/if (LINK) LINK.resume();/*@end-test*/ });
+      App.addListener("resume", () => { refresh(); render(); pushWidget(); scheduleReminders(); autoBackup().catch(() => {}); if (CB) CB.start().catch(() => {}); if (billing) billing.check("resume"); if (AU) AU.check(false).catch(() => {}); /*@test*/if (LINK) LINK.resume();/*@end-test*/ });
     }
     const LN = C && C.Plugins && C.Plugins.LocalNotifications;
     // a reminder's tap or button, while running or from a cold start (the plugin keeps it until this listener is added)

@@ -80,7 +80,7 @@
   };
   window.IsoPro = PRO;
   if (!TEST && !BETA && CFG.proOnSale && window.IsoBilling && P.NativePurchases) {
-    BILL = IsoBilling.create({ plugin: P.NativePurchases, storage: LS, ios: IOS, toast: (m) => toast(m), onChange: () => { render(); if (sheetOpen() && $("sheett").textContent.includes("Pro")) proSheet(true); } });
+    BILL = IsoBilling.create({ plugin: P.NativePurchases, storage: LS, ios: IOS, toast: (m) => toast(m), onChange: () => { render(); if (sheetOpen() && $("sheett").textContent.includes("Pro")) proSheet(true); if (CB) CB.start().catch(() => {}); } });
   }
   PRO.billing = () => BILL;
 
@@ -239,6 +239,49 @@
     if (r) r.onclick = go("latest"); if (ro) ro.onclick = go("older");
     if (sh) sh.onclick = async () => { const x = await AB.stamp("latest").catch(() => null); if (!x) { toast("⚠️ There's No Automatic Backup To Share"); return; } try { await shareFile(AB.shareName(x), x.text, "application/json"); } catch (e) { toast("⚠️ Couldn't Share The Automatic Backup"); } };
   }
+  // ---------- Cloud Backup (Leaflitter Pro; Android): Siphon's, ported ----------
+  // Every night and after changes, the colonies, log, supplies, the Buyer Book, Room and the other settings, and photos go
+  // to one backup file on Google Drive or to a folder Android's picker offers. Rules: Siphon's drivebackup.js
+  // (lib/drivebackup.js, SiphonFolderBackup.forApp); the card: lib/cloudui.js; the copying: the RoomBackup plugin (Siphon's
+  // Java, made by apps/shared/android/roombackup.js). Restoring is free: the chosen copy opens Restore This Backup? (the
+  // copy from before it and Undo Restore come with it). No plugin (iPhone): no row.
+  let CB = null, cloudSaid = "";
+  function cloudSetup() {
+    if (CB || !P.RoomBackup || !window.SiphonFolderBackup || !window.CloudBackupUI) return CB;
+    const lists = () => backupDoc({ skipSamples: true }).lists;
+    // the rest of a backup (Sitter, Buyer Book, Room…), without its date, so the fingerprint only changes with the data
+    const extra = () => { const { format, v, app, made, lists: l, ...rest } = backupDoc({ skipSamples: true }); return { v: 1, ...rest }; };
+    const kit = window.SiphonFolderBackup.forApp({
+      prefix: "leaflitter", app: BRAND, pro: `${BRAND} Pro`, format: "isopod-backup", version: 1, main: ["colony", "colonies"], where: "More → Cloud Backup",
+      data: {
+        lists,
+        count: (l) => ({ main: l.bins.length, log: l.log.length, other: l.supplies.length }),
+        hashParts: (l) => [l.bins, l.log, l.supplies, l.deleted],
+        empty: () => ({ bins: [], log: [], supplies: [], deleted: [], notes: [] }),
+        plans: false,
+      },
+    });
+    const photoSrc = () => { const ph = ARC.photos; if (!ph) return null; return { available: () => ph.available(), count: async () => (await ph.all()).filter((x) => PHOTO_KEY.test(x.key)).length, all: async () => (await ph.all()).filter((x) => PHOTO_KEY.test(x.key)), out: ph.out ? (x) => ph.out(x) : null }; };
+    // a copy, read as Restore reads it (the raw text kept: Restore This Backup? takes the file's text)
+    const parse = (t) => { const r = readBackup(t, { allowEmpty: true }); return r.ok ? { ...r, ok: true, text: t, counts: r.parsed.counts, exported: null } : r; };
+    CB = window.CloudBackupUI.create({
+      plugin: P.RoomBackup, kit, app: BRAND, pro: `${BRAND} Pro`, words: { main: ["Colony", "Colonies"], mainLower: "colonies" },
+      cls: { pri: "btn primary", sec: "btn", row: "cbk-row" },
+      folderDeps: { extra, photos: photoSrc, isPro: () => PRO.active, unsafe: () => (store.problems && store.problems.length > 0) || Object.keys(store.lost || {}).length > 0, note: (m) => { if (/^Error: /.test(m)) pref("cloudBackupNote", m.replace(/^Error: /, "")); } },
+      parse,
+      isEmpty: (r) => !(r.counts.tanks + r.counts.log + r.counts.supplies),
+      // a folder copy's photos come from its photo copy: put into the text Restore reads
+      openRestore: (r, label) => { let t = r.text; try { const d = JSON.parse(t); d.photos = r.photos || []; t = JSON.stringify(d); } catch (e) { /* the copy as it is */ } restore(t, { cloud: label }); },
+      openPro: () => proSheet(false, "Cloud Backup comes with Pro."),
+      toast: (m, ms) => toast(ms ? { message: m, duration: ms } : m),
+      redraw: () => { if (sheetOpen() && $("sheett").textContent === "☁️ Cloud Backup") $("sheetbody").innerHTML = CB.html(); const l = cloudLine(); if (l !== cloudSaid) { cloudSaid = l; render(); } },
+    });
+    return CB;
+  }
+  function cloudSheet() { if (!cloudSetup()) return; sheet("☁️ Cloud Backup", CB.html()); }
+  // the More row's line: what the card says, short
+  const cloudLine = () => { if (!CB) return ""; const st = CB.folder.status, h = CB.folder.health(); return !PRO.active && !(st && st.uri) ? "⭐ Pro · Every night to Google Drive" : !st ? "Checking…" : !st.uri ? "Off" : h.title.replace(/^⚠️\s*/, "⚠️ "); };
+  document.addEventListener("click", (e) => { const t = e.composedPath ? e.composedPath()[0] : e.target; const b = t && t.closest ? t.closest("[data-cb]") : null; if (b && CB && !b.disabled) CB.tap(b); });
   // Keep Lines Pure, checked over whole lists (a restore, and after a sync: an older phone has no line checks, D9 #33):
   // → [{bin, key, kind: "lines" | "split" | "buy", what}] for bins with two lines in the name or Line box, a split between two
   // species or lines, and a purchase into a bin of another species or line
@@ -456,6 +499,7 @@
         local.notify(); closeSheet();
         pref("restoredAt", String(Date.now()));
         /*@test*/if (LINK) LINK.imported();/*@end-test*/
+        if (from.cloud && CB) CB.restored().catch(() => {});
         toast({ message: `✅ Restored: ${c.tanks} ${c.tanks === 1 ? "Colony" : "Colonies"}, ${c.log} Log ${c.log === 1 ? "Entry" : "Entries"}${phNote}${remNote}`, duration: 12000, action: { text: "Undo Restore", action: undoRestore } });
       } catch (e) { $("rgo").disabled = false; toast(`⚠️ Not Restored: ${(e && e.message) || e}`); }
     };
@@ -611,7 +655,7 @@
       : /*@end-test*/BETA ? "⭐ Pro is unlocked for every tester. Thank you for testing!" : owned ? (BILL.lifetime ? "⭐ Pro is yours for life. Thank you!" : "⭐ Pro is on. Thank you!")
       : store && BILL.pending ? "⏳ Purchase pending: Pro unlocks as soon as the store confirms the payment."
       : store ? (BILL.state.priceErr ? `⚠️ ${BILL.state.priceErr}` : "") : "Pro isn't on sale yet. Thanks for being an early grower!";
-    const html = `${why && !PRO.active ? `<p class="pro-why" role="alert"><b>${esc(why)}</b></p>` : ""}<p>Free keeps <b>${PRO.limit} active colonies</b> with everything else included. Pro is for bigger groves: unlimited colonies, and Claims, Holds and Paid on your sales.</p>
+    const html = `${why && !PRO.active ? `<p class="pro-why" role="alert"><b>${esc(why)}</b></p>` : ""}<p>Free keeps <b>${PRO.limit} active colonies</b> with everything else included. Pro is for bigger groves: unlimited colonies, Claims, Holds and Paid on your sales${cloudSetup() ? ", and Cloud Backup every night to Google Drive (restoring stays free)" : ""}.</p>
       <div class="muted">You have ${n} active ${n === 1 ? "colony" : "colonies"}.</div>
       ${plans.map(([k, a, b, c]) => store && !owned ? `<button class="btn plan" data-buy="${k}" ${busy || !b ? "disabled" : ""}><b>${a}</b><span>${esc(b || "Not Listed Yet")}${c ? ` · ${c}` : ""}</span></button>` : `<div class="plan"><b>${a}</b><span>${esc(b)}${c ? ` · ${c}` : ""}</span></div>`).join("")}
       <p class="muted" id="prostat">${esc(status)}</p>
@@ -649,6 +693,7 @@
     if (name === "pro") return proSheet();
     if (name === "storage") return dataSheet();
     if (name === "autobackup") return autoSheet();
+    if (name === "cloud") return cloudSheet();
     if (name === "privacy") return privacySheet();
     if (name === "whatsnew") { startUpdates(); return AUL ? AUL.openList().catch(() => toast("⚠️ Couldn't Open What's New")) : toast("⚠️ Couldn't Open What's New"); }
     if (name === "feedback") return feedback();
@@ -675,10 +720,11 @@
       reminders: remOn() ? `On · ${hourLabel(remAt())}` : "Off",
       maint: window.IsopodLogic ? IsopodLogic.maintLabel(maint()) : "Off",
       autoBackup: abLine(),
+      cloud: cloudLine(),
       counts: `${c.activeTanks} ${c.activeTanks === 1 ? "Colony" : "Colonies"} · ${c.log} Log ${c.log === 1 ? "Entry" : "Entries"}`,
     };
   }
-  window.IsoApp = { autoBackup: () => autoBackup(), /*@test*/get link() { return LINK; }, loadLink: () => loadLink(), linkHtml: () => (LINK && LINK.section ? LINK.section() : ""), linkTap: () => { if (!LINK) return false; LINK.tap(); return true; },/*@end-test*/ backupFile, get photoFiles() { return KEEPER; }, remPlan: () => remPlan(), maint, maintSave, action, toast, shareB64, sitterLoad, sitterSave, sitterRead, buyersLoad, buyersSave, buyersRead, roomLoad, roomSave, roomRead, sheet, closeSheet, openLink: (u) => openLink(u), info, restore, readBackup, lineIssues, syncLineCheck, backupDoc, samples, clearSamples, keepSamples, hasSamples, store, local, PRO, tabChanged: () => hideToast(), get card() { return card; } };
+  window.IsoApp = { autoBackup: () => autoBackup(), cloud: () => CB, /*@test*/get link() { return LINK; }, loadLink: () => loadLink(), linkHtml: () => (LINK && LINK.section ? LINK.section() : ""), linkTap: () => { if (!LINK) return false; LINK.tap(); return true; },/*@end-test*/ backupFile, get photoFiles() { return KEEPER; }, remPlan: () => remPlan(), maint, maintSave, action, toast, shareB64, sitterLoad, sitterSave, sitterRead, buyersLoad, buyersSave, buyersRead, roomLoad, roomSave, roomRead, sheet, closeSheet, openLink: (u) => openLink(u), info, restore, readBackup, lineIssues, syncLineCheck, backupDoc, samples, clearSamples, keepSamples, hasSamples, store, local, PRO, tabChanged: () => hideToast(), get card() { return card; } };
 
   // ---------- the home-screen widget: what's due today ----------
   let widgetTimer = null;
@@ -857,7 +903,7 @@
     };
   }
 
-  function changed() { widgetSoon(); remSoon(); /*@test*/if (LINK) LINK.changed();/*@end-test*/ }
+  function changed() { widgetSoon(); remSoon(); if (CB) CB.changed(); /*@test*/if (LINK) LINK.changed();/*@end-test*/ }
 
   // ---------- the Monday reset (Home Assistant's weekly automation, which the phone has no other stand-in for) ----------
   // isopod_add checks a new bin off "until next Monday", and Home Assistant unchecks bins each Monday. Without that, a bin
@@ -941,7 +987,7 @@
       if (P.App.minimizeApp) P.App.minimizeApp(); else if (P.App.exitApp) P.App.exitApp();
     });
     P.App.addListener("appUrlOpen", (ev) => { try { openLink(ev && ev.url); } catch (e) { /* not a label link */ } });
-    P.App.addListener("resume", () => { weeklyReset(); render(); autoBackup().catch(() => {}); widgetSoon(); remSoon(); if (BILL) BILL.check("resume"); if (AU) AU.check(false).catch(() => {}); /*@test*/if (LINK) LINK.resume();/*@end-test*/ });
+    P.App.addListener("resume", () => { weeklyReset(); render(); autoBackup().catch(() => {}); if (CB) CB.start().catch(() => {}); widgetSoon(); remSoon(); if (BILL) BILL.check("resume"); if (AU) AU.check(false).catch(() => {}); /*@test*/if (LINK) LINK.resume();/*@end-test*/ });
   }
   // a new day while the app stays open: Today and the widget follow
   let day = new Date().toDateString();
@@ -960,6 +1006,7 @@
     startPhotoFiles();
     startUpdates();
     setTimeout(() => { autoBackup().catch(() => {}); }, 0);
+    if (cloudSetup()) { setTimeout(() => { CB.start().catch(() => {}); }, 0); if (P.App && P.App.addListener) P.App.addListener("pause", () => { CB.paused(); }); }
     /*@test*/loadLink();/*@end-test*/
     // opened from a bin label's QR code (leaflitter://colony/<id>): that colony
     try { const l = P.App && P.App.getLaunchUrl ? await P.App.getLaunchUrl() : null; if (l && l.url) openLink(l.url); } catch (e) { /* no launch link */ }

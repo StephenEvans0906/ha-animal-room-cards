@@ -43,6 +43,8 @@ const javaDir = path.join(APP, 'src', 'main', 'java', ...appId.split('.'));
 for (const f of fs.readdirSync(path.join(OVERLAY, 'java'))) {
   if (f.endsWith('.java')) write(path.join(javaDir, f), fill(read(path.join(OVERLAY, 'java', f))));
 }
+// Cloud Backup's native side (Leaflitter Pro): RoomBackup*.java, made from Siphon's SiphonBackup*.java (only the names change)
+for (const f of require(path.join(REPO, 'apps', 'shared', 'android', 'roombackup.js')).write(javaDir, { pkg: appId, app: cfg.appName || 'Leaflitter', prefix: 'leaflitter' })) console.log('  wrote ' + f);
 (function copyRes(from, to) {
   for (const e of fs.readdirSync(from, { withFileTypes: true })) {
     const a = path.join(from, e.name), b = path.join(to, e.name);
@@ -130,6 +132,9 @@ if (!/signingConfigs\.upload/.test(g)) {
   g = g.replace(/^(\s*)release \{/m, '$1release {\n$1    if (System.getenv("UPLOAD_KEYSTORE")) signingConfig signingConfigs.upload');
 }
 if (!/signingConfigs\.upload/.test(g) || !/release \{\n\s*if \(System\.getenv\("UPLOAD_KEYSTORE"\)\) signingConfig/.test(g)) fail('build.gradle: could not add the upload signing config');
+// Cloud Backup's nightly run (RoomBackupWorker), as Siphon's
+if (!/androidx\.work:work-runtime/.test(g)) g = g.replace(/^(\s*)implementation project\(':capacitor-android'\)$/m, '$1implementation project(\':capacitor-android\')\n$1implementation "androidx.work:work-runtime:2.10.1"');
+if (!/androidx\.work:work-runtime/.test(g)) fail('build.gradle: could not add WorkManager (Cloud Backup)');
 g = g.replace(/minifyEnabled true/, 'minifyEnabled false'); // shrinking can break Capacitor plugins at run time
 write(gradleFile, g);
 

@@ -50,7 +50,7 @@ function buildWww() {
     // apps/reptile/scripts/configure.js's copies with REPTILE_RELEASE=1 (no link.js), without touching apps/reptile/www
     fs.cpSync(path.join(ROOT, A.dir, "www"), www, { recursive: true });
     fs.rmSync(path.join(www, "link.js"), { force: true });
-    for (const [from, to] of [["app/www/reptilelogic.js", "reptilelogic.js"], ["app/www/sitter.js", "sitter.js"], ["cards/journal.js", "journal.js"], ["app/www/importer.js", "importer.js"], ["app/www/appupdate.js", "appupdate.js"], ["apps/shared/appkit.js", "appkit.js"], ["apps/shared/ownspkit.js", "ownspkit.js"], ["apps/shared/autobackup.js", "autobackup.js"]])
+    for (const [from, to] of [["app/www/reptilelogic.js", "reptilelogic.js"], ["app/www/sitter.js", "sitter.js"], ["cards/journal.js", "journal.js"], ["app/www/importer.js", "importer.js"], ["app/www/appupdate.js", "appupdate.js"], ["apps/shared/appkit.js", "appkit.js"], ["apps/shared/ownspkit.js", "ownspkit.js"], ["apps/shared/autobackup.js", "autobackup.js"], ["app/www/drivebackup.js", "drivebackup.js"], ["apps/shared/cloudui.js", "cloudui.js"]])
       fs.copyFileSync(path.join(ROOT, from), path.join(www, to));
     fs.writeFileSync(path.join(www, "build.json"), JSON.stringify({ number: 1, commit: "", date: NOW.slice(0, 10), store: "ios", proForAll: false }) + "\n");
   } else {

@@ -48,6 +48,17 @@
   #appsheet .mdseg button[aria-pressed="true"] { background: var(--gold); border-color: var(--gold); color: #13240c; font-weight: 800; }
   #appsheet .plan { border: 1px solid var(--line); border-radius: 14px; padding: 10px 14px; margin-top: 8px; display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
   #appsheet .plan b { color: var(--parch); }
+  /* Cloud Backup (Pro; lib/cloudui.js): Siphon's Phone Data card */
+  #appsheet .cbk { background: none; border: 0; padding: 0; }
+  #appsheet .cbk-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  #appsheet .cbk-head .sect { font-weight: 800; }
+  #appsheet .cbk .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; background: rgba(185,234,160,.16); color: var(--gold); font-size: .8rem; font-weight: 700; }
+  #appsheet .cbk .pill.dim { background: rgba(255,255,255,.08); color: inherit; opacity: .8; }
+  #appsheet .cbk-box { display: flex; gap: 10px; align-items: flex-start; margin: 8px 0 4px; }
+  #appsheet .cbk-icon { font-size: 1.4rem; line-height: 1.2; } #appsheet .cbk-title { font-weight: 700; }
+  #appsheet .cbk-row { display: flex; gap: 8px; } #appsheet .cbk-row .btn { flex: 1 1 0; min-width: 0; }
+  #appsheet .cbk-list { border-top: 1px solid var(--line); margin-top: 12px; padding-top: 8px; } #appsheet .cbk-lhead { font-weight: 700; margin: 4px 0; }
+  #appsheet .cbk-copy { flex-direction: column; align-items: flex-start; text-align: left; gap: 2px; padding: 8px 12px; }
   #appsheet .kv { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 6px 0; border-bottom: 1px solid var(--line); }
   input[type=file] { position: absolute; width: 1px; height: 1px; opacity: 0; }
 </style>
@@ -77,6 +88,8 @@
 <script src="lib/phototimeline.js"></script>
 <script src="lib/store.js"></script>
 <script src="lib/autobackup.js"></script>
+<script src="lib/drivebackup.js"></script>
+<script src="lib/cloudui.js"></script>
 <script src="isoscripts.js"></script>
 <script src="isohass.js"></script>
 <script src="isobilling.js"></script>

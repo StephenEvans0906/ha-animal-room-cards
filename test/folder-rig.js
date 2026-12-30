@@ -10,6 +10,7 @@ const read = (p) => fs.readFileSync(path.join(__dirname, "..", p), "utf8");
 const tick = (ms = 40) => new Promise((r) => setTimeout(r, ms));
 
 function fakePlugin(opts = {}) {
+  const K = opts.kit || FB; // (another app's names: FB.forApp({prefix}), tests 5764-5765)
   const clock = opts.now || (() => Date.now());
   const st = { uri: "", kind: "", name: "", hold: false, pro: false, access: true, exists: true, runs: [], lastHash: "", lastPhotosHash: "", lastGood: null, meta: null, lists: null, photos: null, mine: [] };
   const folder = new Map(Object.entries(opts.folder || {})); // name → text (folder mode)
@@ -57,14 +58,14 @@ function fakePlugin(opts = {}) {
       if (!st.exists) return rec({ ...res, ok: false, exists: false, error: "the backup folder is gone" });
       if (P.fail) return rec({ ...res, ok: false, error: P.fail });
       if (file) { P.file = st.lists; P.writes = (P.writes || 0) + 1; st.lastHash = st.meta.hash; st.lastGood = { at: now, name: st.name }; return rec({ ...res, ok: true, name: st.name }); }
-      const nm = (kind) => { let n = FB.nameFor(now, kind); if (folder.has(n)) n = FB.nameFor(now, kind, true); return n; };
+      const nm = (kind) => { let n = K.nameFor(now, kind); if (folder.has(n)) n = K.nameFor(now, kind, true); return n; };
       if (listsNew) { const n = nm("lists"); folder.set(n, st.lists); st.mine.push(n); st.lastHash = st.meta.hash; st.lastGood = { at: now, name: n }; res.name = n; }
       if (photosNew) { const n = nm("photos"); folder.set(n, st.photos); st.mine.push(n); st.lastPhotosHash = st.meta.photosHash; res.photos = n; }
       return rec({ ...res, ok: true });
     },
     list: async () => { calls.push("list"); if (P.listFail) throw new Error(P.listFail); if (st.kind === "file") return { files: [{ name: st.name, size: String(P.file || "").length, modified: 0 }] }; return { files: [...folder.keys()].map((name) => ({ name, size: folder.get(name).length, modified: 0 })) }; },
     read: async ({ name }) => { calls.push(`read:${name}`); if (st.kind === "file") return { text: P.file || "" }; if (!folder.has(name)) throw new Error(`${name} isn't in the folder any more`); return { text: folder.get(name) }; },
-    remove: async ({ name }) => { calls.push(`remove:${name}`); if (!FB.parseName(name) || st.kind === "file") throw new Error("only Siphon's own backup copies can be removed"); return { ok: folder.delete(name) }; },
+    remove: async ({ name }) => { calls.push(`remove:${name}`); if (!K.parseName(name) || st.kind === "file") throw new Error("only Siphon's own backup copies can be removed"); return { ok: folder.delete(name) }; },
     forget: async () => { calls.push("forget"); Object.assign(st, { uri: "", kind: "", hold: false, name: "", lastHash: "", lastPhotosHash: "", lastGood: null, runs: [] }); return P.status(); },
   };
   return P;

@@ -413,3 +413,16 @@ main > .k-empty:first-child { margin-top: 0; } /* (the page already starts 12 un
 .genpick { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 6px 0; }
 .genpick select { max-width: 58%; }
 .proadds { margin: 6px 0 12px; padding-left: 0; list-style: none; } .proadds li { margin: 6px 0; line-height: 1.35; }
+/* Cloud Backup (Pro; apps/shared/cloudui.js): Siphon's Phone Data card */
+.cbk .k-btn { margin-top: 8px; }
+.cbk-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.cbk .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; background: rgba(240,163,68,.16); color: var(--accent); font-size: .78rem; font-weight: 700; }
+.cbk .pill.dim { background: rgba(140,169,149,.16); color: var(--soft); }
+.cbk-box { display: flex; gap: 10px; align-items: flex-start; margin: 4px 0 6px; }
+.cbk-icon { font-size: 1.4rem; line-height: 1.2; }
+.cbk-title { font-weight: 700; }
+.cbk[data-level=warn] .cbk-title { color: var(--warn); }
+.cbk-row { display: flex; gap: 8px; } .cbk-row .k-btn { flex: 1 1 0; min-width: 0; }
+.cbk-list { border-top: 1px solid var(--line); margin-top: 10px; padding-top: 8px; }
+.cbk-lhead { font-weight: 700; margin: 4px 0; }
+.cbk-copy { display: flex; flex-direction: column; align-items: flex-start; text-align: left; gap: 2px; height: auto; min-height: 56px; padding-top: 8px; padding-bottom: 8px; }

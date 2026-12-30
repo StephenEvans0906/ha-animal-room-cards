@@ -22,6 +22,7 @@ public class MainActivity extends BridgeActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        registerPlugin(RoomBackupPlugin.class); // Cloud Backup (Leaflitter Pro): window.Capacitor.Plugins.RoomBackup, Siphon's port
         registerPlugin(IsoWidgetPlugin.class); // Due Today home screen widget: the app hands it what to show
         super.onCreate(savedInstanceState);
         clearCameraFiles(); // 📷 Take Photo: the camera app's full-size copies from earlier runs
