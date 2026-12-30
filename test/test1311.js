@@ -74,10 +74,11 @@ for (const [slug, A] of Object.entries(APPS)) {
   assert.ok(/file: "7-guide\.png", caption: "[^"]*Tankmates[^"]*", run: shotGuide/.test(shots), "store-shots.js makes 7-guide with a tankmates caption");
   assert.ok(md.includes("7-guide") && read("store/PLAY_CONSOLE.md").includes("7-guide"), "listing and Play Console steps name 7-guide");
   const home = read("site/index.html"), press = read("site/press/index.html");
-  assert.ok(home.includes('src="img/shots/7-guide.webp"') && !home.includes("7-will-it-fit"), "home page shows the guide shot");
-  assert.ok(press.includes('href="7-guide.png"') && !/href="7-will-it-fit\.png"/.test(press), "press kit offers the guide shot");
-  assert.ok(fs.existsSync(path.join(ROOT, "site/img/shots/7-guide.webp")) && fs.existsSync(path.join(ROOT, "site/press/7-guide.png")), "the site has its copies");
-  assert.ok(fs.readFileSync(path.join(ROOT, "site/press/7-guide.png")).equals(fs.readFileSync(path.join(ROOT, "store/screenshots/7-guide.png"))), "the press copy is the store shot");
+  // the website shows the v2 set (Dec 30 2026): its tankmates shot is the guide feature, and the press kit opens the full-size store file
+  const RAW = "https://raw.githubusercontent.com/StephenEvans0906/ha-animal-room-cards/main/";
+  assert.ok(home.includes('src="img/shots/3-tankmates.webp"') && !home.includes("7-will-it-fit"), "home page shows the guide (tankmates) shot");
+  assert.ok(press.includes(`href="${RAW}store/screenshots-v2/3-tankmates.png"`) && !/7-will-it-fit\.png"/.test(press.split('<h3>iPhone</h3>')[0]), "press kit offers the guide (tankmates) shot");
+  assert.ok(fs.existsSync(path.join(ROOT, "site/img/shots/3-tankmates.webp")) && fs.existsSync(path.join(ROOT, "store/screenshots-v2/3-tankmates.png")), "the site has its copy and the store has the full size");
   assert.ok(/7-will-it-fit/.test(read("scripts/store-shots-ios.js")), "the iPhone set keeps Will It Fit? (made on a Mac, not redone here)");
   // help and changelog
   const help = read("site/help/index.html");

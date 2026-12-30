@@ -14,6 +14,7 @@ const { build } = require("../scripts/site-build.js");
 const ROOT = path.join(__dirname, "..");
 const SITE = path.join(ROOT, "site");
 const BASE = "https://stephenevans0906.github.io/ha-animal-room-cards/";
+const RAW = "https://raw.githubusercontent.com/StephenEvans0906/ha-animal-room-cards/main/"; // full-size press screenshots, straight from the repo
 const sq = (s) => String(s || "").replace(/\s+/g, " ").trim();
 const read = (p) => fs.readFileSync(path.join(ROOT, p), "utf8");
 
@@ -30,8 +31,8 @@ const prices = (file) => {
 };
 const rcfg = JSON.parse(read("apps/reptile/app.config.json")), icfg = JSON.parse(read("apps/isopod/app.config.json"));
 const APPS = {
-  corkbark: { name: "Corkbark", pkg: rcfg.appId, free: rcfg.freeAnimalLimit, unit: "animals", price: prices("store/reptile/play-console.md"), privacy: "reptile-privacy.html", listing: "store/reptile/listing.md", shots: "store/reptile/screenshots", icon: "store/reptile/icon-512.png" },
-  leaflitter: { name: "Leaflitter", pkg: icfg.appId, free: icfg.freeColonies, unit: "colonies", price: prices("apps/isopod/store/play-console.md"), privacy: "isopod/privacy.html", listing: "apps/isopod/store/listing.md", shots: "apps/isopod/store/screenshots", icon: "apps/isopod/store/icon-512.png" },
+  corkbark: { name: "Corkbark", pkg: rcfg.appId, free: rcfg.freeAnimalLimit, unit: "animals", price: prices("store/reptile/play-console.md"), privacy: "reptile-privacy.html", listing: "store/reptile/listing.md", shots: "store/reptile/screenshots-v2", icon: "store/reptile/icon-512.png" },
+  leaflitter: { name: "Leaflitter", pkg: icfg.appId, free: icfg.freeColonies, unit: "colonies", price: prices("apps/isopod/store/play-console.md"), privacy: "isopod/privacy.html", listing: "apps/isopod/store/listing.md", shots: "apps/isopod/store/screenshots-v2", icon: "apps/isopod/store/icon-512.png" },
 };
 assert.deepStrictEqual(APPS.corkbark.price, { month: "$3.99", year: "$29.99", lifetime: "$69.99" }, "Corkbark's Play prices");
 assert.deepStrictEqual(APPS.leaflitter.price, { month: "$2.99", year: "$19.99", lifetime: "$44.99" }, "Leaflitter's Play prices");
@@ -119,7 +120,7 @@ for (const [slug, A] of Object.entries(APPS)) {
   assert.ok(ld.querySelector(".hero img.hero-icon").getAttribute("alt").startsWith(`${A.name} app icon`), `${slug}: hero icon`);
   const feats = ld.querySelectorAll("#features .feature");
   assert.ok(feats.length >= 3 && feats.length <= 6, `${slug}: 3-6 feature sections (${feats.length})`);
-  const shots = fs.readdirSync(path.join(ROOT, A.shots)).filter((x) => x.endsWith(".png")).map((x) => x.replace(/\.png$/, "")).sort();
+  const shots = fs.readdirSync(path.join(ROOT, A.shots)).filter((x) => /^[1-8]-.*\.png$/.test(x)).map((x) => x.replace(/\.png$/, "")).sort();
   assert.deepStrictEqual([...ld.querySelectorAll("#screens .track img")].map((i) => i.getAttribute("src")), shots.map((s) => `img/shots/${s}.webp`), `${slug}: every store screenshot, in order`);
   for (const fig of ld.querySelectorAll("#screens figure")) assert.ok(fig.querySelector("img").getAttribute("alt").startsWith(sq(fig.querySelector("figcaption").textContent) + ": "), `${slug}: alt text starts with the caption`);
   // pricing: free limit and all three prices, the trial, renewal
@@ -163,9 +164,10 @@ for (const [slug, A] of Object.entries(APPS)) {
     assert.deepStrictEqual(size(path.join(SITE, slug, "press", href)), size(path.join(ROOT, from)), `${slug} press: ${href} is full size`);
   }
   const links = [...pd.querySelectorAll(".press-grid a")].map((a) => a.getAttribute("href"));
-  assert.deepStrictEqual(links, shots.map((s) => `${s}.png`), `${slug} press: every screenshot to download`);
+  // the full-size PNGs aren't copied into the site (it stays light): each opens the store file in the repo, as Siphon's iPhone set does
+  assert.deepStrictEqual(links, shots.map((s) => `${RAW}${A.shots}/${s}.png`), `${slug} press: every screenshot to download`);
   for (const s of shots) {
-    const b = fs.readFileSync(path.join(SITE, slug, "press", `${s}.png`));
+    const b = fs.readFileSync(path.join(ROOT, A.shots, `${s}.png`));
     assert.deepStrictEqual([b.readUInt32BE(16), b.readUInt32BE(20)], [1080, 1920], `${slug} press: ${s}.png is the full 1080 × 1920`);
   }
 }
@@ -192,6 +194,7 @@ try {
     for (const el of d.querySelectorAll("[href],[src]")) {
       if (el.tagName === "LINK" && el.getAttribute("rel") === "canonical") continue;
       let href = el.getAttribute(el.hasAttribute("src") ? "src" : "href");
+      if (href.startsWith(RAW)) { assert.ok(el.tagName === "A" && fs.existsSync(path.join(ROOT, href.slice(RAW.length))), `${f}: ${href} is a repo file`); continue; }
       if (/^(mailto:|https?:)/.test(href)) { assert.ok(/^mailto:siphon\.app\.help@gmail\.com$/.test(href), `${f}: no outside links (${href})`); continue; }
       const [p, hash] = href.split("#");
       let abs = p ? path.posix.normalize(path.posix.join(path.posix.dirname(f), p)) : f;

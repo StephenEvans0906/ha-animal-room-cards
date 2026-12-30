@@ -48,10 +48,13 @@ function page({ platform = "ios", ua = IPAD_UA, touch = 5, cardsOnly = false, bo
     ["part of this iPhone's own iCloud Backup: a new iPhone set up from it", "part of this iPad's own iCloud Backup: a new iPad set up from it"],
     ["your build, iOS version, iPhone model", "your build, iOS version, iPad model"],
     ["This Phone's Photo", "This iPad's Photo"],
+    ["✅ Phone restored to before the last import: 3 tanks", "✅ iPad restored to before the last import: 3 tanks"],
+    ["Signed out. Phone data is unchanged.", "Signed out. iPad data is unchanged."],
+    ["Phone Feature", "iPad Feature"], ["iOS 18 · Unknown Phone", "iOS 18 · Unknown Device"],
   ];
   for (const [a, b] of CASES) assert.strictEqual(t(a), b, a);
   assert.strictEqual(t("Your data stays on this phone.", "mac"), "Your data stays on this Mac.", "a Mac is named too");
-  for (const s of ["Telephone 555-0100", "smartphone", "Phoneix Tank", "Siphon", "headphones"]) assert.strictEqual(t(s), s, "left alone: " + s);
+  for (const s of ["Telephone 555-0100", "smartphone", "Phoneix Tank", "Siphon", "headphones", "Backup Phone", "a new Android phone"]) assert.strictEqual(t(s), s, "left alone: " + s);
   for (const [a] of CASES) assert.strictEqual(t(a, "phone"), a, "phone: unchanged");
   assert.strictEqual(t(t(CASES[0][0])), "On This iPad", "twice is the same as once");
 

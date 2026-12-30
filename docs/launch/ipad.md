@@ -63,13 +63,20 @@ listings and tests keep "Phone Data" (the iPhone's name for it).
 
 ## App Store Connect: screenshots
 An iPad app needs **13" iPad screenshots** (display type `APP_IPAD_PRO_3GEN_129`, **2064x2752** or 2048x2732 portrait; Apple
-shows them on the smaller iPads too). They're made from the real app at an iPad size with the iPad words:
+shows them on the smaller iPads too). Each set is the same eight images as the iPhone set, in the same v2 look and order,
+laid out for the iPad's 3:4 shape: the real App Store build running at a 13" iPad's 1032 x 1376 pt (expanded layout) with an
+iPad's WebView user agent, so the screens say "iPad"; each image draws an iPad with the whole screen and the feature cropped
+from it. The scripts stop if a screen still says "phone" or "iPhone" about the device. `scripts/store-shots-ipad.js` has the
+size, the drawn iPad and the rendering (as `scripts/store-shots-tablet.js` does for Play's tablets):
 
 | App | Folder | Made by |
 |---|---|---|
 | Siphon | `store/ios/screenshots-v2/ipad-13/` | `node scripts/store-shots-v2.js --ipad` |
 | Corkbark | `store/ios-corkbark/screenshots-v2/ipad-13/` | `node scripts/reptile-store-shots-v2.js --ipad` |
 | Leaflitter | `store/ios-leaflitter/screenshots-v2/ipad-13/` | `node scripts/isopod-store-shots-v2.js --ipad` |
+
+`compare-ipad.png` beside each folder shows the iPad set over the iPhone set. Drawn in Chromium (as the other sets); look at
+them once on a real iPad build before uploading in case WebKit draws a screen differently.
 
 Upload them by hand (App Store Connect → the version → Previews and Screenshots → iPad → 13-inch), or with the listing
 scripts: `scripts/roomapp-ios/shots.js` knows the `ipad-13` set and `sizes(app)` adds it only for an app with iPad on in
@@ -79,8 +86,10 @@ screenshots-v2) when the v2 set becomes the listing.
 
 ## App Review note (add to the version's notes)
 > This version adds iPad support. The app adapts to the iPad's width in every orientation and in Split View and Slide Over:
-> a side bar instead of the tab bar when there is room, and forms as centred windows. No account is needed; all data stays
-> on the device.
+> wider grids and forms as centred windows. No account is needed; all data stays on the device.
+
+(Siphon can add: "On wide screens a side bar replaces the tab bar, and a tank opens beside the list." Corkbark and
+Leaflitter keep their tab bar.)
 
 (Keep the usual Pro / sample-data lines the review notes already have.)
 
