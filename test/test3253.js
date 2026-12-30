@@ -22,7 +22,7 @@ const { rig, tank, J } = require("./r6s-rig.js");
     assert.ok(!("count" in r.after.livestock.find((x) => x.name === "Mystery Row")), "a row with no count stays with none");
     for (const n of ["US Start", "Month Start"]) {
       assert.strictEqual(by(n).started, "2025-12-26", n);
-      assert.strictEqual(by(n).statusText, "Water Change Due (None Logged Yet)", `${n}: ${by(n).statusText}`);
+      assert.strictEqual(by(n).statusText, "Water Change Never Logged", `${n}: ${by(n).statusText}`);
     }
     r = await R.editTank("u-d1", async (h) => { assert.strictEqual(h.R("#ed_started").value, "12/26/2025", "the box shows it as saved"); });
     assert.strictEqual(r.toast, "No Changes"); assert.deepStrictEqual(r.changed, []);

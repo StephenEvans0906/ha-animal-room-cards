@@ -264,6 +264,7 @@ label.chk input[type=checkbox] { width: 22px; height: 22px; margin: 0; accent-co
 .xfab { position: fixed; right: max(16px, calc(var(--ir) + 16px)); bottom: calc(var(--navh, 80px) + 16px + var(--toastlift, 0px)); z-index: 995; transition: bottom .15s ease, padding .15s ease; min-width: 56px; height: 56px; padding: 0 20px 0 16px; border: 0; border-radius: 16px; background: var(--a-ac); color: var(--a-on); display: flex; align-items: center; justify-content: center; gap: 8px; font: inherit; font-size: var(--fs-b); font-weight: 600; box-shadow: 0 6px 18px rgba(0,0,0,.45); cursor: pointer; transition: padding .15s ease; }
 .xfab .ic { width: 24px; height: 24px; flex: none; }
 .xfab.mini { padding: 0; width: 56px; } .xfab.mini .xl { display: none; }
+:host([data-k-bigtext]) .xfab { padding: 0; width: 56px; } :host([data-k-bigtext]) .xfab .xl { display: none; } :host([data-k-bigtext]) .xfab.tpx { display: none; } /* (big text: + Log is its icon, and off the tank page, whose tiles and Log tab do the same: test5932) */
 /* every tap target 48px (the audit's list; the app only: the dashboard keeps its sizes) */
 .del, .rx, .lbtns .del, .mstep, .mperbtn, .mchip.segb, .shchips .segb, .shtheme, .shlayouts .segb, button.small, .qb.small, .spchip, .link.small, .days .day, .seg .segb { min-height: 48px; }
 .del, .rx, .lbtns .del, .mstep { min-width: 48px; }
@@ -389,6 +390,7 @@ label.chk input[type=checkbox] { width: 22px; height: 22px; margin: 0; accent-co
 .tr .go { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); color: var(--a-mu); }
 .trw .addmini { position: absolute; left: 38px; top: calc(50% - 4px); width: 40px !important; height: 40px !important; min-width: 0 !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; border: 0 !important; border-radius: 20px; box-sizing: border-box; z-index: 1; background: radial-gradient(circle, var(--a-s2) 0 12px, var(--a-s1) 12.5px 14px, transparent 14.5px) !important; background: var(--a-s2); color: var(--a-tx); display: grid; place-items: center; cursor: pointer; }
 .trw .addmini .ic { width: 16px; height: 16px; }
+.k-row .k-row-sub.oorln, .trtx .due.oorln { display: flex; align-items: baseline; } .k-row-sub.oorln > i, .trtx .due.oorln > i { flex: none; align-self: center; } /* (Out Of Range: its words wrap beside the dot, clear of the photo's camera) */
 .trw .addmini::before { content: ""; position: absolute; top: -4px; right: -4px; bottom: -4px; left: -4px; } /* (a small camera on the thumbnail's corner, 48px to tap) */
 /* 48px to tap where the card's own rules draw a control smaller (Share Tank's chips and buttons, the guide's Yes / Not This): the look stays the same */
 .shchips > .segb { white-space: normal; max-width: 100%; overflow-wrap: anywhere; } /* (2x text with a wider font: "Made With Siphon" wraps inside its chip, never past it) */
@@ -734,7 +736,10 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
     // open health cases (the Health Log): one row each, opening its tank
     const hl = card.hlOpenAll ? card.hlOpenAll() : [];
     const hlSec = grp("Health", hl.map((x) => `<div class="task${K ? " k-row" : ""}"><button class="trow${K ? " k-row-tap" : ""}" data-open="${esc(x.uid)}" aria-label="Health Case: ${esc(x.title)}, ${esc(x.tank)}${x.day ? `, Day ${x.day}` : ""}"><span class="ti${K ? " k-row-av" : ""}">${ic("health", 22)}</span><span class="tx${K ? " k-row-main" : ""}"><span class="t${K ? " k-row-t" : ""}">${esc(x.title)}</span><span class="s${K ? " k-row-sub" : ""}">${esc(x.tank)}${x.day ? ` · Day ${x.day}` : ""}</span></span></button></div>`).join(""), "thealth");
-    const body = !total && !d.upcoming.length
+    // water values out of range in each tank's latest test (its targets, or the species guide's range): first, one row a tank (test5931)
+    const oor = card.appOutRange ? card.appOutRange() : [];
+    const oorSec = grp("Out Of Range", oor.map((x) => `<div class="task oor${K ? " k-row" : ""}"><button class="trow${K ? " k-row-tap" : ""}" data-open="${esc(x.uid)}" aria-label="Out Of Range: ${esc(x.text)}, ${esc(x.tank)}. ${esc(x.why)}"><span class="ti${K ? " k-row-av" : ""}">${ic("warn", 22)}</span><span class="tx${K ? " k-row-main" : ""}"><span class="t${K ? " k-row-t" : ""}">${esc(x.text)}</span><span class="s${K ? " k-row-sub" : ""}">${esc(x.tank)} · ${esc(x.why)}</span></span></button></div>`).join(""), "toor");
+    const body = oorSec + (!total && !d.upcoming.length
       ? (() => { // no tank has a schedule ("No Reminders" at setup): say so, not "All Caught Up"
         const live = card._model().tanks.filter((t) => !t.archived && !t.broken && !t.planned);
         const sched = live.some((t) => +t.wcDays > 0 || +t.testDays > 0 || +t.feedDays > 0 || (t.gear || []).some((g) => +g.every > 0) || (Array.isArray(t.doses) && t.doses.length) || (t.jobList || []).some((j) => !j.paused && !j.finished));
@@ -746,7 +751,7 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
       : `${total ? `<div class="prog"><div class="bar" role="progressbar" aria-label="Done Today" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${doneN}" aria-valuetext="${doneN} Of ${total} Done"><i style="width:${total ? Math.round((100 * doneN) / total) : 0}%"></i></div><span>${doneN} Of ${total} Done</span></div>` : K ? K.empty({ pic: ic("check", 36), title: "Nothing Due Today", text: "What's coming up this week is below.", cls: "tempty" }) : `<div class="tempty" style="margin-top:8px">${ic("check")}<b>Nothing Due Today</b></div>`}
         ${grp("Due Now", listHtml(dueNow), "tdue")}${grp("Feeding", listHtml(feeding), "tfeed")}${hlSec}${grp("Done Today", d.done.map(doneHtml).join(""), "tdone")}
         ${!pro && d.due.some((r) => !r.open) ? `<div class="todayfoot"><button class="primary alt" id="todaypro">${ic("star", 20)}Log These From Here With Siphon Pro</button></div>` : ""}
-        ${grp("Upcoming", upcoming, "tup")}`;
+        ${grp("Upcoming", upcoming, "tup")}`);
     // supplies running low: one quiet line, each name opens its supply
     const runLow = (d.runLow || []).length ? `<div class="todayrun" role="group" aria-label="Running Low"><span class="trl">Running Low:</span>${d.runLow.map((x) => `<button class="trb" data-supopen="${esc(x.uid)}" aria-label="${esc(x.name)}, ${esc(x.when)}">${esc(x.name)}${x.when ? ` · ${esc(x.when)}` : ""}</button>`).join("")}</div>` : "";
     return `${appBar("Today", ib("searchbtn", "search", "Search"), { large: true, date: d.dateLong })}<div class="apage" id="today">${body}${runLow}</div>`;
@@ -760,7 +765,7 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
     const add = !hasPhoto && ph && P && P.available() && !t.archived && card._phBtn ? card._phBtn(P.tankKey(t.id), t.name, `${ic("camera", 20)}Add Photo`).replace('class="phbtn"', 'class="phbtn addph"').replace(/aria-label="Add Photo: /, 'aria-label="Add Photo For ') : "";
     // (no photo, known: hasPhoto false, or photos can't be kept here): a short strip; the photo painter changes it if one comes
     const noph = W.APPKIT && (hasPhoto === false || !(P && P.available()));
-    return `<div class="tcw">${add}<button class="tc${W.APPKIT ? " k-pcard" : ""}${noph ? " k-pcard-noph" : ""}" data-open="${esc(t.uid)}" aria-label="${esc(t.name)}${f.size ? `, ${esc(f.size)}` : ""}${f.status ? `, ${esc(f.status)}` : ""}"><span class="fr">${ph}<span class="noph ${g.cls}" aria-hidden="true">${WATER_ART}<span class="gic">${ic(g.icon)}${esc(g.label)}</span></span></span>
+    return `<div class="tcw">${add}<button class="tc${W.APPKIT ? " k-pcard" : ""}${noph ? " k-pcard-noph" : ""}" data-open="${esc(t.uid)}" aria-label="${esc(t.name)}${f.size ? `, ${esc(f.size)}` : ""}${f.status ? `, ${esc(f.status)}` : ""}${f.oor ? `, ${esc(f.oor)}` : ""}"><span class="fr">${ph}<span class="noph ${g.cls}" aria-hidden="true">${WATER_ART}<span class="gic">${ic(g.icon)}${esc(g.label)}</span></span></span>
       <span class="bd"><span class="nm"><b>${esc(t.name)}</b>${f.size ? `<span class="sz">${esc(f.size)}</span>` : ""}${f.badge || ""}${card._isPaused(t) ? ` <span class="ptag">Pro Ended</span>` : ""}
       ${f.status ? `<span class="due lv-${f.level}"><i></i>${esc(f.status)}</span>` : ""}
       ${f.chips.length ? `<span class="chips">${f.chips.map((c) => `<span class="${c.warn ? "warn" : ""}">${ic(c.icon, 15)}${esc(c.text)}</span>`).join("")}</span>` : ""}${f.hab ? `<span class="habline">${f.hab}</span>` : ""}</span>
@@ -773,15 +778,15 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
     const f = card._appCardFacts(t), P = PH(card), lv = f.level === "late" ? "late" : f.level === "due" ? "warn" : "";
     const add = !hasPhoto && P && P.available() && !t.archived && t.id && card._phBtn ? card._phBtn(P.tankKey(t.id), t.name, ic("camera", 20)).replace('class="phbtn"', 'class="phbtn addmini"').replace(/aria-label="Add Photo: /, 'aria-label="Add Photo For ') : "";
     const av = hasPhoto && card._phThumbFill ? card._phThumbFill(t) : `<span class="kemo">${GROUP_EMOJI[t.group] || GROUP_EMOJI.Other}</span>`;
-    return `<div class="trw${add ? " hasadd" : ""}"><button class="tr k-row k-card" data-open="${esc(t.uid)}" aria-label="${esc(t.name)}${f.size ? `, ${esc(f.size)}` : ""}${f.status ? `, ${esc(f.status)}` : ""}"><span class="k-row-av" aria-hidden="true">${av}</span>
-      <span class="k-row-main"><span class="k-row-t">${esc(t.name)}${f.size ? `<span class="k-sz">${esc(f.size)}</span>` : ""}${card._isPaused(t) ? ` <span class="ptag">Pro Ended</span>` : ""}</span>${f.status ? `<span class="k-row-sub due lv-${f.level}${lv ? ` ${lv}` : ""}"><i class="k-dot${lv ? ` ${lv}` : ""}"></i>${esc(f.status)}</span>` : ""}</span><span class="k-chev">${ic("chev", 20)}</span></button>${add}</div>`;
+    return `<div class="trw${add ? " hasadd" : ""}"><button class="tr k-row k-card" data-open="${esc(t.uid)}" aria-label="${esc(t.name)}${f.size ? `, ${esc(f.size)}` : ""}${f.status ? `, ${esc(f.status)}` : ""}${f.oor ? `, ${esc(f.oor)}` : ""}"><span class="k-row-av" aria-hidden="true">${av}</span>
+      <span class="k-row-main"><span class="k-row-t">${esc(t.name)}${f.size ? `<span class="k-sz">${esc(f.size)}</span>` : ""}${card._isPaused(t) ? ` <span class="ptag">Pro Ended</span>` : ""}</span>${f.status ? `<span class="k-row-sub due lv-${f.level}${lv ? ` ${lv}` : ""}"><i class="k-dot${lv ? ` ${lv}` : ""}"></i>${esc(f.status)}</span>` : ""}${f.oor ? `<span class="k-row-sub due oorln lv-due warn"><i class="k-dot warn"></i>${esc(f.oor)}</span>` : ""}</span><span class="k-chev">${ic("chev", 20)}</span></button>${add}</div>`;
   }
   // a tank without a photo: one compact row (drawn water as its thumbnail), with a small Add Photo button
   function tankRow(card, t) {
     const f = card._appCardFacts(t), g = GROUP_ART[t.group] || GROUP_ART.Other, P = PH(card);
     const add = P && P.available() && !t.archived && t.id && card._phBtn ? card._phBtn(P.tankKey(t.id), t.name, ic("camera", 20)).replace('class="phbtn"', 'class="phbtn addmini"').replace(/aria-label="Add Photo: /, 'aria-label="Add Photo For ') : "";
-    return `<div class="trw${add ? " hasadd" : ""}"><button class="tr" data-open="${esc(t.uid)}" aria-label="${esc(t.name)}${f.size ? `, ${esc(f.size)}` : ""}${f.status ? `, ${esc(f.status)}` : ""}"><span class="trth noph ${g.cls}" aria-hidden="true">${WATER_ART}${ic(g.icon, 22)}</span>
-      <span class="trtx"><span class="trnm"><b>${esc(t.name)}</b>${f.size ? `<span class="sz">${esc(f.size)}</span>` : ""}${card._isPaused(t) ? ` <span class="ptag">Pro Ended</span>` : ""}</span>${f.status ? `<span class="due lv-${f.level}"><i></i>${esc(f.status)}</span>` : ""}</span><span class="go">${ic("chev", 22)}</span></button>${add}</div>`;
+    return `<div class="trw${add ? " hasadd" : ""}"><button class="tr" data-open="${esc(t.uid)}" aria-label="${esc(t.name)}${f.size ? `, ${esc(f.size)}` : ""}${f.status ? `, ${esc(f.status)}` : ""}${f.oor ? `, ${esc(f.oor)}` : ""}"><span class="trth noph ${g.cls}" aria-hidden="true">${WATER_ART}${ic(g.icon, 22)}</span>
+      <span class="trtx"><span class="trnm"><b>${esc(t.name)}</b>${f.size ? `<span class="sz">${esc(f.size)}</span>` : ""}${card._isPaused(t) ? ` <span class="ptag">Pro Ended</span>` : ""}</span>${f.status ? `<span class="due lv-${f.level}"><i></i>${esc(f.status)}</span>` : ""}${f.oor ? `<span class="due oorln lv-due"><i></i>${esc(f.oor)}</span>` : ""}</span><span class="go">${ic("chev", 22)}</span></button>${add}</div>`;
   }
   // ---------- Tanks: sort (a per-phone choice, like the app's other choices: fishroom/pref.tankSort) ----------
   const SORTS = [["photos", "Photos First"], ["name", "Name A–Z"], ["due", "Next Due First"], ["size", "Biggest First"], ["new", "Newest First"], ["custom", "Custom Order"]];
@@ -890,7 +895,7 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
   const TILE_ROW = { "Water Change": "Last Water Change", Feeding: "Last Fed", "Last Test": "Last Tested" };
   const statusLeft = (html, cards) => cards.reduce((h, c) => (TILE_ROW[c.label] ? h.replace(new RegExp(`<div class="kv"><span>${TILE_ROW[c.label]}</span>[\\s\\S]*?</div>\\s*`), "") : h), String(html || ""));
   // the tank page's quick actions with the kit (R12, Dec 29 2026: 10-14 buttons was too many): one tile per job, at most 6
-  // (3 across), jobs due first, then the ones this tank logs most, then Water Change, Fed, Test, Top Off, Dose, Filter, Trim, Treat; with more than 6 jobs
+  // (3 across), always in one order (Water Change, Fed, Test, Top Off, Dose, Filter, Trim, Treat, Molted: test5932); with more than 6 jobs
   // the 6th is More (the Log tab, every option). A job with presets is one tile with a pop-up menu of the card's own buttons
   // (Water Change 10 / 30 / 50% and Other Amount…, Top Off and its amounts and Other Amount…, each saved dose and Other…,
   // each animal that molted): a tap on a choice saves it with Undo, as the button did. One-button jobs (Fed, Test, Filter,
@@ -906,13 +911,10 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
         : val(b, "ft") === "filter" ? "filter" : val(b, "ft") === "trim" || has(b, "trimform") ? "trim" : has(b, "treat") ? "treat" : `x${jobs.length}`;
       job(k).btns.push(b);
     }
-    // due first, then most logged (this tank's history), then the card's order
-    const today = W.ARC.todayStr ? W.ARC.todayStr() : "", n = {};
-    (t.logs || []).forEach((l) => { const ty = l && l._d && l._d.type; if (ty) n[ty] = (n[ty] || 0) + 1; });
-    const due = { wc: !!(t.nextWc && today && t.nextWc <= today), topoff: !!(t.topInfo && (t.topInfo.due || t.topInfo.late)), feed: t.feedStatus === "due" || t.feedStatus === "late",
-      test: !!(t.testInfo && (t.testInfo.due || t.testInfo.late)), dose: !!(t.doseDue || []).length, treat: !!(t.treatRun || []).length };
     const PRI = ["wc", "feed", "test", "topoff", "dose", "filter", "trim", "treat", "molt"], pri = (j) => { const i = PRI.indexOf(j.k); return i < 0 ? PRI.length + j.at : i; }; // (a new tank: Water Change first)
-    jobs.sort((a, b) => (due[b.k] ? 1 : 0) - (due[a.k] ? 1 : 0) || (n[b.k] || 0) - (n[a.k] || 0) || pri(a) - pri(b));
+    // (s-shrimp, low vision at 2x text, and s-betta: the tiles moved about between visits as jobs came due and counts changed,
+    // so they couldn't be found by place. A fixed order now: the card's, whatever is due or logged most; test5932)
+    jobs.sort((a, b) => pri(a) - pri(b));
     const more = jobs.length > 6, shown = more ? jobs.slice(0, 5) : jobs, rest = more ? jobs.slice(5) : [];
     const pill = (b) => b.replace(/class="qb\b/, 'class="qb k-pill');
     let menus = "";

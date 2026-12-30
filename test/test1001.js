@@ -67,7 +67,7 @@ const quick = (t) => t.$$(".qgrid button").map((b) => b.lastChild.textContent.tr
   await t.click('[data-act="save"]'); assert.ok(/Enter The Humidity, The Temperature, Or Both/.test(t.err()));
   t.fill("f_rh", "101"); await t.click('[data-act="save"]'); assert.ok(/Humidity: Enter A Number/.test(t.err()));
   t.fill("f_rh", "55"); await t.click('[data-act="pickn"][data-v="0"]'); await t.click('[data-act="save"]');
-  assert.strictEqual(t.toast(), "✅ Logged: Azul 55% Humidity");
+  assert.strictEqual(t.toast(), "⚠️ Logged, Out Of Range: Azul 55% Humidity (Day Target 70–90%)"); // (said as it's logged: test5931)
   await t.click('[data-act="atab"][data-t="overview"]');
   assert.ok(/Humidity Low: 55% \(Day Target 70–90%\)/.test(t.$("main").textContent)); assert.ok(/Last Reading\s*55% Humidity · Today/.test(t.$(".kv").textContent));
   // Undo takes the reading back

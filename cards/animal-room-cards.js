@@ -357,6 +357,7 @@ const NOT_SHRIMP = /snail|nerite|ramshorn|limpet|fish|pleco|otocinclus|cory|tetr
 const fmtVal = (p, v) => { const u = wpUnit(p); return `${fmtNum(dispV(p.k, v))}${/^°[FC]$/.test(u) ? u : u ? ` ${u}` : ""}`; };
 const hasRange = (p) => p.lo != null || p.hi != null;
 const rangeTxt = (p) => { const n = (x) => fmtNum(dispV(p.k, x)); return !hasRange(p) ? "" : p.lo == null ? `≤${n(p.hi)}` : p.hi == null ? `≥${n(p.lo)}` : p.lo === p.hi ? n(p.lo) : `${n(p.lo)}–${n(p.hi)}`; };
+const rangeU = (p) => { const u = wpUnit(p), r = rangeTxt(p); return !r ? "" : `${r}${/^°[FC]$/.test(u) ? u : u ? ` ${u}` : ""}`; }; // ("75–80°F", "≤160 ppm")
 // compared in the unit shown: in °C a value on the shown edge (82 °F = 27.8 °C) is in range (0.05 °C slack)
 const outOf = (p, v) => { const sl = p.k === "temp" && TU === "C" ? 0.05 : 0, c = (x) => (sl ? +dispV(p.k, x) : +x); return (p.lo != null && c(v) < c(p.lo) - sl) || (p.hi != null && c(v) > c(p.hi) + sl); };
 // test results a kit can't give: refused when typed (values already saved are shown as they are)
@@ -1754,7 +1755,9 @@ class FishRoomCard extends RoomCardBase {
     const since = realDate(t.started) ? sinceOf(t.started) : "";
     // Smart Reminders: the tile's one line (a task past its usual), when the status line is shown
     const hab = !t.planned && !t.archived && !paused && this._show("status") && this._habTileHtml ? this._habTileHtml(t) : "";
-    return { size, level, status, temp, chips: shown, badge: this._onbBadge(t), since, hab };
+    // a value out of range from the latest test: its own line on the Tanks list rows (test5931)
+    const oor = warnOn && !t.planned && !t.archived && !paused && (t.outRange || []).length ? `Out Of Range: ${this._oorTxt(t.outRange)}` : "";
+    return { size, level, status, temp, chips: shown, badge: this._onbBadge(t), since, hab, oor };
   }
   // the tank page's four "what's next" cards: water change, feeding, last test, the next gear
   _appStatusCards(t) {
@@ -1764,7 +1767,7 @@ class FishRoomCard extends RoomCardBase {
     const inDays = (n) => (n < 0 ? `Overdue ${-n}d` : n === 0 ? "Today" : n === 1 ? "Tomorrow" : `In ${n}d`);
     const lastWc = t.lastWc ? `Last ${prettyShort(t.lastWc._d.date)}${t.lastWc._d.pct ? ` · ${t.lastWc._d.pct}%` : ""}` : "None Logged Yet";
     if (String(t.wcDays) === "0") out.push({ icon: "drop", label: "Water Change", value: "As Needed", sub: lastWc, tlog: "wc" });
-    else if (t.nextWc) { const n = leftOf(t.nextWc); out.push({ icon: "drop", label: "Water Change", value: inDays(n), sub: n > 0 && t.wcMaint ? `${WDAYS[wday(t.nextWc)]} (Maintenance Day) · ${lastWc}` : lastWc, level: n < 0 ? "late" : n === 0 ? "due" : "", tlog: "wc" }); }
+    else if (t.nextWc) { const n = leftOf(t.nextWc); out.push({ icon: "drop", label: "Water Change", value: !t.lastWc && t.statusText === "Water Change Never Logged" ? "Never Logged" : inDays(n), sub: n > 0 && t.wcMaint ? `${WDAYS[wday(t.nextWc)]} (Maintenance Day) · ${lastWc}` : lastWc, level: n < 0 ? "late" : n === 0 ? "due" : "", tlog: "wc" }); }
     else out.push({ icon: "drop", label: "Water Change", value: "None Logged Yet", sub: "", tlog: "wc" });
     // Top Off: only on a tank that tops off (a schedule or one logged), its own dates, never the Water Change's (test1401)
     if (t.topInfo || t.lastTop) {
@@ -1784,6 +1787,12 @@ class FishRoomCard extends RoomCardBase {
     return out;
   }
   // Today: exactly the widget's rows (widgetRows), what was logged today, and the next six days
+  // Today's Out Of Range rows: each tank whose latest test has a value outside its target or guide range (test5931)
+  appOutRange() {
+    if (!this._show("alerts")) return [];
+    return this._model().tanks.filter((x) => !x.archived && !x.planned && x.id && !x.broken && !isKitT(x) && !this._isPaused(x) && (x.outRange || []).length)
+      .map((t) => ({ uid: t.uid, tank: t.name, text: this._oorTxt(t.outRange), why: t.outRange.map((x) => `${wpName(x.p)} ${x.p.guide ? "Guide Range" : "Target"} ${rangeU(x.p)}`).join(" · "), date: t.lastTest && t.lastTest._d.date }));
+  }
   _appToday() {
     const today = todayStr(), { tanks } = this._model();
     const live = tanks.filter((x) => !x.archived && !x.planned && x.id && !x.broken && !isKitT(x) && !this._isPaused(x));
@@ -2101,8 +2110,17 @@ class FishRoomCard extends RoomCardBase {
     // the tank page's ⋮ menu is part of the page (aria-owns): while it is open the rest of the page can't be reached
     const tpg = ov && ov.querySelector(":scope > .tpage"); if (tpg) [...tpg.children].forEach((c) => { if (s.appMenu === "tank") c.setAttribute("inert", ""); else c.removeAttribute("inert"); });
     window.ARC.APP.headLevels(r);
+    this._appBigText();
     this._appTell();
     this._appDoFocus();
+  }
+  // Big text (the phone's font size at 150% or more; the WebView scales every font size): the floating + Log is just its
+  // icon, and the tank page has none (its quick tiles and Log tab do the same), so it doesn't sit over values (s-shrimp at
+  // 200%; test5932). Read from this element's own size: the page's 16px, times the phone's text size.
+  _appBigText() {
+    if (window.APPKIT && window.APPKIT.bigText) { window.APPKIT.bigText(this); return; } // (the shared kit's: data-k-bigtext, as Corkbark and Leaflitter)
+    let big = false; try { big = parseFloat(getComputedStyle(this).fontSize) >= 24; } catch (e) { big = false; }
+    if (this.hasAttribute("data-k-bigtext") !== big) this.toggleAttribute("data-k-bigtext", big);
   }
   // @lazy end
   // The model only depends on the three lists and today's date, so it is rebuilt only when one of those changes
@@ -2113,8 +2131,9 @@ class FishRoomCard extends RoomCardBase {
     const key = (e) => { const x = this._items(e); return Array.isArray(x) && !x.length ? "empty" : x; };
     const a = key(F_LOG), b = key(F_TANKS), c = key(F_SUP), today = todayStr(), tu = TU, k = this._modelKey; // TU (shown temperature unit) also changes the tests' in-range checks
     const md = JSON.stringify(this._maintSet()); // (Maintenance Days moves due dates)
-    if (k && k.a === a && k.b === b && k.c === c && k.today === today && k.tu === tu && k.md === md) return this._modelVal;
-    this._modelVal = this._buildModel(); this._modelKey = { a, b, c, today, tu, md }; this._modelBuilds = (this._modelBuilds || 0) + 1;
+    const sp = !!(window.SpeciesData && Array.isArray(window.SpeciesData.list) && window.SpeciesData.list.length); // (the guide's ranges, once it's loaded: _guideRanges)
+    if (k && k.a === a && k.b === b && k.c === c && k.today === today && k.tu === tu && k.md === md && k.sp === sp) return this._modelVal;
+    this._modelVal = this._buildModel(); this._modelKey = { a, b, c, today, tu, md, sp }; this._modelBuilds = (this._modelBuilds || 0) + 1;
     return this._modelVal;
   }
   // Maintenance Days (MAINT above): the app's setting when it has days on, else null (the dashboard: always null)
@@ -2177,11 +2196,13 @@ class FishRoomCard extends RoomCardBase {
       if (t.planned) { status = "planned"; statusText = "Planned"; }
       else if (noWc) { status = "ok"; statusText = "Water Change As Needed"; }
       else if ((lastWc && addDays(lastWc._d.date, wcDays)) || (!lastWc && addDays(from0, wcDays))) {
-        // no water change logged yet: count from the tank's start (see from0)
+        // no water change logged yet: count from the tank's start (see from0); one more than a whole interval late says
+        // "Water Change Never Logged" (red, as Overdue: it needs its first one; s-parent read "Due (None Logged Yet)" as the
+        // least urgent tank on the list; test5933)
         nextWc = sNext("wc", wcDays, lastWc ? lastWc._d.date : "");
         const left = daysBetween(today, nextWc);
         status = left < 0 ? "late" : left === 0 ? "due" : "ok";
-        statusText = wcOff ? `Water Change ${SEASON.offTxt(seas("wc"), today)}` : left < 0 ? (!lastWc && -left > wcDays ? "Water Change Due (None Logged Yet)" : `Water Change Overdue ${-left}d`) : left === 0 ? "Water Change Due Today" : `Water Change In ${left}d`;
+        statusText = wcOff ? `Water Change ${SEASON.offTxt(seas("wc"), today)}` : left < 0 ? (!lastWc && -left > wcDays ? "Water Change Never Logged" : `Water Change Overdue ${-left}d`) : left === 0 ? "Water Change Due Today" : `Water Change In ${left}d`;
       }
       const molts = Object.create(null);
       dated.filter((l) => l._d.type === "molt").forEach((l) => { const w = l._d.what || "Molt"; (molts[w] = molts[w] || []).push(l._d.date); });
@@ -2328,7 +2349,9 @@ class FishRoomCard extends RoomCardBase {
       const lastTest = tests.length ? tests[tests.length - 1] : null;
       const latest = {};
       for (let i = tests.length - 1; i >= 0; i--) wp.forEach((p) => { const v = tests[i]._d[`p_${p.k}`]; if (latest[p.k] == null && v != null && v !== "" && !isNaN(+v)) latest[p.k] = { v: +v, date: tests[i]._d.date }; });
-      const outRange = t.planned ? [] : wp.filter((p) => latest[p.k] && outOf(p, latest[p.k].v)).map((p) => ({ p, v: latest[p.k].v }));
+      // (a value with no target of its own is held to the species guide's range for the tank's livestock: s-shrimp, test5931)
+      const gR = t.planned ? {} : this._guideRanges(t), wpS = wp.map((p) => (gR[p.k] && numOrNull(p.lo) == null && numOrNull(p.hi) == null ? { ...p, lo: gR[p.k][0], hi: gR[p.k][1], guide: true } : p));
+      const outRange = t.planned ? [] : wpS.filter((p) => latest[p.k] && outOf(p, latest[p.k].v)).map((p) => ({ p, v: latest[p.k].v }));
       // rising trend: the last three readings each went up, no water change was logged since the first of them, and the last is 30 days old at most
       const wcKeys = mine.filter((l) => l._d.type === "wc").map((l) => l._d.sortKey || 0);
       const rising = t.planned ? [] : wp.filter((p) => RISE_K.includes(p.k)).filter((p) => {
@@ -2937,7 +2960,25 @@ class FishRoomCard extends RoomCardBase {
     return false;
   }
   _viewKey() { const s = this._state; return [s.open, s.modal, s.editing, s.moving, s.sharing].map((x) => x || "").join("|"); }
-  _keepSelect(id) { return /^(mv_|f_unit$|f_cat$)/.test(id); }
+  // A water test typed and not logged yet is kept for its tank (on this screen, until the app closes): switching tabs, tapping
+  // Test again or going back to the tank brings the values back; logging it (or clearing every box) drops it (test5936)
+  _testDraftKeep(snap) {
+    const k = snap.keep, D = this._testDrafts = this._testDrafts || {}, uid = this._formUid;
+    if (this._testDraftDrop) { delete D[this._testDraftDrop]; this._testDraftDrop = null; return; }
+    if (!uid || k.ev !== "test") return;
+    const vals = {}; Object.keys(k).forEach((id) => { if (/^f_p_/.test(id) && String(k[id] || "").trim()) vals[id] = k[id]; });
+    if (Object.keys(vals).length) { if (String(k.fnote || "").trim()) vals.fnote = k.fnote; D[uid] = vals; } else delete D[uid];
+  }
+  _testDraftPut() {
+    const s = this._state, r = this.shadowRoot, ev = r.getElementById("ev");
+    this._formUid = ev ? s.open : null;
+    const D = this._testDrafts; if (!D || !s.open || !ev || ev.value !== "test" || !D[s.open]) return;
+    Object.entries(D[s.open]).forEach(([id, v]) => { const el = r.getElementById(id); if (el && !el.value) el.value = v; });
+  }
+  _keepSelect(id) { return /^(mv_|f_unit$|f_cat$|f_topu$)/.test(id); }
+  // Top Off by the inch or the gallon: the unit last logged on each tank, kept on this device (fishroom/pref.topUnit; test5930)
+  _topUnit(t) { try { const v = (JSON.parse(window.localStorage.getItem("fishroom/pref.topUnit") || "{}") || {})[t && t.uid]; return v === "gal" ? "gal" : "in"; } catch (e) { return "in"; } }
+  _topUnitSave(t, u) { try { const m = JSON.parse(window.localStorage.getItem("fishroom/pref.topUnit") || "{}") || {}; if (m[t.uid] === u) return; m[t.uid] = u; window.localStorage.setItem("fishroom/pref.topUnit", JSON.stringify(m)); } catch (e) { /* not kept: In next time */ } }
   // Edit Entry: values an entry can't lose
   _editRequired(d) { return ({ wc: ["pct"], sale: ["price"], expense: ["what", "price"], molt: ["what"], dose: ["what", "amount"], treat: ["what", "days"], note: ["note"] }[d.type] || []).concat(F_LIVE.includes(d.type) ? ["what", "count"] : []); }
   // refusals in Title Case. A value already missing in an older entry (a whole-tank Count) still lets its note be edited.
@@ -6062,6 +6103,7 @@ class FishRoomCard extends RoomCardBase {
     TU = this._tempUnit();
     const hadModal = !!this.shadowRoot.getElementById("ov");
     const snap = this._snapshot(), edKeep = this._edKeep();
+    this._testDraftKeep(snap);
     const s = this._state;
     const APP = this._app() ? window.ARC.APP : null; // the Siphon app's layout (layout: "app"); never on the dashboard
     if (APP) {
@@ -6255,7 +6297,8 @@ class FishRoomCard extends RoomCardBase {
       // Trim: pick any of the tank's plants (several at once), or type something else
       const trimBox = () => `<div class="lf trimwhat"><span id="trimlbl">${esc(lbl("what"))}</span>${actPl.length ? `<div class="seg wrap" role="group" aria-labelledby="trimlbl">${actPl.map((p) => `<button type="button" class="segb${trimSel.includes(p.id) ? " on" : ""}" data-trimpl="${esc(p.id)}" aria-pressed="${trimSel.includes(p.id)}">${esc(p.name)}</button>`).join("")}</div>` : ""}<input id="f_what" maxlength="200" list="whatlist" aria-label="${actPl.length ? "Something Else (Optional)" : esc(lbl("what"))}" placeholder="${actPl.length ? "Something else (optional)" : "e.g. Rotala"}"></div>`;
       // Top Off on a tank with its length and width: the amount In (to start) or Gal (test3111)
-      const topBox = () => `<div class="row2"><label class="lf">Amount Added (Optional)<input id="f_gal" inputmode="decimal" placeholder="e.g. 1"></label><label class="lf">Unit<select id="f_topu"><option value="in" selected>In</option><option value="gal">Gal</option></select></label></div>`;
+      // (the unit last used on this tank comes back; a redraw keeps the one showing, _keepSelect: test5930)
+      const topU = this._topUnit(t), topBox = () => `<div class="row2"><label class="lf">Amount Added (Optional)<input id="f_gal" inputmode="decimal" placeholder="e.g. 1"></label><label class="lf">Unit<select id="f_topu"><option value="in"${topU === "in" ? " selected" : ""}>In</option><option value="gal"${topU === "gal" ? " selected" : ""}>Gal</option></select></label></div>`;
       const box = (f) => f === "gal" && ev === "topoff" && topArea(t) ? topBox() : f === "what" && ev === "trim" ? trimBox() : f === "cat" && catAuto
         ? `<div class="muted small catline">Category: ${esc(window.ARC.showLabel(catPick || catFor(t, selVal)))} <button class="link" id="f_catchg">Change</button><input type="hidden" id="f_cat" value="${esc(catPick || catFor(t, selVal))}"></div>`
         : `<label class="lf">${esc(lbl(f))}${ctl(f)}</label>`;
@@ -6294,7 +6337,7 @@ class FishRoomCard extends RoomCardBase {
       if (!t.planned && t.testInfo && (t.testInfo.due || t.testInfo.late)) alerts.push(`Water Test ${dueW(t.testInfo)}`);
       if (!t.planned) t.doseDue.forEach((x) => alerts.push(`${withNoun(x.what, "Dose")} ${dueW(x)}`));
       if (t.health && ["gone", "stalled"].includes(t.health.k)) alerts.push(t.health.text);
-      t.outRange.forEach((x) => alerts.push(`${wpName(x.p)} ${fmtVal(x.p, x.v)} (Target ${rangeTxt(x.p)})`));
+      t.outRange.forEach((x) => alerts.push(`${wpName(x.p)} ${fmtVal(x.p, x.v)} (${x.p.guide ? "Guide Range" : "Target"} ${rangeTxt(x.p)})`));
       if (t.feedStatus === "late") alerts.push(t.feedText);
       const moltHtml = t.moltInfo.map((m) => `<div class="kv"><span>🦐 ${esc(m.who)}</span><span>Molted ${pretty(m.last)} (${agoT(m.last)})${m.avg ? ` · ~${m.avg}-Day Cycle, Next ≈ ${pretty(m.nextAbout)}` : ""}${m.soft ? `<br><b>🚫 Don't net until ${pretty(m.safeOn)}</b>` : ""}</span></div>`).join("");
       const popHtml = t.group === "Shrimp" && !t.planned && t.est != null
@@ -6303,7 +6346,11 @@ class FishRoomCard extends RoomCardBase {
       const qLine = (x) => { const q = t.quar.find((y) => y.name === x.name); return !q || !q.since || zeroRow(x) || t.archived ? "" : `<br><span class="small ${q.done ? "muted" : "warnc"}">${q.done ? "✅ Quarantine Done" : `🩺 Clear On ${esc(pretty(q.clear))}`}</span><br><span class="muted small">In Since ${esc(pretty(q.since))}${q.done ? "" : ` · Day ${q.day} Of ${t.qDays}`}</span>`; };
       // a row at 0 (every one moved or sold) stays in the data, so a later Added / Count lands on it, but isn't in the list:
       // "▸ N Moved, Sold Or Lost" at the bottom shows them (while the popup is open; Edit Tank still lists them to remove)
-      const lsRow0 = (x) => { const pk = this._P().rowKey(t.id, this._phRid(t, x)); const hi = s.hiLs && ((x.base && x.base.rid && s.hiLs.rid === x.base.rid) || (!s.hiLs.rid && s.hiLs.name === x.name)); const nm = `<span class="lsname">${this._phThumb(pk, "", x.name)}<span class="lsn">${esc(x.name)}${this._spChip(t, x)}</span></span>`; return zeroRow(x) ? `<div class="kv lsrow muted${hi ? " hirow" : ""}">${nm}<span>0 · Moved, Sold Or Lost ${this._phBtn(pk, x.name)}</span></div>` : `<div class="kv lsrow${hi ? " hirow" : ""}"${hi ? ' aria-current="true"' : ""}>${nm}<span><span class="lscnt">${x.count == null ? `<span class="muted">Not Counted</span>` : esc(fmtCount(x.count))} ${this._phBtn(pk, x.name)}</span>${qLine(x)}</span></div>`; };
+      // Loss on each row: Log Something on Loss for that animal, How Many 1, so a death is Livestock › Loss › Log (s-parent
+      // took 6 taps through More; test5934)
+      const lossOn = !t.archived && !t.planned && !this._isPaused(t);
+      const lossBtn = (x) => (lossOn && x.name ? `<button type="button" class="link small lsloss" data-lsloss="${esc(x.name)}" aria-label="Log A Loss: ${esc(x.name)}">Loss</button>` : "");
+      const lsRow0 = (x) => { const pk = this._P().rowKey(t.id, this._phRid(t, x)); const hi = s.hiLs && ((x.base && x.base.rid && s.hiLs.rid === x.base.rid) || (!s.hiLs.rid && s.hiLs.name === x.name)); const nm = `<span class="lsname">${this._phThumb(pk, "", x.name)}<span class="lsn">${esc(x.name)}${this._spChip(t, x)}</span></span>`; return zeroRow(x) ? `<div class="kv lsrow muted${hi ? " hirow" : ""}">${nm}<span>0 · Moved, Sold Or Lost ${this._phBtn(pk, x.name)}</span></div>` : `<div class="kv lsrow${hi ? " hirow" : ""}"${hi ? ' aria-current="true"' : ""}>${nm}<span><span class="lscnt">${x.count == null ? `<span class="muted">Not Counted</span>` : esc(fmtCount(x.count))} ${this._phBtn(pk, x.name)}${lossBtn(x)}</span>${qLine(x)}</span></div>`; };
       const lsRow = (x) => lsRow0(x) + this._spFindHtml(t, x);
       const lsOn = t.livestock.filter((x) => !zeroRow(x)), lsOut = t.livestock.filter((x) => zeroRow(x));
       const hiOut = s.hiLs && lsOut.some((x) => (x.base && x.base.rid && s.hiLs.rid === x.base.rid) || (!s.hiLs.rid && s.hiLs.name === x.name));
@@ -6463,6 +6510,7 @@ class FishRoomCard extends RoomCardBase {
       ${this._undoHtml()}
     </ha-card>${modal}${this._coachHtml(t)}${this._onbCelebHtml()}`;
     this._restore(snap);
+    this._testDraftPut();
     this._edPut(edKeep);
     this._bind(t, buyCfg, saleCfg, tanks, live);
     this._onbBind(t); // onboarding: welcome, guided setup, tour, sample tank, empty-state buttons
@@ -6649,6 +6697,14 @@ class FishRoomCard extends RoomCardBase {
     r.querySelectorAll("[data-open]").forEach((el) => el.addEventListener("click", () => { Object.assign(s, { open: el.dataset.open, appReturnBr: false, modal: null, ev: "note", confirmDel: null, editing: null, moving: null, whatSel: null, confirmArch: null, editLog: null, wparam: null, wgraph: null, recentN: 12, recentFocus: null, fromSearch: false, fcatSet: false, plHist: null, trimSel: [], hiLs: null, hiScroll: false, lsGone: null }); this._render(); }));
     // the tank popup's "▸ N Moved, Sold Or Lost": shows or hides its rows at 0
     r.getElementById("lsinfo")?.addEventListener("click", () => { s.lsInfo = !s.lsInfo; this._render(); });
+    // a livestock row's Loss: the Log tab's Loss form for that animal, How Many 1 (test5934)
+    r.querySelectorAll("[data-lsloss]").forEach((el) => el.addEventListener("click", () => {
+      const nm = el.dataset.lsloss;
+      if (this._app()) this._appLogFor("loss", nm);
+      else { Object.assign(s, { ev: "loss", whatSel: t.livestock.some((x) => x.name === nm) ? nm : null, trimSel: [], lossCause: null }); this._skipIds = F_NEW_EV; this._render(); this.shadowRoot.getElementById("ev")?.scrollIntoView?.({ block: "center" }); }
+      const f = this.shadowRoot.getElementById("f_count"); if (f && !f.value) f.value = "1";
+      if (f) try { f.focus({ preventScroll: true }); } catch (e) { /* no focus */ }
+    }));
     r.getElementById("lsgone")?.addEventListener("click", () => { s.lsGone = s.lsGone === s.open ? null : s.open; if (s.lsGone === null) s.hiLs = null; this._render(); });
     r.getElementById("moneypref")?.addEventListener("change", (e) => this._setMoneyPref(e.target.value));
     // tank size: the volume the dimensions make, kept up to date while typing
@@ -6850,6 +6906,7 @@ class FishRoomCard extends RoomCardBase {
       delete d.amount; delete d.unit;
       // a top off's gallons (optional: "Top Off" alone is fine; never a percent, test1400)
       const inU = ev === "topoff" && v("f_topu") === "in" && !!topArea(t), inMsg = { in: null, gal: null };
+      let oorMsg = "";
       if (d.gal != null) {
         if (!(d.gal > 0)) { this._refuse(`${inU ? "Inches" : "Gallons"} Added Must Be Above 0`); return; }
         if (!inU && d.gal > 100000) { this._refuse("Gallons Added Must Be 100,000 Or Less"); return; }
@@ -6869,6 +6926,10 @@ class FishRoomCard extends RoomCardBase {
           extra[`p_${p.k}`] = x.v; detail += ` · ${wpName(p)} ${fmtVal(p, x.v)}`;
         }
         if (!Object.keys(extra).length) { this._refuse("Enter At Least One Test Result"); return; }
+        // a value outside the tank's targets (or its livestock's guide range) is said as it's logged, not only on Overview (test5931)
+        const tv = {}; t.wp.forEach((p) => { if (extra[`p_${p.k}`] != null) tv[p.k] = extra[`p_${p.k}`]; });
+        const oo = this._testOut(t, tv);
+        if (oo.length) oorMsg = `⚠️ Logged, Out Of Range: ${oo.map((x) => `${wpName(x.p)} ${fmtVal(x.p, x.v)} (${x.p.guide ? "Guide Range" : "Target"} ${rangeU(x.p)})`).join(", ")} · ${t.name}`;
         // the time it was taken (a cleared box: no time, as older entries)
         const tm = v("ftime"); if (tm && !okTime(tm)) { this._refuse("Pick A Time Like 7:30 AM"); return; }
         if (tm) extra.time = tm; // (not in the summary: the lists show it from the entry)
@@ -6928,7 +6989,10 @@ class FishRoomCard extends RoomCardBase {
         return (await this._hlClose(hlId, null, null, true)) ? " · Health Case Open Again" : "";
       } : undefined;
       const topMsg = inMsg.in ? `✅ Top Off: ${topAmt(inMsg)}${d.what ? ` · ${d.what}` : ""}${d.note ? ` · ${noteTxt(d.note)}` : ""}` : ""; // (by the inch, test3111)
-      if (await this._logVia("fish_log", d, key, F_LOG, suffix + (hl.close ? " · Health Case Closed: Lost" : ""), topMsg, reopen)) {
+      const topU1 = ev === "topoff" && topArea(t) && r.getElementById("f_topu") ? (inU ? "in" : "gal") : null;
+      if (await this._logVia("fish_log", d, key, F_LOG, suffix + (hl.close ? " · Health Case Closed: Lost" : ""), topMsg || oorMsg, reopen)) {
+        if (topU1) this._topUnitSave(t, topU1);
+        if (ev === "test") this._testDraftDrop = t.uid;
         // clear the log form only (an entry being edited below, or the Ask box, keeps what was typed) and put its date back on today
         this._skipIds = /^(f_|fnote$|fdate$|ftime$)/; s.whatSel = null; s.fcatSet = false; s.catOpen = false; s.trimSel = []; s.tDosed = null; s.lossCause = null; s.hlSym = [];
         if (hl.close) await this._hlClose(hl.close, "lost", d.date || todayStr(), true); else s.hlCase = null;
@@ -7395,6 +7459,26 @@ class FishRoomCard extends RoomCardBase {
   _topDetail(inch, gal) { return topDetail(inch, gal); }
   // a tank's volume in US gallons (typed, or from its dimensions), or null
   _spGal(t) { return tankGal(t); }
+  // the species guide's water ranges every linked kind in the tank shares ({temp, ph, gh, kh, sg}: [lo, hi], temp in °F), used
+  // for a value the tank has no target for; none while the guide isn't loaded (never loaded for this) or the kinds don't agree
+  _guideRanges(t) {
+    const S = typeof window !== "undefined" && window.SpeciesData;
+    if (!S || !Array.isArray(S.list) || !S.list.length || typeof S.overlap !== "function") return {};
+    const ids = [...new Set((t.livestock || []).filter((x) => x && x.species && !zeroRow(x)).map((x) => x.species))];
+    if (!ids.length) return {};
+    let o; try { o = this.suggestTargets(ids); } catch (e) { return {}; }
+    const out = {};
+    if (!o || o.mixed || (o.conflicts || []).length) return out;
+    Object.entries(o.ranges || {}).forEach(([k, r]) => { if (Array.isArray(r) && isFinite(r[0]) && isFinite(r[1]) && +r[0] <= +r[1]) out[k] = [+r[0], +r[1]]; });
+    return out;
+  }
+  // a water test's values outside the tank's targets (or the guide's range for its livestock): [{p, v}] (test5931)
+  _testOut(t, vals) {
+    const gR = this._guideRanges(t);
+    return (t.wp || wpOf(t)).map((p) => (gR[p.k] && numOrNull(p.lo) == null && numOrNull(p.hi) == null ? { ...p, lo: gR[p.k][0], hi: gR[p.k][1], guide: true } : p))
+      .filter((p) => vals[p.k] != null && hasRange(p) && outOf(p, vals[p.k])).map((p) => ({ p, v: vals[p.k] }));
+  }
+  _oorTxt(list) { return list.slice(0, 2).map((x) => `${wpName(x.p)} ${fmtVal(x.p, x.v)}`).join(", ") + (list.length > 2 ? ` +${list.length - 2}` : ""); }
   _spTargets(t) {
     const out = {}, K = { temp: "t", ph: "ph", gh: "gh", kh: "kh", sg: "sg" };
     for (const p of wpOf(t)) if (K[p.k] && numOrNull(p.lo) != null && numOrNull(p.hi) != null) out[K[p.k]] = [+p.lo, +p.hi];

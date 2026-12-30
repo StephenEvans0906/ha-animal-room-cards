@@ -35,7 +35,7 @@ const files = (bins) => ({ "fishroom/tanks.json": JSON.stringify(bins), "fishroo
   // too warm for two (Rubber Ducky's 78 is the lowest top)
   $("rt_h").value = "65%"; $("rt_save").click(); await tick(150);
   check($("appsheet").classList.contains("hidden"), "saved: the sheet closes");
-  check(/Room Temperature Logged: 79°F · 🔥 Too Warm For 1/.test(h.toast()), `toast confirms with the verdict (${h.toast()})`);
+  check(/^⚠️ Room Temperature Logged: 79°F · 🔥 Too Warm For 1/.test(h.toast()), `toast confirms with the verdict, orange when out of range (${h.toast()}; test5931)`);
   const saved = JSON.parse(h.files["fishroom/room.json"] || "{}");
   check(saved.readings && saved.readings.length === 1 && saved.readings[0].t === 79 && saved.readings[0].h === 65, `room.json has it (${h.files["fishroom/room.json"]})`);
   let top = h.$(".iso-wrap .iso-room");

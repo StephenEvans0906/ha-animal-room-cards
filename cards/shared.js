@@ -128,10 +128,15 @@ const readNum = (text, kind, label) => {
   if (R.whole && /^[1-9]\d{0,2}\.000$/.test(s)) return ask(s.replace(".", ""), s.split(".")[0]);
   if (R.whole && /^\d+\.0+$/.test(s)) s = s.replace(/\.0+$/, "");
   const range = `${R.min.toLocaleString("en-US")} To ${R.max.toLocaleString("en-US")}`;
+  // a fraction where a number with decimals is asked ("1/2", "1/16", "1 1/2", "1-1/2" tsp): its value, to 4 decimals
+  // (s-planted: "1/2" tsp refused twice; test5935). Never in a whole-number or money box.
+  const fr = !R.whole && kind !== "money" ? /^(?:(\d+)[\s-]+)?(\d+)\s*\/\s*(\d+)$/.exec(s) : null;
+  if (fr && !(+fr[3] > 0)) return { err: `⚠️ ${label} Must Be A Number` };
+  if (fr) s = String(Math.round(((+fr[1] || 0) + +fr[2] / +fr[3]) * 10000) / 10000);
   if (R.whole) {
     if (!/^\d+$/.test(s)) return { err: `⚠️ ${label} Must Be A Whole Number` };
   } else if (!/^(\d+\.?\d*|\.\d+)$/.test(s)) return { err: `⚠️ ${label} Must Be A Number` };
-  else if (R.dec != null && (s.split(".")[1] || "").length > R.dec) return { err: `⚠️ ${label} Can Have Up To ${R.dec} Decimals` };
+  else if (!fr && R.dec != null && (s.split(".")[1] || "").length > R.dec) return { err: `⚠️ ${label} Can Have Up To ${R.dec} Decimals` };
   const v = +s;
   if (R.gt && !(v > R.min && v <= R.max)) return { err: `⚠️ ${label} Must Be More Than 0, Up To ${R.max.toLocaleString("en-US")}` };
   if (!(v >= R.min && v <= R.max)) return { err: `⚠️ ${label} Must Be ${range}` };

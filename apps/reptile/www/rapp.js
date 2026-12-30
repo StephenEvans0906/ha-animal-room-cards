@@ -286,7 +286,7 @@
       if (CB) CB.changed();
       if (opts.close !== false) closeSheet();
       const after = db.snapshot();
-      toast(`${opts.icon || "✅"} ${r.msg}`, opts.noUndo ? null : async () => {
+      toast(`${r.icon || opts.icon || "✅"} ${r.msg}`, opts.noUndo ? null : async () => {
         while (holding) await hold;
         if (db.snapshot() !== after) { toast("⚠️ Can't Undo: Something Changed Since"); return; }
         db.restore(before);
@@ -703,13 +703,20 @@
     const TIC = { arrival: "clipboard", job: "clipboard", feed: "food", care: "drop", freezer: "box", dose: "health", gear: "wrench", bulb: "bolt", weigh: "scale", quarantine: "health", quar: "health", supply: "box", shed: "shed", culture: "leaf", checkup: "health" };
     const kr = (r) => `<div class="trow k-row s-${r.state}"><button type="button" class="tt k-row-tap" ${r.a ? `data-act="animal" data-id="${esc(r.a.id)}"` : r.sup ? `data-act="more:supplies"` : `data-act="more:freezer"`}><span class="k-row-av" aria-hidden="true">${K.icon(TIC[r.kind] || "note", 22)}</span><span class="k-row-main"><span class="tn k-row-t">${esc(r.a ? r.a.name : r.sup ? "Supplies" : r.cult ? "Live Cultures" : "Freezer")}</span><span class="tx k-row-sub${r.state === "late" ? " late" : r.state === "due" || r.state === "warn" ? " warn" : ""}">${twoWay(r.text, todayShort(r))}${r.kind === "feed" && preyOf(r.a) ? `<span class="tprey"> · ${esc(preyOf(r.a))}${pulledFor(r.a) ? " (Pulled)" : ""}</span>` : ""}${r.q ? ` · <span class="warn">🧤 Quarantine: Service Last</span>` : ""}</span></span></button><div class="tdo k-row-end">${rowBtns(r)}</div></div>`;
     const rows = K ? `<div class="k-group">${m.todayRows.map(kr).join("")}</div>` : m.todayRows.map((r) => `<div class="trow s-${r.state}"><button type="button" class="tt" ${r.a ? `data-act="animal" data-id="${esc(r.a.id)}"` : r.sup ? `data-act="more:supplies"` : `data-act="more:freezer"`}><div class="tn">${esc(r.a ? r.a.name : r.sup ? "Supplies" : r.cult ? "Live Cultures" : "Freezer")}</div><div class="tx">${twoWay(r.text, todayShort(r))}${r.kind === "feed" && preyOf(r.a) ? `<span class="tprey"> · ${esc(preyOf(r.a))}${pulledFor(r.a) ? " (Pulled)" : ""}</span>` : ""}${r.q ? ` · <span class="warn">🧤 Quarantine: Service Last</span>` : ""}</div></button><div class="tdo">${rowBtns(r)}</div></div>`).join("");
+    // a reading out of its target (day / night temp or humidity), from the last 3 days: first, one row an animal (as Siphon's
+    // Out Of Range for water values; s-shrimp, test5931)
+    const oorA = m.active.filter((a) => !a.archived && (a.alerts || []).some((x) => x.k === "temp" || x.k === "rh"));
+    const oorTxt = (a) => a.alerts.filter((x) => x.k === "temp" || x.k === "rh").map((x) => x.text).join(" · ");
+    const oorHtml = !oorA.length ? "" : `<div class="sect${K ? " k-sect" : ""}" role="heading" aria-level="2" id="toor">Out Of Range</div>` + (K
+      ? `<div class="k-group">${oorA.map((a) => `<div class="trow k-row s-warn oor"><button type="button" class="tt k-row-tap" data-act="animal" data-id="${esc(a.id)}"><span class="k-row-av" aria-hidden="true">${K.icon("warn", 22)}</span><span class="k-row-main"><span class="tn k-row-t">${esc(a.name)}</span><span class="tx k-row-sub warn">${esc(oorTxt(a))}</span></span></button></div>`).join("")}</div>`
+      : oorA.map((a) => `<div class="trow s-warn oor"><button type="button" class="tt" data-act="animal" data-id="${esc(a.id)}"><div class="tn">⚠️ ${esc(a.name)}</div><div class="tx warn">${esc(oorTxt(a))}</div></button></div>`).join(""));
     const up = K ? `<div class="k-group">${m.upcoming.map((a) => `<div class="trow k-row s-ok"><button type="button" class="tt k-row-tap" data-act="animal" data-id="${esc(a.id)}"><span class="k-row-av" aria-hidden="true">${emoji(a)}</span><span class="k-row-main"><span class="tn k-row-t">${esc(a.name)}</span><span class="tx k-row-sub">${esc(a.statusText)}</span></span></button></div>`).join("")}</div>` : m.upcoming.map((a) => `<div class="trow s-ok"><button type="button" class="tt" data-act="animal" data-id="${esc(a.id)}"><div class="tn">${esc(a.name)}</div><div class="tx">${esc(a.statusText)}</div></button></div>`).join("");
     const fz = m.freezer.length ? `<button type="button" class="card" style="display:block;width:100%;text-align:left" data-act="more:freezer"><div class="small muted">Freezer</div><div class="chips">${m.freezer.map((f) => `<span class="chip ${f.empty ? "late" : f.low ? "warn" : ""}">${esc(f.count)} ${esc(f.name)}${f.old ? " · Old" : ""}</span>`).join("")}</div>${buyLines(m)}</button>` : "";
     const pay = m.pay && m.pay.all.length ? `<div class="card"><div class="small muted">Payday Feeding</div><div><b>${esc(M.pretty(m.pay.next, m.today))}</b> · ${m.pay.animals.length ? esc(m.pay.animals.map((a) => a.name).join(", ")) : "Nothing Due That Day"}</div></div>` : "";
     // one short row, not a stack of wide buttons above the list: "✅ Done For All: Feeding (10) Misting (5)" (flow review, test2400)
     const bulk = (m.bulk || []).length ? `<div class="bulkbar" role="group" aria-label="Done For All Due"><span class="bulklbl" aria-hidden="true">✅ Done For All:</span>${m.bulk.map((g) => `<button type="button" class="qb" data-act="bulk" data-k="${esc(g.key)}" aria-label="${esc(g.label)}: Done For All ${g.rows.length}">${esc(g.label)} (${g.rows.length})</button>`).join("")}</div>` : "";
     const body = !m.active.length ? `<div class="empty"><div class="ei">📅</div><h2>Nothing To Do Yet</h2><p>Feeds, care and freezer reminders show here once you add an animal.</p><button type="button" class="k-btn pri btn acc" data-act="addanimal">➕ Add Your First Animal</button></div>`
-      : `${awayHtml(m)}${m.todayRows.length ? `<div class="sect${K ? " k-sect" : ""}" role="heading" aria-level="2">Needs Doing</div>${bulk}${thawHtml(m)}${rows}` : `<div class="empty"><div class="ei">✅</div><h2>All Caught Up</h2><p>Nothing is due today.</p>${K ? `<button type="button" class="k-btn pri btn acc" data-act="log">✏️ Log Something</button>` : ""}</div>`}${m.upcoming.length ? `<div class="sect${K ? " k-sect" : ""}" role="heading" aria-level="2">Coming Up This Week</div>${up}` : ""}${BR ? BR.todayHtml() : ""}${pay}${fz ? `<div class="sect${K ? " k-sect" : ""}" role="heading" aria-level="2">Freezer</div>${fz}` : ""}`;
+      : `${awayHtml(m)}${oorHtml}${m.todayRows.length ? `<div class="sect${K ? " k-sect" : ""}" role="heading" aria-level="2">Needs Doing</div>${bulk}${thawHtml(m)}${rows}` : `<div class="empty"><div class="ei">✅</div><h2>All Caught Up</h2><p>Nothing is due today.</p>${K ? `<button type="button" class="k-btn pri btn acc" data-act="log">✏️ Log Something</button>` : ""}</div>`}${m.upcoming.length ? `<div class="sect${K ? " k-sect" : ""}" role="heading" aria-level="2">Coming Up This Week</div>${up}` : ""}${BR ? BR.todayHtml() : ""}${pay}${fz ? `<div class="sect${K ? " k-sect" : ""}" role="heading" aria-level="2">Freezer</div>${fz}` : ""}`;
     // (with the shared kit: no + Log on Today, as in Siphon and Leaflitter; the header has Search, as theirs)
     return appbar("Today", K ? (m.active.length ? `<button type="button" class="tbtn icon" data-act="search" aria-label="Search">🔍</button>` : "") : m.active.length ? `<button type="button" class="tbtn" data-act="log">✏️ Log</button>` : "") + `<main>${samplesBar()}${body}</main>`; // (no + Log on Today: it is for checking off, and + Log covered its last row)
   }
@@ -1103,13 +1110,12 @@
     return out.slice(0, 4);
   }
   // the animal page's quick actions with the kit (R12, Dec 29 2026, as Siphon's tank page): one tile per job, at most 6, 3
-  // across; what's due first, then what this animal logs most, then the rest; "More" (the log sheet, every kind) last. Feeding
+  // across, always in one order (test5932); "More" (the log sheet, every kind) last. Feeding
   // is one tile with a pop-up menu: Fed (saved at once, with Undo), Refused and Fed With… (the log sheet on Fed, its prey and
   // dusting picks); a snake's Shed and In Blue share one. The menu's choices are the page's own buttons (data-act).
   function quickFold(a, feeds, amph, q) {
     const K = W.APPKIT; K.qmenuBind(D);
     const id = esc(a.id), pill = (b) => b.replace('<button type="button"', '<button type="button" class="k-pill"'), item = (b) => b.replace('<button type="button"', '<button type="button" class="k-qitem"');
-    const n = {}; (a.logs || []).forEach((l) => { const t = l && l.d && l.d.type; if (t) n[t] = (n[t] || 0) + 1; });
     const jobs = [];
     const menu = (k, label, ic, items, at) => { const m = K.qmenu({ key: `${k}-${a.id}`, label, ic: K.icon(ic, 20), items: items.map(item).join("") }); jobs.push({ k, at, html: m.tile, menu: m.menu }); };
     if (feeds) menu("feed", "Feeding", "food", [q("fed", "🍽️", "Fed"), ...(amph ? [] : [q("refuse", "🙅", "Refused")]), `<button type="button" data-act="log" data-id="${id}" data-kind="feed"><span class="qi" aria-hidden="true">${K.icon("food", 20)}</span>Fed With…</button>`, ...(amph ? [] : [`<button type="button" data-act="regurg" data-id="${id}"><span class="qi" aria-hidden="true">${K.icon("health", 20)}</span>Regurgitated</button>`])], 0);
@@ -1124,10 +1130,9 @@
     if (!amph) jobs.push({ k: "reading", at: 5, html: pill(q("reading", "🌡️", "Temp / RH")) });
     jobs.push({ k: "note", at: 6, html: pill(q("note", "📝", "Note")) });
     if (!photos[a.id]) jobs.push({ k: "photo", at: 7, html: `<button type="button" class="k-pill" data-act="photo" data-id="${id}"><span class="qi" aria-hidden="true">${K.icon("camera", 20)}</span>Add A Photo</button>` });
-    const due = { feed: a.status === "due" || a.status === "late", care: a.careDue.some((c) => c.isDue), shed: a.status === "blue" };
-    const cnt = (k) => (k === "feed" ? (n.feed || 0) + (n.refuse || 0) : k === "shed" ? (n.shed || 0) + (n.blue || 0) : n[k] || 0);
-    const rank = (k) => (due[k] ? 2 : k === "photo" ? 1 : 0); // (no photo yet: Add A Photo right after what's due)
-    jobs.sort((x, y) => rank(y.k) - rank(x.k) || cnt(y.k) - cnt(x.k) || x.at - y.at);
+    // (a fixed order, as Siphon's since s104: tiles that moved as jobs came due or counts changed couldn't be found by place
+    // by a keeper with low vision; test5932)
+    jobs.sort((x, y) => x.at - y.at);
     const shown = jobs.length > 5 ? jobs.slice(0, 5) : jobs;
     return `<div class="qgrid k-pills k-q6" role="group" aria-label="Log Something">${shown.map((j) => j.html).join("")}${pill(q("more", "➕", "More"))}</div>${shown.map((j) => j.menu || "").join("")}`;
   }
@@ -1974,6 +1979,8 @@
   const readBox = (raw) => {
     const s = String(raw == null ? "" : raw).trim().replace(/^\$\s*/, "").replace(/^([-+])\s*\$\s*/, "$1");
     if (BOX_NUM.test(s)) return { n: +s.replace(/,/g, "") };
+    // a fraction ("1/2", "1 1/2" mL): its value, to 4 decimals (as Siphon's and Leaflitter's boxes; test5935)
+    const fr = /^(?:(\d+)[\s-]+)?(\d+)\s*\/\s*(\d+)$/.exec(s); if (fr && +fr[3] > 0) return { n: Math.round(((+fr[1] || 0) + +fr[2] / +fr[3]) * 10000) / 10000 };
     if (/\d\s*,\s*\d/.test(s) && /^[-+]?[\d.,\s]+$/.test(s)) return { comma: true };
     return { n: NaN };
   };
@@ -2163,6 +2170,13 @@
         const st = wk ? arrivalMark(a, wk, true, { by: r.id, auto: !s.arr }) : null; if (st && st.error) return st;
         // (a checklist not started yet is checked quietly: it shows as done once started)
         if (st && (s.arr || a.arrival.state === "open")) return { msg: `Logged: ${a.name} ${label} · Checklist: ${st.t} Done` };
+        // a reading outside the animal's day / night target is said as it's logged (as Siphon's water tests; test5931)
+        if (type === "reading") {
+          const tod = x.extra.night ? "Night" : "Day", rr = M.rangeOf(a.tgt, "rh" + tod), tr = M.rangeOf(a.tgt, "t" + tod), out = [];
+          if (tr && x.extra.tempF != null && (x.extra.tempF < tr[0] || x.extra.tempF > tr[1])) out.push(`${M.fmtG(x.extra.tempF)}°F (${tod} Target ${tr[0]}–${tr[1]}°F)`);
+          if (rr && x.extra.rh != null && (x.extra.rh < rr[0] || x.extra.rh > rr[1])) out.push(`${M.fmtG(x.extra.rh)}% Humidity (${tod} Target ${rr[0]}–${rr[1]}%)`);
+          if (out.length) return { icon: "⚠️", msg: `Logged, Out Of Range: ${a.name} ${out.join(", ")}` };
+        }
         return { msg: `Logged: ${a.name} ${label}${pull ? ` · ${fzName(pull)} Taken From The Freezer` : tookNone ? ` · No ${tookNone} Taken: The Freezer Had None On ${M.pretty(dt.v)}` : none ? ` · The Freezer Shows No ${none} Left: Recount Or Log A Purchase` : ""}` };
       });
     }
