@@ -440,6 +440,8 @@ const MONEY = {
     if (!sale && MONEY.orderOf(e) === "open" && e.date) { const n = daysBetween(e.date, todayStr()); if (n > 30) out.push(`On Order ${n} Days`); }
     if (e.price == null || e.price === "" || e.noPrice) out.push("Price");
     if (sale && !e.isTrade && !MONEY.qtyOf(e)) out.push("How Many");
+    // a sale of animals with no tank / bin / animal: no count went down (the card names it: "Bin", "Tank", "Animal")
+    if (sale && e.needsWhere) out.push(e.needsWhere);
     if (!e.cat || e.cat === "Other") out.push("Category");
     return out;
   },
@@ -1573,7 +1575,9 @@ class RoomCardBase extends HTMLElement {
       s.saleFor = e.target.value; if (s.salePre && (s.salePre.for || "") !== s.saleFor) s.salePre = null;
       if (cfg.prefill) {
         const now = (s.saleFor && cfg.prefill(s.saleFor)) || {};
-        for (const [id, k] of [["sqty", "qty"], ["sprice", "price"]]) { const el = r.getElementById(id); if (el && (el.value.trim() === "" || el.value === String(was[k] ?? ""))) el.value = now[k] != null ? String(now[k]) : ""; }
+        // (a trade is never given a price: Total Received stays blank unless money is typed, so a cashless trade isn't income)
+        const trade = Boolean(cfg.hasTrade && (r.getElementById("stype") || {}).value === "Traded");
+        for (const [id, k] of trade ? [["sqty", "qty"]] : [["sqty", "qty"], ["sprice", "price"]]) { const el = r.getElementById(id); if (el && (el.value.trim() === "" || el.value === String(was[k] ?? ""))) el.value = now[k] != null ? String(now[k]) : ""; }
         const say = r.getElementById("sprefill"); if (say) say.textContent = now.say || "";
         r.getElementById("sqty")?.dispatchEvent(new Event("input"));
       }

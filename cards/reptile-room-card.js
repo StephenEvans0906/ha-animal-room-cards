@@ -351,7 +351,7 @@ class ReptileRoomCard extends RoomCardBase {
     });
     const moneySales = salesLogs.map((l) => {
       const an = byId[l._d.animalId];
-      return { item: l, date: l._d.date || "", sortKey: l._d.sortKey || 0, price: rNum0(l._d.price), qty: rNum0(l._d.count), entity: an ? an.name : "General", noTank: !an, buyer: (l._d.buyer || "").trim(), cat: l._d.cat || "Other", what: l._d.what || "", platform: rTxt(l._d.platform).trim(), fee: rNum(l._d.fee) || 0 };
+      return { item: l, date: l._d.date || "", sortKey: l._d.sortKey || 0, price: rNum0(l._d.price), qty: rNum0(l._d.count), entity: an ? an.name : "General", noTank: !an, buyer: (l._d.buyer || "").trim(), cat: l._d.cat || "Other", what: l._d.what || "", platform: rTxt(l._d.platform).trim(), fee: rNum(l._d.fee) || 0, ...(!l._d.animalId && l._d.cat === "Animal" ? { needsWhere: "Animal" } : {}) };
     });
     // sales and purchases saved without a price: listed under Need A Look, not in the totals
     const moneyUnpriced = logs.filter((l) => ["sale", "expense"].includes(l._d.type) && rNum(l._d.price) == null).map((l) => {
