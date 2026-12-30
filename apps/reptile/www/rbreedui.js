@@ -87,8 +87,11 @@
     }
     // Today: the incubating clutches with their countdown ("Hatching Soon" in the last week)
     function todayHtml() {
-      const b = bm(); if (!b.incubating.length) return "";
-      return sect("Incubating") + b.incubating.map((c) => clutchRow(c, { btn: c.countdown.soon || c.countdown.late ? `<button type="button" class="qb acc" data-act="brhatch" data-id="${esc(c.id)}">Hatched</button>` : "" })).join("");
+      const b = bm(), recent = b.waiting.filter((c) => M.realDate(c.hatchDate || c.laid) && M.daysBetween(c.hatchDate || c.laid, R.model.today) <= 30);
+      if (!b.incubating.length && !recent.length) return "";
+      // (hatchlings not yet added as animals wait on Today too, with their Add button; corkfix #11)
+      const wait = recent.length ? sect("Hatchlings Waiting") + recent.map((c) => clutchRow(c, { btn: `<button type="button" class="qb acc" data-act="brhatchlings" data-id="${esc(c.id)}">Add ${c.waiting}</button>` })).join("") : "";
+      return wait + (!b.incubating.length ? "" : sect("Incubating") + b.incubating.map((c) => clutchRow(c, { btn: c.countdown.soon || c.countdown.late ? `<button type="button" class="qb acc" data-act="brhatch" data-id="${esc(c.id)}">Hatched</button>` : "" })).join(""));
     }
     // the animal page (Overview): its pairing or gravid row and its clutches, as mother or father
     function animalHtml(a) {
@@ -165,7 +168,13 @@
     // ---------- forms ----------
     const opts = (list, sel, none) => (none ? `<option value="">${esc(none)}</option>` : "") + list.map((a) => `<option value="${esc(a.id)}" ${a.id === sel ? "selected" : ""}>${esc(a.name)}${a.archived ? " (Archived)" : ""}</option>`).join("");
     const females = (keep) => R.model.animals.filter((a) => (!a.archived || a.id === keep) && !isMale(a));
-    const malesFor = (damId, keep) => R.model.animals.filter((a) => (!a.archived || a.id === keep) && a.id !== damId && !isFemale(a));
+    // (males of her species first: a leopard gecko isn't offered for a ball python; none of hers → every male, as before)
+    const sameSp = (a, b) => !!a && !!b && ((a.guide && a.guide === b.guide) || (!!M.fold(a.species).trim() && M.fold(a.species).trim() === M.fold(b.species).trim()));
+    const malesFor = (damId, keep) => {
+      const all = R.model.animals.filter((a) => (!a.archived || a.id === keep) && a.id !== damId && !isFemale(a)), dam = R.model.byId[damId];
+      const mine = dam && (dam.species || dam.guide) ? all.filter((a) => a.id === keep || sameSp(a, dam) || (!a.species && !a.guide)) : all;
+      return mine.some((a) => a.id !== keep) ? mine : all;
+    };
     // the father picker: one of the keeper's males, or a name typed ("Not One Of Mine")
     function sireField(damId, sel, typed) {
       const list = malesFor(damId, sel), mine = sel && list.some((a) => a.id === sel);
@@ -201,7 +210,7 @@
         const sire = s.sire != null ? s.sire : it ? d.mateId || (d.what ? "__other" : "") : lm ? lm.id || "__other" : "";
         const typed = s.sirename != null ? s.sirename : it ? (d.mateId ? "" : d.what || "") : lm && !lm.id ? lm.name : "";
         const male = `<label>${type === "pair" ? "Paired With" : "Male"}${type === "lock" ? ` <span class="opt">(Optional)</span>` : ""}<select id="b_sire">${opts(malesFor(dam.id, sire), sire === "__other" ? "" : sire, "Pick The Male")}<option value="__other" ${sire === "__other" ? "selected" : ""}>Not One Of Mine (Type The Name)</option></select></label><input id="b_sirename" class="${sire === "__other" ? "" : "hidden"}" value="${esc(sire === "__other" ? typed : "")}" maxlength="80" autocomplete="off" aria-label="Male's Name" placeholder="Male's Name">`;
-        return R.sh(it ? `Edit ${B.LABEL[d.type] || "Pairing"}` : "Log Pairing") + `<label>Female<select id="b_dam">${opts(fl, dam.id)}</select></label><label>What Happened</label><div class="pick" role="group">${kinds.map(([k, t]) => `<button type="button" data-act="brpk" data-v="${k}" aria-pressed="${k === type}">${t}</button>`).join("")}</div>${withMale ? male : ""}${type === "preshed" ? `<div class="hint">Most snakes lay about four weeks after the pre-lay shed. Get the nest box ready.</div>` : type === "ovul" ? `<div class="hint">Ovulation shows as a big mid-body swelling for a day or so. The pre-lay shed usually follows in two to three weeks.</div>` : ""}${dateBox("Date", s.date || d.date || td)}${noteBox(s.note != null ? s.note : d.note)}` + R.acts("Save");
+        return R.sh(it ? `Edit ${B.LABEL[d.type] || "Pairing"}` : { lock: "Log A Lock", ovul: "Log Ovulation", preshed: "Log Pre-lay Shed", gravid: "Log Gravid" }[type] || "Log Pairing") + `<label>Female<select id="b_dam">${opts(fl, dam.id)}</select></label><label>What Happened</label><div class="pick" role="group">${kinds.map(([k, t]) => `<button type="button" data-act="brpk" data-v="${k}" aria-pressed="${k === type}">${t}</button>`).join("")}</div>${withMale ? male : ""}${type === "preshed" ? `<div class="hint">Most snakes lay about four weeks after the pre-lay shed. Get the nest box ready.</div>` : type === "ovul" ? `<div class="hint">Ovulation shows as a big mid-body swelling for a day or so. The pre-lay shed usually follows in two to three weeks.</div>` : ""}${dateBox("Date", s.date || d.date || td)}${noteBox(s.note != null ? s.note : d.note)}` + R.acts("Save");
       }
       if (s.kind === "brclutch") {
         const it = s.uid && logOf(s.uid), d = it ? M.P(it.description) : {};
@@ -219,12 +228,15 @@
         let body = "";
         if (kind === "eggs") {
           const inc = B.incOf(G() && dam.guide ? G().byId(dam.guide) : null);
+          // (the guide not loaded yet: say so and load it, never "no incubation time" for a species it has; corkfix #2)
+          const wait = !G() && !!dam.guide && !s.guideTried;
+          if (wait) { s.guideTried = true; R.loadGuide().catch(() => null).then(() => { if (R.ui.sheet === s) redraw({ guideTried: true }); }); }
           const w = inc ? B.hatchWindow({ laid: M.readDate(date) || td, incF: M.num(v("incF")) }, inc) : null;
           const methods = B.METHODS, mv = String(v("method"));
           body = `<div class="row2">${numBox("b_count", "Eggs Laid", v("count"))}<div></div></div><div class="row2">${numBox("b_good", "Good", v("good"), true)}${numBox("b_slugs", "Slugs / Infertile", v("slugs"), true)}</div><div class="hint">Leave Good blank to count every egg that isn't a slug. Candling later can change both.</div>`
             + `<div class="sect" role="heading" aria-level="2">Incubator <span class="muted small">(Optional)</span></div><label>Incubator<input id="b_incname" value="${esc(v("incName"))}" autocomplete="off" maxlength="60" placeholder="Incubator 1"></label><div class="row2"><label>Temp (°F)<input id="b_incf" inputmode="decimal" value="${esc(v("incF"))}"></label><label>Humidity (%)<input id="b_incrh" inputmode="decimal" value="${esc(v("incRh"))}"></label></div>`
             + `<label for="b_method">Method <span class="opt">(Optional)</span></label><div class="pick" role="group" aria-label="Pick A Method">${methods.map((x) => `<button type="button" data-act="brmethod" data-v="${esc(x)}" aria-pressed="${mv.toLowerCase() === x.toLowerCase()}">${esc(x)}</button>`).join("")}</div><input id="b_method" value="${esc(mv)}" autocomplete="off" maxlength="60" aria-label="Method" placeholder="Or type the method">`
-            + (w ? `<div class="hint ok">📖 From the care guide (${esc(w.label)}): hatching ${esc(B.md(w.from))}–${esc(B.md(w.to))}. It follows the laid date and the incubator temp.</div>` : `<div class="sect" role="heading" aria-level="2">Expected Hatch <span class="muted small">(Optional)</span></div><div class="hint">Typical Range Unknown: the care guide has no incubation time for ${esc(dam.species || "this species")}. Add the date you expect, for a countdown on Today.</div><div class="row2"><label>Expected Hatch<input id="b_expect" type="date" value="${esc(v("expect"))}"></label><div></div></div>`);
+            + (w ? `<div class="hint ok">📖 From the care guide (${esc(w.label)}): hatching ${esc(B.md(w.from))}–${esc(B.md(w.to))}. It follows the laid date and the incubator temp.</div>` : wait ? `<div class="hint" id="b_guidewait">📖 Checking the care guide for ${esc(dam.species || "this species")}…</div>` : `<div class="sect" role="heading" aria-level="2">Expected Hatch <span class="muted small">(Optional)</span></div><div class="hint">Typical Range Unknown: the care guide has no incubation time for ${esc(dam.species || "this species")}. Add the date you expect, for a countdown on Today.</div><div class="row2"><label>Expected Hatch<input id="b_expect" type="date" value="${esc(v("expect"))}"></label><div></div></div>`);
         } else {
           body = `<div class="row2">${numBox("b_count", "Born Alive", v("count"))}${numBox("b_still", "Stillborn", v("still"), true)}</div><div class="row2">${numBox("b_slugs", "Slugs / Infertile", v("slugs"), true)}<div></div></div>`;
         }
@@ -247,9 +259,18 @@
         const names = B.hatchlingNames(c.waiting, c.made.length + 1, R.model.animals.map((a) => a.name));
         const room = R.Gate.isPro() ? Infinity : Math.max(0, R.Gate.limit - R.model.active.filter((a) => !a.sample).length);
         const dam = c.dam || {}, mf = (s.f || {});
-        const rows = names.map((n, i) => `<div class="card brkid"><div class="row2"><label>Name<input id="b_n${i}" value="${esc(mf["n" + i] != null ? mf["n" + i] : n)}" autocomplete="off" maxlength="60"></label><label>Morph <span class="opt">(Optional)</span><input id="b_m${i}" value="${esc(mf["m" + i] != null ? mf["m" + i] : dam.morph || "")}" autocomplete="off"></label></div><button type="button" class="k-btn sec btn wide" data-act="brmake" data-i="${i}">➕ Add ${esc(mf["n" + i] || n)}</button></div>`).join("");
+        // (Morph starts empty: a baby's morph isn't the mother's. The parents' morphs and Normal are offered as picks, and
+        // Sex and Hets can be set per baby; corkfix #1)
+        const sire = c.sireId ? R.model.byId[c.sireId] : null;
+        const picks = [...new Set(["Normal", dam.morph, sire && sire.morph].map((x) => String(x || "").trim()).filter(Boolean))];
+        const sexOpt = (v) => [["", "Unknown"], ["Male", "Male"], ["Female", "Female"]].map(([k, t]) => `<option value="${k}"${String(v || "") === k ? " selected" : ""}>${t}</option>`).join("");
+        const rows = names.map((n, i) => `<div class="card brkid"><div class="row2"><label>Name<input id="b_n${i}" value="${esc(mf["n" + i] != null ? mf["n" + i] : n)}" autocomplete="off" maxlength="60"></label><label>Morph <span class="opt">(Optional)</span><input id="b_m${i}" value="${esc(mf["m" + i] != null ? mf["m" + i] : "")}" autocomplete="off" list="brmorphs" placeholder="Unknown"></label></div><div class="row2"><label>Sex<select id="b_x${i}">${sexOpt(mf["x" + i])}</select></label><label>Hets <span class="opt">(Optional)</span><input id="b_h${i}" value="${esc(mf["h" + i] != null ? mf["h" + i] : "")}" autocomplete="off" maxlength="80" placeholder="e.g. Het Clown"></label></div><button type="button" class="k-btn sec btn wide" data-act="brmake" data-i="${i}">➕ Add ${esc(mf["n" + i] || n)}</button></div>`).join("") + `<datalist id="brmorphs">${picks.map((x) => `<option value="${esc(x)}"></option>`).join("")}</datalist>`;
+        const parents = [dam.morph ? `${dam.name || "the mother"}: ${[dam.morph, dam.hets].filter(Boolean).join(" ")}` : "", sire && sire.morph ? `${sire.name}: ${[sire.morph, sire.hets].filter(Boolean).join(" ")}` : ""].filter(Boolean);
+        const g0 = G(), ge0 = g0 && dam.guide ? g0.byId(dam.guide) : null, gf0 = ge0 && g0.fill ? g0.fill(ge0, "baby") : null;
+        const care = gf0 && gf0.feedDays ? ` They start on the care guide's ${baby.toLowerCase()} feeding: every ${gf0.feedDays} days${gf0.preyPct ? `, prey ${gf0.preyPct[0]}–${gf0.preyPct[1]}% of body weight` : ""}.` : !g0 && dam.guide ? " Checking the care guide for their feeding…" : "";
+        if (!g0 && dam.guide && !s.guideAsk) { s.guideAsk = true; R.loadGuide().then(() => { if (R.ui.sheet === s) { keepForm(s); R.openSheet("brhatchlings", { cid: s.cid, f: s.f, guideAsk: true }); } }).catch(() => {}); }
         const lim = room === Infinity ? "" : `<p class="small ${room < c.waiting ? "warn" : "muted"}">${room ? `Free keeps up to ${R.Gate.limit} active animals: room for ${room} more.` : `Free keeps up to ${R.Gate.limit} active animals and you have ${R.model.active.filter((a) => !a.sample).length}.`} ${esc(R.CFG.proName)} removes the limit.</p>`;
-        return R.sh(`${baby}s: ${pairName(c)}`) + `<p class="muted small">Each one is added with ${esc([dam.species, c.dam ? `${c.dam.name} as mother` : "", c.sireName ? `${c.sireName} as father` : ""].filter(Boolean).join(", "))} and ${esc(pretty(c.hatchDate || c.laid))} as its ${c.kind === "birth" ? "birthday" : "hatch day"}. Change any name first.</p>${lim}${rows}<div class="err hidden" id="sherr" role="alert"></div><div class="acts"><button type="button" class="k-btn sec btn" data-act="close">Cancel</button><button type="button" class="k-btn pri btn acc" data-act="brmakeall">➕ Add All ${c.waiting}</button></div>`;
+        return R.sh(`${baby}s: ${pairName(c)}`) + `<p class="muted small">Each one is added with ${esc([dam.species, c.dam ? `${c.dam.name} as mother` : "", c.sireName ? `${c.sireName} as father` : ""].filter(Boolean).join(", "))} and ${esc(pretty(c.hatchDate || c.laid))} as its ${c.kind === "birth" ? "birthday" : "hatch day"}.${esc(care)} Change any name first.</p>${parents.length ? `<p class="muted small">Parents' morphs: ${esc(parents.join(" · "))}. Leave Morph empty until you know it.</p>` : ""}${lim}${rows}<div class="err hidden" id="sherr" role="alert"></div><div class="acts"><button type="button" class="k-btn sec btn" data-act="close">Cancel</button><button type="button" class="k-btn pri btn acc" data-act="brmakeall">➕ Add All ${c.waiting}</button></div>`;
       }
       return R.sh("");
     }
@@ -385,19 +406,23 @@
         const x = { type, animal: dam.name, date: dt.v, note: note || undefined, extra: { clutchId: c.id } };
         if (f.count != null) x.count = f.count;
         if (s.kind === "brcandle") { x.extra.good = f.good; x.extra.slugs = f.slugs; }
-        return R.run(() => { const r = R.logEntry(x); return r.ok ? { msg: `Logged: ${msg}` } : { error: r.error }; });
+        // (Hatched: the toast offers Add Hatchlings straight away; corkfix #11)
+        const go = s.kind === "brhatch" && c.kind !== "birth" ? { label: "Add Hatchlings", fn: () => { const c2 = bm().byId[c.id]; if (c2 && c2.waiting) R.openSheet("brhatchlings", { cid: c.id }); } } : s.kind === "brhatch" ? { label: "Add Neonates", fn: () => { const c2 = bm().byId[c.id]; if (c2 && c2.waiting) R.openSheet("brhatchlings", { cid: c.id }); } } : undefined;
+        return R.run(() => { const r = R.logEntry(x); return r.ok ? { msg: `Logged: ${msg}`, act: go } : { error: r.error }; });
       }
       if (s.kind === "brhatchlings") return makeAnimals(s, null);
     }
     // the typed names and morphs, kept when the sheet is drawn again
-    const keepForm = (s) => { const f = {}; D.querySelectorAll('#sheethost [id^="b_n"], #sheethost [id^="b_m"]').forEach((e) => { f[e.id.slice(2)] = e.value; }); s.f = f; return f; };
+    const keepForm = (s) => { const f = {}; D.querySelectorAll('#sheethost [id^="b_n"], #sheethost [id^="b_m"], #sheethost [id^="b_x"], #sheethost [id^="b_h"]').forEach((e) => { f[e.id.slice(2)] = e.value; }); s.f = f; return f; };
     // hatchlings → animals: one (index i) or all waiting; with the parents, the hatch date as birthday, the species
     // and care settings from the mother (the guide's hatchling feeding when she's linked to it). One Undo takes them all back.
     function makeAnimals(s, one) {
       const c = bm().byId[s.cid]; if (!c) return R.closeSheet();
+      // (the guide's hatchling feeding needs the guide: loaded first when it isn't yet, then saved; corkfix #1)
+      if (!G() && c.dam && c.dam.guide && !s.guideTried) { s.guideTried = true; return R.loadGuide().catch(() => null).then(() => (R.ui.sheet === s ? makeAnimals(s, one) : false)); }
       const names = B.hatchlingNames(c.waiting, c.made.length + 1, R.model.animals.map((a) => a.name));
       const idx = one != null ? [one] : names.map((x, i) => i);
-      const want = idx.map((i) => ({ i, name: M.titleCase(R.val("b_n" + i).replace(/\s+/g, " ")), morph: M.titleCase(R.val("b_m" + i).replace(/\s+/g, " ")) }));
+      const want = idx.map((i) => ({ i, name: M.titleCase(R.val("b_n" + i).replace(/\s+/g, " ")), morph: M.titleCase(R.val("b_m" + i).replace(/\s+/g, " ")), sex: R.val("b_x" + i), hets: M.titleCase(R.val("b_h" + i).replace(/\s+/g, " ")) }));
       for (const w of want) {
         if (!w.name) return err("Name: Give Each One A Name", "b_n" + w.i);
         const dup = R.model.animals.find((a) => a.name.toLowerCase() === w.name.toLowerCase());
@@ -421,7 +446,7 @@
         let k = c.made.length;
         for (const w of add) {
           k++;
-          const ch = { species, guide, group: M.groupOf(dam), morph: w.morph, hets: "", sex: "", stage: "baby", feedMode: dam.feedMode || "schedule", noFeedTracking: dam.feedMode === "none", feedDays: (gf && gf.feedDays) || dam.feedDays || 7, trackWeight: dam.trackWeight !== false, prey: "", freezerItem: "", acquired: born, hatched: born, dam: c.damId, sire: c.sireId || "", sireName, clutchId: c.id, hatchNo: k, source: "Own Breeding", lineage, care: { ...(dam.care || {}) }, careSet: {}, gear: [], qSince: "", qDays: "" };
+          const ch = { species, guide, group: M.groupOf(dam), morph: w.morph, hets: w.hets || "", sex: /^(Male|Female)$/.test(w.sex || "") ? w.sex : "", stage: "baby", feedMode: dam.feedMode || "schedule", noFeedTracking: dam.feedMode === "none", feedDays: (gf && gf.feedDays) || dam.feedDays || 7, trackWeight: dam.trackWeight !== false, prey: "", freezerItem: "", acquired: born, hatched: born, dam: c.damId, sire: c.sireId || "", sireName, clutchId: c.id, hatchNo: k, source: "Own Breeding", lineage, care: { ...(dam.care || {}) }, careSet: {}, gear: [], qSince: "", qDays: "" };
           Object.keys(ch.care).forEach((x) => { ch.careSet[x] = R.today(); });
           const tgt = (gf && gf.tgt && Object.keys(gf.tgt).length ? gf.tgt : dam.tgt) || {}; if (Object.keys(tgt).length) ch.tgt = JSON.parse(JSON.stringify(tgt));
           if (gf && gf.preyPct && dam.group === "snake") ch.preyPct = gf.preyPct.slice();
@@ -434,7 +459,7 @@
         return { msg: (left ? `${what} · Free Keeps Up To ${R.Gate.limit} Active Animals: ${left} Still Waiting For ${R.CFG.proName}` : `${what}${c.waiting - add.length > 0 ? ` · ${c.waiting - add.length} Still Waiting` : ""}`) + cut };
       }).then((ok) => {
         // one added and more waiting: the sheet stays open with the rest (names typed for them kept)
-        if (ok && one != null) { const c2 = bm().byId[c.id]; if (c2 && c2.waiting) { const f = {}; let j = 0; names.forEach((n, i) => { if (i === one) return; f["n" + j] = kept["n" + i]; f["m" + j] = kept["m" + i]; j++; }); R.openSheet("brhatchlings", { cid: c.id, f }); } }
+        if (ok && one != null) { const c2 = bm().byId[c.id]; if (c2 && c2.waiting) { const f = {}; let j = 0; names.forEach((n, i) => { if (i === one) return; ["n", "m", "x", "h"].forEach((p) => { f[p + j] = kept[p + i]; }); j++; }); R.openSheet("brhatchlings", { cid: c.id, f }); } }
         return ok;
       });
     }
