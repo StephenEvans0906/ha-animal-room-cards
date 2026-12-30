@@ -33,7 +33,18 @@ async function boot(lists, { without = [] } = {}) {
     ...local.hass,
     connection: {
       ...local.hass.connection,
-      sendMessagePromise: (m) => { h.calls.push({ service: m.service, data: m.service_data }); return h.failScript && h.failScript(m.service, m.service_data) ? Promise.resolve({ response: { ok: false, error: "boom" } }) : local.hass.connection.sendMessagePromise(m); },
+      sendMessagePromise: async (m) => {
+        h.calls.push({ service: m.service, data: m.service_data });
+        // (several calls saved as one fish_batch: a failing call inside it fails alone, as it does one at a time)
+        if (h.failScript && m.service === "fish_batch") {
+          const calls = m.service_data.calls, bad = calls.map((c) => !!h.failScript(c.service, c.data)), rest = calls.filter((c, i) => !bad[i]);
+          const r = rest.length ? await local.hass.connection.sendMessagePromise({ ...m, service_data: { ...m.service_data, calls: rest } }) : { response: { ok: false, results: [] } };
+          const got = (r.response && r.response.results) || []; let k = 0;
+          const results = calls.map((c, i) => (bad[i] ? { ok: false, error: "boom" } : got[k++]));
+          return { ...r, response: { ...(r.response || {}), ok: results.some((x) => x && x.ok), results } };
+        }
+        return h.failScript && h.failScript(m.service, m.service_data) ? { response: { ok: false, error: "boom" } } : local.hass.connection.sendMessagePromise(m);
+      },
     },
     callService: (d, s, x) => { h.svc.push({ s, x }); return h.failSvc && h.failSvc(s, x) ? Promise.reject(new Error("boom")) : local.hass.callService(d, s, x); },
   };
