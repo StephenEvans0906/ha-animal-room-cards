@@ -1,5 +1,5 @@
 {
- "_note": "Coverage for Siphon iPhone 1.0.3 (scripts/notes-check.js): every user-facing commit since 1.0.2 (build 5034 from 7ea6f9c, live 2026-12-30, docs/launch/releases.json) and the What's New line that covers it, or skip: and why. Started 2026-12-30 with none: the commits after 7ea6f9c so far touch only store screenshots, docs, tests and CI. Add each new one as TODO, then its line. The v2 screenshots (store/ios/screenshots-v2) go on with this version (the workflow's screenshots input); they aren't an app change.",
+ "_note": "Coverage for Siphon iPhone 1.0.3 (scripts/notes-check.js), built from branch siphon-ios-1.0.3 at 10eecbe9: the approved 1.0.2 code (7ea6f9c, build 5034, live 2026-12-30) with only the version number raised, so the only commit in range is that bump. Check it with --commit 10eecbe9. The app commits on main after 7ea6f9c (639f6021, 66c13083, 44fcdf21) are not in this build: they go in the next iPhone version's file. The v2 screenshots (store/ios/screenshots-v2) go on with this version (the workflow's screenshots input); they aren't an app change.",
  "app": "siphon",
  "store": "ios",
  "version": "1.0.3",
@@ -10,5 +10,7 @@
    "section": "What's New (Paste Into App Store Connect)"
   }
  ],
- "commits": {}
+ "commits": {
+  "10eecbe9": "skip: version number only (MARKETING_VERSION 1.0.3) and the tests that read it; no app change"
+ }
 }
