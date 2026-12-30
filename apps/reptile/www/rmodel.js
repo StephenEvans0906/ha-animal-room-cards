@@ -284,6 +284,8 @@
   const PREY_RULE = { grow: [10, 15], adult: [5, 7] };
   // the freezer: a purchase still in it past this many days is Old (9 months, as the Reptile Room card has it)
   const REGURG_DAYS = 14;
+  const GRAVID_MAX = 90; // days a gravid sign pauses feeding before the female comes back to the list (corktrust #11)
+  const HATCH_SHED_MAX = 21; // a hatchling with no first shed logged comes due this many days after hatching
   const OLD_DAYS = 270, SHOP_DAYS = 21, ORDER_LEAD = 14, ORDER_DAYS = 35;
   // What To Buy (the Reptile Room card's buying rules, in the app). A size with Bought From "Mail Order" (source "order")
   // that runs short before an order could arrive (2 weeks: ordered by Friday, it ships the next week) is Order Or Bridge:
@@ -380,12 +382,21 @@
       const mine = logs.filter((l) => l.d.animalId === a.id);
       // (an entry whose date can't be read is left out of due dates)
       const last = (t) => { for (let i = mine.length - 1; i >= 0; i--) if (t.includes(mine[i].d.type) && mine[i].d.date) return mine[i]; return null; };
-      const lastOffer = last(["feed", "refuse"]), lastFeed = last(["feed"]), lastBlue = last(["blue"]), lastShed = last(["shed"]);
+      const lastOffer = last(["feed", "refuse"]), lastFeed = last(["feed"]), lastBlue = last(["blue"]), lastShed = last(["shed", "preshed"]); // (a Pre-lay Shed is a shed too: corktrust #9)
+      // gravid (corktrust #11): an Ovulation, Pre-lay Shed or Gravid sign with no clutch or birth on or after it pauses feeding,
+      // like In Blue (at most GRAVID_MAX days, then it comes back); after the clutch, the first offer a week later
+      const lastSign = a.archived ? null : last(["ovul", "preshed", "gravid"]), lastLitter = last(["clutch", "birth"]);
+      const gravidNow = !!(lastSign && !(lastLitter && lastLitter.d.date >= lastSign.d.date) && !(lastFeed && lastFeed.d.sortKey > lastSign.d.sortKey) && daysBetween(lastSign.d.date, today) <= GRAVID_MAX);
+      const afterLay = lastLitter && lastSign && lastLitter.d.date >= lastSign.d.date && !(lastOffer && lastOffer.d.sortKey > lastLitter.d.sortKey) && daysBetween(lastLitter.d.date, today) <= 120 ? lastLitter : null;
+      // a hatchling never fed (corktrust #11): its first feed comes after its first shed (the day after), not a week after hatching;
+      // with no shed in HATCH_SHED_MAX days it comes due anyway
+      const hatchD = realDate(a.hatched) && !lastOffer && daysBetween(a.hatched, today) <= 120 ? a.hatched : "";
+      const firstShed = hatchD ? mine.find((l) => (l.d.type === "shed") && realDate(l.d.date) && l.d.date >= hatchD) : null;
       const weights = mine.filter((l) => l.d.type === "weight" && num(l.d.grams) > 0).map((l) => ({ date: l.d.date, g: +l.d.grams, uid: l.uid }));
       const brum = a.archived ? { now: null, past: brumOf(mine, weights, today).past } : brumOf(mine, weights, today);
       // the newest brumation end with no feed or refusal logged after it: feeding counts again from that day
       const lastEnd = brum.past.find((p) => !lastOffer || p.endKey > lastOffer.d.sortKey) || null;
-      let due = null, status = "none", statusText = "", feedMoved = false;
+      let due = null, status = "none", statusText = "", feedMoved = false, retryFrom = "";
       const every = a.feedDays || 7;
       // Maintenance Days (snap): applied to the real due date, worked out from the day it was last done; Keep Exact Date
       // (a.keepExact) opts this animal out
@@ -397,21 +408,34 @@
       // (After Payday wins over Maintenance Days: those feeds aren't moved)
       const payday = a.sched === "payday" && !!payAnchor && a.feedMode === "schedule";
       const roundUp = (s, last, ev) => { if (payday) return payFeedOnOrAfter(s, payAnchor, payEvery, payWd); if (md) { const r = snap(s, last, ev || every); feedMoved = r !== s; return r; } return fday >= 0 ? onOrAfterWeekday(s, fday) : s; };
-      const inBlue = !!(lastBlue && (!lastOffer || lastBlue.d.sortKey > lastOffer.d.sortKey) && !(lastShed && lastShed.d.sortKey > lastBlue.d.sortKey));
+      // (only a feed or a shed ends In Blue: a refusal during blue is normal and keeps feeding paused, corktrust #2)
+      const blueOpen = !!(lastBlue && !(lastFeed && lastFeed.d.sortKey > lastBlue.d.sortKey));
+      const inBlue = blueOpen && !(lastShed && lastShed.d.sortKey > lastBlue.d.sortKey);
       const blueStale = inBlue && daysBetween(lastBlue.d.date, today) >= 14;
       if (brum.now) { status = "brum"; statusText = `Brumating Since ${pretty(brum.now.start, today)}${a.feedMode === "none" ? "" : ", Feeding Paused"}`; }
       else if (a.feedMode === "none") statusText = "Feeding Not Tracked";
       else if (a.feedMode === "log") { status = "log"; statusText = lastFeed ? `Last Fed ${ago(lastFeed.d.date, today)}` : "No Feeds Logged Yet"; }
       else if (inBlue && !blueStale) { status = "blue"; statusText = "In Blue, Feeding Paused"; }
+      else if (gravidNow) { status = "gravid"; statusText = `${lastSign.d.type === "preshed" ? "Pre-lay Shed" : lastSign.d.type === "ovul" ? "Ovulated" : "Gravid"} ${ago(lastSign.d.date, today)}, Feeding Paused`; }
+      else if (hatchD && !firstShed && daysBetween(hatchD, today) < HATCH_SHED_MAX) { status = "firstshed"; statusText = `Hatched ${ago(hatchD, today)} · First Feed After Its First Shed`; }
       else {
         // out of brumation: the first offer a week after it ended (or one schedule, when shorter)
         // In Blue safety net: 14 days with no shed logged, the snake comes back to the feeding list (owner, Dec 27 2026)
-        if (blueStale) due = roundUp(addDays(lastBlue.d.date, 14), lastBlue.d.date);
-        else if (lastEnd && !(lastBlue && (!lastOffer || lastBlue.d.sortKey > lastOffer.d.sortKey) && lastBlue.d.sortKey > lastEnd.endKey)) due = roundUp(addDays(lastEnd.end, Math.min(7, every)), lastEnd.end);
-        else if (lastBlue && lastShed && lastShed.d.sortKey > lastBlue.d.sortKey && (!lastOffer || lastBlue.d.sortKey > lastOffer.d.sortKey)) due = roundUp(addDays(lastShed.d.date, 1), lastShed.d.date);
+        if (blueStale) { due = roundUp(addDays(lastBlue.d.date, 14), lastBlue.d.date); if (lastOffer && lastOffer.d.sortKey > lastBlue.d.sortKey && lastOffer.d.type === "refuse") { const r = roundUp(addDays(lastOffer.d.date, Math.min(retryDays, every)), lastOffer.d.date); if (r > due) due = r; } }
+        else if (lastEnd && !(blueOpen && lastBlue.d.sortKey > lastEnd.endKey)) due = roundUp(addDays(lastEnd.end, Math.min(7, every)), lastEnd.end);
+        else if (blueOpen && lastShed && lastShed.d.sortKey > lastBlue.d.sortKey && (!lastOffer || lastOffer.d.sortKey < lastShed.d.sortKey)) due = roundUp(addDays(lastShed.d.date, 1), lastShed.d.date);
+        else if (afterLay) due = roundUp(addDays(afterLay.d.date, Math.min(7, every)), afterLay.d.date);
+        else if (hatchD && firstShed) due = roundUp(addDays(firstShed.d.date, 1), firstShed.d.date);
+        else if (hatchD) due = roundUp(addDays(hatchD, HATCH_SHED_MAX), hatchD);
         // (Regurgitated, a Refused entry with regurg: true: the next meal waits two weeks, or one schedule when longer; corkfix #8)
         else if (lastOffer && lastOffer.d.regurg === true) due = roundUp(addDays(lastOffer.d.date, Math.max(REGURG_DAYS, every)), lastOffer.d.date, Math.max(REGURG_DAYS, every));
-        else if (lastOffer) due = lastOffer.d.type === "feed" ? roundUp(addDays(lastOffer.d.date, fday >= 0 || payday ? Math.max(1, every - 3) : every), lastOffer.d.date) : payday ? addDays(lastOffer.d.date, Math.min(retryDays, every)) : roundUp(addDays(lastOffer.d.date, Math.min(retryDays, every)), lastOffer.d.date, Math.min(retryDays, every));
+        else if (lastOffer) {
+          const sched = (f) => roundUp(addDays(f.d.date, fday >= 0 || payday ? Math.max(1, every - 3) : every), f.d.date);
+          due = lastOffer.d.type === "feed" ? sched(lastOffer) : payday ? addDays(lastOffer.d.date, Math.min(retryDays, every)) : roundUp(addDays(lastOffer.d.date, Math.min(retryDays, every)), lastOffer.d.date, Math.min(retryDays, every));
+          // (a refusal on an early offer never pulls the next feed earlier: the later of the regular schedule and the retry, corktrust #8)
+          if (lastOffer.d.type === "refuse" && lastFeed && !payday) { const s0 = sched(lastFeed); if (s0 > due) due = s0; }
+          if (lastOffer.d.type === "refuse") retryFrom = lastOffer.d.date;
+        }
         // never fed here: a payday animal is due the next payday feeding; a new arrival on its New Arrival Checklist's first
         // feeding day (Day 7 snakes, Day 2 others: Today agrees with the checklist, D5); others one schedule after the day
         // they were added to the app (`added`, set by ReptileLogic on every add; older records: Acquired), so an existing
@@ -446,7 +470,7 @@
       let down = 0; for (let i = weights.length - 1; i > 0 && weights[i].g < weights[i - 1].g; i--) down++;
       const trackW = tracksWeight(a, weights.length > 0);
       if (down >= 2 && trackW && !brum.now) alerts.push({ k: "weight", text: `Losing Weight: −${fmtG(weights[weights.length - 1 - down].g - weights[weights.length - 1].g)} g Over ${down + 1} Weighings` });
-      const sheds = mine.filter((l) => l.d.type === "shed" && l.d.date).map((l) => ({ date: l.d.date, quality: l.d.quality || "", uid: l.uid }));
+      const sheds = mine.filter((l) => (l.d.type === "shed" || l.d.type === "preshed") && l.d.date).map((l) => ({ date: l.d.date, quality: l.d.quality || "", uid: l.uid }));
       sheds.forEach((x, i) => { x.gap = i ? daysBetween(sheds[i - 1].date, x.date) : null; });
       const gaps = sheds.map((x) => x.gap).filter((g) => g > 0).slice(-5);
       const shedAvg = gaps.length ? Math.round(gaps.reduce((t, g) => t + g, 0) / gaps.length) : null;
@@ -543,7 +567,7 @@
         return { name, act: gearAct(g), every, last: lastD, due: dueD, late, isDue: late != null && late >= 0, moved: dueD !== raw };
       });
       const bulbs = bulbsOf(a, mine, today, snap);
-      return { ...a, bulbList: bulbs, brum: brum.now, brumPast: brum.past, trackWeight: trackW, lastReading, targets, logs: mine, lastFeed, lastOffer, lastShed, weights, lastW, due, feedMoved: feedMoved && !!due, keepExact: !!a.keepExact, status, statusText, alerts, streak, sheds, shedAvg, sinceShed, shedSoon, careDue, jobList, course, quarantine, gearList: gear, badShed, blueSince, preySize: prey, prey: a.prey === "[object Object]" ? "" : a.prey, growth, payday };
+      return { ...a, bulbList: bulbs, brum: brum.now, brumPast: brum.past, trackWeight: trackW, lastReading, targets, logs: mine, lastFeed, lastOffer, lastShed, weights, lastW, due, feedMoved: feedMoved && !!due, keepExact: !!a.keepExact, status, statusText, alerts, streak, sheds, shedAvg, sinceShed, shedSoon, careDue, jobList, course, quarantine, gearList: gear, badShed, blueSince, gravid: status === "gravid", hatchling: !!hatchD, retryFrom: status === "ok" || status === "due" || status === "late" ? retryFrom : "", preySize: prey, prey: a.prey === "[object Object]" ? "" : a.prey, growth, payday };
     });
     const byId = Object.create(null); animals.forEach((a) => { byId[a.id] = a; });
     const active = animals.filter((a) => !a.archived);

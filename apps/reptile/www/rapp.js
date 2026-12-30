@@ -507,7 +507,7 @@
   }
 
   // ---------- helpers for screens ----------
-  const statusCls = (a) => ({ ok: "ok", due: "warn", late: "late", blue: "blue", brum: "blue" }[a.status] || "muted");
+  const statusCls = (a) => ({ ok: "ok", due: "warn", late: "late", blue: "blue", brum: "blue", gravid: "blue", firstshed: "blue" }[a.status] || "muted");
   const nameOf = (id) => (model.byId[id] ? model.byId[id].name : "");
   const fzName = (id) => { const f = model.allFreezer.find((x) => x.id === id); return f ? f.name : ""; };
   // one feeder's name from a size's plural name ("Medium Rats" → "Medium Rat", "Adult Mice" → "Adult Mouse"), and "1 Medium
@@ -1086,10 +1086,10 @@
     const SIT = "With The Sitter";
     const out = [];
     if (a.feedMode !== "none") {
-      const lf = a.lastFeed, v = a.away ? SIT : a.status === "due" ? "Due Today" : a.status === "late" && a.due ? `Overdue ${M.daysBetween(a.feedFrom || a.due, T)}d` : a.status === "ok" && a.due ? inD(a.due) : a.status === "blue" ? "In Blue" : a.status === "brum" ? "Paused" : lf ? M.ago(lf.d.date, T) : "Not Yet";
-      out.push({ icon: "food", label: "Feeding", value: esc(v), sub: esc([lf ? `Last ${M.ago(lf.d.date, T)}` : "No Feeds Logged Yet", plainFeed(a) ? `Every ${a.feedDays || 7} Days` : lf && lf.d.prey ? lf.d.prey : ""].filter(Boolean).join(" · ")), lv: a.away ? "" : L[a.status] || "", row: "Last Fed" });
+      const lf = a.lastFeed, v = a.away ? SIT : a.status === "due" ? "Due Today" : a.status === "late" && a.due ? `Overdue ${M.daysBetween(a.feedFrom || a.due, T)}d` : a.status === "ok" && a.due ? inD(a.due) : a.status === "blue" ? "In Blue" : a.status === "brum" || a.status === "gravid" || a.status === "firstshed" ? "Paused" : lf ? M.ago(lf.d.date, T) : "Not Yet";
+      out.push({ icon: "food", label: "Feeding", value: esc(v), sub: esc(a.status === "gravid" || a.status === "firstshed" ? a.statusText : [lf ? `Last ${M.ago(lf.d.date, T)}` : "No Feeds Logged Yet", plainFeed(a) ? `Every ${a.feedDays || 7} Days` : lf && lf.d.prey ? lf.d.prey : ""].filter(Boolean).join(" · ")), lv: a.away ? "" : L[a.status] || "", row: "Last Fed" });
     }
-    if (hasShed(a)) out.push({ icon: "shed", label: "Last Shed", value: esc(a.lastShed ? M.ago(a.lastShed.d.date, T) : "Not Yet"), sub: esc(a.status === "blue" ? "In Blue Now" : shedAdvice(a) || (a.lastShed ? M.QUALITY[a.lastShed.d.quality] || "" : "Log One To Start")), lv: a.status !== "blue" && shedAdvice(a) ? "warn" : "", row: "Last Shed" });
+    if (hasShed(a)) out.push({ icon: "shed", label: "Last Shed", value: esc(a.lastShed ? M.ago(a.lastShed.d.date, T) : "Not Yet"), sub: esc(a.status === "blue" ? "In Blue Now" : shedAdvice(a) || (a.lastShed ? (a.lastShed.d.type === "preshed" ? "Pre-lay Shed" : M.QUALITY[a.lastShed.d.quality] || "") : "Log One To Start")), lv: a.status !== "blue" && shedAdvice(a) ? "warn" : "", row: "Last Shed" });
     if (a.trackWeight) out.push({ icon: "scale", label: "Weight", value: esc(a.lastW ? `${M.fmtG(a.lastW.g)} g` : "Not Yet"), sub: esc(a.lastW ? `${M.g2oz(a.lastW.g)} oz · ${M.ago(a.lastW.date, T)}` : "Not Weighed Yet"), lv: a.growth && a.growth.word === "Down" ? "warn" : "", row: "Weight" });
     const tt = a.targets.find((t) => /temp/i.test(t.label)) || a.targets[0];
     if (tt) out.push({ icon: /humid|rh/i.test(tt.label) ? "drop" : "thermo", label: esc(tt.label), value: esc(fmtRange(tt)), sub: esc(a.lastReading ? `Last ${readingText(a.lastReading)}` : "No Reading Yet"), row: tt.label });
