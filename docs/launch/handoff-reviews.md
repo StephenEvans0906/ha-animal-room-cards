@@ -1,10 +1,14 @@
 # Handoff: Reply To Store Reviews (All 3 Apps, Both Stores)
 
 For the PC session (browser). Stephen approved on Dec 30, 2026, and this is repeatable: run it whenever Stephen says
-"do the reviews". Replies are public and go out under Stephen's name.
+"do the reviews". Replies are public. They go out from the developer account (One More Tank Studio), never with Stephen's name.
 
 **The rule Stephen chose:** post replies to 3, 4 and 5 star reviews yourself. For 1 and 2 star reviews, write the reply,
 show Stephen the review and your draft together, and post only what he approves (he may edit it).
+
+## First: Fix Replies Already Posted
+Any reply already posted that ends with "– Stephen" (or mentions Stephen anywhere): edit it on that store and remove
+the name, keeping the rest. Both stores let you edit a posted reply (Apple: Edit Response; Google: Edit reply).
 
 ## Where
 | App | App Store Connect (Apple ID) | Google Play Console package |
@@ -18,9 +22,9 @@ show Stephen the review and your draft together, and post only what he approves 
 - **Google:** Play Console → the app → Quality → Ratings and reviews → Reviews, filter **No reply**. Include closed-test
   feedback only if it shows there as a review.
 
-## How To Write The Replies (In Stephen's Voice)
-- Stephen is a solo developer who keeps fish, reptiles and isopods himself. First person, plain and friendly, 1–3 short
-  sentences. No "We value your feedback", no "Thank you for reaching out", no exclamation pile-ups, no emoji.
+## How To Write The Replies
+- Written as the developer, a small one-person studio whose keeper uses the apps for their own fish, reptiles and isopods.
+  First person ("I"), plain and friendly, 1–3 short sentences. No "We value your feedback", no "Thank you for reaching out", no exclamation pile-ups, no emoji.
 - Answer what the person actually said. Name the feature or problem they mentioned.
 - A bug: say what's happening if known, and whether it's fixed and in which version (see the table below). If it isn't
   fixed or you're not sure, say he's looking into it and ask them to use **More → Send Feedback** in the app so he can
@@ -32,7 +36,7 @@ show Stephen the review and your draft together, and post only what he approves 
   Leaflitter: 5 colonies free) and that the yearly plan has a 7-day free trial where that's true for the app.
 - Never: ask for a better rating, mention other apps or competitors, share personal details, or argue.
 - Different wording each time; don't paste the same reply twice.
-- Sign-off is optional: "– Stephen" at most.
+- **No sign-off and no name.** Never write "Stephen", "– Stephen" or any personal name in a reply.
 
 ## What's Fixed Or Coming (Use In Replies)
 | App | Version | What |
