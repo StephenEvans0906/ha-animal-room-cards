@@ -16,7 +16,10 @@ const { boot, check, done, tick, read } = require("./iso-boot.js");
   check(/Reminders On: 9:00 AM/.test(a.toast()), "turned on, says when");
   const list = [...a.pending.values()].sort((x, y) => x.schedule.at - y.schedule.at);
   check(list.length >= 1 && list.length <= 14 && list.every((n) => n.schedule.at.getHours() === 9 && n.schedule.at.getTime() > Date.now.call(a.w.Date)), "reminders at 9:00 AM, in the future, at most 14");
-  check(list.every((n) => /^🪲 \d+ Colon(y|ies) To Tend Today$/.test(n.title) && /Misting: /.test(n.body)), "each names what's due");
+  // (one per colony a day since the per-item reminders, 0fd2a763: "🪲 Dairy Cow: 1 Job Today" / "Misting: Dairy Cow", under
+  // Android's "Leaflitter · 3 Colonies To Tend"; a day past the budget gets one "🪲 3 Colonies To Tend Today")
+  const per = list.filter((n) => !n.groupSummary), who = (n) => (n.title.match(/^🪲 (.+): \d+ Jobs? Today$/) || [])[1];
+  check(per.length && per.every((n) => (who(n) && n.body.includes(`: ${who(n)}`)) || /^🪲 \d+ Colon(y|ies) To Tend Today$/.test(n.title)) && per.some((n) => /Misting: /.test(n.body)), "each names what's due");
   // a change redoes them: a misting logged today moves that colony's next reminder
   const before = JSON.stringify(list.map((n) => [n.id, n.body]));
   await a.w.IsoApp.local.hass.connection.sendMessagePromise({ type: "call_service", domain: "script", service: "isopod_log", service_data: { species: "Rubber Ducky", event: "Misted & Fed", date: "2026-12-12" } });

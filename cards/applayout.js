@@ -915,7 +915,7 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
       const def = QJOB.find((x) => x[0] === j.k), other = j.k === "wc" ? `<button class="qb k-qother" data-tlog="wc">Other Amount…</button>` : j.k === "topoff" ? `<button class="qb k-qother" data-tlog="topoff">Other Amount…</button>`
         : j.k === "dose" && !j.btns.some((b) => has(b, "doseform")) ? `<button class="qb k-qother" data-doseform="1">Other…</button>` : "";
       if (!K || !K.qmenu || !def || !def[2] || j.btns.length + (other ? 1 : 0) < 2) return j.btns.map(pill).join("");
-      const m = K.qmenu({ label: def[1], ic: ic(def[2], 20), items: j.btns.join("") + other, cls: "qb", attrs: `data-qjob="${j.k}"${j.btns.every((b) => / disabled[ >]/.test(b)) ? " disabled" : ""}` });
+      const m = K.qmenu({ key: `t-${j.k}`, label: def[1], ic: ic(def[2], 20), items: j.btns.join("") + other, cls: "qb", attrs: `data-qjob="${j.k}"${j.btns.every((b) => / disabled[ >]/.test(b)) ? " disabled" : ""}` });
       menus += m.menu; return m.tile;
     }).join("") + (more ? `<button class="qb k-pill" data-tlog="more" aria-label="More: Everything You Can Log">${ic("plus", 20)}More</button>` : "");
     return `<div class="quick k-pills k-q6" role="group" aria-label="Log Something">${tiles}</div>${menus}${rest.length ? `<div class="k-qhide" hidden>${rest.map((j) => j.btns.join("")).join("")}</div>` : ""}`;

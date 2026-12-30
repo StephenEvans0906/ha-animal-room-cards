@@ -16,7 +16,9 @@
 //  4. Photo Cards at 360 / 880 / 1100: a card without a photo has a 64-88px strip, clearly shorter than a photo; cards in a
 //     row are one height with their names level; Siphon's Add Photo For <name> still picks a photo, toasts, and the card
 //     grows to a full photo card.
+// (in two runs, each well inside the runner's 3 minutes: test5100 parts 1 and 3, test5101 parts 2 and 4)
 const assert = require("assert");
+const PARTS = (globalThis.T5100_PARTS || [1, 3]), PART = (n) => PARTS.includes(n), NAME = globalThis.T5100_NAME || "test5100";
 (async () => {
   const { chromium } = require("playwright");
   const R = require("./kit-rig"), O = require("./overlap-rig");
@@ -26,7 +28,7 @@ const assert = require("assert");
   try {
     // ---- 1. the tiles
     const need = { siphon: ["wc", "feed", "test", "gear:filter"], corkbark: ["feed", "shed", "weight", "reading"], leaflitter: ["Misted + Fed", "Protein", "Calcium", "Count"] };
-    for (const app of R.APPS) {
+    if (PART(1)) for (const app of R.APPS) {
       const h = await R.open(b, app);
       await h.page.setViewportSize({ width: 360, height: 800 }); await h.wait(300);
       const seen = new Set();
@@ -96,7 +98,7 @@ const assert = require("assert");
       }
       return { band: out, shadow: getComputedStyle(f).boxShadow };
     });
-    for (const app of R.APPS) {
+    if (PART(2)) for (const app of R.APPS) {
       const h = await R.open(b, app);
       for (const width of [360, 412]) for (const Z of [100, 200]) {
         await h.page.setViewportSize({ width, height: 780 });
@@ -119,7 +121,7 @@ const assert = require("assert");
     // ---- 3. quick actions: at most 6 tiles, one per job; presets in a pop-up menu (Siphon's Water Change: 30% logs one entry
     // with Undo; a tap outside closes it and logs nothing); More opens the Log tab; Corkbark's Feeding: Fed / Refused / Fed With…
     const DA = DEEP_ACTIVE;
-    for (const app of R.APPS) {
+    if (PART(3)) for (const app of R.APPS) {
       const h = await R.open(b, app);
       await h.page.setViewportSize({ width: 360, height: 780 }); await h.wait(300);
       const pages = await h.page.evaluate((s) => window.__deep(s).filter(window.__vis).length, OPEN[app]);
@@ -175,7 +177,7 @@ const assert = require("assert");
     }
     // ---- 4. Photo Cards: a card without a photo is a short strip (Add Photo still works and toasts); cards in a row are one
     // height, the names level, at an unfolded phone (880) and a tablet (1100)
-    {
+    if (PART(4)) {
       const fs = require("fs"), path = require("path");
       const JPG = path.join(__dirname, "..", "store", "photos", fs.readdirSync(path.join(__dirname, "..", "store", "photos")).find((f) => /\.jpe?g$/i.test(f)));
       for (const app of R.APPS) {
@@ -212,5 +214,5 @@ const assert = require("assert");
       }
     }
   } finally { await b.close(); }
-  console.log("test5100 ok: status tiles open their forms; + Log floats, every page clears it; quick actions ≤6 with pop-up menus; short no-photo cards, rows one height");
+  console.log(NAME === "test5100" ? "test5100 ok: status tiles open their forms; quick actions ≤6 with pop-up menus" : `${NAME} ok: + Log floats, every page clears it; short no-photo cards, rows one height`);
 })().catch((e) => { console.error(e); process.exit(1); });

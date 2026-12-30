@@ -118,6 +118,9 @@
   };
   // every species that fits what was typed, best first: [{id, n, sci, g, w, score, via}] (via: the name that matched)
   // opts.w: the tank's water ("fresh" | "brackish" | "salt") when known: species of other water rank lower
+  // a tie in score goes to the species more people keep: more trade names, easier care (typing "Pleco" offers the
+  // Bristlenose before 60 niche L-number plecos that match it as well)
+  const known = (id) => { const s = BY.get(id) || {}; return Math.min(10, Array.isArray(s.syn) ? s.syn.length : 0) + (s.care === "Easy" ? 3 : s.care === "Moderate" ? 1 : 0); };
   const search = (q, limit = 20, opts) => {
     const pw = opts && ["fresh", "brackish", "salt"].includes(opts.w) ? opts.w : "";
     const qTok = tokens(q); if (!qTok.length) return [];
@@ -133,7 +136,7 @@
       if (!b || sc > b.score || (sc === b.score && e.kind === "n")) best.set(e.s.id, { score: sc, via: e.label, kind: e.kind });
     }
     const out = [...best.entries()].map(([id, b]) => { const s = BY.get(id); return { id, n: s.n, sci: s.sci || "", g: s.g || "", w: s.w || "fresh", score: b.score, via: b.via }; })
-      .sort((a, b) => b.score - a.score || a.n.localeCompare(b.n)).slice(0, Math.max(1, limit));
+      .sort((a, b) => b.score - a.score || known(b.id) - known(a.id) || a.n.localeCompare(b.n)).slice(0, Math.max(1, limit));
     if (CACHE.size > 500) CACHE.clear();
     CACHE.set(ck, out);
     return out.map((x) => ({ ...x }));

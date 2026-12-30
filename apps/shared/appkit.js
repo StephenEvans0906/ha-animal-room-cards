@@ -643,11 +643,13 @@ details.k-fsect > summary:focus-visible { outline: 2px solid var(--k-accent); ou
     const st = el.style; st.removeProperty("--k-fitk");
     if (!el.clientWidth) return { k: 1, ok: true }; // (not laid out: left as drawn)
     const ow = st.overflowWrap; st.overflowWrap = "normal";
-    const room = () => el.clientWidth - 1; // (a pixel spare: the widths are whole pixels, the words aren't)
-    let k = 1, ok = el.scrollWidth <= room();
+    // (it fits when nothing sticks out: a block's scrollWidth is never under its clientWidth, so "under the width less a
+    // pixel" never held and every title came out at 96%; test3413. A shrink still aims a pixel short: whole pixels, words aren't)
+    const fits = () => el.scrollWidth <= el.clientWidth, room = () => el.clientWidth - 1;
+    let k = 1, ok = fits();
     for (let i = 0; i < 4 && !ok && k > min; i++) {
       k = Math.max(min, Math.floor((k * room()) / el.scrollWidth * 100) / 100); st.setProperty("--k-fitk", String(k));
-      ok = el.scrollWidth <= room();
+      ok = fits();
     }
     st.overflowWrap = ow; return { k, ok };
   }
@@ -655,7 +657,7 @@ details.k-fsect > summary:focus-visible { outline: 2px solid var(--k-accent); ou
   // wouldn't fit at 70% (the phone's biggest text, a 320-wide phone) the strip goes two across, the Money tiles one under
   // the other
   function fitStats(g) {
-    g.classList.remove("k-2up", "k-1up");
+    if (g.classList.contains("k-2up") || g.classList.contains("k-1up")) g.classList.remove("k-2up", "k-1up"); // (no change, no write)
     const pass = () => {
       let ok = true;
       for (const sel of [".k-stat-n", ".k-stat-l"]) { const els = [...g.querySelectorAll(sel)], r = els.map((e) => fitWords(e)); if (r.some((x) => !x.ok)) ok = false; const lo = Math.min(1, ...r.map((x) => x.k)); if (lo < 1) els.forEach((e) => e.style.setProperty("--k-fitk", String(lo))); }
@@ -667,19 +669,44 @@ details.k-fsect > summary:focus-visible { outline: 2px solid var(--k-accent); ou
   }
   // Money's Breakdown: stacked (k-bd-stack) when a row is wider than the group or a category's name would split mid-word
   function fitBreakdown(g) {
-    g.classList.remove("k-bd-stack"); if (!g.clientWidth) return;
+    if (g.classList.contains("k-bd-stack")) g.classList.remove("k-bd-stack"); if (!g.clientWidth) return;
     const rows = [...g.querySelectorAll(".k-bd-row:not(.k-bd-h)")].filter((r) => r.children.length > 1);
     const bad = rows.some((r) => { if (r.scrollWidth > r.clientWidth + 1) return true; const n = r.firstElementChild, ow = n.style.overflowWrap; n.style.overflowWrap = "normal"; const over = n.scrollWidth > n.clientWidth; n.style.overflowWrap = ow; return over; });
     if (bad) g.classList.add("k-bd-stack");
   }
   const FIT_TITLES = ".k-title, .k-sheet-title, .k-tile-v"; // (and a status tile's value: "Yesterday" at big text)
   let fitRO = null;
+  // what each part was fitted at (its width, words and text size): a part the same since is left alone, so a page kept on
+  // screen (Siphon's Tanks page under a tank) costs a read, not a fit that lays the page out once per part (test1241)
+  const fitSig = new WeakMap(), sigOf = (e) => `${e.clientWidth}|${W.getComputedStyle ? W.getComputedStyle(e).fontSize : ""}|${e.textContent}`;
   function fitParts(root) {
     if (!root || !root.querySelectorAll) return;
-    const one = (e) => { try { if (e.matches(".k-stats")) fitStats(e); else if (e.matches(".k-breakdown")) fitBreakdown(e); else fitWords(e); } catch (x) { /* never in the way */ } };
+    // (a fit is part of the draw, not a change by hand: the app card that keeps a page drawn the same, Siphon's, runs it
+    // (_appFit), so measuring never marks its page changed and it is kept, not drawn again; test1080, test1240)
+    const one = (e) => {
+      if (fitSig.get(e) === sigOf(e)) return;
+      const rn = e.getRootNode && e.getRootNode(), host = rn && rn.host;
+      const fit = () => { try { if (e.matches(".k-stats")) fitStats(e); else if (e.matches(".k-breakdown")) fitBreakdown(e); else fitWords(e); } catch (x) { /* never in the way */ } };
+      if (host && typeof host._appFit === "function") host._appFit(fit); else fit();
+      fitSig.set(e, sigOf(e));
+    };
     // (again when a part changes width: the phone turned, a sheet opened beside it; a frame later, so a fit never loops)
     if (!fitRO && W.ResizeObserver) { const w = new WeakMap(); fitRO = new W.ResizeObserver((list) => { for (const en of list) { const e = en.target, wd = Math.round(en.contentRect.width); if (w.get(e) === wd) continue; w.set(e, wd); (W.requestAnimationFrame || W.setTimeout)(() => one(e)); } }); }
-    root.querySelectorAll(`.k-stats, .k-breakdown, ${FIT_TITLES}`).forEach((e) => { one(e); if (fitRO && !e.__kfit) { e.__kfit = true; fitRO.observe(e); } });
+    const all = [...root.querySelectorAll(`.k-stats, .k-breakdown, ${FIT_TITLES}`)];
+    for (const e of all) if (fitRO && !e.__kfit) { e.__kfit = true; fitRO.observe(e); }
+    // (all read first, then all written: a few layouts for the page, not one per part; a title or tile value that fits at
+    // full size, nearly always, is done in that one pass)
+    const todo = all.filter((e) => fitSig.get(e) !== sigOf(e)); if (!todo.length) return;
+    const rn = root.getRootNode ? root.getRootNode() : null, host = rn && rn.host;
+    const run = () => {
+      const words = todo.filter((e) => !e.matches(".k-stats, .k-breakdown")), rest = todo.filter((e) => !words.includes(e));
+      const prep = words.map((e) => { const st = e.style, ow = st.overflowWrap; st.removeProperty("--k-fitk"); st.overflowWrap = "normal"; return { e, ow }; });
+      for (const p of prep) { p.cw = p.e.clientWidth; p.ok = !p.cw || p.e.scrollWidth <= p.cw; if (p.ok) p.sig = sigOf(p.e); }
+      for (const p of prep) p.e.style.overflowWrap = p.ow;
+      for (const p of prep) { if (p.ok) fitSig.set(p.e, p.sig); else { try { fitWords(p.e); } catch (x) { /* never in the way */ } fitSig.set(p.e, sigOf(p.e)); } }
+      for (const e of rest) { try { if (e.matches(".k-stats")) fitStats(e); else fitBreakdown(e); } catch (x) { /* never in the way */ } fitSig.set(e, sigOf(e)); }
+    };
+    if (host && typeof host._appFit === "function") host._appFit(run); else run();
   }
 
   // the detail page's hero: { av (photo / emoji / icon html), title, sub, status, lv: ok|warn|late, id (the title's id), tag }
@@ -826,10 +853,11 @@ details.k-fsect > summary:focus-visible { outline: 2px solid var(--k-accent); ou
     const mo = new W.MutationObserver(soon); mo.observe(node, { childList: true, subtree: true }); watchers.push({ mo, soon });
     run();
   }
-  // the tile that opens a menu, and the menu: items is the choices' html (the app's own buttons; each gets role="menuitem")
+  // the tile that opens a menu, and the menu: items is the choices' html (the app's own buttons; each gets role="menuitem").
+  // key: the menu's own name on the page ("wc", "feed-<animal id>"), so a page drawn again comes out the same (test1080)
   let qmN = 0;
-  const qmenu = ({ label, ic = "", items = "", cls = "", attrs = "", pill = true, text = "" }) => {
-    const id = `kqm${++qmN}`;
+  const qmenu = ({ label, ic = "", items = "", cls = "", attrs = "", pill = true, text = "", key = "" }) => {
+    const id = key ? `kqm-${String(key).replace(/[^\w-]/g, "_")}` : `kqm${++qmN}`;
     const its = String(items).replace(/<button\b(?![^>]*\brole=)/g, '<button role="menuitem" tabindex="-1"');
     return { tile: `<button type="button" class="${pill ? "k-pill " : ""}k-qopen${cls ? ` ${cls}` : ""}" aria-haspopup="menu" aria-expanded="false" aria-controls="${id}" data-kqm="${id}"${attrs ? ` ${attrs}` : ""}>${ic ? `<span class="qi" aria-hidden="true">${ic}</span>` : ""}<span class="k-qlabel">${text || label}<span class="k-qchev" aria-hidden="true">${icon("chevd", 14)}</span></span></button>`,
       menu: `<div class="k-qmenu" role="menu" id="${id}" aria-label="${label}" hidden>${its}</div>` };
