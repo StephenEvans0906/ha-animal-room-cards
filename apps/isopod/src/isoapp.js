@@ -227,7 +227,9 @@
     });
     return AB;
   }
-  async function abRead() { if (!abSetup()) return null; try { abSeen = { latest: await AB.stamp("latest"), older: await AB.stamp("older") }; } catch (e) { abSeen = { latest: null, older: null }; } render(); return abSeen; }
+  async function abRead() { if (!abSetup()) return null; try { abSeen = { latest: await AB.stamp("latest"), older: await AB.stamp("older") }; } catch (e) { abSeen = { latest: null, older: null }; } moreRedraw("autobackup"); return abSeen; }
+  // redraw only when More shows that row: a redraw elsewhere could land between the two taps of a double tap
+  const moreRedraw = (row) => { try { if (card && card.shadowRoot && card.shadowRoot.querySelector(`[data-app="${row}"]`)) render(); } catch (e) { /* drawn next time */ } };
   async function autoBackup() { if (!abSetup()) return false; const made = await AB.run().catch(() => false); if (made) pref("autoBackupNote", null); if (made || !abSeen) await abRead(); return made; }
   const abLine = () => { const a = abSeen && abSeen.latest, o = abSeen && abSeen.older, w = window.AutoBackupKit && window.AutoBackupKit.when; return !abSeen ? "Checking…" : a ? `${w(a.at)} · No Photos${o ? ` · Older: ${w(o.at)}` : ""}` : "None Yet (Made Weekly)"; };
   function autoSheet() {
@@ -275,7 +277,7 @@
       openRestore: (r, label) => { let t = r.text; try { const d = JSON.parse(t); d.photos = r.photos || []; t = JSON.stringify(d); } catch (e) { /* the copy as it is */ } restore(t, { cloud: label }); },
       openPro: () => proSheet(false, "Cloud Backup comes with Pro."),
       toast: (m, ms) => toast(ms ? { message: m, duration: ms } : m),
-      redraw: () => { if (sheetOpen() && $("sheett").textContent === "☁️ Cloud Backup") $("sheetbody").innerHTML = CB.html(); const l = cloudLine(); if (l !== cloudSaid) { cloudSaid = l; render(); } },
+      redraw: () => { if (sheetOpen() && $("sheett").textContent === "☁️ Cloud Backup") $("sheetbody").innerHTML = CB.html(); const l = cloudLine(); if (l !== cloudSaid) { cloudSaid = l; moreRedraw("cloud"); } },
     });
     return CB;
   }
