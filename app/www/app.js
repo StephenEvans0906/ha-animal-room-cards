@@ -625,6 +625,9 @@
   document.addEventListener("siphon-apptab", (e) => {
     const d = e.detail || {};
     told = d;
+    // a page opened from More (Maintenance Days, Calculators, Tank Journal, Export) closed by its own ✕, Cancel or Save goes
+    // back to More, as Android's Back does (an iPhone has only the ✕; it used to land on Tanks)
+    if (moreBack && !d.cover) { const st = (card && card._state) || {}; if (st.modal !== moreBack.modal && !st.open) { const g = moreBack.grp; moreBack = null; setTimeout(() => { navGo("more"); if (g) moreGo(g); }, 0); } }
     if (navTab !== "more" && d.tab && d.tab !== navTab) { navTab = d.tab; navMark(); }
     navCover();
     const b = $("navdue"); if (b) { b.textContent = d.due > 99 ? "99+" : String(d.due || ""); b.classList.toggle("hidden", !d.due); }
