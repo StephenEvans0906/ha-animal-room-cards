@@ -85,4 +85,4 @@ Times are UTC in this log (Stephen is Arizona time = UTC-7; quote him local time
 | 2026-12-29 7:55 PM AZ | Revised (dashboard fixes added: Claude text box on all 3 HA app pages, tab bar under the phone nav bar, quote bug): helper, merge, one full run, push, dashboards repinned, Reptiles switched | 2.5-3.5 h, done 10:30-11:30 PM | |
 | 2026-12-29 10:00 PM AZ | Siphon iPhone 1.0.2: new build with the CI fixes (a628d89a), Apple processing, submit to App Review | 1-1.5 h, submitted 11:00-11:30 PM | Submitted 10:06 PM (build and processing took 6 min) |
 | 2026-12-29 10:25 PM AZ | Release-notes gate: every user-facing change in a store upload has a notes line or a reason; blocks the iPhone submits and Play uploads for all 3 apps (helper) | 1.5-2.5 h, done 12:00-1:00 AM | Done 10:40 PM (74dbf706) |
-| 2026-12-29 11:00 PM AZ | New store screenshots: Siphon iPhone sizes, Corkbark and Leaflitter Play + iPhone (3 helpers) | 1-1.5 h, done 12:00-12:30 AM | Done 11:37 PM |
+| 2026-12-29 11:00 PM AZ | New store screenshots: Siphon iPhone sizes, Corkbark and Leaflitter Play + iPhone (3 helpers) | 1-1.5 h, done 12:00-12:30 AM | Done 11:28 PM |
