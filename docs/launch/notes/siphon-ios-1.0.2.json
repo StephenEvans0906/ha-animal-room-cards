@@ -1,0 +1,303 @@
+{
+ "_note": "Coverage for Siphon iPhone 1.0.2 (scripts/notes-check.js): every user-facing commit since 1.0.1 (42ce1fd) and the What's New line that covers it, or skip: and why. Submitted 2026-12-29 as build 5034 from 7ea6f9c.",
+ "app": "siphon",
+ "store": "ios",
+ "version": "1.0.2",
+ "since": "42ce1fd",
+ "notes": [
+  {
+   "file": "store/ios/release-1.0.2.md",
+   "section": "What's New (Paste Into App Store Connect)"
+  }
+ ],
+ "commits": {
+  "38091601": {
+   "subject": "App kit step 6: rows, groups and section headings (.k-row / .k-group / .k-sect) in More, Log and Today in all three apps; chips as 48px pills with quiet counts (.k-chip)",
+   "covers": "A fresh new look: one tab bar at the bottom, a cleaner header, and the same buttons, lists and sheets on every screen."
+  },
+  "93fa6315": {
+   "subject": "Due first: scheduled rows lead with when they are due (Siphon, Corkbark, Leaflitter)",
+   "covers": "Today and every schedule line put what's due first, and say it the same way everywhere."
+  },
+  "f038c743": {
+   "subject": "R6 card fixes: Reptiles card reads old values like Corkbark, Supplies no-change and level, Edit Entry old dates, Sex pick list",
+   "covers": "skip: dashboard only: the Reptiles card (cards/shared.js), not Siphon's screens"
+  },
+  "40daa4a3": {
+   "subject": "Corkbark R6: breeding Edit no-change saves, junk refused, one reader",
+   "covers": "Many fixes from two big test rounds: saves that keep what you didn't change, clearer messages, and better VoiceOver."
+  },
+  "5a32dd84": {
+   "subject": "R6 part S: Siphon no-change saves, one reader per value, voice/importer junk, wording",
+   "covers": "Many fixes from two big test rounds: saves that keep what you didn't change, clearer messages, and better VoiceOver."
+  },
+  "d94e0e18": {
+   "subject": "R6 Leaflitter fixes: no-change saves, one reader per value, junk refused",
+   "covers": "skip: other app only: Leaflitter's logic (app/www/isopodlogic.js isn't loaded by Siphon)"
+  },
+  "319bc271": {
+   "subject": "R7 Due First rows: due line colors win the cascade, one wording, trips, seasons, Room Equipment, UVB bulbs",
+   "covers": "Today and every schedule line put what's due first, and say it the same way everywhere."
+  },
+  "f7820e8a": {
+   "subject": "R7 Corkbark: one schedule reader for gear, card text targets, supply count/level, importer and Hand Over limits, script-copy junk, culture and sitter no-change saves",
+   "covers": "Many fixes from two big test rounds: saves that keep what you didn't change, clearer messages, and better VoiceOver."
+  },
+  "2bdddeaf": {
+   "subject": "R7 Siphon fixes: Edit Tank keeps chat shapes, one reader for fee/days/dose/added/qDays, importer comma rule, script copies refuse junk, Started year, gone tank, autodose case",
+   "covers": "Many fixes from two big test rounds: saves that keep what you didn't change, clearer messages, and better VoiceOver."
+  },
+  "2ec46d7b": {
+   "subject": "R7 Siphon: future-date checks for the Home Assistant copy only; tests 35/47 follow the R7 refusals",
+   "covers": "skip: Home Assistant copy only: store builds cut Home Assistant out"
+  },
+  "97f53652": {
+   "subject": "R7 Leaflitter fixes: schedule text, one due answer, old order/treatment dates, Restore and script junk",
+   "covers": "Many fixes from two big test rounds: saves that keep what you didn't change, clearer messages, and better VoiceOver."
+  },
+  "7a4f5fcd": {
+   "subject": "Leaflitter R8 fixes: impossible dates, Restore renames and old lines, trip rows, text caps",
+   "covers": "skip: other app only: Leaflitter's logic (app/www/isopodlogic.js isn't loaded by Siphon)"
+  },
+  "d274a573": {
+   "subject": "R8 Corkbark: gear with no schedule saves, rename keeps the row, Lights On / Off, script-copy junk",
+   "covers": "Many fixes from two big test rounds: saves that keep what you didn't change, clearer messages, and better VoiceOver."
+  },
+  "daf87d44": {
+   "subject": "Duet R8, Siphon: sync keeps text the card reads, renames keep history, sitter rows, importer numbers",
+   "covers": "Many fixes from two big test rounds: saves that keep what you didn't change, clearer messages, and better VoiceOver."
+  },
+  "fbab067b": {
+   "subject": "App kit step 1: apps/shared/appkit.js skeleton, copied and loaded by all three apps, per-app --k-* tokens (test3410)",
+   "covers": "skip: internal: the new look's skeleton file, nothing on screen yet"
+  },
+  "c9720b31": {
+   "subject": "App kit step 1 follow-up: load appkit.js first in Siphon (test411's script order), test902 lists Corkbark's appkit.js",
+   "covers": "skip: internal: script load order for the new look"
+  },
+  "18ee1feb": {
+   "subject": "App kit step 2: one toast (.k-toast) in all three apps: dark snackbar, Undo text button, just above + Log, stays at the bottom over a sheet, tap to dismiss (test3411; test1750 updated)",
+   "covers": "A fresh new look: one tab bar at the bottom, a cleaner header, and the same buttons, lists and sheets on every screen."
+  },
+  "cabd45f4": {
+   "subject": "App kit step 3: buttons: .k-btn 48px pills (primary / tonal secondary), .k-ibtn quiet round Edit / Delete with line icons, .k-fab 56px r16 + Log in all three apps (test3412)",
+   "covers": "A fresh new look: one tab bar at the bottom, a cleaner header, and the same buttons, lists and sheets on every screen."
+  },
+  "bccbe9d7": {
+   "subject": "App kit step 4: one header (.k-bar) in all three apps: logo + display-font title, round icon-only tonal buttons, soft shadow instead of a line, no ring on a focused heading (test3413; test523 updated)",
+   "covers": "A fresh new look: one tab bar at the bottom, a cleaner header, and the same buttons, lists and sheets on every screen."
+  },
+  "4b8a9b81": {
+   "subject": "Leaflitter R9: Edit Entry keeps untouched fields, Category reads and line check, one date reader, bad quarantine dates, sales polish",
+   "covers": "Many fixes from two big test rounds: saves that keep what you didn't change, clearer messages, and better VoiceOver."
+  },
+  "8a2f2c6b": {
+   "subject": "App kit step 5: one tab bar (.k-nav) in all three apps: 64px, the same 5 tabs, pill behind line icons (Corkbark loses its emoji tabs), + Log 16 above it; Siphon gains a room-wide Log tab (test3414; test511, test515, test821 updated)",
+   "covers": "A Log tab with everything you've logged, newest first, one card per day."
+  },
+  "9b5904ee": {
+   "subject": "R9 Corkbark and Reptiles card fixes: gear rename changes only the name",
+   "covers": "skip: other app only: Corkbark's logic (app/www/reptilelogic.js isn't loaded by Siphon)"
+  },
+  "5e69e027": {
+   "subject": "app-versions: Siphon iOS latest 1.0.1; What's New entry now for iPhone 1.0.2 (release step)",
+   "covers": "skip: the in-app What's New card's text (app/www/whatsnew.json), not a feature"
+  },
+  "ec052d36": {
+   "subject": "R9 Siphon fixes: dose rename onto a taken name, importer competing inputs, script-copy shapes, sync ranges, trips, readers",
+   "covers": "Many fixes from two big test rounds: saves that keep what you didn't change, clearer messages, and better VoiceOver."
+  },
+  "ee4946e4": {
+   "subject": "App kit round A review: Siphon's Money header is the kit bar, no ring on a focused popup title (Siphon, Leaflitter), Leaflitter's Today keeps Tend All in words beside Search; round-a side-by-side pictures and their script",
+   "covers": "A fresh new look: one tab bar at the bottom, a cleaner header, and the same buttons, lists and sheets on every screen."
+  },
+  "27e82218": {
+   "subject": "App kit step 7: sheets (.k-sheet / .k-full / .k-scrim): full screen for Add / Edit with a sticky Cancel / primary footer, a bottom sheet with a grab handle for short forms, one × (48 round), 22px titles, 14px labels, 48px boxes in all three apps",
+   "covers": "A fresh new look: one tab bar at the bottom, a cleaner header, and the same buttons, lists and sheets on every screen."
+  },
+  "b5b650fa": {
+   "subject": "App kit step 8: the main list in all three apps: Leaflitter's 4-up stat strip (.k-stats), Your Tanks / Animals / Colonies with a List / Photo Cards switch (.k-view, kept per app), Siphon's row (.k-row.k-card) or big photo cards (.k-pcard)",
+   "covers": "Show your tanks as a list or as big photo cards."
+  },
+  "714b1b4e": {
+   "subject": "App kit step 9: Money in all three apps: Siphon's month switcher (.k-month) and In / Spent / Net tiles with the change from last month (.k-stats.k-money), Purchase and Sale in the page (.k-btns), the Latest list; the chart and Breakdown below it (Siphon's own, the kit's .k-chart / .k-breakdown in Corkbark and Leaflitter)",
+   "covers": "Money shows each month's In, Spent and Net next to last month, with Purchase and Sale right on the page."
+  },
+  "f4cbb54a": {
+   "subject": "App kit step 8 follow-up: Siphon's layout CSS keeps no object-fit: cover (test516); the 48px row avatar crops with the kit's own rule",
+   "covers": "A fresh new look: one tab bar at the bottom, a cleaner header, and the same buttons, lists and sheets on every screen."
+  },
+  "3e0415d7": {
+   "subject": "App kit step 10: the detail page in all three apps: the kit's bar (back arrow, the name, round icon buttons), a hero (.k-hero: the photo wide above it or the emoji in a 64px box, the name, size or species, a status line with a dot), the quick buttons as one row of pills (.k-pills), underline tabs (.k-tabs), facts as kit groups of key / value rows (.k-kv)",
+   "covers": "Each tank's page has its photo, quick actions and status tiles up top, with tabs below."
+  },
+  "e20c9c49": {
+   "subject": "Corkbark R10 blockers: long father/lineage, stored Prey, Hand Over cuts, numeric bulb ids, chain renames",
+   "covers": "skip: other app only: Corkbark's logic (app/www/reptilelogic.js isn't loaded by Siphon)"
+  },
+  "a2e2edeb": {
+   "subject": "App kit step 10 follow-up: underline tabs wrap at big text (a second row, never a row that scrolls sideways: the phone sweeps), Siphon's quick pills clear the sticky bar when the tour scrolls to one, Corkbark's big-text rules stay as they were",
+   "covers": "Many fixes from two big test rounds: saves that keep what you didn't change, clearer messages, and better VoiceOver."
+  },
+  "637f0318": {
+   "subject": "App kit step 11: one empty state (.k-empty) for every empty page in all three apps: the picture (the app's icon on a first run), a one-line title in the display font, one line of help, one primary pill (more buttons tonal, links as text buttons)",
+   "covers": "A fresh new look: one tab bar at the bottom, a cleaner header, and the same buttons, lists and sheets on every screen."
+  },
+  "73b52dc3": {
+   "subject": "App kit round C leftovers: Siphon's More has the kit's header (the Siphon mark, the title, a round back button on its screens); Leaflitter's main tab is titled Leaflitter (\": Colonies\" for screen readers); Corkbark's main header gets ⋮ More Options like the other two; round B's deviations aligned with the draft",
+   "covers": "A fresh new look: one tab bar at the bottom, a cleaner header, and the same buttons, lists and sheets on every screen."
+  },
+  "1d631cf1": {
+   "subject": "Leaflitter R10 blockers: online orders stay isopods, Edit Entry keeps spaced/empty events",
+   "covers": "Many fixes from two big test rounds: saves that keep what you didn't change, clearer messages, and better VoiceOver."
+  },
+  "1b2bbbbc": {
+   "subject": "App kit round C review: the item's photo fills one 16:9 box above the hero in all three apps (Siphon's no longer runs off the right edge), Leaflitter's Colony Tools are kit rows in one group like Corkbark's ⋮ menu, Siphon's Clear Search loses its ✕; round-c capture script without the All Caught Up sheet (Today shows it)",
+   "covers": "Each tank's page has its photo, quick actions and status tiles up top, with tabs below."
+  },
+  "e31c5eb7": {
+   "subject": "App kit step 12: cleanup: the per-app CSS and markup the kit replaced is gone; the kit reads only --k-* tokens",
+   "covers": "skip: internal: the old CSS the new look replaced is removed, nothing changes on screen"
+  },
+  "f9bbfdd0": {
+   "subject": "App kit step 12 follow-up: Corkbark keeps its non-kit markup (some of its tests boot without the kit); Siphon's Today Done pill keeps its word whole at big text; Corkbark's No Matches line says Nothing Matches \"…\"",
+   "covers": "A fresh new look: one tab bar at the bottom, a cleaner header, and the same buttons, lists and sheets on every screen."
+  },
+  "2dcec029": {
+   "subject": "Kit polish: tab bar and + Log on every detail page, line-icon pills, nothing under + Log, the tab bar or the toast",
+   "covers": "A fresh new look: one tab bar at the bottom, a cleaner header, and the same buttons, lists and sheets on every screen."
+  },
+  "87ac2aa3": {
+   "subject": "Kit polish: one detail-page structure in all three apps",
+   "covers": "Each tank's page has its photo, quick actions and status tiles up top, with tabs below."
+  },
+  "1beac895": {
+   "subject": "Kit polish: + Log on Money in all three (the draft), accent titles on Siphon's More, Money and sheets; round-c pictures re-made",
+   "covers": "Money shows each month's In, Spent and Net next to last month, with Purchase and Sale right on the page."
+  },
+  "313caa19": {
+   "subject": "Kit polish 2: ⋮ as the kit's bottom sheet in Siphon, collapsible sections on long forms, line icons on More rows, Search in Siphon's Money bar",
+   "covers": "A fresh new look: one tab bar at the bottom, a cleaner header, and the same buttons, lists and sheets on every screen."
+  },
+  "12279d14": {
+   "subject": "Look audit: APPKIT.kitify (kit headings, buttons and line icons after every draw in all three apps), the audit crawler (test/audit-rig.js); emoji kept hidden behind kit icons so row text reads as before",
+   "covers": "A fresh new look: one tab bar at the bottom, a cleaner header, and the same buttons, lists and sheets on every screen."
+  },
+  "1c147d53": {
+   "subject": "Look audit: kitify covers chips, rows, sheet buttons, headings, dialogs and late-drawn pop-ups (APPKIT.watch on the page and the cards' shadow roots); crawler reads visible text",
+   "covers": "A fresh new look: one tab bar at the bottom, a cleaner header, and the same buttons, lists and sheets on every screen."
+  },
+  "8a78ec2c": {
+   "subject": "Look audit: 183 screens crawled (screens.md), paired and scanned (mismatches.md), fixed with the kit; 28 group pictures and summary.png; tests 3549-3557 open every screen and fail on non-kit parts",
+   "covers": "A fresh new look: one tab bar at the bottom, a cleaner header, and the same buttons, lists and sheets on every screen."
+  },
+  "5a41e46e": {
+   "subject": "Pro on More is the kit's hero card in all three; Leaflitter's settings pop-ups are bottom sheets; Search is the kit's full-height sheet in all three; no focus box on Siphon's More headings; audit pictures re-made",
+   "covers": "A fresh new look: one tab bar at the bottom, a cleaner header, and the same buttons, lists and sheets on every screen."
+  },
+  "5daa5d8e": {
+   "subject": "Leaflitter: a counted purchase stays in Isopods and gets the line check (R11 blocker 3)",
+   "covers": "skip: other app only: Leaflitter's logic (app/www/isopodlogic.js isn't loaded by Siphon)"
+  },
+  "93b1aaa2": {
+   "subject": "Corkbark R11: trip tiles, Overdue wording, later-in-trip jobs, form refusals, log-mode In Blue, temps, long gear names, iPhone look, one kit pass per draw",
+   "covers": "skip: other app only: Corkbark's logic (app/www/reptilelogic.js isn't loaded by Siphon)"
+  },
+  "2deb6215": {
+   "subject": "R11 Siphon, kit and rigs: Today empty state, iOS 16.0-16.3 kit styles, rigs load the kit, iPhone 1.0.2 prep, kit polish",
+   "covers": "Many fixes from two big test rounds: saves that keep what you didn't change, clearer messages, and better VoiceOver."
+  },
+  "43f06c5d": {
+   "subject": "Detail tabs stay on one row on a phone with a wider font; share chips wrap at 2x text",
+   "covers": "Many fixes from two big test rounds: saves that keep what you didn't change, clearer messages, and better VoiceOver."
+  },
+  "00710b20": {
+   "subject": "Siphon guide: Least Dwarf Crayfish (Cambarellus diminutus) and Texas Dwarf Crayfish (C. texanus); counts 747",
+   "covers": "A much bigger species guide: 3,303 fish, shrimp, snails and other animals (up from 747)"
+  },
+  "1662af11": {
+   "subject": "Fish Room in Siphon's look on the dashboard (app-look resource, fish part)",
+   "covers": "skip: dashboard only (the Fish Room card's look)"
+  },
+  "73c6e879": {
+   "subject": "Siphon and Leaflitter: tapping the stat strip opens Today (as Corkbark's does), in the apps and on the dashboard",
+   "covers": "skip: NOT IN THE 1.0.2 NOTES (gap left as submitted): tapping the stat strip on Tanks opens Today; small, folded under the new look"
+  },
+  "2506ab50": {
+   "subject": "Photo sync: phone apps and dashboard App tabs share photos through Home Assistant's media folder",
+   "covers": "skip: Home Assistant photo sync only: store builds cut Home Assistant out (strip-ha.js)"
+  },
+  "bd789166": {
+   "subject": "Declutter the three apps: no + Log on Today, quick actions as a grid, short overdue, each fact once",
+   "covers": "A fresh new look: one tab bar at the bottom, a cleaner header, and the same buttons, lists and sheets on every screen."
+  },
+  "e7e752a8": {
+   "subject": "Money tiles: whole dollars and smaller type for long amounts so In / Spent / Net are never cut off; a free purchase reads Free, not −$0; test4950 measures it in a real browser at 320-412 wide",
+   "covers": "Money shows each month's In, Spent and Net next to last month, with Purchase and Sale right on the page."
+  },
+  "1e4347a6": {
+   "subject": "Reminders: buttons that log, and a tap opens the right item",
+   "covers": "Tap a reminder to open that tank's page."
+  },
+  "1060ea59": {
+   "subject": "Add A Job: custom repeating or one-time jobs in Siphon, Corkbark and Leaflitter",
+   "covers": "Your own jobs: add any job to a tank, repeating or just once"
+  },
+  "7279b4e7": {
+   "subject": "Siphon: Add Your Own Species and Suggest It To Us",
+   "covers": "Add your own species when something isn't in the guide."
+  },
+  "f048a13e": {
+   "subject": "Tappable status tiles, a floating + Log, quick actions folded into pop-up menus, short no-photo cards",
+   "covers": "Each tank's page has its photo, quick actions and status tiles up top, with tabs below."
+  },
+  "7cd2fe4c": {
+   "subject": "Species guide: niche catfish and reef corals (+282), data loads on first use",
+   "covers": "A much bigger species guide: 3,303 fish, shrimp, snails and other animals (up from 747)"
+  },
+  "0b694070": {
+   "subject": "Your Own Species waits for the guide that now loads on first use (else the guide looked loaded with only the phone's species)",
+   "covers": "Add your own species when something isn't in the guide."
+  },
+  "3a93b464": {
+   "subject": "Cut-off text: names and labels wrap whole words, numbers shrink to fit, on every screen of the three apps and dashboards; species chip is one pill, \"ⓘ Care\" when it repeats the name; test5000-test5009 sweep every screen at 320-800 px and 200% text",
+   "covers": "Many fixes from two big test rounds: saves that keep what you didn't change, clearer messages, and better VoiceOver."
+  },
+  "cf04682e": {
+   "subject": "Quick actions: a new tank leads with Water Change; the tour rings the Water Change tile; tests follow the menus",
+   "covers": "Quick menus: tap Water Change, Top Off or Feed and pick the amount."
+  },
+  "50436cd0": {
+   "subject": "Care based on close relatives: est entries say so on their care card in all three apps",
+   "covers": "A few rarely kept species have care based on close relatives."
+  },
+  "6f8fb7a4": {
+   "subject": "Species guide 1029 → 3303 (Americas, Old World, saltwater sweeps), plant guide 303 → 913 (Buce Plant a new source)",
+   "covers": "A much bigger species guide: 3,303 fish, shrimp, snails and other animals (up from 747)"
+  },
+  "a4c6567a": {
+   "subject": "Fixes after the Dec 29 merge: fits never cost a layout per part, menus keep their ids, the tour steps aside for its menu",
+   "covers": "Many fixes from two big test rounds: saves that keep what you didn't change, clearer messages, and better VoiceOver."
+  },
+  "0fbc5c5a": {
+   "subject": "Corkbark guide 333 → 1466 and Leaflitter 171 → 208 (care from close relatives is labeled; 73 upgraded from species care pages so far); counts in store and site text",
+   "covers": "skip: other apps: Corkbark's and Leaflitter's guide counts (Siphon's species-data.js only carries their numbers)"
+  },
+  "c494c152": {
+   "subject": "Fix the 11 failing tests after the Dec 29 guide merge",
+   "covers": "skip: internal: guide data and test follow-ups after a merge, nothing new to see"
+  },
+  "237256fa": {
+   "subject": "Siphon 1.0.9 / iOS 1.0.2 notes: bigger species guide, own species, quick menus",
+   "covers": "skip: the in-app What's New card's text (app/www/whatsnew.json), not a feature"
+  },
+  "a628d89a": {
+   "subject": "CI fixes: tankmate cache fits in memory; wide fonts at 2x text",
+   "covers": "Many fixes from two big test rounds: saves that keep what you didn't change, clearer messages, and better VoiceOver."
+  },
+  "7ea6f9cb": {
+   "subject": "Siphon 1.0.2 notes: your own jobs and reminder taps (were left out); submit script can pull back and resubmit",
+   "covers": "skip: the in-app What's New card's text (app/www/whatsnew.json), not a feature"
+  }
+ }
+}

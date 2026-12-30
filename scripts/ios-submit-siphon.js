@@ -12,6 +12,10 @@
 // --resubmit: when 1.0.2 is Waiting For Review (not In Review yet), pull it back first (the review submission is
 // canceled, Apple puts the version back to Developer Rejected), then go on as above: new notes, the build asked for,
 // submit again. It refuses once Apple has started (In Review). It costs the place in Apple's queue.
+// The notes gate (scripts/notes-check.js) runs first: every user-facing commit since 1.0.1 up to the build's commit
+// (--commit=<sha>, default HEAD) must be covered by What's New or skipped with a reason in
+// docs/launch/notes/siphon-ios-1.0.2.json, checked against the exact text this script would send. With --apply a failure
+// stops it before anything is read from or written to Apple; a dry run prints the gaps, the plan, and then fails.
 const fs = require("fs"), path = require("path");
 const { client } = require("./roomapp-ios/submit.js");
 const APP = { id: "6851736963", bundle: "app.siphon.tanks", label: "Siphon" };
@@ -41,9 +45,15 @@ function notes(text) {
   return { whatsNew, listing: listing ? listing.trim().split(/(?<=\.)\s/)[0] : null };
 }
 
-async function run({ apply = false, build = null, resubmit = false, wait = (ms) => new Promise((r) => setTimeout(r, ms)), fetch = globalThis.fetch, token, log = console.log, text = fs.readFileSync(path.join(__dirname, "..", NOTES), "utf8") }) {
+// the notes gate: { ok, lines } (scripts/notes-check.js), on the What's New text this run would send
+const notesGate = ({ whatsNew, commit }) => require("./notes-check.js").check({ app: "siphon", store: "ios", version: VERSION, commit: commit || "HEAD", notesText: whatsNew });
+
+async function run({ apply = false, build = null, resubmit = false, commit = null, gate = notesGate, wait = (ms) => new Promise((r) => setTimeout(r, ms)), fetch = globalThis.fetch, token, log = console.log, text = fs.readFileSync(path.join(__dirname, "..", NOTES), "utf8") }) {
   const api = client({ fetch, token, appId: APP.id, allowed: ALLOWED });
   const { whatsNew, listing } = notes(text);
+  const g = gate({ whatsNew, commit });
+  for (const l of g.lines) log(l);
+  if (!g.ok && apply) throw new Error("refused: the release notes don't account for every user-facing change (the notes check above); nothing was read from or sent to Apple. Fix docs/launch/notes/siphon-ios-1.0.2.json or the notes first.");
   const a = (await api.call("GET", `v1/apps/${APP.id}?fields[apps]=bundleId`)).data;
   if (!a || a.attributes.bundleId !== APP.bundle) throw new Error(`refused: app ${APP.id} isn't ${APP.bundle}`);
   log(`${APP.label} (${APP.id}) iPhone ${VERSION}: App Review, ${apply ? "submitting" : "dry run, nothing is changed"}`);
@@ -58,13 +68,13 @@ async function run({ apply = false, build = null, resubmit = false, wait = (ms) 
   if (v && resubmit && state(v) === "WAITING_FOR_REVIEW") {
     const subs = (await api.call("GET", `v1/apps/${APP.id}/reviewSubmissions?filter[platform]=IOS&filter[state]=WAITING_FOR_REVIEW&limit=5`)).data || [];
     if (subs.length !== 1) throw new Error(`refused: ${subs.length} submissions are Waiting For Review; expected one`);
-    if (!apply) { log(`  Would: pull ${VERSION} back from App Review (Waiting For Review), then set the notes and build and submit again`); log("Run again with --apply to resubmit."); return { resubmit: true }; }
+    if (!apply) { log(`  Would: pull ${VERSION} back from App Review (Waiting For Review), then set the notes and build and submit again`); if (!g.ok) throw new Error("the notes check failed (above): fix it before --apply"); log("Run again with --apply to resubmit."); return { resubmit: true }; }
     await api.call("PATCH", `v1/reviewSubmissions/${subs[0].id}`, { data: { type: "reviewSubmissions", id: subs[0].id, attributes: { canceled: true } } });
     log(`  Done: pull ${VERSION} back from App Review`);
     for (let i = 0; i < 36; i++) {
       await wait(10000);
       const now = ((await api.call("GET", `v1/apps/${APP.id}/appStoreVersions?filter[platform]=IOS&limit=20`)).data || []).find((x) => x.attributes.versionString === VERSION);
-      if (now && EDITABLE.includes(state(now))) return run({ apply, build, resubmit: false, wait, fetch, token, log, text });
+      if (now && EDITABLE.includes(state(now))) return run({ apply, build, resubmit: false, commit, gate, wait, fetch, token, log, text });
     }
     throw new Error(`pulled back, but ${VERSION} isn't editable after 6 minutes: run it again without resubmit`);
   }
@@ -118,6 +128,7 @@ async function run({ apply = false, build = null, resubmit = false, wait = (ms) 
   }]);
 
   for (const [what] of steps) log(`  ${apply && !notReady ? "" : "Would: "}${what}`);
+  if (!g.ok) throw new Error("the notes check failed (above): fix it before --apply" + (notReady ? `; also not ready yet: ${notReady}` : ""));
   if (notReady) throw new NotReady(`not ready yet: ${notReady}. Nothing was changed; run it again once the build shows "Ready to Submit" in TestFlight.`);
   if (!apply) { log("Run again with --apply to submit."); return { build: b.attributes.version, releaseType, steps: steps.map((s) => s[0]) }; }
   const s = { v };
@@ -128,7 +139,7 @@ async function run({ apply = false, build = null, resubmit = false, wait = (ms) 
 module.exports = { ALLOWED, run, notes, NotReady };
 
 if (require.main === module) {
-  const pin = process.argv.find((x) => x.startsWith("--build="));
-  run({ apply: process.argv.includes("--apply"), resubmit: process.argv.includes("--resubmit"), build: pin ? pin.slice(8) || null : null, token: require("./roomapp-ios/apple.js").token })
+  const pin = process.argv.find((x) => x.startsWith("--build=")), at = process.argv.find((x) => x.startsWith("--commit="));
+  run({ commit: at ? at.slice(9) || null : null, apply: process.argv.includes("--apply"), resubmit: process.argv.includes("--resubmit"), build: pin ? pin.slice(8) || null : null, token: require("./roomapp-ios/apple.js").token })
     .catch((e) => { console.log("::error::" + String(e.message || e)); process.exit(e instanceof NotReady ? 2 : 1); });
 }

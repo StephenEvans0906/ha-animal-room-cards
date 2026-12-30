@@ -30,8 +30,9 @@ Two tracks:
 ## What's new since the last release
 `node scripts/since-release.js` writes `docs/launch/SINCE-RELEASE.md`: per app and store, the user-facing commits since the
 last store build recorded in `docs/launch/releases.json` (tests, docs, CI and merges left out). Read it before writing What's New.
+`node scripts/notes-check.js <app> <store>` checks the notes against the same list (step 4); uploads can't go out until it passes.
 
-## Checklist (Claude does 1-5 and 9; Stephen does 6-8)
+## Checklist (Claude does 1-6 and 10; Stephen does 7-9)
 1. Pick the release commit on `main`: all CI green (test, apk, emulator), on Stephen's phone for 2+ days, no open data bugs.
 2. Run `node scripts/since-release.js` and read the list for the app.
 3. Write What's New: Google Play at most 500 characters (count in Play Console before saving) and the App Store text (no
@@ -40,23 +41,35 @@ last store build recorded in `docs/launch/releases.json` (tests, docs, CI and me
    Also add the 3 biggest lines to the app's in-app What's New file (`app/www/whatsnew.json`, `apps/reptile/www/whatsnew.json`,
    `apps/isopod/src/whatsnew.json`): a new entry at the top with the store version it ships in (`play` / `ios`), at most 3
    short sentences, no "WC" or "tick". People who update see it once; a fresh install never does.
-4. Check the store-only rules: Pro for everyone only for closed testing; no test-build words or Home Assistant in the bundle
+4. **The notes check (it blocks the upload).** Each upload has a coverage file, `docs/launch/notes/<app>-<store>-<version>.json`
+   (Play: `<app>-play-next.json`, the version comes from the run number): `since` is that store's last build in
+   `releases.json` (Play: the `pending` one if there is one), and every user-facing commit since then maps to the line of
+   What's New that covers it (a phrase copied from the notes) or `"skip: <reason>"` (internal, dashboard only, other app
+   only, Home Assistant only, covered by "many fixes"...). Run `node scripts/notes-check.js <app> <store> [--version x.y.z]
+   [--commit <build's commit>]` until it says OK: it fails on a commit with no entry, a `TODO`, a skip with no reason, a
+   line that isn't in the notes' fenced block, or an entry outside the range (a stale file). The same check runs in
+   `siphon-ios-submit` (and inside `scripts/ios-submit-siphon.js` before any request to Apple), `roomapps-submit`
+   (and `scripts/roomapp-ios/submit.js`), and in `play` / `roomapps-play` after the bundle is built and before it is
+   published. Emergency hotfix only: the Play workflows' `skip_notes_check` input publishes anyway, with warnings in the
+   log, the run summary and the release notes; write the coverage file afterwards. Never edit notes that were already
+   submitted to make the check pass: list the gap and put it in the next update.
+5. Check the store-only rules: Pro for everyone only for closed testing; no test-build words or Home Assistant in the bundle
    (the workflows check this); version numbers only go up (Play: versionCode = the play workflow's run number).
-5. Ping Stephen with the exact steps for this release, and Codemagic minutes left if it's an iPhone release.
-6. Google Play (Stephen): Actions → `play` (Siphon) or `roomapps-play` (Corkbark / Leaflitter) → Run workflow on `main`
+6. Ping Stephen with the exact steps for this release, and Codemagic minutes left if it's an iPhone release.
+7. Google Play (Stephen): Actions → `play` (Siphon) or `roomapps-play` (Corkbark / Leaflitter) → Run workflow on `main`
    (tick Pro for everyone only for closed testing) → download the `.aab` from the release it makes → Play Console → the track
    (Closed testing now) → Create new release → upload → paste What's New inside `<en-US>` … `</en-US>` → Send for review.
-7. App Store (after Apple approved the previous version): **Claude starts the TestFlight build itself** through the Codemagic API (the session's proxy adds the token for api.codemagic.io; app id 6b2d1e01831393209a709786; `POST /builds` with workflowId `siphon-testflight`, branch `main`); Stephen never needs to open Codemagic. Then Stephen:
+8. App Store (after Apple approved the previous version): **Claude starts the TestFlight build itself** through the Codemagic API (the session's proxy adds the token for api.codemagic.io; app id 6b2d1e01831393209a709786; `POST /builds` with workflowId `siphon-testflight`, branch `main`); Stephen never needs to open Codemagic. Then Stephen:
    App Store Connect → new version → pick the build → paste What's New → Submit for review. Never while a version is in review.
    **Corkbark / Leaflitter on iPhone:** the same, with workflowId `corkbark-testflight` / `leaflitter-testflight` (same
    Codemagic app id, branch `main`; PRO_FOR_ALL stays "false" except for a tester build). The app's own App Store Connect
    record, and its What's New from the room app's file in `store/ios-corkbark/` / `store/ios-leaflitter/`. First time only:
    Stephen's Apple steps in `docs/launch/roomapps-ios-checklist.md`, and `corkbark-check` / `leaflitter-check` green first.
    Record it under `corkbark.ios` / `leaflitter.ios` in `docs/launch/releases.json`.
-8. Tell Claude what went out (or forward the store's "approved" emails).
-9. Record it: update `docs/launch/releases.json` (version, build, commit, date, status), re-run `since-release.js`, add a line
+9. Tell Claude what went out (or forward the store's "approved" emails).
+10. Record it: update `docs/launch/releases.json` (version, build, commit, date, status), re-run `since-release.js`, add a line
    to the log below, commit.
-10. Bump `latest` in `site/app-versions.json` after the store version is live (the app, then `play` or `ios`), and push
+11. Bump `latest` in `site/app-versions.json` after the store version is live (the app, then `play` or `ios`), and push
     to `main` (the Pages workflow publishes it to https://stephenevans0906.github.io/ha-animal-room-cards/app-versions.json).
     Phones on an older store version then see one dismissible "<App> <version> Is Available · Update" banner, once per new
     version. Only after the version is live for everyone: a staged rollout that hasn't reached a phone would point it at
@@ -77,11 +90,15 @@ a fetch error, bad JSON, a missing entry or a request slower than about 4 second
 `url`) shows nothing at all.
 
 ## Keep This Log Current (Stephen, Dec 29 2026)
-The log fell 5 days behind once (Dec 24-29). From now on step 9 happens in the same sitting as the upload, not later:
+The log fell 5 days behind once (Dec 24-29). From now on step 10 happens in the same sitting as the upload, not later:
 - Starting a store build (Codemagic or a Play workflow) and recording it in `releases.json` and the Log are one job.
 - Every status change (in review, approved, released, rejected) updates the row the same hour.
 - Before any new store upload, run `node scripts/since-release.js`; if `releases.json` doesn't match what the stores
   show, fix it first. Rule 0 applies: check all three apps' rows each time.
+- When a user-facing change lands on `main`, add its commit to the next-update coverage file
+  (`docs/launch/notes/`) of every app and store it touches, with its notes line or `"skip: <reason>"` (`"TODO"` until
+  the notes are written). AGENTS.md Rule 0: a change in one app, check the other two. After recording a release in
+  `releases.json`, start the next file for that store from the new commit (`node scripts/notes-check.js` says which).
 
 ## Log
 | Date | App | Store | Version / build | Commit | Notes |

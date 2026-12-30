@@ -1,5 +1,5 @@
 {
-  "_note": "The last build each store got, per app. Update this right after every store upload (the release checklist, docs/launch/RELEASES.md, step 9). scripts/since-release.js reads it. The fields are the version live in that store (site/app-versions.json latest must match, test3139); a build still in review goes under pending.",
+  "_note": "The last build each store got, per app. Update this right after every store upload (the release checklist, docs/launch/RELEASES.md, step 10). scripts/since-release.js reads it. The fields are the version live in that store (site/app-versions.json latest must match, test3139); a build still in review goes under pending.",
   "siphon": {
     "paths": [
       "app/",

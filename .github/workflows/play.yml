@@ -5,11 +5,18 @@ name: play
 #   UPLOAD_KEYSTORE_PASSWORD  its password (store and key)
 #   UPLOAD_KEY_ALIAS          its alias (usually "upload")
 # The bundle is attached to the "play-latest" release, ready to upload in the Play Console.
+# The release notes gate (scripts/notes-check.js siphon play) runs after the build and before the bundle is published: it
+# fails when a user-facing change since the last Play build (docs/launch/releases.json) isn't covered by the What's New in
+# its coverage file (docs/launch/notes/). skip_notes_check is for an emergency hotfix only: it warns loudly instead.
 on:
   workflow_dispatch:
     inputs:
       pro_for_all:
         description: "Pro for everyone: tick ONLY for the closed test. Never for production (it can't be taken back from users later)."
+        type: boolean
+        default: false
+      skip_notes_check:
+        description: "EMERGENCY ONLY: publish the bundle even if the release notes check fails (logged loudly, and said in the release notes)"
         type: boolean
         default: false
 permissions:
@@ -32,6 +39,7 @@ jobs:
         run: |
           if [ -z "$KS" ] || [ -z "$PW" ]; then echo "::error::Add the UPLOAD_KEYSTORE_B64 and UPLOAD_KEYSTORE_PASSWORD secrets first (see the top of play.yml)."; exit 1; fi
       - uses: actions/checkout@v4
+        with: { fetch-depth: 0 } # the notes check reads the history since the last Play build
       - uses: actions/setup-node@v4
         with: { node-version: 24 }
       - uses: actions/setup-java@v4
@@ -62,6 +70,18 @@ jobs:
           ./gradlew --no-daemon bundleRelease
           rm -f "$UPLOAD_KEYSTORE"
       - run: cp android/app/build/outputs/bundle/release/app-release.aab siphon.aab
+      - name: The release notes gate (every user-facing change since the last Play build is in What's New or skipped with a reason)
+        working-directory: .
+        env:
+          SKIP: ${{ inputs.skip_notes_check }}
+        run: |
+          if [ "$SKIP" = "true" ]; then
+            msg="NOTES CHECK SKIPPED (skip_notes_check, emergency only): this bundle's What's New was not checked against the changes since the last Play build. Write its coverage file in docs/launch/notes/ afterwards."
+            for i in 1 2 3; do echo "::warning::$msg"; done
+            echo "## ⚠️ $msg" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          node scripts/notes-check.js siphon play || { echo "::error::The notes check failed (above): the bundle was built but is not published. Write the What's New and its coverage file in docs/launch/notes/, or, for an emergency only, run again with skip_notes_check."; exit 1; }
       - uses: actions/upload-artifact@v4
         with:
           name: siphon-aab
@@ -72,6 +92,7 @@ jobs:
         run: |
           # (say which kind of bundle this is: a Pro-for-everyone one must never reach production)
           if [ "${{ inputs.pro_for_all }}" = "true" ]; then pro="PRO FOR EVERYONE: closed test only. Never upload or promote this bundle to production."; else pro="Pro is paid (Google Play Billing): safe for production."; fi
+          if [ "${{ inputs.skip_notes_check }}" = "true" ]; then pro="${pro} NOTES CHECK SKIPPED (emergency): check What's New by hand."; fi
           notes="Play build ${{ github.run_number }} from ${GITHUB_SHA::7} ($(date -u +%Y-%m-%d)). ${pro} Upload siphon.aab in the Play Console (Testing -> Closed testing -> Create new release)."
           if ! gh release view play-latest >/dev/null 2>&1; then
             gh release create play-latest --prerelease --title "Siphon For Google Play (Latest Bundle)" --notes "$notes" --target "$GITHUB_SHA"
