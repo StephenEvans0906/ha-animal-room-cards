@@ -11,19 +11,19 @@ bundle (play build 8, from `e2ac8b8`, 24 Dec 15:00 UTC). That bundle is from bef
 
 ```
 Thanks for testing Siphon! New:
-• Maintenance Days: due dates land on your days
-• Away Dates: nothing goes late while you're away
-• Health Log, Cause Of Loss and a Cycling Tracker
+• A fresh look: one tab bar and a Log tab
+• Quick menus: tap Water Change, pick the amount
+• Maintenance Days and Away Dates
+• Health Log, Cause Of Loss, Cycling Tracker
 • Automatic Doses, Shopping List, Room Equipment
-• Graph overlays and time of day on water tests
-• Import controller logs and ICP lab results
-• Much quicker with lots of tanks and photos
-• Long-press the icon to log or see what's due
-• 3303 fish and 913 plants, with sources
-• Lots of fixes from a big test round
+• Graph overlays, controller and ICP imports
+• Species guide: 3,303 animals and 913 plants
+• Add your own species
+• Quicker with lots of tanks and photos
+• Lots of fixes from big test rounds
 ```
 
-(491 characters; the limit is 500. Check the count Play Console shows before saving: it counts each bullet and line break.)
+(Dec 29 refresh for Play 1.0.9: 441 characters; the limit is 500. Check the count Play Console shows before saving: it counts each bullet and line break.)
 If something else has to go, ask Stephen which line (Fold and tablet layouts already went out for Top Off).
 
 Top Off (`claude/topoff`) took the place of "• Fold and tablet layouts." (the two together would be 512 of 500).

@@ -15,6 +15,10 @@ were in 1.0.1 and are not repeated. The in-app What's New card says the same in 
 Thanks for using Siphon! New in this update:
 
 • A fresh new look: one tab bar at the bottom, a cleaner header, and the same buttons, lists and sheets on every screen.
+• A much bigger species guide: 3,303 fish, shrimp, snails and other animals (up from 747), including hundreds of catfish, plecos, killifish, wild bettas and dwarf cichlids, plus 913 plants (up from 303).
+• A few rarely kept species have care based on close relatives. They're clearly marked, so check before you buy.
+• Add your own species when something isn't in the guide. It shows up in search like any other.
+• Quick menus: tap Water Change, Top Off or Feed and pick the amount. No more scrolling sideways.
 • A Log tab with everything you've logged, newest first, one card per day.
 • Money shows each month's In, Spent and Net next to last month, with Purchase and Sale right on the page.
 • Show your tanks as a list or as big photo cards.
