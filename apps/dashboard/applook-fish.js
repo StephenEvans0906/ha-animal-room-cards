@@ -120,6 +120,15 @@ ha-card.app { min-height: calc(100vh - var(--alk-t, 0px)); }
     });
     return nav;
   }
+  // the tab names whole at the phone's big text: all five shrink together until the widest fits (the kit's fitNav, as the
+  // app's own tab bar; "Mon…" in a wide font such as DejaVu Sans at 200%, test5009). Again when the bar's width or text
+  // size changes, not on every draw.
+  function fitTabs(card, force) {
+    const nav = card._alkNav; if (!nav || !nav.isConnected || !W.APPKIT || !W.APPKIT.fitNav) return;
+    const sig = `${nav.clientWidth}|${W.getComputedStyle(nav).fontSize}`;
+    if (!force && card._alkFit === sig) return;
+    card._alkFit = sig; W.APPKIT.fitNav(nav);
+  }
   const tabOf = (card) => (card._alkMore ? "more" : (card._state && card._state.appTab) || "tanks");
   function mark(card) {
     const nav = card._alkNav; if (!nav) return;
@@ -232,7 +241,7 @@ ha-card.app { min-height: calc(100vh - var(--alk-t, 0px)); }
       if (W.APPKIT && W.APPKIT.mount) W.APPKIT.mount(R);
       if (W.APPKIT && W.APPKIT.watch) W.APPKIT.watch(R);
       card.addEventListener("siphon-apptab", (e) => { card._alkTold = e.detail || {}; mark(card); });
-      const again = () => place(card);
+      const again = () => { place(card); fitTabs(card, true); };
       W.addEventListener("resize", again);
       if (W.ResizeObserver) new W.ResizeObserver(again).observe(card);
     }
@@ -245,6 +254,7 @@ ha-card.app { min-height: calc(100vh - var(--alk-t, 0px)); }
     if (card._alkMore) { const m = moreEl(card); m.hidden = false; if (m.parentNode !== R || m.nextSibling !== null && m.nextSibling !== nav) R.appendChild(m); }
     else if (card._alkMoreEl) { card._alkMoreEl.hidden = true; if (card._alkMoreEl.parentNode) card._alkMoreEl.remove(); }
     if (nav.parentNode !== R || R.lastChild !== nav) R.appendChild(nav);
+    fitTabs(card);
     // the card's page under More: out of reach while More covers it
     const hc = R.querySelector(":scope > ha-card.app");
     if (hc) { if (card._alkMore) hc.setAttribute("inert", ""); else hc.removeAttribute("inert"); }

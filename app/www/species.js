@@ -435,7 +435,18 @@
   const WNAME = { fresh: "freshwater", brackish: "brackish water", salt: "saltwater" };
   const kindOf = (s) => { const w = tokens(s.n).filter((x) => !GENERIC.has(x)).pop(); return s.g === "Fish" ? w || s.g : s.g; };
   const listJoin = (xs) => (xs.length <= 1 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`);
+  // (the cache keeps every species worked out, so it holds only what can't be worked out again cheaply: the order, which
+  // tankmate, which conflict and the shared ranges. Reasons are worded when asked for; whole entries took 1.4 MB a
+  // species, over 4 GB once the guide had 3,300 species, and now take a few dozen KB)
   const MCACHE = new Map();
+  let POS = null, POS_OF = null;
+  const posOf = (o) => { if (POS_OF !== LIST) { POS = new Map(LIST.map((x, i) => [x.id, i])); POS_OF = LIST; } return POS.get(o.id); };
+  const KD = new Map(); // (kind words, one per species, shared by every list it is in)
+  const kdOf = (o) => { let k = KD.get(o); if (k === undefined) { k = kindOf(o); KD.set(o, k); } return k; };
+  const BAD_KINDS = ["water", "pred", "mouth", "aggr", "clash", "nip", "range", "solo", "rivals", "pushy"];
+  // a bad one in one number: the tankmate's place in the list, its conflict, which way and which range, its severity
+  const packBad = (i, x, sev) => ((i * 16 + BAD_KINDS.indexOf(x.kind)) * 2 + (x.dir === "them" ? 1 : 0)) * 8 * 128 + (Math.max(0, RANGE_KEYS.indexOf(x.k)) * 128) + sev;
+  const unpackBad = (v) => { const sev = v % 128; v = (v - sev) / 128; const k = RANGE_KEYS[v % 8]; v = (v - v % 8) / 8; const dir = v % 2 ? "them" : "it"; v = (v - v % 2) / 2; return { i: Math.floor(v / 16), kind: BAD_KINDS[v % 16], dir, k, sev }; };
   const mateWhy = (s, o, x) => {
     const P = plural(s), O = plural(o), a = x.dir === "them" ? O : P, b = x.dir === "them" ? P : O, A = x.dir === "them" ? o : s;
     switch (x.kind) {
@@ -452,6 +463,10 @@
       default: return "";
     }
   };
+  const goodWhy = (s, o, win) => {
+    const dt = Math.abs((TEMPER[s.temp] || 0) - (TEMPER[o.temp] || 0)), keys = RANGE_KEYS.filter((k) => win[k]);
+    return `${dt === 0 ? `Both ${s.temp}` : "Close in temperament"}; ${listJoin(keys.map((k) => KWORD[k]))} ranges overlap well${o.care === "Easy" ? "; easy care" : ""}`;
+  };
   const mateAll = (id) => {
     const s = byId(id); if (!s) return null;
     if (MCACHE.has(s.id)) return MCACHE.get(s.id);
@@ -463,14 +478,17 @@
       if (o.id === s.id) continue;
       const res = fit(ctx, [{ name: o.n, count: null, sp: o.id }], { sp: s.id, count: null }); if (!res) continue;
       const ow = o.w || "fresh", same = ow === sw;
-      const cs = res.items.filter((x) => ["water", "solo", "pred", "mouth", "clash", "aggr", "nip", "range", "rivals", "pushy"].includes(x.kind) && x.lv !== "good")
-        .map((x) => ({ ...x, sev: x.kind === "water" ? (x.lv === "bad" ? SEV.water : SEV.waterKnow) : SEV[x.kind] }))
-        .sort((a, b) => b.sev - a.sev);
-      if (cs.length) {
-        const top = cs[0];
+      let top = null, topSev = -1, ranged = false;
+      for (const x of res.items) {
+        if (x.lv === "good" || !BAD_KINDS.includes(x.kind)) continue;
+        const sev = x.kind === "water" ? (x.lv === "bad" ? SEV.water : SEV.waterKnow) : SEV[x.kind];
+        if (x.kind === "range") ranged = true;
+        if (sev > topSev) { top = x; topSev = sev; } // (the first of the most serious, as a stable sort would give)
+      }
+      if (top) {
         // (one people would consider first: the same water, ranges that meet and a clear conflict; then the rest by severity)
-        const tier = same ? (cs.some((x) => x.kind === "range") || top.sev < SEV.nip ? 1 : 2) : 0;
-        bad.push({ id: o.id, kind: top.kind, sev: top.sev, why: mateWhy(s, o, top), tier, pop: pop(o), n: o.n, kd: kindOf(o) });
+        const tier = same ? (ranged || topSev < SEV.nip ? 1 : 2) : 0;
+        bad.push({ v: packBad(posOf(o), top, topSev), tier, sev: topSev, pop: pop(o), n: o.n });
         continue;
       }
       if (!same) continue; // (brackish with fresh, or any other water: never good)
@@ -486,30 +504,40 @@
         frac += min > 0 ? Math.min(1, w / min) : 1;
       }
       if (!wide) continue;
-      const tp = dt === 0 ? `Both ${s.temp}` : "Close in temperament";
-      const why = `${tp}; ${listJoin(keys.map((k) => KWORD[k]))} ranges overlap well${o.care === "Easy" ? "; easy care" : ""}`;
-      const win = {}; keys.forEach((k) => { win[k] = res.win[k].r.slice(); });
-      good.push({ id: o.id, kind: "good", sev: 0, why, win, score: 2 * frac / keys.length + (dt === 0 ? 0.5 : 0) + pop(o), n: o.n, kd: kindOf(o) });
+      const win = {}; keys.forEach((k) => { win[k] = res.win[k].r; });
+      good.push({ o, win, score: 2 * frac / keys.length + (dt === 0 ? 0.5 : 0) + pop(o), n: o.n });
     }
     good.sort((a, b) => b.score - a.score || a.n.localeCompare(b.n));
     bad.sort((a, b) => b.tier - a.tier || b.sev - a.sev || b.pop - a.pop || a.n.localeCompare(b.n));
-    const out = { good, bad };
+    // (good ones as 11 numbers each: the tankmate's place in the list, then each shared range's ends, NaN for none)
+    const G = new Float64Array(good.length * 11).fill(NaN);
+    good.forEach(({ o, win }, j) => { G[j * 11] = posOf(o); RANGE_KEYS.forEach((k, q) => { if (win[k]) { G[j * 11 + 1 + 2 * q] = win[k][0]; G[j * 11 + 2 + 2 * q] = win[k][1]; } }); });
+    const out = { s, good: G, bad: Float64Array.from(bad, (x) => x.v) };
     MCACHE.set(s.id, out);
     return out;
   };
   // the first eight with at most two of one kind while others are left, then the rest in order, up to `limit`
-  const spread = (xs, limit) => {
-    const pick = [], per = new Map(), head = Math.min(limit, 8);
-    for (const x of xs) { if (pick.length >= head) break; const n = per.get(x.kd) || 0; if (n < 2) { pick.push(x); per.set(x.kd, n + 1); } }
-    const took = new Set(pick);
-    for (const x of xs) { if (pick.length >= Math.min(head, xs.length)) break; if (!took.has(x)) { pick.push(x); took.add(x); } }
-    for (const x of xs) { if (pick.length >= limit) break; if (!took.has(x)) { pick.push(x); took.add(x); } }
-    return pick.map(({ id, why, kind, sev, win }) => (win ? { id, why, kind, sev, win } : { id, why, kind, sev }));
+  // (n entries, kd(j) the kind of the j-th, item(j) the j-th worded)
+  const spread = (n, kd, item, limit) => {
+    const pick = [], per = new Map(), head = Math.min(limit, 8), took = new Set();
+    for (let j = 0; j < n && pick.length < head; j++) { const k = kd(j), c = per.get(k) || 0; if (c < 2) { pick.push(j); took.add(j); per.set(k, c + 1); } }
+    for (let j = 0; j < n && pick.length < Math.min(head, n); j++) if (!took.has(j)) { pick.push(j); took.add(j); }
+    for (let j = 0; j < n && pick.length < limit; j++) if (!took.has(j)) { pick.push(j); took.add(j); }
+    return pick.map(item);
   };
   const mates = (id, opts) => {
     const all = mateAll(id); if (!all) return null;
-    const limit = Math.max(1, Math.round(+(opts && opts.limit) || 8));
-    return { good: spread(all.good, limit), bad: spread(all.bad, limit) };
+    const limit = Math.max(1, Math.round(+(opts && opts.limit) || 8)), s = all.s, G = all.good, B = all.bad;
+    const good = spread(G.length / 11, (j) => kdOf(LIST[G[j * 11]]), (j) => {
+      const o = LIST[G[j * 11]], win = {};
+      RANGE_KEYS.forEach((k, q) => { const lo = G[j * 11 + 1 + 2 * q]; if (lo === lo) win[k] = [lo, G[j * 11 + 2 + 2 * q]]; });
+      return { id: o.id, why: goodWhy(s, o, win), kind: "good", sev: 0, win };
+    }, limit);
+    const bad = spread(B.length, (j) => kdOf(LIST[unpackBad(B[j]).i]), (j) => {
+      const x = unpackBad(B[j]), o = LIST[x.i];
+      return { id: o.id, why: mateWhy(s, o, x), kind: x.kind, sev: x.sev };
+    }, limit);
+    return { good, bad };
   };
   // compare(a, b): two species side by side → {a, b, rows: [{k, a, b, same, range, ov, none, ua, ub}]} (raw stored values;
   // the card words and converts them). Rows neither species has are left out (Salinity for two freshwater fish). range

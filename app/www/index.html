@@ -26,8 +26,11 @@
   button.primary, .btn.primary { background: var(--accent); border-color: var(--accent); color: #062124; }
   button.primary.danger { background: #b84a35; border-color: #b84a35; color: #fff; }
   button:disabled { opacity: .5; }
-  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .row > * { margin-top: 10px; padding-left: 6px; padding-right: 6px; }
+  /* two side by side, each half; one under the other when a label's longest word can't fit in half (a wide font such as
+     DejaVu Sans with the phone's text 2×: "Backup" alone was wider than its button, test522) */
+  .row { display: flex; flex-wrap: wrap; column-gap: 10px; }
+  .row > * { flex: 1 1 calc(50% - 5px); margin-top: 10px; padding-left: 6px; padding-right: 6px; }
+  .row > :only-child { flex-grow: 0; }
   /* narrow phones: two buttons side by side keep their labels on one line ("📋 Paste Backup" at 360 px) */
   @media (max-width: 380px) { .row > * { font-size: 15px; letter-spacing: -0.1px; } }
   input[type=file] { position: absolute; width: 1px; height: 1px; opacity: 0; }

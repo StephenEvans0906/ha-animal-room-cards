@@ -410,6 +410,7 @@ details.k-fsect > summary:focus-visible { outline: 2px solid var(--k-accent); ou
   // At most 6 tiles, 3 across (.k-q6): the app puts "More" last when there are more jobs.
   const QMENU = `
 .k-pills.k-q6, div.k-pills.k-pills.k-q6 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.k-pills.k-q6.k-q6-2, div.k-pills.k-pills.k-q6.k-q6-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .k-qopen .k-qchev { display: inline-flex; margin: 0 0 0 2px; vertical-align: -3px; } .k-qopen .k-qchev .k-svg, .k-qopen .k-qchev svg { width: 14px; height: 14px; color: var(--k-muted); }
 .k-qopen[aria-expanded="true"] { background: var(--k-accent-soft); border-color: var(--k-accent); }
 .k-qmenu { position: fixed; z-index: 2147483000; top: 0; left: 0; box-sizing: border-box; min-width: 220px; max-width: calc(100vw - 24px); max-height: 70vh; overflow-y: auto; margin: 0; padding: var(--k-sp2) 0;
@@ -678,7 +679,16 @@ details.k-fsect > summary:focus-visible { outline: 2px solid var(--k-accent); ou
     const bad = rows.some((r) => { if (r.scrollWidth > r.clientWidth + 1) return true; const n = r.firstElementChild, ow = n.style.overflowWrap; n.style.overflowWrap = "normal"; const over = n.scrollWidth > n.clientWidth; n.style.overflowWrap = ow; return over; });
     if (bad) g.classList.add("k-bd-stack");
   }
+  // the quick actions 3 across (.k-q6): 2 across (k-q6-2) when a tile's word doesn't fit a third of the row (a wide font
+  // such as DejaVu Sans with the phone's text 2×: "Change" and its ▾ were cut off in Water Change, test495)
+  function fitQuick(g) {
+    if (g.classList.contains("k-q6-2")) g.classList.remove("k-q6-2"); if (!g.clientWidth) return;
+    const over = [...g.children].some((b) => b.tagName === "BUTTON" && b.clientWidth && b.scrollWidth > b.clientWidth + 1);
+    if (over) g.classList.add("k-q6-2");
+  }
   const FIT_TITLES = ".k-title, .k-sheet-title, .k-tile-v"; // (and a status tile's value: "Yesterday" at big text)
+  const FIT_GROUPS = ".k-stats, .k-breakdown, .k-pills.k-q6";
+  const fitGroup = (e) => { if (e.matches(".k-stats")) fitStats(e); else if (e.matches(".k-breakdown")) fitBreakdown(e); else fitQuick(e); };
   let fitRO = null;
   // what each part was fitted at (its width, words and text size): a part the same since is left alone, so a page kept on
   // screen (Siphon's Tanks page under a tank) costs a read, not a fit that lays the page out once per part (test1241)
@@ -690,25 +700,25 @@ details.k-fsect > summary:focus-visible { outline: 2px solid var(--k-accent); ou
     const one = (e) => {
       if (fitSig.get(e) === sigOf(e)) return;
       const rn = e.getRootNode && e.getRootNode(), host = rn && rn.host;
-      const fit = () => { try { if (e.matches(".k-stats")) fitStats(e); else if (e.matches(".k-breakdown")) fitBreakdown(e); else fitWords(e); } catch (x) { /* never in the way */ } };
+      const fit = () => { try { if (e.matches(FIT_GROUPS)) fitGroup(e); else fitWords(e); } catch (x) { /* never in the way */ } };
       if (host && typeof host._appFit === "function") host._appFit(fit); else fit();
       fitSig.set(e, sigOf(e));
     };
     // (again when a part changes width: the phone turned, a sheet opened beside it; a frame later, so a fit never loops)
     if (!fitRO && W.ResizeObserver) { const w = new WeakMap(); fitRO = new W.ResizeObserver((list) => { for (const en of list) { const e = en.target, wd = Math.round(en.contentRect.width); if (w.get(e) === wd) continue; w.set(e, wd); (W.requestAnimationFrame || W.setTimeout)(() => one(e)); } }); }
-    const all = [...root.querySelectorAll(`.k-stats, .k-breakdown, ${FIT_TITLES}`)];
+    const all = [...root.querySelectorAll(`${FIT_GROUPS}, ${FIT_TITLES}`)];
     for (const e of all) if (fitRO && !e.__kfit) { e.__kfit = true; fitRO.observe(e); }
     // (all read first, then all written: a few layouts for the page, not one per part; a title or tile value that fits at
     // full size, nearly always, is done in that one pass)
     const todo = all.filter((e) => fitSig.get(e) !== sigOf(e)); if (!todo.length) return;
     const rn = root.getRootNode ? root.getRootNode() : null, host = rn && rn.host;
     const run = () => {
-      const words = todo.filter((e) => !e.matches(".k-stats, .k-breakdown")), rest = todo.filter((e) => !words.includes(e));
+      const words = todo.filter((e) => !e.matches(FIT_GROUPS)), rest = todo.filter((e) => !words.includes(e));
       const prep = words.map((e) => { const st = e.style, ow = st.overflowWrap; st.removeProperty("--k-fitk"); st.overflowWrap = "normal"; return { e, ow }; });
       for (const p of prep) { p.cw = p.e.clientWidth; p.ok = !p.cw || p.e.scrollWidth <= p.cw; if (p.ok) p.sig = sigOf(p.e); }
       for (const p of prep) p.e.style.overflowWrap = p.ow;
       for (const p of prep) { if (p.ok) fitSig.set(p.e, p.sig); else { try { fitWords(p.e); } catch (x) { /* never in the way */ } fitSig.set(p.e, sigOf(p.e)); } }
-      for (const e of rest) { try { if (e.matches(".k-stats")) fitStats(e); else fitBreakdown(e); } catch (x) { /* never in the way */ } fitSig.set(e, sigOf(e)); }
+      for (const e of rest) { try { fitGroup(e); } catch (x) { /* never in the way */ } fitSig.set(e, sigOf(e)); }
     };
     if (host && typeof host._appFit === "function") host._appFit(run); else run();
   }
