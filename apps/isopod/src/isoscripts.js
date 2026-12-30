@@ -105,7 +105,42 @@
     return { result: { ok: true, summary: `Added ${sp}.`, id: d.id }, ops };
   }
 
-  const SCRIPTS = { isopod_log: isopodLog, isopod_add: isopodAdd };
+  // Several isopod_log calls as ONE save (Tend All): each worked out on the lists as the ones before it left them, and all
+  // their changes saved together, journalled (an app closed part-way keeps all of them or none, never some). As Siphon's
+  // fish_batch: args.calls [{service, data}], result.results each call's own result; a call that fails changes nothing.
+  function isopodBatch(lists, args = {}, opts = {}) {
+    const calls = Array.isArray(args && args.calls) ? args.calls : [];
+    if (!calls.length) return { result: { ok: false, error: "Nothing to log" }, ops: [] };
+    let work = { ...lists }, n = 0;
+    const ops = [], results = [], PEND = "\u0000pending-", addOf = {};
+    const FN = { isopod_log: isopodLog, isopod_add: isopodAdd };
+    for (const c of calls) {
+      const fn = c && FN[c.service];
+      if (!fn) { results.push({ ok: false, error: `The app can't run ${c && c.service} in a batch` }); continue; }
+      let r; try { r = fn(work, c.data || {}, opts); } catch (e) { results.push({ ok: false, error: e && e.message ? e.message : String(e) }); continue; }
+      results.push(r.result);
+      if (!r.result || !r.result.ok || !r.ops.length) continue;
+      const next = { ...work }, own = {};
+      const get = (name) => own[name] || (own[name] = next[name] = (next[name] || []).slice());
+      for (const op0 of r.ops) {
+        const op = { ...op0 }, arr = get(op.list);
+        if (op.op === "add") { const uid = PEND + ++n; arr.push({ uid, summary: op.summary, status: op.status === "completed" ? "completed" : "needs_action", description: op.description == null ? "" : String(op.description) }); addOf[uid] = op; ops.push(op); continue; }
+        const i = arr.findIndex((x) => x.uid === op.uid);
+        if (i >= 0 && op.op === "remove") arr.splice(i, 1);
+        else if (i >= 0) arr[i] = { ...arr[i], ...(op.description != null ? { description: String(op.description) } : {}), ...(op.status ? { status: op.status === "completed" ? "completed" : "needs_action" } : {}) };
+        // a change to an item this batch adds (a split's new bin gets its Split In): folded into that add, which has no uid yet
+        if (addOf[op.uid]) { const a = addOf[op.uid]; if (op.op === "remove") { ops.splice(ops.indexOf(a), 1); delete addOf[op.uid]; } else { if (op.description != null) a.description = String(op.description); if (op.status) a.status = op.status; } continue; }
+        ops.push(op);
+      }
+      work = next;
+    }
+    const okN = results.filter((x) => x && x.ok).length;
+    // args.all: every call must work, or nothing is saved (a split: never a new bin without its entries)
+    if (args.all && okN < calls.length) return { result: { ok: false, results, error: (results.find((x) => x && x.error) || {}).error || "Nothing saved" }, ops: [] };
+    return { result: { ok: okN > 0, results, summary: `${okN} Of ${calls.length} Saved`, ...(okN ? {} : { error: (results.find((x) => x && x.error) || {}).error || "Nothing saved" }) }, ops };
+  }
+
+  const SCRIPTS = { isopod_log: isopodLog, isopod_add: isopodAdd, isopod_batch: isopodBatch };
   // (no "Home Assistant" in words the phone app shows: a store build must not name it)
   const NO_AI = { isopod_research: "Care research isn't in the phone app. Tap ✏️ Edit Care to write the care card yourself.", isopod_assistant: "The Ask box isn't in the phone app." };
 
@@ -120,5 +155,5 @@
     return result;
   }
 
-  return { isopodLog, isopodAdd, runScript, SCRIPTS, parse, freeId };
+  return { isopodLog, isopodAdd, isopodBatch, runScript, SCRIPTS, parse, freeId };
 });

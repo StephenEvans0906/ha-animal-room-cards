@@ -51,9 +51,11 @@
   // last day), at}; anything a newer build adds is kept
   const normClaim = (c) => {
     const o = { ...extras(c, KNOWN_C), id: str(c.id) || `c${Math.random().toString(36).slice(2, 9)}`, what: str(c.what).slice(0, 80), state: STATES.includes(c.state) ? c.state : "claimed", at: isDay(c.at) ? c.at : today() };
-    const n = Math.round(+c.n); o.n = n > 0 && n <= 1000 ? n : 1;
-    const z = Math.round(+c.size); if (z > 0 && z <= 100000) o.size = z;
-    const pr = +c.price; if (c.price !== "" && c.price != null && isFinite(pr) && pr >= 0 && pr <= 100000) o.price = Math.round(pr * 100) / 100;
+    // (a stored number may be text a hand edit or an older build left: "10", "$35.00", "1,000"; test3232)
+    const numIn = (v) => (v == null || String(v).trim() === "" ? NaN : Number(String(v).replace(/[\s$,]/g, "")));
+    const n = Math.round(numIn(c.n)); o.n = n > 0 && n <= 1000 ? n : 1;
+    const z = Math.round(numIn(c.size)); if (z > 0 && z <= 100000) o.size = z;
+    const pr = numIn(c.price); if (isFinite(pr) && pr >= 0 && pr <= 100000) o.price = Math.round(pr * 100) / 100;
     if (isDay(c.until)) o.until = c.until;
     return o;
   };

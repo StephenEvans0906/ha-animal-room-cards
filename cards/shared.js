@@ -598,16 +598,23 @@ class RoomCardBase extends HTMLElement {
       if (e.isTrusted && performance.now() < (this._shieldUntil || 0) && !(el && el.closest && el.closest(".modal"))) { e.stopPropagation(); e.preventDefault(); }
     }, true);
   }
-  connectedCallback() { if (this._hass && !this._subs) this._subscribe(); }
+  // a card set to layout: "app" with Corkbark on the dashboard (dist/app-look.js) is run by its host: the browser calls the
+  // connected/disconnected methods the card had when it was defined, never the add-on's later ones, so they hand over here
+  _appHost() { const CB = window.CorkbarkDash; return this.__corkbark && CB && CB.isApp && CB.isApp(this) ? this.__corkbark : null; }
+  connectedCallback() { const ah = this._appHost(); if (ah) { ah.connected(); return; } if (this._hass && !this._subs) this._subscribe(); }
   disconnectedCallback() {
+    const ah = this._appHost(); if (ah) { ah.disconnected(); return; }
     if (this._onArcPop) window.removeEventListener("popstate", this._onArcPop);
     if (this._fitOnResize) { window.removeEventListener("resize", this._fitOnResize); this._fitOnResize = null; }
     this._arcPushed = false; this._arcIgnore = 0;
     (this._subs || []).forEach((p) => p.then((u) => u && u()).catch(() => {})); this._subs = null; }
   _subscribe() {
-    if (!this._hass || this._subs) return;
+    if (!this._hass || this._subs || this._appHost()) return;
     const c = this._hass.connection;
     this._subs = this.LISTS.map((eid) => c.subscribeMessage((m) => {
+      // (a card whose hass came first through the app host has no _data/_state of its own yet)
+      if (!this._data) this._data = {};
+      if (!this._state) this._state = {};
       const prevDoc = eid === this.SETTINGS_LIST && this._data[eid] ? JSON.stringify(this._settingsDoc()) : null;
       // always a new array object when data arrives: the model cache is keyed on array identity (a sender may re-send the same, edited, array)
       this._data[eid] = m.items ? (m.items === this._data[eid] ? m.items.slice() : m.items) : [];
@@ -630,7 +637,7 @@ class RoomCardBase extends HTMLElement {
     // a list that doesn't exist (yet) just stays empty instead of throwing
     this._subs.forEach((p) => p && p.catch && p.catch(() => {}));
   }
-  _items(eid) { return this._data[eid] || []; }
+  _items(eid) { return (this._data && this._data[eid]) || []; }
 
   // ---- page settings (whitelisted, changed via script.page_settings_update) ----
   _settingsDoc() { const it = this._items(this.SETTINGS_LIST).find((x) => x.summary === "Page Settings"); return it ? parse(it.description) : {}; }
@@ -1514,8 +1521,8 @@ class RoomCardBase extends HTMLElement {
       ${cfg.hasTrade ? `<label>Type<select id="stype"><option value="Sold" ${!isTrade ? "selected" : ""}>Sold</option><option value="Traded" ${isTrade ? "selected" : ""}>Traded</option></select></label>` : ""}
       ${cfg.whatOptions ? forHtml : ""}${whatHtml}
       <div class="row2"><label>How Many<input id="sqty" inputmode="numeric" placeholder="${esc(cfg.qtyPh || "")}"${pv("qty")}></label>
-      <label>Total Received $${isTrade ? " (Optional)" : ""}<input id="sprice" inputmode="decimal"${isTrade ? "" : pv("price")}></label></div>
-      <div class="muted small" id="sprefill" aria-live="polite">${pre && pre.say ? esc(pre.say) : ""}</div>
+      <label>Total Received $${isTrade ? " (Optional)" : ""}<input id="sprice" inputmode="decimal"${isTrade ? "" : pv("price")}></label></div>${cfg.prefill || pre ? `
+      <div class="muted small" id="sprefill" aria-live="polite">${pre && pre.say ? esc(pre.say) : ""}</div>` : ""}
       <div class="muted small meach" id="seach" aria-live="polite"></div>
       <label>${isTrade ? "Traded With" : "Buyer"} (Optional)<input id="sbuyer" maxlength="200" placeholder="${isTrade ? "Who you traded with" : "Who bought it"}"${pv("buyer")}${names.length ? ` list="sbuyer_l" autocomplete="off"` : ""}></label>${names.length ? `<datalist id="sbuyer_l">${names.slice(0, 80).map((x) => `<option value="${esc(x)}"></option>`).join("")}</datalist>` : ""}
       ${cfg.platforms ? this._suggestHtml("splatform", "Platform", "e.g. Facebook, AquaBid", cfg.platforms()) : ""}

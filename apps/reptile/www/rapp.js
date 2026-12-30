@@ -277,7 +277,10 @@
     try {
       const r = fn();
       if (!r || r.error) { db.restore(before); toast(`⚠️ ${r ? r.error : "Not Saved"}`); return false; }
-      await db.save();
+      // (the sheet's Save reads Saving… and can't be tapped again until it's done)
+      const sb = $("sheethost") && $("sheethost").querySelector('[data-act="save"]');
+      const was = sb ? sb.innerHTML : ""; if (sb) { sb.disabled = true; sb.textContent = "Saving…"; }
+      try { await db.save(); } finally { if (sb && sb.isConnected) { sb.disabled = false; sb.innerHTML = was; } }
       refresh(); render(); pushWidget(); scheduleReminders();
       /*@test*/if (LINK) LINK.changed();/*@end-test*/
       if (CB) CB.changed();
@@ -1203,7 +1206,7 @@
     if (K) body = body.replace(/class="sect"/g, 'class="sect k-sect"');
     return `<div class="apage">${appbar(a.name, (RS() ? `<button type="button" class="tbtn icon" data-act="sharea" data-id="${esc(a.id)}" aria-label="Share ${esc(a.name)}">${W.APPKIT ? "📤" : "📸"}</button>` : "") + (a.archived ? "" : `<button type="button" class="tbtn" data-act="editanimal" data-id="${esc(a.id)}" aria-label="Edit ${esc(a.name)}">✏️</button>`), true)}<main>${K ? (() => { const lv = { ok: "ok", warn: "warn", late: "late" }[statusCls(a)] || "", sub = [a.species, a.morph, a.sex].filter(Boolean).join(" · ");
       return `${photos[a.id] ? `<div class="hero k-hero-ph">${photoHtml(a, true)}</div>` : ""}<div class="k-hero"><span class="k-hero-av" aria-hidden="true">${emoji(a)}</span><div class="k-hero-main"><div class="k-hero-t" aria-hidden="true">${esc(a.name)}</div>${sub ? `<span class="k-hero-sub">${esc(sub)}</span>` : ""}${!a.archived && a.feedMode !== "none" && a.status !== "brum" ? "" : `<div class="status ${statusCls(a)} k-hero-st${lv ? ` ${lv}` : ""}"><i class="k-dot${lv ? ` ${lv}` : ""}"></i>${esc(a.archived ? "Archived" : a.statusText)}</div>`}</div></div>`; })()
-      : photos[a.id] ? `<div class="hero">${photoHtml(a, true)}</div>` : `<div class="hero nophoto"><span class="noph" aria-hidden="true">${emoji(a)}</span>${a.archived ? "" : `<button type="button" class="k-btn sec btn" data-act="photo" data-id="${esc(a.id)}">📷 Add A Photo</button>`}</div>`}${K ? "" : `<div class="status ${statusCls(a)}">${esc(a.archived ? "Archived" : a.statusText)}</div>${a.species || a.morph ? `<div class="muted">${esc([a.species, a.morph, a.sex].filter(Boolean).join(" · "))}</div>` : ""}`}${forSaleOf(a) ? `<button type="button" class="link fsline" data-act="forsale" data-id="${esc(a.id)}">🏷️ For Sale${forSaleOf(a).price != null ? `: ${esc(M.money(forSaleOf(a).price))}` : ""}</button>` : ""}${quick}${tabs}${body}</main>${K && !a.archived ? `<button type="button" class="fab k-fab" data-act="log" data-id="${esc(a.id)}" data-kind="more" aria-label="Log Something For ${esc(a.name)}">${K.fab("Log")}</button>` : ""}</div>`; // (+ Log on the animal page too, as the approved draft and Siphon's tank page have it: the Log sheet for this animal)
+      : photos[a.id] ? `<div class="hero">${photoHtml(a, true)}</div>` : `<div class="hero nophoto"><span class="noph" aria-hidden="true">${emoji(a)}</span>${a.archived ? "" : `<button type="button" class="k-btn sec btn" data-act="photo" data-id="${esc(a.id)}">📷 Add A Photo</button>`}</div>`}${K ? "" : `<div class="status ${statusCls(a)}">${esc(a.archived ? "Archived" : a.statusText)}</div>${a.species || a.morph ? `<div class="muted">${esc([a.species, a.morph, a.sex].filter(Boolean).join(" · "))}</div>` : ""}`}${forSaleOf(a) ? `<button type="button" class="link fsline" data-act="forsale" data-id="${esc(a.id)}">🏷️ For Sale${forSaleOf(a).price != null ? `: ${esc(M.money(forSaleOf(a).price))}` : ""}</button>` : ""}${quick}${tabs}${body}</main>${K && !a.archived && ui.atab !== "history" /* (not over History's entries, whose Edit and Delete it covered; Dec 30 2026) */ ? `<button type="button" class="fab k-fab" data-act="log" data-id="${esc(a.id)}" data-kind="more" aria-label="Log Something For ${esc(a.name)}">${K.fab("Log")}</button>` : ""}</div>`; // (+ Log on the animal page too, as the approved draft and Siphon's tank page have it: the Log sheet for this animal)
   }
   // New Arrival Checklist on the animal page: the offer (Start Checklist / Dismiss), the steps, or one Done line.
   // A record it can't read never breaks the page: the card is left out.
@@ -1859,7 +1862,11 @@
     if (s.kind === "pro" && billing) {
       const st = billing.state, pr = st.prices || {}, save = billing.savings(), ios = build.store === "ios", store = ios ? "the App Store" : "Google Play";
       const plan = (k, t, sub) => pr[k] ? `<button type="button" class="k-btn sec btn wide ${k === "yearly" ? "acc" : ""}" data-act="probuy" data-v="${k}" ${st.busy ? "disabled" : ""}>${t}: ${esc(pr[k].price)}${sub ? ` ${sub}` : ""}${k === "yearly" && pr[k].trial ? " · 7 Days Free" : ""}${k === "yearly" && save ? ` · Save ${save}%` : ""}</button>` : "";
-      const plans = Gate.isPro() ? `<p class="ok"><b>⭐ ${esc(CFG.proName)} Is Unlocked. Thank You!</b></p>${st.sub ? `<p class="muted small">${st.sub.willCancel ? "Ends" : "Renews"} ${esc(String(st.sub.renews || "").slice(0, 10))}.</p><button type="button" class="k-btn sec btn wide" data-act="promanage">Manage Subscription</button>` : ""}`
+      // what was bought: the plan, its renewal or end date when the store gives one, Upgrade To Lifetime for a subscriber, and
+      // the store's subscription page (as Siphon's More → Siphon Pro; s-fishroom found only a thank-you line there)
+      const sub = !st.owned ? st.sub : null, day = (iso) => { const d = iso ? new Date(/^\d+$/.test(String(iso)) ? +iso : iso) : null; return d && !isNaN(d) ? d.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" }) : ""; };
+      const planLine = st.owned ? "Your Plan: Lifetime. Yours to keep, no renewal." : sub ? `Your Plan: ${sub.plan === "yearly" ? "Yearly" : sub.plan === "monthly" ? "Monthly" : "Subscription"}${sub.grace ? `. ${ios ? "The App Store" : "Google Play"} couldn't take the last payment: update it to keep ${CFG.proName}.` : sub.willCancel ? (day(sub.renews) ? `. Ends on ${day(sub.renews)}: it won't renew.` : ". It won't renew.") : day(sub.renews) ? `. Renews on ${day(sub.renews)}.` : `. Renews automatically until you cancel in ${store}.`}` : "";
+      const plans = Gate.isPro() ? `<p class="ok"><b>⭐ ${esc(CFG.proName)} Is Unlocked. Thank You!</b></p>${planLine ? `<p class="muted small" id="proplan">${esc(planLine)}</p>` : ""}${sub && pr.lifetime ? `<button type="button" class="k-btn pri btn wide acc" data-act="probuy" data-v="lifetime" ${st.busy ? "disabled" : ""}>Upgrade To Lifetime: ${esc(pr.lifetime.price)}</button><p class="muted small">Buying Lifetime doesn't stop your subscription: cancel it with Manage Subscription afterwards.</p>` : ""}${st.sub ? `<button type="button" class="k-btn sec btn wide" data-act="promanage">Manage Subscription</button>` : ""}`
         : billing.pending ? `<p class="warn">⏳ Purchase pending: it unlocks as soon as ${store} confirms the payment.</p>`
         : Object.keys(pr).length ? plan("yearly", "Yearly", "/ Year") + plan("monthly", "Monthly", "/ Month") + plan("lifetime", "Lifetime", "Once") + `<p class="muted small">Subscriptions renew until cancelled in ${store}. Cancel at least 24 hours before the end of a period to avoid the next charge.</p>`
         : `<p class="muted">${esc(st.priceErr || `Loading prices from ${store}…`)}</p>`;
@@ -3405,6 +3412,8 @@
     try { if (location.protocol === "file:") throw 0; const r = await fetch("build.json", { cache: "no-store" }); if (r.ok) build = await r.json(); } catch (e) { build = null; }
     startBilling();
     render(); pushWidget();
+    // a save cut off last time (the app closed mid-save) was finished from its journal (rstore.js): said once, by name
+    if (db.recovered && db.recovered.length) { const NM = { animals: "Animals", log: "Log", freezer: "Freezer", supplies: "Supplies", deleted: "Deleted Items", settings: "Settings" }; setTimeout(() => toast(`✅ A Change Cut Off Last Time Was Finished: ${db.recovered.map((n) => NM[n] || n).join(", ")}`), 400); }
     startUpdates();
     setTimeout(() => { autoBackup().catch(() => {}); }, 0);
     if (cloudSetup()) setTimeout(() => { CB.start().catch(() => {}); }, 0);

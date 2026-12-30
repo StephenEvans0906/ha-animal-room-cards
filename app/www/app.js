@@ -189,6 +189,15 @@
     $("proget").classList.toggle("hidden", P.reason !== "play" || P.active);
     if (P.reason === "play") $("prostatus").textContent = P.active ? "⭐ Siphon Pro: unlocked. Thank you for supporting Siphon!" : billing && billing.pending ? os("⏳ Purchase pending: Siphon Pro unlocks as soon as Google Play confirms the payment.") : `Siphon Free: up to ${FREE_TANKS} tanks and this year in Money. Phone reminders come with Siphon Pro.`;
     $("propreview").textContent = previewFree() ? "Show Pro Again" : "Preview Free Version";
+    // what was bought (s-fishroom: More → Siphon Pro said only "Thank you", with no plan, no renewal date, no way to Lifetime and
+    // no Manage Subscription): the plan, its renewal or end date when the store gives one, Upgrade To Lifetime for a
+    // subscriber, and the store's own subscription page
+    const st = P.reason === "play" && billing ? billing.state : {}, sub = P.active && st.sub ? st.sub : null, life = P.active && !!st.owned;
+    const line = P.reason !== "play" || !P.active ? "" : life ? "Your Plan: Lifetime. Yours to keep, no renewal."
+      : sub ? `Your Plan: ${sub.plan === "yearly" ? "Yearly" : sub.plan === "monthly" ? "Monthly" : "Subscription"}${sub.grace ? `. ${IOS ? "The App Store" : "Google Play"} couldn't take the last payment: update it to keep Siphon Pro.` : sub.willCancel ? (fmtDay(sub.renews) ? `. Ends on ${fmtDay(sub.renews)}: it won't renew.` : ". It won't renew.") : fmtDay(sub.renews) ? `. Renews on ${fmtDay(sub.renews)}.` : `. Renews automatically until you cancel in ${IOS ? "the App Store" : "Google Play"}.`}` : "";
+    $("proplanline").textContent = line; $("proplanline").classList.toggle("hidden", !line);
+    $("proupgrade").classList.toggle("hidden", !(sub && !life));
+    $("promanage2").classList.toggle("hidden", !sub);
   }
   function startCard() {
     if (card) return true;
@@ -806,7 +815,9 @@
     let note = null;
     const LN = (names) => (Array.isArray(names) && names.length ? ` (${names.map((n) => ({ tanks: "Tanks", log: "Log Entries", supplies: "Supplies", deleted: "Deleted Items", notes: "Notes" })[n] || n).join(", ")})` : "");
     const parts = []; let kind = "ok";
-    if (store.undone) { parts.push(`↩️ A change that didn't finish saving last time was undone${LN(store.undone)}. Check your latest entries.`); kind = "warn"; }
+    // (what was undone, by name, with Redo when the journal kept the change: s-fishroom lost 5 of 11 feeds with no word on which)
+    const redo = store.undone && store.undoneRedo ? store.undoneRedo : null;
+    if (store.undone) { parts.push(redo ? `↩️ A change that didn't finish saving last time was undone: ${FishStore.undoneWords(redo)}. Tap Redo to save it now.` : `↩️ A change that didn't finish saving last time was undone${LN(store.undone)}. Check your latest entries.`); kind = "warn"; }
     if (store.recovered) parts.push(`✅ A change that was cut off last time was finished${LN(store.recovered)}.`);
     if (store.problems.length) { parts.push(`⚠️ Some saved data was damaged: ${store.problems.join(", ")}. A spare copy was used where there was one.`); kind = "warn"; }
     if (store.full) { parts.push("⚠️ The phone's storage is full. Free some space before adding anything, or new changes won't save."); kind = "warn"; }
@@ -815,10 +826,24 @@
     store.undone = null; store.recovered = null; store.problems = []; store.full = false;
     if (note) {
       say(note[0], note[1]);
-      if ($("dataview").classList.contains("hidden")) { keepMsg = true; toast({ message: `${note[0]}${note[1] === "warn" ? (APPL ? " Details are in More → Backup & Restore." : " Details are under Backup & Phone Data.") : ""}`, duration: 12000 }); }
+      if ($("dataview").classList.contains("hidden")) { keepMsg = true; toast({ message: `${note[0]}${note[1] === "warn" && !redo ? (APPL ? " Details are in More → Backup & Restore." : " Details are under Backup & Phone Data.") : ""}`, duration: redo ? 30000 : 12000, ...(redo ? { action: { text: "Redo", action: () => redoUndone() } } : {}) }); }
+      else if (redo) toast({ message: "↩️ Tap Redo to save the undone change now.", duration: 30000, action: { text: "Redo", action: () => redoUndone() } });
     }
   }
 
+  // Redo of a change the journal undid at start (store.redoUndone: one save, refused when anything it touches changed since)
+  let redoBusy = false;
+  async function redoUndone() {
+    if (redoBusy) return;
+    redoBusy = true;
+    try {
+      const u = await lockRun(() => store.redoUndone());
+      if (local) local.notify();
+      render();
+      toast({ message: `✅ Saved Again: ${FishStore.undoneWords(u)}` });
+    } catch (e) { toast({ message: `⚠️ Not Redone: ${(e && e.message) || e}` }); }
+    finally { redoBusy = false; }
+  }
   function showPreview(parsed) {
     pending = parsed;
     const c = parsed.counts;
@@ -1130,16 +1155,21 @@
     try { if (P.Browser && P.Browser.open) await P.Browser.open({ url }); else (window.__openUrl || ((u) => { window.open(u, "_blank", "noopener"); }))(url); }
     catch (e) { toast({ message: `⚠️ Couldn't Open ${what}: ${(e && e.message) || e}` }); }
   };
-  $("promanage").addEventListener("click", () => {
-    if (tooSoon("promanage")) return;
+  $("promanage").addEventListener("click", () => manageSubs("promanage"));
+  $("promanage2").addEventListener("click", () => manageSubs("promanage2"));
+  // More → Siphon Pro → Upgrade To Lifetime: the Pro sheet on Lifetime (for a subscriber it lists only Lifetime)
+  $("proupgrade").addEventListener("click", () => { if (tooSoon("proupgrade")) return; proPlan = "lifetime"; proAsk(null); });
+  function manageSubs(id) {
+    if (tooSoon(id)) return;
     // iPhone: Apple's own Manage Subscription screen, over the app; what changed there is asked for once it closes
     if (IOS && P.NativePurchases && P.NativePurchases.manageSubscriptions) {
       P.NativePurchases.manageSubscriptions().then(() => { if (billing) billing.check("manage"); }, (e) => toast({ message: `⚠️ Couldn't Open Subscriptions: ${(e && e.message) || e}. Open Settings, tap your name, then Subscriptions.` }));
       return;
     }
-    const url = SiphonBilling.MANAGE(PRO_PKG); // Google Play's own subscription page for Siphon
-    try { (window.__openUrl || ((u) => { window.location.href = u; }))(url); toast({ message: os("Opening Google Play: Subscriptions…") }); } catch (e) { toast({ message: `⚠️ Couldn't Open Google Play: ${(e && e.message) || e}` }); }
-  });
+    // (an iPhone without the plugin's screen: Apple's subscriptions page)
+    const url = IOS ? "https://apps.apple.com/account/subscriptions" : SiphonBilling.MANAGE(PRO_PKG); // the store's own subscription page for Siphon
+    try { (window.__openUrl || ((u) => { window.location.href = u; }))(url); toast({ message: os(IOS ? "Opening The App Store: Subscriptions…" : "Opening Google Play: Subscriptions…") }); } catch (e) { toast({ message: `⚠️ Couldn't Open ${IOS ? "The App Store" : "Google Play"}: ${(e && e.message) || e}` }); }
+  }
   $("proterms").addEventListener("click", () => { if (!tooSoon("proterms")) openOut(TERMS_URL, "The Terms Of Use"); });
   $("proprivacy").addEventListener("click", () => { if (!tooSoon("proprivacy")) openOut(PRIVACY_URL, "The Privacy Policy"); });
   $("probuy").addEventListener("click", async () => {

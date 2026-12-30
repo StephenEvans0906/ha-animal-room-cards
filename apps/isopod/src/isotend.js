@@ -85,12 +85,12 @@
     return `<div class="iso-tprog" role="status" aria-live="polite"><div class="iso-tprog-t"><b>${p.done.toLocaleString("en-US")} Of ${p.total.toLocaleString("en-US")} Done</b>${p.done === p.total ? `<span class="iso-tprog-ok">${kic("check", 18)}Round Done</span>` : ""}</div><div class="iso-tbar" aria-hidden="true"><i style="width:${pc}%"></i></div></div>`;
   }
   const lateTxt = (j) => (j.done ? "Done" : j.late > 0 ? `Overdue ${j.late}d` : "Due Today");
-  function binHtml(r) {
+  function binHtml(r, grouped) {
     const open = r.jobs.filter((j) => !j.done).length, allDone = r.jobs.length > 0 && !open;
     const chips = r.jobs.map((j) => `<button type="button" class="k-chip iso-tj${j.done ? " done" : ""}${!j.done && j.late > 0 ? " late" : ""}" data-tjob="${esc(j.k)}" data-bin="${esc(r.bin)}" aria-pressed="${j.done}" aria-label="${esc(`${j.label}: ${r.bin}, ${lateTxt(j)}`)}">${kic(j.ic, 18)}<span class="iso-tjl">${esc(j.label)}</span><small>${esc(lateTxt(j))}</small></button>`).join("");
     const fine = `<button type="button" class="k-chip iso-tj iso-tfine${r.fine ? " done" : ""}" data-tfine="${esc(r.bin)}" aria-pressed="${r.fine}" aria-label="${esc(`${FINE}: ${r.bin}`)}">${kic("eye", 18)}<span class="iso-tjl">${FINE}</span></button>`;
     const prob = r.problem ? `<button type="button" class="k-chip iso-tj late" data-qlog="Problem Cleared" data-bin="${esc(r.bin)}" aria-label="${esc(`Problem Cleared: ${r.bin}, ${r.problem}`)}">${kic("warn", 18)}<span class="iso-tjl">Problem Cleared</span><small>${esc(String(r.problem).split(":").slice(-1)[0].trim().slice(0, 40))}</small></button>` : "";
-    return `<div class="k-group iso-tbin${allDone ? " done" : ""}" data-tbin="${esc(r.bin)}"><div class="iso-tbh"><button type="button" class="iso-tbn" data-open="${esc(r.bin)}">${esc(r.bin)}${allDone ? `<span class="iso-tbok">${kic("check", 16)}Done</span>` : ""}</button>${r.rack ? `<span class="iso-track">${esc(r.rack)}</span>` : ""}</div><div class="k-chips iso-tjs">${chips}${prob}${fine}</div></div>`;
+    return `<div class="k-group iso-tbin${allDone ? " done" : ""}" data-tbin="${esc(r.bin)}"><div class="iso-tbh"><button type="button" class="iso-tbn" data-open="${esc(r.bin)}">${esc(r.bin)}${allDone ? `<span class="iso-tbok">${kic("check", 16)}Done</span>` : ""}</button>${r.rack && !grouped ? `<span class="iso-track">${esc(r.rack)}</span>` : ""}${open >= 2 ? `<button type="button" class="k-btn sec iso-tbdone" data-tbindone="${esc(r.bin)}" aria-label="${esc(`All Done: ${r.bin}, ${plural(open, "Job")}`)}">${kic("check", 18)}All Done</button>` : ""}</div><div class="k-chips iso-tjs">${chips}${prob}${fine}</div></div>`;
   }
   // the round's sections: one per rack (in rack order) when colonies have racks, else one; bins with nothing due or done
   // wait in a closed "Nothing Due" box at the end (each still has Looks Fine)
@@ -103,9 +103,9 @@
     busy.forEach((r) => { const g = racks ? r.rack || "No Rack Set" : "Your Bins"; if (!groups.has(g)) groups.set(g, []); groups.get(g).push(r); });
     const sect = [...groups.entries()].map(([g, list], i) => {
       const left = list.reduce((n, r) => n + r.jobs.filter((j) => !j.done).length, 0);
-      return `<div class="k-listhead iso-tsh"><h2 class="k-sect">${esc(g)}<small>${plural(list.length, "Bin")}</small></h2>${left ? `<button type="button" class="k-btn sec iso-talldone" data-talldone="${i}" aria-label="${esc(`All Done: ${g}, ${plural(left, "Job")}`)}">${kic("check", 18)}All Done</button>` : ""}</div>${list.map(binHtml).join("")}`;
+      return `<div class="k-listhead iso-tsh"><h2 class="k-sect">${esc(g)}<small>${plural(list.length, "Bin")}</small></h2>${left ? `<button type="button" class="k-btn sec iso-talldone" data-talldone="${i}" aria-label="${esc(`All Done: ${g}, ${plural(left, "Job")}`)}">${kic("check", 18)}All Done</button>` : ""}</div>${list.map((r) => binHtml(r, racks)).join("")}`;
     }).join("");
-    const idleHtml = idle.length ? `<details class="k-fsect iso-tidle"${st(card).isoTidle ? " open" : ""}><summary class="k-sect">Nothing Due<small>${plural(idle.length, "Bin")}</small></summary>${idle.map(binHtml).join("")}</details>` : "";
+    const idleHtml = idle.length ? `<details class="k-fsect iso-tidle"${st(card).isoTidle ? " open" : ""}><summary class="k-sect">Nothing Due<small>${plural(idle.length, "Bin")}</small></summary>${idle.map((r) => binHtml(r, false)).join("")}</details>` : "";
     card.__isoRound = { groups: [...groups.values()].map((list) => list.map((r) => r.bin)) };
     return { html: sect + idleHtml, p: progress(rows), any: busy.length > 0 };
   }
@@ -149,6 +149,18 @@
     s.isoMany = true; card._render();
     const ids = []; let n = 0;
     try {
+      // the app: every job in ONE save (isopod_batch, journalled: an app closed part-way keeps all of them or none)
+      const call = (x) => { if (!x.job) return { service: "isopod_log", data: { species: x.bin, ...x.data } }; const b = binOf(card, x.bin); return b ? { service: "isopod_log", data: { species: x.bin, event: "Note", what: (card._jobsOf(b).find((j) => j.id === x.job) || {}).name || "Job", job: x.job } } : null; };
+      if (list.length > 1 && card._hass && card._hass.local && card._hasScript && card._hasScript("isopod_batch") && list.every((x) => call(x))) {
+        const held = card._holdPush; card._holdPush = true;
+        let r; try { r = await card._script("isopod_batch", { calls: list.map(call) }); } finally { card._holdPush = held; }
+        const res = r && Array.isArray(r.results) ? r.results : list.map(() => ({ ok: false, error: (r && r.error) || "unknown error" }));
+        const bad = [];
+        list.forEach((x, i) => { const y = res[i] || {}; if (y.ok) { n++; if (y.id) ids.push(y.id); } else bad.push(`${x.bin}${y.error ? ` (${y.error})` : ""}`); });
+        const m = bad.length ? `⚠️ ${label}: ${plural(n, "Job")} Done · Not Done: ${bad.join(", ")}` : `✅ ${label}: ${plural(n, "Job")} Done`;
+        if (ids.length) card._toastUndo(m, I_LOG, ids); else card._toast(m);
+        return !bad.length;
+      }
       for (const x of list) {
         let res;
         if (x.job) { const b = binOf(card, x.bin); res = b ? await card._script("isopod_log", { species: x.bin, event: "Note", what: (card._jobsOf(b).find((j) => j.id === x.job) || {}).name || "Job", job: x.job }) : { ok: false, error: "Not Found" }; }
@@ -188,7 +200,7 @@
     const list = sortBins(card, c.live, "rack"), keep = st(card).isoRackT || {};
     return `<div class="overlay iso-sheet" id="tracksov"><div class="modal small" role="dialog" aria-modal="true" aria-labelledby="trackst"><div class="mhead"><div class="mtitle" id="trackst" tabindex="-1">Racks And Shelves</div><button class="x" id="tracksx" aria-label="Close">✕</button></div>
       <p class="muted small">Where each bin sits, so the Tending Round walks them in order. Leave blank for none.</p>
-      <div class="iso-tracks">${list.map((b) => `<label class="iso-track"><span>${esc(b.summary)}</span><input data-trackin="${esc(b.uid)}" maxlength="40" value="${esc(keep[b.uid] != null ? keep[b.uid] : rackOf(b))}" placeholder="Rack A, Shelf 2" aria-label="${esc(`Rack Or Shelf: ${b.summary}`)}"></label>`).join("")}</div>
+      <div class="iso-tracks">${list.map((b) => `<label class="iso-trackrow"><span>${esc(b.summary)}</span><input data-trackin="${esc(b.uid)}" maxlength="40" value="${esc(keep[b.uid] != null ? keep[b.uid] : rackOf(b))}" placeholder="Rack A, Shelf 2" aria-label="${esc(`Rack Or Shelf: ${b.summary}`)}"></label>`).join("")}</div>
       <div class="row2 k-sheet-foot"><button type="button" class="primary alt k-btn sec" id="trackscancel">Cancel</button><button type="button" class="primary k-btn pri" id="trackssave">Save</button></div></div></div>`;
   }
   async function racksSave(card) {
@@ -459,6 +471,7 @@
     r.querySelectorAll("[data-tjob]").forEach((el) => el.addEventListener("click", tap(() => doJob(card, el.dataset.bin, el.dataset.tjob).then(() => r.querySelector(`[data-tjob="${cq(el.dataset.tjob)}"][data-bin="${cq(el.dataset.bin)}"]`)?.focus()))));
     r.querySelectorAll("[data-tfine]").forEach((el) => el.addEventListener("click", tap(() => doFine(card, el.dataset.tfine).then(() => r.querySelector(`[data-tfine="${cq(el.dataset.tfine)}"]`)?.focus()))));
     r.querySelectorAll("[data-talldone]").forEach((el) => el.addEventListener("click", tap(() => { const g = ((card.__isoRound || {}).groups || [])[+el.dataset.talldone] || [], head = el.closest(".iso-tsh"), name = head ? (head.querySelector("h2").firstChild || {}).textContent || "Section" : "Section"; return doMany(card, groupJobs(card, g), name.trim()); })));
+    r.querySelectorAll("[data-tbindone]").forEach((el) => el.addEventListener("click", tap(() => doMany(card, groupJobs(card, [el.dataset.tbindone]), el.dataset.tbindone))));
     const idle = r.querySelector(".iso-tidle"); if (idle) idle.addEventListener("toggle", () => { s.isoTidle = idle.open; });
     r.querySelectorAll("[data-remask]").forEach((el) => el.addEventListener("click", async () => { const A = app(); if (!A) return; if (el.dataset.remask === "on") await A.remTurnOn(); else A.remDismiss(); card._render(); }));
     // Sort Colonies, Racks And Shelves
@@ -533,6 +546,7 @@
   const sortBtnHtml = () => `<button type="button" class="k-btn text iso-tsortb" data-tsortopen="1" aria-label="${esc(`Sort Colonies: ${(SORTS.find(([k]) => k === sortMode()) || [])[1]}`)}">${kic("list", 18)}${esc((SORTS.find(([k]) => k === sortMode()) || [])[1])}</button>`;
 
   const css = `
+.k-fab[hidden], #isodfab[hidden] { display: none !important; }
 .iso-tview { margin: 4px 0 10px; }
 .iso-tprog { margin: 0 0 12px; }
 .iso-tprog-t { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 16px; }
@@ -541,16 +555,18 @@
 .iso-tbar > i { display: block; height: 100%; border-radius: 4px; background: var(--k-accent); transition: width .2s; }
 .iso-tsh { margin-top: 10px; }
 .iso-tsh .k-sect small, .iso-tidle > summary small { margin-left: 8px; font-weight: 400; color: var(--k-muted); font-size: 13px; font-family: inherit; }
-.iso-tbin { padding: 10px 12px 12px; }
+.k-group.iso-tbin { padding: 10px 12px 12px; }
 .iso-tbin.done { opacity: .62; }
-.iso-tbh { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.iso-tbh { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
 .iso-tbn { all: unset; cursor: pointer; font-weight: 700; font-size: 17px; color: var(--k-ink); min-height: 40px; display: inline-flex; align-items: center; gap: 8px; overflow-wrap: anywhere; }
 .iso-tbn:focus-visible { outline: 2px solid var(--k-accent); outline-offset: 2px; border-radius: 6px; }
 .iso-tbok { white-space: nowrap; display: inline-flex; align-items: center; gap: 2px; font-size: 13px; font-weight: 600; color: var(--k-accent); }
+.k-btn.iso-tbdone { flex: none; min-height: 40px; padding: 0 14px; font-size: 15px; margin-left: auto; }
+.iso-tbh .iso-track + .iso-tbdone { margin-left: 0; }
 .iso-track { flex: none; font-size: 13px; color: var(--k-muted); border: 1px solid var(--k-line); border-radius: 12px; padding: 2px 10px; }
-.iso-tjs { gap: 8px; }
-.iso-tj { min-height: 48px; display: inline-flex; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 4px 6px; text-align: left; }
-.iso-tj small { flex-basis: 100%; font-size: 12px; color: var(--k-warn); margin-left: 24px; }
+.k-chip.iso-tj { min-height: 48px; padding: 0 12px; font-size: 15px; display: inline-flex; flex-direction: row; flex-wrap: nowrap; align-items: center; gap: 5px; text-align: left; white-space: nowrap; }
+.iso-tjs.k-chips { gap: 8px; flex-wrap: wrap; }
+.iso-tj small { font-size: 12px; color: var(--k-warn); }
 .iso-tj.late small { color: var(--k-late); }
 .iso-tj.done { opacity: .7; }
 .iso-tj.done .iso-tjl { text-decoration: line-through; }
@@ -574,8 +590,8 @@
 .iso-lt .lmbtns { margin-top: 12px; }
 .iso-ltmore { margin-top: 4px; }
 .iso-tracks { display: grid; gap: 8px; margin: 8px 0 12px; }
-.iso-track { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 9em); align-items: center; gap: 10px; margin: 0; }
-.iso-track > span { overflow-wrap: anywhere; }
+.iso-trackrow { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 9em); align-items: center; gap: 10px; margin: 0; }
+.iso-trackrow > span { overflow-wrap: anywhere; }
 .iso-tsortb { margin-left: auto; }
 .iso-tally { display: flex; align-items: center; justify-content: center; gap: 20px; margin: 12px 0; }
 .iso-tally .k-btn { min-width: 72px; min-height: 72px; font-size: 32px; border-radius: 36px; }
