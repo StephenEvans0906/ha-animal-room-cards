@@ -9,6 +9,9 @@
 // with new products can use this script as is.
 // Without --apply it only reads and prints what it would do. It refuses Siphon and every request off its list, and it
 // stops before submitting if the listing, App Privacy or a product isn't ready. Needs KEY_ID, ISSUER, KEY_P8 (as listing.js).
+// The release notes gate (scripts/notes-check.js <app> ios --version 1.0) runs first: 1.0 is the first release, recorded
+// in docs/launch/releases.json, so it passes; a later version needs its coverage file (docs/launch/notes/) to pass. With
+// --apply a failure stops it before Apple is asked anything; a dry run prints it and fails at the end.
 const { APPS } = require("./listing.js");
 const BASE = "https://api.appstoreconnect.apple.com/";
 const PRODUCTS = { corkbark: ["reptile_pro", "reptile_pro_yearly", "reptile_pro_monthly"], leaflitter: ["isopod_pro", "isopod_pro_yearly", "isopod_pro_monthly"] };
@@ -40,8 +43,14 @@ function client({ fetch, token, appId, allowed = ALLOWED }) {
   };
 }
 
-async function run({ app, apply = false, fetch = globalThis.fetch, token, log = console.log }) {
+const VERSION = "1.0";
+const notesGate = ({ app }) => require("../notes-check.js").check({ app, store: "ios", version: VERSION });
+
+async function run({ app, apply = false, fetch = globalThis.fetch, token, log = console.log, gate = notesGate }) {
   const A = APPS[app]; if (!A) throw new Error("app must be corkbark or leaflitter");
+  const g = gate({ app });
+  for (const l of g.lines) log(l);
+  if (!g.ok && apply) throw new Error("refused: the release notes don't account for every user-facing change (the notes check above); nothing was sent to Apple");
   const api = client({ fetch, token, appId: A.id });
   const a = (await api.call("GET", `v1/apps/${A.id}?fields[apps]=bundleId`)).data;
   if (!a || a.attributes.bundleId !== A.bundle) throw new Error(`refused: app ${A.id} isn't ${A.bundle}`);
@@ -105,7 +114,7 @@ async function run({ app, apply = false, fetch = globalThis.fetch, token, log = 
     catch (e) { if (!/already|ENTITY_ERROR.RELATIONSHIP.INVALID.*appStoreVersion/i.test(e.message)) throw e; }
     await api.call("PATCH", `v1/reviewSubmissions/${sub.id}`, { data: { type: "reviewSubmissions", id: sub.id, attributes: { submitted: true } } });
     log("  Submitted for App Review. Apple usually answers in 1-3 days; releasing after approval is by hand (Version release: Manually).");
-  } else log("Run again with --apply to submit.");
+  } else { if (!g.ok) throw new Error("the notes check failed (above): fix it before --apply"); log("Run again with --apply to submit."); }
   return { build: b.attributes.version };
 }
 module.exports = { ALLOWED, client, run, PRODUCTS };

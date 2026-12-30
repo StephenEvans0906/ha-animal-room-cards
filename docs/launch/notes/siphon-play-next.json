@@ -1,0 +1,18 @@
+{
+ "_note": "Coverage for Siphon's next Google Play update (scripts/notes-check.js), started 2026-12-30: every user-facing commit since 1.0.10 (in Google review, 237256f). TODO until its notes exist: write them in store/update3-whats-new.md (Google Play text, at most 500 characters), add that file under notes (file + the \"## \" section holding the fenced What's New block), then give each commit the notes line that covers it or \"skip: <reason>\". Add new commits here as they land (docs/launch/RELEASES.md).",
+ "app": "siphon",
+ "store": "play",
+ "version": "next",
+ "since": "237256f",
+ "notes": [],
+ "commits": {
+  "a628d89a": {
+   "subject": "CI fixes: tankmate cache fits in memory; wide fonts at 2x text",
+   "covers": "TODO"
+  },
+  "7ea6f9cb": {
+   "subject": "Siphon 1.0.2 notes: your own jobs and reminder taps (were left out); submit script can pull back and resubmit",
+   "covers": "TODO"
+  }
+ }
+}

@@ -1,0 +1,82 @@
+{
+ "_note": "Coverage for Corkbark's next App Store update (scripts/notes-check.js), started 2026-12-30: every user-facing commit since 1.0 (e22d587). TODO until its notes exist: write them in store/ios-corkbark/release-1.0.1.md, add that file under notes (file + the \"## \" section holding the fenced What's New block), then give each commit the notes line that covers it or \"skip: <reason>\". Add new commits here as they land (docs/launch/RELEASES.md).",
+ "app": "corkbark",
+ "store": "ios",
+ "version": "1.0.1",
+ "since": "e22d587",
+ "notes": [],
+ "commits": {
+  "e342d98a": {
+   "subject": "Dashboards in the apps' look: dist/app-look.js add-on (Fish Room as Siphon, Reptile Room as Corkbark, Isopod Grove as Leaflitter)",
+   "covers": "TODO"
+  },
+  "2506ab50": {
+   "subject": "Photo sync: phone apps and dashboard App tabs share photos through Home Assistant's media folder",
+   "covers": "TODO"
+  },
+  "bd789166": {
+   "subject": "Declutter the three apps: no + Log on Today, quick actions as a grid, short overdue, each fact once",
+   "covers": "TODO"
+  },
+  "d9a46089": {
+   "subject": "Reptiles switch-over: links, Ask, HA feeding schedule and Pulled on the app layout; Corkbark freezer buying",
+   "covers": "TODO"
+  },
+  "e7e752a8": {
+   "subject": "Money tiles: whole dollars and smaller type for long amounts so In / Spent / Net are never cut off; a free purchase reads Free, not −$0; test4950 measures it in a real browser at 320-412 wide",
+   "covers": "TODO"
+  },
+  "1e4347a6": {
+   "subject": "Reminders: buttons that log, and a tap opens the right item",
+   "covers": "TODO"
+  },
+  "1060ea59": {
+   "subject": "Add A Job: custom repeating or one-time jobs in Siphon, Corkbark and Leaflitter",
+   "covers": "TODO"
+  },
+  "f048a13e": {
+   "subject": "Tappable status tiles, a floating + Log, quick actions folded into pop-up menus, short no-photo cards",
+   "covers": "TODO"
+  },
+  "b3614696": {
+   "subject": "Corkbark and Leaflitter: Add Your Own Species and Suggest It To Us",
+   "covers": "TODO"
+  },
+  "0fd2a763": {
+   "subject": "Reminders: one per animal / colony, stacked under one heading",
+   "covers": "TODO"
+  },
+  "3a93b464": {
+   "subject": "Cut-off text: names and labels wrap whole words, numbers shrink to fit, on every screen of the three apps and dashboards; species chip is one pill, \"ⓘ Care\" when it repeats the name; test5000-test5009 sweep every screen at 320-800 px and 200% text",
+   "covers": "TODO"
+  },
+  "50436cd0": {
+   "subject": "Care based on close relatives: est entries say so on their care card in all three apps",
+   "covers": "TODO"
+  },
+  "54bfe04b": {
+   "subject": "Kit fit-to-size: a title or stat that fits is never shrunk (a block's scrollWidth is never under its width, so every one lost a step; labels are measured against their tile); Money's table rule no longer catches Siphon's More rows; tests follow the deliberate cut-off rules (3606 fitk sizes, 1183 / 1751 Leaflitter big-text rules, onb-boot Title Case reads a sentence-ending word without its period)",
+   "covers": "TODO"
+  },
+  "a4c6567a": {
+   "subject": "Fixes after the Dec 29 merge: fits never cost a layout per part, menus keep their ids, the tour steps aside for its menu",
+   "covers": "TODO"
+  },
+  "0fbc5c5a": {
+   "subject": "Corkbark guide 333 → 1466 and Leaflitter 171 → 208 (care from close relatives is labeled; 73 upgraded from species care pages so far); counts in store and site text",
+   "covers": "TODO"
+  },
+  "c494c152": {
+   "subject": "Fix the 11 failing tests after the Dec 29 guide merge",
+   "covers": "TODO"
+  },
+  "7c4026d8": {
+   "subject": "Care upgrades batches 3-4: 93 Corkbark entries now from species care pages (Chameleon Academy, Caudata Culture, Austin's Turtle Page, anapsid added as sources)",
+   "covers": "TODO"
+  },
+  "a628d89a": {
+   "subject": "CI fixes: tankmate cache fits in memory; wide fonts at 2x text",
+   "covers": "TODO"
+  }
+ }
+}

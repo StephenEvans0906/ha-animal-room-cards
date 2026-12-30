@@ -2,6 +2,8 @@
 # What's New from store/ios/release-1.0.2.md, the newest processed Codemagic build (5000+), export compliance, submit.
 # Run by hand only; a dry run reads and prints what it would do. "not ready yet" (exit 2) means the build is still
 # processing at Apple: run it again later. The key is never printed; nothing about sales or review contacts is read.
+# The release notes gate (scripts/notes-check.js, docs/launch/notes/siphon-ios-1.0.2.json) runs before it: a submit stops
+# when a user-facing change since 1.0.1 isn't in What's New or skipped with a reason; a dry run warns, then fails at the end.
 name: siphon-ios-submit
 on:
   workflow_dispatch:
@@ -18,6 +20,10 @@ on:
         description: "Build number to submit (e.g. 5031); empty = the newest processed 5000+ build"
         type: string
         default: ""
+      commit:
+        description: "The build's commit, for the notes check (e.g. 7ea6f9c); empty = this run's commit"
+        type: string
+        default: ""
 permissions:
   contents: read
 concurrency:
@@ -29,11 +35,21 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # the notes check reads the history since 1.0.1
       - uses: actions/setup-node@v4
         with:
           node-version: 24
       - name: The submit checks
         run: node test/test5403.js
+      - name: The release notes gate (every user-facing change since 1.0.1 is in What's New or skipped with a reason)
+        env:
+          DRY: ${{ inputs.dry_run }}
+          COMMIT: ${{ inputs.commit }}
+        run: |
+          if node scripts/notes-check.js siphon ios --version 1.0.2 --commit "$COMMIT"; then exit 0; fi
+          if [ "$DRY" = "true" ]; then echo "::warning::The notes check failed: this dry run goes on to show the plan, then fails. A real submit stops here."; exit 0; fi
+          echo "::error::The notes check failed (above): nothing was sent to Apple. Fix docs/launch/notes/siphon-ios-1.0.2.json or the notes first."; exit 1
       - name: Send iPhone 1.0.2 to App Review
         env:
           KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
@@ -42,4 +58,5 @@ jobs:
           DRY: ${{ inputs.dry_run }}
           BUILD: ${{ inputs.build }}
           RESUBMIT: ${{ inputs.resubmit }}
-        run: node scripts/ios-submit-siphon.js $([ "$DRY" = "true" ] || echo --apply) $([ "$RESUBMIT" = "true" ] && echo --resubmit) "--build=$BUILD"
+          COMMIT: ${{ inputs.commit }}
+        run: node scripts/ios-submit-siphon.js $([ "$DRY" = "true" ] || echo --apply) $([ "$RESUBMIT" = "true" ] && echo --resubmit) "--build=$BUILD" "--commit=$COMMIT"

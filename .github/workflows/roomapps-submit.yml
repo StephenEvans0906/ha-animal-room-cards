@@ -1,6 +1,8 @@
 # Sends Corkbark's or Leaflitter's version 1.0 to App Review through Apple's API (scripts/roomapp-ios/submit.js): the newest
 # Codemagic TestFlight build (5000+, paid Pro) on the version, export compliance, the three Pro products along, then submit.
 # Run by hand only; a dry run reads and prints what it would do. Never touches Siphon. The key is never printed.
+# The release notes gate (scripts/notes-check.js <app> ios --version 1.0) runs first, and again inside submit.js: 1.0 is
+# the first release (no What's New); a later version needs its coverage file in docs/launch/notes/ to pass.
 name: roomapps-submit
 on:
   workflow_dispatch:
@@ -29,11 +31,22 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # the notes check reads the history since the last App Store build
       - uses: actions/setup-node@v4
         with:
           node-version: 24
       - name: The submit checks
         run: node test/test3673.js
+      - name: The release notes gate
+        if: ${{ !inputs.compare }}
+        env:
+          APP: ${{ inputs.app }}
+          DRY: ${{ inputs.dry_run }}
+        run: |
+          if node scripts/notes-check.js "$APP" ios --version 1.0; then exit 0; fi
+          if [ "$DRY" = "true" ]; then echo "::warning::The notes check failed: this dry run goes on, then fails. A real submit stops here."; exit 0; fi
+          echo "::error::The notes check failed (above): nothing was sent to Apple."; exit 1
       - name: Send version 1.0 to App Review
         env:
           KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
