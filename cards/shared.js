@@ -582,6 +582,9 @@ class RoomCardBase extends HTMLElement {
     // Escape closes the top layer, in the same order as Android Back (the app's goBack)
     this.shadowRoot.addEventListener("keydown", (e) => {
       if (e.key !== "Escape" || e.defaultPrevented) return;
+      // in an app, Escape is the app's own Back (Siphon: the whole Back order, so a page opened from More goes back to More;
+      // Leaflitter: its sheets over the card), when it has one for what is open (accessibility audit, test5650)
+      if (window.ARC && typeof window.ARC.appEscape === "function" && window.ARC.appEscape()) { e.preventDefault(); e.stopPropagation(); return; }
       // Money's period panel first (as Back does), focus back on its button
       if (this._state && this._state.modal === "money" && this._state.moneySheet) { e.preventDefault(); e.stopPropagation(); this._state.moneySheet = false; this._wantFocus = { sel: "#mperbtn", at: Date.now() }; this._render(); return; }
       const b = ["lecancel", "edcancel", "spcancel", "mvcancel", "plhistclose", "close"].map((id) => this.shadowRoot.getElementById(id)).find(Boolean);

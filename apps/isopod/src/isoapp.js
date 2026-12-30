@@ -1031,16 +1031,35 @@
     if (BILL) BILL.start().then(() => render(), () => {});
   }
   // Android Back: the app's sheet, then a card popup (its own Back history), then the Log sheet / other tabs, then leave
+  // the app's own layers over the card, in Back's order (true: one closed)
+  function layerBack() {
+    if (AUL && AUL.back()) return true; // What's New (the card or the list)
+    // the Pet Sitter Sheet covers everything: it closes first (keeping what was typed)
+    if (window.IsoSitter && IsoSitter.back()) return true;
+    if (ARC.ISOOWN && ARC.ISOOWN.isOpen()) { ARC.ISOOWN.back(); return true; } // Your Own Species: its email text first, then the form
+    if (sheetOpen()) { closeSheet(); return true; }
+    if (card && card._phSrcClose && card._phSrcClose()) return true; // 📷 Add A Photo's Take Photo / Choose From Photos sheet
+    if (card && ARC.photoTL && ARC.photoTL.back(card)) return true; // the Photo Timeline's viewer / Before & After first
+    return false;
+  }
+  // Escape on a keyboard (an iPad's, a Chromebook's) is Back while a popup is open, one layer at a time (cards/shared.js
+  // _tapWatch asks this first). APPKIT.closing() puts focus back on what opened a popup that closed
+  // (accessibility audit, test5650)
+  const kitClosing = () => { if (window.APPKIT && APPKIT.closing) APPKIT.closing(); };
+  ARC.appEscape = () => {
+    if ((AU && AU.isBlocked()) || !(window.APPKIT && APPKIT.topModal && APPKIT.topModal())) return false;
+    kitClosing(); if (layerBack()) return true;
+    // a card popup: one layer, as Back does (the card's _arcPop: its ✕, or the part of it the card closes first)
+    const s = card && card._state;
+    if (s && (s.open || s.modal) && card._backdropClose) { if (card._backdropClose("x") && !card._closeTo()) card._closeAll(); if (card._historySync) card._historySync(); return true; }
+    return !!(card && ARC.ISOAPP && ARC.ISOAPP.back(card));
+  };
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !e.defaultPrevented && ARC.appEscape()) e.preventDefault(); });
   if (P.App && P.App.addListener) {
     P.App.addListener("backButton", (e) => {
       if (AU && AU.isBlocked()) { if (P.App.minimizeApp) P.App.minimizeApp(); else if (P.App.exitApp) P.App.exitApp(); return; } // Update Required
-      if (AUL && AUL.back()) return; // What's New (the card or the list)
-      // the Pet Sitter Sheet covers everything: it closes first (keeping what was typed)
-      if (window.IsoSitter && IsoSitter.back()) return;
-      if (ARC.ISOOWN && ARC.ISOOWN.isOpen()) { ARC.ISOOWN.back(); return; } // Your Own Species: its email text first, then the form
-      if (sheetOpen()) { closeSheet(); return; }
-      if (card && card._phSrcClose && card._phSrcClose()) return; // 📷 Add A Photo's Take Photo / Choose From Photos sheet
-      if (card && ARC.photoTL && ARC.photoTL.back(card)) return; // the Photo Timeline's viewer / Before & After first
+      kitClosing();
+      if (layerBack()) return;
       const s = card && card._state;
       if (s && (s.open || s.modal)) { if (e && e.canGoBack) history.back(); else if (card._closeAll) card._closeAll(); return; }
       if (card && ARC.ISOAPP.back(card)) return;

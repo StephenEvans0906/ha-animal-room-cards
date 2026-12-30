@@ -3299,6 +3299,7 @@
   // Android Back: Pet Sitter Sheet → sheet → animal page → More screen → Animals → leave
   function back() {
     if (AU && AU.isBlocked()) return false; // Update Required: Back leaves the app
+    if (W.APPKIT && W.APPKIT.closing) W.APPKIT.closing(); // (a popup that closes leaves focus on what opened it: test5650)
     if (AUL && AUL.back()) return true; // What's New (the card or the list)
     if (W.SitterSheet && W.SitterSheet.back()) return true;
     if (OWN && OWN.isOpen()) return OWN.back(); // Your Own Species (its email text first, then the form)
