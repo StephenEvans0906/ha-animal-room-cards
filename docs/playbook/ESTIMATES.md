@@ -89,3 +89,4 @@ Times are UTC in this log (Stephen is Arizona time = UTC-7; quote him local time
 | 2026-12-29 11:30 PM AZ | Corkbark + Leaflitter store images redone with real photos (2 helpers) | 45-75 min, done 12:15-12:45 AM | Done 11:45 PM |
 | 2026-12-30 8:20 AM AZ | Token push: QA sweep, Corkbark/Leaflitter notes, Siphon listing API, tablet shots, store videos (5 helpers) | 1.5-3 h, done 9:50-11:20 AM | |
 | 2026-12-30 8:26 AM AZ | Photo-based feature graphics, all 3 apps (no AI artwork) | 30-45 min | |
+| 2026-12-30 9:02 AM AZ | iPad prep, all 3 apps: layouts both orientations, wording, switch (off), 13-inch iPad screenshots | 2-3 h | |
