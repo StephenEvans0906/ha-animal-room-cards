@@ -54,11 +54,11 @@ const { seed, ANIMALS, animal } = require("./breed-rig.js");
   assert.strictEqual(title(), "Neonates: Bo × Big Al");
   assert.ok(/Dec 20 as its birthday/.test(sheet()), sheet());
   assert.strictEqual($$('#sheethost [id^="b_n"]').length, 12);
-  assert.deepStrictEqual($$('#sheethost [id^="b_m"]').map((i) => i.value)[0], "Hypo");
+  assert.deepStrictEqual($$('#sheethost [id^="b_m"]').map((i) => i.value)[0], "", "Morph starts empty (corkfix)");
   for (let i = 0; i < 3; i++) await click('#sheethost [data-act="brmake"][data-i="0"]');
   assert.strictEqual(toast(), "✅ Added Hatchling #3 · 9 Still Waiting");
   const kids = [...R.model.animals].filter((a) => a.clutchId === b.id);
-  assert.deepStrictEqual(kids.map((a) => [a.name, a.hatched, a.acquired, a.species, a.morph, a.dam, a.sire, a.stage]), [1, 2, 3].map((i) => [`Hatchling #${i}`, "2026-12-20", "2026-12-20", "Boa Constrictor", "Hypo", "bo", "big_al", "baby"]));
+  assert.deepStrictEqual(kids.map((a) => [a.name, a.hatched, a.acquired, a.species, a.morph, a.dam, a.sire, a.stage]), [1, 2, 3].map((i) => [`Hatchling #${i}`, "2026-12-20", "2026-12-20", "Boa Constrictor", "", "bo", "big_al", "baby"]));
   await click('[data-act="close"]');
   // ---- editing the birth can't go below the neonates added
   await click($$(".trow").find((r) => /🐍 Bo × Big Al/.test(r.textContent)).querySelector('[data-act="brclutch"]'));
