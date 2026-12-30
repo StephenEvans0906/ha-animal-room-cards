@@ -13,19 +13,39 @@
 // FishLogic, Pro on, no real names. Colours are the app's own --k-* tokens (app/www/index.html, body.app).
 // Touches to the captured screens (each said where it's made): toasts hidden; on 4 the page under the open Water Change
 // menu is hidden and the 30% row lit as a finger lights it; 3 links the tank's stock to the guide first, as a keeper taps
-// each Yes. The Water Change menu has 10 / 30 / 50% (cards/applayout.js), so 4 says "Pick 30%", not 25%.
+// each Yes; on the iPhone, 8's Share / Save row loses its home-indicator padding (see CAP.share). The Water Change menu has 10 / 30 / 50% (cards/applayout.js), so 4 says "Pick 30%", not 25%.
+// iPhone (App Store) set: node scripts/store-shots-v2.js --ios [numbers]  writes the same eight images, taller, for the 6.9"
+// (1320x2868) and 6.5" (1284x2778) slots in store/ios/screenshots-v2/6.9 and /6.5, plus store/ios/screenshots-v2/compare.png
+// (the 6.9" set in a row). The app runs as the iPhone build does: ios.js on (Capacitor says "ios"), an iPhone Pro Max's
+// 440 x 956 pt screen, and its safe areas (62 pt at the top for the status bar and Dynamic Island, 34 pt at the bottom for the
+// home indicator), so the app lays itself out around them as on a real iPhone. A drawn phone is the iPhone of
+// scripts/store-shots-ios.js (Dynamic Island, iOS status bar, home indicator). The images are laid out 1080 wide, as on Play,
+// and the extra height of the iPhone's screen goes to bigger phones and cards and more room between them.
 // Needs Playwright with Chromium.
 const { chromium } = require("playwright");
 const path = require("path"), fs = require("fs");
 const S = require("./store-shots.js");
 
 const ROOT = path.join(__dirname, "..");
-const OUT = path.join(ROOT, "store", "screenshots-v2");
+const IOS = process.argv.includes("--ios");
+const { STATUS, IPHONE } = require("./store-shots-ios.js");
+const OUT = path.join(ROOT, "store", "screenshots-v2"), IOS_OUT = path.join(ROOT, "store", "ios", "screenshots-v2");
+const SIZES = [{ dir: "6.9", w: 1320, h: 2868 }, { dir: "6.5", w: 1284, h: 2778 }];
 const OLD = path.join(ROOT, "store", "screenshots");
 const PHOTOS = path.join(ROOT, "store", "photos");
 const DEBUG = !!process.env.DEBUG, DBG = process.env.DEBUG_DIR || path.join(require("os").tmpdir(), "store-shots-v2");
-const W = 1080, H = 1920;
-const VIEW = { width: 412, height: 870 }, DPR = 3; // a 412 dp phone; 3x so zoomed-in crops stay sharp
+const W = 1080; let H = 1920; // (iPhone: H is the size's height in these 1080-wide units, about 2340)
+const SAFE = IOS ? { top: 62, bottom: 34 } : { top: 0, bottom: 0 };
+const VIEW = IOS ? { width: IPHONE.PT, height: 956 } : { width: 412, height: 870 }, DPR = 3; // a 412 dp phone (iPhone: 440 pt); 3x so zoomed-in crops stay sharp
+// the iPhone build: ios.js turns on when Capacitor says "ios" (the store-shots.js stand-in is wrapped as it's made), and the
+// safe areas come in as the app's --sat / --sab, as the iPhone's env(safe-area-inset-*) would; Siphon Pro on
+const IOS_INIT = `(() => {
+  let cap; Object.defineProperty(window, "Capacitor", { configurable: true, get() { return cap; }, set(v) { if (v && !v.getPlatform) v.getPlatform = () => "ios"; cap = v; } });
+  const safe = () => { const d = document.documentElement; if (!d) return false; d.style.setProperty("--sat", "${SAFE.top}px"); d.style.setProperty("--sab", "${SAFE.bottom}px"); return true; };
+  if (!safe()) document.addEventListener("DOMContentLoaded", safe);
+  // an App Store build with Siphon Pro on (build.json stamped store "ios", proForAll), as Play's set has Pro on
+  const f = window.fetch; window.fetch = (u, o) => String(u).split("?")[0].endsWith("build.json") ? Promise.resolve(new Response(JSON.stringify({ number: 1, commit: "0000000", date: "2026-12-20", store: "ios", proForAll: true }), { headers: { "content-type": "application/json" } })) : f.call(window, u, o);
+})();`;
 // the app's palette (app/www/index.html, body.app --k-*)
 const K = { bg: "#0a181e", surface: "#10232a", surface2: "#163038", surface3: "#1d3b45", line: "rgba(147,174,181,.16)", ink: "#e8eef0", muted: "#a3bbc1",
   accent: "#5fe0d0", onAccent: "#03272b", warn: "#f2b14c", late: "#ff8a7a", ok: "#5fd39b" };
@@ -59,7 +79,8 @@ async function addJobs(h) {
 // ---------- the app, and pieces of it ----------
 const R = (h) => h.page.locator("fish-room-card");
 async function open(browser, url, opts = {}) {
-  const h = await S.openApp(browser, url, { view: VIEW, dpr: DPR, ...opts });
+  const h = await S.openApp(browser, url, { view: VIEW, dpr: DPR, ...(IOS ? { init: IOS_INIT } : {}), ...opts });
+  if (IOS && !(await h.page.evaluate(() => !!window.SiphonIOS && window.SiphonPro.active))) throw new Error("ios.js or Siphon Pro didn't turn on");
   if (opts.seed !== false && opts.jobs !== false) await addJobs(h);
   return h;
 }
@@ -202,10 +223,13 @@ const CAP = {
     if (!b) throw new Error("no share card");
     const cardPic = await grab(h, "share-card", b);
     // the Share and Save To Photos buttons and the Layout choices under the card
-    const lb = await h.page.evaluate(() => { const Rt = document.querySelector("fish-room-card").shadowRoot, vis = (e) => e.offsetParent;
+    // (iPhone: that button row is the sheet's sticky footer, padded for the home indicator for when it sits at the screen's
+    // bottom; here it sits mid-sheet, so that padding is trimmed to the Android one, or a band of empty sheet opens under it)
+    const lb = await h.page.evaluate((ios) => { const Rt = document.querySelector("fish-room-card").shadowRoot, vis = (e) => e.offsetParent;
       const share = [...Rt.querySelectorAll("#ov button")].filter(vis).find((e) => e.textContent.trim() === "Share");
+      if (ios && share && share.parentElement.classList.contains("k-sheet-foot")) share.parentElement.style.paddingBottom = "var(--k-sp3)";
       const land = [...Rt.querySelectorAll("#ov button")].filter(vis).find((e) => /^Landscape/.test(e.textContent.trim()));
-      if (!share || !land) return null; return { y: share.getBoundingClientRect().top, b: land.getBoundingClientRect().bottom }; });
+      if (!share || !land) return null; return { y: share.getBoundingClientRect().top, b: land.getBoundingClientRect().bottom }; }, IOS);
     if (!lb) throw new Error("no Share buttons / Layout row");
     const opts = await grab(h, "share-opts", { x: 0, y: lb.y - 14, width: VIEW.width, height: lb.b - lb.y + 28 });
     return { card: cardPic, opts };
@@ -216,7 +240,19 @@ const CAP = {
 const photo = (f) => "data:image/jpeg;base64," + fs.readFileSync(path.join(PHOTOS, f)).toString("base64");
 const ICONS = `<svg viewBox="0 0 92 24" width="62" height="16" fill="${K.ink}" aria-hidden="true"><path d="M2 20h3v-4H2zM7 20h3v-8H7zM12 20h3V8h-3zM17 20h3V4h-3z"/><path d="M40 20.5l-4.2-4.6a6.2 6.2 0 0 1 8.4 0zM33.3 13.4a9.8 9.8 0 0 1 13.4 0l2.2-2.4a13 13 0 0 0-17.8 0zM29 9a16 16 0 0 1 22 0l2.2-2.4a19.2 19.2 0 0 0-26.4 0z"/><rect x="61" y="6" width="25" height="13" rx="3.5" fill="none" stroke="${K.ink}" stroke-width="2"/><rect x="64" y="9" width="17" height="7" rx="1.5"/><rect x="87.5" y="10" width="2.5" height="5" rx="1"/></svg>`;
 // a phone, `w` px wide, its screen the capture `p` (scaled to fit), with a status bar
-function phone(p, w, { x, y, cls = "" } = {}) {
+function phone(p, w, o = {}) { return IOS ? iphone(p, w, o) : android(p, w, o); }
+// the iPhone of store-shots-ios.js: the capture already has the app's own room for the status bar and the home indicator
+// (its safe areas), so the time, the icons, the Dynamic Island and the bar are drawn over it, as iOS draws them
+function iphone(p, w, { x, y, cls = "" } = {}) {
+  const bez = Math.round(w * IPHONE.bezel / (1 + 2 * IPHONE.bezel)), sw = w - 2 * bez, k = sw / IPHONE.PT, sh = Math.round(p.h * sw / p.w), rad = Math.round(sw * IPHONE.radius);
+  const I = IPHONE.island, S = IPHONE.status, B = IPHONE.bar, ring = IPHONE.ring.map((r) => Math.max(1, Math.round(r * w / 1096)));
+  return `<div class="phone iph ${cls}" style="left:${x}px;top:${y}px;width:${w}px;height:${sh + 2 * bez}px;padding:${bez}px;border-radius:${rad + bez}px;box-shadow:0 0 0 ${ring[0]}px ${IPHONE.edge[0]},0 0 0 ${ring[1]}px ${IPHONE.edge[1]},0 50px 100px rgba(0,0,0,.6),0 12px 30px rgba(0,0,0,.45)">
+    <div class="pscr" style="border-radius:${rad}px"><img src="${p.src}" style="width:${sw}px;height:${sh}px">
+    <div class="ist" style="width:${IPHONE.PT}px;transform:scale(${k});padding:${S.top}px ${S.right}px 0 ${S.left}px;font-size:${S.font}px"><b>10:00</b>${STATUS}</div>
+    <div class="isl" style="top:${Math.round(I.top * k)}px;width:${Math.round(I.w * k)}px;height:${Math.round(I.h * k)}px"></div>
+    <div class="ibar" style="bottom:${Math.round(B.bottom * k)}px;width:${Math.round(B.w * k)}px;height:${Math.max(3, Math.round(B.h * k))}px"></div></div></div>`;
+}
+function android(p, w, { x, y, cls = "" } = {}) {
   const bez = Math.round(w * 0.022), sw = w - 2 * bez, k = sw / p.w, st = Math.round(24 * k), sh = Math.round(p.h * k) + st, rad = Math.round(w * 0.12);
   return `<div class="phone ${cls}" style="left:${x}px;top:${y}px;width:${w}px;height:${sh + 2 * bez}px;padding:${bez}px;border-radius:${rad}px">
     <div class="pscr" style="border-radius:${rad - bez}px"><div class="pst" style="height:${st}px;font-size:${Math.round(st * 0.5)}px;padding:0 ${Math.round(st * 1.1)}px"><span>10:00</span>${ICONS}</div>
@@ -243,6 +279,10 @@ const BASE = `
   .pscr{position:relative;overflow:hidden;background:${K.bg};width:100%;height:100%}
   .pst{display:flex;align-items:center;justify-content:space-between;color:${K.ink};font-weight:600;background:${K.bg}}
   .phole{position:absolute;left:50%;transform:translateX(-50%);border-radius:50%;background:#000}
+  .iph{background:#050505}
+  .ist{position:absolute;left:0;top:0;transform-origin:0 0;box-sizing:border-box;display:flex;justify-content:space-between;align-items:center;height:${22 + 22}px;color:#fff;font-family:"Inter",system-ui,sans-serif;font-weight:600;letter-spacing:-.2px}
+  .isl{position:absolute;left:50%;transform:translateX(-50%);border-radius:99px;background:#000}
+  .ibar{position:absolute;left:50%;transform:translateX(-50%);border-radius:9px;background:#fff;opacity:.9}
   .pscr img,.card img{display:block}
   .card{overflow:hidden;background:${K.bg};border:2px solid rgba(147,174,181,.22);box-shadow:0 40px 90px rgba(0,0,0,.55),0 10px 26px rgba(0,0,0,.35)}
   .ph{background-size:cover;background-position:center}
@@ -264,10 +304,11 @@ const IMAGES = [
 
 // 1 + 2: the hero photo across both frames; frame 1 a small phone on the Tanks tab, frame 2 a card of Today
 function drawPanorama(c) {
-  const WW = 2 * W, bandH = 1000, bandW = Math.round(bandH * 1958 / 768), bandY = 520; // the photo, edge to edge, once
+  // (iPhone: a taller photo band, the whole phone in view, a bigger Today card and its headline lower down)
+  const WW = 2 * W, bandH = IOS ? 1240 : 1000, bandW = Math.round(bandH * 1958 / 768), bandY = IOS ? 560 : 520; // the photo, edge to edge, once
   const ph = photo("1-betta-planted.jpg");
-  const phoneW = 680, phoneX = 330, phoneY = 830;
-  const tw = 800, tx = W + 140, ty = 330, th = cardH(c.today, tw);
+  const phoneW = IOS ? 700 : 680, phoneX = IOS ? 320 : 330, phoneY = IOS ? 770 : 830;
+  const tw = IOS ? 860 : 800, tx = W + (IOS ? 110 : 140), ty = IOS ? 380 : 330, th = cardH(c.today, tw);
   return page(WW, `
     <div class="ph" style="left:-80px;top:-80px;width:${WW + 160}px;height:${H + 160}px;background-image:url(${ph});filter:blur(50px) brightness(.5) saturate(1.3)"></div>
     <div class="abs" style="left:0;top:0;width:${WW}px;height:${H}px;background:rgba(10,24,30,.62)"></div>
@@ -277,44 +318,46 @@ function drawPanorama(c) {
     <div class="hl" style="left:80px;top:176px;width:940px;font-size:112px">Your Tanks' Care, <em>At A Glance</em></div>
     ${phone(c.tanks, phoneW, { x: phoneX, y: phoneY })}
     ${card(c.today, tw, { x: tx, y: ty, r: 40 })}
-    <div class="hl" style="left:${tx}px;top:${Math.max(ty + th + 90, 1560)}px;width:860px;font-size:100px">Every Job, <em>Every Tank</em></div>
+    <div class="hl" style="left:${tx}px;top:${Math.max(ty + th + 90, IOS ? 1880 : 1560)}px;width:860px;font-size:100px">Every Job, <em>Every Tank</em></div>
   `);
 }
 // 3: Will It Fit? over a close crop of the bettas in the hero photo
 function drawFit(c) {
-  const ph = photo("1-betta-planted.jpg"), cw = 940, cy = 600, ch = cardH(c.fit, cw);
+  const ph = photo("1-betta-planted.jpg"), cw = IOS ? 1000 : 940, cy = IOS ? 780 : 600, ch = cardH(c.fit, cw), pH = IOS ? 1200 : 1000;
   return page(W, `
-    <div class="ph" style="left:0;top:0;width:${W}px;height:1000px;background-image:url(${ph});background-size:2300px auto;background-position:40% 64%"></div>
-    <div class="abs" style="left:0;top:0;width:${W}px;height:1002px;background:linear-gradient(180deg,rgba(10,24,30,.92) 0%,rgba(10,24,30,.5) 30%,rgba(10,24,30,.1) 50%,rgba(10,24,30,.7) 80%,${K.bg} 100%)"></div>
+    <div class="ph" style="left:0;top:0;width:${W}px;height:${pH}px;background-image:url(${ph});background-size:${IOS ? 2700 : 2300}px auto;background-position:40% 64%"></div>
+    <div class="abs" style="left:0;top:0;width:${W}px;height:${pH + 2}px;background:linear-gradient(180deg,rgba(10,24,30,.92) 0%,rgba(10,24,30,.5) 30%,rgba(10,24,30,.1) 50%,rgba(10,24,30,.7) 80%,${K.bg} 100%)"></div>
     <div class="kick" style="left:66px;top:96px"><i></i>Tankmate Check</div>
     <div class="hl" style="left:62px;top:150px;width:960px;font-size:116px">Will These Fish <em>Get Along?</em></div>
     ${card(c.fit, cw, { x: (W - cw) / 2, y: cy, r: 40 })}
-    <div class="abs" style="left:70px;top:${cy + ch + 56}px;width:940px;display:flex;align-items:center;gap:28px">
-      <div style="font:800 128px/1 'Inter Display',Inter;color:${K.accent};letter-spacing:-3px">${fmt(SPECIES)}</div>
+    <div class="abs" style="left:70px;top:${cy + ch + (IOS ? 110 : 56)}px;width:940px;display:flex;align-items:center;gap:28px">
+      <div style="font:800 ${IOS ? 150 : 128}px/1 'Inter Display',Inter;color:${K.accent};letter-spacing:-3px">${fmt(SPECIES)}</div>
       <div class="sub" style="font-size:44px;line-height:1.15;color:${K.ink};font-weight:700">Species Checked<br><span style="color:${K.muted};font-weight:500">Against Your Tank</span></div>
     </div>
   `);
 }
 // 4: big type, then the menu zoomed in edge to edge, then the toast it ends on
 function drawQuick(c) {
-  const m = c.menu, mw = W + 40, mh = cardH(m, mw), my = 640, k = mw / m.w;
-  const tw = 960, ty = my + mh + 70;
+  const m = c.menu, mw = W + 40, mh = cardH(m, mw), my = IOS ? 830 : 640, k = mw / m.w;
+  const tw = IOS ? 1000 : 960, ty = my + mh + (IOS ? 130 : 70);
   return page(W, `
     <div class="abs" style="left:0;top:0;width:${W}px;height:${H}px;background:radial-gradient(60% 26% at 88% 8%,rgba(95,224,208,.14),transparent 100%)"></div>
-    <div class="hl" style="left:70px;top:110px;font-size:118px;line-height:1.04">Tap Water Change.<br>Pick 30%.<br><em>Done.</em></div>
+    <div class="hl" style="left:70px;top:${IOS ? 170 : 110}px;font-size:${IOS ? 132 : 118}px;line-height:1.04">Tap Water Change.<br>Pick 30%.<br><em>Done.</em></div>
     <div class="abs" style="left:-20px;top:${my}px;width:${mw}px;height:${mh}px;overflow:visible">
       <img src="${m.src}" style="display:block;width:${mw}px;height:${mh}px;-webkit-mask-image:linear-gradient(90deg,#000 0,#000 92%,transparent 100%)">
     </div>
-    ${card(c.toast, tw, { x: 60, y: ty, r: 30, style: "border:0" })}
-    <div class="sub abs" style="left:70px;top:${ty + cardH(c.toast, tw) + 44}px;width:940px;font-size:38px">Every Entry Has Undo. The Next Reminder Counts From Today.</div>
+    ${card(c.toast, tw, { x: (W - tw) / 2, y: ty, r: 30, style: "border:0" })}
+    <div class="sub abs" style="left:70px;top:${ty + cardH(c.toast, tw) + (IOS ? 70 : 44)}px;width:940px;font-size:${IOS ? 42 : 38}px">Every Entry Has Undo. The Next Reminder Counts From Today.</div>
   `);
 }
 // 5: a phone on Money, cut by the bottom edge, with its In / Spent / Net row pulled out big
 function drawMoney(c) {
   // the zoomed row sits right over the phone's own row (a magnifier), so the row isn't shown twice
-  const ph = photo("4-bichir-planted.jpg"), pw = 640, px = 380, bez = Math.round(pw * 0.022), pk = (pw - 2 * bez) / c.money.w;
-  const rowMid = (c.tiles.y + c.tiles.h / 2 + 24) * pk + bez; // the phone's tiles row centre, from the phone's top
-  const tw = 1000, th = cardH(c.tiles, tw) + 64, mid = 1010, py = Math.round(mid - rowMid); // (+ padding: it covers the month row and the Purchase / Sale buttons too)
+  // (iPhone: the whole phone fits under the headline, so it isn't cut by the bottom edge; its capture has the status bar's room already)
+  const ph = photo("4-bichir-planted.jpg"), pw = IOS ? 700 : 640, px = IOS ? 330 : 380;
+  const bez = IOS ? Math.round(pw * IPHONE.bezel / (1 + 2 * IPHONE.bezel)) : Math.round(pw * 0.022), pk = (pw - 2 * bez) / c.money.w;
+  const rowMid = (c.tiles.y + c.tiles.h / 2 + (IOS ? 0 : 24)) * pk + bez; // the phone's tiles row centre, from the phone's top
+  const tw = 1000, th = cardH(c.tiles, tw) + 64, mid = IOS ? 1080 : 1010, py = Math.round(mid - rowMid); // (+ padding: it covers the month row and the Purchase / Sale buttons too)
   return page(W, `
     <div class="ph" style="left:0;top:700px;width:${W}px;height:${H - 700}px;background-image:url(${ph});filter:brightness(.55) saturate(1.1)"></div>
     <div class="abs" style="left:0;top:600px;width:${W}px;height:${H - 600}px;background:linear-gradient(180deg,${K.bg} 0%,rgba(10,24,30,.35) 30%,rgba(10,24,30,.2) 70%,rgba(10,24,30,.8) 100%)"></div>
@@ -327,42 +370,42 @@ function drawMoney(c) {
 }
 // 6: the Add A Job form and Today's Due Now (the keeper's own jobs among the others), stacked and offset
 function drawJobs(c) {
-  const ph = photo("6-cory-driftwood.jpg"), fw = 860, fy = 560, lw = 900, fh = cardH(c.form, fw);
+  const ph = photo("6-cory-driftwood.jpg"), fw = IOS ? 940 : 860, fy = IOS ? 690 : 560, lw = IOS ? 1000 : 900, fh = cardH(c.form, fw);
   return page(W, `
     <div class="ph" style="left:0;top:0;width:${W}px;height:${H}px;background-image:url(${ph});background-size:auto ${H}px;background-position:30% 50%;filter:blur(3px) brightness(.32) saturate(1.1)"></div>
     <div class="abs" style="left:0;top:0;width:${W}px;height:${H}px;background:linear-gradient(180deg,rgba(10,24,30,.85) 0%,rgba(10,24,30,.35) 40%,rgba(10,24,30,.6) 100%)"></div>
     <div class="kick" style="left:66px;top:100px"><i></i>Add A Job</div>
     <div class="hl" style="left:62px;top:154px;width:960px;font-size:108px">Your Own Jobs: <em>Filter, Bulbs, Anything</em></div>
     ${card(c.form, fw, { x: 40, y: fy, r: 36, style: "padding:20px 0 6px" })}
-    ${card(c.list, lw, { x: W - lw - 40, y: fy + fh + 76, r: 36, style: "border-color:rgba(95,224,208,.45)" })}
+    ${card(c.list, lw, { x: W - lw - 40, y: fy + fh + (IOS ? 150 : 76), r: 36, style: "border-color:rgba(95,224,208,.45)" })}
   `);
 }
 // 7: the price, big, over three tank photos; the Tanks tab of a three-tank setup below
 function drawFree(c) {
-  const pw = 640, ph = photo("5-axolotl-ledges.jpg");
+  const pw = IOS ? 660 : 640, ph = photo("5-axolotl-ledges.jpg"), pH = IOS ? 1150 : 1000;
   return page(W, `
-    <div class="ph" style="left:0;top:0;width:${W}px;height:1000px;background-image:url(${ph});background-position:60% 50%;filter:brightness(.62) saturate(1.1)"></div>
-    <div class="abs" style="left:0;top:0;width:${W}px;height:1002px;background:linear-gradient(180deg,rgba(10,24,30,.75) 0%,rgba(10,24,30,.35) 40%,rgba(10,24,30,.55) 70%,${K.bg} 100%)"></div>
+    <div class="ph" style="left:0;top:0;width:${W}px;height:${pH}px;background-image:url(${ph});background-position:60% 50%;filter:brightness(.62) saturate(1.1)"></div>
+    <div class="abs" style="left:0;top:0;width:${W}px;height:${pH + 2}px;background:linear-gradient(180deg,rgba(10,24,30,.75) 0%,rgba(10,24,30,.35) 40%,rgba(10,24,30,.55) 70%,${K.bg} 100%)"></div>
     <div class="hl" style="left:62px;top:110px;width:960px;font-size:150px;line-height:.98">Free For ${FREE_TANKS} Tanks.<br><em>No Ads.</em></div>
     <div class="sub abs" style="left:66px;top:612px;width:940px;color:${K.ink}">No Account Needed. Siphon Pro Adds More Tanks And Phone Reminders.</div>
-    ${phone(c.free, pw, { x: (W - pw) / 2, y: 960 })}
+    ${phone(c.free, pw, { x: (W - pw) / 2, y: IOS ? 850 : 960 })}
   `);
 }
 // 8: the share card itself, big and tilted a little, over the guppy tank
 function drawShare(c) {
-  const ph = photo("3-guppy-driftwood.jpg"), cw = 860, cy = 500, ch = cardH(c.card, cw), ow = 860;
+  const ph = photo("3-guppy-driftwood.jpg"), cw = IOS ? 940 : 860, cy = IOS ? 620 : 500, ch = cardH(c.card, cw), ow = IOS ? 940 : 860;
   return page(W, `
     <div class="ph" style="left:-60px;top:-60px;width:${W + 120}px;height:${H + 120}px;background-image:url(${ph});background-size:auto ${H + 120}px;background-position:60% 50%;filter:blur(16px) brightness(.5) saturate(1.2)"></div>
     <div class="abs" style="left:0;top:0;width:${W}px;height:${H}px;background:rgba(10,24,30,.55)"></div>
     <div class="kick" style="left:66px;top:110px"><i></i>Share Tank</div>
     <div class="hl" style="left:62px;top:164px;width:960px;font-size:112px">Your Tank's Story, <em>Ready To Post</em></div>
     ${card(c.card, cw, { x: (W - cw) / 2, y: cy, r: 30, style: "transform:rotate(-1.5deg);border:0" })}
-    ${card(c.opts, ow, { x: (W - ow) / 2, y: cy + ch + 70, r: 34 })}
+    ${card(c.opts, ow, { x: (W - ow) / 2, y: cy + ch + (IOS ? 130 : 70), r: 34 })}
   `);
 }
 // ---------- contact sheet ----------
-function sheet(rows) {
-  const tw = 270, th = 480, gap = 24, pad = 50, lab = 70, cols = Math.max(...rows.map((r) => r.files.length));
+function sheet(rows, aspect = 1920 / 1080) {
+  const tw = 270, th = Math.round(tw * aspect), gap = 24, pad = 50, lab = 70, cols = Math.max(...rows.map((r) => r.files.length));
   const w = pad * 2 + cols * tw + (cols - 1) * gap, h = rows.length * (lab + th) + pad * 2 + (rows.length - 1) * 40;
   let y = pad, body = "";
   for (const r of rows) {
@@ -378,10 +421,14 @@ async function main() {
   const list = IMAGES.filter((im) => !want.length || im.n.some((n) => want.includes(n)));
   const srv = await S.serve(), url = `http://127.0.0.1:${srv.address().port}/`;
   const browser = await chromium.launch();
-  fs.mkdirSync(OUT, { recursive: true });
+  // Play: one 1080x1920 size. iPhone: each App Store size, laid out 1080 wide at that size's shape and drawn at its pixels
+  const sizes = IOS ? SIZES.map((z) => ({ ...z, out: path.join(IOS_OUT, z.dir), rel: `store/ios/screenshots-v2/${z.dir}`, px: true, k: z.w / W, H: z.h * W / z.w }))
+    : [{ out: OUT, rel: "store/screenshots-v2", k: 1, H: 1920 }];
   try {
-    const fctx = await browser.newContext({ viewport: { width: 2 * W, height: H }, deviceScaleFactor: 1 });
-    const fp = await fctx.newPage();
+    for (const z of sizes) fs.mkdirSync(z.out, { recursive: true });
+    const fctxs = await Promise.all(sizes.map((z) => browser.newContext({ viewport: { width: 2 * W, height: Math.ceil(z.H) + 1 }, deviceScaleFactor: z.k })));
+    const fps = await Promise.all(fctxs.map((c) => c.newPage()));
+    const cut = await (await browser.newContext({ viewport: { width: 1320, height: 2868 }, deviceScaleFactor: 1 })).newPage();
     for (const im of list) {
       const caps = {};
       for (const name of im.caps) {
@@ -391,21 +438,35 @@ async function main() {
         Object.assign(caps, await CAP[name](h));
         await h.ctx.close();
       }
-      const html = im.draw(caps);
-      await fp.setViewportSize({ width: im.wide ? 2 * W : W, height: H });
-      await fp.setContent(html); await fp.evaluate(() => document.fonts.ready); await fp.waitForTimeout(250);
-      for (let i = 0; i < im.files.length; i++) {
-        await fp.screenshot({ path: path.join(OUT, im.files[i]), clip: { x: i * W, y: 0, width: W, height: H } });
-        console.log(`wrote store/screenshots-v2/${im.files[i]}  (${im.say[i]})`);
+      for (let s = 0; s < sizes.length; s++) {
+        const z = sizes[s], fp = fps[s];
+        H = z.H;
+        const html = im.draw(caps);
+        await fp.setViewportSize({ width: im.wide ? 2 * W : W, height: Math.ceil(H) + 1 });
+        await fp.setContent(html); await fp.evaluate(() => document.fonts.ready); await fp.waitForTimeout(250);
+        for (let i = 0; i < im.files.length; i++) {
+          const file = path.join(z.out, im.files[i]);
+          if (!z.px) await fp.screenshot({ path: file, clip: { x: i * W, y: 0, width: W, height: H } });
+          else {
+            // (iPhone: the size's height isn't a whole number of these units, so a pixel row over is taken and the PNG is cut to
+            // the exact size on a 1x page; a fractional clip alone comes out a row short or long)
+            const buf = await fp.screenshot({ clip: { x: i * W, y: 0, width: W, height: Math.min(Math.ceil(H) + 1, (z.h + 1.5) / z.k) } });
+            await cut.setViewportSize({ width: z.w, height: z.h });
+            await cut.setContent(`<body style="margin:0"><img style="display:block" src="data:image/png;base64,${buf.toString("base64")}">`); await cut.waitForTimeout(50);
+            await cut.screenshot({ path: file });
+          }
+          console.log(`wrote ${z.rel}/${im.files[i]}  (${im.say[i]})`);
+        }
       }
     }
     if (!want.length) {
-      const nu = IMAGES.flatMap((im) => im.files).map((f) => path.join(OUT, f)).filter((f) => fs.existsSync(f));
-      const old = fs.readdirSync(OLD).filter((f) => f.endsWith(".png")).sort().map((f) => path.join(OLD, f));
-      const s = sheet([{ label: "New (Mockup, store/screenshots-v2)", files: nu }, { label: "Live Set (store/screenshots)", files: old }]);
-      await fp.setViewportSize({ width: s.w, height: s.h }); await fp.setContent(s.html); await fp.waitForTimeout(300);
-      await fp.screenshot({ path: path.join(OUT, "compare.png") });
-      console.log("wrote store/screenshots-v2/compare.png");
+      const nu = IMAGES.flatMap((im) => im.files).map((f) => path.join(sizes[0].out, f)).filter((f) => fs.existsSync(f));
+      const s = IOS ? sheet([{ label: 'iPhone 6.9" (store/ios/screenshots-v2/6.9)', files: nu }], 2868 / 1320)
+        : sheet([{ label: "New (Mockup, store/screenshots-v2)", files: nu }, { label: "Live Set (store/screenshots)", files: fs.readdirSync(OLD).filter((f) => f.endsWith(".png")).sort().map((f) => path.join(OLD, f)) }]);
+      const sc = await browser.newContext({ viewport: { width: s.w, height: s.h }, deviceScaleFactor: 1 }), sp = await sc.newPage();
+      await sp.setContent(s.html); await sp.waitForTimeout(300);
+      await sp.screenshot({ path: path.join(IOS ? IOS_OUT : OUT, "compare.png") });
+      console.log(`wrote ${IOS ? "store/ios/screenshots-v2" : "store/screenshots-v2"}/compare.png`);
     }
   } finally { await browser.close(); srv.close(); }
 }
