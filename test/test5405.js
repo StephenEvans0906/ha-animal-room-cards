@@ -1,7 +1,7 @@
 // The release notes gate is wired into every store upload: Siphon's iPhone submit script and workflow, the room apps'
 // iPhone submit, and both Play workflows (after the build, before the bundle is published; skip_notes_check off by
 // default and loud). The coverage files: Siphon iPhone 1.0.2 accounts for every change (Add A Job included), the next
-// Corkbark / Leaflitter / Siphon Play updates are started and still TODO. RELEASES.md has the step.
+// Corkbark / Leaflitter updates (iPhone 1.0.1 and Play) account for every change, Siphon's next Play update is started. RELEASES.md has the step.
 const assert = require("assert");
 const fs = require("fs"), path = require("path");
 const { execFileSync } = require("child_process");
@@ -100,14 +100,26 @@ function fake() {
     assert.ok(c && c.app === app && c.store === store && c.since === since && Object.keys(c.commits).length > 0, f + " started from the 1.0 build");
   }
 
+  // the room apps' notes: under each store's limit, plain words, nothing banned
+  for (const f of ["corkbark-play-next.json", "leaflitter-play-next.json", "corkbark-ios-1.0.1.json", "leaflitter-ios-1.0.1.json"]) {
+    const c = files[f], t = c.notes.map((n) => notesFrom(root, n)).join("\n");
+    assert.ok(c.notes.length === 1 && t.length > 100 && t.length <= (c.store === "play" ? 500 : 4000), `${f}: What's New under the ${c.store} limit (${t.length})`);
+    assert.ok(!/owner|Home Assistant|\bWC\b|\btick/i.test(t), `${f}: no banned word in What's New`);
+    if (c.store === "ios") assert.ok(!/Google Play|Android/.test(t), `${f}: no other platform named`);
+    for (const [k, v] of Object.entries(c.commits)) assert.ok(!/^TODO/i.test(v.covers), `${f} ${k}: no TODO`);
+  }
+
   // with full history (not GitHub's shallow test checkout): the real check passes for what was submitted (build 5034)
   let shallow = true;
   try { shallow = execFileSync("git", ["rev-parse", "--is-shallow-repository"], { cwd: root, encoding: "utf8" }).trim() !== "false"; execFileSync("git", ["cat-file", "-e", "42ce1fd^{commit}"], { cwd: root, stdio: "ignore" }); } catch (e) { shallow = true; }
   if (!shallow) {
     const r = check({ app: "siphon", store: "ios", version: "1.0.2", commit: "7ea6f9c" });
     assert.ok(r.ok, r.lines.join("\n"));
-    const c = check({ app: "corkbark", store: "play" });
-    assert.ok(!c.ok && c.todo.length > 0, "Corkbark's next Play update fails until its notes are written");
+    // the room apps' next updates (iPhone 1.0.1, the next Play build) have their notes written: every change accounted for
+    for (const [app, store, version] of [["corkbark", "play", null], ["leaflitter", "play", null], ["corkbark", "ios", "1.0.1"], ["leaflitter", "ios", "1.0.1"]]) {
+      const c = check({ app, store, version });
+      assert.ok(c.ok, c.lines.join("\n"));
+    }
   } else console.log("  (shallow checkout: the history checks of the real coverage files are skipped here; test5404 covers the logic)");
 
   // the checklist
