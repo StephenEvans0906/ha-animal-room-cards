@@ -13,9 +13,12 @@
 // Powder Orange, Magic Potion: no real keeper's bins or names), the clock fixed to Sun Dec 20 2026 10:00 (Arizona), and a
 // stand-in for the store's billing with Pro owned (image 8: nothing bought, three colonies). The iPhone sets use the
 // App Store build and an iPhone page (440x956, Dynamic Island and home indicator insets, 09:41).
-// No photos: the repo has no isopod or bin photos (store/photos is Stephen's fish tanks), so the backdrop is a drawn
-// leaf-litter pattern in the app's --k-* colours (apps/isopod/src/index.html :root) instead of a photo; swap in real bin
-// photos when there are some (see drawLitter).
+// Photos: Stephen's own isopods (store/photos/isopod, Jennie's macro shots, Dec 2026), only 3, so each is used more than once
+// with a different crop (see PH and photoBg): 1-orange-isopod across the 1 + 2 panorama and again on 8; 3-isopod-leaf's
+// bare leaf veins (no isopod) behind 4 and the whole isopod on its leaf on 7; 2-yellow-isopod's cork bark (no isopod) behind
+// 5. Where a card names one species (3: Dairy Cow and Zebra; 6: Rubber Ducky) no photo of an isopod sits beside it, so a
+// photo never seems to label a species it isn't: those two keep the drawn leaf-litter pattern (drawLitter). Text sits on
+// darkened parts of a photo, never on an isopod, and no screen part covers one.
 // Touches to the captured screens: toasts hidden; on 3 the colony page's floating + Log button (over the form's corner) is
 // hidden. The nav's tap-through guard is turned off (window.__isoTapGuardMs = 0) because the fixed clock never lets it run
 // out. What each image does in the app:
@@ -38,6 +41,7 @@ const OUT_IOS = path.join(ROOT, "store", "ios-leaflitter", "screenshots-v2");
 const DEBUG = !!process.env.DEBUG, DBG = path.join(os.tmpdir(), "isopod-shots-v2");
 const CFG = JSON.parse(fs.readFileSync(path.join(ROOT, "apps", "isopod", "app.config.json"), "utf8"));
 const NOW = L.NOW;
+const PHOTOS = path.join(ROOT, "store", "photos", "isopod");
 const W = 1080; // every image is drawn 1080 wide, then scaled to the store's size
 
 // the app's palette: its --k-* tokens (apps/isopod/src/index.html :root), read from the file so they can't drift
@@ -307,6 +311,30 @@ function drawLitter(w, h, { seed = 7, dim = 0.55, top = 0, height = h } = {}) {
     <div class="abs" style="left:0;top:0;width:${w}px;height:${h}px;background:${rgba(K.bg, dim)}"></div>`;
 }
 
+// the photos: each one's size and the isopod's box in it (px of the original: left, top, right, bottom, legs and antennae in)
+const PH = {
+  orange: { f: "1-orange-isopod.jpg", w: 1536, h: 2048, bug: [415, 960, 1060, 1345] },
+  yellow: { f: "2-yellow-isopod.jpg", w: 2048, h: 1536, bug: [735, 780, 1230, 1105] },
+  leaf: { f: "3-isopod-leaf.jpg", w: 2048, h: 1153, bug: [945, 385, 1240, 760] },
+};
+const phSrc = (k) => PH[k].src || (PH[k].src = "data:image/jpeg;base64," + fs.readFileSync(path.join(PHOTOS, PH[k].f)).toString("base64"));
+// where the isopod of photo `k` lands at scale `s` with its centre at `at`: [left, top, right, bottom]
+const bugAt = (k, s, at) => { const b = PH[k].bug, cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2; return [at[0] + (b[0] - cx) * s, at[1] + (b[1] - cy) * s, at[0] + (b[2] - cx) * s, at[1] + (b[3] - cy) * s]; };
+// photo `k` in a box (x, y, w, h) at scale `s` (of the original), placed either with its isopod's centre at `at` or with the
+// original's point `from` at the box's top left. Where the photo doesn't reach the box's edge it fades (`feather` px) into
+// a blurred, darker copy of the same photo (its out-of-focus part, `fillPos`), so the backdrop stays one picture
+function photoBg(k, { x = 0, y = 0, w, h, s, at, from, filter = "", feather = 200, fill = "blur(40px) brightness(.5) saturate(1.1)", fillPos = "50% 0%" }) {
+  const P = PH[k], pw = Math.round(P.w * s), ph = Math.round(P.h * s);
+  let ox, oy;
+  if (at) { const b = bugAt(k, s, at); ox = b[0] - P.bug[0] * s; oy = b[1] - P.bug[1] * s; } else { ox = -from[0] * s; oy = -from[1] * s; }
+  ox = Math.round(ox); oy = Math.round(oy);
+  const fl = ox > 0 ? feather : 0, ft = oy > 0 ? feather : 0, fr = ox + pw < w ? feather : 0, fb = oy + ph < h ? feather : 0, covers = !(fl || ft || fr || fb);
+  const mask = covers ? "" : `-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 ${fl}px,#000 calc(100% - ${fr}px),transparent 100%),linear-gradient(180deg,transparent 0,#000 ${ft}px,#000 calc(100% - ${fb}px),transparent 100%);-webkit-mask-composite:source-in;mask-composite:intersect;`;
+  return `<div class="abs" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;overflow:hidden">
+    ${covers ? "" : `<img src="${phSrc(k)}" style="position:absolute;display:block;left:-80px;top:-80px;width:${w + 160}px;height:${h + 160}px;object-fit:cover;object-position:${fillPos};filter:${fill}">`}
+    <img src="${phSrc(k)}" style="position:absolute;display:block;left:${ox}px;top:${oy}px;width:${pw}px;height:${ph}px;filter:${filter};${mask}"></div>`;
+}
+
 const BASE = () => `
   @font-face{font-family:"Cormorant Garamond";font-weight:700;src:url(${font("cormorant-garamond-700.woff2")}) format("woff2")}
   @font-face{font-family:"Cormorant Garamond";font-weight:600;src:url(${font("cormorant-garamond-600.woff2")}) format("woff2")}
@@ -357,14 +385,19 @@ const head = ({ x = 66, top, kick, hl, size, sub, subSize = 40, width = 950 }) =
   ${kick ? `<div class="kick"><i></i>${kick}</div>` : ""}<div class="hl" style="font-size:${size}px;width:${width}px">${hl}</div>${sub ? `<div class="sub" style="font-size:${subSize}px;width:${width - 20}px">${sub}</div>` : ""}</div>`;
 const shade = (w, h, stops) => `<div class="abs" style="left:0;top:0;width:${w}px;height:${h}px;background:linear-gradient(180deg,${stops.map(([a, p]) => `${rgba(K.bg, a)} ${p}%`).join(",")})"></div>`;
 
-// 1 + 2: the litter across both frames; frame 1 a phone on the Colonies tab, frame 2 the Maintenance Days chips and Today's
-// Coming Up, which lands on them
+// 1 + 2: the orange isopod across both frames: frame 1 the isopod under the headline and a phone on the Colonies tab below
+// it (cut by the bottom edge, clear of the isopod); frame 2 the photo's soft background with the Maintenance Days chips and
+// Today's Coming Up, which lands on them
 function drawPanorama(c, f) {
   const { H, ios } = f, WW = 2 * W, ex = H - 1920, top = 110 + Math.round(ex * 0.12);
-  const pw = 700, px = 300, py = 650 + Math.round(ex * 0.5);
+  const s = 1.12, at = [560, 800 + Math.round(ex * 0.3)], bug = bugAt("orange", s, at);
+  const pw = 660, px = 250, py = Math.round(bug[3]) + 46;
   const cw = 920, cx = W + 60, cy = 680 + Math.round(ex * 0.35), ch = cardH(c.chips, cw);
   const tw = 960, tx = WW - tw - 40, ty = cy + ch + 80 + Math.round(ex * 0.3);
-  return `${drawLitter(WW, H, { seed: 11, dim: 0.5 })}${shade(WW, H, [[0.92, 0], [0.3, 34], [0.3, 70], [0.85, 100]])}
+  const y0 = Math.round(bug[1] / H * 100), y1 = Math.round(bug[3] / H * 100);
+  return `${photoBg("orange", { w: WW, h: H, s, at, filter: "brightness(.9) saturate(1.12)", feather: 420, fill: "blur(22px) brightness(.7) saturate(1.15)", fillPos: "50% 30%" })}
+    ${shade(WW, H, [[0.92, 0], [0.8, y0 - 14], [0.12, y0 - 2], [0.05, y1], [0.55, y1 + 8], [0.8, 100]])}
+    <div class="abs" style="left:${W}px;top:0;width:${W}px;height:${H}px;background:linear-gradient(90deg,${rgba(K.bg, 0)},${rgba(K.bg, 0.2)} 40%)"></div>
     ${head({ x: 80, top, kick: "Leaflitter · Isopod Keeper", hl: "Every Colony, <em>Every Count</em>", size: 150 })}
     ${phone(c.colonies, pw, { x: px, y: py, ios })}
     ${head({ x: W + 76, top: top + 52, hl: "Care On <em>Your Days</em>", size: 150, sub: "Pick Wed And Sat: Due Dates Move To Them" })}
@@ -380,23 +413,26 @@ function drawLines(c, f) {
     ${card(c.lines, mw, { x: 30, y: my, r: 40, style: `border-color:${rgba(K.warn, 0.55)}` })}
     <div class="sub abs" style="left:70px;top:${my + mh + 46}px;width:940px;font-size:36px">Each Bin Keeps One Line: Its Own Source And Generation</div>`;
 }
-// 4: the colony's growth chart, the Count tile pulled out over it, the Split sheet below
+// 4: the colony's growth chart, the Count tile pulled out over it, the Split sheet below, over a close crop of the bare leaf
+// in 3-isopod-leaf (its veins only: the isopod is left out, so it doesn't stand for Dairy Cow)
 function drawCounts(c, f) {
   const { H } = f, ex = H - 1920, gw = W - 80, gy = 490 + Math.round(ex * 0.45), gh = cardH(c.growth, gw);
   const tw = 430, ty = gy + gh - 150 + Math.round(ex * 0.15);
   const sw = 960, sh = cardH(c.split, sw), sy = Math.max(ty + cardH(c.count, tw) + 50, H - sh - 80);
-  return `${drawLitter(W, H, { seed: 31, dim: 0.62 })}${shade(W, H, [[0.9, 0], [0.3, 40], [0.6, 100]])}
+  return `${photoBg("leaf", { w: W, h: H, s: H / 1100, from: [1300, 20], filter: "blur(2px) brightness(.62) saturate(1.1)" })}${shade(W, H, [[0.9, 0], [0.62, 22], [0.4, 50], [0.65, 100]])}
     ${head({ top: 96 + Math.round(ex * 0.15), kick: "Splits And Counts", hl: "Split A Colony. <em>Watch It Grow.</em>", size: 140 })}
     ${card(c.growth, gw, { x: 40, y: gy, r: 36 })}
     ${card(c.count, tw, { x: W - tw - 50, y: ty, r: 30, style: `border-color:${rgba(K.accent, 0.55)};transform:rotate(2deg)` })}
     ${card(c.split, sw, { x: 40, y: sy, r: 36 })}`;
 }
-// 5: selling: the Sales Log totals, the Waitlist, and a bin label with its QR code, tilted over them
+// 5: selling: the Sales Log totals, the Waitlist, and a bin label with its QR code, tilted over them, on the soft bark of
+// 2-yellow-isopod (the cork bark left of the isopod, which is left out: the cards name Rubber Ducky, Magic Potion and Dairy Cow)
 function drawSell(c, f) {
   const { H } = f, ex = H - 1920, sw = W - 80, sy = 540 + Math.round(ex * 0.3), sh = cardH(c.sales, sw);
   const bw = 780, by = sy + sh + 40 + Math.round(ex * 0.3), bh = cardH(c.book, bw);
   const lw = 760, lh = cardH(c.label, lw), ly = Math.min(by + bh - 90 + Math.round(ex * 0.15), H - lh - 70);
-  return `${drawLitter(W, H, { seed: 41, dim: 0.62 })}${shade(W, H, [[0.92, 0], [0.35, 36], [0.55, 100]])}
+  const s = Math.max(W / 690, H / 1536);
+  return `${photoBg("yellow", { w: W, h: H, s, from: [0, (1536 - H / s) / 2], filter: "blur(1.5px) brightness(.6) saturate(1.1)" })}${shade(W, H, [[0.92, 0], [0.6, 28], [0.45, 60], [0.65, 100]])}
     ${head({ top: 92 + Math.round(ex * 0.15), kick: "Selling", hl: "Sell Starters <em>Like A Breeder</em>", size: 132, sub: "Buyer Book, Waitlist, Available List And QR Bin Labels", subSize: 36 })}
     ${card(c.sales, sw, { x: 40, y: sy, r: 36 })}
     ${card(c.book, bw, { x: W - bw - 40, y: by, r: 36 })}
@@ -415,21 +451,30 @@ function drawGuide(c, f) {
     ${card(c.facts, fw, { x: 40, y: fy, r: 36 })}
     ${card(c.mates, mw, { x: W - mw - 40, y: my, r: 32, style: `border-color:${rgba(K.accent, 0.5)}` })}`;
 }
-// 7: a phone on Money cut by the bottom edge, its In / Spent / Net row pulled out big over it
+// 7: a phone on Money cut by the bottom edge, its In / Spent / Net row pulled out big right over the phone's own row (so it
+// isn't shown twice); 3-isopod-leaf under them, the isopod on its leaf left of the phone and above the row
 function drawMoney(c, f) {
-  const { H, ios } = f, ex = H - 1920, pw = 660, px = 360, py = 760 + Math.round(ex * 0.4);
-  const tw = 1000, ty = py + 120;
-  return `${drawLitter(W, H, { seed: 67, dim: 0.6 })}${shade(W, H, [[0.92, 0], [0.3, 40], [0.5, 100]])}
+  const { H, ios } = f, ex = H - 1920, pw = 600, px = 440;
+  const y0 = 620 + Math.round(ex * 0.3), s = Math.min(1.12, (H - y0) / 1153), at = [222, 985 + Math.round(ex * 0.35) - y0], bug = bugAt("leaf", s, at);
+  const tw = 1000, ty = Math.round(y0 + bug[3] + 56), py = ty - 120;
+  const pct = (y) => Math.round(y / H * 1000) / 10;
+  return `${photoBg("leaf", { y: y0, w: W, h: H - y0, s, at, filter: "brightness(.95) saturate(1.1)", fill: "blur(30px) brightness(.5) saturate(1.1)", fillPos: "80% 50%" })}
+    <div class="abs" style="left:0;top:0;width:${W}px;height:${y0 + 2}px;background:${K.bg}"></div>
+    ${shade(W, H, [[1, 0], [1, pct(y0 + 30)], [0.12, pct(y0 + bug[1] - 16)], [0.1, pct(y0 + bug[3])], [0.55, pct(ty + 200)], [0.7, 100]])}
     ${head({ top: 96 + Math.round(ex * 0.15), kick: "Money", hl: "Do Your Isopods <em>Pay For Themselves?</em>", size: 140, sub: "Every Sale, Purchase And Fee, Month By Month" })}
     ${phone(c.money, pw, { x: px, y: py, ios })}
     ${card(c.tiles, tw, { x: 40, y: ty, r: 36, style: "padding:20px 0" })}`;
 }
-// 8: the price, big, and the Colonies tab of three colonies on the free version
+// 8: the price, big, and the Colonies tab of three colonies on the free version, the orange isopod beside it (a closer,
+// smaller crop than 1's)
 function drawFree(c, f) {
-  const { H, ios } = f, ex = H - 1920, pw = 640, py = 900 + Math.round(ex * 0.45);
-  return `${drawLitter(W, H, { seed: 79, dim: 0.58 })}${shade(W, H, [[0.85, 0], [0.3, 45], [0.6, 100]])}
+  const { H, ios } = f, ex = H - 1920, pw = 560, px = 50, py = 930 + Math.round(ex * 0.45);
+  const s = 0.62, at = [835, py + 230 + Math.round(ex * 0.1)], bug = bugAt("orange", s, at);
+  const y0 = Math.round(bug[1] / H * 100), y1 = Math.round(bug[3] / H * 100);
+  return `${photoBg("orange", { w: W, h: H, s, at, filter: "brightness(.92) saturate(1.12)" })}
+    ${shade(W, H, [[0.9, 0], [0.82, y0 - 16], [0.12, y0 - 3], [0.08, y1 + 2], [0.6, 100]])}
     ${head({ x: 62, top: 110 + Math.round(ex * 0.2), hl: `Free For ${CFG.freeColonies} Colonies. <em>No Ads.</em>`, size: 176, sub: `No Account, Everything Included. ${CFG.appName} Pro Adds Unlimited Colonies.` })}
-    ${phone(c.free, pw, { x: (W - pw) / 2, y: py, ios })}`;
+    ${phone(c.free, pw, { x: px, y: py, ios })}`;
 }
 
 // ---------- contact sheet ----------
