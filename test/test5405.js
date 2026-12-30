@@ -30,22 +30,22 @@ function fake() {
 (async () => {
   // Siphon iPhone: --apply with a failing gate stops before Apple is asked anything
   let F = fake(), out = [];
-  await assert.rejects(S.run({ token: () => "t", log: (s) => out.push(s), fetch: F.fetch, apply: true, gate: failing }), /refused: the release notes/);
+  await assert.rejects(S.run({ version: "1.0.2", token: () => "t", log: (s) => out.push(s), fetch: F.fetch, apply: true, gate: failing }), /refused: the release notes/);
   assert.strictEqual(F.calls.length, 0, "nothing read from or sent to Apple");
   assert.ok(out.some((l) => l.includes("1060ea5 Add A Job")), "the gaps are printed");
   // ... and --resubmit too (it would pull the version back first)
   F = fake();
-  await assert.rejects(S.run({ token: () => "t", log: () => {}, fetch: F.fetch, apply: true, resubmit: true, gate: failing }), /refused: the release notes/);
+  await assert.rejects(S.run({ version: "1.0.2", token: () => "t", log: () => {}, fetch: F.fetch, apply: true, resubmit: true, gate: failing }), /refused: the release notes/);
   assert.strictEqual(F.calls.length, 0, "no pull-back either");
   // a dry run reports it, shows the plan, then fails; writes nothing
   F = fake(); out = [];
-  await assert.rejects(S.run({ token: () => "t", log: (s) => out.push(s), fetch: F.fetch, gate: failing }), /notes check failed/);
+  await assert.rejects(S.run({ version: "1.0.2", token: () => "t", log: (s) => out.push(s), fetch: F.fetch, gate: failing }), /notes check failed/);
   assert.ok(out.some((l) => /FAILED/.test(l)) && out.some((l) => /Would: /.test(l)), out.join("\n"));
   assert.ok(F.calls.every((c) => c.method === "GET"), "the dry run only reads");
   // the gate gets the exact text the script would send, and the build's commit
   let seen = null;
   F = fake();
-  await S.run({ token: () => "t", log: () => {}, fetch: F.fetch, commit: "7ea6f9c", gate: (x) => { seen = x; return { ok: true, lines: [] }; } });
+  await S.run({ version: "1.0.2", token: () => "t", log: () => {}, fetch: F.fetch, commit: "7ea6f9c", gate: (x) => { seen = x; return { ok: true, lines: [] }; } });
   assert.ok(seen && seen.commit === "7ea6f9c" && seen.whatsNew === S.notes(read("store/ios/release-1.0.2.md")).whatsNew, "the gate checks the text that is sent");
   assert.ok(/--commit=/.test(read("scripts/ios-submit-siphon.js")), "the script takes --commit=");
 
@@ -58,7 +58,7 @@ function fake() {
 
   // the workflows: the gate before the submit / publish, after the build; full history; skip only on purpose
   const ios = read(".github/workflows/siphon-ios-submit.yml");
-  assert.ok(ios.indexOf("node scripts/notes-check.js siphon ios --version 1.0.2") > 0 && ios.indexOf("node scripts/notes-check.js") < ios.indexOf("node scripts/ios-submit-siphon.js"), "Siphon iPhone: the gate runs before the submit");
+  assert.ok(ios.indexOf('node scripts/notes-check.js siphon ios --version "$VERSION"') > 0 && ios.indexOf("node scripts/notes-check.js") < ios.indexOf("node scripts/ios-submit-siphon.js"), "Siphon iPhone: the gate runs before the submit");
   assert.ok(/fetch-depth: 0/.test(ios) && /"--commit=\$COMMIT"/.test(ios), "full history; the build's commit is passed on");
   const sub = read(".github/workflows/roomapps-submit.yml");
   assert.ok(sub.indexOf("scripts/notes-check.js") > 0 && sub.indexOf("scripts/notes-check.js") < sub.indexOf("node scripts/roomapp-ios/submit.js") && /fetch-depth: 0/.test(sub), "room apps iPhone: the gate first");
