@@ -19,11 +19,19 @@
 // (Arizona), with the made-up collection of scripts/reptile-store-shots.js written through ReptileLogic plus a few more
 // made-up entries (Duchess refusing, a UVB bulb on Ziggy). Pro comes from a stand-in for the store plugin (owned, except
 // on 8, Free with five animals). Colours are the app's own --k-* tokens (apps/reptile/www/styles.css). Toasts are hidden.
+// Tablet (Google Play 7" and 10") sets: node scripts/reptile-store-shots-v2.js --tablet [numbers]  writes the same eight
+// images, with the same headlines and photos, in store/reptile/screenshots-v2/tablet-7 (1440x2560) and /tablet-10
+// (1800x3200), plus store/reptile/screenshots-v2/compare-tablet.png: the Play build at an upright tablet's 800 x 1280 dp
+// (its tablet layout: two-column Animals, sheets as centred dialogs), a drawn tablet with the whole screen, and the feature
+// cropped from that same screen beside or over it. scripts/store-shots-tablet.js has the sizes, the tablet and the
+// rendering; each image's tablet draw function is tdraw beside its phone one. No iPad set: Corkbark is iPhone-only.
 // Needs Playwright with Chromium.
 "use strict";
 const fs = require("fs"), path = require("path"), os = require("os"), http = require("http");
 const { execFileSync } = require("child_process");
 const R = require("./reptile-store-shots.js"); // (the made-up collection: seed())
+const T = require("./store-shots-tablet.js");
+const TABLET = process.argv.includes("--tablet");
 
 const ROOT = path.join(__dirname, "..");
 const NOW = "2026-12-20T10:00:00";
@@ -167,8 +175,12 @@ async function crop(h, name, find, { pad = 14, padB = pad, x0 = 0, x1 = null, ti
   const vp = h.page.viewportSize(), w = (x1 == null ? vp.width : x1) - x0;
   const clip = { x: x0, y: Math.max(0, bx.y - pad), width: w, height: Math.min(vp.height, bx.b + padB) - Math.max(0, bx.y - pad) };
   const b = await h.page.screenshot({ clip }); dbg(name, b); await bare(h, false);
-  return pic(b, clip.width, clip.height);
+  const p = pic(b, clip.width, clip.height);
+  if (TABLET) await full(h, name, p, clip); // (tablet: the whole screen too, and where the piece sits on it)
+  return p;
 }
+// (tablet) the whole screen as it is now, kept on the piece p with the piece's box r (css px)
+async function full(h, name, p, r) { await h.wait(100); const b = await h.page.screenshot(); dbg(name + "-full", b); const vp = h.page.viewportSize(); p.full = pic(b, vp.width, vp.height); p.r = { ...r }; }
 // (in the page) the last visible element matching sel whose own text starts with `text`
 const FIND = `const vis = (e) => e && e.getClientRects().length && getComputedStyle(e).visibility !== "hidden";
   const by = (sel, text) => [...document.querySelectorAll(sel)].filter((e) => vis(e) && e.textContent.trim().startsWith(text)).pop();`;
@@ -193,7 +205,8 @@ const CAP = {
       return { y: head.getBoundingClientRect().top, b: Math.max(rows[5].closest(".k-group").getBoundingClientRect().bottom, m.getBoundingClientRect().bottom) }; });
     const vp = h.page.viewportSize(), clip = { x: 0, y: bx.y - 14, width: vp.width, height: bx.b - bx.y + 26 };
     const b = await h.page.screenshot({ clip }); dbg("today", b); await bare(h, false);
-    return { today: pic(b, clip.width, clip.height) };
+    const p = pic(b, clip.width, clip.height); if (TABLET) await full(h, "today", p, clip);
+    return { today: p };
   },
   // 3: Pip's Prey Size card and the Time To Size Up line, then the Weight chart
   async prey(h) {
@@ -205,7 +218,7 @@ const CAP = {
   },
   // 4: the care guide's Ball Python page, from its name down to UVB
   async guide(h) {
-    const vp = h.page.viewportSize(); await h.page.setViewportSize({ width: vp.width, height: Math.round(vp.width * 3.4) });
+    const vp = h.page.viewportSize(); if (!TABLET) await h.page.setViewportSize({ width: vp.width, height: Math.round(vp.width * 3.4) }); // (tablet: the page as it is)
     await h.tap('[data-act="tab"][data-t="more"]'); await h.tap('[data-act="more:guide"]'); await h.wait(400);
     await h.page.evaluate(() => document.querySelector('[data-act="gshow"][data-id="ball-python"]').click()); await h.wait(600);
     // (its Use These Settings and Compare buttons are left out of the picture, so the ranges are bigger)
@@ -236,7 +249,7 @@ const CAP = {
       window.scrollBy(0, f.getBoundingClientRect().top - bar.getBoundingClientRect().bottom - 8); }); await h.wait(200);
     const page = await screen(h, "freezer");
     await h.tap('[data-act="tab"][data-t="animals"]');
-    const vp = h.page.viewportSize(); await h.page.setViewportSize({ width: vp.width, height: Math.round(vp.width * 3.4) });
+    const vp = h.page.viewportSize(); if (!TABLET) await h.page.setViewportSize({ width: vp.width, height: Math.round(vp.width * 3.4) });
     await h.tap(".fab"); await h.page.selectOption("#f_animal", "pip"); await h.wait(300); await h.blur();
     const sheet = await crop(h, "freezer-log", finder(`[by(".k-sheet label", "Feeder"), by(".k-sheet label", "Take One Out")]`), { pad: 6, padB: 10 });
     return { page, sheet };
@@ -314,14 +327,14 @@ const kick = (s, x, y, t) => { const { k } = scale(s); return `<div class="kick"
 
 // ---------- the images ----------
 const IMAGES = [
-  { n: [1, 2], files: ["1-glance.png", "2-fed-refused.png"], caps: ["animals", "today"], wide: true, draw: drawPanorama,
+  { n: [1, 2], files: ["1-glance.png", "2-fed-refused.png"], caps: ["animals", "today"], wide: true, draw: drawPanorama, tdraw: tPanorama,
     say: ["Every Snake, Lizard And Frog, At A Glance", "Fed Or Refused, One Tap"] },
-  { n: [3], files: ["3-prey-size.png"], caps: ["prey"], draw: drawPrey, say: ["Is It Time To Size Up? (Prey Size By Body Weight)"] },
-  { n: [4], files: ["4-care-guide.png"], caps: ["guide"], draw: drawGuide, say: [`Temps To UVB, Species By Species (${fmt(SPECIES)} Species)`] },
-  { n: [5], files: ["5-refusals.png"], caps: ["refuse"], draw: drawRefuse, say: ["Refused Again? See The Streak"] },
-  { n: [6], files: ["6-uvb-bulb.png"], caps: ["bulb"], draw: drawBulb, say: ["UVB Bulbs Fade. Know When To Swap."] },
-  { n: [7], files: ["7-freezer.png"], caps: ["freezer"], draw: drawFreezer, say: ["Every Feeding Comes Out Of The Freezer"] },
-  { n: [8], files: ["8-free.png"], caps: ["free"], free: true, draw: drawFree, say: [`Free For ${FREE} Animals. No Ads.`] },
+  { n: [3], files: ["3-prey-size.png"], caps: ["prey"], draw: drawPrey, tdraw: tPrey, say: ["Is It Time To Size Up? (Prey Size By Body Weight)"] },
+  { n: [4], files: ["4-care-guide.png"], caps: ["guide"], draw: drawGuide, tdraw: tGuide, say: [`Temps To UVB, Species By Species (${fmt(SPECIES)} Species)`] },
+  { n: [5], files: ["5-refusals.png"], caps: ["refuse"], draw: drawRefuse, tdraw: tRefuse, say: ["Refused Again? See The Streak"] },
+  { n: [6], files: ["6-uvb-bulb.png"], caps: ["bulb"], draw: drawBulb, tdraw: tBulb, say: ["UVB Bulbs Fade. Know When To Swap."] },
+  { n: [7], files: ["7-freezer.png"], caps: ["freezer"], draw: drawFreezer, tdraw: tFreezer, say: ["Every Feeding Comes Out Of The Freezer"] },
+  { n: [8], files: ["8-free.png"], caps: ["free"], free: true, draw: drawFree, tdraw: tFree, say: [`Free For ${FREE} Animals. No Ads.`] },
 ];
 
 // 1 + 2: the day gecko vivarium across both frames (wider than the two, its edge and the room cut off, so the gecko on the
@@ -457,6 +470,126 @@ function drawFree(c, s) {
   `);
 }
 
+// ---------- the tablet images (--tablet) ----------
+// The same headlines and photos as the phone images (s: the 1080x1920 grid, so k = 1 and there's no extra height), a drawn
+// tablet showing the whole tablet screen, and the feature cropped from a screen the same way as for the phone (at the
+// tablet's width, so a crop drawn 1000 wide is bigger than on the tablet). No words or screen parts over an animal's face.
+const tab = (p, w, o) => T.tablet(p, w, { ...o, icons: ANDROID_ICONS });
+// 1 + 2: the day gecko vivarium across both frames; frame 1 a tablet on the Animals tab, frame 2 Today with the Fed menu open
+// under the gecko on the bamboo
+function tPanorama(c, s) {
+  const { W, H } = s, WW = 2 * W, P = photo("1-day-gecko-vivarium.jpg"), hy = 176, h2b = hy + 240;
+  const tw = 1000, th = cardH(c.today, tw), tx = W + 40, ty = H - th - 70;
+  // the gecko is 49-61% across the photo and 55-65% down it
+  const gw = Math.round(WW * 1.3), gh = Math.round(gw * P.h / P.w), gx = -Math.round(0.07 * gw), gy = Math.round((h2b + ty) / 2), y0 = Math.round(gy - 0.6 * gh);
+  return page(s, WW, `
+    ${blurred(P, s, WW, { b: 0.42 })}
+    ${shot(P, { x: gx, y: y0, w: gw, filter: "saturate(1.12) contrast(1.04)", mask: `linear-gradient(180deg,#000 0,#000 ${Math.round(100 - 22000 / gh)}%,transparent 100%)` })}
+    <div class="abs" style="left:0;top:0;width:${WW}px;height:${H}px;background:linear-gradient(180deg,rgba(6,20,10,.86) 0,rgba(6,20,10,.62) ${h2b}px,rgba(6,20,10,0) ${gy - 70}px,rgba(6,20,10,0) ${gy + 130}px,rgba(6,20,10,.4) ${ty + 200}px,rgba(6,20,10,.75) ${H}px)"></div>
+    ${kick(s, 84, 118, "Corkbark · Reptile &amp; Amphibian Care")}
+    <div class="hl sh" style="left:80px;top:${hy}px;width:940px;font-size:108px">Every Snake, Lizard And Frog, <em>At A Glance</em></div>
+    <div class="hl sh" style="left:${tx + 30}px;top:${hy}px;width:880px;font-size:104px">Fed Or Refused, <em>One Tap</em></div>
+    ${tab(c.animals, 840, { x: 120, y: 760 })}
+    ${card(c.today, tw, { x: tx, y: ty, r: 40 })}
+  `);
+}
+// 3: the tree python coiled along the top, the headline under it, a tablet on Pip's page, and its Time To Size Up line and
+// Prey Size card cropped big over the tablet's lower half
+function tPrey(c, s) {
+  const { W, H } = s, P = photo("3-tree-python.jpg"), gw = W, gh = Math.round(gw * P.h / P.w);
+  // the coil is 24-76% across the photo and 42-67% down it
+  const y0 = Math.round(40 - 0.42 * gh), coilB = y0 + Math.round(0.67 * gh), hy = coilB + 50, tw = 800, ty = hy + 300;
+  const cw = 1000, ch = cardH(c.card, cw), cy = H - ch - 60, aw = 1000, ay = cy - cardH(c.alert, aw) - 30;
+  return page(s, W, `
+    ${shot(P, { x: 0, y: y0, w: gw, filter: "saturate(1.1) contrast(1.05)", mask: `linear-gradient(180deg,#000 0,#000 ${Math.round((coilB - y0 + 20) * 100 / gh)}%,transparent ${Math.round((hy + 200 - y0) * 100 / gh)}%)` })}
+    <div class="abs" style="left:0;top:0;width:${W}px;height:${hy + 300}px;background:linear-gradient(180deg,rgba(6,20,10,0) 0,rgba(6,20,10,0) ${coilB}px,rgba(6,20,10,.8) ${hy + 40}px,${K.bg} 100%)"></div>
+    ${kick(s, 66, hy - 54, "Prey Size")}
+    <div class="hl sh" style="left:62px;top:${hy}px;width:960px;font-size:112px">Is It Time To <em>Size Up?</em></div>
+    ${tab(c.card.full, tw, { x: (W - tw) / 2, y: ty })}
+    ${card(c.alert, aw, { x: (W - aw) / 2, y: ay, r: Math.round(14 * aw / c.alert.w), style: "border:0" })}
+    ${card(c.card, cw, { x: (W - cw) / 2, y: cy, r: 36, style: "border-color:rgba(240,163,68,.45)" })}
+  `);
+}
+// 4: a tablet with the guide's Ball Python page, the guide's size beside it, over the blue light of the tree frog's photo; the
+// frog itself along the bottom, under nothing
+function tGuide(c, s) {
+  const { W, H } = s, P = photo("4-tree-frog.jpg"), fw = W, fh = Math.round(fw * P.h / P.w);
+  // the frog's head is 29-100% across the photo and 54-85% down it
+  const y0 = Math.round(H - 0.86 * fh - 10), face = y0 + Math.round(0.54 * fh), tw = 620, ty = 400, nx = 40 + tw + 36;
+  if (ty + T.tabletH(c.guide.full, tw) > face - 30) throw new Error("4: the tablet would cover the frog");
+  return page(s, W, `
+    ${blurred(P, s, W, { b: 0.5 })}
+    ${shot(P, { x: 0, y: y0, w: fw, filter: "saturate(1.08)", mask: `linear-gradient(180deg,transparent 0,#000 ${Math.round((face - y0 - 260) * 100 / fh)}%,#000 100%)` })}
+    <div class="abs" style="left:0;top:0;width:${W}px;height:${H}px;background:linear-gradient(180deg,rgba(6,20,10,.88) 0,rgba(6,20,10,.55) ${ty}px,rgba(6,20,10,.35) ${face - 200}px,rgba(6,20,10,0) ${face}px)"></div>
+    ${kick(s, 66, 96, "Care Guide")}
+    <div class="hl sh" style="left:62px;top:150px;width:980px;font-size:108px">Temps To UVB, <em>Species By Species</em></div>
+    ${tab(c.guide.full, tw, { x: 40, y: ty })}
+    <div class="abs sh" style="left:${nx}px;top:${ty + 40}px;width:${W - nx - 30}px">
+      <div style="font:800 100px/1 'Inter Display',Inter;color:${K.accent};letter-spacing:-3px">${fmt(SPECIES)}</div>
+      <div class="sub" style="margin-top:16px;font-size:40px;line-height:1.15;color:${K.ink};font-weight:700">Reptiles And Amphibians<br><span style="color:${K.muted};font-weight:500">In The Care Guide</span></div>
+    </div>
+  `);
+}
+// 5: the tree python's coil under the headline, a tablet on Duchess's page (her weight chart going down on it), her Refusals
+// row and its warning cropped big over it
+function tRefuse(c, s) {
+  const { W, H } = s, P = photo("3-tree-python.jpg"), gw = Math.round(W * 0.9), gh = Math.round(gw * P.h / P.w);
+  // the coil is 24-76% across the photo and 42-67% down it (here on the right, under the headline's last line)
+  const coilT = 430, y0 = Math.round(coilT - 0.42 * gh), coilB = y0 + Math.round(0.67 * gh), tw = 800, ty = coilB + 30;
+  // (the zoom right over the tablet's own Refusals row and warning, as a magnifier)
+  const rw = 1000, at = T.tabletAt(c.rows.full, tw, { x: 40, y: ty }, 0, c.rows.r.y + c.rows.r.height / 2), ry = Math.round(at.y - (cardH(c.rows, rw) + 20) / 2);
+  return page(s, W, `
+    ${blurred(P, s, W, { b: 0.38 })}
+    ${shot(P, { x: W - gw + 60, y: y0, w: gw, filter: "saturate(1.1) contrast(1.05)", mask: `linear-gradient(180deg,transparent 0,#000 ${Math.round((coilT - y0 - 120) * 100 / gh)}%,#000 ${Math.round((coilB - y0) * 100 / gh)}%,transparent ${Math.round((coilB - y0 + 120) * 100 / gh)}%)` })}
+    <div class="abs" style="left:0;top:0;width:${W}px;height:${H}px;background:linear-gradient(180deg,rgba(6,20,10,.9) 0,rgba(6,20,10,.55) ${coilT - 40}px,rgba(6,20,10,0) ${coilT + 10}px)"></div>
+    ${kick(s, 66, 100, "Fed / Refused")}
+    <div class="hl sh" style="left:62px;top:154px;width:960px;font-size:116px">Refused Again? <em>See The Streak</em></div>
+    ${tab(c.rows.full, tw, { x: 40, y: ty })}
+    ${card(c.rows, rw, { x: (W - rw) / 2, y: ry, r: 36, style: "padding:10px 0" })}
+  `);
+}
+// 6: the day gecko close up along the top, big type over the rock it lies on, a tablet on Ziggy's page, and the bulb's row on
+// Today and Ziggy's bulbs cropped big over it
+function tBulb(c, s) {
+  const { W, H } = s, P = photo("2-day-gecko.jpg");
+  // the gecko's head is 28-52% across the photo and 34-61% down it; the rock starts at 58%
+  const gw = 1180, gh = Math.round(gw * P.h / P.w), gx = -Math.round(gw * 0.064), rock = Math.round(0.62 * gh), hy = rock + 10, tw = 820, ty = hy + 350;
+  const mw = 1000, mh = cardH(c.list, mw), my = H - mh - 60, rw = 1000, ry = my - cardH(c.row, rw) - 40;
+  return page(s, W, `
+    ${shot(P, { x: gx, y: 0, w: gw, filter: "saturate(1.08) contrast(1.04)" })}
+    <div class="abs" style="left:0;top:0;width:${W}px;height:${H}px;background:linear-gradient(180deg,rgba(6,20,10,0) 0,rgba(6,20,10,0) ${rock - 30}px,rgba(6,20,10,.8) ${hy + 110}px,${K.bg} ${gh}px)"></div>
+    <div class="hl sh" style="left:70px;top:${hy}px;font-size:104px;line-height:1.04">UVB Bulbs Fade.<br>Know When<br><em>To Swap.</em></div>
+    ${tab(c.list.full, tw, { x: W - tw - 40, y: ty })}
+    ${card(c.row, rw, { x: (W - rw) / 2, y: ry, r: 30, style: "border-color:rgba(240,163,68,.45)" })}
+    ${card(c.list, mw, { x: (W - mw) / 2, y: my, r: 34 })}
+  `);
+}
+// 7: a tablet on Freezer & Feeders, the log dialog's Feeder and freezer count zoomed in over it, over a small planted vivarium
+function tFreezer(c, s) {
+  const { W, H } = s, P = photo("7-small-vivarium.jpg"), tw = 820, tx = W - tw - 40, ty = 560;
+  const r = { ...c.sheet.r, x: 82, width: 636 }, sw = 860, sy = H - T.zoomH(r, sw) - 110;
+  const gw = 1240, gh = Math.round(gw * P.h / P.w);
+  return page(s, W, `
+    ${shot(P, { x: -Math.round((gw - W) / 2), y: H - gh + 120, w: gw, filter: "blur(2px) brightness(.72) saturate(1.1)" })}
+    <div class="abs" style="left:0;top:0;width:${W}px;height:${H}px;background:linear-gradient(180deg,${K.bg} 0,rgba(6,20,10,.92) ${H - gh + 300}px,rgba(6,20,10,.3) ${ty + 200}px,rgba(6,20,10,.2) ${sy}px,rgba(6,20,10,.6) 100%)"></div>
+    ${kick(s, 66, 96, "Freezer &amp; Feeders")}
+    <div class="hl" style="left:62px;top:150px;width:960px;font-size:108px">Every Feeding Comes <em>Out Of The Freezer</em></div>
+    ${tab(c.page, tw, { x: tx, y: ty })}
+    ${T.zoom(c.sheet.full, r, sw, { x: 40, y: sy, rad: 36, style: "border-color:rgba(240,163,68,.5)" })}
+  `);
+}
+// 8: the price, big, over the bromeliad vivarium; a tablet on Corkbark Free's Animals tab below
+function tFree(c, s) {
+  const { W, H } = s, P = photo("6-bromeliad-vivarium.jpg"), band = 1100, gh = Math.round(W * P.h / P.w), tw = 840;
+  return page(s, W, `
+    ${shot(P, { x: 0, y: band - gh, w: W, filter: "brightness(.72) saturate(1.12)" })}
+    <div class="abs" style="left:0;top:0;width:${W}px;height:${band + 2}px;background:linear-gradient(180deg,rgba(6,20,10,.78) 0%,rgba(6,20,10,.5) 40%,rgba(6,20,10,.55) 70%,${K.bg} 100%)"></div>
+    <div class="hl sh" style="left:62px;top:110px;width:960px;font-size:150px;line-height:.98">Free For ${FREE}&nbsp;Animals.<br><em>No Ads.</em></div>
+    <div class="sub abs sh" style="left:66px;top:612px;width:940px;color:${K.ink}">Everything Else Included. No Account Needed. Corkbark Pro Removes The Limit.</div>
+    ${tab(c.free, tw, { x: (W - tw) / 2, y: 840 })}
+  `);
+}
+
 // ---------- contact sheet: the new Play set over the live one ----------
 function sheet(rows) {
   const tw = 270, th = 480, gap = 24, pad = 50, lab = 70, cols = Math.max(...rows.map((r) => r.files.length));
@@ -477,7 +610,39 @@ function checkPng(f, W, H) {
 // words no picture may carry (checked in the captured pages' text)
 const FORBIDDEN = [/home assistant/i, /\bowner\b/i, /test build/i];
 
+// the tablet sets: the Play build at 800 x 1280, each image drawn once on the 1080x1920 grid and rendered at both sizes
+async function tablets(want) {
+  const s = { key: "tablet", store: "play", W: T.W, H: T.H, vw: T.VIEW.width, vh: T.VIEW.height };
+  const list = IMAGES.filter((im) => !want.length || im.n.some((n) => want.includes(n)));
+  const outs = T.SIZES.map((z) => path.join(ROOT, "store/reptile/screenshots-v2", z.dir));
+  const { chromium } = require("playwright");
+  const browser = await chromium.launch(), b = buildWww("play");
+  b.srv = await serve(b.www); const url = `http://127.0.0.1:${b.srv.address().port}/index.html`;
+  try {
+    const pages = await T.pagesFor(browser);
+    for (const im of list) {
+      const caps = {};
+      for (const name of im.caps) {
+        const h = await openApp(browser, url, { vw: s.vw, vh: s.vh, dpr: T.DPR, store: "play", owned: !im.free, free: !!im.free });
+        Object.assign(caps, await CAP[name](h));
+        const text = await h.page.evaluate(() => document.body.innerText);
+        const bad = FORBIDDEN.find((re) => re.test(text)); if (bad) throw new Error(`${im.files[0]}: the page says ${bad}`);
+        if (h.errs.length) throw new Error(`${im.files[0]}: page errors: ${h.errs.join("; ")}`);
+        await h.ctx.close();
+      }
+      await T.render(pages, im.tdraw(caps, s), im.files, outs, (z, f, i) => console.log(`wrote ${path.relative(ROOT, f)}  (${im.say[i]})`));
+    }
+    if (!want.length) {
+      const set = (dir) => IMAGES.flatMap((im) => im.files).map((f) => path.join(dir, f));
+      await T.compare(browser, [{ label: 'Tablet 7" (store/reptile/screenshots-v2/tablet-7; tablet-10 is the same, larger)', files: set(outs[0]) },
+        { label: "Phone (store/reptile/screenshots-v2)", files: set(path.join(ROOT, "store/reptile/screenshots-v2")) }], path.join(ROOT, "store/reptile/screenshots-v2/compare-tablet.png"), { bg: "#030a05", ink: K.accent });
+      console.log("wrote store/reptile/screenshots-v2/compare-tablet.png");
+    }
+  } finally { await browser.close(); b.srv.close(); fs.rmSync(b.tmp, { recursive: true, force: true }); }
+}
+
 async function main() {
+  if (TABLET) return tablets(process.argv.slice(2).map(Number).filter(Boolean));
   const args = process.argv.slice(2), which = args.filter((a) => SETS[a]), want = args.map(Number).filter(Boolean);
   const sets = (which.length ? which : ["play", "ios"]).flatMap((k) => SETS[k]);
   const list = IMAGES.filter((im) => !want.length || im.n.some((n) => want.includes(n)));

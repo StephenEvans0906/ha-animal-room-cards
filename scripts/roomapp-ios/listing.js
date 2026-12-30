@@ -4,7 +4,8 @@
 // Without --apply it only reads App Store Connect and prints what it would change. It never submits for review and never
 // touches pricing, in-app purchases, builds or any other app (every request is checked against a short list first).
 // Needs KEY_ID, ISSUER and KEY_P8 (the .p8 text) in the environment, as apple.js. Prints no key, no token.
-const fs = require("fs"), path = require("path"), crypto = require("crypto");
+const fs = require("fs"), path = require("path");
+const Shots = require("./shots.js"); // the screenshot files, sizes and upload, shared with ios-submit-siphon.js
 const ROOT = path.join(__dirname, "..", "..");
 const BASE = "https://api.appstoreconnect.apple.com/v1/";
 const APPS = {
@@ -12,11 +13,7 @@ const APPS = {
   leaflitter: { id: "6853262657", bundle: "app.onemoretank.isopods", dir: "store/ios-leaflitter", label: "Leaflitter" },
 };
 const LOCALE = "en-US";
-// The folder names are the display sizes in inches; Apple's 6.7" type also takes the 6.9" sizes.
-const SHOTS = {
-  "6.9": { type: "APP_IPHONE_67", sizes: ["1320x2868", "1290x2796"] },
-  "6.5": { type: "APP_IPHONE_65", sizes: ["1284x2778", "1242x2688"] },
-};
+const { SHOTS } = Shots;
 const LIMITS = { name: 30, subtitle: 30, promotionalText: 170, keywords: 100, description: 4000, notes: 4000, whatsNew: 4000 };
 const EDITABLE = ["PREPARE_FOR_SUBMISSION", "DEVELOPER_REJECTED", "REJECTED", "METADATA_REJECTED", "INVALID_BINARY"];
 const len = (s) => [...(s || "")].length;
@@ -94,16 +91,7 @@ function problems(L) {
   if (Object.keys(L.age).length < 12) bad.push("Age Rating answers are missing");
   return bad;
 }
-function png(buf) {
-  if (buf.length < 24 || buf.readUInt32BE(0) !== 0x89504e47) return null;
-  return buf.readUInt32BE(16) + "x" + buf.readUInt32BE(20);
-}
-function shotFiles(dir, size) {
-  const d = path.join(dir, "screenshots", size);
-  if (!fs.existsSync(d)) return [];
-  return fs.readdirSync(d).filter((f) => /\.png$/i.test(f) && !/^pro-sheet/i.test(f)) // the Pro sheet is for App Review, not the listing
-    .sort((a, b) => a.localeCompare(b, "en", { numeric: true })).map((f) => path.join(d, f));
-}
+const shotFiles = (dir, size) => Shots.list(path.join(dir, "screenshots", size));
 
 // ---------- App Store Connect ----------
 // The only requests this script may make. Anything else (submissions, builds, prices, purchases, other apps) is refused.
@@ -130,12 +118,7 @@ function client({ fetch, token, appId }) {
     if (!r.ok) { const e = new Error(`${key}: Apple said ${r.status}: ` + (j.errors || []).map((x) => `${x.code}: ${x.title}. ${x.detail || ""}`).join(" | ")); e.status = r.status; throw e; }
     return j;
   }
-  async function upload(op, buf) {
-    if (!/^https:\/\//.test(op.url)) throw new Error("refused: an upload address that isn't https");
-    const headers = {}; for (const h of op.requestHeaders || []) headers[h.name] = h.value; // Apple's upload address takes no token
-    const r = await fetch(op.url, { method: op.method || "PUT", headers, body: buf.subarray(op.offset, op.offset + op.length) });
-    if (!r.ok) throw new Error(`a screenshot part didn't upload (${r.status})`);
-  }
+  const upload = (op, buf) => Shots.uploadPart(fetch, op, buf);
   return { call, upload };
 }
 
@@ -158,13 +141,7 @@ async function read(api, A, L, files) {
   if (!verLoc) throw new Error(`version ${L.version} has no ${LOCALE} localization`);
   let review = null;
   try { review = (await api.call("GET", `appStoreVersions/${version.id}/appStoreReviewDetail`)).data || null; } catch (e) { if (e.status !== 404) throw e; }
-  const sets = {};
-  if (files) {
-    for (const s of (await api.call("GET", `appStoreVersionLocalizations/${verLoc.id}/appScreenshotSets`)).data || []) {
-      const shots = (await api.call("GET", `appScreenshotSets/${s.id}/appScreenshots`)).data || [];
-      sets[s.attributes.screenshotDisplayType] = { id: s.id, shots };
-    }
-  }
+  const sets = files ? await Shots.readSets(api, verLoc.id) : {};
   return { app, info, infoLoc, age, version, verLoc, review, sets };
 }
 
@@ -213,9 +190,9 @@ function plan(L, cur, A, files, want, root) {
     for (const [size, S] of Object.entries(SHOTS)) {
       const list = files[size] || [], have = cur.sets[S.type];
       if (!list.length) { same.push(`Screenshots ${size}" (none in the repo yet, left as they are)`); continue; }
-      const bufs = list.map((f) => fs.readFileSync(f)), sums = bufs.map((b) => crypto.createHash("md5").update(b).digest("hex"));
+      const { bufs, sums } = Shots.load(list);
       const now = have ? have.shots : [];
-      if (now.length === list.length && now.every((s, i) => s.attributes.sourceFileChecksum === sums[i])) { same.push(`Screenshots ${size}"`); continue; }
+      if (Shots.same(now, sums)) { same.push(`Screenshots ${size}"`); continue; }
       steps.push({ title: `Screenshots ${size}" (${S.type})`, shots: `${now.length} now → ${list.length} from ${path.relative(root, path.dirname(list[0]))}: ${list.map((f) => path.basename(f)).join(", ")}` });
       shots.push({ size, S, set: have, files: list, bufs, sums });
     }
@@ -228,17 +205,7 @@ const show = (v) => {
   if (typeof v !== "string") return String(v);
   return len(v) > 70 || v.includes("\n") ? `${len(v)} characters, "${[...v.replace(/\s+/g, " ")].slice(0, 50).join("")}…"` : JSON.stringify(v);
 };
-function checkShots(files) {
-  const bad = [];
-  for (const [size, list] of Object.entries(files)) {
-    if (list.length > 10) bad.push(`${size}": ${list.length} screenshots, Apple takes at most 10`);
-    for (const f of list) {
-      const d = png(fs.readFileSync(f)), ok = SHOTS[size].sizes.flatMap((s) => [s, s.split("x").reverse().join("x")]);
-      if (!ok.includes(d)) bad.push(`${path.basename(f)} (${size}") is ${d || "not a PNG"}, not ${SHOTS[size].sizes.join(" or ")}`);
-    }
-  }
-  return bad;
-}
+const checkShots = Shots.check;
 
 async function run({ app, apply = false, only = null, fetch, token, log = console.log, root = ROOT }) {
   const A = Object.values(APPS).find((x) => x.id === String(app)) || APPS[app];
@@ -275,18 +242,7 @@ async function run({ app, apply = false, only = null, fetch, token, log = consol
   if (apply) {
     for (const w of p.writes) await api.call(w.method, w.path, w.body);
     for (const sh of p.shots) {
-      let setId = sh.set && sh.set.id;
-      if (setId) for (const s of sh.set.shots) await api.call("DELETE", `appScreenshots/${s.id}`);
-      else setId = (await api.call("POST", "appScreenshotSets", { data: { type: "appScreenshotSets", attributes: { screenshotDisplayType: sh.S.type }, relationships: { appStoreVersionLocalization: { data: { type: "appStoreVersionLocalizations", id: cur.verLoc.id } } } } })).data.id;
-      for (let i = 0; i < sh.files.length; i++) {
-        const buf = sh.bufs[i], fileName = path.basename(sh.files[i]);
-        const res = (await api.call("POST", "appScreenshots", { data: { type: "appScreenshots", attributes: { fileName, fileSize: buf.length }, relationships: { appScreenshotSet: { data: { type: "appScreenshotSets", id: setId } } } } })).data;
-        for (const op of res.attributes.uploadOperations || []) await api.upload(op, buf);
-        await api.call("PATCH", `appScreenshots/${res.id}`, { data: { type: "appScreenshots", id: res.id, attributes: { uploaded: true, sourceFileChecksum: sh.sums[i] } } });
-      }
-      const after = (await api.call("GET", `appScreenshotSets/${setId}/appScreenshots`)).data || [];
-      const failed = after.filter((s) => ((s.attributes.assetDeliveryState || {}).state || "") === "FAILED");
-      if (failed.length) throw new Error(`${sh.size}": Apple couldn't process ${failed.map((s) => s.attributes.fileName).join(", ")}`);
+      await Shots.replace(api, { locId: cur.verLoc.id, set: sh.set, type: sh.S.type, files: sh.files, bufs: sh.bufs, sums: sh.sums, size: sh.size });
       log(`Screenshots ${sh.size}": ${sh.files.length} uploaded (Apple finishes processing them in a few minutes)`);
     }
     log("Done. Nothing was submitted for review.");
