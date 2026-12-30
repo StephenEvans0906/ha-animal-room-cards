@@ -9,6 +9,9 @@
 // exactly that build (not ready until it is processed), so an older processed build can't go in by mistake. No products are sent:
 // Siphon's Pro products are approved already. Without --apply it only reads and prints. Needs KEY_ID, ISSUER, KEY_P8.
 // Reads nothing about sales or App Review contact details, and prints no key or token.
+// --resubmit: when 1.0.2 is Waiting For Review (not In Review yet), pull it back first (the review submission is
+// canceled, Apple puts the version back to Developer Rejected), then go on as above: new notes, the build asked for,
+// submit again. It refuses once Apple has started (In Review). It costs the place in Apple's queue.
 const fs = require("fs"), path = require("path");
 const { client } = require("./roomapp-ios/submit.js");
 const APP = { id: "6851736963", bundle: "app.siphon.tanks", label: "Siphon" };
@@ -38,7 +41,7 @@ function notes(text) {
   return { whatsNew, listing: listing ? listing.trim().split(/(?<=\.)\s/)[0] : null };
 }
 
-async function run({ apply = false, build = null, fetch = globalThis.fetch, token, log = console.log, text = fs.readFileSync(path.join(__dirname, "..", NOTES), "utf8") }) {
+async function run({ apply = false, build = null, resubmit = false, wait = (ms) => new Promise((r) => setTimeout(r, ms)), fetch = globalThis.fetch, token, log = console.log, text = fs.readFileSync(path.join(__dirname, "..", NOTES), "utf8") }) {
   const api = client({ fetch, token, appId: APP.id, allowed: ALLOWED });
   const { whatsNew, listing } = notes(text);
   const a = (await api.call("GET", `v1/apps/${APP.id}?fields[apps]=bundleId`)).data;
@@ -52,6 +55,20 @@ async function run({ apply = false, build = null, fetch = globalThis.fetch, toke
   const live = vers.find((x) => LIVE.includes(state(x)));
   const releaseType = (live && ["MANUAL", "AFTER_APPROVAL"].includes(live.attributes.releaseType) && live.attributes.releaseType) || "AFTER_APPROVAL";
   log(`  Live: ${live ? `${live.attributes.versionString} (release ${live.attributes.releaseType || "not set"})` : "none"}; ${VERSION} will release ${releaseType === "MANUAL" ? "by hand after approval (MANUAL, as the live one)" : "automatically after approval (AFTER_APPROVAL)"}`);
+  if (v && resubmit && state(v) === "WAITING_FOR_REVIEW") {
+    const subs = (await api.call("GET", `v1/apps/${APP.id}/reviewSubmissions?filter[platform]=IOS&filter[state]=WAITING_FOR_REVIEW&limit=5`)).data || [];
+    if (subs.length !== 1) throw new Error(`refused: ${subs.length} submissions are Waiting For Review; expected one`);
+    if (!apply) { log(`  Would: pull ${VERSION} back from App Review (Waiting For Review), then set the notes and build and submit again`); log("Run again with --apply to resubmit."); return { resubmit: true }; }
+    await api.call("PATCH", `v1/reviewSubmissions/${subs[0].id}`, { data: { type: "reviewSubmissions", id: subs[0].id, attributes: { canceled: true } } });
+    log(`  Done: pull ${VERSION} back from App Review`);
+    for (let i = 0; i < 36; i++) {
+      await wait(10000);
+      const now = ((await api.call("GET", `v1/apps/${APP.id}/appStoreVersions?filter[platform]=IOS&limit=20`)).data || []).find((x) => x.attributes.versionString === VERSION);
+      if (now && EDITABLE.includes(state(now))) return run({ apply, build, resubmit: false, wait, fetch, token, log, text });
+    }
+    throw new Error(`pulled back, but ${VERSION} isn't editable after 6 minutes: run it again without resubmit`);
+  }
+  if (v && resubmit && state(v) === "IN_REVIEW") throw new Error(`refused: ${VERSION} is In Review already; Apple has started, so it can't be pulled back without losing the review`);
   if (v && BUSY.includes(state(v))) { log(`  Version ${VERSION} is ${state(v)} already: nothing to do.`); return { state: state(v) }; }
   if (v && !EDITABLE.includes(state(v))) { log(`  Version ${VERSION} is ${state(v)}: nothing to do.`); return { state: state(v) }; }
   const busy = vers.find((x) => x !== v && BUSY.includes(state(x)));
@@ -112,6 +129,6 @@ module.exports = { ALLOWED, run, notes, NotReady };
 
 if (require.main === module) {
   const pin = process.argv.find((x) => x.startsWith("--build="));
-  run({ apply: process.argv.includes("--apply"), build: pin ? pin.slice(8) || null : null, token: require("./roomapp-ios/apple.js").token })
+  run({ apply: process.argv.includes("--apply"), resubmit: process.argv.includes("--resubmit"), build: pin ? pin.slice(8) || null : null, token: require("./roomapp-ios/apple.js").token })
     .catch((e) => { console.log("::error::" + String(e.message || e)); process.exit(e instanceof NotReady ? 2 : 1); });
 }

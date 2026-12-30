@@ -1,14 +1,34 @@
 # Since The Last Store Release
 
-Made by `node scripts/since-release.js` on 2026-12-30 at `94c1d40b`. Each list is what that store's users don't have yet. Commits that only touch tests, docs or CI, and merges, are left out.
+Made by `node scripts/since-release.js` on 2026-12-30 at `8536e137`. Each list is what that store's users don't have yet. Commits that only touch tests, docs or CI, and merges, are left out.
 
 ## Siphon
 
-### Google Play: last 1.0.10 (versionCode 10), Closed testing, from `237256f` on 2026-12-29 (Closed testing - Alpha, submitted 2026-12-29 ~9:13 PM AZ, in Google review)
+### Google Play: last 1.0.9 (versionCode 9), Closed testing, from `9211d25` on 2026-12-28 (Live to closed testers)
 
-1 user-facing commit since:
+21 user-facing commits since:
 
 - 2026-12-30 `a628d89a` CI fixes: tankmate cache fits in memory; wide fonts at 2x text
+- 2026-12-30 `237256fa` Siphon 1.0.9 / iOS 1.0.2 notes: bigger species guide, own species, quick menus
+- 2026-12-30 `c494c152` Fix the 11 failing tests after the Dec 29 guide merge
+- 2026-12-30 `0fbc5c5a` Corkbark guide 333 → 1466 and Leaflitter 171 → 208 (care from close relatives is labeled; 73 upgraded from species care pages so far); counts in store and site text
+- 2026-12-30 `a4c6567a` Fixes after the Dec 29 merge: fits never cost a layout per part, menus keep their ids, the tour steps aside for its menu
+- 2026-12-30 `6f8fb7a4` Species guide 1029 → 3303 (Americas, Old World, saltwater sweeps), plant guide 303 → 913 (Buce Plant a new source)
+- 2026-12-30 `50436cd0` Care based on close relatives: est entries say so on their care card in all three apps
+- 2026-12-29 `cf04682e` Quick actions: a new tank leads with Water Change; the tour rings the Water Change tile; tests follow the menus
+- 2026-12-29 `3a93b464` Cut-off text: names and labels wrap whole words, numbers shrink to fit, on every screen of the three apps and dashboards; species chip is one pill, "ⓘ Care" when it repeats the name; test5000-test5009 sweep every screen at 320-800 px and 200% text
+- 2026-12-29 `0b694070` Your Own Species waits for the guide that now loads on first use (else the guide looked loaded with only the phone's species)
+- 2026-12-29 `7cd2fe4c` Species guide: niche catfish and reef corals (+282), data loads on first use
+- 2026-12-29 `f048a13e` Tappable status tiles, a floating + Log, quick actions folded into pop-up menus, short no-photo cards
+- 2026-12-29 `7279b4e7` Siphon: Add Your Own Species and Suggest It To Us
+- 2026-12-29 `1060ea59` Add A Job: custom repeating or one-time jobs in Siphon, Corkbark and Leaflitter
+- 2026-12-29 `1e4347a6` Reminders: buttons that log, and a tap opens the right item
+- 2026-12-29 `e7e752a8` Money tiles: whole dollars and smaller type for long amounts so In / Spent / Net are never cut off; a free purchase reads Free, not −$0; test4950 measures it in a real browser at 320-412 wide
+- 2026-12-29 `bd789166` Declutter the three apps: no + Log on Today, quick actions as a grid, short overdue, each fact once
+- 2026-12-29 `2506ab50` Photo sync: phone apps and dashboard App tabs share photos through Home Assistant's media folder
+- 2026-12-29 `73c6e879` Siphon and Leaflitter: tapping the stat strip opens Today (as Corkbark's does), in the apps and on the dashboard
+- 2026-12-29 `1662af11` Fish Room in Siphon's look on the dashboard (app-look resource, fish part)
+- 2026-12-29 `00710b20` Siphon guide: Least Dwarf Crayfish (Cambarellus diminutus) and Texas Dwarf Crayfish (C. texanus); counts 747
 
 ### App Store: last 1.0.1 (build 5021), from `42ce1fd` on 2026-12-27 (Released on the App Store 2026-12-27 (approved ~12:43 PM AZ, released automatically ~12:45 PM AZ))
 

@@ -10,6 +10,10 @@ on:
         description: "Dry run: only print what it would do"
         type: boolean
         default: true
+      resubmit:
+        description: "Pull 1.0.2 back from App Review first (only while Waiting For Review)"
+        type: boolean
+        default: false
       build:
         description: "Build number to submit (e.g. 5031); empty = the newest processed 5000+ build"
         type: string
@@ -37,4 +41,5 @@ jobs:
           KEY_P8: ${{ secrets.APP_STORE_CONNECT_KEY_P8 }}
           DRY: ${{ inputs.dry_run }}
           BUILD: ${{ inputs.build }}
-        run: node scripts/ios-submit-siphon.js $([ "$DRY" = "true" ] || echo --apply) "--build=$BUILD"
+          RESUBMIT: ${{ inputs.resubmit }}
+        run: node scripts/ios-submit-siphon.js $([ "$DRY" = "true" ] || echo --apply) $([ "$RESUBMIT" = "true" ] && echo --resubmit) "--build=$BUILD"

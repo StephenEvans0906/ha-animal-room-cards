@@ -19,6 +19,8 @@ Thanks for using Siphon! New in this update:
 • A few rarely kept species have care based on close relatives. They're clearly marked, so check before you buy.
 • Add your own species when something isn't in the guide. It shows up in search like any other.
 • Quick menus: tap Water Change, Top Off or Feed and pick the amount. No more scrolling sideways.
+• Your own jobs: add any job to a tank, repeating or just once, like cleaning the filter or replacing a bulb. It shows on Today when it's due.
+• Tap a reminder to open that tank's page.
 • A Log tab with everything you've logged, newest first, one card per day.
 • Money shows each month's In, Spent and Net next to last month, with Purchase and Sale right on the page.
 • Show your tanks as a list or as big photo cards.

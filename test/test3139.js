@@ -54,7 +54,8 @@ for (const [f, app] of [["app/www/whatsnew.json", "siphon"], ["apps/reptile/www/
   }
 }
 const sn = JSON.parse(read("app/www/whatsnew.json")).notes[0];
-assert.ok(AU.cmp(sn.play, rel.siphon.play.versionName) > 0 && AU.cmp(sn.ios, rel.siphon.ios.version) > 0, "Siphon's notes are for the next store versions");
+// (Play: the entry may be the version live to testers already, as 1.0.9 is, with 1.0.10 still in review: releases.json pending)
+assert.ok(AU.cmp(sn.play, rel.siphon.play.versionName) >= 0 && AU.cmp(sn.ios, rel.siphon.ios.version) > 0, "Siphon's notes are for the next store versions");
 // (iPhone 1.0.1 already said Maintenance Days, Away Dates and Top Off: 1.0.2 / Play 1.0.9 leads with the new look, R11 finding 9)
 assert.ok(/new look/i.test(sn.lines[0]), "Siphon: the new look first");
 assert.ok(!/Maintenance Days|Away Dates|Top Off/.test(sn.lines.join(" ")), "Siphon: no line that shipped in iPhone 1.0.1");

@@ -115,6 +115,31 @@ const quiet = { token: () => "t", log: () => {} };
   r = await S.run({ ...quiet, fetch: F.fetch, apply: true });
   assert.strictEqual(r.state, "IN_REVIEW"); assert.strictEqual(F.writes().length, 0);
 
+  // --resubmit: 1.0.2 Waiting For Review is pulled back (submission canceled), then notes, build and submit again
+  {
+    const vs = [{ id: "v101", attributes: { versionString: "1.0.1", appStoreState: "READY_FOR_SALE", releaseType: "AFTER_APPROVAL" } },
+      { id: "v102", attributes: { versionString: "1.0.2", appStoreState: "WAITING_FOR_REVIEW", releaseType: "AFTER_APPROVAL" } }];
+    const subs = [{ id: "rs0", attributes: { state: "WAITING_FOR_REVIEW" } }];
+    const G = fake({ versions: vs, subs });
+    const fetch = async (url, opt) => {
+      const res = await G.fetch(url, opt);
+      if (opt && opt.method === "PATCH" && /reviewSubmissions\/rs0$/.test(url) && JSON.parse(opt.body).data.attributes.canceled === true) { vs[1].attributes.appStoreState = "DEVELOPER_REJECTED"; subs.length = 0; }
+      return res;
+    };
+    r = await S.run({ ...quiet, fetch, resubmit: true, wait: async () => {} });
+    assert.strictEqual(r.resubmit, true); assert.strictEqual(G.writes().length, 0, "the dry run pulls nothing back");
+    r = await S.run({ ...quiet, fetch, apply: true, resubmit: true, build: "5012", wait: async () => {} });
+    const w = G.writes().map((c) => `${c.method} ${c.bare} ${JSON.stringify((c.body && c.body.data && c.body.data.attributes) || {})}`);
+    assert.ok(/^PATCH v1\/reviewSubmissions\/rs0 \{"canceled":true\}/.test(w[0]), "pulled back first: " + w[0]);
+    assert.ok(w.some((x) => /appStoreVersionLocalizations\/l1/.test(x) && x.includes("Your own jobs")), "the new notes go on");
+    assert.ok(/"submitted":true/.test(w[w.length - 1]), "submitted again last");
+    // In Review: refused, nothing written
+    const H = fake({ versions: [vs[0], { id: "v102", attributes: { versionString: "1.0.2", appStoreState: "IN_REVIEW" } }] });
+    await assert.rejects(S.run({ ...quiet, fetch: H.fetch, apply: true, resubmit: true }), /In Review already/);
+    assert.strictEqual(H.writes().length, 0);
+    assert.ok(/resubmit:[\s\S]*?default: false/.test(fs.readFileSync(path.join(__dirname, "..", ".github/workflows/siphon-ios-submit.yml"), "utf8")), "resubmit is off by default");
+  }
+
   // the request list: another app, or a request off the list, is refused
   const { client } = require("../scripts/roomapp-ios/submit.js");
   const api = client({ fetch: fake().fetch, token: () => "t", appId: "6851736963", allowed: S.ALLOWED });

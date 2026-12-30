@@ -1,5 +1,5 @@
 {
-  "_note": "The last build each store got, per app. Update this right after every store upload (the release checklist, docs/launch/RELEASES.md, step 9). scripts/since-release.js reads it.",
+  "_note": "The last build each store got, per app. Update this right after every store upload (the release checklist, docs/launch/RELEASES.md, step 9). scripts/since-release.js reads it. The fields are the version live in that store (site/app-versions.json latest must match, test3139); a build still in review goes under pending.",
   "siphon": {
     "paths": [
       "app/",
@@ -12,14 +12,21 @@
     ],
     "play": {
       "track": "Closed testing",
-      "versionName": "1.0.10",
-      "versionCode": 10,
-      "commit": "237256f",
-      "date": "2026-12-29",
-      "status": "Closed testing - Alpha, submitted 2026-12-29 ~9:13 PM AZ, in Google review",
+      "versionName": "1.0.9",
+      "versionCode": 9,
+      "commit": "9211d25",
+      "date": "2026-12-28",
+      "status": "Live to closed testers",
       "exclude": [
         "app/ios/"
-      ]
+      ],
+      "pending": {
+        "versionName": "1.0.10",
+        "versionCode": 10,
+        "commit": "237256f",
+        "date": "2026-12-29",
+        "status": "In Google review (closed testing - Alpha); move it up to the fields above once it's live, and bump site/app-versions.json"
+      }
     },
     "ios": {
       "version": "1.0.1",
