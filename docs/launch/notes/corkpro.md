@@ -9,6 +9,7 @@ sha · app(s) · one plain-English user-facing line for the notes. Not yet in an
 - bee9e4d3 · Corkbark · The Pro sheet lists what Pro adds: the Genetics Calculator, Cloud Backup (on Android) and no animal limit.
 - 14f76d46 · Corkbark, Leaflitter · New in Pro (Android): Cloud Backup, as in Siphon. Every night and after changes, your animals (colonies), log, settings and photos are backed up to one file on Google Drive or to a folder you choose, and a new phone restores from it. Restoring is free; Free users see what it does and a button that opens the Pro sheet. Corkbark: Backup & Restore. Leaflitter: More → Cloud Backup.
 - 483d53d2 · Leaflitter · The Cloud Backup sheet shows its title once.
+- d19359cf · Corkbark · The Genetics Calculator row in More has a line icon like the other rows.
 
 Not user-facing (for the record):
 - 14f76d46 · Siphon · drivebackup.js's rules now take another app's names (forApp); Siphon's own behaviour, names and words are unchanged (tests 140-146). Its native Cloud Backup code is copied into Corkbark and Leaflitter with only the names changed (apps/shared/android/roombackup.js).
