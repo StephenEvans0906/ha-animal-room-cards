@@ -941,8 +941,8 @@ details.k-fsect > summary:focus-visible { outline: 2px solid var(--k-accent); ou
     const dev = (p) => (p[0] === "P" ? "Device" : "device");
     return t
       .replace(/\b(?:i)?Phone (Data|Reminders?|Model)\b/g, `${n} $1`)
-      .replace(/\b([Pp])hone (reminders?|notifications?|model|backup|settings)\b/g, `${n} $2`)
-      .replace(/\b(another|Another|other|Other|new|New|old|Old|a|A|any|Any|every|Every|that|That|two|Two|each|Each) ([Pp]hone)(s?)\b/g, (m, w, p, s2) => `${w} ${dev(p)}${s2}`)
+      .replace(/\b([Pp])hone (reminders?|notifications?|model|backup|settings|data|restored|[Ff]eature)\b/g, `${n} $2`)
+      .replace(/\b(another|Another|other|Other|new|New|old|Old|a|A|any|Any|every|Every|that|That|two|Two|each|Each|Unknown|unknown) ([Pp]hone)(s?)\b/g, (m, w, p, s2) => `${w} ${dev(p)}${s2}`)
       .replace(/\b(this|This|the|The|your|Your|on|On) ([Pp]hone)\b/g, `$1 ${n}`)
       .replace(/\biPhone('s)?\b/g, `${n}$1`)
       .replace(/\b([Aa]) iPad\b/g, "$1n iPad");

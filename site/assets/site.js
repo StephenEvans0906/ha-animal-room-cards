@@ -63,6 +63,23 @@
     update();
   });
 
+  // ---- promo video: the poster is a button; only a tap loads YouTube (privacy-enhanced youtube-nocookie.com) ----
+  Array.prototype.forEach.call(document.querySelectorAll("[data-yt]"), function (box) {
+    var id = box.getAttribute("data-yt"), btn = box.querySelector(".video-play"), sec = box.closest("[data-video-section]");
+    if (!/^[\w-]{11}$/.test(id) || !btn) return;
+    if (sec) sec.hidden = false; // the section stays hidden without JavaScript, since the button needs it
+    btn.addEventListener("click", function () {
+      var f = document.createElement("iframe");
+      f.src = "https://www.youtube-nocookie.com/embed/" + id + "?autoplay=1&rel=0&playsinline=1";
+      f.title = box.getAttribute("data-yt-title") || "Video";
+      f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+      f.allowFullscreen = true;
+      f.referrerPolicy = "strict-origin-when-cross-origin";
+      box.replaceChild(f, btn);
+      f.focus();
+    });
+  });
+
   // ---- copy buttons (press kit) ----
   Array.prototype.forEach.call(document.querySelectorAll("[data-copy]"), function (b) {
     b.hidden = false;
