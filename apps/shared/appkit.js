@@ -412,6 +412,7 @@ details.k-fsect > summary:focus-visible { outline: 2px solid var(--k-accent); ou
 .k-pills.k-q6, div.k-pills.k-pills.k-q6 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .k-pills.k-q6.k-q6-2, div.k-pills.k-pills.k-q6.k-q6-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .k-qopen .k-qchev { display: inline-flex; margin: 0 0 0 2px; vertical-align: -3px; } .k-qopen .k-qchev .k-svg, .k-qopen .k-qchev svg { width: 14px; height: 14px; color: var(--k-muted); }
+.k-qopen.acc .k-qchev .k-svg, .k-qopen.acc .k-qchev svg { color: currentColor; } /* (on a filled accent button the muted gray all but vanished: Corkbark's Today "Fed") */
 .k-qopen[aria-expanded="true"] { background: var(--k-accent-soft); border-color: var(--k-accent); }
 .k-qmenu { position: fixed; z-index: 2147483000; top: 0; left: 0; box-sizing: border-box; min-width: 220px; max-width: calc(100vw - 24px); max-height: 70vh; overflow-y: auto; margin: 0; padding: var(--k-sp2) 0;
   border: 1px solid var(--k-line); border-radius: var(--k-r2); background: var(--k-surface-3); color: var(--k-ink); box-shadow: 0 10px 28px rgba(0,0,0,.55); }
