@@ -27,7 +27,7 @@ the name, keeping the rest. Both stores let you edit a posted reply (Apple: Edit
   First person ("I"), plain and friendly, 1–3 short sentences. No "We value your feedback", no "Thank you for reaching out", no exclamation pile-ups, no emoji.
 - Answer what the person actually said. Name the feature or problem they mentioned.
 - A bug: say what's happening if known, and whether it's fixed and in which version (see the table below). If it isn't
-  fixed or you're not sure, say he's looking into it and ask them to use **More → Send Feedback** in the app so he can
+  fixed or you're not sure, say you're looking into it and ask them to use **More → Send Feedback** in the app so you can
   reply directly. Never promise a date.
 - A feature request: thank them for the idea; if it's in the table as coming, say it's coming in the next update.
   Otherwise say it's on the list. Don't promise.
