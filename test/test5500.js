@@ -16,6 +16,7 @@ const { app, check, done } = require("./iso-kit.js");
   const dc = await wk("Dairy Cow");
   check(/\by\b/.test(dc) && /✓/.test(dc), `misted this week (Dec 22): This Wk checked: ${dc}`);
   const z = await wk("Zebra");
-  check(/\by\b/.test(z), `a new colony never misted, checked off: This Wk checked: ${z}`);
+  // (Dec 30 2026, Leaflitter review: a colony added this week and never misted isn't shown as tended: no ✓ This Wk)
+  check(!/✓/.test(z), `a new colony never misted, added this week: This Wk not checked: ${z}`);
   done("test5500");
 })().catch((e) => { console.error(e); process.exit(1); });

@@ -1626,7 +1626,7 @@
  {
   "app": "leaflitter",
   "n": 10,
-  "title": "What Happened?",
+  "title": "Log",
   "kind": "sheet",
   "group": "logsheet",
   "steps": [

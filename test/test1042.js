@@ -21,10 +21,10 @@ const run = (a, svc, d) => a.w.IsoApp.local.hass.connection.sendMessagePromise({
   check(b.bins().find((x) => x.name === "Dairy Cow").status === "needs_action", "the next Monday: the never-misted colony is due");
   check(b.bins().find((x) => x.name === "Zebra").status === "completed", "a misted colony follows its schedule (not reset)");
   await b.tab("today");
-  check(!!b.$('[data-tend="Dairy Cow"]') && !b.$('[data-tend="Zebra"]'), "Today lists it for misting");
+  check(!!b.$('[data-tjob="mist"][data-bin="Dairy Cow"]') && !b.$('[data-tjob="mist"][data-bin="Zebra"]'), "Today lists it for misting");
   const c = await boot({ files: copy(), now: "2027-02-15T09:00:00" }); await tick(300);
   await c.tab("today");
-  check(!!c.$('[data-tend="Dairy Cow"]') && !c.$("#tendall").disabled, "53 days later it's due and Tend All works");
+  check(!!c.$('[data-tjob="mist"][data-bin="Dairy Cow"]') && !c.$("#tendall").disabled, "53 days later it's due and Tend All works");
 
   // 2. Split defaults to ➕ New Bin
   const d = await boot(); await d.w.IsoApp.samples(); await tick(300);
@@ -46,11 +46,13 @@ const run = (a, svc, d) => a.w.IsoApp.local.hass.connection.sendMessagePromise({
   const e = await boot({ guards: true }); await e.w.IsoApp.samples(); await tick(300);
   for (const n of ["Dairy Cow", "Powder Orange", "Rubber Ducky"]) await run(e, "isopod_log", { species: n, event: "Misted & Fed", date: "2026-12-10" });
   await tick(200); await e.tab("today");
-  const first = e.$("[data-tend]"), firstName = first.dataset.tend;
-  first.click(); await tick(5); const second = e.$("[data-tend]"); second.click(); await tick(500);
+  // (Today's Tending Round: a bin's Misted + Fed toggle; a double tap mustn't log the next bin's, nor take this one back)
+  const OPEN = '[data-tjob="mist"][aria-pressed="false"]';
+  const first = e.$(OPEN), firstName = first.dataset.bin;
+  first.click(); await tick(5); const second = e.$(OPEN); second.click(); first.click(); await tick(500);
   const tended = e.lists().log.map((x) => JSON.parse(x.description)).filter((x) => x.event === "Misted & Fed" && x.date === "2026-12-24");
   check(tended.length === 1 && tended[0].species === firstName, `one Done for a double tap (${tended.map((x) => x.species).join(", ")})`);
-  await tick(1000); e.$("[data-tend]").click(); await tick(500);
+  await tick(1000); e.$(OPEN).click(); await tick(500);
   check(e.lists().log.map((x) => JSON.parse(x.description)).filter((x) => x.event === "Misted & Fed" && x.date === "2026-12-24").length === 2, "a tap a second later is its own Done");
 
   // 4. a Save tap that lands on the bottom bar
