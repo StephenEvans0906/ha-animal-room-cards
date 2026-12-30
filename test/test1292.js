@@ -48,6 +48,8 @@ const type = async (h, id, v) => { const q = h.R(`#${id}`); assert.ok(q, `#${id}
   assert.strictEqual(e.RA(".sgdbody [data-sgdgo]").length, 80, "Show More");
   await e.tap('[data-sgdbr="pl-epiphyte"]');
   assert.ok(e.RA(".sgdbody [data-sgdgo]").every((b) => b.dataset.sgdgo.startsWith("pl:")), "plant type list");
+  // (the list is A to Z, 40 at a time: with 200+ epiphytes, Show More until Java Fern is there)
+  for (let i = 0; i < 20 && !e.R('[data-sgdgo="pl:java-fern"]') && e.R("#sgdmore"); i++) await e.tap("#sgdmore");
   assert.ok(e.R('[data-sgdgo="pl:java-fern"]'), "java fern among the epiphytes");
   // open a plant from the list: its page, then Back to the home (the browse kept)
   await e.tap('[data-sgdgo="pl:java-fern"]');
