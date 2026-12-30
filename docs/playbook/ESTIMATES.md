@@ -90,3 +90,4 @@ Times are UTC in this log (Stephen is Arizona time = UTC-7; quote him local time
 | 2026-12-30 8:20 AM AZ | Token push: QA sweep, Corkbark/Leaflitter notes, Siphon listing API, tablet shots, store videos (5 helpers) | 1.5-3 h, done 9:50-11:20 AM | |
 | 2026-12-30 8:26 AM AZ | Photo-based feature graphics, all 3 apps (no AI artwork) | 30-45 min | |
 | 2026-12-30 9:02 AM AZ | iPad prep, all 3 apps: layouts both orientations, wording, switch (off), 13-inch iPad screenshots | 2-3 h | |
+| 2026-12-30 9:28 AM AZ | Token push 2: privacy audit, accessibility (3 apps), website refresh | 1.5-2.5 h, done ~11:00 AM-12:00 PM | |
