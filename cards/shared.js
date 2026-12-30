@@ -1501,14 +1501,20 @@ class RoomCardBase extends HTMLElement {
     const whatHtml = opts.length
       ? `<label>What<select id="swhat_sel"><option value="" ${selWhat === "" ? "selected" : ""} disabled>Choose…</option>${opts.map((n) => `<option value="${esc(n)}" ${n === selWhat ? "selected" : ""}>${esc(n)}</option>`).join("")}<option value="__other__" ${selWhat === "__other__" ? "selected" : ""}>➕ New Kind</option></select></label>${selWhat === "__other__" ? `<label>New Kind's Name<input id="swhat" maxlength="200" placeholder="${esc(cfg.whatPh || "")}"></label>` : ""}`
       : `<label>What<input id="swhat" maxlength="200" placeholder="${esc(cfg.whatPh || "")}"${cfg.whatNames ? ` list="swhat_l" autocomplete="off"` : ""}></label>${cfg.whatNames ? `<datalist id="swhat_l">${cfg.whatNames(selFor).slice(0, 60).map((x) => `<option value="${esc(x)}"></option>`).join("")}</datalist>` : ""}`;
+    // what the card fills in (cfg.prefill: a bin's own starter size and price; s.salePre: a sale from a claim); typed
+    // boxes are never overwritten (_bindSale follows a new For only while a box still shows what was filled in)
+    const pre = s.salePre && (s.salePre.for || "") === selFor ? s.salePre : cfg.prefill && selFor ? cfg.prefill(selFor) || null : null;
+    const pv = (k) => (pre && pre[k] != null && pre[k] !== "" ? ` value="${esc(pre[k])}"` : "");
+    const names = cfg.buyerNames ? cfg.buyerNames() : [];
     return `<div class="overlay" id="ov"><div class="modal small" role="dialog" aria-modal="true" aria-labelledby="mtitle"><div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1" role="heading" aria-level="2">Sale</div><button class="x" id="close" aria-label="Close">✕</button></div>
       ${cfg.hint ? `<div class="muted small">${esc(cfg.hint)}</div>` : ""}
       ${cfg.hasTrade ? `<label>Type<select id="stype"><option value="Sold" ${!isTrade ? "selected" : ""}>Sold</option><option value="Traded" ${isTrade ? "selected" : ""}>Traded</option></select></label>` : ""}
       ${cfg.whatOptions ? forHtml : ""}${whatHtml}
-      <div class="row2"><label>How Many<input id="sqty" inputmode="numeric" placeholder="${esc(cfg.qtyPh || "")}"></label>
-      <label>Total Received $${isTrade ? " (Optional)" : ""}<input id="sprice" inputmode="decimal"></label></div>
+      <div class="row2"><label>How Many<input id="sqty" inputmode="numeric" placeholder="${esc(cfg.qtyPh || "")}"${pv("qty")}></label>
+      <label>Total Received $${isTrade ? " (Optional)" : ""}<input id="sprice" inputmode="decimal"${isTrade ? "" : pv("price")}></label></div>
+      <div class="muted small" id="sprefill" aria-live="polite">${pre && pre.say ? esc(pre.say) : ""}</div>
       <div class="muted small meach" id="seach" aria-live="polite"></div>
-      <label>${isTrade ? "Traded With" : "Buyer"} (Optional)<input id="sbuyer" maxlength="200" placeholder="${isTrade ? "Who you traded with" : "Who bought it"}"></label>
+      <label>${isTrade ? "Traded With" : "Buyer"} (Optional)<input id="sbuyer" maxlength="200" placeholder="${isTrade ? "Who you traded with" : "Who bought it"}"${pv("buyer")}${names.length ? ` list="sbuyer_l" autocomplete="off"` : ""}></label>${names.length ? `<datalist id="sbuyer_l">${names.slice(0, 80).map((x) => `<option value="${esc(x)}"></option>`).join("")}</datalist>` : ""}
       ${cfg.platforms ? this._suggestHtml("splatform", "Platform", "e.g. Facebook, AquaBid", cfg.platforms()) : ""}
       ${cfg.fees ? `<label>Fees $ (Optional)<input id="sfee" inputmode="decimal" placeholder="Platform cut, shipping you paid"></label>` : ""}
       <label>Category<select id="scat">${cfg.cats.map((c) => `<option value="${esc(c)}" ${c === selCat ? "selected" : ""}>${esc(showLabel(c))}</option>`).join("")}</select></label>
@@ -1546,7 +1552,18 @@ class RoomCardBase extends HTMLElement {
       this._render();
       ids.forEach((id) => { const el = this.shadowRoot.getElementById(id); if (el && keep[id] != null) el.value = keep[id]; });
     };
-    r.getElementById("sfor")?.addEventListener("change", (e) => { s.saleFor = e.target.value; if (cfg.whatOptions) { s.saleWhat = null; redraw(); } });
+    r.getElementById("sfor")?.addEventListener("change", (e) => {
+      // (cfg.prefill: a box still showing what the last For filled in, or empty, follows the new one; a typed box is kept)
+      const was = cfg.prefill && s.saleFor ? cfg.prefill(s.saleFor) || {} : {};
+      s.saleFor = e.target.value; if (s.salePre && (s.salePre.for || "") !== s.saleFor) s.salePre = null;
+      if (cfg.prefill) {
+        const now = (s.saleFor && cfg.prefill(s.saleFor)) || {};
+        for (const [id, k] of [["sqty", "qty"], ["sprice", "price"]]) { const el = r.getElementById(id); if (el && (el.value.trim() === "" || el.value === String(was[k] ?? ""))) el.value = now[k] != null ? String(now[k]) : ""; }
+        const say = r.getElementById("sprefill"); if (say) say.textContent = now.say || "";
+        r.getElementById("sqty")?.dispatchEvent(new Event("input"));
+      }
+      if (cfg.whatOptions) { s.saleWhat = null; redraw(); }
+    });
     r.getElementById("swhat_sel")?.addEventListener("change", (e) => { s.saleWhat = e.target.value; redraw(); if (s.saleWhat === "__other__") this.shadowRoot.getElementById("swhat")?.focus(); });
     r.getElementById("scat")?.addEventListener("change", (e) => { s.saleCat = e.target.value; });
     // "= $5.25 each" under the total while How Many is over 1
@@ -1598,7 +1615,7 @@ class RoomCardBase extends HTMLElement {
       }
       this._feeOk = null;
       const ok = await cfg.onSubmit({ type, isTrade, what, isNew, qty: qn, price: pn, buyer, cat, forVal, note, date, platform, fee });
-      if (ok) { s.modal = null; s.saleType = "Sold"; s.saleFor = ""; s.saleCat = null; s.saleWhat = null; this._render(); }
+      if (ok) { s.modal = null; s.saleType = "Sold"; s.saleFor = ""; s.saleCat = null; s.saleWhat = null; s.salePre = null; this._render(); }
     };
     r.getElementById("ssave")?.addEventListener("click", () => save());
   }

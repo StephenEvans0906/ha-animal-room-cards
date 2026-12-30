@@ -31,7 +31,7 @@ const BASE = () => ({
   // Details shows "25 each" as typed
   await a.open("Dairy Cow");
   const pop = a.sr().textContent.replace(/\s+/g, " ");
-  check(/Starter Price ?25 each/.test(pop) && !/Starter Price ?\$0/.test(pop), "the popup shows Starter Price 25 each");
+  check(/What I Paid ?25 each/.test(pop) && !/What I Paid ?\$0/.test(pop), "the popup shows What I Paid 25 each");
   // a $0 sale and a $0 purchase are Free, not Missing Price
   for (const kind of ["sale", "buy"]) {
     await a.seed(BASE()); await a.closeAll(); await a.tab("money");

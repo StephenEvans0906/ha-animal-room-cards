@@ -101,6 +101,7 @@
     // the New Arrival Checklist (isoarrive.js): a new colony's offer card and the add toast's second action
     if (window.ARC && window.ARC.ISOARRIVE) window.ARC.ISOARRIVE.wire(c);
     if (window.ARC && window.ARC.ISOLABEL) window.ARC.ISOLABEL.wire(c); // (Add Several Bins' toast: Print Labels)
+    if (window.ARC && window.ARC.ISOSELL && window.ARC.ISOSELL.wire) window.ARC.ISOSELL.wire(c); // (the Sale form: Buyer Book names; a sale to a waiting buyer offers Remove From Waitlist)
   }
 
   // ---------- files: share sheet (phone) or download (browser preview) ----------

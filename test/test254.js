@@ -83,7 +83,7 @@ const ev = (uid, d) => ({ uid, summary: `${d.date} · ${d.species || "General"} 
     h.R.querySelector('[data-mtab="txn"]') && h.R.querySelector('[data-mtab="txn"]').click(); await tick();
     const row = [...h.R.querySelectorAll("[data-mentry]")].find((x) => x.dataset.mentry === "starter:b1");
     assert.ok(row, "starter row listed"); row.click(); await tick();
-    assert.ok(!h.$("mentryedit") && !h.$("mentrydel") && /Starter Price/.test(sq(h.R.querySelector("#mentry").textContent)));
+    assert.ok(!h.$("mentryedit") && !h.$("mentrydel") && /What I Paid/.test(sq(h.R.querySelector("#mentry").textContent)));
     // Always Small
     if (!h.$("moneypref")) { h.$("msettings").click(); await tick(); }
     h.$("moneypref").value = "small"; h.$("moneypref").dispatchEvent(new w.Event("change", { bubbles: true })); await tick();
