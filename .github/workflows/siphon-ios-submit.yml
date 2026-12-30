@@ -10,6 +10,10 @@ on:
         description: "Dry run: only print what it would do"
         type: boolean
         default: true
+      build:
+        description: "Build number to submit (e.g. 5031); empty = the newest processed 5000+ build"
+        type: string
+        default: ""
 permissions:
   contents: read
 concurrency:
@@ -32,4 +36,5 @@ jobs:
           ISSUER: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
           KEY_P8: ${{ secrets.APP_STORE_CONNECT_KEY_P8 }}
           DRY: ${{ inputs.dry_run }}
-        run: node scripts/ios-submit-siphon.js $([ "$DRY" = "true" ] || echo --apply)
+          BUILD: ${{ inputs.build }}
+        run: node scripts/ios-submit-siphon.js $([ "$DRY" = "true" ] || echo --apply) "--build=$BUILD"

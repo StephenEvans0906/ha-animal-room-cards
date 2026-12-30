@@ -5,7 +5,8 @@
 // 6. submits it (reviewSubmissions: create or reuse the draft, add the version, submitted: true).
 // Release type: the same as the live version's (1.0.1); AFTER_APPROVAL if that one has none.
 // Everything is read and checked before the first write. It refuses (exit 1) when another version is in review, and says
-// "not ready yet" (exit 2, run it again later) while the build is still processing or not uploaded. No products are sent:
+// "not ready yet" (exit 2, run it again later) while the build is still processing or not uploaded. --build=NNNN takes
+// exactly that build (not ready until it is processed), so an older processed build can't go in by mistake. No products are sent:
 // Siphon's Pro products are approved already. Without --apply it only reads and prints. Needs KEY_ID, ISSUER, KEY_P8.
 // Reads nothing about sales or App Review contact details, and prints no key or token.
 const fs = require("fs"), path = require("path");
@@ -34,10 +35,10 @@ function notes(text) {
   if ([...whatsNew].length > 4000) throw new Error("What's New is over Apple's 4,000 characters");
   const listing = sec("Listing Change (Paste With This Version)");
   if (listing && !/^\s*None needed for the words\./.test(listing)) throw new Error(`${NOTES} asks for a listing change: make it in App Store Connect, or teach this script`);
-  return { whatsNew, listing: listing ? listing.trim().split("\n")[0] : null };
+  return { whatsNew, listing: listing ? listing.trim().split(/(?<=\.)\s/)[0] : null };
 }
 
-async function run({ apply = false, fetch = globalThis.fetch, token, log = console.log, text = fs.readFileSync(path.join(__dirname, "..", NOTES), "utf8") }) {
+async function run({ apply = false, build = null, fetch = globalThis.fetch, token, log = console.log, text = fs.readFileSync(path.join(__dirname, "..", NOTES), "utf8") }) {
   const api = client({ fetch, token, appId: APP.id, allowed: ALLOWED });
   const { whatsNew, listing } = notes(text);
   const a = (await api.call("GET", `v1/apps/${APP.id}?fields[apps]=bundleId`)).data;
@@ -68,13 +69,14 @@ async function run({ apply = false, fetch = globalThis.fetch, token, log = conso
   // the build: newest processed 1.0.2 from Codemagic (5000+); not ready while a newer one is still processing
   const builds = ((await api.call("GET", `v1/builds?filter[app]=${APP.id}&filter[preReleaseVersion.version]=${VERSION}&filter[preReleaseVersion.platform]=IOS&sort=-uploadedDate&limit=20`)).data || [])
     .filter((x) => Number(x.attributes.version) > 5000 && !x.attributes.expired).sort((x, y) => Number(y.attributes.version) - Number(x.attributes.version));
-  const b = builds.find((x) => x.attributes.processingState === "VALID");
-  const newer = builds.find((x) => x.attributes.processingState === "PROCESSING" && (!b || Number(x.attributes.version) > Number(b.attributes.version)));
+  if (build != null && !/^\d+$/.test(String(build))) throw new Error("--build takes a build number");
+  const b = builds.find((x) => x.attributes.processingState === "VALID" && (build == null || x.attributes.version === String(build)));
+  const newer = builds.find((x) => x.attributes.processingState === "PROCESSING" && (build == null ? !b || Number(x.attributes.version) > Number(b.attributes.version) : x.attributes.version === String(build)));
   for (const x of builds.filter((x) => ["FAILED", "INVALID"].includes(x.attributes.processingState))) log(`  (build ${x.attributes.version} was turned down by Apple: ${x.attributes.processingState}; skipped)`);
   let notReady = null;
   if (newer) notReady = `build ${newer.attributes.version} is still processing at Apple`;
-  else if (!b) notReady = `no ${VERSION} build above 5000 in App Store Connect yet (Codemagic's siphon-testflight upload)`;
-  else log(`  Build ${b.attributes.version} (processed, uploaded ${String(b.attributes.uploadedDate).slice(0, 16)})`);
+  else if (!b) notReady = build != null ? `build ${build} of ${VERSION} isn't processed in App Store Connect yet` : `no ${VERSION} build above 5000 in App Store Connect yet (Codemagic's siphon-testflight upload)`;
+  else log(`  Build ${b.attributes.version} (processed, uploaded ${String(b.attributes.uploadedDate).slice(0, 16)}${build == null ? "; newest 5000+ in App Store Connect, pass --build to pin one" : ", as asked"})`);
 
   // ---- the plan ----
   const steps = [];
@@ -109,6 +111,7 @@ async function run({ apply = false, fetch = globalThis.fetch, token, log = conso
 module.exports = { ALLOWED, run, notes, NotReady };
 
 if (require.main === module) {
-  run({ apply: process.argv.includes("--apply"), token: require("./roomapp-ios/apple.js").token })
+  const pin = process.argv.find((x) => x.startsWith("--build="));
+  run({ apply: process.argv.includes("--apply"), build: pin ? pin.slice(8) || null : null, token: require("./roomapp-ios/apple.js").token })
     .catch((e) => { console.log("::error::" + String(e.message || e)); process.exit(e instanceof NotReady ? 2 : 1); });
 }

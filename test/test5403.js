@@ -93,6 +93,15 @@ const quiet = { token: () => "t", log: () => {} };
     assert.strictEqual(F.writes().length, 0, "not ready: no writes");
   }
 
+  // --build pins one: 5009 (older, processed) is taken when asked; 5099 isn't there yet: not ready, no writes
+  F = fake();
+  r = await S.run({ ...quiet, fetch: F.fetch, build: "5009" });
+  assert.strictEqual(r.build, "5009");
+  F = fake();
+  await assert.rejects(S.run({ ...quiet, fetch: F.fetch, apply: true, build: "5099" }), (e) => e instanceof S.NotReady && /build 5099/.test(e.message));
+  assert.strictEqual(F.writes().length, 0);
+  await assert.rejects(S.run({ ...quiet, fetch: fake().fetch, build: "50; x" }), /build number/);
+
   // refused: another version in review, or a submission waiting
   F = fake({ versions: [{ id: "v101", attributes: { versionString: "1.0.1", appStoreState: "WAITING_FOR_REVIEW" } }] });
   await assert.rejects(S.run({ ...quiet, fetch: F.fetch, apply: true }), /refused: version 1\.0\.1 is WAITING_FOR_REVIEW/);
