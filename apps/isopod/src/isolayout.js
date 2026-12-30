@@ -483,7 +483,10 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
       ? emptyHtml("📅", "Nothing Due Yet", "Once you add a colony, what needs misting, feeding and topping up shows here each day.", `<div class="iso-btns"><button class="k-btn pri iso-btn gold" id="addbtn">🌱 Add Your First Colony</button></div>`)
       : wbHtml + room.top + (T ? T.remindHtml(rd.p.total - rd.p.done) + (rd.p.total || cards.length ? T.viewSwitchHtml() + T.progressHtml(rd.p) : "") : "") + (cards.length ? cards.join("") : wbHtml ? "" : emptyHtml("🌿", "All Caught Up", "Every colony is tended. Nice work.", K() ? `<button class="k-btn pri iso-btn" id="isofab2">${kic("plus", 20)}Log Something</button>` : "")) + nextHtml + room.bottom;
     // (with the shared kit: Search as on the other tabs, and Tend All keeps its words: a lone drop wouldn't say what it does)
-    return bar(card, "Today", W.APPKIT ? `<button class="ib" id="searchbtn" aria-label="Search">🔍</button>${c.live.length ? `<button class="k-btn sec" id="tendall" ${st(card).tendingAll || !mist.length ? "disabled" : ""}>${st(card).tendingAll ? "Saving…" : "Tend All"}</button>` : ""}`
+    // (Log All Due: every job due on the round and each such bin's Looks Fine, in one save; off only while it saves or when
+    // nothing is due. It took the place of Tend All, which misted only and then went grey with Protein still due)
+    const allN = T ? T.dueList(card, c, mine).n : mist.length, busyAll = st(card).tendingAll || st(card).isoMany;
+    return bar(card, "Today", W.APPKIT ? `<button class="ib" id="searchbtn" aria-label="Search">🔍</button>${c.live.length ? `<button class="k-btn sec" id="tendall" ${busyAll || !allN ? "disabled" : ""}${allN ? ` aria-label="${esc(`Log All Due: ${allN} ${allN === 1 ? "Job" : "Jobs"}`)}"` : ""}>${busyAll ? "Saving…" : T ? `Log All Due${allN ? ` (${allN})` : ""}` : "Tend All"}</button>` : ""}`
       : c.live.length ? `<button class="ib" id="tendall" ${st(card).tendingAll || !mist.length ? "disabled" : ""}>${st(card).tendingAll ? "Saving…" : "💧 Tend All"}</button>` : "")
       + `<div class="iso-wrap">${samplesBar()}${body}</div>`; // (no + Log on Today: it is for checking off, and + Log covered its last row)
   }
@@ -680,6 +683,8 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
   function bind(card) {
     const r = card.shadowRoot, s = st(card);
     headLevels(r);
+    // (Today's header button, the card's #tendall, is Log All Due in the app: every due job, not misting only)
+    if (!card.__isoTendAll && TD()) { const own = card._tendAll; card._tendAll = function () { return TD() ? TD().tendAll(card) : own.call(card); }; card.__isoTendAll = true; }
     // the shared app kit (lib/appkit.js): the card's own popups get its 48px pills (primary / alt = secondary); the class is
     // added after the draw, so the popup markup (the dashboard card's) stays as it is
     if (W.APPKIT) r.querySelectorAll(".overlay button.primary").forEach((b) => b.classList.add("k-btn", b.classList.contains("alt") ? "sec" : "pri"));
