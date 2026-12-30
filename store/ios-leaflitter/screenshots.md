@@ -47,3 +47,22 @@ bought for `pro-sheet.png`). The shots and the made-up colonies are the Google P
 to the year's chart and breakdown (the part "By Year" names). Rows the tab bar, the band behind
 + Log or a sheet's buttons would cut are left out. The script checks every PNG is RGB at the exact size; look at every picture
 again before an upload. If a price changes in App Store Connect, change it in `scripts/roomapp-ios-shots.js` (`products`) too.
+
+## V2: Approved For The Next Editable Version (Dec 30 2026)
+Stephen approved a new look for the store screenshots (Siphon's `scripts/store-shots-v2.js`); Leaflitter's set in the same
+family look, in Leaflitter's own colors (its `--k-*` tokens and Cormorant Garamond headlines), is in
+`screenshots-v2/6.9/` (1320 × 2868) and `screenshots-v2/6.5/` (1284 × 2778), with the Google Play set in
+`apps/isopod/store/screenshots-v2/` (1080 × 1920, plus `compare.png`, new over current). Use it for the next version App Store
+Connect lets us edit; nothing is uploaded yet, and the set above stays live until then. Upload in this order:
+- `1-colonies.png`: Every Colony, Every Count (with 2, one panorama)
+- `2-care-days.png`: Care On Your Days (Maintenance Days)
+- `3-lines-pure.png`: Keep Lines Pure: Lines And Morphs, Never Mixed
+- `4-splits.png`: Split A Colony. Watch It Grow.
+- `5-selling.png`: Sell Starters Like A Breeder (Buyer Book, Waitlist, Available List, QR Bin Labels)
+- `6-guide.png`: 201 Species And Morphs (the guide's real count, read from the app)
+- `7-money.png`: Do Your Isopods Pay For Themselves?
+- `8-free.png`: Free For 3 Colonies. No Ads.
+
+Every screen is the real app (App Store build, made-up colonies and made-up buyers "Casey M." and "Jordan P."). No photos yet:
+the repo has no isopod or bin photos, so the backdrop is a drawn leaf-litter pattern; real bin photos from Stephen can replace
+it (`drawLitter` in the script). Redo: `node scripts/isopod-store-shots-v2.js ios` (or `play`, or both with no argument).
