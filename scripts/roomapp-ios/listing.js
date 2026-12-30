@@ -187,7 +187,7 @@ function plan(L, cur, A, files, want, root) {
   }
   const shots = [];
   if (want.shots) {
-    for (const [size, S] of Object.entries(SHOTS)) {
+    for (const size of Object.keys(files)) { const S = Shots.ALL[size]; // (the iPhone sizes, and ipad-13 once store/ipad.json turns iPad on)
       const list = files[size] || [], have = cur.sets[S.type];
       if (!list.length) { same.push(`Screenshots ${size}" (none in the repo yet, left as they are)`); continue; }
       const { bufs, sums } = Shots.load(list);
@@ -214,7 +214,7 @@ async function run({ app, apply = false, only = null, fetch, token, log = consol
   const dir = path.join(root, A.dir), L = parse(fs.readFileSync(path.join(dir, "listing.md"), "utf8"));
   const bad = problems(L);
   if (bad.length) throw new Error("listing.md doesn't fit Apple's limits:\n- " + bad.join("\n- "));
-  const files = {}; if (want.shots) for (const size of Object.keys(SHOTS)) files[size] = shotFiles(dir, size);
+  const files = {}; if (want.shots) for (const size of Object.keys(Shots.sizes(A === APPS.corkbark ? "corkbark" : "leaflitter"))) files[size] = shotFiles(dir, size);
   const badShots = want.shots ? checkShots(files) : [];
   if (badShots.length) throw new Error("screenshots Apple would turn down:\n- " + badShots.join("\n- "));
   const api = client({ fetch, token, appId: A.id });

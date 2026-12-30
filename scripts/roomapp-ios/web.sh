@@ -21,6 +21,7 @@ if [ "$APP" = corkbark ]; then
   printf '{"number": %s, "commit": "%s", "date": "%s", "store": "ios", "proForAll": %s}\n' "$BUILD" "$COMMIT" "$(date -u +%Y-%m-%d)" "$PRO" | tee www/build.json
   node ../../scripts/roomapp-store.js www --name "$NAME" --id "$ID"
   npx cap sync ios
+  node ../../scripts/ipad-family.js corkbark # iPhone only, or iPhone and iPad: store/ipad.json (docs/launch/ipad.md)
   [ -f ios/App/Reptile.xcconfig ] || { echo "::error::ios/App/Reptile.xcconfig wasn't made"; exit 1; }
 else
   [ "$(node -p "require('./app.config.json').proOnSale")" = "true" ] || { echo "::error::apps/isopod/app.config.json has proOnSale false: a store build couldn't sell Pro"; exit 1; }

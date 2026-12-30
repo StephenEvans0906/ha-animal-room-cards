@@ -9,18 +9,14 @@ const steps = (s) => (s.match(/case [^:]+: return \d+/g) || []).join("|");
 check(/webkitTextSizeAdjust='\\\(textPercent\(\)\)%'/.test(sw) && /UIContentSizeCategory\.didChangeNotification/.test(sw) && /observe\(\\\.isLoading\)/.test(sw), "the iPhone view sets the page's text size on load and on a change");
 check(steps(sw) && steps(sw) === steps(sip), `with Siphon's steps (${steps(sw).split("|").length} of them, up to 150%)`);
 check(/return 150/.test(sw), "up to 150%");
-// ios.js: the device-family replace, then a check that throws
-const ios = read("apps/isopod/scripts/ios.js");
-const m = ios.match(/const px = [^\n]+\n[^\n]*\n(if \(![^\n]+\n)/);
-check(!!m, "ios.js checks TARGETED_DEVICE_FAMILY after replacing it");
-if (m) {
-  const rep = ios.match(/const px = fs\.readFileSync\(pbx, "utf8"\)(\.replace\([^\n]+\));/)[1];
-  const run = (src) => { try { const px = eval(`(${JSON.stringify(src)})${rep}`); eval(m[1]); return "ok"; } catch (e) { return e.message; } };
-  check(run('TARGETED_DEVICE_FAMILY = "1,2";\nTARGETED_DEVICE_FAMILY = "1,2";') === "ok", "the template's \"1,2\" becomes iPhone only");
-  check(/iPhone only/.test(run("TARGETED_DEVICE_FAMILY = 2;")), "an iPad-only value stops the build");
-  check(/iPhone only/.test(run('TARGETED_DEVICE_FAMILY = "1,2,3";')), "another spelling stops the build");
-  check(/iPhone only/.test(run("nothing here")), "and so does a project without the setting");
-}
+// ios.js: the device family from store/ipad.json through scripts/ipad-family.js (test5600), then a check that throws
+const ios = read("apps/isopod/scripts/ios.js"), IPAD = require("../scripts/ipad-family.js");
+check(/IPAD\.apply\(fs\.readFileSync\(pbx, "utf8"\), IPAD\.ipad\("leaflitter"\)\)/.test(ios) && /if \(!IPAD\.check\(px, IPAD\.ipad\("leaflitter"\)\)\) throw/.test(ios), "ios.js sets TARGETED_DEVICE_FAMILY from store/ipad.json and checks it");
+const run = (src, on = false) => { try { const px = IPAD.apply(src, on); if (!IPAD.check(px, on)) throw new Error("not set"); return px; } catch (e) { return "ERR " + e.message; } };
+check(run('TARGETED_DEVICE_FAMILY = "1,2";\nTARGETED_DEVICE_FAMILY = "1,2";') === "TARGETED_DEVICE_FAMILY = 1;\nTARGETED_DEVICE_FAMILY = 1;", "the template's \"1,2\" becomes iPhone only while iPad is off");
+check(run("TARGETED_DEVICE_FAMILY = 2;") === "TARGETED_DEVICE_FAMILY = 1;" && run('TARGETED_DEVICE_FAMILY = "1,2,3";') === "TARGETED_DEVICE_FAMILY = 1;", "any other spelling is set too");
+check(/^ERR/.test(run("nothing here")), "and a project without the setting stops the build");
+check(IPAD.ipad("leaflitter") === false, "Leaflitter stays iPhone only until its first App Store approval (store/ipad.json)");
 // the font: bundled, licensed, built into www, loaded by index.html
 for (const w of ["600", "700"]) { const f = path.join(ROOT, `apps/isopod/src/cormorant-garamond-${w}.woff2`); check(fs.existsSync(f) && fs.readFileSync(f).slice(0, 4).toString() === "wOF2", `cormorant-garamond-${w}.woff2 is bundled (a WOFF2 file)`); }
 check(/SIL Open Font License, Version 1\.1/.test(read("apps/isopod/src/cormorant-garamond-OFL.txt")), "with its license (OFL 1.1)");

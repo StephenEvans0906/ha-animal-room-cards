@@ -10,6 +10,14 @@ const SHOTS = {
   "6.9": { type: "APP_IPHONE_67", sizes: ["1320x2868", "1290x2796"] },
   "6.5": { type: "APP_IPHONE_65", sizes: ["1284x2778", "1242x2688"] },
 };
+// iPad (docs/launch/ipad.md): the 13" set, Apple's APP_IPAD_PRO_3GEN_129 type (also shown on smaller iPads). Only an app with
+// iPad on in store/ipad.json uploads it (sizes(app)); until then it is never sent, so an iPhone-only version stays as it is.
+const IPAD = {
+  "ipad-13": { type: "APP_IPAD_PRO_3GEN_129", sizes: ["2064x2752", "2048x2732"] },
+};
+const ALL = { ...SHOTS, ...IPAD };
+// the display sizes one app's listing takes: the iPhone's two, and the iPad's when store/ipad.json turns iPad on for it
+const sizes = (app) => (require("../ipad-family.js").ipad(app) ? ALL : SHOTS);
 
 function png(buf) {
   if (buf.length < 24 || buf.readUInt32BE(0) !== 0x89504e47) return null;
@@ -21,14 +29,14 @@ function list(d) {
   return fs.readdirSync(d).filter((f) => /\.png$/i.test(f) && !/^pro-sheet/i.test(f))
     .sort((a, b) => a.localeCompare(b, "en", { numeric: true })).map((f) => path.join(d, f));
 }
-// { "6.9": [files], "6.5": [files] } → the problems Apple would turn them down for
+// { "6.9": [files], "6.5": [files], "ipad-13"?: [files] } → the problems Apple would turn them down for
 function check(files) {
   const bad = [];
   for (const [size, l] of Object.entries(files)) {
     if (l.length > 10) bad.push(`${size}": ${l.length} screenshots, Apple takes at most 10`);
     for (const f of l) {
-      const d = png(fs.readFileSync(f)), ok = SHOTS[size].sizes.flatMap((s) => [s, s.split("x").reverse().join("x")]);
-      if (!ok.includes(d)) bad.push(`${path.basename(f)} (${size}") is ${d || "not a PNG"}, not ${SHOTS[size].sizes.join(" or ")}`);
+      const d = png(fs.readFileSync(f)), ok = ALL[size].sizes.flatMap((s) => [s, s.split("x").reverse().join("x")]);
+      if (!ok.includes(d)) bad.push(`${path.basename(f)} (${size}") is ${d || "not a PNG"}, not ${ALL[size].sizes.join(" or ")}`);
     }
   }
   return bad;
@@ -75,4 +83,4 @@ async function replace(api, { locId, set, type, files, bufs, sums, size, v1 = ""
   return setId;
 }
 
-module.exports = { SHOTS, png, list, check, md5, load, same, uploadPart, readSets, replace };
+module.exports = { SHOTS, IPAD, ALL, sizes, png, list, check, md5, load, same, uploadPart, readSets, replace };

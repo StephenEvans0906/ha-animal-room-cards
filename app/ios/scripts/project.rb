@@ -3,14 +3,17 @@
 # App (the app), SiphonWidgets (the widget extension), SiphonTests and SiphonUITests. Shared/ belongs to the app and the widgets.
 # Run it after adding, renaming or removing a Swift file. `npx cap sync ios` only writes App/CapApp-SPM/Package.swift.
 require "xcodeproj"
+require "json"
 ROOT = File.expand_path("../App", __dir__)
 APP_ID = "app.siphon.tanks"
 path = File.join(ROOT, "App.xcodeproj")
+# the iPad switch is store/ipad.json's "siphon" (docs/launch/ipad.md); every build also sets it with scripts/ipad-family.js
+IPAD = JSON.parse(File.read(File.expand_path("../../../store/ipad.json", __dir__)))["siphon"] == true
 FileUtils.rm_rf(path)
 pr = Xcodeproj::Project.new(path, false, 60)
 pr.root_object.attributes = { "LastUpgradeCheck" => "2600", "LastSwiftUpdateCheck" => "2600", "TargetAttributes" => {} }
 pr.build_configurations.each do |c|
-  c.build_settings.merge!("IPHONEOS_DEPLOYMENT_TARGET" => "16.0", "SWIFT_VERSION" => "5.0", "TARGETED_DEVICE_FAMILY" => "1", "MARKETING_VERSION" => "1.0.2",
+  c.build_settings.merge!("IPHONEOS_DEPLOYMENT_TARGET" => "16.0", "SWIFT_VERSION" => "5.0", "TARGETED_DEVICE_FAMILY" => (IPAD ? "1,2" : "1"), "MARKETING_VERSION" => "1.0.2",
     "CURRENT_PROJECT_VERSION" => "1", "CODE_SIGN_STYLE" => "Automatic", "SIPHON_APP_STORE_ID" => "6851736963", "ENABLE_USER_SCRIPT_SANDBOXING" => "YES", "CLANG_ENABLE_MODULES" => "YES")
   c.build_settings["SWIFT_ACTIVE_COMPILATION_CONDITIONS"] = "DEBUG" if c.name == "Debug"
 end

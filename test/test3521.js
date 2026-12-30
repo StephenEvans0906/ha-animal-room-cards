@@ -18,7 +18,7 @@ assert.ok(/MARKETING_VERSION = 1\.0;/.test(pbx) && !/MARKETING_VERSION = (?!1\.0
 // 2. Leaflitter's generated project: scripts/ios.js and add-widget.rb make the same choices
 const ios = read("apps/isopod/scripts/ios.js"), rb = read("apps/isopod/native/ios/add-widget.rb");
 assert.ok(ios.includes('replace(/<string>armv7<\\/string>/g, "<string>arm64</string>")') && ios.includes("<key>ITSAppUsesNonExemptEncryption</key>"), "Leaflitter: arm64 and no export question in the generated Info.plist");
-assert.ok(ios.includes('.replace(/TARGETED_DEVICE_FAMILY = "1,2";/g, "TARGETED_DEVICE_FAMILY = 1;")') && rb.includes('s["TARGETED_DEVICE_FAMILY"] = "1"') && !rb.includes('"1,2"'), "Leaflitter: iPhone only, app and widget");
+assert.ok(ios.includes('IPAD.apply(fs.readFileSync(pbx, "utf8"), IPAD.ipad("leaflitter"))') && JSON.parse(read("store/ipad.json")).leaflitter === false && rb.includes('s["TARGETED_DEVICE_FAMILY"] = "1"') && !rb.includes('"1,2"'), "Leaflitter: iPhone only (store/ipad.json), app and widget");
 assert.ok(ios.indexOf("add-widget.rb") < ios.indexOf("TARGETED_DEVICE_FAMILY") && ios.indexOf("TARGETED_DEVICE_FAMILY") < ios.indexOf('run("npx cap sync ios")'), "Leaflitter: the device family is set after the widget target is added, before cap sync");
 assert.ok(rb.includes('"#{app_id}.widget"') && ios.includes('fs.rmSync(path.join(here, "www", "link.js")'), "Leaflitter: widget <appId>.widget, no link.js");
 

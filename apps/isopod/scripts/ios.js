@@ -41,12 +41,16 @@ pl = pl.replace(/<string>armv7<\/string>/g, "<string>arm64</string>");
 if (!pl.includes("<key>ITSAppUsesNonExemptEncryption</key>")) pl = pl.replace(/(\n?)(\s*)<\/dict>\s*<\/plist>\s*$/, `\n\t<key>ITSAppUsesNonExemptEncryption</key>\n\t<false/>$1$2</dict>\n</plist>\n`);
 if (!pl.includes("<key>ITSAppUsesNonExemptEncryption</key>")) throw new Error("Info.plist: could not add ITSAppUsesNonExemptEncryption");
 fs.writeFileSync(plist, pl);
-// iPhone only, like Siphon (an iPad build would need iPad screenshots and an iPad check): app and widget
+// iPhone only, or iPhone and iPad: store/ipad.json's "leaflitter" (docs/launch/ipad.md; an iPad build needs iPad screenshots
+// and an iPad check), app and widget. scripts/ipad-family.js sets every TARGETED_DEVICE_FAMILY line, after the widget target is in
+const IPAD = require(path.join(here, "..", "..", "scripts", "ipad-family.js"));
 const pbx = path.join(here, "ios", "App", "App.xcodeproj", "project.pbxproj");
-const px = fs.readFileSync(pbx, "utf8").replace(/TARGETED_DEVICE_FAMILY = "1,2";/g, "TARGETED_DEVICE_FAMILY = 1;");
-// (R11: checked, so a template that writes it another way stops the build instead of quietly making an iPad app too)
-if (!/TARGETED_DEVICE_FAMILY = 1;/.test(px) || /TARGETED_DEVICE_FAMILY = (?!1;)/.test(px)) throw new Error("project.pbxproj: could not make the app iPhone only (TARGETED_DEVICE_FAMILY)");
+const px = IPAD.apply(fs.readFileSync(pbx, "utf8"), IPAD.ipad("leaflitter"));
+// (R11: checked, so a template that writes it another way stops the build instead of quietly making an app for the wrong devices)
+if (!IPAD.check(px, IPAD.ipad("leaflitter"))) throw new Error("project.pbxproj: could not set the device family (TARGETED_DEVICE_FAMILY)");
 fs.writeFileSync(pbx, px);
+// with iPad on, the generated Info.plist must offer all four orientations on iPad (Capacitor's template does)
+if (IPAD.ipad("leaflitter")) { const p = IPAD.plistProblems(pl); if (p.length) throw new Error("Info.plist: " + p.join("; ")); }
 // an iPhone build never has the owner-only Home Assistant link (Siphon's iPhone build strips it the same way)
 fs.rmSync(path.join(here, "www", "link.js"), { force: true });
 run("npx cap sync ios");
