@@ -975,6 +975,7 @@
   }
   async function remSchedule() {
     if (!LN) return;
+    if (remOn() && !card) return; // (the colonies aren't drawn yet: the reminders already set stay until they are)
     try {
       await remTypes();
       // cancelled first: the old one-a-day ids (9100-9113, before 29 Dec 2026: an update never leaves both), the ids set
@@ -987,7 +988,16 @@
       remSaveIds(list.map((n) => n.id));
     } catch (e) { /* reminders stay as they were; the settings sheet says if they can't be set */ }
   }
-  function remSoon() { clearTimeout(remTimer); remTimer = setTimeout(remSchedule, 800); }
+  // Every change (a log, Undo, an edit, a delete), open and resume: the reminders are worked out again at once, one run at a
+  // time (no timer: a phone locked or Leaflitter swiped away a second after a log still gets the new plan, sim users
+  // s-betta / s-fishroom, Dec 30 2026). Changes in a row make one new plan: one is queued at a time, reading the data on its turn.
+  let remChain = Promise.resolve(), remQueued = false;
+  function remSoon() {
+    clearTimeout(remTimer); remTimer = null;
+    if (remQueued) return;
+    remQueued = true;
+    remChain = remChain.then(() => { remQueued = false; return remSchedule(); }).catch(() => {});
+  }
   function remSheet() {
     const times = ["06:00", "07:00", "08:00", "09:00", "10:00", "12:00", "15:00", "18:00", "19:00", "20:00", "21:00"];
     sheet("🔔 Daily Reminder", `<p>On days a colony needs misting, protein, calcium or a top-up, the phone reminds you once, at the time you pick.</p>

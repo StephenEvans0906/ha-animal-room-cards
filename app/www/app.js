@@ -493,7 +493,7 @@
     // (the shared app kit's rows in groups under headings: apps/shared/appkit.js .k-row / .k-group / .k-sect)
     const row = (k, icon, title, sub, extra = "") => `<button class="mrow k-row" data-more="${k}"><span class="c k-row-av">${A.ic(icon)}</span><span class="tx k-row-main"><span class="t k-row-t">${esc(title)}</span>${sub ? `<span class="s k-row-sub">${esc(sub)}</span>` : ""}</span>${extra}<span class="ch k-chev">${A.ic("chev", 22)}</span></button>`;
     const grp = (id, title, rows) => (rows.trim() ? `<h2 class="mgh k-sect" id="${id}">${title}</h2><div class="k-group" role="group" aria-labelledby="${id}">${rows}</div>` : "");
-    const rem = (() => { try { const r = JSON.parse(window.localStorage.getItem("fishroom/pref.reminders") || "null"); return r && r.on ? `On · ${fmtTime(r.time || "09:00")}` : "Off"; } catch (e) { return ""; } })();
+    const rem = (() => { try { const r = JSON.parse(window.localStorage.getItem("fishroom/pref.reminders") || "null"); return r && r.on && window.SiphonPro.active ? `On · ${fmtTime(r.time || "09:00")}` : "Off"; } catch (e) { return ""; } })();
     const backupSub = txt("fbk_title") && !/Checking/.test(txt("fbk_title")) ? txt("fbk_title") : txt("auto_info").split("\n")[0];
     $("morehome").innerHTML = `<button class="morepro" data-more="pro"><span class="c">${A.ic("star", 28)}</span><span class="tx"><span class="t">Siphon Pro</span><span class="s">${esc(P.active ? "Unlocked: Thank You!" : IOS ? "Unlimited Tanks, Reminders, Widgets" : "Unlimited Tanks, Reminders, Cloud Backup")}</span></span><span class="ch">${A.ic("chev", 22)}</span></button>
       ${grp("mghdata", "Your Data", `${row("backup", "cloud", "Backup & Restore", backupSub)}
@@ -1166,12 +1166,17 @@
   // ---- Phone Reminders (Siphon Pro): one local notification a day for the next 14 days, at the chosen time, from the card's dueSchedule() ----
   const LN = P.LocalNotifications, REM = "fishroom/pref.reminders", REM_IDS = Array.from({ length: 14 }, (_, i) => ({ id: 7000 + i }));
   const remPref = () => {
-    try { const v = JSON.parse(window.localStorage.getItem(REM) || "null") || {}; return { on: !!v.on, time: /^\d\d:\d\d$/.test(v.time) ? v.time : "09:00" }; } catch (e) { return { on: false, time: "09:00" }; }
+    try { const v = JSON.parse(window.localStorage.getItem(REM) || "null") || {}; return { on: !!v.on, time: /^\d\d:\d\d$/.test(v.time) ? v.time : "09:00", ...(v.proOff === true && !v.on ? { proOff: true } : {}) }; } catch (e) { return { on: false, time: "09:00" }; }
   };
-  const remSave = (p) => { try { window.localStorage.setItem(REM, JSON.stringify(p)); return true; } catch (e) { return false; } };
+  // (proOff: turned off because Siphon Pro ended; the Phone Reminders screen says so until they're turned on again)
+  const remSave = (p) => { try { const { proOff, ...rest } = p; window.localStorage.setItem(REM, JSON.stringify(proOff && !p.on ? p : rest)); return true; } catch (e) { return false; } };
   const remClock = (t) => { const [h, m] = t.split(":").map(Number); return `${h % 12 || 12}:${String(m).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`; };
+  const REM_PRO_OFF = "⭐ Pro Has Ended: Phone Reminders Are Now Off. Turn Them Back On With Pro.";
   const remMsg = (e) => String((e && e.message) || e || "unknown error");
-  let remChain = Promise.resolve(), remTimer = null, remBlocked = false, remWarned = false, remProWarned = false;
+  let remChain = Promise.resolve(), remTimer = null, remBlocked = false, remWarned = false, remQueued = false;
+  // Reminders are worked out only once the phone's data is read (remData) and Pro is known (remPro): before that a plan
+  // would be empty or Free, and the reminders already set are left as they are
+  let remData = false, remPro = false; proReady.then(() => { remPro = true; });
   // ---- Reminders you can act on (Siphon Pro, the native SiphonReminders plugin in the app): one notification per task,
   // bundled under the day's summary, with Log It (onto the widget's queue: widgetTake logs it, one code path, one Undo
   // toast) and Snooze (In 2 Hours / Tomorrow); a water test's button is Open. Settings (fishroom/pref.remopts): which
@@ -1240,7 +1245,11 @@
     // zone: the time zone these "at"s were worked out in; on a phone that has since moved to another one (a trip), the
     // native side reads each date at this time in its new zone until the app sends a new plan (ReminderClock.dayAt)
     let zone = ""; try { zone = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) { zone = ""; }
-    return { v: 1, pro: true, single: o.single, time: p.time, zone, made: now, days: days.filter((d) => d.lines.length || d.tasks.length).sort((a, b) => (a.date < b.date ? -1 : 1)) };
+    // a subscription that won't renew (cancelled, a trial turned off): no reminder after the day it ends, even if Siphon
+    // isn't opened again before then (the plan is only replaced when it is)
+    let endAt = 0;
+    try { const sub = billing && !billing.lifetime ? billing.sub : null; endAt = sub && sub.willCancel ? Date.parse(sub.renews) || 0 : 0; } catch (e) { endAt = 0; }
+    return { v: 1, pro: true, single: o.single, time: p.time, zone, made: now, ...(endAt ? { ends: endAt } : {}), days: days.filter((d) => (d.lines.length || d.tasks.length) && !(endAt && d.at >= endAt)).sort((a, b) => (a.date < b.date ? -1 : 1)) };
   }
   function remOptsShow() {
     if (!RN) return;
@@ -1260,7 +1269,7 @@
     $("remtime").classList.toggle("hidden", !pro);
     $("remtoggle").textContent = !pro ? "⭐ Phone Reminders Are Siphon Pro" : p.on && remBlocked ? "Allow Notifications" : p.on ? "Turn Off Phone Reminders" : "Turn On Phone Reminders";
     $("remtest").classList.toggle("hidden", !(pro && p.on && !remBlocked));
-    $("remoff").classList.toggle("hidden", !(pro && p.on && remBlocked));
+    $("remoff").classList.toggle("hidden", !(p.on && (!pro || remBlocked))); // (on without Pro, for a moment: still a way off)
     if (RN) { $("remsettings").classList.toggle("hidden", !(pro && ((p.on && remBlocked) || (!p.on && remDenied)))); remOptsShow(); }
   }
   const remDay = (d) => d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
@@ -1283,6 +1292,7 @@
         } catch (e) {}
       }
       remShow();
+      if (p.proOff && !window.SiphonPro.active) { say(REM_PRO_OFF); return; }
       say(remDenied && window.SiphonPro.active ? "⚠️ Android blocked notifications for Siphon, so reminders can't show. Open Notification Settings, turn them on, and come back." : "");
       return;
     }
@@ -1312,14 +1322,19 @@
       try {
         const p = remPref();
         const want = p.on && window.SiphonPro.active;
-        // nothing is cancelled until the new ones can be worked out (the card may still be starting)
+        // nothing is cancelled until the new ones can be worked out (the card may still be starting, the data not read yet)
+        if (p.on && (!remData || !remPro)) return;
         if (want && (!startCard() || !card.dueSchedule)) { if (loud) toast({ message: "⚠️ Couldn't Set Phone Reminders: Siphon is still starting. Try again." }); return; }
-        // reminders that were set and are now cancelled because Pro went away: say so once
-        if (!want && p.on && !window.SiphonPro.active && !remProWarned) {
-          let had = false;
-          if (RN) { try { const st = RN.status ? await RN.status() : null; had = !!(st && +st.next > 0); } catch (e) {} }
-          else had = (((await LN.getPending().catch(() => null)) || {}).notifications || []).some((n) => n.id >= 7000 && n.id < 7014);
-          if (had) { remProWarned = true; toast({ message: "⚠️ Phone Reminders Are Off: They Come With Siphon Pro" }); }
+        // Siphon Pro ended (expired, refunded, cancelled) with reminders on: they are turned off here, so nothing still
+        // rings and More says Off, and this is said once (the setting is off from now on). A store build or Preview Free only:
+        // a build.json that couldn't be read (reason "") leaves the setting alone.
+        if (p.on && !window.SiphonPro.active && window.SiphonPro.reason) {
+          remSave({ ...p, on: false, proOff: true });
+          // (after the store's own "Siphon Pro Has Ended" toast, when one is showing, so neither hides the other)
+          const say = () => toast({ message: REM_PRO_OFF });
+          if ($("toast").classList.contains("hidden")) say(); else setTimeout(say, 5000);
+          try { remShow(); } catch (e) {}
+          try { moreRows(); } catch (e) {} // (More: Phone Reminders Off)
         }
         await LN.cancel({ notifications: REM_IDS }); // (with the native reminders: the old daily ones from before, once)
         if (RN) {
@@ -1475,7 +1490,15 @@
   if (IOS && P.SiphonWidget && P.SiphonWidget.addListener) P.SiphonWidget.addListener("widgetOpen", () => { Promise.resolve(widgetTaking).then(widgetTake, widgetTake); });
   function widgetLater() { if (!native) return; clearTimeout(widgetTimer); widgetTimer = setTimeout(() => { widgetTimer = null; widgetWrite(); }, 1500); }
   window.SiphonWidgetWrite = widgetWrite; // (tests)
-  function remLater() { try { widgetLater(); } catch (e) {} if (!LN) return; clearTimeout(remTimer); remTimer = setTimeout(() => { remTimer = null; remApply(false); }, 2000); }
+  // Every change (a log, Undo, an edit, a delete, a restore), Pro coming or going, open and resume: the reminders are worked
+  // out again at once (no timer: a phone that locks or kills Siphon a second after a log still gets the new plan). Several
+  // changes in a row make one new plan: one is queued at a time, and it reads the data when its turn comes.
+  function remLater() {
+    try { widgetLater(); } catch (e) {}
+    if (!LN || remQueued) return;
+    remQueued = true; clearTimeout(remTimer); remTimer = null;
+    remChain.then(() => { remQueued = false; return remApply(false); });
+  }
   // Siphon going to the background (or swiped away) with a change not handed over yet: hand it over now, so a water
   // change logged just before closing doesn't still ring tonight (and the widget shows it ticked)
   document.addEventListener("visibilitychange", () => {
@@ -1483,6 +1506,7 @@
     if (widgetTimer) { clearTimeout(widgetTimer); widgetTimer = null; Promise.resolve().then(widgetWrite).catch(() => {}); }
     if (remTimer) { clearTimeout(remTimer); remTimer = null; remApply(false); }
   });
+  if (native && P.App && P.App.addListener) P.App.addListener("pause", () => { if (widgetTimer) { clearTimeout(widgetTimer); widgetTimer = null; Promise.resolve().then(widgetWrite).catch(() => {}); } });
   if (LN) {
     remShow();
     $("remtoggle").addEventListener("click", async () => {
@@ -1568,7 +1592,7 @@
       // an older shell without SiphonReminders: its one daily summary (several tanks, no buttons) opens Today when tapped
       try { LN.addListener("localNotificationActionPerformed", (ev) => { const id = +(ev && ev.notification && ev.notification.id); if (id >= 7000 && id < 7014 && APPL) navGo("today"); }); } catch (e) {}
     }
-    setTimeout(() => remApply(false), 2500); // app start: once the card has its data
+    setTimeout(() => remLater(), 2500); // app start: again a moment later (the card has drawn its data by then)
   }
 
   // ---- Send Feedback: an email to the developer with the build and phone filled in (hidden until an address is set) ----
@@ -3335,5 +3359,5 @@
       });
     } catch (e) { /* a screen that can't come back starts fresh */ }
   }
-  store.load().finally(() => { probStart().catch(() => {}); }).then(async () => { await loadOwner(); render(); navBuild(); setTimeout(keepRestore, 0); show("card"); setTimeout(maybeTips, 600); setTimeout(() => { try { widgetTake(); } catch (e) {} }, 300); started = window.HAAuth && !IOS ? haStart() : IOS ? phoneStart() : null; autoBackup().catch(() => {}); showAuto().catch(() => {}); fbStart().catch(() => {}); setTimeout(auGo, 0); return started; }).catch((e) => { $("dataview").classList.remove("hidden"); say(`⚠️ Couldn't open the phone data: ${e.message || e}. Close the app and open it again.`, "bad"); });
+  store.load().finally(() => { probStart().catch(() => {}); }).then(async () => { await loadOwner(); render(); navBuild(); setTimeout(keepRestore, 0); show("card"); remData = true; try { remLater(); } catch (e) {} setTimeout(maybeTips, 600); setTimeout(() => { try { widgetTake(); } catch (e) {} }, 300); started = window.HAAuth && !IOS ? haStart() : IOS ? phoneStart() : null; autoBackup().catch(() => {}); showAuto().catch(() => {}); fbStart().catch(() => {}); setTimeout(auGo, 0); return started; }).catch((e) => { $("dataview").classList.remove("hidden"); say(`⚠️ Couldn't open the phone data: ${e.message || e}. Close the app and open it again.`, "bad"); });
 })();
