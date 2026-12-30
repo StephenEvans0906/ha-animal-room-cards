@@ -313,14 +313,17 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
   // (.k-pcard). The words come from the card's own tile, so they say what the tile said.
   function kBin(card, b, ws, we) {
     let t = ""; try { t = card._tileHtml(b, ws, we); } catch (e) { t = ""; }
-    const pick = (cls) => { const m = new RegExp(`<div class="${cls}">([\\s\\S]*?)</div>`).exec(t); return m ? m[1].replace(/<[^>]*>/g, "").trim() : ""; };
+    // (the tile's words are HTML: tags out, then its entities back to characters, so a care line with "nosed" in quotes
+    // reads "nosed", not &quot;nosed&quot; or quotnosedquot; the row escapes them once more itself)
+    const txt = (h) => h.replace(/<[^>]*>/g, "").replace(/&(?:#(\d+)|#x([\da-f]+)|(amp|lt|gt|quot|apos|nbsp));/gi, (m, d, x, n) => d ? String.fromCodePoint(+d) : x ? String.fromCodePoint(parseInt(x, 16)) : { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " " }[n.toLowerCase()]).trim();
+    const pick = (cls) => { const m = new RegExp(`<div class="${cls}">([\\s\\S]*?)</div>`).exec(t); return m ? txt(m[1]) : ""; };
     const emo = pick("temoji") || "🪲", stat = pick("tstat").replace(/^\P{L}+/u, ""), Bt = B(), cn = Bt ? Bt.countOf(b) : { n: null };
     const due = card._mistDue ? card._mistDue(b) : b.status !== "completed", key = card._binKey ? card._binKey(b) : "";
-    const flags = [...t.matchAll(/<div class="tsub">([\s\S]*?)<\/div>/g)].map((m) => m[1].replace(/<[^>]*>/g, "").trim()).filter(Boolean).pop() || "";
+    const flags = [...t.matchAll(/<div class="tsub">([\s\S]*?)<\/div>/g)].map((m) => txt(m[1])).filter(Boolean).pop() || "";
     // (R11: every flag the tile shows, as words: a problem ("⚠️ Grain Mites") and mancae ("👶 Dec 20") too; the count is in
     // the title. A care job due today says "Due Today", as the colony page does)
     const keep = flags.split(" · ").map((f) => f.trim()).filter((f) => f && !/^About [\d,]+$/.test(f)).map((f) => {
-      const w = f.replace(/^👶\s*/u, "Mancae ").replace(/^(🍤|🦴|🍂)\s*(.*) Due$/u, "$2 Due Today").replace(/[^\p{L}\p{N}:~ ,.()+'/-]/gu, "").trim();
+      const w = f.replace(/^👶\s*/u, "Mancae ").replace(/^(🍤|🦴|🍂)\s*(.*) Due$/u, "$2 Due Today").replace(/[^\p{L}\p{N}:~ ,.()+'/"“”‘’&!?%°–—-]/gu, "").trim();
       return { w, prob: /^⚠️/u.test(f) && !/^⚠️ Can't/u.test(f), late: /Overdue/.test(f), soon: /^(🍤|🦴|🍂)\s*.* Due$/u.test(f) };
     }).filter((f) => f.w);
     // the dot: red for a problem or anything overdue, amber for what's due today, green otherwise

@@ -10,6 +10,8 @@
 //   - Siphon's palette and the kit's styles (APPKIT.mount), and placement in Home Assistant's view: every full-screen
 //     page, sheet, menu, + Log and the tab bar stay inside the card's own column (left of a panel view's edge, right of
 //     the sidebar) and start below Home Assistant's top bar (--alk-t / --alk-l / --alk-r, measured here).
+//   - the card's Ask box (script.fish_assistant) on Tanks under the stat strip (and on More), a toast for every answer, and
+//     room under the tab bar and + Log for the phone's system bar, also where Home Assistant's phone app reports no inset.
 // Saves are the card's own: its forms, its scripts (on the dashboard the card runs FishLogic and writes Home Assistant's
 // todo lists, as it always has), its toasts (Home Assistant shows them).
 (function () {
@@ -25,12 +27,16 @@
 
   // ---------- styles (in the card's shadow root, after applayout.js's) ----------
   const CSS = `
-:host { display: block; --it: 0px; --il: 0px; --ir: 0px; --ib: env(safe-area-inset-bottom, 0px); --navh: ${NAVH}px; --navw: var(--alk-l, 0px);
+:host { display: block; --it: 0px; --il: 0px; --ir: 0px; --ib: max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px)); --navh: ${NAVH}px; --navw: var(--alk-l, 0px);
   --k-bg: #0a181e; --k-surface: #10232a; --k-surface-2: #163038; --k-surface-3: #1d3b45; --k-line: rgba(147,174,181,.16); --k-ink: #e8eef0; --k-muted: #a3bbc1; --k-accent: #5fe0d0; --k-on-accent: #03272b; --k-accent-soft: rgba(95,224,208,.16); --k-title: var(--k-accent); --k-warn: #f2b14c; --k-late: #ff8a7a; --k-ok: #5fd39b;
   --k-font-display: Roboto, system-ui, -apple-system, "Segoe UI", sans-serif; --k-display-weight: 600; --k-it: 0px; --k-ib: var(--ib); --k-navh: ${NAVH}px; --k-navbar: calc(var(--navh) + var(--ib));
   --k-sp1: 4px; --k-sp2: 8px; --k-sp3: 12px; --k-sp4: 16px; --k-sp5: 24px; --k-sp6: 32px; --k-r1: 12px; --k-r2: 16px; --k-r3: 24px; --k-r4: 28px;
   --k-fs-s: 12px; --k-fs-c: 13px; --k-fs-l: 14px; --k-fs-b: 16px; --k-fs-h: 18px; --k-fs-t: 22px; --k-fs-d: 30px; --k-tap: 48px; --k-barh: 64px; --k-fabh: 56px;
   --k-font-body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: #0a181e; }
+/* the phone's system bar (Android's 3-button bar, the iPhone's home bar): the tab bar and + Log stay above it. Home
+   Assistant's phone app can report 0 for the inset (its page draws under the bar anyway), so a touch screen keeps at
+   least 48px clear */
+@media (pointer: coarse) { :host { --ib: max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px), 48px); } }
 /* the page's own header stays under Home Assistant's top bar while the page scrolls */
 ha-card.app > .appbar { top: var(--alk-t, 0px); }
 ha-card.app { min-height: calc(100vh - var(--alk-t, 0px)); }
@@ -74,6 +80,11 @@ ha-card.app { min-height: calc(100vh - var(--alk-t, 0px)); }
 #alkmore .al-ask { padding: 12px 14px; background: var(--k-surface); border-radius: 16px; }
 #alkmore .al-ask .ask { margin: 0; }
 #alkmore .alknote { margin: 16px 4px 0; font-size: 13px; color: var(--k-muted); }
+/* the Ask box on Tanks, under the stat strip (the dashboard's: the Siphon app has none) */
+#alkask { padding: 0 16px; }
+#alkask .al-ask { padding: 12px 14px; background: var(--k-surface); border-radius: 16px; }
+#alkask .al-ask .ask { margin: 0; }
+#alkask .answer { margin-top: 8px; overflow-wrap: anywhere; }
 `;
 
   // ---------- where the card sits in Home Assistant's view ----------
@@ -253,6 +264,20 @@ ha-card.app { min-height: calc(100vh - var(--alk-t, 0px)); }
     // photos: Home Assistant's media folder beside this browser's own (apps/shared/photosync.js, docs/launch/roomapps-photosync.md)
     const ph0 = P._P;
     P._P = function () { const base = ph0 ? ph0.call(this) : ARC.photos; return W.PhotoSync && base && this._app() ? W.PhotoSync.forCard(this, "siphon", base) : base; };
+    const ask0 = P._ask;
+    P._ask = async function (svc, ...a) {
+      if (!this._app()) return ask0.call(this, svc, ...a);
+      const box = this.shadowRoot && this.shadowRoot.getElementById("asktext");
+      if (box && !box.value.trim() && !this._state.asking) { this._toast("Type What To Log Or Ask First"); try { box.focus(); } catch (e) { /* no focus */ } return; }
+      const was = this._state.answer;
+      const out = await ask0.call(this, svc, ...a);
+      const x = this._state.answer;
+      if (x && x !== was) {
+        if (/^⚠️ Couldn't reach Gemini/.test(x.reply)) this._toast(`⚠️ Couldn't Reach Gemini: ${String(x.reply).replace(/^⚠️ Couldn't reach Gemini: /, "").replace(/\. Nothing was logged\.$/, "").slice(0, 80)}`);
+        else if (!(x.done || []).length) this._toast((x.failed || []).length ? `⚠️ ${x.failed.length} Not Logged` : "✅ Gemini Answered");
+      }
+      return out;
+    };
     const css0 = P._styleExtra;
     P._styleExtra = function (...a) { return (css0 ? css0.apply(this, a) : "") + (this._app() ? CSS : ""); };
     const r0 = P._render;
@@ -275,6 +300,18 @@ ha-card.app { min-height: calc(100vh - var(--alk-t, 0px)); }
     const A = ARC.APP; if (!A || A._alkGuard) return;
     A._alkGuard = true;
     ["spFindHtml", "spFindBind"].forEach((k) => { const f = A[k]; if (typeof f === "function") A[k] = function (card, ...a) { return card && card._app && card._app() ? f.call(this, card, ...a) : k === "spFindHtml" ? "" : undefined; }; });
+    // Tanks: the card's Ask box (script.fish_assistant) under the stat strip, bound by the card itself (_bindCommon). Not
+    // while More is up: More draws its own (one #asktext in the card at a time)
+    const t0 = A.tanksHtml;
+    if (typeof t0 === "function") A.tanksHtml = function (card, ...a) { const html = t0.call(this, card, ...a); return card && card._app && card._app() && !card._alkMore ? askMain(card, html) : html; };
+  }
+  const askOn = (card) => !(card._config && card._config.ask === false) && typeof card._askHtml === "function";
+  function askMain(card, html) {
+    if (!askOn(card)) return html;
+    const at = html.indexOf('<div class="filters');
+    if (at < 0) return html; // (no tanks yet: the welcome page)
+    const box = `<div id="alkask" class="kmain"><h2 class="k-sect" id="alkg_askm">Ask</h2><div class="al-ask" role="group" aria-labelledby="alkg_askm">${card._askHtml("Log Or Ask Anything…")}</div></div>`;
+    return html.slice(0, at) + box + html.slice(at);
   }
   guardApp();
   if (W.customElements) {

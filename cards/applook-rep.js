@@ -168,10 +168,12 @@
       // (a frame taken off the page lost its document: everything is read again into a new one)
       this.db = null; this.R = null; this.ha = {}; this.missing = new Set();
       const root = card.shadowRoot, cfg = this.cfg;
-      const h = cfg.height ? String(cfg.height) : "calc(100dvh - var(--header-height, 56px) - env(safe-area-inset-top, 0px))";
+      // (the frame ends above the phone's system bar, Android's 3-button bar or the iPhone's home bar, so the app's tab bar
+      // and + Log at the frame's foot are never under it: --cb-ib, below; a frame's own inset is always 0)
+      const h = cfg.height ? String(cfg.height) : "calc(100dvh - var(--header-height, 56px) - env(safe-area-inset-top, 0px) - var(--cb-ib))";
       // the frame is the card's own child, shown through a slot: an iframe inside a shadow root gets no window in some
       // browsers' test doubles (jsdom), and a slotted one draws in the same place
-      root.innerHTML = `<style>:host{display:block;background:#06140a;border-radius:var(--ha-card-border-radius,12px);overflow:hidden}::slotted(iframe){display:block;width:100%;height:${esc(h).replace(/;/g, "")};min-height:480px;border:0;background:#06140a;color-scheme:dark}.cberr{padding:24px;color:#f6eadb;font:16px system-ui,sans-serif}</style><slot></slot>`;
+      root.innerHTML = `<style>${IB_CSS}:host{display:block;background:#06140a;border-radius:var(--ha-card-border-radius,12px);overflow:hidden}::slotted(iframe){display:block;width:100%;height:${esc(h).replace(/;/g, "")};min-height:480px;border:0;background:#06140a;color-scheme:dark}.cberr{padding:24px;color:#f6eadb;font:16px system-ui,sans-serif}</style><slot></slot>`;
       if (this.frame) this.frame.remove();
       const f = (this.frame = document.createElement("iframe"));
       f.title = "Corkbark"; f.setAttribute("data-corkbark", "");
@@ -215,6 +217,7 @@
       // (a frame taken off the page while it started: the one put in its place is the app now)
       if (!this.frame || this.frame.contentWindow !== w) return;
       this.R = w.__reptile;
+      try { if (this.prune) this.prune(); } catch (e) { /* the next draw */ }
       if (this.keep && this.R && this.R.ui) { Object.assign(this.R.ui, this.keep); this.keep = null; this.R.render(); }
       this.applyLink();
       if (this.pullDue) this.pull();
@@ -422,10 +425,16 @@
         d.querySelectorAll('[data-act="remon"]').forEach((el) => { const c = el.closest(".card"); if (c) c.remove(); });
         // a group of More rows left empty
         d.querySelectorAll(".mlist").forEach((g) => { if (!g.children.length) { const h = g.previousElementSibling; if (h && /\bsect\b/.test(h.className)) h.remove(); g.remove(); } });
-        // the Ask box (script.reptile_assistant) on More, above its foot line, as the card has it
+        // the Ask box (script.reptile_assistant): on Animals under the stat strip, and on More above its foot line, as the
+        // card has it (one box, moved to the tab on screen, so what's typed and the answer stay)
         const u = this.R && this.R.ui, main = d.querySelector("#app main");
-        if (u && u.tab === "more" && !u.more && !u.animal && !u.clutch && main && this.askOn()) { const el = this.askBox(w, d); if (!main.contains(el)) main.insertBefore(el, main.querySelector(".foot")); }
+        if (u && !u.more && !u.animal && !u.clutch && main && this.askOn()) {
+          const stats = u.tab === "animals" ? main.querySelector(":scope > .k-stats") : null;
+          if (u.tab === "more") { const el = this.askBox(w, d); if (!main.contains(el)) main.insertBefore(el, main.querySelector(".foot")); }
+          else if (stats) { const el = this.askBox(w, d); if (stats.nextElementSibling !== el) stats.after(el); }
+        }
       };
+      this.prune = prune; // (once more when the app is up: its first screen is drawn before this.R is set)
       if (w.MutationObserver) new w.MutationObserver(prune).observe(d.body, { childList: true, subtree: true });
       // photo buttons: without Home Assistant's photos (no photo code, or ha_photos: false) photos are kept by the phone
       // app, so a tap says so
@@ -442,10 +451,14 @@
   // Send Feedback, What's New, sample animals, the build line (and the Photos tab without the photo code), a caption's editor
   const HIDE0 = ['[data-act="more:backup"]', '[data-act="more:pro"]', '[data-act="more:feedback"]', '[data-act="more:sync"]', '[data-act="whatsnew"]', '[data-act="studio"]', '[data-act="samples"]', '[data-act="buildline"]', '[data-act="protest"]'];
   const HIDE = HIDE0.concat('[data-act="atab"][data-t="photos"]'), HIDE_PH = HIDE0.concat('[data-act="phcap"]');
+  // the phone's system bar under the card: the inset Home Assistant's page has, and on a touch screen at least 48px (Home
+  // Assistant's phone app can report 0 while its page draws under the bar)
+  const IB_CSS = ":host{--cb-ib:max(env(safe-area-inset-bottom,0px),var(--safe-area-inset-bottom,0px))}@media (pointer:coarse){:host{--cb-ib:max(env(safe-area-inset-bottom,0px),var(--safe-area-inset-bottom,0px),48px)}}";
   // the frame is the screen: no outer page scroll, the tab bar at the frame's foot
   const DASH_CSS = "html,body{min-height:100%}body.dash{overscroll-behavior:contain}"
     // the Ask box on More
     + "#cbask textarea{display:block;width:100%;box-sizing:border-box;min-height:64px;padding:10px 12px;border-radius:12px;border:1px solid #2a5838;background:#060e08;color:var(--ink);font:inherit;resize:vertical}"
+    + "main>.k-stats+#cbask>.sect{margin-top:4px}main>.k-stats+#cbask{margin-bottom:12px}"
     + ".cbask_acts{display:flex;justify-content:flex-end;margin-top:8px}.cbans{margin-top:10px;overflow-wrap:anywhere}.cbans>div{margin-top:6px}.cbans_h{display:flex;align-items:center;justify-content:space-between;gap:8px}.cbans_h .btn{min-width:48px;min-height:48px;padding:0}";
 
   CB.host = (card) => card.__corkbark || (card.__corkbark = new Host(card));

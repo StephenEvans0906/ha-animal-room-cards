@@ -12,6 +12,8 @@
 //     folder (applook/), the top bar under Home Assistant's own header and the tab bar at the bottom of the card, both
 //     sticky (not fixed), so they sit beside Home Assistant's sidebar on a computer
 //   - Bin Labels download their PDF (the app shares it through the phone)
+//   - the card's Ask box on Colonies too, under the stat strip, with a toast for every answer; and room under the tab bar and
+//     + Log for the phone's system bar (Android's 3-button bar), also where Home Assistant's phone app reports no inset
 // A card without layout: "app", or this file not loaded, draws exactly as before. The Leaflitter app never loads this file.
 (function () {
   const W = typeof window !== "undefined" ? window : globalThis;
@@ -58,9 +60,14 @@
 :host { --k-bg: #140b06; --k-surface: #2e1f14; --k-surface-2: #3a2818; --k-surface-3: #46311f; --k-line: #4a3423; --k-ink: #e9e2cf; --k-muted: #b8a98c; --k-accent: #b9eaa0; --k-on-accent: #13240c; --k-accent-soft: rgba(185,234,160,.16); --k-title: var(--k-accent); --k-warn: #e3a857; --k-late: #e8735a; --k-ok: #b9eaa0; --k-font-display: "Cormorant Garamond", Georgia, serif; --k-display-weight: 700;
   --bg: #140b06; --card: #2e1f14; --line: #4a3423; --ink: #e9e2cf; --soft: #b8ac98; --gold: #b9eaa0; --leaf: #b9eaa0; --parch: #efe6d0;
   --al-top: calc(var(--header-height, 0px) + var(--safe-area-inset-top, 0px));
+  --ib: max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px)); --k-ib: var(--ib); --k-navbar: calc(var(--k-navh, 64px) + var(--ib));
   display: block; position: relative; color-scheme: dark; background: #140b06; color: var(--k-ink); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+/* the phone's system bar (Android's 3-button bar, the iPhone's home bar): the tab bar and + Log stay above it (--ib pads
+   the bar and lifts + Log). Home Assistant's phone app can report 0 for the inset while its page draws under the bar, so
+   a touch screen keeps at least 48px clear */
+@media (pointer: coarse) { :host { --ib: max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px), 48px); } }
 /* the page under Home Assistant's header (not under the status bar: the phone app's insets are 0 here) */
-:host .iso-app { padding-top: 0; padding-bottom: 96px; min-height: calc(100vh - var(--al-top)); min-height: calc(100dvh - var(--al-top)); }
+:host .iso-app { padding-top: 0; padding-bottom: calc(96px + var(--ib)); min-height: calc(100vh - var(--al-top)); min-height: calc(100dvh - var(--al-top)); }
 /* the top bar: sticky under Home Assistant's header, the width of the card (fixed would run under the sidebar) */
 :host .iso-bar, :host .iso-bar.k-bar { position: sticky; top: var(--al-top); left: auto; right: auto; margin: 0 -16px; z-index: 20; }
 /* the tab bar: the bottom of the card, kept at the bottom of the screen while the page scrolls */
@@ -72,7 +79,13 @@
 :host .al-ask { padding: 12px 14px; }
 :host .al-ask .ask { margin: 0; }
 :host .al-note { color: var(--k-muted); font-size: 13px; margin: 8px 2px 0; }
+/* the Ask box on Colonies, under the stat strip (the dashboard's: the Leaflitter app has none) */
+:host .al-askm { margin: 0 0 12px; }
+:host .al-askm .answer { margin-top: 8px; overflow-wrap: anywhere; }
 `;
+
+  const askOn = (card) => !(card._config && card._config.ask === false) && typeof card._askHtml === "function";
+  const askMain = (card) => `<h2 class="k-sect" id="al_askm">Ask</h2><div class="iso-card al-ask al-askm" role="group" aria-labelledby="al_askm">${card._askHtml("Log Or Ask Anything…")}</div>`;
 
   // ---------- More, on the dashboard: what the app's More has that works with Home Assistant data ----------
   function moreHtml(card, c) {
@@ -81,11 +94,10 @@
     const grp = (title, rows) => `${title ? `<h2 class="k-sect">${esc(title)}</h2>` : ""}<div class="k-group iso-mgrp">${rows}</div>`;
     const sup = card._supplyState ? card._supplyState() : { n: 0 };
     const G = ARC.ISOGUIDE, live = (c && c.live) || [];
-    const askOn = !(card._config && card._config.ask === false) && typeof card._askHtml === "function";
     return `<h2 class="k-sect">Supplies</h2><div class="iso-card iso-sup">${sup.n ? card._suppliesHtml() : `<div class="muted">Keep leaf litter, substrate, moss, calcium and food here, with a low mark.</div><div class="iso-btns"><button class="k-btn sec iso-btn" id="supadd">➕ Add Supply</button></div>`}</div>
       ${grp("Your Room", `${G ? row('id="guideopen"', "📖", "Species Guide", G.count && G.count() ? `Care for ${G.count()} species and morphs` : "Care for popular species and morphs") : ""}${ARC.ISOBREED ? row('data-isotool="tools"', "🧰", "Colony Tools", "Add several bins, split, cull or sell out, and the Sales Log") : ""}${ARC.ISOLABEL && live.length ? row('id="allabels"', "🏷️", "Bin Labels", `A printable label for each of your ${live.length === 1 ? "colony" : `${live.length} colonies`}`) : ""}`)}
       ${grp("Your Data", row('id="exportopen"', "⬇️", "Export", "CSV of colonies, log and money, or a full backup"))}
-      ${askOn ? `<h2 class="k-sect">Ask</h2><div class="iso-card al-ask">${card._askHtml("Log Or Ask Anything…")}<div class="al-note">Log in your own words, ask a question, or change this page's settings.</div></div>` : ""}
+      ${askOn(card) ? `<h2 class="k-sect">Ask</h2><div class="iso-card al-ask">${card._askHtml("Log Or Ask Anything…")}<div class="al-note">Log in your own words, ask a question, or change this page's settings.</div></div>` : ""}
       <div class="al-note" style="text-align:center;margin:18px 0 4px">Saved In Home Assistant</div>`;
   }
 
@@ -108,6 +120,10 @@
     root.querySelectorAll(".k-empty p, .iso-empty p").forEach((p) => { p.textContent = p.textContent.replace(/kept on this phone/, "kept in Home Assistant"); });
     const wrap = tabOf(card) === "more" ? root.querySelector('.iso-app[data-page="more"] > .iso-wrap') : null;
     if (wrap) wrap.innerHTML = moreHtml(card, c);
+    // Colonies: the card's Ask box (script.isopod_assistant) under the stat strip, bound by the card (_bindCommon), as on
+    // the classic page (More has it too; one tab shows at a time)
+    const stats = tabOf(card) === "colonies" && askOn(card) ? root.querySelector('.iso-app[data-page="colonies"] > .iso-wrap > .k-stats') : null;
+    if (stats) { const t2 = W.document.createElement("template"); t2.innerHTML = askMain(card); stats.after(t2.content); }
     return `<style>${CSS}</style>${t.innerHTML}`;
   };
 
@@ -173,6 +189,21 @@
   const hookPhotos = (C) => {
     const Pr = C && C.prototype; if (!Pr || Pr.__alPhotos) return;
     Pr.__alPhotos = true;
+    // the Ask box: a toast for every outcome (the card's own toasts only what was logged; the answer shows in the box)
+    const ask0 = Pr._ask;
+    if (ask0) Pr._ask = async function (svc, ...a) {
+      if (!dash(this)) return ask0.call(this, svc, ...a);
+      const box = this.shadowRoot && this.shadowRoot.getElementById("asktext");
+      if (box && !box.value.trim() && !this._state.asking) { this._toast("Type What To Log Or Ask First"); try { box.focus(); } catch (e) { /* no focus */ } return; }
+      const was = this._state.answer;
+      const out = await ask0.call(this, svc, ...a);
+      const x = this._state.answer;
+      if (x && x !== was) {
+        if (/^⚠️ Couldn't reach Gemini/.test(x.reply)) this._toast(`⚠️ Couldn't Reach Gemini: ${String(x.reply).replace(/^⚠️ Couldn't reach Gemini: /, "").replace(/\. Nothing was logged\.$/, "").slice(0, 80)}`);
+        else if (!(x.done || []).length) this._toast((x.failed || []).length ? `⚠️ ${x.failed.length} Not Logged` : "✅ Gemini Answered");
+      }
+      return out;
+    };
     const ph0 = Pr._P;
     Pr._P = function () { const base = ph0 ? ph0.call(this) : ARC.photos; return W.PhotoSync && base && dash(this) ? W.PhotoSync.forCard(this, "leaflitter", base) : base; };
   };
