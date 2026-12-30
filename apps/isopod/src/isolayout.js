@@ -753,7 +753,8 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
       const h = m.querySelector(":scope > .mhead"); if (!h) return;
       h.classList.add("k-sheet-head");
       const t = h.querySelector(".mtitle"); if (t) t.classList.add("k-sheet-title");
-      const x = h.querySelector(".x"); if (x && !x.classList.contains("k-x")) { x.classList.add("k-x"); x.innerHTML = Kt.icon("close"); }
+      // (the sheet's own ✕: Money's head also has the ⚙ Money Settings button, class "x mgear", which became a second ✕)
+      const x = h.querySelector("#close") || h.querySelector(".x:not(.mgear)"); if (x && !x.classList.contains("k-x")) { x.classList.add("k-x"); x.innerHTML = Kt.icon("close"); }
       const save = m.querySelector("#edsave, #addgo, #bsave, #ssave, #jbsave");
       let foot = save && save.parentElement !== m ? save.parentElement : null;
       if (save && !foot) { foot = document.createElement("div"); foot.className = "row2"; save.before(foot); foot.appendChild(save); }
