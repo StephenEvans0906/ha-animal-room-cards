@@ -1,86 +1,103 @@
 {
- "_note": "Coverage for Leaflitter's next Google Play update (scripts/notes-check.js), started 2026-12-30: every user-facing commit since 1.0 (f87bdf5). TODO until its notes exist: write them in apps/isopod/store/ (a whats-new file for the Play update), add that file under notes (file + the \"## \" section holding the fenced What's New block), then give each commit the notes line that covers it or \"skip: <reason>\". Add new commits here as they land (docs/launch/RELEASES.md).",
+ "_note": "Coverage for Leaflitter's next Google Play update (scripts/notes-check.js), started 2026-12-30: every user-facing commit since 1.0 (f87bdf5). Notes: apps/isopod/store/update1-whats-new.md. Add new commits here as they land (docs/launch/RELEASES.md).",
  "app": "leaflitter",
  "store": "play",
  "version": "next",
  "since": "f87bdf5",
- "notes": [],
+ "notes": [
+  {
+   "file": "apps/isopod/store/update1-whats-new.md",
+   "section": "Google Play: What's New (Paste Into Play Console)"
+  }
+ ],
  "commits": {
   "7adfe474": {
    "subject": "Play answers: AI-made images, Yes for icon and feature graphic, No for screenshots",
-   "covers": "TODO"
+   "covers": "skip: Play Console answers, store paperwork only"
   },
   "e342d98a": {
    "subject": "Dashboards in the apps' look: dist/app-look.js add-on (Fish Room as Siphon, Reptile Room as Corkbark, Isopod Grove as Leaflitter)",
-   "covers": "TODO"
+   "covers": "skip: dashboard only (the room cards' app look); the apps don't change"
   },
   "73c6e879": {
    "subject": "Siphon and Leaflitter: tapping the stat strip opens Today (as Corkbark's does), in the apps and on the dashboard",
-   "covers": "TODO"
+   "covers": "Tap Due or Problems to open Today"
   },
   "2506ab50": {
    "subject": "Photo sync: phone apps and dashboard App tabs share photos through Home Assistant's media folder",
-   "covers": "TODO"
+   "covers": "skip: photo sync with the dashboard is only in test builds linked to a dashboard; store builds leave it out"
   },
   "bd789166": {
    "subject": "Declutter the three apps: no + Log on Today, quick actions as a grid, short overdue, each fact once",
-   "covers": "TODO"
+   "covers": "Calmer screens"
   },
   "e7e752a8": {
    "subject": "Money tiles: whole dollars and smaller type for long amounts so In / Spent / Net are never cut off; a free purchase reads Free, not −$0; test4950 measures it in a real browser at 320-412 wide",
-   "covers": "TODO"
+   "covers": "no cut-off text"
   },
   "1e4347a6": {
    "subject": "Reminders: buttons that log, and a tap opens the right item",
-   "covers": "TODO"
+   "covers": "Answer reminders: Misted + Fed or Done"
   },
   "1060ea59": {
    "subject": "Add A Job: custom repeating or one-time jobs in Siphon, Corkbark and Leaflitter",
-   "covers": "TODO"
+   "covers": "Add A Job: your own jobs for any colony"
   },
   "f048a13e": {
    "subject": "Tappable status tiles, a floating + Log, quick actions folded into pop-up menus, short no-photo cards",
-   "covers": "TODO"
+   "covers": "Tap a status tile to log it"
   },
   "b3614696": {
    "subject": "Corkbark and Leaflitter: Add Your Own Species and Suggest It To Us",
-   "covers": "TODO"
+   "covers": "Add Your Own Species"
   },
   "0fd2a763": {
    "subject": "Reminders: one per animal / colony, stacked under one heading",
-   "covers": "TODO"
+   "covers": "One reminder per colony, stacked"
   },
   "3a93b464": {
    "subject": "Cut-off text: names and labels wrap whole words, numbers shrink to fit, on every screen of the three apps and dashboards; species chip is one pill, \"ⓘ Care\" when it repeats the name; test5000-test5009 sweep every screen at 320-800 px and 200% text",
-   "covers": "TODO"
+   "covers": "no cut-off text"
   },
   "50436cd0": {
    "subject": "Care based on close relatives: est entries say so on their care card in all three apps",
-   "covers": "TODO"
+   "covers": "Care from close relatives is clearly marked"
   },
   "54bfe04b": {
    "subject": "Kit fit-to-size: a title or stat that fits is never shrunk (a block's scrollWidth is never under its width, so every one lost a step; labels are measured against their tile); Money's table rule no longer catches Siphon's More rows; tests follow the deliberate cut-off rules (3606 fitk sizes, 1183 / 1751 Leaflitter big-text rules, onb-boot Title Case reads a sentence-ending word without its period)",
-   "covers": "TODO"
+   "covers": "no cut-off text"
   },
   "a4c6567a": {
    "subject": "Fixes after the Dec 29 merge: fits never cost a layout per part, menus keep their ids, the tour steps aside for its menu",
-   "covers": "TODO"
+   "covers": "Many fixes"
   },
   "0fbc5c5a": {
    "subject": "Corkbark guide 333 → 1466 and Leaflitter 171 → 208 (care from close relatives is labeled; 73 upgraded from species care pages so far); counts in store and site text",
-   "covers": "TODO"
+   "covers": "Species guide: 201 species and morphs"
   },
   "c494c152": {
    "subject": "Fix the 11 failing tests after the Dec 29 guide merge",
-   "covers": "TODO"
+   "covers": "Many fixes"
   },
   "e9c65b6c": {
    "subject": "App look on the dashboard: Ask box on the main tab, tab bar above the phone's system bar, quotes in colony lines",
-   "covers": "TODO"
+   "covers": "Many fixes"
   },
   "a628d89a": {
    "subject": "CI fixes: tankmate cache fits in memory; wide fonts at 2x text",
-   "covers": "TODO"
+   "covers": "no cut-off text"
+  },
+  "70266d7e": {
+   "subject": "Leaflitter store screenshots v2: real isopod photos",
+   "covers": "skip: store screenshots, not in the app"
+  },
+  "32d8e3c9": {
+   "subject": "Leaflitter store screenshots v2: Siphon's approved look in Leaflitter's colors",
+   "covers": "skip: store screenshots, not in the app"
+  },
+  "3cc950e0": {
+   "subject": "Corkbark and Leaflitter What's New for iPhone 1.0.1 and the next Play build: in-app cards and Leaflitter's Play text",
+   "covers": "skip: the What's New text itself (the in-app card says the same as these notes)"
   }
  }
 }
