@@ -23,14 +23,15 @@ async function boot(files = {}, { tipsSeen = true, pro = false } = {}) {
   const send = (service, data) => card()._hass.connection.sendMessagePromise({ type: "call_service", domain: "script", service, service_data: data }).then((r) => r.response);
   return { w, files, $: (id) => w.document.getElementById(id), card, root, R: (id) => root().getElementById(id), list, recs, send, toast: () => w.document.getElementById("toasttext").textContent, render: async () => { card()._render(); await tick(); } };
 }
-// every button, label, heading, option and aria-label word that starts lowercase (units and user data allowed)
+// every button, label, heading, option and aria-label word that starts lowercase (units and user data allowed; a word that
+// ends a sentence counts without its period: a tile's name reads "Last Test: 2d Ago, Nitrate 25 ppm. Log Water Test")
 function titleCaseBad(root, allow = []) {
   const ok = new Set(["gal", "mL", "pH", "ppm", "L", "dKH", "SG", "in", "cm", "a", "an", "and", "or", "of", "to", "the", "for", "on", "in", "at", "with", "vs", "from", "by", ...allow]);
   const out = [];
   const els = root.querySelectorAll("button, label, [role=heading], option, .onbchip b, .onbq, .mtitle, .coachtitle");
   for (const el of els) {
     const texts = [el.matches("label") ? [...el.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join(" ") : el.matches("button") ? (el.querySelector("b") ? el.querySelector("b").textContent : el.textContent) : el.textContent, el.getAttribute("aria-label") || ""];
-    for (const t of texts) for (const word of String(t).split(/[\s/·(),:]+/)) if (/^\p{Ll}/u.test(word) && !ok.has(word)) out.push(`"${word}" in "${t.trim().slice(0, 60)}"`);
+    for (const t of texts) for (const word of String(t).split(/[\s/·(),:]+/).map((x) => x.replace(/\.$/, ""))) if (/^\p{Ll}/u.test(word) && !ok.has(word)) out.push(`"${word}" in "${t.trim().slice(0, 60)}"`);
   }
   return out;
 }

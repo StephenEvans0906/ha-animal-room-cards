@@ -19,7 +19,7 @@ const { boot, check, done, read } = require("./iso-boot.js");
   check(/#toast button \{ min-height: 48px;/.test(html), "the toast's Undo is 48px");
   check(/:host \.modal \.row2 > button\.primary,[^{]*:host \.mchip,[^{]*:host \.mperbtn \{ min-height: 48px; \}/.test(lay), "popup Cancel / Save, money chips and export links are 48px in the app");
   check(/\.iso-bar \{[^}]*background: #140b06;/.test(lay) && /\.iso-nav \{[^}]*background: #140b06;/.test(lay) && !/backdrop-filter: blur/.test(lay), "the top bar and the tabs are opaque");
-  check(/:host\(\.bigtext\) \.iso-nav button \.tl \{ font-size: min\(\.85em, 2\.3vw\); \}/.test(lay), "large text: whole tab names");
+  check(/:host\(\.bigtext\) \.iso-nav button \.tl \{ font-size: calc\(min\(\.85em, 2\.3vw\) \* var\(--k-navk, 1\)\); \}/.test(lay) /* (the kit's fitNav factor on top since test5000) */, "large text: whole tab names");
   check(/:host \.phsrc \.phsrcsh \{ padding-bottom: calc\(16px \+ max\(var\(--ib, 0px\), var\(--arc-overlay-bottom, 0px\)\)\); \}/.test(lay) && /:host \.gchip, :host \.msubtabs\.mseg > \.mchip \{ min-width: 48px; \}/.test(lay), "the photo source sheet clears the gesture bar and the toast; guide chips 48px wide");
   check(/#toast \{[^}]*z-index: 100000;/.test(html), "the toast shows above the photo source sheet");
   check(/#appsheet \{ position: fixed; top: 0; right: 0; bottom: 0; left: 0;/.test(html), "the app's own sheets' backdrop reaches the bottom (the page showed beside the toast)");
