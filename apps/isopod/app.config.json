@@ -5,7 +5,7 @@
   "testName": "Leaflitter Test",
   "developer": "One More Tank Studio",
   "feedbackEmail": "siphon.app.help@gmail.com",
-  "freeColonies": 3,
+  "freeColonies": 5,
   "proOnSale": true,
   "_proOnSale_note": "true: store builds sell Pro through Google Play Billing (the products below). Test builds never sell it; a closed-test build made with pro_for_all is Pro for every tester.",
   "colors": {

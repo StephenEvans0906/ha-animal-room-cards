@@ -29,7 +29,14 @@
       "status": "Released on the App Store 2026-12-30 (approved ~7:20 AM AZ, released automatically ~7:30 AM AZ)",
       "exclude": [
         "app/android/"
-      ]
+      ],
+      "pending": {
+        "version": "1.0.3",
+        "build": 5035,
+        "commit": "10eecbe9",
+        "date": "2026-12-30",
+        "status": "Submitted to App Review 2026-12-30 ~10:15 AM AZ (siphon-ios-submit, v2 screenshots on); releases automatically after approval. Branch siphon-ios-1.0.3: the 1.0.2 code (7ea6f9c) with only the version raised. Move it up to the fields above once it's live, and bump site/app-versions.json"
+      }
     }
   },
   "corkbark": {

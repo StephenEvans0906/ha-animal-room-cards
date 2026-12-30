@@ -1,0 +1,27 @@
+{
+ "_note": "Coverage for the next Siphon iPhone version after 1.0.3 (scripts/notes-check.js). 1.0.3 (build 5035, 10eecbe9 on branch siphon-ios-1.0.3) is the 1.0.2 code plus the version number, so every app change on main since 7ea6f9c is new here. Started 2026-12-30 as TODO; write each line when the notes are written. main must raise MARKETING_VERSION past 1.0.3 (project.rb, the Xcode project, test3603, test835) before its next iPhone build.",
+ "app": "siphon",
+ "store": "ios",
+ "version": "1.0.4",
+ "since": "10eecbe9",
+ "notes": [
+  {
+   "file": "store/ios/release-1.0.4.md",
+   "section": "What's New (Paste Into App Store Connect)"
+  }
+ ],
+ "commits": {
+  "44fcdf21": {
+   "subject": "iPad words in all three apps; Siphon Tanks in two columns from 480 px",
+   "covers": "TODO"
+  },
+  "66c13083": {
+   "subject": "iPad switch per app (store/ipad.json, all off) applied by every iOS build",
+   "covers": "TODO"
+  },
+  "639f6021": {
+   "subject": "Siphon: closing a page opened from More goes back to More",
+   "covers": "TODO"
+  }
+ }
+}

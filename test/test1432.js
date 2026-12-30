@@ -43,7 +43,7 @@ const log = [
   assert.ok(/Free keeps up to 5 active animals: room for 2 more\. Corkbark Pro removes the limit\./.test(sheet()), sheet());
   const names = () => $$('#sheethost [id^="b_n"]').map((i) => i.value);
   assert.deepStrictEqual(names(), ["Hatchling #1", "Hatchling #3", "Hatchling #4", "Hatchling #5"], "Hatchling #2 is taken (archived): skipped");
-  assert.deepStrictEqual($$('#sheethost [id^="b_m"]').map((i) => i.value), ["Pastel", "Pastel", "Pastel", "Pastel"], "the mother's morph to start from");
+  assert.deepStrictEqual($$('#sheethost [id^="b_m"]').map((i) => i.value), ["", "", "", ""], "Morph starts empty (corkfix: a baby isn't the mother's morph)");
   // ---- Add one, renamed: the sheet stays with the rest, names typed for them kept
   fill("b_n0", "sunny"); fill("b_m0", "pastel het clown"); fill("b_n2", "Biscuit");
   await click('#sheethost [data-act="brmake"][data-i="0"]');

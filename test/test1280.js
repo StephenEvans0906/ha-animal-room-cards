@@ -39,7 +39,7 @@ assert.deepStrictEqual(APPS.leaflitter.price, { month: "$2.99", year: "$19.99", 
 // Leaflitter's own Pro sheet shows prices as fallbacks: the site agrees with it too
 const isoPlans = read("apps/isopod/src/isoapp.js");
 for (const [k, v] of Object.entries(APPS.leaflitter.price)) assert.ok(isoPlans.includes(`"${v} `), `Leaflitter's Pro sheet has ${k} ${v}`);
-assert.strictEqual(APPS.corkbark.free, 5); assert.strictEqual(APPS.leaflitter.free, 3);
+assert.strictEqual(APPS.corkbark.free, 5); assert.strictEqual(APPS.leaflitter.free, 5); // (3 → 5, Stephen Dec 30 2026)
 
 const PAGES = (slug) => [`${slug}/index.html`, `${slug}/help/index.html`, `${slug}/press/index.html`];
 const listingText = (file) => { const md = read(file), b = (h) => md.split(`## ${h}`)[1].split("\n---\n")[1].trim(); return { short: b("Short Description"), long: b("Full Description") }; };
