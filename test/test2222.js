@@ -1,5 +1,5 @@
 // Leaflitter Available List (apps/isopod/src/isosell.js, from the Sales Log): every line with a count (numbered bins
-// added up), starters ready from the live counts (each bin keeps 20 or a starter's worth), the starter size and price from
+// added up), starters ready from the live counts (each line keeps 20 or a starter's worth across its bins, test5972), the starter size and price from
 // the line's last sale the first time and from the bins' `sell` after that; Copy As Text and the Square image are both free
 // (free: a toast and the Pro sheet), drawn with Share Colony's display list; quarantined bins start off; nothing about
 // buyers is on it. Prices typed are kept on the bins and round-trip a backup.
@@ -13,15 +13,15 @@ const { boot, tick, check, done } = require("./iso-boot");
   const c = { parsed: C._model().parsed };
   const L = SELL.lines(C, c), by = (n) => L.find((x) => x.line === n);
   check(L.length === 3 && !by("Orange Cream"), `lines with a count only (${L.map((x) => x.line).join(", ")})`);
-  // Rubber Ducky: 50 + 45 left; 10 ct and no price: a buyer's price never goes on the public list (Duet D7 #3); keeps 20 each → 3 + 2 = 5 ready
-  check(by("Rubber Ducky").n === 95 && by("Rubber Ducky").size === 10 && by("Rubber Ducky").price == null && by("Rubber Ducky").ready === 5, `Rubber Ducky: ${JSON.stringify({ n: by("Rubber Ducky").n, size: by("Rubber Ducky").size, price: by("Rubber Ducky").price, ready: by("Rubber Ducky").ready })}`);
+  // Rubber Ducky: 50 + 45 left; 10 ct and no price: a buyer's price never goes on the public list (Duet D7 #3); the line keeps 20 → (95 − 20) / 10 = 7 ready
+  check(by("Rubber Ducky").n === 95 && by("Rubber Ducky").size === 10 && by("Rubber Ducky").price == null && by("Rubber Ducky").ready === 7, `Rubber Ducky: ${JSON.stringify({ n: by("Rubber Ducky").n, size: by("Rubber Ducky").size, price: by("Rubber Ducky").price, ready: by("Rubber Ducky").ready })}`);
   check(by("Dairy Cow").size === 10 && by("Dairy Cow").price == null && by("Dairy Cow").ready === 1, "Dairy Cow: default 10 ct, no price yet, 1 ready");
   check(by("Zebra").ready === 0, "Zebra (12) has none ready: it keeps its breeding group");
   // the sheet
   await a.click('[data-isotool="tools"]'); await a.click('#isotoolov [data-isotool="sales"]'); await a.click("#isoavailopen");
   check(s.isoTool === "avail" && /Available List/.test(a.$("#isoavailt").textContent), "📣 Available List opens from the Sales Log");
   const pre = () => a.$("#isoavtext").textContent;
-  check(/Available Now · Dec 24/.test(pre()) && /Rubber Ducky · 10 ct · Ask · 5 Ready/.test(pre()) && /Dairy Cow · 10 ct · Ask · 1 Ready/.test(pre()) && !/Zebra/.test(pre()), `text preview:\n${pre()}`);
+  check(/Available Now · Dec 24/.test(pre()) && /Rubber Ducky · 10 ct · Ask · 7 Ready/.test(pre()) && /Dairy Cow · 10 ct · Ask · 1 Ready/.test(pre()) && !/Zebra/.test(pre()), `text preview:\n${pre()}`);
   check(!/Sam/.test(pre()), "no buyer on the list");
   const zi = L.findIndex((x) => x.line === "Zebra"), di = L.findIndex((x) => x.line === "Dairy Cow");
   check(!a.$(`[data-avon="${zi}"]`).checked, "a line with none ready starts off");

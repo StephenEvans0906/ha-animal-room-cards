@@ -1,6 +1,6 @@
 // R6 findings 5, 29 and 35 (Leaflitter Available List): Copy with nothing typed writes nothing and never puts one bin's
 // price on another (Zebra #2 keeps $30); a typed price is kept on that line's bins only, with each bin's own size; a Ready
-// over what the bins can spare is refused (the text goes to buyers); a Starter Size of 0 and one too big are refused with
+// over what the bins hold is refused (the text goes to buyers; a typed Ready may dig into the breeding group, test5972); a Starter Size of 0 and one too big are refused with
 // the same words. From Duet's r6L-junk.js section 4 and d9L-more.js.
 const { app, tick, check, done, filesOf, snap, diff } = require("./r6leaf.js");
 const AV = { tanks: [
@@ -25,7 +25,7 @@ const AV = { tanks: [
   // a Ready over what the bins can spare
   await openAv(); s0 = snap(a); copied = [];
   a.type(`[data-avready="${idx("Dairy Cow")}"]`, "500"); await tick(60); t = await copy();
-  check(/⚠️ Dairy Cow: Ready Can Be At Most 8/.test(t) && !copied.length && !diff(s0, snap(a)).length, `Ready 500 for a colony that can spare 8 is refused: ${t}`);
+  check(/⚠️ Dairy Cow: Ready Can Be At Most 10: The Bins Hold About 100/.test(t) && !copied.length && !diff(s0, snap(a)).length, `Ready 500 for a colony of 100 is refused: ${t}`);
   await openAv(); a.type(`[data-avready="${idx("Dairy Cow")}"]`, "8"); await tick(60); t = await copy();
   check(/✅ Copied/.test(t) && /Dairy Cow · 10 ct · Ask · 8 Ready/.test(copied.slice(-1)[0] || ""), `Ready 8 is fine: ${t}`);
   // Starter Size: one range in both refusals

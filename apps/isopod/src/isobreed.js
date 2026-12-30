@@ -317,7 +317,10 @@
     const sales = rows.filter((p) => p.event === "Sold"), trades = rows.filter((p) => p.event === "Traded");
     const sold = sales.reduce((a, p) => a + (p.qty || 0), 0), traded = trades.reduce((a, p) => a + (p.qty || 0), 0), paid = sales.filter((p) => !p.noPrice);
     const takeIn = paid.reduce((a, p) => a + (+p.price || 0), 0), paidQty = paid.reduce((a, p) => a + (p.qty || 0), 0);
-    const fees = rows.reduce((a, p) => a + (+p.fee || 0), 0);
+    const fees = Math.round(rows.reduce((a, p) => a + (+p.fee || 0), 0) * 100) / 100;
+    // DOA refunds: their own figure, on the day each was reported (as Money and Breeder Money count them)
+    const refOf = (p) => { const d = (p.item && p.item._d && p.item._d.doa) || null, v = d && typeof d === "object" && L().priceOf ? L().priceOf(d.refund) : 0; return v > 0 ? { v, date: (L().careIso && L().careIso(d.date)) || p.date || "" } : null; };
+    const refunds = Math.round(all.reduce((a, p) => { const x = refOf(p); return a + (x && (yr === "all" || String(x.date).startsWith(yr)) ? x.v : 0); }, 0) * 100) / 100;
     const by = Object.create(null); rows.forEach((p) => { const k = String(p.buyer || "").trim(); if (!k) return; const key = k.toLowerCase(); const x = (by[key] = by[key] || { name: k, n: 0, amt: 0, qty: 0 }); if (x.name === x.name.toLowerCase() && k !== k.toLowerCase()) x.name = k; x.n++; x.amt += +p.price || 0; x.qty += p.qty || 0; });
     const top = Object.values(by).sort((a, b) => b.amt - a.amt || b.n - a.n).slice(0, 3);
     const bySp = Object.create(null); sales.forEach((p) => { const k = speciesOf(p.species || p.what || "General"); const x = (bySp[k] = bySp[k] || { name: k, qty: 0, amt: 0 }); x.qty += p.qty || 0; x.amt += +p.price || 0; });
@@ -332,7 +335,7 @@
           <div><b>${paidQty ? esc(money(takeIn / paidQty)) : "—"}</b><span>Avg Each</span></div>
         </div>
         ${trades.length ? `<div class="muted" style="margin:-4px 0 8px">Also ${trades.length} ${trades.length === 1 ? "Trade Or Gift" : "Trades Or Gifts"}${traded ? ` (${fmtN(traded)} Isopods)` : ""}, Not Counted As Sold</div>` : ""}
-        ${fees ? `<div class="muted" style="margin:-4px 0 8px">Fees ${esc(money(fees))} · Kept ${esc(money(takeIn - fees))}</div>` : ""}
+        ${fees || refunds ? `<div class="muted" style="margin:-4px 0 8px">${esc([fees ? `Fees ${money(fees)}` : "", refunds ? `Refunds ${money(refunds)}` : "", `Kept ${money(Math.round((takeIn - fees - refunds) * 100) / 100)}`].filter(Boolean).join(" · "))}</div>` : ""}
         ${SELL() ? SELL().buttonsHtml() : ""}${SELL() ? SELL().salesExtraHtml(card) : ""}
         ${top.length ? `<div class="sect2">Top Buyers</div>${top.map((x) => SELL() ? `<button class="iso-row isosell-row" data-isobuyer="${esc(SELL().keyOf(x.name))}"><span class="nm">${esc(x.name)}<small>${x.n} ${x.n === 1 ? "Entry" : "Entries"}${x.qty ? ` · ${fmtN(x.qty)} Isopods` : ""}</small></span><b class="pos">${esc(money(x.amt))}</b></button>` : `<div class="iso-row"><span class="nm">${esc(x.name)}<small>${x.n} ${x.n === 1 ? "Entry" : "Entries"}${x.qty ? ` · ${fmtN(x.qty)} Isopods` : ""}</small></span><b class="pos">${esc(money(x.amt))}</b></div>`).join("")}` : ""}
         ${topSp.length > 1 ? `<div class="sect2">Best Sellers</div>${topSp.map((x) => `<div class="iso-row"><span class="nm">${esc(x.name)}</span><b>${fmtN(x.qty)} Sold</b></div>`).join("")}` : ""}
