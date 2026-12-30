@@ -47,3 +47,33 @@ bought for `pro-sheet.png`). The shots and the made-up collection are the Google
 Pip's feeding (feeder, prey weight, freezer count) rather than a dart frog's: the frog's long food list didn't fit the sheet whole. Rows the tab bar, the band behind
 + Log or a sheet's buttons would cut are left out. The script checks every PNG is RGB at the exact size; look at every picture
 again before an upload. If a price changes in App Store Connect, change it in `scripts/roomapp-ios-shots.js` (`products`) too.
+
+## v2 (Approved For The Next Editable Version, Made Dec 30 2026)
+
+Stephen approved a new look for Siphon's store pictures (`store/screenshots-v2/`); Corkbark's v2 is the same treatment in
+Corkbark's own colors (the `--k-*` tokens of `apps/reptile/www/styles.css`), so the three apps read as siblings. **Use v2 the
+next time App Store Connect has an editable version** (and for Google Play, `store/reptile/screenshots-v2/`); the set above
+stays live until then. Nothing was uploaded.
+
+- `screenshots-v2/6.9/` (1320 × 2868) and `screenshots-v2/6.5/` (1284 × 2778), the iPhone drawn as above (Dynamic Island, 09:41);
+  the Play set (1080 × 1920) and `compare.png` (v2 over the live set) in `store/reptile/screenshots-v2/`.
+- No centred phone under a caption: each picture is one thing only Corkbark does, Title Case, big type, and the layout changes
+  from picture to picture. 1 and 2 are one panorama across two frames.
+- No photos: there are no reptile photos in the repo, so a drawn bark texture (an SVG noise filter, no photo) stands where
+  Siphon has tank photos. Swap in real photos when there are some.
+- Every screen is the real current app (a store build, made-up animals: Pip, Bowser, Duchess, Jade, Ziggy, Mango, Azul).
+- Redo: `node scripts/reptile-store-shots-v2.js` (all three sets and `compare.png`; `play` or `ios`, and picture numbers, to redo
+  some). The script checks every PNG is RGB at the exact size and that no page shows Home Assistant or a test-build word.
+
+The v2 list (upload in this order):
+
+| File | Headline |
+|---|---|
+| `1-glance.png` | Every Snake, Lizard And Frog, At A Glance (the Animals tab; left half of the panorama) |
+| `2-fed-refused.png` | Fed Or Refused, One Tap (Today, the Fed menu open; right half) |
+| `3-prey-size.png` | Is It Time To Size Up? (prey weight against body weight) |
+| `4-care-guide.png` | Temps To UVB, Species By Species (1,466 species in the care guide) |
+| `5-refusals.png` | Refused Again? See The Streak (refusals in a row, weight since the last meal) |
+| `6-uvb-bulb.png` | UVB Bulbs Fade. Know When To Swap. (Replace By, on Today 3 weeks before) |
+| `7-freezer.png` | Every Feeding Comes Out Of The Freezer (feeder counts, Take One Out Of The Freezer Count) |
+| `8-free.png` | Free For 5 Animals. No Ads. |
