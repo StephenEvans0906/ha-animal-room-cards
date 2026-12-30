@@ -66,7 +66,7 @@ const data = {
   const dc = ds.find((x) => x.items.some((i) => i.bin === "Dairy Cow" && i.kind === "Misting"));
   assert.strictEqual(dc.date, "2026-12-24", "every 3 days from Dec 21");
   assert.ok(ds.find((x) => x.items.some((i) => i.bin === "Rubber Ducky" && i.kind === "Misting")).date === "2026-12-28", "weekly from Monday");
-  assert.ok(!ds.some((x) => x.items.some((i) => i.kind === "Top-Up")), "top-up has no default schedule");
+  assert.strictEqual(w.IsopodLogic.schedEvery({}, "topup"), 30, "top-up is every 30 days by default (Dec 30 2026)"); assert.strictEqual(w.IsopodLogic.schedEvery({ every: { topup: 0 } }, "topup"), 0, "0 still turns it off");
 
   // Tend All tends only the bins whose misting is due
   $("tendall").click(); await tick(120);

@@ -100,9 +100,10 @@ const everyRaw = (d, k) => {
 // (R8: Edit Bin's box is whole 0 to 3,650, so text past it, "100000 days" or "999 months", is no value of its own and the
 // default applies, as Restore leaves it out; a part day such as "0.4" is daily (1), never a silent 0 = no schedule)
 const everyOf = (d, k) => { const v = everyRaw(d, k); return v == null || v > 3650 ? null : v > 0 ? Math.max(1, Math.round(v)) : 0; };
-// the days a schedule runs every: the bin's own (everyOf), else the default (mist 7, protein 14, calcium 30, top-up none;
+// the days a schedule runs every: the bin's own (everyOf), else the default (mist 7, protein 14, calcium 30, top-up 30
+// (Dec 30 2026: it was none, so a top-up never reached Today); Edit Bin's 0 still turns one off;
 // a springtail culture has no protein or calcium; a care card that says twice a week mists every 3 days). 0 = none
-const SCHED_DEF = { mist: 7, protein: 14, calcium: 30, topup: 0 };
+const SCHED_DEF = { mist: 7, protein: 14, calcium: 30, topup: 30 };
 const schedEvery = (d, k) => {
   const own = everyOf(d, k); if (own != null) return own;
   if (d && d.kind === "springtail" && (k === "protein" || k === "calcium")) return 0;

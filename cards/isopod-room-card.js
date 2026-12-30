@@ -105,7 +105,7 @@ const showDate = (v) => { const i = careIso(v); return i ? prettyIn(i) : badDate
 const MONEY_FOLD = (x) => String(x || "").trim().replace(/\s+/g, " ").toLowerCase();
 // care schedules per bin (Edit Bin, stored in every {mist, protein, calcium, topup}; blank = the default, 0 = none):
 // [key, the bin's date field, what is due, the event that does it, default days]
-const SCHED = [["mist", "last_care", "Misting", "Misted & Fed", 7], ["protein", "protein", "Protein", "Protein", 14], ["calcium", "calcium", "Calcium", "Calcium", 30], ["topup", "topup", "Top-Up", "Litter / Substrate Top-Up", 0]];
+const SCHED = [["mist", "last_care", "Misting", "Misted & Fed", 7], ["protein", "protein", "Protein", "Protein", 14], ["calcium", "calcium", "Calcium", "Calcium", 30], ["topup", "topup", "Top-Up", "Litter / Substrate Top-Up", 30]];
 // (one reader: IsopodLogic.schedEvery, which the Pet Sitter Sheet uses too; "14 days" / "every 14 days" read as 14)
 const schedEvery = (d, k) => schedEvery0(d, k);
 // one schedule of a bin → null (not scheduled) or {every, last, next, late (days overdue, 0 = due today), due}
@@ -117,7 +117,10 @@ const dueOf = (b, k, today = todayStr()) => {
 };
 const dueOf0 = (d, k, F, last, b, every, today) => {
   // a misting with no date on record: the tended check says it (older bins)
-  if (!last && k === "mist") return b.status === "completed" ? { every, last: "", next: addDays(today, every), late: -every, due: false } : { every, last: "", next: today, late: 0, due: true };
+  // (a checked-off bin never misted waits for the Monday reset, so its next misting is next Monday, not "in 7 days" from
+  // whatever today is; one added this week (isopod_add checks it off) is fresh: "Due In 4d · Never Logged", never "Tended"
+  // with "No Misting Date Yet", which is kept for a bin really checked off without a date; Dec 30 2026)
+  if (!last && k === "mist") { const ws = weekStartOf(today), ad = iAddedIso(d.added), fresh = !!ad && ad >= ws; return b.status === "completed" ? { every, last: "", next: addDays(ws, 7), late: -daysBetween(today, addDays(ws, 7)), due: false, st: true, fresh } : { every, last: "", next: today, late: 0, due: true, st: true, fresh }; }
   // the real due date counts from the day it was last done; Maintenance Days then move it onto a care day (never from a
   // moved date, so nothing drifts); "Keep Exact Date" on the bin (maintExact) keeps it as it is
   // (R7: never done and no readable Added, so nothing to count from: due today everywhere, as Corkbark's "never done, no
@@ -1260,7 +1263,7 @@ class IsopodRoomCard extends RoomCardBase {
     const inWk = (wk) => mf.some((dt) => dt >= wk && dt <= addDays(wk, 6));
     // (a bin with a misting date is tended this week only by a misting this week: on the phone its checked-off status can
     // be last week's, as nothing unchecks it on Monday; one never misted keeps its check-off, as isopod_add gives it)
-    const ws = weekStartOf(todayStr()), lc = careIso((b._d || {}).last_care), thisDone = inWk(ws) || (lc ? lc >= ws : b.status === "completed");
+    const ws = weekStartOf(todayStr()), lc = careIso((b._d || {}).last_care), thisDone = inWk(ws) || (lc ? lc >= ws : b.status === "completed" && !(iAddedIso((b._d || {}).added) >= ws));
     const cells = [cell("This Wk", thisDone ? true : null, true)].concat(recent.map((w) => cell(prettyShort(w.week), w.done.includes(name) || inWk(w.week) ? true : w.missed.includes(name) ? false : null)));
     const tended = recent.filter((w) => w.done.includes(name) || inWk(w.week)).length, counted = recent.filter((w) => w.done.includes(name) || w.missed.includes(name) || inWk(w.week)).length;
     return `${this._sect("Weekly Tending")}<div class="wk">${cells.join("")}</div>
@@ -2236,7 +2239,7 @@ class IsopodRoomCard extends RoomCardBase {
       const statusHtml = [
         ...this._lineRow(b),
         ["Count", countText(d) || "—"],
-        ["Misted + Fed", (() => { const x = dueOf(b, "mist"), tended = !(this._mistDue ? this._mistDue(b) : b.status !== "completed"); return x ? { html: dueFirst(x, SCHED_VERB.mist, tended ? "✅ " : "", withSitter, tended && !x.last) } : { html: noSched(SCHED_VERB.mist, d.last_care, tended && careIso(d.last_care) ? "✅ " : "") }; })(), landsOf(d, "mist")],
+        ["Misted + Fed", (() => { const x = dueOf(b, "mist"), tended = !(this._mistDue ? this._mistDue(b) : b.status !== "completed"); return x ? { html: dueFirst(x, SCHED_VERB.mist, tended && x.last ? "✅ " : "", withSitter, tended && !x.last && !!x.st && !x.fresh) } : { html: noSched(SCHED_VERB.mist, d.last_care, tended && careIso(d.last_care) ? "✅ " : "") }; })(), landsOf(d, "mist")],
         ...(spring ? ["topup"] : ["protein", "calcium", "topup"]).map((k) => { const x = dueOf(b, k), F = SCHED.find((y) => y[0] === k)[1]; return [{ protein: "Protein", calcium: "Calcium", topup: "Litter / Substrate" }[k], { html: x ? dueFirst(x, SCHED_VERB[k], "", withSitter) : noSched(SCHED_VERB[k], d[F]) }, landsOf(d, k)]; }),
         ...(spring ? [] : [["Mancae Seen", showDate(d.mancae) || "—"]]),
         ["Problem", d.problem || "None Logged"],

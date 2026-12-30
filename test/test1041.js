@@ -12,8 +12,8 @@ const run = (a, svc, d) => a.w.IsoApp.local.hass.connection.sendMessagePromise({
   await run(a, "isopod_log", { species: "Powder Orange", event: "Mold / Mites", note: "Mites" }); await tick(200);
   const nb = a.$('.iso-nav [data-tab="today"] .nb');
   await a.tab("today");
-  const listed = a.$$(".iso-row .go").length;
-  check(nb && +nb.textContent === listed && listed >= 2, `Today's badge (${nb && nb.textContent}) matches what Today lists (${listed})`);
+  const listed = a.$$(".iso-row .go").filter((g) => g.dataset.qlog !== "Problem Cleared").length; // (Dec 30 2026: the badge counts due jobs; a problem has its own count)
+  check(nb && +nb.textContent === listed && listed >= 1, `Today's badge (${nb && nb.textContent}) matches what Today lists (${listed})`);
   check(/\d+ Due/.test(a.$('.iso-nav [data-tab="today"]').textContent), "the badge is in the tab's label");
   await a.tab("colonies");
   const stats = a.$(".iso-stats, .k-stats").textContent; // (the shared kit's stat strip)

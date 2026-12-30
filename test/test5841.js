@@ -15,7 +15,7 @@ const { boot, tick, check, done } = require("./iso-boot");
   C._render(); await tick(80);
   // 1. the Colonies row
   const row = a.$$(".iso-app [data-open]").find((el) => /Rubber Ducky/.test(el.textContent));
-  check(row && /⏳ 1 Waiting/.test(row.textContent), `the colony's row says who's waiting (${row && row.textContent.replace(/\s+/g, " ")})`);
+  check(row && /⏳\s1\sWaiting/.test(row.textContent), `the colony's row says who's waiting (${row && row.textContent.replace(/\s+/g, " ")})`);
   check(!/Waiting/.test(a.$$(".iso-app [data-open]").find((el) => /Zebra/.test(el.textContent)).textContent), "a colony nobody waits for says nothing");
   // 2. the colony page's Overview (it was only on Growth)
   await a.click(row, 120);

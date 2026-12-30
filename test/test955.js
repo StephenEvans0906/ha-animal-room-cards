@@ -15,7 +15,7 @@ const { boot, check, done, tick, read } = require("./iso-boot.js");
   d.getElementById("remtog").click(); await tick(200);
   check(/Reminders On: 9:00 AM/.test(a.toast()), "turned on, says when");
   const list = [...a.pending.values()].sort((x, y) => x.schedule.at - y.schedule.at);
-  check(list.length >= 1 && list.length <= 14 && list.every((n) => n.schedule.at.getHours() === 9 && n.schedule.at.getTime() > Date.now.call(a.w.Date)), "reminders at 9:00 AM, in the future, at most 14");
+  check(list.length >= 1 && list.length <= 60 && list.every((n) => n.schedule.at.getHours() === 9 && n.schedule.at.getTime() > a.w.Date.now()), "reminders at 9:00 AM, in the future, within the 60-reminder budget (one per colony a day)");
   // (one per colony a day since the per-item reminders, 0fd2a763: "🪲 Dairy Cow: 1 Job Today" / "Misting: Dairy Cow", under
   // Android's "Leaflitter · 3 Colonies To Tend"; a day past the budget gets one "🪲 3 Colonies To Tend Today")
   const per = list.filter((n) => !n.groupSummary), who = (n) => (n.title.match(/^🪲 (.+): \d+ Jobs? Today$/) || [])[1];

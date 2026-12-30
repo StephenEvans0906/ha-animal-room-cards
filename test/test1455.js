@@ -18,10 +18,10 @@ async function seed(a, list) {
   });
   a.w.IsoApp.local.notify(); await tick(120);
 }
-const FULL = ["Dairy Cow", { id: "bin-dairy", added: "2026-11-01", count: 60, kind: "", every: { mist: 3 }, last_care: "2026-12-23", protein: "2026-12-18", calcium: "2026-12-20",
+const FULL = ["Dairy Cow", { id: "bin-dairy", added: "2026-11-01", count: 60, kind: "", every: { mist: 3 }, last_care: "2026-12-23", protein: "2026-12-18", calcium: "2026-12-20", topup: "2026-12-20",
   tgt: { moist: "medium", t: [68, 80] }, problem: "Dec 20: a little mold", care: { name: "Porcellio laevis 'Dairy Cow'", diet: "Leaf litter as the base, with vegetables and fish flakes", mist_schedule: "Weekly: rewet the damp half when it starts to dry.", confidence: "Built-in guide", guide: "p-laevis-dairy-cow" } }, "completed"];
 const SPARSE = ["Mystery Bin", { id: "bin-mystery", added: "2026-12-01" }, "needs_action"];
-const OFF = ["No Schedule", { id: "bin-off", added: "2026-12-01", every: { mist: 0, protein: 0, calcium: 0 } }, "completed"];
+const OFF = ["No Schedule", { id: "bin-off", added: "2026-12-01", every: { mist: 0, protein: 0, calcium: 0, topup: 0 } }, "completed"];
 const SPRING = ["Folsomia", { id: "bin-spring", added: "2026-12-01", kind: "springtail", last_care: "2026-12-22", care: { name: "Springtails (Collembola, e.g. Folsomia candida)", diet: "A few grains of active dry yeast or rice, small amounts.", mist_schedule: "Weekly is fine. Mist or add a little water when the surface looks dry.", confidence: "Built-in starting card" } }, "completed"];
 
 (async () => {
@@ -47,7 +47,7 @@ const SPRING = ["Folsomia", { id: "bin-spring", added: "2026-12-01", kind: "spri
   check(mist && mist.label === "Mist" && JSON.stringify(mist.dates) === JSON.stringify(dc.feed.dates) && /light spray/i.test(mist.how), "a Mist task on the same days as feeding, with how to do it");
   const pro = dc.tasks.find((t) => t.key === "protein");
   check(pro && pro.label === "Add Protein" && JSON.stringify(pro.dates) === JSON.stringify(["2027-01-01"]) && /fish flakes/.test(pro.how), "protein every 14 days (last Dec 18): one task on Jan 1, in plain words");
-  check(!dc.tasks.some((t) => t.key === "calcium") && !dc.tasks.some((t) => t.key === "topup"), "calcium (next Jan 19, after the trip) and no top-up schedule: no tasks");
+  check(!dc.tasks.some((t) => t.key === "calcium") && !dc.tasks.some((t) => t.key === "topup"), "calcium and top-up (next Jan 19, after the trip): no tasks");
   check(dc.feed.food === "Veggies (Carrot Or Squash)" && dc.feed.amountGuess && /Small Piece/.test(dc.feed.amount), "food in a sitter's words; the amount is the general tip, labeled as one");
   check(dc.sub === "Porcellio laevis 'Dairy Cow' · About 60 Isopods" && dc.kind === "isopod", "sub: the species and the count in plain words");
   check(dc.checks.includes("Temperature 68–80°F") && dc.checks.includes("One Side Still Damp"), "the bin's stored temperature target (°F) and the kind's check");

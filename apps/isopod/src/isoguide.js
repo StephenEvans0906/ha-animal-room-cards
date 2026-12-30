@@ -361,9 +361,22 @@
     if (!m) return { id: null, choices: search(name, 3).filter((x) => x.score >= 60 && !isSpring(byId(x.id))).map((x) => x.id) };
     return m.id ? { id: m.id, choices: [m.id] } : { id: null, choices: m.choices };
   };
+  // springtails typed as an isopod colony ("Springtails", "Pink springtails"): the guide's springtail cultures to pick from
+  // (Dec 30 2026: the most common thing a beginner types said "Not in the guide"); picking one makes it a culture
+  const SPRING_RE = /spring\s*tails?\b|springies|collembola/i;
+  const SPRING_COMMON = ["springtail-tropical-pink", "springtail-temperate-white", "springtail-silver", "springtail-tropical-white", "springtail-orange"];
+  const springPicks = (name) => {
+    // ("Springtails" alone: the five keepers buy most, most common first)
+    if (!String(name || "").replace(SPRING_RE, "").trim()) { const c = SPRING_COMMON.filter((id) => byId(id)); if (c.length) return c; }
+    const hits = search(name, 8).filter((x) => x.score >= 60 && isSpring(byId(x.id))).map((x) => x.id);
+    return (hits.length ? hits : [...BY.values()].filter((e) => isSpring(e) && !e.morphOf).map((e) => e.id)).slice(0, 5);
+  };
+  const springLike = (name) => { const t = String(name || "").trim(); if (!t) return false; if (SPRING_RE.test(t)) return true; const top = search(t, 1)[0]; return !!top && top.score >= 95 && isSpring(byId(top.id)); };
+  const springHtml = (card, name, lead) => `<div class="muted small">${esc(lead)}</div><div class="gchips">${springPicks(name).map((id) => chip(`data-gspring="${esc(id)}"`, nameLine(byId(id)), st(card).addGuide === id)).join("")}${chip('data-gadd="none"', "None Of These", st(card).addGuide === "none")}</div>`;
   const sugHtml = (card, name) => {
     if (!ensure(card)) return failed ? "" : `<div class="muted small">⏳ Loading The Guide…</div>`;
     if (!String(name || "").trim() && !st(card).addGuide) return "";
+    if (st(card).addGuide !== "none" && !(st(card).addGuide && byId(st(card).addGuide) && !isSpring(byId(st(card).addGuide))) && springLike(name)) return springHtml(card, name, "📖 Springtails are kept as a culture. Which one is it?");
     const p = addPick(card, name);
     if (!p.choices.length && st(card).addGuide !== "none") return `<div class="muted small">📖 Not in the guide; you can write its care card after adding it.</div>${ownMiss(card, name)}`;
     const lead = p.id ? `📖 Care from the guide: ${nameLine(byId(p.id))}. Is this the right species?` : p.choices.length > 1 ? "📖 Which one is it? The guide has several with this name." : st(card).addGuide === "none" ? "📖 No guide care for this colony." : "📖 Pick the species to take its care from the guide.";
@@ -660,9 +673,14 @@
       if (s.gPrefill) { nn.value = s.gPrefill.name; s.addGuide = s.gPrefill.id; if (s.gPrefill.kind && r.getElementById("newkind")) r.getElementById("newkind").value = s.gPrefill.kind; s.gPrefill = null; card._edClean = card._edSig ? card._edSig() : card._edClean; }
       const draw = () => {
         const hide = ((r.getElementById("newkind") || {}).value || "") === "springtail", ce = hide && culturePick(card, nn.value);
-        box.innerHTML = hide ? (ce ? `<div class="muted small">${esc(`📖 Care from the guide: ${nameLine(ce)}.`)}</div>` : "") : sugHtml(card, nn.value);
+        box.innerHTML = hide ? (ce ? `<div class="muted small">${esc(`📖 Care from the guide: ${nameLine(ce)}.`)}</div>` : String(nn.value || "").trim() && s.addGuide !== "none" && ensure() ? springHtml(card, nn.value, "📖 Pick the springtail to take its care from the guide.") : "") : sugHtml(card, nn.value);
         box.querySelectorAll("[data-gadd]").forEach((el) => el.addEventListener("click", () => {
           const v = el.dataset.gadd; s.addGuide = v === "none" ? (s.addGuide === "none" ? undefined : "none") : v; draw();
+        }));
+        // (a springtail picked: the colony becomes a culture, with that entry's care)
+        box.querySelectorAll("[data-gspring]").forEach((el) => el.addEventListener("click", () => {
+          const k = r.getElementById("newkind"); if (k && k.value !== "springtail") { k.value = "springtail"; k.dispatchEvent(new Event("change", { bubbles: true })); }
+          s.addGuide = el.dataset.gspring; draw();
         }));
       };
       nn.addEventListener("input", () => { if (s.addGuide !== "none") s.addGuide = undefined; draw(); }); // (None Of These stays chosen while the name is edited)
