@@ -132,9 +132,14 @@
     const near = new Map();
     for (const w of new Set(qTok)) if (w.length >= 5) { const set = new Set(), wm = mask(w); for (const v of VOCAB) if (v.w !== w && bits(wm ^ v.m) <= 4 && tokEq(w, v.w) === 1) set.add(v.w); near.set(w, set); }
     const qc0 = qTok.filter((w) => !GENERIC.has(w)), qc = qc0.length ? qc0 : qTok, qcs = qc.join(" "), qi = { qc, cs: qcs, mask: mask(qcs) };
+    // a group word alone ("snail", "Shrimps", "crab"): every species of that group with the word in one of its names, the
+    // most kept first (s-betta: "snail" found nothing while "mystery" found Mystery Snail; s-parent: "shrimp"; test5937).
+    // Not "fish": that would be every fish.
+    const grp = qc0.length ? null : qTok.find((w) => ANIMAL[w] && w !== "fish");
     for (const e of IDX) {
       const ew = e.s.w || "fresh", far = pw && ew !== pw ? (pw === "salt" || ew === "salt" ? 30 : 4) : 0;
-      const sc = score1(qTok, qStr, e, near, qi) - far; if (sc < 55) continue;
+      const g0 = grp && ANIMAL[grp].includes(e.s.g) && e.s._own.has(grp) && tokens(e.label).includes(grp) ? (e.kind === "n" ? 72 : 70) : 0;
+      const sc = Math.max(score1(qTok, qStr, e, near, qi), g0) - far; if (sc < 55) continue;
       const b = best.get(e.s.id);
       if (!b || sc > b.score || (sc === b.score && e.kind === "n")) best.set(e.s.id, { score: sc, via: e.label, kind: e.kind });
     }
@@ -467,6 +472,9 @@
     const dt = Math.abs((TEMPER[s.temp] || 0) - (TEMPER[o.temp] || 0)), keys = RANGE_KEYS.filter((k) => win[k]);
     return `${dt === 0 ? `Both ${s.temp}` : "Close in temperament"}; ${listJoin(keys.map((k) => KWORD[k]))} ranges overlap well${o.care === "Easy" ? "; easy care" : ""}`;
   };
+  const LABY = /^(Betta|Trichogaster|Trichopodus|Colisa|Macropodus|Parosphromenus|Sphaerichthys|Trichopsis|Belontia|Ctenops|Pseudosphromenus|Malpulutta|Osphronemus|Helostoma|Anabas|Ctenopoma|Microctenopoma|Sandelia)\b/;
+  const grpOf = (o) => o.grp || (o.g === "Fish" && LABY.test(String(o.sci || "")) ? "labyrinth" : "");
+  const LF_NO = (o) => !!o.nip || /\b(nips?|nipping|spar|spars|sparring|territorial|feisty)\b/i.test(String(o.note || "")) || /\b(killi\w*|lyretail|panchax)\b/i.test(`${o.n} ${(o.syn || []).join(" ")}`) || /^(Aphyosemion|Aplocheilus|Epiplatys|Fundulopanchax|Nothobranchius|Pachypanchax|Austrolebias|Simpsonichthys|Rivulus|Aplocheilichthys)\b/.test(String(o.sci || ""));
   const mateAll = (id) => {
     const s = byId(id); if (!s) return null;
     if (MCACHE.has(s.id)) return MCACHE.get(s.id);
@@ -495,6 +503,17 @@
       if ((inv(s) && rough(o)) || (inv(o) && rough(s))) continue; // (the guide can't say a predator or bully leaves an invertebrate be)
       if ((s.pred && +o.sz > 0 && +o.sz * 2 <= +s.sz) || (o.pred && +s.sz > 0 && +s.sz * 2 <= +o.sz)) continue; // (nor a predator one half its size or less)
       const dt = Math.abs((TEMPER[s.temp] || 0) - (TEMPER[o.temp] || 0)); if (dt > 1) continue;
+      // conservative with long fins (test5938's sibling test5939; s-betta, Dec 30 2026: a betta's Good Tankmates were
+      // Kribensis, Lionhead Cichlid, Marbled Headstander): a long-finned species is only offered peaceful tankmates no more
+      // than half again its size, and is offered to no one who isn't peaceful or is that much bigger
+      const lfOk = (a, b) => !a.lf || ((TEMPER[b.temp] || 0) === 0 && !b.nip && !(+a.sz > 0 && +b.sz > 1.5 * +a.sz));
+      if (!lfOk(s, o) || !lfOk(o, s)) continue;
+      // nor a species that fights its own kind with another of that kind ("rivals": two labyrinth fish; a gourami the
+      // guide doesn't mark is still one, by its genus), nor a long-finned one with a nipper, a sparring or territorial
+      // species, or a killifish (bright surface males that rival it)
+      if (Array.isArray(s.rivals) && s.rivals.some((g) => grpOf(o) === g)) continue;
+      if (Array.isArray(o.rivals) && o.rivals.some((g) => grpOf(s) === g)) continue;
+      if ((s.lf && LF_NO(o)) || (o.lf && LF_NO(s))) continue;
       const keys = RANGE_KEYS.filter((k) => res.win[k] && res.win[k].r && isR(o[k]));
       if (!keys.length || !keys.includes("t")) continue;
       let frac = 0, wide = true;
@@ -527,7 +546,11 @@
   };
   const mates = (id, opts) => {
     const all = mateAll(id); if (!all) return null;
-    const limit = Math.max(1, Math.round(+(opts && opts.limit) || 8)), s = all.s, G = all.good, B = all.bad;
+    const limit = Math.max(1, Math.round(+(opts && opts.limit) || 8)), s = all.s, B = all.bad;
+    // opts.gal: the tank it's for: only tankmates whose own smallest tank fits it (test5939: a betta in 5 gal)
+    const gal = opts && +opts.gal > 0 ? +opts.gal : 0;
+    let G = all.good;
+    if (gal) { const keep = []; for (let j = 0; j < G.length / 11; j++) { const o = LIST[G[j * 11]]; if (!(+o.tank > gal + 0.5)) keep.push(...G.slice(j * 11, j * 11 + 11)); } G = Float64Array.from(keep); }
     const good = spread(G.length / 11, (j) => kdOf(LIST[G[j * 11]]), (j) => {
       const o = LIST[G[j * 11]], win = {};
       RANGE_KEYS.forEach((k, q) => { const lo = G[j * 11 + 1 + 2 * q]; if (lo === lo) win[k] = [lo, G[j * 11 + 2 + 2 * q]]; });

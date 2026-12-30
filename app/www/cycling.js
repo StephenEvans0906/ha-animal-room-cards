@@ -5,9 +5,14 @@
 // the first and last at least LOOKS_DAYS apart) with nitrate or an earlier spike seen, it says "Looks Cycled". It is
 // never a pass or fail: the keeper ends it with Mark As Cycled (or Stop Tracking), both with Undo. Nothing of it goes on a
 // share card.
+// Fish-in or fishless (test5938; s-betta, Dec 30 2026: her betta was in the tank and the card said "the bacteria need an
+// ammonia source: a pinch of fish food… or bottled ammonia", and ammonia 1.0 with a fish got no "change water now"). The
+// card asks With Fish / Fishless (saved as `how`); unset, a tank with animals in it is With Fish. With fish, the advice
+// is to feed lightly, use a conditioner and test every day or two, and ammonia or nitrite at 0.25 ppm or more says to
+// change 25–50% of the water today and retest tomorrow.
 // Stored on the tank record as `cycling` (saved through fish_tank_update, so it syncs with Home Assistant like any tank
 // setting and is in every backup; the dashboard and older builds keep it as it is):
-//   cycling: { on: true, since: "2026-12-01" } → confirmed: { on: false, since, done: "2026-12-30" } → stopped: { on: false, since, off: "…" }
+//   cycling: { on: true, since: "2026-12-01", how: "fish" | "fishless" } → confirmed: { on: false, since, done: "2026-12-30" } → stopped: { on: false, since, off: "…" }
 (function () {
   "use strict";
   const W = typeof window !== "undefined" ? window : globalThis;
@@ -32,7 +37,8 @@
   // tests: [{date, nh3, no2, no3}] (numbers, or null when not tested), any order; since: the start date (tests before it
   // don't count). Returns {key: "start" | "ammonia" | "nitrite" | "nitrate", step (0-3), looks, zeroDays, zeroTests, n,
   // latest: {nh3, no2, no3, date (the newest test), on: {nh3, no2, no3} (the date each value was read)}, peak: {nh3, no2}, title, say (a sentence or two)}
-  function stage(tests, since, d) {
+  const FISH_ACT = 0.25;
+  function stage(tests, since, d, how) {
     const ts = (Array.isArray(tests) ? tests : []).filter((x) => x && isDate(x.date) && (!isDate(since) || x.date >= since) && (!isDate(d) || x.date <= d))
       .map((x) => ({ date: x.date, nh3: num(x.nh3), no2: num(x.no2), no3: num(x.no3) })).filter((x) => x.nh3 != null || x.no2 != null || x.no3 != null)
       .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
@@ -60,7 +66,16 @@
     const looks = key === "nitrate" && zn >= LOOKS_TESTS && zeroDays >= LOOKS_DAYS;
     const step = { start: 0, ammonia: 1, nitrite: 2, nitrate: 3 }[key];
     const TITLE = { start: ts.length ? "Waiting For Ammonia" : "Getting Started", ammonia: "Ammonia Spike", nitrite: "Nitrite Spike", nitrate: "Nitrate Only" };
-    const SAY = {
+    const fish = how === "fish", hiK = ["nh3", "no2"].filter((k) => latest[k] != null && latest[k] >= FISH_ACT);
+    // with fish in: what to do now when ammonia or nitrite reads high (the newest reading of each)
+    const act = fish && hiK.length ? `${hiK.map((k) => `${{ nh3: "Ammonia", no2: "Nitrite" }[k]} ${fmt(latest[k])} ppm`).join(" and ")} with fish in: change 25–50% of the water today (with a conditioner) and retest tomorrow.` : "";
+    const SAY = fish ? {
+      start: "With fish in, feed lightly (a little once a day) and use a water conditioner that binds ammonia. Test ammonia and nitrite every day or two and log them as a Water Test.",
+      ammonia: "The first bacteria are getting going. Keep feeding lightly and testing every day or two; nitrite shows up next as ammonia comes down.",
+      nitrite: "Ammonia is being turned into nitrite. Keep feeding lightly and testing; nitrite falls once the second bacteria catch up, and nitrate starts to rise.",
+      nitrate: looks ? `Ammonia and nitrite have read zero for ${zeroDays} days. Add more animals a few at a time and keep testing for the first weeks.`
+        : "Ammonia and nitrite read zero now. Keep feeding lightly and testing; once they stay at zero for a week, the tank looks cycled.",
+    } : {
       start: ts.length ? "No ammonia yet. The bacteria need an ammonia source: a pinch of fish food every day or two, or bottled ammonia. Keep testing every 2–3 days."
         : "Test ammonia, nitrite and nitrate every 2–3 days and log them as a Water Test. The bacteria need an ammonia source: a pinch of fish food every day or two, or bottled ammonia.",
       ammonia: "The first bacteria are getting going. Keep the ammonia source and keep testing; nitrite shows up next as ammonia comes down.",
@@ -68,7 +83,7 @@
       nitrate: looks ? `Ammonia and nitrite have read zero for ${zeroDays} days. A big water change before adding livestock brings nitrate down; add a few animals at a time.`
         : "Ammonia and nitrite read zero now. Keep the routine and keep testing; once they stay at zero for a week, the tank looks cycled.",
     };
-    return { key, step, looks, zeroDays, zeroTests: zn, n: ts.length, latest, peak, title: TITLE[key], say: SAY[key] };
+    return { key, step, looks, zeroDays, zeroTests: zn, n: ts.length, latest, peak, title: TITLE[key], say: act ? `${act} ${SAY[key]}` : SAY[key], act, how: fish ? "fish" : "fishless" };
   }
   const N3 = ["nh3", "no2", "no3"], N3N = { nh3: "Ammonia", no2: "Nitrite", no3: "Nitrate" };
   const STEPS = [["ammonia", "Ammonia Spike"], ["nitrite", "Nitrite Spike"], ["nitrate", "Nitrate Only"]];
@@ -83,7 +98,10 @@
   const startOf = (t) => (isDate(t.started) ? t.started : isDate(t._from) ? t._from : "");
   const recent = (t) => !startOf(t) || between(startOf(t), today()) <= NEW_DAYS
     || testsOf(t).some((x) => between(x.date, today()) <= 30 && ((num(x.nh3) || 0) >= ZERO || (num(x.no2) || 0) >= ZERO));
-  const stageOf = (card, t, r) => stage(testsOf(t), isDate(r && r.since) ? r.since : "", today());
+  // With Fish or Fishless: as chosen, else With Fish when animals are in the tank (a row counted more than 0)
+  const hasFish = (t) => (t.livestock || []).some((x) => x && x.name && !(x.count === 0 || x.count === "0"));
+  const howOf = (t, r) => (r && (r.how === "fish" || r.how === "fishless") ? r.how : hasFish(t) ? "fish" : "fishless");
+  const stageOf = (card, t, r) => stage(testsOf(t), isDate(r && r.since) ? r.since : "", today(), howOf(t, r));
 
   // ---------- drawing (the tank page's Overview) ----------
   function html(card, t) {
@@ -103,10 +121,12 @@
       return `<li class="cycst${on ? " on" : ""}${done ? " done" : ""}"${on ? ' aria-current="step"' : ""}><span class="cycdot" aria-hidden="true">${done ? "✓" : i + 1}</span> <span>${n}${done ? '<span class="sr"> (Done)</span>' : ""}</span></li>`;
     }).join("");
     return `<style>${CSS}</style><section class="cyc" role="region" aria-label="Cycling Tracker"><div class="cych"><h2 class="cyct">🔄 Cycling Tracker</h2><span class="muted small">${isDate(r.since) ? `Started ${esc(short(r.since))} · Day ${day}` : "Started"} · ${esc(st.title)}</span></div>
+      <div class="cychow k-chips" role="group" aria-label="Cycle Type">${[["fish", "With Fish"], ["fishless", "Fishless"]].map(([k, n]) => `<button type="button" class="fc k-chip${st.how === k ? " on" : ""}" aria-pressed="${st.how === k}" data-cychow="${k}" data-cyct="${u}" ${busy ? "disabled" : ""}>${n}</button>`).join("")}</div>
       <ol class="cycsteps" aria-label="Cycle Stages">${steps}</ol>
       ${parts.length ? `<div class="small">Latest ${esc(short(L.date))}: ${esc(parts.join(" · "))} ppm</div>` : ""}
       ${st.looks ? '<div class="cyclooks"><b>✅ Looks Cycled</b></div>' : ""}
-      <div class="muted small">${esc(st.say)}</div>
+      ${st.act ? `<div class="small cycact" role="note"><b>⚠️ ${esc(st.act)}</b></div>` : ""}
+      <div class="muted small">${esc(st.act ? st.say.slice(st.act.length + 1) : st.say)}</div>
       <div class="cycbtns"><button type="button" class="primary alt small" data-cyctest="" data-cyct="${u}" ${busy ? "disabled" : ""}>Log A Test</button><button type="button" class="primary${st.looks ? "" : " alt"} small" data-cycdone="" data-cyct="${u}" ${busy ? "disabled" : ""}>Mark As Cycled</button><button type="button" class="link small" data-cycoff="" data-cyct="${u}" ${busy ? "disabled" : ""} aria-label="Stop Tracking Cycling For ${esc(t.name)}">Stop Tracking</button></div></section>`;
   }
   // the Add Tank form's box (app layout only); its state is kept across redraws while the form is open
@@ -149,6 +169,15 @@
     card._render(); refocus(card, ".cyc .cyct");
     return true;
   }
+  // With Fish / Fishless: saved on the record (Undo puts the old one back)
+  async function setHow(card, uid, how) {
+    const t = tankOf(card, uid), prev = t && recOf(card, t); if (!prev || !prev.on || !["fish", "fishless"].includes(how)) return false;
+    if (howOf(t, prev) === how && prev.how === how) return false;
+    const res = await put(card, t, { ...prev, how }); if (!res.ok) { card._toast(`⚠️ Not Saved: ${res.error}`); card._render(); return false; }
+    undoToast(card, `✅ ${how === "fish" ? "Fish-In Cycle" : "Fishless Cycle"}: ${t.name}`, () => restore(card, uid, prev, "↩️ Undone: Cycle Type"));
+    card._render();
+    return true;
+  }
   async function finish(card, uid, how) {
     const t = tankOf(card, uid), prev = t && recOf(card, t); if (!prev || !prev.on) return false;
     const rec = how === "done" ? { ...prev, on: false, done: today() } : { ...prev, on: false, off: today() };
@@ -171,17 +200,18 @@
       const el = e.target; if (el && el.id === "ed_cycling") card._cycAdd = { on: !!el.checked };
     });
     card.shadowRoot.addEventListener("click", (e) => {
-      const b = e.target && e.target.closest && e.target.closest("[data-cycstart],[data-cyctest],[data-cycdone],[data-cycoff]");
+      const b = e.target && e.target.closest && e.target.closest("[data-cycstart],[data-cyctest],[data-cycdone],[data-cycoff],[data-cychow]");
       if (!b || b.disabled) return;
       e.stopPropagation();
       const d = b.dataset, uid = d.cycstart != null ? d.cycstart : d.cyct;
-      const k = `${uid}|${d.cycstart != null ? "go" : d.cyctest != null ? "test" : d.cycdone != null ? "done" : "off"}`;
+      const k = `${uid}|${d.cycstart != null ? "go" : d.cyctest != null ? "test" : d.cycdone != null ? "done" : d.cychow != null ? "how" : "off"}`;
       if (!guard(card, k)) return;
       let p;
       try {
         if (d.cycstart != null) p = start(card, uid);
         else if (d.cyctest != null) { const t = tankOf(card, uid); if (t) card.widgetOpen(t.id, "test"); }
         else if (d.cycdone != null) p = finish(card, uid, "done");
+        else if (d.cychow != null) p = setHow(card, uid, d.cychow);
         else p = finish(card, uid, "off");
       } finally { Promise.resolve(p).catch(() => {}).then(() => { card._cycLock = false; }); }
     });
@@ -230,6 +260,9 @@
 .cyc .cycst.done { color: var(--a-tx, var(--t-ink)); }
 .cyc .cycdot { flex: none; width: 30px; height: 30px; border-radius: 15px; display: inline-flex; align-items: center; justify-content: center; border: 2px solid currentColor; font-size: .9em; }
 .cyc .cycst.done .cycdot, .cyc .cycst.on .cycdot { background: var(--t-accent, #0b8f84); border-color: var(--t-accent, #0b8f84); color: #fff; }
+.cyc .cychow { display: flex; flex-wrap: wrap; gap: 8px; }
+.cyc .cychow > button { min-height: 44px; }
+.cyc .cycact b { color: var(--t-warn, #e0a030); font-weight: 600; }
 .cyc .cyclooks b { color: var(--t-accent, #0b8f84); }
 .cyc .cycbtns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
 .cyc .cycbtns > button { min-height: 48px; max-width: 100%; white-space: normal; }
@@ -237,6 +270,6 @@
 .cyc .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .cycfin { flex-direction: column; }
 .cycfin .bad, .cyc .bad { font-weight: 600; }`;
-  ARC.CYCLE = { stage, html, addHtml, start, finish, hook, CSS, ZERO, LOOKS_DAYS, LOOKS_TESTS, STEPS };
+  ARC.CYCLE = { stage, html, addHtml, start, finish, setHow, howOf, hook, CSS, ZERO, LOOKS_DAYS, LOOKS_TESTS, STEPS };
   hook();
 })();

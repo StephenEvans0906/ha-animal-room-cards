@@ -134,14 +134,20 @@
   };
   // the tanks a species or plant is in now
   const inTanks = (card, kind, id) => tanks(card).filter((t) => (kind === "sp" ? spIn(t) : plIn(t)).includes(id)).map((t) => t.name);
+  const galTxt = (g) => String(Math.round(g * 10) / 10);
+  const plural = (sp) => (W.SpeciesData && W.SpeciesData.plural ? W.SpeciesData.plural(sp) : sp.n);
   const spHtml = (card, v) => {
-    const sp = S(card).byId(v.id), m = S(card).mates(sp.id, { limit: 8 }), here = inTanks(card, "sp", sp.id);
+    const sp = S(card).byId(v.id), here = inTanks(card, "sp", sp.id);
+    // in a tank: Good Tankmates only those that fit the biggest tank it's in (test5939; s-betta: Kribensis and Lionhead
+    // Cichlid offered for her 5 gal)
+    const gals = tanks(card).filter((t) => spIn(t).includes(sp.id)).map((t) => card._spGal(t)).filter((g) => +g > 0), gal = gals.length ? Math.max(...gals) : 0;
+    const m = S(card).mates(sp.id, { limit: 8, gal });
     const shared = (x) => (x.win && x.win.t ? `<span class="muted small">Shared Temp ${esc(card._spRange("t", x.win.t))}${x.win.ph ? ` · pH ${esc(card._spRange("ph", x.win.ph))}` : ""}</span>` : "");
     const list = (xs, good) => (xs.length ? `<div class="sgdlist" role="list">${xs.map((x) => { const o = S(card).byId(x.id); return `<div role="listitem">${item(`sp:${x.id}`, o.n, x.why, good ? shared(x) : "")}</div>`; }).join("")}</div>`
-      : `<div class="muted sgdempty">${good ? "No species in the guide pass every check with these. Keep species separate, or check one with Compare." : "No clear conflicts found in the guide."}</div>`);
+      : `<div class="muted sgdempty">${good ? (gal ? `None in the guide pass every check for a ${esc(galTxt(gal))} gal tank. ${esc(plural(sp))} are best kept alone there.` : "No species in the guide pass every check with these. Keep species separate, or check one with Compare.") : "No clear conflicts found in the guide."}</div>`);
     return `${here.length ? `<div class="muted small sgdhere">In ${esc(names(here))}</div>` : ""}${card._spCardHtml(sp, { guide: true })}${sp.own && O() ? O().pageActsHtml(card, sp) : ""}
       <div class="sgdacts"><button type="button" class="primary alt" id="sgdcmp">Compare</button><button type="button" class="primary alt" id="sgduseopen">Use These Settings</button></div>
-      ${h3("Good Tankmates")}${list(m.good, true)}
+      ${h3(gal ? `Good Tankmates For ${galTxt(gal)} Gal` : "Good Tankmates")}${list(m.good, true)}
       ${h3("Bad Tankmates")}${list(m.bad, false)}
       <div class="muted small sgdnote">Worked out from the guide's typical ranges, temperament, size and fin and predator notes. Individual fish vary, so use it as a guide.</div>`;
   };
