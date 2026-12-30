@@ -1232,6 +1232,8 @@ class IsopodRoomCard extends RoomCardBase {
       cat: e.cat || (sale || e.species ? "Isopods" : "Other"), what: e.what || "", seller: e.seller || "", platform: e.platform || "",
       ...(sale && !e.species && isoCat(e.cat) ? { needsWhere: "Bin" } : {}),
       ...(sale ? { buyer: e.buyer, isTrade: e.event === "Traded", fee: +e.fee || 0 } : {}),
+      // (Pro shipping: Shipping Charged is part of the price, Postage Paid counts with the fees: MONEY.postOf)
+      ...(sale && e.item && e.item._d && e.item._d.ship && typeof e.item._d.ship === "object" ? (() => { const sh = e.item._d.ship, a = priceOf(sh.charged) || 0, b = priceOf(sh.postage) || 0; return { ...(a > 0 ? { shipIn: a } : {}), ...(b > 0 ? { postage: b } : {}) }; })() : {}),
     });
     // a trade has no price; a sale or purchase saved without one is listed under Need A Look, not in the totals
     const moneySales = moneyEvs.filter((e) => (e.event === "Sold" && !e.noPrice) || e.event === "Traded").map((e) => row(e, true));
@@ -1376,16 +1378,47 @@ class IsopodRoomCard extends RoomCardBase {
   }
   // the Sale form's collapsed "📦 Shipped" row (0 taps when not shipped): ship date, heat / cold pack, carrier, tracking.
   // Saved on the sale entry as `ship` {date, pack: "heat"|"cold"|"", carrier, track} after it's logged (_logWith)
+  // Leaflitter Pro (the dashboard always): a sale's Shipping Charged and Postage Paid
+  _proShip() { const P = window.IsoPro; return !P || P.active !== false; }
+  // the last Shipped row's carrier and pack, kept on this device (Seller sim: retyped every sale; the platform: shared.js)
+  _shipLast() { try { const v = JSON.parse(window.localStorage.getItem("isopod/pref.shipLast") || "{}"); return v && typeof v === "object" ? v : {}; } catch (e) { return {}; } }
+  _shipKeep(o) { try { window.localStorage.setItem("isopod/pref.shipLast", JSON.stringify({ ...this._shipLast(), ...o })); } catch (e) { /* kept next time */ } }
   _shipHtml() {
-    const s = this._state, o = s.saleShip || {}, used = [...new Set(this._model().parsed.map((p) => p.item && p.item._d && p.item._d.ship && p.item._d.ship.carrier).filter(Boolean))];
+    const s = this._state, last = this._shipLast(), o = s.saleShip || { carrier: typeof last.carrier === "string" ? last.carrier.slice(0, 40) : "", pack: ["heat", "cold"].includes(last.pack) ? last.pack : "" }, used = [...new Set(this._model().parsed.map((p) => p.item && p.item._d && p.item._d.ship && p.item._d.ship.carrier).filter(Boolean))];
     const carriers = [...new Set([...used, "USPS", "UPS", "FedEx"])].slice(0, 12);
     return `<details class="shiprow" id="sship" ${o.open ? "open" : ""} style="margin:6px 0 4px"><summary style="min-height:48px;display:flex;align-items:center;cursor:pointer;font-weight:600">📦 Shipped (Optional)</summary>
       <div class="row2"><label>Ship Date<input id="sh_date" type="date" value="${esc(o.date || todayStr())}"></label><label>Heat Or Cold Pack<select id="sh_pack"><option value="">No Pack</option><option value="heat" ${o.pack === "heat" ? "selected" : ""}>🔥 Heat Pack</option><option value="cold" ${o.pack === "cold" ? "selected" : ""}>❄️ Cold Pack</option></select></label></div>
       <div class="row2"><label>Carrier<input id="sh_car" maxlength="40" list="sh_carl" autocomplete="off" placeholder="USPS, UPS, FedEx" value="${esc(o.carrier || "")}"></label><label>Tracking (Optional)<input id="sh_trk" maxlength="60" autocomplete="off" value="${esc(o.track || "")}"></label></div>
+      ${this._proShip() ? `<div class="row2"><label>Shipping Charged $ (Optional)<input id="sh_in" inputmode="decimal" autocomplete="off" placeholder="0" value="${esc(o.charged ?? "")}"></label><label>Postage Paid $ (Optional)<input id="sh_post" inputmode="decimal" autocomplete="off" placeholder="0" value="${esc(o.postage ?? "")}"></label></div><div class="muted small">Shipping Charged is part of Total Received; Postage Paid counts as Spent.</div>`
+        : `<button class="link small" id="sh_pro" style="min-height:44px">⭐ Shipping Charged And Postage Paid (Pro)</button>`}
       <datalist id="sh_carl">${carriers.map((c) => `<option value="${esc(c)}"></option>`).join("")}</datalist></details>`;
   }
+  // a sale's shipping money boxes (Pro): {charged, postage} or {err}; blank is none. Charged can't be more than the total
+  _shipMoney(idIn, idPost, total) {
+    const r = this.shadowRoot, out = {};
+    for (const [id, k, label] of [[idIn, "charged", "Shipping Charged"], [idPost, "postage", "Postage Paid"]]) {
+      const el = r.getElementById(id), t = el ? el.value.trim() : ""; if (!t) continue;
+      if (badComma(t)) return { err: `⚠️ ${label}: Use A Period For Decimals (3.5)` };
+      const x = readNum(t, "money", label); if (x.err) return { err: x.err };
+      if (x.v > 0) out[k] = Math.round(x.v * 100) / 100;
+    }
+    if (out.charged && total != null && out.charged > total) return { err: `⚠️ Shipping Charged Can't Be More Than Total Received (${fmtMoney(total)}): Total Received Includes It` };
+    return out;
+  }
+  // a heat or cold pack shipped takes one off the matching Supply ("Heat Packs"), when its On Hand is a number: {note, undo}
+  async _packOff(pack) {
+    const re = pack === "heat" ? /heat\s*-?\s*packs?/i : pack === "cold" ? /(cold|ice)\s*-?\s*packs?/i : null; if (!re) return {};
+    const sup = this._supplies().find((x) => re.test(x.summary || "") && this._supQty(x._d).n != null); if (!sup) return {};
+    const was = sup._d.qty, sq = this._supQty(sup._d); if (!(sq.n > 0)) return { note: ` · ⚠️ ${sup.summary} Is Already At 0` };
+    const n = Math.max(0, Math.round((sq.n - 1) * 1000) / 1000);
+    try { await this._hass.callService("todo", "update_item", { entity_id: I_SUP, item: sup.uid, description: JSON.stringify(this._stamp(I_SUP, { ...sup._d, qty: n, ...(sq.unit && !sup._d.unit ? { unit: sq.unit } : {}), updated: Date.now() })) }); }
+    catch (e) { return { note: ` · ⚠️ ${sup.summary} Not Taken Off: ${e.message || e}` }; }
+    return { note: ` · ${sup.summary} Now ${fmtCount(n)}${this._supLow({ _d: { ...sup._d, qty: n } }) ? " (Low)" : ""}`, undo: async () => {
+      try { const cur = this._supplies().find((x) => x.uid === sup.uid); if (!cur) return ""; await this._hass.callService("todo", "update_item", { entity_id: I_SUP, item: sup.uid, description: JSON.stringify(this._stamp(I_SUP, { ...cur._d, qty: this._supQty(cur._d).n === n ? was : (this._supQty(cur._d).n || 0) + 1, updated: Date.now() })) }); return ` · ${sup.summary} Back To ${fmtCount(+was || 0)}`; }
+      catch (e) { return ` · ⚠️ ${sup.summary} Not Put Back: ${e.message || e}`; } } };
+  }
   // what the Shipped row says: null when it's closed (not shipped), else {ship} or {err}
-  _shipRead() {
+  _shipRead(total) {
     const r = this.shadowRoot, box = r.getElementById("sship");
     if (!box || !box.open) return null;
     const g = (id) => (r.getElementById(id) ? r.getElementById(id).value.trim() : "");
@@ -1395,10 +1428,11 @@ class IsopodRoomCard extends RoomCardBase {
     const ship = { date, pack: ["heat", "cold"].includes(g("sh_pack")) ? g("sh_pack") : "" };
     const car = g("sh_car").slice(0, 40), trk = g("sh_trk").replace(/\s+/g, "").slice(0, 60);
     if (car) ship.carrier = car; if (trk) ship.track = trk;
+    if (this._proShip()) { const sm = this._shipMoney("sh_in", "sh_post", total); if (sm.err) return { err: sm.err }; Object.assign(ship, sm); }
     return { ship };
   }
   // a short line for a shipped sale: "📦 Shipped Dec 26 · Heat Pack · USPS"
-  _shipTxt(sh) { return sh && typeof sh === "object" ? [`📦 Shipped${sh.date ? ` ${prettyShort(sh.date)}` : ""}`, sh.pack === "heat" ? "Heat Pack" : sh.pack === "cold" ? "Cold Pack" : "", sh.carrier || ""].filter(Boolean).join(" · ") : ""; }
+  _shipTxt(sh) { return sh && typeof sh === "object" ? [`📦 Shipped${sh.date ? ` ${prettyShort(sh.date)}` : ""}`, sh.pack === "heat" ? "Heat Pack" : sh.pack === "cold" ? "Cold Pack" : "", sh.carrier || "", priceOf(sh.charged) > 0 ? `${fmtMoney(priceOf(sh.charged))} Shipping Charged` : "", priceOf(sh.postage) > 0 ? `${fmtMoney(priceOf(sh.postage))} Postage` : ""].filter(Boolean).join(" · ") : ""; }
   // log an entry, then add fields the script doesn't take (a sale's ship) or do a step after it (a Top-Up's supply):
   // one toast, and its Undo takes back both. after(result) → {note, undo} (undo → the words added to the Undo toast)
   async _logWith(data, busyKey, after) {
@@ -1487,13 +1521,17 @@ class IsopodRoomCard extends RoomCardBase {
         if (fee) d.fee = fee;
         if (date && date !== todayStr()) d.date = date;
         const over = forVal && qty ? this._overCount(forVal, qty) : ""; if (over) { this._refuse(over); return false; }
-        const sh = isTrade && !this.shadowRoot.getElementById("sship") ? null : this._shipRead();
+        const sh = isTrade && !this.shadowRoot.getElementById("sship") ? null : this._shipRead(price);
         if (sh && sh.err) { this._refuse(sh.err.replace(/^⚠️ /, "")); return false; }
         if (!sh) return this._logVia("isopod_log", d, "sale", I_LOG, forVal ? this._countNote(forVal, d.event, qty) : "");
         const cn = forVal ? this._countNote(forVal, d.event, qty) : "";
+        this._shipKeep({ carrier: sh.ship.carrier || "", pack: sh.ship.pack || "" });
         const ok = await this._logWith(d, "sale", async (res) => {
-          try { await this._patchEntry(res.id, { ship: sh.ship }); return { note: ` · ${this._shipTxt(sh.ship)}${cn}` }; }
+          let note;
+          try { await this._patchEntry(res.id, { ship: sh.ship }); note = ` · ${this._shipTxt(sh.ship)}`; }
           catch (e) { return { note: ` · ⚠️ Shipping Not Saved: ${e.message || e}${cn}` }; }
+          const pk = await this._packOff(sh.ship.pack);
+          return { note: `${note}${pk.note || ""}${cn}`, ...(pk.undo ? { undo: pk.undo } : {}) };
         });
         if (ok) this._state.saleShip = null;
         return ok;
@@ -1738,9 +1776,9 @@ class IsopodRoomCard extends RoomCardBase {
     if (kind === "money") {
       const rows = [...m.money.sales.map((e) => ({ e, k: e.isTrade ? "Trade" : "Sale" })), ...m.money.spends.map((e) => ({ e, k: e.refund ? "Refund" : "Purchase" })), ...m.money.unpriced.map((e) => ({ e, k: e.sale ? "Sale" : "Purchase" }))].sort((x, y) => (x.e.sortKey || 0) - (y.e.sortKey || 0));
       const st = (e) => ({ open: "On Order", arrived: "Arrived", cancelled: "Cancelled" }[((e.item && e.item._d) || {}).order] || "");
-      return { name: `isopods-money-${day}.csv`, csv: true, text: toCsv([["Date", "Kind", "Bin", "What", "How Many", "Amount", "Fees", "Category", "Buyer / From", "Platform", "Status", "Note"],
+      return { name: `isopods-money-${day}.csv`, csv: true, text: toCsv([["Date", "Kind", "Bin", "What", "How Many", "Amount", "Fees", "Category", "Buyer / From", "Platform", "Status", "Note", "Shipping Charged", "Postage Paid", "Carrier", "Tracking"],
         // (money to the cent: 14.62, never 14.620000000000001; a refund is its own dated row, Kind Refund)
-        ...rows.map(({ e, k }) => [e.date || "", k, e.noTank ? "General" : e.entity, e.what || "", e.qty || "", e.noPrice ? "" : cents(e.price), e.fee ? cents(e.fee) : "", e.cat || "", k === "Purchase" ? e.seller || "" : e.buyer || "", e.platform || "", st(e), ((e.item && e.item._d) || {}).note || ""])]) };
+        ...rows.map(({ e, k }) => [e.date || "", k, e.noTank ? "General" : e.entity, e.what || "", e.qty || "", e.noPrice ? "" : cents(e.price), e.fee ? cents(e.fee) : "", e.cat || "", k === "Purchase" ? e.seller || "" : e.buyer || "", e.platform || "", st(e), ((e.item && e.item._d) || {}).note || "", ...(() => { const sh = (k === "Sale" || k === "Trade") && e.item && e.item._d && e.item._d.ship && typeof e.item._d.ship === "object" ? e.item._d.ship : {}; return [e.shipIn ? cents(e.shipIn) : "", e.postage ? cents(e.postage) : "", sh.carrier || "", sh.track || ""]; })()])]) };
     }
     const list = (eid) => this._items(eid).map((x) => ({ summary: x.summary, status: x.status, data: parse(x.description) }));
     return { name: `isopods-backup-${day}.json`, csv: false, text: JSON.stringify({ format: "isopod-backup", v: 1, made: new Date().toISOString(), lists: { bins: list(I_BINS), log: list(I_LOG), supplies: list(I_SUP), deleted: list(I_DEL), notes: list(I_NOTES) } }, null, 1) };
@@ -2395,6 +2433,10 @@ class IsopodRoomCard extends RoomCardBase {
     this._bindCommon("isopod_assistant");
     this._bindPurchase(buyCfg);
     this._bindSale(saleCfg);
+    if (s.modal === "sale") {
+      // Free: the shipping money boxes are a prompt that opens the Pro sheet
+      r.getElementById("sh_pro")?.addEventListener("click", () => { const P = window.IsoPro; if (P && P.show) P.show("Shipping Charged And Postage Paid Are In Leaflitter Pro"); else this._toast("⭐ Shipping Charged And Postage Paid Are In Leaflitter Pro"); });
+    }
     // the Sale form's 📦 Shipped row keeps what's typed (and whether it's open) over a redraw
     const shKeep = () => { const g = (id) => (r.getElementById(id) ? r.getElementById(id).value : ""); const box = r.getElementById("sship"); if (box) s.saleShip = { open: box.open, date: g("sh_date"), pack: g("sh_pack"), carrier: g("sh_car"), track: g("sh_trk") }; };
     r.getElementById("sship")?.addEventListener("toggle", shKeep);
