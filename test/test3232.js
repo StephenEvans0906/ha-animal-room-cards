@@ -13,7 +13,7 @@ check(L.wholeNum("1,000") === 1000 && Number.isNaN(L.wholeNum("1.5")) && Number.
 check(L.wholeErr("1,5", "Days") === "Days: Use A Period For Decimals (3.5)" && L.wholeErr("-2", "Days") === "Days Can't Be Negative" && L.wholeErr("200", "Days", 1, 100) === "Days Must Be 1 To 100" && L.wholeErr("50", "Days", 1, 100) === "", "wholeErr");
 check(L.priceOf("$1,250.50") === 1250.5 && L.priceOf("12.99 each") == null && L.priceOf(-5) == null && L.moneyNum("$1,250.50") === "1250.50", "priceOf / moneyNum");
 // the guard: raw records are read through the readers (p / e / x are the card model's parsed entries: numbers already)
-const files = ["cards/isopod-room-card.js", ...["isoapp", "isobreed", "isosell", "isoscripts", "isoroom", "isoguide", "isocharts", "isolayout", "isositter", "isolabel", "isoarrive"].map((f) => `apps/isopod/src/${f}.js`)];
+const files = ["cards/isopod-room-card.js", ...["isoapp", "isobreed", "isosell", "isoscripts", "isoroom", "isoguide", "isocharts", "isolayout", "isositter", "isolabel", "isoarrive", "isotend"].map((f) => `apps/isopod/src/${f}.js`)];
 const bad = [];
 for (const f of files) {
   const s = fs.readFileSync(path.join(__dirname, "..", f), "utf8");

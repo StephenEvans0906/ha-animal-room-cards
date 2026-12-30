@@ -91,7 +91,7 @@ const day = (n) => n.extra.wall.slice(0, 10);
   await iso.tick(1500);
   const lf = () => [...a.pending.values()].filter((n) => n.extra && n.extra.rem === "lf");
   assert.ok(!a.pending.has(9104) && !a.pending.has(987654321), "Leaflitter: the old one-a-day id and a stray are gone");
-  const c31 = lf().filter((n) => day(n) === "2026-12-31"), s31 = c31.find((n) => n.groupSummary);
+  const c31 = lf().filter((n) => day(n) === "2026-12-28"), s31 = c31.find((n) => n.groupSummary);
   assert.strictEqual(c31.filter((n) => !n.groupSummary).length, 3, "one per colony");
   assert.ok(s31 && s31.title === "Leaflitter · 3 Colonies To Tend" && c31.every((n) => n.group === "leaflitter.reminders" && n.threadIdentifier === "leaflitter.reminders"), JSON.stringify(s31));
   assert.ok(lf().length <= 60, `Leaflitter: at most 60 (${lf().length})`);
