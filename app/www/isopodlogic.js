@@ -107,6 +107,9 @@ const SCHED_DEF = { mist: 7, protein: 14, calcium: 30, topup: 30 };
 const schedEvery = (d, k) => {
   const own = everyOf(d, k); if (own != null) return own;
   if (d && d.kind === "springtail" && (k === "protein" || k === "calcium")) return 0;
+  // (leaftend2: a care card saying calcium is "always in", the guide's for every species, has no calcium job unless one is
+  // set: cuttlebone left in the bin needn't nag every 30 days; Edit Bin's Calcium Every still turns one on)
+  if (k === "calcium" && d && d.care && typeof d.care === "object" && /\balways in\b/i.test(String(d.care.protein_calcium || ""))) return 0;
   return k === "mist" && /twice/i.test(String((d && d.care && d.care.mist_schedule) || "")) ? 3 : SCHED_DEF[k] || 0;
 };
 // a bin's °F range for the room check, the popup's Care Targets and the Pet Sitter Sheet: tgt.t [lo, hi] (two numbers, lo ≤ hi,
