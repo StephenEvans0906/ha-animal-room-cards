@@ -5,7 +5,7 @@
 const assert = require("assert");
 const S = require("./species-load.js")();
 const good = (id) => S.mates(id, { limit: 50 }).good.map((x) => x.id);
-const bad = (id) => S.mates(id, { limit: 800 }).bad;
+const bad = (id) => S.mates(id, { limit: S.list.length }).bad; // every Bad one (the guide outgrew a fixed 800 on Dec 29)
 // the two QA finds
 assert.ok(!good("axolotl").length, "axolotl: no Good tankmates: " + good("axolotl"));
 for (const g of ["comet-goldfish", "fancy-goldfish"]) assert.ok(!good(g).includes("axolotl") && !good("axolotl").includes(g), `${g} and axolotl`);

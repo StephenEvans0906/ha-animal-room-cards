@@ -1,11 +1,11 @@
-// Plant Guide data: 300+ plants (v2, Dec 2026; test1160 checks the v2 fields), every field in its allowed set, Title Case names, °F and inches only, no name shared
+// Plant Guide data: 300+ plants (v2, Dec 2026; 913 after the Dec 29 merge; test1160 checks the v2 fields), every field in its allowed set, Title Case names, °F and inches only, no name shared
 // by two plants, a sources line for every plant.
 const assert = require("assert");
 const fs = require("fs");
 const path = require("path");
 const P = require("./plant-load.js")();
 const L = P.list;
-assert.ok(L.length >= 300 && L.length <= 450, `300-450 plants (${L.length})`);
+assert.ok(L.length >= 300, `300+ plants (${L.length})`);
 const ids = new Set(), names = new Map();
 const TYPES = ["stem", "rosette", "crypt", "sword", "epiphyte", "carpet", "moss", "floater", "bulb", "grass"];
 const PLACE = ["foreground", "midground", "background", "epiphyte", "floating"];

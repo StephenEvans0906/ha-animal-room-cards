@@ -71,7 +71,7 @@ assert.ok(fit.items.some((x) => x.kind === "pred" && x.dir === "it"), "eats the 
 assert.ok(fit.items.some((x) => x.kind === "size"), "too small a tank");
 const w = S.warnings({ gal: 20 }, [{ name: "Neons", count: 10, sp: "neon-tetra" }, { name: "Mean", count: 1, sp: bully.id }]);
 assert.ok(w.some((x) => x.kind === "aggr") && w.some((x) => x.kind === "pred") && w.some((x) => x.kind === "size"), "tank warnings");
-const m = S.mates(bully.id, { limit: 50 });
+const m = S.mates(bully.id, { limit: S.list.length }); // (all of them: with 3303 species the neons are past the first 50 small fish it eats)
 assert.ok(m.bad.some((x) => x.id === "neon-tetra"), "bad tankmates for it");
 assert.ok(S.mates("neon-tetra", { limit: 999 }).bad.some((x) => x.id === bully.id), "and it is a bad tankmate for built-ins");
 assert.ok(S.overlap([pleco.id, "neon-tetra"]).ranges.t, "Suggested Targets overlap");

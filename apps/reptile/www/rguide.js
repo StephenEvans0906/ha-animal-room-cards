@@ -60,7 +60,8 @@
     const g = opts.group || "";
     const all = data().filter((e) => !g || e.g === g);
     if (!String(q || "").trim()) return all.slice().sort((a, b) => a.n.localeCompare(b.n)).slice(0, opts.limit || 400);
-    return all.map((e) => ({ e, s: score(e, q) })).filter((x) => x.s > 0).sort((a, b) => b.s - a.s || a.e.n.localeCompare(b.e.n)).slice(0, opts.limit || 30).map((x) => x.e);
+    // (a tie goes to the keeper's own species: they added it to be found, as in Siphon's guide, test4700)
+    return all.map((e) => ({ e, s: score(e, q) })).filter((x) => x.s > 0).sort((a, b) => b.s - a.s || (b.e.own ? 1 : 0) - (a.e.own ? 1 : 0) || a.e.n.localeCompare(b.e.n)).slice(0, opts.limit || 30).map((x) => x.e);
   }
   // "Is this the right species?": the one species a typed name most likely means, or null when it's unclear
   function match(q) {

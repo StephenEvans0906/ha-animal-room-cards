@@ -10,6 +10,8 @@ const L = require("../scripts/roomapp-ios/listing.js"), M = require("./asc-mock.
   const root = M.store("corkbark");
   await L.run({ app: "corkbark", fetch: api.fetch, token: () => "t", log: (s) => out.push(s), root });
   const text = out.join("\n");
+  const desc = L.parse(require("fs").readFileSync(require("path").join(root, "store/ios-corkbark/listing.md"), "utf8")).description; // (its length follows the listing: the guide count in it changed Dec 29)
+  assert.ok(desc.length > 3000 && desc.length <= 4000, `description within Apple's 4000 (${desc.length})`);
   assert.ok(api.calls.every((c) => c.method === "GET"), "a dry run only reads: " + api.calls.filter((c) => c.method !== "GET").map((c) => c.method + " " + c.path));
   assert.ok(api.calls[0].path === "apps/6853262620", "it checks the app first");
   assert.ok(text.startsWith("Corkbark (6853262620, app.onemoretank.reptiles), version 1.0, en-US: dry run, nothing is changed"), text.split("\n")[0]);
@@ -24,7 +26,7 @@ const L = require("../scripts/roomapp-ios/listing.js"), M = require("./asc-mock.
     'Version 1.0 › copyright: (empty) → "2026 Stephen Evans"',
     'Version 1.0 › releaseType: "AFTER_APPROVAL" → "MANUAL"',
     'Version 1.0 › keywords: (empty) → 99 characters, "snake,gecko',
-    'Version 1.0 › description: (empty) → 3937 characters, "Corkbark keeps your whole collection',
+    `Version 1.0 › description: (empty) → ${desc.length} characters, "Corkbark keeps your whole collection`,
     'App Review › contactEmail: (empty) → "siphon.app.help@gmail.com"',
     "App Review › demoAccountRequired: (empty) → false",
   ]) assert.ok(text.includes("  " + line), "the diff shows: " + line + "\n" + text);

@@ -82,11 +82,13 @@
   // near: typed word -> the list's words one typo from it (worked out once per search)
   const score1 = (qTok, qStr, e, near, q) => {
     if (NOT[e.s.id] && qTok.some((w) => NOT[e.s.id].includes(w))) return 0;
-    const tq = (a, b) => (a === b ? 0 : near.has(a) && near.get(a).has(b) ? 1 : -1);
+    // (a typo stands in for a word only when what was typed isn't itself a kind of animal in the guide: "Danio" is never
+    // read as "Dadio", so "Quixotic Danio" or "Purple Danio" is no Dadio; "Tetre" still finds Tetra)
+    const tq = (a, b) => (a === b ? 0 : near.has(a) && near.get(a).has(b) && !(KIND.has(a) && VSET.has(a)) ? 1 : -1);
     if (qStr === e.str) return 100;
     const qc = q.qc, nt = e.core;
     // a kind word typed that this species has nowhere in its names
-    const alien = qc.some((w) => KIND.has(w) && !e.s._own.has(w) && ![...(near.get(w) || [])].some((o) => e.s._own.has(o)));
+    const alien = qc.some((w) => KIND.has(w) && !e.s._own.has(w) && (VSET.has(w) || ![...(near.get(w) || [])].some((o) => e.s._own.has(o))));
     const cs = q.cs, es = e.cs;
     let best = cs === es ? 98 : 0;
     // whole-string typo ("Neon Tetre", "Corydras")
@@ -119,8 +121,9 @@
   // every species that fits what was typed, best first: [{id, n, sci, g, w, score, via}] (via: the name that matched)
   // opts.w: the tank's water ("fresh" | "brackish" | "salt") when known: species of other water rank lower
   // a tie in score goes to the species more people keep: more trade names, easier care (typing "Pleco" offers the
-  // Bristlenose before 60 niche L-number plecos that match it as well)
-  const known = (id) => { const s = BY.get(id) || {}; return Math.min(10, Array.isArray(s.syn) ? s.syn.length : 0) + (s.care === "Easy" ? 3 : s.care === "Moderate" ? 1 : 0); };
+  // Bristlenose before 60 niche L-number plecos that match it as well); a species of the keeper's own (Your Own Species)
+  // wins a tie with a built-in, since they added it to be found: "Peckoltia compta" finds theirs first (test4700)
+  const known = (id) => { const s = BY.get(id) || {}; return (s.own ? 100 : 0) + Math.min(10, Array.isArray(s.syn) ? s.syn.length : 0) + (s.care === "Easy" ? 3 : s.care === "Moderate" ? 1 : 0); };
   const search = (q, limit = 20, opts) => {
     const pw = opts && ["fresh", "brackish", "salt"].includes(opts.w) ? opts.w : "";
     const qTok = tokens(q); if (!qTok.length) return [];

@@ -123,7 +123,8 @@
       if (!b || sc > b.score) best.set(ix.e.id, { score: sc, via: ix.label });
     }
     return [...best.entries()].map(([id, b]) => ({ id, n: BY.get(id).n, sci: BY.get(id).sci, score: b.score, via: b.via }))
-      .sort((a, b) => b.score - a.score || a.n.localeCompare(b.n)).slice(0, Math.max(1, limit));
+      // (a tie goes to the keeper's own species: they added it to be found, as in Siphon's guide, test4700)
+      .sort((a, b) => b.score - a.score || (BY.get(b.id).own ? 1 : 0) - (BY.get(a.id).own ? 1 : 0) || a.n.localeCompare(b.n)).slice(0, Math.max(1, limit));
   };
   // "Is this the right species?": {id} when one entry clearly fits a colony's name, {choices: [...]} when two or more fit
   // about as well ("Orange" is a scaber, a laevis or an Oniscus), or null. no: ids already answered "Not This".

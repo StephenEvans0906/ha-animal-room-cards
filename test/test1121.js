@@ -1,5 +1,5 @@
 // Isopod guide v2, on screen (test1121): an entry shows "Sources: … · Checked Dec 2026" (morphs too, and the colony's
-// guide block); an approximate entry says what is genus-level; the Springtails filter lists the five cultures; a springtail
+// guide block); an approximate entry says what is genus-level; the Springtails filter lists every culture (the first five and the two added Dec 29); a springtail
 // entry adds a springtail culture (Kind set, linked to that entry, with that species' care, test1260); picking for an isopod colony never
 // offers a springtail; toasts confirm; labels stay Title Case.
 const { boot, check, done } = require("./iso-boot.js");
@@ -9,7 +9,8 @@ const { boot, check, done } = require("./iso-boot.js");
   await a.tab("more");
   check(new RegExp(`Care for ${G.count()} species and morphs`).test(a.$("#guideopen").textContent) && G.count() >= 150, `More: ${a.$("#guideopen").textContent.trim()}`);
   await a.click("#guideopen", 80);
-  check(new RegExp(`^${G.count()} Species And Morphs · 5 Springtails$`).test(a.$("#gcount").textContent.trim()), `the count line (${a.$("#gcount").textContent.trim()})`);
+  const NS = G.springCount();
+  check(NS >= 5 && new RegExp(`^${G.count()} Species And Morphs · ${NS} Springtails$`).test(a.$("#gcount").textContent.trim()), `the count line (${a.$("#gcount").textContent.trim()})`);
 
   // sources on an entry, a morph and an approximate entry
   await a.click('#glist [data-gid="porcellio-scaber"]', 80);
@@ -27,7 +28,7 @@ const { boot, check, done } = require("./iso-boot.js");
   // the Springtails filter and a springtail entry
   await a.click('[data-gf="springtail"]', 60);
   const ids = a.$$("#glist [data-gid]").map((x) => x.dataset.gid);
-  check(ids.length === 5 && ids.every((id) => id.startsWith("springtail-")) && /^5 Of \d+ Shown$/.test(a.$("#gcount").textContent.trim()), `the Springtails filter lists the five cultures (${ids.join(", ")})`);
+  check(ids.length === NS && ids.every((id) => id.startsWith("springtail-")) && ["springtail-silver", "springtail-tropical-pink", "springtail-orange", "springtail-temperate-white", "springtail-tropical-white"].every((id) => ids.includes(id)) && new RegExp(`^${NS} Of \\d+ Shown$`).test(a.$("#gcount").textContent.trim()), `the Springtails filter lists every culture (${ids.join(", ")})`);
   await a.click('#glist [data-gid="springtail-temperate-white"]', 80);
   check(/Folsomia candida/.test(a.$(".modal").textContent) && /Checked Dec 2026/.test(a.$(".modal").textContent) && !/Starter Price|Temperament|Protein & Calcium/.test(a.$(".modal").textContent), "a springtail entry: its care, sources, no isopod-only rows");
   check(/Add This Culture/.test(a.$("#gaddsp").textContent), "its button says Add This Culture");

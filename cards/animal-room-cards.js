@@ -6011,7 +6011,7 @@ class FishRoomCard extends RoomCardBase {
   // what a draw (or its photos painted later) changes on the page isn't a change by hand: called after each
   _appQuiet() { if (this._appMo) this._appMo.takeRecords(); }
   _appNoisy() { if (this._appMo && this._appMo.takeRecords().length) this._appDirty = true; }
-  // the kit fitting the page's words to their boxes (APPKIT.fitParts: in a draw, or a frame after the page changed width)
+  // the kit fitting the page's words to their boxes (the app kit's fitParts in apps/shared/appkit.js, Siphon app only: in a draw, or a frame after the page changed width)
   // is part of the draw: it never marks the page changed by hand (test1080, test1240)
   _appFit(fn) { if (!this._appDrawing) this._appNoisy(); try { fn(); } finally { this._appQuiet(); } }
   _render() {
