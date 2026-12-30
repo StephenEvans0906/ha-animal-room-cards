@@ -15,7 +15,7 @@ const badge = (h) => { const n = h.$('.iso-nav [data-tab="today"] .nb'); return 
   const o = await B.boot({ files: files(sitter({ from: "2026-12-26", to: "2027-01-02" })) }); await tick(300);
   check(o.w.IsoApp.sitterLoad().away === undefined, "an older sitter.json loads with Away Dates off (no `away` key)");
   await o.tab("today");
-  check(!o.$(".iso-away") && o.$('[data-tend="Rubber Ducky"]'), "Today lists what's due as before");
+  check(!o.$(".iso-away") && o.$('[data-tjob="mist"][data-bin="Rubber Ducky"]'), "Today lists what's due as before");
   check(JSON.stringify(o.w.SitterSheet.norm({ away: false })).indexOf("away") < 0 && o.w.SitterSheet.norm({ away: true }).away === true, "norm keeps `away` only when ticked (other apps' files unchanged)");
 
   // ---- the box on the sheet ----
@@ -43,7 +43,7 @@ const badge = (h) => { const n = h.$('.iso-nav [data-tab="today"] .nb'); return 
   await o.tab("today");
   const aw = o.$(".iso-away");
   check(aw && /Away Until Sat, Dec 26/.test(aw.textContent) && /Sun, Dec 27/.test(aw.textContent), `Today: the Away card (${aw && aw.textContent.replace(/\s+/g, " ")})`);
-  check(!o.$("[data-tend]") && !o.$("[data-qlog]"), "no due lists while away");
+  check(!o.$("[data-tjob=\"mist\"]") && !o.$("[data-tjob]"), "no due lists while away");
   check(badge(o) === "0", `the Today badge is 0 (${badge(o)})`);
   check(o.$("#tendall").disabled, "Tend All has nothing to do");
   // reminders: nothing on Dec 24-26 (Back, Dec 27, is the first day home: Duet D3 #10), the day back has everything that fell due
@@ -63,7 +63,7 @@ const badge = (h) => { const n = h.$('.iso-nav [data-tab="today"] .nb'); return 
   const s2 = JSON.parse(o.files["fishroom/sitter.json"]);
   check(s2.to === "2026-12-24" && s2.away === true, `I'm Back makes today the day back (${s2.to})`);
   check(/Welcome Back: Today Shows What's Due Again/.test(o.toast()), `toast (${o.toast()})`);
-  check(o.$('[data-tend="Rubber Ducky"]') && badge(o) !== "0", "Today lists what's due again");
+  check(o.$('[data-tjob="mist"][data-bin="Rubber Ducky"]') && badge(o) !== "0", "Today lists what's due again");
   const wb = o.$(".iso-away");
   check(wb && /Welcome Back/.test(wb.textContent) && /away \(Dec 23\)/.test(wb.textContent) && /nothing was logged/.test(wb.textContent), `the Welcome Back card (${wb && wb.textContent.replace(/\s+/g, " ")})`);
   D.getElementById("toastact").click(); await tick(150);
@@ -76,7 +76,7 @@ const badge = (h) => { const n = h.$('.iso-nav [data-tab="today"] .nb'); return 
   await a.tab("today");
   const w2 = a.$(".iso-away");
   check(w2 && /Welcome Back/.test(w2.textContent) && /2 entries logged/.test(w2.textContent) && /71°F–84°F/.test(w2.textContent), `Welcome Back: 2 entries, the room 71–84°F (${w2 && w2.textContent.replace(/\s+/g, " ")})`);
-  check(a.$('[data-tend="Rubber Ducky"]'), "with what's due below it");
+  check(a.$('[data-tjob="mist"][data-bin="Rubber Ducky"]'), "with what's due below it");
   // days late count from the day back (Dec 23): Rubber Ducky was due Dec 24 anyway; widget lates never pass 1
   const p2 = a.w.IsoApp.remPlan(); check(p2.length > 0, "reminders carry on after the trip");
   await a.click('[data-app="welcomeok"]', 150);

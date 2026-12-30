@@ -351,6 +351,14 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
   // the list view with the kit: grouped by species, each a heading (its bins and count) over its rows
   function kColonyList(card, list) {
     const Bt = B(), groups = new Map(), [ws, we] = weekBounds();
+    // (Sort Colonies, isotend.js: by rack, a heading per rack in rack order; most due first, one list in that order)
+    const T = TD(), mode = T ? T.sortMode() : "name";
+    if (T && mode !== "name" && (mode === "due" || T.hasRacks(list))) {
+      const sorted = T.sortBins(card, list, mode);
+      if (mode === "due") return `<section class="iso-group"><h3 class="k-sect k-vh">Most Due First</h3><div class="k-rows">${sorted.map((b) => kRowBin(card, b, ws, we)).join("")}</div></section>`;
+      const by = new Map(); sorted.forEach((b) => { const k = T.rackOf(b) || "No Rack Set"; if (!by.has(k)) by.set(k, []); by.get(k).push(b); });
+      return [...by.entries()].map(([k, bs]) => `<section class="iso-group"><h3 class="k-sect">${esc(k)}<small>${bs.length} ${bs.length === 1 ? "Bin" : "Bins"}</small></h3><div class="k-rows">${bs.map((b) => kRowBin(card, b, ws, we)).join("")}</div></section>`).join("");
+    }
     for (const b of list) { const k = Bt ? Bt.speciesOf(b.summary) : b.summary; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(b); }
     // (species with one bin side by side share one set of rows, so on a tablet they fill both columns; each was its own
     // section with one row, and the list stood in the left half. Their headings stay, for screen readers only)
@@ -387,13 +395,13 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
       const test = filterOf(card, c), counts = Object.fromEntries(FILTERS.map(([k]) => [k, c.live.filter(test[k]).length]));
       let f = s.isoFilter && counts[s.isoFilter] ? s.isoFilter : "all";
       if (f !== s.isoFilter && s.isoFilter) s.isoFilter = "all"; // an emptied filter is let go, so it doesn't come back on its own later
-      const shown = c.live.filter(test[f]);
+      const shown = TD() ? TD().sortBins(card, c.live.filter(test[f])) : c.live.filter(test[f]);
       const chips = c.live.length >= 4 && FILTERS.some(([k]) => k !== "all" && counts[k]) ? `<div class="iso-chips iso-filter${K() ? " k-chips" : ""}" role="group" aria-label="Show">${FILTERS.filter(([k]) => k === "all" || counts[k]).map(([k, n]) => `<button data-isofilter="${k}" class="${K() ? "k-chip" : ""}${k === f ? " on" : ""}" aria-pressed="${k === f}">${K() ? K().chipN(n, counts[k]) : `${n} ${counts[k]}`}</button>`).join("")}</div>` : "";
       const Bt = B(); let tot = 0, anyCount = false;
       if (Bt) for (const b of c.live) { if ((b._d || {}).kind === "springtail") continue; const x = Bt.countOf(b); if (x.n != null) { tot += x.n; anyCount = true; } }
       const probs = counts.problem, due = dueCount(card, c); // (problems have their own box)
       const stats = K() ? K().stats([[c.live.length, c.live.length === 1 ? "Colony" : "Colonies"], [anyCount ? (tot >= 10000 ? `${(tot / 1000).toFixed(tot >= 100000 ? 0 : 1)}k` : tot.toLocaleString("en-US")) : "—", "Isopods", "ok"], [due, "Due", due ? "warn" : ""], [probs, probs === 1 ? "Problem" : "Problems", probs ? "late" : ""]], `data-tab="today" aria-label="Today: ${due} Due${probs ? `, ${probs} ${probs === 1 ? "Problem" : "Problems"}` : ""}"`) : `<div class="iso-stats"><div><b>${c.live.length}</b><span>${c.live.length === 1 ? "Colony" : "Colonies"}</span></div><div><b class="leaf">${anyCount ? (tot >= 10000 ? `${(tot / 1000).toFixed(tot >= 100000 ? 0 : 1)}k` : tot.toLocaleString("en-US")) : "—"}</b><span>Isopods</span></div><div><b class="${due ? "warn" : ""}">${due}</b><span>Due</span></div><div><b class="${probs ? "warn" : ""}">${probs}</b><span>${probs === 1 ? "Problem" : "Problems"}</span></div></div>`;
-      body = `${samplesBar()}${stats}${firstHint(c)}${(() => { const x = homeExtra(card, c); return x ? `<div class="iso-sum">${esc(x)}</div>` : ""; })()}${X() ? X().roomRowHtml(card, c) : ""}${chips}${K() ? `<div class="k-listhead"><h2 class="k-sect">Your Colonies</h2>${K().viewSwitch(s.isoView === "list" ? "list" : "cards", "Show Colonies As")}</div>${s.isoView === "list" ? kColonyList(card, shown) : `<div class="k-pcards">${(() => { const [ws, we] = weekBounds(); return shown.map((b) => kCardBin(card, b, ws, we)).join(""); })()}</div>`}` : s.isoView === "list" ? colonyList(card, shown) : `<div class="grid">${colonyTiles(card, shown)}</div>`}`;
+      body = `${samplesBar()}${stats}${firstHint(c)}${(() => { const x = homeExtra(card, c); return x ? `<div class="iso-sum">${esc(x)}</div>` : ""; })()}${X() ? X().roomRowHtml(card, c) : ""}${chips}${K() ? `<div class="k-listhead"><h2 class="k-sect">Your Colonies</h2>${TD() && c.live.length > 1 ? TD().sortBtnHtml() : ""}${K().viewSwitch(s.isoView === "list" ? "list" : "cards", "Show Colonies As")}</div>${s.isoView === "list" ? kColonyList(card, shown) : `<div class="k-pcards">${(() => { const [ws, we] = weekBounds(); return shown.map((b) => kCardBin(card, b, ws, we)).join(""); })()}</div>`}` : s.isoView === "list" ? colonyList(card, shown) : `<div class="grid">${colonyTiles(card, shown)}</div>`}`;
     }
     return bar(card, "Colonies", `<button class="ib" id="searchbtn" aria-label="Search">🔍</button>${c.live.length ? `<button class="ib" id="addbtn" aria-label="Add A Colony">🌱<span class="ibt"> Add</span></button>` : ""}<button class="ib" data-isotool="tools" aria-label="Colony Tools">⋯</button>`, true)
       + `<div class="iso-wrap">${body}${card._archivedHtml(c.archived.map((x) => ({ key: x.summary, name: x.summary })))}</div>`
@@ -426,20 +434,27 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
     // amber. Not around a trip, whose days don't count as late)
     const lateBy = {}; if (!(R && (away || wb || (R.trip && R.trip())))) { try { ((card.dueSchedule(1)[0] || {}).items || []).forEach((it) => { lateBy[`${it.kind}|${it.bin}`] = it.late; }); } catch (e) { /* no lateness: "Due" */ } }
     const dueSub = (what, word, bin) => { const n = lateBy[`${word}|${bin}`] || 0; return n > 0 ? [`${what} Overdue ${n}d`, "late"] : [`${what} Due`, "warn"]; };
-    if (mist.length) cards.push(sect(`💧 Mist + Feed (${mist.length})`, mist.map((b) => k ? kRow(kic("drop"), esc(b.summary), dueSub("Misted + Fed", "Misting", b.summary)[0], `data-open="${esc(b.summary)}"`, go(`data-tend="${esc(b.summary)}"`, `Misted + Fed: ${b.summary}`, "💧 Done"), dueSub("Misted + Fed", "Misting", b.summary)[1])
+    // the Tending Round (isotend.js, Dec 30 2026): By Bin, the default, walks the bins in rack order, each with its due jobs
+    // as toggles; By Job is the list below, a section per job
+    const T = k && c.live.length ? W.ARC.ISOTEND : null, byBin = T && T.todayView() === "bin";
+    let rd = null;
+    if (T) rd = T.roundHtml(card, c, mine);
+    // (and the Log sheet's way in, under the round: Today has no floating + Log, which covered its last row)
+    if (byBin && rd.any) cards.push(rd.html + `<div class="iso-btns iso-tlog"><button class="k-btn sec iso-btn" id="isofab2">${kic("plus", 20)}Log Something</button></div>`);
+    if (!byBin && mist.length) cards.push(sect(`💧 Mist + Feed (${mist.length})`, mist.map((b) => k ? kRow(kic("drop"), esc(b.summary), dueSub("Misted + Fed", "Misting", b.summary)[0], `data-open="${esc(b.summary)}"`, go(`data-tend="${esc(b.summary)}"`, `Misted + Fed: ${b.summary}`, "💧 Done"), dueSub("Misted + Fed", "Misting", b.summary)[1])
       : `<div class="iso-row"><button class="nmb" data-open="${esc(b.summary)}">${esc(b.summary)}</button><button class="go" data-tend="${esc(b.summary)}" aria-label="Misted + Fed: ${esc(b.summary)}">💧 Done</button></div>`).join("")));
-    for (const k of ["protein", "calcium", "topup"]) {
+    for (const k of byBin ? [] : ["protein", "calcium", "topup"]) {
       const names = due[k] || [];
       if (!names.length) continue;
       const [ic, word] = SCHED_WORD[k], ev = k === "topup" ? "Litter / Substrate Top-Up" : word;
       cards.push(sect(`${ic} ${esc(word)} (${names.length})`, names.map((n) => k ? kRow(kic(evIcon(word)), esc(n), esc(dueSub(word, { protein: "Protein", calcium: "Calcium", topup: "Top-Up" }[k], n)[0]), `data-open="${esc(n)}"`, go(`data-qlog="${esc(ev)}" data-bin="${esc(n)}"`, `${word}: ${n}`, `${ic} Done`), dueSub(word, { protein: "Protein", calcium: "Calcium", topup: "Top-Up" }[k], n)[1])
         : `<div class="iso-row"><button class="nmb" data-open="${esc(n)}">${esc(n)}</button><button class="go" data-qlog="${esc(ev)}" data-bin="${esc(n)}" aria-label="${esc(word)}: ${esc(n)}">${ic} Done</button></div>`).join("")));
     }
-    const probs = c.live.filter((b) => String(b._d.problem || "").trim());
+    const probs = byBin ? [] : c.live.filter((b) => String(b._d.problem || "").trim());
     if (probs.length) cards.push(sect(`⚠️ Problems (${probs.length})`, probs.map((b) => k ? kRow(kic("warn"), esc(b.summary), esc(b._d.problem), `data-open="${esc(b.summary)}"`, go(`data-qlog="Problem Cleared" data-bin="${esc(b.summary)}"`, "", "✅ Cleared"), "late")
       : `<div class="iso-row"><button class="nmb" data-open="${esc(b.summary)}">${esc(b.summary)}<small>${esc(b._d.problem)}</small></button><button class="go" data-qlog="Problem Cleared" data-bin="${esc(b.summary)}">✅ Cleared</button></div>`).join("")));
     // the colonies' own jobs (Add A Job): the job, its colony and how late, then Done (a Note naming the job)
-    const jd = dueJobs(card, c.live.filter((b) => mine(b.summary)));
+    const jd = byBin ? [] : dueJobs(card, c.live.filter((b) => mine(b.summary)));
     if (jd.length) cards.push(sect(`📋 Jobs (${jd.length})`, jd.map(({ b, j }) => { const when = j.late > 0 ? `Overdue ${j.late}d` : "Due Today", said = `${b.summary} · ${when}`; return k ? kRow(kic("clipboard"), esc(j.name), esc(said), `data-open="${esc(b.summary)}"`, go(`data-jobdo="${esc(j.id)}" data-bin="${esc(b.summary)}"`, `Done: ${j.name}, ${b.summary}`, "✅ Done"), j.late > 0 ? "late" : "warn")
       : `<div class="iso-row"><button class="nmb" data-open="${esc(b.summary)}">${esc(j.name)}<small>${esc(said)}</small></button><button class="go" data-jobdo="${esc(j.id)}" data-bin="${esc(b.summary)}" aria-label="Done: ${esc(j.name)}, ${esc(b.summary)}">✅ Done</button></div>`; }).join("")));
     const qd = quarDone(card, c);
@@ -461,7 +476,7 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
       : `<div class="iso-card"><h2>🗓️ Coming Up</h2>${next.slice(0, 7).map((d) => `<div class="iso-row"><span class="nm"><b>${esc(ARC.prettyShort ? ARC.prettyShort(d.date) : d.date)}</b><small>${esc(d.named.join(" · "))}</small></span></div>`).join("")}</div>`;
     const body = !c.live.length
       ? emptyHtml("📅", "Nothing Due Yet", "Once you add a colony, what needs misting, feeding and topping up shows here each day.", `<div class="iso-btns"><button class="k-btn pri iso-btn gold" id="addbtn">🌱 Add Your First Colony</button></div>`)
-      : wbHtml + room.top + (cards.length ? cards.join("") : wbHtml ? "" : emptyHtml("🌿", "All Caught Up", "Every colony is tended. Nice work.", K() ? `<button class="k-btn pri iso-btn" id="isofab2">${kic("plus", 20)}Log Something</button>` : "")) + nextHtml + room.bottom;
+      : wbHtml + room.top + (T ? T.remindHtml(rd.p.total - rd.p.done) + (rd.p.total || cards.length ? T.viewSwitchHtml() + T.progressHtml(rd.p) : "") : "") + (cards.length ? cards.join("") : wbHtml ? "" : emptyHtml("🌿", "All Caught Up", "Every colony is tended. Nice work.", K() ? `<button class="k-btn pri iso-btn" id="isofab2">${kic("plus", 20)}Log Something</button>` : "")) + nextHtml + room.bottom;
     // (with the shared kit: Search as on the other tabs, and Tend All keeps its words: a lone drop wouldn't say what it does)
     return bar(card, "Today", W.APPKIT ? `<button class="ib" id="searchbtn" aria-label="Search">🔍</button>${c.live.length ? `<button class="k-btn sec" id="tendall" ${st(card).tendingAll || !mist.length ? "disabled" : ""}>Tend All</button>` : ""}`
       : c.live.length ? `<button class="ib" id="tendall" ${st(card).tendingAll || !mist.length ? "disabled" : ""}>💧 Tend All</button>` : "")
@@ -578,13 +593,16 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
     </div></div>`;
   }
 
+  const TD = () => (K() && ARC.ISOTEND ? ARC.ISOTEND : null); // (the Tending Round, the Log sheet, Count Estimate: isotend.js)
   function page(card, c) {
     const s = st(card), t = tab(card);
     const fn = { colonies, today, log: logPage, money, more }[t];
     let html;
     try { html = fn(card, c); } catch (e) { html = bar(card, (W.ISO_CONFIG && W.ISO_CONFIG.appName) || "Leaflitter", "") + `<div class="iso-wrap">${emptyHtml("⚠️", "Can't Show This Page", String((e && e.message) || e))}</div>`; }
     // the Log sheet only when the card has nothing open itself
-    const sheet = s.isoSheet && !s.open && !s.modal && c.live.length ? logSheet(card, c) : "";
+    // (with the kit: Siphon's Log sheet, isotend.js, which can sit over a colony's page; + Log there opens it for that colony)
+    if (TD() && s.isoSheet && (s.isoTool || s.isoChart || s.isoLbl)) s.isoSheet = false;
+    const sheet = TD() ? (s.isoSheet && !s.modal && !s.editing && c.live.length ? TD().sheetHtml(card, c) : "") + TD().overlays(card, c) : s.isoSheet && !s.open && !s.modal && c.live.length ? logSheet(card, c) : "";
     // a breeder tool (isobreed.js), likewise only when the card has nothing open
     const tool = s.isoTool && !s.open && !s.modal && B() ? B().sheetHtml(card, c) : "";
     if (s.isoTool && (s.open || s.modal)) s.isoTool = null;
@@ -595,9 +613,10 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
     const lbl = s.isoLbl && !s.open && !s.modal && ARC.ISOLABEL ? ARC.ISOLABEL.sheetHtml(card) : "";
     if (s.isoLbl && (s.open || s.modal)) s.isoLbl = null;
     // + Log on a colony's page too (the approved draft, as Siphon's tank and Corkbark's animal): it goes to the page's own Log form
-    const ob = s.open && !s.modal && !s.editing && !s.jobFor && !s.isoTool && K() ? c.live.find((b) => b.summary === s.open) : null;
-    const dfab = ob ? `<button class="iso-fab k-fab k-dfab" id="isodfab" aria-label="Log Something For ${esc(ob.summary)}">${K().fab("Log")}</button>` : "";
-    return `<div class="iso-app" data-page="${t}"${/id="isofab"/.test(html) ? " data-fab" : ""}>${html}</div>${nav(card, c)}${sheet}${tool}${chart}${lbl}${dfab}`;
+    // (not on the page's History tab: its own form is there, and the button covered that tab's Edit and Delete)
+    const ob = s.open && !s.modal && !s.editing && !s.jobFor && !s.isoTool && !s.isoSheet && K() ? c.live.find((b) => b.summary === s.open) : null;
+    const dfab = ob ? `<button class="iso-fab k-fab k-dfab" id="isodfab"${s.isoDtab === "log" && s.isoDtabFor === s.open ? " hidden" : ""} aria-label="Log Something For ${esc(ob.summary)}">${K().fab("Log")}</button>` : "";
+    return `<div class="iso-app" data-page="${t}"${/id="isofab"/.test(html) ? " data-fab" : ""}>${html}</div>${nav(card, c)}${tool}${chart}${lbl}${dfab}${sheet}`;
   }
 
   // a tap that lands on the bottom bar right after a tap in a sheet or popup (a double tap on Save as it closes) is the same
@@ -615,7 +634,7 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
     const lost = (!!s.editLog && editTyped(card)) || ovTyped(card);
     if (!s.editLog && card._cancelOk) card._cancelOk(); // (an edit left open says "Discarded Changes", as closing it does)
     const lostTool = !!(s.isoTool && B() && B().typed(card));
-    Object.assign(s, { tab: t, isoSheet: false, isoTool: null, isoChart: null, isoChShare: null, isoChFrom: null, isoLbl: null, isoBulk: null, isoSplit: null, isoCull: null, open: null, modal: null, editing: null, editLog: null, confirmDel: null });
+    Object.assign(s, { tab: t, isoSheet: false, isoTool: null, isoChart: null, isoChShare: null, isoChFrom: null, isoLbl: null, isoBulk: null, isoSplit: null, isoCull: null, isoSort: false, isoRacks: false, isoRackT: null, isoEst: null, open: null, modal: null, editing: null, editLog: null, confirmDel: null });
     card._render();
     try { W.scrollTo(0, 0); } catch (e) { /* jsdom */ }
     if (app() && app().tabChanged) app().tabChanged(t);
@@ -663,7 +682,7 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
     if (W.APPKIT && W.APPKIT.rowIcons) { if (tab(card) === "more" && !s.open) W.APPKIT.rowIcons(r.querySelector(".iso-app")); if (s.isoTool === "tools") r.querySelectorAll(".overlay").forEach((o) => W.APPKIT.rowIcons(o)); } // (More's and Colony Tools' rows: the kit's line icons, as Siphon's)
     if (ARC.photoTL && r.getElementById("isophsize")) ARC.photoTL.sizeNote(r.getElementById("isophsize")); // (Photo Timeline: what the photos add to a backup)
     // a colony opened from the Log sheet closes the sheet
-    if (s.open && s.isoSheet) s.isoSheet = false;
+    if (s.open && s.isoSheet && !TD()) s.isoSheet = false;
     r.querySelectorAll("[data-tab]").forEach((el) => el.addEventListener("click", () => { if (el.closest(".iso-nav") && tappedThrough(card)) return; go(card, el.dataset.tab); }));
     // (once per card: taps in any popup or sheet are noted for the tap-through guard above)
     // A tap on the page (not in a popup) right after one that closed a sheet or moved a row (Save, 💧, Done) is that same
@@ -687,7 +706,8 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
     }
     const openSheet = () => { s.isoSheet = true; card._render(); setTimeout(() => r.getElementById("isosheett")?.focus(), 30); };
     ["isofab", "isofab2", "isofab3"].forEach((id) => r.getElementById(id)?.addEventListener("click", openSheet));
-    r.getElementById("isodfab")?.addEventListener("click", () => { const m = r.querySelector("#ov > .modal.k-detail"); if (m) kitTab(m, s, "log"); const ev = r.querySelector("#ov #ev"); if (!ev) return; try { ev.scrollIntoView({ block: "center", behavior: "smooth" }); } catch (e) { ev.scrollIntoView(); } ev.focus({ preventScroll: true }); });
+    if (TD()) r.getElementById("isodfab")?.addEventListener("click", () => { s.ltPick = s.open; s.ltMulti = false; openSheet(); });
+    else r.getElementById("isodfab")?.addEventListener("click", () => { const m = r.querySelector("#ov > .modal.k-detail"); if (m) kitTab(m, s, "log"); const ev = r.querySelector("#ov #ev"); if (!ev) return; try { ev.scrollIntoView({ block: "center", behavior: "smooth" }); } catch (e) { ev.scrollIntoView(); } ev.focus({ preventScroll: true }); });
     const closeSheet = () => { s.isoSheet = false; card._render(); };
     r.getElementById("isosheetx")?.addEventListener("click", closeSheet);
     r.getElementById("isosheetov")?.addEventListener("click", (e) => { if (e.target.id === "isosheetov") closeSheet(); });
@@ -709,6 +729,7 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
     // breeder tools (isobreed.js): from Colonies' ⋯, the Log sheet and the first-run card
     r.querySelectorAll("[data-isotool]").forEach((el) => { if (!el.closest("#isotoolov") && el.dataset.isotool && B()) el.addEventListener("click", () => B().open(card, el.dataset.isotool)); });
     if (B()) B().bind(card);
+    if (TD()) TD().bind(card);
     if (ARC.ISOSELL) ARC.ISOSELL.bind(card); // (Buyer Book, sale details, Available List; the colony's ⏳ Waiting chip)
     if (X()) X().bind(card);
     if (ARC.ISOLABEL) ARC.ISOLABEL.bind(card); // (🏷️ Label in a colony's footer, and the label sheet)
@@ -862,6 +883,7 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
     // (each fact once: with a Count tile, the hero's line doesn't say the count again)
     if ((kitTiles(Kt, m, b, card, s) || []).includes("Count") && x.n != null) { const hs = hEl.querySelector(".k-hero-sub"), rest = sub0 ? sub0.textContent.trim() : ""; if (hs) { if (rest) hs.textContent = rest; else hs.remove(); } }
     kitTabs(card, s, m);
+    if (TD() && b) TD().detail(card, m, b);
     if (fo && fo !== r.activeElement && fo.isConnected && !fo.closest("[hidden]")) { try { fo.focus({ preventScroll: true }); } catch (e) { /* no focus here */ } }
   }
   // the colony page's status tiles (the kit's .k-tiles, as Siphon's tank page and Corkbark's animal page): Misted + Fed,
@@ -908,7 +930,7 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
   }
   // the colony page's underline tabs (the kit's .k-tabs, as Siphon's and Corkbark's): the card's sections, all kept, each
   // under one tab by its heading; the tab is remembered while the colony is open (s.isoDtab), + Log opens Log
-  const DTABS = [["overview", "Overview"], ["growth", "Growth"], ["log", "Log"], ["photos", "Photos"], ["details", "Details"]];
+  const DTABS = [["overview", "Overview"], ["growth", "Growth"], ["log", "History"], ["photos", "Photos"], ["details", "Details"]];
   const SECT_TAB = { Status: "overview", Jobs: "overview", "Weekly Tending": "overview", "Colony Size": "growth", "Photo Timeline": "photos", "Log Something": "log", Recent: "log", "Species Guide": "details", "Care Card": "details" };
   function kitTabs(card, s, m) {
     if (s.isoDtabFor !== s.open) { s.isoDtabFor = s.open; s.isoDtab = "overview"; }
@@ -938,6 +960,7 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
     s.isoDtab = k;
     m.querySelectorAll(":scope > .k-tabs > [data-kdtab]").forEach((b) => { const on = b.dataset.kdtab === k; b.setAttribute("aria-selected", String(on)); b.tabIndex = on ? 0 : -1; });
     m.querySelectorAll(":scope > .k-dpanel").forEach((p) => { p.hidden = p.dataset.kdp !== k; });
+    const f = m.getRootNode && m.getRootNode().getElementById ? m.getRootNode().getElementById("isodfab") : null; if (f) f.hidden = k === "log"; // (+ Log: not over History's own form)
   }
   // an entry edited in the Log tab (not in a popup, so the card's own check doesn't see it): leaving it says so if anything typed is dropped
   function editTyped(card) {
@@ -948,6 +971,7 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
   // Android Back: the Log sheet, then any other page back to Colonies. true when it did something.
   function back(card) {
     const s = st(card);
+    if (TD() && TD().back(card)) return true;
     if (s.isoSheet) { s.isoSheet = false; card._render(); return true; }
     // a chart sheet: closed (Share Colony goes back to its colony)
     if (s.isoChart && X()) { X().close(card); return true; }
@@ -962,5 +986,5 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
     return false;
   }
 
-  ARC.ISOAPP = { icon: (n, size) => kic(n, size), get css() { return css + (X() ? X().css : "") + (ARC.ISOLABEL ? ARC.ISOLABEL.css : "") + (ARC.ISOSELL ? ARC.ISOSELL.css : ""); }, page, bind, back, go, TABS, headLevels };
+  ARC.ISOAPP = { icon: (n, size) => kic(n, size), get css() { return css + (TD() ? TD().css : "") + (X() ? X().css : "") + (ARC.ISOLABEL ? ARC.ISOLABEL.css : "") + (ARC.ISOSELL ? ARC.ISOSELL.css : ""); }, page, bind, back, go, TABS, headLevels };
 })();

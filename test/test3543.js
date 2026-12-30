@@ -45,9 +45,11 @@ const assert = require("assert");
     const inert = await h.page.evaluate(() => { const r = document.querySelector("isopod-room-card").shadowRoot; return { list: !!r.querySelector(".iso-app").inert, nav: !!r.querySelector(".k-nav").closest("[inert]"), fab: !!r.querySelector(".k-dfab").closest("[inert]"), band: !!r.querySelector(".k-dband") }; });
     assert.deepStrictEqual(inert, { list: true, nav: false, fab: false, band: false }, "leaflitter: the list behind the colony page is inert, the bar and + Log aren't, and + Log floats with no band behind it (test5100)");
     await fab(h); await h.wait(900);
-    const foc = await h.page.evaluate(() => { const r = document.querySelector("isopod-room-card").shadowRoot, a = r.activeElement; const e = r.getElementById("ev").getBoundingClientRect(); return { id: a && a.id, inView: e.top >= 0 && e.bottom <= innerHeight }; });
-    assert.ok(foc.id === "ev" && foc.inView, `leaflitter: + Log takes you to the colony's Log form (${JSON.stringify(foc)})`);
-    assert.strictEqual(await h.page.evaluate(() => document.querySelector("isopod-room-card").shadowRoot.querySelector(".k-tabs [aria-selected=true]").dataset.kdtab), "log", "leaflitter: on its Log tab");
+    // (Dec 30 2026: + Log on a colony's page opens the Log sheet for that colony, over the page, as Siphon's and Corkbark's;
+    // the page's own form is under its History tab, where + Log isn't drawn)
+    const foc = await h.page.evaluate(() => { const r = document.querySelector("isopod-room-card").shadowRoot, a = r.activeElement, p = r.querySelector("#isosheetov .bpick"); return { id: a && a.id, sheet: !!r.getElementById("isosheetov"), for: p ? p.textContent.trim() : "", open: document.querySelector("isopod-room-card")._state.open }; });
+    assert.ok(foc.id === "isosheett" && foc.sheet && foc.open && foc.for.includes(foc.open), `leaflitter: + Log opens the Log sheet for this colony (${JSON.stringify(foc)})`);
+    await h.page.evaluate(() => document.querySelector("isopod-room-card").shadowRoot.getElementById("isosheetx").click()); await h.wait(400);
     await h.page.evaluate(() => document.querySelector("isopod-room-card").shadowRoot.querySelector("[data-kdtab=details]").click()); await h.wait(300);
     const det = await h.page.evaluate(() => { const r = document.querySelector("isopod-room-card").shadowRoot; return { foot: !!r.querySelector("#kdp-details .foot") && !r.getElementById("kdp-details").hidden, logHidden: r.getElementById("kdp-log").hidden }; });
     assert.deepStrictEqual(det, { foot: true, logHidden: true }, "leaflitter: Details shows the colony's footer, the Log tab hides");

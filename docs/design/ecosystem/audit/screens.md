@@ -163,7 +163,7 @@ The look audit's crawl (test/audit-rig.js), 2026-12-28: every page, sheet and po
 | 7 | Powder Orange | sheet | (its own) | main → 🌿Powder Orange~25New |
 | 8 | Rubber Ducky | sheet | (its own) | main → 🍄Rubber Ducky~24New |
 | 9 | Today | page | today | today |
-| 10 | What Happened? | sheet | logsheet | today → Log Something |
+| 10 | Log | sheet | logsheet | today → Log Something |
 | 11 | Log | page | log | log |
 | 12 | Add A Photo | sheet | photo | log → Add Photo: Sold Dec 24 |
 | 13 | Money | page | money | money |

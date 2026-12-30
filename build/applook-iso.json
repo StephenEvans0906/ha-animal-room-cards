@@ -3,6 +3,7 @@
   "apps/shared/appkit.js",
   "apps/isopod/src/isobreed.js",
   "apps/isopod/src/isolayout.js",
+  "apps/isopod/src/isotend.js",
   "apps/isopod/src/isoguide-data.js",
   "apps/isopod/src/isoguide.js",
   "apps/isopod/src/isoarrive.js",
