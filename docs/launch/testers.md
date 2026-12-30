@@ -266,3 +266,12 @@ Stephen bought Testers Community's Starter plan ($15, 15 testers, 16 days, start
 Their group `testers-community@googlegroups.com` was added to Closed testing (Alpha) alongside `siphon-testers@googlegroups.com`,
 and the Alpha track was opened to all countries (production stays US-only). Expected finish: about 2027-01-09. Their final
 report includes suggested Production Access form answers: check every answer against Siphon's real numbers before using it.
+
+## Corkbark And Leaflitter Paid Testers (Added 2026-12-30)
+Stephen approved and the PC session bought Testers Community's Starter plan once per app ($15 each, $30.00 in all; 15 testers,
+16 days), submitted Dec 30 with each app's opt-in link (https://play.google.com/apps/testing/app.onemoretank.reptiles and
+.../app.onemoretank.isopods). Both closed tests had graphic and tester-list changes in Google review that day, so testers may
+only be able to join once those are approved. The 14 days count from when 12 testers have opted in. They asked whether the
+apps were built with PWABuilder or Bubblewrap (not accepted); answered no, both use Capacitor.
+Their advice (Siphon's welcome email): ship at least 2-3 updates during the test to help the production application. Plan:
+a Play build of each room app with the Dec 30 QA fixes and the 1.0.1 notes, then roughly one more a week; Siphon 1.0.11 likewise.

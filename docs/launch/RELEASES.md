@@ -118,6 +118,7 @@ The log fell 5 days behind once (Dec 24-29). From now on step 10 happens in the 
 | 2026-12-30 | Siphon | App Store | 1.0.2 / 5034 | 7ea6f9c | Approved ~7:20 AM AZ, Ready for Distribution (released automatically) ~7:30 AM AZ |
 | 2026-12-29 | Siphon | Google Play | 1.0.10 / 10 | 237256f | Published to closed testers (seen live Dec 30 by the PC session) |
 | 2026-12-30 | All 3 | Google Play | listing | - | New phone screenshots (v2, real photos) submitted for review ~8:30 AM AZ; not labeled AI. Siphon icon and feature graphic declared AI |
+| 2026-12-30 | Corkbark, Leaflitter | Google Play | closed test | - | Testers Community Starter plan bought for each ($30 total) and submitted; new feature graphics and tester changes in Google review. Siphon's new screenshots, feature graphic and description published |
 
 ## After Duet R11 (Stephen, Dec 27 2026)
 - Split the GitHub test run across 3 machines (a matrix in .github/workflows/test.yml, each running a third of test/run.js),
