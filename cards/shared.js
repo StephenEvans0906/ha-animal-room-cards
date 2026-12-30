@@ -1511,8 +1511,8 @@ class RoomCardBase extends HTMLElement {
       ${cfg.hasTrade ? `<label>Type<select id="stype"><option value="Sold" ${!isTrade ? "selected" : ""}>Sold</option><option value="Traded" ${isTrade ? "selected" : ""}>Traded</option></select></label>` : ""}
       ${cfg.whatOptions ? forHtml : ""}${whatHtml}
       <div class="row2"><label>How Many<input id="sqty" inputmode="numeric" placeholder="${esc(cfg.qtyPh || "")}"${pv("qty")}></label>
-      <label>Total Received $${isTrade ? " (Optional)" : ""}<input id="sprice" inputmode="decimal"${isTrade ? "" : pv("price")}></label></div>
-      <div class="muted small" id="sprefill" aria-live="polite">${pre && pre.say ? esc(pre.say) : ""}</div>
+      <label>Total Received $${isTrade ? " (Optional)" : ""}<input id="sprice" inputmode="decimal"${isTrade ? "" : pv("price")}></label></div>${cfg.prefill || pre ? `
+      <div class="muted small" id="sprefill" aria-live="polite">${pre && pre.say ? esc(pre.say) : ""}</div>` : ""}
       <div class="muted small meach" id="seach" aria-live="polite"></div>
       <label>${isTrade ? "Traded With" : "Buyer"} (Optional)<input id="sbuyer" maxlength="200" placeholder="${isTrade ? "Who you traded with" : "Who bought it"}"${pv("buyer")}${names.length ? ` list="sbuyer_l" autocomplete="off"` : ""}></label>${names.length ? `<datalist id="sbuyer_l">${names.slice(0, 80).map((x) => `<option value="${esc(x)}"></option>`).join("")}</datalist>` : ""}
       ${cfg.platforms ? this._suggestHtml("splatform", "Platform", "e.g. Facebook, AquaBid", cfg.platforms()) : ""}
