@@ -284,6 +284,15 @@
   const PREY_RULE = { grow: [10, 15], adult: [5, 7] };
   // the freezer: a purchase still in it past this many days is Old (9 months, as the Reptile Room card has it)
   const REGURG_DAYS = 14;
+  // a reading out of its target (corktrust #12): this much give before it's called out (79 °F on a 75–78 °F night is fine)
+  const OUT_SLACK = { t: 2, rh: 3 };
+  const outOf = (v, r, slack) => (r && v != null ? (v < r[0] - slack ? "low" : v > r[1] + slack ? "high" : "") : "");
+  const OUT_TIP = {
+    rhlow: "Humidity low? Try a bigger water bowl, cover part of the screen top, or add a damp moss hide.",
+    rhhigh: "Humidity high? Open up some ventilation, use a smaller water bowl and let the substrate dry a little.",
+    tlow: "Too cool? Check the thermostat and the heat source, and measure where the animal sits.",
+    thigh: "Too warm? Check the thermostat probe, raise or dim the heat lamp, and make sure there's a cooler side.",
+  };
   const GRAVID_MAX = 90; // days a gravid sign pauses feeding before the female comes back to the list (corktrust #11)
   const HATCH_SHED_MAX = 21; // a hatchling with no first shed logged comes due this many days after hatching
   const OLD_DAYS = 270, SHOP_DAYS = 21, ORDER_LEAD = 14, ORDER_DAYS = 35;
@@ -535,14 +544,16 @@
       const targets = TGT.map(([k, label, unit]) => { const r = rangeOf(a.tgt, k); return r ? { k, label, unit, min: r[0], max: r[1] } : null; }).filter(Boolean);
       if (a.group !== "amphibian") targets.sort((x, y) => (x.unit === "°F" ? 0 : 1) - (y.unit === "°F" ? 0 : 1)); // humidity first for amphibians, temperature first for reptiles
       // each is checked on its own newest reading (a temperature-only reading doesn't clear a humidity warning)
-      const fresh = (r) => r && realDate(r.date) && daysBetween(r.date, today) <= 3;
+      // (corktrust #12: a reading counts for about a day (today's or yesterday's), says how old it is, has OUT_SLACK of give
+      // and carries a short tip; one Out Of Range row on Today, never repeated under Needs Doing)
+      const fresh = (r) => r && realDate(r.date) && daysBetween(r.date, today) <= 1;
       if (fresh(lastRh)) {
-        const tod = lastRh.night ? "Night" : "Day", rr = rangeOf(a.tgt, "rh" + tod), v = lastRh.rh;
-        if (rr && (v < rr[0] || v > rr[1])) alerts.push({ k: "rh", text: `Humidity ${v < rr[0] ? "Low" : "High"}: ${fmtG(v)}% (${tod} Target ${rr[0]}–${rr[1]}%)` });
+        const tod = lastRh.night ? "Night" : "Day", rr = rangeOf(a.tgt, "rh" + tod), v = lastRh.rh, k = outOf(v, rr, OUT_SLACK.rh);
+        if (k) alerts.push({ k: "rh", dir: k, tip: OUT_TIP["rh" + k], date: lastRh.date, text: `Humidity ${k === "low" ? "Low" : "High"}: ${fmtG(v)}% ${ago(lastRh.date, today)} (${tod} Target ${rr[0]}–${rr[1]}%)` });
       }
       if (fresh(lastT)) {
-        const tod = lastT.night ? "Night" : "Day", tr = rangeOf(a.tgt, "t" + tod), v = lastT.tempF;
-        if (tr && (v < tr[0] || v > tr[1])) alerts.push({ k: "temp", text: `${v < tr[0] ? "Too Cool" : "Too Warm"}: ${fmtG(v)}°F (${tod} Target ${tr[0]}–${tr[1]}°F)` });
+        const tod = lastT.night ? "Night" : "Day", tr = rangeOf(a.tgt, "t" + tod), v = lastT.tempF, k = outOf(v, tr, OUT_SLACK.t);
+        if (k) alerts.push({ k: "temp", dir: k, tip: OUT_TIP["t" + k], date: lastT.date, text: `${k === "low" ? "Too Cool" : "Too Warm"}: ${fmtG(v)}°F ${ago(lastT.date, today)} (${tod} Target ${tr[0]}–${tr[1]}°F)` });
       }
       // a medication course: the newest Medication entry with a number of days, from its date; a dose a day
       let course = null;
@@ -653,7 +664,7 @@
       else if (a.status === "due") todayRows.push({ kind: "feed", state: "due", a, text: a.statusText, rank: 1, late: 0 });
       a.careDue.filter((c) => c.isDue).forEach((c) => todayRows.push({ kind: "care", state: c.late > 0 ? "late" : "due", a, care: c, text: c.late > 0 ? `${c.name}: Overdue ${c.late}d` : `${c.name} Due Today`, rank: c.late > 0 ? 0 : 1, late: c.late }));
       (a.jobList || []).filter((j) => j.isDue && !j.away).forEach((j) => todayRows.push({ kind: "job", state: j.late > 0 ? "late" : "due", a, job: j, text: j.late > 0 ? `${j.name}: Overdue ${j.late}d` : `${j.name} Due Today`, rank: j.late > 0 ? 0 : 1, late: j.late }));
-      a.alerts.forEach((al) => todayRows.push({ kind: "alert", state: "warn", a, text: al.text, rank: 2 }));
+      a.alerts.filter((al) => al.k !== "temp" && al.k !== "rh").forEach((al) => todayRows.push({ kind: "alert", state: "warn", a, text: al.text, rank: 2 })); // (readings: Today's one Out Of Range row, corktrust #12)
       if (a.course && !a.course.dosed) todayRows.push({ kind: "dose", state: "due", a, text: `${a.course.what}: Day ${a.course.day} Of ${a.course.days}, Dose Due`, rank: 1 });
       if (a.quarantine && a.quarantine.done) todayRows.push({ kind: "quarantine", state: "ok", a, text: "Quarantine Done", rank: 3 });
       a.gearList.filter((g) => g.isDue).forEach((g) => todayRows.push({ kind: "gear", state: g.late > 0 ? "late" : "due", a, gear: g, text: g.late > 0 ? `${g.name}: Overdue ${g.late}d` : `${g.name} Due Today` /* (as the care rows: the button says the verb, R9 #22) */, rank: g.late > 0 ? 0 : 1, late: g.late }));
@@ -782,5 +793,5 @@
     return { ...r, steps, count: n, total: steps.length, allDone: all, doneOn: all ? steps.map((s) => s.doneOn).sort().pop() : "", late: !all && steps.some((s) => !s.done && s.dueDate && s.dueDate < today) };
   }
 
-  return { OLD_DAYS, fzQty, pullAhead, BULB_TYPES, BULB_MAX, BULB_SOON, gearAct, addMonths, bulbType, strengthOf, bulbLabel, isDueRow, GEAR_MAX, GROUPS, guessGroup, groupOf, FEED_MODES, feedModeOf, TGT, rangeOf, readNum, readRange, readTemp, readDate, readDays, readExpiry, sexOf, stageOf, fold, build, widgetData, P, txt, num, realDate, addDays, daysBetween, localToday, pretty, ago, fmtG, g2oz, fmtWeight, money, titleCase, CARE, careOf, cleanOwn, ownKey, OWN_MAX, awayOf, LABEL, QUALITY, QPICK, BADSHED, STAGE, PREY_RULE, WEEKDAYS, dnum, payFeedOnOrAfter, maintSnap, maintOf, maintClean, maintGap, maintLabel, maintLands, maintLandsTxt, MAINT_MODES, MAINT_DAYS, onOrAfterWeekday, isSnake, arrivalSteps, cleanArrival, arrivalView };
+  return { OUT_SLACK, OUT_TIP, outOf, OLD_DAYS, fzQty, pullAhead, BULB_TYPES, BULB_MAX, BULB_SOON, gearAct, addMonths, bulbType, strengthOf, bulbLabel, isDueRow, GEAR_MAX, GROUPS, guessGroup, groupOf, FEED_MODES, feedModeOf, TGT, rangeOf, readNum, readRange, readTemp, readDate, readDays, readExpiry, sexOf, stageOf, fold, build, widgetData, P, txt, num, realDate, addDays, daysBetween, localToday, pretty, ago, fmtG, g2oz, fmtWeight, money, titleCase, CARE, careOf, cleanOwn, ownKey, OWN_MAX, awayOf, LABEL, QUALITY, QPICK, BADSHED, STAGE, PREY_RULE, WEEKDAYS, dnum, payFeedOnOrAfter, maintSnap, maintOf, maintClean, maintGap, maintLabel, maintLands, maintLandsTxt, MAINT_MODES, MAINT_DAYS, onOrAfterWeekday, isSnake, arrivalSteps, cleanArrival, arrivalView };
 });

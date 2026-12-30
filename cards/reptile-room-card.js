@@ -224,7 +224,7 @@ class ReptileRoomCard extends RoomCardBase {
       const a = cleanAnimal(parse(it.description), it); a.realName = rTxt(it.summary); a.name = R_DISPLAY[a.id] || a.realName; a.uid = it.uid;
       const mine = logs.filter((l) => l._d.animalId === a.id);
       const last = (t) => { for (let i = mine.length - 1; i >= 0; i--) if (t.includes(mine[i]._d.type)) return mine[i]; return null; };
-      const lastOffer = last(["feed", "refuse"]), lastFeed = last(["feed"]), lastBlue = last(["blue"]), lastShed = last(["shed", "preshed"]); // (a Pre-lay Shed is a shed too, as Corkbark: corktrust #9)
+      const lastOffer = last(["feed", "refuse"]), lastFeed = last(["feed"]), lastBlue = last(["blue"]), lastShed = last(["shed"]);
       const weights = mine.filter((l) => l._d.type === "weight" && rNum(l._d.grams) > 0).map((l) => ({ date: l._d.date, g: rNum(l._d.grams), id: l._d.id, uid: l.uid }));
       let due = null, status = "none", statusText = "";
       // (only a feed or a shed ends In Blue: a refusal during blue keeps feeding paused, as Corkbark: corktrust #2)
