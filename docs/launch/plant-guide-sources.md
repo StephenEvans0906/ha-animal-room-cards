@@ -313,3 +313,616 @@ Source keys: `tropica` Tropica (https://tropica.com/), `flowgrow` Flowgrow (http
 - european-frogbit: European Frogbit (approximate): Wikipedia https://en.wikipedia.org/wiki/Hydrocharis_morsus-ranae
 - salvinia-natans: Salvinia Natans (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/salvinia-natans; Wikipedia https://en.wikipedia.org/wiki/Salvinia_natans
 - salvinia-auriculata: Salvinia Auriculata (approximate): Wikipedia https://en.wikipedia.org/wiki/Salvinia_auriculata
+
+## Added Dec 29 2026 (plant sweep: 610 plants; Buce Plant is a new source)
+
+- aciotis-acuminifolia: Aciotis Acuminifolia: Flowgrow https://www.flowgrow.de/db/aquaticplants/aciotis-acuminifolia; Buce Plant https://www.buceplant.com/products/aciotis-acuminifolia-aquatic-farmer-tissue-culture
+- acmella-repens: Acmella Repens: Flowgrow https://www.flowgrow.de/db/aquaticplants/acmella-repens; Aquasabi https://www.aquasabi.de/Acmella-repens_1; Wikipedia https://en.wikipedia.org/wiki/Acmella_repens
+- acorus-gramineus-pusillus: Acorus Gramineus 'Pusillus': Flowgrow https://www.flowgrow.de/db/aquaticplants/acorus-gramineus-pusillus; Aquasabi https://www.aquasabi.de/Acorus-gramineus-Pusillus_1; Wikipedia https://en.wikipedia.org/wiki/Acorus_gramineus
+- aeschynomene-fluitans: Aeschynomene Fluitans (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/aeschynomene-fluitans; Wikipedia https://en.wikipedia.org/wiki/Aeschynomene_fluitans
+- alternanthera-aquatica: Alternanthera Aquatica (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/alternanthera-aquatica
+- alternanthera-reineckii-green: Alternanthera Reineckii 'Green' (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/alternanthera-reineckii-grun-green; Wikipedia https://en.wikipedia.org/wiki/Alternanthera_reineckii
+- alternanthera-reineckii-kleines-papageienblatt: Alternanthera Reineckii 'Kleines Papageienblatt': Flowgrow https://www.flowgrow.de/db/aquaticplants/alternanthera-reineckii-kleines-papageienblatt; Aquasabi https://www.aquasabi.de/Alternanthera-reineckii-Kleines-Papageienblatt_1; Wikipedia https://en.wikipedia.org/wiki/Alternanthera_reineckii
+- alternanthera-reineckii-red: Alternanthera Reineckii 'Red' (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/alternanthera-reineckii-rot-red; Wikipedia https://en.wikipedia.org/wiki/Alternanthera_reineckii
+- amblystegium-serpens: Amblystegium Serpens (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/amblystegium-serpens; Wikipedia https://en.wikipedia.org/wiki/Amblystegium_serpens
+- ammannia-capitellata: Ammannia Capitellata: Flowgrow https://www.flowgrow.de/db/aquaticplants/ammannia-capitellata; Aquasabi https://www.aquasabi.de/Ammannia-capitellata_1; Buce Plant https://www.buceplant.com/products/nesaea-triflora
+- ammannia-pedicellata-2: Ammannia Pedicellata (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/ammannia-pedicellata
+- ammannia-praetermissa: Ammannia Praetermissa (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/ammannia-praetermissa
+- anubias-barteri-angustifolia: Anubias Barteri 'Angustifolia' (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/anubias-barteri-var-angustifolia; Wikipedia https://en.wikipedia.org/wiki/Anubias_barteri
+- anubias-nana-golden-heart: Anubias Nana 'Golden Heart': Flowgrow https://www.flowgrow.de/db/aquaticplants/anubias-barteri-var-nana-golden-heart; Aquasabi https://www.aquasabi.de/Anubias-barteri-var-nana-Golden-Heart-in-Vitro-XL_1; Wikipedia https://en.wikipedia.org/wiki/Anubias_barteri
+- anubias-nana-round-leaf: Anubias Nana 'Round Leaf' (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/anubias-barteri-var-nana-round-leaf; Wikipedia https://en.wikipedia.org/wiki/Anubias_barteri
+- aponogeton-eggersii: Aponogeton Eggersii (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/aponogeton-eggersii
+- aponogeton-lanka: Aponogeton 'Lanka' (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/aponogeton-lanka
+- aponogeton-robinsonii: Aponogeton Robinsonii (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/aponogeton-robinsonii
+- aponogeton-undulatus: Aponogeton Undulatus (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/aponogeton-undulatus; Wikipedia https://en.wikipedia.org/wiki/Aponogeton_undulatus
+- bacopa-crenata: Bacopa Crenata (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/bacopa-crenata; Wikipedia https://en.wikipedia.org/wiki/Bacopa_crenata
+- bacopa-lanigera: Bacopa Lanigera (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/bacopa-lanigera
+- bacopa-madagascariensis: Bacopa Madagascariensis (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/bacopa-madagascariensis; Buce Plant https://www.buceplant.com/products/bacopa-madagascariensis
+- bacopa-monnieri-compact: Bacopa Monnieri 'Compact': Tropica https://tropica.com/products/bacopa-monnieri-compact-044a-pcs; Flowgrow https://www.flowgrow.de/db/aquaticplants/bacopa-monnieri-compact; Aquasabi https://www.aquasabi.de/Bacopa-monnieri-Compact_1; Wikipedia https://en.wikipedia.org/wiki/Bacopa_monnieri
+- bacopa-monnieri-round-leaf: Bacopa Monnieri 'Round Leaf' (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/bacopa-monnieri-rundblattrig; Wikipedia https://en.wikipedia.org/wiki/Bacopa_monnieri
+- bacopa-myriophylloides: Bacopa Myriophylloides (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/bacopa-myriophylloides
+- barbula: Barbula (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/barbula-sp
+- blyxa-aubertii-red: Blyxa Aubertii 'Red' (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/blyxa-aubertii-red; Wikipedia https://en.wikipedia.org/wiki/Blyxa_aubertii
+- blyxa-japonica-alternifolia: Blyxa Japonica 'Alternifolia' (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/blyxa-japonica-var-alternifolia; Wikipedia https://en.wikipedia.org/wiki/Blyxa_japonica
+- bolbitis-heteroclita: Bolbitis Heteroclita (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/bolbitis-heteroclita; Buce Plant https://www.buceplant.com/products/bolbitis-heteroclita; Wikipedia https://en.wikipedia.org/wiki/Bolbitis_heteroclita
+- bucephalandra-sordidula: Bucephalandra Sordidula (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/bucephalandra-sordidula; Wikipedia https://en.wikipedia.org/wiki/Bucephalandra_sordidula
+- bucephalandra-brown-red-narrow: Bucephalandra 'Brown-Red Narrow' (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/bucephalandra-sp-braun-rot-narrow
+- bucephalandra-brown-red: Bucephalandra 'Brown-Red' (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/bucephalandra-sp-braun-rot-serimbu
+- cabomba-palaeformis-green: Cabomba Palaeformis 'Green' (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/cabomba-palaeformis-grun; Wikipedia https://en.wikipedia.org/wiki/Cabomba_palaeformis
+- callitriche-palustris: Callitriche Palustris (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/callitriche-palustris-agg; Wikipedia https://en.wikipedia.org/wiki/Callitriche_palustris
+- ceratophyllum-demersum-mexiko: Ceratophyllum Demersum 'Mexiko' (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/ceratophyllum-demersum-mexiko-rotstangelig; Wikipedia https://en.wikipedia.org/wiki/Ceratophyllum_demersum
+- ceratophyllum-submersum: Ceratophyllum Submersum (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/ceratophyllum-submersum; Wikipedia https://en.wikipedia.org/wiki/Ceratophyllum_submersum
+- clinopodium-brownei: Clinopodium Brownei: Flowgrow https://www.flowgrow.de/db/aquaticplants/clinopodium-brownei; Aquasabi https://www.aquasabi.de/Clinopodium-brownei_1; Wikipedia https://en.wikipedia.org/wiki/Clinopodium_brownei
+- cryptocoryne-beckettii-petchii-pink: Cryptocoryne Beckettii 'Petchii Pink': Flowgrow https://www.flowgrow.de/db/aquaticplants/cryptocoryne-beckettii-petchii-pink; Aquasabi https://www.aquasabi.de/Cryptocoryne-beckettii-Petchii-Pink_1; Wikipedia https://en.wikipedia.org/wiki/Cryptocoryne_beckettii
+- cryptocoryne-bullosa: Cryptocoryne Bullosa (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/cryptocoryne-bullosa
+- cryptocoryne-ciliata: Cryptocoryne Ciliata (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/cryptocoryne-ciliata
+- cryptocoryne-crispatula-flaccidifolia: Cryptocoryne Crispatula 'Flaccidifolia' (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/cryptocoryne-crispatula-var-flaccidifolia
+- cryptocoryne-crispatula-kubotae: Cryptocoryne Crispatula 'Kubotae' (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/cryptocoryne-crispatula-var-kubotae
+- cryptocoryne-keei: Cryptocoryne Keei (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/cryptocoryne-keei
+- cryptocoryne-lingua: Cryptocoryne Lingua (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/cryptocoryne-lingua
+- cryptocoryne-longicauda: Cryptocoryne Longicauda (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/cryptocoryne-longicauda
+- cryptocoryne-palawanensis: Cryptocoryne Palawanensis (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/cryptocoryne-palawanensis
+- cryptocoryne-retrospiralis: Cryptocoryne Retrospiralis (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/cryptocoryne-retrospiralis; Buce Plant https://www.buceplant.com/products/cryptocoryne-retrospiralis
+- cryptocoryne-sivadasanii: Cryptocoryne Sivadasanii (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/cryptocoryne-sivadasanii
+- cryptocoryne-spiralis-caudigera: Cryptocoryne Spiralis 'Caudigera': Flowgrow https://www.flowgrow.de/db/aquaticplants/cryptocoryne-spiralis-var-caudigera; Aquasabi https://www.aquasabi.de/Cryptocoryne-spiralis-var-caudigera_1; Wikipedia https://en.wikipedia.org/wiki/Cryptocoryne_spiralis
+- cryptocoryne-undulata-broad-leaves: Cryptocoryne Undulata 'Broad Leaves': Flowgrow https://www.flowgrow.de/db/aquaticplants/cryptocoryne-undulata-broad-leaves; Aquasabi https://www.aquasabi.de/Cryptocoryne-undulata-Broad-Leaves_1; Wikipedia https://en.wikipedia.org/wiki/Cryptocoryne_undulata
+- cryptocoryne-walkeri-hobbit: Cryptocoryne Walkeri 'Hobbit': Flowgrow https://www.flowgrow.de/db/aquaticplants/cryptocoryne-walkeri-hobbit; Aquasabi https://www.aquasabi.de/Cryptocoryne-walkeri-Hobbit_1; Wikipedia https://en.wikipedia.org/wiki/Cryptocoryne_walkeri
+- cryptocoryne-walkeri-legroi: Cryptocoryne Walkeri 'Legroi' (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/cryptocoryne-walkeri-legroi; Wikipedia https://en.wikipedia.org/wiki/Cryptocoryne_walkeri
+- cryptocoryne-wendtii-florida-sunset: Cryptocoryne Wendtii 'Florida Sunset': Flowgrow https://www.flowgrow.de/db/aquaticplants/cryptocoryne-wendtii-florida-sunset; Aquasabi https://www.aquasabi.de/Cryptocoryne-wendtii-Florida-Sunset_1; Buce Plant https://www.buceplant.com/products/cryptocoryne-florida-sunset; Wikipedia https://en.wikipedia.org/wiki/Cryptocoryne_wendtii
+- cryptocoryne-x-willisii-pigmea: Cryptocoryne x Willisii 'Pigmea' (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/cryptocoryne-willisii-pigmea; Aquasabi https://www.aquasabi.de/Cryptocoryne-x-willisii-Pigmea
+- cyanotis: Cyanotis (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/cyanotis-sp
+- drepanocladus-aduncus: Drepanocladus Aduncus (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/drepanocladus-aduncus
+- echinodorus-aflame: Echinodorus 'Aflame' (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/echinodorus-aflame; Aquasabi https://www.aquasabi.de/Echinodorus-Aflame_1; Buce Plant https://www.buceplant.com/products/echinodorus-aflame
+- echinodorus-altlandsberg: Echinodorus 'Altlandsberg' (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/echinodorus-altlandsberg
+- echinodorus-apart: Echinodorus 'Apart' (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/echinodorus-apart
+- echinodorus-aseng: Echinodorus 'Aseng' (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/echinodorus-aseng
+- echinodorus-bambi: Echinodorus 'Bambi' (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/echinodorus-bambi
+- echinodorus-brauner-elefant: Echinodorus 'Brauner Elefant' (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/echinodorus-brauner-elefant
+- aquarius-cordifolius-ovalis: Aquarius Cordifolius 'Ovalis' (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/echinodorus-cordifolius-ovalis; Wikipedia https://en.wikipedia.org/wiki/Aquarius_cordifolius
+- echinodorus-dark-beauty: Echinodorus 'Dark Beauty' (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/echinodorus-dark-beauty
+- echinodorus-decumbens: Echinodorus Decumbens: Flowgrow https://www.flowgrow.de/db/aquaticplants/echinodorus-decumbens; Aquasabi https://www.aquasabi.de/Echinodorus-decumbens_1
+- echinodorus-devil-s-eye: Echinodorus 'Devil' S Eye' (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/echinodorus-devil-s-eye; Buce Plant https://www.buceplant.com/products/echinodorus-devils-eye
+- echinodorus-digital-art: Echinodorus 'Digital Art' (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/echinodorus-digital-art
+- echinodorus-dschungelstar-nr-1: Echinodorus 'Dschungelstar' Nr. 1 (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/echinodorus-dschungelstar-nr-1
+- echinodorus-europa: Echinodorus 'Europa' (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/echinodorus-europa
+- echinodorus-fantastic-color: Echinodorus 'Fantastic Color' (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/echinodorus-fantastic-color
+- echinodorus-floribundus: Echinodorus Floribundus: Flowgrow https://www.flowgrow.de/db/aquaticplants/echinodorus-sp-muricatus; Buce Plant https://www.buceplant.com/products/echinodorus-muricatus
+- echinodorus-foxtail: Echinodorus 'Foxtail' (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/echinodorus-foxtail
+- echinodorus-frans-stoffels: Echinodorus 'Frans Stoffels' (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/echinodorus-frans-stoffels
+- echinodorus-green-flame: Echinodorus 'Green Flame' (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/echinodorus-green-flame
+- echinodorus-harbich-red: Echinodorus 'Harbich Red' (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/echinodorus-harbich-rot
+- echinodorus-harbich: Echinodorus 'Harbich' (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/echinodorus-harbich; Buce Plant https://www.buceplant.com/products/echinodorus-harbich
+- aquarius-horizontalis: Aquarius Horizontalis (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/echinodorus-horizontalis; Buce Plant https://www.buceplant.com/products/echinodorus-horizontalis; Wikipedia https://en.wikipedia.org/wiki/Aquarius_horizontalis
+- echinodorus-hot-pepper: Echinodorus 'Hot Pepper' (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/echinodorus-hot-pepper; Aquasabi https://www.aquasabi.de/Echinodorus-Hot-Pepper_1
+- echinodorus-indian-red: Echinodorus 'Indian Red' (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/echinodorus-indian-red
+- echinodorus-x-maculatus-leopard: Echinodorus x Maculatus 'Leopard' (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/echinodorus-maculatus-leopard; Buce Plant https://www.buceplant.com/products/echinodorus-leopard
+- echinodorus-x-maculatus: Echinodorus x Maculatus (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/echinodorus-maculatus
+- echinodorus-major: Echinodorus Major: Flowgrow https://www.flowgrow.de/db/aquaticplants/echinodorus-major; Aquasabi https://www.aquasabi.de/Echinodorus-major_1
+- echinodorus-oriental: Echinodorus 'Oriental' (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/echinodorus-oriental; LiveAquaria https://www.liveaquaria.com/products/oriental-sword
+- echinodorus-ozelot-green: Echinodorus 'Ozelot Green' (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/echinodorus-ozelot-grun
+- aquarius-palifolius: Aquarius Palifolius (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/echinodorus-palaefolius; Buce Plant https://www.buceplant.com/products/echinodorus-palaefolius; Wikipedia https://en.wikipedia.org/wiki/Aquarius_palifolius
+- echinodorus-rainers-felix: Echinodorus 'Rainers Felix' (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/echinodorus-rainers-felix; Aquasabi https://www.aquasabi.de/Echinodorus-Rainers-Felix_1
+- echinodorus-rainers-kitty: Echinodorus 'Rainers Kitty' (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/echinodorus-rainers-kitty; Aquasabi https://www.aquasabi.de/Echinodorus-Rainers-Kitty_1
+- echinodorus-red-beauty: Echinodorus 'Red Beauty' (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/echinodorus-red-beauty
+- echinodorus-red-devil: Echinodorus 'Red Devil' (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/echinodorus-red-devil; Aquasabi https://www.aquasabi.de/Echinodorus-Red-Devil_1; Buce Plant https://www.buceplant.com/products/echinodorus-red-devil
+- echinodorus-red-special: Echinodorus 'Red Special' (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/echinodorus-red-special
+- echinodorus-regine-hildebrandt: Echinodorus 'Regine Hildebrandt' (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/echinodorus-regine-hildebrandt
+- echinodorus-rote-zora: Echinodorus 'Rote Zora' (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/echinodorus-rote-zora
+- echinodorus-roter-oktober: Echinodorus 'Roter Oktober' (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/echinodorus-roter-oktober
+- echinodorus-roter-pirat: Echinodorus 'Roter Pirat' (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/echinodorus-roter-pirat
+- echinodorus-rubin-narrow-leaf: Echinodorus 'Rubin Narrow Leaf' (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/echinodorus-rubin-narrow-leaf; Aquasabi https://www.aquasabi.de/Echinodorus-Rubin-Narrow-Leaf_1
+- echinodorus-sankt-elmsfeuer: Echinodorus 'Sankt Elmsfeuer' (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/echinodorus-sankt-elmsfeuer
+- echinodorus-x-schlueteri: Echinodorus x Schlueteri: Flowgrow https://www.flowgrow.de/db/aquaticplants/echinodorus-schlueteri; Aquasabi https://www.aquasabi.de/Echinodorus-schlueteri_1
+- echinodorus-smaragd: Echinodorus 'Smaragd' (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/echinodorus-smaragd
+- echinodorus-spidernet: Echinodorus 'Spidernet' (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/echinodorus-spidernet
+- echinodorus-subalatus: Echinodorus Subalatus: Flowgrow https://www.flowgrow.de/db/aquaticplants/echinodorus-subalatus; LiveAquaria https://www.liveaquaria.com/products/ruffle-plant; Buce Plant https://www.buceplant.com/products/echinodorus-major-martii; Wikipedia https://en.wikipedia.org/wiki/Echinodorus_subalatus
+- echinodorus-tanzende-feuerfeder: Echinodorus 'Tanzende Feuerfeder' (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/echinodorus-tanzende-feuerfeder; Aquasabi https://www.aquasabi.de/Echinodorus-Tanzende-Feuerfeder_1
+- echinodorus-tricolor: Echinodorus 'Tricolor': Flowgrow https://www.flowgrow.de/db/aquaticplants/echinodorus-tricolor; Aquasabi https://www.aquasabi.de/Echinodorus-Tricolor_1
+- egeria-najas: Egeria Najas: Flowgrow https://www.flowgrow.de/db/aquaticplants/egeria-najas; Aquasabi https://www.aquasabi.de/Egeria-najas_1
+- pontederia-azurea: Pontederia Azurea (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/eichhornia-azurea; Wikipedia https://en.wikipedia.org/wiki/Pontederia_azurea
+- eichhornia-diversifolia: Eichhornia Diversifolia (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/eichhornia-diversifolia
+- eichhornia-natans: Eichhornia Natans (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/eichhornia-natans
+- elatine-gratioloides: Elatine Gratioloides (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/elatine-gratioloides; Wikipedia https://en.wikipedia.org/wiki/Elatine_gratioloides
+- elatine-triandra: Elatine Triandra (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/elatine-triandra; Wikipedia https://en.wikipedia.org/wiki/Elatine_triandra
+- eleocharis-fluctuans: Eleocharis Fluctuans (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/eleocharis-fluctuans; Aquasabi https://www.aquasabi.de/Eleocharis-fluctuans_1
+- eleocharis-xingu: Eleocharis 'Xingu' (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/eleocharis-sp-xingu
+- elodea-nuttallii: Elodea Nuttallii (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/elodea-nuttallii; Wikipedia https://en.wikipedia.org/wiki/Elodea_nuttallii
+- eriocaulon-setaceum: Eriocaulon Setaceum: Flowgrow https://www.flowgrow.de/db/aquaticplants/eriocaulon-setaceum; Aquasabi https://www.aquasabi.de/Eriocaulon-setaceum_1
+- eriocaulon-japan-needle-leaf: Eriocaulon 'Japan Needle Leaf': Flowgrow https://www.flowgrow.de/db/aquaticplants/eriocaulon-sp-japan-needle-leaf; Aquasabi https://www.aquasabi.de/Eriocaulon-sp-Japan-Needle-Leaf_1
+- fissidens-crispulus: Fissidens Crispulus (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/fissidens-crispulus
+- fissidens-splachnobryoides: Fissidens Splachnobryoides (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/fissidens-splachnobryoides
+- floscopa-scandens: Floscopa Scandens: Flowgrow https://www.flowgrow.de/db/aquaticplants/floscopa-cf-scandens; Aquasabi https://www.aquasabi.de/Floscopa-cf-scandens_1
+- fontinalis-antipyretica-gigantea: Fontinalis Antipyretica 'Gigantea': Flowgrow https://www.flowgrow.de/db/aquaticplants/fontinalis-antipyretica-var-gigantea; Aquasabi https://www.aquasabi.de/Fontinalis-antipyretica-var-gigantea_1; Wikipedia https://en.wikipedia.org/wiki/Fontinalis_antipyretica
+- gratiola-officinalis: Gratiola Officinalis (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/gratiola-officinalis; Wikipedia https://en.wikipedia.org/wiki/Gratiola_officinalis
+- gymnocoronis-spilanthoides: Gymnocoronis Spilanthoides (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/gymnocoronis-spilanthoides; Wikipedia https://en.wikipedia.org/wiki/Gymnocoronis_spilanthoides
+- helanthium-bolivianum-angustifolius: Helanthium Bolivianum 'Angustifolius': Flowgrow https://www.flowgrow.de/db/aquaticplants/helanthium-bolivianum-angustifolius; Aquasabi https://www.aquasabi.de/Helanthium-bolivianum-Angustifolius_1; Wikipedia https://en.wikipedia.org/wiki/Helanthium_bolivianum
+- helanthium-bolivianum-latifolius: Helanthium Bolivianum 'Latifolius': Flowgrow https://www.flowgrow.de/db/aquaticplants/helanthium-bolivianum-latifolius; Aquasabi https://www.aquasabi.de/Helanthium-bolivianum-Latifolius_1; Wikipedia https://en.wikipedia.org/wiki/Helanthium_bolivianum
+- helanthium-bolivianum: Helanthium Bolivianum: Flowgrow https://www.flowgrow.de/db/aquaticplants/helanthium-bolivianum; Aquarium Co-Op https://www.aquariumcoop.com/products/helanthium-bolivianum-quadricostatus-tissue-culture; Buce Plant https://www.buceplant.com/products/helanthium-bolivianum-tissue-culture; Wikipedia https://en.wikipedia.org/wiki/Helanthium_bolivianum
+- helanthium-angustifolius-mini: Helanthium 'Angustifolius, Mini' (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/helanthium-sp-angustifolius-kleine-form
+- helanthium-tenellum-parvulum: Helanthium Tenellum 'Parvulum' (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/helanthium-tenellum-parvulum; Wikipedia https://en.wikipedia.org/wiki/Helanthium_tenellum
+- hemianthus-amano-pearl-grass: Hemianthus 'Amano Pearl Grass' (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/hemianthus-sp-amano-pearl-grass
+- heteroscyphus-zollingeri: Heteroscyphus Zollingeri (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/heteroscyphus-zollingeri
+- hydrilla-verticillata: Hydrilla Verticillata (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/hydrilla-verticillata; Wikipedia https://en.wikipedia.org/wiki/Hydrilla
+- hydrocotyle-vulgaris: Hydrocotyle Vulgaris (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/hydrocotyle-vulgaris; Wikipedia https://en.wikipedia.org/wiki/Hydrocotyle_vulgaris
+- hydropogonella-gymnostoma: Hydropogonella Gymnostoma (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/hydropogonella-gymnostoma; Aquasabi https://www.aquasabi.de/Hydropogonella-gymnostoma_1
+- hydrotriche-hottoniiflora: Hydrotriche Hottoniiflora (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/hydrotriche-hottoniiflora
+- hygrophila-balsamica: Hygrophila Balsamica (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/hygrophila-balsamica
+- hygrophila-corymbosa-angustifolia: Hygrophila Corymbosa 'Angustifolia' (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/hygrophila-corymbosa-angustifolia; Wikipedia https://en.wikipedia.org/wiki/Hygrophila_corymbosa
+- hygrophila-corymbosa-aroma: Hygrophila Corymbosa 'Aroma' (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/hygrophila-corymbosa-aroma; Wikipedia https://en.wikipedia.org/wiki/Hygrophila_corymbosa
+- hygrophila-corymbosa-red: Hygrophila Corymbosa 'Red' (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/hygrophila-corymbosa-red; Wikipedia https://en.wikipedia.org/wiki/Hygrophila_corymbosa
+- hygrophila-difformis-wei-green: Hygrophila Difformis 'Weiß-Green' (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/hygrophila-difformis-weiss-grun; Wikipedia https://en.wikipedia.org/wiki/Hygrophila_difformis
+- hygrophila-odora: Hygrophila Odora: Flowgrow https://www.flowgrow.de/db/aquaticplants/hygrophila-odora; Aquasabi https://www.aquasabi.de/Hygrophila-odora_1; Buce Plant https://www.buceplant.com/products/hygrophila-odora-tissue-culture
+- hygrophila-polysperma-big-leaf: Hygrophila Polysperma 'Big Leaf' (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/hygrophila-polysperma-big-leaf; Wikipedia https://en.wikipedia.org/wiki/Hygrophila_polysperma
+- hygroryza-aristata: Hygroryza Aristata (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/hygroryza-aristata; Wikipedia https://en.wikipedia.org/wiki/Hygroryza
+- hymenasplenium-obscurum: Hymenasplenium Obscurum (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/hymenasplenium-obscurum
+- hyophila-involuta: Hyophila Involuta (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/hyophila-involuta-tortula-ruralis
+- hyptis-lorentziana: Hyptis Lorentziana: Flowgrow https://www.flowgrow.de/db/aquaticplants/hyptis-lorentziana; Aquasabi https://www.aquasabi.de/Hyptis-lorentziana_1
+- isoetes-velata-sicula: Isoetes Velata 'Sicula': Flowgrow https://www.flowgrow.de/db/aquaticplants/isoetes-velata-var-sicula; Buce Plant https://www.buceplant.com/products/isoetes-velata-var-sicula
+- mini-taiwan-moss: Mini Taiwan Moss (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/isopterygium-sp-mini-taiwan-moss
+- lagarosiphon-madagascariensis: Lagarosiphon Madagascariensis (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/lagarosiphon-madagascariensis
+- lagarosiphon-major: Lagarosiphon Major (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/lagarosiphon-major; Wikipedia https://en.wikipedia.org/wiki/Lagarosiphon_major
+- lagenandra-ovata: Lagenandra Ovata (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/lagenandra-ovata
+- lagenandra-thwaitesii: Lagenandra Thwaitesii: Flowgrow https://www.flowgrow.de/db/aquaticplants/lagenandra-thwaitesii; Buce Plant https://www.buceplant.com/products/lagenandra-thwaitesii-uns-tissue-culture
+- spirodela-punctata: Spirodela Punctata (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/landoltia-punctata; Wikipedia https://en.wikipedia.org/wiki/Spirodela_punctata
+- lemna: Lemna (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/lemna-spp
+- lemna-trisulca: Lemna Trisulca (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/lemna-trisulca; Wikipedia https://en.wikipedia.org/wiki/Lemna_trisulca
+- lilaeopsis-carolinensis: Lilaeopsis Carolinensis (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/lilaeopsis-carolinensis; Aquasabi https://www.aquasabi.de/Lilaeopsis-carolinensis_1
+- lilaeopsis-macloviana: Lilaeopsis Macloviana (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/lilaeopsis-macloviana; Aquasabi https://www.aquasabi.de/Lilaeopsis-macloviana_1
+- lilaeopsis-novae-zelandiae: Lilaeopsis Novae-zelandiae (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/lilaeopsis-novae-zelandiae; LiveAquaria https://www.liveaquaria.com/products/micro-sword; Wikipedia https://en.wikipedia.org/wiki/Lilaeopsis_novae-zelandiae
+- limnophila-aromatica-mini: Limnophila Aromatica 'Mini': Flowgrow https://www.flowgrow.de/db/aquaticplants/limnophila-aromatica-mini; Aquasabi https://www.aquasabi.de/Limnophila-cf-hippuridoides-Mini_1; Buce Plant https://www.buceplant.com/products/limnophila-aromatica-mini-uns-tissue-culture; Wikipedia https://en.wikipedia.org/wiki/Limnophila_aromatica
+- limnophila-brownii: Limnophila Brownii: Flowgrow https://www.flowgrow.de/db/aquaticplants/limnophila-brownii; Aquasabi https://www.aquasabi.de/Limnophila-brownii_1
+- limnophila-indica: Limnophila Indica (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/limnophila-indica
+- limnophila-sulawesi: Limnophila 'Sulawesi' (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/limnophila-sp-sulawesi
+- lindernia-grandiflora: Lindernia Grandiflora (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/lindernia-grandiflora; Aquasabi https://www.aquasabi.de/Lindernia-grandiflora_1
+- ludwigia-helminthorrhiza: Ludwigia Helminthorrhiza (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/ludwigia-helminthorrhiza; Wikipedia https://en.wikipedia.org/wiki/Ludwigia_helminthorrhiza
+- ludwigia-inclinata-green: Ludwigia Inclinata 'Green' (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/ludwigia-inclinata-green; Buce Plant https://www.buceplant.com/products/ludwigia-inclinata-green; Wikipedia https://en.wikipedia.org/wiki/Ludwigia_inclinata
+- ludwigia-inclinata-curly: Ludwigia Inclinata 'Curly' (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/ludwigia-inclinata-var-verticillata-curly; Wikipedia https://en.wikipedia.org/wiki/Ludwigia_inclinata
+- ludwigia-palustris-x-repens: Ludwigia Palustris x Repens (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/ludwigia-palustris-repens; Wikipedia https://en.wikipedia.org/wiki/Ludwigia_palustris
+- ludwigia-repens-x-arcuata: Ludwigia Repens x Arcuata (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/ludwigia-repens-arcuata; Wikipedia https://en.wikipedia.org/wiki/Ludwigia_repens
+- ludwigia-repens-mesakana: Ludwigia Repens 'Mesakana' (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/ludwigia-repens-mesakana; Wikipedia https://en.wikipedia.org/wiki/Ludwigia_repens
+- lysimachia-nummularia: Lysimachia Nummularia: Flowgrow https://www.flowgrow.de/db/aquaticplants/lysimachia-nummularia; Aquasabi https://www.aquasabi.de/Lysimachia-nummularia_1; Wikipedia https://en.wikipedia.org/wiki/Lysimachia_nummularia
+- marsilea-angustifolia: Marsilea Angustifolia (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/marsilea-angustifolia; Buce Plant https://www.buceplant.com/products/marsilea-angustifolia-tissue-culture
+- marsilea-quadrifolia: Marsilea Quadrifolia (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/marsilea-quadrifolia; LiveAquaria https://www.liveaquaria.com/products/four-leaf-clover; Wikipedia https://en.wikipedia.org/wiki/Marsilea_quadrifolia
+- marsilea-spp: Marsilea (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/marsilea-spp
+- mayaca-sellowiana: Mayaca Sellowiana (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/mayaca-sellowiana
+- mayaca-santarem-red: Mayaca 'Santarem Red' (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/mayaca-sp-santarem-red; Aquasabi https://www.aquasabi.de/Mayaca-sp-Santarem-Red_1
+- microcarpaea-minima: Microcarpaea Minima: Flowgrow https://www.flowgrow.de/db/aquaticplants/microcarpaea-minima; Aquasabi https://www.aquasabi.de/Microcarpaea-minima_1; Buce Plant https://www.buceplant.com/products/microcarpaea-minima-merrill-tissue-culture
+- java-fern-orange-narrow: Java Fern 'Orange Narrow' (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/microsorum-pteropus-orange-narrow; Aquasabi https://www.aquasabi.de/Microsorum-pteropus-Orange-Narrow-Portion_1; Wikipedia https://en.wikipedia.org/wiki/Leptochilus_pteropus
+- java-fern-red: Java Fern 'Red' (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/microsorum-pteropus-red; Wikipedia https://en.wikipedia.org/wiki/Leptochilus_pteropus
+- java-fern-short-narrow-leaf: Java Fern 'Short Narrow Leaf' (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/microsorum-pteropus-short-narrow-leaf; Wikipedia https://en.wikipedia.org/wiki/Leptochilus_pteropus
+- java-fern-taiwan: Java Fern 'Taiwan' (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/microsorum-pteropus-taiwan; Wikipedia https://en.wikipedia.org/wiki/Leptochilus_pteropus
+- java-fern-thors-hammer: Java Fern 'Thors Hammer': Flowgrow https://www.flowgrow.de/db/aquaticplants/microsorum-pteropus-thors-hammer; Buce Plant https://www.buceplant.com/products/microsorum-pteropus-java-fern-thors-hammer-mat; Wikipedia https://en.wikipedia.org/wiki/Leptochilus_pteropus
+- java-fern-tropica: Java Fern 'Tropica' (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/microsorum-pteropus-tropica; Wikipedia https://en.wikipedia.org/wiki/Leptochilus_pteropus
+- java-fern-undulata: Java Fern 'Undulata': Flowgrow https://www.flowgrow.de/db/aquaticplants/microsorum-pteropus-undulata; Aquasabi https://www.aquasabi.de/Microsorum-pteropus-Undulata_1; Wikipedia https://en.wikipedia.org/wiki/Leptochilus_pteropus
+- murdannia-engelsii: Murdannia Engelsii: Flowgrow https://www.flowgrow.de/db/aquaticplants/murdannia-engelsii; Aquasabi https://www.aquasabi.de/Murdannia-engelsii_1
+- myriophyllum-aquaticum-green: Myriophyllum Aquaticum 'Green' (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/myriophyllum-aquaticum-green; Wikipedia https://en.wikipedia.org/wiki/Myriophyllum_aquaticum
+- myriophyllum-heterophyllum: Myriophyllum Heterophyllum (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/myriophyllum-heterophyllum; LiveAquaria https://www.liveaquaria.com/products/myrio-red; Wikipedia https://en.wikipedia.org/wiki/Myriophyllum_heterophyllum
+- myriophyllum-mezianum: Myriophyllum Mezianum (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/myriophyllum-mezianum
+- myriophyllum-pinnatum: Myriophyllum Pinnatum: Flowgrow https://www.flowgrow.de/db/aquaticplants/myriophyllum-pinnatum; LiveAquaria https://www.liveaquaria.com/products/myrio-green; Aquasabi https://www.aquasabi.de/Myriophyllum-pinnatum_1; Wikipedia https://en.wikipedia.org/wiki/Myriophyllum_pinnatum
+- myriophyllum-rubricaule: Myriophyllum Rubricaule (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/myriophyllum-rubricaule; Aquasabi https://www.aquasabi.de/Myriophyllum-rubricaule_1; Wikipedia https://en.wikipedia.org/wiki/Myriophyllum_rubricaule
+- myriophyllum-roraima: Myriophyllum 'Roraima': Flowgrow https://www.flowgrow.de/db/aquaticplants/myriophyllum-sp-roraima; Aquasabi https://www.aquasabi.de/Myriophyllum-sp-Roraima_1; Buce Plant https://www.buceplant.com/products/myriophyllum-aquaticum-roraima-uns-tissue-culture
+- myriophyllum-spicatum: Myriophyllum Spicatum (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/myriophyllum-spicatum; Wikipedia https://en.wikipedia.org/wiki/Myriophyllum_spicatum
+- myriophyllum-tetrandrum: Myriophyllum Tetrandrum (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/myriophyllum-tetrandrum; Buce Plant https://www.buceplant.com/products/myriophyllum-tetrandrum
+- myriophyllum-ussuriense: Myriophyllum Ussuriense (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/myriophyllum-ussuriense; Buce Plant https://www.buceplant.com/products/myriophyllum-ussuriense-aquatic-farmer-tissue-culture
+- najas-madagascariensis: Najas Madagascariensis (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/najas-madagascariensis; Wikipedia https://en.wikipedia.org/wiki/Najas_madagascariensis
+- najas-roraima: Najas 'Roraima' (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/najas-sp-roraima
+- nechamandra-alternifolia-angustifolia: Nechamandra Alternifolia 'Angustifolia' (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/nechamandra-alternifolia-subsp-angustifolia; Wikipedia https://en.wikipedia.org/wiki/Nechamandra
+- nuphar-japonica: Nuphar Japonica (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/nuphar-japonica; Wikipedia https://en.wikipedia.org/wiki/Nuphar_japonica
+- nymphaea-x-daubenyana: Nymphaea x Daubenyana (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/nymphaea-daubenyana
+- nymphaea-nouchali-sri-lanka: Nymphaea Nouchali 'Sri Lanka' (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/nymphaea-nouchali-sri-lanka; Wikipedia https://en.wikipedia.org/wiki/Nymphaea_nouchali
+- nymphaea-pubescens: Nymphaea Pubescens (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/nymphaea-pubescens; Wikipedia https://en.wikipedia.org/wiki/Nymphaea_pubescens
+- nymphaea-rubra: Nymphaea Rubra: Flowgrow https://www.flowgrow.de/db/aquaticplants/nymphaea-rubra; Aquasabi https://www.aquasabi.de/Nymphaea-rubra-Tuber; Wikipedia https://en.wikipedia.org/wiki/Nymphaea_rubra
+- nymphoides-ezannoi: Nymphoides Ezannoi (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/nymphoides-ezannoi
+- nymphoides-indica: Nymphoides Indica (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/nymphoides-indica; Wikipedia https://en.wikipedia.org/wiki/Nymphoides_indica
+- nymphoides-thunbergiana: Nymphoides Thunbergiana (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/nymphoides-thunbergiana
+- oldenlandia: Oldenlandia (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/oldenlandia-sp
+- ottelia-alismoides: Ottelia Alismoides (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/ottelia-alismoides; Wikipedia https://en.wikipedia.org/wiki/Ottelia_alismoides
+- ottelia-ulvifolia: Ottelia Ulvifolia (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/ottelia-ulvifolia
+- penthorum-sedoides: Penthorum Sedoides: Flowgrow https://www.flowgrow.de/db/aquaticplants/penthorum-sedoides; Buce Plant https://www.buceplant.com/products/penthorum-sedoides; Wikipedia https://en.wikipedia.org/wiki/Penthorum_sedoides
+- persicaria-praetermissa: Persicaria Praetermissa: Flowgrow https://www.flowgrow.de/db/aquaticplants/persicaria-praetermissa; Aquasabi https://www.aquasabi.de/Persicaria-praetermissa_1
+- persicaria-kawagoeanum: Persicaria 'Kawagoeanum': Flowgrow https://www.flowgrow.de/db/aquaticplants/persicaria-sp-kawagoeanum; Aquasabi https://www.aquasabi.de/Persicaria-sp-Kawagoeanum_1
+- persicaria-sao-paulo: Persicaria 'Sao Paulo': Flowgrow https://www.flowgrow.de/db/aquaticplants/persicaria-sp-sao-paulo; Aquasabi https://www.aquasabi.de/Persicaria-sp-Sao-Paulo_1
+- philonotis-hastata: Philonotis Hastata (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/philonotis-hastata
+- physostegia-purpurea: Physostegia Purpurea (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/physostegia-purpurea
+- plagiochila-integerrima: Plagiochila Integerrima: Flowgrow https://www.flowgrow.de/db/aquaticplants/plagiochila-integerrima; Aquasabi https://www.aquasabi.de/Plagiochila-integerrima_1
+- plagiomnium-affine: Plagiomnium Affine: Flowgrow https://www.flowgrow.de/db/aquaticplants/plagiomnium-cf-affine; Aquasabi https://www.aquasabi.de/Plagiomnium-cf-affine_1; Buce Plant https://www.buceplant.com/products/pearl-moss
+- pogostemon-sampsonii: Pogostemon Sampsonii (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/pogostemon-sampsonii; Aquasabi https://www.aquasabi.de/Pogostemon-sampsonii_1; Buce Plant https://www.buceplant.com/products/pogostemon-sampsonii
+- pogostemon-e-401: Pogostemon 'E 401' (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/pogostemon-sp-e-401
+- potamogeton-dentatus: Potamogeton Dentatus (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/potamogeton-dentatus
+- potamogeton-perfoliatus: Potamogeton Perfoliatus (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/potamogeton-perfoliatus; Wikipedia https://en.wikipedia.org/wiki/Potamogeton_perfoliatus
+- potamogeton-wrightii: Potamogeton Wrightii (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/potamogeton-wrightii; Wikipedia https://en.wikipedia.org/wiki/Potamogeton_wrightii
+- ranalisma-rostratum: Ranalisma Rostratum: Flowgrow https://www.flowgrow.de/db/aquaticplants/ranalisma-rostratum; Aquasabi https://www.aquasabi.de/Ranalisma-rostratum_1; Buce Plant https://www.buceplant.com/products/ranalisma-rostratum
+- ranunculus-limosella: Ranunculus Limosella (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/ranunculus-limosella
+- riccardia: Riccardia (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/riccardia-spp
+- riccia-rhenana: Riccia Rhenana (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/riccia-rhenana
+- riccia-dwarf: Riccia 'Dwarf': Flowgrow https://www.flowgrow.de/db/aquaticplants/riccia-sp-dwarf; Aquasabi https://www.aquasabi.de/Riccia-sp-Dwarf_1
+- rorippa-aquatica: Rorippa Aquatica: Flowgrow https://www.flowgrow.de/db/aquaticplants/rorippa-aquatica; Aquasabi https://www.aquasabi.de/Rorippa-aquatica_1; Wikipedia https://en.wikipedia.org/wiki/Rorippa_aquatica
+- rotala-hippuris: Rotala Hippuris (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/rotala-hippuris
+- rotala-macrandra-butterfly: Rotala Macrandra 'Butterfly' (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/rotala-macrandra-butterfly; Aquasabi https://www.aquasabi.de/Rotala-macrandra-Butterfly_1
+- rotala-macrandra-green-narrow-leaf: Rotala Macrandra 'Green Narrow Leaf' (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/rotala-macrandra-green-narrow-leaf
+- rotala-macrandra-green: Rotala Macrandra 'Green' (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/rotala-macrandra-green; Buce Plant https://www.buceplant.com/products/rotala-macrandra-green-uns-tissue-culture
+- rotala-macrandra-mini-type-2: Rotala Macrandra 'Mini Type 2' (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/rotala-macrandra-mini-type-2; Aquasabi https://www.aquasabi.de/Rotala-macrandra-Mini-Type-4_1
+- rotala-macrandra-narrow-leaf: Rotala Macrandra 'Narrow Leaf' (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/rotala-macrandra-narrow-leaf
+- rotala-mexicana-araguaia: Rotala Mexicana 'Araguaia' (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/rotala-mexicana-araguaia
+- rotala-enie: Rotala 'Enie' (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/rotala-sp-enie
+- rotala-long-leaf: Rotala 'Long Leaf': Flowgrow https://www.flowgrow.de/db/aquaticplants/rotala-sp-long-leaf; Aquasabi https://www.aquasabi.de/Rotala-sp-Long-Leaf_1
+- salvinia-cucullata: Salvinia Cucullata (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/salvinia-cucullata; Buce Plant https://www.buceplant.com/products/salvinia-cucullata
+- salvinia-molesta: Salvinia Molesta (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/salvinia-molesta; Wikipedia https://en.wikipedia.org/wiki/Salvinia_molesta
+- salvinia-oblongifolia: Salvinia Oblongifolia (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/salvinia-oblongifolia; Wikipedia https://en.wikipedia.org/wiki/Salvinia_oblongifolia
+- samolus-valerandi: Samolus Valerandi: Flowgrow https://www.flowgrow.de/db/aquaticplants/samolus-valerandi; Aquasabi https://www.aquasabi.de/Samolus-valerandi_1; Wikipedia https://en.wikipedia.org/wiki/Samolus_valerandi
+- saururus-cernuus: Saururus Cernuus: Flowgrow https://www.flowgrow.de/db/aquaticplants/saururus-cernuus; Aquasabi https://www.aquasabi.de/Saururus-cernuus-Pot-5-cm; Wikipedia https://en.wikipedia.org/wiki/Saururus_cernuus
+- saururus-chinensis: Saururus Chinensis (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/saururus-chinensis; Wikipedia https://en.wikipedia.org/wiki/Saururus_chinensis
+- schismatoglottis-roseospatha: Schismatoglottis Roseospatha: Flowgrow https://www.flowgrow.de/db/aquaticplants/schismatoglottis-roseospatha; Aquasabi https://www.aquasabi.de/Schismatoglottis-roseospatha_1; Buce Plant https://www.buceplant.com/products/schismatoglottis-roseopatha
+- spiranthes-odorata: Spiranthes Odorata: Flowgrow https://www.flowgrow.de/db/aquaticplants/spiranthes-odorata; Aquasabi https://www.aquasabi.de/Spiranthes-odorata_1; Wikipedia https://en.wikipedia.org/wiki/Spiranthes_odorata
+- syngonanthus-inundatus: Syngonanthus Inundatus (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/syngonanthus-cf-inundatus
+- taxiphyllum-taxirameum: Taxiphyllum Taxirameum (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/taxiphyllum-taxirameum
+- utricularia-aurea: Utricularia Aurea (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/utricularia-aurea
+- utricularia-vulgaris: Utricularia Vulgaris (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/utricularia-cf-vulgaris
+- utricularia-gibba: Utricularia Gibba (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/utricularia-gibba
+- utricularia-inflexa: Utricularia Inflexa (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/utricularia-inflexa
+- utricularia-stellaris: Utricularia Stellaris (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/utricularia-stellaris
+- vallisneria-mini-twister: Vallisneria 'Mini Twister' (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/vallisneria-americana-mini-twister
+- vallisneria-australis-curly: Vallisneria Australis 'Curly' (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/vallisneria-australis-curly
+- vallisneria-australis-marmor: Vallisneria Australis 'Marmor' (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/vallisneria-australis-marmor; Aquasabi https://www.aquasabi.de/Vallisneria-australis-Marmor_1
+- vallisneria-australis: Vallisneria Australis (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/vallisneria-australis; Aquasabi https://www.aquasabi.de/Vallisneria-australis_1
+- vallisneria-caulescens: Vallisneria Caulescens (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/vallisneria-caulescens
+- vallisneria-densiserrulata: Vallisneria Densiserrulata (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/vallisneria-densiserrulata
+- vallisneria-neotropicalis: Vallisneria Neotropicalis (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/vallisneria-neotropicalis
+- vesicularia-montagnei-krabi: Vesicularia Montagnei 'Krabi': Flowgrow https://www.flowgrow.de/db/aquaticplants/vesicularia-cf-montagnei-krabi; Aquasabi https://www.aquasabi.de/Vesicularia-cf-montagnei-Krabi_1
+- erect-moss: Erect Moss (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/vesicularia-reticulata-erect-moss
+- anchor-moss: Anchor Moss (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/vesicularia-sp-anchor-moss; Buce Plant https://www.buceplant.com/products/vesicularia-sp-anchor-moss
+- creeping-moss: Creeping Moss (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/vesicularia-sp-creeping-moss
+- vesicularia-triangelmoos: Vesicularia 'Triangelmoos' (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/vesicularia-sp-triangelmoos-triangle-moss
+- aquarius-cordifolius-fluitans: Aquarius Cordifolius 'Fluitans' (approximate): Tropica https://tropica.com/products/echinodorus-cordifolius-fluitans; Aquasabi https://www.aquasabi.de/Echinodorus-cordifolius-Fluitans_1; Wikipedia https://en.wikipedia.org/wiki/Aquarius_cordifolius
+- ludwigia-palustris-green: Ludwigia Palustris 'Green' (approximate): Tropica https://tropica.com/products/ludwigia-palustris-green; Wikipedia https://en.wikipedia.org/wiki/Ludwigia_palustris
+- macodes-petola: Macodes Petola (approximate): Tropica https://tropica.com/products/macodes-petola; Wikipedia https://en.wikipedia.org/wiki/Macodes_petola
+- helanthium-tenellum-green: Helanthium Tenellum 'Green' (approximate): Tropica https://tropica.com/products/helanthium-tenellum-green; Aquasabi https://www.aquasabi.de/Helanthium-tenellum-Green_1; Wikipedia https://en.wikipedia.org/wiki/Helanthium_tenellum
+- macodes-silver-mine: Macodes 'Silver Mine' (approximate): Tropica https://tropica.com/products/macodes-sp-silver-mine
+- hygrophila-odora-difformis: Hygrophila Odora 'Difformis' (approximate): Tropica https://tropica.com/products/hygrophila-odora-difformis-051d
+- cryptocoryne-undulata-broad-leaf: Cryptocoryne Undulata 'Broad Leaf' (approximate): Tropica https://tropica.com/products/cryptocoryne-undulata-broad-leaf-110a; Wikipedia https://en.wikipedia.org/wiki/Cryptocoryne_undulata
+- cryptocoryne-x-willisii: Cryptocoryne x Willisii (approximate): Tropica https://tropica.com/products/cryptocoryne-x-willisii-107-clp
+- hygrophila-polysperma-white: Hygrophila Polysperma 'White' (approximate): Tropica https://tropica.com/products/hygrophila-polysperma-white; Aquasabi https://www.aquasabi.de/Hygrophila-polysperma-White_1; Wikipedia https://en.wikipedia.org/wiki/Hygrophila_polysperma
+- macodes-skeleton: Macodes 'Skeleton' (approximate): Tropica https://tropica.com/products/macodes-sp-skeleton
+- microsorum: Microsorum (approximate): Tropica https://tropica.com/products/microsorum-sp-500-owx
+- ludwigia-polycarpa: Ludwigia Polycarpa (approximate): Aquasabi https://www.aquasabi.de/Ludwigia-polycarpa_1; Wikipedia https://en.wikipedia.org/wiki/Ludwigia_polycarpa
+- hygrophila-corymbosa-thailand: Hygrophila Corymbosa 'Thailand' (approximate): Aquasabi https://www.aquasabi.de/Hygrophila-corymbosa-Thailand_1; Wikipedia https://en.wikipedia.org/wiki/Hygrophila_corymbosa
+- hydrocotyle-sibthorpioides-variegata: Hydrocotyle Sibthorpioides 'Variegata' (approximate): Aquasabi https://www.aquasabi.de/Hydrocotyle-sibthorpioides-Variegata_1; Wikipedia https://en.wikipedia.org/wiki/Hydrocotyle_sibthorpioides
+- alternanthera-reineckii-cardinalis: Alternanthera Reineckii 'Cardinalis' (approximate): Aquasabi https://www.aquasabi.de/Alternanthera-reineckii-Cardinalis_1; Wikipedia https://en.wikipedia.org/wiki/Alternanthera_reineckii
+- fissidens-fontanus-grande: Fissidens Fontanus 'Grande' (approximate): Aquasabi https://www.aquasabi.de/Fissidens-fontanus-Grande_1; Wikipedia https://en.wikipedia.org/wiki/Fissidens_fontanus
+- lobelia-cardinalis-wavy: Lobelia Cardinalis 'Wavy' (approximate): Aquasabi https://www.aquasabi.de/Lobelia-cardinalis-Wavy_1; Buce Plant https://www.buceplant.com/products/lobelia-cardinalis-wavy; Wikipedia https://en.wikipedia.org/wiki/Lobelia_cardinalis
+- ludwigia-lacustris: Ludwigia Lacustris (approximate): Aquasabi https://www.aquasabi.de/Ludwigia-lacustris-in-Vitro_1
+- bucephalandra-biblis: Bucephalandra 'Biblis': Aquasabi https://www.aquasabi.de/Bucephalandra-sp-Biblis_1; Buce Plant https://www.buceplant.com/products/bucephalandra-biblis
+- bucephalandra-motleyana-red: Bucephalandra 'Motleyana Red' (approximate): Aquasabi https://www.aquasabi.de/Bucephalandra-sp-Motleyana-Red_1
+- floscopa-glomerata: Floscopa Glomerata (approximate): Aquasabi https://www.aquasabi.de/Floscopa-cf-glomerata_1
+- fissidens-vietnam: Fissidens 'Vietnam' (approximate): Aquasabi https://www.aquasabi.de/Fissidens-sp-Vietnam_1
+- vallisneria-rubra: Vallisneria 'Rubra' (approximate): Aquasabi https://www.aquasabi.de/Vallisneria-sp-Rubra_1; Buce Plant https://www.buceplant.com/products/vallisneria-gigantea-rubra
+- java-fern-taiwan-narrow: Java Fern 'Taiwan Narrow' (approximate): Aquasabi https://www.aquasabi.de/Microsorum-pteropus-Taiwan-Narrow_1; Wikipedia https://en.wikipedia.org/wiki/Leptochilus_pteropus
+- anubias-nana-bolang: Anubias Nana 'Bolang' (approximate): Aquasabi https://www.aquasabi.de/Anubias-barteri-var-nana-Bolang_1; Wikipedia https://en.wikipedia.org/wiki/Anubias_barteri
+- cryptocoryne-wendtii-compact: Cryptocoryne Wendtii 'Compact' (approximate): Aquasabi https://www.aquasabi.de/Cryptocoryne-wendtii-Kompakt_1; Wikipedia https://en.wikipedia.org/wiki/Cryptocoryne_wendtii
+- java-fern-greens: Java Fern 'Greens' (approximate): Aquasabi https://www.aquasabi.de/Microsorum-pteropus-Greens_1; Wikipedia https://en.wikipedia.org/wiki/Leptochilus_pteropus
+- bucephalandra-aqua-artica: Bucephalandra 'Aqua Artica' (approximate): Aquasabi https://www.aquasabi.de/Bucephalandra-sp-Aqua-Artica_1
+- ceratophyllum-demersum-foxtail: Ceratophyllum Demersum 'Foxtail' (approximate): Aquasabi https://www.aquasabi.de/Ceratophyllum-demersum-Foxtail_1; Wikipedia https://en.wikipedia.org/wiki/Ceratophyllum_demersum
+- anubias-nana-pangolino-green-tea: Anubias Nana 'Pangolino Green Tea' (approximate): Aquasabi https://www.aquasabi.de/Anubias-barteri-var-nana-Pangolino-Green-Tea_1; Wikipedia https://en.wikipedia.org/wiki/Anubias_barteri
+- anubias-barteri-glabra-n-e: Anubias Barteri 'Glabra' N.E.: Aquasabi https://www.aquasabi.de/Anubias-barteri-var-glabra-Minima_1; Buce Plant https://www.buceplant.com/products/anubias-minima-uns-tissue-culture; Wikipedia https://en.wikipedia.org/wiki/Anubias_barteri
+- aquarius-uruguayensis-rataj: Aquarius Uruguayensis 'Rataj' (approximate): Aquasabi https://www.aquasabi.de/Echinodorus-opacus-Rataj_1; Wikipedia https://en.wikipedia.org/wiki/Aquarius_uruguayensis
+- bucephalandra-antyovani: Bucephalandra 'Antyovani' (approximate): Aquasabi https://www.aquasabi.de/Bucephalandra-sp-Antyovani_1
+- hygrophila-lancea-chai: Hygrophila Lancea 'Chai' (approximate): Aquasabi https://www.aquasabi.de/Hygrophila-lancea-Chai_1
+- cryptocoryne-wendtii-affinis-red: Cryptocoryne Wendtii 'Affinis Red' (approximate): Aquasabi https://www.aquasabi.de/Cryptocoryne-wendtii-Affinis-Rot_1; Wikipedia https://en.wikipedia.org/wiki/Cryptocoryne_wendtii
+- bucephalandra-brownie-purple: Bucephalandra 'Brownie Purple': Aquasabi https://www.aquasabi.de/Bucephalandra-sp-Brownie-Purple_1; Buce Plant https://www.buceplant.com/products/brownie-purple
+- bucephalandra-mini-catherinae: Bucephalandra 'Mini Catherinae': Aquasabi https://www.aquasabi.de/Bucephalandra-sp-Mini-Catherinae_1; Buce Plant https://www.buceplant.com/products/catherinae-mini
+- rotala-rotundifolia-myanmar: Rotala Rotundifolia 'Myanmar' (approximate): Aquasabi https://www.aquasabi.de/Rotala-rotundifolia-Myanmar_1; Buce Plant https://www.buceplant.com/products/rotala-sp-myanmar-aquatic-farmer-tissue-culture; Wikipedia https://en.wikipedia.org/wiki/Rotala_rotundifolia
+- hygrophila-pinnatifida-uk: Hygrophila Pinnatifida 'UK' (approximate): Aquasabi https://www.aquasabi.de/Hygrophila-pinnatifida-UK; Buce Plant https://www.buceplant.com/products/hygrophila-pinnatifida-uk
+- bucephalandra-lamandau-purple: Bucephalandra 'Lamandau Purple': Aquasabi https://www.aquasabi.de/Bucephalandra-sp-Lamandau-Purple_1; Buce Plant https://www.buceplant.com/products/bucephalandra-lamandau-purple-aquatic-farmer-tissue-culture
+- bucephalandra-serimbu-brown: Bucephalandra 'Serimbu Brown' (approximate): Aquasabi https://www.aquasabi.de/Bucephalandra-sp-Serimbu-Brown_1
+- anubias-nana-mini: Anubias Nana 'Mini' (approximate): Aquasabi https://www.aquasabi.de/Anubias-barteri-var-nana-Mini_1; Wikipedia https://en.wikipedia.org/wiki/Anubias_barteri
+- callicostella-pancuraji: Callicostella 'Pancuraji' (approximate): Aquasabi https://www.aquasabi.de/Callicostella-sp-Pancuraji_1
+- hygrophila-brown: Hygrophila 'Brown' (approximate): Aquasabi https://www.aquasabi.de/Hygrophila-sp-Brown_1
+- anubias-nana-paxing: Anubias Nana 'Paxing': Aquasabi https://www.aquasabi.de/Anubias-barteri-var-nana-Paxing_1; Buce Plant https://www.buceplant.com/products/anubias-nana-paxing; Wikipedia https://en.wikipedia.org/wiki/Anubias_barteri
+- anubias-nana-pangolino: Anubias Nana 'Pangolino' (approximate): Aquasabi https://www.aquasabi.de/Anubias-barteri-var-nana-Pangolino_1; Wikipedia https://en.wikipedia.org/wiki/Anubias_barteri
+- rotala-rotundifolia-shimoga: Rotala Rotundifolia 'Shimoga' (approximate): Aquasabi https://www.aquasabi.de/Rotala-rotundifolia-Shimoga_1; Wikipedia https://en.wikipedia.org/wiki/Rotala_rotundifolia
+- helanthium-tenellum-madeira: Helanthium Tenellum 'Madeira' (approximate): Aquasabi https://www.aquasabi.de/Helanthium-tenellum-Madeira_1; Wikipedia https://en.wikipedia.org/wiki/Helanthium_tenellum
+- nymphoides-flaccida: Nymphoides Flaccida (approximate): Aquasabi https://www.aquasabi.de/Nymphoides-flaccida_1
+- eriocaulon-polaris: Eriocaulon 'Polaris' (approximate): Aquasabi https://www.aquasabi.de/Eriocaulon-sp-Polaris_1
+- anubias-barteri-compact: Anubias Barteri 'Compact' (approximate): Aquasabi https://www.aquasabi.de/Anubias-barteri-Compact_1; Wikipedia https://en.wikipedia.org/wiki/Anubias_barteri
+- bucephalandra-bronze-tricolor: Bucephalandra 'Bronze Tricolor' (approximate): Aquasabi https://www.aquasabi.de/Bucephalandra-sp-Bronze-Tricolor_1
+- bucephalandra-melawi-fine-edge: Bucephalandra 'Melawi Fine Edge' (approximate): Aquasabi https://www.aquasabi.de/Bucephalandra-sp-Melawi-Fine-Edge_1
+- limnophila-aromatica-wavy: Limnophila Aromatica 'Wavy' (approximate): Aquasabi https://www.aquasabi.de/Limnophila-aromatica-Wavy_1; Wikipedia https://en.wikipedia.org/wiki/Limnophila_aromatica
+- echinodorus-ipica: Echinodorus 'Ipica' (approximate): Aquasabi https://www.aquasabi.de/Echinodorus-Ipica_1
+- nymphaea-gardneriana-santarem: Nymphaea Gardneriana 'Santarem' (approximate): Aquasabi https://www.aquasabi.de/Nymphaea-gardneriana-Santarem_1; Wikipedia https://en.wikipedia.org/wiki/Nymphaea_gardneriana
+- taxiphyllum-giant: Taxiphyllum 'Giant' (approximate): Aquasabi https://www.aquasabi.de/Taxiphyllum-sp-Giant_1
+- java-fern-latifolius: Java Fern 'Latifolius' (approximate): Aquasabi https://www.aquasabi.de/Microsorum-pteropus-Latifolius_1; Wikipedia https://en.wikipedia.org/wiki/Leptochilus_pteropus
+- anubias-nana-green-white: Anubias Nana 'Green White' (approximate): Aquasabi https://www.aquasabi.de/Anubias-barteri-var-nana-Green-White_1; Wikipedia https://en.wikipedia.org/wiki/Anubias_barteri
+- hygrophila-green-olive: Hygrophila 'Green Olive' (approximate): Aquasabi https://www.aquasabi.de/Hygrophila-sp-Green-Olive_1
+- hygrophila-serpyllum: Hygrophila Serpyllum (approximate): Aquasabi https://www.aquasabi.de/Hygrophila-serpyllum_1
+- rotala-cambodia: Rotala 'Cambodia' (approximate): Aquasabi https://www.aquasabi.de/Rotala-sp-Cambodia_1
+- bucephalandra-red-scorpio: Bucephalandra 'Red Scorpio': Aquasabi https://www.aquasabi.de/Bucephalandra-sp-Red-Scorpio_1; Buce Plant https://www.buceplant.com/products/red-scorpio
+- cryptocoryne-spiralis-cooksche-form: Cryptocoryne Spiralis 'Cooksche Form' (approximate): Aquasabi https://www.aquasabi.de/Cryptocoryne-spiralis-Cooksche-Form_1; Wikipedia https://en.wikipedia.org/wiki/Cryptocoryne_spiralis
+- riccia-fluitans-broad: Riccia Fluitans 'Broad' (approximate): Aquasabi https://www.aquasabi.de/Riccia-fluitans-Broad_1; Wikipedia https://en.wikipedia.org/wiki/Riccia_fluitans
+- lagenandra-nairii: Lagenandra Nairii (approximate): Aquasabi https://www.aquasabi.de/Lagenandra-nairii-L-sp-Green
+- anubias-glabra-variegated: Anubias Glabra 'Variegated' (approximate): Aquasabi https://www.aquasabi.de/Anubias-barteri-var-glabra-Variegated_1; Wikipedia https://en.wikipedia.org/wiki/Anubias_barteri
+- bucephalandra-aragon: Bucephalandra 'Aragon' (approximate): Aquasabi https://www.aquasabi.de/Bucephalandra-sp-Aragon_1
+- echinodorus-hadi-red-pearl: Echinodorus 'Hadi Red Pearl' (approximate): Aquasabi https://www.aquasabi.de/Echinodorus-Hadi-Red-Pearl_1; Buce Plant https://www.buceplant.com/products/echinodorus-hadi-red-pearl-variegated
+- ammannia-multiflora: Ammannia Multiflora (approximate): Aquasabi https://www.aquasabi.de/Ammannia-multiflora_1; Wikipedia https://en.wikipedia.org/wiki/Ammannia_multiflora
+- cryptocoryne-nurii-rosen-maiden: Cryptocoryne Nurii 'Rosen Maiden' (approximate): Aquasabi https://www.aquasabi.de/Cryptocoryne-nurii-var-raubensis-Rosen-Maiden_1
+- limnophila-wilsonii: Limnophila Wilsonii (approximate): Aquasabi https://www.aquasabi.de/Limnophila-wilsonii_1
+- anubias-glabra-small-leaf: Anubias Glabra 'Small Leaf' (approximate): Aquasabi https://www.aquasabi.de/Anubias-barteri-var-glabra-Small-Leaf_1; Wikipedia https://en.wikipedia.org/wiki/Anubias_barteri
+- vesicularia-tortoise: Vesicularia 'Tortoise' (approximate): Aquasabi https://www.aquasabi.de/Vesicularia-sp-Tortoise_1
+- rotala-rotundifolia-laos: Rotala Rotundifolia 'Laos' (approximate): Aquasabi https://www.aquasabi.de/Rotala-rotundifolia-Laos_1; Wikipedia https://en.wikipedia.org/wiki/Rotala_rotundifolia
+- bucephalandra-catarina: Bucephalandra 'Catarina' (approximate): Aquasabi https://www.aquasabi.de/Bucephalandra-sp-Catarina_1
+- hygrophila-corymbosa-stricta-green: Hygrophila Corymbosa 'Stricta Green' (approximate): Aquasabi https://www.aquasabi.de/Hygrophila-corymbosa-Stricta-Green_1; Wikipedia https://en.wikipedia.org/wiki/Hygrophila_corymbosa
+- anubias-nana-aquaflora-pangolino: Anubias Nana 'Aquaflora Pangolino' (approximate): Aquasabi https://www.aquasabi.de/Anubias-barteri-var-nana-Aquafloras-Pangolino-Pot; Wikipedia https://en.wikipedia.org/wiki/Anubias_barteri
+- bucephalandra-theia-green: Bucephalandra 'Theia Green' (approximate): Aquasabi https://www.aquasabi.de/Bucephalandra-sp-Theia-Green_1; Buce Plant https://www.buceplant.com/products/bucephalandra-theia-green
+- rotala-rotundifolia-hong-kong: Rotala Rotundifolia 'Hong Kong' (approximate): Aquasabi https://www.aquasabi.de/Rotala-rotundifolia-Hong-Kong_1; Wikipedia https://en.wikipedia.org/wiki/Rotala_rotundifolia
+- cabomba-palaeformis-rio-dulce: Cabomba Palaeformis 'Rio Dulce' (approximate): Aquasabi https://www.aquasabi.de/Cabomba-palaeformis-Rio-Dulce_1; Wikipedia https://en.wikipedia.org/wiki/Cabomba_palaeformis
+- persicaria-pak-chong: Persicaria 'Pak Chong' (approximate): Aquasabi https://www.aquasabi.de/Persicaria-sp-Pak-Chong_1
+- bucephalandra-mini-red: Bucephalandra 'Mini Red': Aquasabi https://www.aquasabi.de/Bucephalandra-sp-Mini-Red_1; Buce Plant https://www.buceplant.com/products/bucephalandra-red-mini
+- eriocaulon-feather-duster: Eriocaulon 'Feather Duster' (approximate): Aquasabi https://www.aquasabi.de/Eriocaulon-sp-Feather-Duster_1; Buce Plant https://www.buceplant.com/products/eriocaulon-feather-duster
+- eriocaulon-breviscapum: Eriocaulon Breviscapum (approximate): Aquasabi https://www.aquasabi.de/Eriocaulon-breviscapum_1
+- rotala-sahyadrica: Rotala Sahyadrica (approximate): Aquasabi https://www.aquasabi.de/Rotala-sahyadrica_1
+- java-fern-green-gnome: Java Fern 'Green Gnome' (approximate): Aquasabi https://www.aquasabi.de/Microsorum-pteropus-Green-Gnome_1; Wikipedia https://en.wikipedia.org/wiki/Leptochilus_pteropus
+- ludwigia-inclinata-meta: Ludwigia Inclinata 'Meta' (approximate): Aquasabi https://www.aquasabi.de/Ludwigia-inclinata-var-verticillata-Meta_1; Buce Plant https://www.buceplant.com/products/ludwigia-inclinata-var-verticillata-meta; Wikipedia https://en.wikipedia.org/wiki/Ludwigia_inclinata
+- bucephalandra-blue-green: Bucephalandra 'Blue Green' (approximate): Aquasabi https://www.aquasabi.de/Bucephalandra-sp-Blue-Green_1
+- lysimachia-parvifolia: Lysimachia Parvifolia (approximate): Aquasabi https://www.aquasabi.de/Lysimachia-parvifolia_1
+- rotala-wayanad: Rotala 'Wayanad': Aquasabi https://www.aquasabi.de/Rotala-sp-Wayanad_1; Buce Plant https://www.buceplant.com/products/rotala-wayanad-1
+- lagenandra-keralensis: Lagenandra Keralensis (approximate): Aquasabi https://www.aquasabi.de/Lagenandra-keralensis_1; Buce Plant https://www.buceplant.com/products/lagenandra-keralensis-aquatic-farmer-tissue-culture
+- fontinalis-nord-thailand: Fontinalis 'Nord-Thailand' (approximate): Aquasabi https://www.aquasabi.de/Fontinalis-sp-Nord-Thailand_1
+- cryptocoryne-wendtii-indonesia: Cryptocoryne Wendtii 'Indonesia' (approximate): Aquasabi https://www.aquasabi.de/Cryptocoryne-wendtii-Indonesia_1; Wikipedia https://en.wikipedia.org/wiki/Cryptocoryne_wendtii
+- hygrophila-triflora: Hygrophila Triflora (approximate): Aquasabi https://www.aquasabi.de/Hygrophila-triflora_1
+- lagenandra-meeboldii-green: Lagenandra Meeboldii 'Green' (approximate): Aquasabi https://www.aquasabi.de/Lagenandra-meeboldii-Green_1; Buce Plant https://www.buceplant.com/products/lagenandra-meeboldii-green-uns-tissue-culture
+- bucephalandra-velvet-tricolor: Bucephalandra 'Velvet Tricolor' (approximate): Aquasabi https://www.aquasabi.de/Bucephalandra-sp-Velvet-Tricolor_1
+- ludwigia-marilia: Ludwigia 'Marilia' (approximate): Aquasabi https://www.aquasabi.de/Ludwigia-sp-Marilia_1; Buce Plant https://www.buceplant.com/products/ludwigia-marilia
+- hydrocotyle-tripartita-mini-variegated: Hydrocotyle Tripartita 'Mini Variegated' (approximate): Aquasabi https://www.aquasabi.de/Hydrocotyle-tripartita-Mini-Variegated_1; Buce Plant https://www.buceplant.com/products/hydrocotyle-tripartita-mini-variegated-uns-tissue-culture; Wikipedia https://en.wikipedia.org/wiki/Hydrocotyle_tripartita
+- rotala-rotundifolia-periya: Rotala Rotundifolia 'Periya' (approximate): Aquasabi https://www.aquasabi.de/Rotala-rotundifolia-Periya_1; Wikipedia https://en.wikipedia.org/wiki/Rotala_rotundifolia
+- anubias-nana-jade: Anubias Nana 'Jade' (approximate): Aquasabi https://www.aquasabi.de/Anubias-barteri-var-nana-Jade_1; Wikipedia https://en.wikipedia.org/wiki/Anubias_barteri
+- cryptocoryne-wendtii-rubella: Cryptocoryne Wendtii 'Rubella' (approximate): Aquasabi https://www.aquasabi.de/Cryptocoryne-wendtii-Rubella_1; Wikipedia https://en.wikipedia.org/wiki/Cryptocoryne_wendtii
+- echinodorus-dschungelstar-nr-3-python: Echinodorus Dschungelstar Nr. 3 'Python' (approximate): Aquasabi https://www.aquasabi.de/Echinodorus-Dschungelstar-Nr-3-Python_1
+- bucephalandra-filiformis: Bucephalandra Filiformis (approximate): Aquasabi https://www.aquasabi.de/Bucephalandra-filiformis_1
+- echinodorus-red-chili: Echinodorus 'Red Chili' (approximate): Aquasabi https://www.aquasabi.de/Echinodorus-Red-Chili_1
+- samolus-valerandi-red: Samolus Valerandi 'Red' (approximate): Buce Plant https://www.buceplant.com/products/samolus-parviflorus-red-uns-tissue-culture; Wikipedia https://en.wikipedia.org/wiki/Samolus_valerandi
+- rotala-rotundifolia-assam: Rotala Rotundifolia 'Assam' (approximate): Buce Plant https://www.buceplant.com/products/rotala-rotundifolia-assam-uns-tissue-culture; Wikipedia https://en.wikipedia.org/wiki/Rotala_rotundifolia
+- ludwigia-inclinata-twister: Ludwigia Inclinata 'Twister' (approximate): Buce Plant https://www.buceplant.com/products/ludwigia-inclinata-twister; Wikipedia https://en.wikipedia.org/wiki/Ludwigia_inclinata
+- taxiphyllum-ferriei-weeping: Taxiphyllum Ferriei 'Weeping' (approximate): Buce Plant https://www.buceplant.com/products/weeping-moss-dome
+- anubias-nana-chili: Anubias Nana 'Chili' (approximate): Buce Plant https://www.buceplant.com/products/anubias-chili; Wikipedia https://en.wikipedia.org/wiki/Anubias_barteri
+- cryptocoryne-wendtii-brown-indo: Cryptocoryne Wendtii 'Brown Indo' (approximate): Buce Plant https://www.buceplant.com/products/cryptocoryne-wendtii-brown-indo; Wikipedia https://en.wikipedia.org/wiki/Cryptocoryne_wendtii
+- isoetes-lacustris: Isoetes Lacustris (approximate): Buce Plant https://www.buceplant.com/products/isoetes-lacustris; Wikipedia https://en.wikipedia.org/wiki/Isoetes_lacustris
+- anubias-barteri-king: Anubias Barteri 'King' (approximate): Buce Plant https://www.buceplant.com/products/anubias-barteri-king; Wikipedia https://en.wikipedia.org/wiki/Anubias_barteri
+- helanthium-tenellum-micro: Helanthium Tenellum 'Micro' (approximate): Buce Plant https://www.buceplant.com/products/helanthium-tenellum-micro-uns-tissue-culture; Wikipedia https://en.wikipedia.org/wiki/Helanthium_tenellum
+- bucephalandra-white: Bucephalandra 'White' (approximate): Buce Plant https://www.buceplant.com/products/bucephalandra-sp-white-uns-tissue-culture
+- bucephalandra-shine-blue: Bucephalandra 'Shine Blue' (approximate): Buce Plant https://www.buceplant.com/products/bucephalandra-shine-blue
+- bucephalandra-red-central: Bucephalandra 'Red Central' (approximate): Buce Plant https://www.buceplant.com/products/bucephalandra-red-central
+- bucephalandra-pandora-queen: Bucephalandra 'Pandora Queen' (approximate): Buce Plant https://www.buceplant.com/products/bucephalandra-pandora-queen
+- bucephalandra-maestro-blue: Bucephalandra 'Maestro Blue' (approximate): Buce Plant https://www.buceplant.com/products/bucephalandra-maestro-blue
+- bucephalandra-kedagang-brown-long: Bucephalandra 'Kedagang Brown Long' (approximate): Buce Plant https://www.buceplant.com/products/bucephalandra-kedagang-brown-long
+- bucephalandra-dark-velvet: Bucephalandra 'Dark Velvet' (approximate): Buce Plant https://www.buceplant.com/products/bucephalandra-dark-velvet
+- bucephalandra-dark-phantom: Bucephalandra 'Dark Phantom' (approximate): Buce Plant https://www.buceplant.com/products/bucephalandra-dark-phantom
+- bucephalandra-alamanda: Bucephalandra 'Alamanda' (approximate): Buce Plant https://www.buceplant.com/products/bucephalandra-alamanda
+- cryptocoryne-balansae-pink: Cryptocoryne Balansae 'Pink' (approximate): Buce Plant https://www.buceplant.com/products/cryptocoryne-balansae-pink-uns-tissue-culture
+- cryptocoryne-spiralis-nari: Cryptocoryne Spiralis 'Nari' (approximate): Buce Plant https://www.buceplant.com/products/cryptocoryne-spiralis-nari-uns-tissue-culture; Wikipedia https://en.wikipedia.org/wiki/Cryptocoryne_spiralis
+- bucephalandra-white-jadite: Bucephalandra 'White Jadite' (approximate): Buce Plant https://www.buceplant.com/products/bucephalandra-white-jadite
+- bucephalandra-fairy-sparkle: Bucephalandra 'Fairy Sparkle' (approximate): Buce Plant https://www.buceplant.com/products/bucephalandra-fairy-sparkle
+- bucephalandra-dark-sky: Bucephalandra 'Dark Sky' (approximate): Buce Plant https://www.buceplant.com/products/bucephalandra-dark-sky
+- bucephalandra-little-dagger: Bucephalandra 'Little Dagger' (approximate): Buce Plant https://www.buceplant.com/products/little-dagger
+- bucephalandra-neo: Bucephalandra 'Neo' (approximate): Buce Plant https://www.buceplant.com/products/bucephalandra-sp-neo
+- staurogyne-repens-variegated: Staurogyne Repens 'Variegated' (approximate): Buce Plant https://www.buceplant.com/products/staurogyne-repens-variegated-uns-tissue-culture; Wikipedia https://en.wikipedia.org/wiki/Staurogyne_repens
+- bucephalandra-artemis: Bucephalandra 'Artemis' (approximate): Buce Plant https://www.buceplant.com/products/bucephalandra-artemis
+- cryptocoryne-striolata: Cryptocoryne Striolata (approximate): Buce Plant https://www.buceplant.com/products/cryptocoryne-striolata
+- echinodorus-ozelot-red: Echinodorus 'Ozelot Red' (approximate): Buce Plant https://www.buceplant.com/products/echinodorus-ozelot-red
+- echinodorus-impai: Echinodorus 'Impai' (approximate): Buce Plant https://www.buceplant.com/products/echinodorus-impai
+- echinodorus-jaguar: Echinodorus 'Jaguar' (approximate): Buce Plant https://www.buceplant.com/products/echinodorus-jaguar
+- bucephalandra-sanggau: Bucephalandra 'Sanggau' (approximate): Buce Plant https://www.buceplant.com/products/bucephalandra-sanggau-uns-tissue-culture
+- hygrophila-lancea-araguaia-sp-chai: Hygrophila Lancea 'Araguaia' Sp. 'Chai' (approximate): Buce Plant https://www.buceplant.com/products/hygrophila-sp-chai-uns-tissue-culture
+- eriocaulon-quinquangulare-red: Eriocaulon 'Quinquangulare' Red (approximate): Buce Plant https://www.buceplant.com/products/eriocaulon-sp-quinquangulare-red-uns-tissue-culture
+- anubias-nana-ovalis: Anubias Nana 'Ovalis' (approximate): Buce Plant https://www.buceplant.com/products/anubias-nana-ovalis
+- bucephalandra-nanga-pinoh: Bucephalandra 'Nanga Pinoh' (approximate): Buce Plant https://www.buceplant.com/products/bucephalandra-nanga-pinoh-uns-tissue-culture
+- bucephalandra-nanga-pinoh-tangerine: Bucephalandra 'Nanga Pinoh Tangerine' (approximate): Buce Plant https://www.buceplant.com/products/bucephalandra-nanga-pinoh-tangerine
+- bucephalandra-freya: Bucephalandra 'Freya' (approximate): Buce Plant https://www.buceplant.com/products/bucephalandra-freya
+- bucephalandra-cascade-king: Bucephalandra 'Cascade King' (approximate): Buce Plant https://www.buceplant.com/products/cascade-king
+- anubias-barteri-var-broad-white: Anubias Barteri Var. 'Broad White' (approximate): Buce Plant https://www.buceplant.com/products/anubias-barteri-broad-white-uns-tissue-culture; Wikipedia https://en.wikipedia.org/wiki/Anubias_barteri
+- hydrocleys-nymphoides: Hydrocleys Nymphoides (approximate): Buce Plant https://www.buceplant.com/products/hydrocleys-nymphoides-water-poppy; Wikipedia https://en.wikipedia.org/wiki/Hydrocleys_nymphoides
+- java-fern-windelov-hybrid: Java Fern 'Windelov Hybrid' (approximate): Buce Plant https://www.buceplant.com/products/java-fern-windelov-hybrid; Wikipedia https://en.wikipedia.org/wiki/Leptochilus_pteropus
+- echinodorus-ozelot-narrow-mini: Echinodorus 'Ozelot Narrow Mini' (approximate): Buce Plant https://www.buceplant.com/products/echinodorus-ozelot-narrow-mini
+- bucephalandra-pearl-grey: Bucephalandra 'Pearl Grey' (approximate): Buce Plant https://www.buceplant.com/products/pearl-grey
+- elodea-najas: Elodea Najas (approximate): Buce Plant https://www.buceplant.com/products/elodea-najas
+- bacopa-monnieri-platinum: Bacopa Monnieri 'Platinum' (approximate): Buce Plant https://www.buceplant.com/products/bacopa-monnieri-platinum; Wikipedia https://en.wikipedia.org/wiki/Bacopa_monnieri
+- bucephalandra-mini-dark-needle: Bucephalandra 'Mini Dark Needle' (approximate): Buce Plant https://www.buceplant.com/products/bucephalandra-mini-dark-needle
+- anubias-nana-peacock: Anubias Nana 'Peacock' (approximate): Buce Plant https://www.buceplant.com/products/anubias-nana-peacock; Wikipedia https://en.wikipedia.org/wiki/Anubias_barteri
+- bucephalandra-sekadau-bukit-betung: Bucephalandra 'Sekadau Bukit Betung' (approximate): Buce Plant https://www.buceplant.com/products/bucephalandra-sekadau-bukit-betung-uns-tissue-culture
+- persicaria-hydropiper: Persicaria Hydropiper (approximate): Buce Plant https://www.buceplant.com/products/persicaria-hydropiper; Wikipedia https://en.wikipedia.org/wiki/Persicaria_hydropiper
+- myriophyllum-elatinoides-snowflake: Myriophyllum Elatinoides 'Snowflake' (approximate): Buce Plant https://www.buceplant.com/products/myriophyllum-elatinoides-snowflake-uns-tissue-culture
+- cryptocoryne-spiralis-jwala: Cryptocoryne Spiralis 'Jwala' (approximate): Buce Plant https://www.buceplant.com/products/cryptocoryne-spiralis-jwala-uns-tissue-culture; Wikipedia https://en.wikipedia.org/wiki/Cryptocoryne_spiralis
+- bucephalandra-aurora: Bucephalandra 'Aurora' (approximate): Buce Plant https://www.buceplant.com/products/aurora
+- bucephalandra-motleyana-red-under-leaf: Bucephalandra Motleyana 'Red Under Leaf' (approximate): Buce Plant https://www.buceplant.com/products/motleyana-red-under-leaf
+- alternanthera-amabilis-tricolor: Alternanthera Amabilis 'Tricolor' (approximate): Buce Plant https://www.buceplant.com/products/alternanthera-amabilis-tricolor
+- bucephalandra-grappa-red: Bucephalandra 'Grappa Red' (approximate): Buce Plant https://www.buceplant.com/products/bucephalandra-grappa-red-mini
+- bucephalandra-velvet: Bucephalandra 'Velvet' (approximate): Buce Plant https://www.buceplant.com/products/bucephalandra-velvet
+- anubias-barteri-var-round: Anubias Barteri Var. 'Round' (approximate): Buce Plant https://www.buceplant.com/products/anubias-barteri-round-leaf-aquatic-farmer-tissue-culture; Wikipedia https://en.wikipedia.org/wiki/Anubias_barteri
+- bucephalandra-pygmy: Bucephalandra 'Pygmy' (approximate): Buce Plant https://www.buceplant.com/products/bucephalandra-pygmy-aquatic-farmer-tissue-culture
+- cryptocoryne-thwaitesii-kirindoya-brown: Cryptocoryne Thwaitesii 'Kirindoya Brown' (approximate): Buce Plant https://www.buceplant.com/products/cryptocoryne-thwaitesii-kirindoya-brown-aquatic-farmer-tissue-culture
+- bucephalandra-sekadau-giant-blue: Bucephalandra 'Sekadau Giant Blue' (approximate): Buce Plant https://www.buceplant.com/products/bucephalandra-sekadau-giant-blue-aquatic-farmer-tissue-culture
+- cryptocoryne-spiralis-tiger: Cryptocoryne Spiralis 'Tiger' (approximate): Buce Plant https://www.buceplant.com/products/cryptocoryne-spiralis-tiger; Wikipedia https://en.wikipedia.org/wiki/Cryptocoryne_spiralis
+- anubias-barteri-var-emerald-bloom: Anubias Barteri Var. 'Emerald Bloom' (approximate): Buce Plant https://www.buceplant.com/products/anubias-emerald-bloom; Wikipedia https://en.wikipedia.org/wiki/Anubias_barteri
+- bucephalandra-brownie-phoenix: Bucephalandra 'Brownie Phoenix' (approximate): Buce Plant https://www.buceplant.com/products/bucephalandra-brownie-phoenix-aquatic-farmer-tissue-culture
+- eriocaulon-buergerianum: Eriocaulon Buergerianum (approximate): Buce Plant https://www.buceplant.com/products/eriocaulon-buergerianum-aquatic-farmer-tissue-culture
+- rotala-manipurensis: Rotala 'Manipurensis' (approximate): Buce Plant https://www.buceplant.com/products/rotala-manipurensis
+- hygrophila-pogonocalyx: Hygrophila Pogonocalyx (approximate): Buce Plant https://www.buceplant.com/products/hygrophila-pogonocalyx-hayata-farmer-tissue-culture; Wikipedia https://en.wikipedia.org/wiki/Hygrophila_pogonocalyx
+- bucephalandra-sanggau-mini-wavy: Bucephalandra 'Sanggau Mini Wavy' (approximate): Buce Plant https://www.buceplant.com/products/bucephalandra-sanggau-mini-wavy-uns-tissue-culture
+- homalomena-broad-sekadau-south: Homalomena 'Broad Sekadau South' (approximate): Buce Plant https://www.buceplant.com/products/homalomena-broad-sekadau-south
+- homalomena-sekadau-south: Homalomena 'Sekadau South' (approximate): Buce Plant https://www.buceplant.com/products/homalomena-narrow-sekadau-south
+- homalomena-broad-cuneate-red-stem: Homalomena 'Broad Cuneate Red Stem' (approximate): Buce Plant https://www.buceplant.com/products/homalomena-broad-cuneate-red-stem
+- cryptocoryne-schulzei: Cryptocoryne Schulzei (approximate): Buce Plant https://www.buceplant.com/products/cryptocoryne-schulzei-uns-tissue-culture
+- ophiopogon-pusillus: Ophiopogon Pusillus (approximate): Buce Plant https://www.buceplant.com/products/ophiopogon-pusillus
+- josefia-intricata: Josefia Intricata (approximate): Buce Plant https://www.buceplant.com/products/josefia-intricata; Wikipedia https://en.wikipedia.org/wiki/Josefia
+- schismatoglottis-mamasa: Schismatoglottis 'Mamasa' (approximate): Buce Plant https://www.buceplant.com/products/schismatoglottis-sp-mamasa
+- homalomena-sub-hasei: Homalomena Sub-hasei (approximate): Buce Plant https://www.buceplant.com/products/homalomena-sub-hasei
+- homalomena-samurai: Homalomena 'Samurai' (approximate): Buce Plant https://www.buceplant.com/products/homalomena-samurai
+- homalomena-jambi: Homalomena 'Jambi' (approximate): Buce Plant https://www.buceplant.com/products/homalomena-jambi
+- aridarum-nakamotoi: Aridarum Nakamotoi (approximate): Buce Plant https://www.buceplant.com/products/arridarum-nakamotoi
+- java-fern-soft: Java Fern 'Soft' (approximate): Buce Plant https://www.buceplant.com/products/java-fern-soft; Wikipedia https://en.wikipedia.org/wiki/Leptochilus_pteropus
+- rotala-araguaia-red-cross: Rotala 'Araguaia Red Cross' (approximate): Buce Plant https://www.buceplant.com/products/rotala-sp-araguaia
+- pogostemon-helferi-platinum: Pogostemon Helferi 'Platinum' (approximate): Buce Plant https://www.buceplant.com/products/pogostemon-helferi-platinum-aquatic-farmer-tissue-culture; Wikipedia https://en.wikipedia.org/wiki/Pogostemon_helferi
+- bucephalandra-kedagang-mini-round: Bucephalandra 'Kedagang Mini Round' (approximate): Buce Plant https://www.buceplant.com/products/bucephalandra-kedagang-mini-round-farmed
+- bucephalandra-green-broad-leaf: Bucephalandra 'Green Broad Leaf' (approximate): Buce Plant https://www.buceplant.com/products/bucephalandra-green-broad-leaf
+- bucephalandra-brownie-adinda: Bucephalandra 'Brownie Adinda' (approximate): Buce Plant https://www.buceplant.com/products/bucephalandra-brownie-adinda
+- anubias-nana-tropica: Anubias Nana 'Tropica' (approximate): Buce Plant https://www.buceplant.com/products/anubias-nana-tropica; Wikipedia https://en.wikipedia.org/wiki/Anubias_barteri
+- hygrophila-angustifolia-rubra: Hygrophila Angustifolia 'Rubra' (approximate): Buce Plant https://www.buceplant.com/products/hygrophila-angustifolia-rubra
+- anubias-heterophylla-supernova: Anubias Heterophylla 'Supernova' (approximate): Buce Plant https://www.buceplant.com/products/anubias-heterophylla-supernova; Wikipedia https://en.wikipedia.org/wiki/Anubias_heterophylla
+- cryptocoryne-undulata-hybrid: Cryptocoryne Undulata 'Hybrid' (approximate): Buce Plant https://www.buceplant.com/products/cryptocoryne-undulata-hybrid; Wikipedia https://en.wikipedia.org/wiki/Cryptocoryne_undulata
+- echinodorus-yellow-sun: Echinodorus 'Yellow Sun' (approximate): Buce Plant https://www.buceplant.com/products/echinodorus-yellow-sun
+- micranthemum-tweediei-pearl-white: Micranthemum Tweediei 'Pearl White' (approximate): Buce Plant https://www.buceplant.com/products/micranthemum-tweediei-pearl-white-uns-tissue-culture
+- cryptocoryne-wendtii-sindoor: Cryptocoryne Wendtii 'Sindoor' (approximate): Buce Plant https://www.buceplant.com/products/cryptocoryne-wendtii-sindoor-uns-tissue-culture; Wikipedia https://en.wikipedia.org/wiki/Cryptocoryne_wendtii
+- bucephalandra-mini-coin: Bucephalandra 'Mini Coin' (approximate): Buce Plant https://www.buceplant.com/products/mini-coin
+- bucephalandra-kir-royale: Bucephalandra 'Kir Royale' (approximate): Buce Plant https://www.buceplant.com/products/kir-royale
+- bucephalandra-starglitz: Bucephalandra 'Starglitz' (approximate): Buce Plant https://www.buceplant.com/products/starglitz
+- bucephalandra-kedagang-mini: Bucephalandra 'Kedagang Mini' (approximate): Buce Plant https://www.buceplant.com/products/kedagang-mini
+- bucephalandra-velvet-3-color: Bucephalandra 'Velvet 3 Color' (approximate): Buce Plant https://www.buceplant.com/products/velvet-3-color
+- echinodorus-red-wild-grass: Echinodorus 'Red Wild Grass' (approximate): Buce Plant https://www.buceplant.com/products/echinodorus-red-wild-grass
+- echinodorus-iguazu: Echinodorus 'Iguazu' (approximate): Buce Plant https://www.buceplant.com/products/echinodorus-iguazu
+- echinodorus-red-phoenix: Echinodorus 'Red Phoenix' (approximate): Buce Plant https://www.buceplant.com/products/echinodorus-red-phoenix
+- echinodorus-chocolate-marble: Echinodorus 'Chocolate Marble' (approximate): Buce Plant https://www.buceplant.com/products/echinodorus-chocolate-marble
+- pogostemon-stellatus-dassen: Pogostemon Stellatus 'Dassen' (approximate): Buce Plant https://www.buceplant.com/products/pogostemon-stellatus-dassen-tissue-culture; Wikipedia https://en.wikipedia.org/wiki/Pogostemon_stellatus
+- anubias-minima-on-christmas-moss-fiber-mat: Anubias 'Minima On Christmas Moss Fiber Mat' (approximate): Buce Plant https://www.buceplant.com/products/anubias-minima-fiber-mat
+- bucephalandra-bronze-red: Bucephalandra 'Bronze Red' (approximate): Buce Plant https://www.buceplant.com/products/bronze-red
+- helanthium-tenellum-broad-leaf: Helanthium Tenellum 'Broad Leaf' (approximate): Buce Plant https://www.buceplant.com/products/helanthium-tenellum-broad-leaf-tissue-culture; Wikipedia https://en.wikipedia.org/wiki/Helanthium_tenellum
+- ophiopogon-japonicus-green: Ophiopogon Japonicus 'Green' (approximate): Buce Plant https://www.buceplant.com/products/ophiopogon-japonicus-green; Wikipedia https://en.wikipedia.org/wiki/Ophiopogon_japonicus
+- vallisneria-spiralis-leopard: Vallisneria Spiralis 'Leopard' (approximate): Buce Plant https://www.buceplant.com/products/vallisneria-spiralis-leopard
+- vallisneria-contortionist: Vallisneria 'Contortionist' (approximate): Buce Plant https://www.buceplant.com/products/vallisneria-contortionist
+- scrophulariaceae: Scrophulariaceae (approximate): Buce Plant https://www.buceplant.com/products/scrophulariaceae-sp-aquatic-farmer-tissue-culture
+- rotala-fujian: Rotala 'Fujian' (approximate): Buce Plant https://www.buceplant.com/products/rotala-fujian
+- rotala-narrow-leaf-red: Rotala 'Narrow Leaf Red' (approximate): Buce Plant https://www.buceplant.com/products/rotala-narrow-leaf-sp-red
+- rotala-macrandra-mini-red: Rotala Macrandra 'Mini Red' (approximate): Buce Plant https://www.buceplant.com/products/rotala-macrandra-mini-uns-tissue-culture
+- rotala-rotundifolia-platinum: Rotala Rotundifolia 'Platinum' (approximate): Buce Plant https://www.buceplant.com/products/rotala-rotundifolia-platinum-aquatic-farmer-tissue-culture; Wikipedia https://en.wikipedia.org/wiki/Rotala_rotundifolia
+- rotala-macrandra-yellow: Rotala Macrandra 'Yellow' (approximate): Buce Plant https://www.buceplant.com/products/rotala-macrandra-yellow-aquatic-farmer-tissue-culture
+- rotala-rotundifolia-red: Rotala Rotundifolia 'Red' (approximate): Buce Plant https://www.buceplant.com/products/rotala-rotundifolia-red; Wikipedia https://en.wikipedia.org/wiki/Rotala_rotundifolia
+- potamogeton-crispus: Potamogeton Crispus (approximate): Buce Plant https://www.buceplant.com/products/potamogeton-crispus; Wikipedia https://en.wikipedia.org/wiki/Potamogeton_crispus
+- pogostemon-helferi-downoi-red: Pogostemon Helferi 'Downoi Red' (approximate): Buce Plant https://www.buceplant.com/products/pogostemon-helferi-downoi-red; Wikipedia https://en.wikipedia.org/wiki/Pogostemon_helferi
+- rotala-coin-leaf: Rotala 'Coin Leaf' (approximate): Buce Plant https://www.buceplant.com/products/rotala-coin-leaf-tissue-culture
+- rotala-bossii: Rotala Bossii (approximate): Buce Plant https://www.buceplant.com/products/rotala-bossii
+- bucephalandra-red-blade: Bucephalandra 'Red Blade' (approximate): Buce Plant https://www.buceplant.com/products/red-blade-buce-plant-private-collection
+- hygrophila-corymbosa-variegated: Hygrophila Corymbosa 'Variegated' (approximate): Buce Plant https://www.buceplant.com/products/nomaphila-variegatus; Wikipedia https://en.wikipedia.org/wiki/Hygrophila_corymbosa
+- piptospatha-ridleyi: Piptospatha Ridleyi (approximate): Buce Plant https://www.buceplant.com/products/piptospatha-ridleyi-1
+- lilaeopsis-novaezelandiae: Lilaeopsis Novaezelandiae (approximate): Buce Plant https://www.buceplant.com/products/lilaeopsis-novaezelandiae-tissue-culture-cup
+- vesicularia-mini: Vesicularia 'Mini' (approximate): Buce Plant https://www.buceplant.com/products/mini-christmas-moss
+- lobelia-cardinalis-gigantea: Lobelia Cardinalis 'Gigantea' (approximate): Buce Plant https://www.buceplant.com/products/lobelia-cardinalis-gigantea; Wikipedia https://en.wikipedia.org/wiki/Lobelia_cardinalis
+- ludwigia-inclinata-crystal: Ludwigia Inclinata 'Crystal' (approximate): Buce Plant https://www.buceplant.com/products/ludwigia-crystal-tissue-culture; Wikipedia https://en.wikipedia.org/wiki/Ludwigia_inclinata
+- ludwigia-pink: Ludwigia 'Pink' (approximate): Buce Plant https://www.buceplant.com/products/ludwigia-inclinata-cuba-white-edge
+- limnophila-belem: Limnophila 'Belem' (approximate): Buce Plant https://www.buceplant.com/products/limnophila-belem
+- java-fern-windelov-twisted: Java Fern 'Windelov Twisted' (approximate): Buce Plant https://www.buceplant.com/products/microsorum-windelov-twisted; Wikipedia https://en.wikipedia.org/wiki/Leptochilus_pteropus
+- bucephalandra-kedagang-round: Bucephalandra 'Kedagang Round' (approximate): Buce Plant https://www.buceplant.com/products/kedagang-round
+- java-fern-gold-sparkle: Java Fern 'Gold Sparkle' (approximate): Buce Plant https://www.buceplant.com/products/java-fern-gold-sparkle; Wikipedia https://en.wikipedia.org/wiki/Leptochilus_pteropus
+- java-fern-coral: Java Fern 'Coral' (approximate): Buce Plant https://www.buceplant.com/products/java-fern-coral; Wikipedia https://en.wikipedia.org/wiki/Leptochilus_pteropus
+- java-fern-fishtail: Java Fern 'Fishtail' (approximate): Buce Plant https://www.buceplant.com/products/java-fern-fishtail; Wikipedia https://en.wikipedia.org/wiki/Leptochilus_pteropus
+- java-fern-philippine-mini: Java Fern 'Philippine Mini' (approximate): Buce Plant https://www.buceplant.com/products/java-fern-philippine-mini; Wikipedia https://en.wikipedia.org/wiki/Leptochilus_pteropus
+- java-fern-flaming: Java Fern 'Flaming' (approximate): Buce Plant https://www.buceplant.com/products/java-fern-flaming; Wikipedia https://en.wikipedia.org/wiki/Leptochilus_pteropus
+- java-fern-trident-mini: Java Fern 'Trident Mini' (approximate): Buce Plant https://www.buceplant.com/products/java-fern-trident-mini; Wikipedia https://en.wikipedia.org/wiki/Leptochilus_pteropus
+- java-fern-narrow-mini: Java Fern 'Narrow Mini' (approximate): Buce Plant https://www.buceplant.com/products/microsorum-pteropus-narrow-mini; Wikipedia https://en.wikipedia.org/wiki/Leptochilus_pteropus
+- java-fern-sunrise: Java Fern 'Sunrise' (approximate): Buce Plant https://www.buceplant.com/products/microsorum-pteropus-sunrise; Wikipedia https://en.wikipedia.org/wiki/Leptochilus_pteropus
+- java-fern-black-forest: Java Fern 'Black Forest' (approximate): Buce Plant https://www.buceplant.com/products/microsorum-black-forest; Wikipedia https://en.wikipedia.org/wiki/Leptochilus_pteropus
+- java-fern-kiat: Java Fern 'Kiat' (approximate): Buce Plant https://www.buceplant.com/products/microsorum-sp-kiat; Wikipedia https://en.wikipedia.org/wiki/Leptochilus_pteropus
+- hydrocotyle-leucocephala-variegated: Hydrocotyle Leucocephala 'Variegated' (approximate): Buce Plant https://www.buceplant.com/products/hydrocotyle-leucocephala-variegated
+- hygrophila-difformis-water-wisteria: Hygrophila 'Difformis/Water Wisteria' (approximate): Buce Plant https://www.buceplant.com/products/hygrophila-difformis-water-wisteria-uns-tissue-culture
+- homalomena-silver: Homalomena 'Silver' (approximate): Buce Plant https://www.buceplant.com/products/homalomena-silver
+- homalomena-insignis: Homalomena 'Insignis' (approximate): Buce Plant https://www.buceplant.com/products/homalomena-insignis
+- homalomena-humilis: Homalomena Humilis (approximate): Buce Plant https://www.buceplant.com/products/homalomena-humilis
+- glossostigma-elatinoides-platinum: Glossostigma Elatinoides 'Platinum' (approximate): Buce Plant https://www.buceplant.com/products/glossostigma-elatinoides-platinum-tissue-culture; Wikipedia https://en.wikipedia.org/wiki/Glossostigma_elatinoides
+- aquarius-uruguayensis-variegated: Aquarius Uruguayensis 'Variegated' (approximate): Buce Plant https://www.buceplant.com/products/echinodorus-uruguayensis-variegated; Wikipedia https://en.wikipedia.org/wiki/Aquarius_uruguayensis
+- echinodorus-yeni: Echinodorus 'Yeni' (approximate): Buce Plant https://www.buceplant.com/products/echinodorus-yeni-1
+- aquarius-horizontalis-variegated: Aquarius Horizontalis 'Variegated' (approximate): Buce Plant https://www.buceplant.com/products/echinodorus-horizontalis-variegated; Wikipedia https://en.wikipedia.org/wiki/Aquarius_horizontalis
+- echinodorus-fancy-twist: Echinodorus 'Fancy Twist' (approximate): Buce Plant https://www.buceplant.com/products/echinodorus-fancy-twist-uns-tissue-culture
+- helanthium-quadricostatus: Helanthium Quadricostatus (approximate): Buce Plant https://www.buceplant.com/products/echinodorus-quadricostatus-uns-tissue-culture
+- echinodorus-bleheri-mother: Echinodorus Bleheri 'Mother' (approximate): Buce Plant https://www.buceplant.com/products/echinodorus-bleheri-mother-pot
+- echinodorus-magdalenensis: Echinodorus 'Magdalenensis' (approximate): Buce Plant https://www.buceplant.com/products/echinodorus-magdalenensis-tissue-culture
+- echinodorus-grandifolius: Echinodorus Grandifolius (approximate): Buce Plant https://www.buceplant.com/products/echinodorus-grandifolius
+- echinodorus-peruensis: Echinodorus Peruensis (approximate): Buce Plant https://www.buceplant.com/products/echinodorus-peruensis
+- aquarius-horizontalis-mini: Aquarius Horizontalis 'Mini' (approximate): Buce Plant https://www.buceplant.com/products/echinodorus-horizontalis-mini; Wikipedia https://en.wikipedia.org/wiki/Aquarius_horizontalis
+- cryptocoryne-yujii: Cryptocoryne Yujii (approximate): Buce Plant https://www.buceplant.com/products/cryptocoryne-yujii-tissue-culture
+- cryptocoryne-wendtii-pink-flamingo: Cryptocoryne Wendtii 'Pink Flamingo' (approximate): Buce Plant https://www.buceplant.com/products/cryptocoryne-flamingo-tissue-culture-1; Wikipedia https://en.wikipedia.org/wiki/Cryptocoryne_wendtii
+- cryptocoryne-parva-mini: Cryptocoryne Parva 'Mini' (approximate): Buce Plant https://www.buceplant.com/products/cryptocoryne-parva-tissue-culture-indonesian-variant; Wikipedia https://en.wikipedia.org/wiki/Cryptocoryne_parva
+- cryptocoryne-sri-lanka: Cryptocoryne 'Sri Lanka' (approximate): Buce Plant https://www.buceplant.com/products/cryptocoryne-sri-lanka
+- cryptocoryne-silver-queen: Cryptocoryne 'Silver Queen' (approximate): Buce Plant https://www.buceplant.com/products/cryotocoryne-silver-queen
+- cryptocoryne-ferruginea-sekadauensis: Cryptocoryne Ferruginea 'Sekadauensis' (approximate): Buce Plant https://www.buceplant.com/products/cryptocoryne-ferruginea-sekadauensis-tissue-culture
+- cryptocoryne-axelrodi: Cryptocoryne Axelrodi (approximate): Buce Plant https://www.buceplant.com/products/cryptocoryne-axelrodii
+- bucephalandra-sintang-green: Bucephalandra 'Sintang Green' (approximate): Buce Plant https://www.buceplant.com/products/bucephalandra-sintang-green-uns-tissue-culture
+- bucephalandra-titan: Bucephalandra 'Titan' (approximate): Buce Plant https://www.buceplant.com/products/bucephalandra-titan
+- bucephalandra-rainbow-marble: Bucephalandra 'Rainbow Marble' (approximate): Buce Plant https://www.buceplant.com/products/bucephalandra-rainbow-marble
+- bucephalandra-variegated-marble: Bucephalandra 'Variegated Marble' (approximate): Buce Plant https://www.buceplant.com/products/bucephalandra-marble
+- ceratopteris-siliquosa: Ceratopteris 'Siliquosa' (approximate): Buce Plant https://www.buceplant.com/products/ceratopteris-siliquosa
+- bucephalandra-super-mini-catherinae: Bucephalandra 'Super Mini Catherinae' (approximate): Buce Plant https://www.buceplant.com/products/bucephalandra-super-mini-catherinae
+- bucephalandra-thick-brown: Bucephalandra 'Thick Brown' (approximate): Buce Plant https://www.buceplant.com/products/bucephalandra-thick-brown-1
+- bucephalandra-red-cherry: Bucephalandra 'Red Cherry' (approximate): Buce Plant https://www.buceplant.com/products/red-cherry
+- bucephalandra-sexy-pink: Bucephalandra 'Sexy Pink' (approximate): Buce Plant https://www.buceplant.com/products/sexy-pink
+- bucephalandra-rainbow-frost: Bucephalandra 'Rainbow Frost' (approximate): Buce Plant https://www.buceplant.com/products/rainbow-frost
+- bucephalandra-green-godzilla: Bucephalandra 'Green Godzilla' (approximate): Buce Plant https://www.buceplant.com/products/godzilla
+- bucephalandra-kayu-lapis: Bucephalandra 'Kayu Lapis' (approximate): Buce Plant https://www.buceplant.com/products/bucephalandra-kayu-lapis
+- bucephalandra-kedagang-japan: Bucephalandra 'Kedagang Japan' (approximate): Buce Plant https://www.buceplant.com/products/bucephalandra-kedagang-japan-aquatic-farmer-tissue-culture
+- bucephalandra-kedagang-green-long: Bucephalandra 'Kedagang Green Long' (approximate): Buce Plant https://www.buceplant.com/products/bucephalandra-kedagang-green-long
+- bucephalandra-pink-lady: Bucephalandra 'Pink Lady' (approximate): Buce Plant https://www.buceplant.com/products/pink-lady
+- bucephalandra-magnum-blue: Bucephalandra 'Magnum Blue' (approximate): Buce Plant https://www.buceplant.com/products/magnum-blue
+- bucephalandra-peacock: Bucephalandra 'Peacock' (approximate): Buce Plant https://www.buceplant.com/products/peacock
+- bucephalandra-melawi-blue: Bucephalandra 'Melawi Blue' (approximate): Buce Plant https://www.buceplant.com/products/melawi-blue
+- bucephalandra-purple-adonis: Bucephalandra 'Purple Adonis' (approximate): Buce Plant https://www.buceplant.com/products/purple-adonis
+- bucephalandra-kishii-green-skeleton-king: Bucephalandra Kishii 'Green Skeleton King' (approximate): Buce Plant https://www.buceplant.com/products/green-skeleton-king-green-achilles; Wikipedia https://en.wikipedia.org/wiki/Bucephalandra_kishii
+- bucephalandra-hades: Bucephalandra 'Hades' (approximate): Buce Plant https://www.buceplant.com/products/hades
+- bucephalandra-purple-blue: Bucephalandra 'Purple Blue' (approximate): Buce Plant https://www.buceplant.com/products/purple-blue
+- bucephalandra-krivbass: Bucephalandra 'Krivbass' (approximate): Buce Plant https://www.buceplant.com/products/krivbass
+- bucephalandra-brownie-phoenix-brown: Bucephalandra 'Brownie Phoenix Brown' (approximate): Buce Plant https://www.buceplant.com/products/bucephalandra-brownie-phoenix-brown
+- bucephalandra-flamingo: Bucephalandra 'Flamingo' (approximate): Buce Plant https://www.buceplant.com/products/flamingo
+- bucephalandra-dark-green-wavy: Bucephalandra 'Dark Green Wavy' (approximate): Buce Plant https://www.buceplant.com/products/bucephalandra-dark-green-wavy
+- bucephalandra-brownie-jade: Bucephalandra 'Brownie Jade' (approximate): Buce Plant https://www.buceplant.com/products/bucephalandra-brownie-jade
+- bucephalandra-motleyana-giant: Bucephalandra Motleyana 'Giant' (approximate): Buce Plant https://www.buceplant.com/products/giant-motleyana
+- bucephalandra-catherinae-green: Bucephalandra 'Catherinae Green' (approximate): Buce Plant https://www.buceplant.com/products/catherinae-green-1
+- bucephalandra-brownie-hermes: Bucephalandra 'Brownie Hermes' (approximate): Buce Plant https://www.buceplant.com/products/brownie-hermes
+- bucephalandra-brownie-phantom: Bucephalandra 'Brownie Phantom' (approximate): Buce Plant https://www.buceplant.com/products/brownie-phantom
+- bucephalandra-kishii-dark-skeleton-king: Bucephalandra Kishii 'Dark Skeleton King' (approximate): Buce Plant https://www.buceplant.com/products/skeleton-king; Wikipedia https://en.wikipedia.org/wiki/Bucephalandra_kishii
+- bucephalandra-brownie-sugar: Bucephalandra 'Brownie Sugar' (approximate): Buce Plant https://www.buceplant.com/products/brown-sugar
+- bucephalandra-deep-purple: Bucephalandra 'Deep Purple' (approximate): Buce Plant https://www.buceplant.com/products/deep-purple
+- bucephalandra-boyan-mini-narrow: Bucephalandra 'Boyan Mini Narrow' (approximate): Buce Plant https://www.buceplant.com/products/bucephalandra-boyan-mini-narrow
+- bucephalandra-apple-leaf: Bucephalandra 'Apple Leaf' (approximate): Buce Plant https://www.buceplant.com/products/bucephalandra-apple-leaf
+- bucephalandra-biblis-blue-sky: Bucephalandra 'Biblis Blue Sky' (approximate): Buce Plant https://www.buceplant.com/products/bucephalandra-biblis-blue-sky
+- bucephalandra-broad-wavy: Bucephalandra 'Broad Wavy' (approximate): Buce Plant https://www.buceplant.com/products/bucephalandra-broad-wavy
+- bucephalandra-arrogant-blue: Bucephalandra 'Arrogant Blue' (approximate): Buce Plant https://www.buceplant.com/products/bucephalandra-arrogant-blue-potted
+- bucephalandra-brownie-blue: Bucephalandra 'Brownie Blue' (approximate): Buce Plant https://www.buceplant.com/products/bucephalandra-brownie-blue-1
+- bucephalandra-goliath: Bucephalandra 'Goliath' (approximate): Buce Plant https://www.buceplant.com/products/goliath
+- bucephalandra-brownie-firebird: Bucephalandra 'Brownie Firebird' (approximate): Buce Plant https://www.buceplant.com/products/brownie-firebird-large
+- bucephalandra-black-tears: Bucephalandra 'Black Tears' (approximate): Buce Plant https://www.buceplant.com/products/bucephalandra-black-tears
+- bucephalandra-brownie-athena: Bucephalandra 'Brownie Athena' (approximate): Buce Plant https://www.buceplant.com/products/bucephalandra-brownie-athena
+- bucephalandra-belindae: Bucephalandra Belindae (approximate): Buce Plant https://www.buceplant.com/products/bucephalandra-belindae
+- bucephalandra-brownie-brown: Bucephalandra 'Brownie Brown' (approximate): Buce Plant https://www.buceplant.com/products/bucephalandra-brownie-brown
+- bucephalandra-black-mist: Bucephalandra 'Black Mist' (approximate): Buce Plant https://www.buceplant.com/products/black-mist
+- anubias-nana-white-rose: Anubias Nana 'White Rose' (approximate): Buce Plant https://www.buceplant.com/products/anubias-white-rose-tissue-culture; Wikipedia https://en.wikipedia.org/wiki/Anubias_barteri
+- aridarum-caulescens-white-fang: Aridarum Caulescens 'White Fang' (approximate): Buce Plant https://www.buceplant.com/products/aridarum-caulecens-sp-white-fang
+- bacopa-amplexicaulis: Bacopa Amplexicaulis (approximate): Buce Plant https://www.buceplant.com/products/bacopa-amplexicaulis-uns-tissue-culture
+- bacopa-monnieri-variegatus: Bacopa Monnieri 'Variegatus' (approximate): Buce Plant https://www.buceplant.com/products/bacopa-monniera-variegatus; Wikipedia https://en.wikipedia.org/wiki/Bacopa_monnieri
+- aridarum-narrow: Aridarum 'Narrow' (approximate): Buce Plant https://www.buceplant.com/products/aridarum-narrow
+- bolbitis-spp: Bolbitis (approximate): Buce Plant https://www.buceplant.com/products/bolbitis-difformis
+- aridarum-caulescens-sabertooth: Aridarum Caulescens 'Sabertooth' (approximate): Buce Plant https://www.buceplant.com/products/aridarum-caulecens-sabertooth
+- anubias-barteri-spear-leaf: Anubias Barteri 'Spear Leaf' (approximate): Buce Plant https://www.buceplant.com/products/anubias-spear-leaf; Wikipedia https://en.wikipedia.org/wiki/Anubias_barteri
+- anubias-nana-petite-white: Anubias Nana 'Petite White' (approximate): Buce Plant https://www.buceplant.com/products/anubias-nana-petite-white-aquatic-farmer-tissue-culture
+- anubias-short-and-sharp: Anubias 'Short And Sharp' (approximate): Buce Plant https://www.buceplant.com/products/short-sharp
+- anubias-nana-stardust: Anubias Nana 'Stardust' (approximate): Buce Plant https://www.buceplant.com/products/anubias-stardust; Wikipedia https://en.wikipedia.org/wiki/Anubias_barteri
+- anubias-barteri-nana-on-stone: Anubias Barteri 'Nana' On Stone (approximate): Buce Plant https://www.buceplant.com/products/anubias-nana-on-stone; Wikipedia https://en.wikipedia.org/wiki/Anubias_barteri
+- anubias-nana-long-wavy: Anubias Nana 'Long Wavy' (approximate): Buce Plant https://www.buceplant.com/products/anubias-barteri-nana-long-wavy; Wikipedia https://en.wikipedia.org/wiki/Anubias_barteri
+- anubias-nana-jungle-star: Anubias Nana 'Jungle Star' (approximate): Buce Plant https://www.buceplant.com/products/anubias-jungle-star; Wikipedia https://en.wikipedia.org/wiki/Anubias_barteri
+- anubias-nana-giant-stardust: Anubias Nana 'Giant Stardust' (approximate): Buce Plant https://www.buceplant.com/products/anubias-giant-stardust; Wikipedia https://en.wikipedia.org/wiki/Anubias_barteri
+- anubias-glabra-dragon-claw: Anubias Glabra 'Dragon Claw' (approximate): Buce Plant https://www.buceplant.com/products/anubias-minima-dragon-claw-tissue-culture-small-cup; Wikipedia https://en.wikipedia.org/wiki/Anubias_barteri
+- anubias-nana-chili-mini: Anubias Nana 'Chili Mini' (approximate): Buce Plant https://www.buceplant.com/products/anubias-chili-mini; Wikipedia https://en.wikipedia.org/wiki/Anubias_barteri
+- anubias-nana-chili-jalapeno: Anubias Nana 'Chili Jalapeno' (approximate): Buce Plant https://www.buceplant.com/products/anubias-chili-jalapeno; Wikipedia https://en.wikipedia.org/wiki/Anubias_barteri
+- anubias-barteri-var-petite-round: Anubias Barteri Var. 'Petite Round' (approximate): Buce Plant https://www.buceplant.com/products/anubias-barteri-petite-round; Wikipedia https://en.wikipedia.org/wiki/Anubias_barteri
+- anubias-glabra-minima-variegated: Anubias Glabra 'Minima Variegated' (approximate): Buce Plant https://www.buceplant.com/products/anubias-minima-variegated; Wikipedia https://en.wikipedia.org/wiki/Anubias_barteri
+- anubias-barteri-var-gabon: Anubias Barteri Var. 'Gabon' (approximate): Buce Plant https://www.buceplant.com/products/anubias-gabon-tissue-culture; Wikipedia https://en.wikipedia.org/wiki/Anubias_barteri
+- anubias-barteri-wrinkle-leaf: Anubias Barteri 'Wrinkle Leaf' (approximate): Buce Plant https://www.buceplant.com/products/anubias-barteri-wrinkle-leaf-mother-pot; Wikipedia https://en.wikipedia.org/wiki/Anubias_barteri
+- anubias-barteri-striped: Anubias Barteri 'Striped' (approximate): Buce Plant https://www.buceplant.com/products/anubias-barteri-striped-mother-pot; Wikipedia https://en.wikipedia.org/wiki/Anubias_barteri
+- anubias-barteri-dark-angel: Anubias Barteri 'Dark Angel' (approximate): Buce Plant https://www.buceplant.com/products/anubias-barteri-dark-angel; Wikipedia https://en.wikipedia.org/wiki/Anubias_barteri
+- anubias-barteri-gigantea: Anubias Barteri 'Gigantea' (approximate): Buce Plant https://www.buceplant.com/products/anubias-barteri-tissue-culture-1; Wikipedia https://en.wikipedia.org/wiki/Anubias_barteri
+- anubias-barteri-var-butterfly: Anubias Barteri Var. 'Butterfly' (approximate): Buce Plant https://www.buceplant.com/products/anubias-barteri-butterfly; Wikipedia https://en.wikipedia.org/wiki/Anubias_barteri
+- alternanthera-red-broad-leaf: Alternanthera 'Red Broad Leaf' (approximate): Buce Plant https://www.buceplant.com/products/alternanthera-broad-leaf
+- alternanthera-reineckii-variegatus: Alternanthera Reineckii 'Variegatus' (approximate): Buce Plant https://www.buceplant.com/products/alternanthera-variegatus; Wikipedia https://en.wikipedia.org/wiki/Alternanthera_reineckii
+- alternanthera-reineckii-lila: Alternanthera Reineckii 'Lila' (approximate): Buce Plant https://www.buceplant.com/products/alternanthera-lilacina-tissue-culture; Wikipedia https://en.wikipedia.org/wiki/Alternanthera_reineckii
+- alternanthera-reineckii-rosaefolia-mini: Alternanthera Reineckii 'Rosaefolia Mini' (approximate): Buce Plant https://www.buceplant.com/products/alternanthera-reineckii-rosaefolia-mini; Wikipedia https://en.wikipedia.org/wiki/Alternanthera_reineckii
+- alternanthera-bettzickiana-green: Alternanthera Bettzickiana 'Green' (approximate): Buce Plant https://www.buceplant.com/products/alternanthera-bettzickiana-green; Wikipedia https://en.wikipedia.org/wiki/Alternanthera_bettzickiana
+- alternanthera-bettzickiana-red: Alternanthera Bettzickiana 'Red' (approximate): Buce Plant https://www.buceplant.com/products/alternanthera-bettzickiana; Wikipedia https://en.wikipedia.org/wiki/Alternanthera_bettzickiana
+- alternanthera-reineckii-bronze: Alternanthera Reineckii 'Bronze' (approximate): Buce Plant https://www.buceplant.com/products/alternanthera-reineckii-bronze-tissue-culture; Wikipedia https://en.wikipedia.org/wiki/Alternanthera_reineckii
+- ammannia-towuti: Ammannia 'Towuti' (approximate): Buce Plant https://www.buceplant.com/products/ammannia-towuti-uns-tissue-culture
+- bucephalandra-pygmaea: Bucephalandra Pygmaea (approximate): Aquarium Co-Op https://www.aquariumcoop.com/products/bucephalandra-pygmaea-bukit-kelam
+- chladophora-aegagropila: Chladophora Aegagropila (approximate): LiveAquaria https://www.liveaquaria.com/products/moss-ball
+- acorus-variegatus: Acorus Variegatus (approximate): LiveAquaria https://www.liveaquaria.com/products/variegated-japanese-dwarf-rush
+- cabomba-pulcherrima: Cabomba Pulcherrima (approximate): LiveAquaria https://www.liveaquaria.com/products/purple-cabomba; Wikipedia https://en.wikipedia.org/wiki/Cabomba_caroliniana_var._pulcherrima
