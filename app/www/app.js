@@ -1583,7 +1583,7 @@
     const ua = navigator.userAgent || "", android = (/Android ([\d.]+)/.exec(ua) || [])[1] || "?", model = (/Android [\d.]+; ([^;)]+)/.exec(ua) || [])[1] || "?";
     const b = buildInfo ? `Build ${buildInfo.number} (${String(buildInfo.commit).slice(0, 7)}${buildInfo.store === "play" ? ", Google Play" : IOS ? ", iPhone" : ", test build"})` : "Build: unknown";
     const pr = problems().slice(-10);
-    const body = `What happened, or what would you like?\n\n\n---\nSiphon ${b}\n${IOS ? IOS.phone(ua) : `Android ${android} · ${model}`}\n${plural(store.counts().tanks, "tank")} · ${plural(store.counts().log, "log entry", "log entries")}${pr.length ? `\n\nRecent problems on this phone (delete these lines if you'd rather not send them):\n${pr.map((x) => `${x.t} · ${x.m}`).join("\n")}` : ""}`;
+    const body = `What happened, or what would you like?\n\n\n---\nSiphon ${b}\n${IOS ? IOS.phone(ua, navigator.maxTouchPoints) : `Android ${android} · ${model}`}\n${plural(store.counts().tanks, "tank")} · ${plural(store.counts().log, "log entry", "log entries")}${pr.length ? `\n\nRecent problems on this phone (delete these lines if you'd rather not send them):\n${pr.map((x) => `${x.t} · ${x.m}`).join("\n")}` : ""}`;
     const url = `mailto:${FEEDBACK_EMAIL}?subject=${encodeURIComponent(`Siphon Feedback (${buildInfo ? `Build ${buildInfo.number}` : "Build ?"})`)}&body=${encodeURIComponent(body)}`;
     window.__lastMailto = url;
     try { (window.__openUrl || ((u) => { window.location.href = u; }))(url); toast({ message: "✉️ Opening Your Email App…" }); }
