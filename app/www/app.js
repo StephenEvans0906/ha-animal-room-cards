@@ -1171,7 +1171,7 @@
   // (proOff: turned off because Siphon Pro ended; the Phone Reminders screen says so until they're turned on again)
   const remSave = (p) => { try { const { proOff, ...rest } = p; window.localStorage.setItem(REM, JSON.stringify(proOff && !p.on ? p : rest)); return true; } catch (e) { return false; } };
   const remClock = (t) => { const [h, m] = t.split(":").map(Number); return `${h % 12 || 12}:${String(m).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`; };
-  const REM_PRO_OFF = "⭐ Pro Has Ended: Phone Reminders Are Now Off. Turn Them Back On With Pro.";
+  const REM_PRO_OFF = "⭐ Pro Has Ended: Phone Reminders are now off. Turn them back on with Pro.";
   const remMsg = (e) => String((e && e.message) || e || "unknown error");
   let remChain = Promise.resolve(), remTimer = null, remBlocked = false, remWarned = false, remQueued = false;
   // Reminders are worked out only once the phone's data is read (remData) and Pro is known (remPro): before that a plan

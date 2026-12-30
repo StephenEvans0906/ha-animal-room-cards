@@ -6,7 +6,7 @@
 const assert = require("assert");
 const { boot, seed } = require("./app-boot.js");
 const J = JSON.stringify;
-const MSG = "Pro Has Ended: Phone Reminders Are Now Off. Turn Them Back On With Pro.";
+const MSG = "Pro Has Ended: Phone Reminders are now off. Turn them back on with Pro.";
 (async () => {
   const plans = [], DAY = 864e5;
   let purchases = null, ends = 0;
