@@ -36,7 +36,7 @@ const { boot, tick, check, done } = require("./iso-boot");
   a.type("#sfor", "Rubber Ducky"); a.type("#sqty", "5"); a.type("#sprice", "30"); a.type("#sh_date", "2027-03-01");
   await a.click("#ssave", 200);
   check(/30 Days Ahead/.test(a.toast()) && log().length === 1, "a ship date months ahead is refused");
-  a.type("#sh_date", "2026-12-26"); a.type("#sh_pack", "cold"); a.type("#sbuyer", "Kim");
+  a.type("#sh_date", "2026-12-26"); a.type("#sh_pack", "cold"); a.type("#sh_car", ""); a.type("#sbuyer", "Kim"); // (the carrier box starts with the last one: test5974)
   // the row keeps what's typed over a redraw (Sold → Traded → Sold)
   a.type("#stype", "Traded"); await tick(80); a.type("#stype", "Sold"); await tick(80);
   check(a.$("#sship").open && a.$("#sh_pack").value === "cold" && a.$("#sh_date").value === "2026-12-26", "the Shipped row keeps its boxes over a redraw");
