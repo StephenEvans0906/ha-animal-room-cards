@@ -45,7 +45,7 @@
   const PT = S.PT, tl = Object.create(null), tlLoading = Object.create(null);
   let pstats = null, pstatsLoading = false; // Backup & Restore's "Photos: 23 · About 4.1 MB in backups"
   // breeding (rbreed.js + rbreedui.js): attached at start-up, called through a few hooks below
-  let BR = null;
+  let BR = null, GN = null; // (GN: the Genetics Calculator, Pro: rgeneticsui.js)
   let FD = null; // live feeder cultures (rfeeders.js)
 
   // ---------- the care guide: loaded the first time it's needed (rguide.js, then its species list) ----------
@@ -741,6 +741,7 @@
     if (ui.more === "supplies") return suppliesScreen();
     if (ui.more === "outage") return outageScreen();
     if (ui.more === "breeding" && BR) return BR.screen();
+    if (ui.more === "genetics" && GN) return GN.screen();
     // (with the shared kit: kit rows in kit groups under kit headings; Corkbark's emoji stay as the row icons)
     const K = W.APPKIT;
     const item = K ? (k, i, t, s) => `<button type="button" class="k-row" data-act="more:${k}"><span class="mi k-row-av" aria-hidden="true">${i}</span><span class="mt k-row-main"><span class="k-row-t">${t}</span>${s ? `<span class="ms k-row-sub">${esc(s)}</span>` : ""}</span><span class="chev k-chev" aria-hidden="true">${K.icon("chev", 20)}</span></button>`
@@ -748,7 +749,7 @@
     const fzs = [model.freezer.length ? model.freezer.map((f) => `${f.count} ${f.name}`).join(" · ") : FD && FD.moreSub() ? "" : "No Feeder Sizes Yet", FD ? FD.moreSub() : ""].filter(Boolean).join(" · ");
     const grp = (t, rows) => K ? `<div class="sect k-sect" role="heading" aria-level="2">${t}</div><div class="mlist k-group">${rows}</div>` : `<div class="sect" role="heading" aria-level="2">${t}</div><div class="card mlist" style="padding:0 4px">${rows}</div>`;
     // three short groups with one-line subtitles, not one 12-row list (flow review, test2401)
-    return appbar("More") + `<main>${grp("Your Room", `${item("freezer", "🧊", FD ? "Freezer & Feeders" : "Freezer", fzs)}${item("supplies", "🧴", "Supplies", model.supplies.length ? `${model.supplies.filter((x) => x.level !== "ok").length} Low Or Out · ${model.supplies.length} In All` : "Substrate, supplements, insects…")}${BR ? item("breeding", "🥚", "Breeding", BR.moreSub()) : ""}${item("archived", "🗃️", "Archived Animals", `${model.archived.length} Archived`)}`)}${grp("Guides & Printouts", `${item("guide", "📖", "Care Guide", "Temps and prey size for 1466 species")}${item("outage", "🔦", "Power Outage", "What to do when the heat goes off")}${item("sitter", "📋", "Pet Sitter Sheet", "A care plan to print or send")}${LB() ? item("labels", "🔖", "Enclosure Labels", "QR labels that open each animal") : ""}`)}${grp("App", `${/*@test*/LINK && LINK.isOwner() ? item("sync", "🏠", esc(LINK.title), LINK.summary()) : /*@end-test*/""}${item("settings", "⚙️", "Settings", "Maintenance days, payday, reminders")}${item("backup", "💾", "Backup & Restore", "Backups, spreadsheets, imports")}${item("pro", "⭐", CFG.proName, Gate.isPro() ? "Unlocked" : realAnimals().length ? `Free: Up To ${Gate.limit} Active Animals${model.active.filter((a) => !a.sample).length > Gate.limit ? ` · You Have ${model.active.filter((a) => !a.sample).length}` : ""}` : "Restore A Purchase Or See What Pro Adds")}${item("feedback", "✉️", "Send Feedback", "Ideas, problems, questions")}${W.AppUpdate ? `<button type="button" data-act="whatsnew"><span class="mi" aria-hidden="true">✨</span><span class="mt">What's New<span class="ms">Notes for recent versions</span></span><span class="chev" aria-hidden="true">›</span></button>` : ""}`)}<div class="sect" role="heading" aria-level="2">More From One More Tank Studio</div><div class="card mlist studio" style="padding:0 4px">${STUDIO.map((x) => `<button type="button" data-act="studio" data-id="${x.id}"><img class="sicon" src="${x.icon}" alt="" aria-hidden="true"><span class="mt">${esc(x.name)}<span class="ms">${esc(x.what)}</span></span>${(iosApp() ? x.iosUrl : x.url) ? `<span class="sbadge">${iosApp() ? "App Store" : "Google Play"} ›</span>` : `<span class="sbadge soon">Coming Soon</span>`}</button>`).join("")}</div><div class="foot"><div>${esc(CFG.appName)} by ${esc(CFG.developer || "One More Tank Studio")}</div><button type="button" data-act="buildline">${build ? (/*@test*/!storeBuild() ? `Test Build ${esc(build.number)} · ${esc(String(build.commit || "").slice(0, 7))}` : /*@end-test*/`Version 1.0 · Build ${esc(build.number)}`) : "Version 1.0"}</button><div>Your data stays on this phone.</div></div></main>`;
+    return appbar("More") + `<main>${grp("Your Room", `${item("freezer", "🧊", FD ? "Freezer & Feeders" : "Freezer", fzs)}${item("supplies", "🧴", "Supplies", model.supplies.length ? `${model.supplies.filter((x) => x.level !== "ok").length} Low Or Out · ${model.supplies.length} In All` : "Substrate, supplements, insects…")}${BR ? item("breeding", "🥚", "Breeding", BR.moreSub()) : ""}${item("archived", "🗃️", "Archived Animals", `${model.archived.length} Archived`)}`)}${grp("Guides & Printouts", `${item("guide", "📖", "Care Guide", "Temps and prey size for 1466 species")}${item("outage", "🔦", "Power Outage", "What to do when the heat goes off")}${item("sitter", "📋", "Pet Sitter Sheet", "A care plan to print or send")}${LB() ? item("labels", "🔖", "Enclosure Labels", "QR labels that open each animal") : ""}${GN ? item("genetics", "🧬", "Genetics Calculator", `${Gate.isPro() ? "" : "⭐ Pro · "}Ball python and leopard gecko odds`) : ""}`)}${grp("App", `${/*@test*/LINK && LINK.isOwner() ? item("sync", "🏠", esc(LINK.title), LINK.summary()) : /*@end-test*/""}${item("settings", "⚙️", "Settings", "Maintenance days, payday, reminders")}${item("backup", "💾", "Backup & Restore", "Backups, spreadsheets, imports")}${item("pro", "⭐", CFG.proName, Gate.isPro() ? "Unlocked" : realAnimals().length ? `Free: Up To ${Gate.limit} Active Animals${model.active.filter((a) => !a.sample).length > Gate.limit ? ` · You Have ${model.active.filter((a) => !a.sample).length}` : ""}` : "Restore A Purchase Or See What Pro Adds")}${item("feedback", "✉️", "Send Feedback", "Ideas, problems, questions")}${W.AppUpdate ? `<button type="button" data-act="whatsnew"><span class="mi" aria-hidden="true">✨</span><span class="mt">What's New<span class="ms">Notes for recent versions</span></span><span class="chev" aria-hidden="true">›</span></button>` : ""}`)}<div class="sect" role="heading" aria-level="2">More From One More Tank Studio</div><div class="card mlist studio" style="padding:0 4px">${STUDIO.map((x) => `<button type="button" data-act="studio" data-id="${x.id}"><img class="sicon" src="${x.icon}" alt="" aria-hidden="true"><span class="mt">${esc(x.name)}<span class="ms">${esc(x.what)}</span></span>${(iosApp() ? x.iosUrl : x.url) ? `<span class="sbadge">${iosApp() ? "App Store" : "Google Play"} ›</span>` : `<span class="sbadge soon">Coming Soon</span>`}</button>`).join("")}</div><div class="foot"><div>${esc(CFG.appName)} by ${esc(CFG.developer || "One More Tank Studio")}</div><button type="button" data-act="buildline">${build ? (/*@test*/!storeBuild() ? `Test Build ${esc(build.number)} · ${esc(String(build.commit || "").slice(0, 7))}` : /*@end-test*/`Version 1.0 · Build ${esc(build.number)}`) : "Version 1.0"}</button><div>Your data stays on this phone.</div></div></main>`;
   }
   // the studio's other apps (a store link once one ships; until then "Coming Soon")
   const STUDIO = [
@@ -895,8 +896,68 @@
     }
     return pstats.failed ? "" : `<p class="small muted psize">${esc(PT.sizeText(pstats.count, pstats.bytes))}</p>`;
   }
+  // ---- the weekly Automatic Backup (free; apps/shared/autobackup.js, Siphon's rules): once a week, when the app opens or
+  // comes back, a copy of the animals and log (no photos, no sample animals) is kept on this phone with the copy before it.
+  // Restoring one goes through Restore This Backup? (the copy from before the restore and Undo Restore come with it). ----
+  const AB_TRY = "reptileroom/pref.autoBackupTry", AB_NOTE = "reptileroom/pref.autoBackupNote";
+  let AB = null, abSeen = null, abReading = false, CB = null; // (CB: Cloud Backup, Pro: rcloud.js)
+  const abNote = (m) => { try { if (m) W.localStorage.setItem(AB_NOTE, m); else W.localStorage.removeItem(AB_NOTE); } catch (e) { /* shown once */ } };
+  const abRealLists = () => { const keep = hasSamples() ? notSample() : null; return keep ? Object.fromEntries(Object.entries(db.lists).map(([l, arr]) => [l, arr.filter((it) => keep(l, it))])) : db.lists; };
+  function autoSetup() {
+    if (AB || !W.AutoBackupKit || !db) return AB;
+    AB = W.AutoBackupKit.create({
+      backend: db.backend, format: S.FORMAT, slug: SLUG, now, storage: W.localStorage, tryKey: AB_TRY,
+      doc: async () => JSON.stringify({ format: S.FORMAT, version: 1, exported: new Date(now()).toISOString(), auto: true, lists: abRealLists(), settings: db.settings }),
+      count: (d) => (Array.isArray(d.lists.animals) ? d.lists.animals.length : 0),
+      main: () => db.lists.animals.filter((it) => !isSampleIt(it)).length,
+      empty: () => !db.lists.animals.some((it) => !isSampleIt(it)) && !db.lists.log.some((it) => !isSampleIt(it)),
+      note: (m) => { if (/^Error: /.test(m)) abNote(m.replace(/^Error: /, "")); },
+    });
+    return AB;
+  }
+  async function autoRead() {
+    if (!autoSetup() || abReading) return abSeen;
+    abReading = true;
+    try { abSeen = { latest: await AB.stamp("latest"), older: await AB.stamp("older") }; } catch (e) { abSeen = { latest: null, older: null }; }
+    finally { abReading = false; }
+    if (ui.more === "backup" && !ui.animal && !ui.sheet) render();
+    return abSeen;
+  }
+  async function autoBackup() {
+    if (!autoSetup()) return false;
+    const made = await AB.run().catch(() => false);
+    if (made) abNote("");
+    if (made || !abSeen) await autoRead();
+    return made;
+  }
+  W.__autoBackup = autoBackup; // (tests)
+  function autoCard() {
+    if (!W.AutoBackupKit) return "";
+    if (!abSeen) { autoRead(); }
+    const a = abSeen && abSeen.latest, o = abSeen && abSeen.older, when = W.AutoBackupKit.when;
+    let bad = ""; try { bad = W.localStorage.getItem(AB_NOTE) || ""; } catch (e) { bad = ""; }
+    const info = !abSeen ? "Automatic Backup: Checking…" : a ? `Automatic Backup: ${when(a.at)} · No Photos${o ? ` · Older: ${when(o.at)}` : ""}` : "Automatic Backup: None Yet (Made Weekly)";
+    return `<div class="card" id="autocard"><div class="sect" role="heading" aria-level="2" style="margin-top:0">Automatic Backup</div><p class="muted small">Once a week ${esc(CFG.appName)} keeps a copy of your animals, log and freezer on this phone, and the copy before it. It has no photos: Save Backup File has those.</p><p class="small" id="auto_info">${esc(info)}</p>${bad ? `<p class="small warn">⚠️ The last automatic backup didn't work: ${esc(bad)}. ${esc(CFG.appName)} tries again next week.</p>` : ""}${a ? `<button type="button" class="k-btn sec btn wide" data-act="autorestore" data-v="latest">↩️ Restore Automatic Backup</button>` : ""}${a && o ? `<button type="button" class="k-btn sec btn wide" data-act="autorestore" data-v="older">↩️ Restore Older Automatic Backup</button>` : ""}${a ? `<button type="button" class="k-btn sec btn wide" data-act="autoshare">📤 Share Automatic Backup</button>` : ""}</div>`;
+  }
+  async function autoRestore(which) {
+    if (!autoSetup()) return;
+    const a = await AB.stamp(which).catch(() => null);
+    if (!a) { toast("⚠️ There's No Automatic Backup To Restore"); return; }
+    const info = S.readBackup(a.text);
+    if (!info.ok) { toast(`⚠️ Couldn't Restore The Automatic Backup: ${info.error}`); return; }
+    openSheet("restore", { info, auto: W.AutoBackupKit.when(a.at) });
+  }
+  async function autoShare() {
+    if (!autoSetup()) return;
+    try {
+      const a = await AB.stamp("latest");
+      if (!a) { toast("⚠️ There's No Automatic Backup To Share"); return; }
+      const name = AB.shareName(a), how = await shareFile(name, a.text, "application/json", `${CFG.appName} Automatic Backup`);
+      toast(how === "shared" ? "✅ Automatic Backup Ready: Pick Where To Keep It" : `✅ Saved ${name}`);
+    } catch (e) { toast(e && /cancel/i.test(String(e.message)) ? "Automatic Backup Not Shared" : "⚠️ Couldn't Share The Automatic Backup"); }
+  }
   function backupScreen() {
-    return appbar("Backup & Restore", "", true) + `<main><div class="card"><div class="sect" role="heading" aria-level="2" style="margin-top:0">Save A Backup</div><p class="muted small">One file with every animal, log entry, freezer count and photo. Keep it somewhere safe, such as ${iosApp() ? "iCloud Drive" : "Google Drive"} or email.</p>${photoSizeLine()}<button type="button" class="k-btn pri btn acc wide" data-act="export">⬇️ Save Backup File</button></div><div class="card"><div class="sect" role="heading" aria-level="2" style="margin-top:0">Spreadsheets</div><p class="muted small">CSV files that open in ${iosApp() ? "Numbers or Excel" : "Google Sheets, Excel or Numbers"}. For reading only: restore needs the backup file.</p><div class="chips"><button type="button" class="qb" data-act="csv" data-v="animals">📄 Animals</button><button type="button" class="qb" data-act="csv" data-v="log">📄 Log</button><button type="button" class="qb" data-act="csv" data-v="money">📄 Money</button></div></div>${IM() ? `<div class="card"><div class="sect" role="heading" aria-level="2" style="margin-top:0">Add From A File</div><p class="muted small">Another app's spreadsheet (animals, feeds, sheds, weights), a temperature and humidity sensor's CSV, or Hand-Over Records from another keeper. Adds to what's here: nothing is replaced.</p><button type="button" class="k-btn sec btn wide" data-act="addfile">📥 Import A Spreadsheet Or Records</button></div>` : ""}<div class="card"><div class="sect" role="heading" aria-level="2" style="margin-top:0">Restore</div><p class="muted small">Replaces everything on this phone with the backup's content.</p><button type="button" class="k-btn sec btn wide" data-act="import">📂 Restore From A File</button></div></main>`;
+    return appbar("Backup & Restore", "", true) + `<main><div class="card"><div class="sect" role="heading" aria-level="2" style="margin-top:0">Save A Backup</div><p class="muted small">One file with every animal, log entry, freezer count and photo. Keep it somewhere safe, such as ${iosApp() ? "iCloud Drive" : "Google Drive"} or email.</p>${photoSizeLine()}<button type="button" class="k-btn pri btn acc wide" data-act="export">⬇️ Save Backup File</button></div>${autoCard()}${CB ? CB.cardHtml() : ""}<div class="card"><div class="sect" role="heading" aria-level="2" style="margin-top:0">Spreadsheets</div><p class="muted small">CSV files that open in ${iosApp() ? "Numbers or Excel" : "Google Sheets, Excel or Numbers"}. For reading only: restore needs the backup file.</p><div class="chips"><button type="button" class="qb" data-act="csv" data-v="animals">📄 Animals</button><button type="button" class="qb" data-act="csv" data-v="log">📄 Log</button><button type="button" class="qb" data-act="csv" data-v="money">📄 Money</button></div></div>${IM() ? `<div class="card"><div class="sect" role="heading" aria-level="2" style="margin-top:0">Add From A File</div><p class="muted small">Another app's spreadsheet (animals, feeds, sheds, weights), a temperature and humidity sensor's CSV, or Hand-Over Records from another keeper. Adds to what's here: nothing is replaced.</p><button type="button" class="k-btn sec btn wide" data-act="addfile">📥 Import A Spreadsheet Or Records</button></div>` : ""}<div class="card"><div class="sect" role="heading" aria-level="2" style="margin-top:0">Restore</div><p class="muted small">Replaces everything on this phone with the backup's content.</p><button type="button" class="k-btn sec btn wide" data-act="import">📂 Restore From A File</button></div></main>`;
   }
   // the animal page's status tiles (the shared kit's .k-tiles, as Siphon's tank page): feeding, then shed, weight, temps,
   // humidity, the next care item and the next gear, the first four that apply; row: the fact row a tile replaces
@@ -1629,6 +1690,7 @@
     if (s.kind === "import") return importSheet(s);
     if (s.kind === "handover") return handoverSheet(s);
     if (BR && BR.owns(s.kind)) return BR.sheetHtml(s);
+    if (GN && GN.owns(s.kind)) return GN.sheetHtml(s);
     if (FD && FD.owns(s.kind)) return FD.sheetHtml(s);
     if (s.kind === "vetinfo") return vetInfoSheet(s);
     if (s.kind === "log") {
@@ -1679,8 +1741,10 @@
       const f = model.freezer.find((x) => x.id === s.id); if (!f) return sh("Freezer") + `<p class="muted">This size is gone.</p>`;
       return sh(s.kind === "fzbuy" ? `Bought ${f.name}` : `Recount ${f.name}`) + `<div class="row2"><label>${s.kind === "fzbuy" ? "How Many" : "How Many Are In The Freezer"}<input id="z_qty" inputmode="numeric" autofocus${s.kind === "fzbuy" && s.qty > 0 ? ` value="${esc(s.qty)}"` : ""}></label>${s.kind === "fzbuy" ? `<label>Total Paid $ <span class="opt">(Optional)</span><input id="z_price" inputmode="decimal"></label>` : "<div></div>"}</div><div class="hint">Now: ${esc(f.count)}</div><div class="row2"><label>Date<input id="z_date" type="date" value="${today()}" max="${today()}"></label><div></div></div>` + acts("Save");
     }
+    // what Pro adds (one place for the three versions of the sheet). Cloud Backup only where the phone has it (Android)
+    const proPitch = () => `<p>Free keeps up to <b>${Gate.limit} active animals</b> with feeding, care, breeding and the weekly Automatic Backup. ${esc(CFG.proName)} removes the limit and adds:</p><ul class="proadds"><li>🧬 <b>Genetics Calculator</b>: every possible baby of a ball python or leopard gecko pairing, with its odds and hets</li>${CB ? `<li>☁️ <b>Cloud Backup</b>: every night and after changes, to Google Drive or a folder you choose. Restoring is free.</li>` : ""}<li>♾️ <b>No Animal Limit</b></li></ul>`;
     // why the Pro sheet opened (D5): at the free limit, the count and what to do about it
-    const proWhy = (s) => { const n = model.active.filter((a) => !a.sample).length; return s.why && !Gate.isPro() && n >= Gate.limit ? `<p class="warn" id="prowhy">You have ${n} active animals, and ${esc(CFG.appName)} Free keeps ${Gate.limit}. Archive one to ${s.why === "back" ? "bring this one back" : s.why === "hatch" ? "make room for hatchlings" : "add another"}, or get ${esc(CFG.proName)} for no limit.</p>` : ""; };
+    const proWhy = (s) => { const n = model.active.filter((a) => !a.sample).length; if (!Gate.isPro() && (s.why === "genetics" || s.why === "cloud")) return `<p class="warn" id="prowhy">${s.why === "genetics" ? "The Genetics Calculator" : "Cloud Backup"} comes with ${esc(CFG.proName)}.</p>`; return s.why && !Gate.isPro() && n >= Gate.limit ? `<p class="warn" id="prowhy">You have ${n} active animals, and ${esc(CFG.appName)} Free keeps ${Gate.limit}. Archive one to ${s.why === "back" ? "bring this one back" : s.why === "hatch" ? "make room for hatchlings" : "add another"}, or get ${esc(CFG.proName)} for no limit.</p>` : ""; };
     if (s.kind === "pro" && billing) {
       const st = billing.state, pr = st.prices || {}, save = billing.savings(), ios = build.store === "ios", store = ios ? "the App Store" : "Google Play";
       const plan = (k, t, sub) => pr[k] ? `<button type="button" class="k-btn sec btn wide ${k === "yearly" ? "acc" : ""}" data-act="probuy" data-v="${k}" ${st.busy ? "disabled" : ""}>${t}: ${esc(pr[k].price)}${sub ? ` ${sub}` : ""}${k === "yearly" && pr[k].trial ? " · 7 Days Free" : ""}${k === "yearly" && save ? ` · Save ${save}%` : ""}</button>` : "";
@@ -1688,12 +1752,12 @@
         : billing.pending ? `<p class="warn">⏳ Purchase pending: it unlocks as soon as ${store} confirms the payment.</p>`
         : Object.keys(pr).length ? plan("yearly", "Yearly", "/ Year") + plan("monthly", "Monthly", "/ Month") + plan("lifetime", "Lifetime", "Once") + `<p class="muted small">Subscriptions renew until cancelled in ${store}. Cancel at least 24 hours before the end of a period to avoid the next charge.</p>`
         : `<p class="muted">${esc(st.priceErr || `Loading prices from ${store}…`)}</p>`;
-      return sh(CFG.proName) + `<p>Free keeps up to <b>${Gate.limit} active animals</b> with everything else included. ${esc(CFG.proName)} removes the limit. Archived animals don't count.</p>${proWhy(s)}${plans}<div class="acts"><button type="button" class="k-btn sec btn" data-act="close">${Gate.isPro() ? "Close" : "Not Now"}</button><button type="button" class="k-btn sec btn" data-act="prorestore">Restore Purchase</button></div>`;
+      return sh(CFG.proName) + `${proPitch()}<p class="muted small">Archived animals don't count toward the limit.</p>${proWhy(s)}${plans}<div class="acts"><button type="button" class="k-btn sec btn" data-act="close">${Gate.isPro() ? "Close" : "Not Now"}</button><button type="button" class="k-btn sec btn" data-act="prorestore">Restore Purchase</button></div>`;
     }
-    if (s.kind === "pro" && betaBuild()) return sh(CFG.proName) + `<p>Free keeps up to <b>${Gate.limit} active animals</b> with everything else included. ${esc(CFG.proName)} removes the limit.</p><p class="ok"><b>⭐ ${esc(CFG.proName)} Is Unlocked For Every Tester. Thank You For Testing!</b></p><div class="acts"><button type="button" class="k-btn sec btn" data-act="close">Close</button></div>`;
+    if (s.kind === "pro" && betaBuild()) return sh(CFG.proName) + `${proPitch()}<p class="ok"><b>⭐ ${esc(CFG.proName)} Is Unlocked For Every Tester. Thank You For Testing!</b></p><div class="acts"><button type="button" class="k-btn sec btn" data-act="close">Close</button></div>`;
     /*@test*/
     if (s.kind === "pro") {
-      return sh(CFG.proName) + `<p>Free keeps up to <b>${Gate.limit} active animals</b> with everything else included. ${esc(CFG.proName)} removes the limit.</p>${proWhy(s)}<p class="muted small">Prices and purchase come with the store release. Archived animals don't count toward the limit.</p>${Gate.isPro() ? `<p class="ok"><b>✅ Unlocked On This Phone</b></p>` : ""}<div class="acts"><button type="button" class="k-btn sec btn" data-act="close">Not Now</button>${build ? `<button type="button" class="k-btn pri btn acc" data-act="protest">${Gate.isPro() ? "Turn Off (Test Build)" : "Unlock (Test Build)"}</button>` : ""}</div>`;
+      return sh(CFG.proName) + `${proPitch()}${proWhy(s)}<p class="muted small">Prices and purchase come with the store release. Archived animals don't count toward the limit.</p>${Gate.isPro() ? `<p class="ok"><b>✅ Unlocked On This Phone</b></p>` : ""}<div class="acts"><button type="button" class="k-btn sec btn" data-act="close">Not Now</button>${build ? `<button type="button" class="k-btn pri btn acc" data-act="protest">${Gate.isPro() ? "Turn Off (Test Build)" : "Unlock (Test Build)"}</button>` : ""}</div>`;
     }
     /*@end-test*/
     if (s.kind === "pro") return sh(CFG.proName) + `<p class="muted">${esc(CFG.proName)} Isn't Available In This Version.</p><div class="acts"><button type="button" class="k-btn sec btn" data-act="close">Close</button></div>`;
@@ -1773,7 +1837,7 @@
       return sh("Before & After") + `<div class="ba">${cell(pr[0], "Before")}${cell(pr[1], "After")}</div><div class="apart">${esc(PT.apartText(pr[0].at, pr[1].at))}</div>${row("a", "Before", pr[0].at)}${row("b", "After", pr[1].at)}<div class="acts"><button type="button" class="k-btn sec btn" data-act="close">Close</button><button type="button" class="k-btn pri btn acc" data-act="phshare">📤 Share</button></div>`;
     }
     if (s.kind === "restore") {
-      return sh("Restore This Backup?") + `<p>${esc(s.info.counts.animals)} ${s.info.counts.animals === 1 ? "Animal" : "Animals"}, ${esc(s.info.counts.log)} Log Entries, ${esc(s.info.counts.freezer)} Feeder Sizes${s.info.counts.photos ? `, ${esc(s.info.counts.photos)} ${s.info.counts.photos === 1 ? "Photo" : "Photos"}` : ""}.</p>${s.info.counts.undated ? `<p class="small muted">${esc(s.info.counts.undated)} ${s.info.counts.undated === 1 ? "Entry Has A Date" : "Entries Have Dates"} That Can't Be Read: Kept As Typed, Shown As No Date</p>` : ""}<p class="warn">Everything on this phone now is replaced.</p>${(() => { const n = overLimit(s.info.lists); return n ? `<p class="small warn">${esc(CFG.appName)} Free keeps ${Gate.limit} active animals: ${n} of these ${n === 1 ? "goes" : "go"} to Archived Animals with ${n === 1 ? "its" : "their"} history. ${esc(CFG.proName)} brings them back.</p>` : ""; })()}` + acts("Restore");
+      return sh("Restore This Backup?") + `${s.auto ? `<p class="small muted">The automatic backup from ${esc(s.auto)}.</p>` : s.cloud ? `<p class="small muted">${esc(s.cloud)}</p>` : ""}<p>${esc(s.info.counts.animals)} ${s.info.counts.animals === 1 ? "Animal" : "Animals"}, ${esc(s.info.counts.log)} Log Entries, ${esc(s.info.counts.freezer)} Feeder Sizes${s.info.counts.photos ? `, ${esc(s.info.counts.photos)} ${s.info.counts.photos === 1 ? "Photo" : "Photos"}` : ""}.</p>${s.info.counts.undated ? `<p class="small muted">${esc(s.info.counts.undated)} ${s.info.counts.undated === 1 ? "Entry Has A Date" : "Entries Have Dates"} That Can't Be Read: Kept As Typed, Shown As No Date</p>` : ""}<p class="warn">Everything on this phone now is replaced.</p>${(() => { const n = overLimit(s.info.lists); return n ? `<p class="small warn">${esc(CFG.appName)} Free keeps ${Gate.limit} active animals: ${n} of these ${n === 1 ? "goes" : "go"} to Archived Animals with ${n === 1 ? "its" : "their"} history. ${esc(CFG.proName)} brings them back.</p>` : ""; })()}` + acts("Restore");
     }
     return sh("");
   }
@@ -1932,6 +1996,7 @@
     if (s.kind === "import") return saveImport(s);
     if (s.kind === "handover") return saveHandover(s);
     if (BR && BR.owns(s.kind)) return BR.save(s);
+    if (GN && GN.owns(s.kind)) return GN.save(s);
     if (FD && FD.owns(s.kind)) return FD.save(s);
     if (s.kind === "vetinfo") return saveVetInfo(s);
     if (s.kind === "phcap") { const cap = PT.cap(val("p_cap")); return photoEdit(s.id, () => db.setCaption(s.id, s.at, cap), cap ? "Caption Saved" : "Caption Removed", { view: s.at }); }
@@ -2974,6 +3039,7 @@
     if (ui.open && !el.closest(".sheet")) { ui.open = null; Promise.resolve().then(() => { if (!ui.open) render(); }); }
     if (el.closest(".hintcard")) seeHint("first"); // a tap on the first-animal card's buttons puts it away
     if (BR && act.startsWith("br") && BR.click(act, el)) return;
+    if (GN && act.startsWith("gen") && GN.click(act, el)) return;
     if (FD && act.startsWith("cf") && FD.click(act, el)) return;
     switch (act) {
       case "tab": go(() => { ui.tab = el.dataset.t; ui.animal = null; ui.more = null; ui.clutch = null; }); break;
@@ -3005,6 +3071,8 @@
       case "kview": { const ok = W.APPKIT.pref(VIEW_KEY, el.dataset.kview) != null; render(); const b = $("app").querySelector(`[data-kview="${el.dataset.kview}"]`); if (b) b.focus({ preventScroll: true }); toast(ok ? `✅ Showing Animals As ${el.dataset.kview === "cards" ? "Photo Cards" : "A List"}` : "⚠️ Couldn't Keep That Choice On This Phone"); break; }
       case "studio": openStudio(id); break;
       case "whatsnew": if (!AUL) startUpdates(); if (AUL) AUL.openList().catch(() => toast("⚠️ Couldn't Open What's New")); else toast("⚠️ Couldn't Open What's New"); break;
+      case "autorestore": autoRestore(el.dataset.v === "older" ? "older" : "latest"); break;
+      case "autoshare": autoShare(); break;
       case "addanimal": if (!Gate.canAddActive(model)) { openSheet("pro", { why: "add" }); if (billing) billing.loadPrices().catch(() => {}); } else openSheet("animal"); break;
       case "editanimal": openSheet("animal", { id }); break;
       case "log": { const k = el.dataset.kind; if (BR && BR.openFor(k, id || ui.animal || "")) break; openSheet("log", { id: id || (ui.animal || ""), type: k && k !== "more" ? k : "feed" }); break; }
@@ -3193,7 +3261,8 @@
     D.title = CFG.appName;
     db = await S.open(backend);
     if (W.ReptileFeeders && !FD) FD = W.ReptileFeeders.attach({ M, esc, ui, get db() { return db; }, run, stamp, today, sh, acts, openSheet, closeSheet, toast, val, pressed, sheetErr, numIn, dateIn, changed, anyChanged });
-    if (W.ReptileBreedUI && W.ReptileBreed && !BR) BR = W.ReptileBreedUI.attach({ M, L, esc, ui, Gate, CFG, get model() { return model; }, get db() { return db; }, run, logEntry, stamp, zone, now, today, nameOf, logRows, appbar, sh, acts, go, render, openSheet, closeSheet, toast, val, pressed, sheetErr, numIn, dateIn, changed, anyChanged, G, loadGuide });
+    if (W.ReptileBreedUI && W.ReptileBreed && !BR) BR = W.ReptileBreedUI.attach({ M, L, esc, ui, Gate, CFG, get model() { return model; }, get db() { return db; }, run, logEntry, stamp, zone, now, today, nameOf, logRows, appbar, sh, acts, go, render, openSheet, closeSheet, toast, val, pressed, sheetErr, numIn, dateIn, changed, anyChanged, G, loadGuide, get GN() { return GN; } });
+    if (W.ReptileGeneticsUI && W.ReptileGenetics && !GN) GN = W.ReptileGeneticsUI.attach({ M, esc, ui, Gate, CFG, get model() { return model; }, appbar, sh, acts, go, render, openSheet, closeSheet, toast, val, sheetErr });
     for (const it of db.lists.animals) { const id = M.P(it.description).id; if (id) { const p = await db.photo(id); if (p) photos[id] = p; } }
     // an older version's photo files move into photos/ (out of Android's cloud backup: rstore.js movePhotos, test1900),
     // then the tidy of photo files no timeline lists (left by an app closed during a delete's Undo)
@@ -3204,6 +3273,7 @@
     startBilling();
     render(); pushWidget();
     startUpdates();
+    setTimeout(() => { autoBackup().catch(() => {}); }, 0);
     /*@test*/loadLink();/*@end-test*/
     const C = W.Capacitor, App = C && C.Plugins && C.Plugins.App;
     if (App && App.addListener) {
@@ -3211,7 +3281,7 @@
       // a scanned Enclosure Label (corkbark://a/<id>) opens its animal, while running or from a cold start
       App.addListener("appUrlOpen", (ev) => { if (ev && ev.url) openLink(ev.url); });
       if (App.getLaunchUrl) App.getLaunchUrl().then((r) => { if (r && r.url) openLink(r.url); }).catch(() => {});
-      App.addListener("resume", () => { refresh(); render(); pushWidget(); scheduleReminders(); if (billing) billing.check("resume"); if (AU) AU.check(false).catch(() => {}); /*@test*/if (LINK) LINK.resume();/*@end-test*/ });
+      App.addListener("resume", () => { refresh(); render(); pushWidget(); scheduleReminders(); autoBackup().catch(() => {}); if (billing) billing.check("resume"); if (AU) AU.check(false).catch(() => {}); /*@test*/if (LINK) LINK.resume();/*@end-test*/ });
     }
     const LN = C && C.Plugins && C.Plugins.LocalNotifications;
     // a reminder's tap or button, while running or from a cold start (the plugin keeps it until this listener is added)

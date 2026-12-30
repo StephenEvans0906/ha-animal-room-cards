@@ -4,7 +4,9 @@
 //   log, a note, and what they're waiting for. Names, notes and the waitlist are personal data: kept in buyers.json on this
 //   phone and in the backup file (isoapp.js), never synced, never on a share image or in feedback.
 // - Waitlist (free): "Waiting For" on a buyer (a line, like "Rubber Ducky", and how many). A colony of that line shows a
-//   quiet "⏳ 2 Waiting" chip beside Could Split Soon (isocharts.js binHtml → chipHtml).
+//   quiet "⏳ 2 Waiting" chip on its Overview and beside Could Split Soon (isocharts.js binHtml → chipHtml), "⏳ 2 Waiting" on
+//   its Colonies row (isolayout.js kBin) and its Available List line; the Sale form suggests Buyer Book names, and a sale
+//   to someone waiting offers Remove From Waitlist on its toast (wire, Dec 30 2026).
 // - Sale details (free): tap a sale in the Sales Log: its shipping (added on the Sale form's 📦 Shipped row, or here), and
 //   Buyer Reports DOA (how many arrived dead, a refund): saved on the sale entry as `ship` / `doa` (synced like any entry);
 //   a refund counts with the sale's fees in Money (isopod-room-card.js _modelRest), so the net stays right.
@@ -87,12 +89,13 @@
     for (const e of Object.values(book().b)) for (const w of e.wants || []) { const k = keyOf(w.what); if (k && (k === line || k === sp || k === keyOf(binName) || (lined && lk(k) === lk(lined)))) out.push({ name: e.name, ...w }); }
     return out.sort((a, b) => String(a.at).localeCompare(String(b.at)));
   }
-  // the colony page's quiet chip (beside Could Split Soon): "⏳ 2 Waiting"
-  function chipHtml(card, b) {
-    if (!b || (b._d && (b._d.archived || b._d.mixed === true))) return ""; // (nobody waits for a Mixed bin)
-    const w = waitingFor(card, b.summary); if (!w.length) return "";
-    const who = w.slice(0, 3).map((x) => `${x.name}${x.n ? ` (${fmtN(x.n)})` : ""}`).join(", ") + (w.length > 3 ? ` +${w.length - 3}` : "");
-    return `<div class="iso-chips isoch-hint"><button class="isoch-chip isosell-chip" id="isowaitchip" aria-label="${esc(`${w.length} Waiting For ${lineOf(b.summary)}: open the waitlist`)}">⏳ ${w.length} Waiting<small>${esc(who)}</small></button></div>`;
+  // who's waiting for a colony ([] for an archived or Mixed bin: nobody waits for a Mixed bin)
+  const waitOf = (card, b) => (!b || (b._d && (b._d.archived || b._d.mixed === true)) ? [] : waitingFor(card, b.summary));
+  const whoTxt = (w) => w.slice(0, 3).map((x) => `${x.name}${x.n ? ` (${fmtN(x.n)})` : ""}`).join(", ") + (w.length > 3 ? ` +${w.length - 3}` : "");
+  // the colony page's quiet chip: "⏳ 2 Waiting" (on Overview, and beside Could Split Soon on Growth; id tells them apart)
+  function chipHtml(card, b, id = "isowaitchip") {
+    const w = waitOf(card, b); if (!w.length) return "";
+    return `<div class="iso-chips isoch-hint"><button class="isoch-chip isosell-chip" id="${id}" data-isowait="" aria-label="${esc(`${w.length} Waiting For ${lineOf(b.summary)}: open the waitlist`)}">⏳ ${w.length} Waiting<small>${esc(whoTxt(w))}</small></button></div>`;
   }
 
   // ---------- sheets ----------
@@ -194,6 +197,8 @@
       return { line: x.line, bins: x.bins, n: x.n, size, price, ready, keep, springtail: x.springtail, quarantine: x.quarantine, quarBad: x.quarBad };
     }).sort((a, b) => b.ready - a.ready || a.line.localeCompare(b.line));
   }
+  // everyone waiting for a list line: the waitlists of its bins, each buyer's want once
+  const lineWait = (card, x) => { const seen = new Set(), out = []; for (const b of x.bins) for (const w of waitOf(card, b)) if (!seen.has(w.id)) { seen.add(w.id); out.push(w); } return out.sort((a, b) => String(a.at).localeCompare(String(b.at))); };
   // a typed box, read by the shared number rules ("$12" is 12; "1,5", "abc", "-5" and too big are refused: avCheck)
   const AV_BOX = { size: ["Starter Size", "count", 1], price: ["Price", "money", 0], ready: ["Ready", "count", 0] };
   // (R6: a refusal says one range, too small or too big alike: "Starter Size Must Be 1 To 100,000")
@@ -264,7 +269,7 @@
     if (!rows.length) return wrap("isoavail", "Available List", `<div class="iso-empty"><div class="big" aria-hidden="true">📣</div><h2>No Counts Yet</h2><p>The list is made from your colonies' counts. Log a Count Update on the colonies you sell from.</p></div>`);
     const text = availText(card, c);
     const rowHtml = (x, i) => `<div class="isosell-av${x.on ? "" : " off"}">
-        <label class="isosell-on"><input type="checkbox" data-avon="${i}" ${x.on ? "checked" : ""}${x.quarBad ? " disabled" : ""}><span><b>${esc(x.line)}</b><small>${esc([`About ${fmtN(x.n)}${x.bins.length > 1 ? ` In ${x.bins.length} Bins` : ""}`, x.quarantine ? "In Quarantine" : "", x.quarBad ? `⚠️ ${x.quarBad}: Fix It In Edit Bin` : ""].filter(Boolean).join(" · "))}</small></span></label>
+        <label class="isosell-on"><input type="checkbox" data-avon="${i}" ${x.on ? "checked" : ""}${x.quarBad ? " disabled" : ""}><span><b>${esc(x.line)}</b><small>${esc([`About ${fmtN(x.n)}${x.bins.length > 1 ? ` In ${x.bins.length} Bins` : ""}`, x.quarantine ? "In Quarantine" : "", x.quarBad ? `⚠️ ${x.quarBad}: Fix It In Edit Bin` : ""].filter(Boolean).join(" · "))}</small>${(() => { const w = lineWait(card, x); return w.length ? `<small class="isosell-wait">⏳ ${w.length} Waiting: ${esc(whoTxt(w))}</small>` : ""; })()}</span></label>
         <div class="row3"><label>Starter Size<input data-avsize="${i}" inputmode="numeric" autocomplete="off" value="${esc(x.typed.size != null ? x.typed.size : x.size)}"></label><label>Price $<input data-avprice="${i}" inputmode="decimal" autocomplete="off" placeholder="Ask" value="${esc(x.typed.price != null ? x.typed.price : x.price != null ? x.price : "")}"></label><label>Ready<input data-avready="${i}" inputmode="numeric" autocomplete="off" value="${esc(x.typed.ready != null ? x.typed.ready : x.ready)}"></label></div>
       </div>`;
     const prev = X && X.svg ? `<div class="isoch-prev square"><img id="isoavimg" src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(X.svg(availList(card, c)))}" alt="Preview Of The Available List Image"></div>` : "";
@@ -359,7 +364,10 @@
     r.querySelectorAll("[data-isosale]").forEach((el) => el.addEventListener("click", () => go(card, "saled", { isoSaleUid: el.dataset.isosale })));
     r.getElementById("isobuyersopen")?.addEventListener("click", () => go(card, "buyers", { isoSellBin: null }));
     r.getElementById("isoavailopen")?.addEventListener("click", () => go(card, "avail", { isoAvail: null }));
-    r.getElementById("isowaitchip")?.addEventListener("click", () => { const bin = s.open; if (!bin) return; Object.assign(s, { open: null }); B().open(card, "buyers", { isoSellBin: bin, isoSellStack: [] }); });
+    // the colony page's Overview gets the waitlist chip too (it was only under Growth: a seller didn't see it)
+    const ov = s.open && !s.modal ? r.querySelector("#ov #kdp-overview") : null;
+    if (ov && !r.getElementById("isowaitchip2")) { const bin = card._model().bins.find((x) => x.summary === s.open), h = chipHtml(card, bin, "isowaitchip2"); if (h) { const box = document.createElement("div"); box.innerHTML = h; ov.prepend(box.firstElementChild); } }
+    r.querySelectorAll("[data-isowait]").forEach((el) => el.addEventListener("click", () => { const bin = s.open; if (!bin) return; Object.assign(s, { open: null }); B().open(card, "buyers", { isoSellBin: bin, isoSellStack: [] }); }));
     if (!has(s.isoTool)) return;
     r.querySelectorAll("[data-isosellx]").forEach((el) => el.addEventListener("click", () => back(card)));
     // Buyer Book
@@ -475,6 +483,39 @@
       });
     }
   }
+  // ---------- the Sale form (the card's shared form): Buyer Book names, and the waitlist after a sale ----------
+  // A sale to someone waiting for that colony's line adds "Remove From Waitlist" to the sale's toast (beside its Undo): one
+  // tap takes them off, with its own Undo. Nothing is removed without that tap.
+  function wire(c) {
+    if (c.__isoSellWired) return; c.__isoSellWired = true;
+    const sc = c._saleCfg;
+    if (typeof sc === "function") c._saleCfg = function (...a) {
+      const cfg = sc.apply(this, a), card = this, os = cfg.onSubmit;
+      cfg.buyerNames = () => { const all = people(card, c0(card)); return all.sort((x, y) => (y.wants.length - x.wants.length) || String(y.last).localeCompare(String(x.last)) || x.name.localeCompare(y.name)).map((x) => x.name); };
+      cfg.onSubmit = async (o) => {
+        const k = keyOf(o && o.buyer), w = k && o.forVal ? waitOf(card, card._model().bins.find((b) => b.summary === o.forVal)).filter((x) => keyOf(x.name) === k) : [];
+        card.__sellWait = w.length ? { key: k, name: w[0].name, what: w[0].what, ids: w.map((x) => x.id) } : null;
+        try { return await os(o); } finally { card.__sellWait = null; }
+      };
+      return cfg;
+    };
+    const de = c.dispatchEvent;
+    c.dispatchEvent = function (ev) {
+      const sw = this.__sellWait, d = ev && ev.type === "hass-notification" ? ev.detail : null;
+      if (sw && d && typeof d === "object" && /^✅ Logged/.test(String(d.message || "")) && !d.action2) {
+        this.__sellWait = null; const card = this;
+        d.message = `${d.message} · ⏳ ${sw.name} Was Waiting For ${sw.what}`; d.duration = Math.max(+d.duration || 0, 20000);
+        d.action2 = { text: "Remove From Waitlist", action: () => offList(card, sw) };
+      }
+      return de.call(this, ev);
+    };
+  }
+  async function offList(card, sw) {
+    const bk = book(), cur = bk.b[sw.key]; const ids = new Set(sw.ids);
+    if (!cur || !(cur.wants || []).some((x) => ids.has(x.id))) { card._toast(`${sw.name} Isn't On That Waitlist Any More`); return false; }
+    cur.wants = cur.wants.filter((x) => !ids.has(x.id));
+    return save(card, bk, `✅ Removed ${sw.name} From The ${sw.what} Waitlist`);
+  }
   // the model's parsed log, as the Sales Log reads it
   const c0 = (card) => { const m = card._model(); return { parsed: m.parsed, live: m.bins.filter((b) => !b._d.archived) }; };
   // the Sales Log's extra parts (isobreed.js salesHtml)
@@ -489,11 +530,11 @@
 .isosell-av.off .row3 { display: none; }
 .isosell-on { display: flex; align-items: center; gap: 10px; min-height: 48px; }
 .isosell-on input { width: 24px; height: 24px; flex: 0 0 auto; }
-.isosell-on span { display: flex; flex-direction: column; min-width: 0; overflow-wrap: anywhere; } .isosell-on small { color: var(--w-soft); }
+.isosell-on span { display: flex; flex-direction: column; min-width: 0; overflow-wrap: anywhere; } .isosell-on small { color: var(--w-soft); } .isosell-on small.isosell-wait { color: var(--k-accent, #b9eaa0); }
 .isosell-av .row3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .isosell-av .row3 input { width: 100%; box-sizing: border-box; min-height: 48px; }
 .isosell-pre { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; font-size: .92em; background: rgba(74,48,32,.45); border: 1px solid var(--iso-line); border-radius: 12px; padding: 10px; margin: 4px 0 10px; }
 `;
 
-  ARC.ISOSELL = { norm, book, people, waitingFor, chipHtml, has, html, bind, back, typed, go, lines, rowsNow, availText, availList, salesExtraHtml, buttonsHtml, saleRowHtml, keyOf, css, KEEP };
+  ARC.ISOSELL = { norm, book, people, waitingFor, waitOf, chipHtml, wire, offList, has, html, bind, back, typed, go, lines, rowsNow, availText, availList, salesExtraHtml, buttonsHtml, saleRowHtml, keyOf, css, KEEP };
 })();

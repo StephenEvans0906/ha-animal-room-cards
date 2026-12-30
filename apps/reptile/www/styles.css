@@ -403,3 +403,13 @@ main > .k-empty:first-child { margin-top: 0; } /* (the page already starts 12 un
 .buyline { margin-top: 6px; color: var(--sand); } .oldchip { margin-left: 6px; vertical-align: middle; min-height: 22px; font-size: .75rem; }
 /* a guide entry whose care is based on close relatives (rapp.js estHtml): one clear line, wraps at any width or text size */
 .estline { margin: 8px 0 12px; padding: 8px 12px; border: 1px solid #d9a441; border-radius: 12px; background: rgba(217, 164, 65, .14); font-weight: 700; line-height: 1.35; overflow-wrap: anywhere; }
+/* the Genetics Calculator (rgeneticsui.js) */
+.genpar .gphead { font-size: 1.05rem; } .genpar .gpgenes { margin-top: 4px; font-weight: 700; color: var(--sand); overflow-wrap: anywhere; }
+.gentimes { text-align: center; font-size: 1.4rem; color: var(--soft); margin: -4px 0 4px; }
+.genrow .genpct { display: flex; flex-direction: column; align-items: flex-end; margin-left: auto; text-align: right; min-width: 4.5em; }
+.genrow .genpct b { font-size: 1.15rem; }
+.genwarn { padding: 8px 12px; border: 1px solid var(--warn); border-radius: 12px; }
+.genex { opacity: .85; }
+.genpick { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 6px 0; }
+.genpick select { max-width: 58%; }
+.proadds { margin: 6px 0 12px; padding-left: 0; list-style: none; } .proadds li { margin: 6px 0; line-height: 1.35; }

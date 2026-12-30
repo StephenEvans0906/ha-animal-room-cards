@@ -334,7 +334,9 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
     // red, never "Tended" in red; the most urgent flag leads)
     const top = keep.find((f) => f.prob) || keep.find((f) => f.late) || keep.find((f) => f.soon);
     const hst = due2 && /^(Tended|New)$/.test(st0) && top ? top.w.replace(/^⚠️\s*/u, "") : st0;
-    return { emo, stat: st0, hst, n: cn.n, due, key, lv: due2, flags, sub: [st0, ...keep.map((f) => f.w)].join(" · ") };
+    // (the Buyer Book's waitlist: "⏳ 2 Waiting", so a seller sees it on the list, not only under the colony's Growth tab)
+    let wait = 0; try { wait = ARC.ISOSELL && ARC.ISOSELL.waitOf ? ARC.ISOSELL.waitOf(card, b).length : 0; } catch (e) { wait = 0; }
+    return { emo, stat: st0, hst, n: cn.n, due, key, lv: due2, flags, wait, sub: [st0, ...keep.map((f) => f.w), wait ? `⏳ ${wait} Waiting` : ""].filter(Boolean).join(" · ") };
   }
   function kRowBin(card, b, ws, we) {
     const x = kBin(card, b, ws, we), ph = x.key ? card._phThumb(x.key, "kph", b.summary) : "";
@@ -547,6 +549,7 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
         ${row('id="exportopen"', "⬇️", "Export", "CSV of colonies, log and money, or a full backup")}
         ${A ? row('data-app="backup"', "💾", "Save A Backup File", "Everything on this phone, in one file") : ""}
         ${A ? row('data-app="restore"', "📂", "Restore From A Backup", "Replaces what's on this phone") : ""}
+        ${A && info.autoBackup ? row('data-app="autobackup"', "🗓️", "Automatic Backup", info.autoBackup) : ""}
         ${A ? row('data-app="storage"', "📱", "Phone Data", info.counts || "") : ""}
         ${ARC.photoTL ? `<div class="muted small" id="isophsize" style="padding:6px 4px 2px" aria-live="polite"></div>` : ""}
         ${A && info.restoredAt ? row('data-app="undorestore"', "↩️", "Undo Last Restore", `Puts back what was here before the restore on ${new Date(info.restoredAt).toLocaleDateString("en-US", { month: "short", day: "numeric" })}`) : ""}

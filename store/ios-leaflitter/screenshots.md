@@ -61,7 +61,7 @@ Connect lets us edit; nothing is uploaded yet, and the set above stays live unti
 - `5-selling.png`: Sell Starters Like A Breeder (Buyer Book, Waitlist, Available List, QR Bin Labels)
 - `6-guide.png`: 201 Species And Morphs (the guide's real count, read from the app)
 - `7-money.png`: Do Your Isopods Pay For Themselves?
-- `8-free.png`: Free For 3 Colonies. No Ads.
+- `8-free.png`: Free For 5 Colonies. No Ads.
 
 Every screen is the real app (App Store build, made-up colonies and made-up buyers "Casey M." and "Jordan P."). No photos yet:
 the repo has no isopod or bin photos, so the backdrop is a drawn leaf-litter pattern; real bin photos from Stephen can replace

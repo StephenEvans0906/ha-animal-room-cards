@@ -4,7 +4,7 @@
 // share sheet, sample colonies, Send Feedback, Phone Data, the home-screen widget. No Home Assistant link in this build.
 (function () {
   "use strict";
-  const CFG = window.ISO_CONFIG || { appName: "Leaflitter", freeColonies: 3, build: { number: 0, test: true } };
+  const CFG = window.ISO_CONFIG || { appName: "Leaflitter", freeColonies: 5, build: { number: 0, test: true } };
   const BRAND = String(CFG.appName || "Leaflitter").replace(/ Test$/, ""); // the app's name without "Test"
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -75,7 +75,8 @@
     // sample colonies never count toward the free limit
     activeCount() { return store.lists.tanks.filter((x) => { try { const d = JSON.parse(x.description || "{}"); return !d.archived && d.sample !== true; } catch (e) { return true; } }).length; },
     canAdd(n = 1) { return PRO.active || PRO.activeCount() + n <= PRO.limit; },
-    refuse() { toast(`⭐ The Free Version Keeps ${PRO.limit} Active Colonies: Archive One, Or See Pro In More`); },
+    // a refusal at the limit opens the Pro sheet, saying why (never a dead-end toast; Dec 30 2026)
+    refuse(why) { const m = String(why || `The Free Version Keeps ${PRO.limit} Active Colonies: Archive One, Or Get Pro For Unlimited`).replace(/^[⭐⚠️\uFE0F\s]+/u, ""); toast(`⭐ ${m}`); proSheet(false, m); },
   };
   window.IsoPro = PRO;
   if (!TEST && !BETA && CFG.proOnSale && window.IsoBilling && P.NativePurchases) {
@@ -100,6 +101,7 @@
     // the New Arrival Checklist (isoarrive.js): a new colony's offer card and the add toast's second action
     if (window.ARC && window.ARC.ISOARRIVE) window.ARC.ISOARRIVE.wire(c);
     if (window.ARC && window.ARC.ISOLABEL) window.ARC.ISOLABEL.wire(c); // (Add Several Bins' toast: Print Labels)
+    if (window.ARC && window.ARC.ISOSELL && window.ARC.ISOSELL.wire) window.ARC.ISOSELL.wire(c); // (the Sale form: Buyer Book names; a sale to a waiting buyer offers Remove From Waitlist)
   }
 
   // ---------- files: share sheet (phone) or download (browser preview) ----------
@@ -205,6 +207,37 @@
     try { const ph = ARC.photos; if (ph && ph.available()) doc.photos = (await ph.all()).filter((x) => PHOTO_KEY.test(x.key)).map((x) => (ph.out ? ph.out(x) : { key: x.key, at: x.at, data: x.data })); }
     catch (e) { doc.photosError = String((e && e.message) || e); }
     return doc;
+  }
+  // ---------- the weekly Automatic Backup (free; lib/autobackup.js from apps/shared, Siphon's rules) ----------
+  // Once a week (start or resume, the phone has colonies or entries, the last copy 7+ days old) the lists are kept on this
+  // phone as auto-backup.json (no photos, no samples) with the copy before it. More → Automatic Backup restores either one
+  // through Restore This Backup? (the copy from before it and Undo Restore come with it) or shares the latest.
+  let AB = null, abSeen = null;
+  function abSetup() {
+    if (AB || !window.AutoBackupKit) return AB;
+    const real = () => store.lists.tanks.filter((x) => !isSampleIt(x)).length;
+    AB = window.AutoBackupKit.create({
+      backend: store.backend, format: "isopod-backup", slug: BRAND.toLowerCase().replace(/[^a-z0-9]+/g, "-"), storage: LS, tryKey: "isopod/autoBackupTry",
+      doc: async () => JSON.stringify({ ...backupDoc({ skipSamples: true }), exported: new Date().toISOString(), auto: true }),
+      count: (d) => (Array.isArray(d.lists.bins) ? d.lists.bins.length : 0), main: real,
+      empty: () => !real() && !store.lists.log.some((x) => !isSampleIt(x)),
+      unsafe: () => (store.problems && store.problems.length > 0) || Object.keys(store.lost || {}).length > 0,
+      note: (m) => { if (/^Error: /.test(m)) pref("autoBackupNote", m.replace(/^Error: /, "")); },
+    });
+    return AB;
+  }
+  async function abRead() { if (!abSetup()) return null; try { abSeen = { latest: await AB.stamp("latest"), older: await AB.stamp("older") }; } catch (e) { abSeen = { latest: null, older: null }; } render(); return abSeen; }
+  async function autoBackup() { if (!abSetup()) return false; const made = await AB.run().catch(() => false); if (made) pref("autoBackupNote", null); if (made || !abSeen) await abRead(); return made; }
+  const abLine = () => { const a = abSeen && abSeen.latest, o = abSeen && abSeen.older, w = window.AutoBackupKit && window.AutoBackupKit.when; return !abSeen ? "Checking…" : a ? `${w(a.at)} · No Photos${o ? ` · Older: ${w(o.at)}` : ""}` : "None Yet (Made Weekly)"; };
+  function autoSheet() {
+    const a = abSeen && abSeen.latest, o = abSeen && abSeen.older, bad = pref("autoBackupNote");
+    sheet("🗓️ Automatic Backup", `<p class="muted">Once a week ${esc(BRAND)} keeps a copy of your colonies, log and supplies on this phone, and the copy before it. It has no photos: Save A Backup File has those.</p>
+      <p id="auto_info">Automatic Backup: ${esc(abLine())}</p>${bad ? `<p class="muted">⚠️ The last automatic backup didn't work: ${esc(bad)}. ${esc(BRAND)} tries again next week.</p>` : ""}
+      ${a ? `<button class="btn" id="abrestore">↩️ Restore Automatic Backup</button>` : ""}${a && o ? `<button class="btn" id="abolder">↩️ Restore Older Automatic Backup</button>` : ""}${a ? `<button class="btn" id="abshare">📤 Share Automatic Backup</button>` : ""}`);
+    const go = (which) => async () => { const x = await AB.stamp(which).catch(() => null); if (!x) { toast("⚠️ There's No Automatic Backup To Restore"); return; } closeSheet(); await restore(x.text, { auto: window.AutoBackupKit.when(x.at) }); };
+    const r = $("abrestore"), ro = $("abolder"), sh = $("abshare");
+    if (r) r.onclick = go("latest"); if (ro) ro.onclick = go("older");
+    if (sh) sh.onclick = async () => { const x = await AB.stamp("latest").catch(() => null); if (!x) { toast("⚠️ There's No Automatic Backup To Share"); return; } try { await shareFile(AB.shareName(x), x.text, "application/json"); } catch (e) { toast("⚠️ Couldn't Share The Automatic Backup"); } };
   }
   // Keep Lines Pure, checked over whole lists (a restore, and after a sync: an older phone has no line checks, D9 #33):
   // → [{bin, key, kind: "lines" | "split" | "buy", what}] for bins with two lines in the name or Line box, a split between two
@@ -389,12 +422,12 @@
     pref("remind", "on"); await remSchedule();
     return "";
   }
-  async function restore(text) {
+  async function restore(text, from = {}) {
     const r = readBackup(text);
     if (!r.ok) { toast(`⚠️ ${r.error}`); return false; }
     const c = r.parsed.counts, skipped = r.parsed.skipped.length;
     const np = r.photos.length;
-    sheet("Restore This Backup?", `<p>It has <b>${c.tanks}</b> ${c.tanks === 1 ? "colony" : "colonies"}, <b>${c.log}</b> log ${c.log === 1 ? "entry" : "entries"}, <b>${c.supplies}</b> ${c.supplies === 1 ? "supply" : "supplies"}${np ? ` and <b>${np}</b> ${np === 1 ? "photo" : "photos"}` : ""}${sitterSome(r.sitter) ? ", plus your Pet Sitter Sheet details" : ""}${skipped ? ` (${skipped} damaged ${skipped === 1 ? "record" : "records"} left out)` : ""}.</p>${(r.warn || []).map((x) => `<p class="note">⚠️ ${esc(x)}</p>`).join("")}${np ? `<p class="muted">Photos are added to the ones on this phone; none are removed.</p>` : ""}
+    sheet("Restore This Backup?", `${from.auto ? `<p class="muted">The automatic backup from ${esc(from.auto)}.</p>` : from.cloud ? `<p class="muted">${esc(from.cloud)}</p>` : ""}<p>It has <b>${c.tanks}</b> ${c.tanks === 1 ? "colony" : "colonies"}, <b>${c.log}</b> log ${c.log === 1 ? "entry" : "entries"}, <b>${c.supplies}</b> ${c.supplies === 1 ? "supply" : "supplies"}${np ? ` and <b>${np}</b> ${np === 1 ? "photo" : "photos"}` : ""}${sitterSome(r.sitter) ? ", plus your Pet Sitter Sheet details" : ""}${skipped ? ` (${skipped} damaged ${skipped === 1 ? "record" : "records"} left out)` : ""}.</p>${(r.warn || []).map((x) => `<p class="note">⚠️ ${esc(x)}</p>`).join("")}${np ? `<p class="muted">Photos are added to the ones on this phone; none are removed.</p>` : ""}
       <p>Everything on this phone now is replaced. A copy of it is kept first, so Undo Restore can bring it back.</p>
       <button class="btn danger" id="rgo">Replace Everything</button><button class="btn" id="rno">Cancel</button>`);
     $("rno").onclick = closeSheet;
@@ -499,7 +532,7 @@
   async function keepSamples() {
     if (samplesBusy || !hasSamples()) return;
     const n = store.lists.tanks.filter(isSampleIt).length;
-    if (!PRO.canAdd(n)) { toast(`⚠️ Not Kept: The Free Version Keeps ${PRO.limit} Active Colonies. Remove The Samples Instead`); return; }
+    if (!PRO.canAdd(n)) { PRO.refuse(`Not Kept: The Free Version Keeps ${PRO.limit} Active Colonies. Remove The Samples, Or Get Pro`); return; }
     samplesBusy = true;
     const was = snap();
     try {
@@ -564,7 +597,9 @@
   const sheetOpen = () => !$("appsheet").classList.contains("hidden");
 
   let pricesAsked = false;
-  function proSheet(redraw) {
+  let proWhy = ""; // (why the sheet opened: a refusal at the free limit; kept when the store redraws it)
+  function proSheet(redraw, why) {
+    if (redraw !== true) proWhy = why || ""; why = proWhy;
     const test = TEST, n = PRO.activeCount();
     // prices: from the store when it sells Pro; the planned prices otherwise (test builds, not on sale yet)
     const pr = (BILL && BILL.state.prices) || {}, store = !!BILL;
@@ -576,7 +611,7 @@
       : /*@end-test*/BETA ? "⭐ Pro is unlocked for every tester. Thank you for testing!" : owned ? (BILL.lifetime ? "⭐ Pro is yours for life. Thank you!" : "⭐ Pro is on. Thank you!")
       : store && BILL.pending ? "⏳ Purchase pending: Pro unlocks as soon as the store confirms the payment."
       : store ? (BILL.state.priceErr ? `⚠️ ${BILL.state.priceErr}` : "") : "Pro isn't on sale yet. Thanks for being an early grower!";
-    const html = `<p>Free keeps <b>${PRO.limit} active colonies</b> with everything else included. Pro is for bigger groves: unlimited colonies.</p>
+    const html = `${why && !PRO.active ? `<p class="pro-why" role="alert"><b>${esc(why)}</b></p>` : ""}<p>Free keeps <b>${PRO.limit} active colonies</b> with everything else included. Pro is for bigger groves: unlimited colonies, and Claims, Holds and Paid on your sales.</p>
       <div class="muted">You have ${n} active ${n === 1 ? "colony" : "colonies"}.</div>
       ${plans.map(([k, a, b, c]) => store && !owned ? `<button class="btn plan" data-buy="${k}" ${busy || !b ? "disabled" : ""}><b>${a}</b><span>${esc(b || "Not Listed Yet")}${c ? ` · ${c}` : ""}</span></button>` : `<div class="plan"><b>${a}</b><span>${esc(b)}${c ? ` · ${c}` : ""}</span></div>`).join("")}
       <p class="muted" id="prostat">${esc(status)}</p>
@@ -613,6 +648,7 @@
     if (name === "restore") return $("file").click();
     if (name === "pro") return proSheet();
     if (name === "storage") return dataSheet();
+    if (name === "autobackup") return autoSheet();
     if (name === "privacy") return privacySheet();
     if (name === "whatsnew") { startUpdates(); return AUL ? AUL.openList().catch(() => toast("⚠️ Couldn't Open What's New")) : toast("⚠️ Couldn't Open What's New"); }
     if (name === "feedback") return feedback();
@@ -638,10 +674,11 @@
       restoredAt: +pref("restoredAt") || 0,
       reminders: remOn() ? `On · ${hourLabel(remAt())}` : "Off",
       maint: window.IsopodLogic ? IsopodLogic.maintLabel(maint()) : "Off",
+      autoBackup: abLine(),
       counts: `${c.activeTanks} ${c.activeTanks === 1 ? "Colony" : "Colonies"} · ${c.log} Log ${c.log === 1 ? "Entry" : "Entries"}`,
     };
   }
-  window.IsoApp = { /*@test*/get link() { return LINK; }, loadLink: () => loadLink(), linkHtml: () => (LINK && LINK.section ? LINK.section() : ""), linkTap: () => { if (!LINK) return false; LINK.tap(); return true; },/*@end-test*/ backupFile, get photoFiles() { return KEEPER; }, remPlan: () => remPlan(), maint, maintSave, action, toast, shareB64, sitterLoad, sitterSave, sitterRead, buyersLoad, buyersSave, buyersRead, roomLoad, roomSave, roomRead, sheet, closeSheet, openLink: (u) => openLink(u), info, restore, readBackup, lineIssues, syncLineCheck, backupDoc, samples, clearSamples, keepSamples, hasSamples, store, local, PRO, tabChanged: () => hideToast(), get card() { return card; } };
+  window.IsoApp = { autoBackup: () => autoBackup(), /*@test*/get link() { return LINK; }, loadLink: () => loadLink(), linkHtml: () => (LINK && LINK.section ? LINK.section() : ""), linkTap: () => { if (!LINK) return false; LINK.tap(); return true; },/*@end-test*/ backupFile, get photoFiles() { return KEEPER; }, remPlan: () => remPlan(), maint, maintSave, action, toast, shareB64, sitterLoad, sitterSave, sitterRead, buyersLoad, buyersSave, buyersRead, roomLoad, roomSave, roomRead, sheet, closeSheet, openLink: (u) => openLink(u), info, restore, readBackup, lineIssues, syncLineCheck, backupDoc, samples, clearSamples, keepSamples, hasSamples, store, local, PRO, tabChanged: () => hideToast(), get card() { return card; } };
 
   // ---------- the home-screen widget: what's due today ----------
   let widgetTimer = null;
@@ -904,7 +941,7 @@
       if (P.App.minimizeApp) P.App.minimizeApp(); else if (P.App.exitApp) P.App.exitApp();
     });
     P.App.addListener("appUrlOpen", (ev) => { try { openLink(ev && ev.url); } catch (e) { /* not a label link */ } });
-    P.App.addListener("resume", () => { weeklyReset(); render(); widgetSoon(); remSoon(); if (BILL) BILL.check("resume"); if (AU) AU.check(false).catch(() => {}); /*@test*/if (LINK) LINK.resume();/*@end-test*/ });
+    P.App.addListener("resume", () => { weeklyReset(); render(); autoBackup().catch(() => {}); widgetSoon(); remSoon(); if (BILL) BILL.check("resume"); if (AU) AU.check(false).catch(() => {}); /*@test*/if (LINK) LINK.resume();/*@end-test*/ });
   }
   // a new day while the app stays open: Today and the widget follow
   let day = new Date().toDateString();
@@ -922,6 +959,7 @@
     if (LN && LN.addListener) { try { LN.addListener("localNotificationActionPerformed", (ev) => { setTimeout(() => { remAction(ev).catch(() => {}); }, 0); }); } catch (e) { /* no taps */ } }
     startPhotoFiles();
     startUpdates();
+    setTimeout(() => { autoBackup().catch(() => {}); }, 0);
     /*@test*/loadLink();/*@end-test*/
     // opened from a bin label's QR code (leaflitter://colony/<id>): that colony
     try { const l = P.App && P.App.getLaunchUrl ? await P.App.getLaunchUrl() : null; if (l && l.url) openLink(l.url); } catch (e) { /* no launch link */ }
