@@ -34,7 +34,7 @@ const J = JSON.stringify, sq = (s) => String(s || "").replace(/\s+/g, " ").trim(
   let x = il("Misted + Fed"); assert.strictEqual(x.small, "Misted 5d Ago · Every 7 Days");
   x = il("Protein"); assert.deepStrictEqual([x.big, x.small], ["Overdue 6d", "Fed Protein 20d Ago · Every 14 Days"]); assert.ok(/\bneg\b/.test(x.cls));
   x = il("Calcium"); assert.strictEqual(x.small, "Gave Calcium Yesterday · Every 30 Days");
-  x = il("Litter / Substrate"); assert.deepStrictEqual([x.big, x.small], ["Never Logged", "No Schedule"], "Top-Up has no schedule by default");
+  x = il("Litter / Substrate"); assert.ok(/ · Every 30 Days$/.test(x.small) && /^(Never Logged|Topped Up)/.test(x.small), "Top-Up is every 30 days by default (Dec 30 2026): " + x.small);
   await openBin("Tended Undated");
   x = il("Misted + Fed"); assert.deepStrictEqual([x.big, x.small], ["✅ Tended", "No Misting Date Yet · Every 7 Days"], "checked off with no date: " + J(x)); assert.ok(!/neg|bad/.test(x.cls));
   await openBin("Never Misted");

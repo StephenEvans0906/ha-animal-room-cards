@@ -25,7 +25,10 @@
 
   // ---------- the steps (pure) ----------
   // entry: a guide entry (ARC.ISOGUIDE.byId) or null; kind: "springtail" for a culture
-  function steps(e, kind) {
+  // pEvery: the colony's own Protein schedule in days (Edit Bin, else the default 14), so the step and the Protein tile
+  // say the same thing (Dec 30 2026: the step said once a week while the tile said every 14 days)
+  function steps(e, kind, pEvery) {
+    const pe = Math.round(+pEvery) > 0 ? Math.round(+pEvery) : 14, pt = pe === 7 ? "Protein Once A Week" : `Protein Every ${pe} Days`;
     const spring = kind === "springtail" || (e && e.kind === "springtail");
     const ab = (k) => (e && Array.isArray(e.unc) && e.unc.includes(k) ? "About " : "");
     const out = [];
@@ -40,7 +43,7 @@
       } else {
         out.push({ k: "moist", t: "Set A Moisture Gradient", n: "Keep one side damp and the other side drier." });
         out.push({ k: "litter", t: "Add Leaf Litter + Wood", n: "Leaf litter is their main food; wood and bark give hides." });
-        out.push({ k: "protein", t: "Protein Once A Week", n: "Fish flakes or shrimp pellets, a little at a time.", day: 7, log: "Protein" });
+        out.push({ k: "protein", t: pt, n: "Fish flakes or shrimp pellets, a little at a time.", day: Math.min(7, pe), log: "Protein" });
         out.push(still);
         out.push({ k: "count", t: "First Count Update In A Month", day: 30, log: "count" });
       }
@@ -66,7 +69,7 @@
     if (VN[e.vent]) out.push({ k: "vent", t: `Ventilation: ${ab("vent")}${e.vent}`, n: VN[e.vent] });
     if (spring) out.push({ k: "food", t: "First Feeding: A Small Pinch", ...(e.diet ? { n: sentence(e.diet) } : {}), day: 1 });
     else if (e.pro === "High" || e.pro === "Medium" || /protein|fish|shrimp|insect/i.test(e.diet || "")) {
-      out.push({ k: "protein", t: `Protein Once A Week${ab("pro") ? " (About)" : ""}`, n: e.pro === "High" ? "It needs plenty of protein." : "A little fish flake or shrimp pellet.", day: 7, log: "Protein" });
+      out.push({ k: "protein", t: `${pt}${ab("pro") ? " (About)" : ""}`, n: e.pro === "High" ? "It needs plenty of protein." : "A little fish flake or shrimp pellet.", day: Math.min(7, pe), log: "Protein" });
     }
     out.push(still);
     if (!spring) out.push({ k: "count", t: "First Count Update In A Month", day: 30, log: "count" });
@@ -123,7 +126,7 @@
       if (!b) { card._toast("⚠️ Not Started: That Colony Is Gone"); return false; }
       const d = parse(b.description), g = G();
       if (d.kind !== "springtail" && d.guide && g && !g.ensure(card)) { card._toast("⏳ Loading The Guide: Try Again In A Moment"); return false; }
-      const list = steps(entryFor(card, { ...b, _d: d }), d.kind);
+      const list = steps(entryFor(card, { ...b, _d: d }), d.kind, W.IsopodLogic && W.IsopodLogic.schedEvery ? W.IsopodLogic.schedEvery(d, "protein") : 14);
       const prev = await save(card, name, (a) => ({ ...(a || {}), on: (a && a.on) || dayStr(), st: "on", steps: list }));
       card._toastAct(`✅ Arrival Checklist Started: ${list.length} Steps`, async () => {
         try { await put(card, name, prev); card._toast("↩️ Undone: Arrival Checklist Not Started"); } catch (err) { card._toast(`⚠️ Couldn't Undo: ${(err && err.message) || err}`); }

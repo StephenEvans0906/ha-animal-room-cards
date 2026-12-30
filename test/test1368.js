@@ -69,7 +69,7 @@ if (!B.SCRIPTS.includes("apps/isopod/src/isoarrive.js")) B.SCRIPTS.splice(B.SCRI
   const p0 = logOf("Rubber Ducky", "Protein").length;
   await a.click(a.$$("#nac .nacrow")[4], 200);
   A = arr("Rubber Ducky");
-  check(A.steps[4].done && A.steps[4].logId && logOf("Rubber Ducky", "Protein").length === p0 + 1 && a.toast() === "✅ Done: Protein Once A Week · Protein Logged", `Protein Once A Week logs Protein (${a.toast()})`);
+  check(A.steps[4].done && A.steps[4].logId && logOf("Rubber Ducky", "Protein").length === p0 + 1 && a.toast() === "✅ Done: Protein Every 14 Days · Protein Logged", `Protein Once A Week logs Protein (${a.toast()})`);
   a.w.document.getElementById("toastact").click(); await a.tick(250);
   check(!arr("Rubber Ducky").steps[4].done && logOf("Rubber Ducky", "Protein").length === p0 && /Step Unchecked/.test(a.toast()), `Undo removes the entry and the check (${a.toast()})`);
 
@@ -106,7 +106,7 @@ if (!B.SCRIPTS.includes("apps/isopod/src/isoarrive.js")) B.SCRIPTS.splice(B.SCRI
   await a.click("#addgo", 300);
   await a.click('[data-open="Mystery Isopods"]', 80);
   await a.click('[data-nac="start"]', 150);
-  check(arr("Mystery Isopods").steps.map((x) => x.t).join(" | ") === "Set A Moisture Gradient | Add Leaf Litter + Wood | Protein Once A Week | Leave Undisturbed 2 Weeks | First Count Update In A Month", "no guide link: generic steps");
+  check(arr("Mystery Isopods").steps.map((x) => x.t).join(" | ") === "Set A Moisture Gradient | Add Leaf Litter + Wood | Protein Every 14 Days | Leave Undisturbed 2 Weeks | First Count Update In A Month", "no guide link: generic steps");
   check(!/from its guide care/.test(a.$("#nac").textContent), "and the card doesn't claim guide care");
 
   // ---- round 2: the same words as Siphon and Corkbark, screen readers, double taps, the Count Update auto-check ----

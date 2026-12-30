@@ -280,7 +280,7 @@ async function run() {
       starterPrice: 45.5,
     });
     assert.ok(toasts[0].startsWith("⏳"), "Shows ⏳ toast first");
-    assert.strictEqual(toasts[1], "✅ isopod_add done · $45.50 In Money", "Toasts res.summary on success");
+    assert.strictEqual(toasts[1], "✅ isopod_add done. $45.50 spent on the starter, in Money.", "Toasts res.summary on success");
 
     // _add error toast
     failNext = true;
