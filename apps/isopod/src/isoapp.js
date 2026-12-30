@@ -72,8 +72,10 @@
   const PRO = {
     limit: +CFG.freeColonies > 0 ? +CFG.freeColonies : Infinity,
     get active() { return TEST ? pref("previewFree") !== "1" : BETA || !!(BILL && BILL.owned); },
-    // sample colonies never count toward the free limit, and springtail cultures don't either (Stephen, Dec 30 2026)
-    activeCount() { return store.lists.tanks.filter((x) => { try { const d = JSON.parse(x.description || "{}"); return !d.archived && d.sample !== true && d.kind !== "springtail"; } catch (e) { return true; } }).length; },
+    // sample colonies never count toward the free limit
+    // (springtail cultures don't count either: they're cleanup crew, not a colony you keep; Stephen, Dec 30 2026)
+    counts(x) { try { const d = JSON.parse(x.description || "{}"); return !d.archived && d.sample !== true && d.kind !== "springtail"; } catch (e) { return true; } },
+    activeCount() { return store.lists.tanks.filter((x) => PRO.counts(x)).length; },
     canAdd(n = 1) { return PRO.active || PRO.activeCount() + n <= PRO.limit; },
     // a refusal at the limit opens the Pro sheet, saying why (never a dead-end toast; Dec 30 2026)
     show(why) { proSheet(false, why); }, // (a Pro feature's prompt: Claims And Holds)
@@ -87,16 +89,17 @@
 
   function guardCard(c) {
     const wrap = (name, test) => { const orig = c[name]; if (typeof orig !== "function") return; c[name] = function (...a) { if (!test.apply(this, a)) { PRO.refuse(); return Promise.resolve(false); } return orig.apply(this, a); }; };
-    wrap("_add", () => PRO.canAdd());
+    // (a springtail culture never counts, so adding one is never refused)
+    wrap("_add", function () { return ((this.shadowRoot && this.shadowRoot.getElementById("newkind")) || {}).value === "springtail" || PRO.canAdd(); });
     wrap("_buyNewBin", () => PRO.canAdd());
     // a split into a new bin makes one more colony
     // (only when Into is the new bin: a name left in the new bin's box after picking an existing colony isn't used)
-    wrap("_split", (b, qty, into) => !(into === "\u0001new" || !into) || PRO.canAdd());
+    wrap("_split", (b, qty, into) => !(into === "\u0001new" || !into) || !!(b && b._d && b._d.kind === "springtail") || PRO.canAdd());
     // unarchiving one brings a colony back
-    wrap("_archiveBin", (b) => !(b && b._d && b._d.archived) || PRO.canAdd());
+    wrap("_archiveBin", (b) => !(b && b._d && b._d.archived) || b._d.kind === "springtail" || PRO.canAdd());
     // Undo on "Archived …" brings the colony back: the same gate
     const act0 = c._toastAct;
-    c._toastAct = function (message, fn) { return act0.call(this, message, /^✅ Archived /.test(String(message)) ? () => (PRO.canAdd() ? fn() : PRO.refuse()) : fn); };
+    c._toastAct = function (message, fn) { const nm = /^✅ Archived (.+)$/.exec(String(message)), it = nm && store.lists.tanks.find((x) => x.summary === nm[1]), spring = !!it && /"kind":"springtail"/.test(it.description || ""); return act0.call(this, message, nm && !spring ? () => (PRO.canAdd() ? fn() : PRO.refuse()) : fn); };
     // the card's Download buttons: on the phone, the share sheet (Save To Files, Drive, email)
     c._exDownload = function (k) { if (!["bins", "log", "money"].includes(k)) return action("backup"); const x = this._exportData(k); return shareFile(x.name, x.csv ? "\uFEFF" + x.text : x.text, x.csv ? "text/csv" : "application/json"); };
     // the New Arrival Checklist (isoarrive.js): a new colony's offer card and the add toast's second action
@@ -911,7 +914,8 @@
       : store && BILL.pending ? "⏳ Purchase pending: Pro unlocks as soon as the store confirms the payment."
       : store ? (BILL.state.priceErr ? `⚠️ ${BILL.state.priceErr}` : "") : "Pro isn't on sale yet. Thanks for being an early grower!";
     const html = `${why && !PRO.active ? `<p class="pro-why" role="alert"><b>${esc(why)}</b></p>` : ""}<p>Free keeps <b>${PRO.limit} active colonies</b> with everything else but Claims And Holds. Pro is for bigger groves and sellers: unlimited colonies, Claims, Holds and Paid on your sales${cloudSetup() ? ", and Cloud Backup every night to Google Drive (restoring stays free)" : ""}.</p>
-      <div class="muted">You have ${n} active ${n === 1 ? "colony" : "colonies"}.</div>
+      <div class="muted">You have ${n} active ${n === 1 ? "colony" : "colonies"}. Springtail cultures and sample colonies don't count.</div>
+      ${archPickHtml(why)}
       ${plans.map(([k, a, b, c]) => store && !owned ? `<button class="btn plan" data-buy="${k}" ${busy || !b ? "disabled" : ""}><b>${a}</b><span>${esc(b || "Not Listed Yet")}${c ? ` · ${c}` : ""}</span></button>` : `<div class="plan"><b>${a}</b><span>${esc(b)}${c ? ` · ${c}` : ""}</span></div>`).join("")}
       <p class="muted" id="prostat">${esc(status)}</p>
       ${planLine ? `<p id="proplan">${esc(planLine)}</p>` : ""}
@@ -921,12 +925,38 @@
       ${store ? `<button class="btn" id="prestore" ${busy ? "disabled" : ""}>Restore Purchase</button>${BILL.sub ? `<button class="btn" id="pmanage">Manage Subscription</button>` : ""}` : ""}
       ${store ? `<p class="muted">Subscriptions renew until cancelled in your ${IOS ? "Apple Account settings" : "Google Play subscriptions"}. Payment is handled by ${IOS ? "Apple" : "Google"}.</p>` : ""}`;
     if (redraw === true) { if (sheetOpen()) $("sheetbody").innerHTML = html; } else sheet("⭐ Pro", html);
+    archPickBind();
     /*@test*/const b = $("pfree"); if (b) b.onclick = () => { pref("previewFree", PRO.active ? "1" : null); closeSheet(); render(); toast(PRO.active ? "⭐ Pro On (Test Build)" : `Free Version: ${PRO.limit} Active Colonies`); };/*@end-test*/
     document.querySelectorAll("#sheetbody [data-buy]").forEach((el) => { el.onclick = () => BILL.buy(el.dataset.buy).then(() => proSheet(true)); });
     const pb = $("pbback"); if (pb) pb.onclick = () => bringBackAll();
     const rs = $("prestore"); if (rs) rs.onclick = () => BILL.restore().then(() => proSheet(true));
     // (an iPhone: Apple's own Manage Subscription screen when the plugin has it, else Apple's subscriptions page)
     const mg = $("pmanage"); if (mg) mg.onclick = () => { const NP = P.NativePurchases; if (IOS && NP && NP.manageSubscriptions) { NP.manageSubscriptions().then(() => BILL.check && BILL.check("manage"), () => toast("⚠️ Couldn't Open Subscriptions: Open Settings, Tap Your Name, Then Subscriptions")); return; } const u = IOS ? IsoBilling.IOS_MANAGE : IsoBilling.MANAGE(CFG.appId); if (window.__openUrl) window.__openUrl(u); else window.open(u, "_blank"); };
+  }
+  // the Free limit's way out: the colonies that count, each with Archive (tap twice, right there), then the sheet closes so
+  // the form behind it can be saved again (Archive was at the bottom of a colony's Details tab; l-beginner took 3 tries)
+  let archArm = null;
+  function archPickHtml(why) {
+    if (PRO.active || !why || !card) return "";
+    const list = store.lists.tanks.filter((x) => PRO.counts(x)).map((x) => x.summary).sort((a, b) => a.localeCompare(b, "en", { numeric: true }));
+    if (!list.length) return "";
+    return `<h3 class="pro-archh">Make Room: Archive A Colony</h3><p class="muted small">An archived colony keeps its history, and you can unarchive it from Colonies any time.</p>
+      <div class="pro-arch">${list.map((nm) => `<div class="kv"><span>${esc(nm)}</span><button class="btn" data-parch="${esc(nm)}" aria-label="${esc(`Archive ${nm}`)}">Archive</button></div>`).join("")}</div>`;
+  }
+  function archPickBind() {
+    document.querySelectorAll("#sheetbody [data-parch]").forEach((el) => {
+      el.onclick = async () => {
+        const nm = el.dataset.parch;
+        if (!archArm || archArm.nm !== nm || Date.now() - archArm.at < 400) { if (!archArm || archArm.nm !== nm) { archArm = { nm, at: Date.now() }; document.querySelectorAll("#sheetbody [data-parch]").forEach((x) => { x.textContent = "Archive"; }); el.textContent = "Tap Again To Archive"; setTimeout(() => { if (archArm && archArm.nm === nm) { archArm = null; if (el.isConnected) el.textContent = "Archive"; } }, 5000); } return; }
+        archArm = null;
+        const b = card && card._model ? card._model().bins.find((x) => x.summary === nm && !x._d.archived) : null;
+        if (!b) { toast("⚠️ That Colony Is Gone"); return; }
+        el.disabled = true; el.textContent = "Archiving…";
+        card._state.confirmArch = nm; if (card._armAt) card._armAt.arch = null;
+        await card._archiveBin(b);
+        if (store.lists.tanks.some((x) => x.summary === nm && /"archived":true/.test(x.description || ""))) closeSheet(); else { el.disabled = false; el.textContent = "Archive"; }
+      };
+    });
   }
   function dataSheet() {
     const c = store.counts();

@@ -37,7 +37,7 @@ Leaflitter keeps your isopod and springtail colonies in one place: every bin, wh
 
 Colonies, Today, Log, Money
 • Colonies: a card for each bin, with its count, its care and anything that needs attention, as cards or a compact list
-• Today: everything due across your bins in one list, with Done on each line and Tend All for the lot
+• Today: everything due across your bins in one list, with Done on each line and Log All Due for the lot
 • Log: what you did and saw, newest first, with search
 • Misted and fed, protein, calcium, counts, mancae, problems and notes in a few taps, with Undo after every save
 
@@ -83,13 +83,13 @@ Your Data Stays Yours
 • Export spreadsheets (CSV) and save a full backup you can restore
 
 Free, With An Optional Leaflitter Pro
-• Leaflitter Free has every feature for up to 5 active colonies, except claims and holds on sales
+• Leaflitter Free has every feature for up to 5 active colonies (springtail cultures don't count), except claims and holds on sales
 • Leaflitter Pro removes the limit and adds claims, holds and paid on sales: $2.99 a month, or $19.99 a year with a 7-day free trial for new subscribers, or a one-time $44.99 lifetime unlock
 • Subscriptions renew until you cancel, anytime in Google Play. If Pro ends, nothing is deleted
 
 From One More Tank Studio, the makers of Siphon for fish keepers.
 ---
-(3225 of 4000)
+(3262 of 4000)
 
 ## What's New (1.0, Max 500)
 

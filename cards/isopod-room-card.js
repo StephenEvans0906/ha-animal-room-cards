@@ -91,7 +91,8 @@ const SPRING_CARE = {
 };
 // CSV: a cell that could start a spreadsheet formula gets a ' in front; Excel reads accents with the BOM
 const csvCell = (v) => { if (v == null) return ""; if (typeof v === "number") return String(v); let t = String(v); if (/^[=+\-@]/.test(t)) t = `'${t}`; return /[",\n\r]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; };
-const toCsv = (rows) => rows.map((r) => r.map(csvCell).join(",")).join("\r\n") + "\r\n";
+const cents = (v) => { const n = +v; return isFinite(n) ? Math.round(n * 100) / 100 : v; },
+  toCsv = (rows) => rows.map((r) => r.map(csvCell).join(",")).join("\r\n") + "\r\n";
 const BOM = "\uFEFF";
 const CUTE = ["🍄", "🌿", "🌙", "🔮", "🪨", "🕯️", "🪲", "🍂", "🌱", "🪵", "🌘", "🪴"];
 // the count as the Edit Bin box shows it (what was typed, when it was a range or text)
@@ -316,10 +317,11 @@ class IsopodRoomCard extends RoomCardBase {
   _moneySavedName(eid, old, d) { return d.what && isoCat(d.cat) ? titleName(d.what) : d.what; }
   // Money's drill-down offers Edit only on entries that can be edited
   // Money → Rename leaves out a bin's read-only starter price (it isn't a log entry; Edit Bin changes it)
-  _moneyRenameList(key) { return super._moneyRenameList(key).filter((x) => !(x.e.starter || (x.e.item && x.e.item._d && x.e.item._d.starter))); }
+  _moneyRenameList(key) { return super._moneyRenameList(key).filter((x) => !(x.e.starter || x.e.refund || (x.e.item && x.e.item._d && (x.e.item._d.starter || x.e.item._d.refund)))); }
   _moneyEntryHtml(x, eid, entityLabel, sales) {
     const html = super._moneyEntryHtml(x, eid, entityLabel, sales);
     if (x && x.e && x.e.starter) return html.replace(/<div class="mentrybtns">[\s\S]*?<\/div>/, `<div class="muted small">From ${esc(x.e.entity)}'s What I Paid (Edit Bin)</div>`);
+    if (x && x.e && x.e.refund) return html.replace(/<div class="mentrybtns">[\s\S]*?<\/div>/, `<div class="muted small">From the DOA report on the ${esc(x.e.saleDate ? `${prettyShort(x.e.saleDate)} ` : "")}sale. Change it on that sale's page in the Sales Log.</div>`);
     return x && x.e && x.e.item && !this._canEditLog(x.e.item) ? html.replace(/<button class="primary alt" id="mentryedit"[^>]*>✏️ Edit<\/button>/, "") : html;
   }
   _summaryFor(d0) {
@@ -1247,12 +1249,21 @@ class IsopodRoomCard extends RoomCardBase {
     const row = (e, sale) => ({
       item: e.item, date: e.date, sortKey: e.sortKey, price: e.price, qty: e.qty, entity: e.species || "General", noTank: !e.species,
       cat: e.cat || (sale || e.species ? "Isopods" : "Other"), what: e.what || "", seller: e.seller || "", platform: e.platform || "",
-      ...(sale ? { buyer: e.buyer, isTrade: e.event === "Traded", fee: (+e.fee || 0) + (e.item && e.item._d && e.item._d.doa && priceOf(e.item._d.doa.refund) > 0 ? priceOf(e.item._d.doa.refund) : 0) } : {}),
+      ...(sale && !e.species && isoCat(e.cat) ? { needsWhere: "Bin" } : {}),
+      ...(sale ? { buyer: e.buyer, isTrade: e.event === "Traded", fee: +e.fee || 0 } : {}),
     });
     // a trade has no price; a sale or purchase saved without one is listed under Need A Look, not in the totals
     const moneySales = moneyEvs.filter((e) => (e.event === "Sold" && !e.noPrice) || e.event === "Traded").map((e) => row(e, true));
     const moneySpends = moneyEvs.filter((e) => e.event === "Bought" && !e.noPrice).map((e) => row(e, false));
     const moneyUnpriced = moneyEvs.filter((e) => e.noPrice && e.event !== "Traded" && e.kind === "event").map((e) => ({ ...row(e, e.event === "Sold"), sale: e.event === "Sold", noPrice: true }));
+    // a DOA refund (the sale page's Buyer Reports DOA) is its own row on the day it was reported: Spent, category Refunds,
+    // never folded into the sale's fees (Seller sim D28: it landed in the sale's month, called a fee)
+    moneyEvs.filter((e) => e.kind === "event" && (e.event === "Sold" || e.event === "Traded")).forEach((e) => {
+      const doa = e.item && e.item._d && e.item._d.doa, rf = doa && typeof doa === "object" ? priceOf(doa.refund) : 0; if (!(rf > 0)) return;
+      const date = careIso(doa.date) || e.date || "", nm = e.what || e.species || "Sale";
+      moneySpends.push({ item: { uid: `refund:${e.item.uid}`, summary: `${prettyShort(date) || "Undated"} · ${e.species || "General"} · Refund`, description: "", _d: { refund: true } }, refund: true, saleUid: e.item.uid, saleDate: e.date || "",
+        date, sortKey: date ? dnum(date) + 1 : (e.sortKey || 0) + 1, price: Math.round(rf * 100) / 100, qty: 0, entity: e.species || "General", noTank: !e.species, cat: "Refunds", what: `Refund: ${nm}`, seller: "", buyer: e.buyer || "", platform: e.platform || "" });
+    });
     // a bin's starter price (Add Species, Edit Bin) with no purchase logged for it counts as a purchase on its Added day
     bins.forEach((bn) => {
       const d = bn._d, pr = priceOf(d.starterPrice);
@@ -1291,7 +1302,7 @@ class IsopodRoomCard extends RoomCardBase {
 
   // the names used before in Money, this bin's first (the What box's suggestions)
   _isoNames(bin) {
-    const m = this._model(), all = [...m.money.sales, ...m.money.spends].filter((e) => e.what && !e.starter).sort((x, y) => (y.sortKey || 0) - (x.sortKey || 0));
+    const m = this._model(), all = [...m.money.sales, ...m.money.spends].filter((e) => e.what && !e.starter && !e.refund).sort((x, y) => (y.sortKey || 0) - (x.sortKey || 0));
     const pick = bin ? all.filter((e) => e.entity === bin).concat(all.filter((e) => e.entity !== bin)) : all;
     const seen = new Set(), out = [];
     pick.forEach((e) => { const n = String(e.what).trim().replace(/\s+/g, " "), k = MONEY_FOLD(n); if (n && !seen.has(k)) { seen.add(k); out.push(n); } });
@@ -1441,6 +1452,30 @@ class IsopodRoomCard extends RoomCardBase {
     if (!(size > 0) && !(price > 0)) return null;
     return { qty: size > 0 ? size : "", price: price > 0 ? price : "", say: `From The Available List: ${[size > 0 ? `${size.toLocaleString("en-US")} ct` : "", price > 0 ? fmtMoney(price) : ""].filter(Boolean).join(" · ")}` };
   }
+  // the live bins a sale's What names: every word of a bin's species name is in What ("calico vulgare" → Calico); the
+  // longest names win, so "Dairy Cow" beats "Cow". Mixed and archived bins are never picked
+  _binsFromWhat(what) {
+    const words = (t) => String(t || "").toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, " ").split(/\s+/).filter((w) => w && !/^\d+(ct)?$/.test(w));
+    const ws = new Set(words(what)); if (!ws.size) return [];
+    const hits = this._model().bins.filter((b) => !b._d.archived && !isMixed(b._d)).map((b) => ({ b, w: words(speciesPart(b.summary)) })).filter((x) => x.w.length && x.w.every((w) => ws.has(w)));
+    const most = Math.max(0, ...hits.map((x) => x.w.length));
+    return hits.filter((x) => x.w.length === most).map((x) => x.b);
+  }
+  // a sale of animals with no bin: true to save it as General (asked once already), false after asking
+  _noBinAsk(what, qty, price) {
+    const key = `${what}|${qty}|${price}`;
+    if (this._noBinOk === key) { this._noBinOk = null; return true; }
+    const live = this._model().bins.filter((b) => !b._d.archived); if (!live.length) return true;
+    this._noBinOk = key;
+    const sf = this.shadowRoot.getElementById("sfor"), hit = this._binsFromWhat(what);
+    if (hit.length === 1 && sf && [...sf.options].some((o) => o.value === hit[0].summary)) {
+      sf.value = hit[0].summary; sf.dispatchEvent(new Event("change")); this._noBinOk = null;
+      this._refuse(`Bin Picked From What: Tap Save again to sell these from ${hit[0].summary}.`); return false;
+    }
+    try { sf && sf.focus(); } catch (e) { /* no focus here */ }
+    this._refuse(hit.length > 1 ? `Which Bin? What matches ${hit.slice(0, 3).map((b) => b.summary).join(", ")}${hit.length > 3 ? "…" : ""}. Pick one so its count goes down, or tap Save again to keep it as General.` : "Which Bin? Pick the bin they came from so its count goes down, or tap Save again to keep it as General.");
+    return false;
+  }
   _saleCfg(live) {
     if (this._state.modal !== "sale") { this._state.saleShip = null; this._state.salePre = null; }
     return {
@@ -1458,6 +1493,9 @@ class IsopodRoomCard extends RoomCardBase {
       platforms: () => this._isoPlatforms(),
       onSubmit: async ({ isTrade, what, qty, price, buyer, cat, forVal, note, date, platform, fee }) => {
         if (qty === 0) { this._refuse("How Many Must Be At Least 1"); return false; }
+        // (Seller sim D20: a sale of animals with no bin picked never lowered a count. What names a bin: it is picked and
+        // the keeper taps Save again; else they are asked which bin, and a second Save keeps General)
+        if (!forVal && isoCat(cat) && !this._noBinAsk(what, qty, price)) return false;
         const d = { event: isTrade ? "Traded" : "Sold", species: forVal || "", cat };
         if (what) d.what = what;
         if (qty != null) d.quantity = qty;
@@ -1491,6 +1529,7 @@ class IsopodRoomCard extends RoomCardBase {
       <label>Rack Or Shelf<input id="ed_rack" maxlength="40" value="${esc(d.rack ?? "")}" placeholder="Optional: Rack A, Shelf 2"></label>
       <div class="row2"><label>Starter Size<input id="ed_starterSize" inputmode="numeric" value="${esc(d.starterSize ?? "")}" placeholder="Optional"></label><label>What I Paid $<input id="ed_starterPrice" inputmode="decimal" value="${esc(d.starterPrice ?? "")}" placeholder="Optional"></label></div>
       <label>Notes<textarea id="ed_notes" rows="4">${esc(d.notes ?? "")}</textarea></label>
+      ${isMixed(d) ? "" : `<label class="chk" style="min-height:48px"><input type="checkbox" id="ed_salestock" ${d.saleStock === true ? "checked" : ""}>Sale Stock (Keep No Breeding Group)</label><div class="muted small">Every animal in this bin is for sale: the Available List keeps none of them back. The line's other bins keep its breeding group.</div>`}
       <div class="row2"><label class="chk"><input type="checkbox" id="ed_q" ${quarOf(d) ? "checked" : ""}>In Quarantine</label><label>Quarantine Days<input id="ed_qdays" inputmode="numeric" value="${esc(d.quarantine && d.quarantine.days ? d.quarantine.days : "")}" placeholder="28"></label></div>${quarBad(d) ? `<div class="muted small">Quarantine was saved since ${esc(quarBad(d).slice(0, 24))}, which isn't a real date, so it is off. Tick In Quarantine to start it today.</div>` : ""}
       <label class="chk" style="min-height:48px"><input type="checkbox" id="ed_mixed" ${(this._state.edMixed != null ? this._state.edMixed : isMixed(d)) ? "checked" : ""}>Mixed Bin (Cleanup Crew)</label><div class="muted small">${esc(MIXED_HINT)}</div>
       ${(this._state.edMixed != null ? this._state.edMixed : isMixed(d)) ? "" : `<details class="lineedit" ${LINE_KEYS.some((k) => d[k] != null && String(d[k]).trim() !== "") || d.parent ? "open" : ""} style="margin:10px 0 4px"><summary style="min-height:48px;display:flex;align-items:center;cursor:pointer;font-weight:600">🧬 Line (Optional) · One Line Per Bin</summary>
@@ -1522,6 +1561,8 @@ class IsopodRoomCard extends RoomCardBase {
     const cur = parse((this._items(I_BINS).find((x) => x.uid === b.uid) || {}).description);
     // Mixed Bin (Cleanup Crew): on any time (its Line and Generation go); off only while one kind came in
     const mixEl = r.getElementById("ed_mixed"), mixOn = mixEl ? mixEl.checked : isMixed(base), mixCh = mixOn !== isMixed(base);
+    // Sale Stock (the Available List keeps none of this bin back; isosell.js readyFor)
+    const ssEl = r.getElementById("ed_salestock"), ssOn = ssEl ? ssEl.checked && !mixOn : base.saleStock === true && !mixOn, ssCh = ssOn !== (base.saleStock === true);
     const keys = ["count", "added", "rack", "notes", "starterSize", "starterPrice", ...(mixOn ? [] : LINE_KEYS)];
     const shown = (d, k) => (k === "count" ? countBox(d) : d[k] ?? "");
     const fields = Object.fromEntries(keys.map((k) => [k, r.getElementById(`ed_${k}`) ? box(`ed_${k}`, shown(base, k)) : String(base[k] ?? "")]));
@@ -1563,7 +1604,7 @@ class IsopodRoomCard extends RoomCardBase {
     const gt = this._ig() ? this._ig().editRead(this, base) : { changed: false };
     if (gt.err) { this._refuse(gt.err); return; }
     const ch = this._diff(Object.fromEntries(keys.map((k) => [k, shown(base, k)])), fields);
-    if (!Object.keys(ch).length && !renamed && !evCh && !qCh && !mxCh && !mixCh && !gt.changed) { this._toast("No Changes"); s.editing = null; s.edBase = null; this._render(); return; }
+    if (!Object.keys(ch).length && !renamed && !evCh && !qCh && !mxCh && !mixCh && !ssCh && !gt.changed) { this._toast("No Changes"); s.editing = null; s.edBase = null; this._render(); return; }
     const moved = Object.keys(ch).filter((k) => String(shown(cur, k)) !== String(shown(base, k)));
     if (moved.length) { this._toast(`⚠️ This Bin Changed While You Were Editing (${moved.map((k) => ({ count: "Count", added: "Added", rack: "Rack Or Shelf", notes: "Notes", starterSize: "Starter Size", starterPrice: "What I Paid", line: "Line", lineFrom: "From", gen: "Generation", selFor: "Selected For" }[k])).join(", ")}). Close And Reopen Edit.`); return; }
     for (const [k, kind, label] of [["starterSize", "count", "Starter Size"], ["starterPrice", "money", "What I Paid"]]) {
@@ -1596,6 +1637,7 @@ class IsopodRoomCard extends RoomCardBase {
     if (mxCh) { if (mxEl.checked) next.maintExact = true; else delete next.maintExact; }
     if (mixCh) { if (mixOn) { next.mixed = true; delete next.line; delete next.gen; } else delete next.mixed; }
     if (gt.changed) { if (gt.tgt) next.tgt = gt.tgt; else delete next.tgt; }
+    if (ssCh) { if (ssOn) next.saleStock = true; else delete next.saleStock; }
     for (const [k, v] of Object.entries(ch)) {
       if (v === "") { delete next[k]; if (k === "count") { delete next.countNote; delete next.countBase; } }
       else next[k] = v;
@@ -1603,7 +1645,7 @@ class IsopodRoomCard extends RoomCardBase {
     s.busy = "bin";
     let msg = "";
     try {
-      if (Object.keys(ch).length || renamed || evCh || qCh || mxCh || mixCh || gt.changed) await this._hass.callService("todo", "update_item", { entity_id: I_BINS, item: b.uid, description: JSON.stringify(this._stamp(I_BINS, next)), ...(renamed ? { rename: newName } : {}) });
+      if (Object.keys(ch).length || renamed || evCh || qCh || mxCh || mixCh || ssCh || gt.changed) await this._hass.callService("todo", "update_item", { entity_id: I_BINS, item: b.uid, description: JSON.stringify(this._stamp(I_BINS, next)), ...(renamed ? { rename: newName } : {}) });
       if (renamed) { msg += await this._renameLog(b.summary, newName); s.open = newName; }
       if (logCount != null) {
         const was = countText(cur);
@@ -1611,7 +1653,7 @@ class IsopodRoomCard extends RoomCardBase {
         msg += res.ok ? ` · Count Logged${this._countNote(newName, "Count Update", logCount)}` : ` · ⚠️ Count Not Saved: ${res.error || "unknown error"}`;
         if (!res.ok && !Object.keys(ch).length && !renamed) { this._toast(`⚠️ Count Not Saved: ${res.error || "unknown error"}`); return; }
       }
-      this._toast(`✅ Saved: ${newName}${mixCh ? (mixOn ? " · Mixed Bin On" : " · Mixed Bin Off") : ""}${msg}`);
+      this._toast(`✅ Saved: ${newName}${mixCh ? (mixOn ? " · Mixed Bin On" : " · Mixed Bin Off") : ""}${ssCh ? (ssOn ? " · Sale Stock On" : " · Sale Stock Off") : ""}${msg}`);
       s.editing = null; s.edBase = null; s.edMixed = null;
     } catch (e) {
       this._toast(`⚠️ Not Saved: ${e.message || e}`);
@@ -1716,10 +1758,11 @@ class IsopodRoomCard extends RoomCardBase {
     if (kind === "log") return { name: `isopods-log-${day}.csv`, csv: true, text: toCsv([["Date", "Bin", "Event", "How Many", "Price", "What", "Category", "Buyer", "From", "Platform", "Fees", "Note", "Line"],
       ...m.parsed.filter((p) => p.kind !== "week").sort((x, y) => (x.sortKey || 0) - (y.sortKey || 0)).map((p) => { const d = p.item._d || {}; return p.kind === "event" ? [p.date, p.species || "General", p.event, d.qty ?? "", d.price ?? "", d.what || "", d.cat || "", d.buyer || "", d.seller || "", d.platform || "", d.fee ?? "", d.note || "", p.item.summary || ""] : [p.date || "", p.species || "", p.event || "", p.qty || "", p.price || "", "", "", p.buyer || "", "", "", "", p.note || "", p.item.summary || ""]; })]) };
     if (kind === "money") {
-      const rows = [...m.money.sales.map((e) => ({ e, k: e.isTrade ? "Trade" : "Sale" })), ...m.money.spends.map((e) => ({ e, k: "Purchase" })), ...m.money.unpriced.map((e) => ({ e, k: e.sale ? "Sale" : "Purchase" }))].sort((x, y) => (x.e.sortKey || 0) - (y.e.sortKey || 0));
+      const rows = [...m.money.sales.map((e) => ({ e, k: e.isTrade ? "Trade" : "Sale" })), ...m.money.spends.map((e) => ({ e, k: e.refund ? "Refund" : "Purchase" })), ...m.money.unpriced.map((e) => ({ e, k: e.sale ? "Sale" : "Purchase" }))].sort((x, y) => (x.e.sortKey || 0) - (y.e.sortKey || 0));
       const st = (e) => ({ open: "On Order", arrived: "Arrived", cancelled: "Cancelled" }[((e.item && e.item._d) || {}).order] || "");
       return { name: `isopods-money-${day}.csv`, csv: true, text: toCsv([["Date", "Kind", "Bin", "What", "How Many", "Amount", "Fees", "Category", "Buyer / From", "Platform", "Status", "Note"],
-        ...rows.map(({ e, k }) => [e.date || "", k, e.noTank ? "General" : e.entity, e.what || "", e.qty || "", e.noPrice ? "" : e.price, e.fee || "", e.cat || "", k === "Purchase" ? e.seller || "" : e.buyer || "", e.platform || "", st(e), ((e.item && e.item._d) || {}).note || ""])]) };
+        // (money to the cent: 14.62, never 14.620000000000001; a refund is its own dated row, Kind Refund)
+        ...rows.map(({ e, k }) => [e.date || "", k, e.noTank ? "General" : e.entity, e.what || "", e.qty || "", e.noPrice ? "" : cents(e.price), e.fee ? cents(e.fee) : "", e.cat || "", k === "Purchase" ? e.seller || "" : e.buyer || "", e.platform || "", st(e), ((e.item && e.item._d) || {}).note || ""])]) };
     }
     const list = (eid) => this._items(eid).map((x) => ({ summary: x.summary, status: x.status, data: parse(x.description) }));
     return { name: `isopods-backup-${day}.json`, csv: false, text: JSON.stringify({ format: "isopod-backup", v: 1, made: new Date().toISOString(), lists: { bins: list(I_BINS), log: list(I_LOG), supplies: list(I_SUP), deleted: list(I_DEL), notes: list(I_NOTES) } }, null, 1) };
