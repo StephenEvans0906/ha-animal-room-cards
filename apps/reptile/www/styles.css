@@ -448,3 +448,9 @@ ul.tips { margin: 0; padding-left: 18px; } ul.tips li { margin: 4px 0; }
 .gkey.day { border-top: 2.5px solid var(--accent); }
 .gkey.night { border-top: 2.5px dashed var(--blue, #6f9bd1); }
 .gkey.band { height: 8px; background: var(--ok, #4a9a5b); opacity: 0.3; }
+/* Done For All: Weigh (corktrust #19) and Fed While You Were Away? (#14) */
+.bwrow { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--line); }
+.bwrow > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.bwrow input { width: 6.5em; flex: none; }
+.cudays { display: flex; flex-wrap: wrap; gap: 0 14px; margin-top: 6px; }
+.cucard .acts { margin-top: 8px; }

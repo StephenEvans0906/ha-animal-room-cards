@@ -549,11 +549,11 @@
       const fresh = (r) => r && realDate(r.date) && daysBetween(r.date, today) <= 1;
       if (fresh(lastRh)) {
         const tod = lastRh.night ? "Night" : "Day", rr = rangeOf(a.tgt, "rh" + tod), v = lastRh.rh, k = outOf(v, rr, OUT_SLACK.rh);
-        if (k) alerts.push({ k: "rh", dir: k, tip: OUT_TIP["rh" + k], date: lastRh.date, text: `Humidity ${k === "low" ? "Low" : "High"}: ${fmtG(v)}% ${ago(lastRh.date, today)} (${tod} Target ${rr[0]}–${rr[1]}%)` });
+        if (k) alerts.push({ k: "rh", dir: k, tip: OUT_TIP["rh" + k], date: lastRh.date, text: `Humidity ${k === "low" ? "Low" : "High"}: ${fmtG(v)}% (${tod} Target ${rr[0]}–${rr[1]}%)` });
       }
       if (fresh(lastT)) {
         const tod = lastT.night ? "Night" : "Day", tr = rangeOf(a.tgt, "t" + tod), v = lastT.tempF, k = outOf(v, tr, OUT_SLACK.t);
-        if (k) alerts.push({ k: "temp", dir: k, tip: OUT_TIP["t" + k], date: lastT.date, text: `${k === "low" ? "Too Cool" : "Too Warm"}: ${fmtG(v)}°F ${ago(lastT.date, today)} (${tod} Target ${tr[0]}–${tr[1]}°F)` });
+        if (k) alerts.push({ k: "temp", dir: k, tip: OUT_TIP["t" + k], date: lastT.date, text: `${k === "low" ? "Too Cool" : "Too Warm"}: ${fmtG(v)}°F (${tod} Target ${tr[0]}–${tr[1]}°F)` });
       }
       // a medication course: the newest Medication entry with a number of days, from its date; a dose a day
       let course = null;
