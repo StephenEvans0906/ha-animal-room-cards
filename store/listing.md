@@ -36,7 +36,7 @@ For Every Tank
 Livestock That Stays Right
 • Counts that follow what you log: added, born, sold, lost, recounted
 • Shrimp colony estimates, molts, berried females and breeding notes
-• Species & Plant Guide: 1029 fish, shrimp, snails, corals and more, with care cards, Good and Bad Tankmates, Compare, and Use These Settings for tank water targets
+• Species & Plant Guide: 3303 fish, shrimp, snails, corals and more, with care cards, Good and Bad Tankmates, Compare, and Use These Settings for tank water targets
 • Will It Fit? Check a fish against your tank's size, water and tankmates before you buy
 • Undo or delete entries: the counts follow
 
@@ -46,7 +46,7 @@ On Your Home Screen
 
 Photos, Plants And Care
 • Photos for a tank, a livestock row or a plant
-• A Plant Guide to 303 aquarium plants: light, CO2, growth and height, Compare and Plant Tips for your tank
+• A Plant Guide to 913 aquarium plants: light, CO2, growth and height, Compare and Plant Tips for your tank
 • A plant list and tank map, quarantine countdowns and treatment courses
 • Supplies with low-stock flags, and Search across tanks, livestock, plants and notes
 • Share Tank: a picture of your tank with its stock, plants and gear, ready to post
