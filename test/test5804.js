@@ -22,7 +22,7 @@ const { app, check, done, tick } = require("./leaftend-rig.js");
   check(/Zebra Looks Fine/.test(a.toast()) && s.open === "Zebra" && !a.$("#isosheetov"), "logged; the page stays");
   // the pills
   const pills = a.$$("#ov .k-pills > button:not([hidden])").map((x) => x.textContent.trim());
-  check(pills.join("|") === "Misted + Fed|Protein|Calcium|Top-Up|Looks Fine|Sale", `six quick buttons (${pills.join("|")})`);
+  check(pills.join("|") === "Misted + Fed|Protein (e.g. Fish Flakes)|Calcium (e.g. Cuttlebone)|Top Up Leaf Litter|Looks Fine|Sale", `six quick buttons (${pills.join("|")})`);
   const mm = a.$('[data-qmenu="mist"]');
   check(mm.getAttribute("aria-haspopup") === "menu", "Misted + Fed opens a menu");
   await a.click(mm, 50);
