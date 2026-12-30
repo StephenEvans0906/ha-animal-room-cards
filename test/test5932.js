@@ -44,7 +44,9 @@ const { rig, tank, J } = require("./r6s-rig.js");
     const order = async () => { await k.click('[data-act="tab"][data-t="animals"]'); await k.click(`[data-act="animal"][data-id="${a.id}"]`); return k.$$(".qgrid > *").map((b) => b.textContent.replace(/\s+/g, " ").trim()); };
     const before = await order();
     // a few notes and a care entry logged: the old order moved the most-logged job forward
-    for (let i = 0; i < 4; i++) { await k.click('.qgrid [data-act="log"][data-kind="note"]') ; k.fill("f_note", `note ${i}`); await k.click('[data-act="save"]'); }
+    // (through More: with no photo yet, Add A Photo holds the last tile and Note is under More; test1322)
+    for (let i = 0; i < 4; i++) { await k.click('.qgrid [data-act="log"][data-kind="more"]'); await k.click('#sheethost [data-act="pickk"][data-v="note"]'); k.fill("f_note", `note ${i}`); await k.click('[data-act="save"]'); }
+    assert.strictEqual(k.R.model.byId[a.id].logs.filter((l) => l.d.type === "note").length, 4, "four notes logged");
     const after = await order();
     assert.ok(before.length >= 3, JSON.stringify(before));
     assert.deepStrictEqual(after, before, `Corkbark: the animal page's tiles keep their places (${JSON.stringify(before)} → ${JSON.stringify(after)})`);

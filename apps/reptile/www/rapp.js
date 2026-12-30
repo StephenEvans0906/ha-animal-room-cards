@@ -1133,7 +1133,8 @@
     // (a fixed order, as Siphon's since s104: tiles that moved as jobs came due or counts changed couldn't be found by place
     // by a keeper with low vision; test5932)
     jobs.sort((x, y) => x.at - y.at);
-    const shown = jobs.length > 5 ? jobs.slice(0, 5) : jobs;
+    // no photo yet: Add A Photo keeps the last place before More (in the fixed order it would be 6th and cut off; test1322)
+    const shown = jobs.length > 5 ? jobs.filter((j) => j.k !== "photo").slice(0, jobs.some((j) => j.k === "photo") ? 4 : 5).concat(jobs.filter((j) => j.k === "photo")) : jobs;
     return `<div class="qgrid k-pills k-q6" role="group" aria-label="Log Something">${shown.map((j) => j.html).join("")}${pill(q("more", "➕", "More"))}</div>${shown.map((j) => j.menu || "").join("")}`;
   }
   function animalPage() {
