@@ -32,7 +32,12 @@
 // (1800x3200), plus apps/isopod/store/screenshots-v2/compare-tablet.png: the Play build at an upright tablet's 800 x 1280 dp
 // (its tablet layout: the wider colony grid, sheets and forms as centred dialogs), a drawn tablet with the whole screen,
 // and the feature cropped from a screen beside or over it. scripts/store-shots-tablet.js has the sizes and the tablet; each
-// image's tablet draw function is tdraw beside its phone one. No iPad set: Leaflitter is iPhone-only.
+// image's tablet draw function is tdraw beside its phone one.
+// iPad (App Store 13") set: node scripts/isopod-store-shots-v2.js --ipad [numbers]  writes the same eight images in
+// store/ios-leaflitter/screenshots-v2/ipad-13 (2064x2752), plus compare-ipad.png beside it: the App Store build at a 13" iPad's
+// 1032 x 1376 pt with an iPad's user agent (so the app says "iPad"), a drawn iPad with the whole screen and the feature cropped
+// from it. scripts/store-shots-ipad.js has the size, the iPad and the rendering; each image's iPad draw function is idraw.
+// They are for when Leaflitter ships on iPad (store/ipad.json, docs/launch/ipad.md); until then Leaflitter is iPhone-only.
 // Needs Playwright with Chromium.
 "use strict";
 const { chromium } = require("playwright");
@@ -40,6 +45,7 @@ const fs = require("fs"), path = require("path"), os = require("os"), http = req
 const { execFileSync } = require("child_process");
 const L = require("../apps/isopod/store/make-store.js");
 const T = require("./store-shots-tablet.js");
+const I = require("./store-shots-ipad.js");
 
 const ROOT = path.join(__dirname, "..");
 const SRC = path.join(ROOT, "apps", "isopod", "src");
@@ -67,6 +73,8 @@ const TARGETS = {
 };
 // (--tablet: Play's two tablet sizes, the 800 x 1280 tablet page at 2x, both drawn from one capture of each screen)
 const TABLETS = T.SIZES.map((z) => ({ key: z.dir, out: path.join(OUT_PLAY, z.dir), W: z.w, H: z.h, store: "play", view: T.VIEW, dpr: T.DPR, ios: false, tablet: true }));
+// (--ipad: the App Store's 13" iPad size, the 1032 x 1376 iPad page at 2x; tablet: true, so each capture keeps the whole screen)
+const IPADS = [{ key: I.SIZE.dir, out: path.join(OUT_IOS, I.SIZE.dir), W: I.SIZE.w, H: I.SIZE.h, store: "ios", view: I.VIEW, dpr: I.DPR, ios: true, tablet: true, ipad: true }];
 const INSETS = { top: 62, bottom: 34 };
 
 // ---------- the store build's web files, in a temporary folder (as scripts/roomapp-ios-shots.js builds them) ----------
@@ -121,8 +129,9 @@ async function seedThree(q) {
 // ---------- the app ----------
 const CARD = "isopod-room-card";
 async function openApp(browser, url, t, { owned = true, three = false } = {}) {
-  const ctx = await browser.newContext({ viewport: t.view, deviceScaleFactor: t.dpr || 3, colorScheme: "dark", locale: "en-US", timezoneId: "America/Phoenix" });
-  await ctx.addInitScript(stub, { ios: t.ios, owned, insets: t.ios ? INSETS : null });
+  // (iPad: an iPad's WebView user agent and touch screen, so the shared kit names the iPad, and the iPad's safe areas)
+  const ctx = await browser.newContext({ viewport: t.view, deviceScaleFactor: t.dpr || 3, colorScheme: "dark", locale: "en-US", timezoneId: "America/Phoenix", ...(t.ipad ? { userAgent: I.UA, hasTouch: true } : {}) });
+  await ctx.addInitScript(stub, { ios: t.ios, owned, insets: t.ipad ? I.INSETS : t.ios ? INSETS : null });
   const page = await ctx.newPage(), errs = [];
   page.on("pageerror", (e) => errs.push(e.message));
   await page.clock.setFixedTime(new Date(NOW));
@@ -386,14 +395,14 @@ const page = (w, h, k, body) => `<!doctype html><html><head><meta charset="utf-8
 // ---------- the images ----------
 // each draw(c, f) gets the captures and the frame {H, ios} (H: the height at 1080 wide; 1920 for Play, ~2346 for an iPhone)
 const IMAGES = [
-  { n: [1, 2], files: ["1-colonies.png", "2-care-days.png"], caps: ["colonies", "today"], wide: true, draw: drawPanorama, tdraw: tPanorama,
+  { n: [1, 2], files: ["1-colonies.png", "2-care-days.png"], caps: ["colonies", "today"], wide: true, draw: drawPanorama, tdraw: tPanorama, idraw: iPanorama,
     say: ["Every Colony, Every Count", "Care On Your Days"] },
-  { n: [3], files: ["3-lines-pure.png"], caps: ["lines"], draw: drawLines, tdraw: tLines, say: ["Keep Lines Pure: Lines And Morphs, Never Mixed"] },
-  { n: [4], files: ["4-splits.png"], caps: ["counts"], draw: drawCounts, tdraw: tCounts, say: ["Split A Colony. Watch It Grow."] },
-  { n: [5], files: ["5-selling.png"], caps: ["sell"], draw: drawSell, tdraw: tSell, say: ["Sell Starters Like A Breeder"] },
-  { n: [6], files: ["6-guide.png"], caps: ["guide"], draw: drawGuide, tdraw: tGuide, say: ["Care For {N} Species And Morphs"] },
-  { n: [7], files: ["7-money.png"], caps: ["money"], draw: drawMoney, tdraw: tMoney, say: ["Do Your Isopods Pay For Themselves?"] },
-  { n: [8], files: ["8-free.png"], caps: ["free"], free: true, draw: drawFree, tdraw: tFree, say: [`Free For ${CFG.freeColonies} Colonies. No Ads.`] },
+  { n: [3], files: ["3-lines-pure.png"], caps: ["lines"], draw: drawLines, tdraw: tLines, idraw: iLines, say: ["Keep Lines Pure: Lines And Morphs, Never Mixed"] },
+  { n: [4], files: ["4-splits.png"], caps: ["counts"], draw: drawCounts, tdraw: tCounts, idraw: iCounts, say: ["Split A Colony. Watch It Grow."] },
+  { n: [5], files: ["5-selling.png"], caps: ["sell"], draw: drawSell, tdraw: tSell, idraw: iSell, say: ["Sell Starters Like A Breeder"] },
+  { n: [6], files: ["6-guide.png"], caps: ["guide"], draw: drawGuide, tdraw: tGuide, idraw: iGuide, say: ["Care For {N} Species And Morphs"] },
+  { n: [7], files: ["7-money.png"], caps: ["money"], draw: drawMoney, tdraw: tMoney, idraw: iMoney, say: ["Do Your Isopods Pay For Themselves?"] },
+  { n: [8], files: ["8-free.png"], caps: ["free"], free: true, draw: drawFree, tdraw: tFree, idraw: iFree, say: [`Free For ${CFG.freeColonies} Colonies. No Ads.`] },
 ];
 
 // the headline block: a kicker, the headline (its last words in the accent) and a line under it, in the flow so nothing overlaps
@@ -578,6 +587,76 @@ function tFree(c, f) {
     ${tab(c.free, tw, { x: 30, y: ty })}`;
 }
 
+// ---------- the iPad images (--ipad) ----------
+// The same headlines and backdrops as the tablet images on the 13" iPad's 1080x1440 grid (f.H is 1440): a drawn iPad showing
+// the whole iPad screen (its own words: "iPad", not "phone"), and the feature cropped from a screen as cards (wide ones centred
+// over the iPad's lower part, narrow ones on its other side). Text never on an isopod, and no screen part covers one.
+// o: { bg, head (html), full, iw, side ("right" | "left" | "center"), cards: [{p, w, r, style}] stacked from the bottom up, extra }
+function ilay(f, o) {
+  const { H } = f, iw = o.iw || 720, side = o.side || "center", ih = I.ipadH(o.full, iw), iy = Math.max(o.iy || 0, H - ih - 40);
+  const ix = side === "right" ? W - iw - 40 : side === "left" ? 40 : Math.round((W - iw) / 2);
+  let y = H - 60, cards = "";
+  for (const c of [...(o.cards || [])].reverse()) { const ch = cardH(c.p, c.w); y -= ch;
+    const cx = c.x != null ? c.x : c.w >= 900 ? Math.round((W - c.w) / 2) : side === "right" ? 40 : W - c.w - 40;
+    cards = card(c.p, c.w, { x: cx, y: c.y != null ? c.y : y, r: c.r || 30, style: c.style || "" }) + cards; y -= 30; }
+  return `${o.bg}${o.head}${I.ipad(o.full, iw, { x: ix, y: iy })}${cards}${o.extra || ""}`;
+}
+// 1 + 2: the leaf litter across both frames: frame 1 an iPad on the Colonies tiles, frame 2 the Maintenance Days chips and an
+// iPad on Today (Coming Up lands on them)
+function iPanorama(c, f) {
+  const { H } = f, WW = 2 * W, iw = 760, cw = 900;
+  return `${drawLitter(WW, H, { seed: 11, dim: 0.62 })}${shade(WW, H, [[0.9, 0], [0.55, 30], [0.3, 70], [0.6, 100]])}
+    ${head({ x: 66, top: 70, kick: "Leaflitter · Isopod Keeper", hl: "Every Colony, <em>Every Count</em>", size: 112 })}
+    ${I.ipad(c.colonies, iw, { x: (W - iw) / 2, y: H - I.ipadH(c.colonies, iw) - 40 })}
+    ${head({ x: W + 66, top: 122, hl: "Care On <em>Your Days</em>", size: 112, sub: "Pick Wed And Sat: Due Dates Move To Them", subSize: 34 })}
+    ${I.ipad(c.today.full, iw, { x: W + (W - iw) / 2, y: H - I.ipadH(c.today.full, iw) - 40 })}
+    ${card(c.chips, cw, { x: W + (W - cw) / 2, y: 560, r: 36, style: `border-color:${rgba(K.accent, 0.5)}` })}`;
+}
+function iLines(c, f) {
+  return ilay(f, { bg: `${drawLitter(W, f.H, { seed: 23, dim: 0.72 })}<div class="abs" style="left:0;top:0;width:${W}px;height:${f.H}px;background:radial-gradient(70% 30% at 85% 10%,${rgba(K.accent, 0.12)},transparent 100%)"></div>`,
+    head: head({ top: 70, kick: "Keep Lines Pure", hl: "Lines And Morphs, <em>Never Mixed</em>", size: 104, sub: "A Split Into Another Line's Bin Is Stopped Before It Happens", subSize: 32 }),
+    full: c.lines.full, iw: 700, cards: [{ p: c.lines, w: Math.min(1000, Math.round(c.lines.w * 1.6)), r: 36, style: `border-color:${rgba(K.warn, 0.55)}` }] });
+}
+function iCounts(c, f) {
+  const { H } = f;
+  return ilay(f, { bg: `${photoBg("leaf", { w: W, h: H, s: H / 1100, from: [1300, 20], filter: "blur(2px) brightness(.62) saturate(1.1)" })}${shade(W, H, [[0.9, 0], [0.62, 22], [0.4, 50], [0.65, 100]])}`,
+    head: head({ top: 70, kick: "Splits And Counts", hl: "Split A Colony. <em>Watch It Grow.</em>", size: 108 }),
+    full: c.growth.full, iw: 720, side: "left",
+    cards: [{ p: c.split, w: Math.min(760, Math.round(c.split.w * 1.4)) }] }); // (no Count tile card: on the iPad the tile is a wide, short strip)
+}
+function iSell(c, f) {
+  const { H } = f, s = Math.max(W / 690, H / 1536), lw = 520, lh = cardH(c.label, lw);
+  return ilay(f, { bg: `${photoBg("yellow", { w: W, h: H, s, from: [0, (1536 - H / s) / 2], filter: "blur(1.5px) brightness(.6) saturate(1.1)" })}${shade(W, H, [[0.92, 0], [0.6, 28], [0.45, 60], [0.65, 100]])}`,
+    head: head({ top: 70, kick: "Selling", hl: "Sell Starters <em>Like A Breeder</em>", size: 104, sub: "Buyer Book, Waitlist, Available List And QR Bin Labels", subSize: 32 }),
+    full: c.sales.full, iw: 700, side: "left",
+    cards: [{ p: c.book, w: 620, y: H - lh - 120 - cardH(c.book, 620) - 30 }],
+    extra: card(c.label, lw, { x: W - lw - 60, y: H - lh - 80, r: 24, style: "border:0;transform:rotate(-3deg);box-shadow:0 50px 100px rgba(0,0,0,.75)" }) });
+}
+function iGuide(c, f) {
+  const { H } = f;
+  return ilay(f, { bg: `${drawLitter(W, H, { seed: 53, dim: 0.66 })}${shade(W, H, [[0.9, 0], [0.4, 40], [0.8, 100]])}`,
+    head: `<div class="kick" style="left:70px;top:70px"><i></i>Species Guide</div>
+    <div class="abs" style="left:62px;top:104px;display:flex;align-items:flex-end;gap:26px">
+      <div style="font:700 220px/0.9 'Cormorant Garamond',Georgia;color:${K.accent};letter-spacing:-5px">${c.n}</div>
+      <div class="hl" style="position:static;font-size:76px;line-height:.95;padding-bottom:16px">Species<br>And Morphs</div></div>
+    <div class="sub abs" style="left:70px;top:340px;width:940px;font-size:34px">Care For Each, And Which Springtails Suit Its Bin</div>`,
+    full: c.facts.full, iw: 700, side: "right", cards: [{ p: c.mates, w: 600, r: 30, style: `border-color:${rgba(K.accent, 0.5)}` }] });
+}
+function iMoney(c, f) {
+  const { H } = f;
+  return ilay(f, { bg: `${photoBg("leaf", { w: W, h: H, s: H / 900, from: [1250, 0], filter: "blur(3px) brightness(.55) saturate(1.1)" })}${shade(W, H, [[0.95, 0], [0.6, 30], [0.4, 60], [0.7, 100]])}`,
+    head: head({ top: 70, kick: "Money", hl: "Do Your Isopods <em>Pay For Themselves?</em>", size: 104, sub: "Every Sale, Purchase And Fee, Month By Month", subSize: 32 }),
+    full: c.money, iw: 720, cards: [{ p: c.tiles, w: 1000, r: 34 }] });
+}
+// 8: the price, big, and an iPad on three colonies on the free version, the orange isopod beside it (the iPad clear of it)
+function iFree(c, f) {
+  const { H } = f, s = 0.5, at = [860, 1000], bug = bugAt("orange", s, at), iw = Math.min(640, Math.round(bug[0]) - 60);
+  const y0 = Math.round(bug[1] / H * 100), y1 = Math.round(bug[3] / H * 100);
+  return ilay(f, { bg: `${photoBg("orange", { w: W, h: H, s, at, filter: "brightness(.92) saturate(1.12)" })}${shade(W, H, [[0.9, 0], [0.82, y0 - 16], [0.12, y0 - 3], [0.08, y1 + 2], [0.6, 100]])}`,
+    head: head({ x: 62, top: 80, hl: `Free For ${CFG.freeColonies} Colonies. <em>No Ads.</em>`, size: 132, sub: `No Account, Everything Included. ${CFG.appName} Pro Adds Unlimited Colonies.`, subSize: 34 }),
+    full: c.free, iw, side: "left" });
+}
+
 // ---------- contact sheet ----------
 function sheet(rows) {
   const tw = 270, th = 480, gap = 24, pad = 50, lab = 70, cols = Math.max(...rows.map((r) => r.files.length));
@@ -597,7 +676,7 @@ function checkPng(f, Wd, Hd) {
 }
 
 async function run(browser, which, want) {
-  const ts = which === "tablet" ? TABLETS : TARGETS[which], { tmp, www } = buildWww(ts[0].store);
+  const ts = which === "ipad" ? IPADS : which === "tablet" ? TABLETS : TARGETS[which], { tmp, www } = buildWww(ts[0].store);
   const srv = await serve(www), url = `http://127.0.0.1:${srv.address().port}/index.html`;
   try {
     const list = IMAGES.filter((im) => !want.length || im.n.some((n) => want.includes(n)));
@@ -607,6 +686,7 @@ async function run(browser, which, want) {
       for (const name of im.caps) {
         const h = await openApp(browser, url, ts[0], im.free ? { owned: false, three: true } : {});
         Object.assign(caps, await CAP[name](h));
+        if (h.t.ipad) await I.checkWords(h.page); // (no "phone" or "iPhone" about the device on an iPad's screen)
         if (h.errs.length) throw new Error(`${name}: page errors: ${h.errs.join("; ")}`);
         await h.ctx.close();
       }
@@ -614,12 +694,12 @@ async function run(browser, which, want) {
         const H = Math.round(W * t.H / t.W), k = t.W / W, f = { H, ios: t.ios };
         const ctx = await browser.newContext({ viewport: { width: (im.wide ? 2 : 1) * t.W, height: t.H }, deviceScaleFactor: 1 });
         const fp = await ctx.newPage();
-        await fp.setContent(page((im.wide ? 2 : 1) * W, H, k, (t.tablet ? im.tdraw : im.draw)(caps, f)), { waitUntil: "load" });
+        await fp.setContent(page((im.wide ? 2 : 1) * W, H, k, (t.ipad ? im.idraw : t.tablet ? im.tdraw : im.draw)(caps, f)), { waitUntil: "load" });
         await fp.evaluate(() => document.fonts.ready); await fp.waitForTimeout(250);
         fs.mkdirSync(t.out, { recursive: true });
         for (let i = 0; i < im.files.length; i++) {
           const file = path.join(t.out, im.files[i]);
-          await fp.screenshot({ path: file, clip: { x: i * t.W, y: 0, width: t.W, height: t.H } }); checkPng(file, t.W, t.H); if (t.tablet) T.checkPng(file, t.W, t.H);
+          await fp.screenshot({ path: file, clip: { x: i * t.W, y: 0, width: t.W, height: t.H } }); checkPng(file, t.W, t.H); if (t.ipad) I.checkPng(file); else if (t.tablet) T.checkPng(file, t.W, t.H);
           console.log(`wrote ${path.relative(ROOT, file)}  (${im.say[i].replace("{N}", caps.n)})`);
         }
         await ctx.close();
@@ -630,6 +710,18 @@ async function run(browser, which, want) {
 async function main() {
   const args = process.argv.slice(2), which = args.filter((a) => TARGETS[a]), want = args.map(Number).filter(Boolean);
   const browser = await chromium.launch();
+  if (args.includes("--ipad")) {
+    try {
+      await run(browser, "ipad", want);
+      if (!want.length) {
+        const set = (dir) => IMAGES.flatMap((im) => im.files).map((f) => path.join(dir, f));
+        await I.compare(browser, [{ label: 'iPad 13" (store/ios-leaflitter/screenshots-v2/ipad-13)', files: set(IPADS[0].out), aspect: I.SIZE.h / I.SIZE.w },
+          { label: 'iPhone 6.9" (store/ios-leaflitter/screenshots-v2/6.9)', files: set(path.join(OUT_IOS, "6.9")), aspect: 2868 / 1320 }], path.join(OUT_IOS, "compare-ipad.png"), { bg: "#0b0603", ink: K.accent });
+        console.log("wrote store/ios-leaflitter/screenshots-v2/compare-ipad.png");
+      }
+    } finally { await browser.close(); }
+    return;
+  }
   if (args.includes("--tablet")) {
     try {
       await run(browser, "tablet", want);
