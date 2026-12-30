@@ -53,7 +53,7 @@ const { boot, sleep } = require("./reptile-app-rig.js");
   await click('[data-act="tab"][data-t="animals"]'); await click('[data-act="addanimal"]'); fill("a_name", "Noodle"); await click('[data-act="pickt"][data-v="snake"]'); await click('[data-act="save"]');
   const at = async (d) => { setNow(Date.parse(`2026-12-${d}T15:00:00`)); R.refresh(); R.render(); await page("Noodle"); };
   const weigh = async (g) => { await click('.qgrid [data-act="log"][data-kind="weight"]'); fill("f_g", String(g)); await click('[data-act="save"]'); };
-  const refuse = async () => { await click('.qgrid [data-act="log"][data-kind="refuse"], .k-qmenu [data-act="log"][data-kind="refuse"]'); await click('[data-act="save"]'); };
+  const refuse = async () => { await click('.qgrid [data-act="quickrefuse"], .k-qmenu [data-act="quickrefuse"]'); }; // (one tap with Undo, corktrust #21)
   await at(21); await weigh(1000);
   await at(22); await click('.qgrid [data-act="quickfeed"], .k-qmenu [data-act="quickfeed"]');
   await at(29); await refuse();

@@ -43,7 +43,7 @@ const item = (summary, d) => ({ uid: "u-" + summary, summary, description: JSON.
   t.$('.qgrid [data-act="quickfeed"]').click(); await sleep(5); t.$('.qgrid [data-act="quickfeed"]').click(); await sleep(40);
   assert.strictEqual(t.R.db.lists.log.filter((x) => JSON.parse(x.description).type === "feed").length, 1);
   // a shed: "Shed: Complete (One Piece)" (the care guide's wording)
-  await t.click('.qgrid [data-act="log"][data-kind="shed"]'); await t.click('[data-act="save"]'); assert.strictEqual(t.toast(), "✅ Logged: Mango Shed: Complete (One Piece)");
+  await t.click('.qgrid [data-act="quickshed"]'); assert.strictEqual(t.toast(), "✅ Logged: Mango Shed · Complete (One Piece)"); // (one tap with Undo, corktrust #21)
   // a date in year 202 is refused
   await sleep(500); await t.click('.qgrid [data-act="log"][data-kind="note"]'); t.fill("f_date", "0202-12-24"); await t.click('[data-act="save"]'); assert.ok(/Date: Pick A Real Date/.test(t.err()), t.err());
   // typed changes: tapping outside keeps the sheet and says how to discard; untouched, it closes
