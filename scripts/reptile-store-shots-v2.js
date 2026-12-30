@@ -1,0 +1,486 @@
+// Corkbark's v2 store screenshots, in the look Stephen approved for Siphon (scripts/store-shots-v2.js → store/screenshots-v2/):
+//   store/reptile/screenshots-v2/1-8 (Google Play, 1080x1920) and compare.png (the new set over the live one),
+//   store/ios-corkbark/screenshots-v2/6.9/1-8 (1320x2868) and 6.5/1-8 (1284x2778), with the iPhone drawn the way
+//   scripts/roomapp-ios-shots.js draws it (black bezel, Dynamic Island, 09:41 status bar).
+// Run: node scripts/reptile-store-shots-v2.js            (every set and compare.png)
+//      node scripts/reptile-store-shots-v2.js play 3 5   (just the Play set's 3 and 5; "ios" for both iPhone sizes; 1 or 2
+//                                                        makes the panorama pair)
+//      DEBUG=1 ... also writes the raw app captures to <tmp>/reptile-store-shots-v2/
+// The live sets (scripts/reptile-store-shots.js, scripts/roomapp-ios-shots.js) are left alone.
+//
+// What's different from the live set: no centred phone under a caption. Each image is one thing only Corkbark does, with a
+// concrete Title Case headline, and the layout changes from image to image (a floating phone, cropped screen cards, a
+// zoomed detail, a big number); 1 and 2 are one panorama across two frames. There are no photos of reptiles in the repo,
+// so where Siphon has Stephen's tank photos, Corkbark has a drawn bark texture (an SVG noise filter in the app's own
+// colours, no photo) and the app's own screens: swap in real photos (store/photos/README.md) when there are some.
+// Every screen part is the real current app (apps/reptile/www, built the way a store build is: stamped "store": "play" or
+// "ios", cut by scripts/roomapp-store.js, no link.js), served on 127.0.0.1, the clock fixed to Sun Dec 20 2026 10:00 AM
+// (Arizona), with the made-up collection of scripts/reptile-store-shots.js written through ReptileLogic plus a few more
+// made-up entries (Duchess refusing, a UVB bulb on Ziggy). Pro comes from a stand-in for the store plugin (owned, except
+// on 8, Free with five animals). Colours are the app's own --k-* tokens (apps/reptile/www/styles.css). Toasts are hidden.
+// Needs Playwright with Chromium.
+"use strict";
+const fs = require("fs"), path = require("path"), os = require("os"), http = require("http");
+const { execFileSync } = require("child_process");
+const R = require("./reptile-store-shots.js"); // (the made-up collection: seed())
+
+const ROOT = path.join(__dirname, "..");
+const NOW = "2026-12-20T10:00:00";
+const DEBUG = !!process.env.DEBUG, DBG = process.env.DEBUG_DIR || path.join(os.tmpdir(), "reptile-store-shots-v2");
+// the app's palette (apps/reptile/www/styles.css, --k-*)
+const K = { bg: "#06140a", surface: "#0d2013", surface2: "#112918", surface3: "#173822", line: "#1e4129", ink: "#f6eadb", muted: "#8ca995",
+  accent: "#f0a344", onAccent: "#1f1004", warn: "#e8a640", late: "#dc664d", ok: "#93b46c" };
+const CFG = JSON.parse(fs.readFileSync(path.join(ROOT, "apps/reptile/app.config.json"), "utf8"));
+const FREE = +CFG.freeAnimalLimit || 5;
+// the care guide's size (apps/reptile/www/rguide-data.js), so the headline's number is the real one
+const SPECIES = (() => { const w = {}; new Function("window", fs.readFileSync(path.join(ROOT, "apps/reptile/www/rguide-data.js"), "utf8"))(w);
+  const d = Object.values(w).find((v) => Array.isArray(v) || (v && Array.isArray(v.list))); return Array.isArray(d) ? d.length : d.list.length; })();
+const fmt = (n) => n.toLocaleString("en-US");
+
+// the sets: Play (an Android phone, 412 dp at 3x) and the two iPhone sizes (roomapp-ios-shots.js's pages and insets)
+const SETS = {
+  play: [{ key: "play", store: "play", W: 1080, H: 1920, vw: 412, vh: 870, out: "store/reptile/screenshots-v2" }],
+  ios: [{ key: "ios69", store: "ios", W: 1320, H: 2868, vw: 440, vh: 956, out: "store/ios-corkbark/screenshots-v2/6.9" },
+    { key: "ios65", store: "ios", W: 1284, H: 2778, vw: 428, vh: 926, out: "store/ios-corkbark/screenshots-v2/6.5" }],
+};
+const INSETS = { top: 62, bottom: 34 };
+const PRODUCTS = { reptile_pro_yearly: ["$29.99", 29.99], reptile_pro_monthly: ["$3.99", 3.99], reptile_pro: ["$69.99", 69.99] };
+
+// ---------- the store build's web files, in a temporary folder (apps/reptile/scripts/configure.js's copies, REPTILE_RELEASE=1) ----------
+function buildWww(store) {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "corkbark-v2-")), www = path.join(tmp, "www");
+  fs.cpSync(path.join(ROOT, "apps/reptile/www"), www, { recursive: true });
+  fs.rmSync(path.join(www, "link.js"), { force: true });
+  for (const [from, to] of [["app/www/reptilelogic.js", "reptilelogic.js"], ["app/www/sitter.js", "sitter.js"], ["cards/journal.js", "journal.js"], ["app/www/importer.js", "importer.js"],
+    ["app/www/appupdate.js", "appupdate.js"], ["apps/shared/appkit.js", "appkit.js"], ["app/www/carejobs.js", "carejobs.js"], ["apps/shared/ownspkit.js", "ownspkit.js"]])
+    fs.copyFileSync(path.join(ROOT, from), path.join(www, to));
+  fs.writeFileSync(path.join(www, "build.json"), JSON.stringify({ number: 1, commit: "", date: NOW.slice(0, 10), store, proForAll: false }) + "\n");
+  execFileSync(process.execPath, [path.join(ROOT, "scripts/roomapp-store.js"), www, "--name", CFG.appName, "--id", CFG.appId], { stdio: "pipe" });
+  if (fs.existsSync(path.join(www, "link.js"))) throw new Error("link.js in the store build");
+  return { tmp, www };
+}
+function serve(dir) {
+  const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".png": "image/png", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".txt": "text/plain" };
+  const srv = http.createServer((req, res) => {
+    const f = path.join(dir, decodeURIComponent(req.url.split("?")[0]).replace(/^\/+/, "") || "index.html");
+    if (!f.startsWith(dir) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); return res.end(); }
+    res.writeHead(200, { "Content-Type": TYPES[path.extname(f)] || "application/octet-stream" }); fs.createReadStream(f).pipe(res);
+  });
+  return new Promise((r) => srv.listen(0, "127.0.0.1", () => r(srv)));
+}
+
+// ---------- in the page, before the app's scripts: the platform, its insets, and a stand-in for the store plugin ----------
+function device({ products, owned, ios, insets }) {
+  const ids = Object.keys(products);
+  const product = (id) => ({ identifier: id, priceString: products[id][0], price: products[id][1], currencyCode: "USD", title: id });
+  const lifetime = [{ productIdentifier: "reptile_pro", transactionId: "1000000001", purchaseToken: "tok", isAcknowledged: true, purchaseDate: "2026-11-01T17:00:00Z" }];
+  const NP = {
+    getProducts: async ({ productIdentifiers }) => ({ products: (productIdentifiers || ids).filter((id) => products[id]).map(product) }),
+    getPurchases: async ({ productType } = {}) => ({ purchases: owned && productType !== "subs" ? lifetime : [] }),
+    purchaseProduct: async () => { throw Object.assign(new Error("cancelled"), { code: "USER_CANCELED" }); },
+    restorePurchases: async () => ({}), acknowledgePurchase: async () => ({}), manageSubscriptions: async () => ({}), addListener: async () => ({ remove() {} }),
+  };
+  window.Capacitor = { getPlatform: () => (ios ? "ios" : "android"), isNativePlatform: () => false, Plugins: { NativePurchases: NP } };
+  if (ios) { const set = () => { if (!document.documentElement) return; const s = document.documentElement.style; s.setProperty("--sat", insets.top + "px"); s.setProperty("--sab", insets.bottom + "px"); };
+    set(); document.addEventListener("DOMContentLoaded", set); }
+}
+
+// ---------- more made-up entries on top of the shared collection (runs in the page, after seed()) ----------
+function extras(free) {
+  const L = window.ReptileLogic, db = window.__reptile.db, NOWMS = Date.now();
+  let t = 7000;
+  const d = (n) => { const x = new Date(NOWMS - n * 864e5 - 7 * 36e5); return `${x.getUTCFullYear()}-${String(x.getUTCMonth() + 1).padStart(2, "0")}-${String(x.getUTCDate()).padStart(2, "0")}`; };
+  const lg = (x, ago) => { const p = L.log(db.forLogic(), { source: "app", ...x, date: d(ago) }, NOWMS - ago * 864e5 + (++t % 1000));
+    if (!p.result.ok) throw new Error("extras: " + JSON.stringify(x) + " " + p.result.error);
+    p.adds.forEach((a) => { const e = JSON.parse(a.description); e.id = "app-x" + (++t); a.description = JSON.stringify(e); }); db.apply(p); };
+  const upd = (name, changes) => { const p = L.update(db.forLogic(), { animal: name, changes }, NOWMS - 864e5 + (++t % 1000)); if (!p.result.ok) throw new Error("extras: " + name + " " + p.result.error); db.apply(p); };
+  if (free) return db.save();
+  // Duchess, a ball python off her food: refused twice more since the one in the shared collection, and a little lighter
+  lg({ type: "refuse", animal: "Duchess" }, 9); lg({ type: "refuse", animal: "Duchess" }, 2);
+  lg({ type: "weight", animal: "Duchess", grams: 1795 }, 2);
+  // Ziggy's UVB tube as a bulb (T5 HO 12%, in for 11 months and a bit: its Replace By comes in under 3 weeks) and his basking bulb
+  upd("Ziggy", { gear: [], bulbs: [{ id: "b1", kind: "uvb", type: "t5", brand: "Arcadia", strength: "12%", installed: d(348), months: 12 }, { id: "b2", kind: "heat", name: "Basking Bulb", installed: d(40) }] });
+  // Add A Job: a job of the keeper's own on Bowser
+  upd("Bowser", { jobs: [{ id: "j-spot", name: "Deep Clean Enclosure", every: 1, unit: "m", start: d(0) }] });
+  return db.save();
+}
+
+// open the app on a phone of this set, with the collection (free: only the first five animals, nothing bought)
+async function openApp(browser, url, { vw, vh, dpr = 3, store, owned = true, free = false }) {
+  const ios = store === "ios";
+  const ctx = await browser.newContext({ viewport: { width: vw, height: vh }, deviceScaleFactor: dpr, colorScheme: "dark", locale: "en-US", timezoneId: "America/Phoenix" });
+  await ctx.addInitScript(device, { products: PRODUCTS, owned, ios, insets: INSETS });
+  const page = await ctx.newPage();
+  const errs = []; page.on("pageerror", (e) => errs.push(e.message));
+  await page.clock.setFixedTime(new Date(NOW));
+  await page.goto(url); await page.waitForTimeout(400);
+  await page.evaluate(R.seed);
+  if (free) await page.evaluate(() => { // Free: five animals (the free limit), Pro off
+    const db = window.__reptile.db, keep = ["Pip", "Jade", "Ziggy", "Mango", "Azul"];
+    db.settings.pro = false; db.lists.animals = db.lists.animals.filter((it) => keep.includes(it.summary));
+    const ids = new Set(db.lists.animals.map((it) => JSON.parse(it.description).id));
+    db.lists.log = db.lists.log.filter((it) => { const e = JSON.parse(it.description); return !e.animalId || ids.has(e.animalId); }); return db.save(); });
+  await page.evaluate(extras, free);
+  await page.reload(); await page.waitForTimeout(700);
+  const h = {
+    page, ctx, errs, ios,
+    wait: (ms) => page.waitForTimeout(ms),
+    tap: async (sel) => { await page.click(sel); await page.waitForTimeout(300); },
+    blur: async () => { await page.evaluate(() => document.activeElement && document.activeElement.blur()); await page.waitForTimeout(100); },
+  };
+  return h;
+}
+
+// ---------- the iPhone's 09:41 status bar and home indicator, drawn over the page (as scripts/roomapp-ios-shots.js draws them) ----------
+const IOS_STATUS = `<svg viewBox="0 0 80 14" width="80" height="14" fill="#fff"><path d="M0 9h3v4H0zM5 7h3v6H5zM10 4h3v9h-3zM15 1h3v12h-3z"/><path d="M34 13l-3-3.2a4.4 4.4 0 0 1 6 0zM29 7.9a7.4 7.4 0 0 1 10 0l1.7-1.9a10 10 0 0 0-13.4 0zM25.7 4.4a12.3 12.3 0 0 1 16.6 0L44 2.5a15 15 0 0 0-20 0z"/><rect x="50" y="1" width="24" height="12" rx="3.6" fill="none" stroke="#fff" stroke-opacity=".5"/><rect x="52" y="3" width="20" height="8" rx="2"/><path d="M75.5 5v4c1-.3 1.6-1.1 1.6-2s-.6-1.7-1.6-2z" opacity=".5"/></svg>`;
+const iosChrome = (h, on) => h.page.evaluate(([svg, on]) => {
+  const old = document.getElementById("__iosbar"); if (old) old.remove(); if (!on) return;
+  const d = document.createElement("div"); d.id = "__iosbar"; d.style.cssText = "position:fixed;inset:0;pointer-events:none;z-index:2147483647";
+  d.innerHTML = `<div style="position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:center;padding:22px 30px 0 50px;height:22px;color:#fff;font:600 17px -apple-system,'SF Pro Text','Inter',system-ui,sans-serif"><b style="width:54px;text-align:center">09:41</b>${svg}</div>
+    <div style="position:absolute;left:50%;bottom:8px;width:140px;height:5px;margin-left:-70px;border-radius:3px;background:#fff;opacity:.85"></div>`;
+  document.body.appendChild(d); }, [IOS_STATUS, on]);
+
+// ---------- captures (each returns {name: {src, w, h}}, w and h in css px) ----------
+const noToast = (h) => h.page.evaluate(() => { const t = document.getElementById("toast"); if (t) t.classList.add("hidden"); document.querySelectorAll(".k-toast").forEach((e) => { e.style.display = "none"; }); });
+// for a crop: the sticky app bar, the bottom tabs and + Log are hidden, so nothing lies over the part cut out
+const bare = (h, on) => h.page.evaluate((on) => { document.querySelectorAll(".appbar, .nav, .fab").forEach((e) => { e.style.visibility = on ? "hidden" : ""; }); }, on);
+const dbg = (name, buf) => { if (DEBUG) { fs.mkdirSync(DBG, { recursive: true }); fs.writeFileSync(path.join(DBG, name + ".png"), buf); } };
+const pic = (buf, w, h) => ({ src: "data:image/png;base64," + buf.toString("base64"), w, h });
+// the whole screen, for a drawn phone (an iPhone's with its status bar)
+async function screen(h, name) {
+  await noToast(h); if (h.ios) await iosChrome(h, true); await h.wait(150);
+  const vp = h.page.viewportSize(), b = await h.page.screenshot(); dbg(name, b); if (h.ios) await iosChrome(h, false); return pic(b, vp.width, vp.height);
+}
+// the part of the screen from the top of `top` to the bottom of `bot` (elements, found in the page by fn), full width,
+// scrolled to the middle of the screen first
+async function crop(h, name, find, { pad = 14, padB = pad, x0 = 0, x1 = null, tight = false } = {}) {
+  await noToast(h); await bare(h, true);
+  const r = await h.page.evaluate(([src]) => { const f = new Function("return (" + src + ")")(); const [a, b] = f(); if (!a || !b) return null;
+    const mid = (a.getBoundingClientRect().top + b.getBoundingClientRect().bottom) / 2; window.scrollBy(0, mid - innerHeight / 2);
+    const sc = a.closest(".k-sheet, .sheet"); if (sc && sc.scrollHeight > sc.clientHeight) sc.scrollTop += mid - sc.getBoundingClientRect().height / 2 - sc.getBoundingClientRect().top;
+    return true; }, [find.toString()]);
+  if (!r) throw new Error(name + ": not found");
+  await h.wait(250);
+  const bx = await h.page.evaluate(([src]) => { const [a, b] = new Function("return (" + src + ")")()(); return { y: a.getBoundingClientRect().top, b: b.getBoundingClientRect().bottom, l: a.getBoundingClientRect().left, r: a.getBoundingClientRect().right }; }, [find.toString()]);
+  if (tight) { x0 = Math.ceil(bx.l + 1); x1 = Math.floor(bx.r - 1); } // (just the element, inside its group's border)
+  const vp = h.page.viewportSize(), w = (x1 == null ? vp.width : x1) - x0;
+  const clip = { x: x0, y: Math.max(0, bx.y - pad), width: w, height: Math.min(vp.height, bx.b + padB) - Math.max(0, bx.y - pad) };
+  const b = await h.page.screenshot({ clip }); dbg(name, b); await bare(h, false);
+  return pic(b, clip.width, clip.height);
+}
+// (in the page) the last visible element matching sel whose own text starts with `text`
+const FIND = `const vis = (e) => e && e.getClientRects().length && getComputedStyle(e).visibility !== "hidden";
+  const by = (sel, text) => [...document.querySelectorAll(sel)].filter((e) => vis(e) && e.textContent.trim().startsWith(text)).pop();`;
+const finder = (body) => new Function(FIND + "return " + body);
+
+const CAP = {
+  // 1: the Animals tab (the whole screen, for a phone)
+  async animals(h) { return { animals: await screen(h, "animals") }; },
+  // 2: Today's Needs Doing, with Bowser's Fed menu open (Fed, Refused, Fed With…)
+  async today(h) {
+    await h.tap('[data-act="tab"][data-t="today"]');
+    await h.page.evaluate(() => window.scrollTo(0, 0));
+    // (the rows after the sixth are left out, so the list ends on a whole row; Refused is lit as a finger on it lights it)
+    await h.page.evaluate(() => { [...document.querySelectorAll(".k-group > .trow")].slice(6).forEach((e) => { e.style.display = "none"; }); });
+    await h.page.click('[data-kqm="kqm-today-feed-bowser"]'); await h.wait(300); await h.blur();
+    await h.page.evaluate(() => { const r = [...document.querySelectorAll("#kqm-today-feed-bowser button")].find((b) => b.textContent.trim() === "Refused");
+      r.style.background = "rgba(240,163,68,.2)"; r.style.boxShadow = "inset 0 0 0 2px #f0a344"; });
+    await noToast(h); await bare(h, true);
+    const bx = await h.page.evaluate(() => { const vis = (e) => e && e.getClientRects().length;
+      const head = [...document.querySelectorAll(".sect, .k-sect")].find((e) => vis(e) && e.textContent.trim() === "Needs Doing");
+      const rows = [...document.querySelectorAll(".k-group > .trow")].filter(vis), m = document.getElementById("kqm-today-feed-bowser");
+      return { y: head.getBoundingClientRect().top, b: Math.max(rows[5].closest(".k-group").getBoundingClientRect().bottom, m.getBoundingClientRect().bottom) }; });
+    const vp = h.page.viewportSize(), clip = { x: 0, y: bx.y - 14, width: vp.width, height: bx.b - bx.y + 26 };
+    const b = await h.page.screenshot({ clip }); dbg("today", b); await bare(h, false);
+    return { today: pic(b, clip.width, clip.height) };
+  },
+  // 3: Pip's Prey Size card and the Time To Size Up line, then the Weight chart
+  async prey(h) {
+    await h.tap('[data-act="animal"][data-id="pip"]');
+    const alert = await crop(h, "prey-alert", finder(`[by(".trow", "⚠️ Time To Size Up"), by(".trow", "⚠️ Time To Size Up")]`), { pad: 0, tight: true });
+    const card = await crop(h, "prey-card", finder(`[by(".sect", "Prey Size"), by(".sect", "Prey Size").nextElementSibling]`), { pad: 10 });
+    const weight = await crop(h, "prey-weight", finder(`[by(".sect", "Weight"), by(".sect", "Weight").nextElementSibling]`), { pad: 10 });
+    return { alert, card, weight };
+  },
+  // 4: the care guide's Ball Python page, from its name down to UVB
+  async guide(h) {
+    const vp = h.page.viewportSize(); await h.page.setViewportSize({ width: vp.width, height: Math.round(vp.width * 3.4) });
+    await h.tap('[data-act="tab"][data-t="more"]'); await h.tap('[data-act="more:guide"]'); await h.wait(400);
+    await h.page.evaluate(() => document.querySelector('[data-act="gshow"][data-id="ball-python"]').click()); await h.wait(600);
+    // (its Use These Settings and Compare buttons are left out of the picture, so the ranges are bigger)
+    await h.page.evaluate(() => { document.querySelector(".k-sheet .gacts").style.display = "none"; });
+    const g = await crop(h, "guide", finder(`[document.querySelector(".k-sheet .sh"), by(".k-sheet .kv span", "Recommended")]`), { pad: 8, padB: 6 });
+    return { guide: g };
+  },
+  // 5: Duchess off her food: the Refusals row and its warning, and the Weight chart going down
+  async refuse(h) {
+    await h.tap('[data-act="animal"][data-id="duchess"]');
+    const rows = await crop(h, "refuse-rows", finder(`[by(".kv", "Refusals"), by(".trow", "⚠️ 3 Refusals")]`), { pad: 10 });
+    const weight = await crop(h, "refuse-weight", finder(`[by(".sect", "Weight"), by(".sect", "Weight").nextElementSibling]`), { pad: 10 });
+    return { rows, weight };
+  },
+  // 6: Ziggy's UVB & Heat Bulbs, then the UVB bulb's row on Today
+  async bulb(h) {
+    await h.tap('[data-act="animal"][data-id="ziggy"]');
+    const list = await crop(h, "bulb-list", finder(`[by(".sect", "UVB & Heat Bulbs"), by(".trow", "🔥 Basking Bulb") || by(".trow", "Basking Bulb")]`), { pad: 12 });
+    await h.tap('[data-act="tab"][data-t="today"]');
+    const row = await crop(h, "bulb-today", finder(`[by(".trow", "ZiggyArcadia"), by(".trow", "ZiggyArcadia")]`), { pad: 3, tight: true });
+    return { list, row };
+  },
+  // 7: the log sheet's Feeder and Take One Out Of The Freezer Count, and the Freezer & Feeders page
+  async freezer(h) {
+    await h.tap('[data-act="tab"][data-t="more"]'); await h.tap('[data-act="more:freezer"]');
+    // (scrolled so Frozen, the counts, sits just under the app bar)
+    await h.page.evaluate(() => { const f = [...document.querySelectorAll(".sect")].find((e) => e.textContent.trim() === "Frozen"), bar = document.querySelector(".appbar");
+      window.scrollBy(0, f.getBoundingClientRect().top - bar.getBoundingClientRect().bottom - 8); }); await h.wait(200);
+    const page = await screen(h, "freezer");
+    await h.tap('[data-act="tab"][data-t="animals"]');
+    const vp = h.page.viewportSize(); await h.page.setViewportSize({ width: vp.width, height: Math.round(vp.width * 3.4) });
+    await h.tap(".fab"); await h.page.selectOption("#f_animal", "pip"); await h.wait(300); await h.blur();
+    const sheet = await crop(h, "freezer-log", finder(`[by(".k-sheet label", "Feeder"), by(".k-sheet label", "Take One Out")]`), { pad: 6, padB: 10 });
+    return { page, sheet };
+  },
+  // 8: Corkbark Free with five animals (the whole screen, for a phone)
+  async free(h) { return { free: await screen(h, "free") }; },
+};
+
+// ---------- drawing ----------
+// s: the set ({W, H}); k: its scale against the 1080 wide Play frame; ex: the height an iPhone frame has over that (shared out
+// between the gaps, so the pieces keep their size and the space between them grows)
+const scale = (s) => { const k = s.W / 1080; return { k, ex: s.H - 1920 * k }; };
+const ANDROID_ICONS = `<svg viewBox="0 0 92 24" width="62" height="16" fill="${K.ink}" aria-hidden="true"><path d="M2 20h3v-4H2zM7 20h3v-8H7zM12 20h3V8h-3zM17 20h3V4h-3z"/><path d="M40 20.5l-4.2-4.6a6.2 6.2 0 0 1 8.4 0zM33.3 13.4a9.8 9.8 0 0 1 13.4 0l2.2-2.4a13 13 0 0 0-17.8 0zM29 9a16 16 0 0 1 22 0l2.2-2.4a19.2 19.2 0 0 0-26.4 0z"/><rect x="61" y="6" width="25" height="13" rx="3.5" fill="none" stroke="${K.ink}" stroke-width="2"/><rect x="64" y="9" width="17" height="7" rx="1.5"/><rect x="87.5" y="10" width="2.5" height="5" rx="1"/></svg>`;
+// a phone `w` px wide showing the capture `p`: on Play an Android phone with a drawn 10:00 status bar and punch hole (as
+// scripts/store-shots-v2.js draws it); on an iPhone set the iPhone of scripts/roomapp-ios-shots.js (black bezel, the
+// edge ring, the Dynamic Island; the capture carries its own 09:41 status bar)
+function phone(s, p, w, { x, y }) {
+  const { k } = scale(s);
+  if (s.store === "ios") {
+    const bz = Math.round(w * 0.021), sw = w - 2 * bz, u = sw / p.w, sh = Math.round(p.h * u);
+    return `<div class="phone ios" style="left:${x}px;top:${y}px;width:${w}px;height:${sh + 2 * bz}px;padding:${bz}px;border-radius:${Math.round(w * 0.153)}px;box-shadow:0 0 0 ${Math.round(5 * k)}px #4d6b52,0 0 0 ${Math.round(8 * k)}px #1b1712,0 50px 110px rgba(0,0,0,.6)">
+      <div class="pscr" style="border-radius:${Math.round(sw * 0.139)}px"><img src="${p.src}" style="width:${sw}px;height:${sh}px">
+      <div class="isl" style="top:${14 * u}px;width:${125 * u}px;height:${37 * u}px;margin-left:-${62.5 * u}px"></div></div></div>`;
+  }
+  const bez = Math.round(w * 0.022), sw = w - 2 * bez, kk = sw / p.w, st = Math.round(24 * kk), sh = Math.round(p.h * kk) + st, rad = Math.round(w * 0.12);
+  return `<div class="phone" style="left:${x}px;top:${y}px;width:${w}px;height:${sh + 2 * bez}px;padding:${bez}px;border-radius:${rad}px">
+    <div class="pscr" style="border-radius:${rad - bez}px"><div class="pst" style="height:${st}px;font-size:${Math.round(st * 0.5)}px;padding:0 ${Math.round(st * 1.1)}px"><span>10:00</span>${ANDROID_ICONS}</div>
+    <div class="phole" style="width:${Math.round(st * 0.42)}px;height:${Math.round(st * 0.42)}px;top:${Math.round(st * 0.29)}px"></div>
+    <img src="${p.src}" style="width:${sw}px;height:${Math.round(p.h * kk)}px"></div></div>`;
+}
+// a cropped piece of the screen as a floating card, `w` px wide
+const cardH = (p, w) => Math.round(p.h * w / p.w);
+const card = (p, w, { x, y, r = 34, cls = "", style = "" }) =>
+  `<div class="card ${cls}" style="left:${x}px;top:${y}px;width:${w}px;border-radius:${r}px;${style}"><img src="${p.src}" style="width:${w}px;height:${cardH(p, w)}px"></div>`;
+// a drawn bark texture (no photo): fractal noise lit from the side, long grain running across, in the app's greens and amber
+function bark(s, { x = 0, y, w, h, op = 0.6, seed = 3, mask = true }) {
+  const { k } = scale(s);
+  return `<svg class="abs" style="left:${x}px;top:${y}px;opacity:${op};${mask ? "-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 18%,#000 80%,transparent 100%)" : ""}" width="${w}" height="${h}">
+    <filter id="bk${seed}" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="${(0.0016 / k).toFixed(5)} ${(0.03 / k).toFixed(5)}" numOctaves="5" seed="${seed}" result="n"/>
+      <feDiffuseLighting in="n" surfaceScale="${(7 * k).toFixed(1)}" lighting-color="#e9b47a" result="l"><feDistantLight azimuth="250" elevation="42"/></feDiffuseLighting>
+      <feColorMatrix in="l" type="matrix" values="0.42 0 0 0 0.01  0 0.36 0 0 0.03  0 0 0.22 0 0.01  0 0 0 1 0"/></filter>
+    <rect width="${w}" height="${h}" filter="url(#bk${seed})"/></svg>`;
+}
+const glow = (s, x, y, r, c = "rgba(240,163,68,.16)") => `<div class="abs" style="left:0;top:0;width:100%;height:100%;background:radial-gradient(${r}px ${r}px at ${x}px ${y}px,${c},transparent 100%)"></div>`;
+function base(s) {
+  const { k } = scale(s);
+  return `*{box-sizing:border-box}
+  html,body{margin:0;background:${K.bg};font-family:"Inter","Roboto",system-ui,sans-serif;color:${K.ink};overflow:hidden;position:relative}
+  .abs,.phone,.card,.hl,.kick,.sub.abs{position:absolute}
+  .hl{font-family:"Inter Display","Inter",sans-serif;font-weight:800;letter-spacing:${(-1.5 * k).toFixed(1)}px;line-height:1.02;color:${K.ink};text-wrap:balance}
+  .hl em{font-style:normal;color:${K.accent}}
+  .sub{font-weight:500;color:${K.muted};line-height:1.3;font-size:${Math.round(40 * k)}px}
+  .kick{font-weight:700;font-size:${Math.round(30 * k)}px;color:${K.accent};letter-spacing:.5px;display:flex;align-items:center;gap:${Math.round(14 * k)}px}
+  .kick i{display:block;width:${Math.round(44 * k)}px;height:${Math.round(4 * k)}px;border-radius:2px;background:${K.accent}}
+  .phone{background:linear-gradient(160deg,#35302b 0%,#0d0c0b 18%,#060505 80%,#2b2722 100%);box-shadow:0 0 0 2px #4a4038,0 50px 100px rgba(0,0,0,.6),0 12px 30px rgba(0,0,0,.45)}
+  .phone.ios{background:#050505}
+  .pscr{position:relative;overflow:hidden;background:${K.bg};width:100%;height:100%}
+  .pst{display:flex;align-items:center;justify-content:space-between;color:${K.ink};font-weight:600;background:${K.bg}}
+  .phole{position:absolute;left:50%;transform:translateX(-50%);border-radius:50%;background:#000}
+  .isl{position:absolute;left:50%;border-radius:99px;background:#000}
+  .pscr img,.card img{display:block}
+  .card{overflow:hidden;background:${K.bg};border:2px solid rgba(140,169,149,.24);box-shadow:0 40px 90px rgba(0,0,0,.55),0 10px 26px rgba(0,0,0,.35)}`;
+}
+const page = (s, w, body) => `<!doctype html><html><head><meta charset="utf-8"><style>${base(s)}html,body{width:${w}px;height:${s.H}px}</style></head><body>${body}</body></html>`;
+const kick = (s, x, y, t) => { const { k } = scale(s); return `<div class="kick" style="left:${Math.round(x * k)}px;top:${Math.round(y)}px"><i></i>${t}</div>`; };
+
+// ---------- the images ----------
+const IMAGES = [
+  { n: [1, 2], files: ["1-glance.png", "2-fed-refused.png"], caps: ["animals", "today"], wide: true, draw: drawPanorama,
+    say: ["Every Snake, Lizard And Frog, At A Glance", "Fed Or Refused, One Tap"] },
+  { n: [3], files: ["3-prey-size.png"], caps: ["prey"], draw: drawPrey, say: ["Is It Time To Size Up? (Prey Size By Body Weight)"] },
+  { n: [4], files: ["4-care-guide.png"], caps: ["guide"], draw: drawGuide, say: [`Temps To UVB, Species By Species (${fmt(SPECIES)} Species)`] },
+  { n: [5], files: ["5-refusals.png"], caps: ["refuse"], draw: drawRefuse, say: ["Refused Again? See The Streak"] },
+  { n: [6], files: ["6-uvb-bulb.png"], caps: ["bulb"], draw: drawBulb, say: ["UVB Bulbs Fade. Know When To Swap."] },
+  { n: [7], files: ["7-freezer.png"], caps: ["freezer"], draw: drawFreezer, say: ["Every Feeding Comes Out Of The Freezer"] },
+  { n: [8], files: ["8-free.png"], caps: ["free"], free: true, draw: drawFree, say: [`Free For ${FREE} Animals. No Ads.`] },
+];
+
+// 1 + 2: one bark band across both frames; frame 1 a phone on the Animals tab, frame 2 Today with the Fed menu open
+function drawPanorama(c, s) {
+  const { W, H } = s, { k, ex } = scale(s), WW = 2 * W;
+  const pw = Math.round(680 * k), px = Math.round(330 * k), py = Math.round(800 * k + ex * 0.2);
+  const tw = Math.round(820 * k), tx = W + Math.round(130 * k), ty = Math.round(250 * k + ex * 0.4), th = cardH(c.today, tw);
+  const by = Math.round(500 * k + ex * 0.3), bh = Math.round(1100 * k + ex * 0.4);
+  return page(s, WW, `
+    ${bark(s, { y: by, w: WW, h: bh, op: 0.75, seed: 11 })}
+    <div class="abs" style="left:0;top:0;width:${WW}px;height:${H}px;background:linear-gradient(90deg,rgba(6,20,10,.35),rgba(6,20,10,0) 30%,rgba(6,20,10,0) 70%,rgba(6,20,10,.35))"></div>
+    ${glow(s, W, by + bh / 2, Math.round(900 * k))}
+    ${kick(s, 84, Math.round(118 * k + ex * 0.03), "Corkbark · Reptile &amp; Amphibian Care")}
+    <div class="hl" style="left:${Math.round(80 * k)}px;top:${Math.round(176 * k + ex * 0.04)}px;width:${Math.round(940 * k)}px;font-size:${Math.round(108 * k)}px">Every Snake, Lizard And Frog, <em>At A Glance</em></div>
+    ${phone(s, c.animals, pw, { x: px, y: py })}
+    ${card(c.today, tw, { x: tx, y: ty, r: Math.round(40 * k) })}
+    <div class="hl" style="left:${tx}px;top:${Math.max(ty + th + Math.round(90 * k), Math.round(1500 * k + ex * 0.75))}px;width:${Math.round(880 * k)}px;font-size:${Math.round(104 * k)}px">Fed Or Refused, <em>One Tap</em></div>
+  `);
+}
+// 3: the Time To Size Up line zoomed in edge to edge, the Prey Size card under it (and the weight chart, where it fits)
+function drawPrey(c, s) {
+  const { W, H } = s, { k, ex } = scale(s);
+  const aw = Math.round(1000 * k), ay = Math.round(560 * k + ex * 0.15), ah = cardH(c.alert, aw);
+  const cw = Math.round(940 * k), cy = ay + ah + Math.round(60 * k + ex * 0.1), ch = cardH(c.card, cw);
+  const ww = Math.round(800 * k), wy = cy + ch + Math.round(60 * k + ex * 0.1), wh = cardH(c.weight, ww), fits = wy + wh < H - 40 * k;
+  return page(s, W, `
+    ${bark(s, { y: 0, w: W, h: ay - Math.round(10 * k), op: 0.4, seed: 5 })}
+    ${glow(s, W * 0.85, ay, Math.round(700 * k))}
+    ${kick(s, 66, Math.round(96 * k + ex * 0.03), "Prey Size")}
+    <div class="hl" style="left:${Math.round(62 * k)}px;top:${Math.round(150 * k + ex * 0.04)}px;width:${Math.round(960 * k)}px;font-size:${Math.round(116 * k)}px">Is It Time To <em>Size Up?</em></div>
+    ${card(c.alert, aw, { x: Math.round(40 * k), y: ay, r: Math.round(14 * aw / c.alert.w), style: "border:0" })}
+    ${card(c.card, cw, { x: Math.round((W - cw) / 2), y: cy, r: Math.round(36 * k) })}
+    ${fits ? card(c.weight, ww, { x: W - ww - Math.round(40 * k), y: wy, r: Math.round(36 * k), style: "border-color:rgba(240,163,68,.45)" })
+    : `<div class="sub abs" style="left:${Math.round(66 * k)}px;top:${cy + ch + Math.round(50 * k)}px;width:${Math.round(940 * k)}px">Prey Weight Against Body Weight, Snake By Snake</div>`}
+  `);
+}
+// 4: the guide's Ball Python page tilted a little, the guide's size big under it
+function drawGuide(c, s) {
+  const { W, H } = s, { k, ex } = scale(s), cw = Math.round(800 * k), cy = Math.round(460 * k + ex * 0.3), ch = cardH(c.guide, cw);
+  return page(s, W, `
+    ${bark(s, { y: Math.round(H * 0.25), w: W, h: Math.round(H * 0.6), op: 0.3, seed: 8 })}
+    ${glow(s, W * 0.2, cy + ch / 2, Math.round(800 * k))}
+    ${kick(s, 66, Math.round(96 * k + ex * 0.03), "Care Guide")}
+    <div class="hl" style="left:${Math.round(62 * k)}px;top:${Math.round(150 * k + ex * 0.04)}px;width:${Math.round(980 * k)}px;font-size:${Math.round(108 * k)}px">Temps To UVB, <em>Species By Species</em></div>
+    ${card(c.guide, cw, { x: Math.round((W - cw) / 2), y: cy, r: Math.round(40 * k), style: "transform:rotate(-1.2deg)" })}
+    <div class="abs" style="left:${Math.round(70 * k)}px;top:${cy + ch + Math.round(56 * k + ex * 0.25)}px;width:${Math.round(940 * k)}px;display:flex;align-items:center;gap:${Math.round(28 * k)}px">
+      <div style="font:800 ${Math.round(132 * k)}px/1 'Inter Display',Inter;color:${K.accent};letter-spacing:${-3 * k}px">${fmt(SPECIES)}</div>
+      <div class="sub" style="font-size:${Math.round(44 * k)}px;line-height:1.15;color:${K.ink};font-weight:700">Reptiles And Amphibians<br><span style="color:${K.muted};font-weight:500">In The Care Guide</span></div>
+    </div>
+  `);
+}
+// 5: Duchess's Refusals row and warning zoomed in, her weight chart under it, offset
+function drawRefuse(c, s) {
+  const { W, H } = s, { k, ex } = scale(s);
+  const rw = Math.round(1000 * k), ry = Math.round(560 * k + ex * 0.3), rh = cardH(c.rows, rw);
+  const ww = Math.round(880 * k), wy = ry + rh + Math.round(80 * k + ex * 0.2), wh = cardH(c.weight, ww);
+  return page(s, W, `
+    ${bark(s, { y: 0, w: W, h: H, op: 0.22, seed: 21, mask: false })}
+    <div class="abs" style="left:0;top:0;width:${W}px;height:${H}px;background:linear-gradient(180deg,rgba(6,20,10,.9) 0%,rgba(6,20,10,.4) 40%,rgba(6,20,10,.75) 100%)"></div>
+    ${kick(s, 66, Math.round(100 * k + ex * 0.03), "Fed / Refused")}
+    <div class="hl" style="left:${Math.round(62 * k)}px;top:${Math.round(154 * k + ex * 0.04)}px;width:${Math.round(960 * k)}px;font-size:${Math.round(116 * k)}px">Refused Again? <em>See The Streak</em></div>
+    ${card(c.rows, rw, { x: Math.round(40 * k), y: ry, r: Math.round(36 * k), style: "padding:" + Math.round(10 * k) + "px 0" })}
+    ${card(c.weight, ww, { x: W - ww - Math.round(40 * k), y: wy + Math.round(20 * k), r: Math.round(36 * k), style: "border-color:rgba(240,163,68,.45)" })}
+    <div class="sub abs" style="left:${Math.round(66 * k)}px;top:${wy + wh + Math.round(90 * k + ex * 0.2)}px;width:${Math.round(940 * k)}px">Every Refusal Logged, With Her Weight Since The Last Meal</div>
+  `);
+}
+// 6: big type, then the bulbs zoomed in edge to edge, then the bulb's row on Today
+function drawBulb(c, s) {
+  const { W, H } = s, { k, ex } = scale(s);
+  const mw = W + Math.round(20 * k), my = Math.round(590 * k + ex * 0.35), mh = cardH(c.list, mw);
+  const tw = Math.round(960 * k), ty = my + mh + Math.round(50 * k + ex * 0.25), th = cardH(c.row, tw), subY = ty + th + Math.round(40 * k), fits = subY + 60 * k < H - 30 * k;
+  return page(s, W, `
+    ${bark(s, { y: Math.round(H * 0.6), w: W, h: Math.round(H * 0.4), op: 0.35, seed: 17 })}
+    <div class="hl" style="left:${Math.round(70 * k)}px;top:${Math.round(110 * k + ex * 0.05)}px;font-size:${Math.round(118 * k)}px;line-height:1.04">UVB Bulbs Fade.<br>Know When<br><em>To Swap.</em></div>
+    <div class="abs" style="left:0;top:${my}px"><img src="${c.list.src}" style="display:block;width:${mw}px;height:${mh}px;-webkit-mask-image:linear-gradient(90deg,#000 0,#000 92%,transparent 100%)"></div>
+    ${card(c.row, tw, { x: Math.round(60 * k), y: ty, r: Math.round(30 * k) })}
+    ${fits ? `<div class="sub abs" style="left:${Math.round(70 * k)}px;top:${subY}px;width:${Math.round(940 * k)}px;font-size:${Math.round(38 * k)}px">On Today 3 Weeks Before The Replace By Date</div>` : ""}
+  `);
+}
+// 7: a phone on Freezer & Feeders, the log sheet's Feeder and freezer count over it
+function drawFreezer(c, s) {
+  const { W, H } = s, { k, ex } = scale(s), pw = Math.round(640 * k), px = W - pw - Math.round(50 * k), py = Math.round(640 * k + ex * 0.25);
+  const sw = Math.round(780 * k), sy = H - cardH(c.sheet, sw) - Math.round(90 * k + ex * 0.15);
+  return page(s, W, `
+    ${bark(s, { y: Math.round(H * 0.3), w: W, h: Math.round(H * 0.7), op: 0.4, seed: 14 })}
+    ${glow(s, W * 0.2, sy, Math.round(700 * k))}
+    ${kick(s, 66, Math.round(96 * k + ex * 0.03), "Freezer &amp; Feeders")}
+    <div class="hl" style="left:${Math.round(62 * k)}px;top:${Math.round(150 * k + ex * 0.04)}px;width:${Math.round(960 * k)}px;font-size:${Math.round(108 * k)}px">Every Feeding Comes <em>Out Of The Freezer</em></div>
+    ${phone(s, c.page, pw, { x: px, y: py })}
+    ${card(c.sheet, sw, { x: Math.round(40 * k), y: sy, r: Math.round(36 * k), style: "border-color:rgba(240,163,68,.5)" })}
+  `);
+}
+// 8: the price, big, over the bark; Corkbark Free's Animals tab below
+function drawFree(c, s) {
+  const { W, H } = s, { k, ex } = scale(s), pw = Math.round(640 * k);
+  return page(s, W, `
+    ${bark(s, { y: 0, w: W, h: Math.round(1050 * k + ex * 0.3), op: 0.7, seed: 2 })}
+    <div class="abs" style="left:0;top:0;width:${W}px;height:${Math.round(1050 * k + ex * 0.3)}px;background:linear-gradient(180deg,rgba(6,20,10,.7) 0%,rgba(6,20,10,.35) 45%,${K.bg} 100%)"></div>
+    <div class="hl" style="left:${Math.round(62 * k)}px;top:${Math.round(110 * k + ex * 0.05)}px;width:${Math.round(960 * k)}px;font-size:${Math.round(150 * k)}px;line-height:.98">Free For ${FREE}&nbsp;Animals.<br><em>No Ads.</em></div>
+    <div class="sub abs" style="left:${Math.round(66 * k)}px;top:${Math.round(612 * k + ex * 0.1)}px;width:${Math.round(940 * k)}px;color:${K.ink}">Everything Else Included. No Account Needed. Corkbark Pro Removes The Limit.</div>
+    ${phone(s, c.free, pw, { x: Math.round((W - pw) / 2), y: Math.round(960 * k + ex * 0.35) })}
+  `);
+}
+
+// ---------- contact sheet: the new Play set over the live one ----------
+function sheet(rows) {
+  const tw = 270, th = 480, gap = 24, pad = 50, lab = 70, cols = Math.max(...rows.map((r) => r.files.length));
+  const w = pad * 2 + cols * tw + (cols - 1) * gap, h = rows.length * (lab + th) + pad * 2 + (rows.length - 1) * 40;
+  let y = pad, body = "";
+  for (const r of rows) {
+    body += `<div style="position:absolute;left:${pad}px;top:${y}px;font:700 34px Inter;color:${K.accent}">${r.label}</div>`;
+    r.files.forEach((f, i) => { body += `<img src="data:image/png;base64,${fs.readFileSync(f).toString("base64")}" style="position:absolute;left:${pad + i * (tw + gap)}px;top:${y + lab}px;width:${tw}px;height:${th}px;border-radius:10px">`; });
+    y += lab + th + 40;
+  }
+  return { w, h, html: `<!doctype html><html><head><meta charset="utf-8"></head><body style="margin:0;width:${w}px;height:${h}px;background:#030a05;position:relative">${body}</body></html>` };
+}
+// every picture: a PNG of exactly this size, RGB (no alpha: the App Store refuses transparency)
+function checkPng(f, W, H) {
+  const b = fs.readFileSync(f), w = b.readUInt32BE(16), h = b.readUInt32BE(20), type = b[25];
+  if (w !== W || h !== H || type !== 2) throw new Error(`${path.relative(ROOT, f)}: ${w}x${h}, PNG color type ${type} (wanted ${W}x${H}, RGB)`);
+}
+// words no picture may carry (checked in the captured pages' text)
+const FORBIDDEN = [/home assistant/i, /\bowner\b/i, /test build/i];
+
+async function main() {
+  const args = process.argv.slice(2), which = args.filter((a) => SETS[a]), want = args.map(Number).filter(Boolean);
+  const sets = (which.length ? which : ["play", "ios"]).flatMap((k) => SETS[k]);
+  const list = IMAGES.filter((im) => !want.length || im.n.some((n) => want.includes(n)));
+  const { chromium } = require("playwright");
+  const browser = await chromium.launch();
+  const builds = {};
+  try {
+    for (const s of sets) {
+      if (!builds[s.store]) { const b = buildWww(s.store); b.srv = await serve(b.www); b.url = `http://127.0.0.1:${b.srv.address().port}/index.html`; builds[s.store] = b; }
+      const url = builds[s.store].url, out = path.join(ROOT, s.out); fs.mkdirSync(out, { recursive: true });
+      const fp = await (await browser.newContext({ viewport: { width: 2 * s.W, height: s.H }, deviceScaleFactor: 1 })).newPage();
+      for (const im of list) {
+        const caps = {};
+        for (const name of im.caps) {
+          const h = await openApp(browser, url, { vw: s.vw, vh: s.vh, store: s.store, owned: !im.free, free: !!im.free });
+          Object.assign(caps, await CAP[name](h));
+          const text = await h.page.evaluate(() => document.body.innerText);
+          const bad = FORBIDDEN.find((re) => re.test(text)); if (bad) throw new Error(`${im.files[0]}: the page says ${bad}`);
+          if (h.errs.length) throw new Error(`${im.files[0]}: page errors: ${h.errs.join("; ")}`);
+          await h.ctx.close();
+        }
+        await fp.setViewportSize({ width: im.wide ? 2 * s.W : s.W, height: s.H });
+        await fp.setContent(im.draw(caps, s)); await fp.evaluate(() => document.fonts.ready); await fp.waitForTimeout(300);
+        for (let i = 0; i < im.files.length; i++) {
+          const f = path.join(out, im.files[i]);
+          await fp.screenshot({ path: f, clip: { x: i * s.W, y: 0, width: s.W, height: s.H } }); checkPng(f, s.W, s.H);
+          console.log(`wrote ${s.out}/${im.files[i]}  (${im.say[i]})`);
+        }
+      }
+      if (s.key === "play" && !want.length) {
+        const nu = IMAGES.flatMap((im) => im.files).map((f) => path.join(out, f));
+        const oldDir = path.join(ROOT, "store/reptile/screenshots"), old = fs.readdirSync(oldDir).filter((f) => f.endsWith(".png")).sort().map((f) => path.join(oldDir, f));
+        const sh = sheet([{ label: "New (store/reptile/screenshots-v2)", files: nu }, { label: "Live Set (store/reptile/screenshots)", files: old }]);
+        await fp.setViewportSize({ width: sh.w, height: sh.h }); await fp.setContent(sh.html); await fp.waitForTimeout(300);
+        await fp.screenshot({ path: path.join(out, "compare.png") });
+        console.log(`wrote ${s.out}/compare.png`);
+      }
+      await fp.context().close();
+    }
+  } finally {
+    await browser.close();
+    for (const b of Object.values(builds)) { b.srv.close(); fs.rmSync(b.tmp, { recursive: true, force: true }); }
+  }
+}
+
+module.exports = { IMAGES, SETS, buildWww, serve, openApp };
+if (require.main === module) main().catch((e) => { console.error(e); process.exit(1); });
