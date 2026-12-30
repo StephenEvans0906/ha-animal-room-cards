@@ -479,11 +479,12 @@
     r.querySelectorAll("[data-tsort]").forEach((el) => el.addEventListener("click", () => { pref("sort", el.dataset.tsort); card._toast(`✅ Colonies Sorted By ${(SORTS.find(([k]) => k === el.dataset.tsort) || [])[1]}`); card._render(); r.querySelector(`[data-tsort="${el.dataset.tsort}"]`)?.focus(); }));
     r.getElementById("tsortx")?.addEventListener("click", () => { s.isoSort = false; card._render(); });
     r.getElementById("tsortov")?.addEventListener("click", (e) => { if (e.target.id === "tsortov") { s.isoSort = false; card._render(); } });
-    r.getElementById("tracksopen")?.addEventListener("click", () => { s.isoSort = false; s.isoRacks = true; card._render(); setTimeout(() => r.querySelector("[data-trackin]")?.focus(), 30); });
+    r.getElementById("tracksopen")?.addEventListener("click", () => { s.isoSort = false; s.isoRacks = true; if (card._lastTap && card._lastTap.k === "racks") card._lastTap = null; card._render(); setTimeout(() => r.querySelector("[data-trackin]")?.focus(), 30); });
     r.querySelectorAll("[data-trackin]").forEach((el) => el.addEventListener("input", () => { s.isoRackT = { ...(s.isoRackT || {}), [el.dataset.trackin]: el.value }; }));
     const racksClose = () => { const typed = s.isoRackT && Object.keys(s.isoRackT).length; s.isoRacks = false; s.isoRackT = null; card._render(); if (typed) card._toast("Discarded Changes"); };
     r.getElementById("tracksx")?.addEventListener("click", racksClose);
     r.getElementById("trackscancel")?.addEventListener("click", racksClose);
+    // (once: a double tap on Save lands once; opening the sheet again starts a new save, so its Save isn't taken for one)
     r.getElementById("trackssave")?.addEventListener("click", once(card, "racks", () => racksSave(card)));
     // the Log sheet
     const ov = r.getElementById("isosheetov");

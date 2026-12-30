@@ -37,7 +37,9 @@ const P = (it) => JSON.parse(it.description);
   await t.click('[data-act="close"]');
   // Keep Them is refused past the limit
   await t.click('[data-act="sampleskeep"]');
-  check(/Not Kept/.test(t.toast()) && db().lists.animals.filter((x) => P(x).sample).length === 3, "Keep Them is refused when they wouldn't fit");
+  // (green: refused with the Pro sheet and the reason, like Add and Bring Back, not a dead-end toast)
+  check(/Samples Not Kept/.test((t.$("#prowhy") || {}).textContent || "") && /3 samples would make 8 active animals/.test(t.$("#prowhy").textContent) && db().lists.animals.filter((x) => P(x).sample).length === 3, "Keep Them is refused when they wouldn't fit: the Pro sheet says why");
+  await t.click('[data-act="close"]');
 
   // the backup leaves samples out
   t.w.__noDownload = true;
