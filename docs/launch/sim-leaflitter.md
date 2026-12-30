@@ -222,7 +222,7 @@ Size: S = under a day, M = a few days, L = a week or more.
 **40. Room Over Time Shows Splits And Imports As Arrivals**
 - Bug · Beginner, Collector (2) · S · Mark split-ins as splits (the legend's "Split Out" never appears); don't plot import dates as growth.
 
-**41. Toasts And Sticky Bars Cover Forms**
+**41. Toasts And Bottom Bars Cover Forms**
 - Friction · Beginner, Casual, Weekly Keeper (3) · S · Toasts sit over fields and follow you to another bin; the Add sheet's Cancel/Add bar covers Rough Count and What I Paid; the "+ Log" button covers the last card on small screens. Shorter toasts, cleared on page change; pad lists.
 
 **42. Square List Image: Last Row Hits The Footer**
