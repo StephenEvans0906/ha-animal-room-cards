@@ -9,9 +9,9 @@
 //   to someone waiting offers Remove From Waitlist on its toast (wire, Dec 30 2026).
 // - Sale details (free): tap a sale in the Sales Log: its shipping (added on the Sale form's 📦 Shipped row, or here), and
 //   Buyer Reports DOA (how many arrived dead, a refund): saved on the sale entry as `ship` / `doa` (synced like any entry);
-//   a refund counts with the sale's fees in Money (isopod-room-card.js _modelRest), so the net stays right.
+//   a refund is its own Refunds row in Money on the day it was reported (isopod-room-card.js _modelRest), so the net stays right.
 // - Available List (text and Square image both free, like everything but the colony limit): every line with a count, its starter size, price and how many starters
-//   are ready (from the live counts; each bin keeps a breeding group). Prices typed are kept on the bins (`sell`
+//   are ready (from the live counts; each line keeps one breeding group across its bins, a Sale Stock bin none). Prices typed are kept on the bins (`sell`
 //   {price, size}) for next time; the first time, the last sale of the line fills them in.
 // Drawn as Colony Tools sheets (isobreed.js sheetHtml / bind call html / bind here).
 (function () {
@@ -92,7 +92,11 @@
     const row = (k, name) => { if (!by.has(k)) by.set(k, { key: k, name, n: 0, amt: 0, qty: 0, last: "", rows: [], wants: [], note: "", undated: 0 }); return by.get(k); };
     for (const p of salesOf(c)) { const nm = str(p.buyer).replace(/\s+/g, " "); if (!nm) continue; const x = row(keyOf(nm), nm); if (x.name === x.name.toLowerCase() && nm !== nm.toLowerCase()) x.name = nm; // (the capitalized spelling, when one was typed)
  x.n++; if (!p.date) x.undated++; x.amt += p.event === "Sold" && !p.noPrice ? +p.price || 0 : 0; x.qty += p.qty || 0; x.rows.push(p); if (String(p.date || "") > x.last) x.last = String(p.date || ""); }
-    for (const [k, e] of Object.entries(bk)) { const x = row(k, e.name); if (!x.rows.length || x.name === x.name.toLowerCase()) x.name = e.name; x.wants = e.wants || []; x.note = e.note || ""; }
+    for (const [k, e] of Object.entries(bk)) { const x = row(k, e.name); if (!x.rows.length || x.name === x.name.toLowerCase()) x.name = e.name; x.wants = e.wants || []; x.note = e.note || "";
+      // (Seller sim D3: a Paid claim is money they've paid you, not logged as a sale yet; Log Sale closes the claim, so
+      // nothing is counted twice)
+      x.claimPaid = Math.round((e.claims || []).filter((c) => c.state === "paid" && c.price != null).reduce((a, c) => a + c.price * (c.n || 1), 0) * 100) / 100; }
+    for (const x of by.values()) { x.claimPaid = x.claimPaid || 0; x.amt = Math.round(x.amt * 100) / 100; x.paid = Math.round((x.amt + x.claimPaid) * 100) / 100; }
     return [...by.values()];
   }
   // everyone waiting for a line (a want matches a bin's line, or its species, ignoring case)
@@ -145,14 +149,21 @@
     const all = []; for (const [k, e] of Object.entries(book().b)) for (const w of e.wants || []) all.push({ key: k, name: e.name, ...w });
     const list = (only ? all.filter((x) => { const k = keyOf(x.what); return k === keyOf(lineOf(only)) || k === keyOf(B().speciesOf ? B().speciesOf(only) : only) || k === keyOf(only); }) : all).sort((a, b) => String(a.at).localeCompare(String(b.at)));
     if (!list.length) return "";
-    return `<div class="sect2">Waitlist</div>${list.map((x) => `<button class="iso-row isosell-row" data-isobuyer="${esc(x.key)}"><span class="nm">${esc(x.name)}<small>${esc([`Waiting For ${x.what}`, x.n ? `${fmtN(x.n)} Wanted` : "", `Since ${short(x.at)}`].filter(Boolean).join(" · "))}</small></span><span class="chev" aria-hidden="true">›</span></button>`).join("")}`;
+    // (Seller sim D7: a waitlist entry turns into a claim in one tap: 🔖 Claim opens Add A Claim filled in)
+    return `<div class="sect2">Waitlist</div>${list.map((x) => `<div class="isosell-wrow"><button class="iso-row isosell-row" data-isobuyer="${esc(x.key)}"><span class="nm">${esc(x.name)}<small>${esc([`Waiting For ${x.what}`, x.n ? `${fmtN(x.n)} Wanted` : "", `Since ${short(x.at)}`].filter(Boolean).join(" · "))}</small></span><span class="chev" aria-hidden="true">›</span></button>${wantClaimBtn(x.key, x)}</div>`).join("")}`;
+  }
+  const wantClaimBtn = (key, w) => `<button class="k-btn sec iso-btn isosell-wclaim" data-isowantclaim="${esc(w.id)}" data-wkey="${esc(key)}" aria-label="${esc(`Claim ${w.what} For ${w.name || ""}`.replace(/ For $/, ""))}">🔖 Claim${proOn() ? "" : " (Pro)"}</button>`;
+  // the Available List line a want is for (its line, or a line of its species), or null
+  function wantLine(card, c, w) {
+    const ls = lines(card, c), k = lkey(w.what);
+    return ls.find((x) => lkey(x.line) === k) || ls.find((x) => x.bins.some((b) => keyOf(B().speciesOf ? B().speciesOf(b.summary) : b.summary) === keyOf(w.what))) || null;
   }
   function buyersHtml(card, c) {
     const s = card._state, list = people(card, c).sort((a, b) => String(b.last).localeCompare(String(a.last)) || a.name.localeCompare(b.name));
     const only = s.isoSellBin || "";
     const body = `${only ? "" : `<div class="muted" style="margin:0 0 8px">Everyone you've sold or traded to, with a note and what they're waiting for. Kept on this phone and in your backup file.</div>`}
       ${waitlistHtml(card, only)}
-      ${only ? "" : `<div class="sect2">Buyers</div>${list.length ? list.map((x) => `<button class="iso-row isosell-row" data-isobuyer="${esc(x.key)}"><span class="nm">${esc(x.name)}<small>${esc([x.n ? `${x.n} ${x.n === 1 ? "Entry" : "Entries"}` : "No Sales Yet", x.last ? `Last ${short(x.last)}` : "", x.undated ? `${x.undated} Undated` : "", x.wants.length ? `Waiting For ${x.wants.map((w) => w.what).join(", ")}` : ""].filter(Boolean).join(" · "))}</small></span>${x.amt ? `<b class="pos">${esc(money(x.amt))}</b>` : `<span class="chev" aria-hidden="true">›</span>`}</button>`).join("") : `<div class="muted">No buyers yet: sales with a Buyer show here.</div>`}
+      ${only ? "" : `<div class="sect2">Buyers</div>${list.length ? list.map((x) => `<button class="iso-row isosell-row" data-isobuyer="${esc(x.key)}"><span class="nm">${esc(x.name)}<small>${esc([x.n ? `${x.n} ${x.n === 1 ? "Entry" : "Entries"}` : "No Sales Yet", x.last ? `Last ${short(x.last)}` : "", x.undated ? `${x.undated} Undated` : "", x.wants.length ? `Waiting For ${x.wants.map((w) => w.what).join(", ")}` : ""].filter(Boolean).join(" · "))}</small></span>${x.paid ? `<b class="pos">${esc(money(x.paid))}</b>` : `<span class="chev" aria-hidden="true">›</span>`}</button>`).join("") : `<div class="muted">No buyers yet: sales with a Buyer show here.</div>`}
       <div class="sect2">Add Someone</div>
       <div class="row2"><label>Name<input id="bb_new" maxlength="80" autocomplete="off" placeholder="Who"></label><label>Waiting For (Optional)<input id="bb_newwant" maxlength="80" list="bb_lines" autocomplete="off" placeholder="Rubber Ducky"></label></div>
       ${linesList(card)}
@@ -163,12 +174,13 @@
   function buyerHtml(card, c) {
     const s = card._state, k = s.isoBuyer, x = people(card, c).find((p) => p.key === k);
     if (!x) return wrap("isobuyer", "Buyer", `<div class="note">⚠️ That Buyer Isn't Here Any More</div>`);
-    const spent = x.amt, rows = x.rows;
+    const spent = x.paid, rows = x.rows;
     const body = `<div class="iso-stats"><div><b>${fmtN(x.n)}</b><span>${x.n === 1 ? "Entry" : "Entries"}</span></div><div><b>${fmtN(x.qty)}</b><span>Isopods</span></div><div><b class="pos">${esc(money(spent))}</b><span>Paid You</span></div></div>
+      ${x.claimPaid ? `<div class="muted small" id="bb_claimpaid">${esc(`${money(x.claimPaid)} of that is on Paid claims, not logged as a sale yet.`)}</div>` : ""}
       ${x.undated ? `<div class="muted small">${x.undated === 1 ? "1 entry has" : `${x.undated} entries have`} no readable date, so Money and the Sales Log count ${x.undated === 1 ? "it" : "them"} only under All Time. Fix the date with ✏️ on the Log tab.</div>` : ""}
       ${buyerClaimsHtml(x)}
       <div class="sect2">Waiting For</div>
-      ${x.wants.length ? x.wants.map((w) => `<div class="iso-row"><span class="nm">${esc(w.what)}<small>${esc([w.n ? `${fmtN(w.n)} Wanted` : "", `Since ${short(w.at)}`].filter(Boolean).join(" · "))}</small></span><button class="k-btn sec iso-btn" data-isowantx="${esc(w.id)}" aria-label="${esc(`Remove ${w.what} From ${x.name}'s Waitlist`)}">Remove</button></div>`).join("") : `<div class="muted small">Nothing yet.</div>`}
+      ${x.wants.length ? x.wants.map((w) => `<div class="iso-row"><span class="nm">${esc(w.what)}<small>${esc([w.n ? `${fmtN(w.n)} Wanted` : "", `Since ${short(w.at)}`].filter(Boolean).join(" · "))}</small></span><span class="isosell-wbtns">${wantClaimBtn(x.key, { ...w, name: x.name })}<button class="k-btn sec iso-btn" data-isowantx="${esc(w.id)}" aria-label="${esc(`Remove ${w.what} From ${x.name}'s Waitlist`)}">Remove</button></span></div>`).join("") : `<div class="muted small">Nothing yet.</div>`}
       <div class="row2"><label>Line Or Species<input id="bb_what" maxlength="80" list="bb_lines" autocomplete="off" placeholder="Rubber Ducky"></label><label>How Many (Optional)<input id="bb_n" inputmode="numeric" autocomplete="off" placeholder="10"></label></div>
       ${linesList(card)}
       <button class="k-btn sec iso-btn wide" id="bb_want">⏳ Add To Waitlist</button>
@@ -199,7 +211,7 @@
     const doaBlock = f === "doa" ? `<div class="row2"><label>How Many Arrived Dead<input id="sd_dead" inputmode="numeric" autocomplete="off" placeholder="${p.qty ? `Of ${esc(String(p.qty))}` : "0"}" value="${esc(doa && doa.n != null ? doa.n : "")}"></label><label>Refund $ (Optional)<input id="sd_ref" inputmode="decimal" autocomplete="off" placeholder="0" value="${esc(doa && doa.refund ? doa.refund : "")}"></label></div>
         <label>Note (Optional)<input id="sd_dnote" maxlength="200" autocomplete="off" placeholder="Photo sent, box was cold, reshipped" value="${esc((doa && doa.note) || "")}"></label>
         <div class="iso-btns"><button class="k-btn sec iso-btn" data-isosaleform="">Cancel</button><button class="k-btn pri iso-btn gold" id="sd_doago">💾 Save DOA Report</button></div>`
-      : doa ? `${kv("Reported", doa.date ? pretty(doa.date) : "")}${kv("Arrived Dead", doa.n != null ? `${fmtN(doa.n)}${p.qty ? ` Of ${fmtN(p.qty)}` : ""}` : "")}${kv("Refunded", W.IsopodLogic.priceOf(doa.refund) ? `${money(W.IsopodLogic.priceOf(doa.refund))} (In Money With Fees)` : "")}${doa.note ? `<div class="notes">${esc(doa.note)}</div>` : ""}<div class="iso-btns"><button class="k-btn sec iso-btn" data-isosaleform="doa">✏️ Change</button><button class="k-btn sec iso-btn" id="sd_doadel">🗑️ Remove DOA Report</button></div>`
+      : doa ? `${kv("Reported", doa.date ? pretty(doa.date) : "")}${kv("Arrived Dead", doa.n != null ? `${fmtN(doa.n)}${p.qty ? ` Of ${fmtN(p.qty)}` : ""}` : "")}${kv("Refunded", W.IsopodLogic.priceOf(doa.refund) ? `${money(W.IsopodLogic.priceOf(doa.refund))} (In Money As A Refund)` : "")}${doa.note ? `<div class="notes">${esc(doa.note)}</div>` : ""}<div class="iso-btns"><button class="k-btn sec iso-btn" data-isosaleform="doa">✏️ Change</button><button class="k-btn sec iso-btn" id="sd_doadel">🗑️ Remove DOA Report</button></div>`
       : `<div class="iso-btns"><button class="k-btn sec iso-btn" data-isosaleform="doa">☠️ Buyer Reports DOA</button></div>`;
     const body = `${facts}<div class="sect2">📦 Shipping</div>${shipBlock}<div class="sect2">Arrival</div>${doaBlock}
       ${p.buyer ? `<div class="iso-btns" style="margin-top:12px"><button class="k-btn sec iso-btn" data-isobuyer="${esc(keyOf(p.buyer))}">📒 ${esc(p.buyer)}'s Page</button></div>` : ""}`;
@@ -254,16 +266,26 @@
     for (const x of rowsNow(card, c).filter((r) => r.on)) {
       const t = o[x.line] || {};
       for (const k of ["size", "price", "ready"]) { if (t[k] == null) continue; const e = avRead(k, t[k]).err; if (e) return `${x.line}: ${e}`; }
-      // (R6: this text goes to buyers, so a Ready is never more than the bins can spare at this starter size)
-      const spare = spareOf(x, x.size);
-      if (x.ready > spare) return `${x.line}: Ready Can Be At Most ${fmtN(spare)}, What The Bins Can Spare At ${fmtN(x.size)} Ct (Each Keeps ${fmtN(Math.max(KEEP, x.size))}${x.claims && x.claims.length ? ", Less Claims" : ""})`;
+      // (a typed Ready is the keeper's own, as the sheet says, and may dig into the breeding group; this text goes to buyers,
+      // so it is never more starters than the bins hold at this size: Seller sim D13, "Ready Can Be At Most 0")
+      const most = mostOf(x, x.size);
+      if (x.ready > most) return `${x.line}: Ready Can Be At Most ${fmtN(most)}: The Bins Hold About ${fmtN(animalsOf(x.bins))}${x.claims && x.claims.length ? ", Less Claims" : ""}`;
     }
     return "";
   }
-  // how many starters a line's bins can spare at this starter size (each bin keeps KEEP, or a starter's worth, to breed)
-  // Ready less the starters claims keep back (each claim at its own size, else this one)
+  // how many starters a line's bins can spare at this starter size: the line keeps KEEP (or a starter's worth) to breed once,
+  // across all its bins, not in every bin (Stephen, Dec 30 2026: splitting a line into starter bins made its stock vanish);
+  // a bin switched to Sale Stock (Edit Bin) keeps nothing back. Ready less the starters claims keep back (each claim at its
+  // own size, else this one)
   const spareOf = (x, size) => Math.max(0, readyFor(x.bins, size) - Math.ceil(heldOf(x.claims || [], size) / size));
-  const readyFor = (bins, size) => { const keep = Math.max(KEEP, size); return bins.reduce((a, b) => { const cn = B().countOf ? B().countOf(b) : { n: null }; return a + (cn.n != null ? Math.floor(Math.max(0, cn.n - keep) / size) : 0); }, 0); };
+  const saleStock = (b) => !!(b && b._d && b._d.saleStock === true);
+  const animalsOf = (bins) => bins.reduce((a, b) => { const cn = B().countOf ? B().countOf(b) : { n: null }; return a + (cn.n != null && cn.n > 0 ? cn.n : 0); }, 0);
+  const readyFor = (bins, size) => {
+    const keep = Math.max(KEEP, size), stock = animalsOf(bins.filter(saleStock)), breed = animalsOf(bins.filter((b) => !saleStock(b)));
+    return Math.floor((stock + Math.max(0, breed - keep)) / size);
+  };
+  // the most a typed Ready can be: every counted animal of the line, at this starter size (less what claims keep back)
+  const mostOf = (x, size) => Math.max(0, Math.floor(animalsOf(x.bins) / size) - Math.ceil(heldOf(x.claims || [], size) / size));
   // what's typed in the sheet, over the defaults
   function rowsNow(card, c) {
     const s = card._state, o = (s.isoAvail && s.isoAvail.rows) || {};
@@ -272,10 +294,15 @@
       const size = t.size != null && t.size !== "" ? rd("size") : x.size, price = t.price != null ? (t.price === "" ? null : rd("price")) : x.price;
       // (Ready follows the Starter Size until the keeper types a Ready of their own: D9, competing boxes)
       const sz0 = size > 0 ? size : x.size, ready = t.ready != null && t.ready !== "" ? rd("ready") : sz0 !== x.size ? spareOf(x, sz0) : x.ready;
-      const on = x.quarBad ? false : t.on != null ? !!t.on : x.ready > 0 && !x.quarantine;
+      // (a line left off stays off next time, on this phone: Seller sim D2, unticks came back the next day)
+      const on = x.quarBad ? false : t.on != null ? !!t.on : x.ready > 0 && !x.quarantine && !avOff().has(lkey(x.line));
       return { ...x, size: size > 0 ? size : x.size, price: price > 0 ? price : null, ready: ready != null && ready >= 0 ? ready : 0, on, typed: t };
     });
   }
+  // the lines left off the Available List on this phone (localStorage, line keys)
+  const AV_OFF = "isopod/pref.availOff";
+  const avOff = () => { try { const v = JSON.parse(W.localStorage.getItem(AV_OFF) || "[]"); return new Set(Array.isArray(v) ? v.filter((x) => typeof x === "string").slice(0, 500) : []); } catch (e) { return new Set(); } };
+  const avOffSet = (line, off) => { const z = avOff(), k = lkey(line); if (off) z.add(k); else z.delete(k); try { W.localStorage.setItem(AV_OFF, JSON.stringify([...z])); return true; } catch (e) { return false; } };
   const sizeWord = (x) => (x.springtail ? `${fmtN(x.size)} ct Culture` : `${fmtN(x.size)} ct`);
   const titleOf = (card) => str((card._state.isoAvail || {}).title) || "Available Now";
   function availText(card, c) {
@@ -308,12 +335,12 @@
     if (!rows.length) return wrap("isoavail", "Available List", `<div class="iso-empty"><div class="big" aria-hidden="true">📣</div><h2>No Counts Yet</h2><p>The list is made from your colonies' counts. Log a Count Update on the colonies you sell from.</p></div>`);
     const text = availText(card, c);
     const rowHtml = (x, i) => `<div class="isosell-av${x.on ? "" : " off"}"><div class="isosell-avh">
-        <label class="isosell-on"><input type="checkbox" data-avon="${i}" ${x.on ? "checked" : ""}${x.quarBad ? " disabled" : ""}><span><b>${esc(x.line)}</b><small>${esc([`About ${fmtN(x.n)}${x.bins.length > 1 ? ` In ${x.bins.length} Bins` : ""}`, x.quarantine ? "In Quarantine" : "", x.quarBad ? `⚠️ ${x.quarBad}: Fix It In Edit Bin` : ""].filter(Boolean).join(" · "))}</small>${(() => { const w = lineWait(card, x); return w.length ? `<small class="isosell-wait">⏳ ${w.length} Waiting: ${esc(whoTxt(w))}</small>` : ""; })()}${x.claims.length ? `<small class="isosell-wait">🔖 ${esc(claimTxt(x.claims))}: Off Ready Until Sold</small>` : ""}</span></label>
+        <label class="isosell-on"><input type="checkbox" data-avon="${i}" ${x.on ? "checked" : ""}${x.quarBad ? " disabled" : ""}><span><b>${esc(x.line)}</b><small>${esc([`About ${fmtN(x.n)}${x.bins.length > 1 ? ` In ${x.bins.length} Bins` : ""}`, x.bins.some(saleStock) ? (x.bins.every(saleStock) ? "All Sale Stock" : (() => { const k = x.bins.filter(saleStock).length; return `${k} Sale Stock ${k === 1 ? "Bin" : "Bins"}`; })()) : "", x.quarantine ? "In Quarantine" : "", x.quarBad ? `⚠️ ${x.quarBad}: Fix It In Edit Bin` : ""].filter(Boolean).join(" · "))}</small>${(() => { const w = lineWait(card, x); return w.length ? `<small class="isosell-wait">⏳ ${w.length} Waiting: ${esc(whoTxt(w))}</small>` : ""; })()}${x.claims.length ? `<small class="isosell-wait">🔖 ${esc(claimTxt(x.claims))}: Off Ready Until Sold</small>` : ""}</span></label>
         <button class="link small isosell-clbtn" data-isoclaims="${esc(x.line)}" aria-label="${esc(`Claims And Holds For ${x.line}`)}">🔖 ${x.claims.length ? "Claims" : "Claim"}${proOn() ? "" : " (Pro)"}</button></div>
         <div class="row3"><label>Starter Size<input data-avsize="${i}" inputmode="numeric" autocomplete="off" value="${esc(x.typed.size != null ? x.typed.size : x.size)}"></label><label>Price $<input data-avprice="${i}" inputmode="decimal" autocomplete="off" placeholder="Ask" value="${esc(x.typed.price != null ? x.typed.price : x.price != null ? x.price : "")}"></label><label>Ready<input data-avready="${i}" inputmode="numeric" autocomplete="off" value="${esc(x.typed.ready != null ? x.typed.ready : x.ready)}"></label></div>
       </div>`;
     const prev = X && X.svg ? `<div class="isoch-prev square"><img id="isoavimg" src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(X.svg(availList(card, c)))}" alt="Preview Of The Available List Image"></div>` : "";
-    const body = `<div class="muted" style="margin:0 0 8px">From your live counts. Each bin keeps ${KEEP} (or a starter's worth) to breed; change any number. Prices you type are kept for next time.</div>
+    const body = `<div class="muted" style="margin:0 0 8px">From your live counts. Each line keeps ${KEEP} (or a starter's worth) to breed across its bins, and a Sale Stock bin keeps none; change any number. Prices you type are kept for next time.</div>
       <label>Title<input id="av_title" maxlength="40" autocomplete="off" value="${esc(titleOf(card))}"></label>
       ${rows.map(rowHtml).join("")}
       <div class="sect2">Preview</div>
@@ -483,6 +510,16 @@
       cur.note = note; bk.b[x.key] = cur;
       await save(card, bk, note ? `✅ Note Saved For ${x.name}` : `✅ Note Cleared For ${x.name}`);
     });
+    // a waitlist entry → Add A Claim, filled in (the line, the buyer); adding it takes them off that waitlist
+    r.querySelectorAll("[data-isowantclaim]").forEach((el) => el.addEventListener("click", () => {
+      if (!proOn()) { showPro(); return; }
+      const e = book().b[el.dataset.wkey], w = e && (e.wants || []).find((x) => x.id === el.dataset.isowantclaim);
+      if (!w) { card._toast("⚠️ That Waitlist Entry Isn't Here Any More"); return; }
+      const ln = wantLine(card, c0(card), w);
+      if (!ln) { card._refuse(`No Counted Bin Of ${w.what} To Claim From: Log A Count Update First`); return; }
+      go(card, "claims", { isoClaimLine: ln.line, isoClaimF: { line: ln.line, who: e.name, n: "1", want: { key: el.dataset.wkey, id: w.id } } });
+      r.getElementById("cl_n")?.focus();
+    }));
     // a sale: shipping and DOA
     r.querySelectorAll("[data-isosaleform]").forEach((el) => el.addEventListener("click", () => { s.isoSaleForm = el.dataset.isosaleform; card._render(); }));
     r.getElementById("sd_shipgo")?.addEventListener("click", () => {
@@ -543,7 +580,11 @@
         const rb = r.querySelector(`[data-avready="${i}"]`), now = rowsNow(card, c)[i]; if (rb && now) rb.value = String(now.ready);
       }));
       r.querySelectorAll("[data-avsize], [data-avprice], [data-avready], #av_title").forEach((el) => { el.addEventListener("input", keepAv); el.addEventListener("change", () => { keepAv(); card._render(); }); });
-      r.querySelectorAll("[data-avon]").forEach((el) => el.addEventListener("change", () => { keepAv(); card._render(); }));
+      r.querySelectorAll("[data-avon]").forEach((el) => el.addEventListener("change", () => {
+        const x = lines(card, c)[+el.dataset.avon]; keepAv();
+        if (x && !avOffSet(x.line, !el.checked)) card._toast("⚠️ Couldn't Keep That Choice On This Phone");
+        card._render();
+      }));
       r.getElementById("av_copy")?.addEventListener("click", async () => {
         keepAv(); const bad = avCheck(card, c); if (bad) { card._refuse(bad); return; }
         const t = availText(card, c);
@@ -628,7 +669,7 @@
     r.getElementById("cl_pro")?.addEventListener("click", showPro);
     r.getElementById("cl_all")?.addEventListener("click", () => { s.isoClaimLine = null; card._render(); });
     // what's typed in Add A Claim is kept over a redraw
-    const keepF = () => { s.isoClaimF = { line: g("cl_line"), who: g("cl_who"), n: g("cl_n"), size: g("cl_size"), price: g("cl_price"), state: g("cl_state"), until: g("cl_hold") }; };
+    const keepF = () => { s.isoClaimF = { line: g("cl_line"), who: g("cl_who"), n: g("cl_n"), size: g("cl_size"), price: g("cl_price"), state: g("cl_state"), until: g("cl_hold"), ...(s.isoClaimF && s.isoClaimF.want ? { want: s.isoClaimF.want } : {}) }; };
     r.querySelectorAll("#cl_who, #cl_n, #cl_size, #cl_price, #cl_hold").forEach((el) => el.addEventListener("input", keepF));
     r.querySelectorAll("#cl_line, #cl_state").forEach((el) => el.addEventListener("change", () => { keepF(); card._render(); }));
     r.getElementById("cl_add")?.addEventListener("click", async () => {
@@ -649,9 +690,12 @@
       const bk = book(), k = keyOf(nm), cur = bk.b[k] || { name: nm, wants: [], keep: true };
       if ((cur.claims || []).length >= MAX_CLAIMS) { card._refuse(`Up To ${MAX_CLAIMS} Claims For One Buyer`); return; }
       cur.claims = [...(cur.claims || []), { id: `c${Date.now().toString(36)}`, what: ln.line, n, size, ...(price != null && isFinite(price) ? { price } : {}), state, ...(until ? { until } : {}), at: today() }];
+      // (from a waitlist entry: that want comes off the waitlist with the claim, said in the toast; Undo puts both back)
+      const wf = s.isoClaimF && s.isoClaimF.want, wOff = wf && wf.key === k && (cur.wants || []).some((x) => x.id === wf.id);
+      if (wOff) cur.wants = cur.wants.filter((x) => x.id !== wf.id);
       bk.b[k] = cur; s.isoClaimF = null;
       const what = `${fmtN(n)} × ${ln.line}`;
-      await save(card, bk, state === "held" ? `⏸ Held For ${nm} Until ${short(until)}: ${what}` : state === "paid" ? `💵 Paid: ${nm} · ${what}` : `🔖 Claimed: ${nm} · ${what}`);
+      await save(card, bk, (wOff ? (m) => `${m} · Off The Waitlist` : (m) => m)(state === "held" ? `⏸ Held For ${nm} Until ${short(until)}: ${what}` : state === "paid" ? `💵 Paid: ${nm} · ${what}` : `🔖 Claimed: ${nm} · ${what}`));
     });
     r.querySelectorAll("[data-clstate]").forEach((el) => el.addEventListener("click", () => {
       if (!proOn()) { showPro(); return; }
@@ -673,7 +717,7 @@
       const cl = claimsAll().find((x) => x.id === el.dataset.clsale); if (!cl) { card._toast("⚠️ That Claim Isn't Here Any More"); return; }
       const ln = lines(card, c).find((x) => lkey(x.line) === lkey(cl.what));
       const cnt = (b) => (B().countOf ? B().countOf(b).n : 0) || 0;
-      const bins = (ln ? ln.bins : card._model().bins.filter((b) => !b._d.archived && lkey(lineOfBin(b)) === lkey(cl.what))).slice().sort((a, b) => cnt(b) - cnt(a));
+      const bins = (ln ? ln.bins : card._model().bins.filter((b) => !b._d.archived && lkey(lineOfBin(b)) === lkey(cl.what))).slice().sort((a, b) => saleStock(b) - saleStock(a) || cnt(b) - cnt(a)); // (a Sale Stock bin first: it is what's for sale)
       if (!bins.length) { card._refuse(`${cl.what} Has No Active Bin To Sell From`); return; }
       const size = cl.size || (ln && ln.size) || 0, bin = bins[0].summary;
       Object.assign(s, { isoTool: null, isoSellStack: null, isoSellBin: null, isoAvail: null, isoClaimLine: null, isoClaimF: null, isoClaimHold: null, open: null, modal: "sale", saleType: "Sold", saleFor: bin, saleCat: null, saleWhat: null,
@@ -704,9 +748,11 @@
 .isosell-avh { display: flex; align-items: flex-start; gap: 6px; } .isosell-avh .isosell-on { flex: 1 1 auto; min-width: 0; }
 .isosell-clbtn { min-height: 44px; flex: 0 0 auto; white-space: nowrap; }
 .isosell-row3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; } .isosell-row3 input { width: 100%; box-sizing: border-box; }
+.isosell-wrow { display: flex; align-items: center; gap: 6px; border-top: 1px solid var(--iso-line); } .isosell-wrow > .iso-row { flex: 1 1 auto; min-width: 0; border-top: 0; }
+.isosell-wclaim { flex: 0 0 auto; min-height: 44px; white-space: nowrap; } .isosell-wbtns { display: flex; gap: 6px; flex: 0 0 auto; }
 .isosell-pro { margin: 0 0 10px; } .isosell-pro h3 { margin: 0 0 6px; }
 .isosell-pre { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; font-size: .92em; background: rgba(74,48,32,.45); border: 1px solid var(--iso-line); border-radius: 12px; padding: 10px; margin: 4px 0 10px; }
 `;
 
-  ARC.ISOSELL = { norm, book, people, waitingFor, waitOf, chipHtml, wire, offList, claimsAll, claimsOn, claimChipHtml, spareOf, has, html, bind, back, typed, go, lines, rowsNow, availText, availList, salesExtraHtml, buttonsHtml, saleRowHtml, keyOf, css, KEEP };
+  ARC.ISOSELL = { norm, book, people, waitingFor, waitOf, chipHtml, wire, offList, claimsAll, claimsOn, claimChipHtml, spareOf, readyFor, has, html, bind, back, typed, go, lines, rowsNow, availText, availList, salesExtraHtml, buttonsHtml, saleRowHtml, keyOf, css, KEEP };
 })();

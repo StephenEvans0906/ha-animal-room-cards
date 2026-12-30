@@ -410,7 +410,7 @@ const MONEY = {
     for (let ym = from; ym <= to; ym = ymAdd(ym, 1)) {
       n++;
       const t = MONEY.totals(sales, spends, { k: "month", a: ym });
-      if ((t.nSales + t.nTrades + t.nBuys) && (!best || t.net > best.net)) best = { ym, net: t.net };
+      if ((t.nSales + t.nTrades + t.nBuys + (t.nRefunds || 0)) && (!best || t.net > best.net)) best = { ym, net: t.net };
     }
     const T = MONEY.totals(sales, spends, per);
     return { months: n, avg: n ? Math.round((T.net / n) * 100) / 100 : 0, best: best && best.net > 0 ? best : null };
@@ -455,7 +455,7 @@ const MONEY = {
     const items = counted.reduce((a, e) => a + MONEY.qtyOf(e), 0), paidN = paid.reduce((a, e) => a + MONEY.qtyOf(e), 0), itemsIn = MONEY.sum(paid);
     // bought: the How Many of the purchases that say it (not orders still on their way or cancelled)
     const bought = P.reduce((a, e) => a + MONEY.boughtOf(e), 0);
-    return { in: inn, spent, buys, fees, bought, net: Math.round((inn - spent) * 100) / 100, nSales: S.filter((e) => !e.isTrade).length, nTrades: S.filter((e) => e.isTrade).length, nBuys: P.length, items, avg: paidN ? Math.round((itemsIn / paidN) * 100) / 100 : 0 };
+    return { in: inn, spent, buys, fees, bought, net: Math.round((inn - spent) * 100) / 100, nSales: S.filter((e) => !e.isTrade).length, nTrades: S.filter((e) => e.isTrade).length, nBuys: P.filter((e) => !e.refund).length, nRefunds: P.filter((e) => e.refund).length, items, avg: paidN ? Math.round((itemsIn / paidN) * 100) / 100 : 0 };
   },
   // the period before (for "↑ 18% vs November"); none for All Time
   prev(per) { return per.k === "month" ? { k: "month", a: ymAdd(per.a, -1) } : per.k === "year" ? { k: "year", a: String(+per.a - 1) } : null; },
@@ -544,7 +544,7 @@ const MONEY = {
       pers = Array.from({ length: last - first + 1 }, (_, i) => ({ k: "year", a: String(first + i) }));
     }
     // (Spent includes the period's sale fees: money out, like a purchase)
-    return pers.map((p) => { const t = MONEY.totals(sales, spends, p); return { per: p, in: t.in, spent: t.spent, n: t.nSales + t.nTrades + t.nBuys }; });
+    return pers.map((p) => { const t = MONEY.totals(sales, spends, p); return { per: p, in: t.in, spent: t.spent, n: t.nSales + t.nTrades + t.nBuys + (t.nRefunds || 0) }; });
   },
   // the month of the earliest dated entry ("YYYY-MM"), or this month when there is none: ‹ stops there
   first(sales, spends, today) {
@@ -1008,10 +1008,10 @@ class RoomCardBase extends HTMLElement {
       // the title is just the name; how many is in the subline: "5 × $12 = $60", or "6 Sold" when there's no unit price
       const qty = MONEY.qtyOf(e), unit = e.noPrice ? "" : MONEY.unitText(e.price, qty);
       const what = e.what || it.summary || "";
-      const kind = sale ? (e.isTrade ? "trade" : "in") : "out", kindName = sale ? (e.isTrade ? "Trade" : "Sale") : "Purchase";
+      const kind = sale ? (e.isTrade ? "trade" : "in") : "out", kindName = sale ? (e.isTrade ? "Trade" : "Sale") : e.refund ? "Refund" : "Purchase";
       const count = unit || (qty > 0 ? `${qty} ${sale ? (e.isTrade ? "Traded" : "Sold") : "Bought"}` : "");
       const src = sale ? "" : MONEY.personName(MONEY.sellerOf(e)), plat = MONEY.platformName(e.platform || d.platform), fee = sale ? MONEY.feeOf(e) : 0;
-      const who = by === "buyer" ? "" : sale ? (e.buyer ? `To ${MONEY.personName(e.buyer)}` : "") : src ? `From ${src}` : "";
+      const who = by === "buyer" ? "" : sale || e.refund ? (e.buyer ? `To ${MONEY.personName(e.buyer)}` : "") : src ? `From ${src}` : "";
       // the tank: not when there is none, nor when it is the item's own name
       const sameName = MONEY.fold(String(e.entity || "").trim()) === MONEY.fold(String(e.what || "").trim());
       // an online order: "📦 On Order", "Arrived Dec 23 (2 DOA)" or "Order Cancelled"
@@ -1172,7 +1172,7 @@ class RoomCardBase extends HTMLElement {
     // nothing to compare with when the period before is wholly before the first entry
     const prevPer = MONEY.prev(per), first0 = MONEY.first(sales, spends, today);
     const prevInData = prevPer && (prevPer.k === "month" ? prevPer.a >= first0 : prevPer.a >= first0.slice(0, 4));
-    const Tp = prevPer && prevInData && (pro || MONEY.free(prevPer, today)) && (T.nSales + T.nTrades + T.nBuys) ? MONEY.totals(sales, spends, prevPer) : null;
+    const Tp = prevPer && prevInData && (pro || MONEY.free(prevPer, today)) && (T.nSales + T.nTrades + T.nBuys + (T.nRefunds || 0)) ? MONEY.totals(sales, spends, prevPer) : null;
     const vs = prevPer ? (prevPer.k === "month" ? MONTHS[+prevPer.a.slice(5, 7) - 1].slice(0, 3) : prevPer.a) : "";
     // each comparison in pieces that wrap whole under its own column: "↑ $1,239.35" (or "↑ $1.2k" when the column is narrow)
     // then "vs Nov"
@@ -1188,13 +1188,13 @@ class RoomCardBase extends HTMLElement {
       return `<div class="mcmp ${x.cls}" data-k="${k}">${val} <span class="mcv">vs ${esc(vs)}</span></div>`;
     };
     // one line: "3 Sales · 2 Purchases · 67 Items · Avg $5.17"
-    const counts = [T.nSales ? plural(T.nSales, "Sale") : "", T.nTrades ? plural(T.nTrades, "Trade") : "", T.nBuys ? plural(T.nBuys, "Purchase") : "", T.items ? `${T.items} Sold` : "", T.items && T.avg ? `Avg ${fmtMoney(T.avg)} Each` : ""].filter(Boolean).join(" · ");
+    const counts = [T.nSales ? plural(T.nSales, "Sale") : "", T.nTrades ? plural(T.nTrades, "Trade") : "", T.nBuys ? plural(T.nBuys, "Purchase") : "", T.nRefunds ? plural(T.nRefunds, "Refund") : "", T.items ? `${T.items} Sold` : "", T.items && T.avg ? `Avg ${fmtMoney(T.avg)} Each` : ""].filter(Boolean).join(" · ");
     // a year or All Time: net per month and the best month, on a line of their own
     const mo = MONEY.monthly(sales, spends, per, today, first0);
     // (the same decimals as the summary: whole dollars when its totals are whole, halves away from 0)
     const moCents = [T.in, T.spent, T.net].some((v) => Math.round(Math.abs(+v || 0) * 100) % 100 !== 0);
     const moM = (v) => signMoney(moCents ? v : Math.sign(v) * Math.round(Math.abs(v)));
-    const moLine = mo && (T.nSales + T.nTrades + T.nBuys) ? [`Avg ${moM(mo.avg)}/Month`, mo.best ? `Best Month: ${per.k === "year" ? MONTHS[+mo.best.ym.slice(5) - 1] : MONEY.label({ k: "month", a: mo.best.ym })} (${moM(mo.best.net)})` : ""].filter(Boolean).join(" · ") : "";
+    const moLine = mo && (T.nSales + T.nTrades + T.nBuys + (T.nRefunds || 0)) ? [`Avg ${moM(mo.avg)}/Month`, mo.best ? `Best Month: ${per.k === "year" ? MONTHS[+mo.best.ym.slice(5) - 1] : MONEY.label({ k: "month", a: mo.best.ym })} (${moM(mo.best.net)})` : ""].filter(Boolean).join(" · ") : "";
     // Need A Look: the period's entries missing a price, How Many (a sale) or a category
     const pUnpriced = unpriced.filter((e) => MONEY.inPer(e, per));
     const attn = [...sales.filter((e) => MONEY.inPer(e, per)).map((e) => ({ e, sale: true })), ...spends.filter((e) => MONEY.inPer(e, per)).map((e) => ({ e, sale: false })), ...pUnpriced.map((e) => ({ e, sale: !!e.sale }))].filter((x) => MONEY.needs(x.e, x.sale).length);
