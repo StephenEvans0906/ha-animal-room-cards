@@ -49,6 +49,8 @@
   }
   const head = (id, title) => `<div class="mhead"><div class="mtitle" id="${id}t" tabindex="-1">${esc(title)}</div><button class="x" data-isotool="" aria-label="Close">✕</button></div>`;
   const wrap = (id, title, body) => `<div class="overlay iso-sheet" id="isotoolov"><div class="modal small" role="dialog" aria-modal="true" aria-labelledby="${id}t">${head(id, title)}${body}</div></div>`;
+  // the app keeps the data (Leaflitter): several adds and entries go in one journalled save (isopod_batch)
+  const oneSave = (card) => !!(card._hass && card._hass.local && card._hasScript && card._hasScript("isopod_batch"));
   const liveBins = (card) => card._model().bins.filter((b) => !b._d.archived);
   const binOpts = (card, sel) => liveBins(card).map((b) => { const c = countOf(b); return `<option value="${esc(b.summary)}" ${b.summary === sel ? "selected" : ""}>${esc(b.summary)}${c.n != null ? ` (${fmtN(c.n)})` : ""}</option>`; }).join("");
 
@@ -115,7 +117,12 @@
     s.isoBusy = true; card._render();
     let err = "";
     try {
-      for (const nm of names) {
+      // the app: every bin in ONE save (isopod_batch, journalled: an app closed part-way keeps all of them or none)
+      if (kind !== "springtail" && names.length > 1 && oneSave(card)) {
+        const r = await card._script("isopod_batch", { calls: names.map((nm) => ({ service: "isopod_add", data: { species: nm, ...(cT ? { count: cT } : {}), ...gd } })) });
+        const res = r && Array.isArray(r.results) ? r.results : [];
+        for (let i = 0; i < names.length; i++) { const x = res[i]; if (x && x.ok) made.push(names[i]); else if (!err) err = (x && x.error) || (r && r.error) || "Not Saved"; }
+      } else for (const nm of names) {
         const res = await card._script("isopod_add", { species: nm, ...(cT ? { count: cT } : {}), ...gd }); if (!res.ok) { err = res.error || "Not Saved"; break; }
         made.push(nm);
         if (kind === "springtail") { const k = await makeKind(card, nm, null); if (k) { err = k; break; } }
@@ -169,7 +176,23 @@
     s.isoBusy = true; card._render();
     let err = "";
     try {
-      for (const nm of names) {
+      // the app: every new bin and both entries of each split in ONE save (isopod_batch, journalled: an app closed part-way
+      // keeps the whole split or none of it, never bins without their entries)
+      if (b._d.kind !== "springtail" && oneSave(card)) {
+        const G = W.ARC && W.ARC.ISOGUIDE, calls = [], t0 = Date.now().toString(36);
+        names.forEach((nm, i) => {
+          const pair = `split-${t0}-${i + 1}`;
+          calls.push({ service: "isopod_add", data: { species: nm, ...(G && G.inherit ? G.inherit(card, from) : {}) } },
+            { service: "isopod_log", data: { species: from, event: "Split", quantity: each, pair, note: `To ${nm}${note ? ` · ${note}` : ""}` } },
+            { service: "isopod_log", data: { species: nm, event: "Split In", quantity: each, pair, note: `From ${from}${note ? ` · ${note}` : ""}` } });
+        });
+        const r = await card._script("isopod_batch", { calls, all: true });
+        const res = r && Array.isArray(r.results) ? r.results : [];
+        // (all: one call that fails and nothing is saved, so a part-split never happens)
+        if (res.length === calls.length && res.every((x) => x && x.ok)) names.forEach((nm, i) => { made.push(nm); ids.push(res[i * 3 + 1].id, res[i * 3 + 2].id); });
+        else err = ((res.find((x) => x && !x.ok) || {}).error) || (r && r.error) || "Nothing Saved";
+        if (made.length && card._setLineage) for (const nm of made) await card._setLineage(nm, from);
+      } else for (const nm of names) {
         const G = W.ARC && W.ARC.ISOGUIDE;
         const ar = await card._script("isopod_add", { species: nm, ...(G && G.inherit ? G.inherit(card, from) : {}) });
         if (!ar.ok) { err = ar.error; break; }

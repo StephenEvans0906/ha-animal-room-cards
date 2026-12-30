@@ -35,7 +35,7 @@ const { boot, seed } = require("./app-boot.js");
   assert.ok(by("Reef Long").in === 1 && by("Reef Long").gal === 2.8, JSON.stringify(by("Reef Long")));
   assert.ok(by("Nano Cube").in === 1 && by("Nano Cube").gal === 1.2, JSON.stringify(by("Nano Cube")));
   assert.ok(made.every((x) => / · Top Off · 1 in \(≈\d\.\d gal\)$/.test(x.summary)), made.map((x) => x.summary).join(" | "));
-  assert.strictEqual(h.toast().trim(), "✅ Logged: Top Off 1 In · 2 Tanks");
+  assert.strictEqual(h.toast().trim(), "✅ Logged Top Off 1 In For 2 Tanks");
   await h.tap(h.$("toastact"), 300);
   assert.strictEqual(tops().length, 0, "Undo takes them all back");
 

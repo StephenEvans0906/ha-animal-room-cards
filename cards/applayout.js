@@ -633,6 +633,8 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
   // Today: the same task due on many tanks is one row ("Feed · 24 Tanks", "Water Change · 9 Tanks Overdue") that opens
   // to each tank's row; two or more alike make a group (water changes, feedings and tests by kind; others by the task)
   const GROUP_WORD = { wc: "Water Change", topoff: "Top Off", feed: "Feed", test: "Water Test" };
+  // what a bulk log's toast calls it: "✅ Logged Feeding For 11 Tanks"
+  const BULK_WORD = { feed: "Feeding", wc: "Water Change", topoff: "Top Off", test: "Water Test" };
   const gkeyOf = (r) => `${GROUP_WORD[r.kind] ? r.kind : `${r.kind}|${r.title}`}|${r.late > 0 ? "late" : "due"}`;
   function todayGroups(rows) {
     const by = new Map();
@@ -696,8 +698,8 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
     const s = card._state, d = card._appToday(), pro = card._pro(), K = W.APPKIT && typeof W.APPKIT.empty === "function" ? W.APPKIT : null;
     const total = d.due.length + d.done.length, doneN = d.done.length;
     const rowHtml = (r) => {
-      const armed = s.todayArm && s.todayArm.key === r.key && performance.now() - s.todayArm.at < 5000;
-      const busy = s.busy === "today" && s.todayArm && s.todayArm.key === r.key;
+      const armed = !s.todaySaving && s.todayArm && s.todayArm.key === r.key && performance.now() - s.todayArm.at < 5000;
+      const busy = s.busy === "today"; // (any Today save running: no second one starts beside it)
       const late = r.late > 0 ? ` · <b>Overdue ${r.late}d</b>` : ""; // (as everywhere else in the app: "Overdue 5d")
       const sub = armed ? `<span class="arm">Tap Again To Log</span>` : `${esc(r.sub)}${r.extra ? ` · ${esc(r.extra)}` : ""}${late}`;
       const said = `${esc(r.title)}, ${esc(r.sub)}${r.extra ? `, ${esc(r.extra)}` : ""}${r.late > 0 ? `, ${r.late} ${r.late === 1 ? "Day" : "Days"} Overdue` : ""}${armed ? ", Tap Again To Log" : ""}`;
@@ -710,12 +712,15 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
     const doneHtml = (r) => `<div class="task done${K ? " k-row" : ""}"><button class="trow${K ? " k-row-tap" : ""}" data-todaydone="${esc(r.tank)}" aria-label="Done: ${esc(r.title)}, ${esc(r.sub)}"><span class="ti${K ? " k-row-av" : ""}">${ic(KIND_ICON[r.kind] || "note", 22)}</span><span class="tx${K ? " k-row-main" : ""}"><span class="t${K ? " k-row-t" : ""}">${esc(r.title)}</span><span class="s${K ? " k-row-sub" : ""}">${esc(r.sub)}</span></span></button><span class="ck on" role="img" aria-label="Done"><i>${ic("check", 18)}</i></span></div>`;
     const groupHtml = (g) => {
       const open = !!(s.todayOpen && s.todayOpen[g.gkey]), key = `g:${g.gkey}`;
-      const armed = s.todayArm && s.todayArm.key === key && performance.now() - s.todayArm.at < 5000;
-      const busy = s.busy === "today" && s.todayArm && s.todayArm.key === key;
+      // (while its save runs: "Saving 11…", the button off, never armed again: s-fishroom saw "Tap Again To Log All 6" mid-save)
+      const saving = s.todaySaving && s.todaySaving.key === key ? s.todaySaving : null;
+      const armed = !saving && s.todayArm && s.todayArm.key === key && performance.now() - s.todayArm.at < 5000;
+      const busy = s.busy === "today";
       const names = g.rows.map((r) => r.sub), peek = names.slice(0, 3).join(", ") + (names.length > 3 ? ` +${names.length - 3}` : "");
-      const sub = armed ? `<span class="arm">Tap Again To Log All ${g.rows.length}</span>` : esc(peek);
-      const check = !g.log || !pro ? "" : K ? `<button class="ck k-btn pri${armed ? " armed" : ""}" data-todaygcheck="${esc(g.gkey)}" aria-label="${armed ? "Tap Again To Log All" : "Log All"}: ${esc(g.title)}" ${busy ? "disabled" : ""}>${armed ? `${ic("check", 18)}Tap Again` : "Done"}</button>`
-        : `<button class="ck${armed ? " armed" : ""}" data-todaygcheck="${esc(g.gkey)}" aria-label="${armed ? "Tap Again To Log All" : "Log All"}: ${esc(g.title)}" ${busy ? "disabled" : ""}><i>${armed ? ic("check", 18) : ""}</i></button>`;
+      const sub = saving ? `<span class="arm">Saving ${saving.n} Tanks…</span>` : armed ? `<span class="arm">Tap Again To Log All ${g.rows.length}</span>` : esc(peek);
+      const lbl = saving ? `Saving…: ${esc(g.title)}` : `${armed ? "Tap Again To Log All" : "Log All"}: ${esc(g.title)}`;
+      const check = !g.log || !pro ? "" : K ? `<button class="ck k-btn pri${armed ? " armed" : ""}" data-todaygcheck="${esc(g.gkey)}" aria-label="${lbl}" ${busy ? "disabled" : ""}>${saving ? "Saving…" : armed ? `${ic("check", 18)}Tap Again` : "Done"}</button>`
+        : `<button class="ck${armed ? " armed" : ""}" data-todaygcheck="${esc(g.gkey)}" aria-label="${lbl}" ${busy ? "disabled" : ""}><i>${armed ? ic("check", 18) : ""}</i></button>`;
       const head = `<div class="task tgroup${open ? " open" : ""}${K ? " k-row" : ""}"><button class="trow${K ? " k-row-tap" : ""}" data-tgopen="${esc(g.gkey)}" aria-expanded="${open}" aria-label="${esc(g.title)}: ${esc(names.join(", "))}${armed ? ", Tap Again To Log All" : ""}"><span class="ti${K ? " k-row-av" : ""}">${ic(KIND_ICON[g.kind] || "note", 22)}</span><span class="tx${K ? " k-row-main" : ""}"><span class="t${K ? " k-row-t" : ""}">${esc(g.title)}</span><span class="s${K ? " k-row-sub" : ""}">${sub}</span></span><span class="gchev" aria-hidden="true">${ic("chev", 20)}</span></button>${check}</div>`;
       const kids = open ? `<div class="tgkids" role="group" aria-label="${esc(g.title)}">${g.rows.map(rowHtml).join("")}</div>` : "";
       return K && open ? `<div class="k-rowx">${head}${kids}</div>` : head + kids;
@@ -1027,7 +1032,7 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
         treat: `<label class="lmf">Medication<input id="lm_what" maxlength="80" value="${esc(v.what || "")}"></label>`,
       }[mk] || "";
       body = `<div class="bsm bpick" aria-live="polite">${esc(name)} for <b>${n} Tank${n === 1 ? "" : "s"}</b></div><div class="lmform">${f}</div>
-        <div class="lmbtns"><button id="lmback">${ic("back", 18)}Back</button><button class="primary" id="lmgo" ${n ? "" : "disabled"}>${ic("check", 18)}Log For ${n} Tank${n === 1 ? "" : "s"}</button></div>`;
+        <div class="lmbtns"><button id="lmback">${ic("back", 18)}Back</button><button class="primary" id="lmgo" ${n && s.busy !== "multi" ? "" : "disabled"}>${s.busy === "multi" ? "Saving…" : `${ic("check", 18)}Log For ${n} Tank${n === 1 ? "" : "s"}`}</button></div>`;
     } else {
       body = `<div class="bsm bpick" aria-live="polite">${n ? `Logging for <b>${n} Tank${n === 1 ? "" : "s"}</b>` : "Pick the tanks, then what you did."}</div>
         <div class="lsrow"><button class="fc" id="logmulti" aria-pressed="true">${ic("check", 18)}Several Tanks</button><button class="fc" id="logall">Select All</button><button class="fc" id="lognone" ${n ? "" : "disabled"}>Clear</button></div>
@@ -1157,41 +1162,47 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
     else if (k === "trim") { data = { type: "trim" }; label = "Trim"; }
     else { data = { type: "feed" }; label = "Fed"; }
     card._multiBusy = true; s.busy = "multi";
+    card._render(); // (Save reads Saving… while it runs)
     const ids = [], bad = [];
     const calls = tanks.map((t) => ({ service: "fish_log", data: { ...(k === "feed" && t.food ? { ...data, what: t.food } : data), ...(perTank ? perTank(t) : {}), tank: t.id } }));
     const held = card._holdPush; card._holdPush = true; // (one redraw at the end, not one per tank)
     try {
-      // the app saves them all at once (fish_batch: the log is written once, not once per tank); Home Assistant one by one
-      let res = null;
-      if (tanks.length > 1 && card._hass && card._hass.local && card._hass.services && card._hass.services.script && card._hass.services.script.fish_batch) {
-        const r = await card._script("fish_batch", { calls });
-        if (r && Array.isArray(r.results)) res = r.results;
-        else if (!(r && r.oneByOne)) res = calls.map(() => r || { ok: false, error: "No response" });
-      }
-      if (!res) { res = []; for (const c of calls) { let r; try { r = await card._script("fish_log", c.data); } catch (e) { r = { ok: false, error: e.message }; } res.push(r); } }
+      // the app saves them all at once (fish_batch: one journalled save, all or nothing); Home Assistant one by one
+      const res = await card._scriptMany(calls);
       tanks.forEach((t, i) => { const r = res[i]; if (r && r.ok && r.id) ids.push(r.id); else bad.push(`${t.name}${r && r.error ? ` (${r.error})` : ""}`); });
     } finally { card._multiBusy = false; s.busy = null; card._holdPush = held; }
     Object.assign(s, { logSheet: false, logMulti: false, logMk: null, logMv: {}, logQ: "" });
     card._render();
+    const said = k === "feed" ? "Feeding" : label;
     const n = ids.length, msg = bad.length
-      ? `⚠️ Logged ${label} For ${n} Of ${tanks.length} Tanks · Not Logged: ${bad.join(", ")}`
-      : `✅ Logged: ${label} · ${n} Tank${n === 1 ? "" : "s"}`;
+      ? `⚠️ Logged ${said} For ${n} Of ${tanks.length} Tanks · Not Logged: ${bad.join(", ")}`
+      : `✅ Logged ${said} For ${n} Tank${n === 1 ? "" : "s"}`;
     if (n) card._toastUndo(msg, card._appFLog(), ids); else card._toast(msg);
   }
   async function checkGroup(card, gkey) {
     const s = card._state, A = window.ARC.APP, key = `g:${gkey}`;
+    if (s.busy === "today") return; // saving: a tap now neither arms nor logs again
     const d = card._appToday(), g = A.todayGroups(d.due).find((x) => x.gkey === gkey);
     if (!g || !g.log) { s.todayArm = null; card._render(); return; }
     if (!card._pro()) { card._getPro("widget"); return; }
     const a = s.todayArm, now = performance.now();
     if (a && a.key === key && now - a.at < 5000) {
       if (now - a.at < 350) return; // the rest of a double tap is not the confirm
-      s.busy = "today"; card._render();
+      // every tank in ONE save (fish_batch on the phone: all or nothing if the app is closed part-way; it used to save them
+      // one by one over 2-3 seconds, and closing the app then kept some and undid one: s-fishroom). The row says Saving…
+      // and can't be armed again until it's done; the list redraws once, at the end.
+      clearTimeout(card._todayArmT);
+      const rows = g.rows.slice();
+      s.busy = "today"; s.todaySaving = { key, n: rows.length }; s.todayArm = null; card._render();
+      const held = card._holdPush; card._holdPush = true;
+      let res;
+      try { res = await card._scriptMany(rows.map((r) => ({ service: "fish_log", data: { ...r.log, tank: r.tank } }))); }
+      finally { card._holdPush = held; s.busy = null; s.todaySaving = null; s.todayArm = null; }
+      card._render();
       const ids = [], bad = [];
-      for (const r of g.rows) { let x; try { x = await card._script("fish_log", { ...r.log, tank: r.tank }); } catch (e) { x = { ok: false, error: e.message }; } if (x && x.ok && x.id) ids.push(x.id); else bad.push(r.sub); }
-      s.busy = null; s.todayArm = null; card._render();
-      const word = g.title.replace(/ · \d+ Tanks( Overdue)?$/, "");
-      const msg = bad.length ? `⚠️ Logged ${word} For ${ids.length} Of ${g.rows.length} Tanks · Not Logged: ${bad.join(", ")}` : `✅ Logged: ${word} · ${ids.length} Tanks`;
+      rows.forEach((r, i) => { const x = res[i]; if (x && x.ok && x.id) ids.push(x.id); else bad.push(r.sub); });
+      const word = BULK_WORD[g.kind] || g.title.replace(/ · \d+ Tanks( Overdue)?$/, "");
+      const msg = bad.length ? `⚠️ Logged ${word} For ${ids.length} Of ${rows.length} Tanks · Not Logged: ${bad.join(", ")}` : `✅ Logged ${word} For ${ids.length} ${ids.length === 1 ? "Tank" : "Tanks"}`;
       if (ids.length) card._toastUndo(msg, card._appFLog(), ids); else card._toast(msg);
       return;
     }

@@ -108,7 +108,7 @@ let recsLog = () => [];
   assert.strictEqual(made.length, all, "one entry per tank");
   assert.ok(made.every((x) => x.d.type === "wc" && x.d.pct === 25), "each a 25% water change");
   assert.strictEqual(new Set(made.map((x) => x.d.tankId)).size, all, "each for its own tank");
-  assert.strictEqual(h.toast().trim(), `✅ Logged: Water Change 25% · ${all} Tanks`, "one toast for all of them");
+  assert.strictEqual(h.toast().trim(), `✅ Logged Water Change 25% For ${all} Tanks`, "one toast for all of them");
   assert.ok(!R("#sheetov"), "the sheet closes");
   await h.tap(h.$("toastact"), 300);
   assert.strictEqual(recsLog().length, before, "Undo takes all of them back");

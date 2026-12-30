@@ -6,6 +6,8 @@ const { esc, parse, todayStr, dnum, DAY, addDays, daysBetween, nextSat, pretty, 
 
 const SINCE = new Map(); // _appCardFacts' "Since Mon YYYY" by start date
 const F_TANKS = "todo.fish_tanks", F_LOG = "todo.fish_log", F_SUP = "todo.fish_supplies", F_DEL = "todo.fish_deleted";
+// the entry types a bulk log makes, whose Undo takes them all out in one save (_undoQuiet)
+const BULK_UNDO = ["feed", "wc", "topoff", "dose", "note", "treat", "filter", "trim", "test"];
 const F_LABEL = { wc: "Water Change", topoff: "Top Off", test: "Test", feed: "Fed", loss: "Loss", birth: "Birth", berried: "Berried", molt: "Molt", filter: "Filter Clean", dose: "Dose", treat: "Treatment", health: "Health", sale: "Sale", expense: "Purchase", count: "Count", added: "Added", note: "Note", trim: "Trim", spawn: "Spawn", fry: "Fry Seen" };
 // kinds only the Siphon app offers (its Breeding view): the dashboard's Log Something and Edit Entry pickers leave them out
 // (an entry of one synced from the app still shows by its name)
@@ -1169,10 +1171,9 @@ class FishRoomCard extends RoomCardBase {
     if (!ended && bringsBack && this._swapRuled()) { const b = this._swapBlock(now); if (b) { this._refuse(this._swapWhen(b)); return; } }
     s.busy = "actives"; this._render();
     let bad = "";
-    for (const t of change) {
-      const res = await this._script("fish_tank_update", { tank: t.id, changes: t.paused === true ? { paused: null, pausedWhy: null, ...(ended ? {} : { swapAt: now }) } : { paused: true, pausedWhy: "pro", ...(ended ? {} : { swapAt: now }) } });
-      if (!res.ok) { bad = res.error; break; }
-    }
+    // (one save for every tank: fish_batch on the phone)
+    const res = change.length ? await this._scriptMany(change.map((t) => ({ service: "fish_tank_update", data: { tank: t.id, changes: t.paused === true ? { paused: null, pausedWhy: null, ...(ended ? {} : { swapAt: now }) } : { paused: true, pausedWhy: "pro", ...(ended ? {} : { swapAt: now }) } } }))) : [];
+    const no = res.find((x) => !x.ok); if (no) bad = no.error || "unknown error";
     s.busy = null;
     if (bad) { this._toast(`⚠️ Not Saved: ${bad}`); this._render(); return; }
     const names = list.filter((t) => sel.has(t.uid)).map((t) => t.name);
@@ -1225,6 +1226,20 @@ class FishRoomCard extends RoomCardBase {
     const p = (window.__fishQ || Promise.resolve()).then(run, run);
     window.__fishQ = p.catch(() => {});
     return p;
+  }
+  // Several script calls saved as ONE change where the phone keeps the data (fish_batch: written once, journalled, so an app
+  // closed part-way never leaves some saved and the rest not: s-fishroom lost 5 of 11 feeds that way); Home Assistant runs
+  // them one at a time. → each call's own result, in order (a call that fails changes nothing; the others still go ahead).
+  async _scriptMany(calls) {
+    const err = (e) => ({ ok: false, error: (e && e.message) || String(e || "No response") });
+    if (calls.length > 1 && this._hass && this._hass.local && this._hasScript("fish_batch")) {
+      let r; try { r = await this._script("fish_batch", { calls: calls.map((c) => ({ service: c.service, data: this._titleData(c.service, c.data) })) }); } catch (e) { r = err(e); }
+      if (r && Array.isArray(r.results) && r.results.length === calls.length) return r.results.map((x) => x || err());
+      if (!(r && r.oneByOne)) return calls.map(() => (r && r.error ? { ok: false, error: r.error } : err()));
+    }
+    const out = [];
+    for (const c of calls) { let r; try { r = await this._script(c.service, c.data); } catch (e) { r = err(e); } out.push(r || err()); }
+    return out;
   }
   async _noIdRun(service, data) {
     let js = JSON.stringify(data);
@@ -1954,6 +1969,7 @@ class FishRoomCard extends RoomCardBase {
   // the second logs it through the tank's own button path, with Undo.
   async _appCheck(key) {
     const s = this._state, row = this.widgetRows(undefined, { kit: true }).find((r) => r.key === key);
+    if (s.busy === "today") return; // saving: a tap now neither arms nor logs again
     if (!row || !row.log) { s.todayArm = null; this._render(); return; }
     if (!this._pro()) { this._getPro("widget"); return; }
     const a = s.todayArm, now = performance.now();
@@ -2568,6 +2584,24 @@ class FishRoomCard extends RoomCardBase {
       this._toast(rr && rr.error ? rr.error : "Order cancelled. The payment is still logged — delete it if you were refunded.");
     } catch (x) { this._toast(`⚠️ Not Cancelled: ${x.message || x}`); }
     this._render();
+  }
+  // Undo of a bulk log (Log All, Log For Several Tanks, Rack Water Change): every entry out in ONE save on the phone
+  // (fish_batch of fish_log_remove), so an app closed part-way never leaves some undone and the rest not. Only plain care
+  // entries; anything with more to put back (a Loss, an arrival, a Move) goes one at a time as before.
+  async _undoQuiet(eid, idOrIds) {
+    const ids = (Array.isArray(idOrIds) ? idOrIds : [idOrIds]).filter(Boolean);
+    if (eid === F_LOG && ids.length > 1 && this._hass && this._hass.local && this._hasScript("fish_batch") && this._hasScript("fish_log_remove")) {
+      const items = this._items(F_LOG), recs = ids.map((id) => items.find((x) => (parse(x.description) || {}).id === id));
+      const plain = (it) => { const d = it && parse(it.description); return !!d && BULK_UNDO.includes(d.type) && !d.move && (d.health == null || d.health === ""); };
+      if (recs.every(plain)) {
+        const res = await this._scriptMany(ids.map((id) => ({ service: "fish_log_remove", data: { id } })));
+        const out = { undone: [], reverted: 0, kept: [], warned: false, pending: 0, error: "" };
+        res.forEach((r, i) => { if (r && r.ok) { out.undone.push(this._saidSummary(recs[i], r.summary || recs[i].summary)); if (r.kept) out.kept.push(String(r.kept)); else if (r.reverted) out.reverted++; } else out.pending++; });
+        if (!out.undone.length) { out.error = (res.find((r) => r && r.error) || {}).error || "Nothing Was Undone"; out.pending = 0; }
+        return out;
+      }
+    }
+    return super._undoQuiet(eid, idOrIds);
   }
   // deleting an arrival's Added reopens its order (and takes its Dead On Arrival entry too)
   async _removeItem(eid, it) {
@@ -3864,10 +3898,9 @@ class FishRoomCard extends RoomCardBase {
       // tank saved with exactly this name
       const newId = res.id || (parse((this._items(F_TANKS).find((x) => (parse(x.description) || {}).name === fields.name) || {}).description) || {}).id || fields.name;
       const failed = [];
-      for (const a of startAdds) {
-        const r2 = await this._script("fish_log", { tank: newId, type: "added", what: a.name, count: a.count, ...(a.price != null ? { price: a.price } : {}), date: day, as_new: true });
-        if (!r2.ok) failed.push(a);
-      }
+      // (all of them in one save: fish_batch on the phone)
+      const r2s = startAdds.length ? await this._scriptMany(startAdds.map((a) => ({ service: "fish_log", data: { tank: newId, type: "added", what: a.name, count: a.count, ...(a.price != null ? { price: a.price } : {}), date: day, as_new: true } }))) : [];
+      startAdds.forEach((a, i) => { if (!(r2s[i] && r2s[i].ok)) failed.push(a); });
       // an Added entry that failed: the animals still go on the tank (without a log entry), so nothing typed is lost
       let kept = !failed.length;
       if (!failed.length && startAdds.length) await this._lsOrder(newId, order);
@@ -3936,12 +3969,16 @@ class FishRoomCard extends RoomCardBase {
     const res = Object.keys(ch1).length ? await this._script("fish_tank_update", { tank: t.id, changes: ch1 }) : { ok: true };
     if (!res.ok) for (const z of zeroed) await this._script("fish_log_remove", { id: z.id }).catch(() => null);
     if (res.ok && zeroed.length) extra += ` · Logged 0: ${zeroed.map((z) => z.name).join(", ")}`;
+    // the entries this save logs (cleans, counts, starting animals) go in one save after the tank's own (fish_batch on the phone)
+    const after = !res.ok ? [] : await this._scriptMany([
+      ...cleans.map((c) => ({ service: "fish_log", data: { tank: t.id, type: "filter", what: c.name, ...(c.date !== todayStr() ? { date: c.date } : {}), extra: { act: c.act } } })),
+      ...counted.map((c) => ({ service: "fish_log", data: { tank: t.id, type: "count", what: c.name, count: c.count, note: c.from == null ? "Set in Edit Tank" : `Changed in Edit Tank (was ${c.from})`, extra: { hand: true } } })),
+      ...startAdds.map((a) => ({ service: "fish_log", data: { tank: t.id, type: "added", what: a.name, count: a.count, ...(a.price != null ? { price: a.price } : {}), as_new: true } })),
+    ]);
+    const rClean = after.slice(0, cleans.length), rCount = after.slice(cleans.length, cleans.length + counted.length), rAdd = after.slice(cleans.length + counted.length);
     if (res.ok && cleans.length) {
       const ok = [], bad = [];
-      for (const c of cleans) {
-        const r0 = await this._script("fish_log", { tank: t.id, type: "filter", what: c.name, ...(c.date !== todayStr() ? { date: c.date } : {}), extra: { act: c.act } });
-        (r0.ok ? ok : bad).push(c);
-      }
+      cleans.forEach((c, i) => (rClean[i] && rClean[i].ok ? ok : bad).push(c));
       // (one that couldn't be logged still gets the date that was typed)
       if (bad.length) {
         const now = (this._tankRec(t.id).rec || {}).equipmentList || ch.equipmentList;
@@ -3953,18 +3990,12 @@ class FishRoomCard extends RoomCardBase {
     }
     if (res.ok && counted.length) {
       const bad = [];
-      for (const c of counted) {
-        const r2 = await this._script("fish_log", { tank: t.id, type: "count", what: c.name, count: c.count, note: c.from == null ? "Set in Edit Tank" : `Changed in Edit Tank (was ${c.from})`, extra: { hand: true } });
-        if (!r2.ok) bad.push(c.name);
-      }
+      counted.forEach((c, i) => { if (!(rCount[i] && rCount[i].ok)) bad.push(c.name); });
       extra += bad.length ? ` · ⚠️ Count Not Logged: ${bad.join(", ")}` : ` · Count Logged`;
     }
     if (res.ok && startAdds.length) {
       const bad = [];
-      for (const a of startAdds) {
-        const r2 = await this._script("fish_log", { tank: t.id, type: "added", what: a.name, count: a.count, ...(a.price != null ? { price: a.price } : {}), as_new: true });
-        if (!r2.ok) bad.push(`${a.name} × ${a.count}`);
-      }
+      startAdds.forEach((a, i) => { if (!(rAdd[i] && rAdd[i].ok)) bad.push(`${a.name} × ${a.count}`); });
       const ok = startAdds.length - bad.length;
       if (ok) extra += ` · ${ok} Added ${ok === 1 ? "Entry" : "Entries"}`;
       if (bad.length) extra += ` · ⚠️ Not Added: ${bad.join(", ")}. Add them again in Edit Tank.`;
@@ -4084,8 +4115,10 @@ class FishRoomCard extends RoomCardBase {
     s.busy = "rackwc"; this._render();
     const ids = [];
     let okCount = 0, firstErr = "";
-    for (const st of shrimpTanks) {
-      const res = await this._script("fish_log", { tank: st.id, type: "wc", pct });
+    // (one save for every tank: fish_batch on the phone)
+    const held = this._holdPush; this._holdPush = true;
+    let all; try { all = await this._scriptMany(shrimpTanks.map((st) => ({ service: "fish_log", data: { tank: st.id, type: "wc", pct } }))); } finally { this._holdPush = held; }
+    for (const res of all) {
       if (res.ok) { okCount++; if (res.id) ids.push(res.id); }
       else if (!firstErr) firstErr = res.error || "unknown error";
     }
@@ -8953,10 +8986,9 @@ Object.assign(FishRoomCard.prototype, {
   // after the tank is saved: the counted picks are logged as Added (today), so their numbers come from the log like any other
   async _gdLogCounts(tankId, rows) {
     const failed = []; let ok = 0;
-    for (const r of rows) {
-      let res; try { res = await this._script("fish_log", { tank: tankId, type: "added", what: r.name, count: r.n, date: todayStr() }); } catch (e) { res = { ok: false }; }
-      if (res && res.ok) ok++; else failed.push(`${r.name} × ${r.n}`);
-    }
+    // (one save for all of them: fish_batch on the phone)
+    const all = rows.length ? await this._scriptMany(rows.map((r) => ({ service: "fish_log", data: { tank: tankId, type: "added", what: r.name, count: r.n, date: todayStr() } }))) : [];
+    rows.forEach((r, i) => { if (all[i] && all[i].ok) ok++; else failed.push(`${r.name} × ${r.n}`); });
     return { ok, failed };
   },
   // a fish_log save went through (the card's _logVia): the tour's water change stop moves on, and the very first entry gets its moment

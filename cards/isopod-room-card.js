@@ -1961,6 +1961,18 @@ class IsopodRoomCard extends RoomCardBase {
     let count = 0;
     const ids = [];
     try {
+      // the app (Leaflitter): every bin in ONE save (isopod_batch: journalled, so an app closed part-way keeps all of them or
+      // none; one by one, closing it mid-way kept some and undid one, as Siphon's Log All did: s-fishroom)
+      if (due.length > 1 && this._hass && this._hass.local && this._hasScript("isopod_batch")) {
+        const held = this._holdPush; this._holdPush = true;
+        let r; try { r = await this._script("isopod_batch", { calls: due.map((b) => ({ service: "isopod_log", data: { species: b.summary, event: "Misted & Fed" } })) }); } finally { this._holdPush = held; }
+        const res = r && Array.isArray(r.results) ? r.results : due.map(() => ({ ok: false, error: (r && r.error) || "unknown error" }));
+        const bad = [];
+        due.forEach((b, i) => { const x = res[i] || {}; if (x.ok) { count++; if (x.id) ids.push(x.id); } else bad.push(`${b.summary}${x.error ? ` (${x.error})` : ""}`); });
+        const m = bad.length ? `⚠️ Tended ${count} Of ${due.length} Bins · Not Tended: ${bad.join(", ")}` : `✅ Tended ${count} Bin${count === 1 ? "" : "s"}`;
+        if (ids.length) this._toastUndo(m, I_LOG, ids); else this._toast(m);
+        return !bad.length;
+      }
       for (const b of due) {
         const res = await this._tendBin(b.summary, false);
         if (res.ok && res.id) ids.push(res.id);
@@ -2316,7 +2328,7 @@ class IsopodRoomCard extends RoomCardBase {
         titleHtml: esc(this._lbl("title", (this._config && this._config.title) || "🌙 Jennie's Isopod Grove 🍄")),
         summary,
         subDef: `Mondays: mist + feed.${lastWk}`,
-        extraBtn: `<button class="primary alt" id="tendall" ${s.tendingAll ? "disabled" : ""}>${esc(this._lbl("tendall", "💧 Tend All"))}</button><button class="primary alt" id="addbtn">${esc(this._lbl("add", "🌱 Species"))}</button><button class="primary alt" id="searchbtn" aria-label="Search">🔍</button>`,
+        extraBtn: `<button class="primary alt" id="tendall" ${s.tendingAll ? "disabled" : ""}>${s.tendingAll ? "Saving…" : esc(this._lbl("tendall", "💧 Tend All"))}</button><button class="primary alt" id="addbtn">${esc(this._lbl("add", "🌱 Species"))}</button><button class="primary alt" id="searchbtn" aria-label="Search">🔍</button>`,
       })}
       ${this._askHtml("Log Or Ask Anything…")}
       ${this._sections([

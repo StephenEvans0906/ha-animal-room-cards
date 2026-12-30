@@ -87,7 +87,7 @@ const { boot, seed } = require("./app-boot.js");
       assert.strictEqual(g.recs("log").length, before, "nothing logged yet");
       await g.tap(`[data-todaygcheck="${gkey}"]`, 400);
       assert.strictEqual(g.recs("log").length, before + model.rows.length, "one entry per tank");
-      assert.ok(/^✅ Logged: .+ · \d+ Tanks$/.test(g.toast().trim()), g.toast());
+      assert.ok(/^✅ Logged .+ For \d+ Tanks$/.test(g.toast().trim()), g.toast());
       await g.tap(g.$("toastact"), 300);
       assert.strictEqual(g.recs("log").length, before, "Undo takes all of them back");
     }

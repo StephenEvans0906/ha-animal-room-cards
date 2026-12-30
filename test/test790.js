@@ -70,7 +70,7 @@ const J = JSON.stringify;
     await h.tap("#lmgo", 300);
     c._render = r0; fs.writeFile = w0;
     assert.strictEqual(h.list("log").length, before + 5, "5 entries logged");
-    assert.ok(/Logged: Water Change 30% · 5 Tanks/.test(h.toast()), h.toast());
+    assert.ok(/Logged Water Change 30% For 5 Tanks/.test(h.toast()), h.toast());
     assert.strictEqual(wr.filter((p) => /fishroom\/log\.json/.test(p)).length, 2, `the log written once (main and spare copy): ${wr.join(", ")}`);
     assert.ok(renders <= 2, `drawn once at the end, not once per tank (${renders})`);
     console.log("test790 part 2 ok");
