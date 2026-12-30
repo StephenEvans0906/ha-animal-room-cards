@@ -92,4 +92,4 @@ Times are UTC in this log (Stephen is Arizona time = UTC-7; quote him local time
 | 2026-12-30 9:02 AM AZ | iPad prep, all 3 apps: layouts both orientations, wording, switch (off), 13-inch iPad screenshots | 2-3 h | |
 | 2026-12-30 9:28 AM AZ | Token push 2: privacy audit, accessibility (3 apps), website refresh | 1.5-2.5 h, done ~11:00 AM-12:00 PM | |
 | 2026-12-30 10:00 AM AZ | Review builds: Corkbark fixes, Corkbark backup + genetics, Leaflitter tending/logging, Leaflitter seller loop + 5-colony limit | 2.5-4 h, done ~12:30-2:00 PM | |
-| 2026-12-30 1:16 PM AZ | Green suite on main + Siphon 1.0.4 sim fixes (10 items, Rule 0) | 1.5-3 h, done ~4:00-5:30 PM | |
+| 2026-12-30 1:16 PM AZ | Green suite on main + Siphon 1.0.4 sim fixes (10 items, Rule 0) | 1.5-3 h, done ~2:45-4:15 PM | |
