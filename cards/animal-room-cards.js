@@ -7403,9 +7403,12 @@ class FishRoomCard extends RoomCardBase {
   // Your Own Species (the app only: app/www/ownspecies.js, window.ARC.OWNSP; tests 4700-4706): a search with no match offers
   // ➕ Add Your Own Species and ✉️ Suggest It To Us; results mark the phone's own species
   _ownNoMatchHtml(q, inId, more) { const O = window.ARC && window.ARC.OWNSP; return O && this._app() ? O.noMatchHtml(this, q, inId, more) : ""; }
-  _spOwnTag(id) { const S = this._sp(), sp = S && S.byId(id); return sp && sp.own ? `<span class="muted small"> · ⭐ Your Species</span>` : ""; }
+  _spOwnTag(id) { const S = this._sp(), sp = S && S.byId(id); return sp && sp.own ? `<span class="muted small"> · ⭐ Your Species</span>` : sp && sp.est ? `<span class="muted small"> · Estimated</span>` : ""; }
   _sgdBtn(key, name) { return this._sgdOn() ? `<button type="button" class="link small sgdopen" data-sgdopen="${esc(key)}" aria-label="Open In Guide: ${esc(name)}">Open In Guide</button>` : ""; }
   _wpDefault() { return WP_DEFAULT.slice(); }
+  // a guide entry whose care was copied from close relatives (est: true): one line at the top of its care card
+  // (its look is inline, so pages without such an entry are unchanged: test510's dashboard snapshot)
+  _spEstHtml(sp) { const t = "Care Based On Close Relatives, Check Before Buying"; return sp && sp.est && !sp.own ? `<div class="spest" role="note" aria-label="${t}" style="${SP_EST_CSS}">⚠️ ${t}</div>` : ""; }
   // the care card, in the livestock section
   _spCardHtml(sp, opts) {
     const gd = !!(opts && opts.guide), u = new Set(Array.isArray(sp.unc) ? sp.unc : []), ab = (k) => (u.has(k) ? "≈ " : "");
@@ -7416,7 +7419,7 @@ class FishRoomCard extends RoomCardBase {
     const tc = (v) => String(v || "").replace(/(^|[\s-])([a-z])/g, (m, a, c) => a + c.toUpperCase());
     const flags = [sp.nip ? "Nips Fins" : "", sp.lf ? "Long Fins (Keep Away From Fin-Nippers)" : "", sp.pred ? "Eats Small Fish Or Shrimp" : "", sp.tiny ? "Small Enough To Be Eaten" : ""].filter(Boolean);
     const rows = [["Water", water], ["Temp", R("t")], ["pH", R("ph")], ["GH", R("gh")], ["KH", R("kh")], ["Salinity", R("sg")], ["Adult Size", sp.sz ? `${ab("sz")}${fmtNum(sp.sz)} In` : ""], ["Smallest Tank", sp.tank ? `${ab("tank")}${fmtNum(sp.tank)} Gal` : ""], ["Temperament", tc(sp.temp)], ["Group", school], ["Diet", FOOD[sp.diet] || sp.diet], ["Care", sp.care], ["Watch For", flags.join(" · ")]];
-    return `<div class="spcard" role="region" aria-label="Care Card: ${esc(sp.n)}"><div class="plhh"><span><b>${esc(sp.n)}</b><br><i class="muted small">${esc(sp.sci || "")}</i></span>${gd ? "" : `<button type="button" class="link" id="spclose">Close</button>`}</div>
+    return `<div class="spcard" role="region" aria-label="Care Card: ${esc(sp.n)}"><div class="plhh"><span><b>${esc(sp.n)}</b><br><i class="muted small">${esc(sp.sci || "")}</i></span>${gd ? "" : `<button type="button" class="link" id="spclose">Close</button>`}</div>${this._spEstHtml(sp)}
       ${sp.note ? `<div class="spnote">${esc(sp.note)}</div>` : ""}
       <div class="spgrid">${rows.filter(([, v]) => v).map(([k, v]) => `<div class="kv"><span>${k}</span><span>${esc(v)}</span></div>`).join("")}</div>
       <div class="muted small">${sp.own ? "⭐ Your Species: the values you entered" : `Typical ranges from common care guides${u.size ? "; ≈ marks values the guides agree on less" : ""}`}.${gd ? "" : " Not linked right? Change it in ✏️ Edit."}</div>${(() => { const S = this._sp(), src = S && S.sources ? S.sources(sp) : null; return src && src.line ? `<div class="muted small spsrc">${esc(src.line)}</div>` : ""; })()}${gd ? "" : this._sgdBtn(`sp:${sp.id}`, sp.n)}</div>`;
@@ -8575,6 +8578,7 @@ const SUPX_CSS = `
 .shopadd { align-items: end; }
 .shopadd button { min-height: 48px; }
 `;
+const SP_EST_CSS = "margin: 8px 0 6px; padding: 8px 12px; border: 1px solid #e0a84a; border-radius: 10px; background: rgba(224,168,74,.14); font-weight: 700; line-height: 1.35; overflow-wrap: anywhere;";
 const FIT_CSS = `
 .fitentry { display: flex; align-items: center; gap: 12px; width: 100%; box-sizing: border-box; margin: 12px 0 2px; padding: 10px 14px; min-height: 56px; border-radius: 14px; border: 1px solid var(--t-line); background: linear-gradient(135deg, rgba(63,200,192,.12), rgba(124,196,255,.05) 70%); color: var(--t-ink); font: inherit; text-align: left; cursor: pointer; }
 .fitentry .fiti { font-size: 1.5em; line-height: 1; flex: none; }

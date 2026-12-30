@@ -78,7 +78,7 @@
   // ---------- pieces ----------
   const item = (key, title, sub, extra) => `<button type="button" class="sgdit" data-sgdgo="${esc(key)}"><span class="sgdn"><b>${esc(title)}</b>${sub ? `<span class="muted small">${esc(sub)}</span>` : ""}${extra || ""}</span><span class="sgdgo" aria-hidden="true">›</span></button>`;
   const h3 = (t) => `<h3 class="sgdh">${esc(t)}</h3>`;
-  const spSub = (s) => [s.g === "Invert" ? "Invertebrate" : s.g, WATER[s.w || "fresh"], s.own ? "⭐ Your Species" : ""].filter(Boolean).join(" · ");
+  const spSub = (s) => [s.g === "Invert" ? "Invertebrate" : s.g, WATER[s.w || "fresh"], s.own ? "⭐ Your Species" : s.est ? "Estimated" : ""].filter(Boolean).join(" · ");
   // Your Own Species (app/www/ownspecies.js): the ways to add one, when it is loaded
   const O = () => ARC.OWNSP || null;
   const ownMiss = (card, q, more) => (O() ? O().noMatchHtml(card, q, "sgdq", more) : "");
