@@ -345,12 +345,20 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
   function kColonyList(card, list) {
     const Bt = B(), groups = new Map(), [ws, we] = weekBounds();
     for (const b of list) { const k = Bt ? Bt.speciesOf(b.summary) : b.summary; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(b); }
-    return [...groups.entries()].sort((x, y) => x[0].localeCompare(y[0])).map(([sp, bs]) => {
+    // (species with one bin side by side share one set of rows, so on a tablet they fill both columns; each was its own
+    // section with one row, and the list stood in the left half. Their headings stay, for screen readers only)
+    const out = []; let run = [];
+    const flush = () => { if (run.length) out.push(`<section class="iso-group"><div class="k-rows">${run.join("")}</div></section>`); run = []; };
+    for (const [sp, bs] of [...groups.entries()].sort((x, y) => x[0].localeCompare(y[0]))) {
       let tot = 0, any = false;
       for (const b of bs) { const cn = Bt ? Bt.countOf(b) : { n: null }; if (cn.n != null) { tot += cn.n; any = true; } }
       // (a species with one bin: its heading is for screen readers only; the row already says its name)
-      return `<section class="iso-group"><h3 class="k-sect${bs.length === 1 ? " k-vh" : ""}">${esc(sp)}<small>${bs.length} ${bs.length === 1 ? "Bin" : "Bins"}${any ? ` · About ${tot.toLocaleString("en-US")}` : ""}</small></h3><div class="k-rows">${bs.map((b) => kRowBin(card, b, ws, we)).join("")}</div></section>`;
-    }).join("");
+      const head = `<h3 class="k-sect${bs.length === 1 ? " k-vh" : ""}">${esc(sp)}<small>${bs.length} ${bs.length === 1 ? "Bin" : "Bins"}${any ? ` · About ${tot.toLocaleString("en-US")}` : ""}</small></h3>`;
+      if (bs.length === 1) { run.push(head + kRowBin(card, bs[0], ws, we)); continue; }
+      flush(); out.push(`<section class="iso-group">${head}<div class="k-rows">${bs.map((b) => kRowBin(card, b, ws, we)).join("")}</div></section>`);
+    }
+    flush();
+    return out.join("");
   }
   function colonies(card, c) {
     const s = st(card);
@@ -753,7 +761,8 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
       const h = m.querySelector(":scope > .mhead"); if (!h) return;
       h.classList.add("k-sheet-head");
       const t = h.querySelector(".mtitle"); if (t) t.classList.add("k-sheet-title");
-      const x = h.querySelector(".x"); if (x && !x.classList.contains("k-x")) { x.classList.add("k-x"); x.innerHTML = Kt.icon("close"); }
+      // (the sheet's own ✕: Money's head also has the ⚙ Money Settings button, class "x mgear", which became a second ✕)
+      const x = h.querySelector("#close") || h.querySelector(".x:not(.mgear)"); if (x && !x.classList.contains("k-x")) { x.classList.add("k-x"); x.innerHTML = Kt.icon("close"); }
       const save = m.querySelector("#edsave, #addgo, #bsave, #ssave, #jbsave");
       let foot = save && save.parentElement !== m ? save.parentElement : null;
       if (save && !foot) { foot = document.createElement("div"); foot.className = "row2"; save.before(foot); foot.appendChild(save); }

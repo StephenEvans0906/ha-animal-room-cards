@@ -32,7 +32,7 @@ const run = (a, svc, d) => a.w.IsoApp.local.hass.connection.sendMessagePromise({
   // list view, grouped by species, remembered
   await run(a, "isopod_add", { species: "Dairy Cow (Line B) #2", count: "30" }); await tick(150);
   await a.click('.iso-app [data-kview="list"]'); // (the shared kit's List / Photo Cards switch on Colonies)
-  check(a.$$(".iso-group").length >= 6 && /List/.test(a.toast()), "list view on, grouped");
+  check(a.$$(".iso-group h3.k-sect").length >= 6 && /List/.test(a.toast()), "list view on, grouped");
   const dc = a.$$(".iso-group").find((g) => /^Dairy Cow/.test(g.querySelector("h3").textContent));
   check(dc && /2 Bins · About 80/.test(dc.querySelector("h3").textContent), `Dairy Cow and its line bin in one group: ${dc && dc.querySelector("h3").textContent}`);
   check(a.w.localStorage.getItem("isopod/view") === "list", "the view is remembered");
