@@ -207,6 +207,8 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
 :host .gchip, :host .msubtabs.mseg > .mchip { min-width: 48px; }
 /* the photo source sheet (📷 Take Photo / Choose From Photos, cards/shared.js): its Cancel clear of the gesture bar or taskbar, its buttons clear of the toast */
 :host .phsrc .phsrcsh { padding-bottom: calc(16px + max(var(--ib, 0px), var(--arc-overlay-bottom, 0px))); }
+/* Reduce Motion / Remove Animations on the phone: nothing in the card slides or fades (accessibility audit, test5652) */
+@media (prefers-reduced-motion: reduce) { :host *, :host *::before, :host *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
 /* the first-colony card: Got It beside the title, not alone on a row of its own */
 /* (and Today's Welcome Back card) */
 .iso-hhead { display: flex; align-items: flex-start; gap: 8px; } .iso-hhead h2 { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; } .iso-hhead .iso-btn { flex: 0 0 auto; }
@@ -336,7 +338,7 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
     const hst = due2 && /^(Tended|New)$/.test(st0) && top ? top.w.replace(/^⚠️\s*/u, "") : st0;
     // (the Buyer Book's waitlist: "⏳ 2 Waiting", so a seller sees it on the list, not only under the colony's Growth tab)
     let wait = 0; try { wait = ARC.ISOSELL && ARC.ISOSELL.waitOf ? ARC.ISOSELL.waitOf(card, b).length : 0; } catch (e) { wait = 0; }
-    return { emo, stat: st0, hst, n: cn.n, due, key, lv: due2, flags, wait, sub: [st0, ...keep.map((f) => f.w), wait ? `⏳ ${wait} Waiting` : ""].filter(Boolean).join(" · ") };
+    return { emo, stat: st0, hst, n: cn.n, due, key, lv: due2, flags, wait, sub: [st0, ...keep.map((f) => f.w), wait ? `⏳\u00a0${wait}\u00a0Waiting` : ""].filter(Boolean).join(" · ") };
   }
   function kRowBin(card, b, ws, we) {
     const x = kBin(card, b, ws, we), ph = x.key ? card._phThumb(x.key, "kph", b.summary) : "";
@@ -564,7 +566,9 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
         ${row('id="exportopen"', "⬇️", "Export", "CSV of colonies, log and money, or a full backup")}
         ${A ? row('data-app="backup"', "💾", "Save A Backup File", "Everything on this phone, in one file") : ""}
         ${A ? row('data-app="restore"', "📂", "Restore From A Backup", "Replaces what's on this phone") : ""}
+        ${A ? row('data-app="import"', "📥", "Import From A Spreadsheet", "Add colonies from a CSV or Excel list") : ""}
         ${A && info.autoBackup ? row('data-app="autobackup"', "🗓️", "Automatic Backup", info.autoBackup) : ""}
+        ${A && info.cloud ? row('data-app="cloud"', "☁️", "Cloud Backup", info.cloud) : ""}
         ${A ? row('data-app="storage"', "📱", "Phone Data", info.counts || "") : ""}
         ${ARC.photoTL ? `<div class="muted small" id="isophsize" style="padding:6px 4px 2px" aria-live="polite"></div>` : ""}
         ${A && info.restoredAt ? row('data-app="undorestore"', "↩️", "Undo Last Restore", `Puts back what was here before the restore on ${new Date(info.restoredAt).toLocaleDateString("en-US", { month: "short", day: "numeric" })}`) : ""}
@@ -707,7 +711,7 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
     const openSheet = () => { s.isoSheet = true; card._render(); setTimeout(() => r.getElementById("isosheett")?.focus(), 30); };
     ["isofab", "isofab2", "isofab3"].forEach((id) => r.getElementById(id)?.addEventListener("click", openSheet));
     if (TD()) r.getElementById("isodfab")?.addEventListener("click", () => { s.ltPick = s.open; s.ltMulti = false; openSheet(); });
-    else r.getElementById("isodfab")?.addEventListener("click", () => { const m = r.querySelector("#ov > .modal.k-detail"); if (m) kitTab(m, s, "log"); const ev = r.querySelector("#ov #ev"); if (!ev) return; try { ev.scrollIntoView({ block: "center", behavior: "smooth" }); } catch (e) { ev.scrollIntoView(); } ev.focus({ preventScroll: true }); });
+    else r.getElementById("isodfab")?.addEventListener("click", () => { const m = r.querySelector("#ov > .modal.k-detail"); if (m) kitTab(m, s, "log"); const ev = r.querySelector("#ov #ev"); if (!ev) return; try { ev.scrollIntoView({ block: "center", behavior: window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); } catch (e) { ev.scrollIntoView(); } ev.focus({ preventScroll: true }); });
     const closeSheet = () => { s.isoSheet = false; card._render(); };
     r.getElementById("isosheetx")?.addEventListener("click", closeSheet);
     r.getElementById("isosheetov")?.addEventListener("click", (e) => { if (e.target.id === "isosheetov") closeSheet(); });

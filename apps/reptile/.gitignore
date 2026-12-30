@@ -18,3 +18,6 @@ www/carejobs.js
 www/ownspkit.js
 # copied from ../shared/autobackup.js by scripts/configure.js (the weekly Automatic Backup, shared with Leaflitter)
 www/autobackup.js
+# copied by scripts/configure.js: Cloud Backup (Pro), Siphon's rules (../../app/www/drivebackup.js) and its card (../shared/cloudui.js)
+www/drivebackup.js
+www/cloudui.js

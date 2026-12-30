@@ -7,6 +7,24 @@ leaflitter-ios-1.0.1.json); the notes helper folds them in.
 
 ## Commits
 
+- b3a8c7a1 · Leaflitter · Free keeps 5 active colonies (was 3), and reaching the limit opens the Pro sheet saying why, instead of a toast.
+- 901eab98 · Leaflitter (and the Isopod Grove dashboard card's Sale form) · Waiting buyers show on each colony and on the Available List; the Sale form suggests Buyer Book names and fills in the Available List price; a sale to a waiting buyer offers Remove From Waitlist (with Undo); "Starter Price" is now "What I Paid".
+- 4e93235d · Leaflitter · Pro: starters can be Claimed by a buyer, Held until a date and marked Paid, then sold from the claim; claimed and held starters come off Ready and the Available List (free shows a Pro prompt).
+- 2e6aca60 · Leaflitter · Import From A Spreadsheet (free): add colonies from a CSV or Excel list (name, species / morph, count, rack, dates, what you paid, notes), with Undo.
+- (no user-facing change) 002bb3b6, 1baf0667: dist/app-look.js rebuilt after merges.
+
+## Store Screenshots Regenerated
+
+Only image 8 (the free-limit image), with `scripts/isopod-store-shots-v2.js play 8`, `ios 8`, `--tablet 8` and `--ipad 8`;
+every other PNG (1-7, compare*.png) is byte-identical. The phone screen inside 8 is the current app, so it also shows
+today's Top-Up Overdue line and 8 Due (from the 30-day Top-Up default, 755aa71f) where the old one showed 5 Due.
+
+- apps/isopod/store/screenshots-v2/8-free.png (Play phone, 1080x1920)
+- apps/isopod/store/screenshots-v2/tablet-7/8-free.png and tablet-10/8-free.png (Play tablets)
+- store/ios-leaflitter/screenshots-v2/6.9/8-free.png and 6.5/8-free.png (iPhone)
+- store/ios-leaflitter/screenshots-v2/ipad-13/8-free.png (iPad, for when Leaflitter ships on iPad)
+- site/leaflitter/img/shots/8-free.webp (540x960 copy of the Play image, for the site and press kit)
+
 ## Store Text To Update
 
 Nothing here was uploaded. Carry these into the next Leaflitter store update (Play Console and App Store Connect), or the

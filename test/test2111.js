@@ -22,13 +22,14 @@ const { boot, sleep } = require("./reptile-app-rig.js");
   const boxes = $$(".bulkrow input"); assert.strictEqual(boxes.length, 3); assert.ok(boxes.every((b) => b.checked));
   assert.ok(/Ada · Small Rat · Freezer: 5 Left/.test($(".bulkrow").textContent), $(".bulkrow").textContent);
   assert.ok(!/tick/i.test($("#sheethost").textContent));
-  // nothing checked: an error, nothing saved
+  // every one set to Skip: an error, nothing saved (corkfix: each row is Fed / Refused / Skip)
   const before = R.model.logs.length;
-  boxes.forEach((b) => { b.checked = false; }); await click('[data-act="save"]');
-  assert.strictEqual($("#sherr").textContent, "⚠️ Nothing Picked: Check At Least One"); assert.strictEqual(R.model.logs.length, before);
-  boxes.forEach((b) => { b.checked = true; }); $$(".bulkrow input")[1].checked = false; // Bo refused
+  for (let i = 0; i < 3; i++) await click(`[data-act="bkout"][data-i="${i}"][data-v="skip"]`);
   await click('[data-act="save"]');
-  assert.strictEqual(toast(), "✅ Logged: 2 Fed · 2 Small Rats Taken From The Freezer (3 Left)");
+  assert.strictEqual($("#sherr").textContent, "⚠️ Nothing To Log: Every One Is Set To Skip"); assert.strictEqual(R.model.logs.length, before);
+  for (const i of [0, 2]) await click(`[data-act="bkout"][data-i="${i}"][data-v="fed"]`); // Bo skipped
+  await click('[data-act="save"]');
+  assert.strictEqual(toast(), "✅ Logged: 2 Fed · 2 Feeders Out Of The Freezer");
   const fed = R.model.logs.slice(before).filter((l) => l.d.type === "feed");
   assert.deepStrictEqual(fed.map((l) => R.model.byId[l.d.animalId].name).join(","), "Ada,Cy"); assert.ok(fed.every((l) => l.d.prey === "Small Rat"));
   assert.strictEqual(R.model.freezer[0].count, 3);

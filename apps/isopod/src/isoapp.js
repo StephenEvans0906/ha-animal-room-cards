@@ -76,11 +76,12 @@
     activeCount() { return store.lists.tanks.filter((x) => { try { const d = JSON.parse(x.description || "{}"); return !d.archived && d.sample !== true; } catch (e) { return true; } }).length; },
     canAdd(n = 1) { return PRO.active || PRO.activeCount() + n <= PRO.limit; },
     // a refusal at the limit opens the Pro sheet, saying why (never a dead-end toast; Dec 30 2026)
+    show(why) { proSheet(false, why); }, // (a Pro feature's prompt: Claims And Holds)
     refuse(why) { const m = String(why || `The Free Version Keeps ${PRO.limit} Active Colonies: Archive One, Or Get Pro For Unlimited`).replace(/^[⭐⚠️\uFE0F\s]+/u, ""); toast(`⭐ ${m}`); proSheet(false, m); },
   };
   window.IsoPro = PRO;
   if (!TEST && !BETA && CFG.proOnSale && window.IsoBilling && P.NativePurchases) {
-    BILL = IsoBilling.create({ plugin: P.NativePurchases, storage: LS, ios: IOS, toast: (m) => toast(m), onChange: () => { render(); if (sheetOpen() && $("sheett").textContent.includes("Pro")) proSheet(true); } });
+    BILL = IsoBilling.create({ plugin: P.NativePurchases, storage: LS, ios: IOS, toast: (m) => toast(m), onChange: () => { render(); if (sheetOpen() && $("sheett").textContent.includes("Pro")) proSheet(true); if (CB) CB.start().catch(() => {}); } });
   }
   PRO.billing = () => BILL;
 
@@ -239,6 +240,49 @@
     if (r) r.onclick = go("latest"); if (ro) ro.onclick = go("older");
     if (sh) sh.onclick = async () => { const x = await AB.stamp("latest").catch(() => null); if (!x) { toast("⚠️ There's No Automatic Backup To Share"); return; } try { await shareFile(AB.shareName(x), x.text, "application/json"); } catch (e) { toast("⚠️ Couldn't Share The Automatic Backup"); } };
   }
+  // ---------- Cloud Backup (Leaflitter Pro; Android): Siphon's, ported ----------
+  // Every night and after changes, the colonies, log, supplies, the Buyer Book, Room and the other settings, and photos go
+  // to one backup file on Google Drive or to a folder Android's picker offers. Rules: Siphon's drivebackup.js
+  // (lib/drivebackup.js, SiphonFolderBackup.forApp); the card: lib/cloudui.js; the copying: the RoomBackup plugin (Siphon's
+  // Java, made by apps/shared/android/roombackup.js). Restoring is free: the chosen copy opens Restore This Backup? (the
+  // copy from before it and Undo Restore come with it). No plugin (iPhone): no row.
+  let CB = null, cloudSaid = "";
+  function cloudSetup() {
+    if (CB || !P.RoomBackup || !window.SiphonFolderBackup || !window.CloudBackupUI) return CB;
+    const lists = () => backupDoc({ skipSamples: true }).lists;
+    // the rest of a backup (Sitter, Buyer Book, Room…), without its date, so the fingerprint only changes with the data
+    const extra = () => { const { format, v, app, made, lists: l, ...rest } = backupDoc({ skipSamples: true }); return { v: 1, ...rest }; };
+    const kit = window.SiphonFolderBackup.forApp({
+      prefix: "leaflitter", app: BRAND, pro: `${BRAND} Pro`, format: "isopod-backup", version: 1, main: ["colony", "colonies"], where: "More → Cloud Backup",
+      data: {
+        lists,
+        count: (l) => ({ main: l.bins.length, log: l.log.length, other: l.supplies.length }),
+        hashParts: (l) => [l.bins, l.log, l.supplies, l.deleted],
+        empty: () => ({ bins: [], log: [], supplies: [], deleted: [], notes: [] }),
+        plans: false,
+      },
+    });
+    const photoSrc = () => { const ph = ARC.photos; if (!ph) return null; return { available: () => ph.available(), count: async () => (await ph.all()).filter((x) => PHOTO_KEY.test(x.key)).length, all: async () => (await ph.all()).filter((x) => PHOTO_KEY.test(x.key)), out: ph.out ? (x) => ph.out(x) : null }; };
+    // a copy, read as Restore reads it (the raw text kept: Restore This Backup? takes the file's text)
+    const parse = (t) => { const r = readBackup(t, { allowEmpty: true }); return r.ok ? { ...r, ok: true, text: t, counts: r.parsed.counts, exported: null } : r; };
+    CB = window.CloudBackupUI.create({
+      plugin: P.RoomBackup, kit, app: BRAND, pro: `${BRAND} Pro`, words: { main: ["Colony", "Colonies"], mainLower: "colonies" },
+      cls: { pri: "btn primary", sec: "btn", row: "cbk-row" },
+      folderDeps: { extra, photos: photoSrc, isPro: () => PRO.active, unsafe: () => (store.problems && store.problems.length > 0) || Object.keys(store.lost || {}).length > 0, note: (m) => { if (/^Error: /.test(m)) pref("cloudBackupNote", m.replace(/^Error: /, "")); } },
+      parse,
+      isEmpty: (r) => !(r.counts.tanks + r.counts.log + r.counts.supplies),
+      // a folder copy's photos come from its photo copy: put into the text Restore reads
+      openRestore: (r, label) => { let t = r.text; try { const d = JSON.parse(t); d.photos = r.photos || []; t = JSON.stringify(d); } catch (e) { /* the copy as it is */ } restore(t, { cloud: label }); },
+      openPro: () => proSheet(false, "Cloud Backup comes with Pro."),
+      toast: (m, ms) => toast(ms ? { message: m, duration: ms } : m),
+      redraw: () => { if (sheetOpen() && $("sheett").textContent === "☁️ Cloud Backup") $("sheetbody").innerHTML = CB.html(); const l = cloudLine(); if (l !== cloudSaid) { cloudSaid = l; render(); } },
+    });
+    return CB;
+  }
+  function cloudSheet() { if (!cloudSetup()) return; sheet("☁️ Cloud Backup", CB.html()); }
+  // the More row's line: what the card says, short
+  const cloudLine = () => { if (!CB) return ""; const st = CB.folder.status, h = CB.folder.health(); return !PRO.active && !(st && st.uri) ? "⭐ Pro · Every night to Google Drive" : !st ? "Checking…" : !st.uri ? "Off" : h.title.replace(/^⚠️\s*/, "⚠️ "); };
+  document.addEventListener("click", (e) => { const t = e.composedPath ? e.composedPath()[0] : e.target; const b = t && t.closest ? t.closest("[data-cb]") : null; if (b && CB && !b.disabled) CB.tap(b); });
   // Keep Lines Pure, checked over whole lists (a restore, and after a sync: an older phone has no line checks, D9 #33):
   // → [{bin, key, kind: "lines" | "split" | "buy", what}] for bins with two lines in the name or Line box, a split between two
   // species or lines, and a purchase into a bin of another species or line
@@ -456,6 +500,7 @@
         local.notify(); closeSheet();
         pref("restoredAt", String(Date.now()));
         /*@test*/if (LINK) LINK.imported();/*@end-test*/
+        if (from.cloud && CB) CB.restored().catch(() => {});
         toast({ message: `✅ Restored: ${c.tanks} ${c.tanks === 1 ? "Colony" : "Colonies"}, ${c.log} Log ${c.log === 1 ? "Entry" : "Entries"}${phNote}${remNote}`, duration: 12000, action: { text: "Undo Restore", action: undoRestore } });
       } catch (e) { $("rgo").disabled = false; toast(`⚠️ Not Restored: ${(e && e.message) || e}`); }
     };
@@ -475,6 +520,110 @@
     if (f.size > 400 * 1024 * 1024) { toast("⚠️ That File Is Too Big For A Backup"); return; }
     const rd = new FileReader(); rd.onload = () => restore(rd.result); rd.onerror = () => toast("⚠️ Couldn't Read That File"); rd.readAsText(f);
   });
+
+  // ---------- Import From A Spreadsheet (FREE, Dec 30 2026): a CSV or .xlsx list of colonies (isoimport.js) ----------
+  // Siphon's file reader (lib/importer.js) and Corkbark's analyze → plan pattern; each colony goes in through isopod_add, so
+  // the Add Species rules hold, with its dates, line and notes (the rack kept in them) put on after. Undo takes it all out.
+  const IMX = () => window.SiphonImport, IMP = () => window.IsoImport;
+  let impFile = null, impBusy = false;
+  function importPick() {
+    if (!IMX() || !IMP()) { toast("⚠️ Import Isn't Available In This Version"); return; }
+    if (!impFile) {
+      impFile = document.createElement("input"); impFile.type = "file"; impFile.id = "impfile"; impFile.hidden = true; impFile.setAttribute("aria-hidden", "true"); impFile.tabIndex = -1;
+      impFile.accept = ".csv,.tsv,.txt,.xlsx,text/csv,text/plain,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+      document.body.appendChild(impFile);
+      impFile.addEventListener("change", (e) => {
+        const f = e.target.files && e.target.files[0]; e.target.value = "";
+        if (!f) return;
+        if (f.size > 30 * 1024 * 1024) { toast("⚠️ That File Is Too Big: Save Just The Colonies Sheet As CSV"); return; }
+        const rd = new FileReader(); rd.onload = () => importBytes(f.name, new Uint8Array(rd.result)); rd.onerror = () => toast("⚠️ Couldn't Read That File"); rd.readAsArrayBuffer(f);
+      });
+    }
+    impFile.click();
+  }
+  async function importBytes(name, bytes) {
+    const X = IMX(), M = IMP();
+    if (!X || !M) { toast("⚠️ Import Isn't Available In This Version"); return; }
+    if (bytes[0] !== 0x50 && /^\s*\{/.test(X.decodeText(bytes.slice(0, 64)).replace(/^\uFEFF/, ""))) { toast("That's A Backup File: Use Restore From A Backup"); return; }
+    const f = await X.readFile({ name, bytes }).catch(() => ({ ok: false, error: "That File Couldn't Be Read" }));
+    if (!f.ok) { toast(`⚠️ ${String(f.error).replace(/Siphon/g, BRAND)}`); return; }
+    importOpen({ name, sheets: f.sheets, si: Math.max(0, f.sheets.findIndex((s) => M.analyze(s, X).ok)) });
+  }
+  let impSt = null;
+  function importOpen(st) {
+    const X = IMX(), M = IMP(), an = M.analyze(st.sheets[st.si], X);
+    const order = st.order || (an.ok ? an.order : "mdy");
+    const pl = an.ok ? M.plan(an, { X, L: window.IsopodLogic, existing: store.lists.tanks, order, today: localDay() }) : null;
+    impSt = { ...st, order, an, pl };
+    importSheet();
+  }
+  const impRoom = () => (PRO.active ? Infinity : Math.max(0, PRO.limit - PRO.activeCount()));
+  function importSheet() {
+    const s = impSt, M = IMP(), an = s.an, pl = s.pl;
+    const chips = (attr, list, on, label) => `<div class="mdseg" role="group" aria-label="${esc(label)}">${list.map(([k, t]) => `<button type="button" ${attr}="${esc(k)}" aria-pressed="${k === on}">${esc(t)}</button>`).join("")}</div>`;
+    let h = `<p class="muted small">${esc(s.name)}</p>`;
+    if (s.sheets.length > 1) h += `<div class="muted small">Sheet</div>${chips("data-imsheet", s.sheets.map((x, i) => [String(i), x.name || `Sheet ${i + 1}`]), String(s.si), "Sheet")}`;
+    const tpl = `<button class="btn" id="imtpl">📄 Get A Template</button>`;
+    if (!an.ok) {
+      sheet("📥 Import From A Spreadsheet", h + `<p class="pro-why" role="alert"><b>⚠️ ${esc(an.error)}</b></p><p class="muted">${esc(BRAND)} reads a list of colonies: one row each, with a Name or Species, and any of Count, Rack, Added, Misted &amp; Fed, What I Paid and Notes.</p>${tpl}`);
+      return importBind();
+    }
+    if (an.askOrder) h += `<div class="muted small">Dates Like 3/4/2026 Mean</div>${chips("data-imorder", [["mdy", "Month / Day (Mar 4)"], ["dmy", "Day / Month (3 Apr)"]], s.order, "Dates")}`;
+    const n = pl.colonies.length, room = impRoom(), over = Math.max(0, n - room);
+    const lines = [];
+    if (n) lines.push(`<p>🪴 <b>${esc(M.plural(n, "New Colony", "New Colonies"))}</b>: ${esc(pl.colonies.slice(0, 6).map((c) => c.name).join(", "))}${n > 6 ? ` And ${n - 6} More` : ""}</p>`);
+    const racks = new Set(pl.colonies.map((c) => c.rack).filter(Boolean));
+    if (racks.size) lines.push(`<p class="muted small">Racks (Kept In Each Colony's Notes): ${esc([...racks].slice(0, 6).join(", "))}${racks.size > 6 ? "…" : ""}</p>`);
+    if (over) lines.push(`<p class="pro-why" role="note"><b>The Free Version Keeps ${PRO.limit} Active Colonies: ${over} of these ${over === 1 ? "goes" : "go"} to Archived, with ${over === 1 ? "its" : "their"} details. Pro brings them back.</b></p>`);
+    if (pl.dupes) lines.push(`<p class="small">↩️ ${esc(M.plural(pl.dupes, "Colony", "Colonies"))} Already On This Phone (Skipped): ${esc(pl.dupeNames.join(", "))}${pl.dupes > pl.dupeNames.length ? "…" : ""}</p>`);
+    const cut = pl.bad.filter((b) => /Cut To Fit$/.test(b)), skip = pl.bad.filter((b) => !/Cut To Fit$/.test(b));
+    const list = (l, more) => `<ul class="small muted">${l.slice(0, 10).map((b) => `<li>${esc(b)}</li>`).join("")}${l.length + more > 10 ? `<li>…And ${l.length + more - 10} More</li>` : ""}</ul>`;
+    if (skip.length || pl.badMore) lines.push(`<p class="small">⚠️ ${esc(M.plural(skip.length + pl.badMore, "Value"))} Not Used</p>${list(skip, pl.badMore)}`);
+    if (cut.length) lines.push(`<p class="small">✂️ ${esc(M.plural(cut.length, "Value"))} Cut To Fit</p>${list(cut, 0)}`);
+    lines.push(`<p class="muted small">Columns Read: ${esc(an.used.join(", "))}${an.unused.length ? ` · Not Used: ${esc(an.unused.slice(0, 8).join(", "))}` : ""}</p>`);
+    sheet("📥 Import From A Spreadsheet", h + lines.join("") + `<p class="muted small">Adds to what's on this phone; nothing is replaced. Undo takes it all back out.</p>
+      <button class="btn primary" id="imgo" ${n ? "" : "disabled"}>${n ? `📥 Import ${esc(M.plural(n, "Colony", "Colonies"))}` : "Nothing New To Import"}</button>${over ? `<button class="btn" id="impro">⭐ See ${esc(BRAND)} Pro</button>` : ""}${tpl}`);
+    importBind();
+  }
+  function importBind() {
+    const q = (sel) => document.querySelectorAll(`#sheetbody ${sel}`);
+    q("[data-imsheet]").forEach((b) => { b.onclick = () => importOpen({ ...impSt, si: +b.dataset.imsheet, order: null }); });
+    q("[data-imorder]").forEach((b) => { b.onclick = () => importOpen({ ...impSt, order: b.dataset.imorder }); });
+    const t = $("imtpl"); if (t) t.onclick = () => shareFile(`${BRAND.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-colonies-template.csv`, IMP().template(localDay()), "text/csv");
+    const p = $("impro"); if (p) p.onclick = () => proSheet(false, `The Free Version Keeps ${PRO.limit} Active Colonies: Get Pro To Import Them All As Active`);
+    const g = $("imgo"); if (g) g.onclick = () => importSave();
+  }
+  async function importSave() {
+    const pl = impSt && impSt.pl;
+    if (impBusy || !pl || !pl.colonies.length) return;
+    impBusy = true; const go = $("imgo"); if (go) go.disabled = true;
+    const was = snap(), G = window.ARC && ARC.ISOGUIDE, room = impRoom(), left = [];
+    let added = 0, archived = 0;
+    try {
+      await local.run(async () => {
+        for (const c of pl.colonies) {
+          let gd = {};
+          if (!c.data.mixed && G && G.bulkData) for (const q of IMP().guideAsks(c)) { gd = G.bulkData(q) || {}; if (gd.guide) break; }
+          const r = await IsoScripts.runScript(store, "isopod_add", { ...c.data, ...gd }, c.added ? { today: c.added } : {});
+          if (!r.ok) { left.push(`Row ${c.row}: ${String(r.error || "Not Added").replace(/^⚠️\s*/, "").replace(/\.$/, "")}`); continue; }
+          const it = store.lists.tanks.find((x) => x.summary === c.name);
+          if (it) {
+            const d = recOf(it), arch = added >= room;
+            const next = { ...d, ...c.set, ...(arch ? { archived: true } : {}), updated: Date.now() };
+            if (arch) archived++;
+            await store.applyOps([{ op: "update", list: "tanks", uid: it.uid, description: JSON.stringify(next), ...(c.set.last_care && !arch ? { status: c.set.last_care >= weekStartDay() ? "completed" : "needs_action" } : {}) }]);
+          }
+          added++;
+        }
+      });
+      local.notify();
+      closeSheet();
+      if (!added) { toast(`⚠️ Nothing Imported: ${left[0] || "No Colonies"}`); return; }
+      undoable(`✅ Imported ${added} ${added === 1 ? "Colony" : "Colonies"}${archived ? ` (${archived} In Archived)` : ""}${left.length ? ` · Left Out ${left.length === 1 ? left[0] : `${left.length} Rows (${left[0]} …)`}` : ""}`, was);
+    } catch (e) { local.notify(); toast(`⚠️ Not Imported: ${(e && e.message) || e}`); if (go) go.disabled = false; } finally { impBusy = false; }
+  }
+  // this week's Monday (a colony misted and fed since then is checked off, as the card's tending does)
+  const weekStartDay = () => { const t = new Date(); t.setDate(t.getDate() - ((t.getDay() + 6) % 7)); return localDay(t); };
 
   // ---------- sample colonies (an empty grove can try the app) ----------
   // Every record they make carries sample: true. They stay on this phone (the owner link won't sync while there are any),
@@ -611,7 +760,7 @@
       : /*@end-test*/BETA ? "⭐ Pro is unlocked for every tester. Thank you for testing!" : owned ? (BILL.lifetime ? "⭐ Pro is yours for life. Thank you!" : "⭐ Pro is on. Thank you!")
       : store && BILL.pending ? "⏳ Purchase pending: Pro unlocks as soon as the store confirms the payment."
       : store ? (BILL.state.priceErr ? `⚠️ ${BILL.state.priceErr}` : "") : "Pro isn't on sale yet. Thanks for being an early grower!";
-    const html = `${why && !PRO.active ? `<p class="pro-why" role="alert"><b>${esc(why)}</b></p>` : ""}<p>Free keeps <b>${PRO.limit} active colonies</b> with everything else included. Pro is for bigger groves: unlimited colonies, and Claims, Holds and Paid on your sales.</p>
+    const html = `${why && !PRO.active ? `<p class="pro-why" role="alert"><b>${esc(why)}</b></p>` : ""}<p>Free keeps <b>${PRO.limit} active colonies</b> with everything else but Claims And Holds. Pro is for bigger groves and sellers: unlimited colonies, Claims, Holds and Paid on your sales${cloudSetup() ? ", and Cloud Backup every night to Google Drive (restoring stays free)" : ""}.</p>
       <div class="muted">You have ${n} active ${n === 1 ? "colony" : "colonies"}.</div>
       ${plans.map(([k, a, b, c]) => store && !owned ? `<button class="btn plan" data-buy="${k}" ${busy || !b ? "disabled" : ""}><b>${a}</b><span>${esc(b || "Not Listed Yet")}${c ? ` · ${c}` : ""}</span></button>` : `<div class="plan"><b>${a}</b><span>${esc(b)}${c ? ` · ${c}` : ""}</span></div>`).join("")}
       <p class="muted" id="prostat">${esc(status)}</p>
@@ -646,9 +795,11 @@
   function action(name) {
     if (name === "backup") return backupFile().then((doc) => { if (!doc.photosError) return doc; toast(`⚠️ Photos Couldn't Be Read (${doc.photosError}): The Backup Has Everything Else`); return new Promise((r) => setTimeout(() => r(doc), 2500)); }).then((doc) => shareFile(`${BRAND.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-backup-${localDay()}.json`, JSON.stringify(doc, null, 1), "application/json"));
     if (name === "restore") return $("file").click();
+    if (name === "import") return importPick();
     if (name === "pro") return proSheet();
     if (name === "storage") return dataSheet();
     if (name === "autobackup") return autoSheet();
+    if (name === "cloud") return cloudSheet();
     if (name === "privacy") return privacySheet();
     if (name === "whatsnew") { startUpdates(); return AUL ? AUL.openList().catch(() => toast("⚠️ Couldn't Open What's New")) : toast("⚠️ Couldn't Open What's New"); }
     if (name === "feedback") return feedback();
@@ -675,10 +826,11 @@
       reminders: remOn() ? `On · ${hourLabel(remAt())}` : "Off",
       maint: window.IsopodLogic ? IsopodLogic.maintLabel(maint()) : "Off",
       autoBackup: abLine(),
+      cloud: cloudLine(),
       counts: `${c.activeTanks} ${c.activeTanks === 1 ? "Colony" : "Colonies"} · ${c.log} Log ${c.log === 1 ? "Entry" : "Entries"}`,
     };
   }
-  window.IsoApp = { autoBackup: () => autoBackup(), /*@test*/get link() { return LINK; }, loadLink: () => loadLink(), linkHtml: () => (LINK && LINK.section ? LINK.section() : ""), linkTap: () => { if (!LINK) return false; LINK.tap(); return true; },/*@end-test*/ backupFile, get photoFiles() { return KEEPER; }, remPlan: () => remPlan(), remAsk: () => remAsk(), remTurnOn: () => remTurnOn(), remDismiss: () => remDismiss(), maint, maintSave, action, toast, shareB64, sitterLoad, sitterSave, sitterRead, buyersLoad, buyersSave, buyersRead, roomLoad, roomSave, roomRead, sheet, closeSheet, openLink: (u) => openLink(u), info, restore, readBackup, lineIssues, syncLineCheck, backupDoc, samples, clearSamples, keepSamples, hasSamples, store, local, PRO, tabChanged: () => hideToast(), get card() { return card; } };
+  window.IsoApp = { autoBackup: () => autoBackup(), cloud: () => CB, importBytes: (name, bytes) => importBytes(name, bytes), /*@test*/get link() { return LINK; }, loadLink: () => loadLink(), linkHtml: () => (LINK && LINK.section ? LINK.section() : ""), linkTap: () => { if (!LINK) return false; LINK.tap(); return true; },/*@end-test*/ backupFile, get photoFiles() { return KEEPER; }, remPlan: () => remPlan(), remAsk: () => remAsk(), remTurnOn: () => remTurnOn(), remDismiss: () => remDismiss(), maint, maintSave, action, toast, shareB64, sitterLoad, sitterSave, sitterRead, buyersLoad, buyersSave, buyersRead, roomLoad, roomSave, roomRead, sheet, closeSheet, openLink: (u) => openLink(u), info, restore, readBackup, lineIssues, syncLineCheck, backupDoc, samples, clearSamples, keepSamples, hasSamples, store, local, PRO, tabChanged: () => hideToast(), get card() { return card; } };
 
   // ---------- the home-screen widget: what's due today ----------
   let widgetTimer = null;
@@ -865,7 +1017,7 @@
   const remAsk = () => !!LN && !remOn() && !pref("remAsked");
   const remDismiss = () => { pref("remAsked", "1"); toast("Reminders Stay Off: Turn Them On In More › Daily Reminder"); };
 
-  function changed() { widgetSoon(); remSoon(); /*@test*/if (LINK) LINK.changed();/*@end-test*/ }
+  function changed() { widgetSoon(); remSoon(); if (CB) CB.changed(); /*@test*/if (LINK) LINK.changed();/*@end-test*/ }
 
   // ---------- the Monday reset (Home Assistant's weekly automation, which the phone has no other stand-in for) ----------
   // isopod_add checks a new bin off "until next Monday", and Home Assistant unchecks bins each Monday. Without that, a bin
@@ -933,23 +1085,42 @@
     if (BILL) BILL.start().then(() => render(), () => {});
   }
   // Android Back: the app's sheet, then a card popup (its own Back history), then the Log sheet / other tabs, then leave
+  // the app's own layers over the card, in Back's order (true: one closed)
+  function layerBack() {
+    if (AUL && AUL.back()) return true; // What's New (the card or the list)
+    // the Pet Sitter Sheet covers everything: it closes first (keeping what was typed)
+    if (window.IsoSitter && IsoSitter.back()) return true;
+    if (ARC.ISOOWN && ARC.ISOOWN.isOpen()) { ARC.ISOOWN.back(); return true; } // Your Own Species: its email text first, then the form
+    if (sheetOpen()) { closeSheet(); return true; }
+    if (card && card._phSrcClose && card._phSrcClose()) return true; // 📷 Add A Photo's Take Photo / Choose From Photos sheet
+    if (card && ARC.photoTL && ARC.photoTL.back(card)) return true; // the Photo Timeline's viewer / Before & After first
+    return false;
+  }
+  // Escape on a keyboard (an iPad's, a Chromebook's) is Back while a popup is open, one layer at a time (cards/shared.js
+  // _tapWatch asks this first). APPKIT.closing() puts focus back on what opened a popup that closed
+  // (accessibility audit, test5650)
+  const kitClosing = () => { if (window.APPKIT && APPKIT.closing) APPKIT.closing(); };
+  ARC.appEscape = () => {
+    if ((AU && AU.isBlocked()) || !(window.APPKIT && APPKIT.topModal && APPKIT.topModal())) return false;
+    kitClosing(); if (layerBack()) return true;
+    // a card popup: one layer, as Back does (the card's _arcPop: its ✕, or the part of it the card closes first)
+    const s = card && card._state;
+    if (s && (s.open || s.modal) && card._backdropClose) { if (card._backdropClose("x") && !card._closeTo()) card._closeAll(); if (card._historySync) card._historySync(); return true; }
+    return !!(card && ARC.ISOAPP && ARC.ISOAPP.back(card));
+  };
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !e.defaultPrevented && ARC.appEscape()) e.preventDefault(); });
   if (P.App && P.App.addListener) {
     P.App.addListener("backButton", (e) => {
       if (AU && AU.isBlocked()) { if (P.App.minimizeApp) P.App.minimizeApp(); else if (P.App.exitApp) P.App.exitApp(); return; } // Update Required
-      if (AUL && AUL.back()) return; // What's New (the card or the list)
-      // the Pet Sitter Sheet covers everything: it closes first (keeping what was typed)
-      if (window.IsoSitter && IsoSitter.back()) return;
-      if (ARC.ISOOWN && ARC.ISOOWN.isOpen()) { ARC.ISOOWN.back(); return; } // Your Own Species: its email text first, then the form
-      if (sheetOpen()) { closeSheet(); return; }
-      if (card && card._phSrcClose && card._phSrcClose()) return; // 📷 Add A Photo's Take Photo / Choose From Photos sheet
-      if (card && ARC.photoTL && ARC.photoTL.back(card)) return; // the Photo Timeline's viewer / Before & After first
+      kitClosing();
+      if (layerBack()) return;
       const s = card && card._state;
       if (s && (s.open || s.modal)) { if (e && e.canGoBack) history.back(); else if (card._closeAll) card._closeAll(); return; }
       if (card && ARC.ISOAPP.back(card)) return;
       if (P.App.minimizeApp) P.App.minimizeApp(); else if (P.App.exitApp) P.App.exitApp();
     });
     P.App.addListener("appUrlOpen", (ev) => { try { openLink(ev && ev.url); } catch (e) { /* not a label link */ } });
-    P.App.addListener("resume", () => { weeklyReset(); render(); autoBackup().catch(() => {}); widgetSoon(); remSoon(); if (BILL) BILL.check("resume"); if (AU) AU.check(false).catch(() => {}); /*@test*/if (LINK) LINK.resume();/*@end-test*/ });
+    P.App.addListener("resume", () => { weeklyReset(); render(); autoBackup().catch(() => {}); if (CB) CB.start().catch(() => {}); widgetSoon(); remSoon(); if (BILL) BILL.check("resume"); if (AU) AU.check(false).catch(() => {}); /*@test*/if (LINK) LINK.resume();/*@end-test*/ });
   }
   // a new day while the app stays open: Today and the widget follow
   let day = new Date().toDateString();
@@ -968,6 +1139,7 @@
     startPhotoFiles();
     startUpdates();
     setTimeout(() => { autoBackup().catch(() => {}); }, 0);
+    if (cloudSetup()) { setTimeout(() => { CB.start().catch(() => {}); }, 0); if (P.App && P.App.addListener) P.App.addListener("pause", () => { CB.paused(); }); }
     /*@test*/loadLink();/*@end-test*/
     // opened from a bin label's QR code (leaflitter://colony/<id>): that colony
     try { const l = P.App && P.App.getLaunchUrl ? await P.App.getLaunchUrl() : null; if (l && l.url) openLink(l.url); } catch (e) { /* no launch link */ }
