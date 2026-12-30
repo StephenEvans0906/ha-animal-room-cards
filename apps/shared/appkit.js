@@ -143,7 +143,7 @@ button.k-row-main { align-self: stretch; min-height: 48px; cursor: pointer; }
 .k-row, button.k-row, div.k-row, li.k-row { flex-wrap: wrap; row-gap: var(--k-sp1); }
 .k-row > .k-row-main, .k-row > .k-row-tap { flex-basis: min-content; }
 .k-row > .k-row-amt, .k-row > .k-row-end { margin-left: auto; }
-.mrow.k-row { display: grid; align-items: baseline; gap: 0 14px; min-height: 44px; padding: 8px 0; flex-wrap: nowrap; } /* (Money's Breakdown rows keep their table columns: "Fis / h" when they were drawn as a row) */
+:where(.mtable) > .mrow.k-row { display: grid; align-items: baseline; gap: 0 14px; min-height: 44px; padding: 8px 0; flex-wrap: nowrap; } /* (only Money's table, not Siphon's More rows, also .mrow; Money's Breakdown rows keep their table columns: "Fis / h" when they were drawn as a row) */
 .k-row-sub.ok { color: var(--k-ok); } .k-row-sub.warn { color: var(--k-warn); } .k-row-sub.late { color: var(--k-late); }
 .k-row-end { flex: none; display: flex; align-items: center; gap: var(--k-sp1); margin-left: auto; }
 .k-row-amt { flex: none; font: 600 var(--k-fs-b)/1.2 var(--k-font-body); white-space: nowrap; }
@@ -639,15 +639,21 @@ details.k-fsect > summary:focus-visible { outline: 2px solid var(--k-accent); ou
   // cut-off text (test5000, docs/design/cutoff/): no stat label, Money amount or page title is cut with "…" or split mid-word.
   // fitWords(el, min) shrinks el's text (its --k-fitk, which the kit's sizes for these parts multiply) until its widest word
   // fits its box, down to min; { k, ok } (ok: it fits). Measured, as fitNav is: the phone's text size doesn't grow em lengths.
-  function fitWords(el, min = 0.7) {
+  function fitWords(el, min = 0.7, box = el) { // (box: what holds it, when the words' own box hugs them: a stat's label in its tile)
     const st = el.style; st.removeProperty("--k-fitk");
     if (!el.clientWidth) return { k: 1, ok: true }; // (not laid out: left as drawn)
     const ow = st.overflowWrap; st.overflowWrap = "normal";
-    const room = () => el.clientWidth - 1; // (a pixel spare: the widths are whole pixels, the words aren't)
-    let k = 1, ok = el.scrollWidth <= room();
+    // fits: nothing past the box, and the words' own width (not rounded to whole pixels: "Livestock" 56.4 in 56) within it.
+    // (A block's scrollWidth is never less than its width, so the words are measured, not the box: else a title that fits
+    // was always shrunk a step, "Add An Animal" at 21.12px, Dec 30 2026)
+    const D = el.ownerDocument, cs = (D.defaultView || W).getComputedStyle(box);
+    const room = () => box.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0);
+    const words = () => { const r = D.createRange(); r.selectNodeContents(el); return r.getBoundingClientRect().width; };
+    const fits = () => (box !== el || el.scrollWidth <= el.clientWidth) && words() <= room() + 0.25;
+    let k = 1, ok = fits();
     for (let i = 0; i < 4 && !ok && k > min; i++) {
-      k = Math.max(min, Math.floor((k * room()) / el.scrollWidth * 100) / 100); st.setProperty("--k-fitk", String(k));
-      ok = el.scrollWidth <= room();
+      k = Math.max(min, Math.floor((k * room()) / Math.max(words(), box === el ? el.scrollWidth - (el.clientWidth - room()) : 0, 1) * 100) / 100); st.setProperty("--k-fitk", String(k));
+      ok = fits();
     }
     st.overflowWrap = ow; return { k, ok };
   }
@@ -658,7 +664,7 @@ details.k-fsect > summary:focus-visible { outline: 2px solid var(--k-accent); ou
     g.classList.remove("k-2up", "k-1up");
     const pass = () => {
       let ok = true;
-      for (const sel of [".k-stat-n", ".k-stat-l"]) { const els = [...g.querySelectorAll(sel)], r = els.map((e) => fitWords(e)); if (r.some((x) => !x.ok)) ok = false; const lo = Math.min(1, ...r.map((x) => x.k)); if (lo < 1) els.forEach((e) => e.style.setProperty("--k-fitk", String(lo))); }
+      for (const sel of [".k-stat-n", ".k-stat-l"]) { const els = [...g.querySelectorAll(sel)], r = els.map((e) => fitWords(e, 0.7, e.closest(".k-stat") || e)); if (r.some((x) => !x.ok)) ok = false; const lo = Math.min(1, ...r.map((x) => x.k)); if (lo < 1) els.forEach((e) => e.style.setProperty("--k-fitk", String(lo))); }
       // (the small line under a Money amount, "↑ $2,320.51 vs Nov", isn't shrunk: it only has to keep its words whole)
       for (const e of g.querySelectorAll(".k-stat-s")) { if (!e.clientWidth) continue; const ow = e.style.overflowWrap; e.style.overflowWrap = "normal"; if (e.scrollWidth > e.clientWidth) ok = false; e.style.overflowWrap = ow; }
       return ok;
