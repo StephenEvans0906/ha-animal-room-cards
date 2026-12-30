@@ -205,7 +205,8 @@ const parseChartSeries = (arr, t0, t1) => {
   return pts;
 };
 
-const dayHours = (list, states, startMs, nowMs) => {
+// minMs: a stay shorter than this is passing by and does not count
+const dayHours = (list, states, startMs, nowMs, minMs = 0) => {
   if (!Number.isFinite(startMs) || !Number.isFinite(nowMs) || nowMs < startMs) return [];
   const startDt = new Date(startMs);
   const startDay = new Date(startDt.getFullYear(), startDt.getMonth(), startDt.getDate());
@@ -251,8 +252,12 @@ const dayHours = (list, states, startMs, nowMs) => {
   for (let i = 0; i < raw.length; i++) {
     const state = raw[i][1];
     if (!stateSet.has(state)) continue;
-    const segStart = Math.max(startMs, raw[i][0]);
+    const from = raw[i][0];
+    // The same state reported again is still the same stay
+    while (i + 1 < raw.length && raw[i + 1][1] === state) i++;
+    const segStart = Math.max(startMs, from);
     const nextTs = i + 1 < raw.length ? raw[i + 1][0] : nowMs;
+    if (Math.min(nowMs, nextTs) - from < minMs) continue;
     const segEnd = Math.min(nowMs, nextTs);
     if (segEnd <= segStart) continue;
     for (let d = 0; d < days; d++) {
@@ -470,8 +475,8 @@ class HomeCard extends HTMLElement {
     return { sections: [] };
   }
 
-  static dayHours(list, states, startMs, nowMs) {
-    return dayHours(list, states, startMs, nowMs);
+  static dayHours(list, states, startMs, nowMs, minMs) {
+    return dayHours(list, states, startMs, nowMs, minMs);
   }
 
   getCardSize() {
@@ -822,7 +827,7 @@ class HomeCard extends HTMLElement {
           this._requestRender(false);
           return;
         }
-        const hours = dayHours(res[entity], states, startMs, endMs);
+        const hours = dayHours(res[entity], states, startMs, endMs, sec.min_stay > 0 ? sec.min_stay * 60000 : 0);
         this._charts.set(idx, {
           status: "ready",
           seq,
