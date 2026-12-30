@@ -4,7 +4,12 @@ Commits to fold into the next-update coverage files. Each line: short sha · app
 
 ## Commits
 
-<!-- commits -->
+- f2cc2bd8 Siphon: Phone Reminders are free as one daily summary at the time you pick ("3 Jobs Due Today: Water Change · Tank A, …"), planned 14 days ahead; Pro keeps a reminder for each task with Log It and Snooze. When Pro ends, the summary carries on and "Pro Has Ended" says so. More shows "Daily Summary · 9:00 AM". (test5950)
+- f2cc2bd8 Siphon Pro: when more than 5 tasks are due at once, they come as one summary instead of a stack. (test5951)
+- f2cc2bd8 Leaflitter: the Daily Reminder is one summary a night, not one per colony plus a summary (9 to 56 a night in sim runs l-weekly25, l-seller, l-collector). "One Per Colony" (off by default) brings back one each. (test5952)
+- f2cc2bd8 Corkbark: one summary a day by default ("6 Animals Due Today"), with "One Per Animal" (off by default) for one each (c-breeder). Reminders are planned 14 days ahead, not 7, so a weekly keeper gets next Sunday's (c-mixed15), and they are planned again after every log and Undo. (test5952)
+- 5f46f2f2 Siphon, Corkbark, Leaflitter: "On These Days" repeat for Add A Job, and in Siphon for Regular Doses (Edit Tank). Pick any mix of Sun to Sat. Overdue counts from the latest picked day missed. Older records and builds keep every N days. (test5953)
+- 5f46f2f2 Leaflitter: the nightly summary's title names the jobs ("🪲 26 Colonies To Tend: Misting 25 · Protein 4"). (test5952)
 
 ## Store Text To Update
 
