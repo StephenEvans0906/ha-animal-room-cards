@@ -805,7 +805,7 @@
   // Your Species' two buttons (the Care Guide's home: under Your Species, or under the list when there are none yet)
   const ownButtons = (lead) => (OWN ? `<div class="chips ownnm">${lead ? `<span class="muted small">${lead}</span>` : ""}<button type="button" class="k-btn sec btn" data-act="ownadd" data-q="" data-from="guide">➕ Add Your Own Species</button>${OWN.address() ? `<button type="button" class="k-btn sec btn" data-act="ownsug" data-q="" data-from="guide">✉️ Suggest It To Us</button>` : ""}</div>` : "");
   // a species row's second line: a keeper's own one says so
-  const ownSub = (e) => (e.own ? [e.sci ? `<i>${esc(e.sci)}</i>` : "", esc(e.g), "⭐ Your Species"] : [`<i>${esc(e.sci)}</i>`, esc(e.g), esc(e.lvl)]).filter(Boolean).join(" · ");
+  const ownSub = (e) => (e.own ? [e.sci ? `<i>${esc(e.sci)}</i>` : "", esc(e.g), "⭐ Your Species"] : [`<i>${esc(e.sci)}</i>`, esc(e.g), esc(e.lvl), e.est ? "Estimated" : ""]).filter(Boolean).join(" · ");
   function guideScreen() {
     if (!G()) loadGuide().then(() => render()).catch(() => toast("⚠️ Couldn't Open The Care Guide"));
     return appbar("Care Guide", "", true) + `<main>${guideHome()}<label class="vh" for="g_q">Search</label><input id="g_q" type="search" value="${esc(ui.gq || "")}" placeholder="Search A Species" autocomplete="off"><div class="fchips" role="group" aria-label="Group">${[["", "All"]].concat((G() ? G().GROUPS : []).map((x) => [x, x + "s"])).map(([k, t]) => `<button type="button" data-act="ggroup" data-g="${esc(k)}" aria-pressed="${(ui.gg || "") === k}">${esc(t)}</button>`).join("")}</div><div id="glist">${guideList()}</div><p class="muted small">Long-term keeping ranges from public care sheets, kept conservative. "About" or "Approximate" marks values not yet confirmed in two sources. Picking a species for an animal fills its targets; you can change every one.</p></main>`;
@@ -869,6 +869,9 @@
     const ty = M.groupOf({ group: e.g });
     return { linked: model.active.filter((a) => a.guide === e.id), same: model.active.filter((a) => a.guide !== e.id && a.group === ty) };
   }
+  // a guide entry whose care was copied from close relatives (est: true): one line at the top of its care card
+  const EST_LINE = "Care Based On Close Relatives, Check Before Buying";
+  const estHtml = (e) => (e && e.est && !e.own ? `<p class="estline" role="note" aria-label="${EST_LINE}">⚠️ ${EST_LINE}</p>` : "");
   function guideCardHtml(e) {
     const g = G(); if (!g || !e) return "";
     return `<div class="kv">${g.card(e).map(([k, v]) => `<span>${esc(k)}</span><span>${esc(v)}</span>`).join("")}</div>${e.note ? `<p class="small">💡 ${esc(e.note)}</p>` : ""}${e.own ? `<p class="muted small">⭐ Your Species: the values you entered. Kept on this phone and in your backups.</p>` : g.sourceLine && g.sourceLine(e) ? `<p class="muted small">${esc(g.sourceLine(e))}</p>` : ""}`;
@@ -1688,7 +1691,7 @@
     }
     if (s.kind === "guide") {
       const e = G() && G().byId(s.id); if (!e) return sh("Care Guide") + `<p class="muted">This species isn't in the guide.</p>`;
-      return sh(e.n) + `<p class="muted"><i>${esc(e.sci)}</i>${e.syn && e.syn.length ? ` · Also: ${esc(e.syn.join(", "))}` : ""}</p><div class="chips gacts"><button type="button" class="qb" data-act="gapply" data-id="${esc(e.id)}">🌡️ Use These Settings</button><button type="button" class="qb" data-act="gcompare" data-id="${esc(e.id)}">⚖️ Compare</button>${e.own && OWN ? `<button type="button" class="qb" data-act="ownedit" data-id="${esc(e.id)}">✏️ Edit</button>${OWN.address() ? `<button type="button" class="qb" data-act="ownsugid" data-id="${esc(e.id)}">✉️ Suggest It To Us</button>` : ""}` : ""}</div>${guideCardHtml(e)}${shareHtml(e)}<p class="muted small">General keeping ranges, not veterinary advice. Watch your own animal and adjust.</p><div class="acts"><button type="button" class="k-btn pri btn acc" data-act="close">Done</button></div>`;
+      return sh(e.n) + `<p class="muted"><i>${esc(e.sci)}</i>${e.syn && e.syn.length ? ` · Also: ${esc(e.syn.join(", "))}` : ""}</p>${estHtml(e)}<div class="chips gacts"><button type="button" class="qb" data-act="gapply" data-id="${esc(e.id)}">🌡️ Use These Settings</button><button type="button" class="qb" data-act="gcompare" data-id="${esc(e.id)}">⚖️ Compare</button>${e.own && OWN ? `<button type="button" class="qb" data-act="ownedit" data-id="${esc(e.id)}">✏️ Edit</button>${OWN.address() ? `<button type="button" class="qb" data-act="ownsugid" data-id="${esc(e.id)}">✉️ Suggest It To Us</button>` : ""}` : ""}</div>${guideCardHtml(e)}${shareHtml(e)}<p class="muted small">General keeping ranges, not veterinary advice. Watch your own animal and adjust.</p><div class="acts"><button type="button" class="k-btn pri btn acc" data-act="close">Done</button></div>`;
     }
     if (s.kind === "gcompare") {
       const g = G(), e = g && g.byId(s.id); if (!e) return sh("Compare") + `<p class="muted">This species isn't in the guide.</p>`;

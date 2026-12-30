@@ -399,3 +399,5 @@ main > .k-empty:first-child { margin-top: 0; } /* (the page already starts 12 un
 /* What To Buy on the Freezer screen, and its lines on Today's Freezer card */
 .buycard .buyrow { padding-top: 8px; } .buycard .buyrow + .buyrow { border-top: 1px solid var(--line); margin-top: 8px; }
 .buyline { margin-top: 6px; color: var(--sand); } .oldchip { margin-left: 6px; vertical-align: middle; min-height: 22px; font-size: .75rem; }
+/* a guide entry whose care is based on close relatives (rapp.js estHtml): one clear line, wraps at any width or text size */
+.estline { margin: 8px 0 12px; padding: 8px 12px; border: 1px solid #d9a441; border-radius: 12px; background: rgba(217, 164, 65, .14); font-weight: 700; line-height: 1.35; overflow-wrap: anywhere; }

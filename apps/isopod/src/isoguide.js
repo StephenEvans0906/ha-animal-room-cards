@@ -341,7 +341,10 @@
   const parse = (d) => { try { const j = JSON.parse(d || "{}"); return j && typeof j === "object" ? j : {}; } catch (e) { return {}; } };
   const factsHtml = (e) => facts(e).map(([k, v]) => `<div class="kv"><span>${esc(k)}</span><span>${esc(v)}</span></div>`).join("");
   const chip = (attrs, label, on) => `<button class="gchip" ${attrs} ${on === undefined ? "" : `aria-pressed="${on ? "true" : "false"}"`}>${esc(label)}</button>`;
-  const CSS = `<style>button.grow{height:auto;margin:0}.gchips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}.gchip{min-height:48px;padding:4px 14px;border-radius:22px;border:1px solid #4b5f40;background:#2e3b29;color:var(--w-parch,#efe6d0);font:inherit;max-width:100%;overflow-wrap:anywhere;text-align:left;cursor:pointer}.gchip[aria-pressed=true]{border-color:var(--w-gold,#c9a45c);background:#3f5a3a;font-weight:700}.grow{display:block;width:100%;text-align:left;min-height:48px;padding:8px 4px;border:0;border-top:1px solid #36452f;background:none;color:inherit;font:inherit;cursor:pointer;overflow-wrap:anywhere}.grow small{display:block;color:var(--w-soft,#b3ab94)}.gsci{font-style:italic;color:var(--w-soft,#b3ab94);overflow-wrap:anywhere}.gnote{margin:8px 0}.gsub{font-weight:700;margin:10px 0 2px;color:var(--w-leaf,#b9eaa0)}.gmix{margin:6px 0;overflow-wrap:anywhere}.gacts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.gacts button{min-height:48px;flex:1 1 auto;margin:0}.gcmp{width:100%;border-collapse:collapse;table-layout:fixed;margin:8px 0}.gcmp th,.gcmp td{text-align:left;vertical-align:top;padding:4px;overflow-wrap:break-word;font-weight:400}.gcmp thead th{font-weight:700;color:var(--w-leaf,#b9eaa0);padding-bottom:8px}.gcmp tbody th{color:var(--w-soft,#b3ab94);border-top:1px solid #36452f;padding-top:8px}.gcmp tbody td{padding-bottom:8px}.gcmp tbody.gdiff td{font-weight:700}.gcmp tbody.gdiff{background:rgba(185,234,160,.08)}.gdm{display:inline-block;margin-left:8px;color:var(--w-leaf,#b9eaa0);font-weight:700;font-size:.9em}</style>`;
+  const CSS = `<style>button.grow{height:auto;margin:0}.gchips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}.gchip{min-height:48px;padding:4px 14px;border-radius:22px;border:1px solid #4b5f40;background:#2e3b29;color:var(--w-parch,#efe6d0);font:inherit;max-width:100%;overflow-wrap:anywhere;text-align:left;cursor:pointer}.gchip[aria-pressed=true]{border-color:var(--w-gold,#c9a45c);background:#3f5a3a;font-weight:700}.grow{display:block;width:100%;text-align:left;min-height:48px;padding:8px 4px;border:0;border-top:1px solid #36452f;background:none;color:inherit;font:inherit;cursor:pointer;overflow-wrap:anywhere}.grow small{display:block;color:var(--w-soft,#b3ab94)}.gsci{font-style:italic;color:var(--w-soft,#b3ab94);overflow-wrap:anywhere}.gnote{margin:8px 0}.gsub{font-weight:700;margin:10px 0 2px;color:var(--w-leaf,#b9eaa0)}.gmix{margin:6px 0;overflow-wrap:anywhere}.gacts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.gacts button{min-height:48px;flex:1 1 auto;margin:0}.gcmp{width:100%;border-collapse:collapse;table-layout:fixed;margin:8px 0}.gcmp th,.gcmp td{text-align:left;vertical-align:top;padding:4px;overflow-wrap:break-word;font-weight:400}.gcmp thead th{font-weight:700;color:var(--w-leaf,#b9eaa0);padding-bottom:8px}.gcmp tbody th{color:var(--w-soft,#b3ab94);border-top:1px solid #36452f;padding-top:8px}.gcmp tbody td{padding-bottom:8px}.gcmp tbody.gdiff td{font-weight:700}.gcmp tbody.gdiff{background:rgba(185,234,160,.08)}.gdm{display:inline-block;margin-left:8px;color:var(--w-leaf,#b9eaa0);font-weight:700;font-size:.9em}.estline{margin:8px 0 10px;padding:8px 12px;border:1px solid var(--w-gold,#c9a45c);border-radius:12px;background:rgba(201,164,92,.16);font-weight:700;line-height:1.35;overflow-wrap:anywhere}</style>`;
+  // a guide entry whose care was copied from close relatives (est: true): one line at the top of its care card
+  const EST_LINE = "Care Based On Close Relatives, Check Before Buying";
+  const estHtml = (e) => (e && e.est && !e.own ? `<div class="estline" role="note" aria-label="${EST_LINE}">⚠️ ${EST_LINE}</div>` : "");
   // the colonies a guide entry's settings can go to: isopod bins (not springtail cultures), not archived (a bin's todo status
   // is its tended check, not archiving)
   // (spring: springtail cultures too, for the guide's Your Colonies list)
@@ -408,14 +411,14 @@
     const d = b._d || {}, s = st(card);
     if (d.kind === "springtail") {
       const e = d.guide && ensure(card) && byId(d.guide);
-      return e ? `${CSS}${card._sect("Species Guide")}<div class="tname">${esc(e.n)}</div><div class="gsci">${esc(e.sci)} · springtail</div>${factsHtml(e)}${e.note ? `<div class="note gnote">${esc(e.note)}</div>` : ""}${srcLine(e) ? `<div class="muted small">${esc(srcLine(e))}</div>` : ""}` : "";
+      return e ? `${CSS}${card._sect("Species Guide")}<div class="tname">${esc(e.n)}</div><div class="gsci">${esc(e.sci)} · springtail</div>${estHtml(e)}${factsHtml(e)}${e.note ? `<div class="note gnote">${esc(e.note)}</div>` : ""}${srcLine(e) ? `<div class="muted small">${esc(srcLine(e))}</div>` : ""}` : "";
     }
     if (!ensure(card)) return failed ? "" : `${card._sect("Species Guide")}<div class="muted small">⏳ Loading The Guide…</div>`;
     const e = d.guide && byId(d.guide);
     const pick = `<button class="link small" id="gpick">📖 ${e ? "Change" : "Pick From Guide"}</button>`;
     if (e) {
       return `${CSS}${card._sect("Species Guide", { right: `${pick} <button class="link small" id="gunlink">✕ Unlink</button>` })}
-        <div class="tname">${esc(e.n)}</div><div class="gsci">${esc(e.sci)}${morphOfTxt(e)}</div>
+        <div class="tname">${esc(e.n)}</div><div class="gsci">${esc(e.sci)}${morphOfTxt(e)}</div>${estHtml(e)}
         ${factsHtml(e)}${e.note ? `<div class="note gnote">${esc(e.note)}</div>` : ""}${e.unc.length ? `<div class="muted small">"About" marks values keepers report differently or that are known only for the genus.</div>` : ""}${srcLine(e) ? `<div class="muted small">${esc(srcLine(e))}</div>` : ""}`;
     }
     const m = match(b.summary, noFor(b.summary));
@@ -496,7 +499,7 @@
     return `<div class="muted small" id="gcount">${xs.length === all ? whole : `${xs.length} Of ${all} Shown`}</div>${xs.length ? xs.map((e) => `<button class="grow" data-gid="${esc(e.id)}">${esc(e.n)}<small>${esc(subOf(e))}</small></button>`).join("") : `<div class="muted">Nothing in the guide matches that.</div>`}${card && String(s.gQ || "").trim() ? (xs.length ? (xs.some((e) => tokens(e.n).join(" ") === tokens(s.gQ).join(" ")) ? "" : ownMiss(card, s.gQ, true)) : ownMiss(card, s.gQ)) : ""}`;
   };
   // a row's second line: a keeper's own species says so
-  const subOf = (e) => (e.own ? [e.sci, e.g !== e.sci ? e.g : "", isSpring(e) ? "springtail" : "", meta(e), "⭐ Your Species"].filter(Boolean).join(" · ") : `${e.morphOf ? `${e.sci} morph` : isSpring(e) ? `${e.sci} · springtail` : e.sci} · ${meta(e)}`);
+  const subOf = (e) => (e.own ? [e.sci, e.g !== e.sci ? e.g : "", isSpring(e) ? "springtail" : "", meta(e), "⭐ Your Species"].filter(Boolean).join(" · ") : `${e.morphOf ? `${e.sci} morph` : isSpring(e) ? `${e.sci} · springtail` : e.sci} · ${meta(e)}${e.est ? " · Estimated" : ""}`);
   // Bin Mates, on an entry's page
   const mixHtml = (card, e) => {
     const m = mixes(e), lines = (xs) => xs.map((t) => `<div class="gmix">${esc(t)}</div>`).join(""), notes = lines(m.notes);
@@ -576,7 +579,7 @@
       const act = forB && isSpring(e) ? `<div class="muted small">A springtail culture can't be an isopod colony's species.</div>` : forB ? `<button class="primary wide" data-guse="${esc(e.id)}">✅ Use For ${esc(s.guideFor)}</button>` : `<button class="primary wide" id="gaddsp" data-gid2="${esc(e.id)}">🌱 ${isSpring(e) ? "Add This Culture" : "Add This Species"}</button>`;
       const sl = srcLine(e);
       return `${head(e.n)}<button class="link small" id="gback">‹ All Species</button>
-        <div class="gsci">${esc(e.sci)}${morphOfTxt(e)}</div>
+        <div class="gsci">${esc(e.sci)}${morphOfTxt(e)}</div>${estHtml(e)}
         ${factsHtml(e)}${e.note ? `<div class="note gnote">${esc(e.note)}</div>` : ""}
         ${rows.map(([i, t, v]) => `<div class="care"><div class="ct">${i} ${esc(t)}</div><div>${esc(v)}</div></div>`).join("")}
         ${morphs.length ? `${card._sect("Morphs")}<div class="gchips">${morphs.map((m) => chip(`data-gid="${esc(m.id)}"`, m.n)).join("")}</div>` : e.morphOf ? `<div class="gchips">${chip(`data-gid="${esc(e.morphOf)}"`, `‹ ${e.ofN}`)}</div>` : ""}
