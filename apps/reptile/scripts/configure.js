@@ -50,11 +50,22 @@ if (fs.existsSync(src)) {
 // and Add A Job (app/www/carejobs.js, the keeper's own jobs, shared with Siphon and Leaflitter)
 // and Your Own Species' form and rules (apps/shared/ownspkit.js, shared with Leaflitter)
 // and the weekly Automatic Backup (apps/shared/autobackup.js, shared with Leaflitter; Siphon's rules)
-for (const [from, to] of [['app/www/sitter.js', 'sitter.js'], ['cards/journal.js', 'journal.js'], ['app/www/importer.js', 'importer.js'], ['app/www/appupdate.js', 'appupdate.js'], ['apps/shared/appkit.js', 'appkit.js'], ['app/www/carejobs.js', 'carejobs.js'], ['apps/shared/ownspkit.js', 'ownspkit.js'], ['apps/shared/autobackup.js', 'autobackup.js']]) {
+// and Cloud Backup, Pro (Siphon's app/www/drivebackup.js rules and apps/shared/cloudui.js, its card; shared with Leaflitter)
+for (const [from, to] of [['app/www/sitter.js', 'sitter.js'], ['cards/journal.js', 'journal.js'], ['app/www/importer.js', 'importer.js'], ['app/www/appupdate.js', 'appupdate.js'], ['apps/shared/appkit.js', 'appkit.js'], ['app/www/carejobs.js', 'carejobs.js'], ['apps/shared/ownspkit.js', 'ownspkit.js'], ['apps/shared/autobackup.js', 'autobackup.js'], ['app/www/drivebackup.js', 'drivebackup.js'], ['apps/shared/cloudui.js', 'cloudui.js']]) {
   const p = path.join(root, '..', '..', from);
   if (!fs.existsSync(p)) { console.error(from + ' not found'); process.exit(1); }
   fs.copyFileSync(p, path.join(www, to));
   console.log('www/' + to + ' copied from ' + from);
+}
+
+// Cloud Backup's native side (Corkbark Pro): made from Siphon's SiphonBackup*.java by apps/shared/android/roombackup.js
+// (only the names change), into the Android project as RoomBackup*.java (window.Capacitor.Plugins.RoomBackup)
+{
+  const javaDir = path.join(root, 'android', 'app', 'src', 'main', 'java', 'app', 'onemoretank', 'reptileroom');
+  if (fs.existsSync(javaDir)) {
+    const done = require(path.join(root, '..', 'shared', 'android', 'roombackup.js')).write(javaDir, { pkg: 'app.onemoretank.reptileroom', app: 'Corkbark', prefix: 'corkbark' });
+    console.log('android RoomBackup*.java: ' + (done.length ? done.join(', ') + ' written' : 'up to date'));
+  }
 }
 
 // www/link.js: the owner-only Home Assistant link (sign-in and two-way sync with the Reptile Room card), for test builds

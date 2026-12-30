@@ -553,6 +553,7 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
         ${A ? row('data-app="restore"', "📂", "Restore From A Backup", "Replaces what's on this phone") : ""}
         ${A ? row('data-app="import"', "📥", "Import From A Spreadsheet", "Add colonies from a CSV or Excel list") : ""}
         ${A && info.autoBackup ? row('data-app="autobackup"', "🗓️", "Automatic Backup", info.autoBackup) : ""}
+        ${A && info.cloud ? row('data-app="cloud"', "☁️", "Cloud Backup", info.cloud) : ""}
         ${A ? row('data-app="storage"', "📱", "Phone Data", info.counts || "") : ""}
         ${ARC.photoTL ? `<div class="muted small" id="isophsize" style="padding:6px 4px 2px" aria-live="polite"></div>` : ""}
         ${A && info.restoredAt ? row('data-app="undorestore"', "↩️", "Undo Last Restore", `Puts back what was here before the restore on ${new Date(info.restoredAt).toLocaleDateString("en-US", { month: "short", day: "numeric" })}`) : ""}

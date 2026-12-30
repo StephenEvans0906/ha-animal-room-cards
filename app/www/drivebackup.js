@@ -15,14 +15,36 @@
 //   nothing backed up for 3 days while the data changed). The app prunes old copies after each backup and on start.
 // - Restore lists the copies (date, tanks, entries) and hands the chosen one to the app's own import preview, so it goes
 //   through Replace Everything with its safety copy and Undo Last Import.
+//
+// Shared with Corkbark and Leaflitter (Cloud Backup in their Pro, copied by their build scripts): forApp(cfg) gives the
+// same rules with that app's name, file names ("corkbark-auto-…json") and lists (cfg.data: what goes in a copy and how
+// it's counted, see SIPHON_DATA below). Their native side is apps/shared/android/RoomBackup*.java, a port of Siphon's.
 (function (root, factory) {
   const api = factory();
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.SiphonFolderBackup = api;
 })(typeof self !== "undefined" ? self : this, function () {
-  const FORMAT = "fish-room-backup";
-  const LISTS_RE = /^siphon-auto-(\d{4})-(\d\d)-(\d\d)-(\d\d)(\d\d)(\d\d)?\.json$/;
-  const PHOTOS_RE = /^siphon-photos-(\d{4})-(\d\d)-(\d\d)-(\d\d)(\d\d)(\d\d)?\.json$/;
+  // Siphon's data: the four lists (tanks, log, supplies, deleted), plans and extras; counted as tanks / log entries / supplies
+  const SIPHON_DATA = {
+    // the lists worth backing up (deps.keep(name, items), optional: the app leaves the sample tank out)
+    lists: (deps) => { const l = deps.store.lists, k = deps.keep || ((n, x) => x); return { tanks: k("tanks", l.tanks), log: k("log", l.log), supplies: l.supplies, notes: [], deleted: l.deleted }; },
+    count: (lists) => ({ main: lists.tanks.length, log: lists.log.length, other: lists.supplies.length }),
+    hashParts: (lists) => [lists.tanks, lists.log, lists.supplies, lists.deleted],
+    empty: () => ({ tanks: [], log: [], supplies: [], notes: [], deleted: [] }),
+    // a parsed copy (the app's parse(text)) → its counts
+    parsed: (p) => ({ main: p.counts.tanks, log: p.counts.log, other: p.counts.supplies, photos: (p.photos || []).length, exported: p.exported }),
+    // the photos part of a copy, and how a photo copy's photos join a lists copy on restore
+    photoDoc: (list) => ({ photos: list }),
+    addPhotos: (parsed, pp) => { if (!(pp && pp.ok && Array.isArray(pp.photos))) return false; parsed.photos = (parsed.photos || []).concat(pp.photos); return true; },
+    plans: true,
+  };
+  const SIPHON = { prefix: "siphon", app: "Siphon", pro: "Siphon Pro", format: "fish-room-backup", version: 1, main: ["tank", "tanks"], where: "More → Backup & Restore", data: SIPHON_DATA };
+  function make(CFG) {
+  const C = { ...SIPHON, ...CFG, data: { ...SIPHON_DATA, ...((CFG && CFG.data) || {}) } };
+  const D = C.data, APP = C.app, PRO = C.pro;
+  const FORMAT = C.format;
+  const LISTS_RE = new RegExp(`^${C.prefix}-auto-(\\d{4})-(\\d\\d)-(\\d\\d)-(\\d\\d)(\\d\\d)(\\d\\d)?\\.json$`);
+  const PHOTOS_RE = new RegExp(`^${C.prefix}-photos-(\\d{4})-(\\d\\d)-(\\d\\d)-(\\d\\d)(\\d\\d)(\\d\\d)?\\.json$`);
   const KEEP_DAYS = 7, KEEP_WEEKS = 4, KEEP_PHOTOS = 2;
   const HOUR = 3600000, DAY = 86400000;
   const BURST_GAP = 3 * HOUR; // after changes, a copy is made when the newest one is at least this old
@@ -44,7 +66,7 @@
   // the name SiphonBackupCore.java gives a copy made at `t` (same pattern; seconds added only when the minute is taken)
   function nameFor(t, kind = "lists", seconds = false) {
     const d = new Date(t);
-    return `siphon-${kind === "photos" ? "photos" : "auto"}-${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}${seconds ? pad(d.getSeconds()) : ""}.json`;
+    return `${C.prefix}-${kind === "photos" ? "photos" : "auto"}-${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}${seconds ? pad(d.getSeconds()) : ""}.json`;
   }
   // weeks start on Monday: the same number for every day of one Monday–Sunday week (1970-01-01 was a Thursday)
   function weekOf(day) {
@@ -120,9 +142,9 @@
     const good = st.lastGood && Number.isFinite(+st.lastGood.at) ? st.lastGood : null;
     const last = good ? `Last Backup: ${fmtWhen(good.at)} · ${where}` : "No Backup Yet";
     const base = { folder, where, file, local };
-    if (!pro) return { ...base, level: "pro", title: "Cloud Backup Is Paused", detail: `${good ? `${last}. ` : ""}Backing up to ${folder} comes with Siphon Pro. Restoring from it stays free.` };
-    if (st.access === false) return { ...base, level: "warn", title: `⚠️ Siphon Can't Reach The Backup ${file ? "File" : "Folder"}`, detail: `Android no longer lets Siphon write to ${folder}. Choose it again; the backups already there are safe.`, problem: "access", toast: `⚠️ Cloud Backup Stopped: Siphon lost access to the backup ${file ? "file" : "folder"}. Choose it again in More → Backup & Restore` };
-    if (st.exists === false) return { ...base, level: "warn", title: `⚠️ The Backup ${file ? "File" : "Folder"} Is Gone`, detail: `${folder} was moved or deleted. Choose a place again.${good ? ` Last backup: ${fmtWhen(good.at)}.` : ""}`, problem: "gone", toast: `⚠️ Cloud Backup Stopped: The backup ${file ? "file" : "folder"} is gone. Choose another in More → Backup & Restore` };
+    if (!pro) return { ...base, level: "pro", title: "Cloud Backup Is Paused", detail: `${good ? `${last}. ` : ""}Backing up to ${folder} comes with ${PRO}. Restoring from it stays free.` };
+    if (st.access === false) return { ...base, level: "warn", title: `⚠️ ${APP} Can't Reach The Backup ${file ? "File" : "Folder"}`, detail: `Android no longer lets ${APP} write to ${folder}. Choose it again; the backups already there are safe.`, problem: "access", toast: `⚠️ Cloud Backup Stopped: ${APP} lost access to the backup ${file ? "file" : "folder"}. Choose it again in ${C.where}` };
+    if (st.exists === false) return { ...base, level: "warn", title: `⚠️ The Backup ${file ? "File" : "Folder"} Is Gone`, detail: `${folder} was moved or deleted. Choose a place again.${good ? ` Last backup: ${fmtWhen(good.at)}.` : ""}`, problem: "gone", toast: `⚠️ Cloud Backup Stopped: The backup ${file ? "file" : "folder"} is gone. Choose another in ${C.where}` };
     if (st.hold) return { ...base, level: "hold", title: `Waiting: This ${file ? "File" : "Folder"} Has A Backup From Another Phone`, detail: `Restore from it below, or tap Back Up Now to start backing up this phone there${file ? " (this replaces what the file holds now)" : ""}. Nothing is written until then.` };
     const f = failedTries(st.runs);
     const t = tries(st.runs);
@@ -131,10 +153,10 @@
     const changed = !!(st.staged && st.staged.hash && st.staged.hash !== st.lastHash);
     if (good && (changed || extra.stageErr) && now - good.at > STALE) {
       const days = Math.floor((now - good.at) / DAY);
-      return { ...base, level: "warn", title: `⚠️ No Backup For ${days} Days`, detail: `${last}. ${extra.stageErr ? `${cap1(extra.stageErr)}.` : "Your changes since then aren't backed up yet."} Tap Back Up Now.`, problem: "stale", toast: `⚠️ No Cloud Backup For ${days} Days: Tap Back Up Now In More → Backup & Restore` };
+      return { ...base, level: "warn", title: `⚠️ No Backup For ${days} Days`, detail: `${last}. ${extra.stageErr ? `${cap1(extra.stageErr)}.` : "Your changes since then aren't backed up yet."} Tap Back Up Now.`, problem: "stale", toast: `⚠️ No Cloud Backup For ${days} Days: Tap Back Up Now In ${C.where}` };
     }
     if (extra.stageErr) return { ...base, level: "note", title: last, detail: `Your newest changes aren't backed up yet: ${cleanErr(extra.stageErr)}.` };
-    if (lastErr) return { ...base, level: "note", title: last, detail: `The last try didn't work (${lastErr}). Siphon tries again tonight, or tap Back Up Now.` };
+    if (lastErr) return { ...base, level: "note", title: last, detail: `The last try didn't work (${lastErr}). ${APP} tries again tonight, or tap Back Up Now.` };
     const upToDate = good && !changed;
     const how = file ? `${folder} · Every Night And After Changes${upToDate ? " · Up To Date" : ""}` : `${folder} · Every Night And After Changes · Keeps 11 Copies${upToDate ? " · Up To Date" : ""}`;
     return { ...base, level: "ok", title: last, detail: local ? `${how}. These copies are on this phone only: choose Google Drive to be safe if the phone is lost.` : how };
@@ -152,12 +174,12 @@
     let photoMeta = null, photoList = null, stageErr = "", stageChain = Promise.resolve();
     const set = (s) => { if (s && typeof s === "object") { status = s; statusErr = ""; onStatus(status); } return status; };
     // (deps.keep(name, items), optional: the items worth backing up; the app leaves the sample tank out)
-    const listsOf = () => { const l = deps.store.lists, k = deps.keep || ((n, x) => x); return { tanks: k("tanks", l.tanks), log: k("log", l.log), supplies: l.supplies, notes: [], deleted: l.deleted }; };
+    const listsOf = () => D.lists(deps);
     // (deps.extra(), optional: more of the phone's data for the backup, e.g. {sitter}: the Pet Sitter Sheet's settings)
     const more = () => { try { const x = deps.extra && deps.extra(); return x && typeof x === "object" ? x : null; } catch (e) { return null; } };
     // (the Stocking Planner's plans ride along, app only: window.ARC.PLANS; not in a photos-only part)
-    const plansNow = () => { try { const P = typeof window !== "undefined" && window.ARC && window.ARC.PLANS; return P ? P.all() : []; } catch (e) { return []; } };
-    const docOf = (lists, extra) => { const pl = extra && extra.photosOnly ? [] : plansNow(); return JSON.stringify({ format: FORMAT, version: 1, exported: new Date(now()).toISOString(), app: "Siphon", auto: true, ...(extra || {}), ...(pl.length ? { plans: pl } : {}), lists }, null, 2); };
+    const plansNow = () => { if (!D.plans) return []; try { const P = typeof window !== "undefined" && window.ARC && window.ARC.PLANS; return P ? P.all() : []; } catch (e) { return []; } };
+    const docOf = (lists, extra) => { const pl = extra && extra.photosOnly ? [] : plansNow(); return JSON.stringify({ format: FORMAT, version: C.version, exported: new Date(now()).toISOString(), app: APP, auto: true, ...(extra || {}), ...(pl.length ? { plans: pl } : {}), lists }, null, 2); };
     const isFile = () => !!(status && status.kind === "file");
     const held = () => !!(status && status.hold);
 
@@ -185,14 +207,14 @@
     }
     async function stageNow(force) {
       if (!status || !status.uri) return false;
-      const lists = listsOf();
-      const empty = !lists.tanks.length && !lists.log.length && !lists.supplies.length;
+      const lists = listsOf(), cn = D.count(lists);
+      const empty = !cn.main && !cn.log && !cn.other;
       if (empty) { stageErr = ""; return false; }
       if (unsafe()) { stageErr = "the phone's data looks damaged, so the last good backup was kept"; return false; }
-      const had = status.staged && Number(status.staged.tanks) > 0;
-      if (!force && had && !lists.tanks.length) { stageErr = `this phone has no tanks now, while the last backup had ${status.staged.tanks}: tap Back Up Now if that's right`; return false; }
+      const hadN = status.staged ? Number(status.staged.main != null ? status.staged.main : status.staged.tanks) : 0;
+      if (!force && hadN > 0 && !cn.main) { stageErr = `this phone has no ${C.main[1]} now, while the last backup had ${hadN}: tap Back Up Now if that's right`; return false; }
       const ex = more();
-      const listsHash = hashText(JSON.stringify([lists.tanks, lists.log, lists.supplies, lists.deleted].concat(plansNow().length ? [plansNow()] : [], ex ? [ex] : [])));
+      const listsHash = hashText(JSON.stringify(D.hashParts(lists).concat(plansNow().length ? [plansNow()] : [], ex ? [ex] : [])));
       let ph;
       try { ph = await photoPart(force); }
       catch (e) { stageErr = `the photos couldn't be read: ${cleanErr(e)}`; note(`Error: Backup couldn't read the photos: ${cleanErr(e)}`); throw e; }
@@ -200,9 +222,9 @@
       // one file holds lists and photos together, so its fingerprint covers both
       const hash = file ? hashText(`${listsHash}|${ph.hash}`) : listsHash;
       if (!force && status.staged && status.staged.hash === hash && status.staged.photosHash === ph.hash && !stageErr) return true;
-      const meta = { hash, photosHash: ph.hash, photos: ph.n, at: now(), tanks: lists.tanks.length, log: lists.log.length, supplies: lists.supplies.length, kind: file ? "file" : "tree" };
-      const arg = { meta: JSON.stringify(meta), lists: file ? docOf(lists, { ...(ex || {}), ...(ph.list.length ? { photos: ph.list } : {}) }) : docOf(lists, ex) };
-      if (!file && ph.fresh && ph.list.length) arg.photos = docOf({ tanks: [], log: [], supplies: [], notes: [], deleted: [] }, { photosOnly: true, photos: ph.list });
+      const meta = { hash, photosHash: ph.hash, photos: ph.n, at: now(), tanks: cn.main, log: cn.log, supplies: cn.other, ...(C.prefix === "siphon" ? {} : { main: cn.main, other: cn.other }), kind: file ? "file" : "tree" };
+      const arg = { meta: JSON.stringify(meta), lists: file ? docOf(lists, { ...(ex || {}), ...(ph.list.length ? D.photoDoc(ph.list) : {}) }) : docOf(lists, ex) };
+      if (!file && ph.fresh && ph.list.length) arg.photos = docOf(D.empty(), { photosOnly: true, ...D.photoDoc(ph.list) });
       try { await P.stage(arg); }
       catch (e) { stageErr = `couldn't get the data ready: ${cleanErr(e)}`; note(`Error: Backup couldn't stage the data: ${cleanErr(e)}`); throw e; }
       photoMeta = { hash: ph.hash, n: ph.n, at: ph.at || now() }; photoList = ph.list;
@@ -217,7 +239,7 @@
         try {
           await refresh();
           if (!status || !status.uri) return { ok: false, error: statusErr || "no backup place is chosen" };
-          if (!isPro()) return { ok: false, error: "cloud backup comes with Siphon Pro", pro: true };
+          if (!isPro()) return { ok: false, error: `cloud backup comes with ${PRO}`, pro: true };
           if (!force && held()) return { ok: false, held: true, error: "waiting: restore from it or tap Back Up Now" };
           let staged = false;
           try { staged = await stage(force); } catch (e) { return { ok: false, error: stageErr || `couldn't get the data ready: ${cleanErr(e)}` }; }
@@ -294,7 +316,8 @@
       try {
         const r = await P.read({ name });
         const parsed = parse(String((r && r.text) || ""));
-        d = parsed && parsed.ok ? { ok: true, tanks: parsed.counts.tanks, log: parsed.counts.log, supplies: parsed.counts.supplies, photos: (parsed.photos || []).length, exported: parsed.exported } : { ok: false, error: (parsed && parsed.error) || "it couldn't be read" };
+        const c = parsed && parsed.ok ? D.parsed(parsed) : null;
+        d = c ? { ok: true, tanks: c.main, log: c.log, supplies: c.other, main: c.main, other: c.other, photos: c.photos, exported: c.exported } : { ok: false, error: (parsed && parsed.error) || "it couldn't be read" };
       } catch (e) { d = { ok: false, error: cleanErr(e) }; }
       details[name] = d;
       return d;
@@ -313,10 +336,10 @@
         for (const x of ph) {
           let pp = null;
           try { const t = await P.read({ name: x.name }); pp = parse(String((t && t.text) || "")); } catch (e) { pp = null; }
-          if (pp && pp.ok && Array.isArray(pp.photos)) { parsed.photos = (parsed.photos || []).concat(pp.photos); break; }
+          if (D.addPhotos(parsed, pp)) break;
           bad++;
         }
-        if (bad && bad === ph.length) parsed.photoNote = "⚠️ The photo copy couldn't be read. You can still restore your tanks and log.";
+        if (bad && bad === ph.length) parsed.photoNote = `⚠️ The photo copy couldn't be read. You can still restore your ${C.main[1]} and log.`;
         else if (bad) parsed.photoNote = "⚠️ The newest photo copy couldn't be read, so an older one is used.";
       }
       parsed.folderCopy = { name, at: (parseName(name) || {}).at || null, file: isFile() };
@@ -343,5 +366,9 @@
     };
   }
 
-  return { create, plan, parseName, nameFor, weekOf, providerName, fmtWhen, health, failedTries, KEEP_DAYS, KEEP_WEEKS, KEEP_PHOTOS, BURST_GAP, QUIET, STALE, LISTS_RE, PHOTOS_RE };
+  return { create, plan, parseName, nameFor, weekOf, providerName, fmtWhen, health, failedTries, KEEP_DAYS, KEEP_WEEKS, KEEP_PHOTOS, BURST_GAP, QUIET, STALE, LISTS_RE, PHOTOS_RE, cfg: C };
+  }
+  const api = make({});
+  api.forApp = make; // (Corkbark, Leaflitter)
+  return api;
 });

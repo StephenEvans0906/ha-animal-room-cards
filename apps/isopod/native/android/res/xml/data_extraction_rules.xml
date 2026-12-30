@@ -14,6 +14,9 @@
         <exclude domain="root" path="app_webview/IndexedDB" />
         <!-- the photo files (photos/, isoapp.js startPhotoFiles: Siphon's photokeeper.js), the same photos again -->
         <exclude domain="file" path="photos" />
+        <!-- Cloud Backup's staged copy and its place (Siphon's rule: a new phone picks its place again) -->
+        <exclude domain="file" path="folder-backup" />
+        <exclude domain="sharedpref" path="leaflitter_backup.xml" />
         <!-- 📷 Take Photo: the camera app's full-size originals (MainActivity clears them at start; the page keeps a resized copy) -->
         <exclude domain="external" path="Pictures" />
     </cloud-backup>
@@ -22,5 +25,7 @@
         <exclude domain="file" path="fishroom/ha-auth-pending.json" />
         <exclude domain="file" path="fishroom/sync-state.json" />
         <exclude domain="external" path="Pictures" />
+        <exclude domain="file" path="folder-backup" />
+        <exclude domain="sharedpref" path="leaflitter_backup.xml" />
     </device-transfer>
 </data-extraction-rules>

@@ -22,6 +22,7 @@ public class MainActivity extends BridgeActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        registerPlugin(RoomBackupPlugin.class); // Cloud Backup (Corkbark Pro): window.Capacitor.Plugins.RoomBackup, Siphon's port
         registerPlugin(ReptileWidgetPlugin.class); // home screen widget "Due Today" (window.Capacitor.Plugins.ReptileWidget)
         super.onCreate(savedInstanceState);
         clearCameraFiles(); // 📷 Take Photo: the camera app's full-size copies from earlier runs

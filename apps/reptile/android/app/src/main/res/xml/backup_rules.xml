@@ -7,5 +7,7 @@
     <exclude domain="file" path="reptileroom/sync-state.json" />
     <exclude domain="file" path="reptileroom/photos" />
     <exclude domain="file" path="reptileroom/before-restore.json" />
+    <exclude domain="file" path="folder-backup" />
+    <exclude domain="sharedpref" path="corkbark_backup.xml" />
     <exclude domain="external" path="Pictures" />
 </full-backup-content>
