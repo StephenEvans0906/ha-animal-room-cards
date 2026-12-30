@@ -6,7 +6,7 @@
 //   store/video/<app>/poster.png            the preview's poster frame (886x1920; App Store Connect takes its time code)
 //   store/video/<app>/promo-1920x1080.mp4   Google Play's YouTube promo (docs/launch/promo-video.md): the same flows from the
 //                                           Play build, the phone screen centred over the app's own photo, blurred, with the
-//                                           caption at the left and the app's name at the right; no "free", prices, "best"
+//                                           caption at the left and the app's name and subtitle at the right, as plain text (no icon); no "free", prices, "best"
 //                                           or calls to action
 // Run: node scripts/store-video.js                     (all three apps)
 //      node scripts/store-video.js siphon corkbark     (just those)
@@ -70,16 +70,17 @@ async function ring(page, x, y) {
 }
 async function unring(page) {
   await page.evaluate(() => { const d = window.__ring; if (!d) return; window.__ring = null;
-    d.style.transition = "transform .3s ease-out,opacity .3s ease-out"; d.style.transform = "scale(1.35)"; d.style.opacity = "0";
-    setTimeout(() => d.remove(), 600); });
+    d.style.transition = "transform .12s ease-out,opacity .12s ease-out"; d.style.transform = "scale(1.15)"; d.style.opacity = "0";
+    setTimeout(() => d.remove(), 200); });
 }
-// a person's tap on a locator: scrolled into view, the circle, a beat, the click, the circle fading
+// a person's tap on a locator: scrolled into view, the circle, a beat, the circle fading out as the finger lifts, the click
+// (so the circle is gone before the next screen comes)
 async function tap(page, loc, { hold = 260, after = 650 } = {}) {
   loc = loc.first();
   await loc.scrollIntoViewIfNeeded(); await wait(120);
   const b = await loc.boundingBox(); if (!b) throw new Error("tap: not visible: " + loc);
   await ring(page, b.x + b.width / 2, b.y + b.height / 2); await wait(hold);
-  await loc.click(); await unring(page); await wait(after);
+  await unring(page); await wait(90); await loc.click(); await wait(after);
 }
 // a person typing
 async function type(page, loc, text) { await loc.first().pressSequentially(text, { delay: 110 }); await wait(400); }
@@ -133,15 +134,14 @@ const capPortrait = (app, c) => `<div style="position:absolute;left:34px;right:3
 const capWide = (app, c) => `<div style="position:absolute;left:96px;width:560px;top:50%;transform:translateY(-50%)">
   <div style="color:${app.K.accent};font-weight:700;font-size:30px;letter-spacing:.5px;display:flex;align-items:center;gap:16px"><span style="width:40px;height:4px;background:${app.K.accent};border-radius:2px"></span>${esc(c.kicker)}</div>
   <div style="color:#fff;font-weight:800;font-size:72px;line-height:1.06;letter-spacing:-1.6px;margin-top:18px;text-wrap:balance;text-shadow:0 4px 30px rgba(0,0,0,.5)">${head(c.text, app.K.accent)}</div></div>`;
-// the promo's still layer: the photo blurred and darkened, a soft shadow where the phone sits, the app's name at the right
+// the promo's still layer: the photo blurred and darkened, a soft shadow where the phone sits, the app's name and subtitle at the right, as plain text (no icon)
 const PH = { h: 980 }; PH.w = Math.round(PH.h * W / H); PH.x = Math.round((1920 - PH.w) / 2); PH.y = Math.round((1080 - PH.h) / 2); PH.r = 52;
 const plate = (app) => {
-  const src = "data:image/jpeg;base64," + fs.readFileSync(app.photo).toString("base64"), icon = "data:image/png;base64," + fs.readFileSync(app.icon).toString("base64");
+  const src = "data:image/jpeg;base64," + fs.readFileSync(app.photo).toString("base64");
   return `<div style="position:absolute;inset:-80px;background:url(${src}) center/cover;filter:blur(26px) saturate(1.1) brightness(.62)"></div>
   <div style="position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.62) 0%,rgba(0,0,0,.18) 40%,rgba(0,0,0,.18) 60%,rgba(0,0,0,.5) 100%)"></div>
   <div style="position:absolute;left:${PH.x}px;top:${PH.y}px;width:${PH.w}px;height:${PH.h}px;border-radius:${PH.r}px;box-shadow:0 40px 90px rgba(0,0,0,.65),0 0 0 3px rgba(255,255,255,.14);background:#000"></div>
   <div style="position:absolute;left:${PH.x + PH.w + 90}px;right:70px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:flex-start;gap:22px">
-    <img src="${icon}" style="width:132px;height:132px;border-radius:30px;box-shadow:0 14px 40px rgba(0,0,0,.5)">
     <div style="color:#fff;font-weight:800;font-size:64px;letter-spacing:-1.4px;line-height:1">${esc(app.name)}</div>
     <div style="color:rgba(255,255,255,.82);font-weight:600;font-size:30px;line-height:1.25">${esc(app.tagline)}</div></div>`;
 };
@@ -194,7 +194,7 @@ const SIPHON_IOS = `(() => {
 })();`;
 const SIPHON = {
   key: "siphon", name: "Siphon", tagline: "Aquarium & Fish Tank Log",
-  photo: path.join(ROOT, "store/photos/1-betta-planted.jpg"), icon: path.join(ROOT, "store/icon-512.png"),
+  photo: path.join(ROOT, "store/photos/1-betta-planted.jpg"),
   K: { accent: "#5fe0d0", ink: "#e8eef0", panel: "rgba(10,24,30,.93)", edge: "rgba(95,224,208,.35)" },
   poster: 2.2,
   shows: ["Tanks tab → tap Guppy Tank → Water Change → 30% → \"Logged: Water Change · Guppy Tank · 30%\" with Undo; the tile says In 7d",
@@ -278,7 +278,7 @@ const SIPHON = {
 // scripts/reptile-store-shots-v2.js does (its made-up collection, Pro owned through the store plugin's stand-in)
 const CORKBARK = {
   key: "corkbark", name: "Corkbark", tagline: "Reptile Keeper",
-  photo: path.join(ROOT, "store/photos/reptile/1-day-gecko-vivarium.jpg"), icon: path.join(ROOT, "store/reptile/icon-512.png"),
+  photo: path.join(ROOT, "store/photos/reptile/1-day-gecko-vivarium.jpg"),
   K: { accent: "#f0a344", ink: "#f6eadb", panel: "rgba(6,20,10,.93)", edge: "rgba(240,163,68,.38)" },
   poster: 2.2,
   shows: ["Today tab → Pip's Fed menu → Fed → Bowser's Fed menu → Refused → the log sheet (Refused picked, feeder from the freezer) → Save",
@@ -349,12 +349,12 @@ const CORKBARK = {
 // seeded as scripts/isopod-store-shots-v2.js does (apps/isopod/store/make-store.js's made-up colonies, Pro owned)
 const LEAFLITTER = {
   key: "leaflitter", name: "Leaflitter", tagline: "Isopod Keeper",
-  photo: path.join(ROOT, "store/photos/isopod/1-orange-isopod.jpg"), icon: path.join(ROOT, "apps/isopod/store/icon-512.png"),
+  photo: path.join(ROOT, "store/photos/isopod/1-orange-isopod.jpg"),
   K: null, // (the app's own --k-* colours, read from apps/isopod/src/index.html by isopod-store-shots-v2.js)
   poster: 2.2,
   shows: ["Colonies tab → Rubber Ducky's Misted + Fed button → \"Logged … Misted & Fed\" with Undo → Magic Potion → Protein → logged",
     "Colony Tools → Split Into New Bins → 2 new bins of 10 from Dairy Cow → Split: Dairy Cow #2 and #3 appear, \"Dairy Cow Now 65\"",
-    "Colony Tools → Sales Log (sales, sold, taken in, top buyers, best sellers) → Buyer Book → add Casey M. waiting for Rubber Ducky → added to the waitlist"],
+    "The Buyer Book (opened from Colony Tools › Sales Log off camera): buyers with their totals → add Casey M. waiting for Rubber Ducky → added to the waitlist, the buyer's page opens"],
   async open(browser, ios) {
     const I = require("./isopod-store-shots-v2.js");
     const t = { ...I.TARGETS[ios ? "ios" : "play"][0], view: VIEW };
@@ -396,15 +396,14 @@ const LEAFLITTER = {
     rec.end();
 
     await tick(); await reset(); await wait(300);
-    // 3: the Sales Log's totals, then the Buyer Book: someone added to the waitlist
-    rec.start({ kicker: "Sales", text: "Every Sale, Every |Buyer, One Book", at: "top" });
-    await wait(600);
-    await tap(page, $('[data-isotool="tools"]'), { after: 700 });
+    // off camera: Colony Tools › Sales Log › Buyer Book (the Sales Log's Best Sellers list is kept off screen)
+    await page.locator('[data-isotool="tools"]').first().click(); await wait(600);
+    await page.locator('[data-isotool="sales"]').first().click(); await wait(700);
+    await page.locator("#isobuyersopen").first().click(); await wait(900);
     if (ios) await iosTop(page);
-    await tap(page, $('[data-isotool="sales"]'), { after: 1600 });
-    if (ios) await iosTop(page);
-    await tap(page, $("#isobuyersopen"), { after: 900 });
-    if (ios) await iosTop(page);
+    // 3: the Buyer Book: everyone sold to, and someone added to the waitlist
+    rec.start({ kicker: "Buyer Book", text: "Every Buyer, And |Who's Waiting", at: "top" });
+    await wait(1400);
     await tap(page, $("#bb_new"), { after: 150 }); await type(page, $("#bb_new"), "Casey M.");
     await tap(page, $("#bb_newwant"), { after: 150 }); await type(page, $("#bb_newwant"), "Rubber Ducky");
     await page.evaluate(() => { const a = document.querySelector("isopod-room-card").shadowRoot.activeElement; if (a && a.blur) a.blur(); }); await wait(250);
