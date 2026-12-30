@@ -36,7 +36,7 @@ function fake({ versions, builds, subs = [], locs = [{ id: "l1", attributes: { l
   const writes = () => calls.filter((c) => c.method !== "GET");
   return { calls, writes, fetch };
 }
-const quiet = { token: () => "t", log: () => {}, gate: () => ({ ok: true, lines: [] }) }; // (the notes gate has its own test, test5405)
+const quiet = { version: "1.0.2", token: () => "t", log: () => {}, gate: () => ({ ok: true, lines: [] }) }; // (the notes gate has its own test, test5405; 1.0.2 is the version these were written for, 1.0.3 and the screenshots are test5410)
 
 (async () => {
   // the release notes' block

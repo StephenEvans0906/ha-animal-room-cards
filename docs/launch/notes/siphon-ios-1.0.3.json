@@ -1,0 +1,14 @@
+{
+ "_note": "Coverage for Siphon iPhone 1.0.3 (scripts/notes-check.js): every user-facing commit since 1.0.2 (build 5034 from 7ea6f9c, live 2026-12-30, docs/launch/releases.json) and the What's New line that covers it, or skip: and why. Started 2026-12-30 with none: the commits after 7ea6f9c so far touch only store screenshots, docs, tests and CI. Add each new one as TODO, then its line. The v2 screenshots (store/ios/screenshots-v2) go on with this version (the workflow's screenshots input); they aren't an app change.",
+ "app": "siphon",
+ "store": "ios",
+ "version": "1.0.3",
+ "since": "7ea6f9c",
+ "notes": [
+  {
+   "file": "store/ios/release-1.0.3.md",
+   "section": "What's New (Paste Into App Store Connect)"
+  }
+ ],
+ "commits": {}
+}

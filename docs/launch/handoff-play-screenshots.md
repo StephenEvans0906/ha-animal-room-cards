@@ -43,3 +43,10 @@ and real app screens only). The icon stays declared as AI: don't change the icon
 ## Done
 Tell Stephen per app (screenshots and feature graphic): saved and sent for review, or what stopped you. Note it in docs/launch/RELEASES.md's Log if you can
 commit; otherwise the cloud session will.
+
+## Siphon Full Description (Update, Dec 30)
+The live Play description still says 554 animals and 167 plants. Replace Siphon's Full Description (Main store listing)
+with the text under "## Full Description (Max 4000)" in store/listing.md, from "Siphon keeps the whole fish room" through
+"Made by a fish keeper ... more than one tank." (3,996 characters; keep the line breaks and bullets). It now says 3303
+species and 913 plants and adds Quick menus and Add A Job. Leave the short description and title as they are.
+Send it for review together with the feature graphic change.
