@@ -209,7 +209,7 @@
   function keepSamples() {
     const taken = new Set(db.lists.animals.filter((it) => !isSampleIt(it)).map((it) => String(it.summary).toLowerCase()));
     const over = db.lists.animals.filter(isSampleIt).length + realAnimals().filter((a) => !a.archived).length - (Gate.isPro() ? Infinity : Gate.limit);
-    if (over > 0) { toast(`⚠️ Not Kept: ${CFG.appName} Free keeps ${Gate.limit} active animals. Remove the samples instead.`); return; }
+    if (over > 0) { openSheet("pro", { why: "samples" }); if (billing) billing.loadPrices().catch(() => {}); return; }
     return run(() => {
       const ren = {};
       for (const it of db.lists.animals) {
@@ -1858,7 +1858,7 @@
     // what Pro adds (one place for the three versions of the sheet). Cloud Backup only where the phone has it (Android)
     const proPitch = () => `<p>Free keeps up to <b>${Gate.limit} active animals</b> with feeding, care, breeding and the weekly Automatic Backup. ${esc(CFG.proName)} removes the limit and adds:</p><ul class="proadds"><li>🧬 <b>Genetics Calculator</b>: every possible baby of a ball python or leopard gecko pairing, with its odds and hets</li>${CB ? `<li>☁️ <b>Cloud Backup</b>: every night and after changes, to Google Drive or a folder you choose. Restoring is free.</li>` : ""}<li>♾️ <b>No Animal Limit</b></li></ul>`;
     // why the Pro sheet opened (D5): at the free limit, the count and what to do about it
-    const proWhy = (s) => { const n = model.active.filter((a) => !a.sample).length; if (!Gate.isPro() && (s.why === "genetics" || s.why === "cloud")) return `<p class="warn" id="prowhy">${s.why === "genetics" ? "The Genetics Calculator" : "Cloud Backup"} comes with ${esc(CFG.proName)}.</p>`; return s.why && !Gate.isPro() && n >= Gate.limit ? `<p class="warn" id="prowhy">You have ${n} active animals, and ${esc(CFG.appName)} Free keeps ${Gate.limit}. Archive one to ${s.why === "back" ? "bring this one back" : s.why === "hatch" ? "make room for hatchlings" : "add another"}, or get ${esc(CFG.proName)} for no limit.</p>` : ""; };
+    const proWhy = (s) => { const n = model.active.filter((a) => !a.sample).length; if (!Gate.isPro() && s.why === "samples") { const k = model.active.filter((a) => a.sample).length; return `<p class="warn" id="prowhy">Samples Not Kept: keeping the ${k} samples would make ${n + k} active animals, and ${esc(CFG.appName)} Free keeps ${Gate.limit}. Remove the samples, or get ${esc(CFG.proName)} for no limit.</p>`; } if (!Gate.isPro() && (s.why === "genetics" || s.why === "cloud")) return `<p class="warn" id="prowhy">${s.why === "genetics" ? "The Genetics Calculator" : "Cloud Backup"} comes with ${esc(CFG.proName)}.</p>`; return s.why && !Gate.isPro() && n >= Gate.limit ? `<p class="warn" id="prowhy">You have ${n} active animals, and ${esc(CFG.appName)} Free keeps ${Gate.limit}. Archive one to ${s.why === "back" ? "bring this one back" : s.why === "hatch" ? "make room for hatchlings" : "add another"}, or get ${esc(CFG.proName)} for no limit.</p>` : ""; };
     if (s.kind === "pro" && billing) {
       const st = billing.state, pr = st.prices || {}, save = billing.savings(), ios = build.store === "ios", store = ios ? "the App Store" : "Google Play";
       const plan = (k, t, sub) => pr[k] ? `<button type="button" class="k-btn sec btn wide ${k === "yearly" ? "acc" : ""}" data-act="probuy" data-v="${k}" ${st.busy ? "disabled" : ""}>${t}: ${esc(pr[k].price)}${sub ? ` ${sub}` : ""}${k === "yearly" && pr[k].trial ? " · 7 Days Free" : ""}${k === "yearly" && save ? ` · Save ${save}%` : ""}</button>` : "";
