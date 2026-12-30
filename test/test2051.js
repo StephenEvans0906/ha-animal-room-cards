@@ -57,7 +57,7 @@ const EXTRA = ["cards/share-card.js", "app/www/habits.js", "app/www/away.js", "a
   ok(await test("2026-12-19", 0, 0, 30)); await h.tick(80); await h.render();
   assert.ok(/✅ Looks Cycled/.test(card().textContent), card().textContent);
   assert.ok(/have read zero for 7 days/.test(card().textContent));
-  assert.strictEqual([...card().querySelectorAll("button")].map((b) => b.textContent).join("|"), "Log A Test|Mark As Cycled|Stop Tracking");
+  assert.strictEqual([...card().querySelectorAll("button")].map((b) => b.textContent).join("|"), "With Fish|Fishless|Log A Test|Mark As Cycled|Stop Tracking"); // (With Fish / Fishless: test5938)
   assert.strictEqual(card().querySelector("[data-cycoff]").getAttribute("aria-label"), "Stop Tracking Cycling For Cube");
   assert.ok(/\.cycbtns > button \{ min-height: 48px/.test(card().parentNode.innerHTML) || /min-height: 48px/.test(h.R("#tp-overview style").textContent), "48px buttons");
   // Log A Test: the tank's test form

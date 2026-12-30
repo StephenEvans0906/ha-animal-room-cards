@@ -26,9 +26,10 @@ const type = async (h, id, v) => { const q = h.R(`#${id}`); assert.ok(q, `#${id}
   assert.strictEqual(h.R("#close").getAttribute("aria-label"), "Back");
   // Good and Bad Tankmates, from mates()
   const heads = h.RA("h3.sgdh").map((x) => h.sq(x.textContent));
-  assert.deepStrictEqual(heads, ["Good Tankmates", "Bad Tankmates"]);
-  const sec = (name) => h.RA("h3.sgdh").find((x) => h.sq(x.textContent) === name).nextElementSibling;
-  const m = S.mates("neon-tetra");
+  // (in a 40 gal tank: For 40 Gal, those that fit it; test5939)
+  assert.deepStrictEqual(heads, ["Good Tankmates For 40 Gal", "Bad Tankmates"]);
+  const sec = (name) => h.RA("h3.sgdh").find((x) => h.sq(x.textContent) === (name === "Good Tankmates" ? "Good Tankmates For 40 Gal" : name)).nextElementSibling;
+  const m = S.mates("neon-tetra", { gal: 40 });
   assert.deepStrictEqual([...sec("Good Tankmates").querySelectorAll("[data-sgdgo]")].map((b) => b.dataset.sgdgo), JSON.parse(JSON.stringify(m.good.map((x) => `sp:${x.id}`))));
   assert.deepStrictEqual([...sec("Bad Tankmates").querySelectorAll("[data-sgdgo]")].map((b) => b.dataset.sgdgo), JSON.parse(JSON.stringify(m.bad.map((x) => `sp:${x.id}`))));
   assert.ok(/Angelfish may eat Neon Tetras/.test(h.sq(sec("Bad Tankmates").textContent)), "the reason shown");

@@ -113,6 +113,11 @@
     const whole = core(qt.slice());
     if (pre && raw.length === qt.length) qt[qt.length - 1] = raw[raw.length - 1];
     const qc = pre ? qt : core(qt), best = new Map(), glued = qt.join("");
+    // the group word alone ("isopod", "Isopods"): every isopod in the guide, not nothing (as Siphon's "snail"; test5937)
+    if (qt.every((w) => GENERIC.has(w)) && qt.some((w) => /^isopods?$/.test(w))) {
+      return LIST.filter((e) => !isSpring(e)).map((e) => ({ id: e.id, n: e.n, sci: e.sci, score: 70, via: e.n }))
+        .sort((a, b) => (BY.get(b.id).own ? 1 : 0) - (BY.get(a.id).own ? 1 : 0) || a.n.localeCompare(b.n)).slice(0, Math.max(1, limit));
+    }
     for (const ix of IDX) {
       let sc = score1(qc, ix, pre);
       if (pre && sc < 55 && whole.length) sc = Math.max(sc, score1(whole, ix, false));
