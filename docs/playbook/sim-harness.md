@@ -115,6 +115,14 @@ The apps schedule reminders through Capacitor's LocalNotifications (Corkbark, Le
 its time, with its words, in the command's output and the log. Whether the app asked for permission, and your answer, is
 in the output too. Turning reminders on is up to the persona (each app: Settings / More).
 
+**Known limitation (Dec 30 2026, found through the stale-reminder reports of s-betta / s-fishroom / s-planted):** on a
+freshly opened page, the app's own timers (`setTimeout`) can fire up to about 2 real minutes late under Playwright's
+clock (measured: a 500 ms timer took 129-135 s right after `next-day` / `open`, and 0.5 s once the page had been open a
+while). `next-day` / `advance` also close the page without the app's pause or `visibilitychange`. So work an app puts
+behind a short timer (a debounced save, a plan made "a moment later") may never run before the persona closes the app.
+Read a finding that hangs on such timing against the app's code before calling it an app bug; `wait 150` keeps the app
+open long enough for late timers. The apps now plan phone reminders with no timer in between (test5890-5892).
+
 ### Free And Pro
 
 Pro comes from a stand-in for the store plugin (`NativePurchases`), as in the store-shot scripts, but answering from the
