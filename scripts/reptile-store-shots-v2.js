@@ -10,9 +10,10 @@
 //
 // What's different from the live set: no centred phone under a caption. Each image is one thing only Corkbark does, with a
 // concrete Title Case headline, and the layout changes from image to image (a floating phone, cropped screen cards, a
-// zoomed detail, a big number); 1 and 2 are one panorama across two frames. There are no photos of reptiles in the repo,
-// so where Siphon has Stephen's tank photos, Corkbark has a drawn bark texture (an SVG noise filter in the app's own
-// colours, no photo) and the app's own screens: swap in real photos (store/photos/README.md) when there are some.
+// zoomed detail, a big number); 1 and 2 are one panorama across two frames. As on Siphon's, Stephen's own photos
+// (store/photos/reptile) are part of each picture: 1 + 2 the day gecko vivarium, 3 and 5 the tree python, 4 the tree frog,
+// 6 the day gecko close up, 7 the small vivarium, 8 the bromeliad vivarium. Photos under words are darkened there, and no
+// words or screen parts lie over an animal's face (each draw function says where its animal is on the photo).
 // Every screen part is the real current app (apps/reptile/www, built the way a store build is: stamped "store": "play" or
 // "ios", cut by scripts/roomapp-store.js, no link.js), served on 127.0.0.1, the clock fixed to Sun Dec 20 2026 10:00 AM
 // (Arizona), with the made-up collection of scripts/reptile-store-shots.js written through ReptileLogic plus a few more
@@ -270,16 +271,24 @@ function phone(s, p, w, { x, y }) {
 const cardH = (p, w) => Math.round(p.h * w / p.w);
 const card = (p, w, { x, y, r = 34, cls = "", style = "" }) =>
   `<div class="card ${cls}" style="left:${x}px;top:${y}px;width:${w}px;border-radius:${r}px;${style}"><img src="${p.src}" style="width:${w}px;height:${cardH(p, w)}px"></div>`;
-// a drawn bark texture (no photo): fractal noise lit from the side, long grain running across, in the app's greens and amber
-function bark(s, { x = 0, y, w, h, op = 0.6, seed = 3, mask = true }) {
-  const { k } = scale(s);
-  return `<svg class="abs" style="left:${x}px;top:${y}px;opacity:${op};${mask ? "-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 18%,#000 80%,transparent 100%)" : ""}" width="${w}" height="${h}">
-    <filter id="bk${seed}" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="${(0.0016 / k).toFixed(5)} ${(0.03 / k).toFixed(5)}" numOctaves="5" seed="${seed}" result="n"/>
-      <feDiffuseLighting in="n" surfaceScale="${(7 * k).toFixed(1)}" lighting-color="#e9b47a" result="l"><feDistantLight azimuth="250" elevation="42"/></feDiffuseLighting>
-      <feColorMatrix in="l" type="matrix" values="0.42 0 0 0 0.01  0 0.36 0 0 0.03  0 0 0.22 0 0.01  0 0 0 1 0"/></filter>
-    <rect width="${w}" height="${h}" filter="url(#bk${seed})"/></svg>`;
+// Stephen's own photos (store/photos/reptile): each photo as a data URL with its size, read from the JPEG
+const PHOTO_DIR = path.join(ROOT, "store/photos/reptile"), PHOTOS = {};
+function photo(f) {
+  if (PHOTOS[f]) return PHOTOS[f];
+  const b = fs.readFileSync(path.join(PHOTO_DIR, f));
+  for (let i = 2; i + 9 < b.length;) { // (the first SOFn frame header holds the height and width)
+    if (b[i] !== 0xff) { i++; continue; }
+    const m = b[i + 1]; if (m >= 0xc0 && m <= 0xcf && m !== 0xc4 && m !== 0xc8 && m !== 0xcc) return (PHOTOS[f] = { src: "data:image/jpeg;base64," + b.toString("base64"), w: b.readUInt16BE(i + 7), h: b.readUInt16BE(i + 5) });
+    i += 2 + b.readUInt16BE(i + 2);
+  }
+  throw new Error(f + ": no JPEG size");
 }
-const glow = (s, x, y, r, c = "rgba(240,163,68,.16)") => `<div class="abs" style="left:0;top:0;width:100%;height:100%;background:radial-gradient(${r}px ${r}px at ${x}px ${y}px,${c},transparent 100%)"></div>`;
+// the photo `P`, `w` px wide, its top left corner at x, y (an animal's place on it is given as fractions of its width and height)
+const shot = (P, { x, y, w, filter = "", mask = "" }) =>
+  `<img class="abs" src="${P.src}" style="left:${x}px;top:${y}px;width:${w}px;height:${Math.round(w * P.h / P.w)}px;${filter ? "filter:" + filter + ";" : ""}${mask ? "-webkit-mask-image:" + mask : ""}">`;
+// the photo, blurred and dark, over the whole page `w` wide (under a sharp copy that fades out)
+const blurred = (P, s, w, { b = 0.45 } = {}) => { const { k } = scale(s);
+  return `<img class="abs" src="${P.src}" style="left:-${Math.round(90 * k)}px;top:-${Math.round(90 * k)}px;width:${w + Math.round(180 * k)}px;height:${s.H + Math.round(180 * k)}px;object-fit:cover;filter:blur(${Math.round(46 * k)}px) brightness(${b}) saturate(1.2)">`; };
 function base(s) {
   const { k } = scale(s);
   return `*{box-sizing:border-box}
@@ -297,7 +306,8 @@ function base(s) {
   .phole{position:absolute;left:50%;transform:translateX(-50%);border-radius:50%;background:#000}
   .isl{position:absolute;left:50%;border-radius:99px;background:#000}
   .pscr img,.card img{display:block}
-  .card{overflow:hidden;background:${K.bg};border:2px solid rgba(140,169,149,.24);box-shadow:0 40px 90px rgba(0,0,0,.55),0 10px 26px rgba(0,0,0,.35)}`;
+  .card{overflow:hidden;background:${K.bg};border:2px solid rgba(140,169,149,.24);box-shadow:0 40px 90px rgba(0,0,0,.55),0 10px 26px rgba(0,0,0,.35)}
+  .sh{text-shadow:0 ${Math.round(2 * k)}px ${Math.round(28 * k)}px rgba(0,0,0,.6),0 0 ${Math.round(6 * k)}px rgba(0,0,0,.35)}`;
 }
 const page = (s, w, body) => `<!doctype html><html><head><meta charset="utf-8"><style>${base(s)}html,body{width:${w}px;height:${s.H}px}</style></head><body>${body}</body></html>`;
 const kick = (s, x, y, t) => { const { k } = scale(s); return `<div class="kick" style="left:${Math.round(x * k)}px;top:${Math.round(y)}px"><i></i>${t}</div>`; };
@@ -314,104 +324,135 @@ const IMAGES = [
   { n: [8], files: ["8-free.png"], caps: ["free"], free: true, draw: drawFree, say: [`Free For ${FREE} Animals. No Ads.`] },
 ];
 
-// 1 + 2: one bark band across both frames; frame 1 a phone on the Animals tab, frame 2 Today with the Fed menu open
+// 1 + 2: the day gecko vivarium across both frames (wider than the two, its edge and the room cut off, so the gecko on the
+// bamboo sits whole in frame 2, between its headline and the Today card); frame 1 a phone on the Animals tab, frame 2 Today with the Fed menu open
 function drawPanorama(c, s) {
-  const { W, H } = s, { k, ex } = scale(s), WW = 2 * W;
+  const { W, H } = s, { k, ex } = scale(s), WW = 2 * W, P = photo("1-day-gecko-vivarium.jpg");
   const pw = Math.round(680 * k), px = Math.round(330 * k), py = Math.round(800 * k + ex * 0.2);
-  const tw = Math.round(820 * k), tx = W + Math.round(130 * k), ty = Math.round(250 * k + ex * 0.4), th = cardH(c.today, tw);
-  const by = Math.round(500 * k + ex * 0.3), bh = Math.round(1100 * k + ex * 0.4);
+  const hy = Math.round(176 * k + ex * 0.04), h2b = hy + Math.round(240 * k); // (frame 2's headline: two lines)
+  const tw = Math.round(820 * k), th = cardH(c.today, tw), tx = W + Math.round(130 * k), ty = H - th - Math.round(70 * k + ex * 0.08);
+  // the gecko is 49-61% across the photo and 55-65% down it
+  const gw = Math.round(WW * 1.3), gh = Math.round(gw * P.h / P.w), gx = -Math.round(0.07 * gw), gy = Math.round((h2b + ty) / 2), y0 = Math.round(gy - 0.6 * gh);
   return page(s, WW, `
-    ${bark(s, { y: by, w: WW, h: bh, op: 0.75, seed: 11 })}
-    <div class="abs" style="left:0;top:0;width:${WW}px;height:${H}px;background:linear-gradient(90deg,rgba(6,20,10,.35),rgba(6,20,10,0) 30%,rgba(6,20,10,0) 70%,rgba(6,20,10,.35))"></div>
-    ${glow(s, W, by + bh / 2, Math.round(900 * k))}
+    ${blurred(P, s, WW, { b: 0.42 })}
+    ${shot(P, { x: gx, y: y0, w: gw, filter: "saturate(1.12) contrast(1.04)", mask: `linear-gradient(180deg,#000 0,#000 ${Math.round(100 - 22000 * k / gh)}%,transparent 100%)` })}
+    <div class="abs" style="left:0;top:0;width:${WW}px;height:${H}px;background:linear-gradient(180deg,rgba(6,20,10,.86) 0,rgba(6,20,10,.62) ${h2b}px,rgba(6,20,10,0) ${gy - Math.round(70 * k)}px,rgba(6,20,10,0) ${gy + Math.round(130 * k)}px,rgba(6,20,10,.4) ${ty + Math.round(200 * k)}px,rgba(6,20,10,.75) ${H}px)"></div>
     ${kick(s, 84, Math.round(118 * k + ex * 0.03), "Corkbark · Reptile &amp; Amphibian Care")}
-    <div class="hl" style="left:${Math.round(80 * k)}px;top:${Math.round(176 * k + ex * 0.04)}px;width:${Math.round(940 * k)}px;font-size:${Math.round(108 * k)}px">Every Snake, Lizard And Frog, <em>At A Glance</em></div>
+    <div class="hl sh" style="left:${Math.round(80 * k)}px;top:${hy}px;width:${Math.round(940 * k)}px;font-size:${Math.round(108 * k)}px">Every Snake, Lizard And Frog, <em>At A Glance</em></div>
+    <div class="hl sh" style="left:${tx}px;top:${hy}px;width:${Math.round(880 * k)}px;font-size:${Math.round(104 * k)}px">Fed Or Refused, <em>One Tap</em></div>
     ${phone(s, c.animals, pw, { x: px, y: py })}
     ${card(c.today, tw, { x: tx, y: ty, r: Math.round(40 * k) })}
-    <div class="hl" style="left:${tx}px;top:${Math.max(ty + th + Math.round(90 * k), Math.round(1500 * k + ex * 0.75))}px;width:${Math.round(880 * k)}px;font-size:${Math.round(104 * k)}px">Fed Or Refused, <em>One Tap</em></div>
   `);
 }
-// 3: the Time To Size Up line zoomed in edge to edge, the Prey Size card under it (and the weight chart, where it fits)
+// 3: the tree python coiled on its branch along the top, the headline under it, then the Time To Size Up line zoomed in edge
+// to edge and the Prey Size card (and the weight chart, where it fits)
 function drawPrey(c, s) {
-  const { W, H } = s, { k, ex } = scale(s);
-  const aw = Math.round(1000 * k), ay = Math.round(560 * k + ex * 0.15), ah = cardH(c.alert, aw);
-  const cw = Math.round(940 * k), cy = ay + ah + Math.round(60 * k + ex * 0.1), ch = cardH(c.card, cw);
-  const ww = Math.round(800 * k), wy = cy + ch + Math.round(60 * k + ex * 0.1), wh = cardH(c.weight, ww), fits = wy + wh < H - 40 * k;
+  const { W, H } = s, { k, ex } = scale(s), P = photo("3-tree-python.jpg");
+  // the coil is 24-76% across the photo and 42-67% down it
+  const gw = Math.round(W + ex * 0.7), gx = -Math.round((gw - W) / 2), gh = Math.round(gw * P.h / P.w);
+  const aw = Math.round(1000 * k), ah = cardH(c.alert, aw), cw = Math.round(940 * k), ch = cardH(c.card, cw), ww = Math.round(800 * k), wh = cardH(c.weight, ww);
+  // (laid out from the coil down; where the weight chart doesn't fit, what's left at the bottom goes half above the coil)
+  const lay = (coil) => { const y0 = Math.round(coil - 0.545 * gh), coilB = y0 + Math.round(0.67 * gh), hy = coilB + Math.round(70 * k + ex * 0.05);
+    const ay = hy + Math.round(290 * k + ex * 0.08), cy = ay + ah + Math.round(40 * k + ex * 0.05), wy = cy + ch + Math.round(50 * k + ex * 0.05);
+    const subY = cy + ch + Math.round(34 * k), fits = wy + wh < H - 40 * k, subFits = subY + 108 * k < H - 16 * k; // (the line: two lines)
+    return { y0, coilB, hy, ay, cy, wy, subY, fits, subFits, end: fits ? wy + wh : subFits ? subY + 108 * k : cy + ch }; };
+  let L = lay(Math.round(280 * k + ex * 0.1));
+  if (!L.fits) L = lay(Math.round(280 * k + ex * 0.1 + Math.max(0, H - 40 * k - L.end) * 0.5));
+  const { y0, coilB, hy, ay, cy, wy, subY, fits, subFits } = L;
   return page(s, W, `
-    ${bark(s, { y: 0, w: W, h: ay - Math.round(10 * k), op: 0.4, seed: 5 })}
-    ${glow(s, W * 0.85, ay, Math.round(700 * k))}
-    ${kick(s, 66, Math.round(96 * k + ex * 0.03), "Prey Size")}
-    <div class="hl" style="left:${Math.round(62 * k)}px;top:${Math.round(150 * k + ex * 0.04)}px;width:${Math.round(960 * k)}px;font-size:${Math.round(116 * k)}px">Is It Time To <em>Size Up?</em></div>
+    ${shot(P, { x: gx, y: y0, w: gw, filter: "saturate(1.1) contrast(1.05)", mask: `linear-gradient(180deg,#000 0,#000 ${Math.round((coilB - y0 + 20 * k) * 100 / gh)}%,transparent ${Math.round((hy + 200 * k - y0) * 100 / gh)}%)` })}
+    <div class="abs" style="left:0;top:0;width:${W}px;height:${hy + Math.round(300 * k)}px;background:linear-gradient(180deg,rgba(6,20,10,0) 0,rgba(6,20,10,0) ${coilB}px,rgba(6,20,10,.8) ${hy + Math.round(40 * k)}px,${K.bg} 100%)"></div>
+    ${kick(s, 66, hy - Math.round(54 * k), "Prey Size")}
+    <div class="hl sh" style="left:${Math.round(62 * k)}px;top:${hy}px;width:${Math.round(960 * k)}px;font-size:${Math.round(116 * k)}px">Is It Time To <em>Size Up?</em></div>
     ${card(c.alert, aw, { x: Math.round(40 * k), y: ay, r: Math.round(14 * aw / c.alert.w), style: "border:0" })}
     ${card(c.card, cw, { x: Math.round((W - cw) / 2), y: cy, r: Math.round(36 * k) })}
     ${fits ? card(c.weight, ww, { x: W - ww - Math.round(40 * k), y: wy, r: Math.round(36 * k), style: "border-color:rgba(240,163,68,.45)" })
-    : `<div class="sub abs" style="left:${Math.round(66 * k)}px;top:${cy + ch + Math.round(50 * k)}px;width:${Math.round(940 * k)}px">Prey Weight Against Body Weight, Snake By Snake</div>`}
+    : subFits ? `<div class="sub abs" style="left:${Math.round(66 * k)}px;top:${subY}px;width:${Math.round(940 * k)}px">Prey Weight Against Body Weight, Snake By Snake</div>` : ""}
   `);
 }
-// 4: the guide's Ball Python page tilted a little, the guide's size big under it
+// 4: the guide's Ball Python page tilted a little, the guide's size beside it, over the blue light of the tree frog's photo;
+// the frog itself along the bottom, under nothing
 function drawGuide(c, s) {
-  const { W, H } = s, { k, ex } = scale(s), cw = Math.round(800 * k), cy = Math.round(460 * k + ex * 0.3), ch = cardH(c.guide, cw);
+  const { W, H } = s, { k, ex } = scale(s), P = photo("4-tree-frog.jpg");
+  // the frog's head is 29-100% across the photo and 54-85% down it
+  const fw = W, fh = Math.round(fw * P.h / P.w), y0 = Math.round(H - 0.86 * fh - 10 * k), face = y0 + Math.round(0.54 * fh);
+  const cy = Math.round(440 * k + ex * 0.12), room = face - Math.round(60 * k) - cy;
+  const cw = Math.min(Math.round(660 * k + ex * 0.15), Math.round(room * c.guide.w / c.guide.h)), cx = Math.round(40 * k), nx = cx + cw + Math.round(36 * k);
   return page(s, W, `
-    ${bark(s, { y: Math.round(H * 0.25), w: W, h: Math.round(H * 0.6), op: 0.3, seed: 8 })}
-    ${glow(s, W * 0.2, cy + ch / 2, Math.round(800 * k))}
+    ${blurred(P, s, W, { b: 0.5 })}
+    ${shot(P, { x: 0, y: y0, w: fw, filter: "saturate(1.08)", mask: `linear-gradient(180deg,transparent 0,#000 ${Math.round((face - y0 - 260 * k) * 100 / fh)}%,#000 100%)` })}
+    <div class="abs" style="left:0;top:0;width:${W}px;height:${H}px;background:linear-gradient(180deg,rgba(6,20,10,.88) 0,rgba(6,20,10,.55) ${cy}px,rgba(6,20,10,.35) ${face - Math.round(200 * k)}px,rgba(6,20,10,0) ${face}px)"></div>
     ${kick(s, 66, Math.round(96 * k + ex * 0.03), "Care Guide")}
-    <div class="hl" style="left:${Math.round(62 * k)}px;top:${Math.round(150 * k + ex * 0.04)}px;width:${Math.round(980 * k)}px;font-size:${Math.round(108 * k)}px">Temps To UVB, <em>Species By Species</em></div>
-    ${card(c.guide, cw, { x: Math.round((W - cw) / 2), y: cy, r: Math.round(40 * k), style: "transform:rotate(-1.2deg)" })}
-    <div class="abs" style="left:${Math.round(70 * k)}px;top:${cy + ch + Math.round(56 * k + ex * 0.25)}px;width:${Math.round(940 * k)}px;display:flex;align-items:center;gap:${Math.round(28 * k)}px">
-      <div style="font:800 ${Math.round(132 * k)}px/1 'Inter Display',Inter;color:${K.accent};letter-spacing:${-3 * k}px">${fmt(SPECIES)}</div>
-      <div class="sub" style="font-size:${Math.round(44 * k)}px;line-height:1.15;color:${K.ink};font-weight:700">Reptiles And Amphibians<br><span style="color:${K.muted};font-weight:500">In The Care Guide</span></div>
+    <div class="hl sh" style="left:${Math.round(62 * k)}px;top:${Math.round(150 * k + ex * 0.04)}px;width:${Math.round(980 * k)}px;font-size:${Math.round(108 * k)}px">Temps To UVB, <em>Species By Species</em></div>
+    ${card(c.guide, cw, { x: cx, y: cy, r: Math.round(40 * k), style: "transform:rotate(-1.2deg)" })}
+    <div class="abs sh" style="left:${nx}px;top:${cy + Math.round(30 * k)}px;width:${W - nx - Math.round(30 * k)}px">
+      <div style="font:800 ${Math.round(104 * k)}px/1 'Inter Display',Inter;color:${K.accent};letter-spacing:${-3 * k}px">${fmt(SPECIES)}</div>
+      <div class="sub" style="margin-top:${Math.round(16 * k)}px;font-size:${Math.round(42 * k)}px;line-height:1.15;color:${K.ink};font-weight:700">Reptiles And Amphibians<br><span style="color:${K.muted};font-weight:500">In The Care Guide</span></div>
     </div>
   `);
 }
-// 5: Duchess's Refusals row and warning zoomed in, her weight chart under it, offset
+// 5: Duchess's Refusals row and warning zoomed in, her weight chart under it, offset, over the cork bark of the tree python's
+// enclosure; the python coiled on its branch at the bottom
 function drawRefuse(c, s) {
-  const { W, H } = s, { k, ex } = scale(s);
-  const rw = Math.round(1000 * k), ry = Math.round(560 * k + ex * 0.3), rh = cardH(c.rows, rw);
-  const ww = Math.round(880 * k), wy = ry + rh + Math.round(80 * k + ex * 0.2), wh = cardH(c.weight, ww);
+  const { W, H } = s, { k, ex } = scale(s), P = photo("3-tree-python.jpg");
+  // the coil is 24-76% across the photo and 42-67% down it
+  const gw = Math.round(1300 * k), gh = Math.round(gw * P.h / P.w), gx = -Math.round(110 * k), y0 = Math.round(H - 40 * k - 0.67 * gh), coilT = y0 + Math.round(0.42 * gh);
+  const rw = Math.round(1000 * k), ry = Math.round(470 * k + ex * 0.12), rh = cardH(c.rows, rw);
+  const ww = Math.round(760 * k), wy = ry + rh + Math.round(40 * k + ex * 0.08), wh = cardH(c.weight, ww);
+  const subY = wy + wh + Math.round(40 * k), fits = subY + 110 * k < coilT;
   return page(s, W, `
-    ${bark(s, { y: 0, w: W, h: H, op: 0.22, seed: 21, mask: false })}
-    <div class="abs" style="left:0;top:0;width:${W}px;height:${H}px;background:linear-gradient(180deg,rgba(6,20,10,.9) 0%,rgba(6,20,10,.4) 40%,rgba(6,20,10,.75) 100%)"></div>
+    ${blurred(P, s, W, { b: 0.4 })}
+    ${shot(P, { x: gx, y: y0, w: gw, filter: "saturate(1.1) contrast(1.05)", mask: `linear-gradient(180deg,transparent 0,#000 ${Math.round(500 * k * 100 / gh)}%)` })}
+    <div class="abs" style="left:0;top:0;width:${W}px;height:${H}px;background:linear-gradient(180deg,rgba(6,20,10,.9) 0%,rgba(6,20,10,.6) ${ry}px,rgba(6,20,10,.5) ${coilT - Math.round(160 * k)}px,rgba(6,20,10,0) ${coilT - Math.round(30 * k)}px)"></div>
     ${kick(s, 66, Math.round(100 * k + ex * 0.03), "Fed / Refused")}
-    <div class="hl" style="left:${Math.round(62 * k)}px;top:${Math.round(154 * k + ex * 0.04)}px;width:${Math.round(960 * k)}px;font-size:${Math.round(116 * k)}px">Refused Again? <em>See The Streak</em></div>
+    <div class="hl sh" style="left:${Math.round(62 * k)}px;top:${Math.round(154 * k + ex * 0.04)}px;width:${Math.round(960 * k)}px;font-size:${Math.round(116 * k)}px">Refused Again? <em>See The Streak</em></div>
     ${card(c.rows, rw, { x: Math.round(40 * k), y: ry, r: Math.round(36 * k), style: "padding:" + Math.round(10 * k) + "px 0" })}
-    ${card(c.weight, ww, { x: W - ww - Math.round(40 * k), y: wy + Math.round(20 * k), r: Math.round(36 * k), style: "border-color:rgba(240,163,68,.45)" })}
-    <div class="sub abs" style="left:${Math.round(66 * k)}px;top:${wy + wh + Math.round(90 * k + ex * 0.2)}px;width:${Math.round(940 * k)}px">Every Refusal Logged, With Her Weight Since The Last Meal</div>
+    ${card(c.weight, ww, { x: W - ww - Math.round(40 * k), y: wy, r: Math.round(36 * k), style: "border-color:rgba(240,163,68,.45)" })}
+    ${fits ? `<div class="sub abs sh" style="left:${Math.round(66 * k)}px;top:${subY}px;width:${Math.round(940 * k)}px;color:${K.ink}">Every Refusal Logged, With Her Weight Since The Last Meal</div>` : ""}
   `);
 }
-// 6: big type, then the bulbs zoomed in edge to edge, then the bulb's row on Today
+// 6: the day gecko close up along the top, big type over the rock it lies on, then Ziggy's bulbs and the bulb's row on Today
 function drawBulb(c, s) {
-  const { W, H } = s, { k, ex } = scale(s);
-  const mw = W + Math.round(20 * k), my = Math.round(590 * k + ex * 0.35), mh = cardH(c.list, mw);
-  const tw = Math.round(960 * k), ty = my + mh + Math.round(50 * k + ex * 0.25), th = cardH(c.row, tw), subY = ty + th + Math.round(40 * k), fits = subY + 60 * k < H - 30 * k;
+  const { W, H } = s, { k, ex } = scale(s), P = photo("2-day-gecko.jpg");
+  // the gecko's head is 28-52% across the photo and 34-61% down it; the rock starts at 58%
+  const gw = Math.round(1180 * k + ex * 0.6), gh = Math.round(gw * P.h / P.w), gx = -Math.round(gw * 0.064), y0 = 0, rock = y0 + Math.round(0.62 * gh);
+  const hy = rock + Math.round(10 * k), hb = hy + Math.round(330 * k);
+  // (the bulbs and the row as wide as fits above the bottom edge)
+  const my = hb + Math.round(30 * k + ex * 0.06), gap = Math.round(30 * k + ex * 0.05);
+  const mw = Math.min(Math.round(940 * k), Math.floor((H - Math.round(50 * k) - my - gap) / (c.list.h / c.list.w + c.row.h / c.row.w))), mh = cardH(c.list, mw);
+  const tw = mw, ty = my + mh + gap, th = cardH(c.row, tw), subY = ty + th + Math.round(36 * k), fits = subY + 60 * k < H - 30 * k;
   return page(s, W, `
-    ${bark(s, { y: Math.round(H * 0.6), w: W, h: Math.round(H * 0.4), op: 0.35, seed: 17 })}
-    <div class="hl" style="left:${Math.round(70 * k)}px;top:${Math.round(110 * k + ex * 0.05)}px;font-size:${Math.round(118 * k)}px;line-height:1.04">UVB Bulbs Fade.<br>Know When<br><em>To Swap.</em></div>
-    <div class="abs" style="left:0;top:${my}px"><img src="${c.list.src}" style="display:block;width:${mw}px;height:${mh}px;-webkit-mask-image:linear-gradient(90deg,#000 0,#000 92%,transparent 100%)"></div>
-    ${card(c.row, tw, { x: Math.round(60 * k), y: ty, r: Math.round(30 * k) })}
+    ${shot(P, { x: gx, y: y0, w: gw, filter: "saturate(1.08) contrast(1.04)" })}
+    <div class="abs" style="left:0;top:0;width:${W}px;height:${H}px;background:linear-gradient(180deg,rgba(6,20,10,0) 0,rgba(6,20,10,0) ${rock - Math.round(30 * k)}px,rgba(6,20,10,.8) ${hy + Math.round(110 * k)}px,${K.bg} ${y0 + gh}px)"></div>
+    <div class="hl sh" style="left:${Math.round(70 * k)}px;top:${hy}px;font-size:${Math.round(104 * k)}px;line-height:1.04">UVB Bulbs Fade.<br>Know When<br><em>To Swap.</em></div>
+    ${card(c.list, mw, { x: Math.round((W - mw) / 2), y: my, r: Math.round(34 * k) })}
+    ${card(c.row, tw, { x: Math.round((W - tw) / 2), y: ty, r: Math.round(30 * k), style: "border-color:rgba(240,163,68,.45)" })}
     ${fits ? `<div class="sub abs" style="left:${Math.round(70 * k)}px;top:${subY}px;width:${Math.round(940 * k)}px;font-size:${Math.round(38 * k)}px">On Today 3 Weeks Before The Replace By Date</div>` : ""}
   `);
 }
-// 7: a phone on Freezer & Feeders, the log sheet's Feeder and freezer count over it
+// 7: a phone on Freezer & Feeders, the log sheet's Feeder and freezer count over it, over a small planted vivarium
 function drawFreezer(c, s) {
   const { W, H } = s, { k, ex } = scale(s), pw = Math.round(640 * k), px = W - pw - Math.round(50 * k), py = Math.round(640 * k + ex * 0.25);
-  const sw = Math.round(780 * k), sy = H - cardH(c.sheet, sw) - Math.round(90 * k + ex * 0.15);
+  const sw = Math.round(780 * k), sy = H - cardH(c.sheet, sw) - Math.round(90 * k + ex * 0.15), P = photo("7-small-vivarium.jpg");
+  const gw = Math.round(1240 * k + ex * 0.2), gh = Math.round(gw * P.h / P.w);
   return page(s, W, `
-    ${bark(s, { y: Math.round(H * 0.3), w: W, h: Math.round(H * 0.7), op: 0.4, seed: 14 })}
-    ${glow(s, W * 0.2, sy, Math.round(700 * k))}
+    ${shot(P, { x: -Math.round((gw - W) / 2), y: H - gh + Math.round(120 * k), w: gw, filter: "blur(" + (2 * k).toFixed(1) + "px) brightness(.72) saturate(1.1)" })}
+    <div class="abs" style="left:0;top:0;width:${W}px;height:${H}px;background:linear-gradient(180deg,${K.bg} 0,rgba(6,20,10,.92) ${Math.round(H - gh + 300 * k)}px,rgba(6,20,10,.3) ${py + Math.round(200 * k)}px,rgba(6,20,10,.2) ${sy}px,rgba(6,20,10,.6) 100%)"></div>
     ${kick(s, 66, Math.round(96 * k + ex * 0.03), "Freezer &amp; Feeders")}
     <div class="hl" style="left:${Math.round(62 * k)}px;top:${Math.round(150 * k + ex * 0.04)}px;width:${Math.round(960 * k)}px;font-size:${Math.round(108 * k)}px">Every Feeding Comes <em>Out Of The Freezer</em></div>
     ${phone(s, c.page, pw, { x: px, y: py })}
     ${card(c.sheet, sw, { x: Math.round(40 * k), y: sy, r: Math.round(36 * k), style: "border-color:rgba(240,163,68,.5)" })}
   `);
 }
-// 8: the price, big, over the bark; Corkbark Free's Animals tab below
+// 8: the price, big, over the bromeliad vivarium; Corkbark Free's Animals tab below
 function drawFree(c, s) {
-  const { W, H } = s, { k, ex } = scale(s), pw = Math.round(640 * k);
+  const { W, H } = s, { k, ex } = scale(s), pw = Math.round(640 * k), P = photo("6-bromeliad-vivarium.jpg"), band = Math.round(1100 * k + ex * 0.35);
+  const gw = W, gh = Math.round(gw * P.h / P.w);
   return page(s, W, `
-    ${bark(s, { y: 0, w: W, h: Math.round(1050 * k + ex * 0.3), op: 0.7, seed: 2 })}
-    <div class="abs" style="left:0;top:0;width:${W}px;height:${Math.round(1050 * k + ex * 0.3)}px;background:linear-gradient(180deg,rgba(6,20,10,.7) 0%,rgba(6,20,10,.35) 45%,${K.bg} 100%)"></div>
-    <div class="hl" style="left:${Math.round(62 * k)}px;top:${Math.round(110 * k + ex * 0.05)}px;width:${Math.round(960 * k)}px;font-size:${Math.round(150 * k)}px;line-height:.98">Free For ${FREE}&nbsp;Animals.<br><em>No Ads.</em></div>
-    <div class="sub abs" style="left:${Math.round(66 * k)}px;top:${Math.round(612 * k + ex * 0.1)}px;width:${Math.round(940 * k)}px;color:${K.ink}">Everything Else Included. No Account Needed. Corkbark Pro Removes The Limit.</div>
+    ${shot(P, { x: 0, y: band - gh, w: gw, filter: "brightness(.72) saturate(1.12)" })}
+    <div class="abs" style="left:0;top:0;width:${W}px;height:${band + 2}px;background:linear-gradient(180deg,rgba(6,20,10,.78) 0%,rgba(6,20,10,.5) 40%,rgba(6,20,10,.55) 70%,${K.bg} 100%)"></div>
+    <div class="hl sh" style="left:${Math.round(62 * k)}px;top:${Math.round(110 * k + ex * 0.05)}px;width:${Math.round(960 * k)}px;font-size:${Math.round(150 * k)}px;line-height:.98">Free For ${FREE}&nbsp;Animals.<br><em>No Ads.</em></div>
+    <div class="sub abs sh" style="left:${Math.round(66 * k)}px;top:${Math.round(612 * k + ex * 0.1)}px;width:${Math.round(940 * k)}px;color:${K.ink}">Everything Else Included. No Account Needed. Corkbark Pro Removes The Limit.</div>
     ${phone(s, c.free, pw, { x: Math.round((W - pw) / 2), y: Math.round(960 * k + ex * 0.35) })}
   `);
 }
