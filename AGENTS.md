@@ -58,6 +58,7 @@ the CI workflow refreshes the CDN copy, so it's live within a few minutes plus a
 - **Archived items**: hidden from main grids and header counts, listed in the `archived` section as link buttons that open the item modal.
 
 ## Rules (must follow)
+0. **All three apps, every fix (Stephen's standing rule, Dec 29 2026).** Any fix or improvement made in one app (Siphon, Corkbark, Leaflitter) must be checked in the other two and their Home Assistant dashboard versions, and made there too wherever the same screen, control or behavior exists. Prefer fixing it once in the shared kit (apps/shared/appkit.js). In your report, list each app as fixed, already fine, or not applicable (with why).
 1. Run `npm run build` and then `npm test` before every PR, and commit the rebuilt `dist/ha-animal-room-cards.js`. Only open the PR if tests pass. Add a test step when you add a feature.
 2. Never rename or remove the Home Assistant scripts, lists, or fields the cards call (below).
    The cards only read lists and call scripts; they never edit scripts or automations.

@@ -49,8 +49,10 @@ final class SiphonNotifications: NSObject, UNUserNotificationCenterDelegate {
         case "undo": await undo(key, row)
         case "later", "tomorrow": await snooze(key, tomorrow: r.actionIdentifier == "tomorrow")
         case UNNotificationDismissActionIdentifier: break
-        default: // the notification itself, or Open: a water test, treatment or quarantine opens its tank, the rest Today
-            if let tank = row["tank"] as? String, let form = row["open"] as? String, !tank.isEmpty, !form.isEmpty { Goto.tank(tank, form: form).leave() } else { Goto.today.leave() }
+        default: // the notification itself, or Open: a one-tank task opens its tank (a water test, treatment or quarantine on
+            // its form), the day's summary Today (test4520)
+            let form = (row["open"] as? String) ?? ""
+            if let tank = row["tank"] as? String, !tank.isEmpty { Goto.tank(tank, form: form.isEmpty ? "tank" : form).leave() } else { Goto.today.leave() }
         }
     }
 

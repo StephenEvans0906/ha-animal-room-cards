@@ -64,7 +64,7 @@ const JAVA = "app/android/app/src/main/java/io/github/stephenevans0906/fishroom/
   assert.strictEqual(logs().length, n0 + 1, "logged once");
   assert.ok(added.length === 1 && added[0].tankId === "bd" && added[0].pct === 40, `the usual %, today: ${J(added)}`);
   const msg = w.document.getElementById("toasttext").textContent;
-  assert.ok(/✅ Logged From Widget: Blue Dreams · 40% Water Change/.test(msg), msg);
+  assert.ok(/✅ Logged From Reminder: Blue Dreams · 40% Water Change/.test(msg), msg); // (from: "reminder": test4520)
   const undo = w.document.getElementById("toastact");
   assert.ok(undo && !undo.classList.contains("hidden") && /Undo/.test(undo.textContent), "one Undo toast");
   // taking again (a resume) logs nothing more

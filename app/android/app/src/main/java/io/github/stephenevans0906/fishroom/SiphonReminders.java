@@ -284,7 +284,7 @@ public class SiphonReminders {
         Notification.Builder b = base(ctx).setContentTitle(row.optString("title", "Siphon")).setContentText(line(row))
             .setGroup(GROUP).setGroupAlertBehavior(alert ? Notification.GROUP_ALERT_ALL : Notification.GROUP_ALERT_SUMMARY)
             .setSortKey(String.format(java.util.Locale.US, "%04d", 9999 - Math.min(9999, row.optInt("late", 0))) + row.optString("sub"))
-            .setContentIntent(open ? openTask(ctx, row) : openApp(ctx, ID_TASK)).setAutoCancel(true).setWhen(System.currentTimeMillis())
+            .setContentIntent(open ? openTask(ctx, row) : row.optString("tank").isEmpty() ? openApp(ctx, ID_TASK) : openTask(ctx, row)) // (a tap: that tank, test4520).setAutoCancel(true).setWhen(System.currentTimeMillis())
             .setDeleteIntent(act(ctx, ACTION_TIDY, row))
             .setTimeoutAfter(TASK_MS); // (also replaces the short timeout of a "Logged ✓" it takes the place of, after Undo)
         if (open) b.addAction(new Notification.Action.Builder((android.graphics.drawable.Icon) null, "Open", openTask(ctx, row)).build());
@@ -300,9 +300,11 @@ public class SiphonReminders {
         try { return new JSONObject(row.toString()).put("snooze", when); } catch (Exception e) { return row; }
     }
 
-    /** "Open" (a water test, a treatment course, quarantine done): an activity, since Android doesn't let a broadcast open the app. */
+    /** "Open" (a water test, a treatment course, quarantine done), and a tap on any one-tank task: an activity, since Android
+     *  doesn't let a broadcast open the app. A task with no form of its own opens its tank's page ("tank"). */
     static PendingIntent openTask(Context ctx, JSONObject row) {
-        Intent i = new Intent(ctx, ReminderOpenActivity.class).putExtra("key", row.optString("key")).putExtra("tank", row.optString("tank")).putExtra("open", row.optString("open"))
+        String form = row.optString("open").isEmpty() ? "tank" : row.optString("open");
+        Intent i = new Intent(ctx, ReminderOpenActivity.class).putExtra("key", row.optString("key")).putExtra("tank", row.optString("tank")).putExtra("open", form)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         return PendingIntent.getActivity(ctx, ("open" + row.optString("key")).hashCode(), i, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
     }
