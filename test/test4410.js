@@ -38,7 +38,7 @@ const store = () => ({
   R.ui.tab = "today"; R.render(); await sleep(30);
   const trow = $$(".trow").find((e) => (e.querySelector(".tn") || {}).textContent === "Rex");
   assert.ok(trow, "Rex on Today");
-  assert.strictEqual(shown(trow.querySelector(".tx")), "Feed Overdue 7d");
+  assert.strictEqual(shown(trow.querySelector(".tx")), "Feed Overdue 7d · Small Rat", "the prey after it (corkfix)");
   assert.ok(/Feed Overdue Since Dec 17/.test(trow.querySelector(".tx .vh").textContent));
   assert.ok(!$(".k-fab"), "no + Log on Today");
   // the animal page

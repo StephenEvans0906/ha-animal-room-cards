@@ -163,13 +163,13 @@ const PARTS = (globalThis.T5100_PARTS || [1, 3]), PART = (n) => PARTS.includes(n
       } else if (app === "corkbark") {
         const m = await openMenu(".k-pills .k-qopen");
         assert.ok(m && m.role === "menu" && m.focusFirst && m.fits, `Corkbark: Feeding opens its menu (${JSON.stringify(m)})`);
-        assert.deepStrictEqual(m.items.map((x) => x.t), ["Fed", "Refused", "Fed With…"], "Corkbark: Fed / Refused / Fed With…");
+        assert.deepStrictEqual(m.items.map((x) => x.t), ["Fed", "Refused", "Fed With…", "Regurgitated"], "Corkbark: Fed / Refused / Fed With… / Regurgitated (corkfix)");
         await (await h.page.$('.k-qmenu:not([hidden]) [data-act="quickfeed"]')).click(); await h.wait(700);
         assert.ok(/Fed/.test(await toast()) && /Undo/.test(await toast()), `Corkbark: Fed saves with Undo (${await toast()})`);
         await h.page.evaluate(() => { const x = window.__deep("[aria-label=Back]").filter(window.__vis).pop(); if (x) x.click(); }); await h.wait(500);
         await h.tab("today");
         const t = await openMenu(".k-qopen");
-        assert.ok(t && t.items.map((x) => x.t).join() === "Fed,Refused,Fed With…", `Corkbark Today: one Fed button with its menu (${JSON.stringify(t)})`);
+        assert.ok(t && t.items.map((x) => x.t).join() === "Fed,Refused,Fed With…,Regurgitated", `Corkbark Today: one Fed button with its menu (${JSON.stringify(t)})`);
         await h.page.keyboard.press("Escape"); await h.wait(200);
       }
       assert.deepStrictEqual(h.errors, [], `${app}: no page errors`);

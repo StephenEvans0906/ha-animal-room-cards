@@ -32,7 +32,7 @@ const item = (summary, d) => ({ uid: "u-" + summary, summary, description: JSON.
   const A = [item("Pip", { id: "pip", feedDays: 7, acquired: "2026-12-10" }), item("New", { id: "new", feedDays: 7, acquired: "2026-12-22" }), item("Old", { id: "old", feedDays: 7 })];
   const m = M.build({ animals: A, log: [] }, { today: "2026-12-24" });
   assert.strictEqual(m.animals[0].status, "late"); assert.strictEqual(m.animals[0].due, "2026-12-17");
-  assert.strictEqual(m.animals[1].statusText, "No Feeds Logged Yet"); assert.strictEqual(m.animals[1].due, "2026-12-29");
+  assert.strictEqual(m.animals[1].statusText, "No Feeds Logged Yet · First Feed Dec 29", "says when (corkfix)"); assert.strictEqual(m.animals[1].due, "2026-12-29");
   assert.strictEqual(m.animals[2].statusText, "No Feeds Logged Yet"); assert.strictEqual(m.animals[2].due, null);
 
   const t = await boot(); t.w.__trustTaps = true;
