@@ -120,8 +120,11 @@ The log fell 5 days behind once (Dec 24-29). From now on step 10 happens in the 
 | 2026-12-30 | All 3 | Google Play | listing | - | New phone screenshots (v2, real photos) submitted for review ~8:30 AM AZ; not labeled AI. Siphon icon and feature graphic declared AI |
 | 2026-12-30 | Corkbark, Leaflitter | Google Play | closed test | - | Testers Community Starter plan bought for each ($30 total) and submitted; new feature graphics and tester changes in Google review. Siphon's new screenshots, feature graphic and description published |
 | 2026-12-30 | All 3 | Google Play | listing | - | Promo videos on YouTube (Unlisted) and linked in each Play listing, sent for review: Siphon https://www.youtube.com/watch?v=khixb_noZkQ, Corkbark https://www.youtube.com/watch?v=1pnOAKFzufU, Leaflitter https://www.youtube.com/watch?v=rEh05oxkXyc. Not declared AI. Corkbark and Leaflitter feature graphics and closed-test changes (all countries, Testers Community group) approved and published |
+| 2026-12-30 | Siphon | Apple Ads | keywords | - | Exact group: "aquarium app" $1.00 to $0.25; aquarium tracker, fish tank tracker, aquarium log $0.75; added water change reminder and fish compatibility at $0.75. Budget $4.50/day, Discovery $0.50 unchanged. Check in a few days: tracker may show less; the two new ones (popularity 1/5) are not negatives in Discovery |
 
 ## After Duet R11 (Stephen, Dec 27 2026)
 - Split the GitHub test run across 3 machines (a matrix in .github/workflows/test.yml, each running a third of test/run.js),
   about 17 min down to 6-7 min per build. Stephen approved this one exception to "don't edit test.yml". The apk workflow
   still waits for the whole test run to pass (all three parts) before publishing. Do it after R11, not during it.
+
+**Room app decisions (Stephen, 2026-12-30), from docs/launch/review-corkbark.md and review-leaflitter.md:** Corkbark gets Siphon's weekly automatic backup free and Cloud Backup in Pro, plus a genetics calculator in Pro (ball python and leopard gecko first). Leaflitter's free limit goes from 3 to 5 colonies (update the app, store listings, site and paywall copy together). Leaflitter's Claimed, Held and Paid sale states are Pro. All small and medium free fixes from both reviews get built.
