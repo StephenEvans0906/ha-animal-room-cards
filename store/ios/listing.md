@@ -39,7 +39,7 @@ TANKS, TODAY, MONEY
 FOR EVERY TANK
 • One-tap logs: water changes, feeding, filter cleans, trims and doses
 • Learns your usual rhythm from your log and offers a schedule in one tap
-• Phone reminders: a free daily summary, or one per task with Log It and Snooze (Siphon Pro)
+• Phone reminders: a free daily summary, or with Siphon Pro one per task: Log It, In 2 Hours or Tomorrow
 • Water tests with targets, out-of-range warnings and a graph per value
 • Warnings when KH, pH or GH keeps falling, or pH or temperature swings between tests
 • Water insights (Siphon Pro): how fast nitrate builds and how often to change water to stay under your target
@@ -71,7 +71,7 @@ SALES AND SPENDING (OPTIONAL)
 
 FREE, WITH AN OPTIONAL SIPHON PRO
 • Siphon Free covers up to 3 active tanks
-• Siphon Pro: unlimited tanks, past years in Money, task reminders with Log It, logging tasks on the widget and Today, water insights, Graph Overlays, Automatic Doses, Health Log loss rate and chart, Breeding colony growth, more than 1 Stocking Plan, the Tank Journal, Will It Fit? across all your tanks, and no Made With Siphon mark on Share Tank pictures
+• Siphon Pro: unlimited tanks, past years in Money, task reminders, logging tasks on the widget and Today, water insights, Graph Overlays, Automatic Doses, Health Log loss rate and chart, Breeding colony growth, more than 1 Stocking Plan, the Tank Journal, Will It Fit? across all your tanks, and no Made With Siphon mark on Share Tank pictures
 • Monthly ($4.99), Yearly ($39.99, 7-day free trial for new subscribers) or Lifetime ($99.99, one payment)
 • Payment is charged to your Apple Account. Subscriptions renew automatically unless canceled at least 24 hours before the end of the current period; manage or cancel in Settings › your name › Subscriptions. If a subscription ends, nothing is deleted: you keep 3 tanks active and the rest are paused, read-only, until you subscribe again
 

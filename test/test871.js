@@ -103,7 +103,8 @@ async function boot(lists, { build = { number: 5, commit: "abcdef1234", date: "2
   assert.ok((app.match(/if \(local\) local\.notify\(\);/g) || []).length >= 5, "restore / import / undo paths notify");
   assert.ok(/addListener\("resume", \(\) => \{[^\n]*remLater\(\)/.test(app), "a resume reschedules (iPhone: refills the 64)");
 })().then(async () => {
-  // ---- 100 tanks due on the same day: one bundle (at most 20 tasks), every tank still named in the day's text ----
+  // ---- 100 tanks due on the same day: one notification (more than 5 tasks: the day's summary only, test5951), every tank
+  // still named in the day's text ----
   const tanks = [], log = [];
   for (let i = 0; i < 100; i++) { tanks.push(rec(`T${i}`, { id: `t${i}`, name: `T${i}`, group: "Fish", wcDays: 7 })); log.push(rec("wc", { id: `l${i}`, tankId: `t${i}`, type: "wc", date: ago(7), pct: 25, sortKey: 1 })); }
   function ago(n) { const t = new Date(); t.setDate(t.getDate() - n); return ymd(t); }
@@ -111,9 +112,9 @@ async function boot(lists, { build = { number: 5, commit: "abcdef1234", date: "2
   await tick(2900);
   const p = h.plan(), today = ymd(new Date()), d0 = p.days.find((d) => d.date === today);
   assert.ok(d0 && d0.remind, "today reminds");
-  assert.ok(d0.tasks.length === 20, `20 tasks at most, not 100: ${d0.tasks.length}`);
+  assert.ok(d0.tasks.length === 0, `one summary, not 100 tasks: ${d0.tasks.length}`);
   assert.ok(d0.lines.length <= 3 && /^Water Changes? Due: /.test(d0.lines[0]) && /\+\d+/.test(d0.lines[0]), `one line names them, with +N: ${J(d0.lines)}`);
-  assert.ok(p.days.every((d) => d.tasks.length <= 20), "every day");
+  assert.ok(p.days.every((d) => d.tasks.length <= 5), "every day");
   assert.ok(p.days.length <= 14, "two weeks at most");
   console.log("test871 ok");
   process.exit(0);

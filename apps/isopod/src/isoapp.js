@@ -946,13 +946,13 @@
   const remId = (k) => { let h = 2166136261; for (const c of String(k)) { h ^= c.codePointAt(0); h = Math.imul(h, 16777619) >>> 0; } return 200000000 + (h % 1900000000); };
   const remSaved = () => { try { const v = JSON.parse(localStorage.getItem(REM_SAVED) || "[]"); return Array.isArray(v) ? v.filter((x) => Number.isInteger(x)) : []; } catch (e) { return []; } };
   const remSaveIds = (ids) => { try { localStorage.setItem(REM_SAVED, JSON.stringify(ids.slice(0, 200))); } catch (e) { /* the plugin's own list is checked too */ } };
-  // the day's one notification: "🪲 26 Colonies To Tend Today" / "Misting 25 · Protein 4 · Calcium 2" (each job's colonies
-  // counted), the names in the long text; a tap opens Today
+  // the day's one notification: "🪲 26 Colonies To Tend: Misting 25 · Protein 4 · Calcium 2" (each job's colonies counted),
+  // then the colonies by job ("Misting: Zebra, Dairy Cow · Protein: …"); a tap opens Today
   function remDayNote(d, at) {
     const bins = new Set(d.items.map((it) => it.bin)), by = new Map();
     d.items.forEach((it) => { if (!by.has(it.kind)) by.set(it.kind, new Set()); by.get(it.kind).add(it.bin); });
     const n = bins.size;
-    return { id: remId(`day|${d.date}`), title: `🪲 ${n} ${n === 1 ? "Colony" : "Colonies"} To Tend Today`, body: [...by.entries()].map(([k, v]) => `${k} ${v.size}`).join(" · "), largeBody: d.named.join("\n").slice(0, 1000),
+    return { id: remId(`day|${d.date}`), title: `🪲 ${n} ${n === 1 ? "Colony" : "Colonies"} To Tend: ${[...by.entries()].map(([k, v]) => `${k} ${v.size}`).join(" · ")}`, body: d.named.join(" · ").slice(0, 240), largeBody: d.named.join("\n").slice(0, 1000),
       schedule: { at, allowWhileIdle: true }, isExactNotification: false, extra: { wall: `${d.date}T${remAt()}`, day: d.date, rem: "lf", summary: true } };
   }
   function remPlan() {

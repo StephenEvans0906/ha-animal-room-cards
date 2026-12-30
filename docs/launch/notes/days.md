@@ -10,12 +10,12 @@ Commits to fold into the next-update coverage files. Each line: short sha · app
 
 Edited in the repo copies; paste into Google Play Console / App Store Connect with the 1.0.4 release.
 
-- `store/listing.md`: "• Phone reminders you can act on (Siphon Pro): Log It, In 2 Hours or Tomorrow, right from the notification" → "• Phone reminders: a free daily summary, or one per task with Log It and Snooze (Siphon Pro)"
-- `store/ios/listing.md`: "• Phone reminders you can act on (Siphon Pro): Log It, In 2 Hours or Tomorrow, right from the notification" → "• Phone reminders: a free daily summary, or one per task with Log It and Snooze (Siphon Pro)"
-- `site/press/index.html`: "• Phone reminders you can act on (Siphon Pro): Log It, In 2 Hours or Tomorrow, right from the notification" → "• Phone reminders: a free daily summary, or one per task with Log It and Snooze (Siphon Pro)"
-- `store/listing.md`: "past years in Money, phone reminders, logging tasks" → "past years in Money, task reminders with Log It, logging tasks"
-- `site/press/index.html`: "past years in Money, phone reminders, logging tasks" → "past years in Money, task reminders with Log It, logging tasks"
-- `store/ios/listing.md`: "past years in Money, phone reminders, logging tasks" → "past years in Money, task reminders with Log It, logging tasks"
+- `store/listing.md`: "• Phone reminders you can act on (Siphon Pro): Log It, In 2 Hours or Tomorrow, right from the notification" → "• Phone reminders: a free daily summary, or with Siphon Pro one per task: Log It, In 2 Hours or Tomorrow"
+- `store/ios/listing.md`: "• Phone reminders you can act on (Siphon Pro): Log It, In 2 Hours or Tomorrow, right from the notification" → "• Phone reminders: a free daily summary, or with Siphon Pro one per task: Log It, In 2 Hours or Tomorrow"
+- `site/press/index.html`: "• Phone reminders you can act on (Siphon Pro): Log It, In 2 Hours or Tomorrow, right from the notification" → "• Phone reminders: a free daily summary, or with Siphon Pro one per task: Log It, In 2 Hours or Tomorrow"
+- `store/listing.md`: "past years in Money, phone reminders, logging tasks" → "past years in Money, task reminders, logging tasks"
+- `site/press/index.html`: "past years in Money, phone reminders, logging tasks" → "past years in Money, task reminders, logging tasks"
+- `store/ios/listing.md`: "past years in Money, phone reminders, logging tasks" → "past years in Money, task reminders, logging tasks"
 - `store/ios/listing.md`: "Free covers up to 3 active tanks and this year in Money. Pro also adds phone reminders, logging tasks" → "Free covers up to 3 active tanks, this year in Money and a daily summary reminder. Pro also adds a reminder for each task with Log It and Snooze, logging tasks"
 - `store/PLAY_CONSOLE.md` (×2): "water insights, phone reminders, the Tank Journal" → "water insights, a reminder for each task with Log It and Snooze, the Tank Journal"
 - `store/PLAY_CONSOLE.md`: "`Siphon Pro for life: unlimited tanks, Cloud Backup, reminders and more. One payment.`" → "`Siphon Pro for life: unlimited tanks, Cloud Backup, task reminders and more. One payment.`"

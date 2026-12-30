@@ -1,7 +1,7 @@
 // One daily summary in Corkbark and Leaflitter (test5952; 1.0.4; sims l-weekly25, l-seller, l-collector, c-breeder: one
 // notification per colony / animal was 9-137 a night, and keepers turned reminders off; c-mixed15: Corkbark planned only 7
 // days, so a keeper who opens it once a week had nothing for next week). By default each day with something due gets ONE
-// notification at the chosen time ("🪲 4 Colonies To Tend Today" / "Misting 4 · …"; "6 Animals Due Today"), planned 14 days
+// notification at the chosen time ("🪲 4 Colonies To Tend: Misting 4 · …"; "6 Animals Due Today"), planned 14 days
 // ahead and planned again after each log, so the next due day stays scheduled. One Per Colony / One Per Animal (off by
 // default) brings back the per-colony / per-animal ones with their buttons (test4530, test4510).
 const assert = require("assert");
@@ -53,7 +53,7 @@ const ymd = (t) => `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0
   const lm = byDay(lf());
   assert.ok(lf().length >= 1 && [...lm.values()].every((k) => k === 1), `Leaflitter: one a day: ${JSON.stringify([...lm])}`);
   const first = lf().sort((x, y) => (x.extra.wall < y.extra.wall ? -1 : 1))[0];
-  assert.ok(/^🪲 \d+ Colon(y|ies) To Tend Today$/.test(first.title) && /^(Misting|Protein|Calcium|Top-Up) \d+( · (Misting|Protein|Calcium|Top-Up) \d+)*$/.test(first.body), `${first.title} / ${first.body}`);
+  assert.ok(/^🪲 \d+ Colon(y|ies) To Tend: (Misting|Protein|Calcium|Top-Up) \d+( · (Misting|Protein|Calcium|Top-Up) \d+)*$/.test(first.title) && /^(Misting|Protein|Calcium|Top-Up): \S/.test(first.body), `${first.title} / ${first.body}`);
   assert.ok(!first.actionTypeId && !first.extra.bin && !first.group, "no buttons, no colony: a tap opens Today");
   const dayN = (d) => Math.round((new Date(`${d}T00:00:00`) - new Date("2026-12-24T00:00:00")) / 864e5);
   // every day of the next 14 with something due has its notification (to each colony's next due day), none past them

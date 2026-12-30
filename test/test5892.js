@@ -20,7 +20,8 @@ const read = (p) => fs.readFileSync(path.join(__dirname, "..", p), "utf8");
   a.w.localStorage.setItem("isopod/remind", "on");
   const send = (data) => a.w.IsoApp.local.hass.connection.sendMessagePromise({ type: "call_service", domain: "script", service: "isopod_log", service_data: data });
   const lf = () => [...a.pending.values()].filter((n) => n.extra && n.extra.rem === "lf");
-  const of = (bin) => lf().filter((n) => n.extra.bin === bin).map((n) => n.extra.day).sort();
+  // (the days that remind about the colony: since 1.0.4 one summary a day names it, test5952; One Per Colony: its own)
+  const of = (bin) => lf().filter((n) => n.extra.bin === bin || (n.extra.summary && (n.largeBody || "").includes(bin))).map((n) => n.extra.day).sort();
   // a log: planned at once (well under the old 800 ms wait)
   await send({ species: "Rubber Ducky", event: "Note", note: "x" }); await iso.tick(120);
   const before = of("Rubber Ducky");
