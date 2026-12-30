@@ -648,9 +648,9 @@
   function animalsScreen() {
     const m = model;
     if (!m.animals.length && W.APPKIT) return appbar(CFG.appName, "", false, logo) + `<main>${W.APPKIT.empty({ cls: "empty first", logo: true, pic: `<img src="img/corkbark.png" alt="">`, title: `Welcome To ${esc(CFG.appName)}`, text: "Snakes, lizards, frogs and more: feedings, sheds, weights, humidity and the freezer in one place.",
-      acts: `<button type="button" class="k-btn pri btn acc wide" data-act="addanimal">${W.APPKIT.icon("plus", 20)}Add Your First Animal</button><button type="button" class="k-btn sec btn wide" data-act="samples">🧪 Try With Sample Animals</button><button type="button" class="k-btn text link" data-act="more:backup">Restore From A Backup</button>`,
+      acts: `<button type="button" class="k-btn pri btn acc wide" data-act="addanimal">${W.APPKIT.icon("plus", 20)}Add Your First Animal</button><button type="button" class="k-btn sec btn wide" data-act="samples">🧪 Try With Sample Animals</button><button type="button" class="k-btn sec btn wide" data-act="addfile">📥 Import A Spreadsheet</button><button type="button" class="k-btn text link" data-act="more:backup">Restore From A Backup</button>`,
       after: `<ul class="firsthow"><li><b>1.</b> Add an animal: a name and species are all it needs.</li><li><b>2.</b> Log feeds, sheds, weights and misting on its page.</li><li><b>3.</b> Today shows what's due. Nothing leaves this phone.</li></ul>` })}</main>`;
-    if (!m.animals.length) return appbar(CFG.appName, "", false, logo) + `<main><div class="empty first"><img class="hero-logo" src="img/corkbark.png" alt=""><h2>Welcome To ${esc(CFG.appName)}</h2><p>Snakes, lizards, frogs and more: feedings, sheds, weights, humidity and the freezer in one place.</p><div class="firstacts"><button type="button" class="k-btn pri btn acc wide" data-act="addanimal">➕ Add Your First Animal</button><button type="button" class="k-btn sec btn wide" data-act="samples">🧪 Try With Sample Animals</button></div><div><button type="button" class="link" data-act="more:backup">Restore From A Backup</button></div><ul class="firsthow"><li><b>1.</b> Add an animal: a name and species are all it needs.</li><li><b>2.</b> Log feeds, sheds, weights and misting on its page.</li><li><b>3.</b> Today shows what's due. Nothing leaves this phone.</li></ul></div></main>`;
+    if (!m.animals.length) return appbar(CFG.appName, "", false, logo) + `<main><div class="empty first"><img class="hero-logo" src="img/corkbark.png" alt=""><h2>Welcome To ${esc(CFG.appName)}</h2><p>Snakes, lizards, frogs and more: feedings, sheds, weights, humidity and the freezer in one place.</p><div class="firstacts"><button type="button" class="k-btn pri btn acc wide" data-act="addanimal">➕ Add Your First Animal</button><button type="button" class="k-btn sec btn wide" data-act="samples">🧪 Try With Sample Animals</button><button type="button" class="k-btn sec btn wide" data-act="addfile">📥 Import A Spreadsheet</button></div><div><button type="button" class="link" data-act="more:backup">Restore From A Backup</button></div><ul class="firsthow"><li><b>1.</b> Add an animal: a name and species are all it needs.</li><li><b>2.</b> Log feeds, sheds, weights and misting on its page.</li><li><b>3.</b> Today shows what's due. Nothing leaves this phone.</li></ul></div></main>`;
     // (with the shared app kit: Search, Add and ⋮ More Options, the same three as Siphon's and Leaflitter's main tab)
     const acts = `<button type="button" class="tbtn icon" data-act="search" aria-label="Search">🔍</button><button type="button" class="tbtn" data-act="addanimal">➕ Animal</button>${W.APPKIT ? `<button type="button" class="tbtn icon" data-act="mainmenu" aria-label="More Options" aria-haspopup="dialog">⋯</button>` : ""}`;
     const arch = m.archived.length ? `<div class="foot"><button type="button" data-act="more:archived">Archived (${m.archived.length}) ›</button></div>` : "";
@@ -951,7 +951,10 @@
   }
   function archivedScreen() {
     const rows = model.archived.map((a) => `<div class="trow"><button type="button" class="tt" data-act="animal" data-id="${esc(a.id)}"><div class="tn">${esc(a.name)}</div><div class="tx">${esc([a.species, [whyLabel(a.archivedWhy), M.realDate(a.archivedOn) ? M.pretty(a.archivedOn, model.today) : ""].filter(Boolean).join(" ")].filter(Boolean).join(" · "))}</div></button><div class="tdo"><button type="button" class="qb" data-act="unarchive" data-id="${esc(a.id)}">Bring Back</button></div></div>`).join("");
-    return appbar("Archived Animals", "", true) + `<main>${rows || `<div class="empty"><div class="ei">🗃️</div><h2>Nothing Archived</h2><p>An animal you archive (sold, rehomed or passed away) keeps its history here.</p></div>`}</main>`;
+    // the animals an import parked at the free limit (archivedWhy "limit") come back in one tap (c-migrate tapped 35 times)
+    const parked = model.archived.filter((a) => a.archivedWhy === "limit").length;
+    const all = parked ? `<div class="card"><p class="small">${esc(IM() ? IM().plural(parked, "animal") : parked)} your import put here at the free limit.</p><button type="button" class="k-btn pri btn wide acc" data-act="bringall">♻️ Bring Back All ${parked}</button></div>` : "";
+    return appbar("Archived Animals", "", true) + `<main>${all}${rows || `<div class="empty"><div class="ei">🗃️</div><h2>Nothing Archived</h2><p>An animal you archive (sold, rehomed or passed away) keeps its history here.</p></div>`}</main>`;
   }
   function settingsScreen() {
     const fd = Number.isInteger(+db.settings.feedDay) ? +db.settings.feedDay : -1, rd = +db.settings.retryDays || 4;
@@ -1378,7 +1381,7 @@
   const LB = () => W.CorkbarkLabel, IM = () => W.CorkbarkImport, SX = () => W.SiphonImport;
   const forSaleOf = (a) => (a && !a.archived && a.forSale && typeof a.forSale === "object" ? a.forSale : null);
   const ARCH_WHY = [["sold", "Sold"], ["rehomed", "Rehomed"], ["died", "Passed Away"], ["escaped", "Escaped"]];
-  const whyLabel = (k) => (ARCH_WHY.find((x) => x[0] === k) || [])[1] || "";
+  const whyLabel = (k) => (k === "limit" ? "Over The Free Limit" : (ARCH_WHY.find((x) => x[0] === k) || [])[1] || "");
   const fileSlug = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "animal";
   const sexWord = (a) => (/^m/i.test(a.sex || "") ? "Male" : /^f/i.test(a.sex || "") ? "Female" : "");
   // what the dashboard card's boxes keep (D9 #28): Day / Night Temps, Humidity, Enclosure Type / Size, Lineage, Paid,
@@ -1529,6 +1532,8 @@
   }
   // the import sheet's state: the file, the sheet picked, the date order, a sensor file's animal; analyzed and planned once
   function openImport(st) {
+    // (new animals take the care guide's link, targets and feeding when saved: it loads while the preview is read)
+    loadGuide().catch(() => {});
     const an = IM().analyze(st.sheets[st.si], SX());
     const order = st.order || (an.ok ? an.order : "mdy");
     let animal = null;
@@ -1542,13 +1547,21 @@
     if (many) h += `<div class="small muted">Sheet</div><div class="fchips" role="group" aria-label="Sheet">${s.sheets.map((x, i) => `<button type="button" data-act="imsheet" data-v="${i}" aria-pressed="${i === s.si}">${esc(x.name || `Sheet ${i + 1}`)}</button>`).join("")}</div>`;
     if (!an.ok) return h + `<p class="warn">⚠️ ${esc(an.error)}</p><p class="small muted">Corkbark reads a list of animals (Name, Species, Morph, Sex, Hatched), a log (Name, Date, and Food, Weight, Shed or What Happened), or a sensor's readings (Date, Temperature, Humidity).</p><div class="acts"><button type="button" class="k-btn sec btn" data-act="close">Close</button></div>`;
     h += `<p><b>${an.kind === "animals" ? "🦎 A List Of Animals" : an.kind === "sensor" ? "🌡️ Temperature And Humidity Readings" : "📓 Feeds, Sheds And Weights"}</b></p>`;
+    // (what isn't imported leads the sheet, before anything else: c-migrate missed it at the bottom at 200% text)
+    if (an.unused.length) h += `<p class="warn" id="imunused" role="note"><b>⚠️ Not Used: ${esc(an.unused.join(", "))}</b></p>`;
     if (an.kind === "sensor") h += `<label>Readings For<select id="im_animal">${model.active.length ? model.active.map((a) => `<option value="${esc(a.id)}" ${a.id === s.animalId ? "selected" : ""}>${esc(a.name)}</option>`).join("") : `<option value="">Add An Animal First</option>`}</select></label>`;
     if (an.askOrder) h += `<div class="small muted">Dates Like 3/4/2026 Mean</div><div class="fchips" role="group" aria-label="Dates">${[["mdy", "Month / Day (Mar 4)"], ["dmy", "Day / Month (3 Apr)"]].map(([k, t]) => `<button type="button" data-act="imorder" data-v="${k}" aria-pressed="${s.order === k}">${t}</button>`).join("")}</div>`;
     const lines = [];
     if (pl.error) lines.push(`<p class="warn">⚠️ ${esc(pl.error)}</p>`);
     const newA = pl.animals.length, room = Gate.isPro() ? Infinity : Math.max(0, Gate.limit - model.active.filter((a) => !a.sample).length);
     if (newA) lines.push(`<p>🦎 ${esc(IM().plural(newA, "New Animal"))}: ${esc(pl.animals.slice(0, 6).map((a) => a.name).join(", "))}${newA > 6 ? ` And ${newA - 6} More` : ""}</p>`);
-    if (newA > room) lines.push(`<p class="small warn">${esc(CFG.appName)} Free keeps ${Gate.limit} active animals: ${newA - room} of these ${newA - room === 1 ? "goes" : "go"} to Archived Animals with ${newA - room === 1 ? "its" : "their"} history. ${esc(CFG.proName)} brings them back.</p>`);
+    // over the free limit: the keeper picks which stay active (the first ones to start with); the rest go to Archived Animals
+    // with their history, and Bring Back All returns them after Pro (Stephen, Dec 30 2026)
+    const liveNew = pl.animals.filter((a) => !a.archived);
+    if (liveNew.length > room) {
+      const keep = imKeep(s), k = liveNew.filter((a) => keep.has(a.name)).length;
+      lines.push(`<p class="small warn">${esc(CFG.appName)} Free keeps ${Gate.limit} active animals: pick the ${room} to keep active. The rest go to Archived Animals with their history, and ${esc(CFG.proName)} brings them all back.</p><p class="small" id="impickn" aria-live="polite"><b>${k} Of ${room} Free</b></p><div class="list impick">${liveNew.map((a) => `<label class="chk"><input type="checkbox" data-impick="${esc(a.name)}" ${keep.has(a.name) ? "checked" : ""} ${!keep.has(a.name) && k >= room ? "disabled" : ""}>${esc(a.name)}${a.changes.species ? ` <span class="muted small">${esc(a.changes.species)}</span>` : ""}</label>`).join("")}</div>`);
+    }
     if (pl.entries.length) lines.push(`<p>📓 ${esc(IM().countsLine(pl.counts))}</p>${pl.since ? `<p class="small muted">${pl.since === pl.until ? esc(IM().md(pl.since)) : `${esc(IM().md(pl.since))} To ${esc(IM().md(pl.until))}`}</p>` : ""}`);
     if (an.kind === "sensor" && pl.readingsRead) lines.push(`<p class="small muted">${esc(IM().plural(pl.readingsRead, "Reading"))} In The File${pl.thinned ? ": Each Day's Warmest And Coolest Are Kept" : ""}</p>`);
     if (pl.dupes) lines.push(`<p class="small">↩️ ${esc(IM().plural(pl.dupes, "Row"))} Already On This Phone (Skipped)</p>`);
@@ -1556,27 +1569,49 @@
     const cutL = pl.bad.filter((b) => /Cut To Fit$/.test(b)), skipL = pl.bad.filter((b) => !/Cut To Fit$/.test(b));
     if (skipL.length || pl.badMore) lines.push(`<p class="small warn">⚠️ ${esc(IM().plural(skipL.length + (pl.badMore || 0), "Row"))} Skipped</p><ul class="small muted imbad">${skipL.slice(0, 10).map((b) => `<li>${esc(b)}</li>`).join("")}${skipL.length + (pl.badMore || 0) > 10 ? `<li>…And ${skipL.length + (pl.badMore || 0) - 10} More</li>` : ""}</ul>`);
     if (cutL.length) lines.push(`<p class="small warn">✂️ ${esc(IM().plural(cutL.length, "Value"))} Cut To Fit</p><ul class="small muted imbad">${cutL.slice(0, 10).map((b) => `<li>${esc(b)}</li>`).join("")}${cutL.length > 10 ? `<li>…And ${cutL.length - 10} More</li>` : ""}</ul>`);
-    lines.push(`<p class="small muted">Columns Read: ${esc(an.used.join(", "))}${an.unused.length ? ` · Not Used: ${esc(an.unused.slice(0, 8).join(", "))}` : ""}</p>`);
+    lines.push(`<p class="small muted">Columns Read: ${esc(an.used.join(", "))}</p>`);
+    if (an.kind === "animals" && pl.animals.some((a) => a.noInterval)) lines.push(`<p class="small muted">Animals with no feeding interval in the file get the care guide's for their species, when the guide knows it.</p>`);
     const total = newA + pl.entries.length;
     return h + `<div class="card">${lines.join("")}</div><div class="hint">Adds to what's on this phone; nothing is replaced. Undo takes it all back out.</div>` + acts(total ? `📥 Import ${total}` : "Nothing New");
+  }
+  // the new animals kept active when an import goes past the free limit: the keeper's picks, else the first that fit
+  function imKeep(s) {
+    if (s.keep) return s.keep;
+    const room = Gate.isPro() ? Infinity : Math.max(0, Gate.limit - model.active.filter((a) => !a.sample).length), out = new Set();
+    for (const a of (s.pl ? s.pl.animals : [])) { if (out.size >= room) break; if (!a.archived) out.add(a.name); }
+    return out;
   }
   function saveImport(s) {
     const pl = s.pl; if (!pl || pl.error) return sheetErr(pl ? pl.error : "Nothing To Import", "");
     const total = pl.animals.length + pl.entries.length;
     if (!total) { closeSheet(); toast(pl.dupes ? "Nothing New: Everything In The File Is Already Here" : "Nothing To Import"); return false; }
+
     return run(() => {
-      const room = Gate.isPro() ? Infinity : Math.max(0, Gate.limit - model.active.filter((a) => !a.sample).length);
-      const names = {}; let archived = 0;
-      for (const [i, a] of pl.animals.entries()) {
+      const room = Gate.isPro() ? Infinity : Math.max(0, Gate.limit - model.active.filter((a) => !a.sample).length), left = [];
+      const names = {}, g = G(), keep = imKeep(s), pick = pl.animals.filter((x) => !x.archived).length > room; let archived = 0, live = 0;
+      for (const a of pl.animals) {
         const ch = { ...a.changes, source: a.changes.source || "Imported" };
         if (!ch.acquired) ch.acquired = today();
         if (ch.species) ch.group = M.guessGroup(ch.species);
-        if (i >= room) { ch.archived = true; ch.archivedOn = today(); archived++; }
+        // the care guide, when it is sure of the species: its link, type, targets and prey size, and its feeding when the file
+        // gave none (as Add An Animal fills them in; c-migrate's ball python and boa both said Every 7 Days)
+        const m = g && ch.species ? g.match(ch.species) : null, f = m && m.exact ? g.fill(m.entry, "adult") : null;
+        if (f) {
+          ch.guide = f.guide; if (f.group) ch.group = M.groupOf({ group: f.group });
+          if (f.tgt && Object.keys(f.tgt).length) ch.tgt = f.tgt;
+          if (f.preyPct && ch.group === "snake") ch.preyPct = f.preyPct;
+          if (a.noInterval && f.feedDays) { ch.feedDays = f.feedDays; ch.feedMode = "schedule"; }
+        }
+        if (a.freezerName) { const fz = model.freezer.find((x) => String(x.name).toLowerCase() === a.freezerName.toLowerCase()); if (fz) ch.freezerItem = fz.id; else left.push(`${a.name}: Freezer Feeder ${a.freezerName} Isn't A Freezer Size Here, Not Used`); }
+        // (Archived in the file stays archived; past the free limit the ones not picked are parked, archivedWhy "limit")
+        if (a.archived) { ch.archived = true; ch.archivedOn = today(); }
+        else if (pick ? !keep.has(a.name) : live >= room) { ch.archived = true; ch.archivedWhy = "limit"; ch.archivedOn = today(); archived++; }
+        else live++;
         const plan = L.update(db.forLogic(), { animal: a.name, add: true, changes: ch }, stamp(), zone(now()));
         if (!plan.result.ok) return { error: plan.result.error };
         db.apply(plan); names[a.name.toLowerCase()] = a.name;
       }
-      const lists = db.forLogic(), left = [];
+      const lists = db.forLogic();
       for (const e of pl.entries) {
         const x = { type: e.type, animal: e.animal, date: e.date, source: "import", extra: { importKey: e.importKey } };
         if (e.prey) x.prey = e.prey;
@@ -1719,7 +1754,11 @@
     K.fsect(feeding, { key: "feeding", title: "Feeding", open: ui.fsec.feeding !== false, onToggle: keep });
     if (more) { K.fsect([more], { key: "more", onToggle: keep }); if (ui.fsec.more) more.open = true; }
   }
+  // (importfix: every way into the Pro sheet asks the store for its prices, so it never sits on "Loading prices…": opened
+  // from Archived › Bring Back it did, c-migrate. Once per 20 s, so the sheet redrawn when they arrive doesn't ask again)
+  let proAskedAt = 0;
   function openSheet(kind, data = {}) {
+    if (kind === "pro" && billing && !Object.keys(billing.state.prices || {}).length && Date.now() - proAskedAt > 20000) { proAskedAt = Date.now(); Promise.resolve().then(() => billing.loadPrices()).catch(() => {}); }
     const ae = D.activeElement; if (!ui.sheet && ae && ae !== D.body && !$("sheethost").contains(ae)) opener = { el: ae, act: ae.dataset && ae.dataset.act, id: ae.dataset && ae.dataset.id };
     $("app").inert = true;
     ui.sheet = { kind, ...data };
@@ -1865,6 +1904,8 @@
     const proPitch = () => `<p>Free keeps up to <b>${Gate.limit} active animals</b> with feeding, care, breeding and the weekly Automatic Backup. ${esc(CFG.proName)} removes the limit and adds:</p><ul class="proadds"><li>🧬 <b>Genetics Calculator</b>: every possible baby of a ball python or leopard gecko pairing, with its odds and hets</li>${CB ? `<li>☁️ <b>Cloud Backup</b>: every night and after changes, to Google Drive or a folder you choose. Restoring is free.</li>` : ""}<li>♾️ <b>No Animal Limit</b></li></ul>`;
     // why the Pro sheet opened (D5): at the free limit, the count and what to do about it
     const proWhy = (s) => { const n = model.active.filter((a) => !a.sample).length; if (!Gate.isPro() && s.why === "samples") { const k = model.active.filter((a) => a.sample).length; return `<p class="warn" id="prowhy">Samples Not Kept: keeping the ${k} samples would make ${n + k} active animals, and ${esc(CFG.appName)} Free keeps ${Gate.limit}. Remove the samples, or get ${esc(CFG.proName)} for no limit.</p>`; } if (!Gate.isPro() && (s.why === "genetics" || s.why === "cloud")) return `<p class="warn" id="prowhy">${s.why === "genetics" ? "The Genetics Calculator" : "Cloud Backup"} comes with ${esc(CFG.proName)}.</p>`; return s.why && !Gate.isPro() && n >= Gate.limit ? `<p class="warn" id="prowhy">You have ${n} active animals, and ${esc(CFG.appName)} Free keeps ${Gate.limit}. Archive one to ${s.why === "back" ? "bring this one back" : s.why === "hatch" ? "make room for hatchlings" : "add another"}, or get ${esc(CFG.proName)} for no limit.</p>` : ""; };
+    // (once Pro: the animals an import parked at the free limit come back in one tap, on every version of the sheet)
+    const proBack = () => { const n = Gate.isPro() ? model.archived.filter((a) => a.archivedWhy === "limit").length : 0; return n ? `<button type="button" class="k-btn pri btn wide acc" data-act="bringall">♻️ Bring Back All ${n}</button><p class="muted small">${esc(IM() ? IM().plural(n, "animal") : n)} your import put in Archived at the free limit.</p>` : ""; };
     if (s.kind === "pro" && billing) {
       const st = billing.state, pr = st.prices || {}, save = billing.savings(), ios = build.store === "ios", store = ios ? "the App Store" : "Google Play";
       const plan = (k, t, sub) => pr[k] ? `<button type="button" class="k-btn sec btn wide ${k === "yearly" ? "acc" : ""}" data-act="probuy" data-v="${k}" ${st.busy ? "disabled" : ""}>${t}: ${esc(pr[k].price)}${sub ? ` ${sub}` : ""}${k === "yearly" && pr[k].trial ? " · 7 Days Free" : ""}${k === "yearly" && save ? ` · Save ${save}%` : ""}</button>` : "";
@@ -1872,16 +1913,16 @@
       // the store's subscription page (as Siphon's More → Siphon Pro; s-fishroom found only a thank-you line there)
       const sub = !st.owned ? st.sub : null, day = (iso) => { const d = iso ? new Date(/^\d+$/.test(String(iso)) ? +iso : iso) : null; return d && !isNaN(d) ? d.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" }) : ""; };
       const planLine = st.owned ? "Your Plan: Lifetime. Yours to keep, no renewal." : sub ? `Your Plan: ${sub.plan === "yearly" ? "Yearly" : sub.plan === "monthly" ? "Monthly" : "Subscription"}${sub.grace ? `. ${ios ? "The App Store" : "Google Play"} couldn't take the last payment: update it to keep ${CFG.proName}.` : sub.willCancel ? (day(sub.renews) ? `. Ends on ${day(sub.renews)}: it won't renew.` : ". It won't renew.") : day(sub.renews) ? `. Renews on ${day(sub.renews)}.` : `. Renews automatically until you cancel in ${store}.`}` : "";
-      const plans = Gate.isPro() ? `<p class="ok"><b>⭐ ${esc(CFG.proName)} Is Unlocked. Thank You!</b></p>${planLine ? `<p class="muted small" id="proplan">${esc(planLine)}</p>` : ""}${sub && pr.lifetime ? `<button type="button" class="k-btn pri btn wide acc" data-act="probuy" data-v="lifetime" ${st.busy ? "disabled" : ""}>Upgrade To Lifetime: ${esc(pr.lifetime.price)}</button><p class="muted small">Buying Lifetime doesn't stop your subscription: cancel it with Manage Subscription afterwards.</p>` : ""}${st.sub ? `<button type="button" class="k-btn sec btn wide" data-act="promanage">Manage Subscription</button>` : ""}`
+      const plans = Gate.isPro() ? `<p class="ok"><b>⭐ ${esc(CFG.proName)} Is Unlocked. Thank You!</b></p>${proBack()}${planLine ? `<p class="muted small" id="proplan">${esc(planLine)}</p>` : ""}${sub && pr.lifetime ? `<button type="button" class="k-btn pri btn wide acc" data-act="probuy" data-v="lifetime" ${st.busy ? "disabled" : ""}>Upgrade To Lifetime: ${esc(pr.lifetime.price)}</button><p class="muted small">Buying Lifetime doesn't stop your subscription: cancel it with Manage Subscription afterwards.</p>` : ""}${st.sub ? `<button type="button" class="k-btn sec btn wide" data-act="promanage">Manage Subscription</button>` : ""}`
         : billing.pending ? `<p class="warn">⏳ Purchase pending: it unlocks as soon as ${store} confirms the payment.</p>`
         : Object.keys(pr).length ? plan("yearly", "Yearly", "/ Year") + plan("monthly", "Monthly", "/ Month") + plan("lifetime", "Lifetime", "Once") + `<p class="muted small">Subscriptions renew until cancelled in ${store}. Cancel at least 24 hours before the end of a period to avoid the next charge.</p>`
         : `<p class="muted">${esc(st.priceErr || `Loading prices from ${store}…`)}</p>`;
       return sh(CFG.proName) + `${proPitch()}<p class="muted small">Archived animals don't count toward the limit.</p>${proWhy(s)}${plans}<div class="acts"><button type="button" class="k-btn sec btn" data-act="close">${Gate.isPro() ? "Close" : "Not Now"}</button><button type="button" class="k-btn sec btn" data-act="prorestore">Restore Purchase</button></div>`;
     }
-    if (s.kind === "pro" && betaBuild()) return sh(CFG.proName) + `${proPitch()}<p class="ok"><b>⭐ ${esc(CFG.proName)} Is Unlocked For Every Tester. Thank You For Testing!</b></p><div class="acts"><button type="button" class="k-btn sec btn" data-act="close">Close</button></div>`;
+    if (s.kind === "pro" && betaBuild()) return sh(CFG.proName) + `${proPitch()}<p class="ok"><b>⭐ ${esc(CFG.proName)} Is Unlocked For Every Tester. Thank You For Testing!</b></p>${proBack()}<div class="acts"><button type="button" class="k-btn sec btn" data-act="close">Close</button></div>`;
     /*@test*/
     if (s.kind === "pro") {
-      return sh(CFG.proName) + `${proPitch()}${proWhy(s)}<p class="muted small">Prices and purchase come with the store release. Archived animals don't count toward the limit.</p>${Gate.isPro() ? `<p class="ok"><b>✅ Unlocked On This Phone</b></p>` : ""}<div class="acts"><button type="button" class="k-btn sec btn" data-act="close">Not Now</button>${build ? `<button type="button" class="k-btn pri btn acc" data-act="protest">${Gate.isPro() ? "Turn Off (Test Build)" : "Unlock (Test Build)"}</button>` : ""}</div>`;
+      return sh(CFG.proName) + `${proPitch()}${proWhy(s)}<p class="muted small">Prices and purchase come with the store release. Archived animals don't count toward the limit.</p>${Gate.isPro() ? `<p class="ok"><b>✅ Unlocked On This Phone</b></p>${proBack()}` : ""}<div class="acts"><button type="button" class="k-btn sec btn" data-act="close">Not Now</button>${build ? `<button type="button" class="k-btn pri btn acc" data-act="protest">${Gate.isPro() ? "Turn Off (Test Build)" : "Unlock (Test Build)"}</button>` : ""}</div>`;
     }
     /*@end-test*/
     if (s.kind === "pro") return sh(CFG.proName) + `<p class="muted">${esc(CFG.proName)} Isn't Available In This Version.</p><div class="acts"><button type="button" class="k-btn sec btn" data-act="close">Close</button></div>`;
@@ -2052,6 +2093,16 @@
       if (val("a_species") || !ui.sheet.id) upd();
     }
     const ma = $("m_animal"), mw = $("m_archwrap"); if (ma && mw) ma.addEventListener("change", () => { mw.innerHTML = archBox(ma.value); });
+    // the free limit's picks: which new animals stay active (never more than there's room for)
+    $("sheethost").querySelectorAll("[data-impick]").forEach((el) => el.addEventListener("change", () => {
+      const t = ui.sheet; if (!t || t.kind !== "import") return;
+      const keep = new Set(imKeep(t)), room = Gate.isPro() ? Infinity : Math.max(0, Gate.limit - model.active.filter((a) => !a.sample).length);
+      if (el.checked) { if (keep.size >= room) { el.checked = false; toast(`⚠️ ${room} Of ${room} Free Picked: Untick One First`); return; } keep.add(el.dataset.impick); } else keep.delete(el.dataset.impick);
+      const y = $("sheethost").querySelector(".sheet") ? $("sheethost").querySelector(".sheet").scrollTop : 0;
+      openImport({ name: t.name, sheets: t.sheets, si: t.si, order: t.order, animalId: t.animalId, keep });
+      const sh2 = $("sheethost").querySelector(".sheet"); if (sh2) sh2.scrollTop = y;
+      toast(`✅ ${keep.size} Of ${room} Free Picked`);
+    }));
     const ia = $("im_animal"); if (ia) ia.addEventListener("change", () => { const t = ui.sheet; if (t && t.kind === "import") openImport({ name: t.name, sheets: t.sheets, si: t.si, order: t.order, animalId: ia.value }); });
     const an = $("f_animal"); if (an) an.addEventListener("change", () => openSheet("log", { id: an.value, type: pressed("pickk") || "feed", date: val("f_date") }));
   }
@@ -2879,6 +2930,17 @@
     const a = animalById(id); if (!a) return;
     run(() => { const plan = L.update(db.forLogic(), { animal: a.name, changes }, stamp(), zone(now())); if (!plan.result.ok) return { error: plan.result.error }; if (plan.updates[0]) plan.updates[0].item = a.uid; db.apply(plan); return { msg }; });
   }
+  // Bring Back All: the animals an import parked in Archived at the free limit, in one save (Undo puts them back)
+  function bringBackAll() {
+    const list = model.archived.filter((a) => a.archivedWhy === "limit");
+    if (!list.length) { toast("Nothing To Bring Back"); return; }
+    const room = Gate.isPro() ? Infinity : Math.max(0, Gate.limit - model.active.filter((a) => !a.sample).length);
+    if (list.length > room) { openSheet("pro", { why: "back" }); return; }
+    run(() => {
+      for (const a of list) { const plan = L.update(db.forLogic(), { animal: a.name, changes: { archived: false, archivedWhy: null, archivedOn: null } }, stamp(), zone(now())); if (!plan.result.ok) return { error: plan.result.error }; if (plan.updates[0]) plan.updates[0].item = a.uid; db.apply(plan); }
+      return { msg: `Brought Back ${IM() ? IM().plural(list.length, "Animal") : list.length}` };
+    }).then((ok) => { if (ok && ui.sheet && ui.sheet.kind === "pro") openSheet("pro", { why: ui.sheet.why }); });
+  }
   function deleteAnimal(id) {
     const a = animalById(id); if (!a) return;
     run(() => {
@@ -3021,6 +3083,7 @@
     });
   }
   // ---------- spreadsheets (CSV) ----------
+  // (the Animals CSV's headings are the ones Import A Spreadsheet reads, so an export imports back as it was: test5986)
   // a cell that starts like a formula (= + - @) gets a leading ' so a spreadsheet shows it as text, never runs it
   const cell = (v) => { let t = v == null ? "" : String(v); if (/^[=+\-@\t\r]/.test(t) && !/^-?\d+(\.\d+)?$/.test(t)) t = "'" + t; return /[",\n\r]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; };
   const toCsv = (rows) => "\uFEFF" + rows.map((r) => r.map(cell).join(",")).join("\r\n") + "\r\n";
@@ -3028,7 +3091,7 @@
     // (sample animals and their entries stay out of spreadsheets, as out of the backup file)
     let m = model;
     if (hasSamples()) { const keep = notSample(); m = M.build(Object.fromEntries(Object.entries(db.lists).map(([l, arr]) => [l, arr.filter((it) => keep(l, it))])), { today: today(), settings: db.settings }); }
-    if (kind === "animals") return toCsv([["Name", "Species", "Morph", "Sex", "Hets", "Acquired", "Feeds Every (Days)", "Prey", "Freezer Feeder", "Enclosure", "Breeder / Source", "Last Fed", "Last Shed", "Weight (g)", "Weight (oz)", "Archived", "Notes", "Day Temps", "Night Temps", "Humidity", "Lineage", "Enclosure Type", "Enclosure Size"]].concat(m.animals.map((a) => [a.name, a.species, a.morph, a.sex, a.hets, a.acquired, a.feedMode === "schedule" ? a.feedDays || 7 : "", a.prey, fzName(a.freezerItem), a.enclosure, a.source, a.lastFeed ? a.lastFeed.d.date : "", a.lastShed ? a.lastShed.d.date : "", a.lastW ? a.lastW.g : "", a.lastW ? M.g2oz(a.lastW.g) : "", a.archived ? "Yes" : "", a.notes].concat(["tempDay", "tempNight", "humidity", "lineage", "encType", "encSize"].map((k) => M.txt(a[k]))))));
+    if (kind === "animals") return toCsv([["Name", "Species", "Morph", "Sex", "Hets", "Acquired", "Feeds Every (Days)", "Prey", "Freezer Feeder", "Enclosure", "Breeder / Source", "Last Fed", "Last Shed", "Weight (g)", "Weight (oz)", "Archived", "Notes", "Day Temps", "Night Temps", "Humidity", "Lineage", "Enclosure Type", "Enclosure Size", "Feeding Mode", "Last Weighed"]].concat(m.animals.map((a) => [a.name, a.species, a.morph, a.sex, a.hets, a.acquired, a.feedMode === "schedule" ? a.feedDays || 7 : "", a.prey, fzName(a.freezerItem), a.enclosure, a.source, a.lastFeed ? a.lastFeed.d.date : "", a.lastShed ? a.lastShed.d.date : "", a.lastW ? a.lastW.g : "", a.lastW ? M.g2oz(a.lastW.g) : "", a.archived ? "Yes" : "", a.notes].concat(["tempDay", "tempNight", "humidity", "lineage", "encType", "encSize"].map((k) => M.txt(a[k])), [a.feedMode === "none" ? "Not Tracked" : a.feedMode === "log" ? "Log Only" : "Schedule", a.lastW ? a.lastW.date : ""]))));
     if (kind === "log") return toCsv([["Date", "Animal", "What", "Details", "Weight (g)", "Prey", "Prey Weight (g)", "Shed", "Freezer Item", "Quantity", "Note"]].concat(m.logs.slice().reverse().map((l) => [l.d.date, nameOf(l.d.animalId), kindLabel(l), entryText(l), l.d.type === "weight" ? l.d.grams : "", l.d.prey, l.d.preyG, l.d.type === "shed" ? M.QUALITY[l.d.quality] || l.d.quality : "", l.d.item ? fzName(l.d.item) : l.d.freezerItem ? fzName(l.d.freezerItem) : "", l.d.qty != null ? l.d.qty : l.d.count, l.d.note])));
     const rows = m.money.spends.concat(m.money.sales).sort((a, b) => (b.d.sortKey || 0) - (a.d.sortKey || 0));
     return toCsv([["Date", "Type", "What", "Category", "Animal", "How Many", "Amount ($)", "Fees ($)", "Buyer", "Note"]].concat(rows.map((l) => [l.d.date, l.d.type === "sale" ? "Sale" : "Purchase", l.d.what || (l.d.type === "freezer" ? fzName(l.d.item) : ""), l.d.type === "freezer" ? "Food" : l.d.cat, nameOf(l.d.animalId), l.d.type === "freezer" ? l.d.qty : l.d.count, (+l.d.price).toFixed(2), l.d.fee ? (+l.d.fee).toFixed(2) : "", l.d.buyer, l.d.note])));
@@ -3244,6 +3307,7 @@
       case "jobedit": if (model.byId[id] && !model.byId[id].archived) openSheet("job", { id, job: el.dataset.job }); break;
       case "jobdone": jobDone(id, el.dataset.job); break;
       case "jobpause": jobPause(id, el.dataset.job); break;
+      case "bringall": bringBackAll(); break;
       case "unarchive": if (!Gate.canAddActive(model)) openSheet("pro", { why: "back" }); else setAnimal(id, { archived: false, archivedWhy: null, archivedOn: null }, `${animalById(id).name} Is Back`); break;
       case "photo": seeHint("first"); openSheet("photosrc", { id }); break;
       case "samples": addSamples(); break;
