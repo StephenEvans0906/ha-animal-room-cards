@@ -90,7 +90,7 @@
     const chips = r.jobs.map((j) => `<button type="button" class="k-chip iso-tj${j.done ? " done" : ""}${!j.done && j.late > 0 ? " late" : ""}" data-tjob="${esc(j.k)}" data-bin="${esc(r.bin)}" aria-pressed="${j.done}" aria-label="${esc(`${j.label}: ${r.bin}, ${lateTxt(j)}`)}">${kic(j.ic, 18)}<span class="iso-tjl">${esc(j.label)}</span><small>${esc(lateTxt(j))}</small></button>`).join("");
     const fine = `<button type="button" class="k-chip iso-tj iso-tfine${r.fine ? " done" : ""}" data-tfine="${esc(r.bin)}" aria-pressed="${r.fine}" aria-label="${esc(`${FINE}: ${r.bin}`)}">${kic("eye", 18)}<span class="iso-tjl">${FINE}</span></button>`;
     const prob = r.problem ? `<button type="button" class="k-chip iso-tj late" data-qlog="Problem Cleared" data-bin="${esc(r.bin)}" aria-label="${esc(`Problem Cleared: ${r.bin}, ${r.problem}`)}">${kic("warn", 18)}<span class="iso-tjl">Problem Cleared</span><small>${esc(String(r.problem).split(":").slice(-1)[0].trim().slice(0, 40))}</small></button>` : "";
-    return `<div class="k-group iso-tbin${allDone ? " done" : ""}" data-tbin="${esc(r.bin)}"><div class="iso-tbh"><button type="button" class="iso-tbn" data-open="${esc(r.bin)}">${esc(r.bin)}${allDone ? `<span class="iso-tbok">${kic("check", 16)}Done</span>` : ""}</button>${r.rack && !grouped ? `<span class="iso-track">${esc(r.rack)}</span>` : ""}${open >= 2 ? `<button type="button" class="k-btn sec iso-tbdone" data-tbindone="${esc(r.bin)}" aria-label="${esc(`All Done: ${r.bin}, ${plural(open, "Job")}`)}">${kic("check", 18)}All Done</button>` : ""}</div><div class="k-chips iso-tjs">${chips}${prob}${fine}</div></div>`;
+    return `<div class="k-group iso-tbin${allDone ? " done" : ""}" data-tbin="${esc(r.bin)}"><div class="iso-tbh"><button type="button" class="iso-tbn" data-open="${esc(r.bin)}">${esc(r.bin)}${allDone ? `<span class="iso-tbok">${kic("check", 16)}Done</span>` : ""}</button>${r.rack && !grouped ? `<span class="iso-track">${esc(r.rack)}</span>` : ""}${open >= 2 ? `<button type="button" class="k-btn sec iso-tbdone" data-tbindone="${esc(r.bin)}" aria-label="${esc(`Mark All Done: ${r.bin}, ${plural(open, "Job")}`)}">${kic("check", 18)}Mark All Done</button>` : ""}</div><div class="k-chips iso-tjs">${chips}${prob}${fine}</div></div>`;
   }
   // the round's sections: one per rack (in rack order) when colonies have racks, else one; bins with nothing due or done
   // wait in a closed "Nothing Due" box at the end (each still has Looks Fine)
@@ -103,7 +103,7 @@
     busy.forEach((r) => { const g = racks ? r.rack || "No Rack Set" : "Your Bins"; if (!groups.has(g)) groups.set(g, []); groups.get(g).push(r); });
     const sect = [...groups.entries()].map(([g, list], i) => {
       const left = list.reduce((n, r) => n + r.jobs.filter((j) => !j.done).length, 0);
-      return `<div class="k-listhead iso-tsh"><h2 class="k-sect">${esc(g)}<small>${plural(list.length, "Bin")}</small></h2>${left ? `<button type="button" class="k-btn sec iso-talldone" data-talldone="${i}" aria-label="${esc(`All Done: ${g}, ${plural(left, "Job")}`)}">${kic("check", 18)}All Done</button>` : ""}</div>${list.map((r) => binHtml(r, racks)).join("")}`;
+      return `<div class="k-listhead iso-tsh"><h2 class="k-sect">${esc(g)}<small>${plural(list.length, "Bin")}</small></h2>${left ? `<button type="button" class="k-btn sec iso-talldone" data-talldone="${i}" aria-label="${esc(`Mark All Done: ${g}, ${plural(left, "Job")}`)}">${kic("check", 18)}Mark All Done</button>` : ""}</div>${list.map((r) => binHtml(r, racks)).join("")}`;
     }).join("");
     const idleHtml = idle.length ? `<details class="k-fsect iso-tidle"${st(card).isoTidle ? " open" : ""}><summary class="k-sect">Nothing Due<small>${plural(idle.length, "Bin")}</small></summary>${idle.map((r) => binHtml(r, false)).join("")}</details>` : "";
     card.__isoRound = { groups: [...groups.values()].map((list) => list.map((r) => r.bin)) };
@@ -143,6 +143,9 @@
     return card._logVia("isopod_log", { species: name, event: "Note", note: FINE }, name, I_LOG, "", `✅ ${name} ${FINE}`);
   }
   // several jobs as one save (All Done, Several Colonies): one toast and one Undo for all of them
+  // (Looks Fine entries in the list, the mold / mite check, are said apart: "✅ Rack 2: 3 Jobs Done + Looks Fine")
+  const isFine = (x) => !!(x && x.data && x.data.event === "Note" && x.data.note === FINE);
+  const saidOf = (label, list, ok) => { const f = list.filter((x, i) => ok[i] && isFine(x)).length, j = ok.filter(Boolean).length - f; return `${label}: ${j || !f ? `${plural(j, "Job")} Done` : ""}${f ? `${j ? " + " : ""}Looks Fine` : ""}`; };
   async function doMany(card, list, label) {
     const s = st(card); if (s.isoMany) return false;
     if (!list.length) { card._toast("✅ Nothing Left To Do Here"); return false; }
@@ -157,35 +160,60 @@
         const res = r && Array.isArray(r.results) ? r.results : list.map(() => ({ ok: false, error: (r && r.error) || "unknown error" }));
         const bad = [];
         list.forEach((x, i) => { const y = res[i] || {}; if (y.ok) { n++; if (y.id) ids.push(y.id); } else bad.push(`${x.bin}${y.error ? ` (${y.error})` : ""}`); });
-        const m = bad.length ? `⚠️ ${label}: ${plural(n, "Job")} Done · Not Done: ${bad.join(", ")}` : `✅ ${label}: ${plural(n, "Job")} Done`;
+        const okd = list.map((x, i) => !!(res[i] || {}).ok);
+        const m = bad.length ? `⚠️ ${saidOf(label, list, okd)} · Not Done: ${bad.join(", ")}` : `✅ ${saidOf(label, list, okd)}`;
         if (ids.length) card._toastUndo(m, I_LOG, ids); else card._toast(m);
         return !bad.length;
       }
-      for (const x of list) {
+      const okd = list.map(() => false);
+      for (const [i, x] of list.entries()) {
         let res;
         if (x.job) { const b = binOf(card, x.bin); res = b ? await card._script("isopod_log", { species: x.bin, event: "Note", what: (card._jobsOf(b).find((j) => j.id === x.job) || {}).name || "Job", job: x.job }) : { ok: false, error: "Not Found" }; }
         else res = await card._script("isopod_log", { species: x.bin, ...x.data });
         if (!res.ok) { const m = `⚠️ Stopped At ${x.bin}: ${res.error || "unknown error"}${n ? ` (${plural(n, "Job")} Done Before It)` : ""}`; if (ids.length) card._toastUndo(m, I_LOG, ids); else card._toast(m); return false; }
-        if (res.id) ids.push(res.id); n++;
+        if (res.id) ids.push(res.id); n++; okd[i] = true;
       }
-      const m = `✅ ${label}: ${plural(n, "Job")} Done`;
+      const m = `✅ ${saidOf(label, list, okd)}`;
       if (ids.length) card._toastUndo(m, I_LOG, ids); else card._toast(m);
       return true;
     } finally { s.isoMany = false; card._render(); }
   }
-  function groupJobs(card, names) {
+  // (fine: each bin with something left to do also gets Looks Fine, the mold / mite check, unless it has a problem logged
+  // or was already looked at today; Mark All Done and Log All Due both do it)
+  function groupJobs(card, names, fine = false) {
     const out = [];
     for (const name of names) {
       const b = binOf(card, name); if (!b) continue;
       const r = round(card, { live: [b] })[0];
+      const look = fine && !r.fine && !r.problem && r.jobs.some((j) => !j.done);
       for (const j of r.jobs) {
         if (j.done) continue;
         if (j.job) { out.push({ bin: name, job: j.job }); continue; }
         const food = (j.k === "protein" || j.k === "calcium") && card._lastFoods ? card._lastFoods(name, j.ev)[0] : "";
         out.push({ bin: name, data: { event: j.ev, ...(food ? { what: food } : {}) } });
       }
+      if (look) out.push({ bin: name, data: { event: "Note", note: FINE } });
     }
     return out;
+  }
+  // who Today is for: while away, only the colonies left off the Pet Sitter Sheet (as isolayout.js today() reads it)
+  function mineNow() {
+    const R = app() && W.IsoRoom ? W.IsoRoom : null, away = R ? R.awayNow() : null, own = away && R.skipped ? R.skipped() : null;
+    return (n) => !away || !!(own && own.has(n));
+  }
+  // Log All Due (Today's header, the Log sheet): every open job on the round, each such bin's Looks Fine with it, one save
+  function dueList(card, c, mine = mineNow()) {
+    const rows = round(card, c, mine), names = rows.filter((r) => r.jobs.some((j) => !j.done)).map((r) => r.bin);
+    const n = rows.reduce((t, r) => t + r.jobs.filter((j) => !j.done).length, 0);
+    return { names, n };
+  }
+  async function tendAll(card) {
+    const s = st(card); if (s.tendingAll || s.isoMany) return false;
+    const m = card._model(), c = { live: m.bins.filter((b) => !b._d.archived) }, { names, n } = dueList(card, c);
+    if (!n) { card._toast("✅ Nothing Is Due Today"); return false; }
+    s.tendingAll = true;
+    try { return await doMany(card, groupJobs(card, names, true), `Tended ${plural(names.length, "Bin")}`); }
+    finally { s.tendingAll = false; card._render(); }
   }
 
   // ---------- Sort Colonies and Racks And Shelves (sheets) ----------
@@ -281,7 +309,7 @@
         ${live.length > 1 ? `<div class="k-chips lsrow"><button type="button" class="k-chip" id="ltmulti" aria-pressed="false">${kic("grid", 18)}Several Colonies</button></div>` : ""}
         <div class="k-chips iso-ltcols" role="radiogroup" aria-label="Colony">${live.map((x) => `<button type="button" class="k-chip" role="radio" data-ltpick="${esc(x.summary)}" aria-checked="${x.summary === pick}" tabindex="${x.summary === pick ? 0 : -1}">${x.summary === pick ? kic("check", 16) : ""}${esc(x.summary)}</button>`).join("")}</div>
         <div class="iso-ltgrid" role="group" aria-label="What You Did">${KINDS.filter(([k]) => !(spring(pick) && ["protein", "calcium", "mancae"].includes(k))).map(([k, nm, ic]) => kindBtn(k, nm, ic)).join("")}</div>
-        <div class="iso-btns iso-ltmore"><button type="button" class="k-btn sec iso-btn" id="isotend" ${s.tendingAll ? "disabled" : ""}>${kic("drop", 18)}Tend All</button><button type="button" class="k-btn sec iso-btn" id="isoadd">${kic("plus", 18)}Add Species</button><button type="button" class="k-btn sec iso-btn" data-isotool="split">${kic("split", 18)}Split Into New Bins</button><button type="button" class="k-btn sec iso-btn" data-isotool="cull">${kic("scissors", 18)}Cull Or Sell Out</button></div>`;
+        <div class="iso-btns iso-ltmore"><button type="button" class="k-btn sec iso-btn" id="isotend" ${s.tendingAll || !dueList(card, c).n ? "disabled" : ""}>${kic("check", 18)}Log All Due${dueList(card, c).n ? ` (${dueList(card, c).n})` : ""}</button><button type="button" class="k-btn sec iso-btn" id="isoadd">${kic("plus", 18)}Add Species</button><button type="button" class="k-btn sec iso-btn" data-isotool="split">${kic("split", 18)}Split Into New Bins</button><button type="button" class="k-btn sec iso-btn" data-isotool="cull">${kic("scissors", 18)}Cull Or Sell Out</button></div>`;
     }
     return `<div class="overlay iso-sheet iso-lt" id="isosheetov"><div class="modal small" role="dialog" aria-modal="true" aria-labelledby="isosheett">${head}${body}</div></div>`;
   }
@@ -470,8 +498,8 @@
     const tap = (fn) => (e) => { const now = Date.now(); if (now - (card._isoTjAt || 0) < guardMs()) return; card._isoTjAt = now; return fn(e); };
     r.querySelectorAll("[data-tjob]").forEach((el) => el.addEventListener("click", tap(() => doJob(card, el.dataset.bin, el.dataset.tjob).then(() => r.querySelector(`[data-tjob="${cq(el.dataset.tjob)}"][data-bin="${cq(el.dataset.bin)}"]`)?.focus()))));
     r.querySelectorAll("[data-tfine]").forEach((el) => el.addEventListener("click", tap(() => doFine(card, el.dataset.tfine).then(() => r.querySelector(`[data-tfine="${cq(el.dataset.tfine)}"]`)?.focus()))));
-    r.querySelectorAll("[data-talldone]").forEach((el) => el.addEventListener("click", tap(() => { const g = ((card.__isoRound || {}).groups || [])[+el.dataset.talldone] || [], head = el.closest(".iso-tsh"), name = head ? (head.querySelector("h2").firstChild || {}).textContent || "Section" : "Section"; return doMany(card, groupJobs(card, g), name.trim()); })));
-    r.querySelectorAll("[data-tbindone]").forEach((el) => el.addEventListener("click", tap(() => doMany(card, groupJobs(card, [el.dataset.tbindone]), el.dataset.tbindone))));
+    r.querySelectorAll("[data-talldone]").forEach((el) => el.addEventListener("click", tap(() => { const g = ((card.__isoRound || {}).groups || [])[+el.dataset.talldone] || [], head = el.closest(".iso-tsh"), name = head ? (head.querySelector("h2").firstChild || {}).textContent || "Section" : "Section"; return doMany(card, groupJobs(card, g, true), name.trim()); })));
+    r.querySelectorAll("[data-tbindone]").forEach((el) => el.addEventListener("click", tap(() => doMany(card, groupJobs(card, [el.dataset.tbindone], true), el.dataset.tbindone))));
     const idle = r.querySelector(".iso-tidle"); if (idle) idle.addEventListener("toggle", () => { s.isoTidle = idle.open; });
     r.querySelectorAll("[data-remask]").forEach((el) => el.addEventListener("click", async () => { const A = app(); if (!A) return; if (el.dataset.remask === "on") await A.remTurnOn(); else A.remDismiss(); card._render(); }));
     // Sort Colonies, Racks And Shelves
@@ -608,5 +636,5 @@
 .iso-vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 `;
 
-  ARC.ISOTEND = { css, JOBS, KINDS, MULTI, FINE, round, progress, todayView, viewSwitchHtml, progressHtml, roundHtml, remindHtml, sortMode, sortBins, rackOf, hasRacks, sortBtnHtml, sheetHtml, overlays, bind, back, detail, dfabShow, estimate, pace, paceHtml, doJob, doFine, doMany, groupJobs };
+  ARC.ISOTEND = { css, JOBS, KINDS, MULTI, FINE, round, progress, todayView, viewSwitchHtml, progressHtml, roundHtml, remindHtml, sortMode, sortBins, rackOf, hasRacks, sortBtnHtml, sheetHtml, overlays, bind, back, detail, dfabShow, estimate, pace, paceHtml, doJob, doFine, doMany, groupJobs, dueList, tendAll, mineNow };
 })();

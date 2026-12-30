@@ -1,4 +1,4 @@
-// Leaflitter's Tend All is one save (as Siphon's Log All, test5900): every due bin's Misted & Fed goes in one isopod_batch,
+// Leaflitter's Tend All (Log All Due since leaftend2: each bin's Looks Fine too, so 12 entries) is one save (as Siphon's Log All, test5900): every due bin's Misted & Fed goes in one isopod_batch,
 // journalled, so the app stopped at any write keeps all of them or none; when none, the next start names what was undone
 // and Redo saves them all (Leaflitter used to say nothing at all). Tend All reads Saving… while it runs.
 // Also Bulk Add and Split: their bins (and a split's two entries per bin) in one save.
@@ -36,12 +36,12 @@ const run = (a, svc, d) => a.w.IsoApp.local.hass.connection.sendMessagePromise({
     if (n === names.length) { all++; continue; }
     if (!/undone/.test(c.toast())) continue; // (stopped before the journal was whole: nothing was changed, nothing to say)
     none++;
-    check(/didn't finish saving last time was undone: 6 Log Entries \(/.test(c.toast()), c.toast());
+    check(/didn't finish saving last time was undone: 12 Log Entries \(/.test(c.toast()), c.toast());
     const act = c.w.document.getElementById("toastact");
     check(act && !act.classList.contains("hidden") && act.textContent === "Redo", "with Redo");
     act.click(); await tick(300);
     check(tended(c) === names.length, `Redo saves all of them: ${tended(c)}`);
-    check(/Saved Again: 6 Log Entries/.test(c.toast()), c.toast());
+    check(/Saved Again: 12 Log Entries/.test(c.toast()), c.toast());
   }
   check(none > 0 && all > 0, `both cases seen: ${none} none, ${all} all`);
   // Split: 3 new bins and both entries of each, in one save

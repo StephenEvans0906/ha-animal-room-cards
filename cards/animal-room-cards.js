@@ -2460,7 +2460,7 @@ class FishRoomCard extends RoomCardBase {
       const d = l._d, t = tanksById[d.tankId];
       const rawB = d.buyer || (d.note && /facebook|auction/i.test(d.note) ? d.note : "");
       const buyer = rawB ? rawB.replace(/\s*-\s*facebook/i, "").split(" (")[0].trim() : "";
-      return { item: l, date: d.date || "", sortKey: d.sortKey || 0, price: +d.price || 0, qty: +d.count || 0, entity: t ? t.name : "No Tank", buyer, platform: String(d.platform || "").trim(), cat: d.cat || "Other", what: d.what || "", noTank: !t };
+      return { item: l, date: d.date || "", sortKey: d.sortKey || 0, price: +d.price || 0, qty: +d.count || 0, entity: t ? t.name : "No Tank", buyer, platform: String(d.platform || "").trim(), cat: d.cat || "Other", what: d.what || "", noTank: !t, ...(!d.tankId && F_LIVE_CATS.includes(String(d.cat || "").trim().toLowerCase()) ? { needsWhere: "Tank" } : {}) };
     });
     const moneySpends = spend.map((l) => {
       const d = l._d, t = tanksById[d.tankId];
