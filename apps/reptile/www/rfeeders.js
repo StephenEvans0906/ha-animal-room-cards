@@ -70,10 +70,17 @@
   // the powder to start the chips on: the animal's last feed's, else Plain
   const lastDust = (logs) => { const l = (logs || []).filter((x) => x.d && x.d.type === "feed" && dustOf(x.d)).pop(); const k = l ? dustOf(l.d) : ""; return DUST.some((x) => x[0] === k) ? k : k === "dusted" ? "cal" : "plain"; };
   // "Calcium + D3 Last: 5 Days Ago · Multivitamin Last: 2 Weeks Ago" (facts from the feeds; "" when nothing was dusted)
+  // (one calcium record, corktrust #3: a Calcium / Vitamins care entry ("Dusted") counts as dusting too, so this line and the
+  // Calcium job agree; "Last Dusted" leads when the newest dusting was a care entry or an older powder-less feed)
+  const isDust = (d) => !!d && ((d.type === "feed" && dustOf(d) && dustOf(d) !== "plain") || (d.type === "care" && d.care === "dust"));
   function dustFacts(logs, today, ago) {
-    const feeds = (logs || []).filter((x) => x.d && x.d.type === "feed" && realDate(x.d.date) && x.d.date <= today);
+    const all = (logs || []).filter((x) => x.d && realDate(x.d.date) && x.d.date <= today);
+    const feeds = all.filter((x) => x.d.type === "feed");
     const last = (k) => feeds.filter((x) => dustOf(x.d) === k).pop();
-    return [["cal", "Calcium"], ["d3", "D3"], ["multi", "Multivitamin"]].map(([k, t]) => { const l = last(k); return l ? `${t} Last: ${ago(l.d.date, today)}` : ""; }).filter(Boolean).join(" · ");
+    const facts = [["cal", "Calcium"], ["d3", "D3"], ["multi", "Multivitamin"]].map(([k, t]) => { const l = last(k); return l ? [`${t} Last: ${ago(l.d.date, today)}`, l.d.date] : null; }).filter(Boolean);
+    const newest = all.filter((x) => isDust(x.d)).map((x) => x.d.date).sort().pop();
+    if (newest && !facts.some((f) => f[1] >= newest)) facts.unshift([`Dusted Last: ${ago(newest, today)}`, newest]);
+    return facts.map((f) => f[0]).join(" · ");
   }
   // greens and other plant foods, for lizards and turtles with a plant diet
   const GREENS = ["Salad", "Collards", "Squash", "CGD", "Fruit"];
@@ -171,5 +178,5 @@
     return { sectionHtml, todayRows, rowBtns, moreSub, sheetHtml, save, click, owns: (k) => k === "cult", DUST, dustName, dustOf, lastDust, dustFacts, GREENS, greensFor, eatsPlants };
   }
 
-  return { KINDS, LEVELS, kindOf, clean, view, build, DUST, dustName, dustOf, lastDust, dustFacts, GREENS, greensFor, eatsPlants, attach };
+  return { KINDS, LEVELS, kindOf, clean, view, build, DUST, dustName, dustOf, isDust, lastDust, dustFacts, GREENS, greensFor, eatsPlants, attach };
 });

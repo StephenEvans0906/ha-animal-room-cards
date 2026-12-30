@@ -215,7 +215,22 @@
 
   // ================= spreadsheets =================
   // the columns a keeper's file can have: heading words (lowercase, units and punctuation taken off) → what it is
+  // (importfix: an animals list's Last Fed, Feeds Every, Prey, Last Shed, Weight, Breeder / Source and Freezer Feeder are read,
+  // the app's own Animals export headings included, so an export imports back: test5985-5987)
   const SYN = [
+    ["lastfed", ["last fed", "last feed", "last feeding", "last fed on", "date last fed", "last meal", "fed last", "last fed date"]],
+    ["feeddays", ["feed every", "feeds every", "feeding every", "feed interval", "feeding interval", "feed frequency", "feeding frequency", "interval", "every", "days between feeds", "feed every days", "feeds every days", "feeding schedule"]],
+    ["feedmode", ["feeding mode", "feed mode", "feeding tracked"]],
+    ["lastshed", ["last shed", "last shed date", "last shed on", "date last shed", "last molt", "last slough"]],
+    ["lastweigh", ["last weighed", "weighed on", "last weight date", "weigh date", "date weighed", "last weigh in"]],
+    ["source", ["breeder source", "breeder", "source", "bought from", "seller", "vendor", "origin", "supplier", "from breeder"]],
+    ["freezer", ["freezer feeder", "freezer item", "freezer size", "freezer"]],
+    ["tempday", ["day temps", "day temp", "day temperature", "day temperatures"]],
+    ["tempnight", ["night temps", "night temp", "night temperature", "night temperatures"]],
+    ["lineage", ["lineage", "bloodline", "parents", "line"]],
+    ["enctype", ["enclosure type", "tank type", "cage type", "enclosure kind"]],
+    ["encsize", ["enclosure size", "tank size", "cage size", "enclosure dimensions"]],
+    ["archived", ["archived", "archive"]],
     ["name", ["name", "animal", "animal name", "pet", "pet name", "reptile", "snake", "gecko", "lizard", "frog", "nickname", "animal id", "id", "tag", "subject"]],
     ["species", ["species", "common name", "scientific name", "breed", "kind", "animal type", "species name"]],
     ["morph", ["morph", "morphs", "genetics", "traits", "gene", "genes", "visual", "visuals", "phenotype", "color", "colour"]],
@@ -238,13 +253,14 @@
     ["temp", ["temp", "temperature", "temp f", "temp c", "temperature f", "temperature c", "temperature fahrenheit", "temperature celsius", "air temp", "air temperature", "probe", "temp1"]],
     ["rh", ["humidity", "rh", "relative humidity", "hum", "humidity %", "humidity1"]],
   ];
-  const LABEL = { name: "Animal", species: "Species", morph: "Morph", hets: "Hets", sex: "Sex", hatched: "Hatched", acquired: "Acquired", enclosure: "Enclosure", notes: "Notes", date: "Date", time: "Time", event: "What Happened", weight: "Weight", prey: "Food", preyg: "Prey Weight", count: "How Many", result: "Ate / Refused", shed: "Shed", length: "Length", temp: "Temperature", rh: "Humidity" };
-  const clean = (h) => str(h).toLowerCase().replace(/[_\-.]+/g, " ").replace(/\([^)]*\)|\[[^\]]*\]|[°%#:*?]/g, " ").replace(/\b(fahrenheit|celsius)\b/g, (m) => m).replace(/\s+/g, " ").trim();
+  const LABEL = { lastfed: "Last Fed", feeddays: "Feeds Every", feedmode: "Feeding Mode", lastshed: "Last Shed", lastweigh: "Last Weighed", source: "Breeder / Source", freezer: "Freezer Feeder", tempday: "Day Temps", tempnight: "Night Temps", lineage: "Lineage", enctype: "Enclosure Type", encsize: "Enclosure Size", archived: "Archived", name: "Animal", species: "Species", morph: "Morph", hets: "Hets", sex: "Sex", hatched: "Hatched", acquired: "Acquired", enclosure: "Enclosure", notes: "Notes", date: "Date", time: "Time", event: "What Happened", weight: "Weight", prey: "Food", preyg: "Prey Weight", count: "How Many", result: "Ate / Refused", shed: "Shed", length: "Length", temp: "Temperature", rh: "Humidity" };
+  const clean = (h) => str(h).toLowerCase().replace(/[_\-./]+/g, " ").replace(/\([^)]*\)|\[[^\]]*\]|[°%#:*?]/g, " ").replace(/\b(fahrenheit|celsius)\b/g, (m) => m).replace(/\s+/g, " ").trim();
   function heading(h) {
     const raw = str(h).toLowerCase(), c = clean(h);
     if (!c) return null;
     // a sensor app's long headings: "Timestamp for sample frequency every 1 min", "Temperature_Celsius(°C)"
     if (/^time ?stamp|^date ?time/.test(c)) return "date";
+    if (/^(day|night) temp/.test(c)) return c.startsWith("day") ? "tempday" : "tempnight";
     if (/^temp|temperature/.test(c)) return "temp";
     if (/humid|^rh\b/.test(c)) return "rh";
     for (const [to, words] of SYN) if (words.includes(c)) return to;
@@ -278,6 +294,13 @@
   const SHED_Q = (s) => { const t = str(s).toLowerCase(); if (!t || /^(y|yes|x|1|true|✓|done)$/.test(t)) return "clean"; if (/eye ?cap/.test(t)) return "eyecaps"; if (/stuck|retain|bad|poor/.test(t)) return "stuck"; if (/piece|partial|patch|section/.test(t)) return "pieces"; return "clean"; };
   const REFUSED = (s) => /^(n|no|false|0|refused|reject|rejected|declined|x\s*refused|didn'?t eat|not eaten|missed)$/i.test(str(s).trim());
 
+  // what each kind of file reads (any other column is Not Used, and the preview says so at its top)
+  const ANIMAL_COLS = ["name", "species", "morph", "hets", "sex", "hatched", "acquired", "enclosure", "notes"];
+  const USE = {
+    animals: ANIMAL_COLS.concat(["temp", "rh", "weight", "prey", "lastfed", "feeddays", "feedmode", "lastshed", "lastweigh", "source", "freezer", "tempday", "tempnight", "lineage", "enctype", "encsize", "archived"]),
+    log: ANIMAL_COLS.concat(["date", "time", "event", "weight", "prey", "preyg", "count", "result", "shed", "length", "temp", "rh"]),
+    sensor: ["date", "time", "temp", "rh"],
+  };
   // one sheet → {ok, kind: "animals" | "log" | "sensor", cols, rows, ask: {order}} or {ok: false, error}
   // X: SiphonImport (headerRow, readDate, dateOrder, readValue, readTime)
   function analyze(sheet, X) {
@@ -292,7 +315,8 @@
     cols.forEach((c) => { if (c.to !== "prey") return; const v = data.slice(0, 200).map((r) => str(r[c.i]).trim()).filter(Boolean); if (v.length && v.filter((x) => /^(y|yes|n|no|true|false|x|1|0|refused)$/i.test(x)).length >= v.length * 0.6) c.to = "result"; });
     // only the first column of each kind is used ("Weight" then "Weight (oz)": the first)
     const seen = new Set();
-    cols.forEach((c) => { if (c.to && seen.has(c.to)) c.to = null; else if (c.to) seen.add(c.to); });
+    // (the app's own export gives the weight twice, in g and in oz: the second is the same weight, left out quietly)
+    cols.forEach((c) => { if (c.to && seen.has(c.to)) { if (c.to === "weight" && /\boz\b|ounce/i.test(c.heading)) c.same = true; c.to = null; } else if (c.to) seen.add(c.to); });
     const has = (k) => cols.some((c) => c.to === k);
     // "Type" holding species names, not events: it's the species
     const ev = cols.find((c) => c.to === "event");
@@ -317,8 +341,14 @@
     if (!kind) return { ok: false, error: has("name") ? "This File Has Animals But No Dates Or Details: Add A Date Column, Or Species And Sex" : "Couldn't Find Animal Names, Dates Or Readings In This File: The First Row Should Name The Columns (Name, Date, Weight…)" };
     const dcols = cols.filter((c) => ["date", "hatched", "acquired"].includes(c.to));
     const cells = []; dcols.forEach((c) => data.slice(0, 2000).forEach((r) => { const v = str(r[c.i]).trim(); if (v) cells.push(v); }));
+    // an animals list's "Shed" column of dates is its Last Shed
+    if (kind === "animals" && !has("lastshed")) { const sc = cols.find((c) => c.to === "shed"); if (sc) { const v = data.slice(0, 200).map((r) => str(r[sc.i]).trim()).filter(Boolean); if (v.length && v.filter((x) => X.readDate(x, "mdy") || X.readDate(x, "dmy")).length >= v.length * 0.6) sc.to = "lastshed"; } }
+    ["lastfed", "lastshed", "lastweigh"].forEach((k) => cols.filter((c) => c.to === k).forEach((c) => dcols.push(c)));
+    dcols.forEach((c) => { if (["lastfed", "lastshed", "lastweigh"].includes(c.to)) data.slice(0, 2000).forEach((r) => { const v = str(r[c.i]).trim(); if (v) cells.push(v); }); });
     const order = X.dateOrder(cells);
-    return { ok: true, kind, cols, rows: data, dc, order: order.order, askOrder: !!order.ask, used: cols.filter((c) => c.to).map((c) => c.heading), unused: cols.filter((c) => !c.to).map((c) => c.heading) };
+    // the preview names only what this kind of file really imports (c-migrate: Prey, Last Shed and Weight were "read" and lost)
+    const use = new Set(USE[kind]), read = (c) => c.to && use.has(c.to);
+    return { ok: true, kind, cols, rows: data, dc, order: order.order, askOrder: !!order.ask, used: cols.filter(read).map((c) => c.heading), unused: cols.filter((c) => !read(c) && !c.same).map((c) => c.heading) };
   }
 
   // the analysis → what would be added. ctx: {X, M (ReptileModel: titleCase, guessGroup), existing: {animals, log},
@@ -405,7 +435,34 @@
         const nm = cell(r, "name"); if (!nm) { addBad(rowNo(i), "No Name"); return; }
         if (byName.has(title(nm).toLowerCase())) { out.dupes++; return; }
         if (newAnimals.has(title(nm).toLowerCase())) { out.dupes++; return; }
-        animalFor(nm, r);
+        const aRef = animalFor(nm, r), ch = aRef.add.changes, rn = rowNo(i), raw = (k) => cell(r, k).slice(0, 20);
+        // feeding: Feeds Every (days, 1 to 3,650) and the mode; Prey as typed; the Breeder / Source; the freezer size by name
+        const fdT = cell(r, "feeddays");
+        if (fdT) { const n = rDays(fdT); if (n != null && n >= 1 && n <= 3650) { ch.feedDays = Math.round(n); ch.feedMode = "schedule"; } else addBad(rn, `Feeds Every ${raw("feeddays")} Not Read: Not Used`); }
+        const fm = cell(r, "feedmode").toLowerCase();
+        if (fm) ch.feedMode = /not tracked|^none$|^no$|don'?t track|^off$/.test(fm) ? "none" : /log/.test(fm) ? "log" : "schedule";
+        // (no interval and no mode: the app gives it the care guide's feeding for its species)
+        aRef.add.noInterval = ch.feedDays == null && !ch.feedMode;
+        const prey = cutTo(cell(r, "prey").replace(/\s+/g, " "), 80, "Prey", rn); if (prey) ch.prey = prey;
+        const src = cutTo(cell(r, "source").replace(/\s+/g, " "), 120, "Breeder / Source", rn); if (src) ch.source = src;
+        const fz = cell(r, "freezer"); if (fz) aRef.add.freezerName = fz.replace(/\s+/g, " ").slice(0, 80);
+        // the rest of the app's own Animals export: Day / Night Temps, Lineage, Enclosure Type / Size, Archived
+        if (cell(r, "tempday")) ch.tempDay = cutTo(cell(r, "tempday"), 60, "Day Temps", rn);
+        if (cell(r, "tempnight")) ch.tempNight = cutTo(cell(r, "tempnight"), 60, "Night Temps", rn);
+        [["lineage", "lineage", 200, "Lineage"], ["encType", "enctype", 60, "Enclosure Type"], ["encSize", "encsize", 60, "Enclosure Size"]].forEach(([k, c, max, lab]) => { const v = cell(r, c); if (v) ch[k] = cutTo(v, max, lab, rn); });
+        if (/^(y|yes|true|1|x|archived)$/i.test(cell(r, "archived"))) aRef.add.archived = true;
+        // Last Fed, Last Shed and the Weight become back-dated entries (a Fed with the prey, a Shed, a Weigh)
+        const when = (k) => { const v = cell(r, k); if (!v) return null; const d = X.readDate(v, order); if (!d) { addBad(rn, `${LABEL[k]} ${raw(k)} Isn't A Date: Not Used`); return null; } if (d.date > today) { addBad(rn, `${LABEL[k]} ${raw(k)} Is In The Future: Not Used`); return null; } if (d.date < "1990-01-01") { addBad(rn, `${LABEL[k]} ${raw(k)} Is Too Long Ago: Not Used`); return null; } return d.date; };
+        const fed = when("lastfed"), shed = when("lastshed"), weighed = when("lastweigh");
+        if (fed) push(aRef, "feed", fed, prey ? { prey: prey.slice(0, 60) } : {}, i, prey);
+        if (shed) push(aRef, "shed", shed, { quality: "clean" }, i, "clean");
+        const wc = col("weight");
+        if (wc && str(r[wc.i]).trim()) {
+          const wv = X.readValue(str(r[wc.i]), an.dc, true), g = wv.v != null && wv.v > 0 ? r1(grams(wv.v, cellUnit(r[wc.i], wc.unitHead || wc.unit))) : null;
+          // (dated by Last Weighed; else the row's latest date, else today)
+          const wd = weighed || [fed, shed].filter(Boolean).sort().pop() || today;
+          if (g != null && g <= 100000) push(aRef, "weight", wd, { grams: g }, i, g); else addBad(rn, `Weight ${str(r[wc.i]).trim().slice(0, 20)} Not Read: Not Used`);
+        }
       });
       return finish(out);
     }
@@ -502,5 +559,5 @@
   // "120 Feeds · 14 Sheds · 30 Weights"
   const countsLine = (counts) => Object.entries(counts).sort((a, b) => b[1] - a[1]).map(([k, n]) => { const w = Object.prototype.hasOwnProperty.call(KIND_WORD, k) ? KIND_WORD[k] : [k, k]; return `${fmtN(n)} ${n === 1 ? w[0] : w[1]}`; }).join(" · ");
 
-  return { HANDOVER, ANIMAL_KEEP, makeHandover, readHandover, handoverPlan, SYN, LABEL, heading, unitOf, eventOf, analyze, plan, countsLine, plural, md, hash };
+  return { USE, HANDOVER, ANIMAL_KEEP, makeHandover, readHandover, handoverPlan, SYN, LABEL, heading, unitOf, eventOf, analyze, plan, countsLine, plural, md, hash };
 });

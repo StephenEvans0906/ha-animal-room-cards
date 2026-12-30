@@ -21,7 +21,7 @@ const enc = (s) => new TextEncoder().encode(s);
   assert.ok(/herp-export\.csv📓 Feeds, Sheds And Weights/.test(s), s);
   assert.ok(!/Dates Like/.test(s), "12/15: the order is known");
   assert.ok(/🦎 5 New Animals: Atlas, Nova, Gus, Ivy, Joy/.test(s), s);
-  assert.ok(/Free keeps 5 active animals: 2 of these go to Archived Animals/.test(s), s);
+  assert.ok(/Free keeps 5 active animals: pick the 3 to keep active/.test(s) && /3 Of 3 Free/.test(s), s);
   assert.ok(/📓 4 Feeds · 2 Weights · 1 Refusal · 1 Shed/.test(s) && /Dec 1, 2026 To Dec 15, 2026/.test(s), s);
   assert.ok(/⚠️ 1 Row Skipped/.test(s) && /Row 10: No Animal Name/.test(s), s);
   assert.ok(/Columns Read: Animal, Date, Event, Food, Weight \(g\), Notes/.test(s));

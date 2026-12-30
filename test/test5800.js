@@ -12,7 +12,7 @@ const { app, check, done } = require("./leaftend-rig.js");
   check(bins.join(",") === "Zebra,Duck,Orange", `bins in rack order (${bins.join(",")})`);
   const z = a.$$('[data-bin="Zebra"][data-tjob]').map((b) => b.dataset.tjob);
   check(z.join(",") === "mist,protein,topup", `Zebra's due jobs (${z.join(",")})`);
-  check(a.$('[data-tjob="protein"][data-bin="Zebra"]').getAttribute("aria-label") === "Protein: Zebra, Overdue 9d", "a toggle says its job, bin and how late");
+  check(a.$('[data-tjob="protein"][data-bin="Zebra"]').getAttribute("aria-label") === "Protein (e.g. Fish Flakes): Zebra, Overdue 9d", "a toggle says its job, bin and how late");
   check(/^0 Of 6 Done/.test(a.$(".iso-tprog").textContent), `progress: ${a.$(".iso-tprog").textContent}`);
   const nb = a.$('.iso-nav [data-tab="today"] .nb');
   check(nb && +nb.textContent === 6, `the Today badge says the same 6 (${nb && nb.textContent})`);

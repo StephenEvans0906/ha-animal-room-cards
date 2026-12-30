@@ -1,6 +1,6 @@
 // Leaflitter flow after batch 4 (test2420): new features stay out of the way until they matter.
 // Split: the New Bin Name box shows only while ➕ New Bin is picked and suggests the next number; a bin of another species
-// or line says "· Other Line" in the Into list. Mold / Mites: the 4 common Problem Kinds first, the rest behind More….
+// or line isn't offered in the Into list (importfix). Mold / Mites: the 4 common Problem Kinds first, the rest behind More….
 // Edit Bin: the Line boxes fold away until a bin has a line. Money: a Sales Log row (Buyer Book, Available List) once
 // something was sold. Available List: a line left off shows only its name. Today: the room card says its temperature once,
 // and Welcome Back keeps Got It beside its title.
@@ -27,11 +27,9 @@ const fs = require("fs"), path = require("path");
   check(t.$("#fsplit").value === "\u0001new" && nb().style.display !== "none", "Into starts on ➕ New Bin with its name box showing");
   check(/Blank: Dairy Cow #2/.test(nb().placeholder), `the name box suggests the next number (${nb().placeholder})`);
   const opts = [...t.$("#fsplit").options].map((o) => o.textContent);
-  check(opts.includes("Powder Orange · Other Line") && opts.includes("Rubber Ducky · Other Line"), `bins of another species say so in the list (${opts.join(" | ")})`);
-  t.$("#fsplit").value = "Powder Orange"; t.$("#fsplit").dispatchEvent(new w.Event("change", { bubbles: true })); await tick(20);
-  check(nb().style.display === "none" && /Lines Stay Separate/.test(t.$("#fsplitwarn").textContent), "an existing bin hides the name box; the warning shows");
-  await t.click("#fsplitnewbtn", 40);
-  check(t.$("#fsplit").value === "\u0001new" && nb().style.display !== "none" && nb().value === "Dairy Cow #2", "Split Into A New Bin Instead brings the box back, filled");
+  // (importfix: Into offers only bins of the same species and line; another species or line isn't in the list at all)
+  check(!opts.some((o) => /Powder Orange|Rubber Ducky/.test(o)) && opts[opts.length - 1] === "➕ New Bin", `bins of another species aren't offered (${opts.join(" | ")})`);
+  check(nb().style.display !== "none" && nb().value === "", "the new bin's name box shows, blank for the next number");
 
   // ---- Problem Kind: 4 first, the rest behind More… ----
   t.type("#ev", "Mold / Mites"); await tick(80);

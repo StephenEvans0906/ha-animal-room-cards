@@ -1,0 +1,81 @@
+Bin,Rack,Shelf,Genus/species,Morph,Line,Parent,Source,Acquired,Count,Notes
+R1-S1-1,R1,1,Cubaris sp.,Rubber Ducky,Rubber Ducky line A,,Bugs4U,2026-07-21,50+,
+R1-S1-2,R1,1,Cubaris sp.,Panda King,Panda King line A,,Pod Palace,2026-02-12,~20,
+R1-S1-3,R1,1,Cubaris sp.,Jupiter,Jupiter line A,,Bugs4U,2026-01-03,~60,booming
+R1-S1-4,R1,1,Cubaris sp.,Lemon Blue,Lemon Blue line A,,Ivan (Expo Nov '25),2026-04-03,25,booming
+R1-S2-1,R1,2,Cubaris sp.,Amber Ducky,Amber Ducky line A,,Pod Palace,2026-02-08,12,
+R1-S2-2,R1,2,Cubaris murina,Papaya,Papaya line A,,Pod Palace,2026-07-02,100+,needs more leaf
+R1-S2-3,R1,2,Cubaris murina,Little Sea,Little Sea line A,,Pod Palace,2026-03-10,12,booming
+R1-S2-4,R1,2,Cubaris sp.,White Shark,White Shark line A,,Pod Palace,2026-02-19,30-40,mites? watch
+R1-S3-1,R1,3,Cubaris sp.,Emperor Shark,Emperor Shark line A,,Emma W.,2026-03-04,~60,needs more leaf
+R1-S3-2,R1,3,Cubaris sp.,Red Edge,Red Edge line A,,Ivan (Expo Nov '25),2026-09-23,50+,
+R1-S3-3,R1,3,Porcellio laevis,Dairy Cow,Dairy Cow line A,,Ivan (Expo Nov '25),2026-10-07,100+,1 adult female left?
+R1-S3-4,R1,3,Porcellio laevis,Orange Cream,Orange Cream line A,from Orange Cream C,own split,2026-06-15,~60,1 adult female left?
+R1-S4-1,R1,4,Porcellio scaber,Lava,Lava line A,,Sam K. trade,2026-04-26,50+,mancae seen
+R1-S4-2,R1,4,Porcellio scaber,Spanish Orange,Spanish Orange line A,,Ivan (Expo Nov '25),2026-10-10,8,1 adult female left?
+R1-S4-3,R1,4,Porcellio scaber,Dalmatian,Dalmatian line A,,Emma W.,2026-08-10,50+,
+R1-S4-4,R1,4,Porcellio dilatatus,Giant Canyon,Giant Canyon line A,,Pod Palace,2026-07-06,~20,slow
+R1-S5-1,R1,5,Porcellio expansus,Expansus,Expansus line A,from Expansus C,own split,2026-07-02,30-40,
+R1-S5-2,R1,5,Porcellio hoffmannseggi,Hoffmannseggi,Hoffmannseggi line A,,Pod Palace,2026-06-11,~60,slow
+R1-S5-3,R1,5,Porcellio werneri,Werneri,Werneri line A,from Werneri B,own split,2026-10-26,100+,
+R1-S5-4,R1,5,Porcellio magnificus,Magnificus,Magnificus line A,,Sam K. trade,2026-08-23,~20,
+R2-S1-1,R2,1,Cubaris sp.,Rubber Ducky,Rubber Ducky line B,,Emma W.,2026-05-21,12,1 adult female left?
+R2-S1-2,R2,1,Cubaris sp.,Panda King,Panda King line B,,Emma W.,2026-07-22,15,slow
+R2-S1-3,R2,1,Cubaris sp.,Jupiter,Jupiter line B,from Jupiter C,own split,2026-06-06,12,
+R2-S1-4,R2,1,Cubaris sp.,Lemon Blue,Lemon Blue line B,,Ivan (Expo Nov '25),2026-04-25,6,mites? watch
+R2-S2-1,R2,2,Cubaris sp.,Amber Ducky,Amber Ducky line B,,Emma W.,2026-04-13,30-40,booming
+R2-S2-2,R2,2,Cubaris murina,Papaya,Papaya line B,,Ivan (Expo Nov '25),2026-03-15,6,booming
+R2-S2-3,R2,2,Cubaris murina,Little Sea,Little Sea line B,,Sam K. trade,2026-03-27,~60,booming
+R2-S2-4,R2,2,Cubaris sp.,White Shark,White Shark line B,,Sam K. trade,2026-07-12,~60,booming
+R2-S3-1,R2,3,Cubaris sp.,Emperor Shark,Emperor Shark line B,,Bugs4U,2026-02-06,8,mancae seen
+R2-S3-2,R2,3,Cubaris sp.,Red Edge,Red Edge line B,,Emma W.,2026-04-01,8,1 adult female left?
+R2-S3-3,R2,3,Porcellio laevis,Dairy Cow,Dairy Cow line B,,Bugs4U,2026-05-10,100+,
+R2-S3-4,R2,3,Porcellio laevis,Orange Cream,Orange Cream line B,from Orange Cream C,own split,2026-09-12,30-40,slow
+R2-S4-1,R2,4,Porcellio scaber,Lava,Lava line B,,Emma W.,2026-09-20,30-40,
+R2-S4-2,R2,4,Porcellio scaber,Spanish Orange,Spanish Orange line B,,Emma W.,2026-09-13,6,booming
+R2-S4-3,R2,4,Porcellio scaber,Dalmatian,Dalmatian line B,from Dalmatian C,own split,2026-02-16,25,booming
+R2-S4-4,R2,4,Porcellio dilatatus,Giant Canyon,Giant Canyon line B,,Bugs4U,2026-02-07,12,1 adult female left?
+R2-S5-1,R2,5,Porcellio expansus,Expansus,Expansus line B,,Ivan (Expo Nov '25),2026-06-20,30-40,
+R2-S5-2,R2,5,Porcellio hoffmannseggi,Hoffmannseggi,Hoffmannseggi line B,,Ivan (Expo Nov '25),2026-10-05,~20,
+R2-S5-3,R2,5,Porcellio werneri,Werneri,Werneri line B,,Pod Palace,2026-01-03,50+,needs more leaf
+R2-S5-4,R2,5,Porcellio magnificus,Magnificus,Magnificus line B,from Magnificus B,own split,2026-03-21,100+,slow
+R3-S1-1,R3,1,Cubaris sp.,Rubber Ducky,Rubber Ducky line C,,Sam K. trade,2026-08-04,100+,
+R3-S1-2,R3,1,Cubaris sp.,Panda King,Panda King line C,from Panda King B,own split,2026-08-16,6,
+R3-S1-3,R3,1,Cubaris sp.,Jupiter,Jupiter line C,,Ivan (Expo Nov '25),2026-06-24,30-40,mites? watch
+R3-S1-4,R3,1,Cubaris sp.,Lemon Blue,Lemon Blue line C,,Emma W.,2026-03-17,6,
+R3-S2-1,R3,2,Cubaris sp.,Amber Ducky,Amber Ducky line C,,Pod Palace,2026-06-05,8,
+R3-S2-2,R3,2,Cubaris murina,Papaya,Papaya line C,,Sam K. trade,2026-11-28,~60,
+R3-S2-3,R3,2,Cubaris murina,Little Sea,Little Sea line C,,Pod Palace,2026-06-06,15,slow
+R3-S2-4,R3,2,Cubaris sp.,White Shark,White Shark line C,,Pod Palace,2026-09-25,8,slow
+R3-S3-1,R3,3,Cubaris sp.,Emperor Shark,Emperor Shark line C,,Pod Palace,2026-04-26,8,needs more leaf
+R3-S3-2,R3,3,Cubaris sp.,Red Edge,Red Edge line C,,Emma W.,2026-04-07,25,1 adult female left?
+R3-S3-3,R3,3,Porcellio laevis,Dairy Cow,Dairy Cow line C,,Emma W.,2026-01-01,50+,mites? watch
+R3-S3-4,R3,3,Porcellio laevis,Orange Cream,Orange Cream line C,,Sam K. trade,2026-04-23,6,slow
+R3-S4-1,R3,4,Porcellio scaber,Lava,Lava line C,,Emma W.,2026-06-12,6,
+R3-S4-2,R3,4,Porcellio scaber,Spanish Orange,Spanish Orange line C,,Ivan (Expo Nov '25),2026-04-16,8,needs more leaf
+R3-S4-3,R3,4,Porcellio scaber,Dalmatian,Dalmatian line C,,Bugs4U,2026-08-20,50+,
+R3-S4-4,R3,4,Porcellio dilatatus,Giant Canyon,Giant Canyon line C,,Emma W.,2026-06-26,6,
+R3-S5-1,R3,5,Porcellio expansus,Expansus,Expansus line C,from Expansus A,own split,2026-04-16,~20,booming
+R3-S5-2,R3,5,Porcellio hoffmannseggi,Hoffmannseggi,Hoffmannseggi line C,,Ivan (Expo Nov '25),2026-07-15,50+,booming
+R3-S5-3,R3,5,Porcellio werneri,Werneri,Werneri line C,,Emma W.,2026-03-06,~20,mancae seen
+R3-S5-4,R3,5,Porcellio magnificus,Magnificus,Magnificus line C,,Bugs4U,2026-10-15,12,mancae seen
+R4-S1-1,R4,1,Cubaris sp.,Rubber Ducky,Rubber Ducky line A,,Pod Palace,2026-08-22,100+,slow
+R4-S1-2,R4,1,Cubaris sp.,Panda King,Panda King line A,,Pod Palace,2026-09-05,30-40,
+R4-S1-3,R4,1,Cubaris sp.,Jupiter,Jupiter line A,,Emma W.,2026-11-04,12,mancae seen
+R4-S1-4,R4,1,Cubaris sp.,Lemon Blue,Lemon Blue line A,,Bugs4U,2026-04-01,25,mites? watch
+R4-S2-1,R4,2,Cubaris sp.,Amber Ducky,Amber Ducky line A,,Sam K. trade,2026-09-08,8,slow
+R4-S2-2,R4,2,Cubaris murina,Papaya,Papaya line A,,Pod Palace,2026-07-27,15,mancae seen
+R4-S2-3,R4,2,Cubaris murina,Little Sea,Little Sea line A,,Emma W.,2026-06-15,12,booming
+R4-S2-4,R4,2,Cubaris sp.,White Shark,White Shark line A,,Bugs4U,2026-09-05,~60,
+R4-S3-1,R4,3,Cubaris sp.,Emperor Shark,Emperor Shark line A,,Bugs4U,2026-10-01,6,mancae seen
+R4-S3-2,R4,3,Cubaris sp.,Red Edge,Red Edge line A,,Bugs4U,2026-08-20,30-40,
+R4-S3-3,R4,3,Porcellio laevis,Dairy Cow,Dairy Cow line A,,Ivan (Expo Nov '25),2026-06-22,~60,1 adult female left?
+R4-S3-4,R4,3,Porcellio laevis,Orange Cream,Orange Cream line A,,Pod Palace,2026-01-08,~20,needs more leaf
+R4-S4-1,R4,4,Porcellio scaber,Lava,Lava line A,,Ivan (Expo Nov '25),2026-02-17,15,1 adult female left?
+R4-S4-2,R4,4,Porcellio scaber,Spanish Orange,Spanish Orange line A,,Ivan (Expo Nov '25),2026-02-15,~60,slow
+R4-S4-3,R4,4,Porcellio scaber,Dalmatian,Dalmatian line A,,Pod Palace,2026-10-17,100+,needs more leaf
+R4-S4-4,R4,4,Porcellio dilatatus,Giant Canyon,Giant Canyon line A,from Giant Canyon B,own split,2026-09-18,15,needs more leaf
+R4-S5-1,R4,5,Porcellio expansus,Expansus,Expansus line A,,Sam K. trade,2026-09-07,~60,1 adult female left?
+R4-S5-2,R4,5,Porcellio hoffmannseggi,Hoffmannseggi,Hoffmannseggi line A,from Hoffmannseggi B,own split,2026-02-13,30-40,slow
+R4-S5-3,R4,5,Porcellio werneri,Werneri,Werneri line A,,Emma W.,2026-04-14,~20,
+R4-S5-4,R4,5,Porcellio magnificus,Magnificus,Magnificus line A,,Emma W.,2026-05-26,8,

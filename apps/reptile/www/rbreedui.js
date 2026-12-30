@@ -65,8 +65,18 @@
     }
 
     // ---------- More → Breeding ----------
+    // (the cards keep their order while the screen is open, so a second quick tap never lands on another pair; re-sorted
+    // once Breeding is left: corktrust #6)
+    let order = null;
+    const keep = (k, list) => {
+      const o = order[k] = order[k] || list.map((p) => p.dam.id);
+      list.forEach((p) => { if (!o.includes(p.dam.id)) o.push(p.dam.id); });
+      return list.slice().sort((x, y) => o.indexOf(x.dam.id) - o.indexOf(y.dam.id));
+    };
+    const forget = () => { order = null; };
     function screen() {
-      const b = bm();
+      const b0 = bm(); order = order || {};
+      const b = { ...b0, gravid: keep("gravid", b0.gravid), pairings: keep("pairings", b0.pairings) };
       const acts = `<button type="button" class="tbtn" data-act="brpairnew">💞 Pairing</button><button type="button" class="tbtn" data-act="brclutchnew">🥚 Clutch</button>`;
       if (!b.any) return R.appbar("Breeding", acts, true) + `<main><div class="empty"><div class="ei">🥚</div><h2>No Breeding Logged Yet</h2><p>Log pairings, locks and clutches to follow the eggs from the day they're laid to the day they hatch, then add the hatchlings as animals in one tap.</p><button type="button" class="k-btn pri btn acc" data-act="brpairnew">💞 Log A Pairing</button><div><button type="button" class="link" data-act="brclutchnew">Or Log A Clutch</button></div></div></main>`;
       let h = "";
@@ -548,7 +558,7 @@
       return kids.length;
     }
     function back() { if (ui.clutch) { R.go(() => { ui.clutch = null; }); return true; } return false; }
-    return { TYPES: B.TYPES, entryText, screen, moreSub, todayHtml, animalHtml, detailRows, familyHtml, page, sheetHtml, owns, save, click, openEdit, openFor, dropChildren, back, model: bm };
+    return { TYPES: B.TYPES, entryText, screen, forget, moreSub, todayHtml, animalHtml, detailRows, familyHtml, page, sheetHtml, owns, save, click, openEdit, openFor, dropChildren, back, model: bm };
   }
   W.ReptileBreedUI = { attach };
 })();

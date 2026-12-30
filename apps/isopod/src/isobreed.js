@@ -34,6 +34,12 @@
     const out = []; for (let i = hi + 1; out.length < n; i++) { const nm = `${base} #${i}`; if (!taken.has(nm.toLowerCase())) out.push(nm); }
     return out;
   }
+  // the new bins' names: the one typed (several: "Name #1", "Name #2"…), else the next free numbers of the source's name
+  function splitNames(card, from, typed, n) {
+    const t = titleName(typed);
+    if (!t) return nextNames(card, baseOf(from), n);
+    return n === 1 ? [t] : nextNames(card, baseOf(t), n);
+  }
   // a new bin made a springtail culture (Add Several Bins with Kind Springtails, or a split of a culture): its kind, and the
   // care card of the culture it came from (or of any culture already here). Returns "" or why it couldn't.
   async function makeKind(card, name, fromBin) {
@@ -147,13 +153,17 @@
     const live = liveBins(card), from = live.find((b) => b.summary === f.from) || live[0];
     if (!from) return wrap("isosplit", "Split Into New Bins", `<div class="muted">Add a colony first.</div>`);
     const c = countOf(from), n = wholeNum(f.n || "1"), each = wholeNum(f.each || "");
-    const names = n >= 1 && n <= MAX_SPLIT ? nextNames(card, baseOf(from.summary), n) : [];
+    const names = n >= 1 && n <= MAX_SPLIT ? splitNames(card, from.summary, f.name, n) : [], auto = nextNames(card, baseOf(from.summary), 1)[0];
+    const rack = f.rack != null ? f.rack : String(from._d.rack || "");
     let prev = names.length ? `New: ${names.join(", ")}` : `Pick 1 To ${MAX_SPLIT} new bins.`;
     if (names.length && each > 0) prev += c.n != null ? ` · ${from.summary} Keeps ${fmtN(Math.max(0, c.n - each * n))}` : "";
     return wrap("isosplit", "Split Into New Bins", `
       <label>From<select id="sp_from">${binOpts(card, from.summary)}</select></label>
       <div class="muted" style="margin:-2px 0 8px">${c.n != null ? `About ${fmtN(c.n)} In ${esc(from.summary)} Now` : `${esc(from.summary)} Isn't Counted Yet: Log A Count Update First, Or Split Anyway`}</div>
       <div class="row2"><label>New Bins<input id="sp_n" inputmode="numeric" placeholder="1 To ${MAX_SPLIT}" value="${esc(f.n || "1")}"></label><label>How Many In Each<input id="sp_each" inputmode="numeric" placeholder="20" value="${esc(f.each || "")}"></label></div>
+      <label>New Bin Name (Optional)<input id="sp_name" maxlength="80" placeholder="Blank: ${esc(auto)}" value="${esc(f.name || "")}"></label>
+      <label>Rack Or Shelf<input id="sp_rack" maxlength="40" placeholder="Optional: Rack A, Shelf 2" value="${esc(rack)}"></label>
+      <div class="muted small" style="margin:-2px 0 8px">The new ${n > 1 ? "bins keep" : "bin keeps"} ${esc(from.summary)}'s line, source and notes, one generation on.</div>
       <label>Note (Optional)<input id="sp_note" maxlength="120" placeholder="Best Breeders, Line B" value="${esc(f.note || "")}"></label>
       <div class="muted" id="sp_prev" style="margin:4px 0 10px;overflow-wrap:anywhere">${esc(prev)}</div>
       <button class="primary wide" id="sp_go" ${s.isoBusy ? "disabled" : ""}>${s.isoBusy ? "⏳ Splitting…" : "Split"}</button>`);
@@ -161,8 +171,8 @@
   async function splitSave(card) {
     const s = card._state, r = card.shadowRoot, g = (id) => (r.getElementById(id) ? r.getElementById(id).value.trim() : "");
     if (s.isoBusy) return;
-    const from = g("sp_from"), nT = g("sp_n"), eT = g("sp_each"), note = g("sp_note");
-    s.isoSplit = { from, n: nT, each: eT, note };
+    const from = g("sp_from"), nT = g("sp_n"), eT = g("sp_each"), note = g("sp_note"), nmT = g("sp_name"), rack = g("sp_rack");
+    s.isoSplit = { from, n: nT, each: eT, note, name: nmT, rack };
     const b = liveBins(card).find((x) => x.summary === from);
     if (!b) { card._refuse("Pick The Colony To Split"); return; }
     const n = wholeNum(nT), each = wholeNum(eT);
@@ -172,7 +182,16 @@
     if (c.n != null && each * n > c.n) { card._refuse(`Only ${fmtN(c.n)} In ${from}: ${n} × ${fmtN(each)} Is ${fmtN(each * n)}`); return; }
     const P = pro();
     if (P && !P.canAdd(n)) { const left = Math.max(0, P.limit - P.activeCount()); (P.refuse || card._refuse.bind(card))(left ? `The Free Version Keeps ${P.limit} Active Colonies: Room For ${left} More` : `The Free Version Keeps ${P.limit} Active Colonies: Archive One, Or Get Pro For Unlimited`); return; }
-    const names = nextNames(card, baseOf(from), n), ids = [], made = [];
+    const names = splitNames(card, from, nmT, n), ids = [], made = [];
+    // a name typed: the card's own checks (a name it takes, not a bin already, and Keep Lines Pure: the source's species)
+    if (nmT) {
+      const Lg = L(), bad = names.map((nm) => (Lg.binNameErr && Lg.binNameErr(nm)) || (b._d.mixed !== true && Lg.twoNames && Lg.twoNames(nm) ? "A Bin Holds One Line: Give Each Line Or Species Its Own Bin" : "")).find(Boolean);
+      if (bad) { card._refuse(bad); return; }
+      const taken = names.find((nm) => card._items(I_BINS).some((y) => String(y.summary || "").toLowerCase() === nm.toLowerCase()));
+      if (taken) { card._refuse(`${taken} Is Already A Bin: Pick Another Name`); return; }
+      const nc = card._splitNameCheck && !(L().isMixed && L().isMixed(b._d)) ? card._splitNameCheck(b, names[0]) : "";
+      if (nc) { card._refuse(nc); return; }
+    }
     s.isoBusy = true; card._render();
     let err = "";
     try {
@@ -191,7 +210,7 @@
         // (all: one call that fails and nothing is saved, so a part-split never happens)
         if (res.length === calls.length && res.every((x) => x && x.ok)) names.forEach((nm, i) => { made.push(nm); ids.push(res[i * 3 + 1].id, res[i * 3 + 2].id); });
         else err = ((res.find((x) => x && !x.ok) || {}).error) || (r && r.error) || "Nothing Saved";
-        if (made.length && card._setLineage) for (const nm of made) await card._setLineage(nm, from);
+        if (made.length && card._setLineage) for (const nm of made) await card._setLineage(nm, from, { rack });
       } else for (const nm of names) {
         const G = W.ARC && W.ARC.ISOGUIDE;
         const ar = await card._script("isopod_add", { species: nm, ...(G && G.inherit ? G.inherit(card, from) : {}) });
@@ -204,7 +223,7 @@
         const r2 = await card._script("isopod_log", { species: nm, event: "Split In", quantity: each, pair, note: `From ${from}${note ? ` · ${note}` : ""}` });
         if (!r2.ok) { err = r2.error; await card._undoQuiet(I_LOG, r1.id); await card._undoAdd(nm, true); made.pop(); break; }
         ids.push(r1.id, r2.id);
-        if (card._setLineage) await card._setLineage(nm, from); // the new bin's Line row: split from this one, same line
+        if (card._setLineage) await card._setLineage(nm, from, { rack }); // the new bin's Line row: split from this one, same line
       }
     } finally { s.isoBusy = false; }
     if (!made.length) { card._toast(`⚠️ Not Split: ${err || "Nothing Saved"}`); card._render(); return; }
@@ -386,13 +405,14 @@
     r.getElementById("bk_go")?.addEventListener("click", () => bulkSave(card));
     const prevSplit = () => {
       const g = (id) => (r.getElementById(id) ? r.getElementById(id).value : "");
-      s.isoSplit = { from: g("sp_from"), n: g("sp_n"), each: g("sp_each"), note: g("sp_note") };
+      s.isoSplit = { from: g("sp_from"), n: g("sp_n"), each: g("sp_each"), note: g("sp_note"), name: g("sp_name"), rack: g("sp_rack") };
       const b = liveBins(card).find((x) => x.summary === s.isoSplit.from), n = wholeNum(s.isoSplit.n), each = wholeNum(s.isoSplit.each);
-      const names = b && n >= 1 && n <= MAX_SPLIT ? nextNames(card, baseOf(b.summary), n) : [], c = b ? countOf(b) : { n: null };
+      const names = b && n >= 1 && n <= MAX_SPLIT ? splitNames(card, b.summary, s.isoSplit.name, n) : [], c = b ? countOf(b) : { n: null };
       const el = r.getElementById("sp_prev"); if (el) el.textContent = names.length ? `New: ${names.join(", ")}${each > 0 && c.n != null ? ` · ${b.summary} Keeps ${fmtN(Math.max(0, c.n - each * n))}` : ""}` : `Pick 1 To ${MAX_SPLIT} new bins.`;
     };
-    ["sp_n", "sp_each", "sp_note"].forEach((id) => r.getElementById(id)?.addEventListener("input", prevSplit));
-    r.getElementById("sp_from")?.addEventListener("change", () => { prevSplit(); card._render(); });
+    ["sp_n", "sp_each", "sp_note", "sp_name", "sp_rack"].forEach((id) => r.getElementById(id)?.addEventListener("input", prevSplit));
+    // (another colony picked: its rack comes into the box, and the name starts over)
+    r.getElementById("sp_from")?.addEventListener("change", () => { prevSplit(); s.isoSplit.rack = null; s.isoSplit.name = ""; card._render(); });
     r.getElementById("sp_go")?.addEventListener("click", () => splitSave(card));
     r.querySelectorAll("[data-cuwhy]").forEach((el) => el.addEventListener("click", () => { cullKeep(card); s.isoCull.why = el.dataset.cuwhy; card._render(); }));
     // (the card keeps typed boxes over a redraw, so a value set here is put in the box after it)
@@ -413,7 +433,7 @@
     if (SELL() && SELL().has(t)) return SELL().typed(card);
     const f = t === "bulk" ? s.isoBulk : t === "split" ? s.isoSplit : t === "cull" ? s.isoCull : null;
     if (!f) return false;
-    return Object.entries(f).some(([k, v]) => !["from", "bin", "why", "arch", "n"].includes(k) && v != null && String(v).trim() !== "");
+    return Object.entries(f).some(([k, v]) => !["from", "bin", "why", "arch", "n", "rack"].includes(k) && v != null && String(v).trim() !== "");
   }
 
   ARC.ISOBREED = { sheetHtml, bind, open, typed, nextNames, baseOf, speciesOf, titleName, salesRows, countOf, MAX_BINS, MAX_SPLIT };
