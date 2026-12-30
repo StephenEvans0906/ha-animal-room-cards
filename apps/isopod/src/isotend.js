@@ -27,10 +27,27 @@
 
   // ---------- the care jobs a round is made of ----------
   // [key, Today's word in dueSchedule, the label, the event that does it, the bin's date field, the kit icon]
-  const JOBS = [["mist", "Misting", "Misted + Fed", "Misted & Fed", "last_care", "drop"], ["protein", "Protein", "Protein", "Protein", "protein", "food"], ["calcium", "Calcium", "Calcium", "Calcium", "calcium", "bone"], ["topup", "Top-Up", "Top-Up", "Litter / Substrate Top-Up", "topup", "leaf"]];
+  // (plain words first, the hobby word in brackets: a beginner didn't know "Top-Up", "Mancae" or what protein to give)
+  const PLAIN = { protein: "Protein (e.g. Fish Flakes)", calcium: "Calcium (e.g. Cuttlebone)", topup: "Top Up Leaf Litter", mancae: "Babies Spotted (Mancae)" };
+  const JOBS = [["mist", "Misting", "Misted + Fed", "Misted & Fed", "last_care", "drop"], ["protein", "Protein", PLAIN.protein, "Protein", "protein", "food"], ["calcium", "Calcium", PLAIN.calcium, "Calcium", "calcium", "bone"], ["topup", "Top-Up", PLAIN.topup, "Litter / Substrate Top-Up", "topup", "leaf"]];
+  // what a job is, said in its toast (with Undo) the first 3 times it's logged from a one-tap button on this phone: a tap
+  // to find out what "Top-Up" meant logged it, and only the toast explained the word (l-beginner)
+  const WHAT = { mist: "That means a spray of water on the damp end and fresh food put in.", protein: "That means a pinch of protein, such as fish flakes, shrimp pellets or dried mealworms.", calcium: "That means calcium for their shells, such as cuttlebone, eggshell or limestone.", topup: "That means a fresh layer of dry leaves on top, which is also their main food." };
+  function jobSaid(k, name) {
+    const n = +(pref(`said/${k}`) || 0); if (!WHAT[k] || n >= 3) return "";
+    pref(`said/${k}`, String(n + 1));
+    return `. ${WHAT[k]} Tap Undo if you didn't do it.`;
+  }
+  // a one-tap job (Today's round, the colony page's buttons): saved at once with Undo, its toast saying what it is at first
+  function logJob(card, name, k, what) {
+    const food = what != null ? what : (k === "protein" || k === "calcium") && card._lastFoods ? card._lastFoods(name, J[k].ev)[0] || "" : "";
+    const more = jobSaid(k, name);
+    return card._logVia("isopod_log", { species: name, event: J[k].ev, ...(food ? { what: food } : {}) }, name, I_LOG, more, k === "topup" ? `✅ ${name} Topped Up${more}` : "");
+  }
   const J = Object.fromEntries(JOBS.map((x) => [x[0], { key: x[0], word: x[1], label: x[2], ev: x[3], field: x[4], ic: x[5] }]));
   const BY_WORD = Object.fromEntries(JOBS.map((x) => [x[1], x[0]]));
-  const FINE = "Looks Fine"; // (a Note: the round's record that a bin was looked at and needed nothing)
+  const FINE = "Looks Fine";
+  const OPT = { "Mancae Spotted": "Babies Spotted (Mancae)", "Litter / Substrate Top-Up": "Top Up Leaf Litter (Litter / Substrate Top-Up)", Protein: "Protein (e.g. Fish Flakes)", Calcium: "Calcium (e.g. Cuttlebone)" }; // (a Note: the round's record that a bin was looked at and needed nothing)
 
   // ---------- racks and sorting ----------
   const rackOf = (b) => String(((b && (b._d || parse(b.description))) || {}).rack || "").trim();
@@ -133,9 +150,7 @@
       return card._undo(I_LOG, id);
     }
     if (String(k).startsWith("job:")) return card._jobDone ? card._jobDone(b, k.slice(4)) : false;
-    if (k === "mist") return card._tendBin(name, true);
-    if (k === "protein" || k === "calcium") return card._quickLog(name, J[k].ev);
-    return card._logVia("isopod_log", { species: name, event: J[k].ev }, name, I_LOG);
+    return logJob(card, name, k);
   }
   async function doFine(card, name) {
     const id = todayEntry(card, name, (d) => d.event === "Note" && String(d.note || "").trim() === FINE);
@@ -261,8 +276,8 @@
   // ---------- the Log sheet (Siphon's: a colony and what you did, 2 taps; Several Colonies) ----------
   // [key, label, icon, how: "now" (saved at once, Undo in the toast), "form" (the colony's History tab, that entry's form),
   // "buy" / "sale" (the card's own forms), "est" (Count Estimate)]
-  const KINDS = [["mist", "Misted + Fed", "drop", "now"], ["mistonly", "Misted Only", "mist", "now"], ["fedonly", "Fed Only", "food", "now"], ["protein", "Protein", "food", "now"], ["calcium", "Calcium", "bone", "now"], ["topup", "Top-Up", "leaf", "now"], ["fine", FINE, "eye", "now"],
-    ["count", "Count", "isopod", "form"], ["est", "Count Estimate", "calc", "est"], ["mancae", "Mancae Spotted", "egg", "now"], ["problem", "Mold / Mites", "warn", "form"], ["loss", "Loss", "refuse", "form"], ["split", "Split", "split", "form"], ["note", "Note", "note", "form"], ["buy", "Purchase", "receipt", "buy"], ["sale", "Sale", "cash", "sale"]];
+  const KINDS = [["mist", "Misted + Fed", "drop", "now"], ["mistonly", "Misted Only", "mist", "now"], ["fedonly", "Fed Only", "food", "now"], ["protein", PLAIN.protein, "food", "now"], ["calcium", PLAIN.calcium, "bone", "now"], ["topup", PLAIN.topup, "leaf", "now"], ["fine", FINE, "eye", "now"],
+    ["count", "Count", "isopod", "form"], ["est", "Count Estimate", "calc", "est"], ["mancae", PLAIN.mancae, "egg", "now"], ["problem", "Mold / Mites", "warn", "form"], ["loss", "Loss", "refuse", "form"], ["split", "Split", "split", "form"], ["note", "Note", "note", "form"], ["buy", "Purchase", "receipt", "buy"], ["sale", "Sale", "cash", "sale"]];
   const KIND_EV = { mist: "Misted & Fed", mistonly: "Misted & Fed", fedonly: "Misted & Fed", protein: "Protein", calcium: "Calcium", topup: "Litter / Substrate Top-Up", mancae: "Mancae Spotted", count: "Count Update", problem: "Mold / Mites", loss: "Loss", split: "Split", note: "Note" };
   // what Several Colonies can log at once (a count, a split, a loss and money are one colony's)
   const MULTI = ["mist", "mistonly", "fedonly", "protein", "calcium", "topup", "fine", "mancae", "problem", "note"];
@@ -324,7 +339,7 @@
     const how = kind[3], from = s.open;
     if (how === "now") {
       Object.assign(s, { isoSheet: false });
-      if (k === "mist") return card._tendBin(name, true);
+      if (J[k]) return logJob(card, name, k);
       if (k === "fine") return doFine(card, name);
       const data = kindData(k, card, name), said = k === "mistonly" ? `✅ ${name} Misted` : k === "fedonly" ? `✅ ${name} Fed` : "";
       return card._logVia("isopod_log", { species: name, ...data }, name, I_LOG, "", said);
@@ -367,19 +382,19 @@
     for (const ev of ["Protein", "Calcium"]) {
       const bt = q.querySelector(`[data-q="${ev}"]`); if (!bt) continue;
       const foods = card._lastFoods ? card._lastFoods(name, ev).slice(0, 3) : [];
-      const fm = Kt.qmenu({ key: `${ev}-${name}`, label: ev, ic: kic(ev === "Protein" ? "food" : "bone", 20), text: ev, items: `${foods.length ? foods.map((f) => `<button type="button" data-qfood="${esc(f)}" data-qev="${ev}">${kic(ev === "Protein" ? "food" : "bone", 20)}${esc(f)}</button>`).join("") : `<button type="button" data-qfood="" data-qev="${ev}">${kic(ev === "Protein" ? "food" : "bone", 20)}${ev}</button>`}<button type="button" class="k-qother" data-qother="${ev}">Other Food…</button>`, attrs: `data-qmenu="${ev}"` });
+      const fm = Kt.qmenu({ key: `${ev}-${name}`, label: PLAIN[ev.toLowerCase()], ic: kic(ev === "Protein" ? "food" : "bone", 20), text: PLAIN[ev.toLowerCase()], items: `${foods.length ? foods.map((f) => `<button type="button" data-qfood="${esc(f)}" data-qev="${ev}">${kic(ev === "Protein" ? "food" : "bone", 20)}${esc(f)}</button>`).join("") : `<button type="button" data-qfood="" data-qev="${ev}">${kic(ev === "Protein" ? "food" : "bone", 20)}${PLAIN[ev.toLowerCase()]}</button>`}<button type="button" class="k-qother" data-qother="${ev}">Other Food…</button>`, attrs: `data-qmenu="${ev}"` });
       bt.insertAdjacentHTML("beforebegin", fm.tile); park(bt); add.push(fm.menu);
     }
     // Top-Up and Looks Fine beside them (before Sale): one tap each, saved at once with Undo
-    const sale = q.querySelector("#binsold"), extra = `<button type="button" class="qb k-pill" data-qtop="1" aria-label="${esc(`Top-Up: ${name}`)}"><span class="qi" aria-hidden="true">${kic("leaf", 20)}</span>Top-Up</button><button type="button" class="qb k-pill" data-qfine="1" aria-label="${esc(`${FINE}: ${name}`)}"><span class="qi" aria-hidden="true">${kic("eye", 20)}</span>${FINE}</button>`;
+    const sale = q.querySelector("#binsold"), extra = `<button type="button" class="qb k-pill" data-qtop="1" aria-label="${esc(`${PLAIN.topup}: ${name}`)}"><span class="qi" aria-hidden="true">${kic("leaf", 20)}</span>${PLAIN.topup}</button><button type="button" class="qb k-pill" data-qfine="1" aria-label="${esc(`${FINE}: ${name}`)}"><span class="qi" aria-hidden="true">${kic("eye", 20)}</span>${FINE}</button>`;
     if (sale) sale.insertAdjacentHTML("beforebegin", extra); else q.insertAdjacentHTML("beforeend", extra);
     q.classList.add("k-q6");
     const box = W.document.createElement("div"); box.innerHTML = add.join(""); [...box.children].forEach((el) => m.appendChild(el));
     // (after a choice, focus goes back to the button that opened the menu, on the page as drawn again)
     const back2 = (sel, p) => Promise.resolve(p).then((v) => { const o = card.shadowRoot.querySelector(`#ov ${sel}`); if (o) try { o.focus({ preventScroll: true }); } catch (e) { /* gone */ } return v; });
-    m.querySelectorAll("[data-qmf]").forEach((el) => el.addEventListener("click", once(card, `qmf:${name}:${el.dataset.qmf}`, () => back2('[data-qmenu="mist"]', el.dataset.qmf === "both" ? card._tendBin(name, true) : card._logVia("isopod_log", { species: name, ...kindData(el.dataset.qmf, card, name) }, name, I_LOG, "", el.dataset.qmf === "mistonly" ? `✅ ${name} Misted` : `✅ ${name} Fed`)))));
-    m.querySelectorAll("[data-qfood]").forEach((el) => el.addEventListener("click", once(card, `qfood:${name}:${el.dataset.qev}`, () => back2(`[data-qmenu="${el.dataset.qev}"]`, card._logVia("isopod_log", { species: name, event: el.dataset.qev, ...(el.dataset.qfood ? { what: el.dataset.qfood } : {}) }, name, I_LOG)))));
-    q.querySelector("[data-qtop]")?.addEventListener("click", once(card, `qtop:${name}`, () => card._logVia("isopod_log", { species: name, event: J.topup.ev }, name, I_LOG, "", `✅ ${name} Topped Up`)));
+    m.querySelectorAll("[data-qmf]").forEach((el) => el.addEventListener("click", once(card, `qmf:${name}:${el.dataset.qmf}`, () => back2('[data-qmenu="mist"]', el.dataset.qmf === "both" ? logJob(card, name, "mist") : card._logVia("isopod_log", { species: name, ...kindData(el.dataset.qmf, card, name) }, name, I_LOG, "", el.dataset.qmf === "mistonly" ? `✅ ${name} Misted` : `✅ ${name} Fed`)))));
+    m.querySelectorAll("[data-qfood]").forEach((el) => el.addEventListener("click", once(card, `qfood:${name}:${el.dataset.qev}`, () => back2(`[data-qmenu="${el.dataset.qev}"]`, logJob(card, name, el.dataset.qev.toLowerCase(), el.dataset.qfood)))));
+    q.querySelector("[data-qtop]")?.addEventListener("click", once(card, `qtop:${name}`, () => logJob(card, name, "topup")));
     q.querySelector("[data-qfine]")?.addEventListener("click", once(card, `qfine:${name}`, () => doFine(card, name)));
     m.querySelectorAll("[data-qother]").forEach((el) => el.addEventListener("click", () => { const s = st(card); s.ev = el.dataset.qother; s.isoDtab = "log"; card._render(); setTimeout(() => card.shadowRoot.querySelector("#ov #ffood")?.focus(), 40); }));
     if (Kt.qmenuBind) Kt.qmenuBind(card.shadowRoot);
@@ -481,6 +496,7 @@
     if (hd && lv && lv.getAttribute("aria-level")) hd.setAttribute("aria-level", lv.getAttribute("aria-level"));
     // the Count Update form: Count Estimate beside its box
     const qty = m.querySelector("#qty"), ev = m.querySelector("#ev");
+    if (ev) [...ev.options].forEach((o) => { const t = OPT[o.value]; if (t && o.textContent !== t) o.textContent = t; });
     if (qty && ev && ev.value === "Count Update" && !m.querySelector("#estform")) qty.insertAdjacentHTML("afterend", `<button type="button" class="k-btn text iso-estlink" id="estform" data-estopen="${esc(b.summary)}">${kic("calc", 18)}Count Estimate</button>`);
     quickMenus(card, m, b);
     dfabShow(card);
@@ -636,5 +652,5 @@
 .iso-vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 `;
 
-  ARC.ISOTEND = { css, JOBS, KINDS, MULTI, FINE, round, progress, todayView, viewSwitchHtml, progressHtml, roundHtml, remindHtml, sortMode, sortBins, rackOf, hasRacks, sortBtnHtml, sheetHtml, overlays, bind, back, detail, dfabShow, estimate, pace, paceHtml, doJob, doFine, doMany, groupJobs, dueList, tendAll, mineNow };
+  ARC.ISOTEND = { css, JOBS, KINDS, MULTI, FINE, round, progress, todayView, viewSwitchHtml, progressHtml, roundHtml, remindHtml, sortMode, sortBins, rackOf, hasRacks, sortBtnHtml, sheetHtml, overlays, bind, back, detail, dfabShow, estimate, pace, paceHtml, doJob, doFine, doMany, groupJobs, PLAIN, logJob, dueList, tendAll, mineNow };
 })();

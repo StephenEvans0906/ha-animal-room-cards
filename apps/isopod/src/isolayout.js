@@ -28,7 +28,11 @@
   const iosApp = () => !!(W.Capacitor && W.Capacitor.getPlatform && W.Capacitor.getPlatform() === "ios");
   const storeName = () => (iosApp() ? "The App Store" : "Google Play");
   const LS = () => { try { return W.localStorage; } catch (e) { return null; } };
-  const SCHED_WORD = { protein: ["🍤", "Protein"], calcium: ["🦴", "Calcium"], topup: ["🍂", "Litter / Substrate Top-Up"] };
+  // (plain words first, the hobby word in brackets, as the Tending Round says them: isotend.js PLAIN)
+  const SCHED_WORD = { protein: ["🍤", "Protein (e.g. Fish Flakes)", "Protein"], calcium: ["🦴", "Calcium (e.g. Cuttlebone)", "Calcium"], topup: ["🍂", "Top Up Leaf Litter", "Litter / Substrate Top-Up"] };
+  // Coming Up's lines name the job as Today does ("Top Up Leaf Litter: Zebra", not "Top-Up: Zebra")
+  const PLAIN_KIND = { Misting: "Misted + Fed", "Top-Up": "Top Up Leaf Litter", Protein: "Protein (e.g. Fish Flakes)", Calcium: "Calcium (e.g. Cuttlebone)" };
+  const plainNamed = (t) => String(t).replace(/^(Misting|Top-Up|Protein|Calcium): /, (m, k) => `${PLAIN_KIND[k]}: `);
   const plural = (n, one, many) => `${n} ${n === 1 ? one : many || `${one}s`}`;
   const app = () => W.IsoApp || null;
   // ---- the shared app kit (lib/appkit.js): rows in groups under headings, kit chips, kit log rows ----
@@ -451,8 +455,8 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
     for (const k of byBin ? [] : ["protein", "calcium", "topup"]) {
       const names = due[k] || [];
       if (!names.length) continue;
-      const [ic, word] = SCHED_WORD[k], ev = k === "topup" ? "Litter / Substrate Top-Up" : word;
-      cards.push(sect(`${ic} ${esc(word)} (${names.length})`, names.map((n) => k ? kRow(kic(evIcon(word)), esc(n), esc(dueSub(word, { protein: "Protein", calcium: "Calcium", topup: "Top-Up" }[k], n)[0]), `data-open="${esc(n)}"`, go(`data-qlog="${esc(ev)}" data-bin="${esc(n)}"`, `${word}: ${n}`, `${ic} Done`), dueSub(word, { protein: "Protein", calcium: "Calcium", topup: "Top-Up" }[k], n)[1])
+      const [ic, word, ev] = SCHED_WORD[k];
+      cards.push(sect(`${ic} ${esc(word)} (${names.length})`, names.map((n) => k ? kRow(kic(evIcon(ev)), esc(n), esc(dueSub(word, { protein: "Protein", calcium: "Calcium", topup: "Top-Up" }[k], n)[0]), `data-open="${esc(n)}"`, go(`data-qlog="${esc(ev)}" data-bin="${esc(n)}"`, `${word}: ${n}`, `${ic} Done`), dueSub(word, { protein: "Protein", calcium: "Calcium", topup: "Top-Up" }[k], n)[1])
         : `<div class="iso-row"><button class="nmb" data-open="${esc(n)}">${esc(n)}</button><button class="go" data-qlog="${esc(ev)}" data-bin="${esc(n)}" aria-label="${esc(word)}: ${esc(n)}">${ic} Done</button></div>`).join("")));
     }
     const probs = byBin ? [] : c.live.filter((b) => String(b._d.problem || "").trim());
@@ -477,8 +481,8 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
     if (tr) { const sk = R.skipped ? R.skipped() : new Set(); next = next.map((d) => (d.date < tr.from || d.date > tr.to ? d : { ...d, named: (d.items || []).some((it) => sk.has(it.bin)) ? (() => { const by = {}; d.items.filter((it) => sk.has(it.bin)).forEach((it) => { (by[it.kind] = by[it.kind] || []).push(it.bin); }); return Object.entries(by).map(([k, v]) => `${k}: ${v.join(", ")}`); })() : [] })).filter((d) => d.named.length); }
     const room = R && c.live.length ? R.todayHtml(card) : { top: "", bottom: "" };
     const wbHtml = wb ? R.welcomeHtml(card, wb, dueCount(card, c)) : "";
-    const nextHtml = !next.length ? "" : k ? kSect("Coming Up", next.slice(0, 7).map((d) => kRow(kic("today"), esc(ARC.prettyShort ? ARC.prettyShort(d.date) : d.date), esc(d.named.join(" · ")), "")).join(""))
-      : `<div class="iso-card"><h2>🗓️ Coming Up</h2>${next.slice(0, 7).map((d) => `<div class="iso-row"><span class="nm"><b>${esc(ARC.prettyShort ? ARC.prettyShort(d.date) : d.date)}</b><small>${esc(d.named.join(" · "))}</small></span></div>`).join("")}</div>`;
+    const nextHtml = !next.length ? "" : k ? kSect("Coming Up", next.slice(0, 7).map((d) => kRow(kic("today"), esc(ARC.prettyShort ? ARC.prettyShort(d.date) : d.date), esc(d.named.map(plainNamed).join(" · ")), "")).join(""))
+      : `<div class="iso-card"><h2>🗓️ Coming Up</h2>${next.slice(0, 7).map((d) => `<div class="iso-row"><span class="nm"><b>${esc(ARC.prettyShort ? ARC.prettyShort(d.date) : d.date)}</b><small>${esc(d.named.map(plainNamed).join(" · "))}</small></span></div>`).join("")}</div>`;
     const body = !c.live.length
       ? emptyHtml("📅", "Nothing Due Yet", "Once you add a colony, what needs misting, feeding and topping up shows here each day.", `<div class="iso-btns"><button class="k-btn pri iso-btn gold" id="addbtn">🌱 Add Your First Colony</button></div>`)
       : wbHtml + room.top + (T ? T.remindHtml(rd.p.total - rd.p.done) + (rd.p.total || cards.length ? T.viewSwitchHtml() + T.progressHtml(rd.p) : "") : "") + (cards.length ? cards.join("") : wbHtml ? "" : emptyHtml("🌿", "All Caught Up", "Every colony is tended. Nice work.", K() ? `<button class="k-btn pri iso-btn" id="isofab2">${kic("plus", 20)}Log Something</button>` : "")) + nextHtml + room.bottom;
