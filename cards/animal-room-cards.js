@@ -2118,7 +2118,7 @@ class FishRoomCard extends RoomCardBase {
   // icon, and the tank page has none (its quick tiles and Log tab do the same), so it doesn't sit over values (s-shrimp at
   // 200%; test5932). Read from this element's own size: the page's 16px, times the phone's text size.
   _appBigText() {
-    if (window.APPKIT && window.APPKIT.bigText) { window.APPKIT.bigText(this); return; } // (the shared kit's: data-k-bigtext, as Corkbark and Leaflitter)
+    if (window.ARC.APP && window.ARC.APP.bigText && window.ARC.APP.bigText(this)) return; // (the shared kit's, through applayout.js: data-k-bigtext, as Corkbark and Leaflitter)
     let big = false; try { big = parseFloat(getComputedStyle(this).fontSize) >= 24; } catch (e) { big = false; }
     if (this.hasAttribute("data-k-bigtext") !== big) this.toggleAttribute("data-k-bigtext", big);
   }

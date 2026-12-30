@@ -1447,5 +1447,8 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
       if (h.getAttribute("aria-level") !== String(n)) h.setAttribute("aria-level", String(n));
     });
   }
-  ARC.APP = { MARK, gearTitleOnce, headLevels, spFindHtml, spFindBind, multiBind, sortBind, logMulti, checkGroup, scrollKeep, scrollPut, chipInView, todayGroups, MULTI_KINDS, xfab, ic, PATHS, EMOJI, deEmoji, iconize, toastIcon, CSS, appBar, ib, menu, todayHtml, tanksHtml, tankCard, tankRow, tankPage, logSheet, sortSheet, sortPref, sortSave, sortTanks, SORTS, SORT_TOAST, KINDS, KIND_ICON, GROUP_SHOW };
+  // big text (the card's _appBigText): the shared kit's data-k-bigtext when the kit is loaded (only this app-only file
+  // may use the kit: test3410); false without it, so the card measures for itself
+  const bigText = (el) => { const K = window.APPKIT; if (!K || !K.bigText) return false; K.bigText(el); return true; };
+  ARC.APP = { MARK, gearTitleOnce, headLevels, bigText, spFindHtml, spFindBind, multiBind, sortBind, logMulti, checkGroup, scrollKeep, scrollPut, chipInView, todayGroups, MULTI_KINDS, xfab, ic, PATHS, EMOJI, deEmoji, iconize, toastIcon, CSS, appBar, ib, menu, todayHtml, tanksHtml, tankCard, tankRow, tankPage, logSheet, sortSheet, sortPref, sortSave, sortTanks, SORTS, SORT_TOAST, KINDS, KIND_ICON, GROUP_SHOW };
 })();
