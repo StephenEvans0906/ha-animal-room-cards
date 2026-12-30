@@ -116,6 +116,8 @@ The log fell 5 days behind once (Dec 24-29). From now on step 10 happens in the 
 | 2026-12-29 | Siphon | App Store | 1.0.2 / 5033 | a628d89 | Submitted 10:06 PM AZ; pulled back 10:22 PM (notes left out Your Own Jobs and reminder taps) |
 | 2026-12-29 | Siphon | App Store | 1.0.2 / 5034 | 7ea6f9c | Submitted 10:22 PM AZ (siphon-ios-submit --resubmit); releases automatically after approval |
 | 2026-12-30 | Siphon | App Store | 1.0.2 / 5034 | 7ea6f9c | Approved ~7:20 AM AZ, Ready for Distribution (released automatically) ~7:30 AM AZ |
+| 2026-12-29 | Siphon | Google Play | 1.0.10 / 10 | 237256f | Published to closed testers (seen live Dec 30 by the PC session) |
+| 2026-12-30 | All 3 | Google Play | listing | - | New phone screenshots (v2, real photos) submitted for review ~8:30 AM AZ; not labeled AI. Siphon icon and feature graphic declared AI |
 
 ## After Duet R11 (Stephen, Dec 27 2026)
 - Split the GitHub test run across 3 machines (a matrix in .github/workflows/test.yml, each running a third of test/run.js),

@@ -87,3 +87,5 @@ Times are UTC in this log (Stephen is Arizona time = UTC-7; quote him local time
 | 2026-12-29 10:25 PM AZ | Release-notes gate: every user-facing change in a store upload has a notes line or a reason; blocks the iPhone submits and Play uploads for all 3 apps (helper) | 1.5-2.5 h, done 12:00-1:00 AM | Done 10:40 PM (74dbf706) |
 | 2026-12-29 11:00 PM AZ | New store screenshots: Siphon iPhone sizes, Corkbark and Leaflitter Play + iPhone (3 helpers) | 1-1.5 h, done 12:00-12:30 AM | Done 11:28 PM |
 | 2026-12-29 11:30 PM AZ | Corkbark + Leaflitter store images redone with real photos (2 helpers) | 45-75 min, done 12:15-12:45 AM | Done 11:45 PM |
+| 2026-12-30 8:20 AM AZ | Token push: QA sweep, Corkbark/Leaflitter notes, Siphon listing API, tablet shots, store videos (5 helpers) | 1.5-3 h, done 9:50-11:20 AM | |
+| 2026-12-30 8:26 AM AZ | Photo-based feature graphics, all 3 apps (no AI artwork) | 30-45 min | |

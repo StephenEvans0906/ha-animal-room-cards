@@ -1,9 +1,12 @@
-# Sends Siphon's iPhone version 1.0.2 to App Review through Apple's API (scripts/ios-submit-siphon.js): version 1.0.2,
-# What's New from store/ios/release-1.0.2.md, the newest processed Codemagic build (5000+), export compliance, submit.
+# Sends a Siphon iPhone version to App Review through Apple's API (scripts/ios-submit-siphon.js): the version (made if
+# missing, release type as the live one), What's New from store/ios/release-<version>.md, optionally the screenshots in
+# store/ios/screenshots-v2/6.9 and /6.5 (replacing that version's sets; never the live version's), the newest processed
+# Codemagic build (5000+), export compliance, submit.
 # Run by hand only; a dry run reads and prints what it would do. "not ready yet" (exit 2) means the build is still
 # processing at Apple: run it again later. The key is never printed; nothing about sales or review contacts is read.
-# The release notes gate (scripts/notes-check.js, docs/launch/notes/siphon-ios-1.0.2.json) runs before it: a submit stops
-# when a user-facing change since 1.0.1 isn't in What's New or skipped with a reason; a dry run warns, then fails at the end.
+# The release notes gate (scripts/notes-check.js, docs/launch/notes/siphon-ios-<version>.json) runs before it: a submit stops
+# when a user-facing change since the last iPhone release isn't in What's New or skipped with a reason; a dry run warns,
+# then fails at the end.
 name: siphon-ios-submit
 on:
   workflow_dispatch:
@@ -12,8 +15,16 @@ on:
         description: "Dry run: only print what it would do"
         type: boolean
         default: true
+      version:
+        description: "Version to submit (store/ios/release-<version>.md and docs/launch/notes/siphon-ios-<version>.json must exist)"
+        type: string
+        default: "1.0.3"
+      screenshots:
+        description: "Replace this version's 6.9\" and 6.5\" iPhone screenshots with store/ios/screenshots-v2 first"
+        type: boolean
+        default: false
       resubmit:
-        description: "Pull 1.0.2 back from App Review first (only while Waiting For Review)"
+        description: "Pull the version back from App Review first (only while Waiting For Review)"
         type: boolean
         default: false
       build:
@@ -36,21 +47,23 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 0 # the notes check reads the history since 1.0.1
+          fetch-depth: 0 # the notes check reads the history since the last iPhone release
       - uses: actions/setup-node@v4
         with:
           node-version: 24
       - name: The submit checks
-        run: node test/test5403.js
-      - name: The release notes gate (every user-facing change since 1.0.1 is in What's New or skipped with a reason)
+        run: node test/test5403.js && node test/test5410.js
+      - name: The release notes gate (every user-facing change since the last iPhone release is in What's New or skipped with a reason)
         env:
           DRY: ${{ inputs.dry_run }}
           COMMIT: ${{ inputs.commit }}
+          VERSION: ${{ inputs.version }}
         run: |
-          if node scripts/notes-check.js siphon ios --version 1.0.2 --commit "$COMMIT"; then exit 0; fi
+          case "$VERSION" in ""|*[!0-9.]*) echo "::error::version must look like 1.0.3"; exit 1;; esac
+          if node scripts/notes-check.js siphon ios --version "$VERSION" --commit "$COMMIT"; then exit 0; fi
           if [ "$DRY" = "true" ]; then echo "::warning::The notes check failed: this dry run goes on to show the plan, then fails. A real submit stops here."; exit 0; fi
-          echo "::error::The notes check failed (above): nothing was sent to Apple. Fix docs/launch/notes/siphon-ios-1.0.2.json or the notes first."; exit 1
-      - name: Send iPhone 1.0.2 to App Review
+          echo "::error::The notes check failed (above): nothing was sent to Apple. Fix docs/launch/notes/siphon-ios-$VERSION.json or the notes first."; exit 1
+      - name: Send the iPhone version to App Review
         env:
           KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
           ISSUER: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
@@ -59,4 +72,6 @@ jobs:
           BUILD: ${{ inputs.build }}
           RESUBMIT: ${{ inputs.resubmit }}
           COMMIT: ${{ inputs.commit }}
-        run: node scripts/ios-submit-siphon.js $([ "$DRY" = "true" ] || echo --apply) $([ "$RESUBMIT" = "true" ] && echo --resubmit) "--build=$BUILD" "--commit=$COMMIT"
+          VERSION: ${{ inputs.version }}
+          SHOTS: ${{ inputs.screenshots }}
+        run: node scripts/ios-submit-siphon.js $([ "$DRY" = "true" ] || echo --apply) $([ "$RESUBMIT" = "true" ] && echo --resubmit) $([ "$SHOTS" = "true" ] && echo --shots=store/ios/screenshots-v2) "--version=$VERSION" "--build=$BUILD" "--commit=$COMMIT"

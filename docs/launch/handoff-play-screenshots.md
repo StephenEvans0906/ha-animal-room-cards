@@ -1,7 +1,11 @@
 # Handoff: New Phone Screenshots On Google Play (All 3 Apps)
 
-For the PC session (browser). Stephen approved these sets on Dec 29, 2026. Only the phone screenshots change:
-leave the text, icon, feature graphic, tablet screenshots and video alone.
+For the PC session (browser). Stephen approved these sets on Dec 29, 2026. The phone screenshots change, and the
+feature graphic (see Feature Graphics below): leave the text, icon, tablet screenshots and video alone.
+
+AI disclosure: if Play asks whether these images were created or edited using AI, the screenshots are NOT AI: they are
+real screens of the running app (made-up sample data) and our own real photos. The new feature graphics are NOT AI
+either. The app icon stays declared as AI (it was drawn with an AI assistant).
 
 Get the images from GitHub (public repo StephenEvans0906/ha-animal-room-cards, branch main). Download each PNG with
 its raw link, `https://raw.githubusercontent.com/StephenEvans0906/ha-animal-room-cards/main/<path>`, into a new folder on the PC.
@@ -22,6 +26,27 @@ All files are .png, 1080x1920. Don't upload compare.png.
    of sending.
 4. Check the listing preview shows 1-8 in order.
 
+## Feature Graphics
+Each new feature graphic (1024x500, 24-bit PNG, no alpha) is made only from our own real photos and a real screen of the
+running app, with the app's name and one line of text; no app icon, no drawn art (scripts/feature-graphic-v2.js).
+
+| App (Play Console) | Raw link | Photo and screen in it |
+|---|---|---|
+| Siphon | https://raw.githubusercontent.com/StephenEvans0906/ha-animal-room-cards/main/store/feature-graphic-v2.png | Stephen's planted betta tank; the Tanks screen |
+| Corkbark | https://raw.githubusercontent.com/StephenEvans0906/ha-animal-room-cards/main/store/reptile/feature-graphic-v2.png | Jennie's day gecko vivarium; the Animals screen |
+| Leaflitter | https://raw.githubusercontent.com/StephenEvans0906/ha-animal-room-cards/main/apps/isopod/store/feature-graphic-v2.png | Jennie's orange isopod; the Colonies screen |
+
+Each app: Main store listing → Graphics → Feature graphic: replace the current one with the new file, then save (send it
+for review with the screenshots). If Play asks, declare the feature graphic NOT created or edited using AI (real photos
+and real app screens only). The icon stays declared as AI: don't change the icon or its answer.
+
 ## Done
-Tell Stephen per app: saved and sent for review, or what stopped you. Note it in docs/launch/RELEASES.md's Log if you can
+Tell Stephen per app (screenshots and feature graphic): saved and sent for review, or what stopped you. Note it in docs/launch/RELEASES.md's Log if you can
 commit; otherwise the cloud session will.
+
+## Siphon Full Description (Update, Dec 30)
+The live Play description still says 554 animals and 167 plants. Replace Siphon's Full Description (Main store listing)
+with the text under "## Full Description (Max 4000)" in store/listing.md, from "Siphon keeps the whole fish room" through
+"Made by a fish keeper ... more than one tank." (3,996 characters; keep the line breaks and bullets). It now says 3303
+species and 913 plants and adds Quick menus and Add A Job. Leave the short description and title as they are.
+Send it for review together with the feature graphic change.

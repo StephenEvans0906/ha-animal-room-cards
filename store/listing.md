@@ -17,12 +17,13 @@ Siphon keeps the whole fish room in one place: every tank, rack and tub, what li
 New to it? Set Up My First Tank takes about a minute, or explore a sample tank first.
 
 Tanks, Today, Money
-• Tanks: every tank at a glance, with photo cards, its next task and any warning, sorted your way
+• Tanks: every tank at a glance, with photo cards, its next task and any warning
 • Today: everything due across all your tanks, with the same job on several tanks grouped into one row
 • + Log from anywhere, and Log For Several Tanks: one water change, feeding or filter clean for a whole rack at once
 
 For Every Tank
-• One-tap logs: water changes, feeding, filter cleans, trims and doses
+• Quick menus: tap Water Change, pick 10%, 30% or 50%. Feeding, filter cleans and doses are one tap
+• Add A Job: your own jobs for any tank, repeating or just once, like a new bulb
 • Learns your rhythm from your log and offers a schedule
 • Maintenance Days: pick your tank-work days and due dates move onto them
 • Phone reminders you can act on (Siphon Pro): Log It, In 2 Hours or Tomorrow, right from the notification
@@ -30,15 +31,14 @@ For Every Tank
 • Warnings when KH, pH or GH keeps falling, or pH or temperature swings between tests
 • Water insights (Siphon Pro): how fast nitrate builds and how often to change water to stay under your target
 • Equipment with cleaning schedules: canisters, sponges, CO2, wavemakers
-• Calculators: water change, dosing, medication course, tank volume, hardness and salinity
-• US units: gallons, inches and °F, with volume worked out from the dimensions
+• Calculators: water change, dosing, medication, tank volume, hardness and salinity
+• US units: gallons, inches and °F
 
 Livestock That Stays Right
 • Counts that follow what you log: added, born, sold, lost, recounted
 • Shrimp colony estimates, molts, berried females and breeding notes
 • Species & Plant Guide: 3303 fish, shrimp, snails, corals and more, with care cards, Good and Bad Tankmates, Compare, and Use These Settings for tank water targets
 • Will It Fit? Check a fish against your tank's size, water and tankmates before you buy
-• Undo or delete entries: the counts follow
 
 On Your Home Screen
 • A Today widget with everything that's due, plus Next Up, Tank and Water Tests widgets
