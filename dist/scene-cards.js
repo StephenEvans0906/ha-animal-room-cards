@@ -150,7 +150,7 @@ const WALL = `
 .lts { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); grid-auto-rows:minmax(104px,1fr); gap:12px; }
 .lt { display:flex; flex-direction:column; justify-content:space-between; gap:8px; padding:18px; border-radius:20px; background:var(--surface); font-size:19px; font-weight:700; line-height:1.2; cursor:pointer; transition:background .25s,color .25s,opacity .12s; } .lt ha-icon { --mdc-icon-size:32px; color:var(--muted); } .lt small { display:block; margin-top:4px; font-size:16px; font-weight:600; color:var(--muted); }
 .lt.lit { background:linear-gradient(160deg,var(--c),color-mix(in srgb,var(--c) 78%,#7a4a1c)); color:var(--ci); } .lt.lit :is(ha-icon,small) { color:inherit; } .lt.gone { color:var(--muted); } .lt.gone ha-icon { color:var(--warn); }
-.hm, .hm * { -webkit-tap-highlight-color:transparent; } .hm { position:relative; min-width:0; min-height:0; flex:1; container-type:inline-size; display:grid; place-items:center; overflow:hidden; } .hm .fit { position:relative; aspect-ratio:var(--ar); width:min(100cqw,(100dvh - 150px)*var(--ar)); } .hm :is(canvas,svg) { position:absolute; inset:0; width:100%; height:100%; } .hm canvas { border-radius:20px; pointer-events:none; }
+.hm, .hm * { -webkit-tap-highlight-color:transparent; } .hm { position:relative; min-width:0; min-height:0; flex:1; container-type:inline-size; display:grid; place-items:center; overflow:hidden; border-radius:20px; background:#100f0e; } .hm .fit { position:relative; overflow:hidden; aspect-ratio:var(--ar); width:min(100cqw,(100dvh - 150px)*var(--ar)); } .hm :is(canvas,svg) { position:absolute; inset:0; width:100%; height:100%; } .hm canvas { inset:auto; left:var(--cx,0); top:var(--cy,0); width:var(--cw,100%); height:var(--ch,100%); pointer-events:none; -webkit-mask-image:linear-gradient(90deg,#0000,#000 2%,#000 97.5%,#0000); mask-image:linear-gradient(90deg,#0000,#000 2%,#000 97.5%,#0000); } /* its sides run out into the panel, which is as wide as the buttons above */
 .hm .bot { fill:var(--good); stroke:var(--bg); stroke-width:4; pointer-events:none; } .hm .rp { fill:transparent; stroke:none; cursor:pointer; } .hm .rp.on { fill:color-mix(in srgb,var(--acc) 42%,transparent); stroke:var(--acc); stroke-width:5; } .hm .rp:focus-visible { outline:none; stroke:var(--acc); stroke-width:5; }
 .hm text { font:700 25px var(--font,sans-serif); letter-spacing:.09em; fill:#f6ecdc; opacity:.78; text-anchor:middle; pointer-events:none; paint-order:stroke; stroke:#0b0908cc; stroke-width:7px; stroke-linejoin:round; } .hm text.up { opacity:1; } .hm text.sm { font-size:22px; letter-spacing:0; } .hm text.bad { fill:var(--warn); }
 .box .wait { display:grid; place-items:center; color:var(--muted); font-size:18px; font-weight:600; }
@@ -890,7 +890,7 @@ if (host) this._map.show(modes.flatMap((x) => x.items || []).filter((i) => i.lam
 }
 _mapOk() { return Boolean(this._map && this._map.ready); }
 _mapWord(t, at, up) { return t.map((l, i) => `<text class="${up ? "up" : ""}" x="${at[0]}" y="${at[1] + 9 + (i - (t.length - 1) / 2) * 30}">${esc(l)}</text>`).join(""); }
-_mapBody(inner, extra = "") { const [w, h] = this._config.wall.map.size; return `<div class="hm" style="--ar:${w / h}"><div class="fit"><svg viewBox="0 0 ${w} ${h}" role="group" aria-label="House Map">${inner}</svg></div>${extra ? `<div class="ex">${extra}</div>` : ""}</div>`; }
+_mapBody(inner, extra = "") { const [w, h] = this._config.wall.map.size, [x, y, a, b] = this._config.wall.map.view || [0, 0, w, h], pc = (n) => `${+(n * 100).toFixed(3)}%`; return `<div class="hm" style="--ar:${a / b};--cx:${pc(-x / a)};--cy:${pc(-y / b)};--cw:${pc(w / a)};--ch:${pc(h / b)}"><div class="fit"><svg viewBox="${x} ${y} ${a} ${b}" role="group" aria-label="House Map">${inner}</svg></div>${extra ? `<div class="ex">${extra}</div>` : ""}</div>`; }
 _sees(x) {
 const s = this._st(x.sees), ago = s ? Date.now() - Date.parse(s.last_changed) : NaN, seen = (this._glowed = this._glowed || new Set()), at = (this._glowT = this._glowT || {});
 const stuck = Boolean(s && s.state === "on" && ago >= 600000), on = Boolean(s) && !stuck && (s.state === "on" || (s.state === "off" && ago < 60000 && seen.has(x.sees))); // on for 10 minutes: the sensor hangs, nobody stands there that long
@@ -1028,8 +1028,26 @@ this._h = h;
 if (this._c.hide_menu && !this._hid) { this._hid = true; this._menu = h.dockedSidebar !== undefined && h.dockedSidebar !== "always_hidden"; this._put(); }
 if (this._card) this._card.hass = h; else this._load();
 }
-connectedCallback() { this._put(); if (this._h && !this._card) this._load(); if (this._c && this._c.refresh) this._w = setInterval(() => this._check(), 60000); }
-disconnectedCallback() { clearTimeout(this._t); this._t = null; clearInterval(this._w); }
+connectedCallback() {
+if (this._c && this._c.hide_bar) {
+if (!this._holds) {
+this._holds = true;
+const stop = () => { clearTimeout(this._hold); this._hold = null; };
+this.addEventListener("pointerdown", (e) => { stop(); if (e.composedPath().some((x) => x.classList && x.classList.contains("clk"))) this._hold = setTimeout(() => { this._bar(true); clearTimeout(this._shown); this._shown = setTimeout(() => this._bar(false), 120000); }, 2000); });
+for (const n of ["pointerup", "pointercancel", "pointerleave"]) this.addEventListener(n, stop);
+}
+this._bar(false);
+}
+this._put(); if (this._h && !this._card) this._load(); if (this._c && this._c.refresh) this._w = setInterval(() => this._check(), 60000); }
+disconnectedCallback() { clearTimeout(this._t); this._t = null; clearInterval(this._w); clearTimeout(this._hold); clearTimeout(this._shown); this._bar(true); this._root = null; }
+_bar(show) {
+if (!this._root) { let n = this; while (n && n.localName !== "hui-root") n = n.parentNode || n.host; this._root = n || null; }
+const root = this._root, bar = root && root.shadowRoot && root.shadowRoot.querySelector(".header");
+if (!bar) return;
+bar.style.display = show ? "" : "none";
+if (show) root.style.removeProperty("--header-height"); else root.style.setProperty("--header-height", "0px");
+window.dispatchEvent(new Event("resize")); // the page measures again how much room it has
+}
 async _check() {
 if (this._old) { if (this._card && this._card.resting !== false) this._reload(); return; }
 if (this._asking || !this._card || Date.now() - (this._checked || 0) < 590000) return;
