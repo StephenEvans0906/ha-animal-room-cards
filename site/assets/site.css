@@ -305,3 +305,16 @@ details.faq > div strong, details.faq > div b { color: var(--text); }
 .count-row li { display: flex; flex-direction: column; }
 .count-row strong { font-size: 2rem; line-height: 1.1; color: var(--accent); }
 .count-row span { color: var(--muted); font-size: .95rem; }
+/* Promo video: a poster button until tapped (site.js puts the youtube-nocookie player in its place), so nothing loads from YouTube before that */
+.video { position: relative; max-width: 880px; margin: 0 auto; aspect-ratio: 16 / 9; border-radius: 18px; overflow: hidden; border: 1px solid var(--line); background: var(--bg-3); box-shadow: var(--shadow); }
+.video-play { all: unset; box-sizing: border-box; display: block; width: 100%; height: 100%; cursor: pointer; position: relative; }
+.video-play img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.video-play .video-btn { position: absolute; left: 50%; top: 50%; width: 76px; height: 76px; margin: -38px 0 0 -38px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: var(--accent-ink); box-shadow: 0 10px 30px rgba(0, 0, 0, .45); transition: transform .15s ease; }
+.video-play .video-btn svg { width: 30px; height: 30px; margin-left: 4px; }
+.video-play:hover .video-btn { transform: scale(1.06); }
+.video-play:focus-visible { outline: 3px solid var(--accent); outline-offset: -6px; border-radius: 18px; }
+.video iframe { display: block; width: 100%; height: 100%; border: 0; }
+.video-note { text-align: center; margin: 12px auto 0; max-width: 640px; font-size: .9rem; }
+.photo-strip { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 26px 0 28px; }
+.photo-strip img { width: 100%; height: auto; aspect-ratio: 16 / 7; object-fit: cover; border-radius: 14px; border: 1px solid var(--line); background: var(--bg-3); }
+@media (max-width: 480px) { .photo-strip { grid-template-columns: 1fr; } .video-play .video-btn { width: 64px; height: 64px; margin: -32px 0 0 -32px; } }
