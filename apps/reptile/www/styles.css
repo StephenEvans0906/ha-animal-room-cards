@@ -366,6 +366,13 @@ main .card .acts .btn { flex: 1 1 9rem; }
 .bulkbar .bulklbl { font-size: 14px; color: var(--soft); font-weight: 600; }
 .bulklist .bulkrow { border-bottom: 1px solid rgba(255,255,255,.06); }
 .bulklist .bulkrow > span { min-width: 0; }
+/* the feeding list's Fed / Refused / Skip per animal (corkfix) */
+.bulklist .bkfeed { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; padding: 8px 0; }
+.bulklist .bkfeed .bkname { flex: 1 1 140px; min-width: 0; }
+.bulklist .bkfeed .bkout { margin: 0; flex: 0 0 auto; }
+.bulklist .bkfeed .bkout button { min-height: 40px; padding: 0 12px; }
+.bulklist .bkfeed.bkoff .bkname { opacity: .65; }
+.thaw b { font-weight: 700; }
 /* selling, labels and import (rapp.js; tests 2140-2159) */
 .lprev svg { display: block; width: 100%; height: auto; background: #fff; border-radius: 8px; margin: 6px 0 10px; }
 .hoimg { text-align: center; } .hoimg img { max-width: 100%; max-height: 200px; object-fit: contain; border-radius: 10px; }
@@ -403,3 +410,5 @@ main > .k-empty:first-child { margin-top: 0; } /* (the page already starts 12 un
 .buyline { margin-top: 6px; color: var(--sand); } .oldchip { margin-left: 6px; vertical-align: middle; min-height: 22px; font-size: .75rem; }
 /* a guide entry whose care is based on close relatives (rapp.js estHtml): one clear line, wraps at any width or text size */
 .estline { margin: 8px 0 12px; padding: 8px 12px; border: 1px solid #d9a441; border-radius: 12px; background: rgba(217, 164, 65, .14); font-weight: 700; line-height: 1.35; overflow-wrap: anywhere; }
+.tprey { color: var(--soft); }
+.pick button.fit { border-color: var(--ok, #6fcf8a); }

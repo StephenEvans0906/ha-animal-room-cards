@@ -333,7 +333,8 @@ class ReptileRoomCard extends RoomCardBase {
       let need = count, oldest = null; for (const b of allBuys) { if (need <= 0) break; oldest = b._d.date; need -= rNum0(b._d.qty); }
       const th = this._st().thresholds || {};
       const old = oldest && daysBetween(oldest, todayStr()) > (+th.oldDays || 270);
-      const low = (rNum(f.low) != null && count <= rNum(f.low)) || (weeks != null && weeks < (f.source === "order" ? (+th.orderWeeks || 5) : (+th.shopWeeks || 2)));
+      // (a size no animal eats is never low: a spare size isn't a shopping job, as Corkbark has it)
+      const low = (eaters.length + coming.length) > 0 && ((rNum(f.low) != null && count <= rNum(f.low)) || (weeks != null && weeks < (f.source === "order" ? (+th.orderWeeks || 5) : (+th.shopWeeks || 2))));
       return { ...f, unitCostNow: this._unitCost(f, logs), count, weeks, eaters, coming, leaving, low, old, oldest, orders, onOrder: orders.reduce((n, l) => n + rNum0(l._d.qty), 0) };
     });
     const costMo = animals.reduce((t, a) => t + (a.costMo || 0), 0);
