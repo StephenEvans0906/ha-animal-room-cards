@@ -10,6 +10,7 @@ const J = JSON.stringify;
   const plans = [];
   const stubs = (w) => {
     w.localStorage.setItem("fishroom/pref.reminders", J({ on: true, time: "23:59" }));
+    w.SIPHON_REM_GROUP_MAX = 99; // (per-task days are checked here; more than 5 at once is one summary: test5951)
     w.Capacitor.Plugins.LocalNotifications = { async requestPermissions() { return { display: "granted" }; }, async checkPermissions() { return { display: "granted" }; }, async schedule() {}, async cancel() {}, async getPending() { return { notifications: [] }; } };
     w.Capacitor.Plugins.SiphonReminders = { async set({ plan }) { plans.push(JSON.parse(plan)); return { ok: true, next: 0 }; }, async status() { return { ok: true, enabled: true, next: 0 }; }, async openSettings() {}, async test() {}, addListener() { return { remove() {} }; } };
   };

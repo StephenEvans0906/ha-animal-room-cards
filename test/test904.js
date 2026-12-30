@@ -1,5 +1,5 @@
 // Reptile app: the daily reminder. Off by default; On asks for permission (refused: a toast, stays off); one
-// notification per animal a day at the chosen hour for the next 7 days, each with its due feeds and care, none on days with
+// notification a day (1.0.4: one summary, One Per Animal off) at the chosen hour for the next 14 days, with the due feeds and care, none on days with
 // nothing due; no hour between 10 PM and 7 AM can be chosen or scheduled; every save reschedules (old ones cancelled first);
 // tapping the notification opens Today.
 const assert = require("assert");
@@ -34,10 +34,10 @@ const fakeLN = (grant = "granted") => {
   assert.ok(plan.every((n) => n.schedule.at.getHours() === 8 && n.schedule.at.getMinutes() === 0));
   const byDay = Object.fromEntries(plan.map((n) => [n.schedule.at.getDate(), n]));
   assert.ok(!byDay[24], "today's hour is gone");
-  // (one per animal per day since 29 Dec 2026, test4530: only Ziggy is due on these days, so one each and no summary)
-  assert.ok(plan.filter((n) => n.schedule.at.getDate() <= 26).length === 2, "one notification a day for Ziggy alone");
-  assert.strictEqual(byDay[25].title, "Ziggy: 1 Thing Due Today"); assert.strictEqual(byDay[25].body, "Misting for Ziggy.");
-  assert.strictEqual(byDay[26].title, "Ziggy: 2 Things Due Today"); assert.strictEqual(byDay[26].body, "Feed Ziggy. Misting for Ziggy.");
+  // (one summary a day by default since 1.0.4, test5952; only Ziggy is due on these days, so one each)
+  assert.ok(plan.filter((n) => n.schedule.at.getMonth() === 11 && n.schedule.at.getDate() <= 26).length === 2, "one notification a day for Ziggy alone");
+  assert.strictEqual(byDay[25].title, "1 Animal Due Today"); assert.strictEqual(byDay[25].body, "Misting for Ziggy.");
+  assert.strictEqual(byDay[26].title, "1 Animal Due Today"); assert.strictEqual(byDay[26].body, "Feed Ziggy. Misting for Ziggy.");
   assert.ok(new Set(plan.map((n) => n.id)).size === plan.length);
   // scheduled on the fake phone, old ones cancelled first, every time
   assert.strictEqual(ln.scheduled.length, plan.length); assert.ok(ln.cancelled.length >= 3);
@@ -48,7 +48,7 @@ const fakeLN = (grant = "granted") => {
   await t.click(t.$$('[data-act="animal"]').find((b) => b.textContent.includes("Ziggy"))); await t.click('.appbar [data-act="editanimal"]'); t.fill("a_care_mist", ""); await t.click('[data-act="save"]'); await t.sleep(30);
   const days = [...t.R.reminderPlan().map((n) => n.schedule.at.getDate())];
   // Dec 25 has nothing due; from Dec 26 Ziggy stays due (late) until fed, so each day reminds
-  assert.deepStrictEqual(days, [26, 27, 28, 29, 30], "only the days with a feed due: " + days);
+  assert.deepStrictEqual(days, [26, 27, 28, 29, 30, 31, 1, 2, 3, 4, 5, 6], "only the days with a feed due (14 days ahead): " + days);
   // the hour: 9 PM allowed, nothing in quiet hours offered; a stored quiet hour is never used
   await t.click('[data-act="back"]'); await t.click('[data-act="tab"][data-t="more"]'); await t.click('[data-act="more:settings"]');
   const hours = t.$$('[data-act="remhour"]').map((b) => +b.dataset.v);

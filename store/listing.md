@@ -26,7 +26,7 @@ For Every Tank
 • Add A Job: your own jobs for any tank, repeating or just once, like a new bulb
 • Learns your rhythm from your log and offers a schedule
 • Maintenance Days: pick your tank-work days and due dates move onto them
-• Phone reminders you can act on (Siphon Pro): Log It, In 2 Hours or Tomorrow, right from the notification
+• Phone reminders: a free daily summary, or one per task with Log It and Snooze (Siphon Pro)
 • Water tests with targets, out-of-range warnings and a graph per value
 • Warnings when KH, pH or GH keeps falling, or pH or temperature swings between tests
 • Water insights (Siphon Pro): how fast nitrate builds and how often to change water to stay under your target
@@ -58,7 +58,7 @@ Sales And Spending (Optional)
 
 Free, With An Optional Siphon Pro
 • Siphon Free covers up to 3 active tanks
-• Siphon Pro is optional: $4.99/month, $39.99/year (7-day free trial for new customers) or $99.99 once for life. It adds unlimited tanks, past years in Money, phone reminders, logging tasks on the widget and Today, water insights, Graph Overlays, Automatic Doses, Health Log loss rate and chart, Breeding colony growth, more than 1 Stocking Plan, Cloud Backup, the Tank Journal, Will It Fit? across all your tanks, and no Made With Siphon mark on Share Tank pictures
+• Siphon Pro is optional: $4.99/month, $39.99/year (7-day free trial for new customers) or $99.99 once for life. It adds unlimited tanks, past years in Money, task reminders with Log It, logging tasks on the widget and Today, water insights, Graph Overlays, Automatic Doses, Health Log loss rate and chart, Breeding colony growth, more than 1 Stocking Plan, Cloud Backup, the Tank Journal, Will It Fit? across all your tanks, and no Made With Siphon mark on Share Tank pictures
 • Subscriptions renew until you cancel, anytime in Google Play. If one ends, nothing is deleted: you keep 3 tanks active and the rest are paused, read-only, until you subscribe again
 
 Your Data Stays Yours

@@ -326,14 +326,16 @@
   }
 
   // ---------- daily reminder (phone notification) ----------
-  // At the chosen hour, for the next 7 days: one notification per animal with something due that day (its feeds, care,
-  // doses...) and one for used-up feeders, stacked under a summary (worked out ahead from the same model); a day with
-  // nothing due gets none. Quiet hours: never 10 PM–7 AM. (REM_IDS: the one-a-day ids before 29 Dec 2026, still cancelled.)
+  // At the chosen hour, for the next 14 days (so a keeper who opens it once a week still gets next week's, sim c-mixed15):
+  // ONE notification a day with everything due that day ("6 Animals Due Today", what's due in the text; sim c-breeder, Dec
+  // 30 2026: one per animal was 137 by day 52). One Per Animal (settings.remind.each, off unless turned on) instead gives
+  // one per animal with something due (its feeds, care, doses...) and one for used-up feeders, stacked under a summary,
+  // with Fed / Refused / Done (worked out ahead from the same model). A day with nothing due gets none. Quiet hours: never 10 PM–7 AM. (REM_IDS: the one-a-day ids before 29 Dec 2026, still cancelled.)
   // Inexact (isExactNotification: false, as Siphon's): the manifest leaves the exact-alarm permission out, and without it the
   // plugin would open Android 12+'s "Alarms & reminders" screen on every schedule (each resume). Android may move a daily
   // reminder by some minutes; allowWhileIdle still lets it through Doze and battery saver. extra.wall is the clock time, so
   // after a time-zone change ReminderZoneReceiver.java moves it to that time where the phone is now (test1930).
-  const QUIET_FROM = 22, QUIET_TO = 7, REM_IDS = [7100, 7101, 7102, 7103, 7104, 7105, 7106], REM_FEED = "cb-feed", REM_CARE = "cb-care";
+  const REM_DAYS = 14, QUIET_FROM = 22, QUIET_TO = 7, REM_IDS = [7100, 7101, 7102, 7103, 7104, 7105, 7106], REM_FEED = "cb-feed", REM_CARE = "cb-care";
   // per animal and day (stable, so a new plan replaces rather than adds): a number from "a|<animal>|<day>" (FNV-1a)
   const REM_GROUP = "corkbark.reminders", REM_CAP = 30, REM_BUDGET = 60, REM_SAVED = "corkbark/pref.remids";
   const remId = (k) => { let h = 2166136261; for (const c of String(k)) { h ^= c.codePointAt(0); h = Math.imul(h, 16777619) >>> 0; } return 200000000 + (h % 1900000000); };
@@ -370,7 +372,7 @@
     const out = [], h = remHour(), t0 = today(), ios = iosApp(), used = new Set(), brand = String(CFG.appName || "Corkbark").replace(/ Test$/, "");
     const idOf = (k) => { let id = remId(k); while (used.has(id)) id = id >= 2099999999 ? 200000000 : id + 1; used.add(id); return id; };
     let left = REM_BUDGET;
-    for (let i = 0; i < 7; i++) {
+    for (let i = 0; i < REM_DAYS; i++) {
       const day = M.addDays(t0, i), [y, mo, d] = day.split("-").map(Number), at = new Date(y, mo - 1, d, h, 0, 0);
       if (at.getTime() <= now()) continue;
       const m = M.build(db.lists, { today: day, settings: db.settings });
@@ -386,8 +388,8 @@
         .sort((p, q) => (p.a ? 0 : 1) - (q.a ? 0 : 1) || q.late - p.late || String(p.a ? p.a.name : "").localeCompare(String(q.a ? q.a.name : "")));
       const shown = items.slice(0, REM_CAP), more = items.length - shown.length, animals = items.filter((x) => x.a).length;
       const sum = !ios && shown.length > 1; // (iPhone stacks a thread by itself; a summary there would be one more notification)
-      if (left < shown.length + (sum ? 1 : 0)) {
-        // the budget is used up by nearer days: this day gets one notification, with no buttons (planned whole at the next open)
+      if (!r.each || left < shown.length + (sum ? 1 : 0)) {
+        // the day's one notification (the default), or One Per Animal with the budget used up by nearer days: no buttons
         if (left < 1) break;
         out.push(note({ id: idOf(`day|${day}`), title: animals ? `${animals} ${animals === 1 ? "Animal" : "Animals"} Due Today` : "Freezer Needs Restocking", body: remParts(rows).join(" "), extra: base }));
         left -= 1; continue;
@@ -465,8 +467,16 @@
     }
     const h = hour != null ? hour : remHour();
     if (h < QUIET_TO || h >= QUIET_FROM) { toast("⚠️ Reminders Don't Go Out Between 10 PM And 7 AM"); return; }
-    db.settings.remind = { on: !!on, hour: h };
+    db.settings.remind = { ...(db.settings.remind || {}), on: !!on, hour: h };
     run(() => ({ msg: on ? `Daily Reminder On: ${hourLabel(h)}` : "Daily Reminder Off" }), { close: false, noUndo: true });
+  }
+  // One Per Animal (off by default): a notification for each animal due, with its buttons, beside the day's summary
+  function setRemEach(each) {
+    const r = db.settings.remind || {};
+    if (!!r.each === !!each) { toast(each ? "Already One Per Animal" : "Already One Summary A Day"); return; }
+    db.settings.remind = { ...r, each: !!each };
+    if (!each) delete db.settings.remind.each;
+    run(() => ({ msg: each ? "One Reminder Per Animal" : "One Summary Reminder A Day" }), { close: false, noUndo: true });
   }
 
   // A reminder tapped or one of its buttons (test4500). A tap: the animal's page when the reminder is about one animal,
@@ -956,7 +966,7 @@
   function settingsScreen() {
     const fd = Number.isInteger(+db.settings.feedDay) ? +db.settings.feedDay : -1, rd = +db.settings.retryDays || 4;
     const mc = M.maintClean(db.settings.maint), mdOn = !!M.maintOf(db.settings);
-    return appbar("Settings", "", true) + `<main><div class="card"><div class="sect" role="heading" aria-level="2" style="margin-top:0">Maintenance Days</div><div class="fchips" role="group" aria-label="Maintenance Days">${M.MAINT_DAYS.map((t, i) => `<button type="button" data-act="mdday" data-v="${i + 1}" aria-pressed="${mc.days.includes(i + 1)}">${t}</button>`).join("")}</div><label>Move Due Dates</label><div class="pick" role="group" aria-label="Move Due Dates">${M.MAINT_MODES.map((k) => `<button type="button" data-act="mdmode" data-v="${k}" aria-pressed="${mc.mode === k}">${k[0].toUpperCase() + k.slice(1)}</button>`).join("")}</div><p class="muted small">Jobs still follow their schedules; their due dates move to these days.</p><p class="muted small" id="md_one">With one day a week, a job lands every 1 or 2 weeks; its schedule line says which.</p></div><div class="card"><div class="sect" role="heading" aria-level="2" style="margin-top:0">Feeding Day</div><p class="muted small">${mdOn ? "Maintenance Days are on: next feeds move to those days instead." : "Feed on one day of the week? Next feeds move to that day."}</p><div class="fchips">${[[-1, "Any Day"]].concat(M.WEEKDAYS.map((d, i) => [i, d])).map(([v, t]) => `<button type="button" data-act="setfd" data-v="${v}" aria-pressed="${fd === v}">${t}</button>`).join("")}</div></div><div class="card"><div class="sect" role="heading" aria-level="2" style="margin-top:0">After A Refusal</div><p class="muted small">Offer food again after this many days.</p><div class="fchips">${[2, 3, 4, 5, 7].map((v) => `<button type="button" data-act="setrd" data-v="${v}" aria-pressed="${rd === v}">${v} Days</button>`).join("")}</div></div><div class="card"><div class="sect" role="heading" aria-level="2" style="margin-top:0">Daily Reminder</div><p class="muted small">A phone notification on days when a feed or care is due. Never between 10 PM and 7 AM.</p><div class="fchips"><button type="button" data-act="remon" data-v="0" aria-pressed="${!(db.settings.remind || {}).on}">Off</button><button type="button" data-act="remon" data-v="1" aria-pressed="${!!(db.settings.remind || {}).on}">On</button></div>${(db.settings.remind || {}).on ? `<div class="fchips" role="group" aria-label="Time">${[7, 8, 9, 12, 17, 19, 21].map((h) => `<button type="button" data-act="remhour" data-v="${h}" aria-pressed="${remHour() === h}">${hourLabel(h)}</button>`).join("")}</div>` : ""}</div><div class="card"><div class="sect" role="heading" aria-level="2" style="margin-top:0">Payday</div><p class="muted small">Animals set to feed after payday get fed on the first ${M.WEEKDAYS[fd >= 0 ? fd : 6]} on or after each payday.</p><div class="row2"><label>A Recent Payday<input id="s_pay" type="date" value="${esc(M.readDate(db.settings.payday))}"></label><label>Paid Every (Days)<input id="s_payevery" inputmode="numeric" value="${esc(db.settings.payEvery || 14)}"></label></div><div class="acts"><button type="button" class="k-btn sec btn" data-act="payclear">Clear</button><button type="button" class="k-btn pri btn acc" data-act="paysave">Save Payday</button></div>${model.pay ? `<p class="small ok">Next Payday Feeding: ${esc(M.pretty(model.pay.next, model.today))}</p>` : ""}</div><div class="card"><div class="sect" role="heading" aria-level="2" style="margin-top:0">Units</div><p class="muted small">Weights in grams with ounces beside them, temperatures in °F, doses in mL.</p></div></main>`;
+    return appbar("Settings", "", true) + `<main><div class="card"><div class="sect" role="heading" aria-level="2" style="margin-top:0">Maintenance Days</div><div class="fchips" role="group" aria-label="Maintenance Days">${M.MAINT_DAYS.map((t, i) => `<button type="button" data-act="mdday" data-v="${i + 1}" aria-pressed="${mc.days.includes(i + 1)}">${t}</button>`).join("")}</div><label>Move Due Dates</label><div class="pick" role="group" aria-label="Move Due Dates">${M.MAINT_MODES.map((k) => `<button type="button" data-act="mdmode" data-v="${k}" aria-pressed="${mc.mode === k}">${k[0].toUpperCase() + k.slice(1)}</button>`).join("")}</div><p class="muted small">Jobs still follow their schedules; their due dates move to these days.</p><p class="muted small" id="md_one">With one day a week, a job lands every 1 or 2 weeks; its schedule line says which.</p></div><div class="card"><div class="sect" role="heading" aria-level="2" style="margin-top:0">Feeding Day</div><p class="muted small">${mdOn ? "Maintenance Days are on: next feeds move to those days instead." : "Feed on one day of the week? Next feeds move to that day."}</p><div class="fchips">${[[-1, "Any Day"]].concat(M.WEEKDAYS.map((d, i) => [i, d])).map(([v, t]) => `<button type="button" data-act="setfd" data-v="${v}" aria-pressed="${fd === v}">${t}</button>`).join("")}</div></div><div class="card"><div class="sect" role="heading" aria-level="2" style="margin-top:0">After A Refusal</div><p class="muted small">Offer food again after this many days.</p><div class="fchips">${[2, 3, 4, 5, 7].map((v) => `<button type="button" data-act="setrd" data-v="${v}" aria-pressed="${rd === v}">${v} Days</button>`).join("")}</div></div><div class="card"><div class="sect" role="heading" aria-level="2" style="margin-top:0">Daily Reminder</div><p class="muted small">One phone notification on days when a feed or care is due, with everything due that day. Never between 10 PM and 7 AM.</p><div class="fchips"><button type="button" data-act="remon" data-v="0" aria-pressed="${!(db.settings.remind || {}).on}">Off</button><button type="button" data-act="remon" data-v="1" aria-pressed="${!!(db.settings.remind || {}).on}">On</button></div>${(db.settings.remind || {}).on ? `<div class="fchips" role="group" aria-label="Time">${[7, 8, 9, 12, 17, 19, 21].map((h) => `<button type="button" data-act="remhour" data-v="${h}" aria-pressed="${remHour() === h}">${hourLabel(h)}</button>`).join("")}</div><div class="fchips" role="group" aria-label="Notifications"><button type="button" data-act="remeach" data-v="0" aria-pressed="${!(db.settings.remind || {}).each}">One Summary</button><button type="button" data-act="remeach" data-v="1" aria-pressed="${!!(db.settings.remind || {}).each}">One Per Animal</button></div><p class="muted small">One Per Animal adds a notification for each animal due, with Fed, Refused or Done.</p>` : ""}</div><div class="card"><div class="sect" role="heading" aria-level="2" style="margin-top:0">Payday</div><p class="muted small">Animals set to feed after payday get fed on the first ${M.WEEKDAYS[fd >= 0 ? fd : 6]} on or after each payday.</p><div class="row2"><label>A Recent Payday<input id="s_pay" type="date" value="${esc(M.readDate(db.settings.payday))}"></label><label>Paid Every (Days)<input id="s_payevery" inputmode="numeric" value="${esc(db.settings.payEvery || 14)}"></label></div><div class="acts"><button type="button" class="k-btn sec btn" data-act="payclear">Clear</button><button type="button" class="k-btn pri btn acc" data-act="paysave">Save Payday</button></div>${model.pay ? `<p class="small ok">Next Payday Feeding: ${esc(M.pretty(model.pay.next, model.today))}</p>` : ""}</div><div class="card"><div class="sect" role="heading" aria-level="2" style="margin-top:0">Units</div><p class="muted small">Weights in grams with ounces beside them, temperatures in °F, doses in mL.</p></div></main>`;
   }
   function photoSizeLine() {
     if (!pstats) {
@@ -3318,6 +3328,7 @@
       case "srlog": if (BR && BR.openEdit(el.dataset.uid)) break; openSheet("editlog", { uid: el.dataset.uid }); break;
       case "remon": setReminder(el.dataset.v === "1"); break;
       case "remhour": setReminder(true, +el.dataset.v); break;
+      case "remeach": setRemEach(el.dataset.v === "1"); break;
       case "editlog": if (BR && BR.openEdit(el.dataset.uid)) break; openSheet("editlog", { uid: el.dataset.uid }); break;
       case "pickr": el.parentNode.querySelectorAll("button").forEach((b) => { const on = b === el; b.setAttribute("aria-pressed", on); }); break;
       case "close": closeSheet(); break;
