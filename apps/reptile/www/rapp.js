@@ -2424,7 +2424,7 @@
     const setOpt = (key, v) => { if (v == null || v === "") delete nd[key]; else nd[key] = v; };
     setOpt("note", val("e_note"));
     if (k === "feed" || k === "refuse") { nd.type = pressed("pickr") || k; setOpt("prey", val("e_prey")); const pg = numIn("e_preyg", "Prey Weight", { min: 0.01, max: 100000 }); if (pg.err) return sheetErr(pg.err, "e_preyg"); setOpt("preyG", pg.v); }
-    if (k === "feed" || k === "refuse") { const c = numIn("e_cnt", "How Many", { min: 1, max: 100000, int: true }); if (c.err) return sheetErr(c.err, "e_cnt"); setOpt("count", c.v); setOpt("dusted", $("e_dust") && $("e_dust").checked ? true : null); }
+    if (k === "feed" || k === "refuse") { const c = numIn("e_cnt", "How Many", { min: 1, max: 100000, int: true }); if (c.err) return sheetErr(c.err, "e_cnt"); setOpt("count", c.v); setOpt("dusted", $("e_dust") && $("e_dust").checked ? true : null); if ($("e_dust") && !$("e_dust").checked && nd.dust && nd.dust !== "plain") delete nd.dust; /* (Dusted off clears the powder too, so the row loses "· Calcium": corktrust #5) */ }
     if (k === "reading") {
       const rh = numIn("e_rh", "Humidity", { min: 0, max: 100 }); if (rh.err) return sheetErr(rh.err, "e_rh");
       const tf = numIn("e_tf", "Temp", { min: -40, max: 150 }); if (tf.err) return sheetErr(tf.err, "e_tf");
@@ -2787,9 +2787,7 @@
     const x = { type: "feed", animal: a.name, date: today() }; if (a.prey) x.prey = a.prey;
     if (fz) x.freezer_item = fz.id; else x.from_shop = true;
     if (fz && fz.grams) x.grams = fz.grams;
-    // an insect or plant eater's quick Fed keeps the powder used last (test2125): no extra tap for the usual dusting
-    const dk = !fz && FD && (eatsInsects(a) || FD.eatsPlants(a, dietOf(a))) ? FD.lastDust(a.logs) : "";
-    if (dk && dk !== "plain") x.extra = { dust: dk, dusted: true };
+    // (the quick Fed logs no dusting: the log never claims a powder nobody gave; Fed With… picks one, corktrust #4)
     const r = logEntry(x); if (!r.ok) return { error: r.error };
     // the freezer never goes below 0: with none counted, the feed is logged and the count is left for a Recount
     // (a feeder already pulled for this feed isn't taken again)

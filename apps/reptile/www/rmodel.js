@@ -508,7 +508,9 @@
       }
       const careDue = careOf(a).map(([k, name, done, own, ownEvery]) => {
         const ev = num(a.care[k]) > 0 && num(a.care[k]) <= 3650 ? num(a.care[k]) : own && ownEvery > 0 ? ownEvery : null; if (!(ev > 0)) return null;
-        let le = null; for (let i = mine.length - 1; i >= 0; i--) if (mine[i].d.type === "care" && mine[i].d.care === k) { le = mine[i]; break; }
+        // (Calcium / Vitamins: a feed dusted with a powder counts as done too, one calcium record: corktrust #3)
+        const dustFeed = (d) => k === "dust" && d.type === "feed" && d.dust !== "plain" && (d.dusted === true || (typeof d.dust === "string" && d.dust !== ""));
+        let le = null; for (let i = mine.length - 1; i >= 0; i--) if ((mine[i].d.type === "care" && mine[i].d.care === k) || dustFeed(mine[i].d)) { le = mine[i]; break; }
         // from the last time it was done, else from the day the schedule was set; never done and no start: due today
         const set = a.careSet && typeof a.careSet === "object" && readDate(a.careSet[k]);
         const lastD = le ? le.d.date : "", from = lastD || set;

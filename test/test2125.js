@@ -1,7 +1,7 @@
 // Corkbark Fed sheet: dusting chips and greens picks. An insect eater's Fed shows Dusting (Plain · Calcium · Calcium + D3 ·
 // Multivitamin) starting on the powder used last (Plain at first; an older "Dusted" feed reads as Calcium); never needed to
 // save, a Refused has none. The toast and the log line name the powder; the entry keeps dusted: true for older readers.
-// The quick Fed (animal page and Today) logs the remembered powder with no extra tap. The animal page shows "Dusting:
+// The quick Fed (animal page and Today) logs no powder (corktrust #4); Fed With… starts on the remembered one. The animal page shows "Dusting:
 // D3 Last: Today". Plant eaters (a bearded dragon, a tortoise) get greens picks (Salad, Collards, Squash, CGD, Fruit), the
 // dragon with insects after them, starting on what was fed last. A snake's Fed is unchanged.
 const assert = require("assert");
@@ -32,18 +32,18 @@ const { boot, sleep } = require("./reptile-app-rig.js");
   await openFed("Pip"); assert.strictEqual(dustOn(), "Calcium + D3"); await click('[data-act="close"]');
   await page("Pip"); await click('.qgrid [data-act="log"][data-kind="more"]'); await click('[data-act="pickk"][data-v="refuse"]');
   assert.ok(!$('[data-act="pickdust"]'), "Refused: no dusting"); await click('[data-act="close"]');
-  // the quick Fed keeps the powder (0 extra taps)
+  // the quick Fed logs no dusting (corktrust #4: the log never claims a powder nobody gave); Fed With… still starts on the last one
   setNow(Date.parse("2026-12-22T15:00:00")); R.refresh(); R.render();
   await page("Pip");
   await click('.qgrid [data-act="quickfeed"], .k-qmenu [data-act="quickfeed"]');
-  assert.strictEqual(toast(), "✅ Logged: Pip Fed · Calcium + D3"); assert.strictEqual(lastLog("Pip").d.dust, "d3");
+  assert.strictEqual(toast(), "✅ Logged: Pip Fed"); assert.strictEqual(lastLog("Pip").d.dust, undefined);
   // Plain saves as plain and isn't called dusted
   await openFed("Pip"); await click('[data-act="pickdust"][data-v="plain"]'); await click('[data-act="save"]');
   assert.strictEqual(toast(), "✅ Logged: Pip Fed"); assert.strictEqual(lastLog("Pip").d.dusted, false);
   // the animal page's facts
   await click('[data-act="atab"][data-t="overview"]');
   const kv = () => { const s = [...$("main .kv").children].flatMap((x) => (x.classList.contains("k-kv") ? [...x.children] : [x])).map((x) => x.textContent); /* (the kit's key / value rows: one .k-kv per pair) */ const o = {}; for (let i = 0; i < s.length; i += 2) o[s[i]] = s[i + 1]; return o; };
-  assert.strictEqual(kv().Dusting, "D3 Last: Today");
+  assert.strictEqual(kv().Dusting, "D3 Last: 2 Days Ago");
   // an older entry's "dusted: true" starts the chips on Calcium
   await add("Old Frog", "amphibian");
   await R.lock(async () => { const L = R.db.lists.log; L.push({ uid: "u-old", summary: "old", status: "needs_action", description: JSON.stringify({ id: "app-old", animalId: a("Old Frog").id, type: "feed", date: "2026-12-21", sortKey: Date.parse("2026-12-21"), ts: 1, dusted: true, v: 1 }) }); await R.db.save(); });
