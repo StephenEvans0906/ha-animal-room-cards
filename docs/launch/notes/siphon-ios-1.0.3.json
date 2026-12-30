@@ -11,6 +11,9 @@
   }
  ],
  "commits": {
-  "10eecbe9": "skip: version number only (MARKETING_VERSION 1.0.3) and the tests that read it; no app change"
+  "10eecbe9": {
+   "subject": "Siphon iPhone 1.0.3: the approved 1.0.2 code (7ea6f9c) with only the version number raised",
+   "covers": "skip: version number only (MARKETING_VERSION 1.0.3) and the tests that read it; no app change"
+  }
  }
 }
