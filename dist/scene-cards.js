@@ -1028,8 +1028,26 @@ this._h = h;
 if (this._c.hide_menu && !this._hid) { this._hid = true; this._menu = h.dockedSidebar !== undefined && h.dockedSidebar !== "always_hidden"; this._put(); }
 if (this._card) this._card.hass = h; else this._load();
 }
-connectedCallback() { this._put(); if (this._h && !this._card) this._load(); if (this._c && this._c.refresh) this._w = setInterval(() => this._check(), 60000); }
-disconnectedCallback() { clearTimeout(this._t); this._t = null; clearInterval(this._w); }
+connectedCallback() {
+if (this._c && this._c.hide_bar) {
+if (!this._holds) {
+this._holds = true;
+const stop = () => { clearTimeout(this._hold); this._hold = null; };
+this.addEventListener("pointerdown", (e) => { stop(); if (e.composedPath().some((x) => x.classList && x.classList.contains("clk"))) this._hold = setTimeout(() => { this._bar(true); clearTimeout(this._shown); this._shown = setTimeout(() => this._bar(false), 120000); }, 2000); });
+for (const n of ["pointerup", "pointercancel", "pointerleave"]) this.addEventListener(n, stop);
+}
+this._bar(false);
+}
+this._put(); if (this._h && !this._card) this._load(); if (this._c && this._c.refresh) this._w = setInterval(() => this._check(), 60000); }
+disconnectedCallback() { clearTimeout(this._t); this._t = null; clearInterval(this._w); clearTimeout(this._hold); clearTimeout(this._shown); this._bar(true); this._root = null; }
+_bar(show) {
+if (!this._root) { let n = this; while (n && n.localName !== "hui-root") n = n.parentNode || n.host; this._root = n || null; }
+const root = this._root, bar = root && root.shadowRoot && root.shadowRoot.querySelector(".header");
+if (!bar) return;
+bar.style.display = show ? "" : "none";
+if (show) root.style.removeProperty("--header-height"); else root.style.setProperty("--header-height", "0px");
+window.dispatchEvent(new Event("resize")); // the page measures again how much room it has
+}
 async _check() {
 if (this._old) { if (this._card && this._card.resting !== false) this._reload(); return; }
 if (this._asking || !this._card || Date.now() - (this._checked || 0) < 590000) return;
