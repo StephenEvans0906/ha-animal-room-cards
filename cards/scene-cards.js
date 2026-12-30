@@ -1044,7 +1044,7 @@ const say = `<div class="sl" role="status">${esc(this._planNote || this._tv(c.li
       const ev = this._st(x.fallback), evAt = ev ? Date.parse(ev.state) : NaN, shot = said && url(s.photo);
       const src = shot ? `${shot}${shot.includes("?") ? "&" : "?"}v=${said[1]}` : (Number.isFinite(evAt) && url(x.fallback)) || url(x.entity) || url(x.fallback) || "";
       const at = shot ? new Date(said[1] * 1000).toISOString() : src && Number.isFinite(evAt) && src === url(x.fallback) ? ev.state : "";
-      v.said = shot ? said[2].trim() : ""; v.when = at ? ` · ${seenAt(at)}` : "";
+      v.said = shot ? said[2].trim() : ""; v.when = at ? ` · ${seenWhen(at)}` : "";
       const key = shot ? said[1] : at || "x"; if (v.key === key) return;
       v.key = key;
       const img = el.querySelector("img"); img.onload = () => { img.hidden = false; }; img.onerror = () => { img.hidden = true; };
@@ -1219,6 +1219,10 @@ const say = `<div class="sl" role="status">${esc(this._planNote || this._tv(c.li
 };
 
 // Cameras you swipe sideways. Pictures are swapped in place, so an update never moves the swipe.
+const seenWhen = (iso) => { // like seenAt, but an earlier day keeps its time: "Tue 5:20 PM", older than 6 days "Dec 12, 5:20 PM"
+  const d = new Date(iso), s = seenAt(iso), t = d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+  return !s || s === t ? s : Date.now() - d < 5184e5 ? `${d.toLocaleDateString("en-US", { weekday: "short" })} ${t}` : `${d.toLocaleDateString("en-US", { month: "short", day: "numeric" })}, ${t}`;
+};
 const seenAt = (iso) => {
   const d = new Date(iso);
   if (!Number.isFinite(+d)) return "";

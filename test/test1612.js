@@ -38,6 +38,8 @@ const assert = require("assert"), fs = require("fs"), path = require("path"), { 
   await put({ "image.yard": { state: "unknown" }, "input_text.yard": { state: "unknown", attributes: {} } }); click($$(".cam")[1]); await tick(); assert.strictEqual(src(), "/cam-yard"); assert.strictEqual(say(), "Last Picture");
   // Watch Live, then closed: the camera is ended
   click($(".again")); await tick(); click($(".shut")); await tick(80); assert.deepStrictEqual(calls, [["script", "look", "camera.yard", "open"], ["script", "look", "camera.yard", "close"]]);
+  // an earlier day keeps its time
+  for (const [days, want] of [[2, /^Cat · (Sun|Mon|Tue|Wed|Thu|Fri|Sat) \d+:\d\d [AP]M$/], [20, /^Cat · [A-Z][a-z]{2} \d+, \d+:\d\d [AP]M$/]]) { await put({ "input_text.gate": { state: `${secs - days * 86400}|Cat.` } }); click($(".cam")); await tick(); assert.match(say(), want); click($(".shut")); await tick(80); }
   // what it says is text, never page code
   await put({ "input_text.gate": { state: `${secs}|<b>x</b>` } }); click($(".cam")); await tick(); assert.ok(!$(".live small b")); assert.match(say(), /^<b>x<\/b> · /); c.remove();
   console.log("test1612 ok"); process.exit(0);
