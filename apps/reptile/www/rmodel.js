@@ -687,6 +687,17 @@
     todayRows.forEach((r) => { r.q = !!(r.a && r.a.quarantine && !r.a.quarantine.done); });
     todayRows.sort((x, y) => (x.q ? 1 : 0) - (y.q ? 1 : 0) || x.rank - y.rank || (y.late || 0) - (x.late || 0));
     const upcoming = active.filter((a) => (a.status === "ok" || a.status === "new") && !a.away && a.due && daysBetween(today, a.due) <= 7).sort((x, y) => (x.due < y.due ? -1 : 1));
+    // Coming Up This Week with the care jobs too (corktrust #36): per animal, its next feed and each care item or job of its
+    // own due in the next 7 days, soonest first ({a, when, items: [{what, due}]})
+    const weekOf = (a) => {
+      const items = [];
+      if (upcoming.includes(a)) items.push({ what: "Feed", due: a.due });
+      (a.careDue || []).filter((c) => !c.isDue && realDate(c.due) && daysBetween(today, c.due) <= 7 && !(away && away.now && c.due <= away.last)).forEach((c) => items.push({ what: c.name, due: c.due }));
+      (a.jobList || []).filter((j) => !j.isDue && !j.away && !j.paused && j.left != null && j.left > 0 && j.left <= 7).forEach((j) => items.push({ what: j.name, due: j.next }));
+      items.sort((x, y) => (x.due < y.due ? -1 : x.due > y.due ? 1 : 0));
+      return items.length ? { a, when: items[0].due, items } : null;
+    };
+    const week = active.map(weekOf).filter(Boolean).sort((x, y) => (x.when < y.when ? -1 : x.when > y.when ? 1 : 0));
     // money: purchases (expense + freezer buys with a price) and sales
     const spends = logs.filter((l) => (l.d.type === "expense" || (l.d.type === "freezer" && l.d.kind === "buy")) && num(l.d.price) != null);
     const sales = logs.filter((l) => l.d.type === "sale" && num(l.d.price) != null);
@@ -704,7 +715,7 @@
     const byCare = new Map();
     todayRows.filter((r) => r.kind === "care").forEach((r) => { const g = r.care.own ? "own:" + r.care.name.toLowerCase() : r.care.k; if (!byCare.has(g)) byCare.set(g, { key: "care:" + g, label: r.care.name, rows: [] }); byCare.get(g).rows.push(r); });
     byCare.forEach((g) => { if (g.rows.length >= 2) bulk.push(g); });
-    return { today, away, maint: md, bulk, pay, supplies, animals, active, archived: animals.filter((a) => a.archived), byId, logs, freezer: fz, allFreezer: freezer, shopping, todayRows, upcoming, money, dueCount };
+    return { today, away, maint: md, bulk, pay, supplies, animals, active, archived: animals.filter((a) => a.archived), byId, logs, freezer: fz, allFreezer: freezer, shopping, todayRows, upcoming, week, money, dueCount };
   }
 
   // the home-screen widget's rows (at most 10; the widget shows as many as its size holds and "+N More"): late and due
@@ -793,5 +804,46 @@
     return { ...r, steps, count: n, total: steps.length, allDone: all, doneOn: all ? steps.map((s) => s.doneOn).sort().pop() : "", late: !all && steps.some((s) => !s.done && s.dueDate && s.dueDate < today) };
   }
 
-  return { OUT_SLACK, OUT_TIP, outOf, OLD_DAYS, fzQty, pullAhead, BULB_TYPES, BULB_MAX, BULB_SOON, gearAct, addMonths, bulbType, strengthOf, bulbLabel, isDueRow, GEAR_MAX, GROUPS, guessGroup, groupOf, FEED_MODES, feedModeOf, TGT, rangeOf, readNum, readRange, readTemp, readDate, readDays, readExpiry, sexOf, stageOf, fold, build, widgetData, P, txt, num, realDate, addDays, daysBetween, localToday, pretty, ago, fmtG, g2oz, fmtWeight, money, titleCase, CARE, careOf, cleanOwn, ownKey, OWN_MAX, awayOf, LABEL, QUALITY, QPICK, BADSHED, STAGE, PREY_RULE, WEEKDAYS, dnum, payFeedOnOrAfter, maintSnap, maintOf, maintClean, maintGap, maintLabel, maintLands, maintLandsTxt, MAINT_MODES, MAINT_DAYS, onOrAfterWeekday, isSnake, arrivalSteps, cleanArrival, arrivalView };
+  // "What's normal" tips (free; corktrust #16): a few plain lines for the common species, else for the group. refuse: after a
+  // refusal; blue: when In Blue is logged; shed: about sheds; normal: the animal page's What's Normal card
+  const TIPS = {
+    "ball python": {
+      refuse: "Refusals are common in ball pythons, especially in winter, in blue or in breeding season; check weight and temperatures, and a healthy adult can safely skip a few weeks.",
+      blue: "Cloudy blue eyes and dull skin come about a week before the shed; leave it be, keep humidity up and hold off on food until it sheds.",
+      shed: "A good shed comes off in one piece; pieces usually mean humidity is low, so add a humid hide and check the eye caps and tail tip.",
+      more: ["Sheds about every 4–8 weeks, more often while growing.", "Balling up when nervous is normal; keep handling short and calm."],
+    },
+    "corn snake": {
+      refuse: "Corn snakes rarely refuse for long; a missed meal around a shed or in cooler months is normal, so check temperatures if it goes on.",
+      more: ["Sheds about every 4–8 weeks, more often while growing.", "Tail rattling when startled is normal and stops as it settles."],
+    },
+    "leopard gecko": {
+      refuse: "Leopard geckos may eat less in winter or while shedding; watch the tail, which stores fat, and check the warm side is 88–92 °F.",
+      shed: "Leopard geckos often eat their shed; check toes and tail tip for stuck skin and offer a humid hide.",
+      more: ["Skin turning pale or grey means a shed is a day or two away.", "Licking things is how they explore."],
+    },
+    "bearded dragon": {
+      refuse: "Bearded dragons may eat less in winter (brumation) or while shedding; check basking temperatures and the UVB bulb's age.",
+      shed: "Dragons shed in patches; a lukewarm soak helps, but never pull the skin off.",
+      more: ["Arm waving and head bobbing are normal signals.", "Sleeping a lot in winter can be brumation: see a vet first if weight drops."],
+    },
+    "crested gecko": {
+      refuse: "Crested geckos often skip a night or two, and eat less in cooler months; check the diet is fresh and the room isn't too warm.",
+      more: ["They're most active at night.", "Crests fire up (darker colors) when active or stressed."],
+    },
+  };
+  const GROUP_TIPS = {
+    snake: { refuse: "Snakes often skip a meal before a shed or in cooler months; check weight and temperatures.", blue: "Cloudy eyes mean a shed is near; leave it be and hold off on food until it sheds.", shed: "A good shed comes off in one piece; pieces usually mean humidity is low." },
+    lizard: { refuse: "Lizards often eat less while shedding or in cooler months; check basking temperatures and UVB.", shed: "Most lizards shed in patches; a humid hide helps." },
+  };
+  function tipsFor(a) {
+    if (!a) return null;
+    const sp = fold(a.species), byS = TIPS[sp] || TIPS[fold(String(a.guide || "").replace(/-/g, " "))] || null, byG = GROUP_TIPS[a.group] || null;
+    if (!byS && !byG) return null;
+    const t = { ...(byG || {}), ...(byS || {}) };
+    t.normal = [t.refuse, t.blue, t.shed].filter(Boolean).concat(t.more || []);
+    t.species = !!byS;
+    return t;
+  }
+  return { TIPS, tipsFor, OUT_SLACK, OUT_TIP, outOf, OLD_DAYS, fzQty, pullAhead, BULB_TYPES, BULB_MAX, BULB_SOON, gearAct, addMonths, bulbType, strengthOf, bulbLabel, isDueRow, GEAR_MAX, GROUPS, guessGroup, groupOf, FEED_MODES, feedModeOf, TGT, rangeOf, readNum, readRange, readTemp, readDate, readDays, readExpiry, sexOf, stageOf, fold, build, widgetData, P, txt, num, realDate, addDays, daysBetween, localToday, pretty, ago, fmtG, g2oz, fmtWeight, money, titleCase, CARE, careOf, cleanOwn, ownKey, OWN_MAX, awayOf, LABEL, QUALITY, QPICK, BADSHED, STAGE, PREY_RULE, WEEKDAYS, dnum, payFeedOnOrAfter, maintSnap, maintOf, maintClean, maintGap, maintLabel, maintLands, maintLandsTxt, MAINT_MODES, MAINT_DAYS, onOrAfterWeekday, isSnake, arrivalSteps, cleanArrival, arrivalView };
 });
