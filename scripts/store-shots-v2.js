@@ -21,13 +21,20 @@
 // home indicator), so the app lays itself out around them as on a real iPhone. A drawn phone is the iPhone of
 // scripts/store-shots-ios.js (Dynamic Island, iOS status bar, home indicator). The images are laid out 1080 wide, as on Play,
 // and the extra height of the iPhone's screen goes to bigger phones and cards and more room between them.
+// Tablet (Google Play 7" and 10") sets: node scripts/store-shots-v2.js --tablet [numbers]  writes the same eight images,
+// with the same headlines and photos, in store/screenshots-v2/tablet-7 (1440x2560) and /tablet-10 (1800x3200), plus
+// store/screenshots-v2/compare-tablet.png. The app runs at an upright tablet's 800 x 1280 dp (its tablet layout: the
+// two-column Tanks grid, centred dialogs), and each image shows a drawn tablet with the whole screen, plus the feature
+// zoomed in from that same screen (scripts/store-shots-tablet.js has the sizes, the tablet and the zoom; no iPad set,
+// Siphon is iPhone-only). Each tablet image's draw function is tdraw beside its phone one.
 // Needs Playwright with Chromium.
 const { chromium } = require("playwright");
 const path = require("path"), fs = require("fs");
 const S = require("./store-shots.js");
 
 const ROOT = path.join(__dirname, "..");
-const IOS = process.argv.includes("--ios");
+const IOS = process.argv.includes("--ios"), TABLET = process.argv.includes("--tablet");
+const T = require("./store-shots-tablet.js");
 const { STATUS, IPHONE } = require("./store-shots-ios.js");
 const OUT = path.join(ROOT, "store", "screenshots-v2"), IOS_OUT = path.join(ROOT, "store", "ios", "screenshots-v2");
 const SIZES = [{ dir: "6.9", w: 1320, h: 2868 }, { dir: "6.5", w: 1284, h: 2778 }];
@@ -36,7 +43,7 @@ const PHOTOS = path.join(ROOT, "store", "photos");
 const DEBUG = !!process.env.DEBUG, DBG = process.env.DEBUG_DIR || path.join(require("os").tmpdir(), "store-shots-v2");
 const W = 1080; let H = 1920; // (iPhone: H is the size's height in these 1080-wide units, about 2340)
 const SAFE = IOS ? { top: 62, bottom: 34 } : { top: 0, bottom: 0 };
-const VIEW = IOS ? { width: IPHONE.PT, height: 956 } : { width: 412, height: 870 }, DPR = 3; // a 412 dp phone (iPhone: 440 pt); 3x so zoomed-in crops stay sharp
+const VIEW = TABLET ? T.VIEW : IOS ? { width: IPHONE.PT, height: 956 } : { width: 412, height: 870 }, DPR = TABLET ? T.DPR : 3; // a 412 dp phone (iPhone: 440 pt); 3x so zoomed-in crops stay sharp
 // the iPhone build: ios.js turns on when Capacitor says "ios" (the store-shots.js stand-in is wrapped as it's made), and the
 // safe areas come in as the app's --sat / --sab, as the iPhone's env(safe-area-inset-*) would; Siphon Pro on
 const IOS_INIT = `(() => {
@@ -111,7 +118,10 @@ const dbg = (name, b64) => { if (DEBUG) { fs.mkdirSync(DBG, { recursive: true })
 
 // ---------- captures (each returns {name: {src, w, h}} with w/h in css px) ----------
 const pic = (b64, clip) => ({ src: "data:image/png;base64," + b64, w: clip ? clip.width : VIEW.width, h: clip ? clip.height : VIEW.height });
-async function grab(h, name, clip) { await noToast(h); await h.wait(150); const b = await png(h, clip); dbg(name, b); return pic(b, clip); }
+async function grab(h, name, clip) { await noToast(h); await h.wait(150); const b = await png(h, clip); dbg(name, b); const p = pic(b, clip);
+  // (tablet: the whole screen at that moment too, and where the piece sits on it, so a tablet image can show both)
+  if (TABLET) { const f = await png(h); dbg(name + "-full", f); p.full = pic(f); p.r = clip ? { ...clip } : { x: 0, y: 0, ...VIEW }; }
+  return p; }
 
 const CAP = {
   // 1: the Tanks tab, photo cards (the whole screen, for a phone)
@@ -152,11 +162,12 @@ const CAP = {
     await R(h).locator("[data-kqm='kqm-t-wc']").click(); await h.wait(400);
     // what's under the open menu below the tiles (tabs, status tiles) is hidden, so the menu sits on the page colour
     // instead of over half-covered words; the 30% row is lit as a finger on it lights it
-    const b = await h.page.evaluate(() => { const Rt = document.querySelector("fish-room-card").shadowRoot;
+    // (tablet: the page stays, as the whole screen is shown too)
+    const b = await h.page.evaluate((tab) => { const Rt = document.querySelector("fish-room-card").shadowRoot;
       const q = Rt.querySelector(".quick"), m = Rt.querySelector("#kqm-t-wc"), rq = q.getBoundingClientRect(), rm = m.getBoundingClientRect();
-      for (const e of Rt.querySelectorAll("*")) { const r = e.getBoundingClientRect(); if (!r.height || r.top < rq.bottom - 1 || m.contains(e) || e.contains(m) || q.contains(e)) continue; e.style.visibility = "hidden"; }
+      if (!tab) for (const e of Rt.querySelectorAll("*")) { const r = e.getBoundingClientRect(); if (!r.height || r.top < rq.bottom - 1 || m.contains(e) || e.contains(m) || q.contains(e)) continue; e.style.visibility = "hidden"; }
       const b30 = Rt.querySelector("#kqm-t-wc [data-wc='30']"); b30.style.background = "rgba(95,224,208,.22)"; b30.style.boxShadow = "inset 0 0 0 2px #5fe0d0";
-      return { y: rq.top, b: Math.max(rq.bottom, rm.bottom) }; });
+      return { y: rq.top, b: Math.max(rq.bottom, rm.bottom) }; }, TABLET);
     const clip = { x: 0, y: b.y - 14, width: VIEW.width, height: b.b - b.y + 28 };
     const menu = await grab(h, "quick-menu", clip);
     await h.page.evaluate(() => { const Rt = document.querySelector("fish-room-card").shadowRoot; Rt.querySelectorAll("*").forEach((e) => { e.style.visibility = ""; }); });
@@ -210,7 +221,7 @@ const CAP = {
   // 7: three tanks only (what Siphon Free keeps), on the Tanks tab
   async free(h) {
     await h.page.click("#nav_tanks"); await h.wait(500);
-    await h.R("[data-kview=list]").click().catch(() => {}); await h.wait(500);
+    if (!TABLET) { await h.R("[data-kview=list]").click().catch(() => {}); await h.wait(500); } // (tablet: the photo grid, its default)
     return { free: await grab(h, "free") };
   },
   // 8: Share Tank on Planted Community: the card and its Share / Save buttons
@@ -292,14 +303,14 @@ const page = (w, body, css = "") => `<!doctype html><html><head><meta charset="u
 // ---------- the images ----------
 // each draw() returns one page of html (the panorama's is two frames wide, cut in two)
 const IMAGES = [
-  { n: [1, 2], files: ["1-glance.png", "2-today.png"], caps: ["tanks", "today"], wide: true, noJobs: true, draw: drawPanorama,
+  { n: [1, 2], files: ["1-glance.png", "2-today.png"], caps: ["tanks", "today"], wide: true, noJobs: true, draw: drawPanorama, tdraw: tPanorama,
     say: ["Your Tanks' Care, At A Glance", "Every Job, Every Tank"] },
-  { n: [3], files: ["3-tankmates.png"], caps: ["fit"], draw: drawFit, say: [`Will These Fish Get Along? ${fmt(SPECIES)} Species Checked`] },
-  { n: [4], files: ["4-quick.png"], caps: ["quick"], draw: drawQuick, say: ["Tap Water Change. Pick 30%. Done."] },
-  { n: [5], files: ["5-money.png"], caps: ["money"], draw: drawMoney, say: ["Know What The Hobby Really Costs"] },
-  { n: [6], files: ["6-jobs.png"], caps: ["jobs"], draw: drawJobs, say: ["Your Own Jobs: Filter, Bulbs, Anything"] },
-  { n: [7], files: ["7-free.png"], caps: ["free"], free: true, draw: drawFree, say: [`Free For ${FREE_TANKS} Tanks. No Ads.`] },
-  { n: [8], files: ["8-share.png"], caps: ["share"], draw: drawShare, say: ["Your Tank's Story, Ready To Post"] },
+  { n: [3], files: ["3-tankmates.png"], caps: ["fit"], draw: drawFit, tdraw: tFit, say: [`Will These Fish Get Along? ${fmt(SPECIES)} Species Checked`] },
+  { n: [4], files: ["4-quick.png"], caps: ["quick"], draw: drawQuick, tdraw: tQuick, say: ["Tap Water Change. Pick 30%. Done."] },
+  { n: [5], files: ["5-money.png"], caps: ["money"], draw: drawMoney, tdraw: tMoney, say: ["Know What The Hobby Really Costs"] },
+  { n: [6], files: ["6-jobs.png"], caps: ["jobs"], draw: drawJobs, tdraw: tJobs, say: ["Your Own Jobs: Filter, Bulbs, Anything"] },
+  { n: [7], files: ["7-free.png"], caps: ["free"], free: true, draw: drawFree, tdraw: tFree, say: [`Free For ${FREE_TANKS} Tanks. No Ads.`] },
+  { n: [8], files: ["8-share.png"], caps: ["share"], draw: drawShare, tdraw: tShare, say: ["Your Tank's Story, Ready To Post"] },
 ];
 
 // 1 + 2: the hero photo across both frames; frame 1 a small phone on the Tanks tab, frame 2 a card of Today
@@ -403,6 +414,110 @@ function drawShare(c) {
     ${card(c.opts, ow, { x: (W - ow) / 2, y: cy + ch + (IOS ? 130 : 70), r: 34 })}
   `);
 }
+// ---------- the tablet images (--tablet) ----------
+// The same headlines and photos as the phone images, on the 1080x1920 grid, with a drawn tablet showing the whole tablet
+// screen; where the feature is small on the tablet, the piece of that same screen is zoomed in over it (T.zoom, the box
+// the capture's crop had: c.x.r; across, it's cut to the centred dialog or list, so the zoom is bigger than the tablet)
+const tab = (p, w, o) => T.tablet(p, w, { ...o, icons: ICONS });
+const xs = (r, x0, x1) => ({ ...r, x: x0, width: x1 - x0 }); // the box r, cut to x0..x1 across (css px)
+// 1 + 2: the hero photo across both frames; frame 1 a tablet on the Tanks grid, frame 2 Today zoomed in, its headline under it
+function tPanorama(c) {
+  const WW = 2 * W, bandH = 1000, bandW = Math.round(bandH * 1958 / 768), bandY = 560, ph = photo("1-betta-planted.jpg");
+  const tw = 840, tx = 120, ty = 700, r = xs(c.today.r, 12, 788), zw = 960, zx = W + 70, zy = 330, zh = T.zoomH(r, zw);
+  return page(WW, `
+    <div class="ph" style="left:-80px;top:-80px;width:${WW + 160}px;height:${H + 160}px;background-image:url(${ph});filter:blur(50px) brightness(.5) saturate(1.3)"></div>
+    <div class="abs" style="left:0;top:0;width:${WW}px;height:${H}px;background:rgba(10,24,30,.62)"></div>
+    <div class="ph" style="left:0;top:${bandY}px;width:${WW}px;height:${bandH}px;background-image:url(${ph});background-size:${bandW}px ${bandH}px;background-position:50% 0;
+      -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 14%,#000 84%,transparent 100%)"></div>
+    <div class="kick" style="left:84px;top:118px"><i></i>Siphon · Aquarium Care</div>
+    <div class="hl" style="left:80px;top:176px;width:940px;font-size:112px">Your Tanks' Care, <em>At A Glance</em></div>
+    ${tab(c.tanks.full, tw, { x: tx, y: ty })}
+    ${T.zoom(c.today.full, r, zw, { x: zx, y: zy, rad: 40 })}
+    <div class="hl" style="left:${zx}px;top:${Math.max(zy + zh + 90, 1560)}px;width:900px;font-size:100px">Every Job, <em>Every Tank</em></div>
+  `);
+}
+// 3: the bettas along the top under the headline; a tablet with Will It Fit? open, its verdict zoomed in over the tablet's lower half
+function tFit(c) {
+  const ph = photo("1-betta-planted.jpg"), pH = 1000, tw = 800, tx = (W - tw) / 2, ty = 620;
+  const r = xs(c.fit.r, 44, 756), zw = 1000, zy = H - T.zoomH(r, zw) - 56;
+  return page(W, `
+    <div class="ph" style="left:0;top:0;width:${W}px;height:${pH}px;background-image:url(${ph});background-size:2300px auto;background-position:40% 64%"></div>
+    <div class="abs" style="left:0;top:0;width:${W}px;height:${pH + 2}px;background:linear-gradient(180deg,rgba(10,24,30,.92) 0%,rgba(10,24,30,.55) 34%,rgba(10,24,30,.3) 55%,rgba(10,24,30,.75) 80%,${K.bg} 100%)"></div>
+    <div class="kick" style="left:66px;top:96px"><i></i>Tankmate Check</div>
+    <div class="hl" style="left:62px;top:150px;width:960px;font-size:116px">Will These Fish <em>Get Along?</em></div>
+    <div class="abs" style="left:70px;top:420px;width:940px;display:flex;align-items:center;gap:26px">
+      <div style="font:800 112px/1 'Inter Display',Inter;color:${K.accent};letter-spacing:-3px">${fmt(SPECIES)}</div>
+      <div class="sub" style="font-size:40px;line-height:1.15;color:${K.ink};font-weight:700">Species Checked<br><span style="color:${K.muted};font-weight:500">Against Your Tank</span></div>
+    </div>
+    ${tab(c.fit.full, tw, { x: tx, y: ty })}
+    ${T.zoom(c.fit.full, r, zw, { x: (W - zw) / 2, y: zy, rad: 40 })}
+  `);
+}
+// 4: big type; a tablet on the Guppy Tank with Water Change's menu open, the menu zoomed in over it, and the toast it ends on
+function tQuick(c) {
+  // (the zoom: the Water Change tile and its menu, the column under it; the toast where the tablet shows it, at the bottom)
+  const tw = 800, tx = 40, ty = 640, m = c.menu, r = xs(m.r, 0, 278), zw = 540, zh = T.zoomH(r, zw), zy = 900;
+  const sw = 960, sy = H - cardH(c.toast, sw) - 90;
+  return page(W, `
+    <div class="abs" style="left:0;top:0;width:${W}px;height:${H}px;background:radial-gradient(60% 26% at 88% 8%,rgba(95,224,208,.14),transparent 100%)"></div>
+    <div class="hl" style="left:70px;top:110px;font-size:118px;line-height:1.04">Tap Water Change.<br>Pick 30%.<br><em>Done.</em></div>
+    ${tab(m.full, tw, { x: tx, y: ty })}
+    ${T.zoom(m.full, r, zw, { x: W - zw - 40, y: zy, rad: 36, style: "border-color:rgba(95,224,208,.45)" })}
+    ${card(c.toast, sw, { x: (W - sw) / 2, y: sy, r: 30, style: "border:0" })}
+  `);
+}
+// 5: a tablet on Money over the bichir tank, its In / Spent / Net row zoomed in right over the tablet's own row
+function tMoney(c) {
+  const ph = photo("4-bichir-planted.jpg"), tw = 820, tx = (W - tw) / 2 + 60, ty = 700, r = xs(c.tiles.r, 0, 800);
+  const at = T.tabletAt(c.money, tw, { x: tx, y: ty }, 0, r.y + r.height / 2), zw = 1000, zh = T.zoomH(r, zw);
+  return page(W, `
+    <div class="ph" style="left:0;top:700px;width:${W}px;height:${H - 700}px;background-image:url(${ph});filter:brightness(.55) saturate(1.1)"></div>
+    <div class="abs" style="left:0;top:600px;width:${W}px;height:${H - 600}px;background:linear-gradient(180deg,${K.bg} 0%,rgba(10,24,30,.35) 30%,rgba(10,24,30,.2) 70%,rgba(10,24,30,.8) 100%)"></div>
+    <div class="kick" style="left:66px;top:96px"><i></i>Money</div>
+    <div class="hl" style="left:62px;top:150px;width:960px;font-size:112px">Know What The Hobby <em>Really Costs</em></div>
+    <div class="sub abs" style="left:66px;top:532px;width:960px">Every Purchase And Sale, Tank By Tank</div>
+    ${tab(c.money, tw, { x: tx, y: ty })}
+    ${T.zoom(c.money, r, zw, { x: 40, y: Math.round(at.y - zh / 2), rad: 36 })}
+  `);
+}
+// 6: a tablet on the Bichir Planted page, its Jobs zoomed in; the Add A Job form (filled in) above it
+function tJobs(c) {
+  const ph = photo("6-cory-driftwood.jpg"), tw = 800, tx = W - tw - 40, ty = 640, l = c.list, r = xs(l.r, 0, 800);
+  const fr = xs(c.form.r, 40, 760), fw = 760, fy = 560, fh = T.zoomH(fr, fw) + 18; // (+ room above Name, as on the phone)
+  const at = T.tabletAt(l.full, tw, { x: tx, y: ty }, 0, r.y + r.height / 2), zw = 1000, zh = T.zoomH(r, zw), zy = Math.max(Math.round(at.y - zh / 2), fy + fh + 50);
+  return page(W, `
+    <div class="ph" style="left:0;top:0;width:${W}px;height:${H}px;background-image:url(${ph});background-size:auto ${H}px;background-position:30% 50%;filter:blur(3px) brightness(.32) saturate(1.1)"></div>
+    <div class="abs" style="left:0;top:0;width:${W}px;height:${H}px;background:linear-gradient(180deg,rgba(10,24,30,.85) 0%,rgba(10,24,30,.35) 40%,rgba(10,24,30,.6) 100%)"></div>
+    <div class="kick" style="left:66px;top:100px"><i></i>Add A Job</div>
+    <div class="hl" style="left:62px;top:154px;width:960px;font-size:108px">Your Own Jobs: <em>Filter, Bulbs, Anything</em></div>
+    ${tab(l.full, tw, { x: tx, y: ty })}
+    ${T.zoom(c.form.full, fr, fw, { x: 40, y: fy, rad: 36, style: `border-top:18px solid ${K.bg};height:${fh + 2}px` })}
+    ${T.zoom(l.full, r, zw, { x: 40, y: zy, rad: 36, style: "border-color:rgba(95,224,208,.45)" })}
+  `);
+}
+// 7: the price, big, over the axolotl tank; a tablet on the Tanks grid of a three-tank setup
+function tFree(c) {
+  const ph = photo("5-axolotl-ledges.jpg"), pH = 1000, tw = 840;
+  return page(W, `
+    <div class="ph" style="left:0;top:0;width:${W}px;height:${pH}px;background-image:url(${ph});background-position:60% 50%;filter:brightness(.62) saturate(1.1)"></div>
+    <div class="abs" style="left:0;top:0;width:${W}px;height:${pH + 2}px;background:linear-gradient(180deg,rgba(10,24,30,.75) 0%,rgba(10,24,30,.35) 40%,rgba(10,24,30,.55) 70%,${K.bg} 100%)"></div>
+    <div class="hl" style="left:62px;top:110px;width:960px;font-size:150px;line-height:.98">Free For ${FREE_TANKS} Tanks.<br><em>No Ads.</em></div>
+    <div class="sub abs" style="left:66px;top:612px;width:940px;color:${K.ink}">No Account Needed. Siphon Pro Adds More Tanks And Phone Reminders.</div>
+    ${tab(c.free.full, tw, { x: (W - tw) / 2, y: 820 })}
+  `);
+}
+// 8: a tablet with Share Tank open over the guppy tank, the share card itself zoomed out of it, big and tilted a little
+function tShare(c) {
+  const ph = photo("3-guppy-driftwood.jpg"), tw = 800, tx = 40, ty = 640, cw = 820;
+  return page(W, `
+    <div class="ph" style="left:-60px;top:-60px;width:${W + 120}px;height:${H + 120}px;background-image:url(${ph});background-size:auto ${H + 120}px;background-position:60% 50%;filter:blur(16px) brightness(.5) saturate(1.2)"></div>
+    <div class="abs" style="left:0;top:0;width:${W}px;height:${H}px;background:rgba(10,24,30,.55)"></div>
+    <div class="kick" style="left:66px;top:110px"><i></i>Share Tank</div>
+    <div class="hl" style="left:62px;top:164px;width:960px;font-size:112px">Your Tank's Story, <em>Ready To Post</em></div>
+    ${tab(c.opts.full, tw, { x: tx, y: ty })}
+    ${card(c.card, cw, { x: W - cw - 40, y: 860, r: 30, style: "transform:rotate(-1.5deg);border:0" })}
+  `);
+}
 // ---------- contact sheet ----------
 function sheet(rows, aspect = 1920 / 1080) {
   const tw = 270, th = Math.round(tw * aspect), gap = 24, pad = 50, lab = 70, cols = Math.max(...rows.map((r) => r.files.length));
@@ -422,7 +537,9 @@ async function main() {
   const srv = await S.serve(), url = `http://127.0.0.1:${srv.address().port}/`;
   const browser = await chromium.launch();
   // Play: one 1080x1920 size. iPhone: each App Store size, laid out 1080 wide at that size's shape and drawn at its pixels
-  const sizes = IOS ? SIZES.map((z) => ({ ...z, out: path.join(IOS_OUT, z.dir), rel: `store/ios/screenshots-v2/${z.dir}`, px: true, k: z.w / W, H: z.h * W / z.w }))
+  // (tablet: Play's two tablet sizes, laid out 1080x1920 like the phone set and drawn at their pixels)
+  const sizes = TABLET ? T.SIZES.map((z) => ({ ...z, out: path.join(OUT, z.dir), rel: `store/screenshots-v2/${z.dir}`, k: z.w / W, H: 1920 }))
+    : IOS ? SIZES.map((z) => ({ ...z, out: path.join(IOS_OUT, z.dir), rel: `store/ios/screenshots-v2/${z.dir}`, px: true, k: z.w / W, H: z.h * W / z.w }))
     : [{ out: OUT, rel: "store/screenshots-v2", k: 1, H: 1920 }];
   try {
     for (const z of sizes) fs.mkdirSync(z.out, { recursive: true });
@@ -441,12 +558,12 @@ async function main() {
       for (let s = 0; s < sizes.length; s++) {
         const z = sizes[s], fp = fps[s];
         H = z.H;
-        const html = im.draw(caps);
+        const html = TABLET ? im.tdraw(caps) : im.draw(caps);
         await fp.setViewportSize({ width: im.wide ? 2 * W : W, height: Math.ceil(H) + 1 });
         await fp.setContent(html); await fp.evaluate(() => document.fonts.ready); await fp.waitForTimeout(250);
         for (let i = 0; i < im.files.length; i++) {
           const file = path.join(z.out, im.files[i]);
-          if (!z.px) await fp.screenshot({ path: file, clip: { x: i * W, y: 0, width: W, height: H } });
+          if (!z.px) { await fp.screenshot({ path: file, clip: { x: i * W, y: 0, width: W, height: H } }); if (TABLET) T.checkPng(file, z.w, z.h); }
           else {
             // (iPhone: the size's height isn't a whole number of these units, so a pixel row over is taken and the PNG is cut to
             // the exact size on a 1x page; a fractional clip alone comes out a row short or long)
@@ -459,7 +576,12 @@ async function main() {
         }
       }
     }
-    if (!want.length) {
+    if (!want.length && TABLET) {
+      const set = (dir) => IMAGES.flatMap((im) => im.files).map((f) => path.join(dir, f));
+      await T.compare(browser, [{ label: 'Tablet 7" (store/screenshots-v2/tablet-7; tablet-10 is the same, larger)', files: set(sizes[0].out) },
+        { label: "Phone (store/screenshots-v2)", files: set(OUT) }], path.join(OUT, "compare-tablet.png"), { bg: "#05090b", ink: K.accent });
+      console.log("wrote store/screenshots-v2/compare-tablet.png");
+    } else if (!want.length) {
       const nu = IMAGES.flatMap((im) => im.files).map((f) => path.join(sizes[0].out, f)).filter((f) => fs.existsSync(f));
       const s = IOS ? sheet([{ label: 'iPhone 6.9" (store/ios/screenshots-v2/6.9)', files: nu }], 2868 / 1320)
         : sheet([{ label: "New (Mockup, store/screenshots-v2)", files: nu }, { label: "Live Set (store/screenshots)", files: fs.readdirSync(OLD).filter((f) => f.endsWith(".png")).sort().map((f) => path.join(OLD, f)) }]);
