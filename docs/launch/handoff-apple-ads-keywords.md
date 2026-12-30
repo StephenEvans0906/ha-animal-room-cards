@@ -1,8 +1,8 @@
 # Handoff: Apple Ads Keyword Changes (Siphon)
 
 For the PC session (browser). Stephen approved on Dec 30, 2026. Campaign "Siphon Search Test" (US, $4.50/day).
-Why: in Dec 27-30, "aquarium app" took $12.48 of $15.92 for 18 taps and 0 installs, while "aquarium tracker" and the
-Discovery group brought all 3 installs.
+Why: in the first days "aquarium app" took most of the spend and brought few installs, while "aquarium tracker" and
+the Discovery group brought the installs (the numbers stay in Apple Ads and the chat: this repo is public).
 
 Sign in at ads.apple.com with Stephen's Apple account → Campaigns → Siphon Search Test.
 
