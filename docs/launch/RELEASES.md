@@ -76,11 +76,26 @@ Never blocked whatever the file says: test builds from GitHub (they keep their o
 a fetch error, bad JSON, a missing entry or a request slower than about 4 seconds. An iOS entry with no App Store `id` (or
 `url`) shows nothing at all.
 
+## Keep This Log Current (Stephen, Dec 29 2026)
+The log fell 5 days behind once (Dec 24-29). From now on step 9 happens in the same sitting as the upload, not later:
+- Starting a store build (Codemagic or a Play workflow) and recording it in `releases.json` and the Log are one job.
+- Every status change (in review, approved, released, rejected) updates the row the same hour.
+- Before any new store upload, run `node scripts/since-release.js`; if `releases.json` doesn't match what the stores
+  show, fix it first. Rule 0 applies: check all three apps' rows each time.
+
 ## Log
 | Date | App | Store | Version / build | Commit | Notes |
 |---|---|---|---|---|---|
 | 2026-12-24 | Siphon | Google Play (closed testing) | 1.0.8 / 8 | e2ac8b8 | First closed-test build; Pro for everyone |
 | 2026-12-24 | Siphon | App Store | 1.0 / 5010 | 096de95 | Submitted; in App Review |
+| 2026-12-27 | Siphon | App Store | 1.0.1 / 5021 | 42ce1fd | Released 2026-12-27 |
+| 2026-12-28 | Siphon | Google Play (closed testing) | 1.0.9 / 9 | 9211d25 | Published to closed testers |
+| 2026-12-28 | Corkbark | Google Play (closed testing) | 1.0 / 5 | f87bdf5 | Live, no testers joined yet |
+| 2026-12-28 | Leaflitter | Google Play (closed testing) | 1.0 / 6 | f87bdf5 | Live, no testers joined yet |
+| 2026-12-28 | Corkbark | App Store | 1.0 / 5030 | e22d587 | Submitted; issue reply, resubmitted; Waiting for Review; manual release |
+| 2026-12-28 | Leaflitter | App Store | 1.0 / 5031 | e22d587 | Submitted; issue reply, resubmitted; Waiting for Review; manual release |
+| 2026-12-29 | Siphon | Google Play (closed testing) | 1.0.10 / 10 | 237256f | In Google review. Missing the a628d89a fixes (tankmate memory, wide-font cut-offs): next update |
+| 2026-12-29 | Siphon | App Store | 1.0.2 / 5032 | 237256f | Not submitted: CI found real bugs; replaced by the a628d89a build |
 
 ## After Duet R11 (Stephen, Dec 27 2026)
 - Split the GitHub test run across 3 machines (a matrix in .github/workflows/test.yml, each running a third of test/run.js),

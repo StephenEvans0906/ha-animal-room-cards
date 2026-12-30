@@ -1,51 +1,89 @@
 {
- "_note": "The last build each store got, per app. Update this right after every store upload (the release checklist, docs/launch/RELEASES.md, step 9). scripts/since-release.js reads it.",
- "siphon": {
-  "paths": [
-   "app/",
-   "cards/shared.js",
-   "cards/share-card.js",
-   "cards/calculators.js",
-   "cards/journal.js",
-   "cards/applayout.js",
-   "cards/animal-room-cards.js"
-  ],
-  "play": {
-   "track": "Closed testing",
-   "versionName": "1.0.8",
-   "versionCode": 8,
-   "commit": "e2ac8b8",
-   "date": "2026-12-24",
-   "status": "Live to closed testers",
-   "exclude": [
-    "app/ios/"
-   ]
+  "_note": "The last build each store got, per app. Update this right after every store upload (the release checklist, docs/launch/RELEASES.md, step 9). scripts/since-release.js reads it.",
+  "siphon": {
+    "paths": [
+      "app/",
+      "cards/shared.js",
+      "cards/share-card.js",
+      "cards/calculators.js",
+      "cards/journal.js",
+      "cards/applayout.js",
+      "cards/animal-room-cards.js"
+    ],
+    "play": {
+      "track": "Closed testing",
+      "versionName": "1.0.10",
+      "versionCode": 10,
+      "commit": "237256f",
+      "date": "2026-12-29",
+      "status": "Closed testing - Alpha, submitted 2026-12-29 ~9:13 PM AZ, in Google review",
+      "exclude": [
+        "app/ios/"
+      ]
+    },
+    "ios": {
+      "version": "1.0.1",
+      "build": 5021,
+      "commit": "42ce1fd",
+      "date": "2026-12-27",
+      "status": "Released on the App Store 2026-12-27 (approved ~12:43 PM AZ, released automatically ~12:45 PM AZ)",
+      "exclude": [
+        "app/android/"
+      ]
+    }
   },
-  "ios": {
-   "version": "1.0.1",
-   "build": 5021,
-   "commit": "42ce1fd",
-   "date": "2026-12-27",
-   "status": "Released on the App Store 2026-12-27 (approved ~12:43 PM AZ, released automatically ~12:45 PM AZ)",
-   "exclude": [
-    "app/android/"
-   ]
+  "corkbark": {
+    "paths": [
+      "apps/reptile/",
+      "apps/shared/"
+    ],
+    "play": {
+      "track": "Closed testing",
+      "versionName": "1.0",
+      "versionCode": 5,
+      "commit": "f87bdf5",
+      "date": "2026-12-28",
+      "status": "Live to closed testers (no testers joined yet)",
+      "exclude": [
+        "apps/reptile/ios/"
+      ]
+    },
+    "ios": {
+      "version": "1.0",
+      "build": 5030,
+      "commit": "e22d587",
+      "date": "2026-12-28",
+      "status": "Waiting for Review since 2026-12-28 9:34 PM AZ (resubmitted after the screen recording); manual release; on TestFlight",
+      "exclude": [
+        "apps/reptile/android/"
+      ]
+    }
+  },
+  "leaflitter": {
+    "paths": [
+      "apps/isopod/",
+      "apps/shared/"
+    ],
+    "play": {
+      "track": "Closed testing",
+      "versionName": "1.0",
+      "versionCode": 6,
+      "commit": "f87bdf5",
+      "date": "2026-12-28",
+      "status": "Live to closed testers (no testers joined yet)",
+      "exclude": [
+        "apps/isopod/ios/"
+      ]
+    },
+    "ios": {
+      "version": "1.0",
+      "build": 5031,
+      "commit": "e22d587",
+      "date": "2026-12-28",
+      "status": "Waiting for Review since 2026-12-28 9:39 PM AZ (resubmitted after the screen recording); manual release; on TestFlight",
+      "exclude": [
+        "apps/isopod/android/"
+      ]
+    }
   }
- },
- "corkbark": {
-  "paths": [
-   "apps/reptile/",
-   "apps/shared/"
-  ],
-  "play": null,
-  "ios": null
- },
- "leaflitter": {
-  "paths": [
-   "apps/isopod/",
-   "apps/shared/"
-  ],
-  "play": null,
-  "ios": null
- }
 }

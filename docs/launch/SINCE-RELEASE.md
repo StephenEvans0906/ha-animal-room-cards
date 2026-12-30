@@ -1,260 +1,186 @@
 # Since The Last Store Release
 
-Made by `node scripts/since-release.js` on 2026-12-26 at `3368fbc8`. Each list is what that store's users don't have yet. Commits that only touch tests, docs or CI, and merges, are left out.
+Made by `node scripts/since-release.js` on 2026-12-30 at `94c1d40b`. Each list is what that store's users don't have yet. Commits that only touch tests, docs or CI, and merges, are left out.
 
 ## Siphon
 
-### Google Play: last 1.0.8 (versionCode 8), Closed testing, from `e2ac8b8` on 2026-12-24 (Live to closed testers)
+### Google Play: last 1.0.10 (versionCode 10), Closed testing, from `237256f` on 2026-12-29 (Closed testing - Alpha, submitted 2026-12-29 ~9:13 PM AZ, in Google review)
 
-109 user-facing commits since:
+1 user-facing commit since:
 
-- 2026-12-26 `63b09177` Maintenance Days: show a changed rhythm on schedule lines; Corkbark trip ranges end on the last day away
-- 2026-12-26 `d4b1ac38` Leaflitter Mixed Bin (Cleanup Crew): opt-in mixed bins take any species; their animals go only into Mixed bins; off only while one kind came in; not on the Available List or waitlist; isoLog, isopod_add and the HA prompt honor it (tests 3007, 3008)
-- 2026-12-26 `4d1ef063` R5 Maintenance Days fixes: stable snap, later days worked out as that day, Undo Last Import keeps settings
-- 2026-12-26 `5139621c` Leaflitter Keep Lines Pure (Duet R5 blockers 1-4, findings 10, 11, 12, 16)
-- 2026-12-26 `80eec435` Leaflitter: Maintenance Days (due dates move onto chosen weekdays; Keep Exact Date per bin; tests 2960-2962)
-- 2026-12-26 `47be5e04` Siphon: Maintenance Days (due dates move onto chosen weekdays; Keep Exact Date per tank; tests 2900-2902)
-- 2026-12-26 `cdb7bb6c` Leaflitter: lines and species never mixed (Duet D6 B1-B5, #6, #7, #8, #10, #12-#14)
-- 2026-12-26 `0cc597fd` D8: screen reader and screen flow fixes across the three apps
-- 2026-12-26 `2e8f31c3` Leaflitter: Duet campaign 3 fixes (sync, restore, labels, trips, sales)
-- 2026-12-26 `b23c3c91` Siphon data fixes from Duet campaign 3 (D1 #1 #2 #3 #9, D2 S1 S2)
-- 2026-12-26 `62f80f2d` Importers: fix Duet D4 findings (Corkbark °C, zones, renamed tanks, hostile files)
-- 2026-12-26 `dce32d0b` Away Dates, seasons, cycling, pump forecast and Pet Sitter Sheet fixes (Duet D3, D2 L4)
-- 2026-12-26 `2ab027cd` D7: name every Siphon Pro gate, Pro sheet says why it opened, privacy pages and label links
-- 2026-12-26 `edc5657d` Corkbark: unique animal ids, Restore keeps the free limit, samples left out of Make Animals' room, Dusting for insect eaters by guide, first feed from checklist / add day, Pro sheet says why, wording
-- 2026-12-25 `bc782df0` Siphon flow after batch 4: new features stay out of the way until they matter (test2440)
-- 2026-12-25 `e6ff60e8` Batch 4 follow-ups: Health undo, controller thinning, Room Equipment reminders and purchase, extras chunk
-- 2026-12-25 `1fefbe8e` Away Dates / Cycling: guard app.js when ARC isn't there yet (test34); Add Tank box resets when the form closes; help spacing
-- 2026-12-25 `0339e714` Leaflitter selling: keep the dashboard Sale form byte-identical; bin label manifest step after billing (test510, test1416, test1930)
-- 2026-12-25 `4ae08437` Room Equipment and controller / ICP imports (gap report items 6 and 8)
-- 2026-12-25 `ab2cc5e5` Leaflitter selling: Buyer Book + Waitlist, Available List, shipping + DOA, Bin Labels with QR, supply batches + Shopping List
-- 2026-12-25 `58916bbe` Shopping List: empty line in sentence case (test505)
-- 2026-12-25 `e6b31e01` Away Dates and Cycling Tracker (Siphon, free)
-- 2026-12-25 `3e94266e` Leaflitter Room And Trips: Room Reading with Too Warm / Too Cold lines, Away Dates (test2240-2242)
-- 2026-12-25 `85787bdb` Time Of Day on water tests (Free) and Graph Overlays (Pro) (test2000-2002)
-- 2026-12-25 `7befd323` Cause Of Loss and Health Log (gaps 2 and 7)
-- 2026-12-25 `a8a03d88` Corkbark Group A: Your Own Care Items, Away Dates, Done For All Due
-- 2026-12-25 `378130c8` Siphon gaps 5 and 10: Automatic Doses (Pro), Shopping List, Seasonal Schedules
-- 2026-12-25 `a00da6b4` store.js idle warm-up: requestIdleCallback checked on window (test1851)
-- 2026-12-25 `4ae8d61b` Siphon Pro sheet: with no store billing it says why instead of waiting for prices (test1933)
-- 2026-12-25 `6fd0e490` Siphon speed: a save reuses unchanged work (parsed entries, habits, FishLogic ids, idle fingerprints); pure date/name helpers memoized (test1932)
-- 2026-12-25 `2fcca120` Screen readers: Money tables without half-made table roles, Leaflitter heading levels, Pet Sitter Sheet focus back on its opener (test1931)
-- 2026-12-25 `9f2263a2` Device checks: Siphon applayout inset/aspect-ratio fallbacks, Leaflitter sheet focus from the last tap, report
-- 2026-12-25 `2c0db90d` Device checks: screen reader fixes (Leaflitter dialogs and focus return, Corkbark current tab, Money header row), perf and a11y scripts, report (test1852)
-- 2026-12-25 `9c5d83b8` Device checks: inexact reminders in Corkbark and Leaflitter, old-WebView CSS fallbacks and floor page (test1850, test1851)
-- 2026-12-25 `0666a7a5` Siphon phone sweep: sheets and popups stay between the status bar and the taskbar, keyboard close no longer shifts a popup, 48px tap targets; reusable scripts/phone-sweep.js
-- 2026-12-25 `fc0ee4ac` Phone-conditions sweep of Corkbark and Leaflitter: Corkbark sheets float centered (no drop when the keyboard closes) clear of the gesture bar and toast; Leaflitter sheets' backdrop reaches the bottom; Got It beside its title; 48px targets; Pet Sitter Sheet ends above the toast
-- 2026-12-25 `4c57827d` Sheets stay clear of the status bar and taskbar: Leaflitter popups scroll inside themselves (backdrop to the bottom); the Pet Sitter Sheet header covers the status bar and Share ends above the taskbar (all three apps)
-- 2026-12-25 `abeb4f81` Guides v2.2: LiveAquaria, Aquasabi and Aquarium Glaser as second sources
-- 2026-12-25 `7ee8761f` Tankmates you can trust: solo and rival kinds never show as Good Tankmates
-- 2026-12-25 `974b0a39` Pet Sitter Sheet in Siphon (sitter-siphon.js; More row and tank page ⋮; sitter.json in Full, automatic and Cloud Backup); toast above the sheet (html.sitter-open); run.js: test1450-1457; AGENTS.md and docs/playbook/sitter.md
-- 2026-12-25 `9ae6ed84` QA night round 4: Leaflitter keeps a day's order outside Arizona; Edit Entry can't take out more than the bin holds
-- 2026-12-25 `ae096c6b` Breeding: journal table, sync and backup tests, HA note, screenshots (test1423-1426)
-- 2026-12-25 `7c1d4d5d` Supplies run-out: entries with no logged time count from the next day; backdated doses say nothing (test1411)
-- 2026-12-25 `379c6f77` Siphon arrival checklist polish: same words as the other apps, Done dates, auto-check from a Water Test, rename/zero/archive/two-arrival/double-tap/broken-record cases, sync and backup proof, focus kept, big text (tests 1360-1363)
-- 2026-12-25 `5fb4285f` Pet Sitter Sheet in Corkbark (rsitter.js; More row and an animal's Details button; settings in db.settings.sitter) and Leaflitter (isositter.js; More row and a colony's Sitter Sheet button; sitter.json + backup); core: days given as a list; tests 1453-1456
-- 2026-12-25 `6596ace8` Supplies run-out: CO2 refill forecast, reminders, Today line, backups; docs and screenshots (test1414-1416)
-- 2026-12-25 `89b01109` Photo Timeline in Siphon, Corkbark and Leaflitter: every photo kept, dates and ages, cover, captions, delete with Undo, Before & After with Share (tests 1330-1339)
-- 2026-12-25 `68cad4ae` Breeding view in Siphon: Spawn and Fry Seen, per-animal Breeding cards, colony chart, room summary (test1420-1422)
-- 2026-12-25 `a8d9d315` Supplies run-out: bottle size, mL Left from doses, New Bottle, forecast math (test1410, test1411)
-- 2026-12-25 `3f699a47` Sitter sheet core: plain feed headline, fast days in How Often, sections kept on one page; docs/playbook/sitter.md
-- 2026-12-25 `4aa55c98` Fish Room summary line: N Top Offs Due, counted apart from water changes (test1402)
-- 2026-12-25 `db11c645` Siphon: the second toast button keeps Undo's own 48px hit-area rule (test750)
-- 2026-12-25 `41dbc26c` Pet Sitter Sheet core: app/www/sitter.js (schedule math, sheet, text, PDF / image layout, shared screen); journal.pdf takes the creator name; test1450
-- 2026-12-25 `9c858398` QA night round 3: Corkbark keeps a day's order outside Arizona; widget counts; Leaflitter quarantine on Today
-- 2026-12-25 `08bc623a` Guides v2.1: Cherax boesemani finds the crayfish; Baby Tears offers HC Cuba and Pearlweed
-- 2026-12-25 `df9a7610` Siphon: Top Off as its own log kind (gallons, own schedule, never a water change)
-- 2026-12-25 `94727f52` Stocking Planner in Siphon: Plan A Tank / Plan Additions, whole-list check, Good Additions, Turn Into Tank (tests 1370-1375)
-- 2026-12-25 `92542f59` Add Take Photo to every add-photo spot in the three apps
-- 2026-12-25 `1713a90b` Siphon: New Arrival Checklist per arrived livestock row (offer card on the tank's Overview, add toast action, guide-based steps, Feed logs with Undo, stored on the tank as arrivals; tests 1360-1363)
-- 2026-12-25 `b5a347eb` QA night: guide features meet the apps (Siphon kinds in search, no salinity on fresh tanks; Corkbark Compare marks)
-- 2026-12-25 `a40c933b` Guides v2.1: second sites for 4 inverts, v2.1 report sections, tests 1163-1164
-- 2026-12-25 `82680c02` Guides: tankmates / sharing / mixes, Compare 2, Use These Settings with Undo, Your Animals and Recently Viewed in Siphon, Corkbark and Leaflitter (tests 1290-1306)
-- 2026-12-25 `ce1448d1` Plant guide v2.1: firm 30 entries with a second source
-- 2026-12-25 `c666cffc` QA night: Siphon double tap on a log entry's X no longer deletes after a Today tap
-- 2026-12-25 `418e728e` Plant guide v2: 303 plants checked against Tropica, Flowgrow, Aquarium Co-Op and Wikipedia
-- 2026-12-25 `cddc2466` Siphon: opening a tank and Today -> Tanks under 100 ms in a big room with photos; Update 2 What's New
-- 2026-12-25 `479f5fbc` Species guide v2: every entry checked against sources, 554 → 745 species
-- 2026-12-25 `1a6bd641` Room apps sync: owner-only two-way Home Assistant sync in Corkbark and Leaflitter
-- 2026-12-25 `92d3c721` Room apps sync, step 1: sign-in pages for Corkbark and Leaflitter, sync engine as a factory (Siphon unchanged), Browser and secure storage plugins
-- 2026-12-25 `1ce90c77` Studio: new Corkbark/Leaflitter icons (green chameleon, side-view isopod on brown) and links to both privacy pages
-- 2026-12-25 `b4dac544` Siphon: quick taps in a big room with photos
-- 2026-12-24 `65fb26e5` Studio site page and Siphon's More From One More Tank Studio row
-- 2026-12-24 `a76db087` Isopods: a Count Update dated before the bin was added leaves the count alone
-- 2026-12-24 `66b50db3` Isopod rules: a Count Update dated before the bin was added doesn't replace its count; Undo of a 0-alive arrival leaves a new bin uncounted (test961; dashboard and Corkbark)
-- 2026-12-24 `3146d9eb` Water Test form: Test Timer (1 / 3 / 5 Min) (test852); competitor gaps report
-- 2026-12-24 `732daa1e` Shortcuts: keep the literal Logged From Widget toast (test160 reads it)
-- 2026-12-24 `f94bf49c` Card size: minify the dashboard bundle, fetch guide data, Share Tank, Tank Journal and Calculators on first use
-- 2026-12-24 `6ab20bdc` Security review: owner taps wait for build.json, widget picker checks its id, iconize guard, shipped-build checks (test860-861)
-- 2026-12-24 `dcdd40a4` Usability retest fixes: Loss label, Today with no schedules, report
-- 2026-12-24 `50e62feb` Shortcuts: Android long-press shortcuts, iPhone quick actions, Siri App Intents, Lock Screen widget; test881
-- 2026-12-24 `2259801c` Edit Tank: Water Preset can copy another tank's water values (test851)
-- 2026-12-24 `cb6b1311` Perf: tank cards' Since date worked out once per date
-- 2026-12-24 `5193c1dd` Perf: app draws lists that arrive together once; no dashboard tile grid in the app; widget short names worked out once; test790
-- 2026-12-24 `f7efdc42` Will It Fit? counts every fish together: crowding check (test850)
-- 2026-12-24 `493752e7` Shortcuts: one open-note handler in the app (shortcutGo / card.shortcutOpen), test880
-- 2026-12-24 `814dbace` Reminders: right time after a time-zone trip, no 2-hour snooze in the night, quick-boot phones, hand over changes when Siphon closes
-- 2026-12-24 `39be192f` Fold and tablet: 3 columns on the Fold, test520/521 expect the rail when unfolded, bundle, captures
-- 2026-12-24 `37e500f5` Export sizes only in the app: the dashboard's Export stays as it was (test510)
-- 2026-12-24 `a082a110` Perf: Log For Several Tanks saves once (fish_batch) and redraws once; fish_log reads each entry's id once; review count stops at 10
-- 2026-12-24 `60993da7` Import: a tub sheet imports one tank per tub
-- 2026-12-24 `d16a9821` Photos and backups: tests 770-773, report, rebuilt dist
-- 2026-12-24 `b148c359` Launch usability: fixes from three fresh-eyes personas
-- 2026-12-24 `5f53d782` Android photos: a file per photo (shared keeper), photos out of Google's 25 MB backup, backup sizes shown
-- 2026-12-24 `fbf21dc5` Data safety: random storage faults and restarts (test783); two store fixes
-- 2026-12-24 `b2b07314` Fold and tablet layouts: nav rail, list + detail, centered dialogs, readable widths
-- 2026-12-24 `c75babbd` Data safety: Replace Everything and Undo Last Import keep the phone's data (test782)
-- 2026-12-24 `ec96ae3e` Perf: the fish model is built once, not once per call while a list is still loading; big fish room data + throttled harness
-- 2026-12-24 `03c3411a` iPhone 1.0.1: no Home Assistant sign-in or sync code in the iOS bundle, version 1.0.1, release notes
-- 2026-12-24 `473d8dcf` Data safety: backup round-trip fuzz (test780); restore keeps long log lines whole
-- 2026-12-24 `815dcc0c` iPhone: a bottom sheet (Log, Sort, Find Species) sits above the keyboard
-- 2026-12-24 `bd2d569d` Update 1: Move Livestock's empty bar, Just Track, one-card More screens, shorter Platform hint; notes
-- 2026-12-24 `6cd02d12` Tank page: no + Log button on the Log tab, where it covered the form's own Log button on a small iPhone
-- 2026-12-24 `04c685ee` Accessibility: widget content descriptions and VoiceOver labels in Title Case
-- 2026-12-24 `613193af` Accessibility: heading levels follow the screen, 48px hit areas, hidden history chart
-- 2026-12-24 `78c29a4c` Update 1: a widget or notification tick keeps its time of day in the log's order
-- 2026-12-24 `249dfe37` Review proofing: iPhone subscription terms, Terms page for App Store, Due Today widget name, test700
-- 2026-12-24 `320083fc` Reptile + Isopod follow-ups: empty states, named Hidden note, HA follow-ups doc
-- 2026-12-24 `b695030d` Update 1: Share Tank names saltwater and brackish tanks; wording points at More → Backup & Restore
-- 2026-12-24 `ff1e3c35` Android billing: Play's pending state is "2"; honest subscription line; payment hint on lapse (test720)
+- 2026-12-30 `a628d89a` CI fixes: tankmate cache fits in memory; wide fonts at 2x text
 
-### App Store: last 1.0 (build 5010), from `096de95` on 2026-12-24 (Released on the App Store 2026-12-26 (approved and released by Stephen ~12:12 PM AZ))
+### App Store: last 1.0.1 (build 5021), from `42ce1fd` on 2026-12-27 (Released on the App Store 2026-12-27 (approved ~12:43 PM AZ, released automatically ~12:45 PM AZ))
 
-115 user-facing commits since:
+71 user-facing commits since:
 
-- 2026-12-26 `63b09177` Maintenance Days: show a changed rhythm on schedule lines; Corkbark trip ranges end on the last day away
-- 2026-12-26 `d4b1ac38` Leaflitter Mixed Bin (Cleanup Crew): opt-in mixed bins take any species; their animals go only into Mixed bins; off only while one kind came in; not on the Available List or waitlist; isoLog, isopod_add and the HA prompt honor it (tests 3007, 3008)
-- 2026-12-26 `4d1ef063` R5 Maintenance Days fixes: stable snap, later days worked out as that day, Undo Last Import keeps settings
-- 2026-12-26 `5139621c` Leaflitter Keep Lines Pure (Duet R5 blockers 1-4, findings 10, 11, 12, 16)
-- 2026-12-26 `80eec435` Leaflitter: Maintenance Days (due dates move onto chosen weekdays; Keep Exact Date per bin; tests 2960-2962)
-- 2026-12-26 `47be5e04` Siphon: Maintenance Days (due dates move onto chosen weekdays; Keep Exact Date per tank; tests 2900-2902)
-- 2026-12-26 `cdb7bb6c` Leaflitter: lines and species never mixed (Duet D6 B1-B5, #6, #7, #8, #10, #12-#14)
-- 2026-12-26 `0cc597fd` D8: screen reader and screen flow fixes across the three apps
-- 2026-12-26 `2e8f31c3` Leaflitter: Duet campaign 3 fixes (sync, restore, labels, trips, sales)
-- 2026-12-26 `b23c3c91` Siphon data fixes from Duet campaign 3 (D1 #1 #2 #3 #9, D2 S1 S2)
-- 2026-12-26 `62f80f2d` Importers: fix Duet D4 findings (Corkbark °C, zones, renamed tanks, hostile files)
-- 2026-12-26 `dce32d0b` Away Dates, seasons, cycling, pump forecast and Pet Sitter Sheet fixes (Duet D3, D2 L4)
-- 2026-12-26 `2ab027cd` D7: name every Siphon Pro gate, Pro sheet says why it opened, privacy pages and label links
-- 2026-12-26 `edc5657d` Corkbark: unique animal ids, Restore keeps the free limit, samples left out of Make Animals' room, Dusting for insect eaters by guide, first feed from checklist / add day, Pro sheet says why, wording
-- 2026-12-25 `bc782df0` Siphon flow after batch 4: new features stay out of the way until they matter (test2440)
-- 2026-12-25 `e6ff60e8` Batch 4 follow-ups: Health undo, controller thinning, Room Equipment reminders and purchase, extras chunk
-- 2026-12-25 `1fefbe8e` Away Dates / Cycling: guard app.js when ARC isn't there yet (test34); Add Tank box resets when the form closes; help spacing
-- 2026-12-25 `0339e714` Leaflitter selling: keep the dashboard Sale form byte-identical; bin label manifest step after billing (test510, test1416, test1930)
-- 2026-12-25 `4ae08437` Room Equipment and controller / ICP imports (gap report items 6 and 8)
-- 2026-12-25 `ab2cc5e5` Leaflitter selling: Buyer Book + Waitlist, Available List, shipping + DOA, Bin Labels with QR, supply batches + Shopping List
-- 2026-12-25 `58916bbe` Shopping List: empty line in sentence case (test505)
-- 2026-12-25 `e6b31e01` Away Dates and Cycling Tracker (Siphon, free)
-- 2026-12-25 `3e94266e` Leaflitter Room And Trips: Room Reading with Too Warm / Too Cold lines, Away Dates (test2240-2242)
-- 2026-12-25 `85787bdb` Time Of Day on water tests (Free) and Graph Overlays (Pro) (test2000-2002)
-- 2026-12-25 `7befd323` Cause Of Loss and Health Log (gaps 2 and 7)
-- 2026-12-25 `a8a03d88` Corkbark Group A: Your Own Care Items, Away Dates, Done For All Due
-- 2026-12-25 `378130c8` Siphon gaps 5 and 10: Automatic Doses (Pro), Shopping List, Seasonal Schedules
-- 2026-12-25 `a00da6b4` store.js idle warm-up: requestIdleCallback checked on window (test1851)
-- 2026-12-25 `4ae8d61b` Siphon Pro sheet: with no store billing it says why instead of waiting for prices (test1933)
-- 2026-12-25 `6fd0e490` Siphon speed: a save reuses unchanged work (parsed entries, habits, FishLogic ids, idle fingerprints); pure date/name helpers memoized (test1932)
-- 2026-12-25 `2fcca120` Screen readers: Money tables without half-made table roles, Leaflitter heading levels, Pet Sitter Sheet focus back on its opener (test1931)
-- 2026-12-25 `9f2263a2` Device checks: Siphon applayout inset/aspect-ratio fallbacks, Leaflitter sheet focus from the last tap, report
-- 2026-12-25 `2c0db90d` Device checks: screen reader fixes (Leaflitter dialogs and focus return, Corkbark current tab, Money header row), perf and a11y scripts, report (test1852)
-- 2026-12-25 `9c5d83b8` Device checks: inexact reminders in Corkbark and Leaflitter, old-WebView CSS fallbacks and floor page (test1850, test1851)
-- 2026-12-25 `0666a7a5` Siphon phone sweep: sheets and popups stay between the status bar and the taskbar, keyboard close no longer shifts a popup, 48px tap targets; reusable scripts/phone-sweep.js
-- 2026-12-25 `fc0ee4ac` Phone-conditions sweep of Corkbark and Leaflitter: Corkbark sheets float centered (no drop when the keyboard closes) clear of the gesture bar and toast; Leaflitter sheets' backdrop reaches the bottom; Got It beside its title; 48px targets; Pet Sitter Sheet ends above the toast
-- 2026-12-25 `4c57827d` Sheets stay clear of the status bar and taskbar: Leaflitter popups scroll inside themselves (backdrop to the bottom); the Pet Sitter Sheet header covers the status bar and Share ends above the taskbar (all three apps)
-- 2026-12-25 `abeb4f81` Guides v2.2: LiveAquaria, Aquasabi and Aquarium Glaser as second sources
-- 2026-12-25 `7ee8761f` Tankmates you can trust: solo and rival kinds never show as Good Tankmates
-- 2026-12-25 `974b0a39` Pet Sitter Sheet in Siphon (sitter-siphon.js; More row and tank page ⋮; sitter.json in Full, automatic and Cloud Backup); toast above the sheet (html.sitter-open); run.js: test1450-1457; AGENTS.md and docs/playbook/sitter.md
-- 2026-12-25 `9ae6ed84` QA night round 4: Leaflitter keeps a day's order outside Arizona; Edit Entry can't take out more than the bin holds
-- 2026-12-25 `ae096c6b` Breeding: journal table, sync and backup tests, HA note, screenshots (test1423-1426)
-- 2026-12-25 `7c1d4d5d` Supplies run-out: entries with no logged time count from the next day; backdated doses say nothing (test1411)
-- 2026-12-25 `379c6f77` Siphon arrival checklist polish: same words as the other apps, Done dates, auto-check from a Water Test, rename/zero/archive/two-arrival/double-tap/broken-record cases, sync and backup proof, focus kept, big text (tests 1360-1363)
-- 2026-12-25 `5fb4285f` Pet Sitter Sheet in Corkbark (rsitter.js; More row and an animal's Details button; settings in db.settings.sitter) and Leaflitter (isositter.js; More row and a colony's Sitter Sheet button; sitter.json + backup); core: days given as a list; tests 1453-1456
-- 2026-12-25 `6596ace8` Supplies run-out: CO2 refill forecast, reminders, Today line, backups; docs and screenshots (test1414-1416)
-- 2026-12-25 `89b01109` Photo Timeline in Siphon, Corkbark and Leaflitter: every photo kept, dates and ages, cover, captions, delete with Undo, Before & After with Share (tests 1330-1339)
-- 2026-12-25 `68cad4ae` Breeding view in Siphon: Spawn and Fry Seen, per-animal Breeding cards, colony chart, room summary (test1420-1422)
-- 2026-12-25 `a8d9d315` Supplies run-out: bottle size, mL Left from doses, New Bottle, forecast math (test1410, test1411)
-- 2026-12-25 `3f699a47` Sitter sheet core: plain feed headline, fast days in How Often, sections kept on one page; docs/playbook/sitter.md
-- 2026-12-25 `4aa55c98` Fish Room summary line: N Top Offs Due, counted apart from water changes (test1402)
-- 2026-12-25 `db11c645` Siphon: the second toast button keeps Undo's own 48px hit-area rule (test750)
-- 2026-12-25 `41dbc26c` Pet Sitter Sheet core: app/www/sitter.js (schedule math, sheet, text, PDF / image layout, shared screen); journal.pdf takes the creator name; test1450
-- 2026-12-25 `9c858398` QA night round 3: Corkbark keeps a day's order outside Arizona; widget counts; Leaflitter quarantine on Today
-- 2026-12-25 `08bc623a` Guides v2.1: Cherax boesemani finds the crayfish; Baby Tears offers HC Cuba and Pearlweed
-- 2026-12-25 `df9a7610` Siphon: Top Off as its own log kind (gallons, own schedule, never a water change)
-- 2026-12-25 `94727f52` Stocking Planner in Siphon: Plan A Tank / Plan Additions, whole-list check, Good Additions, Turn Into Tank (tests 1370-1375)
-- 2026-12-25 `92542f59` Add Take Photo to every add-photo spot in the three apps
-- 2026-12-25 `1713a90b` Siphon: New Arrival Checklist per arrived livestock row (offer card on the tank's Overview, add toast action, guide-based steps, Feed logs with Undo, stored on the tank as arrivals; tests 1360-1363)
-- 2026-12-25 `b5a347eb` QA night: guide features meet the apps (Siphon kinds in search, no salinity on fresh tanks; Corkbark Compare marks)
-- 2026-12-25 `a40c933b` Guides v2.1: second sites for 4 inverts, v2.1 report sections, tests 1163-1164
-- 2026-12-25 `82680c02` Guides: tankmates / sharing / mixes, Compare 2, Use These Settings with Undo, Your Animals and Recently Viewed in Siphon, Corkbark and Leaflitter (tests 1290-1306)
-- 2026-12-25 `ce1448d1` Plant guide v2.1: firm 30 entries with a second source
-- 2026-12-25 `c666cffc` QA night: Siphon double tap on a log entry's X no longer deletes after a Today tap
-- 2026-12-25 `418e728e` Plant guide v2: 303 plants checked against Tropica, Flowgrow, Aquarium Co-Op and Wikipedia
-- 2026-12-25 `cddc2466` Siphon: opening a tank and Today -> Tanks under 100 ms in a big room with photos; Update 2 What's New
-- 2026-12-25 `479f5fbc` Species guide v2: every entry checked against sources, 554 → 745 species
-- 2026-12-25 `1a6bd641` Room apps sync: owner-only two-way Home Assistant sync in Corkbark and Leaflitter
-- 2026-12-25 `92d3c721` Room apps sync, step 1: sign-in pages for Corkbark and Leaflitter, sync engine as a factory (Siphon unchanged), Browser and secure storage plugins
-- 2026-12-25 `1ce90c77` Studio: new Corkbark/Leaflitter icons (green chameleon, side-view isopod on brown) and links to both privacy pages
-- 2026-12-25 `b4dac544` Siphon: quick taps in a big room with photos
-- 2026-12-24 `65fb26e5` Studio site page and Siphon's More From One More Tank Studio row
-- 2026-12-24 `a76db087` Isopods: a Count Update dated before the bin was added leaves the count alone
-- 2026-12-24 `66b50db3` Isopod rules: a Count Update dated before the bin was added doesn't replace its count; Undo of a 0-alive arrival leaves a new bin uncounted (test961; dashboard and Corkbark)
-- 2026-12-24 `3146d9eb` Water Test form: Test Timer (1 / 3 / 5 Min) (test852); competitor gaps report
-- 2026-12-24 `732daa1e` Shortcuts: keep the literal Logged From Widget toast (test160 reads it)
-- 2026-12-24 `f94bf49c` Card size: minify the dashboard bundle, fetch guide data, Share Tank, Tank Journal and Calculators on first use
-- 2026-12-24 `6ab20bdc` Security review: owner taps wait for build.json, widget picker checks its id, iconize guard, shipped-build checks (test860-861)
-- 2026-12-24 `dcdd40a4` Usability retest fixes: Loss label, Today with no schedules, report
-- 2026-12-24 `50e62feb` Shortcuts: Android long-press shortcuts, iPhone quick actions, Siri App Intents, Lock Screen widget; test881
-- 2026-12-24 `2259801c` Edit Tank: Water Preset can copy another tank's water values (test851)
-- 2026-12-24 `cb6b1311` Perf: tank cards' Since date worked out once per date
-- 2026-12-24 `5193c1dd` Perf: app draws lists that arrive together once; no dashboard tile grid in the app; widget short names worked out once; test790
-- 2026-12-24 `f7efdc42` Will It Fit? counts every fish together: crowding check (test850)
-- 2026-12-24 `493752e7` Shortcuts: one open-note handler in the app (shortcutGo / card.shortcutOpen), test880
-- 2026-12-24 `814dbace` Reminders: right time after a time-zone trip, no 2-hour snooze in the night, quick-boot phones, hand over changes when Siphon closes
-- 2026-12-24 `39be192f` Fold and tablet: 3 columns on the Fold, test520/521 expect the rail when unfolded, bundle, captures
-- 2026-12-24 `37e500f5` Export sizes only in the app: the dashboard's Export stays as it was (test510)
-- 2026-12-24 `30995d55` Preview recording: widget on the first home page, no focus rings, toast put away before Today
-- 2026-12-24 `a082a110` Perf: Log For Several Tanks saves once (fish_batch) and redraws once; fish_log reads each entry's id once; review count stops at 10
-- 2026-12-24 `60993da7` Import: a tub sheet imports one tank per tub
-- 2026-12-24 `d16a9821` Photos and backups: tests 770-773, report, rebuilt dist
-- 2026-12-24 `b148c359` Launch usability: fixes from three fresh-eyes personas
-- 2026-12-24 `5f53d782` Android photos: a file per photo (shared keeper), photos out of Google's 25 MB backup, backup sizes shown
-- 2026-12-24 `fbf21dc5` Data safety: random storage faults and restarts (test783); two store fixes
-- 2026-12-24 `b2b07314` Fold and tablet layouts: nav rail, list + detail, centered dialogs, readable widths
-- 2026-12-24 `c75babbd` Data safety: Replace Everything and Undo Last Import keep the phone's data (test782)
-- 2026-12-24 `ec96ae3e` Perf: the fish model is built once, not once per call while a list is still loading; big fish room data + throttled harness
-- 2026-12-24 `e925a432` App Store preview video: scripted walk through recorded on the iPhone simulator
-- 2026-12-24 `03c3411a` iPhone 1.0.1: no Home Assistant sign-in or sync code in the iOS bundle, version 1.0.1, release notes
-- 2026-12-24 `473d8dcf` Data safety: backup round-trip fuzz (test780); restore keeps long log lines whole
-- 2026-12-24 `815dcc0c` iPhone: a bottom sheet (Log, Sort, Find Species) sits above the keyboard
-- 2026-12-24 `6c15203d` Sweep: skip iOS runtimes made for one model when picking the simulators
-- 2026-12-24 `5ec0d894` Sweep: keep the pictures (SHOTS_DIR), a fresh result bundle per pass, where the field is when the keyboard is up
-- 2026-12-24 `bd2d569d` Update 1: Move Livestock's empty bar, Just Track, one-card More screens, shorter Platform hint; notes
-- 2026-12-24 `8bd8ad01` Sweep: SWEEP_ONLY defaults to all (Codemagic refuses an empty value)
-- 2026-12-24 `6cd02d12` Tank page: no + Log button on the Log tab, where it covered the form's own Log button on a small iPhone
-- 2026-12-24 `faafec11` iPhone screen sweep: every screen on the smallest and biggest iPhone, usual text and AX3, keyboard open on forms
-- 2026-12-24 `04c685ee` Accessibility: widget content descriptions and VoiceOver labels in Title Case
-- 2026-12-24 `613193af` Accessibility: heading levels follow the screen, 48px hit areas, hidden history chart
-- 2026-12-24 `78c29a4c` Update 1: a widget or notification tick keeps its time of day in the log's order
-- 2026-12-24 `249dfe37` Review proofing: iPhone subscription terms, Terms page for App Store, Due Today widget name, test700
-- 2026-12-24 `320083fc` Reptile + Isopod follow-ups: empty states, named Hidden note, HA follow-ups doc
-- 2026-12-24 `b695030d` Update 1: Share Tank names saltwater and brackish tanks; wording points at More → Backup & Restore
-- 2026-12-24 `ff1e3c35` Android billing: Play's pending state is "2"; honest subscription line; payment hint on lapse (test720)
+- 2026-12-30 `a628d89a` CI fixes: tankmate cache fits in memory; wide fonts at 2x text
+- 2026-12-30 `237256fa` Siphon 1.0.9 / iOS 1.0.2 notes: bigger species guide, own species, quick menus
+- 2026-12-30 `c494c152` Fix the 11 failing tests after the Dec 29 guide merge
+- 2026-12-30 `0fbc5c5a` Corkbark guide 333 → 1466 and Leaflitter 171 → 208 (care from close relatives is labeled; 73 upgraded from species care pages so far); counts in store and site text
+- 2026-12-30 `a4c6567a` Fixes after the Dec 29 merge: fits never cost a layout per part, menus keep their ids, the tour steps aside for its menu
+- 2026-12-30 `6f8fb7a4` Species guide 1029 → 3303 (Americas, Old World, saltwater sweeps), plant guide 303 → 913 (Buce Plant a new source)
+- 2026-12-30 `50436cd0` Care based on close relatives: est entries say so on their care card in all three apps
+- 2026-12-29 `cf04682e` Quick actions: a new tank leads with Water Change; the tour rings the Water Change tile; tests follow the menus
+- 2026-12-29 `3a93b464` Cut-off text: names and labels wrap whole words, numbers shrink to fit, on every screen of the three apps and dashboards; species chip is one pill, "ⓘ Care" when it repeats the name; test5000-test5009 sweep every screen at 320-800 px and 200% text
+- 2026-12-29 `0b694070` Your Own Species waits for the guide that now loads on first use (else the guide looked loaded with only the phone's species)
+- 2026-12-29 `7cd2fe4c` Species guide: niche catfish and reef corals (+282), data loads on first use
+- 2026-12-29 `f048a13e` Tappable status tiles, a floating + Log, quick actions folded into pop-up menus, short no-photo cards
+- 2026-12-29 `7279b4e7` Siphon: Add Your Own Species and Suggest It To Us
+- 2026-12-29 `1060ea59` Add A Job: custom repeating or one-time jobs in Siphon, Corkbark and Leaflitter
+- 2026-12-29 `1e4347a6` Reminders: buttons that log, and a tap opens the right item
+- 2026-12-29 `e7e752a8` Money tiles: whole dollars and smaller type for long amounts so In / Spent / Net are never cut off; a free purchase reads Free, not −$0; test4950 measures it in a real browser at 320-412 wide
+- 2026-12-29 `bd789166` Declutter the three apps: no + Log on Today, quick actions as a grid, short overdue, each fact once
+- 2026-12-29 `2506ab50` Photo sync: phone apps and dashboard App tabs share photos through Home Assistant's media folder
+- 2026-12-29 `73c6e879` Siphon and Leaflitter: tapping the stat strip opens Today (as Corkbark's does), in the apps and on the dashboard
+- 2026-12-29 `1662af11` Fish Room in Siphon's look on the dashboard (app-look resource, fish part)
+- 2026-12-29 `00710b20` Siphon guide: Least Dwarf Crayfish (Cambarellus diminutus) and Texas Dwarf Crayfish (C. texanus); counts 747
+- 2026-12-28 `43f06c5d` Detail tabs stay on one row on a phone with a wider font; share chips wrap at 2x text
+- 2026-12-28 `2deb6215` R11 Siphon, kit and rigs: Today empty state, iOS 16.0-16.3 kit styles, rigs load the kit, iPhone 1.0.2 prep, kit polish
+- 2026-12-28 `93b1aaa2` Corkbark R11: trip tiles, Overdue wording, later-in-trip jobs, form refusals, log-mode In Blue, temps, long gear names, iPhone look, one kit pass per draw
+- 2026-12-28 `5daa5d8e` Leaflitter: a counted purchase stays in Isopods and gets the line check (R11 blocker 3)
+- 2026-12-28 `5a41e46e` Pro on More is the kit's hero card in all three; Leaflitter's settings pop-ups are bottom sheets; Search is the kit's full-height sheet in all three; no focus box on Siphon's More headings; audit pictures re-made
+- 2026-12-28 `8a78ec2c` Look audit: 183 screens crawled (screens.md), paired and scanned (mismatches.md), fixed with the kit; 28 group pictures and summary.png; tests 3549-3557 open every screen and fail on non-kit parts
+- 2026-12-28 `1c147d53` Look audit: kitify covers chips, rows, sheet buttons, headings, dialogs and late-drawn pop-ups (APPKIT.watch on the page and the cards' shadow roots); crawler reads visible text
+- 2026-12-28 `12279d14` Look audit: APPKIT.kitify (kit headings, buttons and line icons after every draw in all three apps), the audit crawler (test/audit-rig.js); emoji kept hidden behind kit icons so row text reads as before
+- 2026-12-28 `313caa19` Kit polish 2: ⋮ as the kit's bottom sheet in Siphon, collapsible sections on long forms, line icons on More rows, Search in Siphon's Money bar
+- 2026-12-28 `1beac895` Kit polish: + Log on Money in all three (the draft), accent titles on Siphon's More, Money and sheets; round-c pictures re-made
+- 2026-12-28 `87ac2aa3` Kit polish: one detail-page structure in all three apps
+- 2026-12-28 `2dcec029` Kit polish: tab bar and + Log on every detail page, line-icon pills, nothing under + Log, the tab bar or the toast
+- 2026-12-27 `f9bbfdd0` App kit step 12 follow-up: Corkbark keeps its non-kit markup (some of its tests boot without the kit); Siphon's Today Done pill keeps its word whole at big text; Corkbark's No Matches line says Nothing Matches "…"
+- 2026-12-27 `e31c5eb7` App kit step 12: cleanup: the per-app CSS and markup the kit replaced is gone; the kit reads only --k-* tokens
+- 2026-12-27 `1b2bbbbc` App kit round C review: the item's photo fills one 16:9 box above the hero in all three apps (Siphon's no longer runs off the right edge), Leaflitter's Colony Tools are kit rows in one group like Corkbark's ⋮ menu, Siphon's Clear Search loses its ✕; round-c capture script without the All Caught Up sheet (Today shows it)
+- 2026-12-27 `1d631cf1` Leaflitter R10 blockers: online orders stay isopods, Edit Entry keeps spaced/empty events
+- 2026-12-27 `73b52dc3` App kit round C leftovers: Siphon's More has the kit's header (the Siphon mark, the title, a round back button on its screens); Leaflitter's main tab is titled Leaflitter (": Colonies" for screen readers); Corkbark's main header gets ⋮ More Options like the other two; round B's deviations aligned with the draft
+- 2026-12-27 `637f0318` App kit step 11: one empty state (.k-empty) for every empty page in all three apps: the picture (the app's icon on a first run), a one-line title in the display font, one line of help, one primary pill (more buttons tonal, links as text buttons)
+- 2026-12-27 `a2e2edeb` App kit step 10 follow-up: underline tabs wrap at big text (a second row, never a row that scrolls sideways: the phone sweeps), Siphon's quick pills clear the sticky bar when the tour scrolls to one, Corkbark's big-text rules stay as they were
+- 2026-12-27 `e20c9c49` Corkbark R10 blockers: long father/lineage, stored Prey, Hand Over cuts, numeric bulb ids, chain renames
+- 2026-12-27 `3e0415d7` App kit step 10: the detail page in all three apps: the kit's bar (back arrow, the name, round icon buttons), a hero (.k-hero: the photo wide above it or the emoji in a 64px box, the name, size or species, a status line with a dot), the quick buttons as one row of pills (.k-pills), underline tabs (.k-tabs), facts as kit groups of key / value rows (.k-kv)
+- 2026-12-27 `f4cbb54a` App kit step 8 follow-up: Siphon's layout CSS keeps no object-fit: cover (test516); the 48px row avatar crops with the kit's own rule
+- 2026-12-27 `714b1b4e` App kit step 9: Money in all three apps: Siphon's month switcher (.k-month) and In / Spent / Net tiles with the change from last month (.k-stats.k-money), Purchase and Sale in the page (.k-btns), the Latest list; the chart and Breakdown below it (Siphon's own, the kit's .k-chart / .k-breakdown in Corkbark and Leaflitter)
+- 2026-12-27 `b5b650fa` App kit step 8: the main list in all three apps: Leaflitter's 4-up stat strip (.k-stats), Your Tanks / Animals / Colonies with a List / Photo Cards switch (.k-view, kept per app), Siphon's row (.k-row.k-card) or big photo cards (.k-pcard)
+- 2026-12-27 `27e82218` App kit step 7: sheets (.k-sheet / .k-full / .k-scrim): full screen for Add / Edit with a sticky Cancel / primary footer, a bottom sheet with a grab handle for short forms, one × (48 round), 22px titles, 14px labels, 48px boxes in all three apps
+- 2026-12-27 `38091601` App kit step 6: rows, groups and section headings (.k-row / .k-group / .k-sect) in More, Log and Today in all three apps; chips as 48px pills with quiet counts (.k-chip)
+- 2026-12-27 `ee4946e4` App kit round A review: Siphon's Money header is the kit bar, no ring on a focused popup title (Siphon, Leaflitter), Leaflitter's Today keeps Tend All in words beside Search; round-a side-by-side pictures and their script
+- 2026-12-27 `ec052d36` R9 Siphon fixes: dose rename onto a taken name, importer competing inputs, script-copy shapes, sync ranges, trips, readers
+- 2026-12-27 `5e69e027` app-versions: Siphon iOS latest 1.0.1; What's New entry now for iPhone 1.0.2 (release step)
+- 2026-12-27 `9b5904ee` R9 Corkbark and Reptiles card fixes: gear rename changes only the name
+- 2026-12-27 `8a2f2c6b` App kit step 5: one tab bar (.k-nav) in all three apps: 64px, the same 5 tabs, pill behind line icons (Corkbark loses its emoji tabs), + Log 16 above it; Siphon gains a room-wide Log tab (test3414; test511, test515, test821 updated)
+- 2026-12-27 `4b8a9b81` Leaflitter R9: Edit Entry keeps untouched fields, Category reads and line check, one date reader, bad quarantine dates, sales polish
+- 2026-12-27 `bccbe9d7` App kit step 4: one header (.k-bar) in all three apps: logo + display-font title, round icon-only tonal buttons, soft shadow instead of a line, no ring on a focused heading (test3413; test523 updated)
+- 2026-12-27 `cabd45f4` App kit step 3: buttons: .k-btn 48px pills (primary / tonal secondary), .k-ibtn quiet round Edit / Delete with line icons, .k-fab 56px r16 + Log in all three apps (test3412)
+- 2026-12-27 `18ee1feb` App kit step 2: one toast (.k-toast) in all three apps: dark snackbar, Undo text button, just above + Log, stays at the bottom over a sheet, tap to dismiss (test3411; test1750 updated)
+- 2026-12-27 `c9720b31` App kit step 1 follow-up: load appkit.js first in Siphon (test411's script order), test902 lists Corkbark's appkit.js
+- 2026-12-27 `fbab067b` App kit step 1: apps/shared/appkit.js skeleton, copied and loaded by all three apps, per-app --k-* tokens (test3410)
+- 2026-12-27 `daf87d44` Duet R8, Siphon: sync keeps text the card reads, renames keep history, sitter rows, importer numbers
+- 2026-12-27 `d274a573` R8 Corkbark: gear with no schedule saves, rename keeps the row, Lights On / Off, script-copy junk
+- 2026-12-27 `7a4f5fcd` Leaflitter R8 fixes: impossible dates, Restore renames and old lines, trip rows, text caps
+- 2026-12-27 `97f53652` R7 Leaflitter fixes: schedule text, one due answer, old order/treatment dates, Restore and script junk
+- 2026-12-27 `2ec46d7b` R7 Siphon: future-date checks for the Home Assistant copy only; tests 35/47 follow the R7 refusals
+- 2026-12-27 `2bdddeaf` R7 Siphon fixes: Edit Tank keeps chat shapes, one reader for fee/days/dose/added/qDays, importer comma rule, script copies refuse junk, Started year, gone tank, autodose case
+- 2026-12-27 `f7820e8a` R7 Corkbark: one schedule reader for gear, card text targets, supply count/level, importer and Hand Over limits, script-copy junk, culture and sitter no-change saves
+- 2026-12-27 `319bc271` R7 Due First rows: due line colors win the cascade, one wording, trips, seasons, Room Equipment, UVB bulbs
+- 2026-12-27 `d94e0e18` R6 Leaflitter fixes: no-change saves, one reader per value, junk refused
+- 2026-12-27 `5a32dd84` R6 part S: Siphon no-change saves, one reader per value, voice/importer junk, wording
+- 2026-12-27 `40daa4a3` Corkbark R6: breeding Edit no-change saves, junk refused, one reader
+- 2026-12-27 `f038c743` R6 card fixes: Reptiles card reads old values like Corkbark, Supplies no-change and level, Edit Entry old dates, Sex pick list
+- 2026-12-27 `93fa6315` Due first: scheduled rows lead with when they are due (Siphon, Corkbark, Leaflitter)
 
 ## Corkbark
 
-### Google Play
+### Google Play: last 1.0 (versionCode 5), Closed testing, from `f87bdf5` on 2026-12-28 (Live to closed testers (no testers joined yet))
 
-Not released yet: everything is new.
+18 user-facing commits since:
 
-### App Store
+- 2026-12-30 `a628d89a` CI fixes: tankmate cache fits in memory; wide fonts at 2x text
+- 2026-12-30 `7c4026d8` Care upgrades batches 3-4: 93 Corkbark entries now from species care pages (Chameleon Academy, Caudata Culture, Austin's Turtle Page, anapsid added as sources)
+- 2026-12-30 `c494c152` Fix the 11 failing tests after the Dec 29 guide merge
+- 2026-12-30 `0fbc5c5a` Corkbark guide 333 → 1466 and Leaflitter 171 → 208 (care from close relatives is labeled; 73 upgraded from species care pages so far); counts in store and site text
+- 2026-12-30 `a4c6567a` Fixes after the Dec 29 merge: fits never cost a layout per part, menus keep their ids, the tour steps aside for its menu
+- 2026-12-30 `54bfe04b` Kit fit-to-size: a title or stat that fits is never shrunk (a block's scrollWidth is never under its width, so every one lost a step; labels are measured against their tile); Money's table rule no longer catches Siphon's More rows; tests follow the deliberate cut-off rules (3606 fitk sizes, 1183 / 1751 Leaflitter big-text rules, onb-boot Title Case reads a sentence-ending word without its period)
+- 2026-12-30 `50436cd0` Care based on close relatives: est entries say so on their care card in all three apps
+- 2026-12-29 `3a93b464` Cut-off text: names and labels wrap whole words, numbers shrink to fit, on every screen of the three apps and dashboards; species chip is one pill, "ⓘ Care" when it repeats the name; test5000-test5009 sweep every screen at 320-800 px and 200% text
+- 2026-12-29 `0fd2a763` Reminders: one per animal / colony, stacked under one heading
+- 2026-12-29 `b3614696` Corkbark and Leaflitter: Add Your Own Species and Suggest It To Us
+- 2026-12-29 `f048a13e` Tappable status tiles, a floating + Log, quick actions folded into pop-up menus, short no-photo cards
+- 2026-12-29 `1060ea59` Add A Job: custom repeating or one-time jobs in Siphon, Corkbark and Leaflitter
+- 2026-12-29 `1e4347a6` Reminders: buttons that log, and a tap opens the right item
+- 2026-12-29 `e7e752a8` Money tiles: whole dollars and smaller type for long amounts so In / Spent / Net are never cut off; a free purchase reads Free, not −$0; test4950 measures it in a real browser at 320-412 wide
+- 2026-12-29 `d9a46089` Reptiles switch-over: links, Ask, HA feeding schedule and Pulled on the app layout; Corkbark freezer buying
+- 2026-12-29 `bd789166` Declutter the three apps: no + Log on Today, quick actions as a grid, short overdue, each fact once
+- 2026-12-29 `2506ab50` Photo sync: phone apps and dashboard App tabs share photos through Home Assistant's media folder
+- 2026-12-29 `e342d98a` Dashboards in the apps' look: dist/app-look.js add-on (Fish Room as Siphon, Reptile Room as Corkbark, Isopod Grove as Leaflitter)
 
-Not released yet: everything is new.
+### App Store: last 1.0 (build 5030), from `e22d587` on 2026-12-28 (Waiting for Review since 2026-12-28 9:34 PM AZ (resubmitted after the screen recording); manual release; on TestFlight)
+
+18 user-facing commits since:
+
+- 2026-12-30 `a628d89a` CI fixes: tankmate cache fits in memory; wide fonts at 2x text
+- 2026-12-30 `7c4026d8` Care upgrades batches 3-4: 93 Corkbark entries now from species care pages (Chameleon Academy, Caudata Culture, Austin's Turtle Page, anapsid added as sources)
+- 2026-12-30 `c494c152` Fix the 11 failing tests after the Dec 29 guide merge
+- 2026-12-30 `0fbc5c5a` Corkbark guide 333 → 1466 and Leaflitter 171 → 208 (care from close relatives is labeled; 73 upgraded from species care pages so far); counts in store and site text
+- 2026-12-30 `a4c6567a` Fixes after the Dec 29 merge: fits never cost a layout per part, menus keep their ids, the tour steps aside for its menu
+- 2026-12-30 `54bfe04b` Kit fit-to-size: a title or stat that fits is never shrunk (a block's scrollWidth is never under its width, so every one lost a step; labels are measured against their tile); Money's table rule no longer catches Siphon's More rows; tests follow the deliberate cut-off rules (3606 fitk sizes, 1183 / 1751 Leaflitter big-text rules, onb-boot Title Case reads a sentence-ending word without its period)
+- 2026-12-30 `50436cd0` Care based on close relatives: est entries say so on their care card in all three apps
+- 2026-12-29 `3a93b464` Cut-off text: names and labels wrap whole words, numbers shrink to fit, on every screen of the three apps and dashboards; species chip is one pill, "ⓘ Care" when it repeats the name; test5000-test5009 sweep every screen at 320-800 px and 200% text
+- 2026-12-29 `0fd2a763` Reminders: one per animal / colony, stacked under one heading
+- 2026-12-29 `b3614696` Corkbark and Leaflitter: Add Your Own Species and Suggest It To Us
+- 2026-12-29 `f048a13e` Tappable status tiles, a floating + Log, quick actions folded into pop-up menus, short no-photo cards
+- 2026-12-29 `1060ea59` Add A Job: custom repeating or one-time jobs in Siphon, Corkbark and Leaflitter
+- 2026-12-29 `1e4347a6` Reminders: buttons that log, and a tap opens the right item
+- 2026-12-29 `e7e752a8` Money tiles: whole dollars and smaller type for long amounts so In / Spent / Net are never cut off; a free purchase reads Free, not −$0; test4950 measures it in a real browser at 320-412 wide
+- 2026-12-29 `d9a46089` Reptiles switch-over: links, Ask, HA feeding schedule and Pulled on the app layout; Corkbark freezer buying
+- 2026-12-29 `bd789166` Declutter the three apps: no + Log on Today, quick actions as a grid, short overdue, each fact once
+- 2026-12-29 `2506ab50` Photo sync: phone apps and dashboard App tabs share photos through Home Assistant's media folder
+- 2026-12-29 `e342d98a` Dashboards in the apps' look: dist/app-look.js add-on (Fish Room as Siphon, Reptile Room as Corkbark, Isopod Grove as Leaflitter)
 
 ## Leaflitter
 
-### Google Play
+### Google Play: last 1.0 (versionCode 6), Closed testing, from `f87bdf5` on 2026-12-28 (Live to closed testers (no testers joined yet))
 
-Not released yet: everything is new.
+19 user-facing commits since:
 
-### App Store
+- 2026-12-30 `a628d89a` CI fixes: tankmate cache fits in memory; wide fonts at 2x text
+- 2026-12-30 `e9c65b6c` App look on the dashboard: Ask box on the main tab, tab bar above the phone's system bar, quotes in colony lines
+- 2026-12-30 `c494c152` Fix the 11 failing tests after the Dec 29 guide merge
+- 2026-12-30 `0fbc5c5a` Corkbark guide 333 → 1466 and Leaflitter 171 → 208 (care from close relatives is labeled; 73 upgraded from species care pages so far); counts in store and site text
+- 2026-12-30 `a4c6567a` Fixes after the Dec 29 merge: fits never cost a layout per part, menus keep their ids, the tour steps aside for its menu
+- 2026-12-30 `54bfe04b` Kit fit-to-size: a title or stat that fits is never shrunk (a block's scrollWidth is never under its width, so every one lost a step; labels are measured against their tile); Money's table rule no longer catches Siphon's More rows; tests follow the deliberate cut-off rules (3606 fitk sizes, 1183 / 1751 Leaflitter big-text rules, onb-boot Title Case reads a sentence-ending word without its period)
+- 2026-12-30 `50436cd0` Care based on close relatives: est entries say so on their care card in all three apps
+- 2026-12-29 `3a93b464` Cut-off text: names and labels wrap whole words, numbers shrink to fit, on every screen of the three apps and dashboards; species chip is one pill, "ⓘ Care" when it repeats the name; test5000-test5009 sweep every screen at 320-800 px and 200% text
+- 2026-12-29 `0fd2a763` Reminders: one per animal / colony, stacked under one heading
+- 2026-12-29 `b3614696` Corkbark and Leaflitter: Add Your Own Species and Suggest It To Us
+- 2026-12-29 `f048a13e` Tappable status tiles, a floating + Log, quick actions folded into pop-up menus, short no-photo cards
+- 2026-12-29 `1060ea59` Add A Job: custom repeating or one-time jobs in Siphon, Corkbark and Leaflitter
+- 2026-12-29 `1e4347a6` Reminders: buttons that log, and a tap opens the right item
+- 2026-12-29 `e7e752a8` Money tiles: whole dollars and smaller type for long amounts so In / Spent / Net are never cut off; a free purchase reads Free, not −$0; test4950 measures it in a real browser at 320-412 wide
+- 2026-12-29 `bd789166` Declutter the three apps: no + Log on Today, quick actions as a grid, short overdue, each fact once
+- 2026-12-29 `2506ab50` Photo sync: phone apps and dashboard App tabs share photos through Home Assistant's media folder
+- 2026-12-29 `73c6e879` Siphon and Leaflitter: tapping the stat strip opens Today (as Corkbark's does), in the apps and on the dashboard
+- 2026-12-29 `e342d98a` Dashboards in the apps' look: dist/app-look.js add-on (Fish Room as Siphon, Reptile Room as Corkbark, Isopod Grove as Leaflitter)
+- 2026-12-29 `7adfe474` Play answers: AI-made images, Yes for icon and feature graphic, No for screenshots
 
-Not released yet: everything is new.
+### App Store: last 1.0 (build 5031), from `e22d587` on 2026-12-28 (Waiting for Review since 2026-12-28 9:39 PM AZ (resubmitted after the screen recording); manual release; on TestFlight)
+
+19 user-facing commits since:
+
+- 2026-12-30 `a628d89a` CI fixes: tankmate cache fits in memory; wide fonts at 2x text
+- 2026-12-30 `e9c65b6c` App look on the dashboard: Ask box on the main tab, tab bar above the phone's system bar, quotes in colony lines
+- 2026-12-30 `c494c152` Fix the 11 failing tests after the Dec 29 guide merge
+- 2026-12-30 `0fbc5c5a` Corkbark guide 333 → 1466 and Leaflitter 171 → 208 (care from close relatives is labeled; 73 upgraded from species care pages so far); counts in store and site text
+- 2026-12-30 `a4c6567a` Fixes after the Dec 29 merge: fits never cost a layout per part, menus keep their ids, the tour steps aside for its menu
+- 2026-12-30 `54bfe04b` Kit fit-to-size: a title or stat that fits is never shrunk (a block's scrollWidth is never under its width, so every one lost a step; labels are measured against their tile); Money's table rule no longer catches Siphon's More rows; tests follow the deliberate cut-off rules (3606 fitk sizes, 1183 / 1751 Leaflitter big-text rules, onb-boot Title Case reads a sentence-ending word without its period)
+- 2026-12-30 `50436cd0` Care based on close relatives: est entries say so on their care card in all three apps
+- 2026-12-29 `3a93b464` Cut-off text: names and labels wrap whole words, numbers shrink to fit, on every screen of the three apps and dashboards; species chip is one pill, "ⓘ Care" when it repeats the name; test5000-test5009 sweep every screen at 320-800 px and 200% text
+- 2026-12-29 `0fd2a763` Reminders: one per animal / colony, stacked under one heading
+- 2026-12-29 `b3614696` Corkbark and Leaflitter: Add Your Own Species and Suggest It To Us
+- 2026-12-29 `f048a13e` Tappable status tiles, a floating + Log, quick actions folded into pop-up menus, short no-photo cards
+- 2026-12-29 `1060ea59` Add A Job: custom repeating or one-time jobs in Siphon, Corkbark and Leaflitter
+- 2026-12-29 `1e4347a6` Reminders: buttons that log, and a tap opens the right item
+- 2026-12-29 `e7e752a8` Money tiles: whole dollars and smaller type for long amounts so In / Spent / Net are never cut off; a free purchase reads Free, not −$0; test4950 measures it in a real browser at 320-412 wide
+- 2026-12-29 `bd789166` Declutter the three apps: no + Log on Today, quick actions as a grid, short overdue, each fact once
+- 2026-12-29 `2506ab50` Photo sync: phone apps and dashboard App tabs share photos through Home Assistant's media folder
+- 2026-12-29 `73c6e879` Siphon and Leaflitter: tapping the stat strip opens Today (as Corkbark's does), in the apps and on the dashboard
+- 2026-12-29 `e342d98a` Dashboards in the apps' look: dist/app-look.js add-on (Fish Room as Siphon, Reptile Room as Corkbark, Isopod Grove as Leaflitter)
+- 2026-12-29 `7adfe474` Play answers: AI-made images, Yes for icon and feature graphic, No for screenshots
 
