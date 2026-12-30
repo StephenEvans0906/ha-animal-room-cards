@@ -19,7 +19,7 @@ PNG or JPEG, RGB, no transparency, 3 to 10 per size (we upload all 8).
 3. `3-prey-size.png`: Know When It's Time To Size Up
 4. `4-today.png`: Everything Due Today, In One List
 5. `5-log.png`: Log A Feeding In A Couple Of Taps
-6. `6-care-guide.png`: Compare Any 2 Of 333 Species
+6. `6-care-guide.png`: Compare Any 2 Of 1466 Species
 7. `7-freezer.png`: Know How Many Feeders Are Left
 8. `8-money.png`: Track What You Spend And Sell
 

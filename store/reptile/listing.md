@@ -39,8 +39,8 @@ Animals, Today, Log, Money
 • Log a feeding, refusal, weight, shed, care, vet visit, medication, pairing, clutch, reading or note in a couple of taps
 • Undo after every save, and Edit on any log entry
 
-Care Guide For 333 Species
-• Temperatures, basking spot, day and night humidity, UVB, enclosure size, lifespan and diet for 333 commonly kept reptiles and amphibians
+Care Guide For 1466 Species
+• Temperatures, basking spot, day and night humidity, UVB, enclosure size, lifespan and diet for 1466 reptiles and amphibians
 • How often to feed hatchlings, juveniles and adults, and prey size for snakes
 • Can Share An Enclosure? Whether each species lives alone, in pairs or in groups, and why
 • Compare two species side by side, with every difference marked
@@ -96,14 +96,14 @@ Your Data Stays Yours
 
 Made by a keeper with a room full of animals. From One More Tank Studio, the makers of Siphon for fish keepers.
 ---
-(3979 of 4000)
+(3967 of 4000)
 
 ## What's New (1.0, Max 500)
 
 ---
-The first release of Corkbark: animals, feedings, sheds and weights, a care guide for 333 species with Compare and Can Share An Enclosure?, prey size and growth for snakes, the freezer, supplies, Today and a home screen widget, Money, search, spreadsheets and backup. Everything stays on your phone.
+The first release of Corkbark: animals, feedings, sheds and weights, a care guide for 1466 species with Compare and Can Share An Enclosure?, prey size and growth for snakes, the freezer, supplies, Today and a home screen widget, Money, search, spreadsheets and backup. Everything stays on your phone.
 ---
-(299 of 500)
+(300 of 500)
 
 ## Free And Pro (For Your Own Reference)
 
@@ -129,7 +129,7 @@ Made from the real app by scripts in the repo; re-run after UI changes and look 
 3. `3-prey-size.png`: Know When It's Time To Size Up
 4. `4-today.png`: Everything Due Today, In One List
 5. `5-log.png`: Log A Feeding In A Couple Of Taps
-6. `6-care-guide.png`: Compare Any 2 Of 333 Species (the Care Guide's Compare: Ball Python vs Green Tree Python)
+6. `6-care-guide.png`: Compare Any 2 Of 1466 Species (the Care Guide's Compare: Ball Python vs Green Tree Python)
 7. `7-freezer.png`: Know How Many Feeders Are Left
 8. `8-money.png`: Track What You Spend And Sell
 

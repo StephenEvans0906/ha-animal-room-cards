@@ -22,7 +22,7 @@ Paste only the text inside the code blocks or after the bold labels; never paste
 
 ## Version 1.0
 - **Promotional text (170):**
-  Every snake, lizard and frog in one place: feedings, sheds, weights, the freezer and what's due today, plus a care guide for 333 species. No account, no ads.
+  Every snake, lizard and frog in one place: feedings, sheds, weights, the freezer and what's due today, plus a care guide for 1466 species. No account, no ads.
 - **Keywords (100, commas, no spaces; the name and subtitle are already searched, so they aren't repeated):**
   snake,gecko,lizard,python,boa,chameleon,frog,amphibian,tortoise,husbandry,morph,feeder,tracker,care
 - **Support URL:** https://stephenevans0906.github.io/ha-animal-room-cards/corkbark/help/
@@ -37,7 +37,7 @@ Paste only the text inside the code blocks or after the bold labels; never paste
 ### What's New In This Version (1.0)
 Apple doesn't show it for a first version; keep it for TestFlight's "What to Test":
 ```
-The first release of Corkbark on iPhone: animals, feedings, sheds and weights, a care guide for 333 species with Compare and Can Share An Enclosure?, prey size and growth for snakes, the freezer, supplies, Today and a home screen widget, Money, search, spreadsheets and backup. Everything stays on your iPhone.
+The first release of Corkbark on iPhone: animals, feedings, sheds and weights, a care guide for 1466 species with Compare and Can Share An Enclosure?, prey size and growth for snakes, the freezer, supplies, Today and a home screen widget, Money, search, spreadsheets and backup. Everything stays on your iPhone.
 ```
 
 ## Description (4000)
@@ -51,8 +51,8 @@ ANIMALS, TODAY, LOG, MONEY
 • Log: every entry, newest first, with filters
 • Log a feeding, refusal, weight, shed, care, vet visit, medication, pairing, clutch, reading or note in a couple of taps
 
-CARE GUIDE FOR 333 SPECIES
-• Temperatures, basking spot, day and night humidity, UVB, enclosure size, lifespan and diet for 333 commonly kept reptiles and amphibians
+CARE GUIDE FOR 1466 SPECIES
+• Temperatures, basking spot, day and night humidity, UVB, enclosure size, lifespan and diet for 1466 reptiles and amphibians
 • How often to feed hatchlings, juveniles and adults, and prey size for snakes
 • Can Share An Enclosure? Whether each species lives alone, in pairs or in groups, and why
 • Compare two species side by side, with every difference marked

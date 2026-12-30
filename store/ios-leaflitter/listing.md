@@ -22,7 +22,7 @@ brackets. Paste only the text inside the code blocks or after the bold labels; n
 
 ## Version 1.0
 - **Promotional text (170):**
-  Every isopod and springtail bin in one place: counts, misting, feeding, splits and sales, plus a guide to 166 species and morphs. No account, no ads.
+  Every isopod and springtail bin in one place: counts, misting, feeding, splits and sales, plus a guide to 201 species and morphs. No account, no ads.
 - **Keywords (100, commas, no spaces; the name and subtitle are already searched, so they aren't repeated):**
   porcellio,armadillidium,cubaris,roly,poly,pillbug,bioactive,culture,bin,breeder,mancae,care,log
 - **Support URL:** https://stephenevans0906.github.io/ha-animal-room-cards/leaflitter/help/
@@ -37,7 +37,7 @@ brackets. Paste only the text inside the code blocks or after the bold labels; n
 ### What's New In This Version (1.0)
 Apple doesn't show it for a first version; keep it for TestFlight's "What to Test":
 ```
-The first release of Leaflitter on iPhone: colonies and bins, a species guide for 166 species and morphs with Bin Mates and Compare, care schedules, a Today list, reminders and a widget, splits and breeder tools, orders, sales and Money, supplies, photos, CSV export and backup. Everything stays on your iPhone.
+The first release of Leaflitter on iPhone: colonies and bins, a species guide for 201 species and morphs with Bin Mates and Compare, care schedules, a Today list, reminders and a widget, splits and breeder tools, orders, sales and Money, supplies, photos, CSV export and backup. Everything stays on your iPhone.
 ```
 
 ## Description (4000)
@@ -59,7 +59,7 @@ BINS AND COUNTS
 • Photos for each bin, kept on your iPhone
 
 SPECIES GUIDE FOR 166 SPECIES AND MORPHS
-• Moisture, temperature, ventilation, substrate, diet, protein and calcium for each species and morph, from Dairy Cow and Rubber Ducky to Zebra and Magic Potion, plus 5 springtail cultures
+• Moisture, temperature, ventilation, substrate, diet, protein and calcium for each species and morph, from Dairy Cow and Rubber Ducky to Zebra and Magic Potion, plus 7 springtail cultures
 • Difficulty, breeding speed, adult size, temperament and whether springtails get along
 • Bin Mates: which springtail cultures suit each species' bin, and why each species and morph line keeps its own bin
 • Compare any two side by side, with every difference and the shared temperatures marked

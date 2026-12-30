@@ -48,8 +48,8 @@ Bins And Counts
 • Springtail cultures get their own bins
 • Photos for each bin, kept on your phone
 
-Species Guide For 166 Species And Morphs
-• Moisture, temperature, ventilation, substrate, diet, protein and calcium for each species and morph, from Dairy Cow and Rubber Ducky to Zebra and Magic Potion, plus 5 springtail cultures
+Species Guide For 201 Species And Morphs
+• Moisture, temperature, ventilation, substrate, diet, protein and calcium for each species and morph, from Dairy Cow and Rubber Ducky to Zebra and Magic Potion, plus 7 springtail cultures
 • Difficulty, breeding speed, adult size, temperament and whether springtails get along
 • Bin Mates: which springtail cultures suit each species' bin, and why each species and morph line keeps its own bin
 • Compare any two side by side, with every difference and the shared temperatures marked
@@ -94,7 +94,7 @@ From One More Tank Studio, the makers of Siphon for fish keepers.
 ## What's New (1.0, Max 500)
 
 ---
-The first release of Leaflitter: colonies and bins, a species guide for 166 species and morphs with Bin Mates and Compare, care schedules, a Today list, reminders and a widget, splits and breeder tools, orders, sales and Money, supplies, photos, CSV export and backup. Everything stays on your phone.
+The first release of Leaflitter: colonies and bins, a species guide for 201 species and morphs with Bin Mates and Compare, care schedules, a Today list, reminders and a widget, splits and breeder tools, orders, sales and Money, supplies, photos, CSV export and backup. Everything stays on your phone.
 ---
 (300 of 500)
 
@@ -123,7 +123,7 @@ changes and look at every image before uploading.
 2. `2-bin.png`: Counts, Care And History For Each Bin
 3. `3-today.png`: See What's Due Today
 4. `4-log.png`: Misting, Feeding And Notes In A Few Taps
-5. `5-guide.png`: Which Springtails Suit Each Of 166 Species And Morphs (the species guide's Bin Mates, on Dairy Cow)
+5. `5-guide.png`: Which Springtails Suit Each Of 201 Species And Morphs (the species guide's Bin Mates, on Dairy Cow)
 6. `6-split.png`: Split A Colony Into New Bins
 7. `7-sales.png`: Every Sale And Trade, With Top Buyers
 8. `8-money.png`: Sales, Purchases And Profit By Year

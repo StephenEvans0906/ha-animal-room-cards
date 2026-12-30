@@ -9,8 +9,8 @@ const WWW = path.join(__dirname, "../apps/reptile/www");
 const LINE = "Care Based On Close Relatives, Check Before Buying";
 const staged = JSON.parse(fs.readFileSync(path.join(__dirname, "../data/species-staging/corkbark.json"), "utf8"));
 (async () => {
-  assert.ok(staged.length > 1000 && staged.every((e) => e.est === true), "every staged Corkbark entry is marked: its care came from a relative");
-  const E = staged.find((e) => e.id === "rough-snouted-giant-gecko") || staged[0];
+  assert.ok(staged.length > 1000 && staged.every((e) => e.est === true || (e.src || []).some((k) => /^(rf|rm|jf|tt|rc|bw|aw|la):/.test(k))), "every staged Corkbark entry is marked (care from a relative) or cites its own care page");
+  const E = staged.find((e) => e.id === "rough-snouted-giant-gecko" && e.est) || staged.find((e) => e.est); // (an entry still estimated: batches upgrade some)
   const T = await boot({}, undefined, (w) => { w.__guideLoader = async () => { w.eval(fs.readFileSync(path.join(WWW, "rguide-data.js"), "utf8")); w.REPTILE_GUIDE.push(E); w.eval(fs.readFileSync(path.join(WWW, "rguide.js"), "utf8")); }; });
   const { w, $, $$, click, fill } = T;
   const D = w.document;

@@ -18,7 +18,7 @@ PNG or JPEG, RGB, no transparency, 3 to 10 per size (we upload all 8).
 2. `2-bin.png`: Counts, Care And History For Each Bin
 3. `3-today.png`: See What's Due Today
 4. `4-log.png`: Misting, Feeding And Notes In A Few Taps
-5. `5-guide.png`: Which Springtails Suit Each Of 166 Species And Morphs
+5. `5-guide.png`: Which Springtails Suit Each Of 201 Species And Morphs
 6. `6-split.png`: Split A Colony Into New Bins
 7. `7-sales.png`: Every Sale And Trade, With Top Buyers
 8. `8-money.png`: Sales, Purchases And Profit By Year

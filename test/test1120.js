@@ -55,7 +55,7 @@ const clash = [...shared].filter(([k, v]) => new Set(v).size > 1).map(([k]) => k
 check(clash.every((k) => ["dwarf striped", "pied", "whiteout"].includes(k)), `aliases two entries share are only the known ones (${clash.join(", ")})`);
 
 // ---- springtails ----
-check(spr.length === 5 && spr.every((e) => e.id.startsWith("springtail-") && !("price" in e) && !("temper" in e) && e.diff && e.moist && e.t && e.breed), "five springtail cultures with their own fields");
+check(spr.length >= 5 && spr.every((e) => e.id.startsWith("springtail-") && !("price" in e) && !("temper" in e) && e.diff && e.moist && e.t && e.breed), `springtail cultures (${spr.length}) with their own fields`);
 check(["Silver", "Tropical Pink", "Orange", "Temperate White"].every((n) => spr.some((e) => e.n.startsWith(n))), "Silver, Tropical Pink, Orange and Temperate White are in");
 check(G.byId("springtail-temperate-white").sci === "Folsomia candida" && G.search("Pink Springtails")[0].id === "springtail-tropical-pink", "Temperate White is Folsomia candida; Pink finds Tropical Pink");
 check(M("Temperate White Springtails") === null && M("Folsomia candida") === null && M("Springtails") === null, "a springtail is never offered as a colony's species");

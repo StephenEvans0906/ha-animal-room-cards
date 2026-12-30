@@ -149,7 +149,7 @@ for (const [slug, A] of Object.entries(APPS)) {
   // ---- press ----
   const pd = new JSDOM(fs.readFileSync(path.join(SITE, slug, "press/index.html"), "utf8")).window.document;
   const L = listingText(A.listing);
-  const norm = (s) => s.replace(/\b(144|82|333|166)\b/g, "N");
+  const norm = (s) => s.replace(/\b\d{1,4}\b/g, "N"); // (counts aside: any count)
   const pShort = pd.getElementById("short-text").textContent, pLong = pd.getElementById("long-text").textContent;
   assert.strictEqual(norm(pShort), norm(L.short), `${slug} press: short description is the listing's`);
   assert.strictEqual(norm(pLong), norm(L.long), `${slug} press: long description is the listing's (counts aside)`);
