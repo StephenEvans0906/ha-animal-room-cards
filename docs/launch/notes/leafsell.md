@@ -12,6 +12,7 @@ leaflitter-ios-1.0.1.json); the notes helper folds them in.
 - 4e93235d · Leaflitter · Pro: starters can be Claimed by a buyer, Held until a date and marked Paid, then sold from the claim; claimed and held starters come off Ready and the Available List (free shows a Pro prompt).
 - 2e6aca60 · Leaflitter · Import From A Spreadsheet (free): add colonies from a CSV or Excel list (name, species / morph, count, rack, dates, what you paid, notes), with Undo.
 - (no user-facing change) 002bb3b6, 1baf0667: dist/app-look.js rebuilt after merges.
+- (no user-facing change) 3507daba: the Sale form draws the Available List line only where a card fills it in (the dashboard's Fish Room Sale screen is as before); 156baaa5: claims read stored numbers with the tolerant reader; 9704b5a5 and the Play listing's length note: tests and notes follow the 5-colony wording.
 
 ## Store Screenshots Regenerated
 
