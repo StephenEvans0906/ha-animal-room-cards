@@ -1767,7 +1767,7 @@ class FishRoomCard extends RoomCardBase {
     const inDays = (n) => (n < 0 ? `Overdue ${-n}d` : n === 0 ? "Today" : n === 1 ? "Tomorrow" : `In ${n}d`);
     const lastWc = t.lastWc ? `Last ${prettyShort(t.lastWc._d.date)}${t.lastWc._d.pct ? ` · ${t.lastWc._d.pct}%` : ""}` : "None Logged Yet";
     if (String(t.wcDays) === "0") out.push({ icon: "drop", label: "Water Change", value: "As Needed", sub: lastWc, tlog: "wc" });
-    else if (t.nextWc) { const n = leftOf(t.nextWc); out.push({ icon: "drop", label: "Water Change", value: inDays(n), sub: n > 0 && t.wcMaint ? `${WDAYS[wday(t.nextWc)]} (Maintenance Day) · ${lastWc}` : lastWc, level: n < 0 ? "late" : n === 0 ? "due" : "", tlog: "wc" }); }
+    else if (t.nextWc) { const n = leftOf(t.nextWc); out.push({ icon: "drop", label: "Water Change", value: !t.lastWc && t.statusText === "Water Change Never Logged" ? "Never Logged" : inDays(n), sub: n > 0 && t.wcMaint ? `${WDAYS[wday(t.nextWc)]} (Maintenance Day) · ${lastWc}` : lastWc, level: n < 0 ? "late" : n === 0 ? "due" : "", tlog: "wc" }); }
     else out.push({ icon: "drop", label: "Water Change", value: "None Logged Yet", sub: "", tlog: "wc" });
     // Top Off: only on a tank that tops off (a schedule or one logged), its own dates, never the Water Change's (test1401)
     if (t.topInfo || t.lastTop) {
@@ -2110,8 +2110,17 @@ class FishRoomCard extends RoomCardBase {
     // the tank page's ⋮ menu is part of the page (aria-owns): while it is open the rest of the page can't be reached
     const tpg = ov && ov.querySelector(":scope > .tpage"); if (tpg) [...tpg.children].forEach((c) => { if (s.appMenu === "tank") c.setAttribute("inert", ""); else c.removeAttribute("inert"); });
     window.ARC.APP.headLevels(r);
+    this._appBigText();
     this._appTell();
     this._appDoFocus();
+  }
+  // Big text (the phone's font size at 150% or more; the WebView scales every font size): the floating + Log is just its
+  // icon, and the tank page has none (its quick tiles and Log tab do the same), so it doesn't sit over values (s-shrimp at
+  // 200%; test5932). Read from this element's own size: the page's 16px, times the phone's text size.
+  _appBigText() {
+    if (window.APPKIT && window.APPKIT.bigText) { window.APPKIT.bigText(this); return; } // (the shared kit's: data-k-bigtext, as Corkbark and Leaflitter)
+    let big = false; try { big = parseFloat(getComputedStyle(this).fontSize) >= 24; } catch (e) { big = false; }
+    if (this.hasAttribute("data-k-bigtext") !== big) this.toggleAttribute("data-k-bigtext", big);
   }
   // @lazy end
   // The model only depends on the three lists and today's date, so it is rebuilt only when one of those changes
@@ -2187,11 +2196,13 @@ class FishRoomCard extends RoomCardBase {
       if (t.planned) { status = "planned"; statusText = "Planned"; }
       else if (noWc) { status = "ok"; statusText = "Water Change As Needed"; }
       else if ((lastWc && addDays(lastWc._d.date, wcDays)) || (!lastWc && addDays(from0, wcDays))) {
-        // no water change logged yet: count from the tank's start (see from0)
+        // no water change logged yet: count from the tank's start (see from0); one more than a whole interval late says
+        // "Water Change Never Logged" (red, as Overdue: it needs its first one; s-parent read "Due (None Logged Yet)" as the
+        // least urgent tank on the list; test5933)
         nextWc = sNext("wc", wcDays, lastWc ? lastWc._d.date : "");
         const left = daysBetween(today, nextWc);
         status = left < 0 ? "late" : left === 0 ? "due" : "ok";
-        statusText = wcOff ? `Water Change ${SEASON.offTxt(seas("wc"), today)}` : left < 0 ? (!lastWc && -left > wcDays ? "Water Change Due (None Logged Yet)" : `Water Change Overdue ${-left}d`) : left === 0 ? "Water Change Due Today" : `Water Change In ${left}d`;
+        statusText = wcOff ? `Water Change ${SEASON.offTxt(seas("wc"), today)}` : left < 0 ? (!lastWc && -left > wcDays ? "Water Change Never Logged" : `Water Change Overdue ${-left}d`) : left === 0 ? "Water Change Due Today" : `Water Change In ${left}d`;
       }
       const molts = Object.create(null);
       dated.filter((l) => l._d.type === "molt").forEach((l) => { const w = l._d.what || "Molt"; (molts[w] = molts[w] || []).push(l._d.date); });
@@ -6335,7 +6346,11 @@ class FishRoomCard extends RoomCardBase {
       const qLine = (x) => { const q = t.quar.find((y) => y.name === x.name); return !q || !q.since || zeroRow(x) || t.archived ? "" : `<br><span class="small ${q.done ? "muted" : "warnc"}">${q.done ? "✅ Quarantine Done" : `🩺 Clear On ${esc(pretty(q.clear))}`}</span><br><span class="muted small">In Since ${esc(pretty(q.since))}${q.done ? "" : ` · Day ${q.day} Of ${t.qDays}`}</span>`; };
       // a row at 0 (every one moved or sold) stays in the data, so a later Added / Count lands on it, but isn't in the list:
       // "▸ N Moved, Sold Or Lost" at the bottom shows them (while the popup is open; Edit Tank still lists them to remove)
-      const lsRow0 = (x) => { const pk = this._P().rowKey(t.id, this._phRid(t, x)); const hi = s.hiLs && ((x.base && x.base.rid && s.hiLs.rid === x.base.rid) || (!s.hiLs.rid && s.hiLs.name === x.name)); const nm = `<span class="lsname">${this._phThumb(pk, "", x.name)}<span class="lsn">${esc(x.name)}${this._spChip(t, x)}</span></span>`; return zeroRow(x) ? `<div class="kv lsrow muted${hi ? " hirow" : ""}">${nm}<span>0 · Moved, Sold Or Lost ${this._phBtn(pk, x.name)}</span></div>` : `<div class="kv lsrow${hi ? " hirow" : ""}"${hi ? ' aria-current="true"' : ""}>${nm}<span><span class="lscnt">${x.count == null ? `<span class="muted">Not Counted</span>` : esc(fmtCount(x.count))} ${this._phBtn(pk, x.name)}</span>${qLine(x)}</span></div>`; };
+      // Loss on each row: Log Something on Loss for that animal, How Many 1, so a death is Livestock › Loss › Log (s-parent
+      // took 6 taps through More; test5934)
+      const lossOn = !t.archived && !t.planned && !this._isPaused(t);
+      const lossBtn = (x) => (lossOn && x.name ? `<button type="button" class="link small lsloss" data-lsloss="${esc(x.name)}" aria-label="Log A Loss: ${esc(x.name)}">Loss</button>` : "");
+      const lsRow0 = (x) => { const pk = this._P().rowKey(t.id, this._phRid(t, x)); const hi = s.hiLs && ((x.base && x.base.rid && s.hiLs.rid === x.base.rid) || (!s.hiLs.rid && s.hiLs.name === x.name)); const nm = `<span class="lsname">${this._phThumb(pk, "", x.name)}<span class="lsn">${esc(x.name)}${this._spChip(t, x)}</span></span>`; return zeroRow(x) ? `<div class="kv lsrow muted${hi ? " hirow" : ""}">${nm}<span>0 · Moved, Sold Or Lost ${this._phBtn(pk, x.name)}</span></div>` : `<div class="kv lsrow${hi ? " hirow" : ""}"${hi ? ' aria-current="true"' : ""}>${nm}<span><span class="lscnt">${x.count == null ? `<span class="muted">Not Counted</span>` : esc(fmtCount(x.count))} ${this._phBtn(pk, x.name)}${lossBtn(x)}</span>${qLine(x)}</span></div>`; };
       const lsRow = (x) => lsRow0(x) + this._spFindHtml(t, x);
       const lsOn = t.livestock.filter((x) => !zeroRow(x)), lsOut = t.livestock.filter((x) => zeroRow(x));
       const hiOut = s.hiLs && lsOut.some((x) => (x.base && x.base.rid && s.hiLs.rid === x.base.rid) || (!s.hiLs.rid && s.hiLs.name === x.name));
@@ -6682,6 +6697,14 @@ class FishRoomCard extends RoomCardBase {
     r.querySelectorAll("[data-open]").forEach((el) => el.addEventListener("click", () => { Object.assign(s, { open: el.dataset.open, appReturnBr: false, modal: null, ev: "note", confirmDel: null, editing: null, moving: null, whatSel: null, confirmArch: null, editLog: null, wparam: null, wgraph: null, recentN: 12, recentFocus: null, fromSearch: false, fcatSet: false, plHist: null, trimSel: [], hiLs: null, hiScroll: false, lsGone: null }); this._render(); }));
     // the tank popup's "▸ N Moved, Sold Or Lost": shows or hides its rows at 0
     r.getElementById("lsinfo")?.addEventListener("click", () => { s.lsInfo = !s.lsInfo; this._render(); });
+    // a livestock row's Loss: the Log tab's Loss form for that animal, How Many 1 (test5934)
+    r.querySelectorAll("[data-lsloss]").forEach((el) => el.addEventListener("click", () => {
+      const nm = el.dataset.lsloss;
+      if (this._app()) this._appLogFor("loss", nm);
+      else { Object.assign(s, { ev: "loss", whatSel: t.livestock.some((x) => x.name === nm) ? nm : null, trimSel: [], lossCause: null }); this._skipIds = F_NEW_EV; this._render(); this.shadowRoot.getElementById("ev")?.scrollIntoView?.({ block: "center" }); }
+      const f = this.shadowRoot.getElementById("f_count"); if (f && !f.value) f.value = "1";
+      if (f) try { f.focus({ preventScroll: true }); } catch (e) { /* no focus */ }
+    }));
     r.getElementById("lsgone")?.addEventListener("click", () => { s.lsGone = s.lsGone === s.open ? null : s.open; if (s.lsGone === null) s.hiLs = null; this._render(); });
     r.getElementById("moneypref")?.addEventListener("change", (e) => this._setMoneyPref(e.target.value));
     // tank size: the volume the dimensions make, kept up to date while typing

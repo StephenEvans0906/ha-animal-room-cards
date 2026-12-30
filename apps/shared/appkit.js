@@ -69,6 +69,7 @@
 .k-fab, button.k-fab { display: flex; align-items: center; justify-content: center; gap: var(--k-sp2); box-sizing: border-box; height: var(--k-fabh); min-height: var(--k-fabh); min-width: var(--k-fabh);
   padding: 0 20px 0 16px; border: 0; border-radius: var(--k-r2); background: var(--k-accent); color: var(--k-on-accent); font: 600 var(--k-fs-b)/1 var(--k-font-body); box-shadow: 0 6px 18px rgba(0,0,0,.45); cursor: pointer; }
 .k-fab .k-svg, .k-fab svg { width: 24px; height: 24px; flex: none; }
+[data-k-bigtext] .k-fab, :host([data-k-bigtext]) .k-fab { width: var(--k-fabh); padding: 0; } [data-k-bigtext] .k-fab .k-fab-l, :host([data-k-bigtext]) .k-fab .k-fab-l { display: none; } /* (big text: + Log is its icon, so it covers less: bigText, test5932) */
 .k-btn:focus-visible, .k-ibtn:focus-visible, .k-fab:focus-visible { outline: 2px solid var(--k-accent); outline-offset: 2px; }`;
 
   // ---------- header (step 4): the app's logo + its title in its own display font, round icon-only buttons on a tonal fill;
@@ -501,10 +502,25 @@ details.k-fsect > summary:focus-visible { outline: 2px solid var(--k-accent); ou
   const done = new WeakSet();
   const shadows = []; // (the card shadow roots mounted, for the popup helpers below: no walk over the whole page)
   let sheet = null;
+  // Big text (the phone's font size at 150% or more; the WebView scales every font size, so an element's own 16px reads 24px
+  // or more): data-k-bigtext on el (a card's host, or the page's <html>), and the floating + Log shows only its icon (s-shrimp
+  // at 200%: the label covered values; test5932). Read again a moment later and on resize (the size can land after the first draw).
+  function bigText(el) {
+    if (!el || !el.toggleAttribute) return false;
+    let big = false; try { big = parseFloat(W.getComputedStyle(el).fontSize) >= 24; } catch (e) { big = false; }
+    if (el.hasAttribute("data-k-bigtext") !== big) el.toggleAttribute("data-k-bigtext", big);
+    return big;
+  }
+  function bigWatch(el) {
+    const go = () => bigText(el);
+    go(); [400, 2000].forEach((ms) => W.setTimeout(go, ms));
+    try { W.addEventListener("resize", go); } catch (e) { /* no window events */ }
+  }
   function mount(root) {
     root = root || W.document;
     if (!root || done.has(root)) return false;
     done.add(root);
+    try { bigWatch(root.host || root.documentElement); } catch (e) { /* not a page */ }
     if (root.host) shadows.push(root);
     try {
       if (!sheet) { sheet = new W.CSSStyleSheet(); sheet.replaceSync(css); }
@@ -1067,7 +1083,7 @@ details.k-fsect > summary:focus-visible { outline: 2px solid var(--k-accent); ou
     doc.addEventListener("click", (e) => { const p = e.composedPath ? e.composedPath() : []; remember(p[0] && p[0].nodeType === 1 ? p[0] : e.target); closing(doc); }, true);
   }
 
-  W.APPKIT = { version: 1, topModal, closing, css, mount, mounted, icon, deviceKind, deviceText, deviceWords, lineBtns, logRow, chipN, chips, viewSwitch, pref, stats, money, fab, rowIcons, ROW_IC, fsect, kitify, watch, stat, BTN_IC, hbtns, fitNav, fitWords, fitStats, fitParts, hero, empty, tiles, qmenu, qmenuBind, ICONS: P };
+  W.APPKIT = { version: 1, bigText, topModal, closing, css, mount, mounted, icon, deviceKind, deviceText, deviceWords, lineBtns, logRow, chipN, chips, viewSwitch, pref, stats, money, fab, rowIcons, ROW_IC, fsect, kitify, watch, stat, BTN_IC, hbtns, fitNav, fitWords, fitStats, fitParts, hero, empty, tiles, qmenu, qmenuBind, ICONS: P };
   // (the dashboard add-on dist/app-look.js sets APPKIT_CARDS_ONLY: its styles, all .k-* classes and --k-* colors, still go on the
   // page, but the look pass rewrites only its own cards, never Home Assistant's page)
   if (W.document && W.APPKIT_CARDS_ONLY) mount(W.document);

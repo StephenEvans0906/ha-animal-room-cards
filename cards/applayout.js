@@ -264,6 +264,7 @@ label.chk input[type=checkbox] { width: 22px; height: 22px; margin: 0; accent-co
 .xfab { position: fixed; right: max(16px, calc(var(--ir) + 16px)); bottom: calc(var(--navh, 80px) + 16px + var(--toastlift, 0px)); z-index: 995; transition: bottom .15s ease, padding .15s ease; min-width: 56px; height: 56px; padding: 0 20px 0 16px; border: 0; border-radius: 16px; background: var(--a-ac); color: var(--a-on); display: flex; align-items: center; justify-content: center; gap: 8px; font: inherit; font-size: var(--fs-b); font-weight: 600; box-shadow: 0 6px 18px rgba(0,0,0,.45); cursor: pointer; transition: padding .15s ease; }
 .xfab .ic { width: 24px; height: 24px; flex: none; }
 .xfab.mini { padding: 0; width: 56px; } .xfab.mini .xl { display: none; }
+:host([data-k-bigtext]) .xfab { padding: 0; width: 56px; } :host([data-k-bigtext]) .xfab .xl { display: none; } :host([data-k-bigtext]) .xfab.tpx { display: none; } /* (big text: + Log is its icon, and off the tank page, whose tiles and Log tab do the same: test5932) */
 /* every tap target 48px (the audit's list; the app only: the dashboard keeps its sizes) */
 .del, .rx, .lbtns .del, .mstep, .mperbtn, .mchip.segb, .shchips .segb, .shtheme, .shlayouts .segb, button.small, .qb.small, .spchip, .link.small, .days .day, .seg .segb { min-height: 48px; }
 .del, .rx, .lbtns .del, .mstep { min-width: 48px; }
@@ -894,7 +895,7 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
   const TILE_ROW = { "Water Change": "Last Water Change", Feeding: "Last Fed", "Last Test": "Last Tested" };
   const statusLeft = (html, cards) => cards.reduce((h, c) => (TILE_ROW[c.label] ? h.replace(new RegExp(`<div class="kv"><span>${TILE_ROW[c.label]}</span>[\\s\\S]*?</div>\\s*`), "") : h), String(html || ""));
   // the tank page's quick actions with the kit (R12, Dec 29 2026: 10-14 buttons was too many): one tile per job, at most 6
-  // (3 across), jobs due first, then the ones this tank logs most, then Water Change, Fed, Test, Top Off, Dose, Filter, Trim, Treat; with more than 6 jobs
+  // (3 across), always in one order (Water Change, Fed, Test, Top Off, Dose, Filter, Trim, Treat, Molted: test5932); with more than 6 jobs
   // the 6th is More (the Log tab, every option). A job with presets is one tile with a pop-up menu of the card's own buttons
   // (Water Change 10 / 30 / 50% and Other Amount…, Top Off and its amounts and Other Amount…, each saved dose and Other…,
   // each animal that molted): a tap on a choice saves it with Undo, as the button did. One-button jobs (Fed, Test, Filter,
@@ -910,13 +911,10 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
         : val(b, "ft") === "filter" ? "filter" : val(b, "ft") === "trim" || has(b, "trimform") ? "trim" : has(b, "treat") ? "treat" : `x${jobs.length}`;
       job(k).btns.push(b);
     }
-    // due first, then most logged (this tank's history), then the card's order
-    const today = W.ARC.todayStr ? W.ARC.todayStr() : "", n = {};
-    (t.logs || []).forEach((l) => { const ty = l && l._d && l._d.type; if (ty) n[ty] = (n[ty] || 0) + 1; });
-    const due = { wc: !!(t.nextWc && today && t.nextWc <= today), topoff: !!(t.topInfo && (t.topInfo.due || t.topInfo.late)), feed: t.feedStatus === "due" || t.feedStatus === "late",
-      test: !!(t.testInfo && (t.testInfo.due || t.testInfo.late)), dose: !!(t.doseDue || []).length, treat: !!(t.treatRun || []).length };
     const PRI = ["wc", "feed", "test", "topoff", "dose", "filter", "trim", "treat", "molt"], pri = (j) => { const i = PRI.indexOf(j.k); return i < 0 ? PRI.length + j.at : i; }; // (a new tank: Water Change first)
-    jobs.sort((a, b) => (due[b.k] ? 1 : 0) - (due[a.k] ? 1 : 0) || (n[b.k] || 0) - (n[a.k] || 0) || pri(a) - pri(b));
+    // (s-shrimp, low vision at 2x text, and s-betta: the tiles moved about between visits as jobs came due and counts changed,
+    // so they couldn't be found by place. A fixed order now: the card's, whatever is due or logged most; test5932)
+    jobs.sort((a, b) => pri(a) - pri(b));
     const more = jobs.length > 6, shown = more ? jobs.slice(0, 5) : jobs, rest = more ? jobs.slice(5) : [];
     const pill = (b) => b.replace(/class="qb\b/, 'class="qb k-pill');
     let menus = "";

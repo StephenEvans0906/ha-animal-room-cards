@@ -1110,13 +1110,12 @@
     return out.slice(0, 4);
   }
   // the animal page's quick actions with the kit (R12, Dec 29 2026, as Siphon's tank page): one tile per job, at most 6, 3
-  // across; what's due first, then what this animal logs most, then the rest; "More" (the log sheet, every kind) last. Feeding
+  // across, always in one order (test5932); "More" (the log sheet, every kind) last. Feeding
   // is one tile with a pop-up menu: Fed (saved at once, with Undo), Refused and Fed With… (the log sheet on Fed, its prey and
   // dusting picks); a snake's Shed and In Blue share one. The menu's choices are the page's own buttons (data-act).
   function quickFold(a, feeds, amph, q) {
     const K = W.APPKIT; K.qmenuBind(D);
     const id = esc(a.id), pill = (b) => b.replace('<button type="button"', '<button type="button" class="k-pill"'), item = (b) => b.replace('<button type="button"', '<button type="button" class="k-qitem"');
-    const n = {}; (a.logs || []).forEach((l) => { const t = l && l.d && l.d.type; if (t) n[t] = (n[t] || 0) + 1; });
     const jobs = [];
     const menu = (k, label, ic, items, at) => { const m = K.qmenu({ key: `${k}-${a.id}`, label, ic: K.icon(ic, 20), items: items.map(item).join("") }); jobs.push({ k, at, html: m.tile, menu: m.menu }); };
     if (feeds) menu("feed", "Feeding", "food", [q("fed", "🍽️", "Fed"), ...(amph ? [] : [q("refuse", "🙅", "Refused")]), `<button type="button" data-act="log" data-id="${id}" data-kind="feed"><span class="qi" aria-hidden="true">${K.icon("food", 20)}</span>Fed With…</button>`, ...(amph ? [] : [`<button type="button" data-act="regurg" data-id="${id}"><span class="qi" aria-hidden="true">${K.icon("health", 20)}</span>Regurgitated</button>`])], 0);
@@ -1131,10 +1130,9 @@
     if (!amph) jobs.push({ k: "reading", at: 5, html: pill(q("reading", "🌡️", "Temp / RH")) });
     jobs.push({ k: "note", at: 6, html: pill(q("note", "📝", "Note")) });
     if (!photos[a.id]) jobs.push({ k: "photo", at: 7, html: `<button type="button" class="k-pill" data-act="photo" data-id="${id}"><span class="qi" aria-hidden="true">${K.icon("camera", 20)}</span>Add A Photo</button>` });
-    const due = { feed: a.status === "due" || a.status === "late", care: a.careDue.some((c) => c.isDue), shed: a.status === "blue" };
-    const cnt = (k) => (k === "feed" ? (n.feed || 0) + (n.refuse || 0) : k === "shed" ? (n.shed || 0) + (n.blue || 0) : n[k] || 0);
-    const rank = (k) => (due[k] ? 2 : k === "photo" ? 1 : 0); // (no photo yet: Add A Photo right after what's due)
-    jobs.sort((x, y) => rank(y.k) - rank(x.k) || cnt(y.k) - cnt(x.k) || x.at - y.at);
+    // (a fixed order, as Siphon's since s104: tiles that moved as jobs came due or counts changed couldn't be found by place
+    // by a keeper with low vision; test5932)
+    jobs.sort((x, y) => x.at - y.at);
     const shown = jobs.length > 5 ? jobs.slice(0, 5) : jobs;
     return `<div class="qgrid k-pills k-q6" role="group" aria-label="Log Something">${shown.map((j) => j.html).join("")}${pill(q("more", "➕", "More"))}</div>${shown.map((j) => j.menu || "").join("")}`;
   }
@@ -1981,6 +1979,8 @@
   const readBox = (raw) => {
     const s = String(raw == null ? "" : raw).trim().replace(/^\$\s*/, "").replace(/^([-+])\s*\$\s*/, "$1");
     if (BOX_NUM.test(s)) return { n: +s.replace(/,/g, "") };
+    // a fraction ("1/2", "1 1/2" mL): its value, to 4 decimals (as Siphon's and Leaflitter's boxes; test5935)
+    const fr = /^(?:(\d+)[\s-]+)?(\d+)\s*\/\s*(\d+)$/.exec(s); if (fr && +fr[3] > 0) return { n: Math.round(((+fr[1] || 0) + +fr[2] / +fr[3]) * 10000) / 10000 };
     if (/\d\s*,\s*\d/.test(s) && /^[-+]?[\d.,\s]+$/.test(s)) return { comma: true };
     return { n: NaN };
   };
