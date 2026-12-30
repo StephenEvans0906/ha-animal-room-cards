@@ -60,7 +60,7 @@ Each matched group (the same job in each app) and, per screen, what the scan fou
 
 - Siphon: no counterpart
 - Corkbark #35 Log For Sample: Mango: all kit
-- Leaflitter #10 What Happened?: all kit
+- Leaflitter #10 Log: all kit
 
 ## Edit A Log Entry
 

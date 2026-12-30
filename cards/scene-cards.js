@@ -169,7 +169,7 @@ const WALL = `
 .box .wait { display:grid; place-items:center; color:var(--muted); font-size:18px; font-weight:600; }
 .hm .ex { position:absolute; top:0; right:0; display:flex; gap:10px; } .hm .ex div { min-height:48px; display:flex; align-items:center; gap:8px; padding:0 16px; border-radius:16px; background:var(--surface); font-size:16px; font-weight:700; cursor:pointer; } .hm .ex .lit { background:var(--on); color:#2b1c05; } .hm .ex ha-icon { --mdc-icon-size:22px; }
 .hm .cam { cursor:pointer; } .hm .cam .hit { fill:transparent; } .hm .cam .shade { fill:url(#camShade); } .hm .cam .body { opacity:.75; transition:opacity .6s; } .hm .cam:is(.on,:focus-visible) .body { opacity:1; } .hm .cam .mount { fill:#6d655d; } .hm .cam .arm { fill:#4a433d; } .hm .cam .shell { fill:url(#camShell); } .hm .cam .face { fill:#15110f; } .hm .cam .lens { fill:url(#camLens); } .hm .cam .glint { fill:#dff1ff; opacity:.85; } .hm .cam .lamp { fill:#a39a90; } .hm .cam .beam { fill:url(#camBeam); opacity:0; transition:opacity .6s; } .hm .cam.on .beam { opacity:1; animation:cambeam 2.4s ease-in-out infinite; } .hm .cam.on .lamp { fill:var(--acc); } .hm .cam.gone .body { opacity:.3; filter:grayscale(1); } @keyframes cambeam { 50% { opacity:.55; } } .hm .cam:focus-visible { outline:none; } .hm .cam:focus-visible .shell { stroke:var(--acc); stroke-width:4; } @media (prefers-reduced-motion:reduce) { .hm .cam.on .beam { animation:none; } }
-.live { position:fixed; inset:0; z-index:20; display:flex; flex-direction:column; background:#0b0908; color:var(--text); padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); } .live header { display:flex; align-items:center; gap:14px; padding:14px 20px; } .live h2 { display:block; margin:0; flex:1; min-width:0; font:500 26px/1.2 var(--hf); } .live h2 small { display:block; margin-top:2px; font:600 16px/1.3 var(--font,sans-serif); color:var(--muted); } .live.airing h2 small { color:var(--good); } .live button { min-height:52px; padding:0 22px; border:0; border-radius:16px; background:var(--in); color:var(--text); font:700 17px var(--font,sans-serif); cursor:pointer; } .live button.again { background:var(--acc); color:var(--bg); } .live button[hidden] { display:none; } .live .view { position:relative; flex:1; min-height:0; } .live .view > * { position:absolute; inset:0; width:100%; height:100%; } .live img { object-fit:contain; } .live img[hidden] { display:none; } .live:not(.airing) img { opacity:.6; } .live .film { display:grid; align-content:center; overflow:hidden; --ha-card-border-width:0; --ha-card-border-radius:0; --ha-card-background:none; } .live .film > * { display:block; width:min(100%,(100dvh - 90px)*16/9); margin:0 auto; }
+.live { position:fixed; inset:0; z-index:20; display:flex; flex-direction:column; background:#0b0908; color:var(--text); padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); } .live header { display:flex; align-items:center; gap:14px; padding:14px 20px; } .live h2 { display:block; margin:0; flex:1; min-width:0; font:500 26px/1.2 var(--hf); } .live h2 small { display:block; margin-top:2px; font:600 16px/1.3 var(--font,sans-serif); color:var(--muted); } .live.airing h2 small { color:var(--good); } .live button { min-height:52px; padding:0 22px; border:0; border-radius:16px; background:var(--in); color:var(--text); font:700 17px var(--font,sans-serif); cursor:pointer; } .live button.again { background:var(--acc); color:var(--bg); } .live button[hidden] { display:none; } .live .view { position:relative; flex:1; min-height:0; } .live .view > * { position:absolute; inset:0; width:100%; height:100%; } .live img { object-fit:contain; } .live img[hidden] { display:none; } .live:not(.airing):not(.still) img { opacity:.6; } .live .film { display:grid; align-content:center; overflow:hidden; --ha-card-border-width:0; --ha-card-border-radius:0; --ha-card-background:none; } .live .film > * { display:block; width:min(100%,(100dvh - 90px)*16/9); margin:0 auto; }
 .vac { display:flex; flex-direction:column; gap:12px; min-height:0; } .vac .sl { font-size:17px; font-weight:600; } .vac .pl { flex:1; min-height:320px; height:auto; } .vb { display:grid; grid-auto-flow:column; grid-auto-columns:1fr; gap:10px; }
 .vac .so { flex:none; min-height:56px; display:flex; align-items:center; justify-content:center; gap:8px; border-radius:16px; background:var(--surface); font-size:17px; font-weight:700; cursor:pointer; } .vac .so.on { background:var(--acc); color:var(--bg); }
 .dial { display:flex; align-items:center; gap:16px; padding-top:18px; border-top:1px solid var(--line); } .in { flex:1; min-width:0; display:flex; align-items:center; gap:14px; font-size:18px; font-weight:700; cursor:pointer; } .in b { font:400 52px/1 var(--hf); color:var(--acc); } .in small { display:block; margin-top:3px; font-size:17px; font-weight:600; color:var(--muted); }
@@ -751,6 +751,7 @@ const define = (Base) => {
   // A page for a tablet on the wall: everything fits one screen. On the left a large spot with buttons above it that change what it holds
   // (lights, a floor plan for the vacuum); on the right the clock, thermostat, the config's sections and a row of large buttons.
   // map.cams: [{ name, entity, fallback: "image.x", sees: "binary_sensor.x", timer: "timer.x", at: [x, y], look: degrees }] with map.cam_service: camera icons; a tap opens that camera (see _openCam)
+  // map.cam_still: true: a tap shows the last sighting first (cams[].seen: { photo: "camera.x", text: "input_text.x" holding "seconds|what it was" }), the video only on Watch Live
   // wall: { modes: [{ name, icon, items: [light tiles] } or { name, icon, sheet: "a sheet with a plan" }], idle: seconds, map: a HouseMap (then light tiles take lamp, area: [[x, y]...] or spot: [x, y, r], at, text; a plan takes on_map),
   //   dial: { entity, service, limits, now_t, line_t, step_t, tap, buttons: [...] }, go: [{ name, icon, state_t, on_t, tap }], hero uses hi_t for the day's range }
   class WallCard extends SceneCard {
@@ -758,7 +759,7 @@ const define = (Base) => {
       super.setConfig({ look: "ember", scene: {}, hero: {}, ...config });
       const w = config.wall || {};
       this._mode = 0;
-      this._entities = [...new Set([...this._entities, ...(w.modes || []).flatMap((m) => (m.items || []).map((i) => i.entity)), (w.dial || {}).entity, ...((config.hero || {}).people || []).map((x) => x.entity), ...(((w.map || {}).swaps || {}).entities || []), ...((w.map || {}).cams || []).flatMap((x) => [x.entity, x.fallback, x.sees, x.timer])].filter(Boolean))];
+      this._entities = [...new Set([...this._entities, ...(w.modes || []).flatMap((m) => (m.items || []).map((i) => i.entity)), (w.dial || {}).entity, ...((config.hero || {}).people || []).map((x) => x.entity), ...(((w.map || {}).swaps || {}).entities || []), ...((w.map || {}).cams || []).flatMap((x) => [x.entity, x.fallback, x.sees, x.timer, (x.seen || {}).text])].filter(Boolean))];
     }
     connectedCallback() {
       super.connectedCallback();
@@ -1007,6 +1008,7 @@ const say = `<div class="sl" role="status">${esc(this._planNote || this._tv(c.li
     _camCall(x, action) { const [d, n] = String((this._config.wall.map || {}).cam_service || "").split("."); return n ? Promise.resolve().then(() => this._hass.callService(d, n, { cam: x.entity, action })) : Promise.resolve(); }
     // One camera over the whole page. A battery camera has to wake up: until then its last picture. The service starts it and ends it (its timer runs while it may be shown), this only asks.
     // from: the camera that was open until now: opening this one ends it, so it isn't closed on its own
+    // map.cam_still: opens on the last sighting (its photo, what it was and when) without waking the camera; Watch Live starts it
     _openCam(x, from) {
       if (this._live) return;
       if (this._lost) return void this._toast("Not Connected");
@@ -1015,21 +1017,38 @@ const say = `<div class="sl" role="status">${esc(this._planNote || this._tv(c.li
       const el = Object.assign(document.createElement("div"), { className: "live" });
       el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", `${x.name} Camera`);
       el.innerHTML = `<header><h2>${esc(x.name)}<small role="status"></small></h2>${all.length > 1 ? `<nav aria-label="Cameras">${all.map((y, n) => `<button type="button" data-cam="${n}" aria-pressed="${y === x}">${esc(y.name)}</button>`).join("")}</nav>` : ""}<button type="button" class="again" hidden>Try Again</button><button type="button" class="shut">Close</button></header><div class="view"><img alt="" hidden><div class="film"></div></div>`;
-      const v = (this._live = { x, el, film: null, from });
+      const still = Boolean(this._config.wall.map.cam_still), v = (this._live = { x, el, film: null, from, still });
       for (const b of el.querySelectorAll("[data-cam]")) b.addEventListener("click", () => this._swapCam(all[b.dataset.cam]));
       el.querySelector(".shut").addEventListener("click", () => this._shutCam());
-      el.querySelector(".again").addEventListener("click", () => this._askCam());
+      el.querySelector(".again").addEventListener("click", (e) => { if (!e.currentTarget.hidden) this._askCam(); }); // once per question
       el.addEventListener("keydown", (e) => { if (e.key === "Escape") { e.preventDefault(); this._shutCam(); } });
       this._sheetEl.after(el);
       this._behind(true);
       this._syncBack();
       el.querySelector(".shut").focus();
+      if (still) {
+        if (from) { this._camCall(from, "close").catch(() => {}); v.from = null; }
+        v.end = setTimeout(() => this._shutCam(), 180000);
+        this._stillCam(v); return void this._drawCam();
+      }
       const cam = this._st(x.entity) || {}, ev = this._st(x.fallback), pic = (s) => s && s.state !== "unavailable" && (s.attributes || {}).entity_picture, own = pic(cam), snap = pic(ev), evAt = ev ? Date.parse(ev.state) : NaN, late = snap && !(own && Date.parse(cam.last_changed) > evAt), img = el.querySelector("img");
       v.when = late && Number.isFinite(evAt) ? ` · ${seenAt(ev.state)}` : "";
       img.onload = () => { img.hidden = false; };
       img.onerror = () => { img.hidden = true; v.when = ""; if (late && own) { img.onerror = null; img.src = own; } };
       if (late || own) img.src = late ? snap : own;
       if (from) { v.t = setTimeout(() => this._askCam(), 700); this._drawCam(); } else this._askCam(); // someone looking for the right camera: only the one they stop at is woken
+    }
+    // The last sighting. x.seen: { photo: entity with the saved photo, text: entity that says "seconds|what it was" }; without one (or until there is one) the camera's own last picture
+    _stillCam(v) {
+      const { x, el } = v, s = x.seen || {}, said = String((this._st(s.text) || {}).state || "").match(/^(\d{9,})(?:\.\d+)?\|(.*)$/), url = (e) => { const a = this._st(e); return a && a.state !== "unavailable" && (a.attributes || {}).entity_picture; };
+      const ev = this._st(x.fallback), evAt = ev ? Date.parse(ev.state) : NaN, shot = said && url(s.photo);
+      const src = shot ? `${shot}${shot.includes("?") ? "&" : "?"}v=${said[1]}` : (Number.isFinite(evAt) && url(x.fallback)) || url(x.entity) || url(x.fallback) || "";
+      const at = shot ? new Date(said[1] * 1000).toISOString() : src && Number.isFinite(evAt) && src === url(x.fallback) ? ev.state : "";
+      v.said = shot ? said[2].trim() : ""; v.when = at ? ` · ${seenWhen(at)}` : "";
+      const key = shot ? said[1] : at || "x"; if (v.key === key) return;
+      v.key = key;
+      const img = el.querySelector("img"); img.onload = () => { img.hidden = false; }; img.onerror = () => { img.hidden = true; };
+      if (src) img.src = src;
     }
     _swapCam(x) {
       const v = this._live; if (!v || v.x === x || this._lost || (this._st(x.entity) || {}).state === "unavailable") return;
@@ -1078,6 +1097,13 @@ const say = `<div class="sl" role="status">${esc(this._planNote || this._tv(c.li
     _drawCam() {
       const v = this._live; if (!v) return;
       for (const b of v.el.querySelectorAll("[data-cam]")) b.disabled = (this._st(this._config.wall.map.cams[b.dataset.cam].entity) || {}).state === "unavailable";
+      v.el.classList.toggle("still", Boolean(v.still && !v.asked));
+      if (v.still && !v.asked) {
+        this._stillCam(v);
+        const line = v.el.querySelector("small"), go = v.el.querySelector(".again"), say = v.said ? `${v.said.replace(/[.\s]+$/, "")}${v.when}` : v.when ? `Last Seen${v.when}` : "Last Picture";
+        if (line.textContent !== say) line.textContent = say;
+        go.hidden = false; go.textContent = "Watch Live"; return;
+      }
       if (!v.asked) { v.el.querySelector("small").textContent = `Waking Up The Camera · Last Picture${v.when}`; return; }
       const live = (this._st(v.x.entity) || {}).state === "streaming" && (this._st(v.x.timer) || {}).state === "active", on = (this._st(v.x.timer) || {}).state === "active", over = !live && ((v.was && !on) || v.bad || Date.now() - v.asked >= v.limit);
       if (live) {
@@ -1193,6 +1219,10 @@ const say = `<div class="sl" role="status">${esc(this._planNote || this._tv(c.li
 };
 
 // Cameras you swipe sideways. Pictures are swapped in place, so an update never moves the swipe.
+const seenWhen = (iso) => { // like seenAt, but an earlier day keeps its time: "Tue 5:20 PM", older than 6 days "Dec 12, 5:20 PM"
+  const d = new Date(iso), s = seenAt(iso), t = d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+  return !s || s === t ? s : Date.now() - d < 5184e5 ? `${d.toLocaleDateString("en-US", { weekday: "short" })} ${t}` : `${d.toLocaleDateString("en-US", { month: "short", day: "numeric" })}, ${t}`;
+};
 const seenAt = (iso) => {
   const d = new Date(iso);
   if (!Number.isFinite(+d)) return "";

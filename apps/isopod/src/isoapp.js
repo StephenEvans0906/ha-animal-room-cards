@@ -830,7 +830,7 @@
       counts: `${c.activeTanks} ${c.activeTanks === 1 ? "Colony" : "Colonies"} · ${c.log} Log ${c.log === 1 ? "Entry" : "Entries"}`,
     };
   }
-  window.IsoApp = { autoBackup: () => autoBackup(), cloud: () => CB, importBytes: (name, bytes) => importBytes(name, bytes), /*@test*/get link() { return LINK; }, loadLink: () => loadLink(), linkHtml: () => (LINK && LINK.section ? LINK.section() : ""), linkTap: () => { if (!LINK) return false; LINK.tap(); return true; },/*@end-test*/ backupFile, get photoFiles() { return KEEPER; }, remPlan: () => remPlan(), maint, maintSave, action, toast, shareB64, sitterLoad, sitterSave, sitterRead, buyersLoad, buyersSave, buyersRead, roomLoad, roomSave, roomRead, sheet, closeSheet, openLink: (u) => openLink(u), info, restore, readBackup, lineIssues, syncLineCheck, backupDoc, samples, clearSamples, keepSamples, hasSamples, store, local, PRO, tabChanged: () => hideToast(), get card() { return card; } };
+  window.IsoApp = { autoBackup: () => autoBackup(), cloud: () => CB, importBytes: (name, bytes) => importBytes(name, bytes), /*@test*/get link() { return LINK; }, loadLink: () => loadLink(), linkHtml: () => (LINK && LINK.section ? LINK.section() : ""), linkTap: () => { if (!LINK) return false; LINK.tap(); return true; },/*@end-test*/ backupFile, get photoFiles() { return KEEPER; }, remPlan: () => remPlan(), remAsk: () => remAsk(), remTurnOn: () => remTurnOn(), remDismiss: () => remDismiss(), maint, maintSave, action, toast, shareB64, sitterLoad, sitterSave, sitterRead, buyersLoad, buyersSave, buyersRead, roomLoad, roomSave, roomRead, sheet, closeSheet, openLink: (u) => openLink(u), info, restore, readBackup, lineIssues, syncLineCheck, backupDoc, samples, clearSamples, keepSamples, hasSamples, store, local, PRO, tabChanged: () => hideToast(), get card() { return card; } };
 
   // ---------- the home-screen widget: what's due today ----------
   let widgetTimer = null;
@@ -1000,14 +1000,22 @@
     $("remtime").onchange = (e) => { pref("remindAt", e.target.value); remSchedule().then(next); toast(`✅ Reminder Time: ${hourLabel(e.target.value)}`); };
     $("remtog").onclick = async () => {
       if (remOn()) { pref("remind", null); await remSchedule(); closeSheet(); toast("🔕 Reminders Off"); return; }
-      if (!LN) { toast("⚠️ Reminders Need The Phone App"); return; }
-      try {
-        let p = await LN.checkPermissions(); if (p.display !== "granted") p = await LN.requestPermissions();
-        if (p.display !== "granted") { toast("⚠️ Reminders Are Blocked: Allow Notifications For This App In The Phone's Settings"); return; }
-        pref("remind", "on"); await remSchedule(); closeSheet(); toast(`🔔 Reminders On: ${hourLabel(remAt())} On Days Something Is Due`);
-      } catch (e) { toast(`⚠️ Couldn't Turn On Reminders: ${(e && e.message) || e}`); }
+      if (await remTurnOn()) closeSheet();
     };
   }
+  // turning reminders on (More › Daily Reminder, and Today's one-time card): asks for notifications; true when on
+  async function remTurnOn() {
+    pref("remAsked", "1");
+    if (!LN) { toast("⚠️ Reminders Need The Phone App"); return false; }
+    try {
+      let p = await LN.checkPermissions(); if (p.display !== "granted") p = await LN.requestPermissions();
+      if (p.display !== "granted") { toast("⚠️ Reminders Are Blocked: Allow Notifications For This App In The Phone's Settings"); return false; }
+      pref("remind", "on"); await remSchedule(); toast(`🔔 Reminders On: ${hourLabel(remAt())} On Days Something Is Due`); return true;
+    } catch (e) { toast(`⚠️ Couldn't Turn On Reminders: ${(e && e.message) || e}`); return false; }
+  }
+  // Today's card asks once (reminders off, something due, never asked or put away on this phone); Not Now puts it away
+  const remAsk = () => !!LN && !remOn() && !pref("remAsked");
+  const remDismiss = () => { pref("remAsked", "1"); toast("Reminders Stay Off: Turn Them On In More › Daily Reminder"); };
 
   function changed() { widgetSoon(); remSoon(); if (CB) CB.changed(); /*@test*/if (LINK) LINK.changed();/*@end-test*/ }
 
@@ -1077,16 +1085,35 @@
     if (BILL) BILL.start().then(() => render(), () => {});
   }
   // Android Back: the app's sheet, then a card popup (its own Back history), then the Log sheet / other tabs, then leave
+  // the app's own layers over the card, in Back's order (true: one closed)
+  function layerBack() {
+    if (AUL && AUL.back()) return true; // What's New (the card or the list)
+    // the Pet Sitter Sheet covers everything: it closes first (keeping what was typed)
+    if (window.IsoSitter && IsoSitter.back()) return true;
+    if (ARC.ISOOWN && ARC.ISOOWN.isOpen()) { ARC.ISOOWN.back(); return true; } // Your Own Species: its email text first, then the form
+    if (sheetOpen()) { closeSheet(); return true; }
+    if (card && card._phSrcClose && card._phSrcClose()) return true; // 📷 Add A Photo's Take Photo / Choose From Photos sheet
+    if (card && ARC.photoTL && ARC.photoTL.back(card)) return true; // the Photo Timeline's viewer / Before & After first
+    return false;
+  }
+  // Escape on a keyboard (an iPad's, a Chromebook's) is Back while a popup is open, one layer at a time (cards/shared.js
+  // _tapWatch asks this first). APPKIT.closing() puts focus back on what opened a popup that closed
+  // (accessibility audit, test5650)
+  const kitClosing = () => { if (window.APPKIT && APPKIT.closing) APPKIT.closing(); };
+  ARC.appEscape = () => {
+    if ((AU && AU.isBlocked()) || !(window.APPKIT && APPKIT.topModal && APPKIT.topModal())) return false;
+    kitClosing(); if (layerBack()) return true;
+    // a card popup: one layer, as Back does (the card's _arcPop: its ✕, or the part of it the card closes first)
+    const s = card && card._state;
+    if (s && (s.open || s.modal) && card._backdropClose) { if (card._backdropClose("x") && !card._closeTo()) card._closeAll(); if (card._historySync) card._historySync(); return true; }
+    return !!(card && ARC.ISOAPP && ARC.ISOAPP.back(card));
+  };
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !e.defaultPrevented && ARC.appEscape()) e.preventDefault(); });
   if (P.App && P.App.addListener) {
     P.App.addListener("backButton", (e) => {
       if (AU && AU.isBlocked()) { if (P.App.minimizeApp) P.App.minimizeApp(); else if (P.App.exitApp) P.App.exitApp(); return; } // Update Required
-      if (AUL && AUL.back()) return; // What's New (the card or the list)
-      // the Pet Sitter Sheet covers everything: it closes first (keeping what was typed)
-      if (window.IsoSitter && IsoSitter.back()) return;
-      if (ARC.ISOOWN && ARC.ISOOWN.isOpen()) { ARC.ISOOWN.back(); return; } // Your Own Species: its email text first, then the form
-      if (sheetOpen()) { closeSheet(); return; }
-      if (card && card._phSrcClose && card._phSrcClose()) return; // 📷 Add A Photo's Take Photo / Choose From Photos sheet
-      if (card && ARC.photoTL && ARC.photoTL.back(card)) return; // the Photo Timeline's viewer / Before & After first
+      kitClosing();
+      if (layerBack()) return;
       const s = card && card._state;
       if (s && (s.open || s.modal)) { if (e && e.canGoBack) history.back(); else if (card._closeAll) card._closeAll(); return; }
       if (card && ARC.ISOAPP.back(card)) return;

@@ -169,8 +169,8 @@ const clean = (html) => String(html).replace(/\b(data-uid|data-id)="[^"]*"/g, "$
 
   // 4. the Log sheet (+ Log)
   h.$("isofab").click(); await tick(40);
-  assert.ok(h.$("isosheett") && /What Happened/.test(h.$("isosheett").textContent), "+ Log opens What Happened?");
-  assert.ok(h.$("isotend") && h.$("isobuy") && h.$("isosale"), "Tend All, Purchase, Sale in the sheet");
+  assert.ok(h.$("isosheett") && /^Log$/.test(h.$("isosheett").textContent), "+ Log opens the Log sheet");
+  assert.ok(h.$("isotend") && h.R.querySelector('[data-ltkind="buy"]') && h.R.querySelector('[data-ltkind="sale"]'), "Tend All, Purchase, Sale in the sheet");
   h.$("isosheetx").click(); await tick(40);
 
   // 5. Bin Labels: the sheet opens with every colony; its button downloads (no phone share sheet)

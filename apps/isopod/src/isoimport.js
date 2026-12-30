@@ -125,7 +125,7 @@
       if (line && !mixed) { if (L && L.twoLines && L.twoLines(line)) addBad(rn, `${said("line")}: A Bin Holds One Line: Not Used`); else c.set.line = line.slice(0, 60); }
       // Notes: the file's notes, with the rack (and a species or morph that isn't in the name) kept with them
       const rack = cell(r, "rack").replace(/\s+/g, " ").slice(0, 40);
-      if (rack) c.rack = rack;
+      if (rack) { c.rack = rack; c.set.rack = rack; } // (and the Rack Or Shelf the Tending Round walks by, isotend.js)
       const extra = [rack ? `Rack: ${rack}` : "", c.species && !nm.toLowerCase().includes(c.species.toLowerCase()) ? `Species: ${c.species}` : "", c.morph && !nm.toLowerCase().includes(c.morph.toLowerCase()) ? `Morph: ${c.morph}` : ""].filter(Boolean);
       const notes = [extra.join(" · "), cell(r, "notes")].filter(Boolean).join("\n");
       if (notes) { if (notes.length > 2000) addBad(rn, "Notes Are Longer Than 2,000 Characters: Cut To Fit"); c.set.notes = notes.slice(0, 2000); }

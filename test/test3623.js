@@ -17,7 +17,8 @@ const { app, tick, check, done } = require("./iso-kit.js");
   check(rows()[0].getAttribute("aria-checked") === "true" && ae && ae.getAttribute("data-nacstep") === "0", `focus stays on the toggled step (${ae ? ae.outerHTML.slice(0, 60) : "nothing"})`);
   const pill = a.$$(".k-pills button").find((b) => /Misted/.test(b.textContent + (b.getAttribute("aria-label") || "")));
   check(!!pill, "the Misted + Fed pill is there");
-  pill.focus(); await a.click(pill, 300);
+  // (Misted + Fed is a pop-up menu, Dec 30 2026: Misted + Fed, Misted Only, Fed Only; focus comes back to it)
+  pill.focus(); await a.click(pill, 50); await a.click('.k-qmenu:not([hidden]) [data-qmf="both"]', 300);
   const ae2 = sr.activeElement;
   check(/Logged/.test(a.toast()) && ae2 && /Misted/.test(ae2.textContent + (ae2.getAttribute("aria-label") || "")), `focus stays on Misted + Fed (${a.toast()} · ${ae2 ? ae2.textContent.trim().slice(0, 30) : "nothing"})`);
   done("test3623");
