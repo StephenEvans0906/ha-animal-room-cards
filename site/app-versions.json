@@ -2,7 +2,7 @@
  "_note": "Read by the phone apps (app/www/appupdate.js). latest: the version live in that store (a gentle banner on older ones). min: the oldest version allowed to open (normally the oldest released; raise only in an emergency, docs/launch/RELEASES.md). Blank = nothing. reason: one short line for the Update Required screen.",
  "siphon": {
   "play": { "latest": "1.0.9", "min": "1.0.0", "url": "https://play.google.com/store/apps/details?id=app.siphon.tanks" },
-  "ios": { "latest": "1.0.1", "min": "1.0", "id": "6851736963", "url": "https://apps.apple.com/app/id6851736963" },
+  "ios": { "latest": "1.0.2", "min": "1.0", "id": "6851736963", "url": "https://apps.apple.com/app/id6851736963" },
   "reason": ""
  },
  "corkbark": {

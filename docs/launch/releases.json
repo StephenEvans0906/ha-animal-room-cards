@@ -29,11 +29,11 @@
       }
     },
     "ios": {
-      "version": "1.0.1",
-      "build": 5021,
-      "commit": "42ce1fd",
-      "date": "2026-12-27",
-      "status": "Released on the App Store 2026-12-27 (approved ~12:43 PM AZ, released automatically ~12:45 PM AZ)",
+      "version": "1.0.2",
+      "build": 5034,
+      "commit": "7ea6f9c",
+      "date": "2026-12-30",
+      "status": "Released on the App Store 2026-12-30 (approved ~7:20 AM AZ, released automatically ~7:30 AM AZ)",
       "exclude": [
         "app/android/"
       ]
