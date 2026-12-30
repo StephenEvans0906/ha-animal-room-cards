@@ -89,7 +89,12 @@
     get haPhotos() { return !!W.PhotoSync && this.cfg.ha_photos !== false; }
     // the first hass, and every one after it
     setHass(h) {
-      const first = !this.started; this.card._hass = h;
+      const first = !this.started, card = this.card; card._hass = h;
+      // the card's own fields, in case anything of the usual card runs before the add-on's hooks (load order)
+      if (!card._data) card._data = {};
+      if (!card._state) card._state = {};
+      // never the usual card's list subscriptions beside the app's own
+      if (card._subs) { const s = card._subs; card._subs = null; s.forEach((p) => Promise.resolve(p).then((u) => typeof u === "function" && u()).catch(() => {})); }
       if (first) { this.started = true; this.listen(true); this.readLink(); this.schedSig = this.schedKey(); this.mount(); return; }
       // Home Assistant's feeding schedule changed: the app's due dates are worked out again with it
       const ss = this.schedKey();

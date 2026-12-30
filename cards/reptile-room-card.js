@@ -1337,6 +1337,8 @@ class ReptileRoomCard extends RoomCardBase {
 
   _render() {
     if (!this.shadowRoot) return;
+    if (!this._data) this._data = {};
+    if (!this._state) this._state = {};
     const snap = this._snapshot();
     const s = this._state;
     const { animals, logs, fz, costMo, spend } = this._model();
