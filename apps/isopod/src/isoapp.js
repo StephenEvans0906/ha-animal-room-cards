@@ -76,6 +76,7 @@
     activeCount() { return store.lists.tanks.filter((x) => { try { const d = JSON.parse(x.description || "{}"); return !d.archived && d.sample !== true; } catch (e) { return true; } }).length; },
     canAdd(n = 1) { return PRO.active || PRO.activeCount() + n <= PRO.limit; },
     // a refusal at the limit opens the Pro sheet, saying why (never a dead-end toast; Dec 30 2026)
+    show(why) { proSheet(false, why); }, // (a Pro feature's prompt: Claims And Holds)
     refuse(why) { const m = String(why || `The Free Version Keeps ${PRO.limit} Active Colonies: Archive One, Or Get Pro For Unlimited`).replace(/^[⭐⚠️\uFE0F\s]+/u, ""); toast(`⭐ ${m}`); proSheet(false, m); },
   };
   window.IsoPro = PRO;
@@ -580,7 +581,7 @@
       : /*@end-test*/BETA ? "⭐ Pro is unlocked for every tester. Thank you for testing!" : owned ? (BILL.lifetime ? "⭐ Pro is yours for life. Thank you!" : "⭐ Pro is on. Thank you!")
       : store && BILL.pending ? "⏳ Purchase pending: Pro unlocks as soon as the store confirms the payment."
       : store ? (BILL.state.priceErr ? `⚠️ ${BILL.state.priceErr}` : "") : "Pro isn't on sale yet. Thanks for being an early grower!";
-    const html = `${why && !PRO.active ? `<p class="pro-why" role="alert"><b>${esc(why)}</b></p>` : ""}<p>Free keeps <b>${PRO.limit} active colonies</b> with everything else included. Pro is for bigger groves: unlimited colonies, and Claims, Holds and Paid on your sales.</p>
+    const html = `${why && !PRO.active ? `<p class="pro-why" role="alert"><b>${esc(why)}</b></p>` : ""}<p>Free keeps <b>${PRO.limit} active colonies</b> with everything else but Claims And Holds. Pro is for bigger groves and sellers: unlimited colonies, and Claims, Holds and Paid on your sales.</p>
       <div class="muted">You have ${n} active ${n === 1 ? "colony" : "colonies"}.</div>
       ${plans.map(([k, a, b, c]) => store && !owned ? `<button class="btn plan" data-buy="${k}" ${busy || !b ? "disabled" : ""}><b>${a}</b><span>${esc(b || "Not Listed Yet")}${c ? ` · ${c}` : ""}</span></button>` : `<div class="plan"><b>${a}</b><span>${esc(b)}${c ? ` · ${c}` : ""}</span></div>`).join("")}
       <p class="muted" id="prostat">${esc(status)}</p>

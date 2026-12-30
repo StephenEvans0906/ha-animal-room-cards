@@ -331,7 +331,7 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
     const st0 = stat || (due ? "Needs Tending" : "Tended");
     // (the Buyer Book's waitlist: "⏳ 2 Waiting", so a seller sees it on the list, not only under the colony's Growth tab)
     let wait = 0; try { wait = ARC.ISOSELL && ARC.ISOSELL.waitOf ? ARC.ISOSELL.waitOf(card, b).length : 0; } catch (e) { wait = 0; }
-    return { emo, stat: st0, n: cn.n, due, key, lv: due2, flags, wait, sub: [st0, ...keep.map((f) => f.w), wait ? `⏳ ${wait} Waiting` : ""].filter(Boolean).join(" · ") };
+    return { emo, stat: st0, n: cn.n, due, key, lv: due2, flags, wait, sub: [st0, ...keep.map((f) => f.w), wait ? `⏳\u00a0${wait}\u00a0Waiting` : ""].filter(Boolean).join(" · ") };
   }
   function kRowBin(card, b, ws, we) {
     const x = kBin(card, b, ws, we), ph = x.key ? card._phThumb(x.key, "kph", b.summary) : "";
