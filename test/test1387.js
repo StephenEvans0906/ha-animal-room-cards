@@ -42,7 +42,7 @@ const withGuide = (w) => { const ap = w.document.head.appendChild.bind(w.documen
   await a.click('[data-app="samples"]', 400);
   await a.click('[data-isotool="tools"]', 80); await a.click('[data-isotool="bulk"]', 80);
   const note = a.$("#bk_free");
-  check(note && /room for 3 more colonies/.test(note.textContent), `the bulk sheet says the free room first, samples not counted (${note && note.textContent})`);
+  check(note && /room for 5 more colonies/.test(note.textContent), `the bulk sheet says the free room first, samples not counted (${note && note.textContent})`);
   const p = await iso.boot();
   await p.click('[data-isotool="bulk"]', 80);
   check(p.$("#bk_go") && !p.$("#bk_free"), "a Pro (test) build shows no limit line");

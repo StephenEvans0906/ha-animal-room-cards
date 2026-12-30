@@ -18,7 +18,7 @@ Suggested prices:
 |---|---|---|---|---|
 | Siphon Pro (today) | $4.99 | $39.99 (7-day trial) | $99.99 | 3 tanks |
 | **Corkbark Pro** | **$3.99** | **$29.99 (7-day trial)** | **$69.99** | 5 animals |
-| **Leaflitter Pro** | **$2.99** | **$19.99 (7-day trial)** | **$44.99** | 3 colonies |
+| **Leaflitter Pro** | **$2.99** | **$19.99 (7-day trial)** | **$44.99** | 5 colonies (3 until Dec 30 2026) |
 
 Reasoning in "Prices", below.
 

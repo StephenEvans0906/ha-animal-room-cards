@@ -4,7 +4,9 @@
 //   log, a note, and what they're waiting for. Names, notes and the waitlist are personal data: kept in buyers.json on this
 //   phone and in the backup file (isoapp.js), never synced, never on a share image or in feedback.
 // - Waitlist (free): "Waiting For" on a buyer (a line, like "Rubber Ducky", and how many). A colony of that line shows a
-//   quiet "⏳ 2 Waiting" chip beside Could Split Soon (isocharts.js binHtml → chipHtml).
+//   quiet "⏳ 2 Waiting" chip on its Overview and beside Could Split Soon (isocharts.js binHtml → chipHtml), "⏳ 2 Waiting" on
+//   its Colonies row (isolayout.js kBin) and its Available List line; the Sale form suggests Buyer Book names, and a sale
+//   to someone waiting offers Remove From Waitlist on its toast (wire, Dec 30 2026).
 // - Sale details (free): tap a sale in the Sales Log: its shipping (added on the Sale form's 📦 Shipped row, or here), and
 //   Buyer Reports DOA (how many arrived dead, a refund): saved on the sale entry as `ship` / `doa` (synced like any entry);
 //   a refund counts with the sale's fees in Money (isopod-room-card.js _modelRest), so the net stays right.
@@ -33,14 +35,28 @@
   const lineOf = (name) => (B().baseOf ? B().baseOf(name) : String(name || "").replace(/\s*#\d+$/, "").trim());
   // what a buyer wants, as a line name: the spelling of a line already here ("rubber ducky" → "Rubber Ducky"), else capitalized
   const wantName = (card, t) => { const k = keyOf(lineOf(t)); if (!k) return ""; const hit = card._model().bins.map((b) => lineOf(b.summary)).find((x) => keyOf(x) === k) || card._model().bins.map((b) => (B().speciesOf ? B().speciesOf(b.summary) : "")).find((x) => keyOf(x) === k); return hit || (B().titleName ? B().titleName(lineOf(t)) : lineOf(t)); };
-  const MAX_WANTS = 40, MAX_NOTE = 600, KEEP = 20;
-  const TOOLS = ["buyers", "buyer", "saled", "avail"];
+  const MAX_WANTS = 40, MAX_NOTE = 600, KEEP = 20, MAX_CLAIMS = 60;
+  const TOOLS = ["buyers", "buyer", "saled", "avail", "claims"];
+  // Claims, Holds and Paid (Pro): starters a buyer has claimed, that are held until a day, or paid for and waiting to ship
+  const STATES = ["claimed", "held", "paid"], STATE_WORD = { claimed: "Claimed", held: "Held", paid: "Paid" };
+  const addDays = (d, n) => (ARC.addDays ? ARC.addDays(d, n) : d);
 
   // ---------- the Buyer Book file (buyers.json): {v: 1, b: {key: {name, note, wants: [{id, what, n, at}]}}} ----------
   // fields a newer build adds are kept as they are (a plain JSON value, up to 40 of them and 4000 characters each), so
   // saving here never drops the next new field (Duet D1 #7)
   const extras = (r, known) => { const o = {}; let n = 0; for (const k of Object.keys(r)) { if (known.has(k) || k === "__proto__" || n >= 40) continue; let t; try { t = JSON.stringify(r[k]); } catch (e) { continue; } if (t === undefined || t.length > 4000) continue; o[k] = JSON.parse(t); n++; } return o; };
-  const KNOWN = new Set(["v", "b"]), KNOWN_E = new Set(["name", "note", "wants", "keep"]);
+  const KNOWN = new Set(["v", "b"]), KNOWN_E = new Set(["name", "note", "wants", "keep", "claims"]), KNOWN_C = new Set(["id", "what", "n", "size", "price", "state", "until", "at"]);
+  const isDay = (t) => /^\d{4}-\d{2}-\d{2}$/.test(String(t || ""));
+  // a claim: {id, what (the Available List line), n (starters), size (ct each), price (each starter), state, until (a hold's
+  // last day), at}; anything a newer build adds is kept
+  const normClaim = (c) => {
+    const o = { ...extras(c, KNOWN_C), id: str(c.id) || `c${Math.random().toString(36).slice(2, 9)}`, what: str(c.what).slice(0, 80), state: STATES.includes(c.state) ? c.state : "claimed", at: isDay(c.at) ? c.at : today() };
+    const n = Math.round(+c.n); o.n = n > 0 && n <= 1000 ? n : 1;
+    const z = Math.round(+c.size); if (z > 0 && z <= 100000) o.size = z;
+    const pr = +c.price; if (c.price !== "" && c.price != null && isFinite(pr) && pr >= 0 && pr <= 100000) o.price = Math.round(pr * 100) / 100;
+    if (isDay(c.until)) o.until = c.until;
+    return o;
+  };
   function norm(x) {
     const src = x && typeof x === "object" && x.b && typeof x.b === "object" && !Array.isArray(x.b) ? x.b : {}, b = Object.create(null);
     for (const [k0, e] of Object.entries(src)) {
@@ -49,8 +65,9 @@
       const wants = (Array.isArray(e.wants) ? e.wants : []).filter((w) => w && typeof w === "object" && str(w.what)).slice(0, MAX_WANTS)
         .map((w) => { const o = { id: str(w.id) || `w${Math.random().toString(36).slice(2, 9)}`, what: str(w.what).slice(0, 80), at: /^\d{4}-\d{2}-\d{2}$/.test(w.at || "") ? w.at : today() }; const n = Math.round(+w.n); if (n > 0 && n <= 100000) o.n = n; return o; });
       const note = str(e.note).slice(0, MAX_NOTE);
-      if (!note && !wants.length && !e.keep) continue; // (an empty entry isn't kept)
-      b[k] = { ...extras(e, KNOWN_E), name, ...(note ? { note } : {}), wants, ...(e.keep ? { keep: true } : {}) };
+      const claims = (Array.isArray(e.claims) ? e.claims : []).filter((c) => c && typeof c === "object" && str(c.what)).slice(0, MAX_CLAIMS).map(normClaim);
+      if (!note && !wants.length && !claims.length && !e.keep) continue; // (an empty entry isn't kept)
+      b[k] = { ...extras(e, KNOWN_E), name, ...(note ? { note } : {}), wants, ...(claims.length ? { claims } : {}), ...(e.keep ? { keep: true } : {}) };
     }
     return { ...(x && typeof x === "object" && !Array.isArray(x) ? extras(x, KNOWN) : {}), v: 1, b };
   }
@@ -87,12 +104,31 @@
     for (const e of Object.values(book().b)) for (const w of e.wants || []) { const k = keyOf(w.what); if (k && (k === line || k === sp || k === keyOf(binName) || (lined && lk(k) === lk(lined)))) out.push({ name: e.name, ...w }); }
     return out.sort((a, b) => String(a.at).localeCompare(String(b.at)));
   }
-  // the colony page's quiet chip (beside Could Split Soon): "⏳ 2 Waiting"
-  function chipHtml(card, b) {
-    if (!b || (b._d && (b._d.archived || b._d.mixed === true))) return ""; // (nobody waits for a Mixed bin)
-    const w = waitingFor(card, b.summary); if (!w.length) return "";
-    const who = w.slice(0, 3).map((x) => `${x.name}${x.n ? ` (${fmtN(x.n)})` : ""}`).join(", ") + (w.length > 3 ? ` +${w.length - 3}` : "");
-    return `<div class="iso-chips isoch-hint"><button class="isoch-chip isosell-chip" id="isowaitchip" aria-label="${esc(`${w.length} Waiting For ${lineOf(b.summary)}: open the waitlist`)}">⏳ ${w.length} Waiting<small>${esc(who)}</small></button></div>`;
+  // ---------- claims ----------
+  const lkey = (x) => keyOf(x).replace(/\(line /g, "("); // (the Available List's line key: "A" and "Line A" are one line)
+  // a bin's Available List line: its name, with its Line box joined on (as lines() makes them)
+  const lineOfBin = (b) => { const base = lineOf(b.summary), ln = String((b._d || {}).line || "").trim().replace(/\s+/g, " "); return ln && !/\([^)]*\)\s*$/.test(base) ? `${base} (${ln})` : base; };
+  function claimsAll() {
+    const out = []; for (const [k, e] of Object.entries(book().b)) for (const c of e.claims || []) out.push({ key: k, name: e.name, ...c });
+    return out.sort((a, b) => STATES.indexOf(a.state) - STATES.indexOf(b.state) || String(a.at).localeCompare(String(b.at)) || a.name.localeCompare(b.name));
+  }
+  const claimsOn = (line) => { const k = lkey(line); return claimsAll().filter((c) => lkey(c.what) === k); };
+  const heldOf = (cl, size) => cl.reduce((a, c) => a + (c.n || 1) * (c.size || size), 0); // (animals kept back for claims)
+  const claimTxt = (cl) => STATES.map((st) => { const n = cl.filter((c) => c.state === st).reduce((a, c) => a + (c.n || 1), 0); return n ? `${n} ${STATE_WORD[st]}` : ""; }).filter(Boolean).join(" · ");
+  const proOn = () => { const P = W.IsoPro; return !P || P.active !== false; };
+  // the colony page's chip for claims on its line: "🔖 1 Claimed · 1 Paid"
+  function claimChipHtml(card, b) {
+    if (!b || (b._d && (b._d.archived || b._d.mixed === true))) return "";
+    const cl = claimsOn(lineOfBin(b)); if (!cl.length) return "";
+    return `<div class="iso-chips isoch-hint"><button class="isoch-chip isosell-chip" id="isoclaimchip" data-isoclaims="${esc(lineOfBin(b))}" aria-label="${esc(`${claimTxt(cl)} On ${lineOfBin(b)}: open Claims And Holds`)}">🔖 ${esc(claimTxt(cl))}<small>${esc(whoTxt(cl))}</small></button></div>`;
+  }
+  // who's waiting for a colony ([] for an archived or Mixed bin: nobody waits for a Mixed bin)
+  const waitOf = (card, b) => (!b || (b._d && (b._d.archived || b._d.mixed === true)) ? [] : waitingFor(card, b.summary));
+  const whoTxt = (w) => w.slice(0, 3).map((x) => `${x.name}${x.n ? ` (${fmtN(x.n)})` : ""}`).join(", ") + (w.length > 3 ? ` +${w.length - 3}` : "");
+  // the colony page's quiet chip: "⏳ 2 Waiting" (on Overview, and beside Could Split Soon on Growth; id tells them apart)
+  function chipHtml(card, b, id = "isowaitchip") {
+    const w = waitOf(card, b); if (!w.length) return "";
+    return `<div class="iso-chips isoch-hint"><button class="isoch-chip isosell-chip" id="${id}" data-isowait="" aria-label="${esc(`${w.length} Waiting For ${lineOf(b.summary)}: open the waitlist`)}">⏳ ${w.length} Waiting<small>${esc(whoTxt(w))}</small></button></div>`;
   }
 
   // ---------- sheets ----------
@@ -128,6 +164,7 @@
     const spent = x.amt, rows = x.rows;
     const body = `<div class="iso-stats"><div><b>${fmtN(x.n)}</b><span>${x.n === 1 ? "Entry" : "Entries"}</span></div><div><b>${fmtN(x.qty)}</b><span>Isopods</span></div><div><b class="pos">${esc(money(spent))}</b><span>Paid You</span></div></div>
       ${x.undated ? `<div class="muted small">${x.undated === 1 ? "1 entry has" : `${x.undated} entries have`} no readable date, so Money and the Sales Log count ${x.undated === 1 ? "it" : "them"} only under All Time. Fix the date with ✏️ on the Log tab.</div>` : ""}
+      ${buyerClaimsHtml(x)}
       <div class="sect2">Waiting For</div>
       ${x.wants.length ? x.wants.map((w) => `<div class="iso-row"><span class="nm">${esc(w.what)}<small>${esc([w.n ? `${fmtN(w.n)} Wanted` : "", `Since ${short(w.at)}`].filter(Boolean).join(" · "))}</small></span><button class="k-btn sec iso-btn" data-isowantx="${esc(w.id)}" aria-label="${esc(`Remove ${w.what} From ${x.name}'s Waitlist`)}">Remove</button></div>`).join("") : `<div class="muted small">Nothing yet.</div>`}
       <div class="row2"><label>Line Or Species<input id="bb_what" maxlength="80" list="bb_lines" autocomplete="off" placeholder="Rubber Ducky"></label><label>How Many (Optional)<input id="bb_n" inputmode="numeric" autocomplete="off" placeholder="10"></label></div>
@@ -190,10 +227,13 @@
       // buyer paid, which is between them (Duet D7 #3)
       const LG = W.IsopodLogic, size = (x.sell && LG.qtyOf(x.sell.size)) || 10;
       const price = x.sell && LG.priceOf(x.sell.price) > 0 ? LG.priceOf(x.sell.price) : null;
-      const keep = Math.max(KEEP, size), ready = readyFor(x.bins, size);
-      return { line: x.line, bins: x.bins, n: x.n, size, price, ready, keep, springtail: x.springtail, quarantine: x.quarantine, quarBad: x.quarBad };
+      // (claimed, held and paid starters are kept back: they come off Ready until the sale is logged or the claim released)
+      const claims = claimsOn(x.line), keep = Math.max(KEEP, size), ready = spareOf({ bins: x.bins, claims }, size);
+      return { line: x.line, bins: x.bins, n: x.n, size, price, ready, keep, springtail: x.springtail, quarantine: x.quarantine, quarBad: x.quarBad, claims };
     }).sort((a, b) => b.ready - a.ready || a.line.localeCompare(b.line));
   }
+  // everyone waiting for a list line: the waitlists of its bins, each buyer's want once
+  const lineWait = (card, x) => { const seen = new Set(), out = []; for (const b of x.bins) for (const w of waitOf(card, b)) if (!seen.has(w.id)) { seen.add(w.id); out.push(w); } return out.sort((a, b) => String(a.at).localeCompare(String(b.at))); };
   // a typed box, read by the shared number rules ("$12" is 12; "1,5", "abc", "-5" and too big are refused: avCheck)
   const AV_BOX = { size: ["Starter Size", "count", 1], price: ["Price", "money", 0], ready: ["Ready", "count", 0] };
   // (R6: a refusal says one range, too small or too big alike: "Starter Size Must Be 1 To 100,000")
@@ -213,12 +253,14 @@
       const t = o[x.line] || {};
       for (const k of ["size", "price", "ready"]) { if (t[k] == null) continue; const e = avRead(k, t[k]).err; if (e) return `${x.line}: ${e}`; }
       // (R6: this text goes to buyers, so a Ready is never more than the bins can spare at this starter size)
-      const spare = readyFor(x.bins, x.size);
-      if (x.ready > spare) return `${x.line}: Ready Can Be At Most ${fmtN(spare)}, What The Bins Can Spare At ${fmtN(x.size)} Ct (Each Keeps ${fmtN(Math.max(KEEP, x.size))})`;
+      const spare = spareOf(x, x.size);
+      if (x.ready > spare) return `${x.line}: Ready Can Be At Most ${fmtN(spare)}, What The Bins Can Spare At ${fmtN(x.size)} Ct (Each Keeps ${fmtN(Math.max(KEEP, x.size))}${x.claims && x.claims.length ? ", Less Claims" : ""})`;
     }
     return "";
   }
   // how many starters a line's bins can spare at this starter size (each bin keeps KEEP, or a starter's worth, to breed)
+  // Ready less the starters claims keep back (each claim at its own size, else this one)
+  const spareOf = (x, size) => Math.max(0, readyFor(x.bins, size) - Math.ceil(heldOf(x.claims || [], size) / size));
   const readyFor = (bins, size) => { const keep = Math.max(KEEP, size); return bins.reduce((a, b) => { const cn = B().countOf ? B().countOf(b) : { n: null }; return a + (cn.n != null ? Math.floor(Math.max(0, cn.n - keep) / size) : 0); }, 0); };
   // what's typed in the sheet, over the defaults
   function rowsNow(card, c) {
@@ -227,7 +269,7 @@
       const t = o[x.line] || {}, rd = (k) => avRead(k, t[k]).v;
       const size = t.size != null && t.size !== "" ? rd("size") : x.size, price = t.price != null ? (t.price === "" ? null : rd("price")) : x.price;
       // (Ready follows the Starter Size until the keeper types a Ready of their own: D9, competing boxes)
-      const sz0 = size > 0 ? size : x.size, ready = t.ready != null && t.ready !== "" ? rd("ready") : sz0 !== x.size ? readyFor(x.bins, sz0) : x.ready;
+      const sz0 = size > 0 ? size : x.size, ready = t.ready != null && t.ready !== "" ? rd("ready") : sz0 !== x.size ? spareOf(x, sz0) : x.ready;
       const on = x.quarBad ? false : t.on != null ? !!t.on : x.ready > 0 && !x.quarantine;
       return { ...x, size: size > 0 ? size : x.size, price: price > 0 ? price : null, ready: ready != null && ready >= 0 ? ready : 0, on, typed: t };
     });
@@ -263,8 +305,9 @@
     const s = card._state, rows = rowsNow(card, c), X = ARC.ISOCHARTS, P = W.IsoPro, pro = true;
     if (!rows.length) return wrap("isoavail", "Available List", `<div class="iso-empty"><div class="big" aria-hidden="true">📣</div><h2>No Counts Yet</h2><p>The list is made from your colonies' counts. Log a Count Update on the colonies you sell from.</p></div>`);
     const text = availText(card, c);
-    const rowHtml = (x, i) => `<div class="isosell-av${x.on ? "" : " off"}">
-        <label class="isosell-on"><input type="checkbox" data-avon="${i}" ${x.on ? "checked" : ""}${x.quarBad ? " disabled" : ""}><span><b>${esc(x.line)}</b><small>${esc([`About ${fmtN(x.n)}${x.bins.length > 1 ? ` In ${x.bins.length} Bins` : ""}`, x.quarantine ? "In Quarantine" : "", x.quarBad ? `⚠️ ${x.quarBad}: Fix It In Edit Bin` : ""].filter(Boolean).join(" · "))}</small></span></label>
+    const rowHtml = (x, i) => `<div class="isosell-av${x.on ? "" : " off"}"><div class="isosell-avh">
+        <label class="isosell-on"><input type="checkbox" data-avon="${i}" ${x.on ? "checked" : ""}${x.quarBad ? " disabled" : ""}><span><b>${esc(x.line)}</b><small>${esc([`About ${fmtN(x.n)}${x.bins.length > 1 ? ` In ${x.bins.length} Bins` : ""}`, x.quarantine ? "In Quarantine" : "", x.quarBad ? `⚠️ ${x.quarBad}: Fix It In Edit Bin` : ""].filter(Boolean).join(" · "))}</small>${(() => { const w = lineWait(card, x); return w.length ? `<small class="isosell-wait">⏳ ${w.length} Waiting: ${esc(whoTxt(w))}</small>` : ""; })()}${x.claims.length ? `<small class="isosell-wait">🔖 ${esc(claimTxt(x.claims))}: Off Ready Until Sold</small>` : ""}</span></label>
+        <button class="link small isosell-clbtn" data-isoclaims="${esc(x.line)}" aria-label="${esc(`Claims And Holds For ${x.line}`)}">🔖 ${x.claims.length ? "Claims" : "Claim"}${proOn() ? "" : " (Pro)"}</button></div>
         <div class="row3"><label>Starter Size<input data-avsize="${i}" inputmode="numeric" autocomplete="off" value="${esc(x.typed.size != null ? x.typed.size : x.size)}"></label><label>Price $<input data-avprice="${i}" inputmode="decimal" autocomplete="off" placeholder="Ask" value="${esc(x.typed.price != null ? x.typed.price : x.price != null ? x.price : "")}"></label><label>Ready<input data-avready="${i}" inputmode="numeric" autocomplete="off" value="${esc(x.typed.ready != null ? x.typed.ready : x.ready)}"></label></div>
       </div>`;
     const prev = X && X.svg ? `<div class="isoch-prev square"><img id="isoavimg" src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(X.svg(availList(card, c)))}" alt="Preview Of The Available List Image"></div>` : "";
@@ -313,6 +356,38 @@
     return { dataUrl, base64: dataUrl.slice(dataUrl.indexOf(",") + 1), name: `leaflitter-available-${today()}.png` };
   }
 
+  // ---------- Claims And Holds (Pro) ----------
+  const claimSub = (c, line) => {
+    const z = c.size || (line && line.size) || 0, late = c.state === "held" && c.until && c.until < today();
+    return [`${fmtN(c.n || 1)} × ${z ? `${fmtN(z)} ct` : "Starter"}`, c.price != null ? `${money(c.price * (c.n || 1))}` : "", `Since ${short(c.at)}`, c.state === "held" && c.until ? (late ? `Hold Ended ${short(c.until)}` : `Held Until ${short(c.until)}`) : ""].filter(Boolean).join(" · ");
+  };
+  function claimRowHtml(c, ls, pro, s) {
+    const line = ls.find((x) => lkey(x.line) === lkey(c.what)), late = c.state === "held" && c.until && c.until < today(), id = esc(c.id);
+    const btn = (attr, t, cls = "sec") => `<button class="k-btn ${cls} iso-btn" ${attr}>${t}</button>`;
+    const hold = s.isoClaimHold === c.id ? `<div class="row2"><label>Hold Until<input id="cl_until" type="date" value="${esc(c.until || addDays(today(), 7))}"></label><div class="iso-btns" style="align-self:end">${btn('data-isoclaimform=""', "Cancel")}${btn(`data-clholdgo="${id}"`, "⏸ Save Hold", "pri gold")}</div></div>` : "";
+    const acts = pro ? [c.state !== "paid" ? btn(`data-clstate="${id}" data-st="paid"`, "💵 Mark Paid") : btn(`data-clstate="${id}" data-st="claimed"`, "Not Paid Yet"), c.state === "claimed" ? btn(`data-clhold="${id}"`, "⏸ Hold") : c.state === "held" ? btn(`data-clhold="${id}"`, "⏸ Change Hold") : "", btn(`data-clsale="${id}"`, "📦 Log Sale", "pri gold"), btn(`data-clx="${id}"`, "Release")].join("")
+      : btn(`data-clx="${id}"`, "Release");
+    return `<div class="isosell-claim" data-claimrow="${id}"><button class="iso-row isosell-row" data-isobuyer="${esc(c.key)}"><span class="nm">${esc(c.name)} · ${esc(c.what)}<small class="${late ? "warnc" : ""}">${esc(claimSub(c, line))}</small></span><span class="chev" aria-hidden="true">›</span></button>${hold}<div class="iso-btns isosell-cbtns">${acts}</div></div>`;
+  }
+  function claimsHtml(card, c) {
+    const s = card._state, pro = proOn(), only = s.isoClaimLine || "", ls = lines(card, c), all = claimsAll().filter((x) => !only || lkey(x.what) === lkey(only));
+    const promo = pro ? "" : `<div class="iso-card isosell-pro" role="note"><h3>⭐ Claims, Holds And Paid Are In Leaflitter Pro</h3><p>Keep each buyer's claim, hold starters until a day, mark who has paid, and keep those starters off Ready on the Available List until they ship.</p><button class="k-btn pri iso-btn gold" id="cl_pro">⭐ See Leaflitter Pro</button></div>`;
+    const groups = STATES.map((st) => { const g = all.filter((x) => x.state === st); return g.length ? `<div class="sect2">${STATE_WORD[st]}</div>${g.map((x) => claimRowHtml(x, ls, pro, s)).join("")}` : ""; }).join("");
+    const f = s.isoClaimF || {}, pick = f.line || only || (ls.find((x) => x.ready > 0) || ls[0] || {}).line || "", ln = ls.find((x) => x.line === pick);
+    const names = people(card, c).map((x) => x.name).sort((a, b) => a.localeCompare(b));
+    const form = !pro ? "" : !ls.length ? `<div class="muted small">Log a Count Update on the colonies you sell from: claims are made from the Available List's lines.</div>` : `<div class="sect2">Add A Claim</div>
+      <label>Line<select id="cl_line">${ls.map((x) => `<option value="${esc(x.line)}" ${x.line === pick ? "selected" : ""}>${esc(`${x.line} (${fmtN(x.ready)} Ready At ${fmtN(x.size)} ct)`)}</option>`).join("")}</select></label>
+      <label>Buyer<input id="cl_who" maxlength="80" autocomplete="off" list="cl_whol" placeholder="Who Claimed It" value="${esc(f.who || "")}"></label><datalist id="cl_whol">${names.map((x) => `<option value="${esc(x)}"></option>`).join("")}</datalist>
+      <div class="row3 isosell-row3"><label>Starters<input id="cl_n" inputmode="numeric" autocomplete="off" value="${esc(f.n || "1")}"></label><label>Size (ct)<input id="cl_size" inputmode="numeric" autocomplete="off" placeholder="${esc(ln ? String(ln.size) : "10")}" value="${esc(f.size || "")}"></label><label>Price Each $<input id="cl_price" inputmode="decimal" autocomplete="off" placeholder="${esc(ln && ln.price ? String(ln.price) : "Ask")}" value="${esc(f.price || "")}"></label></div>
+      <div class="row2"><label>State<select id="cl_state">${STATES.map((st) => `<option value="${st}" ${(f.state || "claimed") === st ? "selected" : ""}>${STATE_WORD[st]}</option>`).join("")}</select></label>${f.state === "held" ? `<label>Hold Until<input id="cl_hold" type="date" value="${esc(f.until || addDays(today(), 7))}"></label>` : ""}</div>
+      <button class="k-btn pri iso-btn gold wide" id="cl_add">🔖 Add Claim</button>`;
+    const body = `${promo}<div class="muted" style="margin:0 0 8px">Starters a buyer has claimed, that you're holding until a day, or that are paid for and waiting to ship. They stay off Ready on the Available List until you log the sale or release them.</div>
+      ${groups || `<div class="muted small">${only ? `No claims on ${esc(only)} yet.` : "No claims yet."}</div>`}${only ? `<div class="iso-btns" style="margin-top:6px"><button class="k-btn sec iso-btn" id="cl_all">Show Every Line</button></div>` : ""}${form}`;
+    return wrap("isoclaims", only ? `Claims And Holds: ${only}` : "Claims And Holds", body);
+  }
+  // the buyer page's claims
+  const buyerClaimsHtml = (x) => { const cl = claimsAll().filter((c) => c.key === x.key); return cl.length ? `<div class="sect2">Claims</div>${cl.map((c) => `<button class="iso-row isosell-row" data-isoclaims="${esc(c.what)}"><span class="nm">${esc(c.what)}<small>${esc(claimSub(c))}</small></span><b>${esc(STATE_WORD[c.state])}</b></button>`).join("")}` : ""; };
+
   // ---------- drawing and wiring ----------
   const has = (t) => TOOLS.includes(t);
   function html(card, c, t) {
@@ -320,27 +395,28 @@
     if (t === "buyer") return buyerHtml(card, c);
     if (t === "saled") return saledHtml(card, c);
     if (t === "avail") return availHtml(card, c);
+    if (t === "claims") return claimsHtml(card, c);
     return "";
   }
   // open one of these sheets over the one showing; ✕ and Back go back the same way (s.isoSellStack: the sheets under it)
   function go(card, t, extra = {}) {
     const s = card._state, o = B().open; if (!o) return;
-    const stack = s.isoTool && s.isoTool !== t ? [...(has(s.isoTool) ? s.isoSellStack || [] : []), { t: s.isoTool, buyer: s.isoBuyer, sale: s.isoSaleUid }].slice(-8) : s.isoSellStack || [];
-    o(card, t, { isoSellStack: stack, isoSaleForm: "", ...extra });
+    const stack = s.isoTool && s.isoTool !== t ? [...(has(s.isoTool) ? s.isoSellStack || [] : []), { t: s.isoTool, buyer: s.isoBuyer, sale: s.isoSaleUid, line: s.isoClaimLine }].slice(-8) : s.isoSellStack || [];
+    o(card, t, { isoSellStack: stack, isoSaleForm: "", isoClaimHold: null, ...extra });
   }
   // ✕ and Android Back: the sheet under it (the colony page, for its waitlist chip); true when it was one of these
   function back(card) {
     const s = card._state; if (!has(s.isoTool)) return false;
     const stack = [...(s.isoSellStack || [])], prev = stack.pop();
-    if (prev) { B().open(card, prev.t, { isoSellStack: stack, isoSaleForm: "", isoBuyer: prev.buyer, isoSaleUid: prev.sale }); return true; }
+    if (prev) { B().open(card, prev.t, { isoSellStack: stack, isoSaleForm: "", isoBuyer: prev.buyer, isoSaleUid: prev.sale, isoClaimLine: prev.line, isoClaimHold: null }); return true; }
     const bin = s.isoSellBin;
-    Object.assign(s, { isoTool: null, isoSellBin: null, isoSellStack: null, isoAvail: null, open: bin && card._model().bins.some((b) => b.summary === bin) ? bin : null });
+    Object.assign(s, { isoTool: null, isoSellBin: null, isoSellStack: null, isoAvail: null, isoClaimLine: null, isoClaimF: null, isoClaimHold: null, open: bin && card._model().bins.some((b) => b.summary === bin) ? bin : null });
     card._render();
     return true;
   }
   function typed(card) {
     const r = card.shadowRoot; if (!has(card._state.isoTool)) return false;
-    return ["bb_new", "bb_newwant", "bb_what", "bb_n", "sd_car", "sd_trk", "sd_dead", "sd_ref", "sd_dnote"].some((id) => { const el = r.getElementById(id); return el && el.value.trim() !== "" && el.value !== el.defaultValue; }) || (() => { const el = r.getElementById("bb_note"); return !!el && el.value !== el.defaultValue; })();
+    return ["bb_new", "bb_newwant", "bb_what", "bb_n", "sd_car", "sd_trk", "sd_dead", "sd_ref", "sd_dnote", "cl_who", "cl_size", "cl_price"].some((id) => { const el = r.getElementById(id); return el && el.value.trim() !== "" && el.value !== el.defaultValue; }) || (() => { const el = r.getElementById("bb_note"); return !!el && el.value !== el.defaultValue; })();
   }
   async function patch(card, uid, ch, msg) {
     const it = saleItem(card, uid); if (!it) { card._toast("⚠️ That Sale Isn't Here Any More"); return false; }
@@ -359,7 +435,16 @@
     r.querySelectorAll("[data-isosale]").forEach((el) => el.addEventListener("click", () => go(card, "saled", { isoSaleUid: el.dataset.isosale })));
     r.getElementById("isobuyersopen")?.addEventListener("click", () => go(card, "buyers", { isoSellBin: null }));
     r.getElementById("isoavailopen")?.addEventListener("click", () => go(card, "avail", { isoAvail: null }));
-    r.getElementById("isowaitchip")?.addEventListener("click", () => { const bin = s.open; if (!bin) return; Object.assign(s, { open: null }); B().open(card, "buyers", { isoSellBin: bin, isoSellStack: [] }); });
+    // the colony page's Overview gets the waitlist chip too (it was only under Growth: a seller didn't see it)
+    const ov = s.open && !s.modal ? r.querySelector("#ov #kdp-overview") : null;
+    if (ov && !r.getElementById("isowaitchip2") && !r.getElementById("isoclaimchip")) { const bin = card._model().bins.find((x) => x.summary === s.open), h = chipHtml(card, bin, "isowaitchip2") + claimChipHtml(card, bin); if (h) { const box = document.createElement("div"); box.innerHTML = h; [...box.children].reverse().forEach((el) => ov.prepend(el)); } }
+    r.querySelectorAll("[data-isowait]").forEach((el) => el.addEventListener("click", () => { const bin = s.open; if (!bin) return; Object.assign(s, { open: null }); B().open(card, "buyers", { isoSellBin: bin, isoSellStack: [] }); }));
+    // Claims And Holds: from the Sales Log, an Available List line, a buyer's page or the colony's chip
+    r.getElementById("isoclaimsopen")?.addEventListener("click", () => go(card, "claims", { isoClaimLine: null, isoClaimF: null }));
+    r.querySelectorAll("[data-isoclaims]").forEach((el) => el.addEventListener("click", () => {
+      if (s.open && !has(s.isoTool)) { const bin = s.open; Object.assign(s, { open: null }); B().open(card, "claims", { isoSellBin: bin, isoSellStack: [], isoClaimLine: el.dataset.isoclaims, isoClaimF: null, isoClaimHold: null }); return; }
+      go(card, "claims", { isoClaimLine: el.dataset.isoclaims, isoClaimF: null });
+    }));
     if (!has(s.isoTool)) return;
     r.querySelectorAll("[data-isosellx]").forEach((el) => el.addEventListener("click", () => back(card)));
     // Buyer Book
@@ -438,8 +523,9 @@
       patch(card, s.isoSaleUid, { doa }, `☠️ DOA Report Saved: ${fmtN(n)} Arrived Dead${refTxt}`);
     });
     r.getElementById("sd_doadel")?.addEventListener("click", () => patch(card, s.isoSaleUid, { doa: null }, "✅ DOA Report Removed"));
-    // Available List: typing changes the preview only (no redraw while typing)
     const c = c0(card);
+    if (s.isoTool === "claims") bindClaims(card, r, s, c);
+    // Available List: typing changes the preview only (no redraw while typing)
     // a Ready the keeper typed is theirs; typing a new Starter Size clears it, so Ready is worked out again (and shown)
     const typedR = new Set((s.isoAvail && s.isoAvail.readyTyped) || []);
     const keepAv = () => {
@@ -475,11 +561,130 @@
       });
     }
   }
+  // ---------- the Sale form (the card's shared form): Buyer Book names, and the waitlist after a sale ----------
+  // A sale to someone waiting for that colony's line adds "Remove From Waitlist" to the sale's toast (beside its Undo): one
+  // tap takes them off, with its own Undo. Nothing is removed without that tap.
+  function wire(c) {
+    if (c.__isoSellWired) return; c.__isoSellWired = true;
+    const sc = c._saleCfg;
+    if (typeof sc === "function") c._saleCfg = function (...a) {
+      const cfg = sc.apply(this, a), card = this, os = cfg.onSubmit;
+      cfg.buyerNames = () => { const all = people(card, c0(card)); return all.sort((x, y) => (y.wants.length - x.wants.length) || String(y.last).localeCompare(String(x.last)) || x.name.localeCompare(y.name)).map((x) => x.name); };
+      cfg.onSubmit = async (o) => {
+        const k = keyOf(o && o.buyer), w = k && o.forVal ? waitOf(card, card._model().bins.find((b) => b.summary === o.forVal)).filter((x) => keyOf(x.name) === k) : [];
+        card.__sellWait = w.length ? { key: k, name: w[0].name, what: w[0].what, ids: w.map((x) => x.id) } : null;
+        // a sale from a claim (📦 Log Sale) closes it, unless the bin was changed
+        const pre = card._state.salePre, cm = pre && pre.claim && (pre.for || "") === ((o && o.forVal) || "") ? pre.claim : null;
+        const cobj = cm ? claimsAll().find((x) => x.id === cm.id) : null;
+        card.__sellClaim = cobj ? { key: cobj.key, name: cobj.name, claim: (({ key, name, ...rest }) => rest)(cobj) } : null;
+        let ok; try { ok = await os(o); } finally { card.__sellWait = null; }
+        const sc0 = card.__sellClaim; card.__sellClaim = null;
+        if (ok && sc0) { const bk = book(), e = bk.b[sc0.key]; if (e && e.claims) { e.claims = e.claims.filter((x) => x.id !== sc0.claim.id); try { await A().buyersSave(bk); } catch (er) { card._toast(`⚠️ The Claim Wasn't Closed: ${(er && er.message) || er}`); } card._render(); } }
+        return ok;
+      };
+      return cfg;
+    };
+    const de = c.dispatchEvent;
+    c.dispatchEvent = function (ev) {
+      const sw = this.__sellWait, d = ev && ev.type === "hass-notification" ? ev.detail : null;
+      const ok = d && typeof d === "object" && /^✅ Logged/.test(String(d.message || ""));
+      if (sw && ok && !d.action2) {
+        this.__sellWait = null; const card = this;
+        d.message = `${d.message} · ⏳ ${sw.name} Was Waiting For ${sw.what}`; d.duration = Math.max(+d.duration || 0, 20000);
+        d.action2 = { text: "Remove From Waitlist", action: () => offList(card, sw) };
+      }
+      const sc = this.__sellClaim;
+      if (sc && ok && !sc.told) {
+        sc.told = true; const card = this, a0 = d.action && d.action.action;
+        d.message = `${d.message} · 🔖 ${sc.name}'s Claim Closed`;
+        // the sale's Undo brings the claim back too
+        if (a0) d.action.action = async () => { const r = await a0(); if (r !== false) { const bk = book(), e = bk.b[sc.key] || { name: sc.name, wants: [] }; if (!(e.claims || []).some((x) => x.id === sc.claim.id)) { e.claims = [...(e.claims || []), sc.claim]; bk.b[sc.key] = e; try { await A().buyersSave(bk); } catch (er) { /* the toast said Undone; the claim can be added again */ } card._render(); } } return r; };
+      }
+      return de.call(this, ev);
+    };
+  }
+  async function offList(card, sw) {
+    const bk = book(), cur = bk.b[sw.key]; const ids = new Set(sw.ids);
+    if (!cur || !(cur.wants || []).some((x) => ids.has(x.id))) { card._toast(`${sw.name} Isn't On That Waitlist Any More`); return false; }
+    cur.wants = cur.wants.filter((x) => !ids.has(x.id));
+    return save(card, bk, `✅ Removed ${sw.name} From The ${sw.what} Waitlist`);
+  }
+  const showPro = () => { const P = W.IsoPro; if (P && P.show) P.show("Claims, Holds And Paid Are In Leaflitter Pro"); else if (A() && A().action) A().action("pro"); };
+  // change one claim: fn(claim) → the claim as it should be, or null to remove it; one toast with Undo (save)
+  async function claimSet(card, id, fn, msg) {
+    const bk = book(); let hit = null;
+    for (const e of Object.values(bk.b)) { const i = (e.claims || []).findIndex((x) => x.id === id); if (i >= 0) { hit = { e, i }; break; } }
+    if (!hit) { card._toast("⚠️ That Claim Isn't Here Any More"); return false; }
+    const was = { ...hit.e.claims[hit.i] }, next = fn({ ...was });
+    if (next && JSON.stringify(next) === JSON.stringify(was)) { card._state.isoClaimHold = null; card._render(); card._toast("No Changes"); return false; }
+    if (next) hit.e.claims[hit.i] = next; else hit.e.claims.splice(hit.i, 1);
+    card._state.isoClaimHold = null;
+    return save(card, bk, msg(was, next, hit.e.name));
+  }
+  function bindClaims(card, r, s, c) {
+    const g = (id) => str((r.getElementById(id) || {}).value);
+    r.getElementById("cl_pro")?.addEventListener("click", showPro);
+    r.getElementById("cl_all")?.addEventListener("click", () => { s.isoClaimLine = null; card._render(); });
+    // what's typed in Add A Claim is kept over a redraw
+    const keepF = () => { s.isoClaimF = { line: g("cl_line"), who: g("cl_who"), n: g("cl_n"), size: g("cl_size"), price: g("cl_price"), state: g("cl_state"), until: g("cl_hold") }; };
+    r.querySelectorAll("#cl_who, #cl_n, #cl_size, #cl_price, #cl_hold").forEach((el) => el.addEventListener("input", keepF));
+    r.querySelectorAll("#cl_line, #cl_state").forEach((el) => el.addEventListener("change", () => { keepF(); card._render(); }));
+    r.getElementById("cl_add")?.addEventListener("click", async () => {
+      if (!proOn()) { showPro(); return; }
+      keepF();
+      const LG = W.IsopodLogic, ln = lines(card, c).find((x) => x.line === g("cl_line"));
+      if (!ln) { card._refuse("Pick A Line"); return; }
+      const whoT = g("cl_who"); if (!whoT) { card._refuse("Type Who Claimed It"); return; }
+      const known = people(card, c).find((p) => p.key === keyOf(whoT)), nm = known ? known.name : (B().titleName ? B().titleName(whoT) : whoT).slice(0, 80);
+      for (const [id, label] of [["cl_n", "Starters"], ["cl_size", "Size"], ["cl_price", "Price Each"]]) if (g(id) && commaBad(g(id))) { card._refuse(`${label}: Use A Period For Decimals (3.5)`); return; }
+      const n = LG.wholeNum(g("cl_n") || "1"); if (!(n >= 1 && n <= 1000)) { card._refuse("Starters Must Be A Whole Number From 1 To 1,000"); return; }
+      const size = g("cl_size") ? LG.wholeNum(g("cl_size")) : ln.size; if (!(size >= 1 && size <= 100000)) { card._refuse("Size Must Be A Whole Number From 1 To 100,000"); return; }
+      const pe = g("cl_price") && LG.moneyErr ? LG.moneyErr(g("cl_price"), "Price Each") : ""; if (pe) { card._refuse(pe.replace(/^⚠️\s*/, "")); return; }
+      const price = g("cl_price") ? +LG.moneyNum(g("cl_price")) : ln.price;
+      const state = STATES.includes(g("cl_state")) ? g("cl_state") : "claimed", until = state === "held" ? g("cl_hold") || addDays(today(), 7) : "";
+      if (state === "held" && !(isDay(until) && (!LG.careIso || LG.careIso(until) === until))) { card._refuse("Hold Until Isn't A Real Date"); return; }
+      const room = spareOf(ln, size); if (n > room) { card._refuse(`Only ${fmtN(room)} Ready At ${fmtN(size)} ct: A Claim Can't Take More Than The Bins Can Spare`); return; }
+      const bk = book(), k = keyOf(nm), cur = bk.b[k] || { name: nm, wants: [], keep: true };
+      if ((cur.claims || []).length >= MAX_CLAIMS) { card._refuse(`Up To ${MAX_CLAIMS} Claims For One Buyer`); return; }
+      cur.claims = [...(cur.claims || []), { id: `c${Date.now().toString(36)}`, what: ln.line, n, size, ...(price != null && isFinite(price) ? { price } : {}), state, ...(until ? { until } : {}), at: today() }];
+      bk.b[k] = cur; s.isoClaimF = null;
+      const what = `${fmtN(n)} × ${ln.line}`;
+      await save(card, bk, state === "held" ? `⏸ Held For ${nm} Until ${short(until)}: ${what}` : state === "paid" ? `💵 Paid: ${nm} · ${what}` : `🔖 Claimed: ${nm} · ${what}`);
+    });
+    r.querySelectorAll("[data-clstate]").forEach((el) => el.addEventListener("click", () => {
+      if (!proOn()) { showPro(); return; }
+      const st = el.dataset.st;
+      claimSet(card, el.dataset.clstate, (x) => { x.state = st; if (st !== "held") delete x.until; return x; }, (w, x, nm) => (st === "paid" ? `💵 Paid: ${nm} · ${w.what}` : `🔖 Not Paid Yet: ${nm} · ${w.what}`));
+    }));
+    r.querySelectorAll("[data-clhold]").forEach((el) => el.addEventListener("click", () => { if (!proOn()) { showPro(); return; } s.isoClaimHold = el.dataset.clhold; card._render(); r.getElementById("cl_until")?.focus(); }));
+    r.querySelectorAll("[data-isoclaimform]").forEach((el) => el.addEventListener("click", () => { s.isoClaimHold = null; card._render(); }));
+    r.querySelectorAll("[data-clholdgo]").forEach((el) => el.addEventListener("click", () => {
+      const d = g("cl_until"), LG = W.IsopodLogic;
+      if (!(isDay(d) && (!LG.careIso || LG.careIso(d) === d))) { card._refuse("Hold Until Isn't A Real Date"); return; }
+      claimSet(card, el.dataset.clholdgo, (x) => { x.state = "held"; x.until = d; return x; }, (w, x, nm) => `⏸ Held For ${nm} Until ${short(d)}: ${w.what}`);
+    }));
+    r.querySelectorAll("[data-clx]").forEach((el) => el.addEventListener("click", () => claimSet(card, el.dataset.clx, () => null, (w, x, nm) => `✅ Released ${nm}'s Claim On ${w.what}: Back On Ready`)));
+    // 📦 Log Sale: the Sale form, filled in from the claim (the line's fullest bin, How Many, the total, the buyer; a paid
+    // claim opens its Shipped row). Saving it closes the claim; the sale's Undo brings the claim back.
+    r.querySelectorAll("[data-clsale]").forEach((el) => el.addEventListener("click", () => {
+      if (!proOn()) { showPro(); return; }
+      const cl = claimsAll().find((x) => x.id === el.dataset.clsale); if (!cl) { card._toast("⚠️ That Claim Isn't Here Any More"); return; }
+      const ln = lines(card, c).find((x) => lkey(x.line) === lkey(cl.what));
+      const cnt = (b) => (B().countOf ? B().countOf(b).n : 0) || 0;
+      const bins = (ln ? ln.bins : card._model().bins.filter((b) => !b._d.archived && lkey(lineOfBin(b)) === lkey(cl.what))).slice().sort((a, b) => cnt(b) - cnt(a));
+      if (!bins.length) { card._refuse(`${cl.what} Has No Active Bin To Sell From`); return; }
+      const size = cl.size || (ln && ln.size) || 0, bin = bins[0].summary;
+      Object.assign(s, { isoTool: null, isoSellStack: null, isoSellBin: null, isoAvail: null, isoClaimLine: null, isoClaimF: null, isoClaimHold: null, open: null, modal: "sale", saleType: "Sold", saleFor: bin, saleCat: null, saleWhat: null,
+        saleShip: cl.state === "paid" ? { open: true } : null,
+        salePre: { for: bin, qty: size ? cl.n * size : "", price: cl.price != null ? Math.round(cl.price * cl.n * 100) / 100 : "", buyer: cl.name, say: `From ${cl.name}'s Claim: ${fmtN(cl.n)} × ${size ? `${fmtN(size)} ct` : "Starter"}${cl.state === "paid" ? " · Paid" : ""}`, claim: { key: cl.key, id: cl.id } } });
+      card._render();
+    }));
+  }
   // the model's parsed log, as the Sales Log reads it
   const c0 = (card) => { const m = card._model(); return { parsed: m.parsed, live: m.bins.filter((b) => !b._d.archived) }; };
   // the Sales Log's extra parts (isobreed.js salesHtml)
   function salesExtraHtml(card) { return waitlistHtml(card, ""); }
-  const buttonsHtml = () => `<div class="iso-btns" style="margin:4px 0 10px"><button class="k-btn sec iso-btn" id="isobuyersopen">📒 Buyer Book</button><button class="k-btn sec iso-btn" id="isoavailopen">📣 Available List</button></div>`;
+  const buttonsHtml = () => `<div class="iso-btns" style="margin:4px 0 10px"><button class="k-btn sec iso-btn" id="isobuyersopen">📒 Buyer Book</button><button class="k-btn sec iso-btn" id="isoavailopen">📣 Available List</button><button class="k-btn sec iso-btn" id="isoclaimsopen">🔖 Claims And Holds${proOn() ? "" : " (Pro)"}</button></div>`;
   const css = `
 .isosell-row { width: 100%; background: none; border: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; min-height: 48px; }
 .isosell-b { font-size: .8em; color: var(--w-soft); font-weight: 400; }
@@ -489,11 +694,17 @@
 .isosell-av.off .row3 { display: none; }
 .isosell-on { display: flex; align-items: center; gap: 10px; min-height: 48px; }
 .isosell-on input { width: 24px; height: 24px; flex: 0 0 auto; }
-.isosell-on span { display: flex; flex-direction: column; min-width: 0; overflow-wrap: anywhere; } .isosell-on small { color: var(--w-soft); }
+.isosell-on span { display: flex; flex-direction: column; min-width: 0; overflow-wrap: anywhere; } .isosell-on small { color: var(--w-soft); } .isosell-on small.isosell-wait { color: var(--k-accent, #b9eaa0); }
 .isosell-av .row3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .isosell-av .row3 input { width: 100%; box-sizing: border-box; min-height: 48px; }
+.isosell-claim { border-top: 1px solid var(--iso-line); padding: 4px 0 8px; } .isosell-claim > .iso-row { border-top: 0; }
+.isosell-cbtns { display: flex; flex-wrap: wrap; gap: 6px; } .isosell-cbtns .iso-btn { flex: 1 1 auto; min-height: 44px; }
+.isosell-avh { display: flex; align-items: flex-start; gap: 6px; } .isosell-avh .isosell-on { flex: 1 1 auto; min-width: 0; }
+.isosell-clbtn { min-height: 44px; flex: 0 0 auto; white-space: nowrap; }
+.isosell-row3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; } .isosell-row3 input { width: 100%; box-sizing: border-box; }
+.isosell-pro { margin: 0 0 10px; } .isosell-pro h3 { margin: 0 0 6px; }
 .isosell-pre { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; font-size: .92em; background: rgba(74,48,32,.45); border: 1px solid var(--iso-line); border-radius: 12px; padding: 10px; margin: 4px 0 10px; }
 `;
 
-  ARC.ISOSELL = { norm, book, people, waitingFor, chipHtml, has, html, bind, back, typed, go, lines, rowsNow, availText, availList, salesExtraHtml, buttonsHtml, saleRowHtml, keyOf, css, KEEP };
+  ARC.ISOSELL = { norm, book, people, waitingFor, waitOf, chipHtml, wire, offList, claimsAll, claimsOn, claimChipHtml, spareOf, has, html, bind, back, typed, go, lines, rowsNow, availText, availList, salesExtraHtml, buttonsHtml, saleRowHtml, keyOf, css, KEEP };
 })();

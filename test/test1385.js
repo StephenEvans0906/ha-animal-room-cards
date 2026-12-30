@@ -35,7 +35,7 @@ try {
   check(!/Linked To Home Assistant/.test(lt), "Leaflitter store build: the Home Assistant sample refusal is cut");
 
   // limits unchanged
-  check(cc.freeAnimalLimit === 5 && lc.freeColonies === 3, `free limits unchanged (Corkbark ${cc.freeAnimalLimit}, Leaflitter ${lc.freeColonies})`);
+  check(cc.freeAnimalLimit === 5 && lc.freeColonies === 5, `free limits unchanged (Corkbark ${cc.freeAnimalLimit}, Leaflitter ${lc.freeColonies})`);
   // (the dashboard cards are covered by test510's snapshot; a branch-diff check here would fail once other work lands)
 } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
 if (failed) { console.log(`test1385: ${failed} failed`); process.exit(1); }

@@ -1,0 +1,587 @@
+{
+ "app": "siphon",
+ "_about": "Siphon: 6 mixed tanks (fish, shrimp, a quarantine tank) with livestock, plants, water tests and a couple of jobs; water changes staggered so some are due and two are overdue. More than the 3 Free tanks.",
+ "pro": "lifetime",
+ "tanks": [
+  {
+   "name": "Planted Community",
+   "group": "Fish",
+   "size": "40 gal",
+   "volume": 40,
+   "volumeUnit": "gal",
+   "wcDays": 7,
+   "feedDays": 1,
+   "food": "Micro Pellets",
+   "waterPreset": "planted",
+   "waterParams": [
+    {
+     "k": "temp",
+     "lo": 72,
+     "hi": 80
+    },
+    {
+     "k": "ph",
+     "lo": 6,
+     "hi": 7.2
+    },
+    {
+     "k": "nh3",
+     "lo": 0,
+     "hi": 0
+    },
+    {
+     "k": "no2",
+     "lo": 0,
+     "hi": 0
+    },
+    {
+     "k": "no3",
+     "lo": 0,
+     "hi": 20
+    }
+   ],
+   "startedDaysAgo": 400,
+   "equipmentList": [
+    {
+     "name": "Filter",
+     "kind": "hob",
+     "every": 30
+    },
+    {
+     "name": "Heater",
+     "kind": "heater",
+     "every": 90
+    }
+   ],
+   "livestock": [
+    {
+     "what": "Harlequin Rasboras",
+     "count": 10,
+     "price": 30,
+     "cat": "Fish",
+     "daysAgo": 395
+    },
+    {
+     "what": "Ember Tetras",
+     "count": 12,
+     "price": 36,
+     "cat": "Fish",
+     "daysAgo": 395
+    },
+    {
+     "what": "Pygmy Corydoras",
+     "count": 8,
+     "price": 24,
+     "cat": "Fish",
+     "daysAgo": 395
+    }
+   ],
+   "plants": [
+    {
+     "what": "Amazon Sword",
+     "count": 2,
+     "price": 12,
+     "daysAgo": 390
+    },
+    {
+     "what": "Java Moss",
+     "count": 1,
+     "price": 6,
+     "daysAgo": 390
+    }
+   ],
+   "tests": [
+    {
+     "daysAgo": 16,
+     "p_temp": 77,
+     "p_ph": 7,
+     "p_nh3": 0,
+     "p_no2": 0,
+     "p_no3": 15
+    },
+    {
+     "daysAgo": 9,
+     "p_temp": 78,
+     "p_ph": 7,
+     "p_nh3": 0,
+     "p_no2": 0,
+     "p_no3": 10
+    }
+   ],
+   "lastWcDaysAgo": 9,
+   "lastFedDaysAgo": 0,
+   "jobs": [
+    {
+     "id": "j-glass",
+     "name": "Clean The Glass",
+     "every": 7,
+     "unit": "d",
+     "start": "@ago:3"
+    }
+   ]
+  },
+  {
+   "name": "Guppy Tank",
+   "group": "Fish",
+   "size": "20 gal",
+   "volume": 20,
+   "volumeUnit": "gal",
+   "wcDays": 7,
+   "feedDays": 1,
+   "food": "Flakes",
+   "waterPreset": "livebearer",
+   "waterParams": [
+    {
+     "k": "temp",
+     "lo": 72,
+     "hi": 80
+    },
+    {
+     "k": "ph",
+     "lo": 7,
+     "hi": 8.2
+    },
+    {
+     "k": "nh3",
+     "lo": 0,
+     "hi": 0
+    },
+    {
+     "k": "no2",
+     "lo": 0,
+     "hi": 0
+    },
+    {
+     "k": "no3",
+     "lo": 0,
+     "hi": 20
+    }
+   ],
+   "startedDaysAgo": 300,
+   "equipmentList": [
+    {
+     "name": "Filter",
+     "kind": "hob",
+     "every": 30
+    },
+    {
+     "name": "Heater",
+     "kind": "heater",
+     "every": 90
+    }
+   ],
+   "livestock": [
+    {
+     "what": "Fancy Guppies",
+     "count": 8,
+     "price": 24,
+     "cat": "Fish",
+     "daysAgo": 295
+    },
+    {
+     "what": "Bristlenose Pleco",
+     "count": 1,
+     "price": 3,
+     "cat": "Fish",
+     "daysAgo": 295
+    }
+   ],
+   "plants": [
+    {
+     "what": "Hornwort",
+     "count": 3,
+     "price": 18,
+     "daysAgo": 290
+    }
+   ],
+   "tests": [
+    {
+     "daysAgo": 14,
+     "p_temp": 77,
+     "p_ph": 7,
+     "p_nh3": 0,
+     "p_no2": 0,
+     "p_no3": 15
+    },
+    {
+     "daysAgo": 7,
+     "p_temp": 78,
+     "p_ph": 7,
+     "p_nh3": 0,
+     "p_no2": 0,
+     "p_no3": 10
+    }
+   ],
+   "lastWcDaysAgo": 7,
+   "lastFedDaysAgo": 1
+  },
+  {
+   "name": "Shrimp Nano",
+   "group": "Invert",
+   "size": "10 gal",
+   "volume": 10,
+   "volumeUnit": "gal",
+   "wcDays": 10,
+   "feedDays": 2,
+   "food": "Shrimp Pellets",
+   "waterPreset": "planted",
+   "waterParams": [
+    {
+     "k": "temp",
+     "lo": 72,
+     "hi": 80
+    },
+    {
+     "k": "ph",
+     "lo": 6,
+     "hi": 7.2
+    },
+    {
+     "k": "nh3",
+     "lo": 0,
+     "hi": 0
+    },
+    {
+     "k": "no2",
+     "lo": 0,
+     "hi": 0
+    },
+    {
+     "k": "no3",
+     "lo": 0,
+     "hi": 20
+    }
+   ],
+   "startedDaysAgo": 200,
+   "equipmentList": [
+    {
+     "name": "Filter",
+     "kind": "hob",
+     "every": 30
+    },
+    {
+     "name": "Heater",
+     "kind": "heater",
+     "every": 90
+    }
+   ],
+   "livestock": [
+    {
+     "what": "Cherry Shrimp",
+     "count": 25,
+     "price": 75,
+     "cat": "Inverts",
+     "daysAgo": 195
+    },
+    {
+     "what": "Nerite Snail",
+     "count": 2,
+     "price": 6,
+     "cat": "Inverts",
+     "daysAgo": 195
+    }
+   ],
+   "plants": [
+    {
+     "what": "Java Moss",
+     "count": 2,
+     "price": 12,
+     "daysAgo": 190
+    },
+    {
+     "what": "Marimo Ball",
+     "count": 3,
+     "price": 18,
+     "daysAgo": 190
+    }
+   ],
+   "tests": [
+    {
+     "daysAgo": 11,
+     "p_temp": 77,
+     "p_ph": 7,
+     "p_nh3": 0,
+     "p_no2": 0,
+     "p_no3": 15
+    },
+    {
+     "daysAgo": 4,
+     "p_temp": 78,
+     "p_ph": 7,
+     "p_nh3": 0,
+     "p_no2": 0,
+     "p_no3": 10
+    }
+   ],
+   "lastWcDaysAgo": 4,
+   "lastFedDaysAgo": 2
+  },
+  {
+   "name": "Betta Cube",
+   "group": "Fish",
+   "size": "5 gal",
+   "volume": 5,
+   "volumeUnit": "gal",
+   "wcDays": 7,
+   "feedDays": 1,
+   "food": "Betta Pellets",
+   "waterPreset": "tropical",
+   "waterParams": [
+    {
+     "k": "temp",
+     "lo": 75,
+     "hi": 80
+    },
+    {
+     "k": "ph",
+     "lo": 6.5,
+     "hi": 7.5
+    },
+    {
+     "k": "nh3",
+     "lo": 0,
+     "hi": 0
+    },
+    {
+     "k": "no2",
+     "lo": 0,
+     "hi": 0
+    },
+    {
+     "k": "no3",
+     "lo": 0,
+     "hi": 20
+    }
+   ],
+   "startedDaysAgo": 150,
+   "equipmentList": [
+    {
+     "name": "Filter",
+     "kind": "hob",
+     "every": 30
+    },
+    {
+     "name": "Heater",
+     "kind": "heater",
+     "every": 90
+    }
+   ],
+   "livestock": [
+    {
+     "what": "Betta",
+     "count": 1,
+     "price": 3,
+     "cat": "Fish",
+     "daysAgo": 145
+    }
+   ],
+   "plants": [
+    {
+     "what": "Anubias",
+     "count": 1,
+     "price": 6,
+     "daysAgo": 140
+    }
+   ],
+   "tests": [
+    {
+     "daysAgo": 19,
+     "p_temp": 77,
+     "p_ph": 7,
+     "p_nh3": 0,
+     "p_no2": 0,
+     "p_no3": 15
+    },
+    {
+     "daysAgo": 12,
+     "p_temp": 78,
+     "p_ph": 7,
+     "p_nh3": 0,
+     "p_no2": 0,
+     "p_no3": 10
+    }
+   ],
+   "lastWcDaysAgo": 12,
+   "lastFedDaysAgo": 3
+  },
+  {
+   "name": "Cichlid Tank",
+   "group": "Fish",
+   "size": "75 gal",
+   "volume": 75,
+   "volumeUnit": "gal",
+   "wcDays": 7,
+   "feedDays": 1,
+   "food": "Cichlid Pellets",
+   "waterPreset": "tropical",
+   "waterParams": [
+    {
+     "k": "temp",
+     "lo": 75,
+     "hi": 80
+    },
+    {
+     "k": "ph",
+     "lo": 6.5,
+     "hi": 7.5
+    },
+    {
+     "k": "nh3",
+     "lo": 0,
+     "hi": 0
+    },
+    {
+     "k": "no2",
+     "lo": 0,
+     "hi": 0
+    },
+    {
+     "k": "no3",
+     "lo": 0,
+     "hi": 20
+    }
+   ],
+   "startedDaysAgo": 600,
+   "equipmentList": [
+    {
+     "name": "Filter",
+     "kind": "hob",
+     "every": 30
+    },
+    {
+     "name": "Heater",
+     "kind": "heater",
+     "every": 90
+    }
+   ],
+   "livestock": [
+    {
+     "what": "Convict Cichlids",
+     "count": 2,
+     "price": 6,
+     "cat": "Fish",
+     "daysAgo": 595
+    },
+    {
+     "what": "Firemouth Cichlid",
+     "count": 1,
+     "price": 3,
+     "cat": "Fish",
+     "daysAgo": 595
+    }
+   ],
+   "plants": [],
+   "tests": [
+    {
+     "daysAgo": 12,
+     "p_temp": 77,
+     "p_ph": 7,
+     "p_nh3": 0,
+     "p_no2": 0,
+     "p_no3": 15
+    },
+    {
+     "daysAgo": 5,
+     "p_temp": 78,
+     "p_ph": 7,
+     "p_nh3": 0,
+     "p_no2": 0,
+     "p_no3": 10
+    }
+   ],
+   "lastWcDaysAgo": 5,
+   "lastFedDaysAgo": 0
+  },
+  {
+   "name": "Quarantine",
+   "group": "Fish",
+   "size": "10 gal",
+   "volume": 10,
+   "volumeUnit": "gal",
+   "wcDays": 3,
+   "feedDays": 1,
+   "food": "Flakes",
+   "waterPreset": "tropical",
+   "waterParams": [
+    {
+     "k": "temp",
+     "lo": 75,
+     "hi": 80
+    },
+    {
+     "k": "ph",
+     "lo": 6.5,
+     "hi": 7.5
+    },
+    {
+     "k": "nh3",
+     "lo": 0,
+     "hi": 0
+    },
+    {
+     "k": "no2",
+     "lo": 0,
+     "hi": 0
+    },
+    {
+     "k": "no3",
+     "lo": 0,
+     "hi": 20
+    }
+   ],
+   "startedDaysAgo": 20,
+   "equipmentList": [
+    {
+     "name": "Filter",
+     "kind": "hob",
+     "every": 30
+    },
+    {
+     "name": "Heater",
+     "kind": "heater",
+     "every": 90
+    }
+   ],
+   "livestock": [
+    {
+     "what": "Otocinclus",
+     "count": 4,
+     "price": 12,
+     "cat": "Fish",
+     "daysAgo": 15
+    }
+   ],
+   "plants": [],
+   "tests": [
+    {
+     "daysAgo": 9,
+     "p_temp": 77,
+     "p_ph": 7,
+     "p_nh3": 0,
+     "p_no2": 0,
+     "p_no3": 15
+    },
+    {
+     "daysAgo": 2,
+     "p_temp": 78,
+     "p_ph": 7,
+     "p_nh3": 0,
+     "p_no2": 0,
+     "p_no3": 10
+    }
+   ],
+   "lastWcDaysAgo": 2,
+   "lastFedDaysAgo": 1
+  }
+ ],
+ "log": [
+  {
+   "daysAgo": 3,
+   "tank": "Cichlid Tank",
+   "type": "expense",
+   "what": "Cichlid Pellets",
+   "price": 18,
+   "cat": "Food"
+  }
+ ]
+}

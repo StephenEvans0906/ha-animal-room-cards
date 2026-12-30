@@ -85,7 +85,7 @@
       <datalist id="bk_spl">${species.map((x) => `<option value="${esc(x)}">`).join("")}</datalist>
       <label>Morph Or Line (Optional)<input id="bk_line" maxlength="40" placeholder="Line B, F2, High White" value="${esc(f.line || "")}"></label>
       <div class="row2"><label>How Many Bins<input id="bk_n" inputmode="numeric" placeholder="2 To ${MAX_BINS}" value="${esc(f.n || "")}"></label><label>Rough Count Each (Optional)<input id="bk_c" placeholder="20 Or 20-30" value="${esc(f.c || "")}"></label></div>
-      <div class="muted" id="bk_prev" style="margin:4px 0 10px">${esc(prev)}</div>${(() => { const P = pro(); if (!P || P.active || !Number.isFinite(P.limit)) return ""; const left = Math.max(0, P.limit - P.activeCount()); return `<div class="muted" id="bk_free" style="margin:-4px 0 10px">${left ? `The free version has room for ${left} more ${left === 1 ? "colony" : "colonies"}.` : `The free version keeps ${P.limit} active colonies: archive one, or see Pro in More.`}</div>`; })()}
+      <div class="muted" id="bk_prev" style="margin:4px 0 10px">${esc(prev)}</div>${(() => { const P = pro(); if (!P || P.active || !Number.isFinite(P.limit)) return ""; const left = Math.max(0, P.limit - P.activeCount()); return `<div class="muted" id="bk_free" style="margin:-4px 0 10px">${left ? `The free version has room for ${left} more ${left === 1 ? "colony" : "colonies"}.` : `The free version keeps ${P.limit} active colonies: archive one, or get Pro for unlimited.`}</div>`; })()}
       <button class="primary wide" id="bk_go" ${card._state.isoBusy ? "disabled" : ""}>${card._state.isoBusy ? "⏳ Adding…" : "Add Bins"}</button>`);
   }
   async function bulkSave(card) {
@@ -108,7 +108,7 @@
       if (q.n == null || !Number.isInteger(q.n) || q.n > 100000) { card._refuse("Rough Count Must Be A Whole Number From 0 To 100,000 (Like 20, 20-30 Or 1.5k)"); return; }
     }
     const P = pro();
-    if (P && !P.canAdd(n)) { const left = Math.max(0, P.limit - P.activeCount()); card._refuse(left ? `The Free Version Keeps ${P.limit} Active Colonies: Room For ${left} More` : `The Free Version Keeps ${P.limit} Active Colonies: Archive One, Or See Pro In More`); return; }
+    if (P && !P.canAdd(n)) { const left = Math.max(0, P.limit - P.activeCount()); (P.refuse || card._refuse.bind(card))(left ? `The Free Version Keeps ${P.limit} Active Colonies: Room For ${left} More` : `The Free Version Keeps ${P.limit} Active Colonies: Archive One, Or Get Pro For Unlimited`); return; }
     const base = sp + (line ? ` (${line})` : ""), names = nextNames(card, base, n), made = [];
     // the species guide's care for every new bin, when it's sure of the species (as Add Species does)
     const G = W.ARC && W.ARC.ISOGUIDE, gd = kind !== "springtail" && G && G.bulkData ? G.bulkData(sp, line) : {};
@@ -164,7 +164,7 @@
     const c = countOf(b);
     if (c.n != null && each * n > c.n) { card._refuse(`Only ${fmtN(c.n)} In ${from}: ${n} × ${fmtN(each)} Is ${fmtN(each * n)}`); return; }
     const P = pro();
-    if (P && !P.canAdd(n)) { const left = Math.max(0, P.limit - P.activeCount()); card._refuse(left ? `The Free Version Keeps ${P.limit} Active Colonies: Room For ${left} More` : `The Free Version Keeps ${P.limit} Active Colonies: Archive One, Or See Pro In More`); return; }
+    if (P && !P.canAdd(n)) { const left = Math.max(0, P.limit - P.activeCount()); (P.refuse || card._refuse.bind(card))(left ? `The Free Version Keeps ${P.limit} Active Colonies: Room For ${left} More` : `The Free Version Keeps ${P.limit} Active Colonies: Archive One, Or Get Pro For Unlimited`); return; }
     const names = nextNames(card, baseOf(from), n), ids = [], made = [];
     s.isoBusy = true; card._render();
     let err = "";

@@ -105,7 +105,7 @@ const showDate = (v) => { const i = careIso(v); return i ? prettyIn(i) : badDate
 const MONEY_FOLD = (x) => String(x || "").trim().replace(/\s+/g, " ").toLowerCase();
 // care schedules per bin (Edit Bin, stored in every {mist, protein, calcium, topup}; blank = the default, 0 = none):
 // [key, the bin's date field, what is due, the event that does it, default days]
-const SCHED = [["mist", "last_care", "Misting", "Misted & Fed", 7], ["protein", "protein", "Protein", "Protein", 14], ["calcium", "calcium", "Calcium", "Calcium", 30], ["topup", "topup", "Top-Up", "Litter / Substrate Top-Up", 0]];
+const SCHED = [["mist", "last_care", "Misting", "Misted & Fed", 7], ["protein", "protein", "Protein", "Protein", 14], ["calcium", "calcium", "Calcium", "Calcium", 30], ["topup", "topup", "Top-Up", "Litter / Substrate Top-Up", 30]];
 // (one reader: IsopodLogic.schedEvery, which the Pet Sitter Sheet uses too; "14 days" / "every 14 days" read as 14)
 const schedEvery = (d, k) => schedEvery0(d, k);
 // one schedule of a bin → null (not scheduled) or {every, last, next, late (days overdue, 0 = due today), due}
@@ -117,7 +117,10 @@ const dueOf = (b, k, today = todayStr()) => {
 };
 const dueOf0 = (d, k, F, last, b, every, today) => {
   // a misting with no date on record: the tended check says it (older bins)
-  if (!last && k === "mist") return b.status === "completed" ? { every, last: "", next: addDays(today, every), late: -every, due: false } : { every, last: "", next: today, late: 0, due: true };
+  // (a checked-off bin never misted waits for the Monday reset, so its next misting is next Monday, not "in 7 days" from
+  // whatever today is; one added this week (isopod_add checks it off) is fresh: "Due In 4d · Never Logged", never "Tended"
+  // with "No Misting Date Yet", which is kept for a bin really checked off without a date; Dec 30 2026)
+  if (!last && k === "mist") { const ws = weekStartOf(today), ad = iAddedIso(d.added), fresh = !!ad && ad >= ws; return b.status === "completed" ? { every, last: "", next: addDays(ws, 7), late: -daysBetween(today, addDays(ws, 7)), due: false, st: true, fresh } : { every, last: "", next: today, late: 0, due: true, st: true, fresh }; }
   // the real due date counts from the day it was last done; Maintenance Days then move it onto a care day (never from a
   // moved date, so nothing drifts); "Keep Exact Date" on the bin (maintExact) keeps it as it is
   // (R7: never done and no readable Added, so nothing to count from: due today everywhere, as Corkbark's "never done, no
@@ -314,7 +317,7 @@ class IsopodRoomCard extends RoomCardBase {
   _moneyRenameList(key) { return super._moneyRenameList(key).filter((x) => !(x.e.starter || (x.e.item && x.e.item._d && x.e.item._d.starter))); }
   _moneyEntryHtml(x, eid, entityLabel, sales) {
     const html = super._moneyEntryHtml(x, eid, entityLabel, sales);
-    if (x && x.e && x.e.starter) return html.replace(/<div class="mentrybtns">[\s\S]*?<\/div>/, `<div class="muted small">From ${esc(x.e.entity)}'s Starter Price (Edit Bin)</div>`);
+    if (x && x.e && x.e.starter) return html.replace(/<div class="mentrybtns">[\s\S]*?<\/div>/, `<div class="muted small">From ${esc(x.e.entity)}'s What I Paid (Edit Bin)</div>`);
     return x && x.e && x.e.item && !this._canEditLog(x.e.item) ? html.replace(/<button class="primary alt" id="mentryedit"[^>]*>✏️ Edit<\/button>/, "") : html;
   }
   _summaryFor(d0) {
@@ -1260,7 +1263,7 @@ class IsopodRoomCard extends RoomCardBase {
     const inWk = (wk) => mf.some((dt) => dt >= wk && dt <= addDays(wk, 6));
     // (a bin with a misting date is tended this week only by a misting this week: on the phone its checked-off status can
     // be last week's, as nothing unchecks it on Monday; one never misted keeps its check-off, as isopod_add gives it)
-    const ws = weekStartOf(todayStr()), lc = careIso((b._d || {}).last_care), thisDone = inWk(ws) || (lc ? lc >= ws : b.status === "completed");
+    const ws = weekStartOf(todayStr()), lc = careIso((b._d || {}).last_care), thisDone = inWk(ws) || (lc ? lc >= ws : b.status === "completed" && !(iAddedIso((b._d || {}).added) >= ws));
     const cells = [cell("This Wk", thisDone ? true : null, true)].concat(recent.map((w) => cell(prettyShort(w.week), w.done.includes(name) || inWk(w.week) ? true : w.missed.includes(name) ? false : null)));
     const tended = recent.filter((w) => w.done.includes(name) || inWk(w.week)).length, counted = recent.filter((w) => w.done.includes(name) || w.missed.includes(name) || inWk(w.week)).length;
     return `${this._sect("Weekly Tending")}<div class="wk">${cells.join("")}</div>
@@ -1407,9 +1410,22 @@ class IsopodRoomCard extends RoomCardBase {
     await this._hass.callService("todo", "update_item", { entity_id: I_LOG, item: it.uid, description: JSON.stringify(this._stamp(I_LOG, d)) });
     return d;
   }
+  // the Sale form's How Many and Total, from the line's Available List starter: the bin's `sell` {size, price}, else another
+  // active bin of its line's (same name before "#n", same Line). null when none was set: nothing is guessed from a buyer's price
+  _salePrefill(forVal) {
+    const bins = this._model().bins, b = bins.find((x) => x.summary === forVal); if (!b) return null;
+    const base = (n) => String(n || "").replace(/\s*#\d+$/, "").trim().toLowerCase(), ln = (x) => String((x._d || {}).line || "").trim().toLowerCase();
+    const sellOf = (x) => (x && x._d && x._d.sell && typeof x._d.sell === "object" ? x._d.sell : null);
+    const sl = sellOf(b) || sellOf(bins.find((x) => x !== b && !x._d.archived && base(x.summary) === base(b.summary) && ln(x) === ln(b) && sellOf(x)));
+    if (!sl) return null;
+    const size = qtyOf(sl.size), price = priceOf(sl.price);
+    if (!(size > 0) && !(price > 0)) return null;
+    return { qty: size > 0 ? size : "", price: price > 0 ? price : "", say: `From The Available List: ${[size > 0 ? `${size.toLocaleString("en-US")} ct` : "", price > 0 ? fmtMoney(price) : ""].filter(Boolean).join(" · ")}` };
+  }
   _saleCfg(live) {
-    if (this._state.modal !== "sale") this._state.saleShip = null;
+    if (this._state.modal !== "sale") { this._state.saleShip = null; this._state.salePre = null; }
     return {
+      prefill: (forVal) => this._salePrefill(forVal),
       extraHtml: this._shipHtml(),
       hasTrade: true,
       cats: I_SALE_CATS,
@@ -1453,7 +1469,7 @@ class IsopodRoomCard extends RoomCardBase {
       <label>Name<input id="ed_name" maxlength="200" value="${esc(b.summary)}"></label>
       <label>Count<input id="ed_count" value="${esc(countBox(d))}" placeholder="40, 20-30 Or 1.5k"></label>
       <label>Added<input id="ed_added" value="${esc(d.added ?? "")}" placeholder="YYYY-MM-DD"></label>
-      <div class="row2"><label>Starter Size<input id="ed_starterSize" inputmode="numeric" value="${esc(d.starterSize ?? "")}" placeholder="Optional"></label><label>Starter Price $<input id="ed_starterPrice" inputmode="decimal" value="${esc(d.starterPrice ?? "")}" placeholder="Optional"></label></div>
+      <div class="row2"><label>Starter Size<input id="ed_starterSize" inputmode="numeric" value="${esc(d.starterSize ?? "")}" placeholder="Optional"></label><label>What I Paid $<input id="ed_starterPrice" inputmode="decimal" value="${esc(d.starterPrice ?? "")}" placeholder="Optional"></label></div>
       <label>Notes<textarea id="ed_notes" rows="4">${esc(d.notes ?? "")}</textarea></label>
       <div class="row2"><label class="chk"><input type="checkbox" id="ed_q" ${quarOf(d) ? "checked" : ""}>In Quarantine</label><label>Quarantine Days<input id="ed_qdays" inputmode="numeric" value="${esc(d.quarantine && d.quarantine.days ? d.quarantine.days : "")}" placeholder="28"></label></div>${quarBad(d) ? `<div class="muted small">Quarantine was saved since ${esc(quarBad(d).slice(0, 24))}, which isn't a real date, so it is off. Tick In Quarantine to start it today.</div>` : ""}
       <label class="chk" style="min-height:48px"><input type="checkbox" id="ed_mixed" ${(this._state.edMixed != null ? this._state.edMixed : isMixed(d)) ? "checked" : ""}>Mixed Bin (Cleanup Crew)</label><div class="muted small">${esc(MIXED_HINT)}</div>
@@ -1529,8 +1545,8 @@ class IsopodRoomCard extends RoomCardBase {
     const ch = this._diff(Object.fromEntries(keys.map((k) => [k, shown(base, k)])), fields);
     if (!Object.keys(ch).length && !renamed && !evCh && !qCh && !mxCh && !mixCh && !gt.changed) { this._toast("No Changes"); s.editing = null; s.edBase = null; this._render(); return; }
     const moved = Object.keys(ch).filter((k) => String(shown(cur, k)) !== String(shown(base, k)));
-    if (moved.length) { this._toast(`⚠️ This Bin Changed While You Were Editing (${moved.map((k) => ({ count: "Count", added: "Added", notes: "Notes", starterSize: "Starter Size", starterPrice: "Starter Price", line: "Line", lineFrom: "From", gen: "Generation", selFor: "Selected For" }[k])).join(", ")}). Close And Reopen Edit.`); return; }
-    for (const [k, kind, label] of [["starterSize", "count", "Starter Size"], ["starterPrice", "money", "Starter Price"]]) {
+    if (moved.length) { this._toast(`⚠️ This Bin Changed While You Were Editing (${moved.map((k) => ({ count: "Count", added: "Added", notes: "Notes", starterSize: "Starter Size", starterPrice: "What I Paid", line: "Line", lineFrom: "From", gen: "Generation", selFor: "Selected For" }[k])).join(", ")}). Close And Reopen Edit.`); return; }
+    for (const [k, kind, label] of [["starterSize", "count", "Starter Size"], ["starterPrice", "money", "What I Paid"]]) {
       if (!(k in ch) || ch[k] === "") continue;
       const x = readNum(ch[k], kind, label); if (x.err) { this._toast(x.err); return; }
       ch[k] = x.v;
@@ -1977,7 +1993,7 @@ class IsopodRoomCard extends RoomCardBase {
     if (!mixed && twoNames(species)) { this._refuse(NAME_ONE_LINE); return; }
     if (this._items(I_BINS).some((b) => String(b.summary || "").toLowerCase() === species.toLowerCase())) { this._toast(`⚠️ ${species} Is Already A Bin`); return; }
     const sz = readNum(sizeRaw, "count", "Starter Size"); if (sz.err) { this._toast(sz.err); return; }
-    const pr = readNum(priceRaw, "money", "Starter Price"); if (pr.err) { this._toast(pr.err); return; }
+    const pr = readNum(priceRaw, "money", "What I Paid"); if (pr.err) { this._toast(pr.err); return; }
     if (countParse(count).n > 100000 || /^(~|≈|about\s*|approx\.?\s*)?\s*-\s*\d/i.test(count)) { this._refuse("Rough Count Must Be 0 To 100,000"); return; }
     if (count && badComma(count)) { this._refuse("Rough Count: Use A Period For Decimals (3.5)"); return; }
     if (count && countParse(count).n == null) { this._refuse("Rough Count Must Be A Number, A Range Like 20-30, Or 1.5k"); return; }
@@ -1998,7 +2014,7 @@ class IsopodRoomCard extends RoomCardBase {
     let buyNote = "";
     if (res.ok && pr.v > 0) {
       const lr = await this._script("isopod_log", { species, event: "Bought", what: "Starter Culture", price: pr.v, cat: "Isopods", no_count: true, ...(sz.v ? { quantity: sz.v } : {}) });
-      buyNote = lr.ok ? ` · ${fmtMoney(pr.v)} In Money` : ` · ⚠️ Starter Price Not In Money: ${lr.error}`;
+      buyNote = lr.ok ? ` · ${fmtMoney(pr.v)} Counted As Spent` : ` · ⚠️ What I Paid Isn't In Money: ${lr.error}`;
     }
     if (res.ok) this._toastAct(`✅ ${res.summary}${buyNote}${data.guide ? ` Care card and targets from the guide (${(this._ig() && this._ig().byId(data.guide) || {}).n || "linked"}).` : ""}`, () => this._undoAdd(species)); else this._toast(`⚠️ Not Added: ${res.error}`);
     this._render();
@@ -2170,7 +2186,7 @@ class IsopodRoomCard extends RoomCardBase {
         <label class="chk" style="min-height:48px"><input type="checkbox" id="newmixed" ${s.newMixed ? "checked" : ""}>Mixed Bin (Cleanup Crew)</label><div class="muted small">${esc(MIXED_HINT)}</div>
         ${this._ig() ? this._ig().addHtml(this) : ""}
         <label>Rough Count (Optional)<input id="newcount" placeholder="20, 20-30 Or 1.5k"></label>
-        <div class="row2"><label>Starter Size<input id="newsize" inputmode="numeric" placeholder="Optional"></label><label>Starter Price $<input id="newprice" inputmode="decimal" placeholder="Optional"></label></div>
+        <div class="row2"><label>Starter Size<input id="newsize" inputmode="numeric" placeholder="Optional"></label><label>What I Paid $<input id="newprice" inputmode="decimal" placeholder="Optional"></label></div>
         <button class="primary wide" id="addgo" ${s.adding ? "disabled" : ""}>${s.adding ? "⏳ Adding…" : "Add"}</button></div></div>`;
     } else if (s.modal === "guide" && this._ig()) {
       modal = this._ig().modalHtml(this);
@@ -2223,7 +2239,7 @@ class IsopodRoomCard extends RoomCardBase {
       const statusHtml = [
         ...this._lineRow(b),
         ["Count", countText(d) || "—"],
-        ["Misted + Fed", (() => { const x = dueOf(b, "mist"), tended = !(this._mistDue ? this._mistDue(b) : b.status !== "completed"); return x ? { html: dueFirst(x, SCHED_VERB.mist, tended ? "✅ " : "", withSitter, tended && !x.last) } : { html: noSched(SCHED_VERB.mist, d.last_care, tended && careIso(d.last_care) ? "✅ " : "") }; })(), landsOf(d, "mist")],
+        ["Misted + Fed", (() => { const x = dueOf(b, "mist"), tended = !(this._mistDue ? this._mistDue(b) : b.status !== "completed"); return x ? { html: dueFirst(x, SCHED_VERB.mist, tended && x.last ? "✅ " : "", withSitter, tended && !x.last && !!x.st && !x.fresh) } : { html: noSched(SCHED_VERB.mist, d.last_care, tended && careIso(d.last_care) ? "✅ " : "") }; })(), landsOf(d, "mist")],
         ...(spring ? ["topup"] : ["protein", "calcium", "topup"]).map((k) => { const x = dueOf(b, k), F = SCHED.find((y) => y[0] === k)[1]; return [{ protein: "Protein", calcium: "Calcium", topup: "Litter / Substrate" }[k], { html: x ? dueFirst(x, SCHED_VERB[k], "", withSitter) : noSched(SCHED_VERB[k], d[F]) }, landsOf(d, k)]; }),
         ...(spring ? [] : [["Mancae Seen", showDate(d.mancae) || "—"]]),
         ["Problem", d.problem || "None Logged"],
@@ -2261,7 +2277,7 @@ class IsopodRoomCard extends RoomCardBase {
         ["Added", showDate(d.added)],
         ["Researched", d.researched],
         ["Starter Size", d.starterSize],
-        ["Starter Price", d.starterPrice != null && d.starterPrice !== "" ? (priceOf(d.starterPrice) != null ? fmtMoney(priceOf(d.starterPrice)) : String(d.starterPrice)) : ""],
+        ["What I Paid", d.starterPrice != null && d.starterPrice !== "" ? (priceOf(d.starterPrice) != null ? fmtMoney(priceOf(d.starterPrice)) : String(d.starterPrice)) : ""],
       ].filter(([, v]) => v).map(([k, v]) => `<div class="kv"><span>${k}</span><span>${esc(v)}</span></div>`).join("");
       const detailsHtml = `${detailRows}${d.notes ? `<div class="notes">${esc(d.notes)}</div>` : (!detailRows ? `<div class="muted small">No Notes Yet</div>` : "")}`;
       modal = this._itemModalHtml({

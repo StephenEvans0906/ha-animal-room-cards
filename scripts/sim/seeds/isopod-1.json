@@ -1,0 +1,13 @@
+{
+ "app": "isopod",
+ "_about": "Leaflitter: one bin of Dairy Cows, fed 2 days ago.",
+ "colonies": [
+  {
+   "species": "Dairy Cow",
+   "guideId": "laevis-dairy-cow",
+   "count": "15",
+   "addedDaysAgo": 20,
+   "lastFedDaysAgo": 2
+  }
+ ]
+}

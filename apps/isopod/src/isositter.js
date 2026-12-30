@@ -26,7 +26,7 @@
 
   // ---------- the schedules: the same rule as the card's dueOf (cards/isopod-room-card.js; test1455 checks they agree) ----------
   // (R6: one reader, IsopodLogic.schedEvery, the card's own: "every 3 days", "10 days", "21 days" read as the card reads them)
-  const SCHED = { mist: ["last_care", 7], protein: ["protein", 14], calcium: ["calcium", 30], topup: ["topup", 0] };
+  const SCHED = { mist: ["last_care", 7], protein: ["protein", 14], calcium: ["calcium", 30], topup: ["topup", 30] };
   const every = (d, k) => (W.IsopodLogic && W.IsopodLogic.schedEvery ? W.IsopodLogic.schedEvery(d, k) : SCHED[k] ? SCHED[k][1] : 0);
   // one schedule of a bin ({_d or description, status}) → null (none) or {every, last, next}
   const sched = (b, k, t = today()) => {

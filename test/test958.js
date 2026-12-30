@@ -62,13 +62,14 @@ const IMG = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAP8=";
   // 6. Undo on Archived keeps the limit
   const c = await boot({ previewFree: true });
   const addVia = async (n) => { await c.click("#addbtn", 60); c.type("#newname", n); await c.click("#addgo", 250); };
-  for (const n of ["A One", "B Two", "C Three"]) await addVia(n);
+  for (const n of ["A One", "B Two", "C Three", "B Four", "B Five"]) await addVia(n);
   await c.click(c.$('[data-open="A One"]'), 60); await c.click("#archbtn", 40); if (/Tap Again/.test((c.$("#archbtn") || {}).textContent || "")) await c.click("#archbtn", 250);
   const undo = c.w.document.getElementById("toastact").onclick;
   Object.assign(c.card._state, { open: null, modal: null }); c.card._render(); await tick(30);
   await addVia("D Four");
   undo(); await tick(300);
-  check(c.bins().filter((x) => !x.d.archived).length === 3 && /Free Version Keeps/.test(c.toast()), "Undo Archive refused at the free limit");
+  check(c.bins().filter((x) => !x.d.archived).length === 5 && /Free Version Keeps/.test(c.toast()), "Undo Archive refused at the free limit");
+  c.w.document.getElementById("sheetx").click(); await tick(30);
 
   // 10. Back closes an entry being edited, saying the typing is dropped
   await c.tab("log");

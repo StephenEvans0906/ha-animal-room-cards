@@ -90,12 +90,13 @@ const { boot, tick, check, done } = require("./iso-boot");
   // free version: Add Several Bins can't pass the limit
   const f = await boot({ previewFree: true });
   await f.click('[data-isotool="tools"]'); await f.click('#isotoolov [data-isotool="bulk"]');
-  f.type("#bk_sp", "Rubber Ducky"); f.type("#bk_n", "4"); await f.click("#bk_go", 200);
-  check(f.bins().length === 0 && /Room For 3 More/.test(f.toast()), `free: 4 bins refused (${f.toast()})`);
-  f.type("#bk_n", "3"); await f.click("#bk_go", 300);
-  check(f.bins().length === 3, "free: 3 bins allowed");
+  f.type("#bk_sp", "Rubber Ducky"); f.type("#bk_n", "6"); await f.click("#bk_go", 200);
+  check(f.bins().length === 0 && /Room For 5 More/.test(f.toast()) && /Room For 5 More/.test(f.w.document.getElementById("sheetbody").textContent), `free: 6 bins refused, the Pro sheet says why (${f.toast()})`);
+  f.w.document.getElementById("sheetx").click(); await tick(30);
+  f.type("#bk_n", "5"); await f.click("#bk_go", 300);
+  check(f.bins().length === 5, "free: 5 bins allowed");
   await f.click('[data-isotool="tools"]'); await f.click('#isotoolov [data-isotool="split"]');
   f.type("#sp_each", "1"); await f.click("#sp_go", 200);
-  check(f.bins().length === 3 && /Free Version Keeps 3/.test(f.toast()), "free: a split into a new bin at the limit is refused");
+  check(f.bins().length === 5 && /Free Version Keeps 5/.test(f.toast()), "free: a split into a new bin at the limit is refused");
   done("test1040");
 })().catch((e) => { console.error(e); process.exit(1); });

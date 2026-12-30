@@ -88,8 +88,8 @@ BUYING AND SELLING
 • Supplies with low-stock flags
 
 FREE, WITH AN OPTIONAL LEAFLITTER PRO
-• Leaflitter Free has every feature for up to 3 active colonies
-• Leaflitter Pro removes the limit: Monthly ($2.99), Yearly ($19.99, 7-day free trial for new subscribers) or Lifetime ($44.99, one payment)
+• Leaflitter Free has every feature for up to 5 active colonies, except claims and holds on sales
+• Leaflitter Pro removes the limit and adds claims, holds and paid on sales: Monthly ($2.99), Yearly ($19.99, 7-day free trial for new subscribers) or Lifetime ($44.99, one payment)
 • Payment is charged to your Apple Account. Subscriptions renew automatically unless canceled at least 24 hours before the end of the current period; manage or cancel in Settings › your name › Subscriptions. If Pro ends, nothing is deleted
 
 YOUR DATA STAYS YOURS
@@ -158,7 +158,7 @@ it, and only if it is a free 7-day offer (`src/isobilling.js`).
 
 ```
 No account or sign-in. To try the app quickly, tap Try With Sample Colonies on the first screen: sample colonies with a few months of log (they don't count toward the free limit and can be removed in one tap).
-Leaflitter Pro (Monthly, Yearly with a 7-day free trial, or Lifetime) is offered in More > Leaflitter Pro, and appears when adding a 4th active colony. Free covers every feature for up to 3 active colonies; Pro removes the limit and adds nothing else.
+Leaflitter Pro (Monthly, Yearly with a 7-day free trial, or Lifetime) is offered in More > Leaflitter Pro, and appears when adding a 6th active colony. Free covers every feature for up to 5 active colonies, except Claims, Holds and Paid on sales; Pro removes the limit and adds those (Money › Sales Log › Claims And Holds, or a line on the Available List), nothing else.
 Restore Purchase is on the same Leaflitter Pro screen.
 Widget: touch and hold the Home Screen > Edit > Add Widget > Leaflitter (Due Today).
 All data stays on the device; the app makes no network requests of its own besides the App Store and a public version check.

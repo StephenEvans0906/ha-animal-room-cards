@@ -259,7 +259,7 @@ async function run() {
     r.getElementById("addgo").click();
     await tick(15);
     assert.strictEqual(calls.length, 0, "Invalid starterPrice blocks isopod_add");
-    assert.ok(toasts[0].includes("Starter Price"), "Toasts validation error for starterPrice");
+    assert.ok(toasts[0].includes("What I Paid"), "Toasts validation error for starterPrice (labelled What I Paid)");
 
     // Valid add with starterSize and starterPrice
     r.getElementById("newcount").value = "15";
@@ -280,7 +280,7 @@ async function run() {
       starterPrice: 45.5,
     });
     assert.ok(toasts[0].startsWith("⏳"), "Shows ⏳ toast first");
-    assert.strictEqual(toasts[1], "✅ isopod_add done · $45.50 In Money", "Toasts res.summary on success");
+    assert.strictEqual(toasts[1], "✅ isopod_add done · $45.50 Counted As Spent", "Toasts res.summary on success (What I Paid counts as Spent in Money)");
 
     // _add error toast
     failNext = true;

@@ -1,0 +1,92 @@
+{
+ "app": "siphon",
+ "_about": "Siphon: one 5 gallon betta tank, water changed 6 days ago (every 7), fed yesterday.",
+ "tanks": [
+  {
+   "name": "Betta Tank",
+   "group": "Fish",
+   "size": "5 gal",
+   "volume": 5,
+   "volumeUnit": "gal",
+   "wcDays": 7,
+   "feedDays": 1,
+   "food": "Betta Pellets",
+   "waterPreset": "tropical",
+   "waterParams": [
+    {
+     "k": "temp",
+     "lo": 75,
+     "hi": 80
+    },
+    {
+     "k": "ph",
+     "lo": 6.5,
+     "hi": 7.5
+    },
+    {
+     "k": "nh3",
+     "lo": 0,
+     "hi": 0
+    },
+    {
+     "k": "no2",
+     "lo": 0,
+     "hi": 0
+    },
+    {
+     "k": "no3",
+     "lo": 0,
+     "hi": 20
+    }
+   ],
+   "startedDaysAgo": 90,
+   "equipmentList": [
+    {
+     "name": "Sponge Filter",
+     "kind": "sponge",
+     "every": 30
+    },
+    {
+     "name": "Heater",
+     "kind": "heater",
+     "every": 90
+    }
+   ],
+   "livestock": [
+    {
+     "what": "Betta",
+     "count": 1,
+     "price": 15,
+     "cat": "Fish",
+     "daysAgo": 85
+    }
+   ],
+   "plants": [
+    {
+     "what": "Java Fern",
+     "count": 1,
+     "price": 8,
+     "daysAgo": 85
+    },
+    {
+     "what": "Anubias",
+     "count": 2,
+     "price": 12,
+     "daysAgo": 60
+    }
+   ],
+   "tests": [
+    {
+     "daysAgo": 6,
+     "p_temp": 78,
+     "p_ph": 7,
+     "p_nh3": 0,
+     "p_no2": 0,
+     "p_no3": 10
+    }
+   ],
+   "lastWcDaysAgo": 6,
+   "lastFedDaysAgo": 1
+  }
+ ]
+}

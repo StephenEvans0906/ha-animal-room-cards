@@ -45,7 +45,7 @@ for (const e of G.list) {
     if (!c || c.t !== "First Count Update In A Month" || c.day !== 30 || c.log !== "count" || ks[ks.length - 1] !== "count") bad.push(`${e.id}: count step`);
     const pr = s.find((x) => x.k === "protein");
     const needs = e.pro === "High" || e.pro === "Medium";
-    if (needs && (!pr || !/^Protein Once A Week/.test(pr.t) || pr.log !== "Protein" || pr.day !== 7)) bad.push(`${e.id}: protein step missing`);
+    if (needs && (!pr || !/^Protein Every 14 Days/.test(pr.t) || pr.log !== "Protein" || pr.day !== 7)) bad.push(`${e.id}: protein step missing`);
     if (pr && /About/.test(pr.t) !== e.unc.includes("pro")) bad.push(`${e.id}: protein About`);
     const gradOk = e.moist === "humid" ? /Mostly Damp$/.test(m.t) : e.moist === "dry" ? /Mostly Dry$/.test(m.t) : /Half Damp$/.test(m.t);
     if (!gradOk || !/^Moisture Gradient: /.test(m.t)) bad.push(`${e.id}: gradient "${m.t}"`);
@@ -57,7 +57,7 @@ for (const e of G.list) {
 check(!bad.length, `every guide entry: 5-8 steps from its own values, About where uncertain${bad.length ? `: ${bad.slice(0, 8).join("; ")}` : ""}`);
 
 const sc = A.steps(G.byId("porcellio-scaber"));
-check(sc.map((x) => x.t).join(" | ") === "Moisture Gradient: Half Damp | Keep At About 60–85 °F | Add Leaf Litter + Wood | Ventilation: About High | Protein Once A Week (About) | Leave Undisturbed 2 Weeks | First Count Update In A Month", `Porcellio scaber: ${sc.map((x) => x.t).join(" | ")}`);
+check(sc.map((x) => x.t).join(" | ") === "Moisture Gradient: Half Damp | Keep At About 60–85 °F | Add Leaf Litter + Wood | Ventilation: About High | Protein Every 14 Days (About) | Leave Undisturbed 2 Weeks | First Count Update In A Month", `Porcellio scaber: ${sc.map((x) => x.t).join(" | ")}`);
 check(sc[0].n === "Half damp, half dry." && /^Coco fiber or topsoil/.test(sc[2].n), "notes come from the guide's gradient and substrate");
 const silver = A.steps(G.byId("springtail-silver"), "springtail");
 check(silver.some((x) => x.t === "Keep At About 65–80 °F") && silver.some((x) => x.t === "Moisture: About Damp, Not Wet") && silver.some((x) => x.t === "Ventilation: About Medium"), `an uncertain culture says About (${silver.map((x) => x.t).join(" | ")})`);
@@ -70,9 +70,9 @@ check(lv.find((x) => x.k === "protein").n === "It needs plenty of protein." && l
 
 // no guide entry: generic steps, no numbers
 const gi = A.steps(null), gs = A.steps(null, "springtail");
-check(gi.map((x) => x.t).join(" | ") === "Set A Moisture Gradient | Add Leaf Litter + Wood | Protein Once A Week | Leave Undisturbed 2 Weeks | First Count Update In A Month", `generic isopod steps (${gi.length})`);
+check(gi.map((x) => x.t).join(" | ") === "Set A Moisture Gradient | Add Leaf Litter + Wood | Protein Every 14 Days | Leave Undisturbed 2 Weeks | First Count Update In A Month", `generic isopod steps (${gi.length})`);
 check(gs.length >= 5 && !gs.some((x) => x.k === "protein" || x.k === "count") && gs.some((x) => x.t === "Keep It At Room Temperature"), "generic culture steps");
-check([...gi, ...gs].every((x) => !/\d/.test(`${x.t} ${x.n || ""}`.replace(/Day \d+|\b2 Weeks\b/g, ""))), "generic steps have no numbers from nowhere");
+check([...gi, ...gs].every((x) => !/\d/.test(`${x.t} ${x.n || ""}`.replace(/Day \d+|\b2 Weeks\b|Every 14 Days/g, ""))), "generic steps have no numbers from nowhere (the protein step's are the colony's own schedule)");
 
 // the module is app-only: the app loads it, the dashboard bundle doesn't
 const html = read("apps/isopod/src/index.html");
