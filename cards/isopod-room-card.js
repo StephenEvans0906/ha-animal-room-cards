@@ -1258,7 +1258,9 @@ class IsopodRoomCard extends RoomCardBase {
     // a week counts as tended when its record says so or a Misted & Fed was logged in it (Mon–Sun)
     const mf = IsoLogic.ents(this._items(I_LOG), name).filter((x) => x.d.event === "Misted & Fed").map((x) => x.d.date);
     const inWk = (wk) => mf.some((dt) => dt >= wk && dt <= addDays(wk, 6));
-    const ws = weekStartOf(todayStr()), thisDone = b.status === "completed" || inWk(ws);
+    // (a bin with a misting date is tended this week only by a misting this week: on the phone its checked-off status can
+    // be last week's, as nothing unchecks it on Monday; one never misted keeps its check-off, as isopod_add gives it)
+    const ws = weekStartOf(todayStr()), lc = careIso((b._d || {}).last_care), thisDone = inWk(ws) || (lc ? lc >= ws : b.status === "completed");
     const cells = [cell("This Wk", thisDone ? true : null, true)].concat(recent.map((w) => cell(prettyShort(w.week), w.done.includes(name) || inWk(w.week) ? true : w.missed.includes(name) ? false : null)));
     const tended = recent.filter((w) => w.done.includes(name) || inWk(w.week)).length, counted = recent.filter((w) => w.done.includes(name) || w.missed.includes(name) || inWk(w.week)).length;
     return `${this._sect("Weekly Tending")}<div class="wk">${cells.join("")}</div>

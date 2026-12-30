@@ -40,6 +40,8 @@ function client({ fetch, token, appId, allowed = ALLOWED }) {
       if (!r.ok) { const e = new Error(`${key}: Apple said ${r.status}: ` + (j.errors || []).map((x) => `${x.code}: ${x.title}. ${x.detail || ""}`).join(" | ")); e.status = r.status; throw e; }
       return j;
     },
+    // a screenshot part to Apple's upload address (no token; only callers whose list allows appScreenshots get one)
+    upload: (op, buf) => require("./shots.js").uploadPart(fetch, op, buf),
   };
 }
 
