@@ -72,7 +72,7 @@ its own. Make them exactly as below; an id can never be reused or renamed.
 | Yearly | Subscription base plan | `isopod_pro_sub` / `yearly` (1 year, auto-renewing) | $19.99, offer `yearly-trial`: 7 days free, new customers |
 | Lifetime | One-time product | `isopod_pro` (non-consumable) | $44.99 |
 
-Free tier: 3 active colonies. No other discounts or products: the app ignores anything else.
+Free tier: 5 active colonies (3 until Dec 30 2026); Pro also adds Claims, Holds and Paid on sales. No other discounts or products: the app ignores anything else.
 
 1. **Payments profile** (once for the developer account; Siphon's may already exist): Settings → Payments profile.
    ⚠️ A personal account that sells shows the developer's legal name and address on the listing (see `store/PLAY_CONSOLE.md` section 0).
@@ -96,7 +96,7 @@ Free tier: 3 active colonies. No other discounts or products: the app ignores an
 8. No offer on `monthly`. Leave Pause off and Family Library off.
 9. **Try a purchase** (license testers on Internal testing only, as for Siphon: `store/PLAY_CONSOLE.md` "Testing a purchase
    without paying"): Yearly shows the trial for a new tester, Monthly, Lifetime; Cancel says nothing was charged;
-   Restore Purchase after a reinstall; then confirm adding a 4th active colony asks for Pro again after a refund with Remove entitlement.
+   Restore Purchase after a reinstall; then confirm adding a 6th active colony asks for Pro again after a refund with Remove entitlement.
 
 ## 4. Closed Test (12 Testers, 14 Days)
 

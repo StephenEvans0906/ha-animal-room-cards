@@ -21,8 +21,9 @@ const addVia = async (a, name) => { await a.click("#addbtn", 60); a.type("#newna
   const a = await boot({ test: false, proOnSale: true, store: st });
   await tick(150);
   check(a.w.IsoPro.billing() && a.w.IsoPro.active === false && st.calls.some((c) => c[0] === "purchases"), "store build on sale: billing asked at start, free until bought");
-  for (const n of ["A One", "B Two", "C Three", "D Four"]) await addVia(a, n);
-  check(a.bins().length === 3 && /Free Version Keeps 3/.test(a.toast()), "free limit before buying");
+  for (const n of ["A One", "B Two", "C Three", "D Four", "E Five", "F Six"]) await addVia(a, n);
+  check(a.bins().length === 5 && /Free Version Keeps 5/.test(a.toast()) && /Free Version Keeps 5/.test(a.w.document.getElementById("sheetbody").textContent), "free limit before buying: the Pro sheet opens");
+  a.w.document.getElementById("sheetx").click(); await tick(30); a.card._state.modal = null; a.card._render(); await tick(30);
   await a.tab("more"); await a.click('[data-app="pro"]', 200);
   const body = () => a.w.document.getElementById("sheetbody");
   check(/\$39\.99 \/ Year · 7-Day Free Trial/.test(body().textContent) && /\$4\.99 \/ Month/.test(body().textContent) && /\$99\.99 Once/.test(body().textContent), "Pro sheet shows the store's prices and the trial");
@@ -33,8 +34,8 @@ const addVia = async (a, name) => { await a.click("#addbtn", 60); a.type("#newna
   check(buy[1] === "isopod_pro_sub" && buy[2] === "yearly" && buy[3] === "yt", "yearly bought with the trial offer, Isopod product ids");
   check(a.w.IsoPro.active === true && /Pro Unlocked: Thank You/.test(a.toast()) && /Leaflitter Pro/.test(a.toast()) && st.calls.some((c) => c[0] === "ack"), "Pro on, acknowledged, thanked by name");
   a.w.document.getElementById("sheetx").click(); await tick(30);
-  await a.tab("colonies"); await addVia(a, "D Four");
-  check(a.bins().length === 4, "Pro: a 4th colony fits");
+  await a.tab("colonies"); await addVia(a, "G Seven");
+  check(a.bins().length === 6, "Pro: a 6th colony fits");
 
   // restore on another phone with the purchase on the account
   const st2 = fakeStore([{ productIdentifier: "isopod_pro", purchaseState: "1", purchaseToken: "x", isAcknowledged: true }]);

@@ -29,7 +29,7 @@ Play needs a signed release bundle (`.aab`), like Siphon's `play` workflow makes
       key can sign every app on the account), a version code higher on every run, the store stamp (`store: "play"` for
       Corkbark's `build.json`; `ISO_RELEASE=1` for Leaflitter), and a **Pro for everyone** switch for the closed test.
       Neither app has that switch yet: today a store build of Corkbark asks Google Play for Pro, and a store build of
-      Leaflitter stops at 3 colonies.
+      Leaflitter stops at 5 colonies.
 - [ ] **Leaflitter `proOnSale`:** `apps/isopod/app.config.json` has `"proOnSale": false`, so a store build can't sell Pro.
       Turn it on before the products are tested (step 6) and before production.
 - [ ] Fix the screenshot bugs reported by the store helper (Corkbark's prey name, the freezer card's missing separator),
@@ -89,7 +89,7 @@ Each app's `play-console.md` section 3, step by step:
 | Base plan `monthly` (1 month) | $3.99 | $2.99 |
 | Base plan `yearly` (1 year) | $29.99 | $19.99 |
 | Offer on `yearly` | `yearly-trial`: 7 days free, new customers | `yearly-trial`: 7 days free, new customers |
-| Free tier | 5 active animals | 3 active colonies |
+| Free tier | 5 active animals | 5 active colonies (3 until Dec 30 2026) |
 
 - [ ] Corkbark: lifetime, subscription, `monthly`, `yearly`, `yearly-trial`, each **Activated**.
 - [ ] Leaflitter: the same.

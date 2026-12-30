@@ -498,7 +498,7 @@ function drawFree(c, f) {
   const y0 = Math.round(bug[1] / H * 100), y1 = Math.round(bug[3] / H * 100);
   return `${photoBg("orange", { w: W, h: H, s, at, filter: "brightness(.92) saturate(1.12)" })}
     ${shade(W, H, [[0.9, 0], [0.82, y0 - 16], [0.12, y0 - 3], [0.08, y1 + 2], [0.6, 100]])}
-    ${head({ x: 62, top: 110 + Math.round(ex * 0.2), hl: `Free For ${CFG.freeColonies} Colonies. <em>No Ads.</em>`, size: 176, sub: `No Account, Everything Included. ${CFG.appName} Pro Adds Unlimited Colonies.` })}
+    ${head({ x: 62, top: 110 + Math.round(ex * 0.2), hl: `Free For ${CFG.freeColonies} Colonies. <em>No Ads.</em>`, size: 176, sub: `No Account Needed. ${CFG.appName} Pro Adds Unlimited Colonies, Claims And Holds.` })}
     ${phone(c.free, pw, { x: px, y: py, ios })}`;
 }
 
@@ -583,7 +583,7 @@ function tFree(c, f) {
   const y0 = Math.round(bug[1] / H * 100), y1 = Math.round(bug[3] / H * 100);
   return `${photoBg("orange", { w: W, h: H, s, at, filter: "brightness(.92) saturate(1.12)" })}
     ${shade(W, H, [[0.9, 0], [0.82, y0 - 16], [0.12, y0 - 3], [0.08, y1 + 2], [0.6, 100]])}
-    ${head({ x: 62, top: 110, hl: `Free For ${CFG.freeColonies} Colonies. <em>No Ads.</em>`, size: 176, sub: `No Account, Everything Included. ${CFG.appName} Pro Adds Unlimited Colonies.` })}
+    ${head({ x: 62, top: 110, hl: `Free For ${CFG.freeColonies} Colonies. <em>No Ads.</em>`, size: 176, sub: `No Account Needed. ${CFG.appName} Pro Adds Unlimited Colonies, Claims And Holds.` })}
     ${tab(c.free, tw, { x: 30, y: ty })}`;
 }
 
@@ -653,7 +653,7 @@ function iFree(c, f) {
   const { H } = f, s = 0.5, at = [860, 1000], bug = bugAt("orange", s, at), iw = Math.min(640, Math.round(bug[0]) - 60);
   const y0 = Math.round(bug[1] / H * 100), y1 = Math.round(bug[3] / H * 100);
   return ilay(f, { bg: `${photoBg("orange", { w: W, h: H, s, at, filter: "brightness(.92) saturate(1.12)" })}${shade(W, H, [[0.9, 0], [0.82, y0 - 16], [0.12, y0 - 3], [0.08, y1 + 2], [0.6, 100]])}`,
-    head: head({ x: 62, top: 80, hl: `Free For ${CFG.freeColonies} Colonies. <em>No Ads.</em>`, size: 132, sub: `No Account, Everything Included. ${CFG.appName} Pro Adds Unlimited Colonies.`, subSize: 34 }),
+    head: head({ x: 62, top: 80, hl: `Free For ${CFG.freeColonies} Colonies. <em>No Ads.</em>`, size: 132, sub: `No Account Needed. ${CFG.appName} Pro Adds Unlimited Colonies, Claims And Holds.`, subSize: 34 }),
     full: c.free, iw, side: "left" });
 }
 
