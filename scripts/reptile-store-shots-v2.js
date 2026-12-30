@@ -68,7 +68,7 @@ function buildWww(store) {
   fs.cpSync(path.join(ROOT, "apps/reptile/www"), www, { recursive: true });
   fs.rmSync(path.join(www, "link.js"), { force: true });
   for (const [from, to] of [["app/www/reptilelogic.js", "reptilelogic.js"], ["app/www/sitter.js", "sitter.js"], ["cards/journal.js", "journal.js"], ["app/www/importer.js", "importer.js"],
-    ["app/www/appupdate.js", "appupdate.js"], ["apps/shared/appkit.js", "appkit.js"], ["app/www/carejobs.js", "carejobs.js"], ["apps/shared/ownspkit.js", "ownspkit.js"]])
+    ["app/www/appupdate.js", "appupdate.js"], ["apps/shared/appkit.js", "appkit.js"], ["app/www/carejobs.js", "carejobs.js"], ["apps/shared/ownspkit.js", "ownspkit.js"], ["apps/shared/autobackup.js", "autobackup.js"]])
     fs.copyFileSync(path.join(ROOT, from), path.join(www, to));
   fs.writeFileSync(path.join(www, "build.json"), JSON.stringify({ number: 1, commit: "", date: NOW.slice(0, 10), store, proForAll: false }) + "\n");
   execFileSync(process.execPath, [path.join(ROOT, "scripts/roomapp-store.js"), www, "--name", CFG.appName, "--id", CFG.appId], { stdio: "pipe" });

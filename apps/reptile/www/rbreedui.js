@@ -48,7 +48,7 @@
     function pairRow(p) {
       const sub = [`Paired Since ${pretty(p.since)}`, p.locks ? `${plural(p.locks, "Lock")}, Last ${pretty(p.lastLock)}` : "No Locks Logged Yet"].join(" · ");
       const m = p.males[p.males.length - 1];
-      return `<div class="trow s-ok"><button type="button" class="tt" data-act="animal" data-id="${esc(p.dam.id)}"><div class="tn">💞 ${esc(p.dam.name)}${p.males.length ? ` × ${esc(males(p))}` : ""}</div><div class="tx">${esc(sub)}</div></button><div class="tdo"><button type="button" class="qb" data-act="brlock" data-id="${esc(p.dam.id)}" data-m="${esc(m ? m.id || m.name : "")}">🔒 Lock</button><button type="button" class="qb" data-act="brpairnew" data-id="${esc(p.dam.id)}" data-type="gravid">Gravid</button></div></div>`;
+      return `<div class="trow s-ok"><button type="button" class="tt" data-act="animal" data-id="${esc(p.dam.id)}"><div class="tn">💞 ${esc(p.dam.name)}${p.males.length ? ` × ${esc(males(p))}` : ""}</div><div class="tx">${esc(sub)}</div></button><div class="tdo">${R.GN ? R.GN.pairBtn(p.dam, m) : ""}<button type="button" class="qb" data-act="brlock" data-id="${esc(p.dam.id)}" data-m="${esc(m ? m.id || m.name : "")}">🔒 Lock</button><button type="button" class="qb" data-act="brpairnew" data-id="${esc(p.dam.id)}" data-type="gravid">Gravid</button></div></div>`;
     }
     function gravidRow(p) {
       const sign = p.sign === "gravid" ? "" : `${B.LABEL[p.sign]} ${M.ago(p.signDate, R.model.today)}`;
@@ -75,6 +75,7 @@
       if (b.gravid.length) h += sect(`Gravid (${b.gravid.length})`) + b.gravid.map(gravidRow).join("");
       if (b.pairings.length) h += sect(`Current Pairings (${b.pairings.length})`) + b.pairings.map(pairRow).join("");
       if (b.seasons.length) h += sect("Seasons") + b.seasons.map(seasonHtml).join("");
+      if (R.GN) h += `<div class="card mlist"><button type="button" class="k-row" data-act="genopen"><span class="mi k-row-av" aria-hidden="true">🧬</span><span class="mt k-row-main"><span class="k-row-t">Genetics Calculator</span><span class="ms k-row-sub">${R.Gate.isPro() ? "" : "⭐ Pro · "}What a pairing's babies can be, with their odds</span></span><span class="chev k-chev" aria-hidden="true">›</span></button></div>`;
       h += `<p class="muted small">Eggs and hatchlings don't count toward the free limit. A hatchling counts once you add it as an animal.</p>`;
       return R.appbar("Breeding", acts, true) + `<main>${h}</main>`;
     }

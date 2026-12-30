@@ -240,10 +240,11 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
     const mine = (n) => !own || own.has(n), live = c.live.filter((b) => mine(b.summary));
     const mist = live.filter((b) => (card._mistDue ? card._mistDue(b) : b.status !== "completed")).length;
     const sched = ["protein", "calcium", "topup"].reduce((a, k) => a + (((c.sched || {})[k] || []).filter(mine).length), 0);
-    const probs = live.filter((b) => String(b._d.problem || "").trim()).length;
+    // (one Due number everywhere, Dec 30 2026: the Today badge, the Colonies Due box and Today's "18 Of 54 Done" count care
+    // jobs only; a problem is counted in its own Problems box, never inside Due too)
     const jobs = dueJobs(card, live).length; // (Add A Job)
-    if (own) return mist + sched + probs + jobs;
-    return mist + sched + probs + jobs + quarDone(card, c).length;
+    if (own) return mist + sched + jobs;
+    return mist + sched + jobs + quarDone(card, c).length;
   }
   function nav(card, c) {
     const t = tab(card), n = c ? dueCount(card, c) : 0;
@@ -329,9 +330,13 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
     // the dot: red for a problem or anything overdue, amber for what's due today, green otherwise
     const due2 = keep.some((f) => f.late || f.prob) ? "late" : due || keep.some((f) => f.soon) ? "warn" : "";
     const st0 = stat || (due ? "Needs Tending" : "Tended");
+    // (the hero's one status line: its word and its colour agree, so a colony with Calcium overdue says "Calcium Overdue" in
+    // red, never "Tended" in red; the most urgent flag leads)
+    const top = keep.find((f) => f.prob) || keep.find((f) => f.late) || keep.find((f) => f.soon);
+    const hst = due2 && /^(Tended|New)$/.test(st0) && top ? top.w.replace(/^⚠️\s*/u, "") : st0;
     // (the Buyer Book's waitlist: "⏳ 2 Waiting", so a seller sees it on the list, not only under the colony's Growth tab)
     let wait = 0; try { wait = ARC.ISOSELL && ARC.ISOSELL.waitOf ? ARC.ISOSELL.waitOf(card, b).length : 0; } catch (e) { wait = 0; }
-    return { emo, stat: st0, n: cn.n, due, key, lv: due2, flags, wait, sub: [st0, ...keep.map((f) => f.w), wait ? `⏳\u00a0${wait}\u00a0Waiting` : ""].filter(Boolean).join(" · ") };
+    return { emo, stat: st0, hst, n: cn.n, due, key, lv: due2, flags, wait, sub: [st0, ...keep.map((f) => f.w), wait ? `⏳\u00a0${wait}\u00a0Waiting` : ""].filter(Boolean).join(" · ") };
   }
   function kRowBin(card, b, ws, we) {
     const x = kBin(card, b, ws, we), ph = x.key ? card._phThumb(x.key, "kph", b.summary) : "";
@@ -386,7 +391,7 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
       const chips = c.live.length >= 4 && FILTERS.some(([k]) => k !== "all" && counts[k]) ? `<div class="iso-chips iso-filter${K() ? " k-chips" : ""}" role="group" aria-label="Show">${FILTERS.filter(([k]) => k === "all" || counts[k]).map(([k, n]) => `<button data-isofilter="${k}" class="${K() ? "k-chip" : ""}${k === f ? " on" : ""}" aria-pressed="${k === f}">${K() ? K().chipN(n, counts[k]) : `${n} ${counts[k]}`}</button>`).join("")}</div>` : "";
       const Bt = B(); let tot = 0, anyCount = false;
       if (Bt) for (const b of c.live) { if ((b._d || {}).kind === "springtail") continue; const x = Bt.countOf(b); if (x.n != null) { tot += x.n; anyCount = true; } }
-      const probs = counts.problem, due = dueCount(card, c) - probs; // (problems have their own box)
+      const probs = counts.problem, due = dueCount(card, c); // (problems have their own box)
       const stats = K() ? K().stats([[c.live.length, c.live.length === 1 ? "Colony" : "Colonies"], [anyCount ? (tot >= 10000 ? `${(tot / 1000).toFixed(tot >= 100000 ? 0 : 1)}k` : tot.toLocaleString("en-US")) : "—", "Isopods", "ok"], [due, "Due", due ? "warn" : ""], [probs, probs === 1 ? "Problem" : "Problems", probs ? "late" : ""]], `data-tab="today" aria-label="Today: ${due} Due${probs ? `, ${probs} ${probs === 1 ? "Problem" : "Problems"}` : ""}"`) : `<div class="iso-stats"><div><b>${c.live.length}</b><span>${c.live.length === 1 ? "Colony" : "Colonies"}</span></div><div><b class="leaf">${anyCount ? (tot >= 10000 ? `${(tot / 1000).toFixed(tot >= 100000 ? 0 : 1)}k` : tot.toLocaleString("en-US")) : "—"}</b><span>Isopods</span></div><div><b class="${due ? "warn" : ""}">${due}</b><span>Due</span></div><div><b class="${probs ? "warn" : ""}">${probs}</b><span>${probs === 1 ? "Problem" : "Problems"}</span></div></div>`;
       body = `${samplesBar()}${stats}${firstHint(c)}${(() => { const x = homeExtra(card, c); return x ? `<div class="iso-sum">${esc(x)}</div>` : ""; })()}${X() ? X().roomRowHtml(card, c) : ""}${chips}${K() ? `<div class="k-listhead"><h2 class="k-sect">Your Colonies</h2>${K().viewSwitch(s.isoView === "list" ? "list" : "cards", "Show Colonies As")}</div>${s.isoView === "list" ? kColonyList(card, shown) : `<div class="k-pcards">${(() => { const [ws, we] = weekBounds(); return shown.map((b) => kCardBin(card, b, ws, we)).join(""); })()}</div>`}` : s.isoView === "list" ? colonyList(card, shown) : `<div class="grid">${colonyTiles(card, shown)}</div>`}`;
     }
@@ -544,6 +549,7 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
         ${row('id="exportopen"', "⬇️", "Export", "CSV of colonies, log and money, or a full backup")}
         ${A ? row('data-app="backup"', "💾", "Save A Backup File", "Everything on this phone, in one file") : ""}
         ${A ? row('data-app="restore"', "📂", "Restore From A Backup", "Replaces what's on this phone") : ""}
+        ${A && info.autoBackup ? row('data-app="autobackup"', "🗓️", "Automatic Backup", info.autoBackup) : ""}
         ${A ? row('data-app="storage"', "📱", "Phone Data", info.counts || "") : ""}
         ${ARC.photoTL ? `<div class="muted small" id="isophsize" style="padding:6px 4px 2px" aria-live="polite"></div>` : ""}
         ${A && info.restoredAt ? row('data-app="undorestore"', "↩️", "Undo Last Restore", `Puts back what was here before the restore on ${new Date(info.restoredAt).toLocaleDateString("en-US", { month: "short", day: "numeric" })}`) : ""}
@@ -837,7 +843,7 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
     const sub0 = m.querySelector(":scope > .msub"), sub = [sub0 ? sub0.textContent.trim() : "", x.n != null ? `~${x.n.toLocaleString("en-US")}` : ""].filter(Boolean).join(" · ");
     if (sub0) sub0.hidden = true;
     const hero = document.createElement("div");
-    hero.innerHTML = Kt.hero({ av: esc(x.emo), title: esc(s.open), sub: esc(sub), status: esc(x.stat), lv: x.lv || (x.stat ? "ok" : ""), tag: "div", attrs: 'aria-hidden="true"' });
+    hero.innerHTML = Kt.hero({ av: esc(x.emo), title: esc(s.open), sub: esc(sub), status: esc(x.hst || x.stat), lv: x.lv || (x.stat ? "ok" : ""), tag: "div", attrs: 'aria-hidden="true"' });
     const hEl = hero.firstElementChild;
     const ph = m.querySelector(".phthumb.phbanner");
     if (h) h.after(hEl); else m.prepend(hEl);

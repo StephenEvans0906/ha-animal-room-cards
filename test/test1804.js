@@ -14,6 +14,7 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 (async () => {
   const h = await boot({ ...F.storage.localStorage }, NOW);
   await h.R.db.movePhotos(); // (the start-up move of older photo files into photos/ has finished: test1900)
+  if (h.w.__autoBackup) await h.w.__autoBackup(); // (and the weekly Automatic Backup made at start: test5760)
   const text = await h.R.db.exportBackup(new Date(NOW));
   const before = h.dump();
   // cut off and corrupted copies: never ok unless whole, always a clear message
@@ -58,7 +59,7 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   check(h3.R.db.lists.log.length === F.expect.log, "after a restart the undone restore stays undone");
   // the copy can't be kept (a full phone): nothing changes
   const h4 = await boot({ ...F.storage.localStorage }, NOW);
-  await h4.R.db.movePhotos();
+  await h4.R.db.movePhotos(); if (h4.w.__autoBackup) await h4.w.__autoBackup();
   const b4 = h4.dump(), realWrite = h4.R.db.backend.write;
   h4.R.db.backend.write = async (n, t) => { if (n === "before-restore.json") throw new Error("disk full"); return realWrite(n, t); };
   h4.R.importText(small); await h4.sleep(30);
