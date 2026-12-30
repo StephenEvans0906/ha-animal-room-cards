@@ -26,8 +26,9 @@ const shape = (d) => JSON.stringify(Object.fromEntries(Object.entries({ ...d, fx
   check(a.w.__ln.early === 0, "registered before anything is scheduled");
   let plan = a.w.IsoApp.remPlan();
   const ducky = a.bins().find((b) => b.name === "Rubber Ducky");
-  const d25 = plan.find((n) => n.extra.day === "2026-12-25"), d31 = plan.find((n) => n.extra.day === "2026-12-31" && n.groupSummary);
-  const c31 = plan.filter((n) => n.extra.day === "2026-12-31" && !n.groupSummary);
+  // (Dec 30 2026: two samples added Thursday and never misted are due the next Monday, Dec 28, as the weekly reset leaves them; Rubber Ducky is due every day)
+  const d25 = plan.find((n) => n.extra.day === "2026-12-25"), d31 = plan.find((n) => n.extra.day === "2026-12-28" && n.groupSummary);
+  const c31 = plan.filter((n) => n.extra.day === "2026-12-28" && !n.groupSummary);
   check(d25 && d25.actionTypeId === "lf-mist" && d25.extra.bin === "Rubber Ducky" && d25.extra.binId === ducky.d.id && d25.extra.ev === "Misted & Fed", "one colony's misting: Misted + Fed, its id in extra: " + JSON.stringify(d25));
   check(d31 && /^Leaflitter · 3 Colonies To Tend$/.test(d31.title) && !d31.actionTypeId && !d31.extra.bin && !d31.extra.binId, "three colonies: a summary with no button and no colony: " + JSON.stringify(d31));
   check(c31.length === 3 && c31.every((n) => n.actionTypeId === "lf-mist" && n.extra.bin && n.group === d31.group && n.threadIdentifier === d31.group), "and one per colony, each with Misted + Fed, in its group: " + JSON.stringify(c31.map((n) => n.extra.bin)));

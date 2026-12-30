@@ -598,16 +598,23 @@ class RoomCardBase extends HTMLElement {
       if (e.isTrusted && performance.now() < (this._shieldUntil || 0) && !(el && el.closest && el.closest(".modal"))) { e.stopPropagation(); e.preventDefault(); }
     }, true);
   }
-  connectedCallback() { if (this._hass && !this._subs) this._subscribe(); }
+  // a card set to layout: "app" with Corkbark on the dashboard (dist/app-look.js) is run by its host: the browser calls the
+  // connected/disconnected methods the card had when it was defined, never the add-on's later ones, so they hand over here
+  _appHost() { const CB = window.CorkbarkDash; return this.__corkbark && CB && CB.isApp && CB.isApp(this) ? this.__corkbark : null; }
+  connectedCallback() { const ah = this._appHost(); if (ah) { ah.connected(); return; } if (this._hass && !this._subs) this._subscribe(); }
   disconnectedCallback() {
+    const ah = this._appHost(); if (ah) { ah.disconnected(); return; }
     if (this._onArcPop) window.removeEventListener("popstate", this._onArcPop);
     if (this._fitOnResize) { window.removeEventListener("resize", this._fitOnResize); this._fitOnResize = null; }
     this._arcPushed = false; this._arcIgnore = 0;
     (this._subs || []).forEach((p) => p.then((u) => u && u()).catch(() => {})); this._subs = null; }
   _subscribe() {
-    if (!this._hass || this._subs) return;
+    if (!this._hass || this._subs || this._appHost()) return;
     const c = this._hass.connection;
     this._subs = this.LISTS.map((eid) => c.subscribeMessage((m) => {
+      // (a card whose hass came first through the app host has no _data/_state of its own yet)
+      if (!this._data) this._data = {};
+      if (!this._state) this._state = {};
       const prevDoc = eid === this.SETTINGS_LIST && this._data[eid] ? JSON.stringify(this._settingsDoc()) : null;
       // always a new array object when data arrives: the model cache is keyed on array identity (a sender may re-send the same, edited, array)
       this._data[eid] = m.items ? (m.items === this._data[eid] ? m.items.slice() : m.items) : [];
@@ -630,7 +637,7 @@ class RoomCardBase extends HTMLElement {
     // a list that doesn't exist (yet) just stays empty instead of throwing
     this._subs.forEach((p) => p && p.catch && p.catch(() => {}));
   }
-  _items(eid) { return this._data[eid] || []; }
+  _items(eid) { return (this._data && this._data[eid]) || []; }
 
   // ---- page settings (whitelisted, changed via script.page_settings_update) ----
   _settingsDoc() { const it = this._items(this.SETTINGS_LIST).find((x) => x.summary === "Page Settings"); return it ? parse(it.description) : {}; }

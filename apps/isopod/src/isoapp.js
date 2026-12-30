@@ -227,7 +227,9 @@
     });
     return AB;
   }
-  async function abRead() { if (!abSetup()) return null; try { abSeen = { latest: await AB.stamp("latest"), older: await AB.stamp("older") }; } catch (e) { abSeen = { latest: null, older: null }; } render(); return abSeen; }
+  async function abRead() { if (!abSetup()) return null; try { abSeen = { latest: await AB.stamp("latest"), older: await AB.stamp("older") }; } catch (e) { abSeen = { latest: null, older: null }; } moreRedraw("autobackup"); return abSeen; }
+  // redraw only when More shows that row: a redraw elsewhere could land between the two taps of a double tap
+  const moreRedraw = (row) => { try { if (card && card.shadowRoot && card.shadowRoot.querySelector(`[data-app="${row}"]`)) render(); } catch (e) { /* drawn next time */ } };
   async function autoBackup() { if (!abSetup()) return false; const made = await AB.run().catch(() => false); if (made) pref("autoBackupNote", null); if (made || !abSeen) await abRead(); return made; }
   const abLine = () => { const a = abSeen && abSeen.latest, o = abSeen && abSeen.older, w = window.AutoBackupKit && window.AutoBackupKit.when; return !abSeen ? "Checking…" : a ? `${w(a.at)} · No Photos${o ? ` · Older: ${w(o.at)}` : ""}` : "None Yet (Made Weekly)"; };
   function autoSheet() {
@@ -275,7 +277,7 @@
       openRestore: (r, label) => { let t = r.text; try { const d = JSON.parse(t); d.photos = r.photos || []; t = JSON.stringify(d); } catch (e) { /* the copy as it is */ } restore(t, { cloud: label }); },
       openPro: () => proSheet(false, "Cloud Backup comes with Pro."),
       toast: (m, ms) => toast(ms ? { message: m, duration: ms } : m),
-      redraw: () => { if (sheetOpen() && $("sheett").textContent === "☁️ Cloud Backup") $("sheetbody").innerHTML = CB.html(); const l = cloudLine(); if (l !== cloudSaid) { cloudSaid = l; render(); } },
+      redraw: () => { if (sheetOpen() && $("sheett").textContent === "☁️ Cloud Backup") $("sheetbody").innerHTML = CB.html(); const l = cloudLine(); if (l !== cloudSaid) { cloudSaid = l; moreRedraw("cloud"); } },
     });
     return CB;
   }
@@ -983,6 +985,7 @@
   }
   async function remSchedule() {
     if (!LN) return;
+    if (remOn() && !card) return; // (the colonies aren't drawn yet: the reminders already set stay until they are)
     try {
       await remTypes();
       // cancelled first: the old one-a-day ids (9100-9113, before 29 Dec 2026: an update never leaves both), the ids set
@@ -995,7 +998,16 @@
       remSaveIds(list.map((n) => n.id));
     } catch (e) { /* reminders stay as they were; the settings sheet says if they can't be set */ }
   }
-  function remSoon() { clearTimeout(remTimer); remTimer = setTimeout(remSchedule, 800); }
+  // Every change (a log, Undo, an edit, a delete), open and resume: the reminders are worked out again at once, one run at a
+  // time (no timer: a phone locked or Leaflitter swiped away a second after a log still gets the new plan, sim users
+  // s-betta / s-fishroom, Dec 30 2026). Changes in a row make one new plan: one is queued at a time, reading the data on its turn.
+  let remChain = Promise.resolve(), remQueued = false;
+  function remSoon() {
+    clearTimeout(remTimer); remTimer = null;
+    if (remQueued) return;
+    remQueued = true;
+    remChain = remChain.then(() => { remQueued = false; return remSchedule(); }).catch(() => {});
+  }
   function remSheet() {
     const times = ["06:00", "07:00", "08:00", "09:00", "10:00", "12:00", "15:00", "18:00", "19:00", "20:00", "21:00"];
     sheet("🔔 Daily Reminder", `<p>On days a colony needs misting, protein, calcium or a top-up, the phone reminds you once, at the time you pick.</p>
