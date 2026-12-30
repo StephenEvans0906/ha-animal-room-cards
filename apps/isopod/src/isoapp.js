@@ -851,7 +851,7 @@
     if (name === "undorestore") return undoRestore();
     if (name === "reminders") return remSheet();
     if (name === "maint") return maintSheet();
-    if (name === "room" || name === "awayback" || name === "welcomeok") return window.IsoRoom ? IsoRoom.action(name, card) : toast("⚠️ Room And Trips Aren't In This Build");
+    if (name === "room" || name === "awayback" || name === "welcomeok" || name === "away" || name === "gapaway" || name === "gapno") return window.IsoRoom ? IsoRoom.action(name, card) : toast("⚠️ Room And Trips Aren't In This Build");
     if (name === "sitter") return window.IsoSitter ? IsoSitter.open() : toast("⚠️ The Pet Sitter Sheet Isn't In This Build");
     /*@test*/if (name === "owner") { if (LINK) return LINK.tap(); return toast("The Home Assistant Link Isn't In This Build"); }/*@end-test*/
   }

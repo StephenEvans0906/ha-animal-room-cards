@@ -189,8 +189,76 @@
     return `<div class="iso-card iso-away"><div class="iso-hhead"><h2>👋 Welcome Back</h2><button class="k-btn sec iso-btn" data-app="welcomeok">Got It</button></div><p>While you were away (${esc(x.from === x.to ? pretty(x.from) : `${pretty(x.from)} – ${pretty(x.to)}`)}): ${esc(bits.join("; "))}. ${dueN ? `${esc(plural(dueN, "thing needs", "things need"))} care now, listed below.` : "Nothing needs care now."}</p><p class="muted small">To log what the sitter did, open the colony and set the entry's date, so its schedule carries on from that day.</p></div>`;
   }
 
+  // ---------- Away Mode (More › Away Mode, Today's "Going Away?"; leaftend2, Dec 30 2026) ----------
+  // the same Away Dates as the Pet Sitter Sheet (sitter.json away / from / to), without having to open the sheet: a keeper
+  // with no sitter found them a month after a 2-week trip (l-casual)
+  const LSK = (k, v) => { try { const ls = W.localStorage; if (v === undefined) return ls.getItem(`isopod/${k}`); if (v === null) ls.removeItem(`isopod/${k}`); else ls.setItem(`isopod/${k}`, v); } catch (e) { /* no storage */ } return null; };
+  function awayLine(t = today()) {
+    const x = trip(); if (!x || t > x.to) return "Off";
+    return x.from <= t ? `Away Until ${dayName(x.to)}` : `${dayName(x.from)} – ${dayName(x.to)}`;
+  }
+  function awaySheet() {
+    const a = A(); if (!a || !a.sheet) return;
+    const s = sitter(), x = trip(s), t = today(), cur = x && t <= x.to ? x : null;
+    const from = cur ? cur.from : t, back = cur ? cur.back : addDays(t, 7);
+    a.sheet("✈️ Away Mode", `<p class="muted">While you're away nothing shows as late on Today and the reminders wait. Care that falls due on these days shows the day you're back.</p>
+      <label>Leave<input type="date" id="aw_from" value="${esc(from)}"></label>
+      <label>Back<input type="date" id="aw_to" value="${esc(back)}"></label>
+      <p class="muted small">Back is your first day home. A sitter's feeding days and contacts are in the Pet Sitter Sheet.</p>
+      <button class="btn primary" id="aw_save">${cur ? "Save Dates" : "Turn On Away Mode"}</button>
+      ${cur ? `<button class="btn" id="aw_off">Turn Off Away Mode</button>` : ""}`);
+    const D = W.document, val = (id) => String((D.getElementById(id) || {}).value || "").trim();
+    const done = async (next, msg, undoMsg) => {
+      try { await a.sitterSave(next); } catch (e) { say(`⚠️ Not Saved: ${(e && e.message) || e}`); return; }
+      if (a.closeSheet) a.closeSheet(); redraw();
+      a.toast({ message: msg, duration: 8000, action: { text: "Undo", action: async () => { try { await a.sitterSave(s); redraw(); say(undoMsg); } catch (e) { say(`⚠️ Couldn't Undo: ${(e && e.message) || e}`); } } } });
+    };
+    D.getElementById("aw_save").onclick = () => {
+      const f = val("aw_from"), b = val("aw_to");
+      if (!realDate(f) || !realDate(b)) { say("⚠️ Not Saved: Pick Both Dates"); return; }
+      if (b < f) { say("⚠️ Not Saved: Back Must Be On Or After Leave"); return; }
+      if (b <= t) { say("⚠️ Not Saved: Back Must Be After Today"); return; }
+      done({ ...s, away: true, from: f, to: b }, `✅ Away Mode On: Back ${dayName(b)}`, "↩️ Away Mode Put Back As It Was");
+    };
+    const off = D.getElementById("aw_off");
+    if (off) off.onclick = () => { const x2 = awayNow(t, s); done(x2 && t > x2.from ? { ...s, to: t } : { ...s, away: false }, "✅ Away Mode Off", "↩️ Away Mode On Again"); };
+  }
+  // after 7 or more days without opening the app, the first open offers to mark those days as away (once)
+  // isopod/lastSeen: the last day the app was drawn; isopod/gap: {from, to} waiting for an answer
+  const GAP = 7;
+  function seen(t = today()) {
+    const last = LSK("lastSeen");
+    if (last === t) return;
+    if (realDate(last) && daysBetween(last, t) >= GAP) {
+      const from = addDays(last, 1), to = addDays(t, -1), x = trip();
+      // (not when a trip already covers those days)
+      if (!(x && x.from <= to && (x.back || x.to) >= from)) LSK("gap", JSON.stringify({ from, to }));
+    }
+    LSK("lastSeen", t);
+  }
+  function gap(t = today()) {
+    let g = null; try { g = JSON.parse(LSK("gap") || "null"); } catch (e) { g = null; }
+    if (!g || !realDate(g.from) || !realDate(g.to) || g.to < g.from || daysBetween(g.to, t) > GAP) return null;
+    return g;
+  }
+  function gapHtml(t = today()) {
+    const g = gap(t); if (!g || awayNow(t)) return "";
+    return `<div class="iso-card iso-away iso-gap" role="note"><h2>✈️ Were You Away?</h2><p>You last opened ${esc(brandName())} on ${esc(dayName(addDays(g.from, -1)))}. Mark ${esc(pretty(g.from))} – ${esc(pretty(g.to))} as away, so those days don't count as missed care.</p><div class="iso-btns"><button class="k-btn pri iso-btn" data-app="gapaway">Mark The Gap As Away</button><button class="k-btn sec iso-btn" data-app="gapno">No Thanks</button></div></div>`;
+  }
+  const brandName = () => String((W.ISO_CONFIG && W.ISO_CONFIG.appName) || "Leaflitter").replace(/ Test$/, "") || "Leaflitter";
+  async function gapAway() {
+    const a = A(), g = gap(); if (!a || !g) { redraw(); return; }
+    const s = sitter(), next = { ...s, away: true, from: g.from, to: addDays(g.to, 1) };
+    try { await a.sitterSave(next); } catch (e) { say(`⚠️ Not Saved: ${(e && e.message) || e}`); return; }
+    LSK("gap", null); redraw();
+    a.toast({ message: `✅ Marked ${pretty(g.from)} – ${pretty(g.to)} As Away`, duration: 8000, action: { text: "Undo", action: async () => { try { await a.sitterSave(s); LSK("gap", JSON.stringify(g)); redraw(); say("↩️ Undone: Not Marked As Away"); } catch (e) { say(`⚠️ Couldn't Undo: ${(e && e.message) || e}`); } } } });
+  }
+
   async function action(name, c) {
     const a = A(); if (!a) return;
+    if (name === "away") return awaySheet();
+    if (name === "gapaway") return gapAway();
+    if (name === "gapno") { LSK("gap", null); redraw(); say("Okay: Those Days Stay As They Are"); return; }
     if (name === "room") return open(c);
     if (name === "welcomeok") {
       const x = trip(); if (!x) return redraw();
@@ -208,5 +276,5 @@
     }
   }
 
-  W.IsoRoom = { norm, load, latest, fresh, verdict, range, todayHtml, open, trip, awayNow, skipped, justBack, plan, awayHtml, welcomeHtml, action, MAX };
+  W.IsoRoom = { norm, load, latest, fresh, verdict, range, todayHtml, open, trip, awayNow, skipped, justBack, plan, awayHtml, welcomeHtml, action, MAX, awayLine, awaySheet, seen, gap, gapHtml };
 })();

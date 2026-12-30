@@ -480,12 +480,14 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
     const tr = R ? R.trip() : null;
     if (tr) { const sk = R.skipped ? R.skipped() : new Set(); next = next.map((d) => (d.date < tr.from || d.date > tr.to ? d : { ...d, named: (d.items || []).some((it) => sk.has(it.bin)) ? (() => { const by = {}; d.items.filter((it) => sk.has(it.bin)).forEach((it) => { (by[it.kind] = by[it.kind] || []).push(it.bin); }); return Object.entries(by).map(([k, v]) => `${k}: ${v.join(", ")}`); })() : [] })).filter((d) => d.named.length); }
     const room = R && c.live.length ? R.todayHtml(card) : { top: "", bottom: "" };
-    const wbHtml = wb ? R.welcomeHtml(card, wb, dueCount(card, c)) : "";
+    const wbHtml = (wb ? R.welcomeHtml(card, wb, dueCount(card, c)) : "") + (R && R.gapHtml && !away ? R.gapHtml() : "");
+    // (Going Away? under the list: Away Mode without opening the Pet Sitter Sheet)
+    const goAway = R && R.awaySheet && !away && c.live.length ? `<div class="iso-btns iso-goaway"><button class="k-btn text iso-btn" data-app="away">✈️ Going Away?</button></div>` : "";
     const nextHtml = !next.length ? "" : k ? kSect("Coming Up", next.slice(0, 7).map((d) => kRow(kic("today"), esc(ARC.prettyShort ? ARC.prettyShort(d.date) : d.date), esc(d.named.map(plainNamed).join(" · ")), "")).join(""))
       : `<div class="iso-card"><h2>🗓️ Coming Up</h2>${next.slice(0, 7).map((d) => `<div class="iso-row"><span class="nm"><b>${esc(ARC.prettyShort ? ARC.prettyShort(d.date) : d.date)}</b><small>${esc(d.named.map(plainNamed).join(" · "))}</small></span></div>`).join("")}</div>`;
     const body = !c.live.length
       ? emptyHtml("📅", "Nothing Due Yet", "Once you add a colony, what needs misting, feeding and topping up shows here each day.", `<div class="iso-btns"><button class="k-btn pri iso-btn gold" id="addbtn">🌱 Add Your First Colony</button></div>`)
-      : wbHtml + room.top + (T ? T.remindHtml(rd.p.total - rd.p.done) + (rd.p.total || cards.length ? T.viewSwitchHtml() + T.progressHtml(rd.p) : "") : "") + (cards.length ? cards.join("") : wbHtml ? "" : emptyHtml("🌿", "All Caught Up", "Every colony is tended. Nice work.", K() ? `<button class="k-btn pri iso-btn" id="isofab2">${kic("plus", 20)}Log Something</button>` : "")) + nextHtml + room.bottom;
+      : wbHtml + room.top + (T ? T.remindHtml(rd.p.total - rd.p.done) + (rd.p.total || cards.length ? T.viewSwitchHtml() + T.progressHtml(rd.p) : "") : "") + (cards.length ? cards.join("") : wbHtml ? "" : emptyHtml("🌿", "All Caught Up", "Every colony is tended. Nice work.", K() ? `<button class="k-btn pri iso-btn" id="isofab2">${kic("plus", 20)}Log Something</button>` : "")) + nextHtml + goAway + room.bottom;
     // (with the shared kit: Search as on the other tabs, and Tend All keeps its words: a lone drop wouldn't say what it does)
     // (Log All Due: every job due on the round and each such bin's Looks Fine, in one save; off only while it saves or when
     // nothing is due. It took the place of Tend All, which misted only and then went grey with Protein still due)
@@ -570,7 +572,7 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
     return bar(card, "More", "") + `<div class="iso-wrap">
       ${pro}
       ${k ? `<h2 class="k-sect">Supplies</h2><div class="iso-card iso-sup">` : `<div class="iso-card"><h2>🧺 Supplies</h2>`}${sup.n ? card._suppliesHtml() : `<div class="muted">Keep leaf litter, substrate, moss, calcium and food here, with a low mark.</div>`}${sup.n ? "" : `<div class="iso-btns"><button class="k-btn sec iso-btn" id="supadd">➕ Add Supply</button></div>`}</div>
-      ${grp(k ? "Your Room" : "", `${ARC.ISOGUIDE ? row('id="guideopen"', "📖", "Species Guide", ARC.ISOGUIDE.count() ? `Care for ${ARC.ISOGUIDE.count()} species and morphs` : "Care for popular species and morphs") : ""}${A ? `${row('data-app="reminders"', "🔔", "Daily Reminder", info.reminders || "")}${A.maint ? row('data-app="maint"', "🗓️", "Maintenance Days", info.maint || "Off") : ""}` : ""}${A && W.IsoSitter ? row('data-app="sitter"', "🧾", "Pet Sitter Sheet", "Feeding days, checks and contacts for whoever looks after your colonies, and Away Dates") : ""}`)}
+      ${grp(k ? "Your Room" : "", `${ARC.ISOGUIDE ? row('id="guideopen"', "📖", "Species Guide", ARC.ISOGUIDE.count() ? `Care for ${ARC.ISOGUIDE.count()} species and morphs` : "Care for popular species and morphs") : ""}${A ? `${row('data-app="reminders"', "🔔", "Daily Reminder", info.reminders || "")}${A.maint ? row('data-app="maint"', "🗓️", "Maintenance Days", info.maint || "Off") : ""}${W.IsoRoom && W.IsoRoom.awayLine ? row('data-app="away"', "✈️", "Away Mode", W.IsoRoom.awayLine()) : ""}` : ""}${A && W.IsoSitter ? row('data-app="sitter"', "🧾", "Pet Sitter Sheet", "Feeding days, checks and contacts for whoever looks after your colonies, and Away Dates") : ""}`)}
       ${/*@test*/A && A.linkHtml ? A.linkHtml() : /*@end-test*/""}
       ${k ? `<h2 class="k-sect">Your Data</h2><div class="k-group iso-mgrp">` : `<div class="iso-card iso-more"><h2>Your Data</h2>`}
         ${row('id="exportopen"', "⬇️", "Export", "CSV of colonies, log and money, or a full backup")}
@@ -614,6 +616,7 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
     // .k-scrim, so it landed at 0 and every tap on a colony's page (Archive, an Arrival Checklist step) jumped to the top)
     try { const ov0 = card.shadowRoot && card.shadowRoot.getElementById("ov"), m0 = ov0 && ov0.querySelector(":scope > .modal"); card.__isoSc = ov0 ? { vk: card._lastView, tab: s.isoDtab, a: ov0.scrollTop || 0, b: (m0 && m0.scrollTop) || 0 } : null; } catch (e) { card.__isoSc = null; }
     const fn = { colonies, today, log: logPage, money, more }[t];
+    if (app() && W.IsoRoom && W.IsoRoom.seen) { try { W.IsoRoom.seen(); } catch (e) { /* no storage */ } } // (the gap offer: isoroom.js)
     let html;
     try { html = fn(card, c); } catch (e) { html = bar(card, (W.ISO_CONFIG && W.ISO_CONFIG.appName) || "Leaflitter", "") + `<div class="iso-wrap">${emptyHtml("⚠️", "Can't Show This Page", String((e && e.message) || e))}</div>`; }
     // the Log sheet only when the card has nothing open itself

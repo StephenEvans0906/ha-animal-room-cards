@@ -70,6 +70,10 @@
   function round(card, c, mine = () => true) {
     const t = today(), live = c.live.filter((b) => mine(b.summary));
     let items = []; try { items = (card.dueSchedule(1)[0] || {}).items || []; } catch (e) { items = []; }
+    // (around a trip its days don't count as late, as By Job says it: "Due Today", never "Overdue 12d" the day you're back)
+    const R = app() && W.IsoRoom ? W.IsoRoom : null;
+    let calm = false; try { calm = !!(R && (R.awayNow() || R.justBack() || (R.trip && R.trip()))); } catch (e) { calm = false; }
+    if (calm) items = items.map((it) => ({ ...it, late: 0 }));
     const logs = card._items ? card._items(I_LOG) : [];
     const out = [];
     for (const b of live) {
