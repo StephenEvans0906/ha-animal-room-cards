@@ -656,5 +656,5 @@ async function main() {
   } finally { await browser.close(); }
 }
 
-module.exports = { IMAGES, K };
+module.exports = { IMAGES, K, TARGETS, buildWww, serve, openApp, quiet };
 if (require.main === module) main().catch((e) => { console.error(e); process.exit(1); });
