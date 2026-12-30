@@ -1,4 +1,4 @@
-// Leaflitter Tending Round: a toggle logs its job (Misted + Fed checks the bin off; Protein brings the last food), turns
+// Leaflitter Tending Round: a toggle logs its job (Misted + Fed checks the bin off; Protein brings the last food), turns A bin with 2 or more open jobs has its own All Done.
 // struck and stays in the list; a second tap takes back today's entry; All Done does a section's open jobs in one save
 // with one Undo; Looks Fine notes the bin was looked at; done bins stay, dimmed, until tomorrow.
 const { app, check, done, tick } = require("./leaftend-rig.js");
@@ -25,6 +25,10 @@ const { app, check, done, tick } = require("./leaftend-rig.js");
   const undo = a.w.document.getElementById("toastact"); // (the app's toast: its Undo)
   if (undo && undo.textContent === "Undo") { undo.click(); await tick(900); check(a.lists().log.length === n0, "one Undo takes all three back"); check(/^1 Of 6 Done/.test(a.$(".iso-tprog").textContent), "1 Of 6 after Undo"); }
   else check(false, "All Done's toast has Undo");
+  // a bin's own All Done: Orange's open jobs (Misted + Fed), with more than one open
+  check(!a.$('[data-tbindone="Orange"]') && !!a.$('[data-tbindone="Zebra"]'), "a bin's All Done shows with 2 or more open jobs");
+  await a.click('[data-tbindone="Zebra"]', 900);
+  check(/Zebra: 3 Jobs Done/.test(a.toast()) && a.$$('[data-bin="Zebra"][data-tjob]').every((b) => b.classList.contains("done")), `Zebra's All Done (${a.toast()})`);
   await a.click('[data-tfine="Cow"]', 300);
   check(/✅ Cow Looks Fine/.test(a.toast()) && a.logOf("Cow").some((e) => e.event === "Note" && e.note === "Looks Fine"), "Looks Fine logs a note and says so");
   check(a.$('[data-tfine="Cow"]').getAttribute("aria-pressed") === "true", "Looks Fine shows done");
