@@ -55,3 +55,11 @@ Apple Account. That's the usual cause of a failed link.
 ## Done
 Tell Stephen: the Part 1 table, and "Apple Ads API linked" (or exactly where it stopped and why). The cloud session will
 then pull the report itself.
+
+## Result (Dec 30, 2026)
+Part 1 done in the browser: Advanced account, one campaign ("Siphon Search Test", US, $4.50/day). Dec 27-30: $15.92 spent,
+231 impressions, 25 taps, 3 installs ($5.31 per install). Keyword "aquarium app" took $12.48 for 18 taps and 0 installs.
+API link skipped by Stephen: Apple wouldn't send verification codes for the new API user's Apple Account (invite still
+pending) and a second try hit a 503 on Apple's unlock page. The four IDs are still not in secrets.yaml. Ad numbers are read
+in the browser by the PC session when Stephen asks. The Terminal & SSH app installed for this was stopped by the cloud
+session afterwards (still installed, start it again if needed).
