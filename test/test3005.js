@@ -18,13 +18,13 @@ const sitter = (skip) => J({ v: 1, owner: { name: "Sam", phone: "" }, backup: { 
     const wj = h.widget[h.widget.length - 1] || {}, rows = (wj.rows || []).map((r) => r.name || r.bin);
     const badge = (h.$('[data-tab="today"] .nb') || { textContent: "" }).textContent.trim();
     if (skip.length) {
-      check(!!h.$(".iso-away") && !!h.$('[data-tend="Zebra"]') && !h.$('[data-tend="Rubber Ducky"]'), "on a trip: the Away card, and Zebra (left off the sheet) still on Today; Rubber Ducky waits");
+      check(!!h.$(".iso-away") && !!h.$('[data-tjob="mist"][data-bin="Zebra"]') && !h.$('[data-tjob="mist"][data-bin="Rubber Ducky"]'), "on a trip: the Away card, and Zebra (left off the sheet) still on Today; Rubber Ducky waits");
       check(/Only colonies left off the Pet Sitter Sheet \(Zebra\) show as due while you're away/.test(after), `the Away card says which (${after.slice(0, 200)})`);
       check(plan.length && /Zebra/.test(plan[0][1]) && !/Rubber Ducky/.test(plan[0][1]) && /Rubber Ducky/.test((plan.find((p) => p[0].startsWith("2026-12-28")) || [, ""])[1]), `reminders: Zebra on trip days, Rubber Ducky from the day back (${J(plan.slice(0, 4))})`);
       check(J(rows) === J(["Zebra"]), `the widget lists Zebra only (${J(rows)})`);
       check(+badge > 0, `the Today badge counts Zebra's care (${badge})`);
     } else {
-      check(!!h.$(".iso-away") && !h.$('[data-tend="Zebra"]') && !h.$('[data-tend="Rubber Ducky"]') && /Nothing shows as late while you're away/.test(after), "everyone on the sheet: nothing shows as late, as before");
+      check(!!h.$(".iso-away") && !h.$('[data-tjob="mist"][data-bin="Zebra"]') && !h.$('[data-tjob="mist"][data-bin="Rubber Ducky"]') && /Nothing shows as late while you're away/.test(after), "everyone on the sheet: nothing shows as late, as before");
       check(!plan.length || !/Zebra|Rubber Ducky/.test(plan[0][1]) || plan[0][0] >= "2026-12-28", `no reminders on trip days (${J(plan.slice(0, 2))})`);
       check(!badge, "no Today badge while away");
     }

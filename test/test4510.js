@@ -56,7 +56,7 @@ const shape = (d) => JSON.stringify(Object.fromEntries(Object.entries({ ...d, fx
   await b.w.IsoApp.samples(); await tick(250);
   await log(b, "Rubber Ducky", "Misted & Fed", "2026-12-10"); await tick(900);
   await b.tab("today");
-  await b.click('[data-tend="Rubber Ducky"]', 900);
+  await b.click('[data-tjob="mist"][data-bin="Rubber Ducky"]', 900);
   const viaToday = entries(b, "Rubber Ducky", "Misted & Fed").pop(), mine = viaRem[viaRem.length - 1];
   check(shape(mine) === shape(viaToday), "the reminder's Misted + Fed is Today's Done: " + shape(mine) + " / " + shape(viaToday));
   // Protein overdue for one colony: Done logs Today's quick Protein

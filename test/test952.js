@@ -26,10 +26,10 @@ const { boot, check, done, tick } = require("./iso-boot.js");
 
   // the Log button and its sheet
   await a.click("#isofab");
-  check(a.$("#isosheetov") && a.$$(".iso-chips button").length === 1 && a.$("#isobuy") && a.$("#isosale") && a.$("#isotend") && a.$("#isoadd"), "Log sheet: colonies, Purchase, Sale, Tend All, Add");
+  check(a.$("#isosheetov") && a.$$("[data-ltpick]").length === 1 && a.$('[data-ltkind="buy"]') && a.$('[data-ltkind="sale"]') && a.$("#isotend") && a.$("#isoadd"), "Log sheet: colonies, Purchase, Sale, Tend All, Add");
   await a.back(); check(!a.$("#isosheetov"), "Back closes the Log sheet");
-  await a.click("#isofab"); await a.click(a.$(".iso-chips button"), 100);
-  check(a.card._state.open === "Rubber Ducky" && !a.$("#isosheetov") && a.$(".modal .quick"), "a colony from the sheet opens its page");
+  await a.click("#isofab"); await a.click('[data-ltkind="note"]', 100);
+  check(a.card._state.open === "Rubber Ducky" && !a.$("#isosheetov") && a.$(".modal .quick"), "a note from the sheet opens the colony's page, at its form");
   check(!a.$("#rr"), "no Research button in the app");
   await a.click('[data-q="Calcium"]', 250);
   check(/Logged: .*Rubber Ducky · Calcium/.test(a.toast()) && a.lists().log.some((x) => / · Calcium$/.test(x.summary)), "quick button saves and says so");
@@ -41,7 +41,7 @@ const { boot, check, done, tick } = require("./iso-boot.js");
   await a.w.IsoApp.local.hass.connection.sendMessagePromise({ type: "call_service", domain: "script", service: "isopod_log", service_data: { species: "Rubber Ducky", event: "Misted & Fed", date: "2026-12-10" } });
   await a.card._fixBin && a.card._fixBin("Rubber Ducky", {}); await tick(150);
   await a.tab("today");
-  const tendBtn = a.$('[data-tend="Rubber Ducky"]');
+  const tendBtn = a.$('[data-tjob="mist"][data-bin="Rubber Ducky"]');
   if (tendBtn) {
     await a.click(tendBtn, 300);
     check(/Rubber Ducky/.test(a.toast()) && a.bins()[0].status === "completed", "Today's Done marks it misted and says so");

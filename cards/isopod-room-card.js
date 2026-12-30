@@ -1469,6 +1469,7 @@ class IsopodRoomCard extends RoomCardBase {
       <label>Name<input id="ed_name" maxlength="200" value="${esc(b.summary)}"></label>
       <label>Count<input id="ed_count" value="${esc(countBox(d))}" placeholder="40, 20-30 Or 1.5k"></label>
       <label>Added<input id="ed_added" value="${esc(d.added ?? "")}" placeholder="YYYY-MM-DD"></label>
+      <label>Rack Or Shelf<input id="ed_rack" maxlength="40" value="${esc(d.rack ?? "")}" placeholder="Optional: Rack A, Shelf 2"></label>
       <div class="row2"><label>Starter Size<input id="ed_starterSize" inputmode="numeric" value="${esc(d.starterSize ?? "")}" placeholder="Optional"></label><label>What I Paid $<input id="ed_starterPrice" inputmode="decimal" value="${esc(d.starterPrice ?? "")}" placeholder="Optional"></label></div>
       <label>Notes<textarea id="ed_notes" rows="4">${esc(d.notes ?? "")}</textarea></label>
       <div class="row2"><label class="chk"><input type="checkbox" id="ed_q" ${quarOf(d) ? "checked" : ""}>In Quarantine</label><label>Quarantine Days<input id="ed_qdays" inputmode="numeric" value="${esc(d.quarantine && d.quarantine.days ? d.quarantine.days : "")}" placeholder="28"></label></div>${quarBad(d) ? `<div class="muted small">Quarantine was saved since ${esc(quarBad(d).slice(0, 24))}, which isn't a real date, so it is off. Tick In Quarantine to start it today.</div>` : ""}
@@ -1502,7 +1503,7 @@ class IsopodRoomCard extends RoomCardBase {
     const cur = parse((this._items(I_BINS).find((x) => x.uid === b.uid) || {}).description);
     // Mixed Bin (Cleanup Crew): on any time (its Line and Generation go); off only while one kind came in
     const mixEl = r.getElementById("ed_mixed"), mixOn = mixEl ? mixEl.checked : isMixed(base), mixCh = mixOn !== isMixed(base);
-    const keys = ["count", "added", "notes", "starterSize", "starterPrice", ...(mixOn ? [] : LINE_KEYS)];
+    const keys = ["count", "added", "rack", "notes", "starterSize", "starterPrice", ...(mixOn ? [] : LINE_KEYS)];
     const shown = (d, k) => (k === "count" ? countBox(d) : d[k] ?? "");
     const fields = Object.fromEntries(keys.map((k) => [k, r.getElementById(`ed_${k}`) ? box(`ed_${k}`, shown(base, k)) : String(base[k] ?? "")]));
     const typedName = untouched("ed_name", b.summary) ? b.summary : String(g("ed_name") || b.summary), newName = typedName === b.summary ? b.summary : titleName(typedName.slice(0, 200)), renamed = newName !== b.summary;
@@ -1545,7 +1546,7 @@ class IsopodRoomCard extends RoomCardBase {
     const ch = this._diff(Object.fromEntries(keys.map((k) => [k, shown(base, k)])), fields);
     if (!Object.keys(ch).length && !renamed && !evCh && !qCh && !mxCh && !mixCh && !gt.changed) { this._toast("No Changes"); s.editing = null; s.edBase = null; this._render(); return; }
     const moved = Object.keys(ch).filter((k) => String(shown(cur, k)) !== String(shown(base, k)));
-    if (moved.length) { this._toast(`⚠️ This Bin Changed While You Were Editing (${moved.map((k) => ({ count: "Count", added: "Added", notes: "Notes", starterSize: "Starter Size", starterPrice: "What I Paid", line: "Line", lineFrom: "From", gen: "Generation", selFor: "Selected For" }[k])).join(", ")}). Close And Reopen Edit.`); return; }
+    if (moved.length) { this._toast(`⚠️ This Bin Changed While You Were Editing (${moved.map((k) => ({ count: "Count", added: "Added", rack: "Rack Or Shelf", notes: "Notes", starterSize: "Starter Size", starterPrice: "What I Paid", line: "Line", lineFrom: "From", gen: "Generation", selFor: "Selected For" }[k])).join(", ")}). Close And Reopen Edit.`); return; }
     for (const [k, kind, label] of [["starterSize", "count", "Starter Size"], ["starterPrice", "money", "What I Paid"]]) {
       if (!(k in ch) || ch[k] === "") continue;
       const x = readNum(ch[k], kind, label); if (x.err) { this._toast(x.err); return; }
