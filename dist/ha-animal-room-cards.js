@@ -284,6 +284,9 @@ button.mrow:hover { background-color: var(--secondary-background-color); }
 .mthb { font: inherit; color: inherit; background: none; border: 0; padding: 4px 0; margin: 0; cursor: pointer; min-height: 32px; width: 100%; text-align: inherit; white-space: nowrap; }
 .mthead > .mamt > .mthb { text-align: right; } .mthead > .mname > .mthb { text-align: left; }
 .mthead > * > .mthb[aria-pressed="true"] { color: var(--primary-text-color); font-weight: 600; }
+/* a short heading (In) is narrower than a finger: its tap area reaches half the 14px column gap on each side (44px+ wide; no
+   change to how it looks; accessibility audit, test5652) */
+.mthead > .mamt > .mthb { position: relative; } .mthead > .mamt > .mthb::after { content: ""; position: absolute; top: 0; bottom: 0; left: -7px; right: -7px; }
 .msortar { font-size: .8em; }
 @container (min-width: 600px) { .mtable, .mtable > .mrow { column-gap: 20px; } }
 /* a narrow popup with big amounts: the name gets its own line and the three amounts share the line under it */
