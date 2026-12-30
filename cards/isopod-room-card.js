@@ -1228,6 +1228,7 @@ class IsopodRoomCard extends RoomCardBase {
     const row = (e, sale) => ({
       item: e.item, date: e.date, sortKey: e.sortKey, price: e.price, qty: e.qty, entity: e.species || "General", noTank: !e.species,
       cat: e.cat || (sale || e.species ? "Isopods" : "Other"), what: e.what || "", seller: e.seller || "", platform: e.platform || "",
+      ...(sale && !e.species && isoCat(e.cat) ? { needsWhere: "Bin" } : {}),
       ...(sale ? { buyer: e.buyer, isTrade: e.event === "Traded", fee: (+e.fee || 0) + (e.item && e.item._d && e.item._d.doa && priceOf(e.item._d.doa.refund) > 0 ? priceOf(e.item._d.doa.refund) : 0) } : {}),
     });
     // a trade has no price; a sale or purchase saved without one is listed under Need A Look, not in the totals
@@ -1422,6 +1423,30 @@ class IsopodRoomCard extends RoomCardBase {
     if (!(size > 0) && !(price > 0)) return null;
     return { qty: size > 0 ? size : "", price: price > 0 ? price : "", say: `From The Available List: ${[size > 0 ? `${size.toLocaleString("en-US")} ct` : "", price > 0 ? fmtMoney(price) : ""].filter(Boolean).join(" · ")}` };
   }
+  // the live bins a sale's What names: every word of a bin's species name is in What ("calico vulgare" → Calico); the
+  // longest names win, so "Dairy Cow" beats "Cow". Mixed and archived bins are never picked
+  _binsFromWhat(what) {
+    const words = (t) => String(t || "").toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, " ").split(/\s+/).filter((w) => w && !/^\d+(ct)?$/.test(w));
+    const ws = new Set(words(what)); if (!ws.size) return [];
+    const hits = this._model().bins.filter((b) => !b._d.archived && !isMixed(b._d)).map((b) => ({ b, w: words(speciesPart(b.summary)) })).filter((x) => x.w.length && x.w.every((w) => ws.has(w)));
+    const most = Math.max(0, ...hits.map((x) => x.w.length));
+    return hits.filter((x) => x.w.length === most).map((x) => x.b);
+  }
+  // a sale of animals with no bin: true to save it as General (asked once already), false after asking
+  _noBinAsk(what, qty, price) {
+    const key = `${what}|${qty}|${price}`;
+    if (this._noBinOk === key) { this._noBinOk = null; return true; }
+    const live = this._model().bins.filter((b) => !b._d.archived); if (!live.length) return true;
+    this._noBinOk = key;
+    const sf = this.shadowRoot.getElementById("sfor"), hit = this._binsFromWhat(what);
+    if (hit.length === 1 && sf && [...sf.options].some((o) => o.value === hit[0].summary)) {
+      sf.value = hit[0].summary; sf.dispatchEvent(new Event("change")); this._noBinOk = null;
+      this._refuse(`Bin Picked From What: Tap Save again to sell these from ${hit[0].summary}.`); return false;
+    }
+    try { sf && sf.focus(); } catch (e) { /* no focus here */ }
+    this._refuse(hit.length > 1 ? `Which Bin? What matches ${hit.slice(0, 3).map((b) => b.summary).join(", ")}${hit.length > 3 ? "…" : ""}. Pick one so its count goes down, or tap Save again to keep it as General.` : "Which Bin? Pick the bin they came from so its count goes down, or tap Save again to keep it as General.");
+    return false;
+  }
   _saleCfg(live) {
     if (this._state.modal !== "sale") { this._state.saleShip = null; this._state.salePre = null; }
     return {
@@ -1439,6 +1464,9 @@ class IsopodRoomCard extends RoomCardBase {
       platforms: () => this._isoPlatforms(),
       onSubmit: async ({ isTrade, what, qty, price, buyer, cat, forVal, note, date, platform, fee }) => {
         if (qty === 0) { this._refuse("How Many Must Be At Least 1"); return false; }
+        // (Seller sim D20: a sale of animals with no bin picked never lowered a count. What names a bin: it is picked and
+        // the keeper taps Save again; else they are asked which bin, and a second Save keeps General)
+        if (!forVal && isoCat(cat) && !this._noBinAsk(what, qty, price)) return false;
         const d = { event: isTrade ? "Traded" : "Sold", species: forVal || "", cat };
         if (what) d.what = what;
         if (qty != null) d.quantity = qty;
