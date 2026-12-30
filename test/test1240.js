@@ -58,7 +58,8 @@ const J = JSON.stringify;
     // a tank changed while Tanks was away: drawn from scratch, with the change
     const p3 = h.R("ha-card.app");
     await nav("today");
-    const first = h.R("[data-open]") || null; assert.ok(!first, "(Today has no tank cards)");
+    // (Today's own rows open tanks too: Health, and Out Of Range since 05bc03b7; those aren't tank cards)
+    const first = h.R("[data-open]:not(.trow)") || null; assert.ok(!first, "(Today has no tank cards)");
     const t0 = L.tanks.map((r) => JSON.parse(r.description))[0];
     const r = await h.send("fish_log", { tank: t0.name, type: "wc", pct: 20, date: "2026-12-20" });
     assert.ok(r && r.ok !== false, `logged: ${J(r)}`);
