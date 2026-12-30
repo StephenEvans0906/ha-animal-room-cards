@@ -1239,7 +1239,7 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
     if (!(v > 0) || (a >= x && a + w <= x + v)) return;
     const left = Math.max(0, a - (v - w) / 2);
     sideSeen(card).add(row);
-    if (typeof row.scrollTo === "function") { try { row.scrollTo({ left, behavior: "smooth" }); return; } catch (e) { /* older WebView */ } }
+    if (typeof row.scrollTo === "function") { try { row.scrollTo({ left, behavior: window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); return; } catch (e) { /* older WebView */ } }
     row.scrollLeft = left;
   }
   // the shared app kit's sheets (apps/shared/appkit.js): every form page is .k-full (× at the left, the title, the sticky

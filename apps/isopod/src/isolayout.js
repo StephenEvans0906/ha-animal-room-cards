@@ -207,6 +207,8 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
 :host .gchip, :host .msubtabs.mseg > .mchip { min-width: 48px; }
 /* the photo source sheet (📷 Take Photo / Choose From Photos, cards/shared.js): its Cancel clear of the gesture bar or taskbar, its buttons clear of the toast */
 :host .phsrc .phsrcsh { padding-bottom: calc(16px + max(var(--ib, 0px), var(--arc-overlay-bottom, 0px))); }
+/* Reduce Motion / Remove Animations on the phone: nothing in the card slides or fades (accessibility audit, test5652) */
+@media (prefers-reduced-motion: reduce) { :host *, :host *::before, :host *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
 /* the first-colony card: Got It beside the title, not alone on a row of its own */
 /* (and Today's Welcome Back card) */
 .iso-hhead { display: flex; align-items: flex-start; gap: 8px; } .iso-hhead h2 { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; } .iso-hhead .iso-btn { flex: 0 0 auto; }
@@ -688,7 +690,7 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
     }
     const openSheet = () => { s.isoSheet = true; card._render(); setTimeout(() => r.getElementById("isosheett")?.focus(), 30); };
     ["isofab", "isofab2", "isofab3"].forEach((id) => r.getElementById(id)?.addEventListener("click", openSheet));
-    r.getElementById("isodfab")?.addEventListener("click", () => { const m = r.querySelector("#ov > .modal.k-detail"); if (m) kitTab(m, s, "log"); const ev = r.querySelector("#ov #ev"); if (!ev) return; try { ev.scrollIntoView({ block: "center", behavior: "smooth" }); } catch (e) { ev.scrollIntoView(); } ev.focus({ preventScroll: true }); });
+    r.getElementById("isodfab")?.addEventListener("click", () => { const m = r.querySelector("#ov > .modal.k-detail"); if (m) kitTab(m, s, "log"); const ev = r.querySelector("#ov #ev"); if (!ev) return; try { ev.scrollIntoView({ block: "center", behavior: window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); } catch (e) { ev.scrollIntoView(); } ev.focus({ preventScroll: true }); });
     const closeSheet = () => { s.isoSheet = false; card._render(); };
     r.getElementById("isosheetx")?.addEventListener("click", closeSheet);
     r.getElementById("isosheetov")?.addEventListener("click", (e) => { if (e.target.id === "isosheetov") closeSheet(); });

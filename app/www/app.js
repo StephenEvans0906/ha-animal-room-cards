@@ -839,7 +839,7 @@
     $("pgo").textContent = store.isEmpty() ? "Import" : "Replace Everything";
     $("pgo").classList.toggle("danger", !store.isEmpty());
     $("preview").classList.remove("hidden");
-    $("preview").scrollIntoView({ behavior: "smooth", block: "start" });
+    $("preview").scrollIntoView({ behavior: window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }); // (Reduce Motion: a jump)
   }
 
   function check(text) {

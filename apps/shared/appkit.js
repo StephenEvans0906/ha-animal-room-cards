@@ -423,7 +423,11 @@ details.k-fsect > summary:focus-visible { outline: 2px solid var(--k-accent); ou
 .k-qmenu > button:disabled { opacity: .5; }
 .k-qmenu > button .k-svg, .k-qmenu > button svg { width: 20px; height: 20px; flex: none; color: var(--k-accent); }
 .k-qmenu > .k-qother { border-top: 1px solid var(--k-line); }`;
-  const css = FIXED + TOAST + BTN + BAR + NAV + ROWS + SHEET + LIST + MONEY + DETAIL + EMPTY + FSECT + QMENU;
+  // ---------- reduced motion (accessibility audit, Dec 30 2026; test5652): with the phone's Remove Animations / Reduce Motion
+  // on, the kit's parts change at once (no press or chevron animation). Each card keeps its own rule for its own animations.
+  const MOTION = `
+@media (prefers-reduced-motion: reduce) { [class*="k-"], [class*="k-"]::before, [class*="k-"]::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }`;
+  const css = FIXED + TOAST + BTN + BAR + NAV + ROWS + SHEET + LIST + MONEY + DETAIL + EMPTY + FSECT + QMENU + MOTION;
 
   // ---------- line icons (24 × 24, stroked in currentColor) ----------
   const P = {

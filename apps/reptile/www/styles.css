@@ -422,3 +422,5 @@ main > .k-empty:first-child { margin-top: 0; } /* (the page already starts 12 un
 .genpick { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 6px 0; }
 .genpick select { max-width: 58%; }
 .proadds { margin: 6px 0 12px; padding-left: 0; list-style: none; } .proadds li { margin: 6px 0; line-height: 1.35; }
+/* Reduce Motion / Remove Animations on the phone: nothing slides or fades (accessibility audit, test5652) */
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
