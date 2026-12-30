@@ -31,4 +31,4 @@ The live Play description still says 554 animals and 167 plants. Replace Siphon'
 with the text under "## Full Description (Max 4000)" in store/listing.md, from "Siphon keeps the whole fish room" through
 "Made by a fish keeper ... more than one tank." (3,996 characters; keep the line breaks and bullets). It now says 3303
 species and 913 plants and adds Quick menus and Add A Job. Leave the short description and title as they are.
-Send it for review together with the feature graphic change. Google asks AI questions about images only, not this text.
+Send it for review together with the feature graphic change.
