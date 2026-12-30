@@ -18,7 +18,7 @@ const { app, check, done, tick } = require("./leaftend-rig.js");
   // All Done on Rack 2 (Zebra): its three open jobs, one save, one Undo
   const n0 = a.lists().log.length;
   await a.click('[data-talldone="0"]', 900);
-  check(/Rack 2: 3 Jobs Done/.test(a.toast()) && a.lists().log.length === n0 + 3, `All Done: ${a.toast()}`);
+  check(/Rack 2: 3 Jobs Done/.test(a.toast()) && a.lists().log.length === n0 + 4, `Mark All Done (3 jobs + Looks Fine): ${a.toast()}`);
   check(a.$$('[data-bin="Zebra"][data-tjob]').every((b) => b.classList.contains("done")) && a.$('.iso-tbin[data-tbin="Zebra"]').classList.contains("done"), "Zebra's row stays, all struck, dimmed");
   check(!a.$('[data-talldone="0"]'), "nothing left: no All Done on Rack 2");
   check(/^4 Of 6 Done/.test(a.$(".iso-tprog").textContent), `4 Of 6 (${a.$(".iso-tprog").textContent})`);
