@@ -119,8 +119,8 @@ async function boot(dir, { platform = "ios", files = {}, build } = {}) {
   // 6. version 1.0.2 (was 1.0.1; R11 finding 9) (build numbers stay automatic)
   const pbx = read("app/ios/App/App.xcodeproj/project.pbxproj");
   const vers = [...pbx.matchAll(/MARKETING_VERSION = ([^;]+);/g)].map((x) => x[1]);
-  assert.ok(vers.length >= 2 && vers.every((v) => v === "1.0.2"), `MARKETING_VERSION ${vers}`);
-  assert.ok(read("app/ios/scripts/project.rb").includes('"MARKETING_VERSION" => "1.0.2"'), "project.rb writes the same");
+  assert.ok(vers.length >= 2 && vers.every((v) => v === "1.0.3"), `MARKETING_VERSION ${vers}`);
+  assert.ok(read("app/ios/scripts/project.rb").includes('"MARKETING_VERSION" => "1.0.3"'), "project.rb writes the same");
   for (const p of ["app/ios/App/App/Info.plist", "app/ios/App/Widgets/Info.plist"]) assert.ok(read(p).includes("<string>$(MARKETING_VERSION)</string>"), p);
   assert.ok(fs.existsSync(path.join(ROOT, "store/ios/release-1.0.2.md")), "the release notes are written");
   console.log("ok test835");
