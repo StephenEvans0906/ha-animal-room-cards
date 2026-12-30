@@ -2,6 +2,15 @@
  "_note": "What's New in Leaflitter (app/www/appupdate.js, copied in by scripts/build.js). Newest first. At most 3 short lines.",
  "notes": [
   {
+   "play": "1.0.1",
+   "ios": "1.0.1",
+   "lines": [
+    "The species guide now has 201 species and morphs, and you can add your own.",
+    "Add A Job for any colony, and answer reminders with Misted + Fed or Done.",
+    "Tap a status tile to log it, plus calmer screens, no cut-off text and many fixes."
+   ]
+  },
+  {
    "version": "1.0",
    "lines": [
     "The first version of Leaflitter. Thanks for trying it!",
