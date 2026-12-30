@@ -211,7 +211,17 @@ const logId = (lists, pred) => lists.log.map((x) => P(x.description)).find(pred)
   }
   // ---- 19 (card): a new tank whose starting Added fails keeps the rows in the form's order ----
   {
-    const logic = { ...FL, runScript: async (store, svc, data, o) => (svc === "fish_log" && data.what === "Bad" ? { ok: false, error: "No" } : FL.runScript(store, svc, data, o)) };
+    // (the starting Addeds are saved as one fish_batch: the Bad one fails alone inside it)
+    const isBad = (svc, data) => svc === "fish_log" && data.what === "Bad";
+    const logic = { ...FL, runScript: async (store, svc, data, o) => {
+      if (svc === "fish_batch") {
+        const bad = data.calls.map((c) => isBad(c.service, c.data)), rest = data.calls.filter((c, i) => !bad[i]);
+        const r = rest.length ? await FL.runScript(store, svc, { ...data, calls: rest }, o) : { ok: false, results: [] };
+        let k = 0; const results = data.calls.map((c, i) => (bad[i] ? { ok: false, error: "No" } : (r.results || [])[k++]));
+        return { ...r, ok: results.some((x) => x && x.ok), results };
+      }
+      return isBad(svc, data) ? { ok: false, error: "No" } : FL.runScript(store, svc, data, o);
+    } };
     const h = await boot({ tanks: [], log: [], supplies: [], deleted: [] }, logic);
     (h.$("firsttank") || h.$("addtankbtn")).click(); await tick();
     h.set("ed_name", "New");

@@ -9,6 +9,7 @@
 })(typeof self !== "undefined" ? self : this, function () {
   const LISTS = ["tanks", "log", "supplies", "deleted"];
   const JOURNAL = "journal.json";
+  const REDO_MAX = 256 * 1024; // the most of a change the journal keeps for Redo (a bulk log is a few KB; an import keeps none)
   const FAILED_FILE = "journal.failed.json"; // {key} of a journal whose save the app reported as not saved
   const BACKUP_FORMAT = "fish-room-backup";
   const BACKUP_VERSION = 1;
@@ -319,7 +320,7 @@
       return good.length === arr.length ? arr : good;
     }
     async load() {
-      this.problems = []; this.lost = {}; this._absent = {}; this._disk = {}; this._diskArr = {}; this._noCopy = {}; this._fromSpare = {}; this._fixMain = {}; this._pending = null; this._journalStuck = false; this.full = false; this.undone = null; this.recovered = null;
+      this.problems = []; this.lost = {}; this._absent = {}; this._disk = {}; this._diskArr = {}; this._noCopy = {}; this._fromSpare = {}; this._fixMain = {}; this._pending = null; this._journalStuck = false; this.full = false; this.undone = null; this.undoneRedo = null; this.recovered = null;
       for (const name of LISTS) this.lists[name] = await this._readList(name);
       // a save that touched several lists and didn't finish: the journal holds all of them, so finish it.
       // Only when the files are still where that save left them: each one holds what it held before the
@@ -359,6 +360,8 @@
           for (const n of names) if (this.lists[n] !== cur0[n] || this._noCopy[n]) { delete this.lost[n]; delete this._absent[n]; }
           // (said even when nothing needed writing back: the app may have been stopped again while it was undoing)
           this.undone = names;
+          // what was undone, so the app can name it and offer Redo (a journal from 1.0.2 or older has no `redo`)
+          this.undoneRedo = this._redoOf(j.redo);
           // a file torn by that cut-off save is expected, and what it held is replaced by the undo: no alarm for it
           this.problems = this.problems.filter((p) => !names.some((n) => p.startsWith(`${n}.json`) || p.startsWith(`no good copy of ${n} `)));
           clearJ = await this._writeOrPend(changed);
@@ -484,7 +487,7 @@
     // Swap in new arrays for some lists and save them. The lists as they were go to the journal first, so a
     // save cut off part-way (a log entry without its tank change, half an import) is undone on the next start.
     // If saving fails while the app keeps running, the old lists are put back.
-    async _saveAll(next) {
+    async _saveAll(next, redo) {
       const names = Object.keys(next);
       await this.finishPending();
       // a journal that couldn't be cleared earlier (its change is fully saved, or fully put back) must go
@@ -502,6 +505,9 @@
       }
       const key = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`; // names this save (FAILED_FILE)
       const jdoc = Object.keys(patch).length ? { at: Date.now(), key, before, after, back, patch } : { at: Date.now(), key, before, after, back };
+      // the change itself (applyOps' ops), when it is small: if the save is cut off and undone on the next start, the app can
+      // say what was undone and save it again (Redo; s-fishroom: "6 of 11 feeds, with no word on which were lost")
+      if (Array.isArray(redo) && redo.length) { const t = JSON.stringify(redo); if (t.length <= REDO_MAX) jdoc.redo = redo; }
       await this.backend.write(JOURNAL, JSON.stringify(jdoc));
       const prev = {};
       for (const name of names) { prev[name] = this.lists[name]; this.lists[name] = next[name]; }
@@ -588,17 +594,61 @@
           }
         } else throw new Error(`Unknown change ${op.op}`);
       }
-      await this._saveAll(next);
+      await this._saveAll(next, ops);
       return added;
+    }
+    // the journal's `redo` (applyOps' ops), checked, with what each item it changes held when it was undone (Redo only
+    // goes ahead while they still hold that): {ops, want, what: ["Endler Colony · Fed", ...], adds, others}
+    _redoOf(redo) {
+      if (!Array.isArray(redo) || !redo.length) return null;
+      const okOp = (o) => isObj(o) && LISTS.includes(o.list) && (o.op === "add" ? typeof o.summary === "string" && o.summary.trim() : (o.op === "update" || o.op === "remove") && typeof o.uid === "string");
+      if (!redo.every(okOp)) return null;
+      const want = {};
+      for (const o of redo) {
+        if (o.op === "add") continue;
+        const it = this.lists[o.list].find((x) => x.uid === o.uid);
+        if (!it) return null; // (an item the change edited isn't there: it can't be saved again as it was)
+        want[`${o.list}\u0000${o.uid}`] = JSON.stringify(it);
+      }
+      const adds = redo.filter((o) => o.op === "add");
+      const logAdds = adds.filter((o) => o.list === "log");
+      return { ops: redo, want, what: (logAdds.length ? logAdds : adds).map((o) => String(o.summary)), adds: adds.length, others: redo.length - adds.length };
+    }
+    // Save again the change that was undone at start (undoneRedo), as one save. Refused when anything it touches changed
+    // since, or what it adds is already there again (logged again by hand): nothing is saved twice.
+    async redoUndone() {
+      const u = this.undoneRedo;
+      if (!u) throw new Error("There's nothing to redo");
+      const ids = {};
+      const idsOf = (n) => ids[n] || (ids[n] = new Set(this.lists[n].map((x) => { const d = parseJson(x.description); return isObj(d) && d.id != null ? String(d.id) : null; }).filter(Boolean)));
+      for (const o of u.ops) {
+        if (o.op === "add") {
+          const d = parseJson(o.description || ""), id = isObj(d) ? d.id : null;
+          if (id != null && id !== "" && idsOf(o.list).has(String(id))) throw new Error("It's already saved again");
+          continue;
+        }
+        const it = this.lists[o.list].find((x) => x.uid === o.uid);
+        if (!it || JSON.stringify(it) !== u.want[`${o.list}\u0000${o.uid}`]) throw new Error("Something it changes was changed since. Log it again instead");
+      }
+      await this.applyOps(u.ops);
+      this.undoneRedo = null;
+      return u;
     }
     records(name) { return this.lists[name].map((it) => ({ ...it, data: parseJson(it.description) || {} })); }
   }
 
+  // "11 Log Entries (Endler Colony · Fed, Cory Breeding · Fed, Cichlid Tank · Fed +8 More)": what an undone change (Store.undoneRedo) held
+  function undoneWords(u) {
+    if (!u || !Array.isArray(u.what)) return "";
+    const n = u.what.length, logs = u.ops && u.ops.some((o) => o.op === "add" && o.list === "log");
+    const head = n ? `${n} ${logs ? (n === 1 ? "Log Entry" : "Log Entries") : n === 1 ? "New Item" : "New Items"}` : `${u.others} ${u.others === 1 ? "Change" : "Changes"}`;
+    return n ? `${head} (${u.what.slice(0, 3).join(", ")}${n > 3 ? ` +${n - 3} More` : ""})` : head;
+  }
   function defaultBackend(g) {
     const fs = g && g.Capacitor && g.Capacitor.Plugins && g.Capacitor.Plugins.Filesystem;
     if (fs && g.Capacitor.isNativePlatform && g.Capacitor.isNativePlatform()) return capacitorBackend(fs);
     return localStorageBackend(g.localStorage);
   }
 
-  return { Store, LISTS, JOURNAL, parseBackup, cleanItem, NAME_MAX, countsOf, validDate, hashText, memoryBackend, capacitorBackend, localStorageBackend, defaultBackend, BACKUP_FORMAT, BACKUP_VERSION, LINE_MAX };
+  return { Store, LISTS, JOURNAL, undoneWords, parseBackup, cleanItem, NAME_MAX, countsOf, validDate, hashText, memoryBackend, capacitorBackend, localStorageBackend, defaultBackend, BACKUP_FORMAT, BACKUP_VERSION, LINE_MAX };
 });

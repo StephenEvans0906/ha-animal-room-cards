@@ -149,6 +149,18 @@
     s.isoMany = true; card._render();
     const ids = []; let n = 0;
     try {
+      // the app: every job in ONE save (isopod_batch, journalled: an app closed part-way keeps all of them or none)
+      const call = (x) => { if (!x.job) return { service: "isopod_log", data: { species: x.bin, ...x.data } }; const b = binOf(card, x.bin); return b ? { service: "isopod_log", data: { species: x.bin, event: "Note", what: (card._jobsOf(b).find((j) => j.id === x.job) || {}).name || "Job", job: x.job } } : null; };
+      if (list.length > 1 && card._hass && card._hass.local && card._hasScript && card._hasScript("isopod_batch") && list.every((x) => call(x))) {
+        const held = card._holdPush; card._holdPush = true;
+        let r; try { r = await card._script("isopod_batch", { calls: list.map(call) }); } finally { card._holdPush = held; }
+        const res = r && Array.isArray(r.results) ? r.results : list.map(() => ({ ok: false, error: (r && r.error) || "unknown error" }));
+        const bad = [];
+        list.forEach((x, i) => { const y = res[i] || {}; if (y.ok) { n++; if (y.id) ids.push(y.id); } else bad.push(`${x.bin}${y.error ? ` (${y.error})` : ""}`); });
+        const m = bad.length ? `⚠️ ${label}: ${plural(n, "Job")} Done · Not Done: ${bad.join(", ")}` : `✅ ${label}: ${plural(n, "Job")} Done`;
+        if (ids.length) card._toastUndo(m, I_LOG, ids); else card._toast(m);
+        return !bad.length;
+      }
       for (const x of list) {
         let res;
         if (x.job) { const b = binOf(card, x.bin); res = b ? await card._script("isopod_log", { species: x.bin, event: "Note", what: (card._jobsOf(b).find((j) => j.id === x.job) || {}).name || "Job", job: x.job }) : { ok: false, error: "Not Found" }; }

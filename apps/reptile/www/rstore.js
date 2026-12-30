@@ -9,6 +9,9 @@
 })(typeof self !== "undefined" ? self : this, function () {
   "use strict";
   const LISTS = ["animals", "log", "freezer", "supplies", "deleted"];
+  const FILES = [...LISTS.map((l) => `${l}.json`), "settings.json"], JOURNAL = "journal.json";
+  // a short fingerprint of a file's text (null: no file), for the journal's "what it held before"
+  const fp = (t) => { if (t == null) return null; let h = 5381; for (let i = 0; i < t.length; i++) h = ((h * 33) ^ t.charCodeAt(i)) >>> 0; return `${t.length}:${h.toString(36)}`; };
   const FORMAT = "reptile-room-backup", VERSION = 1; // (the file format's name: never changes with the app's name)
   const APP = () => (typeof window !== "undefined" && window.REPTILE_CONFIG && window.REPTILE_CONFIG.appName) || "Corkbark";
   const parse = (t) => { try { return JSON.parse(t); } catch (e) { return undefined; } };
@@ -132,15 +135,53 @@
     const readJson = async (n) => { for (const f of [n, n + ".bak"]) { const v = parse(await be.read(f)); if (v !== undefined && v !== null) return v; } return undefined; };
     for (const l of LISTS) { const v = await readJson(`${l}.json`); db.lists[l] = Array.isArray(v) ? v.filter(goodItem) : []; }
     const s = await readJson("settings.json"); db.settings = isObj(s) ? s : {};
-    const writeJson = async (n, v) => {
-      const t = JSON.stringify(v), old = await be.read(n);
+    const writeText = async (n, t, old) => {
       if (old === t) return;
       if (old != null && parse(old) !== undefined) await be.write(n + ".bak", old);
       await be.write(n, t);
       if (parse(await be.read(n)) === undefined) throw new Error(`Couldn't save ${n}`);
     };
+    // A save that changes two or more files (a feeding: the log, the animal, the freezer) writes all their new text to
+    // journal.json first. If the app is closed part-way, the next start finishes it from the journal (it is whole before any
+    // file is touched), so the files never hold half a change: a bulk Done For All is all there, or (journal torn) none of it.
+    // Only while every file still holds what it held before that save or what it was writing (fingerprints): anything else
+    // means newer saves came after it, and it is left out.
+    db.recovered = null;
+    let jStuck = false;
+    {
+      const j = parse((await be.read(JOURNAL)) || "");
+      let clear = j !== undefined && j !== null;
+      if (isObj(j) && isObj(j.files) && isObj(j.before) && Object.keys(j.files).length && Object.keys(j.files).every((n) => FILES.includes(n) && typeof j.files[n] === "string" && parse(j.files[n]) !== undefined)) {
+        const cur = {}; for (const n of Object.keys(j.files)) cur[n] = await be.read(n);
+        const fits = Object.keys(j.files).every((n) => cur[n] === j.files[n] || fp(cur[n]) === j.before[n] || parse(cur[n]) === undefined);
+        const done = Object.keys(j.files).every((n) => cur[n] === j.files[n]);
+        if (fits && !done) {
+          try {
+            for (const n of Object.keys(j.files)) await writeText(n, j.files[n], cur[n]);
+            db.recovered = Object.keys(j.files).filter((n) => cur[n] !== j.files[n]).map((n) => n.replace(/\.json$/, ""));
+          } catch (e) { clear = false; /* storage failing: the journal stays, and the next start tries again */ }
+          for (const l of LISTS) { const v = await readJson(`${l}.json`); db.lists[l] = Array.isArray(v) ? v.filter(goodItem) : []; }
+          const s2 = await readJson("settings.json"); db.settings = isObj(s2) ? s2 : {};
+        }
+      }
+      if (clear) { try { await be.write(JOURNAL, ""); } catch (e) { jStuck = true; } }
+      else if (parse((await be.read(JOURNAL)) || "") !== undefined) jStuck = true; // (left for the next start: a save first clears it)
+    }
     // save every list (only the changed ones are rewritten); throws when the phone wouldn't save
-    db.save = async () => { for (const l of LISTS) await writeJson(`${l}.json`, db.lists[l]); await writeJson("settings.json", db.settings); db.version++; };
+    db.save = async () => {
+      const next = {}, old = {};
+      for (const l of LISTS) next[`${l}.json`] = JSON.stringify(db.lists[l]);
+      next["settings.json"] = JSON.stringify(db.settings);
+      for (const n of FILES) old[n] = await be.read(n);
+      const ch = FILES.filter((n) => old[n] !== next[n]);
+      // (a journal that couldn't be cleared must go first, or the next start would finish it over this save)
+      if (jStuck) { await be.write(JOURNAL, ""); jStuck = false; }
+      const journal = ch.length > 1;
+      if (journal) await be.write(JOURNAL, JSON.stringify({ at: Date.now(), files: Object.fromEntries(ch.map((n) => [n, next[n]])), before: Object.fromEntries(ch.map((n) => [n, fp(old[n])])) }));
+      for (const n of ch) await writeText(n, next[n], old[n]);
+      if (journal) { try { await be.write(JOURNAL, ""); } catch (e) { jStuck = true; } }
+      db.version++;
+    };
     // apply ReptileLogic's plan ({adds, updates}) to the lists; entity ids map to list names
     const listOf = (eid) => ({ "todo.reptiles": "animals", "todo.reptile_log": "log", "todo.reptile_freezer": "freezer", "todo.reptile_deleted": "deleted", "todo.reptile_supplies": "supplies" }[eid]);
     db.apply = (plan) => {

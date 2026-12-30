@@ -756,6 +756,11 @@
     const plans = [["yearly", "Yearly", "$19.99 / Year", "7-Day Free Trial"], ["monthly", "Monthly", "$2.99 / Month", ""], ["lifetime", "Lifetime", "$44.99 Once", ""]]
       .map(([k, a, b, c]) => [k, a, store ? (pr[k] ? pr[k].price + (k === "yearly" ? " / Year" : k === "monthly" ? " / Month" : " Once") : "") : b, store ? (pr[k] && pr[k].trial ? "7-Day Free Trial" : "") : c]);
     const owned = store && BILL.owned, busy = store && BILL.state.busy;
+    // what was bought: the plan, its renewal or end date when the store gives one, and Upgrade To Lifetime for a subscriber
+    // (as Siphon's More → Siphon Pro; s-fishroom found only a thank-you line there)
+    const sub = owned && !BILL.lifetime ? BILL.sub : null, day = (iso) => { const d = iso ? new Date(/^\d+$/.test(String(iso)) ? +iso : iso) : null; return d && !isNaN(d) ? d.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" }) : ""; };
+    const planLine = !owned ? "" : BILL.lifetime ? "Your Plan: Lifetime. Yours to keep, no renewal." : sub ? `Your Plan: ${sub.plan === "yearly" ? "Yearly" : sub.plan === "monthly" ? "Monthly" : "Subscription"}${sub.grace ? `. ${IOS ? "The App Store" : "Google Play"} couldn't take the last payment: update it to keep Pro.` : sub.willCancel ? (day(sub.renews) ? `. Ends on ${day(sub.renews)}: it won't renew.` : ". It won't renew.") : day(sub.renews) ? `. Renews on ${day(sub.renews)}.` : `. Renews automatically until you cancel in ${IOS ? "the App Store" : "Google Play"}.`}` : "";
+    const life = plans.find((x) => x[0] === "lifetime");
     const status = /*@test*/test ? (PRO.active ? "⭐ Pro is unlocked on this test build." : "Showing the free version on this test build.")
       : /*@end-test*/BETA ? "⭐ Pro is unlocked for every tester. Thank you for testing!" : owned ? (BILL.lifetime ? "⭐ Pro is yours for life. Thank you!" : "⭐ Pro is on. Thank you!")
       : store && BILL.pending ? "⏳ Purchase pending: Pro unlocks as soon as the store confirms the payment."
@@ -764,14 +769,17 @@
       <div class="muted">You have ${n} active ${n === 1 ? "colony" : "colonies"}.</div>
       ${plans.map(([k, a, b, c]) => store && !owned ? `<button class="btn plan" data-buy="${k}" ${busy || !b ? "disabled" : ""}><b>${a}</b><span>${esc(b || "Not Listed Yet")}${c ? ` · ${c}` : ""}</span></button>` : `<div class="plan"><b>${a}</b><span>${esc(b)}${c ? ` · ${c}` : ""}</span></div>`).join("")}
       <p class="muted" id="prostat">${esc(status)}</p>
+      ${planLine ? `<p id="proplan">${esc(planLine)}</p>` : ""}
+      ${sub && life && life[2] ? `<button class="btn plan" id="pupgrade" data-buy="lifetime" ${busy ? "disabled" : ""}><b>Upgrade To Lifetime</b><span>${esc(life[2])}</span></button><p class="muted small">Buying Lifetime doesn't stop your subscription: cancel it with Manage Subscription afterwards.</p>` : ""}
       ${/*@test*/test ? `<button class="btn" id="pfree">${PRO.active ? "Preview Free Version" : "Show Pro Again"}</button>` : /*@end-test*/""}
-      ${store ? `<button class="btn" id="prestore" ${busy ? "disabled" : ""}>Restore Purchase</button>${!IOS && BILL.sub ? `<button class="btn" id="pmanage">Manage Subscription</button>` : ""}` : ""}
+      ${store ? `<button class="btn" id="prestore" ${busy ? "disabled" : ""}>Restore Purchase</button>${BILL.sub ? `<button class="btn" id="pmanage">Manage Subscription</button>` : ""}` : ""}
       ${store ? `<p class="muted">Subscriptions renew until cancelled in your ${IOS ? "Apple Account settings" : "Google Play subscriptions"}. Payment is handled by ${IOS ? "Apple" : "Google"}.</p>` : ""}`;
     if (redraw === true) { if (sheetOpen()) $("sheetbody").innerHTML = html; } else sheet("⭐ Pro", html);
     /*@test*/const b = $("pfree"); if (b) b.onclick = () => { pref("previewFree", PRO.active ? "1" : null); closeSheet(); render(); toast(PRO.active ? "⭐ Pro On (Test Build)" : `Free Version: ${PRO.limit} Active Colonies`); };/*@end-test*/
     document.querySelectorAll("#sheetbody [data-buy]").forEach((el) => { el.onclick = () => BILL.buy(el.dataset.buy).then(() => proSheet(true)); });
     const rs = $("prestore"); if (rs) rs.onclick = () => BILL.restore().then(() => proSheet(true));
-    const mg = $("pmanage"); if (mg) mg.onclick = () => { const u = IOS ? IsoBilling.IOS_MANAGE : IsoBilling.MANAGE(CFG.appId); if (window.__openUrl) window.__openUrl(u); else window.open(u, "_blank"); };
+    // (an iPhone: Apple's own Manage Subscription screen when the plugin has it, else Apple's subscriptions page)
+    const mg = $("pmanage"); if (mg) mg.onclick = () => { const NP = P.NativePurchases; if (IOS && NP && NP.manageSubscriptions) { NP.manageSubscriptions().then(() => BILL.check && BILL.check("manage"), () => toast("⚠️ Couldn't Open Subscriptions: Open Settings, Tap Your Name, Then Subscriptions")); return; } const u = IOS ? IsoBilling.IOS_MANAGE : IsoBilling.MANAGE(CFG.appId); if (window.__openUrl) window.__openUrl(u); else window.open(u, "_blank"); };
   }
   function dataSheet() {
     const c = store.counts();
@@ -1134,6 +1142,7 @@
     await sitterRead(); await roomRead();
     if (store.lists.tanks.some((x) => !isSampleIt(x))) pref("hintFirst", "1"); // a phone with colonies already never sees first-run hints
     startCard();
+    setTimeout(startNotes, 300);
     // a reminder's tap or button, while running or from a cold start (the plugin keeps it until this listener is added)
     if (LN && LN.addListener) { try { LN.addListener("localNotificationActionPerformed", (ev) => { setTimeout(() => { remAction(ev).catch(() => {}); }, 0); }); } catch (e) { /* no taps */ } }
     startPhotoFiles();
@@ -1144,6 +1153,24 @@
     // opened from a bin label's QR code (leaflitter://colony/<id>): that colony
     try { const l = P.App && P.App.getLaunchUrl ? await P.App.getLaunchUrl() : null; if (l && l.url) openLink(l.url); } catch (e) { /* no launch link */ }
   })();
+  // What start-up found (the phone Store, as Siphon's app.js says it): a change cut off last time and undone, named, with
+  // Redo when the journal kept it, or one that was finished (damaged files are under More). Leaflitter used to say nothing.
+  function startNotes() {
+    const parts = [], redo = store.undone && store.undoneRedo ? store.undoneRedo : null;
+    const LN = (names) => (Array.isArray(names) && names.length ? ` (${names.map((n) => ({ tanks: "Colonies", log: "Log Entries", supplies: "Supplies", deleted: "Deleted Items" })[n] || n).join(", ")})` : "");
+    if (store.undone) parts.push(redo ? `↩️ A change that didn't finish saving last time was undone: ${FishStore.undoneWords(redo)}. Tap Redo to save it now.` : `↩️ A change that didn't finish saving last time was undone${LN(store.undone)}. Check your latest entries.`);
+    if (store.recovered) parts.push(`✅ A change that was cut off last time was finished${LN(store.recovered)}.`);
+    store.undone = null; store.recovered = null;
+    if (!parts.length) return;
+    let busy = false;
+    const again = async () => {
+      if (busy) return; busy = true;
+      try { const u = await local.run(() => store.redoUndone()); local.notify(); toast(`✅ Saved Again: ${FishStore.undoneWords(u)}`); }
+      catch (e) { toast(`⚠️ Not Redone: ${(e && e.message) || e}`); }
+      finally { busy = false; }
+    };
+    toast({ message: parts.join(" "), duration: redo ? 30000 : 12000, ...(redo ? { action: { text: "Redo", action: again } } : {}) });
+  }
   // Store updates (a banner when the store has a newer version, Update Required below the minimum) and What's New
   // (lib/appupdate.js from app/www/appupdate.js; tests 3130-3149): store builds only; More → What's New on any build
   let AU = null, AUL = null;

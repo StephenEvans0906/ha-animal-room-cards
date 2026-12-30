@@ -480,8 +480,8 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
       ? emptyHtml("📅", "Nothing Due Yet", "Once you add a colony, what needs misting, feeding and topping up shows here each day.", `<div class="iso-btns"><button class="k-btn pri iso-btn gold" id="addbtn">🌱 Add Your First Colony</button></div>`)
       : wbHtml + room.top + (T ? T.remindHtml(rd.p.total - rd.p.done) + (rd.p.total || cards.length ? T.viewSwitchHtml() + T.progressHtml(rd.p) : "") : "") + (cards.length ? cards.join("") : wbHtml ? "" : emptyHtml("🌿", "All Caught Up", "Every colony is tended. Nice work.", K() ? `<button class="k-btn pri iso-btn" id="isofab2">${kic("plus", 20)}Log Something</button>` : "")) + nextHtml + room.bottom;
     // (with the shared kit: Search as on the other tabs, and Tend All keeps its words: a lone drop wouldn't say what it does)
-    return bar(card, "Today", W.APPKIT ? `<button class="ib" id="searchbtn" aria-label="Search">🔍</button>${c.live.length ? `<button class="k-btn sec" id="tendall" ${st(card).tendingAll || !mist.length ? "disabled" : ""}>Tend All</button>` : ""}`
-      : c.live.length ? `<button class="ib" id="tendall" ${st(card).tendingAll || !mist.length ? "disabled" : ""}>💧 Tend All</button>` : "")
+    return bar(card, "Today", W.APPKIT ? `<button class="ib" id="searchbtn" aria-label="Search">🔍</button>${c.live.length ? `<button class="k-btn sec" id="tendall" ${st(card).tendingAll || !mist.length ? "disabled" : ""}>${st(card).tendingAll ? "Saving…" : "Tend All"}</button>` : ""}`
+      : c.live.length ? `<button class="ib" id="tendall" ${st(card).tendingAll || !mist.length ? "disabled" : ""}>${st(card).tendingAll ? "Saving…" : "💧 Tend All"}</button>` : "")
       + `<div class="iso-wrap">${samplesBar()}${body}</div>`; // (no + Log on Today: it is for checking off, and + Log covered its last row)
   }
 
