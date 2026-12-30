@@ -542,6 +542,7 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
         ${row('id="exportopen"', "⬇️", "Export", "CSV of colonies, log and money, or a full backup")}
         ${A ? row('data-app="backup"', "💾", "Save A Backup File", "Everything on this phone, in one file") : ""}
         ${A ? row('data-app="restore"', "📂", "Restore From A Backup", "Replaces what's on this phone") : ""}
+        ${A && info.autoBackup ? row('data-app="autobackup"', "🗓️", "Automatic Backup", info.autoBackup) : ""}
         ${A ? row('data-app="storage"', "📱", "Phone Data", info.counts || "") : ""}
         ${ARC.photoTL ? `<div class="muted small" id="isophsize" style="padding:6px 4px 2px" aria-live="polite"></div>` : ""}
         ${A && info.restoredAt ? row('data-app="undorestore"', "↩️", "Undo Last Restore", `Puts back what was here before the restore on ${new Date(info.restoredAt).toLocaleDateString("en-US", { month: "short", day: "numeric" })}`) : ""}
