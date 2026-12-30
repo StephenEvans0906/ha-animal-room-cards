@@ -339,7 +339,7 @@ button.k-stats { cursor: pointer; }
 /* (big text: a second row of tabs, never a row that scrolls sideways or a tab cut at the edge) */
 .k-tabs > button, .k-tabs > [role="tab"] { flex: 1 0 auto; position: relative; display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; min-width: var(--k-tap); min-height: var(--k-tap); margin: 0; padding: 0 var(--k-sp3);
   border: 0; border-radius: 0; background: transparent; color: var(--k-muted); font: 600 var(--k-fs-l)/1.2 var(--k-font-body); white-space: nowrap; box-shadow: none; cursor: pointer; }
-.k-tabs, div.k-tabs { position: sticky; top: calc(var(--k-barh) + var(--k-it)); z-index: 5; background: var(--k-bg); } /* (they stay under the bar while the page scrolls, as Siphon's always did) */
+.k-tabs, div.k-tabs { position: sticky; top: var(--k-tbh, calc(var(--k-barh) + var(--k-it))); z-index: 5; background: var(--k-bg); } /* (they stay under the bar while the page scrolls, as Siphon's always did; --k-tbh: the bar's height when big text wraps its title, Siphon's tank page) */
 .k-tabs > [aria-selected="true"] { color: var(--k-accent); background: transparent; }
 .k-tabs > [aria-selected="true"]::after { content: ""; position: absolute; left: var(--k-sp3); right: var(--k-sp3); bottom: 0; height: 3px; border-radius: 3px 3px 0 0; background: var(--k-accent); }
 @media (max-width: 440px) { .k-tabs > button, .k-tabs > [role="tab"] { padding-left: 6px; padding-right: 6px; } .k-tabs > [aria-selected="true"]::after { left: 6px; right: 6px; } } /* (a phone: five tabs stay on one row with a wider font; big text still gets a second row) */

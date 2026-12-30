@@ -267,7 +267,7 @@ button.k-stats { cursor: pointer; }
 /* (big text: a second row of tabs, never a row that scrolls sideways or a tab cut at the edge) */
 .k-tabs > button, .k-tabs > [role="tab"] { flex: 1 0 auto; position: relative; display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; min-width: var(--k-tap); min-height: var(--k-tap); margin: 0; padding: 0 var(--k-sp3);
   border: 0; border-radius: 0; background: transparent; color: var(--k-muted); font: 600 var(--k-fs-l)/1.2 var(--k-font-body); white-space: nowrap; box-shadow: none; cursor: pointer; }
-.k-tabs, div.k-tabs { position: sticky; top: calc(var(--k-barh) + var(--k-it)); z-index: 5; background: var(--k-bg); } /* (they stay under the bar while the page scrolls, as Siphon's always did) */
+.k-tabs, div.k-tabs { position: sticky; top: var(--k-tbh, calc(var(--k-barh) + var(--k-it))); z-index: 5; background: var(--k-bg); } /* (they stay under the bar while the page scrolls, as Siphon's always did; --k-tbh: the bar's height when big text wraps its title, Siphon's tank page) */
 .k-tabs > [aria-selected="true"] { color: var(--k-accent); background: transparent; }
 .k-tabs > [aria-selected="true"]::after { content: ""; position: absolute; left: var(--k-sp3); right: var(--k-sp3); bottom: 0; height: 3px; border-radius: 3px 3px 0 0; background: var(--k-accent); }
 @media (max-width: 440px) { .k-tabs > button, .k-tabs > [role="tab"] { padding-left: 6px; padding-right: 6px; } .k-tabs > [aria-selected="true"]::after { left: 6px; right: 6px; } } /* (a phone: five tabs stay on one row with a wider font; big text still gets a second row) */
@@ -646,12 +646,12 @@ label.chk input[type=checkbox] { width: 22px; height: 22px; margin: 0; accent-co
 #ov:has(> .tpage) { bottom: var(--navh, 0px) !important; } /* (the tab bar stays under a tank page, as on the other tabs and in Corkbark and Leaflitter) */
 #ov:has(> .tpage):has(~ .overlay.bsheet) { bottom: 0 !important; } /* (a sheet over the page covers the bar: app.js navCover) */
 .tpbar { position: sticky; top: 0; z-index: 6; display: flex; align-items: center; gap: 2px; min-height: 64px; padding: var(--it) 4px 0; background: var(--a-bg); }
-.ttabs { position: sticky; top: calc(64px + var(--it)); z-index: 5; background: var(--a-bg); display: flex; padding: 0 8px; border-bottom: 1px solid var(--a-line); margin-top: var(--sp3); flex-wrap: wrap; } /* (big text: a second row of tabs, never one cut at the edge) */
+.ttabs { position: sticky; top: var(--k-tbh, calc(64px + var(--it))); z-index: 5; background: var(--a-bg); display: flex; padding: 0 8px; border-bottom: 1px solid var(--a-line); margin-top: var(--sp3); flex-wrap: wrap; } /* (big text: a second row of tabs, never one cut at the edge) */
 .ttab { flex: 1 0 auto; min-height: 48px; min-width: 48px; padding: 0 10px; background: none; border: 0; color: var(--a-mu); font: inherit; font-size: var(--fs-l); font-weight: 500; position: relative; cursor: pointer; white-space: nowrap; }
 .ttab[aria-selected=true] { color: var(--a-ac); }
 .tpanel { padding: var(--sp3) var(--sp4) 0; }
-.tpanel * { scroll-margin-top: calc(64px + var(--tth, 52px) + 8px + var(--it)); } /* (scrolled to, a button stays clear of the sticky bar and tabs: the tour's ring) */
-.tpage > .k-pills > * { scroll-margin-top: calc(64px + 8px + var(--it)); } /* (the quick pills sit above the tabs: clear of the sticky bar only) */
+.tpanel * { scroll-margin-top: calc(var(--k-tbh, calc(64px + var(--it))) + var(--tth, 52px) + 8px); } /* (scrolled to, a button stays clear of the sticky bar and tabs: the tour's ring) */
+.tpage > .k-pills > * { scroll-margin-top: calc(var(--k-tbh, calc(64px + var(--it))) + 8px); } /* (the quick pills sit above the tabs: clear of the sticky bar only) */
 .tpanel > .banner { margin-bottom: 8px; }
 /* the tank page with the shared app kit (apps/shared/appkit.js .k-hero / .k-pills / .k-tabs): the page has no side padding of its own, so its parts get the 16px gutter here */
 .tpage > .k-hero, .tpage > .k-hero-ph { margin-left: var(--k-sp4); margin-right: var(--k-sp4); }
@@ -2081,7 +2081,7 @@ button.k-stats { cursor: pointer; }
 /* (big text: a second row of tabs, never a row that scrolls sideways or a tab cut at the edge) */
 .k-tabs > button, .k-tabs > [role="tab"] { flex: 1 0 auto; position: relative; display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; min-width: var(--k-tap); min-height: var(--k-tap); margin: 0; padding: 0 var(--k-sp3);
   border: 0; border-radius: 0; background: transparent; color: var(--k-muted); font: 600 var(--k-fs-l)/1.2 var(--k-font-body); white-space: nowrap; box-shadow: none; cursor: pointer; }
-.k-tabs, div.k-tabs { position: sticky; top: calc(var(--k-barh) + var(--k-it)); z-index: 5; background: var(--k-bg); } /* (they stay under the bar while the page scrolls, as Siphon's always did) */
+.k-tabs, div.k-tabs { position: sticky; top: var(--k-tbh, calc(var(--k-barh) + var(--k-it))); z-index: 5; background: var(--k-bg); } /* (they stay under the bar while the page scrolls, as Siphon's always did; --k-tbh: the bar's height when big text wraps its title, Siphon's tank page) */
 .k-tabs > [aria-selected="true"] { color: var(--k-accent); background: transparent; }
 .k-tabs > [aria-selected="true"]::after { content: ""; position: absolute; left: var(--k-sp3); right: var(--k-sp3); bottom: 0; height: 3px; border-radius: 3px 3px 0 0; background: var(--k-accent); }
 @media (max-width: 440px) { .k-tabs > button, .k-tabs > [role="tab"] { padding-left: 6px; padding-right: 6px; } .k-tabs > [aria-selected="true"]::after { left: 6px; right: 6px; } } /* (a phone: five tabs stay on one row with a wider font; big text still gets a second row) */

@@ -2030,6 +2030,9 @@ class FishRoomCard extends RoomCardBase {
     const tabs = [...r.querySelectorAll("[data-ttab]")];
     const tbar = r.querySelector(".ttabs"); // (big text wraps the tabs onto two rows: what's scrolled to stays clear of all of them)
     if (tbar && typeof ResizeObserver === "function") { const put = () => { const pg = tbar.closest(".tpage") || tbar.parentElement; if (pg) pg.style.setProperty("--tth", tbar.offsetHeight + "px"); }; put(); new ResizeObserver(put).observe(tbar); }
+    // (big text wraps a long tank name onto two lines: the tabs stick under the whole bar, not under the top 64px of it)
+    const pbar = r.querySelector(".tpage > .tpbar");
+    if (pbar && typeof ResizeObserver === "function") { const put = () => { const pg = pbar.closest(".tpage"); if (pg && pbar.offsetHeight) pg.style.setProperty("--k-tbh", pbar.offsetHeight + "px"); }; put(); new ResizeObserver(put).observe(pbar); }
     const toTab = (k) => { if (!this._appTabQuick(k)) { s.ttab = k; this._render(); } this._appFocus = `#tt-${s.ttab}`; this._appDoFocus(); };
     tabs.forEach((el) => {
       el.addEventListener("click", () => toTab(el.dataset.ttab));
