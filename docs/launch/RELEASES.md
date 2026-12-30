@@ -96,7 +96,8 @@ The log fell 5 days behind once (Dec 24-29). From now on step 9 happens in the s
 | 2026-12-28 | Leaflitter | App Store | 1.0 / 5031 | e22d587 | Submitted; issue reply, resubmitted; Waiting for Review; manual release |
 | 2026-12-29 | Siphon | Google Play (closed testing) | 1.0.10 / 10 | 237256f | In Google review. Missing the a628d89a fixes (tankmate memory, wide-font cut-offs): next update |
 | 2026-12-29 | Siphon | App Store | 1.0.2 / 5032 | 237256f | Not submitted: CI found real bugs; replaced by the a628d89a build |
-| 2026-12-29 | Siphon | App Store | 1.0.2 / 5033 | a628d89 | Submitted 10:06 PM AZ from GitHub Actions (siphon-ios-submit); releases automatically after approval |
+| 2026-12-29 | Siphon | App Store | 1.0.2 / 5033 | a628d89 | Submitted 10:06 PM AZ; pulled back 10:22 PM (notes left out Your Own Jobs and reminder taps) |
+| 2026-12-29 | Siphon | App Store | 1.0.2 / 5034 | 7ea6f9c | Submitted 10:22 PM AZ (siphon-ios-submit --resubmit); releases automatically after approval |
 
 ## After Duet R11 (Stephen, Dec 27 2026)
 - Split the GitHub test run across 3 machines (a matrix in .github/workflows/test.yml, each running a third of test/run.js),
