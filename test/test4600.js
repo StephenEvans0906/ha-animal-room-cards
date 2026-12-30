@@ -171,7 +171,7 @@ async function open(url, data, config = {}) {
   assert.strictEqual(adds.length, 1, "one record sent");
   const pd = P(adds[0].service_data.description);
   assert.ok(adds[0].target.entity_id === "todo.reptile_log" && pd.type === "freezer" && pd.kind === "pull" && pd.qty === 1 && pd.item === "small_rats" && pd.animalId === "bowser", "a freezer pull, qty 1, for Bowser: " + adds[0].service_data.description);
-  assert.strictEqual(t.toast(), `✅ Pulled 1 Small Rats For Bowser (${count0 - 1} Left)`, "with a toast");
+  assert.strictEqual(t.toast(), `✅ Pulled 1 Small Rat For Bowser (${count0 - 1} Left)`, "with a toast");
   const done = t.$(".qpull[disabled]");
   assert.ok(done && done.textContent === "✓ Pulled" && !t.$('[data-act="pullnow"][data-id="bowser"]'), "the row now says ✓ Pulled");
   const n1 = t.H.calls.length;

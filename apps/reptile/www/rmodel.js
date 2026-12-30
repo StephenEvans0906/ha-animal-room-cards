@@ -283,6 +283,7 @@
   // the prey rule when the guide gives none: growing snakes 10-15% of body weight, adults 5-7%
   const PREY_RULE = { grow: [10, 15], adult: [5, 7] };
   // the freezer: a purchase still in it past this many days is Old (9 months, as the Reptile Room card has it)
+  const REGURG_DAYS = 14;
   const OLD_DAYS = 270, SHOP_DAYS = 21, ORDER_LEAD = 14, ORDER_DAYS = 35;
   // What To Buy (the Reptile Room card's buying rules, in the app). A size with Bought From "Mail Order" (source "order")
   // that runs short before an order could arrive (2 weeks: ordered by Friday, it ships the next week) is Order Or Bridge:
@@ -292,6 +293,7 @@
   function shoppingOf(fz) {
     const shop = [], bridge = [], soon = [];
     fz.forEach((f) => {
+      if (!f.eaters || !f.eaters.length) return; // (nobody eats it: nothing to buy)
       const floor = f.warnAt != null ? f.warnAt + 1 - f.count : 0, atLow = f.warnAt != null && f.count <= f.warnAt;
       const bag = num(f.bag) > 0 ? Math.round(num(f.bag)) : null;
       if (!f.order) { const need = f.feedsIn(SHOP_DAYS); if (f.count < need || atLow) shop.push({ f, qty: Math.max(1, need - f.count, floor) }); return; }
@@ -407,6 +409,8 @@
         if (blueStale) due = roundUp(addDays(lastBlue.d.date, 14), lastBlue.d.date);
         else if (lastEnd && !(lastBlue && (!lastOffer || lastBlue.d.sortKey > lastOffer.d.sortKey) && lastBlue.d.sortKey > lastEnd.endKey)) due = roundUp(addDays(lastEnd.end, Math.min(7, every)), lastEnd.end);
         else if (lastBlue && lastShed && lastShed.d.sortKey > lastBlue.d.sortKey && (!lastOffer || lastBlue.d.sortKey > lastOffer.d.sortKey)) due = roundUp(addDays(lastShed.d.date, 1), lastShed.d.date);
+        // (Regurgitated, a Refused entry with regurg: true: the next meal waits two weeks, or one schedule when longer; corkfix #8)
+        else if (lastOffer && lastOffer.d.regurg === true) due = roundUp(addDays(lastOffer.d.date, Math.max(REGURG_DAYS, every)), lastOffer.d.date, Math.max(REGURG_DAYS, every));
         else if (lastOffer) due = lastOffer.d.type === "feed" ? roundUp(addDays(lastOffer.d.date, fday >= 0 || payday ? Math.max(1, every - 3) : every), lastOffer.d.date) : payday ? addDays(lastOffer.d.date, Math.min(retryDays, every)) : roundUp(addDays(lastOffer.d.date, Math.min(retryDays, every)), lastOffer.d.date, Math.min(retryDays, every));
         // never fed here: a payday animal is due the next payday feeding; a new arrival on its New Arrival Checklist's first
         // feeding day (Day 7 snakes, Day 2 others: Today agrees with the checklist, D5); others one schedule after the day
@@ -415,11 +419,11 @@
         // feed puts it on its real schedule
         let fresh = false;
         if (!due && !lastOffer && payday) due = roundUp(today);
-        else if (!due && !lastOffer && realDate(a.acquired)) {
+        else if (!due && !lastOffer && (realDate(a.acquired) || realDate(a.added))) {
           // (the checklist's day only when it isn't before the day the animal was added: a day already gone helps no one)
           const arrFeed = a.arrival && a.arrival.state !== "dismissed" ? a.arrival.steps.find((s) => s.k === "feed" && s.day != null) : null;
           const arrDay = arrFeed ? addDays(a.arrival.on, arrFeed.day) : "";
-          const from = realDate(a.added) && a.added > a.acquired ? a.added : a.acquired;
+          const from = realDate(a.added) && (!realDate(a.acquired) || a.added > a.acquired) ? a.added : a.acquired; // (no Acquired: the add day, so it still comes due; corkfix)
           due = arrDay && arrDay >= (realDate(a.added) ? a.added : a.arrival.on) ? arrDay : roundUp(addDays(from, every), from); fresh = true;
         }
         // Home Assistant's feeding schedule (the dashboard only: opts.haDue, from script.reptile_feeding_due's sensor, made
@@ -428,15 +432,17 @@
         const hd = haDue && haDue[a.id];
         if (hd && realDate(hd.due) && !(hd.last && lastOffer && hd.last !== `${lastOffer.d.date} ${lastOffer.d.type}`)) { due = hd.due; fresh = false; }
         if (!due) { status = "new"; statusText = "No Feeds Logged Yet"; }
-        else if (fresh && due > today) { status = "new"; statusText = "No Feeds Logged Yet"; }
+        // (never fed here, first feed still ahead: it says when, and shows in Coming Up, so it never goes quiet; corkfix #5)
+        else if (fresh && due > today) { status = "new"; statusText = `No Feeds Logged Yet · First Feed ${pretty(due, today)}`; }
         else if (due > today) { status = "ok"; statusText = `Next Feed ${pretty(due, today)}`; }
         else if (due === today) { status = "due"; statusText = "Feed Due Today"; }
         else { status = "late"; statusText = `Feed Overdue Since ${pretty(due, today)}`; }
       }
       const alerts = [];
-      let streak = 0; for (let i = mine.length - 1; i >= 0; i--) { const t = mine[i].d.type; if (t === "refuse") streak++; else if (t === "feed") break; }
+      let streak = 0; for (let i = mine.length - 1; i >= 0; i--) { const t = mine[i].d.type; if (t === "refuse" && mine[i].d.regurg !== true) streak++; else if (t === "feed") break; }
       if (blueStale && status !== "brum" && a.feedMode === "schedule") alerts.push({ k: "shed", text: `In Blue ${daysBetween(lastBlue.d.date, today)} Days: Log The Shed` });
       if (streak >= 3 && !brum.now) alerts.push({ k: "refuse", text: `${streak} Refusals In A Row` });
+      { const rg = mine.filter((l) => l.d.type === "refuse" && l.d.regurg === true && realDate(l.d.date)).pop(); if (rg && daysBetween(rg.d.date, today) <= REGURG_DAYS && !(lastFeed && lastFeed.d.sortKey > rg.d.sortKey)) alerts.push({ k: "regurg", text: `Regurgitated ${pretty(rg.d.date, today)}: Let It Rest, Next Meal Smaller` }); }
       let down = 0; for (let i = weights.length - 1; i > 0 && weights[i].g < weights[i - 1].g; i--) down++;
       const trackW = tracksWeight(a, weights.length > 0);
       if (down >= 2 && trackW && !brum.now) alerts.push({ k: "weight", text: `Losing Weight: −${fmtG(weights[weights.length - 1 - down].g - weights[weights.length - 1].g)} g Over ${down + 1} Weighings` });
@@ -595,7 +601,8 @@
       const weeks = perWeek ? count / perWeek : null;
       const order = f.source === "order";
       // low: at or under Warn At, or under 2 weeks left (a mail-order size: 5 weeks, time to order; as the card has it)
-      const low = (f.low != null && count <= f.low) || (weeks != null && weeks < (order ? 5 : 2));
+      // (a size no active animal eats is never low or on What To Buy: a spare size isn't a shopping job; corkfix #3)
+      const low = eaters.length > 0 && ((f.low != null && count <= f.low) || (weeks != null && weeks < (order ? 5 : 2)));
       const buys = fl.filter((l) => l.d.kind === "buy"), lastBuy = buys[buys.length - 1];
       // cost each: from the newest buy with a price that's still in the log (an edited or deleted buy changes it)
       const priced = fl.filter((l) => l.d.kind === "buy" && num(l.d.price) != null && +l.d.qty > 0).pop();
@@ -642,7 +649,7 @@
     // an animal still in quarantine is serviced last: its rows sort after everyone else's
     todayRows.forEach((r) => { r.q = !!(r.a && r.a.quarantine && !r.a.quarantine.done); });
     todayRows.sort((x, y) => (x.q ? 1 : 0) - (y.q ? 1 : 0) || x.rank - y.rank || (y.late || 0) - (x.late || 0));
-    const upcoming = active.filter((a) => a.status === "ok" && !a.away && a.due && daysBetween(today, a.due) <= 7).sort((x, y) => (x.due < y.due ? -1 : 1));
+    const upcoming = active.filter((a) => (a.status === "ok" || a.status === "new") && !a.away && a.due && daysBetween(today, a.due) <= 7).sort((x, y) => (x.due < y.due ? -1 : 1));
     // money: purchases (expense + freezer buys with a price) and sales
     const spends = logs.filter((l) => (l.d.type === "expense" || (l.d.type === "freezer" && l.d.kind === "buy")) && num(l.d.price) != null);
     const sales = logs.filter((l) => l.d.type === "sale" && num(l.d.price) != null);
@@ -738,9 +745,13 @@
     return { on: r.on, state: ["offer", "open", "dismissed"].includes(r.state) ? r.state : "offer", steps, done, by };
   }
   // what the animal page shows: each step with its due day ("Day 3 · Dec 28"), how many are done, and the done date
-  function arrivalView(arr, today) {
+  // logs (optional, the animal's own entries): a feed step is done by any feed or refusal logged on or after the arrival day,
+  // a weigh step by any weight then (auto: true, from the log, not tapped; corkfix #9)
+  function arrivalView(arr, today, logs) {
     const r = cleanArrival(arr); if (!r) return null;
-    const steps = r.steps.map((s) => ({ ...s, done: !!r.done[s.k], doneOn: r.done[s.k] || "", due: s.day == null ? "" : s.day === 0 ? `Arrival Day · ${pretty(r.on)}` : `Day ${s.day} · ${pretty(addDays(r.on, s.day))}`, dueDate: s.day == null ? "" : addDays(r.on, s.day) }));
+    const from = (types) => (Array.isArray(logs) ? logs.find((l) => l && l.d && types.includes(l.d.type) && realDate(l.d.date) && l.d.date >= r.on && (l.d.type !== "weight" || num(l.d.grams) > 0)) : null);
+    const auto = (s) => { if (r.done[s.k]) return ""; const l = s.log === "feed" ? from(["feed", "refuse"]) : s.log === "weight" ? from(["weight"]) : null; return l ? l.d.date : ""; };
+    const steps = r.steps.map((s) => ({ ...s, auto: !!auto(s), done: !!r.done[s.k] || !!auto(s), doneOn: r.done[s.k] || auto(s) || "", due: s.day == null ? "" : s.day === 0 ? `Arrival Day · ${pretty(r.on)}` : `Day ${s.day} · ${pretty(addDays(r.on, s.day))}`, dueDate: s.day == null ? "" : addDays(r.on, s.day) }));
     const n = steps.filter((s) => s.done).length, all = n === steps.length;
     return { ...r, steps, count: n, total: steps.length, allDone: all, doneOn: all ? steps.map((s) => s.doneOn).sort().pop() : "", late: !all && steps.some((s) => !s.done && s.dueDate && s.dueDate < today) };
   }
