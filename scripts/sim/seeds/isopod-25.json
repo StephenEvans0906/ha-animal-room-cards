@@ -1,0 +1,219 @@
+{
+ "app": "isopod",
+ "_about": "Leaflitter: 25 bins; feeding/misting staggered so some are due today and some overdue; a few count updates.",
+ "colonies": [
+  {
+   "species": "Dairy Cow",
+   "guideId": "laevis-dairy-cow",
+   "count": "10",
+   "addedDaysAgo": 30,
+   "lastFedDaysAgo": 0,
+   "lastCountDaysAgo": 10,
+   "lastCount": "20"
+  },
+  {
+   "species": "Orange Scaber",
+   "guideId": "scaber-orange",
+   "count": "17",
+   "addedDaysAgo": 36,
+   "lastFedDaysAgo": 1
+  },
+  {
+   "species": "Dalmatian",
+   "guideId": "scaber-dalmatian",
+   "count": "24",
+   "addedDaysAgo": 42,
+   "lastFedDaysAgo": 2
+  },
+  {
+   "species": "Panda King",
+   "guideId": "laevis-panda",
+   "count": "31",
+   "addedDaysAgo": 48,
+   "lastFedDaysAgo": 3
+  },
+  {
+   "species": "Magic Potion",
+   "guideId": "dilatatus-magic-potion",
+   "count": "38",
+   "addedDaysAgo": 54,
+   "lastFedDaysAgo": 4,
+   "lastCountDaysAgo": 14,
+   "lastCount": "32"
+  },
+  {
+   "species": "Orange Expansus",
+   "guideId": "expansus-orange",
+   "count": "45",
+   "addedDaysAgo": 60,
+   "lastFedDaysAgo": 5
+  },
+  {
+   "species": "High Yellow",
+   "guideId": "ornatus-high-yellow",
+   "count": "52",
+   "addedDaysAgo": 66,
+   "lastFedDaysAgo": 6
+  },
+  {
+   "species": "Wild Type Vulgare",
+   "guideId": "armadillidium-vulgare",
+   "count": "59",
+   "addedDaysAgo": 72,
+   "lastFedDaysAgo": 7
+  },
+  {
+   "species": "MP Vulgare",
+   "guideId": "vulgare-magic-potion",
+   "count": "66",
+   "addedDaysAgo": 78,
+   "lastFedDaysAgo": 8,
+   "lastCountDaysAgo": 18,
+   "lastCount": "44"
+  },
+  {
+   "species": "Orange Vigor",
+   "guideId": "vulgare-orange-vigor",
+   "count": "13",
+   "addedDaysAgo": 84,
+   "lastFedDaysAgo": 0
+  },
+  {
+   "species": "Zebra",
+   "guideId": "armadillidium-maculatum",
+   "count": "20",
+   "addedDaysAgo": 90,
+   "lastFedDaysAgo": 1
+  },
+  {
+   "species": "Yellow Zebra",
+   "guideId": "maculatum-yellow",
+   "count": "27",
+   "addedDaysAgo": 96,
+   "lastFedDaysAgo": 2
+  },
+  {
+   "species": "Dubrovnik",
+   "guideId": "klugii-dubrovnik",
+   "count": "34",
+   "addedDaysAgo": 102,
+   "lastFedDaysAgo": 3,
+   "lastCountDaysAgo": 22,
+   "lastCount": "56"
+  },
+  {
+   "species": "Peach Nasatum",
+   "guideId": "nasatum-peach",
+   "count": "41",
+   "addedDaysAgo": 108,
+   "lastFedDaysAgo": 4
+  },
+  {
+   "species": "Werneri",
+   "guideId": "porcellio-werneri",
+   "count": "48",
+   "addedDaysAgo": 114,
+   "lastFedDaysAgo": 5
+  },
+  {
+   "species": "Haasi",
+   "guideId": "porcellio-haasi",
+   "count": "55",
+   "addedDaysAgo": 120,
+   "lastFedDaysAgo": 6
+  },
+  {
+   "species": "Bolivari",
+   "guideId": "porcellio-bolivari",
+   "count": "62",
+   "addedDaysAgo": 126,
+   "lastFedDaysAgo": 7,
+   "lastCountDaysAgo": 26,
+   "lastCount": "68"
+  },
+  {
+   "species": "Lava",
+   "guideId": "scaber-lava",
+   "count": "69",
+   "addedDaysAgo": 132,
+   "lastFedDaysAgo": 8
+  },
+  {
+   "species": "Koi",
+   "guideId": "scaber-koi",
+   "count": "16",
+   "addedDaysAgo": 138,
+   "lastFedDaysAgo": 0
+  },
+  {
+   "species": "Orange Laevis",
+   "guideId": "laevis-orange",
+   "count": "23",
+   "addedDaysAgo": 144,
+   "lastFedDaysAgo": 1
+  },
+  {
+   "species": "Milkback",
+   "guideId": "laevis-milkback",
+   "count": "30",
+   "addedDaysAgo": 150,
+   "lastFedDaysAgo": 2,
+   "lastCountDaysAgo": 30,
+   "lastCount": "80"
+  },
+  {
+   "species": "Grey Scaber",
+   "guideId": "porcellio-scaber",
+   "count": "37",
+   "addedDaysAgo": 156,
+   "lastFedDaysAgo": 3
+  },
+  {
+   "species": "Gestroi",
+   "guideId": "armadillidium-gestroi",
+   "count": "44",
+   "addedDaysAgo": 162,
+   "lastFedDaysAgo": 4
+  },
+  {
+   "species": "Succinctus",
+   "guideId": "porcellio-succinctus",
+   "count": "51",
+   "addedDaysAgo": 168,
+   "lastFedDaysAgo": 5
+  },
+  {
+   "species": "Calico Vulgare",
+   "guideId": "vulgare-calico",
+   "count": "58",
+   "addedDaysAgo": 174,
+   "lastFedDaysAgo": 6,
+   "lastCountDaysAgo": 34,
+   "lastCount": "92"
+  }
+ ],
+ "log": [
+  {
+   "daysAgo": 14,
+   "species": "Dairy Cow",
+   "event": "Mancae Spotted"
+  },
+  {
+   "daysAgo": 6,
+   "species": "",
+   "event": "Bought",
+   "what": "Oak Leaf Litter",
+   "price": "14.99",
+   "cat": "Substrate"
+  },
+  {
+   "daysAgo": 4,
+   "species": "Zebra",
+   "event": "Sold",
+   "quantity": "10",
+   "price": "40",
+   "buyer": "Local Keeper",
+   "cat": "Isopods"
+  }
+ ]
+}

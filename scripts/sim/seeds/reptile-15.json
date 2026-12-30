@@ -1,0 +1,209 @@
+{
+ "app": "reptile",
+ "_about": "Corkbark: 15 animals, some feeds due today, a few overdue (Noodle, Hog, Fig), sheds and weights. daysAgo counts back from the session's start.",
+ "animals": [
+  {
+   "name": "Noodle",
+   "species": "Ball Python",
+   "guide": "ball-python",
+   "stage": "adult",
+   "sex": "Female",
+   "feedDays": 14,
+   "prey": "Medium Rat",
+   "acquiredDaysAgo": 400,
+   "lastFedDaysAgo": 9,
+   "lastShedDaysAgo": 40
+  },
+  {
+   "name": "Biscuit",
+   "species": "Ball Python",
+   "guide": "ball-python",
+   "stage": "juv",
+   "sex": "Male",
+   "feedDays": 7,
+   "prey": "Small Rat",
+   "acquiredDaysAgo": 120,
+   "lastFedDaysAgo": 8,
+   "lastShedDaysAgo": 25
+  },
+  {
+   "name": "Mochi",
+   "species": "Corn Snake",
+   "guide": "corn-snake",
+   "stage": "adult",
+   "sex": "Female",
+   "feedDays": 10,
+   "prey": "Adult Mouse",
+   "acquiredDaysAgo": 700,
+   "lastFedDaysAgo": 4,
+   "lastShedDaysAgo": 18
+  },
+  {
+   "name": "Rusty",
+   "species": "Corn Snake",
+   "guide": "corn-snake",
+   "stage": "juv",
+   "sex": "Male",
+   "feedDays": 7,
+   "prey": "Hopper Mouse",
+   "acquiredDaysAgo": 90,
+   "lastFedDaysAgo": 7
+  },
+  {
+   "name": "Sunny",
+   "species": "Leopard Gecko",
+   "guide": "leopard-gecko",
+   "stage": "adult",
+   "sex": "Female",
+   "feedDays": 3,
+   "prey": "Dubia Roaches",
+   "acquiredDaysAgo": 500,
+   "lastFedDaysAgo": 1,
+   "lastShedDaysAgo": 12
+  },
+  {
+   "name": "Pebble",
+   "species": "Leopard Gecko",
+   "guide": "leopard-gecko",
+   "stage": "juv",
+   "sex": "Unknown",
+   "feedDays": 2,
+   "prey": "Crickets",
+   "acquiredDaysAgo": 60,
+   "lastFedDaysAgo": 3
+  },
+  {
+   "name": "Kiwi",
+   "species": "Crested Gecko",
+   "guide": "crested-gecko",
+   "stage": "adult",
+   "sex": "Male",
+   "feedDays": 3,
+   "prey": "Fruit Diet",
+   "acquiredDaysAgo": 300,
+   "lastFedDaysAgo": 2,
+   "lastShedDaysAgo": 30
+  },
+  {
+   "name": "Fig",
+   "species": "Gargoyle Gecko",
+   "guide": "gargoyle-gecko",
+   "stage": "adult",
+   "sex": "Female",
+   "feedDays": 3,
+   "prey": "Fruit Diet",
+   "acquiredDaysAgo": 250,
+   "lastFedDaysAgo": 5
+  },
+  {
+   "name": "Spike",
+   "species": "Bearded Dragon",
+   "guide": "bearded-dragon",
+   "stage": "adult",
+   "sex": "Male",
+   "feedDays": 2,
+   "prey": "Dubia Roaches",
+   "acquiredDaysAgo": 800,
+   "lastFedDaysAgo": 1
+  },
+  {
+   "name": "Zest",
+   "species": "Veiled Chameleon",
+   "guide": "veiled-chameleon",
+   "stage": "juv",
+   "sex": "Male",
+   "feedDays": 1,
+   "prey": "Crickets",
+   "acquiredDaysAgo": 45,
+   "lastFedDaysAgo": 1,
+   "lastShedDaysAgo": 20
+  },
+  {
+   "name": "Hog",
+   "species": "Western Hognose",
+   "guide": "western-hognose-snake",
+   "stage": "adult",
+   "sex": "Male",
+   "feedDays": 7,
+   "prey": "Small Mouse",
+   "acquiredDaysAgo": 350,
+   "lastFedDaysAgo": 12,
+   "lastShedDaysAgo": 15
+  },
+  {
+   "name": "Bandit",
+   "species": "California Kingsnake",
+   "guide": "california-kingsnake",
+   "stage": "adult",
+   "sex": "Female",
+   "feedDays": 10,
+   "prey": "Adult Mouse",
+   "acquiredDaysAgo": 600,
+   "lastFedDaysAgo": 6
+  },
+  {
+   "name": "Tank",
+   "species": "Russian Tortoise",
+   "guide": "russian-tortoise",
+   "stage": "adult",
+   "sex": "Male",
+   "feedDays": 1,
+   "prey": "Greens",
+   "acquiredDaysAgo": 900,
+   "lastFedDaysAgo": 0
+  },
+  {
+   "name": "Blu",
+   "species": "Blue Poison Dart Frog",
+   "guide": "blue-poison-dart-frog",
+   "stage": "adult",
+   "sex": "Unknown",
+   "feedDays": 2,
+   "prey": "Fruit Flies",
+   "acquiredDaysAgo": 150,
+   "lastFedDaysAgo": 2
+  },
+  {
+   "name": "Lotus",
+   "species": "Axolotl",
+   "guide": "axolotl",
+   "stage": "adult",
+   "sex": "Female",
+   "feedDays": 3,
+   "prey": "Axolotl Pellets",
+   "acquiredDaysAgo": 200,
+   "lastFedDaysAgo": 4
+  }
+ ],
+ "log": [
+  {
+   "daysAgo": 60,
+   "type": "weight",
+   "animal": "Noodle",
+   "grams": 1650
+  },
+  {
+   "daysAgo": 5,
+   "type": "weight",
+   "animal": "Noodle",
+   "grams": 1610
+  },
+  {
+   "daysAgo": 30,
+   "type": "weight",
+   "animal": "Biscuit",
+   "grams": 240
+  },
+  {
+   "daysAgo": 2,
+   "type": "weight",
+   "animal": "Biscuit",
+   "grams": 310
+  },
+  {
+   "daysAgo": 3,
+   "type": "refuse",
+   "animal": "Noodle"
+  }
+ ]
+}

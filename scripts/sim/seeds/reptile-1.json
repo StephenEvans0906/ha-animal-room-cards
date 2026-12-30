@@ -1,0 +1,17 @@
+{
+ "app": "reptile",
+ "_about": "Corkbark: one leopard gecko, fed 2 days ago (feeds every 3).",
+ "animals": [
+  {
+   "name": "Gecko",
+   "species": "Leopard Gecko",
+   "guide": "leopard-gecko",
+   "stage": "adult",
+   "sex": "Female",
+   "feedDays": 3,
+   "prey": "Crickets",
+   "acquiredDaysAgo": 30,
+   "lastFedDaysAgo": 2
+  }
+ ]
+}
