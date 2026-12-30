@@ -204,6 +204,9 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
 .iso-app[data-fab] { padding-bottom: max(calc(var(--ib, 0px) + 160px), var(--k-toastclear, 0px)); }
 /* tap targets at least 48px in the app (the card's popups give some buttons 44px, the money page's chips 32-40px) */
 :host .modal .row2 > button.primary, :host .logedit button.primary, :host .kv button.link.small, :host .kv .del, :host button.x, :host .phbtn, :host .mentrybtns > button, :host .mchip, :host .msubtabs > .mchip, :host .msubtabs.mseg > .mchip, :host .mthb, :host .mperbtn { min-height: 48px; }
+/* Money's sort headings: a short one (In) is narrower than a finger, so its tap area reaches half the 14px column gap on
+   each side (44px+ wide, no change to how it looks; Siphon's are 48px already: cards/applayout.js [data-msort]; test5652) */
+:host .mthead > .mamt > .mthb { position: relative; } :host .mthead > .mamt > .mthb::after { content: ""; position: absolute; top: 0; bottom: 0; left: -7px; right: -7px; }
 :host .gchip, :host .msubtabs.mseg > .mchip { min-width: 48px; }
 /* the photo source sheet (📷 Take Photo / Choose From Photos, cards/shared.js): its Cancel clear of the gesture bar or taskbar, its buttons clear of the toast */
 :host .phsrc .phsrcsh { padding-bottom: calc(16px + max(var(--ib, 0px), var(--arc-overlay-bottom, 0px))); }

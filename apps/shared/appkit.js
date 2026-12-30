@@ -499,11 +499,13 @@ details.k-fsect > summary:focus-visible { outline: 2px solid var(--k-accent); ou
 
   // ---------- mount ----------
   const done = new WeakSet();
+  const shadows = []; // (the card shadow roots mounted, for the popup helpers below: no walk over the whole page)
   let sheet = null;
   function mount(root) {
     root = root || W.document;
     if (!root || done.has(root)) return false;
     done.add(root);
+    if (root.host) shadows.push(root);
     try {
       if (!sheet) { sheet = new W.CSSStyleSheet(); sheet.replaceSync(css); }
       if (!("adoptedStyleSheets" in root)) throw new Error("no adoptedStyleSheets");
@@ -986,7 +988,7 @@ details.k-fsect > summary:focus-visible { outline: 2px solid var(--k-accent); ou
   //   carry on from there instead of starting again at the top.
   const FOC = 'button:not([disabled]), a[href], input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), summary, [tabindex]:not([tabindex="-1"])';
   const CTRL = 'button, a[href], input, select, textarea, summary, [role="button"], [role="tab"], [role="menuitem"], [role="option"], [role="radio"], [role="checkbox"], [tabindex]';
-  const roots = (doc) => { const out = [doc]; doc.querySelectorAll("*").forEach((e) => { if (e.shadowRoot) out.push(e.shadowRoot); }); return out; };
+  const roots = (doc) => [doc, ...shadows.filter((r) => r.host.isConnected && r.host.ownerDocument === doc)];
   const shown = (e) => { if (!e || !e.isConnected || !e.getClientRects().length) return false; const c = (e.ownerDocument.defaultView || W).getComputedStyle(e); return c.visibility !== "hidden" && c.display !== "none"; };
   const blocked = (e) => !!(e.closest && e.closest('[inert], [hidden], [aria-hidden="true"]'));
   const within = (a, b) => { for (let n = a; n; n = n.parentNode || n.host) if (n === b) return true; return false; };
