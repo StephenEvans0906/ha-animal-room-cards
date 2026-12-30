@@ -80,3 +80,4 @@ Times are UTC in this log (Stephen is Arizona time = UTC-7; quote him local time
 | 2026-12-29 2:37 PM AZ | Cut-off text sweep: every screen, all three apps and dashboards, worst-case data at 320-800 wide and largest text; fixes plus a permanent test | 2-4 h, done 4:45-6:45 PM | |
 | 2026-12-29 3:10 PM AZ | Niche species: Siphon +250-400 (catfish first: Corydoras, L-number plecos, Synodontis, lancers, jaguar catfish; then killis, wild bettas, dwarf cichlids, loaches, gobies), plus Corkbark and Leaflitter niche batches | 3-5 h, done 6:15-8:15 PM | |
 | 2026-12-29 4:05 PM AZ | Revised (machine overload): all of today's helpers merged, one full test run, dashboards repinned, Reptiles switched, species and plant report sent | 3-4.5 h, done 7:00-8:30 PM | |
+| 2026-12-29 5:52 PM AZ | Revised: tiles fixes, Corkbark/Leaflitter guide merge (estimates labeled), one full test run, push, dashboards repinned, Reptiles switched, species report | 2-3 h, done 8:00-9:00 PM | |
