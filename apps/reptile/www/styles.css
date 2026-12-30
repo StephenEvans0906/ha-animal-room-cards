@@ -435,3 +435,5 @@ main > .k-empty:first-child { margin-top: 0; } /* (the page already starts 12 un
 .cbk-list { border-top: 1px solid var(--line); margin-top: 10px; padding-top: 8px; }
 .cbk-lhead { font-weight: 700; margin: 4px 0; }
 .cbk-copy { display: flex; flex-direction: column; align-items: flex-start; text-align: left; gap: 2px; height: auto; min-height: 56px; padding-top: 8px; padding-bottom: 8px; }
+/* Reduce Motion / Remove Animations on the phone: nothing slides or fades (accessibility audit, test5652) */
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }

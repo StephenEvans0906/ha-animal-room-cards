@@ -339,7 +339,7 @@ button.k-stats { cursor: pointer; }
 /* (big text: a second row of tabs, never a row that scrolls sideways or a tab cut at the edge) */
 .k-tabs > button, .k-tabs > [role="tab"] { flex: 1 0 auto; position: relative; display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; min-width: var(--k-tap); min-height: var(--k-tap); margin: 0; padding: 0 var(--k-sp3);
   border: 0; border-radius: 0; background: transparent; color: var(--k-muted); font: 600 var(--k-fs-l)/1.2 var(--k-font-body); white-space: nowrap; box-shadow: none; cursor: pointer; }
-.k-tabs, div.k-tabs { position: sticky; top: calc(var(--k-barh) + var(--k-it)); z-index: 5; background: var(--k-bg); } /* (they stay under the bar while the page scrolls, as Siphon's always did) */
+.k-tabs, div.k-tabs { position: sticky; top: var(--k-tbh, calc(var(--k-barh) + var(--k-it))); z-index: 5; background: var(--k-bg); } /* (they stay under the bar while the page scrolls, as Siphon's always did; --k-tbh: the bar's height when big text wraps its title, Siphon's tank page) */
 .k-tabs > [aria-selected="true"] { color: var(--k-accent); background: transparent; }
 .k-tabs > [aria-selected="true"]::after { content: ""; position: absolute; left: var(--k-sp3); right: var(--k-sp3); bottom: 0; height: 3px; border-radius: 3px 3px 0 0; background: var(--k-accent); }
 @media (max-width: 440px) { .k-tabs > button, .k-tabs > [role="tab"] { padding-left: 6px; padding-right: 6px; } .k-tabs > [aria-selected="true"]::after { left: 6px; right: 6px; } } /* (a phone: five tabs stay on one row with a wider font; big text still gets a second row) */
@@ -423,7 +423,11 @@ details.k-fsect > summary:focus-visible { outline: 2px solid var(--k-accent); ou
 .k-qmenu > button:disabled { opacity: .5; }
 .k-qmenu > button .k-svg, .k-qmenu > button svg { width: 20px; height: 20px; flex: none; color: var(--k-accent); }
 .k-qmenu > .k-qother { border-top: 1px solid var(--k-line); }`;
-  const css = FIXED + TOAST + BTN + BAR + NAV + ROWS + SHEET + LIST + MONEY + DETAIL + EMPTY + FSECT + QMENU;
+  // ---------- reduced motion (accessibility audit, Dec 30 2026; test5652): with the phone's Remove Animations / Reduce Motion
+  // on, the kit's parts change at once (no press or chevron animation). Each card keeps its own rule for its own animations.
+  const MOTION = `
+@media (prefers-reduced-motion: reduce) { [class*="k-"], [class*="k-"]::before, [class*="k-"]::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }`;
+  const css = FIXED + TOAST + BTN + BAR + NAV + ROWS + SHEET + LIST + MONEY + DETAIL + EMPTY + FSECT + QMENU + MOTION;
 
   // ---------- line icons (24 × 24, stroked in currentColor) ----------
   const P = {
@@ -972,9 +976,98 @@ details.k-fsect > summary:focus-visible { outline: 2px solid var(--k-accent); ou
     return true;
   }
 
-  W.APPKIT = { version: 1, css, mount, mounted, icon, deviceKind, deviceText, deviceWords, lineBtns, logRow, chipN, chips, viewSwitch, pref, stats, money, fab, rowIcons, ROW_IC, fsect, kitify, watch, stat, BTN_IC, hbtns, fitNav, fitWords, fitStats, fitParts, hero, empty, tiles, qmenu, qmenuBind, ICONS: P };
+  // ---------- keyboard and screen reader help for every popup (accessibility audit, Dec 30 2026; test5650) ----------
+  // All three apps, app only (never the dashboard). With a keyboard (an iPad's, a Chromebook's, a Bluetooth one on a phone):
+  // - Tab and Shift+Tab stay inside the open popup (role="dialog"): the last control wraps to the first. A showing toast's
+  //   buttons (Undo) are in the loop. A popup the page leaves controls beside (Siphon's tank page with the tab bar showing)
+  //   is left alone: Tab goes on to them.
+  // - When a popup closes (a tap, Escape, Android Back: the apps call APPKIT.closing()) and leaves focus nowhere (on the page
+  //   itself), focus goes back to the control that opened it, or the same control drawn again, so TalkBack and VoiceOver
+  //   carry on from there instead of starting again at the top.
+  const FOC = 'button:not([disabled]), a[href], input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), summary, [tabindex]:not([tabindex="-1"])';
+  const CTRL = 'button, a[href], input, select, textarea, summary, [role="button"], [role="tab"], [role="menuitem"], [role="option"], [role="radio"], [role="checkbox"], [tabindex]';
+  const roots = (doc) => { const out = [doc]; doc.querySelectorAll("*").forEach((e) => { if (e.shadowRoot) out.push(e.shadowRoot); }); return out; };
+  const shown = (e) => { if (!e || !e.isConnected || !e.getClientRects().length) return false; const c = (e.ownerDocument.defaultView || W).getComputedStyle(e); return c.visibility !== "hidden" && c.display !== "none"; };
+  const blocked = (e) => !!(e.closest && e.closest('[inert], [hidden], [aria-hidden="true"]'));
+  const within = (a, b) => { for (let n = a; n; n = n.parentNode || n.host) if (n === b) return true; return false; };
+  const deepActive = (doc) => { let a = doc.activeElement; while (a && a.shadowRoot && a.shadowRoot.activeElement) a = a.shadowRoot.activeElement; return a; };
+  const deepAt = (doc, x, y) => { let el = doc.elementFromPoint(x, y); while (el && el.shadowRoot) { const n = el.shadowRoot.elementFromPoint(x, y); if (!n || n === el) break; el = n; } return el; };
+  const isToast = (e) => !!(e.closest && e.closest("#toast, .k-toast"));
+  // the open popups (shown, not behind an inert page), and the one on top
+  function dialogs(doc) { const out = []; for (const r of roots(doc)) r.querySelectorAll('[role="dialog"], [role="alertdialog"]').forEach((d) => { if (shown(d) && !blocked(d)) out.push(d); }); return out; }
+  function topModal(doc = W.document) {
+    const ds = dialogs(doc); if (!ds.length) return null; if (ds.length === 1) return ds[0];
+    const win = doc.defaultView || W;
+    for (let i = ds.length - 1; i >= 0; i--) { const r = ds[i].getBoundingClientRect(), x = Math.min(Math.max(r.left + r.width / 2, 1), win.innerWidth - 1), y = Math.min(Math.max(r.top + Math.min(r.height / 2, 80), 1), win.innerHeight - 1), t = deepAt(doc, x, y); if (t && (within(t, ds[i]) || owned(ds[i]).some((o) => within(t, o)))) return ds[i]; }
+    return ds[ds.length - 1];
+  }
+  // what a popup holds: itself and what it owns (aria-owns: Siphon's tank page owns its + Log button and ⋮ menu)
+  function owned(d) { const r = d.getRootNode(), ids = (d.getAttribute("aria-owns") || "").split(/\s+/).filter(Boolean); return ids.map((id) => r.getElementById && r.getElementById(id)).filter(Boolean); }
+  const usable = (e) => shown(e) && !blocked(e) && e.tabIndex >= 0;
+  function trapList(d) {
+    const list = []; for (const box of [d, ...owned(d)]) { if (box.matches(FOC) && usable(box)) list.push(box); box.querySelectorAll(FOC).forEach((e) => { if (usable(e)) list.push(e); }); }
+    return list;
+  }
+  function onTab(e, doc) {
+    if (e.key !== "Tab" || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
+    const d = topModal(doc); if (!d) return;
+    const inside = (x) => within(x, d) || owned(d).some((o) => within(x, o));
+    const win = doc.defaultView || W;
+    // controls the page leaves usable beside the popup (not covered by it, not inert): Tab goes on to them as usual
+    for (const r of roots(doc)) for (const x of r.querySelectorAll(FOC)) {
+      if (inside(x) || isToast(x) || !usable(x)) continue;
+      const b = x.getBoundingClientRect(); if (b.bottom <= 0 || b.top >= win.innerHeight || b.right <= 0 || b.left >= win.innerWidth) continue;
+      const t = deepAt(doc, Math.min(Math.max(b.left + b.width / 2, 1), win.innerWidth - 1), Math.min(Math.max(b.top + b.height / 2, 1), win.innerHeight - 1));
+      if (t && (within(t, x) || within(x, t))) return;
+    }
+    const toasts = []; for (const r of roots(doc)) r.querySelectorAll("#toast button, .k-toast button").forEach((x) => { if (usable(x) && !inside(x)) toasts.push(x); });
+    const list = trapList(d).concat(toasts); if (!list.length) return;
+    const a = deepActive(doc), i = list.indexOf(a);
+    let n = null;
+    if (i >= 0) n = e.shiftKey ? (i === 0 ? list[list.length - 1] : null) : (i === list.length - 1 ? list[0] : null);
+    else if (a && a !== doc.body && inside(a)) { // (on the title, or a menu choice: the next control after it, wrapping)
+      const after = list.filter((x) => a.compareDocumentPosition(x) & 4), before = list.filter((x) => a.compareDocumentPosition(x) & 2);
+      n = e.shiftKey ? (before.length ? null : list[list.length - 1]) : (after.length ? null : list[0]);
+    } else n = e.shiftKey ? list[list.length - 1] : list[0];
+    if (n) { e.preventDefault(); try { n.focus(); } catch (err) { /* not focusable */ } }
+  }
+  // the controls tapped lately (newest last), each with a way to find it again once the page is drawn again
+  const taps = [];
+  function remember(el) {
+    if (!el || !el.closest) return; const c = el.closest(CTRL); if (!c) return;
+    let key = c.id ? `#${W.CSS && W.CSS.escape ? W.CSS.escape(c.id) : c.id}` : "";
+    if (!key) for (const at of c.attributes) if (/^data-/.test(at.name) && at.value && at.value.length < 80) { key = `${c.tagName.toLowerCase()}[${at.name}="${at.value.replace(/["\\]/g, "\\$&")}"]`; break; }
+    if (!key && c.getAttribute("aria-label")) key = `${c.tagName.toLowerCase()}[aria-label="${c.getAttribute("aria-label").replace(/["\\]/g, "\\$&")}"]`;
+    const last = taps[taps.length - 1]; if (last && last.el === c) return;
+    taps.push({ el: c, root: c.getRootNode(), key }); if (taps.length > 12) taps.shift();
+  }
+  function refocus(doc) {
+    const a = deepActive(doc); if (a && a !== doc.body && a !== doc.documentElement && a.isConnected && !blocked(a)) return false;
+    const d = topModal(doc), ok = (x) => x && usable(x) && (!d || within(x, d) || owned(d).some((o) => within(x, o)));
+    for (let i = taps.length - 1; i >= 0; i--) {
+      const t = taps[i]; let x = t.el.isConnected ? t.el : null;
+      if (!ok(x) && t.key) { try { x = [...(t.root.isConnected === false ? doc : t.root).querySelectorAll(t.key)].find(ok) || null; } catch (err) { x = null; } }
+      if (ok(x)) { try { x.focus({ preventScroll: true }); } catch (err) { continue; } if (deepActive(doc) === x) return true; }
+    }
+    return false;
+  }
+  // a popup may be closing (Escape, Back, a tap): once the app has drawn the page again, focus is put back if it was lost
+  function closing(doc = W.document) {
+    if (!doc || W.APPKIT_CARDS_ONLY) return;
+    const before = dialogs(doc).length; if (!before) return;
+    const check = () => { if (dialogs(doc).length < before) refocus(doc); };
+    for (const ms of [30, 120, 250, 600]) W.setTimeout(check, ms); // (an app may draw the page again a moment later)
+  }
+  function a11yKeys(doc) {
+    if (!doc || doc.__ka11y || W.APPKIT_CARDS_ONLY) return; doc.__ka11y = true;
+    doc.addEventListener("keydown", (e) => onTab(e, doc));
+    doc.addEventListener("keydown", (e) => { if (e.key === "Escape") closing(doc); }, true);
+    doc.addEventListener("click", (e) => { const p = e.composedPath ? e.composedPath() : []; remember(p[0] && p[0].nodeType === 1 ? p[0] : e.target); closing(doc); }, true);
+  }
+
+  W.APPKIT = { version: 1, topModal, closing, css, mount, mounted, icon, deviceKind, deviceText, deviceWords, lineBtns, logRow, chipN, chips, viewSwitch, pref, stats, money, fab, rowIcons, ROW_IC, fsect, kitify, watch, stat, BTN_IC, hbtns, fitNav, fitWords, fitStats, fitParts, hero, empty, tiles, qmenu, qmenuBind, ICONS: P };
   // (the dashboard add-on dist/app-look.js sets APPKIT_CARDS_ONLY: its styles, all .k-* classes and --k-* colors, still go on the
   // page, but the look pass rewrites only its own cards, never Home Assistant's page)
   if (W.document && W.APPKIT_CARDS_ONLY) mount(W.document);
-  else if (W.document) { mount(W.document); if (W.document.readyState === "loading") W.document.addEventListener("DOMContentLoaded", () => watch(W.document)); else watch(W.document); }
+  else if (W.document) { mount(W.document); a11yKeys(W.document); if (W.document.readyState === "loading") W.document.addEventListener("DOMContentLoaded", () => watch(W.document)); else watch(W.document); }
 })();

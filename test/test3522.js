@@ -10,7 +10,7 @@ const len = (s) => [...s].length; // Apple counts characters, an emoji or bullet
 const SITE = "https://stephenevans0906.github.io/ha-animal-room-cards/";
 const APPS = {
   corkbark: { dir: "store/ios-corkbark", cfg: "apps/reptile/app.config.json", name: "Corkbark", limit: "5 active animals", prices: { lifetime: "$69.99", yearly: "$29.99", monthly: "$3.99" } },
-  leaflitter: { dir: "store/ios-leaflitter", cfg: "apps/isopod/app.config.json", name: "Leaflitter", limit: "3 active colonies", prices: { lifetime: "$44.99", yearly: "$19.99", monthly: "$2.99" } },
+  leaflitter: { dir: "store/ios-leaflitter", cfg: "apps/isopod/app.config.json", name: "Leaflitter", limit: "5 active colonies", prices: { lifetime: "$44.99", yearly: "$19.99", monthly: "$2.99" } },
 };
 const checklist = read("docs/launch/roomapps-ios-checklist.md"), releases = read("docs/launch/RELEASES.md");
 for (const [app, A] of Object.entries(APPS)) {

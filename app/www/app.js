@@ -321,7 +321,7 @@
   $("tipskip").addEventListener("click", closeTips);
   $("tipsopen").addEventListener("click", () => { show("card"); showTips(); });
   $("tips").addEventListener("click", (e) => { if (e.target === $("tips")) closeTips(); });
-  $("tips").addEventListener("keydown", (e) => { if (e.key === "Escape") closeTips(); else if (e.key === "ArrowRight" && tipI < TIPS.length - 1) { tipI++; drawTip(); } else if (e.key === "ArrowLeft" && tipI > 0) { tipI--; drawTip(); } });
+  $("tips").addEventListener("keydown", (e) => { if (e.key === "Escape") { e.preventDefault(); closeTips(); } else if (e.key === "ArrowRight" && tipI < TIPS.length - 1) { tipI++; drawTip(); } else if (e.key === "ArrowLeft" && tipI > 0) { tipI--; drawTip(); } });
   { // a swipe left / right moves between the tips
     let x0 = null;
     $("tips").addEventListener("touchstart", (e) => { x0 = e.touches && e.touches[0] ? e.touches[0].clientX : null; }, { passive: true });
@@ -839,7 +839,7 @@
     $("pgo").textContent = store.isEmpty() ? "Import" : "Replace Everything";
     $("pgo").classList.toggle("danger", !store.isEmpty());
     $("preview").classList.remove("hidden");
-    $("preview").scrollIntoView({ behavior: "smooth", block: "start" });
+    $("preview").scrollIntoView({ behavior: window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }); // (Reduce Motion: a jump)
   }
 
   function check(text) {
@@ -1119,7 +1119,7 @@
   $("proget").addEventListener("click", () => proAsk(null));
   $("proclose").addEventListener("click", () => proSheetClose());
   $("prosheet").addEventListener("click", (e) => { if (e.target === $("prosheet")) proSheetClose(); });
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("prosheet").classList.contains("hidden")) proSheetClose(); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !e.defaultPrevented && !$("prosheet").classList.contains("hidden")) { e.preventDefault(); proSheetClose(); } });
   ["yearly", "monthly", "lifetime"].forEach((k) => $(`plan_${k}`).addEventListener("click", () => { proPlan = k; proSheetShow(); }));
   $("proplans").addEventListener("keydown", (e) => { // (a radio group: arrow keys move the pick)
     if (!["ArrowDown", "ArrowUp", "ArrowRight", "ArrowLeft"].includes(e.key)) return;
@@ -2111,8 +2111,15 @@
     if (!$("dataview").classList.contains("hidden") && startCard()) { if (APPL) navGo("tanks", true); else show("card"); return true; }
     return false;
   }
+  // Escape on a keyboard (an iPad's, a Chromebook's) is Back while a popup is open, step by step as Back is (the card's own
+  // Escape asks this first: cards/shared.js _tapWatch); APPKIT.closing() puts focus back on what opened a popup that closed
+  // (accessibility audit, test5650)
+  const kitClosing = () => { if (window.APPKIT && APPKIT.closing) APPKIT.closing(); };
+  window.ARC.appEscape = () => { if (!(window.APPKIT && APPKIT.topModal && APPKIT.topModal())) return false; kitClosing(); return goBack(); };
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !e.defaultPrevented && window.ARC.appEscape()) e.preventDefault(); });
   if (native && P.App && P.App.addListener) {
     P.App.addListener("backButton", () => {
+      kitClosing();
       if (goBack()) return;
       (P.App.minimizeApp ? P.App.minimizeApp() : P.App.exitApp()).catch(() => {}); // like other apps: back on the main screen leaves
     });
@@ -2121,7 +2128,7 @@
   // iPhone: a swipe from the left edge is Back, step by step like Android's (it never leaves the app)
   if (IOS && P.App && P.App.toggleEdgeGestureHandler) {
     P.App.toggleEdgeGestureHandler({ enabled: true }).catch(() => {});
-    P.App.addListener("edgeGesture", (g) => { if (g && g.phase === "commit" && g.swipeEdge === "left" && g.progress > 0.25) goBack(); });
+    P.App.addListener("edgeGesture", (g) => { if (g && g.phase === "commit" && g.swipeEdge === "left" && g.progress > 0.25) { kitClosing(); goBack(); } });
   }
 
   // ---- the Home Assistant link is the owner's feature: hidden until 7 taps on the build line (signing in still needs
