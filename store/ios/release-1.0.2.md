@@ -48,6 +48,6 @@ review). If they are re-made first, upload them to the 6.9" iPhone media.
 5. **Create the version.** App Store Connect → Siphon → iOS App → "+" next to the version list → 1.0.2.
 6. **Pick the build** under Build (the one just tested).
 7. **Paste What's New** from above.
-8. **Submit for Review.** Keep Manual release. The in-app purchases are already approved.
+8. **Submit for Review.** Releases automatically after approval (Stephen, Dec 29: "Auto"); submitted 2026-12-29 10:06 PM AZ, build 5033. The in-app purchases are already approved.
 9. After release: set `site/app-versions.json` siphon ios `latest` to 1.0.2, record it in `docs/launch/releases.json`, tag
    the commit (`ios-1.0.2`) and note the date in `docs/launch/ios-setup.md`.
