@@ -1,0 +1,35 @@
+# Sends Siphon's iPhone version 1.0.2 to App Review through Apple's API (scripts/ios-submit-siphon.js): version 1.0.2,
+# What's New from store/ios/release-1.0.2.md, the newest processed Codemagic build (5000+), export compliance, submit.
+# Run by hand only; a dry run reads and prints what it would do. "not ready yet" (exit 2) means the build is still
+# processing at Apple: run it again later. The key is never printed; nothing about sales or review contacts is read.
+name: siphon-ios-submit
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Dry run: only print what it would do"
+        type: boolean
+        default: true
+permissions:
+  contents: read
+concurrency:
+  group: siphon-ios-submit
+  cancel-in-progress: false
+jobs:
+  submit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: The submit checks
+        run: node test/test5403.js
+      - name: Send iPhone 1.0.2 to App Review
+        env:
+          KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          ISSUER: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          KEY_P8: ${{ secrets.APP_STORE_CONNECT_KEY_P8 }}
+          DRY: ${{ inputs.dry_run }}
+        run: node scripts/ios-submit-siphon.js $([ "$DRY" = "true" ] || echo --apply)

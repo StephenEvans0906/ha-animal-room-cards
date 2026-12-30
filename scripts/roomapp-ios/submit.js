@@ -20,13 +20,13 @@ const ALLOWED = [
   /^PATCH v1\/builds\/[\w-]+$/, /^PATCH v1\/appStoreVersions\/[\w-]+\/relationships\/build$/,
   /^POST v1\/(inAppPurchaseSubmissions|subscriptionSubmissions|reviewSubmissions|reviewSubmissionItems)$/, /^PATCH v1\/reviewSubmissions\/[\w-]+$/,
 ];
-function client({ fetch, token, appId }) {
+function client({ fetch, token, appId, allowed = ALLOWED }) {
   let tok = null, made = 0;
   const bearer = () => { if (!tok || Date.now() - made > 600e3) { tok = token(); made = Date.now(); } return tok; };
   return {
     async call(method, p, body) {
       const key = method + " " + p.split("?")[0];
-      const m = ALLOWED.map((re) => re.exec(key)).find(Boolean);
+      const m = allowed.map((re) => re.exec(key)).find(Boolean);
       if (!m) throw new Error(`refused: ${key} isn't one of the submit requests`);
       if (m[1] && /^\d+$/.test(m[1]) && m[1] !== appId) throw new Error(`refused: ${key} is another app`);
       if (key.startsWith("GET v1/builds") && !p.includes(`filter[app]=${appId}`)) throw new Error("refused: builds of another app");
