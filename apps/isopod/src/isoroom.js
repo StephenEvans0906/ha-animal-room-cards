@@ -122,7 +122,8 @@
       catch (e) { $("rt_save").disabled = false; say(`⚠️ Not Saved: ${(e && e.message) || e}`); return; }
       a.closeSheet(); redraw();
       const v = verdict(live(), t), note = v.warm.length ? ` · 🔥 Too Warm For ${v.warm.length}` : v.cold.length ? ` · ❄️ Too Cold For ${v.cold.length}` : "";
-      a.toast({ message: `✅ Room Temperature Logged: ${deg(t)}${note}`, duration: 8000, action: { text: "Undo", action: async () => {
+      // (out of range: an orange ⚠️, not a green ✅; s-shrimp, test5931)
+      a.toast({ message: `${note ? "⚠️" : "✅"} Room Temperature Logged: ${deg(t)}${note}`, duration: 8000, action: { text: "Undo", action: async () => {
         try { const now = load(); await save({ ...now, readings: now.readings.filter((x) => !(x.at === rd.at && x.t === rd.t)) }); redraw(); say("↩️ Reading Removed"); }
         catch (e) { say(`⚠️ Couldn't Undo: ${(e && e.message) || e}`); }
       } } });

@@ -357,6 +357,7 @@ const NOT_SHRIMP = /snail|nerite|ramshorn|limpet|fish|pleco|otocinclus|cory|tetr
 const fmtVal = (p, v) => { const u = wpUnit(p); return `${fmtNum(dispV(p.k, v))}${/^°[FC]$/.test(u) ? u : u ? ` ${u}` : ""}`; };
 const hasRange = (p) => p.lo != null || p.hi != null;
 const rangeTxt = (p) => { const n = (x) => fmtNum(dispV(p.k, x)); return !hasRange(p) ? "" : p.lo == null ? `≤${n(p.hi)}` : p.hi == null ? `≥${n(p.lo)}` : p.lo === p.hi ? n(p.lo) : `${n(p.lo)}–${n(p.hi)}`; };
+const rangeU = (p) => { const u = wpUnit(p), r = rangeTxt(p); return !r ? "" : `${r}${/^°[FC]$/.test(u) ? u : u ? ` ${u}` : ""}`; }; // ("75–80°F", "≤160 ppm")
 // compared in the unit shown: in °C a value on the shown edge (82 °F = 27.8 °C) is in range (0.05 °C slack)
 const outOf = (p, v) => { const sl = p.k === "temp" && TU === "C" ? 0.05 : 0, c = (x) => (sl ? +dispV(p.k, x) : +x); return (p.lo != null && c(v) < c(p.lo) - sl) || (p.hi != null && c(v) > c(p.hi) + sl); };
 // test results a kit can't give: refused when typed (values already saved are shown as they are)
@@ -1754,7 +1755,9 @@ class FishRoomCard extends RoomCardBase {
     const since = realDate(t.started) ? sinceOf(t.started) : "";
     // Smart Reminders: the tile's one line (a task past its usual), when the status line is shown
     const hab = !t.planned && !t.archived && !paused && this._show("status") && this._habTileHtml ? this._habTileHtml(t) : "";
-    return { size, level, status, temp, chips: shown, badge: this._onbBadge(t), since, hab };
+    // a value out of range from the latest test: its own line on the Tanks list rows (test5931)
+    const oor = warnOn && !t.planned && !t.archived && !paused && (t.outRange || []).length ? `Out Of Range: ${this._oorTxt(t.outRange)}` : "";
+    return { size, level, status, temp, chips: shown, badge: this._onbBadge(t), since, hab, oor };
   }
   // the tank page's four "what's next" cards: water change, feeding, last test, the next gear
   _appStatusCards(t) {
@@ -1784,6 +1787,12 @@ class FishRoomCard extends RoomCardBase {
     return out;
   }
   // Today: exactly the widget's rows (widgetRows), what was logged today, and the next six days
+  // Today's Out Of Range rows: each tank whose latest test has a value outside its target or guide range (test5931)
+  appOutRange() {
+    if (!this._show("alerts")) return [];
+    return this._model().tanks.filter((x) => !x.archived && !x.planned && x.id && !x.broken && !isKitT(x) && !this._isPaused(x) && (x.outRange || []).length)
+      .map((t) => ({ uid: t.uid, tank: t.name, text: this._oorTxt(t.outRange), why: t.outRange.map((x) => `${wpName(x.p)} ${x.p.guide ? "Guide Range" : "Target"} ${rangeU(x.p)}`).join(" · "), date: t.lastTest && t.lastTest._d.date }));
+  }
   _appToday() {
     const today = todayStr(), { tanks } = this._model();
     const live = tanks.filter((x) => !x.archived && !x.planned && x.id && !x.broken && !isKitT(x) && !this._isPaused(x));
@@ -2113,8 +2122,9 @@ class FishRoomCard extends RoomCardBase {
     const key = (e) => { const x = this._items(e); return Array.isArray(x) && !x.length ? "empty" : x; };
     const a = key(F_LOG), b = key(F_TANKS), c = key(F_SUP), today = todayStr(), tu = TU, k = this._modelKey; // TU (shown temperature unit) also changes the tests' in-range checks
     const md = JSON.stringify(this._maintSet()); // (Maintenance Days moves due dates)
-    if (k && k.a === a && k.b === b && k.c === c && k.today === today && k.tu === tu && k.md === md) return this._modelVal;
-    this._modelVal = this._buildModel(); this._modelKey = { a, b, c, today, tu, md }; this._modelBuilds = (this._modelBuilds || 0) + 1;
+    const sp = !!(window.SpeciesData && Array.isArray(window.SpeciesData.list) && window.SpeciesData.list.length); // (the guide's ranges, once it's loaded: _guideRanges)
+    if (k && k.a === a && k.b === b && k.c === c && k.today === today && k.tu === tu && k.md === md && k.sp === sp) return this._modelVal;
+    this._modelVal = this._buildModel(); this._modelKey = { a, b, c, today, tu, md, sp }; this._modelBuilds = (this._modelBuilds || 0) + 1;
     return this._modelVal;
   }
   // Maintenance Days (MAINT above): the app's setting when it has days on, else null (the dashboard: always null)
@@ -2328,7 +2338,9 @@ class FishRoomCard extends RoomCardBase {
       const lastTest = tests.length ? tests[tests.length - 1] : null;
       const latest = {};
       for (let i = tests.length - 1; i >= 0; i--) wp.forEach((p) => { const v = tests[i]._d[`p_${p.k}`]; if (latest[p.k] == null && v != null && v !== "" && !isNaN(+v)) latest[p.k] = { v: +v, date: tests[i]._d.date }; });
-      const outRange = t.planned ? [] : wp.filter((p) => latest[p.k] && outOf(p, latest[p.k].v)).map((p) => ({ p, v: latest[p.k].v }));
+      // (a value with no target of its own is held to the species guide's range for the tank's livestock: s-shrimp, test5931)
+      const gR = t.planned ? {} : this._guideRanges(t), wpS = wp.map((p) => (gR[p.k] && numOrNull(p.lo) == null && numOrNull(p.hi) == null ? { ...p, lo: gR[p.k][0], hi: gR[p.k][1], guide: true } : p));
+      const outRange = t.planned ? [] : wpS.filter((p) => latest[p.k] && outOf(p, latest[p.k].v)).map((p) => ({ p, v: latest[p.k].v }));
       // rising trend: the last three readings each went up, no water change was logged since the first of them, and the last is 30 days old at most
       const wcKeys = mine.filter((l) => l._d.type === "wc").map((l) => l._d.sortKey || 0);
       const rising = t.planned ? [] : wp.filter((p) => RISE_K.includes(p.k)).filter((p) => {
@@ -2937,7 +2949,25 @@ class FishRoomCard extends RoomCardBase {
     return false;
   }
   _viewKey() { const s = this._state; return [s.open, s.modal, s.editing, s.moving, s.sharing].map((x) => x || "").join("|"); }
-  _keepSelect(id) { return /^(mv_|f_unit$|f_cat$)/.test(id); }
+  // A water test typed and not logged yet is kept for its tank (on this screen, until the app closes): switching tabs, tapping
+  // Test again or going back to the tank brings the values back; logging it (or clearing every box) drops it (test5936)
+  _testDraftKeep(snap) {
+    const k = snap.keep, D = this._testDrafts = this._testDrafts || {}, uid = this._formUid;
+    if (this._testDraftDrop) { delete D[this._testDraftDrop]; this._testDraftDrop = null; return; }
+    if (!uid || k.ev !== "test") return;
+    const vals = {}; Object.keys(k).forEach((id) => { if (/^f_p_/.test(id) && String(k[id] || "").trim()) vals[id] = k[id]; });
+    if (Object.keys(vals).length) { if (String(k.fnote || "").trim()) vals.fnote = k.fnote; D[uid] = vals; } else delete D[uid];
+  }
+  _testDraftPut() {
+    const s = this._state, r = this.shadowRoot, ev = r.getElementById("ev");
+    this._formUid = ev ? s.open : null;
+    const D = this._testDrafts; if (!D || !s.open || !ev || ev.value !== "test" || !D[s.open]) return;
+    Object.entries(D[s.open]).forEach(([id, v]) => { const el = r.getElementById(id); if (el && !el.value) el.value = v; });
+  }
+  _keepSelect(id) { return /^(mv_|f_unit$|f_cat$|f_topu$)/.test(id); }
+  // Top Off by the inch or the gallon: the unit last logged on each tank, kept on this device (fishroom/pref.topUnit; test5930)
+  _topUnit(t) { try { const v = (JSON.parse(window.localStorage.getItem("fishroom/pref.topUnit") || "{}") || {})[t && t.uid]; return v === "gal" ? "gal" : "in"; } catch (e) { return "in"; } }
+  _topUnitSave(t, u) { try { const m = JSON.parse(window.localStorage.getItem("fishroom/pref.topUnit") || "{}") || {}; if (m[t.uid] === u) return; m[t.uid] = u; window.localStorage.setItem("fishroom/pref.topUnit", JSON.stringify(m)); } catch (e) { /* not kept: In next time */ } }
   // Edit Entry: values an entry can't lose
   _editRequired(d) { return ({ wc: ["pct"], sale: ["price"], expense: ["what", "price"], molt: ["what"], dose: ["what", "amount"], treat: ["what", "days"], note: ["note"] }[d.type] || []).concat(F_LIVE.includes(d.type) ? ["what", "count"] : []); }
   // refusals in Title Case. A value already missing in an older entry (a whole-tank Count) still lets its note be edited.
@@ -6062,6 +6092,7 @@ class FishRoomCard extends RoomCardBase {
     TU = this._tempUnit();
     const hadModal = !!this.shadowRoot.getElementById("ov");
     const snap = this._snapshot(), edKeep = this._edKeep();
+    this._testDraftKeep(snap);
     const s = this._state;
     const APP = this._app() ? window.ARC.APP : null; // the Siphon app's layout (layout: "app"); never on the dashboard
     if (APP) {
@@ -6255,7 +6286,8 @@ class FishRoomCard extends RoomCardBase {
       // Trim: pick any of the tank's plants (several at once), or type something else
       const trimBox = () => `<div class="lf trimwhat"><span id="trimlbl">${esc(lbl("what"))}</span>${actPl.length ? `<div class="seg wrap" role="group" aria-labelledby="trimlbl">${actPl.map((p) => `<button type="button" class="segb${trimSel.includes(p.id) ? " on" : ""}" data-trimpl="${esc(p.id)}" aria-pressed="${trimSel.includes(p.id)}">${esc(p.name)}</button>`).join("")}</div>` : ""}<input id="f_what" maxlength="200" list="whatlist" aria-label="${actPl.length ? "Something Else (Optional)" : esc(lbl("what"))}" placeholder="${actPl.length ? "Something else (optional)" : "e.g. Rotala"}"></div>`;
       // Top Off on a tank with its length and width: the amount In (to start) or Gal (test3111)
-      const topBox = () => `<div class="row2"><label class="lf">Amount Added (Optional)<input id="f_gal" inputmode="decimal" placeholder="e.g. 1"></label><label class="lf">Unit<select id="f_topu"><option value="in" selected>In</option><option value="gal">Gal</option></select></label></div>`;
+      // (the unit last used on this tank comes back; a redraw keeps the one showing, _keepSelect: test5930)
+      const topU = this._topUnit(t), topBox = () => `<div class="row2"><label class="lf">Amount Added (Optional)<input id="f_gal" inputmode="decimal" placeholder="e.g. 1"></label><label class="lf">Unit<select id="f_topu"><option value="in"${topU === "in" ? " selected" : ""}>In</option><option value="gal"${topU === "gal" ? " selected" : ""}>Gal</option></select></label></div>`;
       const box = (f) => f === "gal" && ev === "topoff" && topArea(t) ? topBox() : f === "what" && ev === "trim" ? trimBox() : f === "cat" && catAuto
         ? `<div class="muted small catline">Category: ${esc(window.ARC.showLabel(catPick || catFor(t, selVal)))} <button class="link" id="f_catchg">Change</button><input type="hidden" id="f_cat" value="${esc(catPick || catFor(t, selVal))}"></div>`
         : `<label class="lf">${esc(lbl(f))}${ctl(f)}</label>`;
@@ -6294,7 +6326,7 @@ class FishRoomCard extends RoomCardBase {
       if (!t.planned && t.testInfo && (t.testInfo.due || t.testInfo.late)) alerts.push(`Water Test ${dueW(t.testInfo)}`);
       if (!t.planned) t.doseDue.forEach((x) => alerts.push(`${withNoun(x.what, "Dose")} ${dueW(x)}`));
       if (t.health && ["gone", "stalled"].includes(t.health.k)) alerts.push(t.health.text);
-      t.outRange.forEach((x) => alerts.push(`${wpName(x.p)} ${fmtVal(x.p, x.v)} (Target ${rangeTxt(x.p)})`));
+      t.outRange.forEach((x) => alerts.push(`${wpName(x.p)} ${fmtVal(x.p, x.v)} (${x.p.guide ? "Guide Range" : "Target"} ${rangeTxt(x.p)})`));
       if (t.feedStatus === "late") alerts.push(t.feedText);
       const moltHtml = t.moltInfo.map((m) => `<div class="kv"><span>🦐 ${esc(m.who)}</span><span>Molted ${pretty(m.last)} (${agoT(m.last)})${m.avg ? ` · ~${m.avg}-Day Cycle, Next ≈ ${pretty(m.nextAbout)}` : ""}${m.soft ? `<br><b>🚫 Don't net until ${pretty(m.safeOn)}</b>` : ""}</span></div>`).join("");
       const popHtml = t.group === "Shrimp" && !t.planned && t.est != null
@@ -6463,6 +6495,7 @@ class FishRoomCard extends RoomCardBase {
       ${this._undoHtml()}
     </ha-card>${modal}${this._coachHtml(t)}${this._onbCelebHtml()}`;
     this._restore(snap);
+    this._testDraftPut();
     this._edPut(edKeep);
     this._bind(t, buyCfg, saleCfg, tanks, live);
     this._onbBind(t); // onboarding: welcome, guided setup, tour, sample tank, empty-state buttons
@@ -6850,6 +6883,7 @@ class FishRoomCard extends RoomCardBase {
       delete d.amount; delete d.unit;
       // a top off's gallons (optional: "Top Off" alone is fine; never a percent, test1400)
       const inU = ev === "topoff" && v("f_topu") === "in" && !!topArea(t), inMsg = { in: null, gal: null };
+      let oorMsg = "";
       if (d.gal != null) {
         if (!(d.gal > 0)) { this._refuse(`${inU ? "Inches" : "Gallons"} Added Must Be Above 0`); return; }
         if (!inU && d.gal > 100000) { this._refuse("Gallons Added Must Be 100,000 Or Less"); return; }
@@ -6869,6 +6903,10 @@ class FishRoomCard extends RoomCardBase {
           extra[`p_${p.k}`] = x.v; detail += ` · ${wpName(p)} ${fmtVal(p, x.v)}`;
         }
         if (!Object.keys(extra).length) { this._refuse("Enter At Least One Test Result"); return; }
+        // a value outside the tank's targets (or its livestock's guide range) is said as it's logged, not only on Overview (test5931)
+        const tv = {}; t.wp.forEach((p) => { if (extra[`p_${p.k}`] != null) tv[p.k] = extra[`p_${p.k}`]; });
+        const oo = this._testOut(t, tv);
+        if (oo.length) oorMsg = `⚠️ Logged, Out Of Range: ${oo.map((x) => `${wpName(x.p)} ${fmtVal(x.p, x.v)} (${x.p.guide ? "Guide Range" : "Target"} ${rangeU(x.p)})`).join(", ")} · ${t.name}`;
         // the time it was taken (a cleared box: no time, as older entries)
         const tm = v("ftime"); if (tm && !okTime(tm)) { this._refuse("Pick A Time Like 7:30 AM"); return; }
         if (tm) extra.time = tm; // (not in the summary: the lists show it from the entry)
@@ -6928,7 +6966,10 @@ class FishRoomCard extends RoomCardBase {
         return (await this._hlClose(hlId, null, null, true)) ? " · Health Case Open Again" : "";
       } : undefined;
       const topMsg = inMsg.in ? `✅ Top Off: ${topAmt(inMsg)}${d.what ? ` · ${d.what}` : ""}${d.note ? ` · ${noteTxt(d.note)}` : ""}` : ""; // (by the inch, test3111)
-      if (await this._logVia("fish_log", d, key, F_LOG, suffix + (hl.close ? " · Health Case Closed: Lost" : ""), topMsg, reopen)) {
+      const topU1 = ev === "topoff" && topArea(t) && r.getElementById("f_topu") ? (inU ? "in" : "gal") : null;
+      if (await this._logVia("fish_log", d, key, F_LOG, suffix + (hl.close ? " · Health Case Closed: Lost" : ""), topMsg || oorMsg, reopen)) {
+        if (topU1) this._topUnitSave(t, topU1);
+        if (ev === "test") this._testDraftDrop = t.uid;
         // clear the log form only (an entry being edited below, or the Ask box, keeps what was typed) and put its date back on today
         this._skipIds = /^(f_|fnote$|fdate$|ftime$)/; s.whatSel = null; s.fcatSet = false; s.catOpen = false; s.trimSel = []; s.tDosed = null; s.lossCause = null; s.hlSym = [];
         if (hl.close) await this._hlClose(hl.close, "lost", d.date || todayStr(), true); else s.hlCase = null;
@@ -7395,6 +7436,26 @@ class FishRoomCard extends RoomCardBase {
   _topDetail(inch, gal) { return topDetail(inch, gal); }
   // a tank's volume in US gallons (typed, or from its dimensions), or null
   _spGal(t) { return tankGal(t); }
+  // the species guide's water ranges every linked kind in the tank shares ({temp, ph, gh, kh, sg}: [lo, hi], temp in °F), used
+  // for a value the tank has no target for; none while the guide isn't loaded (never loaded for this) or the kinds don't agree
+  _guideRanges(t) {
+    const S = typeof window !== "undefined" && window.SpeciesData;
+    if (!S || !Array.isArray(S.list) || !S.list.length || typeof S.overlap !== "function") return {};
+    const ids = [...new Set((t.livestock || []).filter((x) => x && x.species && !zeroRow(x)).map((x) => x.species))];
+    if (!ids.length) return {};
+    let o; try { o = this.suggestTargets(ids); } catch (e) { return {}; }
+    const out = {};
+    if (!o || o.mixed || (o.conflicts || []).length) return out;
+    Object.entries(o.ranges || {}).forEach(([k, r]) => { if (Array.isArray(r) && isFinite(r[0]) && isFinite(r[1]) && +r[0] <= +r[1]) out[k] = [+r[0], +r[1]]; });
+    return out;
+  }
+  // a water test's values outside the tank's targets (or the guide's range for its livestock): [{p, v}] (test5931)
+  _testOut(t, vals) {
+    const gR = this._guideRanges(t);
+    return (t.wp || wpOf(t)).map((p) => (gR[p.k] && numOrNull(p.lo) == null && numOrNull(p.hi) == null ? { ...p, lo: gR[p.k][0], hi: gR[p.k][1], guide: true } : p))
+      .filter((p) => vals[p.k] != null && hasRange(p) && outOf(p, vals[p.k])).map((p) => ({ p, v: vals[p.k] }));
+  }
+  _oorTxt(list) { return list.slice(0, 2).map((x) => `${wpName(x.p)} ${fmtVal(x.p, x.v)}`).join(", ") + (list.length > 2 ? ` +${list.length - 2}` : ""); }
   _spTargets(t) {
     const out = {}, K = { temp: "t", ph: "ph", gh: "gh", kh: "kh", sg: "sg" };
     for (const p of wpOf(t)) if (K[p.k] && numOrNull(p.lo) != null && numOrNull(p.hi) != null) out[K[p.k]] = [+p.lo, +p.hi];
