@@ -606,6 +606,9 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
   const TD = () => (K() && ARC.ISOTEND ? ARC.ISOTEND : null); // (the Tending Round, the Log sheet, Count Estimate: isotend.js)
   function page(card, c) {
     const s = st(card), t = tab(card);
+    // (the popup's scroll before this draw: the card puts back #ov's scrollTop before bind() makes #ov the kit's scrolling
+    // .k-scrim, so it landed at 0 and every tap on a colony's page (Archive, an Arrival Checklist step) jumped to the top)
+    try { const ov0 = card.shadowRoot && card.shadowRoot.getElementById("ov"), m0 = ov0 && ov0.querySelector(":scope > .modal"); card.__isoSc = ov0 ? { vk: card._lastView, tab: s.isoDtab, a: ov0.scrollTop || 0, b: (m0 && m0.scrollTop) || 0 } : null; } catch (e) { card.__isoSc = null; }
     const fn = { colonies, today, log: logPage, money, more }[t];
     let html;
     try { html = fn(card, c); } catch (e) { html = bar(card, (W.ISO_CONFIG && W.ISO_CONFIG.appName) || "Leaflitter", "") + `<div class="iso-wrap">${emptyHtml("⚠️", "Can't Show This Page", String((e && e.message) || e))}</div>`; }
@@ -689,6 +692,9 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
     // added after the draw, so the popup markup (the dashboard card's) stays as it is
     if (W.APPKIT) r.querySelectorAll(".overlay button.primary").forEach((b) => b.classList.add("k-btn", b.classList.contains("alt") ? "sec" : "pri"));
     if (W.APPKIT) kitSheets(card, r, s);
+    // (the same popup drawn again keeps its place)
+    { const sc = card.__isoSc; card.__isoSc = null; const ov = r.getElementById("ov");
+      if (sc && ov && (sc.a || sc.b) && sc.vk === card._lastView && sc.tab === s.isoDtab) { try { if (sc.a) ov.scrollTop = sc.a; const m = ov.querySelector(":scope > .modal"); if (m && sc.b) m.scrollTop = sc.b; } catch (e) { /* jsdom */ } } }
     if (W.APPKIT && W.APPKIT.kitify) W.APPKIT.kitify(r); // (the look audit: every heading and button the kit's)
     fitBar(card);
     if (W.APPKIT && W.APPKIT.rowIcons) { if (tab(card) === "more" && !s.open) W.APPKIT.rowIcons(r.querySelector(".iso-app")); if (s.isoTool === "tools") r.querySelectorAll(".overlay").forEach((o) => W.APPKIT.rowIcons(o)); } // (More's and Colony Tools' rows: the kit's line icons, as Siphon's)
