@@ -830,7 +830,7 @@
       counts: `${c.activeTanks} ${c.activeTanks === 1 ? "Colony" : "Colonies"} · ${c.log} Log ${c.log === 1 ? "Entry" : "Entries"}`,
     };
   }
-  window.IsoApp = { autoBackup: () => autoBackup(), cloud: () => CB, importBytes: (name, bytes) => importBytes(name, bytes), /*@test*/get link() { return LINK; }, loadLink: () => loadLink(), linkHtml: () => (LINK && LINK.section ? LINK.section() : ""), linkTap: () => { if (!LINK) return false; LINK.tap(); return true; },/*@end-test*/ backupFile, get photoFiles() { return KEEPER; }, remPlan: () => remPlan(), maint, maintSave, action, toast, shareB64, sitterLoad, sitterSave, sitterRead, buyersLoad, buyersSave, buyersRead, roomLoad, roomSave, roomRead, sheet, closeSheet, openLink: (u) => openLink(u), info, restore, readBackup, lineIssues, syncLineCheck, backupDoc, samples, clearSamples, keepSamples, hasSamples, store, local, PRO, tabChanged: () => hideToast(), get card() { return card; } };
+  window.IsoApp = { autoBackup: () => autoBackup(), cloud: () => CB, importBytes: (name, bytes) => importBytes(name, bytes), /*@test*/get link() { return LINK; }, loadLink: () => loadLink(), linkHtml: () => (LINK && LINK.section ? LINK.section() : ""), linkTap: () => { if (!LINK) return false; LINK.tap(); return true; },/*@end-test*/ backupFile, get photoFiles() { return KEEPER; }, remPlan: () => remPlan(), remAsk: () => remAsk(), remTurnOn: () => remTurnOn(), remDismiss: () => remDismiss(), maint, maintSave, action, toast, shareB64, sitterLoad, sitterSave, sitterRead, buyersLoad, buyersSave, buyersRead, roomLoad, roomSave, roomRead, sheet, closeSheet, openLink: (u) => openLink(u), info, restore, readBackup, lineIssues, syncLineCheck, backupDoc, samples, clearSamples, keepSamples, hasSamples, store, local, PRO, tabChanged: () => hideToast(), get card() { return card; } };
 
   // ---------- the home-screen widget: what's due today ----------
   let widgetTimer = null;
@@ -1010,14 +1010,22 @@
     $("remtime").onchange = (e) => { pref("remindAt", e.target.value); remSchedule().then(next); toast(`✅ Reminder Time: ${hourLabel(e.target.value)}`); };
     $("remtog").onclick = async () => {
       if (remOn()) { pref("remind", null); await remSchedule(); closeSheet(); toast("🔕 Reminders Off"); return; }
-      if (!LN) { toast("⚠️ Reminders Need The Phone App"); return; }
-      try {
-        let p = await LN.checkPermissions(); if (p.display !== "granted") p = await LN.requestPermissions();
-        if (p.display !== "granted") { toast("⚠️ Reminders Are Blocked: Allow Notifications For This App In The Phone's Settings"); return; }
-        pref("remind", "on"); await remSchedule(); closeSheet(); toast(`🔔 Reminders On: ${hourLabel(remAt())} On Days Something Is Due`);
-      } catch (e) { toast(`⚠️ Couldn't Turn On Reminders: ${(e && e.message) || e}`); }
+      if (await remTurnOn()) closeSheet();
     };
   }
+  // turning reminders on (More › Daily Reminder, and Today's one-time card): asks for notifications; true when on
+  async function remTurnOn() {
+    pref("remAsked", "1");
+    if (!LN) { toast("⚠️ Reminders Need The Phone App"); return false; }
+    try {
+      let p = await LN.checkPermissions(); if (p.display !== "granted") p = await LN.requestPermissions();
+      if (p.display !== "granted") { toast("⚠️ Reminders Are Blocked: Allow Notifications For This App In The Phone's Settings"); return false; }
+      pref("remind", "on"); await remSchedule(); toast(`🔔 Reminders On: ${hourLabel(remAt())} On Days Something Is Due`); return true;
+    } catch (e) { toast(`⚠️ Couldn't Turn On Reminders: ${(e && e.message) || e}`); return false; }
+  }
+  // Today's card asks once (reminders off, something due, never asked or put away on this phone); Not Now puts it away
+  const remAsk = () => !!LN && !remOn() && !pref("remAsked");
+  const remDismiss = () => { pref("remAsked", "1"); toast("Reminders Stay Off: Turn Them On In More › Daily Reminder"); };
 
   function changed() { widgetSoon(); remSoon(); if (CB) CB.changed(); /*@test*/if (LINK) LINK.changed();/*@end-test*/ }
 

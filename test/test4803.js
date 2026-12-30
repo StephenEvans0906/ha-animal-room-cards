@@ -41,6 +41,7 @@ const run = (a, svc, d) => a.w.IsoApp.local.hass.connection.sendMessagePromise({
   assert.ok(d0.items.some((it) => it.bin === "Dairy Cow" && it.kind === "Swap Leaf Litter" && it.late === 4), JSON.stringify(d0.items));
   assert.ok(d0.named.includes("Swap Leaf Litter: Dairy Cow"));
   // Today: a Jobs section with Done; the badge counts it
+  a.w.localStorage.setItem("isopod/todayView", "job"); // (Today's By Job view: a section per job; By Bin is test5801's)
   card._state.open = null; card._render(); await tick(60); await a.tab("today");
   assert.ok(a.$$(".k-sect").some((e) => /Jobs \(1\)/.test(e.textContent)), a.$$(".k-sect").map((e) => e.textContent).join("|"));
   const tb = a.$("[data-jobdo]");

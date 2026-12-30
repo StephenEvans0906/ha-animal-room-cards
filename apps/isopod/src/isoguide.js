@@ -730,7 +730,7 @@
 
   ARC.ISOGUIDE = {
     // rules
-    load, setOwn, ensure, search, match, byId, isLoaded, sources, srcLine, careCard, targets, facts, tgtText, tokens, replaceable, mixes, compare, recent, remember, overlap,
+    load, setOwn, ensure, search, match, byId, isLoaded, sources, srcLine, careCard, targets, facts, tgtText, tokens, replaceable, mixes, compare, recent, remember, overlap, springLike, springPicks,
     get list() { return LIST; }, get ready() { return loaded; }, // count: isopod species and morphs; springCount: springtail cultures
     count: () => (loaded ? LIST.filter((e) => !isSpring(e)).length : 0), springCount: () => (loaded ? LIST.filter(isSpring).length : 0),
     // card hooks
