@@ -5,3 +5,5 @@ Each line: short sha · app(s) · one plain-English user-facing line for the not
 leaflitter-ios-1.0.1.json); the notes helper folds them in.
 
 - f7d3b3d4 · Leaflitter · A colony misted last week no longer shows this week's Weekly Tending box as done.
+- 59b0cf3f · Corkbark (shared app kit; Siphon and Leaflitter unchanged) · The small ⌄ on Today's Fed button is easy to see again.
+- 639f6021 · Siphon · Closing Maintenance Days, Calculators, Tank Journal or Export takes you back to More instead of Tanks.
