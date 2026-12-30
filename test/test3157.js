@@ -11,7 +11,9 @@ const J = JSON.stringify;
   const { card, R } = h;
   const t = (n) => card()._model().tanks.find((x) => x.name === n);
   Object.assign(card()._state, { open: t("No Id Tank").uid, ttab: "overview", modal: null }); await h.render();
-  const wc = h.RA(".qb").find((b) => /Water Change/.test(b.textContent));
+  // (the quick Water Change is a menu of amounts: open it, pick one)
+  const job = h.R('[data-qjob="wc"]'); if (job) await h.tap(job, 100);
+  const wc = job ? h.R('.k-qmenu [data-wc]') : h.RA(".qb").find((b) => /Water Change/.test(b.textContent));
   await h.tap(wc, 300);
   assert.match(h.toast(), /✅ Logged: Water Change · No Id Tank/);
   const logs = h.recs("log");

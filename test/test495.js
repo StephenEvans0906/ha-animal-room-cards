@@ -34,12 +34,15 @@ require("../app/scripts/copy-card.js");
     await h.R("#gddone").click(); await h.wait(700); await look("6-tour");
     // the button the tour points at is the thing under its middle (not the bubble)
     const hit = await page.evaluate(() => {
-      const R = document.querySelector("fish-room-card").shadowRoot, b = R.querySelector('#ov [data-wc="30"]').getBoundingClientRect();
+      // (R12: the app's Water Change tile, whose menu has the 30%; the dashboard's 30% button otherwise)
+      const R = document.querySelector("fish-room-card").shadowRoot, t = R.querySelector('#ov [data-qjob="wc"]') || R.querySelector('#ov [data-wc="30"]'), b = t.getBoundingClientRect();
       const at = R.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2);
-      return { onScreen: b.top >= 0 && b.bottom <= innerHeight, hit: !!(at && at.closest && at.closest('[data-wc="30"]')), what: at ? at.className || at.tagName : "" };
+      return { onScreen: b.top >= 0 && b.bottom <= innerHeight, hit: !!(at && (at === t || t.contains(at))), what: at ? at.className || at.tagName : "" };
     });
-    assert.ok(hit.onScreen && hit.hit, `${Z}%: the tour covers 💧 30% Water Change (${JSON.stringify(hit)})`);
-    await h.R('[data-wc="30"]').click(); await h.wait(700); await look("7-first-wc");
+    assert.ok(hit.onScreen && hit.hit, `${Z}%: the tour covers 💧 Water Change (${JSON.stringify(hit)})`);
+    if (await h.R('#ov [data-qjob="wc"]').count()) { await h.R('#ov [data-qjob="wc"]').click(); await h.wait(300); await h.R('.k-qmenu [data-wc="30"]').click(); }
+    else await h.R('[data-wc="30"]').click();
+    await h.wait(700); await look("7-first-wc");
     assert.ok(await h.R("#coach .coachceleb").count(), `${Z}%: the first-entry moment`);
     for (let i = 0; i < 3 && (await h.R("#coachnext").count()); i++) { await h.R("#coachnext").click(); await h.wait(300); }
     assert.ok(!(await h.R("#coach").count()), `${Z}%: the tour can be finished`);

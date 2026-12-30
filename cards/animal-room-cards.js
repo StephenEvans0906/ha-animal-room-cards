@@ -6011,11 +6011,15 @@ class FishRoomCard extends RoomCardBase {
   // what a draw (or its photos painted later) changes on the page isn't a change by hand: called after each
   _appQuiet() { if (this._appMo) this._appMo.takeRecords(); }
   _appNoisy() { if (this._appMo && this._appMo.takeRecords().length) this._appDirty = true; }
+  // the kit fitting the page's words to their boxes (APPKIT.fitParts: in a draw, or a frame after the page changed width)
+  // is part of the draw: it never marks the page changed by hand (test1080, test1240)
+  _appFit(fn) { if (!this._appDrawing) this._appNoisy(); try { fn(); } finally { this._appQuiet(); } }
   _render() {
     // listeners added to the app's page while it is drawn and bound are recorded (see _appPut)
     if (!this._app || !this._app() || LSN_ON.n) { if (LSN_ON.n) LSN_ON.n++; try { return this._drawPage(); } finally { if (LSN_ON.n) LSN_ON.n--; } }
     lsnOn(this.shadowRoot);
-    try { return this._drawPage(); } finally { lsnOff(); this._appQuiet(); }
+    this._appDrawing = true;
+    try { return this._drawPage(); } finally { this._appDrawing = false; lsnOff(); this._appQuiet(); }
   }
   _drawPage() {
     if (!this.shadowRoot) return;
@@ -8505,6 +8509,8 @@ Object.assign(FishRoomCard.prototype, {
       const el = sel && sel.split(", ").map((x) => r.querySelector(`#ov ${x}`)).find(Boolean), H = window.innerHeight || 640;
       const toastRoom = parseFloat(getComputedStyle(this).getPropertyValue("--arc-overlay-bottom")) || 0, floor = H - Math.max(8, Math.min(toastRoom, H * 0.4));
       bub.style.maxHeight = "";
+      // (the app's Water Change tile opened its menu: the menu is the next step, so the bubble steps aside, never over it)
+      bub.style.visibility = el && el.getAttribute("aria-expanded") === "true" ? "hidden" : "";
       if (!el || !ring) { // (no button: in the middle, and never past the screen or under the toast)
         if (ring) ring.style.display = "none";
         const bh0 = bub.offsetHeight || 180, top0 = Math.max(12, Math.min(H / 2 - 90, floor - bh0));
@@ -8543,6 +8549,7 @@ Object.assign(FishRoomCard.prototype, {
       window.addEventListener("resize", this._coachWatch);
     }
     this._coachPlace2 = place;
+    if (!r._coachMenu) { r._coachMenu = true; const again = () => setTimeout(() => { if (this._state.coach != null && this._coachPlace2) this._coachPlace2(); }, 0); r.addEventListener("click", again, true); r.addEventListener("keydown", again, true); }
     const ov = r.getElementById("ov"); if (ov && !ov._coachScroll) { ov._coachScroll = true; ov.addEventListener("scroll", () => { if (this._coachPlace2) this._coachPlace2(); }, { passive: true }); }
     if (this._coachFocus !== s.coach) { this._coachFocus = s.coach; try { r.getElementById("coachtitle").focus({ preventScroll: true }); } catch (e) { /* no focus */ } }
   },

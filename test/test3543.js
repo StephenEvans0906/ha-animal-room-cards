@@ -42,8 +42,8 @@ const assert = require("assert");
     // Leaflitter
     h = await R.open(b, "leaflitter", { photos: false });
     await h.click(O.OPEN.leaflitter, 900);
-    const inert = await h.page.evaluate(() => { const r = document.querySelector("isopod-room-card").shadowRoot; return { list: !!r.querySelector(".iso-app").inert, nav: !!r.querySelector(".k-nav").closest("[inert]"), fab: !!r.querySelector(".k-dfab").closest("[inert]"), band: !!r.querySelector(".k-dband").closest("[inert]") }; });
-    assert.deepStrictEqual(inert, { list: true, nav: false, fab: false, band: false }, "leaflitter: the list behind the colony page is inert, the bar, + Log and its band aren't (an inert band would let taps through to rows it hides)");
+    const inert = await h.page.evaluate(() => { const r = document.querySelector("isopod-room-card").shadowRoot; return { list: !!r.querySelector(".iso-app").inert, nav: !!r.querySelector(".k-nav").closest("[inert]"), fab: !!r.querySelector(".k-dfab").closest("[inert]"), band: !!r.querySelector(".k-dband") }; });
+    assert.deepStrictEqual(inert, { list: true, nav: false, fab: false, band: false }, "leaflitter: the list behind the colony page is inert, the bar and + Log aren't, and + Log floats with no band behind it (test5100)");
     await fab(h); await h.wait(900);
     const foc = await h.page.evaluate(() => { const r = document.querySelector("isopod-room-card").shadowRoot, a = r.activeElement; const e = r.getElementById("ev").getBoundingClientRect(); return { id: a && a.id, inView: e.top >= 0 && e.bottom <= innerHeight }; });
     assert.ok(foc.id === "ev" && foc.inView, `leaflitter: + Log takes you to the colony's Log form (${JSON.stringify(foc)})`);
