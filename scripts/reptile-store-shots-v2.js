@@ -24,14 +24,21 @@
 // (1800x3200), plus store/reptile/screenshots-v2/compare-tablet.png: the Play build at an upright tablet's 800 x 1280 dp
 // (its tablet layout: two-column Animals, sheets as centred dialogs), a drawn tablet with the whole screen, and the feature
 // cropped from that same screen beside or over it. scripts/store-shots-tablet.js has the sizes, the tablet and the
-// rendering; each image's tablet draw function is tdraw beside its phone one. No iPad set: Corkbark is iPhone-only.
+// rendering; each image's tablet draw function is tdraw beside its phone one.
+// iPad (App Store 13") set: node scripts/reptile-store-shots-v2.js --ipad [numbers]  writes the same eight images in
+// store/ios-corkbark/screenshots-v2/ipad-13 (2064x2752), plus compare-ipad.png beside it: the App Store build at a 13" iPad's
+// 1032 x 1376 pt with an iPad's user agent (so the app says "iPad"), a drawn iPad with the whole screen and the feature cropped
+// from it. scripts/store-shots-ipad.js has the size, the iPad and the rendering; each image's iPad draw function is idraw.
+// They are for when Corkbark ships on iPad (store/ipad.json, docs/launch/ipad.md); until then Corkbark is iPhone-only.
 // Needs Playwright with Chromium.
 "use strict";
 const fs = require("fs"), path = require("path"), os = require("os"), http = require("http");
 const { execFileSync } = require("child_process");
 const R = require("./reptile-store-shots.js"); // (the made-up collection: seed())
 const T = require("./store-shots-tablet.js");
-const TABLET = process.argv.includes("--tablet");
+const TABLET = process.argv.includes("--tablet"), IPAD = process.argv.includes("--ipad");
+const WIDE = TABLET || IPAD; // (tablet and iPad: each crop keeps the whole screen too)
+const I = require("./store-shots-ipad.js");
 
 const ROOT = path.join(__dirname, "..");
 const NOW = "2026-12-20T10:00:00";
@@ -115,10 +122,11 @@ function extras(free) {
 }
 
 // open the app on a phone of this set, with the collection (free: only the first five animals, nothing bought)
-async function openApp(browser, url, { vw, vh, dpr = 3, store, owned = true, free = false }) {
+async function openApp(browser, url, { vw, vh, dpr = 3, store, owned = true, free = false, ipad = false }) {
   const ios = store === "ios";
-  const ctx = await browser.newContext({ viewport: { width: vw, height: vh }, deviceScaleFactor: dpr, colorScheme: "dark", locale: "en-US", timezoneId: "America/Phoenix" });
-  await ctx.addInitScript(device, { products: PRODUCTS, owned, ios, insets: INSETS });
+  // (iPad: an iPad's WebView user agent, so the shared kit names the iPad, and the iPad's safe areas)
+  const ctx = await browser.newContext({ viewport: { width: vw, height: vh }, deviceScaleFactor: dpr, colorScheme: "dark", locale: "en-US", timezoneId: "America/Phoenix", ...(ipad ? { userAgent: I.UA, hasTouch: true } : {}) });
+  await ctx.addInitScript(device, { products: PRODUCTS, owned, ios, insets: ipad ? I.INSETS : INSETS });
   const page = await ctx.newPage();
   const errs = []; page.on("pageerror", (e) => errs.push(e.message));
   await page.clock.setFixedTime(new Date(NOW));
@@ -132,7 +140,7 @@ async function openApp(browser, url, { vw, vh, dpr = 3, store, owned = true, fre
   await page.evaluate(extras, free);
   await page.reload(); await page.waitForTimeout(700);
   const h = {
-    page, ctx, errs, ios,
+    page, ctx, errs, ios, ipad,
     wait: (ms) => page.waitForTimeout(ms),
     tap: async (sel) => { await page.click(sel); await page.waitForTimeout(300); },
     blur: async () => { await page.evaluate(() => document.activeElement && document.activeElement.blur()); await page.waitForTimeout(100); },
@@ -157,8 +165,9 @@ const dbg = (name, buf) => { if (DEBUG) { fs.mkdirSync(DBG, { recursive: true })
 const pic = (buf, w, h) => ({ src: "data:image/png;base64," + buf.toString("base64"), w, h });
 // the whole screen, for a drawn phone (an iPhone's with its status bar)
 async function screen(h, name) {
-  await noToast(h); if (h.ios) await iosChrome(h, true); await h.wait(150);
-  const vp = h.page.viewportSize(), b = await h.page.screenshot(); dbg(name, b); if (h.ios) await iosChrome(h, false); return pic(b, vp.width, vp.height);
+  const chrome = h.ios && !h.ipad; // (the iPad draws its own status bar)
+  await noToast(h); if (chrome) await iosChrome(h, true); await h.wait(150);
+  const vp = h.page.viewportSize(), b = await h.page.screenshot(); dbg(name, b); if (chrome) await iosChrome(h, false); return pic(b, vp.width, vp.height);
 }
 // the part of the screen from the top of `top` to the bottom of `bot` (elements, found in the page by fn), full width,
 // scrolled to the middle of the screen first
@@ -176,7 +185,7 @@ async function crop(h, name, find, { pad = 14, padB = pad, x0 = 0, x1 = null, ti
   const clip = { x: x0, y: Math.max(0, bx.y - pad), width: w, height: Math.min(vp.height, bx.b + padB) - Math.max(0, bx.y - pad) };
   const b = await h.page.screenshot({ clip }); dbg(name, b); await bare(h, false);
   const p = pic(b, clip.width, clip.height);
-  if (TABLET) await full(h, name, p, clip); // (tablet: the whole screen too, and where the piece sits on it)
+  if (WIDE) await full(h, name, p, clip); // (tablet and iPad: the whole screen too, and where the piece sits on it)
   return p;
 }
 // (tablet) the whole screen as it is now, kept on the piece p with the piece's box r (css px)
@@ -205,7 +214,7 @@ const CAP = {
       return { y: head.getBoundingClientRect().top, b: Math.max(rows[5].closest(".k-group").getBoundingClientRect().bottom, m.getBoundingClientRect().bottom) }; });
     const vp = h.page.viewportSize(), clip = { x: 0, y: bx.y - 14, width: vp.width, height: bx.b - bx.y + 26 };
     const b = await h.page.screenshot({ clip }); dbg("today", b); await bare(h, false);
-    const p = pic(b, clip.width, clip.height); if (TABLET) await full(h, "today", p, clip);
+    const p = pic(b, clip.width, clip.height); if (WIDE) await full(h, "today", p, clip);
     return { today: p };
   },
   // 3: Pip's Prey Size card and the Time To Size Up line, then the Weight chart
@@ -218,7 +227,7 @@ const CAP = {
   },
   // 4: the care guide's Ball Python page, from its name down to UVB
   async guide(h) {
-    const vp = h.page.viewportSize(); if (!TABLET) await h.page.setViewportSize({ width: vp.width, height: Math.round(vp.width * 3.4) }); // (tablet: the page as it is)
+    const vp = h.page.viewportSize(); if (!WIDE) await h.page.setViewportSize({ width: vp.width, height: Math.round(vp.width * 3.4) }); // (tablet, iPad: the page as it is)
     await h.tap('[data-act="tab"][data-t="more"]'); await h.tap('[data-act="more:guide"]'); await h.wait(400);
     await h.page.evaluate(() => document.querySelector('[data-act="gshow"][data-id="ball-python"]').click()); await h.wait(600);
     // (its Use These Settings and Compare buttons are left out of the picture, so the ranges are bigger)
@@ -249,9 +258,11 @@ const CAP = {
       window.scrollBy(0, f.getBoundingClientRect().top - bar.getBoundingClientRect().bottom - 8); }); await h.wait(200);
     const page = await screen(h, "freezer");
     await h.tap('[data-act="tab"][data-t="animals"]');
-    const vp = h.page.viewportSize(); if (!TABLET) await h.page.setViewportSize({ width: vp.width, height: Math.round(vp.width * 3.4) });
+    const vp = h.page.viewportSize(); if (!WIDE) await h.page.setViewportSize({ width: vp.width, height: Math.round(vp.width * 3.4) });
     await h.tap(".fab"); await h.page.selectOption("#f_animal", "pip"); await h.wait(300); await h.blur();
-    const sheet = await crop(h, "freezer-log", finder(`[by(".k-sheet label", "Feeder"), by(".k-sheet label", "Take One Out")]`), { pad: 6, padB: 10 });
+    // (iPad: just the log window's width; it is a centred window there)
+    const win = h.ipad ? await h.page.evaluate(() => { const r = document.querySelector(".k-sheet").getBoundingClientRect(); return { x0: Math.round(r.left), x1: Math.round(r.right) }; }) : {};
+    const sheet = await crop(h, "freezer-log", finder(`[by(".k-sheet label", "Feeder"), by(".k-sheet label", "Take One Out")]`), { pad: 6, padB: 10, ...win });
     return { page, sheet };
   },
   // 8: Corkbark Free with five animals (the whole screen, for a phone)
@@ -327,14 +338,14 @@ const kick = (s, x, y, t) => { const { k } = scale(s); return `<div class="kick"
 
 // ---------- the images ----------
 const IMAGES = [
-  { n: [1, 2], files: ["1-glance.png", "2-fed-refused.png"], caps: ["animals", "today"], wide: true, draw: drawPanorama, tdraw: tPanorama,
+  { n: [1, 2], files: ["1-glance.png", "2-fed-refused.png"], caps: ["animals", "today"], wide: true, draw: drawPanorama, tdraw: tPanorama, idraw: iPanorama,
     say: ["Every Snake, Lizard And Frog, At A Glance", "Fed Or Refused, One Tap"] },
-  { n: [3], files: ["3-prey-size.png"], caps: ["prey"], draw: drawPrey, tdraw: tPrey, say: ["Is It Time To Size Up? (Prey Size By Body Weight)"] },
-  { n: [4], files: ["4-care-guide.png"], caps: ["guide"], draw: drawGuide, tdraw: tGuide, say: [`Temps To UVB, Species By Species (${fmt(SPECIES)} Species)`] },
-  { n: [5], files: ["5-refusals.png"], caps: ["refuse"], draw: drawRefuse, tdraw: tRefuse, say: ["Refused Again? See The Streak"] },
-  { n: [6], files: ["6-uvb-bulb.png"], caps: ["bulb"], draw: drawBulb, tdraw: tBulb, say: ["UVB Bulbs Fade. Know When To Swap."] },
-  { n: [7], files: ["7-freezer.png"], caps: ["freezer"], draw: drawFreezer, tdraw: tFreezer, say: ["Every Feeding Comes Out Of The Freezer"] },
-  { n: [8], files: ["8-free.png"], caps: ["free"], free: true, draw: drawFree, tdraw: tFree, say: [`Free For ${FREE} Animals. No Ads.`] },
+  { n: [3], files: ["3-prey-size.png"], caps: ["prey"], draw: drawPrey, tdraw: tPrey, idraw: iPrey, say: ["Is It Time To Size Up? (Prey Size By Body Weight)"] },
+  { n: [4], files: ["4-care-guide.png"], caps: ["guide"], draw: drawGuide, tdraw: tGuide, idraw: iGuide, say: [`Temps To UVB, Species By Species (${fmt(SPECIES)} Species)`] },
+  { n: [5], files: ["5-refusals.png"], caps: ["refuse"], draw: drawRefuse, tdraw: tRefuse, idraw: iRefuse, say: ["Refused Again? See The Streak"] },
+  { n: [6], files: ["6-uvb-bulb.png"], caps: ["bulb"], draw: drawBulb, tdraw: tBulb, idraw: iBulb, say: ["UVB Bulbs Fade. Know When To Swap."] },
+  { n: [7], files: ["7-freezer.png"], caps: ["freezer"], draw: drawFreezer, tdraw: tFreezer, idraw: iFreezer, say: ["Every Feeding Comes Out Of The Freezer"] },
+  { n: [8], files: ["8-free.png"], caps: ["free"], free: true, draw: drawFree, tdraw: tFree, idraw: iFree, say: [`Free For ${FREE} Animals. No Ads.`] },
 ];
 
 // 1 + 2: the day gecko vivarium across both frames (wider than the two, its edge and the room cut off, so the gecko on the
@@ -590,6 +601,73 @@ function tFree(c, s) {
   `);
 }
 
+// ---------- the iPad images (--ipad) ----------
+// The same headlines and photos as the phone images on the 13" iPad's 1080x1440 grid (s.H = 1440, k = 1): the photo blurred
+// behind, a drawn iPad with the whole iPad screen (its own words: "iPad", not "phone"), and the feature cropped from that same
+// screen as cards over the iPad's other side. No words or cards over an animal's face (the sharp photos are kept out).
+// o: { P (photo), b (its brightness), kick, hl (headline html), size, sub, full (the iPad's screen), iw (iPad width), side
+// ("right": the iPad on the right, the cards on the left), cards: [{p, w, style}] stacked from the bottom up, extra (html) }
+function ilay(s, o) {
+  const { W, H } = s, iw = o.iw || 720, side = o.side || "right", ih = I.ipadH(o.full, iw), size = o.size || 96;
+  const iy = Math.max(o.iy || 0, H - ih - 40), ix = side === "right" ? W - iw - 40 : side === "center" ? Math.round((W - iw) / 2) : 40;
+  let y = H - 60, cards = "";
+  for (const c of [...(o.cards || [])].reverse()) { const ch = cardH(c.p, c.w); y -= ch;
+    const cx = c.w >= 900 ? Math.round((W - c.w) / 2) : side === "right" ? 40 : W - c.w - 40;
+    cards = card(c.p, c.w, { x: cx, y, r: c.r || 28, style: c.style || "" }) + cards; y -= 30; }
+  const top = o.kick ? 70 : 80, hy = top + (o.kick ? 52 : 0);
+  return page(s, W, `
+    ${blurred(o.P, s, W, { b: o.b || 0.5 })}
+    <div class="abs" style="left:0;top:0;width:${W}px;height:${H}px;background:linear-gradient(180deg,rgba(6,20,10,.9) 0,rgba(6,20,10,.55) 400px,rgba(6,20,10,.2) 70%,rgba(6,20,10,.55) 100%)"></div>
+    ${o.kick ? kick(s, 66, top, o.kick) : ""}
+    <div class="hl sh" style="left:62px;top:${hy}px;width:960px;font-size:${size}px">${o.hl}</div>
+    ${o.sub ? `<div class="sub abs sh" style="left:66px;top:${hy + Math.round(size * 2.08) + 16}px;width:940px;font-size:34px;color:${K.ink}">${o.sub}</div>` : ""}
+    ${I.ipad(o.full, iw, { x: ix, y: iy })}
+    ${cards}${o.extra || ""}
+  `);
+}
+// 1 + 2: the day gecko vivarium, blurred across both frames; frame 1 an iPad on the Animals tab, frame 2 Today with the Fed menu
+// open, on the iPad and cropped big beside it
+function iPanorama(c, s) {
+  const { W, H } = s, WW = 2 * W, P = photo("1-day-gecko-vivarium.jpg"), iw = 800, ih = I.ipadH(c.animals, iw);
+  const tw = 1000, th = cardH(c.today, tw), ty = H - th - 80;
+  return page(s, WW, `
+    ${blurred(P, s, WW, { b: 0.5 })}
+    <div class="abs" style="left:0;top:0;width:${WW}px;height:${H}px;background:linear-gradient(180deg,rgba(6,20,10,.88) 0,rgba(6,20,10,.5) 420px,rgba(6,20,10,.25) 100%)"></div>
+    ${kick(s, 66, 70, "Corkbark · Reptile &amp; Amphibian Care")}
+    <div class="hl sh" style="left:62px;top:122px;width:960px;font-size:92px">Every Snake, Lizard And Frog, <em>At A Glance</em></div>
+    ${I.ipad(c.animals, iw, { x: (W - iw) / 2, y: H - ih - 40 })}
+    <div class="hl sh" style="left:${W + 62}px;top:122px;width:900px;font-size:104px">Fed Or Refused, <em>One Tap</em></div>
+    ${I.ipad(c.today.full, 760, { x: W + (W - 760) / 2, y: H - I.ipadH(c.today.full, 760) - 40 })}
+    ${card(c.today, tw, { x: W + 40, y: ty, r: 36 })}
+  `);
+}
+function iPrey(c, s) {
+  return ilay(s, { P: photo("3-tree-python.jpg"), kick: "Prey Size", hl: "Is It Time To <em>Size Up?</em>", size: 104, full: c.card.full,
+  iw: 760, side: "center", cards: [{ p: c.alert, w: 1000, r: 14, style: "border:0" }, { p: c.card, w: 1000, style: "border-color:rgba(240,163,68,.45)" }] });
+}
+function iGuide(c, s) {
+  return ilay(s, { P: photo("4-tree-frog.jpg"), kick: "Care Guide", hl: "Temps To UVB, <em>Species By Species</em>", full: c.guide.full, side: "left", iw: 760,
+  extra: `<div class="abs sh" style="left:${40 + 760 + 30}px;top:470px;width:${1080 - 870}px"><div style="font:800 80px/1 'Inter Display',Inter;color:${K.accent};letter-spacing:-2px">${fmt(SPECIES)}</div>
+    <div class="sub" style="margin-top:12px;font-size:32px;line-height:1.15;color:${K.ink};font-weight:700">Species<br><span style="color:${K.muted};font-weight:500">In The Care Guide</span></div></div>` });
+}
+function iRefuse(c, s) {
+  return ilay(s, { P: photo("3-tree-python.jpg"), b: 0.4, kick: "Fed / Refused", hl: "Refused Again? <em>See The Streak</em>", full: c.rows.full,
+  iw: 760, side: "center", cards: [{ p: c.rows, w: 1000, style: "padding:8px 0" }] });
+}
+function iBulb(c, s) {
+  return ilay(s, { P: photo("2-day-gecko.jpg"), hl: "UVB Bulbs Fade. <em>Know When To Swap.</em>", size: 100, full: c.list.full, iw: 760, side: "center",
+  cards: [{ p: c.row, w: 1000, style: "border-color:rgba(240,163,68,.45)" }, { p: c.list, w: 1000 }] });
+}
+function iFreezer(c, s) {
+  const r = { ...c.sheet.r }, zw = 640, zh = T.zoomH(r, zw);
+  return ilay(s, { P: photo("7-small-vivarium.jpg"), kick: "Freezer &amp; Feeders", hl: "Every Feeding Comes <em>Out Of The Freezer</em>", full: c.page,
+    extra: T.zoom(c.sheet.full, r, zw, { x: 40, y: s.H - zh - 70, rad: 30, style: "border-color:rgba(240,163,68,.5)" }) });
+}
+function iFree(c, s) {
+  return ilay(s, { P: photo("6-bromeliad-vivarium.jpg"), b: 0.6, hl: `Free For ${FREE}&nbsp;Animals. <em>No Ads.</em>`, size: 110,
+  sub: "Everything Else Included. No Account Needed. Corkbark Pro Removes The Limit.", full: c.free, iw: 700, side: "center" });
+}
+
 // ---------- contact sheet: the new Play set over the live one ----------
 function sheet(rows) {
   const tw = 270, th = 480, gap = 24, pad = 50, lab = 70, cols = Math.max(...rows.map((r) => r.files.length));
@@ -641,7 +719,41 @@ async function tablets(want) {
   } finally { await browser.close(); b.srv.close(); fs.rmSync(b.tmp, { recursive: true, force: true }); }
 }
 
+// the iPad set: the App Store build at a 13" iPad's 1032 x 1376 pt, each image drawn once on the 1080x1440 grid at 2064x2752
+async function ipads(want) {
+  const s = { key: "ipad", store: "ios", W: I.W, H: I.H, vw: I.VIEW.width, vh: I.VIEW.height };
+  const list = IMAGES.filter((im) => !want.length || im.n.some((n) => want.includes(n)));
+  const out = path.join(ROOT, "store/ios-corkbark/screenshots-v2", I.SIZE.dir);
+  const { chromium } = require("playwright");
+  const browser = await chromium.launch(), b = buildWww("ios");
+  b.srv = await serve(b.www); const url = `http://127.0.0.1:${b.srv.address().port}/index.html`;
+  try {
+    const fp = await I.pageFor(browser);
+    for (const im of list) {
+      const caps = {};
+      for (const name of im.caps) {
+        const h = await openApp(browser, url, { vw: s.vw, vh: s.vh, dpr: I.DPR, store: "ios", owned: !im.free, free: !!im.free, ipad: true });
+        Object.assign(caps, await CAP[name](h));
+        const text = await h.page.evaluate(() => document.body.innerText);
+        const bad = FORBIDDEN.find((re) => re.test(text)); if (bad) throw new Error(`${im.files[0]}: the page says ${bad}`);
+        await I.checkWords(h.page);
+        if (h.errs.length) throw new Error(`${im.files[0]}: page errors: ${h.errs.join("; ")}`);
+        await h.ctx.close();
+      }
+      await I.render(fp, im.idraw(caps, s), im.files, out, (f, i) => console.log(`wrote ${path.relative(ROOT, f)}  (${im.say[i]})`));
+    }
+    if (!want.length) {
+      const set = (dir) => IMAGES.flatMap((im) => im.files).map((f) => path.join(dir, f));
+      await I.compare(browser, [{ label: 'iPad 13" (store/ios-corkbark/screenshots-v2/ipad-13)', files: set(out), aspect: I.SIZE.h / I.SIZE.w },
+        { label: 'iPhone 6.9" (store/ios-corkbark/screenshots-v2/6.9)', files: set(path.join(ROOT, "store/ios-corkbark/screenshots-v2/6.9")), aspect: 2868 / 1320 }],
+        path.join(ROOT, "store/ios-corkbark/screenshots-v2/compare-ipad.png"), { bg: "#030a05", ink: K.accent });
+      console.log("wrote store/ios-corkbark/screenshots-v2/compare-ipad.png");
+    }
+  } finally { await browser.close(); b.srv.close(); fs.rmSync(b.tmp, { recursive: true, force: true }); }
+}
+
 async function main() {
+  if (IPAD) return ipads(process.argv.slice(2).map(Number).filter(Boolean));
   if (TABLET) return tablets(process.argv.slice(2).map(Number).filter(Boolean));
   const args = process.argv.slice(2), which = args.filter((a) => SETS[a]), want = args.map(Number).filter(Boolean);
   const sets = (which.length ? which : ["play", "ios"]).flatMap((k) => SETS[k]);

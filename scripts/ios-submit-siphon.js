@@ -67,9 +67,9 @@ function shotsFrom(root, folder) {
   const dir = path.resolve(root, folder), rel = path.relative(root, dir);
   if (!rel || rel.startsWith("..") || path.isAbsolute(rel)) throw new Error(`refused: --shots must be a folder in the repo, not ${folder}`);
   const files = {};
-  for (const size of Object.keys(Shots.SHOTS)) {
+  for (const size of Object.keys(Shots.sizes("siphon"))) { // (the iPhone sizes, and ipad-13 once store/ipad.json turns iPad on)
     files[size] = Shots.list(path.join(dir, size));
-    if (!files[size].length) throw new Error(`refused: no screenshots in ${rel}/${size}; both the 6.9 and 6.5 sets are needed`);
+    if (!files[size].length) throw new Error(`refused: no screenshots in ${rel}/${size}; every set is needed (6.9 and 6.5, and ipad-13 with iPad on)`);
   }
   const bad = Shots.check(files);
   if (bad.length) throw new Error("screenshots Apple would turn down:\n- " + bad.join("\n- "));
@@ -156,7 +156,7 @@ async function run({ apply = false, build = null, resubmit = false, commit = nul
   else if ((loc.attributes.whatsNew || "").trim() !== whatsNew) steps.push([`set What's New (${LOCALE}, ${[...whatsNew].length} characters)`, () => api.call("PATCH", `v1/appStoreVersionLocalizations/${loc.id}`, { data: { type: "appStoreVersionLocalizations", id: loc.id, attributes: { whatsNew } } })]);
   else log(`  What's New (${LOCALE}) is already the release notes' text`);
   for (const [size, sh] of Object.entries(pics ? pics.sets : {})) {
-    const type = Shots.SHOTS[size].type, have = shotsNow[type];
+    const type = Shots.ALL[size].type, have = shotsNow[type];
     if (have && Shots.same(have.shots, sh.sums)) { log(`  Screenshots ${size}" (${type}) are already the ${sh.files.length} in ${pics.rel}/${size}`); continue; }
     const now = !v ? "the ones Apple copies from the live version" : have ? `${have.shots.length} now` : "none now";
     steps.push([`replace the ${size}" screenshots (${type}) of ${VERSION}: ${now} → ${sh.files.length} from ${pics.rel}/${size}: ${sh.files.map((f) => path.basename(f)).join(", ")}`, async (s) => {

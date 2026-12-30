@@ -2,7 +2,7 @@
 // the Home Assistant dashboard (window.SiphonIOS stays undefined there). app.js asks `window.SiphonIOS` where the two part ways:
 //   text(s)    the app's own messages with Android's and Google Play's names swapped for the iPhone's
 //   page(doc)  the same for the words in index.html, and the iCloud Backup card in place of Cloud Backup
-//   phone(ua)  "iOS 26.1 · iPhone" for Send Feedback
+//   phone(ua, touch)  "iOS 26.1 · iPhone" (or iPad, Mac) for Send Feedback
 // Only the app's own fixed phrases are swapped, never a bare "Android" (a tank or a note may hold the word).
 (function (root) {
   const RULES = [
@@ -42,7 +42,8 @@
   ];
   const text = (s) => { let t = String(s == null ? "" : s); for (const [a, b] of RULES) if (t.includes(a)) t = t.split(a).join(b); return t; };
 
-  const phone = (ua) => { const m = /OS (\d+(?:[_.]\d+)*) like Mac/.exec(ua || ""); return `iOS ${m ? m[1].replace(/_/g, ".") : "?"} · ${/iPad/.test(ua || "") ? "iPad" : "iPhone"}`; };
+  // (an iPad's WebView says "Macintosh" without an iOS version, so `touch` (navigator.maxTouchPoints) tells an iPad from a Mac)
+  const phone = (ua, touch = 0) => { const u = ua || "", m = /OS (\d+(?:[_.]\d+)*) like Mac/.exec(u); return `iOS ${m ? m[1].replace(/_/g, ".") : "?"} · ${/iPad/.test(u) || (/Macintosh/.test(u) && touch > 0) ? "iPad" : /Macintosh/.test(u) ? "Mac" : "iPhone"}`; };
 
   // What backs an iPhone's Siphon up, said as it is: the iPhone's own iCloud Backup when it is on (Siphon can't see whether it is),
   // and the backup file. Siphon runs no cloud backup of its own here.

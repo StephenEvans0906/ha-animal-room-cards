@@ -867,6 +867,7 @@ details.k-fsect > summary:focus-visible { outline: 2px solid var(--k-accent); ou
     const soon = () => { if (!t) t = W.setTimeout(run, 0); };
     const mo = new W.MutationObserver(soon); mo.observe(node, { childList: true, subtree: true }); watchers.push({ mo, soon });
     run();
+    try { deviceWords(doc); } catch (e) { /* never in the way */ } // (an iPad or a Mac: the device's own name, below)
   }
   // the tile that opens a menu, and the menu: items is the choices' html (the app's own buttons; each gets role="menuitem").
   // key: the menu's own name on the page ("wc", "feed-<animal id>"), so a page drawn again comes out the same (test1080)
@@ -919,7 +920,59 @@ details.k-fsect > summary:focus-visible { outline: 2px solid var(--k-accent); ou
     win.addEventListener("resize", () => close(false));
     win.addEventListener("popstate", () => close(false));
   }
-  W.APPKIT = { version: 1, css, mount, mounted, icon, lineBtns, logRow, chipN, chips, viewSwitch, pref, stats, money, fab, rowIcons, ROW_IC, fsect, kitify, watch, stat, BTN_IC, hbtns, fitNav, fitWords, fitStats, fitParts, hero, empty, tiles, qmenu, qmenuBind, ICONS: P };
+  // ---------- the device's own name (docs/launch/ipad.md, test5601) ----------
+  // The apps were written for phones: "On This Phone", "Phone Data", "Phone Reminders", "a backup moves your tanks to another
+  // phone", and the iPhone build's own "this iPhone". On an iPad (the iOS app, an iPad's WebView: its user agent says iPad, or
+  // Macintosh with a touch screen) or a Mac running the iPad app, the app's fixed phrases name that device instead ("On This
+  // iPad", "iPad Data", "another device"). Android, an iPhone and the Home Assistant dashboard keep their words. Only phrases
+  // are changed, never a bare "phone" on its own, and never what the person is typing (a text box, a text area).
+  function deviceKind(win = W) {
+    if (!win || win.APPKIT_CARDS_ONLY) return "phone";
+    if (win.__kitDevice) return win.__kitDevice; // (tests and the store screenshots: "ipad", "mac" or "phone")
+    const C = win.Capacitor, nav = win.navigator || {}, ua = String(nav.userAgent || "");
+    if (!(C && typeof C.getPlatform === "function" && C.getPlatform() === "ios") || /iPhone|iPod/.test(ua)) return "phone";
+    if (/iPad/.test(ua) || (/Macintosh/.test(ua) && nav.maxTouchPoints > 0)) return "ipad";
+    return /Macintosh/.test(ua) ? "mac" : "phone";
+  }
+  const DEVICE_NAME = { ipad: "iPad", mac: "Mac" };
+  function deviceText(s, kind) {
+    const n = DEVICE_NAME[kind], t = String(s == null ? "" : s);
+    if (!n || !/phone/i.test(t)) return t;
+    const dev = (p) => (p[0] === "P" ? "Device" : "device");
+    return t
+      .replace(/\b(?:i)?Phone (Data|Reminders?|Model)\b/g, `${n} $1`)
+      .replace(/\b([Pp])hone (reminders?|notifications?|model|backup|settings|data|restored|[Ff]eature)\b/g, `${n} $2`)
+      .replace(/\b(another|Another|other|Other|new|New|old|Old|a|A|any|Any|every|Every|that|That|two|Two|each|Each|Unknown|unknown) ([Pp]hone)(s?)\b/g, (m, w, p, s2) => `${w} ${dev(p)}${s2}`)
+      .replace(/\b(this|This|the|The|your|Your|on|On) ([Pp]hone)\b/g, `$1 ${n}`)
+      .replace(/\biPhone('s)?\b/g, `${n}$1`)
+      .replace(/\b([Aa]) iPad\b/g, "$1n iPad");
+  }
+  // rewrite the fixed phrases under a document or a shadow root, now and whenever it changes (only on an iPad or a Mac)
+  const DEV_ATTRS = ["aria-label", "placeholder", "title"];
+  const typed = (el) => !el || /^(INPUT|TEXTAREA|SCRIPT|STYLE)$/.test(el.tagName) || (el.closest && el.closest("[contenteditable],[data-kit-keep]"));
+  function deviceWords(root, kind = deviceKind()) {
+    if (!DEVICE_NAME[kind] || !root || root.__kdev) return false; root.__kdev = kind;
+    const doc = root.ownerDocument || root, win = doc.defaultView || W;
+    const text = (n) => { if (!typed(n.parentElement)) { const v = deviceText(n.data, kind); if (v !== n.data) n.data = v; } };
+    const attrs = (el) => { for (const a of DEV_ATTRS) { const v = el.getAttribute(a); if (v && /phone/i.test(v)) { const w = deviceText(v, kind); if (w !== v) el.setAttribute(a, w); } } };
+    const walk = (node) => {
+      if (node.nodeType === 3) return text(node);
+      if (node.nodeType === 1) { if (/^(SCRIPT|STYLE|TEXTAREA)$/.test(node.tagName)) return; attrs(node); }
+      const tw = doc.createTreeWalker(node, 5 /* elements and text */);
+      for (let n = tw.nextNode(); n; n = tw.nextNode()) { if (n.nodeType === 3) text(n); else attrs(n); }
+    };
+    walk(root.documentElement || root);
+    if (win.MutationObserver) new win.MutationObserver((list) => {
+      for (const m of list) {
+        if (m.type === "childList") m.addedNodes.forEach(walk);
+        else if (m.type === "characterData") text(m.target);
+        else if (m.type === "attributes" && m.target.nodeType === 1) attrs(m.target);
+      }
+    }).observe(root.documentElement || root, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: DEV_ATTRS });
+    return true;
+  }
+
+  W.APPKIT = { version: 1, css, mount, mounted, icon, deviceKind, deviceText, deviceWords, lineBtns, logRow, chipN, chips, viewSwitch, pref, stats, money, fab, rowIcons, ROW_IC, fsect, kitify, watch, stat, BTN_IC, hbtns, fitNav, fitWords, fitStats, fitParts, hero, empty, tiles, qmenu, qmenuBind, ICONS: P };
   // (the dashboard add-on dist/app-look.js sets APPKIT_CARDS_ONLY: its styles, all .k-* classes and --k-* colors, still go on the
   // page, but the look pass rewrites only its own cards, never Home Assistant's page)
   if (W.document && W.APPKIT_CARDS_ONLY) mount(W.document);

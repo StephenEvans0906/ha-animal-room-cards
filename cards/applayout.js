@@ -354,7 +354,7 @@ label.chk input[type=checkbox] { width: 22px; height: 22px; margin: 0; accent-co
 #today > section, #today > .todayfoot { padding: 0 var(--sp4); } #today .gh.k-sect { margin: var(--sp5) var(--sp1) var(--sp2); }
 #today .k-group .task.k-row { padding-left: var(--sp4); padding-right: var(--sp1); } #today .k-group .tgkids .task.k-row { border-top: 1px solid var(--k-line); padding-left: 28px; }
 .tcards { display: grid; grid-template-columns: 1fr; gap: var(--sp3); padding: 0 var(--sp4); align-items: stretch; }
-@media (min-width: 640px) { .tcards { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 480px) { .tcards { grid-template-columns: 1fr 1fr; } } /* (480: an iPad's Split View or Slide Over column and up; every phone upright is narrower) */
 @media (min-width: 840px) { .tcards { grid-template-columns: 1fr 1fr 1fr; } }
 .tcw { position: relative; min-width: 0; display: flex; flex-direction: column; } .tcw > .tc { flex: 1 1 auto; } /* (two cards in a row: one height) */
 /* a tank card off screen isn't styled, laid out or painted until it nears the screen (a big room: a fresh Tanks page and
