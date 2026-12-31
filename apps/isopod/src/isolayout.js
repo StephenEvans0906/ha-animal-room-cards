@@ -596,7 +596,7 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
         ${A ? row('data-app="storage"', "📱", "Phone Data", info.counts || "") : ""}
         ${ARC.photoTL ? `<div class="muted small" id="isophsize" style="padding:6px 4px 2px" aria-live="polite"></div>` : ""}
         ${A && info.lastImport ? row('data-app="undoimport"', "↩️", "Undo Last Import", `Removes the ${info.lastImport.replace(/,.*/, "")} it added (${info.lastImport.replace(/^[^,]*,\s*/, "")}), until your next import`) : ""}
-        ${A && info.parked ? row('data-app="bringback"', "♻️", `Bring Back All ${info.parked}`, "Colonies your import put in Archived at the free limit") : ""}
+        ${A && info.parked ? row('data-app="bringback"', "♻️", `Bring Back All ${info.parked}`, "Colonies kept in Archived at the free limit") : ""}
         ${A && info.restoredAt ? row('data-app="undorestore"', "↩️", "Undo Last Restore", `Puts back what was here before the restore on ${new Date(info.restoredAt).toLocaleDateString("en-US", { month: "short", day: "numeric" })}`) : ""}
       </div>
       ${k ? `<h2 class="k-sect">Help</h2><div class="k-group iso-mgrp">` : `<div class="iso-card iso-more"><h2>Help</h2>`}

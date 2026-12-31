@@ -40,8 +40,31 @@
   function startBilling() {
     const NP = W.Capacitor && W.Capacitor.Plugins && W.Capacitor.Plugins.NativePurchases;
     if (!storeBuild() || betaBuild() || billing || !W.ReptileBilling) return;
-    billing = W.ReptileBilling.create({ plugin: NP || null, storage: W.localStorage, ios: build.store === "ios", name: CFG.proName, freeName: `${CFG.appName} Free`, products: CFG.products, toast: (m) => toast(m), onChange: () => { render(); if (ui.sheet && ui.sheet.kind === "pro") openSheet("pro", { why: ui.sheet.why }); if (CB) CB.start().catch(() => {}); } });
-    billing.start().catch(() => {});
+    billing = W.ReptileBilling.create({ plugin: NP || null, storage: W.localStorage, ios: build.store === "ios", name: CFG.proName, freeName: `${CFG.appName} Free`, products: CFG.products, toast: (m) => toast(m), onChange: () => { render(); setTimeout(checkLapse, 0); if (ui.sheet && ui.sheet.kind === "pro") openSheet("pro", { why: ui.sheet.why }); if (CB) CB.start().catch(() => {}); } });
+    billingReady = billing.start().catch(() => {});
+  }
+  // E9 #6 (Stephen, Dec 31 2026): once Pro is off (a trial or a subscription ended), Free's limit on ACTIVE animals applies
+  // again, also to someone already over it. Nothing is deleted or hidden: the first time it applies (each start until it's
+  // done), the keeper picks which ${Gate.limit} stay active (the first ones to start with); the rest are parked in Archived
+  // Animals (archivedWhy "limit", as an import parks them), and Pro's Bring Back All returns them. Samples don't count.
+  let billingReady = null, lapseAsked = false;
+  const overLive = () => (model ? model.active.filter((a) => !a.sample) : []);
+  function checkLapse() {
+    if (lapseAsked || !model || Gate.isPro() || ui.sheet || (AU && AU.isBlocked && AU.isBlocked())) return;
+    const live = overLive();
+    if (live.length <= Gate.limit) return;
+    lapseAsked = true;
+    openSheet("lapse", { keep: new Set(live.slice(0, Gate.limit).map((a) => a.id)) });
+  }
+  function lapseKeep() {
+    const s = ui.sheet; if (!s || s.kind !== "lapse") return;
+    const live = overLive(), park = live.filter((a) => !s.keep.has(a.id));
+    if (s.keep.size > Gate.limit) { toast(`⚠️ ${s.keep.size} Picked: ${CFG.appName} Free Keeps ${Gate.limit}`); return; }
+    if (!park.length) { closeSheet(); return; }
+    run(() => {
+      for (const a of park) { const plan = L.update(db.forLogic(), { animal: a.name, changes: { archived: true, archivedWhy: "limit", archivedOn: today() } }, stamp(), zone(now())); if (!plan.result.ok) return { error: plan.result.error }; if (plan.updates[0]) plan.updates[0].item = a.uid; db.apply(plan); }
+      return { msg: `✅ ${live.length - park.length} Kept Active · ${IM() ? IM().plural(park.length, "Animal") : park.length} In Archived Animals: ${CFG.proName} Brings ${park.length === 1 ? "It" : "Them"} Back` };
+    }).then((ok) => { if (ok && ui.sheet && ui.sheet.kind === "lapse") closeSheet(); });
   }
   let AU = null, AUL = null; // store updates and What's New (appupdate.js, copied in by scripts/configure.js; tests 3130-3149)
   const ui = { tab: "animals", group: "all", animal: null, clutch: null, atab: "overview", more: null, logFilter: "all", logShow: 60, moneyShow: 40, sheet: null, open: null };
@@ -2133,6 +2156,10 @@
       return sh(sale ? "Log A Sale" : "Log A Purchase") + `<label>What<input id="m_what" autocomplete="off" maxlength="120" autofocus value="${esc(s.what || "")}"></label><div class="row2"><label>${sale ? "Price $" : "Cost $"}<input id="m_price" inputmode="decimal" value="${esc(s.price != null ? s.price : "")}"></label><label>How Many <span class="opt">(Optional)</span><input id="m_count" inputmode="numeric"></label></div>${sale ? `<div class="row2"><label>Buyer <span class="opt">(Optional)</span><input id="m_buyer" autocomplete="off" maxlength="80"></label><label>Fees $ <span class="opt">(Optional)</span><input id="m_fee" inputmode="decimal"></label></div>` : ""}<label>Category</label><div class="pick" role="group">${(sale ? ["Animal", "Feeders", "Supplies", "Other"] : ["Supplies", "Food", "Enclosure", "Heat / Light", "Vet", "Animal", "Other"]).map((c, i) => `<button type="button" data-act="pickc" data-v="${esc(c)}" aria-pressed="${i === 0}">${esc(c)}</button>`).join("")}</div><label>For <span class="opt">(Optional)</span><select id="m_animal">${animalOpts(s.animalId || "", "General")}</select></label>${sale ? `<div id="m_archwrap">${archBox(s.animalId)}</div>` : ""}<div class="row2"><label>Date<input id="m_date" type="date" value="${td}" max="${td}"></label><div></div></div>${sale ? shipHtml(null, "m") : ""}<label>Note <span class="opt">(Optional)</span><textarea id="m_note" maxlength="500"></textarea></label>` + acts("Save");
     }
     // 📷 Add A Photo (test1322): the camera or the photo picker, then the same shrink / save either way
+    if (s.kind === "lapse") {
+      const live = overLive(), k = live.filter((a) => s.keep.has(a.id)).length, L0 = Gate.limit;
+      return sh(`Pick The ${L0} To Keep Active`) + `<p>${esc(CFG.proName)} is off now (a trial or a subscription ended), and ${esc(CFG.appName)} Free keeps <b>${L0} active animals</b>. You have ${live.length}.</p><p class="small">Pick the ${L0} to keep active. The rest go to Archived Animals with all their history: nothing is deleted, and ${esc(CFG.proName)} brings them all back in one tap.</p><p class="small" id="lapsen" aria-live="polite"><b>${k} Of ${L0} Picked</b></p><div class="list impick">${live.map((a) => `<label class="chk"><input type="checkbox" data-lapsepick="${esc(a.id)}" ${s.keep.has(a.id) ? "checked" : ""} ${!s.keep.has(a.id) && k >= L0 ? "disabled" : ""}>${esc(a.name)}${a.species ? ` <span class="muted small">${esc(a.species)}</span>` : ""}</label>`).join("")}</div><div class="acts"><button type="button" class="k-btn sec btn" data-act="lapsepro">⭐ See ${esc(CFG.proName)}</button><button type="button" class="k-btn pri btn acc" data-act="lapsekeep">Keep These ${k} Active</button></div><p class="muted small">Not now? It asks again the next time ${esc(CFG.appName)} starts.</p>`;
+    }
     if (s.kind === "photosrc") return sh("Add A Photo") + `<button type="button" class="k-btn sec btn wide" data-act="phcam" autofocus>📷 Take Photo</button><button type="button" class="k-btn sec btn wide" data-act="phlib">🖼️ Choose From Photos</button><div class="acts"><button type="button" class="k-btn sec btn" data-act="close">Cancel</button></div>`;
     if (s.kind === "fzitem") {
       const f = s.id ? model.allFreezer.find((x) => x.id === s.id) : null;
@@ -2346,6 +2373,15 @@
       if (val("a_species") || !ui.sheet.id) upd();
     }
     const ma = $("m_animal"), mw = $("m_archwrap"); if (ma && mw) ma.addEventListener("change", () => { mw.innerHTML = archBox(ma.value); });
+    // after Pro ended: which animals stay active (E9 #6; never more than Free keeps)
+    $("sheethost").querySelectorAll("[data-lapsepick]").forEach((el) => el.addEventListener("change", () => {
+      const t = ui.sheet; if (!t || t.kind !== "lapse") return;
+      if (el.checked) { if (t.keep.size >= Gate.limit) { el.checked = false; toast(`⚠️ ${Gate.limit} Of ${Gate.limit} Picked: Untick One First`); return; } t.keep.add(el.dataset.lapsepick); } else t.keep.delete(el.dataset.lapsepick);
+      const y = $("sheethost").querySelector(".sheet") ? $("sheethost").querySelector(".sheet").scrollTop : 0;
+      openSheet("lapse", { keep: t.keep });
+      const sh2 = $("sheethost").querySelector(".sheet"); if (sh2) sh2.scrollTop = y;
+      const b = $("sheethost").querySelector(`[data-lapsepick="${String(el.dataset.lapsepick).replace(/["\\]/g, "\\$&")}"]`); if (b) b.focus({ preventScroll: true });
+    }));
     // the free limit's picks: which new animals stay active (never more than there's room for)
     $("sheethost").querySelectorAll("[data-impick]").forEach((el) => el.addEventListener("change", () => {
       const t = ui.sheet; if (!t || t.kind !== "import") return;
@@ -3619,6 +3655,8 @@
       case "jobdone": jobDone(id, el.dataset.job); break;
       case "jobpause": jobPause(id, el.dataset.job); break;
       case "bringall": bringBackAll(); break;
+      case "lapsekeep": lapseKeep(); break;
+      case "lapsepro": openSheet("pro", { why: "lapse" }); break;
       case "unarchive": if (!Gate.canAddActive(model)) openSheet("pro", { why: "back" }); else setAnimal(id, { archived: false, archivedWhy: null, archivedOn: null }, `${animalById(id).name} Is Back`); break;
       case "photo": seeHint("first"); openSheet("photosrc", { id }); break;
       case "samples": addSamples(); break;
@@ -3829,6 +3867,7 @@
     startBilling();
     try { const A = W.Capacitor && W.Capacitor.Plugins && W.Capacitor.Plugins.App; if (A && A.getInfo) A.getInfo().then((i) => { if (i && i.version) { appVer = String(i.version).slice(0, 20); if (ui.tab === "more") render(); } }).catch(() => {}); } catch (e) { /* (no version: the build number alone) */ }
     render(); pushWidget();
+    Promise.resolve(billingReady).then(() => setTimeout(checkLapse, 0)); // (after the store's first answer: a Pro that came back isn't asked)
     if (GV && GV.start) GV.start(); // (Govee: listening from a cold start, not only once a sensor animal's page opens)
     // a save cut off last time (the app closed mid-save) was finished from its journal (rstore.js): said once, by name
     if (db.recovered && db.recovered.length) { const NM = { animals: "Animals", log: "Log", freezer: "Freezer", supplies: "Supplies", deleted: "Deleted Items", settings: "Settings" }; setTimeout(() => toast(`✅ A Change Cut Off Last Time Was Finished: ${db.recovered.map((n) => NM[n] || n).join(", ")}`), 400); }
