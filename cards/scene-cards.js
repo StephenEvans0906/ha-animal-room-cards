@@ -118,6 +118,7 @@ h2 { font-size:20px; font-weight:700; letter-spacing:0; text-transform:none; col
 .sm { height:min(46vh,480px); overflow:hidden; border-radius:14px; } .sm img { width:100%; height:100%; object-fit:contain; display:block; }
 .pl { display:block; width:100%; height:clamp(260px,calc(86vh - 312px - env(safe-area-inset-bottom,0px)),640px); --wall:color-mix(in srgb,var(--muted) 80%,var(--surface)); } .pl text { font-size:52px; font-weight:700; fill:var(--text); text-anchor:middle; pointer-events:none; } .rp { fill:var(--in); stroke:var(--wall); stroke-width:10; cursor:pointer; outline:0; -webkit-tap-highlight-color:transparent; } .rp.on { fill:var(--acc); } .rp:focus-visible { stroke:var(--text); } .pl text.on { fill:var(--bg); } .pl text.no { fill:var(--muted); } .pl .gap { stroke:var(--in); stroke-width:13; } .pl .fx { fill:color-mix(in srgb,var(--muted) 22%,var(--in)); } .pl .out { fill:none; stroke:var(--wall); stroke-width:16; } .pl .gap, .pl .fx, .pl .out, .pl .bot { pointer-events:none; } .pl .bot { fill:var(--good); stroke:var(--bg); stroke-width:6; }
 .sg { display:grid; grid-template-columns:repeat(var(--n,3),minmax(0,1fr)); gap:8px; } .sheet .so.on, .sheet button.on { background:var(--acc); color:var(--bg); } .so ha-icon { --mdc-icon-size:22px; }
+.sheet .so:is(.going,.sent) { background:var(--acc); color:var(--bg); } .sheet .so:is(.going,.sent)::before { content:""; box-sizing:border-box; flex:none; width:18px; height:18px; border:3px solid; border-right-color:transparent; border-radius:50%; animation:going .8s linear infinite; } .sheet .so.sent::before { width:9px; height:16px; margin:0 4px 4px; border-width:0 3px 3px 0; border-color:currentColor; border-radius:0; transform:rotate(45deg); animation:none; } .sheet .sv .so:is(.going,.sent)::before { display:none; } @keyframes going { to { transform:rotate(1turn); } } @media (prefers-reduced-motion:reduce) { .sheet .so.going::before { animation-duration:4s; } }
 .sheet input[type=range] { width:100%; height:44px; margin:0; accent-color:var(--acc); cursor:pointer; } .sheet .lk { background:none; color:var(--acc); min-height:44px; }
 :host([data-look=ember]) { --bg:#1b1512; --surface:#261d18; --in:#32271f; --line:#3f322b; --text:#f3e9de; --muted:#b8a493; --acc:#e8915f; --good:#a3c087; --warn:#ecb35f; --bad:#f28673; --on:#f3cf7c; --info:#9dbbd0; --stageink:#f3e9de; color-scheme:dark;
   --hf:Fraunces,Georgia,"Times New Roman",serif; --hw:400; --hh:500; --hs:24px; --cb:none; --cr:0; --cp:20px 0; --ct:1px solid var(--line); --dc:none; --dr:0; --sg:0 40px; --lr:#3f322b73; --ix:0; --dg:0px; --shb:linear-gradient(color-mix(in srgb,var(--info) 20%,transparent),transparent); --shl:4px; --shk:var(--info);
@@ -284,8 +285,23 @@ const define = (Base) => {
       }
       if (tap && tap.action === "dial") return void this._turn(tap);
       if (this._sheet && tap && (tap.action === "navigate" || tap.action === "more-info")) this._closeSheet();
+      if (tap && tap.action === "perform" && /^[^.]+\../.test(tap.service || "")) return void this._send(tap);
       super._executeTap(tap);
     }
+    // A script answers only when it is finished, which can take many seconds. So the button in a pop-up turns on at once and stays on until then
+    // (tap.wait: what the line says meanwhile), then shows a check. Anywhere else a slow one says so.
+    _send(tap) {
+      const box = Boolean(this._sheet), me = (this._going = { key: this._tapKey(tap), wait: tap.wait || "Sending…", done: false }), redraw = () => { if (this._sheet) this._requestRender(true); };
+      const over = () => { clearTimeout(slow); if (this._going === me) { this._going = null; redraw(); } };
+      const slow = setTimeout(() => { if (!box) this._toast(me.wait); }, 600);
+      window.dispatchEvent(new CustomEvent("haptic", { detail: "light" }));
+      redraw();
+      const at = tap.service.indexOf(".");
+      Promise.resolve().then(() => { if (!this._hass || typeof this._hass.callService !== "function") throw new Error("Service Unavailable"); return this._hass.callService(tap.service.slice(0, at), tap.service.slice(at + 1), tap.data || {}, tap.target); })
+        .then(() => { clearTimeout(slow); me.done = true; if (this._going === me) redraw(); this._toast(tap.toast || "Sent"); setTimeout(over, 2500); })
+        .catch((e) => { over(); this._toast(`Failed: ${(e && e.message) || e || "Unknown error"}`); });
+    }
+    _tapKey(tap) { return tap && tap.action === "perform" ? JSON.stringify([tap.service, tap.data || 0, tap.target || 0]) : ""; }
     _closeSheet() { this._sheet = null; this._sliding = false; this._sheetEl.innerHTML = ""; this._behind(false); }
     // plan: a floor plan drawn from the config (this file is public, so no home's layout belongs in it). Taps pick rooms; the button under it sends them.
     // { view, rooms: [{ name, clean, note (why it can't be picked), text: [lines], at, points }], gaps, fixtures, outline, words, dock, here_t, home_t, go_t, service, all: { name, tap } }
@@ -379,7 +395,8 @@ const define = (Base) => {
     _renderSheet() {
       const c = this._sheet, el = this._sheetEl;
       if (!c || !el || this._sliding) return;
-      const btn = (i, cls = "") => `<div class="so ${cls}${i.on_t && this._truthy(i.on_t) ? " on" : ""}"${i.aria ? ` aria-label="${esc(i.aria)}"` : ""}${this._regAction(i.tap)}>${i.icon ? `<ha-icon icon="${esc(i.icon)}"></ha-icon>` : ""}<span>${esc(i.name)}</span></div>`;
+      const go = this._going, sent = (i) => Boolean(go && i.tap && go.key === this._tapKey(i.tap));
+      const btn = (i, cls = "") => `<div class="so ${cls}${i.on_t && this._truthy(i.on_t) ? " on" : ""}${sent(i) ? (go.done ? " sent" : " going") : ""}"${sent(i) && !go.done ? ' aria-busy="true"' : ""}${i.aria ? ` aria-label="${esc(i.aria)}"` : ""}${this._regAction(i.tap)}>${i.icon ? `<ha-icon icon="${esc(i.icon)}"></ha-icon>` : ""}<span>${esc(i.name)}</span></div>`;
       const step = (tap, sign, aria) => (tap && !(c.step_t && !this._truthy(c.step_t)) ? btn({ name: sign, aria, tap }) : "");
       let body = "";
       // "Name|Small text|Right side|Where a tap goes|bad, warn or good", one per line
@@ -404,7 +421,7 @@ const define = (Base) => {
         // map: { entity: "image.x", zoom: 1.2 } shows a picture; its time is in the address so a new one loads
         const m = c.map && this._st(c.map.entity), pic = m && m.state !== "unavailable" && m.attributes && m.attributes.entity_picture;
         const map = pic ? `<div class="sm"><img src="${esc(`${pic}${pic.includes("?") ? "&" : "?"}at=${encodeURIComponent(m.state)}`)}" alt="${esc(c.map.name || c.title || "")}" style="transform:scale(${Number(c.map.zoom) || 1})"></div>` : "";
-        body = `${c.big_t ? `<div class="sv">${step(by(-1), "−", "Down")}<b class="num">${esc(now && now.wait ? `${now.v}°` : this._tv(c.big_t))}</b>${step(by(1), "+", "Up")}</div>` : ""}${c.line_t || (c.plan && this._planNote) ? `<div class="sl"${c.plan ? ' role="status"' : ""}>${esc(now && now.wait ? "Setting…" : (c.plan && this._planNote) || this._tv(c.line_t))}</div>` : ""}${map}${c.plan ? this._planBody(c.plan) : ""}${c.lines_t ? `<div class="sr">${lines(this._tv(c.lines_t)) || `<div>${esc(c.empty || "Nothing Here")}</div>`}</div>` : ""}${items.length ? `<div class="sg" style="--n:${Math.min(3, items.length === 4 ? 2 : items.length)}">${items.map((i) => btn(i)).join("")}</div>` : ""}${chips.length ? `<div class="meta" style="justify-content:center">${chips.join("")}</div>` : ""}${c.link ? btn({ name: c.link.name, tap: { action: "navigate", path: c.link.path } }, "lk") : ""}`;
+        body = `${c.big_t ? `<div class="sv">${step(by(-1), "−", "Down")}<b class="num">${esc(now && now.wait ? `${now.v}°` : this._tv(c.big_t))}</b>${step(by(1), "+", "Up")}</div>` : ""}${c.line_t || (c.plan && this._planNote) ? `<div class="sl" role="status">${esc(now && now.wait ? "Setting…" : go && !go.done && items.some(sent) ? go.wait : (c.plan && this._planNote) || this._tv(c.line_t))}</div>` : ""}${map}${c.plan ? this._planBody(c.plan) : ""}${c.lines_t ? `<div class="sr">${lines(this._tv(c.lines_t)) || `<div>${esc(c.empty || "Nothing Here")}</div>`}</div>` : ""}${items.length ? `<div class="sg" style="--n:${Math.min(3, items.length === 4 ? 2 : items.length)}">${items.map((i) => btn(i)).join("")}</div>` : ""}${chips.length ? `<div class="meta" style="justify-content:center">${chips.join("")}</div>` : ""}${c.link ? btn({ name: c.link.name, tap: { action: "navigate", path: c.link.path } }, "lk") : ""}`;
       }
       const title = c.light ? c.name : c.title, had = el.contains(this.shadowRoot.activeElement) ? [...el.querySelectorAll("button,.so,.rp,input")].indexOf(this.shadowRoot.activeElement) : -1;
       // Nothing changed: leave the buttons alone, or a tap that is under way gets lost
