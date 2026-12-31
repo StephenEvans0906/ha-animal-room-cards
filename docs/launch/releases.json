@@ -63,7 +63,14 @@
       "status": "Released on the App Store 2026-12-30 (approved 3:46 PM AZ, released manually by Stephen); Pro products approved; 174 countries",
       "exclude": [
         "apps/reptile/android/"
-      ]
+      ],
+      "pending": {
+        "version": "1.0.1",
+        "build": 5036,
+        "commit": "ab24e9ea",
+        "date": "2026-12-30",
+        "status": "Submitted to App Review 2026-12-30 ~7:25 PM AZ (roomapps-submit, v2 screenshots incl. iPad 13\"); manual release. Move up to the fields above once live, and bump site/app-versions.json"
+      }
     }
   },
   "leaflitter": {
@@ -90,7 +97,14 @@
       "status": "Released on the App Store 2026-12-30 (approved 3:46 PM AZ, released manually by Stephen); Pro products approved; 174 countries",
       "exclude": [
         "apps/isopod/android/"
-      ]
+      ],
+      "pending": {
+        "version": "1.0.1",
+        "build": 5037,
+        "commit": "ab24e9ea",
+        "date": "2026-12-30",
+        "status": "Submitted to App Review 2026-12-30 ~7:25 PM AZ (roomapps-submit, v2 screenshots incl. iPad 13\"); manual release. Move up to the fields above once live, and bump site/app-versions.json"
+      }
     }
   }
 }
