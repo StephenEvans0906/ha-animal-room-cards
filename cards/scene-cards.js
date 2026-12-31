@@ -1064,11 +1064,11 @@ const define = (Base) => {
         const n = y * w + x, z = zone[n]; if (z === 2) continue;
         const i = n * 4, s = shade(x, y), edge = bright === 1 ? 1 : 1 - (1 - clamp(Math.min(x - vx, y - vy, vx + vw - 1 - x, vy + vh - 1 - y) / 50)) * (1 - bright), t = tex[n] / 128;
         if (z === 1) { const l = (1 - s) * sky.k * 0.62; for (let j = 0; j < 3; j++) px[i + j] *= sky.car[j] * (1 + l * warm[j]); }
-        else { const k = (1 - sky.sh * s) * edge * t; const f = 1 - clamp((Math.max(px[i], px[i + 1], px[i + 2]) - 16) / 60), day = 1 + (1 - f) * sky.k * (1.7 - 1.2 * s); for (let j = 0; j < 3; j++) px[i + j] = px[i + j] * day + sky.g[j] * k * (1 + (cool[j] - 1) * s) * f; }
+        else { const k = (1 - sky.sh * s) * edge * t; const f = 1 - clamp((Math.max(px[i], px[i + 1], px[i + 2]) - 16) / 60), day = 1 + (1 - f) * sky.k * (0.75 - 0.6 * s); for (let j = 0; j < 3; j++) px[i + j] = px[i + j] * day + sky.g[j] * k * (1 + (cool[j] - 1) * s) * f; }
         if (leaf && leaf[n]) { const v = (leaf[n] / 128) * (0.55 + 0.45 * edge); for (let j = 0; j < 3; j++) px[i + j] = px[i + j] * 0.22 + green[j] * v; }
       }
       const [sx, sy, sk] = sky.sun;
-      if (sk > 0) for (const [list, az] of faces) { const l = (Math.sin(az) * sx - Math.cos(az) * sy) * sk; if (l > 0.02) for (const n of list) for (let j = 0; j < 3; j++) { const p = px[n * 4 + j]; px[n * 4 + j] = p + (228 - p) * l * [0.62, 0.55, 0.44][j]; } }
+      if (sk > 0) for (const [list, az] of faces) { const l = (Math.sin(az) * sx - Math.cos(az) * sy) * sk; if (l > 0.02) for (const n of list) for (let j = 0; j < 3; j++) { const p = px[n * 4 + j]; px[n * 4 + j] = p + (196 - p) * l * [0.6, 0.52, 0.42][j] * (p > 196 ? 0 : 1); } }
     }
     // The sun on a cat: [where her shadow goes, how strong]. Nothing indoors or in the shade
     sunOn(x, y) {
