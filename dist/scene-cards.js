@@ -1366,8 +1366,10 @@ if (w.drift && Date.now() - (this._touched || 0) > 60000) { const n = Math.floor
 const card = this.shadowRoot && this.shadowRoot.querySelector("month-card"), page = this._pageEl;
 if (card && page) {
 const k = [this.hasAttribute("data-far"), this._tellKey, card.rows].join(), steps = [() => card.setAttribute("tight", ""), () => this.setAttribute("data-snug", ""), () => this.setAttribute("data-snug", "2")];
-if (k !== this._roomKey) { this._roomKey = k; this._room = 0; card.removeAttribute("tight"); this.removeAttribute("data-snug"); }
-const fit = () => { if (this._room < steps.length && getComputedStyle(this).display === "grid" && page.scrollHeight > page.clientHeight + 2) { steps[this._room++](); this._roomT = requestAnimationFrame(fit); } };
+const large = () => { this._room = 0; card.removeAttribute("tight"); this.removeAttribute("data-snug"); }, over = () => this._room < steps.length && getComputedStyle(this).display === "grid" && page.scrollHeight > page.clientHeight + 2;
+if (k !== this._roomKey) { this._roomKey = k; this._roomAt = Date.now(); this._roomTry = 0; large(); }
+if (this._room && Date.now() - this._roomAt > [8000, 60000, Infinity][this._roomTry]) { this._roomTry++; large(); while (over()) steps[this._room++](); }
+const fit = () => { if (over()) { steps[this._room++](); this._roomT = requestAnimationFrame(fit); } };
 cancelAnimationFrame(this._roomT); this._roomT = requestAnimationFrame(fit);
 }
 }
