@@ -41,11 +41,8 @@ def post_hook(app, title, message):
         print(app, "sent", r.status)
 
 
-def summary():
-    # DAY=YYYY-MM-DD fetches that day (a catch-up run); otherwise yesterday, Pacific time
-    day = (datetime.strptime(os.environ["DAY"], "%Y-%m-%d").date() if os.environ.get("DAY")
-           else (datetime.now(ZoneInfo("America/Los_Angeles")) - timedelta(days=1)).date())
-    final = os.environ.get("FINAL") == "true" or bool(os.environ.get("DAY"))
+def fetch(day, final):
+    """One day's report rows; None when it isn't ready yet (a morning run)."""
     q = ("filter[frequency]=DAILY&filter[reportType]=SALES&filter[reportSubType]=SUMMARY&filter[version]=1_1"
          f"&filter[vendorNumber]={os.environ['VENDOR']}&filter[reportDate]={day.isoformat()}")
     rows = []
@@ -60,7 +57,7 @@ def summary():
             # ready at the morning run: say nothing now and let the afternoon run decide (Dec 28 2026: the morning
             # runs had been sending "0 Downloads" for days that had downloads)
             print("report not ready yet: nothing sent, a later run tries again")
-            return
+            return None
         if e.code != 404:  # 404 on the last run of the day = Apple has no sales rows for that day
             print("report HTTP", e.code)
             try:
@@ -74,6 +71,17 @@ def summary():
             except urllib.error.HTTPError as e2:
                 print("key check: /v1/apps also fails, HTTP", e2.code)
             sys.exit(1)
+    return rows
+
+
+def summary():
+    # DAY=YYYY-MM-DD fetches that day (a catch-up run); otherwise yesterday, Pacific time
+    day = (datetime.strptime(os.environ["DAY"], "%Y-%m-%d").date() if os.environ.get("DAY")
+           else (datetime.now(ZoneInfo("America/Los_Angeles")) - timedelta(days=1)).date())
+    final = os.environ.get("FINAL") == "true" or bool(os.environ.get("DAY"))
+    rows = fetch(day, final)
+    if rows is None:
+        return
     label = f"{day.strftime('%a, %b')} {day.day}"
     for key, name, apple_id, prefix in APPS:
         mine = [r for r in rows if r.get("Apple Identifier", "") == apple_id or r.get("SKU", "").startswith(prefix)]
@@ -105,7 +113,29 @@ def line(rows, prefix):
         parts.append("You Earn " + ", ".join(("$%.2f" % v) if c == "USD" else f"{v:.2f} {c}" for c, v in money.items()))
     elif not plans:
         parts.append("No Purchases")
+    codes = sum(int(float(r.get("Units", "0") or 0)) for r in rows
+                if r.get("Product Type Identifier", "") in IAP and r.get("Promo Code", "").strip())
+    if codes:
+        parts.append(f"{codes} Code{'' if codes == 1 else 's'} Used")
     return " · ".join(parts)
 
+def backfill():
+    # FROM=YYYY-MM-DD: every day from then to yesterday (Pacific) in one line per app (ONLY=corkbark,leaflitter limits the
+    # apps), for an app connected after its launch. Home Assistant adds the totals like a day's (Dec 30 2026).
+    start = datetime.strptime(os.environ["FROM"], "%Y-%m-%d").date()
+    end = (datetime.now(ZoneInfo("America/Los_Angeles")) - timedelta(days=1)).date()
+    rows, d = [], start
+    while d <= end:
+        rows += fetch(d, True) or []
+        d += timedelta(days=1)
+    only = [a for a in os.environ.get("ONLY", "").split(",") if a]
+    span = f"{start.strftime('%b')} {start.day} To {end.strftime('%b')} {end.day}"
+    for key, name, apple_id, prefix in APPS:
+        if only and key not in only:
+            continue
+        mine = [r for r in rows if r.get("Apple Identifier", "") == apple_id or r.get("SKU", "").startswith(prefix)]
+        post_hook(key, f"📊 {name} · {span}", line(mine, prefix))
+
+
 if __name__ == "__main__":
-    summary()
+    backfill() if os.environ.get("FROM") else summary()

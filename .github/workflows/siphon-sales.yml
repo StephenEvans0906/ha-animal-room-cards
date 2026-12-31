@@ -17,6 +17,14 @@ on:
         description: "Catch up one day (YYYY-MM-DD, Pacific). Empty: yesterday"
         required: false
         default: ""
+      from:
+        description: "Totals from this day (YYYY-MM-DD, Pacific) to yesterday, one line per app. Empty: off"
+        required: false
+        default: ""
+      only:
+        description: "With from: just these apps (e.g. corkbark,leaflitter)"
+        required: false
+        default: ""
 permissions:
   contents: read
 jobs:
@@ -37,6 +45,8 @@ jobs:
           VENDOR: ${{ secrets.SALES_VENDOR }}
           SALES_HOOK: ${{ secrets.SALES_HOOK }}
           DAY: ${{ inputs.day }}
+          FROM: ${{ inputs.from }}
+          ONLY: ${{ inputs.only }}
           FINAL: ${{ github.event_name == 'workflow_dispatch' || github.event.schedule == '23 23 * * *' }}
         run: |
           if [ -z "$VENDOR" ] || [ -z "$SALES_HOOK" ]; then echo "SALES_VENDOR or SALES_HOOK not set yet"; exit 0; fi
