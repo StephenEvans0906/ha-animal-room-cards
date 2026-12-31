@@ -661,7 +661,7 @@ const define = (Base) => {
   // A picture of a house that is lit by its real lights. Each layer is what one lamp adds (light values, stored as square roots so dark
   // parts stay smooth); they are added up here with every lamp's own brightness and color. "base" layers are the house with no lights and with many.
   // map: { dir, size: [w, h], layers: [{ file, at: [x, y, w, h], max, lamp | base }], away: [layers for the part that changes], awayAt, away_t, words, labels,
-  //   swaps: { at: [x, y, w, h], entities: [ids], sets: { "10": [layers], "10-away": [layers] } } } A small part drawn again for doors: one digit per entity, 1 = open (on).
+  //   swaps: { at: [x, y, w, h], entities: [ids], sets: { "10": [layers], "10-away": [layers] } } } A small part drawn again for doors: one digit per entity, 1 = open (on). A list of these for several doorways.
   const lin = (c) => c.map((v) => (v / 255) ** 2.2);
   const TONE = new Uint8ClampedArray(6001);
   for (let i = 0; i <= 6000; i++) { const v = (i / 2000) ** 2 * 1.15; TONE[i] = 255 * Math.max(0, Math.min(1, (v * (2.51 * v + 0.03)) / (v * (2.43 * v + 0.59) + 0.14))) ** (1 / 2.2) + 0.5; }
@@ -702,9 +702,9 @@ const define = (Base) => {
     }
     // The door pictures come after the house, so the map shows as early as before; without them it shows the house as it was drawn
     async doors(get) {
-      const all = Object.entries((this.c.swaps || {}).sets || {}), sets = {};
+      const all = [].concat(this.c.swaps || []), sets = all.map(() => ({}));
       if (!all.length) return;
-      for (let n = 0; n < 3 && !this.sets; n++) try { for (const [k, l] of all) sets[k] = sets[k] || await get(l); this.sets = sets; this.key += "+"; } catch (e) { await new Promise((yes) => setTimeout(yes, 20000)); }
+      for (let n = 0; n < 3 && !this.sets; n++) try { for (const [i, w] of all.entries()) for (const [k, l] of Object.entries(w.sets || {})) sets[i][k] = sets[i][k] || await get(l); this.sets = sets; this.key += "+"; } catch (e) { await new Promise((yes) => setTimeout(yes, 20000)); }
     }
     // lights: [{ lamp, on, br, rgb, tint }]
     show(lights, away, doors = "") {
@@ -724,12 +724,12 @@ const define = (Base) => {
       this.wait = setTimeout(() => { this.wait = null; this.draw(...this.job); }, Math.max(0, Math.min(140, this.since + 500 - t)));
     }
     // One picture, and only the part that changed is drawn again: nothing outside it is touched. (Two stacked pictures fading into each other made every room flash on an iPad.)
-    draw(want, away, lit, first, doors) {
+    draw(want, away, lit, first, doors = "") {
       const [w, h] = this.c.size, next = mixMap(this.main, want, [0, 0, w, h], lit), q = this.c.awayAt;
       const put = (layers, b) => { const part = mixMap(layers, want, b, lit), n = b[2] * 4; for (let y = 0; y < b[3]; y++) next.set(part.subarray(y * n, (y + 1) * n), ((b[1] + y) * w + b[0]) * 4); };
       if (away && q && this.away.length) put(this.away, q);
-      const sets = this.sets || {}, set = (away && sets[`${doors}-away`]) || sets[doors];
-      if (set && set.length) put(set, this.c.swaps.at);
+      // doors: one group of digits per doorway, "10 01"
+      if (this.sets) [].concat(this.c.swaps).forEach((q, i) => { const sets = this.sets[i], k = doors.split(" ")[i], set = (away && sets[`${k}-away`]) || sets[k]; if (set && set.length) put(set, q.at); });
       cancelAnimationFrame(this.frame);
       if (first || !this.seen) { this.seen = next; return void this.els[0].getContext("2d").putImageData(new ImageData(next, w, h), 0, 0); }
       const seen = this.seen; let x0 = w, y0 = h, x1 = -1, y1 = -1;
@@ -759,7 +759,7 @@ const define = (Base) => {
       super.setConfig({ look: "ember", scene: {}, hero: {}, ...config });
       const w = config.wall || {};
       this._mode = 0;
-      this._entities = [...new Set([...this._entities, ...(w.modes || []).flatMap((m) => (m.items || []).map((i) => i.entity)), (w.dial || {}).entity, ...((config.hero || {}).people || []).map((x) => x.entity), ...(((w.map || {}).swaps || {}).entities || []), ...((w.map || {}).cams || []).flatMap((x) => [x.entity, x.fallback, x.sees, x.timer, (x.seen || {}).text])].filter(Boolean))];
+      this._entities = [...new Set([...this._entities, ...(w.modes || []).flatMap((m) => (m.items || []).map((i) => i.entity)), (w.dial || {}).entity, ...((config.hero || {}).people || []).map((x) => x.entity), ...[].concat((w.map || {}).swaps || []).flatMap((q) => q.entities || []), ...((w.map || {}).cams || []).flatMap((x) => [x.entity, x.fallback, x.sees, x.timer, (x.seen || {}).text])].filter(Boolean))];
     }
     connectedCallback() {
       super.connectedCallback();
@@ -984,7 +984,7 @@ const say = `<div class="sl" role="status">${esc(this._planNote || this._tv(c.li
       if (!this._map) { this._map = new HouseMap(map, () => this._hass, () => this._requestRender(true)); }
       this._map.load();
       if (host && this._map.els[0].parentNode !== host) host.prepend(...this._map.els);
-      if (host) this._map.show(modes.flatMap((x) => x.items || []).filter((i) => i.lamp).map((i) => ({ lamp: i.lamp, tint: i.tint, ...this._lamp(i), br: Number(((this._st(i.entity) || {}).attributes || {}).brightness) || 255 })), Boolean(map.away_t && this._truthy(map.away_t)), ((map.swaps || {}).entities || []).map((e) => ((this._st(e) || {}).state === "on" ? 1 : 0)).join(""));
+      if (host) this._map.show(modes.flatMap((x) => x.items || []).filter((i) => i.lamp).map((i) => ({ lamp: i.lamp, tint: i.tint, ...this._lamp(i), br: Number(((this._st(i.entity) || {}).attributes || {}).brightness) || 255 })), Boolean(map.away_t && this._truthy(map.away_t)), [].concat(map.swaps || []).map((q) => (q.entities || []).map((e) => ((this._st(e) || {}).state === "on" ? 1 : 0)).join("")).join(" "));
     }
     // Until its pictures are here (or if they can't be loaded) the page keeps the plain tiles and the drawn plan
     _mapOk() { return Boolean(this._map && this._map.ready); }

@@ -632,9 +632,9 @@ return { ...l, px };
 .catch(() => { this.failed = true; this.again = Date.now() + 60000; }).then(() => { this.busy = false; this.done(); });
 }
 async doors(get) {
-const all = Object.entries((this.c.swaps || {}).sets || {}), sets = {};
+const all = [].concat(this.c.swaps || []), sets = all.map(() => ({}));
 if (!all.length) return;
-for (let n = 0; n < 3 && !this.sets; n++) try { for (const [k, l] of all) sets[k] = sets[k] || await get(l); this.sets = sets; this.key += "+"; } catch (e) { await new Promise((yes) => setTimeout(yes, 20000)); }
+for (let n = 0; n < 3 && !this.sets; n++) try { for (const [i, w] of all.entries()) for (const [k, l] of Object.entries(w.sets || {})) sets[i][k] = sets[i][k] || await get(l); this.sets = sets; this.key += "+"; } catch (e) { await new Promise((yes) => setTimeout(yes, 20000)); }
 }
 show(lights, away, doors = "") {
 if (!this.ready) return;
@@ -651,12 +651,11 @@ if (!this.wait) this.since = t;
 clearTimeout(this.wait);
 this.wait = setTimeout(() => { this.wait = null; this.draw(...this.job); }, Math.max(0, Math.min(140, this.since + 500 - t)));
 }
-draw(want, away, lit, first, doors) {
+draw(want, away, lit, first, doors = "") {
 const [w, h] = this.c.size, next = mixMap(this.main, want, [0, 0, w, h], lit), q = this.c.awayAt;
 const put = (layers, b) => { const part = mixMap(layers, want, b, lit), n = b[2] * 4; for (let y = 0; y < b[3]; y++) next.set(part.subarray(y * n, (y + 1) * n), ((b[1] + y) * w + b[0]) * 4); };
 if (away && q && this.away.length) put(this.away, q);
-const sets = this.sets || {}, set = (away && sets[`${doors}-away`]) || sets[doors];
-if (set && set.length) put(set, this.c.swaps.at);
+if (this.sets) [].concat(this.c.swaps).forEach((q, i) => { const sets = this.sets[i], k = doors.split(" ")[i], set = (away && sets[`${k}-away`]) || sets[k]; if (set && set.length) put(set, q.at); });
 cancelAnimationFrame(this.frame);
 if (first || !this.seen) { this.seen = next; return void this.els[0].getContext("2d").putImageData(new ImageData(next, w, h), 0, 0); }
 const seen = this.seen; let x0 = w, y0 = h, x1 = -1, y1 = -1;
@@ -680,7 +679,7 @@ setConfig(config) {
 super.setConfig({ look: "ember", scene: {}, hero: {}, ...config });
 const w = config.wall || {};
 this._mode = 0;
-this._entities = [...new Set([...this._entities, ...(w.modes || []).flatMap((m) => (m.items || []).map((i) => i.entity)), (w.dial || {}).entity, ...((config.hero || {}).people || []).map((x) => x.entity), ...(((w.map || {}).swaps || {}).entities || []), ...((w.map || {}).cams || []).flatMap((x) => [x.entity, x.fallback, x.sees, x.timer, (x.seen || {}).text])].filter(Boolean))];
+this._entities = [...new Set([...this._entities, ...(w.modes || []).flatMap((m) => (m.items || []).map((i) => i.entity)), (w.dial || {}).entity, ...((config.hero || {}).people || []).map((x) => x.entity), ...[].concat((w.map || {}).swaps || []).flatMap((q) => q.entities || []), ...((w.map || {}).cams || []).flatMap((x) => [x.entity, x.fallback, x.sees, x.timer, (x.seen || {}).text])].filter(Boolean))];
 }
 connectedCallback() {
 super.connectedCallback();
@@ -886,7 +885,7 @@ if (!map) return;
 if (!this._map) { this._map = new HouseMap(map, () => this._hass, () => this._requestRender(true)); }
 this._map.load();
 if (host && this._map.els[0].parentNode !== host) host.prepend(...this._map.els);
-if (host) this._map.show(modes.flatMap((x) => x.items || []).filter((i) => i.lamp).map((i) => ({ lamp: i.lamp, tint: i.tint, ...this._lamp(i), br: Number(((this._st(i.entity) || {}).attributes || {}).brightness) || 255 })), Boolean(map.away_t && this._truthy(map.away_t)), ((map.swaps || {}).entities || []).map((e) => ((this._st(e) || {}).state === "on" ? 1 : 0)).join(""));
+if (host) this._map.show(modes.flatMap((x) => x.items || []).filter((i) => i.lamp).map((i) => ({ lamp: i.lamp, tint: i.tint, ...this._lamp(i), br: Number(((this._st(i.entity) || {}).attributes || {}).brightness) || 255 })), Boolean(map.away_t && this._truthy(map.away_t)), [].concat(map.swaps || []).map((q) => (q.entities || []).map((e) => ((this._st(e) || {}).state === "on" ? 1 : 0)).join("")).join(" "));
 }
 _mapOk() { return Boolean(this._map && this._map.ready); }
 _mapWord(t, at, up) { return t.map((l, i) => `<text class="${up ? "up" : ""}" x="${at[0]}" y="${at[1] + 9 + (i - (t.length - 1) / 2) * 30}">${esc(l)}</text>`).join(""); }

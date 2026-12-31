@@ -19,7 +19,7 @@ const make = async (broken) => {
     templates: { go: "a", away: "b" }, hero: {}, sections: [],
     sheets: { robot: { title: "Robot", line_t: "go", items: [], plan: { on_map: true, view: [0, 0, 4, 2], go_t: "go", service: "script.rooms", all: { name: "Everything", tap: { action: "perform", service: "script.all", data: {} } }, rooms: [{ name: "Den", clean: "Den", at: [1, 1], points: [[0, 0], [2, 0], [2, 2]], map: { points: [[0, 0], [2, 0], [2, 1]], at: [1, 1], text: ["DEN"] } }] } } },
     wall: {
-      map: { dir: "/media/local/x", size: [4, 2], away_t: "away", awayAt: [2, 0, 2, 2], words: [{ text: ["Hall"], at: [3, 1] }], outside: ["shed"], layers: [{ file: "base0.jpg", at: all, max: 1, base: 0 }, { file: "base1.jpg", at: all, max: 1, base: 1 }, { file: "den.jpg", at: [0, 0, 2, 2], max: 2, lamp: "den" }, { file: "loft.jpg", at: all, max: 1, lamp: "loft" }], away: [{ file: "gone.jpg", at: [2, 0, 2, 2], max: 1, base: 0 }], swaps: { at: [3, 1, 1, 1], entities: ["binary_sensor.gate"], sets: { 0: [{ file: "shut.jpg", at: [3, 1, 1, 1], max: 1, base: 0 }], 1: [{ file: "open.jpg", at: [3, 1, 1, 1], max: 1, base: 0 }], "1-away": [{ file: "opengone.jpg", at: [3, 1, 1, 1], max: 1, base: 0 }] } } },
+      map: { dir: "/media/local/x", size: [4, 2], away_t: "away", awayAt: [2, 0, 2, 2], words: [{ text: ["Hall"], at: [3, 1] }], outside: ["shed"], layers: [{ file: "base0.jpg", at: all, max: 1, base: 0 }, { file: "base1.jpg", at: all, max: 1, base: 1 }, { file: "den.jpg", at: [0, 0, 2, 2], max: 2, lamp: "den" }, { file: "loft.jpg", at: all, max: 1, lamp: "loft" }], away: [{ file: "gone.jpg", at: [2, 0, 2, 2], max: 1, base: 0 }], swaps: [{ at: [3, 1, 1, 1], entities: ["binary_sensor.gate"], sets: { 0: [{ file: "shut.jpg", at: [3, 1, 1, 1], max: 1, base: 0 }], 1: [{ file: "open.jpg", at: [3, 1, 1, 1], max: 1, base: 0 }], "1-away": [{ file: "opengone.jpg", at: [3, 1, 1, 1], max: 1, base: 0 }] } }, { at: [0, 1, 1, 1], entities: ["binary_sensor.hatch", "binary_sensor.mesh"], sets: { "01": [{ file: "open.jpg", at: [0, 1, 1, 1], max: 1, base: 0 }], "00": [{ file: "shut.jpg", at: [0, 1, 1, 1], max: 1, base: 0 }] } }] },
       go: [{ name: "All Dark", icon: "mdi:off", tap: quiet("light.den") }],
       modes: [{ name: "Lights", icon: "mdi:a", items: [
         { name: "Den <b>", entity: "light.den", lamp: "den", at: [1, 1], area: [[0, 0], [2, 0], [2, 2]], tap: quiet("light.den"), hold: { action: "sheet", light: "light.den", name: "Den" } },
@@ -39,7 +39,7 @@ const make = async (broken) => {
 };
 (async () => {
   const { w, c, $, $$, click, fire, put, calls, drawn, signed, screen } = await make(false);
-  assert.strictEqual(signed.length, 8); assert.ok(signed.every((m) => m.type === "auth/sign_path" && m.path.startsWith("/media/local/x/")), "every picture is asked for with a sign-in");
+  assert.strictEqual(signed.length, 10); assert.ok(signed.every((m) => m.type === "auth/sign_path" && m.path.startsWith("/media/local/x/")), "every picture is asked for with a sign-in");
   assert.ok($(".hm canvas")); assert.ok(!$(".lt")); assert.strictEqual($$(".hm .rp").length, 3); assert.strictEqual($$(".ex div").length, 1); assert.ok($(".ex .lit")); assert.match($("svg").textContent, /Hall.*Den <b>/); assert.match($("svg").textContent, /Offline/);
   const last = () => screen, px = (x, y = 0) => last()[(y * 4 + x) * 4], n0 = drawn.length, dark = px(0);
   assert.ok(dark > 0 && dark < 120); assert.strictEqual(px(3), dark);
@@ -62,7 +62,10 @@ const make = async (broken) => {
   { const shut = px(3, 1), side = px(2, 1), gate = (s) => ({ "binary_sensor.gate": { state: s, attributes: {} } }), nd2 = drawn.length;
     await put(gate("on")); const open = px(3, 1); assert.ok(open > shut + 20, "an open door looks open"); assert.strictEqual(px(2, 1), side); assert.ok(drawn.length > nd2 && drawn.slice(nd2).every((x) => x.x === 3 && x.y === 1 && x.d.width === 1), "only the door is drawn");
     await put({}, { away: "True" }); assert.ok(px(3, 1) > shut && px(3, 1) < open, "the open door without the truck"); await put({}, { away: "False" }); assert.strictEqual(px(3, 1), open);
-    await put(gate("unavailable")); assert.strictEqual(px(3, 1), shut); await put(gate("off")); assert.strictEqual(px(3, 1), shut); assert.ok(c._entities.includes("binary_sensor.gate"), "the page follows the door sensor"); }
+    await put(gate("unavailable")); assert.strictEqual(px(3, 1), shut); await put(gate("off")); assert.strictEqual(px(3, 1), shut); assert.ok(c._entities.includes("binary_sensor.gate"), "the page follows the door sensor"); 
+    // a second doorway, two sensors: drawn on its own, the first one stays as it is
+    { const was = px(0, 1), n3 = drawn.length; await put({ "binary_sensor.mesh": { state: "on", attributes: {} } }); assert.ok(px(0, 1) > was + 20, "the second door looks open"); assert.strictEqual(px(3, 1), shut); assert.ok(drawn.length > n3 && drawn.slice(n3).every((x) => x.x === 0 && x.y === 1 && x.d.width === 1));
+      await put({ "binary_sensor.mesh": { state: "off", attributes: {} } }); assert.strictEqual(px(0, 1), was); assert.ok(c._entities.includes("binary_sensor.hatch")); } }
   // tapped again in the middle of a fade: goes on from what is on screen, no jump
   { const s0 = px(0), at = drawn.length, M = c._map, m = M.main, want = (v) => new Map([["den", [v, v, v]]]), mids = []; w.requestAnimationFrame = (f) => { mids.push(f); return 1; }; const run = (t) => mids.shift()(t); M.draw(want(0.01), false, 0.5); run(0); run(200); const half = px(0); assert.notStrictEqual(half, s0); mids.length = 0; M.draw(want(1), false, 0.5); run(1000); assert.strictEqual(px(0), half); run(1400); assert.ok(half < s0 && px(0) > half); assert.strictEqual(mids.length, 0, "stops when done"); assert.ok(drawn.length > at && m === M.main); w.requestAnimationFrame = (f) => real2((t) => f(t * 8)); M.key = ""; M.seen = null; await put(); }
   // twelve quick taps on a room, while the light changes underneath
