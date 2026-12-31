@@ -37,7 +37,7 @@
     if (act2 && m.action2 && m.action2.text) { act2.textContent = m.action2.text; act2.onclick = () => { hideToast(); try { m.action2.action(); } catch (e) { /* the card says why */ } }; act2.classList.remove("hidden"); }
     else if (act2) { act2.onclick = null; act2.classList.add("hidden"); }
     t.classList.remove("hidden");
-    clearTimeout(toastTimer); toastTimer = setTimeout(hideToast, Math.max(3000, +m.duration || 4500));
+    clearTimeout(toastTimer); toastTimer = setTimeout(hideToast, m.exact ? +m.duration : Math.max(3000, +m.duration || 4500));
     fitToast();
   }
   function hideToast() { clearTimeout(toastTimer); $("toast").classList.add("hidden"); fitToast(); }
@@ -1365,7 +1365,7 @@
       if (s && (s.open || s.modal)) { if (e && e.canGoBack) history.back(); else if (card._closeAll) card._closeAll(); return; }
       if (card && ARC.ISOAPP.back(card)) return;
       // the main screen asks first: "Press Back Again To Leave", and a second Back within 2 s leaves (test6155)
-      if (!armed || Date.now() - armed > 2000) { leaveAt = Date.now(); toast({ message: "Press Back Again To Leave", duration: 2000 }); return; }
+      if (!armed || Date.now() - armed > 2000) { leaveAt = Date.now(); toast({ message: "Press Back Again To Leave", duration: 2000, exact: true }); return; } // (gone when the 2 s are up: test6155)
       if (P.App.minimizeApp) P.App.minimizeApp(); else if (P.App.exitApp) P.App.exitApp();
     });
     P.App.addListener("appUrlOpen", (ev) => { try { openLink(ev && ev.url); } catch (e) { /* not a label link */ } });
