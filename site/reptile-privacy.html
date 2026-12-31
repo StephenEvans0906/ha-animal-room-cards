@@ -60,6 +60,12 @@ payment under <a href="https://policies.google.com/privacy">Google's privacy pol
 payment details. It asks Google Play whether your Google account has Pro and keeps the answer on the phone. Like every
 Google Play developer, we get Google's order record for a sale (such as the order number, date, price and country) for
 payouts, refunds and taxes; it isn't linked to anything you enter in the app.</li>
+<li>Govee Sensors (Corkbark Pro, optional): over Bluetooth, the phone listens for the readings your Govee thermometers
+broadcast while the app is open, and keeps the sensor's Bluetooth address on that animal's record (so it is in your backups);
+the readings stay on the phone. It never connects to other devices and doesn't use your location (Android 11 and older ask
+for location permission for any Bluetooth scan; the app reads no location). With Govee Cloud, your Govee API key is kept
+on this phone only and sent only to Govee (<a href="https://www.govee.com/privacy-policy">Govee's privacy policy</a>) to list
+your sensors and read them; nothing about your animals is sent.</li>
 <li>Test builds only: if you sign in to your own Home Assistant (an optional, hidden feature), the app sends your
 records to that server and reads them back, buyer names and sale notes included, because your own Home Assistant
 dashboard shows them. They go only to the Home Assistant you sign in to, never to us. Store builds don't have this.</li>

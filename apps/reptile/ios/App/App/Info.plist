@@ -37,6 +37,8 @@
 			</array>
 		</dict>
 	</array>
+	<key>NSBluetoothAlwaysUsageDescription</key>
+	<string>Read the temperature and humidity from your Govee sensors near the phone while $(REPTILE_APP_NAME) is open.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>Take a photo of an animal to keep in $(REPTILE_APP_NAME).</string>
 	<key>NSPhotoLibraryUsageDescription</key>

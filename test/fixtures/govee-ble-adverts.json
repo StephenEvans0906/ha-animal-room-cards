@@ -1,0 +1,1352 @@
+{
+ "_note": "Govee BLE advertisements from the govee-ble library's own test fixtures (github.com/Bluetooth-Devices/govee-ble, tests/test_parser.py, MIT), with what govee-ble 1.5.2 decodes from each (temperature in C, humidity %, battery %; \"error\" = out of range or the error bit). Made for test6100 (apps/reptile/www/rgovee.js).",
+ "adverts": [
+  {
+   "fixture": "GVH5051_SERVICE_INFO",
+   "name": "",
+   "mfr": {
+    "60552": "00ba0af90f63020101"
+   },
+   "uuids": [
+    "0000ec88-0000-1000-8000-00805f9b34fb"
+   ],
+   "expect": {
+    "model": "H5051",
+    "t": 27.46,
+    "h": 40.89,
+    "batt": 99
+   }
+  },
+  {
+   "fixture": "GVH5052_SERVICE_INFO",
+   "name": "Govee_H5052_E81B",
+   "mfr": {
+    "60552": "001c01a7143b000002"
+   },
+   "uuids": [
+    "0000180a-0000-1000-8000-00805f9b34fb",
+    "0000fef5-0000-1000-8000-00805f9b34fb",
+    "0000ec88-0000-1000-8000-00805f9b34fb"
+   ],
+   "expect": {
+    "model": "H5052",
+    "t": 2.84,
+    "h": 52.87,
+    "batt": 59
+   }
+  },
+  {
+   "fixture": "GVH5055_SERVICE_INFO_PROBE_12",
+   "name": "",
+   "mfr": {
+    "44847": "55006401201a00ffffffff201900ffffffff0000",
+    "76": "0215494e54454c4c495f524f434b535f48575072f2ffc2"
+   },
+   "uuids": [
+    "00005550-0000-1000-8000-00805f9b34fb"
+   ],
+   "expect": {
+    "model": "H5055",
+    "batt": 100
+   }
+  },
+  {
+   "fixture": "GVH5055_SERVICE_INFO_PROBE_34",
+   "name": "",
+   "mfr": {
+    "44847": "5500644c201a00ffffffff2019001400b1000000",
+    "76": "0215494e54454c4c495f524f434b535f48575072f2ffc2"
+   },
+   "uuids": [
+    "00005550-0000-1000-8000-00805f9b34fb"
+   ],
+   "expect": {
+    "model": "H5055",
+    "batt": 100
+   }
+  },
+  {
+   "fixture": "GVH5055_SERVICE_INFO_PROBE_56",
+   "name": "",
+   "mfr": {
+    "44847": "550064bf201a00ffffb100201900ffffffff0000",
+    "76": "0215494e54454c4c495f524f434b535f48575072f2ffc2"
+   },
+   "uuids": [
+    "00005550-0000-1000-8000-00805f9b34fb"
+   ],
+   "expect": {
+    "model": "H5055",
+    "batt": 100
+   }
+  },
+  {
+   "fixture": "GVH5055_SERVICE_INFO_ERROR",
+   "name": "",
+   "mfr": {
+    "44847": "550064fb201a00ffffb100201900ffffffff0000",
+    "76": "0215494e54454c4c495f524f434b535f48575072f2ffc2"
+   },
+   "uuids": [
+    "00005550-0000-1000-8000-00805f9b34fb"
+   ],
+   "expect": {
+    "model": "H5055"
+   }
+  },
+  {
+   "fixture": "GVH5055_SERVICE_INFO_PROBE_2_ONLY",
+   "name": "",
+   "mfr": {
+    "44847": "55006402201a00ffffffff201900ffffffff0000",
+    "76": "0215494e54454c4c495f524f434b535f48575072f2ffc2"
+   },
+   "uuids": [
+    "00005550-0000-1000-8000-00805f9b34fb"
+   ],
+   "expect": {
+    "model": "H5055",
+    "batt": 100
+   }
+  },
+  {
+   "fixture": "GVH5071_SERVICE_INFO",
+   "name": "Govee_H5071_FD12",
+   "mfr": {
+    "60552": "00210ab61218c80001"
+   },
+   "uuids": [
+    "0000180a-0000-1000-8000-00805f9b34fb",
+    "0000fef5-0000-1000-8000-00805f9b34fb",
+    "0000ec88-0000-1000-8000-00805f9b34fb"
+   ],
+   "expect": {
+    "model": "H5071",
+    "t": 25.93,
+    "h": 47.9,
+    "batt": 24
+   }
+  },
+  {
+   "fixture": "GVH5074_SERVICE_INFO",
+   "name": "Govee_H5074_5FF4",
+   "mfr": {
+    "60552": "00e609bc126402",
+    "76": "0215494e54454c4c495f524f434b535f48575075f2ffc2"
+   },
+   "uuids": [
+    "0000ec88-0000-1000-8000-00805f9b34fb"
+   ],
+   "expect": {
+    "model": "H5074",
+    "t": 25.34,
+    "h": 47.96,
+    "batt": 100
+   }
+  },
+  {
+   "fixture": "GVH5075_SERVICE_INFO",
+   "name": "GVH5075_2762",
+   "mfr": {
+    "60552": "000341c264004c000215494e54454c4c495f524f434b535f48575075f2ff0c"
+   },
+   "uuids": [
+    "0000ec88-0000-1000-8000-00805f9b34fb"
+   ],
+   "expect": {
+    "model": "H5075",
+    "t": 21.3,
+    "h": 44.2,
+    "batt": 100
+   }
+  },
+  {
+   "fixture": "GVH5075_SERVICE_INFO_2",
+   "name": "GVH5075_DBF8",
+   "mfr": {
+    "60552": "00034db26400"
+   },
+   "uuids": [
+    "0000ec88-0000-1000-8000-00805f9b34fb"
+   ],
+   "expect": {
+    "model": "H5075",
+    "t": 21.6,
+    "h": 49.8,
+    "batt": 100
+   }
+  },
+  {
+   "fixture": "GVH5075_SERVICE_INFO_NEGATIVE_VALUES",
+   "name": "GVH5075_2762",
+   "mfr": {
+    "60552": "00bc00043e27"
+   },
+   "uuids": [
+    "0000ec88-0000-1000-8000-00805f9b34fb"
+   ],
+   "expect": {
+    "model": "H5075",
+    "t": "error",
+    "h": "error",
+    "batt": 62
+   }
+  },
+  {
+   "fixture": "GVH5075_SERVICE_INFO_OVERSIZED_VALUES",
+   "name": "GVH5075_2762",
+   "mfr": {
+    "60552": "004a00283b00",
+    "76": "0215494e54454c4c495f524f434b535f48575075f2ffc2"
+   },
+   "uuids": [
+    "0000ec88-0000-1000-8000-00805f9b34fb"
+   ],
+   "expect": {
+    "model": "H5075",
+    "t": "error",
+    "h": "error",
+    "batt": 59
+   }
+  },
+  {
+   "fixture": "GVH5075_SERVICE_INFO_OTHER_VALUES",
+   "name": "GVH5075_2762",
+   "mfr": {
+    "60552": "00030fc93500"
+   },
+   "uuids": [
+    "0000ec88-0000-1000-8000-00805f9b34fb"
+   ],
+   "expect": {
+    "model": "H5075",
+    "t": 20.0,
+    "h": 64.9,
+    "batt": 53
+   }
+  },
+  {
+   "fixture": "GVH5072_SERVICE_INFO",
+   "name": "GVH5072_ABCD",
+   "mfr": {
+    "60552": "00034db26400"
+   },
+   "uuids": [
+    "0000ec88-0000-1000-8000-00805f9b34fb"
+   ],
+   "expect": {
+    "model": "H5072",
+    "t": 21.6,
+    "h": 49.8,
+    "batt": 100
+   }
+  },
+  {
+   "fixture": "GVH5072_75_GENERIC_SERVICE_INFO",
+   "name": "Govee_ABCD",
+   "mfr": {
+    "60552": "00034db26400"
+   },
+   "uuids": [
+    "0000ec88-0000-1000-8000-00805f9b34fb"
+   ],
+   "expect": {
+    "model": "H5072/H5075",
+    "t": 21.6,
+    "h": 49.8,
+    "batt": 100
+   }
+  },
+  {
+   "fixture": "GVH5129_SERVICE_INFO",
+   "name": "GVH5129_ABCD",
+   "mfr": {
+    "60552": "00034db26400"
+   },
+   "uuids": [
+    "0000ec88-0000-1000-8000-00805f9b34fb"
+   ],
+   "expect": {
+    "model": "H5129",
+    "t": 21.6,
+    "h": 49.8,
+    "batt": 100
+   }
+  },
+  {
+   "fixture": "GVH5100_SERVICE_INFO",
+   "name": "GVH5100_7738",
+   "mfr": {
+    "1": "010103465464"
+   },
+   "uuids": [
+    "0000ec88-0000-1000-8000-00805f9b34fb"
+   ],
+   "expect": {
+    "model": "H5100",
+    "t": 21.4,
+    "h": 61.2,
+    "batt": 100
+   }
+  },
+  {
+   "fixture": "GVH5140_SERVICE_INFO",
+   "name": "GV5140303A",
+   "mfr": {
+    "1": "0101033dee023e00"
+   },
+   "uuids": [
+    "0000ec88-0000-1000-8000-00805f9b34fb"
+   ],
+   "expect": {
+    "model": "H5140",
+    "t": 21.2,
+    "h": 46.2
+   }
+  },
+  {
+   "fixture": "GVH5140_SERVICE_INFO_2",
+   "name": "GV5140303A",
+   "mfr": {
+    "1": "0101031abd025d00"
+   },
+   "uuids": [
+    "0000ec88-0000-1000-8000-00805f9b34fb"
+   ],
+   "expect": {
+    "model": "H5140",
+    "t": 20.3,
+    "h": 45.3
+   }
+  },
+  {
+   "fixture": "GVH5140_SERVICE_INFO_3",
+   "name": "GV5140303A",
+   "mfr": {
+    "1": "0101031abc025800"
+   },
+   "uuids": [
+    "0000ec88-0000-1000-8000-00805f9b34fb"
+   ],
+   "expect": {
+    "model": "H5140",
+    "t": 20.3,
+    "h": 45.2
+   }
+  },
+  {
+   "fixture": "GVH5140_SERVICE_INFO_ERROR",
+   "name": "GV5140303A",
+   "mfr": {
+    "1": "0101031abc025801"
+   },
+   "uuids": [
+    "0000ec88-0000-1000-8000-00805f9b34fb"
+   ],
+   "expect": {
+    "model": "H5140",
+    "t": "error",
+    "h": "error"
+   }
+  },
+  {
+   "fixture": "GVH5103_SERVICE_INFO",
+   "name": "GVH5103_5A4E",
+   "mfr": {
+    "1": "010103513e644c000215494e54454c4c495f524f434b535f48575075f2ff0c"
+   },
+   "uuids": [
+    "0000ec88-0000-1000-8000-00805f9b34fb"
+   ],
+   "expect": {
+    "model": "H5103",
+    "t": 21.7,
+    "h": 40.6,
+    "batt": 100
+   }
+  },
+  {
+   "fixture": "GVH5104_ISSUE_110528_SERVICE_INFO_1",
+   "name": "GVH5104_311C",
+   "mfr": {
+    "1": "010103fc2662",
+    "76": "0215494e54454c4c495f524f434b535f48575075f2ff0c"
+   },
+   "uuids": [
+    "0000ec88-0000-1000-8000-00805f9b34fb"
+   ],
+   "expect": {
+    "model": "H5104",
+    "t": 26.1,
+    "h": 15.8,
+    "batt": 98
+   }
+  },
+  {
+   "fixture": "GVH5104_ISSUE_110528_SERVICE_INFO_3",
+   "name": "GVH5104_311C",
+   "mfr": {
+    "1": "01010203d95e",
+    "76": "0215494e54454c4c495f524f434b535f48575075f2ff0c"
+   },
+   "uuids": [
+    "0000ec88-0000-1000-8000-00805f9b34fb"
+   ],
+   "expect": {
+    "model": "H5104",
+    "t": 13.2,
+    "h": 5.7,
+    "batt": 94
+   }
+  },
+  {
+   "fixture": "GVH5105_SERVICE_INFO",
+   "name": "GVH5105_7336",
+   "mfr": {
+    "1": "0101033aed644c000215494e54454c4c495f524f434b535f48575075f2ff0c"
+   },
+   "uuids": [
+    "0000ec88-0000-1000-8000-00805f9b34fb"
+   ],
+   "expect": {
+    "model": "H5105",
+    "t": 21.1,
+    "h": 69.3,
+    "batt": 100
+   }
+  },
+  {
+   "fixture": "GVH5105_SERVICE_INFO_2",
+   "name": "GVH5105_7336",
+   "mfr": {
+    "1": "010103325e64"
+   },
+   "uuids": [
+    "0000ec88-0000-1000-8000-00805f9b34fb"
+   ],
+   "expect": {
+    "model": "H5105",
+    "t": 20.9,
+    "h": 50.2,
+    "batt": 100
+   }
+  },
+  {
+   "fixture": "GVH5106_SERVICE_INFO",
+   "name": "GVH5106_4E05",
+   "mfr": {
+    "1": "01010ed13298"
+   },
+   "uuids": [
+    "0000ec88-0000-1000-8000-00805f9b34fb"
+   ],
+   "expect": {
+    "model": "H5106",
+    "t": 24.8,
+    "h": 59.1
+   }
+  },
+  {
+   "fixture": "GVH5106_FREEZING_SERVICE_INFO",
+   "name": "GVH5106_4E05",
+   "mfr": {
+    "1": "010181867cd8"
+   },
+   "uuids": [
+    "0000ec88-0000-1000-8000-00805f9b34fb"
+   ],
+   "expect": {
+    "model": "H5106",
+    "t": -2.5,
+    "h": 59.1
+   }
+  },
+  {
+   "fixture": "GVH5106_INVALID_SERVICE_INFO",
+   "name": "RZSS",
+   "mfr": {
+    "1033": "8c645f64",
+    "1": "01010b005864"
+   },
+   "uuids": [
+    "0000ec88-0000-1000-8000-00805f9b34fb"
+   ],
+   "expect": {}
+  },
+  {
+   "fixture": "GVH5108_SERVICE_INFO",
+   "name": "GV51085242",
+   "mfr": {
+    "1": "010103c730640000",
+    "76": "0215494e54454c4c495f524f434b535f48575075f2ff0c"
+   },
+   "uuids": [
+    "0000ec88-0000-1000-8000-00805f9b34fb"
+   ],
+   "expect": {
+    "model": "H5108",
+    "t": 24.7,
+    "h": 60.0,
+    "batt": 100
+   }
+  },
+  {
+   "fixture": "GVH5108_SERVICE_INFO_NO_NAME",
+   "name": "G",
+   "mfr": {
+    "1": "010103c730640000",
+    "76": "0215494e54454c4c495f524f434b535f48575075f2ff0c"
+   },
+   "uuids": [
+    "0000ec88-0000-1000-8000-00805f9b34fb"
+   ],
+   "expect": {
+    "model": "H5108",
+    "t": 24.7,
+    "h": 60.0,
+    "batt": 100
+   }
+  },
+  {
+   "fixture": "GVH5108_SERVICE_INFO_ERROR",
+   "name": "GV51085242",
+   "mfr": {
+    "1": "010103c730e40000",
+    "76": "0215494e54454c4c495f524f434b535f48575075f2ff0c"
+   },
+   "uuids": [
+    "0000ec88-0000-1000-8000-00805f9b34fb"
+   ],
+   "expect": {
+    "model": "H5108",
+    "t": "error",
+    "h": "error",
+    "batt": 100
+   }
+  },
+  {
+   "fixture": "GVH5108_WITH_PROBE_SERVICE_INFO",
+   "name": "GV51080C25",
+   "mfr": {
+    "1": "01010346486400004c000215494e54454c4c495f524f434b535f48575075f2ff0c"
+   },
+   "uuids": [
+    "0000ec88-0000-1000-8000-00805f9b34fb"
+   ],
+   "expect": {
+    "model": "H5108",
+    "t": 21.4,
+    "h": 60.0,
+    "batt": 100
+   }
+  },
+  {
+   "fixture": "GVH5110_SERVICE_INFO_1",
+   "name": "GVH5110_2EC8",
+   "mfr": {
+    "1": "0101038efe64"
+   },
+   "uuids": [
+    "0000ec88-0000-1000-8000-00805f9b34fb"
+   ],
+   "expect": {
+    "model": "H5110",
+    "t": 23.3,
+    "h": 21.4,
+    "batt": 100
+   }
+  },
+  {
+   "fixture": "GVH5110_SERVICE_INFO_2",
+   "name": "GVH5110_2EC8",
+   "mfr": {
+    "1": "0101038efe644c000215494e54454c4c495f524f434b535f48575075f2ff0c"
+   },
+   "uuids": [
+    "0000ec88-0000-1000-8000-00805f9b34fb"
+   ],
+   "expect": {
+    "model": "H5110",
+    "t": 23.3,
+    "h": 21.4,
+    "batt": 100
+   }
+  },
+  {
+   "fixture": "GVH5121_MOTION_SERVICE_INFO",
+   "name": "GV5121195A",
+   "mfr": {
+    "61320": "59940000f0b91937ae50b6372c866ac2f3d061e717c02cef"
+   },
+   "uuids": [],
+   "expect": {
+    "model": "H5121",
+    "batt": 100
+   }
+  },
+  {
+   "fixture": "GVH5121_MOTION_SERVICE_INFO_2",
+   "name": "GV5121195A",
+   "mfr": {
+    "61320": "59940006a3663665c8e6fd7604afe76bbfabebbfb3a3d519"
+   },
+   "uuids": [],
+   "expect": {
+    "model": "H5121",
+    "batt": 100
+   }
+  },
+  {
+   "fixture": "GVH5121_MOTION_BAD_CRC_SERVICE_INFO",
+   "name": "GV5121195A",
+   "mfr": {
+    "61320": "59940000f0b91937ae50b6372c866ac2f3d061e717c00000"
+   },
+   "uuids": [],
+   "expect": {}
+  },
+  {
+   "fixture": "GVH5122_PASSIVE_SERVICE_INFO",
+   "name": "D2:32:39:37:56:34",
+   "mfr": {
+    "61320": "f30a0024aaeaa5631b810899e1c4e1409883fe225935c464"
+   },
+   "uuids": [],
+   "expect": {
+    "model": "H5122",
+    "batt": 100
+   }
+  },
+  {
+   "fixture": "GVH5122_PASSIVE_2_SERVICE_INFO",
+   "name": "D2:32:39:37:56:34",
+   "mfr": {
+    "61320": "fe7e0000094ca86a1af0d2bc44260bd5af344c0be5c7f10a"
+   },
+   "uuids": [],
+   "expect": {
+    "model": "H5122",
+    "batt": 100
+   }
+  },
+  {
+   "fixture": "GVH5122_BUTTON_0_SERVICE_INFO",
+   "name": "GV51225634",
+   "mfr": {
+    "60552": "0108f30ad232393756340105",
+    "61320": "f30a0000648248e86020622588c02fd258cb3f1b8544d930"
+   },
+   "uuids": [],
+   "expect": {
+    "model": "H5122",
+    "batt": 100
+   }
+  },
+  {
+   "fixture": "GVH5123_OPEN_SERVICE_INFO",
+   "name": "GV51230B3D",
+   "mfr": {
+    "61320": "3dec0000de4377d55e55f991496e36bdc67f8b2c27067497"
+   },
+   "uuids": [],
+   "expect": {
+    "model": "H5123",
+    "batt": 100
+   }
+  },
+  {
+   "fixture": "GVH5123_CLOSED_SERVICE_INFO",
+   "name": "GV51230B3D",
+   "mfr": {
+    "61320": "3dec000159db6bd9bed7aff72a26aa4bd72dfa94573e5be9"
+   },
+   "uuids": [],
+   "expect": {
+    "model": "H5123",
+    "batt": 100
+   }
+  },
+  {
+   "fixture": "GVH5124_SERVICE_INFO",
+   "name": "GV51242F68",
+   "mfr": {
+    "61320": "08a2000125c25957fd7a750ef234a218bb15467c5b737b04"
+   },
+   "uuids": [],
+   "expect": {
+    "model": "H5124",
+    "batt": 100
+   }
+  },
+  {
+   "fixture": "GVH5124_2_SERVICE_INFO",
+   "name": "GV51242F68",
+   "mfr": {
+    "61320": "08a200135e53736fae439a55cfd8021bdfd5de643b2bd613"
+   },
+   "uuids": [],
+   "expect": {
+    "model": "H5124",
+    "batt": 100
+   }
+  },
+  {
+   "fixture": "GVH5125_BUTTON_0_SERVICE_INFO",
+   "name": "GV51255367",
+   "mfr": {
+    "60552": "010a2eafd930383553670101",
+    "61320": "2eaf0000625cae9215b6a80ad4814bca4b5f73d945343002"
+   },
+   "uuids": [],
+   "expect": {
+    "model": "H5125",
+    "batt": 100
+   }
+  },
+  {
+   "fixture": "GVH5125_BUTTON_1_SERVICE_INFO",
+   "name": "GV51255367",
+   "mfr": {
+    "60552": "010a2eafd930383553670101",
+    "61320": "2eaf0000fb0ec968d7056caf2af31be877f1e1e8e3a7f8c6"
+   },
+   "uuids": [],
+   "expect": {
+    "model": "H5125",
+    "batt": 100
+   }
+  },
+  {
+   "fixture": "GVH5126_BUTTON_SERVICE_INFO",
+   "name": "GV51260F45",
+   "mfr": {
+    "61320": "01c400016b98d35dcbbc1316c4c93f2bf92bec8659ce2040"
+   },
+   "uuids": [],
+   "expect": {
+    "model": "H5126",
+    "batt": 100
+   }
+  },
+  {
+   "fixture": "GVH5126_BUTTON_0_SERVICE_INFO",
+   "name": "GV51260F45",
+   "mfr": {
+    "61320": "01c40018d896d1ff10731f4c855ddf54f1e77fe88b0ec23f"
+   },
+   "uuids": [],
+   "expect": {
+    "model": "H5126",
+    "batt": 100
+   }
+  },
+  {
+   "fixture": "GVH5127_MOTION_SERVICE_INFO",
+   "name": "GVH51275E3F",
+   "mfr": {
+    "34819": "ec0001010111"
+   },
+   "uuids": [],
+   "expect": {
+    "model": "H5127"
+   }
+  },
+  {
+   "fixture": "GVH5127_PRESENT_SERVICE_INFO",
+   "name": "GVH51275E3F",
+   "mfr": {
+    "34819": "ec0001010101"
+   },
+   "uuids": [],
+   "expect": {
+    "model": "H5127"
+   }
+  },
+  {
+   "fixture": "GVH5127_ABSENT_SERVICE_INFO",
+   "name": "GVH51275E3F",
+   "mfr": {
+    "34819": "ec0001010000"
+   },
+   "uuids": [],
+   "expect": {
+    "model": "H5127"
+   }
+  },
+  {
+   "fixture": "GVH5127_FW10013_PRESENT_SERVICE_INFO",
+   "name": "GVH5127969935",
+   "mfr": {
+    "34883": "ec0002010101"
+   },
+   "uuids": [],
+   "expect": {
+    "model": "H5127"
+   }
+  },
+  {
+   "fixture": "GVH5127_NO_NAME_SERVICE_INFO",
+   "name": "",
+   "mfr": {
+    "34883": "ec0002010101"
+   },
+   "uuids": [],
+   "expect": {
+    "model": "H5127"
+   }
+  },
+  {
+   "fixture": "GVH16B0_LIGHT_SERVICE_INFO",
+   "name": "Govee_H16B0_5BB3",
+   "mfr": {
+    "34883": "ec0001030104"
+   },
+   "uuids": [],
+   "expect": {}
+  },
+  {
+   "fixture": "GVH1A42_STRIP_SERVICE_INFO",
+   "name": "Govee_H1A42_ABCD",
+   "mfr": {
+    "34883": "ec0001020100"
+   },
+   "uuids": [],
+   "expect": {}
+  },
+  {
+   "fixture": "GVH16B0_LIGHT_V2_SERVICE_INFO",
+   "name": "Govee_H16B0_5BB3",
+   "mfr": {
+    "34883": "ec0002030104"
+   },
+   "uuids": [],
+   "expect": {}
+  },
+  {
+   "fixture": "GVH5130_OFF_SERVICE_INFO",
+   "name": "GV51307479",
+   "mfr": {
+    "61320": "4775009b24ecdd986aa7bdda57ff4583cd3d3973e802e24e",
+    "60552": "010d4775d321c6067479010e"
+   },
+   "uuids": [],
+   "expect": {
+    "model": "H5130",
+    "batt": 100
+   }
+  },
+  {
+   "fixture": "GVH5130_ON_SERVICE_INFO",
+   "name": "GV51307479",
+   "mfr": {
+    "61320": "477500ae6750fa3447445146492085c27610ea02b3a0063f"
+   },
+   "uuids": [],
+   "expect": {
+    "model": "H5130",
+    "batt": 100
+   }
+  },
+  {
+   "fixture": "GVH5130_BUTTON_SERVICE_INFO",
+   "name": "GV51307479",
+   "mfr": {
+    "61320": "477500d6a6a51019ce84013004eed9b6b9ebe156e8b4d0c1"
+   },
+   "uuids": [],
+   "expect": {
+    "model": "H5130",
+    "batt": 100
+   }
+  },
+  {
+   "fixture": "GVH5130_BUTTON_WITH_PRESSURE_SERVICE_INFO",
+   "name": "GV51307479",
+   "mfr": {
+    "61320": "f74004cdc7256c95bd5b22301c59a08f7f6e77737d9acd9e"
+   },
+   "uuids": [],
+   "expect": {
+    "model": "H5130",
+    "batt": 100
+   }
+  },
+  {
+   "fixture": "GVH5177_SERVICE_INFO",
+   "name": "GVH5177_2EC8",
+   "mfr": {
+    "1": "0101033626644c000215494e54454c4c495f524f434b535f48575177f2ffc2"
+   },
+   "uuids": [
+    "0000ec88-0000-1000-8000-00805f9b34fb"
+   ],
+   "expect": {
+    "model": "H5177",
+    "t": 21.0,
+    "h": 47.0,
+    "batt": 100
+   }
+  },
+  {
+   "fixture": "GVH5178_SERVICE_INFO",
+   "name": "B51782BC8",
+   "mfr": {
+    "1": "010101002af7640003",
+    "76": "0215494e54454c4c495f524f434b535f48575075f2ffc2"
+   },
+   "uuids": [
+    "0000ec88-0000-1000-8000-00805f9b34fb"
+   ],
+   "expect": {
+    "model": "H5178",
+    "remote_t": 1.0,
+    "remote_h": 99.9
+   }
+  },
+  {
+   "fixture": "GVH5178_SERVICE_INFO_ERROR",
+   "name": "B51782BC8",
+   "mfr": {
+    "1": "0101010003e7e40001",
+    "76": "0215494e54454c4c495f524f434b535f48575075f2ffc2"
+   },
+   "uuids": [
+    "0000ec88-0000-1000-8000-00805f9b34fb"
+   ],
+   "expect": {
+    "model": "H5178",
+    "remote_t": "error",
+    "remote_h": "error"
+   }
+  },
+  {
+   "fixture": "GVH5178_PRIMARY_SERVICE_INFO",
+   "name": "B51782BC8",
+   "mfr": {
+    "1": "010100002af7640003",
+    "76": "0215494e54454c4c495f524f434b535f48575075f2ffc2"
+   },
+   "uuids": [
+    "0000ec88-0000-1000-8000-00805f9b34fb"
+   ],
+   "expect": {
+    "model": "H5178",
+    "t": 1.0,
+    "h": 99.9,
+    "batt": 100
+   }
+  },
+  {
+   "fixture": "GVH5178_UNKNOWN_SENSOR_SERVICE_INFO",
+   "name": "B51782BC8",
+   "mfr": {
+    "1": "010107002af7640003",
+    "76": "0215494e54454c4c495f524f434b535f48575075f2ffc2"
+   },
+   "uuids": [
+    "0000ec88-0000-1000-8000-00805f9b34fb"
+   ],
+   "expect": {
+    "t": 1.0,
+    "h": 99.9,
+    "batt": 100
+   }
+  },
+  {
+   "fixture": "GVH5178_NO_NAME_SERVICE_INFO",
+   "name": "Govee_1234",
+   "mfr": {
+    "1": "010101002af7640003",
+    "76": "0215494e54454c4c495f524f434b535f48575075f2ffc2"
+   },
+   "uuids": [
+    "0000ec88-0000-1000-8000-00805f9b34fb"
+   ],
+   "expect": {
+    "model": "H5178",
+    "remote_t": 1.0,
+    "remote_h": 99.9
+   }
+  },
+  {
+   "fixture": "GVH5179_SERVICE_INFO",
+   "name": "Govee_H5179_3CD5",
+   "mfr": {
+    "34817": "ec0001010a0aa40664"
+   },
+   "uuids": [
+    "0000180a-0000-1000-8000-00805f9b34fb",
+    "0000fef5-0000-1000-8000-00805f9b34fb",
+    "0000ec88-0000-1000-8000-00805f9b34fb"
+   ],
+   "expect": {
+    "model": "H5179",
+    "t": 25.7,
+    "h": 17.0,
+    "batt": 100
+   }
+  },
+  {
+   "fixture": "GVH5179_SERVICE_INFO_2",
+   "name": "GV5179_6319",
+   "mfr": {
+    "1": "010103b31464",
+    "76": "0215494e54454c4c495f524f434b535f48575075f2ff0c"
+   },
+   "uuids": [
+    "0000ec88-0000-1000-8000-00805f9b34fb"
+   ],
+   "expect": {
+    "model": "GV5179",
+    "t": 24.2,
+    "h": 45.2,
+    "batt": 100
+   }
+  },
+  {
+   "fixture": "GVH5181_SERVICE_INFO",
+   "name": "GVH5181_2EC8",
+   "mfr": {
+    "14474": "d801000101e4018608981d1000004c000215494e54454c4c495f524f434b535f48575075f2ff0c"
+   },
+   "uuids": [
+    "00008151-0000-1000-8000-00805f9b34fb"
+   ],
+   "expect": {
+    "model": "H5181"
+   }
+  },
+  {
+   "fixture": "GVH5181_VARIANT_SERVICE_INFO",
+   "name": "GVH5181_2EC8",
+   "mfr": {
+    "59970": "ba01000101640006ffff1ce80000",
+    "76": "0215494e54454c4c495f524f434b535f48575075f2ff0c"
+   },
+   "uuids": [
+    "00008151-0000-1000-8000-00805f9b34fb"
+   ],
+   "expect": {
+    "model": "H5181"
+   }
+  },
+  {
+   "fixture": "GVH5181_VARIANT_SERVICE_INFO_2",
+   "name": "GVH5181_2EC8",
+   "mfr": {
+    "59970": "ba010001016400860a281ce80000",
+    "76": "0215494e54454c4c495f524f434b535f48575075f2ff0c"
+   },
+   "uuids": [
+    "00008151-0000-1000-8000-00805f9b34fb"
+   ],
+   "expect": {
+    "model": "H5181"
+   }
+  },
+  {
+   "fixture": "GVH5181_VARIANT_SERVICE_INFO_3",
+   "name": "GVPROBE",
+   "mfr": {
+    "63585": "2601000101e40106ffff1cd40000",
+    "76": "0215494e54454c4c495f524f434b535f48575075f2ff0c"
+   },
+   "uuids": [
+    "00008151-0000-1000-8000-00805f9b34fb"
+   ],
+   "expect": {
+    "model": "H5181"
+   }
+  },
+  {
+   "fixture": "GVH5181_VARIANT_SERVICE_INFO_4",
+   "name": "",
+   "mfr": {
+    "43682": "c101000101e4018608981aae0000",
+    "76": "0215494e54454c4c495f524f434b535f48575075f2ff0c"
+   },
+   "uuids": [
+    "00008151-0000-1000-8000-00805f9b34fb"
+   ],
+   "expect": {
+    "model": "H5181"
+   }
+  },
+  {
+   "fixture": "GVH5181_VARIANT_SERVICE_INFO_5",
+   "name": "",
+   "mfr": {
+    "53579": "6901000101e40186076c201c0000",
+    "76": "0215494e54454c4c495f524f434b535f48575075f2ff0c"
+   },
+   "uuids": [
+    "00008151-0000-1000-8000-00805f9b34fb"
+   ],
+   "expect": {
+    "model": "H5181"
+   }
+  },
+  {
+   "fixture": "GVH5182_SERVICE_INFO",
+   "name": "F34DC3CB-9CCF-336F-3CB1-3C6F525509E6",
+   "mfr": {
+    "10032": "6301000101e40101ffff120301ffff00004c000215494e54454c4c495f524f434b535f48575075f2ff0c"
+   },
+   "uuids": [
+    "00008251-0000-1000-8000-00805f9b34fb"
+   ],
+   "expect": {
+    "model": "H5182"
+   }
+  },
+  {
+   "fixture": "GVH5183_SERVICE_INFO",
+   "name": "GVH5183_2EC8",
+   "mfr": {
+    "26589": "ef01000101e401800834ffff00004c000215494e54454c4c495f524f434b535f48575075f2ff0c"
+   },
+   "uuids": [
+    "00008351-0000-1000-8000-00805f9b34fb"
+   ],
+   "expect": {
+    "model": "H5183"
+   }
+  },
+  {
+   "fixture": "GVH5183_NO_LOCAL_NAME_SERVICE_INFO",
+   "name": "",
+   "mfr": {
+    "57391": "cb01000101e4008f0834ffff0000",
+    "76": "0215494e54454c4c495f524f434b535f48575075f2ff0c"
+   },
+   "uuids": [
+    "00008351-0000-1000-8000-00805f9b34fb"
+   ],
+   "expect": {
+    "model": "H5183"
+   }
+  },
+  {
+   "fixture": "GVH5183_SERVICE_INFO_VARIANT",
+   "name": "",
+   "mfr": {
+    "63391": "7301000101e400800af0ffff0000",
+    "76": "0215494e54454c4c495f524f434b535f48575075f2ff0c"
+   },
+   "uuids": [
+    "00008351-0000-1000-8000-00805f9b34fb"
+   ],
+   "expect": {
+    "model": "H5183"
+   }
+  },
+  {
+   "fixture": "GVH5184_SERVICE_INFO_1",
+   "name": "GVH5184_XXXX",
+   "mfr": {
+    "6966": "2001000101e401860c1cffff860af0ffff",
+    "76": "0215494e54454c4c495f524f434b535f48575075f2ff0c"
+   },
+   "uuids": [
+    "00008451-0000-1000-8000-00805f9b34fb"
+   ],
+   "expect": {
+    "model": "H5184"
+   }
+  },
+  {
+   "fixture": "GVH5184_SERVICE_INFO_2",
+   "name": "GVH5184_XXXX",
+   "mfr": {
+    "6966": "2001000101e402860bb8ffff860b54ffff",
+    "76": "0215494e54454c4c495f524f434b535f48575075f2ff0c"
+   },
+   "uuids": [
+    "00008451-0000-1000-8000-00805f9b34fb"
+   ],
+   "expect": {
+    "model": "H5184"
+   }
+  },
+  {
+   "fixture": "GVH5184_UNKNOWN_SENSOR_SERVICE_INFO",
+   "name": "GVH5184_XXXX",
+   "mfr": {
+    "6966": "2001000101e4ff860c1cffff860af0ffff",
+    "76": "0215494e54454c4c495f524f434b535f48575075f2ff0c"
+   },
+   "uuids": [
+    "00008451-0000-1000-8000-00805f9b34fb"
+   ],
+   "expect": {
+    "model": "H5184"
+   }
+  },
+  {
+   "fixture": "GVH5185_SERVICE_INFO",
+   "name": "GVH5185_2EC8",
+   "mfr": {
+    "18994": "8701000101e4c1660834ffffffff0834ffffffff4c000215494e54454c4c495f524f434b535f48575075f2ff0c"
+   },
+   "uuids": [
+    "00008551-0000-1000-8000-00805f9b34fb"
+   ],
+   "expect": {
+    "model": "H5185"
+   }
+  },
+  {
+   "fixture": "GVH5185_VARIANT_SERVICE_INFO",
+   "name": "GVH5185_VAR2",
+   "mfr": {
+    "818": "5401000101e4c16609c4ffffffff09c4ffffffff",
+    "76": "0215494e54454c4c495f524f434b535f48575075f2ff0c"
+   },
+   "uuids": [
+    "00008551-0000-1000-8000-00805f9b34fb"
+   ],
+   "expect": {
+    "model": "H5185"
+   }
+  },
+  {
+   "fixture": "GVH5185_VARIANT_2_SERVICE_INFO",
+   "name": "Govee_H5185_4C17",
+   "mfr": {
+    "19506": "1701000101d70166ffffffffffffffffffffffff",
+    "76": "0215494e54454c4c495f524f434b535f48575075f2ff0c"
+   },
+   "uuids": [
+    "00001800-0000-1000-8000-00805f9b34fb",
+    "00001801-0000-1000-8000-00805f9b34fb",
+    "02f00000-0000-0000-0000-00000000fe00",
+    "494e5445-4c4c-495f-524f-434b535f4857"
+   ],
+   "expect": {
+    "model": "H5185"
+   }
+  },
+  {
+   "fixture": "GVH5191_SERVICE_INFO",
+   "name": "GVH5191_AC3D",
+   "mfr": {
+    "44131": "83010001014c5d040fa01324ffff0af0ffffffff"
+   },
+   "uuids": [
+    "00009151-0000-1000-8000-00805f9b34fb"
+   ],
+   "expect": {
+    "model": "H5191",
+    "t": 28.0
+   }
+  },
+  {
+   "fixture": "GVH5198_SERVICE_INFO",
+   "name": "",
+   "mfr": {
+    "12322": "6c01000101a4c20f0e10ffffffff08fcffffffff"
+   },
+   "uuids": [
+    "00009851-0000-1000-8000-00805f9b34fb"
+   ],
+   "expect": {
+    "model": "H5198"
+   }
+  },
+  {
+   "fixture": "GVH5198_VARIANT_SERVICE_INFO",
+   "name": "",
+   "mfr": {
+    "12322": "6c01000101a3c10f0bb8ffffffff0960ffffffff"
+   },
+   "uuids": [
+    "00009851-0000-1000-8000-00805f9b34fb"
+   ],
+   "expect": {
+    "model": "H5198"
+   }
+  },
+  {
+   "fixture": "GVH5198_INVALID_SERVICE_INFO",
+   "name": "",
+   "mfr": {
+    "12322": "6c01000101a3d40f0bb8ffffffff0960ffffffff"
+   },
+   "uuids": [
+    "00009851-0000-1000-8000-00805f9b34fb"
+   ],
+   "expect": {
+    "model": "H5198"
+   }
+  },
+  {
+   "fixture": "GVH5112_SERVICE_INFO_PROBE_1",
+   "name": "GV5112AC3D",
+   "mfr": {
+    "1": "0101033d70640041"
+   },
+   "uuids": [
+    "0000ec88-0000-1000-8000-00805f9b34fb"
+   ],
+   "expect": {
+    "model": "H5112",
+    "batt": 100
+   }
+  },
+  {
+   "fixture": "GVH5112_SERVICE_INFO_PROBE_2",
+   "name": "GV5112AC3D",
+   "mfr": {
+    "1": "0101034928640082"
+   },
+   "uuids": [
+    "0000ec88-0000-1000-8000-00805f9b34fb"
+   ],
+   "expect": {
+    "model": "H5112",
+    "batt": 100
+   }
+  },
+  {
+   "fixture": "GVH5112_SERVICE_INFO_PROBE_UNKNOWN",
+   "name": "GV5112AC3D",
+   "mfr": {
+    "1": "0101034928640099"
+   },
+   "uuids": [
+    "0000ec88-0000-1000-8000-00805f9b34fb"
+   ],
+   "expect": {
+    "model": "H5112"
+   }
+  },
+  {
+   "fixture": "GVH5112_SERVICE_INFO_PROBE_1_ERROR",
+   "name": "GV5112AC3D",
+   "mfr": {
+    "1": "0101034928e40041"
+   },
+   "uuids": [
+    "0000ec88-0000-1000-8000-00805f9b34fb"
+   ],
+   "expect": {
+    "model": "H5112",
+    "batt": 100
+   }
+  },
+  {
+   "fixture": "GVH5112_SERVICE_INFO_PROBE_2_ERROR",
+   "name": "GV5112AC3D",
+   "mfr": {
+    "1": "0101034928e40082"
+   },
+   "uuids": [
+    "0000ec88-0000-1000-8000-00805f9b34fb"
+   ],
+   "expect": {
+    "model": "H5112",
+    "batt": 100
+   }
+  }
+ ]
+}
