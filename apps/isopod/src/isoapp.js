@@ -773,7 +773,7 @@
   }
 
   // ---------- Select Colonies (the Colonies list's ☑️ Select): archive or delete several at once, with Undo ----------
-  let selPick = new Set(), selArm = false;
+  let selPick = new Set(), selArm = false, selArmAt = 0;
   function selectSheet(keep) {
     const live = store.lists.tanks.filter((it) => !recOf(it).archived && !isSampleIt(it)).sort((a, b) => String(a.summary).localeCompare(String(b.summary), "en", { numeric: true }));
     if (!keep) { selPick = new Set(); selArm = false; }
@@ -790,7 +790,8 @@
     document.querySelectorAll("#sheetbody [data-selbin]").forEach((el) => { el.onchange = () => { if (el.checked) selPick.add(el.dataset.selbin); else selPick.delete(el.dataset.selbin); selArm = false; selectSheet(true); }; });
     $("selall").onclick = () => { selPick = all ? new Set() : new Set(live.map((it) => it.uid)); selArm = false; selectSheet(true); toast(all ? "Cleared" : `✅ ${plural(live.length, "Colony", "Colonies")} Selected`); };
     $("selarch").onclick = () => selDo("archive");
-    $("seldel").onclick = () => { if (!selArm) { selArm = true; selectSheet(true); toast(`Tap Again To Delete ${plural(n, "Colony", "Colonies")}`); return; } selDo("delete"); };
+    // (the second half of a double tap, within half a second of arming, is not the confirm: Duet E13 #5, as the card's _armFresh)
+    $("seldel").onclick = (e) => { if (!selArm) { selArm = true; selArmAt = performance.now(); selectSheet(true); toast(`Tap Again To Delete ${plural(n, "Colony", "Colonies")}`); return; } if (e && e.isTrusted && performance.now() - selArmAt < 500) return; selDo("delete"); };
   }
   async function selDo(how) {
     const bins = store.lists.tanks.filter((it) => selPick.has(it.uid));

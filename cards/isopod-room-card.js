@@ -1014,7 +1014,7 @@ class IsopodRoomCard extends RoomCardBase {
         if (a === "close") this._phClose();
         else if (a === "prev") this._phStep(-1);
         else if (a === "next") this._phStep(1);
-        else if (a === "del") this._phDelete();
+        else if (a === "del") this._phDelete(e.isTrusted);
       });
     }
     const cur = v.list[v.i], n = v.list.length;
@@ -1029,9 +1029,11 @@ class IsopodRoomCard extends RoomCardBase {
     else if (had) { const b = had === "box" ? null : el.querySelector(`[data-pv="${had}"]:not([disabled])`); (b || el).focus(); }
   }
   _phStep(d) { const v = this._pv; if (!v || v.list.length < 2) return; v.i = (v.i + d + v.list.length) % v.list.length; v.del = false; this._phViewer(); }
-  async _phDelete() {
+  async _phDelete(trusted) {
     const v = this._pv; if (!v) return;
-    if (!v.del) { v.del = true; this._phViewer(); clearTimeout(this._phDelT); this._phDelT = setTimeout(() => { if (this._pv === v && v.del) { v.del = false; this._phViewer(); } }, 4000); return; }
+    // the second half of a double tap (within half a second of arming) is not the confirm (Duet E13 #3, as _armFresh)
+    if (v.del && trusted && performance.now() - (v.delAt || 0) < 500) return;
+    if (!v.del) { v.del = true; v.delAt = performance.now(); this._phViewer(); clearTimeout(this._phDelT); this._phDelT = setTimeout(() => { if (this._pv === v && v.del) { v.del = false; this._phViewer(); } }, 4000); return; }
     if (v.busy) return; // a quick second tap while the first is deleting
     v.busy = true;
     const cur = v.list[v.i];
