@@ -2,6 +2,15 @@
  "_note": "What's New in Siphon (app/www/appupdate.js). Newest first. play / ios: the store version each entry is for. At most 3 short lines.",
  "notes": [
   {
+   "play": "1.0.11",
+   "ios": "1.0.4",
+   "lines": [
+    "Phone Reminders are free now: one daily summary of what's due, at the time you pick.",
+    "On These Days: a Regular Dose or job can repeat on the days of the week you pick.",
+    "Log All saves every tank at once, plus a Loss button on livestock and many fixes."
+   ]
+  },
+  {
    "play": "1.0.9",
    "ios": "1.0.2",
    "lines": [
