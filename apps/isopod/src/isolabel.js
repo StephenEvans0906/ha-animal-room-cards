@@ -143,8 +143,10 @@
         const x = LBL.left + (k % LBL.cols) * LBL.w, y = LBL.top + Math.floor(k / LBL.cols) * LBL.h;
         ops.push({ t: "rect", x: x + 4, y: y + 4, w: LBL.w - 8, h: LBL.h - 8, r: 8, stroke: "#C8C2B8", lw: 0.6 });
         let tx = x + 18;
-        if (F.url) {
-          const q = qr(F.url), side = 112, mod = side / (q.size + 4), qx = x + 14, qy = y + (LBL.h - side) / 2;
+        // (Rule 0 with Corkbark, Duet E10 #4: a link too long for a code prints the label's words without one)
+        const q = F.url ? qrOrNull(F.url) : null;
+        if (q) {
+          const side = 112, mod = side / (q.size + 4), qx = x + 14, qy = y + (LBL.h - side) / 2;
           for (let r = 0; r < q.size; r++) { let c = 0; while (c < q.size) { if (!q.mods[r][c]) { c++; continue; } let e = c; while (e < q.size && q.mods[r][e]) e++; ops.push({ t: "rect", x: qx + (c + 2) * mod, y: qy + (r + 2) * mod, w: (e - c) * mod + 0.05, h: mod + 0.05, fill: "#000000" }); c = e; } }
           tx = qx + side + 10;
         }
@@ -164,8 +166,10 @@
     return { pages, images: {}, title: one ? `Label: ${one}` : `Bin Labels (${list.length})`, file: `leaflitter-labels-${slug}.pdf`, creator: "Leaflitter", producer: "Leaflitter Bin Labels" };
   }
   // a QR drawn as SVG, for the preview on the phone
+  function qrOrNull(text) { try { return qr(text); } catch (e) { return null; } }
   function qrSvg(text, px = 120) {
-    const q = qr(text), n = q.size + 4; let d = "";
+    const q = qrOrNull(text); if (!q) return "";
+    const n = q.size + 4; let d = "";
     q.mods.forEach((row, r) => row.forEach((on, c) => { if (on) d += `M${c + 2} ${r + 2}h1v1h-1z`; }));
     return `<svg class="isolbl-qr" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${n} ${n}" width="${px}" height="${px}" role="img" aria-label="QR Code" shape-rendering="crispEdges"><rect width="${n}" height="${n}" fill="#fff"/><path d="${d}" fill="#000"/></svg>`;
   }

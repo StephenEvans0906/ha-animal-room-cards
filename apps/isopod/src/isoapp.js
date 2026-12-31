@@ -932,7 +932,8 @@
     // what was bought: the plan, its renewal or end date when the store gives one, and Upgrade To Lifetime for a subscriber
     // (as Siphon's More → Siphon Pro; s-fishroom found only a thank-you line there)
     const sub = owned && !BILL.lifetime ? BILL.sub : null, day = (iso) => { const d = iso ? new Date(/^\d+$/.test(String(iso)) ? +iso : iso) : null; return d && !isNaN(d) ? d.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" }) : ""; };
-    const planLine = !owned ? "" : BILL.lifetime ? "Your Plan: Lifetime. Yours to keep, no renewal." : sub ? `Your Plan: ${sub.plan === "yearly" ? "Yearly" : sub.plan === "monthly" ? "Monthly" : "Subscription"}${sub.grace ? `. ${IOS ? "The App Store" : "Google Play"} couldn't take the last payment: update it to keep Pro.` : sub.willCancel ? (day(sub.renews) ? `. Ends on ${day(sub.renews)}: it won't renew.` : ". It won't renew.") : day(sub.renews) ? `. Renews on ${day(sub.renews)}.` : `. Renews automatically until you cancel in ${IOS ? "the App Store" : "Google Play"}.`}` : "";
+    // (Rule 0 with Corkbark, Duet E9 #5: Lifetime bought while a subscription still runs says it keeps renewing until cancelled)
+    const planLine = !owned ? "" : BILL.lifetime ? `Your Plan: Lifetime. Yours to keep, no renewal.${BILL.sub && !BILL.sub.willCancel ? ` You also have a subscription: cancel it with Manage Subscription so ${IOS ? "the App Store" : "Google Play"} doesn't charge you again.` : ""}` : sub ? `Your Plan: ${sub.plan === "yearly" ? "Yearly" : sub.plan === "monthly" ? "Monthly" : "Subscription"}${sub.grace ? `. ${IOS ? "The App Store" : "Google Play"} couldn't take the last payment: update it to keep Pro.` : sub.willCancel ? (day(sub.renews) ? `. Ends on ${day(sub.renews)}: it won't renew.` : ". It won't renew.") : day(sub.renews) ? `. Renews on ${day(sub.renews)}.` : `. Renews automatically until you cancel in ${IOS ? "the App Store" : "Google Play"}.`}` : "";
     const life = plans.find((x) => x[0] === "lifetime");
     const status = /*@test*/test ? (PRO.active ? "⭐ Pro is unlocked on this test build." : "Showing the free version on this test build.")
       : /*@end-test*/BETA ? "⭐ Pro is unlocked for every tester. Thank you for testing!" : owned ? (BILL.lifetime ? "⭐ Pro is yours for life. Thank you!" : "⭐ Pro is on. Thank you!")
@@ -1057,7 +1058,7 @@
       restoredAt: +pref("restoredAt") || 0,
       lastImport: (() => { const x = lastImport(), n = x ? importedBins().length : 0; return n ? `${n} ${n === 1 ? "Colony" : "Colonies"}, ${shortDay(x.at)}` : ""; })(),
       parked: parkedBins().length,
-      reminders: remOn() ? `On · ${hourLabel(remAt())}` : "Off",
+      reminders: remOn() ? (remBlocked() ? "⚠️ On, But Blocked By The Phone" : `On · ${hourLabel(remAt())}`) : "Off",
       maint: window.IsopodLogic ? IsopodLogic.maintLabel(maint()) : "Off",
       autoBackup: abLine(),
       cloud: cloudLine(),
@@ -1281,9 +1282,23 @@
     remQueued = true;
     remChain = remChain.then(() => { remQueued = false; return remSchedule(); }).catch(() => {});
   }
+  // (Rule 0 with Corkbark, Duet E12 #1) while reminders are on and the phone blocks the notifications, More and the sheet say
+  // so and a toast says it once; checked at start and on resume
+  let remPerm = null, remWarned = false;
+  async function remCheck() {
+    if (!LN || !LN.checkPermissions) return remPerm;
+    let p = null; try { p = ((await LN.checkPermissions()) || {}).display || null; } catch (e) { p = null; }
+    const was = remPerm; remPerm = p;
+    if (remOn() && p && p !== "granted" && !remWarned) { remWarned = true; toast(`⚠️ Reminders Are On But ${IOS ? "Your iPhone" : "Android"} Blocks ${BRAND}'s Notifications: Turn Them On In ${IOS ? "Settings › Notifications" : "Android Settings"}`); }
+    if (p === "granted") remWarned = false;
+    if (was !== p) render();
+    return p;
+  }
+  const remBlocked = () => remOn() && !!remPerm && remPerm !== "granted";
   function remSheet() {
     const times = ["06:00", "07:00", "08:00", "09:00", "10:00", "12:00", "15:00", "18:00", "19:00", "20:00", "21:00"];
     sheet("🔔 Daily Reminder", `<p>On days a colony needs misting, protein, calcium or a top-up, the phone reminds you once, at the time you pick, with one summary of every colony to tend.</p>
+      ${remBlocked() ? `<p class="warn small" id="remblocked" role="note">⚠️ On, but notifications are blocked for ${esc(BRAND)} on ${IOS ? "your iPhone" : "this phone"}, so none can show. Turn them on in ${IOS ? "Settings › Notifications" : "Android Settings › Apps › Notifications"}.</p>` : ""}
       <button class="btn ${remOn() ? "" : "primary"}" id="remtog">${remOn() ? "Turn Reminders Off" : "Turn Reminders On"}</button>
       <label class="muted" style="display:flex;align-items:center;gap:10px;min-height:48px;margin-top:10px"><input type="checkbox" id="remeach" ${remEach() ? "checked" : ""} style="width:24px;height:24px"> One Per Colony</label>
       <p class="muted small">Off: one notification a day. On: also one for each colony due, with Misted + Fed or Done.</p>
@@ -1378,7 +1393,7 @@
     if (window.APPKIT && window.APPKIT.watch && card.shadowRoot) window.APPKIT.watch(card.shadowRoot); // (the look audit: anything the card adds later is the kit's too)
     fitToast();
     $("boot").classList.add("hidden");
-    widgetSoon(); remSoon(); weeklyReset();
+    widgetSoon(); remSoon(); weeklyReset(); setTimeout(() => { remCheck().catch(() => {}); }, 1200);
     if (BILL) BILL.start().then(() => render(), () => {});
   }
   // Android Back: the app's sheet, then a card popup (its own Back history), then the Log sheet / other tabs, then leave
@@ -1424,7 +1439,7 @@
       if (P.App.minimizeApp) P.App.minimizeApp(); else if (P.App.exitApp) P.App.exitApp();
     });
     P.App.addListener("appUrlOpen", (ev) => { try { openLink(ev && ev.url); } catch (e) { /* not a label link */ } });
-    P.App.addListener("resume", () => { weeklyReset(); render(); autoBackup().catch(() => {}); if (CB) CB.start().catch(() => {}); widgetSoon(); remSoon(); if (BILL) BILL.check("resume"); if (AU) AU.check(false).catch(() => {}); /*@test*/if (LINK) LINK.resume();/*@end-test*/ });
+    P.App.addListener("resume", () => { remCheck().catch(() => {}); weeklyReset(); render(); autoBackup().catch(() => {}); if (CB) CB.start().catch(() => {}); widgetSoon(); remSoon(); if (BILL) BILL.check("resume"); if (AU) AU.check(false).catch(() => {}); /*@test*/if (LINK) LINK.resume();/*@end-test*/ });
   }
   // a new day while the app stays open: Today and the widget follow
   let day = new Date().toDateString();

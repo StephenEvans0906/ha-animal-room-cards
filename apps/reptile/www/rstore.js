@@ -36,7 +36,17 @@
   function capBackend(fs) {
     const o = (n) => ({ path: `reptileroom/${n}`, directory: "DATA", encoding: "utf8" });
     return {
-      async read(n) { try { return (await fs.readFile(o(n))).data; } catch (e) { return null; } },
+      // "no such file" is normal (nothing saved yet) and reads as null. Any other failure (storage busy, an i/o error)
+      // must never look like an empty list, or the next save would write over real data (Duet E13 #1): when the file is
+      // there, the error is thrown.
+      async read(n) {
+        try { const r = await fs.readFile(o(n)); return typeof r.data === "string" ? r.data : null; } catch (e) {
+          let there = false;
+          if (typeof fs.stat === "function") { try { await fs.stat({ path: `reptileroom/${n}`, directory: "DATA" }); there = true; } catch (e2) { there = false; } }
+          if (there) throw new Error(`Couldn't read ${n}: ${(e && e.message) || e}`);
+          return null;
+        }
+      },
       async write(n, t) { await fs.writeFile({ ...o(n), recursive: true, data: t }); },
       async remove(n) { try { await fs.deleteFile({ path: `reptileroom/${n}`, directory: "DATA" }); } catch (e) { /* gone already */ } },
       // when a file was last written (ms), for dating a photo kept before the timeline
@@ -132,24 +142,62 @@
   async function open(backend) {
     const be = backend || pickBackend();
     const db = { lists: {}, settings: {}, backend: be, version: 0 };
-    const readJson = async (n) => { for (const f of [n, n + ".bak"]) { const v = parse(await be.read(f)); if (v !== undefined && v !== null) return v; } return undefined; };
-    for (const l of LISTS) { const v = await readJson(`${l}.json`); db.lists[l] = Array.isArray(v) ? v.filter(goodItem) : []; }
-    const s = await readJson("settings.json"); db.settings = isObj(s) ? s : {};
+    // Each file and its spare (.bak, one save older) are checked, not just parsed (Duet E13 #1). A list file is good when it is
+    // a list of records; settings when it is an object. A copy that is torn, isn't a list, or holds damaged records is
+    // "damaged": the spare is used when it is good, else the records that can still be read; the damaged text is kept as
+    // <file>.damaged.json, and db.problems says what happened (the app says so at start, and the Automatic Backup skips while
+    // there are problems). A read that fails with anything but "no such file" (tried 3 times) leaves db.readOnly set: every
+    // save is refused, so nothing is written over data the phone couldn't read this time.
+    db.problems = []; db.readOnly = false;
+    const good = (n, v) => (n === "settings.json" ? isObj(v) : Array.isArray(v) && v.every(goodItem));
+    // a record whose description was saved as an object (not text) is put back as text; anything else unreadable is left out
+    const salvage = (v) => (Array.isArray(v) ? v.map((x) => (isObj(x) && typeof x.summary === "string" && isObj(x.description) ? { ...x, description: JSON.stringify(x.description) } : x)).filter(goodItem) : []);
+    const tryRead = async (f) => { let err = null; for (let i = 0; i < 3; i++) { try { return { t: await be.read(f) }; } catch (e) { err = e; await new Promise((r) => setTimeout(r, 60)); } } return { err }; };
+    const clean = {}; // file name → whether the text now on disk is a good copy (a save backs up only a good copy to .bak)
+    const keepDamaged = async (n, t) => {
+      try { const was = await be.read(n + ".damaged.json").catch(() => null); if (was == null || t.length > was.length) await be.write(n + ".damaged.json", t); return true; } catch (e) { return false; }
+    };
+    const readFile = async (n, quiet) => {
+      const unreadable = () => { db.readOnly = true; if (!quiet) db.problems.push({ file: n, kind: "unreadable" }); clean[n] = false; return n === "settings.json" ? {} : []; };
+      const m = await tryRead(n); if (m.err) return unreadable();
+      const mv = m.t == null ? undefined : parse(m.t);
+      if (m.t != null && good(n, mv)) { clean[n] = true; return mv; }
+      clean[n] = false;
+      const b = await tryRead(n + ".bak"); if (b.err) return unreadable(); // (the spare is read only when the main copy isn't good)
+      const bv = b.t == null ? undefined : parse(b.t);
+      if (m.t == null && b.t == null) return n === "settings.json" ? {} : []; // (nothing saved yet)
+      if (m.t == null && good(n, bv)) return bv; // (no main copy: the spare is the newest there is)
+      let out, kind;
+      if (Array.isArray(mv) && n !== "settings.json" && salvage(mv).length === mv.length) { out = salvage(mv); kind = "repaired"; } // (every record put back)
+      else if (good(n, bv)) { out = bv; kind = "spare"; } // the good spare (one save older)
+      else if (n === "settings.json") { out = isObj(mv) ? mv : isObj(bv) ? bv : {}; kind = isObj(out) && Object.keys(out).length ? "part" : "lost"; }
+      else { const a = salvage(mv), c = salvage(bv); out = a.length >= c.length ? a : c; kind = out.length ? "part" : "lost"; }
+      const kept = m.t ? await keepDamaged(n, m.t) : b.t && !good(n, bv) ? await keepDamaged(n, b.t) : false; // (only damaged text: never the good spare)
+      if (!quiet) db.problems.push({ file: n, kind, kept, count: Array.isArray(out) ? out.length : undefined });
+      return out;
+    };
+    const readAll = async (quiet) => {
+      for (const l of LISTS) db.lists[l] = await readFile(`${l}.json`, quiet);
+      db.settings = await readFile("settings.json", quiet);
+    };
     const writeText = async (n, t, old) => {
       if (old === t) return;
-      if (old != null && parse(old) !== undefined) await be.write(n + ".bak", old);
+      // the spare is the copy from one save earlier, but only a good one: a damaged main file never replaces a good spare
+      if (old != null && clean[n] !== false && good(n, parse(old))) await be.write(n + ".bak", old);
       await be.write(n, t);
+      clean[n] = true;
       if (parse(await be.read(n)) === undefined) throw new Error(`Couldn't save ${n}`);
     };
-    // A save that changes two or more files (a feeding: the log, the animal, the freezer) writes all their new text to
-    // journal.json first. If the app is closed part-way, the next start finishes it from the journal (it is whole before any
-    // file is touched), so the files never hold half a change: a bulk Done For All is all there, or (journal torn) none of it.
+    // Every save writes all its new text to journal.json first (Duet E13 #9: a single-file save too, so one cut off by a kill is
+    // finished at the next start and said, not quietly put back one save older from the spare). If the app is closed part-way,
+    // the next start finishes it from the journal (it is whole before any file is touched), so the files never hold half a
+    // change: a bulk Done For All is all there, or (journal torn) none of it, and then db.undone says so.
     // Only while every file still holds what it held before that save or what it was writing (fingerprints): anything else
     // means newer saves came after it, and it is left out.
-    db.recovered = null;
+    db.recovered = null; db.undone = false;
     let jStuck = false;
-    {
-      const j = parse((await be.read(JOURNAL)) || "");
+    try {
+      const jt = await be.read(JOURNAL), j = parse(jt || "");
       let clear = j !== undefined && j !== null;
       if (isObj(j) && isObj(j.files) && isObj(j.before) && Object.keys(j.files).length && Object.keys(j.files).every((n) => FILES.includes(n) && typeof j.files[n] === "string" && parse(j.files[n]) !== undefined)) {
         const cur = {}; for (const n of Object.keys(j.files)) cur[n] = await be.read(n);
@@ -160,15 +208,20 @@
             for (const n of Object.keys(j.files)) await writeText(n, j.files[n], cur[n]);
             db.recovered = Object.keys(j.files).filter((n) => cur[n] !== j.files[n]).map((n) => n.replace(/\.json$/, ""));
           } catch (e) { clear = false; /* storage failing: the journal stays, and the next start tries again */ }
-          for (const l of LISTS) { const v = await readJson(`${l}.json`); db.lists[l] = Array.isArray(v) ? v.filter(goodItem) : []; }
-          const s2 = await readJson("settings.json"); db.settings = isObj(s2) ? s2 : {};
         }
-      }
+      } else if (typeof jt === "string" && jt.trim() && j === undefined) { db.undone = true; clear = true; } // (torn: that change never reached a file)
       if (clear) { try { await be.write(JOURNAL, ""); } catch (e) { jStuck = true; } }
       else if (parse((await be.read(JOURNAL)) || "") !== undefined) jStuck = true; // (left for the next start: a save first clears it)
-    }
+    } catch (e) { db.readOnly = true; db.problems.push({ file: JOURNAL, kind: "unreadable" }); /* nothing is written until a start that can read it */ }
+    await readAll(false);
+    // damaged copies kept by this start or an earlier one: while any is kept the app keeps the weekly Automatic Backup paused
+    // (so it never replaces the last good copy) until the keeper restores a backup or says everything looks right
+    db.damagedKept = [];
+    for (const n of FILES) { try { if ((await be.read(n + ".damaged.json")) != null) db.damagedKept.push(n); } catch (e) { db.damagedKept.push(n); } }
+    db.clearDamaged = async () => { for (const n of db.damagedKept) await be.remove(n + ".damaged.json"); db.damagedKept = []; db.problems = db.problems.filter((p) => p.kind === "unreadable"); };
     // save every list (only the changed ones are rewritten); throws when the phone wouldn't save
     db.save = async () => {
+      if (db.readOnly) throw new Error("Couldn't Read Your Saved Data: Close And Reopen The App Before Changing Anything");
       const next = {}, old = {};
       for (const l of LISTS) next[`${l}.json`] = JSON.stringify(db.lists[l]);
       next["settings.json"] = JSON.stringify(db.settings);
@@ -176,7 +229,7 @@
       const ch = FILES.filter((n) => old[n] !== next[n]);
       // (a journal that couldn't be cleared must go first, or the next start would finish it over this save)
       if (jStuck) { await be.write(JOURNAL, ""); jStuck = false; }
-      const journal = ch.length > 1;
+      const journal = ch.length > 0;
       if (journal) await be.write(JOURNAL, JSON.stringify({ at: Date.now(), files: Object.fromEntries(ch.map((n) => [n, next[n]])), before: Object.fromEntries(ch.map((n) => [n, fp(old[n])])) }));
       for (const n of ch) await writeText(n, next[n], old[n]);
       if (journal) { try { await be.write(JOURNAL, ""); } catch (e) { jStuck = true; } }
@@ -249,10 +302,28 @@
       for (const it of db.lists.animals) { const d = parse(it.description) || {}; const acq = readDate(d.acquired); if (d.id === id && acq) { const [y, m, dd] = acq.split("-").map(Number); return new Date(y, m - 1, dd, 12).getTime(); } }
       return null;
     };
+    // the photo files of an animal that are there now ({at} from photo-<id>.<at>.txt), for an index that can't be read
+    const filesOf = async (id) => {
+      if (!be.list) return null;
+      const top = (await be.list().catch(() => null)) || [], sub = (await be.list("photos").catch(() => null)) || [];
+      const re = /^photo-([\w-]{1,120})\.(\d+)\.txt$/, out = new Set();
+      for (const n of [...sub, ...(oldPlace ? top : [])]) { const m = re.exec(n); if (m && m[1] === id) out.add(+m[2]); }
+      return [...out];
+    };
     async function readIdx(id) {
       if (!okId(id)) return [];
-      const v = parse(await pread(idxName(id)));
+      const raw = await pread(idxName(id)), v = parse(raw);
       if (Array.isArray(v)) return cleanIdx(v);
+      // a torn or emptied index (the app killed while writing it, a full phone: Duet E13 #2) never reads as "no photos":
+      // its spare (the index before the last change) and every photo file still there are put back together
+      if (raw != null) {
+        const bv = parse(await pread(idxName(id) + ".bak")), idx = Array.isArray(bv) ? cleanIdx(bv) : [];
+        const files = await filesOf(id);
+        if (files) { const have = new Set(files); for (let i = idx.length - 1; i >= 0; i--) if (!idx[i].legacy && !have.has(idx[i].at)) idx.splice(i, 1); for (const at of files) if (!idx.some((x) => x.at === at)) idx.push({ at, cap: "", cover: false }); }
+        if ((await pread(`photo-${id}.txt`)) && !idx.some((x) => x.legacy)) idx.push({ at: acquiredAt(id) || 1, cap: "", cover: false, legacy: true });
+        if (idx.length || files) { const fixed = cleanIdx(idx); await pwrite(idxName(id), JSON.stringify(fixed)); return fixed; }
+        return idx;
+      }
       // first look since the timeline came: the one photo (if any) becomes entry one, the cover
       if (!(await pread(`photo-${id}.txt`))) return [];
       const at = (be.stat && ((await be.stat(`photo-${id}.txt`)) || (await be.stat(PD + `photo-${id}.txt`)))) || acquiredAt(id) || db.clock();
@@ -260,7 +331,14 @@
       await pwrite(idxName(id), JSON.stringify(idx));
       return idx;
     }
-    const writeIdx = async (id, idx, keepEmpty = true) => { idx = PT.fixCover(idx); if (idx.length || keepEmpty) await pwrite(idxName(id), JSON.stringify(idx)); else await premove(idxName(id)); return idx; }; // (a timeline emptied by deletes keeps its "[]": an older photo-<id>.txt then counts as deleted)
+    const writeIdx = async (id, idx, keepEmpty = true) => {
+      idx = PT.fixCover(idx);
+      if (idx.length || keepEmpty) {
+        const was = await pread(idxName(id)); if (was != null && Array.isArray(parse(was))) await pwrite(idxName(id) + ".bak", was); // (the spare: E13 #2)
+        await pwrite(idxName(id), JSON.stringify(idx));
+      } else { await premove(idxName(id)); await premove(idxName(id) + ".bak"); }
+      return idx;
+    }; // (a timeline emptied by deletes keeps its "[]": an older photo-<id>.txt then counts as deleted)
     // the index, newest first (copies: change it through the calls below)
     db.photoList = async (id) => PT.order(await readIdx(id)).map((e) => ({ ...e }));
     db.photoData = async (id, at) => { const e = (await readIdx(id)).find((x) => x.at === +at); return e ? (await pread(fileOf(id, e))) || "" : ""; };
@@ -362,11 +440,21 @@
 
   // a backup file's content, checked: { ok, lists, settings, photos, counts } or { ok: false, error }
   function readBackup(text) {
-    const raw = String(text || "").replace(/^\uFEFF/, ""), b = parse(raw);
+    const raw = String(text || "").replace(/^\uFEFF/, ""); let b = parse(raw);
     // a backup cut short (a download or copy that stopped part way) or changed: said as such, never "not a backup"
     if (b === undefined && raw.includes(`"format":"${FORMAT}"`)) return { ok: false, error: "This Backup File Is Damaged Or Cut Off: Nothing Was Changed" };
     if (!isObj(b) || b.format !== FORMAT) return { ok: false, error: `This Isn't A ${APP()} Backup File` };
-    if (!(b.version <= VERSION)) return { ok: false, error: "This Backup Is From A Newer Version: Update The App First" };
+    // the version: a backup with none is a first-version one (as Siphon and Leaflitter read theirs); the Reptiles dashboard
+    // card's Full Backup writes "v" (Duet E10 #6). Only a higher number is "newer"; anything else that isn't 1.. is damaged.
+    const ver = b.version != null ? b.version : b.v != null ? b.v : 1;
+    if (typeof ver === "number" && Number.isInteger(ver) && ver > VERSION) return { ok: false, error: "This Backup Is From A Newer Version: Update The App First" };
+    if (!(typeof ver === "number" && Number.isInteger(ver) && ver >= 1)) return { ok: false, error: "This Backup File Is Damaged (Its Version Number Can't Be Read): Nothing Was Changed" };
+    // the dashboard card's lists are named by their Home Assistant lists (cards/reptile-room-card.js _exportData "backup")
+    if (isObj(b.lists) && !LISTS.some((l) => Array.isArray(b.lists[l]))) {
+      const EID = { "todo.reptiles": "animals", "todo.reptile_log": "log", "todo.reptile_freezer": "freezer", "todo.reptile_supplies": "supplies", "todo.reptile_deleted": "deleted" };
+      const by = {}; for (const [eid, l] of Object.entries(EID)) if (Array.isArray(b.lists[eid])) by[l] = b.lists[eid];
+      if (Object.keys(by).length) b = { ...b, lists: by };
+    }
     const lists = {};
     // D9 (Stephen, 26 Dec 2026: nothing typed is ever thrown away): every log entry and every animal's Hatched / Acquired
     // text comes back as stored. Other date shapes ("12/20/2026", "Dec 21, 2026") are read by the app; a date that
@@ -379,6 +467,19 @@
       return x;
     };
     for (const l of LISTS) lists[l] = Array.isArray(b.lists && b.lists[l]) ? b.lists[l].filter(goodItem).map((x) => fix(l, x)).filter(Boolean).map((x) => ({ uid: typeof x.uid === "string" && x.uid ? x.uid : newUid(), summary: x.summary.slice(0, 2000), status: "needs_action", description: x.description })) : [];
+    // two records with one id in a list (a hand-edited or merged file): the first is kept, the others are left out and
+    // counted (`dupes`, said on the sheet and in the toast), as Siphon and Leaflitter do: two animals of one id would both
+    // open the same page, so one could never be reached (Duet E10 #3). Two records with one uid: the later gets a new uid.
+    let dupes = 0; const dupNames = [];
+    for (const l of LISTS) {
+      const ids = new Set(), uids = new Set();
+      lists[l] = lists[l].filter((x) => {
+        const d = parse(x.description), id = isObj(d) && d.id != null && d.id !== "" ? String(d.id) : null;
+        if (id != null && l !== "deleted") { if (ids.has(id)) { dupes++; if (l === "animals") dupNames.push(x.summary.slice(0, 60)); return false; } ids.add(id); }
+        if (uids.has(x.uid)) x.uid = newUid(); uids.add(x.uid);
+        return true;
+      });
+    }
     const photos = isObj(b.photos) ? Object.fromEntries(Object.entries(b.photos).filter(([k, v]) => PT.okData(v) && /^[\w-]{1,120}$/.test(k))) : {};
     // every photo (newer backups): {id: [{at, cap, cover, data}]}, checked the same way; an older backup gives each
     // animal its one photo
@@ -390,7 +491,7 @@
       if (t.length) timeline[k] = PT.order(PT.fixCover(t));
     }
     const nPhotos = Object.keys(photos).filter((k) => !timeline[k]).length + Object.values(timeline).reduce((n, t) => n + t.length, 0);
-    return { ok: true, lists, settings: isObj(b.settings) ? b.settings : {}, photos, timeline, counts: { animals: lists.animals.length, log: lists.log.length, freezer: lists.freezer.length, photos: nPhotos, damaged, undated } };
+    return { ok: true, lists, settings: isObj(b.settings) ? b.settings : {}, photos, timeline, counts: { animals: lists.animals.length, log: lists.log.length, freezer: lists.freezer.length, photos: nPhotos, damaged, undated, dupes, dupNames } };
   }
 
   return { open, readBackup, localBackend, LISTS, FORMAT, newUid, PT };

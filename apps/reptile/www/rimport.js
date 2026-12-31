@@ -201,7 +201,10 @@
     if (!/^\{/.test(raw) || !raw.slice(0, 300).includes(HANDOVER)) return null;
     let b; try { b = JSON.parse(raw); } catch (e) { return { ok: false, error: "This Hand-Over File Is Damaged Or Cut Off: Nothing Was Changed" }; }
     if (!isObj(b) || b.format !== HANDOVER) return null;
-    if (!(b.version <= 1)) return { ok: false, error: "This Hand-Over File Is From A Newer Version: Update The App First" };
+    // (no version: a first-version file, as a backup: Duet E10 #6)
+    const ver = b.version == null ? 1 : b.version;
+    if (typeof ver === "number" && Number.isInteger(ver) && ver > 1) return { ok: false, error: "This Hand-Over File Is From A Newer Version: Update The App First" };
+    if (ver !== 1) return { ok: false, error: "This Hand-Over File Is Damaged (Its Version Number Can't Be Read): Nothing Was Changed" };
     if (!isObj(b.animal) || !str(b.animal.name).trim()) return { ok: false, error: "This Hand-Over File Has No Animal In It" };
     // only what the seller's phone writes, in the types it writes them (a crafted or damaged file can't add more)
     const animal = {};

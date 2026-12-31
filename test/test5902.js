@@ -35,9 +35,9 @@ const mem = (init = {}) => { const m = new Map(Object.entries(init)); return { m
     if (none) old++;
   }
   assert.ok(finished >= 3, `finished from the journal ${finished} times`);
-  // a single-file save writes no journal
+  // a single-file save goes through the journal too (Duet E13 #9: one cut off by a kill is finished and said at the next start)
   const n0 = snaps.length; db2.settings.x = 1; await db2.save();
-  assert.ok(snaps.slice(n0).every((s) => s.n !== "journal.json"), "one file: no journal");
+  assert.ok(snaps.slice(n0).some((s) => s.n === "journal.json"), "one file: journaled too");
   // a journal older than a newer save is left out (its "before" no longer matches)
   const stale = mem(Object.fromEntries(base));
   stale.setItem("reptileroom/journal.json", JSON.stringify({ at: 1, files: { "log.json": "[]", "animals.json": "[]" }, before: { "log.json": "0:x", "animals.json": "0:y" } }));
