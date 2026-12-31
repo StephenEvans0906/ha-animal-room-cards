@@ -82,8 +82,10 @@ jobs:
           gh release upload app-latest fish-room.apk --clobber
           # the app's update check reads "Test build N" from these notes: change them only after the APK is up
           gh release edit app-latest --title "Siphon Test App (Latest Test Build)" --notes "$notes"
+      # only for a build worth installing: Claude puts [apk] in that push's last commit message (Stephen, Dec 30 2026:
+      # no new APK ping for a small change); every push still builds and publishes the APK
       - name: Tell Stephen's phone (one tap downloads it)
-        if: github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main' && (contains(github.event.head_commit.message, '[apk]') || github.event_name == 'workflow_dispatch')
         env:
           HOOK: ${{ secrets.SALES_HOOK }}
         run: |

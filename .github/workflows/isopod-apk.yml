@@ -82,7 +82,10 @@ jobs:
           for old in $(gh release view isopod-latest --json assets --jq '.assets[].name' | grep -E "\.apk$" | grep -vx "$APK" || true); do gh release delete-asset isopod-latest "$old" -y || true; done
           # an update check can read "test build N" from these notes: change them only after the APK is up
           gh release edit isopod-latest --title "Leaflitter Test App (Latest Test Build)" --notes "$notes"
+      # only for a build worth installing: Claude puts [apk] in that push's last commit message (Stephen, Dec 30 2026:
+      # no new APK ping for a small change); every push still builds and publishes the APK
       - name: Tell Stephen's phone (one tap downloads it)
+        if: (contains(github.event.head_commit.message, '[apk]') || github.event_name == 'workflow_dispatch')
         env:
           HOOK: ${{ secrets.SALES_HOOK }}
         run: |
