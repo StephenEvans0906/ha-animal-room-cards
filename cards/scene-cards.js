@@ -725,8 +725,10 @@ const define = (Base) => {
       }
     }
     // What falls or blows: about 15 pictures a second, only while there is something to show and somebody could see it
-    weather(kind, idle) {
+    // wind: [bearing it comes from, mph]; north is up, so a north wind blows down the picture
+    weather(kind, idle, wind) {
       const el = this.els[1]; if (!el) return;
+      const [from, mph] = wind || [], known = Number.isFinite(from) && Number.isFinite(mph), rad = ((known ? from : 270) * Math.PI) / 180; this.air = [-Math.sin(rad), Math.cos(rad), known ? clamp(mph / 25) : 0];
       if (kind === this.fx && (this.fxT || !kind)) return;
       clearTimeout(this.fxT); this.fxT = null; this.fx = kind; const g = el.getContext("2d"), w = el.width, h = el.height; g.clearRect(0, 0, w, h); if (!kind) return;
       const still = window.matchMedia && matchMedia("(prefers-reduced-motion:reduce)").matches, many = { rain: 90, pour: 190, storm: 190, snow: 110, wind: 26 }[kind], R = Math.random, bits = Array.from({ length: many }, () => [R() * w, R() * h, 0.7 + R() * 0.6]);
@@ -737,11 +739,12 @@ const define = (Base) => {
         if (document.hidden || idle()) return;
         g.clearRect(0, 0, w, h); g.save(); g.beginPath(); g.rect(0, 0, w, h); poly(this.c.sky.house); g.clip("evenodd");
         g.strokeStyle = kind === "wind" ? "rgba(214,184,140,.3)" : "rgba(196,216,236,.42)"; g.fillStyle = "rgba(240,246,255,.75)"; g.lineWidth = 1; g.beginPath();
+        const [ax, ay, s] = this.air, fx = 11 * s * ax, fy = 13 + 5 * s * ay; // rain always comes down the picture, the wind makes it lean
         for (const b of bits) {
-          if (kind === "snow") { b[1] += 1.1 * b[2]; b[0] += Math.sin(b[1] / 17 + b[2] * 9) * 0.5; g.moveTo(b[0] + 1.4 * b[2], b[1]); g.arc(b[0], b[1], 1.4 * b[2], 0, 6.3); }
-          else if (kind === "wind") { b[0] += 7 * b[2]; b[1] += Math.sin(b[0] / 40 + b[2] * 9) * 0.8; g.moveTo(b[0], b[1]); g.lineTo(b[0] - 22 * b[2], b[1]); }
-          else { b[1] += 13 * b[2]; b[0] -= 2.6 * b[2]; g.moveTo(b[0], b[1]); g.lineTo(b[0] + 1.8 * b[2], b[1] - 9 * b[2]); }
-          if (b[1] > h + 9) { b[1] = -4; b[0] = R() * w * 1.1; } if (b[0] > w + 24) { b[0] = -4; b[1] = R() * h; } if (b[0] < -9) b[0] = w;
+          if (kind === "snow") { b[1] += (1.1 + 0.8 * s * ay) * b[2]; b[0] += Math.sin(b[1] / 17 + b[2] * 9) * 0.5 + 2.4 * s * ax; g.moveTo(b[0] + 1.4 * b[2], b[1]); g.arc(b[0], b[1], 1.4 * b[2], 0, 6.3); }
+          else if (kind === "wind") { const o = Math.sin((b[0] + b[1]) / 40 + b[2] * 9) * 0.8; b[0] += 7 * b[2] * ax - o * ay; b[1] += 7 * b[2] * ay + o * ax; g.moveTo(b[0], b[1]); g.lineTo(b[0] - 22 * b[2] * ax, b[1] - 22 * b[2] * ay); }
+          else { b[1] += fy * b[2]; b[0] += fx * b[2]; g.moveTo(b[0], b[1]); g.lineTo(b[0] - 0.7 * fx * b[2], b[1] - 0.7 * fy * b[2]); }
+          if (b[1] > h + 24) { b[1] = -4; b[0] = R() * w; } else if (b[1] < -24) { b[1] = h; b[0] = R() * w; } if (b[0] > w + 24) { b[0] = -4; b[1] = R() * h; } else if (b[0] < -24) { b[0] = w; b[1] = R() * h; }
         }
         if (kind === "snow") g.fill(); else g.stroke();
         if (kind === "storm") { if (Date.now() > next) { flash = 0.3; next = Date.now() + 12000 + R() * 30000; } if (flash > 0.01) { g.fillStyle = `rgba(214,226,255,${flash})`; g.fillRect(0, 0, w, h); flash *= 0.72; } }
@@ -1085,12 +1088,13 @@ const say = `<div class="sl" role="status">${esc(this._planNote || this._tv(c.li
       this._map.load();
       if (host && this._map.els[0].parentNode !== host) host.prepend(...this._map.els);
       if (host) this._map.show(modes.flatMap((x) => x.items || []).filter((i) => i.lamp).map((i) => ({ lamp: i.lamp, tint: i.tint, ...this._lamp(i), br: Number(((this._st(i.entity) || {}).attributes || {}).brightness) || 255 })), Boolean(map.away_t && this._truthy(map.away_t)), [].concat(map.swaps || []).map((q) => (q.entities || []).map((e) => ((this._st(e) || {}).state === "on" ? 1 : 0)).join("")).join(" "), this._outside());
-      if (host && map.sky) this._map.weather(map.sky.still ? "" : (this._outside() || {}).fx, () => Boolean(this._live));
+      if (host && map.sky) this._map.weather(map.sky.still ? "" : (this._outside() || {}).fx, () => Boolean(this._live), this._wind());
     }
     // Until its pictures are here (or if they can't be loaded) the page keeps the plain tiles and the drawn plan
     _mapOk() { return Boolean(this._map && this._map.ready); }
     // The weather with a number in it: hero.weather, or hero.spare while that one has none
     _wx() { const h = this._config.hero || {}, ok = (s) => s && !/^(unavailable|unknown)$/.test(s.state) && s.attributes && Number.isFinite(parseFloat(s.attributes.temperature)); return [h.weather, h.spare].filter(Boolean).map((e) => this._st(e)).find(ok) || this._st(h.weather); }
+    _wind() { const a = (this._wx() || {}).attributes || {}, n = (v) => (v === null || v === undefined || v === "" ? NaN : Number(v)); return [n(a.wind_bearing), n(a.wind_speed)]; }
     _outside() { const c = (this._config.wall.map || {}).sky, wx = c && this._wx(), a = ((this._st((c || {}).sun || "sun.sun") || {}).attributes) || {}; return c ? skyLook((wx || {}).state, Number.isFinite(a.elevation) ? a.elevation : -7, Number(a.azimuth) || 180) : null; }
     // The vacuum on the map, from above; it glides to the next room
     _bot(at) { return `<g class="bot" style="transform:translate(${at[0]}px,${at[1]}px)"><circle class="glow" r="24"/><circle class="b1" r="18"/><circle class="b2" r="13"/><path class="b3" d="M-13 -9A16 16 0 0 1 13 -9"/><circle class="b4" r="5.5"/><circle class="b5" cx="0" cy="10" r="2.2"/></g>`; }

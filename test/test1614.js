@@ -4,8 +4,8 @@ const assert = require("assert"), fs = require("fs"), path = require("path"), { 
 (async () => {
   const w = new JSDOM("<!DOCTYPE html><body></body>", { url: "http://localhost/", runScripts: "outside-only", pretendToBeVisual: true }).window, puts = [];
   w.ImageData = class { constructor(d, a, b) { if (b === undefined) { b = a; a = d; d = new Uint8ClampedArray(a * b * 4); } this.data = d; this.width = a; this.height = b; } };
-  let strokes = 0; w.matchMedia = () => ({ matches: false, addEventListener() {}, removeEventListener() {} });
-  w.HTMLCanvasElement.prototype.getContext = () => new Proxy({}, { get: (t, k) => k in t ? t[k] : k === "getImageData" ? (x, y, a, b) => ({ data: new Uint8ClampedArray(a * b * 4).fill(4) }) : k === "putImageData" ? (d) => puts.push(d) : k === "stroke" ? () => { strokes++; } : () => {}, set: (t, k, v) => { t[k] = v; return true; } });
+  let strokes = 0, head = [0, 0], tail = [0, 0], lean = [0, 0]; w.matchMedia = () => ({ matches: false, addEventListener() {}, removeEventListener() {} });
+  w.HTMLCanvasElement.prototype.getContext = () => new Proxy({}, { get: (t, k) => k in t ? t[k] : k === "getImageData" ? (x, y, a, b) => ({ data: new Uint8ClampedArray(a * b * 4).fill(4) }) : k === "putImageData" ? (d) => puts.push(d) : k === "moveTo" ? (...a) => { head = a; } : k === "lineTo" ? (...a) => { tail = a; } : k === "stroke" ? () => { strokes++; lean = [head[0] - tail[0], head[1] - tail[1]]; } : () => {}, set: (t, k, v) => { t[k] = v; return true; } });
   w.Image = class { set src(p) { setTimeout(() => this.onload(), 1); } };
   for (const f of ["../cards/home-card.js", "../dist/scene-cards.js"]) w.eval(fs.readFileSync(path.join(__dirname, f), "utf8"));
   await tick();
@@ -27,6 +27,11 @@ const assert = require("assert"), fs = require("fs"), path = require("path"), { 
   const room = px(40, 40), dayG = px(40, 72); assert.ok(dayG[0] > room[0] + 12, `day ground ${dayG} room ${room}`); assert.ok(dayG[0] > dayG[2], "warm sand by day");
   await put({ "sun.sun": sun(-30) }); await wait(); const night = px(40, 72); assert.ok(night[0] < dayG[0] - 8 && night[2] > night[0], `night ground ${night}`); assert.deepStrictEqual(px(40, 40), room, "the rooms keep their own light");
   assert.strictEqual(strokes, 0); await put({ "weather.a": { state: "rainy" } }); await tick(300); assert.ok(strokes >= 2, "rain falls"); await put({ "weather.a": { state: "sunny" } }); await tick(150); const s0 = strokes; await tick(250); assert.strictEqual(strokes, s0, "dry again: nothing is drawn any more");
+  // north is up: dust and rain go where the real wind goes; a shadow falls away from the sun
+  const blow = async (state, wind_bearing, wind_speed) => { await put({ "weather.a": { state, attributes: { temperature: 57, wind_speed, wind_bearing } } }); await tick(260); return lean; };
+  let L = await blow("windy", 270, 20); assert.ok(L[0] > 5 && Math.abs(L[1]) < 1, `west wind goes right ${L}`); L = await blow("windy", 90, 20); assert.ok(L[0] < -5, `east wind goes left ${L}`); L = await blow("windy", 0, 20); assert.ok(L[1] > 5 && Math.abs(L[0]) < 1, `north wind goes down ${L}`); L = await blow("windy", 180, 20); assert.ok(L[1] < -5, `south wind goes up ${L}`);
+  L = await blow("rainy", 270, 20); assert.ok(L[0] > 2 && L[1] > 2, `rain leans right ${L}`); L = await blow("rainy", 90, 20); assert.ok(L[0] < -2 && L[1] > 2, `rain leans left ${L}`); L = await blow("rainy", null, 0); assert.ok(Math.abs(L[0]) < 0.01 && L[1] > 2, `calm: straight down ${L}`);
+  await put({ "weather.a": { state: "sunny", attributes: { temperature: 57, wind_speed: 8, wind_bearing: 360 } } }); await put({ "sun.sun": { ...sun(20), attributes: { ...sun(20).attributes, azimuth: 180 } } }); let off = c._outside().off; assert.ok(off[1] < 0 && Math.abs(off[0]) < 1, `noon shadow goes north ${off}`); await put({ "sun.sun": { ...sun(20), attributes: { ...sun(20).attributes, azimuth: 270 } } }); off = c._outside().off; assert.ok(off[0] > 0, `evening shadow goes east ${off}`);
   // the first weather has no number: the spare one
   assert.match($(".sky b").textContent, /^57°$/); await put({ "weather.a": { state: "unavailable", attributes: {} } }); assert.match($(".sky b").textContent, /^61°$/); await put({ "weather.a": { state: "sunny", attributes: { temperature: 57, wind_speed: 8, wind_bearing: 360 } } });
   // small note: a line, not a box; with a real note both
