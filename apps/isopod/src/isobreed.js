@@ -53,7 +53,7 @@
       return "";
     } catch (e) { return `${name} Isn't Marked As Springtails (${e.message || e})`; }
   }
-  const head = (id, title) => `<div class="mhead"><div class="mtitle" id="${id}t" tabindex="-1">${esc(title)}</div><button class="x" data-isotool="" aria-label="Close">✕</button></div>`;
+  const head = (id, title) => `<div class="mhead"><div class="mtitle" id="${id}t" tabindex="-1" role="heading" aria-level="2">${esc(title)}</div><button class="x" data-isotool="" aria-label="Close">✕</button></div>`;
   const wrap = (id, title, body) => `<div class="overlay iso-sheet" id="isotoolov"><div class="modal small" role="dialog" aria-modal="true" aria-labelledby="${id}t">${head(id, title)}${body}</div></div>`;
   // the app keeps the data (Leaflitter): several adds and entries go in one journalled save (isopod_batch)
   const oneSave = (card) => !!(card._hass && card._hass.local && card._hasScript && card._hasScript("isopod_batch"));
@@ -93,7 +93,7 @@
       <datalist id="bk_spl">${species.map((x) => `<option value="${esc(x)}">`).join("")}</datalist>
       <label>Morph Or Line (Optional)<input id="bk_line" maxlength="40" placeholder="Line B, F2, High White" value="${esc(f.line || "")}"></label>
       <div class="row2"><label>How Many Bins<input id="bk_n" inputmode="numeric" placeholder="2 To ${MAX_BINS}" value="${esc(f.n || "")}"></label><label>Rough Count Each (Optional)<input id="bk_c" placeholder="20 Or 20-30" value="${esc(f.c || "")}"></label></div>
-      <div class="muted" id="bk_prev" style="margin:4px 0 10px">${esc(prev)}</div>${(() => { const P = pro(); if (!P || P.active || !Number.isFinite(P.limit)) return ""; const left = Math.max(0, P.limit - P.activeCount()); return `<div class="muted" id="bk_free" style="margin:-4px 0 10px">${left ? `The free version has room for ${left} more ${left === 1 ? "colony" : "colonies"}.` : `The free version keeps ${P.limit} active colonies: archive one, or get Pro for unlimited.`}</div>`; })()}
+      <div class="muted" id="bk_prev" style="margin:4px 0 10px">${esc(prev)}</div>${(() => { const P = pro(); if (!P || P.active || !Number.isFinite(P.limit)) return ""; const left = Math.max(0, P.limit - P.activeCount()); return `<div class="muted" id="bk_free" style="margin:-4px 0 10px"${f.kind === "springtail" ? " hidden" : ""}>${left ? `The free version has room for ${left} more ${left === 1 ? "colony" : "colonies"}.` : `The free version keeps ${P.limit} active colonies: archive one, or get Pro for unlimited.`}</div>`; })()}
       <button class="primary wide" id="bk_go" ${card._state.isoBusy ? "disabled" : ""}>${card._state.isoBusy ? "⏳ Adding…" : "Add Bins"}</button>`);
   }
   async function bulkSave(card) {
@@ -116,7 +116,7 @@
       if (q.n == null || !Number.isInteger(q.n) || q.n > 100000) { card._refuse("Rough Count Must Be A Whole Number From 0 To 100,000 (Like 20, 20-30 Or 1.5k)"); return; }
     }
     const P = pro();
-    if (P && !P.canAdd(n)) { const left = Math.max(0, P.limit - P.activeCount()); (P.refuse || card._refuse.bind(card))(left ? `The Free Version Keeps ${P.limit} Active Colonies: Room For ${left} More` : `The Free Version Keeps ${P.limit} Active Colonies: Archive One, Or Get Pro For Unlimited`); return; }
+    if (P && kind !== "springtail" && !P.canAdd(n)) { const left = Math.max(0, P.limit - P.activeCount()); (P.refuse || card._refuse.bind(card))(left ? `The Free Version Keeps ${P.limit} Active Colonies: Room For ${left} More` : `The Free Version Keeps ${P.limit} Active Colonies: Archive One, Or Get Pro For Unlimited`); return; } // (springtail cultures never count toward Free: Duet E9 #1)
     const base = sp + (line ? ` (${line})` : ""), names = nextNames(card, base, n), made = [];
     // the species guide's care for every new bin, when it's sure of the species (as Add Species does)
     const G = W.ARC && W.ARC.ISOGUIDE, gd = kind !== "springtail" && G && G.bulkData ? G.bulkData(sp, line) : {};
@@ -181,7 +181,7 @@
     const c = countOf(b);
     if (c.n != null && each * n > c.n) { card._refuse(`Only ${fmtN(c.n)} In ${from}: ${n} × ${fmtN(each)} Is ${fmtN(each * n)}`); return; }
     const P = pro();
-    if (P && !P.canAdd(n)) { const left = Math.max(0, P.limit - P.activeCount()); (P.refuse || card._refuse.bind(card))(left ? `The Free Version Keeps ${P.limit} Active Colonies: Room For ${left} More` : `The Free Version Keeps ${P.limit} Active Colonies: Archive One, Or Get Pro For Unlimited`); return; }
+    if (P && b._d.kind !== "springtail" && !P.canAdd(n)) { const left = Math.max(0, P.limit - P.activeCount()); (P.refuse || card._refuse.bind(card))(left ? `The Free Version Keeps ${P.limit} Active Colonies: Room For ${left} More` : `The Free Version Keeps ${P.limit} Active Colonies: Archive One, Or Get Pro For Unlimited`); return; }
     const names = splitNames(card, from, nmT, n), ids = [], made = [];
     // a name typed: the card's own checks (a name it takes, not a bin already, and Keep Lines Pure: the source's species)
     if (nmT) {
@@ -399,9 +399,10 @@
       s.isoBulk = { sp: g("bk_sp"), line: g("bk_line"), n: g("bk_n"), c: g("bk_c"), kind: g("bk_kind") };
       const base = titleName(s.isoBulk.sp) + (titleName(s.isoBulk.line) ? ` (${titleName(s.isoBulk.line)})` : ""), n = wholeNum(s.isoBulk.n);
       const names = base && n >= 1 && n <= MAX_BINS ? nextNames(card, base, n) : [];
+      const fr = r.getElementById("bk_free"); if (fr) fr.hidden = s.isoBulk.kind === "springtail"; // (cultures don't count toward Free)
       const el = r.getElementById("bk_prev"); if (el) el.textContent = names.length ? `Adds ${names.length === 1 ? names[0] : `${names[0]} To ${names[names.length - 1]}`}` : n > MAX_BINS ? `Up To ${MAX_BINS} Bins At Once` : "Type a species and how many bins.";
     };
-    ["bk_sp", "bk_line", "bk_n", "bk_c", "bk_kind"].forEach((id) => r.getElementById(id)?.addEventListener("input", prevBulk));
+    ["bk_sp", "bk_line", "bk_n", "bk_c", "bk_kind"].forEach((id) => { r.getElementById(id)?.addEventListener("input", prevBulk); if (id === "bk_kind") r.getElementById(id)?.addEventListener("change", prevBulk); });
     r.getElementById("bk_go")?.addEventListener("click", () => bulkSave(card));
     const prevSplit = () => {
       const g = (id) => (r.getElementById(id) ? r.getElementById(id).value : "");

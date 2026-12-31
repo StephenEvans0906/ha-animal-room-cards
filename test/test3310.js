@@ -40,7 +40,7 @@ const LISTS = { tanks: BINS.map(([summary, d]) => ({ summary, d })), log: LOG };
   check(/Count Logged/.test(a.toast()) && P(a.lists().tanks.find((x) => x.summary === "Count Spaces")).count === 50, `a changed count is logged: ${a.toast()}`);
   // Quarantine Days without the tick
   await edit("Q None"); a.put("ed_qdays", "30"); const s1 = snap(a); await a.click("#edsave", 300);
-  check(/⚠️ Tick In Quarantine To Use Quarantine Days/.test(a.toast()) && !diff(s1, snap(a)).length, `Quarantine Days without the tick is refused: ${a.toast()}`);
+  check(/⚠️ Check In Quarantine To Use Quarantine Days/.test(a.toast()) && !diff(s1, snap(a)).length, `Quarantine Days without the tick is refused: ${a.toast()}`);
   // a name with no letter is refused
   await edit("Q None"); a.put("ed_name", "🐛"); await a.click("#edsave", 300);
   check(/A Bin Name Needs A Letter/.test(a.toast()) && a.lists().tanks.some((x) => x.summary === "Q None"), `a name with no letter is refused: ${a.toast()}`);

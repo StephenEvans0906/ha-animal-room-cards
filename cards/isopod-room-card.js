@@ -63,6 +63,8 @@ const LINE_KEYS = ["line", "lineFrom", "gen", "selFor"];
 // the generation after this one, for a bin split from it: "F2" → "F3", "Gen 2" → "Gen 3", "2" → "3"; other text stays
 const nextGen = (g) => { const t = String(g == null ? "" : g).trim(), m = /^(f|gen\.?\s*|g)?(\d{1,3})$/i.exec(t); return m ? `${m[1] || ""}${+m[2] + 1}` : t; };
 // a Purchase's What that names no species ("Starter Culture", "Isopods", "Adults"): fine for any bin
+// a purchase's What that names springtails: its new bin is a springtail culture (Duet E9 #1)
+const SPRING_WHAT = /\bspringtails?\b|\bcollembola\b/i;
 const BUY_PLAIN = /^(isopods?|springtails?|starter( culture)?|cultures?|colony|colonies|restock|more|extras?|adults?|juveniles?|juvies|mancae|breeders?|breeding group|group|sub ?adults?|mixed sizes?)$/i;
 // a species name as saved: trimmed, one space between words, each word starting with a capital ("rubber ducky" → "Rubber
 // Ducky"); capitals typed are kept (the Fish card's titleName)
@@ -588,7 +590,7 @@ class IsopodRoomCard extends RoomCardBase {
   }
   _jobFormHtml(b) {
     const CJ = window.CareJobs, s = this._state, cur = s.jobEdit === "new" ? null : CJ.clean(this._jobRaw(b)).find((j) => j.id === s.jobEdit) || null;
-    return `<div class="overlay" id="ov"><div class="modal small" role="dialog" aria-modal="true" aria-labelledby="mtitle"><style>${CJ.CSS}</style><div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1">${cur ? `Edit Job: ${esc(cur.name)}` : "Add A Job"}</div><button class="x" id="close" aria-label="Close">✕</button></div>
+    return `<div class="overlay" id="ov"><div class="modal small" role="dialog" aria-modal="true" aria-labelledby="mtitle"><style>${CJ.CSS}</style><div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1" role="heading" aria-level="2">${cur ? `Edit Job: ${esc(cur.name)}` : "Add A Job"}</div><button class="x" id="close" aria-label="Close">✕</button></div>
       <div class="muted small">${esc(b.summary)}${cur ? "" : " · Jobs of your own, beside misting and feeding: they show on Today and in reminders when due."}</div>
       ${CJ.formHtml(cur, { p: "jb", today: todayStr() })}
       <div class="cj-acts"><button class="primary alt" id="jbcancel">Cancel</button><button class="primary" id="jbsave" ${s.busy ? "disabled" : ""}>${cur ? "Save" : "Add Job"}</button></div>
@@ -659,7 +661,7 @@ class IsopodRoomCard extends RoomCardBase {
   _careEditHtml(b) {
     const c = b._d.care && typeof b._d.care === "object" && !b._d.care.error ? b._d.care : {};
     const f = [["name", "Species (Scientific + Hobby Name)", 1], ["looks", "Looks", 1], ["difficulty", "Difficulty", 1], ...CARE.map(([k, , t]) => [k, t, 2])];
-    return `<div class="overlay" id="ov"><div class="modal small" role="dialog" aria-modal="true" aria-labelledby="mtitle"><div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1">Care Card: ${esc(b.summary)}</div><button class="x" id="close" aria-label="Close">✕</button></div>
+    return `<div class="overlay" id="ov"><div class="modal small" role="dialog" aria-modal="true" aria-labelledby="mtitle"><div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1" role="heading" aria-level="2">Care Card: ${esc(b.summary)}</div><button class="x" id="close" aria-label="Close">✕</button></div>
       ${f.map(([k, t, rows]) => `<label>${esc(t)}<textarea id="ce_${k}" rows="${rows}">${esc(c[k] ?? "")}</textarea></label>`).join("")}
       <div class="row2" style="margin-top:12px"><button class="primary alt" id="cecancel">Cancel</button><button class="primary" id="cesave">Save</button></div></div></div>`;
   }
@@ -1102,6 +1104,8 @@ class IsopodRoomCard extends RoomCardBase {
     const label = `${d.event || "Entry"} ${prettyIn(careIso(d.date)) || ""}`.trim();
     return pk ? html.replace('<span class="lbtns">', `<span class="lbtns">${this._phThumb(pk, "", label)}${this._phBtn(pk, label)}`) : html;
   }
+  // a sale's or trade's amount is money in (green), as Siphon's type "sale"; isopod entries say so with their event (Duet E8 #7)
+  _moneyDir(d) { return d && (d.event === "Sold" || d.event === "Traded") && d.price != null && d.price !== "" && +d.price > 0 ? "pos" : super._moneyDir(d); }
   _logList(eid, logs, opts) { return logs.length ? super._logList(eid, logs, opts) : `<div class="muted">Nothing Logged Yet</div>`; }
   // a quick log disables the popup's buttons in place (no whole redraw before the save)
   _busyMark() {
@@ -1414,6 +1418,15 @@ class IsopodRoomCard extends RoomCardBase {
     try {
       const res = await this._script("isopod_add", { species });
       if (!res.ok) { this._toast(`⚠️ Not Added: ${res.error}`); return false; }
+      // a purchase of springtails ("Silver Springtails") starts a springtail culture, as Add A Colony's Kind does: its own
+      // care card, and it never counts toward Free (Duet E9 #1)
+      const spring = SPRING_WHAT.test(species);
+      if (spring) {
+        try {
+          const items = (await this._fresh(I_BINS)) || this._items(I_BINS), it = items.find((x) => x.summary === species);
+          if (it) await this._hass.callService("todo", "update_item", { entity_id: I_BINS, item: it.uid, description: JSON.stringify(this._stamp(I_BINS, { ...parse(it.description), kind: "springtail", care: { ...SPRING_CARE } })) });
+        } catch (e) { /* it stays an isopod bin: Edit Bin can change it */ }
+      }
       const d = { event: "Bought", species, what: species, price, cat: "Isopods" };
       if (qty != null) d.quantity = qty;
       if (note) d.note = note; if (seller) d.seller = seller; if (platform) d.platform = platform;
@@ -1426,7 +1439,7 @@ class IsopodRoomCard extends RoomCardBase {
         this._toast(back ? `⚠️ Not Added: The Purchase Didn't Save (${lr.error}). Nothing Changed.` : `⚠️ Added ${species}, But The Purchase Didn't Save (${lr.error})`);
         return false;
       }
-      const rs = this._config && this._config.research === false ? "" : " Care Research Is Running.";
+      const rs = spring || (this._config && this._config.research === false) ? "" : " Care Research Is Running.";
       this._toastUndo((order ? `✅ Added ${species} From The Purchase (${fmtMoney(price)}) · 📦 On Order: The Count Waits Until It Arrives.${rs}` : `✅ Added ${species} With ${qty ? `${fmtCount(qty)} ` : ""}From The Purchase (${fmtMoney(price)}).${rs}`), I_LOG, lr.id, async () => ((await this._undoAdd(species, true)) ? ` · ${species} Removed` : ` · ${species} Kept (It Has Entries Now: Archive It Instead)`));
       return true;
     } finally { s.busy = null; this._render(); }
@@ -1596,7 +1609,7 @@ class IsopodRoomCard extends RoomCardBase {
 
   _editBinHtml(b) {
     const d = b._d;
-    return `<div class="overlay" id="ov"><div class="modal small" role="dialog" aria-modal="true" aria-labelledby="mtitle"><div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1">Edit ${esc(b.summary)}</div><button class="x" id="close" aria-label="Close">✕</button></div>
+    return `<div class="overlay" id="ov"><div class="modal small" role="dialog" aria-modal="true" aria-labelledby="mtitle"><div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1" role="heading" aria-level="2">Edit ${esc(b.summary)}</div><button class="x" id="close" aria-label="Close">✕</button></div>
       <label>Name<input id="ed_name" maxlength="200" value="${esc(b.summary)}"></label>
       <label>Count<input id="ed_count" value="${esc(countBox(d))}" placeholder="40, 20-30 Or 1.5k"></label>
       <label>Added<input id="ed_added" value="${esc(d.added ?? "")}" placeholder="YYYY-MM-DD"></label>
@@ -1604,7 +1617,7 @@ class IsopodRoomCard extends RoomCardBase {
       <div class="row2"><label>Starter Size<input id="ed_starterSize" inputmode="numeric" value="${esc(d.starterSize ?? "")}" placeholder="Optional"></label><label>What I Paid $<input id="ed_starterPrice" inputmode="decimal" value="${esc(d.starterPrice ?? "")}" placeholder="Optional"></label></div>
       <label>Notes<textarea id="ed_notes" rows="4">${esc(d.notes ?? "")}</textarea></label>
       ${isMixed(d) ? "" : `<label class="chk" style="min-height:48px"><input type="checkbox" id="ed_salestock" ${d.saleStock === true ? "checked" : ""}>Sale Stock (Keep No Breeding Group)</label><div class="muted small">Every animal in this bin is for sale: the Available List keeps none of them back. The line's other bins keep its breeding group.</div>`}
-      <div class="row2"><label class="chk"><input type="checkbox" id="ed_q" ${quarOf(d) ? "checked" : ""}>In Quarantine</label><label>Quarantine Days<input id="ed_qdays" inputmode="numeric" value="${esc(d.quarantine && d.quarantine.days ? d.quarantine.days : "")}" placeholder="28"></label></div>${quarBad(d) ? `<div class="muted small">Quarantine was saved since ${esc(quarBad(d).slice(0, 24))}, which isn't a real date, so it is off. Tick In Quarantine to start it today.</div>` : ""}
+      <div class="row2"><label class="chk"><input type="checkbox" id="ed_q" ${quarOf(d) ? "checked" : ""}>In Quarantine</label><label>Quarantine Days<input id="ed_qdays" inputmode="numeric" value="${esc(d.quarantine && d.quarantine.days ? d.quarantine.days : "")}" placeholder="28"></label></div>${quarBad(d) ? `<div class="muted small">Quarantine was saved since ${esc(quarBad(d).slice(0, 24))}, which isn't a real date, so it is off. Check In Quarantine to start it today.</div>` : ""}
       <label class="chk" style="min-height:48px"><input type="checkbox" id="ed_mixed" ${(this._state.edMixed != null ? this._state.edMixed : isMixed(d)) ? "checked" : ""}>Mixed Bin (Cleanup Crew)</label><div class="muted small">${esc(MIXED_HINT)}</div>
       ${(this._state.edMixed != null ? this._state.edMixed : isMixed(d)) ? "" : `<details class="lineedit" ${LINE_KEYS.some((k) => d[k] != null && String(d[k]).trim() !== "") || d.parent ? "open" : ""} style="margin:10px 0 4px"><summary style="min-height:48px;display:flex;align-items:center;cursor:pointer;font-weight:600">🧬 Line (Optional) · One Line Per Bin</summary>
       <div class="row2"><label>Line<input id="ed_line" maxlength="40" value="${esc(d.line ?? "")}" placeholder="${esc(nameLine(b.summary) || "Line B")}"></label><label>Generation<input id="ed_gen" maxlength="12" value="${esc(d.gen ?? "")}" placeholder="F1"></label></div>
@@ -1650,7 +1663,7 @@ class IsopodRoomCard extends RoomCardBase {
     // (one reader, quarOf: a since of "Dec 20" is on; Quarantine Days typed with the box unticked is refused, never dropped)
     const qWasDays = String((base.quarantine && typeof base.quarantine === "object" && base.quarantine.days) || "");
     const qEl = r.getElementById("ed_q"), qWas = !!quarOf(base), qOn = !!(qEl && qEl.checked), qDaysT = box("ed_qdays", qWasDays);
-    if (qEl && !qOn && !qWas && qDaysT !== "" && qDaysT !== qWasDays) { this._refuse("Tick In Quarantine To Use Quarantine Days"); return; }
+    if (qEl && !qOn && !qWas && qDaysT !== "" && qDaysT !== qWasDays) { this._refuse("Check In Quarantine To Use Quarantine Days"); return; }
     let qCh = false, qNext = cur.quarantine;
     if (qEl && (qOn !== qWas || (qOn && qDaysT !== qWasDays))) {
       if (qOn) {
@@ -1858,7 +1871,7 @@ class IsopodRoomCard extends RoomCardBase {
   _exportHtml() {
     const m = this._model(), n = { bins: m.bins.length, log: m.parsed.filter((p) => p.kind !== "week").length, money: m.money.sales.length + m.money.spends.length + m.money.unpriced.length };
     const row = (k, t) => `<div class="kv exrow"><span>${esc(t)}</span><span><button class="link small" data-exdl="${k}" aria-label="Download ${esc(t)}">⬇️ Download</button> <button class="link small" data-excopy="${k}" aria-label="Copy ${esc(t)}">📋 Copy</button></span></div>`;
-    return `<div class="overlay" id="ov"><div class="modal small" role="dialog" aria-modal="true" aria-labelledby="mtitle"><div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1">⬇️ Export</div><button class="x" id="close" aria-label="Close">✕</button></div>
+    return `<div class="overlay" id="ov"><div class="modal small" role="dialog" aria-modal="true" aria-labelledby="mtitle"><div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1" role="heading" aria-level="2">⬇️ Export</div><button class="x" id="close" aria-label="Close">✕</button></div>
       ${row("bins", `Bins (${n.bins}) · CSV`)}${row("log", `Log (${n.log}) · CSV`)}${row("money", `Money (${n.money}) · CSV`)}${row("backup", "Full Backup · JSON")}
       <div class="muted small">The backup holds every isopod list and the page settings.</div></div></div>`;
   }
@@ -1925,7 +1938,7 @@ class IsopodRoomCard extends RoomCardBase {
   }
   _supplyModalHtml(x) {
     const d = (x && x._d) || {}, s = this._state;
-    return `<div class="overlay" id="ov"><div class="modal small" role="dialog" aria-modal="true" aria-labelledby="mtitle"><div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1">${x ? `Edit ${esc(x.summary)}` : "Add A Supply"}</div><button class="x" id="close" aria-label="Close">✕</button></div>
+    return `<div class="overlay" id="ov"><div class="modal small" role="dialog" aria-modal="true" aria-labelledby="mtitle"><div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1" role="heading" aria-level="2">${x ? `Edit ${esc(x.summary)}` : "Add A Supply"}</div><button class="x" id="close" aria-label="Close">✕</button></div>
       <label>Name<input id="su_name" value="${esc(x ? x.summary : "")}" placeholder="Leaf Litter"></label>
       <div class="row2"><label>On Hand<input id="su_qty" inputmode="decimal" value="${esc(d.qty ?? "")}" placeholder="2"></label><label>Unit<input id="su_unit" value="${esc(d.unit ?? "")}" placeholder="Bags"></label></div>
       <div class="row2"><label>Low At<input id="su_low" inputmode="decimal" value="${esc(d.low ?? "")}" placeholder="1"></label><label>Expires${d.expires && !realDate(d.expires) ? `<input id="su_exp" value="${esc(d.expires)}" placeholder="YYYY-MM-DD">` : `<input id="su_exp" type="date" value="${esc(d.expires ?? "")}">`}</label></div>
@@ -2086,7 +2099,7 @@ class IsopodRoomCard extends RoomCardBase {
         + (logs.length ? `${this._sect(`Log (${logs.length})`)}${this._logList(I_LOG, logs)}` : "")
         + (!bins.length && !logs.length ? `<div class="muted">Nothing Found For “${esc(q)}”</div>` : "");
     }
-    return `<div class="overlay" id="ov"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="mtitle"><div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1">🔍 Search</div><button class="x" id="close" aria-label="Close">✕</button></div>
+    return `<div class="overlay" id="ov"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="mtitle"><div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1" role="heading" aria-level="2">🔍 Search</div><button class="x" id="close" aria-label="Close">✕</button></div>
       <input id="sq" type="search" placeholder="Search" aria-label="Search" value="${esc(s.sq || "")}" autocomplete="off">${body}</div></div>`;
   }
   // a counted bin whose last Count Update (or its Added day) is over 90 days ago
@@ -2186,7 +2199,7 @@ class IsopodRoomCard extends RoomCardBase {
       const lr = await this._script("isopod_log", { species, event: "Bought", what: "Starter Culture", price: pr.v, cat: "Isopods", no_count: true, ...(sz.v ? { quantity: sz.v } : {}) });
       buyNote = lr.ok ? ` · ${fmtMoney(pr.v)} Counted As Spent` : ` · ⚠️ What I Paid Isn't In Money: ${lr.error}`;
     }
-    if (res.ok) this._toastAct(`✅ ${res.summary}${buyNote}${data.guide ? ` Care card and targets from the guide (${(this._ig() && this._ig().byId(data.guide) || {}).n || "linked"}).` : ""}`, () => this._undoAdd(species)); else this._toast(`⚠️ Not Added: ${res.error}`);
+    if (res.ok) this._toastAct(`✅ ${String(res.summary || "").replace(/\.\s*$/, "")}${buyNote}${data.guide ? ` · Care And Targets From The Guide (${(this._ig() && this._ig().byId(data.guide) || {}).n || "Linked"})` : ""}`, () => this._undoAdd(species)); else this._toast(`⚠️ Not Added: ${res.error}`);
     this._render();
     return res.ok;
   }
@@ -2350,7 +2363,7 @@ class IsopodRoomCard extends RoomCardBase {
     const b = s.open && bins.find((x) => x.summary === s.open);
     if (s.modal === "add") {
       modal = `<div class="overlay" id="ov"><div class="modal small" role="dialog" aria-modal="true" aria-labelledby="mtitle">
-        <div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1">Add A Colony</div><button class="x" id="close" aria-label="Close">✕</button></div>
+        <div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1" role="heading" aria-level="2">Add A Colony</div><button class="x" id="close" aria-label="Close">✕</button></div>
         <label>Kind<select id="newkind"><option value="">Isopods</option><option value="springtail">Springtails (Culture)</option></select></label>
         <label>Species (As On The Bin)<input id="newname" maxlength="80" placeholder="Rubber Ducky"></label>
         <label>Rough Count (Optional)<input id="newcount" placeholder="20, 20-30 Or 1.5k"></label>
@@ -2472,7 +2485,7 @@ class IsopodRoomCard extends RoomCardBase {
       });
     } catch (e) {
       // one odd bin record can't take the page down: its popup says so and can still be closed
-      modal = `<div class="overlay" id="ov"><div class="modal small" role="dialog" aria-modal="true" aria-labelledby="mtitle"><div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1">${esc(b.summary)}</div><button class="x" id="close" aria-label="Close">✕</button></div><div class="note">⚠️ Can't Show This Bin</div></div></div>`;
+      modal = `<div class="overlay" id="ov"><div class="modal small" role="dialog" aria-modal="true" aria-labelledby="mtitle"><div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1" role="heading" aria-level="2">${esc(b.summary)}</div><button class="x" id="close" aria-label="Close">✕</button></div><div class="note">⚠️ Can't Show This Bin</div></div></div>`;
     } }
 
     // the Isopod phone app (apps/isopod) passes layout: "app" and loads its own screens (ARC.ISOAPP); the dashboard never does

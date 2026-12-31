@@ -435,7 +435,7 @@
   }
 
   // ---------- sheets and wiring (isolayout.js draws sheetHtml and calls bind / close) ----------
-  const sheet = (title, body, id = "isoch") => `<div class="overlay iso-sheet" id="isochov"><div class="modal small" role="dialog" aria-modal="true" aria-labelledby="${id}t"><div class="mhead"><div class="mtitle" id="${id}t" tabindex="-1">${esc(title)}</div><button class="x" id="isochx" aria-label="Close">✕</button></div>${body}</div></div>`;
+  const sheet = (title, body, id = "isoch") => `<div class="overlay iso-sheet" id="isochov"><div class="modal small" role="dialog" aria-modal="true" aria-labelledby="${id}t"><div class="mhead"><div class="mtitle" id="${id}t" tabindex="-1" role="heading" aria-level="2">${esc(title)}</div><button class="x" id="isochx" aria-label="Close">✕</button></div>${body}</div></div>`;
   const css = `
 .isoch { margin: 4px 0 6px; }
 .isoch-svg { display: block; width: 100%; height: auto; max-height: 220px; }

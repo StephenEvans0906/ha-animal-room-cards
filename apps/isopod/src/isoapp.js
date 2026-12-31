@@ -39,6 +39,26 @@
     t.classList.remove("hidden");
     clearTimeout(toastTimer); toastTimer = setTimeout(hideToast, m.exact ? +m.duration : Math.max(3000, +m.duration || 4500));
     fitToast();
+    sayInDialog(String(m.message || ""));
+  }
+  // (Duet E8 #1) VoiceOver hears nothing outside an open aria-modal popup, so while one is open the toast's words are also
+  // said from a hidden status line inside it (Corkbark's sheets do the same with #sherr). If the popup closes before the
+  // line speaks, the app's own toast says it again once the popup is gone.
+  let dlgTimer = null;
+  function sayInDialog(msg) {
+    clearTimeout(dlgTimer);
+    const open = (r) => (r ? [...r.querySelectorAll('[role="dialog"][aria-modal="true"]')].filter((x) => !x.closest(".hidden, [hidden], [inert]")) : []);
+    const top = () => (window.APPKIT && APPKIT.topModal && APPKIT.topModal()) || open(document)[0] || open(card && card.shadowRoot).pop() || null;
+    const d = msg && top(); if (!d) return;
+    let live = d.querySelector(":scope > .iso-dlglive");
+    if (!live) { live = document.createElement("div"); live.className = "iso-dlglive"; live.setAttribute("role", "status"); live.setAttribute("aria-live", "polite"); live.style.cssText = "position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;"; d.appendChild(live); }
+    live.textContent = "";
+    dlgTimer = setTimeout(() => {
+      if (live.isConnected) { live.textContent = msg; return; }
+      const d2 = top(); // (the popup was drawn again or closed)
+      if (d2) { const again = d2.querySelector(":scope > .iso-dlglive"); if (again) { again.textContent = msg; return; } return sayInDialog(msg); }
+      const tm = $("toastmsg"); if (tm && !$("toast").classList.contains("hidden") && tm.textContent === msg) { tm.textContent = ""; setTimeout(() => { tm.textContent = msg; }, 30); }
+    }, 60);
   }
   function hideToast() { clearTimeout(toastTimer); $("toast").classList.add("hidden"); fitToast(); }
   // (as Siphon: popups and sheets end above the toast, however tall it is, and the Log button rises over it)
@@ -91,7 +111,7 @@
     const wrap = (name, test) => { const orig = c[name]; if (typeof orig !== "function") return; c[name] = function (...a) { if (!test.apply(this, a)) { PRO.refuse(); return Promise.resolve(false); } return orig.apply(this, a); }; };
     // (a springtail culture never counts, so adding one is never refused)
     wrap("_add", function () { return ((this.shadowRoot && this.shadowRoot.getElementById("newkind")) || {}).value === "springtail" || PRO.canAdd(); });
-    wrap("_buyNewBin", () => PRO.canAdd());
+    wrap("_buyNewBin", (o) => /\bspringtails?\b|\bcollembola\b/i.test(String((o && o.what) || "")) || PRO.canAdd()); // (a springtail purchase starts a culture: Duet E9 #1)
     // a split into a new bin makes one more colony
     // (only when Into is the new bin: a name left in the new bin's box after picking an existing colony isn't used)
     wrap("_split", (b, qty, into) => !(into === "\u0001new" || !into) || !!(b && b._d && b._d.kind === "springtail") || PRO.canAdd());
@@ -620,7 +640,7 @@
     if (skip.length || pl.badMore) lines.push(`<p class="small">⚠️ ${esc(M.plural(skip.length + pl.badMore, "Value"))} Not Used</p>${list(skip, pl.badMore)}`);
     if (cut.length) lines.push(`<p class="small">✂️ ${esc(M.plural(cut.length, "Value"))} Cut To Fit</p>${list(cut, 0)}`);
     // I'm Caught Up: Misted & Fed, Protein, Calcium and Top-Up the file doesn't date start today
-    lines.push(`<label class="chk imcaught"><input type="checkbox" id="imcaught" ${s.caught ? "checked" : ""}>I'm Caught Up: Start Schedules Today</label><p class="muted small">${an.tending ? "Tending the file doesn't date (Misted & Fed, Protein, Calcium, Top-Up) counts as done today, so it isn't overdue. Dates in the file are kept." : "The file has no tending dates, so every colony starts as tended today. Untick to count from when each colony was added."}</p>`);
+    lines.push(`<label class="chk imcaught"><input type="checkbox" id="imcaught" ${s.caught ? "checked" : ""}>I'm Caught Up: Start Schedules Today</label><p class="muted small">${an.tending ? "Tending the file doesn't date (Misted & Fed, Protein, Calcium, Top-Up) counts as done today, so it isn't overdue. Dates in the file are kept." : "The file has no tending dates, so every colony starts as tended today. Uncheck to count from when each colony was added."}</p>`);
     lines.push(`<p class="muted small">Columns Read: ${esc(an.used.join(", "))}</p>`);
     sheet("📥 Import From A Spreadsheet", h + lines.join("") + `<p class="muted small">Adds to what's on this phone; nothing is replaced. Undo Last Import on More › Your Data takes it all back out, until your next import.</p>
       <button class="btn primary" id="imgo" ${n ? "" : "disabled"}>${n ? `📥 Import ${esc(M.plural(n, "Colony", "Colonies"))}` : "Nothing New To Import"}</button>${over ? `<button class="btn" id="impro">⭐ See ${esc(BRAND)} Pro</button>` : ""}${colsHtml(an.cols)}${tpl}`);
@@ -641,7 +661,7 @@
     }; });
     q("[data-impick]").forEach((el) => { el.onchange = () => {
       const keep = new Set(impKeep()), row = +el.dataset.impick;
-      if (el.checked) { if (keep.size >= impRoom()) { el.checked = false; toast(`⚠️ ${PRO.limit} Of ${PRO.limit} Free Picked: Untick One First`); return; } keep.add(row); } else keep.delete(row);
+      if (el.checked) { if (keep.size >= impRoom()) { el.checked = false; toast(`⚠️ ${PRO.limit} Of ${PRO.limit} Free Picked: Uncheck One First`); return; } keep.add(row); } else keep.delete(row);
       impSt.keep = keep; const y = $("sheetbody").scrollTop; importSheet(); $("sheetbody").scrollTop = y;
       toast(`✅ ${keep.size} Of ${impRoom()} Free Picked`);
     }; });
@@ -748,7 +768,7 @@
     if (!live.length) { toast("No Active Colonies To Select"); return; }
     const n = selPick.size, all = n === live.length;
     const rackOf = (it) => String(recOf(it).rack || "").trim();
-    const html = `<p class="muted small">Tick the colonies, then archive them (their history stays, and they come back from Archived) or delete them with everything logged on them.</p>
+    const html = `<p class="muted small">Check the colonies, then archive them (their history stays, and they come back from Archived) or delete them with everything logged on them.</p>
       <button class="btn" id="selall">${all ? "☐ Clear All" : `☑️ Select All ${live.length}`}</button>
       <ul class="imcols selbins">${live.map((it) => `<li><label class="chk"><input type="checkbox" data-selbin="${esc(it.uid)}" ${selPick.has(it.uid) ? "checked" : ""}>${esc(it.summary)}${rackOf(it) ? ` <small>${esc(rackOf(it))}</small>` : ""}</label></li>`).join("")}</ul>
       <button class="btn primary" id="selarch" ${n ? "" : "disabled"}>🗃️ Archive ${esc(plural(n, "Colony", "Colonies"))}</button>

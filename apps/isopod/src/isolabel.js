@@ -176,7 +176,7 @@
   const picked = (card) => { const s = st(card), ids = (s.isoLbl && s.isoLbl.names) || []; return ids.map((n) => card._model().bins.find((b) => b.summary === n)).filter(Boolean); };
   function sheetHtml(card) {
     const s = st(card), L = s.isoLbl || {}, list = picked(card);
-    const head = `<div class="mhead"><div class="mtitle" id="isolblt" tabindex="-1">${list.length === 1 ? "Bin Label" : "Bin Labels"}</div><button class="x" id="isolblx" aria-label="Close">✕</button></div>`;
+    const head = `<div class="mhead"><div class="mtitle" id="isolblt" tabindex="-1" role="heading" aria-level="2">${list.length === 1 ? "Bin Label" : "Bin Labels"}</div><button class="x" id="isolblx" aria-label="Close">✕</button></div>`;
     if (!list.length) return `<div class="overlay iso-sheet" id="isolblov"><div class="modal small" role="dialog" aria-modal="true" aria-labelledby="isolblt">${head}<div class="note">⚠️ Those Bins Aren't Here Any More</div></div></div>`;
     const show = list.slice(0, 4).map((b) => { const F = facts(card, b); return `<div class="isolbl-card">${F.url ? qrSvg(F.url, 96) : ""}<div class="isolbl-txt"><b>${esc(F.name)}</b>${F.species ? `<span>${esc(F.species)}</span>` : ""}${F.added ? `<span>Added ${esc(F.added)}</span>` : ""}${F.url ? `<small>Scan To Open In Leaflitter</small>` : `<small>No QR Code Yet: Edit Bin And Save To Give It One</small>`}</div></div>`; }).join("");
     const more = list.length > 4 ? `<div class="muted small">And ${list.length - 4} More</div>` : "";
