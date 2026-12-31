@@ -352,7 +352,8 @@
   }
   // → {ok, parsed (FishStore.parseBackup's result), counts} or {ok:false, error}
   function readBackup(text, opts = {}) {
-    let doc; try { doc = JSON.parse(String(text || "").replace(/^\uFEFF/, "")); } catch (e) { return { ok: false, error: `That file isn't a ${BRAND} backup (it can't be read).` }; }
+    // (one that starts as a Leaflitter backup but doesn't parse was cut off or damaged, as Siphon and Corkbark say: Duet E10 #12)
+    let doc; try { doc = JSON.parse(String(text || "").replace(/^\uFEFF/, "")); } catch (e) { return /^\uFEFF?\s*\{[\s\S]{0,400}"format"\s*:\s*"isopod-backup"/.test(String(text || "")) ? { ok: false, damaged: true, error: "This Backup Is Damaged Or Cut Off: Export It Again" } : { ok: false, error: `That file isn't a ${BRAND} backup (it can't be read).` }; }
     if (!doc || typeof doc !== "object" || doc.format !== "isopod-backup" || !doc.lists || typeof doc.lists !== "object") return { ok: false, error: `That file isn't a ${BRAND} backup. Use More → Save A Backup File.` };
     if (typeof doc.v === "number" && doc.v > 1) return { ok: false, error: "This backup was made by a newer version. Update the app first." };
     const lists = {};
@@ -581,7 +582,14 @@
   async function importBytes(name, bytes) {
     const X = IMX(), M = IMP();
     if (!X || !M) { toast("⚠️ Import Isn't Available In This Version"); return; }
-    if (bytes[0] !== 0x50 && /^\s*\{/.test(X.decodeText(bytes.slice(0, 64)).replace(/^\uFEFF/, ""))) { toast("That's A Backup File: Use Restore From A Backup"); return; }
+    // a file of JSON: this app's backup goes to Restore; a cut-off one, or another app's, says so (Duet E10 #12)
+    if (bytes[0] !== 0x50 && /^\s*\{/.test(X.decodeText(bytes.slice(0, 64)).replace(/^\uFEFF/, ""))) {
+      const txt = X.decodeText(bytes).replace(/^\uFEFF/, ""), r = readBackup(txt);
+      if (r.ok) toast("That's A Backup File: Use Restore From A Backup");
+      else if (r.damaged) toast(`⚠️ ${r.error}`);
+      else toast(`⚠️ That File Isn't A Spreadsheet Or A ${BRAND} Backup: Export A CSV Or Excel File`);
+      return;
+    }
     const f = await X.readFile({ name, bytes }).catch(() => ({ ok: false, error: "That File Couldn't Be Read" }));
     if (!f.ok) { toast(`⚠️ ${String(f.error).replace(/Siphon/g, BRAND)}`); return; }
     importOpen({ name, sheets: f.sheets, si: Math.max(0, f.sheets.findIndex((s) => M.analyze(s, X).ok)) });
@@ -674,7 +682,7 @@
     const pl = impSt && impSt.pl;
     if (impBusy || !pl || !pl.colonies.length) return;
     impBusy = true; const go = $("imgo"); if (go) go.disabled = true;
-    const was = snap(), G = window.ARC && ARC.ISOGUIDE, room = impRoom(), left = [], ids = [];
+    const was = snap(), G = window.ARC && ARC.ISOGUIDE, room = impRoom(), left = [], ids = [], before = new Set(store.lists.log.map((it) => it.uid));
     const counted = pl.colonies.filter((c) => !c.set.archived && c.data.kind !== "springtail"), keep = impKeep(), pickN = counted.length > room;
     if (G && G.ensure) G.ensure();
     let added = 0, archived = 0, linked = 0, live = 0;
@@ -707,7 +715,10 @@
       closeSheet();
       if (!added) { toast(`⚠️ Nothing Imported: ${left[0] || "No Colonies"}`); return; }
       // Undo Last Import (More › Your Data): these colonies, until the next import
-      pref("lastImport", JSON.stringify({ at: localDay(), n: added, ids }));
+      // (and the log entries already on those names before it, an older deleted colony's sales: Undo leaves them: Duet E10 #1)
+      const impNames = new Set(store.lists.tanks.filter((it) => ids.includes(String(recOf(it).id || ""))).map((it) => String(it.summary).toLowerCase()));
+      const older = store.lists.log.filter((it) => before.has(it.uid) && impNames.has(String(recOf(it).species || "").toLowerCase())).map((it) => it.uid);
+      pref("lastImport", JSON.stringify({ at: localDay(), n: added, ids, older }));
       undoable(`✅ Imported ${added} ${added === 1 ? "Colony" : "Colonies"}${archived ? ` (${archived} In Archived)` : ""}${linked ? ` · ${linked} Linked To The Guide` : ""}${left.length ? ` · Left Out ${left.length === 1 ? left[0] : `${left.length} Rows (${left[0]} …)`}` : ""}`, was, () => pref("lastImport", null));
     } catch (e) { local.notify(); toast(`⚠️ Not Imported: ${(e && e.message) || e}`); if (go) go.disabled = false; } finally { impBusy = false; }
   }
@@ -715,12 +726,14 @@
   const weekStartDay = () => { const t = new Date(); t.setDate(t.getDate() - ((t.getDay() + 6) % 7)); return localDay(t); };
   // ---------- Undo Last Import (More › Your Data): the colonies the last import added, and what was logged on them ----------
   const lastImport = () => { try { const x = JSON.parse(pref("lastImport") || "null"); return x && Array.isArray(x.ids) ? x : null; } catch (e) { return null; } };
+  // the log entries Undo Last Import takes with the colonies: those on their names, less any that were there before the import
+  const importedLog = (bins) => { const x = lastImport() || {}, older = new Set(Array.isArray(x.older) ? x.older : []), names = new Set(bins.map((b) => String(b.summary).toLowerCase())); return store.lists.log.filter((it) => !older.has(it.uid) && names.has(String(recOf(it).species || "").toLowerCase())); };
   const importedBins = () => { const x = lastImport(); if (!x) return []; const ids = new Set(x.ids); return store.lists.tanks.filter((it) => ids.has(String(recOf(it).id || ""))); };
   const shortDay = (d) => { const t = new Date(`${d}T12:00:00`); return isNaN(t) ? d : t.toLocaleDateString("en-US", { month: "short", day: "numeric" }); };
   function undoImportSheet() {
     const x = lastImport(), bins = importedBins();
     if (!x || !bins.length) { pref("lastImport", null); render(); toast("Nothing To Undo: The Imported Colonies Are Gone Already"); return; }
-    const names = new Set(bins.map((b) => String(b.summary).toLowerCase())), on = store.lists.log.filter((it) => names.has(String(recOf(it).species || "").toLowerCase())), ents = on.length;
+    const on = importedLog(bins), ents = on.length;
     // (E5: the sales and purchases logged on them since go too, and Money with them: said plainly, before the tap)
     const LG = window.IsopodLogic || {}, pr = (d) => (LG.priceOf ? LG.priceOf(d.price) : 0) || 0, money = (evs) => { const l = on.map(recOf).filter((d) => d.type === "event" && evs.includes(d.event)); return { n: l.length, sum: Math.round(l.reduce((a, d) => a + pr(d), 0) * 100) / 100 }; };
     const sold = money(["Sold", "Traded"]), bought = money(["Bought"]), cash = (m) => (ARC.fmtMoney ? ARC.fmtMoney(m.sum) : `$${m.sum}`);
@@ -733,12 +746,12 @@
   async function undoImport() {
     const bins = importedBins();
     if (!bins.length) { closeSheet(); pref("lastImport", null); render(); return; }
-    const names = new Set(bins.map((b) => String(b.summary).toLowerCase())), was = snap(), last = pref("lastImport"), t = Date.now();
+    const on = importedLog(bins), was = snap(), last = pref("lastImport"), t = Date.now();
     try {
       await local.run(async () => {
         const ops = [];
         for (const b of bins) ops.push({ op: "remove", list: "tanks", uid: b.uid });
-        for (const it of store.lists.log) if (names.has(String(recOf(it).species || "").toLowerCase())) ops.push({ op: "remove", list: "log", uid: it.uid });
+        for (const it of on) ops.push({ op: "remove", list: "log", uid: it.uid });
         // (a deletion marker for each, as any delete leaves, so a linked copy knows they're gone)
         for (const o of ops) { const it = store.lists[o.list].find((y) => y.uid === o.uid), id = it && recOf(it).id; if (id) ops.push({ op: "add", list: "deleted", summary: String(id), description: JSON.stringify({ id, list: o.list === "tanks" ? "bins" : "log", deleted: t, summary: it.summary, v: 1 }) }); }
         await store.applyOps(ops);
@@ -948,6 +961,9 @@
     if (store && !pricesAsked) { pricesAsked = true; BILL.loadPrices(); }
     const plans = [["yearly", "Yearly", "$19.99 / Year", "7-Day Free Trial"], ["monthly", "Monthly", "$2.99 / Month", ""], ["lifetime", "Lifetime", "$44.99 Once", ""]]
       .map(([k, a, b, c]) => [k, a, store ? (pr[k] ? pr[k].price + (k === "yearly" ? " / Year" : k === "monthly" ? " / Month" : " Once") : "") : b, store ? (pr[k] && pr[k].trial ? "7-Day Free Trial" : "") : c]);
+    // the yearly plan's saving against a year of monthly, as Siphon's and Corkbark's sheets say it (Duet E9 #9)
+    const save = (() => { try { if (store) return BILL.savings ? BILL.savings() : null; const p = Math.round((1 - 19.99 / (2.99 * 12)) * 100); return p >= 1 ? p : null; } catch (e) { return null; } })();
+    if (save) { const y = plans.find((x) => x[0] === "yearly"); if (y && y[2]) y[3] = [y[3], `Save ${save}%`].filter(Boolean).join(" · "); }
     const owned = store && BILL.owned, busy = store && BILL.state.busy;
     // what was bought: the plan, its renewal or end date when the store gives one, and Upgrade To Lifetime for a subscriber
     // (as Siphon's More → Siphon Pro; s-fishroom found only a thank-you line there)
@@ -969,7 +985,7 @@
       ${/*@test*/test ? `<button class="btn" id="pfree">${PRO.active ? "Preview Free Version" : "Show Pro Again"}</button>` : /*@end-test*/""}
       ${store ? `<button class="btn" id="prestore" ${busy ? "disabled" : ""}>Restore Purchase</button>${BILL.sub ? `<button class="btn" id="pmanage">Manage Subscription</button>` : ""}` : ""}
       ${store ? `<p class="muted">Subscriptions renew until cancelled in your ${IOS ? "Apple Account settings" : "Google Play subscriptions"}. Payment is handled by ${IOS ? "Apple" : "Google"}.</p>` : ""}`;
-    if (redraw === true) { if (sheetOpen()) $("sheetbody").innerHTML = html; } else sheet("⭐ Pro", html);
+    if (redraw === true) { if (sheetOpen()) $("sheetbody").innerHTML = html; } else sheet(`⭐ ${BRAND} Pro`, html);
     archPickBind();
     /*@test*/const b = $("pfree"); if (b) b.onclick = () => { pref("previewFree", PRO.active ? "1" : null); closeSheet(); render(); toast(PRO.active ? "⭐ Pro On (Test Build)" : `Free Version: ${PRO.limit} Active Colonies`); };/*@end-test*/
     document.querySelectorAll("#sheetbody [data-buy]").forEach((el) => { el.onclick = () => BILL.buy(el.dataset.buy).then(() => proSheet(true)); });
@@ -1071,7 +1087,7 @@
     const b = CFG.build || {}, c = store.counts();
     return {
       version: `${CFG.appName} · Build ${b.number || "Local"}${b.commit ? ` (${b.commit})` : ""}`,
-      pro: false, proName: PRO.active ? (/*@test*/TEST ? "Pro (Unlocked On This Test Build)" : /*@end-test*/BETA ? "Pro (Unlocked For Testers)" : "Pro (Unlocked)") : "Pro",
+      pro: false, proName: `${BRAND} ` + (PRO.active ? (/*@test*/TEST ? "Pro (Unlocked On This Test Build)" : /*@end-test*/BETA ? "Pro (Unlocked For Testers)" : "Pro (Unlocked)") : "Pro"), // (More › Leaflitter Pro, as App Review is told: Duet E9 #9)
       samples: hasSamples(), realColonies: store.lists.tanks.filter((x) => !isSampleIt(x)).length, hintSeen: pref("hintFirst") === "1",
       limitText: PRO.active ? "Unlimited colonies" : `${PRO.activeCount()} of ${PRO.limit} free colonies used`,
       restoredAt: +pref("restoredAt") || 0,
