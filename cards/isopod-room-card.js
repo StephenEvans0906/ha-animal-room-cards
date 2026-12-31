@@ -1719,6 +1719,9 @@ class IsopodRoomCard extends RoomCardBase {
       const lineMove = !!lnWas && lineKey(lnWas) !== lineKey(lnNow), sp = spWords(b.summary).length && spWords(newName).length ? morphDiff(spWords(b.summary), spWords(newName), guideWords(base)) : [];
       const say = lineMove ? (lnNow ? `This makes ${b.summary} part of ${titleName(lnNow)}: its animals will be sold and split as ${titleName(lnNow)}.` : `This takes ${b.summary} out of ${titleName(lnWas)}: its animals will no longer be sold or split as ${titleName(lnWas)}.`)
         : sp.length ? `This makes ${b.summary} ${speciesPart(newName)}: its animals will be sold and split as ${speciesPart(newName)}.` : "";
+      // one named line into another ("Line C" → "Line A") is refused outright: lines never mix (Stephen, Dec 31 2026); a
+      // name with no line ("Dairy Cow #9") is still said first and done on a second Save
+      if (lineMove && lnNow) { this._refuse(`Lines Never Mix: ${b.summary} Is ${titleName(lnWas)} And Can't Become ${titleName(lnNow)}`); return; }
       const okKey = `${b.uid}\u0001${newName}\u0001${lnNow}`;
       // (asked again after Edit is closed and opened: the second Save is the same edit's)
       if (say && !(this._renameOk && this._renameOk.k === okKey && this._renameOk.ed === s.edBase)) { this._renameOk = { k: okKey, ed: s.edBase }; this._refuse(`Another Line Or Morph? ${say} Tap Save again to rename it.`); return; }
