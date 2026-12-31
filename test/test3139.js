@@ -56,7 +56,7 @@ for (const [f, app] of [["app/www/whatsnew.json", "siphon"], ["apps/reptile/www/
 const SN = JSON.parse(read("app/www/whatsnew.json")).notes, sn = SN.find((e) => e.ios === "1.0.2");
 // (1.0.4 / Play 1.0.11, the newest: the free daily reminder first, and nothing 1.0.2 already said)
 assert.ok(SN[0].ios === "1.0.4" && SN[0].play === "1.0.11" && /daily summary/i.test(SN[0].lines[0]), "Siphon's newest notes: 1.0.4, the free daily reminder first");
-assert.ok(AU.cmp(SN[0].ios, rel.siphon.ios.version) > 0 && AU.cmp(SN[0].play, rel.siphon.play.versionName) > 0, "Siphon's newest notes are for the next store versions");
+assert.ok(AU.cmp(SN[0].ios, rel.siphon.ios.version) >= 0 && AU.cmp(SN[0].play, rel.siphon.play.versionName) > 0, "Siphon's newest notes are for the next (or, once it's out, the live) store versions");
 // (The newest entry may be for a version already live, as 1.0.2 on iPhone is, until the next update adds its own. On Play its
 // label may even trail the live build (1.0.9 vs 1.0.10): appupdate.js shows the newest entry no newer than the running version.)
 assert.ok(sn && AU.cmp(sn.play, "1.0.9") >= 0, "Siphon 1.0.2's notes are still there");

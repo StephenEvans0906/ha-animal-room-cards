@@ -22,22 +22,15 @@
       ]
     },
     "ios": {
-      "version": "1.0.3",
-      "build": 5035,
-      "commit": "10eecbe9",
-      "date": "2026-12-30",
-      "status": "Released on the App Store 2026-12-30 (Ready for Distribution by ~9:56 PM AZ, released automatically after approval)",
+      "version": "1.0.4",
+      "build": 5039,
+      "commit": "0fb5573e",
+      "date": "2026-12-31",
+      "status": "Released on the App Store 2026-12-31 (Ready for Distribution ~8:27 AM AZ, released automatically after approval)",
       "exclude": [
         "app/android/"
       ],
-      "pending": {
-        "version": "1.0.4",
-        "build": 5039,
-        "commit": "0fb5573e",
-        "date": "2026-12-30",
-        "status": "Submitted to App Review 2026-12-30 ~10:00 PM AZ (siphon-ios-submit, after a dry run); releases automatically after approval. Move it up once it's live, and bump site/app-versions.json",
-        "next": "1.0.5: turn on iPad (docs/launch/ipad.md) once 1.0.4 is approved"
-      }
+      "next": "1.0.5: turn on iPad (docs/launch/ipad.md); 1.0.4 is approved"
     }
   },
   "corkbark": {
@@ -70,7 +63,7 @@
         "build": 5036,
         "commit": "ab24e9ea",
         "date": "2026-12-30",
-        "status": "Submitted to App Review 2026-12-30 ~7:25 PM AZ (roomapps-submit, v2 screenshots incl. iPad 13\"); manual release. Move up to the fields above once live, and bump site/app-versions.json"
+        "status": "Submitted to App Review 2026-12-30 ~7:25 PM AZ (roomapps-submit, v2 screenshots incl. iPad 13\"); releases automatically after approval (switched 2026-12-31 by ios-auto-release.js). Move up to the fields above once live, and bump site/app-versions.json"
       }
     }
   },
@@ -91,21 +84,14 @@
       ]
     },
     "ios": {
-      "version": "1.0",
-      "build": 5031,
-      "commit": "e22d587",
-      "date": "2026-12-30",
-      "status": "Released on the App Store 2026-12-30 (approved 3:46 PM AZ, released manually by Stephen); Pro products approved; 174 countries",
+      "version": "1.0.1",
+      "build": 5037,
+      "commit": "ab24e9ea",
+      "date": "2026-12-31",
+      "status": "Released on the App Store 2026-12-31 (approved ~8:21 AM AZ; released by ios-auto-release.js)",
       "exclude": [
         "apps/isopod/android/"
-      ],
-      "pending": {
-        "version": "1.0.1",
-        "build": 5037,
-        "commit": "ab24e9ea",
-        "date": "2026-12-30",
-        "status": "Submitted to App Review 2026-12-30 ~7:25 PM AZ (roomapps-submit, v2 screenshots incl. iPad 13\"); manual release. Move up to the fields above once live, and bump site/app-versions.json"
-      }
+      ]
     }
   }
 }

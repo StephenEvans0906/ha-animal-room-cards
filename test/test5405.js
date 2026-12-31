@@ -97,7 +97,7 @@ function fake() {
   for (const [f, app, store, since] of [["corkbark-play-next.json", "corkbark", "play", rel.corkbark.play.commit], ["leaflitter-play-next.json", "leaflitter", "play", rel.leaflitter.play.commit],
     ["corkbark-ios-1.0.1.json", "corkbark", "ios", rel.corkbark.ios.commit], ["leaflitter-ios-1.0.1.json", "leaflitter", "ios", rel.leaflitter.ios.commit]]) {
     const c = files[f];
-    assert.ok(c && c.app === app && c.store === store && c.since === since && Object.keys(c.commits).length > 0, f + " started from the 1.0 build");
+    assert.ok(c && c.app === app && c.store === store && (c.since === since || (rel[app][store].version === "1.0.1" && /^[0-9a-f]{7,8}$/.test(c.since))) && Object.keys(c.commits).length > 0, f + " started from the 1.0 build (or, once 1.0.1 is out, still names where it started)");
   }
 
   // the room apps' notes: under each store's limit, plain words, nothing banned

@@ -126,6 +126,8 @@ The log fell 5 days behind once (Dec 24-29). From now on step 10 happens in the 
 | 2026-12-30 | Corkbark, Leaflitter | Google Play | closed test | - | Testers Community Starter plan bought for each ($30 total) and submitted; new feature graphics and tester changes in Google review. Siphon's new screenshots, feature graphic and description published |
 | 2026-12-30 | All 3 | Google Play | listing | - | Promo videos on YouTube (Unlisted) and linked in each Play listing, sent for review: Siphon https://www.youtube.com/watch?v=khixb_noZkQ, Corkbark https://www.youtube.com/watch?v=1pnOAKFzufU, Leaflitter https://www.youtube.com/watch?v=rEh05oxkXyc. Not declared AI. Corkbark and Leaflitter feature graphics and closed-test changes (all countries, Testers Community group) approved and published |
 | 2026-12-30 | Siphon | Apple Ads | keywords | - | Exact group: "aquarium app" $1.00 to $0.25; aquarium tracker, fish tank tracker, aquarium log $0.75; added water change reminder and fish compatibility at $0.75. Budget $4.50/day, Discovery $0.50 unchanged. Check in a few days: tracker may show less; the two new ones (popularity 1/5) are not negatives in Discovery |
+| 2026-12-31 | Siphon | App Store | 1.0.4 / 5039 | 0fb5573e | Released (approved ~8:27 AM AZ, automatic release) |
+| 2026-12-31 | Leaflitter | App Store | 1.0.1 / 5037 | ab24e9ea | Released (approved ~8:21 AM AZ; released by ios-auto-release.js). From now on every app releases automatically after approval |
 
 ## After Duet R11 (Stephen, Dec 27 2026)
 - Split the GitHub test run across 3 machines (a matrix in .github/workflows/test.yml, each running a third of test/run.js),
