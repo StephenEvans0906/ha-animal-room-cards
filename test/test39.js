@@ -72,7 +72,10 @@ const tick = (ms = 40) => new Promise((r) => setTimeout(r, ms));
   assert.ok(shown("dataview"));
   await back();
   assert.ok(shown("cardview") && !shown("dataview"), "back from Phone Data goes to the card");
-  // nothing open: back leaves the app
+  // nothing open: back asks first ("Press Back Again To Leave", test6151), the second back leaves the app
+  await back();
+  assert.strictEqual(left, 0, "first back on the main screen asks");
+  assert.ok(/Press Back Again To Leave/.test($("toasttext").textContent));
   await back();
   assert.strictEqual(left, 1, "back on the main screen leaves the app");
   console.log("test39 ok");

@@ -25,6 +25,7 @@ const { boot, seed } = require("./app-boot.js");
   assert.ok(await h.back()); assert.strictEqual(st().ttab, "overview", "→ Overview");
   assert.ok(await h.back()); assert.ok(!st().open && !R("#ov") && tab() === "tanks", "→ the Tanks list");
   assert.strictEqual(h.left.n, 0);
+  assert.strictEqual(await h.back(), true, "Back on Tanks asks first (test6151)"); assert.ok(/Press Back Again To Leave/.test(h.toast()));
   assert.strictEqual(await h.back(), false, "Back on Tanks leaves"); assert.strictEqual(h.left.n, 1);
   // Money → Tanks
   await h.tap($("nav_money")); assert.ok(R("#ov.apptab"));
