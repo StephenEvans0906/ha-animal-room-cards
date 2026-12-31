@@ -88,6 +88,9 @@ const OTHER = { device: { deviceId: "11:22:33:44:55:66", name: "Pixel Buds" }, l
   // 11 minutes without a word: the last value, and why it may be old
   setNow(NOW + 90000 + 11 * 60000); await page();
   assert.ok(/77\.0°F/.test(row()) && /Sensor Not Heard Lately: Is The Phone Near It\?/.test(row()) && $(".gvrow").classList.contains("s-soon"), row());
+  // an old reading has no 📥 Log It (it would be saved as a reading taken now: Duet E6 #3, test6501)
+  assert.ok(!$('.gvrow [data-act="gvlog"]'), "no Log It on a reading 11 minutes old");
+  setNow(NOW + 90000 + 5 * 60000); await page();
   // 📥 Log It: an ordinary Temp / RH entry (day: noon is inside 7-19)
   await click('.gvrow [data-act="gvlog"]');
   assert.strictEqual(toast(), "✅ Logged: Verde 77.0°F · 50%");

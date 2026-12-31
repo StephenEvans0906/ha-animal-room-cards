@@ -43,7 +43,10 @@ assert.strictEqual(L.targetsFor({ id: "x1", sensorId: "rough_green_snake" }, hab
 const own = L.targetsFor({ id: "nobody", tgt: { dayStart: 9, dayEnd: 21, tDay: [80, 85], tNight: ["70°F", "74"], rhDay: [40, 60] } }, habitat);
 assert.deepStrictEqual(P(own), { dayStart: 9, dayEnd: 21, tDay: [80, 85], tNight: [70, 74], rhDay: [40, 60], rhNight: null, src: "record" }, "the record's targets, text read as numbers");
 assert.strictEqual(L.targetsFor({ id: "nobody", tgt: {} }, null), null, "no targets at all");
-assert.deepStrictEqual(P(L.rangesAt({ tDay: [80, 85] }, 3)), { phase: "day", t: [80, 85], rh: null }, "no light hours: the day range, as the dashboard");
+// (no light hours: 7 am to 7 pm, as Corkbark's Govee row and Log It (Duet E6 #1, test6500); a record with only a day
+// range uses it at night too)
+assert.deepStrictEqual(P(L.rangesAt({ tDay: [80, 85] }, 3)), { phase: "night", t: [80, 85], rh: null }, "no light hours: 3 am is night, the only range");
+assert.deepStrictEqual(P(L.rangesAt({ tDay: [80, 85], tNight: [70, 75] }, 3)), { phase: "night", t: [70, 75], rh: null }, "no light hours: the night range at 3 am");
 
 // ---- the words ----
 const w = (tf, rh, hr = 12) => { const s = L.status({ tf, rh, tg, hr }); return [s.k, s.word]; };

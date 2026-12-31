@@ -6,9 +6,9 @@
 //     formats are ported from Home Assistant's govee-ble library (github.com/Bluetooth-Devices/govee-ble, parser.py, MIT),
 //     checked against its own test advertisements (test/fixtures/govee-ble-adverts.json, test6110).
 //   - Govee Cloud (optional, needs a Govee Wi-Fi hub or gateway): the keeper's own Govee API key (from the Govee Home app)
-//     lists their sensors and reads them (Govee OpenAPI, header Govee-API-Key), every 5 minutes while the page is open.
-//     The key stays on this phone only: the phone's encrypted store (SecureStoragePlugin) where it has one, never in the
-//     app's data, a backup, a sync or a log line.
+//     lists their sensors and reads them (Govee OpenAPI, header Govee-API-Key), every 5 minutes while the app is open.
+//     The key stays on this phone only: the phone's encrypted store (SecureStoragePlugin), never the page's plain storage
+//     (if the encrypted store fails, the key isn't kept), the app's data, a backup, a sync or a log line.
 // The sensor picked is saved on the animal's record as `govee`: { src: "ble", addr, ch?, model, name } or
 // { src: "cloud", sku, device, model, name } (synced and backed up like any field: an address, no secret). The reading
 // now is kept in memory; "📥 Log It" makes an ordinary Temp / RH entry from the reading shown (the same reading again
@@ -27,7 +27,7 @@
   "use strict";
 
   // ================= decoding (pure) =================
-  const MIN_TEMP = -40, MAX_TEMP = 100, NOT_GOVEE = 76; // (76: Apple's iBeacon part, which some models add)
+  const MIN_TEMP = -40, MAX_TEMP = 100, MAX_F = 150, NOT_GOVEE = 76; // (76: Apple's iBeacon part, which some models add)
   const ROCKS = [73, 78, 84, 69, 76, 76, 73, 95, 82, 79, 67, 75, 83]; // "INTELLI_ROCKS", glued onto some packets
   const MODELS = ["H5051", "H5052", "H5071", "H5072", "H5074", "H5075", "H5100", "H5101", "H5102", "H5103", "H5104", "H5105", "H5106", "H5108", "H5110", "H5129", "H5140", "H5174", "H5177", "H5178", "H5179", "GV5179"];
   // bytes from what the plugin hands over: a hex string (the raw plugin, with or without spaces), a DataView, an
@@ -55,7 +55,7 @@
   const le16 = (b, i) => b[i] | (b[i + 1] << 8);
   // <hHB: temp / 100, humidity / 100, battery
   const hHB = (b, i) => ({ t: le16s(b, i) / 100, h: le16(b, i + 2) / 100, batt: b[i + 4], err: false });
-  const valid = (r) => (r.err || r.t < MIN_TEMP || r.t > MAX_TEMP ? { ...r, t: null, h: null, err: true } : r);
+  const valid = (r) => (r.err || r.t < MIN_TEMP || r.t > MAX_TEMP || r.h < 0 || r.h > 100 ? { ...r, t: null, h: null, err: true } : r);
   // govee-ble decode_temps_from_4_bytes / decode_humi_from_4_bytes (H5106)
   function fourBytes(b) {
     let v = ((b[0] << 24) >>> 0) + (b[1] << 16) + (b[2] << 8) + b[3];
@@ -86,10 +86,10 @@
         return { model, ...valid(thbe(d.subarray(2, 6))) };
       }
     }
-    if (n === 7 && (has("H5074") || id === 0xec88)) return { model: "H5074", ...hHB(d, 1) };
-    if (n === 9 && (id === 0xec88 || has("H5051") || has("H5052") || has("H5071"))) return { model: has("H5071") ? "H5071" : has("H5052") ? "H5052" : "H5051", ...hHB(d, 1) };
+    if (n === 7 && (has("H5074") || id === 0xec88)) return { model: "H5074", ...valid(hHB(d, 1)) };
+    if (n === 9 && (id === 0xec88 || has("H5051") || has("H5052") || has("H5071"))) return { model: has("H5071") ? "H5071" : has("H5052") ? "H5052" : "H5051", ...valid(hHB(d, 1)) };
     if (n === 9 && (has("H5178") || has("B5178") || id === 1)) return { model: "H5178", ch: d[2] === 1 ? "remote" : "", ...valid(thbe(d.subarray(3, 7))) };
-    if (n === 9 && (has("H5179") || id === 0x8801)) return { model: "H5179", ...hHB(d, 4) };
+    if (n === 9 && (has("H5179") || id === 0x8801)) return { model: "H5179", ...valid(hHB(d, 4)) };
     if (n === 6 && has("H5106")) return { model: "H5106", batt: null, err: false, ...fourBytes(d.subarray(2, 6)) };
     return null;
   }
@@ -132,9 +132,12 @@
     const g = { dayStart: num(t.dayStart), dayEnd: num(t.dayEnd), tDay: pair(t.tDay), tNight: pair(t.tNight), rhDay: pair(t.rhDay), rhNight: pair(t.rhNight), src: "record" };
     return g.tDay || g.tNight || g.rhDay || g.rhNight ? g : null;
   }
+  const DAY_ON = 7, DAY_OFF = 19;
   function rangesAt(tg, hr) {
     if (!tg) return { phase: "day", t: null, rh: null };
-    if (!isNum(tg.dayStart) || !isNum(tg.dayEnd)) return { phase: "day", t: tg.tDay || tg.tNight || null, rh: tg.rhDay || tg.rhNight || null };
+    // no Lights On / Off on the record (the app's own form has none): 7 am to 7 pm, as Log It, the reading form and the
+    // charts; a side with no range of its own uses the other's (Duet E6 #1, Dec 31 2026)
+    if (!isNum(tg.dayStart) || !isNum(tg.dayEnd)) tg = { ...tg, dayStart: DAY_ON, dayEnd: DAY_OFF, tDay: tg.tDay || tg.tNight, tNight: tg.tNight || tg.tDay, rhDay: tg.rhDay || tg.rhNight, rhNight: tg.rhNight || tg.rhDay };
     const day = hr >= tg.dayStart && hr < tg.dayEnd;
     const ramp = (hr >= tg.dayStart && hr < tg.dayStart + 2) || (hr >= tg.dayEnd && hr < tg.dayEnd + 2);
     if (ramp) return { phase: "ramp", t: span(tg.tDay, tg.tNight), rh: span(tg.rhDay, tg.rhNight) };
@@ -184,7 +187,7 @@
     const list = Array.isArray(d.data) ? d.data : Array.isArray(d.payload) ? d.payload : [];
     return list.filter((x) => x && x.sku && x.device && isSensor(x)).map((x) => {
       const tc = capsOf(x).find((c) => c && c.instance === "sensorTemperature"), unit = JSON.stringify((tc && tc.parameters) || {});
-      return { sku: String(x.sku), device: String(x.device), name: String(x.deviceName || x.sku), celsius: /celsius/i.test(unit) };
+      return { sku: String(x.sku), device: String(x.device), name: String(x.deviceName || x.sku), celsius: /celsius/i.test(unit), ...(/fahrenheit/i.test(unit) ? { fahrenheit: true } : {}) };
     });
   }
   // a value Govee sends as a number or as { currentHumidity } / { currentTemperature } / { value }
@@ -195,8 +198,9 @@
     const d = await cloudCall(http, key, "/device/state", { requestId: `corkbark-${Date.now()}-${++reqN}`, payload: { sku: dev.sku, device: dev.device } });
     const caps = capsOf(d.payload || d.data || {}), get = (i) => { const c = caps.find((x) => x && x.instance === i); return c && c.state ? c.state.value : undefined; };
     let t = valOf(get("sensorTemperature")); const h = valOf(get("sensorHumidity")), on = get("online");
-    if (t != null && dev.celsius) t = cToF(t);
-    if (t != null && (t < -40 || t > 212)) t = null;
+    // (a sensor whose unit Govee doesn't name, reading under 50: °C, as the sensor-file import guesses: Duet E6 #10)
+    if (t != null && (dev.celsius || (!dev.fahrenheit && t < 50))) t = cToF(t);
+    if (t != null && (t < -40 || t > MAX_F)) t = null;
     return { t, h: h != null && h >= 0 && h <= 100 ? h : null, online: on !== false };
   }
 
@@ -222,7 +226,9 @@
   // a reading at ms → the history with it added (one point per 30 minutes: the first one in a half hour stays), or null
   // when it adds nothing
   function addHist(h, ms, tf, rh) {
-    const min = Math.floor(ms / 60000), list = histOf(h), last = list[list.length - 1];
+    // (points more than an hour ahead of this reading go first: a phone clock set wrong once must not stop the history
+    // until real time passes it: Duet E1 #6, E6 #2)
+    const min = Math.floor(ms / 60000), all = histOf(h), list = all.some((p) => p[0] > min + 60) ? thinHist(all, min) : all, last = list[list.length - 1];
     const t = isNum(tf) ? Math.round(tf * 10) / 10 : null, r = isNum(rh) ? Math.round(rh) : null;
     if (t == null && r == null) return null;
     if (last && Math.floor(last[0] / H_STEP) >= Math.floor(min / H_STEP)) return null;
@@ -238,7 +244,8 @@
     const side = (f, night) => {
       const mine = pts.filter((p) => p.night === night && isNum(p[f]));
       if (fine) return mine.map((p) => ({ date: p.date, v: p[f], x: p.x }));
-      const by = {}; for (const p of mine) (by[p.date] = by[p.date] || []).push(p[f]);
+      // (a night's early morning goes with the evening it began, so one point is one night: Duet E6 #17)
+      const by = {}; for (const p of mine) { const c = new Date(p.ms), d = night && c.getHours() < 12 ? ymd(new Date(c.getFullYear(), c.getMonth(), c.getDate() - 1)) : p.date; (by[d] = by[d] || []).push(p[f]); }
       return Object.keys(by).sort().map((d) => ({ date: d, v: Math.round((by[d].reduce((s, x) => s + x, 0) / by[d].length) * 10) / 10 }));
     };
     return { t: { day: side("tf", false), night: side("tf", true) }, rh: { day: side("rh", false), night: side("rh", true) }, n: pts.length, fine };
@@ -259,7 +266,7 @@
     const live = Object.create(null); // key → { t (°F), h, batt, at, err, rssi, name, model }
     const cloudBusy = Object.create(null);
     let found = null; // the pairing scan: key → reading
-    let scanning = false, listener = null, ready = false, loopT = null, stopT = null, stopRes = null, hidden = false;
+    let scanning = false, listener = null, ready = false, loopT = null, stopT = null, stopRes = null, hidden = false, bleErr = null, blocked = false, tickT = null;
     const toast = (m) => R.toast(m);
     const pro = () => R.Gate.isPro();
     const animals = () => (R.model ? R.model.active : []);
@@ -288,19 +295,25 @@
     }
 
     // ---- the API key: this phone only ----
+    // On a phone the key goes only into the encrypted store: if that fails, the key isn't kept at all (the page's own
+    // storage is in Android's backups: Duet E6 #7, Dec 31 2026). A key an older version left in the page's storage is
+    // moved into the encrypted store, or dropped. (Plain storage only in a browser preview, which has no backups.)
     const SS = () => (native() ? P().SecureStoragePlugin : null);
+    const lsGet = () => { try { return (W.localStorage && W.localStorage.getItem(KEY_LS)) || ""; } catch (e) { return ""; } };
+    const lsDrop = () => { try { if (W.localStorage) W.localStorage.removeItem(KEY_LS); } catch (e) { /* none */ } };
     async function getKey() {
-      const ss = SS();
+      if (!native()) return lsGet();
+      const ss = SS(), old = lsGet();
+      if (old) { lsDrop(); if (ss) { try { await ss.set({ key: KEY_NAME, value: old }); } catch (e) { /* asked for again */ } } }
       if (ss) { try { const v = (await ss.get({ key: KEY_NAME })).value; if (v) return String(v); } catch (e) { /* none saved */ } }
-      try { return (W.localStorage && W.localStorage.getItem(KEY_LS)) || ""; } catch (e) { return ""; }
+      return "";
     }
     async function setKey(v) {
+      if (!native()) { if (v) W.localStorage.setItem(KEY_LS, v); else lsDrop(); return; }
+      lsDrop();
       const ss = SS();
-      if (ss) {
-        try { if (v) await ss.set({ key: KEY_NAME, value: v }); else await ss.remove({ key: KEY_NAME }).catch(() => {}); try { W.localStorage.removeItem(KEY_LS); } catch (e) { /* none */ } return; }
-        catch (e) { /* the encrypted store failed: the app's private storage below */ }
-      }
-      if (v) W.localStorage.setItem(KEY_LS, v); else W.localStorage.removeItem(KEY_LS);
+      if (!ss) { if (v) throw new Error("no secure store"); return; }
+      if (v) await ss.set({ key: KEY_NAME, value: v }); else await ss.remove({ key: KEY_NAME }).catch(() => {});
     }
     const http = () => {
       const H = P().CapacitorHttp;
@@ -313,18 +326,26 @@
     function onResult(r) {
       const x = readAdvert(r); if (!x) return;
       const was = live[x.key];
-      live[x.key] = { t: x.t == null ? null : cToF(x.t), h: x.h, batt: x.batt, err: x.err, rssi: x.rssi, at: now(), name: x.name, model: x.model, n: ++heard };
-      keep(x.key, live[x.key]);
+      // (over 150 °F is no enclosure reading, and Log It can't take it: dropped, as a garbled advert: Duet E6 #16)
+      const tf = x.t == null ? null : cToF(x.t), bad = x.err || (tf != null && tf > MAX_F);
+      // the error bit (or a garbled advert) keeps the last good reading, aging as it was, and says Sensor Error (Duet E6 #11)
+      if (bad) live[x.key] = was && (was.t != null || was.h != null) ? { ...was, batt: x.batt != null ? x.batt : was.batt, rssi: x.rssi, sErr: true, n: ++heard } : { t: null, h: null, batt: x.batt, sErr: true, rssi: x.rssi, at: now(), name: x.name, model: x.model, addr: x.addr, ch: x.ch, n: ++heard };
+      else live[x.key] = { t: tf, h: x.h, batt: x.batt, err: false, rssi: x.rssi, at: now(), name: x.name, model: x.model, addr: x.addr, ch: x.ch, n: ++heard };
+      bleErr = null;
+      if (!bad) keep(x.key, live[x.key]);
       if (found) { const isNew = !found[x.key]; found[x.key] = x; if (isNew || true) drawFound(); }
       const shown = R.ui.animal && R.model && R.model.byId[R.ui.animal];
       const g = shown && sensorOf(shown);
-      if (g && g.src !== "cloud" && keyOf(g) === x.key && (!was || was.t !== live[x.key].t || was.h !== live[x.key].h || now() - was.at > 60000)) redrawPage();
+      if (g && g.src !== "cloud" && keyOf(g) === x.key && (!was || was.t !== live[x.key].t || was.h !== live[x.key].h || !was.sErr !== !live[x.key].sErr || now() - was.at > 60000)) redrawPage();
+      else if (g && g.src !== "cloud" && !live[keyOf(g)] && movedTo(g, shown)) redrawPage(); // (the sensor heard under a new id: the row offers it)
     }
     function redrawPage() { if (!R.ui.sheet && (R.ui.atab === "overview" || !R.ui.atab)) R.render(); }
     async function bleReady() {
       const B = ble(); if (!B) throw new Error("none");
       if (!ready) { await B.initialize({ androidNeverForLocation: true }); ready = true; }
       if (B.isEnabled) { const e = await B.isEnabled(); if (e && e.value === false) throw new Error("off"); }
+      // (Android 11 and older find no Bluetooth sensor with the phone's Location off: Duet E6 #9)
+      if (oldAndroid() && B.isLocationEnabled) { const e = await B.isLocationEnabled().catch(() => null); if (e && e.value === false) throw new Error("location off"); }
       if (!listener) listener = await B.addListener("onScanResult", onResult);
     }
     let scanP = null, heard = 0, scanFrom = 0; // (the scan running now: a second ask waits for it; heard counts advertisements, scanFrom where that scan began)
@@ -346,16 +367,25 @@
       scanning = false;
       return true;
     }
-    const bleWhy = (e) => { const m = String((e && e.message) || e || ""); return m === "none" ? "Bluetooth Isn't Available In This Build" : m === "off" || /disabled|not enabled|turned off/i.test(m) ? "Turn On Bluetooth, Then Try Again" : /permission|denied|not authorized|unauthorized/i.test(m) ? `Allow Nearby Devices For ${R.CFG.appName}, Then Try Again` : "Bluetooth Didn't Start: Try Again"; };
+    // what stopped Bluetooth, in the phone's own words: iPhone calls the setting Bluetooth, Android 12+ Nearby Devices,
+    // Android 11 and older Location (Duet E6 #9)
+    const ios = () => !!(W.Capacitor && W.Capacitor.getPlatform && W.Capacitor.getPlatform() === "ios");
+    const androidVer = () => { const m = /Android (\d+)/.exec((W.navigator && W.navigator.userAgent) || ""); return m ? +m[1] : null; };
+    const oldAndroid = () => !ios() && androidVer() != null && androidVer() < 12;
+    const whyKind = (e) => { const m = String((e && e.message) || e || ""); return m === "none" ? "none" : m === "location off" ? "loc" : m === "off" || /disabled|not enabled|turned off|powered off|poweredoff/i.test(m) ? "off" : /permission|denied|not authorized|unauthorized/i.test(m) ? "perm" : "other"; };
+    const bleWhy = (e) => ({ none: "Bluetooth Isn't Available In This Build", loc: "Turn On The Phone's Location (Android Needs It To Find Sensors), Then Try Again", off: "Turn On Bluetooth, Then Try Again", perm: `Allow ${ios() ? "Bluetooth" : oldAndroid() ? "Location" : "Nearby Devices"} For ${R.CFG.appName}${ios() ? " In Settings" : ""}, Then Try Again`, other: "Bluetooth Didn't Start: Try Again" }[whyKind(e)]);
     // the foreground loop: a 15 s listen each minute while a Pro keeper has a Bluetooth sensor, the app in view
-    const wantLoop = () => pro() && !hidden && animals().some((a) => { const g = sensorOf(a); return g && g.src !== "cloud"; });
+    // A failed listen is said on the row (bleErr), not blamed on distance; after a refusal of the permission the loop stops
+    // asking (Android's initialize asks again each time) until the keeper taps Try Again or a scan (Duet E6 #8).
+    const wantLoop = () => pro() && !hidden && !blocked && animals().some((a) => { const g = sensorOf(a); return g && g.src !== "cloud"; });
+    function bleFailed(e) { const k = whyKind(e); bleErr = bleWhy(e); if (k === "perm" || k === "none") blocked = true; if (k === "perm") ready = false; redrawPage(); }
     function loop() {
       clearTimeout(loopT); loopT = null;
       if (!wantLoop() || !ble()) return;
-      scan(scanMs()).catch(() => {}).then(() => { if (wantLoop()) loopT = setTimeout(loop, Math.max(0, loopMs() - scanMs())); });
+      scan(scanMs()).then(() => { if (bleErr) { bleErr = null; redrawPage(); } }, bleFailed).then(() => { if (wantLoop()) loopT = setTimeout(loop, Math.max(0, loopMs() - scanMs())); });
     }
-    function pause() { hidden = true; clearTimeout(loopT); loopT = null; if (stopRes && !found) stopRes(); flush(); } // (the listen stops now; a pairing scan runs on)
-    function resume() { hidden = false; if (!loopT && !scanning) loop(); }
+    function pause() { hidden = true; clearTimeout(loopT); loopT = null; clearTimeout(tickT); tickT = null; if (stopRes && !found) stopRes(); flush(); } // (the listen stops now; a pairing scan runs on)
+    function resume() { hidden = false; if (!loopT && !scanning) loop(); tick(); }
     if (D && D.addEventListener) D.addEventListener("visibilitychange", () => { if (D.hidden) pause(); else resume(); });
 
     // ---- Govee Cloud readings ----
@@ -373,33 +403,75 @@
         live[k] = { ...(live[k] || {}), got: now(), at: (live[k] && live[k].at) || 0, err: e && e.kind ? e.message : "Couldn't Reach Govee" };
         if (manual) toast(`⚠️ ${(e && e.kind && e.message) || "Couldn't Reach Govee"}`);
         return false;
-      }).finally(() => { delete cloudBusy[k]; redrawPage(); });
+      }).finally(() => { delete cloudBusy[k]; const sh = R.ui.animal && R.model && R.model.byId[R.ui.animal]; if (sh && keyOf(sensorOf(sh)) === k) { if (D.getElementById("gv_" + sh.id)) redrawRow(sh); else redrawPage(); } });
       return cloudBusy[k];
     }
 
+    // ---- while the app is open: each minute, Govee Cloud sensors read again when 5 minutes old (every Pro animal's, so
+    // the charts fill in as their note says: Duet E6 #5), and the row shown drawn again so its age and color move on
+    // with no tap (E6 #12) ----
+    const tickMs = () => W.__goveeTickMs || loopMs(); // (tests: shorter)
+    function tick() {
+      clearTimeout(tickT); tickT = null;
+      if (hidden || !pro()) return;
+      const seen = new Set();
+      for (const a of animals()) {
+        const g = sensorOf(a); if (!g || g.src !== "cloud") continue;
+        const k = keyOf(g), L = live[k]; if (seen.has(k)) continue; seen.add(k);
+        if ((!L || now() - (L.got || L.at || 0) >= CLOUD_MS) && !cloudBusy[k]) fetchCloud(g, false);
+      }
+      const shown = R.ui.animal && R.model && R.model.byId[R.ui.animal];
+      if (shown && sensorOf(shown)) redrawRow(shown);
+      if (animals().some((a) => sensorOf(a))) tickT = setTimeout(tick, tickMs());
+    }
+    // (only the row is drawn again: the page under it keeps its scroll and anything open)
+    function redrawRow(a) { const el = D && D.getElementById("gv_" + a.id); if (!el || R.ui.sheet) return; const h = html(a); if (h && el.outerHTML !== h) el.outerHTML = h; }
+    // from a cold start: listening and reading start with the app, not when a sensor animal's page opens (Duet E6 #4)
+    function start() { if (!hidden) { if (!loopT && !scanning) loop(); tick(); } }
+
+    // a Bluetooth sensor heard now under another id with its own Govee name (which carries the end of its address, e.g.
+    // "H5110 2EC8"), on no other animal: the same sensor after a restore onto a new iPhone, which gives each phone its
+    // own ids (Duet E6 #15) → its key, else ""
+    function movedTo(g, a) {
+      if (!g || g.src === "cloud" || !g.name || !/\s[0-9A-F]{4}$/i.test(g.name)) return "";
+      const used = new Set(animals().map((x) => keyOf(sensorOf(x))));
+      let best = "";
+      for (const k of Object.keys(live)) { const L = live[k]; if (/^ble:/.test(k) && !used.has(k) && L.name === g.name && now() - L.at <= BLE_STALE && (!best || L.at > live[best].at)) best = k; }
+      return best;
+    }
     // ---- the animal page's row (Overview; "" when the animal has no Govee sensor) ----
     function html(a) {
       const g = sensorOf(a);
       if (!a || a.archived || !g) return "";
       const id = esc(a.id), k = keyOf(g), L = live[k];
       if (!pro()) return `<div class="trow s-soon livers gvrow" id="gv_${id}"><div class="tt"><div class="tn">📡 ${esc(g.name || "Govee Sensor")}</div><div class="tx">Live readings come with ${esc(R.CFG.proName)}.</div></div><div class="tdo"><button type="button" class="qb" data-act="gvpro" data-id="${id}">Upgrade</button></div></div>`;
-      if (g.src === "cloud") { if ((!L || now() - (L.got || L.at || 0) > CLOUD_MS) && !cloudBusy[k]) fetchCloud(g, false); }
-      else if (!loopT && !scanning && !hidden) Promise.resolve().then(loop);
-      const btns = `<div class="tdo"><button type="button" class="qb" data-act="gvrefresh" data-id="${id}">${L && L.err ? "Try Again" : "Refresh"}</button>${L && (L.t != null || L.h != null) ? `<button type="button" class="qb" data-act="gvlog" data-id="${id}">📥 Log It</button>` : ""}</div>`;
-      const where = g.src === "cloud" ? "Govee Cloud" : "Bluetooth";
-      if (!L || (!L.at && !L.err)) return `<div class="trow s-soon livers gvrow" id="gv_${id}"><div class="tt"><div class="tn">📡 ${g.src === "cloud" ? "Reading Govee Cloud…" : "Listening For The Sensor…"}</div><div class="tx">${esc(g.name || "")}${g.src === "cloud" ? "" : " · Keep The Phone Near The Sensor"}</div></div>${btns}</div>`;
-      if (L.t == null && L.h == null) return `<div class="trow s-soon livers gvrow" id="gv_${id}"><div class="tt"><div class="tn warn">⚠️ ${esc(L.err ? (L.err === true ? "Couldn't Reach Govee" : L.err) : "The Sensor Sent No Reading")}</div><div class="tx">${esc(g.name || "")} · No Reading Yet</div></div>${btns}</div>`;
-      const stale = L.offline || now() - L.at > (g.src === "cloud" ? CLOUD_STALE : BLE_STALE);
+      const cloud = g.src === "cloud";
+      if (cloud) { if ((!L || now() - (L.got || L.at || 0) > CLOUD_MS) && !cloudBusy[k]) fetchCloud(g, false); }
+      else if (!loopT && !scanning && !hidden && !blocked) Promise.resolve().then(loop);
+      if (!tickT && !hidden) Promise.resolve().then(() => { if (!tickT) tick(); });
+      // (a reading the sensor isn't sending now, or an old one, has no Log It: it would be saved as a reading taken now:
+      // Duet E6 #3, E4 #7)
+      const stale = !!L && (L.t != null || L.h != null) && (L.offline || now() - L.at > (cloud ? CLOUD_STALE : BLE_STALE));
+      const bErr = !cloud && bleErr; // (Bluetooth off or not allowed: said, not blamed on distance)
+      const btns = `<div class="tdo"><button type="button" class="qb" data-act="gvrefresh" data-id="${id}">${(L && L.err) || bErr ? "Try Again" : "Refresh"}</button>${L && (L.t != null || L.h != null) && !stale ? `<button type="button" class="qb" data-act="gvlog" data-id="${id}">📥 Log It</button>` : ""}</div>`;
+      const where = cloud ? "Govee Cloud" : "Bluetooth";
+      if (!L || (!L.at && !L.err)) {
+        const mv = !cloud && movedTo(g, a);
+        if (mv) return `<div class="trow s-soon livers gvrow" id="gv_${id}"><div class="tt"><div class="tn">📡 ${esc(g.name || "The Sensor")} Is Heard Under A New Bluetooth ID</div><div class="tx">A new phone gives each sensor a new ID. Use it on ${esc(a.name)}?</div></div><div class="tdo"><button type="button" class="qb" data-act="gvadopt" data-id="${id}" data-k="${esc(mv)}">Use This Sensor</button></div></div>`;
+        if (bErr) return `<div class="trow s-soon livers gvrow" id="gv_${id}"><div class="tt"><div class="tn warn">⚠️ ${esc(bErr)}</div><div class="tx">${esc(g.name || "")} · No Reading Yet</div></div>${btns}</div>`;
+        return `<div class="trow s-soon livers gvrow" id="gv_${id}"><div class="tt"><div class="tn">📡 ${cloud ? "Reading Govee Cloud…" : "Listening For The Sensor…"}</div><div class="tx">${esc(g.name || "")}${cloud ? "" : " · Keep The Phone Near The Sensor"}</div></div>${btns}</div>`;
+      }
+      if (L.t == null && L.h == null) return `<div class="trow s-soon livers gvrow" id="gv_${id}"><div class="tt"><div class="tn warn">⚠️ ${esc(L.sErr ? "Sensor Error" : bErr || (L.err ? (L.err === true ? "Couldn't Reach Govee" : L.err) : "The Sensor Sent No Reading"))}</div><div class="tx">${esc(g.name || "")} · No Reading Yet</div></div>${btns}</div>`;
       const st = stale ? null : status({ tf: L.t == null ? NaN : L.t, rh: L.h == null ? NaN : L.h, tg: recordTgt(a.tgt), hr: new Date(now()).getHours() });
       const cls = { ok: "ok", warn: "warn", bad: "late" }, row = { ok: "s-ok", warn: "s-due", bad: "s-late" }, kk = st && st.k;
       const val = (v, f, j) => `<span class="${j ? cls[j.k] : ""}">${f(v)}</span>`;
       const vals = [L.t != null ? `🌡️ ${val(L.t, fmtT, st && st.t)}` : "", L.h != null ? `💧 ${val(L.h, fmtH, st && st.h)}` : ""].filter(Boolean).join(" · ");
-      const word = L.err ? `<span class="warn">⚠️ ${esc(L.err === true ? "Couldn't Reach Govee" : L.err)}</span>` : stale ? `<span class="warn">${g.src === "cloud" ? "Sensor Not Reporting" : "Sensor Not Heard Lately: Is The Phone Near It?"}</span>` : kk ? `<b class="${cls[kk]}">${esc(st.word)}</b>` : "";
+      const word = L.err ? `<span class="warn">⚠️ ${esc(L.err === true ? "Couldn't Reach Govee" : L.err)}</span>` : stale && bErr ? `<span class="warn">⚠️ ${esc(bErr)}</span>` : stale ? `<span class="warn">${cloud ? "Sensor Not Reporting" : "Sensor Not Heard Lately: Is The Phone Near It?"}</span>` : L.sErr ? `<span class="warn">⚠️ Sensor Error</span>` : kk ? `<b class="${cls[kk]}">${esc(st.word)}</b>` : "";
       const phase = st ? { day: "Day", night: "Night", ramp: "Ramp" }[st.phase] : "";
       const tgt = st && (st.tr || st.hr) ? `${phase} Target ${[st.tr ? `${st.tr[0]}–${st.tr[1]}°F` : "", st.hr ? `${st.hr[0]}–${st.hr[1]}%` : ""].filter(Boolean).join(", ")}` : "";
-      const when = `${L.err ? "Last Known · " : ""}Updated ${agoText(L.at, now())}`;
+      const when = `${L.err || L.sErr ? "Last Known · " : ""}Updated ${agoText(L.at, now())}`;
       const batt = L.batt != null && L.batt <= 15 ? `🔋 Battery ${L.batt}%` : "";
-      return `<div class="trow ${L.err || stale ? "s-soon" : kk ? row[kk] : "s-soon"} livers gvrow" id="gv_${id}"><div class="tt"><div class="tn">${vals}${word ? ` · ${word}` : ""}</div><div class="tx">${esc([tgt, when, `📡 ${where}`, batt].filter(Boolean).join(" · "))}</div></div>${btns}</div>`;
+      return `<div class="trow ${L.err || L.sErr || stale ? "s-soon" : kk ? row[kk] : "s-soon"} livers gvrow" id="gv_${id}"><div class="tt"><div class="tn">${vals}${word ? ` · ${word}` : ""}</div><div class="tx">${esc([tgt, when, `📡 ${where}`, batt].filter(Boolean).join(" · "))}</div></div>${btns}</div>`;
     }
     // the Details tab's card: what is attached, Add / Change / Remove
     function details(a) {
@@ -429,27 +501,43 @@
       }
       if (s.kind === "gvscan") return R.sh("Find Your Sensor") + `<p class="small">Keep the phone near the sensor. Govee sensors found nearby show here with their reading now; tap yours.</p><p class="muted small" id="gvscanst" role="status">${scanning ? "Scanning…" : "Scan Done"}</p><div id="gvlist">${foundRows()}</div><div class="acts"><button type="button" class="k-btn sec btn" data-act="close">Cancel</button><button type="button" class="k-btn sec btn" data-act="gvrescan" data-id="${esc(s.id)}">🔄 Scan Again</button></div>`;
       if (s.kind === "gvkey") return R.sh("Govee Cloud") + `<p class="small">In the Govee Home app: Profile → ⚙️ Settings → Apply For API Key. Govee emails the key; paste it here.</p><label>Govee API Key<input id="gv_key" type="password" autocomplete="off" autocapitalize="off" spellcheck="false"></label><p class="muted small">Kept on this phone only (not in backups or syncs). It's only sent to Govee.</p>${R.acts("Find My Sensors")}`;
+      if (s.kind === "gvmove") {
+        const on = (s.others || []).map((id) => R.model && R.model.byId[id]).filter(Boolean).map((o) => o.name);
+        return R.sh("This Sensor Is In Use") + `<p>${esc(s.g.name || "This sensor")} is on <b>${esc(on.join(", "))}</b>.</p><p class="muted small">Move it if the sensor went to ${esc(nm)}'s enclosure. Use it on both if they share an enclosure.</p><div class="k-group"><button type="button" class="k-row" data-act="gvmove" data-id="${esc(s.id)}"><span class="k-row-main"><span class="k-row-t">➡️ Move It To ${esc(nm)}</span><span class="k-row-sub">Taken off ${esc(on.join(", "))}; readings saved there stay.</span></span></button><button type="button" class="k-row" data-act="gvboth" data-id="${esc(s.id)}"><span class="k-row-main"><span class="k-row-t">🔗 Use It On Both</span><span class="k-row-sub">They share an enclosure.</span></span></button></div><div class="acts"><button type="button" class="k-btn sec btn" data-act="close">Cancel</button></div>`;
+      }
       if (s.kind === "gvlist") {
         const list = s.list || [];
-        const rows = list.length ? `<div class="k-group">${list.map((d, i) => `<button type="button" class="k-row" data-act="gvcpick" data-i="${i}"><span class="k-row-main"><span class="k-row-t">${esc(d.name)}</span><span class="k-row-sub">${esc(d.sku)}</span></span></button>`).join("")}</div>` : `<p class="muted">Govee lists no thermometers or hygrometers on this account. A Bluetooth-only sensor needs a Govee hub to show here; or use 📶 Bluetooth instead.</p>`;
+        const rows = list.length ? `<div class="k-group">${list.map((d, i) => `<button type="button" class="k-row" data-act="gvcpick" data-i="${i}"><span class="k-row-main"><span class="k-row-t">${esc(d.name)}</span><span class="k-row-sub">${esc(list.filter((o) => o.name === d.name).length > 1 ? `${d.sku} · ID Ending ${String(d.device).replace(/[^0-9a-z]/gi, "").slice(-4).toUpperCase()}` : d.sku)}</span></span></button>`).join("")}</div>` : `<p class="muted">Govee lists no thermometers or hygrometers on this account. A Bluetooth-only sensor needs a Govee hub to show here; or use 📶 Bluetooth instead.</p>`;
         return R.sh("Pick Your Sensor") + rows + `<div class="acts"><button type="button" class="k-btn sec btn" data-act="close">Cancel</button><button type="button" class="k-btn sec btn" data-act="gvforget" data-id="${esc(s.id)}">Forget API Key</button></div>`;
       }
       return "";
     }
     async function startPairScan(id) {
+      blocked = false; bleErr = null;
       found = Object.create(null);
       R.openSheet("gvscan", { id });
       clearTimeout(loopT); loopT = null;
       if (scanP) await scanP.catch(() => {}); // (a loop's listen finishes first; then the pairing scan, all of it)
       try { await scan(scanMs()); }
-      catch (e) { if (R.ui.sheet && R.ui.sheet.kind === "gvscan") { R.closeSheet(); } toast(`⚠️ ${bleWhy(e)}`); found = null; return; }
+      catch (e) { if (R.ui.sheet && R.ui.sheet.kind === "gvscan") { R.closeSheet(); } toast(`⚠️ ${bleWhy(e)}`); found = null; bleFailed(e); return; }
       drawFound();
       const n = Object.keys(found || {}).length;
       if (R.ui.sheet && R.ui.sheet.kind === "gvscan") toast(n ? `📡 Found ${n} Govee ${n === 1 ? "Sensor" : "Sensors"}` : "⚠️ No Govee Sensors Found Nearby");
     }
-    function attachSensor(a, g, msg) {
+    // One sensor already on another animal: asked first, move it or use it on both (two animals in one enclosure)
+    // (Duet E4 #10). then: what to do once saved (Govee Cloud reads it).
+    function attachSensor(a, g, msg, then) {
+      const others = animals().filter((o) => o.id !== a.id && keyOf(sensorOf(o)) === keyOf(g));
+      if (others.length) { R.openSheet("gvmove", { id: a.id, g, msg, others: others.map((o) => o.id) }); return Promise.resolve(false); }
+      return attachNow(a, g, msg, [], then);
+    }
+    function attachNow(a, g, msg, moveFrom, then) {
       found = null;
-      return R.run(() => { const r = R.updateAnimal(a, { govee: g }); return r.ok ? { msg } : { error: r.error }; }).then((ok) => { if (ok) Promise.resolve().then(loop); return ok; });
+      const from = (moveFrom || []).map((id) => R.model && R.model.byId[id]).filter(Boolean);
+      return R.run(() => {
+        for (const o of from) { const r = R.updateAnimal(o, { govee: null }); if (!r.ok) return { error: r.error }; }
+        const r = R.updateAnimal(a, { govee: g }); return r.ok ? { msg } : { error: r.error };
+      }).then((ok) => { if (ok) { Promise.resolve().then(() => { blocked = false; loop(); tick(); }); if (then) then(); } return ok; });
     }
     async function save(s) {
       if (s.kind !== "gvkey") return;
@@ -459,7 +547,7 @@
       let list;
       try { list = await cloudDevices(http(), key); }
       catch (e) { return R.sheetErr((e && e.kind && e.message) || "Couldn't Reach Govee", "gv_key"); }
-      try { await setKey(key); } catch (e) { toast("⚠️ Couldn't Keep The Key On This Phone"); return; }
+      try { await setKey(key); } catch (e) { return R.sheetErr("This Phone's Secure Storage Didn't Work, So The Key Wasn't Saved: Try Again, Or Use 📶 Bluetooth", "gv_key"); }
       toast(`✅ Govee Key Saved: ${list.length} ${list.length === 1 ? "Sensor" : "Sensors"} Found`);
       R.openSheet("gvlist", { id: s.id, list });
     }
@@ -489,8 +577,18 @@
       if (act === "gvcpick") {
         const d = R.ui.sheet && R.ui.sheet.list && R.ui.sheet.list[+el.dataset.i];
         if (!a || !d) { toast("⚠️ Couldn't Find That Sensor"); return true; }
-        const g = { src: "cloud", sku: d.sku, device: d.device, model: d.sku, name: d.name }; if (d.celsius) g.celsius = true;
-        attachSensor(a, g, `Sensor Added To ${a.name}: ${d.name}`).then((ok) => { if (ok) fetchCloud(g, false); }); return true;
+        const g = { src: "cloud", sku: d.sku, device: d.device, model: d.sku, name: d.name }; if (d.celsius) g.celsius = true; else if (d.fahrenheit) g.fahrenheit = true;
+        attachSensor(a, g, `Sensor Added To ${a.name}: ${d.name}`, () => fetchCloud(g, false)); return true;
+      }
+      if (act === "gvmove" || act === "gvboth") {
+        const s = R.ui.sheet; if (!a || !s || s.kind !== "gvmove") { toast("⚠️ Couldn't Find That Animal"); return true; }
+        attachNow(a, s.g, act === "gvmove" ? `Sensor Moved To ${a.name}: ${s.g.name}` : s.msg, act === "gvmove" ? s.others : [], s.g.src === "cloud" ? () => fetchCloud(s.g, false) : null); return true;
+      }
+      if (act === "gvadopt") {
+        const g0 = sensorOf(a), L = live[el.dataset.k];
+        if (!a || !g0 || !L || !L.addr) { toast("⚠️ That Sensor Is Gone: Try Change Sensor"); return true; }
+        const g = { ...g0, addr: L.addr }; if (L.ch) g.ch = L.ch; else delete g.ch;
+        attachSensor(a, g, `Sensor Updated On ${a.name}: ${g.name}`); return true;
       }
       if (act === "gvforget") { setKey("").then(() => { R.closeSheet(); toast("✅ Govee API Key Removed From This Phone"); }, () => toast("⚠️ Couldn't Remove The Key: Try Again")); return true; }
       if (act === "gvdel") {
@@ -504,14 +602,16 @@
         const g = sensorOf(a); if (!g) { toast("⚠️ No Sensor On This Animal"); return true; }
         if (g.src === "cloud") { fetchCloud(g, true); return true; }
         const k = keyOf(g), before = scanP ? scanFrom : heard;
-        clearTimeout(loopT); loopT = null;
+        clearTimeout(loopT); loopT = null; blocked = false;
         toast("📡 Listening For The Sensor…");
-        scan(scanMs()).then(() => { const L = live[k]; toast(L && (L.n || 0) > before ? "✅ Reading Updated" : "⚠️ No Reading From The Sensor: Is The Phone Near It?"); redrawPage(); }, (e) => toast(`⚠️ ${bleWhy(e)}`)).finally(() => { if (wantLoop()) loopT = setTimeout(loop, Math.max(0, loopMs() - scanMs())); });
+        scan(scanMs()).then(() => { const L = live[k]; toast(L && (L.n || 0) > before ? (L.sErr ? "⚠️ The Sensor Reports An Error: Check Its Battery" : "✅ Reading Updated") : "⚠️ No Reading From The Sensor: Is The Phone Near It?"); redrawPage(); }, (e) => { toast(`⚠️ ${bleWhy(e)}`); bleFailed(e); }).finally(() => { if (wantLoop()) loopT = setTimeout(loop, Math.max(0, loopMs() - scanMs())); });
         return true;
       }
       if (act === "gvlog") {
         const g = sensorOf(a), L = g && live[keyOf(g)];
         if (!a || !L || (L.t == null && L.h == null)) { toast("⚠️ No Reading To Log Yet"); return true; }
+        if (L.offline || now() - L.at > (g.src === "cloud" ? CLOUD_STALE : BLE_STALE)) { toast("⚠️ That Reading Is Old: Tap Refresh For One From Now"); return true; }
+        if (L.t != null && L.t > MAX_F) { toast(`⚠️ Temp Must Be -40 To ${MAX_F}`); return true; }
         const night = isNight(a.tgt, now());
         const extra = { night, sensor: "govee" }; if (L.t != null) extra.tempF = Math.round(L.t * 10) / 10; if (L.h != null) extra.rh = Math.round(L.h);
         // the same reading logged again within 10 minutes (a second tap): nothing new
@@ -522,7 +622,7 @@
       }
       return false;
     }
-    return { html, details, owns, sheetHtml, save, click, pause, resume, hist: histNow, flush, cache: live, get scanning() { return scanning; }, getKey };
+    return { html, details, owns, sheetHtml, save, click, pause, resume, start, hist: histNow, flush, cache: live, get scanning() { return scanning; }, getKey };
   }
 
   return { MODELS, bytesOf, decodeMfr, readAdvert, niceName, bleKey, keyOf, sensorOf, recordTgt, rangesAt, judge, status, agoText, cToF, cloudDevices, cloudState, API, isNight, thinHist, addHist, histSeries, attach };

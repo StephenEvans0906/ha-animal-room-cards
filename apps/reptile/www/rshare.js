@@ -342,6 +342,8 @@
     const fmt = opts.fmt || ((v) => String(v));
     const vs = all.map((p) => p.v).concat(bands.flatMap((b) => [b.lo, b.hi])); let lo = Math.min(...vs), hi = Math.max(...vs);
     const pad = (hi - lo) * 0.08 || 1; lo -= pad; hi += pad;
+    // (humidity never labels past 100 % or under 0 %: Duet E4 #19)
+    if (opts.max != null && hi > opts.max) hi = Math.max(opts.max, Math.max(...vs)); if (opts.min != null && lo < opts.min) lo = Math.min(opts.min, Math.min(...vs));
     // (a point may carry x, its time as a chart position, for readings a few hours apart: rgovee.js histSeries)
     const at = (p) => (p.x != null ? p.x : dnum(p.date)), xs = all.map(at);
     const ds = all.map((p) => p.date).sort(), t0 = Math.min(...xs), t1 = Math.max(...xs), ts = t1 - t0 || 1, GL = 48;
