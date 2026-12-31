@@ -8,6 +8,10 @@ on:
         description: "Only ask Apple for test notices (Corkbark,Leaflitter or empty for all three)"
         required: false
         default: ""
+      auto_release:
+        description: "Release approved versions now and set the others to release after approval (all 3 apps)"
+        type: boolean
+        default: false
       shots_check:
         description: "Only list each app's App Store versions and their screenshot sets (read-only)"
         type: boolean
@@ -35,5 +39,6 @@ jobs:
           NEW_URL: ${{ secrets.SIPHON_STATUS_URL }}
           TEST: ${{ inputs.test }}
           SHOTS_CHECK: ${{ inputs.shots_check }}
+          AUTO_RELEASE: ${{ inputs.auto_release }}
           APPS: ${{ inputs.test_only }}
-        run: if [ "$SHOTS_CHECK" = "true" ]; then node scripts/ios-shots-check.js; elif [ "$TEST" = "true" ]; then node scripts/app-notice-test.js; else node scripts/siphon-status-url.js; fi
+        run: if [ "$AUTO_RELEASE" = "true" ]; then node scripts/ios-auto-release.js; elif [ "$SHOTS_CHECK" = "true" ]; then node scripts/ios-shots-check.js; elif [ "$TEST" = "true" ]; then node scripts/app-notice-test.js; else node scripts/siphon-status-url.js; fi
