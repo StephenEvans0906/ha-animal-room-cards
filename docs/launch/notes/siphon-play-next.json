@@ -158,6 +158,10 @@
     "080ab969": {
       "subject": "Share the app from More; Back twice to leave on Android (Siphon, Corkbark, Leaflitter)",
       "covers": "Many fixes"
+    },
+    "3fc894c3": {
+      "subject": "Siphon iPhone 1.0.5 prep: iPad on, version 1.0.5, What's New and coverage",
+      "covers": "skip: iPhone only (the iPad switch, the iPhone version and an iPhone-only What's New entry that Android never shows)"
     }
   }
 }
