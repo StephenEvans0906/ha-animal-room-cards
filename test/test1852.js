@@ -17,8 +17,8 @@ const read = (p) => fs.readFileSync(path.join(__dirname, "..", p), "utf8");
   check(act && act.dataset && act.dataset.app === "reminders", "focus is back on Daily Reminder, not the page: " + (act && act.outerHTML || "").slice(0, 80));
   // 2. Leaflitter's popups are named dialogs
   const card = read("cards/isopod-room-card.js");
-  check(/<div class="overlay" id="ov"><div class="modal small" role="dialog" aria-modal="true" aria-labelledby="mtitle"><div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1">Edit \$\{esc\(b\.summary\)\}/.test(card), "Edit Colony is a named dialog");
-  check(/role="dialog" aria-modal="true" aria-labelledby="mtitle">\s*<div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1">Add A Colony/.test(card), "Add A Species is a named dialog");
+  check(/<div class="overlay" id="ov"><div class="modal small" role="dialog" aria-modal="true" aria-labelledby="mtitle"><div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1" role="heading" aria-level="2">Edit \$\{esc\(b\.summary\)\}/.test(card), "Edit Colony is a named dialog");
+  check(/role="dialog" aria-modal="true" aria-labelledby="mtitle">\s*<div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1" role="heading" aria-level="2">Add A Colony/.test(card), "Add A Species is a named dialog");
   check(!/<div class="overlay" id="ov"><div class="modal( small)?">/.test(card), "no unnamed popup left in the isopod card");
   // 3. Corkbark's bottom tab on an animal page
   check(/data-t="\$\{k\}" \$\{ui\.tab === k \? \(ui\.animal \? 'aria-current="true"' : 'aria-current="page"'\) : ""\}>/.test(read("apps/reptile/www/rapp.js")), "Corkbark: the tab stays current on an animal page");

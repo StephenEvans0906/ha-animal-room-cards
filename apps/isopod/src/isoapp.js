@@ -611,7 +611,8 @@
     // a file of JSON: this app's backup goes to Restore; a cut-off one, or another app's, says so (Duet E10 #12)
     if (bytes[0] !== 0x50 && /^\s*\{/.test(X.decodeText(bytes.slice(0, 64)).replace(/^\uFEFF/, ""))) {
       const txt = X.decodeText(bytes).replace(/^\uFEFF/, ""), r = readBackup(txt);
-      if (r.ok) toast("That's A Backup File: Use Restore From A Backup");
+      let fmt = ""; try { fmt = (JSON.parse(txt) || {}).format; } catch (e) { fmt = ""; }
+      if (r.ok || fmt === "isopod-backup") toast("That's A Backup File: Use Restore From A Backup");
       else if (r.damaged) toast(`⚠️ ${r.error}`);
       else toast(`⚠️ That File Isn't A Spreadsheet Or A ${BRAND} Backup: Export A CSV Or Excel File`);
       return;

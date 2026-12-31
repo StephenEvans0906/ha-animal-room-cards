@@ -1107,7 +1107,7 @@ class IsopodRoomCard extends RoomCardBase {
     return pk ? html.replace('<span class="lbtns">', `<span class="lbtns">${this._phThumb(pk, "", label)}${this._phBtn(pk, label)}`) : html;
   }
   // a sale's or trade's amount is money in (green), as Siphon's type "sale"; isopod entries say so with their event (Duet E8 #7)
-  _moneyDir(d) { return d && (d.event === "Sold" || d.event === "Traded") && d.price != null && d.price !== "" && +d.price > 0 ? "pos" : super._moneyDir(d); }
+  _moneyDir(d) { return d && (d.event === "Sold" || d.event === "Traded") && priceOf(d.price) > 0 ? "pos" : super._moneyDir(d); }
   // a line said before a form that makes one more colony is filled in, when the app's free limit is reached (the Leaflitter
   // app sets it: isoapp.js guardCard; kind "springtail" never counts). The dashboard has no limit. (Duet E14 #4)
   _freeNotice() { return ""; }
