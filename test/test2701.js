@@ -35,12 +35,13 @@ const P = (s) => { try { return JSON.parse(s); } catch (e) { return {}; } };
     if ($("#close")) { $("#close").click(); await tick(40); }
     [...R.querySelectorAll("[data-open]")].find((b) => b.dataset.open === "Dairy Cow").click(); await tick(60);
     const ev = R.getElementById("ev"); ev.value = "Split"; ev.dispatchEvent(new w.Event("change", { bubbles: true })); await tick(60);
-    const f = R.getElementById("fsplit"); f.value = to; f.dispatchEvent(new w.Event("change", { bubbles: true })); await tick(20);
-    check(/Lines Stay Separate: Dairy Cow Can't Go Into/.test(R.getElementById("fsplitwarn").textContent) && !/Tap Log/i.test(R.getElementById("fsplitwarn").textContent), "the Into box refuses at once, with no Tap Log Again");
-    const b0 = cnt(to);
-    R.getElementById("qty").value = "5";
-    R.getElementById("logbtn").click(); await tick(150); R.getElementById("logbtn").click(); await tick(150);
-    check(cnt(to) === b0 && /Lines Stay Separate/.test(last()), `two taps of Log never split into ${to} (${last()})`);
+    // (importfix: Into offers only bins of the same species and line, so it isn't listed; underneath, a split into it is
+    // refused every time, with the warning's ➕ Split Into A New Bin Instead and no Tap Log Again)
+    const f = R.getElementById("fsplit");
+    check(![...f.options].some((o) => o.value === to) && /Lines Stay Separate/.test(c._splitWarnHtml("Dairy Cow", to)) && !/Tap Log/i.test(c._splitWarnHtml("Dairy Cow", to)), "the Into box refuses at once, with no Tap Log Again");
+    const b0 = cnt(to), dc = () => c._model().bins.find((x) => x.summary === "Dairy Cow");
+    await c._split(dc(), "5", to, "", "", ""); await tick(150); await c._split(dc(), "5", to, "", "", ""); await tick(150);
+    check(cnt(to) === b0 && /Lines Stay Separate/.test(last()), `two tries never split into ${to} (${last()})`);
   }
   check(c._lineCheck("Dairy Cow", "Dairy Cow #2").ok, "the same name family still splits with no extra tap");
   // ---- B1 on the dashboard: What is another bin's species ----

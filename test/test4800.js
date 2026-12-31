@@ -88,7 +88,7 @@ const [rep] = C.clean([{ id: "j1", name: "Clean Glass", every: 2, unit: "w", sta
   const put = (j, vals) => { host.innerHTML = C.formHtml(j, { p: "t", today: T }); C.bindForm(host, "t"); for (const [k, v] of Object.entries(vals || {})) { const e = host.querySelector(`#t_${k}`); e.value = v; if (k === "rep") e.dispatchEvent(new dom.window.Event("change")); } };
   put(null, {});
   assert.ok(host.querySelector("#t_name") && host.querySelector("#t_rep") && host.querySelector("#t_n") && host.querySelector("#t_start") && host.querySelector("#t_note"), "every box is there");
-  eq([...host.querySelectorAll("#t_rep option")].map((o) => o.textContent), ["Every N Days", "Every N Weeks", "Every N Months", "Just Once"]);
+  eq([...host.querySelectorAll("#t_rep option")].map((o) => o.textContent), ["Every N Days", "Every N Weeks", "Every N Months", "On These Days", "Just Once"]); // (On These Days: 1.0.4, test5953)
   assert.strictEqual(host.querySelector("#t_start").value, T, "First Due starts on today");
   let r = C.readForm(host, { p: "t", others: [], today: T });
   assert.strictEqual(r.err, "Not Saved: Give The Job A Name"); assert.strictEqual(r.field, "t_name");

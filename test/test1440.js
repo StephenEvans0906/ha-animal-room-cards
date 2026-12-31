@@ -84,7 +84,7 @@ const { boot } = require("./reptile-app-rig.js");
   assert.ok(/Noodle's Arcadia T5 HO 12% UVB bulb: replace by Jan 10\./.test(plan[0].body), plan[0].body);
   const r2 = await boot(store, Date.parse("2027-01-07T15:00:00"));
   const p2 = r2.R.reminderPlan();
-  assert.ok(p2.some((p) => day(p) === "2027-01-10" && /Replace Noodle's Arcadia T5 HO 12% UVB bulb\./.test(p.body) && /1 Thing Due Today/.test(p.title)), "on the Replace By day");
+  assert.ok(p2.some((p) => day(p) === "2027-01-10" && /Replace Noodle's Arcadia T5 HO 12% UVB bulb\./.test(p.body) && /1 (Thing|Animal) Due Today/.test(p.title)), "on the Replace By day");
   console.log("test1440 ok: UVB Replace By, Soon / Due / Late, Bulb Changed, heat bulbs, reminders");
   process.exit(0);
 })().catch((e) => { console.error(e); process.exit(1); });

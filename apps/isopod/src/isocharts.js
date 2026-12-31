@@ -40,13 +40,16 @@
 
   // ---------- the count over time ----------
   // what each log event is on the chart
-  const KIND = { Added: "count", "Count Update": "count", Sold: "sale", Traded: "sale", Loss: "loss", Split: "split", "Split In": "arrive", Arrived: "arrive", Bought: "arrive" };
+  const KIND = { Added: "count", "Count Update": "count", Sold: "sale", Traded: "sale", Loss: "loss", Split: "split", "Split In": "splitin", Arrived: "arrive", Bought: "arrive" };
+  // (a split between your own colonies is a move, not an arrival: the new bin's Split In is marked Split In, and Room Over
+  // Time marks the split once, as the parent's Split Out; it showed every split as an Arrival, l-beginner)
   const MARK = {
     count: { word: "Count", color: "#efe6d0" },
     arrive: { word: "Arrival", color: "#b9eaa0" },
     sale: { word: "Sale Or Rehome", color: "#e3c06a" },
     loss: { word: "Loss", color: "#e07a5f" },
     split: { word: "Split Out", color: "#8fb8de" },
+    splitin: { word: "Split In", color: "#8fb8de" },
   };
   // one colony: {pts: [{date, n}] (the count after each day's entries, ending today), marks: [{date, kind, n, delta, event, qty}], cur}
   // ents: IsopodLogic.IsoLogic.ents(items, name) (oldest first); bd: the bin's own record
@@ -87,6 +90,7 @@
     const by = new Map();
     for (const s of list) for (const m of s.marks) {
       if (m.kind === "count") continue; // (a room-wide chart marks what came in and went out; counts are the line itself)
+      if (m.kind === "splitin") continue; // (the parent's Split Out marks the move; nothing came into the room)
       const k = `${m.date}|${m.kind}`, x = by.get(k) || { date: m.date, kind: m.kind, qty: 0, n: 0, events: 0 };
       x.qty += m.qty || 0; x.events++; by.set(k, x);
     }
@@ -127,7 +131,7 @@
     const c = MARK[kind].color;
     if (kind === "arrive") return `<polygon points="${x},${y - r} ${x + r},${y + r * 0.8} ${x - r},${y + r * 0.8}" fill="${c}"/>`;
     if (kind === "loss") return `<polygon points="${x},${y + r} ${x + r},${y - r * 0.8} ${x - r},${y - r * 0.8}" fill="${c}"/>`;
-    if (kind === "split") return `<polygon points="${x},${y - r} ${x + r},${y} ${x},${y + r} ${x - r},${y}" fill="${c}"/>`;
+    if (kind === "split" || kind === "splitin") return `<polygon points="${x},${y - r} ${x + r},${y} ${x},${y + r} ${x - r},${y}" fill="${c}"/>`;
     if (kind === "sale") return `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
     return `<circle cx="${x}" cy="${y}" r="${r * 0.7}" fill="#140b06" stroke="${c}" stroke-width="2"/>`;
   }
@@ -178,7 +182,9 @@
   // Colonies: the Room Over Time row, once a colony has a count
   function roomRowHtml(card, c) {
     if (!c.live.some((b) => L().binCount && L().binCount(b._d).n != null)) return "";
-    return `<button class="iso-row iso-more isoch-row" id="isochroom"><span aria-hidden="true">📈</span><span class="nm">Room Over Time<small>All your colonies added up, and springtail cultures</small></span><span class="chev" aria-hidden="true">›</span></button>`;
+    // (one line for a few colonies: on a 360 × 780 phone the 3-row list ended under + Log, l-casual)
+    const few = c.live.length <= 5;
+    return `<button class="iso-row iso-more isoch-row${few ? " few" : ""}" id="isochroom"><span aria-hidden="true">📈</span><span class="nm">Room Over Time${few ? "" : "<small>All your colonies added up, and springtail cultures</small>"}</span><span class="chev" aria-hidden="true">›</span></button>`;
   }
   // Money: the Breeder Money row, and the Sales Log (Buyer Book, Available List) once something was sold: a seller looks for
   // them on Money, not only under Colonies ⋯ Colony Tools
@@ -438,6 +444,7 @@
 .isoch-hint { margin: 8px 0 4px; }
 .isoch-chip { display: inline-flex; flex-direction: column; gap: 1px; border: 1px solid var(--w-leaf); border-radius: 14px; padding: 8px 12px; color: var(--w-leaf); font-weight: 700; min-height: 48px; box-sizing: border-box; justify-content: center; max-width: 100%; }
 .isoch-chip small { color: var(--w-soft); font-weight: 400; font-size: .86em; overflow-wrap: anywhere; }
+.isoch-row { display: flex; align-items: center; gap: 10px; min-height: 48px; } .isoch-row.few { padding-top: 4px; padding-bottom: 4px; }
 .isoch-row { width: 100%; background: none; border: 0; border-top: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; margin: 0 0 10px; padding: 8px 12px; border-radius: 14px; background: linear-gradient(160deg, var(--iso-card), var(--iso-card2)); border: 1px solid var(--iso-line); }
 .isoch-link { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 8px 0; background: none; border: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .isoch-link + .isoch-link { border-top: 1px solid var(--iso-line); }

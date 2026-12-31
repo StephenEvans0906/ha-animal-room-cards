@@ -284,7 +284,7 @@ label.chk input[type=checkbox] { width: 22px; height: 22px; margin: 0; accent-co
 .erow[data-row="gear"]:not(.rhead) > *, .erow[data-row="dose"]:not(.rhead) > *, .erow[data-row="wp"]:not(.rhead) > * { grid-column: auto !important; grid-row: auto !important; order: 3; flex: 1 1 max-content; min-width: 0; }
 .erow[data-row="gear"]:not(.rhead) > :first-child, .erow[data-row="dose"]:not(.rhead) > :first-child, .erow[data-row="wp"]:not(.rhead) > :first-child { order: 1; flex: 1 1 calc(100% - 56px); }
 .erow[data-row]:not(.rhead) > .rx { order: 2 !important; flex: 0 0 48px !important; width: 48px; height: 48px; min-height: 48px; padding: 0; margin: 0; }
-.erow[data-row="gear"] > .gacts, .erow[data-row="wp"] > .cust { order: 4 !important; flex: 1 1 100% !important; }
+.erow[data-row="gear"] > .gacts, .erow[data-row="wp"] > .cust, .erow[data-row="dose"] > .r-wd { order: 4 !important; flex: 1 1 100% !important; }
 .erow .rfl { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .erow input, .erow select { height: auto; min-height: 48px; padding-top: 10px; padding-bottom: 10px; line-height: 1.25; box-sizing: border-box; margin: 0; } /* (inputs and selects the same height: 48px, more for big text) */
 .erow .r-every, .erow .r-amt { width: 4.5em; flex: 0 0 auto; } .erow .r-lo, .erow .r-hi { width: 100%; }

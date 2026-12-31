@@ -18,6 +18,7 @@ const shape = (d) => JSON.stringify(Object.fromEntries(Object.entries({ ...d, fx
   const a = await boot({ setup: withLN });
   await a.w.IsoApp.samples(); await tick(250);
   a.w.localStorage.setItem("isopod/remind", "on");
+  a.w.localStorage.setItem("isopod/remEach", "1"); // (One Per Colony: the buttons are on those; the default is one summary, test5952)
   await log(a, "Rubber Ducky", "Misted & Fed", "2026-12-10"); await tick(900);
   const fire = (ev) => a.w.__ln.listeners.localNotificationActionPerformed(JSON.parse(JSON.stringify(ev)));
   check(typeof (a.w.__ln.listeners.localNotificationActionPerformed) === "function", "the app listens for reminder taps and buttons");
