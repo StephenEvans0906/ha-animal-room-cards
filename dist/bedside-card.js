@@ -46,6 +46,7 @@ button small{font-size:4.8vh;font-weight:500;color:var(--soft)}
 .dial .mid{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;text-align:center}
 .dial b{font-size:15vh;line-height:1;font-weight:600}
 .dial small{font-size:4.8vh;line-height:1.2;color:var(--soft);white-space:nowrap}
+.line{flex:1;display:flex;gap:1.6vw;min-height:0}.line button{flex:1}.line+.line{margin-top:2.4vh}
 .done .in{justify-content:center;gap:2.2vh}
 .done h1{font-size:13vh;margin:0;font-weight:600}
 .done p{margin:0;font-size:8vh;display:flex;gap:1.5vw;align-items:center}
@@ -168,8 +169,9 @@ const e = timed || this._events.find((x) => !x.at);
 if (!e && this._page === "night") return { text: "Nothing Planned", sub: "" };
 return e ? { text: e.name, sub: e.at ? (e.at < n ? "Now" : time(e.at)) : "All Day" } : { text: "Nothing Planned", sub: "Calendar" };
 }
-_call(service, data, say) {
+_call(service, data, say, wait) {
 const [d, s] = service.split(".");
+if (wait) { this._note = wait; this._toastEnd = Date.now() + 40000; } // said at once; a script answers only when it is done
 Promise.resolve().then(() => this._h.callService(d, s, data || {})).then(() => say && this._toast(say), () => this._toast("Didn't Work · Try Again"));
 }
 _toast(t) { this._note = t; this._toastEnd = Date.now() + 2500; this._draw(); }
@@ -264,8 +266,13 @@ if (what === "night" && this._c.tomorrow) { this._forecast(); this._calendar(thi
 else if (what === "room") { // room.on: full light again after a low one, which the bulbs would otherwise remember
 const s = this._h.states[a.room.entity]; if (a.room.on && s && s.state === "off") this._call("light.turn_on", { entity_id: a.room.entity, ...a.room.on }); else this._call("homeassistant.toggle", { entity_id: a.room.entity });
 }
-else if (what === "fan") { this._page = "fan"; this._opened = n; }
-else if (what.startsWith("fan:")) { const m = Number(what.slice(4)); this._call(this._c.fan.service, { minutes: m }, m ? "Fan Sent" : "Stop Sent"); this._page = "panel"; this._opened = n; }
+else if (what === "fan") { this._page = "fan"; this._opened = n; this._sure = null; }
+else if (what === "extra") { const x = this._c.extra; this._call(x.service, x.data, x.say || "Done", x.wait || "Sending"); }
+else if (what.startsWith("mode:")) { // one with "sure" asks first, on the button itself
+const x = this._c.climate.modes[Number(what.slice(5))];
+if (x.sure && this._sure !== x) { this._sure = x; this._opened = n; } else { this._sure = null; clearTimeout(this._send); this._want = undefined; this._call(x.service, x.data, x.say || `Set To ${x.name}`, x.wait || "Sending"); this._page = "panel"; this._opened = n; }
+}
+else if (what.startsWith("fan:")) { clearTimeout(this._send); this._want = undefined; const m = Number(what.slice(4)); this._call(this._c.fan.service, { minutes: m }, m ? "Fan On" : "Fan Stopped", m ? "Starting The Fan" : "Stopping The Fan"); this._page = "panel"; this._opened = n; }
 this._draw();
 }
 _status() {
@@ -284,14 +291,18 @@ const v = this._v, [s, bad, many] = this._status(), ok = `<div class="ok${bad ? 
 const clk = `<div class="clk">${hm(now)}<small>${now.getHours() >= 12 ? "PM" : "AM"}</small></div>`, ic = (i) => `<ha-icon icon="${esc(i)}"></ha-icon>`;
 if (this._who) return ["who", `<img alt="" src="${esc(this._who.src)}"><div class="say${this._cam() ? " more" : ""}"><span>${esc(this._who.where)}</span><span>${time(this._who.at)}</span></div>${this._acts(ic)}`];
 if (this._page === "panel") {
-const h = this._heat(), a = this._c.lights || {}, lit = a.room && this._h.states[a.room.entity] && this._h.states[a.room.entity].state === "on", fan = this._on("fan_on");
+const h = this._heat(), a = this._c.lights || {}, lit = a.room && this._h.states[a.room.entity] && this._h.states[a.room.entity].state === "on", fan = this._on("fan_on"), x = this._c.extra, xs = x && x.entity && (this._h.states[x.entity] || {}).state;
 return ["up", `<div class="in"><div class="top">${clk}${ok}</div><div class="grid">
 <button data-do="night"${a.hide_off ? ' class="wide"' : ""}>${ic("mdi:weather-night")}Good Night</button>${a.hide_off ? "" : `<button data-do="off">${ic("mdi:lightbulb-off-outline")}All Off</button>`}
 ${a.room ? `<button data-do="room" class="${lit ? "on" : ""}" aria-pressed="${!!lit}">${ic(lit ? "mdi:lightbulb" : "mdi:lightbulb-outline")}${esc(a.room.name)}</button>` : ""}
-<div class="dial"><button data-do="down" aria-label="Cooler"${h.ok ? "" : " disabled"}>${ic("mdi:minus")}</button><div class="mid"><b>${h.ok ? Math.round(h.set) + "°" : esc(v.inside || "–")}</b><small>${esc(v.heat_line || "")}</small></div><button data-do="up" aria-label="Warmer"${h.ok ? "" : " disabled"}>${ic("mdi:plus")}</button></div>
-<button data-do="fan" class="${fan ? "on" : ""}">${ic("mdi:fan")}Fan Only</button></div></div>`];
+<div class="dial"><button data-do="down" aria-label="Cooler"${h.ok ? "" : " disabled"}>${ic("mdi:minus")}</button><button class="mid" data-do="fan" aria-label="Thermostat Options"><b>${h.ok ? Math.round(h.set) + "°" : esc(v.inside || "–")}</b><small>${esc(v.heat_line || "")}</small></button><button data-do="up" aria-label="Warmer"${h.ok ? "" : " disabled"}>${ic("mdi:plus")}</button></div>
+${x ? `<button data-do="extra" class="${xs === "on" ? "on" : ""}"${x.entity && ["unavailable", "unknown", undefined].includes(xs) ? " disabled" : ""}>${ic(x.icon)}${esc(x.name)}</button>` : `<button data-do="fan" class="${fan ? "on" : ""}">${ic("mdi:fan")}Fan Only</button>`}</div></div>`];
 }
-if (this._page === "fan") return ["up", `<div class="in"><div class="top">${clk}<div class="ok">${esc(v.fan_line || "Fan Only")}</div></div><div class="grid${this._on("fan_on") ? "" : " two"}">${this._c.fan.items.filter((x) => x.minutes || this._on("fan_on")).map((x) => `<button data-do="fan:${Number(x.minutes)}"${x.minutes ? "" : ' class="wide"'}>${esc(x.name)}</button>`).join("")}</div></div>`];
+if (this._page === "fan") {
+const run = this._on("fan_on"), x = this._c.climate || {}, st = (this._h.states[x.entity] || {}).state, times = this._c.fan.items.filter((y) => y.minutes || run);
+const modes = (x.modes || []).map((y, i) => `<button data-do="mode:${i}" class="${y.state === st && !run ? "on" : ""}">${ic(y.icon)}${esc(this._sure === y ? y.sure : y.name)}</button>`).join("");
+return ["up", `<div class="in"><div class="top">${clk}<div class="ok">${esc((modes ? v.heat_line : v.fan_line) || "Fan Only")}</div></div>${modes ? `<div class="line">${modes}</div>` : ""}<div class="line">${times.map((y) => `<button data-do="fan:${Number(y.minutes)}">${ic(y.minutes ? "mdi:fan" : "mdi:fan-off")}${esc(y.name)}</button>`).join("")}</div></div>`];
+}
 if (this._page === "night" || this._page === "off") {
 const on = Number(this._page === "night" && v.night_on !== undefined ? v.night_on : v.lights_on) || 0, waiting = on && Date.now() - this._offAt < 12000, l = this._page === "night" ? lines(v.still) : [];
 const head = `<h1>${this._page === "night" ? "Good Night" : "All Off"}</h1><p class="${on && !waiting ? "bad" : ""}">${waiting ? "Turning Lights Off" : on ? `${on} Light${on > 1 ? "s" : ""} Still On` : "Lights Are Off"}</p>

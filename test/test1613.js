@@ -49,7 +49,17 @@ const same = (a, b, m) => assert.strictEqual(JSON.stringify(a), JSON.stringify(b
   st["light.den"].state = "on"; await put(); assert.ok($("[data-do=room].on"));
   // fan: hours, and Stop only while it runs
   later(2000); click("[data-do=fan]"); same([...c.shadowRoot.querySelectorAll("button")].map((x) => x.textContent), ["1 Hour"]); await say("fan_on", true); assert.strictEqual(c.shadowRoot.querySelectorAll("button").length, 2);
-  later(2000); for (let i = 0; i < 6; i++) { const b = $("[data-do='fan:60']"); if (b) click(b); } await tick(); same(calls.splice(0), [["script.fan", { minutes: 60 }]]); assert.match(text(), /Fan Sent/);
+  later(2000); for (let i = 0; i < 6; i++) { const b = $("[data-do='fan:60']"); if (b) click(b); } await tick(); same(calls.splice(0), [["script.fan", { minutes: 60 }]]); assert.match(text(), /Fan On/);
+  // tapping the temperature opens the modes and the fan times; one with "sure" asks first, and many quick taps never answer it
+  const slow = () => { let done; const h = hass(), was = h.callService; h.callService = (...x) => { was(...x); return new Promise((r) => (done = r)); }; c.hass = h; return () => done(); };
+  Object.assign(c._c.climate, { modes: [{ name: "Heat", icon: "i", state: "heat", service: "script.mode", data: { mode: "heat" } }, { name: "Off", icon: "i", state: "off", sure: "Turn Off?", service: "script.mode", data: { mode: "off" } }] });
+  await say("fan_on", false); later(3000); c._tick(); click("[data-do=up]"); click("[data-do=fan].mid"); assert.ok($("[data-do='mode:0'].on")); assert.ok(!$("[data-do='fan:0']"));
+  later(2000); for (let i = 0; i < 12; i++) { const b = $("[data-do='mode:1']"); if (b) click(b); } await tick(); same(calls, []); assert.match(text(), /Turn Off\?/);
+  later(2000); let finish = slow(); click("[data-do='mode:1']"); await tick(1000); same(calls.splice(0), [["script.mode", { mode: "off" }]], "the temperature that was waiting is not sent after it"); assert.match(text(), /Sending/, "said before it is done"); finish(); await tick(); assert.match(text(), /Set To Off/); await put();
+  await say("fan_on", true); later(2000); click("[data-do=fan].mid"); assert.ok(!$(".line .on"), "the fan runs: no mode is lit"); assert.ok($("[data-do='fan:0']")); later(2000); finish = slow(); click("[data-do='fan:0']"); await tick(); assert.match(text(), /Stopping The Fan/); finish(); await tick(); assert.match(text(), /Fan Stopped/); calls.length = 0; await put(); delete c._c.climate.modes;
+  // a button of your own in place of Fan Only
+  c._c.extra = { name: "Shoo", icon: "i", entity: "switch.x", service: "script.shoo", wait: "Shooing" }; c._was = ""; c._draw(); assert.ok($("[data-do=extra]").disabled, "not connected"); st["switch.x"] = { state: "off", attributes: {} }; await put();
+  later(2000); finish = slow(); for (let i = 0; i < 12; i++) click("[data-do=extra]"); await tick(); same(calls.splice(0), [["script.shoo", null]].map(([a]) => [a, {}])); assert.match(text(), /Shooing/); finish(); await tick(); assert.match(text(), /Done/); st["switch.x"].state = "on"; await put(); assert.ok($("[data-do=extra].on")); delete c._c.extra;
   // good night: many quick taps are one, the lights are followed, then what is still open
   later(2000); await say("still", "Truck Not Plugged In"); for (let i = 0; i < 12; i++) { const b = $("[data-do=night]") || $("[data-do=back]"); if (b) click(b); } await tick(); same(calls.splice(0), [["script.off", { do: "off" }]]);
   assert.match(text(), /Good Night ?Turning Lights Off.*Truck Not Plugged In/); await say("lights_on", 0); assert.match(text(), /Lights Are Off/); await say("still", ""); assert.match(text(), /Everything Is Set/);
