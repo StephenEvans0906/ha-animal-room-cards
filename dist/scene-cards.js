@@ -1365,7 +1365,7 @@ if (far !== this.hasAttribute("data-far") && (far || Date.now() - (this._touched
 if (w.drift && Date.now() - (this._touched || 0) > 60000) { const n = Math.floor(Date.now() / 600000) % 8, [x, y] = [[0, 0], [3, 2], [4, -2], [1, -4], [-3, -3], [-4, 1], [-2, 4], [2, 3]][n]; if (this._drift !== n) { this._drift = n; this.style.setProperty("--dx", `${x}px`); this.style.setProperty("--dy", `${y}px`); } }
 const card = this.shadowRoot && this.shadowRoot.querySelector("month-card"), page = this._pageEl;
 if (card && page) {
-const k = [this.hasAttribute("data-far"), this._tellKey, card.rows].join(), steps = [() => card.setAttribute("tight", ""), () => this.setAttribute("data-snug", ""), () => this.setAttribute("data-snug", "2")];
+const k = [this.hasAttribute("data-far"), this._tellKey, card.rows, window.innerWidth, window.innerHeight].join(), steps = [() => card.setAttribute("tight", ""), () => this.setAttribute("data-snug", ""), () => this.setAttribute("data-snug", "2")];
 const large = () => { this._room = 0; card.removeAttribute("tight"); this.removeAttribute("data-snug"); }, over = () => this._room < steps.length && getComputedStyle(this).display === "grid" && page.scrollHeight > page.clientHeight + 2;
 if (k !== this._roomKey) { this._roomKey = k; this._roomAt = Date.now(); this._roomTry = 0; large(); }
 if (this._room && Date.now() - this._roomAt > [8000, 60000, Infinity][this._roomTry]) { this._roomTry++; large(); while (over()) steps[this._room++](); }

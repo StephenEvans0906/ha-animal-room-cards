@@ -1524,7 +1524,7 @@ const define = (Base) => {
       // Coming events only where there is room for them
       const card = this.shadowRoot && this.shadowRoot.querySelector("month-card"), page = this._pageEl;
       if (card && page) {
-        const k = [this.hasAttribute("data-far"), this._tellKey, card.rows].join(), steps = [() => card.setAttribute("tight", ""), () => this.setAttribute("data-snug", ""), () => this.setAttribute("data-snug", "2")];
+        const k = [this.hasAttribute("data-far"), this._tellKey, card.rows, window.innerWidth, window.innerHeight].join(), steps = [() => card.setAttribute("tight", ""), () => this.setAttribute("data-snug", ""), () => this.setAttribute("data-snug", "2")];
         const large = () => { this._room = 0; card.removeAttribute("tight"); this.removeAttribute("data-snug"); }, over = () => this._room < steps.length && getComputedStyle(this).display === "grid" && page.scrollHeight > page.clientHeight + 2;
         if (k !== this._roomKey) { this._roomKey = k; this._roomAt = Date.now(); this._roomTry = 0; large(); }
         // While the page loads something can be too tall for a moment: the large size gets another chance after 8 seconds and after a minute, tried and measured before anything is painted
