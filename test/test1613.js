@@ -5,7 +5,7 @@ const assert = require("assert"), fs = require("fs"), path = require("path"), { 
 const same = (a, b, m) => assert.strictEqual(JSON.stringify(a), JSON.stringify(b), m);
 (async () => {
   const w = new JSDOM("<!DOCTYPE html><body></body>", { url: "http://localhost/", runScripts: "outside-only", pretendToBeVisual: true }).window;
-  w.Image = class { set src(p) { setTimeout(() => (/bad/.test(p) ? this.onerror() : this.onload()), 1); } };
+  w.Image = class { get src() { return this._s; } set src(p) { this._s = p; setTimeout(() => (/bad/.test(p) ? this.onerror() : this.onload()), 1); } };
   w.eval(fs.readFileSync(path.join(__dirname, "../dist/bedside-card.js"), "utf8"));
   let skew = 0; const real = w.Date.now.bind(w.Date); w.Date.now = () => real() + skew;
   const subs = {}, calls = []; let gone = 0, failNext = false, events = [];
@@ -106,6 +106,9 @@ const same = (a, b, m) => assert.strictEqual(JSON.stringify(a), JSON.stringify(b
   st["camera.y"].state = "streaming"; st["timer.y"].state = "active"; await put(); c._tick(); await tick(); later(3100); c._tick(); await tick(); c._tick(); await tick(); assert.strictEqual($(".live small").textContent, "Live"); assert.strictEqual($(".live video").muted, true);
   st["timer.y"].state = "idle"; await put(); c._tick(); await tick(); assert.ok(!$(".live")); same(calls.splice(0), [["script.cam", { cam: "camera.y", action: "close" }]]); assert.match(cls(), /clock/);
   c._seen = ""; st["camera.y"].state = "idle"; await put(); await say("stranger", `${s()}|/media/local/b.jpg|Yard`); await tick(); click("[data-do=watch]"); $(".live").click(); assert.ok($(".live"), "the second half of a double tap does not close it"); later(1000); $(".live").click(); assert.ok(!$(".live")); calls.length = 0;
+  // live_stills: pictures instead of video, stopped when it is closed
+  c._c.live_stills = true; st["camera.y"] = { state: "streaming", attributes: { access_token: "k&1" } }; st["timer.y"].state = "active"; await put(); c._seen = ""; later(5000); await say("stranger", `${s()}|/media/local/b.jpg|Yard`); await tick(); click("[data-do=watch]"); c._tick(); later(1600); c._tick(); await tick(30);
+  assert.match($(".live img").getAttribute("src"), /camera_proxy\/camera\.y\?token=k%261&t=/); c._tick(); assert.strictEqual($(".live small").textContent, "Live"); later(1000); $(".live").click(); assert.ok(!$(".live")); calls.length = 0;
   c.remove(); await tick(); assert.strictEqual(gone, T.length + 1); assert.strictEqual(c._t, null);
   // the page frame (dist/scene-cards.js) waits for a card whose file arrives later instead of saying it couldn't load
   for (const f of ["../cards/home-card.js", "../dist/scene-cards.js"]) w.eval(fs.readFileSync(path.join(__dirname, f), "utf8"));

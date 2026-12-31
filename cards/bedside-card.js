@@ -236,6 +236,7 @@ class BedsideCard extends HTMLElement {
       return say(n - f.asked > 85000 ? "Camera Didn't Answer" : "Waking Up The Camera");
     }
     f.ran = f.ran || n;
+    if (this._c.live_stills) { if (!f.card && n - f.ran >= 1500) { f.card = {}; this._frames(f); } return say(f.fresh && n - f.fresh < 8000 ? "Live" : "Starting The Video"); }
     if (!f.card && n - f.ran >= 3000) { // asked too soon, the video fails and is only tried again 10 seconds later
       f.card = {};
       try {
@@ -245,6 +246,17 @@ class BedsideCard extends HTMLElement {
       } catch (e) { return say("No Video"); }
     }
     const airs = !!f.card && this._airs(f.el.querySelector(".film")); f.el.classList.toggle("airing", airs); say(airs ? "Live" : "Starting The Video");
+  }
+  // For a screen whose chip cannot play the camera's video (live_stills): one fresh picture after another from the running camera
+  _frames(f) {
+    const next = () => {
+      if (this._film !== f) return;
+      const a = ((this._h.states[f.x.entity] || {}).attributes || {}).access_token, i = new Image(), t = Date.now(), again = (ms) => setTimeout(next, Math.max(150, ms - (Date.now() - t)));
+      i.onload = () => { if (this._film !== f) return; f.fresh = Date.now(); f.el.querySelector("img").src = i.src; again(1000); };
+      i.onerror = () => again(2000);
+      i.src = `/api/camera_proxy/${f.x.entity}?token=${encodeURIComponent(a || "")}&t=${t}`;
+    };
+    next();
   }
   _shut() {
     const f = this._film; if (!f) return; this._film = null; f.el.remove(); this._opened = Date.now();
