@@ -246,6 +246,10 @@
     "5d17d50a": {
       "subject": "Corkbark Pro: the temp tile opens Add A Govee Sensor when there's no reading or sensor",
       "covers": "Many fixes"
+    },
+    "0597bedd": {
+      "subject": "Corkbark Pro: Govee readings kept for the Temperature and Humidity charts (one point per 30 min on the record, batched saves), Log It de-dupes the same reading within 10 minutes, the temp tile reads temperature first (test6114)",
+      "covers": "Pro: Cloud Backup, Genetics Calculator, Govee"
     }
   }
 }
