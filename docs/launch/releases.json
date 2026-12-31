@@ -33,7 +33,9 @@
       "pending": {
         "version": "1.0.5",
         "date": "2026-12-31",
-        "status": "Prepared; build and submit with screenshots: true so the iPad 13\" set goes up"
+        "status": "Submitted to App Review 2026-12-31 ~10:55 AM AZ (siphon-ios-submit, after a dry run): iPad on, 13\" iPad + 6.9\"/6.5\" screenshots; releases automatically after approval. Mac (Designed for iPad) to be turned off by the PC session (handoff-play-batch-dec31.md). Move it up once it's live, and bump site/app-versions.json",
+        "build": 5040,
+        "commit": "072a186f"
       }
     }
   },
