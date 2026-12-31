@@ -117,6 +117,9 @@ const AUDIT = String.raw`window.__sweepAudit = function (opts = {}) {
   for (const e of taps) {
     const v = visRect(e); if (!v) continue;
     const r = e.getBoundingClientRect();
+    // cut off at the side (Dec 30 2026: Corkbark's photo view Delete ran past the screen edge and nothing flagged it); a
+    // sideways-scrolling row of chips is meant to run past the edge
+    if (v.x2 - v.x1 < r.width - 2) { let row = false; for (let n = e.parentNode || e.host; n && n.nodeType === 1; n = n.parentNode || n.host) { const ox = cs(n).overflowX, oy = cs(n).overflowY; if ((ox === "auto" || ox === "scroll") && oy !== "auto" && oy !== "scroll" && n.scrollWidth > n.clientWidth + 1) { row = true; break; } } if (!row) add("cut off", e, "only " + Math.round(v.x2 - v.x1) + " of " + Math.round(r.width) + "px wide shows"); }
     // a checkbox or radio's tap area is its label row
     const lab = e.matches("input[type=checkbox], input[type=radio]") ? e.closest("label") : null;
     const rr = lab ? lab.getBoundingClientRect() : r;

@@ -46,6 +46,8 @@ function scenes() {
     { name: "animal-history", go: atab("history") },
     { name: "animal-photos", go: atab("photos") },
     { name: "animal-details", go: atab("details") },
+    // the full photo view (Dec 30 2026: its Delete button ran off the screen with big text; no scene showed it)
+    { name: "photo-view", go: async (H) => { if (!(await animal(H))) return false; await H.page.evaluate(async () => { const R = window.__reptile, c = document.createElement("canvas"); c.width = 300; c.height = 400; c.getContext("2d").fillRect(0, 0, 300, 400); await R.db.addPhoto(R.ui.animal, c.toDataURL("image/jpeg"), Date.now()); }); if (!(await H.tap("[data-act=atab][data-t=photos]"))) return false; await H.wait(500); return H.tap("[data-act=phview]"); } },
     { name: "edit-animal", go: async (H) => (await animal(H)) && H.tap("[data-act=editanimal]") },
     { name: "log-weight", go: logk("weight") },
     { name: "log-shed", go: logk("shed") },

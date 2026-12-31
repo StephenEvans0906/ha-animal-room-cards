@@ -392,7 +392,7 @@ main .card .acts .btn { flex: 1 1 9rem; }
 .sheet.k-full .acts.stick, .sheet .k-sheet-foot.acts { margin-top: 18px; }
 .k-sheet-foot.acts .btn { flex: 1 1 0; }
 .k-sheet-foot.acts .btn.acc { flex: 1.4 1 0; }
-.sheet .k-sheet-foot.acts, .sheet .k-sheet-foot.acts.stick { position: sticky; bottom: 0; display: flex; flex-wrap: nowrap; gap: var(--k-sp3); margin: var(--k-sp4) calc(-1 * var(--k-sp4)) 0; padding: var(--k-sp3) var(--k-sp4) calc(var(--k-sp3) + var(--k-ib)); background: var(--k-sheet-bg); }
+.sheet .k-sheet-foot.acts, .sheet .k-sheet-foot.acts.stick { position: sticky; bottom: 0; display: flex; flex-wrap: wrap; gap: var(--k-sp3); margin: var(--k-sp4) calc(-1 * var(--k-sp4)) 0; padding: var(--k-sp3) var(--k-sp4) calc(var(--k-sp3) + var(--k-ib)); background: var(--k-sheet-bg); }
 .sheet.k-sheet .k-sheet-foot.acts { bottom: calc(-1 * (var(--k-sp4) + var(--k-ib))); margin-bottom: calc(-1 * (var(--k-sp4) + var(--k-ib))); }
 @media (min-width: 840px) { .sheet.k-sheet .k-sheet-foot.acts { bottom: calc(-1 * var(--k-sp4)); margin-bottom: calc(-1 * var(--k-sp4)); } .sheet .k-sheet-foot.acts { padding-bottom: var(--k-sp3); } }
 /* the shared kit's main list (step 8): rows and photo cards */
