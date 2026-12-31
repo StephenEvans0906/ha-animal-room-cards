@@ -40,6 +40,10 @@ const SHOT_ALLOWED = [
   /^GET v1\/appStoreVersionLocalizations\/[\w-]+\/appScreenshotSets$/, /^GET v1\/appScreenshotSets\/[\w-]+\/appScreenshots$/,
   /^POST v1\/(appScreenshotSets|appScreenshots)$/, /^PATCH v1\/appScreenshots\/[\w-]+$/, /^DELETE v1\/appScreenshots\/[\w-]+$/,
 ];
+// With --shots, the smaller iPhone sets left over from older versions are removed, so Apple scales the new 6.9"/6.5" ones
+// down for those phones (and iPads showing iPhone shots). Dec 30 2026: 1.0.3 kept 1.0.2's 6.1" set, and iPads and smaller
+// iPhones still showed the old screenshots after release.
+const STALE_IPHONE = ["APP_IPHONE_61", "APP_IPHONE_58", "APP_IPHONE_55", "APP_IPHONE_47", "APP_IPHONE_40", "APP_IPHONE_35"];
 const LIVE = ["READY_FOR_SALE", "READY_FOR_DISTRIBUTION"];
 const BUSY = ["WAITING_FOR_REVIEW", "IN_REVIEW", "PENDING_DEVELOPER_RELEASE", "PENDING_APPLE_RELEASE", "ACCEPTED", "PROCESSING_FOR_DISTRIBUTION"];
 const EDITABLE = ["PREPARE_FOR_SUBMISSION", "DEVELOPER_REJECTED", "REJECTED", "METADATA_REJECTED", "READY_FOR_REVIEW", "INVALID_BINARY"];
@@ -175,6 +179,17 @@ async function run({ apply = false, build = null, resubmit = false, commit = nul
         await wait(10000);
       }
     }]);
+  }
+  const dropStale = async (s) => {
+    const l = await locOf(s.v.id);
+    if (!l) return;
+    const sets = await Shots.readSets(api, l.id, "v1/");
+    for (const t of STALE_IPHONE) for (const x of (sets[t] || { shots: [] }).shots) await api.call("DELETE", `v1/appScreenshots/${x.id}`); // emptied, never the set itself
+  };
+  if (pics && !v) steps.push([`remove the older smaller-iPhone screenshot sets Apple copies from the live version (6.9" and 6.5" are scaled down for those)`, dropStale]);
+  else if (pics) {
+    const stale = STALE_IPHONE.filter((t) => shotsNow[t] && shotsNow[t].shots.length);
+    if (stale.length) steps.push([`remove the old smaller-iPhone screenshots of ${VERSION} (${stale.map((t) => `${t}: ${shotsNow[t].shots.length}`).join(", ")}), so the new 6.9" and 6.5" ones show on those phones and on iPad`, dropStale]);
   }
   if (b) {
     if (b.attributes.usesNonExemptEncryption == null) steps.push(["answer export compliance: no non-exempt encryption", () => api.call("PATCH", `v1/builds/${b.id}`, { data: { type: "builds", id: b.id, attributes: { usesNonExemptEncryption: false } } })]);
