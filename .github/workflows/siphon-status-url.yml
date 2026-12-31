@@ -1,4 +1,4 @@
-name: Siphon purchase notice link
+name: App purchase notice links
 # Points Siphon's App Store Server Notifications at the link in the SIPHON_STATUS_URL secret. Run by hand after
 # making a new Home Assistant webhook. Prints only whether Apple kept it, never the link.
 on:

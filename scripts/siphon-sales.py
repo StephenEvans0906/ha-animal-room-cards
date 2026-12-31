@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Morning App Store summary for Siphon, sent to Stephen's phone through Home Assistant.
+"""Morning App Store summary for Siphon, Corkbark and Leaflitter, sent to Stephen's phone through Home Assistant.
 
 Run by .github/workflows/siphon-sales.yml. Reads yesterday's (Pacific time) daily SALES report from the App Store
 Connect API and posts one short line to the SALES_HOOK webhook (the "Siphon Sales Pings" automation in Home Assistant).
@@ -15,7 +15,11 @@ API = "https://api.appstoreconnect.apple.com"
 FIRST = {"1", "1F", "1T", "F1", "1E", "1EP", "1EU"}
 AGAIN = {"3", "3F", "3T", "F3"}
 IAP = {"IA1", "IA9", "IAY", "IAC", "FI1"}
-PLAN = {"siphon_pro_yearly": "Yearly", "siphon_pro_monthly": "Monthly", "siphon_pro": "Lifetime"}
+PLAN = {"pro_yearly": "Yearly", "pro_monthly": "Monthly", "pro": "Lifetime"}
+# One summary per app (Dec 30 2026: Corkbark and Leaflitter added). Download rows carry the app's Apple id; Pro rows
+# carry the product SKU, which starts with the app's prefix. Home Assistant files each post under its "app".
+APPS = [("siphon", "Siphon", "6851736963", "siphon_"), ("corkbark", "Corkbark", "6853262620", "reptile_"),
+        ("leaflitter", "Leaflitter", "6853262657", "isopod_")]
 
 
 def token():
@@ -30,11 +34,11 @@ def call(url):
         return r.read()
 
 
-def post_hook(title, message):
-    req = urllib.request.Request(os.environ["SALES_HOOK"], data=json.dumps({"title": title, "message": message}).encode(),
+def post_hook(app, title, message):
+    req = urllib.request.Request(os.environ["SALES_HOOK"], data=json.dumps({"app": app, "title": title, "message": message}).encode(),
                                  headers={"Content-Type": "application/json"}, method="POST")
     with urllib.request.urlopen(req, timeout=30) as r:
-        print("sent", r.status)
+        print(app, "sent", r.status)
 
 
 def summary():
@@ -70,6 +74,13 @@ def summary():
             except urllib.error.HTTPError as e2:
                 print("key check: /v1/apps also fails, HTTP", e2.code)
             sys.exit(1)
+    label = f"{day.strftime('%a, %b')} {day.day}"
+    for key, name, apple_id, prefix in APPS:
+        mine = [r for r in rows if r.get("Apple Identifier", "") == apple_id or r.get("SKU", "").startswith(prefix)]
+        post_hook(key, f"📊 {name} · {label}", line(mine, prefix))
+
+
+def line(rows, prefix):
     first = again = 0
     plans, money = {}, {}
     for r in rows:
@@ -80,11 +91,11 @@ def summary():
         elif t in AGAIN:
             again += n
         elif t in IAP:
-            name = PLAN.get(r.get("SKU", ""), r.get("Title", "Pro"))
+            sku = r.get("SKU", "")
+            name = PLAN.get(sku[len(prefix):] if sku.startswith(prefix) else sku, r.get("Title", "Pro"))
             plans[name] = plans.get(name, 0) + n
             cur = r.get("Currency of Proceeds", "USD")
             money[cur] = money.get(cur, 0.0) + n * float(r.get("Developer Proceeds", "0") or 0)
-    label = f"{day.strftime('%a, %b')} {day.day}"
     parts = [f"{first} Download{'' if first == 1 else 's'}"]
     if again:
         parts.append(f"{again} Re-Download{'' if again == 1 else 's'}")
@@ -94,8 +105,7 @@ def summary():
         parts.append("You Earn " + ", ".join(("$%.2f" % v) if c == "USD" else f"{v:.2f} {c}" for c, v in money.items()))
     elif not plans:
         parts.append("No Purchases")
-    post_hook(f"📊 Siphon · {label}", " · ".join(parts))
-
+    return " · ".join(parts)
 
 if __name__ == "__main__":
     summary()

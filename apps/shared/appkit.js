@@ -849,7 +849,7 @@ details.k-fsect > summary:focus-visible { outline: 2px solid var(--k-accent); ou
       }
       // a leading emoji the kit draws as a line icon (only in the button's first text, never an item's avatar)
       let t = null; { const wk = W.document.createTreeWalker(b, 4); for (let x = wk.nextNode(); x; x = wk.nextNode()) { if (!x.textContent.trim()) continue; const hid = x.parentElement && x.parentElement.closest("[hidden], .k-bi, svg"); if (hid && b.contains(hid)) continue; t = x; break; } } // (hidden inside the button only: a closed tab's panel still gets its icons)
-      if (t && t.parentElement && t.parentElement.closest(".k-row-av, .k-hero-av, .k-empty-pic")) return; // (an avatar: rowIcons' job, or the item's own emoji)
+      if (t && t.parentElement && t.parentElement.closest(".k-row-av, .k-hero-av, .k-empty-pic, .k-pcard-ph")) return; // (an avatar: rowIcons' job, or the item's own emoji)
       if (!t || b.querySelector(".k-bi")) return;
       if (t.parentElement && t.parentElement.closest("[data-kown]")) return; // (an item's own name the person typed: their emoji stays, R11 finding 14)
       const m = EMO_LEAD.exec(t.textContent); if (!m) return;
