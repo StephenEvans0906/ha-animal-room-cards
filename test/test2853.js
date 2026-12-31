@@ -31,7 +31,7 @@ const { boot, check, done, tick } = require("./iso-boot.js");
   await a.tab("colonies");
   const bin = a.$$("[data-open]")[0] || a.$$(".iso-bin, .iso-row")[0];
   if (bin) { await a.click(bin, 150); }
-  for (const id of ["qty", "fnote"]) { const el = a.$(`#${id}`); if (el) check(el.getAttribute("aria-label") && el.getAttribute("aria-label") === el.getAttribute("placeholder"), `#${id} has a name (${el.getAttribute("aria-label")})`); }
+  for (const id of ["qty", "fnote"]) { const el = a.$(`#${id}`); if (el) check(el.getAttribute("aria-label") && el.closest("label") && el.closest("label").textContent.trim() === el.getAttribute("aria-label"), `#${id} has a name and a label that says it (${el.getAttribute("aria-label")})`); } // (a label over each box: Duet E14 #9)
   check(a.$("#fnote"), "the colony popup has its Note box");
   done("test2853");
 })().catch((e) => { console.error(e); process.exit(1); });

@@ -2456,13 +2456,13 @@ class IsopodRoomCard extends RoomCardBase {
       const bk = this._binKey(b);
       const blocksHtml = `${this._jobsBlockHtml(b, busy)}${bk ? this._phThumb(bk, "phbanner", name) : ""}${bk ? this._ptlHtml(bk, name, d) : ""}${this._coursesHtml(b)}${this._ordersHtml(name)}${this._growthHtml(b)}${this._weeksHtml(b, weeks)}${this._ig() ? this._ig().binHtml(this, b) : ""}${this._sect("Care Card", { right: `<button class="link small" id="editcare">✏️ Edit Care</button>` })}${careHtml}`;
       const logFormHtml = `<select id="ev" aria-label="What Happened">${evOpts.map((e) => `<option value="${esc(e)}" ${e === ev ? "selected" : ""}>${esc(e)}</option>`).join("")}</select>
-        ${qp ? `<input id="qty" inputmode="numeric" placeholder="${esc(qp)}" aria-label="${esc(qp)}">` : ""}
-        ${ev === "Split" ? `<label>Into<select id="fsplit">${(() => { const into = bins.filter((x) => !x._d.archived && x.summary !== name && !this._lineCheck(name, x.summary).block); return `${into.map((x) => `<option value="${esc(x.summary)}">${esc(x.summary)}</option>`).join("")}<option value="${I_NEW_BIN}" ${into.length ? "" : "selected"}>➕ New Bin</option>`; })()}</select></label><div id="fsplitwarn"></div><input id="fsplitnew" maxlength="200" aria-label="New Bin Name" placeholder="New Bin Name (Blank: ${esc(this._nextBinName(name))})">` : ""}
+        ${qp ? `<label>${esc(qp)}<input id="qty" inputmode="numeric" aria-label="${esc(qp)}"></label>` : ""}
+        ${ev === "Split" ? `<label>Into<select id="fsplit">${(() => { const into = bins.filter((x) => !x._d.archived && x.summary !== name && !this._lineCheck(name, x.summary).block); return `${into.map((x) => `<option value="${esc(x.summary)}">${esc(x.summary)}</option>`).join("")}<option value="${I_NEW_BIN}" ${into.length ? "" : "selected"}>➕ New Bin</option>`; })()}</select></label><div id="fsplitwarn"></div><label id="fsplitnewl">New Bin Name<input id="fsplitnew" maxlength="200" aria-label="New Bin Name" placeholder="Blank: ${esc(this._nextBinName(name))}"></label>` : ""}
         ${KIND_CHIPS[ev] ? `<div class="lchips" role="group" aria-label="${KIND_CHIPS[ev][0]} (Optional)">${KIND_CHIPS[ev][1].map((k, i) => `<button type="button" data-fkind="${esc(k)}" aria-pressed="false" ${i >= 4 ? 'class="fkx" style="display:none"' : ""}>${esc(k)}</button>`).join("")}${KIND_CHIPS[ev][1].length > 4 ? `<button type="button" id="fkmore" aria-expanded="false">More…</button>` : ""}</div>` : ""}
         ${FOODS[ev] ? (() => { const last = this._lastFoods(name, ev), list = [...last, ...FOODS[ev].filter((f) => !last.some((l) => l.toLowerCase() === f.toLowerCase()))].slice(0, Math.max(4, last.length)); return `<div class="lchips" role="group" aria-label="What Was Fed">${list.map((f) => `<button type="button" data-ffood="${esc(f)}" aria-pressed="${f === last[0]}" class="${f === last[0] ? "on" : ""}">${esc(f)}</button>`).join("")}</div><input id="ffood" maxlength="60" aria-label="What Was Fed" placeholder="What Was Fed (Optional)" value="${esc(last[0] || "")}">`; })() : ""}
-        <input id="fnote" placeholder="${esc(np)}" aria-label="${esc(np)}">
+        <label>${esc(np)}<input id="fnote" aria-label="${esc(np)}"></label>
         ${ev === "Litter / Substrate Top-Up" && this._supplies().length ? `<label>From Supply (Optional, Takes 1 Off)<select id="fsup"><option value="">—</option>${this._supplies().map((x) => `<option value="${esc(x.uid)}">${esc(x.summary)}${this._supPrepTxt(x._d) ? ` (${esc(this._supPrepTxt(x._d))})` : ""}${x._d.qty !== "" && x._d.qty != null ? ` · ${esc(this._supQty(x._d).n != null ? fmtCount(this._supQty(x._d).n) : String(x._d.qty))} Left` : ""}</option>`).join("")}</select></label>` : ""}
-        <input id="fdate" type="date" value="${todayStr()}" aria-label="Date">
+        <label>Date<input id="fdate" type="date" value="${todayStr()}" aria-label="Date"></label>
         <button class="primary wide" id="logbtn" ${busy ? "disabled" : ""}>Log</button>`;
       const recentAll = parsed
         .filter((p) => p.kind !== "week" && p.kind !== "week-legacy" && (p.kind === "event" ? p.species === name : String(p.item.summary || "").includes(` · ${name} · `) || String(p.item.summary || "").endsWith(` · ${name}`)))
@@ -2633,7 +2633,7 @@ class IsopodRoomCard extends RoomCardBase {
       const warn = () => {
         fwarn.innerHTML = this._splitWarnHtml(b.summary, fsp.value) + (fsp.value === I_NEW_BIN ? this._freeNotice(b._d && b._d.kind) : "");
         // the New Bin Name box only while ➕ New Bin is picked (an existing bin needs no name)
-        const nbx = r.getElementById("fsplitnew"); if (nbx) nbx.style.display = fsp.value === I_NEW_BIN ? "" : "none";
+        const nbx = r.getElementById("fsplitnewl") || r.getElementById("fsplitnew"); if (nbx) nbx.style.display = fsp.value === I_NEW_BIN ? "" : "none";
         r.getElementById("fsplitnewbtn")?.addEventListener("click", (e) => {
           fsp.value = I_NEW_BIN; fsp.dispatchEvent(new Event("change", { bubbles: true }));
           const nb = r.getElementById("fsplitnew"); if (nb) { nb.value = e.currentTarget.dataset.name || ""; nb.focus(); }

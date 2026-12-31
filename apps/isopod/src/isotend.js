@@ -548,7 +548,7 @@
     // the Count Update form: Count Estimate beside its box
     const qty = m.querySelector("#qty"), ev = m.querySelector("#ev");
     if (ev) [...ev.options].forEach((o) => { const t = OPT[o.value]; if (t && o.textContent !== t) o.textContent = t; });
-    if (qty && ev && ev.value === "Count Update" && !m.querySelector("#estform")) qty.insertAdjacentHTML("afterend", `<button type="button" class="k-btn text iso-estlink" id="estform" data-estopen="${esc(b.summary)}">${kic("calc", 18)}Count Estimate</button>`);
+    if (qty && ev && ev.value === "Count Update" && !m.querySelector("#estform")) (qty.closest("label") || qty).insertAdjacentHTML("afterend", `<button type="button" class="k-btn text iso-estlink" id="estform" data-estopen="${esc(b.summary)}">${kic("calc", 18)}Count Estimate</button>`);
     quickMenus(card, m, b);
     dfabShow(card);
   }
