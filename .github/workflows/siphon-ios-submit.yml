@@ -1,6 +1,6 @@
 # Sends a Siphon iPhone version to App Review through Apple's API (scripts/ios-submit-siphon.js): the version (made if
 # missing, release type as the live one), What's New from store/ios/release-<version>.md, optionally the screenshots in
-# store/ios/screenshots-v2/6.9 and /6.5 (replacing that version's sets; never the live version's), the newest processed
+# store/ios/screenshots-v2/6.9 and /6.5, and /ipad-13 with iPad on in store/ipad.json (replacing that version's sets; never the live version's), the newest processed
 # Codemagic build (5000+), export compliance, submit.
 # Run by hand only; a dry run reads and prints what it would do. "not ready yet" (exit 2) means the build is still
 # processing at Apple: run it again later. The key is never printed; nothing about sales or review contacts is read.
@@ -18,9 +18,9 @@ on:
       version:
         description: "Version to submit (store/ios/release-<version>.md and docs/launch/notes/siphon-ios-<version>.json must exist)"
         type: string
-        default: "1.0.4"
+        default: "1.0.5"
       screenshots:
-        description: "Replace this version's 6.9\" and 6.5\" iPhone screenshots with store/ios/screenshots-v2 first"
+        description: "Replace this version's 6.9\" and 6.5\" iPhone (and, with iPad on, 13\" iPad) screenshots with store/ios/screenshots-v2 first"
         type: boolean
         default: false
       resubmit:

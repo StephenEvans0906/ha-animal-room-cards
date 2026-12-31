@@ -30,7 +30,11 @@
       "exclude": [
         "app/android/"
       ],
-      "next": "1.0.5: turn on iPad (docs/launch/ipad.md); 1.0.4 is approved"
+      "pending": {
+        "version": "1.0.5",
+        "date": "2026-12-31",
+        "status": "Prepared; build and submit with screenshots: true so the iPad 13\" set goes up"
+      }
     }
   },
   "corkbark": {
