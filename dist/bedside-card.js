@@ -12,8 +12,15 @@ const CSS = `
 .r.night{--ink:#8e1d10;--soft:#661a10;--warn:#c04a12;--btn:#170503;--on:#3d0d06}
 .r.night.up{--ink:#d2492f;--soft:#a53a26;--warn:#e8792c}
 .in{position:absolute;inset:0;box-sizing:border-box;padding:4vh 3.5vw;display:flex;flex-direction:column}
-.clock .in{align-items:center;justify-content:center;gap:1vh}
-.clk{font-weight:600;white-space:nowrap;line-height:.95;letter-spacing:-.02em;font-size:min(56vh,29vw)}
+.clock .in{align-items:center;justify-content:center;gap:1.6vh}
+/* sunrise: the screen itself warms up before the alarm, without a sound */
+.glow::before{content:"";position:absolute;inset:0;opacity:var(--glow);background:radial-gradient(130% 150% at 50% 115%,#ffc073 0,#f58a3c 38%,#b8431a 72%,#5c1a0a 100%)}
+.r.glow{--ink:#ffe3c2;--soft:#e8b48a;--warn:#ffd08a}
+.r.glow.high{--ink:#2a0c04;--soft:#4a1a0a;--warn:#2a0c04}
+.clk{font-weight:600;white-space:nowrap;line-height:.95;letter-spacing:-.02em;font-size:min(60vh,30vw)}
+/* the digits are centered by themselves; AM or PM hangs beside them */
+.clock .clk{position:relative;line-height:.84}
+.clock .clk small{position:absolute;left:100%;bottom:.42em;line-height:1;font-size:.16em;margin-left:.35em}
 .clk small{font-size:.2em;font-weight:500;letter-spacing:0;margin-left:.15em;color:var(--soft)}
 .facts{display:flex;gap:5vw;font-size:7.5vh;color:var(--soft)}
 .facts span{display:flex;align-items:center;gap:1.2vw}
@@ -25,6 +32,7 @@ ha-icon{--mdc-icon-size:1.05em;display:inline-flex;flex:none}
 .top .clk{font-size:17vh}
 .top .ok{font-size:5.6vh;text-align:right}
 .top .many{font-size:4.6vh;line-height:1.2;-webkit-line-clamp:3}
+.two{grid-template-columns:repeat(2,1fr)!important}
 .grid{flex:1;display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:1fr;gap:2.4vh 1.6vw;min-height:0}
 button{font:inherit;line-height:1.1;color:var(--ink);background:var(--btn);border:0;border-radius:3.5vh;font-size:6.6vh;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1vh;padding:1vh 1vw;min-width:0;cursor:pointer;touch-action:manipulation}
 button ha-icon{--mdc-icon-size:9vh}
@@ -85,13 +93,15 @@ this._draw();
 }, { type: "render_template", template, report_errors: true }).catch(() => { this._v[k] = undefined; return null; }));
 }
 _on(k) { const v = this._v[k]; return v === true || String(v).toLowerCase() === "true"; }
+_isNight(now) { const w = this._c.night || {}, l = w.lit && this._h.states[w.lit]; return this._on("asleep") || (within(this._c.night, now.getHours()) && !(l && l.state === "on")); }
+_isMorning(now) { return within(this._c.morning, now.getHours()) && !this._on("asleep"); }
 _tick() {
 const n = Date.now();
 if (this._down && n - this._down > 8000) this._down = 0;
 if (this._page !== "clock" && n > this._until) { this._page = "clock"; }
 if (this._who && n > this._who.until) this._who = null;
 if (this._toastEnd && n > this._toastEnd) { this._toastEnd = 0; this._note = ""; }
-if (within(this._c.morning, this._now().getHours())) this._calendar();
+if (this._isMorning(this._now())) this._calendar();
 this._draw();
 }
 _stay(s = this._c.idle || 20) { this._until = Date.now() + s * 1000; }
@@ -182,28 +192,30 @@ ${a.room ? `<button data-do="room" class="${lit ? "on" : ""}" aria-pressed="${!!
 <div class="dial"><button data-do="down" aria-label="Cooler"${h.ok ? "" : " disabled"}>${ic("mdi:minus")}</button><div class="mid"><b>${h.ok ? Math.round(h.set) + "°" : esc(v.inside || "–")}</b><small>${esc(v.heat_line || "")}</small></div><button data-do="up" aria-label="Warmer"${h.ok ? "" : " disabled"}>${ic("mdi:plus")}</button></div>
 <button data-do="fan" class="${fan ? "on" : ""}">${ic("mdi:fan")}Fan Only</button></div></div>`];
 }
-if (this._page === "fan") return ["up", `<div class="in"><div class="top">${clk}<div class="ok">${esc(v.fan_line || "Fan Only")}</div></div><div class="grid">${this._c.fan.items.filter((x) => x.minutes || this._on("fan_on")).map((x) => `<button data-do="fan:${Number(x.minutes)}">${esc(x.name)}</button>`).join("")}</div></div>`];
+if (this._page === "fan") return ["up", `<div class="in"><div class="top">${clk}<div class="ok">${esc(v.fan_line || "Fan Only")}</div></div><div class="grid${this._on("fan_on") ? "" : " two"}">${this._c.fan.items.filter((x) => x.minutes || this._on("fan_on")).map((x) => `<button data-do="fan:${Number(x.minutes)}"${x.minutes ? "" : ' class="wide"'}>${esc(x.name)}</button>`).join("")}</div></div>`];
 if (this._page === "night" || this._page === "off") {
 const on = Number(this._page === "night" && v.night_on !== undefined ? v.night_on : v.lights_on) || 0, waiting = on && Date.now() - this._offAt < 12000, l = this._page === "night" ? lines(v.still) : [];
 return ["up done", `<div class="in"><h1>${this._page === "night" ? "Good Night" : "All Off"}</h1><p class="${on && !waiting ? "bad" : ""}">${waiting ? "Turning Lights Off" : on ? `${on} Light${on > 1 ? "s" : ""} Still On` : "Lights Are Off"}</p>
 ${l.map((x) => `<p class="bad">${esc(x)}</p>`).join("")}${this._page === "night" && !l.length && v.still !== undefined && !waiting ? `<p>${esc(v.all_set || "Everything Is Set")}</p>` : ""}<button data-do="back">${ic("mdi:undo-variant")}Put Them Back</button></div>`];
 }
-if (within(this._c.morning, now.getHours())) {
+const glow = Math.min(100, Number(v.glow) || 0);
+if (!glow && this._isMorning(now)) {
 const rows = (this._c.morning.rows || []).map((r) => {
 const x = r.calendar ? this._first() : { text: v[r.text_t], sub: v[r.sub_t] };
 return x && x.text ? `<div class="row">${ic(r.icon_t && v[r.icon_t] ? v[r.icon_t] : r.icon)}<div><b>${esc(x.text)}</b><small>${esc(x.sub || "")}</small></div></div>` : "";
 }).join("");
 return ["am", `<div class="in"><div>${clk}<div>${now.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })}</div></div><div class="rows">${rows}</div>${ok}</div>`];
 }
-return ["clock", `<div class="in">${clk}<div class="facts">${v.outside ? `<span>${ic("mdi:thermometer")}${esc(v.outside)}</span>` : ""}${v.alarm ? `<span>${ic("mdi:alarm")}${esc(v.alarm)}</span>` : ""}</div>${ok}</div>`];
+return [`clock${glow > 0 ? ` glow${glow > 55 ? " high" : ""}` : ""}`, `<div class="in">${clk}<div class="facts">${v.outside ? `<span>${ic("mdi:thermometer")}${esc(v.outside)}</span>` : ""}${v.alarm ? `<span>${ic(/^No /.test(v.alarm) ? "mdi:alarm-off" : "mdi:alarm")}${esc(v.alarm)}</span>` : ""}</div>${ok}</div>`];
 }
 _draw() {
 if (!this._h || !this._r || this._down) return;
-const now = this._now(), [cls, html] = this._html(now), night = within(this._c.night, now.getHours()) ? " night" : "";
+const now = this._now(), [cls, html] = this._html(now), night = this._isNight(now) && !cls.includes("glow") ? " night" : "";
 const m = now.getHours() * 60 + now.getMinutes(), x = (m % 9) - 4, y = (Math.floor(m / 9) % 7) - 3;
-const all = `${html}${this._note ? `<div class="toast" role="status">${esc(this._note)}</div>` : ""}`, key = `${cls}${night}|${x},${y}|${all}`;
+const all = `${html}${this._note ? `<div class="toast" role="status">${esc(this._note)}</div>` : ""}`, key = `${cls}${night}${this._v.glow || ""}|${x},${y}|${all}`;
 if (key === this._was) return;
 this._was = key; this._r.className = `r ${cls}${night}`; this._r.innerHTML = all;
+this._r.style.setProperty("--glow", Math.min(100, Number(this._v.glow) || 0) / 100);
 this._r.style.setProperty("--dim", this._c.stranger_dim || 0.35);
 const i = this._r.querySelector(".in"); if (i && this.resting) i.style.transform = `translate(${x * 2}px,${y * 2}px)`;
 }

@@ -78,6 +78,12 @@ const same = (a, b, m) => assert.strictEqual(JSON.stringify(a), JSON.stringify(b
   events = events.slice(0, 2); later(601000); c._tick(); await tick(); assert.match(text(), /Break ?All Day/); events = []; later(601000); c._tick(); await tick(); assert.match(text(), /Nothing Planned/);
   // by day a plain clock; the picture moves a little; gone from the page it stops listening
   at = new w.Date(2026, 0, 6, 12, 0); c._draw(); assert.match(cls(), /^r clock$/); const a = $(".in").style.transform; at = new w.Date(2026, 0, 6, 12, 1); c._draw(); assert.notStrictEqual($(".in").style.transform, a);
+  // asleep holds the morning view back and keeps red; a lit room needs no red
+  at = new w.Date(2026, 0, 6, 6, 30); c._v.asleep = "True"; c._draw(); assert.match(cls(), /clock night/); c._v.asleep = "False"; c._draw(); assert.match(cls(), /^r am$/);
+  at = new w.Date(2026, 0, 6, 22, 0); c._c.night.lit = "light.den"; st["light.den"].state = "on"; await put(); c._draw(); assert.match(cls(), /^r clock$/); st["light.den"].state = "off"; await put(); assert.match(cls(), /clock night/);
+  // sunrise glow: before the alarm, over the night look, gone at 0; a tap still opens the buttons
+  at = new w.Date(2026, 0, 6, 5, 0); c._v.asleep = "True"; c._v.glow = 30; c._draw(); assert.match(cls(), /^r clock glow$/); assert.strictEqual($(".r").style.getPropertyValue("--glow"), "0.3"); c._v.glow = 100; c._draw(); assert.match(cls(), /glow high$/);
+  click(".r"); assert.ok($("[data-do=night]")); c._page = "clock"; c._v.glow = 0; c._draw(); assert.match(cls(), /clock night/); c._v.alarm = "No Alarm Set"; c._draw(); assert.ok($("ha-icon[icon='mdi:alarm-off']")); c._v.asleep = "";
   c.remove(); await tick(); assert.strictEqual(gone, T.length); assert.strictEqual(c._t, null);
   // the page frame (dist/scene-cards.js) waits for a card whose file arrives later instead of saying it couldn't load
   for (const f of ["../cards/home-card.js", "../dist/scene-cards.js"]) w.eval(fs.readFileSync(path.join(__dirname, f), "utf8"));
