@@ -609,8 +609,8 @@
       // over the free limit: the keeper picks which stay active (the first ones to start with); the rest go to Archived and
       // Bring Back All returns them after Pro (Stephen, Dec 30 2026). Springtail cultures don't count, so they aren't listed
       const counted = pl.colonies.filter((c) => !c.set.archived && c.data.kind !== "springtail"), keep = impKeep(), k = counted.filter((c) => keep.has(c.row)).length;
-      // (E4 #12, Rule 0: with no room left there's nothing to pick, never "pick the 0 … 0 Of 0 Free")
-      if (room < 1) lines.push(`<p class="pro-why" role="note"><b>The Free Version Keeps ${PRO.limit} Active Colonies, and ${PRO.limit} are active: ${counted.length === 1 ? "this one goes" : `these ${counted.length} go`} to Archived with ${counted.length === 1 ? "its" : "their"} details, and Pro brings them all back.</b></p>`);
+      // (E5 / E4 #12: with no room left there's nothing to pick: "pick the 0" and "0 Of 0 Free" read as broken)
+      if (room < 1) lines.push(`<p class="pro-why" role="note"><b>The Free Version Keeps ${PRO.limit} Active Colonies, And ${PRO.limit} Are Active: There's No Room, So These Go To Archived.</b> They keep their details, and Pro (or archiving one) brings them back.</p>`);
       else lines.push(`<p class="pro-why" role="note"><b>The Free Version Keeps ${PRO.limit} Active Colonies: pick the ${room === 1 ? "one" : room} to keep active. The rest go to Archived with their details, and Pro brings them all back.</b></p>
         <p class="small" id="impickn" aria-live="polite"><b>${k} Of ${room} Free</b></p><ul class="imcols impick">${counted.map((c) => `<li><label class="chk"><input type="checkbox" data-impick="${c.row}" ${keep.has(c.row) ? "checked" : ""} ${!keep.has(c.row) && k >= room ? "disabled" : ""}>${esc(c.name)}</label></li>`).join("")}</ul>`);
     }
