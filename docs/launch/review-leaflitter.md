@@ -44,6 +44,23 @@ are the two biggest reasons a seller would switch.
 
 ## 2. Walkthroughs
 
+**Status, 31 Dec 2026:** I checked every ❌ row below in a browser against `main` at `c51e6e4` (test build, Playwright,
+412 x 915). All of them are fixed already; no code was changed:
+
+| ❌ Row | Now | Test |
+|---|---|---|
+| "Springtails" / "Pink springtails" not in the guide | Asks "Springtails are kept as a culture. Which one is it?" with the guide's cultures ("Pink springtails" → Tropical Pink) | test1368 |
+| 4th bin refused, no way to Pro | Free keeps 5, springtails don't count, and the refusal opens the Pro sheet | test5840 |
+| No spreadsheet import | More → Import From A Spreadsheet (CSV or Excel) | test5843 |
+| Top-Up has no schedule, no quick button | Every 30 days by default, reaches Today, and Top Up Leaf Litter is a quick button on the colony page | test255 |
+| + Log is a wall of colony chips | The Log sheet: one sideways row of colonies, then the kinds grid (2 taps), Several Colonies; the grid starts above the fold with 26 bins | test5802-5807 |
+| ⏳ Waiting only on the Growth tab | Also on Overview, the Colonies row and the Available List line | test5841 |
+| Buyer still waiting after the sale | The sale toast says "Sam Was Waiting For …" and offers Remove From Waitlist (with Undo) | test5841 |
+| Claims count as Ready | Claims, Holds and Paid (Pro) come off Ready until sold or released | test5842 |
+
+Rule 0: Corkbark and Siphon have no Buyer Book, waitlist or claims, and the springtail, Top-Up and free-limit rows are
+Leaflitter only, so nothing to carry over.
+
 Tap counts don't include typing into a box. "Open" means tapping a colony.
 
 ### (a) Beginner: Two Starter Cultures (Free)
