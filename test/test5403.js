@@ -49,7 +49,7 @@ const quiet = { version: "1.0.2", token: () => "t", log: () => {}, gate: () => (
   let r = await S.run({ ...quiet, fetch: F.fetch, log: (s) => out.push(s) });
   assert.strictEqual(F.writes().length, 0, "dry run makes no writes");
   assert.strictEqual(r.build, "5012", "newest processed 5000+ build, never the GitHub 40");
-  assert.strictEqual(r.releaseType, "MANUAL", "release type as the live 1.0.1");
+  assert.strictEqual(r.releaseType, "AFTER_APPROVAL", "always released by itself, even when the live 1.0.1 was by hand");
   assert.ok(out.some((s) => /Would: create version 1\.0\.2/.test(s)) && out.some((s) => /Would: .*submit it/.test(s)), out.join("\n"));
   assert.ok(F.calls.find((c) => c.bare === "v1/builds").p.includes("filter[app]=6851736963"), "builds of Siphon only");
 
@@ -62,7 +62,7 @@ const quiet = { version: "1.0.2", token: () => "t", log: () => {}, gate: () => (
     "PATCH v1/appStoreVersions/v102/relationships/build", "POST v1/reviewSubmissions", "POST v1/reviewSubmissionItems", "PATCH v1/reviewSubmissions/rs1",
   ], w.join("\n"));
   const W = F.writes();
-  assert.deepStrictEqual(W[0].body.data.attributes, { platform: "IOS", versionString: "1.0.2", releaseType: "MANUAL" });
+  assert.deepStrictEqual(W[0].body.data.attributes, { platform: "IOS", versionString: "1.0.2", releaseType: "AFTER_APPROVAL" });
   assert.strictEqual(W[0].body.data.relationships.app.data.id, "6851736963");
   assert.strictEqual(W[1].body.data.attributes.whatsNew, WN);
   assert.deepStrictEqual(W[2].body.data.attributes, { usesNonExemptEncryption: false });

@@ -20,7 +20,7 @@ Paste-ready. US only, English (U.S.). Written 2026-12-24 from `store/listing.md`
 - **Support URL:** https://stephenevans0906.github.io/ha-animal-room-cards/help/
 - **Marketing URL:** https://stephenevans0906.github.io/ha-animal-room-cards/
 - **Copyright:** 2026 Stephen Evans
-- **Version release:** Manually release this version
+- **Version release:** Automatically release this version (after approval)
 - **Build:** the paid one (Pro for everyone OFF). Never build 5008.
 - **In-App Purchases and Subscriptions:** add `siphon_pro`, `siphon_pro_yearly`, `siphon_pro_monthly`
 

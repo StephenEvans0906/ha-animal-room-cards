@@ -7,7 +7,7 @@
 // version from Codemagic (build number above 5000, PRO_FOR_ALL "false"), 5. answers export compliance (no non-exempt
 // encryption) if the build still asks, 6. puts the build on the version, 7. submits it (reviewSubmissions: create or
 // reuse the draft, add the version, submitted: true).
-// Release type: the same as the live version's; AFTER_APPROVAL if that one has none.
+// Release type: always AFTER_APPROVAL (it goes live by itself once approved; Stephen, Dec 31 2026).
 // Screenshots: only the editable version's (the one being submitted) are ever changed. With --shots it refuses when that
 // version is live, in review or otherwise locked; the screenshot requests aren't even on the request list without it.
 // Everything is read and checked before the first write. It refuses (exit 1) when another version is in review, and says
@@ -103,7 +103,7 @@ async function run({ apply = false, build = null, resubmit = false, commit = nul
   const vers = (await api.call("GET", `v1/apps/${APP.id}/appStoreVersions?filter[platform]=IOS&limit=20`)).data || [];
   const v = vers.find((x) => x.attributes.versionString === VERSION);
   const live = vers.find((x) => LIVE.includes(state(x)));
-  const releaseType = (live && ["MANUAL", "AFTER_APPROVAL"].includes(live.attributes.releaseType) && live.attributes.releaseType) || "AFTER_APPROVAL";
+  const releaseType = "AFTER_APPROVAL"; // (every version releases by itself once approved: Stephen, Dec 31 2026)
   log(`  Live: ${live ? `${live.attributes.versionString} (release ${live.attributes.releaseType || "not set"})` : "none"}; ${VERSION} will release ${releaseType === "MANUAL" ? "by hand after approval (MANUAL, as the live one)" : "automatically after approval (AFTER_APPROVAL)"}`);
   if (v && resubmit && state(v) === "WAITING_FOR_REVIEW") {
     const subs = (await api.call("GET", `v1/apps/${APP.id}/reviewSubmissions?filter[platform]=IOS&filter[state]=WAITING_FOR_REVIEW&limit=5`)).data || [];

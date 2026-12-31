@@ -30,7 +30,7 @@ Paste only the text inside the code blocks or after the bold labels; never paste
 - **Privacy Policy URL (App Privacy page):** https://stephenevans0906.github.io/ha-animal-room-cards/reptile-privacy.html
   (its On An iPhone section, from `privacy-iphone.md`, is live: approved by Stephen, Dec 28 2026)
 - **Copyright:** 2026 Stephen Evans
-- **Version release:** Manually release this version
+- **Version release:** Automatically release this version (after approval)
 - **Build:** the paid one (`corkbark-testflight` with PRO_FOR_ALL "false"). Never a Pro For Everyone build.
 - **In-App Purchases and Subscriptions:** add `reptile_pro`, `reptile_pro_yearly`, `reptile_pro_monthly`
 

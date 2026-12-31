@@ -1,6 +1,6 @@
 // test5411: Corkbark and Leaflitter iPhone 1.0.1 (scripts/roomapp-ios/submit.js <app> --version=1.0.1
 // --shots=store/ios-<app>/screenshots-v2) against the pretend App Store Connect (test/asc-mock.js). The dry run only reads.
-// --apply creates 1.0.1 (release type as the live 1.0: MANUAL), puts What's New from store/ios-<app>/release-1.0.1.md on
+// --apply creates 1.0.1 (always released by itself after approval, though the live 1.0 was MANUAL), puts What's New from store/ios-<app>/release-1.0.1.md on
 // 1.0.1's own en-US localization, then on that localization replaces the 6.9" and 6.5" iPhone sets and, with iPad on in
 // store/ipad.json, the 13" iPad set, with the repo's PNGs in their numbered order and their MD5 checksums; it waits for
 // Apple to process them, and only then puts the newest 5000+ build on and submits. The live version's localization and
@@ -49,7 +49,7 @@ const files = (app, size) => Shots.list(path.join(ROOT, `store/ios-${app}/screen
     const r = await S.run({ app, shots, fetch: api.fetch, token: () => "t", log: (s) => out.push(s), ...ok, wait: async () => {} });
     assert.deepStrictEqual(writes(api), [], app + ": the dry run writes nothing");
     assert.ok(!api.calls.some((c) => !c.path), app + ": no upload in a dry run");
-    assert.ok(r.steps[0].startsWith("create version 1.0.1 (iOS, release MANUAL)"), r.steps[0]);
+    assert.ok(r.steps[0].startsWith("create version 1.0.1 (iOS, release AFTER_APPROVAL)"), r.steps[0]);
     for (const size of ["6.9", "6.5", "ipad-13"]) assert.ok(r.steps.some((x) => x.startsWith(`replace the ${size}" screenshots`)), `${app}: the plan replaces ${size}`);
     assert.ok(out.some((l) => /Would: put build 5040 on version 1\.0\.1/.test(l)), out.join("\n"));
 
@@ -58,7 +58,7 @@ const files = (app, size) => Shots.list(path.join(ROOT, `store/ios-${app}/screen
     let waited = 0;
     await S.run({ app, shots, apply: true, fetch: api.fetch, token: () => "t", log: (s) => out.push(s), ...ok, wait: async () => { waited++; } });
     const v = st.versions.find((x) => x.attributes.versionString === "1.0.1");
-    assert.ok(v && v.attributes.releaseType === "MANUAL", app + ": 1.0.1 made, released by hand as 1.0");
+    assert.ok(v && v.attributes.releaseType === "AFTER_APPROVAL", app + ": 1.0.1 made, released by itself after approval");
     const loc = st.verLocs.find((l) => l.ver === v.id);
     assert.strictEqual(loc.attributes.whatsNew, wn, app + ": What's New from the release notes");
     assert.ok(wn.length > 200 && [...wn].length <= 4000, app + ": What's New under Apple's 4,000");

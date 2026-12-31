@@ -30,7 +30,7 @@ brackets. Paste only the text inside the code blocks or after the bold labels; n
 - **Privacy Policy URL (App Privacy page):** https://stephenevans0906.github.io/ha-animal-room-cards/isopod/privacy.html
   (it already covers Android and iPhone)
 - **Copyright:** 2026 Stephen Evans
-- **Version release:** Manually release this version
+- **Version release:** Automatically release this version (after approval)
 - **Build:** the paid one (`leaflitter-testflight` with PRO_FOR_ALL "false"). Never a Pro For Everyone build.
 - **In-App Purchases and Subscriptions:** add `isopod_pro`, `isopod_pro_yearly`, `isopod_pro_monthly`
 

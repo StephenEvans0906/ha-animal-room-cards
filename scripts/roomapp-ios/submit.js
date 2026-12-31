@@ -128,7 +128,7 @@ async function run({ app, apply = false, version = null, shots = null, build = n
   const vers = (await api.call("GET", `v1/apps/${A.id}/appStoreVersions?filter[platform]=IOS&limit=20`)).data || [];
   const v = vers.find((x) => x.attributes.versionString === VERSION);
   const live = vers.find((x) => LIVE.includes(state(x)));
-  const releaseType = (live && ["MANUAL", "AFTER_APPROVAL"].includes(live.attributes.releaseType) && live.attributes.releaseType) || "MANUAL";
+  const releaseType = "AFTER_APPROVAL"; // (every version releases by itself once approved: Stephen, Dec 31 2026)
   if (!v && first) throw new Error("no version 1.0");
   if (!first) log(`  Live: ${live ? `${live.attributes.versionString} (release ${live.attributes.releaseType || "not set"})` : "none"}; ${VERSION} will release ${releaseType === "MANUAL" ? "by hand after approval (MANUAL)" : "automatically after approval (AFTER_APPROVAL)"}`);
   if (pics && v && !EDITABLE.includes(state(v))) throw new Error(`refused: version ${VERSION} is ${state(v)}: its screenshots can't be changed now (only an editable version's are; the live version's never)`);

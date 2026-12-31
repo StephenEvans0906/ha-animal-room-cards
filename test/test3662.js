@@ -22,7 +22,7 @@ const L = require("../scripts/roomapp-ios/listing.js"), M = require("./asc-mock.
   assert.strictEqual(body("appInfoLocalizations/il-1").attributes.name, "Corkbark: Reptile Keeper");
   assert.strictEqual(Object.keys(body("ageRatingDeclarations/age-1").attributes).length, 23);
   assert.ok(!("kidsAgeBand" in body("ageRatingDeclarations/age-1").attributes), "questions the kit doesn't answer are left alone");
-  assert.deepStrictEqual(body("appStoreVersions/v-1").attributes, { copyright: "2026 Stephen Evans", releaseType: "MANUAL" });
+  assert.deepStrictEqual(body("appStoreVersions/v-1").attributes, { copyright: "2026 Stephen Evans", releaseType: "AFTER_APPROVAL" });
   const vl = body("appStoreVersionLocalizations/vl-1").attributes;
   assert.deepStrictEqual(Object.keys(vl).sort(), ["description", "keywords", "marketingUrl", "promotionalText", "supportUrl"]);
   assert.ok(vl.description.startsWith("Corkbark keeps") && vl.description.endsWith("Siphon for fish keepers."));

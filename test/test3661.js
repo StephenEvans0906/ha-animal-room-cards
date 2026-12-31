@@ -24,7 +24,7 @@ const L = require("../scripts/roomapp-ios/listing.js"), M = require("./asc-mock.
     'Age Rating › violenceRealistic: (empty) → "NONE"',
     "Age Rating › unrestrictedWebAccess: (empty) → false",
     'Version 1.0 › copyright: (empty) → "2026 Stephen Evans"',
-    'Version 1.0 › releaseType: "AFTER_APPROVAL" → "MANUAL"',
+    'Version 1.0 › releaseType: "MANUAL" → "AFTER_APPROVAL"',
     'Version 1.0 › keywords: (empty) → 99 characters, "snake,gecko',
     `Version 1.0 › description: (empty) → ${desc.length} characters, "Corkbark keeps your whole collection`,
     'App Review › contactEmail: (empty) → "siphon.app.help@gmail.com"',
@@ -39,7 +39,7 @@ const L = require("../scripts/roomapp-ios/listing.js"), M = require("./asc-mock.
   S.app.attributes.contentRightsDeclaration = x.contentRights;
   S.infos[0].relationships = { primaryCategory: { data: { type: "appCategories", id: "LIFESTYLE" } }, secondaryCategory: { data: { type: "appCategories", id: "UTILITIES" } } };
   Object.assign(S.age.attributes, x.age);
-  Object.assign(S.versions[0].attributes, { copyright: x.copyright, releaseType: "MANUAL" });
+  Object.assign(S.versions[0].attributes, { copyright: x.copyright, releaseType: "AFTER_APPROVAL" });
   Object.assign(S.verLocs[0].attributes, { description: x.description, keywords: x.keywords, promotionalText: x.promotionalText, supportUrl: x.supportUrl, marketingUrl: x.marketingUrl });
   S.review = { type: "appStoreReviewDetails", id: "rd-9", attributes: { ...x.review, contactPhone: "+1 555 0100" } };
   const out2 = []; api.calls.length = 0;

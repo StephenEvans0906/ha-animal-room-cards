@@ -1,6 +1,6 @@
 // test3660: listing.js reads both App Store kits (store/ios-corkbark and store/ios-leaflitter listing.md, the one source of
 // truth) into every field it uploads, and each fits Apple's limits: name and subtitle 30, promotional text 170, keywords 100
-// (commas, no spaces), description and review notes 4000, https links, categories, content rights, manual release, the App
+// (commas, no spaces), description and review notes 4000, https links, categories, content rights, automatic release, the App
 // Review contact without a phone number, and an answer for each age rating question (all None / No). A field over its limit
 // is caught before anything is sent.
 const assert = require("assert"), fs = require("fs"), path = require("path");
@@ -17,7 +17,7 @@ for (const app of ["corkbark", "leaflitter"]) {
   assert.strictEqual(x.version, "1.0");
   assert.strictEqual(x.primaryCategory, "LIFESTYLE"); assert.strictEqual(x.secondaryCategory, "UTILITIES");
   assert.strictEqual(x.contentRights, "DOES_NOT_USE_THIRD_PARTY_CONTENT");
-  assert.strictEqual(x.releaseType, "MANUAL");
+  assert.strictEqual(x.releaseType, "AFTER_APPROVAL"); // (automatic release: Stephen, Dec 31 2026)
   assert.strictEqual(x.copyright, "2026 Stephen Evans");
   for (const k of ["supportUrl", "marketingUrl", "privacyPolicyUrl"]) assert.ok(/^https:\/\/stephenevans0906\.github\.io\/ha-animal-room-cards\/\S+$/.test(x[k]) && md.includes(x[k]), `${app}: ${k} from the kit`);
   assert.ok(x.supportUrl.includes("/" + app + "/help/") && x.marketingUrl.endsWith("/" + app + "/"), app + ": the app's own pages");
