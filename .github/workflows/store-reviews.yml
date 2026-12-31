@@ -1,0 +1,64 @@
+# Store reviews for Siphon, Corkbark and Leaflitter, both stores (docs/launch/reviews.md).
+#   fetch (twice a day, or by hand): every review from the last 8 days with no developer reply goes privately to Home
+#         Assistant (SALES_HOOK, JSON kind "review"); a daily Claude session reads them there and writes the replies.
+#   reply (dispatched by that session): posts one reply. Refuses a review that already has one, a reply that is too long
+#         (iPhone 5970, Google Play 350 characters) or one with a personal name, a sign-off or "owner" in it.
+# Secrets: APP_STORE_CONNECT_KEY_ID / _ISSUER_ID / _KEY_P8 (as the iPhone submits), SALES_HOOK, and PLAY_REVIEWS_JSON
+# (a Google service account's JSON key; until it's saved, Google Play is skipped, not failed).
+# The repository is public: the script prints counts and outcomes only, never review text, names, the reply or the hook.
+# The reply inputs show on the run's page (replies are public anyway); they reach the script as env, never in the log.
+name: store-reviews
+on:
+  schedule:
+    - cron: "17 13 * * *"
+    - cron: "17 1 * * *"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "fetch (send new reviews to Home Assistant) or reply (post one reply)"
+        type: choice
+        options: [fetch, reply]
+        default: fetch
+      store:
+        description: "reply: ios or play"
+        required: false
+        default: ""
+      app:
+        description: "reply: siphon, corkbark or leaflitter"
+        required: false
+        default: ""
+      id:
+        description: "reply: the review id (as Home Assistant has it)"
+        required: false
+        default: ""
+      text:
+        description: "reply: the reply text"
+        required: false
+        default: ""
+permissions:
+  contents: read
+concurrency:
+  group: store-reviews-${{ inputs.mode || 'fetch' }}
+  cancel-in-progress: false
+jobs:
+  reviews:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Reviews (${{ inputs.mode || 'fetch' }})
+        env:
+          MODE: ${{ inputs.mode || 'fetch' }}
+          STORE: ${{ inputs.store }}
+          APP: ${{ inputs.app }}
+          ID: ${{ inputs.id }}
+          TEXT: ${{ inputs.text }}
+          KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          ISSUER: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          KEY_P8: ${{ secrets.APP_STORE_CONNECT_KEY_P8 }}
+          SALES_HOOK: ${{ secrets.SALES_HOOK }}
+          PLAY_REVIEWS_JSON: ${{ secrets.PLAY_REVIEWS_JSON }}
+        run: node scripts/reviews/run.js
