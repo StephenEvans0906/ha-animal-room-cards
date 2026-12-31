@@ -322,6 +322,10 @@
     "325be2e4": {
       "subject": "Sales pings and daily summary for Corkbark and Leaflitter; keep the photo card emoji placeholder",
       "covers": "skip: shared look tweak only affects animal photo cards, not Leaflitter screens"
+    },
+    "080ab969": {
+      "subject": "Share the app from More; Back twice to leave on Android (Siphon, Corkbark, Leaflitter)",
+      "covers": "Many fixes"
     }
   }
 }
