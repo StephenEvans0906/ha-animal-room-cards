@@ -22,7 +22,7 @@ const assert = require("assert"), fs = require("fs"), path = require("path"), { 
   await put(); await tick(200);
   const $ = (x) => c.shadowRoot.querySelector(x), $$ = (x) => [...c.shadowRoot.querySelectorAll(x)], click = (el) => { for (const n of ["pointerdown", "pointerup", "click"]) el.dispatchEvent(new w.Event(n, { bubbles: true, composed: true })); }, notes = () => $$(".tell > div").map((e) => e.textContent);
   // home or away, never where
-  assert.deepStrictEqual($$(".ppl > div").map((e) => e.textContent), ["AnnHome", "BenAway", "CyUnknown"]); assert.ok(!c.shadowRoot.innerHTML.includes("Work")); assert.strictEqual($$(".ppl .home").length, 1);
+  assert.deepStrictEqual($$(".ppl > div").map((e) => e.textContent), ["AnnHome", "BenAway", "CyUnknown"]); assert.ok(!c.shadowRoot.innerHTML.includes("Work")); assert.strictEqual($$(".ppl .home").length, 1); assert.ok(!$(".ppl").classList.contains("many")); await put({ "person.a": { state: "not_home" } }); assert.ok($(".ppl").classList.contains("many"), "three away: smaller, so the last one isn't cut off"); await put({ "person.a": { state: "home" } });
   // packages: a number, never what is in them; only today's, only open ones
   const day = (n) => { const d = new Date(w.Date.now() + n * 864e5); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
   assert.deepStrictEqual(notes(), []); const box = (due, status = "needs_action") => ({ summary: "Secret Present", status, due });
