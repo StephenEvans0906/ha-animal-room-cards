@@ -154,6 +154,10 @@
     "e91ae0af": {
       "subject": "Siphon: Planned tanks line up with Your Tanks (same width)",
       "covers": "Many fixes"
+    },
+    "080ab969": {
+      "subject": "Share the app from More; Back twice to leave on Android (Siphon, Corkbark, Leaflitter)",
+      "covers": "Many fixes"
     }
   }
 }

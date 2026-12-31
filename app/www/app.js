@@ -516,10 +516,28 @@
       ${grp("mghhelp", "Help", `${row("tips", "sparkle", "Quick Tips", "")}
       ${window.AppUpdate ? row("whatsnew", "sparkle", "What's New", "Notes For Recent Versions") : ""}
       ${row("help", "help", "Help & Feedback", "Report A Problem, Send An Idea")}
+      ${row("shareapp", "share", `Share ${APP_NAME}`, "Send It To A Friend")}
       ${row("about", "info", "About", txt("build"))}
       ${owner ? row("sync", "cycle", "Home Assistant", txt("ha_status")) : ""}`)}
       ${studioRows(A)}`;
     $("morehome").querySelectorAll("[data-more]").forEach((b) => b.addEventListener("click", () => moreAct(b.dataset.more)));
+  }
+  // Share Siphon (More → Help): the app's page on the project site, which links to both stores. The share sheet, else the
+  // browser's, else the link is copied; a cancelled share says nothing (test6150)
+  const APP_NAME = "Siphon", SHARE_APP_URL = "https://stephenevans0906.github.io/ha-animal-room-cards/";
+  async function shareApp() {
+    if (tooSoon("shareapp")) return;
+    const text = `${APP_NAME}, the aquarium keeping app I use:`, url = SHARE_APP_URL, SH = P.Share;
+    const cancelled = (e) => /cancel|abort/i.test(String((e && (e.message || e.name)) || e));
+    try {
+      if (SH && SH.share) { await SH.share({ title: APP_NAME, text, url, dialogTitle: `Share ${APP_NAME}` }); toast({ message: `📤 Thanks For Sharing ${APP_NAME}!` }); return; }
+      if (navigator.share) { await navigator.share({ title: APP_NAME, text, url }); toast({ message: `📤 Thanks For Sharing ${APP_NAME}!` }); return; }
+    } catch (e) { if (cancelled(e)) return; }
+    try {
+      const t = `${text} ${url}`;
+      await (window.ARC && window.ARC.copyText ? Promise.resolve(window.ARC.copyText(t)) : navigator.clipboard.writeText(t));
+      toast({ message: "🔗 Link Copied" });
+    } catch (e) { toast({ message: `⚠️ Couldn't Share ${APP_NAME}: The Link Is ${url}` }); }
   }
   // More From One More Tank Studio: Siphon's sister apps (icons ship in www/studio, so nothing is missing offline)
   const STUDIO_URL = "https://stephenevans0906.github.io/ha-animal-room-cards/studio.html";
@@ -611,6 +629,7 @@
     if (k === "tips") { $("tipsopen").click(); return; }
     if (k === "whatsnew") { whatsNewList(); return; }
     if (k === "studio") { studioOpen(); return; }
+    if (k === "shareapp") { shareApp(); return; }
     if (k === "sitter") { sitterOpen(); return; }
     if (k === "away") { awayOpen(); return; }
     if (k === "maint") { maintOpen(); return; }
@@ -2210,9 +2229,15 @@
   window.ARC.appEscape = () => { if (!(window.APPKIT && APPKIT.topModal && APPKIT.topModal())) return false; kitClosing(); return goBack(); };
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !e.defaultPrevented && window.ARC.appEscape()) e.preventDefault(); });
   if (native && P.App && P.App.addListener) {
+    // Back on the main screen asks first: "Press Back Again To Leave", and a second Back within 2 s leaves. Any tap, or a
+    // Back that goes somewhere, starts over (test6151)
+    let leaveAt = 0;
+    document.addEventListener("click", () => { leaveAt = 0; }, true);
     P.App.addListener("backButton", () => {
       kitClosing();
-      if (goBack()) return;
+      if (goBack()) { leaveAt = 0; return; }
+      if (!leaveAt || Date.now() - leaveAt > 2000) { leaveAt = Date.now(); toast({ message: "Press Back Again To Leave", duration: 2000 }); return; }
+      leaveAt = 0;
       (P.App.minimizeApp ? P.App.minimizeApp() : P.App.exitApp()).catch(() => {}); // like other apps: back on the main screen leaves
     });
   }

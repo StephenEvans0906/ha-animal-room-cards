@@ -977,6 +977,24 @@
     const url = `mailto:${CFG.feedbackEmail}?subject=${encodeURIComponent(`${BRAND} Feedback`)}&body=${encodeURIComponent(body)}`;
     if (window.__openUrl) window.__openUrl(url); else window.location.href = url;
   }
+  // Share Leaflitter (More → Help): the app's page on the project site, which links to both stores. The share sheet, else the
+  // browser's, else the link is copied; a cancelled share says nothing (test6154)
+  const SHARE_APP_URL = "https://stephenevans0906.github.io/ha-animal-room-cards/leaflitter/";
+  let shareAppAt = 0;
+  async function shareApp() {
+    if (Date.now() - shareAppAt < 500) return; shareAppAt = Date.now();
+    const text = `${BRAND}, the isopod keeping app I use:`, url = SHARE_APP_URL;
+    const cancelled = (e) => /cancel|abort/i.test(String((e && (e.message || e.name)) || e));
+    try {
+      if (P.Share && P.Share.share) { await P.Share.share({ title: BRAND, text, url, dialogTitle: `Share ${BRAND}` }); toast(`📤 Thanks For Sharing ${BRAND}!`); return; }
+      if (navigator.share) { await navigator.share({ title: BRAND, text, url }); toast(`📤 Thanks For Sharing ${BRAND}!`); return; }
+    } catch (e) { if (cancelled(e)) return; }
+    try {
+      const t = `${text} ${url}`;
+      if (P.Clipboard && P.Clipboard.write) await P.Clipboard.write({ string: t }); else await navigator.clipboard.writeText(t);
+      toast("🔗 Link Copied");
+    } catch (e) { toast(`⚠️ Couldn't Share ${BRAND}: The Link Is ${url}`); }
+  }
   function action(name) {
     if (name === "backup") return backupFile().then((doc) => { if (!doc.photosError) return doc; toast(`⚠️ Photos Couldn't Be Read (${doc.photosError}): The Backup Has Everything Else`); return new Promise((r) => setTimeout(() => r(doc), 2500)); }).then((doc) => shareFile(`${BRAND.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-backup-${localDay()}.json`, JSON.stringify(doc, null, 1), "application/json"));
     if (name === "restore") return $("file").click();
@@ -988,6 +1006,7 @@
     if (name === "privacy") return privacySheet();
     if (name === "whatsnew") { startUpdates(); return AUL ? AUL.openList().catch(() => toast("⚠️ Couldn't Open What's New")) : toast("⚠️ Couldn't Open What's New"); }
     if (name === "feedback") return feedback();
+    if (name === "shareapp") return shareApp();
     if (name === "samples") return samples();
     if (name === "samplesclear") return clearSamples();
     if (name === "sampleskeep") return keepSamples();
@@ -1334,13 +1353,19 @@
   };
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !e.defaultPrevented && ARC.appEscape()) e.preventDefault(); });
   if (P.App && P.App.addListener) {
+    // Back that goes somewhere, or any tap, starts the "Press Back Again To Leave" over
+    let leaveAt = 0;
+    document.addEventListener("click", () => { leaveAt = 0; }, true);
     P.App.addListener("backButton", (e) => {
       if (AU && AU.isBlocked()) { if (P.App.minimizeApp) P.App.minimizeApp(); else if (P.App.exitApp) P.App.exitApp(); return; } // Update Required
+      const armed = leaveAt; leaveAt = 0;
       kitClosing();
       if (layerBack()) return;
       const s = card && card._state;
       if (s && (s.open || s.modal)) { if (e && e.canGoBack) history.back(); else if (card._closeAll) card._closeAll(); return; }
       if (card && ARC.ISOAPP.back(card)) return;
+      // the main screen asks first: "Press Back Again To Leave", and a second Back within 2 s leaves (test6155)
+      if (!armed || Date.now() - armed > 2000) { leaveAt = Date.now(); toast({ message: "Press Back Again To Leave", duration: 2000 }); return; }
       if (P.App.minimizeApp) P.App.minimizeApp(); else if (P.App.exitApp) P.App.exitApp();
     });
     P.App.addListener("appUrlOpen", (ev) => { try { openLink(ev && ev.url); } catch (e) { /* not a label link */ } });

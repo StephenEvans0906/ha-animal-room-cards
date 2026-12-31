@@ -154,6 +154,10 @@
     "e91ae0af": {
       "subject": "Siphon: Planned tanks line up with Your Tanks (same width)",
       "covers": "skip: not in the submitted build (after 0fb5573e)"
+    },
+    "080ab969": {
+      "subject": "Share the app from More; Back twice to leave on Android (Siphon, Corkbark, Leaflitter)",
+      "covers": "skip: not in the submitted build"
     }
   }
 }

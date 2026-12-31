@@ -322,6 +322,14 @@
     "325be2e4": {
       "subject": "Sales pings and daily summary for Corkbark and Leaflitter; keep the photo card emoji placeholder",
       "covers": "skip: not in the submitted build"
+    },
+    "080ab969": {
+      "subject": "Share the app from More; Back twice to leave on Android (Siphon, Corkbark, Leaflitter)",
+      "covers": "skip: not in the submitted build"
+    },
+    "35be9e0a": {
+      "subject": "App kit: 📤 rows draw the share line icon (Share Corkbark / Share Leaflitter in More, test3547)",
+      "covers": "skip: not in the submitted build"
     }
   }
 }

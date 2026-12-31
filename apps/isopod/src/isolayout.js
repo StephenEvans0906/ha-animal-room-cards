@@ -595,6 +595,7 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
       </div>
       ${k ? `<h2 class="k-sect">Help</h2><div class="k-group iso-mgrp">` : `<div class="iso-card iso-more"><h2>Help</h2>`}
         ${A ? row('data-app="feedback"', "✉️", "Send Feedback", "Ideas, questions or something that went wrong") : ""}
+        ${A ? row('data-app="shareapp"', "📤", `Share ${((W.ISO_CONFIG && W.ISO_CONFIG.appName) || "Leaflitter").replace(/ Test$/, "")}`, "Send It To A Friend") : ""}
         ${A ? row('data-app="privacy"', "🔒", "Privacy", "No account, no tracking: your data stays on this phone") : ""}
         ${A && W.AppUpdate ? row('data-app="whatsnew"', "✨", "What's New", "Notes for recent versions") : ""}
       </div>

@@ -50,6 +50,7 @@ const { boot, check, done, tick } = require("./iso-boot.js");
 
   // Back from another tab goes to Colonies, then leaves
   await a.back(); check(a.$(".iso-app").dataset.page === "colonies", "Back from Today goes to Colonies");
+  await a.back(); check(a.left.n === 0 && a.toast() === "Press Back Again To Leave", "Back on Colonies asks first (test6155)");
   await a.back(); check(a.left.n === 1, "Back on Colonies leaves the app");
 
   // Log tab lists everything with edit and delete; More has the phone actions
