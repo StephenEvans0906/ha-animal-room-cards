@@ -37,9 +37,12 @@ const run = (a, svc, d) => a.w.IsoApp.local.hass.connection.sendMessagePromise({
   check(names.includes("Dairy Cow B") && d.bins().find((x) => x.name === "Rubber Ducky").d.count == 24, `the typed new bin gets the 5, not another colony (${d.toast()})`);
   // choosing a colony is kept over a redraw
   d.type("#ev", "Split"); await tick(80);
-  d.$("#fsplit").value = "Rubber Ducky"; d.$("#fsplit").dispatchEvent(new d.w.Event("change", { bubbles: true }));
+  // (importfix: Into offers only bins of the same species and line, so the pick is a second Dairy Cow bin)
+  await run(d, "isopod_add", { species: "Dairy Cow #5", count: "10", guide: d.bins().find((x) => x.name === "Dairy Cow").d.guide }); await tick(200);
+  d.type("#ev", "Split"); await tick(80);
+  d.$("#fsplit").value = "Dairy Cow #5"; d.$("#fsplit").dispatchEvent(new d.w.Event("change", { bubbles: true }));
   d.card._render(); await tick(40);
-  check(d.$("#fsplit").value === "Rubber Ducky", "a colony picked under Into stays picked");
+  check(d.$("#fsplit").value === "Dairy Cow #5", `a colony picked under Into stays picked (${[...d.$("#fsplit").options].map((o) => o.value).join("|")})`);
   await d.back();
 
   // 3. double tap on Today's Done (guards on, as on a phone)
