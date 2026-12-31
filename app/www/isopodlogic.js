@@ -700,8 +700,16 @@ const mixedKinds = (binName, logItems, bins = []) => {
 // guide id's or the scientific name's; plain words, "#n", a Line, a letter, a number and "F2" tell bins apart, not morphs)
 const spWords = (name) => nameWords(speciesPart(name).replace(/\bline\s+[a-z0-9]+\b/gi, " ")).filter((x) => !PLAIN_WORDS.includes(x) && !/^(\d+|[a-z]|f\d+)$/.test(x));
 const guideWords = (o) => (o && typeof o === "object" ? [typeof o.guide === "string" ? o.guide.replace(/-/g, " ") : "", sciOf(o.care)] : []).flatMap(nameWords);
+// (Stephen, Dec 31 2026, Duet E15 #1: bins of one morph named for where they sit or what they're for, "Dairy Cow Main" /
+// "Dairy Cow Backup" / "Dairy Cow Shelf 2" / "Dairy Cow Sale Stock", are one line. Only a word that names a species or
+// morph makes two morphs: a word of a name the app's species guide knows (setMorphNames, from isoguide.js; the keeper's own
+// species included), "Orange" in "Orange Dairy Cow". With no guide loaded (the dashboard), no word does: two bins on one
+// guide entry are then one line unless their Lines differ, as before E5.)
+let MORPH_W = null;
+const setMorphNames = (names) => { const w = (Array.isArray(names) ? names : []).flatMap(nameWords).filter((x) => !PLAIN_WORDS.includes(x) && !/^(\d+|[a-z])$/.test(x)); MORPH_W = w.length ? new Set(w) : null; return MORPH_W ? MORPH_W.size : 0; };
+const morphWord = (x) => !!MORPH_W && MORPH_W.has(x);
 // → the words that make two names two morphs ([] = the same morph)
-const morphDiff = (wa, wb, excuse) => { const a = new Set(wa), b = new Set(wb), ok = new Set(excuse || []); return [...[...a].filter((x) => !b.has(x)), ...[...b].filter((x) => !a.has(x))].filter((x) => !ok.has(x)); };
+const morphDiff = (wa, wb, excuse) => { const a = new Set(wa), b = new Set(wb), ok = new Set(excuse || []); return [...[...a].filter((x) => !b.has(x)), ...[...b].filter((x) => !a.has(x))].filter((x) => !ok.has(x) && morphWord(x)); };
 const binKey = (name, d) => { const o = d && typeof d === "object" ? d : {}; return { spring: o.kind === "springtail", guide: typeof o.guide === "string" ? o.guide : "", sci: sciOf(o.care), sp: speciesPart(name).toLowerCase().replace(/\s+/g, " "), line: lineKey(o.line || nameLine(name)), w: spWords(name), gw: guideWords(o) }; };
 const sameLine = (a, b) => {
   if (a.spring !== b.spring) return false;
@@ -809,7 +817,7 @@ const MAINT_WD = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 // "Mon, Fri · Closest" (or "Off")
 const maintLabel = (set) => { const s = maintNorm(set); return maintOn(s) ? `${s.days.map((d) => MAINT_WD[d - 1]).join(", ")} · ${s.mode[0].toUpperCase()}${s.mode.slice(1)}` : "Off"; };
 
-const api = { cultureWords, spWords, guideWords, morphDiff, quarBad, LOG_EVENTS, evOf, BUY_CATS, SALE_CATS, catOf, isoCat, binNameErr, restoreJunk, restoreFix, everyOf, schedEvery, SCHED_DEF, tgtRange, moistOf, MOISTS, quarOf, badComma, moneyErr, moneyNum, priceOf, qtyOf, wholeNum, wholeErr, isMixed, mixedKinds, twoLines, twoNames, baseName, nameLine, speciesPart, lineKey, sciOf, nameWords, PLAIN_WORDS, ownWords, buyCheck, splitNameCheck, binKey, sameLine, dupRename, nameFold, countParse, binCount, careIso, badDate, badDateSay, IsoLogic, DATE_EV, PROB_EV, CNT_EV, weekStartOf, binId, isoLog, evSk, maintNorm, maintOn, maintSnap, maintGap, maintLabel, maintLands, maintLandsTxt, MAINT_WD };
+const api = { cultureWords, spWords, guideWords, morphDiff, setMorphNames, morphWord, quarBad, LOG_EVENTS, evOf, BUY_CATS, SALE_CATS, catOf, isoCat, binNameErr, restoreJunk, restoreFix, everyOf, schedEvery, SCHED_DEF, tgtRange, moistOf, MOISTS, quarOf, badComma, moneyErr, moneyNum, priceOf, qtyOf, wholeNum, wholeErr, isMixed, mixedKinds, twoLines, twoNames, baseName, nameLine, speciesPart, lineKey, sciOf, nameWords, PLAIN_WORDS, ownWords, buyCheck, splitNameCheck, binKey, sameLine, dupRename, nameFold, countParse, binCount, careIso, badDate, badDateSay, IsoLogic, DATE_EV, PROB_EV, CNT_EV, weekStartOf, binId, isoLog, evSk, maintNorm, maintOn, maintSnap, maintGap, maintLabel, maintLands, maintLandsTxt, MAINT_WD };
 if (typeof module !== "undefined" && module.exports) module.exports = api;
 if (root) root.IsopodLogic = api;
 })(typeof window !== "undefined" ? window : null);

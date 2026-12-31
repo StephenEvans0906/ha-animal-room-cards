@@ -1439,6 +1439,8 @@
     $("host").appendChild(card);
     card.hass = local.hass;
     if (window.APPKIT && card.shadowRoot) window.APPKIT.mount(card.shadowRoot); // (the shared app kit: apps/shared/appkit.js)
+    // the species guide from the start: the line check knows a morph's name from it (Duet E15 #1)
+    try { if (ARC.ISOGUIDE && ARC.ISOGUIDE.ensure) ARC.ISOGUIDE.ensure(); } catch (e) { /* loaded when first needed */ }
     if (window.APPKIT && window.APPKIT.watch && card.shadowRoot) window.APPKIT.watch(card.shadowRoot); // (the look audit: anything the card adds later is the kit's too)
     fitToast();
     $("boot").classList.add("hidden");
