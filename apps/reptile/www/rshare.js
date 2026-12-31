@@ -342,10 +342,12 @@
     const fmt = opts.fmt || ((v) => String(v));
     const vs = all.map((p) => p.v).concat(bands.flatMap((b) => [b.lo, b.hi])); let lo = Math.min(...vs), hi = Math.max(...vs);
     const pad = (hi - lo) * 0.08 || 1; lo -= pad; hi += pad;
-    const ds = all.map((p) => p.date).sort(), t0 = dnum(ds[0]), t1 = dnum(ds[ds.length - 1]), ts = t1 - t0 || 1, GL = 48;
-    const X = (d) => GL + ((dnum(d) - t0) / ts) * (CW - GL - PR), Y = (v) => PT + (1 - (v - lo) / (hi - lo)) * (CH - PT - PB);
+    // (a point may carry x, its time as a chart position, for readings a few hours apart: rgovee.js histSeries)
+    const at = (p) => (p.x != null ? p.x : dnum(p.date)), xs = all.map(at);
+    const ds = all.map((p) => p.date).sort(), t0 = Math.min(...xs), t1 = Math.max(...xs), ts = t1 - t0 || 1, GL = 48;
+    const X = (p) => GL + ((at(p) - t0) / ts) * (CW - GL - PR), Y = (v) => PT + (1 - (v - lo) / (hi - lo)) * (CH - PT - PB);
     const band = bands.map((b) => `<rect class="gband ${b.k}" x="${GL}" width="${CW - GL - PR}" y="${Y(b.hi).toFixed(1)}" height="${Math.max(1, Y(b.lo) - Y(b.hi)).toFixed(1)}"/>`).join("");
-    const line = lines.filter((l) => l.pts.length).map((l) => { const xy = l.pts.map((p) => [X(p.date), Y(p.v)]); return `<polyline class="gline ${l.k}" fill="none" points="${xy.map((p) => p.map((v) => v.toFixed(1)).join(",")).join(" ")}"/>${xy.length <= 60 ? xy.map((p) => `<circle class="gdot ${l.k}" cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3"/>`).join("") : ""}`; }).join("");
+    const line = lines.filter((l) => l.pts.length).map((l) => { const xy = l.pts.map((p) => [X(p), Y(p.v)]); return `<polyline class="gline ${l.k}" fill="none" points="${xy.map((p) => p.map((v) => v.toFixed(1)).join(",")).join(" ")}"/>${xy.length <= 60 ? xy.map((p) => `<circle class="gdot ${l.k}" cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3"/>`).join("") : ""}`; }).join("");
     return `<svg class="gsvg" viewBox="0 0 ${CW} ${CH}" role="img" aria-label="${xml(opts.label || "")}">${band}<line class="gaxis" x1="${GL}" x2="${CW - PR}" y1="${CH - PB}" y2="${CH - PB}"/>${line}<text class="gtxt" x="${GL - 4}" y="${PT + 4}" text-anchor="end">${xml(fmt(hi))}</text><text class="gtxt" x="${GL - 4}" y="${CH - PB}" text-anchor="end">${xml(fmt(lo))}</text><text class="gtxt" x="${GL}" y="${CH - 4}">${xml(prettyD(ds[0]))}</text><text class="gtxt" x="${CW - PR}" y="${CH - 4}" text-anchor="end">${xml(prettyD(ds[ds.length - 1]))}</text></svg>`;
   }
   // bars: [{label, n}], one a month

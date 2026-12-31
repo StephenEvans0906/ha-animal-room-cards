@@ -301,6 +301,20 @@
       return false;
     } finally { busy = false; }
   }
+  // a background save with no toast, no Undo and no sheet closed (Govee sensor history, rgovee.js): busy → false (tried later)
+  async function quiet(fn) {
+    while (holding) await hold;
+    if (busy) return false;
+    busy = true;
+    const before = db.snapshot();
+    try {
+      const r = fn();
+      if (!r || !r.ok) { db.restore(before); return false; }
+      await db.save();
+      refresh(); if (!ui.sheet) render();
+      return true;
+    } catch (e) { db.restore(before); refresh(); return false; } finally { busy = false; }
+  }
   // ReptileLogic's records, with the app's own ids ("app-…") so they never clash with Home Assistant's ("ha-…")
   const appIds = (plan) => { [...plan.adds, ...plan.updates].forEach((o) => { if (o.entity_id === "todo.reptile_log") { const d = JSON.parse(o.description); if (/^ha-/.test(d.id)) d.id = "app-" + d.id.slice(3); o.description = JSON.stringify(d); } }); return plan; };
   let tick = 0;
@@ -570,7 +584,8 @@
   const hasShed = (a) => ["snake", "lizard"].includes(a.group) || (a.sheds && a.sheds.length > 0);
   const hasBlue = (a) => a.group === "snake";
   const fmtRange = (t) => `${M.fmtG(t.min)}–${M.fmtG(t.max)}${t.unit}`;
-  const readingText = (r) => [r.rh != null ? `${M.fmtG(r.rh)}% Humidity` : "", r.tempF != null ? `${M.fmtG(r.tempF)}°F` : ""].filter(Boolean).join(" · ") + (r.night ? " (Night)" : "");
+  // temperature first ("68.4°F · 72% Humidity"); rhFirst for a humidity tile (an amphibian's)
+  const readingText = (r, rhFirst) => { const t = r.tempF != null ? `${M.fmtG(r.tempF)}°F` : "", h = r.rh != null ? `${M.fmtG(r.rh)}% Humidity` : ""; return (rhFirst ? [h, t] : [t, h]).filter(Boolean).join(" · ") + (r.night ? " (Night)" : ""); };
   const entryText = (l) => {
     const d = l.d, k = d.type, bits = [];
     if (BR && BR.TYPES.includes(k)) return BR.entryText(l);
@@ -1118,7 +1133,7 @@
     const tt = a.targets.find((t) => /temp/i.test(t.label)) || a.targets[0];
     // (Pro, with no reading and no Govee sensor: the tile is the way in to Add A Sensor: the Details tab's card was too hidden, Dec 31 2026)
     const gvIn = tt && !a.lastReading && !a.archived && GV && W.CorkbarkGovee && Gate.isPro() && !W.CorkbarkGovee.sensorOf(a); // (Pro only: a free tap still logs a reading, no sales pitch)
-    if (tt) out.push({ icon: /humid|rh/i.test(tt.label) ? "drop" : "thermo", label: esc(tt.label), value: esc(fmtRange(tt)), sub: esc(a.lastReading ? `Last ${readingText(a.lastReading)}` : gvIn ? "No Reading Yet · Tap To Add A Sensor" : "No Reading Yet"), row: tt.label, ...(gvIn ? { act: "Add A Govee Sensor", attrs: `data-act="gvadd" data-id="${esc(a.id)}"` } : {}) });
+    if (tt) out.push({ icon: /humid|rh/i.test(tt.label) ? "drop" : "thermo", label: esc(tt.label), value: esc(fmtRange(tt)), sub: esc(a.lastReading ? `Last ${readingText(a.lastReading, /humid|rh/i.test(tt.label))}` : gvIn ? "No Reading Yet · Tap To Add A Sensor" : "No Reading Yet"), row: tt.label, ...(gvIn ? { act: "Add A Govee Sensor", attrs: `data-act="gvadd" data-id="${esc(a.id)}"` } : {}) });
     const c = a.careDue.slice().sort((x, y) => (x.due < y.due ? -1 : 1))[0];
     if (c) out.push({ icon: "mist", label: esc(c.name), value: esc(c.away ? SIT : inD(c.due)), sub: esc(c.last ? `${c.done} ${M.ago(c.last, T)}` : "Never Logged"), lv: !c.away && c.isDue ? (c.late > 0 ? "late" : "warn") : "" });
     const g = a.gearList.filter((x) => x.due).sort((x, y) => (x.due < y.due ? -1 : 1))[0];
@@ -1325,18 +1340,28 @@
     if (!RS().rangeChart) return "";
     const from = M.addDays(model.today, -90), rd = a.logs.filter((l) => l.d.type === "reading" && M.realDate(l.d.date) && l.d.date >= from && l.d.date <= model.today);
     let ha = null; /*@test*/if (LINK && LINK.live && W.CorkbarkLive) ha = LINK.live.history(a, from, model.today);/*@end-test*/ // (test builds: the owner's sensors fill dates without a logged reading; never saved)
+    // Pro: the Govee sensor's readings heard while the app was open (rgovee.js goveeHist; test6114)
+    const gh = GV && Gate.isPro() ? GV.hist(a) : [], gv = gh.length ? W.CorkbarkGovee.histSeries(gh, a.tgt, from, model.today) : null;
+    const gvNote = gv && gv.n ? `📡 Includes your Govee sensor${gv.fine ? "" : ": a day and a night average for each date without a logged reading"}. ${W.CorkbarkGovee.sensorOf(a) && W.CorkbarkGovee.sensorOf(a).src === "cloud" ? `Govee Cloud is read only while ${CFG.appName} is open, so gaps mean the app was closed.` : `Bluetooth reads only while ${CFG.appName} is open near the sensor, so gaps mean the phone was away.`}` : "";
     return [["tempF", "t", "Temperature", "°F"], ["rh", "rh", "Humidity", "%"]].map(([f, tk, title, unit]) => {
       const logged = (night) => rd.filter((l) => !!l.d.night === night && M.num(l.d[f]) != null).map((l) => ({ date: l.d.date, v: +l.d[f] }));
-      const pts = (night) => (ha ? W.CorkbarkLive.merge(logged(night), ha[tk][night ? "night" : "day"], from, model.today) : logged(night));
+      const pts = (night) => { const p = ha ? W.CorkbarkLive.merge(logged(night), ha[tk][night ? "night" : "day"], from, model.today) : logged(night); return gv ? mergeGv(p, gv[tk][night ? "night" : "day"], gv.fine) : p; };
       const day = pts(false), night = pts(true); if (day.length + night.length < 2) return ha && tk === "t" && ha.note ? `<p class="muted small">${esc(ha.note)}</p>` : "";
       const bands = [["day", "Day"], ["night", "Night"]].map(([k, t]) => { const r = M.rangeOf(a.tgt, tk + t); return r ? { k, lo: r[0], hi: r[1] } : null; }).filter(Boolean);
       const fmt = (v) => `${M.fmtG(Math.round(v))}${unit === "%" ? "%" : " °F"}`;
       const newest = (p) => (p.length ? `${fmt(p[p.length - 1].v)} ${M.ago(p[p.length - 1].date, model.today)}` : "");
       const svg = RS().rangeChart([{ k: "day", pts: day }, { k: "night", pts: night }], bands, { fmt, label: `${title}: ${day.length} day and ${night.length} night readings in the last 90 days` });
       const read = [day.length ? `Day <b>${esc(newest(day))}</b>` : "", night.length ? `Night <b>${esc(newest(night))}</b>` : ""].filter(Boolean).join(" · ");
-      return `<div class="sect" role="heading" aria-level="2">${title}</div><div class="card"><div class="gchart">${svg}</div><div class="gread small">${read}</div><div class="glegend small muted"><span class="gkey day" aria-hidden="true"></span>Day <span class="gkey night" aria-hidden="true"></span>Night${bands.length ? ` <span class="gkey band" aria-hidden="true"></span>Target` : ""}</div>${ha && ha.note ? `<div class="small muted">${esc(ha.note)}</div>` : ""}</div>`;
+      return `<div class="sect" role="heading" aria-level="2">${title}</div><div class="card"><div class="gchart">${svg}</div><div class="gread small">${read}</div><div class="glegend small muted"><span class="gkey day" aria-hidden="true"></span>Day <span class="gkey night" aria-hidden="true"></span>Night${bands.length ? ` <span class="gkey band" aria-hidden="true"></span>Target` : ""}</div>${ha && ha.note ? `<div class="small muted">${esc(ha.note)}</div>` : ""}${gvNote ? `<div class="small muted gvnote">${esc(gvNote)}</div>` : ""}</div>`;
     }).join("");
   }
+  // logged readings and the Govee sensor's: by date, a logged reading wins its date over the sensor's average; read as
+  // they came (fine), both show, at the time read (a logged one at midday)
+  const mergeGv = (logged, gp, fine) => {
+    const have = new Set(logged.map((p) => p.date)), x = (p) => (p.x != null ? p.x : Date.parse(p.date + "T12:00:00Z"));
+    const all = fine ? logged.map((p) => ({ ...p, x: x(p) })).concat(gp) : logged.concat(gp.filter((p) => !have.has(p.date)));
+    return all.sort((p, q) => (fine ? x(p) - x(q) : p.date < q.date ? -1 : p.date > q.date ? 1 : 0));
+  };
   // a chart's points (for a tap): weight / length / feed months
   const gPoints = (a, c) => { const g = RS().growth(a, model.today); return c === "w" ? g.weights : c === "l" ? g.lengths : g.months; };
   function chartTap(el, ev) {
@@ -3719,7 +3744,7 @@
     db = await S.open(backend);
     if (W.ReptileFeeders && !FD) FD = W.ReptileFeeders.attach({ M, esc, ui, get db() { return db; }, run, stamp, today, sh, acts, openSheet, closeSheet, toast, val, pressed, sheetErr, numIn, dateIn, changed, anyChanged });
     if (W.ReptileBreedUI && W.ReptileBreed && !BR) BR = W.ReptileBreedUI.attach({ M, L, esc, ui, Gate, CFG, get model() { return model; }, get db() { return db; }, run, logEntry, stamp, zone, now, today, nameOf, logRows, appbar, sh, acts, go, render, openSheet, closeSheet, toast, val, pressed, sheetErr, numIn, dateIn, changed, anyChanged, G, loadGuide, get GN() { return GN; } });
-    if (W.CorkbarkGovee && !GV) GV = W.CorkbarkGovee.attach({ M, ui, Gate, CFG, get model() { return model; }, run, updateAnimal, logEntry, now, today, sh, acts, openSheet, closeSheet, render, toast, val, sheetErr });
+    if (W.CorkbarkGovee && !GV) GV = W.CorkbarkGovee.attach({ M, ui, Gate, CFG, get model() { return model; }, run, quiet, updateAnimal, logEntry, now, today, sh, acts, openSheet, closeSheet, render, toast, val, sheetErr });
     if (W.ReptileGeneticsUI && W.ReptileGenetics && !GN) GN = W.ReptileGeneticsUI.attach({ M, esc, ui, Gate, CFG, get model() { return model; }, appbar, sh, acts, go, render, openSheet, closeSheet, toast, val, sheetErr });
     for (const it of db.lists.animals) { const id = M.P(it.description).id; if (id) { const p = await db.photo(id); if (p) photos[id] = p; } }
     // an older version's photo files move into photos/ (out of Android's cloud backup: rstore.js movePhotos, test1900),

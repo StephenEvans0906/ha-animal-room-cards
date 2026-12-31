@@ -10,8 +10,12 @@
 //     The key stays on this phone only: the phone's encrypted store (SecureStoragePlugin) where it has one, never in the
 //     app's data, a backup, a sync or a log line.
 // The sensor picked is saved on the animal's record as `govee`: { src: "ble", addr, ch?, model, name } or
-// { src: "cloud", sku, device, model, name } (synced and backed up like any field: an address, no secret). Readings are
-// kept in memory only, never saved; "📥 Log It" makes an ordinary Temp / RH entry from the reading shown.
+// { src: "cloud", sku, device, model, name } (synced and backed up like any field: an address, no secret). The reading
+// now is kept in memory; "📥 Log It" makes an ordinary Temp / RH entry from the reading shown (the same reading again
+// within 10 minutes: "Already Logged", no second entry). For the Growth tab's Temperature and Humidity charts (test6114)
+// the readings heard while the app is open are also kept on the animal's record as `goveeHist`: [[epochMinutes, °F, %]],
+// one point per 30 minutes, newest last, 90 days at most, hourly past 7 days (numbers only, never History entries), saved
+// at most every 5 minutes and when the app goes to the background. It outlives a sensor change or removal.
 // The animal page's row looks and judges exactly as the test builds' live row (apps/reptile/link/rlive.js, which store
 // builds don't have): the same ranges (record `tgt`: dayStart / dayEnd, tDay / tNight, rhDay / rhNight, ramp hours), the
 // same words and colors. test6111 runs both on the same readings, so change them together.
@@ -196,6 +200,50 @@
     return { t, h: h != null && h >= 0 && h <= 100 ? h : null, online: on !== false };
   }
 
+  // ================= sensor history (pure; test6114) =================
+  const H_STEP = 30, H_DAYS = 90, H_FINE = 7, H_MAX = 4300;
+  // day or night at a time: the animal's own day hours (record tgt dayStart / dayEnd), else 7 am to 7 pm (as Log It)
+  function isNight(t, ms) {
+    const hr = new Date(ms).getHours(), tg = recordTgt(t);
+    return tg && isNum(tg.dayStart) && isNum(tg.dayEnd) ? !(hr >= tg.dayStart && hr < tg.dayEnd) : hr >= 19 || hr < 7;
+  }
+  const histOf = (v) => (Array.isArray(v) ? v.filter((p) => Array.isArray(p) && isNum(p[0]) && (isNum(p[1]) || isNum(p[2]))) : []);
+  // older than 90 days gone; past 7 days one point an hour; never more than H_MAX
+  function thinHist(h, nowMin) {
+    const out = [], old = nowMin - H_DAYS * 1440, fine = nowMin - H_FINE * 1440;
+    let lastHr = null;
+    for (const p of histOf(h).slice().sort((x, y) => x[0] - y[0])) {
+      if (p[0] < old || p[0] > nowMin + 60) continue;
+      if (p[0] < fine) { const hr = Math.floor(p[0] / 60); if (hr === lastHr) continue; lastHr = hr; }
+      out.push(p);
+    }
+    return out.length > H_MAX ? out.slice(out.length - H_MAX) : out;
+  }
+  // a reading at ms → the history with it added (one point per 30 minutes: the first one in a half hour stays), or null
+  // when it adds nothing
+  function addHist(h, ms, tf, rh) {
+    const min = Math.floor(ms / 60000), list = histOf(h), last = list[list.length - 1];
+    const t = isNum(tf) ? Math.round(tf * 10) / 10 : null, r = isNum(rh) ? Math.round(rh) : null;
+    if (t == null && r == null) return null;
+    if (last && Math.floor(last[0] / H_STEP) >= Math.floor(min / H_STEP)) return null;
+    return thinHist(list.concat([[min, t, r]]), min);
+  }
+  const ymd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  // the history as chart points between from and to (dates): { t: { day, night }, rh: { day, night }, n, fine }.
+  // Two dates or fewer: each point as it was read ({ date, v, x }, x the phone's clock time as a chart position), so a
+  // graph shows after a couple of readings; more: a day and a night average for each date ({ date, v }).
+  function histSeries(h, t, from, to) {
+    const pts = histOf(h).map((p) => { const ms = p[0] * 60000, d = new Date(ms); return { ms, date: ymd(d), x: Date.parse(ymd(d) + "T00:00:00Z") + (d.getHours() * 60 + d.getMinutes()) * 60000, tf: p[1], rh: p[2], night: isNight(t, ms) }; }).filter((p) => (!from || p.date >= from) && (!to || p.date <= to));
+    const fine = new Set(pts.map((p) => p.date)).size <= 2;
+    const side = (f, night) => {
+      const mine = pts.filter((p) => p.night === night && isNum(p[f]));
+      if (fine) return mine.map((p) => ({ date: p.date, v: p[f], x: p.x }));
+      const by = {}; for (const p of mine) (by[p.date] = by[p.date] || []).push(p[f]);
+      return Object.keys(by).sort().map((d) => ({ date: d, v: Math.round((by[d].reduce((s, x) => s + x, 0) / by[d].length) * 10) / 10 }));
+    };
+    return { t: { day: side("tf", false), night: side("tf", true) }, rh: { day: side("rh", false), night: side("rh", true) }, n: pts.length, fine };
+  }
+
   // ================= the screens (attach(R) from rapp.js) =================
   // R: { M, ui, Gate, CFG, model, db, run, updateAnimal, logEntry, now, today, sh, acts, openSheet, closeSheet, render,
   //      toast, val, sheetErr, pressed, iosApp() }
@@ -215,6 +263,29 @@
     const toast = (m) => R.toast(m);
     const pro = () => R.Gate.isPro();
     const animals = () => (R.model ? R.model.active : []);
+
+    // ---- sensor history: kept here until saved (at most every 5 minutes, and on pause), then on the record ----
+    const SAVE_MS = 5 * 60000, saveMs = () => W.__goveeSaveMs || SAVE_MS; // (tests: shorter)
+    const pend = Object.create(null); // animal id → its history with the points not saved yet
+    let saveT = null;
+    const histNow = (a) => (a ? pend[a.id] || histOf(a.goveeHist) : []);
+    function keep(k, L) {
+      if (!pro() || !L || (L.t == null && L.h == null) || L.offline) return;
+      for (const a of animals()) {
+        const g = sensorOf(a); if (!g || keyOf(g) !== k) continue;
+        const h = addHist(histNow(a), L.at, L.t, L.h); if (!h) continue;
+        pend[a.id] = h;
+        if (!saveT) saveT = setTimeout(flush, saveMs());
+      }
+    }
+    function flush() {
+      clearTimeout(saveT); saveT = null;
+      const ids = Object.keys(pend); if (!ids.length || !R.quiet) return Promise.resolve(true);
+      return R.quiet(() => {
+        for (const id of ids) { const a = R.model && R.model.byId[id]; if (!a) { delete pend[id]; continue; } const r = R.updateAnimal(a, { goveeHist: pend[id] }); if (!r.ok) return r; }
+        return { ok: true };
+      }).then((ok) => { if (ok) ids.forEach((id) => delete pend[id]); else if (!saveT && Object.keys(pend).length) saveT = setTimeout(flush, saveMs()); return ok; });
+    }
 
     // ---- the API key: this phone only ----
     const SS = () => (native() ? P().SecureStoragePlugin : null);
@@ -243,6 +314,7 @@
       const x = readAdvert(r); if (!x) return;
       const was = live[x.key];
       live[x.key] = { t: x.t == null ? null : cToF(x.t), h: x.h, batt: x.batt, err: x.err, rssi: x.rssi, at: now(), name: x.name, model: x.model, n: ++heard };
+      keep(x.key, live[x.key]);
       if (found) { const isNew = !found[x.key]; found[x.key] = x; if (isNew || true) drawFound(); }
       const shown = R.ui.animal && R.model && R.model.byId[R.ui.animal];
       const g = shown && sensorOf(shown);
@@ -282,7 +354,7 @@
       if (!wantLoop() || !ble()) return;
       scan(scanMs()).catch(() => {}).then(() => { if (wantLoop()) loopT = setTimeout(loop, Math.max(0, loopMs() - scanMs())); });
     }
-    function pause() { hidden = true; clearTimeout(loopT); loopT = null; if (stopRes && !found) stopRes(); } // (the listen stops now; a pairing scan runs on)
+    function pause() { hidden = true; clearTimeout(loopT); loopT = null; if (stopRes && !found) stopRes(); flush(); } // (the listen stops now; a pairing scan runs on)
     function resume() { hidden = false; if (!loopT && !scanning) loop(); }
     if (D && D.addEventListener) D.addEventListener("visibilitychange", () => { if (D.hidden) pause(); else resume(); });
 
@@ -294,6 +366,7 @@
         const key = await getKey(); if (!key) throw new CloudError("key", "Add Your Govee API Key Again");
         const r = await cloudState(http(), key, g);
         live[k] = { t: r.t, h: r.h, at: now(), err: false, offline: !r.online, name: g.name, model: g.sku };
+        keep(k, live[k]);
         if (manual) toast(r.t != null || r.h != null ? "✅ Reading Updated" : "⚠️ Govee Has No Reading For This Sensor");
         return true;
       })().catch((e) => {
@@ -439,16 +512,18 @@
       if (act === "gvlog") {
         const g = sensorOf(a), L = g && live[keyOf(g)];
         if (!a || !L || (L.t == null && L.h == null)) { toast("⚠️ No Reading To Log Yet"); return true; }
-        const hr = new Date(now()).getHours(), tg = recordTgt(a.tgt);
-        const night = tg && isNum(tg.dayStart) && isNum(tg.dayEnd) ? !(hr >= tg.dayStart && hr < tg.dayEnd) : hr >= 19 || hr < 7;
+        const night = isNight(a.tgt, now());
         const extra = { night, sensor: "govee" }; if (L.t != null) extra.tempF = Math.round(L.t * 10) / 10; if (L.h != null) extra.rh = Math.round(L.h);
+        // the same reading logged again within 10 minutes (a second tap): nothing new
+        const same = (v, w) => (v == null || v === "" ? null : num(v)) === (w == null ? null : w);
+        if ((a.logs || []).some((l) => l.d && l.d.type === "reading" && same(l.d.tempF, extra.tempF) && same(l.d.rh, extra.rh) && isNum(+l.d.ts) && Math.abs(now() - +l.d.ts) < 10 * 60000)) { toast("✅ Already Logged"); return true; }
         R.run(() => { const r = R.logEntry({ type: "reading", animal: a.name, date: R.today(), extra }); return r.ok ? { msg: `Logged: ${a.name} ${[extra.tempF != null ? fmtT(extra.tempF) : "", extra.rh != null ? fmtH(extra.rh) : ""].filter(Boolean).join(" · ")}` } : { error: r.error }; });
         return true;
       }
       return false;
     }
-    return { html, details, owns, sheetHtml, save, click, pause, resume, cache: live, get scanning() { return scanning; }, getKey };
+    return { html, details, owns, sheetHtml, save, click, pause, resume, hist: histNow, flush, cache: live, get scanning() { return scanning; }, getKey };
   }
 
-  return { MODELS, bytesOf, decodeMfr, readAdvert, niceName, bleKey, keyOf, sensorOf, recordTgt, rangesAt, judge, status, agoText, cToF, cloudDevices, cloudState, API, attach };
+  return { MODELS, bytesOf, decodeMfr, readAdvert, niceName, bleKey, keyOf, sensorOf, recordTgt, rangesAt, judge, status, agoText, cToF, cloudDevices, cloudState, API, isNight, thinHist, addHist, histSeries, attach };
 });
