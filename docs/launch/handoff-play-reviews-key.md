@@ -40,3 +40,13 @@ step 1. If the page isn't there, skip this.
 Tell Stephen: service account made, Play permissions set (which apps, which permissions), secret `PLAY_REVIEWS_JSON`
 saved, key file deleted. Don't paste the email address of the service account or anything from the key.
 The cloud session then runs the reviews workflow once to check that Google answers.
+
+## Redo (Dec 31, 2026, afternoon): The Saved Secret Is Cut Off
+The first check ran: Apple works, but Google's secret holds only the end of the key file (about 290 characters; a whole
+key file is about 2,300, starting with `{` and containing `"private_key"`). The file was deleted, so make a new key:
+1. Google Cloud → IAM & Admin → Service Accounts → `play-reviews` → Keys. **Delete the old key** (the one made today), then
+   **Add key → Create new key → JSON**. Play Console permissions stay as they are; nothing to change there.
+2. GitHub → the `PLAY_REVIEWS_JSON` secret → **Update**. Open the new `.json` in Notepad, **Ctrl+A** then **Ctrl+C**
+   (don't drag to select), paste, Update secret.
+3. Permanently delete just that `.json` (Shift+Delete) and clear the clipboard.
+Report only: old key deleted, new key saved, file deleted. The cloud session then reruns the check.
