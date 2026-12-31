@@ -11,6 +11,10 @@
     }
   ],
   "commits": {
+    "13581fc5": {
+      "subject": "Corkbark and Leaflitter iPhone 1.0.2: versions, What's New and notes coverage since 1.0.1 (ab24e9ea)",
+      "covers": "skip: the version number and the What's New text itself (the in-app card says the same as these notes)"
+    },
     "0597bedd": {
       "subject": "Corkbark Pro: Govee readings kept for the Temperature and Humidity charts (one point per 30 min on the record, batched saves), Log It de-dupes the same reading within 10 minutes, the temp tile reads temperature first (test6114)",
       "covers": "charts that fill in"

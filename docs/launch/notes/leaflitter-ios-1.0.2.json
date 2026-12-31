@@ -11,6 +11,10 @@
     }
   ],
   "commits": {
+    "13581fc5": {
+      "subject": "Corkbark and Leaflitter iPhone 1.0.2: versions, What's New and notes coverage since 1.0.1 (ab24e9ea)",
+      "covers": "skip: the version number and the What's New text itself (the in-app card says the same as these notes)"
+    },
     "37039e5a": {
       "subject": "Corkbark and Leaflitter: a short sheet keeps its place when the keyboard closes; full-screen forms keep their title and Save row clear of the fields",
       "covers": "a short sheet keeps its place when the keyboard closes"
