@@ -239,6 +239,10 @@ const habitatTgt = (hass, key) => {
 const resolveTgt = (hass, { tgt, sensorId, id } = {}) => habitatTgt(hass, sensorId) || habitatTgt(hass, id) || tgt || null;
 const spanRange = (a, b) => (a && b ? [Math.min(a[0], b[0]), Math.max(a[1], b[1])] : a || b);
 const targetsAt = (tg, hr) => {
+  // (a record with Night ranges but no Lights On / Off, as the Corkbark app's own form saves: 7 am to 7 pm, as the app
+  // judges it, and a side with no range of its own uses the other's: Duet R13a #3. With no Night range at all, as
+  // Siphon's tanks, the Day range all day, as before)
+  if (tg && tg.dayStart == null && (tg.tNight || tg.rhNight)) tg = { ...tg, dayStart: 7, dayEnd: 19, tDay: tg.tDay || tg.tNight, tNight: tg.tNight || tg.tDay, rhDay: tg.rhDay || tg.rhNight, rhNight: tg.rhNight || tg.rhDay };
   if (!tg || tg.dayStart == null) return { day: true, tr: tg && tg.tDay, hrng: tg && tg.rhDay };
   const day = hr >= tg.dayStart && hr < tg.dayEnd;
   const ramp = !!tg.ramp && ((hr >= tg.dayStart && hr < tg.dayStart + 2) || (hr >= tg.dayEnd && hr < tg.dayEnd + 2));

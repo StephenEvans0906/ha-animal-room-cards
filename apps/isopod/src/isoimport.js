@@ -131,6 +131,7 @@
     const col = (k) => an.cols.find((c) => c.to === k);
     const cell = (r, k) => { const c = col(k); return c ? str(r[c.i]).trim() : ""; };
     const have = new Set((ctx.existing || []).map((it) => str(it.summary).trim().toLowerCase()));
+    const haveRec = new Map((ctx.existing || []).map((it) => { let d = {}; try { d = JSON.parse(it.description || "{}") || {}; } catch (e) { /* (not a record) */ } return [str(it.summary).trim().toLowerCase(), d]; }));
     const out = { colonies: [], dupes: 0, dupeNames: [], bad: [], badMore: 0 };
     const rowNo = (i) => (an.rowNos ? an.rowNos[i] : an.header + i + 2); // (the spreadsheet's own row number)
     const addBad = (row, why) => { if (out.bad.length < 50) out.bad.push(`Row ${row}: ${why}`); else out.badMore++; };
@@ -147,6 +148,12 @@
       let nm = title(nm0 || mo || sp).slice(0, 80).trim();
       if (!nm) { addBad(rn, "No Name, Species Or Morph"); return; }
       if (L && L.binNameErr && L.binNameErr(nm)) { addBad(rn, `${nm}: ${L.binNameErr(nm)}`); return; }
+      // (R13a #5: the phone's bin of this name is another species (the guide links the row's Species elsewhere): this
+      // one is "Name #2", as a second row of the name is, and that name again next time, so the same file twice adds nothing)
+      if (have.has(nm.toLowerCase()) && sp && ctx.G) {
+        const rowG = guideFor({ name: nm, species: sp, morph: mo, data: {} }, ctx.G), other = (n) => { const d = haveRec.get(n.toLowerCase()); return !!(rowG && d && d.guide && d.guide !== rowG); };
+        if (other(nm)) { const base = nm; let k = 2; while (have.has(`${base} #${k}`.toLowerCase()) ? other(`${base} #${k}`) : taken.has(`${base} #${k}`.toLowerCase())) k++; nm = `${base} #${k}`; if (!have.has(nm.toLowerCase())) out.renamed = (out.renamed || 0) + 1; }
+      }
       if (have.has(nm.toLowerCase())) { out.dupes++; if (out.dupeNames.length < 6) out.dupeNames.push(nm); return; }
       // two rows with one name (two tubs of Dairy Cow): the second is Dairy Cow #2, as Add Several Bins names them
       if (taken.has(nm.toLowerCase())) { let k = 2; while (taken.has(`${nm} #${k}`.toLowerCase()) || have.has(`${nm} #${k}`.toLowerCase())) k++; nm = `${nm} #${k}`; }

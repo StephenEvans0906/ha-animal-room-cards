@@ -708,7 +708,11 @@
     // (with the shared app kit: Search, Add and ⋮ More Options, the same three as Siphon's and Leaflitter's main tab)
     const acts = `<button type="button" class="tbtn icon" data-act="search" aria-label="Search">🔍</button><button type="button" class="tbtn" data-act="addanimal">➕ Animal</button>${W.APPKIT ? `<button type="button" class="tbtn icon" data-act="mainmenu" aria-label="More Options" aria-haspopup="dialog">⋯</button>` : ""}`;
     const arch = m.archived.length ? `<div class="foot"><button type="button" data-act="more:archived">Archived (${m.archived.length}) ›</button></div>` : "";
-    if (!m.active.length) return appbar(CFG.appName, acts, false, logo) + `<main><div class="empty"><div class="ei">🗃️</div><h2>Every Animal Is Archived</h2><p>Archived animals keep their history.</p><button type="button" class="k-btn pri btn acc" data-act="addanimal">➕ Add An Animal</button></div>${arch}</main>`;
+    // (R13a #6, E16 #6: once Pro is on, the animals a restore or an import kept in Archived at the free limit are named here,
+    // with Bring Back All, so a keeper who bought Pro, or whose Pro was found after an offline start, sees them waiting)
+    const nPark = Gate.isPro() ? m.archived.filter((a) => a.archivedWhy === "limit").length : 0;
+    const back = nPark ? `<div class="card parkback"><p class="small">♻️ ${esc(IM() ? IM().plural(nPark, "Animal") : nPark)} Kept In Archived Animals At The Free Limit Can Come Back Now With ${esc(CFG.proName)}.</p><button type="button" class="k-btn pri btn wide acc" data-act="bringall">♻️ Bring Back All ${nPark}</button></div>` : "";
+    if (!m.active.length) return appbar(CFG.appName, acts, false, logo) + `<main><div class="empty"><div class="ei">🗃️</div><h2>Every Animal Is Archived</h2><p>Archived animals keep their history.</p><button type="button" class="k-btn pri btn acc" data-act="addanimal">➕ Add An Animal</button></div>${back}${arch}</main>`;
     // the type chips (only with more than one type), then the animals grouped by type under "All"
     const present = M.GROUPS.filter((g) => m.active.some((a) => a.group === g[0]));
     const onSale = m.active.filter(forSaleOf);
@@ -725,7 +729,7 @@
     else body = wrap(m.active.filter((a) => ui.group === "all" || a.group === ui.group).map(item).join(""));
     // (with the shared kit: the stat strip, the chips, then Your Animals with the List / Photo Cards switch)
     const head = K ? `<div class="k-listhead"><h2 class="k-sect">Your Animals</h2>${K.viewSwitch(view, "Show Animals As").replace(/data-kview=/g, 'data-act="kview" data-kview=')}</div>` : "";
-    return appbar(CFG.appName, acts, false, logo) + `<main>${samplesBar()}${summary}${firstHint()}${chips}${head}${body}${arch}</main><button type="button" class="fab k-fab" data-act="log" aria-label="Log Something">${W.APPKIT ? W.APPKIT.fab("Log") : "✏️ Log"}</button>`;
+    return appbar(CFG.appName, acts, false, logo) + `<main>${samplesBar()}${back}${summary}${firstHint()}${chips}${head}${body}${arch}</main><button type="button" class="fab k-fab" data-act="log" aria-label="Log Something">${W.APPKIT ? W.APPKIT.fab("Log") : "✏️ Log"}</button>`;
   }
   function todayScreen() {
     const m = model;
@@ -1668,6 +1672,7 @@
     if (pl.entries.length) lines.push(`<p>📓 ${esc(IM().countsLine(pl.counts))}</p>${pl.since ? `<p class="small muted">${pl.since === pl.until ? esc(IM().md(pl.since)) : `${esc(IM().md(pl.since))} To ${esc(IM().md(pl.until))}`}</p>` : ""}`);
     if (an.kind === "sensor" && pl.readingsRead) lines.push(`<p class="small muted">${esc(IM().plural(pl.readingsRead, "Reading"))} In The File${pl.thinned ? ": Each Day's Warmest And Coolest Are Kept" : ""}</p>`);
     if (pl.dupes) lines.push(`<p class="small">↩️ ${esc(IM().plural(pl.dupes, "Row"))} Already On This Phone (Skipped)</p>`);
+    if (pl.renamed) lines.push(`<p class="small">🆕 ${esc(IM().plural(pl.renamed, "Animal"))} ${pl.renamed === 1 ? "Has" : "Have"} The Name Of A Different Animal On This Phone: Added With A Number After The Name</p>`);
     if (pl.fileDupes) lines.push(`<p class="small">↩️ ${esc(IM().plural(pl.fileDupes, "Row"))} ${pl.fileDupes === 1 ? "Repeats" : "Repeat"} An Animal Above In The File (Skipped)</p>`);
     // (text cut to fit is imported, so it's listed on its own, not counted as a row skipped: R9 #18)
     const cutL = pl.bad.filter((b) => /Cut To Fit$/.test(b)), skipL = pl.bad.filter((b) => !/Cut To Fit$/.test(b));

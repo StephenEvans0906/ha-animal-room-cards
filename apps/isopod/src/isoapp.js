@@ -69,6 +69,7 @@
   // Code between the test-only markers is cut from store builds (scripts/roomapp-store.js).
   const TEST = !!(CFG.build && CFG.build.test), BETA = !TEST && !!CFG.build && CFG.build.proForAll === true, IOS = !!(CAP && CAP.getPlatform && CAP.getPlatform() === "ios");
   let BILL = null;
+  let proWas = null; // (Pro before the store's last answer: proBackSay)
   const PRO = {
     limit: +CFG.freeColonies > 0 ? +CFG.freeColonies : Infinity,
     get active() { return TEST ? pref("previewFree") !== "1" : BETA || !!(BILL && BILL.owned); },
@@ -83,8 +84,9 @@
   };
   window.IsoPro = PRO;
   if (!TEST && !BETA && CFG.proOnSale && window.IsoBilling && P.NativePurchases) {
-    BILL = IsoBilling.create({ plugin: P.NativePurchases, storage: LS, ios: IOS, toast: (m) => toast(m), onChange: () => { render(); if (sheetOpen() && $("sheett").textContent.includes("Pro")) proSheet(true); if (CB) CB.start().catch(() => {}); } });
+    BILL = IsoBilling.create({ plugin: P.NativePurchases, storage: LS, ios: IOS, toast: (m) => toast(m), onChange: () => { render(); if (sheetOpen() && $("sheett").textContent.includes("Pro")) proSheet(true); if (CB) CB.start().catch(() => {}); proBackSay(); } });
   }
+  proWas = PRO.active;
   PRO.billing = () => BILL;
 
   function guardCard(c) {
@@ -572,7 +574,8 @@
     const order = st.order || (an.ok ? an.order : "mdy");
     // I'm Caught Up: on by itself when the file dates no tending (else every schedule would start overdue)
     const caught = st.caught != null ? st.caught : !(an.ok && an.tending);
-    const pl = an.ok ? M.plan(an, { X, L: window.IsopodLogic, existing: store.lists.tanks, order, today: localDay(), caughtUp: caught }) : null;
+    const G = window.ARC && ARC.ISOGUIDE; if (G && G.ensure) G.ensure();
+    const pl = an.ok ? M.plan(an, { X, L: window.IsopodLogic, G: G && G.ready ? G : null, existing: store.lists.tanks, order, today: localDay(), caughtUp: caught }) : null;
     impSt = { ...st, order, caught, an, pl };
     importSheet();
   }
@@ -614,6 +617,7 @@
       else lines.push(`<p class="pro-why" role="note"><b>The Free Version Keeps ${PRO.limit} Active Colonies: pick the ${room === 1 ? "one" : room} to keep active. The rest go to Archived with their details, and Pro brings them all back.</b></p>
         <p class="small" id="impickn" aria-live="polite"><b>${k} Of ${room} Free</b></p><ul class="imcols impick">${counted.map((c) => `<li><label class="chk"><input type="checkbox" data-impick="${c.row}" ${keep.has(c.row) ? "checked" : ""} ${!keep.has(c.row) && k >= room ? "disabled" : ""}>${esc(c.name)}</label></li>`).join("")}</ul>`);
     }
+    if (pl.renamed) lines.push(`<p class="small">🆕 ${esc(M.plural(pl.renamed, "Colony", "Colonies"))} ${pl.renamed === 1 ? "Has" : "Have"} The Name Of A Bin Of Another Species: Added With A Number After The Name</p>`);
     if (pl.dupes) lines.push(`<p class="small">↩️ ${esc(M.plural(pl.dupes, "Colony", "Colonies"))} Already On This Phone (Skipped): ${esc(pl.dupeNames.join(", "))}${pl.dupes > pl.dupeNames.length ? "…" : ""}</p>`);
     const cut = pl.bad.filter((b) => /Cut To Fit$/.test(b)), skip = pl.bad.filter((b) => !/Cut To Fit$/.test(b));
     const list = (l, more) => `<ul class="small muted">${l.slice(0, 10).map((b) => `<li>${esc(b)}</li>`).join("")}${l.length + more > 10 ? `<li>…And ${l.length + more - 10} More</li>` : ""}</ul>`;
@@ -783,6 +787,14 @@
   }
   // ---------- Bring Back All: the colonies an import put in Archived past the free limit (parked: "import") ----------
   const parkedBins = () => store.lists.tanks.filter((it) => { const d = recOf(it); return d.archived && d.parked === "import"; });
+  // (R13a #6 / E16 #6, as Corkbark: when Pro turns on (bought, or found after an offline first start), the colonies an
+  // import or a restore kept in Archived at the free limit are named once, with Bring Back All, after the store's thank-you)
+  function proBackSay() {
+    const on = !!(PRO && PRO.active), was = proWas; proWas = on;
+    if (!on || was !== false) return;
+    const n = parkedBins().length; if (!n) return;
+    setTimeout(() => toast({ message: `♻️ ${plural(n, "Colony", "Colonies")} Kept In Archived At The Free Limit Can Come Back Now`, action: { text: "Bring Back All", action: () => bringBackAll() } }), 3600);
+  }
   async function bringBackAll() {
     const bins = parkedBins();
     if (!bins.length) { toast("Nothing To Bring Back"); return; }

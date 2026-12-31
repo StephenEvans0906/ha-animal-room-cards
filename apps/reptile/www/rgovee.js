@@ -196,12 +196,19 @@
   // one sensor's reading now: { t (°F), h, online }
   async function cloudState(http, key, dev) {
     const d = await cloudCall(http, key, "/device/state", { requestId: `corkbark-${Date.now()}-${++reqN}`, payload: { sku: dev.sku, device: dev.device } });
-    const caps = capsOf(d.payload || d.data || {}), get = (i) => { const c = caps.find((x) => x && x.instance === i); return c && c.state ? c.state.value : undefined; };
+    const caps = capsOf(d.payload || d.data || {}), cap = (i) => caps.find((x) => x && x.instance === i), get = (i) => { const c = cap(i); return c && c.state ? c.state.value : undefined; };
     let t = valOf(get("sensorTemperature")); const h = valOf(get("sensorHumidity")), on = get("online");
-    // (a sensor whose unit Govee doesn't name, reading under 50: °C, as the sensor-file import guesses: Duet E6 #10)
-    if (t != null && (dev.celsius || (!dev.fahrenheit && t < 50))) t = cToF(t);
-    if (t != null && (t < -40 || t > MAX_F)) t = null;
-    return { t, h: h != null && h >= 0 && h <= 100 ? h : null, online: on !== false };
+    // the unit: the one Govee names on this reading, else the one its device list named at pairing, else °F (Govee
+    // Cloud's own unit). Never guessed from the value: a 45 °F brumation fridge or a heater that died is a real °F
+    // reading (Duet R13a #1; the sensor-file import's whole-column guess is a different case)
+    const tc = cap("sensorTemperature"), su = JSON.stringify([tc && tc.unit, tc && tc.state && (tc.state.unit || (typeof tc.state.value === "object" ? tc.state.value : null)), tc && tc.parameters].filter(Boolean));
+    const cel = /celsius/i.test(su) ? true : /fahrenheit/i.test(su) ? false : !!dev.celsius;
+    if (t != null && cel) t = cToF(t);
+    // (a temperature past -40 to 150 °F is no enclosure reading: kept out of the row, Log It and the chart, and said as
+    // a Sensor Error, as Bluetooth does, never left out with the row judging humidity alone: Duet R13a #2, E6 #16)
+    const bad = t != null && (t < -40 || t > MAX_F);
+    if (bad) t = null;
+    return { t, h: h != null && h >= 0 && h <= 100 ? h : null, online: on !== false, ...(bad ? { bad: true } : {}) };
   }
 
   // ================= sensor history (pure; test6114) =================
@@ -394,7 +401,9 @@
       if (cloudBusy[k]) return cloudBusy[k];
       cloudBusy[k] = (async () => {
         const key = await getKey(); if (!key) throw new CloudError("key", "Add Your Govee API Key Again");
-        const r = await cloudState(http(), key, g);
+        const r = await cloudState(http(), key, g), was = live[k];
+        // (a reading out of range keeps the last good one, aging as it was, and says Sensor Error, as Bluetooth does)
+        if (r.bad) { live[k] = was && (was.t != null || was.h != null) ? { ...was, got: now(), err: false, sErr: true } : { t: null, h: null, at: now(), got: now(), err: false, sErr: true, offline: !r.online, name: g.name, model: g.sku }; if (manual) toast("⚠️ The Sensor Reports An Error: Check The Sensor"); return true; }
         live[k] = { t: r.t, h: r.h, at: now(), err: false, offline: !r.online, name: g.name, model: g.sku };
         keep(k, live[k]);
         if (manual) toast(r.t != null || r.h != null ? "✅ Reading Updated" : "⚠️ Govee Has No Reading For This Sensor");
@@ -453,7 +462,7 @@
       // Duet E6 #3, E4 #7)
       const stale = !!L && (L.t != null || L.h != null) && (L.offline || now() - L.at > (cloud ? CLOUD_STALE : BLE_STALE));
       const bErr = !cloud && bleErr; // (Bluetooth off or not allowed: said, not blamed on distance)
-      const btns = `<div class="tdo"><button type="button" class="qb" data-act="gvrefresh" data-id="${id}">${(L && L.err) || bErr ? "Try Again" : "Refresh"}</button>${L && (L.t != null || L.h != null) && !stale ? `<button type="button" class="qb" data-act="gvlog" data-id="${id}">📥 Log It</button>` : ""}</div>`;
+      const btns = `<div class="tdo"><button type="button" class="qb" data-act="gvrefresh" data-id="${id}">${(L && L.err) || bErr ? "Try Again" : "Refresh"}</button>${L && (L.t != null || L.h != null) && !stale && !L.sErr ? `<button type="button" class="qb" data-act="gvlog" data-id="${id}">📥 Log It</button>` : ""}</div>`;
       const where = cloud ? "Govee Cloud" : "Bluetooth";
       if (!L || (!L.at && !L.err)) {
         const mv = !cloud && movedTo(g, a);
@@ -611,6 +620,7 @@
         const g = sensorOf(a), L = g && live[keyOf(g)];
         if (!a || !L || (L.t == null && L.h == null)) { toast("⚠️ No Reading To Log Yet"); return true; }
         if (L.offline || now() - L.at > (g.src === "cloud" ? CLOUD_STALE : BLE_STALE)) { toast("⚠️ That Reading Is Old: Tap Refresh For One From Now"); return true; }
+        if (L.sErr) { toast("⚠️ The Sensor Reports An Error: Tap Refresh For A New Reading"); return true; }
         if (L.t != null && L.t > MAX_F) { toast(`⚠️ Temp Must Be -40 To ${MAX_F}`); return true; }
         const night = isNight(a.tgt, now());
         const extra = { night, sensor: "govee" }; if (L.t != null) extra.tempF = Math.round(L.t * 10) / 10; if (L.h != null) extra.rh = Math.round(L.h);
