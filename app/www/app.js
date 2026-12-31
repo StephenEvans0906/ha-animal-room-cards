@@ -184,10 +184,10 @@
   });
   function showPro() {
     const P = window.SiphonPro, test = P.reason === "test";
-    $("prostatus").textContent = P.active ? (P.reason === "beta" ? "⭐ Pro: unlocked for beta testers. Thank you for testing!" : "⭐ Pro: unlocked on this test build.") : test ? `Showing the free version (${FREE_TANKS} tanks, this year in Money, no phone reminders) as a preview.` : `Siphon Free: up to ${FREE_TANKS} tanks and this year in Money. Phone reminders come with Siphon Pro.`;
+    $("prostatus").textContent = P.active ? (P.reason === "beta" ? "⭐ Pro: unlocked for beta testers. Thank you for testing!" : "⭐ Pro: unlocked on this test build.") : test ? `Showing the free version (${FREE_TANKS} tanks, this year in Money, one daily summary reminder) as a preview.` : `Siphon Free: up to ${FREE_TANKS} tanks, this year in Money and one daily summary reminder. Siphon Pro adds a reminder for each task, with Log It and Snooze.`;
     $("propreview").classList.toggle("hidden", !test);
     $("proget").classList.toggle("hidden", P.reason !== "play" || P.active);
-    if (P.reason === "play") $("prostatus").textContent = P.active ? "⭐ Siphon Pro: unlocked. Thank you for supporting Siphon!" : billing && billing.pending ? os("⏳ Purchase pending: Siphon Pro unlocks as soon as Google Play confirms the payment.") : `Siphon Free: up to ${FREE_TANKS} tanks and this year in Money. Phone reminders come with Siphon Pro.`;
+    if (P.reason === "play") $("prostatus").textContent = P.active ? "⭐ Siphon Pro: unlocked. Thank you for supporting Siphon!" : billing && billing.pending ? os("⏳ Purchase pending: Siphon Pro unlocks as soon as Google Play confirms the payment.") : `Siphon Free: up to ${FREE_TANKS} tanks, this year in Money and one daily summary reminder. Siphon Pro adds a reminder for each task, with Log It and Snooze.`;
     $("propreview").textContent = previewFree() ? "Show Pro Again" : "Preview Free Version";
     // what was bought (s-fishroom: More → Siphon Pro said only "Thank you", with no plan, no renewal date, no way to Lifetime and
     // no Manage Subscription): the plan, its renewal or end date when the store gives one, Upgrade To Lifetime for a
@@ -502,9 +502,9 @@
     // (the shared app kit's rows in groups under headings: apps/shared/appkit.js .k-row / .k-group / .k-sect)
     const row = (k, icon, title, sub, extra = "") => `<button class="mrow k-row" data-more="${k}"><span class="c k-row-av">${A.ic(icon)}</span><span class="tx k-row-main"><span class="t k-row-t">${esc(title)}</span>${sub ? `<span class="s k-row-sub">${esc(sub)}</span>` : ""}</span>${extra}<span class="ch k-chev">${A.ic("chev", 22)}</span></button>`;
     const grp = (id, title, rows) => (rows.trim() ? `<h2 class="mgh k-sect" id="${id}">${title}</h2><div class="k-group" role="group" aria-labelledby="${id}">${rows}</div>` : "");
-    const rem = (() => { try { const r = JSON.parse(window.localStorage.getItem("fishroom/pref.reminders") || "null"); return r && r.on && window.SiphonPro.active ? `On · ${fmtTime(r.time || "09:00")}` : "Off"; } catch (e) { return ""; } })();
+    const rem = (() => { try { const r = JSON.parse(window.localStorage.getItem("fishroom/pref.reminders") || "null"); return r && r.on ? `${window.SiphonPro.active ? "On" : "Daily Summary"} · ${fmtTime(r.time || "09:00")}` : "Off"; } catch (e) { return ""; } })();
     const backupSub = txt("fbk_title") && !/Checking/.test(txt("fbk_title")) ? txt("fbk_title") : txt("auto_info").split("\n")[0];
-    $("morehome").innerHTML = `<button class="morepro" data-more="pro"><span class="c">${A.ic("star", 28)}</span><span class="tx"><span class="t">Siphon Pro</span><span class="s">${esc(P.active ? "Unlocked: Thank You!" : IOS ? "Unlimited Tanks, Reminders, Widgets" : "Unlimited Tanks, Reminders, Cloud Backup")}</span></span><span class="ch">${A.ic("chev", 22)}</span></button>
+    $("morehome").innerHTML = `<button class="morepro" data-more="pro"><span class="c">${A.ic("star", 28)}</span><span class="tx"><span class="t">Siphon Pro</span><span class="s">${esc(P.active ? "Unlocked: Thank You!" : IOS ? "Unlimited Tanks, Task Reminders, Widgets" : "Unlimited Tanks, Task Reminders, Cloud Backup")}</span></span><span class="ch">${A.ic("chev", 22)}</span></button>
       ${grp("mghdata", "Your Data", `${row("backup", "cloud", "Backup & Restore", backupSub)}
       ${$("remcard").classList.contains("hidden") ? "" : row("reminders", "bell", "Phone Reminders", rem)}
       ${row("import", "upload", "Import From A Spreadsheet", "Also Controller Logs And ICP Results")}
@@ -1113,7 +1113,7 @@
   // the Pro sheet says why it opened: one short line naming the feature that was tapped (none from Phone Data's own button)
   const PRO_WHY = {
     tanks: `Siphon Free Covers ${FREE_TANKS} Active Tanks`, paused: "Paused Tanks Come Back With Siphon Pro",
-    years: "Past Years In Money Are Part Of Siphon Pro", reminders: "Phone Reminders Are Part Of Siphon Pro",
+    years: "Past Years In Money Are Part Of Siphon Pro", reminders: "Reminders For Each Task, With Log It And Snooze, Are Part Of Siphon Pro",
     widget: "Logging Today's Tasks Is Part Of Siphon Pro", autodose: "Automatic Doses Are Part Of Siphon Pro",
     share: "Hiding The Made With Siphon Mark Is Part Of Siphon Pro", journal: "The Tank Journal Is Part Of Siphon Pro",
     overlay: "Graph Overlays Are Part Of Siphon Pro", losses: "The Loss Rate And Chart Are Part Of Siphon Pro",
@@ -1193,15 +1193,19 @@
     if (typeof window.requestIdleCallback === "function") window.requestIdleCallback(go, { timeout: 4000 }); else go();
   }, 3000);
 
-  // ---- Phone Reminders (Siphon Pro): one local notification a day for the next 14 days, at the chosen time, from the card's dueSchedule() ----
+  // ---- Phone Reminders: one local notification a day for the next 14 days, at the chosen time, from the card's dueSchedule().
+  // Siphon Free: one daily summary of what's due ("3 Jobs Due Today: …", remFreePlan), no per-task reminders, no Log It or
+  // Snooze. Siphon Pro: the per-task reminders below. When Pro ends, the free summary carries on (said once: freeSaid). ----
   const LN = P.LocalNotifications, REM = "fishroom/pref.reminders", REM_IDS = Array.from({ length: 14 }, (_, i) => ({ id: 7000 + i }));
   const remPref = () => {
-    try { const v = JSON.parse(window.localStorage.getItem(REM) || "null") || {}; return { on: !!v.on, time: /^\d\d:\d\d$/.test(v.time) ? v.time : "09:00", ...(v.proOff === true && !v.on ? { proOff: true } : {}) }; } catch (e) { return { on: false, time: "09:00" }; }
+    try { const v = JSON.parse(window.localStorage.getItem(REM) || "null") || {}; return { on: !!v.on, time: /^\d\d:\d\d$/.test(v.time) ? v.time : "09:00", wasPro: v.wasPro !== false, ...(v.freeSaid === true ? { freeSaid: true } : {}) }; } catch (e) { return { on: false, time: "09:00" }; }
   };
-  // (proOff: turned off because Siphon Pro ended; the Phone Reminders screen says so until they're turned on again)
-  const remSave = (p) => { try { const { proOff, ...rest } = p; window.localStorage.setItem(REM, JSON.stringify(proOff && !p.on ? p : rest)); return true; } catch (e) { return false; } };
+  // (wasPro: the reminders on now were set up or kept with Siphon Pro (missing: an older build, where only Pro had them);
+  // false once Siphon Free turned them on or Pro has ended. freeSaid: Pro ended while they were on, and it was said that they
+  // are now the free daily summary; cleared once Pro is back. An older build's proOff is dropped: Free has reminders now.)
+  const remSave = (p) => { try { const { proOff, freeSaid, wasPro, ...rest } = p; window.localStorage.setItem(REM, JSON.stringify({ ...rest, ...(wasPro === false ? { wasPro: false } : {}), ...(freeSaid === true ? { freeSaid: true } : {}) })); return true; } catch (e) { return false; } };
   const remClock = (t) => { const [h, m] = t.split(":").map(Number); return `${h % 12 || 12}:${String(m).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`; };
-  const REM_PRO_OFF = "⭐ Pro Has Ended: Phone Reminders are now off. Turn them back on with Pro.";
+  const REM_PRO_FREE = "⭐ Pro Has Ended: Phone Reminders are now one daily summary. Log It and Snooze come back with Pro.";
   const remMsg = (e) => String((e && e.message) || e || "unknown error");
   let remChain = Promise.resolve(), remTimer = null, remBlocked = false, remWarned = false, remQueued = false;
   // Reminders are worked out only once the phone's data is read (remData) and Pro is known (remPro): before that a plan
@@ -1228,6 +1232,7 @@
   // The plan the native side posts from: each of the next 14 days with something due, its reminder time (remind: false
   // on a quiet day: its tasks are still there for a snooze to check), the summary lines
   // and one task per thing due (card.widgetRows(date): today exactly the widget's rows, with the same log objects).
+  const REM_GROUP_MAX = Number(window.SIPHON_REM_GROUP_MAX) > 0 ? Number(window.SIPHON_REM_GROUP_MAX) : 5; // (tests may raise it)
   function remPlan(p, now) {
     const o = remOpts(), [hh, mm] = p.time.split(":").map(Number);
     const atOf = (date) => { const [y, mo, da] = date.split("-").map(Number); return new Date(y, mo - 1, da, hh, mm, 0, 0); };
@@ -1240,6 +1245,9 @@
       try { tasks = card.widgetRows ? card.widgetRows(date).filter((r) => !r.sitter && on(remRowKind(r))).slice(0, 20) : []; } catch (e) { tasks = []; }
       // the day each task became due: a Log It from an earlier day's reminder (queued, the app not opened yet) covers it
       tasks = tasks.map((r) => { const late = +r.late > 0 ? +r.late : 0; if (!late) return { ...r, due: date }; const d0 = atOf(date); d0.setDate(d0.getDate() - late); return { ...r, due: ymd(d0) }; });
+      // more than REM_GROUP_MAX tasks due at once: the day's one summary only (no task of its own on the plan, so the native
+      // side posts one notification, never a pile of them; Log It and Snooze are on Today and the widget)
+      if (tasks.length > REM_GROUP_MAX) tasks = [];
       // remind: today too when its time has passed: the native side posts it only if an alarm was set for it (late, or
       // the phone was off), never at once just because reminders were turned on after the time
       return { date, at: at.getTime(), remind: !o.quiet.includes(at.getDay()) && lines.length > 0, title: "Siphon", lines, tasks };
@@ -1275,12 +1283,37 @@
     // zone: the time zone these "at"s were worked out in; on a phone that has since moved to another one (a trip), the
     // native side reads each date at this time in its new zone until the app sends a new plan (ReminderClock.dayAt)
     let zone = ""; try { zone = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) { zone = ""; }
-    // a subscription that won't renew (cancelled, a trial turned off): no reminder after the day it ends, even if Siphon
-    // isn't opened again before then (the plan is only replaced when it is)
+    // a subscription that won't renew (cancelled, a trial turned off): no per-task reminder after the day it ends, even if
+    // Siphon isn't opened again before then (the plan is only replaced when it is); from then on each day is the free daily
+    // summary (no tasks: no Log It or Snooze), as Siphon Free gets
     let endAt = 0;
     try { const sub = billing && !billing.lifetime ? billing.sub : null; endAt = sub && sub.willCancel ? Date.parse(sub.renews) || 0 : 0; } catch (e) { endAt = 0; }
-    return { v: 1, pro: true, single: o.single, time: p.time, zone, made: now, ...(endAt ? { ends: endAt } : {}), days: days.filter((d) => (d.lines.length || d.tasks.length) && !(endAt && d.at >= endAt)).sort((a, b) => (a.date < b.date ? -1 : 1)) };
+    const kept = days.filter((d) => (d.lines.length || d.tasks.length) && !(endAt && d.at >= endAt));
+    const after = endAt ? remFreePlan(p, now).days.filter((d) => d.at >= endAt) : [];
+    return { v: 1, pro: true, single: o.single, time: p.time, zone, made: now, ...(endAt ? { ends: endAt } : {}), days: kept.concat(after).sort((a, b) => (a.date < b.date ? -1 : 1)) };
   }
+  // Siphon Free: one summary a day at the chosen time, on each of the next 14 days with a task due (the same tasks as Today
+  // and the widget, card.widgetRows(date); a tank away with the sitter is left out): "3 Jobs Due Today: 30% Water Change ·
+  // Reef, Feed · Nano, Dose Easy Green · Reef". No tasks in the plan, so the native side posts the summary only, with no
+  // Log It or Snooze (Android SiphonReminders.postDay: single; iOS ReminderSchedule.items: single, no category), and the
+  // plan shape is the one both already take: pro (posting on), single, one entry per day.
+  const REM_FREE_MAX = 4;
+  function remFreeLine(rows) {
+    const n = rows.length, names = rows.slice(0, REM_FREE_MAX).map((r) => `${r.title}${r.sub ? ` · ${r.sub}` : ""}`);
+    return `${n} Job${n === 1 ? "" : "s"} Due Today: ${names.join(", ")}${n > REM_FREE_MAX ? `, +${n - REM_FREE_MAX} More` : ""}`;
+  }
+  function remFreePlan(p, now) {
+    const [hh, mm] = p.time.split(":").map(Number), days = [];
+    const ymd = (t) => `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
+    for (let i = 0; i < 14; i++) {
+      const t = new Date(now); t.setDate(t.getDate() + i); const date = ymd(t), at = new Date(t.getFullYear(), t.getMonth(), t.getDate(), hh, mm, 0, 0);
+      let rows = []; try { rows = card.widgetRows ? card.widgetRows(date).filter((r) => !r.sitter) : []; } catch (e) { rows = []; }
+      if (rows.length) days.push({ date, at: at.getTime(), remind: true, title: "Siphon", lines: [remFreeLine(rows)], tasks: [] });
+    }
+    let zone = ""; try { zone = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) { zone = ""; }
+    return { v: 1, pro: true, free: true, single: true, time: p.time, zone, made: now, days };
+  }
+  window.SiphonRemFreePlan = (p, now) => remFreePlan(p || remPref(), now || Date.now()); // (tests)
   function remOptsShow() {
     if (!RN) return;
     const o = remOpts(), p = remPref(), pro = window.SiphonPro.active;
@@ -1296,34 +1329,36 @@
     const p = remPref(), pro = window.SiphonPro.active;
     $("remcard").classList.remove("hidden");
     $("remtime").value = p.time;
-    $("remtime").classList.toggle("hidden", !pro);
-    $("remtoggle").textContent = !pro ? "⭐ Phone Reminders Are Siphon Pro" : p.on && remBlocked ? "Allow Notifications" : p.on ? "Turn Off Phone Reminders" : "Turn On Phone Reminders";
-    $("remtest").classList.toggle("hidden", !(pro && p.on && !remBlocked));
-    $("remoff").classList.toggle("hidden", !(p.on && (!pro || remBlocked))); // (on without Pro, for a moment: still a way off)
-    if (RN) { $("remsettings").classList.toggle("hidden", !(pro && ((p.on && remBlocked) || (!p.on && remDenied)))); remOptsShow(); }
+    $("remtoggle").textContent = p.on && remBlocked ? "Allow Notifications" : p.on ? "Turn Off Phone Reminders" : "Turn On Phone Reminders";
+    $("remtest").classList.toggle("hidden", !(p.on && !remBlocked));
+    $("remoff").classList.toggle("hidden", !(p.on && remBlocked));
+    // Siphon Free: what it gets (one daily summary) and what Pro adds, with a way to the Pro sheet
+    $("remfree").textContent = p.freeSaid && p.on ? REM_PRO_FREE : "Siphon Free sends one summary a day of what's due. Siphon Pro sends a reminder for each task, with Log It and Snooze.";
+    $("remfree").classList.toggle("hidden", pro);
+    $("remgopro").classList.toggle("hidden", pro || window.SiphonPro.reason !== "play");
+    if (RN) { $("remsettings").classList.toggle("hidden", !((p.on && remBlocked) || (!p.on && remDenied))); remOptsShow(); }
   }
   const remDay = (d) => d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
   // Is Android letting Siphon show them, and when is the next one? Shown under the button; warns once per app start when
   // reminders are on but notifications are off (Android can turn them off, or the permission was never given).
   async function remStatus() {
     if (!LN) return;
-    const p = remPref(), el = $("remstatus"), on = p.on && window.SiphonPro.active;
+    const p = remPref(), el = $("remstatus"), on = p.on;
     const say = (t) => { el.textContent = os(t); el.classList.toggle("hidden", !t); };
     if (!on) {
       remBlocked = false;
       // turned on, refused by Android, and allowed in Android settings since: they wanted them, so they're turned on now
-      if (remDenied && RN && window.SiphonPro.active) {
+      if (remDenied && RN) {
         try {
           const perm = await LN.checkPermissions();
           if (perm && perm.display === "granted") {
             remDenied = false;
-            if (remSave({ ...p, on: true })) { remShow(); remApply(true); return; } // (not awaited: this may run inside remApply)
+            if (remSave({ ...p, on: true, wasPro: !!window.SiphonPro.active })) { remShow(); remApply(true); return; } // (not awaited: this may run inside remApply)
           }
         } catch (e) {}
       }
       remShow();
-      if (p.proOff && !window.SiphonPro.active) { say(REM_PRO_OFF); return; }
-      say(remDenied && window.SiphonPro.active ? "⚠️ Android blocked notifications for Siphon, so reminders can't show. Open Notification Settings, turn them on, and come back." : "");
+      say(remDenied ? "⚠️ Android blocked notifications for Siphon, so reminders can't show. Open Notification Settings, turn them on, and come back." : "");
       return;
     }
     try {
@@ -1351,33 +1386,35 @@
       if (!LN) return;
       try {
         const p = remPref();
-        const want = p.on && window.SiphonPro.active;
+        const want = p.on, pro = !!window.SiphonPro.active;
         // nothing is cancelled until the new ones can be worked out (the card may still be starting, the data not read yet)
         if (p.on && (!remData || !remPro)) return;
         if (want && (!startCard() || !card.dueSchedule)) { if (loud) toast({ message: "⚠️ Couldn't Set Phone Reminders: Siphon is still starting. Try again." }); return; }
-        // Siphon Pro ended (expired, refunded, cancelled) with reminders on: they are turned off here, so nothing still
-        // rings and More says Off, and this is said once (the setting is off from now on). A store build or Preview Free only:
-        // a build.json that couldn't be read (reason "") leaves the setting alone.
-        if (p.on && !window.SiphonPro.active && window.SiphonPro.reason) {
-          remSave({ ...p, on: false, proOff: true });
+        // Siphon Pro ended (expired, refunded, cancelled) with reminders on: the per-task reminders stop (the plan below is
+        // the free one: every one already set is cancelled) and the daily summary carries on; said once (freeSaid, until Pro
+        // is back). A store build or Preview Free only: a build.json that couldn't be read (reason "") says nothing.
+        if (p.on && !pro && window.SiphonPro.reason && p.wasPro) {
+          remSave({ ...p, wasPro: false, freeSaid: true });
           // (after the store's own "Siphon Pro Has Ended" toast, when one is showing, so neither hides the other)
-          const say = () => toast({ message: REM_PRO_OFF });
+          const say = () => toast({ message: REM_PRO_FREE });
           if ($("toast").classList.contains("hidden")) say(); else setTimeout(say, 5000);
           try { remShow(); } catch (e) {}
-          try { moreRows(); } catch (e) {} // (More: Phone Reminders Off)
-        }
+          try { moreRows(); } catch (e) {} // (More: Daily Summary)
+        } else if (pro && p.on && (p.freeSaid || !p.wasPro)) remSave({ ...p, wasPro: true, freeSaid: false });
+        else if (!pro && !p.on && p.wasPro && window.SiphonPro.reason) remSave({ ...p, wasPro: false });
         await LN.cancel({ notifications: REM_IDS }); // (with the native reminders: the old daily ones from before, once)
         if (RN) {
-          const r = await RN.set({ plan: JSON.stringify(want ? remPlan(p, Date.now()) : { v: 1, pro: false, days: [] }) });
+          const r = await RN.set({ plan: JSON.stringify(!want ? { v: 1, pro: false, days: [] } : pro ? remPlan(p, Date.now()) : remFreePlan(p, Date.now())) });
           remNext = want && r && +r.next > 0 ? +r.next : 0;
-          if (want && loud) toast({ message: `✅ Phone Reminders On: ${remClock(p.time)} On Days Something Is Due` });
+          if (want && loud) toast({ message: pro ? `✅ Phone Reminders On: ${remClock(p.time)} On Days Something Is Due` : `✅ Daily Summary On: ${remClock(p.time)} On Days Something Is Due` });
           return true;
         }
         if (!want) return true;
         const [hh, mm] = p.time.split(":").map(Number), now = Date.now(), list = [];
         const atOf = (date) => { const [y, mo, da] = date.split("-").map(Number); return new Date(y, mo - 1, da, hh, mm, 0, 0); };
         const ymd = (t) => `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
-        const sched = card.dueSchedule(14).slice(0, 14).map((d) => ({ date: d.date, named: Array.isArray(d.named) && d.named.length ? d.named.slice() : [d.text] }));
+        // (Siphon Free: the daily summary, "3 Jobs Due Today: …", one line a day)
+        const sched = !pro ? remFreePlan(p, now).days.map((d) => ({ date: d.date, named: d.lines.slice() })) : card.dueSchedule(14).slice(0, 14).map((d) => ({ date: d.date, named: Array.isArray(d.named) && d.named.length ? d.named.slice() : [d.text] }));
         // Supplies Low is only on today's entry: when today's reminder time has passed (or nothing else is due today),
         // it goes on tomorrow's reminder instead, so a low supply always reaches a notification still to come
         const todayStr = ymd(new Date(now)), t0 = sched.find((d) => d.date === todayStr);
@@ -1395,7 +1432,7 @@
           if (at.getTime() > now && day >= 0 && day < 14) list.push({ id: 7000 + day, title: "Siphon", body: named.join(" · "), largeBody: named.join("\n"), schedule: { at, allowWhileIdle: true }, isExactNotification: false });
         });
         if (list.length) await LN.schedule({ notifications: list });
-        if (loud) toast({ message: `✅ Phone Reminders On: ${remClock(p.time)} On Days Something Is Due` });
+        if (loud) toast({ message: pro ? `✅ Phone Reminders On: ${remClock(p.time)} On Days Something Is Due` : `✅ Daily Summary On: ${remClock(p.time)} On Days Something Is Due` });
         return true;
       } catch (e) { toast({ message: `⚠️ Couldn't Set Phone Reminders: ${remMsg(e)}` }); return false; }
       finally { await remStatus(); }
@@ -1541,7 +1578,6 @@
     remShow();
     $("remtoggle").addEventListener("click", async () => {
       if (tooSoon("remtoggle")) return;
-      if (!window.SiphonPro.active) { document.dispatchEvent(new CustomEvent("siphon-pro", { detail: { why: "reminders" } })); remApply(false); return; }
       const p = remPref();
       if (p.on && remBlocked) { // on, but Android blocks them: ask again (Android may only point to its settings now)
         let ok = false;
@@ -1560,14 +1596,16 @@
         toast({ message: "⚠️ Notifications Are Off For Siphon: Open Android Settings › Apps › Siphon › Notifications And Turn Them On, Then Tap Again" }); return;
       }
       remDenied = false;
-      if (!remSave({ ...p, on: true, time: $("remtime").value || p.time })) { toast({ message: "⚠️ Couldn't Change That On This Phone" }); return; }
+      if (!remSave({ ...p, on: true, wasPro: !!window.SiphonPro.active, freeSaid: false, time: $("remtime").value || p.time })) { toast({ message: "⚠️ Couldn't Change That On This Phone" }); return; }
       remShow(); await remApply(true);
     });
     $("remtime").addEventListener("change", async () => {
       const p = remPref(), t = /^\d\d:\d\d$/.test($("remtime").value) ? $("remtime").value : p.time;
       if (!remSave({ ...p, time: t })) { toast({ message: "⚠️ Couldn't Change That On This Phone" }); return; }
-      if (p.on && window.SiphonPro.active) await remApply(true); else toast({ message: `✅ Reminder Time Saved: ${remClock(t)}` });
+      if (p.on) await remApply(true); else toast({ message: `✅ Reminder Time Saved: ${remClock(t)}` });
     });
+    // Siphon Free: Log It and Snooze on each task come with Pro
+    $("remgopro").addEventListener("click", () => { if (tooSoon("remgopro")) return; document.dispatchEvent(new CustomEvent("siphon-pro", { detail: { why: "reminders" } })); });
     // blocked by Android: reminders can still be turned off here (then nothing warns any more)
     $("remoff").addEventListener("click", async () => {
       if (tooSoon("remoff")) return;

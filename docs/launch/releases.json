@@ -59,8 +59,8 @@
       "version": "1.0",
       "build": 5030,
       "commit": "e22d587",
-      "date": "2026-12-28",
-      "status": "Waiting for Review since 2026-12-28 9:34 PM AZ (resubmitted after the screen recording); manual release; on TestFlight",
+      "date": "2026-12-30",
+      "status": "Released on the App Store 2026-12-30 (approved 3:46 PM AZ, released manually by Stephen); Pro products approved; 174 countries",
       "exclude": [
         "apps/reptile/android/"
       ]
@@ -86,8 +86,8 @@
       "version": "1.0",
       "build": 5031,
       "commit": "e22d587",
-      "date": "2026-12-28",
-      "status": "Waiting for Review since 2026-12-28 9:39 PM AZ (resubmitted after the screen recording); manual release; on TestFlight",
+      "date": "2026-12-30",
+      "status": "Released on the App Store 2026-12-30 (approved 3:46 PM AZ, released manually by Stephen); Pro products approved; 174 countries",
       "exclude": [
         "apps/isopod/android/"
       ]

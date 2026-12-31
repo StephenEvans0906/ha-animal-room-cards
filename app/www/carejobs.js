@@ -6,6 +6,9 @@
 // A job lives inside its item's own record, as `jobs` (so it syncs, backs up and restores with the tank / animal / colony):
 //   {id: "j-…", name: "Replace UVB Bulb", every: 2, unit: "d" | "w" | "m", start: "YYYY-MM-DD", note?: "…", paused?: true}
 //   {id, name, once: true, start: "YYYY-MM-DD", …}  (Just Once: due on its date, gone from the due lists once Done)
+//   {id, name, weekdays: [1, 3, 5], every, unit: "d", start, …}  (On These Days, 1.0.4: due on those days of the week, 0 = Sun
+//   to 6 = Sat, any mix; overdue counts from the latest of them that was missed. `every` / `unit` stay beside it, about as
+//   often, so an older build reads it as every N days. No weekdays field: every N days, as before.)
 // Fields this file doesn't know are kept (sync contract). Done is an ordinary log entry naming the job (`what` = its
 // name, `job` = its id: a Note in all three apps), so Undo / Delete of the entry puts the
 // job back as it was. An entry without `job` (written by an older script) still counts when its What is the job's name.
@@ -31,6 +34,25 @@
   const today0 = () => { const t = new Date(); return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`; };
   const short = (d, today) => { if (!real(d)) return ""; const [y, m, x] = d.split("-").map(Number); return `${MON[m - 1]} ${x}${today && String(y) !== String(today).slice(0, 4) ? `, ${y}` : ""}`; };
   const ago = (d, today) => { const n = between(d, today); return n === 0 ? "Today" : n === 1 ? "Yesterday" : n > 1 ? `${n}d Ago` : short(d, today); };
+  // ---------- On These Days (weekdays 0 = Sun … 6 = Sat; also for Siphon's Regular Doses: window.CareJobs.onDays) ----------
+  const WD = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"], WD_LONG = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+  // the days a schedule names, sorted, each once; [] when none can be read (then it isn't an On These Days schedule)
+  const cleanDays = (x) => (Array.isArray(x) ? [...new Set(x.map((d) => (typeof d === "string" && WD.includes(d) ? WD.indexOf(d) : typeof d === "string" && /^\d$/.test(d.trim()) ? +d : d)).filter((d) => Number.isInteger(d) && d >= 0 && d <= 6))].sort((a, b) => a - b) : []);
+  const wdOf = (d) => new Date(dnum(d)).getUTCDay();
+  // when it is due, as seen on `today`: the first chosen day from `lo` (the day after it was last done, else its start); once
+  // that has come, the latest chosen day up to today (a missed Wednesday then a missed Friday: Overdue from Friday)
+  function onDays(days, last, start, today) {
+    const ds = cleanDays(days), T = real(today) ? today : today0(); if (!ds.length) return "";
+    const lo = real(last) ? addDays(last, 1) : real(start) ? start : T;
+    let first = lo; for (let i = 0; i < 7 && !ds.includes(wdOf(first)); i++) first = addDays(first, 1);
+    if (first > T) return first;
+    let d = T; for (let i = 0; i < 7 && !ds.includes(wdOf(d)); i++) d = addDays(d, -1);
+    return d < first ? first : d;
+  }
+  // "Every Day", "Every Mon, Wed, Fri"
+  const daysText = (days) => { const ds = cleanDays(days); return ds.length === 7 ? "Every Day" : ds.length ? `Every ${ds.map((d) => WD[d]).join(", ")}` : ""; };
+  // about how often (for older builds and anything that wants a number of days): 7 days over the number of days, at least 1
+  const daysEvery = (days) => { const n = cleanDays(days).length; return n ? Math.max(1, Math.round(7 / n)) : 7; };
   const title = (s) => txt(s).trim().replace(/\s+/g, " ").replace(/(^|[\s(/-])(\p{Ll})/gu, (m, a, c) => a + c.toUpperCase());
 
   // ---------- the record ----------
@@ -41,14 +63,15 @@
       const o = { ...j, id: txt(j.id), name: txt(j.name).trim().slice(0, NAME_MAX) };
       if (o.once === true || o.unit === "once") { o.once = true; delete o.every; delete o.unit; }
       else { o.once = false; const u = UNITS[o.unit] ? o.unit : "d", n = Math.round(+o.every); o.unit = u; o.every = n >= 1 && n <= UNITS[u][2] ? n : u === "d" ? 7 : 1; }
+      if (!o.once && cleanDays(o.weekdays).length) o.weekdays = cleanDays(o.weekdays); else delete o.weekdays;
       if (!real(o.start)) delete o.start;
       if (o.note != null) o.note = txt(o.note).slice(0, NOTE_MAX);
       o.paused = o.paused === true;
       return o;
     });
   }
-  const everyText = (j) => (j.once ? "Just Once" : j.every === 1 ? `Every ${UNITS[j.unit][0]}` : `Every ${j.every} ${UNITS[j.unit][1]}`);
-  const stepDays = (j) => (j.once ? 0 : j.unit === "m" ? j.every * 30 : j.unit === "w" ? j.every * 7 : j.every);
+  const everyText = (j) => (j.once ? "Just Once" : j.weekdays ? daysText(j.weekdays) : j.every === 1 ? `Every ${UNITS[j.unit][0]}` : `Every ${j.every} ${UNITS[j.unit][1]}`);
+  const stepDays = (j) => (j.once ? 0 : j.weekdays ? daysEvery(j.weekdays) : j.unit === "m" ? j.every * 30 : j.unit === "w" ? j.every * 7 : j.every);
   const nextAfter = (j, last) => (j.unit === "m" ? addMonths(last, j.every) : addDays(last, j.unit === "w" ? j.every * 7 : j.every));
   const newId = (taken = [], now = Date.now()) => { const b = `j-${Number(now).toString(36)}`; let id = b; for (let i = 2; taken.includes(id); i++) id = `${b}-${i}`; return id; };
   // the days a job was done, oldest first, from log entries {date, job, what}: its id, or (no id) its name as What
@@ -66,11 +89,14 @@
   function state(j, entries, today, opts = {}) {
     const T = real(today) ? today : today0(), dates = doneDates(j, entries), last = dates.length ? dates[dates.length - 1] : "";
     const start = j.start || (real(opts.from) ? opts.from : T);
-    const st = { job: j, id: j.id, name: j.name, last, never: !last, paused: j.paused, finished: false, moved: false, every: everyText(j), next: "", left: null, late: 0, isDue: false, soon: false };
+    const st = { job: j, id: j.id, name: j.name, last, from: start, never: !last, paused: j.paused, finished: false, moved: false, every: everyText(j), next: "", left: null, late: 0, isDue: false, soon: false };
     if (j.once) {
       // (Just Once: done on or after the day it was set up counts; it is then finished)
       if (dates.length) { st.finished = true; return st; }
       st.next = start;
+    } else if (j.weekdays) {
+      // On These Days: the days chosen are the keeper's own, so Maintenance Days never move it
+      st.next = onDays(j.weekdays, last, start, T);
     } else {
       const raw = last ? nextAfter(j, last) : start;
       let due = raw;
@@ -84,6 +110,9 @@
   // every job of a record worked out (paused and finished ones too, for the item page)
   const list = (jobs, entries, today, opts) => clean(jobs).map((j) => state(j, entries, today, opts));
   // due by day d (today or later) if nothing is done before then: the due lists, reminders and the coming days
+  // the day it counts as due from, seen on day d (a later day, for the reminders' "Overdue Nd"): an On These Days job's
+  // latest missed day moves on with d; any other's stays st.next
+  const dueOn = (st, d) => (st && st.job && st.job.weekdays && !st.paused && !st.finished && real(d) ? onDays(st.job.weekdays, st.last, st.from, d) : st ? st.next : "");
   const dueBy = (st, d) => !!st && !st.paused && !st.finished && !!st.next && st.next <= d;
   // (st.away: Corkbark's Away Dates rest it with the sitter, as its care)
   const dueText = (st) => (st.away && !st.paused && !st.finished ? "With The Sitter" : st.paused ? "Paused" : st.finished ? "Finished" : st.left < 0 ? `Overdue ${-st.left}d` : st.left === 0 ? "Due Today" : `Due In ${st.left}d`) + (st.moved && !st.paused && !st.finished && st.left >= 0 ? " (Maintenance Day)" : "");
@@ -105,8 +134,10 @@
   const addHtml = (opts = {}) => `<button type="button" class="k-btn sec cj-add${opts.cls ? ` ${opts.cls}` : ""}" ${opts.attrs || `${opts.attr || "data-job"}add="1"`}${opts.disabled ? " disabled" : ""}>➕ Add A Job</button>`;
 
   // ---------- the form (Add A Job / Edit Job) ----------
-  const REP = [["d", "Every N Days"], ["w", "Every N Weeks"], ["m", "Every N Months"], ["once", "Just Once"]];
-  const repOf = (j) => (!j ? "d" : j.once ? "once" : j.unit);
+  const REP = [["d", "Every N Days"], ["w", "Every N Weeks"], ["m", "Every N Months"], ["wd", "On These Days"], ["once", "Just Once"]];
+  const repOf = (j) => (!j ? "d" : j.once ? "once" : j.weekdays ? "wd" : j.unit);
+  // the seven day boxes (On These Days), any mix; p: the form's id prefix
+  const daysHtml = (p, days, hidden) => `<fieldset class="cj-f cj-days"${hidden ? " hidden" : ""}><legend>On These Days</legend><div class="cj-wd">${WD.map((d, i) => `<label class="cj-wdd"><input type="checkbox" id="${p}_wd${i}" value="${i}" ${days.includes(i) ? "checked" : ""} aria-label="${WD_LONG[i]}"><span>${d}</span></label>`).join("")}</div></fieldset>`;
   const nLabel = (r) => ({ d: "Every How Many Days", w: "Every How Many Weeks", m: "Every How Many Months" })[r] || "Every";
   // p: the id prefix of the boxes (one form at a time per screen)
   function formHtml(j, opts = {}) {
@@ -114,8 +145,9 @@
     return `<div class="cj-form" data-cjform="${esc(p)}">
       <label class="cj-f">Name<input id="${p}_name" maxlength="${NAME_MAX}" autocomplete="off" placeholder="Like Clean Glass Or Replace UVB Bulb" value="${esc(j ? j.name : "")}"></label>
       <label class="cj-f">Repeat<select id="${p}_rep">${REP.map(([k, n]) => `<option value="${k}" ${k === r ? "selected" : ""}>${n}</option>`).join("")}</select></label>
-      <label class="cj-f cj-every"${r === "once" ? " hidden" : ""}><span class="cj-nl">${nLabel(r)}</span><input id="${p}_n" inputmode="numeric" maxlength="4" value="${esc(j && !j.once ? j.every : r === "d" ? 7 : 1)}"></label>
-      <label class="cj-f"><span class="cj-sl">${r === "once" ? "Due On" : "First Due"}</span><input id="${p}_start" type="date" value="${esc((j && j.start) || T)}"></label>
+      ${daysHtml(p, j && j.weekdays ? j.weekdays : [], r !== "wd")}
+      <label class="cj-f cj-every"${r === "once" || r === "wd" ? " hidden" : ""}><span class="cj-nl">${nLabel(r)}</span><input id="${p}_n" inputmode="numeric" maxlength="4" value="${esc(j && !j.once ? j.every : r === "d" ? 7 : 1)}"></label>
+      <label class="cj-f"><span class="cj-sl">${r === "once" ? "Due On" : r === "wd" ? "Starting" : "First Due"}</span><input id="${p}_start" type="date" value="${esc((j && j.start) || T)}"></label>
       <label class="cj-f">Notes (Optional)<textarea id="${p}_note" rows="2" maxlength="${NOTE_MAX}" placeholder="Anything to remember, like the bulb's size">${esc(j && j.note ? j.note : "")}</textarea></label>
     </div>`;
   }
@@ -125,8 +157,9 @@
     if (!rep || rep.__cj) return; rep.__cj = true;
     rep.addEventListener("change", () => {
       const r = rep.value, ev = rep.closest(".cj-form").querySelector(".cj-every"), sl = rep.closest(".cj-form").querySelector(".cj-sl"), n = g("n");
-      if (ev) { if (r === "once") ev.setAttribute("hidden", ""); else ev.removeAttribute("hidden"); const l = ev.querySelector(".cj-nl"); if (l) l.textContent = nLabel(r); }
-      if (sl) sl.textContent = r === "once" ? "Due On" : "First Due";
+      if (ev) { if (r === "once" || r === "wd") ev.setAttribute("hidden", ""); else ev.removeAttribute("hidden"); const l = ev.querySelector(".cj-nl"); if (l) l.textContent = nLabel(r); }
+      const dy = rep.closest(".cj-form").querySelector(".cj-days"); if (dy) { if (r === "wd") dy.removeAttribute("hidden"); else dy.setAttribute("hidden", ""); }
+      if (sl) sl.textContent = r === "once" ? "Due On" : r === "wd" ? "Starting" : "First Due";
       if (n && !n.value.trim()) n.value = r === "d" ? "7" : "1";
     });
   }
@@ -145,11 +178,15 @@
     const note = v("note");
     if (note.length > NOTE_MAX) return { err: `Not Saved: Notes Can Be At Most ${NOTE_MAX} Characters`, field: `${p}_note` };
     const job = { ...(old || {}), id: old ? old.id : newId((opts.taken || others.map((x) => x.id)), opts.now), name, start };
-    if (r === "once") { job.once = true; delete job.every; delete job.unit; }
-    else {
+    if (r === "once") { job.once = true; delete job.every; delete job.unit; delete job.weekdays; }
+    else if (r === "wd") {
+      const days = WD.map((_, i) => i).filter((i) => g(`wd${i}`) && g(`wd${i}`).checked);
+      if (!days.length) return { err: "Not Saved: Pick At Least One Day", field: `${p}_wd0` };
+      delete job.once; job.weekdays = days; job.unit = "d"; job.every = daysEvery(days);
+    } else {
       const raw = v("n"), n = /^\d+$/.test(raw) ? +raw : NaN, lim = UNITS[r][2];
       if (!(n >= 1 && n <= lim)) return { err: `Not Saved: Every Must Be A Whole Number From 1 To ${lim.toLocaleString("en-US")} ${UNITS[r][1]}`, field: `${p}_n` };
-      delete job.once; job.every = n; job.unit = r;
+      delete job.once; delete job.weekdays; job.every = n; job.unit = r;
     }
     if (note) job.note = note; else delete job.note;
     if (job.paused !== true) delete job.paused;
@@ -184,6 +221,11 @@
 .cj-form .cj-f[hidden] { display: none; }
 .cj-form input, .cj-form select, .cj-form textarea { display: block; width: 100%; max-width: 100%; box-sizing: border-box; min-height: 48px; margin-top: 4px; font-size: 16px; }
 .cj-form textarea { min-height: 72px; resize: vertical; }
+.cj-form .cj-days { border: 0; margin: 0 0 12px; padding: 0; min-width: 0; }
+.cj-form .cj-days legend { padding: 0; }
+.cj-wd { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.cj-wdd { display: inline-flex; align-items: center; gap: 6px; min-height: 48px; min-width: 48px; padding: 0 10px; box-sizing: border-box; border: 1px solid var(--k-line, rgba(127,127,127,.35)); border-radius: 12px; cursor: pointer; }
+.cj-form .cj-wdd input { display: inline-block; width: 20px; min-height: 20px; height: 20px; margin: 0; }
 .cj-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .cj-acts > button { flex: 1 1 8rem; min-height: 48px; }
 .cj-more { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--k-line, rgba(127,127,127,.35)); }
@@ -192,5 +234,5 @@
   // the edit form's Pause / Resume and Delete (Delete asks once more: "Tap Again To Delete")
   const moreHtml = (j, opts = {}) => { if (!j) return ""; const at = typeof opts.attrs === "function" ? opts.attrs : (k) => `${opts.attr || "data-job"}${k}="${esc(j.id)}"`; return `<div class="cj-more"><button type="button" class="k-btn sec" ${at("pause")}>${j.paused ? "▶️ Resume Job" : "⏸️ Pause Job"}</button><button type="button" class="k-btn sec danger cj-del${opts.armed ? " arm" : ""}" ${at("del")}>${opts.armed ? "Tap Again To Delete" : "🗑️ Delete Job"}</button></div>`; };
 
-  W.CareJobs = { version: 1, MAX, clean, state, list, dueBy, dueText, lastText, dueCls, everyText, stepDays, doneDates, newId, rowsHtml, addHtml, formHtml, bindForm, readForm, moreHtml, put, store, CSS, real, addDays, addMonths, between, short, ago, key };
+  W.CareJobs = { version: 1, MAX, clean, state, list, dueBy, dueOn, onDays, cleanDays, daysText, daysEvery, WD, dueText, lastText, dueCls, everyText, stepDays, doneDates, newId, rowsHtml, addHtml, formHtml, bindForm, readForm, moreHtml, put, store, CSS, real, addDays, addMonths, between, short, ago, key };
 })();

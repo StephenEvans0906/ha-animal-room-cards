@@ -7,12 +7,12 @@
  },
  "corkbark": {
   "play": { "latest": "", "min": "", "url": "https://play.google.com/store/apps/details?id=app.onemoretank.reptiles" },
-  "ios": { "latest": "", "min": "", "id": "", "url": "" },
+  "ios": { "latest": "1.0", "min": "1.0", "id": "6853262620", "url": "https://apps.apple.com/app/id6853262620" },
   "reason": ""
  },
  "leaflitter": {
   "play": { "latest": "", "min": "", "url": "https://play.google.com/store/apps/details?id=app.onemoretank.isopods" },
-  "ios": { "latest": "", "min": "", "id": "", "url": "" },
+  "ios": { "latest": "1.0", "min": "1.0", "id": "6853262657", "url": "https://apps.apple.com/app/id6853262657" },
   "reason": ""
  }
 }

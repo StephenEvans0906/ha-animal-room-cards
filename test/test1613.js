@@ -1,0 +1,83 @@
+// The bedside clock (dist/bedside-card.js): clock, tap to wake, many quick taps, good night, morning, a stranger's photo. Sample names only.
+"use strict";
+const assert = require("assert"), fs = require("fs"), path = require("path"), { JSDOM } = require("jsdom"), tick = (ms = 20) => new Promise((r) => setTimeout(r, ms));
+// compared as text: some of it was made inside the page
+const same = (a, b, m) => assert.strictEqual(JSON.stringify(a), JSON.stringify(b), m);
+(async () => {
+  const w = new JSDOM("<!DOCTYPE html><body></body>", { url: "http://localhost/", runScripts: "outside-only", pretendToBeVisual: true }).window;
+  w.Image = class { set src(p) { setTimeout(() => (/bad/.test(p) ? this.onerror() : this.onload()), 1); } };
+  w.eval(fs.readFileSync(path.join(__dirname, "../dist/bedside-card.js"), "utf8"));
+  let skew = 0; const real = w.Date.now.bind(w.Date); w.Date.now = () => real() + skew;
+  const subs = {}, calls = []; let gone = 0, failNext = false, events = [];
+  const c = w.document.createElement("bedside-card");
+  assert.throws(() => c.setConfig({}), /templates/);
+  const T = ["wrong", "still", "outside", "alarm", "lights_on", "step", "fan_on", "stranger", "wx", "wx2"];
+  c.setConfig({
+    templates: Object.fromEntries(T.map((k) => [k, k])), idle: 20, night: { from: 21, to: 5 }, morning: { from: 5, to: 8, rows: [{ icon: "mdi:sun", text_t: "wx", sub_t: "wx2" }, { icon: "mdi:calendar", calendar: true }] },
+    calendars: ["calendar.a", "calendar.b"], climate: { entity: "climate.x", service: "script.nudge", limits: { heat: [64, 76] }, step_t: "step" },
+    lights: { off: { service: "script.off", data: { do: "off" } }, back: { service: "script.off", data: { do: "back" } }, room: { entity: "light.den", name: "Den" } },
+    fan: { service: "script.fan", items: [{ name: "1 Hour", minutes: 60 }, { name: "Stop Fan", minutes: 0 }] },
+  });
+  let at = new w.Date(2026, 0, 5, 23, 7); c._now = () => at;
+  const st = { "climate.x": { state: "heat", attributes: { temperature: 70 } }, "light.den": { state: "off", attributes: {} } };
+  const hass = () => ({ connected: true, states: { ...st }, connection: { subscribeMessage: async (cb, m) => { subs[m.template] = cb; return () => { gone++; }; } },
+    callService: async (d, s, x) => { calls.push([`${d}.${s}`, x]); if (failNext) { failNext = false; throw new Error("no"); } },
+    callWS: async (m) => ({ path: `${m.path}?authSig=1` }), callApi: async (m, p) => { if (/calendar\.b/.test(p)) throw new Error("x"); return events; } });
+  const put = async () => { c.hass = hass(); await tick(5); }, say = async (k, v) => { subs[k]({ result: v }); await tick(5); };
+  w.document.body.appendChild(c); await put();
+  const $ = (x) => c.shadowRoot.querySelector(x), text = () => $(".r").textContent.replace(/\s+/g, " ").trim(), cls = () => $(".r").className;
+  const click = (x) => { const el = typeof x === "string" ? $(x) : x; for (const n of ["pointerdown", "pointerup", "click"]) if (el.isConnected) el.dispatchEvent(new w.Event(n, { bubbles: true, composed: true })); };
+  const later = (ms) => { skew += ms; };
+  assert.strictEqual(Object.keys(subs).length, T.length);
+  // the clock: red at night, and nothing is said to be good before it is known
+  assert.match(text(), /^11:07PM/); assert.ok(!/All Good/.test(text())); assert.match(cls(), /clock night/);
+  await say("wrong", ""); await say("outside", "49°"); await say("alarm", "6:15 AM"); assert.match(text(), /49°.*6:15 AM.*All Good/);
+  await say("wrong", "A Open\nB Offline\nC Cold\nD"); assert.match(text(), /A Open · B Offline · 2 More/); assert.ok($(".ok.bad")); c._page = "panel"; c._until = Infinity; c._draw(); assert.match(text(), /A Open · B Offline · C Cold · D/); c._page = "clock";
+  await say("wrong", "<b>x</b>"); assert.ok(!$(".ok b")); await say("wrong", "");
+  subs.wrong({ error: "boom" }); await tick(); c._was = ""; c._draw(); assert.ok(!/All Good/.test(text()), "a broken check is not All Good"); await say("wrong", "");
+  c.hass = { ...hass(), connected: false }; assert.match(text(), /No Connection/); await put();
+  // twelve quick taps on the sleeping clock wake it and press nothing
+  await say("step", true); await say("lights_on", 2); assert.strictEqual(c.resting, true);
+  for (let i = 0; i < 12; i++) click(".r"); assert.ok($("[data-do=night]") || cls().includes("clock")); same(calls, []); c._page = "clock"; c._draw(); later(5000);
+  click(".r"); assert.ok($("[data-do=night]")); assert.strictEqual(c.resting, false); click("[data-do=off]"); same(calls, [], "a double tap does not press what appeared under it"); later(500);
+  // temperature: taps add up, one is sent, and it stops at the limit
+  for (let i = 0; i < 12; i++) click("[data-do=up]"); assert.match($(".mid b").textContent, /76°/); await tick(1000); same(calls.splice(0), [["script.nudge", { temperature: 76 }]]);
+  st["climate.x"].attributes.temperature = 76; await put(); later(1000); click("[data-do=down]"); assert.match(text(), /75°/); later(13000); c._tick(); c._draw(); assert.match(text(), /76°/, "no answer: back to what it really is"); clearTimeout(c._send);
+  await say("step", false); assert.ok($("[data-do=up]").disabled); click("[data-do=up]"); await tick(950); same(calls, []); await say("step", true);
+  // one room: quick taps count once
+  later(500); for (let i = 0; i < 12; i++) click("[data-do=room]"); await tick(); same(calls.splice(0), [["homeassistant.toggle", { entity_id: "light.den" }]]);
+  st["light.den"].state = "on"; await put(); assert.ok($("[data-do=room].on"));
+  // fan: hours, and Stop only while it runs
+  later(2000); click("[data-do=fan]"); same([...c.shadowRoot.querySelectorAll("button")].map((x) => x.textContent), ["1 Hour"]); await say("fan_on", true); assert.strictEqual(c.shadowRoot.querySelectorAll("button").length, 2);
+  later(2000); for (let i = 0; i < 6; i++) { const b = $("[data-do='fan:60']"); if (b) click(b); } await tick(); same(calls.splice(0), [["script.fan", { minutes: 60 }]]); assert.match(text(), /Fan Sent/);
+  // good night: many quick taps are one, the lights are followed, then what is still open
+  later(2000); await say("still", "Truck Not Plugged In"); for (let i = 0; i < 12; i++) { const b = $("[data-do=night]") || $("[data-do=back]"); if (b) click(b); } await tick(); same(calls.splice(0), [["script.off", { do: "off" }]]);
+  assert.match(text(), /Good Night ?Turning Lights Off.*Truck Not Plugged In/); await say("lights_on", 0); assert.match(text(), /Lights Are Off/); await say("still", ""); assert.match(text(), /Everything Is Set/);
+  await say("lights_on", 1); later(13000); c._draw(); assert.match(text(), /1 Light Still On/); click("[data-do=back]"); await tick(); same(calls.splice(0), [["script.off", { do: "back" }]]);
+  later(2000); failNext = true; click("[data-do=off]"); await tick(); assert.match(text(), /Didn't Work/); calls.length = 0;
+  // left alone it goes back to the clock
+  later(31000); c._tick(); assert.match(cls(), /clock night/);
+  // a press is not redrawn away
+  click(".r"); later(500); const b = $("[data-do=off]"); b.dispatchEvent(new w.Event("pointerdown", { bubbles: true, composed: true })); await say("outside", "48°"); await say("lights_on", 5); assert.strictEqual($("[data-do=off]"), b); b.dispatchEvent(new w.Event("pointerup", { bubbles: true, composed: true })); await tick(90);
+  later(21000); c._tick();
+  // a stranger: a new photo for a minute, dim, then the clock; an old one, a missing one or the same one again is not shown
+  const s = () => Math.floor(w.Date.now() / 1000);
+  await say("stranger", `${s() - 900}|/media/local/a.jpg|Yard`); await tick(); assert.ok(!$("img")); await say("stranger", `${s()}|/media/local/bad.jpg|Yard`); await tick(); assert.ok(!$("img"));
+  later(5000); const one = `${s()}|/media/local/a.jpg?v=3|In The <Yard>`; await say("stranger", one); await tick(); assert.strictEqual($("img").getAttribute("src"), "/media/local/a.jpg?authSig=1"); assert.match(text(), /In The <Yard>/); assert.match(cls(), /who night/); assert.strictEqual(c.resting, false);
+  later(61000); c._tick(); assert.ok(!$("img")); await say("stranger", one); await tick(); assert.ok(!$("img"));
+  later(5000); await say("stranger", `${s()}|/media/local/a.jpg|Yard`); await tick(); click("img"); assert.ok(!$("img")); assert.match(cls(), /clock/); same(calls, []);
+  // morning: the first thing with a time that isn't over, else the all-day one, and yesterday's all-day event is not today's
+  at = new w.Date(2026, 0, 6, 6, 30); const iso = (h) => new Date(2026, 0, 6, h).toISOString();
+  events = [{ summary: "Old", start: { date: "2026-01-05" }, end: { date: "2026-01-06" } }, { summary: "Break", start: { date: "2026-01-02" }, end: { date: "2026-01-09" } }, { summary: "Late", start: { dateTime: iso(15) }, end: { dateTime: iso(16) } }, { summary: "Dentist", start: { dateTime: iso(9) }, end: { dateTime: iso(10) } }, { summary: "Early", start: { dateTime: iso(4) }, end: { dateTime: iso(5) } }];
+  await say("wx", "49° Clear"); c._tick(); await tick(); assert.match(cls(), /am/); assert.ok(!/night/.test(cls())); assert.match(text(), /6:30AM ?Tue, Jan 6.*49° Clear.*Dentist ?9:00 AM/);
+  events = events.slice(0, 2); later(601000); c._tick(); await tick(); assert.match(text(), /Break ?All Day/); events = []; later(601000); c._tick(); await tick(); assert.match(text(), /Nothing Planned/);
+  // by day a plain clock; the picture moves a little; gone from the page it stops listening
+  at = new w.Date(2026, 0, 6, 12, 0); c._draw(); assert.match(cls(), /^r clock$/); const a = $(".in").style.transform; at = new w.Date(2026, 0, 6, 12, 1); c._draw(); assert.notStrictEqual($(".in").style.transform, a);
+  c.remove(); await tick(); assert.strictEqual(gone, T.length); assert.strictEqual(c._t, null);
+  // the page frame (dist/scene-cards.js) waits for a card whose file arrives later instead of saying it couldn't load
+  for (const f of ["../cards/home-card.js", "../dist/scene-cards.js"]) w.eval(fs.readFileSync(path.join(__dirname, f), "utf8"));
+  const fr = w.document.createElement("wall-frame-card"); fr.setConfig({ from: "x" }); w.document.body.appendChild(fr);
+  fr.hass = { callWS: async () => ({ views: [{ cards: [{ type: "custom:late-card" }] }] }) }; await tick(60); assert.strictEqual(fr.textContent, "");
+  w.eval("customElements.define('late-card', class extends HTMLElement { setConfig() { this.textContent = 'here'; } })"); await tick(60); assert.strictEqual(fr.textContent, "here"); fr.remove();
+  console.log("test1613 ok"); process.exit(0);
+})().catch((e) => { console.error(e); process.exit(1); });

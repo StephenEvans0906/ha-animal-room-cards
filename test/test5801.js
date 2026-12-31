@@ -11,7 +11,7 @@ const { app, check, done, tick } = require("./leaftend-rig.js");
   check(p && p.classList.contains("done") && p.getAttribute("aria-pressed") === "true" && /Done/.test(p.getAttribute("aria-label")), "the toggle stays, done");
   check(/^1 Of 6 Done/.test(a.$(".iso-tprog").textContent), "1 Of 6 Done");
   await a.click(p, 300);
-  check(/Undone/.test(a.toast()) && !a.logOf("Zebra").some((e) => e.event === "Protein" && e.date === "2026-12-24"), `a second tap takes it back (${a.toast()})`);
+  check(/Taken Back/.test(a.toast()) && !a.logOf("Zebra").some((e) => e.event === "Protein" && e.date === "2026-12-24"), `a second tap takes it back (${a.toast()})`);
   check(/^0 Of 6 Done/.test(a.$(".iso-tprog").textContent), "back to 0 Of 6");
   await a.click('[data-tjob="mist"][data-bin="Duck"]', 300);
   check(a.bin("Duck").status === "completed" && a.$('[data-tjob="mist"][data-bin="Duck"]').classList.contains("done"), "Misted + Fed checks Duck off and stays, done");

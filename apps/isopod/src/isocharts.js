@@ -40,13 +40,16 @@
 
   // ---------- the count over time ----------
   // what each log event is on the chart
-  const KIND = { Added: "count", "Count Update": "count", Sold: "sale", Traded: "sale", Loss: "loss", Split: "split", "Split In": "arrive", Arrived: "arrive", Bought: "arrive" };
+  const KIND = { Added: "count", "Count Update": "count", Sold: "sale", Traded: "sale", Loss: "loss", Split: "split", "Split In": "splitin", Arrived: "arrive", Bought: "arrive" };
+  // (a split between your own colonies is a move, not an arrival: the new bin's Split In is marked Split In, and Room Over
+  // Time marks the split once, as the parent's Split Out; it showed every split as an Arrival, l-beginner)
   const MARK = {
     count: { word: "Count", color: "#efe6d0" },
     arrive: { word: "Arrival", color: "#b9eaa0" },
     sale: { word: "Sale Or Rehome", color: "#e3c06a" },
     loss: { word: "Loss", color: "#e07a5f" },
     split: { word: "Split Out", color: "#8fb8de" },
+    splitin: { word: "Split In", color: "#8fb8de" },
   };
   // one colony: {pts: [{date, n}] (the count after each day's entries, ending today), marks: [{date, kind, n, delta, event, qty}], cur}
   // ents: IsopodLogic.IsoLogic.ents(items, name) (oldest first); bd: the bin's own record
@@ -87,6 +90,7 @@
     const by = new Map();
     for (const s of list) for (const m of s.marks) {
       if (m.kind === "count") continue; // (a room-wide chart marks what came in and went out; counts are the line itself)
+      if (m.kind === "splitin") continue; // (the parent's Split Out marks the move; nothing came into the room)
       const k = `${m.date}|${m.kind}`, x = by.get(k) || { date: m.date, kind: m.kind, qty: 0, n: 0, events: 0 };
       x.qty += m.qty || 0; x.events++; by.set(k, x);
     }
@@ -127,7 +131,7 @@
     const c = MARK[kind].color;
     if (kind === "arrive") return `<polygon points="${x},${y - r} ${x + r},${y + r * 0.8} ${x - r},${y + r * 0.8}" fill="${c}"/>`;
     if (kind === "loss") return `<polygon points="${x},${y + r} ${x + r},${y - r * 0.8} ${x - r},${y - r * 0.8}" fill="${c}"/>`;
-    if (kind === "split") return `<polygon points="${x},${y - r} ${x + r},${y} ${x},${y + r} ${x - r},${y}" fill="${c}"/>`;
+    if (kind === "split" || kind === "splitin") return `<polygon points="${x},${y - r} ${x + r},${y} ${x},${y + r} ${x - r},${y}" fill="${c}"/>`;
     if (kind === "sale") return `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
     return `<circle cx="${x}" cy="${y}" r="${r * 0.7}" fill="#140b06" stroke="${c}" stroke-width="2"/>`;
   }
@@ -178,7 +182,9 @@
   // Colonies: the Room Over Time row, once a colony has a count
   function roomRowHtml(card, c) {
     if (!c.live.some((b) => L().binCount && L().binCount(b._d).n != null)) return "";
-    return `<button class="iso-row iso-more isoch-row" id="isochroom"><span aria-hidden="true">📈</span><span class="nm">Room Over Time<small>All your colonies added up, and springtail cultures</small></span><span class="chev" aria-hidden="true">›</span></button>`;
+    // (one line for a few colonies: on a 360 × 780 phone the 3-row list ended under + Log, l-casual)
+    const few = c.live.length <= 5;
+    return `<button class="iso-row iso-more isoch-row${few ? " few" : ""}" id="isochroom"><span aria-hidden="true">📈</span><span class="nm">Room Over Time${few ? "" : "<small>All your colonies added up, and springtail cultures</small>"}</span><span class="chev" aria-hidden="true">›</span></button>`;
   }
   // Money: the Breeder Money row, and the Sales Log (Buyer Book, Available List) once something was sold: a seller looks for
   // them on Money, not only under Colonies ⋯ Colony Tools
@@ -196,19 +202,19 @@
     const years = [...new Set(all.map((e) => String(e.date || "").slice(0, 4)).filter((y) => /^\d{4}$/.test(y)))].sort().reverse();
     const keyOf = (e, sale) => (e.noTank ? (sale ? "General" : "Supplies And General") : speciesOf(e.entity));
     const by = new Map();
-    const row = (k) => { if (!by.has(k)) by.set(k, { key: k, in: 0, buys: 0, fees: 0, refunds: 0, sold: 0, paidQty: 0, paidIn: 0, sales: 0, trades: 0 }); return by.get(k); };
+    const row = (k) => { if (!by.has(k)) by.set(k, { key: k, in: 0, buys: 0, fees: 0, refunds: 0, postage: 0, sold: 0, paidQty: 0, paidIn: 0, sales: 0, trades: 0 }); return by.get(k); };
     for (const e of (m.sales || []).filter(inYr)) {
       const r = row(keyOf(e, true)), p = +e.price || 0, q = +e.qty || 0;
-      r.in += p; r.fees += +e.fee || 0;
+      r.in += p; r.fees += +e.fee || 0; r.postage += +e.postage || 0; // (Pro shipping: Shipping Charged is in the price)
       if (e.isTrade) { r.trades++; continue; }
       r.sales++; r.sold += q;
       if (p > 0 && q > 0) { r.paidQty += q; r.paidIn += p; }
     }
     for (const e of (m.spends || []).filter(inYr)) { if (e.refund) row(keyOf(e, true)).refunds += +e.price || 0; else row(keyOf(e, false)).buys += +e.price || 0; }
     const c2 = (v) => Math.round(v * 100) / 100;
-    const fin = (r) => ({ ...r, fees: c2(r.fees), refunds: c2(r.refunds), out: c2(r.buys + r.fees + r.refunds), profit: c2(r.in - r.buys - r.fees - r.refunds), avg: r.paidQty ? r.paidIn / r.paidQty : null });
+    const fin = (r) => ({ ...r, fees: c2(r.fees), refunds: c2(r.refunds), postage: c2(r.postage), out: c2(r.buys + r.fees + r.refunds + r.postage), profit: c2(r.in - r.buys - r.fees - r.refunds - r.postage), avg: r.paidQty ? r.paidIn / r.paidQty : null });
     const rows = [...by.values()].map(fin).sort((a, b) => (b.in + b.buys) - (a.in + a.buys) || a.key.localeCompare(b.key));
-    const total = fin(rows.reduce((t, r) => { for (const k of ["in", "buys", "fees", "refunds", "sold", "paidQty", "paidIn", "sales", "trades"]) t[k] += r[k]; return t; }, { key: "All", in: 0, buys: 0, fees: 0, refunds: 0, sold: 0, paidQty: 0, paidIn: 0, sales: 0, trades: 0 }));
+    const total = fin(rows.reduce((t, r) => { for (const k of ["in", "buys", "fees", "refunds", "postage", "sold", "paidQty", "paidIn", "sales", "trades"]) t[k] += r[k]; return t; }, { key: "All", in: 0, buys: 0, fees: 0, refunds: 0, postage: 0, sold: 0, paidQty: 0, paidIn: 0, sales: 0, trades: 0 }));
     const anySale = (m.sales || []).some((e) => !e.isTrade);
     return { years, rows, total, anySale };
   }
@@ -228,9 +234,9 @@
     </div>`;
     const rows = x.rows.length ? x.rows.map((r) => `<div class="isoch-mrow"><div class="isoch-mh"><b>${esc(r.key)}</b><b class="${r.profit >= 0 ? "pos" : "neg"}">${esc(signed(r.profit))}</b></div>
       <div class="isoch-mg"><span>In <b class="pos">${esc(money(r.in))}</b></span><span>Out <b>${esc(money(r.out))}</b></span><span>Sold <b>${fmtN(r.sold)}</b></span><span>Avg <b>${r.avg == null ? "—" : esc(money(r.avg))}</b></span></div>
-      <small>${esc([r.sales ? plural(r.sales, "Sale") : "", r.trades ? plural(r.trades, "Trade") : "", r.fees ? `Fees ${money(r.fees)}` : "", r.refunds ? `Refunds ${money(r.refunds)}` : ""].filter(Boolean).join(" · ") || "Purchases Only")}</small></div>`).join("")
+      <small>${esc([r.sales ? plural(r.sales, "Sale") : "", r.trades ? plural(r.trades, "Trade") : "", r.fees ? `Fees ${money(r.fees)}` : "", r.refunds ? `Refunds ${money(r.refunds)}` : "", r.postage ? `Postage ${money(r.postage)}` : ""].filter(Boolean).join(" · ") || "Purchases Only")}</small></div>`).join("")
       : `<div class="muted">Nothing Logged In ${esc(yr)}</div>`;
-    const note = `<div class="muted small" style="margin-top:10px">Out is purchases, sale fees and DOA refunds. Avg is per animal, from paid sales with How Many. Trades and gifts aren't counted as sold.</div>`;
+    const note = `<div class="muted small" style="margin-top:10px">Out is purchases, sale fees, postage and DOA refunds. Avg is per animal, from paid sales with How Many. Trades and gifts aren't counted as sold.</div>`;
     return sheet("Breeder Money", `${chips}${stats}<div class="sect2">${yr === "all" ? "By Species, All Time" : `By Species In ${esc(yr)}`}</div>${rows}${note}`);
   }
 
@@ -438,6 +444,7 @@
 .isoch-hint { margin: 8px 0 4px; }
 .isoch-chip { display: inline-flex; flex-direction: column; gap: 1px; border: 1px solid var(--w-leaf); border-radius: 14px; padding: 8px 12px; color: var(--w-leaf); font-weight: 700; min-height: 48px; box-sizing: border-box; justify-content: center; max-width: 100%; }
 .isoch-chip small { color: var(--w-soft); font-weight: 400; font-size: .86em; overflow-wrap: anywhere; }
+.isoch-row { display: flex; align-items: center; gap: 10px; min-height: 48px; } .isoch-row.few { padding-top: 4px; padding-bottom: 4px; }
 .isoch-row { width: 100%; background: none; border: 0; border-top: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; margin: 0 0 10px; padding: 8px 12px; border-radius: 14px; background: linear-gradient(160deg, var(--iso-card), var(--iso-card2)); border: 1px solid var(--iso-line); }
 .isoch-link { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 8px 0; background: none; border: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .isoch-link + .isoch-link { border-top: 1px solid var(--iso-line); }

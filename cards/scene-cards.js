@@ -1203,7 +1203,10 @@ const say = `<div class="sl" role="status">${esc(this._planNote || this._tv(c.li
       if (this._busy || this._t) return;
       this._busy = true;
       try {
-        const cfg = await this._h.callWS({ type: "lovelace/config", url_path: this._c.from }), card = cfg.views[0].cards[0], el = document.createElement(String(card.type).replace(/^custom:/, ""));
+        const cfg = await this._h.callWS({ type: "lovelace/config", url_path: this._c.from }), card = cfg.views[0].cards[0], tag = String(card.type).replace(/^custom:/, "");
+        // the card's own file may arrive a moment after this one
+        if (!customElements.get(tag)) await Promise.race([customElements.whenDefined(tag), new Promise((r) => setTimeout(r, 15000))]);
+        const el = document.createElement(tag);
         el.setConfig(card); el.hass = this._h;
         this.replaceChildren(el); this._card = el;
       } catch (e) {

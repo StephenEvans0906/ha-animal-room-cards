@@ -200,6 +200,8 @@
       if (!cleanName(x.what)) return "A Dose Row Needs A Product";
       if (given(x.amount) && x.amount !== o.amount && !had("doses", "amount", x.amount)) { const r = readArg(x.amount, "amount", `Dose Amount For ${nm}`); if (r.err) return r.err; if (!(r.v > 0)) return `Dose Amount For ${nm} Must Be More Than 0`; }
       if (given(x.every) && x.every !== o.every && !had("doses", "every", x.every) && !okEvery(x.every)) return `Every (Days) For ${nm} Must Be 0 To 3,650`;
+      // On These Days (1.0.4): weekdays 0 = Sun … 6 = Sat, at least one, each once (a row as saved before stays as it was)
+      if (x.weekdays !== undefined && JSON.stringify(x.weekdays) !== JSON.stringify(o.weekdays) && !(Array.isArray(x.weekdays) && x.weekdays.length && x.weekdays.length <= 7 && new Set(x.weekdays).size === x.weekdays.length && x.weekdays.every((d) => Number.isInteger(d) && d >= 0 && d <= 6))) return `On These Days For ${nm} Must Be Days From Sun To Sat`;
       // (a unit is a word: "mL", "drops", an older "scoop"; "🐟" or "123" isn't one, R8)
       if (given(x.unit) && x.unit !== o.unit && !had("doses", "unit", x.unit) && !UNIT_RE.test(str(x.unit).trim())) return `Unit For ${nm} Must Be A Word (Like mL Or Drops)`;
     }

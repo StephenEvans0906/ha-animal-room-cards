@@ -1,4 +1,5 @@
-// One reminder per animal / colony (test4530, Stephen 29 Dec 2026). Corkbark and Leaflitter post one notification per
+// One reminder per animal / colony (test4530, Stephen 29 Dec 2026; since 1.0.4 only with One Per Animal / One Per Colony
+// turned on, the default is one summary a day: test5952). Corkbark and Leaflitter post one notification per
 // animal or colony per day, all in one group (Android: group + a groupSummary notification "Corkbark · 3 Animals Due";
 // iPhone: the same threadIdentifier, no summary). Ids are stable per animal / colony and day, so a new plan replaces the
 // old one; every schedule cancels the old one-a-day ids (7100-7106 / 9100-9113), the ids it set last time and any pending
@@ -32,6 +33,7 @@ const day = (n) => n.extra.wall.slice(0, 10);
   await t.addAnimal("Bean", { a_feed: "4" });
   for (const n of ["Noodle", "Ziggy", "Bean"]) { await t.click(t.$$('[data-act="animal"]').find((b) => b.textContent.includes(n))); await t.click('.qgrid [data-act="quickfeed"], .k-qmenu [data-act="quickfeed"]'); await t.click('[data-act="back"]'); }
   await t.click('[data-act="tab"][data-t="more"]'); await t.click('[data-act="more:settings"]'); await t.click('[data-act="remon"][data-v="1"]'); await t.sleep(80);
+  await t.click('[data-act="remeach"][data-v="1"]'); await t.sleep(80); // (One Per Animal, off by default since 1.0.4: test5952)
   const all = () => [...ln.pending.values()].filter((n) => n.extra && n.extra.rem === "cb");
   assert.ok(!ln.pending.has(7102) && !ln.pending.has(123456789), "the old one-a-day reminder and a stray of ours are gone");
   assert.ok(ln.pending.has(5555), "someone else's is left alone");
@@ -59,7 +61,7 @@ const day = (n) => n.extra.wall.slice(0, 10);
   const u = await boot({}, new Date(2026, 11, 24, 15, 0).getTime(), (w) => { w.Capacitor = { isNativePlatform: () => false, Plugins: { LocalNotifications: ln2 } }; });
   u.R.db.settings.pro = true;
   for (let i = 1; i <= 35; i++) await u.addAnimal(`Gecko ${String(i).padStart(2, "0")}`, { a_feed: "7" });
-  u.R.db.settings.remind = { on: true, hour: 8 };
+  u.R.db.settings.remind = { on: true, hour: 8, each: true };
   const plan = u.R.reminderPlan();
   const byDay = {}; plan.forEach((n) => { (byDay[day(n)] = byDay[day(n)] || []).push(n); });
   const first = Object.keys(byDay).sort()[0], f = byDay[first];
@@ -75,7 +77,7 @@ const day = (n) => n.extra.wall.slice(0, 10);
   const ln3 = fakeLN();
   const v = await boot({}, new Date(2026, 11, 24, 15, 0).getTime(), (w) => { w.Capacitor = { isNativePlatform: () => false, getPlatform: () => "ios", Plugins: { LocalNotifications: ln3 } }; });
   await v.addAnimal("Noodle", { a_feed: "4" }); await v.addAnimal("Bean", { a_feed: "4" });
-  v.R.db.settings.remind = { on: true, hour: 8 };
+  v.R.db.settings.remind = { on: true, hour: 8, each: true };
   const p3 = v.R.reminderPlan();
   assert.ok(p3.length && !p3.some((n) => n.groupSummary) && p3.every((n) => n.threadIdentifier === "corkbark.reminders" && n.extra.animal), "iPhone: per animal, one thread, no summary");
 
@@ -87,6 +89,7 @@ const day = (n) => n.extra.wall.slice(0, 10);
   a.pending.set(9104, { id: 9104, title: "🪲 3 Colonies To Tend Today", extra: { wall: "2026-12-28T09:00" } });
   a.pending.set(987654321, { id: 987654321, title: "Old", extra: { rem: "lf" } });
   a.w.localStorage.setItem("isopod/remind", "on");
+  a.w.localStorage.setItem("isopod/remEach", "1"); // (One Per Colony, off by default since 1.0.4: test5952)
   await a.w.IsoApp.local.hass.connection.sendMessagePromise({ type: "call_service", domain: "script", service: "isopod_log", service_data: { species: "Rubber Ducky", event: "Misted & Fed", date: "2026-12-10" } });
   await iso.tick(1500);
   const lf = () => [...a.pending.values()].filter((n) => n.extra && n.extra.rem === "lf");

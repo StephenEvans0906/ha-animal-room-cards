@@ -53,7 +53,8 @@ assert.strictEqual(m.animals[0].group, "lizard"); assert.strictEqual(m.animals[1
   assert.deepStrictEqual(az.targets.map((t) => t.k), ["rhDay", "tDay"], "humidity first for a frog");
   assert.deepStrictEqual(az.alerts.map((x) => x.k), ["rh"]); assert.strictEqual(az.lastReading.rh, 55);
   assert.strictEqual(old.alerts.length, 0, "a reading older than 3 days raises nothing");
-  assert.ok(m.todayRows.some((r) => r.kind === "alert" && r.a.id === "azul" && /Humidity Low: 55%/.test(r.text)));
+  // (a reading is Today's one Out Of Range row, never repeated under Needs Doing: corktrust #12)
+  assert.ok(m.byId.azul.alerts.some((x) => x.k === "rh" && /Humidity Low: 55%/.test(x.text)) && !m.todayRows.some((r) => r.kind === "alert" && r.a.id === "azul" && /Humidity/.test(r.text)));
   assert.strictEqual(m.dueCount, 0, "warnings are not due tasks");
   // broken targets are ignored, never thrown
   m = M.build({ animals: [it("X", { id: "x", tgt: { rhDay: [90, 10], tDay: "hot", rhNight: [null, 5] } })], log: [log({ type: "reading", animalId: "x", rh: 1, tempF: 200, date: T })] }, { today: T });
