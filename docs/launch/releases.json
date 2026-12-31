@@ -33,7 +33,7 @@
       "pending": {
         "version": "1.0.5",
         "date": "2026-12-31",
-        "status": "Submitted to App Review 2026-12-31 ~10:55 AM AZ (siphon-ios-submit, after a dry run): iPad on, 13\" iPad + 6.9\"/6.5\" screenshots; releases automatically after approval. Mac (Designed for iPad) to be turned off by the PC session (handoff-play-batch-dec31.md). Move it up once it's live, and bump site/app-versions.json",
+        "status": "Submitted to App Review 2026-12-31 ~10:25 AM AZ (siphon-ios-submit, after a dry run): iPad on, 13\" iPad + 6.9\"/6.5\" screenshots; releases automatically after approval. Mac (Designed for iPad) to be turned off by the PC session (handoff-play-batch-dec31.md). Move it up once it's live, and bump site/app-versions.json",
         "build": 5040,
         "commit": "072a186f"
       }
@@ -104,7 +104,7 @@
         "build": 5042,
         "commit": "55097aa9",
         "date": "2026-12-31",
-        "status": "Submitted to App Review 2026-12-31 ~11:25 AM AZ (roomapps-submit, after a dry run); releases automatically after approval. Move it up once it's live, and bump site/app-versions.json"
+        "status": "Submitted to App Review 2026-12-31 ~10:50 AM AZ (roomapps-submit, after a dry run); releases automatically after approval. Move it up once it's live, and bump site/app-versions.json"
       }
     }
   }

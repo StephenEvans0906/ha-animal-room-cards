@@ -128,9 +128,9 @@ The log fell 5 days behind once (Dec 24-29). From now on step 10 happens in the 
 | 2026-12-30 | Siphon | Apple Ads | keywords | - | Exact group: "aquarium app" $1.00 to $0.25; aquarium tracker, fish tank tracker, aquarium log $0.75; added water change reminder and fish compatibility at $0.75. Budget $4.50/day, Discovery $0.50 unchanged. Check in a few days: tracker may show less; the two new ones (popularity 1/5) are not negatives in Discovery |
 | 2026-12-31 | Siphon | App Store | 1.0.4 / 5039 | 0fb5573e | Released (approved ~8:27 AM AZ, automatic release) |
 | 2026-12-31 | Leaflitter | App Store | 1.0.1 / 5037 | ab24e9ea | Released (approved ~8:21 AM AZ; released by ios-auto-release.js). From now on every app releases automatically after approval |
-| 2026-12-31 | Siphon | App Store | 1.0.5 / 5040 | 072a186f | Submitted ~10:55 AM AZ: iPad on (13" iPad screenshots with the 6.9" and 6.5" sets); releases automatically after approval |
+| 2026-12-31 | Siphon | App Store | 1.0.5 / 5040 | 072a186f | Submitted ~10:25 AM AZ: iPad on (13" iPad screenshots with the 6.9" and 6.5" sets); releases automatically after approval |
 | 2026-12-31 | All 3 | Google Play (closed testing) | Siphon 1.0.12 / 12, Corkbark 1.0 / 9, Leaflitter 1.0 / 10 | 25463a7 | Built (Pro for everyone, closed test only); upload waiting on the PC session (handoff-play-batch-dec31.md) |
-| 2026-12-31 | Leaflitter | App Store | 1.0.2 / 5042 | 55097aa9 | Submitted ~11:25 AM AZ; releases automatically after approval. Corkbark 1.0.2 is built and goes in once 1.0.1 is out of review |
+| 2026-12-31 | Leaflitter | App Store | 1.0.2 / 5042 | 55097aa9 | Submitted ~10:50 AM AZ; releases automatically after approval. Corkbark 1.0.2 is built and goes in once 1.0.1 is out of review |
 | 2026-12-31 | All 3 | App Store | availability | - | Mac ("Designed for iPad") and Apple Vision Pro turned off for Siphon, Corkbark and Leaflitter (Stephen; PC session). Still 174 countries, nothing else changed |
 | 2026-12-31 | All 3 | Google Play (closed testing) | Siphon 1.0.12 / 12, Corkbark 1.0 / 9, Leaflitter 1.0 / 10 | 25463a7 | Uploaded by the PC session. Siphon published 11:07 AM, Corkbark 11:04 AM, Leaflitter in Google review (publishes by itself). Play warnings: no deobfuscation file (all 3); Corkbark 18 devices dropped by implied Bluetooth/location features, fixed on main for the next build |
 
