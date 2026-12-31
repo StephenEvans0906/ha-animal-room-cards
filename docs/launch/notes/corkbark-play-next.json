@@ -210,6 +210,10 @@
     "f18f51f4": {
       "subject": "App kit: the shed line icon moves to 🌀 so an animal's 🐍 avatar stays a picture (test3547); Shed buttons keep the icon",
       "covers": "skip: icon-only fix, no visible change for users"
+    },
+    "760a8698": {
+      "subject": "Corkbark test builds: live temp / RH from the owner's HA sensors on the animal page and in the Growth charts (tests 6024-6025)",
+      "covers": "skip: test builds only (HA link)"
     }
   }
 }

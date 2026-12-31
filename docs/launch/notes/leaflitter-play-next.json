@@ -314,6 +314,10 @@
     "2504980d": {
       "subject": "What's New: ‹ Back to Log (all three) and Money's Other (Siphon); coverage for the last three commits",
       "covers": "skip: the What's New text itself"
+    },
+    "760a8698": {
+      "subject": "Corkbark test builds: live temp / RH from the owner's HA sensors on the animal page and in the Growth charts (tests 6024-6025)",
+      "covers": "skip: test builds only (HA link); Leaflitter's shared link file gains a read-only helper it doesn't use"
     }
   }
 }
