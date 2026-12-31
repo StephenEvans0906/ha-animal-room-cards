@@ -1050,19 +1050,20 @@ const lumps = Array.from({ length: 11 }, (_, i) => { const a = i * 2.4, d = Math
 for (const [lx, ly, lr] of lumps) for (let i = 0; i < lr * lr * 0.34; i++) { const a = rnd() * 6.283, d = Math.sqrt(rnd()) * lr, X = Math.round(lx + Math.cos(a) * d), Y = Math.round(ly + Math.sin(a) * d), v = clamp(150 - (d / lr) * 58 - (Math.sin(a) * d * 26) / lr + (rnd() - 0.5) * 60, 40, 235), q = 1 + Math.round(rnd()), up = rnd() > 0.5; for (let m = -q; m <= q; m++) for (let n = 0; n < 2; n++) { const x = X + (up ? m : n), y = Y + (up ? n : m); if (x >= 0 && y >= 0 && x < w && y < h) leaf[y * w + x] = v; } }
 }
 const faces = (c.faces || []).map((f) => { const l = []; fill(f.p, (n) => l.push(n)); return [Uint32Array.from(l), (f.az * Math.PI) / 180]; });
-return { zone, house: blur(blur(small(2), 1), 1), roof: blur(blur(small(1), 1), 1), trees: trees.length ? blur(shade, 1) : null, W, H, tex, leaf, faces };
+const solid = new Uint8Array(w * h); for (const P of c.solid || []) fill(P, (n) => { solid[n] = 1; });
+return { zone, solid, house: blur(blur(small(2), 1), 1), roof: blur(blur(small(1), 1), 1), trees: trees.length ? blur(shade, 1) : null, W, H, tex, leaf, faces };
 }
 shadows([ox, oy]) {
 const { house, roof, trees, W, H } = this.gr, out = new Float32Array(W * H), n = Math.max(2, Math.ceil(Math.hypot(ox, oy) / 10)), at = (a, x, y) => { const i = Math.round(x), j = Math.round(y); return i < 0 || j < 0 || i >= W || j >= H ? 0 : a[j * W + i]; };
 for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { let s = 0; for (let k = 0; k <= n && s < 0.99; k++) s = Math.max(s, at(house, x - (ox * k) / n / 4, y - (oy * k) / n / 4)); s = Math.max(s, at(roof, x - (ox * 0.85) / 4, y - (oy * 0.85) / 4)); if (trees) s = 1 - (1 - s) * (1 - 0.8 * at(trees, x - (ox * 1.1) / 4, y - (oy * 1.1) / 4)); out[y * W + x] = s; }
 return out;
 }
-outdoors(px, sky) {
-const [w, h] = this.c.size, [vx, vy, vw, vh] = this.c.view || [0, 0, w, h], { zone, W, H, tex, leaf, faces } = (this.gr = this.gr || this.ground()), key = sky.off.join(), S = this.shKey === key ? this.sh : (this.sh = this.shadows(sky.off)); this.shKey = key; this.sky = sky;
+outdoors(px, sky, away) {
+const [w, h] = this.c.size, [vx, vy, vw, vh] = this.c.view || [0, 0, w, h], { zone, solid, W, H, tex, leaf, faces } = (this.gr = this.gr || this.ground()), key = sky.off.join(), S = this.shKey === key ? this.sh : (this.sh = this.shadows(sky.off)); this.shKey = key; this.sky = sky;
 const shade = (x, y) => { const a = x / 4, b = y / 4, i = Math.min(W - 2, Math.floor(a)), j = Math.min(H - 2, Math.floor(b)), u = Math.min(1, a - i), v = Math.min(1, b - j), k = j * W + i; return (S[k] * (1 - u) + S[k + 1] * u) * (1 - v) + (S[k + W] * (1 - u) + S[k + W + 1] * u) * v; };
 const lum = sky.g[0] * 0.3 + sky.g[1] * 0.55 + sky.g[2] * 0.15, bright = clamp((lum - 25) / 60), cool = [1 - 0.1 * sky.k, 1, 1 + 0.16 * sky.k], warm = [1.03, 1, 0.92], green = [0.6, 0.72, 0.42].map((v, j) => v * (lum * 0.93 + 9) * (0.6 + 0.4 * (sky.g[j] / Math.max(lum, 1))));
 for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-const n = y * w + x, z = zone[n]; if (z === 2) continue;
+const n = y * w + x, z = !away && solid[n] && !zone[n] ? 1 : zone[n]; if (z === 2) continue;
 const i = n * 4, s = shade(x, y), edge = bright === 1 ? 1 : 1 - (1 - clamp(Math.min(x - vx, y - vy, vx + vw - 1 - x, vy + vh - 1 - y) / 50)) * (1 - bright), t = tex[n] / 128;
 if (z === 1) { const l = (1 - s) * sky.k * 0.62; for (let j = 0; j < 3; j++) px[i + j] *= sky.car[j] * (1 + l * warm[j]); }
 else { const k = (1 - sky.sh * s) * edge * t; const f = 1 - clamp((Math.max(px[i], px[i + 1], px[i + 2]) - 16) / 60), day = 1 + (1 - f) * sky.k * (0.75 - 0.6 * s); for (let j = 0; j < 3; j++) px[i + j] = px[i + j] * day + sky.g[j] * k * (1 + (cool[j] - 1) * s) * f; }
@@ -1166,7 +1167,7 @@ const [w, h] = this.c.size, next = mixMap(this.main, want, [0, 0, w, h], lit), q
 const put = (layers, b) => { const part = mixMap(layers, want, b, lit), n = b[2] * 4; for (let y = 0; y < b[3]; y++) next.set(part.subarray(y * n, (y + 1) * n), ((b[1] + y) * w + b[0]) * 4); };
 if (away && q && this.away.length) put(this.away, q);
 if (this.sets) [].concat(this.c.swaps).forEach((q, i) => { const sets = this.sets[i], k = doors.split(" ")[i], set = (away && sets[`${k}-away`]) || sets[k]; if (set && set.length) put(set, q.at); });
-if (sky) this.outdoors(next, sky);
+if (sky) this.outdoors(next, sky, away);
 cancelAnimationFrame(this.frame);
 if (first || !this.seen) { this.seen = next; return void this.els[0].getContext("2d").putImageData(new ImageData(next, w, h), 0, 0); }
 const seen = this.seen; let x0 = w, y0 = h, x1 = -1, y1 = -1;
