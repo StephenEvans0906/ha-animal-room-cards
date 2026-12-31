@@ -332,7 +332,7 @@
   }
   // → {ok, parsed (FishStore.parseBackup's result), counts} or {ok:false, error}
   function readBackup(text, opts = {}) {
-    let doc; try { doc = JSON.parse(String(text || "").replace(/^\uFEFF/, "")); } catch (e) { return { ok: false, error: `That file isn't a ${BRAND} backup (it can't be read).` }; }
+    let doc; try { doc = JSON.parse(String(text || "").replace(/^\uFEFF/, "")); } catch (e) { return /^\uFEFF?\s*\{\s*"format"\s*:\s*"isopod-backup"/.test(String(text || "")) ? { ok: false, damaged: true, error: "This Backup File Is Damaged Or Cut Off: Nothing Was Changed" } : { ok: false, error: `That file isn't a ${BRAND} backup (it can't be read).` }; }
     if (!doc || typeof doc !== "object" || doc.format !== "isopod-backup" || !doc.lists || typeof doc.lists !== "object") return { ok: false, error: `That file isn't a ${BRAND} backup. Use More → Save A Backup File.` };
     if (typeof doc.v === "number" && doc.v > 1) return { ok: false, error: "This backup was made by a newer version. Update the app first." };
     const lists = {};

@@ -15,6 +15,12 @@
   function hashText(t) { let h = 0x811c9dc5; const s = String(t); for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); } return (h >>> 0).toString(36) + "-" + s.length.toString(36); }
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const plural = (n, one, many) => `${n} ${n === 1 ? one : many || one + "s"}`;
+  // a backup the app's own reader turned down says why (E10 #5): from a newer version (update first), or damaged / cut off;
+  // only a file that isn't this app's backup at all is "not a backup". Shared with Siphon's copy in app/www/app.js.
+  const newer = (d) => !!(d && /newer version/i.test(String(d.error || "")));
+  const cut = (d) => !!(d && (d.damaged || /damaged|cut off/i.test(String(d.error || ""))));
+  const whyNot = (d, file) => newer(d) ? "⚠️ From A Newer Version: Update The App First" : `⚠️ Damaged: Can't Be Restored.${file ? "" : " Try An Older Copy."}`;
+  const notBackup = (d, app) => newer(d) ? "⚠️ This Backup Is From A Newer Version: Update The App First, Then Restore It" : cut(d) ? "⚠️ This Backup File Is Damaged Or Cut Off, So It Wasn't Used: Pick Another Copy" : `⚠️ That File Isn't A ${app} Backup, So It Wasn't Used: Pick Another, Or Tap Back Up To Google Drive`;
   // deps: plugin (RoomBackup), kit (SiphonFolderBackup.forApp(...)), app, pro (names), words: {main: ["Animal", "Animals"],
   // mainLower: "animals"}, folderDeps (what kit.create needs besides the plugin: store / lists, photos, extra, keep, unsafe,
   // note, isPro), parse(text) (the app's backup reader, empty copies allowed), isEmpty(parsed), openRestore(parsed, label),
@@ -46,7 +52,7 @@
       const n = L.items.length;
       return `<div class="cbk-list"><div class="cbk-lhead">${n > 1 ? "Choose A Copy To Restore" : "Restore This Backup"}</div>${L.items.map((x, i) => {
         const d = L.details[x.name];
-        const sub = L.opening === x.name ? "Opening…" : !d ? "Reading…" : d.ok ? counts({ main: d.main, log: d.log, photos: d.photos }) : "⚠️ Damaged: Can't be restored. Try an older copy.";
+        const sub = L.opening === x.name ? "Opening…" : !d ? "Reading…" : d.ok ? counts({ main: d.main, log: d.log, photos: d.photos }) : whyNot(d, folder.health().file);
         return `<button type="button" class="${cls.sec} cbk-copy" data-cb="copy" data-name="${esc(x.name)}" aria-describedby="cbd${i}" ${d && !d.ok ? "disabled" : ""}><span class="cw">${esc(x.when || (d && d.exported ? K.fmtWhen(Date.parse(d.exported)) : x.name))}${i === 0 && n > 1 ? ` <span class="pill">Newest</span>` : ""}${x.mine ? "" : ` <span class="pill dim">Another Phone</span>`}</span><span class="muted small" id="cbd${i}">${esc(sub)}</span></button>`;
       }).join("")}${other}</div>`;
     }
@@ -85,7 +91,7 @@
             toast(`⏸️ ${h.folder}: A backup with ${plural(d.main, Wd.main[0].toLowerCase(), Wd.main[1].toLowerCase())} and ${plural(d.log, "log entry", "log entries")}. Restore it, or tap Back Up Now to replace it`, 9000);
             return true;
           }
-          if (text) { await folder.forget().catch(() => {}); toast(`⚠️ That File Isn't A ${APP} Backup, So It Wasn't Used: Pick Another, Or Tap Back Up To Google Drive`); return false; }
+          if (text) { await folder.forget().catch(() => {}); toast(notBackup(d, APP)); return false; }
           await folder.release();
         }
         if (restore) return true;
@@ -171,5 +177,5 @@
     const paused = () => folder.paused().catch(() => null);
     return { html, tap, start, restored, changed, paused, folder, get ui() { return ui; } };
   }
-  return { create, hashText };
+  return { create, hashText, whyNot, notBackup };
 });

@@ -39,7 +39,7 @@ const emptyPhone = () => { const f = {}; for (const n of ["tanks", "log", "suppl
     assert.ok(/^Tue, Dec 22 · 3:14 AM\s*Newest\s*Another Phone$/.test(btns[0].querySelector(".cw").textContent.trim()), btns[0].querySelector(".cw").textContent);
     assert.strictEqual(btns[0].querySelector(".muted").textContent, "4 Tanks · 12 Log Entries");
     assert.strictEqual(btns[1].querySelector(".muted").textContent, "3 Tanks · 9 Log Entries");
-    assert.ok(btns[2].querySelector(".muted").textContent === "⚠️ Damaged: Can't be restored. Try an older copy." && btns[2].disabled);
+    assert.ok(btns[2].querySelector(".muted").textContent === "⚠️ Damaged: Can't Be Restored. Try An Older Copy." && btns[2].disabled);
     assert.strictEqual(box.querySelector(".fbk-lhead").textContent, "Choose A Copy To Restore");
     assert.ok($("fbk_other") && $("fbk_lclose"));
     // tap the newest: the import preview, from the folder, with its photos; focus on its title

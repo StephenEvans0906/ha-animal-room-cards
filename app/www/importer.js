@@ -222,7 +222,9 @@
     const t = str(text).replace(BOM, "");
     const d = delim || sniffDelim(t);
     const rows = []; let row = [], f = "", q = false, i = 0, started = false;
-    const endField = () => { row.push(f.length > MAX_CELL ? f.slice(0, MAX_CELL) : f); f = ""; };
+    // (the apps' own CSV exports put ' before a cell that starts = + - @ so a spreadsheet doesn't run it as a formula; that
+    // guard comes off again here, so an export imports back as it was: E10 #2)
+    const endField = () => { if (f.charCodeAt(0) === 39 && /^'[=+\-@\t\r]/.test(f)) f = f.slice(1); row.push(f.length > MAX_CELL ? f.slice(0, MAX_CELL) : f); f = ""; };
     const endRow = () => { endField(); rows.push(row); row = []; started = false; };
     // plain text up to the next quote, delimiter or line end is taken in one piece (a huge cell stays quick)
     const run = new RegExp(`[^"\\r\\n${d.replace(/[\\^\]\-]/g, "\\$&")}]+`, "y");

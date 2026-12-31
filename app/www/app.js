@@ -2858,7 +2858,8 @@
           toast({ message: `⏸️ ${h.folder}: A backup with ${plural(d.tanks, "tank")} and ${plural(d.log, "log entry", "log entries")}. Restore it, or tap Back Up Now to replace it`, duration: 9000 });
           return true;
         }
-        if (text) { await folder.forget().catch(() => {}); toast({ message: "⚠️ That File Isn't A Siphon Backup, So It Wasn't Used: Pick Another, Or Tap Back Up To Google Drive" }); return false; }
+        // (a backup from a newer version, or a cut-off one, says so: as Corkbark's and Leaflitter's apps/shared/cloudui.js, E10 #5)
+        if (text) { await folder.forget().catch(() => {}); const er = String((d && d.error) || ""); toast({ message: /newer version/i.test(er) ? "⚠️ This Backup Is From A Newer Version: Update The App First, Then Restore It" : (d && d.damaged) || /damaged|cut off/i.test(er) ? "⚠️ This Backup File Is Damaged Or Cut Off, So It Wasn't Used: Pick Another Copy" : "⚠️ That File Isn't A Siphon Backup, So It Wasn't Used: Pick Another, Or Tap Back Up To Google Drive" }); return false; }
         await folder.release();
       }
       if (restore) return true;
@@ -2916,7 +2917,7 @@
       const d = await folder.detail(b.dataset.name, FishStore.parseBackup);
       const el = $(`fbd${i}`); if (!el || !b.isConnected) return; // closed meanwhile
       if (d.ok) el.textContent = `${plural(d.tanks, "Tank")} · ${plural(d.log, "Log Entry", "Log Entries")}${d.supplies ? ` · ${plural(d.supplies, "Supply", "Supplies")}` : ""}${d.photos ? ` · ${plural(d.photos, "Photo")}` : ""}`;
-      else { el.textContent = "⚠️ Damaged: Can't be restored. Try an older copy."; b.title = String(d.error || ""); b.disabled = true; }
+      else { el.textContent = /newer version/i.test(String(d.error || "")) ? "⚠️ From A Newer Version: Update The App First" : `⚠️ Damaged: Can't Be Restored.${folder.health().file ? "" : " Try An Older Copy."}`; b.title = String(d.error || ""); b.disabled = true; }
       if (!b.querySelector(".cw").textContent.trim() && d.exported) b.querySelector(".cw").textContent = when(d.exported);
     }
   }
