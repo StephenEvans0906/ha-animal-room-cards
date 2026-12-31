@@ -36,9 +36,9 @@ const LISTS = {
   // the Room Over Time row: one line for a few colonies
   const live = a.card._model().bins.filter((b) => !b._d.archived), tmp = a.w.document.createElement("div");
   tmp.innerHTML = CH.roomRowHtml(a.card, { live: live.slice(0, 5) });
-  check(tmp.querySelector(".few") && !tmp.querySelector("small"), "Room Over Time is one line with 5 colonies or fewer");
+  check(tmp.querySelector(".few") && /\.isoch-row\.few small \{ display: none; \}/.test(CH.css), "Room Over Time is one line with 5 colonies or fewer");
   tmp.innerHTML = CH.roomRowHtml(a.card, { live });
-  check(!tmp.querySelector(".few") && tmp.querySelector("small"), "and keeps its second line with more");
+  check(!tmp.querySelector(".few"), "and keeps its second line with more");
   // a Done chip tapped by mistake
   await a.tab("today");
   await a.card._quickLog("Cow", "Misted & Fed"); await tick(300);

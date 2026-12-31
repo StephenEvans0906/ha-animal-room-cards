@@ -624,7 +624,10 @@
 .k-btn.iso-tbdone { flex: none; min-height: 40px; padding: 0 14px; font-size: 15px; margin-left: auto; }
 .iso-tbh .iso-track + .iso-tbdone { margin-left: 0; }
 .iso-track { flex: none; font-size: 13px; color: var(--k-muted); border: 1px solid var(--k-line); border-radius: 12px; padding: 2px 10px; }
-.k-chip.iso-tj { min-height: 48px; padding: 0 12px; font-size: 15px; display: inline-flex; flex-direction: row; flex-wrap: nowrap; align-items: center; gap: 5px; text-align: left; white-space: nowrap; }
+.k-chip.iso-tj { min-height: 48px; padding: 0 12px; font-size: 15px; display: inline-flex; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 0 5px; text-align: left; white-space: normal; max-width: 100%; min-width: 0; }
+.iso-tj .iso-tjl { overflow-wrap: anywhere; min-width: 0; }
+/* (Today's bar: with big text, Log All Due (N) goes under the title rather than squeeze it) */
+.iso-app[data-page=today] .iso-bar.k-bar { flex-wrap: wrap; row-gap: 6px; } .iso-app[data-page=today] .iso-bar #tendall { white-space: normal; max-width: 100%; }
 .iso-tjs.k-chips { gap: 8px; flex-wrap: wrap; }
 .iso-tj small { font-size: 12px; color: var(--k-warn); }
 .iso-tj.late small { color: var(--k-late); }
