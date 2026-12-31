@@ -74,5 +74,10 @@ const same = (a, b, m) => assert.strictEqual(JSON.stringify(a), JSON.stringify(b
   // by day a plain clock; the picture moves a little; gone from the page it stops listening
   at = new w.Date(2026, 0, 6, 12, 0); c._draw(); assert.match(cls(), /^r clock$/); const a = $(".in").style.transform; at = new w.Date(2026, 0, 6, 12, 1); c._draw(); assert.notStrictEqual($(".in").style.transform, a);
   c.remove(); await tick(); assert.strictEqual(gone, T.length); assert.strictEqual(c._t, null);
+  // the page frame (dist/scene-cards.js) waits for a card whose file arrives later instead of saying it couldn't load
+  for (const f of ["../cards/home-card.js", "../dist/scene-cards.js"]) w.eval(fs.readFileSync(path.join(__dirname, f), "utf8"));
+  const fr = w.document.createElement("wall-frame-card"); fr.setConfig({ from: "x" }); w.document.body.appendChild(fr);
+  fr.hass = { callWS: async () => ({ views: [{ cards: [{ type: "custom:late-card" }] }] }) }; await tick(60); assert.strictEqual(fr.textContent, "");
+  w.eval("customElements.define('late-card', class extends HTMLElement { setConfig() { this.textContent = 'here'; } })"); await tick(60); assert.strictEqual(fr.textContent, "here"); fr.remove();
   console.log("test1613 ok"); process.exit(0);
 })().catch((e) => { console.error(e); process.exit(1); });

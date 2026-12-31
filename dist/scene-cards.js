@@ -1086,7 +1086,9 @@ async _load() {
 if (this._busy || this._t) return;
 this._busy = true;
 try {
-const cfg = await this._h.callWS({ type: "lovelace/config", url_path: this._c.from }), card = cfg.views[0].cards[0], el = document.createElement(String(card.type).replace(/^custom:/, ""));
+const cfg = await this._h.callWS({ type: "lovelace/config", url_path: this._c.from }), card = cfg.views[0].cards[0], tag = String(card.type).replace(/^custom:/, "");
+if (!customElements.get(tag)) await Promise.race([customElements.whenDefined(tag), new Promise((r) => setTimeout(r, 15000))]);
+const el = document.createElement(tag);
 el.setConfig(card); el.hass = this._h;
 this.replaceChildren(el); this._card = el;
 } catch (e) {
