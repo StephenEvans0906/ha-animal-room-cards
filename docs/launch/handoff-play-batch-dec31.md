@@ -98,6 +98,13 @@ sensors; nothing about the animals is sent. That matches the privacy page (site/
 safety form asks about it, or asks a question these answers don't cover, stop and ask Stephen. Don't change Data safety
 on your own.
 
+## 4. App Store Connect: Siphon Not On Mac (Stephen, Dec 31)
+Siphon 1.0.5 adds iPad, and once an app runs on iPad Apple offers it on Apple Silicon Macs ("Designed for iPad") by
+default. Stephen said turn it off: nobody has checked Siphon on a Mac.
+App Store Connect → Apps → Siphon → Pricing and Availability → **iPhone and iPad Apps on Apple Silicon Macs** → turn off
+"Make this app available" (untick it) → Save. Do the same for Corkbark and Leaflitter if they show it as on (their iPad
+support is already out). Don't change anything else on that page.
+
 ## Done
-Tell Stephen, per app: uploaded, the version shown, and its status (In review / Published). Also mention any warning Play
+Tell Stephen, per app: Mac availability now off (part 4); and for Play: uploaded, the version shown, and its status (In review / Published). Also mention any warning Play
 showed. The cloud session records it in docs/launch/releases.json and RELEASES.md's Log.
