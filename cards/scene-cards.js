@@ -165,6 +165,7 @@ const WALL = `
 .lt { display:flex; flex-direction:column; justify-content:space-between; gap:8px; padding:18px; border-radius:20px; background:var(--surface); font-size:19px; font-weight:700; line-height:1.2; cursor:pointer; transition:background .25s,color .25s,opacity .12s; } .lt ha-icon { --mdc-icon-size:32px; color:var(--muted); } .lt small { display:block; margin-top:4px; font-size:16px; font-weight:600; color:var(--muted); }
 .lt.lit { background:linear-gradient(160deg,var(--c),color-mix(in srgb,var(--c) 78%,#7a4a1c)); color:var(--ci); } .lt.lit :is(ha-icon,small) { color:inherit; } .lt.gone { color:var(--muted); } .lt.gone ha-icon { color:var(--warn); }
 .hm, .hm * { -webkit-tap-highlight-color:transparent; } .hm { position:relative; min-width:0; min-height:0; flex:1; container-type:inline-size; display:grid; place-items:center; overflow:hidden; border-radius:20px; background:#100f0e; } .hm .fit { position:relative; overflow:hidden; aspect-ratio:var(--ar); width:min(100cqw,(100dvh - 150px)*var(--ar)); } .hm :is(canvas,svg) { position:absolute; inset:0; width:100%; height:100%; } .hm canvas { inset:auto; left:var(--cx,0); top:var(--cy,0); width:var(--cw,100%); height:var(--ch,100%); pointer-events:none; -webkit-mask-image:linear-gradient(90deg,#0000,#000 2%,#000 97.5%,#0000); mask-image:linear-gradient(90deg,#0000,#000 2%,#000 97.5%,#0000); } /* its sides run out into the panel, which is as wide as the buttons above */
+.hm.out { background:none; } .hm.out .fit { border-radius:20px; } .hm.out canvas { -webkit-mask-image:none; mask-image:none; }
 .hm .bot { pointer-events:none; transition:transform 4s ease-in-out; } .hm .bot .glow { fill:var(--good); opacity:.28; } .hm .bot .b1 { fill:#efe9e1; stroke:#0009; stroke-width:2; } .hm .bot .b2 { fill:#d5cdc3; } .hm .bot .b3 { fill:none; stroke:#8b8279; stroke-width:3; } .hm .bot .b4 { fill:#4a433d; } .hm .bot .b5 { fill:var(--good); } .hm .parcel { cursor:pointer; } @media (prefers-reduced-motion:reduce) { .hm .bot { transition:none; } }
 .gb.spin ha-icon { animation:fanspin 2.8s linear infinite; } @keyframes fanspin { to { transform:rotate(360deg); } } @media (prefers-reduced-motion:reduce) { .gb.spin ha-icon { animation:none; } }
 .when1 > :last-child, .sky span { white-space:nowrap; }
@@ -194,7 +195,7 @@ const WALL = `
 :host([data-look=ember]) .wrap { padding:0; margin:0; max-width:none; width:100%; } :host([data-look=ember]) .cols { columns:auto; } .lt:active { opacity:.7; }
 @media (max-width:479px) { :host([data-look=ember]) .stage .hero { font-size:15px; } .stage .hero { flex-wrap:wrap; } .ppl { order:3; flex:1 1 100%; display:flex; gap:16px; } .dial { flex-wrap:wrap; justify-content:space-between; } .dial .in { flex:1 1 100%; } }
 @media (min-width:960px) and (min-height:640px) {
-  :host { display:grid; box-sizing:border-box; min-height:0; height:calc(100dvh - var(--top,0px)); overflow:hidden; padding:calc(24px + var(--dy,0px)) calc(28px - var(--dx,0px)) calc(24px - var(--dy,0px) + env(safe-area-inset-bottom)) calc(28px + var(--dx,0px)); gap:20px 36px; grid-template-columns:minmax(0,1.06fr) minmax(0,1fr); grid-template-rows:auto auto minmax(0,1fr) auto; }
+  :host { display:grid; box-sizing:border-box; min-height:0; height:calc(100dvh - var(--top,0px)); overflow:hidden; padding:calc(24px + var(--dy,0px)) calc(28px - var(--dx,0px)) calc(24px - var(--dy,0px) + env(safe-area-inset-bottom)) calc(28px + var(--dx,0px)); gap:20px 36px; grid-template-columns:minmax(0,var(--mapw,1.06fr)) minmax(0,1fr); grid-template-rows:auto auto minmax(0,1fr) auto; }
   .hm { container-type:size; } .hm .fit { width:min(100cqw,100cqh*var(--ar)); } /* one screen: the map fills the height that is left; on a phone the page scrolls and the map is as wide as the page */
   .spot { grid-column:1; grid-row:1/-1; } .stage { grid-column:2; grid-row:1; } .dial { grid-column:2; grid-row:2; } .wrap { grid-column:2; grid-row:3; overflow:hidden auto; scrollbar-width:none; } .go { grid-column:2; grid-row:4; }
   :host([data-tell]) { grid-template-rows:auto auto minmax(0,1fr) auto auto; } .tell { grid-column:2; grid-row:4; } :host([data-tell]) .go { grid-row:5; }
@@ -707,29 +708,42 @@ const define = (Base) => {
   const CAM_PAINT = `<defs><linearGradient id="camShell" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a544e"/><stop offset=".45" stop-color="#9a938a"/><stop offset="1" stop-color="#5a544e"/></linearGradient><radialGradient id="camShade"><stop offset=".3" stop-color="#000" stop-opacity=".6"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient><radialGradient id="camLens" cx=".6" cy=".4"><stop offset="0" stop-color="#5d8db5"/><stop offset="1" stop-color="#0d1a26"/></radialGradient><radialGradient id="camBeam" gradientUnits="userSpaceOnUse" cx="16" cy="0" r="130"><stop offset="0" stop-color="#ffb27a" stop-opacity=".75"/><stop offset="1" stop-color="#ffb27a" stop-opacity="0"/></radialGradient></defs>`;
   // The weather outside the walls. map.sky: { house: [[x, y]...], carport: [[x, y]...], sun: "sun.sun" } in the picture's pixels, north at the top.
   // The ground takes the color of the hour and the sky, the house throws a shadow, and rain, snow, lightning or dust move on a second small canvas.
+  // Also map.sky: roofs: [[[x, y]...]...] more covered ground (a porch), faces: [{ p: [[x, y]...], az }] walls that show, by the way they look (180 is south), trees: [[x, y, r]...] crowns seen from above.
   const mix3 = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k), clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
   const inside = (P, x, y) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [a, b] = P[i], [d, e] = P[j]; if ((b > y) !== (e > y) && x < ((d - a) * (y - b)) / (e - b) + a) c = !c; } return c; };
   const skyLook = (word, el, az) => {
     const w = String(word || ""), fx = /lightning/.test(w) ? "storm" : /pouring/.test(w) ? "pour" : /rainy|hail/.test(w) && !/snow/.test(w) ? "rain" : /snow/.test(w) ? "snow" : /windy/.test(w) ? "wind" : "";
     const gray = fx && fx !== "wind" ? 1 : /^cloudy|fog|windy-variant/.test(w) ? 0.85 : /partly/.test(w) ? 0.3 : 0, e = Math.round(clamp(el, -7, 15) / 1.5) * 1.5, gold = clamp((e + 6) / 6), day = clamp((e - 1) / 11);
-    let g = mix3(mix3([17, 22, 36], [118, 66, 46], gold), [150, 120, 86], day), car = mix3(mix3([1, 1.02, 1.15], [1.45, 1.12, 1], gold), [1.7, 1.62, 1.45], day);
+    let g = mix3(mix3([17, 22, 36], [118, 66, 46], gold), [174, 146, 125], day), car = mix3(mix3([1, 1.02, 1.15], [1.24, 1.06, 1], gold), [1.24, 1.2, 1.13], day); // the yard's gravel is a pinkish tan; a carport is shade
     const l = g[0] * 0.3 + g[1] * 0.55 + g[2] * 0.15; g = mix3(g, [l * 0.78, l * 0.8, l * 0.84], gray); car = mix3(car, Array(3).fill((car[0] + car[1] + car[2]) / 3 * 0.86), gray);
     if (gray === 1) { const k = fx === "snow" ? 1.35 : fx === "storm" ? 0.48 : 0.62; g = [Math.max(11, g[0] * k * 0.86), Math.max(15, g[1] * k), Math.max(25, g[2] * k * 1.18)]; car = [0.72, 0.8, 0.95].map((v, j) => Math.max(v, car[j] * k * [1.12, 1.2, 1.36][j])); }
-    const a = (Math.round(az / 15) * 15 * Math.PI) / 180, len = clamp(14 / Math.tan((Math.max(e, 6) * Math.PI) / 180), 16, 64);
-    return { g: g.map((v) => Math.round(v * 10) / 10), car: car.map((v) => Math.round(v * 100) / 100), sh: Math.round((1 - gray * 0.75) * 55 * clamp((e + 3) / 6)) / 100, off: e > -3 ? [Math.round(-Math.sin(a) * len), Math.round(Math.cos(a) * len)] : [0, 8], fx };
+    // Shadows are a third of their real length: whole ones would leave the picture. The sun moves on in small steps, so the picture is drawn again only a few times an hour.
+    const E = el > 15 ? Math.round(el / 3) * 3 : e, a = (Math.round(az / 7.5) * 7.5 * Math.PI) / 180, len = clamp(73 / Math.tan((Math.max(E, 6) * Math.PI) / 180), 18, 150), k = clamp((e + 1.5) / 6) * (1 - gray * 0.85);
+    return { g: g.map((v) => Math.round(v * 10) / 10), car: car.map((v) => Math.round(v * 100) / 100), sh: Math.round((1 - gray * 0.8) * 64 * clamp((e + 3) / 6)) / 100, off: e > -3 ? [Math.round(-Math.sin(a) * len), Math.round(Math.cos(a) * len * 0.81)] : [0, 8], sun: [Math.round(Math.sin(a) * 100) / 100, Math.round(-Math.cos(a) * 100) / 100, Math.round(k * Math.cos((Math.max(E, 0) * Math.PI) / 180) * 20) / 20], k: Math.round(k * 20) / 20, night: el < -5, fx };
   };
   // Cats on the map. map.cats: { list: [{ coat: "tabby" | "plain" | "patch", colors: [fur, dark, light], eyes, fluff: 0 to 1, size, build: 1 (slim is less), ears: 1, nose, ear, paw, muzzle, chest: colors, out: may go outside }], nodes: { id: [x, y, "out"?] }, links: ["a b"], doors: ["a b"], spots: [{ at: node, xy, do: [...], face: degrees, dry, truck }] }
   // They stroll along the links and nap, wash, stretch, play, roll, knead or look at a tank. fluff goes from a sleek coat to a long groomed one with a neck ruff and a plume of a tail.
   const TAU = Math.PI * 2, catRnd = (seed) => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const turn = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a));
+  // A small hat for a holiday: [color, second color, kind], its tip leans up the picture whichever way she looks
+  const catHat = (g, [a, b, kind], [ux, uy], r, ink) => {
+    const px = -uy, py = ux, R = r * 0.62, at = (u, v) => [-1.5 + ux * u + px * v, uy * u + py * v], T = kind === "top" ? 9 : 14;
+    if (kind === "witch" || kind === "top") { g.fillStyle = ink(a); g.beginPath(); g.ellipse(-1.5, 0, R * 1.65, R * 1.65, 0, 0, TAU); g.fill(); }
+    g.fillStyle = ink(a); g.beginPath(); g.moveTo(...at(0, -R)); g.quadraticCurveTo(...at(-R * 0.9, 0), ...at(0, R)); if (kind === "top") { g.lineTo(...at(T, R * 0.9)); g.lineTo(...at(T, -R * 0.9)); } else g.lineTo(...at(T, 0)); g.closePath(); g.fill();
+    g.strokeStyle = ink(b); g.lineWidth = kind === "party" ? 1.5 : 2.4; g.beginPath(); for (const u of kind === "party" ? [1, 4.6, 8.2] : [0.8]) { const w = kind === "top" ? R * 0.95 : R * (1 - u / T); g.moveTo(...at(u, -w)); g.quadraticCurveTo(...at(u - w * 0.7, 0), ...at(u, w)); } g.stroke();
+    if (kind === "party" || kind === "santa") { g.fillStyle = ink(b); g.beginPath(); g.arc(...at(T, 0), 2.3, 0, TAU); g.fill(); }
+  };
   class Cat {
     constructor(look, n) { this.k = { coat: "plain", colors: [[120, 122, 130], [84, 86, 94], [170, 172, 180]], eyes: [205, 190, 90], fluff: 0.3, size: 1, build: 1, ears: 1, nose: [214, 128, 126], ear: [222, 168, 160], ...look }; const R = catRnd(911 + n * 7717); this.tone = Array.from({ length: 400 }, () => R() - 0.5); }
     // p: { x, y, a: where she looks, len, wide, curl, step, walk: 0 to 1, head: turned by, tail: [bend, wave], shut: eyes, belly: on her back, up: off the ground, reach, knead, paw, lick, tuck, hip }
-    draw(g, p, lamp) {
+    draw(g, p, lamp, sun) {
       const { k, tone } = this, [fur, dark, light] = k.colors, f = k.fluff, plain = k.coat === "plain", tabby = k.coat === "tabby", patch = k.coat === "patch", S = k.size * (1 + (p.up || 0) * 0.012), L = (40 + f * 3) * (p.len || 1), W = (9.6 + f * 5.2) * k.build * (p.wide || 1), K = p.curl || 0, hip = p.hip || 0;
+      // a dark coat still shows in a dark room
+      { const l = lamp.reduce((t, v, i) => t + v * fur[i], 0) / 3; if (l < 60) lamp = lamp.map((v) => (v * 60) / Math.max(l, 1)); }
       const ink = (c, o = 1) => `rgba(${c.map((v, i) => Math.round(clamp(v * lamp[i], 0, 255)))},${o})`, blob = (x, y, rx, ry, c, a = 0) => { g.fillStyle = c; g.beginPath(); g.ellipse(x, y, rx, ry, a, 0, TAU); g.fill(); };
       g.save(); g.lineCap = "round"; g.lineJoin = "round";
-      blob(p.x + 2 + (p.up || 0) * 0.3, p.y + 4 + (p.up || 0) * 0.8, (K > 2 ? 21 + f * 3 : L * 0.62) * S, (K > 2 ? 20 + f * 3 : W * 1.12) * S, "rgba(0,0,0,.26)", K > 2 ? 0 : p.a);
+      // sun: [x, y, how much of it]: outdoors the shadow falls away from the sun, elsewhere it stays under her
+      const [sx, sy, sk] = sun || [0, 0, 0], sm = 1 + (p.up || 0) * 0.06; blob(p.x + (2 + (p.up || 0) * 0.3) * (1 - sk) + sx * sm * sk, p.y + (4 + (p.up || 0) * 0.8) * (1 - sk) + sy * sm * sk, (K > 2 ? 21 + f * 3 : L * 0.62) * S, (K > 2 ? 20 + f * 3 : W * 1.12) * S, `rgba(0,0,0,${0.26 + 0.2 * sk})`, K > 2 ? 0 : p.a);
       g.translate(p.x, p.y - (p.up || 0) * 0.5); g.rotate(p.a); g.scale(S, S);
       // the spine; place(u, v): u from tail to neck, v from side to side
       const N = 24, P = []; let x = 0, y = 0; for (let i = 0; i <= N; i++) { const h = K * (i / N - 0.5); P.push([x, y, h]); x += (Math.cos(h) * L) / N; y += (Math.sin(h) * L) / N; }
@@ -783,6 +797,7 @@ const define = (Base) => {
       for (const w of [1, -1]) if (p.shut) { g.strokeStyle = ink([30, 26, 24]); g.lineWidth = 1; g.beginPath(); g.arc(3.2, w * 4.4, 1.9, -1.1, 1.1); g.stroke(); } else { blob(3.9, w * 4.5, 2.2, 2.5, ink([26, 22, 20])); blob(4, w * 4.5, 1.75, 2.05, ink(k.eyes)); blob(4.3, w * 4.5, 1.2, 0.95, "#0b0908"); blob(3.6, w * 4.5 - 0.7, 0.5, 0.5, "rgba(255,255,255,.85)"); }
       g.fillStyle = ink(k.nose); g.beginPath(); g.moveTo(r * 0.99, 0); g.lineTo(r * 0.82, 1.5); g.lineTo(r * 0.82, -1.5); g.fill(); if (p.lick) blob(r + 1.5, 0.6, 2, 1.2, ink([236, 130, 140]));
       g.strokeStyle = ink([240, 238, 232], 0.5); g.lineWidth = 0.4; g.beginPath(); for (const w of [1, -1]) for (const o of [0, 0.35, 0.7]) { g.moveTo(r * 0.75, w * 3); g.quadraticCurveTo(r * 0.75 + 4 - o * 3, w * 7, r * 0.75 + 4.5 - o * 7, w * (11 + o)); } g.stroke();
+      if (this.hat && !p.belly) { const t = -(p.a + H) - Math.PI / 2; catHat(g, this.hat, [Math.cos(t), Math.sin(t)], r, ink); }
       g.restore();
     }
   }
@@ -868,7 +883,7 @@ const define = (Base) => {
       for (const b of this.boxes || []) g.clearRect(...b); this.boxes = [];
       for (const q of [...this.cats].sort((a, b) => a.y - b.y)) {
         const see = this.see(q.x, q.y); q.lamp = q.lit ? q.lamp.map((v, i) => v + (see[i] - v) * 0.2) : see; q.lit = true;
-        g.globalAlpha = q.fade === undefined ? 1 : q.fade; q.look.draw(g, this.pose(q), q.lamp);
+        g.globalAlpha = q.fade === undefined ? 1 : q.fade; q.look.hat = this.world.hat; q.look.draw(g, this.pose(q), q.lamp, this.sun && this.sun(q.x, q.y));
         const float = (n, f) => { const u = (q.t * 0.45 + n / 2) % 1; g.globalAlpha = Math.sin(u * Math.PI) * 0.8; f(q.x + 15 + Math.sin(u * 5 + n * 3) * 4 + n * 5, q.y - 16 - u * 24, 0.7 + u * 0.5); };
         if (q.act === "sleep") { g.fillStyle = "#e9eef8"; for (const n of [0, 1]) float(n, (x, y, s) => { g.font = `700 ${Math.round(11 * s)}px sans-serif`; g.fillText("z", x, y); }); }
         if (q.act === "friend" || q.act === "knead") { g.fillStyle = "#f0718a"; for (const n of [0, 1]) float(n, (x, y, s) => { g.beginPath(); g.moveTo(x, y + 4 * s); g.bezierCurveTo(x - 7 * s, y - 1 * s, x - 3 * s, y - 6 * s, x, y - 2 * s); g.bezierCurveTo(x + 3 * s, y - 6 * s, x + 7 * s, y - 1 * s, x, y + 4 * s); g.fill(); }); }
@@ -876,28 +891,189 @@ const define = (Base) => {
       }
     }
   }
+  // Holidays on the map. map.fest: { eaves: [[x, y]...] the roof's edge for string lights, spots: [[x, y]...] places outside for pumpkins, eggs or gifts, launch: [[x, y]...] where rockets start, show: "newyear" (only to try one) }
+  // Everything is drawn on one canvas of its own over the map; nothing moves while nobody could see it, and with reduced motion only the lights show.
+  const holiday = (d, only) => {
+    const y = d.getFullYear(), n = (d.getMonth() + 1) * 100 + d.getDate(), days = (a) => Math.round((new Date(y, d.getMonth(), d.getDate()) - a) / 864e5);
+    const a = y % 19, b = Math.floor(y / 100), c = y % 100, e = (19 * a + b - Math.floor(b / 4) - Math.floor((b - Math.floor((b + 8) / 25) + 1) / 3) + 15) % 30, f = (32 + 2 * (b % 4) + 2 * Math.floor(c / 4) - e - (c % 4)) % 7, m = Math.floor((a + 11 * e + 22 * f) / 451), o = e + f - 7 * m + 114, easter = days(new Date(y, Math.floor(o / 31) - 1, (o % 31) + 1));
+    const turkey = days(new Date(y, 10, 22 + ((11 - new Date(y, 10, 1).getDay()) % 7)));
+    const H = {
+      newyear: { on: n === 1231 || n === 101, lights: ["#ffd98a", "#fff3d6", "#ffd98a", "#9fd0ff"], fire: true, hat: [[232, 178, 58], [250, 246, 236], "party"] },
+      valentine: { on: n >= 210 && n <= 214, lights: ["#ff5d7d", "#ffb3c4", "#ff5d7d", "#fff0f0"], fly: "heart" },
+      patrick: { on: n >= 315 && n <= 317, lights: ["#4fd36b", "#d8ffd0", "#ffd98a"], fly: "clover", hat: [[38, 128, 62], [232, 190, 70], "top"] },
+      easter: { on: easter <= 0 && easter >= -3, lights: ["#ffc6de", "#fff2a8", "#bfe6ff", "#cdf5c4"], set: "egg" },
+      july: { on: n >= 701 && n <= 704, lights: ["#ff5a4d", "#fff6ea", "#5d8dff"], fire: n >= 703, hat: [[206, 52, 50], [246, 246, 250], "party"] },
+      halloween: { on: n >= 1018 && n <= 1031, lights: ["#ff8a1f", "#a45cff", "#ff8a1f"], set: "lantern", fly: "bat", hat: [[52, 40, 66], [240, 138, 40], "witch"] },
+      thanksgiving: { on: n >= 1110 && turkey <= 0, lights: ["#ffb04d", "#ffe0a8", "#e0703a"], set: "pumpkin", fly: "leaf" },
+      christmas: { on: turkey > 0 && n <= 1230, lights: ["#ff4d42", "#46d160", "#ffd45e", "#4f8dff", "#ff7ad1"], set: "gift", hat: [[204, 40, 42], [250, 250, 250], "santa"] },
+    }, k = only && H[only] ? only : Object.keys(H).find((q) => H[q].on);
+    return k ? { name: k, ...H[k] } : null;
+  };
+  class Fest {
+    constructor(c, el) { this.c = c; this.el = el; this.f = c.fest; this.bits = []; this.flares = []; this.fly = []; this.jobs = []; this.R = Math.random; this.k = el.width / c.size[0]; this.still = Boolean(window.matchMedia && matchMedia("(prefers-reduced-motion:reduce)").matches); }
+    // the bulbs along the roof, evenly spaced
+    bulbs() {
+      if (this.bl) return this.bl; const P = this.f.eaves || this.c.sky.house, out = []; let left = 0;
+      P.forEach(([x, y], i) => { const [a, b] = P[(i + 1) % P.length], l = Math.hypot(a - x, b - y); let t = left; for (; t < l; t += 27) out.push([x + ((a - x) * t) / l, y + ((b - y) * t) / l]); left = t - l; });
+      return (this.bl = out);
+    }
+    go(night, idle) { this.night = night; this.idle = idle; if (this.T) return; if (!this.day()) { if (this.used) { this.used = false; this.el.getContext("2d").clearRect(0, 0, this.el.width, this.el.height); } return; } this.last = Date.now(); this.step(); }
+    day() { const d = new Date(Date.now()), k = d.toDateString(); if (this.dk !== k) { this.dk = k; this.now = holiday(d, this.f.show); this.next = 0; this.after = Date.now() + 8000; } return this.now; }
+    // When the next shells go up. Evenings: a few now and then, twelve on the hour. The last ten seconds of the year are counted, then the big show.
+    plan(t) {
+      const D = this.now; if (!D || !D.fire || !this.night || this.still) return;
+      const d = new Date(t), h = d.getHours() + d.getMinutes() / 60 + d.getSeconds() / 3600, m = d.getMonth(), eve = m === 11, first = m === 0, big = first ? h < 0.06 : D.name === "july" && d.getDate() === 4 && h >= 21 && h < 21.06, to = eve ? 86400 - (d.getHours() * 3600 + d.getMinutes() * 60 + d.getSeconds()) : 99999;
+      if (to <= 10 && to !== this.count) { this.count = to; this.word(String(to), 430, 0.8, ["#ffe9b0", "#ffffff", "#ffc24d"]); }
+      if (big && !this.wrote) { this.wrote = true; this.word(first ? String(d.getFullYear()) : "4TH", 330, 6.5, ["#ffd76a", "#ffffff", "#ffb02e"]); if (first) this.jobs.push([t + 11000, () => this.word("HAPPY", 200, 4.5, ["#9fd0ff", "#ffffff"], -170)], [t + 11000, () => this.word("NEW YEAR", 160, 4.5, ["#ffd76a", "#ffffff"], 90)]); }
+      if (t < (this.next || 0) || to <= 11) return;
+      const some = (n, gap) => { for (let i = 0; i < n; i++) this.jobs.push([t + i * gap * (0.6 + this.R() * 0.8), () => this.shell()]); }, wait = (a, b) => { this.next = t + (a + this.R() * (b - a)) * 1000; };
+      if (big) { some(this.bits.length > 1100 ? 1 : 2, 260); return wait(0.55, 1.1); }
+      if (first && h < 0.25) { some(2, 500); return wait(3, 6); }
+      if (first && h < 1) { some(2, 700); return wait(15, 40); }
+      if (h < 12 || (h >= 23 && !eve)) return wait(60, 60);
+      if (h >= 17 && d.getMinutes() === 0 && this.hour !== d.getHours()) { this.hour = d.getHours(); some(12, 420); return wait(40, 60); }
+      if (eve && h >= 23.9) { some(3, 500); return wait(6, 12); }
+      some(2 + Math.floor(this.R() * 3), 650); wait(first ? 90 : 30, first ? 200 : 75);
+    }
+    pal() { const D = this.now, P = D.name === "july" ? [["#ff5a4d", "#ffd0c8"], ["#fff6ea", "#ffe9b0"], ["#5d8dff", "#cfe0ff"]] : [["#ffd76a", "#fff3cf"], ["#ff6b8b", "#ffd2dc"], ["#6fb7ff", "#e0f0ff"], ["#7ce08a", "#e6ffe2"], ["#c08bff", "#f0e2ff"], ["#ff9a4d", "#ffe3c4"], ["#fff6ea", "#ffd76a"]]; return P[Math.floor(this.R() * P.length)]; }
+    // A rocket climbs from the yard; from above that is up the picture
+    shell(x, y, kind) {
+      const [w, h] = this.c.size, R = this.R, L = this.f.launch || [[w * 0.05, h * 0.9]], [sx, sy] = L[Math.floor(R() * L.length)], tx = x ?? w * (0.14 + R() * 0.72), ty = y ?? h * (0.13 + R() * 0.5), T = 0.75 + R() * 0.35;
+      this.bits.push({ x: sx, y: sy, px: sx, py: sy, vx: (tx - sx) / T, vy: (ty - sy) / T, t: 0, end: T, c: "#ffdf9e", s: 2.4, rocket: kind || ["peony", "peony", "double", "ring", "willow", "crackle", "palm"][Math.floor(R() * 7)] });
+    }
+    burst(x, y, kind) {
+      const R = this.R, [c1, c2] = this.pal(), size = 1.05 + R() * 0.7, gold = "#ffcf6e", add = (vx, vy, o) => this.bits.push({ x, y, px: x, py: y, vx, vy, t: 0, end: 1.25 + R() * 0.4, c: c1, s: 3.6, drag: 1.9, g: 60, ...o });
+      this.flares.push([x, y, kind === "willow" || kind === "palm" ? gold : c1, 1, 260 + 200 * size]);
+      // a round shell: directions spread evenly over a ball, seen from above
+      const ball = (n, v, o) => { for (let i = 0; i < n; i++) { const z = 1 - (2 * (i + 0.5)) / n, a = i * 2.39996, r = Math.sqrt(1 - z * z), q = v * size * (0.94 + R() * 0.12); add(Math.cos(a) * r * q, (Math.sin(a) * r * 0.81 - z * 0.58) * q, o); } };
+      if (kind === "ring") { const t = R() * 3; for (let i = 0; i < 44; i++) { const a = (i / 44) * TAU, u = Math.cos(a) * 330 * size, v = Math.sin(a) * 150 * size; add(u * Math.cos(t) - v * Math.sin(t), u * Math.sin(t) + v * Math.cos(t), {}); } ball(16, 90, { c: c2 }); }
+      else if (kind === "willow") ball(64, 250, { c: gold, end: 2.3 + R() * 0.5, drag: 1.5, g: 70, s: 2 });
+      else if (kind === "palm") for (let i = 0; i < 11; i++) { const a = (i / 11) * TAU + R() * 0.3; for (let k = 0; k < 5; k++) add(Math.cos(a) * (300 - k * 16) * size, Math.sin(a) * (250 - k * 14) * size, { c: gold, s: 3.6 - k * 0.4, end: 1.7, g: 80 }); }
+      else if (kind === "crackle") ball(54, 290, { c: c1, pop: true, end: 1.05 + R() * 0.35 });
+      else { ball(104, 340, {}); if (kind === "double") ball(34, 165, { c: c2 }); }
+    }
+    // Sparks that fly together into a word, stay a moment and rain down
+    word(text, size, hold, colors, dy = 0) {
+      const [w, h] = this.c.size, q = document.createElement("canvas"); q.width = w / 2; q.height = size; const g = q.getContext("2d", { willReadFrequently: true }); g.font = `800 ${Math.round(size / 2)}px Georgia,serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = "#fff"; g.fillText(text, w / 4, size / 2);
+      const R = this.R, d = g.getImageData(0, 0, q.width, q.height).data, step = text.length < 3 ? 5 : 4, P = []; for (let y = 0; y < q.height; y += step) for (let x = (y / step) % 2 ? step / 2 : 0; x < q.width; x += step) if (d[(Math.floor(y) * q.width + Math.floor(x)) * 4 + 3] > 120) P.push([x * 2, h * 0.42 + dy + (y - size / 2) * 2]);
+      const cx = w / 2, cy = h * 0.42 + dy; for (const [x, y] of P.sort(() => R() - 0.5).slice(0, 1300)) this.bits.push({ x: cx, y: cy, px: cx, py: cy, vx: 0, vy: 0, t: 0, to: [x, y], hold, end: hold + 1.1, c: colors[Math.floor(R() * colors.length)], s: 4.2, g: 90, ph: R() * 6 });
+      this.flares.push([cx, cy, colors[0], 1, 520]);
+    }
+    // The house goes a little darker while something is in the sky, more behind a word, so it stands out; it comes back slowly
+    dim() {
+      const k = this.bits.some((b) => b.to) ? 0.36 : this.bits.length || this.jobs.length ? 0.62 : 1; if (k === this.dimmed) return; this.dimmed = k;
+      for (const e of this.under || []) { e.style.transition = `opacity ${k === 1 ? 2.5 : 0.7}s`; e.style.opacity = k; }
+    }
+    move(dt) {
+      const more = [], bang = [];
+      this.bits = this.bits.filter((b) => {
+        b.t += dt; b.px = b.x; b.py = b.y;
+        if (b.to && b.t < b.hold) { const k = 1 - Math.exp(-dt * 9); b.x += (b.to[0] - b.x) * k; b.y += (b.to[1] - b.y) * k; if (b.t + dt >= b.hold) { b.vx = (this.R() - 0.5) * 60; b.vy = this.R() * -40; b.drag = 0.6; } }
+        else { if (b.drag) { const k = Math.exp(-b.drag * dt); b.vx *= k; b.vy = b.vy * k + (b.g || 0) * dt; } b.x += b.vx * dt; b.y += b.vy * dt; }
+        if (b.t < b.end) return true;
+        if (b.rocket) bang.push(b);
+        if (b.pop && this.R() < 0.75) for (let i = 0; i < 3; i++) { const a = this.R() * TAU; more.push({ x: b.x, y: b.y, px: b.x, py: b.y, vx: Math.cos(a) * 95, vy: Math.sin(a) * 95, t: 0, end: 0.16 + this.R() * 0.3, c: "#fff6dc", s: 1.8, drag: 3 }); }
+        return false;
+      });
+      this.bits.push(...more); for (const b of bang) this.burst(b.x, b.y, b.rocket); this.flares = this.flares.filter((f) => (f[3] -= dt * 1.9) > 0);
+      this.fly = this.fly.filter((q) => { q.t += dt; q.x += q.vx * dt; q.y += q.vy * dt; return q.t < q.end; });
+    }
+    glow(g, x, y, r, c, a) { const k = (this.spr = this.spr || {}); if (!k[c]) { const q = document.createElement("canvas"); q.width = q.height = 64; const z = q.getContext("2d"), s = z.createRadialGradient(32, 32, 0, 32, 32, 32); s.addColorStop(0, c); s.addColorStop(0.25, `${c}88`); s.addColorStop(1, `${c}00`); z.fillStyle = s; z.fillRect(0, 0, 64, 64); k[c] = q; } g.globalAlpha = a; g.drawImage(k[c], x - r, y - r, r * 2, r * 2); }
+    paint(dt) {
+      const g = this.el.getContext("2d"), [w, h] = this.c.size, D = this.now, t = Date.now(), live = this.bits.length + this.flares.length; this.used = true;
+      // sparks leave a trail: the last picture fades out instead of going at once
+      g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; if (live) { g.globalCompositeOperation = "destination-out"; g.fillStyle = `rgba(0,0,0,${clamp(dt * 4.6, 0.09, 0.5)})`; g.fillRect(0, 0, this.el.width, this.el.height); } else g.clearRect(0, 0, this.el.width, this.el.height);
+      g.setTransform(this.k, 0, 0, this.k, 0, 0); g.globalCompositeOperation = "source-over";
+      if (!live || !D.set) this.props(g, t);
+      g.globalCompositeOperation = "lighter";
+      this.bulbs().forEach(([x, y], i) => { const c = D.lights[i % D.lights.length]; if (!this.night) { g.globalAlpha = 0.75; g.fillStyle = c; g.beginPath(); g.arc(x, y, 2.1, 0, TAU); g.fill(); return; } const on = this.still ? 0.8 : 0.55 + 0.45 * Math.sin(t / 700 + i * 2.4) * Math.sin(t / 1900 + i); this.glow(g, x, y, 15, c, (live ? 0.3 : 0.75) * on); g.globalAlpha = 0.95; g.fillStyle = c; g.beginPath(); g.arc(x, y, 2.3, 0, TAU); g.fill(); });
+      for (const [x, y, c, a, r] of this.flares) this.glow(g, x, y, r, c, a * a * 0.16);
+      g.lineCap = "round";
+      for (const b of this.bits) { const u = b.to ? (b.t < b.hold ? 0.72 + 0.28 * Math.sin(b.t * 13 + b.ph) : clamp((b.end - b.t) / 1)) : b.rocket ? 0.9 : Math.pow(clamp(1 - b.t / b.end), 0.7); g.globalAlpha = u; g.strokeStyle = g.fillStyle = !b.to && !b.rocket && b.t < 0.12 ? "#ffffff" : b.c; if (Math.abs(b.x - b.px) + Math.abs(b.y - b.py) < 1) { g.beginPath(); g.arc(b.x, b.y, b.s / 2 + 0.4, 0, TAU); g.fill(); } else { g.lineWidth = b.s; g.beginPath(); g.moveTo(b.px, b.py); g.lineTo(b.x, b.y); g.stroke(); } }
+      g.globalAlpha = 1; g.globalCompositeOperation = "source-over";
+      for (const q of this.fly) { g.save(); g.translate(q.x + Math.sin(q.t * 2 + q.n) * 18, q.y + Math.cos(q.t * 1.6 + q.n) * 10); g.globalAlpha = clamp(Math.min(q.t, q.end - q.t) * 1.5) * 0.92; this.sprite(g, q); g.restore(); }
+      void w; void h;
+    }
+    sprite(g, q) {
+      const s = q.s;
+      if (q.k === "bat") { const f = Math.sin(q.t * 15 + q.n) * 0.5 + 0.7; g.scale(s, s); g.fillStyle = "#17131c"; g.strokeStyle = "#8d7ba6"; g.lineWidth = 0.7; g.beginPath(); g.moveTo(0, -4); for (const m of [1, -1]) { g.moveTo(0, -3); g.quadraticCurveTo(m * 9 * f, -11, m * 19 * f, -3); g.quadraticCurveTo(m * 14 * f, -2, m * 12 * f, 3); g.quadraticCurveTo(m * 8 * f, 0, m * 5 * f, 4); g.lineTo(0, 6); } g.fill(); g.stroke(); g.beginPath(); g.ellipse(0, 0, 3, 5.5, 0, 0, TAU); g.fill(); }
+      else if (q.k === "heart") { g.scale(s, s); g.fillStyle = q.c; g.beginPath(); g.moveTo(0, 8); g.bezierCurveTo(-15, -3, -6, -13, 0, -5); g.bezierCurveTo(6, -13, 15, -3, 0, 8); g.fill(); g.fillStyle = "#ffffff66"; g.beginPath(); g.ellipse(-4, -4, 2, 1.3, -0.7, 0, TAU); g.fill(); }
+      else if (q.k === "leaf") { g.rotate(q.t * 1.3 + q.n); g.scale(s, s * (0.5 + 0.5 * Math.abs(Math.cos(q.t * 2 + q.n)))); g.fillStyle = q.c; g.beginPath(); g.moveTo(-10, 0); g.quadraticCurveTo(0, -9, 11, 0); g.quadraticCurveTo(0, 9, -10, 0); g.fill(); g.strokeStyle = "#0004"; g.lineWidth = 0.9; g.beginPath(); g.moveTo(-14, 0); g.lineTo(9, 0); g.stroke(); }
+      else { g.rotate(q.t * 0.8 + q.n); g.scale(s, s); g.fillStyle = q.c; for (let i = 0; i < 3; i++) { g.beginPath(); g.moveTo(0, 0); g.bezierCurveTo(-10, -5, -5, -14, 0, -9); g.bezierCurveTo(5, -14, 10, -5, 0, 0); g.fill(); g.rotate(TAU / 3); } g.strokeStyle = q.c; g.lineWidth = 1.8; g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(4, 7, 2, 12); g.stroke(); }
+    }
+    // things that stand outside
+    props(g, t) {
+      const D = this.now, S = this.f.spots || []; if (!D.set) return;
+      S.forEach(([x, y, z = 1], i) => {
+        g.save(); g.translate(x, y); g.scale(z, z); g.fillStyle = "#0006"; g.beginPath(); g.ellipse(2, 8, 17, 6, 0, 0, TAU); g.fill();
+        if (D.set === "egg") for (const [a, b, c] of [[-10, 3, "#ffb7d5"], [9, 4, "#a9dcff"], [0, -3, "#fff0a0"]]) { g.fillStyle = c; g.beginPath(); g.ellipse(a, b, 6, 8, 0.15 * a / 9, 0, TAU); g.fill(); g.strokeStyle = "#ffffffcc"; g.lineWidth = 1.6; g.beginPath(); g.moveTo(a - 5, b + 1); g.lineTo(a - 2, b - 2); g.lineTo(a + 1, b + 1); g.lineTo(a + 5, b - 2); g.stroke(); }
+        else if (D.set === "gift") { if (!i) { for (const [r, yy, c] of [[27, 0, "#17472b"], [20, -13, "#1d5a35"], [13, -25, "#24703f"]]) { g.fillStyle = c; g.beginPath(); for (let k = 0; k < 18; k++) { const a = (k / 18) * TAU, q = r * (k % 2 ? 0.8 : 1); g.lineTo(Math.cos(a) * q, yy + Math.sin(a) * q * 0.75); } g.fill(); } for (let k = 0; k < 15; k++) { const a = k * 2.4, r = 5 + (k / 15) * 19, on = this.night && !this.still ? 0.6 + 0.4 * Math.sin(t / 500 + k * 2) : 0.85; g.globalAlpha = on; g.fillStyle = D.lights[k % D.lights.length]; g.beginPath(); g.arc(Math.cos(a) * r, -25 + (k / 15) * 24 + Math.sin(a) * r * 0.6, 2.3, 0, TAU); g.fill(); } g.globalAlpha = 1; g.fillStyle = "#ffe07a"; g.beginPath(); for (let k = 0; k < 10; k++) { const a = (k / 10) * TAU - Math.PI / 2, q = k % 2 ? 3 : 7; g.lineTo(Math.cos(a) * q, -33 + Math.sin(a) * q); } g.fill(); } else { const [c, r] = [["#b8322f", "#f4d58a"], ["#2d6fb0", "#f3f3f3"], ["#2f7d45", "#e25b52"]][i % 3]; g.fillStyle = c; g.fillRect(-12, -10, 24, 19); g.fillStyle = "#0003"; g.fillRect(-12, 3, 24, 6); g.fillStyle = r; g.fillRect(-2, -10, 4, 19); g.fillRect(-12, -3, 24, 4); g.beginPath(); g.ellipse(-5, -12, 5, 3, 0.5, 0, TAU); g.ellipse(5, -12, 5, 3, -0.5, 0, TAU); g.fill(); } }
+        else { for (const [a, r, c] of [[-9, 8, "#c25a12"], [9, 8, "#c25a12"], [-5, 9, "#dd6c18"], [5, 9, "#dd6c18"], [0, 8, "#ee7f24"]]) { g.fillStyle = c; g.beginPath(); g.ellipse(a, 0, r, 11.5, 0, 0, TAU); g.fill(); } g.strokeStyle = "#5b7a34"; g.lineWidth = 4; g.beginPath(); g.moveTo(0, -10); g.quadraticCurveTo(1, -15, 5, -16); g.stroke(); if (D.set === "lantern") { const on = !this.night ? 0 : this.still ? 1 : 0.75 + 0.25 * Math.sin(t / 130 + i * 2) * Math.sin(t / 47); if (on) this.glow(g, 0, 4, 46, "#ff9a2e", 0.55 * on); g.globalAlpha = 1; g.fillStyle = on ? "#ffe28a" : "#33180a"; g.beginPath(); for (const m of [1, -1]) { g.moveTo(m * 8, -1); g.lineTo(m * 2.5, -1); g.lineTo(m * 5, -6); g.closePath(); } g.moveTo(-9, 3); for (let k = 0; k <= 6; k++) g.lineTo(-9 + k * 3, k % 2 ? 5 : 3); g.quadraticCurveTo(0, 12, -9, 3); g.fill(); } }
+        g.restore();
+      });
+    }
+    visitors(t) {
+      const D = this.now; if (!D.fly || this.still || t < (this.after || 0) || (D.fly === "bat" && !this.night)) return; this.after = t + 25000 + this.R() * 45000;
+      const R = this.R, [w, h] = this.c.size, up = D.fly === "heart", C = { heart: ["#ff5d7d", "#ff8fa6", "#e8365c"], leaf: ["#d9772b", "#b8461f", "#e0a63a"], clover: ["#3fae55", "#63c874", "#2c8a43"], bat: [""] }[D.fly];
+      for (let i = 0, y0 = h * (0.15 + R() * 0.6); i < 7; i++) this.fly.push({ k: D.fly, t: -i * 0.35, n: R() * 6, end: up ? 7 : 10, s: 0.8 + R() * 0.8, c: C[i % C.length], x: up ? w * (0.1 + R() * 0.8) : -40 - R() * 120, y: up ? h * (0.5 + R() * 0.45) : y0 + (R() - 0.5) * 220, vx: up ? 0 : w / 8, vy: up ? -70 - R() * 40 : D.fly === "leaf" ? 45 : (R() - 0.5) * 30 });
+    }
+    step() {
+      this.T = null; if (!this.el.isConnected || !this.day()) return void this.go0(); const t = Date.now(), dt = clamp((t - this.last) / 1000, 0, 0.1), off = document.hidden || (this.idle && this.idle()); this.last = t;
+      if (!off) { this.plan(t); this.visitors(t); if (this.jobs.length) this.jobs = this.jobs.filter(([at, f]) => at > t || (t - at < 3000 && f(), false)); this.move(dt); this.paint(dt); } else { this.jobs = []; this.bits = []; this.flares = []; } this.dim();
+      const busy = this.bits.length || this.flares.length || this.fly.length, twinkle = this.night && !this.still;
+      this.T = setTimeout(() => this.step(), off ? 1500 : busy ? 33 : this.jobs.length ? 60 : twinkle ? (this.near(t) ? 100 : 350) : 5000);
+    }
+    near(t) { const d = new Date(t); return this.now.fire && d.getHours() === 23 && d.getMinutes() === 59; }
+    go0() { this.bits = []; this.flares = []; this.fly = []; this.jobs = []; this.dim(); if (this.used) { this.used = false; this.el.getContext("2d").clearRect(0, 0, this.el.width, this.el.height); } }
+  }
   class HouseMap {
-    constructor(c, hass, done) { this.c = c; this.hass = hass; this.done = done; this.els = [Object.assign(document.createElement("canvas"), { width: c.size[0], height: c.size[1] })]; if (c.sky) this.els.push(Object.assign(document.createElement("canvas"), { className: "fx", width: c.size[0] >> 1, height: c.size[1] >> 1 })); if (c.cats) this.els.splice(1, 0, (this.catEl = Object.assign(document.createElement("canvas"), { className: "cats", width: c.size[0], height: c.size[1] }))); this.fxEl = c.sky ? this.els[this.els.length - 1] : null; }
-    // Where the ground is (0 yard, 1 carport, 2 house), a soft copy of the house for its shadow (a quarter of the size) and some grain
+    constructor(c, hass, done) { this.c = c; this.hass = hass; this.done = done; this.els = [Object.assign(document.createElement("canvas"), { width: c.size[0], height: c.size[1] })]; if (c.sky) this.els.push(Object.assign(document.createElement("canvas"), { className: "fx", width: c.size[0] >> 1, height: c.size[1] >> 1 })); if (c.cats) this.els.splice(1, 0, (this.catEl = Object.assign(document.createElement("canvas"), { className: "cats", width: c.size[0], height: c.size[1] }))); this.fxEl = c.sky ? this.els[this.els.length - 1] : null; if (c.fest) { this.festEl = Object.assign(document.createElement("canvas"), { className: "fest", width: Math.round(c.size[0] * 0.75), height: Math.round(c.size[1] * 0.75) }); this.els.push(this.festEl); } }
+    // Where the ground is (0 yard, 1 under a roof, 2 house), soft copies of the house, the roofs and the trees for their shadows (a quarter of the size), and gravel
     ground() {
-      const [w, h] = this.c.size, c = this.c.sky, zone = new Uint8Array(w * h), W = Math.ceil(w / 4), H = Math.ceil(h / 4);
-      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) zone[y * w + x] = inside(c.house, x + 0.5, y + 0.5) ? 2 : c.carport && inside(c.carport, x + 0.5, y + 0.5) ? 1 : 0;
-      let soft = new Float32Array(W * H); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) soft[y * W + x] = zone[Math.min(h - 1, y * 4) * w + Math.min(w - 1, x * 4)] === 2 ? 1 : 0;
-      for (let n = 0; n < 2; n++) for (const [dx, dy] of [[1, 0], [0, 1]]) { const o = new Float32Array(W * H); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { let t = 0; for (let k = -3; k <= 3; k++) { const a = x + k * dx, b = y + k * dy; if (a >= 0 && b >= 0 && a < W && b < H) t += soft[b * W + a]; } o[y * W + x] = t / 7; } soft = o; }
-      let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647, raw = Float32Array.from({ length: 16384 }, rnd), grain = new Float32Array(16384);
-      for (let y = 0; y < 128; y++) for (let x = 0; x < 128; x++) { let t = 0; for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) t += raw[((y + b) & 127) * 128 + ((x + a) & 127)]; grain[y * 128 + x] = 0.9 + (t / 9 - 0.5) * 0.7; }
-      return { zone, soft, W, H, grain };
+      const [w, h] = this.c.size, c = this.c.sky, zone = new Uint8Array(w * h), W = Math.ceil(w / 4), H = Math.ceil(h / 4), roofs = [c.carport, ...(c.roofs || [])].filter(Boolean);
+      const fill = (P, f) => { const X = P.map((q) => q[0]), Y = P.map((q) => q[1]); for (let y = Math.max(0, Math.floor(Math.min(...Y))); y < Math.min(h, Math.max(...Y) + 1); y++) for (let x = Math.max(0, Math.floor(Math.min(...X))); x < Math.min(w, Math.max(...X) + 1); x++) if (inside(P, x + 0.5, y + 0.5)) f(y * w + x); };
+      for (const P of roofs) fill(P, (n) => { zone[n] = 1; }); fill(c.house, (n) => { zone[n] = 2; });
+      const blur = (a, r) => { for (const [dx, dy] of [[1, 0], [0, 1]]) { const o = new Float32Array(W * H); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { let t = 0; for (let k = -r; k <= r; k++) { const i = x + k * dx, j = y + k * dy; if (i >= 0 && j >= 0 && i < W && j < H) t += a[j * W + i]; } o[y * W + x] = t / (2 * r + 1); } a = o; } return a; };
+      const small = (z) => { const o = new Float32Array(W * H); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) o[y * W + x] = zone[Math.min(h - 1, y * 4) * w + Math.min(w - 1, x * 4)] === z ? 1 : 0; return o; };
+      let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+      // gravel: fine grain, wide soft patches, some stones. 128 is plain ground
+      const raw = Float32Array.from({ length: 65536 }, rnd), tex = new Uint8Array(w * h);
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const r = (a, b) => raw[(((y + b) & 255) << 8) + ((x + a) & 255)]; tex[y * w + x] = 128 + (r(0, 0) - 0.5) * 20 + (r(0, 0) + r(1, 0) + r(0, 1) + r(1, 1) - 2) * 9 + Math.sin(x * 0.011 + 2 * Math.sin(y * 0.007)) * 4 + Math.sin(y * 0.017 + x * 0.004) * 3; }
+      for (let i = 0; i < 420; i++) { const X = Math.floor(rnd() * w), Y = Math.floor(rnd() * h), r = 1 + rnd() * rnd() * 3.4, t = rnd() * 34 - 8; for (let y = -4; y <= 5; y++) for (let x = -4; x <= 4; x++) { const a = X + x, b = Y + y; if (a < 0 || b < 0 || a >= w || b >= h) continue; const d = Math.hypot(x, y * 1.2); if (d <= r) tex[b * w + a] = clamp(138 + t - y * 5, 60, 200); else if (Math.hypot(x, (y - 1.5) * 1.2) <= r) tex[b * w + a] = 92; } }
+      // crowns: many small leaf clusters with gaps between them, lighter toward the middle
+      const trees = c.trees || [], leaf = trees.length ? new Uint8Array(w * h) : null, shade = new Float32Array(W * H);
+      for (const [tx, ty, r] of trees) {
+        for (let y = Math.max(0, Math.floor((ty - r) / 4)); y < Math.min(H, (ty + r) / 4); y++) for (let x = Math.max(0, Math.floor((tx - r) / 4)); x < Math.min(W, (tx + r) / 4); x++) { const d = Math.hypot(x * 4 - tx, y * 4 - ty) / r; if (d < 1) shade[y * W + x] = Math.max(shade[y * W + x], (rnd() > 0.34 ? 1 : 0.15) * clamp((1 - d) * 4)); }
+        const lumps = Array.from({ length: 11 }, (_, i) => { const a = i * 2.4, d = Math.sqrt(i / 11) * r * 0.72; return [tx + Math.cos(a) * d, ty + Math.sin(a) * d, r * (0.3 + rnd() * 0.14)]; });
+        for (const [lx, ly, lr] of lumps) for (let i = 0; i < lr * lr * 0.34; i++) { const a = rnd() * 6.283, d = Math.sqrt(rnd()) * lr, X = Math.round(lx + Math.cos(a) * d), Y = Math.round(ly + Math.sin(a) * d), v = clamp(150 - (d / lr) * 58 - (Math.sin(a) * d * 26) / lr + (rnd() - 0.5) * 60, 40, 235), q = 1 + Math.round(rnd()), up = rnd() > 0.5; for (let m = -q; m <= q; m++) for (let n = 0; n < 2; n++) { const x = X + (up ? m : n), y = Y + (up ? n : m); if (x >= 0 && y >= 0 && x < w && y < h) leaf[y * w + x] = v; } }
+      }
+      const faces = (c.faces || []).map((f) => { const l = []; fill(f.p, (n) => l.push(n)); return [Uint32Array.from(l), (f.az * Math.PI) / 180]; });
+      return { zone, house: blur(blur(small(2), 1), 1), roof: blur(blur(small(1), 1), 1), trees: trees.length ? blur(shade, 1) : null, W, H, tex, leaf, faces };
+    }
+    // How much of the sun is kept off each place: walls shade everything up to the tip of their shadow, a roof or a crown only the place it falls on
+    shadows([ox, oy]) {
+      const { house, roof, trees, W, H } = this.gr, out = new Float32Array(W * H), n = Math.max(2, Math.ceil(Math.hypot(ox, oy) / 10)), at = (a, x, y) => { const i = Math.round(x), j = Math.round(y); return i < 0 || j < 0 || i >= W || j >= H ? 0 : a[j * W + i]; };
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { let s = 0; for (let k = 0; k <= n && s < 0.99; k++) s = Math.max(s, at(house, x - (ox * k) / n / 4, y - (oy * k) / n / 4)); s = Math.max(s, at(roof, x - (ox * 0.85) / 4, y - (oy * 0.85) / 4)); if (trees) s = 1 - (1 - s) * (1 - 0.8 * at(trees, x - (ox * 1.1) / 4, y - (oy * 1.1) / 4)); out[y * W + x] = s; }
+      return out;
     }
     outdoors(px, sky) {
-      const [w, h] = this.c.size, [vx, vy, vw, vh] = this.c.view || [0, 0, w, h], { zone, soft, W, H, grain } = (this.gr = this.gr || this.ground()), [ox, oy] = sky.off;
-      const shade = (x, y) => { const a = (x - ox) / 4, b = (y - oy) / 4, i = Math.floor(a), j = Math.floor(b); if (i < 0 || j < 0 || i >= W - 1 || j >= H - 1) return 0; const u = a - i, v = b - j, k = j * W + i; return (soft[k] * (1 - u) + soft[k + 1] * u) * (1 - v) + (soft[k + W] * (1 - u) + soft[k + W + 1] * u) * v; };
+      const [w, h] = this.c.size, [vx, vy, vw, vh] = this.c.view || [0, 0, w, h], { zone, W, H, tex, leaf, faces } = (this.gr = this.gr || this.ground()), key = sky.off.join(), S = this.shKey === key ? this.sh : (this.sh = this.shadows(sky.off)); this.shKey = key; this.sky = sky;
+      const shade = (x, y) => { const a = x / 4, b = y / 4, i = Math.min(W - 2, Math.floor(a)), j = Math.min(H - 2, Math.floor(b)), u = Math.min(1, a - i), v = Math.min(1, b - j), k = j * W + i; return (S[k] * (1 - u) + S[k + 1] * u) * (1 - v) + (S[k + W] * (1 - u) + S[k + W + 1] * u) * v; };
+      const lum = sky.g[0] * 0.3 + sky.g[1] * 0.55 + sky.g[2] * 0.15, bright = clamp((lum - 25) / 60), cool = [1 - 0.1 * sky.k, 1, 1 + 0.16 * sky.k], warm = [1.03, 1, 0.92], green = [0.6, 0.72, 0.42].map((v, j) => v * (lum * 0.93 + 9) * (0.6 + 0.4 * (sky.g[j] / Math.max(lum, 1))));
       for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
         const n = y * w + x, z = zone[n]; if (z === 2) continue;
-        const i = n * 4, dark = 1 - sky.sh * shade(x, y);
-        if (z === 1) { for (let j = 0; j < 3; j++) px[i + j] *= sky.car[j] * (1 - (1 - dark) * 0.6); continue; }
-        const edge = clamp(Math.min(x - vx, y - vy, vx + vw - 1 - x, vy + vh - 1 - y) / 50), k = dark * edge * grain[((y >> 1) & 127) * 128 + ((x >> 1) & 127)];
-        for (let j = 0; j < 3; j++) { const p = px[i + j]; px[i + j] = p + sky.g[j] * k * (1 - clamp((p - 16) / 60)); }
+        const i = n * 4, s = shade(x, y), edge = bright === 1 ? 1 : 1 - (1 - clamp(Math.min(x - vx, y - vy, vx + vw - 1 - x, vy + vh - 1 - y) / 50)) * (1 - bright), t = tex[n] / 128;
+        if (z === 1) { const l = (1 - s) * sky.k * 0.62; for (let j = 0; j < 3; j++) px[i + j] *= sky.car[j] * (1 + l * warm[j]); }
+        else { const k = (1 - sky.sh * s) * edge * t; const f = 1 - clamp((Math.max(px[i], px[i + 1], px[i + 2]) - 16) / 60), day = 1 + (1 - f) * sky.k * (1.7 - 1.2 * s); for (let j = 0; j < 3; j++) px[i + j] = px[i + j] * day + sky.g[j] * k * (1 + (cool[j] - 1) * s) * f; }
+        if (leaf && leaf[n]) { const v = (leaf[n] / 128) * (0.55 + 0.45 * edge); for (let j = 0; j < 3; j++) px[i + j] = px[i + j] * 0.22 + green[j] * v; }
       }
+      const [sx, sy, sk] = sky.sun;
+      if (sk > 0) for (const [list, az] of faces) { const l = (Math.sin(az) * sx - Math.cos(az) * sy) * sk; if (l > 0.02) for (const n of list) for (let j = 0; j < 3; j++) { const p = px[n * 4 + j]; px[n * 4 + j] = p + (228 - p) * l * [0.62, 0.55, 0.44][j]; } }
+    }
+    // The sun on a cat: [where her shadow goes, how strong]. Nothing indoors or in the shade
+    sunOn(x, y) {
+      const s = this.sky, G = this.gr, [w, h] = this.c.size; if (!s || !G || !this.sh || x < 0 || y < 0 || x >= w || y >= h || G.zone[Math.round(y) * w + Math.round(x)] === 2) return null;
+      return [s.off[0] * 0.11, s.off[1] * 0.11, clamp((1 - this.sh[Math.min(G.H - 1, Math.round(y / 4)) * G.W + Math.min(G.W - 1, Math.round(x / 4))]) * s.k)];
     }
     // What falls or blows: about 15 pictures a second, only while there is something to show and somebody could see it
     // wind: [bearing it comes from, mph]; north is up, so a north wind blows down the picture
@@ -936,7 +1112,7 @@ const define = (Base) => {
     // The cats: 15 pictures a second while one moves, 4 while all rest, none while nobody could see them
     cats(world, idle) {
       const el = this.catEl; if (!el || !this.ready) return;
-      if (!this.life) this.life = new CatLife(this.c.cats, (x, y) => this.see(x, y));
+      if (!this.life) { this.life = new CatLife(this.c.cats, (x, y) => this.see(x, y)); this.life.sun = (x, y) => this.sunOn(x, y); }
       Object.assign(this.life.world, world); if (this.catT) return;
       const g = el.getContext("2d"), [w, h] = this.c.size, still = window.matchMedia && matchMedia("(prefers-reduced-motion:reduce)").matches; let last = Date.now();
       const step = () => {
@@ -946,6 +1122,8 @@ const define = (Base) => {
       };
       step();
     }
+    // Holidays: the class below does the work
+    party(night, idle) { if (!this.festEl) return; if (!this.fest) { this.fest = new Fest(this.c, this.festEl); this.fest.under = this.els.filter((e) => e !== this.festEl); } this.fest.go(night, idle); }
     load() {
       if (this.ready || this.busy || Date.now() < (this.again || 0)) return;
       this.busy = true;
@@ -1078,11 +1256,11 @@ const define = (Base) => {
     _days() {
       // hero.days_type "twice_daily": a day and its night become one line; a night alone is tonight
       let list = (this._sky2 || {}).days || [];
-      if (list.some((f) => f.is_daytime !== undefined)) { const by = []; for (const f of list) { const k = new Date(f.datetime).toDateString(), was = by[by.length - 1]; if (f.is_daytime) by.push({ ...f, k, templow: null }); else if (was && was.k === k && !was.night) Object.assign(was, { templow: f.temperature, precipitation_probability: Math.max(Number(was.precipitation_probability) || 0, Number(f.precipitation_probability) || 0) }); else by.push({ ...f, k, night: true, templow: null }); } list = by; }
+      if (list.some((f) => f.is_daytime !== undefined)) { const by = []; for (const f of list) { const k = new Date(f.datetime).toDateString(), was = by[by.length - 1]; if (f.is_daytime) by.push({ ...f, k, templow: null }); else if (was && was.k === k && !was.night) Object.assign(was, { templow: f.temperature, precipitation_probability: Math.max(Number(was.precipitation_probability) || 0, Number(f.precipitation_probability) || 0), late: /rain|pour|snow|hail/.test(f.condition) && !/rain|pour|snow|hail/.test(was.condition) && Number(f.precipitation_probability) >= 50 ? (/lightning/.test(f.condition) ? "Storms At Night" : /snow/.test(f.condition) ? "Snow At Night" : "Rain At Night") : "" }); else by.push({ ...f, k, night: true, templow: null }); } list = by; }
       return list.slice(0, 6).map((f) => {
         const d = new Date(f.datetime), today = d.toDateString() === new Date(Date.now()).toDateString(), wet = Number(f.precipitation), odds = Number(f.precipitation_probability), n = (v) => `${Math.round(Number(v))}°`;
         const dry = /^(clear-night|sunny|partlycloudy|cloudy)$/.test(f.condition), rain = wet >= 0.05; // the word is for the middle of the day: rain at another hour would read "Sunny · 0.8 in Rain"
-        return `${today ? (f.night ? "Tonight" : "Today") : d.toLocaleDateString("en-US", { weekday: "long" })}|${rain && dry ? "Some Rain" : this._word(f.condition).replace(/^Clear$/, f.night ? "Clear" : "Sunny")}${rain ? ` · ${wet.toFixed(1)} in` : ""}${odds >= 20 ? ` · ${odds}% Chance` : ""}|${n(f.temperature)}${Number.isFinite(Number(f.templow)) && f.templow !== null ? ` / ${n(f.templow)}` : ""}`;
+        return `${today ? (f.night ? "Tonight" : "Today") : d.toLocaleDateString("en-US", { weekday: "long" })}|${rain && dry ? "Some Rain" : this._word(f.condition).replace(/^Clear$/, f.night ? "Clear" : "Sunny")}${rain ? ` · ${wet.toFixed(1)} in` : ""}${f.late ? ` · ${f.late}` : ""}${odds >= 20 ? ` · ${odds}% Chance` : ""}|${n(f.temperature)}${Number.isFinite(Number(f.templow)) && f.templow !== null ? ` / ${n(f.templow)}` : ""}`;
       }).join("\n");
     }
     _rainNote() {
@@ -1132,12 +1310,13 @@ const define = (Base) => {
       const on = s.state !== "paused", b = (icon, name, service) => `<button type="button" aria-label="${name}"${this._regAction({ action: "perform", service: `media_player.${service}`, data: { entity_id: c.entity }, quiet: true })}><ha-icon icon="mdi:${icon}"></ha-icon></button>`;
       return `<section class="song"><ha-icon icon="mdi:music"></ha-icon><span>${esc(a.media_title)}<small>${esc(a.media_artist || c.name || "")}</small></span>${b("volume-minus", "Quieter", "volume_down")}${b(on ? "pause" : "play", on ? "Pause" : "Play", "media_play_pause")}${b("volume-plus", "Louder", "volume_up")}</section>`;
     }
-    // wall.tomorrow: { text_t, from: 16 }: from that hour, tomorrow's weather and a few words next to "Tomorrow" in the calendar
+    // wall.tomorrow: { text_t, from: 16 }: from that hour, tomorrow's weather and a few words next to "Tomorrow" in the calendar. Rain or storms that are likely show all day
     _tellSoon() {
       const c = (this._config.wall || {}).tomorrow, card = c && this.shadowRoot && this.shadowRoot.querySelector("month-card"), d = new Date(Date.now());
       if (!card) return;
       const name = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1).toLocaleDateString("en-US", { weekday: "long" }), wx = (this._days().split("\n").find((l) => l.startsWith(`${name}|`)) || "").split("|").slice(1).reverse();
-      card.soon = d.getHours() >= (c.from ?? 16) ? [c.text_t && this._tv(c.text_t), ...wx].filter(Boolean).join(" · ") : "";
+      const late = d.getHours() >= (c.from ?? 16), wet = /(Rain|Storm|Snow|Thunder|Pour|Hail)/.test(wx[1] || "") && Number((/(\d+)% Chance/.exec(wx[1]) || [])[1]) >= 60;
+      card.soon = late || wet ? [late && c.text_t && this._tv(c.text_t), ...(late ? wx : wx.slice(1))].filter(Boolean).join(" · ") : "";
     }
     // { from: 22, to: 6 }: is it between these hours
     _during(c) { const h = new Date(Date.now()).getHours(); return Boolean(c && (c.from > c.to ? h >= c.from || h < c.to : h >= c.from && h < c.to)); }
@@ -1275,6 +1454,7 @@ const say = `<div class="sl" role="status">${esc(this._planNote || this._tv(c.li
           return `<div class="lt${l.on ? " lit" : ""}${l.gone ? " gone" : ""}" aria-pressed="${l.on}" style="grid-column:span ${Number(i.w) || 1}${l.on ? `;--c:${c};--ci:${l.dark ? "#fff" : "#2b1c05"}` : ""}"${i.ask ? this._regAction(null, i.hold, () => this._tapLight(i)) : this._regAction(i.tap, i.hold)}><ha-icon icon="${esc(l.gone ? "mdi:power-plug-off-outline" : i.icon || "mdi:lightbulb")}"></ha-icon><div>${esc(i.name)}<small>${esc(l.sub)}</small></div></div>`;
         }).join("")}</div>`;
       }
+      if ((this._config.wall || {}).wide) this.style.setProperty("--mapw", `${Number(this._config.wall.wide)}fr`); // how wide the map's side is; the other side is 1
       this._morph(this._parts.spot, `${tabs}<div class="box">${body}</div>`);
       const map = this._config.wall.map, host = this._parts.spot.querySelector(".hm .fit");
       if (!map) return;
@@ -1283,7 +1463,9 @@ const say = `<div class="sl" role="status">${esc(this._planNote || this._tv(c.li
       if (host && this._map.els[0].parentNode !== host) host.prepend(...this._map.els);
       if (host) this._map.show(modes.flatMap((x) => x.items || []).filter((i) => i.lamp).map((i) => ({ lamp: i.lamp, tint: i.tint, ...this._lamp(i), br: Number(((this._st(i.entity) || {}).attributes || {}).brightness) || 255 })), Boolean(map.away_t && this._truthy(map.away_t)), [].concat(map.swaps || []).map((q) => (q.entities || []).map((e) => ((this._st(e) || {}).state === "on" ? 1 : 0)).join("")).join(" "), this._outside());
       if (host && map.sky) this._map.weather(map.sky.still ? "" : (this._outside() || {}).fx, () => Boolean(this._live), this._wind());
-      if (host && map.cats) this._map.cats({ rain: /^(rain|pour|storm|snow)$/.test((this._outside() || {}).fx || ""), away: Boolean(map.away_t && this._truthy(map.away_t)) }, () => Boolean(this._live));
+      const out = map.fest && this._outside(), day = out && holiday(new Date(Date.now()), map.fest.show);
+      if (host && map.fest) this._map.party(Boolean(out && out.night), () => Boolean(this._live));
+      if (host && map.cats) this._map.cats({ hat: (day && day.hat) || null, rain: /^(rain|pour|storm|snow)$/.test((this._outside() || {}).fx || ""), away: Boolean(map.away_t && this._truthy(map.away_t)) }, () => Boolean(this._live));
     }
     // Until its pictures are here (or if they can't be loaded) the page keeps the plain tiles and the drawn plan
     _mapOk() { return Boolean(this._map && this._map.ready); }
@@ -1297,7 +1479,7 @@ const say = `<div class="sl" role="status">${esc(this._planNote || this._tv(c.li
     _things() { return ((this._config.wall.map || {}).things || []).map((t) => { const at = String(this._tv(t.at_t) || "").split(",").map(Number); return at.length === 2 && at.every(Number.isFinite) ? `<g class="parcel" role="button" aria-label="${esc(t.name)}" transform="translate(${at[0]} ${at[1]})"${this._regAction(t.tap)}><circle r="44" fill="transparent"/><ellipse cx="3" cy="17" rx="29" ry="9" fill="#0007"/><path d="M-24 -8L0 -17L24 -8L24 13L0 23L-24 13Z" fill="#b98a55"/><path d="M-24 -8L0 2L0 23L-24 13Z" fill="#a0733f"/><path d="M-24 -8L0 -17L24 -8L0 2Z" fill="#d9ac74"/><path d="M-13 -12L11 -3L11 4L16 2L16 -5L-8 -14Z" fill="#efd9b0"/></g>` : ""; }).join(""); }
     _mapWord(t, at, up) { return t.map((l, i) => `<text class="${up ? "up" : ""}" x="${at[0]}" y="${at[1] + 9 + (i - (t.length - 1) / 2) * 30}">${esc(l)}</text>`).join(""); }
     // map.view: [x, y, width, height], the part of the picture to show (all of it without)
-    _mapBody(inner, extra = "") { const [w, h] = this._config.wall.map.size, [x, y, a, b] = this._config.wall.map.view || [0, 0, w, h], pc = (n) => `${+(n * 100).toFixed(3)}%`; return `<div class="hm" style="--ar:${a / b};--cx:${pc(-x / a)};--cy:${pc(-y / b)};--cw:${pc(w / a)};--ch:${pc(h / b)}"><div class="fit"><svg viewBox="${x} ${y} ${a} ${b}" role="group" aria-label="House Map">${inner}</svg></div>${extra ? `<div class="ex">${extra}</div>` : ""}</div>`; }
+    _mapBody(inner, extra = "") { const [w, h] = this._config.wall.map.size, [x, y, a, b] = this._config.wall.map.view || [0, 0, w, h], pc = (n) => `${+(n * 100).toFixed(3)}%`; return `<div class="hm${this._config.wall.map.sky ? " out" : ""}" style="--ar:${a / b};--cx:${pc(-x / a)};--cy:${pc(-y / b)};--cw:${pc(w / a)};--ch:${pc(h / b)}"><div class="fit"><svg viewBox="${x} ${y} ${a} ${b}" role="group" aria-label="House Map">${inner}</svg></div>${extra ? `<div class="ex">${extra}</div>` : ""}</div>`; }
     // Cameras on the map. The icon glows while the camera sees someone and for a minute after
     _sees(x) {
       const s = this._st(x.sees), ago = s ? Date.now() - Date.parse(s.last_changed) : NaN, seen = (this._glowed = this._glowed || new Set()), at = (this._glowT = this._glowT || {});
