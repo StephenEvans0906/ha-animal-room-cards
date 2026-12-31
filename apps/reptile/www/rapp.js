@@ -499,7 +499,7 @@
     const nudge = remNudge(), all = nudge ? plan.concat([nudge]) : plan;
     const LN = W.Capacitor && W.Capacitor.Plugins && W.Capacitor.Plugins.LocalNotifications; if (!LN) return remSeq;
     remSeq = remSeq.then(async () => {
-      if ((db.settings.remind || {}).on) await remCheck(false).catch(() => {}); // (blocked by the phone: Settings and a toast say so, E12 #1)
+      if ((db.settings.remind || {}).on) await remCheck().catch(() => {}); // (blocked by the phone: Settings and a toast say so, E12 #1)
       await remTypes(LN);
       // cancelled first: the old one-a-day ids (7100-7106, before 29 Dec 2026: an update never leaves both), the ids set
       // last time (kept on this phone) and any pending reminder of ours the plugin still lists
@@ -514,13 +514,17 @@
   // Is the phone letting the reminders show? (Duet E12 #1) Checked at start, on resume and after a restore: while the Daily
   // Reminder is on and the phone blocks the notifications, Settings says so and a toast says it once. After a restore on a
   // phone never asked (a reinstall, a new phone), it asks, as Leaflitter does.
-  let remPerm = null, remWarned = false;
-  async function remCheck(ask) {
+  // remCheck: one check at a time (a restore's ask and a reschedule's check never race into a wrong "Blocked" toast). With the
+  // Daily Reminder on and the phone never asked yet ("prompt": a new phone after Restore From A File or a Cloud Backup
+  // restore, a reinstall), it asks; refused, Settings shows it as blocked and says where to turn it on (E12 #1, E16 blocker 1).
+  let remPerm = null, remWarned = false, remAsked = false, remCheckQ = Promise.resolve(null);
+  function remCheck() { const p = remCheckQ.then(remCheckNow, remCheckNow); remCheckQ = p.catch(() => null); return p; }
+  async function remCheckNow() {
     const LN = W.Capacitor && W.Capacitor.Plugins && W.Capacitor.Plugins.LocalNotifications;
     if (!LN || !LN.checkPermissions || !db) return remPerm;
     const on = !!(db.settings.remind || {}).on;
     let p = null; try { p = ((await LN.checkPermissions()) || {}).display || null; } catch (e) { p = null; }
-    if (on && ask && /^prompt/.test(String(p)) && LN.requestPermissions) { try { p = ((await LN.requestPermissions()) || {}).display || p; } catch (e) { /* as it was */ } }
+    if (on && /^prompt/.test(String(p)) && LN.requestPermissions && !remAsked) { remAsked = true; try { p = ((await LN.requestPermissions()) || {}).display || p; } catch (e) { /* as it was */ } }
     const was = remPerm; remPerm = p;
     if (on && p && p !== "granted" && !remWarned) { remWarned = true; toast(`⚠️ The Daily Reminder Is On But ${iosApp() ? "Your iPhone" : "Android"} Blocks ${String(CFG.appName || "Corkbark").replace(/ Test$/, "")}'s Notifications: Turn Them On In ${iosApp() ? "Settings › Notifications" : "Android Settings"}`, null, null, 9000); }
     if (p === "granted") remWarned = false;
@@ -3527,10 +3531,13 @@
       for (const [id, p] of Object.entries(info.photos)) { if (tlb[id]) continue; try { await db.setPhoto(id, p); photos[id] = p; delete tl[id]; } catch (e) { /* the lists are what matter */ } }
       // Undo Restore: an animal that had no photo before the restore has none again
       if (undoing) for (const it of db.lists.animals) { const id = (JSON.parse(it.description || "{}") || {}).id; if (id && !tlb[id] && !info.photos[id]) { try { await db.setTimeline(id, []); delete photos[id]; delete tl[id]; } catch (e) { /* kept */ } } }
-      if ((db.settings.remind || {}).on) remCheck(true).catch(() => {}); // (a restore on a new phone asks for notifications: Duet E12 #1)
+      // a restore (From A File or Cloud Backup) with the Daily Reminder on asks for notifications on a phone never asked
+      // (Duet E12 #1, E16 blocker 1); refused, the restore's own toast says so (its Undo Restore stays) and Settings shows it
+      let remNote = "";
+      if ((db.settings.remind || {}).on) { remWarned = true; await remCheck().catch(() => null); if (remBlocked()) remNote = ` · 🔕 Reminders Blocked: Turn On Notifications In ${iosApp() ? "Settings › Notifications" : "Android Settings"}`; }
       if (!undoing && db.damagedKept && db.damagedKept.length) await db.clearDamaged().catch(() => {}); // (a backup is back: the Automatic Backup may run again)
       pstats = null; ui.more = null; ui.tab = "animals"; render();
-      if (!undoing) toast(msg + (capped ? cappedText(capped) : ""), undoRestore);
+      if (!undoing) toast(msg + (capped ? cappedText(capped) : "") + remNote, undoRestore);
     }
     return ok;
   }
@@ -3897,7 +3904,7 @@
     } else if (db.undone) setTimeout(() => toast("↩️ A Change That Didn't Finish Saving Last Time Was Undone: Check Your Last Entry"), 400);
     else if (db.recovered && db.recovered.length) { const NM = { animals: "Animals", log: "Log", freezer: "Freezer", supplies: "Supplies", deleted: "Deleted Items", settings: "Settings" }; setTimeout(() => toast(`✅ A Change Cut Off Last Time Was Finished: ${db.recovered.map((n) => NM[n] || n).join(", ")}`), 400); }
     startUpdates();
-    setTimeout(() => { remCheck(false).catch(() => {}); }, 1200); // (after the start-up toasts: a blocked Daily Reminder is said once)
+    setTimeout(() => { remCheck().catch(() => {}); }, 1200); // (after the start-up toasts: a blocked Daily Reminder is said once)
     setTimeout(() => { autoBackup().catch(() => {}); }, 0);
     if (cloudSetup()) setTimeout(() => { CB.start().catch(() => {}); }, 0);
     /*@test*/loadLink();/*@end-test*/
@@ -3916,7 +3923,7 @@
       // a scanned Enclosure Label (corkbark://a/<id>) opens its animal, while running or from a cold start
       App.addListener("appUrlOpen", (ev) => { if (ev && ev.url) openLink(ev.url); });
       if (App.getLaunchUrl) App.getLaunchUrl().then((r) => { if (r && r.url) openLink(r.url); }).catch(() => {});
-      App.addListener("resume", () => { remCheck(false).catch(() => {}); if (GV) GV.resume(); refresh(); render(); pushWidget(); scheduleReminders(); autoBackup().catch(() => {}); if (CB) CB.start().catch(() => {}); if (billing) billing.check("resume"); if (AU) AU.check(false).catch(() => {}); /*@test*/if (LINK) LINK.resume();/*@end-test*/ });
+      App.addListener("resume", () => { remCheck().catch(() => {}); if (GV) GV.resume(); refresh(); render(); pushWidget(); scheduleReminders(); autoBackup().catch(() => {}); if (CB) CB.start().catch(() => {}); if (billing) billing.check("resume"); if (AU) AU.check(false).catch(() => {}); /*@test*/if (LINK) LINK.resume();/*@end-test*/ });
     }
     const LN = C && C.Plugins && C.Plugins.LocalNotifications;
     // a reminder's tap or button, while running or from a cold start (the plugin keeps it until this listener is added)
