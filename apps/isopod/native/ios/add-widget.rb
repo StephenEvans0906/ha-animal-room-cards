@@ -23,7 +23,7 @@ ext.build_configurations.each do |c|
   s["IPHONEOS_DEPLOYMENT_TARGET"] = "16.0"
   s["TARGETED_DEVICE_FAMILY"] = "1"
   s["SKIP_INSTALL"] = "YES"
-  s["MARKETING_VERSION"] = "1.0"
+  s["MARKETING_VERSION"] = "1.0.1"
   s["CURRENT_PROJECT_VERSION"] = "1"
   s["GENERATE_INFOPLIST_FILE"] = "NO"
   s["LD_RUNPATH_SEARCH_PATHS"] = ["$(inherited)", "@executable_path/Frameworks", "@executable_path/../../Frameworks"]

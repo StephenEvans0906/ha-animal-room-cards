@@ -202,7 +202,7 @@ const touchesLive = (F) => F.calls.some((c) => /l-v102|s6[57]-v102|o6[57]-v102/.
     assert.strictEqual(F.calls.length, 0);
   }
   await assert.rejects(S.run({ ...base, version: "1.0.3; x", fetch: fake().fetch }), /--version takes/);
-  assert.strictEqual(S.VERSION, "1.0.3", "the next version by default");
+  assert.strictEqual(S.VERSION, "1.0.4", "the next version by default (1.0.3 is in review)");
 
   // the coverage file for the notes gate: since the 1.0.2 build in releases.json
   const rel = JSON.parse(read("docs/launch/releases.json")).siphon.ios;
@@ -214,7 +214,7 @@ const touchesLive = (F) => F.calls.some((c) => /l-v102|s6[57]-v102|o6[57]-v102/.
   // the workflow: screenshots off by default, the v2 folder, the version input, the tests first
   const yml = read(".github/workflows/siphon-ios-submit.yml");
   assert.ok(/screenshots:\n\s+description: [^\n]*\n\s+type: boolean\n\s+default: false/.test(yml), "screenshots off by default");
-  assert.ok(/version:\n\s+description: [^\n]*\n\s+type: string\n\s+default: "1\.0\.3"/.test(yml), "version 1.0.3 by default");
+  assert.ok(/version:\n\s+description: [^\n]*\n\s+type: string\n\s+default: "1\.0\.4"/.test(yml), "version 1.0.4 by default (1.0.3 is in review)");
   assert.ok(/\$\(\[ "\$SHOTS" = "true" \] && echo --shots=store\/ios\/screenshots-v2\)/.test(yml) && /"--version=\$VERSION"/.test(yml), "the inputs reach the script");
   assert.ok(/dry_run:[\s\S]*?default: true/.test(yml) && yml.indexOf("node test/test5410.js") < yml.indexOf("node scripts/ios-submit-siphon.js"), "dry run by default; this test runs first");
   assert.ok(!/echo .*\$\{\{ *secrets/.test(yml) && !/set -x/.test(yml), "no secret printed");

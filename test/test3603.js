@@ -5,11 +5,11 @@
 const assert = require("assert"), fs = require("fs"), path = require("path");
 const ROOT = path.join(__dirname, ".."), read = (p) => fs.readFileSync(path.join(ROOT, p), "utf8");
 const rb = read("app/ios/scripts/project.rb"), pbx = read("app/ios/App/App.xcodeproj/project.pbxproj");
-assert.ok(rb.includes('"MARKETING_VERSION" => "1.0.2"'), "project.rb: 1.0.2");
+assert.ok(rb.includes('"MARKETING_VERSION" => "1.0.4"'), "project.rb: 1.0.4 (1.0.3 is on branch siphon-ios-1.0.3 only)");
 const vers = [...pbx.matchAll(/MARKETING_VERSION = ([^;]+);/g)].map((x) => x[1]);
-assert.ok(vers.length >= 2 && vers.every((v) => v === "1.0.2"), `the Xcode project: 1.0.2 (${vers})`);
+assert.ok(vers.length >= 2 && vers.every((v) => v === "1.0.4"), `the Xcode project: 1.0.4 (${vers})`);
 assert.ok(rb.includes('"IPHONEOS_DEPLOYMENT_TARGET" => "16.0"'), "the iOS minimum stays 16.0");
-const n = JSON.parse(read("app/www/whatsnew.json")).notes[0];
+const n = JSON.parse(read("app/www/whatsnew.json")).notes.find((e) => e.ios === "1.0.2"); // (1.0.4's is newer, test3139)
 assert.strictEqual(n.ios, "1.0.2"); assert.strictEqual(n.play, "1.0.9");
 assert.ok(/new look/i.test(n.lines[0]), `leads with the new look (${n.lines[0]})`);
 const r101 = read("store/ios/release-1.0.1.md");

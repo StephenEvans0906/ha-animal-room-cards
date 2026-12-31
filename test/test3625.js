@@ -16,7 +16,7 @@ const run = (src, on = false) => { try { const px = IPAD.apply(src, on); if (!IP
 check(run('TARGETED_DEVICE_FAMILY = "1,2";\nTARGETED_DEVICE_FAMILY = "1,2";') === "TARGETED_DEVICE_FAMILY = 1;\nTARGETED_DEVICE_FAMILY = 1;", "the template's \"1,2\" becomes iPhone only while iPad is off");
 check(run("TARGETED_DEVICE_FAMILY = 2;") === "TARGETED_DEVICE_FAMILY = 1;" && run('TARGETED_DEVICE_FAMILY = "1,2,3";') === "TARGETED_DEVICE_FAMILY = 1;", "any other spelling is set too");
 check(/^ERR/.test(run("nothing here")), "and a project without the setting stops the build");
-check(IPAD.ipad("leaflitter") === false, "Leaflitter stays iPhone only until its first App Store approval (store/ipad.json)");
+check(IPAD.ipad("leaflitter") === true, "Leaflitter is on iPad from 1.0.1, after its first App Store approval (store/ipad.json)");
 // the font: bundled, licensed, built into www, loaded by index.html
 for (const w of ["600", "700"]) { const f = path.join(ROOT, `apps/isopod/src/cormorant-garamond-${w}.woff2`); check(fs.existsSync(f) && fs.readFileSync(f).slice(0, 4).toString() === "wOF2", `cormorant-garamond-${w}.woff2 is bundled (a WOFF2 file)`); }
 check(/SIL Open Font License, Version 1\.1/.test(read("apps/isopod/src/cormorant-garamond-OFL.txt")), "with its license (OFL 1.1)");

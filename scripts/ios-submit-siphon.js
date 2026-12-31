@@ -1,6 +1,6 @@
 // Sends a Siphon iPhone version to App Review through Apple's API:
-//   node scripts/ios-submit-siphon.js [--apply] [--version=1.0.3] [--shots=store/ios/screenshots-v2] [--build=NNNN] [--commit=<sha>] [--resubmit]
-// 1. finds (or creates) App Store version <version> (default 1.0.3), 2. puts What's New from store/ios/release-<version>.md
+//   node scripts/ios-submit-siphon.js [--apply] [--version=1.0.4] [--shots=store/ios/screenshots-v2] [--build=NNNN] [--commit=<sha>] [--resubmit]
+// 1. finds (or creates) App Store version <version> (default 1.0.4), 2. puts What's New from store/ios/release-<version>.md
 // on its en-US localization, 3. with --shots=<folder>, replaces that version's 6.9" (APP_IPHONE_67) and 6.5" (APP_IPHONE_65)
 // screenshots with <folder>/6.9 and <folder>/6.5 in their numbered order (scripts/roomapp-ios/shots.js, as listing.js
 // does for the room apps; MD5 checksums; it waits for Apple to process them), 4. picks the newest processed build of that
@@ -27,7 +27,7 @@ const { client } = require("./roomapp-ios/submit.js");
 const Shots = require("./roomapp-ios/shots.js");
 const ROOT = path.join(__dirname, "..");
 const APP = { id: "6851736963", bundle: "app.siphon.tanks", label: "Siphon" };
-const VERSION = "1.0.3", LOCALE = "en-US"; // the next iPhone version (1.0.2 is live since 2026-12-30)
+const VERSION = "1.0.4", LOCALE = "en-US"; // the next iPhone version (1.0.2 is live since 2026-12-30; 1.0.3 is in review)
 const notesFile = (version) => `store/ios/release-${version}.md`;
 const ALLOWED = [
   /^GET v1\/apps\/(\d+)$/, /^GET v1\/apps\/(\d+)\/(appStoreVersions|reviewSubmissions)$/, /^GET v1\/builds$/,
