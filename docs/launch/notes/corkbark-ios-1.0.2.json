@@ -1,0 +1,55 @@
+{
+  "_note": "Coverage for Corkbark's iPhone 1.0.2 (scripts/notes-check.js), started 2026-12-31: every user-facing commit since 1.0.1 (ab24e9ea, builds 5036/5037). Notes: store/ios-corkbark/release-1.0.2.md. The Android-only parts of a commit (Press Back Again To Leave, Back twice to leave) aren't named; each such commit is covered by its iPhone part. Add new commits here as they land (docs/launch/RELEASES.md).",
+  "app": "corkbark",
+  "store": "ios",
+  "version": "1.0.2",
+  "since": "ab24e9ea",
+  "notes": [
+    {
+      "file": "store/ios-corkbark/release-1.0.2.md",
+      "section": "What's New (Paste Into App Store Connect)"
+    }
+  ],
+  "commits": {
+    "0597bedd": {
+      "subject": "Corkbark Pro: Govee readings kept for the Temperature and Humidity charts (one point per 30 min on the record, batched saves), Log It de-dupes the same reading within 10 minutes, the temp tile reads temperature first (test6114)",
+      "covers": "charts that fill in"
+    },
+    "5d17d50a": {
+      "subject": "Corkbark Pro: the temp tile opens Add A Govee Sensor when there's no reading or sensor",
+      "covers": "Tap the temperature tile to Add A Govee Sensor"
+    },
+    "1005dc6f": {
+      "subject": "Corkbark Pro: Govee sensors on an enclosure, over Bluetooth (no hub) or Govee Cloud (tests 6110-6113)",
+      "covers": "Govee sensors (Pro): live temperature and humidity"
+    },
+    "37039e5a": {
+      "subject": "Corkbark and Leaflitter: a short sheet keeps its place when the keyboard closes; full-screen forms keep their title and Save row clear of the fields",
+      "covers": "a short sheet keeps its place when the keyboard closes"
+    },
+    "3a4a2694": {
+      "subject": "Night sim fixes: Back-to-leave toast lasts exactly 2 s; tabs stay under a tall bar at 2x text; no Nothing Saved after the Pro sheet",
+      "covers": "the animal page's tabs stay in view under the top bar"
+    },
+    "35be9e0a": {
+      "subject": "App kit: 📤 rows draw the share line icon (Share Corkbark / Share Leaflitter in More, test3547)",
+      "covers": "Share Corkbark with a friend from More"
+    },
+    "080ab969": {
+      "subject": "Share the app from More; Back twice to leave on Android (Siphon, Corkbark, Leaflitter)",
+      "covers": "Share Corkbark with a friend from More"
+    },
+    "794b741f": {
+      "subject": "Corkbark: popup button rows wrap instead of running off the screen",
+      "covers": "Popup buttons wrap instead of running off the screen"
+    },
+    "325be2e4": {
+      "subject": "Sales pings and daily summary for Corkbark and Leaflitter; keep the photo card emoji placeholder",
+      "covers": "many smaller fixes"
+    },
+    "760a8698": {
+      "subject": "Corkbark test builds: live temp / RH from your own HA sensors on the animal page and in the Growth charts (tests 6024-6025)",
+      "covers": "skip: test builds only (HA link); never in an App Store build"
+    }
+  }
+}

@@ -47,7 +47,7 @@ const IPAD = require(path.join(here, "..", "..", "scripts", "ipad-family.js"));
 const pbx = path.join(here, "ios", "App", "App.xcodeproj", "project.pbxproj");
 // the App Store version (app and widget, Debug and Release; Capacitor's template says 1.0): the version
 // scripts/roomapp-ios/submit.js sends for Leaflitter (test3521 keeps the two the same)
-const MARKETING_VERSION = "1.0.1";
+const MARKETING_VERSION = "1.0.2";
 const px = IPAD.apply(fs.readFileSync(pbx, "utf8"), IPAD.ipad("leaflitter")).replace(/MARKETING_VERSION = [^;\n]*;/g, `MARKETING_VERSION = ${MARKETING_VERSION};`);
 if (!/MARKETING_VERSION = /.test(px)) throw new Error("project.pbxproj: no MARKETING_VERSION to set");
 // (R11: checked, so a template that writes it another way stops the build instead of quietly making an app for the wrong devices)

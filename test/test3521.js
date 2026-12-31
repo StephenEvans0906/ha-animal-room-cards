@@ -14,15 +14,15 @@ assert.ok(/<key>ITSAppUsesNonExemptEncryption<\/key>\s*<false\/>/.test(plist), "
 assert.ok(!pbx.includes("TARGETED_DEVICE_FAMILY = 1;") && (pbx.match(/TARGETED_DEVICE_FAMILY = "1,2";/g) || []).length === 4 && JSON.parse(read("store/ipad.json")).corkbark === true, "Corkbark: iPhone and iPad from 1.0.1 (store/ipad.json), app and widget, Debug and Release");
 assert.ok(pbx.includes('PRODUCT_BUNDLE_IDENTIFIER = "$(REPTILE_BUNDLE_ID).widget";') && pbx.includes("ReptileWidget.appex in Embed Foundation Extensions"), "Corkbark: the widget is <appId>.widget and embedded");
 const SUB = require("../scripts/roomapp-ios/submit.js");
-assert.ok((pbx.match(/MARKETING_VERSION = 1\.0\.1;/g) || []).length === 4 && !/MARKETING_VERSION = (?!1\.0\.1;)/.test(pbx), "Corkbark: app and widget both version 1.0.1");
-assert.strictEqual(SUB.VERSIONS.corkbark, "1.0.1", "submit.js sends Corkbark's project version");
+assert.ok((pbx.match(/MARKETING_VERSION = 1\.0\.2;/g) || []).length === 4 && !/MARKETING_VERSION = (?!1\.0\.2;)/.test(pbx), "Corkbark: app and widget both version 1.0.2");
+assert.strictEqual(SUB.VERSIONS.corkbark, "1.0.2", "submit.js sends Corkbark's project version");
 
 // 2. Leaflitter's generated project: scripts/ios.js and add-widget.rb make the same choices
 const ios = read("apps/isopod/scripts/ios.js"), rb = read("apps/isopod/native/ios/add-widget.rb");
 assert.ok(ios.includes('replace(/<string>armv7<\\/string>/g, "<string>arm64</string>")') && ios.includes("<key>ITSAppUsesNonExemptEncryption</key>"), "Leaflitter: arm64 and no export question in the generated Info.plist");
 assert.ok(ios.includes('IPAD.apply(fs.readFileSync(pbx, "utf8"), IPAD.ipad("leaflitter"))') && JSON.parse(read("store/ipad.json")).leaflitter === true && rb.includes('s["TARGETED_DEVICE_FAMILY"] = "1"') && !rb.includes('"1,2"'), "Leaflitter: the family from store/ipad.json (iPad on from 1.0.1), app and widget (add-widget.rb's iPhone-only widget is set after)");
-assert.ok(ios.includes('const MARKETING_VERSION = "1.0.1";') && ios.includes(".replace(/MARKETING_VERSION = [^;\\n]*;/g, `MARKETING_VERSION = ${MARKETING_VERSION};`)") && rb.includes('s["MARKETING_VERSION"] = "1.0.1"'), "Leaflitter: app and widget version 1.0.1, set by ios.js");
-assert.strictEqual(SUB.VERSIONS.leaflitter, "1.0.1", "submit.js sends Leaflitter's project version");
+assert.ok(ios.includes('const MARKETING_VERSION = "1.0.2";') && ios.includes(".replace(/MARKETING_VERSION = [^;\\n]*;/g, `MARKETING_VERSION = ${MARKETING_VERSION};`)") && rb.includes('s["MARKETING_VERSION"] = "1.0.2"'), "Leaflitter: app and widget version 1.0.2, set by ios.js");
+assert.strictEqual(SUB.VERSIONS.leaflitter, "1.0.2", "submit.js sends Leaflitter's project version");
 assert.ok(ios.indexOf("add-widget.rb") < ios.indexOf("TARGETED_DEVICE_FAMILY") && ios.indexOf("TARGETED_DEVICE_FAMILY") < ios.indexOf('run("npx cap sync ios")'), "Leaflitter: the device family is set after the widget target is added, before cap sync");
 assert.ok(rb.includes('"#{app_id}.widget"') && ios.includes('fs.rmSync(path.join(here, "www", "link.js")'), "Leaflitter: widget <appId>.widget, no link.js");
 

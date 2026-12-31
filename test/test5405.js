@@ -100,8 +100,14 @@ function fake() {
     assert.ok(c && c.app === app && c.store === store && (c.since === since || (rel[app][store].version === "1.0.1" && /^[0-9a-f]{7,8}$/.test(c.since))) && Object.keys(c.commits).length > 0, f + " started from the 1.0 build (or, once 1.0.1 is out, still names where it started)");
   }
 
+  for (const app of ["corkbark", "leaflitter"]) {
+    const c = files[`${app}-ios-1.0.2.json`];
+    assert.ok(c && c.app === app && c.store === "ios" && c.version === "1.0.2" && c.since === "ab24e9ea", `${app}-ios-1.0.2.json starts from the 1.0.1 build (ab24e9ea)`);
+  }
+  assert.ok(/^Thanks for using Corkbark! New in this update:\s*\n\s*\n• Govee sensors \(Pro\): live temperature and humidity, and charts that fill in/.test(notesFrom(root, files["corkbark-ios-1.0.2.json"].notes[0])), "Corkbark 1.0.2 leads with Govee");
+
   // the room apps' notes: under each store's limit, plain words, nothing banned
-  for (const f of ["corkbark-play-next.json", "leaflitter-play-next.json", "corkbark-ios-1.0.1.json", "leaflitter-ios-1.0.1.json"]) {
+  for (const f of ["corkbark-play-next.json", "leaflitter-play-next.json", "corkbark-ios-1.0.1.json", "leaflitter-ios-1.0.1.json", "corkbark-ios-1.0.2.json", "leaflitter-ios-1.0.2.json"]) {
     const c = files[f], t = c.notes.map((n) => notesFrom(root, n)).join("\n");
     assert.ok(c.notes.length === 1 && t.length > 100 && t.length <= (c.store === "play" ? 500 : 4000), `${f}: What's New under the ${c.store} limit (${t.length})`);
     assert.ok(!/owner|Home Assistant|\bWC\b|\btick/i.test(t), `${f}: no banned word in What's New`);
@@ -113,11 +119,16 @@ function fake() {
   let shallow = true;
   try { shallow = execFileSync("git", ["rev-parse", "--is-shallow-repository"], { cwd: root, encoding: "utf8" }).trim() !== "false"; execFileSync("git", ["cat-file", "-e", "42ce1fd^{commit}"], { cwd: root, stdio: "ignore" }); } catch (e) { shallow = true; }
   if (!shallow) {
-    const r = check({ app: "siphon", store: "ios", version: "1.0.2", commit: "7ea6f9c" });
+    // (as releases.json stood then: 1.0.1 live; Siphon has since moved on to 1.0.4)
+    const then = JSON.parse(JSON.stringify(rel)); then.siphon.ios = { ...then.siphon.ios, version: "1.0.1", commit: "42ce1fd" }; delete then.siphon.ios.pending;
+    const r = check({ app: "siphon", store: "ios", version: "1.0.2", commit: "7ea6f9c", releases: then });
     assert.ok(r.ok, r.lines.join("\n"));
     // the room apps' next updates (iPhone 1.0.1, the next Play build) have their notes written: every change accounted for
-    for (const [app, store, version] of [["corkbark", "play", null], ["leaflitter", "play", null], ["corkbark", "ios", "1.0.1"], ["leaflitter", "ios", "1.0.1"]]) {
-      const c = check({ app, store, version });
+    for (const [app, store, version] of [["corkbark", "play", null], ["leaflitter", "play", null], ["corkbark", "ios", "1.0.1"], ["leaflitter", "ios", "1.0.1"], ["corkbark", "ios", "1.0.2"], ["leaflitter", "ios", "1.0.2"]]) {
+      // (a 1.0.1 already live is checked as releases.json stood when it was built: 1.0 from e22d587, up to ab24e9ea)
+      const live = version === "1.0.1" && rel[app].ios.version === "1.0.1";
+      const then = JSON.parse(JSON.stringify(rel)); if (live) { then[app].ios = { ...then[app].ios, version: "1.0", commit: "e22d587" }; delete then[app].ios.pending; }
+      const c = check({ app, store, version, ...(live ? { commit: "ab24e9ea", releases: then } : {}) });
       assert.ok(c.ok, c.lines.join("\n"));
     }
   } else console.log("  (shallow checkout: the history checks of the real coverage files are skipped here; test5404 covers the logic)");
