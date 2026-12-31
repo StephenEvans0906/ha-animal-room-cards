@@ -8,6 +8,10 @@ on:
         description: "Only ask Apple for test notices (Corkbark,Leaflitter or empty for all three)"
         required: false
         default: ""
+      shots_check:
+        description: "Only list each app's App Store versions and their screenshot sets (read-only)"
+        type: boolean
+        default: false
       test:
         description: "Ask Apple for test notices instead of setting the link"
         type: boolean
@@ -30,5 +34,6 @@ jobs:
           KEY_P8: ${{ secrets.APP_STORE_CONNECT_KEY_P8 }}
           NEW_URL: ${{ secrets.SIPHON_STATUS_URL }}
           TEST: ${{ inputs.test }}
+          SHOTS_CHECK: ${{ inputs.shots_check }}
           APPS: ${{ inputs.test_only }}
-        run: if [ "$TEST" = "true" ]; then node scripts/app-notice-test.js; else node scripts/siphon-status-url.js; fi
+        run: if [ "$SHOTS_CHECK" = "true" ]; then node scripts/ios-shots-check.js; elif [ "$TEST" = "true" ]; then node scripts/app-notice-test.js; else node scripts/siphon-status-url.js; fi
