@@ -96,3 +96,4 @@ Times are UTC in this log (Stephen is Arizona time = UTC-7; quote him local time
 | 2026-12-30 5:10 PM AZ | Five sim-fix helpers land, merge, then Corkbark/Leaflitter 1.0.1 + Siphon 1.0.4 builds submitted | 3-5 h, submitted ~8:00-10:00 PM; Apple review ~1 day after | |
 | 2026-12-30 7:45 PM AZ | Corkbark live HA temp/RH (owner builds): one helper, merge, then APK | 1.5-3 h, APK ~9:15-10:45 PM | |
 | 2026-12-30 10:31 PM AZ | Govee sensors for Pro Corkbark: Bluetooth (H5110 and kin, no hub) + optional Govee Cloud key, tests, merge | 4-7 h, done ~2:30-5:30 AM; in the next Corkbark update after 1.0.1 | |
+| 2026-12-31 12:27 AM AZ | Overnight (15% left): simulated users on tonight's changes (3 apps) + full phone sweeps (Corkbark, Leaflitter) + Play production answers for Corkbark/Leaflitter | 2-3.5 h, done ~2:30-4:00 AM | |
