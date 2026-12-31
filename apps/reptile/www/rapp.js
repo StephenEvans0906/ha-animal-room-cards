@@ -1116,7 +1116,9 @@
     if (hasShed(a)) out.push({ icon: "shed", label: "Last Shed", value: esc(a.lastShed ? M.ago(a.lastShed.d.date, T) : "Not Yet"), sub: esc(a.status === "blue" ? "In Blue Now" : shedAdvice(a) || (a.lastShed ? (a.lastShed.d.type === "preshed" ? "Pre-lay Shed" : M.QUALITY[a.lastShed.d.quality] || "") : "Log One To Start")), lv: a.status !== "blue" && shedAdvice(a) ? "warn" : "", row: "Last Shed" });
     if (a.trackWeight) out.push({ icon: "scale", label: "Weight", value: esc(a.lastW ? `${M.fmtG(a.lastW.g)} g` : "Not Yet"), sub: esc(a.lastW ? `${M.g2oz(a.lastW.g)} oz · ${M.ago(a.lastW.date, T)}` : "Not Weighed Yet"), lv: a.growth && a.growth.word === "Down" ? "warn" : "", row: "Weight" });
     const tt = a.targets.find((t) => /temp/i.test(t.label)) || a.targets[0];
-    if (tt) out.push({ icon: /humid|rh/i.test(tt.label) ? "drop" : "thermo", label: esc(tt.label), value: esc(fmtRange(tt)), sub: esc(a.lastReading ? `Last ${readingText(a.lastReading)}` : "No Reading Yet"), row: tt.label });
+    // (Pro, with no reading and no Govee sensor: the tile is the way in to Add A Sensor: the Details tab's card was too hidden, Dec 31 2026)
+    const gvIn = tt && !a.lastReading && !a.archived && GV && W.CorkbarkGovee && Gate.isPro() && !W.CorkbarkGovee.sensorOf(a); // (Pro only: a free tap still logs a reading, no sales pitch)
+    if (tt) out.push({ icon: /humid|rh/i.test(tt.label) ? "drop" : "thermo", label: esc(tt.label), value: esc(fmtRange(tt)), sub: esc(a.lastReading ? `Last ${readingText(a.lastReading)}` : gvIn ? "No Reading Yet · Tap To Add A Sensor" : "No Reading Yet"), row: tt.label, ...(gvIn ? { act: "Add A Govee Sensor", attrs: `data-act="gvadd" data-id="${esc(a.id)}"` } : {}) });
     const c = a.careDue.slice().sort((x, y) => (x.due < y.due ? -1 : 1))[0];
     if (c) out.push({ icon: "mist", label: esc(c.name), value: esc(c.away ? SIT : inD(c.due)), sub: esc(c.last ? `${c.done} ${M.ago(c.last, T)}` : "Never Logged"), lv: !c.away && c.isDue ? (c.late > 0 ? "late" : "warn") : "" });
     const g = a.gearList.filter((x) => x.due).sort((x, y) => (x.due < y.due ? -1 : 1))[0];
@@ -1128,7 +1130,7 @@
       const ACT = { Feeding: lg("feed", "Log Feeding"), "Last Shed": lg("shed", "Log Shed"), Weight: lg("weight", "Log Weight") };
       out.forEach((t) => {
         const x = ACT[t.label] || (t.row && tt && t.row === tt.label ? lg("reading", "Log Temp / Humidity") : c && t.label === esc(c.name) && !t.row ? lg("care", `Log ${esc(c.name)}`) : g && t.label === "Gear" ? { act: `Go To ${esc(g.name)}`, attrs: `data-act="geargo" data-id="${id}" data-g="${esc(g.name)}"` } : null);
-        if (x) Object.assign(t, x);
+        if (x && !t.act) Object.assign(t, x); // (a tile that already has its own tap keeps it: the temp tile's Add A Govee Sensor)
       });
     }
     return out.slice(0, 4);
