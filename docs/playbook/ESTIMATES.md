@@ -93,3 +93,4 @@ Times are UTC in this log (Stephen is Arizona time = UTC-7; quote him local time
 | 2026-12-30 9:28 AM AZ | Token push 2: privacy audit, accessibility (3 apps), website refresh | 1.5-2.5 h, done ~11:00 AM-12:00 PM | |
 | 2026-12-30 10:00 AM AZ | Review builds: Corkbark fixes, Corkbark backup + genetics, Leaflitter tending/logging, Leaflitter seller loop + 5-colony limit | 2.5-4 h, done ~12:30-2:00 PM | |
 | 2026-12-30 1:16 PM AZ | Green suite on main + Siphon 1.0.4 sim fixes (10 items, Rule 0) | 1.5-3 h, done ~2:45-4:15 PM | |
+| 2026-12-30 5:10 PM AZ | Five sim-fix helpers land, merge, then Corkbark/Leaflitter 1.0.1 + Siphon 1.0.4 builds submitted | 3-5 h, submitted ~8:00-10:00 PM; Apple review ~1 day after | |

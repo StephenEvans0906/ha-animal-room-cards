@@ -188,25 +188,27 @@
   }
 
   // ---------- Breeder Money ----------
-  // → {years, rows: [{key, in, out, buys, fees, profit, sold, paidQty, paidIn, avg, sales, trades}], total, sales (count)}
+  // → {years, rows: [{key, in, out, buys, fees, refunds, profit, sold, paidQty, paidIn, avg, sales, trades}], total, sales (count)}
+  // (a DOA refund is its own figure, counted on the day it was reported, as Money and the Sales Log count it)
   function breeder(m, yr = "all") {
     const inYr = (e) => yr === "all" || String(e.date || "").startsWith(yr);
     const all = [...(m.sales || []), ...(m.spends || [])];
     const years = [...new Set(all.map((e) => String(e.date || "").slice(0, 4)).filter((y) => /^\d{4}$/.test(y)))].sort().reverse();
     const keyOf = (e, sale) => (e.noTank ? (sale ? "General" : "Supplies And General") : speciesOf(e.entity));
     const by = new Map();
-    const row = (k) => { if (!by.has(k)) by.set(k, { key: k, in: 0, buys: 0, fees: 0, sold: 0, paidQty: 0, paidIn: 0, sales: 0, trades: 0 }); return by.get(k); };
+    const row = (k) => { if (!by.has(k)) by.set(k, { key: k, in: 0, buys: 0, fees: 0, refunds: 0, postage: 0, sold: 0, paidQty: 0, paidIn: 0, sales: 0, trades: 0 }); return by.get(k); };
     for (const e of (m.sales || []).filter(inYr)) {
       const r = row(keyOf(e, true)), p = +e.price || 0, q = +e.qty || 0;
-      r.in += p; r.fees += +e.fee || 0;
+      r.in += p; r.fees += +e.fee || 0; r.postage += +e.postage || 0; // (Pro shipping: Shipping Charged is in the price)
       if (e.isTrade) { r.trades++; continue; }
       r.sales++; r.sold += q;
       if (p > 0 && q > 0) { r.paidQty += q; r.paidIn += p; }
     }
-    for (const e of (m.spends || []).filter(inYr)) row(keyOf(e, false)).buys += +e.price || 0;
-    const fin = (r) => ({ ...r, out: r.buys + r.fees, profit: r.in - r.buys - r.fees, avg: r.paidQty ? r.paidIn / r.paidQty : null });
+    for (const e of (m.spends || []).filter(inYr)) { if (e.refund) row(keyOf(e, true)).refunds += +e.price || 0; else row(keyOf(e, false)).buys += +e.price || 0; }
+    const c2 = (v) => Math.round(v * 100) / 100;
+    const fin = (r) => ({ ...r, fees: c2(r.fees), refunds: c2(r.refunds), postage: c2(r.postage), out: c2(r.buys + r.fees + r.refunds + r.postage), profit: c2(r.in - r.buys - r.fees - r.refunds - r.postage), avg: r.paidQty ? r.paidIn / r.paidQty : null });
     const rows = [...by.values()].map(fin).sort((a, b) => (b.in + b.buys) - (a.in + a.buys) || a.key.localeCompare(b.key));
-    const total = fin(rows.reduce((t, r) => { for (const k of ["in", "buys", "fees", "sold", "paidQty", "paidIn", "sales", "trades"]) t[k] += r[k]; return t; }, { key: "All", in: 0, buys: 0, fees: 0, sold: 0, paidQty: 0, paidIn: 0, sales: 0, trades: 0 }));
+    const total = fin(rows.reduce((t, r) => { for (const k of ["in", "buys", "fees", "refunds", "postage", "sold", "paidQty", "paidIn", "sales", "trades"]) t[k] += r[k]; return t; }, { key: "All", in: 0, buys: 0, fees: 0, refunds: 0, postage: 0, sold: 0, paidQty: 0, paidIn: 0, sales: 0, trades: 0 }));
     const anySale = (m.sales || []).some((e) => !e.isTrade);
     return { years, rows, total, anySale };
   }
@@ -226,9 +228,9 @@
     </div>`;
     const rows = x.rows.length ? x.rows.map((r) => `<div class="isoch-mrow"><div class="isoch-mh"><b>${esc(r.key)}</b><b class="${r.profit >= 0 ? "pos" : "neg"}">${esc(signed(r.profit))}</b></div>
       <div class="isoch-mg"><span>In <b class="pos">${esc(money(r.in))}</b></span><span>Out <b>${esc(money(r.out))}</b></span><span>Sold <b>${fmtN(r.sold)}</b></span><span>Avg <b>${r.avg == null ? "—" : esc(money(r.avg))}</b></span></div>
-      <small>${esc([r.sales ? plural(r.sales, "Sale") : "", r.trades ? plural(r.trades, "Trade") : "", r.fees ? `Fees ${money(r.fees)}` : ""].filter(Boolean).join(" · ") || "Purchases Only")}</small></div>`).join("")
+      <small>${esc([r.sales ? plural(r.sales, "Sale") : "", r.trades ? plural(r.trades, "Trade") : "", r.fees ? `Fees ${money(r.fees)}` : "", r.refunds ? `Refunds ${money(r.refunds)}` : "", r.postage ? `Postage ${money(r.postage)}` : ""].filter(Boolean).join(" · ") || "Purchases Only")}</small></div>`).join("")
       : `<div class="muted">Nothing Logged In ${esc(yr)}</div>`;
-    const note = `<div class="muted small" style="margin-top:10px">Out is purchases plus sale fees. Avg is per animal, from paid sales with How Many. Trades and gifts aren't counted as sold.</div>`;
+    const note = `<div class="muted small" style="margin-top:10px">Out is purchases, sale fees, postage and DOA refunds. Avg is per animal, from paid sales with How Many. Trades and gifts aren't counted as sold.</div>`;
     return sheet("Breeder Money", `${chips}${stats}<div class="sect2">${yr === "all" ? "By Species, All Time" : `By Species In ${esc(yr)}`}</div>${rows}${note}`);
   }
 

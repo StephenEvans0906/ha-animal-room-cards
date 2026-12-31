@@ -68,7 +68,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   assert.ok(/Aim For7\.4–11\.1 g/.test(main().replace(/\s+/g, "")) || /7\.4–11\.1 g/.test(main()));
   assert.ok(/Day Temp/.test(main()) && main().includes(`${BP.day[0]}–${BP.day[1]}°F`) && /Basking Temp/.test(main()) && main().includes(`${BP.bask[0]}–${BP.bask[1]}°F`), main());
   // a stuck shed: flagged
-  await click('.qgrid [data-kind="shed"]');
+  await click('.qgrid [data-kind="more"]'); await click('[data-act="pickk"][data-v="shed"]'); // (the quick Shed logs at once, corktrust #21: the form is under More)
   same([...D.querySelectorAll('[data-act="pickq"]')].map((b) => b.textContent), ["Complete (One Piece)", "In Pieces", "Stuck Shed", "Eye Caps Retained"]);
   await click('[data-act="pickq"][data-v="stuck"]'); await click('[data-act="save"]');
   assert.strictEqual(toast(), "✅ Logged: Pip Shed: Stuck Shed");

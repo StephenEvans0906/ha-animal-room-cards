@@ -110,7 +110,7 @@ const M = require("../apps/reptile/www/rmodel.js"), RG = require("../apps/reptil
   await open("Biscuit"); await click('main [data-act="arrstart"]');
   assert.strictEqual(D.activeElement, $('main [data-act="arrstep"]'), "Start puts focus on the first step");
   await click('main .qgrid [data-kind="weight"]'); fill("f_date", "2026-12-20"); fill("f_g", "90"); await click('#sheethost [data-act="save"]');
-  assert.strictEqual(toast(), "✅ Logged: Biscuit Weighed 90 g (3.17 oz)", "a weight from before the arrival day doesn't count");
+  assert.strictEqual(toast(), "✅ Logged (Dec 20): Biscuit Weighed 90 g (3.17 oz)", "a weight from before the arrival day doesn't count");
   assert.strictEqual(step("weigh").getAttribute("aria-pressed"), "false");
   await click('main .qgrid [data-kind="weight"]'); fill("f_g", "95"); await click('#sheethost [data-act="save"]');
   assert.strictEqual(toast(), "✅ Logged: Biscuit Weighed 95 g (3.35 oz) · Checklist: Weigh On Arrival Done");

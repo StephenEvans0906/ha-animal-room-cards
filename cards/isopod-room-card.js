@@ -40,6 +40,14 @@ const LOSS_CAUSES = ["Too Hot", "Too Cold", "Dried Out", "Too Wet", "Mold", "Mit
 const KIND_CHIPS = { "Mold / Mites": ["Problem Kind", PROB_KINDS], Loss: ["Cause Of Loss", LOSS_CAUSES] };
 // the kind a note starts with ("Fungus Gnats · …"), or ""
 const kindOf = (note, list) => { const t = String(note || "").trim(); return list.find((k) => t === k || t.startsWith(`${k} · `)) || ""; };
+// a problem as words (leaftend2): the stored "Jan 28: Mold · white fuzz" (or just "Jan 28") reads "Mold Since Jan 28", the
+// tile, the colony's banner and Today said only a red "Jan 28"
+const probParts = (p) => { const t = String(p || "").trim(), i = t.indexOf(":"); return { date: (i >= 0 ? t.slice(0, i) : t).trim(), rest: i >= 0 ? t.slice(i + 1).trim() : "" }; };
+const probKind = (p) => { const { rest } = probParts(p), k = kindOf(rest, PROB_KINDS); return k || (/mou?ld|fuzz|fung/i.test(rest) ? "Mold" : /mite/i.test(rest) ? "Mites" : ""); };
+const probLabel = (p) => { const t = String(p || "").trim(); if (!t) return ""; const { date } = probParts(t); return /^[A-Z][a-z]{2} \d{1,2}(, \d{4})?$/.test(date) ? `${probKind(t) || "Mold Or Mites"} Since ${date}` : t; };
+// what the keeper typed after the kind ("white fuzz"), for the banner's small line
+const probNote = (p) => { const { rest } = probParts(p), k = kindOf(rest, PROB_KINDS); return (k ? rest.slice(k.length).replace(/^\s*·\s*/, "") : rest).trim(); };
+const PROB_TIP = "For mold or mites: take out leftover food, let the top dry a little and give it more air.";
 // What Was Fed (Protein / Calcium): saved as the entry's What; the bin's last foods come first, these fill the row
 const FOODS = { Protein: ["Fish Flakes", "Shrimp Pellets", "Dried Mealworms", "Gammarus"], Calcium: ["Cuttlebone", "Eggshell", "Limestone", "Oyster Shell"] };
 // Keep Lines Pure: a bin's line is its Line box, else the "(…)" part of its name ("Dairy Cow (Line B) #3" → "Line B"; a
@@ -52,6 +60,8 @@ const NAME_ONE_LINE = "⚠️ One Line Per Bin: Turn On Mixed Bin (Cleanup Crew)
 // Mixed Bin (Cleanup Crew; Stephen, 26 Dec 2026): a bin that takes any species (isMixed / mixedKinds in isopodlogic.js)
 const MIXED_HINT = "Any species can go in. Animals from here never go back into a pure bin.";
 const LINE_KEYS = ["line", "lineFrom", "gen", "selFor"];
+// the generation after this one, for a bin split from it: "F2" → "F3", "Gen 2" → "Gen 3", "2" → "3"; other text stays
+const nextGen = (g) => { const t = String(g == null ? "" : g).trim(), m = /^(f|gen\.?\s*|g)?(\d{1,3})$/i.exec(t); return m ? `${m[1] || ""}${+m[2] + 1}` : t; };
 // a Purchase's What that names no species ("Starter Culture", "Isopods", "Adults"): fine for any bin
 const BUY_PLAIN = /^(isopods?|springtails?|starter( culture)?|cultures?|colony|colonies|restock|more|extras?|adults?|juveniles?|juvies|mancae|breeders?|breeding group|group|sub ?adults?|mixed sizes?)$/i;
 // a species name as saved: trimmed, one space between words, each word starting with a capital ("rubber ducky" → "Rubber
@@ -89,7 +99,8 @@ const SPRING_CARE = {
 };
 // CSV: a cell that could start a spreadsheet formula gets a ' in front; Excel reads accents with the BOM
 const csvCell = (v) => { if (v == null) return ""; if (typeof v === "number") return String(v); let t = String(v); if (/^[=+\-@]/.test(t)) t = `'${t}`; return /[",\n\r]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; };
-const toCsv = (rows) => rows.map((r) => r.map(csvCell).join(",")).join("\r\n") + "\r\n";
+const cents = (v) => { const n = +v; return isFinite(n) ? Math.round(n * 100) / 100 : v; },
+  toCsv = (rows) => rows.map((r) => r.map(csvCell).join(",")).join("\r\n") + "\r\n";
 const BOM = "\uFEFF";
 const CUTE = ["🍄", "🌿", "🌙", "🔮", "🪨", "🕯️", "🪲", "🍂", "🌱", "🪵", "🌘", "🪴"];
 // the count as the Edit Bin box shows it (what was typed, when it was a range or text)
@@ -314,10 +325,11 @@ class IsopodRoomCard extends RoomCardBase {
   _moneySavedName(eid, old, d) { return d.what && isoCat(d.cat) ? titleName(d.what) : d.what; }
   // Money's drill-down offers Edit only on entries that can be edited
   // Money → Rename leaves out a bin's read-only starter price (it isn't a log entry; Edit Bin changes it)
-  _moneyRenameList(key) { return super._moneyRenameList(key).filter((x) => !(x.e.starter || (x.e.item && x.e.item._d && x.e.item._d.starter))); }
+  _moneyRenameList(key) { return super._moneyRenameList(key).filter((x) => !(x.e.starter || x.e.refund || (x.e.item && x.e.item._d && (x.e.item._d.starter || x.e.item._d.refund)))); }
   _moneyEntryHtml(x, eid, entityLabel, sales) {
     const html = super._moneyEntryHtml(x, eid, entityLabel, sales);
     if (x && x.e && x.e.starter) return html.replace(/<div class="mentrybtns">[\s\S]*?<\/div>/, `<div class="muted small">From ${esc(x.e.entity)}'s What I Paid (Edit Bin)</div>`);
+    if (x && x.e && x.e.refund) return html.replace(/<div class="mentrybtns">[\s\S]*?<\/div>/, `<div class="muted small">From the DOA report on the ${esc(x.e.saleDate ? `${prettyShort(x.e.saleDate)} ` : "")}sale. Change it on that sale's page in the Sales Log.</div>`);
     return x && x.e && x.e.item && !this._canEditLog(x.e.item) ? html.replace(/<button class="primary alt" id="mentryedit"[^>]*>✏️ Edit<\/button>/, "") : html;
   }
   _summaryFor(d0) {
@@ -427,19 +439,30 @@ class IsopodRoomCard extends RoomCardBase {
     return "";
   }
   // a Mixed bin added through a script that didn't save the flag gets it here (quietly: the bin itself is saved)
+  async _setRack(name, rack) {
+    const nb = ((await this._fresh(I_BINS)) || this._items(I_BINS)).find((x) => x.summary === name);
+    if (!nb || !rack) return;
+    try { await this._hass.callService("todo", "update_item", { entity_id: I_BINS, item: nb.uid, description: JSON.stringify(this._stamp(I_BINS, { ...parse(nb.description), rack, updated: Date.now() })) }); } catch (e) { /* Edit Bin can set it */ }
+  }
   async _ensureMixed(name) {
     const nb = ((await this._fresh(I_BINS)) || this._items(I_BINS)).find((x) => x.summary === name);
     if (!nb || isMixed(parse(nb.description))) return;
     try { await this._hass.callService("todo", "update_item", { entity_id: I_BINS, item: nb.uid, description: JSON.stringify(this._stamp(I_BINS, { ...parse(nb.description), mixed: true })) }); } catch (e) { /* Edit Bin can turn it on */ }
   }
-  // a bin made by a split carries its parent's line: the parent bin, line, source, generation and Selected For
-  async _setLineage(newName, fromName) {
+  // a bin made by a split carries its parent's line: the parent bin, line, source, Selected For and the next generation
+  // ("F2" → "F3"), and its Rack Or Shelf and notes (importfix: l-collector fixed five fields after every split). o.rack: the
+  // rack the split's form gave
+  async _setLineage(newName, fromName, o = {}) {
     const bins = (await this._fresh(I_BINS)) || this._items(I_BINS), nb = bins.find((x) => x.summary === newName), pb = bins.find((x) => x.summary === fromName);
     if (!nb || !pb) return;
     const p = parse(pb.description), next = { ...parse(nb.description), parent: fromName };
     if (isMixed(p)) { next.mixed = true; for (const k of LINE_KEYS) delete next[k]; try { await this._hass.callService("todo", "update_item", { entity_id: I_BINS, item: nb.uid, description: JSON.stringify(this._stamp(I_BINS, next)) }); } catch (e) { /* the split is saved */ } return; }
     for (const k of LINE_KEYS) if (p[k] != null && String(p[k]).trim() !== "") next[k] = p[k];
+    if (next.gen) next.gen = nextGen(next.gen);
     if (!next.line && nameLine(fromName)) next.line = nameLine(fromName);
+    const rack = o.rack != null && String(o.rack).trim() ? String(o.rack).trim().slice(0, 40) : p.rack;
+    if (rack && !next.rack) next.rack = rack;
+    if (p.notes && !next.notes) next.notes = p.notes;
     try { await this._hass.callService("todo", "update_item", { entity_id: I_BINS, item: nb.uid, description: JSON.stringify(this._stamp(I_BINS, next)) }); } catch (e) { /* the split itself is saved; the Line row just stays empty */ }
   }
   // the colony's Line row: one line, only when something is set ("Line B · F2 · From Bug Co · Split From Dairy Cow #1 · Selected For High White")
@@ -1120,6 +1143,17 @@ class IsopodRoomCard extends RoomCardBase {
   // ✕ on Edit Bin or Edit Entry goes back to the popup it was opened from
   // the Isopod app's species guide (apps/isopod/src/isoguide.js): only with the app layout, so the dashboard is unchanged
   _ig() { const G = this._config && this._config.layout === "app" && window.ARC && window.ARC.ISOGUIDE; return G || null; }
+  // a bin's species for the Bins export: its guide entry as the guide finds it again ("Porcellio laevis Dairy Cow",
+  // 'Cubaris sp. "Rubber Ducky"'), else the scientific name on its care card; "" when it has neither (importfix)
+  _speciesOut(d) {
+    const G = this._ig(), e = G && G.byId && typeof d.guide === "string" && d.guide ? G.byId(d.guide) : null;
+    if (e) {
+      for (const t of [e.morphOf ? `${e.sci} ${e.n}` : e.sci, e.n, e.morphOf ? `${e.ofN} ${e.n}` : ""]) { if (!t) continue; try { const m = G.match(t); if (m && m.id === e.id) return t; } catch (err) { /* next */ } }
+      return e.morphOf ? `${e.sci} ${e.n}` : e.sci || e.n;
+    }
+    const m = /\(([^()]+)\)\s*$/.exec(String((d.care && typeof d.care === "object" && d.care.name) || ""));
+    return m ? m[1].trim() : "";
+  }
   _closeTo() {
     const s = this._state;
     if (this._ig() && this._ig().closeTo(this)) return true;
@@ -1229,12 +1263,22 @@ class IsopodRoomCard extends RoomCardBase {
       item: e.item, date: e.date, sortKey: e.sortKey, price: e.price, qty: e.qty, entity: e.species || "General", noTank: !e.species,
       cat: e.cat || (sale || e.species ? "Isopods" : "Other"), what: e.what || "", seller: e.seller || "", platform: e.platform || "",
       ...(sale && !e.species && isoCat(e.cat) ? { needsWhere: "Bin" } : {}),
-      ...(sale ? { buyer: e.buyer, isTrade: e.event === "Traded", fee: (+e.fee || 0) + (e.item && e.item._d && e.item._d.doa && priceOf(e.item._d.doa.refund) > 0 ? priceOf(e.item._d.doa.refund) : 0) } : {}),
+      ...(sale ? { buyer: e.buyer, isTrade: e.event === "Traded", fee: +e.fee || 0 } : {}),
+      // (Pro shipping: Shipping Charged is part of the price, Postage Paid counts with the fees: MONEY.postOf)
+      ...(sale && e.item && e.item._d && e.item._d.ship && typeof e.item._d.ship === "object" ? (() => { const sh = e.item._d.ship, a = priceOf(sh.charged) || 0, b = priceOf(sh.postage) || 0; return { ...(a > 0 ? { shipIn: a } : {}), ...(b > 0 ? { postage: b } : {}) }; })() : {}),
     });
     // a trade has no price; a sale or purchase saved without one is listed under Need A Look, not in the totals
     const moneySales = moneyEvs.filter((e) => (e.event === "Sold" && !e.noPrice) || e.event === "Traded").map((e) => row(e, true));
     const moneySpends = moneyEvs.filter((e) => e.event === "Bought" && !e.noPrice).map((e) => row(e, false));
     const moneyUnpriced = moneyEvs.filter((e) => e.noPrice && e.event !== "Traded" && e.kind === "event").map((e) => ({ ...row(e, e.event === "Sold"), sale: e.event === "Sold", noPrice: true }));
+    // a DOA refund (the sale page's Buyer Reports DOA) is its own row on the day it was reported: Spent, category Refunds,
+    // never folded into the sale's fees (Seller sim D28: it landed in the sale's month, called a fee)
+    moneyEvs.filter((e) => e.kind === "event" && (e.event === "Sold" || e.event === "Traded")).forEach((e) => {
+      const doa = e.item && e.item._d && e.item._d.doa, rf = doa && typeof doa === "object" ? priceOf(doa.refund) : 0; if (!(rf > 0)) return;
+      const date = careIso(doa.date) || e.date || "", nm = e.what || e.species || "Sale";
+      moneySpends.push({ item: { uid: `refund:${e.item.uid}`, summary: `${prettyShort(date) || "Undated"} · ${e.species || "General"} · Refund`, description: "", _d: { refund: true } }, refund: true, saleUid: e.item.uid, saleDate: e.date || "",
+        date, sortKey: date ? dnum(date) + 1 : (e.sortKey || 0) + 1, price: Math.round(rf * 100) / 100, qty: 0, entity: e.species || "General", noTank: !e.species, cat: "Refunds", what: `Refund: ${nm}`, seller: "", buyer: e.buyer || "", platform: e.platform || "" });
+    });
     // a bin's starter price (Add Species, Edit Bin) with no purchase logged for it counts as a purchase on its Added day
     bins.forEach((bn) => {
       const d = bn._d, pr = priceOf(d.starterPrice);
@@ -1273,7 +1317,7 @@ class IsopodRoomCard extends RoomCardBase {
 
   // the names used before in Money, this bin's first (the What box's suggestions)
   _isoNames(bin) {
-    const m = this._model(), all = [...m.money.sales, ...m.money.spends].filter((e) => e.what && !e.starter).sort((x, y) => (y.sortKey || 0) - (x.sortKey || 0));
+    const m = this._model(), all = [...m.money.sales, ...m.money.spends].filter((e) => e.what && !e.starter && !e.refund).sort((x, y) => (y.sortKey || 0) - (x.sortKey || 0));
     const pick = bin ? all.filter((e) => e.entity === bin).concat(all.filter((e) => e.entity !== bin)) : all;
     const seen = new Set(), out = [];
     pick.forEach((e) => { const n = String(e.what).trim().replace(/\s+/g, " "), k = MONEY_FOLD(n); if (n && !seen.has(k)) { seen.add(k); out.push(n); } });
@@ -1366,16 +1410,47 @@ class IsopodRoomCard extends RoomCardBase {
   }
   // the Sale form's collapsed "📦 Shipped" row (0 taps when not shipped): ship date, heat / cold pack, carrier, tracking.
   // Saved on the sale entry as `ship` {date, pack: "heat"|"cold"|"", carrier, track} after it's logged (_logWith)
+  // Leaflitter Pro (the dashboard always): a sale's Shipping Charged and Postage Paid
+  _proShip() { const P = window.IsoPro; return !P || P.active !== false; }
+  // the last Shipped row's carrier and pack, kept on this device (Seller sim: retyped every sale; the platform: shared.js)
+  _shipLast() { try { const v = JSON.parse(window.localStorage.getItem("isopod/pref.shipLast") || "{}"); return v && typeof v === "object" ? v : {}; } catch (e) { return {}; } }
+  _shipKeep(o) { try { window.localStorage.setItem("isopod/pref.shipLast", JSON.stringify({ ...this._shipLast(), ...o })); } catch (e) { /* kept next time */ } }
   _shipHtml() {
-    const s = this._state, o = s.saleShip || {}, used = [...new Set(this._model().parsed.map((p) => p.item && p.item._d && p.item._d.ship && p.item._d.ship.carrier).filter(Boolean))];
+    const s = this._state, last = this._shipLast(), o = s.saleShip || { carrier: typeof last.carrier === "string" ? last.carrier.slice(0, 40) : "", pack: ["heat", "cold"].includes(last.pack) ? last.pack : "" }, used = [...new Set(this._model().parsed.map((p) => p.item && p.item._d && p.item._d.ship && p.item._d.ship.carrier).filter(Boolean))];
     const carriers = [...new Set([...used, "USPS", "UPS", "FedEx"])].slice(0, 12);
     return `<details class="shiprow" id="sship" ${o.open ? "open" : ""} style="margin:6px 0 4px"><summary style="min-height:48px;display:flex;align-items:center;cursor:pointer;font-weight:600">📦 Shipped (Optional)</summary>
       <div class="row2"><label>Ship Date<input id="sh_date" type="date" value="${esc(o.date || todayStr())}"></label><label>Heat Or Cold Pack<select id="sh_pack"><option value="">No Pack</option><option value="heat" ${o.pack === "heat" ? "selected" : ""}>🔥 Heat Pack</option><option value="cold" ${o.pack === "cold" ? "selected" : ""}>❄️ Cold Pack</option></select></label></div>
       <div class="row2"><label>Carrier<input id="sh_car" maxlength="40" list="sh_carl" autocomplete="off" placeholder="USPS, UPS, FedEx" value="${esc(o.carrier || "")}"></label><label>Tracking (Optional)<input id="sh_trk" maxlength="60" autocomplete="off" value="${esc(o.track || "")}"></label></div>
+      ${this._proShip() ? `<div class="row2"><label>Shipping Charged $ (Optional)<input id="sh_in" inputmode="decimal" autocomplete="off" placeholder="0" value="${esc(o.charged ?? "")}"></label><label>Postage Paid $ (Optional)<input id="sh_post" inputmode="decimal" autocomplete="off" placeholder="0" value="${esc(o.postage ?? "")}"></label></div><div class="muted small">Shipping Charged is part of Total Received; Postage Paid counts as Spent.</div>`
+        : `<button class="link small" id="sh_pro" style="min-height:44px">⭐ Shipping Charged And Postage Paid (Pro)</button>`}
       <datalist id="sh_carl">${carriers.map((c) => `<option value="${esc(c)}"></option>`).join("")}</datalist></details>`;
   }
+  // a sale's shipping money boxes (Pro): {charged, postage} or {err}; blank is none. Charged can't be more than the total
+  _shipMoney(idIn, idPost, total) {
+    const r = this.shadowRoot, out = {};
+    for (const [id, k, label] of [[idIn, "charged", "Shipping Charged"], [idPost, "postage", "Postage Paid"]]) {
+      const el = r.getElementById(id), t = el ? el.value.trim() : ""; if (!t) continue;
+      if (badComma(t)) return { err: `⚠️ ${label}: Use A Period For Decimals (3.5)` };
+      const x = readNum(t, "money", label); if (x.err) return { err: x.err };
+      if (x.v > 0) out[k] = Math.round(x.v * 100) / 100;
+    }
+    if (out.charged && total != null && out.charged > total) return { err: `⚠️ Shipping Charged Can't Be More Than Total Received (${fmtMoney(total)}): Total Received Includes It` };
+    return out;
+  }
+  // a heat or cold pack shipped takes one off the matching Supply ("Heat Packs"), when its On Hand is a number: {note, undo}
+  async _packOff(pack) {
+    const re = pack === "heat" ? /heat\s*-?\s*packs?/i : pack === "cold" ? /(cold|ice)\s*-?\s*packs?/i : null; if (!re) return {};
+    const sup = this._supplies().find((x) => re.test(x.summary || "") && this._supQty(x._d).n != null); if (!sup) return {};
+    const was = sup._d.qty, sq = this._supQty(sup._d); if (!(sq.n > 0)) return { note: ` · ⚠️ ${sup.summary} Is Already At 0` };
+    const n = Math.max(0, Math.round((sq.n - 1) * 1000) / 1000);
+    try { await this._hass.callService("todo", "update_item", { entity_id: I_SUP, item: sup.uid, description: JSON.stringify(this._stamp(I_SUP, { ...sup._d, qty: n, ...(sq.unit && !sup._d.unit ? { unit: sq.unit } : {}), updated: Date.now() })) }); }
+    catch (e) { return { note: ` · ⚠️ ${sup.summary} Not Taken Off: ${e.message || e}` }; }
+    return { note: ` · ${sup.summary} Now ${fmtCount(n)}${this._supLow({ _d: { ...sup._d, qty: n } }) ? " (Low)" : ""}`, undo: async () => {
+      try { const cur = this._supplies().find((x) => x.uid === sup.uid); if (!cur) return ""; await this._hass.callService("todo", "update_item", { entity_id: I_SUP, item: sup.uid, description: JSON.stringify(this._stamp(I_SUP, { ...cur._d, qty: this._supQty(cur._d).n === n ? was : (this._supQty(cur._d).n || 0) + 1, updated: Date.now() })) }); return ` · ${sup.summary} Back To ${fmtCount(+was || 0)}`; }
+      catch (e) { return ` · ⚠️ ${sup.summary} Not Put Back: ${e.message || e}`; } } };
+  }
   // what the Shipped row says: null when it's closed (not shipped), else {ship} or {err}
-  _shipRead() {
+  _shipRead(total) {
     const r = this.shadowRoot, box = r.getElementById("sship");
     if (!box || !box.open) return null;
     const g = (id) => (r.getElementById(id) ? r.getElementById(id).value.trim() : "");
@@ -1385,10 +1460,11 @@ class IsopodRoomCard extends RoomCardBase {
     const ship = { date, pack: ["heat", "cold"].includes(g("sh_pack")) ? g("sh_pack") : "" };
     const car = g("sh_car").slice(0, 40), trk = g("sh_trk").replace(/\s+/g, "").slice(0, 60);
     if (car) ship.carrier = car; if (trk) ship.track = trk;
+    if (this._proShip()) { const sm = this._shipMoney("sh_in", "sh_post", total); if (sm.err) return { err: sm.err }; Object.assign(ship, sm); }
     return { ship };
   }
   // a short line for a shipped sale: "📦 Shipped Dec 26 · Heat Pack · USPS"
-  _shipTxt(sh) { return sh && typeof sh === "object" ? [`📦 Shipped${sh.date ? ` ${prettyShort(sh.date)}` : ""}`, sh.pack === "heat" ? "Heat Pack" : sh.pack === "cold" ? "Cold Pack" : "", sh.carrier || ""].filter(Boolean).join(" · ") : ""; }
+  _shipTxt(sh) { return sh && typeof sh === "object" ? [`📦 Shipped${sh.date ? ` ${prettyShort(sh.date)}` : ""}`, sh.pack === "heat" ? "Heat Pack" : sh.pack === "cold" ? "Cold Pack" : "", sh.carrier || "", priceOf(sh.charged) > 0 ? `${fmtMoney(priceOf(sh.charged))} Shipping Charged` : "", priceOf(sh.postage) > 0 ? `${fmtMoney(priceOf(sh.postage))} Postage` : ""].filter(Boolean).join(" · ") : ""; }
   // log an entry, then add fields the script doesn't take (a sale's ship) or do a step after it (a Top-Up's supply):
   // one toast, and its Undo takes back both. after(result) → {note, undo} (undo → the words added to the Undo toast)
   async _logWith(data, busyKey, after) {
@@ -1477,13 +1553,17 @@ class IsopodRoomCard extends RoomCardBase {
         if (fee) d.fee = fee;
         if (date && date !== todayStr()) d.date = date;
         const over = forVal && qty ? this._overCount(forVal, qty) : ""; if (over) { this._refuse(over); return false; }
-        const sh = isTrade && !this.shadowRoot.getElementById("sship") ? null : this._shipRead();
+        const sh = isTrade && !this.shadowRoot.getElementById("sship") ? null : this._shipRead(price);
         if (sh && sh.err) { this._refuse(sh.err.replace(/^⚠️ /, "")); return false; }
         if (!sh) return this._logVia("isopod_log", d, "sale", I_LOG, forVal ? this._countNote(forVal, d.event, qty) : "");
         const cn = forVal ? this._countNote(forVal, d.event, qty) : "";
+        this._shipKeep({ carrier: sh.ship.carrier || "", pack: sh.ship.pack || "" });
         const ok = await this._logWith(d, "sale", async (res) => {
-          try { await this._patchEntry(res.id, { ship: sh.ship }); return { note: ` · ${this._shipTxt(sh.ship)}${cn}` }; }
+          let note;
+          try { await this._patchEntry(res.id, { ship: sh.ship }); note = ` · ${this._shipTxt(sh.ship)}`; }
           catch (e) { return { note: ` · ⚠️ Shipping Not Saved: ${e.message || e}${cn}` }; }
+          const pk = await this._packOff(sh.ship.pack);
+          return { note: `${note}${pk.note || ""}${cn}`, ...(pk.undo ? { undo: pk.undo } : {}) };
         });
         if (ok) this._state.saleShip = null;
         return ok;
@@ -1500,6 +1580,7 @@ class IsopodRoomCard extends RoomCardBase {
       <label>Rack Or Shelf<input id="ed_rack" maxlength="40" value="${esc(d.rack ?? "")}" placeholder="Optional: Rack A, Shelf 2"></label>
       <div class="row2"><label>Starter Size<input id="ed_starterSize" inputmode="numeric" value="${esc(d.starterSize ?? "")}" placeholder="Optional"></label><label>What I Paid $<input id="ed_starterPrice" inputmode="decimal" value="${esc(d.starterPrice ?? "")}" placeholder="Optional"></label></div>
       <label>Notes<textarea id="ed_notes" rows="4">${esc(d.notes ?? "")}</textarea></label>
+      ${isMixed(d) ? "" : `<label class="chk" style="min-height:48px"><input type="checkbox" id="ed_salestock" ${d.saleStock === true ? "checked" : ""}>Sale Stock (Keep No Breeding Group)</label><div class="muted small">Every animal in this bin is for sale: the Available List keeps none of them back. The line's other bins keep its breeding group.</div>`}
       <div class="row2"><label class="chk"><input type="checkbox" id="ed_q" ${quarOf(d) ? "checked" : ""}>In Quarantine</label><label>Quarantine Days<input id="ed_qdays" inputmode="numeric" value="${esc(d.quarantine && d.quarantine.days ? d.quarantine.days : "")}" placeholder="28"></label></div>${quarBad(d) ? `<div class="muted small">Quarantine was saved since ${esc(quarBad(d).slice(0, 24))}, which isn't a real date, so it is off. Tick In Quarantine to start it today.</div>` : ""}
       <label class="chk" style="min-height:48px"><input type="checkbox" id="ed_mixed" ${(this._state.edMixed != null ? this._state.edMixed : isMixed(d)) ? "checked" : ""}>Mixed Bin (Cleanup Crew)</label><div class="muted small">${esc(MIXED_HINT)}</div>
       ${(this._state.edMixed != null ? this._state.edMixed : isMixed(d)) ? "" : `<details class="lineedit" ${LINE_KEYS.some((k) => d[k] != null && String(d[k]).trim() !== "") || d.parent ? "open" : ""} style="margin:10px 0 4px"><summary style="min-height:48px;display:flex;align-items:center;cursor:pointer;font-weight:600">🧬 Line (Optional) · One Line Per Bin</summary>
@@ -1531,6 +1612,8 @@ class IsopodRoomCard extends RoomCardBase {
     const cur = parse((this._items(I_BINS).find((x) => x.uid === b.uid) || {}).description);
     // Mixed Bin (Cleanup Crew): on any time (its Line and Generation go); off only while one kind came in
     const mixEl = r.getElementById("ed_mixed"), mixOn = mixEl ? mixEl.checked : isMixed(base), mixCh = mixOn !== isMixed(base);
+    // Sale Stock (the Available List keeps none of this bin back; isosell.js readyFor)
+    const ssEl = r.getElementById("ed_salestock"), ssOn = ssEl ? ssEl.checked && !mixOn : base.saleStock === true && !mixOn, ssCh = ssOn !== (base.saleStock === true);
     const keys = ["count", "added", "rack", "notes", "starterSize", "starterPrice", ...(mixOn ? [] : LINE_KEYS)];
     const shown = (d, k) => (k === "count" ? countBox(d) : d[k] ?? "");
     const fields = Object.fromEntries(keys.map((k) => [k, r.getElementById(`ed_${k}`) ? box(`ed_${k}`, shown(base, k)) : String(base[k] ?? "")]));
@@ -1572,7 +1655,7 @@ class IsopodRoomCard extends RoomCardBase {
     const gt = this._ig() ? this._ig().editRead(this, base) : { changed: false };
     if (gt.err) { this._refuse(gt.err); return; }
     const ch = this._diff(Object.fromEntries(keys.map((k) => [k, shown(base, k)])), fields);
-    if (!Object.keys(ch).length && !renamed && !evCh && !qCh && !mxCh && !mixCh && !gt.changed) { this._toast("No Changes"); s.editing = null; s.edBase = null; this._render(); return; }
+    if (!Object.keys(ch).length && !renamed && !evCh && !qCh && !mxCh && !mixCh && !ssCh && !gt.changed) { this._toast("No Changes"); s.editing = null; s.edBase = null; this._render(); return; }
     const moved = Object.keys(ch).filter((k) => String(shown(cur, k)) !== String(shown(base, k)));
     if (moved.length) { this._toast(`⚠️ This Bin Changed While You Were Editing (${moved.map((k) => ({ count: "Count", added: "Added", rack: "Rack Or Shelf", notes: "Notes", starterSize: "Starter Size", starterPrice: "What I Paid", line: "Line", lineFrom: "From", gen: "Generation", selFor: "Selected For" }[k])).join(", ")}). Close And Reopen Edit.`); return; }
     for (const [k, kind, label] of [["starterSize", "count", "Starter Size"], ["starterPrice", "money", "What I Paid"]]) {
@@ -1605,6 +1688,7 @@ class IsopodRoomCard extends RoomCardBase {
     if (mxCh) { if (mxEl.checked) next.maintExact = true; else delete next.maintExact; }
     if (mixCh) { if (mixOn) { next.mixed = true; delete next.line; delete next.gen; } else delete next.mixed; }
     if (gt.changed) { if (gt.tgt) next.tgt = gt.tgt; else delete next.tgt; }
+    if (ssCh) { if (ssOn) next.saleStock = true; else delete next.saleStock; }
     for (const [k, v] of Object.entries(ch)) {
       if (v === "") { delete next[k]; if (k === "count") { delete next.countNote; delete next.countBase; } }
       else next[k] = v;
@@ -1612,7 +1696,7 @@ class IsopodRoomCard extends RoomCardBase {
     s.busy = "bin";
     let msg = "";
     try {
-      if (Object.keys(ch).length || renamed || evCh || qCh || mxCh || mixCh || gt.changed) await this._hass.callService("todo", "update_item", { entity_id: I_BINS, item: b.uid, description: JSON.stringify(this._stamp(I_BINS, next)), ...(renamed ? { rename: newName } : {}) });
+      if (Object.keys(ch).length || renamed || evCh || qCh || mxCh || mixCh || ssCh || gt.changed) await this._hass.callService("todo", "update_item", { entity_id: I_BINS, item: b.uid, description: JSON.stringify(this._stamp(I_BINS, next)), ...(renamed ? { rename: newName } : {}) });
       if (renamed) { msg += await this._renameLog(b.summary, newName); s.open = newName; }
       if (logCount != null) {
         const was = countText(cur);
@@ -1620,7 +1704,7 @@ class IsopodRoomCard extends RoomCardBase {
         msg += res.ok ? ` · Count Logged${this._countNote(newName, "Count Update", logCount)}` : ` · ⚠️ Count Not Saved: ${res.error || "unknown error"}`;
         if (!res.ok && !Object.keys(ch).length && !renamed) { this._toast(`⚠️ Count Not Saved: ${res.error || "unknown error"}`); return; }
       }
-      this._toast(`✅ Saved: ${newName}${mixCh ? (mixOn ? " · Mixed Bin On" : " · Mixed Bin Off") : ""}${msg}`);
+      this._toast(`✅ Saved: ${newName}${mixCh ? (mixOn ? " · Mixed Bin On" : " · Mixed Bin Off") : ""}${ssCh ? (ssOn ? " · Sale Stock On" : " · Sale Stock Off") : ""}${msg}`);
       s.editing = null; s.edBase = null; s.edMixed = null;
     } catch (e) {
       this._toast(`⚠️ Not Saved: ${e.message || e}`);
@@ -1717,15 +1801,19 @@ class IsopodRoomCard extends RoomCardBase {
   // ---------- export: CSV of bins, log, money and a full backup (every isopod list and the page settings) ----------
   _exportData(kind) {
     const m = this._model(), day = todayStr();
-    if (kind === "bins") return { name: `isopods-bins-${day}.csv`, csv: true, text: toCsv([["Name", "Kind", "Count", "Count As Typed", "Added", "Last Misted", "Protein", "Calcium", "Mancae Seen", "Problem", "Quarantine Since", "Archived", "Starter Size", "Starter Price", "Notes"],
-      ...m.bins.map((b) => { const d = b._d, c = binCount(d); return [b.summary, d.kind === "springtail" ? "Springtails" : "Isopods", c.n, c.text, iAddedIso(d.added) || d.added || "", careIso(d.last_care) || d.last_care || "", careIso(d.protein) || d.protein || "", careIso(d.calcium) || d.calcium || "", careIso(d.mancae) || d.mancae || "", d.problem || "", d.quarantine && d.quarantine.since || "", d.archived ? "Yes" : "", d.starterSize ?? "", d.starterPrice ?? "", d.notes || ""]; })]) };
+    // (importfix: the same headings Leaflitter's Import From A Spreadsheet reads, lineage, rack, species and schedules included,
+    // so an export imports back as it was: test5980)
+    if (kind === "bins") return { name: `isopods-bins-${day}.csv`, csv: true, text: toCsv([["Name", "Kind", "Count", "Count As Typed", "Species", "Rack Or Shelf", "Line", "Generation", "From", "Selected For", "Split From", "Added", "Last Misted", "Protein", "Calcium", "Mancae Seen", "Top-Up", "Problem", "Quarantine Since", "Quarantine Days", "Archived", "Starter Size", "Starter Price", "Misting Every (Days)", "Protein Every (Days)", "Calcium Every (Days)", "Top-Up Every (Days)", "Notes"],
+      ...m.bins.map((b) => { const d = b._d, c = binCount(d), q = d.quarantine && typeof d.quarantine === "object" ? d.quarantine : null, ev = (k) => (d.every && d.every[k] != null && d.every[k] !== "" ? d.every[k] : "");
+        return [b.summary, d.kind === "springtail" ? "Springtails" : isMixed(d) ? "Mixed Bin" : "Isopods", c.n, c.text, this._speciesOut(d), d.rack || "", d.line || "", d.gen || "", d.lineFrom || "", d.selFor || "", d.parent || "", iAddedIso(d.added) || d.added || "", careIso(d.last_care) || d.last_care || "", careIso(d.protein) || d.protein || "", careIso(d.calcium) || d.calcium || "", careIso(d.mancae) || d.mancae || "", careIso(d.topup) || d.topup || "", d.problem || "", (q && q.since) || "", (q && q.since && q.days) || "", d.archived ? "Yes" : "", d.starterSize ?? "", d.starterPrice ?? "", ev("mist"), ev("protein"), ev("calcium"), ev("topup"), d.notes || ""]; })]) };
     if (kind === "log") return { name: `isopods-log-${day}.csv`, csv: true, text: toCsv([["Date", "Bin", "Event", "How Many", "Price", "What", "Category", "Buyer", "From", "Platform", "Fees", "Note", "Line"],
       ...m.parsed.filter((p) => p.kind !== "week").sort((x, y) => (x.sortKey || 0) - (y.sortKey || 0)).map((p) => { const d = p.item._d || {}; return p.kind === "event" ? [p.date, p.species || "General", p.event, d.qty ?? "", d.price ?? "", d.what || "", d.cat || "", d.buyer || "", d.seller || "", d.platform || "", d.fee ?? "", d.note || "", p.item.summary || ""] : [p.date || "", p.species || "", p.event || "", p.qty || "", p.price || "", "", "", p.buyer || "", "", "", "", p.note || "", p.item.summary || ""]; })]) };
     if (kind === "money") {
-      const rows = [...m.money.sales.map((e) => ({ e, k: e.isTrade ? "Trade" : "Sale" })), ...m.money.spends.map((e) => ({ e, k: "Purchase" })), ...m.money.unpriced.map((e) => ({ e, k: e.sale ? "Sale" : "Purchase" }))].sort((x, y) => (x.e.sortKey || 0) - (y.e.sortKey || 0));
+      const rows = [...m.money.sales.map((e) => ({ e, k: e.isTrade ? "Trade" : "Sale" })), ...m.money.spends.map((e) => ({ e, k: e.refund ? "Refund" : "Purchase" })), ...m.money.unpriced.map((e) => ({ e, k: e.sale ? "Sale" : "Purchase" }))].sort((x, y) => (x.e.sortKey || 0) - (y.e.sortKey || 0));
       const st = (e) => ({ open: "On Order", arrived: "Arrived", cancelled: "Cancelled" }[((e.item && e.item._d) || {}).order] || "");
-      return { name: `isopods-money-${day}.csv`, csv: true, text: toCsv([["Date", "Kind", "Bin", "What", "How Many", "Amount", "Fees", "Category", "Buyer / From", "Platform", "Status", "Note"],
-        ...rows.map(({ e, k }) => [e.date || "", k, e.noTank ? "General" : e.entity, e.what || "", e.qty || "", e.noPrice ? "" : e.price, e.fee || "", e.cat || "", k === "Purchase" ? e.seller || "" : e.buyer || "", e.platform || "", st(e), ((e.item && e.item._d) || {}).note || ""])]) };
+      return { name: `isopods-money-${day}.csv`, csv: true, text: toCsv([["Date", "Kind", "Bin", "What", "How Many", "Amount", "Fees", "Category", "Buyer / From", "Platform", "Status", "Note", "Shipping Charged", "Postage Paid", "Carrier", "Tracking"],
+        // (money to the cent: 14.62, never 14.620000000000001; a refund is its own dated row, Kind Refund)
+        ...rows.map(({ e, k }) => [e.date || "", k, e.noTank ? "General" : e.entity, e.what || "", e.qty || "", e.noPrice ? "" : cents(e.price), e.fee ? cents(e.fee) : "", e.cat || "", k === "Purchase" ? e.seller || "" : e.buyer || "", e.platform || "", st(e), ((e.item && e.item._d) || {}).note || "", ...(() => { const sh = (k === "Sale" || k === "Trade") && e.item && e.item._d && e.item._d.ship && typeof e.item._d.ship === "object" ? e.item._d.ship : {}; return [e.shipIn ? cents(e.shipIn) : "", e.postage ? cents(e.postage) : "", sh.carrier || "", sh.track || ""]; })()])]) };
     }
     const list = (eid) => this._items(eid).map((x) => ({ summary: x.summary, status: x.status, data: parse(x.description) }));
     return { name: `isopods-backup-${day}.json`, csv: false, text: JSON.stringify({ format: "isopod-backup", v: 1, made: new Date().toISOString(), lists: { bins: list(I_BINS), log: list(I_LOG), supplies: list(I_SUP), deleted: list(I_DEL), notes: list(I_NOTES) } }, null, 1) };
@@ -1971,6 +2059,7 @@ class IsopodRoomCard extends RoomCardBase {
     const since = cu || iAddedIso(b._d.added);
     return !!since && daysBetween(since, todayStr()) > 90;
   }
+  _probLabel(p) { return probLabel(p); } // ("Mold Since Jan 28", for the app's screens)
   _weekStart() { const t = todayStr(); return addDays(t, -((new Date(dnum(t)).getUTCDay() + 6) % 7)); }
   _tendBin(species, toast = true) {
     const data = { species, event: "Misted & Fed" };
@@ -2027,6 +2116,7 @@ class IsopodRoomCard extends RoomCardBase {
     const count = r.getElementById("newcount").value.trim();
     const sizeRaw = r.getElementById("newsize") ? r.getElementById("newsize").value.trim() : "";
     const priceRaw = r.getElementById("newprice") ? r.getElementById("newprice").value.trim().replace(/^\$/, "") : "";
+    const rack = r.getElementById("newrack") ? r.getElementById("newrack").value.trim().replace(/\s+/g, " ").slice(0, 40) : "";
     if (s.adding) return; // a second tap while it is adding
     if (!species) { this._toast("⚠️ Type The Species Name"); return; }
     if (binNameErr(species)) { this._refuse(binNameErr(species)); return; }
@@ -2039,7 +2129,7 @@ class IsopodRoomCard extends RoomCardBase {
     if (count && badComma(count)) { this._refuse("Rough Count: Use A Period For Decimals (3.5)"); return; }
     if (count && countParse(count).n == null) { this._refuse("Rough Count Must Be A Number, A Range Like 20-30, Or 1.5k"); return; }
     const data = { species, count: count || (sz.v ? String(sz.v) : "") };
-    if ((r.getElementById("newkind") || {}).value === "springtail") return this._addCulture(species, data, pr.v, sz.v);
+    if ((r.getElementById("newkind") || {}).value === "springtail") { const ok = await this._addCulture(species, data, pr.v, sz.v); if (ok && rack) await this._setRack(species, rack); return ok; }
     if (sz.v != null) data.starterSize = sz.v;
     if (pr.v != null) data.starterPrice = pr.v;
     if (mixed) data.mixed = true; // (a Mixed bin links no guide species)
@@ -2051,6 +2141,7 @@ class IsopodRoomCard extends RoomCardBase {
     if (res.ok) { if (s.modal === "add") s.modal = null; this._edKey = null; s.newMixed = false; }
     // (a Home Assistant whose isopod_add doesn't know `mixed` yet: the card sets it on the new bin itself)
     if (res.ok && mixed) await this._ensureMixed(species);
+    if (res.ok && rack) await this._setRack(species, rack); // (Rack Or Shelf: the Tending Round walks the bins by it)
     // the starter price is a purchase in Money (How Many = the starter size; the bin's count is the rough count already)
     let buyNote = "";
     if (res.ok && pr.v > 0) {
@@ -2168,7 +2259,7 @@ class IsopodRoomCard extends RoomCardBase {
     if (qq) { const left = daysBetween(todayStr(), qq.end); flagBits.push(left > 0 ? `🩺 Quarantine: ${left} Day${left === 1 ? "" : "s"} Left` : "🩺 Quarantine Done"); }
     if (d.kind === "springtail") flagBits.unshift("🌀 Springtails");
     if (this._openOrders(b.summary).length) flagBits.push(`📦 On Order`);
-    if (this._show("flags") && d.problem) flagBits.push(`⚠️ ${esc(String(d.problem).split(":")[0])}`);
+    if (this._show("flags") && d.problem) flagBits.push(`⚠️ ${esc(probLabel(d.problem))}`);
     const flags = flagBits.join(" · ");
     const diff = researching ? "⏳ Researching Care…" : !d.care ? "" : care.error ? "⚠️ Research Failed" : esc(care.looks || String(care.difficulty || "").split(/[;,.]/)[0]);
     return `<button class="tile ${ok ? "done" : "due"}" data-open="${esc(b.summary)}">
@@ -2224,10 +2315,11 @@ class IsopodRoomCard extends RoomCardBase {
         <div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1">Add A Colony</div><button class="x" id="close" aria-label="Close">✕</button></div>
         <label>Kind<select id="newkind"><option value="">Isopods</option><option value="springtail">Springtails (Culture)</option></select></label>
         <label>Species (As On The Bin)<input id="newname" maxlength="80" placeholder="Rubber Ducky"></label>
-        <label class="chk" style="min-height:48px"><input type="checkbox" id="newmixed" ${s.newMixed ? "checked" : ""}>Mixed Bin (Cleanup Crew)</label><div class="muted small">${esc(MIXED_HINT)}</div>
-        ${this._ig() ? this._ig().addHtml(this) : ""}
         <label>Rough Count (Optional)<input id="newcount" placeholder="20, 20-30 Or 1.5k"></label>
         <div class="row2"><label>Starter Size<input id="newsize" inputmode="numeric" placeholder="Optional"></label><label>What I Paid $<input id="newprice" inputmode="decimal" placeholder="Optional"></label></div>
+        ${(() => { const racks = [...new Set(live.map((x) => String(x._d.rack || "").trim()).filter(Boolean))].sort((a, z) => a.localeCompare(z, "en", { numeric: true })).slice(0, 40); return `<label>Rack Or Shelf (Optional)<input id="newrack" maxlength="40" placeholder="Rack A, Shelf 2"${racks.length ? ' list="newracks"' : ""}></label>${racks.length ? `<datalist id="newracks">${racks.map((x) => `<option value="${esc(x)}"></option>`).join("")}</datalist>` : ""}`; })()}
+        <label class="chk" style="min-height:48px"><input type="checkbox" id="newmixed" ${s.newMixed ? "checked" : ""}>Mixed Bin (Cleanup Crew)</label><div class="muted small">${esc(MIXED_HINT)}</div>
+        ${this._ig() ? this._ig().addHtml(this) : ""}
         <button class="primary wide" id="addgo" ${s.adding ? "disabled" : ""}>${s.adding ? "⏳ Adding…" : "Add"}</button></div></div>`;
     } else if (s.modal === "guide" && this._ig()) {
       modal = this._ig().modalHtml(this);
@@ -2268,9 +2360,11 @@ class IsopodRoomCard extends RoomCardBase {
       const ev = evOpts.includes(s.ev) ? s.ev : evOpts[0];
       const [qp, np] = FIELDS[ev] || FIELDS["Note"];
       const alerts = [];
-      if (d.problem) alerts.push(d.problem);
+      // (a problem: its banner names it, gives the guide's Watch Out tip and has Problem Cleared, not only Today)
+      const watch = String((d.care && d.care.watch_out) || "").trim(), pn = d.problem ? probNote(d.problem) : "";
+      const probHtml = String(d.problem || "").trim() ? `<div class="banner probban" role="status"><div>⚠️ <b>${esc(probLabel(d.problem))}</b>${pn ? ` · ${esc(pn)}` : ""}</div><div class="small">${esc(watch ? `Watch out: ${watch.replace(/^./, (c) => c.toLowerCase())}${/mou?ld|mite/i.test(watch) ? "" : ` ${PROB_TIP}`}` : PROB_TIP)}</div><button class="primary alt" id="probclr" ${busy ? "disabled" : ""}>✅ Problem Cleared</button></div>` : "";
       if (care.error) alerts.push(care.error);
-      const quickHtml = `<div class="quick two">
+      const quickHtml = `${probHtml}<div class="quick two">
         <button class="qb ${!(this._mistDue ? this._mistDue(b) : b.status !== "completed") ? "on" : ""}" data-q="Misted & Fed" ${busy ? "disabled" : ""}>💧 Misted + Fed</button>
         ${spring ? "" : [["Protein", "🍤"], ["Calcium", "🦴"]].map(([q, ic]) => { const f = this._lastFoods(name, q)[0]; return `<button class="qb" data-q="${q}" ${f ? `aria-label="${q}: ${esc(f)}"` : ""} ${busy ? "disabled" : ""}>${ic} ${q}${f ? `<span class="qfood">${esc(f)}</span>` : ""}</button>`; }).join("")}
         <button class="qb" id="binsold" ${busy ? "disabled" : ""}>💵 Sale</button>
@@ -2302,7 +2396,7 @@ class IsopodRoomCard extends RoomCardBase {
       const blocksHtml = `${this._jobsBlockHtml(b, busy)}${bk ? this._phThumb(bk, "phbanner", name) : ""}${bk ? this._ptlHtml(bk, name, d) : ""}${this._coursesHtml(b)}${this._ordersHtml(name)}${this._growthHtml(b)}${this._weeksHtml(b, weeks)}${this._ig() ? this._ig().binHtml(this, b) : ""}${this._sect("Care Card", { right: `<button class="link small" id="editcare">✏️ Edit Care</button>` })}${careHtml}`;
       const logFormHtml = `<select id="ev" aria-label="What Happened">${evOpts.map((e) => `<option value="${esc(e)}" ${e === ev ? "selected" : ""}>${esc(e)}</option>`).join("")}</select>
         ${qp ? `<input id="qty" inputmode="numeric" placeholder="${esc(qp)}" aria-label="${esc(qp)}">` : ""}
-        ${ev === "Split" ? `<label>Into<select id="fsplit">${bins.filter((x) => !x._d.archived && x.summary !== name).map((x) => `<option value="${esc(x.summary)}">${esc(x.summary)}${(() => { const c = this._lineCheck(name, x.summary); return c.unsure ? " · Can't Tell" : c.block ? " · Other Line" : ""; })()}</option>`).join("")}<option value="${I_NEW_BIN}">➕ New Bin</option></select></label><div id="fsplitwarn"></div><input id="fsplitnew" maxlength="200" aria-label="New Bin Name" placeholder="New Bin Name (Blank: ${esc(this._nextBinName(name))})">` : ""}
+        ${ev === "Split" ? `<label>Into<select id="fsplit">${(() => { const into = bins.filter((x) => !x._d.archived && x.summary !== name && !this._lineCheck(name, x.summary).block); return `${into.map((x) => `<option value="${esc(x.summary)}">${esc(x.summary)}</option>`).join("")}<option value="${I_NEW_BIN}" ${into.length ? "" : "selected"}>➕ New Bin</option>`; })()}</select></label><div id="fsplitwarn"></div><input id="fsplitnew" maxlength="200" aria-label="New Bin Name" placeholder="New Bin Name (Blank: ${esc(this._nextBinName(name))})">` : ""}
         ${KIND_CHIPS[ev] ? `<div class="lchips" role="group" aria-label="${KIND_CHIPS[ev][0]} (Optional)">${KIND_CHIPS[ev][1].map((k, i) => `<button type="button" data-fkind="${esc(k)}" aria-pressed="false" ${i >= 4 ? 'class="fkx" style="display:none"' : ""}>${esc(k)}</button>`).join("")}${KIND_CHIPS[ev][1].length > 4 ? `<button type="button" id="fkmore" aria-expanded="false">More…</button>` : ""}</div>` : ""}
         ${FOODS[ev] ? (() => { const last = this._lastFoods(name, ev), list = [...last, ...FOODS[ev].filter((f) => !last.some((l) => l.toLowerCase() === f.toLowerCase()))].slice(0, Math.max(4, last.length)); return `<div class="lchips" role="group" aria-label="What Was Fed">${list.map((f) => `<button type="button" data-ffood="${esc(f)}" aria-pressed="${f === last[0]}" class="${f === last[0] ? "on" : ""}">${esc(f)}</button>`).join("")}</div><input id="ffood" maxlength="60" aria-label="What Was Fed" placeholder="What Was Fed (Optional)" value="${esc(last[0] || "")}">`; })() : ""}
         <input id="fnote" placeholder="${esc(np)}" aria-label="${esc(np)}">
@@ -2380,6 +2474,10 @@ class IsopodRoomCard extends RoomCardBase {
     this._bindCommon("isopod_assistant");
     this._bindPurchase(buyCfg);
     this._bindSale(saleCfg);
+    if (s.modal === "sale") {
+      // Free: the shipping money boxes are a prompt that opens the Pro sheet
+      r.getElementById("sh_pro")?.addEventListener("click", () => { const P = window.IsoPro; if (P && P.show) P.show("Shipping Charged And Postage Paid Are In Leaflitter Pro"); else this._toast("⭐ Shipping Charged And Postage Paid Are In Leaflitter Pro"); });
+    }
     // the Sale form's 📦 Shipped row keeps what's typed (and whether it's open) over a redraw
     const shKeep = () => { const g = (id) => (r.getElementById(id) ? r.getElementById(id).value : ""); const box = r.getElementById("sship"); if (box) s.saleShip = { open: box.open, date: g("sh_date"), pack: g("sh_pack"), carrier: g("sh_car"), track: g("sh_trk") }; };
     r.getElementById("sship")?.addEventListener("toggle", shKeep);
@@ -2438,6 +2536,7 @@ class IsopodRoomCard extends RoomCardBase {
       Object.assign(s, { modal: "sale", open: null, saleType: "Sold", saleFor: b.summary, saleCat: "Isopods", confirmDel: null, editing: null, editLog: null });
       this._render();
     });
+    r.getElementById("probclr")?.addEventListener("click", this._once(`q:${b.summary}:Problem Cleared`, () => this._quickLog(b.summary, "Problem Cleared")));
     r.querySelectorAll("[data-q]").forEach((el) => el.addEventListener("click", this._once(`q:${b.summary}:${el.dataset.q}`, () => (el.dataset.q === "Misted & Fed" ? this._tendBin(b.summary, true) : this._quickLog(b.summary, el.dataset.q)))));
     // Problem Kind / Cause Of Loss chips: one at a time, a second tap lets go (no redraw, so typed boxes stay)
     r.querySelectorAll("[data-fkind]").forEach((el) => el.addEventListener("click", () => {
@@ -2518,6 +2617,7 @@ select:focus, input:focus, textarea:focus, .ask textarea:focus { outline: none; 
 .good, .pos { color: var(--w-leaf); }
 .bad, .banner { color: #e2a45c; }
 .banner { background: rgba(184,100,63,.22); border: 1px solid rgba(184,100,63,.45); }
+.probban .small { font-weight: 400; margin-top: 4px; } .probban button { margin-top: 8px; }
 .neg { color: #d9825b; }
 .badge { background: #2e3b29; color: var(--w-gold); border: 1px solid #4b5f40; }
 .badge.warn { background: rgba(184,100,63,.22); color: #e2a45c; }

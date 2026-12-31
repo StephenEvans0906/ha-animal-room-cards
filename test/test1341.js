@@ -12,8 +12,8 @@ const { boot } = require("./reptile-app-rig.js");
   await logVia('.qgrid [data-kind="weight"]', "2026-03-01", { f_g: "900", f_len: "40" });
   await logVia('.qgrid [data-kind="weight"]', "2026-09-01", { f_g: "1100", f_len: "44.5" });
   await logVia('.qgrid [data-kind="weight"]', "2026-12-01", { f_g: "1240" });
-  await logVia('.qgrid [data-kind="shed"], .k-qmenu [data-kind="shed"]', "2026-05-01");
-  await logVia('.qgrid [data-kind="shed"], .k-qmenu [data-kind="shed"]', "2026-06-10");
+  // (the quick Shed logs today at once, corktrust #21: a dated shed goes through the form under More)
+  for (const d of ["2026-05-01", "2026-06-10"]) { await t.click('.qgrid [data-kind="more"]'); await t.click('[data-act="pickk"][data-v="shed"]'); await logVia('#sheethost [data-act="pickk"][data-v="shed"]', d); }
   // three feedings so far: no note, however long ago
   for (const d of ["2026-10-01", "2026-10-08", "2026-10-15"]) await logVia('.qgrid [data-kind="more"]', d);
   // Details: Hatched

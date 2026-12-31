@@ -2,7 +2,7 @@
 // extraHtml) and a sale's page in the Sales Log (apps/isopod/src/isosell.js): the collapsed "📦 Shipped" row adds nothing
 // when it's left shut; opened, the sale carries `ship` {date, pack, carrier, track} and its one toast's Undo takes the
 // whole sale back. A sale's page adds or changes shipping later, and Buyer Reports DOA saves `doa` {date, n, refund, note}:
-// a refund counts with fees in Money (Spent), so the net is right, and Undo puts the entry back as it was.
+// a refund is its own Refunds row in Money (Spent, test5971), so the net is right, and Undo puts the entry back as it was.
 const { boot, tick, check, done } = require("./iso-boot");
 (async () => {
   const a = await boot();
@@ -36,7 +36,7 @@ const { boot, tick, check, done } = require("./iso-boot");
   a.type("#sfor", "Rubber Ducky"); a.type("#sqty", "5"); a.type("#sprice", "30"); a.type("#sh_date", "2027-03-01");
   await a.click("#ssave", 200);
   check(/30 Days Ahead/.test(a.toast()) && log().length === 1, "a ship date months ahead is refused");
-  a.type("#sh_date", "2026-12-26"); a.type("#sh_pack", "cold"); a.type("#sbuyer", "Kim");
+  a.type("#sh_date", "2026-12-26"); a.type("#sh_pack", "cold"); a.type("#sh_car", ""); a.type("#sbuyer", "Kim"); // (the carrier box starts with the last one: test5974)
   // the row keeps what's typed over a redraw (Sold → Traded → Sold)
   a.type("#stype", "Traded"); await tick(80); a.type("#stype", "Sold"); await tick(80);
   check(a.$("#sship").open && a.$("#sh_pack").value === "cold" && a.$("#sh_date").value === "2026-12-26", "the Shipped row keeps its boxes over a redraw");
@@ -58,7 +58,7 @@ const { boot, tick, check, done } = require("./iso-boot");
   a.w.document.getElementById("toastact").click(); await tick(300);
   check(!log().find((x) => x.buyer === "Sam").ship, "Undo takes the shipping off again");
   // 5. Buyer Reports DOA: 3 of 10 dead, $18 refund
-  const moneyNet = () => { const m = C._model().money; const In = m.sales.reduce((t, x) => t + (+x.price || 0), 0), fees = m.sales.reduce((t, x) => t + (+x.fee || 0), 0); return In - fees; };
+  const moneyNet = () => { const m = C._model().money; const In = m.sales.reduce((t, x) => t + (+x.price || 0), 0), fees = m.sales.reduce((t, x) => t + (+x.fee || 0), 0), out = m.spends.reduce((t, x) => t + (+x.price || 0), 0); return In - fees - out; };
   const before = moneyNet();
   await a.click('[data-isosaleform="doa"]');
   check(a.$("#sd_dead").value === "" && /10/.test(a.$("#sd_dead").placeholder), "How Many Dead starts empty, the sale's count as a hint (R7)");

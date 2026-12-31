@@ -227,7 +227,9 @@ class ReptileRoomCard extends RoomCardBase {
       const lastOffer = last(["feed", "refuse"]), lastFeed = last(["feed"]), lastBlue = last(["blue"]), lastShed = last(["shed"]);
       const weights = mine.filter((l) => l._d.type === "weight" && rNum(l._d.grams) > 0).map((l) => ({ date: l._d.date, g: rNum(l._d.grams), id: l._d.id, uid: l.uid }));
       let due = null, status = "none", statusText = "";
-      const inBlue = !!(lastBlue && (!lastOffer || lastBlue._d.sortKey > lastOffer._d.sortKey) && !(lastShed && lastShed._d.sortKey > lastBlue._d.sortKey));
+      // (only a feed or a shed ends In Blue: a refusal during blue keeps feeding paused, as Corkbark: corktrust #2)
+      const blueOpen = !!(lastBlue && !(lastFeed && lastFeed._d.sortKey > lastBlue._d.sortKey));
+      const inBlue = blueOpen && !(lastShed && lastShed._d.sortKey > lastBlue._d.sortKey);
       const blueStale = inBlue && daysBetween(lastBlue._d.date, today) >= R_BLUE_MAX;
       // (Corkbark's "Logged, No Schedule" (feedMode "log"): feeds are logged but never due, so no In Blue safety net and
       // nothing late, as rmodel.js; R11 #12)
@@ -238,8 +240,12 @@ class ReptileRoomCard extends RoomCardBase {
       else {
         // In Blue safety net: 14 days with no shed logged, the snake comes back to the feeding list (owner, Dec 27 2026)
         if (blueStale) due = nextSat(addDays(lastBlue._d.date, R_BLUE_MAX));
-        else if (lastBlue && lastShed && lastShed._d.sortKey > lastBlue._d.sortKey && (!lastOffer || lastBlue._d.sortKey > lastOffer._d.sortKey)) due = nextSat(addDays(lastShed._d.date, 1));
-        else if (lastOffer) due = lastOffer._d.type === "feed" ? nextSat(addDays(lastOffer._d.date, (a.feedDays || 7) - 3)) : nextSat(addDays(lastOffer._d.date, 4));
+        else if (blueOpen && lastShed && lastShed._d.sortKey > lastBlue._d.sortKey && (!lastOffer || lastOffer._d.sortKey < lastShed._d.sortKey)) due = nextSat(addDays(lastShed._d.date, 1));
+        else if (lastOffer) {
+          due = lastOffer._d.type === "feed" ? nextSat(addDays(lastOffer._d.date, (a.feedDays || 7) - 3)) : nextSat(addDays(lastOffer._d.date, 4));
+          // (a refusal on an early offer never pulls the next feed earlier than the regular schedule, as Corkbark: corktrust #8)
+          if (lastOffer._d.type === "refuse" && lastFeed) { const s0 = nextSat(addDays(lastFeed._d.date, (a.feedDays || 7) - 3)); if (s0 > due) due = s0; }
+        }
         // Home Assistant's schedule wins only while it has seen this animal's latest feed or refusal: right after a tap it
         // still holds the old due date for a few seconds, which kept a just-fed animal on the list (owner, Dec 27 2026)
         const fs = fsDue && fsDue[a.id];

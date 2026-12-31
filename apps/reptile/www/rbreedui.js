@@ -65,8 +65,18 @@
     }
 
     // ---------- More → Breeding ----------
+    // (the cards keep their order while the screen is open, so a second quick tap never lands on another pair; re-sorted
+    // once Breeding is left: corktrust #6)
+    let order = null;
+    const keep = (k, list) => {
+      const o = order[k] = order[k] || list.map((p) => p.dam.id);
+      list.forEach((p) => { if (!o.includes(p.dam.id)) o.push(p.dam.id); });
+      return list.slice().sort((x, y) => o.indexOf(x.dam.id) - o.indexOf(y.dam.id));
+    };
+    const forget = () => { order = null; };
     function screen() {
-      const b = bm();
+      const b0 = bm(); order = order || {};
+      const b = { ...b0, gravid: keep("gravid", b0.gravid), pairings: keep("pairings", b0.pairings) };
       const acts = `<button type="button" class="tbtn" data-act="brpairnew">💞 Pairing</button><button type="button" class="tbtn" data-act="brclutchnew">🥚 Clutch</button>`;
       if (!b.any) return R.appbar("Breeding", acts, true) + `<main><div class="empty"><div class="ei">🥚</div><h2>No Breeding Logged Yet</h2><p>Log pairings, locks and clutches to follow the eggs from the day they're laid to the day they hatch, then add the hatchlings as animals in one tap.</p><button type="button" class="k-btn pri btn acc" data-act="brpairnew">💞 Log A Pairing</button><div><button type="button" class="link" data-act="brclutchnew">Or Log A Clutch</button></div></div></main>`;
       let h = "";
@@ -159,7 +169,9 @@
       let kids = "";
       if (c.hatched || c.made.length) {
         kids = sect(`${baby}s`) + (c.waiting ? `<div class="trow s-soon"><div class="tt"><div class="tn">${esc(plural(c.waiting, baby))} Waiting</div><div class="tx">Add them as animals with the parents, ${c.kind === "birth" ? "birth" : "hatch"} date and species filled in.</div></div><div class="tdo"><button type="button" class="qb acc" data-act="brhatchlings" data-id="${esc(c.id)}">➕ Make Animals</button></div></div>` : "")
-          + c.made.map((a) => `<div class="trow s-ok"><button type="button" class="tt" data-act="animal" data-id="${esc(a.id)}"><div class="tn">${esc(a.name)}${a.archived ? " (Archived)" : ""}</div><div class="tx">${esc([a.species, a.morph, a.sex].filter(Boolean).join(" · ") || "Added As An Animal")}</div></button></div>`).join("");
+          + c.made.map((a) => `<div class="trow s-ok"><button type="button" class="tt" data-act="animal" data-id="${esc(a.id)}"><div class="tn">${esc(a.name)}${a.archived ? " (Archived)" : ""}</div><div class="tx">${esc([a.species, a.morph, a.sex].filter(Boolean).join(" · ") || "Added As An Animal")}</div></button></div>`).join("")
+          // (the whole clutch at once: weights and first sheds, corktrust #19)
+          + (c.made.some((a) => !a.archived) ? `<div class="acts"><button type="button" class="k-btn sec btn" data-act="batch" data-w="weight" data-clutch="${esc(c.id)}">⚖️ Weigh This Clutch</button><button type="button" class="k-btn sec btn" data-act="batch" data-w="shed" data-clutch="${esc(c.id)}">🐍 Log Sheds</button></div>` : "");
       }
       const hist = R.logRows([c.entry].concat(c.updates).slice().reverse(), { noAnimal: true });
       const edit = `<button type="button" class="tbtn" data-act="bredit" data-id="${esc(c.id)}" aria-label="Edit ${esc(cname(c))}">✏️</button>`;
@@ -443,11 +455,17 @@
       const sn0 = c.sireId ? "" : String(c.sireName || ""), snCut = sn0.length > 80, sireName = snCut ? sn0.slice(0, 80).trim() : sn0;
       const gd0 = typeof dam.guide === "string" ? dam.guide : "", gdBad = gd0.length > 80, guide = gdBad ? "" : dam.guide || ""; // (a guide id longer than any guide's is no guide: left off and named)
       const ln0 = String(pairName(c) || ""), lnCut = ln0.length > 200, lineage = lnCut ? ln0.slice(0, 200).trim() : ln0;
+      // (the first feeder, so Done For All works from the first meal, corktrust: a hatchling-sized freezer size when the mother
+      // eats rodents (Rat Pup, Pinky, Fuzzy, Hopper), else a hatchling's rodent by the mother's prey, else the mother's own)
+      const fzs = (R.model && R.model.freezer) || [], dp = String(dam.prey || ""), dfz = fzs.find((f) => f.id === dam.freezerItem);
+      const rodent = /rat|mouse|mice|rodent|pinky|pinkie|fuzzy|hopper/i.test(`${dp} ${dfz ? dfz.name : ""}`);
+      const small = rodent ? fzs.find((f) => /pup|pink|fuzz|hopper/i.test(f.name) && (!/rat/i.test(`${dp} ${dfz ? dfz.name : ""}`) || /rat/i.test(f.name))) || fzs.find((f) => /pup|pink|fuzz|hopper/i.test(f.name)) : null;
+      const first = small ? { prey: small.name, freezerItem: small.id } : rodent ? { prey: /rat/i.test(`${dp} ${dfz ? dfz.name : ""}`) ? "Rat Pup" : "Pinky Mouse", freezerItem: "" } : { prey: dp, freezerItem: dam.freezerItem || "" };
       return R.run(() => {
         let k = c.made.length;
         for (const w of add) {
           k++;
-          const ch = { species, guide, group: M.groupOf(dam), morph: w.morph, hets: w.hets || "", sex: /^(Male|Female)$/.test(w.sex || "") ? w.sex : "", stage: "baby", feedMode: dam.feedMode || "schedule", noFeedTracking: dam.feedMode === "none", feedDays: (gf && gf.feedDays) || dam.feedDays || 7, trackWeight: dam.trackWeight !== false, prey: "", freezerItem: "", acquired: born, hatched: born, dam: c.damId, sire: c.sireId || "", sireName, clutchId: c.id, hatchNo: k, source: "Own Breeding", lineage, care: { ...(dam.care || {}) }, careSet: {}, gear: [], qSince: "", qDays: "" };
+          const ch = { species, guide, group: M.groupOf(dam), morph: w.morph, hets: w.hets || "", sex: /^(Male|Female)$/.test(w.sex || "") ? w.sex : "", stage: "baby", feedMode: dam.feedMode || "schedule", noFeedTracking: dam.feedMode === "none", feedDays: (gf && gf.feedDays) || dam.feedDays || 7, trackWeight: dam.trackWeight !== false, prey: first.prey || "", freezerItem: first.freezerItem || "", acquired: born, hatched: born, dam: c.damId, sire: c.sireId || "", sireName, clutchId: c.id, hatchNo: k, source: "Own Breeding", lineage, care: { ...(dam.care || {}) }, careSet: {}, gear: [], qSince: "", qDays: "" };
           Object.keys(ch.care).forEach((x) => { ch.careSet[x] = R.today(); });
           const tgt = (gf && gf.tgt && Object.keys(gf.tgt).length ? gf.tgt : dam.tgt) || {}; if (Object.keys(tgt).length) ch.tgt = JSON.parse(JSON.stringify(tgt));
           if (gf && gf.preyPct && dam.group === "snake") ch.preyPct = gf.preyPct.slice();
@@ -457,7 +475,8 @@
         }
         const what = add.length === 1 ? `Added ${add[0].name}` : `Added ${add.length} ${baby}s From ${cname(c)}`;
         const cut = (spCut ? " · Species Is Longer Than 80 Characters: Cut To Fit" : "") + (snCut ? " · Father's Name Is Longer Than 80 Characters: Cut To Fit" : "") + (lnCut ? " · Lineage Is Longer Than 200 Characters: Cut To Fit" : "") + (gdBad ? " · The Mother's Care Guide Link Isn't One Corkbark Knows: Not Copied" : "");
-        return { msg: (left ? `${what} · Free Keeps Up To ${R.Gate.limit} Active Animals: ${left} Still Waiting For ${R.CFG.proName}` : `${what}${c.waiting - add.length > 0 ? ` · ${c.waiting - add.length} Still Waiting` : ""}`) + cut };
+        const fed = first.prey ? ` · First Feeder: ${first.prey}` : "";
+        return { msg: (left ? `${what}${fed} · Free Keeps Up To ${R.Gate.limit} Active Animals: ${left} Still Waiting For ${R.CFG.proName}` : `${what}${fed}${c.waiting - add.length > 0 ? ` · ${c.waiting - add.length} Still Waiting` : ""}`) + cut };
       }).then((ok) => {
         // one added and more waiting: the sheet stays open with the rest (names typed for them kept)
         if (ok && one != null) { const c2 = bm().byId[c.id]; if (c2 && c2.waiting) { const f = {}; let j = 0; names.forEach((n, i) => { if (i === one) return; ["n", "m", "x", "h"].forEach((p) => { f[p + j] = kept[p + i]; }); j++; }); R.openSheet("brhatchlings", { cid: c.id, f }); } }
@@ -548,7 +567,7 @@
       return kids.length;
     }
     function back() { if (ui.clutch) { R.go(() => { ui.clutch = null; }); return true; } return false; }
-    return { TYPES: B.TYPES, entryText, screen, moreSub, todayHtml, animalHtml, detailRows, familyHtml, page, sheetHtml, owns, save, click, openEdit, openFor, dropChildren, back, model: bm };
+    return { TYPES: B.TYPES, entryText, screen, forget, moreSub, todayHtml, animalHtml, detailRows, familyHtml, page, sheetHtml, owns, save, click, openEdit, openFor, dropChildren, back, model: bm };
   }
   W.ReptileBreedUI = { attach };
 })();
