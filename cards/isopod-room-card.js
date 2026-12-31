@@ -1259,9 +1259,12 @@ class IsopodRoomCard extends RoomCardBase {
     const weeks = parsed.filter((p) => p.kind === "week").sort((x, y) => (x.week < y.week ? 1 : -1));
     const moneyEvs = parsed.filter((p) => (p.kind === "event" || p.kind === "legacy-money") && ["Sold", "Traded", "Bought"].includes(p.event));
     // a bin's name is its "tank"; General (no bin) is no bin
+    // (a springtail culture's own purchase or sale, stored as the forms' Isopods, is shown as Springtails: leaftend2)
+    const springs = new Set(bins.filter((x) => x._d && x._d.kind === "springtail").map((x) => x.summary));
+    const catFor = (e, sale) => { const c = e.cat || (sale || e.species ? "Isopods" : "Other"); return e.species && springs.has(e.species) && isoCat(c) ? "Springtails" : c; };
     const row = (e, sale) => ({
       item: e.item, date: e.date, sortKey: e.sortKey, price: e.price, qty: e.qty, entity: e.species || "General", noTank: !e.species,
-      cat: e.cat || (sale || e.species ? "Isopods" : "Other"), what: e.what || "", seller: e.seller || "", platform: e.platform || "",
+      cat: catFor(e, sale), what: e.what || "", seller: e.seller || "", platform: e.platform || "",
       ...(sale && !e.species && isoCat(e.cat) ? { needsWhere: "Bin" } : {}),
       ...(sale ? { buyer: e.buyer, isTrade: e.event === "Traded", fee: +e.fee || 0 } : {}),
       // (Pro shipping: Shipping Charged is part of the price, Postage Paid counts with the fees: MONEY.postOf)
@@ -1290,7 +1293,7 @@ class IsopodRoomCard extends RoomCardBase {
       if (!(pr > 0) || moneyEvs.some((e) => e.event === "Bought" && first(e) && ((e.species === bn.summary && animals(e)) || MONEY_FOLD(e.what) === MONEY_FOLD(bn.summary)))) return;
       const date = iAddedIso(d.added) || "";
       moneySpends.push({ item: { uid: `starter:${bn.uid}`, summary: `${prettyShort(date) || "Undated"} · ${bn.summary} · Starter Culture`, description: "", _d: { starter: true } }, starter: true,
-        date, sortKey: date ? dnum(date) : 0, price: pr, qty: qtyOf(d.starterSize) || 0, entity: bn.summary, noTank: false, cat: "Isopods", what: "Starter Culture", seller: "", platform: "" });
+        date, sortKey: date ? dnum(date) : 0, price: pr, qty: qtyOf(d.starterSize) || 0, entity: bn.summary, noTank: false, cat: d.kind === "springtail" ? "Springtails" : "Isopods", what: "Starter Culture", seller: "", platform: "" });
     });
     const sumYr = (arr) => arr.filter((e) => (e.date || "").startsWith(yr)).reduce((s, e) => s + (+e.price || 0), 0);
     const byCat = {};
@@ -1301,14 +1304,18 @@ class IsopodRoomCard extends RoomCardBase {
 
   _weeksHtml(b, weeks) {
     const name = b.summary;
-    const recent = weeks.slice(0, 8);
+    let recent = weeks.slice(0, 8);
     const cell = (label, ok, cur) => `<span class="wkc ${ok === true ? "y" : ok === false ? "n" : "u"}"><b>${ok === true ? "✓" : ok === false ? "✗" : cur ? "…" : "·"}</b><small>${esc(label)}</small></span>`;
     // a week counts as tended when its record says so or a Misted & Fed was logged in it (Mon–Sun)
     const mf = IsoLogic.ents(this._items(I_LOG), name).filter((x) => x.d.event === "Misted & Fed").map((x) => x.d.date);
     const inWk = (wk) => mf.some((dt) => dt >= wk && dt <= addDays(wk, 6));
     // (a bin with a misting date is tended this week only by a misting this week: on the phone its checked-off status can
     // be last week's, as nothing unchecks it on Monday; one never misted keeps its check-off, as isopod_add gives it)
-    const ws = weekStartOf(todayStr()), lc = careIso((b._d || {}).last_care), thisDone = inWk(ws) || (lc ? lc >= ws : b.status === "completed" && !(iAddedIso((b._d || {}).added) >= ws));
+    const ws = weekStartOf(todayStr()), lc = careIso((b._d || {}).last_care);
+    // (no weekly records, as on the phone, where nothing writes Monday's: the weeks since the colony arrived, from its log;
+    // after 5 weeks of tending it said "No Weekly History Yet", l-beginner)
+    if (!recent.length) { const first = iAddedIso((b._d || {}).added) || mf.filter(Boolean).sort()[0] || ""; const fw = first ? weekStartOf(first) : ws; recent = Array.from({ length: 8 }, (_, i) => addDays(ws, -7 * (i + 1))).filter((wk) => wk >= fw).map((wk) => ({ week: wk, done: [], missed: inWk(wk) ? [] : [name] })); }
+    const thisDone = inWk(ws) || (lc ? lc >= ws : b.status === "completed" && !(iAddedIso((b._d || {}).added) >= ws));
     const cells = [cell("This Wk", thisDone ? true : null, true)].concat(recent.map((w) => cell(prettyShort(w.week), w.done.includes(name) || inWk(w.week) ? true : w.missed.includes(name) ? false : null)));
     const tended = recent.filter((w) => w.done.includes(name) || inWk(w.week)).length, counted = recent.filter((w) => w.done.includes(name) || w.missed.includes(name) || inWk(w.week)).length;
     return `${this._sect("Weekly Tending")}<div class="wk">${cells.join("")}</div>
