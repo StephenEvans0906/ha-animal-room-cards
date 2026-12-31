@@ -146,6 +146,10 @@
     "01af758a": {
       "subject": "Livestock row: keep the rule test118 reads; the wrap goes in its own rule",
       "covers": "skip: dashboard CSS reorder, no change on screen"
+    },
+    "ac27e197": {
+      "subject": "Siphon: Planned tanks follow the List / Photo Cards choice (no tall empty card in List)",
+      "covers": "skip: not in the submitted build (after 0fb5573e)"
     }
   }
 }
