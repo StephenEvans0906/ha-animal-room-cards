@@ -1,6 +1,6 @@
 // test3533 (iPhone words, Leaflitter app): on an iPhone (Capacitor on iOS, an App Store build) every tab, every More row's
 // screen or sheet and the Pro sheet name no Google Play, Play Store or Android; More From One More Tank Studio opens Siphon's
-// App Store page and says so, and Corkbark (no App Store id yet) stays Coming Soon with no link. On Android, as before.
+// App Store page and says so, and so does Corkbark (E3 #9). On Android, as before.
 const { boot, tick, check, done } = require("./iso-boot.js");
 const BAD = /Google|Play Store|\bPlay\b|Android/;
 const listener = { remove() {} };
@@ -27,7 +27,7 @@ const store = () => ({ async getProducts() { return { products: [] }; }, async g
   await a.click("#isosiphon");
   check(a.opened[n] === "https://apps.apple.com/app/id6851736963" && a.toast() === "Opening Siphon In The App Store…", `Siphon: its App Store page (${a.opened[n]}, ${a.toast()})`);
   await a.click("#isocorkbark");
-  check(a.opened.length === n + 1 && a.toast() === "🦎 Corkbark Is Coming Soon: Watch For It On The App Store", `Corkbark: Coming Soon, no link (${a.toast()})`);
+  check(a.opened[n + 1] === "https://apps.apple.com/app/id6853262620" && a.toast() === "Opening Corkbark In The App Store…", `Corkbark: its App Store page (${a.opened[n + 1]}, ${a.toast()})`);
 
   // Android: as before
   const d = await boot({ test: false, proOnSale: true, store: store(), build: { store: "play" } });
@@ -36,6 +36,6 @@ const store = () => ({ async getProducts() { return { products: [] }; }, async g
   const m = d.opened.length; await d.click("#isosiphon");
   check(d.opened[m] === "https://play.google.com/store/apps/details?id=app.siphon.tanks" && d.toast() === "Opening Siphon On Google Play…", "Android: Siphon's Google Play page");
   await d.click("#isocorkbark");
-  check(d.toast() === "🦎 Corkbark Is Coming Soon: Watch For It On Google Play", "Android: Corkbark's toast as before");
+  check(d.opened[m + 1] === "https://play.google.com/store/apps/details?id=app.onemoretank.reptiles" && d.toast() === "Opening Corkbark On Google Play…", "Android: Corkbark's Google Play page");
   done("test3533");
 })().catch((e) => { console.log("FAIL", (e && e.stack) || e); process.exit(1); });

@@ -763,10 +763,11 @@ class RoomCardBase extends HTMLElement {
   // more: optional async () => text, run after a successful Undo; its text is added to the "Undone" toast
   // An Undo belongs to the data it was offered on: once that data is replaced (an import, Replace Everything, a restore;
   // the app calls _dropUndos), an older Undo does nothing, so it can't remove an entry the restore brought back.
-  _toastUndo(message, eid, id, more) {
+  // label: the button's text ("Undo" unless given: the double-tap notice says "Undo It", the one entry it was saved as; E3 #12)
+  _toastUndo(message, eid, id, more, label) {
     const gen = this._undoGen || 0;
     const act = () => (gen === (this._undoGen || 0) ? this._undo(eid, id, more) : this._toast("⚠️ That Undo Is Out Of Date: The data was replaced. Nothing changed."));
-    this.dispatchEvent(new CustomEvent("hass-notification", { detail: { message, duration: 20000, action: { text: "Undo", action: act } }, bubbles: true, composed: true }));
+    this.dispatchEvent(new CustomEvent("hass-notification", { detail: { message, duration: 20000, action: { text: label || "Undo", action: act } }, bubbles: true, composed: true }));
   }
   _dropUndos() { this._undoGen = (this._undoGen || 0) + 1; this._lastUndo = null; }
   // true when Home Assistant (or the app's stand-in) has this script; older setups may lack the newer ones

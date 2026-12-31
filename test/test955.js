@@ -18,7 +18,7 @@ const { boot, check, done, tick, read } = require("./iso-boot.js");
   check(list.length >= 1 && list.length <= 60 && list.every((n) => n.schedule.at.getHours() === 9 && n.schedule.at.getTime() > a.w.Date.now()), "reminders at 9:00 AM, in the future, within the 60-reminder budget (one per colony a day)");
   // (one per colony a day since the per-item reminders, 0fd2a763: "🪲 Dairy Cow: 1 Job Today" / "Misting: Dairy Cow", under
   // Android's "Leaflitter · 3 Colonies To Tend"; a day past the budget gets one "🪲 3 Colonies To Tend Today")
-  const per = list.filter((n) => !n.groupSummary), who = (n) => (n.title.match(/^🪲 (.+): \d+ Jobs? Today$/) || [])[1];
+  const per = list.filter((n) => !n.groupSummary && !(n.extra && n.extra.nudge)), who = (n) => (n.title.match(/^🪲 (.+): \d+ Jobs? Today$/) || [])[1];
   // (since 1.0.4 one a day by default, test5952: "🪲 3 Colonies To Tend: Misting 3 · …" / "Misting: Dairy Cow, …")
   check(per.length && per.every((n) => (who(n) && n.body.includes(`: ${who(n)}`)) || /^🪲 \d+ Colon(y|ies) To Tend( Today|: )/.test(n.title)) && per.some((n) => /Misting: /.test(n.body)), "each names what's due");
   // a change redoes them: a misting logged today moves that colony's next reminder

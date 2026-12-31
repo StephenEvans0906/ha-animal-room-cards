@@ -174,12 +174,12 @@ button.k-row-main { align-self: stretch; min-height: 48px; cursor: pointer; }
   // Fold and tablet (840 and wider) keep a centered dialog (AGENTS.md "Fold and tablet").
   const SHEET = `
 .k-scrim, div.k-scrim { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 50; display: flex; flex-direction: column; align-items: stretch; justify-content: flex-end; box-sizing: border-box;
-  margin: 0; padding: calc(var(--k-it) + var(--k-sp2)) var(--ir, 0px) var(--k-sheet-b, 0px) var(--il, 0px); background: rgba(0,0,0,.62); overflow: hidden; overflow: clip; backdrop-filter: none; } /* (clip: never a scroll box, so focusing a box can't scroll the sheet up inside it) */
+  margin: 0; padding: calc(var(--k-it) + var(--k-sp2)) var(--ir, 0px) max(var(--k-sheet-b, 0px), var(--k-kb, 0px)) var(--il, 0px); background: rgba(0,0,0,.62); overflow: hidden; overflow: clip; backdrop-filter: none; } /* (clip: never a scroll box, so focusing a box can't scroll the sheet up inside it) */
 .k-scrim:has(> .k-full) { padding: 0 var(--ir, 0px) 0 var(--il, 0px); background: var(--k-bg); overflow-y: auto; overscroll-behavior: contain; justify-content: flex-start; }
 .k-sheet, div.k-sheet { position: relative; box-sizing: border-box; width: 100%; max-width: 640px; max-height: 100%; margin: auto auto 0; padding: 0 var(--k-sp4) calc(var(--k-sp4) + var(--k-ib));
   overflow-y: auto; overscroll-behavior: contain; border: 0; border-radius: var(--k-r4) var(--k-r4) 0 0; background: var(--k-surface); color: var(--k-ink); box-shadow: 0 -8px 24px rgba(0,0,0,.4); --k-sheet-bg: var(--k-surface); }
 .k-sheet.k-kbhold { display: flex; flex-direction: column; } .k-sheet.k-kbhold > * { flex: none; } .k-sheet.k-kbhold > .k-sheet-foot { margin-top: auto; } /* (held where the keyboard lifted it: kbHold) */
-.k-scrim > .k-full { flex: none; } /* (test6187: as tall as its form; shrunk to the screen, its sticky title scrolled away under the status bar and its Save row sat over the form's end) */
+.k-scrim > .k-full { flex: none; } .k-scrim > :is(.k-full, div.k-full) { max-width: none; } /* (E7 #6: an app's narrow popup class, Leaflitter's .modal.small at 420, doesn't make the full screen a column at the left) */ /* (test6187: as tall as its form; shrunk to the screen, its sticky title scrolled away under the status bar and its Save row sat over the form's end) */
 .k-sheet::before { content: ""; display: block; width: 32px; height: 4px; margin: 10px auto 2px; border-radius: 2px; background: var(--k-muted); opacity: .5; }
 .k-full, div.k-full { position: relative; box-sizing: border-box; width: 100%; max-width: none; min-height: 100%; max-height: none; margin: 0; padding: 0 var(--k-sp4) 0;
   border: 0; border-radius: 0; background: var(--k-bg); color: var(--k-ink); box-shadow: none; overflow: visible; --k-sheet-bg: var(--k-bg); }
@@ -203,13 +203,14 @@ button.k-row-main { align-self: stretch; min-height: 48px; cursor: pointer; }
 .k-sheet-foot > .k-btn.pri, .k-sheet-foot > button.k-btn.pri { flex: 1.4 1 0; }
 :is(.k-sheet, .k-full) label { font-size: var(--k-fs-l); font-weight: 600; line-height: 1.3; }
 :is(.k-sheet, .k-full) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]), select, textarea) { box-sizing: border-box; min-height: var(--k-tap); border-radius: var(--k-r1); font-size: var(--k-fs-b); }
-@media (min-width: 840px) {
-  .k-scrim, .k-scrim:has(> .k-full) { justify-content: center; align-items: center; padding: calc(var(--k-it) + var(--k-sp5)) calc(var(--ir, 0px) + var(--k-sp5)) calc(var(--k-ib) + var(--k-sp5)) calc(var(--il, 0px) + var(--k-sp5)); background: rgba(0,0,0,.62); overflow: hidden; }
-  .k-sheet, .k-full { width: 100%; max-width: 560px; max-height: 100%; min-height: 0; margin: auto; overflow-y: auto; border-radius: var(--k-r4); border: 1px solid var(--k-line); padding-bottom: var(--k-sp4); }
-  .k-full { max-width: 720px; background: var(--k-surface); --k-sheet-bg: var(--k-surface); }
+@media (min-width: 840px) { /* (E7 #1: written with the base rules' own selectors, so each line here wins over them; before, div.k-full kept min-height 100%, no max-height and no scroll inside a dim layer that couldn't scroll either) */
+  :is(.k-scrim, div.k-scrim), :is(.k-scrim, div.k-scrim):has(> .k-full) { justify-content: flex-start; align-items: center; padding: calc(var(--k-it) + var(--k-sp5)) calc(var(--ir, 0px) + var(--k-sp5)) calc(max(var(--k-ib), var(--k-kb, 0px)) + var(--k-sp5)) calc(var(--il, 0px) + var(--k-sp5)); background: rgba(0,0,0,.62); overflow: hidden; }
+  :is(.k-scrim, div.k-scrim):has(> .k-full) { overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; } /* (a page that grows past the window, Leaflitter's colony page, scrolls in its dim layer) */
+  :is(.k-sheet, div.k-sheet), :is(.k-full, div.k-full) { width: 100%; max-width: 560px; max-height: 100%; min-height: 0; margin: auto; overflow-y: auto; border-radius: var(--k-r4); border: 1px solid var(--k-line); padding-bottom: var(--k-sp4); } /* (margin: auto centres it; taller than the window, its top stays at the top, never above it) */
+  .k-scrim > :is(.k-full, div.k-full) { flex: 0 1 auto; max-width: 720px; background: var(--k-surface); --k-sheet-bg: var(--k-surface); }
   .k-sheet::before { visibility: hidden; }
   .k-full > .k-sheet-head { min-height: 64px; padding-top: 0; }
-  .k-sheet-foot { padding-bottom: var(--k-sp3); } .k-sheet .k-sheet-foot { bottom: calc(-1 * var(--k-sp4)); margin-bottom: calc(-1 * var(--k-sp4)); }
+  :is(.k-sheet-foot, div.k-sheet-foot) { padding-bottom: var(--k-sp3); } .k-sheet .k-sheet-foot, .k-full .k-sheet-foot { bottom: calc(-1 * var(--k-sp4)); margin-bottom: calc(-1 * var(--k-sp4)); } /* (to the dialog's very bottom edge, over its padding) */
 }`;
 
   // ---------- the main list (step 8): Leaflitter's 4-up stat strip (.k-stats of .k-stat), a heading with the List / Photo
@@ -1095,10 +1096,11 @@ details.k-fsect > summary:focus-visible { outline: 2px solid var(--k-accent); ou
   // again lets it go first, so it rises above the keyboard as before.
   function kbHold(doc) {
     if (!doc || doc.__kkb || W.APPKIT_CARDS_ONLY || !W.addEventListener) return; doc.__kkb = true;
-    let lastH = W.innerHeight;
+    let lastH = W.innerHeight, lastW = W.innerWidth;
     const sheets = () => { const out = []; for (const r of roots(doc)) r.querySelectorAll(".k-scrim > .k-sheet").forEach((s) => { if (shown(s)) out.push(s); }); return out; };
     W.addEventListener("resize", () => {
-      const h = W.innerHeight, was = lastH; lastH = h;
+      const h = W.innerHeight, was = lastH, w = W.innerWidth, wasW = lastW; lastH = h; lastW = w;
+      if (Math.abs(w - wasW) > 2) return; // (turned, folded or a Split View change, not the keyboard: E7 #7)
       if (h < was - 120) { // the keyboard opened: a sheet with the focused box remembers its top above the keyboard
         const a = deepActive(doc);
         for (const s of sheets()) { s.style.minHeight = ""; s.classList.remove("k-kbhold"); if (a && within(a, s) && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) s.__kkbTop = s.getBoundingClientRect().top; }
@@ -1110,6 +1112,23 @@ details.k-fsect > summary:focus-visible { outline: 2px solid var(--k-accent); ou
         }
       }
     });
+    // iOS (iPhone and iPad) never makes the page shorter for the keyboard, so a bottom sheet stayed on the bottom edge with its
+    // lower boxes and Save row behind it (E7 #3). --k-kb is how much of the page's bottom the keyboard covers (0 on Android,
+    // where the page itself gets shorter); the dim layer lifts a bottom sheet, or a centred dialog, by that much, and the box
+    // being typed in is brought into view (as Siphon's ios.js --kb).
+    const vv = W.visualViewport;
+    if (vv && vv.addEventListener) {
+      let last = -1;
+      const kb = () => {
+        const k = Math.max(0, Math.round(W.innerHeight - vv.height - (vv.offsetTop || 0))), v = k > 60 && !(vv.scale && Math.abs(vv.scale - 1) > 0.01) ? k : 0; // (a pinch zoom isn't the keyboard)
+        if (v === last) return; last = v;
+        doc.documentElement.style.setProperty("--k-kb", `${v}px`);
+        if (!v) return;
+        const a = deepActive(doc);
+        if (a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && a.scrollIntoView) W.requestAnimationFrame(() => a.scrollIntoView({ block: "nearest" }));
+      };
+      vv.addEventListener("resize", kb); vv.addEventListener("scroll", kb);
+    }
   }
 
   W.APPKIT = { version: 1, bigText, topModal, closing, css, mount, mounted, icon, deviceKind, deviceText, deviceWords, lineBtns, logRow, chipN, chips, viewSwitch, pref, stats, money, fab, rowIcons, ROW_IC, fsect, kitify, watch, stat, BTN_IC, hbtns, fitNav, fitWords, fitStats, fitParts, hero, empty, tiles, qmenu, qmenuBind, ICONS: P };

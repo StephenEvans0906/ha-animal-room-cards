@@ -1,5 +1,5 @@
 // test1090: More → "More From One More Tank Studio": Corkbark and Leaflitter with their own icons (shipped in
-// app/www/studio, so nothing is missing offline) and "Coming Soon" (no store links yet), plus Visit One More Tank Studio,
+// app/www/studio, so nothing is missing offline), each opening its store page (E3 #9: both are live), plus Visit One More Tank Studio,
 // which opens the studio page in the in-app browser, says so when the phone is offline, and says so when it fails.
 const assert = require("assert");
 const fs = require("fs");
@@ -18,8 +18,12 @@ const { boot } = require("./app-boot.js");
     assert.ok(row && h.shown(row), `${name} row shows`);
     assert.strictEqual(sq(row.querySelector(".t").textContent), name);
     assert.strictEqual(sq(row.querySelector(".s").textContent), sub);
-    assert.strictEqual(sq(row.querySelector(".soon").textContent), "Coming Soon");
-    assert.ok(!row.querySelector("a, button") && !row.closest("button"), `${name}: nothing to tap (no store link yet)`);
+    assert.ok(!row.querySelector(".soon") && row.tagName === "BUTTON", `${name}: a button to its store page, not Coming Soon`);
+    const seen = []; w.__openUrl = (u) => seen.push(u);
+    await tap(row, 600);
+    assert.deepStrictEqual(seen, [`https://play.google.com/store/apps/details?id=app.onemoretank.${id === "corkbark" ? "reptiles" : "isopods"}`], `${name}: opens Google Play`);
+    assert.ok(new RegExp(`Opening ${name} On Google Play`).test(h.toast()), `${name}: says so (${h.toast()})`);
+    delete w.__openUrl;
     const img = row.querySelector("img");
     assert.strictEqual(img.getAttribute("src"), `studio/${id}-128.png`, `${name}: icon is local`);
     assert.strictEqual(img.getAttribute("alt"), "", `${name}: icon is decorative (the name is beside it)`);

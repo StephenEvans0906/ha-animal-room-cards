@@ -25,7 +25,7 @@ const ymd = (t) => `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0
   await t.click('[data-act="tab"][data-t="animals"]');
   for (const n of names) { await t.click(t.$$('[data-act="animal"]').find((b) => b.textContent.includes(n))); await t.click('.qgrid [data-act="quickfeed"], .k-qmenu [data-act="quickfeed"]'); await t.click('[data-act="back"]'); }
   await t.sleep(80);
-  const cb = () => [...ln.pending.values()].filter((n) => n.extra && n.extra.rem === "cb");
+  const cb = () => [...ln.pending.values()].filter((n) => n.extra && n.extra.rem === "cb" && !n.extra.nudge); // (the last one, 14 days on, is test6605's)
   const byDay = (list) => { const m = new Map(); list.forEach((n) => { const d = n.extra.wall.slice(0, 10); m.set(d, (m.get(d) || 0) + 1); }); return m; };
   // after the last feed is logged: next Sunday is still scheduled, as one notification naming all six
   const sun = cb().filter((n) => n.extra.wall.slice(0, 10) === "2026-12-27");
@@ -49,7 +49,7 @@ const ymd = (t) => `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0
   a.w.localStorage.setItem("isopod/remind", "on");
   await a.w.IsoApp.local.hass.connection.sendMessagePromise({ type: "call_service", domain: "script", service: "isopod_log", service_data: { species: "Rubber Ducky", event: "Note", note: "x" } });
   await iso.tick(1500);
-  const lf = () => [...a.pending.values()].filter((n) => n.extra && n.extra.rem === "lf");
+  const lf = () => [...a.pending.values()].filter((n) => n.extra && n.extra.rem === "lf" && !n.extra.nudge);
   const lm = byDay(lf());
   assert.ok(lf().length >= 1 && [...lm.values()].every((k) => k === 1), `Leaflitter: one a day: ${JSON.stringify([...lm])}`);
   const first = lf().sort((x, y) => (x.extra.wall < y.extra.wall ? -1 : 1))[0];
