@@ -1,8 +1,11 @@
-# Sends Corkbark's or Leaflitter's version 1.0 to App Review through Apple's API (scripts/roomapp-ios/submit.js): the newest
-# Codemagic TestFlight build (5000+, paid Pro) on the version, export compliance, the three Pro products along, then submit.
-# Run by hand only; a dry run reads and prints what it would do. Never touches Siphon. The key is never printed.
-# The release notes gate (scripts/notes-check.js <app> ios --version 1.0) runs first, and again inside submit.js: 1.0 is
-# the first release (no What's New); a later version needs its coverage file in docs/launch/notes/ to pass.
+# Sends a Corkbark or Leaflitter iPhone version to App Review through Apple's API (scripts/roomapp-ios/submit.js): the
+# version (made if missing, release type as the live one), What's New from store/ios-<app>/release-<version>.md, optionally
+# the screenshots in store/ios-<app>/screenshots-v2 (6.9" and 6.5" iPhone, and the 13" iPad set when store/ipad.json has
+# iPad on; only that version's sets are replaced, never the live version's), the newest Codemagic TestFlight build (5000+,
+# paid Pro) on the version, export compliance, any Pro product still Ready To Submit along, then submit.
+# Run by hand only; a dry run (the default) reads and prints what it would do. Never touches Siphon. The key is never printed.
+# The release notes gate (scripts/notes-check.js <app> ios --version <version>) runs first, and again inside submit.js on
+# the exact What's New it sends: a version after 1.0 needs its coverage file in docs/launch/notes/ to pass.
 name: roomapps-submit
 on:
   workflow_dispatch:
@@ -12,6 +15,14 @@ on:
         required: true
         type: choice
         options: [corkbark, leaflitter]
+      version:
+        description: "Version to submit (store/ios-<app>/release-<version>.md and docs/launch/notes/<app>-ios-<version>.json must exist)"
+        required: true
+        default: "1.0.1"
+      screenshots:
+        description: "Replace this version's screenshots with store/ios-<app>/screenshots-v2 first (6.9\", 6.5\" and, with iPad on, 13\" iPad)"
+        type: boolean
+        default: false
       compare:
         description: "Instead: only print Siphon's and this app's subscriptions, read-only"
         type: boolean
@@ -37,17 +48,19 @@ jobs:
         with:
           node-version: 24
       - name: The submit checks
-        run: node test/test3673.js
+        run: node test/test3673.js && node test/test5411.js
       - name: The release notes gate
         if: ${{ !inputs.compare }}
         env:
           APP: ${{ inputs.app }}
           DRY: ${{ inputs.dry_run }}
+          VERSION: ${{ inputs.version }}
         run: |
-          if node scripts/notes-check.js "$APP" ios --version 1.0; then exit 0; fi
+          case "$VERSION" in ""|*[!0-9.]*) echo "::error::version must look like 1.0.1"; exit 1;; esac
+          if node scripts/notes-check.js "$APP" ios --version "$VERSION"; then exit 0; fi
           if [ "$DRY" = "true" ]; then echo "::warning::The notes check failed: this dry run goes on, then fails. A real submit stops here."; exit 0; fi
           echo "::error::The notes check failed (above): nothing was sent to Apple."; exit 1
-      - name: Send version 1.0 to App Review
+      - name: Send the iPhone version to App Review
         env:
           KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
           ISSUER: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
@@ -55,6 +68,9 @@ jobs:
           APP: ${{ inputs.app }}
           DRY: ${{ inputs.dry_run }}
           CMP: ${{ inputs.compare }}
+          VERSION: ${{ inputs.version }}
+          SHOTS: ${{ inputs.screenshots }}
         run: |
           if [ "$CMP" = "true" ]; then node scripts/roomapp-ios/compare-subs.js 6851736963 $([ "$APP" = corkbark ] && echo 6853262620 || echo 6853262657); exit 0; fi
-          node scripts/roomapp-ios/submit.js "$APP" $([ "$DRY" = "true" ] || echo --apply)
+          case "$VERSION" in ""|*[!0-9.]*) echo "::error::version must look like 1.0.1"; exit 1;; esac
+          node scripts/roomapp-ios/submit.js "$APP" $([ "$DRY" = "true" ] || echo --apply) $([ "$SHOTS" = "true" ] && echo "--shots=store/ios-$APP/screenshots-v2") "--version=$VERSION"

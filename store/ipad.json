@@ -1,6 +1,6 @@
 {
-  "_note": "The iPad switch for each iPhone app (docs/launch/ipad.md). false = iPhone only (TARGETED_DEVICE_FAMILY 1), true = iPhone and iPad (1,2). Every build applies it (scripts/ipad-family.js). Leave Corkbark and Leaflitter false until Apple has approved their first version: a new device family on a build in review restarts the review.",
+  "_note": "The iPad switch for each iPhone app (docs/launch/ipad.md). false = iPhone only (TARGETED_DEVICE_FAMILY 1), true = iPhone and iPad (1,2). Every build applies it (scripts/ipad-family.js). Corkbark and Leaflitter waited until Apple had approved their first version (a new device family on a build in review restarts the review); both were approved Dec 30, 2026, so iPad is on from their 1.0.1.",
   "siphon": false,
-  "corkbark": false,
-  "leaflitter": false
+  "corkbark": true,
+  "leaflitter": true
 }

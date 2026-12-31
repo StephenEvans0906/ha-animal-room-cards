@@ -1,4 +1,5 @@
-// test3673: scripts/roomapp-ios/submit.js against a pretend App Store Connect. The dry run only reads; --apply answers
+// test3673: scripts/roomapp-ios/submit.js against a pretend App Store Connect, for the first release (version 1.0; later
+// versions with What's New and screenshots are test5411). The dry run only reads; --apply answers
 // export compliance, puts the newest 5000+ build on version 1.0 (never an older GitHub build), sends the three Pro
 // products and submits; it stops if a product isn't ready; Siphon and requests off the list are refused.
 const assert = require("assert");
@@ -27,11 +28,11 @@ function fake({ productState = "READY_TO_SUBMIT" } = {}) {
 
 (async () => {
   let F = fake();
-  await S.run({ app: "corkbark", fetch: F.fetch, token: () => "t", log: () => {} });
+  await S.run({ app: "corkbark", version: "1.0", fetch: F.fetch, token: () => "t", log: () => {} });
   assert.ok(F.calls.every((c) => c.startsWith("GET ")), "the dry run only reads");
 
   F = fake();
-  await S.run({ app: "corkbark", apply: true, fetch: F.fetch, token: () => "t", log: () => {} });
+  await S.run({ app: "corkbark", version: "1.0", apply: true, fetch: F.fetch, token: () => "t", log: () => {} });
   const w = F.calls.filter((c) => !c.startsWith("GET "));
   assert.ok(w.some((c) => c.startsWith("PATCH v1/builds/b-gh") && c.includes('"usesNonExemptEncryption":false')), "export compliance answered");
   assert.ok(w.some((c) => c.startsWith("PATCH v1/appStoreVersions/v1/relationships/build") && c.includes('"id":"b-gh"')), "the 5000+ build goes on 1.0");
@@ -40,7 +41,7 @@ function fake({ productState = "READY_TO_SUBMIT" } = {}) {
   assert.ok(w.some((c) => c.startsWith("POST v1/reviewSubmissionItems")) && w.some((c) => c.startsWith("PATCH v1/reviewSubmissions/rs1") && c.includes('"submitted":true')), "submitted");
 
   F = fake({ productState: "MISSING_METADATA" });
-  await assert.rejects(S.run({ app: "corkbark", apply: true, fetch: F.fetch, token: () => "t", log: () => {} }), /not ready/);
+  await assert.rejects(S.run({ app: "corkbark", version: "1.0", apply: true, fetch: F.fetch, token: () => "t", log: () => {} }), /not ready/);
   assert.ok(!F.calls.some((c) => c.startsWith("POST v1/reviewSubmissions")), "nothing submitted when a product isn't ready");
 
   const api = S.client({ fetch: F.fetch, token: () => "t", appId: "6853262620" });

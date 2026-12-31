@@ -1,5 +1,10 @@
-// A pretend App Store Connect for the listing tests (test3660-3669): answers the requests listing.js makes from an in-memory
-// app, records every request in order, and never touches the network. Also a throwaway signing key and pretend screenshots.
+// A pretend App Store Connect for the listing tests (test3660-3669) and the room apps' submit test (test5411): answers the
+// requests listing.js and scripts/roomapp-ios/submit.js make from an in-memory app, records every request in order, and
+// never touches the network. Also a throwaway signing key and pretend screenshots.
+// For submit.js: S.builds, S.iaps, S.groups ({ id, subs }), S.submissions; a version localization with a `ver` belongs to
+// that version only (one without is every version's, as listing.js's tests have it), a screenshot set with a `loc` to that
+// localization only; a new version gets a copy of the live version's localization and sets (as Apple does); with
+// S.process, uploaded screenshots read as COMPLETE (Apple finished processing) from the next read on.
 const crypto = require("crypto"), fs = require("fs"), os = require("os"), path = require("path"), zlib = require("zlib");
 const BASE = "https://api.appstoreconnect.apple.com/v1/";
 
@@ -12,6 +17,7 @@ function state(appId = "6853262620", bundleId = "app.onemoretank.reptiles") {
     versions: [{ type: "appStoreVersions", id: "v-1", attributes: { platform: "IOS", versionString: "1.0", appVersionState: "PREPARE_FOR_SUBMISSION", copyright: null, releaseType: "AFTER_APPROVAL" } }],
     verLocs: [{ type: "appStoreVersionLocalizations", id: "vl-1", attributes: { locale: "en-US", description: null, keywords: null, promotionalText: null, supportUrl: null, marketingUrl: null, whatsNew: null } }],
     review: null, sets: [], shots: [], n: 0,
+    builds: [], onBuild: {}, iaps: [], groups: [], submissions: [], process: false,
   };
 }
 
@@ -33,10 +39,15 @@ function mock(S) {
     if (/^GET appInfos\/[\w-]+\/appInfoLocalizations$/.test(key)) return json(200, { data: S.infoLocs });
     if (/^GET appInfos\/[\w-]+\/ageRatingDeclaration$/.test(key)) return json(200, { data: S.age });
     if (key === `GET apps/${S.app.id}/appStoreVersions`) return json(200, { data: S.versions });
-    if (/^GET appStoreVersions\/[\w-]+\/appStoreVersionLocalizations$/.test(key)) return json(200, { data: S.verLocs });
+    if ((m = /^GET appStoreVersions\/([\w-]+)\/appStoreVersionLocalizations$/.exec(key))) return json(200, { data: S.verLocs.filter((l) => !l.ver || l.ver === m[1]) });
     if (/^GET appStoreVersions\/[\w-]+\/appStoreReviewDetail$/.test(key)) return S.review ? json(200, { data: S.review }) : json(404, { errors: [{ code: "NOT_FOUND", title: "none" }] });
-    if (/^GET appStoreVersionLocalizations\/[\w-]+\/appScreenshotSets$/.test(key)) return json(200, { data: S.sets });
-    if ((m = /^GET appScreenshotSets\/([\w-]+)\/appScreenshots$/.exec(key))) return json(200, { data: S.shots.filter((s) => s.set === m[1]).map((s) => s.data) });
+    if ((m = /^GET appStoreVersionLocalizations\/([\w-]+)\/appScreenshotSets$/.exec(key))) return json(200, { data: S.sets.filter((s) => !s.loc || s.loc === m[1]) });
+    if ((m = /^GET appScreenshotSets\/([\w-]+)\/appScreenshots$/.exec(key))) {
+      const out = S.shots.filter((s) => s.set === m[1]).map((s) => s.data);
+      const now = out.map((d) => ({ ...d, attributes: { ...d.attributes } }));
+      if (S.process) for (const d of out) if ((d.attributes.assetDeliveryState || {}).state === "UPLOAD_COMPLETE") d.attributes.assetDeliveryState = { state: "COMPLETE" };
+      return json(200, { data: now });
+    }
     if (key === `PATCH apps/${S.app.id}`) return patch(S.app, body);
     if ((m = /^PATCH appInfos\/([\w-]+)$/.exec(key))) return patch(S.infos.find((i) => i.id === m[1]), body);
     if ((m = /^PATCH appInfoLocalizations\/([\w-]+)$/.exec(key))) return patch(S.infoLocs.find((i) => i.id === m[1]), body);
@@ -45,7 +56,7 @@ function mock(S) {
     if ((m = /^PATCH appStoreVersionLocalizations\/([\w-]+)$/.exec(key))) return patch(S.verLocs.find((i) => i.id === m[1]), body);
     if (key === "POST appStoreReviewDetails") { S.review = { type: "appStoreReviewDetails", id: "rd-1", attributes: { ...body.data.attributes } }; return json(201, { data: S.review }); }
     if ((m = /^PATCH appStoreReviewDetails\/([\w-]+)$/.exec(key))) return patch(S.review, body);
-    if (key === "POST appScreenshotSets") { const s = { type: "appScreenshotSets", id: "set-" + ++S.n, attributes: { ...body.data.attributes } }; S.sets.push(s); return json(201, { data: s }); }
+    if (key === "POST appScreenshotSets") { const s = { type: "appScreenshotSets", id: "set-" + ++S.n, attributes: { ...body.data.attributes } }; const rel = body.data.relationships && body.data.relationships.appStoreVersionLocalization; if (rel && S.verLocs.some((l) => l.ver)) s.loc = rel.data.id; S.sets.push(s); return json(201, { data: s }); }
     if (key === "POST appScreenshots") {
       const id = "shot-" + ++S.n, size = body.data.attributes.fileSize, half = Math.ceil(size / 2);
       const data = { type: "appScreenshots", id, attributes: { ...body.data.attributes, uploadOperations: [
@@ -55,6 +66,35 @@ function mock(S) {
     }
     if ((m = /^PATCH appScreenshots\/([\w-]+)$/.exec(key))) { const s = S.shots.find((x) => x.data.id === m[1]).data; Object.assign(s.attributes, body.data.attributes, { assetDeliveryState: { state: "UPLOAD_COMPLETE" } }); delete s.attributes.uploadOperations; return json(200, { data: s }); }
     if ((m = /^DELETE appScreenshots\/([\w-]+)$/.exec(key))) { S.shots = S.shots.filter((x) => x.data.id !== m[1]); return { ok: true, status: 204, json: async () => ({}) }; }
+    // submit.js (test5411)
+    if (key === "GET builds") return json(200, { data: S.builds });
+    if ((m = /^GET appStoreVersions\/([\w-]+)\/build$/.exec(key))) return S.onBuild[m[1]] ? json(200, { data: S.onBuild[m[1]] }) : json(404, { errors: [{ code: "NOT_FOUND", title: "no build" }] });
+    if (key === `GET apps/${S.app.id}/inAppPurchasesV2`) return json(200, { data: S.iaps });
+    if (key === `GET apps/${S.app.id}/subscriptionGroups`) return json(200, { data: S.groups.map((g) => ({ type: "subscriptionGroups", id: g.id, attributes: { referenceName: g.id } })) });
+    if ((m = /^GET subscriptionGroups\/([\w-]+)\/subscriptions$/.exec(key))) return json(200, { data: (S.groups.find((g) => g.id === m[1]) || { subs: [] }).subs });
+    if (key === `GET apps/${S.app.id}/reviewSubmissions`) return json(200, { data: S.submissions });
+    if (key === "POST appStoreVersions") {
+      const v = { type: "appStoreVersions", id: "v-" + ++S.n, attributes: { ...body.data.attributes, appVersionState: "PREPARE_FOR_SUBMISSION" } };
+      const live = S.versions.find((x) => ["READY_FOR_SALE", "READY_FOR_DISTRIBUTION"].includes(x.attributes.appVersionState || x.attributes.appStoreState));
+      S.versions.push(v);
+      for (const l of S.verLocs.filter((x) => live && x.ver === live.id)) {
+        const nl = { type: "appStoreVersionLocalizations", id: "vl-" + ++S.n, ver: v.id, attributes: { ...l.attributes, whatsNew: null } };
+        S.verLocs.push(nl);
+        for (const set of S.sets.filter((x) => x.loc === l.id)) {
+          const ns = { type: "appScreenshotSets", id: "set-" + ++S.n, loc: nl.id, attributes: { ...set.attributes } };
+          S.sets.push(ns);
+          for (const sh of S.shots.filter((x) => x.set === set.id)) S.shots.push({ set: ns.id, data: { type: "appScreenshots", id: "shot-" + ++S.n, attributes: { ...sh.data.attributes } } });
+        }
+      }
+      return json(201, { data: v });
+    }
+    if (key === "POST appStoreVersionLocalizations") { const l = { type: "appStoreVersionLocalizations", id: "vl-" + ++S.n, ver: body.data.relationships.appStoreVersion.data.id, attributes: { ...body.data.attributes } }; S.verLocs.push(l); return json(201, { data: l }); }
+    if ((m = /^PATCH appStoreVersions\/([\w-]+)\/relationships\/build$/.exec(key))) { S.onBuild[m[1]] = S.builds.find((b) => b.id === body.data.id); return { ok: true, status: 204, json: async () => ({}) }; }
+    if ((m = /^PATCH builds\/([\w-]+)$/.exec(key))) { const b = S.builds.find((x) => x.id === m[1]); Object.assign(b.attributes, body.data.attributes); return json(200, { data: b }); }
+    if (key === "POST reviewSubmissions") { const r = { type: "reviewSubmissions", id: "rs-" + ++S.n, attributes: { ...body.data.attributes, state: "READY_FOR_REVIEW" } }; S.submissions.push(r); return json(201, { data: r }); }
+    if (key === "POST reviewSubmissionItems") return json(201, { data: { type: "reviewSubmissionItems", id: "rsi-" + ++S.n } });
+    if ((m = /^PATCH reviewSubmissions\/([\w-]+)$/.exec(key))) { const r = S.submissions.find((x) => x.id === m[1]); if (body.data.attributes.submitted) r.attributes.state = "WAITING_FOR_REVIEW"; return json(200, { data: r }); }
+    if (key === "POST inAppPurchaseSubmissions" || key === "POST subscriptionSubmissions") return json(201, { data: { id: "ps-" + ++S.n } });
     return json(400, { errors: [{ code: "UNEXPECTED", title: "the mock doesn't know " + key }] });
   }
   return { fetch, calls };
