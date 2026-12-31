@@ -723,6 +723,18 @@ const define = (Base) => {
     const E = el > 15 ? Math.round(el / 3) * 3 : e, a = (Math.round(az / 7.5) * 7.5 * Math.PI) / 180, len = clamp(73 / Math.tan((Math.max(E, 6) * Math.PI) / 180), 18, 150), k = clamp((e + 1.5) / 6) * (1 - gray * 0.85);
     return { g: g.map((v) => Math.round(v * 10) / 10), car: car.map((v) => Math.round(v * 100) / 100), sh: Math.round((1 - gray * 0.8) * 64 * clamp((e + 3) / 6)) / 100, off: e > -3 ? [Math.round(-Math.sin(a) * len), Math.round(Math.cos(a) * len * 0.81)] : [0, 8], sun: [Math.round(Math.sin(a) * 100) / 100, Math.round(-Math.cos(a) * 100) / 100, Math.round(k * Math.cos((Math.max(E, 0) * Math.PI) / 180) * 20) / 20], k: Math.round(k * 20) / 20, night: el < -5, fx };
   };
+  // The moon over a place: how high, where (0 north, clockwise) and how much of it is lit, good to a degree or two
+  const moonAt = (t, lat, lon) => {
+    const R = Math.PI / 180, d = t / 864e5 + 2440587.5 - 2451545, L = R * (218.316 + 13.176396 * d), M = R * (134.963 + 13.064993 * d), F = R * (93.272 + 13.22935 * d), l = L + R * 6.289 * Math.sin(M), b = R * 5.128 * Math.sin(F), e = R * 23.4397, ra = Math.atan2(Math.sin(l) * Math.cos(e) - Math.tan(b) * Math.sin(e), Math.cos(l)), dec = Math.asin(Math.sin(b) * Math.cos(e) + Math.cos(b) * Math.sin(e) * Math.sin(l));
+    const H = R * (280.16 + 360.9856235 * d) + R * lon - ra, f = R * lat, alt = Math.asin(Math.sin(f) * Math.sin(dec) + Math.cos(f) * Math.cos(dec) * Math.cos(H)), az = Math.atan2(Math.sin(H), Math.cos(H) * Math.sin(f) - Math.tan(dec) * Math.cos(f));
+    const m = R * (357.5291 + 0.98560028 * d), s = m + R * (1.9148 * Math.sin(m) + 282.9372), sd = Math.asin(Math.sin(e) * Math.sin(s)), sr = Math.atan2(Math.sin(s) * Math.cos(e), Math.cos(s)), far = Math.acos(clamp(Math.sin(sd) * Math.sin(dec) + Math.cos(sd) * Math.cos(dec) * Math.cos(sr - ra), -1, 1));
+    return { alt: alt / R, az: (az / R + 180) % 360, lit: (1 - Math.cos(far)) / 2 };
+  };
+  // Moonlight on the yard: silver ground and soft shadows, by how full and how high it is. In steps, so the picture is drawn again only now and then
+  const moonLook = (sky, moon, word) => {
+    const w = String(word || ""), k = Math.round(moon.lit * clamp(Math.sin((moon.alt * Math.PI) / 180) * 2.2) * (/partly/.test(w) ? 0.6 : /clear|sunny/.test(w) ? 1 : 0.1) * 10) / 10; if (!sky.night || moon.alt < 2 || k < 0.1) return sky;
+    const h = Math.round(moon.alt / 10) * 10, a = (Math.round(moon.az / 15) * 15 * Math.PI) / 180, n = clamp(73 / Math.tan((Math.max(h, 10) * Math.PI) / 180), 18, 150); return { ...sky, g: sky.g.map((v, j) => Math.round((v + [20, 27, 42][j] * k) * 10) / 10), car: sky.car.map((v) => Math.round(v * (1 + 0.12 * k) * 100) / 100), sh: Math.round(50 * k) / 100, off: [Math.round(-Math.sin(a) * n), Math.round(Math.cos(a) * n * 0.81)], moon: k };
+  };
   // Cats on the map. map.cats: { list: [{ coat: "tabby" | "plain" | "patch", colors: [fur, dark, light], eyes, fluff: 0 to 1, size, build: 1 (slim is less), ears: 1, nose, ear, paw, muzzle, chest: colors, out: may go outside }], nodes: { id: [x, y, "out"?] }, links: ["a b"], doors: ["a b"], spots: [{ at: node, xy, do: [...], face: degrees, dry, truck }] }
   // They stroll along the links and nap, wash, stretch, play, roll, knead or look at a tank. fluff goes from a sleek coat to a long groomed one with a neck ruff and a plume of a tail.
   const TAU = Math.PI * 2, catRnd = (seed) => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -818,7 +830,7 @@ const define = (Base) => {
     goal(q, first) {
       const R = this.R, wet = this.world.rain, taken = this.cats.filter((o) => o !== q && o.want).map((o) => o.want), free = (g) => !taken.some((o) => (o.xy ? g.xy && Math.hypot(o.xy[0] - g.xy[0], o.xy[1] - g.xy[1]) < 45 : !g.xy && o.at === g.at));
       const wantOut = q.k.out && R() < 0.7, side = (id) => (this.c.nodes[id][2] === "out") === wantOut, can = (g) => this.ok(q, g.at) && !(g.truck && this.world.away) && free(g);
-      const spots = (this.c.spots || []).filter((g) => can(g) && (g.at !== q.at || first) && !(wet && this.c.nodes[g.at][2] === "out" && !g.dry)), here = spots.filter((g) => side(g.at)), pool = here.length ? here : spots, sleepy = this.night() ? 0.72 : 0.3, r = R();
+      const bot = this.world.bot, spots = (this.c.spots || []).filter((g) => can(g) && !(bot && Math.hypot((g.xy || this.c.nodes[g.at])[0] - bot[0], (g.xy || this.c.nodes[g.at])[1] - bot[1]) < 200) && (g.at !== q.at || first) && !(wet && this.c.nodes[g.at][2] === "out" && !g.dry)), here = spots.filter((g) => side(g.at)), pool = here.length ? here : spots, sleepy = this.night() ? 0.72 : 0.3, r = R();
       const beds = pool.filter((g) => g.do.includes("sleep")); if (r < sleepy && beds.length) return { ...this.pick(beds), act: "sleep" };
       if ((r < 0.84 || first || wet) && pool.length) { const g = this.pick(pool), acts = g.do.filter((a) => a !== "sleep"); return { ...g, act: this.pick(acts.length ? acts : g.do) }; }
       const nodes = Object.keys(this.c.nodes).filter((id) => can({ at: id }) && side(id) && id !== q.at && !/^door/.test(id)); return nodes.length ? { at: this.pick(nodes), act: this.pick(["sit", "wash", "roll", "tail", "loaf", "sit"]) } : { at: q.at, act: "sit" };
@@ -832,6 +844,13 @@ const define = (Base) => {
       const R = this.R, s = { sleep: 70 + R() * 140, loaf: 40 + R() * 60, sit: 14 + R() * 30, watch: 20 + R() * 40, wash: 10 + R() * 12, roll: 5 + R() * 5, tail: 3 + R() * 3, play: 7 + R() * 9, knead: 8 + R() * 8, stretch: 2.8, friend: 7 + R() * 5 }[act] || 10;
       q.act = act; q.t = 0; q.for = s * (act === "sleep" && this.night() ? 4 : 1); q.base = [q.x, q.y]; if (act === "play") q.for = Math.round(s / 3.4) * 3.4 || 3.4; q.face = g.face !== undefined ? (g.face * Math.PI) / 180 : q.a + (R() - 0.5); q.side = R() < 0.5 ? 1 : -1;
     }
+    // The vacuum comes near: whoever is on the floor runs to somewhere far from it, whoever lies on something high keeps an eye on it
+    scare(q, dt) {
+      const b = this.world.bot; q.calm = Math.max(0, (q.calm || 0) - dt); if (!b || q.hop || q.calm || Math.hypot(q.x - b[0], q.y - b[1]) > 135) return false;
+      if (q.spot && q.spot.xy && Math.hypot(q.x - b[0], q.y - b[1]) > 45) { if (q.act !== "watch") this.begin(q, "watch"); q.for = q.t + 6; q.face = Math.atan2(b[1] - q.y, b[0] - q.x); return false; }
+      const far = (g) => { const [x, y] = g.xy || this.c.nodes[g.at]; return Math.hypot(x - b[0], y - b[1]); }; let best = null; for (let i = 0; i < 9; i++) { const g = this.goal(q), way = this.route(q, g.at); if (way && (!best || far(g) > far(best[0]))) best = [g, way]; }
+      q.calm = 5; if (!best || !best[1].length) return false; if (q.spot) { q.hop = { from: [q.x, q.y], to: this.c.nodes[q.at], t: 0 }; q.spot = null; } if (q.act === "play" && q.base) [q.x, q.y] = q.base; q.up = 0; q.want = best[0]; q.path = best[1]; q.fast = 4; q.act = "walk"; return true;
+    }
     next(q) {
       // After a nap a stretch, then somewhere else; sometimes to a friend, sometimes much too fast
       if (q.act === "sleep" || q.act === "loaf") return this.begin(q, "stretch", {});
@@ -844,7 +863,7 @@ const define = (Base) => {
     tick(dt) {
       let busy = false; const N = this.c.nodes;
       for (const q of this.cats) {
-        q.tail += dt; q.fade = 1;
+        q.tail += dt; q.fade = 1; if (this.scare(q, dt)) busy = true;
         if (q.hop) { const h = q.hop; h.t += dt / (0.4 + Math.hypot(h.to[0] - h.from[0], h.to[1] - h.from[1]) / 330); const u = clamp(h.t); q.a += turn(q.a, Math.atan2(h.to[1] - h.from[1], h.to[0] - h.from[0])) * clamp(dt * 12); q.x = h.from[0] + (h.to[0] - h.from[0]) * u; q.y = h.from[1] + (h.to[1] - h.from[1]) * u; q.up = Math.sin(u * Math.PI) * 14; busy = true; if (u >= 1) { q.hop = null; q.up = 0; if (h.then) { q.spot = h.then; this.begin(q, h.then.act, h.then); } } continue; }
         if (q.act === "walk") {
           busy = true;
@@ -905,8 +924,8 @@ const define = (Base) => {
       const oval = (x, y, a, b, c, t = 0) => { g.fillStyle = c; g.beginPath(); g.ellipse(x, y, a, b, t, 0, TAU); g.fill(); }, line = (P, w, c) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); P.forEach((q, i) => (i ? g.lineTo(...q) : g.moveTo(...q))); g.stroke(); }, shape = (c, f) => { g.fillStyle = c; g.beginPath(); f(); g.closePath(); g.fill(); };
       g.save(); g.lineCap = "round"; g.lineJoin = "round"; g.translate(p.x, p.y); g.scale(S, S);
       if (p.act === "sleep") { this.asleep(g, p, ink, oval, shape); g.restore(); return; }
-      const held = p.carry && p.act !== "reach", pose = held ? "hold" : p.act, sit = p.act === "hold" && p.seat || p.act === "sit" || p.act === "phone" && p.seat || p.act === "game" || p.act === "read", floor = p.act === "play", up = p.act === "cheer" ? Math.abs(Math.sin(p.t * 5)) * 5 : 0, leg = floor ? 7 : sit ? 17 : 36 - kid * 9, T = 31 - kid * 6, r = 15.5 + kid * 0.8, W = 12.5 - kid * 2.2 - (k.slim || 0), q = p.walk || 0, s = p.step || 0, sway = Math.sin(p.t * 1.7) * 0.5, tn = p.back ? 0 : p.turn || 0, side = Math.abs(tn), sh = -(leg + T - 3), hy = -(leg + T + r * 0.72) - sway - Math.abs(Math.sin(s)) * 1.6 * q, skin = ink(k.skin), top = ink(k.top), long = k.hair[1] === "long", hair = k.hair[0];
-      oval(1, 1, 17 + side * 2, 6, "rgba(0,0,0,.34)"); g.translate(0, -up);
+      const held = p.carry && p.act !== "reach", pose = held ? "hold" : p.act, sit = p.act === "hold" && p.seat || p.act === "sit" || p.act === "phone" && p.seat || p.act === "game" || p.act === "read", floor = p.act === "play", up = p.act === "cheer" ? Math.abs(Math.sin(p.t * 5)) * 5 : p.act === "dance" ? Math.abs(Math.sin(p.t * 6.2)) * 2.5 : 0, leg = floor ? 7 : sit ? 17 : 36 - kid * 9, T = 31 - kid * 6, r = 15.5 + kid * 0.8, W = 12.5 - kid * 2.2 - (k.slim || 0), q = p.walk || 0, s = p.step || 0, sway = Math.sin(p.t * 1.7) * 0.5, tn = p.back ? 0 : p.turn || 0, side = Math.abs(tn), sh = -(leg + T - 3), hy = -(leg + T + r * 0.72) - sway - Math.abs(Math.sin(s)) * 1.6 * q, skin = ink(k.skin), top = ink(k.top), long = k.hair[1] === "long", hair = k.hair[0];
+      oval(1, 1, 17 + side * 2, 6, "rgba(0,0,0,.34)"); if (p.sun) this.cast(g, p, leg + T, r); g.translate(p.act === "dance" ? Math.sin(p.t * 3.1) * 3 : 0, -up);
       // long hair hangs behind the shoulders
       if (long && !p.back) { shape(ink(dk(hair, 0.8)), () => { g.moveTo(-r * 0.9, hy - 4); g.bezierCurveTo(-r * 1.75, hy + 14, -r * 1.35, sh + 12, -r * 1.3, sh + 25 + sway); g.quadraticCurveTo(0, sh + 17, r * 1.3, sh + 25 - sway); g.bezierCurveTo(r * 1.35, sh + 12, r * 1.75, hy + 14, r * 0.9, hy - 4); }); }
       // legs
@@ -918,7 +937,7 @@ const define = (Base) => {
         oval(fx + tn * 2, fy - 0.5, 6.6, 3.9, ink(k.shoes)); if (k.check) { g.fillStyle = ink([245, 245, 245]); for (const [a, b] of [[-3, -2], [1, -2], [-1, 0], [3, 0]]) g.fillRect(fx + tn * 2 + a, fy - 0.5 + b, 2, 2); }
       }
       // arms: elbow and hand for what she or he is doing
-      const wv = Math.sin(p.t * 9), swing = Math.sin(s) * 7 * q, dir = Math.sign(tn) || 1, rub = Math.sin(p.t * 3.2), arms = { hold: [[-W - 5, sh + 11, -8, sh + 14], [W + 5, sh + 11, 8, sh + 13 + Math.sin(p.t * 1.3)]], reach: p.back ? [[-W - 6, sh + 7, -W + 1, sh - 4], [W + 6, sh + 7, W - 1, sh - 4]] : [[dir * (W + 4), sh + 8, dir * (W + 17), sh + 8 + rub], [dir * (W + 6), sh + 3, dir * (W + 16), sh + 3 - rub]], scrub: p.back ? [[-W - 5, sh + 10, -W - 2, sh + 20], [W + 6, sh + 7 + rub, W + rub * 2, sh - 3 + rub * 3]] : tn ? [[dir * (W + 4), sh + 9, dir * (W + 15), sh + 9], [dir * (W + 6), sh + 6, dir * (W + 17), sh + 5 + rub * 5]] : [[-W - 4, sh + 11, -9, sh + 22], [W + 4, sh + 12, 9 + rub * 7, sh + 23]], siphon: p.back ? [[-W - 5, sh + 9, -W + 1, sh - 1], [W + 5, sh + 10, W + 4, sh + 16]] : [[-W - 4, sh + 11, -7, sh + 21 + rub], [W + 5, sh + 11, 9, sh + 19]], feed: p.back ? [[-W - 5, sh + 9, -W + 1, sh], [W + 6, sh + 4, W, sh - 6]] : [[-W - 4, sh + 11, -7, sh + 18], [W + 5, sh + 9, 9, sh + 14 + wv]], flex: [[-W - 12, sh + 5, -W - 9, sh - 12], [W + 12, sh + 5, W + 9, sh - 12]], cheer: [[-W - 8, sh - 6, -W - 7 + wv * 3, sh - 24], [W + 8, sh - 6, W + 7 + wv * 3, sh - 24]], wave: [[-W - 4, sh + 12, -W - 3, sh + 23], [W + 9, sh + 2, W + 10 + wv * 4, sh - 14]], phone: [[-W - 3, sh + 12, -3, sh + 15], [W + 3, sh + 12, 4, sh + 15]], game: [[-W - 3, sh + 12, -5, sh + 17 + wv * 0.4], [W + 3, sh + 12, 5, sh + 17 - wv * 0.4]], read: [[-W - 4, sh + 12, -8, sh + 16], [W + 4, sh + 12, 8, sh + 16]], play: [[-W - 4, sh + 9, -7, sh + 18 + Math.sin(p.t * 3) * 2], [W + 4, sh + 9, 8 + Math.sin(p.t * 3) * 3, sh + 18]], cook: [[-W - 4, sh + 10, -7, sh + 6], [W + 5, sh + 10, 9 + Math.sin(p.t * 4) * 3, sh + 5 + Math.cos(p.t * 4) * 1.5]] }[pose] || (side > 0.4 ? [[-W + 4 - swing * 0.35, sh + 13, -W + 4 + swing + tn * 3, sh + 23], [W - 4 + swing * 0.35, sh + 13, W - 4 - swing + tn * 3, sh + 23]] : 0) || [[-W - 3.5, sh + 11, -W - 3 + (side > 0.4 ? swing : 0), sh + 23 - (side > 0.4 ? 0 : Math.max(0, swing) * 0.6)], [W + 3.5, sh + 11, W + 3 - (side > 0.4 ? swing : 0), sh + 23 - (side > 0.4 ? 0 : Math.max(0, -swing) * 0.6)]];
+      const wv = Math.sin(p.t * 9), swing = Math.sin(s) * 7 * q, dir = Math.sign(tn) || 1, rub = Math.sin(p.t * 3.2), beat = Math.sin(p.t * 6.2), arms = { dance: [[-W - 9, sh + 5 - beat * 4, -W - 7 - beat * 3, sh - 7 - beat * 10], [W + 9, sh + 5 + beat * 4, W + 7 - beat * 3, sh - 7 + beat * 10]], offer: [[dir * (W + 3), sh + 11, dir * (W + 6), sh + 15], [dir * (W + 6), sh + 6, dir * (W + 15), sh + 7 + rub]], hold: [[-W - 5, sh + 11, -8, sh + 14], [W + 5, sh + 11, 8, sh + 13 + Math.sin(p.t * 1.3)]], reach: p.back ? [[-W - 6, sh + 7, -W + 1, sh - 4], [W + 6, sh + 7, W - 1, sh - 4]] : [[dir * (W + 4), sh + 8, dir * (W + 17), sh + 8 + rub], [dir * (W + 6), sh + 3, dir * (W + 16), sh + 3 - rub]], scrub: p.back ? [[-W - 5, sh + 10, -W - 2, sh + 20], [W + 6, sh + 7 + rub, W + rub * 2, sh - 3 + rub * 3]] : tn ? [[dir * (W + 4), sh + 9, dir * (W + 15), sh + 9], [dir * (W + 6), sh + 6, dir * (W + 17), sh + 5 + rub * 5]] : [[-W - 4, sh + 11, -9, sh + 22], [W + 4, sh + 12, 9 + rub * 7, sh + 23]], siphon: p.back ? [[-W - 5, sh + 9, -W + 1, sh - 1], [W + 5, sh + 10, W + 4, sh + 16]] : [[-W - 4, sh + 11, -7, sh + 21 + rub], [W + 5, sh + 11, 9, sh + 19]], feed: p.back ? [[-W - 5, sh + 9, -W + 1, sh], [W + 6, sh + 4, W, sh - 6]] : [[-W - 4, sh + 11, -7, sh + 18], [W + 5, sh + 9, 9, sh + 14 + wv]], flex: [[-W - 12, sh + 5, -W - 9, sh - 12], [W + 12, sh + 5, W + 9, sh - 12]], cheer: [[-W - 8, sh - 6, -W - 7 + wv * 3, sh - 24], [W + 8, sh - 6, W + 7 + wv * 3, sh - 24]], wave: [[-W - 4, sh + 12, -W - 3, sh + 23], [W + 9, sh + 2, W + 10 + wv * 4, sh - 14]], phone: [[-W - 3, sh + 12, -3, sh + 15], [W + 3, sh + 12, 4, sh + 15]], game: [[-W - 3, sh + 12, -5, sh + 17 + wv * 0.4], [W + 3, sh + 12, 5, sh + 17 - wv * 0.4]], read: [[-W - 4, sh + 12, -8, sh + 16], [W + 4, sh + 12, 8, sh + 16]], play: [[-W - 4, sh + 9, -7, sh + 18 + Math.sin(p.t * 3) * 2], [W + 4, sh + 9, 8 + Math.sin(p.t * 3) * 3, sh + 18]], cook: [[-W - 4, sh + 10, -7, sh + 6], [W + 5, sh + 10, 9 + Math.sin(p.t * 4) * 3, sh + 5 + Math.cos(p.t * 4) * 1.5]] }[pose] || (side > 0.4 ? [[-W + 4 - swing * 0.35, sh + 13, -W + 4 + swing + tn * 3, sh + 23], [W - 4 + swing * 0.35, sh + 13, W - 4 - swing + tn * 3, sh + 23]] : 0) || [[-W - 3.5, sh + 11, -W - 3 + (side > 0.4 ? swing : 0), sh + 23 - (side > 0.4 ? 0 : Math.max(0, swing) * 0.6)], [W + 3.5, sh + 11, W + 3 - (side > 0.4 ? swing : 0), sh + 23 - (side > 0.4 ? 0 : Math.max(0, -swing) * 0.6)]];
       const arm = (m) => { const [ex, ey, hx, y] = arms[m < 0 ? 0 : 1], x0 = m * (W - 2 - side * 2.5); line([[x0, sh + 4], [ex, ey], [hx, y]], 5.8, skin); line([[x0, sh + 4], [x0 + (ex - x0) * 0.85, sh + 4 + (ey - sh - 4) * 0.85]], 8.2, m < 0 ? ink(dk(k.top, 0.86)) : top); oval(hx, y, 3.5, 3.5, skin); }, front = !p.back && (/phone|game|read|play|hold/.test(pose) || !tn && /scrub|siphon|feed/.test(pose)), far = tn < 0 ? 1 : -1;
       const away = p.act === "cook" || p.back && (held || /reach|scrub|siphon|feed/.test(pose)); if (away) { arm(-1); arm(1); } else arm(far); if (!front && side < 0.4 && !away) arm(-far);
       // shirt
@@ -933,6 +952,10 @@ const define = (Base) => {
       g.save(); g.translate(tn * 1.5 + sway * 0.4, hy); if (front) g.translate(0, 1.4); this.head(g, p, r, tn, ink, oval, line, shape, dk, lt); g.restore(); if (held && !p.back) { this.pet(g, p, sh, W, ink, oval, line, dk); for (const [, , x, y] of arms) oval(x, y, 3.3, 3.3, skin); }
       g.restore();
     }
+    // The sun or the moon on somebody outside: a shadow that lies on the ground the way the house's does. p.sun: [x, y, how strong]
+    cast(g, p, tall, r) {
+      const [x, y, k] = p.sun, n = Math.hypot(x, y) || 1, L = clamp(n * 4.4, 16, 78) / this.k.size, u = x / n, v = y / n; g.save(); g.globalAlpha *= 0.4 * k; g.fillStyle = "#000"; g.beginPath(); g.moveTo(v * 7, -u * 7); g.lineTo(u * L * 0.72 + v * 11, v * L * 0.72 - u * 11); g.lineTo(u * L * 0.72 - v * 11, v * L * 0.72 + u * 11); g.lineTo(-v * 7, u * 7); g.closePath(); g.ellipse(u * L * 0.92, v * L * 0.92, r * 0.92, r * 0.84, 0, 0, TAU); g.fill(); g.restore();
+    }
     // An animal in both hands: a snake looped over the arms, or a lizard on the forearm
     pet(g, p, sh, W, ink, oval, line, dk) {
       const { kind, colors: [a, b], thick = 4.6 } = p.carry, u = Math.sin(p.t * 0.9), v = Math.sin(p.t * 1.4 + 1), t = p.t;
@@ -943,6 +966,7 @@ const define = (Base) => {
     }
     // What is in the hands at a tank
     tool(g, p, arms, sh, W, ink, oval, line) {
+      if (arms[1] && p.act === "offer") { const [, , x, y] = arms[1], m = Math.sign(p.turn) || 1, w = Math.sin(p.t * 5); line([[x, y], [x + m * 13, y + 2]], 1.6, ink([196, 202, 210])); line([[x, y + 2], [x + m * 13, y + 3]], 1.6, ink([150, 156, 164])); oval(x + m * 15, y + 6, 3, 4.6, ink([206, 190, 180])); oval(x + m * 15, y + 11, 2.3, 2.5, ink([216, 200, 190])); line([[x + m * 15, y + 2], [x + m * (15 + w), y - 4]], 1, ink([224, 160, 160])); return; }
       if (!arms[1] || !/^(scrub|siphon|feed)$/.test(p.act)) return; const [, , ax, ay] = arms[0], [, , bx, by] = arms[1];
       if (p.act === "feed") { if (!p.back) oval(bx, by - 1.5, 2.4, 3.4, ink([222, 92, 58])); for (let i = 0; i < 5; i++) { const u = (p.t * 0.9 + i / 5) % 1; oval(bx - 3 + ((i * 5) % 7), by + 2 + u * 11, 0.9, 0.9, ink([226, 150, 70], 1 - u)); } }
       if (p.act === "scrub" && !p.back) line([[bx, by], [bx + (p.turn ? Math.sign(p.turn) * 5 : 0), by + (p.turn ? 0 : 5)]], 3.4, ink([70, 190, 120]));
@@ -994,32 +1018,40 @@ const define = (Base) => {
       this.c = c; this.nodes = paths.nodes || {}; this.see = see; this.R = rnd; this.near = {}; this.world = {}; for (const l of paths.links || []) { const [a, b] = l.split(" "); (this.near[a] = this.near[a] || []).push(b); (this.near[b] = this.near[b] || []).push(a); }
       this.all = (c.list || []).map((k, i) => ({ i, k, look: new Person(k), on: false, home: null, bed: false, path: [], t: rnd() * 9, fade: 0, turn: 0, lamp: [1, 1, 1], for: 0 }));
     }
+    // Outside on the way in or out. c.ride: { node, xy }: the car door, for whoever has car: true while the car is home; c.road: { node, xy }: where a drive starts. A person with pass: { nodes, xy } doesn't come in: up the drive and away to her own place
+    gate(q) { return (q.k.car && !this.world.away && this.c.ride) || this.c.road; }
+    stroll(q, back) { const P = q.k.pass, l = [...P.nodes.map((n) => this.nodes[n]), P.xy].map(([x, y]) => [x, y, null]); if (this.c.road) l.unshift([...this.c.road.xy, null]); if (back) l.reverse(); const [x, y] = l.shift(); Object.assign(q, { on: true, x, y, fade: 0, act: "walk", path: l, end: null, spot: null, clip: 0, walk: 0, back: false, passing: true, leaving: false }); }
+    // Somebody was fed: one of those who may do it (c.feeds: { by: [names], at: { animal: spot }, spot }) goes there
+    feed(animal) { const F = this.c.feeds; if (!F) return null; const q = (F.by || []).map((n) => this.all.find((o) => o.k.name === n)).find((o) => o && o.on && !o.leaving && !o.bed && o.home); if (!q) return null; (q.chores = q.chores || []).push((F.at || {})[animal] || F.spot); if (!q.carry && !q.want && q.act !== "walk") q.for = 0; return q; }
     // who: [{ home, bed }] in the order of the list
-    set(who, world) { Object.assign(this.world, world); who.forEach((w, i) => { const q = this.all[i], first = q.home === null; q.bed = Boolean(w.bed); if (w.home === q.home) return; q.home = w.home; if (w.home) { if (q.on) { q.leaving = false; q.for = 0; return; } q.on = true; q.leaving = false; if (first) { const [id, s] = this.pick(q); this.place(q, id, s); q.fade = 1; q.for = 8 + this.R() * 60; } else { q.at = this.c.door; [q.x, q.y] = this.nodes[q.at]; q.act = "walk"; q.path = []; q.spot = null; q.fade = 0; q.for = 0; } } else if (q.on) { q.leaving = true; this.go(q, null); } }); }
+    set(who, world) { const music = Boolean(this.world.music); Object.assign(this.world, world); if (Boolean(this.world.music) !== music) for (const q of this.all) if (q.on && !q.bed && !q.carry && !q.want && q.act !== "walk" && (!music || q.act === "dance")) q.for = Math.min(q.for, this.R() * (music ? 2 : 8)); who.forEach((w, i) => { const q = this.all[i], first = q.home === null; q.bed = Boolean(w.bed); if (w.home === q.home) return; q.home = w.home; if (q.k.pass) { if (!first) this.stroll(q, !w.home); return; } if (w.home) { if (q.on) { q.leaving = false; q.for = 0; return; } q.on = true; q.leaving = false; if (first) { const [id, s] = this.pick(q); this.place(q, id, s); q.fade = 1; q.for = 8 + this.R() * 60; } else { const G = this.gate(q); q.at = G ? G.node : this.c.door; [q.x, q.y] = G ? G.xy : this.nodes[q.at]; q.act = "walk"; q.path = []; q.end = null; q.spot = null; q.clip = 0; q.fade = 0; q.for = 0; } } else if (q.on) { q.leaving = true; q.chores = null; this.go(q, null); } }); }
     open(id) { const n = this.nodes[id]; return n && (n[2] !== "out" || (this.c.outside || []).includes(id) || /^door/.test(id)) && !(n[2] === "out" && (this.world.rain || this.world.night)); }
     pick(q) {
       const S = this.c.spots || {}, taken = new Set(this.all.filter((o) => o !== q && o.on).map((o) => o.spot)); if (q.bed && q.k.bed) return ["bed", { ...q.k.bed, do: ["sleep"] }];
+      if (q.chores && q.chores.length && q.act) { const id = q.chores.shift(); if (S[id]) return [id, { ...S[id], do: ["offer"] }]; }
+      // music in the kitchen: most of them dance, where there is room for it
+      if (this.world.music && !q.carry) { const l = (this.c.dance || []).filter((id) => S[id] && !taken.has(id)); if (l.length && this.R() < 0.8) { const id = l[Math.floor(this.R() * l.length)]; return [id, { ...S[id], do: ["dance"] }]; } }
       // now and then one of the animals comes out, when its place and a seat are free
-      const pets = (q.k.pets || []).filter((x) => S[x.at] && !taken.has(x.at) && !this.all.some((o) => o !== q && o.carry === x)); if (!q.carry && pets.length && q.act && !this.world.show && this.seat(q, taken) && this.R() < (this.c.pet_odds || 0.4)) { q.want = pets[Math.floor(this.R() * pets.length)]; return [q.want.at, S[q.want.at]]; }
-      const l = (q.k.spots || Object.keys(S)).filter((id) => S[id] && !taken.has(id) && id !== q.spot && this.open(S[id].at)), id = l[Math.floor(this.R() * l.length)]; return id ? [id, S[id]] : ["door", { at: this.c.door, do: ["stand"] }];
+      const pets = (q.k.pets || []).filter((x) => S[x.at] && !taken.has(x.at) && !this.all.some((o) => o !== q && o.carry === x)); if (!q.carry && pets.length && q.act && !this.world.show && !this.world.music && this.seat(q, taken) && this.R() < (this.c.pet_odds || 0.4)) { q.want = pets[Math.floor(this.R() * pets.length)]; return [q.want.at, S[q.want.at]]; }
+      const l = (q.k.spots || Object.keys(S)).filter((id) => S[id] && S[id].do && !taken.has(id) && id !== q.spot && this.open(S[id].at)), id = l[Math.floor(this.R() * l.length)]; return id ? [id, S[id]] : ["door", { at: this.c.door, do: ["stand"] }];
     }
     seat(q, taken) { const S = this.c.spots || {}, l = (q.k.hold || []).filter((id) => S[id] && !taken.has(id) && this.open(S[id].at)), id = l[Math.floor(this.R() * l.length)]; return id ? [id, S[id]] : null; }
     place(q, id, s) { q.spot = id; q.at = s.at; q.clip = s.clip; q.pail = s.pail; [q.x, q.y] = s.xy || this.nodes[s.at]; this.begin(q, s); }
-    begin(q, s) { if (q.want || q.carry) { const fetch = Boolean(q.want) || q.home2; q.act = fetch ? "reach" : "hold"; q.seat = s.seat; q.turn = s.turn || 0; q.back = Boolean(s.back); q.walk = 0; q.for = fetch ? 6 : 60 + this.R() * 120; return; } q.act = s.do[Math.floor(this.R() * s.do.length)]; q.seat = s.seat; q.turn = s.turn || 0; q.back = Boolean(s.back); q.walk = 0; q.for = q.act === "sleep" ? 1e9 : /wave|flex/.test(q.act) ? 5 : 50 + this.R() * 150; }
-    way(a, b) { const from = { [a]: a }, l = [a]; while (l.length) { const n = l.shift(); if (n === b) { const p = []; for (let x = b; x !== a; x = from[x]) p.unshift(x); return p; } for (const m of this.near[n] || []) if (!from[m] && (this.open(m) || m === b)) { from[m] = n; l.push(m); } } return null; }
-    go(q, to) { const [id, s] = to || ["door", { at: this.c.door, do: ["stand"] }], w = this.way(q.at, s.at); if (!w) { q.for = 20; return; } q.act = "walk"; q.back = false; q.spot = id; q.end = s; q.clip = s.clip || (q.y > (q.clip || 1e9) ? q.clip : 0); q.pail = s.pail; q.path = [...(Math.hypot(q.x - this.nodes[q.at][0], q.y - this.nodes[q.at][1]) > 4 ? [q.at] : []), ...w].map((n) => [this.nodes[n][0], this.nodes[n][1], n]); if (s.xy) q.path.push([...s.xy, null]); }
+    begin(q, s) { if (q.want || q.carry) { const fetch = Boolean(q.want) || q.home2; q.act = fetch ? "reach" : "hold"; q.seat = s.seat; q.turn = s.turn || 0; q.back = Boolean(s.back); q.walk = 0; q.for = fetch ? 6 : 60 + this.R() * 120; return; } q.act = s.do[Math.floor(this.R() * s.do.length)]; q.seat = s.seat; q.turn = s.turn || 0; q.back = Boolean(s.back); q.walk = 0; q.for = q.act === "sleep" ? 1e9 : /wave|flex/.test(q.act) ? 5 : q.act === "offer" ? 24 : q.act === "dance" ? 18 + this.R() * 30 : this.world.music ? 12 + this.R() * 20 : 50 + this.R() * 150; }
+    way(a, b, any) { const from = { [a]: a }, l = [a]; while (l.length) { const n = l.shift(); if (n === b) { const p = []; for (let x = b; x !== a; x = from[x]) p.unshift(x); return p; } for (const m of this.near[n] || []) if (!from[m] && (any || this.open(m) || m === b)) { from[m] = n; l.push(m); } } return null; }
+    go(q, to) { const G = !to && q.leaving && this.gate(q), [id, s] = to || ["door", G ? { at: G.node, xy: G.xy, do: ["stand"] } : { at: this.c.door, do: ["stand"] }], w = this.way(q.at, s.at, Boolean(G) || (this.nodes[q.at] || [])[2] === "out"); if (!w) { q.for = 20; return; } q.act = "walk"; q.back = false; q.spot = id; q.end = s; q.clip = s.clip || (q.y > (q.clip || 1e9) ? q.clip : 0); q.pail = s.pail; q.path = [...(Math.hypot(q.x - this.nodes[q.at][0], q.y - this.nodes[q.at][1]) > 4 ? [q.at] : []), ...w].map((n) => [this.nodes[n][0], this.nodes[n][1], n]); if (s.xy) q.path.push([...s.xy, null]); }
     tick(dt) {
       let busy = false;
       for (const q of this.all) {
         if (!q.on) continue; q.t += dt; q.fade = clamp(q.fade + dt * 1.6 * (q.leaving && q.act !== "walk" ? -1 : 1));
-        if (q.leaving && q.fade <= 0 && q.act !== "walk") { q.on = false; q.spot = null; busy = true; continue; } if (q.fade < 1) busy = true;
+        if (q.leaving && q.fade <= 0 && q.act !== "walk") { q.on = false; if (q.k.pass) q.leaving = false; q.spot = null; busy = true; continue; } if (q.fade < 1) busy = true;
         if (q.act === "walk") {
           busy = true; let go = 46 * (q.k.kid ? 1.15 : 1) * dt; q.step = (q.step || 0) + dt * (q.k.kid ? 11 : 8.6); q.walk = Math.min(1, (q.walk || 0) + dt * 4);
           while (go > 0 && q.path.length) { const [a, b, n] = q.path[0], d = Math.hypot(a - q.x, b - q.y); if (d <= go) { q.x = a; q.y = b; go -= d; q.path.shift(); if (n) q.at = n; } else { q.x += ((a - q.x) / d) * go; q.y += ((b - q.y) / d) * go; const u = (a - q.x) / d, v = (b - q.y) / d; q.turn += (clamp(u * 1.3, -1, 1) - q.turn) * Math.min(1, dt * 7); q.back = v < -0.72; go = 0; } }
-          if (!q.path.length) { if (q.end) this.begin(q, q.end); else q.act = "stand"; q.end = null; if (q.leaving) q.act = "stand"; }
+          if (!q.path.length && q.passing) { q.passing = false; q.act = "stand"; q.leaving = true; q.spot = "door"; continue; } if (!q.path.length) { if (q.end) this.begin(q, q.end); else q.act = "stand"; q.end = null; if (q.leaving) q.act = "stand"; }
           continue;
         }
-        if (/wave|cheer|cook|play|game|hold|reach|scrub|siphon|feed/.test(q.act)) busy = true;
+        if (/wave|cheer|cook|play|game|hold|reach|scrub|siphon|feed|dance|offer/.test(q.act)) busy = true;
         if (q.leaving) { q.want = q.carry = null; q.home2 = false; if (q.spot !== "door") this.go(q, null); continue; }
         if (q.leaving || q.bed || !q.on) { q.want = q.carry = null; q.home2 = false; if (/^(hold|reach)$/.test(q.act)) q.for = 0; } if (q.act === "sleep" && !q.bed) q.for = 0; if (q.bed && q.act !== "sleep" && q.k.bed) q.for = 0;
         if (this.world.show && q.act !== "sleep") { busy = true; continue; }
@@ -1030,14 +1062,28 @@ const define = (Base) => {
         }
         this.go(q, this.pick(q));
       }
-      return busy;
+      return busy || Boolean(this.world.music || this.world.party || (this.world.print || {}).on);
+    }
+    // Things that are only there sometimes: a cake and balloons (c.party: { cake: [x, y], balloons: [[x, y]...] }), and the 3D printer at work behind its glass (c.printer: { at: [x, y, w, h] })
+    props(g) {
+      const t = Date.now() / 1000, W = this.world, pr = this.c.printer, pa = this.c.party, ell = (x, y, a, b, c) => { g.fillStyle = c; g.beginPath(); g.ellipse(x, y, a, b, 0, 0, TAU); g.fill(); };
+      if (pr && W.print && W.print.on) {
+        const [x, y, w, h] = pr.at, u = clamp((Number(W.print.progress) || 0) / 100), top = y + h - 2.5 - u * (h - 7), nx = x + w * (0.5 + 0.34 * Math.sin(t * 2.7) * Math.cos(t * 0.6)); g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); g.fillStyle = "#dfe9e4"; g.globalAlpha = 0.86; g.fillRect(x, y, w, h); g.globalAlpha = 1; g.fillStyle = "#3a3f45"; g.fillRect(x + 2, y + h - 2.5, w - 4, 2.5); g.fillStyle = "#f08a3c"; g.beginPath(); g.moveTo(x + w * 0.3, y + h - 2.5); g.lineTo(x + w * 0.3 + (y + h - top) * 0.12, top); g.lineTo(x + w * 0.7 - (y + h - top) * 0.12, top); g.lineTo(x + w * 0.7, y + h - 2.5); g.fill(); g.fillStyle = "#6d747c"; g.fillRect(x, top - 5.4, w, 1.4); g.fillStyle = "#23272c"; g.fillRect(nx - 3, top - 6.6, 6, 4.4); g.beginPath(); g.moveTo(nx - 1.6, top - 2.4); g.lineTo(nx + 1.6, top - 2.4); g.lineTo(nx, top); g.fill(); g.restore();
+        const q = g.createRadialGradient(x + w / 2, y + h, 4, x + w / 2, y + h, 34); q.addColorStop(0, `rgba(190,255,220,${0.2 + 0.05 * Math.sin(t * 3)})`); q.addColorStop(1, "rgba(190,255,220,0)"); g.fillStyle = q; g.fillRect(x - 24, y - 12, w + 48, h + 48); this.boxes.push([x - 26, y - 14, w + 52, h + 52]);
+      }
+      if (pa && W.party) {
+        const col = [[232, 74, 84], [66, 140, 226], [250, 196, 62], [92, 190, 116], [196, 104, 214]], lit = (c, l, m = 1) => `rgb(${c.map((v, i) => Math.round(clamp(v * l[i] * m, 0, 255)))})`;
+        (pa.balloons || []).forEach(([x, y], n) => { const l = this.see(x, y).map((v) => clamp(v, 0.6, 1.06)); ell(x, y + 1, 7, 3, "rgba(0,0,0,.3)"); for (let i = 0; i < 3; i++) { const c = col[(n * 2 + i) % 5], bx = x + (i - 1) * 17 + Math.sin(t * 0.9 + i * 2 + n) * 3, by = y - 72 - (i === 1 ? 16 : 0) + Math.sin(t * 1.2 + i + n) * 2; g.strokeStyle = lit([226, 226, 226], l, 0.8); g.lineWidth = 0.8; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + (bx - x) * 0.2, y - 34, bx, by + 14); g.stroke(); ell(bx, by, 10.5, 13, lit(c, l)); ell(bx - 3.6, by - 5, 2.6, 4, "rgba(255,255,255,.45)"); g.fillStyle = lit(c, l, 0.8); g.beginPath(); g.moveTo(bx - 2.4, by + 15.6); g.lineTo(bx + 2.4, by + 15.6); g.lineTo(bx, by + 12); g.fill(); } this.boxes.push([x - 36, y - 108, 72, 116]); });
+        if (pa.cake) { const [x, y] = pa.cake, l = this.see(x, y).map((v) => clamp(v, 0.6, 1.06)); ell(x, y + 3, 21, 8.5, lit([238, 240, 244], l)); for (const [r, b, h, c] of [[16, y, 11, [246, 176, 196]], [10.5, y - 10, 9, [255, 246, 236]]]) { g.fillStyle = lit(c, l, 0.86); g.beginPath(); g.ellipse(x, b, r, r * 0.42, 0, 0, Math.PI); g.lineTo(x - r, b - h); g.lineTo(x + r, b - h); g.fill(); ell(x, b - h, r, r * 0.42, lit(c, l)); for (let i = 0; i < 6; i++) ell(x + Math.cos(0.35 + i * 0.49) * r, b - h + Math.sin(0.35 + i * 0.49) * r * 0.42 + 2, 1.7, 2.4, lit([255, 255, 255], l)); } for (let i = 0; i < 5; i++) { const a = x - 7 + i * 3.5, b = y - 20 + (i % 2 ? 1.6 : -1); g.fillStyle = lit(col[i], l); g.fillRect(a - 0.8, b - 7, 1.6, 7); ell(a, b - 9, 1.3, 2.4 + Math.sin(t * 9 + i * 2) * 0.5, "#ffd25e"); ell(a, b - 8.4, 0.6, 1.2, "#fff6d8"); } const q = g.createRadialGradient(x, y - 28, 2, x, y - 28, 40); q.addColorStop(0, "rgba(255,206,110,.3)"); q.addColorStop(1, "rgba(255,206,110,0)"); g.fillStyle = q; g.fillRect(x - 40, y - 68, 80, 80); this.boxes.push([x - 42, y - 70, 84, 86]); }
+      }
     }
     draw(g) {
-      for (const b of this.boxes || []) g.clearRect(...b); this.boxes = [];
+      for (const b of this.boxes || []) g.clearRect(...b); this.boxes = []; this.props(g);
       for (const q of this.all.filter((o) => o.on).sort((a, b) => a.y - b.y)) {
         const s = this.see(q.x, q.y - 20).map((v) => clamp(v, 0.6, 1.06)); q.lamp = q.lit ? q.lamp.map((v, i) => v + (s[i] - v) * 0.15) : s; q.lit = true; g.globalAlpha = q.fade;
         const work = q.pail && /scrub|siphon|feed/.test(q.act); if (work) q.look.pail(g, q, q.lamp); g.save(); if (q.clip && q.y > q.clip) { g.beginPath(); g.rect(q.x - 130, q.clip - 200, 260, 200); g.clip(); }
-        const party = this.world.show && !q.carry && !q.clip && !/walk|sleep|reach/.test(q.act); q.look.draw(g, { ...q, act: party ? "cheer" : q.act, back: party ? false : q.back, hat: this.world.hat }, q.lamp); g.restore();
+        const party = this.world.show && !q.carry && !q.clip && !/walk|sleep|reach/.test(q.act); q.look.draw(g, { ...q, act: party ? "cheer" : q.act, back: party ? false : q.back, hat: this.world.hat, sun: q.act === "sleep" ? null : this.sun && this.sun(q.x, q.y), ...(q.act === "dance" ? { walk: 0.55, step: q.t * 6.2, turn: Math.sin(q.t * 1.55) * 0.3 } : {}) }, q.lamp); g.restore();
+        if (q.act === "dance") { g.fillStyle = "#ffe2a8"; for (const n of [0, 1]) { const u = (q.t * 0.5 + n / 2 + q.i * 0.3) % 1; g.globalAlpha = Math.sin(u * Math.PI) * 0.9 * q.fade; const x = q.x + (n ? 24 : -26) + Math.sin(u * 6 + n) * 4, y = q.y - 58 - u * 34; g.beginPath(); g.ellipse(x, y, 3.4, 2.6, -0.4, 0, TAU); g.fill(); g.fillRect(x + 2.2, y - 11, 1.4, 11); if (n) { g.beginPath(); g.moveTo(x + 2.2, y - 11); g.quadraticCurveTo(x + 9, y - 8, x + 7, y - 3); g.quadraticCurveTo(x + 7, y - 7, x + 2.2, y - 7.6); g.fill(); } } g.globalAlpha = 1; }
         if (q.act === "sleep") { g.fillStyle = "#e9eef8"; for (const n of [0, 1]) { const u = (q.t * 0.4 + n / 2) % 1; g.globalAlpha = Math.sin(u * Math.PI) * 0.8 * q.fade; g.font = `700 ${Math.round(12 + u * 5)}px sans-serif`; g.fillText("z", q.x + 12 + n * 6 + Math.sin(u * 5) * 4, q.y - 14 - u * 24); } }
         g.globalAlpha = 1; this.boxes.push([q.x - 125, q.y - 135, 250, 260]);
       }
@@ -1203,6 +1249,13 @@ const define = (Base) => {
       const solid = new Uint8Array(w * h); for (const P of c.solid || []) fill(P, (n) => { solid[n] = 1; });
       return { zone, solid, house: blur(blur(small(2), 1), 1), roof: blur(blur(small(1), 1), 1), trees: trees.length ? blur(shade, 1) : null, W, H, tex, leaf, faces };
     }
+    // Where water stands after rain: uneven pools on the gravel, deepest in the middle, always at the same places
+    pools() {
+      const [w, h] = this.c.size, { zone, solid } = this.gr, m = new Uint8Array(w * h), at = [], [vx, vy, vw, vh] = this.c.view || [0, 0, w, h]; let seed = 31; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647, dry = (x, y) => { const n = Math.round(y) * w + Math.round(x); return x < 0 || y < 0 || x >= w || y >= h || zone[n] || solid[n]; };
+      for (let i = 0; i < 700 && at.length < 24; i++) { const x = vx + rnd() * vw, y = vy + rnd() * vh, r = 13 + rnd() * 30; if (dry(x, y) || dry(x - r * 0.7, y) || dry(x + r * 0.7, y) || at.some((q) => Math.hypot(q[0] - x, q[1] - y) < q[2] + r + 16)) continue; at.push([x, y, r, rnd() * 6, rnd() * 6]); }
+      for (const [x, y, r, p, q] of at) for (let b = Math.max(0, Math.floor(y - r)); b < Math.min(h, y + r); b++) for (let a = Math.max(0, Math.floor(x - r * 1.5)); a < Math.min(w, x + r * 1.5); a++) { const n = b * w + a; if (zone[n]) continue; const u = (a - x) / 1.35, v = (b - y) * 1.45, t = Math.atan2(v, u), R = r * (0.78 + 0.13 * Math.sin(t * 2 + p) + 0.09 * Math.sin(t * 3 + q) + 0.05 * Math.sin(t * 5 + p)), d = 1 - Math.hypot(u, v) / R; if (d > 0) m[n] = Math.max(m[n], Math.round(255 * Math.min(1, d * 1.6))); }
+      this.gr.pool = m; this.gr.poolAt = at; return m;
+    }
     // How much of the sun is kept off each place: walls shade everything up to the tip of their shadow, a roof or a crown only the place it falls on
     shadows([ox, oy]) {
       const { house, roof, trees, W, H } = this.gr, out = new Float32Array(W * H), n = Math.max(2, Math.ceil(Math.hypot(ox, oy) / 10)), at = (a, x, y) => { const i = Math.round(x), j = Math.round(y); return i < 0 || j < 0 || i >= W || j >= H ? 0 : a[j * W + i]; };
@@ -1212,13 +1265,13 @@ const define = (Base) => {
     outdoors(px, sky, away, box) {
       const [w, h] = this.c.size, [vx, vy, vw, vh] = this.c.view || [0, 0, w, h], { zone, solid, W, H, tex, leaf, faces } = (this.gr = this.gr || this.ground()), key = sky.off.join(), S = this.shKey === key ? this.sh : (this.sh = this.shadows(sky.off)); this.shKey = key; this.sky = sky;
       const shade = (x, y) => { const a = x / 4, b = y / 4, i = Math.min(W - 2, Math.floor(a)), j = Math.min(H - 2, Math.floor(b)), u = Math.min(1, a - i), v = Math.min(1, b - j), k = j * W + i; return (S[k] * (1 - u) + S[k + 1] * u) * (1 - v) + (S[k + W] * (1 - u) + S[k + W + 1] * u) * v; };
-      const lum = sky.g[0] * 0.3 + sky.g[1] * 0.55 + sky.g[2] * 0.15, bright = clamp((lum - 25) / 60), cool = [1 - 0.1 * sky.k, 1, 1 + 0.16 * sky.k], warm = [1.03, 1, 0.92], green = [0.6, 0.72, 0.42].map((v, j) => v * (lum * 0.93 + 9) * (0.6 + 0.4 * (sky.g[j] / Math.max(lum, 1))));
+      const lum = sky.g[0] * 0.3 + sky.g[1] * 0.55 + sky.g[2] * 0.15, bright = clamp((lum - 25) / 60), cool = [1 - 0.1 * sky.k, 1, 1 + 0.16 * sky.k], warm = [1.03, 1, 0.92], wet = sky.wet || 0, pool = wet ? this.gr.pool || this.pools() : null, water = [0.78, 0.86, 0.95].map((v) => v * lum + 8), green = [0.6, 0.72, 0.42].map((v, j) => v * (lum * 0.93 + 9) * (0.6 + 0.4 * (sky.g[j] / Math.max(lum, 1))));
       const [bx, by, bw, bh] = box || [0, 0, w, h], ex = bx + bw, ey = by + bh;
       for (let y = by; y < ey; y++) for (let x = bx; x < ex; x++) {
         const n = y * w + x, z = !away && solid[n] && !zone[n] ? 1 : zone[n]; if (z === 2) continue;
         const i = n * 4, s = shade(x, y), edge = bright === 1 ? 1 : 1 - (1 - clamp(Math.min(x - vx, y - vy, vx + vw - 1 - x, vy + vh - 1 - y) / 50)) * (1 - bright), t = tex[n] / 128;
         if (z === 1) { const l = (1 - s) * sky.k * 0.62; for (let j = 0; j < 3; j++) px[i + j] *= sky.car[j] * (1 + l * warm[j]); }
-        else { const k = (1 - sky.sh * s) * edge * t; const f = 1 - clamp((Math.max(px[i], px[i + 1], px[i + 2]) - 16) / 60), day = 1 + (1 - f) * sky.k * (0.75 - 0.6 * s); for (let j = 0; j < 3; j++) px[i + j] = px[i + j] * day + sky.g[j] * k * (1 + (cool[j] - 1) * s) * f; }
+        else { const k = (1 - sky.sh * s) * edge * t; const f = 1 - clamp((Math.max(px[i], px[i + 1], px[i + 2]) - 16) / 60), day = 1 + (1 - f) * sky.k * (0.75 - 0.6 * s); for (let j = 0; j < 3; j++) px[i + j] = px[i + j] * day + sky.g[j] * k * (1 + (cool[j] - 1) * s) * f; if (wet) { const d = 1 - 0.34 * wet, o = clamp((pool[n] / 255 - (1 - wet) * 0.8) * 5) * 0.8 * f; for (let j = 0; j < 3; j++) { const v = px[i + j] * (1 - (1 - d * [0.98, 1, 1.04][j]) * f); px[i + j] = v + (water[j] * (1 - 0.35 * sky.k * s) * edge * (pool[n] < 70 + (1 - wet) * 200 ? 0.86 : 1) - v) * o; } } }
         if (leaf && leaf[n]) { const v = (leaf[n] / 128) * (0.55 + 0.45 * edge); for (let j = 0; j < 3; j++) px[i + j] = px[i + j] * 0.22 + green[j] * v; }
       }
       const [sx, sy, sk] = sky.sun;
@@ -1227,7 +1280,7 @@ const define = (Base) => {
     // The sun on a cat: [where her shadow goes, how strong]. Nothing indoors or in the shade
     sunOn(x, y) {
       const s = this.sky, G = this.gr, [w, h] = this.c.size; if (!s || !G || !this.sh || x < 0 || y < 0 || x >= w || y >= h || G.zone[Math.round(y) * w + Math.round(x)] === 2) return null;
-      return [s.off[0] * 0.11, s.off[1] * 0.11, clamp((1 - this.sh[Math.min(G.H - 1, Math.round(y / 4)) * G.W + Math.min(G.W - 1, Math.round(x / 4))]) * s.k)];
+      return [s.off[0] * 0.11, s.off[1] * 0.11, clamp((1 - this.sh[Math.min(G.H - 1, Math.round(y / 4)) * G.W + Math.min(G.W - 1, Math.round(x / 4))]) * Math.max(s.k, (s.moon || 0) * 0.7))];
     }
     // What falls or blows: about 15 pictures a second, only while there is something to show and somebody could see it
     // wind: [bearing it comes from, mph]; north is up, so a north wind blows down the picture
@@ -1236,13 +1289,16 @@ const define = (Base) => {
       const [from, mph] = wind || [], known = Number.isFinite(from) && Number.isFinite(mph), rad = ((known ? from : 270) * Math.PI) / 180; this.air = [-Math.sin(rad), Math.cos(rad), known ? clamp(mph / 25) : 0];
       if (kind === this.fx && (this.fxT || !kind)) return;
       clearTimeout(this.fxT); this.fxT = null; this.fx = kind; const g = el.getContext("2d"), w = el.width, h = el.height; g.clearRect(0, 0, w, h); if (!kind) return;
-      const still = window.matchMedia && matchMedia("(prefers-reduced-motion:reduce)").matches, many = { rain: 90, pour: 190, storm: 190, snow: 110, wind: 26 }[kind], R = Math.random, bits = Array.from({ length: many }, () => [R() * w, R() * h, 0.7 + R() * 0.6]);
+      const still = window.matchMedia && matchMedia("(prefers-reduced-motion:reduce)").matches, many = { rain: 90, pour: 190, storm: 190, snow: 110, wind: 26, cloud: 0 }[kind], R = Math.random, bits = Array.from({ length: many }, () => [R() * w, R() * h, 0.7 + R() * 0.6]);
+      // Shadows of small clouds: soft dark patches that drift with the wind, five pictures a second
+      const puff = kind === "cloud" ? Array.from({ length: 4 }, (_, i) => { const e = Object.assign(document.createElement("canvas"), { width: 340, height: 240 }), q = e.getContext("2d"); for (let j = 0; j < 9; j++) { const x = 90 + R() * 160, y = 80 + R() * 80, r = 45 + R() * 40, k = q.createRadialGradient(x, y, 0, x, y, r); k.addColorStop(0, "rgba(12,16,30,.3)"); k.addColorStop(0.6, "rgba(12,16,30,.19)"); k.addColorStop(1, "rgba(12,16,30,0)"); q.fillStyle = k; q.fillRect(0, 0, 340, 240); } return [e, R() * (w + 340) - 340, (i / 4) * h + R() * 60 - 100, 0.8 + R() * 0.5]; }) : null;
       const poly = (P) => { P.forEach(([x, y], i) => g[i ? "lineTo" : "moveTo"](x / 2, y / 2)); g.closePath(); }; let flash = 0, next = Date.now() + 6000 + R() * 15000;
       const step = () => {
         this.fxT = null; if (!el.isConnected) { this.fx = ""; return; }
-        if (!still) this.fxT = setTimeout(step, document.hidden || idle() ? 1500 : 66);
+        if (!still) this.fxT = setTimeout(step, document.hidden || idle() ? 1500 : puff ? 200 : 66);
         if (document.hidden || idle()) return;
         g.clearRect(0, 0, w, h); g.save(); g.beginPath(); g.rect(0, 0, w, h); poly(this.c.sky.house); g.clip("evenodd");
+        if (puff) { const [ax, ay, s] = this.air, v = 1 + 3 * s; for (const b of puff) { b[1] += v * ax * b[3]; b[2] += v * ay * b[3]; if (b[1] > w) b[1] = -340; else if (b[1] < -340) b[1] = w; if (b[2] > h) b[2] = -240; else if (b[2] < -240) b[2] = h; g.drawImage(b[0], b[1], b[2]); } return void g.restore(); }
         g.strokeStyle = kind === "wind" ? "rgba(214,184,140,.3)" : "rgba(196,216,236,.42)"; g.fillStyle = "rgba(240,246,255,.75)"; g.lineWidth = 1; g.beginPath();
         const [ax, ay, s] = this.air, fx = 11 * s * ax, fy = 13 + 5 * s * ay; // rain always comes down the picture, the wind makes it lean
         for (const b of bits) {
@@ -1252,6 +1308,7 @@ const define = (Base) => {
           if (b[1] > h + 24) { b[1] = -4; b[0] = R() * w; } else if (b[1] < -24) { b[1] = h; b[0] = R() * w; } if (b[0] > w + 24) { b[0] = -4; b[1] = R() * h; } else if (b[0] < -24) { b[0] = w; b[1] = R() * h; }
         }
         if (kind === "snow") g.fill(); else g.stroke();
+        const pools = (this.gr || {}).poolAt; if (pools && /rain|pour|storm/.test(kind)) { g.strokeStyle = "rgba(226,238,250,.34)"; g.beginPath(); pools.forEach(([x, y, r, p], i) => { const u = (Date.now() / 900 + i * 0.37) % 1, k = Math.floor(Date.now() / 900 + i * 0.37), a = x / 2 + Math.sin(k * 7 + p) * r * 0.3, c = y / 2 + Math.cos(k * 5 + p) * r * 0.16; g.moveTo(a + 1 + u * r * 0.16, c); g.ellipse(a, c, 1 + u * r * 0.16, 0.6 + u * r * 0.09, 0, 0, 6.3); }); g.globalAlpha = 0.8; g.stroke(); g.globalAlpha = 1; }
         if (kind === "storm") { if (Date.now() > next) { flash = 0.3; next = Date.now() + 12000 + R() * 30000; } if (flash > 0.01) { g.fillStyle = `rgba(214,226,255,${flash})`; g.fillRect(0, 0, w, h); flash *= 0.72; } }
         g.restore();
       };
@@ -1278,7 +1335,7 @@ const define = (Base) => {
     }
     // The people who are home: 15 pictures a second while one walks or does something, one a second while all sit still
     folk(who, world, idle) {
-      const el = this.folkEl; if (!el || !this.ready) return; if (!this.men) this.men = new PeopleLife(this.c.people, this.c.cats || this.c.people, (x, y) => this.see(x, y));
+      const el = this.folkEl; if (!el || !this.ready) return; if (!this.men) this.men = new PeopleLife({ printer: this.c.printer, ...this.c.people }, this.c.cats || this.c.people, (x, y) => this.see(x, y)); this.men.sun = (x, y) => this.sunOn(x, y);
       this.men.set(who, world); if (this.folkT) return; const g = el.getContext("2d"), still = window.matchMedia && matchMedia("(prefers-reduced-motion:reduce)").matches; let last = Date.now();
       const step = () => { this.folkT = null; if (!el.isConnected) return; const t = Date.now(), away = document.hidden || idle(); let busy = false; this.men.world.show = Boolean(this.fest && this.fest.big); if (!away) { busy = this.men.tick(still ? 0 : clamp((t - last) / 1000, 0, 0.3)); this.men.draw(g); } last = t; this.folkT = setTimeout(step, still ? 30000 : away ? 1500 : busy ? 66 : 400); };
       step();
@@ -1381,7 +1438,7 @@ const define = (Base) => {
       super.setConfig({ look: "ember", scene: {}, hero: {}, ...config });
       const w = config.wall || {};
       this._mode = 0;
-      this._entities = [...new Set([...this._entities, ...(w.modes || []).flatMap((m) => (m.items || []).map((i) => i.entity)), (w.dial || {}).entity, ...((config.hero || {}).people || []).map((x) => x.entity), (config.hero || {}).spare, ((w.map || {}).sky || {}).sun, (w.music || {}).entity, ...[].concat((w.map || {}).swaps || []).flatMap((q) => q.entities || []), ...((w.map || {}).cams || []).flatMap((x) => [x.entity, x.fallback, x.sees, x.timer, (x.seen || {}).text])].filter(Boolean))];
+      this._entities = [...new Set([...this._entities, ...(w.modes || []).flatMap((m) => (m.items || []).map((i) => i.entity)), (w.dial || {}).entity, ...((config.hero || {}).people || []).map((x) => x.entity), (config.hero || {}).spare, ((w.map || {}).sky || {}).sun, (w.music || {}).entity, ((w.map || {}).printer || {}).status, ((w.map || {}).printer || {}).progress, ...[].concat((w.map || {}).swaps || []).flatMap((q) => q.entities || []), ...((w.map || {}).cams || []).flatMap((x) => [x.entity, x.fallback, x.sees, x.timer, (x.seen || {}).text])].filter(Boolean))];
     }
     connectedCallback() {
       super.connectedCallback();
@@ -1431,6 +1488,11 @@ const define = (Base) => {
       ask("days", (this._config.hero || {}).days, (this._config.hero || {}).days_type || "daily"); ask("rain", ((this._config.wall || {}).rain || {}).entity, "hourly");
       const box = ((this._config.wall || {}).notes || []).find((n) => n.arriving);
       if (box) this._skies.push(Promise.resolve(conn.subscribeMessage((m) => { this._sky2.boxes = (m && m.items) || []; this._requestRender(true); }, { type: "todo/item/subscribe", entity_id: box.arriving })).catch(() => null));
+      // map.people.feeds.log: a to-do list where every feeding is an item with JSON { type: "feed", ts, animalId }. What is new and from the last 10 minutes is acted out
+      const map = (this._config.wall || {}).map || {}, log = ((map.people || {}).feeds || {}).log;
+      if (log) this._skies.push(Promise.resolve(conn.subscribeMessage((m) => { const was = this._fed; this._fed = new Set(); for (const i of (m && m.items) || []) { let d = null; try { d = JSON.parse(i.description); } catch (e) { continue; } if (!d || d.type !== "feed") continue; this._fed.add(d.id); if (was && !was.has(d.id) && Date.now() - Number(d.ts) < 600000 && this._map && this._map.men) this._map.men.feed(d.animalId); } }, { type: "todo/item/subscribe", entity_id: log })).catch(() => null));
+      // The page was loaded after the rain: when it last fell is in the history
+      const wx = (this._config.hero || {}).weather; if (map.sky && wx && this._hass.callWS) Promise.resolve(this._hass.callWS({ type: "history/history_during_period", start_time: new Date(Date.now() - 108e5).toISOString(), end_time: new Date(Date.now()).toISOString(), entity_ids: [wx], minimal_response: true, no_attributes: true })).then((r) => { const l = (r && r[wx]) || []; l.forEach((x, i) => { if (/rain|pour|hail|snow/.test(x.s || x.state || "")) this._rained = Math.max(this._rained || 0, i + 1 < l.length ? Number(l[i + 1].lu || l[i + 1].lc) * 1000 || 0 : Date.now()); }); this._requestRender(true); }).catch(() => null);
     }
     _word(s) { return String(s || "").replace("clear-night", "clear").replace("partlycloudy", "partly cloudy").replace("lightning-rainy", "thunderstorms").replace("-variant", "").replace(/[-_]/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()); }
     _days() {
@@ -1661,16 +1723,27 @@ const say = `<div class="sl" role="status">${esc(this._planNote || this._tv(c.li
       if (host && map.sky) this._map.weather(map.sky.still ? "" : (this._outside() || {}).fx, () => Boolean(this._live), this._wind());
       const out = map.fest && this._outside(), day = out && holiday(new Date(Date.now()), map.fest.show);
       if (host && map.fest) this._map.party(Boolean(out && out.night), () => Boolean(this._live));
+      const pr = map.printer, vp = modes.map((x) => ((this._config.sheets || {})[x.sheet] || {}).plan).find((x) => x && x.on_map), sp = this._st(((this._config.wall || {}).music || {}).entity), born = this._birthday(), hat = (day && day.hat) || (born ? [[74, 142, 226], [250, 214, 92], "party"] : null);
+      const bot = vp && vp.home_t && !this._truthy(vp.home_t) && !(vp.off_t && this._truthy(vp.off_t)) ? this._botAt(vp) : null, gone = Boolean(map.away_t && this._truthy(map.away_t));
       const yes = (t) => Boolean(t && this._truthy(t)), wet = /^(rain|pour|storm|snow)$/.test((this._outside() || {}).fx || "");
-      if (host && map.people) this._map.folk((map.people.list || []).map((q) => ({ home: yes(q.home_t), bed: yes(q.bed_t) })), { hat: (day && day.hat) || null, rain: wet, night: Boolean((this._outside() || {}).night) }, () => Boolean(this._live));
-      if (host && map.cats) this._map.cats({ hat: (day && day.hat) || null, rain: /^(rain|pour|storm|snow)$/.test((this._outside() || {}).fx || ""), away: Boolean(map.away_t && this._truthy(map.away_t)) }, () => Boolean(this._live));
+      if (host && map.people) this._map.folk((map.people.list || []).map((q) => ({ home: yes(q.home_t), bed: yes(q.bed_t) })), { hat, away: gone, party: born, music: Boolean(sp && sp.state === "playing" && (sp.attributes || {}).media_title), print: pr ? { on: /^(running|prepare)$/.test((this._st(pr.status) || {}).state || ""), progress: (this._st(pr.progress) || {}).state } : null, rain: wet, night: Boolean((this._outside() || {}).night) }, () => Boolean(this._live));
+      if (host && map.cats) this._map.cats({ hat, bot, rain: /^(rain|pour|storm|snow)$/.test((this._outside() || {}).fx || ""), away: Boolean(map.away_t && this._truthy(map.away_t)) }, () => Boolean(this._live));
     }
     // Until its pictures are here (or if they can't be loaded) the page keeps the plain tiles and the drawn plan
     _mapOk() { return Boolean(this._map && this._map.ready); }
     // The weather with a number in it: hero.weather, or hero.spare while that one has none
     _wx() { const h = this._config.hero || {}, ok = (s) => s && !/^(unavailable|unknown)$/.test(s.state) && s.attributes && Number.isFinite(parseFloat(s.attributes.temperature)); return [h.weather, h.spare].filter(Boolean).map((e) => this._st(e)).find(ok) || this._st(h.weather); }
     _wind() { const a = (this._wx() || {}).attributes || {}, n = (v) => (v === null || v === undefined || v === "" ? NaN : Number(v)); return [n(a.wind_bearing), n(a.wind_speed)]; }
-    _outside() { const c = (this._config.wall.map || {}).sky, wx = c && this._wx(), a = ((this._st((c || {}).sun || "sun.sun") || {}).attributes) || {}; return c ? skyLook((wx || {}).state, Number.isFinite(a.elevation) ? a.elevation : -7, Number(a.azimuth) || 180) : null; }
+    // Whose birthday it is: map.birthdays: { calendar, names }: an all-day "Ann's Birthday" today, for the names on the list. Asked once an hour
+    _birthday() {
+      const b = ((this._config.wall || {}).map || {}).birthdays; if (!b) return ""; const d = new Date(Date.now()), k = `${d.toDateString()} ${d.getHours()}`, day = new Date(d.getFullYear(), d.getMonth(), d.getDate()); if (this._born && this._born.day !== d.toDateString()) this._born = null;
+      if (this._bornK !== k && this._hass && this._hass.callApi) { this._bornK = k; Promise.resolve(this._hass.callApi("GET", `calendars/${b.calendar}?start=${encodeURIComponent(day.toISOString())}&end=${encodeURIComponent(new Date(day.getTime() + 864e5).toISOString())}`)).then((l) => { const own = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`, name = (b.names || []).find((n) => (l || []).some((e) => ((e.start || {}).date || e.start) === own && new RegExp(`^${n}['\u2019]?s? birthday$`, "i").test(String(e.summary || "").trim()))) || ""; this._born = { day: d.toDateString(), name }; this._requestRender(true); }).catch(() => { this._bornK = ""; }); }
+      return b.show || (this._born || {}).name || "";
+    }
+    // 1 while it rains, then less and less for 3 hours, in four steps
+    _wetNow(word) { if (/rain|pour|hail|snow/.test(word || "")) this._rained = Date.now(); const h = (Date.now() - (this._rained || 0)) / 36e5; return h < 0.02 ? 1 : h < 3 ? Math.ceil((1 - h / 3) * 4) / 4 : 0; }
+    _outside() { const s = this._skyOnly(); if (!s) return s; const word = (this._wx() || {}).state, g = ((this._hass || {}).config) || {}, wet = this._wetNow(word), sun = (this._st(((this._config.wall.map || {}).sky || {}).sun || "sun.sun") || {}).attributes || {}, out = s.night && Number.isFinite(g.latitude) && Number.isFinite(g.longitude) ? moonLook(s, moonAt(Date.now(), g.latitude, g.longitude), word) : s; return { ...out, ...(wet ? { wet } : {}), ...(!s.fx && /partly/.test(word || "") && sun.elevation > 6 ? { fx: "cloud" } : {}) }; }
+    _skyOnly() { const c = (this._config.wall.map || {}).sky, wx = c && this._wx(), a = ((this._st((c || {}).sun || "sun.sun") || {}).attributes) || {}; return c ? skyLook((wx || {}).state, Number.isFinite(a.elevation) ? a.elevation : -7, Number(a.azimuth) || 180) : null; }
     // The vacuum on the map, from above; it glides to the next room
     _bot(at) { return `<g class="bot" style="transform:translate(${at[0]}px,${at[1]}px)"><circle class="glow" r="24"/><circle class="b1" r="18"/><circle class="b2" r="13"/><path class="b3" d="M-13 -9A16 16 0 0 1 13 -9"/><circle class="b4" r="5.5"/><circle class="b5" cx="0" cy="10" r="2.2"/></g>`; }
     // map.things: [{ name, at_t: a template with "x,y" (empty: not there), tap }]: a parcel on the ground
