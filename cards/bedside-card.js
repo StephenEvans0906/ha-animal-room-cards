@@ -99,7 +99,7 @@ class BedsideCard extends HTMLElement {
     if (!this.shadowRoot) this.attachShadow({ mode: "open" });
     this.shadowRoot.innerHTML = `<style>${CSS}</style><div class="r"></div>`;
     this._r = this.shadowRoot.querySelector(".r"); this._was = "";
-    this._r.addEventListener("click", (e) => this._tap(e));
+    this._r.addEventListener("click", (e) => { this._tap(e); this._glow(); });
     // the page is not redrawn under a finger, so a press always lands on what was pressed
     this._r.addEventListener("pointerdown", (e) => { this._down = Date.now(); this._press(e); });
     for (const n of ["pointerup", "pointercancel"]) this._r.addEventListener(n, () => { clearTimeout(this._holdT); this._down = 0; setTimeout(() => this._draw(), 60); });
@@ -133,9 +133,18 @@ class BedsideCard extends HTMLElement {
     if (this._page !== "clock" && n > this._until) { this._page = "clock"; }
     if (this._film) { this._roll(); }
     else if (this._who && n > this._who.until) this._who = null;
+    this._glow();
     if (this._toastEnd && n > this._toastEnd) { this._toastEnd = 0; this._note = ""; }
     if (this._isMorning(this._now())) this._calendar(); else if (this._page === "night") this._calendar(this._next());
     this._draw();
+  }
+  // tap_light: { level: a sensor with the brightness the screen should have (0 to 100), to: 0.1 }: a touch at night makes the screen readable; back on the clock it returns to what the sensor says
+  _glow() {
+    const c = this._c.tap_light, k = window.kioskSatellite; if (!c || !k || !k.setBrightness || !this._h) return; const l = Number((this._h.states[c.level] || {}).state) / 100, open = this._page !== "clock"; if (!(l > 0) || this._film) { this._lit = this._film ? null : this._lit; return; }
+    const want = open && l < c.to ? c.to : l, n = Date.now(); if (!open && !this._lit) return; if (open && l >= c.to && !this._lit) return;
+    // Home Assistant sets the brightness itself when the sensor changes, so say it again a moment later
+    if (this._lit && this._lit.want === want && this._lit.l === l && (this._lit.again || n < this._lit.at + 2500)) return;
+    const again = Boolean(this._lit && this._lit.want === want && this._lit.l === l); this._lit = { want, l, at: again ? this._lit.at : n, again }; Promise.resolve(k.setBrightness(want)).catch(() => {}); if (!open && again) this._lit = null;
   }
   _stay(s = this._c.idle || 20) { this._until = Date.now() + s * 1000; }
 
