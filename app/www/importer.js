@@ -1046,7 +1046,11 @@
 
         function siphonRow() {
           const cell = (h) => { const c = cols.find((x) => x.heading.trim().toLowerCase() === h); return c ? str(cells[c.i]).trim() : ""; };
-          const own = cell("note"), type = cell("type"), kind = SIPHON_LOG_KIND[type.toLowerCase()] || "";
+          const type = cell("type"), kind = SIPHON_LOG_KIND[type.toLowerCase()] || "";
+          // the Note, and any other cell past the first columns that this row's kind doesn't read (a reading column on a
+          // note row, a column added by hand): kept in the note as "Heading: text", never dropped without a word
+          const stray = cols.filter((c, k) => k >= SIPHON_LOG_HEAD.length && !["note", "time", "top off gallons", "inches"].includes(c.heading.trim().toLowerCase()) && !(kind === "test" && siphonReadCols.includes(c)) && str(cells[c.i]).trim()).map((c) => `${c.heading}: ${str(cells[c.i]).trim()}`);
+          const own = [cell("note"), ...stray].filter(Boolean).join(" · ").slice(0, 1000);
           const what = cell("what"), num = (h) => { const v = cell(h); if (!v) return null; const rv = readValue(v.replace(/[$£€]/g, ""), false); return rv.v != null && !rv.range ? rv.v : null; };
           const noteOf = () => {
             const b = [type || "Entry", what, cell("count")];
