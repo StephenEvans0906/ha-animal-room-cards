@@ -212,7 +212,7 @@
       "covers": "skip: icon-only fix, no visible change for users"
     },
     "760a8698": {
-      "subject": "Corkbark test builds: live temp / RH from the owner's HA sensors on the animal page and in the Growth charts (tests 6024-6025)",
+      "subject": "Corkbark test builds: live temp / RH from your own HA sensors on the animal page and in the Growth charts (tests 6024-6025)",
       "covers": "skip: test builds only (HA link)"
     }
   }
