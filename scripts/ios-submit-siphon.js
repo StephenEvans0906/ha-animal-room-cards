@@ -25,6 +25,7 @@
 const fs = require("fs"), path = require("path");
 const { client } = require("./roomapp-ios/submit.js");
 const Shots = require("./roomapp-ios/shots.js");
+const ProGuard = require("./pro-build-guard.js");
 const ROOT = path.join(__dirname, "..");
 const APP = { id: "6851736963", bundle: "app.siphon.tanks", label: "Siphon" };
 const VERSION = "1.0.5", LOCALE = "en-US"; // the next iPhone version (1.0.4 is live since 2026-12-31)
@@ -87,7 +88,7 @@ async function run({ apply = false, build = null, resubmit = false, commit = nul
     if (!fs.existsSync(path.join(root, NOTES))) throw new Error(`${NOTES} doesn't exist yet: write ${VERSION}'s release notes first (as store/ios/release-1.0.2.md)`);
     text = fs.readFileSync(path.join(root, NOTES), "utf8");
   }
-  const api = client({ fetch, token, appId: APP.id, allowed: shots ? ALLOWED.concat(SHOT_ALLOWED) : ALLOWED });
+  const api = client({ fetch, token, appId: APP.id, allowed: ALLOWED.concat(ProGuard.ALLOWED, shots ? SHOT_ALLOWED : []) });
   const { whatsNew, listing } = notes(text, NOTES);
   const pics = shots ? shotsFrom(root, shots) : null;
   const g = gate({ whatsNew, commit, version: VERSION });
@@ -141,6 +142,7 @@ async function run({ apply = false, build = null, resubmit = false, commit = nul
     .filter((x) => Number(x.attributes.version) > 5000 && !x.attributes.expired).sort((x, y) => Number(y.attributes.version) - Number(x.attributes.version));
   if (build != null && !/^\d+$/.test(String(build))) throw new Error("--build takes a build number");
   const b = builds.find((x) => x.attributes.processingState === "VALID" && (build == null || x.attributes.version === String(build)));
+  if (b) await ProGuard.check(api, b); // never a Pro For Everyone build (E9 #3)
   const newer = builds.find((x) => x.attributes.processingState === "PROCESSING" && (build == null ? !b || Number(x.attributes.version) > Number(b.attributes.version) : x.attributes.version === String(build)));
   for (const x of builds.filter((x) => ["FAILED", "INVALID"].includes(x.attributes.processingState))) log(`  (build ${x.attributes.version} was turned down by Apple: ${x.attributes.processingState}; skipped)`);
   let notReady = null;

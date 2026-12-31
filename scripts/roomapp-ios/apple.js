@@ -3,9 +3,10 @@
 //   apple.js <app id> key <out.p8>    writes the key from $KEY_P8 as a proper .p8 file, even if its line breaks were lost on the way
 //   apple.js <app id> check           is the key accepted, and are the two App IDs (<app id>, <app id>.widget), App Groups and the app record there?
 //   apple.js <app id> wait <build>    waits (up to 8 minutes) for Apple to finish processing that build
+//   apple.js <app id> mark <build>    marks a Pro For Everyone build in its TestFlight What to Test (E9 #3: the submit scripts refuse it)
 const crypto = require("crypto"), fs = require("fs");
 const APP = String(process.argv[2] || ""), IDS = [APP, APP + ".widget"];
-if (require.main === module && !/^[a-z][a-z0-9]*(\.[a-z][a-z0-9]*){2,}$/.test(APP)) { console.log("::error::apple.js <app id> key|check|wait"); process.exit(1); }
+if (require.main === module && !/^[a-z][a-z0-9]*(\.[a-z][a-z0-9]*){2,}$/.test(APP)) { console.log("::error::apple.js <app id> key|check|wait|mark"); process.exit(1); }
 const env = k => (process.env[k] || "").trim();
 const sleep = s => new Promise(r => setTimeout(r, s * 1000));
 
@@ -21,8 +22,9 @@ function token() {
   const body = b({ alg: "ES256", kid: env("KEY_ID"), typ: "JWT" }) + "." + b({ iss: env("ISSUER"), iat: now - 30, exp: now + 900, aud: "appstoreconnect-v1" });
   return body + "." + crypto.sign("sha256", Buffer.from(body), { key: pem(process.env.KEY_P8 || ""), dsaEncoding: "ieee-p1363" }).toString("base64url");
 }
-async function get(path) {
-  const r = await fetch("https://api.appstoreconnect.apple.com/v1/" + path, { headers: { Authorization: "Bearer " + token() } });
+async function get(path, method = "GET", body) {
+  const r = await fetch("https://api.appstoreconnect.apple.com/v1/" + path, { method, headers: { Authorization: "Bearer " + token(), ...(body ? { "Content-Type": "application/json" } : {}) }, body: body ? JSON.stringify(body) : undefined });
+  if (r.status === 204) return {};
   const j = await r.json().catch(() => ({}));
   if (!r.ok) { const e = new Error(`Apple said ${r.status}: ` + (j.errors || []).map(x => `${x.code}: ${x.title}. ${x.detail || ""}`).join(" | ")); e.status = r.status; throw e; }
   return j;
@@ -75,11 +77,31 @@ async function wait(build) {
   }
   console.log("Apple is still processing it. It was uploaded; look in TestFlight later.");
 }
+// E9 #3: writes "PRO FOR EVERYONE" into a build's TestFlight What to Test, so the submit scripts refuse it. Waits (up to 8
+// minutes) for Apple to list the build, then reads it back; throws if it couldn't, so the upload job goes red.
+async function mark(build) {
+  const G = require("../pro-build-guard.js");
+  const a = await record();
+  for (let i = 0; i < 16; i++) {
+    const b = (await get(`builds?filter[app]=${a.id}&filter[version]=${build}&fields[builds]=version`)).data[0];
+    if (b) {
+      const locs = (await get(`builds/${b.id}/betaBuildLocalizations?limit=50`)).data || [];
+      const l = locs.find(x => x.attributes.locale === "en-US") || locs[0];
+      if (l) await get(`betaBuildLocalizations/${l.id}`, "PATCH", { data: { type: "betaBuildLocalizations", id: l.id, attributes: { whatsNew: G.TEXT } } });
+      else await get("betaBuildLocalizations", "POST", { data: { type: "betaBuildLocalizations", attributes: { locale: "en-US", whatsNew: G.TEXT }, relationships: { build: { data: { type: "builds", id: b.id } } } } });
+      if (!G.isMarked((await get(`builds/${b.id}/betaBuildLocalizations?limit=50`)).data)) throw new Error(`build ${build}'s What to Test didn't keep the Pro For Everyone mark`);
+      return console.log(`Build ${build}: What to Test now says ${G.MARK}, so the App Review submit refuses it.`);
+    }
+    await sleep(30);
+  }
+  throw new Error(`build ${build} isn't listed at Apple after 8 minutes, so it isn't marked Pro For Everyone: mark it by hand (TestFlight, What to Test: "${G.MARK}") before anyone submits`);
+}
 module.exports = { token, pem }; // listing.js signs its requests with the same key
 const [what, arg] = process.argv.slice(3);
 if (require.main === module) (async () => {
   if (what === "key") fs.writeFileSync(arg, pem(process.env.KEY_P8 || ""), { mode: 0o600 });
   else if (what === "check") await check();
   else if (what === "wait") await wait(arg);
-  else throw new Error("apple.js <app id> key|check|wait");
+  else if (what === "mark") await mark(arg);
+  else throw new Error("apple.js <app id> key|check|wait|mark");
 })().catch(e => { console.log("::error::" + e.message); process.exit(1); });

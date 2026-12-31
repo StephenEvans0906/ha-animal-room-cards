@@ -46,3 +46,9 @@ echo "Signing and uploading to App Store Connect"
 xcodebuild -exportArchive -archivePath "$WORK/Siphon.xcarchive" -exportOptionsPlist "$WORK/export.plist" -exportPath "$WORK/out" "${AUTH[@]}" > "$WORK/export.log" 2>&1 || { show "$WORK/export.log"; exit 1; }
 echo "Build $BUILD is with App Store Connect. Apple now processes it (usually 5 to 30 minutes)."
 node app/ios/scripts/apple.js wait "$BUILD"
+# A Pro For Everyone build (the shipped build.json says so) is marked in TestFlight's What to Test, so
+# scripts/ios-submit-siphon.js refuses to send it to App Review (E9 #3). If it can't be marked, this job fails.
+if grep -qE '"proForAll": *true' "$BUILT/public/build.json" 2>/dev/null; then
+  echo "::warning::build $BUILD is Pro For Everyone: TestFlight testers only, never App Review"
+  node app/ios/scripts/apple.js mark "$BUILD"
+fi
