@@ -72,10 +72,12 @@ button small{font-size:4.8vh;font-weight:500;color:var(--soft)}
 .who img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 .who.night img{filter:brightness(var(--dim,.35))}
 .who .say{position:absolute;left:0;right:0;bottom:0;padding:3vh 3vw;font-size:7.5vh;font-weight:600;background:linear-gradient(transparent,#000c 45%);display:flex;justify-content:space-between}
-.who .acts{position:absolute;right:2vw;top:3vh;display:flex;gap:1.4vw}
-.who .acts button,.live button{flex-direction:row;gap:1vw;padding:2.6vh 2.4vw;font-size:6vh;background:#000a;color:#ffe3c2;border:1px solid #fff3}
+.who .say.more{justify-content:flex-start;gap:2.4vw;align-items:center;padding-bottom:4.6vh;color:#ffe3c2}
+.who .acts{position:absolute;right:2vw;bottom:2.4vh;display:flex;gap:1.4vw}
+.who .acts button,.live button{flex-direction:row;gap:1vw;padding:2.2vh 1.8vw;font-size:5.4vh;background:#000a;color:#ffe3c2;border:1px solid #fff3}
 .who .acts button.on{background:#5a4420}
-.who .acts ha-icon{--mdc-icon-size:7.5vh}
+.who .acts ha-icon{--mdc-icon-size:7vh}
+.who .say.more{font-size:5.6vh}
 .live{position:fixed;inset:0;z-index:5;background:#000;color:#ffe3c2;font-family:Figtree,Roboto,system-ui,sans-serif;cursor:pointer;overflow:hidden}
 .live>img,.live .film{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 .live .film{display:flex;align-items:center;justify-content:center}.live .film>*{width:100%}
@@ -269,7 +271,7 @@ return `<div class="acts">${up ? `<button data-do="watch">${ic("mdi:cctv")}Watch
 _html(now) {
 const v = this._v, [s, bad, many] = this._status(), ok = `<div class="ok${bad ? " bad" : ""}${many ? " many" : ""}" role="status">${s.split(" · ").map((x) => `<i>${esc(x)}</i>`).join(" · ")}</div>`;
 const clk = `<div class="clk">${hm(now)}<small>${now.getHours() >= 12 ? "PM" : "AM"}</small></div>`, ic = (i) => `<ha-icon icon="${esc(i)}"></ha-icon>`;
-if (this._who) return ["who", `<img alt="" src="${esc(this._who.src)}"><div class="say"><span>${esc(this._who.where)}</span><span>${time(this._who.at)}</span></div>${this._acts(ic)}`];
+if (this._who) return ["who", `<img alt="" src="${esc(this._who.src)}"><div class="say${this._cam() ? " more" : ""}"><span>${esc(this._who.where)}</span><span>${time(this._who.at)}</span></div>${this._acts(ic)}`];
 if (this._page === "panel") {
 const h = this._heat(), a = this._c.lights || {}, lit = a.room && this._h.states[a.room.entity] && this._h.states[a.room.entity].state === "on", fan = this._on("fan_on");
 return ["up", `<div class="in"><div class="top">${clk}${ok}</div><div class="grid">
