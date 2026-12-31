@@ -310,6 +310,10 @@
     "f18f51f4": {
       "subject": "App kit: the shed line icon moves to 🌀 so an animal's 🐍 avatar stays a picture (test3547); Shed buttons keep the icon",
       "covers": "skip: icon-only fix in the shared kit, no visible change in Leaflitter"
+    },
+    "2504980d": {
+      "subject": "What's New: ‹ Back to Log (all three) and Money's Other (Siphon); coverage for the last three commits",
+      "covers": "skip: the What's New text itself"
     }
   }
 }
