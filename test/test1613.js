@@ -69,7 +69,7 @@ const same = (a, b, m) => assert.strictEqual(JSON.stringify(a), JSON.stringify(b
   // morning: the first thing with a time that isn't over, else the all-day one, and yesterday's all-day event is not today's
   at = new w.Date(2026, 0, 6, 6, 30); const iso = (h) => new Date(2026, 0, 6, h).toISOString();
   events = [{ summary: "Old", start: { date: "2026-01-05" }, end: { date: "2026-01-06" } }, { summary: "Break", start: { date: "2026-01-02" }, end: { date: "2026-01-09" } }, { summary: "Late", start: { dateTime: iso(15) }, end: { dateTime: iso(16) } }, { summary: "Dentist", start: { dateTime: iso(9) }, end: { dateTime: iso(10) } }, { summary: "Early", start: { dateTime: iso(4) }, end: { dateTime: iso(5) } }];
-  await say("wx", "49° Clear"); c._tick(); await tick(); assert.match(cls(), /am/); assert.ok(!/night/.test(cls())); assert.match(text(), /6:30AM ?Tuesday, Jan 6.*49° Clear.*Dentist ?9:00 AM/);
+  await say("wx", "49° Clear"); c._tick(); await tick(); assert.match(cls(), /am/); assert.ok(!/night/.test(cls())); assert.match(text(), /6:30AM ?Tue, Jan 6.*49° Clear.*Dentist ?9:00 AM/);
   events = events.slice(0, 2); later(601000); c._tick(); await tick(); assert.match(text(), /Break ?All Day/); events = []; later(601000); c._tick(); await tick(); assert.match(text(), /Nothing Planned/);
   // by day a plain clock; the picture moves a little; gone from the page it stops listening
   at = new w.Date(2026, 0, 6, 12, 0); c._draw(); assert.match(cls(), /^r clock$/); const a = $(".in").style.transform; at = new w.Date(2026, 0, 6, 12, 1); c._draw(); assert.notStrictEqual($(".in").style.transform, a);

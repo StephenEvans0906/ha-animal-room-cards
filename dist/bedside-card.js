@@ -13,28 +13,29 @@ const CSS = `
 .r.night.up{--ink:#d2492f;--soft:#a53a26;--warn:#e8792c}
 .in{position:absolute;inset:0;box-sizing:border-box;padding:4vh 3.5vw;display:flex;flex-direction:column}
 .clock .in{align-items:center;justify-content:center;gap:1vh}
-.clk{font-weight:600;font-variant-numeric:tabular-nums;line-height:.95;letter-spacing:-.02em;font-size:min(56vh,29vw)}
+.clk{font-weight:600;white-space:nowrap;line-height:.95;letter-spacing:-.02em;font-size:min(56vh,29vw)}
 .clk small{font-size:.2em;font-weight:500;letter-spacing:0;margin-left:.15em;color:var(--soft)}
 .facts{display:flex;gap:5vw;font-size:7.5vh;color:var(--soft)}
 .facts span{display:flex;align-items:center;gap:1.2vw}
 ha-icon{--mdc-icon-size:1.05em;display:inline-flex;flex:none}
 .ok{font-size:6vh;color:var(--soft);max-width:92vw;text-align:center;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.ok i{font-style:normal;display:inline-block;max-width:100%}
 .ok.bad{color:var(--warn);font-weight:600}
 .top{display:flex;align-items:baseline;justify-content:space-between;gap:3vw;height:19vh}
 .top .clk{font-size:17vh}
 .top .ok{font-size:5.6vh;text-align:right}
 .grid{flex:1;display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:1fr;gap:2.4vh 1.6vw;min-height:0}
-button{font:inherit;color:var(--ink);background:var(--btn);border:0;border-radius:3.5vh;font-size:6.6vh;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1vh;padding:0 1vw;min-width:0;cursor:pointer;touch-action:manipulation}
-button ha-icon{--mdc-icon-size:10vh}
+button{font:inherit;line-height:1.1;color:var(--ink);background:var(--btn);border:0;border-radius:3.5vh;font-size:6.6vh;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1vh;padding:1vh 1vw;min-width:0;cursor:pointer;touch-action:manipulation}
+button ha-icon{--mdc-icon-size:9vh}
 button.on{background:var(--on)}
 button:active{filter:brightness(1.5)}
 button[disabled]{opacity:.35}
 button small{font-size:4.8vh;font-weight:500;color:var(--soft)}
-.dial{grid-column:span 2;display:grid;grid-template-columns:1fr 1.3fr 1fr;background:var(--btn);border-radius:3.5vh;overflow:hidden}
+.dial{grid-column:span 2;display:grid;grid-template-columns:1fr 1.9fr 1fr;background:var(--btn);border-radius:3.5vh;overflow:hidden}
 .dial button{border-radius:0;background:none}
 .dial .mid{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;text-align:center}
 .dial b{font-size:15vh;line-height:1;font-weight:600}
-.dial small{font-size:4.8vh;color:var(--soft)}
+.dial small{font-size:4.8vh;line-height:1.2;color:var(--soft);white-space:nowrap}
 .done .in{justify-content:center;gap:2.2vh}
 .done h1{font-size:13vh;margin:0;font-weight:600}
 .done p{margin:0;font-size:8vh;display:flex;gap:1.5vw;align-items:center}
@@ -45,11 +46,12 @@ button small{font-size:4.8vh;font-weight:500;color:var(--soft)}
 .am .clk{font-size:min(40vh,17vw)}
 .am .clk+div{font-size:7vh;color:var(--soft);margin-top:2vh}
 .am .ok{grid-column:1/-1}
-.rows{display:flex;flex-direction:column;gap:3.4vh;min-width:0}
-.row{display:flex;align-items:center;gap:2vw;min-width:0;font-size:7.4vh;font-weight:600;line-height:1.1}
+.rows{display:flex;flex-direction:column;gap:2.8vh;min-width:0}
+.row{display:flex;align-items:center;gap:2vw;min-width:0;font-size:6.6vh;font-weight:600;line-height:1.12}
 .row>ha-icon{--mdc-icon-size:9.5vh;color:var(--warn)}
-.row div{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.row small{display:block;font-size:5.2vh;font-weight:500;color:var(--soft);overflow:hidden;text-overflow:ellipsis}
+.row b{font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.row div{min-width:0}
+.row small{display:block;font-size:4.9vh;font-weight:500;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .who img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 .who.night img{filter:brightness(var(--dim,.35))}
 .who .say{position:absolute;left:0;right:0;bottom:0;padding:3vh 3vw;font-size:7.5vh;font-weight:600;background:linear-gradient(transparent,#000c 45%);display:flex;justify-content:space-between}
@@ -167,7 +169,7 @@ const l = lines(this._v.wrong);
 return l.length ? [l.slice(0, 3).join(" · ") + (l.length > 3 ? ` · ${l.length - 3} More` : ""), true] : ["All Good", false];
 }
 _html(now) {
-const v = this._v, [s, bad] = this._status(), ok = `<div class="ok${bad ? " bad" : ""}" role="status">${esc(s)}</div>`;
+const v = this._v, [s, bad] = this._status(), ok = `<div class="ok${bad ? " bad" : ""}" role="status">${s.split(" · ").map((x) => `<i>${esc(x)}</i>`).join(" · ")}</div>`;
 const clk = `<div class="clk">${hm(now)}<small>${now.getHours() >= 12 ? "PM" : "AM"}</small></div>`, ic = (i) => `<ha-icon icon="${esc(i)}"></ha-icon>`;
 if (this._who) return ["who", `<img alt="" src="${esc(this._who.src)}"><div class="say"><span>${esc(this._who.where)}</span><span>${time(this._who.at)}</span></div>`];
 if (this._page === "panel") {
@@ -187,9 +189,9 @@ ${l.map((x) => `<p class="bad">${esc(x)}</p>`).join("")}${this._page === "night"
 if (within(this._c.morning, now.getHours())) {
 const rows = (this._c.morning.rows || []).map((r) => {
 const x = r.calendar ? this._first() : { text: v[r.text_t], sub: v[r.sub_t] };
-return x && x.text ? `<div class="row">${ic(r.icon_t && v[r.icon_t] ? v[r.icon_t] : r.icon)}<div>${esc(x.text)}<small>${esc(x.sub || "")}</small></div></div>` : "";
+return x && x.text ? `<div class="row">${ic(r.icon_t && v[r.icon_t] ? v[r.icon_t] : r.icon)}<div><b>${esc(x.text)}</b><small>${esc(x.sub || "")}</small></div></div>` : "";
 }).join("");
-return ["am", `<div class="in"><div>${clk}<div>${now.toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric" })}</div></div><div class="rows">${rows}</div>${ok}</div>`];
+return ["am", `<div class="in"><div>${clk}<div>${now.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })}</div></div><div class="rows">${rows}</div>${ok}</div>`];
 }
 return ["clock", `<div class="in">${clk}<div class="facts">${v.outside ? `<span>${ic("mdi:thermometer")}${esc(v.outside)}</span>` : ""}${v.alarm ? `<span>${ic("mdi:alarm")}${esc(v.alarm)}</span>` : ""}</div>${ok}</div>`];
 }
