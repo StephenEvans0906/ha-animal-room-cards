@@ -29,7 +29,7 @@ const tick = (ms = 45) => new Promise((r) => setTimeout(r, ms));
   const $ = (x) => c.shadowRoot.querySelector(x), $$ = (x) => [...c.shadowRoot.querySelectorAll(x)], click = (el) => { for (const n of ["pointerdown", "pointerup", "click"]) el.dispatchEvent(new w.Event(n, { bubbles: true, composed: true })); };
   const plainCalls = () => JSON.parse(JSON.stringify(calls));
   // clock, weather
-  assert.strictEqual($(".clk").textContent, "6:05"); assert.match($(".when1").textContent, /Wednesday, June 3/); assert.match($(".sky").textContent, /65\u00b0.*Clear \u00b7 74\u00b0 \/ 47\u00b0/s);
+  assert.strictEqual($(".clk").textContent, "6:05"); assert.match($(".when1").textContent, /Wednesday, Jun 3/); assert.match($(".sky").textContent, /65\u00b0.*Clear \u00b7 74\u00b0 \/ 47\u00b0/s);
   now += 60000; c._tock(); assert.strictEqual($(".clk").textContent, "6:06");
   // tiles: level, off, offline, and names are text
   assert.deepStrictEqual($$(".lt small").map((x) => x.textContent), ["50%", "Off", "Offline"]); assert.strictEqual($$(".lt.lit").length, 1); assert.ok($(".lt.gone")); assert.ok(!$(".lt b")); assert.match($(".lt").textContent, /Den <b>/);
