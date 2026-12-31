@@ -17,7 +17,9 @@ Siphon's `app/ios/scripts/web.sh` and Corkbark's `scripts/roomapp-ios/web.sh` af
 the same value. With iPad on, a build stops if the app's Info.plist doesn't offer all four orientations on iPad.
 
 **When to flip:**
-- **Siphon:** any time; it is live (1.0.2), so iPad can go out in **1.0.3**.
+- **Siphon:** decided Dec 31 2026 (Stephen: yes): iPad goes out in **1.0.5**. Flip `store/ipad.json` siphon to true only
+  after Apple approves 1.0.4 (build 5039, in review now), then build 1.0.5 and submit it with `screenshots: true` so the
+  13" iPad set in store/ios/screenshots-v2/ipad-13 goes up with it.
 - **Corkbark and Leaflitter:** only **after their first App Store approval**. A new device family on a build that is in review
   restarts the review. Flip it for their next version (1.0.1), never on a build Apple is looking at.
 
