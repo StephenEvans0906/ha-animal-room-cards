@@ -865,7 +865,7 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
       const pl = (ctx.planned || []), hasP = pl.length ? photoState(card, pl) : {};
       const plannedHtml = !pl.length ? "" : `${card._sect("Planned", { major: true })}${view === "cards" ? `<div class="tcards k-pcards" style="padding:0">${pl.map((t) => (t.broken ? card._tile(t) : tankCard(card, t, !!hasP[t.uid]))).join("")}</div>`
         : `<div class="trows k-rows">${pl.map((t) => (t.broken ? card._tile(t) : tankRowKit(card, t, !!hasP[t.uid]))).join("")}</div>`}`;
-      return `<div class="kmain"><div class="k-listhead"><h2 class="k-sect">Your Tanks</h2>${K.viewSwitch(view, "Show Tanks As")}</div>${list}</div><div style="padding:0 16px">${ctx.planned ? plannedHtml : ctx.plannedHtml}${ctx.archivedHtml}</div>`;
+      return `<div class="kmain"><div class="k-listhead"><h2 class="k-sect">Your Tanks</h2>${K.viewSwitch(view, "Show Tanks As")}</div>${list}</div>${ctx.planned ? (plannedHtml ? `<div class="kmain">${plannedHtml}</div>` : "") : ""}<div style="padding:0 16px">${ctx.planned ? "" : ctx.plannedHtml}${ctx.archivedHtml}</div>`; // (Planned in the list's own column: same width as Your Tanks)
     };
     const acts = ib("searchbtn", "search", "Search") + (ctx.tanks.length ? ib("addtankbtn", "plus", "Add A Tank") : "") + ib("appmenu", "vmore", "More Options", `aria-haspopup="menu" aria-expanded="${s.appMenu === "tanks"}"`);
     const body = !ctx.tanks.length ? ctx.welcome
