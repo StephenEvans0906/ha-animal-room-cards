@@ -52,3 +52,6 @@ say every feature is free up to 5 active animals; nothing lists charts or tips a
 
 - Reminders / notifications and spreadsheet import / export / Bring Back All: other helpers.
 - test890 (bundle over 1.65 MB) and test2401 (More groups) already fail on main before these changes.
+- Full suite (Dec 31): everything else passes except Leaflitter tests 1042, 2700, 2701, 5006 and 5009 (Split / Into bins and
+  cut-off text at 200%: Leaflitter files these changes don't touch). test3552 (More Options rows need kit icons) is fixed by
+  adding ⚖️ scale and 🐍 shed to the shared kit's ROW_IC (apps/shared/appkit.js).
