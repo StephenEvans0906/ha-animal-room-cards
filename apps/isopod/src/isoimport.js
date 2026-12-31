@@ -22,7 +22,8 @@
   const plural = (n, one, many) => `${fmtN(n)} ${n === 1 ? one : many || one + "s"}`;
   const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   const md = (d) => `${MON[+d.slice(5, 7) - 1]} ${+d.slice(8, 10)}, ${d.slice(0, 4)}`;
-  const title = (x) => str(x).trim().replace(/\s+/g, " ").replace(/(^|[\s(-])(\p{Ll})/gu, (m, a, c) => a + c.toUpperCase());
+  const cut16 = (s, n) => { s = String(s); if (s.length <= n) return s; const c = s.charCodeAt(n - 1); return s.slice(0, c >= 0xD800 && c <= 0xDBFF ? n - 1 : n); }; // (a cut on a whole character: E10 #8)
+  const title = (x) => str(x).replace(/[\u200B\u200C\u2060\uFEFF\u00AD\u200E\u200F\u202A-\u202E\u2066-\u2069]|(?<!\p{Extended_Pictographic}\uFE0F?)\u200D|\u200D(?!\p{Extended_Pictographic})/gu, "").replace(/[\u0000-\u001F\u007F]+/g, " ").replace(/\s+/g, " ").trim().replace(/(^|[\s(-])(\p{Ll})/gu, (m, a, c) => a + c.toUpperCase());
 
   // the columns a keeper's colony list can have: heading words (lowercase, units and punctuation taken off) → what it is.
   // The app's own Bins export (Export → Bins · CSV) uses these headings too, so an export imports back as it was (test5980).
@@ -144,7 +145,7 @@
       // morph or species after it ("R1-S1-1 Rubber Ducky"), so the list says what lives there
       let nm0 = cell(r, "name");
       if (nm0 && codeOnly(nm0) && (mo || sp)) nm0 = `${nm0} ${mo || sp}`;
-      let nm = title(nm0 || mo || sp).slice(0, 80).trim();
+      let nm = cut16(title(nm0 || mo || sp), 80).trim(); // (never half an emoji: E10 #8)
       if (!nm) { addBad(rn, "No Name, Species Or Morph"); return; }
       if (L && L.binNameErr && L.binNameErr(nm)) { addBad(rn, `${nm}: ${L.binNameErr(nm)}`); return; }
       if (have.has(nm.toLowerCase())) { out.dupes++; if (out.dupeNames.length < 6) out.dupeNames.push(nm); return; }
@@ -207,7 +208,7 @@
         .concat(extraCols.map((x) => { const v = str(r[x.i]).trim(); return v ? `${x.heading}: ${v.replace(/\s+/g, " ")}` : ""; })).filter(Boolean);
       if (c.species) c.speciesNote = `Species: ${c.species}`;
       const notes = extra.concat(cell(r, "notes") ? [str(r[col("notes").i]).replace(/\r\n?/g, "\n").trim()] : []).join("\n");
-      if (notes) { if (notes.length > 2000) addBad(rn, "Notes Are Longer Than 2,000 Characters: Cut To Fit"); c.set.notes = notes.slice(0, 2000); }
+      if (notes) { if (notes.length > 2000) addBad(rn, "Notes Are Longer Than 2,000 Characters: Cut To Fit"); c.set.notes = cut16(notes, 2000); }
       taken.add(nm.toLowerCase());
       out.colonies.push(c);
     });

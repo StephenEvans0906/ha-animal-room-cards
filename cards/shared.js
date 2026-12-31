@@ -132,11 +132,13 @@ const readNum = (text, kind, label) => {
   // (s-planted: "1/2" tsp refused twice; test5935). Never in a whole-number or money box.
   const fr = !R.whole && kind !== "money" ? /^(?:(\d+)[\s-]+)?(\d+)\s*\/\s*(\d+)$/.exec(s) : null;
   if (fr && !(+fr[3] > 0)) return { err: `⚠️ ${label} Must Be A Number` };
-  if (fr) s = String(Math.round(((+fr[1] || 0) + +fr[2] / +fr[3]) * 10000) / 10000);
+  // (a fraction too small to keep a digit at 4 decimals is refused, never saved as 0: E10 #9)
+  if (fr) { const raw = (+fr[1] || 0) + +fr[2] / +fr[3], r = Math.round(raw * 10000) / 10000; if (raw > 0 && r === 0) return { err: `⚠️ ${label} ${text.trim()} Is Too Small To Save` }; s = String(r); }
   if (R.whole) {
     if (!/^\d+$/.test(s)) return { err: `⚠️ ${label} Must Be A Whole Number` };
   } else if (!/^(\d+\.?\d*|\.\d+)$/.test(s)) return { err: `⚠️ ${label} Must Be A Number` };
-  else if (!fr && R.dec != null && (s.split(".")[1] || "").length > R.dec) return { err: `⚠️ ${label} Can Have Up To ${R.dec} Decimals` };
+  // (a value a fraction saves, shown back as "0.3333" or "0.0625", can be typed back as it is: E10 #9)
+  else if (!fr && R.dec != null && (s.split(".")[1] || "").length > R.dec && !((s.split(".")[1] || "").length <= 4 && [3, 6, 7, 9, 11, 12, 16, 32, 64].some((d) => Math.round(+s * d) > 0 && Math.round(Math.round(+s * d) / d * 10000) / 10000 === +s))) return { err: `⚠️ ${label} Can Have Up To ${R.dec} Decimals` };
   const v = +s;
   if (R.gt && !(v > R.min && v <= R.max)) return { err: `⚠️ ${label} Must Be More Than 0, Up To ${R.max.toLocaleString("en-US")}` };
   if (!(v >= R.min && v <= R.max)) return { err: `⚠️ ${label} Must Be ${range}` };

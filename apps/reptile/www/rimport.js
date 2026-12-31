@@ -400,9 +400,11 @@
     // an animal by name: one already on the phone, one this file adds, or a new one (with what the row says about it)
     const newAnimals = new Map();
     // (R9 #18: text longer than the app's boxes is cut to fit and named, as Hand Over names it, AGENTS.md Corkbark R8)
-    const cutTo = (v, max, label, row) => { if (v.length <= max) return v; if (row != null) addBad(row, `${label} Is Longer Than ${max.toLocaleString("en-US")} Characters: Cut To Fit`); return v.slice(0, max).trim(); };
+    // a cut never ends in half an emoji (a lone surrogate shows as "\ufffd": E10 #8)
+    const cut16 = (s, n) => { s = String(s); if (s.length <= n) return s; const c = s.charCodeAt(n - 1); return s.slice(0, c >= 0xD800 && c <= 0xDBFF ? n - 1 : n); };
+    const cutTo = (v, max, label, row) => { if (v.length <= max) return v; if (row != null) addBad(row, `${label} Is Longer Than ${max.toLocaleString("en-US")} Characters: Cut To Fit`); return cut16(v, max).trim(); };
     const animalFor = (name, r) => {
-      const nm0 = title(name.replace(/\s+/g, " ")), nm = nm0.slice(0, 60).trim(); // (reptile_update takes a name of up to 60, R8)
+      const nm0 = title(String(name).replace(/[\u200B\u200C\u2060\uFEFF\u00AD\u200E\u200F\u202A-\u202E\u2066-\u2069]|(?<!\p{Extended_Pictographic}\uFE0F?)\u200D|\u200D(?!\p{Extended_Pictographic})/gu, "").replace(/[\u0000-\u001F\u007F]+/g, " ").replace(/\s+/g, " ").trim()), nm = cut16(nm0, 60).trim(); // (invisible characters out, E10 #7; never half an emoji, E10 #8; reptile_update takes a name of up to 60, R8)
       if (!nm) return null;
       const ex = byName.get(nm.toLowerCase());
       if (ex) return { id: ex.d.id, name: ex.name, old: true };

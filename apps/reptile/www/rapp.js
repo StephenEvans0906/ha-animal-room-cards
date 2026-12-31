@@ -10,6 +10,7 @@
   // the Pro sheet's links (E9 #4): Apple's standard Terms Of Use (as the App Store listing), and this app's privacy page
   const APPLE_EULA = "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/", PRIVACY_URL = "https://stephenevans0906.github.io/ha-animal-room-cards/reptile-privacy.html";
   const L = W.ReptileLogic, M = W.ReptileModel, S = W.ReptileStore;
+  const tidyName = (x) => String(x == null ? "" : x).replace(/[\u200B\u200C\u2060\uFEFF\u00AD\u200E\u200F\u202A-\u202E\u2066-\u2069]|(?<!\p{Extended_Pictographic}\uFE0F?)\u200D|\u200D(?!\p{Extended_Pictographic})/gu, "").replace(/[\u0000-\u001F\u007F]+/g, " ").replace(/\s+/g, " ").trim(); // (invisible and control characters out of a name: E10 #7, as Siphon's fishlogic.js cleanName)
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const $ = (id) => D.getElementById(id);
   const now = () => (W.__now ? W.__now() : Date.now());
@@ -2498,9 +2499,9 @@
     if (s.kind === "animal") {
       // (a Name left as shown keeps the stored name exactly, "rex" and an older long name too: only a typed name is
       // capitalized and checked, R9 #9)
-      const a = s.id ? model.byId[s.id] : null, name = a && !changed("a_name") && a.name ? a.name : M.titleCase(val("a_name").replace(/\s+/g, " "));
+      const a = s.id ? model.byId[s.id] : null, name = a && !changed("a_name") && a.name ? a.name : M.titleCase(tidyName(val("a_name")));
       if (!name) return sheetErr("Name: Give The Animal A Name", "a_name");
-      const dup = model.animals.find((o) => o.name.toLowerCase() === name.toLowerCase() && (!a || o.id !== a.id));
+      const dup = model.animals.find((o) => tidyName(o.name).toLowerCase() === tidyName(name).toLowerCase() && (!a || o.id !== a.id));
       if (dup) return sheetErr(`Name: ${dup.name} Already Exists${dup.archived ? " (Archived)" : ""}`, "a_name");
       // Edit (D9 #5): a box the person didn't change keeps its stored value (old text included) and isn't checked again;
       // a save with nothing changed writes nothing

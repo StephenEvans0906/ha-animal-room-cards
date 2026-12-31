@@ -55,7 +55,7 @@
       if (cp === 9 || cp === 10 || cp === 13) { out += " "; continue; }
       if (TO_WIN.has(cp)) { out += String.fromCharCode(TO_WIN.get(cp)); continue; }
       if (SUBST[ch] != null) { out += SUBST[ch]; continue; }
-      if ((cp >= 0x1F000 && cp <= 0x1FAFF) || (cp >= 0x2600 && cp <= 0x27BF) || (cp >= 0xFE00 && cp <= 0xFE0F) || cp === 0x200D || (cp >= 0x2B00 && cp <= 0x2BFF) || (cp >= 0xE0000 && cp <= 0xE007F) || cp < 32 || (cp >= 127 && cp < 160) || cp === 0x200B) continue;
+      if ((cp >= 0x1F000 && cp <= 0x1FAFF) || (cp >= 0x2600 && cp <= 0x27BF) || (cp >= 0xFE00 && cp <= 0xFE0F) || cp === 0x200D || (cp >= 0x2B00 && cp <= 0x2BFF) || (cp >= 0xE0000 && cp <= 0xE007F) || cp < 32 || (cp >= 127 && cp < 160) || cp === 0x200B || cp === 0x200C || cp === 0xFEFF || cp === 0x200E || cp === 0x200F || (cp >= 0x202A && cp <= 0x202E) || (cp >= 0x2060 && cp <= 0x2069)) continue; // (zero-width, BOM and direction marks print as nothing, not "?": E10 #10)
       const base = ch.normalize("NFKD").replace(/[\u0300-\u036f]/g, "");
       if (base && [...base].every((c) => { const p = c.codePointAt(0); return p >= 32 && p <= 255; })) { out += base; continue; }
       out += "?";
@@ -796,5 +796,7 @@
   // everything at once: {doc, pdf (binary string), base64, name, pages}
   const make = (data, opts) => { const doc = build(data, opts), bin = pdf(doc); return { doc, bin, base64: binb64(bin), name: doc.file, pages: doc.pages.length, title: doc.title }; };
 
-  ARC.journal = { b64: binb64, PAGE, PERIODS, SECTIONS, DEFAULT_SHOW, COLORS: C, range, facts, build, pdf, svg, make, win, unwin, width, wrap, jpegInfo, imageOf, careText };
+  // a name that prints as nothing (only emoji, or only marks) gets the alternative, so a label or a sheet never has a blank name (E10 #10)
+  const printable = (s, alt) => (win(s).trim() ? String(s) : alt);
+  ARC.journal = { b64: binb64, PAGE, PERIODS, SECTIONS, DEFAULT_SHOW, COLORS: C, range, facts, build, pdf, svg, make, win, unwin, printable, width, wrap, jpegInfo, imageOf, careText };
 })();

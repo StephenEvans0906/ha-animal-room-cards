@@ -326,7 +326,7 @@
         add({ t: "rect", x: M, y: top, w: box, h: box, fill: col.tint, r: 4 });
         add({ t: "img", id: im.id, x: M + (box - w) / 2, y: top + (box - h) / 2, w, h });
       }
-      para2(tx, tw, it.name, 15, { bold: true }); y += 1;
+      para2(tx, tw, Jn.printable ? Jn.printable(it.name, `${it.word || "Pet"} (Emoji Name)`) : it.name, 15, { bold: true }); // (only emoji prints as nothing: E10 #10) y += 1;
       if (it.sub) para2(tx, tw, it.sub, 9.5, { color: col.soft });
       y += 4;
       const sect = (label, list, opt = {}) => {

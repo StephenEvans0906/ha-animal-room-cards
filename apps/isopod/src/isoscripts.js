@@ -43,7 +43,8 @@
   // isopod_add: a new bin (checked off until next Monday, as the script does) and its "Added" entry
   function isopodAdd(lists, data, opts = {}) {
     const now = opts.now != null ? opts.now : Date.now(), t = today(opts);
-    const sp = String((data && data.species) || "").trim().replace(/\s+/g, " ");
+    // (invisible and control characters out, so "Dairy Cow" and "Dairy Cow\u200B" are one name: E10 #7)
+    const sp = String((data && data.species) || "").replace(/[\u200B\u200C\u2060\uFEFF\u00AD\u200E\u200F\u202A-\u202E\u2066-\u2069]|(?<!\p{Extended_Pictographic}\uFE0F?)\u200D|\u200D(?!\p{Extended_Pictographic})/gu, "").replace(/[\u0000-\u001F\u007F]+/g, " ").replace(/\s+/g, " ").trim();
     if (!sp) return { result: { ok: false, error: "Type a species name first." }, ops: [] };
     if (L().binNameErr && L().binNameErr(sp)) return { result: { ok: false, error: L().binNameErr(sp) }, ops: [] };
     // (R7: as long as Add Species's box takes, 80 characters; a 3,000-character name is refused, never stored)
@@ -52,7 +53,7 @@
     const mixed = [true, "true", "on", 1, "1"].includes(data && data.mixed);
     // (a Mixed Bin, Cleanup Crew, takes any species: its name is free)
     if (!mixed && L().twoNames(sp)) return { result: { ok: false, error: "A bin holds one line: give each line or species its own bin." }, ops: [] };
-    const dup = lists.tanks.find((x) => String(x.summary).toLowerCase() === sp.toLowerCase());
+    const dup = lists.tanks.find((x) => String(x.summary).replace(/[\u200B\u200C\u2060\uFEFF\u00AD\u200E\u200F\u202A-\u202E\u2066-\u2069]|(?<!\p{Extended_Pictographic}\uFE0F?)\u200D|\u200D(?!\p{Extended_Pictographic})/gu, "").replace(/[\u0000-\u001F\u007F]+/g, " ").replace(/\s+/g, " ").trim().toLowerCase() === sp.toLowerCase());
     if (dup) return { result: { ok: false, error: `There is already a bin named ${dup.summary}.` }, ops: [] };
     const num = (v) => { const s = String(v == null ? "" : v).trim().replace(/^\$\s*/, "").replace(/^(\d{1,3})((?:,\d{3})+)(?=\.|$)/, (m, x, y) => x + y.replace(/,/g, "")); return s === "" ? null : /^\d+(\.\d+)?$/.test(s) ? +s : s; };
     const count = String(data.count == null ? "" : data.count).trim();

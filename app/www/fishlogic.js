@@ -369,8 +369,11 @@
     return m >= 1 && m <= 12 && d >= 1 && t.getUTCMonth() === m - 1 && t.getUTCDate() === d;
   };
   // a name with zero-width characters and outer spaces removed ("" = nothing a person can see)
-  const cleanName = (x) => str(x).replace(/[\u200B-\u200D\u2060\uFEFF\u00AD]/g, "").trim();
-  const nameKey = (x) => str(x).trim().toLowerCase();
+  // a name with its invisible characters taken out (E10 #7): zero-width spaces and joiners (a joiner inside an emoji stays),
+  // the soft hyphen, BOM, direction marks and control characters, so "Reef" and "Reef\u200B" are one name, and a name of
+  // only those is no name
+  const cleanName = (x) => str(x).replace(/[\u200B\u200C\u2060\uFEFF\u00AD\u200E\u200F\u202A-\u202E\u2066-\u2069]|(?<!\p{Extended_Pictographic}\uFE0F?)\u200D|\u200D(?!\p{Extended_Pictographic})/gu, "").replace(/[\u0000-\u001F\u007F]+/g, " ").replace(/\s+/g, " ").trim();
+  const nameKey = (x) => cleanName(x).toLowerCase();
   // the card's own name key (ARC.nameKey, cards/shared.js): case, punctuation, spacing and plurals taken out ("Winter Ferts" =
   // "winter fert"). Seasonal Schedules keys (gear:<key>, dose:<key>) and a dose's entries are matched with it, as the card
   // does (R8). Without the page (Node tests): trimmed and lower case.
@@ -664,7 +667,7 @@
     const now = opts.now != null ? opts.now : Date.now();
     const a = args || {};
     let ch = isObj(a.changes) ? a.changes : {};
-    const nm = str(a.tank).trim();
+    const nm = a.add ? cleanName(a.tank) : str(a.tank).trim();
     const tankItems = items(lists, "tanks");
 
     // names are unique ignoring case and outer spaces (the item's name, or the name inside its record)
@@ -685,7 +688,7 @@
     const it = match[0];
     const old = parse(it.description) || {};
     { const c = checkTankChanges(ch, old, opts.source === "ha" ? localDate(Math.max(Number(now) || 0, Date.now()), opts.tz) : "9999-12-31", localDate(Number(now) || Date.now(), opts.tz)); if (c.err) return { result: { ok: false, error: c.err }, ops: [] }; ch = c.ch; }
-    const newname = str(ch.name || it.summary).trim();
+    const newname = ch.name ? cleanName(ch.name) : str(it.summary).trim();
     if (ch.name && cleanName(newname) === "") return { result: { ok: false, error: "Give the tank a name" }, ops: [] };
     if (ch.name && nameTaken(newname, it)) return { result: { ok: false, error: `${newname} already exists` }, ops: [] };
     // a tank saved without an id (an older or hand-made record) gets one here, so its entries land on it (D9, test3157)
