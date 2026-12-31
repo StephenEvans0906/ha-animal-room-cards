@@ -64,12 +64,13 @@ const P = (s) => { try { return JSON.parse(s); } catch (e) { return {}; } };
   // ---- B5: can't tell is refused every time ----
   await open("Dairy Cow #1");
   t.type("#ev", "Split"); await tick(60);
-  check([...t.$("#fsplit").options].some((o) => /Bin 7 · Can't Tell/.test(o.textContent)) && [...t.$("#fsplit").options].some((o) => /Rubber Ducky · Other Line/.test(o.textContent)), "the Into box marks bins it can't tell about");
-  t.$("#fsplit").value = "Bin 7"; t.$("#fsplit").dispatchEvent(new w.Event("change", { bubbles: true })); await tick(20);
-  check(/Lines Stay Separate: Dairy Cow #1 Can't Go Into Bin 7/.test(t.$("#fsplitwarn").textContent) && t.$("#fsplitnewbtn"), "the Into box says so at once, with ➕ Split Into A New Bin Instead");
-  t.type("#qty", "5");
-  await t.click("#logbtn", 200); await t.click("#logbtn", 250); await t.click("#logbtn", 250);
-  check(cnt("Bin 7") === "30" && !ents().some((e) => e.event === "Split In" && e.species === "Bin 7") && /Lines Stay Separate/.test(t.toast()), `three taps of Log never split (${t.toast()})`);
+  // (importfix: Into offers only bins of the same species and line, so Bin 7 and Rubber Ducky aren't listed; underneath, a
+  // split into a bin it can't tell about is refused every time)
+  check(![...t.$("#fsplit").options].some((o) => o.value === "Bin 7" || o.value === "Rubber Ducky"), "the Into box offers neither a bin it can't tell about nor another line");
+  check(card._splitWarnHtml("Dairy Cow #1", "Bin 7").includes("fsplitnewbtn") && /Lines Stay Separate: Dairy Cow #1 Can('|&#39;)t Go Into Bin 7/.test(card._splitWarnHtml("Dairy Cow #1", "Bin 7")), "the warning still says so, with ➕ Split Into A New Bin Instead");
+  const dc1 = () => card._model().bins.find((x) => x.summary === "Dairy Cow #1");
+  for (let i = 0; i < 3; i++) { await card._split(dc1(), "5", "Bin 7", "", "", ""); await tick(200); }
+  check(cnt("Bin 7") === "30" && !ents().some((e) => e.event === "Split In" && e.species === "Bin 7") && /Lines Stay Separate/.test(t.toast()), `three tries never split (${t.toast()})`);
 
   // ---- #13: a blank New Bin name takes the next number ----
   t.$("#fsplit").value = "\u0001new"; t.$("#fsplit").dispatchEvent(new w.Event("change", { bubbles: true })); await tick(20);
