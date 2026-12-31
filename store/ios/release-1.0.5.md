@@ -24,15 +24,14 @@ nothing about other apps.
 
 ## Listing Change (Paste With This Version)
 
-- **13" iPad screenshots** (required now that the app runs on iPad): `store/ios/screenshots-v2/ipad-13` (8 images,
-  2064x2752). Submit with `screenshots: true` and `ios-submit-siphon.js` uploads them with the 6.9" and 6.5" sets
-  (`Shots.sizes("siphon")` includes `ipad-13` now that iPad is on).
-- **App Review note** (add to the version's notes, keep the usual Pro / sample-data lines):
+None needed for the words. Screenshots: the 13" iPad set (`store/ios/screenshots-v2/ipad-13`, 8 images, 2064x2752) is
+required now that the app runs on iPad, and goes up with the 6.9" and 6.5" sets when this is submitted with
+`screenshots: true` (`Shots.sizes("siphon")` includes `ipad-13` now that iPad is on). Mac ("Designed for iPad"): Stephen
+said turn it off (Dec 31); the PC session does it (docs/launch/handoff-play-batch-dec31.md, part 4). App Review note:
+not needed (What's New says what changed); if a reviewer asks, this is the answer:
   > This version adds iPad support. The app adapts to the iPad's width in every orientation and in Split View and Slide
   > Over: wider grids and forms as centred windows. On wide screens a side bar replaces the tab bar, and a tank opens
   > beside the list. No account is needed; all data stays on the device.
-- **Pricing and Availability → "Make this app available on Mac (Designed for iPad)"**: on by default once an app runs on
-  iPad. Nobody has looked at Siphon on a Mac: turn it off unless Stephen wants it (a person, in App Store Connect).
 
 ## What Else Is In The Build (Not For What's New)
 
@@ -43,7 +42,7 @@ coverage file.
 ## Steps To Ship
 
 1. Re-run `node scripts/notes-check.js siphon ios --version 1.0.5`: add any newer commit to the coverage file first.
-2. Turn off "Make this app available on Mac" in App Store Connect if wanted (above), and add the App Review note.
+2. Mac availability off: the PC session (handoff-play-batch-dec31.md, part 4).
 3. Claude starts `siphon-testflight` on Codemagic from `main` (PRO_FOR_ALL "false").
 4. Actions → `siphon-ios-submit` → version 1.0.5, the build number and its commit, **screenshots: true** (so the 13" iPad
    set goes up), dry run first; then the real run. Releases automatically after approval.
