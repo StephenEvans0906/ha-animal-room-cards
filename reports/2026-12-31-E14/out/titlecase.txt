@@ -1,0 +1,24 @@
+cork · text · 5 active animals
+corkbark · control · Axolotl Ambystoma mexicanum · Salamander · Intermediate
+corkbark · control · Backup & Restore Backups, spreadsheets, imports
+corkbark · control · Chuckwalla Sauromalus ater · Lizard · Intermediate
+corkbark · control · Send Feedback Ideas, problems, questions
+corkbark · control · Settings Maintenance days, payday, reminders
+corkbark · control · Supplies Substrate, supplements, insects…
+corkbark · text · 5 active animals
+corkbark · text · Making the preview…
+leaf · control · Jupiter (Cubaris sp. "Jupiter")
+leaf · control · Pro 5 of 5 free colonies used
+leaf · text · 5 active colonies
+leaflitter · text · 5 active colonies
+leaflitter · text · Logging for · ~50
+leaflitter · text · Making the preview…
+sip · control · checkbox: Betta 5
+sip · control · checkbox: Living Room 55
+sip · control · checkbox: Quarantine 10
+sip · control · checkbox: Shrimp 10
+sip · text · Betta splendens
+sip · text · Danio margaritatus
+sip · text · Shared siphon-backup-2027-01-04.json
+siphon · text · Logging for · 20 gal
+siphon · text · Making the preview…

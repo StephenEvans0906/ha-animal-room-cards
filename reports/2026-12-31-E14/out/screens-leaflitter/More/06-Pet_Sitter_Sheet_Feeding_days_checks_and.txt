@@ -1,0 +1,79 @@
+        # More
+          [Pro (Unlocked On This Test Build) Unlimited colonies]
+        # Supplies
+          Keep leaf litter, substrate, moss, calcium and food here, with a low mark.
+            [Add Supply]
+        # Your Room
+          [Species Guide Care for 201 species and morphs]
+          [Daily Reminder Off]
+          [Maintenance Days Off]
+          [Away Mode Off]
+          [Pet Sitter Sheet Feeding days, checks and contacts for whoever looks a]
+        # Your Data
+          [Export CSV of colonies, log and money, or a full backup]
+          [Save A Backup File Everything on this phone, in one file]
+          [Restore From A Backup Replaces what's on this phone]
+          [Import From A Spreadsheet Add colonies from a CSV or Excel list]
+          [Automatic Backup None Yet (Made Weekly)]
+          [Phone Data 3 Colonies · 8 Log Entries]
+        # Help
+          [Send Feedback Ideas, questions or something that went wrong]
+          [Share Leaflitter Send It To A Friend]
+          [Privacy No account, no tracking: your data stays on this phone]
+          [What's New Notes for recent versions]
+        # More From One More Tank Studio
+          [Siphon Aquarium keeper: tanks, water tests and livestock , On Google P]
+          [Corkbark Reptile keeper: feeding, sheds and weights Coming Soon]
+        Leaflitter · Build 10 (9be7746)
+        [Colonies]
+        [Today]
+        [Log]
+        [Money]
+        [More]
+  Press Back Again To Leave
+[input: ]
+    # Pet Sitter Sheet
+    [Close]
+    One sheet for whoever looks after your colonies while you're away: what to feed, on which days, what to check, and who t
+      # Dates Away
+        Leave
+          [input: Leave = "2027-01-05"]
+        Back
+          [input: Back = "2027-01-11"]
+      6 days with the sitter: Tue, Jan 5 – Sun, Jan 10. Back Mon, Jan 11 is your first day home.
+        [input: Pause Today And Reminders While I'm Away ☐]
+        Pause Today And Reminders While I'm Away
+      Care that falls due on these days shows the day you're back, not as missed.
+      # Include
+        [Dairy Cow (pressed)]
+        [Powder Orange (pressed)]
+        [Rubber Ducky (pressed)]
+        [Pick All]
+        [Pick None]
+      # Contacts
+        Your Name
+          [input: Your Name]
+        Your Phone
+          [input: Your Phone]
+        Backup Contact
+          [input: Backup Contact]
+        Backup Phone
+          [input: Backup Phone]
+        Breeder Or Shop
+          [input: Breeder Or Shop]
+        Breeder Or Shop Phone
+          [input: Breeder Or Shop Phone]
+      # Notes For The Sitter
+      Where the food is, the door code, anything else.
+      [textarea: Where the food is, the door code, anything else.]
+        [summary: Notes For Each Colony]
+        [Save Details]
+      # Preview
+        Making the preview…
+        [Previous Page (disabled)]
+        [Next Page (disabled)]
+      # Share
+        [Share PDF]
+        [Share Image]
+        [Copy As Text]
+      The PDF has a day-by-day checklist page to print.

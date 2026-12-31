@@ -1,0 +1,40 @@
+
+== Restore a backup (animals, log and settings all differ): 9 writes (before-restore.json, journal.json, animals.json.bak, animals.json, log.json.bak, log.json, settings.json.bak, settings.json) · result "✅ Restored 1 Animal And 1 Log Entry" · before≠after true
+  write 1 (before-restore.json) stop: BEFORE
+  write 1 (before-restore.json) torn: BEFORE
+  write 2 (journal.json) stop: BEFORE
+  write 2 (journal.json) torn: BEFORE
+  write 3 (animals.json.bak) stop: AFTER · says "✅ A Change Cut Off Last Time Was Finished: Animals, Log, Settings"
+  write 3 (animals.json.bak) torn: AFTER · says "✅ A Change Cut Off Last Time Was Finished: Animals, Log, Settings"
+  write 4 (animals.json) stop: AFTER · says "✅ A Change Cut Off Last Time Was Finished: Animals, Log, Settings"
+  write 4 (animals.json) torn: AFTER · says "✅ A Change Cut Off Last Time Was Finished: Animals, Log, Settings"
+  write 5 (log.json.bak) stop: AFTER · says "✅ A Change Cut Off Last Time Was Finished: Log, Settings"
+  write 5 (log.json.bak) torn: AFTER · says "✅ A Change Cut Off Last Time Was Finished: Log, Settings"
+  write 6 (log.json) stop: AFTER · says "✅ A Change Cut Off Last Time Was Finished: Log, Settings"
+  write 6 (log.json) torn: AFTER · says "✅ A Change Cut Off Last Time Was Finished: Log, Settings"
+  write 7 (settings.json.bak) stop: AFTER · says "✅ A Change Cut Off Last Time Was Finished: Settings"
+  write 7 (settings.json.bak) torn: AFTER · says "✅ A Change Cut Off Last Time Was Finished: Settings"
+  write 8 (settings.json) stop: AFTER · says "✅ A Change Cut Off Last Time Was Finished: Settings"
+  write 8 (settings.json) torn: AFTER · says "✅ A Change Cut Off Last Time Was Finished: Settings"
+  write 9 (journal.json) stop: AFTER
+  write 9 (journal.json) torn: AFTER
+
+== Delete Pickles and its history: 8 writes (journal.json, animals.json.bak, animals.json, log.json.bak, log.json, deleted.json.bak, deleted.json) · result "✅ Deleted Pickles" · before≠after true
+  write 1 (journal.json) stop: BEFORE
+  write 1 (journal.json) torn: BEFORE
+  write 2 (animals.json.bak) stop: AFTER · says "✅ A Change Cut Off Last Time Was Finished: Animals, Log, Deleted Items"
+  write 2 (animals.json.bak) torn: AFTER · says "✅ A Change Cut Off Last Time Was Finished: Animals, Log, Deleted Items"
+  write 3 (animals.json) stop: AFTER · says "✅ A Change Cut Off Last Time Was Finished: Animals, Log, Deleted Items"
+  write 3 (animals.json) torn: AFTER · says "✅ A Change Cut Off Last Time Was Finished: Animals, Log, Deleted Items"
+  write 4 (log.json.bak) stop: AFTER · says "✅ A Change Cut Off Last Time Was Finished: Log, Deleted Items"
+  write 4 (log.json.bak) torn: AFTER · says "✅ A Change Cut Off Last Time Was Finished: Log, Deleted Items"
+  write 5 (log.json) stop: AFTER · says "✅ A Change Cut Off Last Time Was Finished: Log, Deleted Items"
+  write 5 (log.json) torn: AFTER · says "✅ A Change Cut Off Last Time Was Finished: Log, Deleted Items"
+  write 6 (deleted.json.bak) stop: AFTER · says "✅ A Change Cut Off Last Time Was Finished: Deleted Items"
+  write 6 (deleted.json.bak) torn: AFTER · says "✅ A Change Cut Off Last Time Was Finished: Deleted Items"
+  write 7 (deleted.json) stop: AFTER · says "✅ A Change Cut Off Last Time Was Finished: Deleted Items"
+  write 7 (deleted.json) torn: AFTER · says "✅ A Change Cut Off Last Time Was Finished: Deleted Items"
+  write 8 (journal.json) stop: AFTER
+  write 8 (journal.json) torn: AFTER
+
+MIXED: none

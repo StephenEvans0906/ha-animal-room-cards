@@ -1,0 +1,20 @@
+ok   setup: 5 isopod colonies, Free, 5 counted :: 5 counted
+ok   L1 Add A Colony: a 6th isopod colony is refused (and the Pro sheet says why) :: ⭐ The Free Version Keeps 5 Active Colonies: Archive One, Or Get Pro For Unlimited
+ok   L2 Add A Colony: a springtail culture at 5 is allowed (not counted) :: ✅ Added Pink Springtails (Springtails)
+FAIL L3 Add Several Bins: 3 springtail cultures at 5 isopod colonies are allowed (springtails don't count) :: sheet said "The free version keeps 5 active colonies: archive one, or get Pro for unlimited."; 0 made; toast: ⭐ The Free Version Keeps 5 Active Colonies: Archive One, Or Get Pro For Unlimited
+ok   L4 Add Several Bins: 2 isopod bins at 5 are refused :: sheet said "The free version keeps 5 active colonies: archive one, or get Pro for unlimited."; toast: ⭐ The Free Version Keeps 5 Active Colonies: Archive One, Or Get Pro For Unlimited
+ok   L5 Split › New Bin at 5 is refused :: ⭐ The Free Version Keeps 5 Active Colonies: Archive One, Or Get Pro For Unlimited
+ok   L5b Split a springtail culture into a new culture at 5: allowed :: ✅ Split 10 From Pink Springtails Into Pink Springtails 2 (New Bin)
+FAIL L5c Split Into Several Bins: a springtail culture into 2 new cultures at 5 is allowed (springtails don't count) :: 2 → 2 Pink Springtails cultures; toast: ⭐ The Free Version Keeps 5 Active Colonies: Archive One, Or Get Pro For Unlimited
+ok   L6 Purchase into a New Bin at 5 is refused :: ⭐ The Free Version Keeps 5 Active Colonies: Archive One, Or Get Pro For Unlimited
+FAIL L6b Purchase of springtails into a New Bin at 5: allowed, and made as a springtail culture :: refused ; toast: ⭐ The Free Version Keeps 5 Active Colonies: Archive One, Or Get Pro For Unlimited
+ok   L8 setup: Zebra archived, Spanish Orange added: 5 counted :: 5
+ok   L8 Unarchive at 5 is refused :: ⭐ The Free Version Keeps 5 Active Colonies: Archive One, Or Get Pro For Unlimited
+     samples: 0 sample colonies; counted 4
+ok   L9 Keep the samples at 4 real colonies: not past 5 counted :: 4 counted; 
+     import sheet: more.csv🪴 3 New Colonies: Magic Potion, Spanish Orange, Zebra Line BThe Free Version Keeps 5 Active Colonies: pick the one to keep active. The rest go to Archived with their details, and Pro brings them all back. 1 Of 1 FreeMagic PotionSpanish OrangeZebra Line BI'm Caught Up: Start Schedules TodayThe file has no tending dates, so every colony starts as tended today. Untick to count from when each
+ok   L10 import of 3 new colonies at 4: at most 5 counted, the rest kept parked / archived (not lost) :: 5 counted of 7; ✅ Imported 3 Colonies (2 In Archived) · 3 Linked To The Guide
+     restore sheet: It has 8 colonies, 0 log entries, 0 supplies. Everything on this phone now is replaced. A copy of it is kept first, so Undo Restore can bring it back. Replace EverythingCancel
+FAIL L11 restore of 8 colonies on Free: all 8 kept, at most 5 counted :: 8 colonies, 8 counted; ✅ Restored: 8 Colonies, 0 Log Entries
+
+4 FAIL

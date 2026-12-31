@@ -1,0 +1,315 @@
+{
+ "rows": [
+  {
+   "label": "cold start 1 (scripts → Today drawn)",
+   "ms": 101809
+  },
+  {
+   "label": "cold start 2 (scripts → Today drawn)",
+   "ms": 116886
+  },
+  {
+   "label": "tab today",
+   "ms": 5251,
+   "sync": 4286,
+   "nodes": 4358,
+   "cost": "model×0 0ms · 2 writes 120.94 MB"
+  },
+  {
+   "label": "tab animals",
+   "ms": 1114,
+   "sync": 1071,
+   "nodes": 5657,
+   "cost": "model×0 0ms · 0 writes 0.00 MB"
+  },
+  {
+   "label": "tab log",
+   "ms": 256,
+   "sync": 222,
+   "nodes": 1058,
+   "cost": "model×0 0ms · 0 writes 0.00 MB"
+  },
+  {
+   "label": "tab money",
+   "ms": 134,
+   "sync": 100,
+   "nodes": 162,
+   "cost": "model×0 0ms · 0 writes 0.00 MB"
+  },
+  {
+   "label": "tab more",
+   "ms": 105,
+   "sync": 69,
+   "nodes": 242,
+   "cost": "model×0 0ms · 0 writes 0.00 MB"
+  },
+  {
+   "label": "tab animals",
+   "ms": 1279,
+   "sync": 1243,
+   "nodes": 5657,
+   "cost": "model×0 0ms · 0 writes 0.00 MB"
+  },
+  {
+   "label": "Animals: other view",
+   "ms": 1205,
+   "sync": 934,
+   "nodes": 6157,
+   "cost": "model×0 0ms · 0 writes 0.00 MB"
+  },
+  {
+   "label": "Animals: back",
+   "ms": 1168,
+   "sync": 948,
+   "nodes": 5657
+  },
+  {
+   "label": "Search: open",
+   "ms": 150,
+   "sync": 111
+  },
+  {
+   "label": "Search: type \"p\"",
+   "ms": 1319,
+   "sync": 792,
+   "nodes": 7442
+  },
+  {
+   "label": "Search: type \"py\"",
+   "ms": 1449,
+   "sync": 657,
+   "nodes": 6470
+  },
+  {
+   "label": "Search: type \"pyt\"",
+   "ms": 1142,
+   "sync": 831,
+   "nodes": 6470
+  },
+  {
+   "label": "Search: type \"pyth\"",
+   "ms": 1062,
+   "sync": 771,
+   "nodes": 6470
+  },
+  {
+   "label": "Search: type \"pytho\"",
+   "ms": 962,
+   "sync": 692,
+   "nodes": 6470
+  },
+  {
+   "label": "Search: type \"python\"",
+   "ms": 1191,
+   "sync": 763,
+   "nodes": 6470
+  },
+  {
+   "label": "Search: type \"pied 4\"",
+   "ms": 1079,
+   "sync": 799,
+   "nodes": 5677
+  },
+  {
+   "label": "tab log (again)",
+   "ms": 216,
+   "sync": 178,
+   "rows": 120,
+   "nodes": 1058
+  },
+  {
+   "label": "Log: filter feed",
+   "ms": 207,
+   "sync": 172,
+   "nodes": 1084
+  },
+  {
+   "label": "Log: Show More",
+   "ms": 526,
+   "sync": 492,
+   "nodes": 2788
+  },
+  {
+   "label": "open an animal (with a sensor)",
+   "ms": 352,
+   "sync": 293,
+   "entries": 301,
+   "nodes": 290,
+   "cost": "model×0 0ms · 0 writes 0.00 MB"
+  },
+  {
+   "label": "animal tab Overview",
+   "ms": 44,
+   "sync": 6,
+   "nodes": 290,
+   "svg": 37,
+   "pts": 87,
+   "cost": "model×0 0ms · 0 writes 0.00 MB"
+  },
+  {
+   "label": "animal tab Growth",
+   "ms": 148,
+   "sync": 112,
+   "nodes": 414,
+   "svg": 36,
+   "pts": 146,
+   "cost": "model×0 0ms · 0 writes 0.00 MB"
+  },
+  {
+   "label": "animal tab History",
+   "ms": 520,
+   "sync": 485,
+   "nodes": 3855,
+   "svg": 630,
+   "pts": 1032,
+   "cost": "model×0 0ms · 0 writes 0.00 MB"
+  },
+  {
+   "label": "animal tab Photos",
+   "ms": 173,
+   "sync": 85,
+   "nodes": 186,
+   "svg": 32,
+   "pts": 55,
+   "cost": "model×0 0ms · 0 writes 0.00 MB"
+  },
+  {
+   "label": "animal tab Details",
+   "ms": 150,
+   "sync": 98,
+   "nodes": 280,
+   "svg": 39,
+   "pts": 66,
+   "cost": "model×0 0ms · 0 writes 0.00 MB"
+  },
+  {
+   "label": "chart prep: Govee histSeries 90 days (×1 of 10)",
+   "ms": 14,
+   "points": 2328,
+   "series": 181
+  },
+  {
+   "label": "chart prep: Govee histSeries 7 days (×1 of 10)",
+   "ms": 7,
+   "points": 2328,
+   "series": 16
+  },
+  {
+   "label": "✓ Fed (one tap) → toast",
+   "ms": 107598,
+   "sync": 791,
+   "toast": "✅ Logged: Python 002 Mojave Fed · The Freezer Show",
+   "cost": "model×7 105692ms · 2 writes 119.70 MB"
+  },
+  {
+   "label": "Shed (one tap) → toast",
+   "ms": 129886,
+   "sync": 1676,
+   "waited": "TIMEOUT",
+   "toast": "✅ Logged: Python 002 Mojave Shed · Complete (One P",
+   "cost": "model×7 126935ms · 2 writes 119.70 MB"
+  },
+  {
+   "label": "Weigh: open the sheet",
+   "ms": 406,
+   "sync": 370
+  },
+  {
+   "label": "Weigh: Save → toast",
+   "ms": 152187,
+   "sync": 1861,
+   "waited": "TIMEOUT",
+   "toast": "✅ Logged: Python 002 Mojave Weighed 812 g (28.6 oz",
+   "cost": "model×7 149162ms · 2 writes 119.70 MB"
+  },
+  {
+   "label": "Today: Feeding: Done For All 69: open",
+   "ms": 237,
+   "sync": 187,
+   "rows": 69,
+   "cost": "model×0 0ms · 0 writes 0.00 MB"
+  },
+  {
+   "label": "Done For All: Save → toast",
+   "ms": 173303,
+   "sync": 25317,
+   "waited": "TIMEOUT",
+   "toast": "✅ Logged: 69 Fed",
+   "cost": "model×7 146112ms · 2 writes 119.73 MB"
+  },
+  {
+   "label": "tab money",
+   "ms": 364,
+   "sync": 326,
+   "nodes": 160,
+   "cost": "model×0 0ms · 0 writes 0.00 MB"
+  },
+  {
+   "label": "Backup: the file made (db.exportBackup)",
+   "ms": 180,
+   "size": "60.50 MB"
+  },
+  {
+   "label": "Backup: Save Backup File → toast",
+   "ms": 536,
+   "sync": 340,
+   "toast": "✅ Backup File Saved",
+   "size": "60.50 MB"
+  },
+  {
+   "label": "Restore: read the file → sheet",
+   "ms": 734,
+   "sync": 698,
+   "sheet": "Restore This Backup?500 Animals, 179549 Log Entries, 6 Feeder Sizes.Everything o"
+  },
+  {
+   "label": "Restore: Restore → toast",
+   "ms": 99933,
+   "sync": 4,
+   "toast": "✅ Restored 500 Animals And 179549 Log Entries",
+   "cost": "model×7 96020ms · 1 writes 60.50 MB"
+  },
+  {
+   "label": "Hand Over: make the file (730 entries)",
+   "ms": 427,
+   "sync": 375,
+   "size": "0.12 MB",
+   "toast": "✅ Records File Saved"
+  },
+  {
+   "label": "Hand Over: read it (readHandover)",
+   "ms": 10,
+   "ok": true,
+   "entries": 730
+  },
+  {
+   "label": "Hand Over: plan against this big phone (handoverPlan)",
+   "ms": 229,
+   "keys": "name,entries,again,counts,total"
+  },
+  {
+   "label": "Hand Over: open it on a new phone (sheet)",
+   "ms": 33
+  },
+  {
+   "label": "Hand Over: Add on the new phone → toast",
+   "ms": 92,
+   "toast": "✅ Added Dragon 119 Clown With 730 Entries",
+   "entries": 730
+  }
+ ],
+ "notes": [
+  "data: 500 animals, 179477 entries, log.json 59.85 MB, animals.json 0.62 MB, 10 Govee sensors with 90 days",
+  "Animals: 500 rows drawn of 500; Show More: false",
+  "search \"python\": 202 buttons in the sheet",
+  "after the restore: 179549 entries, 500 animals; files: 12 keys, animals.json 0.62 MB, log.json 59.88 MB, auto-backup.json.new 60.47 MB, auto-backup.json 60.47 MB, log.json.bak 59.85 MB, before-restore.json 60.50 MB",
+  "Govee module: true; sensors on animals: 10",
+  "heap used 1499.55 MB, rss 1962.23 MB"
+ ],
+ "animals": 500,
+ "years": 5,
+ "sensors": 10,
+ "entries": 179477,
+ "logMB": 59.85,
+ "load": "8.14 8.22 6.72"
+}

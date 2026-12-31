@@ -1,0 +1,20 @@
+{
+ "rows": [
+  {
+   "label": "import 16000 rows (0.78 MB)",
+   "ms": 10948,
+   "read": 145,
+   "check": 1282,
+   "save": 9520,
+   "added": 16000,
+   "into": "50/50 existing",
+   "button": "Import 16,000 Entries",
+   "toast": "✅ Imported 16000 Water Tests Into 50 Tanks"
+  }
+ ],
+ "notes": [],
+ "tanks": 50,
+ "years": 10,
+ "entries": 89178,
+ "load": "0.67 1.71 3.54"
+}

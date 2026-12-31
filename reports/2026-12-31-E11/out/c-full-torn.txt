@@ -1,0 +1,13 @@
+✓ Fed (one tap)                                    415 ms loud=true kept=true refused=1 screenSame=true said=⚠️ Not Saved: The quota has been exceeded.
+Shed (one tap)                                    3352 ms loud=true kept=true refused=1 screenSame=true said=⚠️ Not Saved: The quota has been exceeded.
+Weigh → Save                                      3359 ms loud=true kept=true refused=1 screenSame=true said=⚠️ Not Saved: The quota has been exceeded.
+Add An Animal → Save                              3355 ms loud=true kept=true refused=1 screenSame=true said=⚠️ Not Saved: The quota has been exceeded.
+Edit Details → Save                               3368 ms loud=true kept=true refused=1 screenSame=true said=⚠️ Not Saved: The quota has been exceeded.
+Today: Done For All → Save                        3372 ms loud=true kept=true refused=1 screenSame=true said=⚠️ Not Saved: The quota has been exceeded.
+Freezer: add a feeder → Save                      3345 ms loud=true kept=true refused=1 screenSame=true said=⚠️ Not Saved: The quota has been exceeded.
+Log tab: delete an entry (2 taps)                 3839 ms loud=true kept=true refused=1 screenSame=true said=⚠️ Not Saved: The quota has been exceeded.
+Restore → Restore                                  390 ms loud=true kept=true refused=1 screenSame=true said=⚠️ Not Restored: A copy of what's on this phone couldn't be kept first, so nothing changed
+Import a spreadsheet → Add                         492 ms loud=true kept=true refused=1 screenSame=true said=⚠️ Not Saved: The quota has been exceeded.
+  · refused writes leave journal.json? 6144 chars
+  · restart after the refused saves: lists read back unchanged; errors 0; toast ""
+  · files on the phone: animals.json 106K, log.json 1145K, freezer.json 1K, auto-backup.json.new 1253K, auto-backup.json 1253K, log.json.bak 8K, animals.json.bak 4K, journal.json 6K, before-restore.json 2K

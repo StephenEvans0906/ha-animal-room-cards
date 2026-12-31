@@ -1,0 +1,37 @@
+            # Log
+            [Search]
+            [All]
+            [Water]
+            [Tests]
+            [Feeding (pressed)]
+            [Livestock]
+            [Health]
+            [Money]
+            # Yesterday
+            Sample: Planted 20 · Fed
+            ·
+            Micro Pellets
+            [Edit Sun, Jan 3 · Sample: Planted 20 · Fed · Micro Pellets]
+            [Delete Sun, Jan 3 · Sample: Planted 20 · Fed · Micro Pellets]
+            # Jan 2
+            Sample: Planted 20 · Fed
+            ·
+            Micro Pellets
+            [Edit Sat, Jan 2 · Sample: Planted 20 · Fed · Micro Pellets]
+            [Delete Sat, Jan 2 · Sample: Planted 20 · Fed · Micro Pellets]
+            # Jan 1
+            Sample: Planted 20 · Fed
+            ·
+            Micro Pellets
+            [Edit Fri, Jan 1 · Sample: Planted 20 · Fed · Micro Pellets]
+            [Delete Fri, Jan 1 · Sample: Planted 20 · Fed · Micro Pellets]
+          [Log Something]
+            · Try anything on it: nothing in it is real, and it isn't in your Money.
+            Sample Tank
+            [Remove Sample Tank]
+    [tab: Tanks]
+    [tab: Today, 3 Due]
+    [tab: Log (selected)]
+    [tab: Money]
+    [tab: More]
+  Press Back Again To Leave

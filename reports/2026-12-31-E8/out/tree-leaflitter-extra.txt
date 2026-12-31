@@ -1,0 +1,152 @@
+
+### sheet:Pro   (path: more → ^Pro\b)  [modal div[id=appsheet] ""]
+  Pro, dialog
+  Pro, heading
+  Close, button
+  Preview Free Version, button
+
+### sheet:Pet Sitter Sheet   (path: more → ^Pet Sitter Sheet)  [modal div.k-full[id=sitterov] ""]
+  Pet Sitter Sheet, dialog
+  Pet Sitter Sheet, heading
+  Close, button
+  Dates Away, heading
+  Leave, textbox [value="2026-12-25"]
+  Back, textbox [value="2026-12-31"]
+  Pause Today And Reminders While I'm Away, checkbox [unchecked]
+  Include, heading
+  Include, group
+  Dairy Cow, button [pressed=true]
+  Powder Orange, button [pressed=true]
+  Rubber Ducky, button [pressed=true]
+  Pick All, button
+  Pick None, button
+  Contacts, heading
+  Your Name, textbox
+  Your Phone, textbox
+  Backup Contact, textbox
+  Backup Phone, textbox
+  Breeder Or Shop, textbox
+  Breeder Or Shop Phone, textbox
+  Notes For The Sitter, heading
+  Where the food is, the door code, anything else., textbox
+  (no name), group
+  Notes For Each Colony, button
+  Save Details, button
+  Preview, heading
+  Page 1 Of 3, img
+  Previous Page, button [disabled]
+  Next Page, button
+  Share, heading
+  Share PDF, button
+  Share Image, button
+  Copy As Text, button
+
+### sheet:Export   (path: more → ^Export CSV)  [modal div.modal.small.k-sheet ""]
+  Export, dialog
+  Close, button
+  Download Bins (3) · CSV, button
+  Copy Bins (3) · CSV, button
+  Download Log (8) · CSV, button
+  Copy Log (8) · CSV, button
+  Download Money (2) · CSV, button
+  Copy Money (2) · CSV, button
+  Download Full Backup · JSON, button
+  Copy Full Backup · JSON, button
+
+### page More:More   (path: more → ^Save A Backup)
+  More, heading
+  Pro (Unlocked On This Test Build) Unlimited colonies, button
+  Supplies, heading
+  Add Supply, button
+  Your Room, heading
+  Species Guide Care for popular species and morphs, button
+  Daily Reminder Off, button
+  Maintenance Days Off, button
+  Away Mode Off, button
+  Pet Sitter Sheet Feeding days, checks and contacts for whoever looks after your colonies, and Away Dates, button
+  Your Data, heading
+  Export CSV of colonies, log and money, or a full backup, button
+  Save A Backup File Everything on this phone, in one file, button
+  Restore From A Backup Replaces what's on this phone, button
+  Import From A Spreadsheet Add colonies from a CSV or Excel list, button
+  Automatic Backup None Yet (Made Weekly), button
+  Phone Data 3 Colonies · 8 Log Entries, button
+  Help, heading
+  Send Feedback Ideas, questions or something that went wrong, button
+  Share Leaflitter Send It To A Friend, button
+  Privacy No account, no tracking: your data stays on this phone, button
+  What's New Notes for recent versions, button
+  More From One More Tank Studio, heading
+  Siphon Aquarium keeper: tanks, water tests and livestock , On Google Play, button
+  Corkbark Reptile keeper: feeding, sheds and weights Coming Soon, button
+  Pages, navigation
+  Colonies, button
+  Today, button
+  Log, button
+  Money, button
+  More, button [current=page]
+  (no name), status
+
+### sheet:Daily Reminder   (path: more → ^Daily Reminder)  [modal div[id=appsheet] ""]
+  Daily Reminder, dialog
+  Daily Reminder, heading
+  Close, button
+  Turn Reminders On, button
+  One Per Colony, checkbox [unchecked]
+  Time, combobox [value="9:00 AM"]
+
+### sheet:✈️ Away Mode   (path: more → ^Away Mode)  [modal div[id=appsheet] ""]
+  ✈️ Away Mode, dialog
+  ✈️ Away Mode, heading
+  Close, button
+  Leave, textbox [value="2026-12-24"]
+  Back, textbox [value="2026-12-31"]
+  Turn On Away Mode, button
+
+### sheet:Species Guide   (path: more → ^Species Guide)  [modal div.modal.small.k-sheet ""]
+  Species Guide, dialog
+  Species Guide, heading
+  Close, button
+
+### sheet:Add A Supply   (path: more → ^Add Supply)  [modal div.modal.small.k-sheet ""]
+  Add A Supply, dialog
+  Close, button
+  Name, textbox
+  On Hand, textbox
+  Unit, textbox
+  Low At, textbox
+  Expires, textbox
+  Prepared (Optional), textbox
+  How, combobox [value="—"]
+  Note, textbox
+  Cancel, button
+  Save, button
+
+### sheet:Maintenance Days   (path: more → ^Maintenance Days)  [modal div[id=appsheet] ""]
+  Maintenance Days, dialog
+  Maintenance Days, heading
+  Close, button
+  Maintenance Days, group
+  Mon, button [pressed=false]
+  Tue, button [pressed=false]
+  Wed, button [pressed=false]
+  Thu, button [pressed=false]
+  Fri, button [pressed=false]
+  Sat, button [pressed=false]
+  Sun, button [pressed=false]
+  Move Due Dates, group
+  Earlier, button [pressed=false]
+  Closest, button [pressed=true]
+  Later, button [pressed=false]
+  Save, button
+
+### sheet:Automatic Backup   (path: more → ^Save A Backup → Automatic Backup None Yet (Made Weekly))  [modal div[id=appsheet] ""]
+  Automatic Backup, dialog
+  Automatic Backup, heading
+  Close, button
+
+### sheet:Phone Data   (path: more → ^Save A Backup → Phone Data 3 Colonies · 8 Log Entries)  [modal div[id=appsheet] ""]
+  Phone Data, dialog
+  Phone Data, heading
+  Close, button
+  Save A Backup File, button

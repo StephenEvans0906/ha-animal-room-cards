@@ -1,0 +1,133 @@
+    # Log
+      [Search]
+      [All (pressed)]
+      [Feeds]
+      [Sheds]
+      [Weights]
+      [Care]
+      [Health]
+      [Breeding]
+      [Freezer]
+    # Today
+          Azul · Temp / Humidity
+          ·
+          74°F · 88% Humidity
+          [Edit Entry]
+          [Delete Entry]
+    # Yesterday
+          Azul · Fed
+          ·
+          Fruit Flies · Dusted
+          [Edit Entry]
+          [Delete Entry]
+          Mango · Weighed
+          ·
+          68 g (2.4 oz)
+          [Edit Entry]
+          [Delete Entry]
+    # Jan 2
+          Noodle · Weighed
+          ·
+          395 g (13.9 oz)
+          [Edit Entry]
+          [Delete Entry]
+    # Jan 1
+          Azul · Fed
+          ·
+          Fruit Flies · Dusted
+          [Edit Entry]
+          [Delete Entry]
+          Noodle · Shed
+          ·
+          Complete (One Piece)
+          [Edit Entry]
+          [Delete Entry]
+          Mango · Fed
+          ·
+          6 Dubia Roaches
+          [Edit Entry]
+          [Delete Entry]
+    # Dec 30, 2026
+          Azul · Fed
+          ·
+          Fruit Flies · Dusted
+          [Edit Entry]
+          [Delete Entry]
+    # Dec 29, 2026
+          Mango · Fed
+          ·
+          6 Dubia Roaches
+          [Edit Entry]
+          [Delete Entry]
+    # Dec 27, 2026
+          Noodle · In Blue
+          [Edit Entry]
+          [Delete Entry]
+    # Dec 26, 2026
+          Noodle · Refused
+          ·
+          Small Rat
+          [Edit Entry]
+          [Delete Entry]
+          Mango · Fed
+          ·
+          6 Dubia Roaches
+          [Edit Entry]
+          [Delete Entry]
+    # Dec 25, 2026
+          Mango · Weighed
+          ·
+          66 g (2.33 oz)
+          [Edit Entry]
+          [Delete Entry]
+    # Dec 23, 2026
+          Mango · Shed
+          ·
+          Complete (One Piece)
+          [Edit Entry]
+          [Delete Entry]
+    # Dec 19, 2026
+          Noodle · Fed
+          ·
+          Small Rat
+          [Edit Entry]
+          [Delete Entry]
+    # Dec 15, 2026
+          Mango · Weighed
+          ·
+          63 g (2.22 oz)
+          [Edit Entry]
+          [Delete Entry]
+    # Dec 5, 2026
+          Noodle · Weighed
+          ·
+          352 g (12.4 oz)
+          [Edit Entry]
+          [Delete Entry]
+          Mango · Weighed
+          ·
+          61 g (2.15 oz)
+          [Edit Entry]
+          [Delete Entry]
+    # Nov 5, 2026
+          Noodle · Weighed
+          ·
+          310 g (10.9 oz)
+          [Edit Entry]
+          [Delete Entry]
+    # Jun 18, 2026
+          Noodle · Purchase
+          ·
+          Ball Python
+          −$120
+          [Edit Entry]
+          [Delete Entry]
+  [Log Something]
+      [Animals]
+      [Today , 5 Due]
+      [Log]
+      [Money]
+      [More]
+  ✅ Showing Animals As Photo Cards
+[input: ]
+[input: ]

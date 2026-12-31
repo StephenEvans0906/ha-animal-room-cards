@@ -1,0 +1,52 @@
+siphon-wc: the action took 16050 ms (jsdom, relative)
+profile e11-siphon-wc.cpuprofile: 16.5 s sampled
+
+by self time:
+  10206 ms  61.8% hashText app/www/store.js:41
+    666 ms   4.0% _buildModel cards/animal-room-cards.js:2205
+    474 ms   2.9% post node:inspector:118
+    410 ms   2.5% _saveAll app/www/store.js:490
+    371 ms   2.2% _dh app/www/store.js:312
+    369 ms   2.2% parse app/www/fishlogic.js:29
+    338 ms   2.0% parse cards/shared.js:12
+    247 ms   1.5% (anon) app/www/fishlogic.js:43
+    190 ms   1.1% build cards/animal-room-cards.js:2215
+    176 ms   1.1% Resolver (native):3
+    155 ms   0.9% rec cards/animal-room-cards.js:2210
+    155 ms   0.9% getElementById nm/jsdom/lib/jsdom/living/nodes/DocumentFragment-impl.js:24
+    125 ms   0.8% treeToArray nm/symbol-tree/lib/SymbolTree.js:338
+    117 ms   0.7% isObj app/www/fishlogic.js:28
+    116 ms   0.7% (anon) cards/animal-room-cards.js:2211
+    110 ms   0.7% _node nm/symbol-tree/lib/SymbolTree.js:49
+     97 ms   0.6% series cards/animal-room-cards.js:2429
+     94 ms   0.6% namedItem nm/jsdom/lib/jsdom/living/nodes/HTMLCollection-impl.js:25
+     87 ms   0.5% fishLog app/www/fishlogic.js:450
+     77 ms   0.5% C._buildModel app/www/away.js:432
+     64 ms   0.4% rowLog app/www/fishlogic.js:1056
+     58 ms   0.3% handleSheet nm/jsdom/lib/jsdom/living/helpers/style-rules.js:99
+
+by total time, the apps' own code (cards/, app/, apps/):
+  10990 ms  66.5% _saveAll app/www/store.js:490
+  10206 ms  61.8% hashText app/www/store.js:41
+   5572 ms  33.7% _dh app/www/store.js:312
+   3416 ms  20.7% _logVia cards/shared.js:822
+   3398 ms  20.6% _render cards/animal-room-cards.js:6159
+   3398 ms  20.6% C._render app/www/cycling.js:232
+   3398 ms  20.6% _drawPage cards/animal-room-cards.js:6166
+   1473 ms   8.9% _model cards/animal-room-cards.js:2180
+   1456 ms   8.8% C._buildModel app/www/away.js:432
+   1378 ms   8.3% _buildModel cards/animal-room-cards.js:2205
+    851 ms   5.1% runScript app/www/fishlogic.js:1789
+    850 ms   5.1% fishLog app/www/fishlogic.js:450
+    745 ms   4.5% idTsAll app/www/fishlogic.js:41
+    731 ms   4.4% (anon) app/www/fishlogic.js:43
+    650 ms   3.9% _appBind cards/animal-room-cards.js:2052
+    480 ms   2.9% multiBind cards/applayout.js:1356
+    452 ms   2.7% idTsOf app/www/fishlogic.js:35
+    424 ms   2.6% _bind cards/animal-room-cards.js:6619
+    392 ms   2.4% _logVia cards/animal-room-cards.js:2534
+    383 ms   2.3% _onbLogged cards/animal-room-cards.js:9153
+    381 ms   2.3% parse app/www/fishlogic.js:29
+    358 ms   2.2% _appPut cards/animal-room-cards.js:6058
+
+garbage collection:     332 ms   2.0%

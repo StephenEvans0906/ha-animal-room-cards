@@ -1,0 +1,35 @@
+    # Log
+      [Search]
+      [All]
+      [Feeds]
+      [Sheds (pressed)]
+      [Weights]
+      [Care]
+      [Health]
+      [Breeding]
+      [Freezer]
+    # Jan 1
+          Noodle · Shed
+          ·
+          Complete (One Piece)
+          [Edit Entry]
+          [Delete Entry]
+    # Dec 27, 2026
+          Noodle · In Blue
+          [Edit Entry]
+          [Delete Entry]
+    # Dec 23, 2026
+          Mango · Shed
+          ·
+          Complete (One Piece)
+          [Edit Entry]
+          [Delete Entry]
+  [Log Something]
+      [Animals]
+      [Today , 5 Due]
+      [Log]
+      [Money]
+      [More]
+  ✅ Showing Animals As Photo Cards
+[input: ]
+[input: ]

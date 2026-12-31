@@ -1,0 +1,44 @@
+        # Log
+        [Search]
+          [All]
+          [Care]
+          [Counts]
+          [Sales (pressed)]
+        # Today
+            Dairy Cow · Sold 10
+            ·
+            · → Local Expo
+            $35
+            [Edit Jan 4 · Dairy Cow · Sold 10 · $35 · → Local Expo]
+            [Delete Jan 4 · Dairy Cow · Sold 10 · $35 · → Local Expo]
+            Editing Jan 4 · General · Bought · $12.99 · Leaf Litter
+            Date
+            [input: Date = "2027-01-04"]
+            Event
+            [select: EventMisted & FedProteinCalciumCount UpdateSoldBoughtTradedMancae Spot = Bought]
+            Bin
+            [select: BinGeneral (No Bin)Dairy CowPowder OrangeRubber Ducky = General (No Bin)]
+            How Many
+            [input: How Many]
+            Price $
+            [input: Price $ = "12.99"]
+            What
+            [input: What = "Leaf Litter"]
+            Category
+            [select: CategoryNoneIsopodsSuppliesFoodSubstrateEnclosureOther = Supplies]
+            From
+            [input: From]
+            Platform
+            [input: Platform]
+            Note
+            [input: Note]
+            [Cancel]
+            [Save]
+      [Log Something]
+        [Colonies]
+        [Today]
+        [Log]
+        [Money]
+        [More]
+  Press Back Again To Leave
+[input: ]

@@ -1,0 +1,6 @@
+import: "✅ Imported 8 Colonies · 8 Linked To The Guide"; 8 bins
+
+534 taps; markup 0; errors 0: 
+CSV bins: 252 cells; cells starting with = + - @ unguarded: 0; balanced quotes: true
+CSV log: 598 cells; cells starting with = + - @ unguarded: 0; balanced quotes: true
+CSV money: 208 cells; cells starting with = + - @ unguarded: 0; balanced quotes: true

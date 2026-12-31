@@ -1,0 +1,9 @@
+Scanned 108 script files + 3 pages + 3 What's New files.
+?? cards/applook-rep-close.js: Unexpected token (2:0)
+?? cards/applook-rep-open.js: Unexpected token (8:0)
+tick cards/isopod-room-card.js:1591 (template) ", which isn't a real date, so it is off. Tick In Quarantine to start it today.</div>"
+tick cards/isopod-room-card.js:1637 (string) "Tick In Quarantine To Use Quarantine Days"
+tick cards/kid-lights-card.js:492 (template) "</b><ha-icon class=\"tick\" icon=\""
+WC   app/www/problems.js:38 (string) "WC"
+tick apps/isopod/src/isoapp.js:727 (template) "<p class=\"muted small\">Tick the colonies, then archive them (their history stays, and they come back from Archived) or delete them with everything logged on the…"
+tick apps/isopod/src/isosell.js:754 (template) "\n.isosell-row { width: 100%; background: none; border: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; min-height: 48px; }\n.isosell-b { fon…"

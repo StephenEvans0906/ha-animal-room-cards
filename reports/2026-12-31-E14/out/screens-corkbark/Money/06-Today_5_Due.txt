@@ -1,0 +1,22 @@
+    # Today
+      [Search]
+    # Needs Doing
+      [Feeding: Done For All 2]
+        [Noodle Feed Overdue Since Jan 2 · Small Rat]
+          [Fed: Noodle]
+        [Mango Spot Clean: Overdue 1d]
+          [Done]
+        [Mango Feed Due Today · Dubia Roaches]
+          [Fed: Mango]
+        [Mango Water Change Due Today]
+          [Done]
+        [Azul Misting Due Today]
+          [Done]
+      [Animals]
+      [Today , 5 Due]
+      [Log]
+      [Money]
+      [More]
+  ✅ Showing Animals As Photo Cards
+[input: ]
+[input: ]

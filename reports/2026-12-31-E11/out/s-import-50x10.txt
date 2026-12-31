@@ -1,0 +1,7 @@
+import 1000 rows (0.05 MB)                        8181 ms read=109 check=498 save=7574 added=1000 into=50/50 existing button=Import 1,000 Entries toast=✅ Imported 1000 Water Tests Into 50 Tanks
+TypeError: Cannot read properties of null (reading 'click')
+    at /root/w/e11/repro/s-import.js:25:28
+
+real	10m18.768s
+user	0m24.416s
+sys	0m1.948s

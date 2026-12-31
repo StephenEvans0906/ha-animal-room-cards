@@ -1,0 +1,23 @@
+    # Corkbark
+      [Search]
+      [Add Animal]
+      [More Options]
+    [Today: 5 Due]
+      [All 3]
+      [Snakes 1 (pressed)]
+      [Lizards 1]
+      [Amphibians 1]
+      # Your Animals
+        [List (pressed)]
+        [Photo Cards]
+      [Noodle Ball Python ♂ Feed Overdue Since Jan 2 ⚖️ 395 g (13.9 oz)]
+  [Log Something]
+      [Animals]
+      [Today , 5 Due]
+      [Log]
+      [Money]
+      [More]
+  ✅ Kept Mango, Noodle, Azul As Your Own
+  [Undo]
+[input: ]
+[input: ]

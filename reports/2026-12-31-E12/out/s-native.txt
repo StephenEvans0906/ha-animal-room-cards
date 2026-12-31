@@ -1,0 +1,121 @@
+  plan handed over (reminders on): 14 days, next 1799073000000
+  (clock to 2027-01-04T07:31:00) fire @1799073000000
+  [siphon:task:feed|reef] Feed | Reef [Log It, In 2 Hours, Tomorrow] (stays when tapped)
+  [siphon:summary] Siphon | Feeding Due: Reef (group summary: 1 Task; Feeding Due: Reef)
+  2 in the shade
+  post siphon:task:feed|reef | Feed | Reef [Log It/In 2 Hours/Tomorrow] alert=1
+  post siphon:summary | Siphon | Feeding Due: Reef [summary 1 Task] alert=1
+
+== 2027-01-04T07:40:00 Log It on Reef's feeding
+
+  [siphon:summary] Siphon | Feeding Due: Reef (group summary: 1 Task; Feeding Due: Reef)
+  [siphon:task:feed|reef] Feed | Logged ✓ · Tap To Undo
+  2 in the shade
+  (clock to 2027-01-04T07:40:08) 
+  after the undo time:
+  0 in the shade
+  queue: [{"key":"feed|reef","row":{"key":"feed|reef","tank":"reef","kind":"feed","title":"Feed","sub":"Reef","late":0,"log":{"type":"feed"},"text":"Reef · Feed","name":"Feed","amt":"","kindLabel":"Feed","tankShort":"Reef","lateText":"Due Today","short":"Feed","due":"2027-01-04"},"at":1799073600001,"date":"2027-01-04","from":"reminder"}]
+  app opened (warm): took 1 queued, open note none; log +1; toast "✅ Logged From Reminder: Reef · Feed"; 2 new plans
+  screen: tab tanks · open - · modal -
+  plan handed over (after open): 12 days, next 1799245800000
+  0 in the shade
+  (clock to 2027-01-07T07:31:00) fire @1799245800000 · fire @1799332200000
+  Jan 7 reminder:
+  [siphon:task:wc|nano] 30% Water Change | Nano [Log It, In 2 Hours, Tomorrow] (stays when tapped)
+  [siphon:task:feed|reef] Feed | Reef [Log It, In 2 Hours, Tomorrow] (stays when tapped)
+  [siphon:summary] Siphon | Water Change Due: Nano · Feeding Due: Reef (group summary: 2 Tasks; Water Change Due: Nano / Feeding Due: Reef)
+  3 in the shade
+  update siphon:task:feed|reef | Feed | Logged ✓ · Tap To Undo alert=1
+  cancel siphon:task:feed|reef
+  cancel siphon:summary
+  post siphon:task:feed|reef | Feed | Reef [Log It/In 2 Hours/Tomorrow] alert=1
+  post siphon:summary | Siphon | Feeding Due: Reef [summary 1 Task] alert=1
+  cancel siphon:task:feed|reef
+  cancel siphon:summary
+  post siphon:task:wc|nano | 30% Water Change | Nano [Log It/In 2 Hours/Tomorrow] alert=1
+  post siphon:task:feed|reef | Feed | Reef [Log It/In 2 Hours/Tomorrow] alert=1
+  post siphon:summary | Siphon | Water Change Due: Nano · Feeding Due: Reef [summary 2 Tasks] alert=1
+
+== 2027-01-07T07:45:00 In 2 Hours on Nano's water change
+
+  [siphon:task:feed|reef] Feed | Reef [Log It, In 2 Hours, Tomorrow] (stays when tapped)
+  [siphon:summary] Siphon | Water Change Due: Nano · Feeding Due: Reef (group summary: 2 Tasks; Water Change Due: Nano / Feeding Due: Reef)
+  2 in the shade
+  (clock to 2027-01-07T09:46:00) fire @1799340300000
+  2 hours later:
+  [siphon:task:feed|reef] Feed | Reef [Log It, In 2 Hours, Tomorrow] (stays when tapped)
+  [siphon:task:wc|nano] 30% Water Change | Nano [Log It, In 2 Hours, Tomorrow] (stays when tapped)
+  [siphon:summary] Siphon | Water Change Due: Nano · Feeding Due: Reef (group summary: 2 Tasks; Water Change Due: Nano / Feeding Due: Reef)
+  3 in the shade
+  cancel siphon:task:wc|nano
+  post siphon:task:wc|nano | 30% Water Change | Nano [Log It/In 2 Hours/Tomorrow] alert=0
+  update siphon:summary | Siphon | Water Change Due: Nano · Feeding Due: Reef [summary 2 Tasks] alert=2
+
+== 2027-01-07T20:30:00 In 2 Hours at 8:30 PM (quiet night)
+
+  {plan={"v":1,"pro":true,"single":false,"time":"07:30","zone":"America/Phoenix","made":1799074800146,"days":[{"date":"2027-01-06","at":1799245800000,"remind":true,"title":"Siphon","lines":["Feeding Due: Reef"],"tasks":[{"key":"feed|reef","tank":"reef","kind":"feed","title":"Feed","sub":"Reef","late":0,"log":{"type":"feed"},"text":"Reef · Feed","name":"Feed","amt":"","kindLabel":"Feed","tankShort":"Reef","lateText":"Due Today","short":"Feed","due":"2027-01-06"}]},{"date":"2027-01-07","at":1799332200000,"remind":true,"title":"Siphon","lines":["Water Change Due: Nano","Feeding Due: Reef"],"tasks":[{"key":"wc|nano","tank":"nano","kind":"wc","title":"30% Water Change","sub":"Nano","late":0,"log":{"type":"wc","pct":30},"text":"Nano · 30% Water Change","name":"30% Water Change","amt":"","kindLabel":"Water Change","tankShort":"Nano","lateText":"Due Today","short":"Water Change","due":"2027-01-07"},{"key":"feed|reef","tank":"reef","kind":"feed","title":"Feed","sub":"Reef","late":0,"log":{"type":"feed"},"text":"Reef · Feed","name":"Feed","amt":"","kindLabel":"Feed","tankShort":"Reef","lateText":"Due Today","short":"Feed","due":"2027-01-07"}]},{"date":"2027-01-08","at":1799418600000,"remind":true,"title":"Siphon","lines":["Water Change Due: Nano","Feeding Due: Reef"],"tasks":[{"key":"wc|nano","tank":"nano","kind":"wc","title":"30% Water Change","sub":"Nano","late":1,"log":{"type":"wc","pct":30},"text":"Nano · 30% Water Change · Overdue 1d","name":"30% Water Change","amt":"","kindLabel":"Water Change","tankShort":"Nano","lateText":"1d Late","short":"Water Change","due":"2027-01-07"},{"key":"feed|reef","tank":"reef","kind":"feed","title":"Feed","sub":"Reef","late":0,"log":{"type":"feed"},"text":"Reef · Feed","name":"Feed","amt":"","kindLabel":"Feed","tankShort":"Reef","lateText":"Due Today","short":"Feed","due":"2027-01-08"}]},{"date":"2027-01-09","at":1799505000000,"remind":true,"title":"Siphon","lines":["Water Change Due: Nano","Feeding Due: Reef","Test Due: Betta"],"tasks":[{"key":"wc|nano","tank":"nano","kind":"wc","title":"30% Water Change","sub":"Nano","late":2,"log":{"type":"wc","pct":30},"text":"Nano · 30% Water Change · Overdue 2d","name":"30% Water Change","amt":"","kindLabel":"Water Change","tankShort":"Nano","lateText":"2d Late","short":"Water Change","due":"2027-01-07"},{"key":"test|betta","tank":"betta","kind":"test","title":"Water Test","sub":"Betta","late":0,"open":"test","text":"Betta · Water Test","name":"Water Test","amt":"","kindLabel":"Test","tankShort":"Betta","lateText":"Due Today","short":"Water Test","due":"2027-01-09"},{"key":"feed|reef","tank":"reef","kind":"feed","title":"Feed","sub":"Reef","late":0,"log":{"type":"feed"},"text":"Reef · Feed","name":"Feed","amt":"","kindLabel":"Feed","tankShort":"Reef","lateText":"Due Today","short":"Feed","due":"2027-01-09"}]},{"date":"2027-01-10","at":1799591400000,"remind":true,"title":"Siphon","lines":["Water Change Due: Nano","Feeding Due: Reef","Test Due: Betta"],"tasks":[{"key":"wc|nano","tank":"nano","kind":"wc","title":"30% Water Change","sub":"Nano","late":3,"log":{"type":"wc","pct":30},"text":"Nano · 30% Water Change · Overdue 3d","name":"30% Water Change","amt":"","kindLabel":"Water Change","tankShort":"Nano","lateText":"3d Late","short":"Water Change","due":"2027-01-07"},{"key":"test|betta","tank":"betta","kind":"test","title":"Water Test","sub":"Betta","late":1,"open":"test","text":"Betta · Water Test · Overdue 1d","name":"Water Test","amt":"","kindLabel":"Test","tankShort":"Betta","lateText":"1d Late","short":"Water Test","due":"2027-01-09"},{"key":"feed|reef","tank":"reef","kind":"feed","title":"Feed","sub":"Reef","late":0,"log":{"type":"feed"},"text":"Reef · Feed","name":"Feed","amt":"","kindLabel":"Feed","tankShort":"Reef","lateText":"Due Today","short":"Feed","due":"2027-01-10"}]},{"date":"2027-01-11","at":1799677800000,"remind":true,"title":"Siphon","lines":["Water Change Due: Reef, Nano, Betta","Feeding Due: Reef","Test Due: Betta"],"tasks":[{"key":"wc|nano","tank":"nano","kind":"wc","title":"30% Water Change","sub":"Nano","late":4,"log":{"type":"wc","pct":30},"text":"Nano · 30% Water Change · Overdue 4d","name":"30% Water Change","amt":"","kindLabel":"Water Change","tankShort":"Nano","lateText":"4d Late","short":"Water Change","due":"2027-01-07"},{"key":"test|betta","tank":"betta","kind":"test","title":"Water Test","sub":"Betta","late":2,"open":"test","text":"Betta · Water Test · Overdue 2d","name":"Water Test","amt":"","kindLabel":"Test","tankShort":"Betta","lateText":"2d Late","short":"Water Test","due":"2027-01-09"},{"key":"wc|betta","tank":"betta","kind":"wc","title":"30% Water Change","sub":"Betta","late":0,"log":{"type":"wc","pct":30},"text":"Betta · 30% Water Change","name":"30% Water Change","amt":"","kindLabel":"Water Change","tankShort":"Betta","lateText":"Due Today","short":"Water Change","due":"2027-01-11"},{"key":"wc|reef","tank":"reef","kind":"wc","title":"30% Water Change","sub":"Reef","late":0,"log":{"type":"wc","pct":30},"text":"Reef · 30% Water Change","name":"30% Water Change","amt":"","kindLabel":"Water Change","tankShort":"Reef","lateText":"Due Today","short":"Water Change","due":"2027-01-11"},{"key":"feed|reef","tank":"reef","kind":"feed","title":"Feed","sub":"Reef","late":0,"log":{"type":"feed"},"text":"Reef · Feed","name":"Feed","amt":"","kindLabel":"Feed","tankShort":"Reef","lateText":"Due Today","short":"Feed","due":"2027-01-11"}]},{"date":"2027-01-12","at":1799764200000,"remind":true,"title":"Siphon","lines":["Water Change Due: Reef, Nano, Betta","Feeding Due: Reef","Test Due: Betta"],"tasks":[{"key":"wc|nano","tank":"nano","kind":"wc","title":"30% Water Change","sub":"Nano","late":5,"log":{"type":"wc","pct":30},"text":"Nano · 30% Water Change · Overdue 5d","name":"30% Water Change","amt":"","kindLabel":"Water Change","tankShort":"Nano","lateText":"5d Late","short":"Water Change","due":"2027-01-07"},{"key":"test|betta","tank":"betta","kind":"test","title":"Water Test","sub":"Betta","late":3,"open":"test","text":"Betta · Water Test · Overdue 3d","name":"Water Test","amt":"","kindLabel":"Test","tankShort":"Betta","lateText":"3d Late","short":"Water Test","due":"2027-01-09"},{"key":"wc|betta","tank":"betta","kind":"wc","title":"30% Water Change","sub":"Betta","late":1,"log":{"type":"wc","pct":30},"text":"Betta · 30% Water Change · Overdue 1d","name":"30% Water Change","amt":"","kindLabel":"Water Change","tankShort":"Betta","lateText":"1d Late","short":"Water Change","due":"2027-01-11"},{"key":"wc|reef","tank":"reef","kind":"wc","title":"30% Water Change","sub":"Reef","late":1,"log":{"type":"wc","pct":30},"text":"Reef · 30% Water Change · Overdue 1d","name":"30% Water Change","amt":"","kindLabel":"Water Change","tankShort":"Reef","lateText":"1d Late","short":"Water Change","due":"2027-01-11"},{"key":"feed|reef","tank":"reef","kind":"feed","title":"Feed","sub":"Reef","late":0,"log":{"type":"feed"},"text":"Reef · Feed","name":"Feed","amt":"","kindLabel":"Feed","tankShort":"Reef","lateText":"Due Today","short":"Feed","due":"2027-01-12"}]},{"date":"2027-01-13","at":1799850600000,"remind":true,"title":"Siphon","lines":["Water Change Due: Reef, Nano, Betta","Feeding Due: Reef","Test Due: Betta"],"tasks":[{"key":"wc|nano","tank":"nano","kind":"wc","title":"30% Water Change","sub":"Nano","late":6,"log":{"type":"wc","pct":30},"text":"Nano · 30% Water Change · Overdue 6d","name":"30% Water Change","amt":"","kindLabel":"Water Change","tankShort":"Nano","lateText":"6d Late","short":"Water Change","due":"2027-01-07"},{"key":"test|betta","tank":"betta","kind":"test","title":"Water Test","sub":"Betta","late":4,"open":"test","text":"Betta · Water Test · Overdue 4d","name":"Water Test","amt":"","kindLabel":"Test","tankShort":"Betta","lateText":"4d Late","short":"Water Test","due":"2027-01-09"},{"key":"wc|betta","tank":"betta","kind":"wc","title":"30% Water Change","sub":"Betta","late":2,"log":{"type":"wc","pct":30},"text":"Betta · 30% Water Change · Overdue 2d","name":"30% Water Change","amt":"","kindLabel":"Water Change","tankShort":"Betta","lateText":"2d Late","short":"Water Change","due":"2027-01-11"},{"key":"wc|reef","tank":"reef","kind":"wc","title":"30% Water Change","sub":"Reef","late":2,"log":{"type":"wc","pct":30},"text":"Reef · 30% Water Change · Overdue 2d","name":"30% Water Change","amt":"","kindLabel":"Water Change","tankShort":"Reef","lateText":"2d Late","short":"Water Change","due":"2027-01-11"},{"key":"feed|reef","tank":"reef","kind":"feed","title":"Feed","sub":"Reef","late":0,"log":{"type":"feed"},"text":"Reef · Feed","name":"Feed","amt":"","kindLabel":"Feed","tankShort":"Reef","lateText":"Due Today","short":"Feed","due":"2027-01-13"}]},{"date":"2027-01-14","at":1799937000000,"remind":true,"title":"Siphon","lines":["Water Change Due: Reef, Nano, Betta","Feeding Due: Reef","Test Due: Betta"],"tasks":[{"key":"wc|nano","tank":"nano","kind":"wc","title":"30% Water Change","sub":"Nano","late":7,"log":{"type":"wc","pct":30},"text":"Nano · 30% Water Change · Overdue 7d","name":"30% Water Change","amt":"","kindLabel":"Water Change","tankShort":"Nano","lateText":"7d Late","short":"Water Change","due":"2027-01-07"},{"key":"test|betta","tank":"betta","kind":"test","title":"Water Test","sub":"Betta","late":5,"open":"test","text":"Betta · Water Test · Overdue 5d","name":"Water Test","amt":"","kindLabel":"Test","tankShort":"Betta","lateText":"5d Late","short":"Water Test","due":"2027-01-09"},{"key":"wc|betta","tank":"betta","kind":"wc","title":"30% Water Change","sub":"Betta","late":3,"log":{"type":"wc","pct":30},"text":"Betta · 30% Water Change · Overdue 3d","name":"30% Water Change","amt":"","kindLabel":"Water Change","tankShort":"Betta","lateText":"3d Late","short":"Water Change","due":"2027-01-11"},{"key":"wc|reef","tank":"reef","kind":"wc","title":"30% Water Change","sub":"Reef","late":3,"log":{"type":"wc","pct":30},"text":"Reef · 30% Water Change · Overdue 3d","name":"30% Water Change","amt":"","kindLabel":"Water Change","tankShort":"Reef","lateText":"3d Late","short":"Water Change","due":"2027-01-11"},{"key":"feed|reef","tank":"reef","kind":"feed","title":"Feed","sub":"Reef","late":0,"log":{"type":"feed"},"text":"Reef · Feed","name":"Feed","amt":"","kindLabel":"Feed","tankShort":"Reef","lateText":"Due Today","short":"Feed","due":"2027-01-14"}]},{"date":"2027-01-15","at":1800023400000,"remind":true,"title":"Siphon","lines":["Water Change Due: Reef, Nano, Betta","Feeding Due: Reef","Test Due: Betta"],"tasks":[{"key":"wc|nano","tank":"nano","kind":"wc","title":"30% Water Change","sub":"Nano","late":8,"log":{"type":"wc","pct":30},"text":"Nano · 30% Water Change · Overdue 8d","name":"30% Water Change","amt":"","kindLabel":"Water Change","tankShort":"Nano","lateText":"8d Late","short":"Water Change","due":"2027-01-07"},{"key":"test|betta","tank":"betta","kind":"test","title":"Water Test","sub":"Betta","late":6,"open":"test","text":"Betta · Water Test · Overdue 6d","name":"Water Test","amt":"","kindLabel":"Test","tankShort":"Betta","lateText":"6d Late","short":"Water Test","due":"2027-01-09"},{"key":"wc|betta","tank":"betta","kind":"wc","title":"30% Water Change","sub":"Betta","late":4,"log":{"type":"wc","pct":30},"text":"Betta · 30% Water Change · Overdue 4d","name":"30% Water Change","amt":"","kindLabel":"Water Change","tankShort":"Betta","lateText":"4d Late","short":"Water Change","due":"2027-01-11"},{"key":"wc|reef","tank":"reef","kind":"wc","title":"30% Water Change","sub":"Reef","late":4,"log":{"type":"wc","pct":30},"text":"Reef · 30% Water Change · Overdue 4d","name":"30% Water Change","amt":"","kindLabel":"Water Change","tankShort":"Reef","lateText":"4d Late","short":"Water Change","due":"2027-01-11"},{"key":"feed|reef","tank":"reef","kind":"feed","title":"Feed","sub":"Reef","late":0,"log":{"type":"feed"},"text":"Reef · Feed","name":"Feed","amt":"","kindLabel":"Feed","tankShort":"Reef","lateText":"Due Today","short":"Feed","due":"2027-01-15"}]},{"date":"2027-01-16","at":1800109800000,"remind":true,"title":"Siphon","lines":["Water Change Due: Reef, Nano, Betta","Feeding Due: Reef","Test Due: Betta"],"tasks":[{"key":"wc|nano","tank":"nano","kind":"wc","title":"30% Water Change","sub":"Nano","late":9,"log":{"type":"wc","pct":30},"text":"Nano · 30% Water Change · Overdue 9d","name":"30% Water Change","amt":"","kindLabel":"Water Change","tankShort":"Nano","lateText":"9d Late","short":"Water Change","due":"2027-01-07"},{"key":"test|betta","tank":"betta","kind":"test","title":"Water Test","sub":"Betta","late":7,"open":"test","text":"Betta · Water Test · Overdue 7d","name":"Water Test","amt":"","kindLabel":"Test","tankShort":"Betta","lateText":"7d Late","short":"Water Test","due":"2027-01-09"},{"key":"wc|betta","tank":"betta","kind":"wc","title":"30% Water Change","sub":"Betta","late":5,"log":{"type":"wc","pct":30},"text":"Betta · 30% Water Change · Overdue 5d","name":"30% Water Change","amt":"","kindLabel":"Water Change","tankShort":"Betta","lateText":"5d Late","short":"Water Change","due":"2027-01-11"},{"key":"wc|reef","tank":"reef","kind":"wc","title":"30% Water Change","sub":"Reef","late":5,"log":{"type":"wc","pct":30},"text":"Reef · 30% Water Change · Overdue 5d","name":"30% Water Change","amt":"","kindLabel":"Water Change","tankShort":"Reef","lateText":"5d Late","short":"Water Change","due":"2027-01-11"},{"key":"feed|reef","tank":"reef","kind":"feed","title":"Feed","sub":"Reef","late":0,"log":{"type":"feed"},"text":"Reef · Feed","name":"Feed","amt":"","kindLabel":"Feed","tankShort":"Reef","lateText":"Due Today","short":"Feed","due":"2027-01-16"}]},{"date":"2027-01-17","at":1800196200000,"remind":true,"title":"Siphon","lines":["Water Change Due: Reef, Nano, Betta","Feeding Due: Reef","Test Due: Betta"],"tasks":[{"key":"wc|nano","tank":"nano","kind":"wc","title":"30% Water Change","sub":"Nano","late":10,"log":{"type":"wc","pct":30},"text":"Nano · 30% Water Change · Overdue 10d","name":"30% Water Change","amt":"","kindLabel":"Water Change","tankShort":"Nano","lateText":"10d Late","short":"Water Change","due":"2027-01-07"},{"key":"test|betta","tank":"betta","kind":"test","title":"Water Test","sub":"Betta","late":8,"open":"test","text":"Betta · Water Test · Overdue 8d","name":"Water Test","amt":"","kindLabel":"Test","tankShort":"Betta","lateText":"8d Late","short":"Water Test","due":"2027-01-09"},{"key":"wc|betta","tank":"betta","kind":"wc","title":"30% Water Change","sub":"Betta","late":6,"log":{"type":"wc","pct":30},"text":"Betta · 30% Water Change · Overdue 6d","name":"30% Water Change","amt":"","kindLabel":"Water Change","tankShort":"Betta","lateText":"6d Late","short":"Water Change","due":"2027-01-11"},{"key":"wc|reef","tank":"reef","kind":"wc","title":"30% Water Change","sub":"Reef","late":6,"log":{"type":"wc","pct":30},"text":"Reef · 30% Water Change · Overdue 6d","name":"30% Water Change","amt":"","kindLabel":"Water Change","tankShort":"Reef","lateText":"6d Late","short":"Water Change","due":"2027-01-11"},{"key":"feed|reef","tank":"reef","kind":"feed","title":"Feed","sub":"Reef","late":0,"log":{"type":"feed"},"text":"Reef · Feed","name":"Feed","amt":"","kindLabel":"Feed","tankShort":"Reef","lateText":"Due Today","short":"Feed","due":"2027-01-17"}]}]}, armed=2027-01-08, posted=2027-01-07, snoozes=[{"key":"wc|nano","at":1799418600000}]}
+  (clock to 2027-01-08T07:31:00) fire @1799418600000
+  Jan 8 morning:
+  [siphon:task:wc|nano] 30% Water Change | Nano · 1d Overdue [Log It, In 2 Hours, Tomorrow] (stays when tapped)
+  [siphon:task:feed|reef] Feed | Reef [Log It, In 2 Hours, Tomorrow] (stays when tapped)
+  [siphon:summary] Siphon | Water Change Due: Nano · Feeding Due: Reef (group summary: 2 Tasks; Water Change Due: Nano / Feeding Due: Reef)
+  3 in the shade
+  cancel siphon:task:wc|nano
+  cancel siphon:task:feed|reef
+  cancel siphon:summary
+  post siphon:task:wc|nano | 30% Water Change | Nano · 1d Overdue [Log It/In 2 Hours/Tomorrow] alert=1
+  post siphon:task:feed|reef | Feed | Reef [Log It/In 2 Hours/Tomorrow] alert=1
+  post siphon:summary | Siphon | Water Change Due: Nano · Feeding Due: Reef [summary 2 Tasks] alert=1
+
+== 2027-01-08T07:50:00 Tomorrow on Reef's feeding
+
+  [siphon:task:wc|nano] 30% Water Change | Nano · 1d Overdue [Log It, In 2 Hours, Tomorrow] (stays when tapped)
+  [siphon:summary] Siphon | Water Change Due: Nano · Feeding Due: Reef (group summary: 2 Tasks; Water Change Due: Nano / Feeding Due: Reef)
+  2 in the shade
+boot
+  alarm 1799505000000 inexact
+  (clock to 2027-01-09T07:31:00) fire @1799505000000
+  Jan 9 morning:
+  [siphon:task:wc|nano] 30% Water Change | Nano · 2d Overdue [Log It, In 2 Hours, Tomorrow] (stays when tapped)
+  [siphon:task:test|betta] Water Test | Betta [Open, In 2 Hours, Tomorrow] (stays when tapped)
+  [siphon:task:feed|reef] Feed | Reef [Log It, In 2 Hours, Tomorrow] (stays when tapped)
+  [siphon:summary] Siphon | Water Change Due: Nano · Feeding Due: Reef · Test Due: Betta (group summary: 3 Tasks; Water Change Due: Nano / Feeding Due: Reef / Test Due: Betta)
+  4 in the shade
+  cancel siphon:task:feed|reef
+  cancel siphon:task:wc|nano
+  cancel siphon:summary
+  post siphon:task:wc|nano | 30% Water Change | Nano · 2d Overdue [Log It/In 2 Hours/Tomorrow] alert=1
+  post siphon:task:test|betta | Water Test | Betta [Open/In 2 Hours/Tomorrow] alert=1
+  post siphon:task:feed|reef | Feed | Reef [Log It/In 2 Hours/Tomorrow] alert=1
+  post siphon:summary | Siphon | Water Change Due: Nano · Feeding Due: Reef · Test Due: Betta [summary 3 Tasks] alert=1
+
+== 2027-01-09T07:35:00 tap the water test notification body, Siphon closed (cold)
+opened Siphon; open note: {"tank":"betta","open":"test"}
+  [siphon:task:wc|nano] 30% Water Change | Nano · 2d Overdue [Log It, In 2 Hours, Tomorrow] (stays when tapped)
+  [siphon:task:feed|reef] Feed | Reef [Log It, In 2 Hours, Tomorrow] (stays when tapped)
+  [siphon:summary] Siphon | Water Change Due: Nano · Feeding Due: Reef · Test Due: Betta (group summary: 3 Tasks; Water Change Due: Nano / Feeding Due: Reef / Test Due: Betta)
+  3 in the shade
+  app opened (cold): took 0 queued, open note {"tank":"betta","open":"test"}; log +0; toast ""; 2 new plans
+  screen: tab undefined · open local-myhaei3o-3-oew9ru · modal -
+  plan handed over (after open): 14 days, next 1799591400000
+  [siphon:task:wc|nano] 30% Water Change | Nano · 2d Overdue [Log It, In 2 Hours, Tomorrow] (stays when tapped)
+  [siphon:task:feed|reef] Feed | Reef [Log It, In 2 Hours, Tomorrow] (stays when tapped)
+  [siphon:summary] Siphon | Water Change Due: Nano · Feeding Due: Reef · Test Due: Betta (group summary: 2 Tasks; Water Change Due: Nano / Feeding Due: Reef / Test Due: Betta)
+  3 in the shade
+
+== 2027-01-09T07:40:00 tap Nano's water change, Siphon in the background (warm)
+opened Siphon; open note: {"tank":"nano","open":"tank"}
+  app opened (warm): took 0 queued, open note {"tank":"nano","open":"tank"}; log +0; toast ""; 1 new plans
+  screen: tab undefined · open local-myhaegxf-2-qeo6qf · modal -
+  plan handed over (after open): 14 days, next 1799591400000
+  [siphon:task:feed|reef] Feed | Reef [Log It, In 2 Hours, Tomorrow] (stays when tapped)
+  [siphon:summary] Siphon | Water Change Due: Nano · Feeding Due: Reef · Test Due: Betta (group summary: 1 Task; Water Change Due: Nano / Feeding Due: Reef / Test Due: Betta)
+  2 in the shade
+
+== 2027-01-09T07:41:00 tap the day's summary (warm)
+opened Siphon; open note: {"today":true}
+  app opened (warm): took 0 queued, open note {"today":true}; log +0; toast ""; 1 new plans
+  screen: tab today · open - · modal -
+  plan handed over (after open): 14 days, next 1799591400000
+
+errors: []

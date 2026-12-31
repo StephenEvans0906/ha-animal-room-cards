@@ -1,0 +1,96 @@
+        # Money
+        [Search]
+          [Previous Month (disabled)]
+          # January 2027
+          [Next Month (disabled)]
+            $35
+            In
+            1 Sale
+            $13
+            Spent
+            1 Purchase
+            +$22
+            Net
+            This Month
+          [Purchase]
+          [Sale Or Trade]
+        # Latest
+            Dairy Cow
+            Jan 4 · Sold · Local Expo
+            +$35
+            Leaf Litter
+            Jan 4 · Supplies
+            −$12.99
+        [See All Money ›]
+        # 2027
+            [January 2027: In $35, Spent $12.99 (pressed)]
+            [February 2027: Not Yet (disabled)]
+            [March 2027: Not Yet (disabled)]
+            [April 2027: Not Yet (disabled)]
+            [May 2027: Not Yet (disabled)]
+            [June 2027: Not Yet (disabled)]
+            [July 2027: Not Yet (disabled)]
+            [August 2027: Not Yet (disabled)]
+            [September 2027: Not Yet (disabled)]
+            [October 2027: Not Yet (disabled)]
+            [November 2027: Not Yet (disabled)]
+            [December 2027: Not Yet (disabled)]
+        # Breakdown
+            Category
+            In
+            Spent
+            Net
+            Isopods
+            $35
+            —
+            +$35
+            Supplies
+            —
+            $12.99
+            −$12.99
+          [Sales Log Every sale with buyers, the Buyer Book and your Available Li]
+          [Breeder Money Money in and out, profit and average price per species]
+      [Log Something]
+        [Colonies]
+        [Today]
+        [Log]
+        [Money]
+        [More]
+          Breeder Money
+          [Close]
+          [2027 (pressed)]
+          [All Time]
+            $35
+            Money In
+            $12.99
+            Money Out
+            +$22.01
+            Profit
+            10
+            Sold
+        By Species In 2027
+            Dairy Cow
+            +$35
+            In
+            $35
+            Out
+            $0
+            Sold
+            10
+            Avg
+            $3.50
+          1 Sale
+            Supplies And General
+            −$12.99
+            In
+            $0
+            Out
+            $12.99
+            Sold
+            0
+            Avg
+            —
+          Purchases Only
+        Out is purchases, sale fees, postage and DOA refunds. Avg is per animal, from paid sales with How Many. Trades and gifts
+  Press Back Again To Leave
+[input: ]

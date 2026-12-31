@@ -1,0 +1,42 @@
+    # More
+    [Siphon Pro Unlocked: Thank You!]
+    # Your Data
+      [Backup & Restore Automatic Backup: None Yet (Made Weekly)]
+      [Phone Reminders Off]
+      [Import From A Spreadsheet Also Controller Logs And ICP Results]
+      [Tank Journal]
+    # Tools
+      [Away Dates Mark A Trip So Nothing Shows Late]
+      [Pet Sitter Sheet Feeding Days And Contacts For A Trip]
+      [Maintenance Days Due Dates On The Days You Do Tank Work]
+      [Calculators Water Change, Dosing, Volume]
+    # Help
+      [Quick Tips]
+      [What's New Notes For Recent Versions]
+      [Help & Feedback Report A Problem, Send An Idea]
+      [Share Siphon Send It To A Friend]
+      [About Build 2412 · 9be7746 · Dec 31, 2026]
+    # More From One More Tank Studio
+            Corkbark
+            For Reptiles And Amphibians
+          Coming Soon
+            Leaflitter
+            For Isopod Colonies
+          Coming Soon
+      [Visit One More Tank Studio Our Apps On The Web]
+    [tab: Tanks]
+    [tab: Today, 3 Due]
+    [tab: Log]
+    [tab: Money]
+    [tab: More (selected)]
+  Press Back Again To Leave
+    # What's New
+    # Version 1.0.11
+      Phone Reminders are free now: one daily summary of what's due, at the time you pick.
+      On These Days: a Regular Dose or job can repeat on the days of the week you pick.
+      Log All saves every tank at once, plus a Loss button on livestock and many fixes.
+    # Version 1.0.9
+      A fresh new look, and quick menus: tap Water Change and pick the amount.
+      The species guide now has 3,303 animals and 913 plants, and you can add your own.
+      Add your own jobs to any tank, plus a Log tab, a clearer Money page and many fixes.
+    [Close]

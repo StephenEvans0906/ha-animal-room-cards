@@ -1,0 +1,84 @@
+            # Siphon : Tanks
+            [Search]
+            [Add A Tank]
+            [More Options]
+            [Today: 6 Due, 2 Overdue]
+            [All 3 (pressed)]
+            [Fish 2]
+            [Shrimp 1]
+            [Supplies]
+            # Your Tanks
+            [List (pressed)]
+            [Photo Cards]
+            [Betta 5, 5 gal, Water Change Overdue 2d]
+            [Living Room 55, 55 gal, Water Change Due Today]
+            [Shrimp 10, 10 gal, Water Change In 4d]
+          [Log Something]
+            [Back]
+            [Share Tank]
+            [More Options]
+            # Living Room 55
+            55 gal · Fish · Since May 2025
+            [Water Change]
+            [Fed]
+            [Test]
+            [Top Off]
+            [Dosed]
+            [More: Everything You Can Log]
+            [tab: Overview]
+            [tab: Water]
+            [tab: Livestock]
+            [tab: Log (selected)]
+            # Log Something
+            [select: What To Log = Test]
+            Temp (°F)
+            [input: Temp]
+            pH
+            [input: pH]
+            Ammonia (ppm)
+            [input: Ammonia]
+            Nitrite (ppm)
+            [input: Nitrite]
+            Nitrate (ppm)
+            [input: Nitrate]
+            GH (dGH)
+            [input: GH]
+            KH (dKH)
+            [input: KH]
+            Test Timer
+            [1 Min]
+            [3 Min]
+            [5 Min]
+            Note (Optional)
+            [input: Note (Optional)]
+            Date
+            [input: Date = "2027-01-04"]
+            Time
+            [input: Time = "08:00"]
+            [Log]
+            # Recent
+            Jan 4 · 8:00 AM · Test · Temp 78°F · pH 7.2 · Ammonia 0 ppm · Nitrite 0 ppm · Nitrate 15 ppm
+            [Edit Mon, Jan 4 · Living Room 55 · Test · Temp 78°F · pH 7.2 · Ammonia]
+            [Delete Mon, Jan 4 · Living Room 55 · Test · Temp 78°F · pH 7.2 · Ammon]
+            Jan 3 · Fed · Flakes
+            [Edit Sun, Jan 3 · Living Room 55 · Fed · Flakes]
+            [Delete Sun, Jan 3 · Living Room 55 · Fed · Flakes]
+            Dec 29 · Test · Temp 77°F · pH 7 · Ammonia 0 ppm · Nitrite 0 ppm · Nitrate 20 ppm
+            [Edit Tue, Dec 29, 2026 · Living Room 55 · Test]
+            [Delete Tue, Dec 29, 2026 · Living Room 55 · Test]
+            Dec 28 · Water Change · 30%
+            [Edit Mon, Dec 28, 2026 · Living Room 55 · Water Change · 30%]
+            [Delete Mon, Dec 28, 2026 · Living Room 55 · Water Change · 30%]
+            Jun 18 · Added · Bronze Cory · 6
+            [Edit Thu, Jun 18, 2026 · Living Room 55 · Added · Bronze Cory · 6]
+            [Delete Thu, Jun 18, 2026 · Living Room 55 · Added · Bronze Cory · 6]
+            Jun 18 · Added · Neon Tetra · 12
+            [Edit Thu, Jun 18, 2026 · Living Room 55 · Added · Neon Tetra · 12]
+            [Delete Thu, Jun 18, 2026 · Living Room 55 · Added · Neon Tetra · 12]
+    [tab: Tanks (selected)]
+    [tab: Today, 6 Due]
+    [tab: Log]
+    [tab: Money]
+    [tab: More]
+  Logged: Test · Living Room 55 · Temp 78°F · pH 7.2 · Ammonia 0 ppm · Nitrite 0 ppm · Nitrate 15 ppm
+  [Undo]

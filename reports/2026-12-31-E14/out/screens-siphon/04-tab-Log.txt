@@ -1,0 +1,250 @@
+            # Log
+            [Search]
+            [All (pressed)]
+            [Water]
+            [Tests]
+            [Feeding]
+            [Livestock]
+            [Health]
+            [Money]
+            # Yesterday
+            Sample: Planted 20 · Fed
+            ·
+            Micro Pellets
+            [Edit Sun, Jan 3 · Sample: Planted 20 · Fed · Micro Pellets]
+            [Delete Sun, Jan 3 · Sample: Planted 20 · Fed · Micro Pellets]
+            Sample: Planted 20 · Test
+            ·
+            Temp 78°F · pH 6.7 · Ammonia 0 ppm · Nitrite 0 ppm · Nitrate 18 ppm · GH 6 dGH · KH 4 dKH
+            [Edit Sun, Jan 3 · Sample: Planted 20 · Test]
+            [Delete Sun, Jan 3 · Sample: Planted 20 · Test]
+            # Jan 2
+            Sample: Planted 20 · Fed
+            ·
+            Micro Pellets
+            [Edit Sat, Jan 2 · Sample: Planted 20 · Fed · Micro Pellets]
+            [Delete Sat, Jan 2 · Sample: Planted 20 · Fed · Micro Pellets]
+            # Jan 1
+            Sample: Planted 20 · Fed
+            ·
+            Micro Pellets
+            [Edit Fri, Jan 1 · Sample: Planted 20 · Fed · Micro Pellets]
+            [Delete Fri, Jan 1 · Sample: Planted 20 · Fed · Micro Pellets]
+            # Dec 29, 2026
+            Sample: Planted 20 · Test
+            ·
+            Temp 78°F · pH 6.8 · Ammonia 0 ppm · Nitrite 0 ppm · Nitrate 10 ppm · GH 6 dGH · KH 4 dKH
+            [Edit Tue, Dec 29, 2026 · Sample: Planted 20 · Test]
+            [Delete Tue, Dec 29, 2026 · Sample: Planted 20 · Test]
+            # Dec 28, 2026
+            Sample: Planted 20 · Dose
+            ·
+            All-In-One Fertilizer · 2 mL
+            [Edit Mon, Dec 28, 2026 · Sample: Planted 20 · Dose · All-In-One Fertil]
+            [Delete Mon, Dec 28, 2026 · Sample: Planted 20 · Dose · All-In-One Fert]
+            Sample: Planted 20 · Water Change
+            ·
+            30%
+            [Edit Mon, Dec 28, 2026 · Sample: Planted 20 · Water Change · 30%]
+            [Delete Mon, Dec 28, 2026 · Sample: Planted 20 · Water Change · 30%]
+            # Dec 26, 2026
+            Sample: Planted 20 · Trim
+            ·
+            Rotala Rotundifolia, Red Root Floater
+            [Edit Sat, Dec 26, 2026 · Sample: Planted 20 · Trim · Rotala Rotundifol]
+            [Delete Sat, Dec 26, 2026 · Sample: Planted 20 · Trim · Rotala Rotundif]
+            # Dec 23, 2026
+            Sample: Planted 20 · Test
+            ·
+            Temp 77°F · pH 6.8 · Ammonia 0 ppm · Nitrite 0 ppm · Nitrate 10 ppm · GH 6 dGH · KH 4 dKH
+            [Edit Wed, Dec 23, 2026 · Sample: Planted 20 · Test]
+            [Delete Wed, Dec 23, 2026 · Sample: Planted 20 · Test]
+            # Dec 21, 2026
+            Sample: Planted 20 · Dose
+            ·
+            All-In-One Fertilizer · 2 mL
+            [Edit Mon, Dec 21, 2026 · Sample: Planted 20 · Dose · All-In-One Fertil]
+            [Delete Mon, Dec 21, 2026 · Sample: Planted 20 · Dose · All-In-One Fert]
+            Sample: Planted 20 · Water Change
+            ·
+            30%
+            [Edit Mon, Dec 21, 2026 · Sample: Planted 20 · Water Change · 30%]
+            [Delete Mon, Dec 21, 2026 · Sample: Planted 20 · Water Change · 30%]
+            # Dec 20, 2026
+            Sample: Planted 20 · Cleaned Canister Filter
+            [Edit Sun, Dec 20, 2026 · Sample: Planted 20 · Filter Clean · Canister ]
+            [Delete Sun, Dec 20, 2026 · Sample: Planted 20 · Filter Clean · Caniste]
+            # Dec 16, 2026
+            Sample: Planted 20 · Test
+            ·
+            Temp 78°F · pH 6.7 · Ammonia 0 ppm · Nitrite 0 ppm · Nitrate 10 ppm · GH 6 dGH · KH 3 dKH
+            [Edit Wed, Dec 16, 2026 · Sample: Planted 20 · Test]
+            [Delete Wed, Dec 16, 2026 · Sample: Planted 20 · Test]
+            # Dec 14, 2026
+            Sample: Planted 20 · Dose
+            ·
+            All-In-One Fertilizer · 2 mL
+            [Edit Mon, Dec 14, 2026 · Sample: Planted 20 · Dose · All-In-One Fertil]
+            [Delete Mon, Dec 14, 2026 · Sample: Planted 20 · Dose · All-In-One Fert]
+            Sample: Planted 20 · Water Change
+            ·
+            30%
+            [Edit Mon, Dec 14, 2026 · Sample: Planted 20 · Water Change · 30%]
+            [Delete Mon, Dec 14, 2026 · Sample: Planted 20 · Water Change · 30%]
+            # Dec 11, 2026
+            Sample: Planted 20 · Trim
+            ·
+            Rotala Rotundifolia
+            [Edit Fri, Dec 11, 2026 · Sample: Planted 20 · Trim · Rotala Rotundifol]
+            [Delete Fri, Dec 11, 2026 · Sample: Planted 20 · Trim · Rotala Rotundif]
+            # Dec 9, 2026
+            Sample: Planted 20 · Test
+            ·
+            Temp 77°F · pH 6.8 · Ammonia 0 ppm · Nitrite 0 ppm · Nitrate 12 ppm · GH 6 dGH · KH 4 dKH
+            [Edit Wed, Dec 9, 2026 · Sample: Planted 20 · Test]
+            [Delete Wed, Dec 9, 2026 · Sample: Planted 20 · Test]
+            # Dec 7, 2026
+            Sample: Planted 20 · Dose
+            ·
+            All-In-One Fertilizer · 2 mL
+            [Edit Mon, Dec 7, 2026 · Sample: Planted 20 · Dose · All-In-One Fertili]
+            [Delete Mon, Dec 7, 2026 · Sample: Planted 20 · Dose · All-In-One Ferti]
+            Sample: Planted 20 · Water Change
+            ·
+            30%
+            [Edit Mon, Dec 7, 2026 · Sample: Planted 20 · Water Change · 30%]
+            [Delete Mon, Dec 7, 2026 · Sample: Planted 20 · Water Change · 30%]
+            # Dec 5, 2026
+            Sample: Planted 20 · Added
+            ·
+            Nerite Snail · 2 ·
+            $8
+            [Edit Sat, Dec 5, 2026 · Sample: Planted 20 · Added · Nerite Snail · 2 ]
+            [Delete Sat, Dec 5, 2026 · Sample: Planted 20 · Added · Nerite Snail · ]
+            # Dec 2, 2026
+            Sample: Planted 20 · Test
+            ·
+            Temp 78°F · pH 6.7 · Ammonia 0 ppm · Nitrite 0 ppm · Nitrate 10 ppm · GH 6 dGH · KH 4 dKH
+            [Edit Wed, Dec 2, 2026 · Sample: Planted 20 · Test]
+            [Delete Wed, Dec 2, 2026 · Sample: Planted 20 · Test]
+            # Nov 30, 2026
+            Sample: Planted 20 · Dose
+            ·
+            All-In-One Fertilizer · 2 mL
+            [Edit Mon, Nov 30, 2026 · Sample: Planted 20 · Dose · All-In-One Fertil]
+            [Delete Mon, Nov 30, 2026 · Sample: Planted 20 · Dose · All-In-One Fert]
+            Sample: Planted 20 · Water Change
+            ·
+            40%
+            [Edit Mon, Nov 30, 2026 · Sample: Planted 20 · Water Change · 40%]
+            [Delete Mon, Nov 30, 2026 · Sample: Planted 20 · Water Change · 40%]
+            # Nov 28, 2026
+            Sample: Planted 20 · Loss
+            ·
+            Neon Tetra · 1
+            Found by the filter intake
+            [Edit Sat, Nov 28, 2026 · Sample: Planted 20 · Loss · Neon Tetra · 1]
+            [Delete Sat, Nov 28, 2026 · Sample: Planted 20 · Loss · Neon Tetra · 1]
+            # Nov 25, 2026
+            Sample: Planted 20 · Test
+            ·
+            Temp 77°F · pH 6.8 · Ammonia 0 ppm · Nitrite 0 ppm · Nitrate 10 ppm · GH 7 dGH · KH 4 dKH
+            [Edit Wed, Nov 25, 2026 · Sample: Planted 20 · Test]
+            [Delete Wed, Nov 25, 2026 · Sample: Planted 20 · Test]
+            Sample: Planted 20 · Added
+            ·
+            Neon Tetra · 10 ·
+            $25
+            [Edit Wed, Nov 25, 2026 · Sample: Planted 20 · Added · Neon Tetra · 10 ]
+            [Delete Wed, Nov 25, 2026 · Sample: Planted 20 · Added · Neon Tetra · 1]
+            # Nov 23, 2026
+            Sample: Planted 20 · Dose
+            ·
+            All-In-One Fertilizer · 2 mL
+            [Edit Mon, Nov 23, 2026 · Sample: Planted 20 · Dose · All-In-One Fertil]
+            [Delete Mon, Nov 23, 2026 · Sample: Planted 20 · Dose · All-In-One Fert]
+            Sample: Planted 20 · Water Change
+            ·
+            30%
+            [Edit Mon, Nov 23, 2026 · Sample: Planted 20 · Water Change · 30%]
+            [Delete Mon, Nov 23, 2026 · Sample: Planted 20 · Water Change · 30%]
+            # Nov 20, 2026
+            Sample: Planted 20 · Cleaned Canister Filter
+            [Edit Fri, Nov 20, 2026 · Sample: Planted 20 · Filter Clean · Canister ]
+            [Delete Fri, Nov 20, 2026 · Sample: Planted 20 · Filter Clean · Caniste]
+            # Nov 19, 2026
+            Sample: Planted 20 · Test
+            ·
+            Temp 77°F · pH 6.7 · Ammonia 0 ppm · Nitrite 0 ppm · Nitrate 15 ppm · GH 6 dGH · KH 4 dKH
+            [Edit Thu, Nov 19, 2026 · Sample: Planted 20 · Test]
+            [Delete Thu, Nov 19, 2026 · Sample: Planted 20 · Test]
+            # Nov 16, 2026
+            Sample: Planted 20 · Dose
+            ·
+            All-In-One Fertilizer · 2 mL
+            [Edit Mon, Nov 16, 2026 · Sample: Planted 20 · Dose · All-In-One Fertil]
+            [Delete Mon, Nov 16, 2026 · Sample: Planted 20 · Dose · All-In-One Fert]
+            Sample: Planted 20 · Water Change
+            ·
+            30%
+            [Edit Mon, Nov 16, 2026 · Sample: Planted 20 · Water Change · 30%]
+            [Delete Mon, Nov 16, 2026 · Sample: Planted 20 · Water Change · 30%]
+            # Nov 15, 2026
+            Sample: Planted 20 · Added
+            ·
+            Amano Shrimp · 4 ·
+            $14
+            [Edit Sun, Nov 15, 2026 · Sample: Planted 20 · Added · Amano Shrimp · 4]
+            [Delete Sun, Nov 15, 2026 · Sample: Planted 20 · Added · Amano Shrimp ·]
+            Sample: Planted 20 · Added
+            ·
+            Otocinclus · 3 ·
+            $15
+            [Edit Sun, Nov 15, 2026 · Sample: Planted 20 · Added · Otocinclus · 3 ·]
+            [Delete Sun, Nov 15, 2026 · Sample: Planted 20 · Added · Otocinclus · 3]
+            # Nov 13, 2026
+            Sample: Planted 20 · Test
+            ·
+            Temp 78°F · pH 6.8 · Ammonia 0 ppm · Nitrite 0 ppm · Nitrate 10 ppm · GH 6 dGH · KH 4 dKH
+            [Edit Fri, Nov 13, 2026 · Sample: Planted 20 · Test]
+            [Delete Fri, Nov 13, 2026 · Sample: Planted 20 · Test]
+            # Nov 10, 2026
+            Sample: Planted 20 · Added
+            ·
+            Harlequin Rasbora · 8 ·
+            $28
+            [Edit Tue, Nov 10, 2026 · Sample: Planted 20 · Added · Harlequin Rasbor]
+            [Delete Tue, Nov 10, 2026 · Sample: Planted 20 · Added · Harlequin Rasb]
+            # Nov 9, 2026
+            Sample: Planted 20 · Dose
+            ·
+            All-In-One Fertilizer · 2 mL
+            [Edit Mon, Nov 9, 2026 · Sample: Planted 20 · Dose · All-In-One Fertili]
+            [Delete Mon, Nov 9, 2026 · Sample: Planted 20 · Dose · All-In-One Ferti]
+            Sample: Planted 20 · Water Change
+            ·
+            30%
+            [Edit Mon, Nov 9, 2026 · Sample: Planted 20 · Water Change · 30%]
+            [Delete Mon, Nov 9, 2026 · Sample: Planted 20 · Water Change · 30%]
+            # Nov 7, 2026
+            Sample: Planted 20 · Test
+            ·
+            Temp 77°F · pH 6.8 · Ammonia 0.25 ppm · Nitrite 0 ppm · Nitrate 5 ppm · GH 6 dGH · KH 4 dKH
+            [Edit Sat, Nov 7, 2026 · Sample: Planted 20 · Test]
+            [Delete Sat, Nov 7, 2026 · Sample: Planted 20 · Test]
+            Sample: Planted 20 · Purchase
+            ·
+            Plant Bundle ·
+            $32
+            [Edit Sat, Nov 7, 2026 · Sample: Planted 20 · Purchase · Plant Bundle ·]
+            [Delete Sat, Nov 7, 2026 · Sample: Planted 20 · Purchase · Plant Bundle]
+          [Log Something]
+            · Try anything on it: nothing in it is real, and it isn't in your Money.
+            Sample Tank
+            [Remove Sample Tank]
+    [tab: Tanks]
+    [tab: Today, 3 Due]
+    [tab: Log (selected)]
+    [tab: Money]
+    [tab: More]
+  Press Back Again To Leave

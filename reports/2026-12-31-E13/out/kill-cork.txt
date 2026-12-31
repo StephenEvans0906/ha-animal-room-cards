@@ -1,0 +1,37 @@
+seed: animal 1 feeds from "small_mice" · files reptileroom/journal.json reptileroom/animals.json reptileroom/log.json reptileroom/freezer.json reptileroom/supplies.json reptileroom/deleted.json reptileroom/settings.json reptileroom/animals.json.bak
+
+== Quick Fed on Noodle (log + animal + freezer): 2 writes (log.json.bak, log.json) · result "✅ Logged: Noodle Fed · Small Mice Taken From The Freezer (8 Left)" · before≠after true
+  write 1 (log.json.bak) stop: BEFORE
+  write 1 (log.json.bak) torn: BEFORE
+  write 2 (log.json) stop: BEFORE
+  write 2 (log.json) torn: BEFORE
+
+== Add An Animal: 4 writes (photos/photos-zed.json, photos/photo-zed.txt, animals.json.bak, animals.json) · result "✅ Added Zed" · before≠after true
+  write 1 (photos/photos-zed.json) stop: BEFORE
+  write 1 (photos/photos-zed.json) torn: BEFORE
+  write 2 (photos/photo-zed.txt) stop: BEFORE
+  write 2 (photos/photo-zed.txt) torn: BEFORE
+  write 3 (animals.json.bak) stop: BEFORE
+  write 3 (animals.json.bak) torn: BEFORE
+  write 4 (animals.json) stop: BEFORE
+  write 4 (animals.json) torn: BEFORE
+
+== Add A Photo to Pickles: 2 writes (photos/photo-pickles.1799053200000.txt, photos/photos-pickles.json) · result "true" · before≠after true
+  write 1 (photos/photo-pickles.1799053200000.txt) stop: BEFORE
+  write 1 (photos/photo-pickles.1799053200000.txt) torn: BEFORE
+  write 2 (photos/photos-pickles.json) stop: BEFORE
+  write 2 (photos/photos-pickles.json) torn: MIXED
+      got {"animals":["Noodle|{\"archived\":false,\"acquired\":\"2027-01-04\",\"added\":\"2027-01-04\",\"species\":\"\",\"group\":\"other\",\"morph\":\"\",\"hets\":\"\",\"sex\":\"\",\"prey\":\"\",\"freezerItem\":\"small_mice\",\"hatched\":\"\",\"enclosure\":\"\",\"source\":\"\",\"notes\":\"\",\"care\":{},\"careOwn\":[],\"feedMode\":\"schedule\",\"noFeedTracking\":false,\"feedDays\":7,\"trackWeight\":true,\"
+      before {"animals":["Noodle|{\"archived\":false,\"acquired\":\"2027-01-04\",\"added\":\"2027-01-04\",\"species\":\"\",\"group\":\"other\",\"morph\":\"\",\"hets\":\"\",\"sex\":\"\",\"prey\":\"\",\"freezerItem\
+      after {"animals":["Noodle|{\"archived\":false,\"acquired\":\"2027-01-04\",\"added\":\"2027-01-04\",\"species\":\"\",\"group\":\"other\",\"morph\":\"\",\"hets\":\"\",\"sex\":\"\",\"prey\":\"\",\"freezerItem\
+
+== Restore a backup file (1 animal): 3 writes (before-restore.json, animals.json.bak, animals.json) · result "✅ Restored 1 Animal And 3 Log Entries" · before≠after true
+  write 1 (before-restore.json) stop: BEFORE
+  write 1 (before-restore.json) torn: BEFORE
+  write 2 (animals.json.bak) stop: BEFORE
+  write 2 (animals.json.bak) torn: BEFORE
+  write 3 (animals.json) stop: BEFORE
+  write 3 (animals.json) torn: BEFORE
+
+MIXED results: Add A Photo to Pickles · write 2 reptileroom/photos/photos-pickles.json torn
+Undone with no word at the cold start: 21

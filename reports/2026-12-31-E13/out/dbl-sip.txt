@@ -1,0 +1,4 @@
+Tank photo viewer › 🗑️ Delete, double tap: photos 2 → 1 · toast "✅ Photo Deleted" · Undo offered: false
+… one tap (control): photos 1 → 1 · button "Tap Again To Delete"
+✕: no log entry button on the tank page
+Buy Siphon Pro › "Best Value · Save 58%Yearly$9.99 / Year7", double tap: purchaseProduct called 0 time(s) · toast ""

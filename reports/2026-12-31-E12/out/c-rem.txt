@@ -1,0 +1,49 @@
+#### 1. Corkbark: plan on Mon Jan 4, 6 AM (8 AM reminders)
+  2027-01-06 08:00 [1946922227] 2 Animals Due Today | Feed Ash and Cy.
+  2027-01-07 08:00 [1930144608] 2 Animals Due Today | Feed Ash and Cy.
+  2027-01-08 08:00 [281808893] 2 Animals Due Today | Feed Ash and Cy.
+  2027-01-09 08:00 [265031274] 2 Animals Due Today | Feed Ash and Cy.
+  2027-01-10 08:00 [1946775132] 3 Animals Due Today | Feed Ash, Cy and Bo.
+  2027-01-11 08:00 [1963552751] 3 Animals Due Today | Feed Ash, Cy and Bo.
+  2027-01-12 08:00 [1980330370] 3 Animals Due Today | Feed Ash, Cy and Bo.
+  2027-01-13 08:00 [1997107989] 3 Animals Due Today | Feed Ash, Cy and Bo.
+  2027-01-14 08:00 [1879664656] 3 Animals Due Today | Feed Ash, Cy and Bo.
+  2027-01-15 08:00 [1896442275] 3 Animals Due Today | Feed Ash, Cy and Bo.
+  2027-01-16 08:00 [1913219894] 3 Animals Due Today | Feed Ash, Cy and Bo.
+  2027-01-17 08:00 [1929997513] 3 Animals Due Today | Feed Ash, Cy and Bo.
+✓ every reminder at 8 AM local
+✓ nothing Jan 4-5 (nothing due), first on Jan 6
+  with Away Dates Leave Jan 8, Back Jan 12:
+  2027-01-06 08:00 [1946922227] 2 Animals Due Today | Feed Ash and Cy.
+  2027-01-07 08:00 [1930144608] 2 Animals Due Today | Feed Ash and Cy.
+  2027-01-12 08:00 [1980330370] 3 Animals Due Today | Feed Ash, Cy and Bo.
+  2027-01-13 08:00 [1997107989] 3 Animals Due Today | Feed Ash, Cy and Bo.
+  2027-01-14 08:00 [1879664656] 3 Animals Due Today | Feed Ash, Cy and Bo.
+  2027-01-15 08:00 [1896442275] 3 Animals Due Today | Feed Ash, Cy and Bo.
+  2027-01-16 08:00 [1913219894] 3 Animals Due Today | Feed Ash, Cy and Bo.
+  2027-01-17 08:00 [1929997513] 3 Animals Due Today | Feed Ash, Cy and Bo.
+✓ no reminder on a trip day (Jan 8-11)
+✓ the Back day names what came due on the trip | Feed Ash, Cy and Bo.
+✓ Bo archived through 🗃️ Archive
+✓ nothing planned for archived Bo
+✓ Cy gone from the phone
+✓ nothing planned for Cy
+  notifications turned off in Android Settings; Settings › Daily Reminder reads: "Daily ReminderOne phone notification on days when a feed or care is due, with everything due that day. Never between 10 PM and 7 AM.OffOn7 AM8 AM9 AM12 PM5 PM7 PM9 PMOne SummaryOne Per AnimalOne Per Animal adds a notification for each animal due, with Fed, Ref"; reminders still handed to the plugin while blocked: 1 times
+✗ Corkbark says notifications are blocked (Siphon does)
+
+#### 2. refused at Turn On: toast "⚠️ Notifications Are Off For This App: Turn Them On In Android Settings"; remind null; pending 0
+✓ nothing set by itself once allowed in Settings (the keeper taps On again)
+✓ allowed, then On: set (✅ Daily Reminder On: 8 AM)
+
+#### 3. One Per Animal, Wed Jan 6:
+  2027-01-06 08:00 [434860508] Corkbark · 2 Animals Due | Ash · Bo (summary)
+  2027-01-06 08:00 [567552237] Bo: 1 Thing Due Today | Feed Bo. [cb-feed] animal=bo
+  2027-01-06 08:00 [1692746908] Ash: 1 Thing Due Today | Feed Ash. [cb-feed] animal=ash
+  2027-01-07 08:00 [451638127] Corkbark · 2 Animals Due | Ash · Bo (summary)
+✓ warm: Fed on Ash's reminder logs one feed (✅ Logged: Ash Fed)
+✓ the same press handed over again logs nothing
+✓ warm: a tap opens Ash's page (tab animals)
+✓ warm: a tap on the day's summary opens Today (tab today)
+  feeds now: [["2026-12-30","id/animalId/type/date/sortKey/ts/source/updated/v","2026-12-30 · Ash · Fed"],["2026-12-30","id/animalId/type/date/sortKey/ts/source/updated/v","2026-12-30 · Bo · Fed"],["2027-01-06","id/animalId/type/date/sortKey/ts/source/fromShop/updated/v","2027-01-06 · Ash · Fed"],["2027-01-06","id/animalId/type/date/sortKey/ts/source/fromShop/updated/v","2027-01-06 · Bo · Fed"]]
+✓ cold start: Bo's Fed logs one feed (✅ Logged: Bo Fed; tab animals)
+✓ cold start: a tap opens Bo's page (tab animals)

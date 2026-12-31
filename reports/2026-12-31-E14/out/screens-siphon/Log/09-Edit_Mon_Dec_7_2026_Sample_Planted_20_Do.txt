@@ -1,0 +1,79 @@
+            # Log
+            [Search]
+            [All]
+            [Water]
+            [Tests]
+            [Feeding]
+            [Livestock]
+            [Health (pressed)]
+            [Money]
+            # Dec 28, 2026
+            Sample: Planted 20 · Dose
+            ·
+            All-In-One Fertilizer · 2 mL
+            [Edit Mon, Dec 28, 2026 · Sample: Planted 20 · Dose · All-In-One Fertil]
+            [Delete Mon, Dec 28, 2026 · Sample: Planted 20 · Dose · All-In-One Fert]
+            # Dec 21, 2026
+            Sample: Planted 20 · Dose
+            ·
+            All-In-One Fertilizer · 2 mL
+            [Edit Mon, Dec 21, 2026 · Sample: Planted 20 · Dose · All-In-One Fertil]
+            [Delete Mon, Dec 21, 2026 · Sample: Planted 20 · Dose · All-In-One Fert]
+            # Dec 14, 2026
+            Sample: Planted 20 · Dose
+            ·
+            All-In-One Fertilizer · 2 mL
+            [Edit Mon, Dec 14, 2026 · Sample: Planted 20 · Dose · All-In-One Fertil]
+            [Delete Mon, Dec 14, 2026 · Sample: Planted 20 · Dose · All-In-One Fert]
+            # Dec 7, 2026
+            Editing Mon, Dec 7, 2026 · Sample: Planted 20 · Dose · All-In-One Fertilizer
+            Date
+            [input: Date = "2026-12-07"]
+            Tank
+            [select: TankGeneral (No Tank)Sample: Planted 20 = Sample: Planted 20]
+            What Happened
+            [select: What HappenedWater ChangeTop OffTestFedLossBirthBerriedMoltFilter Clea = Dose]
+            Product
+            [input: Product = "All-In-One Fertilizer"]
+            Amount
+            [input: Amount = "2"]
+            Unit
+            [input: Unit = "mL"]
+            Note
+            [input: Note]
+            [Cancel]
+            [Save]
+            # Nov 30, 2026
+            Sample: Planted 20 · Dose
+            ·
+            All-In-One Fertilizer · 2 mL
+            [Edit Mon, Nov 30, 2026 · Sample: Planted 20 · Dose · All-In-One Fertil]
+            [Delete Mon, Nov 30, 2026 · Sample: Planted 20 · Dose · All-In-One Fert]
+            # Nov 23, 2026
+            Sample: Planted 20 · Dose
+            ·
+            All-In-One Fertilizer · 2 mL
+            [Edit Mon, Nov 23, 2026 · Sample: Planted 20 · Dose · All-In-One Fertil]
+            [Delete Mon, Nov 23, 2026 · Sample: Planted 20 · Dose · All-In-One Fert]
+            # Nov 16, 2026
+            Sample: Planted 20 · Dose
+            ·
+            All-In-One Fertilizer · 2 mL
+            [Edit Mon, Nov 16, 2026 · Sample: Planted 20 · Dose · All-In-One Fertil]
+            [Delete Mon, Nov 16, 2026 · Sample: Planted 20 · Dose · All-In-One Fert]
+            # Nov 9, 2026
+            Sample: Planted 20 · Dose
+            ·
+            All-In-One Fertilizer · 2 mL
+            [Edit Mon, Nov 9, 2026 · Sample: Planted 20 · Dose · All-In-One Fertili]
+            [Delete Mon, Nov 9, 2026 · Sample: Planted 20 · Dose · All-In-One Ferti]
+          [Log Something]
+            · Try anything on it: nothing in it is real, and it isn't in your Money.
+            Sample Tank
+            [Remove Sample Tank]
+    [tab: Tanks]
+    [tab: Today, 3 Due]
+    [tab: Log (selected)]
+    [tab: Money]
+    [tab: More]
+  Press Back Again To Leave

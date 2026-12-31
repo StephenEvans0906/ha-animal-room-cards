@@ -1,0 +1,8 @@
+🗑️ Delete Animal, double tap: {"animals":2,"active":2,"log":3,"deleted":0} → {"animals":1,"active":1,"log":2,"deleted":2} · toast "✅ Deleted Noodle"
+🗃️ Archive, double tap: {"animals":2,"active":2,"log":3,"deleted":0} → {"animals":2,"active":1,"log":3,"deleted":0} · toast "✅ Archived Noodle"
+✕ Delete a log entry, double tap: {"animals":2,"active":2,"log":3,"deleted":0} → {"animals":2,"active":2,"log":2,"deleted":1} · toast "✅ Deleted: Noodle Freezer"
+🗑️ Delete Animal, one tap (control): {"animals":2,"active":2,"log":3,"deleted":0} → {"animals":2,"active":2,"log":3,"deleted":0} · toast ""
+Fed, double tap: {"animals":2,"active":2,"log":3,"deleted":0} → {"animals":2,"active":2,"log":5,"deleted":0} · toast "✅ Logged: Pickles Fed · Small Mice Taken From The Freezer (8 Left)"
+Add An Animal › Save, double tap: {"animals":2,"active":2,"log":3,"deleted":0} → {"animals":3,"active":3,"log":3,"deleted":0} · toast "✅ Added Twice"
+Weigh › Save, double tap: {"animals":2,"active":2,"log":3,"deleted":0} → {"animals":2,"active":2,"log":4,"deleted":0} · toast "✅ Logged: Pickles Weighed 120 g (4.23 oz)"
+Fed (5 entries), then Undo double tap: {"animals":2,"active":2,"log":3,"deleted":0} → {"animals":2,"active":2,"log":3,"deleted":0} · toast "↩️ Undone"

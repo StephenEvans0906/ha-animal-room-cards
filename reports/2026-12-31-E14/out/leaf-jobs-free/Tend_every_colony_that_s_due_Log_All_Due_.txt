@@ -1,0 +1,46 @@
+        # Today
+        [Search]
+        [Log All Due (disabled)]
+          # ✈️ Were You Away?
+          You last opened Leaflitter on Mon, Jan 4. Mark Jan 5 – Jan 10 as away, so those days don't count as missed care.
+            [Mark The Gap As Away]
+            [No Thanks]
+          [By Bin (pressed)]
+          [By Job]
+            5 Of 5 Done
+            Round Done
+          # Rack A 2 Bins
+            [Dairy Cow Done]
+            [Misted + Fed: Dairy Cow, Done (pressed)]
+            [Looks Fine: Dairy Cow (pressed)]
+            [Powder Orange Done]
+            [Misted + Fed: Powder Orange, Done (pressed)]
+            [Looks Fine: Powder Orange (pressed)]
+          # Rack B 3 Bins
+            [Magic Potion Done]
+            [Misted + Fed: Magic Potion, Done (pressed)]
+            [Looks Fine: Magic Potion (pressed)]
+            [Rubber Ducky Done]
+            [Misted + Fed: Rubber Ducky, Done (pressed)]
+            [Looks Fine: Rubber Ducky (pressed)]
+            [Zebra Done]
+            [Misted + Fed: Zebra, Done (pressed)]
+            [Looks Fine: Zebra (pressed)]
+          [Log Something]
+        # Coming Up
+            Jan 14
+            Misted + Fed: Rubber Ducky
+            Jan 18
+            Misted + Fed: Dairy Cow, Magic Potion, Powder Orange, Zebra · Protein (e.g. Fish Flakes): Dairy Cow, Magic Potion, Powde
+          [✈️ Going Away?]
+            🌡️ Room Temperature
+            Check it against 5 colonies' ranges
+            [Log Room Temperature]
+        [Colonies]
+        [Today]
+        [Log]
+        [Money]
+        [More]
+  ✅ Tended 5 Bins: 5 Jobs Done + Looks Fine
+  [Undo]
+[input: ]

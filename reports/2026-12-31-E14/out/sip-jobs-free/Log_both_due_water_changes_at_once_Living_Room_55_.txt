@@ -1,0 +1,21 @@
+            # Today
+            [Search]
+            Monday, January 4
+            0 Of 6 Done
+            # Due Now
+            [Clean Canister Filter, Living Room 55, 583 Days Overdue]
+            [Open Living Room 55: Clean Canister Filter]
+            [50% Water Change, Betta 5, 2 Days Overdue]
+            [Open Betta 5: 50% Water Change]
+            [30% Water Change, Living Room 55]
+            [Open Living Room 55: 30% Water Change]
+            # Feeding
+            [Feed · 3 Tanks: Betta 5, Living Room 55, Shrimp 10]
+            [Log These From Here With Siphon Pro]
+            # Upcoming
+            [Fri, Jan 8: 20% Water Change, Shrimp 10]
+    [tab: Tanks]
+    [tab: Today, 6 Due (selected)]
+    [tab: Log]
+    [tab: Money]
+    [tab: More]

@@ -1,0 +1,66 @@
+    # Log
+      [Search]
+      [All]
+      [Feeds]
+      [Sheds]
+      [Weights]
+      [Care]
+      [Health]
+      [Breeding]
+      [Freezer (pressed)]
+    Nothing Logged Of This Kind Yet
+  [Log Something]
+      [Animals]
+      [Today , 5 Due]
+      [Log]
+      [Money]
+      [More]
+        # Log For Mango
+        [Close]
+      Animal
+        [select: AnimalMangoNoodleAzul = Mango]
+      What Happened
+        [Fed (pressed)]
+        [Refused]
+        [Weight]
+        [Shed]
+        [Care]
+        [Waste]
+        [Handled]
+        [Cleaned]
+        [Vet]
+        [Medication]
+        [Paired]
+        [Clutch Laid]
+        [Temp / Humidity]
+        [Note]
+      Food
+        (Optional)
+        [Fruit Flies]
+        [Springtails]
+        [Crickets]
+        [Dubia Roaches (pressed)]
+        [Black Soldier Fly Larvae]
+        [Mealworms]
+        [Isopods]
+        [Nightcrawlers]
+        [Fruit Diet]
+      [input: Food = "Dubia Roaches"]
+        How Many
+          (Optional)
+          [input: How Many (Optional)]
+      Dusting
+        [Plain (pressed)]
+        [Calcium]
+        [Calcium + D3]
+        [Multivitamin]
+        Date
+          [input: Date = "2027-01-04"]
+      Note
+        (Optional)
+        [textarea: Note (Optional)]
+        [Cancel]
+        [Save]
+  ✅ Showing Animals As Photo Cards
+[input: ]
+[input: ]

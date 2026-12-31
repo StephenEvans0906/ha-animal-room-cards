@@ -1,0 +1,6 @@
+Free: the card says "Phone Reminders A notification when a water change, feeding, test, dose or gear clean is due, or a supply runs low. It never needs the inter…"
+  today's widget rows: ["Feed · Reef"]
+  ✗ a reminder names the low supply: none of the 14 days
+Pro: the card says "Phone Reminders A notification when a water change, feeding, test, dose or gear clean is due, or a supply runs low. It never needs the inter…"
+  today's widget rows: ["Feed · Reef"]
+  ✓ a reminder names the low supply: 2027-01-04 ["Feeding Due: Reef","Supply Low: Prime"]

@@ -1,0 +1,34 @@
+            # Siphon : Tanks
+            [Search]
+            [Add A Tank]
+            [More Options]
+            [Today: 6 Due, 2 Overdue]
+            [All 3 (pressed)]
+            [Fish 2]
+            [Shrimp 1]
+            [Supplies]
+            # Your Tanks
+            [List (pressed)]
+            [Photo Cards]
+            [Betta 5, 5 gal, Water Change Overdue 2d]
+            [Living Room 55, 55 gal, Water Change Due Today]
+            [Shrimp 10, 10 gal, Water Change In 4d]
+          [Log Something]
+            # Export
+            [Close]
+          Spreadsheet files (CSV) open in Excel, Google Sheets or Numbers.
+            Full Log
+            Every Entry, One Row Each (10)
+            [Share]
+            [Copy]
+            Sales & Purchases
+            One Year, For Taxes
+            [select: Year = 2027]
+            [Share]
+            [Copy]
+            Full Backup
+            Tanks, Log, Supplies And Photos (Backup File)
+            · Under 1 MB
+            [Share]
+            [Copy]
+  Shared siphon-backup-2027-01-04.json

@@ -1,0 +1,29 @@
+            # Today
+            [Search]
+            Monday, January 4
+            4 Of 8 Done
+            # Due Now
+            [Clean Canister Filter, Living Room 55, 583 Days Overdue]
+            [Log: Clean Canister Filter, Living Room 55]
+            [50% Water Change, Betta 5, 2 Days Overdue]
+            [Log: 50% Water Change, Betta 5]
+            [Water Change · 2 Tanks: Living Room 55, Quarantine 10]
+            [Log All: Water Change · 2 Tanks]
+            # Done Today
+            [Done: Fed Flakes, Living Room 55]
+            [Done: Fed Shrimp Pellets, Shrimp 10]
+            [Done: Fed Betta Pellets, Betta 5]
+            [Done: Fed Flakes, Quarantine 10]
+            # Upcoming
+            [Tomorrow: Feed Betta Pellets, Betta 5]
+            [Tomorrow: Feed Flakes, Living Room 55]
+            [Tomorrow: Feed Flakes, Quarantine 10]
+            [Wed, Jan 6: Feed Shrimp Pellets, Shrimp 10]
+            [Fri, Jan 8: 20% Water Change, Shrimp 10]
+    [tab: Tanks]
+    [tab: Today, 4 Due (selected)]
+    [tab: Log]
+    [tab: Money]
+    [tab: More]
+  Logged Feeding For 4 Tanks
+  [Undo]

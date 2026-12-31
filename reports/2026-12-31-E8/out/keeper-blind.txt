@@ -1,0 +1,93 @@
+== blind keeper: a week in each app, by accessible names only
+
+######## siphon
+
+-- Sun: what's due, then feed Black Rose
+   reads: Today / Out Of Range / Due Now / Feeding / Done Today / Upcoming
+   ✗ focus lost after "^Tap Again To Log: Feed Micro" (reader starts over from the top)
+
+-- Mon: 50% water change on Murder Bowl
+   ✗ the result "Logged: Water Change · Murder Bowl · 50% Undo" came from outside the open dialog (div.modal.tpage): may not be read
+
+-- Tue: nitrate test on Black Rose
+   reads: Black Rose / Log Something / Recent · fields: What To Log, Temp, pH, Nitrate, Note (Optional), Date, Time
+   ✗ the result "Logged: Test · Black Rose · Nitrate 10 ppm Undo" came from outside the open dialog (div.modal.tpage): may not be read
+
+-- Wed: add a shrimp tank
+   reads: Add A Tank · fields: Name, Group, Volume gal, Length, Width, Height, Started, Start Note, Water Change Every (Days), Test Every (Days), Top Off Every (Days), Feed Every (Days), Usual Food, Quarantine Days
+   ✓ done, nothing in the way
+
+-- Thu: log a sale of 10 shrimp
+   reads: Sale · fields: For Which Tank, What, How Many, Total Received $, Buyer (Optional), Platform (Optional), Fees $ (Optional), Category, Note (Optional), Date
+   ✗ the result "Logged: Sale · 10 Cherry Shrimp · $25 Undo" came from outside the open dialog (div.modal.small.k-full): may not be read
+
+-- Fri: delete a wrong entry
+   ✗ focus lost after "^Tap Again To Delete" (reader starts over from the top)
+
+-- Sat: check the backup
+   reads: Backup & Restore / On This Phone / Restore A Backup
+   ✓ done, nothing in the way
+
+######## corkbark
+
+-- Thu: feed Mango from Today
+   reads: Today / Needs Doing
+   ✗ focus lost after "^Fed$" (reader starts over from the top)
+
+-- Fri: spot clean done
+   reads: Today / Needs Doing / Coming Up This Week
+   3 controls are named "Done": the keeper can't tell which is Spot Clean for Mango without reading around it
+   ✗ focus lost after "^Done$" (reader starts over from the top)
+
+-- Sat: weigh Noodle
+   reads: Log For Sample: Noodle · fields: Animal, Weight (g), Length (in) (Optional), Date, Note (Optional)
+   ✓ done, nothing in the way
+
+-- Sun: add a new animal
+   reads: Add An Animal · fields: Name, Species (Optional: type to search the care guide), Feeds Every (Days), Prey (Optional), Last Fed (Optional), Last Shed (Optional)
+   ✓ done, nothing in the way
+
+-- Mon: log a sale
+   reads: Log A Sale · fields: What, Price $, How Many (Optional), Buyer (Optional), Fees $ (Optional), For (Optional), Date, Note (Optional)
+   ✓ done, nothing in the way
+
+-- Tue: delete a wrong entry
+   reads: Log / Today / Dec 26 / Dec 25 / Dec 24 / Dec 23 / Dec 22 / Dec 21
+   ✗ focus lost after "^Delete Entry$" (reader starts over from the top)
+   ✗ focus lost after "^Tap Again" (reader starts over from the top)
+
+-- Wed: check reminders in Settings
+   reads: Settings / Maintenance Days / Feeding Day / After A Refusal / Daily Reminder / Payday / Units · fields: A Recent Payday, Paid Every (Days)
+   ✓ done, nothing in the way
+
+######## leaflitter
+
+-- Thu: the Today round
+   reads: Today / You're Looking At Sample Colonies / Your Bins2 Bins / Coming Up
+   ✓ done, nothing in the way
+
+-- Fri: mist and feed Dairy Cow
+   reads: Dairy Cow / Status / Weekly Tending
+   ✗ the result "✅ Logged: Dec 25 · Dairy Cow · Misted & Fed. That means a sp" came from outside the open dialog (div.modal.k-full.k-detail): may not be read
+
+-- Sat: count Powder Orange
+   reads: Powder Orange / Log Something / Recent · fields: What Happened, New Count, Note (Optional), Date
+   ✗ the result "✅ Logged: Dec 26 · Powder Orange · Count Update 30 · Count N" came from outside the open dialog (div.modal.k-full.k-detail): may not be read
+
+-- Sun: add a colony
+   reads:  · fields: Kind, Species (As On The Bin), Rough Count (Optional), Starter Size, What I Paid $, Rack Or Shelf (Optional)
+   ✓ done, nothing in the way
+
+-- Mon: log a sale
+   reads: Sale · fields: Type, What, How Many, Total Received $, Buyer (Optional), Platform (Optional), Fees $ (Optional), Category, For Which Bin, Note (Optional), Date
+   asked to confirm ("⚠️ Bin Picked From What: Tap Save again to sell these from Dairy Cow."): taps Save again
+   ✗ the result "✅ Logged: Dec 28 · Dairy Cow · Sold 10 · $30 · Dairy Cow · C" came from outside the open dialog (div.modal.small.k-sheet): may not be read
+
+-- Tue: delete a wrong entry
+   ✗ focus lost after "^Tap Again To Delete" (reader starts over from the top)
+
+-- Wed: turn on Maintenance Days
+   reads: Maintenance Days
+   ✓ done, nothing in the way
+
+13 place(s) where the blind keeper got stuck or got no answer

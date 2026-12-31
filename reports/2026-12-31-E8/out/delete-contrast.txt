@@ -1,0 +1,6 @@
+corkbark Edit Entry sheet, armed: couldn't reach /^Delete/
+siphon Log list: "" <button.k-ibtn.del> 8.05:1 (needs 4.5) #a3bbc1 on #10232a, 16px/600
+siphon Edit Entry: "" <button.k-ibtn.del> 8.05:1 (needs 4.5) #a3bbc1 on #10232a, 16px/600
+leaflitter Log list: "" <button.k-ibtn.del> 6.88:1 (needs 4.5) #b8a98c on #2e1f14, 16px/600
+leaflitter Log list, armed: "" <button.k-ibtn.del> 6.88:1 (needs 4.5) #b8a98c on #2e1f14, 16px/600
+leaflitter Log list, armed: "Tap Again To Delete" <button.k-ibtn.del.on> 6.51:1 (needs 4.5) #140b06 on #e8735a, 16px/700

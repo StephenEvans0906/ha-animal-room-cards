@@ -1,0 +1,75 @@
+            # Log
+            [Search]
+            [All]
+            [Water (pressed)]
+            [Tests]
+            [Feeding]
+            [Livestock]
+            [Health]
+            [Money]
+            # Dec 28, 2026
+            Sample: Planted 20 · Water Change
+            ·
+            30%
+            [Edit Mon, Dec 28, 2026 · Sample: Planted 20 · Water Change · 30%]
+            [Delete Mon, Dec 28, 2026 · Sample: Planted 20 · Water Change · 30%]
+            # Dec 21, 2026
+            Sample: Planted 20 · Water Change
+            ·
+            30%
+            [Edit Mon, Dec 21, 2026 · Sample: Planted 20 · Water Change · 30%]
+            [Delete Mon, Dec 21, 2026 · Sample: Planted 20 · Water Change · 30%]
+            # Dec 20, 2026
+            Sample: Planted 20 · Cleaned Canister Filter
+            [Edit Sun, Dec 20, 2026 · Sample: Planted 20 · Filter Clean · Canister ]
+            [Delete Sun, Dec 20, 2026 · Sample: Planted 20 · Filter Clean · Caniste]
+            # Dec 14, 2026
+            Sample: Planted 20 · Water Change
+            ·
+            30%
+            [Edit Mon, Dec 14, 2026 · Sample: Planted 20 · Water Change · 30%]
+            [Delete Mon, Dec 14, 2026 · Sample: Planted 20 · Water Change · 30%]
+            # Dec 7, 2026
+            Sample: Planted 20 · Water Change
+            ·
+            30%
+            [Edit Mon, Dec 7, 2026 · Sample: Planted 20 · Water Change · 30%]
+            [Delete Mon, Dec 7, 2026 · Sample: Planted 20 · Water Change · 30%]
+            # Nov 30, 2026
+            Sample: Planted 20 · Water Change
+            ·
+            40%
+            [Edit Mon, Nov 30, 2026 · Sample: Planted 20 · Water Change · 40%]
+            [Delete Mon, Nov 30, 2026 · Sample: Planted 20 · Water Change · 40%]
+            # Nov 23, 2026
+            Sample: Planted 20 · Water Change
+            ·
+            30%
+            [Edit Mon, Nov 23, 2026 · Sample: Planted 20 · Water Change · 30%]
+            [Delete Mon, Nov 23, 2026 · Sample: Planted 20 · Water Change · 30%]
+            # Nov 20, 2026
+            Sample: Planted 20 · Cleaned Canister Filter
+            [Edit Fri, Nov 20, 2026 · Sample: Planted 20 · Filter Clean · Canister ]
+            [Delete Fri, Nov 20, 2026 · Sample: Planted 20 · Filter Clean · Caniste]
+            # Nov 16, 2026
+            Sample: Planted 20 · Water Change
+            ·
+            30%
+            [Edit Mon, Nov 16, 2026 · Sample: Planted 20 · Water Change · 30%]
+            [Delete Mon, Nov 16, 2026 · Sample: Planted 20 · Water Change · 30%]
+            # Nov 9, 2026
+            Sample: Planted 20 · Water Change
+            ·
+            30%
+            [Edit Mon, Nov 9, 2026 · Sample: Planted 20 · Water Change · 30%]
+            [Delete Mon, Nov 9, 2026 · Sample: Planted 20 · Water Change · 30%]
+          [Log Something]
+            · Try anything on it: nothing in it is real, and it isn't in your Money.
+            Sample Tank
+            [Remove Sample Tank]
+    [tab: Tanks]
+    [tab: Today, 3 Due]
+    [tab: Log (selected)]
+    [tab: Money]
+    [tab: More]
+  Press Back Again To Leave

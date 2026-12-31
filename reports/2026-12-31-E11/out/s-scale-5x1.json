@@ -1,0 +1,314 @@
+{
+ "rows": [
+  {
+   "label": "cold start 1 (scripts → tanks drawn)",
+   "ms": 538,
+   "scriptsEval": 170,
+   "total": 874
+  },
+  {
+   "label": "cold start 2 (scripts → tanks drawn)",
+   "ms": 381,
+   "scriptsEval": 100,
+   "total": 650
+  },
+  {
+   "label": "tab today",
+   "ms": 108,
+   "sync": 40,
+   "nodes": 159,
+   "writes": "0 writes 0.00 MB"
+  },
+  {
+   "label": "tab tanks",
+   "ms": 79,
+   "sync": 33,
+   "nodes": 135,
+   "writes": "0 writes 0.00 MB"
+  },
+  {
+   "label": "tab log",
+   "ms": 246,
+   "sync": 185,
+   "nodes": 1036,
+   "writes": "0 writes 0.00 MB"
+  },
+  {
+   "label": "tab money",
+   "ms": 150,
+   "sync": 87,
+   "nodes": 285,
+   "writes": "0 writes 0.00 MB"
+  },
+  {
+   "label": "tab more",
+   "ms": 104,
+   "sync": 21,
+   "nodes": 285,
+   "writes": "0 writes 0.00 MB"
+  },
+  {
+   "label": "tab tanks",
+   "ms": 122,
+   "sync": 54,
+   "nodes": 135,
+   "writes": "0 writes 0.00 MB"
+  },
+  {
+   "label": "Tanks: Photo Cards view",
+   "ms": 115,
+   "sync": 51,
+   "nodes": 284
+  },
+  {
+   "label": "Tanks: List view",
+   "ms": 85,
+   "sync": 33,
+   "nodes": 135
+  },
+  {
+   "label": "tab log (again)",
+   "ms": 224,
+   "sync": 167,
+   "rows": 60,
+   "nodes": 1036
+  },
+  {
+   "label": "Log: filter Tests",
+   "ms": 194,
+   "sync": 157,
+   "rows": 60
+  },
+  {
+   "label": "Log: Show More",
+   "ms": 289,
+   "sync": 246,
+   "rows": 120
+  },
+  {
+   "label": "Log: filter All",
+   "ms": 117,
+   "sync": 82,
+   "rows": 60
+  },
+  {
+   "label": "open a tank",
+   "ms": 439,
+   "sync": 311,
+   "nodes": 858
+  },
+  {
+   "label": "tank tab water",
+   "ms": 44,
+   "sync": 9,
+   "nodes": 858,
+   "chartDots": 87
+  },
+  {
+   "label": "tank tab livestock",
+   "ms": 42,
+   "sync": 7,
+   "nodes": 858
+  },
+  {
+   "label": "tank tab log",
+   "ms": 71,
+   "sync": 9,
+   "nodes": 854
+  },
+  {
+   "label": "tank tab overview",
+   "ms": 201,
+   "sync": 165,
+   "nodes": 858
+  },
+  {
+   "label": "water: overlay ph",
+   "ms": 263,
+   "sync": 163,
+   "nodes": 908
+  },
+  {
+   "label": "water: 🧪 Doses marks",
+   "ms": 252,
+   "sync": 172,
+   "nodes": 930
+  },
+  {
+   "label": "tank log: Show More",
+   "ms": 220,
+   "sync": 184,
+   "rows": 24
+  },
+  {
+   "label": "💧 Water Change: open its menu",
+   "ms": 39,
+   "sync": 5
+  },
+  {
+   "label": "💧 Water Change: pick → toast",
+   "ms": 367,
+   "sync": 10,
+   "toast": "✅ Logged: Water Change · Tank 01 Reef-Safe · 10%",
+   "writes": "4 writes 0.65 MB"
+  },
+  {
+   "label": "Fed → toast",
+   "ms": 361,
+   "sync": 12,
+   "toast": "✅ Logged: Fed · Tank 01 Reef-Safe · Micro Pellets",
+   "writes": "4 writes 0.65 MB"
+  },
+  {
+   "label": "Test: open the form",
+   "ms": 233,
+   "sync": 196
+  },
+  {
+   "label": "Test: Log → toast",
+   "ms": 421,
+   "sync": 12,
+   "toast": "✅ Logged: Test · Tank 01 Reef-Safe · Temp 78°F · p",
+   "writes": "4 writes 0.65 MB"
+  },
+  {
+   "label": "Edit Tank: open",
+   "ms": 280,
+   "sync": 188
+  },
+  {
+   "label": "Edit Tank: Save (notes changed)",
+   "ms": 1081,
+   "sync": 496,
+   "toast": "✅ Saved Tank 01 Reef-Safe",
+   "writes": "4 writes 0.03 MB"
+  },
+  {
+   "label": "tab today (after the logs)",
+   "ms": 111,
+   "sync": 40,
+   "nodes": 209
+  },
+  {
+   "label": "Today: Log All: Feed · 4 Tanks (2nd tap) → toast",
+   "ms": 209,
+   "sync": 37,
+   "toast": "✅ Logged Feeding For 4 Tanks",
+   "writes": "5 writes 0.67 MB"
+  },
+  {
+   "label": "Search: open",
+   "ms": 113,
+   "sync": 39
+  },
+  {
+   "label": "Search: type \"n\"",
+   "ms": 49,
+   "sync": 14,
+   "nodes": 440
+  },
+  {
+   "label": "Search: type \"ne\"",
+   "ms": 43,
+   "sync": 9,
+   "nodes": 331
+  },
+  {
+   "label": "Search: type \"neo\"",
+   "ms": 39,
+   "sync": 4,
+   "nodes": 188
+  },
+  {
+   "label": "Search: type \"neon\"",
+   "ms": 37,
+   "sync": 4,
+   "nodes": 188
+  },
+  {
+   "label": "Search: type \"Tank 07\"",
+   "ms": 44,
+   "sync": 9,
+   "nodes": 296
+  },
+  {
+   "label": "Search: type \"nitrate\"",
+   "ms": 42,
+   "sync": 8,
+   "nodes": 296
+  },
+  {
+   "label": "tab money",
+   "ms": 120,
+   "sync": 66,
+   "nodes": 285
+  },
+  {
+   "label": "Money: period sheet",
+   "ms": 90,
+   "sync": 54
+  },
+  {
+   "label": "Money: All Time",
+   "ms": 102,
+   "sync": 67,
+   "nodes": 236
+  },
+  {
+   "label": "Money: Transactions",
+   "ms": 102,
+   "sync": 68,
+   "nodes": 414
+  },
+  {
+   "label": "Money: Breakdown",
+   "ms": 84,
+   "sync": 50,
+   "nodes": 236
+  },
+  {
+   "label": "Export: Full Backup file made",
+   "ms": 2,
+   "size": "0.37 MB"
+  },
+  {
+   "label": "Export: Full Log CSV made",
+   "ms": 7,
+   "size": "0.06 MB"
+  },
+  {
+   "label": "Restore: read the backup (parseBackup)",
+   "ms": 13,
+   "ok": true,
+   "log": 899
+  },
+  {
+   "label": "Restore: pick the file → preview",
+   "ms": 93,
+   "sync": 17,
+   "detail": "5 Active, 0 Archived · made Dec 30, 2026, 6:30 PM · this replaces everything on "
+  },
+  {
+   "label": "Restore: Replace Everything → done",
+   "ms": 207,
+   "sync": 4,
+   "msg": "✅ Imported 5 tanks, 899 log entries and 40 supplies. Changed your mind? Undo Last Import i",
+   "writes": "15 writes 1.75 MB"
+  }
+ ],
+ "notes": [
+  "data: 5 tanks, 892 entries, log.json 0.33 MB (made/read in 4 ms)",
+  "Tanks: 5 tiles drawn of 5",
+  "water tab: 7 overlay choices, 85 svg",
+  "WC menu first choice: 10% Water Change",
+  "search \"neon\": ? · nodes 188",
+  "after the restore: 899 entries (was 892)",
+  "automatic backup files: fishroom/auto-backup.json.new 0.39 MB, fishroom/auto-backup.json 0.39 MB",
+  "heap used 315.32 MB, rss 440.48 MB"
+ ],
+ "tanks": 5,
+ "years": 1,
+ "entries": 892,
+ "logMB": 0.34,
+ "load": "0.21 1.13 3.07"
+}

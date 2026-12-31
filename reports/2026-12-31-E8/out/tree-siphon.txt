@@ -1,0 +1,956 @@
+
+### page Tanks:Siphon: Tanks   (path: main)
+  Siphon: Tanks, heading
+  Search, button
+  Add A Tank, button
+  More Options, button [expanded=false, haspopup=menu]
+  Today: 5 Due, 4 Overdue, button
+  Show, group
+  All 3, button [pressed=true]
+  Fish 1, button [pressed=false]
+  Invertebrates 1, button [pressed=false]
+  Amphibian 1, button [pressed=false]
+  Supplies, button [pressed=false]
+  Your Tanks, heading
+  Show Tanks As, group
+  List, button [pressed=true]
+  Photo Cards, button [pressed=false]
+  Black Rose, 40 gal, Water Change Overdue 1d, Out Of Range: Nitrate 25 ppm, button
+  Lotl Lounge, 40 gal, Water Change In 5d, button
+  Murder Bowl, 29 gal, Water Change Overdue 9d, button
+  Log Something, button
+  Siphon, navigation
+  Sections, tablist
+  Tanks, tab [selected=true]
+  Today, 5 Due, tab [selected=false]
+  Log, tab [selected=false]
+  Money, tab [selected=false]
+  More, tab [selected=false]
+  (no name), status
+
+### page Today:Today   (path: today)
+  Today, heading
+  Search, button
+  Out Of Range, heading
+  Out Of Range: Nitrate 25 ppm, Black Rose. Nitrate Target 0–20 ppm, button
+  Done Today, progressbar
+  Due Now, heading
+  Clean Canister Filter, Black Rose, 615 Days Overdue, button
+  Log: Clean Canister Filter, Black Rose, button
+  Clean HOB Filter, Murder Bowl, 312 Days Overdue, button
+  Log: Clean HOB Filter, Murder Bowl, button
+  Water Change · 2 Tanks Overdue: Murder Bowl, Black Rose, button [expanded=false]
+  Log All: Water Change · 2 Tanks Overdue, button
+  Feeding, heading
+  Feed Micro Pellets, Black Rose, button
+  Log: Feed Micro Pellets, Black Rose, button
+  Done Today, heading
+  Done: Fed Axolotl Pellets, Lotl Lounge, button
+  Done, img
+  Upcoming, heading
+  Tue, Dec 22: Feed Axolotl Pellets, Lotl Lounge, button
+  Fri, Dec 25: 30% Water Change, Lotl Lounge, button
+  Siphon, navigation
+  Sections, tablist
+  Tanks, tab [selected=false]
+  Today, 5 Due, tab [selected=true]
+  Log, tab [selected=false]
+  Money, tab [selected=false]
+  More, tab [selected=false]
+  (no name), status
+
+### page Log:Log   (path: log)
+  Log, heading
+  Search, button
+  Show, group
+  All, button [pressed=true]
+  Water, button [pressed=false]
+  Tests, button [pressed=false]
+  Feeding, button [pressed=false]
+  Livestock, button [pressed=false]
+  Today, heading
+  Edit Sun, Dec 20 · Lotl Lounge · Fed · Axolotl Pellets, button
+  Delete Sun, Dec 20 · Lotl Lounge · Fed · Axolotl Pellets, button
+  Dec 18, heading
+  Edit Fri, Dec 18 · Black Rose · Test, button
+  Delete Fri, Dec 18 · Black Rose · Test, button
+  Edit Fri, Dec 18 · Lotl Lounge · Water Change · 30%, button
+  Delete Fri, Dec 18 · Lotl Lounge · Water Change · 30%, button
+  Dec 12, heading
+  Edit Sat, Dec 12 · Black Rose · Water Change · 30%, button
+  Delete Sat, Dec 12 · Black Rose · Water Change · 30%, button
+  Dec 1, heading
+  Edit Tue, Dec 1 · Murder Bowl · Water Change · 50%, button
+  Delete Tue, Dec 1 · Murder Bowl · Water Change · 50%, button
+  Nov 1, heading
+  Edit Sun, Nov 1 · Black Rose · Added · Ember Tetras · 12, button
+  Delete Sun, Nov 1 · Black Rose · Added · Ember Tetras · 12, button
+  Log Something, button
+  Siphon, navigation
+  Sections, tablist
+  Tanks, tab [selected=false]
+  Today, 5 Due, tab [selected=false]
+  Log, tab [selected=true]
+  Money, tab [selected=false]
+  More, tab [selected=false]
+  (no name), status
+
+### page Money:Money   (path: money)
+  Money, region
+  Money, heading
+  Search Transactions, button
+  Log A Purchase, button
+  Log A Sale, button
+  Tank Journal, button
+  Log A Purchase Or Sale, button [expanded=false, haspopup=menu]
+  Siphon, navigation
+  Sections, tablist
+  Tanks, tab [selected=false]
+  Today, 5 Due, tab [selected=false]
+  Log, tab [selected=false]
+  Money, tab [selected=true]
+  More, tab [selected=false]
+  (no name), status
+
+### page More:More   (path: more)
+  (no name), main
+  More, heading
+  Siphon Pro Unlocked: Thank You!, button
+  Your Data, heading
+  Your Data, group
+  Backup & Restore Automatic Backup: None Yet (Made Weekly), button
+  Import From A Spreadsheet Also Controller Logs And ICP Results, button
+  Tank Journal, button
+  Tools, heading
+  Tools, group
+  Away Dates Mark A Trip So Nothing Shows Late, button
+  Pet Sitter Sheet Feeding Days And Contacts For A Trip, button
+  Maintenance Days Due Dates On The Days You Do Tank Work, button
+  Calculators Water Change, Dosing, Volume, button
+  Help, heading
+  Help, group
+  Quick Tips, button
+  What's New Notes For Recent Versions, button
+  Help & Feedback Report A Problem, Send An Idea, button
+  Share Siphon Send It To A Friend, button
+  About Build: local, button
+  More From One More Tank Studio, heading
+  Visit One More Tank Studio Our Apps On The Web, button
+  (no name), status
+  Siphon, navigation
+  Sections, tablist
+  Tanks, tab [selected=false]
+  Today, 5 Due, tab [selected=false]
+  Log, tab [selected=false]
+  Money, tab [selected=false]
+  More, tab [selected=true]
+  (no name), status
+
+### sheet:Add A Tank   (path: add)  [modal div.modal.newtank.k-full ""]
+  Add A Tank, dialog
+  Add A Tank, heading
+  Close, button
+  (no name), group
+  Basics, button
+  Name, textbox
+  Group, combobox [value="Fish"]
+  Planned (Not Set Up Yet), checkbox [unchecked]
+  Track Cycling (New Tank), checkbox [unchecked]
+  Volume gal, textbox
+  Length, textbox
+  Width, textbox
+  Height, textbox
+  Started, textbox
+  Start Note, textbox
+  (no name), group
+  Schedules, button
+  Remind Me Every 7 Days, button [pressed=false]
+  Just Track, button [pressed=false]
+  Water Change Every (Days), textbox
+  Test Every (Days), textbox
+  Top Off Every (Days), textbox
+  Feed Every (Days), textbox
+  Usual Food, textbox
+  Sun, checkbox [unchecked]
+  Mon, checkbox [unchecked]
+  Tue, checkbox [unchecked]
+  Wed, checkbox [unchecked]
+  Thu, checkbox [unchecked]
+  Fri, checkbox [unchecked]
+  Sat, checkbox [unchecked]
+  Quarantine Tank, checkbox [unchecked]
+  Quarantine Days, textbox
+  (no name), group
+  Livestock, button
+  + Add Livestock, button
+  (no name), group
+  Equipment, button
+  (no name), group
+  Water Targets, button
+  (no name), group
+  Regular Doses, button
+  (no name), group
+  Plants, button
+  (no name), group
+  Other Notes Stock, equipment, lights or anything else, button
+  Cancel, button
+  Save, button
+
+### sheet:Log   (path: logsheet)  [modal div.modal.k-sheet ""]
+  Log, dialog
+  Log, heading
+  Close, button
+  Several Tanks, button [pressed=false]
+  Tank, radiogroup
+  Black Rose, radio [checked=true]
+  Lotl Lounge, radio [checked=false]
+  Murder Bowl, radio [checked=false]
+  What You Did, group
+  Water Change, button
+  Top Off, button
+  Fed, button
+  Test, button
+  Filter, button
+  Trim, button
+  Treat, button
+  Health, button
+  Dosed, button
+  Note, button
+  Livestock, button
+  Loss, button
+  Purchase, button
+  Sale, button
+
+### sheet:Search   (path: search)  [modal div.modal.k-full ""]
+  Search, dialog
+  Search, heading
+  Close, button
+  Search, searchbox
+
+### sheet:Black Rose · Overview   (path: detail)  [modal div.modal.tpage ""]
+  Black Rose, dialog
+  Back, button
+  Share Tank, button
+  More Options, button [expanded=false, haspopup=menu]
+  Black Rose, heading
+  Log Something, group
+  Water Change, button [expanded=false, haspopup=menu]
+  Fed, button
+  Test, button
+  Top Off, button [expanded=false, haspopup=menu]
+  Dosed, button
+  More: Everything You Can Log, button
+  Tank Sections, tablist
+  Overview, tab [selected=true]
+  Water, tab [selected=false]
+  Livestock, tab [selected=false]
+  Log, tab [selected=false]
+  Overview, tabpanel
+  Water Change: Overdue 1d, Last Dec 12, 30%. Log Water Change, button
+  Feeding: No Feeding Logged. Log Feeding, button
+  Last Test: 2d Ago, Nitrate 25 ppm. Log Water Test, button
+  Gear: Overdue 615d, Canister Filter. Log Filter Clean, button
+  Equipment, heading
+  Cleaned Canister Filter, button
+  Add A Job, button
+  Status, heading
+  Tank Details, heading
+  Edit Tank, button
+  Move Livestock, button
+  Log Something For Black Rose, button
+
+### sheet:Lotl Lounge · Overview   (path: detail2)  [modal div.modal.tpage ""]
+  Lotl Lounge, dialog
+  Back, button
+  Share Tank, button
+  More Options, button [expanded=false, haspopup=menu]
+  Lotl Lounge, heading
+  Log Something, group
+  Water Change, button [expanded=false, haspopup=menu]
+  Fed, button
+  Test, button
+  Top Off, button [expanded=false, haspopup=menu]
+  Dosed, button
+  More: Everything You Can Log, button
+  Tank Sections, tablist
+  Overview, tab [selected=true]
+  Water, tab [selected=false]
+  Livestock, tab [selected=false]
+  Log, tab [selected=false]
+  Overview, tabpanel
+  Water Change: In 5d, Last Dec 18, 30%. Log Water Change, button
+  Feeding: Fed Today, Next Tue, Dec 22. Log Feeding, button
+  Last Test: None Yet. Log Water Test, button
+  Equipment, heading
+  Add Equipment, button
+  Add A Job, button
+  Status, heading
+  Add The Date This Tank Started, button
+  Tank Details, heading
+  Edit Tank, button
+  Move Livestock, button
+  Log Something For Lotl Lounge, button
+
+### sheet:Murder Bowl · Overview   (path: main → Murder Bowl, 29 gal, Water Change Overdue 9d)  [modal div.modal.tpage ""]
+  Murder Bowl, dialog
+  Back, button
+  Share Tank, button
+  More Options, button [expanded=false, haspopup=menu]
+  Murder Bowl, heading
+  Log Something, group
+  Water Change, button [expanded=false, haspopup=menu]
+  Fed, button
+  Test, button
+  Top Off, button [expanded=false, haspopup=menu]
+  Dosed, button
+  More: Everything You Can Log, button
+  Tank Sections, tablist
+  Overview, tab [selected=true]
+  Water, tab [selected=false]
+  Livestock, tab [selected=false]
+  Log, tab [selected=false]
+  Overview, tabpanel
+  Water Change: Overdue 9d, Last Dec 1, 50%. Log Water Change, button
+  Last Test: None Yet. Log Water Test, button
+  Gear: Overdue 312d, HOB Filter. Log Filter Clean, button
+  Equipment, heading
+  Cleaned HOB Filter, button
+  Add A Job, button
+  Status, heading
+  Tank Details, heading
+  Edit Tank, button
+  Move Livestock, button
+  Log Something For Murder Bowl, button
+
+### sheet:Sale   (path: money → Log A Sale)  [modal div.modal.small.k-full ""]
+  Sale, dialog
+  Sale, heading
+  Close, button
+  For Which Tank, combobox [value="General (No Tank)"]
+  What, textbox
+  How Many, textbox
+  Total Received $, textbox
+  Buyer (Optional), textbox
+  Platform (Optional), textbox
+  Fees $ (Optional), textbox
+  Category, combobox [value="Other"]
+  Note (Optional), textbox
+  Date, textbox [value="2026-12-20"]
+  Save, button
+
+### sheet:Tank Journal   (path: money → Tank Journal)  [modal div.modal.small.shmodal ""]
+  Tank Journal, dialog
+  Tank Journal, heading
+  Close, button
+  Page 1 Of 5: Tank Journal: All Tanks, img
+  Previous Page, button [disabled]
+  Next Page, button
+  Share PDF, button
+  Save PDF, button
+  Tank, combobox [value="All Tanks"]
+  Period, group
+  This Year, button [pressed=true]
+  Last Year, button [pressed=false]
+  All Time, button [pressed=false]
+  Custom Dates, button [pressed=false]
+  Kept By (Optional), textbox
+  Include, group
+  Cover, button [pressed=true]
+  Summary, button [pressed=true]
+  Livestock, button [pressed=true]
+  Losses, button [pressed=true]
+  Water, button [pressed=true]
+  Maintenance, button [pressed=true]
+  Money, button [pressed=true]
+  Photos, button [pressed=true]
+  Notes, button [pressed=true]
+
+### sheet:Away Dates   (path: more → Away Dates Mark A Trip So Nothing Shows Late)  [modal div.k-full[id=awayov] ""]
+  Away Dates, dialog
+  Away Dates, heading
+  Close, button
+  Add A Trip, button
+  Pet Sitter Sheet, button
+  No Trips Yet, heading
+
+### sheet:Pet Sitter Sheet   (path: more → Pet Sitter Sheet Feeding Days And Contacts For A Trip)  [modal div.k-full[id=sitterov] ""]
+  Pet Sitter Sheet, dialog
+  Pet Sitter Sheet, heading
+  Close, button
+  Dates Away, heading
+  Leave, textbox [value="2026-12-21"]
+  Back, textbox [value="2026-12-27"]
+  Include, heading
+  Include, group
+  Black Rose, button [pressed=true]
+  Murder Bowl, button [pressed=true]
+  Lotl Lounge, button [pressed=true]
+  Pick All, button
+  Pick None, button
+  Contacts, heading
+  Your Name, textbox
+  Your Phone, textbox
+  Backup Contact, textbox
+  Backup Phone, textbox
+  Fish Store Or Vet, textbox
+  Fish Store Or Vet Phone, textbox
+  Notes For The Sitter, heading
+  Where the food is, the door code, anything else., textbox
+  (no name), group
+  Notes For Each Tank, button
+  Save Details, button
+  Preview, heading
+  Page 1 Of 3, img
+  Previous Page, button [disabled]
+  Next Page, button
+  Share, heading
+  Share PDF, button
+  Share Image, button
+  Copy As Text, button
+
+### sheet:Maintenance Days   (path: more → Maintenance Days Due Dates On The Days You Do Tank Work)  [modal div.modal.k-full ""]
+  Maintenance Days, dialog
+  Maintenance Days, heading
+  Close, button
+  Days You Do Tank Work, group
+  Monday, button [pressed=false]
+  Tuesday, button [pressed=false]
+  Wednesday, button [pressed=false]
+  Thursday, button [pressed=false]
+  Friday, button [pressed=false]
+  Saturday, button [pressed=false]
+  Sunday, button [pressed=false]
+  Move Due Dates, group
+  Earlier, button [pressed=false]
+  Closest, button [pressed=true]
+  Later, button [pressed=false]
+  Cancel, button
+  Save, button
+
+### sheet:Calculators · Water   (path: more → Calculators Water Change, Dosing, Volume)  [modal div.modal.small.calc ""]
+  Calculators, dialog
+  Calculators, heading
+  Close, button
+  Calculator, tablist
+  Water Change, tab [selected=true]
+  Dosing, tab [selected=false]
+  Medication, tab [selected=false]
+  Tank Volume, tab [selected=false]
+  Units, tab [selected=false]
+  Tank, combobox [value="No Tank"]
+  Water Volume gal, textbox
+  (no name), alert
+  Water Change, tabpanel
+  Change %, textbox
+  (no name), alert
+  Or Amount gal, textbox
+  (no name), alert
+  First %, textbox
+  (no name), alert
+  Second %, textbox
+  (no name), alert
+  Nitrate Now (ppm), textbox
+  (no name), alert
+  In New Water (ppm), textbox
+  (no name), alert
+
+### sheet:Log From Anywhere   (path: more → Quick Tips)  [modal div.sheet.k-sheet ""]
+  Log From Anywhere, dialog
+  Log From Anywhere, heading
+  Skip, button
+  Next, button
+
+### sheet:What's New   (path: more → What's New Notes For Recent Versions)  [modal div.au_box.k-sheet ""]
+  What's New, dialog
+  What's New, heading
+  Close, button
+
+### page More:About   (path: more → About Build: local)
+  (no name), main
+  Back, button
+  About, heading
+  (no name), status
+  Rate Siphon On Google Play, button
+  Privacy Policy, button
+  Siphon, navigation
+  Sections, tablist
+  Tanks, tab [selected=false]
+  Today, 5 Due, tab [selected=false]
+  Log, tab [selected=false]
+  Money, tab [selected=false]
+  More, tab [selected=true]
+  (no name), status
+
+### sheet:Black Rose · Log   (path: logsheet → Test)  [modal div.modal.tpage ""]
+  Black Rose, dialog
+  Back, button
+  Share Tank, button
+  More Options, button [expanded=false, haspopup=menu]
+  Black Rose, heading
+  Log Something, group
+  Water Change, button [expanded=false, haspopup=menu]
+  Fed, button
+  Test, button
+  Top Off, button [expanded=false, haspopup=menu]
+  Dosed, button
+  More: Everything You Can Log, button
+  Tank Sections, tablist
+  Overview, tab [selected=false]
+  Water, tab [selected=false]
+  Livestock, tab [selected=false]
+  Log, tab [selected=true]
+  Log, tabpanel
+  Log Something, heading
+  Back To Log, button
+  What To Log, combobox [value="Test"]
+  Temp, textbox
+  pH, textbox
+  Nitrate, textbox
+  Test Timer, group
+  1 Min, button
+  3 Min, button
+  5 Min, button
+  Note (Optional), textbox
+  Date, textbox [value="2026-12-20"]
+  Time, textbox [value="10:00"]
+  Log, button
+  Recent, heading
+  Edit Fri, Dec 18 · Black Rose · Test, button
+  Delete Fri, Dec 18 · Black Rose · Test, button
+  Edit Sat, Dec 12 · Black Rose · Water Change · 30%, button
+  Delete Sat, Dec 12 · Black Rose · Water Change · 30%, button
+  Edit Sun, Nov 1 · Black Rose · Added · Ember Tetras · 12, button
+  Delete Sun, Nov 1 · Black Rose · Added · Ember Tetras · 12, button
+
+### sheet:Black Rose · Water   (path: detail → Water)  [modal div.modal.tpage ""]
+  Black Rose, dialog
+  Back, button
+  Share Tank, button
+  More Options, button [expanded=false, haspopup=menu]
+  Black Rose, heading
+  Log Something, group
+  Water Change, button [expanded=false, haspopup=menu]
+  Fed, button
+  Test, button
+  Top Off, button [expanded=false, haspopup=menu]
+  Dosed, button
+  More: Everything You Can Log, button
+  Tank Sections, tablist
+  Overview, tab [selected=false]
+  Water, tab [selected=true]
+  Livestock, tab [selected=false]
+  Log, tab [selected=false]
+  Water, tabpanel
+  (no name), group
+  Graph, button
+  Temp, button [pressed=false]
+  pH, button [pressed=false]
+  Nitrate, button [pressed=true]
+  Last Test, heading
+  Log Something For Black Rose, button
+
+### sheet:Black Rose · Livestock   (path: detail → Livestock)  [modal div.modal.tpage ""]
+  Black Rose, dialog
+  Back, button
+  Share Tank, button
+  More Options, button [expanded=false, haspopup=menu]
+  Black Rose, heading
+  Log Something, group
+  Water Change, button [expanded=false, haspopup=menu]
+  Fed, button
+  Test, button
+  Top Off, button [expanded=false, haspopup=menu]
+  Dosed, button
+  More: Everything You Can Log, button
+  Tank Sections, tablist
+  Overview, tab [selected=false]
+  Water, tab [selected=false]
+  Livestock, tab [selected=true]
+  Log, tab [selected=false]
+  Livestock, tabpanel
+  Livestock How Counts Work, heading
+  How Counts Work, button [expanded=false]
+  Log A Loss: Ember Tetras, button
+  Breeding, heading
+  (no name), group
+  Ember Tetras Fish · 12 Now Nothing logged yet., button
+  Plants, heading
+  Add Plants, button
+  Log Something For Black Rose, button
+
+### sheet:Add A Job   (path: detail → Add A Job)  [modal div.modal.small.k-full ""]
+  Add A Job, dialog
+  Add A Job, heading
+  Close, button
+  Name, textbox
+  Repeat, combobox [value="Every N Days"]
+  Every How Many Days, textbox [value="7"]
+  First Due, textbox [value="2026-12-20"]
+  Notes (Optional), textbox
+  Cancel, button
+  Add Job, button
+
+### sheet:Edit Black Rose   (path: detail → Edit Tank)  [modal div.modal.k-full ""]
+  Edit Black Rose, dialog
+  Edit Black Rose, heading
+  Close, button
+  (no name), group
+  Basics, button
+  Name, textbox [value="Black Rose"]
+  Group, combobox [value="Fish"]
+  Planned (Not Set Up Yet), checkbox [unchecked]
+  Volume gal, textbox [value="40"]
+  Length, textbox
+  Width, textbox
+  Height, textbox
+  Started, textbox [value="2025-03-15"]
+  Start Note, textbox
+  (no name), group
+  Schedules, button
+  (no name), group
+  Livestock, button
+  (no name), group
+  Equipment, button
+  (no name), group
+  Water Targets, button
+  (no name), group
+  Regular Doses, button
+  (no name), group
+  Plants, button
+  (no name), group
+  Other Notes Stock, equipment, lights or anything else, button
+  Cancel, button
+  Save, button
+
+### sheet:Move Livestock   (path: detail → Move Livestock)  [modal div.modal.small.k-full ""]
+  Move Livestock, dialog
+  Move Livestock, heading
+  Close, button
+  Destination Tank, combobox [value="Lotl Lounge"]
+  Livestock, combobox [value="Ember Tetras"]
+  Count, textbox
+  Date, textbox [value="2026-12-20"]
+  Cancel, button
+  Save, button
+
+### sheet:Lotl Lounge · Log   (path: detail2 → Test)  [modal div.modal.tpage ""]
+  Lotl Lounge, dialog
+  Back, button
+  Share Tank, button
+  More Options, button [expanded=false, haspopup=menu]
+  Lotl Lounge, heading
+  Log Something, group
+  Water Change, button [expanded=false, haspopup=menu]
+  Fed, button
+  Test, button
+  Top Off, button [expanded=false, haspopup=menu]
+  Dosed, button
+  More: Everything You Can Log, button
+  Tank Sections, tablist
+  Overview, tab [selected=false]
+  Water, tab [selected=false]
+  Livestock, tab [selected=false]
+  Log, tab [selected=true]
+  Log, tabpanel
+  Log Something, heading
+  What To Log, combobox [value="Test"]
+  Temp, textbox
+  pH, textbox
+  Ammonia, textbox
+  Nitrite, textbox
+  Nitrate, textbox
+  GH, textbox
+  KH, textbox
+  Test Timer, group
+  1 Min, button
+  3 Min, button
+  5 Min, button
+  Note (Optional), textbox
+  Date, textbox [value="2026-12-20"]
+  Time, textbox [value="10:00"]
+  Log, button
+  Recent, heading
+  Edit Sun, Dec 20 · Lotl Lounge · Fed · Axolotl Pellets, button
+  Delete Sun, Dec 20 · Lotl Lounge · Fed · Axolotl Pellets, button
+  Edit Fri, Dec 18 · Lotl Lounge · Water Change · 30%, button
+  Delete Fri, Dec 18 · Lotl Lounge · Water Change · 30%, button
+
+### sheet:Lotl Lounge · Water   (path: detail2 → Water)  [modal div.modal.tpage ""]
+  Lotl Lounge, dialog
+  Back, button
+  Share Tank, button
+  More Options, button [expanded=false, haspopup=menu]
+  Lotl Lounge, heading
+  Log Something, group
+  Water Change, button [expanded=false, haspopup=menu]
+  Fed, button
+  Test, button
+  Top Off, button [expanded=false, haspopup=menu]
+  Dosed, button
+  More: Everything You Can Log, button
+  Tank Sections, tablist
+  Overview, tab [selected=false]
+  Water, tab [selected=true]
+  Livestock, tab [selected=false]
+  Log, tab [selected=false]
+  Water, tabpanel
+  Log A Test, button
+  Log Something For Lotl Lounge, button
+
+### sheet:Lotl Lounge · Livestock   (path: detail2 → Livestock)  [modal div.modal.tpage ""]
+  Lotl Lounge, dialog
+  Back, button
+  Share Tank, button
+  More Options, button [expanded=false, haspopup=menu]
+  Lotl Lounge, heading
+  Log Something, group
+  Water Change, button [expanded=false, haspopup=menu]
+  Fed, button
+  Test, button
+  Top Off, button [expanded=false, haspopup=menu]
+  Dosed, button
+  More: Everything You Can Log, button
+  Tank Sections, tablist
+  Overview, tab [selected=false]
+  Water, tab [selected=false]
+  Livestock, tab [selected=true]
+  Log, tab [selected=false]
+  Livestock, tabpanel
+  Livestock How Counts Work, heading
+  How Counts Work, button [expanded=false]
+  Add Livestock, button
+  Plants, heading
+  Add Plants, button
+  Log Something For Lotl Lounge, button
+
+### sheet:Edit Lotl Lounge   (path: detail2 → Add Equipment)  [modal div.modal.k-full ""]
+  Edit Lotl Lounge, dialog
+  Edit Lotl Lounge, heading
+  Close, button
+  (no name), group
+  Basics, button
+  Name, textbox [value="Lotl Lounge"]
+  Group, combobox [value="Amphibian"]
+  Planned (Not Set Up Yet), checkbox [unchecked]
+  Volume gal, textbox [value="40"]
+  Length, textbox
+  Width, textbox
+  Height, textbox
+  Started, textbox
+  Start Note, textbox
+  (no name), group
+  Schedules, button
+  (no name), group
+  Livestock, button
+  (no name), group
+  Equipment, button
+  Equipment Name, textbox
+  Kind, combobox [value="Canister"]
+  Every How Many Days, textbox
+  Remove Row, button
+  Button Says, combobox [value="Done"]
+  Second Button, combobox [value="None"]
+  Last Done, textbox
+  + Add Equipment, button
+  (no name), group
+  Water Targets, button
+  (no name), group
+  Regular Doses, button
+  (no name), group
+  Plants, button
+  (no name), group
+  Other Notes Stock, equipment, lights or anything else, button
+  Cancel, button
+  Save, button
+
+### sheet:Murder Bowl · Log   (path: main → Murder Bowl, 29 gal, Water Change Overdue 9d → Test)  [modal div.modal.tpage ""]
+  Murder Bowl, dialog
+  Back, button
+  Share Tank, button
+  More Options, button [expanded=false, haspopup=menu]
+  Murder Bowl, heading
+  Log Something, group
+  Water Change, button [expanded=false, haspopup=menu]
+  Fed, button
+  Test, button
+  Top Off, button [expanded=false, haspopup=menu]
+  Dosed, button
+  More: Everything You Can Log, button
+  Tank Sections, tablist
+  Overview, tab [selected=false]
+  Water, tab [selected=false]
+  Livestock, tab [selected=false]
+  Log, tab [selected=true]
+  Log, tabpanel
+  Log Something, heading
+  What To Log, combobox [value="Test"]
+  Temp, textbox
+  pH, textbox
+  Ammonia, textbox
+  Nitrite, textbox
+  Nitrate, textbox
+  GH, textbox
+  KH, textbox
+  Test Timer, group
+  1 Min, button
+  3 Min, button
+  5 Min, button
+  Note (Optional), textbox
+  Date, textbox [value="2026-12-20"]
+  Time, textbox [value="10:00"]
+  Log, button
+  Recent, heading
+  Edit Tue, Dec 1 · Murder Bowl · Water Change · 50%, button
+  Delete Tue, Dec 1 · Murder Bowl · Water Change · 50%, button
+
+### sheet:Murder Bowl · Water   (path: main → Murder Bowl, 29 gal, Water Change Overdue 9d → Water)  [modal div.modal.tpage ""]
+  Murder Bowl, dialog
+  Back, button
+  Share Tank, button
+  More Options, button [expanded=false, haspopup=menu]
+  Murder Bowl, heading
+  Log Something, group
+  Water Change, button [expanded=false, haspopup=menu]
+  Fed, button
+  Test, button
+  Top Off, button [expanded=false, haspopup=menu]
+  Dosed, button
+  More: Everything You Can Log, button
+  Tank Sections, tablist
+  Overview, tab [selected=false]
+  Water, tab [selected=true]
+  Livestock, tab [selected=false]
+  Log, tab [selected=false]
+  Water, tabpanel
+  Log A Test, button
+  Log Something For Murder Bowl, button
+
+### sheet:Murder Bowl · Livestock   (path: main → Murder Bowl, 29 gal, Water Change Overdue 9d → Livestock)  [modal div.modal.tpage ""]
+  Murder Bowl, dialog
+  Back, button
+  Share Tank, button
+  More Options, button [expanded=false, haspopup=menu]
+  Murder Bowl, heading
+  Log Something, group
+  Water Change, button [expanded=false, haspopup=menu]
+  Fed, button
+  Test, button
+  Top Off, button [expanded=false, haspopup=menu]
+  Dosed, button
+  More: Everything You Can Log, button
+  Tank Sections, tablist
+  Overview, tab [selected=false]
+  Water, tab [selected=false]
+  Livestock, tab [selected=true]
+  Log, tab [selected=false]
+  Livestock, tabpanel
+  Livestock How Counts Work, heading
+  How Counts Work, button [expanded=false]
+  Add Livestock, button
+  Plants, heading
+  Add Plants, button
+  Log Something For Murder Bowl, button
+
+### sheet:Calculators · Dosing   (path: more → Calculators Water Change, Dosing, Volume → Dosing)  [modal div.modal.small.calc ""]
+  Calculators, dialog
+  Calculators, heading
+  Close, button
+  Calculator, tablist
+  Water Change, tab [selected=false]
+  Dosing, tab [selected=true]
+  Medication, tab [selected=false]
+  Tank Volume, tab [selected=false]
+  Units, tab [selected=false]
+  Tank, combobox [value="No Tank"]
+  Water Volume gal, textbox
+  (no name), alert
+  Dosing, tabpanel
+  Product, textbox
+  (no name), alert
+  Dose mL, textbox
+  Dose Unit, combobox [value="mL"]
+  (no name), alert
+  Per gal, textbox
+  (no name), alert
+  New Water Only (Optional) gal, textbox
+  (no name), alert
+  Save To Tank's Doses, button
+
+### sheet:Calculators · Meds   (path: more → Calculators Water Change, Dosing, Volume → Medication)  [modal div.modal.small.calc ""]
+  Calculators, dialog
+  Calculators, heading
+  Close, button
+  Calculator, tablist
+  Water Change, tab [selected=false]
+  Dosing, tab [selected=false]
+  Medication, tab [selected=true]
+  Tank Volume, tab [selected=false]
+  Units, tab [selected=false]
+  Tank, combobox [value="No Tank"]
+  Water Volume gal, textbox
+  (no name), alert
+  Medication, tabpanel
+  Medicine, textbox
+  (no name), alert
+  Dose mL, textbox
+  Dose Unit, combobox [value="mL"]
+  (no name), alert
+  Per gal, textbox
+  (no name), alert
+  Course Length (Days), textbox
+  (no name), alert
+  Dose Every (Days), textbox
+  (no name), alert
+  Start Treatment, button
+
+### sheet:Calculators · Volume   (path: more → Calculators Water Change, Dosing, Volume → Tank Volume)  [modal div.modal.small.calc ""]
+  Calculators, dialog
+  Calculators, heading
+  Close, button
+  Calculator, tablist
+  Water Change, tab [selected=false]
+  Dosing, tab [selected=false]
+  Medication, tab [selected=false]
+  Tank Volume, tab [selected=true]
+  Units, tab [selected=false]
+  Tank, combobox [value="No Tank"]
+  Water Volume gal, textbox
+  (no name), alert
+  Tank Volume, tabpanel
+  Tank Shape, group
+  Rectangle, button [pressed=true]
+  Cylinder, button [pressed=false]
+  Bowfront, button [pressed=false]
+  Measured In, combobox [value="Inches"]
+  Show In, combobox [value="Gallons"]
+  Length, textbox
+  (no name), alert
+  Width, textbox
+  (no name), alert
+  Height, textbox
+  (no name), alert
+  Save To Tank, button
+
+### sheet:Calculators · Units   (path: more → Calculators Water Change, Dosing, Volume → Units)  [modal div.modal.small.calc ""]
+  Calculators, dialog
+  Calculators, heading
+  Close, button
+  Calculator, tablist
+  Water Change, tab [selected=false]
+  Dosing, tab [selected=false]
+  Medication, tab [selected=false]
+  Tank Volume, tab [selected=false]
+  Units, tab [selected=true]
+  Units, tabpanel
+  Hardness In dKH / dGH, textbox
+  Hardness In ppm, textbox
+  (no name), alert
+  Salinity In SG, textbox
+  Salinity In ppt, textbox
+  (no name), alert
+
+### sheet:Today Is Your List   (path: more → Quick Tips → Next)  [modal div.sheet.k-sheet ""]
+  Today Is Your List, dialog
+  Today Is Your List, heading
+  Skip, button
+  Next, button

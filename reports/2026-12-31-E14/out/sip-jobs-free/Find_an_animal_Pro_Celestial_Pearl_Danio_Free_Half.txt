@@ -1,0 +1,56 @@
+            # Siphon : Tanks
+            [Search]
+            [Add A Tank]
+            [More Options]
+            [Today: 6 Due, 2 Overdue]
+            [All 3 (pressed)]
+            [Fish 2]
+            [Shrimp 1]
+            [Supplies]
+            # Your Tanks
+            [List (pressed)]
+            [Photo Cards]
+            [Betta 5, 5 gal, Water Change Overdue 2d]
+            [Living Room 55, 55 gal, Water Change Due Today]
+            [Shrimp 10, 10 gal, Water Change In 4d]
+          [Log Something]
+            [Back]
+            [Share Tank]
+            [More Options]
+            # Betta 5
+            5 gal · Fish · Since Feb 2026
+            [Water Change]
+            [Fed]
+            [Test]
+            [Top Off]
+            [Dosed]
+            [More: Everything You Can Log]
+            [tab: Overview]
+            [tab: Water]
+            [tab: Livestock (selected)]
+            [tab: Log]
+            # Livestock How Counts Work
+            [How Counts Work]
+            Halfmoon Betta
+            [Find Species: Halfmoon Betta]
+            1
+            [Log A Loss: Halfmoon Betta]
+            [Is Halfmoon Betta Betta?]
+            → Betta
+            Halfmoon Betta
+            Betta splendens
+            [✓ Yes]
+            [Not This]
+            [Will It Fit? Check A Fish Before You Buy It For Betta 5]
+            # Breeding
+            [summary: Halfmoon Betta Fish · 1 Now Nothing logged yet.]
+            # Plants
+            No Plants Listed
+            Add them to see where each one grows.
+            [Add Plants]
+      [Log Something For Betta 5]
+    [tab: Tanks (selected)]
+    [tab: Today, 6 Due]
+    [tab: Log]
+    [tab: Money]
+    [tab: More]

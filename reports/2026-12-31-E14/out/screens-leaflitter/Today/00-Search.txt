@@ -1,0 +1,31 @@
+        # Today
+        [Search]
+        [Log All Due (disabled)]
+          [By Bin (pressed)]
+          [By Job]
+            2 Of 2 Done
+            Round Done
+          # Your Bins 2 Bins
+            [Dairy Cow Done]
+            [Protein (e.g. Fish Flakes): Dairy Cow, Done (pressed)]
+            [Looks Fine: Dairy Cow]
+            [Powder Orange Done]
+            [Calcium (e.g. Cuttlebone): Powder Orange, Done (pressed)]
+            [Looks Fine: Powder Orange]
+          [summary: Nothing Due 1 Bin]
+          [Log Something]
+        # Coming Up
+            Jan 11
+            Misted + Fed: Dairy Cow, Powder Orange, Rubber Ducky
+          [✈️ Going Away?]
+        [Colonies]
+        [Today]
+        [Log]
+        [Money]
+        [More]
+          Search
+          [Close]
+        [input: Search]
+        Bins, Log Entries And Notes
+  Press Back Again To Leave
+[input: ]

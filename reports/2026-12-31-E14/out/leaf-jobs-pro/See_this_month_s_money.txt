@@ -1,0 +1,27 @@
+        # Money
+        [Search]
+          [Previous Month (disabled)]
+          # January 2027
+          [Next Month (disabled)]
+            $0
+            In
+            Nothing Sold
+            $0
+            Spent
+            Nothing Bought
+            $0
+            Net
+            This Month
+          [Purchase]
+          [Sale Or Trade]
+          # No Money Logged Yet
+          Log what you buy (cultures, supplies, food) and what you sell or trade, and the totals for the month and year show here.
+            [Log A Purchase]
+          [Breeder Money Money in and out, profit and average price per species]
+      [Log Something]
+        [Colonies]
+        [Today , 5 Due]
+        [Log]
+        [Money]
+        [More]
+[input: ]

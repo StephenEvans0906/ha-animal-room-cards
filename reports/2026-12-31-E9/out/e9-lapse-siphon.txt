@@ -1,0 +1,24 @@
+ok   setup: Pro Monthly
+ok   A Pro ended: Free :: ⚠️ Siphon Pro Has Ended On This Google Account: Back To Siphon Free (Nothing Is Deleted). If A Payment Failed, Update Your Payment Method, Then Tap Restore Purchase
+ok   A 'Siphon Pro Ended' asks which 3 to keep :: Siphon Pro EndedEverything stays on your phone. Pick the 3 tanks you want to keep using; the rest are paused, read-only, until you subscribe again. You can change your 3 once every 30 days.✓Big Planted✓Shrimp Rack✓Betta CubeOld QuarantineSnail JarGarage 753 Of 3 PickedKeep These 3
+     after the pick: Big Planted:active, Shrimp Rack:active, Betta Cube:active, Old Quarantine:paused, Snail Jar:paused, Garage 75:paused
+ok   A 3 active (the 3 used lately), 3 paused, none deleted :: Big Planted:active, Shrimp Rack:active, Betta Cube:active, Old Quarantine:paused, Snail Jar:paused, Garage 75:paused
+ok   B lapsed: a new tank is refused (3 active + 3 paused) :: ⚠️ Not Saved: Siphon Free covers 3 active tanks. Archive one, or get Siphon Pro.
+ok   C the Automatic Backup was made :: 17144 bytes
+     the restore said before: 6 Active, 0 Archived · made Dec 16, 2026, 9:00 AM · this replaces everything on the phone now · ⚠️ 3 Tanks Past The Free Limit Of 3 Will Be Archived (The 3 Most Used Stay Active; Nothing Deleted): Old Quarantine, Snail Jar, Garage 75
+     after the restore: Big Planted:active, Shrimp Rack:active, Betta Cube:active, Old Quarantine:archived(limit), Snail Jar:archived(limit), Garage 75:archived(limit)
+     toasts: ✅ Active Tanks: Big Planted, Shrimp Rack, Betta Cube | ⚠️ Not Saved: Siphon Free covers 3 active tanks. Archive one, or get Siphon Pro. | 🗄️ 3 Tanks Past The Free Limit Of 3 Were Archived (Nothing Deleted): Unarchive Them With Siphon Pro.
+FAIL C restoring its own backup while lapsed changes nothing (3 active, 3 paused, none archived) :: Big Planted:active, Shrimp Rack:active, Betta Cube:active, Old Quarantine:archived(limit), Snail Jar:archived(limit), Garage 75:archived(limit)
+ok   C the restore didn't archive one of the 3 tanks the person picked to keep :: Big Planted:active, Shrimp Rack:active, Betta Cube:active, Old Quarantine:archived(limit), Snail Jar:archived(limit), Garage 75:archived(limit)
+     after subscribing again (in the store, then opening Siphon): Big Planted:active, Shrimp Rack:active, Betta Cube:active, Old Quarantine:archived(limit), Snail Jar:archived(limit), Garage 75:archived(limit); toasts: 
+FAIL D Pro again: every tank active again :: Big Planted:active, Shrimp Rack:active, Betta Cube:active, Old Quarantine:archived(limit), Snail Jar:archived(limit), Garage 75:archived(limit)
+     after the app comes back once more: Big Planted:active, Shrimp Rack:active, Betta Cube:active, Old Quarantine:archived(limit), Snail Jar:archived(limit), Garage 75:archived(limit)
+     after another cold start: Big Planted:active, Shrimp Rack:active, Betta Cube:active, Old Quarantine:archived(limit), Snail Jar:archived(limit), Garage 75:archived(limit); toasts: Siphon closed unexpectedly last time · Report it?
+FAIL D ...or at the latest on the next cold start :: Big Planted:active, Shrimp Rack:active, Betta Cube:active, Old Quarantine:archived(limit), Snail Jar:archived(limit), Garage 75:archived(limit)
+     Free restore said before: 6 Active, 0 Archived · made Dec 16, 2026, 9:00 AM · ⚠️ 3 Tanks Past The Free Limit Of 3 Will Be Archived (The 3 Most Used Stay Active; Nothing Deleted): Old Quarantine, Snail Jar, Garage 75
+     after: Big Planted:active, Shrimp Rack:active, Betta Cube:active, Old Quarantine:archived(limit), Snail Jar:archived(limit), Garage 75:archived(limit); 🗄️ 3 Tanks Past The Free Limit Of 3 Were Archived (Nothing Deleted): Unarchive Them With Siphon Pro.
+ok   E Free restore of 6: 3 active, 3 archived past the limit, none lost :: Big Planted:active, Shrimp Rack:active, Betta Cube:active, Old Quarantine:archived(limit), Snail Jar:archived(limit), Garage 75:archived(limit)
+     after buying Lifetime: Big Planted:active, Shrimp Rack:active, Betta Cube:active, Old Quarantine:archived(limit), Snail Jar:archived(limit), Garage 75:archived(limit); toasts: 🗄️ 3 Tanks Past The Free Limit Of 3 Were Archived (Nothing Deleted): Unarchive Them With Siphon Pro.
+FAIL E Pro bought: the 3 tanks archived past the free limit come back (or one 'Bring Back All' does it, as in Corkbark and Leaflitter) :: Big Planted:active, Shrimp Rack:active, Betta Cube:active, Old Quarantine:archived(limit), Snail Jar:archived(limit), Garage 75:archived(limit); Bring Back button: none
+
+4 FAIL

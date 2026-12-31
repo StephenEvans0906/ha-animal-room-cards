@@ -1,0 +1,9 @@
+E11 Leaflitter rename timings (jsdom, shared machine; /tmp copy of repro/l-rename.js part 1 run three times, the
+write counter on or off: it makes no difference). 30 colonies (3 lines × 10 generations), 5,384 entries, log.json 1.64 MB.
+Renaming "Dairy Cow A-1" (242 of its entries):
+  l-rename.js part 1: 183,491 ms, 976 file writes, 793 MB written, toast "✅ Saved: Dairy Cow A-1 Founders · Renamed From Dairy Cow A-1 · 242 Log Entries Moved"
+  plain (no counter): 220,805 ms
+  with the counter:    245,938 ms, 976 writes
+  plain again:         206,301 ms
+  l-scale.js 30x14:    258,272 ms, 992 writes, 830 MB written, _model() called 24,164 times
+A 58-entry colony on a 1,383-entry phone (l-full.js, storage with room): 13,222 ms.

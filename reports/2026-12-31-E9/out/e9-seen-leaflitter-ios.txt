@@ -1,0 +1,992 @@
+Leaflitter	start
+: Colonies	start
+Search	start
+Add A Colony	start
+Colony Tools	start
+You're Looking At Sample Colonies	start
+Made up to show how Leaflitter works. They stay on this phone, aren't in backup files and don't count toward your free colonies.	start
+Remove Samples	start
+Keep Them	start
+Today: 0 Due	start
+3	start
+Colonies	start
+99	start
+Isopods	start
+0	start
+Due	start
+Problems	start
+Room Over Time	start
+All your colonies added up, and springtail cultures	start
+›	start
+Your Colonies	start
+Sort Colonies: Name	start
+Name	start
+Select Colonies	start
+☑️ Select	start
+Show Colonies As	start
+List	start
+Photo Cards	start
+Dairy Cow	start
+1 Bin · About 50	start
+🌘	start
+~50	start
+New · Mancae Dec 31	start
+Powder Orange	start
+1 Bin · About 25	start
+🌿	start
+~25	start
+New	start
+Rubber Ducky	start
+1 Bin · About 24	start
+🍄	start
+~24	start
+Set Racks And Shelves	start
+Log Something	start
+Log	start
+Pages	start
+Today	start
+Money	start
+More	start
+✅ Added 3 Sample Colonies: Remove Them Any Time From The Banner	start
+Undo	start
+Press Back Again To Leave	colonies (toast)
+Close	colonies › Search
+Bins, Log Entries And Notes	colonies › Search
+Kind	colonies › Add A Colony
+Springtails (Culture)	colonies › Add A Colony
+Species (As On The Bin)	colonies › Add A Colony
+Rough Count (Optional)	colonies › Add A Colony
+20, 20-30 Or 1.5k	colonies › Add A Colony
+Starter Size	colonies › Add A Colony
+Optional	colonies › Add A Colony
+What I Paid $	colonies › Add A Colony
+Rack Or Shelf (Optional)	colonies › Add A Colony
+Rack A, Shelf 2	colonies › Add A Colony
+Mixed Bin (Cleanup Crew)	colonies › Add A Colony
+Any species can go in. Animals from here never go back into a pure bin.	colonies › Add A Colony
+Cancel	colonies › Add A Colony
+Add	colonies › Add A Colony
+Add Several Bins	colonies › Colony Tools
+A new species or line in numbered bins, all at once	colonies › Colony Tools
+Split Into New Bins	colonies › Colony Tools
+Move part of a colony into one or more new bins	colonies › Colony Tools
+Cull Or Sell Out	colonies › Colony Tools
+Take some or all out of a colony: sold, culled, given away or lost	colonies › Colony Tools
+Sales Log	colonies › Colony Tools
+Every sale and trade, with totals and top buyers	colonies › Colony Tools
+Show As Photo Cards	colonies › Colony Tools
+Big cards with each colony's photo	colonies › Colony Tools
+✅ Kept 3 Colonies As Your Own	colonies › Keep Them
+Log All Due	colonies › Today: 0 Due
+Show Today	colonies › Today: 0 Due
+By Bin	colonies › Today: 0 Due
+By Job	colonies › Today: 0 Due
+2 Of 2 Done	colonies › Today: 0 Due
+Round Done	colonies › Today: 0 Due
+Your Bins	colonies › Today: 0 Due
+2 Bins	colonies › Today: 0 Due
+Done	colonies › Today: 0 Due
+Protein (e.g. Fish Flakes): Dairy Cow, Done	colonies › Today: 0 Due
+Protein (e.g. Fish Flakes)	colonies › Today: 0 Due
+Looks Fine: Dairy Cow	colonies › Today: 0 Due
+Looks Fine	colonies › Today: 0 Due
+Calcium (e.g. Cuttlebone): Powder Orange, Done	colonies › Today: 0 Due
+Calcium (e.g. Cuttlebone)	colonies › Today: 0 Due
+Looks Fine: Powder Orange	colonies › Today: 0 Due
+Nothing Due	colonies › Today: 0 Due
+1 Bin	colonies › Today: 0 Due
+Looks Fine: Rubber Ducky	colonies › Today: 0 Due
+Coming Up	colonies › Today: 0 Due
+Jan 4	colonies › Today: 0 Due
+Misted + Fed: Dairy Cow, Powder Orange, Rubber Ducky	colonies › Today: 0 Due
+✈️ Going Away?	colonies › Today: 0 Due
+All Colonies	colonies › 📈Room Over TimeAll your colonies added up, and springtail cultures›
+About 99 Now. More counts over time draw the chart.	colonies › 📈Room Over TimeAll your colonies added up, and springtail cultures›
+From each active colony's counts, arrivals, sales and losses in the log.	colonies › 📈Room Over TimeAll your colonies added up, and springtail cultures›
+Sort Colonies	colonies › Sort Colonies: Name
+Rack Or Shelf	colonies › Sort Colonies: Name
+Set each colony's rack below	colonies › Sort Colonies: Name
+Most Due First	colonies › Sort Colonies: Name
+The most overdue colony first	colonies › Sort Colonies: Name
+The Colonies list and Today's Tending Round both follow it.	colonies › Sort Colonies: Name
+☑️ Select Colonies	colonies › Select Colonies
+Tick the colonies, then archive them (their history stays, and they come back from Archived) or delete them with everything logged on them.	colonies › Select Colonies
+☑️ Select All 3	colonies › Select Colonies
+Archive 0 Colonies	colonies › Select Colonies
+Delete 0 Colonies	colonies › Select Colonies
+✅ Showing Colonies As A List	colonies › List
+✅ Showing Colonies As Photo Cards	colonies › Photo Cards
+Log Something For Dairy Cow	colonies › 🌘Dairy Cow~50New · Mancae Dec 31
+Back	colonies › 🌘Dairy Cow~50New · Mancae Dec 31
+Share Dairy Cow	colonies › 🌘Dairy Cow~50New · Mancae Dec 31
+Edit Dairy Cow	colonies › 🌘Dairy Cow~50New · Mancae Dec 31
+Misted + Fed	colonies › 🌘Dairy Cow~50New · Mancae Dec 31
+Top Up Leaf Litter: Dairy Cow	colonies › 🌘Dairy Cow~50New · Mancae Dec 31
+Top Up Leaf Litter	colonies › 🌘Dairy Cow~50New · Mancae Dec 31
+Sale	colonies › 🌘Dairy Cow~50New · Mancae Dec 31
+Colony Sections	colonies › 🌘Dairy Cow~50New · Mancae Dec 31
+Overview	colonies › 🌘Dairy Cow~50New · Mancae Dec 31
+Growth	colonies › 🌘Dairy Cow~50New · Mancae Dec 31
+History	colonies › 🌘Dairy Cow~50New · Mancae Dec 31
+Details	colonies › 🌘Dairy Cow~50New · Mancae Dec 31
+Misted + Fed: Due In 4d, Never Logged, Every 7 Days. Log Misted + Fed	colonies › 🌘Dairy Cow~50New · Mancae Dec 31
+Due In 4d	colonies › 🌘Dairy Cow~50New · Mancae Dec 31
+Never Logged · Every 7 Days	colonies › 🌘Dairy Cow~50New · Mancae Dec 31
+Protein: Due In 14d, Fed Protein Today, Every 14 Days. Log Protein	colonies › 🌘Dairy Cow~50New · Mancae Dec 31
+Protein	colonies › 🌘Dairy Cow~50New · Mancae Dec 31
+Due In 14d	colonies › 🌘Dairy Cow~50New · Mancae Dec 31
+Fed Protein Today · Every 14 Days	colonies › 🌘Dairy Cow~50New · Mancae Dec 31
+Calcium: Due In 30d, Never Logged, Every 30 Days. Log Calcium	colonies › 🌘Dairy Cow~50New · Mancae Dec 31
+Calcium	colonies › 🌘Dairy Cow~50New · Mancae Dec 31
+Due In 30d	colonies › 🌘Dairy Cow~50New · Mancae Dec 31
+Never Logged · Every 30 Days	colonies › 🌘Dairy Cow~50New · Mancae Dec 31
+Count: 50, Mancae Seen Dec 31. Log Count Update	colonies › 🌘Dairy Cow~50New · Mancae Dec 31
+Count	colonies › 🌘Dairy Cow~50New · Mancae Dec 31
+50	colonies › 🌘Dairy Cow~50New · Mancae Dec 31
+Mancae Seen Dec 31	colonies › 🌘Dairy Cow~50New · Mancae Dec 31
+Status	colonies › 🌘Dairy Cow~50New · Mancae Dec 31
+Litter / Substrate	colonies › 🌘Dairy Cow~50New · Mancae Dec 31
+Problem	colonies › 🌘Dairy Cow~50New · Mancae Dec 31
+None Logged	colonies › 🌘Dairy Cow~50New · Mancae Dec 31
+Added	colonies › 🌘Dairy Cow~50New · Mancae Dec 31
+Dec 31	colonies › 🌘Dairy Cow~50New · Mancae Dec 31
+Add A Job	colonies › 🌘Dairy Cow~50New · Mancae Dec 31
+Weekly Tending	colonies › 🌘Dairy Cow~50New · Mancae Dec 31
+…	colonies › 🌘Dairy Cow~50New · Mancae Dec 31
+This Wk	colonies › 🌘Dairy Cow~50New · Mancae Dec 31
+No Weekly History Yet	colonies › 🌘Dairy Cow~50New · Mancae Dec 31
+Log Something For Powder Orange	colonies › 🌿Powder Orange~25New
+Share Powder Orange	colonies › 🌿Powder Orange~25New
+Edit Powder Orange	colonies › 🌿Powder Orange~25New
+Top Up Leaf Litter: Powder Orange	colonies › 🌿Powder Orange~25New
+Protein: Due In 14d, Never Logged, Every 14 Days. Log Protein	colonies › 🌿Powder Orange~25New
+Never Logged · Every 14 Days	colonies › 🌿Powder Orange~25New
+Calcium: Due In 30d, Gave Calcium Today, Every 30 Days. Log Calcium	colonies › 🌿Powder Orange~25New
+Gave Calcium Today · Every 30 Days	colonies › 🌿Powder Orange~25New
+Count: 25 (20-30), Mancae Seen —. Log Count Update	colonies › 🌿Powder Orange~25New
+25 (20-30)	colonies › 🌿Powder Orange~25New
+Mancae Seen —	colonies › 🌿Powder Orange~25New
+Log Something For Rubber Ducky	colonies › 🍄Rubber Ducky~24New
+Share Rubber Ducky	colonies › 🍄Rubber Ducky~24New
+Edit Rubber Ducky	colonies › 🍄Rubber Ducky~24New
+Top Up Leaf Litter: Rubber Ducky	colonies › 🍄Rubber Ducky~24New
+Count: 24, Mancae Seen —. Log Count Update	colonies › 🍄Rubber Ducky~24New
+24	colonies › 🍄Rubber Ducky~24New
+Racks And Shelves	colonies › Set Racks And Shelves
+Where each bin sits, so the Tending Round walks them in order. Leave blank for none.	colonies › Set Racks And Shelves
+Rack Or Shelf: Dairy Cow	colonies › Set Racks And Shelves
+Rack Or Shelf: Powder Orange	colonies › Set Racks And Shelves
+Rack Or Shelf: Rubber Ducky	colonies › Set Racks And Shelves
+Save	colonies › Set Racks And Shelves
+Logging for	colonies › Log Something
+· ~50	colonies › Log Something
+Several Colonies	colonies › Log Something
+Colony	colonies › Log Something
+What You Did	colonies › Log Something
+Misted Only	colonies › Log Something
+Fed Only	colonies › Log Something
+Count Estimate	colonies › Log Something
+Babies Spotted (Mancae)	colonies › Log Something
+Mold / Mites	colonies › Log Something
+Loss	colonies › Log Something
+Split	colonies › Log Something
+Note	colonies › Log Something
+Purchase	colonies › Log Something
+Add Species	colonies › Log Something
+All Caught Up	today › By Job
+Every colony is tended. Nice work.	today › By Job
+✈️ Away Mode	today › ✈️ Going Away?
+While you're away nothing shows as late on Today and the reminders wait. Care that falls due on these days shows the day you're back.	today › ✈️ Going Away?
+Leave	today › ✈️ Going Away?
+Back is your first day home. A sitter's feeding days and contacts are in the Pet Sitter Sheet.	today › ✈️ Going Away?
+Turn On Away Mode	today › ✈️ Going Away?
+Show	log
+All	log
+Care	log
+Counts	log
+Sales	log
+Dairy Cow · Sold 10	log
+·	log
+$35	log
+· → Local Expo	log
+Edit Dec 31 · Dairy Cow · Sold 10 · $35 · → Local Expo	log
+Delete Dec 31 · Dairy Cow · Sold 10 · $35 · → Local Expo	log
+General · Bought	log
+$12.99	log
+· Leaf Litter	log
+Edit Dec 31 · General · Bought · $12.99 · Leaf Litter	log
+Delete Dec 31 · General · Bought · $12.99 · Leaf Litter	log
+Powder Orange · Calcium	log
+Edit Dec 31 · Powder Orange · Calcium	log
+Delete Dec 31 · Powder Orange · Calcium	log
+Dairy Cow · Protein	log
+Edit Dec 31 · Dairy Cow · Protein	log
+Delete Dec 31 · Dairy Cow · Protein	log
+Dairy Cow · Mancae Spotted	log
+Edit Dec 31 · Dairy Cow · Mancae Spotted	log
+Delete Dec 31 · Dairy Cow · Mancae Spotted	log
+Powder Orange · Added	log
+~20-30	log
+Edit Dec 31 · Powder Orange · Added · ~20-30	log
+Delete Dec 31 · Powder Orange · Added · ~20-30	log
+Dairy Cow · Added	log
+~60	log
+Edit Dec 31 · Dairy Cow · Added · ~60	log
+Delete Dec 31 · Dairy Cow · Added · ~60	log
+Rubber Ducky · Added	log
+Edit Dec 31 · Rubber Ducky · Added · ~24	log
+Delete Dec 31 · Rubber Ducky · Added · ~24	log
+Editing Dec 31 · Dairy Cow · Sold 10 · $35 · → Local Expo	log › Edit Dec 31 · Dairy Cow · Sold 10 · $35 · → Local Expo
+Date	log › Edit Dec 31 · Dairy Cow · Sold 10 · $35 · → Local Expo
+Event	log › Edit Dec 31 · Dairy Cow · Sold 10 · $35 · → Local Expo
+Misted & Fed	log › Edit Dec 31 · Dairy Cow · Sold 10 · $35 · → Local Expo
+Count Update	log › Edit Dec 31 · Dairy Cow · Sold 10 · $35 · → Local Expo
+Sold	log › Edit Dec 31 · Dairy Cow · Sold 10 · $35 · → Local Expo
+Bought	log › Edit Dec 31 · Dairy Cow · Sold 10 · $35 · → Local Expo
+Traded	log › Edit Dec 31 · Dairy Cow · Sold 10 · $35 · → Local Expo
+Mancae Spotted	log › Edit Dec 31 · Dairy Cow · Sold 10 · $35 · → Local Expo
+Problem Cleared	log › Edit Dec 31 · Dairy Cow · Sold 10 · $35 · → Local Expo
+Litter / Substrate Top-Up	log › Edit Dec 31 · Dairy Cow · Sold 10 · $35 · → Local Expo
+Treatment	log › Edit Dec 31 · Dairy Cow · Sold 10 · $35 · → Local Expo
+Selected	log › Edit Dec 31 · Dairy Cow · Sold 10 · $35 · → Local Expo
+Bin	log › Edit Dec 31 · Dairy Cow · Sold 10 · $35 · → Local Expo
+General (No Bin)	log › Edit Dec 31 · Dairy Cow · Sold 10 · $35 · → Local Expo
+How Many	log › Edit Dec 31 · Dairy Cow · Sold 10 · $35 · → Local Expo
+Price $	log › Edit Dec 31 · Dairy Cow · Sold 10 · $35 · → Local Expo
+What	log › Edit Dec 31 · Dairy Cow · Sold 10 · $35 · → Local Expo
+Category	log › Edit Dec 31 · Dairy Cow · Sold 10 · $35 · → Local Expo
+None	log › Edit Dec 31 · Dairy Cow · Sold 10 · $35 · → Local Expo
+Other	log › Edit Dec 31 · Dairy Cow · Sold 10 · $35 · → Local Expo
+Buyer	log › Edit Dec 31 · Dairy Cow · Sold 10 · $35 · → Local Expo
+Platform	log › Edit Dec 31 · Dairy Cow · Sold 10 · $35 · → Local Expo
+Fees $	log › Edit Dec 31 · Dairy Cow · Sold 10 · $35 · → Local Expo
+Editing Dec 31 · General · Bought · $12.99 · Leaf Litter	log › Edit Dec 31 · General · Bought · $12.99 · Leaf Litter
+Supplies	log › Edit Dec 31 · General · Bought · $12.99 · Leaf Litter
+Food	log › Edit Dec 31 · General · Bought · $12.99 · Leaf Litter
+Substrate	log › Edit Dec 31 · General · Bought · $12.99 · Leaf Litter
+Enclosure	log › Edit Dec 31 · General · Bought · $12.99 · Leaf Litter
+From	log › Edit Dec 31 · General · Bought · $12.99 · Leaf Litter
+Month	money
+Previous Month	money
+December 2026	money
+Next Month	money
+In	money
+1 Sale	money
+$13	money
+Spent	money
+1 Purchase	money
++$22	money
+Net	money
+This Month	money
+Sale Or Trade	money
+Latest	money
+Dec 31 · Sold · Local Expo	money
++$35	money
+Leaf Litter	money
+Dec 31 · Supplies	money
+−$12.99	money
+See All Money ›	money
+2026	money
+In And Spent By Month	money
+January 2026: In $0, Spent $0	money
+J	money
+February 2026: In $0, Spent $0	money
+F	money
+March 2026: In $0, Spent $0	money
+M	money
+April 2026: In $0, Spent $0	money
+A	money
+May 2026: In $0, Spent $0	money
+June 2026: In $0, Spent $0	money
+July 2026: In $0, Spent $0	money
+August 2026: In $0, Spent $0	money
+September 2026: In $0, Spent $0	money
+S	money
+October 2026: In $0, Spent $0	money
+O	money
+November 2026: In $0, Spent $0	money
+N	money
+December 2026: In $35, Spent $12.99	money
+D	money
+Breakdown	money
+Breakdown By Category	money
+—	money
+Every sale with buyers, the Buyer Book and your Available List	money
+🪲	money
+Breeder Money	money
+Money in and out, profit and average price per species	money
+Cork Bark, Moss, Starter Culture	money › Purchase
+Total Paid $	money › Purchase
+incl. shipping/tax	money › Purchase
+How Many (Optional)	money › Purchase
+For Which Bin	money › Purchase
+➕ New Bin (Named From What)	money › Purchase
+From (Optional)	money › Purchase
+Store or seller	money › Purchase
+Platform (Optional)	money › Purchase
+e.g. eBay, Whatnot, AquaBid	money › Purchase
+Note (Optional)	money › Purchase
+Not Arrived Yet (Online Order)	money › Purchase
+Type	money › Sale Or Trade
+10ct Starter Cup	money › Sale Or Trade
+Total Received $	money › Sale Or Trade
+Buyer (Optional)	money › Sale Or Trade
+Who bought it	money › Sale Or Trade
+e.g. Facebook, AquaBid	money › Sale Or Trade
+Fees $ (Optional)	money › Sale Or Trade
+Platform cut, shipping you paid	money › Sale Or Trade
+📦 Shipped (Optional)	money › Sale Or Trade
+Ship Date	money › Sale Or Trade
+Heat Or Cold Pack	money › Sale Or Trade
+No Pack	money › Sale Or Trade
+🔥 Heat Pack	money › Sale Or Trade
+❄️ Cold Pack	money › Sale Or Trade
+Carrier	money › Sale Or Trade
+USPS, UPS, FedEx	money › Sale Or Trade
+Tracking (Optional)	money › Sale Or Trade
+Shipping Charged And Postage Paid (Pro)	money › Sale Or Trade
+Money Settings	money › See All Money ›
+‹	money › See All Money ›
+Period: December 2026. Change Period	money › See All Money ›
+December	money › See All Money ›
+$35.00	money › See All Money ›
++$22.01	money › See All Money ›
+1 Sale · 1 Purchase · 10 Sold · Avg $3.50 Each	money › See All Money ›
+Money Details	money › See All Money ›
+Transactions	money › See All Money ›
+Group By	money › See All Money ›
+Item	money › See All Money ›
+Who	money › See All Money ›
+Sort By Category	money › See All Money ›
+Sort By In	money › See All Money ›
+Sort By Spent	money › See All Money ›
+Sort By Net	money › See All Money ›
+1 Sale (10 Sold) · Last Dec 31	money › See All Money ›
+−$13	money › See All Money ›
+1 Purchase · Last Dec 31	money › See All Money ›
+January 2026	money › January 2026: In $0, Spent $0
+$0	money › January 2026: In $0, Spent $0
+Nothing Sold	money › January 2026: In $0, Spent $0
+Nothing Bought	money › January 2026: In $0, Spent $0
+Nothing Logged In January 2026	money › January 2026: In $0, Spent $0
+February 2026	money › February 2026: In $0, Spent $0
+Nothing Logged In February 2026	money › February 2026: In $0, Spent $0
+March 2026	money › March 2026: In $0, Spent $0
+Nothing Logged In March 2026	money › March 2026: In $0, Spent $0
+April 2026	money › April 2026: In $0, Spent $0
+Nothing Logged In April 2026	money › April 2026: In $0, Spent $0
+May 2026	money › May 2026: In $0, Spent $0
+Nothing Logged In May 2026	money › May 2026: In $0, Spent $0
+June 2026	money › June 2026: In $0, Spent $0
+Nothing Logged In June 2026	money › June 2026: In $0, Spent $0
+July 2026	money › July 2026: In $0, Spent $0
+Nothing Logged In July 2026	money › July 2026: In $0, Spent $0
+August 2026	money › August 2026: In $0, Spent $0
+Nothing Logged In August 2026	money › August 2026: In $0, Spent $0
+September 2026	money › September 2026: In $0, Spent $0
+Nothing Logged In September 2026	money › September 2026: In $0, Spent $0
+October 2026	money › October 2026: In $0, Spent $0
+Nothing Logged In October 2026	money › October 2026: In $0, Spent $0
+November 2026	money › November 2026: In $0, Spent $0
+Nothing Logged In November 2026	money › November 2026: In $0, Spent $0
+1	money › 🧾Sales LogEvery sale with buyers, the Buyer Book and your Available List›
+10	money › 🧾Sales LogEvery sale with buyers, the Buyer Book and your Available List›
+Taken In	money › 🧾Sales LogEvery sale with buyers, the Buyer Book and your Available List›
+$3.50	money › 🧾Sales LogEvery sale with buyers, the Buyer Book and your Available List›
+Avg Each	money › 🧾Sales LogEvery sale with buyers, the Buyer Book and your Available List›
+Buyer Book	money › 🧾Sales LogEvery sale with buyers, the Buyer Book and your Available List›
+Available List	money › 🧾Sales LogEvery sale with buyers, the Buyer Book and your Available List›
+Claims And Holds (Pro)	money › 🧾Sales LogEvery sale with buyers, the Buyer Book and your Available List›
+Top Buyers	money › 🧾Sales LogEvery sale with buyers, the Buyer Book and your Available List›
+Local Expo	money › 🧾Sales LogEvery sale with buyers, the Buyer Book and your Available List›
+1 Entry · 10 Isopods	money › 🧾Sales LogEvery sale with buyers, the Buyer Book and your Available List›
+Sales In 2026	money › 🧾Sales LogEvery sale with buyers, the Buyer Book and your Available List›
+Dec 31 · 10 Sold · To Local Expo	money › 🧾Sales LogEvery sale with buyers, the Buyer Book and your Available List›
+Export Money CSV	money › 🧾Sales LogEvery sale with buyers, the Buyer Book and your Available List›
+Open Money	money › 🧾Sales LogEvery sale with buyers, the Buyer Book and your Available List›
+Year	money › 🪲Breeder MoneyMoney in and out, profit and average price per species›
+All Time	money › 🪲Breeder MoneyMoney in and out, profit and average price per species›
+Money In	money › 🪲Breeder MoneyMoney in and out, profit and average price per species›
+Money Out	money › 🪲Breeder MoneyMoney in and out, profit and average price per species›
+Profit	money › 🪲Breeder MoneyMoney in and out, profit and average price per species›
+By Species In 2026	money › 🪲Breeder MoneyMoney in and out, profit and average price per species›
+Out	money › 🪲Breeder MoneyMoney in and out, profit and average price per species›
+Avg	money › 🪲Breeder MoneyMoney in and out, profit and average price per species›
+Supplies And General	money › 🪲Breeder MoneyMoney in and out, profit and average price per species›
+Purchases Only	money › 🪲Breeder MoneyMoney in and out, profit and average price per species›
+Out is purchases, sale fees, postage and DOA refunds. Avg is per animal, from paid sales with How Many. Trades and gifts aren't counted as sold.	money › 🪲Breeder MoneyMoney in and out, profit and average price per species›
+Pro	more
+3 of 5 free colonies used	more
+Keep leaf litter, substrate, moss, calcium and food here, with a low mark.	more
+Add Supply	more
+Your Room	more
+Species Guide	more
+Care for 201 species and morphs	more
+Daily Reminder	more
+Off	more
+Maintenance Days	more
+Away Mode	more
+Pet Sitter Sheet	more
+Feeding days, checks and contacts for whoever looks after your colonies, and Away Dates	more
+Your Data	more
+Export	more
+CSV of colonies, log and money, or a full backup	more
+Save A Backup File	more
+Everything on this phone, in one file	more
+Restore From A Backup	more
+Replaces what's on this phone	more
+Import From A Spreadsheet	more
+Add colonies from a CSV or Excel list	more
+Automatic Backup	more
+None Yet (Made Weekly)	more
+Phone Data	more
+3 Colonies · 8 Log Entries	more
+Help	more
+Send Feedback	more
+Ideas, questions or something that went wrong	more
+Share Leaflitter	more
+Send It To A Friend	more
+Privacy	more
+No account, no tracking: your data stays on this phone	more
+What's New	more
+Notes for recent versions	more
+More From One More Tank Studio	more
+Siphon	more
+Aquarium keeper: tanks, water tests and livestock	more
+, In The App Store	more
+Corkbark	more
+Reptile keeper: feeding, sheds and weights	more
+Coming Soon	more
+Leaflitter · Build 41 (9be7746)	more
+Free keeps	more › ⭐Pro3 of 5 free colonies used
+5 active colonies	more › ⭐Pro3 of 5 free colonies used
+with everything else but Claims And Holds. Pro is for bigger groves and sellers: unlimited colonies, Claims, Holds and Paid on your sales.	more › ⭐Pro3 of 5 free colonies used
+You have 3 active colonies. Springtail cultures and sample colonies don't count.	more › ⭐Pro3 of 5 free colonies used
+Yearly	more › ⭐Pro3 of 5 free colonies used
+$19.99 / Year · 7-Day Free Trial	more › ⭐Pro3 of 5 free colonies used
+Monthly	more › ⭐Pro3 of 5 free colonies used
+$2.99 / Month	more › ⭐Pro3 of 5 free colonies used
+Lifetime	more › ⭐Pro3 of 5 free colonies used
+$44.99 Once	more › ⭐Pro3 of 5 free colonies used
+Restore Purchase	more › ⭐Pro3 of 5 free colonies used
+Subscriptions renew until cancelled in your Apple Account settings. Payment is handled by Apple.	more › ⭐Pro3 of 5 free colonies used
+Pro (Unlocked)	more › ⭐Pro3 of 5 free colonies used › Yearly$19.99 / Year · 7-Day Free Trial
+Unlimited colonies	more › ⭐Pro3 of 5 free colonies used › Yearly$19.99 / Year · 7-Day Free Trial
+⭐ Pro is on. Thank you!	more › ⭐Pro3 of 5 free colonies used › Yearly$19.99 / Year · 7-Day Free Trial
+Your Plan: Yearly. Renews on January 7, 2027.	more › ⭐Pro3 of 5 free colonies used › Yearly$19.99 / Year · 7-Day Free Trial
+Upgrade To Lifetime	more › ⭐Pro3 of 5 free colonies used › Yearly$19.99 / Year · 7-Day Free Trial
+Buying Lifetime doesn't stop your subscription: cancel it with Manage Subscription afterwards.	more › ⭐Pro3 of 5 free colonies used › Yearly$19.99 / Year · 7-Day Free Trial
+Manage Subscription	more › ⭐Pro3 of 5 free colonies used › Yearly$19.99 / Year · 7-Day Free Trial
+⭐ Leaflitter Pro Unlocked: Thank You!	more › ⭐Pro3 of 5 free colonies used › Yearly$19.99 / Year · 7-Day Free Trial
+Add A Supply	more › ⭐Pro3 of 5 free colonies used › ➕ Add Supply
+On Hand	more › ⭐Pro3 of 5 free colonies used › ➕ Add Supply
+2	more › ⭐Pro3 of 5 free colonies used › ➕ Add Supply
+Unit	more › ⭐Pro3 of 5 free colonies used › ➕ Add Supply
+Bags	more › ⭐Pro3 of 5 free colonies used › ➕ Add Supply
+Low At	more › ⭐Pro3 of 5 free colonies used › ➕ Add Supply
+Expires	more › ⭐Pro3 of 5 free colonies used › ➕ Add Supply
+Prepared (Optional)	more › ⭐Pro3 of 5 free colonies used › ➕ Add Supply
+How	more › ⭐Pro3 of 5 free colonies used › ➕ Add Supply
+Baked	more › ⭐Pro3 of 5 free colonies used › ➕ Add Supply
+Frozen	more › ⭐Pro3 of 5 free colonies used › ➕ Add Supply
+Bought Ready	more › ⭐Pro3 of 5 free colonies used › ➕ Add Supply
+Not In The Guide?	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Add Your Own Species	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Suggest It To Us	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Search The Guide	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Search Name, Morph Or Genus	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Beginner	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Humid	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Medium	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Dry	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Fast Breeders	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Morphs	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Springtails	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+201 Species And Morphs · 7 Springtails	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Agabiformius Lentus	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Agabiformius lentus · Beginner · Medium · 70–80°F	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Amber Ducky	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Cubaris sp. "Amber Ducky" · Intermediate · Humid · 70–80°F	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Anemone	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Cubaris murina morph · Beginner · Humid · 70–80°F	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Armadillidium Album	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Armadillidium album · Beginner · Medium · 60–80°F · Estimated	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Armadillidium Arcangelii	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Armadillidium arcangelii · Intermediate · Medium · 65–80°F · Estimated	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Armadillidium Assimile	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Armadillidium assimile · Intermediate · Medium · 65–80°F · Estimated	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Armadillidium Badium	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Armadillidium badium · Intermediate · Medium · 65–80°F · Estimated	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Armadillidium Calabricum	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Armadillidium calabricum · Intermediate · Medium · 65–80°F · Estimated	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Armadillidium Corcyraeum	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Armadillidium corcyraeum · Intermediate · Medium · 68–77°F	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Armadillidium Depressum	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Armadillidium depressum · Beginner · Medium · 63–79°F	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Armadillidium Espanyoli	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Armadillidium espanyoli · Intermediate · Medium · 70–80°F	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Armadillidium Esterelanum	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Armadillidium esterelanum · Intermediate · Medium · 62–78°F	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Armadillidium Ficalbii	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Armadillidium ficalbii · Intermediate · Medium · 65–80°F · Estimated	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Armadillidium Frontirostre	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Armadillidium pallasii · Intermediate · Medium · 68–78°F	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Armadillidium Germanicum	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Armadillidium germanicum · Beginner · Medium · 60–80°F · Estimated	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Armadillidium Gestroi	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Armadillidium gestroi · Intermediate · Dry · 65–78°F	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Armadillidium Granulatum	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Armadillidium granulatum · Beginner · Medium · 68–79°F	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Armadillidium Hirtum	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Armadillidium hirtum · Intermediate · Medium · 65–80°F · Estimated	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Armadillidium Kossuthi	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Armadillidium kossuthi · Intermediate · Medium · 65–80°F · Estimated	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Armadillidium Lobocurvum	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Armadillidium lobocurvum · Intermediate · Medium · 65–80°F · Estimated	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Armadillidium Marmoratum	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Armadillidium marmoratum · Intermediate · Medium · 65–78°F	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Armadillidium Nasatum	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Armadillidium nasatum · Beginner · Medium · 62–80°F	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Armadillidium Opacum	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Armadillidium opacum · Beginner · Medium · 60–80°F · Estimated	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Armadillidium Peraccae	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Armadillidium peraccae · Intermediate · Medium · 65–78°F	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Armadillidium Pictum	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Armadillidium pictum · Beginner · Medium · 60–80°F · Estimated	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Armadillidium Pulchellum	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Armadillidium pulchellum · Beginner · Medium · 60–80°F · Estimated	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Armadillidium Sordidum	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Armadillidium sordidum · Intermediate · Medium · 65–80°F · Estimated	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Armadillidium Tunisiense	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Armadillidium tunisiense · Intermediate · Medium · 65–80°F · Estimated	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Armadillidium Versicolor	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Armadillidium versicolor · Beginner · Medium · 68–77°F	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Armadillidium Vulgare	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Armadillidium vulgare · Beginner · Medium · 60–80°F	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Armadillidium Werneri	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Armadillidium werneri · Intermediate · Dry · 68–78°F	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Armadillidium Zenckeri	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Armadillidium zenckeri · Beginner · Medium · 60–80°F · Estimated	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Armadillo Officinalis	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Armadillo officinalis · Intermediate · Medium · 68–80°F	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+B.C. Maple	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Oniscus asellus morph · Beginner · Humid · 55–75°F	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Blonde Ducky	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Cubaris sp. "Rubber Ducky" morph · Advanced · Humid · 70–80°F	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Blue Pigeon	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Cubaris sp. "Blue Pigeon" · Intermediate · Humid · 72–80°F	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Calico	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Porcellio scaber morph · Beginner · Medium · 60–85°F	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Calico Vulgare	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Armadillidium vulgare morph · Beginner · Medium · 60–80°F	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Cappuccino	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Cubaris sp. "Cappuccino" · Intermediate · Humid · 72–80°F	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Caramel	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Porcellio laevis morph · Beginner · Medium · 60–85°F	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Castle Black	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Venezillo sp. "Castle Black" · Intermediate · Humid · 70–76°F	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Chocolate Zebra	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Armadillidium maculatum morph · Intermediate · Dry · 65–80°F	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Citrus	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Cubaris sp. "Panda King" morph · Intermediate · Humid · 70–80°F	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Confetti	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Crystal Pineapple	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Cristarmadillidium muricatum · Intermediate · Medium · 68–80°F	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Cuban Spiky	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Pseudarmadillo spinosus · Intermediate · Medium · 70–85°F	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Cubaris Murina	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Cubaris murina · Beginner · Humid · 70–80°F	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Cylisticus Convexus	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Cylisticus convexus · Beginner · Medium · 65–80°F	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Dalmatian	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Venezillo parvus morph · Beginner · Medium · 70–80°F	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Dark South	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Porcellio ornatus morph · Intermediate · Dry · 68–82°F	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Dream	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Spherillo sp. "Dream" · Intermediate · Medium · 72–80°F	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Dubrovnik	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Armadillidium klugii morph · Intermediate · Medium · 65–80°F	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Durian Spiky	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Laureola sp. morph · Intermediate · Humid · 72–78°F	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Dwarf Gray Striped	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Nagurus cristatus · Beginner · Humid · 70–80°F	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Dwarf Purple	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Trichoniscidae sp. "Dwarf Purple" · Beginner · Humid · 70–80°F	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Dwarf White	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Trichorhina tomentosa · Beginner · Humid · 70–85°F	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Ember Bee	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Ardentiella sp. "Ember Bee" · Advanced · Humid · 70–78°F	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Florida Fast	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Atlantoscia floridana · Beginner · Humid · 60–80°F	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Florida Orange	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Flowery Blue	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Porcellionides floria · Beginner · Medium · 70–85°F	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Ghost	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Giant Canyon	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Porcellio dilatatus morph · Beginner · Medium · 70–85°F	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Giant Orange	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Glacier	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+High Yellow	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Porcellio haasi morph · Intermediate · Dry · 70–82°F	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+How Now	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Israel	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Armadillo officinalis morph · Intermediate · Medium · 68–80°F	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Jelly Bean	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Jupiter	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Cubaris sp. "Jupiter" · Intermediate · Humid · 70–82°F	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Key Largo	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Trichorhina sp. "Key Largo" · Beginner · Humid · 70–85°F	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Koi	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Kumquat	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Laureola	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Laureola sp. · Intermediate · Humid · 72–78°F	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Lava	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Lemon Blue	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Cubaris sp. "Lemon Blue" · Advanced · Humid · 70–80°F	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Lemonade	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Lilac Springtails	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Ceratophysella sp. "Lilac" · springtail · Beginner · Humid · 75–85°F	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Lotto Mix	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Armadillidium nasatum morph · Beginner · Medium · 62–80°F	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Magic Potion	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Magic Potion Depressum	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Armadillidium depressum morph · Beginner · Medium · 63–79°F	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Mandarin Ducky	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Cubaris sp. "Mandarin Ducky" · Advanced · Humid · 70–80°F	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Mardi Gras	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Mardi Gras Dalmatian	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Melba Dalmatian	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Milkback	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Montenegro	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Armadillidium klugii · Intermediate · Medium · 65–80°F	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Neon Albino Springtails	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Ceratophysella sp. "Neon Albino" · springtail · Beginner · Humid · 75–85°F	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Nesodillo	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Nesodillo arcangelii · Intermediate · Humid · 70–80°F	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Oniscus Asellus	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Oniscus asellus · Beginner · Humid · 55–75°F	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Orange	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Porcellio expansus morph · Intermediate · Medium · 65–80°F	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Armadillidium werneri morph · Intermediate · Dry · 68–78°F	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Orange Cream	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Porcellionides pruinosus morph · Beginner · Medium · 65–85°F	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Orange Crush	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Orange Dalmatian	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Orange Dalmatian Vulgare	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Orange Koi	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Orange Oniscus	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Orange Splash	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Orange Springtails	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Yuukianura aphoruroides · springtail · Intermediate · Humid · 70–80°F	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Orange Vigor	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Oreo Crumble	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Pak Chong	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Cubaris sp. "Pak Chong" · Intermediate · Humid · 70–80°F	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Panda	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Panda King	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Cubaris sp. "Panda King" · Intermediate · Humid · 70–80°F	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Papaya	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Party Mix	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Peach	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Pearl	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Philoscia Affinis	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Philoscia affinis · Beginner · Humid · 55–75°F · Estimated	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Philoscia Muscorum	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Philoscia muscorum · Beginner · Humid · 55–75°F	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Piebald	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Pied Ornatus	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Pink Ducky	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Cubaris sp. "Pink Ducky" · Advanced · Humid · 70–80°F	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Platinum Ducky	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Cubaris sp. "Platinum Ducky" · Advanced · Humid · 70–80°F	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Porcellio Bolivari	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Porcellio bolivari · Intermediate · Dry · 68–82°F	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Porcellio Dilatatus	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Porcellio dilatatus · Beginner · Medium · 70–85°F	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Porcellio Dispar	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Porcellio dispar · Intermediate · Dry · 68–82°F · Estimated	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Porcellio Duboscqui	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Porcellio duboscqui · Beginner · Medium · 65–82°F	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Porcellio Echinatus	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Porcellio echinatus · Beginner · Medium · 65–79°F	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Porcellio Expansus	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Porcellio expansus · Intermediate · Medium · 65–80°F	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Porcellio Ficulneus	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Porcellio ficulneus · Intermediate · Dry · 68–82°F · Estimated	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Porcellio Flavomarginatus	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Porcellio flavomarginatus · Intermediate · Dry · 68–79°F	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Porcellio Gallicus	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Porcellio gallicus · Beginner · Medium · 60–85°F · Estimated	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Porcellio Haasi	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Porcellio haasi · Intermediate · Dry · 70–82°F	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Porcellio Hoffmannseggii	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Porcellio hoffmannseggii · Advanced · Dry · 70–82°F	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Porcellio Laevis	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Porcellio laevis · Beginner · Medium · 60–85°F	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Porcellio Lamellatus	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Porcellio lamellatus · Intermediate · Dry · 68–82°F · Estimated	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Porcellio Magnificus	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Porcellio magnificus · Advanced · Dry · 70–82°F	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Porcellio Montanus	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Porcellio montanus · Beginner · Medium · 60–85°F · Estimated	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Porcellio Monticola	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Porcellio monticola · Beginner · Medium · 60–85°F · Estimated	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Porcellio Nicklesi	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Porcellio nicklesi · Intermediate · Dry · 72–80°F	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Porcellio Obsoletus	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Porcellio obsoletus · Intermediate · Dry · 68–82°F · Estimated	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Porcellio Olivieri	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Porcellio olivieri · Intermediate · Dry · 68–82°F · Estimated	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Porcellio Ornatus	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Porcellio ornatus · Intermediate · Dry · 68–82°F	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Porcellio Pumicatus	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Porcellio pumicatus · Beginner · Medium · 60–85°F · Estimated	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Porcellio Scaber	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Porcellio scaber · Beginner · Medium · 60–85°F	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Porcellio Silvestrii	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Porcellio silvestrii · Intermediate · Dry · 65–79°F	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Porcellio Spatulatus	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Porcellio spatulatus · Intermediate · Dry · 68–82°F	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Porcellio Spinicornis	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Porcellio spinicornis · Beginner · Medium · 65–78°F	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Porcellio Spinipes	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Porcellio spinipes · Beginner · Medium · 60–85°F · Estimated	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Porcellio Succinctus	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Porcellio succinctus · Intermediate · Dry · 68–79°F	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Porcellio Variabilis	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Porcellio variabilis · Intermediate · Dry · 68–82°F · Estimated	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Porcellio Violaceus	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Porcellio violaceus · Intermediate · Dry · 68–82°F · Estimated	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Porcellio Werneri	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Porcellio werneri · Intermediate · Dry · 70–85°F	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Porcellionides Pruinosus	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Porcellionides pruinosus · Beginner · Medium · 65–85°F	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Powder Blue	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Pseudarmadillo	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Pseudarmadillo sp. · Intermediate · Medium · 70–85°F	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Pudding	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Punta Cana	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Purple Ghost	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Nesodillo arcangelii morph · Intermediate · Humid · 70–80°F	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Red	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Red Antennae	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Venezillo sp. "Red Antennae" · Intermediate · Humid · 70–80°F	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Red Calico	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Red Diablo	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Ardentiella sp. "Red Diablo" · Advanced · Humid · 70–78°F	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Red Koi	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Red Pak Chong	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Cubaris sp. "Pak Chong" morph · Intermediate · Humid · 70–80°F	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Red Panda	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Red Tiger	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Cubaris sp. "Red Tiger" · Intermediate · Humid · 70–80°F	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Cubaris sp. "Rubber Ducky" · Advanced · Humid · 70–80°F	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Ruby	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Ardentiella sp. "Ruby" · Advanced · Humid · 70–78°F	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Rust	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Salmon	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Cubaris sp. "Salmon" · Intermediate · Humid · 70–80°F	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Sandstone	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Armadillidium scaberrimum · Beginner · Dry · 68–78°F	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Scarlet	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Ardentiella sp. "Scarlet" · Advanced · Humid · 72–77°F	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Sevilla	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Porcellio hoffmannseggii morph · Advanced · Dry · 70–82°F	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Shiro Utsuri	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Shrimp	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Cubaris sp. "Shrimp" · Intermediate · Humid · 70–82°F	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Silver	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Armadillidium corcyraeum morph · Intermediate · Medium · 68–77°F	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Silver Springtails	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Entomobryomorpha sp. · springtail · Intermediate · Medium · 65–80°F	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Spanish Orange	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Spherillo	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Spherillo sp. · Intermediate · Medium · 70–80°F	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Spherillo Raffaelei	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Spherillo raffaelei · Beginner · Medium · 68–80°F	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Stardust Dalmatian	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Sunset	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Super Spotted	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+T- Albino	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+T+ Albino	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Tangerine	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Temperate White Springtails	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Folsomia candida · springtail · Beginner · Humid · 60–75°F	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Trachelipus Caucasius	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Trachelipus caucasius · Beginner · Medium · 60–78°F	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Trachelipus Nodulosus	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Trachelipus nodulosus · Beginner · Medium · 55–78°F · Estimated	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Trachelipus Rathkii	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Trachelipus rathkii · Beginner · Medium · 55–78°F	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Trachelipus Ratzeburgii	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Trachelipus ratzeburgii · Beginner · Medium · 55–78°F · Estimated	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Tropical Pink Springtails	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Coecobrya sp. · springtail · Beginner · Humid · 72–82°F	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Tropical White Springtails	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Collembola sp. · springtail · Beginner · Humid · 70–82°F	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Ukraine Pied	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Cylisticus convexus morph · Beginner · Medium · 65–80°F	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Unconfirmed Magic Potion Dilatatus	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Venezillo Arizonicus	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Venezillo arizonicus · Beginner · Medium · 70–80°F · Estimated	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Venezillo Parvus	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Venezillo parvus · Beginner · Medium · 70–80°F	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Vietnam Sinodillo	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Sinodillo sp. "Vietnam" · Intermediate · Medium · 68–75°F	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+White	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+White Ducky	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Cubaris sp. "White Ducky" · Advanced · Humid · 70–80°F	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+White Out	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+White Shark	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Cubaris sp. "White Shark" · Intermediate · Humid · 72–80°F	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+White Tiger	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Cubaris sp. "White Tiger" · Intermediate · Humid · 70–82°F	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Witch's Brew	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Yellow Zebra	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Yeti	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Zebra	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+Armadillidium maculatum · Intermediate · Dry · 65–80°F	more › ⭐Pro3 of 5 free colonies used › 📖Species GuideCare for 201 species and morphs
+On days a colony needs misting, protein, calcium or a top-up, the phone reminds you once, at the time you pick, with one summary of every colony to tend.	more › ⭐Pro3 of 5 free colonies used › 🔔Daily ReminderOff
+Turn Reminders On	more › ⭐Pro3 of 5 free colonies used › 🔔Daily ReminderOff
+One Per Colony	more › ⭐Pro3 of 5 free colonies used › 🔔Daily ReminderOff
+Off: one notification a day. On: also one for each colony due, with Misted + Fed or Done.	more › ⭐Pro3 of 5 free colonies used › 🔔Daily ReminderOff
+Time	more › ⭐Pro3 of 5 free colonies used › 🔔Daily ReminderOff
+6:00 AM	more › ⭐Pro3 of 5 free colonies used › 🔔Daily ReminderOff
+7:00 AM	more › ⭐Pro3 of 5 free colonies used › 🔔Daily ReminderOff
+8:00 AM	more › ⭐Pro3 of 5 free colonies used › 🔔Daily ReminderOff
+9:00 AM	more › ⭐Pro3 of 5 free colonies used › 🔔Daily ReminderOff
+10:00 AM	more › ⭐Pro3 of 5 free colonies used › 🔔Daily ReminderOff
+12:00 PM	more › ⭐Pro3 of 5 free colonies used › 🔔Daily ReminderOff
+3:00 PM	more › ⭐Pro3 of 5 free colonies used › 🔔Daily ReminderOff
+6:00 PM	more › ⭐Pro3 of 5 free colonies used › 🔔Daily ReminderOff
+7:00 PM	more › ⭐Pro3 of 5 free colonies used › 🔔Daily ReminderOff
+8:00 PM	more › ⭐Pro3 of 5 free colonies used › 🔔Daily ReminderOff
+9:00 PM	more › ⭐Pro3 of 5 free colonies used › 🔔Daily ReminderOff
+Reminders are off.	more › ⭐Pro3 of 5 free colonies used › 🔔Daily ReminderOff
+The days you do your care.	more › ⭐Pro3 of 5 free colonies used › 🗓️Maintenance DaysOff
+Mon	more › ⭐Pro3 of 5 free colonies used › 🗓️Maintenance DaysOff
+Tue	more › ⭐Pro3 of 5 free colonies used › 🗓️Maintenance DaysOff
+Wed	more › ⭐Pro3 of 5 free colonies used › 🗓️Maintenance DaysOff
+Thu	more › ⭐Pro3 of 5 free colonies used › 🗓️Maintenance DaysOff
+Fri	more › ⭐Pro3 of 5 free colonies used › 🗓️Maintenance DaysOff
+Sat	more › ⭐Pro3 of 5 free colonies used › 🗓️Maintenance DaysOff
+Sun	more › ⭐Pro3 of 5 free colonies used › 🗓️Maintenance DaysOff
+Move Due Dates	more › ⭐Pro3 of 5 free colonies used › 🗓️Maintenance DaysOff
+Earlier	more › ⭐Pro3 of 5 free colonies used › 🗓️Maintenance DaysOff
+Closest	more › ⭐Pro3 of 5 free colonies used › 🗓️Maintenance DaysOff
+Later	more › ⭐Pro3 of 5 free colonies used › 🗓️Maintenance DaysOff
+Jobs still follow their schedules; their due dates move to these days.	more › ⭐Pro3 of 5 free colonies used › 🗓️Maintenance DaysOff
+With one day a week, a job lands every 1 or 2 weeks; its schedule line says which.	more › ⭐Pro3 of 5 free colonies used › 🗓️Maintenance DaysOff
+Bins (3) · CSV	more › ⭐Pro3 of 5 free colonies used › ⬇️ExportCSV of colonies, log and money, or a full backup
+Download Bins (3) · CSV	more › ⭐Pro3 of 5 free colonies used › ⬇️ExportCSV of colonies, log and money, or a full backup
+Download	more › ⭐Pro3 of 5 free colonies used › ⬇️ExportCSV of colonies, log and money, or a full backup
+Copy Bins (3) · CSV	more › ⭐Pro3 of 5 free colonies used › ⬇️ExportCSV of colonies, log and money, or a full backup
+Copy	more › ⭐Pro3 of 5 free colonies used › ⬇️ExportCSV of colonies, log and money, or a full backup
+Log (8) · CSV	more › ⭐Pro3 of 5 free colonies used › ⬇️ExportCSV of colonies, log and money, or a full backup
+Download Log (8) · CSV	more › ⭐Pro3 of 5 free colonies used › ⬇️ExportCSV of colonies, log and money, or a full backup
+Copy Log (8) · CSV	more › ⭐Pro3 of 5 free colonies used › ⬇️ExportCSV of colonies, log and money, or a full backup
+Money (2) · CSV	more › ⭐Pro3 of 5 free colonies used › ⬇️ExportCSV of colonies, log and money, or a full backup
+Download Money (2) · CSV	more › ⭐Pro3 of 5 free colonies used › ⬇️ExportCSV of colonies, log and money, or a full backup
+Copy Money (2) · CSV	more › ⭐Pro3 of 5 free colonies used › ⬇️ExportCSV of colonies, log and money, or a full backup
+Full Backup · JSON	more › ⭐Pro3 of 5 free colonies used › ⬇️ExportCSV of colonies, log and money, or a full backup
+Download Full Backup · JSON	more › ⭐Pro3 of 5 free colonies used › ⬇️ExportCSV of colonies, log and money, or a full backup
+Copy Full Backup · JSON	more › ⭐Pro3 of 5 free colonies used › ⬇️ExportCSV of colonies, log and money, or a full backup
+The backup holds every isopod list and the page settings.	more › ⭐Pro3 of 5 free colonies used › ⬇️ExportCSV of colonies, log and money, or a full backup
+✅ Ready To Save: leaflitter-backup-2026-12-31.json	more › ⭐Pro3 of 5 free colonies used › 💾Save A Backup FileEverything on this phone, in one file
+Once a week Leaflitter keeps a copy of your colonies, log and supplies on this phone, and the copy before it. It has no photos: Save A Backup File has those.	more › ⭐Pro3 of 5 free colonies used › 🗓️Automatic BackupNone Yet (Made Weekly)
+Automatic Backup: None Yet (Made Weekly)	more › ⭐Pro3 of 5 free colonies used › 🗓️Automatic BackupNone Yet (Made Weekly)
+3 Active	more › ⭐Pro3 of 5 free colonies used › 📱Phone Data3 Colonies · 8 Log Entries
+Log Entries	more › ⭐Pro3 of 5 free colonies used › 📱Phone Data3 Colonies · 8 Log Entries
+8	more › ⭐Pro3 of 5 free colonies used › 📱Phone Data3 Colonies · 8 Log Entries
+Saved in the app's private storage on this phone. Nothing is sent anywhere. Uninstalling the app deletes it, so save a backup file now and then.	more › ⭐Pro3 of 5 free colonies used › 📱Phone Data3 Colonies · 8 Log Entries
+📤 Thanks For Sharing Leaflitter!	more › ⭐Pro3 of 5 free colonies used › 📤Share LeaflitterSend It To A Friend
+Leaflitter has no account, no ads and no tracking. Your colonies, log, money and photos are kept on this phone only.	more › ⭐Pro3 of 5 free colonies used › 🔒PrivacyNo account, no tracking: your data stays on this phone
+Nothing leaves the phone unless you send it: a backup or export you share, or feedback you email.	more › ⭐Pro3 of 5 free colonies used › 🔒PrivacyNo account, no tracking: your data stays on this phone
+Version 1.0.2	more › ⭐Pro3 of 5 free colonies used › ✨What's NewNotes for recent versions
+Share Leaflitter with a friend from More.	more › ⭐Pro3 of 5 free colonies used › ✨What's NewNotes for recent versions
+Forms stay put when the keyboard closes, and full-screen forms keep Save clear.	more › ⭐Pro3 of 5 free colonies used › ✨What's NewNotes for recent versions
+With large text, the colony page's tabs stay in view under the top bar.	more › ⭐Pro3 of 5 free colonies used › ✨What's NewNotes for recent versions
+Version 1.0.1	more › ⭐Pro3 of 5 free colonies used › ✨What's NewNotes for recent versions
+Log All Due does the whole round, and springtails don't count toward Free's 5.	more › ⭐Pro3 of 5 free colonies used › ✨What's NewNotes for recent versions
+Selling: a breeding reserve per line, refunds on their own line, and shipping costs in Pro.	more › ⭐Pro3 of 5 free colonies used › ✨What's NewNotes for recent versions
+One nightly reminder summary, Away Mode, plain words and an import that keeps lineage.	more › ⭐Pro3 of 5 free colonies used › ✨What's NewNotes for recent versions
+Version 1.0	more › ⭐Pro3 of 5 free colonies used › ✨What's NewNotes for recent versions
+The first version of Leaflitter. Thanks for trying it!	more › ⭐Pro3 of 5 free colonies used › ✨What's NewNotes for recent versions
+Track colony counts, misting, feeding, splits and sales.	more › ⭐Pro3 of 5 free colonies used › ✨What's NewNotes for recent versions
+A care guide for each species, kept on your phone.	more › ⭐Pro3 of 5 free colonies used › ✨What's NewNotes for recent versions
+Opening Siphon In The App Store…	more › ⭐Pro3 of 5 free colonies used › SiphonAquarium keeper: tanks, water tests and livestock, In The App Store
+Closed What's New	more › ⭐Pro3 of 5 free colonies used › SiphonAquarium keeper: tanks, water tests and livestock, In The App Store (toast)
+🦎 Corkbark Is Coming Soon: Watch For It On The App Store	more › ⭐Pro3 of 5 free colonies used › CorkbarkReptile keeper: feeding, sheds and weightsComing Soon
+⚠️ Type The Supply's Name	more › ➕ Add Supply › Save
+Not in the guide? Add it with the values from your breeder or care sheet. Linking a colony to it fills its care targets just like the guide's own species. Kept on this phone and in your backups.	more › 📖Species GuideCare for 201 species and morphs › ➕ Add Your Own Species
+Common Name	more › 📖Species GuideCare for 201 species and morphs › ➕ Add Your Own Species
+(Required)	more › 📖Species GuideCare for 201 species and morphs › ➕ Add Your Own Species
+e.g. Porcellio Hoffmannseggi	more › 📖Species GuideCare for 201 species and morphs › ➕ Add Your Own Species
+Scientific Name (Optional)	more › 📖Species GuideCare for 201 species and morphs › ➕ Add Your Own Species
+e.g. Porcellio hoffmannseggi	more › 📖Species GuideCare for 201 species and morphs › ➕ Add Your Own Species
+Genus (Optional)	more › 📖Species GuideCare for 201 species and morphs › ➕ Add Your Own Species
+e.g. Porcellio	more › 📖Species GuideCare for 201 species and morphs › ➕ Add Your Own Species
+Isopod	more › 📖Species GuideCare for 201 species and morphs › ➕ Add Your Own Species
+Springtail Culture	more › 📖Species GuideCare for 201 species and morphs › ➕ Add Your Own Species
+Difficulty (Optional)	more › 📖Species GuideCare for 201 species and morphs › ➕ Add Your Own Species
+Intermediate	more › 📖Species GuideCare for 201 species and morphs › ➕ Add Your Own Species
+Advanced	more › 📖Species GuideCare for 201 species and morphs › ➕ Add Your Own Species
+Bin Conditions	more › 📖Species GuideCare for 201 species and morphs › ➕ Add Your Own Species
+Leave anything blank you don't know.	more › 📖Species GuideCare for 201 species and morphs › ➕ Add Your Own Species
+Moisture (Optional)	more › 📖Species GuideCare for 201 species and morphs › ➕ Add Your Own Species
+Gradient (Optional)	more › 📖Species GuideCare for 201 species and morphs › ➕ Add Your Own Species
+e.g. Half damp, half dry	more › 📖Species GuideCare for 201 species and morphs › ➕ Add Your Own Species
+Temperature (°F)	more › 📖Species GuideCare for 201 species and morphs › ➕ Add Your Own Species
+Low	more › 📖Species GuideCare for 201 species and morphs › ➕ Add Your Own Species
+Temperature Low	more › 📖Species GuideCare for 201 species and morphs › ➕ Add Your Own Species
+High	more › 📖Species GuideCare for 201 species and morphs › ➕ Add Your Own Species
+Temperature High	more › 📖Species GuideCare for 201 species and morphs › ➕ Add Your Own Species
+Ventilation (Optional)	more › 📖Species GuideCare for 201 species and morphs › ➕ Add Your Own Species
+Substrate (Optional)	more › 📖Species GuideCare for 201 species and morphs › ➕ Add Your Own Species
+e.g. Coco fiber with rotting hardwood and leaf litter	more › 📖Species GuideCare for 201 species and morphs › ➕ Add Your Own Species
+Food And Breeding	more › 📖Species GuideCare for 201 species and morphs › ➕ Add Your Own Species
+Diet (Optional)	more › 📖Species GuideCare for 201 species and morphs › ➕ Add Your Own Species
+e.g. Leaf litter, vegetables, fish flakes	more › 📖Species GuideCare for 201 species and morphs › ➕ Add Your Own Species
+Protein Need (Optional)	more › 📖Species GuideCare for 201 species and morphs › ➕ Add Your Own Species
+Breeding Speed (Optional)	more › 📖Species GuideCare for 201 species and morphs › ➕ Add Your Own Species
+Fast	more › 📖Species GuideCare for 201 species and morphs › ➕ Add Your Own Species
+Moderate	more › 📖Species GuideCare for 201 species and morphs › ➕ Add Your Own Species
+Slow	more › 📖Species GuideCare for 201 species and morphs › ➕ Add Your Own Species
+Young Per Brood (Optional)	more › 📖Species GuideCare for 201 species and morphs › ➕ Add Your Own Species
+e.g. 20-40	more › 📖Species GuideCare for 201 species and morphs › ➕ Add Your Own Species
+Adult Size (In)	more › 📖Species GuideCare for 201 species and morphs › ➕ Add Your Own Species
+Temperament (Optional)	more › 📖Species GuideCare for 201 species and morphs › ➕ Add Your Own Species
+Peaceful	more › 📖Species GuideCare for 201 species and morphs › ➕ Add Your Own Species
+May Eat Molting Isopods	more › 📖Species GuideCare for 201 species and morphs › ➕ Add Your Own Species
+Springtails (Optional)	more › 📖Species GuideCare for 201 species and morphs › ➕ Add Your Own Species
+Good Together	more › 📖Species GuideCare for 201 species and morphs › ➕ Add Your Own Species
+Only On The Damp Side	more › 📖Species GuideCare for 201 species and morphs › ➕ Add Your Own Species
+Starter Price (Optional)	more › 📖Species GuideCare for 201 species and morphs › ➕ Add Your Own Species
+Under ~$20	more › 📖Species GuideCare for 201 species and morphs › ➕ Add Your Own Species
+About $20–40	more › 📖Species GuideCare for 201 species and morphs › ➕ Add Your Own Species
+About $40–100	more › 📖Species GuideCare for 201 species and morphs › ➕ Add Your Own Species
+Over ~$100	more › 📖Species GuideCare for 201 species and morphs › ➕ Add Your Own Species
+Notes (Optional)	more › 📖Species GuideCare for 201 species and morphs › ➕ Add Your Own Species
+Anything worth knowing	more › 📖Species GuideCare for 201 species and morphs › ➕ Add Your Own Species
+Save Species	more › 📖Species GuideCare for 201 species and morphs › ➕ Add Your Own Species
+✉️ Opening Email…	more › 📖Species GuideCare for 201 species and morphs › ✉️ Suggest It To Us
+✅ Closed: Not Added	more › 📖Species GuideCare for 201 species and morphs › ✉️ Suggest It To Us (toast)
+109 Of 208 Shown	more › 📖Species GuideCare for 201 species and morphs › Beginner
+57 Of 208 Shown	more › 📖Species GuideCare for 201 species and morphs › Humid
+119 Of 208 Shown	more › 📖Species GuideCare for 201 species and morphs › Medium
+32 Of 208 Shown	more › 📖Species GuideCare for 201 species and morphs › Dry
+68 Of 208 Shown	more › 📖Species GuideCare for 201 species and morphs › Fast Breeders
+🔔 Reminders On: 9:00 AM On Days Something Is Due	more › 🔔Daily ReminderOff › Turn Reminders On
+On · 9:00 AM	more › 🔔Daily ReminderOff › ⭐Pro (Unlocked)Unlimited colonies
+✅ Maintenance Days Off	more › 🗓️Maintenance DaysOff › Save
+Turn Reminders Off	more › 🗓️Maintenance DaysOff › 🔔Daily ReminderOn · 9:00 AM
+Next: Mon, Jan 4 at 9:00 AM.	more › 🗓️Maintenance DaysOff › 🔔Daily ReminderOn · 9:00 AM
+Away Until Wed, Jan 6	more › Away ModeOff › Turn On Away Mode
+✅ Away Mode On: Back Thu, Jan 7	more › Away ModeOff › Turn On Away Mode
+Next: Thu, Jan 7 at 9:00 AM.	more › Away ModeOff › 🔔Daily ReminderOn · 9:00 AM
+Save Dates	more › ⬇️ExportCSV of colonies, log and money, or a full backup › Away ModeAway Until Wed, Jan 6
+Turn Off Away Mode	more › ⬇️ExportCSV of colonies, log and money, or a full backup › Away ModeAway Until Wed, Jan 6
+✅ Ready To Save: isopods-bins-2026-12-31.csv	more › ⬇️ExportCSV of colonies, log and money, or a full backup › Download Bins (3) · CSV
+⚠️ Couldn't Copy: this browser won't copy	more › ⬇️ExportCSV of colonies, log and money, or a full backup › Copy Bins (3) · CSV
+✅ Ready To Save: isopods-log-2026-12-31.csv	more › ⬇️ExportCSV of colonies, log and money, or a full backup › Download Log (8) · CSV
+✅ Ready To Save: isopods-money-2026-12-31.csv	more › ⬇️ExportCSV of colonies, log and money, or a full backup › Download Money (2) · CSV

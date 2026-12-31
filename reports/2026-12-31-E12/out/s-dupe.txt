@@ -1,0 +1,6 @@
+today's task in the plan: wc|nano 25% Water Change due 2027-01-07
+logged in Siphon at 7:34: true ✅ Logged: Water Change · Nano · 30%
+Siphon takes the tick at 7:34:07: "✅ Logged From Reminder: Nano · 25% Water Change"
+✗ one water change on Jan 7 for Nano (found 2)
+    2027-01-07 · Nano · Water Change · 30% | {"id":"app-1799332440773","tankId":"nano","type":"wc","date":"2027-01-07","sortKey":1799332440773,"ts":1799332440773,"so
+    2027-01-07 · Nano · Water Change · 25% | {"id":"app-1799332447001","tankId":"nano","type":"wc","date":"2027-01-07","sortKey":1799332440000,"ts":1799332447001,"so

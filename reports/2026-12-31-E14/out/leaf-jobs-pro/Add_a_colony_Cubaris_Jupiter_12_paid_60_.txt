@@ -1,0 +1,41 @@
+        # Leaflitter : Colonies
+        [Search]
+        [Add A Colony]
+        [Colony Tools]
+        [Today: 5 Due]
+        [Room Over Time All your colonies added up, and springtail cultures]
+          [All 6 (pressed)]
+          [Needs Care 5]
+          # Your Colonies
+          [Sort Colonies: Name]
+          [Select Colonies]
+            [List (pressed)]
+            [Photo Cards]
+            # Cubaris Jupiter 1 Bin · About 12
+            [Cubaris Jupiter ~12 New · 2/Week]
+            # Dairy Cow 1 Bin · About 60
+            [Dairy Cow ~60 Needs Tending]
+            [Misted + Fed: Dairy Cow]
+            # Magic Potion 1 Bin · About 25
+            [Magic Potion ~25 Needs Tending]
+            [Misted + Fed: Magic Potion]
+            # Powder Orange 1 Bin · About 40
+            [Powder Orange ~40 Needs Tending]
+            [Misted + Fed: Powder Orange]
+            # Rubber Ducky 1 Bin · About 20
+            [Rubber Ducky ~20 Needs Tending · 2/Week]
+            [Misted + Fed: Rubber Ducky]
+            # Zebra 1 Bin · About 30
+            [Zebra ~30 Needs Tending]
+            [Misted + Fed: Zebra]
+        [Set Racks And Shelves]
+      [Log Something]
+        [Colonies]
+        [Today , 5 Due]
+        [Log]
+        [Money]
+        [More]
+  ✅ Added Cubaris Jupiter. · $60 Counted As Spent Care card and targets from the guide (Jupiter).
+  [Undo]
+  [Arrival Checklist]
+[input: ]

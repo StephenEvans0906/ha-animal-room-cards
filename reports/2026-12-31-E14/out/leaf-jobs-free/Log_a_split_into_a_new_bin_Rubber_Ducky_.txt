@@ -1,0 +1,92 @@
+        # Leaflitter : Colonies
+        [Search]
+        [Add A Colony]
+        [Colony Tools]
+        [Today: 5 Due]
+        [Room Over Time]
+          [All 5 (pressed)]
+          [Needs Care 5]
+          # Your Colonies
+          [Sort Colonies: Name]
+          [Select Colonies]
+            [List (pressed)]
+            [Photo Cards]
+            # Dairy Cow 1 Bin · About 60
+            [Dairy Cow ~60 Needs Tending]
+            [Misted + Fed: Dairy Cow]
+            # Magic Potion 1 Bin · About 25
+            [Magic Potion ~25 Needs Tending]
+            [Misted + Fed: Magic Potion]
+            # Powder Orange 1 Bin · About 40
+            [Powder Orange ~40 Needs Tending]
+            [Misted + Fed: Powder Orange]
+            # Rubber Ducky 1 Bin · About 20
+            [Rubber Ducky ~20 Needs Tending · 2/Week]
+            [Misted + Fed: Rubber Ducky]
+            # Zebra 1 Bin · About 30
+            [Zebra ~30 Needs Tending]
+            [Misted + Fed: Zebra]
+        [Set Racks And Shelves]
+        [Colonies]
+        [Today , 5 Due]
+        [Log]
+        [Money]
+        [More]
+          # Rubber Ducky
+          [Back]
+          [Share Rubber Ducky]
+          [Edit Rubber Ducky]
+            Rubber Ducky (Cubaris sp. "Rubber Ducky") · Advanced; slow breeding
+            Needs Tending
+          [Misted + Fed]
+          [Protein (e.g. Fish Flakes)]
+          [Calcium (e.g. Cuttlebone)]
+          [Top Up Leaf Litter: Rubber Ducky]
+          [Looks Fine: Rubber Ducky]
+          [Sale]
+          [tab: Overview]
+          [tab: Growth]
+          [tab: History (selected)]
+          [tab: Details]
+          # Log Something
+          [Back To Log]
+          [select: What Happened = Split]
+          [input: How Many = "8"]
+          Into
+            [select: Into➕ New Bin = ➕ New Bin]
+          [input: New Bin Name]
+          [input: Note (Optional)]
+          [input: Date = "2027-01-11"]
+          [Log]
+          # Recent
+            Jan 4 · Added · ~20
+            [Edit Jan 4 · Rubber Ducky · Added · ~20]
+            [Delete Jan 4 · Rubber Ducky · Added · ~20]
+      # Pro
+      [Close]
+        The Free Version Keeps 5 Active Colonies: Archive One, Or Get Pro For Unlimited
+      Free keeps with everything else but Claims And Holds. Pro is for bigger groves and sellers: unlimited colonies, Claims, 
+        5 active colonies
+      You have 5 active colonies. Springtail cultures and sample colonies don't count.
+      # Make Room: Archive A Colony
+      An archived colony keeps its history, and you can unarchive it from Colonies any time.
+          Dairy Cow
+          [Archive Dairy Cow]
+          Magic Potion
+          [Archive Magic Potion]
+          Powder Orange
+          [Archive Powder Orange]
+          Rubber Ducky
+          [Archive Rubber Ducky]
+          Zebra
+          [Archive Zebra]
+        Yearly
+        $19.99 / Year · 7-Day Free Trial
+        Monthly
+        $2.99 / Month
+        Lifetime
+        $44.99 Once
+      Showing the free version on this test build.
+      [Show Pro Again]
+  ⭐ The Free Version Keeps 5 Active Colonies: Archive One, Or Get Pro For Unlimited
+[input: ]

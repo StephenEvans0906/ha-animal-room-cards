@@ -1,0 +1,52 @@
+siphon-boot: the action took 2816 ms (jsdom, relative)
+profile e11-siphon-boot.cpuprofile: 2.9 s sampled
+
+by self time:
+    222 ms   7.7% _buildModel cards/animal-room-cards.js:2205
+    107 ms   3.7% parse cards/shared.js:12
+    100 ms   3.5% rec cards/animal-room-cards.js:2210
+     86 ms   3.0% autoDoc app/www/app.js:2640
+     77 ms   2.7% files file:///root/w/e11/repro/s-data.js:64
+     68 ms   2.4% post node:inspector:118
+     67 ms   2.3% (anon) cards/animal-room-cards.js:2211
+     67 ms   2.3% autoStamp app/www/app.js:2642
+     62 ms   2.1% Resolver (native):3
+     59 ms   2.1% ev file:///root/w/e11/repro/s-boot.js:120
+     58 ms   2.0% build cards/animal-room-cards.js:2215
+     58 ms   2.0% (anon) cards/animal-room-cards.js:2429
+     52 ms   1.8% parseJson app/www/store.js:25
+     36 ms   1.3% C._buildModel app/www/away.js:432
+     36 ms   1.2% cleanLog cards/animal-room-cards.js:340
+     34 ms   1.2% dn app/www/habits.js:14
+     33 ms   1.2% timeKey cards/animal-room-cards.js:339
+     29 ms   1.0% (anon) file:///root/w/e11/repro/s-boot.js:114
+     28 ms   1.0% tokens app/www/species.js:28
+     27 ms   0.9% load app/www/species.js:57
+     27 ms   0.9% _node nm/symbol-tree/lib/SymbolTree.js:49
+     26 ms   0.9% treeToArray nm/symbol-tree/lib/SymbolTree.js:338
+
+by total time, the apps' own code (cards/, app/, apps/):
+   1393 ms  48.3% _render cards/animal-room-cards.js:6159
+   1393 ms  48.3% C._render app/www/cycling.js:232
+   1391 ms  48.2% _drawPage cards/animal-room-cards.js:6166
+    992 ms  34.4% _model cards/animal-room-cards.js:2180
+    982 ms  34.1% C._buildModel app/www/away.js:432
+    945 ms  32.8% _buildModel cards/animal-room-cards.js:2205
+    855 ms  29.6% (anon) cards/shared.js:656
+    600 ms  20.8% end app/www/species.js:610
+    600 ms  20.8% el.onload app/www/species.js:612
+    600 ms  20.8% arrived app/www/species.js:591
+    466 ms  16.2% (anon) app/www/app.js:1209
+    413 ms  14.3% (anon) cards/animal-room-cards.js:2211
+    346 ms  12.0% rec cards/animal-room-cards.js:2210
+    328 ms  11.4% kitify apps/shared/appkit.js:794
+    239 ms   8.3% (anon) cards/animal-room-cards.js:2479
+    223 ms   7.7% build cards/animal-room-cards.js:2215
+    219 ms   7.6% run apps/shared/appkit.js:892
+    168 ms   5.8% tanksHtml cards/applayout.js:839
+    167 ms   5.8% kitify0 apps/shared/appkit.js:804
+    159 ms   5.5% fitParts apps/shared/appkit.js:723
+    158 ms   5.5% (anon) app/www/app.js:3455
+    149 ms   5.2% sigOf apps/shared/appkit.js:722
+
+garbage collection:     248 ms   8.6%

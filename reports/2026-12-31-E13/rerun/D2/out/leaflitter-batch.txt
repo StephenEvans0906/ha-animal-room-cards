@@ -1,0 +1,8 @@
+seed 77000: 150 steps, 72 s, ok
+seed 77001: 60 steps, 39 s, FAIL step 59 salesLog: [money] Money All Time In 120 / Spent 0.5; the saved entries add up to In 120.00 / Spent 0.00
+seed 77002: 98 steps, 42 s, FAIL step 97 salesLog: [money] Money All Time In 0 / Spent 40; the saved entries add up to In 0.00 / Spent 0.00
+seed 77003: 150 steps, 81 s, ok
+   notes: restart: the weekly reset set a bin's status
+TOTAL 458 steps in 4 sessions, 234 s; failures by invariant: {"money/salesLog":[77001,77002]}
+known findings hit: {}
+actions (done/tried): monkey 116/116, editBin 18/29, logBin 79/107, quick 15/19, salesLog 17/41, away 14/16, addBin 12/12, day 10/10, sale 43/43, undo 6/30, restart 6/6, splitNew 17/22, roundTrip 3/3, importNew 0/4

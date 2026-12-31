@@ -1,0 +1,4 @@
+"Done" (chip opacity 0.7, bin opacity 0.62): #605343 on #2e2518 = 2.02:1 at 12px
+the job's name (chip opacity 0.7, bin opacity 0.62): #756c60 on #2e2518 = 2.91:1 at 15px
+"Done" (chip opacity 1, bin opacity 1): #b8a98c on #443f2a = 4.54:1 at 12px
+the job's name (chip opacity 1, bin opacity 1): #e9e2cf on #443f2a = 8.11:1 at 15px

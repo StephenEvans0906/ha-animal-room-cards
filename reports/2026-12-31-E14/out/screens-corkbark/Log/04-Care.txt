@@ -1,0 +1,20 @@
+    # Log
+      [Search]
+      [All]
+      [Feeds]
+      [Sheds]
+      [Weights]
+      [Care (pressed)]
+      [Health]
+      [Breeding]
+      [Freezer]
+    Nothing Logged Of This Kind Yet
+  [Log Something]
+      [Animals]
+      [Today , 5 Due]
+      [Log]
+      [Money]
+      [More]
+  ✅ Showing Animals As Photo Cards
+[input: ]
+[input: ]

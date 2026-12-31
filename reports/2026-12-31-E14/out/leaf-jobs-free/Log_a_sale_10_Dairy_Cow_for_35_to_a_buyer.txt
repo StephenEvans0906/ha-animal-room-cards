@@ -1,0 +1,54 @@
+        # Money
+        [Search]
+          [Previous Month (disabled)]
+          # January 2027
+          [Next Month (disabled)]
+            $35
+            In
+            1 Sale
+            $0
+            Spent
+            Nothing Bought
+            +$35
+            Net
+            This Month
+          [Purchase]
+          [Sale Or Trade]
+        # Latest
+            Dairy Cow
+            Jan 11 · Sold · Sam
+            +$35
+        [See All Money ›]
+        # 2027
+            [January 2027: In $35, Spent $0 (pressed)]
+            [February 2027: Not Yet (disabled)]
+            [March 2027: Not Yet (disabled)]
+            [April 2027: Not Yet (disabled)]
+            [May 2027: Not Yet (disabled)]
+            [June 2027: Not Yet (disabled)]
+            [July 2027: Not Yet (disabled)]
+            [August 2027: Not Yet (disabled)]
+            [September 2027: Not Yet (disabled)]
+            [October 2027: Not Yet (disabled)]
+            [November 2027: Not Yet (disabled)]
+            [December 2027: Not Yet (disabled)]
+        # Breakdown
+            Category
+            In
+            Spent
+            Net
+            Isopods
+            $35
+            —
+            +$35
+          [Sales Log Every sale with buyers, the Buyer Book and your Available Li]
+          [Breeder Money Money in and out, profit and average price per species]
+      [Log Something]
+        [Colonies]
+        [Today , 5 Due]
+        [Log]
+        [Money]
+        [More]
+  ✅ Logged: Jan 11 · Dairy Cow · Sold 10 · $35 · Count Now 50
+  [Undo]
+[input: ]

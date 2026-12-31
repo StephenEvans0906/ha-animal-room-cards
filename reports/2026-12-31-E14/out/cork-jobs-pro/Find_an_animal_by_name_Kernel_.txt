@@ -1,0 +1,46 @@
+      [Back]
+      # Kernel
+        [Share Kernel]
+        [Edit Kernel]
+          Corn Snake
+        [Feeding]
+        [Weigh]
+        [Shed]
+        [Care]
+        [Add A Photo]
+        [More]
+        [tab: Overview (selected)]
+        [tab: Growth]
+        [tab: History]
+        [tab: Photos]
+        [tab: Details]
+        [Feeding: Due Today, Last 7 Days Ago, Every 7 Days. Log Feeding]
+        [Last Shed: Not Yet, Log One To Start. Log Shed]
+        [Weight: Not Yet, Not Weighed Yet. Log Weight]
+        # New Arrival Checklist
+        6 first-week steps for Kernel. Check them off as you go.
+          [Start Checklist]
+          [Dismiss New Arrival Checklist]
+      # What's Normal
+          Corn snakes rarely refuse for long; a missed meal around a shed or in cooler months is normal, so check temperatures if 
+          Cloudy eyes mean a shed is near; leave it be and hold off on food until it sheds.
+          A good shed comes off in one piece; pieces usually mean humidity is low.
+          Sheds about every 4–8 weeks, more often while growing.
+          Tail rattling when startled is normal and stops as it settles.
+      [Add A Job]
+    [Log Something For Kernel]
+      [Animals]
+      [Today , 6 Due]
+      [Log]
+      [Money]
+      [More]
+        # Search
+        [Close]
+      Search
+      [input: Search = "kern"]
+        # Animals (1)
+          [Kernel Corn Snake]
+        # Log (1)
+          [Dec 28, 2026 · Kernel · Fed Small Mouse]
+[input: ]
+[input: ]

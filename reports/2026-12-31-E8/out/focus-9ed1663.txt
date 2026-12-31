@@ -1,0 +1,388 @@
+== summary (focus after the last step)
+siphon     tab change                               focus on Today (heading)
+siphon     filter chip                              focus on Fish 1 (button)
+siphon     view switch                              focus on Photo Cards (button)
+siphon     open a tank, then its Close              focus on Black Rose, 40 gal, Water Change Overdue 1d (butto
+siphon     open a tank, then Escape                 focus on Black Rose, 40 gal, Water Change Overdue 1d (butto
+siphon     open a tank, then Android Back           focus on Black Rose, 40 gal, Water Change Overdue 1d (butto
+siphon     tank page tab change                     focus on Water (tab)
+siphon     Today ✓ (Log, Tap Again)                 FOCUS LOST
+siphon     Today ✓ then Undo                        FOCUS LOST
+siphon     Today: Log All (tap twice)               FOCUS LOST
+siphon     + Log sheet, then its Close              focus on Log Something (button)
+siphon     + Log sheet, then Escape                 focus on Log Something (button)
+siphon     Log: delete (tap twice), then Undo       couldn't run (see above)
+siphon     Log: Edit, then Cancel                   focus on Edit Sun, Dec 20 · Lotl Lounge · Fed · Axolotl Pel
+siphon     Log: Edit, then Save                     FOCUS LOST
+siphon     Add A Tank: Save empty (refused)         focus on Save (button)  · announced from outside an open dialog
+siphon     Add A Tank: fill and Save                focus on Add A Tank (button)
+siphon     + Log: Water Change → Log                focus on Log (button)  · announced from outside an open dialog
+siphon     More: a page, then Back                  FOCUS LOST
+corkbark   tab change                               focus on Today (heading)
+corkbark   filter chip                              FOCUS LOST
+corkbark   view switch                              focus on Photo Cards (button)
+corkbark   open an animal, then its Back            focus on Corkbark (heading)
+corkbark   open an animal, then Escape              focus on Corkbark (heading)
+corkbark   open an animal, then Android Back        focus on Corkbark (heading)
+corkbark   animal page tab change                   FOCUS LOST
+corkbark   Today ✓ (Done)                           FOCUS LOST
+corkbark   Today: Fed (quick menu)                  couldn't run (see above)
+corkbark   Today ✓ then Undo                        FOCUS LOST
+corkbark   + Log sheet, then its Close              focus on Log Something (button)
+corkbark   + Log sheet, then Escape                 focus on Log Something (button)
+corkbark   + Log sheet, then Android Back           focus on Log Something (button)
+corkbark   Log: delete (tap twice), then Undo       FOCUS LOST
+corkbark   Log: Edit, then Cancel                   focus on Edit Entry (button)
+corkbark   Log: Edit, then Save                     focus on Edit Entry (button)
+corkbark   Add Animal: Save empty (refused)         focus on Name (textbox)
+corkbark   Add Animal: fill and Save                focus on Add Animal (button)
+corkbark   + Log: something → Save                  focus on Log Something (button)
+corkbark   More: a page, then Back                  focus on More (heading)
+leaflitter tab change                               focus on Today (button)
+leaflitter filter chip (Log: Sales)                 focus on Sales (button)
+leaflitter Today: By Job                            couldn't run (see above)
+leaflitter view switch                              focus on Photo Cards (button)
+leaflitter open a colony, then its Back             focus on Leaflitter: Colonies (heading)
+leaflitter open a colony, then Escape               focus on Leaflitter: Colonies (heading)
+leaflitter open a colony, then Android Back         focus on Leaflitter: Colonies (heading)
+leaflitter colony page tab change                   couldn't run (see above)
+leaflitter colony page: Misted + Fed pill (R11 #6)  focus on Misted + Fed (button)  · announced from outside an open dialog
+leaflitter + Log sheet, then its Close              focus on Log Something (button)
+leaflitter + Log sheet, then Escape                 focus on What Happened? (div)
+leaflitter + Log sheet, then Android Back           focus on Log Something (button)
+leaflitter Today ✓ (Looks Fine)                     couldn't run (see above)
+leaflitter Today ✓ then Undo                        couldn't run (see above)
+leaflitter Log: delete (tap twice), then Undo       couldn't run (see above)
+leaflitter Log: Edit, then Cancel                   focus on Edit Dec 24 · Dairy Cow · Protein (button)
+leaflitter Log: Edit, then Save                     FOCUS LOST
+leaflitter Add A Colony: Save empty (refused)       focus on Add (button)  · announced from outside an open dialog
+leaflitter Add A Colony: fill and Save              FOCUS LOST  · announced from outside an open dialog
+leaflitter + Log: something → Save                  couldn't run (see above)
+leaflitter More: a page, then Back                  focus on Maintenance Days Off (button)
+
+======== siphon
+
+-- tab change
+   tap /^Today/: right after → on Today (heading); after 0.7 s → on Today (heading)
+   heard: (nothing)
+
+-- filter chip
+   tap /^Fish 1$/: right after → on Fish 1 (button); after 0.7 s → on Fish 1 (button)
+   heard: (nothing)
+
+-- view switch
+   tap /^Photo Cards$/: right after → on Photo Cards (button); after 0.7 s → on Photo Cards (button)
+   heard: "Showing Tanks As Photo Cards"
+
+-- open a tank, then its Close
+   tap /^Black Rose/: right after → on Black Rose (heading) [dialog open: Black Rose]; after 0.7 s → on Black Rose (heading) [dialog open: Black Rose]
+   tap /^(Close|Back)\b/: right after → on Black Rose, 40 gal, Water Change Overdue 1d (button); after 0.7 s → on Black Rose, 40 gal, Water Change Overdue 1d (button)
+   heard: (nothing)
+
+-- open a tank, then Escape
+   tap /^Black Rose/: right after → on Black Rose (heading) [dialog open: Black Rose]; after 0.7 s → on Black Rose (heading) [dialog open: Black Rose]
+   esc : right after → on Black Rose, 40 gal, Water Change Overdue 1d (button); after 0.7 s → on Black Rose, 40 gal, Water Change Overdue 1d (button)
+   heard: (nothing)
+
+-- open a tank, then Android Back
+   tap /^Black Rose/: right after → on Black Rose (heading) [dialog open: Black Rose]; after 0.7 s → on Black Rose (heading) [dialog open: Black Rose]
+   back : right after → on Black Rose, 40 gal, Water Change Overdue 1d (button); after 0.7 s → on Black Rose, 40 gal, Water Change Overdue 1d (button)
+   heard: (nothing)
+
+-- tank page tab change
+   tap /^Black Rose/: right after → on Black Rose (heading) [dialog open: Black Rose]; after 0.7 s → on Black Rose (heading) [dialog open: Black Rose]
+   tap /^Water$/: right after → on Water (tab) [dialog open: Black Rose]; after 0.7 s → on Water (tab) [dialog open: Black Rose]
+   heard: (nothing)
+
+-- Today ✓ (Log, Tap Again)
+   tap /^Today/: right after → on Today (heading); after 0.7 s → on Today (heading)
+   tap /^Log: Feed Micro/: right after → on Tap Again To Log: Feed Micro Pellets, Black Rose (button); after 0.7 s → on Tap Again To Log: Feed Micro Pellets, Black Rose (button)
+   tap /^Tap Again To Log: Feed Micro/: right after → LOST (the page body); after 0.7 s → LOST (the page body)
+   heard: "Tap Again To Log: Feed Micro Pellets · Black Rose" | "Logged: Fed · Black Rose · Micro Pellets Undo"
+
+-- Today ✓ then Undo
+   tap /^Today/: right after → on Today (heading); after 0.7 s → on Today (heading)
+   tap /^Log: Feed Micro/: right after → on Tap Again To Log: Feed Micro Pellets, Black Rose (button); after 0.7 s → on Tap Again To Log: Feed Micro Pellets, Black Rose (button)
+   tap /^Tap Again To Log: Feed Micro/: right after → LOST (the page body); after 0.7 s → LOST (the page body)
+   tap /^Undo$/: right after → LOST (the page body); after 0.7 s → LOST (the page body)
+   heard: "Tap Again To Log: Feed Micro Pellets · Black Rose" | "Logged: Fed · Black Rose · Micro Pellets Undo" | "Undone: Sun, Dec 20 · Black Rose · Fed · Micro Pellets"
+
+-- Today: Log All (tap twice)
+   tap /^Today/: right after → on Today (heading); after 0.7 s → on Today (heading)
+   tap /^Log All: Water Change/: right after → on Tap Again To Log All: Water Change · 2 Tanks Overd (button); after 0.7 s → on Tap Again To Log All: Water Change · 2 Tanks Overd (button)
+   tap /^Tap Again To Log All/: right after → LOST (the page body); after 0.7 s → LOST (the page body)
+   heard: "Tap Again To Log: Water Change · 2 Tanks Overdue" | "Logged: Water Change · 2 Tanks Undo"
+
+-- + Log sheet, then its Close
+   tap /^Log Something$/: right after → on Log (heading) [dialog open: Log]; after 0.7 s → on Log (heading) [dialog open: Log]
+   tap /^(Close|Cancel)$/: right after → on Log Something (button); after 0.7 s → on Log Something (button)
+   heard: (nothing)
+
+-- + Log sheet, then Escape
+   tap /^Log Something$/: right after → on Log (heading) [dialog open: Log]; after 0.7 s → on Log (heading) [dialog open: Log]
+   esc : right after → on Log Something (button); after 0.7 s → on Log Something (button)
+   heard: (nothing)
+
+-- Log: delete (tap twice), then Undo
+   tap /^Log/: right after → on Log (heading); after 0.7 s → on Log (heading)
+   tap /^Delete Sun, Dec 20/: right after → on Tap Again To Delete Sun, Dec 20 · Lotl Lounge · Fe (button); after 0.7 s → on Tap Again To Delete Sun, Dec 20 · Lotl Lounge · Fe (button)
+   tap /Tap Again|^Delete Sun, Dec 20/: right after → LOST (the page body); after 0.7 s → LOST (the page body)
+   settle : right after → LOST (the page body); after 0.7 s → LOST (the page body)
+   ✗ couldn't find button "/^Undo$/"; reachable: Search (button) | All (button) | Water (button) | Tests (button) | Livestock (button) | Edit Fri, Dec 18 · Black Rose · Test (button) | Delete Fri, Dec 18 · Black Rose · Test (button) | Edit Fri, Dec 18 · Lotl Lounge · Water C (button) | Delete Fri, Dec 18 · Lotl Lounge · Water (button) | Edit Sat, Dec 12 · Black Rose · Water Ch (button) | Delete Sat, Dec 12 · Black Rose · Water  (button) | Edit Tue, Dec 1 · Murder Bowl · Water Ch (button) | Delete Tue, Dec 1 · Murder Bowl · Water  (button) | Edit Sun, Nov 1 · Black Rose · Added · E (button) | Delete Sun, Nov 1 · Black Rose · Added · (button) | Log Something (button) | Tanks (tab) | Today, 6 Due (tab) | Log (tab) | Money (tab) | More (tab)
+   heard: "Deleted: Sun, Dec 20 · Lotl Lounge · Fed · Axolotl Pellets"
+
+-- Log: Edit, then Cancel
+   tap /^Log/: right after → on Log (heading); after 0.7 s → on Log (heading)
+   tap /^Edit Sun, Dec 20/: right after → on Date (textbox); after 0.7 s → on Date (textbox)
+   tap /^Cancel$/: right after → on Edit Sun, Dec 20 · Lotl Lounge · Fed · Axolotl Pel (button); after 0.7 s → on Edit Sun, Dec 20 · Lotl Lounge · Fed · Axolotl Pel (button)
+   heard: (nothing)
+
+-- Log: Edit, then Save
+   tap /^Log/: right after → on Log (heading); after 0.7 s → on Log (heading)
+   tap /^Edit Sun, Dec 20/: right after → on Date (textbox); after 0.7 s → on Date (textbox)
+   tap /^Save/: right after → LOST (the page body); after 0.7 s → LOST (the page body)
+   heard: "No Changes"
+
+-- Add A Tank: Save empty (refused)
+   tap /^Add A Tank$/: right after → on Add A Tank (heading) [dialog open: Add A Tank]; after 0.7 s → on Add A Tank (heading) [dialog open: Add A Tank]
+   tap /^(Save|Add Tank|Add)\b/: right after → on Save (button) [dialog open: Add A Tank]; after 0.7 s → on Save (button) [dialog open: Add A Tank]
+   heard: "Give It A Name" (from outside the open dialog div.modal.newtank.k-full: may not be read)
+
+-- Add A Tank: fill and Save
+   tap /^Add A Tank$/: right after → on Add A Tank (heading) [dialog open: Add A Tank]; after 0.7 s → on Add A Tank (heading) [dialog open: Add A Tank]
+   type /^(Tank )?Name/: right after → on Name (textbox) [dialog open: Add A Tank]; after 0.7 s → on Name (textbox) [dialog open: Add A Tank]
+   tap /^(Save|Add Tank)\b/: right after → on Add A Tank (button); after 0.7 s → on Add A Tank (button)
+   heard: "Added Shrimp Cube"
+
+-- + Log: Water Change → Log
+   tap /^Log Something$/: right after → on Log (heading) [dialog open: Log]; after 0.7 s → on Log (heading) [dialog open: Log]
+   tap /Water Change/: right after → on What To Log (combobox) [dialog open: Black Rose]; after 0.7 s → on What To Log (combobox) [dialog open: Black Rose]
+   tap /^(Log|Save)\b/: right after → on Log (button) [dialog open: Black Rose]; after 0.7 s → on Log (button) [dialog open: Black Rose]
+   heard: "Enter The Percent Changed" (from outside the open dialog div.modal.tpage: may not be read)
+
+-- More: a page, then Back
+   tap /^More/: right after → on More (heading); after 0.7 s → on More (heading)
+   tap /^Calculators/: right after → on Calculators (heading) [dialog open: Calculators]; after 0.7 s → on Calculators (heading) [dialog open: Calculators]
+   tap /^(Back|Close)\b/: right after → LOST (the page body); after 0.7 s → LOST (the page body)
+   heard: (nothing)
+
+======== corkbark
+
+-- tab change
+   tap /^Today/: right after → on Today (heading); after 0.7 s → on Today (heading)
+   heard: (nothing)
+
+-- filter chip
+   tap /^Snakes 1$/: right after → LOST (the page body); after 0.7 s → LOST (the page body)
+   heard: (nothing)
+
+-- view switch
+   tap /^Photo Cards$/: right after → on Photo Cards (button); after 0.7 s → on Photo Cards (button)
+   heard: "✅ Showing Animals As Photo Cards"
+
+-- open an animal, then its Back
+   tap /^Sample: Noodle/: right after → on Sample: Noodle (heading); after 0.7 s → on Sample: Noodle (heading)
+   tap /^(Back|Close)\b/: right after → on Corkbark (heading); after 0.7 s → on Corkbark (heading)
+   heard: (nothing)
+
+-- open an animal, then Escape
+   tap /^Sample: Noodle/: right after → on Sample: Noodle (heading); after 0.7 s → on Sample: Noodle (heading)
+   esc : right after → on Corkbark (heading); after 0.7 s → on Corkbark (heading)
+   heard: (nothing)
+
+-- open an animal, then Android Back
+   tap /^Sample: Noodle/: right after → on Sample: Noodle (heading); after 0.7 s → on Sample: Noodle (heading)
+   back : right after → on Corkbark (heading); after 0.7 s → on Corkbark (heading)
+   heard: (nothing)
+
+-- animal page tab change
+   tap /^Sample: Noodle/: right after → on Sample: Noodle (heading); after 0.7 s → on Sample: Noodle (heading)
+   tap /^(Feeding|Log|History|Weights)$/: right after → LOST (the page body); after 0.7 s → LOST (the page body)
+   heard: (nothing)
+
+-- Today ✓ (Done)
+   tap /^Today/: right after → on Today (heading); after 0.7 s → on Today (heading)
+   tap /^Done$/: right after → LOST (the page body); after 0.7 s → LOST (the page body)
+   heard: "✅ Logged: Sample: Mango Spot Cleaned Undo"
+
+-- Today: Fed (quick menu)
+   tap /^Today/: right after → on Today (heading); after 0.7 s → on Today (heading)
+   ✗ couldn't find button "/^Fed: Sample: Mango$/"; reachable: Search (button) | Remove Samples (button) | Keep Them (button) | Feeding: Done For All 2 (button) | Sample: Noodle Feed Overdue Since Dec 22 (button) | Fed (button) | Refused (button) | Sample: Mango Spot Clean: Overdue 1d (button) | Done (button) | Sample: Mango Feed Due Today (button) | Fed (button) | Refused (button) | Sample: Mango Water Change Due Today (button) | Done (button) | Sample: Azul Misting Due Today (button) | Done (button) | Log Something (button) | Animals (button) | Today , 5 Due (button) | Log (button) | Money (button) | More (button) | Undo (button)
+   heard: (nothing)
+
+-- Today ✓ then Undo
+   tap /^Today/: right after → on Today (heading); after 0.7 s → on Today (heading)
+   tap /^Done$/: right after → LOST (the page body); after 0.7 s → LOST (the page body)
+   tap /^Undo$/: right after → LOST (the page body); after 0.7 s → LOST (the page body)
+   heard: "✅ Logged: Sample: Mango Spot Cleaned Undo" | "↩️ Undone"
+
+-- + Log sheet, then its Close
+   tap /^Log Something$/: right after → on Log For Sample: Mango (heading) [dialog open: Log For Sample: Mango]; after 0.7 s → on Log For Sample: Mango (heading) [dialog open: Log For Sample: Mango]
+   tap /^(Close|Cancel)$/: right after → on Log Something (button); after 0.7 s → on Log Something (button)
+   heard: (nothing)
+
+-- + Log sheet, then Escape
+   tap /^Log Something$/: right after → on Log For Sample: Mango (heading) [dialog open: Log For Sample: Mango]; after 0.7 s → on Log For Sample: Mango (heading) [dialog open: Log For Sample: Mango]
+   esc : right after → on Log Something (button); after 0.7 s → on Log Something (button)
+   heard: (nothing)
+
+-- + Log sheet, then Android Back
+   tap /^Log Something$/: right after → on Log For Sample: Mango (heading) [dialog open: Log For Sample: Mango]; after 0.7 s → on Log For Sample: Mango (heading) [dialog open: Log For Sample: Mango]
+   back : right after → on Log Something (button); after 0.7 s → on Log Something (button)
+   heard: (nothing)
+
+-- Log: delete (tap twice), then Undo
+   tap /^Log$/: right after → on Log (heading); after 0.7 s → on Log (heading)
+   tap /^Delete Entry$/: right after → LOST (the page body); after 0.7 s → LOST (the page body)
+   tap /Tap Again|^Delete Entry$/: right after → LOST (the page body); after 0.7 s → LOST (the page body)
+   settle : right after → LOST (the page body); after 0.7 s → LOST (the page body)
+   tap /^Undo$/: right after → LOST (the page body); after 0.7 s → LOST (the page body)
+   heard: "✅ Deleted: Sample: Azul Temp / Humidity Undo" | "↩️ Undone"
+
+-- Log: Edit, then Cancel
+   tap /^Log$/: right after → on Log (heading); after 0.7 s → on Log (heading)
+   tap /^Edit Entry$/: right after → on Edit Sample: Azul · Temp / Humidity (heading) [dialog open: Edit Sample: Azul · Temp / Humidity]; after 0.7 s → on Edit Sample: Azul · Temp / Humidity (heading) [dialog open: Edit Sample: Azul · Temp / Humidity]
+   tap /^Cancel$/: right after → on Edit Entry (button); after 0.7 s → on Edit Entry (button)
+   heard: (nothing)
+
+-- Log: Edit, then Save
+   tap /^Log$/: right after → on Log (heading); after 0.7 s → on Log (heading)
+   tap /^Edit Entry$/: right after → on Edit Sample: Azul · Temp / Humidity (heading) [dialog open: Edit Sample: Azul · Temp / Humidity]; after 0.7 s → on Edit Sample: Azul · Temp / Humidity (heading) [dialog open: Edit Sample: Azul · Temp / Humidity]
+   tap /^Save/: right after → on Edit Entry (button); after 0.7 s → on Edit Entry (button)
+   heard: "No Changes"
+
+-- Add Animal: Save empty (refused)
+   tap /^Add Animal$/: right after → on Name (textbox) [dialog open: Add An Animal]; after 0.7 s → on Name (textbox) [dialog open: Add An Animal]
+   tap /^Add Animal$/: right after → on Name (textbox) [dialog open: Add An Animal]; after 0.7 s → on Name (textbox) [dialog open: Add An Animal]
+   heard: "⚠️ Name: Give The Animal A Name"
+
+-- Add Animal: fill and Save
+   tap /^Add Animal$/: right after → on Name (textbox) [dialog open: Add An Animal]; after 0.7 s → on Name (textbox) [dialog open: Add An Animal]
+   type /^Name$/: right after → on Name (textbox) [dialog open: Add An Animal]; after 0.7 s → on Name (textbox) [dialog open: Add An Animal]
+   tap /^Add Animal$/: right after → on Add Animal (button); after 0.7 s → on Add Animal (button)
+   heard: "✅ Added Pickle Undo Arrival Checklist"
+
+-- + Log: something → Save
+   tap /^Log Something$/: right after → on Log For Sample: Mango (heading) [dialog open: Log For Sample: Mango]; after 0.7 s → on Log For Sample: Mango (heading) [dialog open: Log For Sample: Mango]
+   tap /./: right after → on Log For Sample: Mango (heading) [dialog open: Log For Sample: Mango]; after 0.7 s → on Log For Sample: Mango (heading) [dialog open: Log For Sample: Mango]
+   tap /^(Save|Log)\b/: right after → on Log Something (button); after 0.7 s → on Log Something (button)
+   heard: "✅ Logged: Sample: Mango Refused Undo"
+
+-- More: a page, then Back
+   tap /^More$/: right after → on More (heading); after 0.7 s → on More (heading)
+   tap /^Settings/: right after → on Settings (heading); after 0.7 s → on Settings (heading)
+   tap /^(Back|Close)\b/: right after → on More (heading); after 0.7 s → on More (heading)
+   heard: (nothing)
+
+======== leaflitter
+
+-- tab change
+   tap /^Today/: right after → on Today (button); after 0.7 s → on Today (button)
+   heard: (nothing)
+
+-- filter chip (Log: Sales)
+   tap /^Log$/: right after → on Log (button); after 0.7 s → on Log (button)
+   tap /^Sales$/: right after → on Sales (button); after 0.7 s → on Sales (button)
+   heard: (nothing)
+
+-- Today: By Job
+   tap /^Today/: right after → on Today (button); after 0.7 s → on Today (button)
+   ✗ couldn't find button "/^By Job$/"; reachable: Search (button) | Tend All (button) | Remove Samples (button) | Keep Them (button) | Log Something (button) | Log Something (button) | Colonies (button) | Today (button) | Log (button) | Money (button) | More (button)
+   heard: (nothing)
+
+-- view switch
+   tap /^Photo Cards$/: right after → on Photo Cards (button); after 0.7 s → on Photo Cards (button)
+   heard: "✅ Showing Colonies As Photo Cards"
+
+-- open a colony, then its Back
+   tap /^Dairy Cow/: right after → on Dairy Cow (heading) [dialog open: Dairy Cow]; after 0.7 s → on Dairy Cow (heading) [dialog open: Dairy Cow]
+   tap /^(Back|Close)\b/: right after → on Leaflitter: Colonies (heading); after 0.7 s → on Leaflitter: Colonies (heading)
+   heard: (nothing)
+
+-- open a colony, then Escape
+   tap /^Dairy Cow/: right after → on Dairy Cow (heading) [dialog open: Dairy Cow]; after 0.7 s → on Dairy Cow (heading) [dialog open: Dairy Cow]
+   esc : right after → on Leaflitter: Colonies (heading); after 0.7 s → on Leaflitter: Colonies (heading)
+   heard: (nothing)
+
+-- open a colony, then Android Back
+   tap /^Dairy Cow/: right after → on Dairy Cow (heading) [dialog open: Dairy Cow]; after 0.7 s → on Dairy Cow (heading) [dialog open: Dairy Cow]
+   back : right after → on Leaflitter: Colonies (heading); after 0.7 s → on Leaflitter: Colonies (heading)
+   heard: (nothing)
+
+-- colony page tab change
+   tap /^Dairy Cow/: right after → on Dairy Cow (heading) [dialog open: Dairy Cow]; after 0.7 s → on Dairy Cow (heading) [dialog open: Dairy Cow]
+   ✗ couldn't find tab "/^History$/"; reachable: Back (button) | Share Dairy Cow (button) | Edit Dairy Cow (button) | Misted + Fed (button) | Protein (button) | Calcium (button) | Sale (button) | Overview (tab) | Growth (tab) | Log (tab) | Details (tab)
+   heard: (nothing)
+
+-- colony page: Misted + Fed pill (R11 #6)
+   tap /^Dairy Cow/: right after → on Dairy Cow (heading) [dialog open: Dairy Cow]; after 0.7 s → on Dairy Cow (heading) [dialog open: Dairy Cow]
+   tap /^Misted \+ Fed$/: right after → on Misted + Fed (button) [dialog open: Dairy Cow]; after 0.7 s → on Misted + Fed (button) [dialog open: Dairy Cow]
+   heard: "✅ Logged: Dec 24 · Dairy Cow · Misted & Fed Undo" (from outside the open dialog div.modal.k-full.k-detail: may not be read)
+
+-- + Log sheet, then its Close
+   tap /^Log Something$/: right after → on What Happened? (div) [dialog open: What Happened?]; after 0.7 s → on What Happened? (div) [dialog open: What Happened?]
+   tap /^(Close|Cancel)$/: right after → on Log Something (button); after 0.7 s → on Log Something (button)
+   heard: (nothing)
+
+-- + Log sheet, then Escape
+   tap /^Log Something$/: right after → on What Happened? (div) [dialog open: What Happened?]; after 0.7 s → on What Happened? (div) [dialog open: What Happened?]
+   esc : right after → on What Happened? (div) [dialog open: What Happened?]; after 0.7 s → on What Happened? (div) [dialog open: What Happened?]
+   heard: (nothing)
+
+-- + Log sheet, then Android Back
+   tap /^Log Something$/: right after → on What Happened? (div) [dialog open: What Happened?]; after 0.7 s → on What Happened? (div) [dialog open: What Happened?]
+   back : right after → on Log Something (button); after 0.7 s → on Log Something (button)
+   heard: (nothing)
+
+-- Today ✓ (Looks Fine)
+   tap /^Today/: right after → on Today (button); after 0.7 s → on Today (button)
+   ✗ couldn't find button "/^Looks Fine: Dairy Cow/"; reachable: Search (button) | Tend All (button) | Remove Samples (button) | Keep Them (button) | Log Something (button) | Log Something (button) | Colonies (button) | Today (button) | Log (button) | Money (button) | More (button)
+   heard: (nothing)
+
+-- Today ✓ then Undo
+   tap /^Today/: right after → on Today (button); after 0.7 s → on Today (button)
+   ✗ couldn't find button "/^Looks Fine: Dairy Cow/"; reachable: Search (button) | Tend All (button) | Remove Samples (button) | Keep Them (button) | Log Something (button) | Log Something (button) | Colonies (button) | Today (button) | Log (button) | Money (button) | More (button)
+   heard: (nothing)
+
+-- Log: delete (tap twice), then Undo
+   tap /^Log$/: right after → on Log (button); after 0.7 s → on Log (button)
+   tap /^Delete Dec 24 · Dairy Cow · Protein/: right after → on Tap Again To Delete Dec 24 · Dairy Cow · Protein (button); after 0.7 s → on Tap Again To Delete Dec 24 · Dairy Cow · Protein (button)
+   tap /Tap Again|^Delete Dec 24 · Dairy Cow · Protein/: right after → LOST (the page body); after 0.7 s → LOST (the page body)
+   settle : right after → LOST (the page body); after 0.7 s → LOST (the page body)
+   ✗ couldn't find button "/^Undo$/"; reachable: Search (button) | All (button) | Care (button) | Counts (button) | Sales (button) | Edit Dec 24 · Dairy Cow · Sold 10 · $35  (button) | Delete Dec 24 · Dairy Cow · Sold 10 · $3 (button) | Edit Dec 24 · General · Bought · $12.99  (button) | Delete Dec 24 · General · Bought · $12.9 (button) | Edit Dec 24 · Powder Orange · Calcium (button) | Delete Dec 24 · Powder Orange · Calcium (button) | Edit Dec 24 · Dairy Cow · Mancae Spotted (button) | Delete Dec 24 · Dairy Cow · Mancae Spott (button) | Edit Dec 24 · Powder Orange · Added · ~2 (button) | Delete Dec 24 · Powder Orange · Added ·  (button) | Edit Dec 24 · Dairy Cow · Added · ~60 (button) | Delete Dec 24 · Dairy Cow · Added · ~60 (button) | Edit Dec 24 · Rubber Ducky · Added · ~24 (button) | Delete Dec 24 · Rubber Ducky · Added · ~ (button) | Log Something (button) | Colonies (button) | Today (button) | Log (button) | Money (button) | More (button)
+   heard: "🗑️ Deleted: Dec 24 · Dairy Cow · Protein · Dairy Cow Put Back"
+
+-- Log: Edit, then Cancel
+   tap /^Log$/: right after → on Log (button); after 0.7 s → on Log (button)
+   tap /^Edit Dec 24 · Dairy Cow · Protein/: right after → on Date (textbox); after 0.7 s → on Date (textbox)
+   tap /^Cancel$/: right after → on Edit Dec 24 · Dairy Cow · Protein (button); after 0.7 s → on Edit Dec 24 · Dairy Cow · Protein (button)
+   heard: (nothing)
+
+-- Log: Edit, then Save
+   tap /^Log$/: right after → on Log (button); after 0.7 s → on Log (button)
+   tap /^Edit Dec 24 · Dairy Cow · Protein/: right after → on Date (textbox); after 0.7 s → on Date (textbox)
+   tap /^Save/: right after → LOST (the page body); after 0.7 s → LOST (the page body)
+   heard: "No Changes"
+
+-- Add A Colony: Save empty (refused)
+   tap /^Add A Colony$/: right after → on Species (As On The Bin) (textbox) [dialog open: Add A Colony]; after 0.7 s → on Species (As On The Bin) (textbox) [dialog open: Add A Colony]
+   tap /^(Save|Add)\b/: right after → on Add (button) [dialog open: Add A Colony]; after 0.7 s → on Add (button) [dialog open: Add A Colony]
+   heard: "⏳ Loading The Guide…" | "⚠️ Type The Species Name" (from outside the open dialog div.modal.small.k-full: may not be read)
+
+-- Add A Colony: fill and Save
+   tap /^Add A Colony$/: right after → on Species (As On The Bin) (textbox) [dialog open: Add A Colony]; after 0.7 s → on Species (As On The Bin) (textbox) [dialog open: Add A Colony]
+   type /Species|Name/: right after → on Species (As On The Bin) (textbox) [dialog open: Add A Colony]; after 0.7 s → on Species (As On The Bin) (textbox) [dialog open: Add A Colony]
+   tap /^(Save|Add)\b/: right after → LOST (the page body); after 0.7 s → LOST (the page body)
+   heard: "⏳ Loading The Guide…" | "⏳ Loading The Guide…" | "⏳ Loading The Guide…" | "⏳ Adding Zebra…" (from outside the open dialog div.modal.small.k-full: may not be read) | "⏳ Loading The Guide…" | "✅ Added Zebra. Undo Arrival Checklist"
+
+-- + Log: something → Save
+   tap /^Log Something$/: right after → on What Happened? (div) [dialog open: What Happened?]; after 0.7 s → on What Happened? (div) [dialog open: What Happened?]
+   tap /./: right after → on Powder Orange (heading) [dialog open: Powder Orange]; after 0.7 s → on Powder Orange (heading) [dialog open: Powder Orange]
+   ✗ couldn't find button "/^(Save|Log)\b/"; reachable: Back (button) | Share Powder Orange (button) | Edit Powder Orange (button) | Misted + Fed (button) | Protein (button) | Calcium (button) | Sale (button) | Overview (tab) | Growth (tab) | Log (tab) | Details (tab)
+   heard: (nothing)
+
+-- More: a page, then Back
+   tap /^More$/: right after → on More (button); after 0.7 s → on More (button)
+   tap /^Maintenance Days/: right after → on Maintenance Days (heading) [dialog open: Maintenance Days]; after 0.7 s → on Maintenance Days (heading) [dialog open: Maintenance Days]
+   tap /^(Back|Close|Cancel)\b/: right after → on Maintenance Days Off (button); after 0.7 s → on Maintenance Days Off (button)
+   heard: (nothing)

@@ -1,0 +1,21 @@
+#### 1. Leaflitter: plan on Mon Jan 4, 10 AM (7:30 PM reminders)
+  2027-01-05 19:30 🪲 1 Colony To Tend: Misting 1 | Misting: Rubber Ducky
+  2027-01-07 19:30 🪲 1 Colony To Tend: Misting 1 | Misting: Zebra
+  2027-01-09 19:30 🪲 2 Colonies To Tend: Protein 2 | Protein: Rubber Ducky, Zebra
+  2027-01-13 19:30 🪲 2 Colonies To Tend: Calcium 2 | Calcium: Rubber Ducky, Zebra
+✓ every reminder at 7:30 PM local
+✓ nothing for the archived colony
+  E2 #1 reach: Rubber Ducky's misting comes due Jan 5; reminders Jan 5 "Misting: Rubber Ducky", Jan 7 "Misting: Zebra", Jan 8 "undefined"
+  notifications turned off in Android Settings, back in Leaflitter; More › Daily Reminder row: "On · 7:30 PM"; the sheet: "On days a colony needs misting, protein, calcium or a top-up, the phone reminds you once, at the time you pick, with one summary of every colony to tend. Turn Reminders Off One Per Colony Off: one notification a day. On: also one for each colony due, with Misted + Fed or Done. Time 6:00 AM7:00 AM8:0"; handed to the plugin while blocked: 1
+✗ Leaflitter says notifications are blocked (Siphon does)
+
+#### 2. One Per Colony, Tue Jan 5:
+  2027-01-05 19:30 🪲 Rubber Ducky: 1 Job Today | Misting: Rubber Ducky [lf-mist] bin=Rubber Ducky
+✓ warm: Misted + Fed on Rubber Ducky's reminder logs it once (✅ Logged: Jan 5 · Rubber Ducky · Misted & Fed)
+✓ the same press handed over again logs nothing
+✓ warm: a tap opens Rubber Ducky (open Rubber Ducky, tab colonies)
+✓ warm: a tap on the summary opens Today (tab today)
+✓ cold start: tend on Zebra's 2027-01-07 reminder logs once (✅ Logged: Jan 7 · Zebra · Misted & Fed; open Zebra) | ["Jan 7 · Zebra · Misted & Fed"]
+✓ cold start: a tap opens Zebra (open Zebra, tab colonies)
+
+#### 3. restore on a new phone that blocks notifications: backup remind {"on":true,"at":"19:30"}; read ok true

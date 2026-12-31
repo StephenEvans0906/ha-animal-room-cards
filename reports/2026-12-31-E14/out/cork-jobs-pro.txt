@@ -1,0 +1,42 @@
+✓ See what's due today: 1 taps, 0 boxes (opened on "Corkbark")
+    tap [Today: 6 Due]
+    toasts: 
+✓ Feed one animal that's due (Mango, Dubia Roaches): 3 taps, 0 boxes (opened on "Corkbark")
+    tap [Today: 6 Due] → tap [Fed: Mango] → tap [Fed]
+    toasts: ✅ Logged: Mango Fed
+✓ Feed every animal that's due (Done For All): 3 taps, 0 boxes (opened on "Corkbark")
+    tap [Today: 6 Due] → tap [Feeding: Done For All 3] → tap [Log 3 Feeds]
+    toasts: ✅ Logged: 3 Fed
+✓ Log a refused feeding (Noodle, from Today): 3 taps, 0 boxes (opened on "Corkbark")
+    tap [Today: 6 Due] → tap [Fed: Noodle] → tap [Refused]
+    toasts: ✅ Logged: Noodle Refused. Refusals are common in ball pythons, especially in winter, in blue or in breeding season; check weight and temperatures, and a healthy adult can safely skip a few weeks.
+✓ Log a shed (Noodle, complete): 4 taps, 0 boxes (opened on "Corkbark")
+    tap [Animals] → tap [Noodle Ball Python ♂ Feed Overdue Since Jan 2 ⚖️ 3] → tap [Shed] → tap [Shed]
+    toasts: ✅ Logged: Noodle Shed · Complete (One Piece)
+✓ Log a weight (Mango, 70 g): 4 taps, 1 boxes (opened on "Corkbark")
+    tap [Animals] → tap [Mango Leopard Gecko ♀ Feed Due Today ⚖️ 68 g (2.4 ] → tap [Weigh] → fill Weight (g)=70 → tap [Save]
+    toasts: ✅ Logged: Mango Weighed 70 g (2.47 oz)
+✓ Log misting (Azul): 2 taps, 0 boxes (opened on "Corkbark")
+    tap [Today: 6 Due] → tap [Done]
+    toasts: ✅ Logged: Azul Misted
+✓ Log a sale: Pepper sold for $60 to a buyer: 3 taps, 4 boxes (opened on "Corkbark")
+    tap [Money] → tap [Sale] → fill What=/Pepper/ → fill What=Pepper → fill Price $=60 → fill Buyer (Optional)=Sam → tap [Save]
+    toasts: ✅ Sale Logged: Pepper $60
+✓ Log a purchase: a bag of frozen mice $25: 3 taps, 2 boxes (opened on "Corkbark")
+    tap [Money] → tap [Purchase] → fill What=Frozen Small Mice → fill Cost $=25 → tap [Save]
+    toasts: ✅ Purchase Logged: Frozen Small Mice $25
+✓ Find an animal by name (Kernel): 2 taps, 1 boxes (opened on "Corkbark")
+    tap [Search] → fill Search=kern → tap [Kernel Corn Snake Feed Due Today]
+    toasts: 
+✓ Find animals by species (all corn snakes): 1 taps, 1 boxes (opened on "Corkbark")
+    tap [Search] → fill Search=corn snake
+    toasts: 
+✓ Add an animal (Basil, Bearded Dragon, last fed Jan 3): 3 taps, 3 boxes (opened on "Corkbark")
+    tap [Animals] → tap [Add Animal] → fill Name=Basil → fill Species (Optional: type to search the ca=Bearded Dragon → fill Last Fed (Optional)=2027-01-03 → tap [Add Animal]
+    toasts: ✅ Added Basil · Last Fed Yesterday
+✓ Back up everything to a file: 4 taps, 0 boxes (opened on "Corkbark")
+    tap [More] → tap [Backup & Restore Backups, spreadsheets, imports] → tap [Save Backup File] → tap [Save Backup File]
+    toasts: ✅ Backup File Saved
+✓ See this month's money: 1 taps, 0 boxes (opened on "Corkbark")
+    tap [Money]
+    toasts: 

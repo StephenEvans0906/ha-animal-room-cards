@@ -1,0 +1,30 @@
+            # Money
+            # Tank Journal
+            [Close]
+          All Tanks · 4 Pages · US Letter
+            [Previous Page (disabled)]
+            Page 1 Of 4
+            [Next Page]
+            [Share PDF]
+            [Save PDF]
+          Tank
+            [select: TankAll TanksSample: Planted 20 = All Tanks]
+          Period
+            [This Year (pressed)]
+            [Last Year]
+            [All Time]
+            [Custom Dates]
+          Kept By (Optional)
+            [input: Kept By (Optional)]
+          Include
+            [Cover (pressed)]
+            [Summary (pressed)]
+            [Livestock (pressed)]
+            [Losses (pressed)]
+            [Water (pressed)]
+            [Maintenance (pressed)]
+            [Money (pressed)]
+            [Photos (pressed)]
+            [Notes (pressed)]
+          Made on this phone; nothing is uploaded.
+  Press Back Again To Leave

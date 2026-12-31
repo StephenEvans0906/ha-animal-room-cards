@@ -1,0 +1,127 @@
+seed: tanks 2 log 6 · files fishroom/tanks.json fishroom/log.json fishroom/deleted.json fishroom/supplies.json fishroom/journal.json fishroom/tanks.json.new fishroom/log.json.new
+
+[tanks · truncated · main] start toast: "⚠️ Some saved data was damaged: tanks.json was damaged. A spare copy was used where there was one. Details are in More → Backup & Restore." · Phone Data says: "⚠️ Some saved data was damaged: tanks.json was damaged. A spare copy was used where there was one."
+   one save: saved → tanks 2 log 7; next start → tanks 2 log 7
+
+[tanks · truncated · spare] start toast: ""
+   one save: saved → tanks 2 log 7; next start → tanks 2 log 7
+
+[tanks · truncated · both] start toast: "⚠️ Some saved data was damaged: tanks.json was damaged, tanks.json.new was damaged, no good copy of tanks was left, so it starts empty (the damaged text was kept as tanks.damaged.json). A spare copy was used where there " · Phone Data says: "⚠️ Some saved data was damaged: tanks.json was damaged, tanks.json.new was damaged, no good copy of tanks was left, so it starts empty (the damaged text was kept as tanks.damaged.json). A spare copy was used where there "
+   one save: refused No tank matches Alpha → tanks 0 log 6; next start → tanks 0 log 6 · kept: fishroom/tanks.damaged.json
+
+[tanks · invalid · main] start toast: "⚠️ Some saved data was damaged: tanks.json was damaged. A spare copy was used where there was one. Details are in More → Backup & Restore." · Phone Data says: "⚠️ Some saved data was damaged: tanks.json was damaged. A spare copy was used where there was one."
+   one save: saved → tanks 2 log 7; next start → tanks 2 log 7
+
+[tanks · invalid · spare] start toast: ""
+   one save: saved → tanks 2 log 7; next start → tanks 2 log 7
+
+[tanks · invalid · both] start toast: "⚠️ Some saved data was damaged: tanks.json was damaged, tanks.json.new was damaged, no good copy of tanks was left, so it starts empty (the damaged text was kept as tanks.damaged.json). A spare copy was used where there " · Phone Data says: "⚠️ Some saved data was damaged: tanks.json was damaged, tanks.json.new was damaged, no good copy of tanks was left, so it starts empty (the damaged text was kept as tanks.damaged.json). A spare copy was used where there "
+   one save: refused No tank matches Alpha → tanks 0 log 6; next start → tanks 0 log 6 · kept: fishroom/tanks.damaged.json
+
+[tanks · empty · main] start toast: "⚠️ Some saved data was damaged: tanks.json was damaged. A spare copy was used where there was one. Details are in More → Backup & Restore." · Phone Data says: "⚠️ Some saved data was damaged: tanks.json was damaged. A spare copy was used where there was one."
+   one save: saved → tanks 2 log 7; next start → tanks 2 log 7
+
+[tanks · empty · spare] start toast: ""
+   one save: saved → tanks 2 log 7; next start → tanks 2 log 7
+
+[tanks · empty · both] start toast: "⚠️ Some saved data was damaged: tanks.json was damaged, tanks.json.new was damaged, no good copy of tanks was left, so it starts empty (the damaged text was kept as tanks.damaged.json). A spare copy was used where there " · Phone Data says: "⚠️ Some saved data was damaged: tanks.json was damaged, tanks.json.new was damaged, no good copy of tanks was left, so it starts empty (the damaged text was kept as tanks.damaged.json). A spare copy was used where there "
+   one save: refused No tank matches Alpha → tanks 0 log 6; next start → tanks 0 log 6 · kept: fishroom/tanks.damaged.json
+
+[tanks · object · main] start toast: "⚠️ Some saved data was damaged: tanks.json was damaged. A spare copy was used where there was one. Details are in More → Backup & Restore." · Phone Data says: "⚠️ Some saved data was damaged: tanks.json was damaged. A spare copy was used where there was one."
+   one save: saved → tanks 2 log 7; next start → tanks 2 log 7
+
+[tanks · object · spare] start toast: ""
+   one save: saved → tanks 2 log 7; next start → tanks 2 log 7
+
+[tanks · object · both] start toast: "⚠️ Some saved data was damaged: tanks.json was damaged, tanks.json.new was damaged, no good copy of tanks was left, so it starts empty (the damaged text was kept as tanks.damaged.json). A spare copy was used where there " · Phone Data says: "⚠️ Some saved data was damaged: tanks.json was damaged, tanks.json.new was damaged, no good copy of tanks was left, so it starts empty (the damaged text was kept as tanks.damaged.json). A spare copy was used where there "
+   one save: refused No tank matches Alpha → tanks 0 log 6; next start → tanks 0 log 6 · kept: fishroom/tanks.damaged.json
+
+[tanks · numbers · main] start toast: "⚠️ Some saved data was damaged: 3 unreadable items in tanks.json left out. A spare copy was used where there was one. Details are in More → Backup & Restore." · Phone Data says: "⚠️ Some saved data was damaged: 3 unreadable items in tanks.json left out. A spare copy was used where there was one."
+   one save: refused No tank matches Alpha → tanks 3 log 6; next start → tanks 3 log 6
+
+[tanks · numbers · spare] start toast: ""
+   one save: saved → tanks 2 log 7; next start → tanks 2 log 7
+
+[tanks · numbers · both] start toast: "⚠️ Some saved data was damaged: 3 unreadable items in tanks.json left out. A spare copy was used where there was one. Details are in More → Backup & Restore." · Phone Data says: "⚠️ Some saved data was damaged: 3 unreadable items in tanks.json left out. A spare copy was used where there was one."
+   one save: refused No tank matches Alpha → tanks 3 log 6; next start → tanks 3 log 6
+
+[tanks · descObj · main] start toast: "⚠️ Some saved data was damaged: 2 unreadable items in tanks.json left out. A spare copy was used where there was one. Details are in More → Backup & Restore." · Phone Data says: "⚠️ Some saved data was damaged: 2 unreadable items in tanks.json left out. A spare copy was used where there was one."
+   one save: refused No tank matches Alpha → tanks 2 log 6; next start → tanks 2 log 6
+
+[tanks · descObj · spare] start toast: ""
+   one save: saved → tanks 2 log 7; next start → tanks 2 log 7
+
+[tanks · descObj · both] start toast: "⚠️ Some saved data was damaged: 2 unreadable items in tanks.json left out. A spare copy was used where there was one. Details are in More → Backup & Restore." · Phone Data says: "⚠️ Some saved data was damaged: 2 unreadable items in tanks.json left out. A spare copy was used where there was one."
+   one save: refused No tank matches Alpha → tanks 2 log 6; next start → tanks 2 log 6
+
+[tanks · descBad · main] start toast: ""
+   one save: refused No tank matches Alpha → tanks 2 log 6; next start → tanks 2 log 6
+
+[tanks · descBad · spare] start toast: ""
+   one save: saved → tanks 2 log 7; next start → tanks 2 log 7
+
+[tanks · descBad · both] start toast: ""
+   one save: refused No tank matches Alpha → tanks 2 log 6; next start → tanks 2 log 6
+
+[log · truncated · main] start toast: "⚠️ Some saved data was damaged: log.json was damaged. A spare copy was used where there was one. Details are in More → Backup & Restore." · Phone Data says: "⚠️ Some saved data was damaged: log.json was damaged. A spare copy was used where there was one."
+   one save: saved → tanks 2 log 7; next start → tanks 2 log 7
+
+[log · truncated · spare] start toast: ""
+   one save: saved → tanks 2 log 7; next start → tanks 2 log 7
+
+[log · truncated · both] start toast: "⚠️ Some saved data was damaged: log.json was damaged, log.json.new was damaged, no good copy of log was left, so it starts empty (the damaged text was kept as log.damaged.json). A spare copy was used where there was one."
+   one save: saved → tanks 2 log 1; next start → tanks 2 log 1 · kept: fishroom/log.damaged.json
+
+[log · invalid · main] start toast: "⚠️ Some saved data was damaged: log.json was damaged. A spare copy was used where there was one. Details are in More → Backup & Restore." · Phone Data says: "⚠️ Some saved data was damaged: log.json was damaged. A spare copy was used where there was one."
+   one save: saved → tanks 2 log 7; next start → tanks 2 log 7
+
+[log · invalid · spare] start toast: ""
+   one save: saved → tanks 2 log 7; next start → tanks 2 log 7
+
+[log · invalid · both] start toast: "⚠️ Some saved data was damaged: log.json was damaged, log.json.new was damaged, no good copy of log was left, so it starts empty (the damaged text was kept as log.damaged.json). A spare copy was used where there was one."
+   one save: saved → tanks 2 log 1; next start → tanks 2 log 1 · kept: fishroom/log.damaged.json
+
+[log · empty · main] start toast: "⚠️ Some saved data was damaged: log.json was damaged. A spare copy was used where there was one. Details are in More → Backup & Restore." · Phone Data says: "⚠️ Some saved data was damaged: log.json was damaged. A spare copy was used where there was one."
+   one save: saved → tanks 2 log 7; next start → tanks 2 log 7
+
+[log · empty · spare] start toast: ""
+   one save: saved → tanks 2 log 7; next start → tanks 2 log 7
+
+[log · empty · both] start toast: "⚠️ Some saved data was damaged: log.json was damaged, log.json.new was damaged, no good copy of log was left, so it starts empty (the damaged text was kept as log.damaged.json). A spare copy was used where there was one."
+   one save: saved → tanks 2 log 1; next start → tanks 2 log 1 · kept: fishroom/log.damaged.json
+
+[log · object · main] start toast: "⚠️ Some saved data was damaged: log.json was damaged. A spare copy was used where there was one. Details are in More → Backup & Restore." · Phone Data says: "⚠️ Some saved data was damaged: log.json was damaged. A spare copy was used where there was one."
+   one save: saved → tanks 2 log 7; next start → tanks 2 log 7
+
+[log · object · spare] start toast: ""
+   one save: saved → tanks 2 log 7; next start → tanks 2 log 7
+
+[log · object · both] start toast: "⚠️ Some saved data was damaged: log.json was damaged, log.json.new was damaged, no good copy of log was left, so it starts empty (the damaged text was kept as log.damaged.json). A spare copy was used where there was one."
+   one save: saved → tanks 2 log 1; next start → tanks 2 log 1 · kept: fishroom/log.damaged.json
+
+[log · numbers · main] start toast: "⚠️ Some saved data was damaged: 3 unreadable items in log.json left out. A spare copy was used where there was one. Details are in More → Backup & Restore." · Phone Data says: "⚠️ Some saved data was damaged: 3 unreadable items in log.json left out. A spare copy was used where there was one."
+   one save: saved → tanks 2 log 1; next start → tanks 2 log 1
+
+[log · numbers · spare] start toast: ""
+   one save: saved → tanks 2 log 7; next start → tanks 2 log 7
+
+[log · numbers · both] start toast: "⚠️ Some saved data was damaged: 3 unreadable items in log.json left out. A spare copy was used where there was one. Details are in More → Backup & Restore." · Phone Data says: "⚠️ Some saved data was damaged: 3 unreadable items in log.json left out. A spare copy was used where there was one."
+   one save: saved → tanks 2 log 1; next start → tanks 2 log 1
+
+[log · descObj · main] start toast: "⚠️ Some saved data was damaged: 6 unreadable items in log.json left out. A spare copy was used where there was one. Details are in More → Backup & Restore." · Phone Data says: "⚠️ Some saved data was damaged: 6 unreadable items in log.json left out. A spare copy was used where there was one."
+   one save: saved → tanks 2 log 1; next start → tanks 2 log 1
+
+[log · descObj · spare] start toast: ""
+   one save: saved → tanks 2 log 7; next start → tanks 2 log 7
+
+[log · descObj · both] start toast: "⚠️ Some saved data was damaged: 6 unreadable items in log.json left out. A spare copy was used where there was one. Details are in More → Backup & Restore." · Phone Data says: "⚠️ Some saved data was damaged: 6 unreadable items in log.json left out. A spare copy was used where there was one."
+   one save: saved → tanks 2 log 1; next start → tanks 2 log 1
+
+[log · descBad · main] start toast: ""
+   one save: saved → tanks 2 log 7; next start → tanks 2 log 7
+
+[log · descBad · spare] start toast: ""
+   one save: saved → tanks 2 log 7; next start → tanks 2 log 7
+
+[log · descBad · both] start toast: ""
+   one save: saved → tanks 2 log 7; next start → tanks 2 log 7

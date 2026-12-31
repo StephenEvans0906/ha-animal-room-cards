@@ -1,0 +1,51 @@
+    # Money
+      [Search]
+      [Previous Month]
+      # January 2027
+      [Next Month (disabled)]
+        $60
+        In
+        1 Sale
+        $0
+        Spent
+        Nothing Bought
+        +$60
+        Net
+        This Month
+      [Purchase]
+      [Sale]
+    # Latest
+      [Pepper, Today · Sold · To Sam, +$60. Edit]
+    [See All Money ›]
+    # 2027
+        [January 2027: In $60, Spent $0 (pressed)]
+        [February 2027: Not Yet (disabled)]
+        [March 2027: Not Yet (disabled)]
+        [April 2027: Not Yet (disabled)]
+        [May 2027: Not Yet (disabled)]
+        [June 2027: Not Yet (disabled)]
+        [July 2027: Not Yet (disabled)]
+        [August 2027: Not Yet (disabled)]
+        [September 2027: Not Yet (disabled)]
+        [October 2027: Not Yet (disabled)]
+        [November 2027: Not Yet (disabled)]
+        [December 2027: Not Yet (disabled)]
+    # Breakdown
+        Category
+        In
+        Spent
+        Net
+        Animal
+        $60
+        —
+        +$60
+  [Log Something]
+      [Animals]
+      [Today , 6 Due]
+      [Log]
+      [Money]
+      [More]
+  ✅ Sale Logged: Pepper $60
+  [Undo]
+[input: ]
+[input: ]

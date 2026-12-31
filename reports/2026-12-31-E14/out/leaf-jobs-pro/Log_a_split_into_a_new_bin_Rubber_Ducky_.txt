@@ -1,0 +1,70 @@
+        # Leaflitter : Colonies
+        [Search]
+        [Add A Colony]
+        [Colony Tools]
+        [Today: 5 Due]
+        [Room Over Time All your colonies added up, and springtail cultures]
+          [All 6 (pressed)]
+          [Needs Care 5]
+          # Your Colonies
+          [Sort Colonies: Name]
+          [Select Colonies]
+            [List (pressed)]
+            [Photo Cards]
+            # Dairy Cow 1 Bin · About 60
+            [Dairy Cow ~60 Needs Tending]
+            [Misted + Fed: Dairy Cow]
+            # Magic Potion 1 Bin · About 25
+            [Magic Potion ~25 Needs Tending]
+            [Misted + Fed: Magic Potion]
+            # Powder Orange 1 Bin · About 40
+            [Powder Orange ~40 Needs Tending]
+            [Misted + Fed: Powder Orange]
+          # Rubber Ducky 2 Bins · About 20
+            [Rubber Ducky ~12 Needs Tending · 2/Week]
+            [Misted + Fed: Rubber Ducky]
+            [Rubber Ducky #2 ~8 New · 2/Week]
+            # Zebra 1 Bin · About 30
+            [Zebra ~30 Needs Tending]
+            [Misted + Fed: Zebra]
+        [Set Racks And Shelves]
+        [Colonies]
+        [Today , 5 Due]
+        [Log]
+        [Money]
+        [More]
+          # Rubber Ducky
+          [Back]
+          [Share Rubber Ducky]
+          [Edit Rubber Ducky]
+            Rubber Ducky (Cubaris sp. "Rubber Ducky") · Advanced; slow breeding
+            Needs Tending
+          [Misted + Fed]
+          [Protein (e.g. Fish Flakes)]
+          [Calcium (e.g. Cuttlebone)]
+          [Top Up Leaf Litter: Rubber Ducky]
+          [Looks Fine: Rubber Ducky]
+          [Sale]
+          [tab: Overview]
+          [tab: Growth]
+          [tab: History (selected)]
+          [tab: Details]
+          # Log Something
+          [select: What Happened = Split]
+          [input: How Many]
+          Into
+            [select: IntoRubber Ducky #2➕ New Bin = ➕ New Bin]
+          [input: New Bin Name]
+          [input: Note (Optional)]
+          [input: Date = "2027-01-11"]
+          [Log]
+          # Recent
+            Jan 11 · Split 8 · To Rubber Ducky #2
+            [Edit Jan 11 · Rubber Ducky · Split 8 · To Rubber Ducky #2]
+            [Delete Jan 11 · Rubber Ducky · Split 8 · To Rubber Ducky #2]
+            Jan 4 · Added · ~20
+            [Edit Jan 4 · Rubber Ducky · Added · ~20]
+            [Delete Jan 4 · Rubber Ducky · Added · ~20]
+  ✅ Split 8 From Rubber Ducky Into Rubber Ducky #2 (New Bin) · Rubber Ducky Now 12
+  [Undo]
+[input: ]

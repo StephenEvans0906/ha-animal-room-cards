@@ -1,0 +1,40 @@
+corkbark: 13 screens, 27 boots, 37s, 0 notes
+
+== contrast (1 distinct)
+  2.55:1 < 4.5 "Making the preview…" #8ca995 on #ffffff, 14px/400 <p.sthint> color from "#sitterov .sthint", fill from <div.stprev[id=stprev]>    ← 1 screen(s): sheet:Pet Sitter Sheet
+== label-not-in-name (1 distinct)
+  button.stbtn.k-btn.sec[id=stpgp] shows "back" but is named "Previous Page" (missing: back)    ← 1 screen(s): sheet:Pet Sitter Sheet
+== order (1 distinct)
+  button.tbtn.k-x[data-act=close] order=9 flex-direction=    ← 2 screen(s): sheet:Corkbark Pro | sheet:Enclosure Labels
+
+== screens
+  sheet:Corkbark Pro  (4 items, 1 issues)  path: more → ^Corkbark Pro
+  page More:Archived Animals  (12 items, 0 issues)  path: more → ^Archived Animals
+  sheet:Pet Sitter Sheet  (32 items, 2 issues)  path: more → ^Pet Sitter Sheet
+  page More:Backup & Restore  (22 items, 0 issues)  path: more → ^Backup & Restore
+  page More:More  (31 items, 0 issues)  path: more → ^Send Feedback
+  page More:Freezer & Feeders  (15 items, 0 issues)  path: more → ^Send Feedback → Freezer & Feeders No Feeder Sizes Yet
+  page More:Supplies  (13 items, 0 issues)  path: more → ^Send Feedback → Supplies Substrate, supplements, insects…
+  page More:Breeding  (15 items, 0 issues)  path: more → ^Send Feedback → Breeding Pairings, Clutches, Hatch Rates
+  page More:Care Guide  (13 items, 0 issues)  path: more → ^Send Feedback → Care Guide Temps and prey size for 1466 species
+  page More:Power Outage  (16 items, 0 issues)  path: more → ^Send Feedback → Power Outage What to do when the heat goes off
+  sheet:Enclosure Labels  (6 items, 1 issues)  path: more → ^Send Feedback → Enclosure Labels QR labels that open each animal
+  page More:Genetics Calculator  (12 items, 0 issues)  path: more → ^Send Feedback → Genetics Calculator ⭐ Pro · Ball python and leopard gecko od
+  page More:Settings  (47 items, 0 issues)  path: more → ^Send Feedback → Settings Maintenance days, payday, reminders
+
+== toasts seen
+  more → ^Corkbark Pro: "✅ Added 3 Sample Animals: Remove Them Any Time From The Banner"
+  more → ^Archived Animals: "✅ Added 3 Sample Animals: Remove Them Any Time From The Banner"
+  more → ^Pet Sitter Sheet: "✅ Added 3 Sample Animals: Remove Them Any Time From The Banner"
+  more → ^Backup & Restore: "✅ Added 3 Sample Animals: Remove Them Any Time From The Banner"
+  more → ^Send Feedback: "✉️ Opening Your Email App"
+  more → ^Send Feedback → Freezer & Feeders No Feeder Sizes Yet: "✉️ Opening Your Email App"
+  more → ^Send Feedback → Supplies Substrate, supplements, insects…: "✉️ Opening Your Email App"
+  more → ^Send Feedback → Breeding Pairings, Clutches, Hatch Rates: "✉️ Opening Your Email App"
+  more → ^Send Feedback → Care Guide Temps and prey size for 1466 species: "✉️ Opening Your Email App"
+  more → ^Send Feedback → Power Outage What to do when the heat goes off: "✉️ Opening Your Email App"
+  more → ^Send Feedback → Enclosure Labels QR labels that open each animal: "✉️ Opening Your Email App"
+  more → ^Send Feedback → Genetics Calculator ⭐ Pro · Ball python and leopard gecko od: "✉️ Opening Your Email App"
+  more → ^Send Feedback → Settings Maintenance days, payday, reminders: "✉️ Opening Your Email App"
+
+== notes

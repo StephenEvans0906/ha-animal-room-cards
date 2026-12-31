@@ -1,0 +1,88 @@
+        # Money
+        [Search]
+          [Previous Month (disabled)]
+          # January 2027
+          [Next Month (disabled)]
+            $35
+            In
+            1 Sale
+            $13
+            Spent
+            1 Purchase
+            +$22
+            Net
+            This Month
+          [Purchase]
+          [Sale Or Trade]
+        # Latest
+            Dairy Cow
+            Jan 4 · Sold · Local Expo
+            +$35
+            Leaf Litter
+            Jan 4 · Supplies
+            −$12.99
+        [See All Money ›]
+        # 2027
+            [January 2027: In $35, Spent $12.99 (pressed)]
+            [February 2027: Not Yet (disabled)]
+            [March 2027: Not Yet (disabled)]
+            [April 2027: Not Yet (disabled)]
+            [May 2027: Not Yet (disabled)]
+            [June 2027: Not Yet (disabled)]
+            [July 2027: Not Yet (disabled)]
+            [August 2027: Not Yet (disabled)]
+            [September 2027: Not Yet (disabled)]
+            [October 2027: Not Yet (disabled)]
+            [November 2027: Not Yet (disabled)]
+            [December 2027: Not Yet (disabled)]
+        # Breakdown
+            Category
+            In
+            Spent
+            Net
+            Isopods
+            $35
+            —
+            +$35
+            Supplies
+            —
+            $12.99
+            −$12.99
+          [Sales Log Every sale with buyers, the Buyer Book and your Available Li]
+          [Breeder Money Money in and out, profit and average price per species]
+      [Log Something]
+        [Colonies]
+        [Today]
+        [Log]
+        [Money]
+        [More]
+          Log
+          [Close]
+        Logging for · ~50
+          Dairy Cow
+          [Several Colonies]
+          [radio: Dairy Cow (checked)]
+          [radio: Powder Orange]
+          [radio: Rubber Ducky]
+          [Misted + Fed]
+          [Misted Only]
+          [Fed Only]
+          [Protein (e.g. Fish Flakes)]
+          [Calcium (e.g. Cuttlebone)]
+          [Top Up Leaf Litter]
+          [Looks Fine]
+          [Count]
+          [Count Estimate]
+          [Babies Spotted (Mancae)]
+          [Mold / Mites]
+          [Loss]
+          [Split]
+          [Note]
+          [Purchase]
+          [Sale]
+          [Log All Due (disabled)]
+          [Add Species]
+          [Split Into New Bins]
+          [Cull Or Sell Out]
+  Press Back Again To Leave
+[input: ]

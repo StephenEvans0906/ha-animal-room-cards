@@ -1,0 +1,43 @@
+    # Money
+      [Search]
+      [Previous Month]
+      # December 2026
+      [Next Month]
+        $0
+        In
+        Nothing Sold
+        $0
+        Spent
+        Nothing Bought
+        $0
+        Net
+        This Month
+      [Purchase]
+      [Sale]
+    # Latest
+          Nothing Logged In December 2026
+    [See All Money ›]
+    # 2026
+        [January 2026: In $0, Spent $0]
+        [February 2026: In $0, Spent $0]
+        [March 2026: In $0, Spent $0]
+        [April 2026: In $0, Spent $0]
+        [May 2026: In $0, Spent $0]
+        [June 2026: In $0, Spent $120]
+        [July 2026: In $0, Spent $0]
+        [August 2026: In $0, Spent $0]
+        [September 2026: In $0, Spent $0]
+        [October 2026: In $0, Spent $0]
+        [November 2026: In $0, Spent $0]
+        [December 2026: In $0, Spent $0 (pressed)]
+    # Breakdown
+        Nothing Logged In December 2026
+  [Log Something]
+      [Animals]
+      [Today , 5 Due]
+      [Log]
+      [Money]
+      [More]
+  ✅ Showing Animals As Photo Cards
+[input: ]
+[input: ]

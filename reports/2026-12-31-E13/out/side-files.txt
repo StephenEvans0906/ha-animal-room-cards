@@ -1,0 +1,9 @@
+Leaflitter: Buyer Book 3 buyers · sitter.json 212 chars
+  buyers.json emptied → start says "" · problems "" · Buyer Book 0 buyers · sitter {"name":"Robin","phone":"555-0100","v":1,"owner":{"name":"",…
+  buyers.json cut off → start says "" · Buyer Book 0 buyers · sitter has Robin: true
+  … after the next save: buyers.json = {"v":1,"b":{"max":{"name":"Max","note":"New","wants":[]}}}
+  sitter.json emptied → start says "" · problems "" · Buyer Book 3 buyers · sitter {"v":1,"owner":{"name":"","phone":""},"backup":{"name":"","p…
+  sitter.json cut off → start says "" · Buyer Book 3 buyers · sitter has Robin: false
+  … after the next save: sitter.json = {"v":1,"owner":{"name":"","phone":""},"backup":{"name":"","phone":""},"vet":{"name":"","phone":""},"notes":"New note","i
+Siphon: maintdays.json emptied → start says "" · Maintenance Days now undefined
+Siphon: maintdays.json cut off → start says "" · Maintenance Days now undefined · Phone Data note: ""

@@ -1,0 +1,80 @@
+            # Siphon : Tanks
+            [Search]
+            [Add A Tank]
+            [More Options]
+            · Try anything on it: nothing in it is real, and it isn't in your Money.
+            Sample Tank
+            [Remove Sample Tank]
+            [Today: 3 Due]
+            [Tanks 1 (pressed)]
+            [Supplies]
+            # Your Tanks
+            [List (pressed)]
+            [Photo Cards]
+            [Sample: Planted 20, 20 gal, Water Change Due Today]
+          [Log Something]
+            # Add A Tank
+            [Close]
+            [summary: Basics]
+            Name
+            [input: Name]
+            Group
+            [select: GroupFishAmphibianInvertebratesShrimpOther = Fish]
+            Planned (Not Set Up Yet)
+            [input: Planned (Not Set Up Yet) ☐]
+            Track Cycling (New Tank)
+            [input: Track Cycling (New Tank) ☐]
+            Volume
+            [input: Volumegal]
+            gal
+            Dimensions (L × W × H)
+            [input: Length]
+            [input: Width]
+            [input: Height]
+            in
+            Started
+            [input: Started]
+            Start Note
+            [input: Start Note]
+            [summary: Schedules]
+            Due tasks show on Today. For phone notifications, turn on More → Phone Reminders.
+            [Remind Me Every 7 Days]
+            [Just Track]
+            Water Change Every (Days)
+            [input: Water Change Every (Days)]
+            Test Every (Days)
+            [input: Test Every (Days)]
+            Top Off Every (Days)
+            [input: Top Off Every (Days)]
+            Feed Every (Days)
+            [input: Feed Every (Days)]
+            Usual Food
+            [input: Usual Food]
+            [input: Sun ☐]
+            Sun
+            [input: Mon ☐]
+            Mon
+            [input: Tue ☐]
+            Tue
+            [input: Wed ☐]
+            Wed
+            [input: Thu ☐]
+            Thu
+            [input: Fri ☐]
+            Fri
+            [input: Sat ☐]
+            Sat
+            Quarantine Tank
+            [input: Quarantine Tank ☐]
+            Quarantine Days
+            [input: Quarantine Days]
+            [summary: Livestock]
+            [+ Add Livestock]
+            [summary: Equipment]
+            [summary: Water Targets]
+            [summary: Regular Doses]
+            [summary: Plants]
+            [summary: Other Notes Stock, equipment, lights or anything else]
+            [Cancel]
+            [Save]
+  Press Back Again To Leave

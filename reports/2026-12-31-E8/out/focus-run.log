@@ -1,0 +1,60 @@
+siphon     tab change                               focus on Today (heading)
+siphon     filter chip                              focus on Fish 1 (button)
+siphon     view switch                              focus on Photo Cards (button)
+siphon     open a tank, then its Close              focus on Black Rose, 40 gal, Water Change Overdue 1d, Out O
+siphon     open a tank, then Escape                 focus on Black Rose, 40 gal, Water Change Overdue 1d, Out O
+siphon     open a tank, then Android Back           focus on Black Rose, 40 gal, Water Change Overdue 1d, Out O
+siphon     tank page tab change                     focus on Water (tab)
+siphon     Today ✓ (Log, Tap Again)                 FOCUS LOST
+siphon     Today ✓ then Undo                        FOCUS LOST
+siphon     Today: Log All (tap twice)               FOCUS LOST
+siphon     + Log sheet, then its Close              focus on Log Something (button)
+siphon     + Log sheet, then Escape                 focus on Log Something (button)
+siphon     Log: delete (tap twice; no Undo on a delete) FOCUS LOST
+siphon     Log: Edit, then Cancel                   focus on Edit Sun, Dec 20 · Lotl Lounge · Fed · Axolotl Pel
+siphon     Log: Edit, then Save                     FOCUS LOST
+siphon     Add A Tank: Save empty (refused)         focus on Save (button)  · announced from outside an open dialog
+siphon     Add A Tank: fill and Save                focus on Add A Tank (button)
+siphon     + Log: Water Change → Log                focus on Log (button)  · announced from outside an open dialog
+siphon     More: a page, then Back                  focus on More (heading)
+corkbark   tab change                               focus on Today (heading)
+corkbark   filter chip                              FOCUS LOST
+corkbark   view switch                              focus on Photo Cards (button)
+corkbark   open an animal, then its Back            focus on Corkbark (heading)
+corkbark   open an animal, then Escape              focus on Corkbark (heading)
+corkbark   open an animal, then Android Back        focus on Corkbark (heading)
+corkbark   animal page tab change                   focus on Feeding (button)
+corkbark   Today ✓ (Done)                           FOCUS LOST
+corkbark   Today: Fed (quick menu)                  FOCUS LOST
+corkbark   Today ✓ then Undo                        FOCUS LOST
+corkbark   + Log sheet, then its Close              focus on Log Something (button)
+corkbark   + Log sheet, then Escape                 focus on Log Something (button)
+corkbark   + Log sheet, then Android Back           focus on Log Something (button)
+corkbark   Log: delete (tap twice), then Undo       FOCUS LOST
+corkbark   Log: Edit, then Cancel                   focus on Edit Entry (button)
+corkbark   Log: Edit, then Save                     focus on Edit Entry (button)
+corkbark   Add Animal: Save empty (refused)         focus on Name (textbox)
+corkbark   Add Animal: fill and Save                focus on Add Animal (button)
+corkbark   + Log: something → Save                  focus on Log Something (button)
+corkbark   More: a page, then Back                  focus on More (heading)
+leaflitter tab change                               focus on Today (button)
+leaflitter filter chip (Log: Sales)                 focus on Sales (button)
+leaflitter Today: By Job                            focus on By Job (button)
+leaflitter view switch                              focus on Photo Cards (button)
+leaflitter open a colony, then its Back             focus on Leaflitter: Colonies (heading)
+leaflitter open a colony, then Escape               focus on Leaflitter: Colonies (heading)
+leaflitter open a colony, then Android Back         focus on Leaflitter: Colonies (heading)
+leaflitter colony page tab change                   focus on History (tab)
+leaflitter colony page: Misted + Fed pill (R11 #6)  focus on Misted + Fed (button)
+leaflitter + Log sheet, then its Close              focus on Log Something (button)
+leaflitter + Log sheet, then Escape                 focus on Log Something (button)
+leaflitter + Log sheet, then Android Back           focus on Log Something (button)
+leaflitter Today ✓ (Looks Fine)                     focus on Looks Fine: Dairy Cow (button)
+leaflitter Today ✓ then Undo                        FOCUS LOST
+leaflitter Log: delete (tap twice; no Undo on a delete) FOCUS LOST
+leaflitter Log: Edit, then Cancel                   focus on Edit Dec 24 · Dairy Cow · Protein (button)
+leaflitter Log: Edit, then Save                     FOCUS LOST
+leaflitter Add A Colony: Save empty (refused)       focus on Add (button)  · announced from outside an open dialog
+leaflitter Add A Colony: fill and Save              focus on Add A Colony (button)  · announced from outside an open dialog
+leaflitter + Log: something → Save                  focus on Log (div)
+leaflitter More: a page, then Back                  focus on Maintenance Days Off (button)

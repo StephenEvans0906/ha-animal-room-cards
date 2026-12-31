@@ -1,0 +1,12 @@
+Siphon · refuse: save → {"ok":false,"error":"Couldn't save on this phone: No space left on device"} · toast "" · log shown 1 (was 1)
+   space freed, next save ok · cold start: log 2 (expect 2) · says ""
+Siphon · truncate: save → {"ok":false,"error":"Couldn't save on this phone: No space left on device"} · toast "" · log shown 1 (was 1)
+   space freed, next save ok · cold start: log 2 (expect 2) · says ""
+Corkbark · refuse: Fed → toast "⚠️ Not Saved: No space left on device" · log shown 1 (was 1)
+   space freed, Refused → "✅ Logged: Noodle Refused" · cold start: log 2 (expect 2) · animals 1 · says ""
+Corkbark · truncate: Fed → toast "⚠️ Not Saved: No space left on device" · log shown 1 (was 1)
+   space freed, Refused → "✅ Logged: Noodle Refused" · cold start: log 2 (expect 2) · animals 1 · says ""
+Leaflitter · refuse: Count Update → toast "⚠️ Not Saved: Couldn't save on this phone: No space left on device" · log shown 1 (was 1)
+   space freed, next → "✅ Logged: Jan 4 · Dairy Cow · Count Update 31 · Count Now 31" · cold start: log 2 (expect 2) · count 31 · says ""
+Leaflitter · truncate: Count Update → toast "⚠️ Not Saved: Couldn't save on this phone: No space left on device" · log shown 1 (was 1)
+   space freed, next → "✅ Logged: Jan 4 · Dairy Cow · Count Update 31 · Count Now 31" · cold start: log 2 (expect 2) · count 31 · says ""

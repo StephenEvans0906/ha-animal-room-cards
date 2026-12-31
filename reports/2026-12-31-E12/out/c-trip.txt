@@ -1,0 +1,17 @@
+#### before the trip:
+  2027-01-10 08:00 [1946775132] 1 Animal Due Today | Feed Ash.
+  2027-01-11 08:00 [1963552751] 1 Animal Due Today | Feed Ash.
+  2027-01-12 08:00 [1980330370] 1 Animal Due Today | Feed Ash.
+  2027-01-13 08:00 [1997107989] 1 Animal Due Today | Feed Ash.
+  2027-01-14 08:00 [1879664656] 1 Animal Due Today | Feed Ash.
+  2027-01-15 08:00 [1896442275] 1 Animal Due Today | Feed Ash.
+  2027-01-16 08:00 [1913219894] 1 Animal Due Today | Feed Ash.
+  2027-01-17 08:00 [1929997513] 1 Animal Due Today | Feed Ash.
+#### Away Dates Leave Jan 8, Back Jan 12:
+  2027-01-12 08:00 [1980330370] 1 Animal Due Today | Feed Ash.
+  2027-01-13 08:00 [1997107989] 1 Animal Due Today | Feed Ash.
+  2027-01-14 08:00 [1879664656] 1 Animal Due Today | Feed Ash.
+  2027-01-15 08:00 [1896442275] 1 Animal Due Today | Feed Ash.
+  2027-01-16 08:00 [1913219894] 1 Animal Due Today | Feed Ash.
+  2027-01-17 08:00 [1929997513] 1 Animal Due Today | Feed Ash.
+✓ no reminder on a trip day (Jan 8-11)

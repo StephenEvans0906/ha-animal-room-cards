@@ -1,0 +1,92 @@
+
+== Water change on Alpha: 4 writes (journal.json, log.json.new, log.json) · result "[object Object]" · before≠after true
+  write 1 (journal.json) stop: BEFORE
+  write 1 (journal.json) torn: BEFORE
+  write 2 (log.json.new) stop: BEFORE · says "↩️ A change that didn't finish saving last time was undone: 1 Log Entry (2027-01-04 · Alpha · Water Change · 30%). Tap Redo to save it now."
+  write 2 (log.json.new) torn: BEFORE · says "↩️ A change that didn't finish saving last time was undone: 1 Log Entry (2027-01-04 · Alpha · Water Change · 30%). Tap Redo to save it now."
+  write 3 (log.json) stop: BEFORE · says "↩️ A change that didn't finish saving last time was undone: 1 Log Entry (2027-01-04 · Alpha · Water Change · 30%). Tap Redo to save it now."
+  write 3 (log.json) torn: BEFORE · says "↩️ A change that didn't finish saving last time was undone: 1 Log Entry (2027-01-04 · Alpha · Water Change · 30%). Tap Redo to save it now."
+  write 4 (journal.json) stop: AFTER
+  write 4 (journal.json) torn: AFTER
+
+== Add Tank Gamma: 4 writes (journal.json, tanks.json.new, tanks.json) · result "[object Object]" · before≠after true
+  write 1 (journal.json) stop: BEFORE
+  write 1 (journal.json) torn: BEFORE
+  write 2 (tanks.json.new) stop: BEFORE · says "↩️ A change that didn't finish saving last time was undone: 1 New Item (Gamma). Tap Redo to save it now."
+  write 2 (tanks.json.new) torn: BEFORE · says "↩️ A change that didn't finish saving last time was undone: 1 New Item (Gamma). Tap Redo to save it now."
+  write 3 (tanks.json) stop: BEFORE · says "↩️ A change that didn't finish saving last time was undone: 1 New Item (Gamma). Tap Redo to save it now."
+  write 3 (tanks.json) torn: BEFORE · says "↩️ A change that didn't finish saving last time was undone: 1 New Item (Gamma). Tap Redo to save it now."
+  write 4 (journal.json) stop: AFTER
+  write 4 (journal.json) torn: AFTER
+
+== Delete the Added 5 Neon entry: 8 writes (journal.json, log.json.new, log.json, deleted.json.new, deleted.json, tanks.json.new, tanks.json) · result "[object Object]" · before≠after true
+  write 1 (journal.json) stop: BEFORE
+  write 1 (journal.json) torn: BEFORE
+  write 2 (log.json.new) stop: BEFORE · says "↩️ A change that didn't finish saving last time was undone: 1 New Item (app-1799049602137). Tap Redo to save it now."
+  write 2 (log.json.new) torn: BEFORE · says "↩️ A change that didn't finish saving last time was undone: 1 New Item (app-1799049602137). Tap Redo to save it now."
+  write 3 (log.json) stop: BEFORE · says "↩️ A change that didn't finish saving last time was undone: 1 New Item (app-1799049602137). Tap Redo to save it now."
+  write 3 (log.json) torn: BEFORE · says "↩️ A change that didn't finish saving last time was undone: 1 New Item (app-1799049602137). Tap Redo to save it now."
+  write 4 (deleted.json.new) stop: BEFORE · says "↩️ A change that didn't finish saving last time was undone: 1 New Item (app-1799049602137). Tap Redo to save it now."
+  write 4 (deleted.json.new) torn: BEFORE · says "↩️ A change that didn't finish saving last time was undone: 1 New Item (app-1799049602137). Tap Redo to save it now."
+  write 5 (deleted.json) stop: BEFORE · says "↩️ A change that didn't finish saving last time was undone: 1 New Item (app-1799049602137). Tap Redo to save it now."
+  write 5 (deleted.json) torn: BEFORE · says "↩️ A change that didn't finish saving last time was undone: 1 New Item (app-1799049602137). Tap Redo to save it now."
+  write 6 (tanks.json.new) stop: BEFORE · says "↩️ A change that didn't finish saving last time was undone: 1 New Item (app-1799049602137). Tap Redo to save it now."
+  write 6 (tanks.json.new) torn: BEFORE · says "↩️ A change that didn't finish saving last time was undone: 1 New Item (app-1799049602137). Tap Redo to save it now."
+  write 7 (tanks.json) stop: BEFORE · says "↩️ A change that didn't finish saving last time was undone: 1 New Item (app-1799049602137). Tap Redo to save it now."
+  write 7 (tanks.json) torn: BEFORE · says "↩️ A change that didn't finish saving last time was undone: 1 New Item (app-1799049602137). Tap Redo to save it now."
+  write 8 (journal.json) stop: AFTER
+  write 8 (journal.json) torn: AFTER
+
+== Log All (3 entries in one save): 4 writes (journal.json, log.json.new, log.json) · result "[object Object]" · before≠after true
+  write 1 (journal.json) stop: BEFORE
+  write 1 (journal.json) torn: BEFORE
+  write 2 (log.json.new) stop: BEFORE · says "↩️ A change that didn't finish saving last time was undone: 3 Log Entries (2027-01-04 · Alpha · Fed, 2027-01-04 · Beta · Fed, 2027-01-04 · Beta · Water Change ·"
+  write 2 (log.json.new) torn: BEFORE · says "↩️ A change that didn't finish saving last time was undone: 3 Log Entries (2027-01-04 · Alpha · Fed, 2027-01-04 · Beta · Fed, 2027-01-04 · Beta · Water Change ·"
+  write 3 (log.json) stop: BEFORE · says "↩️ A change that didn't finish saving last time was undone: 3 Log Entries (2027-01-04 · Alpha · Fed, 2027-01-04 · Beta · Fed, 2027-01-04 · Beta · Water Change ·"
+  write 3 (log.json) torn: BEFORE · says "↩️ A change that didn't finish saving last time was undone: 3 Log Entries (2027-01-04 · Alpha · Fed, 2027-01-04 · Beta · Fed, 2027-01-04 · Beta · Water Change ·"
+  write 4 (journal.json) stop: MIXED
+      got {"tanks":["Alpha|{\"group\":\"Fish\",\"wcDays\":7,\"order\":50,\"livestock\":[],\"id\":\"alpha\",\"name\":\"Alpha\",\"updated\":T,\"v\":1,\"fat\":{\"group\":T,\"wcDays\":T,\"order\":T,\"name\":T}}|needs_action","Beta|{\"group\":\"Fish\",\"wcDays\":7,\"order\":50,\"livestock\":[{\"name\":\"Neon\",\"count\":5,\"base\":{\"rid\":\"r-ID\",\"n\":null,\"ids\":[],\"not\":[],\"made\":true}}],\"id\":\"beta\
+      before {"tanks":["Alpha|{\"group\":\"Fish\",\"wcDays\":7,\"order\":50,\"livestock\":[],\"id\":\"alpha\",\"name\":\"Alpha\",\"updated\":T,\"v\":1,\"fat\":{\"group\":T,\"wcDays\":T,\"order\":T,\"name\":T}}|nee
+      after {"tanks":["Alpha|{\"group\":\"Fish\",\"wcDays\":7,\"order\":50,\"livestock\":[],\"id\":\"alpha\",\"name\":\"Alpha\",\"updated\":T,\"v\":1,\"fat\":{\"group\":T,\"wcDays\":T,\"order\":T,\"name\":T}}|nee
+  write 4 (journal.json) torn: AFTER
+
+== Maintenance Days on: 1 writes (maintdays.json) · result "[object Object]" · before≠after true
+  write 1 (maintdays.json) stop: BEFORE
+  write 1 (maintdays.json) torn: MIXED
+      got {"tanks":["Alpha|{\"group\":\"Fish\",\"wcDays\":7,\"order\":50,\"livestock\":[],\"id\":\"alpha\",\"name\":\"Alpha\",\"updated\":T,\"v\":1,\"fat\":{\"group\":T,\"wcDays\":T,\"order\":T,\"name\":T}}|needs_action","Beta|{\"group\":\"Fish\",\"wcDays\":7,\"order\":50,\"livestock\":[{\"name\":\"Neon\",\"count\":5,\"base\":{\"rid\":\"r-ID\",\"n\":null,\"ids\":[],\"not\":[],\"made\":true}}],\"id\":\"beta\
+      before {"tanks":["Alpha|{\"group\":\"Fish\",\"wcDays\":7,\"order\":50,\"livestock\":[],\"id\":\"alpha\",\"name\":\"Alpha\",\"updated\":T,\"v\":1,\"fat\":{\"group\":T,\"wcDays\":T,\"order\":T,\"name\":T}}|nee
+      after {"tanks":["Alpha|{\"group\":\"Fish\",\"wcDays\":7,\"order\":50,\"livestock\":[],\"id\":\"alpha\",\"name\":\"Alpha\",\"updated\":T,\"v\":1,\"fat\":{\"group\":T,\"wcDays\":T,\"order\":T,\"name\":T}}|nee
+
+== Replace Everything from a pasted backup: 15 writes (before-import.json, journal.json, tanks.json.new, tanks.json, log.json.new, log.json, supplies.json.new, supplies.json, deleted.json.new, deleted.json, meta.json, sync-state.json, recount-owed.json) · result "✅ Imported 3 tanks, 2 log entries and 0 supplies. Changed your mind? Undo Last Import is on this pag" · before≠after true
+  write 1 (before-import.json) stop: BEFORE
+  write 1 (before-import.json) torn: BEFORE
+  write 2 (journal.json) stop: BEFORE
+  write 2 (journal.json) torn: BEFORE
+  write 3 (tanks.json.new) stop: BEFORE · says "↩️ A change that didn't finish saving last time was undone (Tanks, Log Entries, Supplies, Deleted Items). Check your latest entries. Details are in More → Backu"
+  write 3 (tanks.json.new) torn: BEFORE · says "↩️ A change that didn't finish saving last time was undone (Tanks, Log Entries, Supplies, Deleted Items). Check your latest entries. Details are in More → Backu"
+  write 4 (tanks.json) stop: BEFORE · says "↩️ A change that didn't finish saving last time was undone (Tanks, Log Entries, Supplies, Deleted Items). Check your latest entries. Details are in More → Backu"
+  write 4 (tanks.json) torn: BEFORE · says "↩️ A change that didn't finish saving last time was undone (Tanks, Log Entries, Supplies, Deleted Items). Check your latest entries. Details are in More → Backu"
+  write 5 (log.json.new) stop: BEFORE · says "↩️ A change that didn't finish saving last time was undone (Tanks, Log Entries, Supplies, Deleted Items). Check your latest entries. Details are in More → Backu"
+  write 5 (log.json.new) torn: BEFORE · says "↩️ A change that didn't finish saving last time was undone (Tanks, Log Entries, Supplies, Deleted Items). Check your latest entries. Details are in More → Backu"
+  write 6 (log.json) stop: BEFORE · says "↩️ A change that didn't finish saving last time was undone (Tanks, Log Entries, Supplies, Deleted Items). Check your latest entries. Details are in More → Backu"
+  write 6 (log.json) torn: BEFORE · says "↩️ A change that didn't finish saving last time was undone (Tanks, Log Entries, Supplies, Deleted Items). Check your latest entries. Details are in More → Backu"
+  write 7 (supplies.json.new) stop: AFTER
+  write 7 (supplies.json.new) torn: AFTER
+  write 8 (supplies.json) stop: AFTER
+  write 8 (supplies.json) torn: BEFORE · says "↩️ A change that didn't finish saving last time was undone (Tanks, Log Entries, Supplies, Deleted Items). Check your latest entries. Details are in More → Backu"
+  write 9 (deleted.json.new) stop: AFTER
+  write 9 (deleted.json.new) torn: AFTER
+  write 10 (deleted.json) stop: AFTER
+  write 10 (deleted.json) torn: BEFORE · says "↩️ A change that didn't finish saving last time was undone (Tanks, Log Entries, Supplies, Deleted Items). Check your latest entries. Details are in More → Backu"
+  write 11 (journal.json) stop: AFTER
+  write 11 (journal.json) torn: AFTER
+  write 12 (meta.json) stop: AFTER
+  write 12 (meta.json) torn: AFTER
+  write 13 (sync-state.json) stop: AFTER
+  write 13 (sync-state.json) torn: AFTER
+  write 14 (recount-owed.json) stop: AFTER
+  write 14 (recount-owed.json) torn: AFTER
+  write 15 (before-import.json) stop: AFTER
+  write 15 (before-import.json) torn: AFTER
+
+MIXED results: Log All (3 entries in one save) · write 4 fishroom/journal.json stop; Maintenance Days on · write 1 fishroom/maintdays.json torn

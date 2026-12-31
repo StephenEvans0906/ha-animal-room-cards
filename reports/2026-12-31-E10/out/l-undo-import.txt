@@ -1,0 +1,5 @@
+June: Dairy Cow with 2 sales logged ($65)
+deleted the colony: bins 0, its sales still in the log: 2
+import: "✅ Imported 2 Colonies · 2 Linked To The Guide"; sales named Dairy Cow in the log: 2
+Undo Last Import sheet: "Removes the 2 colonies the import on Dec 31 added, with 5 log entries on them (what you logged since included).Dairy Cow, Rubber Ducky. Everything else stays as it is. ↩️ Remove 2 ColoniesKeep Them"
+after Undo: "↩️ Import Undone: 2 Colonies Removed"; bins []; the June sales left in the log: 0 (expected 2)

@@ -1,0 +1,8 @@
+Sitter Sheet copy-as-text: 17880 characters; names kept as typed: true
+Sitter Sheet SVG preview: 15 pages, markup from a name: 0
+Sitter Sheet PDF: 15 pages, 15 streams, 502 strings; problems: none
+what the PDF shows for each name: "Tom & Jerry's \"T" → "Tom & Jerry's \"Tank\"" · "👨‍👩‍👧‍👦 🏳️‍" → " " · "سمكة ذهبية עברית" → "???? ????? ?????" · "Tank‮evil‬⁦x⁩‏" → "Tank?evil??x??" · "Ze​ro‌‍﻿Width" → "Zero??Width" · ") Tj ET BT /F1 9" → ") Tj ET BT /F1 99 Tf"
+Corkbark labels: 1 pages; SVG markup 0; PDF problems: none; an emoji-only name prints as "", Arabic / Hebrew as "???? ????? ?????"
+Corkbark Vet Sheet: couldn't build here (require is not defined)
+Leaflitter labels module on window: not found (checked in the app crawl instead)
+Siphon Tank Journal: 8 pages; SVG markup 0; PDF problems: none

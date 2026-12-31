@@ -1,0 +1,4 @@
+Jan 4: auto-backup.json 2027-01-04: animals 2, log 3 · prev none
+Jan 12: start says "" · log entries shown 0 · auto-backup.json 2027-01-12: animals 2, log 0 · prev 2027-01-04: animals 2, log 3
+Jan 20: start says "" · log entries shown 0 · auto-backup.json 2027-01-20: animals 2, log 0 · prev 2027-01-12: animals 2, log 0
+=> ✗ no copy with the feedings is left

@@ -1,0 +1,36 @@
+1. hostile cells: preview markup 0; toast "✅ Imported 8 Colonies · 8 Linked To The Guide"
+   bins: "Colony 0 <img Src=xqz1 Onerror=alert(1)>" | "Colony 4 \" Onmouseover=\"xqz8\" X=\"" | "Colony 5 ' Onfocus='xqz9' Autofocus X='" | "Colony 6 Tom & Jerry's \"Tank\" <3 > 2" | "Colony 7 👨‍👩‍👧‍👦 🏳️‍🌈 🇺🇸🇯🇵 🦎🐍 ❤️‍" | "Colony 8 سمكة ذهبية עברית" | "Colony 9 Tank‮evil‬⁦x⁩‏" | "Colony 10 Ze​ro‌‍ Width"
+   screens after the import: 0 markup (8 bin pages opened)
+   Bins export → import on a new phone: "✅ Imported 8 Colonies · 8 Linked To The Guide"; 1 differences: Colony 7 👨‍👩‍👧‍👦 rack: "R👨‍👩‍👧‍👦 🏳️‍🌈 🇺🇸🇯🇵 🦎🐍 ❤️‍🔥 " → "R👨‍👩‍👧‍👦 🏳️‍🌈 🇺🇸🇯🇵 🦎🐍 ❤️‍🔥"
+2. Dairy Cow lineFrom: typed "@bugco" → after a round trip "'@bugco"
+2. Dairy Cow notes: typed "- 3 gravid\n- springs" → after a round trip "'- 3 gravid\n- springs"
+2. Dairy Cow count: typed "+50" → after a round trip ""
+2. Rubber Ducky lineFrom: typed "=Shop" → after a round trip "'=Shop"
+2. Rubber Ducky notes: typed "-" → after a round trip "'-"
+2. Rubber Ducky count: typed "~24" → after a round trip "~24"
+3. imported name (80 code units) ends "xxx\ud83e" · ENDS IN HALF AN EMOJI (a lone surrogate)
+3. imported name (80 code units) ends "yyy\ud83d" · ENDS IN HALF AN EMOJI (a lone surrogate)
+   toast "✅ Imported 2 Colonies · 2 Linked To The Guide" · preview says: 
+   backup text → UTF-8 file → read back: ok; names now ["ok","parsed","photos","sitter","remind","buyers","room","maint","ownSpecies","warn"]
+4. duplicates: preview "dupes.csv🪴 5 New Colonies: Dairy Cow, Dairy Cow #3, DAIRY COW #4, Dairy Cow #5, Dairy Cow​↩️ 1 Colony Already On This Phone (Skipped): Dairy Cow #2I'm Caught Up: Start Schedules TodayThe file has no tending dates, so every colony starts as tended today. Untic" · toast "✅ Imported 5 Colonies · 5 Linked To The Guide"
+   bins: "Dairy Cow #2" (line -), "Dairy Cow" (line Line A), "Dairy Cow #3" (line Line B), "DAIRY COW #4" (line Line C), "Dairy Cow #5" (line -), "Dairy Cow​" (line -)
+5. two lines in a row: preview "mix.csv🪴 3 New Colonies: Dairy Cow, Dairy Cow #2, Cubaris⚠️ 2 Values Not UsedRow 2: Dairy Cow / Orange Dairy Cow: A Bin Holds One Line (Give Each Line Or Species Its Own Row)Row 3: Line Line A x Line B: A Bin Holds One Line: Not UsedI'm Caught Up: Start Schedules TodayThe file has no tending dates, so every colony starts as tended today. Untick to count from when each colony was added.Columns Rea" · toast "✅ Imported 3 Colonies · 3 Linked To The Guide"
+   bins: "Dairy Cow" line - guide laevis-dairy-cow morph-note no · "Dairy Cow #2" line - guide laevis-orange morph-note yes · "Cubaris" line - guide laevis-dairy-cow morph-note no
+6. UTF-8 BOM: ok [["Pépé Rubber Ducky","Species: Cubaris sp.\nCafé — “q"],["Zoë Dairy Cow","line 1\nline 2"]] "✅ Imported 2 Colonies · 1 Linked To The Guide"
+6. UTF-16 LE BOM: ok [["Pépé Rubber Ducky","Species: Cubaris sp.\nCafé — “q"],["Zoë Dairy Cow","line 1\nline 2"]] "✅ Imported 2 Colonies · 1 Linked To The Guide"
+6. UTF-16 BE BOM: ok [["Pépé Rubber Ducky","Species: Cubaris sp.\nCafé — “q"],["Zoë Dairy Cow","line 1\nline 2"]] "✅ Imported 2 Colonies · 1 Linked To The Guide"
+6. Windows-1252: ok [["Pépé Rubber Ducky","Species: Cubaris sp.\nCafé — “q"],["Zoë Dairy Cow","line 1\nline 2"]] "✅ Imported 2 Colonies · 1 Linked To The Guide"
+6. CR only: ok [["Pépé Rubber Ducky","Species: Cubaris sp.\nCafé — “q"],["Zoë Dairy Cow","line 1\nline 2"]] "✅ Imported 2 Colonies · 1 Linked To The Guide"
+6. mixed endings: ok [["Pépé Rubber Ducky","Species: Cubaris sp.\nCafé — “q"],["Zoë Dairy Cow","line 1\nline 2"]] "✅ Imported 2 Colonies · 1 Linked To The Guide"
+6. semicolons: ok [["Pépé Rubber Ducky","Species: Cubaris sp.\nCafé — “q"],["Zoë Dairy Cow","line 1\nline 2"]] "✅ Imported 2 Colonies · 1 Linked To The Guide"
+7. a 25 MB colony list (295,793 rows): 4622 ms, heap +386 MB · "big.csv🪴 295,793 New Colonies: Bin 0, Bin 1, Bin 2, Bin 3, Bin 4, Bin 5 And 295787 MoreRacks Or Shelves: Rack 1I'm Caught Up: Start Schedules TodayTending the "
+   (picker input present before tapping: false; tapping the More row)
+   a 31 MB file picked: "⚠️ That File Is Too Big: Save Just The Colonies Sheet As CSV"
+8. empty.csv: toast "⚠️ That File Is Empty" · sheet "" · errors 0
+8. binary.csv: toast "⚠️ That doesn't look like a spreadsheet. Save It As CSV First: In Excel, File → Save As → CSV (Comma" · sheet "" · errors 0
+8. headings.csv: toast "" · sheet "headings.csv⚠️ This File Has Headings But No Colonies Under ThemLeaflitter reads a list of colonies: one row each, with " · errors 0
+8. no-names.csv: toast "" · sheet "no-names.csv⚠️ Couldn't Find Colony Names In This File: The First Row Should Name The Columns (Name Or Species, Count, R" · errors 0
+8. truncated.xlsx: toast "⚠️ That Excel file couldn't be read. Save It As CSV First: In Excel, File → Save As → CSV (Comma Del" · sheet "" · errors 0
+8. leaflitter-backup.json: toast "That's A Backup File: Use Restore From A Backup" · sheet "" · errors 0
+8. corkbark-backup.json: toast "That's A Backup File: Use Restore From A Backup" · sheet "" · errors 0
+8. truncated.json: toast "That's A Backup File: Use Restore From A Backup" · sheet "" · errors 0

@@ -1,0 +1,192 @@
+{
+ "rows": [
+  {
+   "label": "✓ Fed (one tap)",
+   "ms": 404,
+   "loud": true,
+   "kept": true,
+   "refused": 1,
+   "screenSame": true,
+   "said": "⚠️ Not Saved: The quota has been exceeded."
+  },
+  {
+   "label": "Shed (one tap)",
+   "ms": 3355,
+   "loud": true,
+   "kept": true,
+   "refused": 1,
+   "screenSame": true,
+   "said": "⚠️ Not Saved: The quota has been exceeded."
+  },
+  {
+   "label": "Weigh → Save",
+   "ms": 3376,
+   "loud": true,
+   "kept": true,
+   "refused": 1,
+   "screenSame": true,
+   "said": "⚠️ Not Saved: The quota has been exceeded."
+  },
+  {
+   "label": "Add An Animal → Save",
+   "ms": 3356,
+   "loud": true,
+   "kept": true,
+   "refused": 1,
+   "screenSame": true,
+   "said": "⚠️ Not Saved: The quota has been exceeded."
+  },
+  {
+   "label": "Edit Details → Save",
+   "ms": 3382,
+   "loud": true,
+   "kept": true,
+   "refused": 1,
+   "screenSame": true,
+   "said": "⚠️ Not Saved: The quota has been exceeded."
+  },
+  {
+   "label": "Today: Done For All → Save",
+   "ms": 3375,
+   "loud": true,
+   "kept": true,
+   "refused": 1,
+   "screenSame": true,
+   "said": "⚠️ Not Saved: The quota has been exceeded."
+  },
+  {
+   "label": "Freezer: add a feeder → Save",
+   "ms": 3354,
+   "loud": true,
+   "kept": true,
+   "refused": 1,
+   "screenSame": true,
+   "said": "⚠️ Not Saved: The quota has been exceeded."
+  },
+  {
+   "label": "Log tab: delete an entry (2 taps)",
+   "ms": 3858,
+   "loud": true,
+   "kept": true,
+   "refused": 1,
+   "screenSame": true,
+   "said": "⚠️ Not Saved: The quota has been exceeded."
+  },
+  {
+   "label": "Restore → Restore",
+   "ms": 389,
+   "loud": true,
+   "kept": true,
+   "refused": 1,
+   "screenSame": true,
+   "said": "⚠️ Not Restored: A copy of what's on this phone couldn't be kept first, so nothing changed"
+  },
+  {
+   "label": "Import a spreadsheet → Add",
+   "ms": 536,
+   "loud": true,
+   "kept": true,
+   "refused": 1,
+   "screenSame": true,
+   "said": "⚠️ Not Saved: The quota has been exceeded."
+  }
+ ],
+ "notes": [
+  "refused writes leave journal.json? empty",
+  "restart after the refused saves: lists read back unchanged; errors 0; toast \"\"",
+  "files on the phone: animals.json 106K, log.json 1145K, freezer.json 1K, auto-backup.json.new 1253K, auto-backup.json 1253K"
+ ],
+ "paths": [
+  {
+   "label": "✓ Fed (one tap)",
+   "ms": 404,
+   "refused": 1,
+   "said": "⚠️ Not Saved: The quota has been exceeded.",
+   "kept": true,
+   "screenSame": true,
+   "loud": true
+  },
+  {
+   "label": "Shed (one tap)",
+   "ms": 3355,
+   "refused": 1,
+   "said": "⚠️ Not Saved: The quota has been exceeded.",
+   "kept": true,
+   "screenSame": true,
+   "loud": true
+  },
+  {
+   "label": "Weigh → Save",
+   "ms": 3376,
+   "refused": 1,
+   "said": "⚠️ Not Saved: The quota has been exceeded.",
+   "kept": true,
+   "screenSame": true,
+   "loud": true
+  },
+  {
+   "label": "Add An Animal → Save",
+   "ms": 3356,
+   "refused": 1,
+   "said": "⚠️ Not Saved: The quota has been exceeded.",
+   "kept": true,
+   "screenSame": true,
+   "loud": true
+  },
+  {
+   "label": "Edit Details → Save",
+   "ms": 3382,
+   "refused": 1,
+   "said": "⚠️ Not Saved: The quota has been exceeded.",
+   "kept": true,
+   "screenSame": true,
+   "loud": true
+  },
+  {
+   "label": "Today: Done For All → Save",
+   "ms": 3375,
+   "refused": 1,
+   "said": "⚠️ Not Saved: The quota has been exceeded.",
+   "kept": true,
+   "screenSame": true,
+   "loud": true
+  },
+  {
+   "label": "Freezer: add a feeder → Save",
+   "ms": 3354,
+   "refused": 1,
+   "said": "⚠️ Not Saved: The quota has been exceeded.",
+   "kept": true,
+   "screenSame": true,
+   "loud": true
+  },
+  {
+   "label": "Log tab: delete an entry (2 taps)",
+   "ms": 3858,
+   "refused": 1,
+   "said": "⚠️ Not Saved: The quota has been exceeded.",
+   "kept": true,
+   "screenSame": true,
+   "loud": true
+  },
+  {
+   "label": "Restore → Restore",
+   "ms": 389,
+   "refused": 1,
+   "said": "⚠️ Not Restored: A copy of what's on this phone couldn't be kept first, so nothing changed.",
+   "kept": true,
+   "screenSame": true,
+   "loud": true
+  },
+  {
+   "label": "Import a spreadsheet → Add",
+   "ms": 536,
+   "refused": 1,
+   "said": "⚠️ Not Saved: The quota has been exceeded.",
+   "kept": true,
+   "screenSame": true,
+   "loud": true
+  }
+ ],
+ "load": "2.03 3.35 5.10"
+}

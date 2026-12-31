@@ -1,0 +1,23 @@
+    # Corkbark
+      [Search]
+      [Add Animal]
+      [More Options]
+    [Today: 5 Due]
+      [All 3]
+      [Snakes 1]
+      [Lizards 1 (pressed)]
+      [Amphibians 1]
+      # Your Animals
+        [List (pressed)]
+        [Photo Cards]
+      [Mango Leopard Gecko ♀ Feed Due Today ⚖️ 68 g (2.4 oz)]
+  [Log Something]
+      [Animals]
+      [Today , 5 Due]
+      [Log]
+      [Money]
+      [More]
+  ✅ Kept Mango, Noodle, Azul As Your Own
+  [Undo]
+[input: ]
+[input: ]

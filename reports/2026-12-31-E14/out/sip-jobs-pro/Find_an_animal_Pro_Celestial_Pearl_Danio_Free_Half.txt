@@ -1,0 +1,56 @@
+            # Siphon : Tanks
+            [Search]
+            [Add A Tank]
+            [More Options]
+            [Today: 8 Due, 2 Overdue]
+            [All 4 (pressed)]
+            [Fish 3]
+            [Shrimp 1]
+            [Supplies]
+            # Your Tanks
+            [List (pressed)]
+            [Photo Cards]
+            [Betta 5, 5 gal, Water Change Overdue 2d]
+            [Living Room 55, 55 gal, Water Change Due Today]
+            [Quarantine 10, 10 gal, Water Change Due Today]
+            [Shrimp 10, 10 gal, Water Change In 4d]
+          [Log Something]
+            [Back]
+            [Share Tank]
+            [More Options]
+            # Quarantine 10
+            10 gal · Fish · Since Dec 2026
+            [Water Change]
+            [Fed]
+            [Test]
+            [Top Off]
+            [Dosed]
+            [More: Everything You Can Log]
+            [tab: Overview]
+            [tab: Water]
+            [tab: Livestock (selected)]
+            [tab: Log]
+            # Livestock How Counts Work
+            [How Counts Work]
+            Celestial Pearl Danio
+            [Find Species: Celestial Pearl Danio]
+            8
+            [Log A Loss: Celestial Pearl Danio]
+            [Add Care Info For Celestial Pearl Danio?]
+            Celestial Pearl Danio
+            Danio margaritatus
+            [✓ Yes]
+            [Not This]
+            [Will It Fit? Check A Fish Before You Buy It For Quarantine 10]
+            # Breeding
+            [summary: Celestial Pearl Danio Fish · 8 Now Nothing logged yet.]
+            # Plants
+            No Plants Listed
+            Add them to see where each one grows.
+            [Add Plants]
+      [Log Something For Quarantine 10]
+    [tab: Tanks (selected)]
+    [tab: Today, 8 Due]
+    [tab: Log]
+    [tab: Money]
+    [tab: More]

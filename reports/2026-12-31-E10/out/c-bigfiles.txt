@@ -1,0 +1,6 @@
+animals 1 MB (19,065 rows): 502 ms, heap +2 MB · "Import A Spreadsheeta.csv🦎 A List Of Animals🦎 19,065 New Animals: Gecko 0, Gecko 1, Gecko 2, Gecko 3, Gecko "
+animals 2 MB (38,130 rows): 674 ms, heap +35 MB · "Import A Spreadsheeta.csv🦎 A List Of Animals🦎 38,130 New Animals: Gecko 0, Gecko 1, Gecko 2, Gecko 3, Gecko "
+animals 4 MB (76,260 rows): 1967 ms, heap +65 MB · "Import A Spreadsheeta.csv🦎 A List Of Animals🦎 76,260 New Animals: Gecko 0, Gecko 1, Gecko 2, Gecko 3, Gecko "
+sensor 12 MB (449,390 rows, to 2024-11-08): 3280 ms, heap +149 MB · "" · Import 359 ms → "✅ Imported 626 Entries" · saved log 626 entries
+sensor 25 MB (936,229 rows, to 2025-10-12): 7104 ms, heap +351 MB · "" · Import 1365 ms → "✅ Imported 1,302 Entries" · saved log 1302 entries
+sensor 50 MB (1,872,458 rows, to 2027-07-24): 14279 ms, heap +-707 MB · "" · Import 4164 ms → "✅ Imported 2,178 Entries" · saved log 2178 entries

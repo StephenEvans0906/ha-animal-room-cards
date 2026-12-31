@@ -1,0 +1,912 @@
+[
+ {
+  "level": "main",
+  "label": "Search",
+  "typed": false,
+  "steps": [
+   {
+    "stay": true,
+    "t": "",
+    "moved": true,
+    "home": true,
+    "wasHome": false
+   },
+   {
+    "stay": true,
+    "t": "Press Back Again To Leave",
+    "moved": false,
+    "home": true,
+    "wasHome": true
+   },
+   {
+    "stay": false,
+    "t": "(second Back)",
+    "home": true
+   }
+  ],
+  "problems": []
+ },
+ {
+  "level": "main",
+  "label": "Add A Colony",
+  "typed": true,
+  "steps": [
+   {
+    "stay": true,
+    "t": "",
+    "moved": true,
+    "home": true,
+    "wasHome": false
+   },
+   {
+    "stay": true,
+    "t": "Press Back Again To Leave",
+    "moved": false,
+    "home": true,
+    "wasHome": true
+   },
+   {
+    "stay": false,
+    "t": "(second Back)",
+    "home": true
+   }
+  ],
+  "problems": [
+   "typed text dropped with no word"
+  ]
+ },
+ {
+  "level": "main",
+  "label": "Colony Tools",
+  "typed": false,
+  "steps": [
+   {
+    "stay": true,
+    "t": "",
+    "moved": true,
+    "home": true,
+    "wasHome": false
+   },
+   {
+    "stay": true,
+    "t": "Press Back Again To Leave",
+    "moved": false,
+    "home": true,
+    "wasHome": true
+   },
+   {
+    "stay": false,
+    "t": "(second Back)",
+    "home": true
+   }
+  ],
+  "problems": []
+ },
+ {
+  "level": "main",
+  "label": "Today: 0 Due",
+  "typed": false,
+  "steps": [
+   {
+    "stay": true,
+    "t": "",
+    "moved": true,
+    "home": true,
+    "wasHome": false
+   },
+   {
+    "stay": true,
+    "t": "Press Back Again To Leave",
+    "moved": false,
+    "home": true,
+    "wasHome": true
+   },
+   {
+    "stay": false,
+    "t": "(second Back)",
+    "home": true
+   }
+  ],
+  "problems": []
+ },
+ {
+  "level": "main",
+  "label": "📈Room Over TimeAll your colonies added ",
+  "typed": false,
+  "steps": [
+   {
+    "stay": true,
+    "t": "",
+    "moved": true,
+    "home": true,
+    "wasHome": false
+   },
+   {
+    "stay": true,
+    "t": "Press Back Again To Leave",
+    "moved": false,
+    "home": true,
+    "wasHome": true
+   },
+   {
+    "stay": false,
+    "t": "(second Back)",
+    "home": true
+   }
+  ],
+  "problems": []
+ },
+ {
+  "level": "main",
+  "label": "Photo Cards",
+  "typed": false,
+  "steps": [
+   {
+    "stay": true,
+    "t": "Press Back Again To Leave",
+    "moved": false,
+    "home": false,
+    "wasHome": false
+   },
+   {
+    "stay": false,
+    "t": "(second Back)",
+    "home": false
+   }
+  ],
+  "problems": [
+   "Press Back Again away from the main screen"
+  ]
+ },
+ {
+  "level": "main",
+  "label": "🌘Dairy Cow~20New",
+  "typed": false,
+  "steps": [
+   {
+    "stay": true,
+    "t": "",
+    "moved": true,
+    "home": true,
+    "wasHome": false
+   },
+   {
+    "stay": true,
+    "t": "Press Back Again To Leave",
+    "moved": false,
+    "home": true,
+    "wasHome": true
+   },
+   {
+    "stay": false,
+    "t": "(second Back)",
+    "home": true
+   }
+  ],
+  "problems": []
+ },
+ {
+  "level": "main",
+  "label": "Log Something",
+  "typed": false,
+  "steps": [
+   {
+    "stay": true,
+    "t": "",
+    "moved": true,
+    "home": true,
+    "wasHome": false
+   },
+   {
+    "stay": true,
+    "t": "Press Back Again To Leave",
+    "moved": false,
+    "home": true,
+    "wasHome": true
+   },
+   {
+    "stay": false,
+    "t": "(second Back)",
+    "home": true
+   }
+  ],
+  "problems": []
+ },
+ {
+  "level": "main",
+  "label": "Today",
+  "typed": false,
+  "steps": [
+   {
+    "stay": true,
+    "t": "",
+    "moved": true,
+    "home": true,
+    "wasHome": false
+   },
+   {
+    "stay": true,
+    "t": "Press Back Again To Leave",
+    "moved": false,
+    "home": true,
+    "wasHome": true
+   },
+   {
+    "stay": false,
+    "t": "(second Back)",
+    "home": true
+   }
+  ],
+  "problems": []
+ },
+ {
+  "level": "main",
+  "label": "Log",
+  "typed": false,
+  "steps": [
+   {
+    "stay": true,
+    "t": "",
+    "moved": true,
+    "home": true,
+    "wasHome": false
+   },
+   {
+    "stay": true,
+    "t": "Press Back Again To Leave",
+    "moved": false,
+    "home": true,
+    "wasHome": true
+   },
+   {
+    "stay": false,
+    "t": "(second Back)",
+    "home": true
+   }
+  ],
+  "problems": []
+ },
+ {
+  "level": "main",
+  "label": "Money",
+  "typed": false,
+  "steps": [
+   {
+    "stay": true,
+    "t": "",
+    "moved": true,
+    "home": true,
+    "wasHome": false
+   },
+   {
+    "stay": true,
+    "t": "Press Back Again To Leave",
+    "moved": false,
+    "home": true,
+    "wasHome": true
+   },
+   {
+    "stay": false,
+    "t": "(second Back)",
+    "home": true
+   }
+  ],
+  "problems": []
+ },
+ {
+  "level": "main",
+  "label": "More",
+  "typed": false,
+  "steps": [
+   {
+    "stay": true,
+    "t": "",
+    "moved": true,
+    "home": true,
+    "wasHome": false
+   },
+   {
+    "stay": true,
+    "t": "Press Back Again To Leave",
+    "moved": false,
+    "home": true,
+    "wasHome": true
+   },
+   {
+    "stay": false,
+    "t": "(second Back)",
+    "home": true
+   }
+  ],
+  "problems": []
+ },
+ {
+  "level": "detail",
+  "label": "Search",
+  "typed": false,
+  "steps": [
+   {
+    "stay": true,
+    "t": "",
+    "moved": true,
+    "home": true,
+    "wasHome": false
+   },
+   {
+    "stay": true,
+    "t": "Press Back Again To Leave",
+    "moved": false,
+    "home": true,
+    "wasHome": true
+   },
+   {
+    "stay": false,
+    "t": "(second Back)",
+    "home": true
+   }
+  ],
+  "problems": []
+ },
+ {
+  "level": "detail",
+  "label": "Add A Colony",
+  "typed": true,
+  "steps": [
+   {
+    "stay": true,
+    "t": "",
+    "moved": true,
+    "home": true,
+    "wasHome": false
+   },
+   {
+    "stay": true,
+    "t": "Press Back Again To Leave",
+    "moved": false,
+    "home": true,
+    "wasHome": true
+   },
+   {
+    "stay": false,
+    "t": "(second Back)",
+    "home": true
+   }
+  ],
+  "problems": [
+   "typed text dropped with no word"
+  ]
+ },
+ {
+  "level": "detail",
+  "label": "Colony Tools",
+  "typed": false,
+  "steps": [
+   {
+    "stay": true,
+    "t": "",
+    "moved": true,
+    "home": true,
+    "wasHome": false
+   },
+   {
+    "stay": true,
+    "t": "Press Back Again To Leave",
+    "moved": false,
+    "home": true,
+    "wasHome": true
+   },
+   {
+    "stay": false,
+    "t": "(second Back)",
+    "home": true
+   }
+  ],
+  "problems": []
+ },
+ {
+  "level": "detail",
+  "label": "Today: 0 Due",
+  "typed": false,
+  "steps": [
+   {
+    "stay": true,
+    "t": "",
+    "moved": true,
+    "home": true,
+    "wasHome": false
+   },
+   {
+    "stay": true,
+    "t": "Press Back Again To Leave",
+    "moved": false,
+    "home": true,
+    "wasHome": true
+   },
+   {
+    "stay": false,
+    "t": "(second Back)",
+    "home": true
+   }
+  ],
+  "problems": []
+ },
+ {
+  "level": "detail",
+  "label": "Photo Cards",
+  "typed": false,
+  "steps": [
+   {
+    "stay": true,
+    "t": "✅ Showing Colonies As Photo Cards",
+    "moved": true,
+    "home": false,
+    "wasHome": false
+   },
+   {
+    "stay": true,
+    "t": "Press Back Again To Leave",
+    "moved": false,
+    "home": false,
+    "wasHome": false
+   },
+   {
+    "stay": false,
+    "t": "(second Back)",
+    "home": false
+   }
+  ],
+  "problems": [
+   "Press Back Again away from the main screen"
+  ]
+ },
+ {
+  "level": "detail",
+  "label": "Colonies",
+  "typed": false,
+  "steps": [
+   {
+    "stay": true,
+    "t": "Press Back Again To Leave",
+    "moved": false,
+    "home": true,
+    "wasHome": true
+   },
+   {
+    "stay": false,
+    "t": "(second Back)",
+    "home": true
+   }
+  ],
+  "problems": []
+ },
+ {
+  "level": "detail",
+  "label": "Today",
+  "typed": false,
+  "steps": [
+   {
+    "stay": true,
+    "t": "",
+    "moved": true,
+    "home": true,
+    "wasHome": false
+   },
+   {
+    "stay": true,
+    "t": "Press Back Again To Leave",
+    "moved": false,
+    "home": true,
+    "wasHome": true
+   },
+   {
+    "stay": false,
+    "t": "(second Back)",
+    "home": true
+   }
+  ],
+  "problems": []
+ },
+ {
+  "level": "detail",
+  "label": "Log",
+  "typed": false,
+  "steps": [
+   {
+    "stay": true,
+    "t": "",
+    "moved": true,
+    "home": true,
+    "wasHome": false
+   },
+   {
+    "stay": true,
+    "t": "Press Back Again To Leave",
+    "moved": false,
+    "home": true,
+    "wasHome": true
+   },
+   {
+    "stay": false,
+    "t": "(second Back)",
+    "home": true
+   }
+  ],
+  "problems": []
+ },
+ {
+  "level": "detail",
+  "label": "Money",
+  "typed": false,
+  "steps": [
+   {
+    "stay": true,
+    "t": "",
+    "moved": true,
+    "home": true,
+    "wasHome": false
+   },
+   {
+    "stay": true,
+    "t": "Press Back Again To Leave",
+    "moved": false,
+    "home": true,
+    "wasHome": true
+   },
+   {
+    "stay": false,
+    "t": "(second Back)",
+    "home": true
+   }
+  ],
+  "problems": []
+ },
+ {
+  "level": "detail",
+  "label": "More",
+  "typed": false,
+  "steps": [
+   {
+    "stay": true,
+    "t": "",
+    "moved": true,
+    "home": true,
+    "wasHome": false
+   },
+   {
+    "stay": true,
+    "t": "Press Back Again To Leave",
+    "moved": false,
+    "home": true,
+    "wasHome": true
+   },
+   {
+    "stay": false,
+    "t": "(second Back)",
+    "home": true
+   }
+  ],
+  "problems": []
+ },
+ {
+  "level": "detail",
+  "label": "Log Something For Dairy Cow",
+  "typed": false,
+  "steps": [
+   {
+    "stay": true,
+    "t": "",
+    "moved": true,
+    "home": false,
+    "wasHome": false
+   },
+   {
+    "stay": true,
+    "t": "",
+    "moved": true,
+    "home": true,
+    "wasHome": false
+   },
+   {
+    "stay": true,
+    "t": "Press Back Again To Leave",
+    "moved": false,
+    "home": true,
+    "wasHome": true
+   },
+   {
+    "stay": false,
+    "t": "(second Back)",
+    "home": true
+   }
+  ],
+  "problems": []
+ },
+ {
+  "level": "detail",
+  "label": "Back",
+  "typed": false,
+  "steps": [
+   {
+    "stay": true,
+    "t": "Press Back Again To Leave",
+    "moved": false,
+    "home": true,
+    "wasHome": true
+   },
+   {
+    "stay": false,
+    "t": "(second Back)",
+    "home": true
+   }
+  ],
+  "problems": []
+ },
+ {
+  "level": "detail",
+  "label": "Share Dairy Cow",
+  "typed": true,
+  "steps": [
+   {
+    "stay": true,
+    "t": "",
+    "moved": true,
+    "home": false,
+    "wasHome": false
+   },
+   {
+    "stay": true,
+    "t": "",
+    "moved": true,
+    "home": true,
+    "wasHome": false
+   },
+   {
+    "stay": true,
+    "t": "Press Back Again To Leave",
+    "moved": false,
+    "home": true,
+    "wasHome": true
+   },
+   {
+    "stay": false,
+    "t": "(second Back)",
+    "home": true
+   }
+  ],
+  "problems": [
+   "typed text dropped with no word"
+  ]
+ },
+ {
+  "level": "detail",
+  "label": "Edit Dairy Cow",
+  "typed": true,
+  "steps": [
+   {
+    "stay": true,
+    "t": "",
+    "moved": true,
+    "home": true,
+    "wasHome": false
+   },
+   {
+    "stay": true,
+    "t": "Press Back Again To Leave",
+    "moved": false,
+    "home": true,
+    "wasHome": true
+   },
+   {
+    "stay": false,
+    "t": "(second Back)",
+    "home": true
+   }
+  ],
+  "problems": [
+   "typed text dropped with no word"
+  ]
+ },
+ {
+  "level": "detail",
+  "label": "Sale",
+  "typed": true,
+  "steps": [
+   {
+    "stay": true,
+    "t": "",
+    "moved": true,
+    "home": true,
+    "wasHome": false
+   },
+   {
+    "stay": true,
+    "t": "Press Back Again To Leave",
+    "moved": false,
+    "home": true,
+    "wasHome": true
+   },
+   {
+    "stay": false,
+    "t": "(second Back)",
+    "home": true
+   }
+  ],
+  "problems": [
+   "typed text dropped with no word"
+  ]
+ },
+ {
+  "level": "detail",
+  "label": "History",
+  "typed": true,
+  "steps": [
+   {
+    "stay": true,
+    "t": "",
+    "moved": true,
+    "home": true,
+    "wasHome": false
+   },
+   {
+    "stay": true,
+    "t": "Press Back Again To Leave",
+    "moved": false,
+    "home": true,
+    "wasHome": true
+   },
+   {
+    "stay": false,
+    "t": "(second Back)",
+    "home": true
+   }
+  ],
+  "problems": [
+   "typed text dropped with no word"
+  ]
+ },
+ {
+  "level": "detail",
+  "label": "Misted + Fed: Due In 7d, Never Logged, E",
+  "typed": false,
+  "steps": [
+   {
+    "stay": true,
+    "t": "✅ Logged: Jan 4 · Dairy Cow · Misted & Fed",
+    "moved": true,
+    "home": false,
+    "wasHome": false
+   },
+   {
+    "stay": true,
+    "t": "Press Back Again To Leave",
+    "moved": false,
+    "home": false,
+    "wasHome": false
+   },
+   {
+    "stay": false,
+    "t": "(second Back)",
+    "home": false
+   }
+  ],
+  "problems": [
+   "Press Back Again away from the main screen"
+  ]
+ },
+ {
+  "level": "detail",
+  "label": "Protein: Due In 14d, Never Logged, Every",
+  "typed": true,
+  "steps": [
+   {
+    "stay": true,
+    "t": "",
+    "moved": true,
+    "home": true,
+    "wasHome": false
+   },
+   {
+    "stay": true,
+    "t": "Press Back Again To Leave",
+    "moved": false,
+    "home": true,
+    "wasHome": true
+   },
+   {
+    "stay": false,
+    "t": "(second Back)",
+    "home": true
+   }
+  ],
+  "problems": [
+   "typed text dropped with no word"
+  ]
+ },
+ {
+  "level": "detail",
+  "label": "Calcium: Due In 30d, Never Logged, Every",
+  "typed": true,
+  "steps": [
+   {
+    "stay": true,
+    "t": "",
+    "moved": true,
+    "home": true,
+    "wasHome": false
+   },
+   {
+    "stay": true,
+    "t": "Press Back Again To Leave",
+    "moved": false,
+    "home": true,
+    "wasHome": true
+   },
+   {
+    "stay": false,
+    "t": "(second Back)",
+    "home": true
+   }
+  ],
+  "problems": [
+   "typed text dropped with no word"
+  ]
+ },
+ {
+  "level": "detail",
+  "label": "Count: 20, Mancae Seen —. Log Count Upda",
+  "typed": true,
+  "steps": [
+   {
+    "stay": true,
+    "t": "",
+    "moved": true,
+    "home": true,
+    "wasHome": false
+   },
+   {
+    "stay": true,
+    "t": "Press Back Again To Leave",
+    "moved": false,
+    "home": true,
+    "wasHome": true
+   },
+   {
+    "stay": false,
+    "t": "(second Back)",
+    "home": true
+   }
+  ],
+  "problems": [
+   "typed text dropped with no word"
+  ]
+ },
+ {
+  "level": "detail",
+  "label": "➕ Add A Job",
+  "typed": true,
+  "steps": [
+   {
+    "stay": true,
+    "t": "",
+    "moved": true,
+    "home": true,
+    "wasHome": false
+   },
+   {
+    "stay": true,
+    "t": "Press Back Again To Leave",
+    "moved": false,
+    "home": true,
+    "wasHome": true
+   },
+   {
+    "stay": false,
+    "t": "(second Back)",
+    "home": true
+   }
+  ],
+  "problems": [
+   "typed text dropped with no word"
+  ]
+ }
+]

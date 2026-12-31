@@ -1,0 +1,40 @@
+1 Siphon Today after Add A Tank (Started May 1, 2025; water change and test every 7 days), the same day:
+   [30% Water Change, Reef 40, 606 Days Overdue]
+   [Water Test, Reef 40, 606 Days Overdue]
+  ✗ expected: due today or in 7 days, as Corkbark's Add An Animal and Leaflitter's Add A Colony start from the day added
+  Corkbark, same day, animal acquired Jun 1, 2025, Animals row: "Rex Leopard Gecko No Feeds Logged Yet · First Feed Jan 11"
+2 Siphon Free Today rows: 30% Water Change, Sample: Planted 20 | Open Sample: Planted 20: 30% Water Change | Dose All-In-One Fertilizer · 2 mL, Sample: Planted 20 | Open Sample: Planted 20: Dose All-In-One Fertilizer · 2 mL | Feed Micro Pellets, Sample: Planted 20 | Open Sample: Planted 20: Feed Micro Pellets | Log These From Here With Siphon Pro
+2 Siphon Pro  Today rows: 30% Water Change, Sample: Planted 20 | Log: 30% Water Change, Sample: Planted 20 | Dose All-In-One Fertilizer · 2 mL, Sample: Planted 20 | Log: Dose All-In-One Fertilizer · 2 mL, Sample: Planted 20 | Feed Micro Pellets, Sample: Planted 20 | Log: Feed Micro Pellets, Sample: Planted 20 | Sun, Jan 10: Water Test, Sample: Planted 20
+  ✗ expected (Rule 0): Free logs a due job from Today as Corkbark Free (Fed: ▸ Fed) and Leaflitter Free (one chip) do; see the tap counts in out/sip-jobs-free.txt (feeding 3 tanks: 11 taps) vs out/cork-jobs-free.txt (Done For All: 3) and out/leaf-jobs-free.txt (Log All Due: 2)
+3 Corkbark Money › Sale, What "Mango" (an animal's exact name), For left at "General": toast "✅ Sale Logged: Mango $60" · Archive offer: no · Mango archived: false · the sale's animal: (none)
+  ✗ expected: the What box matches the animal (as Siphon's What picks the tank's own livestock), or For is asked first, so the sale is the animal's and Archive As Sold is offered
+4 Leaflitter Free with 5 colonies › Add A Colony: form opened: true · after typing and Add: "⭐ The Free Version Keeps 5 Active Colonies: Archive One, Or Get Pro For Unlimited"
+  ✗ expected (Rule 0): the limit is said on the Add tap, before typing, as Siphon (Add A Tank → "Siphon Free covers 3 tanks…") and Corkbark (Add Animal → "You have 5 active animals…") do
+5 Leaflitter: Zebra added Mon Jan 4 (Misted + Fed every 7 days); on Mon Jan 11 its page says [Misted + Fed: Zebra] and Weekly Tending: "# Weekly Tending … This Wk ✗ Jan 4 Tended 0 of the last 1 week."
+  ✗ expected: the week before its first job was due is not a missed week (blank or ·, as weeks before the colony was added are)
+6 screen strings with "tick" or "WC" (out/strings-wc-tick.txt; code, CSS and the report scrubber's allowlist left out):
+   tick cards/isopod-room-card.js:1591 (template) ", which isn't a real date, so it is off. Tick In Quarantine to start it today.</div>"
+   tick cards/isopod-room-card.js:1637 (string) "Tick In Quarantine To Use Quarantine Days"
+   tick apps/isopod/src/isoapp.js:727 (template) "<p class=\"muted small\">Tick the colonies, then archive them (their history stays, and they come back from Archived) or delete them with everything logged on the…"
+   and "Untick":
+   apps/isopod/src/isoapp.js:612:Untick to count from when each colony was added.
+   apps/isopod/src/isoapp.js:633:Untick One First
+   apps/reptile/www/rapp.js:2298:Untick One First
+  ✗ expected: none ("Check In Quarantine…", "Check the colonies…", "Uncheck One First")
+7 Corkbark More footer: "Version 1.0" (apps/reptile/www/rapp.js:857: the text is fixed); the store has iPhone 1.0.2 and Play build 9. Siphon About: "Build 2412 · 9be7746 · …", Leaflitter: "Leaflitter · Build 10 (…)": neither shows the store version
+  ✗ expected (Rule 0): each app shows the version its store shows (App.getInfo().version, which appupdate.js already reads), the same way in all three
+8 Leaflitter Add A Colony toast: "✅ Added Cubaris Jupiter. · $60 Counted As Spent Care card and targets from the guide (Jupiter)."
+  ✗ expected: "✅ Added Cubaris Jupiter · $60 Counted As Spent · Care And Targets From The Guide (Jupiter)"
+9 Leaflitter › Dairy Cow › Log Something › Split:
+   #qty: visible label "", placeholder "How Many"
+   #fsplitnew: visible label "", placeholder "New Bin Name (Blank: Dairy Cow #2)"
+   #fnote: visible label "", placeholder "Note (Optional)"
+   #fdate: visible label "", placeholder ""
+  ✗ expected (Rule 0): a label over each box that stays once typed in, as Siphon's Log form ("How Many", "Note (Optional)", "Date") and Corkbark's sheets have
+10 Corkbark: two corn snakes added with Last Fed (the "Moving in an animal you already keep?" path): Today: Kernel New Arrival Checklist Ready | Pepper New Arrival Checklist Ready | Arrival Checklist
+   Leaflitter: a colony of ~60 added: its page: New Arrival Checklist offered
+  ✗ expected: no checklist for an animal moved in with its Last Fed / an established colony (or one "Not New" choice on the form)
+11 Back up everything to a file:
+   Siphon: ✓ Back up everything to a file: 4 taps, 0 boxes (opened on "Siphon : Tanks") tap [More] → tap [Backup & Restore Automatic Backup: Jan 4, 2027, 8:] → tap [Export A Backup File] → tap [Share]
+   Corkbark: ✓ Back up everything to a file: 4 taps, 0 boxes (opened on "Corkbark") tap [More] → tap [Backup & Restore Backups, spreadsheets, imports] → tap [Save Backup File] → tap [Save Backup File]
+   Leaflitter: ✓ Back up everything to a file: 2 taps, 0 boxes (opened on "Leaflitter : Colonies") tap [More] → tap [Save A Backup File Everything on this phone, in on]

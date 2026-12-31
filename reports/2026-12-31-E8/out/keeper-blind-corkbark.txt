@@ -1,0 +1,35 @@
+== blind keeper: a week in each app, by accessible names only
+
+######## corkbark
+
+-- Thu: feed Mango from Today
+   reads: Today / Needs Doing
+   ✗ focus lost after "^Fed$" (reader starts over from the top)
+
+-- Fri: spot clean done
+   reads: Today / Needs Doing / Coming Up This Week
+   3 controls are named "Done": the keeper can't tell which is Spot Clean for Mango without reading around it
+   ✗ focus lost after "^Done$" (reader starts over from the top)
+
+-- Sat: weigh Noodle
+   reads: Log For Sample: Noodle · fields: Animal, Weight (g), Length (in) (Optional), Date, Note (Optional)
+   ✓ done, nothing in the way
+
+-- Sun: add a new animal
+   reads: Add An Animal · fields: Name, Species (Optional: type to search the care guide), Feeds Every (Days), Prey (Optional), Last Fed (Optional), Last Shed (Optional)
+   ✓ done, nothing in the way
+
+-- Mon: log a sale
+   reads: Log A Sale · fields: What, Price $, How Many (Optional), Buyer (Optional), Fees $ (Optional), For (Optional), Date, Note (Optional)
+   ✓ done, nothing in the way
+
+-- Tue: delete a wrong entry
+   reads: Log / Today / Dec 26 / Dec 25 / Dec 24 / Dec 23 / Dec 22 / Dec 21
+   ✗ focus lost after "^Delete Entry$" (reader starts over from the top)
+   ✗ focus lost after "^Tap Again" (reader starts over from the top)
+
+-- Wed: check reminders in Settings
+   reads: Settings / Maintenance Days / Feeding Day / After A Refusal / Daily Reminder / Payday / Units · fields: A Recent Payday, Paid Every (Days)
+   ✓ done, nothing in the way
+
+4 place(s) where the blind keeper got stuck or got no answer

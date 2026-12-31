@@ -1,0 +1,31 @@
+{
+ "rows": [
+  {
+   "label": "import 200 rows (0.01 MB)",
+   "ms": 651,
+   "read": 204,
+   "check": 74,
+   "save": 372,
+   "added": 200,
+   "into": "5/5 existing",
+   "button": "Import 200 Entries",
+   "toast": "✅ Imported 200 Water Tests Into 5 Tanks"
+  },
+  {
+   "label": "import 300 rows (0.02 MB)",
+   "ms": 1022,
+   "read": 541,
+   "check": 201,
+   "save": 279,
+   "added": 300,
+   "into": "5/5 existing",
+   "button": "Import 300 Entries",
+   "toast": "✅ Imported 300 Water Tests Into 5 Tanks"
+  }
+ ],
+ "notes": [],
+ "tanks": 5,
+ "years": 1,
+ "entries": 892,
+ "load": "10.19 7.87 5.68"
+}

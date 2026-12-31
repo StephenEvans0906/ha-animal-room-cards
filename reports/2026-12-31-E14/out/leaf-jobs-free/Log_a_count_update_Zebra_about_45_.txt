@@ -1,0 +1,67 @@
+        # Leaflitter : Colonies
+        [Search]
+        [Add A Colony]
+        [Colony Tools]
+        [Today: 5 Due]
+        [Room Over Time]
+          [All 5 (pressed)]
+          [Needs Care 5]
+          # Your Colonies
+          [Sort Colonies: Name]
+          [Select Colonies]
+            [List (pressed)]
+            [Photo Cards]
+            # Dairy Cow 1 Bin · About 60
+            [Dairy Cow ~60 Needs Tending]
+            [Misted + Fed: Dairy Cow]
+            # Magic Potion 1 Bin · About 25
+            [Magic Potion ~25 Needs Tending]
+            [Misted + Fed: Magic Potion]
+            # Powder Orange 1 Bin · About 40
+            [Powder Orange ~40 Needs Tending]
+            [Misted + Fed: Powder Orange]
+            # Rubber Ducky 1 Bin · About 20
+            [Rubber Ducky ~20 Needs Tending · 2/Week]
+            [Misted + Fed: Rubber Ducky]
+            # Zebra 1 Bin · About 45
+            [Zebra ~45 Needs Tending]
+            [Misted + Fed: Zebra]
+        [Set Racks And Shelves]
+        [Colonies]
+        [Today , 5 Due]
+        [Log]
+        [Money]
+        [More]
+          # Zebra
+          [Back]
+          [Share Zebra]
+          [Edit Zebra]
+            Zebra (Armadillidium maculatum) · Intermediate; moderate breeding
+            Needs Tending
+          [Misted + Fed]
+          [Protein (e.g. Fish Flakes)]
+          [Calcium (e.g. Cuttlebone)]
+          [Top Up Leaf Litter: Zebra]
+          [Looks Fine: Zebra]
+          [Sale]
+          [tab: Overview]
+          [tab: Growth]
+          [tab: History (selected)]
+          [tab: Details]
+          # Log Something
+          [select: What Happened = Count Update]
+          [input: New Count]
+          [Count Estimate]
+          [input: Note (Optional)]
+          [input: Date = "2027-01-11"]
+          [Log]
+          # Recent
+            Jan 11 · Count Update 45
+            [Edit Jan 11 · Zebra · Count Update 45]
+            [Delete Jan 11 · Zebra · Count Update 45]
+            Jan 4 · Added · ~30
+            [Edit Jan 4 · Zebra · Added · ~30]
+            [Delete Jan 4 · Zebra · Added · ~30]
+  ✅ Logged: Jan 11 · Zebra · Count Update 45 · Count Now 45
+  [Undo]
+[input: ]

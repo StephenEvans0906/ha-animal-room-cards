@@ -1,0 +1,3 @@
+supplies: Back | Add Supply | Edit Calcium | Plenty | Low | Out | Animals | Today , 5 Due | Log | Money | More | Undo
+Remove: "Remove This Supply" <button.k-btn.sec.btn[data-act=delsup]> 5.44:1 (needs 4.5) #dc664d on #06140a, 16px/600; color from ".k-btn.btn.danger", fill from ".k-btn.btn.danger"
+armed: "Tap Again To Remove" <button.k-btn.sec.btn[data-act=delsup]> 5.63:1 (needs 4.5) #1a0703 on #dc664d, 16px/600; color from ".k-btn.btn.arm", fill from ".k-btn.btn.arm"

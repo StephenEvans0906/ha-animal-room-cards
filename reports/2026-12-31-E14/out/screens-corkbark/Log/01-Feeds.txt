@@ -1,0 +1,65 @@
+    # Log
+      [Search]
+      [All]
+      [Feeds (pressed)]
+      [Sheds]
+      [Weights]
+      [Care]
+      [Health]
+      [Breeding]
+      [Freezer]
+    # Yesterday
+          Azul · Fed
+          ·
+          Fruit Flies · Dusted
+          [Edit Entry]
+          [Delete Entry]
+    # Jan 1
+          Azul · Fed
+          ·
+          Fruit Flies · Dusted
+          [Edit Entry]
+          [Delete Entry]
+          Mango · Fed
+          ·
+          6 Dubia Roaches
+          [Edit Entry]
+          [Delete Entry]
+    # Dec 30, 2026
+          Azul · Fed
+          ·
+          Fruit Flies · Dusted
+          [Edit Entry]
+          [Delete Entry]
+    # Dec 29, 2026
+          Mango · Fed
+          ·
+          6 Dubia Roaches
+          [Edit Entry]
+          [Delete Entry]
+    # Dec 26, 2026
+          Noodle · Refused
+          ·
+          Small Rat
+          [Edit Entry]
+          [Delete Entry]
+          Mango · Fed
+          ·
+          6 Dubia Roaches
+          [Edit Entry]
+          [Delete Entry]
+    # Dec 19, 2026
+          Noodle · Fed
+          ·
+          Small Rat
+          [Edit Entry]
+          [Delete Entry]
+  [Log Something]
+      [Animals]
+      [Today , 5 Due]
+      [Log]
+      [Money]
+      [More]
+  ✅ Showing Animals As Photo Cards
+[input: ]
+[input: ]

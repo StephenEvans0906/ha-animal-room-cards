@@ -1,0 +1,33 @@
+== 1. prices and their periods
+ok   siphon: every price written is one of its three ($4.99 / $39.99 / $99.99) with the right period :: 40 prices read
+ok   corkbark: every price written is one of its three ($3.99 / $29.99 / $69.99) with the right period :: 41 prices read
+ok   leaflitter: every price written is one of its three ($2.99 / $19.99 / $44.99) with the right period :: 46 prices read
+
+== 2. product ids
+ok   Siphon: billing.js ids siphon_pro / siphon_pro_sub (yearly, monthly, yearly-trial) / iOS siphon_pro_yearly, siphon_pro_monthly
+ok   corkbark: store/ios-corkbark/listing.md names only the app's own product ids :: ids: reptile_pro, reptile_pro_yearly, reptile_pro_monthly
+ok   corkbark: store/reptile/play-console.md names only the app's own product ids :: ids: reptile_pro_sub, reptile_pro
+ok   leaflitter: store/ios-leaflitter/listing.md names only the app's own product ids :: ids: isopod_pro, isopod_pro_yearly, isopod_pro_monthly
+ok   leaflitter: apps/isopod/store/play-console.md names only the app's own product ids :: ids: isopod_pro_sub, isopod_pro
+ok   siphon: store/PLAY_CONSOLE.md names only the app's own product ids :: ids: siphon_pro_sub, siphon_pro
+ok   siphon: store/ios/listing.md names only the app's own product ids :: ids: siphon_pro, siphon_pro_yearly, siphon_pro_monthly
+ok   siphon: docs/launch/ios-setup.md names only the app's own product ids :: ids: siphon_pro, siphon_pro_yearly, siphon_pro_monthly
+
+== 3. Pro For Everyone
+ok   play.yml: the pro_for_all input defaults to false :: pro_for_all: description: "Pro for everyone: tick ONLY for the closed test. Never for production (it can't be taken back from users later)." type: boolean default: false
+ok   roomapps-play.yml: the pro_for_all input defaults to false :: pro_for_all: description: "Pro for everyone: tick ONLY for the closed test. Never for production (it can't be taken back from users later)." type: boolean default: false
+ok   ios.yml: the pro_for_all input defaults to false :: pro_for_all: description: "Pro for everyone: tick ONLY for TestFlight testers. Never for the App Store." type: boolean default: false
+ok   roomapps-testflight.yml: the pro_for_all input defaults to false :: pro_for_all: description: "Pro for everyone: tick ONLY for TestFlight testers. Never for the App Store" type: boolean default: false
+ok   codemagic.yaml: every PRO_FOR_ALL is "false" :: false, false, false
+     codemagic jobs stamped Pro For Everyone outright (check / screenshot jobs, never uploaded): 3
+     roomapps-submit.yml: mentions pro_for_all / proForAll: false
+     siphon-ios-submit.yml: mentions pro_for_all / proForAll: false
+FAIL App Store submit (scripts/roomapp-ios/submit.js) checks the build it sends wasn't made with Pro For Everyone :: it picks the newest processed build numbered above 5000 (line ~152) and nothing else
+FAIL App Store submit (scripts/ios-submit-siphon.js) checks the build it sends wasn't made with Pro For Everyone :: it picks the newest processed build numbered above 5000 (line ~141) and nothing else
+FAIL roomapps-testflight.yml (GitHub fallback, may be ticked Pro For Everyone for testers) numbers its builds so a submit can tell them apart :: builds are 6000 + run number: above 5000, and newer than Codemagic's 50xx, so the submit scripts take them first
+
+== 4. what a build does when its build.json can't be read
+     Corkbark Gate.isPro: betaBuild() || (billing ? billing.owned : !storeBuild() && !!(db && db.settings.pro)),
+     (build null → not a store build → Pro from db.settings.pro, the test switch's saved value, which a restored test-build backup can carry; Siphon fails closed: app.js setPro)
+
+3 FAIL

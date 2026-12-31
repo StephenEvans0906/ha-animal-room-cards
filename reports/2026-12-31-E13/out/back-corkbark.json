@@ -1,0 +1,1046 @@
+[
+ {
+  "level": "main",
+  "label": "Search",
+  "typed": false,
+  "steps": [
+   {
+    "stay": true,
+    "t": "",
+    "moved": true,
+    "home": true,
+    "wasHome": false
+   },
+   {
+    "stay": true,
+    "t": "Press Back Again To Leave",
+    "moved": false,
+    "home": true,
+    "wasHome": true
+   },
+   {
+    "stay": false,
+    "t": "(second Back)",
+    "home": true
+   }
+  ],
+  "problems": []
+ },
+ {
+  "level": "main",
+  "label": "Add Animal",
+  "typed": true,
+  "steps": [
+   {
+    "stay": true,
+    "t": "⚠️ Not Saved Yet: Press Back again to throw away what you typed.",
+    "moved": false,
+    "home": false,
+    "wasHome": false
+   },
+   {
+    "stay": true,
+    "t": "Threw Away What You Typed",
+    "moved": true,
+    "home": true,
+    "wasHome": false
+   },
+   {
+    "stay": true,
+    "t": "Press Back Again To Leave",
+    "moved": false,
+    "home": true,
+    "wasHome": true
+   },
+   {
+    "stay": false,
+    "t": "(second Back)",
+    "home": true
+   }
+  ],
+  "problems": []
+ },
+ {
+  "level": "main",
+  "label": "More Options",
+  "typed": false,
+  "steps": [
+   {
+    "stay": true,
+    "t": "",
+    "moved": true,
+    "home": true,
+    "wasHome": false
+   },
+   {
+    "stay": true,
+    "t": "Press Back Again To Leave",
+    "moved": false,
+    "home": true,
+    "wasHome": true
+   },
+   {
+    "stay": false,
+    "t": "(second Back)",
+    "home": true
+   }
+  ],
+  "problems": []
+ },
+ {
+  "level": "main",
+  "label": "Today: 0 Due",
+  "typed": false,
+  "steps": [
+   {
+    "stay": true,
+    "t": "",
+    "moved": true,
+    "home": true,
+    "wasHome": false
+   },
+   {
+    "stay": true,
+    "t": "Press Back Again To Leave",
+    "moved": false,
+    "home": true,
+    "wasHome": true
+   },
+   {
+    "stay": false,
+    "t": "(second Back)",
+    "home": true
+   }
+  ],
+  "problems": []
+ },
+ {
+  "level": "main",
+  "label": "🐾NoodleNext Feed Jan 11",
+  "typed": false,
+  "steps": [
+   {
+    "stay": true,
+    "t": "",
+    "moved": true,
+    "home": true,
+    "wasHome": false
+   },
+   {
+    "stay": true,
+    "t": "Press Back Again To Leave",
+    "moved": false,
+    "home": true,
+    "wasHome": true
+   },
+   {
+    "stay": false,
+    "t": "(second Back)",
+    "home": true
+   }
+  ],
+  "problems": []
+ },
+ {
+  "level": "main",
+  "label": "Log Something",
+  "typed": true,
+  "steps": [
+   {
+    "stay": true,
+    "t": "⚠️ Not Saved Yet: Press Back again to throw away what you typed.",
+    "moved": false,
+    "home": false,
+    "wasHome": false
+   },
+   {
+    "stay": true,
+    "t": "Threw Away What You Typed",
+    "moved": true,
+    "home": true,
+    "wasHome": false
+   },
+   {
+    "stay": true,
+    "t": "Press Back Again To Leave",
+    "moved": false,
+    "home": true,
+    "wasHome": true
+   },
+   {
+    "stay": false,
+    "t": "(second Back)",
+    "home": true
+   }
+  ],
+  "problems": []
+ },
+ {
+  "level": "main",
+  "label": "Today",
+  "typed": false,
+  "steps": [
+   {
+    "stay": true,
+    "t": "",
+    "moved": true,
+    "home": true,
+    "wasHome": false
+   },
+   {
+    "stay": true,
+    "t": "Press Back Again To Leave",
+    "moved": false,
+    "home": true,
+    "wasHome": true
+   },
+   {
+    "stay": false,
+    "t": "(second Back)",
+    "home": true
+   }
+  ],
+  "problems": []
+ },
+ {
+  "level": "main",
+  "label": "Log",
+  "typed": false,
+  "steps": [
+   {
+    "stay": true,
+    "t": "",
+    "moved": true,
+    "home": true,
+    "wasHome": false
+   },
+   {
+    "stay": true,
+    "t": "Press Back Again To Leave",
+    "moved": false,
+    "home": true,
+    "wasHome": true
+   },
+   {
+    "stay": false,
+    "t": "(second Back)",
+    "home": true
+   }
+  ],
+  "problems": []
+ },
+ {
+  "level": "main",
+  "label": "Money",
+  "typed": false,
+  "steps": [
+   {
+    "stay": true,
+    "t": "",
+    "moved": true,
+    "home": true,
+    "wasHome": false
+   },
+   {
+    "stay": true,
+    "t": "Press Back Again To Leave",
+    "moved": false,
+    "home": true,
+    "wasHome": true
+   },
+   {
+    "stay": false,
+    "t": "(second Back)",
+    "home": true
+   }
+  ],
+  "problems": []
+ },
+ {
+  "level": "main",
+  "label": "More",
+  "typed": false,
+  "steps": [
+   {
+    "stay": true,
+    "t": "",
+    "moved": true,
+    "home": true,
+    "wasHome": false
+   },
+   {
+    "stay": true,
+    "t": "Press Back Again To Leave",
+    "moved": false,
+    "home": true,
+    "wasHome": true
+   },
+   {
+    "stay": false,
+    "t": "(second Back)",
+    "home": true
+   }
+  ],
+  "problems": []
+ },
+ {
+  "level": "detail",
+  "label": "Back",
+  "typed": false,
+  "steps": [
+   {
+    "stay": true,
+    "t": "Press Back Again To Leave",
+    "moved": false,
+    "home": true,
+    "wasHome": true
+   },
+   {
+    "stay": false,
+    "t": "(second Back)",
+    "home": true
+   }
+  ],
+  "problems": []
+ },
+ {
+  "level": "detail",
+  "label": "Share Noodle",
+  "typed": false,
+  "steps": [
+   {
+    "stay": true,
+    "t": "",
+    "moved": true,
+    "home": false,
+    "wasHome": false
+   },
+   {
+    "stay": true,
+    "t": "",
+    "moved": true,
+    "home": true,
+    "wasHome": false
+   },
+   {
+    "stay": true,
+    "t": "Press Back Again To Leave",
+    "moved": false,
+    "home": true,
+    "wasHome": true
+   },
+   {
+    "stay": false,
+    "t": "(second Back)",
+    "home": true
+   }
+  ],
+  "problems": []
+ },
+ {
+  "level": "detail",
+  "label": "Edit Noodle",
+  "typed": true,
+  "steps": [
+   {
+    "stay": true,
+    "t": "⚠️ Not Saved Yet: Press Back again to throw away what you typed.",
+    "moved": false,
+    "home": false,
+    "wasHome": false
+   },
+   {
+    "stay": true,
+    "t": "Threw Away What You Typed",
+    "moved": true,
+    "home": false,
+    "wasHome": false
+   },
+   {
+    "stay": true,
+    "t": "Threw Away What You Typed",
+    "moved": true,
+    "home": true,
+    "wasHome": false
+   },
+   {
+    "stay": true,
+    "t": "Press Back Again To Leave",
+    "moved": false,
+    "home": true,
+    "wasHome": true
+   },
+   {
+    "stay": false,
+    "t": "(second Back)",
+    "home": true
+   }
+  ],
+  "problems": []
+ },
+ {
+  "level": "detail",
+  "label": "Feeding",
+  "typed": false,
+  "steps": [
+   {
+    "stay": true,
+    "t": "",
+    "moved": true,
+    "home": true,
+    "wasHome": false
+   },
+   {
+    "stay": true,
+    "t": "Press Back Again To Leave",
+    "moved": false,
+    "home": true,
+    "wasHome": true
+   },
+   {
+    "stay": false,
+    "t": "(second Back)",
+    "home": true
+   }
+  ],
+  "problems": []
+ },
+ {
+  "level": "detail",
+  "label": "Weigh",
+  "typed": true,
+  "steps": [
+   {
+    "stay": true,
+    "t": "⚠️ Not Saved Yet: Press Back again to throw away what you typed.",
+    "moved": false,
+    "home": false,
+    "wasHome": false
+   },
+   {
+    "stay": true,
+    "t": "Threw Away What You Typed",
+    "moved": true,
+    "home": false,
+    "wasHome": false
+   },
+   {
+    "stay": true,
+    "t": "Threw Away What You Typed",
+    "moved": true,
+    "home": true,
+    "wasHome": false
+   },
+   {
+    "stay": true,
+    "t": "Press Back Again To Leave",
+    "moved": false,
+    "home": true,
+    "wasHome": true
+   },
+   {
+    "stay": false,
+    "t": "(second Back)",
+    "home": true
+   }
+  ],
+  "problems": []
+ },
+ {
+  "level": "detail",
+  "label": "Care",
+  "typed": false,
+  "steps": [
+   {
+    "stay": true,
+    "t": "",
+    "moved": true,
+    "home": true,
+    "wasHome": false
+   },
+   {
+    "stay": true,
+    "t": "Press Back Again To Leave",
+    "moved": false,
+    "home": true,
+    "wasHome": true
+   },
+   {
+    "stay": false,
+    "t": "(second Back)",
+    "home": true
+   }
+  ],
+  "problems": []
+ },
+ {
+  "level": "detail",
+  "label": "Temp / RH",
+  "typed": true,
+  "steps": [
+   {
+    "stay": true,
+    "t": "⚠️ Not Saved Yet: Press Back again to throw away what you typed.",
+    "moved": false,
+    "home": false,
+    "wasHome": false
+   },
+   {
+    "stay": true,
+    "t": "Threw Away What You Typed",
+    "moved": true,
+    "home": false,
+    "wasHome": false
+   },
+   {
+    "stay": true,
+    "t": "Threw Away What You Typed",
+    "moved": true,
+    "home": true,
+    "wasHome": false
+   },
+   {
+    "stay": true,
+    "t": "Press Back Again To Leave",
+    "moved": false,
+    "home": true,
+    "wasHome": true
+   },
+   {
+    "stay": false,
+    "t": "(second Back)",
+    "home": true
+   }
+  ],
+  "problems": []
+ },
+ {
+  "level": "detail",
+  "label": "Add A Photo",
+  "typed": false,
+  "steps": [
+   {
+    "stay": true,
+    "t": "",
+    "moved": true,
+    "home": false,
+    "wasHome": false
+   },
+   {
+    "stay": true,
+    "t": "",
+    "moved": true,
+    "home": true,
+    "wasHome": false
+   },
+   {
+    "stay": true,
+    "t": "Press Back Again To Leave",
+    "moved": false,
+    "home": true,
+    "wasHome": true
+   },
+   {
+    "stay": false,
+    "t": "(second Back)",
+    "home": true
+   }
+  ],
+  "problems": []
+ },
+ {
+  "level": "detail",
+  "label": "More",
+  "typed": true,
+  "steps": [
+   {
+    "stay": true,
+    "t": "⚠️ Not Saved Yet: Press Back again to throw away what you typed.",
+    "moved": false,
+    "home": false,
+    "wasHome": false
+   },
+   {
+    "stay": true,
+    "t": "Threw Away What You Typed",
+    "moved": true,
+    "home": false,
+    "wasHome": false
+   },
+   {
+    "stay": true,
+    "t": "Threw Away What You Typed",
+    "moved": true,
+    "home": true,
+    "wasHome": false
+   },
+   {
+    "stay": true,
+    "t": "Press Back Again To Leave",
+    "moved": false,
+    "home": true,
+    "wasHome": true
+   },
+   {
+    "stay": false,
+    "t": "(second Back)",
+    "home": true
+   }
+  ],
+  "problems": []
+ },
+ {
+  "level": "detail",
+  "label": "Growth",
+  "typed": false,
+  "steps": [
+   {
+    "stay": true,
+    "t": "",
+    "moved": true,
+    "home": true,
+    "wasHome": false
+   },
+   {
+    "stay": true,
+    "t": "Press Back Again To Leave",
+    "moved": false,
+    "home": true,
+    "wasHome": true
+   },
+   {
+    "stay": false,
+    "t": "(second Back)",
+    "home": true
+   }
+  ],
+  "problems": []
+ },
+ {
+  "level": "detail",
+  "label": "History",
+  "typed": false,
+  "steps": [
+   {
+    "stay": true,
+    "t": "",
+    "moved": true,
+    "home": true,
+    "wasHome": false
+   },
+   {
+    "stay": true,
+    "t": "Press Back Again To Leave",
+    "moved": false,
+    "home": true,
+    "wasHome": true
+   },
+   {
+    "stay": false,
+    "t": "(second Back)",
+    "home": true
+   }
+  ],
+  "problems": []
+ },
+ {
+  "level": "detail",
+  "label": "Photos",
+  "typed": false,
+  "steps": [
+   {
+    "stay": true,
+    "t": "",
+    "moved": true,
+    "home": true,
+    "wasHome": false
+   },
+   {
+    "stay": true,
+    "t": "Press Back Again To Leave",
+    "moved": false,
+    "home": true,
+    "wasHome": true
+   },
+   {
+    "stay": false,
+    "t": "(second Back)",
+    "home": true
+   }
+  ],
+  "problems": []
+ },
+ {
+  "level": "detail",
+  "label": "Details",
+  "typed": false,
+  "steps": [
+   {
+    "stay": true,
+    "t": "",
+    "moved": true,
+    "home": true,
+    "wasHome": false
+   },
+   {
+    "stay": true,
+    "t": "Press Back Again To Leave",
+    "moved": false,
+    "home": true,
+    "wasHome": true
+   },
+   {
+    "stay": false,
+    "t": "(second Back)",
+    "home": true
+   }
+  ],
+  "problems": []
+ },
+ {
+  "level": "detail",
+  "label": "Feeding: In 7d, Last Today, Every 7 Days",
+  "typed": true,
+  "steps": [
+   {
+    "stay": true,
+    "t": "⚠️ Not Saved Yet: Press Back again to throw away what you typed.",
+    "moved": false,
+    "home": false,
+    "wasHome": false
+   },
+   {
+    "stay": true,
+    "t": "Threw Away What You Typed",
+    "moved": true,
+    "home": false,
+    "wasHome": false
+   },
+   {
+    "stay": true,
+    "t": "Threw Away What You Typed",
+    "moved": true,
+    "home": true,
+    "wasHome": false
+   },
+   {
+    "stay": true,
+    "t": "Press Back Again To Leave",
+    "moved": false,
+    "home": true,
+    "wasHome": true
+   },
+   {
+    "stay": false,
+    "t": "(second Back)",
+    "home": true
+   }
+  ],
+  "problems": []
+ },
+ {
+  "level": "detail",
+  "label": "Weight: Not Yet, Not Weighed Yet. Log We",
+  "typed": true,
+  "steps": [
+   {
+    "stay": true,
+    "t": "⚠️ Not Saved Yet: Press Back again to throw away what you typed.",
+    "moved": false,
+    "home": false,
+    "wasHome": false
+   },
+   {
+    "stay": true,
+    "t": "Threw Away What You Typed",
+    "moved": true,
+    "home": false,
+    "wasHome": false
+   },
+   {
+    "stay": true,
+    "t": "Threw Away What You Typed",
+    "moved": true,
+    "home": true,
+    "wasHome": false
+   },
+   {
+    "stay": true,
+    "t": "Press Back Again To Leave",
+    "moved": false,
+    "home": true,
+    "wasHome": true
+   },
+   {
+    "stay": false,
+    "t": "(second Back)",
+    "home": true
+   }
+  ],
+  "problems": []
+ },
+ {
+  "level": "detail",
+  "label": "Start Checklist",
+  "typed": false,
+  "steps": [
+   {
+    "stay": true,
+    "t": "✅ Arrival Checklist Started",
+    "moved": true,
+    "home": true,
+    "wasHome": false
+   },
+   {
+    "stay": true,
+    "t": "Press Back Again To Leave",
+    "moved": false,
+    "home": true,
+    "wasHome": true
+   },
+   {
+    "stay": false,
+    "t": "(second Back)",
+    "home": true
+   }
+  ],
+  "problems": []
+ },
+ {
+  "level": "detail",
+  "label": "Dismiss New Arrival Checklist",
+  "typed": false,
+  "steps": [
+   {
+    "stay": true,
+    "t": "✅ Arrival Checklist Dismissed",
+    "moved": true,
+    "home": true,
+    "wasHome": false
+   },
+   {
+    "stay": true,
+    "t": "Press Back Again To Leave",
+    "moved": false,
+    "home": true,
+    "wasHome": true
+   },
+   {
+    "stay": false,
+    "t": "(second Back)",
+    "home": true
+   }
+  ],
+  "problems": []
+ },
+ {
+  "level": "detail",
+  "label": "➕ Add A Job",
+  "typed": true,
+  "steps": [
+   {
+    "stay": true,
+    "t": "⚠️ Not Saved Yet: Press Back again to throw away what you typed.",
+    "moved": false,
+    "home": false,
+    "wasHome": false
+   },
+   {
+    "stay": true,
+    "t": "Threw Away What You Typed",
+    "moved": true,
+    "home": false,
+    "wasHome": false
+   },
+   {
+    "stay": true,
+    "t": "Threw Away What You Typed",
+    "moved": true,
+    "home": true,
+    "wasHome": false
+   },
+   {
+    "stay": true,
+    "t": "Press Back Again To Leave",
+    "moved": false,
+    "home": true,
+    "wasHome": true
+   },
+   {
+    "stay": false,
+    "t": "(second Back)",
+    "home": true
+   }
+  ],
+  "problems": []
+ },
+ {
+  "level": "detail",
+  "label": "Log Something For Noodle",
+  "typed": true,
+  "steps": [
+   {
+    "stay": true,
+    "t": "⚠️ Not Saved Yet: Press Back again to throw away what you typed.",
+    "moved": false,
+    "home": false,
+    "wasHome": false
+   },
+   {
+    "stay": true,
+    "t": "Threw Away What You Typed",
+    "moved": true,
+    "home": false,
+    "wasHome": false
+   },
+   {
+    "stay": true,
+    "t": "Threw Away What You Typed",
+    "moved": true,
+    "home": true,
+    "wasHome": false
+   },
+   {
+    "stay": true,
+    "t": "Press Back Again To Leave",
+    "moved": false,
+    "home": true,
+    "wasHome": true
+   },
+   {
+    "stay": false,
+    "t": "(second Back)",
+    "home": true
+   }
+  ],
+  "problems": []
+ },
+ {
+  "level": "detail",
+  "label": "Animals",
+  "typed": false,
+  "steps": [
+   {
+    "stay": true,
+    "t": "Press Back Again To Leave",
+    "moved": false,
+    "home": true,
+    "wasHome": true
+   },
+   {
+    "stay": false,
+    "t": "(second Back)",
+    "home": true
+   }
+  ],
+  "problems": []
+ },
+ {
+  "level": "detail",
+  "label": "Today",
+  "typed": false,
+  "steps": [
+   {
+    "stay": true,
+    "t": "",
+    "moved": true,
+    "home": true,
+    "wasHome": false
+   },
+   {
+    "stay": true,
+    "t": "Press Back Again To Leave",
+    "moved": false,
+    "home": true,
+    "wasHome": true
+   },
+   {
+    "stay": false,
+    "t": "(second Back)",
+    "home": true
+   }
+  ],
+  "problems": []
+ },
+ {
+  "level": "detail",
+  "label": "Log",
+  "typed": false,
+  "steps": [
+   {
+    "stay": true,
+    "t": "",
+    "moved": true,
+    "home": true,
+    "wasHome": false
+   },
+   {
+    "stay": true,
+    "t": "Press Back Again To Leave",
+    "moved": false,
+    "home": true,
+    "wasHome": true
+   },
+   {
+    "stay": false,
+    "t": "(second Back)",
+    "home": true
+   }
+  ],
+  "problems": []
+ },
+ {
+  "level": "detail",
+  "label": "Money",
+  "typed": false,
+  "steps": [
+   {
+    "stay": true,
+    "t": "",
+    "moved": true,
+    "home": true,
+    "wasHome": false
+   },
+   {
+    "stay": true,
+    "t": "Press Back Again To Leave",
+    "moved": false,
+    "home": true,
+    "wasHome": true
+   },
+   {
+    "stay": false,
+    "t": "(second Back)",
+    "home": true
+   }
+  ],
+  "problems": []
+ },
+ {
+  "level": "detail",
+  "label": "More",
+  "typed": false,
+  "steps": [
+   {
+    "stay": true,
+    "t": "",
+    "moved": true,
+    "home": true,
+    "wasHome": false
+   },
+   {
+    "stay": true,
+    "t": "Press Back Again To Leave",
+    "moved": false,
+    "home": true,
+    "wasHome": true
+   },
+   {
+    "stay": false,
+    "t": "(second Back)",
+    "home": true
+   }
+  ],
+  "problems": []
+ }
+]

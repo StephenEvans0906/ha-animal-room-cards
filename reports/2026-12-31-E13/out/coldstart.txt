@@ -1,0 +1,8 @@
+Corkbark · reminder "tap" into a cold start: opens "Noodle🐾NoodleFeedingWeighCareTemp / RHAdd A PhotoMoreFedRef" · log 1 → 1 · same tap again → 1 · toasts ""
+Corkbark · reminder "fed" into a cold start: opens "Noodle🐾NoodleFeedingWeighCareTemp / RHAdd A PhotoMoreFedRef" · log 1 → 2 · same tap again → 2 · toasts "✅ Logged: Noodle Fed"
+Corkbark · corkbark://a/noodle at a cold start: opens "Noodle🐾NoodleFeedingWeighCareTemp / RHAdd A PhotoMoreFedRef"
+Leaflitter · reminder "tap" into a cold start: open colony "Dairy Cow" tab "colonies" · log 1 → 1 · same tap again → 1 · toast "" · errors 0
+Leaflitter · reminder "tend" into a cold start: open colony "Dairy Cow" tab "colonies" · log 1 → 2 · same tap again → 2 · toast "✅ Logged: Jan 11 · Dairy Cow · Misted & Fed" · errors 0
+Leaflitter · leaflitter://colony/bin-app-1799049600803 at a cold start: open colony "Dairy Cow"
+Siphon · a widget tick (25% Water Change) waiting at a cold start: water changes in the log 2 (was 1) · toast "✅ Logged From Widget: Alpha · 25% Water Change" · queue left []
+Siphon · killed while saving a widget tick it took at start: next start water changes 1 (was 1) · widget queue [] · says "↩️ A change that didn't finish saving last time was undone: 1 Log Entry (2027-01-04 · Alpha · Water Change · 25%). Tap Redo to save it now."

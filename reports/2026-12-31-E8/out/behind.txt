@@ -1,0 +1,17 @@
+siphon + Log: dialog <div.modal.k-sheet>; everything behind it is inert or hidden
+siphon Add A Tank: dialog <div.modal.newtank.k-full>; everything behind it is inert or hidden
+siphon a tank: dialog <div.modal.tpage>; 5 controls behind it a reader can still reach (not inert): Tanks | Today, 5 Due | Log | Money | More
+siphon Sale: dialog <div.modal.small.k-full>; everything behind it is inert or hidden
+siphon Calculators: dialog <div.modal.small.calc>; everything behind it is inert or hidden
+siphon Backup & Restore: no dialog open
+corkbark + Log: dialog <div.sheet.k-sheet>; everything behind it is inert or hidden
+corkbark Add An Animal: dialog <div.sheet.k-full>; everything behind it is inert or hidden
+corkbark ⋮: dialog <div.sheet.k-sheet>; everything behind it is inert or hidden
+corkbark Sale: dialog <div.sheet.k-sheet>; everything behind it is inert or hidden
+corkbark Edit Animal: dialog <div.sheet.k-full>; everything behind it is inert or hidden
+leaflitter + Log: dialog <div.modal.small.k-sheet>; everything behind it is inert or hidden
+leaflitter Add A Colony: dialog <div.modal.small.k-full>; everything behind it is inert or hidden
+leaflitter Colony Tools: dialog <div.modal.small.k-sheet>; everything behind it is inert or hidden
+leaflitter a colony: dialog <div.modal.k-full.k-detail>; 6 controls behind it a reader can still reach (not inert): Colonies | Today | Log | Money | More | Log Something For Dairy Cow
+leaflitter Sale: dialog <div.modal.small.k-sheet>; everything behind it is inert or hidden
+leaflitter Edit Colony: dialog <div.modal.small.k-full>; everything behind it is inert or hidden

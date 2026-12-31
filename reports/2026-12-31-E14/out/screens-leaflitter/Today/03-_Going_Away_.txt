@@ -1,0 +1,30 @@
+        # Today
+        [Search]
+        [Log All Due (disabled)]
+          [By Bin]
+          [By Job (pressed)]
+            2 Of 2 Done
+            Round Done
+          # All Caught Up
+          Every colony is tended. Nice work.
+            [Log Something]
+        # Coming Up
+            Jan 11
+            Misted + Fed: Dairy Cow, Powder Orange, Rubber Ducky
+          [✈️ Going Away?]
+        [Colonies]
+        [Today]
+        [Log]
+        [Money]
+        [More]
+      # ✈️ Away Mode
+      [Close]
+      While you're away nothing shows as late on Today and the reminders wait. Care that falls due on these days shows the day
+      Leave
+        [input: Leave = "2027-01-04"]
+      Back
+        [input: Back = "2027-01-11"]
+      Back is your first day home. A sitter's feeding days and contacts are in the Pet Sitter Sheet.
+      [Turn On Away Mode]
+  Press Back Again To Leave
+[input: ]

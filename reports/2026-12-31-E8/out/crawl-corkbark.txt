@@ -1,0 +1,145 @@
+corkbark: 55 screens, 359 boots, 541s, 0 notes
+
+== dup-name (9 distinct)
+  3 controls named "done"    ← 1 screen(s): page Today :Today
+  20 controls named "edit entry"    ← 1 screen(s): page Log:Log
+  20 controls named "delete entry"    ← 1 screen(s): page Log:Log
+  4 controls named "max (°f)"    ← 3 screen(s): sheet:Edit Sample: Noodle | sheet:Edit Sample: Mango | sheet:Edit Sample: Azul
+  3 controls named "replace every (days)"    ← 3 screen(s): sheet:Edit Sample: Noodle | sheet:Edit Sample: Mango | sheet:Edit Sample: Azul
+  8 controls named "edit entry"    ← 2 screen(s): page :Sample: Noodle · History | page :Sample: Mango · History
+  8 controls named "delete entry"    ← 2 screen(s): page :Sample: Noodle · History | page :Sample: Mango · History
+  4 controls named "edit entry"    ← 1 screen(s): page :Sample: Azul · History
+  4 controls named "delete entry"    ← 1 screen(s): page :Sample: Azul · History
+== glued (3 distinct)
+  button.acard.k-row.k-card[data-act=animal] name "Sample: NoodleBall Python ♂ Feed Overdue Since Dec 22 ⚖️ 395 g (13.9 o": "mple: Noodle|Ball Python ♂"    ← 1 screen(s): page Animals:Corkbark
+  button.acard.k-row.k-card[data-act=animal] name "Sample: MangoLeopard Gecko ♀ Feed Due Today ⚖️ 68 g (2.4 oz)": "ample: Mango|Leopard Gecko "    ← 1 screen(s): page Animals:Corkbark
+  button.acard.k-row.k-card[data-act=animal] name "Sample: AzulBlue Poison Dart Frog Last Fed Yesterday 💧 88%": "Sample: Azul|Blue Poison Da"    ← 1 screen(s): page Animals:Corkbark
+== label-not-in-name (1 distinct)
+  button.k-stats.summary[data-act=tab][data-t=today] shows "3 animals 2 feeds due 1 feed overdue 3 care due" but is named "Today: 5 Due" (missing: animals feeds feed overdue care)    ← 1 screen(s): page Animals:Corkbark
+== order (3 distinct)
+  button.tbtn.k-x[data-act=close] order=9 flex-direction=    ← 25 screen(s): sheet:More Options | sheet:Log For Sample: Mango | sheet:Edit Sample: Azul · Temp / Humidity …
+  button.tbtn.k-x[data-act=close] order=-1 flex-direction=    ← 5 screen(s): sheet:Add An Animal | sheet:Search | sheet:Edit Sample: Noodle …
+  button.tbtn.k-sback[data-act=sheetback] order=-2 flex-direction=    ← 5 screen(s): sheet:Log Pairing | sheet:Log A Clutch | sheet:Log A Lock …
+== small-known (1 distinct)
+  Money chart month bars (accepted in docs/launch/notes/a11y.md: 28-30px, the table has the same months)    ← 12 screen(s): page Money:Money | page Money:Money | page Money:Money …
+== tap-no-role (4 distinct)
+  div.gchart[data-act=gpt] "Weight from 310 g (10.9 oz) to 395 g (13"    ← 1 screen(s): page :Sample: Noodle · Growth
+  div.gchart[data-act=gpt] "Feedings a month, last 12 months: 1 in a"    ← 1 screen(s): page :Sample: Noodle · Growth
+  div.gchart[data-act=gpt] "Weight from 61 g (2.15 oz) to 68 g (2.4 "    ← 1 screen(s): page :Sample: Mango · Growth
+  div.gchart[data-act=gpt] "Feedings a month, last 12 months: 3 in a"    ← 2 screen(s): page :Sample: Mango · Growth | page :Sample: Azul · Growth
+
+== screens
+  page Animals:Corkbark  (33 items, 4 issues)  path: main
+  page Today :Today  (27 items, 1 issues)  path: today
+  page Log:Log  (76 items, 2 issues)  path: log
+  page Money:Money  (35 items, 12 issues)  path: money
+  page More:More  (32 items, 0 issues)  path: more
+  sheet:More Options  (13 items, 1 issues)  path: menu
+  sheet:Add An Animal  (32 items, 1 issues)  path: add
+  sheet:Log For Sample: Mango  (40 items, 1 issues)  path: logsheet
+  sheet:Search  (4 items, 1 issues)  path: search
+  page :Sample: Noodle · Overview  (40 items, 0 issues)  path: detail
+  page :Sample: Mango · Overview  (42 items, 0 issues)  path: detail2
+  page :Sample: Azul · Overview  (35 items, 0 issues)  path: main → Sample: AzulBlue Poison Dart Frog Last Fed Yesterday 💧 88%
+  sheet:Edit Sample: Azul · Temp / Humidity  (12 items, 1 issues)  path: log → Edit Entry
+  sheet:Edit Sample: Azul · Fed  (14 items, 1 issues)  path: log → Edit Entry#2
+  sheet:Edit Sample: Mango · Weighed  (9 items, 1 issues)  path: log → Edit Entry#3
+  sheet:Edit Sample: Noodle · Weighed  (9 items, 1 issues)  path: log → Edit Entry#4
+  sheet:Edit Sample: Noodle · Shed  (12 items, 1 issues)  path: log → Edit Entry#6
+  sheet:Edit Sample: Mango · Fed  (14 items, 1 issues)  path: log → Edit Entry#7
+  sheet:Edit Sample: Noodle · In Blue  (7 items, 1 issues)  path: log → Edit Entry#10
+  sheet:Edit Sample: Noodle · Refused  (14 items, 1 issues)  path: log → Edit Entry#11
+  sheet:Edit Sample: Mango · Shed  (12 items, 1 issues)  path: log → Edit Entry#14
+  sheet:Edit Sample: Noodle · Fed  (14 items, 1 issues)  path: log → Edit Entry#15
+  sheet:Log A Sale  (19 items, 1 issues)  path: money → Sale
+  page More:Freezer & Feeders  (16 items, 0 issues)  path: more → Freezer & Feeders No Feeder Sizes Yet
+  page More:Supplies  (14 items, 0 issues)  path: more → Supplies Substrate, supplements, insects…
+  page More:Breeding  (16 items, 0 issues)  path: more → Breeding Pairings, Clutches, Hatch Rates
+  page More:Care Guide  (14 items, 0 issues)  path: more → Care Guide Temps and prey size for 1466 species
+  page More:Power Outage  (17 items, 0 issues)  path: more → Power Outage What to do when the heat goes off
+  sheet:Enclosure Labels  (6 items, 1 issues)  path: more → Enclosure Labels QR labels that open each animal
+  page More:Genetics Calculator  (13 items, 0 issues)  path: more → Genetics Calculator ⭐ Pro · Ball python and leopard gecko od
+  page More:Settings  (48 items, 0 issues)  path: more → Settings Maintenance days, payday, reminders
+  sheet:What's New  (3 items, 0 issues)  path: more → What's New Notes for recent versions
+  sheet:Log Pairing  (14 items, 2 issues)  path: logsheet → Paired
+  sheet:Log A Clutch  (27 items, 2 issues)  path: logsheet → Clutch Laid
+  sheet:Edit Sample: Noodle  (79 items, 3 issues)  path: detail → Edit Sample: Noodle
+  sheet:Log For Sample: Noodle  (26 items, 1 issues)  path: detail → Weigh
+  page :Sample: Noodle · Growth  (37 items, 2 issues)  path: detail → Growth
+  page :Sample: Noodle · History  (50 items, 2 issues)  path: detail → History
+  page :Sample: Noodle · Details  (40 items, 0 issues)  path: detail → Details
+  sheet:Add A Job  (10 items, 1 issues)  path: detail → Add A Job
+  sheet:Edit Sample: Mango  (79 items, 3 issues)  path: detail2 → Edit Sample: Mango
+  page :Sample: Mango · Growth  (37 items, 2 issues)  path: detail2 → Growth
+  page :Sample: Mango · History  (50 items, 2 issues)  path: detail2 → History
+  page :Sample: Mango · Details  (40 items, 0 issues)  path: detail2 → Details
+  sheet:Edit Sample: Azul  (79 items, 3 issues)  path: main → Sample: AzulBlue Poison Dart Frog Last Fed Yesterday 💧 88% → Edit Sample: Azul
+  sheet:Log For Sample: Azul  (26 items, 1 issues)  path: main → Sample: AzulBlue Poison Dart Frog Last Fed Yesterday 💧 88% → Humidity
+  page :Sample: Azul · Growth  (31 items, 1 issues)  path: main → Sample: AzulBlue Poison Dart Frog Last Fed Yesterday 💧 88% → Growth
+  page :Sample: Azul · History  (38 items, 2 issues)  path: main → Sample: AzulBlue Poison Dart Frog Last Fed Yesterday 💧 88% → History
+  page :Sample: Azul · Details  (40 items, 0 issues)  path: main → Sample: AzulBlue Poison Dart Frog Last Fed Yesterday 💧 88% → Details
+  sheet:Add A Feeder Size  (12 items, 1 issues)  path: more → Freezer & Feeders No Feeder Sizes Yet → Add Size
+  sheet:Add A Culture  (18 items, 1 issues)  path: more → Freezer & Feeders No Feeder Sizes Yet → Add A Culture
+  sheet:Add A Supply  (7 items, 1 issues)  path: more → Supplies Substrate, supplements, insects… → Add Supply
+  sheet:Log A Lock  (14 items, 2 issues)  path: logsheet → Paired → Lock Observed
+  sheet:Log Gravid  (13 items, 2 issues)  path: logsheet → Paired → Gravid
+  sheet:Log A Birth  (16 items, 2 issues)  path: logsheet → Clutch Laid → Live Birth
+
+== toasts seen
+  main: "✅ Added 3 Sample Animals: Remove Them Any Time From The Banner"
+  today: "✅ Added 3 Sample Animals: Remove Them Any Time From The Banner"
+  log: "✅ Added 3 Sample Animals: Remove Them Any Time From The Banner"
+  money: "✅ Added 3 Sample Animals: Remove Them Any Time From The Banner"
+  more: "✅ Added 3 Sample Animals: Remove Them Any Time From The Banner"
+  menu: "✅ Added 3 Sample Animals: Remove Them Any Time From The Banner"
+  add: "✅ Added 3 Sample Animals: Remove Them Any Time From The Banner"
+  logsheet: "✅ Added 3 Sample Animals: Remove Them Any Time From The Banner"
+  search: "✅ Added 3 Sample Animals: Remove Them Any Time From The Banner"
+  detail: "✅ Added 3 Sample Animals: Remove Them Any Time From The Banner"
+  detail2: "✅ Added 3 Sample Animals: Remove Them Any Time From The Banner"
+  main → Sample: AzulBlue Poison Dart Frog Last Fed Yesterday 💧 88%: "✅ Added 3 Sample Animals: Remove Them Any Time From The Banner"
+  log → Edit Entry: "✅ Added 3 Sample Animals: Remove Them Any Time From The Banner"
+  log → Edit Entry#2: "✅ Added 3 Sample Animals: Remove Them Any Time From The Banner"
+  log → Edit Entry#3: "✅ Added 3 Sample Animals: Remove Them Any Time From The Banner"
+  log → Edit Entry#4: "✅ Added 3 Sample Animals: Remove Them Any Time From The Banner"
+  log → Edit Entry#6: "✅ Added 3 Sample Animals: Remove Them Any Time From The Banner"
+  log → Edit Entry#7: "✅ Added 3 Sample Animals: Remove Them Any Time From The Banner"
+  log → Edit Entry#10: "✅ Added 3 Sample Animals: Remove Them Any Time From The Banner"
+  log → Edit Entry#11: "✅ Added 3 Sample Animals: Remove Them Any Time From The Banner"
+  log → Edit Entry#14: "✅ Added 3 Sample Animals: Remove Them Any Time From The Banner"
+  log → Edit Entry#15: "✅ Added 3 Sample Animals: Remove Them Any Time From The Banner"
+  money → Sale: "✅ Added 3 Sample Animals: Remove Them Any Time From The Banner"
+  more → Freezer & Feeders No Feeder Sizes Yet: "✅ Added 3 Sample Animals: Remove Them Any Time From The Banner"
+  more → Supplies Substrate, supplements, insects…: "✅ Added 3 Sample Animals: Remove Them Any Time From The Banner"
+  more → Breeding Pairings, Clutches, Hatch Rates: "✅ Added 3 Sample Animals: Remove Them Any Time From The Banner"
+  more → Care Guide Temps and prey size for 1466 species: "✅ Added 3 Sample Animals: Remove Them Any Time From The Banner"
+  more → Power Outage What to do when the heat goes off: "✅ Added 3 Sample Animals: Remove Them Any Time From The Banner"
+  more → Enclosure Labels QR labels that open each animal: "✅ Added 3 Sample Animals: Remove Them Any Time From The Banner"
+  more → Genetics Calculator ⭐ Pro · Ball python and leopard gecko od: "✅ Added 3 Sample Animals: Remove Them Any Time From The Banner"
+  more → Settings Maintenance days, payday, reminders: "✅ Added 3 Sample Animals: Remove Them Any Time From The Banner"
+  more → What's New Notes for recent versions: "✅ Added 3 Sample Animals: Remove Them Any Time From The Banner"
+  logsheet → Paired: "✅ Added 3 Sample Animals: Remove Them Any Time From The Banner"
+  logsheet → Clutch Laid: "✅ Added 3 Sample Animals: Remove Them Any Time From The Banner"
+  detail → Edit Sample: Noodle: "✅ Added 3 Sample Animals: Remove Them Any Time From The Banner"
+  detail → Weigh: "✅ Added 3 Sample Animals: Remove Them Any Time From The Banner"
+  detail → Growth: "✅ Added 3 Sample Animals: Remove Them Any Time From The Banner"
+  detail → History: "✅ Added 3 Sample Animals: Remove Them Any Time From The Banner"
+  detail → Details: "✅ Added 3 Sample Animals: Remove Them Any Time From The Banner"
+  detail → Add A Job: "✅ Added 3 Sample Animals: Remove Them Any Time From The Banner"
+  detail2 → Edit Sample: Mango: "✅ Added 3 Sample Animals: Remove Them Any Time From The Banner"
+  detail2 → Growth: "✅ Added 3 Sample Animals: Remove Them Any Time From The Banner"
+  detail2 → History: "✅ Added 3 Sample Animals: Remove Them Any Time From The Banner"
+  detail2 → Details: "✅ Added 3 Sample Animals: Remove Them Any Time From The Banner"
+  main → Sample: AzulBlue Poison Dart Frog Last Fed Yesterday 💧 88% → Edit Sample: Azul: "✅ Added 3 Sample Animals: Remove Them Any Time From The Banner"
+  main → Sample: AzulBlue Poison Dart Frog Last Fed Yesterday 💧 88% → Humidity: "✅ Added 3 Sample Animals: Remove Them Any Time From The Banner"
+  main → Sample: AzulBlue Poison Dart Frog Last Fed Yesterday 💧 88% → Growth: "✅ Added 3 Sample Animals: Remove Them Any Time From The Banner"
+  main → Sample: AzulBlue Poison Dart Frog Last Fed Yesterday 💧 88% → History: "✅ Added 3 Sample Animals: Remove Them Any Time From The Banner"
+  main → Sample: AzulBlue Poison Dart Frog Last Fed Yesterday 💧 88% → Details: "✅ Added 3 Sample Animals: Remove Them Any Time From The Banner"
+  more → Freezer & Feeders No Feeder Sizes Yet → Add Size: "✅ Added 3 Sample Animals: Remove Them Any Time From The Banner"
+  more → Freezer & Feeders No Feeder Sizes Yet → Add A Culture: "✅ Added 3 Sample Animals: Remove Them Any Time From The Banner"
+  more → Supplies Substrate, supplements, insects… → Add Supply: "✅ Added 3 Sample Animals: Remove Them Any Time From The Banner"
+  logsheet → Paired → Lock Observed: "✅ Added 3 Sample Animals: Remove Them Any Time From The Banner"
+  logsheet → Paired → Gravid: "✅ Added 3 Sample Animals: Remove Them Any Time From The Banner"
+  logsheet → Clutch Laid → Live Birth: "✅ Added 3 Sample Animals: Remove Them Any Time From The Banner"
+
+== notes

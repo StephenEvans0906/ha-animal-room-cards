@@ -1,0 +1,25 @@
+{
+ "rows": [
+  {
+   "label": "listening 12 loops (10 sensors, history saved every 1.5 s here, 5 min on a phone)",
+   "ms": 9758,
+   "scans": 17,
+   "models": 3,
+   "modelMs": 4066,
+   "writes": 6,
+   "written": "3.72 MB",
+   "files": "animals.json.bak+animals.json",
+   "lagMax": 1687,
+   "heldMs": 7236,
+   "hist": "2328→2328"
+  }
+ ],
+ "notes": [
+  "500 animals, 33955 entries; 10 sensor animals; errors 0",
+  "live row: 🌡️ 82.4°F · 💧 61% · A Bit WarmNight Target 72–80°F, 55–75% · Updated Just Now · 📡 BluetoothRefresh📥 Log It"
+ ],
+ "animals": 500,
+ "years": 1,
+ "sensors": 10,
+ "load": "7.31 7.23 6.81"
+}

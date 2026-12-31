@@ -1,0 +1,24 @@
+            # Money
+            # Purchase
+            [Close]
+          For animals, pick their tank: its livestock count updates.
+          For Which Tank
+            [select: For Which TankGeneral (No Tank)Sample: Planted 20 = General (No Tank)]
+          Category
+            [select: CategoryShrimpFishSnailsInvertebratesPlantsEquipmentFoodSuppliesMeds / = Other]
+          What
+            [input: What]
+            How Many (Optional)
+            [input: How Many (Optional)]
+            Total Paid $
+            [input: Total Paid $]
+          From (Optional)
+            [input: From (Optional)]
+          Platform (Optional)
+            [input: Platform (Optional)]
+          Note (Optional)
+            [input: Note (Optional)]
+          Date
+            [input: Date = "2027-01-04"]
+          [Save]
+  Press Back Again To Leave

@@ -1,0 +1,55 @@
+        # Leaflitter : Colonies
+        [Search]
+        [Add A Colony]
+        [Colony Tools]
+        [Today: 0 Due]
+        [Room Over Time]
+          # Your Colonies
+          [Sort Colonies: Name]
+          [Select Colonies]
+            [List]
+            [Photo Cards (pressed)]
+          [Dairy Cow ~50 New · Mancae Jan 4]
+          [Powder Orange ~25 New]
+          [Rubber Ducky ~24 New]
+        [Set Racks And Shelves]
+        [Colonies]
+        [Today]
+        [Log]
+        [Money]
+        [More]
+    [Log Something For Rubber Ducky]
+          # Rubber Ducky
+          [Back]
+          [Share Rubber Ducky]
+          [Edit Rubber Ducky]
+            New
+          [Misted + Fed]
+          [Protein (e.g. Fish Flakes)]
+          [Calcium (e.g. Cuttlebone)]
+          [Top Up Leaf Litter: Rubber Ducky]
+          [Looks Fine: Rubber Ducky]
+          [Sale]
+          [tab: Overview (selected)]
+          [tab: Growth]
+          [tab: History]
+          [tab: Details]
+            [Misted + Fed: Due In 7d, Never Logged, Every 7 Days. Log Misted + Fed]
+            [Protein: Due In 14d, Never Logged, Every 14 Days. Log Protein]
+            [Calcium: Due In 30d, Never Logged, Every 30 Days. Log Calcium]
+            [Count: 24, Mancae Seen —. Log Count Update]
+          # Status
+            Litter / Substrate
+            Due In 30d
+            Never Logged · Every 30 Days
+            Problem
+            None Logged
+            Added
+            Jan 4
+          [Add A Job]
+          # Weekly Tending
+            …
+            This Wk
+          No Weekly History Yet
+  Press Back Again To Leave
+[input: ]

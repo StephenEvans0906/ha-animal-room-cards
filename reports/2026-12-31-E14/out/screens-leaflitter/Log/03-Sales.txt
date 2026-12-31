@@ -1,0 +1,27 @@
+        # Log
+        [Search]
+          [All]
+          [Care]
+          [Counts]
+          [Sales (pressed)]
+        # Today
+            Dairy Cow · Sold 10
+            ·
+            · → Local Expo
+            $35
+            [Edit Jan 4 · Dairy Cow · Sold 10 · $35 · → Local Expo]
+            [Delete Jan 4 · Dairy Cow · Sold 10 · $35 · → Local Expo]
+            General · Bought
+            ·
+            · Leaf Litter
+            $12.99
+            [Edit Jan 4 · General · Bought · $12.99 · Leaf Litter]
+            [Delete Jan 4 · General · Bought · $12.99 · Leaf Litter]
+      [Log Something]
+        [Colonies]
+        [Today]
+        [Log]
+        [Money]
+        [More]
+  Press Back Again To Leave
+[input: ]

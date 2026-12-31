@@ -1,0 +1,64 @@
+
+=== apex-fusion-datalog.csv: sample 36 tests
+  - CRLF: same (36 tests)
+  - BOM + CRLF: same (36 tests)
+  - UTF-16LE with BOM: same (36 tests)
+  - columns in another order (Date last): same (36 tests)
+  - quoted cells: same (36 tests)
+  - trailing comma on every line: same (36 tests)
+  - title row above the headings: same (36 tests)
+  - ISO date-time, no zone (2026-12-18T14:00:00): same (36 tests)
+  - ISO date-time in UTC (…T21:00:00Z): same (36 tests)
+  - ISO date-time with offset (…T14:00:00-07:00): same (36 tests)
+  - 12-hour clock (12/18/2026 2:00:00 PM): same (36 tests)
+  - date and time in two columns: same (36 tests)
+  - semicolons and decimal commas: same (36 tests)
+  - commas with quoted decimal commas ("78,3"): same (36 tests)
+  - temperature in °C, heading Tmp (C): same (36 tests)
+  - temperature in °C, heading Tmp only: same (36 tests)
+  - Salt as SG (1.0258): same (36 tests)
+  - probe names renamed by the user (Tmp_DT, pH_DT, ORP_DT…): same (36 tests)
+  - epoch seconds (1766113200): same (36 tests)
+  - one probe value per row (Date, Probe, Value): same (36 tests)
+
+=== ghl-profilux-export.csv: sample 9 tests
+  - commas with decimal points: same (9 tests)
+  - Date/Time in one cell (18.12.2026 08:00:00): same (9 tests)
+  - ISO dates: same (9 tests)
+  - Windows-1252 bytes and CRLF: same (9 tests)
+  - °F instead of °C: same (9 tests)
+  - dates with 2-digit years (18.12.26): same (9 tests)
+
+=== seneye-export.csv: sample 8 tests
+  - UTC timestamps (…Z): same (8 tests)
+  - epoch milliseconds: same (8 tests)
+  - no light columns (Seneye Pond / Home): same (8 tests)
+  - semicolons and decimal commas: same (8 tests)
+  - Temperature (°F): DIFFERENT: 8 tests vs 8; 8 missing, 8 unlike the sample
+      sample : 2026-12-19 00:30 c_free_ammonia=0,ph=8.21,temp=77
+      variant: 2026-12-19 00:30 c_free_ammonia=0,ph=8.21,temp=77.04
+  - dates as 19/12/2026 00:30: same (8 tests)
+
+=== hanna-lab-export.csv: sample 5 tests
+  - 24-hour times: same (5 tests)
+  - no Unit column, unit in the value (8.4 dKH): same (5 tests)
+  - columns in another order: same (5 tests)
+  - Calcium unit mg/L, Alkalinity °dKH: same (5 tests)
+  - Alkalinity in meq/L: same (5 tests)
+  - Phosphorus in ppm (0.045) not ppb: DIFFERENT: 5 tests vs 5; 1 missing, 1 unlike the sample
+      sample : 2026-12-15 08:01 c_phosphorus=45
+      variant: 2026-12-15 08:01 c_phosphorus=0.05
+
+=== icp-triton-style.csv: sample 1 tests
+  - BOM + CRLF: same (1 tests)
+  - Sample Date as 01.12.2026: same (1 tests)
+  - Unit µg/l spelled ug/L and ppb: same (1 tests)
+  - semicolons and decimal commas: same (1 tests)
+
+=== icp-ati-style.csv: sample 1 tests
+  - thousands written with a dot (10.780 mg/L Sodium): same (1 tests)
+  - commas and decimal points: same (1 tests)
+
+=== icp-oceamo-style.csv: sample 2 tests
+  - element names, not symbols (Sodium (mg/L)): same (2 tests)
+  - columns in another order (Tank first): same (2 tests)

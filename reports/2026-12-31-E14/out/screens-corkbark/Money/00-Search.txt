@@ -1,0 +1,48 @@
+    # Money
+      [Search]
+      [Previous Month]
+      # January 2027
+      [Next Month (disabled)]
+        $0
+        In
+        Nothing Sold
+        $0
+        Spent
+        Nothing Bought
+        $0
+        Net
+        This Month
+      [Purchase]
+      [Sale]
+    # Latest
+          Nothing Logged In January 2027
+    [See All Money ›]
+    # 2027
+        [January 2027: In $0, Spent $0 (pressed)]
+        [February 2027: Not Yet (disabled)]
+        [March 2027: Not Yet (disabled)]
+        [April 2027: Not Yet (disabled)]
+        [May 2027: Not Yet (disabled)]
+        [June 2027: Not Yet (disabled)]
+        [July 2027: Not Yet (disabled)]
+        [August 2027: Not Yet (disabled)]
+        [September 2027: Not Yet (disabled)]
+        [October 2027: Not Yet (disabled)]
+        [November 2027: Not Yet (disabled)]
+        [December 2027: Not Yet (disabled)]
+    # Breakdown
+        Nothing Logged In January 2027
+  [Log Something]
+      [Animals]
+      [Today , 5 Due]
+      [Log]
+      [Money]
+      [More]
+        # Search
+        [Close]
+      Search
+      [input: Search]
+        Animals, log entries, notes, prey, morphs, buyers.
+  ✅ Showing Animals As Photo Cards
+[input: ]
+[input: ]

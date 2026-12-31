@@ -1,0 +1,1002 @@
+[
+ {
+  "level": "main",
+  "label": "Search",
+  "typed": false,
+  "steps": [
+   {
+    "stay": true,
+    "t": "",
+    "moved": true,
+    "home": true,
+    "wasHome": false
+   },
+   {
+    "stay": true,
+    "t": "Press Back Again To Leave",
+    "moved": false,
+    "home": true,
+    "wasHome": true
+   },
+   {
+    "stay": false,
+    "t": "(second Back)",
+    "home": true
+   }
+  ],
+  "problems": []
+ },
+ {
+  "level": "main",
+  "label": "Add A Tank",
+  "typed": true,
+  "steps": [
+   {
+    "stay": true,
+    "t": "⚠️ Not saved yet. Tap again to discard",
+    "moved": false,
+    "home": false,
+    "wasHome": false
+   },
+   {
+    "stay": true,
+    "t": "Discarded Changes",
+    "moved": true,
+    "home": true,
+    "wasHome": false
+   },
+   {
+    "stay": true,
+    "t": "Press Back Again To Leave",
+    "moved": false,
+    "home": true,
+    "wasHome": true
+   },
+   {
+    "stay": false,
+    "t": "(second Back)",
+    "home": true
+   }
+  ],
+  "problems": []
+ },
+ {
+  "level": "main",
+  "label": "More Options",
+  "typed": false,
+  "steps": [
+   {
+    "stay": true,
+    "t": "",
+    "moved": true,
+    "home": true,
+    "wasHome": false
+   },
+   {
+    "stay": true,
+    "t": "Press Back Again To Leave",
+    "moved": false,
+    "home": true,
+    "wasHome": true
+   },
+   {
+    "stay": false,
+    "t": "(second Back)",
+    "home": true
+   }
+  ],
+  "problems": []
+ },
+ {
+  "level": "main",
+  "label": "Today: 0 Due",
+  "typed": false,
+  "steps": [
+   {
+    "stay": true,
+    "t": "",
+    "moved": true,
+    "home": true,
+    "wasHome": false
+   },
+   {
+    "stay": true,
+    "t": "Press Back Again To Leave",
+    "moved": false,
+    "home": true,
+    "wasHome": true
+   },
+   {
+    "stay": false,
+    "t": "(second Back)",
+    "home": true
+   }
+  ],
+  "problems": []
+ },
+ {
+  "level": "main",
+  "label": "Supplies",
+  "typed": false,
+  "steps": [
+   {
+    "stay": true,
+    "t": "Press Back Again To Leave",
+    "moved": false,
+    "home": false,
+    "wasHome": false
+   },
+   {
+    "stay": false,
+    "t": "(second Back)",
+    "home": false
+   }
+  ],
+  "problems": [
+   "Press Back Again away from the main screen"
+  ]
+ },
+ {
+  "level": "main",
+  "label": "Alpha, Water Change In 6d",
+  "typed": false,
+  "steps": [
+   {
+    "stay": true,
+    "t": "",
+    "moved": true,
+    "home": true,
+    "wasHome": false
+   },
+   {
+    "stay": true,
+    "t": "Press Back Again To Leave",
+    "moved": false,
+    "home": true,
+    "wasHome": true
+   },
+   {
+    "stay": false,
+    "t": "(second Back)",
+    "home": true
+   }
+  ],
+  "problems": []
+ },
+ {
+  "level": "main",
+  "label": "Log Something",
+  "typed": false,
+  "steps": [
+   {
+    "stay": true,
+    "t": "",
+    "moved": true,
+    "home": true,
+    "wasHome": false
+   },
+   {
+    "stay": true,
+    "t": "Press Back Again To Leave",
+    "moved": false,
+    "home": true,
+    "wasHome": true
+   },
+   {
+    "stay": false,
+    "t": "(second Back)",
+    "home": true
+   }
+  ],
+  "problems": []
+ },
+ {
+  "level": "main",
+  "label": "Today",
+  "typed": false,
+  "steps": [
+   {
+    "stay": true,
+    "t": "",
+    "moved": true,
+    "home": true,
+    "wasHome": false
+   },
+   {
+    "stay": true,
+    "t": "Press Back Again To Leave",
+    "moved": false,
+    "home": true,
+    "wasHome": true
+   },
+   {
+    "stay": false,
+    "t": "(second Back)",
+    "home": true
+   }
+  ],
+  "problems": []
+ },
+ {
+  "level": "main",
+  "label": "Log",
+  "typed": false,
+  "steps": [
+   {
+    "stay": true,
+    "t": "",
+    "moved": true,
+    "home": true,
+    "wasHome": false
+   },
+   {
+    "stay": true,
+    "t": "Press Back Again To Leave",
+    "moved": false,
+    "home": true,
+    "wasHome": true
+   },
+   {
+    "stay": false,
+    "t": "(second Back)",
+    "home": true
+   }
+  ],
+  "problems": []
+ },
+ {
+  "level": "main",
+  "label": "Money",
+  "typed": false,
+  "steps": [
+   {
+    "stay": true,
+    "t": "",
+    "moved": true,
+    "home": true,
+    "wasHome": false
+   },
+   {
+    "stay": true,
+    "t": "Press Back Again To Leave",
+    "moved": false,
+    "home": true,
+    "wasHome": true
+   },
+   {
+    "stay": false,
+    "t": "(second Back)",
+    "home": true
+   }
+  ],
+  "problems": []
+ },
+ {
+  "level": "detail",
+  "label": "Back",
+  "typed": false,
+  "steps": [
+   {
+    "stay": true,
+    "t": "Press Back Again To Leave",
+    "moved": false,
+    "home": true,
+    "wasHome": true
+   },
+   {
+    "stay": false,
+    "t": "(second Back)",
+    "home": true
+   }
+  ],
+  "problems": []
+ },
+ {
+  "level": "detail",
+  "label": "Share Tank",
+  "typed": false,
+  "steps": [
+   {
+    "stay": true,
+    "t": "",
+    "moved": true,
+    "home": false,
+    "wasHome": false
+   },
+   {
+    "stay": true,
+    "t": "",
+    "moved": true,
+    "home": true,
+    "wasHome": false
+   },
+   {
+    "stay": true,
+    "t": "Press Back Again To Leave",
+    "moved": false,
+    "home": true,
+    "wasHome": true
+   },
+   {
+    "stay": false,
+    "t": "(second Back)",
+    "home": true
+   }
+  ],
+  "problems": []
+ },
+ {
+  "level": "detail",
+  "label": "Water Change",
+  "typed": false,
+  "steps": [
+   {
+    "stay": true,
+    "t": "",
+    "moved": true,
+    "home": false,
+    "wasHome": false
+   },
+   {
+    "stay": true,
+    "t": "",
+    "moved": true,
+    "home": true,
+    "wasHome": false
+   },
+   {
+    "stay": true,
+    "t": "Press Back Again To Leave",
+    "moved": false,
+    "home": true,
+    "wasHome": true
+   },
+   {
+    "stay": false,
+    "t": "(second Back)",
+    "home": true
+   }
+  ],
+  "problems": []
+ },
+ {
+  "level": "detail",
+  "label": "Fed",
+  "typed": false,
+  "steps": [
+   {
+    "stay": true,
+    "t": "✅ Logged: Fed · Alpha",
+    "moved": true,
+    "home": true,
+    "wasHome": false
+   },
+   {
+    "stay": true,
+    "t": "Press Back Again To Leave",
+    "moved": false,
+    "home": true,
+    "wasHome": true
+   },
+   {
+    "stay": false,
+    "t": "(second Back)",
+    "home": true
+   }
+  ],
+  "problems": []
+ },
+ {
+  "level": "detail",
+  "label": "Test",
+  "typed": true,
+  "steps": [
+   {
+    "stay": true,
+    "t": "",
+    "moved": true,
+    "home": false,
+    "wasHome": false
+   },
+   {
+    "stay": true,
+    "t": "⚠️ Not saved yet. Tap again to discard",
+    "moved": false,
+    "home": false,
+    "wasHome": false
+   },
+   {
+    "stay": true,
+    "t": "Discarded Changes",
+    "moved": true,
+    "home": true,
+    "wasHome": false
+   },
+   {
+    "stay": true,
+    "t": "Press Back Again To Leave",
+    "moved": false,
+    "home": true,
+    "wasHome": true
+   },
+   {
+    "stay": false,
+    "t": "(second Back)",
+    "home": true
+   }
+  ],
+  "problems": []
+ },
+ {
+  "level": "detail",
+  "label": "Top Off",
+  "typed": false,
+  "steps": [
+   {
+    "stay": true,
+    "t": "",
+    "moved": true,
+    "home": false,
+    "wasHome": false
+   },
+   {
+    "stay": true,
+    "t": "",
+    "moved": true,
+    "home": true,
+    "wasHome": false
+   },
+   {
+    "stay": true,
+    "t": "Press Back Again To Leave",
+    "moved": false,
+    "home": true,
+    "wasHome": true
+   },
+   {
+    "stay": false,
+    "t": "(second Back)",
+    "home": true
+   }
+  ],
+  "problems": []
+ },
+ {
+  "level": "detail",
+  "label": "Dosed",
+  "typed": true,
+  "steps": [
+   {
+    "stay": true,
+    "t": "",
+    "moved": true,
+    "home": false,
+    "wasHome": false
+   },
+   {
+    "stay": true,
+    "t": "⚠️ Not saved yet. Tap again to discard",
+    "moved": false,
+    "home": false,
+    "wasHome": false
+   },
+   {
+    "stay": true,
+    "t": "Discarded Changes",
+    "moved": true,
+    "home": true,
+    "wasHome": false
+   },
+   {
+    "stay": true,
+    "t": "Press Back Again To Leave",
+    "moved": false,
+    "home": true,
+    "wasHome": true
+   },
+   {
+    "stay": false,
+    "t": "(second Back)",
+    "home": true
+   }
+  ],
+  "problems": []
+ },
+ {
+  "level": "detail",
+  "label": "More: Everything You Can Log",
+  "typed": true,
+  "steps": [
+   {
+    "stay": true,
+    "t": "",
+    "moved": true,
+    "home": false,
+    "wasHome": false
+   },
+   {
+    "stay": true,
+    "t": "⚠️ Not saved yet. Tap again to discard",
+    "moved": false,
+    "home": false,
+    "wasHome": false
+   },
+   {
+    "stay": true,
+    "t": "Discarded Changes",
+    "moved": true,
+    "home": true,
+    "wasHome": false
+   },
+   {
+    "stay": true,
+    "t": "Press Back Again To Leave",
+    "moved": false,
+    "home": true,
+    "wasHome": true
+   },
+   {
+    "stay": false,
+    "t": "(second Back)",
+    "home": true
+   }
+  ],
+  "problems": []
+ },
+ {
+  "level": "detail",
+  "label": "Water",
+  "typed": false,
+  "steps": [
+   {
+    "stay": true,
+    "t": "",
+    "moved": true,
+    "home": false,
+    "wasHome": false
+   },
+   {
+    "stay": true,
+    "t": "",
+    "moved": true,
+    "home": true,
+    "wasHome": false
+   },
+   {
+    "stay": true,
+    "t": "Press Back Again To Leave",
+    "moved": false,
+    "home": true,
+    "wasHome": true
+   },
+   {
+    "stay": false,
+    "t": "(second Back)",
+    "home": true
+   }
+  ],
+  "problems": []
+ },
+ {
+  "level": "detail",
+  "label": "Livestock",
+  "typed": false,
+  "steps": [
+   {
+    "stay": true,
+    "t": "",
+    "moved": true,
+    "home": false,
+    "wasHome": false
+   },
+   {
+    "stay": true,
+    "t": "",
+    "moved": true,
+    "home": true,
+    "wasHome": false
+   },
+   {
+    "stay": true,
+    "t": "Press Back Again To Leave",
+    "moved": false,
+    "home": true,
+    "wasHome": true
+   },
+   {
+    "stay": false,
+    "t": "(second Back)",
+    "home": true
+   }
+  ],
+  "problems": []
+ },
+ {
+  "level": "detail",
+  "label": "Log",
+  "typed": true,
+  "steps": [
+   {
+    "stay": true,
+    "t": "",
+    "moved": true,
+    "home": false,
+    "wasHome": false
+   },
+   {
+    "stay": true,
+    "t": "⚠️ Not saved yet. Tap again to discard",
+    "moved": false,
+    "home": false,
+    "wasHome": false
+   },
+   {
+    "stay": true,
+    "t": "Discarded Changes",
+    "moved": true,
+    "home": true,
+    "wasHome": false
+   },
+   {
+    "stay": true,
+    "t": "Press Back Again To Leave",
+    "moved": false,
+    "home": true,
+    "wasHome": true
+   },
+   {
+    "stay": false,
+    "t": "(second Back)",
+    "home": true
+   }
+  ],
+  "problems": []
+ },
+ {
+  "level": "detail",
+  "label": "Water Change: In 6d, Last Jan 3, 25%. Lo",
+  "typed": true,
+  "steps": [
+   {
+    "stay": true,
+    "t": "",
+    "moved": true,
+    "home": false,
+    "wasHome": false
+   },
+   {
+    "stay": true,
+    "t": "⚠️ Not saved yet. Tap again to discard",
+    "moved": false,
+    "home": false,
+    "wasHome": false
+   },
+   {
+    "stay": true,
+    "t": "Discarded Changes",
+    "moved": true,
+    "home": true,
+    "wasHome": false
+   },
+   {
+    "stay": true,
+    "t": "Press Back Again To Leave",
+    "moved": false,
+    "home": true,
+    "wasHome": true
+   },
+   {
+    "stay": false,
+    "t": "(second Back)",
+    "home": true
+   }
+  ],
+  "problems": []
+ },
+ {
+  "level": "detail",
+  "label": "Last Test: None Yet. Log Water Test",
+  "typed": true,
+  "steps": [
+   {
+    "stay": true,
+    "t": "",
+    "moved": true,
+    "home": false,
+    "wasHome": false
+   },
+   {
+    "stay": true,
+    "t": "⚠️ Not saved yet. Tap again to discard",
+    "moved": false,
+    "home": false,
+    "wasHome": false
+   },
+   {
+    "stay": true,
+    "t": "Discarded Changes",
+    "moved": true,
+    "home": true,
+    "wasHome": false
+   },
+   {
+    "stay": true,
+    "t": "Press Back Again To Leave",
+    "moved": false,
+    "home": true,
+    "wasHome": true
+   },
+   {
+    "stay": false,
+    "t": "(second Back)",
+    "home": true
+   }
+  ],
+  "problems": []
+ },
+ {
+  "level": "detail",
+  "label": "Add Equipment",
+  "typed": true,
+  "steps": [
+   {
+    "stay": true,
+    "t": "⚠️ Not saved yet. Tap again to discard",
+    "moved": false,
+    "home": false,
+    "wasHome": false
+   },
+   {
+    "stay": true,
+    "t": "Discarded Changes",
+    "moved": true,
+    "home": false,
+    "wasHome": false
+   },
+   {
+    "stay": true,
+    "t": "Discarded Changes",
+    "moved": true,
+    "home": true,
+    "wasHome": false
+   },
+   {
+    "stay": true,
+    "t": "Press Back Again To Leave",
+    "moved": false,
+    "home": true,
+    "wasHome": true
+   },
+   {
+    "stay": false,
+    "t": "(second Back)",
+    "home": true
+   }
+  ],
+  "problems": []
+ },
+ {
+  "level": "detail",
+  "label": "Add A Job",
+  "typed": true,
+  "steps": [
+   {
+    "stay": true,
+    "t": "⚠️ Not saved yet. Tap again to discard",
+    "moved": false,
+    "home": false,
+    "wasHome": false
+   },
+   {
+    "stay": true,
+    "t": "Discarded Changes",
+    "moved": true,
+    "home": false,
+    "wasHome": false
+   },
+   {
+    "stay": true,
+    "t": "Discarded Changes",
+    "moved": true,
+    "home": true,
+    "wasHome": false
+   },
+   {
+    "stay": true,
+    "t": "Press Back Again To Leave",
+    "moved": false,
+    "home": true,
+    "wasHome": true
+   },
+   {
+    "stay": false,
+    "t": "(second Back)",
+    "home": true
+   }
+  ],
+  "problems": []
+ },
+ {
+  "level": "detail",
+  "label": "Add The Date This Tank Started",
+  "typed": true,
+  "steps": [
+   {
+    "stay": true,
+    "t": "⚠️ Not saved yet. Tap again to discard",
+    "moved": false,
+    "home": false,
+    "wasHome": false
+   },
+   {
+    "stay": true,
+    "t": "Discarded Changes",
+    "moved": true,
+    "home": false,
+    "wasHome": false
+   },
+   {
+    "stay": true,
+    "t": "Discarded Changes",
+    "moved": true,
+    "home": true,
+    "wasHome": false
+   },
+   {
+    "stay": true,
+    "t": "Press Back Again To Leave",
+    "moved": false,
+    "home": true,
+    "wasHome": true
+   },
+   {
+    "stay": false,
+    "t": "(second Back)",
+    "home": true
+   }
+  ],
+  "problems": []
+ },
+ {
+  "level": "detail",
+  "label": "Edit Tank",
+  "typed": true,
+  "steps": [
+   {
+    "stay": true,
+    "t": "⚠️ Not saved yet. Tap again to discard",
+    "moved": false,
+    "home": false,
+    "wasHome": false
+   },
+   {
+    "stay": true,
+    "t": "Discarded Changes",
+    "moved": true,
+    "home": false,
+    "wasHome": false
+   },
+   {
+    "stay": true,
+    "t": "Discarded Changes",
+    "moved": true,
+    "home": true,
+    "wasHome": false
+   },
+   {
+    "stay": true,
+    "t": "Press Back Again To Leave",
+    "moved": false,
+    "home": true,
+    "wasHome": true
+   },
+   {
+    "stay": false,
+    "t": "(second Back)",
+    "home": true
+   }
+  ],
+  "problems": []
+ },
+ {
+  "level": "detail",
+  "label": "Tanks",
+  "typed": false,
+  "steps": [
+   {
+    "stay": true,
+    "t": "Press Back Again To Leave",
+    "moved": false,
+    "home": true,
+    "wasHome": true
+   },
+   {
+    "stay": false,
+    "t": "(second Back)",
+    "home": true
+   }
+  ],
+  "problems": []
+ },
+ {
+  "level": "detail",
+  "label": "Today",
+  "typed": false,
+  "steps": [
+   {
+    "stay": true,
+    "t": "",
+    "moved": true,
+    "home": true,
+    "wasHome": false
+   },
+   {
+    "stay": true,
+    "t": "Press Back Again To Leave",
+    "moved": false,
+    "home": true,
+    "wasHome": true
+   },
+   {
+    "stay": false,
+    "t": "(second Back)",
+    "home": true
+   }
+  ],
+  "problems": []
+ },
+ {
+  "level": "detail",
+  "label": "Log",
+  "typed": false,
+  "steps": [
+   {
+    "stay": true,
+    "t": "",
+    "moved": true,
+    "home": true,
+    "wasHome": false
+   },
+   {
+    "stay": true,
+    "t": "Press Back Again To Leave",
+    "moved": false,
+    "home": true,
+    "wasHome": true
+   },
+   {
+    "stay": false,
+    "t": "(second Back)",
+    "home": true
+   }
+  ],
+  "problems": []
+ },
+ {
+  "level": "detail",
+  "label": "Money",
+  "typed": false,
+  "steps": [
+   {
+    "stay": true,
+    "t": "",
+    "moved": true,
+    "home": true,
+    "wasHome": false
+   },
+   {
+    "stay": true,
+    "t": "Press Back Again To Leave",
+    "moved": false,
+    "home": true,
+    "wasHome": true
+   },
+   {
+    "stay": false,
+    "t": "(second Back)",
+    "home": true
+   }
+  ],
+  "problems": []
+ }
+]

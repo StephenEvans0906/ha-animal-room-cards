@@ -1,0 +1,113 @@
+
+### page More:Siphon Pro   (path: more → ^Siphon Pro)
+  (no name), main
+  Back, button
+  Siphon Pro, heading
+  (no name), status
+  Siphon, navigation
+  Sections, tablist
+  Tanks, tab [selected=false]
+  Today, 5 Due, tab [selected=false]
+  Log, tab [selected=false]
+  Money, tab [selected=false]
+  More, tab [selected=true]
+  (no name), status
+
+### page More:Backup & Restore   (path: more → ^Backup & Restore)
+  (no name), main
+  Back, button
+  Backup & Restore, heading
+  (no name), status
+  On This Phone, heading
+  Export A Backup File, button
+  Restore A Backup, heading
+  Paste Backup, button
+  Import File, button
+  Siphon, navigation
+  Sections, tablist
+  Tanks, tab [selected=false]
+  Today, 5 Due, tab [selected=false]
+  Log, tab [selected=false]
+  Money, tab [selected=false]
+  More, tab [selected=true]
+  (no name), status
+
+### page More:Import From A Spreadsheet   (path: more → ^Import From A Spreadsheet)
+  (no name), main
+  Back, button
+  Import From A Spreadsheet, heading
+  (no name), status
+  Download A Template, button
+  Spreadsheet File, button
+  Siphon, navigation
+  Sections, tablist
+  Tanks, tab [selected=false]
+  Today, 5 Due, tab [selected=false]
+  Log, tab [selected=false]
+  Money, tab [selected=false]
+  More, tab [selected=true]
+  (no name), status
+
+### page More:Help & Feedback   (path: more → ^Help & Feedback)
+  (no name), main
+  Back, button
+  Help & Feedback, heading
+  (no name), status
+  Help, heading
+  Show Quick Tips, button
+  (no name), group
+  Supplies: Shopping List And Automatic Doses, button
+  (no name), group
+  Seasonal Schedules (Ponds), button
+  Report A Problem, heading
+  Report A Problem, button
+  (no name), status
+  Clear Log, button [disabled]
+  Siphon, navigation
+  Sections, tablist
+  Tanks, tab [selected=false]
+  Today, 5 Due, tab [selected=false]
+  Log, tab [selected=false]
+  Money, tab [selected=false]
+  More, tab [selected=true]
+  (no name), status
+
+### page More:More   (path: more → ^Siphon Pro → Back)
+  (no name), main
+  More, heading
+  Siphon Pro Unlocked: Thank You!, button
+  Your Data, heading
+  Your Data, group
+  Backup & Restore Automatic Backup: None Yet (Made Weekly), button
+  Import From A Spreadsheet Also Controller Logs And ICP Results, button
+  Tank Journal, button
+  Tools, heading
+  Tools, group
+  Away Dates Mark A Trip So Nothing Shows Late, button
+  Pet Sitter Sheet Feeding Days And Contacts For A Trip, button
+  Maintenance Days Due Dates On The Days You Do Tank Work, button
+  Calculators Water Change, Dosing, Volume, button
+  Help, heading
+  Help, group
+  Quick Tips, button
+  What's New Notes For Recent Versions, button
+  Help & Feedback Report A Problem, Send An Idea, button
+  Share Siphon Send It To A Friend, button
+  About Build: local, button
+  More From One More Tank Studio, heading
+  Visit One More Tank Studio Our Apps On The Web, button
+  (no name), status
+  Siphon, navigation
+  Sections, tablist
+  Tanks, tab [selected=false]
+  Today, 5 Due, tab [selected=false]
+  Log, tab [selected=false]
+  Money, tab [selected=false]
+  More, tab [selected=true]
+  (no name), status
+
+### sheet:Log From Anywhere   (path: more → ^Help & Feedback → Show Quick Tips)  [modal div.sheet.k-sheet ""]
+  Log From Anywhere, dialog
+  Log From Anywhere, heading
+  Skip, button
+  Next, button

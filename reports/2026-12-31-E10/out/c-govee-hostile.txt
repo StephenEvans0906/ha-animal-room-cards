@@ -1,0 +1,49 @@
+  key with markup: "✅ Added Verde" · sheet: ‹ BackGovee CloudIn the Govee Home app: Profile → ⚙️ Settings → Apply For API Key. Govee emails the key; paste it here.G
+Pick Your Sensor: 13 rows of 13 devices
+  the 5,000-character name's row holds 5005 characters
+  #0 saved name "<img src=xqz1 onerror=alert(1)>" device "D0" · row: 🌡️ 80.6°F · 💧 50%Updated Just Now · 📡 Govee CloudRefresh📥 Log It
+  #1 saved name "\"><svg onload=xqz2>" device "D1" · row: 🌡️ 80.3°F · 💧 50%Updated Just Now · 📡 Govee CloudRefresh📥 Log It
+  #2 saved name "'><b id=xqz3 class=xqz3>bold</b>" device "D2" · row: 🌡️ 80.9°F · 💧 50%Updated Just Now · 📡 Govee CloudRefresh📥 Log It
+  #3 saved name "\" onmouseover=\"xqz8\" x=\"" device "D\"><img src=xqz1 onerror=1>" · row: 🌡️ 80.1°F · 💧 50%Updated Just Now · 📡 Govee CloudRefresh📥 Log It
+  #4 saved name "' onfocus='xqz9' autofocus x='" device "D4" · row: 🌡️ 80.9°F · 💧 50%Updated Just Now · 📡 Govee CloudRefresh📥 Log It
+  #5 saved name "Longxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"… (5000 chars) device "D5" · row: 🌡️ 80.8°F · 💧 50%Updated Just Now · 📡 Govee CloudRefresh📥 Log It
+  #6 saved name "Tank‮evil‬⁦x⁩‏" device "D6" · row: 🌡️ 80.5°F · 💧 50%Updated Just Now · 📡 Govee CloudRefresh📥 Log It
+  #7 saved name "سمكة ذهبية עברית" device "D7" · row: 🌡️ 80.1°F · 💧 50%Updated Just Now · 📡 Govee CloudRefresh📥 Log It
+  #8 saved name "👨‍👩‍👧‍👦 🏳️‍🌈 🇺🇸🇯🇵 🦎🐍 ❤️‍🔥 👍🏽" device "D8" · row: 🌡️ 80.4°F · 💧 50%Updated Just Now · 📡 Govee CloudRefresh📥 Log It
+  #9 saved name "Ze​ro‌‍﻿Width" device "D9" · row: 🌡️ 80.7°F · 💧 50%Updated Just Now · 📡 Govee CloudRefresh📥 Log It
+  #10 saved name "Tom & Jerry's \"Tank\" <3 > 2" device "D10" · row: 🌡️ 80.7°F · 💧 50%Updated Just Now · 📡 Govee CloudRefresh📥 Log It
+  #11 saved name "H5179" device "D11" · row: 🌡️ 80.7°F · 💧 50%Updated Just Now · 📡 Govee CloudRefresh📥 Log It
+  #12 saved name "   " device "D12" · row: 🌡️ 80.8°F · 💧 50%Updated Just Now · 📡 Govee CloudRefresh📥 Log It
+  long name: the row's text is 68 characters
+  data: an object, not a list: 249 ms; sheet "Pick Your SensorGovee lists no thermometers or hygrometers on this account. A Bluetooth-only sensor needs a Govee hub to show here; or use �" · toast "✅ Govee Key Saved: 0 Sensors Found" · errors ?
+  data: a string: 250 ms; sheet "Pick Your SensorGovee lists no thermometers or hygrometers on this account. A Bluetooth-only sensor needs a Govee hub to show here; or use �" · toast "✅ Govee Key Saved: 0 Sensors Found" · errors ?
+  data: null: 249 ms; sheet "Pick Your SensorGovee lists no thermometers or hygrometers on this account. A Bluetooth-only sensor needs a Govee hub to show here; or use �" · toast "✅ Govee Key Saved: 0 Sensors Found" · errors ?
+  2,000 devices: 993 ms; sheet "Pick Your SensorSensor 0 <img src=xqz1 onerror=alert(1)>H5179Sensor 1 <img src=xqz1 onerror=alert(1)>H5179Sensor 2 <img src=xqz1 onerror=ale" · toast "✅ Govee Key Saved: 2000 Sensors Found" · errors ?
+  devices with no name / no id: 255 ms; sheet "Pick Your SensorGovee lists no thermometers or hygrometers on this account. A Bluetooth-only sensor needs a Govee hub to show here; or use �" · toast "✅ Govee Key Saved: 0 Sensors Found" · errors ?
+  Bluetooth list: ‹ BackFind Your SensorKeep the phone near the sensor. Govee sensors found nearby show here with their reading now; tap yours.Scan DoneH5075 <img src=xqz1 onerror=alert(1)>🌡️ 78.8°F · 💧 50% · Close ByH5075 Longxxxxxxxxx
+
+✓ Pick Your Sensor: no device name, sku or id became markup
+✓ Pick Your Sensor shows the hostile names as typed (text) :: "Pick Your Sensor<img src=xqz1 onerror=alert(1)>H5179\"><svg onload=xqz2>H5179'><b id=xqz3 class=xqz3>bold</b>H5179\" onmouseover=\"xqz8\" x=\"H5179' onfocus='xqz9' a"
+✓ Pick Your Sensor: no &amp; / &lt; shown (escaped once)
+✓ sensor #0 ("<img src=xqz1 onerror=alert(1)"): no markup on the animal page or Details
+✓ sensor #1 ("\"><svg onload=xqz2>"): no markup on the animal page or Details
+✓ sensor #2 ("'><b id=xqz3 class=xqz3>bold</"): no markup on the animal page or Details
+✓ sensor #3 ("\" onmouseover=\"xqz8\" x=\""): no markup on the animal page or Details
+✓ sensor #4 ("' onfocus='xqz9' autofocus x='"): no markup on the animal page or Details
+✓ sensor #5 ("Longxxxxxxxxxxxxxxxxxxxxxxxxxx"): no markup on the animal page or Details
+✓ sensor #6 ("Tank‮evil‬⁦x⁩‏"): no markup on the animal page or Details
+✓ sensor #7 ("سمكة ذهبية עברית"): no markup on the animal page or Details
+✓ sensor #8 ("👨‍👩‍👧‍👦 🏳️‍🌈 🇺🇸🇯🇵 🦎"): no markup on the animal page or Details
+✓ sensor #9 ("Ze​ro‌‍﻿Width"): no markup on the animal page or Details
+✓ sensor #10 ("Tom & Jerry's \"Tank\" <3 > 2"): no markup on the animal page or Details
+✓ sensor #11 (""): no markup on the animal page or Details
+✓ sensor #12 ("   "): no markup on the animal page or Details
+✗ a 5,000-character Govee device name is cut before it's saved on the animal (it syncs and goes in every backup) :: "5000 characters kept"
+✓ the backup with hostile Govee names is valid JSON :: "6881 bytes"
+✓ Govee list data: an object, not a list: refused or listed cleanly, no markup, no error :: []
+✓ Govee list data: a string: refused or listed cleanly, no markup, no error :: []
+✓ Govee list data: null: refused or listed cleanly, no markup, no error :: []
+✓ Govee list 2,000 devices: refused or listed cleanly, no markup, no error :: []
+✓ Govee list devices with no name / no id: refused or listed cleanly, no markup, no error :: []
+✓ Bluetooth Pick Your Sensor: a nearby sensor's hostile name or address makes no markup
+✓ the picked Bluetooth sensor's row: no markup :: "🌡️ 78.8°F · 💧 50%Updated Just Now · 📡 BluetoothRefresh📥 Log It"

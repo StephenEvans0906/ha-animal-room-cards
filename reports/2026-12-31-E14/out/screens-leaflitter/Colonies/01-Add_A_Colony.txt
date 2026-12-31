@@ -1,0 +1,48 @@
+        # Leaflitter : Colonies
+        [Search]
+        [Add A Colony]
+        [Colony Tools]
+          # You're Looking At Sample Colonies
+          Made up to show how Leaflitter works. They stay on this phone, aren't in backup files and don't count toward your free c
+            [Remove Samples]
+            [Keep Them]
+        [Today: 0 Due]
+        [Room Over Time]
+          # Your Colonies
+          [Sort Colonies: Name]
+          [Select Colonies]
+            [List (pressed)]
+            [Photo Cards]
+            # Dairy Cow 1 Bin · About 50
+            [Dairy Cow ~50 New · Mancae Jan 4]
+            # Powder Orange 1 Bin · About 25
+            [Powder Orange ~25 New]
+            # Rubber Ducky 1 Bin · About 24
+            [Rubber Ducky ~24 New]
+        [Set Racks And Shelves]
+        [Colonies]
+        [Today]
+        [Log]
+        [Money]
+        [More]
+          Add A Colony
+          [Close]
+        Kind
+          [select: KindIsopodsSpringtails (Culture) = Isopods]
+        Species (As On The Bin)
+          [input: Species (As On The Bin)]
+        Rough Count (Optional)
+          [input: Rough Count (Optional)]
+          Starter Size
+            [input: Starter Size]
+          What I Paid $
+            [input: What I Paid $]
+        Rack Or Shelf (Optional)
+          [input: Rack Or Shelf (Optional)]
+        Mixed Bin (Cleanup Crew)
+          [input: Mixed Bin (Cleanup Crew) ☐]
+        Any species can go in. Animals from here never go back into a pure bin.
+          [Cancel]
+          [Add]
+  Press Back Again To Leave
+[input: ]

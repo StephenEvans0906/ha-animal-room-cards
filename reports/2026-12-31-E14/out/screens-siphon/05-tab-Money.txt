@@ -1,0 +1,15 @@
+            # Money
+            # Money
+            [Search Transactions]
+            No Money Logged Yet
+            Purchases and sales you log add up here.
+            [Log A Purchase]
+            [Log A Sale]
+            [Tank Journal]
+      [Log A Purchase Or Sale]
+    [tab: Tanks]
+    [tab: Today, 3 Due]
+    [tab: Log]
+    [tab: Money (selected)]
+    [tab: More]
+  Press Back Again To Leave

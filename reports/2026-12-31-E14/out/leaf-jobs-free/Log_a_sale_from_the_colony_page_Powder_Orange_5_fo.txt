@@ -1,0 +1,38 @@
+        # Leaflitter : Colonies
+        [Search]
+        [Add A Colony]
+        [Colony Tools]
+        [Today: 5 Due]
+        [Room Over Time]
+          [All 5 (pressed)]
+          [Needs Care 5]
+          # Your Colonies
+          [Sort Colonies: Name]
+          [Select Colonies]
+            [List (pressed)]
+            [Photo Cards]
+            # Dairy Cow 1 Bin · About 60
+            [Dairy Cow ~60 Needs Tending]
+            [Misted + Fed: Dairy Cow]
+            # Magic Potion 1 Bin · About 25
+            [Magic Potion ~25 Needs Tending]
+            [Misted + Fed: Magic Potion]
+            # Powder Orange 1 Bin · About 35
+            [Powder Orange ~35 Needs Tending]
+            [Misted + Fed: Powder Orange]
+            # Rubber Ducky 1 Bin · About 20
+            [Rubber Ducky ~20 Needs Tending · 2/Week]
+            [Misted + Fed: Rubber Ducky]
+            # Zebra 1 Bin · About 30
+            [Zebra ~30 Needs Tending]
+            [Misted + Fed: Zebra]
+        [Set Racks And Shelves]
+      [Log Something]
+        [Colonies]
+        [Today , 5 Due]
+        [Log]
+        [Money]
+        [More]
+  ✅ Logged: Jan 11 · Powder Orange · Sold 5 · $20 · Count Now 35
+  [Undo]
+[input: ]

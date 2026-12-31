@@ -1,0 +1,54 @@
+        # Log
+        [Search]
+          [All (pressed)]
+          [Care]
+          [Counts]
+          [Sales]
+        # Today
+            Dairy Cow · Sold 10
+            ·
+            · → Local Expo
+            $35
+            [Edit Jan 4 · Dairy Cow · Sold 10 · $35 · → Local Expo]
+            [Delete Jan 4 · Dairy Cow · Sold 10 · $35 · → Local Expo]
+            General · Bought
+            ·
+            · Leaf Litter
+            $12.99
+            [Edit Jan 4 · General · Bought · $12.99 · Leaf Litter]
+            [Delete Jan 4 · General · Bought · $12.99 · Leaf Litter]
+            Powder Orange · Calcium
+            [Edit Jan 4 · Powder Orange · Calcium]
+            [Delete Jan 4 · Powder Orange · Calcium]
+            Dairy Cow · Protein
+            [Edit Jan 4 · Dairy Cow · Protein]
+            [Delete Jan 4 · Dairy Cow · Protein]
+            Dairy Cow · Mancae Spotted
+            [Edit Jan 4 · Dairy Cow · Mancae Spotted]
+            [Delete Jan 4 · Dairy Cow · Mancae Spotted]
+            Powder Orange · Added
+            ·
+            ~20-30
+            [Edit Jan 4 · Powder Orange · Added · ~20-30]
+            [Delete Jan 4 · Powder Orange · Added · ~20-30]
+            Dairy Cow · Added
+            ·
+            ~60
+            [Edit Jan 4 · Dairy Cow · Added · ~60]
+            [Delete Jan 4 · Dairy Cow · Added · ~60]
+            Rubber Ducky · Added
+            ·
+            ~24
+            [Edit Jan 4 · Rubber Ducky · Added · ~24]
+            [Delete Jan 4 · Rubber Ducky · Added · ~24]
+        [Colonies]
+        [Today]
+        [Log]
+        [Money]
+        [More]
+          Search
+          [Close]
+        [input: Search]
+        Bins, Log Entries And Notes
+  Press Back Again To Leave
+[input: ]

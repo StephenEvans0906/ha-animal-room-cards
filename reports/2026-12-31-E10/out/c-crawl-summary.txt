@@ -1,0 +1,6 @@
+c-crawl.txt post-filtered with the refined scanner (hostile.js now flags id/class only when it is exactly a payload's xqzN; the run used the earlier rule, which also flagged ids the app made from names, like st_in_img_src_xqz1_... — those are slugs, not markup):
+2365 taps over 92 views; markup found: 1534; new errors: 74
+real markup lines: 0
+double-escaped lines: 0
+errors:
+     15   error: TypeError: Cannot read properties of null (reading 'size')

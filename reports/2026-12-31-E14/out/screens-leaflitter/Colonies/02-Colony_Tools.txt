@@ -1,0 +1,36 @@
+        # Leaflitter : Colonies
+        [Search]
+        [Add A Colony]
+        [Colony Tools]
+          # You're Looking At Sample Colonies
+          Made up to show how Leaflitter works. They stay on this phone, aren't in backup files and don't count toward your free c
+            [Remove Samples]
+            [Keep Them]
+        [Today: 0 Due]
+        [Room Over Time]
+          # Your Colonies
+          [Sort Colonies: Name]
+          [Select Colonies]
+            [List (pressed)]
+            [Photo Cards]
+            # Dairy Cow 1 Bin · About 50
+            [Dairy Cow ~50 New · Mancae Jan 4]
+            # Powder Orange 1 Bin · About 25
+            [Powder Orange ~25 New]
+            # Rubber Ducky 1 Bin · About 24
+            [Rubber Ducky ~24 New]
+        [Set Racks And Shelves]
+        [Colonies]
+        [Today]
+        [Log]
+        [Money]
+        [More]
+          Colony Tools
+          [Close]
+          [Add Several Bins A new species or line in numbered bins, all at once]
+          [Split Into New Bins Move part of a colony into one or more new bins]
+          [Cull Or Sell Out Take some or all out of a colony: sold, culled, given]
+          [Sales Log Every sale and trade, with totals and top buyers]
+          [Show As Photo Cards Big cards with each colony's photo]
+  Press Back Again To Leave
+[input: ]

@@ -1,0 +1,222 @@
+{
+ "rows": [
+  {
+   "label": "cold start 1 (scripts → colonies drawn)",
+   "ms": 1306
+  },
+  {
+   "label": "cold start 2 (scripts → colonies drawn)",
+   "ms": 981
+  },
+  {
+   "label": "tab colonies",
+   "ms": 568,
+   "sync": 532,
+   "nodes": 596,
+   "cost": "_model×94 · 0 writes 0.00 MB"
+  },
+  {
+   "label": "tab today",
+   "ms": 1083,
+   "sync": 968,
+   "nodes": 965,
+   "cost": "_model×39 · 0 writes 0.00 MB"
+  },
+  {
+   "label": "tab log",
+   "ms": 520,
+   "sync": 464,
+   "nodes": 511,
+   "cost": "_model×33 · 0 writes 0.00 MB"
+  },
+  {
+   "label": "tab money",
+   "ms": 341,
+   "sync": 307,
+   "nodes": 178,
+   "cost": "_model×33 · 0 writes 0.00 MB"
+  },
+  {
+   "label": "tab more",
+   "ms": 431,
+   "sync": 391,
+   "nodes": 256,
+   "cost": "_model×33 · 0 writes 0.00 MB"
+  },
+  {
+   "label": "tab colonies",
+   "ms": 1027,
+   "sync": 983,
+   "nodes": 596,
+   "cost": "_model×94 · 0 writes 0.00 MB"
+  },
+  {
+   "label": "Colonies: Photo Cards view",
+   "ms": 713,
+   "sync": 669,
+   "nodes": 445
+  },
+  {
+   "label": "Colonies: List view",
+   "ms": 937,
+   "sync": 848,
+   "nodes": 596
+  },
+  {
+   "label": "Room Over Time chart",
+   "ms": 1131,
+   "sync": 1043,
+   "nodes": 964,
+   "svg": 78,
+   "cost": "_model×283 · 0 writes 0.00 MB"
+  },
+  {
+   "label": "Search: open",
+   "ms": 860,
+   "sync": 806
+  },
+  {
+   "label": "Search: type \"d\"",
+   "ms": 999,
+   "sync": 958,
+   "nodes": 1346
+  },
+  {
+   "label": "Search: type \"da\"",
+   "ms": 1145,
+   "sync": 1036,
+   "nodes": 1286
+  },
+  {
+   "label": "Search: type \"dai\"",
+   "ms": 1040,
+   "sync": 960,
+   "nodes": 1286
+  },
+  {
+   "label": "Search: type \"dair\"",
+   "ms": 1185,
+   "sync": 1097,
+   "nodes": 1286
+  },
+  {
+   "label": "Search: type \"dairy\"",
+   "ms": 1638,
+   "sync": 1591,
+   "nodes": 1286
+  },
+  {
+   "label": "Search: type \"A-10\"",
+   "ms": 925,
+   "sync": 889,
+   "nodes": 1262
+  },
+  {
+   "label": "open a colony 10 generations deep (Dairy Cow A-10)",
+   "ms": 979,
+   "sync": 937,
+   "nodes": 1186,
+   "line": "Line A · F10 · Split From Dairy Cow A-9 ",
+   "cost": "_model×197 · 0 writes 0.00 MB"
+  },
+  {
+   "label": "Count Update: Log → toast",
+   "ms": 1034,
+   "sync": 11,
+   "toast": "✅ Logged: Dec 30 · Dairy Cow A-10 · Count Update 7",
+   "cost": "_model×208 · 10 writes 3.46 MB"
+  },
+  {
+   "label": "Split 5 into a new bin (F11) → toast",
+   "ms": 7535,
+   "sync": 40,
+   "toast": "✅ Split 5 From Dairy Cow A-10 Into Dairy Cow A-10 #2 (New Bi",
+   "cost": "_model×532 · 22 writes 10.20 MB"
+  },
+  {
+   "label": "Today chip (mist, By Bin) → done",
+   "ms": 3179,
+   "sync": 1327,
+   "chips": 90,
+   "cost": "_model×84 · 6 writes 3.37 MB"
+  },
+  {
+   "label": "Log All Due (89 jobs) → toast",
+   "ms": 5146,
+   "sync": 1920,
+   "toast": "✅ Tended 30 Bins: 89 Jobs Done + Looks Fine",
+   "cost": "_model×224 · 6 writes 3.61 MB"
+  },
+  {
+   "label": "Edit Bin: rename the root (246 entries) → toast",
+   "ms": 258272,
+   "sync": 6,
+   "waited": "TIMEOUT",
+   "toast": "✅ Saved: Dairy Cow A-1 Founders · Renamed From Dairy Cow A-1 · 246 Log Entries M",
+   "cost": "_model×24164 · 992 writes 829.97 MB"
+  },
+  {
+   "label": "tab log (again)",
+   "ms": 990,
+   "sync": 918,
+   "nodes": 518,
+   "cost": "_model×131 · 0 writes 0.00 MB"
+  },
+  {
+   "label": "Log: Show More",
+   "ms": 1601,
+   "sync": 1516,
+   "nodes": 974
+  },
+  {
+   "label": "tab money",
+   "ms": 739,
+   "sync": 678,
+   "nodes": 176,
+   "cost": "_model×68 · 0 writes 0.00 MB"
+  },
+  {
+   "label": "Backup: the file made (backupFile + stringify)",
+   "ms": 68,
+   "size": "1.89 MB"
+  },
+  {
+   "label": "Restore: read the file (readBackup)",
+   "ms": 530,
+   "ok": true,
+   "log": 5508
+  },
+  {
+   "label": "Restore: open the sheet",
+   "ms": 429,
+   "sync": 390
+  },
+  {
+   "label": "Restore: Replace Everything → toast",
+   "ms": 2329,
+   "sync": 23,
+   "toast": "✅ Restored: 31 Colonies, 5508 Log Entries",
+   "cost": "_model×104 · 15 writes 7.10 MB"
+  },
+  {
+   "label": "Automatic Backup: run now",
+   "ms": 6,
+   "cost": "_model×0 · 0 writes 0.00 MB"
+  }
+ ],
+ "notes": [
+  "data: 30 colonies (3 lines × 10 generations), 5384 entries, log.json 1.64 MB",
+  "Colonies: 30 tiles drawn of 30",
+  "the new bin: Dairy Cow A-10 #2 · Line A · F11 · parent Dairy Cow A-10",
+  "after the rename: Dairy Cow A-2's parent is \"Dairy Cow A-1 Founders\"; entries still under the old name: 0",
+  "files after the restore: log.json 1.79 MB, auto-backup.json.new 1.67 MB, auto-backup.json 1.67 MB, log.json.new 1.79 MB, before-restore.json 1.72 MB",
+  "heap used 449.50 MB, rss 725.89 MB"
+ ],
+ "lines": 3,
+ "gens": 10,
+ "care": 14,
+ "colonies": 30,
+ "entries": 5384,
+ "logMB": 1.64,
+ "load": "10.05 7.68 5.57"
+}

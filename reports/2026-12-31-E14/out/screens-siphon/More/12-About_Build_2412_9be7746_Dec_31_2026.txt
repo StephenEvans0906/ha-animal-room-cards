@@ -1,0 +1,13 @@
+    [Back]
+    # About
+    A rating or review on Google Play helps other fishkeepers find Siphon.
+    [Rate Siphon On Google Play]
+    [Privacy Policy]
+    Saved in the app's private storage on this phone
+    Build 2412 · 9be7746 · Dec 31, 2026
+    [tab: Tanks]
+    [tab: Today, 3 Due]
+    [tab: Log]
+    [tab: Money]
+    [tab: More (selected)]
+  Press Back Again To Leave

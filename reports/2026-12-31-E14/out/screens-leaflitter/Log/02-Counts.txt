@@ -1,0 +1,33 @@
+        # Log
+        [Search]
+          [All]
+          [Care]
+          [Counts (pressed)]
+          [Sales]
+        # Today
+            Dairy Cow · Mancae Spotted
+            [Edit Jan 4 · Dairy Cow · Mancae Spotted]
+            [Delete Jan 4 · Dairy Cow · Mancae Spotted]
+            Powder Orange · Added
+            ·
+            ~20-30
+            [Edit Jan 4 · Powder Orange · Added · ~20-30]
+            [Delete Jan 4 · Powder Orange · Added · ~20-30]
+            Dairy Cow · Added
+            ·
+            ~60
+            [Edit Jan 4 · Dairy Cow · Added · ~60]
+            [Delete Jan 4 · Dairy Cow · Added · ~60]
+            Rubber Ducky · Added
+            ·
+            ~24
+            [Edit Jan 4 · Rubber Ducky · Added · ~24]
+            [Delete Jan 4 · Rubber Ducky · Added · ~24]
+      [Log Something]
+        [Colonies]
+        [Today]
+        [Log]
+        [Money]
+        [More]
+  Press Back Again To Leave
+[input: ]

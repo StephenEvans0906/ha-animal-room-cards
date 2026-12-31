@@ -1,0 +1,64 @@
+            # Today
+            [Search]
+            Monday, January 4
+            1 Of 6 Done
+            # Due Now
+            [Clean Canister Filter, Living Room 55, 583 Days Overdue]
+            [Open Living Room 55: Clean Canister Filter]
+            [50% Water Change, Betta 5, 2 Days Overdue]
+            [Open Betta 5: 50% Water Change]
+            # Feeding
+            [Feed · 3 Tanks: Betta 5, Living Room 55, Shrimp 10]
+            # Done Today
+            [Done: 30% Water Change, Living Room 55]
+            [Log These From Here With Siphon Pro]
+            # Upcoming
+            [Fri, Jan 8: 20% Water Change, Shrimp 10]
+            [Mon, Jan 11: 30% Water Change, Living Room 55]
+            [Back]
+            [Share Tank]
+            [More Options]
+            # Living Room 55
+            55 gal · Fish · Since May 2025
+            [Water Change]
+            [Fed]
+            [Test]
+            [Top Off]
+            [Dosed]
+            [More: Everything You Can Log]
+            [tab: Overview (selected)]
+            [tab: Water]
+            [tab: Livestock]
+            [tab: Log]
+            Canister Filter Overdue 583d
+            [Water Change: In 7d, Last Jan 4, 30%. Log Water Change]
+            [Feeding: Feed Due Today, Last Jan 3. Log Feeding]
+            [Last Test: 6d Ago, Nitrate 20 ppm. Log Water Test]
+            [Gear: Overdue 583d, Canister Filter. Log Filter Clean]
+            # Equipment
+            Canister Filter
+            Canister
+            Overdue 583d
+            Never Logged · Every 30 Days
+            [Cleaned Canister Filter]
+            [Add A Job]
+            # Status
+            Last Filter Clean
+            —
+            Started
+            May 1, 2025 (20 mo)
+            # Tank Details
+            Feeding
+            Every 1 Day · Flakes
+            Water Changes
+            Every 7 Days
+            [Edit Tank]
+            [Move Livestock]
+      [Log Something For Living Room 55]
+    [tab: Tanks]
+    [tab: Today, 5 Due (selected)]
+    [tab: Log]
+    [tab: Money]
+    [tab: More]
+  Logged: Water Change · Living Room 55 · 30%
+  [Undo]

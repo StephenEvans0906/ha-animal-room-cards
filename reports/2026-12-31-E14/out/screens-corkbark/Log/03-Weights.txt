@@ -1,0 +1,60 @@
+    # Log
+      [Search]
+      [All]
+      [Feeds]
+      [Sheds]
+      [Weights (pressed)]
+      [Care]
+      [Health]
+      [Breeding]
+      [Freezer]
+    # Yesterday
+          Mango · Weighed
+          ·
+          68 g (2.4 oz)
+          [Edit Entry]
+          [Delete Entry]
+    # Jan 2
+          Noodle · Weighed
+          ·
+          395 g (13.9 oz)
+          [Edit Entry]
+          [Delete Entry]
+    # Dec 25, 2026
+          Mango · Weighed
+          ·
+          66 g (2.33 oz)
+          [Edit Entry]
+          [Delete Entry]
+    # Dec 15, 2026
+          Mango · Weighed
+          ·
+          63 g (2.22 oz)
+          [Edit Entry]
+          [Delete Entry]
+    # Dec 5, 2026
+          Noodle · Weighed
+          ·
+          352 g (12.4 oz)
+          [Edit Entry]
+          [Delete Entry]
+          Mango · Weighed
+          ·
+          61 g (2.15 oz)
+          [Edit Entry]
+          [Delete Entry]
+    # Nov 5, 2026
+          Noodle · Weighed
+          ·
+          310 g (10.9 oz)
+          [Edit Entry]
+          [Delete Entry]
+  [Log Something]
+      [Animals]
+      [Today , 5 Due]
+      [Log]
+      [Money]
+      [More]
+  ✅ Showing Animals As Photo Cards
+[input: ]
+[input: ]

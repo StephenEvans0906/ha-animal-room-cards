@@ -1,0 +1,41 @@
+    # Corkbark
+      [Search]
+      [Add Animal]
+      [More Options]
+    [Today: 6 Due]
+      [All 5 (pressed)]
+      [Snakes 3]
+      [Lizards 1]
+      [Amphibians 1]
+      # Your Animals
+        [List (pressed)]
+        [Photo Cards]
+    # Snakes
+      [Noodle Ball Python ♂ Feed Overdue Since Jan 2 ⚖️ 395 g (13.9 oz)]
+      [Kernel Corn Snake Feed Due Today]
+      [Pepper Corn Snake Next Feed Jan 6]
+    # Lizards
+      [Mango Leopard Gecko ♀ Feed Due Today ⚖️ 68 g (2.4 oz)]
+    # Amphibians
+      [Azul Blue Poison Dart Frog Last Fed Yesterday 💧 88%]
+  [Log Something]
+      [Animals]
+      [Today , 6 Due]
+      [Log]
+      [Money]
+      [More]
+        # Corkbark Pro
+        [Close]
+      Free keeps up to with feeding, care, breeding and the weekly Automatic Backup. Corkbark Pro removes the limit and adds:
+        5 active animals
+        🧬 : every possible baby of a ball python or leopard gecko pairing, with its odds and hets
+          Genetics Calculator
+        📡 : live temperature and humidity on an animal's page from a Govee thermo-hygrometer, over Bluetooth (no hub) or Govee 
+          Govee Sensors
+        ♾️
+          No Animal Limit
+      You have 5 active animals, and Corkbark Free keeps 5. Archive one to add another, or get Corkbark Pro for no limit.
+      Prices and purchase come with the store release. Archived animals don't count toward the limit.
+        [Not Now]
+[input: ]
+[input: ]

@@ -1,0 +1,12 @@
+ok   setup: Free, 3 tanks counted
+ok   R1 Add A Tank at 3 opens the limit sheet (not the form) :: modal prolimit: Siphon Pro Siphon Free covers 3 tanks, and you have 3 active. Siphon Pro unlocks unlimited tanks, past years in Money and phone reminders. Or archive a tank you no longer use to free a slot: open the tank and choose Archive Tank in its ⋮ menu. Archived tanks keep all thei
+     R2 Set Up My First Tank: its save checks _atTankLimit (cards/animal-room-cards.js:8567), read; the guide's own button is hidden once tanks exist
+ok   R3 Stocking Planner › Turn Into Tank asks the same limit (planner.js:351): at the limit
+ok   R4 Unarchive at 3 opens the limit sheet and leaves it archived :: button found; modal prolimit
+     importer present: true
+     preview: (no limit line)
+     after: Big Planted, Shrimp Rack; 
+     R5 not run: jsdom's File can't be read by the importer here (siFile); app.js siArchived (3124-3134) read instead
+     Explore With A Sample Tank button at 3: not shown
+
+0 FAIL

@@ -1,0 +1,43 @@
+siphon     Tanks              20 controls, Tab reached 16 (+4 tabs/radios/menu items by arrow keys)
+siphon     Today              18 controls, Tab reached 14 (+4 tabs/radios/menu items by arrow keys)
+siphon     Log                24 controls, Tab reached 20 (+4 tabs/radios/menu items by arrow keys)
+siphon     Money              10 controls, Tab reached 6 (+4 tabs/radios/menu items by arrow keys)
+siphon     More               19 controls, Tab reached 15 (+4 tabs/radios/menu items by arrow keys)
+siphon     ⋮ menu             29 controls, Tab reached 16, NEVER REACHED 16: Search (button) | Add A Tank (button) | More Options (button) | Today: 5 Due, 4 Overdue (button) | All 3 (button) | Fish 1 (button) (+12 tabs/radios/menu items by arrow keys)
+siphon     Add A Tank         38 controls, Tab reached 38, stays in the dialog
+siphon     + Log              19 controls, Tab reached 17 (+2 tabs/radios/menu items by arrow keys), stays in the dialog
+siphon     Search             2 controls, Tab reached 2, stays in the dialog
+siphon     a tank             22 controls, Tab reached 19 (+3 tabs/radios/menu items by arrow keys), stays in the dialog
+siphon     a tank's Water     18 controls, Tab reached 15 (+3 tabs/radios/menu items by arrow keys), stays in the dialog
+siphon     Edit Tank          20 controls, Tab reached 20, stays in the dialog
+siphon     Sale               12 controls, Tab reached 12, stays in the dialog
+siphon     Calculators        14 controls, Tab reached 14, stays in the dialog
+siphon     Backup & Restore   9 controls, Tab reached 5 (+4 tabs/radios/menu items by arrow keys)
+corkbark   Animals            22 controls, Tab reached 22
+corkbark   Today              20 controls, Tab reached 20
+corkbark   Log                56 controls, Tab reached 56
+corkbark   Money              24 controls, Tab reached 24
+corkbark   More               24 controls, Tab reached 24
+corkbark   ⋮ menu             11 controls, Tab reached 11, stays in the dialog
+corkbark   Add An Animal      24 controls, Tab reached 24, stays in the dialog
+corkbark   + Log              35 controls, Tab reached 35, stays in the dialog
+corkbark   Search             2 controls, Tab reached 2, stays in the dialog
+corkbark   an animal          28 controls, Tab reached 28
+corkbark   Edit Animal        65 controls, Tab reached 65, stays in the dialog
+corkbark   Sale               16 controls, Tab reached 16, stays in the dialog
+corkbark   Settings           36 controls, Tab reached 36
+corkbark   Fed menu           24 controls, Tab reached 20 (+4 tabs/radios/menu items by arrow keys)
+leaflitter Colonies           22 controls, Tab reached 22
+leaflitter Today              19 controls, Tab reached 19
+leaflitter Log                27 controls, Tab reached 27
+leaflitter Money              24 controls, Tab reached 24
+leaflitter More               24 controls, Tab reached 24
+leaflitter Colony Tools       6 controls, Tab reached 6, stays in the dialog
+leaflitter Add A Colony       10 controls, Tab reached 10, stays in the dialog
+leaflitter + Log              24 controls, Tab reached 22 (+2 tabs/radios/menu items by arrow keys), stays in the dialog
+leaflitter Search             2 controls, Tab reached 2, stays in the dialog
+leaflitter a colony           18 controls, Tab reached 15 (+3 tabs/radios/menu items by arrow keys), stays in the dialog
+leaflitter Edit Colony        26 controls, Tab reached 26, stays in the dialog
+leaflitter Sale               14 controls, Tab reached 14, stays in the dialog
+leaflitter Misted + Fed menu  21 controls, Tab reached 15 (+6 tabs/radios/menu items by arrow keys), stays in the dialog
+

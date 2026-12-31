@@ -1,0 +1,36 @@
+  · data: 300 colonies (30 lines × 10 generations), 12624 entries, log.json 3.90 MB
+cold start 1 (scripts → colonies drawn)          12017 ms 
+cold start 2 (scripts → colonies drawn)          10794 ms 
+tab colonies                                     11232 ms sync=11089 nodes=4918 cost=_model×904 · 0 writes 0.00 MB
+tab today                                        11502 ms sync=11129 nodes=9173 cost=_model×309 · 0 writes 0.00 MB
+tab log                                           4474 ms sync=4439 nodes=513 cost=_model×303 · 0 writes 0.00 MB
+tab money                                         4474 ms sync=4430 nodes=228 cost=_model×303 · 0 writes 0.00 MB
+tab more                                          4402 ms sync=4368 nodes=256 cost=_model×303 · 0 writes 0.00 MB
+tab colonies                                      9954 ms sync=9856 nodes=4918 cost=_model×904 · 0 writes 0.00 MB
+  · Colonies: 300 tiles drawn of 300
+Colonies: Photo Cards view                        9244 ms sync=9177 nodes=3417
+Colonies: List view                               9628 ms sync=9526 nodes=4918
+Room Over Time chart                             13186 ms sync=13060 nodes=6402 svg=621 cost=_model×2713 · 0 writes 0.00 MB
+Search: open                                      9702 ms sync=9599
+Search: type "d"                                 10167 ms sync=9958 nodes=5729
+Search: type "da"                                 9910 ms sync=9797 nodes=5727
+Search: type "dai"                               10238 ms sync=10128 nodes=5668
+Search: type "dair"                              10076 ms sync=9973 nodes=5668
+Search: type "dairy"                              9951 ms sync=9846 nodes=5668
+Search: type "A-10"                               9613 ms sync=9495 nodes=5607
+open a colony 10 generations deep (Dairy Cow A-10)   10038 ms sync=9912 nodes=5479 line=Line A · F10 · Split From Dairy Cow A-9  cost=_model×1817 · 0 writes 0.00 MB
+Count Update: Log → toast                        12071 ms sync=23 toast=✅ Logged: Dec 30 · Dairy Cow A-10 · Count Update 7 cost=_model×1828 · 10 writes 8.80 MB
+Split 5 into a new bin (F11) → toast             55049 ms sync=37 toast=✅ Split 5 From Dairy Cow A-10 Into Dairy Cow A-10 #2 (New Bi cost=_model×4582 · 22 writes 25.41 MB
+  · the new bin: Dairy Cow A-10 #2 · Line A · F11 · parent Dairy Cow A-10
+Today chip (mist, By Bin) → done                 24918 ms sync=12273 chips=960 cost=_model×624 · 6 writes 8.30 MB
+Log All Due (959 jobs) → toast                   69514 ms sync=26255 toast= cost=_model×1844 · 6 writes 9.33 MB
+tab log (again)                                   4796 ms sync=4761 nodes=518 cost=_model×304 · 0 writes 0.00 MB
+Log: Show More                                    4512 ms sync=4477 nodes=974
+tab money                                         4683 ms sync=4649 nodes=226 cost=_model×608 · 0 writes 0.00 MB
+Backup: the file made (backupFile + stringify)      41 ms size=5.02 MB
+Restore: read the file (readBackup)                263 ms ok=true log=13888
+Restore: open the sheet                            283 ms sync=249
+Restore: Replace Everything → toast              14054 ms sync=15 toast=✅ Restored: 301 Colonies, 13888 Log Entries cost=_model×914 · 15 writes 18.82 MB
+  · files after the restore: tanks.json 0.20 MB, log.json 4.63 MB, auto-backup.json.new 4.06 MB, auto-backup.json 4.06 MB, log.json.new 4.63 MB, tanks.json.new 0.20 MB, before-restore.json 4.58 MB
+Automatic Backup: run now                            8 ms cost=_model×0 · 0 writes 0.00 MB
+  · heap used 1202.33 MB, rss 1349.00 MB

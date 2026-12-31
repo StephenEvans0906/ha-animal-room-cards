@@ -1,0 +1,107 @@
+siphon: 38 screens, 267 boots, 732s, 0 notes
+
+== label-not-in-name (23 distinct)
+  button.k-stats shows "3 tanks 1 due today 4 overdue 12 livestock" but is named "Today: 5 Due, 4 Overdue" (missing: tanks 12 livestock)    ← 1 screen(s): page Tanks:Siphon: Tanks
+  button.tr.k-row.k-card[data-open=local-mxvod3r4-1-8eada1] shows "black rose40 gal water change overdue 1d out of ra" but is named "Black Rose, 40 gal, Water Change Overdue 1d, Out Of Range: N" (missing: rose40)    ← 1 screen(s): page Tanks:Siphon: Tanks
+  button.tr.k-row.k-card[data-open=local-mxvod3vi-3-r09kga] shows "lotl lounge40 gal water change in 5d" but is named "Lotl Lounge, 40 gal, Water Change In 5d" (missing: lounge40)    ← 1 screen(s): page Tanks:Siphon: Tanks
+  button.tr.k-row.k-card[data-open=local-mxvod3tm-2-014m6w] shows "murder bowl29 gal water change overdue 9d" but is named "Murder Bowl, 29 gal, Water Change Overdue 9d" (missing: bowl29)    ← 1 screen(s): page Tanks:Siphon: Tanks
+  button.trow.k-row-tap[data-open=local-mxvod3is-1-w514pz] shows "nitrate 25 ppm black rose nitrate target 0 20 ppm" but is named "Out Of Range: Nitrate 25 ppm, Black Rose. Nitrate Target 0–2" (missing: rose)    ← 1 screen(s): page Today:Today
+  button.trow.k-row-tap shows "clean canister filter black rose overdue 615d" but is named "Clean Canister Filter, Black Rose, 615 Days Overdue" (missing: 615d)    ← 1 screen(s): page Today:Today
+  button.ck.k-btn.pri shows "done" but is named "Log: Clean Canister Filter, Black Rose" (missing: done)    ← 1 screen(s): page Today:Today
+  button.trow.k-row-tap shows "clean hob filter murder bowl overdue 312d" but is named "Clean HOB Filter, Murder Bowl, 312 Days Overdue" (missing: 312d)    ← 1 screen(s): page Today:Today
+  button.ck.k-btn.pri shows "done" but is named "Log: Clean HOB Filter, Murder Bowl" (missing: done)    ← 1 screen(s): page Today:Today
+  button.ck.k-btn.pri shows "done" but is named "Log All: Water Change · 2 Tanks Overdue" (missing: done)    ← 1 screen(s): page Today:Today
+  button.ck.k-btn.pri shows "done" but is named "Log: Feed Micro Pellets, Black Rose" (missing: done)    ← 1 screen(s): page Today:Today
+  button.stbtn.k-btn.sec[id=stpgp] shows "back" but is named "Previous Page" (missing: back)    ← 1 screen(s): sheet:Pet Sitter Sheet
+  button.segb.k-btn.sec shows "meds" but is named "Medication" (missing: meds)    ← 4 screen(s): sheet:Calculators · Water | sheet:Calculators · Dosing | sheet:Calculators · Volume …
+  select[id=cx_tank] shows "no tankblack rosemurder bowllotl lounge" but is named "Tank" (missing: no tankblack rosemurder bowllotl lounge)    ← 4 screen(s): sheet:Calculators · Water | sheet:Calculators · Dosing | sheet:Calculators · Meds …
+  select[id=ev] shows "water changetop offtestfedlossbirthberriedmoltfilt" but is named "What To Log" (missing: water changetop offtestfedlossbirthberriedmoltfilter cleandosetreatmenthealthsalepurchasecountaddednotetrimspawnfry seen)    ← 3 screen(s): sheet:Black Rose · Log | sheet:Lotl Lounge · Log | sheet:Murder Bowl · Log
+  select.r-kind shows "canisterhobspongeco2chillerwavemakerair pumpheater" but is named "Kind" (missing: canisterhobspongeco2chillerwavemakerair pumpheaterlightother)    ← 1 screen(s): sheet:Edit Lotl Lounge
+  select.r-act shows "cleanedrefilledreplacedchangedbulb changedcheckeds" but is named "Button Says" (missing: cleanedrefilledreplacedchangedbulb changedcheckedserviceddone)    ← 1 screen(s): sheet:Edit Lotl Lounge
+  select.r-act2 shows "nonecleanedrefilledreplacedchangedbulb changedchec" but is named "Second Button" (missing: nonecleanedrefilledreplacedchangedbulb changedcheckedserviceddone)    ← 1 screen(s): sheet:Edit Lotl Lounge
+  select[id=cx_dunit] shows "mldropspumpscapfulstsptablets" but is named "Dose Unit" (missing: mldropspumpscapfulstsptablets)    ← 1 screen(s): sheet:Calculators · Dosing
+  button.segb.on.k-btn shows "meds" but is named "Medication" (missing: meds)    ← 1 screen(s): sheet:Calculators · Meds
+  select[id=cx_munit] shows "mldropspumpscapfulstsptablets" but is named "Dose Unit" (missing: mldropspumpscapfulstsptablets)    ← 1 screen(s): sheet:Calculators · Meds
+  select[id=cx_vdu] shows "inches" but is named "Measured In" (missing: inches)    ← 1 screen(s): sheet:Calculators · Volume
+  select[id=cx_vou] shows "gallons" but is named "Show In" (missing: gallons)    ← 1 screen(s): sheet:Calculators · Volume
+== order (4 distinct)
+  button.x.k-x[id=close] order=-1 flex-direction=    ← 14 screen(s): sheet:Add A Tank | sheet:Search | sheet:Sale …
+  button.x.k-x[id=sheetclose] order=2 flex-direction=    ← 1 screen(s): sheet:Log
+  button.k-sback.logback[id=logback] order=-2 flex-direction=    ← 1 screen(s): sheet:Black Rose · Log
+  button.rx.k-x order=2 flex-direction=    ← 1 screen(s): sheet:Edit Lotl Lounge
+== small (19 distinct)
+  button.segb.shchip.on 48x40 "This Year" (size from: .shchips .segb)    ← 1 screen(s): sheet:Tank Journal
+  button.segb.shchip.k-chip 48x40 "Last Year" (size from: .shchips .segb)    ← 1 screen(s): sheet:Tank Journal
+  button.segb.shchip.k-chip 48x40 "All Time" (size from: .shchips .segb)    ← 1 screen(s): sheet:Tank Journal
+  button.segb.shchip.k-chip 48x40 "Custom Dates" (size from: .shchips .segb)    ← 1 screen(s): sheet:Tank Journal
+  button.segb.shchip.on 48x40 "Cover" (size from: .shchips .segb)    ← 1 screen(s): sheet:Tank Journal
+  button.segb.shchip.on 48x40 "Summary" (size from: .shchips .segb)    ← 1 screen(s): sheet:Tank Journal
+  button.segb.shchip.on 48x40 "Livestock" (size from: .shchips .segb)    ← 1 screen(s): sheet:Tank Journal
+  button.segb.shchip.on 48x40 "Losses" (size from: .shchips .segb)    ← 1 screen(s): sheet:Tank Journal
+  button.segb.shchip.on 48x40 "Water" (size from: .shchips .segb)    ← 1 screen(s): sheet:Tank Journal
+  button.segb.shchip.on 48x40 "Maintenance" (size from: .shchips .segb)    ← 1 screen(s): sheet:Tank Journal
+  button.segb.shchip.on 48x40 "Money" (size from: .shchips .segb)    ← 1 screen(s): sheet:Tank Journal
+  button.segb.shchip.on 48x40 "Photos" (size from: .shchips .segb)    ← 1 screen(s): sheet:Tank Journal
+  button.segb.shchip.on 48x40 "Notes" (size from: .shchips .segb)    ← 1 screen(s): sheet:Tank Journal
+  button.k-btn.pri.primary[id=cx_savedose] 48x44 "Save To Tank's Doses" (size from: .calc .cxacts > button)    ← 1 screen(s): sheet:Calculators · Dosing
+  button.k-btn.pri.primary[id=cx_treat] 48x44 "Start Treatment" (size from: .calc .cxacts > button)    ← 1 screen(s): sheet:Calculators · Meds
+  button.segb.on.k-chip 48x44 "Rectangle" (size from: .calc .cxseg .segb)    ← 1 screen(s): sheet:Calculators · Volume
+  button.segb.k-chip 48x44 "Cylinder" (size from: .calc .cxseg .segb)    ← 1 screen(s): sheet:Calculators · Volume
+  button.segb.k-chip 48x44 "Bowfront" (size from: .calc .cxseg .segb)    ← 1 screen(s): sheet:Calculators · Volume
+  button.k-btn.pri.primary[id=cx_savevol] 48x44 "Save To Tank" (size from: .calc .cxacts > button)    ← 1 screen(s): sheet:Calculators · Volume
+== tabindex-1 (11 distinct)
+  tab button.k-tab[id=nav_today] "Today, 5 Due" has tabindex=-1    ← 5 screen(s): page Tanks:Siphon: Tanks | page Log:Log | page Money:Money …
+  tab button.k-tab[id=nav_log] "Log" has tabindex=-1    ← 5 screen(s): page Tanks:Siphon: Tanks | page Today:Today | page Money:Money …
+  tab button.k-tab[id=nav_money] "Money" has tabindex=-1    ← 5 screen(s): page Tanks:Siphon: Tanks | page Today:Today | page Log:Log …
+  tab button.k-tab[id=nav_more] "More" has tabindex=-1    ← 4 screen(s): page Tanks:Siphon: Tanks | page Today:Today | page Log:Log …
+  tab button.k-tab[id=nav_tanks] "Tanks" has tabindex=-1    ← 5 screen(s): page Today:Today | page Log:Log | page Money:Money …
+  radio button.fc.k-chip "Lotl Lounge" has tabindex=-1    ← 1 screen(s): sheet:Log
+  radio button.fc.k-chip "Murder Bowl" has tabindex=-1    ← 1 screen(s): sheet:Log
+  tab button.ttab[id=tt-water] "Water" has tabindex=-1    ← 9 screen(s): sheet:Black Rose · Overview | sheet:Lotl Lounge · Overview | sheet:Murder Bowl · Overview …
+  tab button.ttab[id=tt-livestock] "Livestock" has tabindex=-1    ← 9 screen(s): sheet:Black Rose · Overview | sheet:Lotl Lounge · Overview | sheet:Murder Bowl · Overview …
+  tab button.ttab[id=tt-log] "Log" has tabindex=-1    ← 9 screen(s): sheet:Black Rose · Overview | sheet:Lotl Lounge · Overview | sheet:Murder Bowl · Overview …
+  tab button.ttab[id=tt-overview] "Overview" has tabindex=-1    ← 9 screen(s): sheet:Black Rose · Log | sheet:Black Rose · Water | sheet:Black Rose · Livestock …
+
+== screens
+  page Tanks:Siphon: Tanks  (27 items, 8 issues)  path: main
+  page Today:Today  (29 items, 11 issues)  path: today
+  page Log:Log  (34 items, 4 issues)  path: log
+  page Money:Money  (15 items, 4 issues)  path: money
+  page More:More  (32 items, 4 issues)  path: more
+  sheet:Add A Tank  (48 items, 1 issues)  path: add
+  sheet:Log  (23 items, 3 issues)  path: logsheet
+  sheet:Search  (4 items, 1 issues)  path: search
+  sheet:Black Rose · Overview  (30 items, 3 issues)  path: detail
+  sheet:Lotl Lounge · Overview  (30 items, 3 issues)  path: detail2
+  sheet:Murder Bowl · Overview  (29 items, 3 issues)  path: main → Murder Bowl, 29 gal, Water Change Overdue 9d
+  sheet:Sale  (14 items, 1 issues)  path: money → Log A Sale
+  sheet:Tank Journal  (25 items, 14 issues)  path: money → Tank Journal
+  sheet:Away Dates  (6 items, 0 issues)  path: more → Away Dates Mark A Trip So Nothing Shows Late
+  sheet:Pet Sitter Sheet  (33 items, 1 issues)  path: more → Pet Sitter Sheet Feeding Days And Contacts For A Trip
+  sheet:Maintenance Days  (17 items, 1 issues)  path: more → Maintenance Days Due Dates On The Days You Do Tank Work
+  sheet:Calculators · Water  (25 items, 3 issues)  path: more → Calculators Water Change, Dosing, Volume
+  sheet:Log From Anywhere  (4 items, 0 issues)  path: more → Quick Tips
+  sheet:What's New  (3 items, 0 issues)  path: more → What's New Notes For Recent Versions
+  page More:About  (14 items, 4 issues)  path: more → About Build: local
+  sheet:Black Rose · Log  (39 items, 5 issues)  path: logsheet → Test
+  sheet:Black Rose · Water  (25 items, 3 issues)  path: detail → Water
+  sheet:Black Rose · Livestock  (27 items, 3 issues)  path: detail → Livestock
+  sheet:Add A Job  (10 items, 1 issues)  path: detail → Add A Job
+  sheet:Edit Black Rose  (30 items, 1 issues)  path: detail → Edit Tank
+  sheet:Move Livestock  (9 items, 1 issues)  path: detail → Move Livestock
+  sheet:Lotl Lounge · Log  (40 items, 4 issues)  path: detail2 → Test
+  sheet:Lotl Lounge · Water  (20 items, 3 issues)  path: detail2 → Water
+  sheet:Lotl Lounge · Livestock  (24 items, 3 issues)  path: detail2 → Livestock
+  sheet:Edit Lotl Lounge  (38 items, 5 issues)  path: detail2 → Add Equipment
+  sheet:Murder Bowl · Log  (38 items, 4 issues)  path: main → Murder Bowl, 29 gal, Water Change Overdue 9d → Test
+  sheet:Murder Bowl · Water  (20 items, 3 issues)  path: main → Murder Bowl, 29 gal, Water Change Overdue 9d → Water
+  sheet:Murder Bowl · Livestock  (24 items, 3 issues)  path: main → Murder Bowl, 29 gal, Water Change Overdue 9d → Livestock
+  sheet:Calculators · Dosing  (23 items, 5 issues)  path: more → Calculators Water Change, Dosing, Volume → Dosing
+  sheet:Calculators · Meds  (25 items, 5 issues)  path: more → Calculators Water Change, Dosing, Volume → Medication
+  sheet:Calculators · Volume  (26 items, 9 issues)  path: more → Calculators Water Change, Dosing, Volume → Tank Volume
+  sheet:Calculators · Units  (16 items, 2 issues)  path: more → Calculators Water Change, Dosing, Volume → Units
+  sheet:Today Is Your List  (4 items, 0 issues)  path: more → Quick Tips → Next
+
+== toasts seen
+
+== notes

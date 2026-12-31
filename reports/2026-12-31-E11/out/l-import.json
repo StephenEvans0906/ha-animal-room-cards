@@ -1,0 +1,30 @@
+{
+ "rows": [
+  {
+   "label": "import 100 colonies",
+   "ms": 2175,
+   "preview": 92,
+   "save": 2083,
+   "button": "📥 Import 100 Colonies",
+   "toast": "✅ Imported 100 Colonies · 100 Linked To The Guide",
+   "bins": 100,
+   "withParent": 90,
+   "gens": 10
+  },
+  {
+   "label": "import 300 colonies",
+   "ms": 11520,
+   "preview": 90,
+   "save": 11430,
+   "button": "📥 Import 300 Colonies",
+   "toast": "✅ Imported 300 Colonies · 240 Linked To The Guide",
+   "bins": 300,
+   "withParent": 270,
+   "gens": 10
+  }
+ ],
+ "notes": [
+  "Bins export: 300 rows, 0.03 MB; heading: Name,Kind,Count,Count As Typed,Species,Rack Or Shelf,Line,Generation,From,Selected For,Split From,Added,Last Misted,Protein,Calcium,Mancae Seen,Top-Up,Problem,Q"
+ ],
+ "load": "2.52 2.79 4.46"
+}

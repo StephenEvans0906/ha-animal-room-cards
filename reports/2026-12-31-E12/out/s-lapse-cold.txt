@@ -1,0 +1,39 @@
+
+#### A: cancelled subscription, ends Jan 5 3:00 PM Phoenix
+  Pro: true
+  plan (reminders on): PRO ends 2027-01-05T22:00:00.000Z; 01-04:2t 01-05:2t 01-06:0t 01-07:0t 01-08:0t 01-09:0t 01-10:0t 01-11:0t 01-12:0t 01-13:0t 01-14:0t 01-15:0t 01-16:0t 01-17:0t · next 1799073000000
+  Jan 5 7:31 AM shade:
+  [siphon:task:feed|nano] Feed | Nano [Log It, In 2 Hours, Tomorrow] (stays when tapped)
+  [siphon:task:feed|reef] Feed | Reef [Log It, In 2 Hours, Tomorrow] (stays when tapped)
+  [siphon:summary] Siphon | Feeding Due: Reef, Nano (group summary: 2 Tasks; Feeding Due: Reef, Nano)
+  3 in the shade
+  01-05T18:00 Log It on Reef's feeding: 
+  [siphon:task:feed|nano] Feed | Nano [Log It, In 2 Hours, Tomorrow] (stays when tapped)
+  [siphon:summary] Siphon | Feeding Due: Reef, Nano (group summary: 2 Tasks; Feeding Due: Reef, Nano)
+  [siphon:task:feed|reef] Feed | Logged ✓ · Tap To Undo
+  3 in the shade
+  queue held by the phone: 1 tick(s)
+  2027-01-06 8:00 AM Siphon opened: Pro false; log entries +0; queue left on the phone [] (put back 0x); toast "⚠️ Not Logged: Logging From The Widget Comes With Siphon Pro"
+  ✗ the feeding the keeper ticked "Logged ✓" on is in the log (0 found)
+
+#### B: Pro ends with no warning (refund) on Jan 5 at noon
+  Pro: true
+  plan (reminders on): PRO; 01-04:2t 01-05:2t 01-06:2t 01-07:2t 01-08:2t 01-09:2t 01-10:2t 01-11:4t 01-12:4t 01-13:4t 01-14:4t 01-15:4t 01-16:4t 01-17:4t · next 1799073000000
+  Jan 5 7:31 AM shade:
+  [siphon:task:feed|nano] Feed | Nano [Log It, In 2 Hours, Tomorrow] (stays when tapped)
+  [siphon:task:feed|reef] Feed | Reef [Log It, In 2 Hours, Tomorrow] (stays when tapped)
+  [siphon:summary] Siphon | Feeding Due: Reef, Nano (group summary: 2 Tasks; Feeding Due: Reef, Nano)
+  3 in the shade
+  Jan 8 7:31 AM shade (Siphon not opened since the refund):
+  [siphon:task:feed|nano] Feed | Nano [Log It, In 2 Hours, Tomorrow] (stays when tapped)
+  [siphon:task:feed|reef] Feed | Reef [Log It, In 2 Hours, Tomorrow] (stays when tapped)
+  [siphon:summary] Siphon | Feeding Due: Reef, Nano (group summary: 2 Tasks; Feeding Due: Reef, Nano)
+  3 in the shade
+  01-08T18:00 Log It on Reef's feeding: 
+  [siphon:task:feed|nano] Feed | Nano [Log It, In 2 Hours, Tomorrow] (stays when tapped)
+  [siphon:summary] Siphon | Feeding Due: Reef, Nano (group summary: 2 Tasks; Feeding Due: Reef, Nano)
+  [siphon:task:feed|reef] Feed | Logged ✓ · Tap To Undo
+  3 in the shade
+  queue held by the phone: 1 tick(s)
+  2027-01-09 8:00 AM Siphon opened: Pro false; log entries +0; queue left on the phone [] (put back 0x); toast "⚠️ Not Logged: Logging From The Widget Comes With Siphon Pro"
+  ✗ the feeding the keeper ticked "Logged ✓" on is in the log (0 found)

@@ -1,0 +1,53 @@
+        # Money
+        [Search]
+          [Previous Month (disabled)]
+          # January 2027
+          [Next Month (disabled)]
+            $0
+            In
+            Nothing Sold
+            $13
+            Spent
+            1 Purchase
+            −$13
+            Net
+            This Month
+          [Purchase]
+          [Sale Or Trade]
+        # Latest
+            Leaf Litter
+            Jan 11 · Isopods
+            −$12.99
+        [See All Money ›]
+        # 2027
+            [January 2027: In $0, Spent $12.99 (pressed)]
+            [February 2027: Not Yet (disabled)]
+            [March 2027: Not Yet (disabled)]
+            [April 2027: Not Yet (disabled)]
+            [May 2027: Not Yet (disabled)]
+            [June 2027: Not Yet (disabled)]
+            [July 2027: Not Yet (disabled)]
+            [August 2027: Not Yet (disabled)]
+            [September 2027: Not Yet (disabled)]
+            [October 2027: Not Yet (disabled)]
+            [November 2027: Not Yet (disabled)]
+            [December 2027: Not Yet (disabled)]
+        # Breakdown
+            Category
+            In
+            Spent
+            Net
+            Isopods
+            —
+            $12.99
+            −$12.99
+          [Breeder Money Money in and out, profit and average price per species]
+      [Log Something]
+        [Colonies]
+        [Today , 5 Due]
+        [Log]
+        [Money]
+        [More]
+  ✅ Logged: Jan 11 · General · Bought · $12.99 · Leaf Litter
+  [Undo]
+[input: ]

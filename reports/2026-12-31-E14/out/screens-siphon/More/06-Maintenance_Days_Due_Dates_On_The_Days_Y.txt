@@ -1,0 +1,34 @@
+            # Siphon : Tanks
+            [Search]
+            [Add A Tank]
+            [More Options]
+            · Try anything on it: nothing in it is real, and it isn't in your Money.
+            Sample Tank
+            [Remove Sample Tank]
+            [Today: 3 Due]
+            [Tanks 1]
+            [Supplies (pressed)]
+            # Supplies
+            No Supplies Tracked Yet
+            Add food, test kits or medicine to see when they run low.
+            [Add A Supply]
+          [Log Something]
+            # Maintenance Days
+            [Close]
+          Days You Do Tank Work
+            [Monday]
+            [Tuesday]
+            [Wednesday]
+            [Thursday]
+            [Friday]
+            [Saturday]
+            [Sunday]
+          Move Due Dates
+            [Earlier]
+            [Closest (pressed)]
+            [Later]
+          Jobs still follow their schedules; their due dates move to these days.
+          With one day a week, a job lands every 1 or 2 weeks; its schedule line says which.
+            [Cancel]
+            [Save]
+  Press Back Again To Leave

@@ -1,0 +1,31 @@
+leaflitter: 11 screens, 46 boots, 71s, 2 notes
+
+== label-not-in-name (1 distinct)
+  button.stbtn.k-btn.sec[id=stpgp] shows "back" but is named "Previous Page" (missing: back)    ← 1 screen(s): sheet:Pet Sitter Sheet
+== order (1 distinct)
+  button.x.k-x[id=close] order=9 flex-direction=    ← 3 screen(s): sheet:Export | sheet:Species Guide | sheet:Add A Supply
+== small (2 distinct)
+  input[id=aw_from] 4x48 "Leave" (size from: :is(.k-sheet, .k-full) :is(input:not([type=checkbox]):not([type=radio])    ← 1 screen(s): sheet:✈️ Away Mode
+  input[id=aw_to] 4x48 "Back" (size from: :is(.k-sheet, .k-full) :is(input:not([type=checkbox]):not([type=radio])    ← 1 screen(s): sheet:✈️ Away Mode
+
+== screens
+  sheet:Pro  (4 items, 0 issues)  path: more → ^Pro\b
+  sheet:Pet Sitter Sheet  (34 items, 1 issues)  path: more → ^Pet Sitter Sheet
+  sheet:Export  (10 items, 1 issues)  path: more → ^Export CSV
+  page More:More  (32 items, 0 issues)  path: more → ^Save A Backup
+  sheet:Daily Reminder  (6 items, 0 issues)  path: more → ^Daily Reminder
+  sheet:✈️ Away Mode  (6 items, 2 issues)  path: more → ^Away Mode
+  sheet:Species Guide  (3 items, 1 issues)  path: more → ^Species Guide
+  sheet:Add A Supply  (12 items, 1 issues)  path: more → ^Add Supply
+  sheet:Maintenance Days  (16 items, 0 issues)  path: more → ^Maintenance Days
+  sheet:Automatic Backup  (3 items, 0 issues)  path: more → ^Save A Backup → Automatic Backup None Yet (Made Weekly)
+  sheet:Phone Data  (4 items, 0 issues)  path: more → ^Save A Backup → Phone Data 3 Colonies · 8 Log Entries
+
+== toasts seen
+  more → ^Save A Backup: "✅ Ready To Save: leaflitter-backup-2026-12-24.json"
+  more → ^Save A Backup → Automatic Backup None Yet (Made Weekly): "✅ Ready To Save: leaflitter-backup-2026-12-24.json"
+  more → ^Save A Backup → Phone Data 3 Colonies · 8 Log Entries: "✅ Ready To Save: leaflitter-backup-2026-12-24.json"
+
+== notes
+  gone: more ^Backup
+  gone: more ^Cloud Backup

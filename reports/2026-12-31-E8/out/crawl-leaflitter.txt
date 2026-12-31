@@ -1,0 +1,115 @@
+leaflitter: 52 screens, 311 boots, 675s, 0 notes
+
+== contrast (5 distinct)
+  2.88:1 < 4.5 "Protein (e.g. Fish Flakes)" #8c8672 on #443f2a, 15px/600 opacity 0.43 <span.iso-tjl> color from "inherited", fill from <button.k-chip.iso-tj.done>    ← 1 screen(s): page Today:Today
+  2.05:1 < 4.5 "Done" #766d55 on #443f2a, 12px/600 opacity 0.43 <small> color from ".iso-tj.done small", fill from <button.k-chip.iso-tj.done>    ← 1 screen(s): page Today:Today
+  2.88:1 < 4.5 "Calcium (e.g. Cuttlebone)" #8c8672 on #443f2a, 15px/600 opacity 0.43 <span.iso-tjl> color from "inherited", fill from <button.k-chip.iso-tj.done>    ← 1 screen(s): page Today:Today
+  2.24:1 < 4.5 "Making the preview…" #b8ac98 on #ffffff, 14px/400 <p.sthint> color from "#sitterov .sthint", fill from <div.stprev[id=stprev]>    ← 1 screen(s): sheet:Pet Sitter Sheet
+  4.09:1 < 4.5 "Archive" #e8735a on #46311f, 16px/600 <button.link.danger.footarch[id=archbtn]> color from ":host .link.danger", fill from <button.link.danger.footarch[id=archbtn]>    ← 3 screen(s): sheet:Dairy Cow · Details | sheet:Powder Orange · Details | sheet:Rubber Ducky · Details
+== glued (3 distinct)
+  button.nmb.k-row.k-card[data-open=Dairy Cow] name "Dairy Cow~50 New · Mancae Dec 24": "Dairy Cow|~50"    ← 1 screen(s): page Colonies:Leaflitter: Colonies
+  button.nmb.k-row.k-card[data-open=Powder Orange] name "Powder Orange~25 New": "owder Orange|~25"    ← 1 screen(s): page Colonies:Leaflitter: Colonies
+  button.nmb.k-row.k-card[data-open=Rubber Ducky] name "Rubber Ducky~24 New": "Rubber Ducky|~24"    ← 1 screen(s): page Colonies:Leaflitter: Colonies
+== label-not-in-name (3 distinct)
+  button.k-stats[data-tab=today] shows "3 colonies 99 isopods 0 due 0 problems" but is named "Today: 0 Due" (missing: colonies 99 isopods problems)    ← 1 screen(s): page Colonies:Leaflitter: Colonies
+  button.stbtn.k-btn.sec[id=stpgp] shows "back" but is named "Previous Page" (missing: back)    ← 1 screen(s): sheet:Pet Sitter Sheet
+  select[id=ev] shows "count updateprotein e.g. fish flakes calcium e.g. " but is named "What Happened" (missing: count updateprotein e.g. fish flakes calcium)    ← 3 screen(s): sheet:Dairy Cow · History | sheet:Powder Orange · History | sheet:Rubber Ducky · History
+== order (9 distinct)
+  button.x.k-x order=9 flex-direction=    ← 9 screen(s): sheet:Colony Tools | sheet:Sales Log | sheet:Add Several Bins …
+  button.x.k-x[id=close] order=-1 flex-direction=    ← 17 screen(s): sheet:Add A Colony | sheet:Search | sheet:Dairy Cow · Overview …
+  button.x.k-x[id=isosheetx] order=9 flex-direction=    ← 1 screen(s): sheet:Log
+  button.x.k-x[id=isochx] order=9 flex-direction=    ← 2 screen(s): sheet:Room Over Time | sheet:Breeder Money
+  button.x.k-x[id=tsortx] order=9 flex-direction=    ← 1 screen(s): sheet:Sort Colonies
+  button.x.k-x[id=tracksx] order=9 flex-direction=    ← 1 screen(s): sheet:Racks And Shelves
+  button.x.k-x[id=close] order=9 flex-direction=    ← 6 screen(s): sheet:Sale | sheet:Add A Supply | sheet:Species Guide …
+  button.k-sback.ltback[id=ltback] order=-2 flex-direction=    ← 2 screen(s): sheet:Dairy Cow · History | sheet:Count Estimate: Dairy Cow
+  button.x.k-x[id=estx] order=9 flex-direction=    ← 2 screen(s): sheet:Count Estimate: Dairy Cow | sheet:Count Estimate: Powder Orange
+== small (21 distinct)
+  button.iso-tbn[data-open=Dairy Cow] textx40 "Dairy Cow Done" (size from: .iso-tbn)    ← 1 screen(s): page Today:Today
+  button.iso-tbn[data-open=Powder Orange] textx40 "Powder Orange Done" (size from: .iso-tbn)    ← 1 screen(s): page Today:Today
+  button.k-chip 48x44 "Dairy Cow" (size from: .iso-lt .iso-ltcols > .k-chip)    ← 1 screen(s): sheet:Log
+  button.k-chip 48x44 "Powder Orange" (size from: .iso-lt .iso-ltcols > .k-chip)    ← 1 screen(s): sheet:Log
+  button.k-chip 48x44 "Rubber Ducky" (size from: .iso-lt .iso-ltcols > .k-chip)    ← 1 screen(s): sheet:Log
+  input[id=aw_from] 4x48 "Leave" (size from: :is(.k-sheet, .k-full) :is(input:not([type=checkbox]):not([type=radio])    ← 1 screen(s): sheet:✈️ Away Mode
+  input[id=aw_to] 4x48 "Back" (size from: :is(.k-sheet, .k-full) :is(input:not([type=checkbox]):not([type=radio])    ← 1 screen(s): sheet:✈️ Away Mode
+  button.mbar textx26 "January 2026: In $0, Spent $0" (size from: content)    ← 1 screen(s): sheet:Money · Breakdown
+  button.mbar textx26 "February 2026: In $0, Spent $0" (size from: content)    ← 1 screen(s): sheet:Money · Breakdown
+  button.mbar textx26 "March 2026: In $0, Spent $0" (size from: content)    ← 1 screen(s): sheet:Money · Breakdown
+  button.mbar textx26 "April 2026: In $0, Spent $0" (size from: content)    ← 1 screen(s): sheet:Money · Breakdown
+  button.mbar textx26 "May 2026: In $0, Spent $0" (size from: content)    ← 1 screen(s): sheet:Money · Breakdown
+  button.mbar textx26 "June 2026: In $0, Spent $0" (size from: content)    ← 1 screen(s): sheet:Money · Breakdown
+  button.mbar textx26 "July 2026: In $0, Spent $0" (size from: content)    ← 1 screen(s): sheet:Money · Breakdown
+  button.mbar textx26 "August 2026: In $0, Spent $0" (size from: content)    ← 1 screen(s): sheet:Money · Breakdown
+  button.mbar textx26 "September 2026: In $0, Spent $" (size from: content)    ← 1 screen(s): sheet:Money · Breakdown
+  button.mbar textx26 "October 2026: In $0, Spent $0" (size from: content)    ← 1 screen(s): sheet:Money · Breakdown
+  button.mbar textx26 "November 2026: In $0, Spent $0" (size from: content)    ← 1 screen(s): sheet:Money · Breakdown
+  button.mbar.on textx26 "December 2026: In $35, Spent $" (size from: content)    ← 1 screen(s): sheet:Money · Breakdown
+  button.mrow.mrowbtn.k-row 412x44 "Isopods $35 — +$35 1 Sale (10 " (size from: :where(.mtable) > .mrow.k-row)    ← 1 screen(s): sheet:Money · Breakdown
+  button.mrow.mrowbtn.k-row 412x44 "Supplies — $12.99 −$12.99 1 Pu" (size from: :where(.mtable) > .mrow.k-row)    ← 1 screen(s): sheet:Money · Breakdown
+== small-known (1 distinct)
+  Money chart month bars (accepted in docs/launch/notes/a11y.md: 28-30px, the table has the same months)    ← 12 screen(s): page Money:Money | page Money:Money | page Money:Money …
+== tabindex-1 (6 distinct)
+  radio button.k-chip "Powder Orange" has tabindex=-1    ← 1 screen(s): sheet:Log
+  radio button.k-chip "Rubber Ducky" has tabindex=-1    ← 1 screen(s): sheet:Log
+  tab button[id=kdt-growth] "Growth" has tabindex=-1    ← 9 screen(s): sheet:Dairy Cow · Overview | sheet:Powder Orange · Overview | sheet:Rubber Ducky · Overview …
+  tab button[id=kdt-log] "History" has tabindex=-1    ← 9 screen(s): sheet:Dairy Cow · Overview | sheet:Powder Orange · Overview | sheet:Rubber Ducky · Overview …
+  tab button[id=kdt-details] "Details" has tabindex=-1    ← 9 screen(s): sheet:Dairy Cow · Overview | sheet:Powder Orange · Overview | sheet:Rubber Ducky · Overview …
+  tab button[id=kdt-overview] "Overview" has tabindex=-1    ← 9 screen(s): sheet:Dairy Cow · History | sheet:Dairy Cow · Growth | sheet:Dairy Cow · Details …
+
+== screens
+  page Colonies:Leaflitter: Colonies  (31 items, 4 issues)  path: main
+  page Today:Today  (30 items, 5 issues)  path: today
+  page Log:Log  (32 items, 0 issues)  path: log
+  page Money:Money  (51 items, 12 issues)  path: money
+  page More:More  (32 items, 0 issues)  path: more
+  sheet:Colony Tools  (7 items, 1 issues)  path: menu
+  sheet:Add A Colony  (11 items, 1 issues)  path: add
+  sheet:Log  (28 items, 6 issues)  path: logsheet
+  sheet:Search  (3 items, 1 issues)  path: search
+  sheet:Dairy Cow · Overview  (25 items, 4 issues)  path: detail
+  sheet:Powder Orange · Overview  (25 items, 4 issues)  path: detail2
+  sheet:Room Over Time  (2 items, 1 issues)  path: main → Room Over Time
+  sheet:Sort Colonies  (7 items, 1 issues)  path: main → Sort Colonies: Name
+  sheet:Rubber Ducky · Overview  (25 items, 4 issues)  path: main → Rubber Ducky~24 New
+  sheet:Racks And Shelves  (7 items, 1 issues)  path: main → Set Racks And Shelves
+  sheet:✈️ Away Mode  (6 items, 2 issues)  path: today → ✈️ Going Away?
+  sheet:Sale  (17 items, 1 issues)  path: money → Sale Or Trade
+  sheet:Money · Breakdown  (38 items, 14 issues)  path: money → See All Money ›
+  sheet:Sales Log  (9 items, 1 issues)  path: money → Sales Log Every sale with buyers, the Buyer Book and your Av
+  sheet:Breeder Money  (5 items, 1 issues)  path: money → Breeder Money Money in and out, profit and average price per
+  sheet:Add A Supply  (12 items, 1 issues)  path: more → Add Supply
+  sheet:Species Guide  (3 items, 1 issues)  path: more → Species Guide Care for popular species and morphs
+  sheet:Daily Reminder  (6 items, 0 issues)  path: more → Daily Reminder Off
+  sheet:Maintenance Days  (16 items, 0 issues)  path: more → Maintenance Days Off
+  sheet:Pet Sitter Sheet  (33 items, 2 issues)  path: more → Pet Sitter Sheet Feeding days, checks and contacts for whoev
+  sheet:Automatic Backup  (3 items, 0 issues)  path: more → Automatic Backup None Yet (Made Weekly)
+  sheet:Phone Data  (4 items, 0 issues)  path: more → Phone Data 3 Colonies · 8 Log Entries
+  sheet:What's New  (3 items, 0 issues)  path: more → What's New Notes for recent versions
+  sheet:Add Several Bins  (8 items, 1 issues)  path: menu → Add Several Bins A new species or line in numbered bins, all
+  sheet:Split Into New Bins  (9 items, 1 issues)  path: menu → Split Into New Bins Move part of a colony into one or more n
+  sheet:Cull Or Sell Out  (15 items, 1 issues)  path: menu → Cull Or Sell Out Take some or all out of a colony: sold, cul
+  sheet:Dairy Cow · History  (35 items, 6 issues)  path: logsheet → Count
+  sheet:Count Estimate: Dairy Cow  (21 items, 2 issues)  path: logsheet → Count Estimate
+  sheet:Edit Dairy Cow  (34 items, 1 issues)  path: detail → Edit Dairy Cow
+  sheet:Dairy Cow · Growth  (22 items, 4 issues)  path: detail → Growth
+  sheet:Dairy Cow · Details  (27 items, 5 issues)  path: detail → Details
+  sheet:Add A Job  (9 items, 1 issues)  path: detail → Add A Job
+  sheet:Edit Powder Orange  (34 items, 1 issues)  path: detail2 → Edit Powder Orange
+  sheet:Powder Orange · Growth  (22 items, 4 issues)  path: detail2 → Growth
+  sheet:Powder Orange · History  (30 items, 5 issues)  path: detail2 → History
+  sheet:Powder Orange · Details  (27 items, 5 issues)  path: detail2 → Details
+  sheet:Edit Rubber Ducky  (34 items, 1 issues)  path: main → Rubber Ducky~24 New → Edit Rubber Ducky
+  sheet:Rubber Ducky · Growth  (22 items, 4 issues)  path: main → Rubber Ducky~24 New → Growth
+  sheet:Rubber Ducky · History  (28 items, 5 issues)  path: main → Rubber Ducky~24 New → History
+  sheet:Rubber Ducky · Details  (27 items, 5 issues)  path: main → Rubber Ducky~24 New → Details
+  sheet:Available List  (15 items, 1 issues)  path: money → Sales Log Every sale with buyers, the Buyer Book and your Av → Available List
+  sheet:Claims And Holds  (9 items, 1 issues)  path: money → Sales Log Every sale with buyers, the Buyer Book and your Av → Claims And Holds
+  sheet:Local Expo  (8 items, 1 issues)  path: money → Sales Log Every sale with buyers, the Buyer Book and your Av → Local Expo 1 Entry · 10 Isopods $35
+  sheet:Sale: Dairy Cow  (5 items, 1 issues)  path: money → Sales Log Every sale with buyers, the Buyer Book and your Av → Dairy Cow Dec 24 · 10 Sold · To Local Expo $35
+  sheet:Care Card: Dairy Cow  (15 items, 1 issues)  path: detail → Details → Edit Care
+  sheet:Count Estimate: Powder Orange  (20 items, 1 issues)  path: detail2 → Growth → Count Estimate
+  sheet:Care Card: Powder Orange  (15 items, 1 issues)  path: detail2 → Details → Edit Care
+
+== toasts seen
+
+== notes

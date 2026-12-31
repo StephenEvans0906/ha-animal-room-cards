@@ -1,0 +1,192 @@
+{
+ "rows": [
+  {
+   "label": "Count Update → Log",
+   "ms": 819,
+   "loud": true,
+   "kept": true,
+   "refused": 1,
+   "mem": "1383 → 1383",
+   "said": "⚠️ Not Saved: Couldn't save on this phone: No space left on device"
+  },
+  {
+   "label": "Split into a new bin → Log",
+   "ms": 818,
+   "loud": true,
+   "kept": true,
+   "refused": 1,
+   "mem": "1383 → 1383",
+   "said": "⚠️ Not Split: Couldn't save on this phone: No space left on device"
+  },
+  {
+   "label": "Today chip (By Bin)",
+   "ms": 978,
+   "loud": true,
+   "kept": true,
+   "refused": 1,
+   "mem": "1383 → 1383",
+   "said": "⚠️ Not Saved: Couldn't save on this phone: No space left on device"
+  },
+  {
+   "label": "Log All Due",
+   "ms": 1530,
+   "loud": true,
+   "kept": true,
+   "refused": 1,
+   "mem": "1383 → 1383",
+   "said": "⚠️ Tended 30 Bins: 0 Jobs Done · Not Done: Dairy Cow A-1 (Couldn't save on this phone: No space left"
+  },
+  {
+   "label": "Add a colony",
+   "ms": 648,
+   "loud": true,
+   "kept": true,
+   "refused": 1,
+   "mem": "1383 → 1383",
+   "said": "⚠️ Not Added: Couldn't save on this phone: No space left on device"
+  },
+  {
+   "label": "Edit Bin → Save (rack)",
+   "ms": 648,
+   "loud": true,
+   "kept": true,
+   "refused": 1,
+   "mem": "1383 → 1383",
+   "said": "⚠️ Not Saved: No space left on device"
+  },
+  {
+   "label": "Money: Sale → Save",
+   "ms": 672,
+   "loud": true,
+   "kept": true,
+   "refused": 1,
+   "mem": "1383 → 1383",
+   "said": "⚠️ Not Saved: Couldn't save on this phone: No space left on device"
+  },
+  {
+   "label": "Restore → Replace Everything",
+   "ms": 441,
+   "loud": true,
+   "kept": true,
+   "refused": 1,
+   "mem": "1383 → 1383",
+   "said": "⚠️ Not Restored: the copy of this phone's data couldn't be kept, so nothing changed (No space left o"
+  },
+  {
+   "label": "Import a spreadsheet",
+   "ms": 1020,
+   "loud": true,
+   "kept": true,
+   "refused": 2,
+   "mem": "1383 → 1383",
+   "said": "⚠️ Nothing Imported: Row 2: Couldn't save on this phone: No space left on device"
+  },
+  {
+   "label": "Edit Bin → rename (58 entries; room for a few saves)",
+   "ms": 13222,
+   "loud": false,
+   "kept": false,
+   "refused": 1,
+   "mem": "1383 → 1383",
+   "said": "✅ Saved: Dairy Cow A-3 Keepers · Renamed From Dairy Cow A-3 · 58 Log Entries Moved · ⚠️ 1 Not Moved"
+  }
+ ],
+ "notes": [
+  "after the full-phone rename: bin \"Dairy Cow A-3 Keepers\" exists, \"Dairy Cow A-3\" doesn't exist; entries under the new name 58, under the old 0",
+  "restart: 30 bins, 1383 entries (was 30 / 1383 before the refused saves); errors 0; under \"Dairy Cow A-3 Keepers\" 58, under \"Dairy Cow A-3\" 0",
+  "files: tanks.json 31K, log.json 436K, auto-backup.json.new 467K, auto-backup.json 467K, tanks.json.new 31K, log.json.new 436K"
+ ],
+ "paths": [
+  {
+   "label": "Count Update → Log",
+   "ms": 819,
+   "refused": 1,
+   "said": "⚠️ Not Saved: Couldn't save on this phone: No space left on device",
+   "kept": true,
+   "loud": true,
+   "mem": "1383 → 1383"
+  },
+  {
+   "label": "Split into a new bin → Log",
+   "ms": 818,
+   "refused": 1,
+   "said": "⚠️ Not Split: Couldn't save on this phone: No space left on device",
+   "kept": true,
+   "loud": true,
+   "mem": "1383 → 1383"
+  },
+  {
+   "label": "Today chip (By Bin)",
+   "ms": 978,
+   "refused": 1,
+   "said": "⚠️ Not Saved: Couldn't save on this phone: No space left on device",
+   "kept": true,
+   "loud": true,
+   "mem": "1383 → 1383"
+  },
+  {
+   "label": "Log All Due",
+   "ms": 1530,
+   "refused": 1,
+   "said": "⚠️ Tended 30 Bins: 0 Jobs Done · Not Done: Dairy Cow A-1 (Couldn't save on this phone: No space left on device), Dairy Cow A-1 (Couldn't save on this phone: No ",
+   "kept": true,
+   "loud": true,
+   "mem": "1383 → 1383"
+  },
+  {
+   "label": "Add a colony",
+   "ms": 648,
+   "refused": 1,
+   "said": "⚠️ Not Added: Couldn't save on this phone: No space left on device",
+   "kept": true,
+   "loud": true,
+   "mem": "1383 → 1383"
+  },
+  {
+   "label": "Edit Bin → Save (rack)",
+   "ms": 648,
+   "refused": 1,
+   "said": "⚠️ Not Saved: No space left on device",
+   "kept": true,
+   "loud": true,
+   "mem": "1383 → 1383"
+  },
+  {
+   "label": "Money: Sale → Save",
+   "ms": 672,
+   "refused": 1,
+   "said": "⚠️ Not Saved: Couldn't save on this phone: No space left on device",
+   "kept": true,
+   "loud": true,
+   "mem": "1383 → 1383"
+  },
+  {
+   "label": "Restore → Replace Everything",
+   "ms": 441,
+   "refused": 1,
+   "said": "⚠️ Not Restored: the copy of this phone's data couldn't be kept, so nothing changed (No space left on device)",
+   "kept": true,
+   "loud": true,
+   "mem": "1383 → 1383"
+  },
+  {
+   "label": "Import a spreadsheet",
+   "ms": 1020,
+   "refused": 2,
+   "said": "⚠️ Nothing Imported: Row 2: Couldn't save on this phone: No space left on device",
+   "kept": true,
+   "loud": true,
+   "mem": "1383 → 1383"
+  },
+  {
+   "label": "Edit Bin → rename (58 entries; room for a few saves)",
+   "ms": 13222,
+   "refused": 1,
+   "said": "✅ Saved: Dairy Cow A-3 Keepers · Renamed From Dairy Cow A-3 · 58 Log Entries Moved · ⚠️ 1 Not Moved",
+   "kept": false,
+   "loud": false,
+   "mem": "1383 → 1383"
+  }
+ ],
+ "load": "1.98 2.84 4.64"
+}

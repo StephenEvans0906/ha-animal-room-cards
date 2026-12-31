@@ -1,0 +1,58 @@
+            # Money
+            # Money
+            [Search Transactions]
+            [Previous Month (disabled)]
+            [Period: January 2027. Change Period]
+            [Next Month (disabled)]
+            $30
+            In
+            1 Sale
+            $0
+            Spent
+            Nothing Bought
+            +$30
+            Net
+            January 2027
+            [Purchase]
+            [Sale]
+            # Latest
+            Blue Dream Shrimp
+            Jan 4 · Sold · Shrimp 10
+            +$30
+            [See All Money ›]
+            1 Sale · 10 Sold · Avg $3 Each
+            [January 2027: In $30, Spent $0 (pressed)]
+            [February 2027: Not Yet (disabled)]
+            [March 2027: Not Yet (disabled)]
+            [April 2027: Not Yet (disabled)]
+            [May 2027: Not Yet (disabled)]
+            [June 2027: Not Yet (disabled)]
+            [July 2027: Not Yet (disabled)]
+            [August 2027: Not Yet (disabled)]
+            [September 2027: Not Yet (disabled)]
+            [October 2027: Not Yet (disabled)]
+            [November 2027: Not Yet (disabled)]
+            [December 2027: Not Yet (disabled)]
+            In
+            Spent
+            [tab: Breakdown (selected)]
+            [tab: Transactions]
+            [Category (pressed)]
+            [Tank]
+            [Item]
+            [Who]
+            [Sort By Category]
+            [Sort By In]
+            [Sort By Spent]
+            [Sort By Net]
+            [Shrimp $30 — +$30 1 Sale (10 Sold) · Last Jan 4]
+            [Tank Journal]
+            [Export January 2027]
+      [Log A Purchase Or Sale]
+    [tab: Tanks]
+    [tab: Today, 8 Due]
+    [tab: Log]
+    [tab: Money (selected)]
+    [tab: More]
+  Logged: Sale · Shrimp 10 · 10 Blue Dream Shrimp · $30
+  [Undo]

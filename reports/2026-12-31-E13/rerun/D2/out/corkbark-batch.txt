@@ -1,0 +1,7 @@
+seed 77000: 85 steps, 18 s, FAIL step 84 monkey: [silent-tap] tap "kmonth" showed nothing
+seed 77001: 70 steps, 10 s, FAIL step 69 monkey: [silent-tap] tap "kmonth" showed nothing
+seed 77002: 94 steps, 18 s, FAIL step 93 bulk: [bulk] Done For All (feed): animal bo got 0 entries, expected 1 (toast: ✅ Logged: 1 Fed)
+seed 77003: 72 steps, 12 s, FAIL step 71 monkey: [silent-tap] tap "kmonth" showed nothing
+TOTAL 321 steps in 4 sessions, 58 s; failures by invariant: {"silent-tap/monkey":[77000,77001,77003],"bulk/bulk":[77002]}
+known findings hit: {}
+actions (done/tried): monkey 90/90, forSale 21/33, quickfeed 8/25, culture 22/22, logEntry 2/18, away 12/12, addAnimal 14/14, editEntry 12/27, bulk 4/22, day 9/9, money 20/20, restart 4/4, undo 8/12, roundTrip 1/1, freezer 9/9, importNew 0/3

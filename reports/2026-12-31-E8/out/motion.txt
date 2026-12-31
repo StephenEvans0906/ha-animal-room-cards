@@ -1,0 +1,12 @@
+siphon: 1 shown elements move on "#nav_tanks" with Reduce Motion OFF (the check sees motion)
+siphon: 9 screens with Reduce Motion ON: nothing moves
+siphon: 16 rule declarations move something; 1 selectors with no reduce rule over them in their root:
+   NOT COVERED every root (kit): details.k-fsect > summary::after { transition: transform .15s }
+corkbark: 1 shown elements move on "[data-act=mainmenu]" with Reduce Motion OFF (the check sees motion)
+corkbark: 8 screens with Reduce Motion ON: nothing moves
+corkbark: 3 rule declarations move something; 1 selectors with no reduce rule over them in their root:
+   NOT COVERED every root (kit): details.k-fsect > summary::after { transition: transform .15s }
+leaflitter: 0 shown elements move on "[data-isotool=tools]" with Reduce Motion OFF (the check sees motion)
+leaflitter: 8 screens with Reduce Motion ON: nothing moves
+leaflitter: 4 rule declarations move something; 1 selectors with no reduce rule over them in their root:
+   NOT COVERED every root (kit): details.k-fsect > summary::after { transition: transform .15s }

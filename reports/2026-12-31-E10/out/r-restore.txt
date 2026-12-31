@@ -1,0 +1,36 @@
+Siphon's backup                                | Siphon: ok {"tanks":1,"activeTanks":1,"archivedTanks":0,"log":0,"supplies":0,"deleted":0} | Corkbark: refused: This Isn't A Corkbark Backup File | Leaflitter: refused: That file isn't a Leaflitter backup. Use More → Save A Backup File.
+Corkbark's backup                              | Siphon: refused: That file isn't a Siphon backup. Use Export → Full Backup. | Corkbark: ok {"animals":1,"log":0,"freezer":0,"photos":0,"damaged":0,"undated":0} | Leaflitter: refused: That file isn't a Leaflitter backup. Use More → Save A Backup File.
+Leaflitter's backup                            | Siphon: refused: That file isn't a Siphon backup. Use Export → Full Backup. | Corkbark: refused: This Isn't A Corkbark Backup File | Leaflitter: ok {"tanks":1,"activeTanks":1,"archivedTanks":0,"log":0,"supplies":0,"deleted":0}
+the Reptiles dashboard card's backup           | Siphon: refused: That file isn't a Siphon backup. Use Export → Full Backup. | Corkbark: refused: This Backup Is From A Newer Version: Update The App First | Leaflitter: refused: That file isn't a Leaflitter backup. Use More → Save A Backup File.
+own, version 2                                 | Siphon: refused: This backup was made by a newer version. Update the app first. | Corkbark: refused: This Backup Is From A Newer Version: Update The App First | Leaflitter: refused: This backup was made by a newer version. Update the app first.
+own, version "1" (text)                        | Siphon: refused: That file isn't a Siphon backup (its version number is damaged). | Corkbark: ok {"animals":1,"log":0,"freezer":0,"photos":0,"damaged":0,"undated":0} | Leaflitter: ok {"tanks":1,"activeTanks":1,"archivedTanks":0,"log":0,"supplies":0,"deleted":0}
+own, version 99.5                              | Siphon: refused: That file isn't a Siphon backup (its version number is damaged). | Corkbark: refused: This Backup Is From A Newer Version: Update The App First | Leaflitter: refused: This backup was made by a newer version. Update the app first.
+own, no version                                | Siphon: ok {"tanks":1,"activeTanks":1,"archivedTanks":0,"log":0,"supplies":0,"deleted":0} | Corkbark: refused: This Backup Is From A Newer Version: Update The App First | Leaflitter: ok {"tanks":1,"activeTanks":1,"archivedTanks":0,"log":0,"supplies":0,"deleted":0}
+own, cut off half way                          | Siphon: refused: This Backup Is Damaged Or Cut Off: Export It Again | Corkbark: refused: This Backup File Is Damaged Or Cut Off: Nothing Was Changed | Leaflitter: refused: That file isn't a Leaflitter backup (it can't be read).
+own, last byte gone                            | Siphon: refused: This Backup Is Damaged Or Cut Off: Export It Again | Corkbark: refused: This Backup File Is Damaged Or Cut Off: Nothing Was Changed | Leaflitter: refused: That file isn't a Leaflitter backup (it can't be read).
+own, BOM                                       | Siphon: ok {"tanks":1,"activeTanks":1,"archivedTanks":0,"log":0,"supplies":0,"deleted":0} | Corkbark: ok {"animals":1,"log":0,"freezer":0,"photos":0,"damaged":0,"undated":0} | Leaflitter: ok {"tanks":1,"activeTanks":1,"archivedTanks":0,"log":0,"supplies":0,"deleted":0}
+own, read as UTF-16 (a file saved as Unicode)  | Siphon: refused: That isn't a Siphon backup file. | Corkbark: refused: This Isn't A Corkbark Backup File | Leaflitter: refused: That file isn't a Leaflitter backup (it can't be read).
+own, trailing junk                             | Siphon: refused: This Backup Is Damaged Or Cut Off: Export It Again | Corkbark: refused: This Backup File Is Damaged Or Cut Off: Nothing Was Changed | Leaflitter: refused: That file isn't a Leaflitter backup (it can't be read).
+empty file                                     | Siphon: refused: That isn't a Siphon backup file. | Corkbark: refused: This Isn't A Corkbark Backup File | Leaflitter: refused: That file isn't a Leaflitter backup (it can't be read).
+null                                           | Siphon: refused: That isn't a Siphon backup file. | Corkbark: refused: This Isn't A Corkbark Backup File | Leaflitter: refused: That file isn't a Leaflitter backup. Use More → Save A Backup File.
+[]                                             | Siphon: refused: That isn't a Siphon backup file. | Corkbark: refused: This Isn't A Corkbark Backup File | Leaflitter: refused: That file isn't a Leaflitter backup. Use More → Save A Backup File.
+a number                                       | Siphon: refused: That isn't a Siphon backup file. | Corkbark: refused: This Isn't A Corkbark Backup File | Leaflitter: refused: That file isn't a Leaflitter backup. Use More → Save A Backup File.
+
+-- two records with one id / one uid --
+Siphon, 2 tanks with id t1 + 2 log entries with id l1: ok, tanks Reef, log 1; skipped ["tanks: duplicate Shrimp Rack","log: duplicate wc"]
+Siphon, 2 tanks with one uid: ok, tanks Reef(local-mybe7j2c-6-ssbkdf) / Shrimp(local-mybe7j2c-7-895eny)
+Corkbark, 2 animals with id pip: ok, Pip / Pippa (ids pip, pip)
+   on the phone: 2 animals in the model; tiles ["pip:🐍PipBall PythonNext Feed Dec ","pip:🐍PippaBall PythonNext Feed De"]; errors 0
+   tapping the tile "PipBal…" opens: "Pippa"
+   tapping the tile "PippaB…" opens: "Pippa"
+   model.byId.pip is Pippa (one of the two); Pip's feed shows on: Pip fed 2026-12-20, Pippa fed 2026-12-20
+Leaflitter, 2 bins with id b1: ok, Dairy Cow (ids b1)
+
+-- script in names, on each app's Restore sheet --
+Corkbark Restore sheet: markup 0; text "Restore This Backup?2 Animals, 0 Log Entries, 0 Feeder Sizes.Everything on this phone now is replaced.CancelRestore"
+Leaflitter Restore: markup 0; sheet "It has 2 colonies, 0 log entries, 0 supplies. Everything on this phone now is replaced. A copy of it is kept first, so Undo Restore can bring it back. Replace E"
+
+-- 50 MB backups (time and memory to read) --
+Siphon: 61.6 MB (150,000 log entries) read in 3567 ms, heap +108 MB: ok {"tanks":1,"activeTanks":1,"archivedTanks":0,"log":150000,"supplies":0,"deleted":0}
+Corkbark: 59.5 MB (150,000 log entries) read in 918 ms, heap +82 MB: ok {"animals":1,"log":150000,"freezer":0,"photos":0,"damaged":0,"undated":0}
+Leaflitter: 64.5 MB (150,000 log entries) read in 5065 ms, heap +-196 MB: ok {"tanks":1,"activeTanks":1,"archivedTanks":0,"log":150000,"supplies":0,"deleted":0}

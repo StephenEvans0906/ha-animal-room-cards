@@ -1,0 +1,23 @@
+            # Today
+            [Search]
+            Monday, January 4
+            0 Of 3 Done
+            # Due Now
+            [30% Water Change, Sample: Planted 20]
+            [Log: 30% Water Change, Sample: Planted 20]
+            [Dose All-In-One Fertilizer · 2 mL, Sample: Planted 20]
+            [Log: Dose All-In-One Fertilizer · 2 mL, Sample: Planted 20]
+            # Feeding
+            [Feed Micro Pellets, Sample: Planted 20]
+            [Log: Feed Micro Pellets, Sample: Planted 20]
+            # Upcoming
+            [Sun, Jan 10: Water Test, Sample: Planted 20]
+            · Try anything on it: nothing in it is real, and it isn't in your Money.
+            Sample Tank
+            [Remove Sample Tank]
+    [tab: Tanks]
+    [tab: Today, 3 Due (selected)]
+    [tab: Log]
+    [tab: Money]
+    [tab: More]
+  Press Back Again To Leave

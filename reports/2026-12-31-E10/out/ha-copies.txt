@@ -1,0 +1,27 @@
+Siphon fish_tank_update add tank (newline): added as "Reef\nTank"
+Siphon fish_tank_update add tank (tab): added as "Reef\tTank"
+Siphon fish_tank_update add tank (NUL): added as "Reef\u0000Tank"
+Siphon fish_tank_update add tank (bell + escape): added as "Reef\u0007\u001bTank"
+Siphon fish_tank_update add tank (CR): added as "Reef\rTank"
+Siphon fish_tank_update add tank (5,000 characters): added as "Longxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…(5000 chars)
+Siphon fish_tank_update add tank (markup): added as "<img src=xqz1 onerror=alert(1)>"
+Siphon fish_tank_update add tank (only spaces + NBSP): refused: Give the tank a name
+Siphon fish_tank_update add tank (line separator U+2028): added as "Reef Tank"
+Siphon fish_log Added, what (newline): saved what "Reef Tank", summary "2026-12-31 · Reef · Added · Reef Tank · 2"
+Siphon fish_log Added, what (tab): saved what "Reef Tank", summary "2026-12-31 · Reef · Added · Reef Tank · 2"
+Siphon fish_log Added, what (NUL): saved what "Reef\u0000Tank", summary "2026-12-31 · Reef · Added · Reef\u0000Tank · 2"
+Siphon fish_log Added, what (bell + escape): saved what "Reef\u0007\u001bTank", summary "2026-12-31 · Reef · Added · Reef\u0007\u001bTank · 2"
+Siphon fish_log Added, what (CR): saved what "Reef Tank", summary "2026-12-31 · Reef · Added · Reef Tank · 2"
+Siphon fish_log Added, what (5,000 characters): saved what "Longxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…(5000 chars), summary "2026-12-31 · Reef · Added · Longxxxxxxxxxxxxxxxxxxxxxxxxxxx…(5032 chars)
+Siphon fish_log Added, what (markup): saved what "<img Src=xqz1 Onerror=alert(1)>", summary "2026-12-31 · Reef · Added · <img Src=xqz1 Onerror=alert(1)> · 2"
+Siphon fish_log Added, what (only spaces + NBSP): refused: Say Which Animal
+Siphon fish_log Added, what (line separator U+2028): saved what "Reef Tank", summary "2026-12-31 · Reef · Added · Reef Tank · 2"
+Corkbark update add animal (newline): added as "Reef\nTank" id "reef_tank"
+Corkbark update add animal (tab): added as "Reef\tTank" id "reef_tank"
+Corkbark update add animal (NUL): added as "Reef\u0000Tank" id "reef_tank"
+Corkbark update add animal (bell + escape): added as "Reef\u0007\u001bTank" id "reef_tank"
+Corkbark update add animal (CR): added as "Reef\rTank" id "reef_tank"
+Corkbark update add animal (5,000 characters): added as "Longxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…(5000 chars) id "longxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…(5000 chars)
+Corkbark update add animal (markup): added as "<img src=xqz1 onerror=alert(1)>" id "img_src_xqz1_onerror_alert_1"
+Corkbark update add animal (only spaces + NBSP): refused: Give the animal a name
+Corkbark update add animal (line separator U+2028): added as "Reef Tank" id "reef_tank"

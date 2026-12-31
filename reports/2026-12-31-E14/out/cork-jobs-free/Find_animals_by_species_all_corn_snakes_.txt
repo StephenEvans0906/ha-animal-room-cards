@@ -1,0 +1,35 @@
+    # Corkbark
+      [Search]
+      [Add Animal]
+      [More Options]
+    [Today: 6 Due]
+      [All 5 (pressed)]
+      [Snakes 3]
+      [Lizards 1]
+      [Amphibians 1]
+      # Your Animals
+        [List (pressed)]
+        [Photo Cards]
+    # Snakes
+      [Noodle Ball Python ♂ Feed Overdue Since Jan 2 ⚖️ 395 g (13.9 oz)]
+      [Kernel Corn Snake Feed Due Today]
+      [Pepper Corn Snake Next Feed Jan 6]
+    # Lizards
+      [Mango Leopard Gecko ♀ Feed Due Today ⚖️ 68 g (2.4 oz)]
+    # Amphibians
+      [Azul Blue Poison Dart Frog Last Fed Yesterday 💧 88%]
+  [Log Something]
+      [Animals]
+      [Today , 6 Due]
+      [Log]
+      [Money]
+      [More]
+        # Search
+        [Close]
+      Search
+      [input: Search = "corn snake"]
+        # Animals (2)
+          [Kernel Corn Snake]
+          [Pepper Corn Snake]
+[input: ]
+[input: ]

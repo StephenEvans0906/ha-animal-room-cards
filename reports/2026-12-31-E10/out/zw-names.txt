@@ -1,0 +1,19 @@
+Siphon fish_tank_update add "Reef": added
+Siphon fish_tank_update add "Reef​": added
+Siphon fish_tank_update add "​": refused: Give the tank a name
+Siphon fish_tank_update add "‌‍﻿": refused: Give the tank a name
+Siphon fish_tank_update add "Re​ef": added
+Siphon tanks now: "Reef", "Reef​", "Re​ef"
+Corkbark Add An Animal "Mango": "✅ Added Mango"
+Corkbark Add An Animal "Mango​": "✅ Added Mango​"
+Corkbark Add An Animal "​‌": "✅ Added ​‌"
+Corkbark Add An Animal "﻿‍": "✅ Added ‍"
+Corkbark Add An Animal "Ma​ngo": "✅ Added Ma​ngo"
+Corkbark animals now: "Mango", "Mango​", "​‌", "‍", "Ma​ngo"
+Leaflitter isopod_add "Dairy Cow": added
+Leaflitter isopod_add "Dairy Cow​": added
+Leaflitter isopod_add "​‌": refused: A Bin Name Needs A Letter, Like Dairy Cow B
+Leaflitter isopod_add "Dairy​ Cow": added
+Leaflitter bins now: "Dairy Cow", "Dairy Cow​", "Dairy​ Cow"
+Leaflitter Colonies screen shows "Dairy Cow" 4 times
+Leaflitter isopod_log Sold to "Dairy Cow": Dec 31 · Dairy Cow · Sold 2 · $10

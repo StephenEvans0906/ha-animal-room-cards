@@ -1,0 +1,6 @@
+rlabel.qr gives null from an id of 201 characters (corkbark://a/<id>, QR versions 1-10)
+the long animal's id is 246 characters
+More → Enclosure Labels: sheet ""
+errors: TypeError: Cannot read properties of null (reading 'size')
+Pip's own Print Label: "Print Label: PipPipBall PythonSince Oct 1, 2026Scan With Your Phone Camera To Open In CorkbarkPipEvery Animal (3)1 Label" · new errors 1
+Leaflitter isolabel.js: qr() null check before .size: none (same pattern); new bin ids are capped (bin-<time>-<30 letters>), so only a restored or synced record with a long id could reach it

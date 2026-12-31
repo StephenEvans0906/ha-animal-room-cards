@@ -1,0 +1,97 @@
+seed: colonies 2 log 4
+
+[tanks · truncated · main] start toast: "" · store.problems: ["tanks.json was damaged"]
+   shown: Dairy Cow, Rubber Ducky · More says: (no note)
+   one save: "✅ Logged: Jan 4 · Dairy Cow · Count Update 30 · Count Now 30" → colonies 2 log 5
+
+[tanks · truncated · both] start toast: "" · store.problems: ["tanks.json was damaged","tanks.json.new was damaged","no good copy of tanks was left, so it starts empty (the damaged text was kept as tanks.damaged.json)"]
+   shown: (none) · More says: (no note)
+   one save: "(no Dairy Cow to log on)" → colonies 0 log 4 · kept: fishroom/tanks.damaged.json
+
+[tanks · invalid · main] start toast: "" · store.problems: ["tanks.json was damaged"]
+   shown: Dairy Cow, Rubber Ducky · More says: (no note)
+   one save: "✅ Logged: Jan 4 · Dairy Cow · Count Update 30 · Count Now 30" → colonies 2 log 5
+
+[tanks · invalid · both] start toast: "" · store.problems: ["tanks.json was damaged","tanks.json.new was damaged","no good copy of tanks was left, so it starts empty (the damaged text was kept as tanks.damaged.json)"]
+   shown: (none) · More says: (no note)
+   one save: "(no Dairy Cow to log on)" → colonies 0 log 4 · kept: fishroom/tanks.damaged.json
+
+[tanks · object · main] start toast: "" · store.problems: ["tanks.json was damaged"]
+   shown: Dairy Cow, Rubber Ducky · More says: (no note)
+   one save: "✅ Logged: Jan 4 · Dairy Cow · Count Update 30 · Count Now 30" → colonies 2 log 5
+
+[tanks · object · both] start toast: "" · store.problems: ["tanks.json was damaged","tanks.json.new was damaged","no good copy of tanks was left, so it starts empty (the damaged text was kept as tanks.damaged.json)"]
+   shown: (none) · More says: (no note)
+   one save: "(no Dairy Cow to log on)" → colonies 0 log 4 · kept: fishroom/tanks.damaged.json
+
+[tanks · numbers · main] start toast: "" · store.problems: ["3 unreadable items in tanks.json left out"]
+   shown: (none) · More says: (no note)
+   one save: "(no Dairy Cow to log on)" → colonies 3 log 4
+
+[tanks · numbers · both] start toast: "" · store.problems: ["3 unreadable items in tanks.json left out"]
+   shown: (none) · More says: (no note)
+   one save: "(no Dairy Cow to log on)" → colonies 3 log 4
+
+[tanks · descObj · main] start toast: "" · store.problems: ["2 unreadable items in tanks.json left out"]
+   shown: (none) · More says: (no note)
+   one save: "(no Dairy Cow to log on)" → colonies 2 log 4
+
+[tanks · descObj · both] start toast: "" · store.problems: ["2 unreadable items in tanks.json left out"]
+   shown: (none) · More says: (no note)
+   one save: "(no Dairy Cow to log on)" → colonies 2 log 4
+
+[tanks · descBad · main] start toast: "" · store.problems: []
+   shown: Dairy Cow, Rubber Ducky · More says: (no note)
+   one save: "✅ Logged: Jan 4 · Dairy Cow · Count Update 30 · Count Now 30" → colonies 2 log 5
+
+[tanks · descBad · both] start toast: "" · store.problems: []
+   shown: Dairy Cow, Rubber Ducky · More says: (no note)
+   one save: "✅ Logged: Jan 4 · Dairy Cow · Count Update 30 · Count Now 30" → colonies 2 log 5
+
+[log · truncated · main] start toast: "" · store.problems: ["log.json was damaged"]
+   shown: Dairy Cow, Rubber Ducky · More says: (no note)
+   one save: "✅ Logged: Jan 4 · Dairy Cow · Count Update 30 · Count Now 30" → colonies 2 log 5
+
+[log · truncated · both] start toast: "" · store.problems: ["log.json was damaged","log.json.new was damaged","no good copy of log was left, so it starts empty (the damaged text was kept as log.damaged.json)"]
+   shown: Dairy Cow, Rubber Ducky · More says: (no note)
+   one save: "✅ Logged: Jan 4 · Dairy Cow · Count Update 30 · Count Now 30" → colonies 2 log 1 · kept: fishroom/log.damaged.json
+
+[log · invalid · main] start toast: "" · store.problems: ["log.json was damaged"]
+   shown: Dairy Cow, Rubber Ducky · More says: (no note)
+   one save: "✅ Logged: Jan 4 · Dairy Cow · Count Update 30 · Count Now 30" → colonies 2 log 5
+
+[log · invalid · both] start toast: "" · store.problems: ["log.json was damaged","log.json.new was damaged","no good copy of log was left, so it starts empty (the damaged text was kept as log.damaged.json)"]
+   shown: Dairy Cow, Rubber Ducky · More says: (no note)
+   one save: "✅ Logged: Jan 4 · Dairy Cow · Count Update 30 · Count Now 30" → colonies 2 log 1 · kept: fishroom/log.damaged.json
+
+[log · object · main] start toast: "" · store.problems: ["log.json was damaged"]
+   shown: Dairy Cow, Rubber Ducky · More says: (no note)
+   one save: "✅ Logged: Jan 4 · Dairy Cow · Count Update 30 · Count Now 30" → colonies 2 log 5
+
+[log · object · both] start toast: "" · store.problems: ["log.json was damaged","log.json.new was damaged","no good copy of log was left, so it starts empty (the damaged text was kept as log.damaged.json)"]
+   shown: Dairy Cow, Rubber Ducky · More says: (no note)
+   one save: "✅ Logged: Jan 4 · Dairy Cow · Count Update 30 · Count Now 30" → colonies 2 log 1 · kept: fishroom/log.damaged.json
+
+[log · numbers · main] start toast: "" · store.problems: ["3 unreadable items in log.json left out"]
+   shown: Dairy Cow, Rubber Ducky · More says: (no note)
+   one save: "✅ Logged: Jan 4 · Dairy Cow · Count Update 30 · Count Now 30" → colonies 2 log 1
+
+[log · numbers · both] start toast: "" · store.problems: ["3 unreadable items in log.json left out"]
+   shown: Dairy Cow, Rubber Ducky · More says: (no note)
+   one save: "✅ Logged: Jan 4 · Dairy Cow · Count Update 30 · Count Now 30" → colonies 2 log 1
+
+[log · descObj · main] start toast: "" · store.problems: ["4 unreadable items in log.json left out"]
+   shown: Dairy Cow, Rubber Ducky · More says: (no note)
+   one save: "✅ Logged: Jan 4 · Dairy Cow · Count Update 30 · Count Now 30" → colonies 2 log 1
+
+[log · descObj · both] start toast: "" · store.problems: ["4 unreadable items in log.json left out"]
+   shown: Dairy Cow, Rubber Ducky · More says: (no note)
+   one save: "✅ Logged: Jan 4 · Dairy Cow · Count Update 30 · Count Now 30" → colonies 2 log 1
+
+[log · descBad · main] start toast: "" · store.problems: []
+   shown: Dairy Cow, Rubber Ducky · More says: (no note)
+   one save: "✅ Logged: Jan 4 · Dairy Cow · Count Update 30 · Count Now 30" → colonies 2 log 5
+
+[log · descBad · both] start toast: "" · store.problems: []
+   shown: Dairy Cow, Rubber Ducky · More says: (no note)
+   one save: "✅ Logged: Jan 4 · Dairy Cow · Count Update 30 · Count Now 30" → colonies 2 log 5

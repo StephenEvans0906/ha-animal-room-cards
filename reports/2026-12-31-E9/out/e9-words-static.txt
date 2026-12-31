@@ -1,0 +1,279 @@
+
+===== siphon-play ($TMP/siphon-play/app/www) — looking for /App Store|\bApple\b|iPhone|\biPad\b|iCloud|\biOS\b|TestFlight|StoreKit/
+  guarded  app.js:197  «The App Store»
+  guarded  app.js:197  «the App Store»
+  guarded  app.js:1190  «Opening The App Store: Subscriptions…»
+  PLAIN    app.js:1565  «, iPhone»
+  guarded  appupdate.js:107  «Opening The App Store…»
+  guarded  billing.js:167  «App Store purchases aren't»
+  PLAIN    card/appkit.js:896  «iPad»
+  PLAIN    card/appkit.js:974  «$1n iPad»
+  PLAIN    card/share-card.js:10  «Inter, Roboto, "Segoe UI", "Helvetica Neue", Arial, "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", sans-serif»
+  PLAIN    ios.js:18  «(No Details From iOS)»
+  PLAIN    ios.js:19  «The App Store isn't available on this iPhone»
+  PLAIN    ios.js:20  «The App Store Isn't Available On This iPhone»
+  PLAIN    ios.js:21  «The App Store sent an answer»
+  PLAIN    ios.js:22  «in the App Store yet»
+  PLAIN    ios.js:23  «Siphon Pro Has Ended On This Apple Account»
+  PLAIN    ios.js:24  «For This Apple Account: Check The App Store Uses The Account You Bought It With»
+  PLAIN    ios.js:25  «Siphon Pro can be bought in the version of Siphon from the App Store.»
+  PLAIN    ios.js:26  «Buying works in the App Store version.»
+  PLAIN    ios.js:27  «as soon as the App Store confirms»
+  PLAIN    ios.js:28  «As Soon As The App Store Confirms»
+  PLAIN    ios.js:29  «The Prices From The App Store»
+  PLAIN    ios.js:30  «In The App Store Yet»
+  PLAIN    ios.js:31  «Payment is charged to your Apple Account. Cancel at least 24 hours before it renews, in Settings › your name › Subscriptions.»
+  PLAIN    ios.js:34  «The App Store couldn't take the last payment: update it in Settings › your name › Payment to keep Siphon Pro.»
+  PLAIN    ios.js:36  «Opening The App Store…»
+  PLAIN    ios.js:37  «Couldn't Reach The App Store»
+  PLAIN    ios.js:38  «The App Store Didn't Confirm The Purchase»
+  PLAIN    ios.js:39  «Opening Siphon In The App Store…»
+  PLAIN    ios.js:40  «Couldn't Open The App Store»
+  guarded  ios.js:5  «iOS»
+  guarded  ios.js:5  «iPad»
+  guarded  ios.js:1  «iPhone»
+  PLAIN    ios.js:50  «<h2>iCloud Backup</h2>»
+  PLAIN    ios.js:51  «<div class="muted">Your tanks, log and photos are part of this iPhone's own iCloud Backup when it's turned on: a new iPhone set up from that backup has them (Ph»
+  PLAIN    ios.js:52  «<div class="muted" style="margin-top:8px">Check it in Settings › your name › iCloud › iCloud Backup.</div>»
+  PLAIN    ios.js:89  «Paid through the App Store. Siphon gets no payment details: Apple only tells the app whether your Apple Account has Siphon Pro.»
+  PLAIN    ios.js:91  «A rating or review in the App Store helps other fishkeepers find Siphon.»
+  PLAIN    ios.js:91  «Rate Siphon In The App Store»
+  PLAIN    ios.js:93  «your build, iOS version, iPhone model»
+  guarded  problems.js:249  «, iPhone»
+  guarded  problems.js:250  «iOS»
+  guarded  whatsnew.json:7  «"Now on iPad: Siphon fits any iPad screen, with a side bar and your tank beside the list.",»
+
+===== siphon-ios ($TMP/siphon-ios/ios-public) — looking for /Google Play|Play Store|Google Account|Google Drive|\bAndroid\b|\bGmail\b|Play Console|\bGoogle\b/
+  PLAIN    app.js:104  «. Renews automatically until you cancel. Cancel anytime in Google Play: Subscriptions.»
+  guarded  app.js:130  «Google Play couldn't take the last payment: update it in Google Play to keep Siphon Pro.»
+  PLAIN    app.js:104  «Cancel anytime in Google Play: Subscriptions.»
+  guarded  app.js:132  «Getting The Prices From Google Play…»
+  guarded  app.js:133  «Siphon Pro unlocks as soon as Google Play confirms the payment.»
+  PLAIN    app.js:134  «You also have a subscription: cancel it in Google Play so it doesn't renew.»
+  PLAIN    app.js:135  «Buying Lifetime doesn't stop your subscription: cancel it in Google Play afterwards.»
+  PLAIN    app.js:136  «⚠️ Siphon Pro isn't listed in Google Play yet.»
+  PLAIN    app.js:138  «This test build already has Siphon Pro. Buying works in the Google Play version.»
+  PLAIN    app.js:139  «Siphon Pro can be bought in the version of Siphon from Google Play.»
+  guarded  app.js:143  «Opening Google Play…»
+  guarded  app.js:190  «⏳ Purchase pending: Siphon Pro unlocks as soon as Google Play confirms the payment.»
+  PLAIN    app.js:36  «Google Play»
+  guarded  app.js:1190  «Opening Google Play: Subscriptions…»
+  PLAIN    app.js:1380  «⚠️ Android blocked notifications for Siphon, so reminders can't show. Open Notification Settings, turn them on, and come back.»
+  PLAIN    app.js:1389  «⚠️ Notifications are off for Siphon, so no reminders can show. Tap Allow Notifications, or turn them on in Android Settings › Apps › Siphon › Notifications.»
+  PLAIN    app.js:1390  «⚠️ Phone Reminders Are On But Android Blocks Siphon's Notifications: See Phone Reminders In Siphon's Settings»
+  PLAIN    app.js:1604  «⚠️ Android Still Blocks Them: Open Android Settings › Apps › Siphon › Notifications And Turn Them On»
+  PLAIN    app.js:1614  «⚠️ Android Blocked Notifications For Siphon: Tap Open Notification Settings, Turn Them On, And Come Back»
+  PLAIN    app.js:1615  «⚠️ Notifications Are Off For Siphon: Open Android Settings › Apps › Siphon › Notifications And Turn Them On, Then Tap Again»
+  PLAIN    app.js:1651  «✅ Opening Android's Notification Settings For Siphon»
+  PLAIN    app.js:1651  «⚠️ Couldn't Open Android Settings:»
+  guarded  app.js:1695  «, Google Play»
+  PLAIN    app.js:128  «Android»
+  guarded  app.js:1769  «Siphon Stopped While It Was Open (No Details From Android)»
+  PLAIN    app.js:2763  «Every night and after changes, Siphon backs up your tanks, log and photos to Google Drive (or a folder you choose). A new phone restores from it.»
+  PLAIN    app.js:2797  «⚠️ That File Isn't A Siphon Backup, So It Wasn't Used: Pick Another, Or Tap Back Up To Google Drive»
+  PLAIN    app.js:2830  «<div class="fbk-lhead">Where is your backup?</div><div class="muted small">Pick the backup file (for Google Drive, usually “Siphon Backup.json”) or the folder y»
+  PLAIN    app.js:3322  «not a Google Play build»
+  PLAIN    app.js:3417  «⭐ Opening Siphon On Google Play…»
+  PLAIN    app.js:3418  «⚠️ Couldn't Open Google Play:»
+  guarded  appupdate.js:107  «Opening Google Play…»
+  PLAIN    billing.js:101  «⏳ Purchase Pending: Siphon Pro Unlocks As Soon As Google Play Confirms The Payment»
+  PLAIN    billing.js:121  «⚠️ Siphon Pro Has Ended On This Google Account: Back To Siphon Free (Nothing Is Deleted)»
+  PLAIN    billing.js:126  «Google Play Billing isn't available on this phone»
+  PLAIN    billing.js:139  «Google Play sent an answer Siphon can't read»
+  PLAIN    billing.js:157  «⚠️ Couldn't Reach Google Play:»
+  PLAIN    billing.js:160  «No Siphon Pro Found For This Google Account: Check The Play Store Uses The Account You Bought It With»
+  PLAIN    billing.js:126  «Google Play Billing isn't»
+  PLAIN    billing.js:183  «Siphon Pro isn't listed in Google Play yet»
+  PLAIN    billing.js:216  «⚠️ Couldn't Buy Siphon Pro: Google Play Billing Isn't Available On This Phone»
+  PLAIN    billing.js:218  «⚠️ Siphon Pro Isn't Listed In Google Play Yet: Try Again Later»
+  PLAIN    billing.js:231  «⚠️ Couldn't Buy Siphon Pro: Google Play Didn't Confirm The Purchase»
+  PLAIN    card/animal-room-cards.js:5795  «<div class="msub">Spreadsheet files (CSV) open in Excel, Google Sheets or Numbers.</div>»
+  PLAIN    drivebackup.js:1  «Google Drive»
+  PLAIN    drivebackup.js:146  «Android no longer lets»
+  PLAIN    drivebackup.js:162  «. These copies are on this phone only: choose Google Drive to be safe if the phone is lost.»
+  PLAIN    importer.js:256  «Save It As CSV First: In Excel, File → Save As → CSV (Comma Delimited). In Google Sheets, File → Download → Comma Separated Values (.csv). In Numbers, File → Ex»
+  PLAIN    index.html:9  «/* system insets: the larger of what the WebView reports (env) and what Android says natively (MainActivity sets»
+  PLAIN    index.html:129  «/* Automatic Backup (folder / Google Drive, Siphon Pro): a status box whose left edge says how it's going */»
+  PLAIN    index.html:345  «<div class="muted small hidden" id="bk_photos" style="margin-top:10px">Backup files and Cloud Backup include your photos. Google's own phone backup keeps your t»
+  PLAIN    index.html:355  «<button class="primary" id="fbk_drive">☁️ Back Up To Google Drive</button>»
+  PLAIN    index.html:397  «<div class="muted">Bring your history from Excel, Google Sheets or another aquarium app: water tests, water changes, feeding, notes, livestock and purchases. Fr»
+  PLAIN    index.html:481  «<div class="muted">A rating or review on Google Play helps other fishkeepers find Siphon.</div>»
+  PLAIN    index.html:482  «<button id="rateplay">Rate Siphon On Google Play</button>»
+  PLAIN    index.html:487  «<div class="muted">Something not working? Send the developer a short report: your build, Android version, phone model and the errors Siphon noticed. Never your »
+  PLAIN    index.html:512  «<li>Cloud Backup: every night and after changes, to Google Drive or a folder you choose, so a lost phone doesn't mean lost records</li>»
+  PLAIN    index.html:530  «<div class="muted small hidden" id="propaid">Paid through Google Play. Siphon gets no payment details: Google Play only tells the app whether your Google accoun»
+  guarded  ios.js:9  «Open Android Settings › Apps › Siphon › Notifications»
+  guarded  ios.js:10  «in Android Settings › Apps › Siphon › Notifications»
+  PLAIN    ios.js:12  «Android blocked notifications for Siphon»
+  PLAIN    ios.js:13  «Android Blocked Notifications For Siphon»
+  PLAIN    ios.js:14  «But Android Blocks Siphon's Notifications»
+  PLAIN    ios.js:15  «Android Still Blocks Them»
+  PLAIN    ios.js:16  «Opening Android's Notification Settings For Siphon»
+  PLAIN    ios.js:17  «Couldn't Open Android Settings»
+  PLAIN    ios.js:18  «(No Details From Android)»
+  PLAIN    ios.js:19  «Google Play Billing isn't available on this phone»
+  PLAIN    ios.js:20  «Google Play Billing Isn't Available On This Phone»
+  PLAIN    ios.js:21  «Google Play sent an answer»
+  PLAIN    ios.js:22  «in Google Play yet»
+  PLAIN    ios.js:23  «Siphon Pro Has Ended On This Google Account»
+  PLAIN    ios.js:24  «For This Google Account: Check The Play Store Uses The Account You Bought It With»
+  PLAIN    ios.js:25  «Siphon Pro can be bought in the version of Siphon from Google Play.»
+  PLAIN    ios.js:26  «Buying works in the Google Play version.»
+  PLAIN    ios.js:27  «as soon as Google Play confirms»
+  PLAIN    ios.js:28  «As Soon As Google Play Confirms»
+  PLAIN    ios.js:29  «The Prices From Google Play»
+  PLAIN    ios.js:30  «In Google Play Yet»
+  PLAIN    ios.js:31  «Cancel anytime in Google Play: Subscriptions.»
+  PLAIN    ios.js:32  «cancel it in Google Play so it doesn't renew»
+  PLAIN    ios.js:33  «cancel it in Google Play afterwards»
+  PLAIN    ios.js:34  «Google Play couldn't take the last payment: update it in Google Play to keep Siphon Pro.»
+  PLAIN    ios.js:35  «Opening Google Play: Subscriptions…»
+  PLAIN    ios.js:36  «Opening Google Play…»
+  PLAIN    ios.js:37  «Couldn't Reach Google Play»
+  PLAIN    ios.js:38  «Google Play Didn't Confirm The Purchase»
+  PLAIN    ios.js:39  «Opening Siphon On Google Play…»
+  PLAIN    ios.js:40  «Couldn't Open Google Play»
+  PLAIN    ios.js:93  «your build, Android version, phone model»
+  PLAIN    problems.js:163  «Crash (Android)»
+  guarded  problems.js:249  «, Google Play»
+  PLAIN    problems.js:3  «Android»
+  PLAIN    webview-update.html:14  «<h1 id="t">Siphon Needs A Newer Android System WebView</h1>»
+  PLAIN    webview-update.html:15  «<p id="m">This phone's Android System WebView (the part of Android that draws Siphon's screens) is too old for Siphon. Update it from Google Play, then open Sip»
+  PLAIN    webview-update.html:16  «<a id="up" href="market://details?id=com.google.android.webview">Update Android System WebView</a>»
+
+===== corkbark-play ($TMP/corkbark-play/apps/reptile/www) — looking for /App Store|\bApple\b|iPhone|\biPad\b|iCloud|\biOS\b|TestFlight|StoreKit/
+  PLAIN    appkit.js:896  «iPad»
+  PLAIN    appkit.js:974  «$1n iPad»
+  guarded  appupdate.js:107  «Opening The App Store…»
+  guarded  rapp.js:32  «App Store»
+  guarded  rapp.js:867  «The App Store»
+  PLAIN    rapp.js:1112  «iCloud Drive»
+  guarded  rapp.js:32  «the App Store»
+  guarded  rbilling.js:68  «The App Store isn't available on this iPhone»
+  guarded  rbilling.js:69  «The App Store Isn't Available On This iPhone»
+  guarded  rbilling.js:70  «App Store purchases aren't available on this phone»
+  guarded  rbilling.js:70  «App Store purchases aren't available on this iPhone»
+  PLAIN    rbilling.js:71  «The App Store sent an answer»
+  PLAIN    rbilling.js:72  «in the App Store yet»
+  PLAIN    rbilling.js:73  «In The App Store Yet»
+  PLAIN    rbilling.js:74  «As Soon As The App Store Confirms»
+  PLAIN    rbilling.js:75  «Has Ended On This Apple Account»
+  PLAIN    rbilling.js:76  «For This Apple Account: Check The App Store Uses The Account You Bought It With»
+  PLAIN    rbilling.js:77  «Couldn't Reach The App Store»
+  PLAIN    rbilling.js:78  «The App Store Didn't Confirm The Purchase»
+  guarded  rbilling.js:70  «App Store purchases aren't»
+  PLAIN    rshare.js:14  «Inter, Roboto, "Segoe UI", "Helvetica Neue", Arial, "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", sans-serif»
+
+===== corkbark-ios ($TMP/corkbark-ios/apps/reptile/www) — looking for /Google Play|Play Store|Google Account|Google Drive|\bAndroid\b|\bGmail\b|Play Console|\bGoogle\b/
+  guarded  appupdate.js:107  «Opening Google Play…»
+  PLAIN    cloudui.js:41  «<div class="muted small">Pick the backup file (for Google Drive, usually “»
+  PLAIN    cloudui.js:58  «, log and photos to Google Drive (or a folder you choose). A new phone restores from it.»
+  PLAIN    cloudui.js:64  «☁️ Back Up To Google Drive»
+  PLAIN    cloudui.js:88  «Backup, So It Wasn't Used: Pick Another, Or Tap Back Up To Google Drive»
+  PLAIN    drivebackup.js:1  «Google Drive»
+  PLAIN    drivebackup.js:146  «Android no longer lets»
+  PLAIN    drivebackup.js:162  «. These copies are on this phone only: choose Google Drive to be safe if the phone is lost.»
+  PLAIN    importer.js:256  «Save It As CSV First: In Excel, File → Save As → CSV (Comma Delimited). In Google Sheets, File → Download → Comma Separated Values (.csv). In Numbers, File → Ex»
+  PLAIN    rapp.js:481  «Android Settings»
+  guarded  rapp.js:32  «Google Play»
+  PLAIN    rapp.js:1068  «Google Drive»
+  PLAIN    rapp.js:1112  «Google Sheets, Excel or Numbers»
+  PLAIN    rapp.js:2099  «<li>☁️ <b>Cloud Backup</b>: every night and after changes, to Google Drive or a folder you choose. Restoring is free.</li>»
+  guarded  rbilling.js:68  «Google Play Billing isn't available on this phone»
+  guarded  rbilling.js:69  «Google Play Billing Isn't Available On This Phone»
+  PLAIN    rbilling.js:71  «Google Play sent an answer»
+  PLAIN    rbilling.js:72  «in Google Play yet»
+  PLAIN    rbilling.js:73  «In Google Play Yet»
+  PLAIN    rbilling.js:74  «As Soon As Google Play Confirms»
+  PLAIN    rbilling.js:75  «Has Ended On This Google Account»
+  PLAIN    rbilling.js:76  «For This Google Account: Check The Play Store Uses The Account You Bought It With»
+  PLAIN    rbilling.js:77  «Couldn't Reach Google Play»
+  PLAIN    rbilling.js:78  «Google Play Didn't Confirm The Purchase»
+  PLAIN    rbilling.js:122  «Unlocks As Soon As Google Play Confirms The Payment»
+  PLAIN    rbilling.js:142  «Has Ended On This Google Account: Back To»
+  PLAIN    rbilling.js:160  «Google Play sent an answer the app can't read»
+  PLAIN    rbilling.js:178  «⚠️ Couldn't Reach Google Play:»
+  PLAIN    rbilling.js:181  «Found For This Google Account: Check The Play Store Uses The Account You Bought It With»
+  guarded  rbilling.js:68  «Google Play Billing isn't»
+  PLAIN    rbilling.js:204  «isn't listed in Google Play yet»
+  PLAIN    rbilling.js:237  «: Google Play Billing Isn't Available On This Phone»
+  PLAIN    rbilling.js:239  «Isn't Listed In Google Play Yet: Try Again Later»
+  PLAIN    rbilling.js:252  «: Google Play Didn't Confirm The Purchase»
+  PLAIN    webview-update.html:14  «<h1 id="t">Corkbark Needs A Newer Android System WebView</h1>»
+  PLAIN    webview-update.html:15  «<p id="m">This phone's Android System WebView (the part of Android that draws Corkbark's screens) is too old for Corkbark. Update it from Google Play, then open»
+  PLAIN    webview-update.html:16  «<a id="up" href="market://details?id=com.google.android.webview">Update Android System WebView</a>»
+
+===== leaflitter-play ($TMP/leaflitter-play/isowww) — looking for /App Store|\bApple\b|iPhone|\biPad\b|iCloud|\biOS\b|TestFlight|StoreKit/
+  PLAIN    appconfig.js:10  «Product ids to create in Play Console / App Store Connect (placeholders until Stephen creates them). Play: lifetime = one-time product; sub = subscription with »
+  guarded  isoapp.js:908  «The App Store»
+  PLAIN    isoapp.js:64  «the App Store»
+  guarded  isoapp.js:923  «Apple Account settings»
+  guarded  isoapp.js:923  «Apple»
+  guarded  isobilling.js:80  «The App Store isn't available on this iPhone»
+  guarded  isobilling.js:81  «The App Store Isn't Available On This iPhone»
+  guarded  isobilling.js:82  «App Store purchases aren't available on this phone»
+  guarded  isobilling.js:82  «App Store purchases aren't available on this iPhone»
+  PLAIN    isobilling.js:83  «The App Store sent an answer»
+  PLAIN    isobilling.js:84  «in the App Store yet»
+  PLAIN    isobilling.js:85  «In The App Store Yet»
+  PLAIN    isobilling.js:86  «As Soon As The App Store Confirms»
+  PLAIN    isobilling.js:87  «Has Ended On This Apple Account»
+  PLAIN    isobilling.js:88  «For This Apple Account: Check The App Store Uses The Account You Bought It With»
+  PLAIN    isobilling.js:89  «Couldn't Reach The App Store»
+  PLAIN    isobilling.js:90  «The App Store Didn't Confirm The Purchase»
+  guarded  isobilling.js:82  «App Store purchases aren't»
+  PLAIN    isocharts.js:253  «Inter, Roboto, "Segoe UI", "Helvetica Neue", Arial, "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", sans-serif»
+  guarded  isolayout.js:29  «The App Store»
+  PLAIN    lib/appkit.js:896  «iPad»
+  PLAIN    lib/appkit.js:974  «$1n iPad»
+  guarded  lib/appupdate.js:107  «Opening The App Store…»
+
+===== leaflitter-ios ($TMP/leaflitter-ios/isowww) — looking for /Google Play|Play Store|Google Account|Google Drive|\bAndroid\b|\bGmail\b|Play Console|\bGoogle\b/
+  PLAIN    appconfig.js:10  «Product ids to create in Play Console / App Store Connect (placeholders until Stephen creates them). Play: lifetime = one-time product; sub = subscription with »
+  PLAIN    index.html:9  «/* system insets: the larger of what the WebView reports (env) and what Android says natively (MainActivity sets --sat..) */»
+  PLAIN    isoapp.js:287  «⭐ Pro · Every night to Google Drive»
+  PLAIN    isoapp.js:64  «Google Play»
+  PLAIN    isoapp.js:913  «, and Cloud Backup every night to Google Drive (restoring stays free)»
+  guarded  isoapp.js:923  «Google Play subscriptions»
+  PLAIN    isoapp.js:64  «Google»
+  guarded  isobilling.js:80  «Google Play Billing isn't available on this phone»
+  guarded  isobilling.js:81  «Google Play Billing Isn't Available On This Phone»
+  PLAIN    isobilling.js:83  «Google Play sent an answer»
+  PLAIN    isobilling.js:84  «in Google Play yet»
+  PLAIN    isobilling.js:85  «In Google Play Yet»
+  PLAIN    isobilling.js:86  «As Soon As Google Play Confirms»
+  PLAIN    isobilling.js:87  «Has Ended On This Google Account»
+  PLAIN    isobilling.js:88  «For This Google Account: Check The Play Store Uses The Account You Bought It With»
+  PLAIN    isobilling.js:89  «Couldn't Reach Google Play»
+  PLAIN    isobilling.js:90  «Google Play Didn't Confirm The Purchase»
+  PLAIN    isobilling.js:128  «Unlocks As Soon As Google Play Confirms The Payment»
+  PLAIN    isobilling.js:148  «Has Ended On This Google Account: Back To The Free Version (Nothing Is Deleted)»
+  PLAIN    isobilling.js:166  «Google Play sent an answer the app can't read»
+  PLAIN    isobilling.js:184  «⚠️ Couldn't Reach Google Play:»
+  PLAIN    isobilling.js:187  «Found For This Google Account: Check The Play Store Uses The Account You Bought It With»
+  guarded  isobilling.js:80  «Google Play Billing isn't»
+  PLAIN    isobilling.js:210  «isn't listed in Google Play yet»
+  PLAIN    isobilling.js:243  «: Google Play Billing Isn't Available On This Phone»
+  PLAIN    isobilling.js:245  «Isn't Listed In Google Play Yet: Try Again Later»
+  PLAIN    isobilling.js:258  «: Google Play Didn't Confirm The Purchase»
+  PLAIN    isolayout.js:25  «Google Play»
+  guarded  lib/appupdate.js:107  «Opening Google Play…»
+  PLAIN    lib/cloudui.js:41  «<div class="muted small">Pick the backup file (for Google Drive, usually “»
+  PLAIN    lib/cloudui.js:58  «, log and photos to Google Drive (or a folder you choose). A new phone restores from it.»
+  PLAIN    lib/cloudui.js:64  «☁️ Back Up To Google Drive»
+  PLAIN    lib/cloudui.js:88  «Backup, So It Wasn't Used: Pick Another, Or Tap Back Up To Google Drive»
+  PLAIN    lib/drivebackup.js:1  «Google Drive»
+  PLAIN    lib/drivebackup.js:146  «Android no longer lets»
+  PLAIN    lib/drivebackup.js:162  «. These copies are on this phone only: choose Google Drive to be safe if the phone is lost.»
+  PLAIN    lib/importer.js:256  «Save It As CSV First: In Excel, File → Save As → CSV (Comma Delimited). In Google Sheets, File → Download → Comma Separated Values (.csv). In Numbers, File → Ex»
+  PLAIN    webview-update.html:14  «<h1 id="t">Leaflitter Needs A Newer Android System WebView</h1>»
+  PLAIN    webview-update.html:15  «<p id="m">This phone's Android System WebView (the part of Android that draws Leaflitter's screens) is too old for Leaflitter. Update it from Google Play, then »
+  PLAIN    webview-update.html:16  «<a id="up" href="market://details?id=com.google.android.webview">Update Android System WebView</a>»
+
+===== summary
+siphon-play: 42 literals with the other store's words, 31 on a line with no platform branch nearby
+siphon-ios: 96 literals with the other store's words, 84 on a line with no platform branch nearby
+corkbark-play: 21 literals with the other store's words, 12 on a line with no platform branch nearby
+corkbark-ios: 37 literals with the other store's words, 32 on a line with no platform branch nearby
+leaflitter-play: 23 literals with the other store's words, 13 on a line with no platform branch nearby
+leaflitter-ios: 40 literals with the other store's words, 35 on a line with no platform branch nearby

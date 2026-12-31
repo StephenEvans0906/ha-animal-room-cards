@@ -1,0 +1,28 @@
+    # Corkbark
+      [Search]
+      [Add Animal]
+      [More Options]
+    [Today: 5 Due]
+      [All 3 (pressed)]
+      [Snakes 1]
+      [Lizards 1]
+      [Amphibians 1]
+      # Your Animals
+        [List (pressed)]
+        [Photo Cards]
+    # Snakes
+      [Noodle Ball Python ♂ Feed Overdue Since Jan 2 ⚖️ 395 g (13.9 oz)]
+    # Lizards
+      [Mango Leopard Gecko ♀ Feed Due Today ⚖️ 68 g (2.4 oz)]
+    # Amphibians
+      [Azul Blue Poison Dart Frog Last Fed Yesterday 💧 88%]
+  [Log Something]
+      [Animals]
+      [Today , 5 Due]
+      [Log]
+      [Money]
+      [More]
+  ✅ Kept Mango, Noodle, Azul As Your Own
+  [Undo]
+[input: ]
+[input: ]

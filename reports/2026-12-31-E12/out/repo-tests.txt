@@ -1,0 +1,18 @@
+test311 (19s): test311 ok
+test312 (9s): test312 ok
+test870 (1s): test870 ok
+test871 (21s): test871 ok
+test872 (0s): test872 ok
+test1850 (3s): test1850 ok: Corkbark and Leaflitter reminders inexact, no exact-alarm permission, daylight-saving days keep the clock time
+test1930 (3s): test1930 ok: Corkbark and Leaflitter reminders keep their clock time after a time-zone change
+test2552 (7s): test2552 ok
+test4500 (4s): test4500 ok
+test4510 (10s): test4510: all passed
+test4520 (9s): test4520 ok
+test4530 (12s): test4530 ok
+test5890 (3s): test5890 ok
+test5891 (9s): test5891 ok
+test5892 (1s): test5892 ok
+test5950 (2s): test5950 ok
+test5951 (2s): test5951 ok
+test5952 (7s): test5952 ok

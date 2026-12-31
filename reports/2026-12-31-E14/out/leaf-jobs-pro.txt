@@ -1,0 +1,36 @@
+✓ See what's due today: 1 taps, 0 boxes (opened on "Leaflitter : Colonies")
+    tap [Today , 5 Due]
+    toast: 
+✓ Mist and feed one colony that's due (Dairy Cow): 2 taps, 0 boxes (opened on "Leaflitter : Colonies")
+    tap [Today , 5 Due] → tap [Misted + Fed: Dairy Cow, Due Today]
+    toast: ✅ Logged: Jan 11 · Dairy Cow · Misted & Fed. That means a spray of water on the damp end and fresh food put in. Tap Undo if you didn't do it.
+✓ Tend every colony that's due (Log All Due): 2 taps, 0 boxes (opened on "Leaflitter : Colonies")
+    tap [Today , 5 Due] → tap [Log All Due: 5 Jobs]
+    toast: ✅ Tended 5 Bins: 5 Jobs Done + Looks Fine
+✓ Log a count update (Zebra, about 45): 4 taps, 1 boxes (opened on "Leaflitter : Colonies")
+    tap [Colonies] → tap [Zebra ~30 Needs Tending] → tap [Count: 30, Mancae Seen —. Log Count Update] → fill New Count=45 → tap [Log]
+    toast: ✅ Logged: Jan 11 · Zebra · Count Update 45 · Count Now 45
+✓ Log a sale: 10 Dairy Cow for $35 to a buyer: 3 taps, 4 boxes (opened on "Leaflitter : Colonies")
+    tap [Money] → tap [Sale Or Trade] → fill For Which BinGeneral (No Bin)Dairy CowMa=Dairy Cow → fill How Many=10 → fill Total Received $=35 → fill Buyer (Optional)=Sam → tap [Save]
+    toast: ✅ Logged: Jan 11 · Dairy Cow · Sold 10 · $35 · Count Now 50
+✓ Log a sale from the colony page (Powder Orange, 5 for $20): 4 taps, 2 boxes (opened on "Leaflitter : Colonies")
+    tap [Colonies] → tap [Powder Orange ~40 Needs Tending] → tap [Sale] → fill How Many=5 → fill Total Received $=20 → tap [Save]
+    toast: ✅ Logged: Jan 11 · Powder Orange · Sold 5 · $20 · Count Now 35
+✓ Log a purchase: leaf litter $12.99: 3 taps, 2 boxes (opened on "Leaflitter : Colonies")
+    tap [Money] → tap [Purchase] → fill What=Leaf Litter → fill Total Paid $=12.99 → tap [Save]
+    toast: ✅ Logged: Jan 11 · General · Bought · $12.99 · Leaf Litter
+✓ Log a split into a new bin (Rubber Ducky): 5 taps, 2 boxes (opened on "Leaflitter : Colonies")
+    tap [Colonies] → tap [Rubber Ducky ~20 Needs Tending · 2/Week] → tap [Log Something For Rubber Ducky] → tap [Split] → fill Into➕ New Bin=new → fill How Many=8 → tap [Log]
+    toast: ✅ Split 8 From Rubber Ducky Into Rubber Ducky #2 (New Bin) · Rubber Ducky Now 12
+✓ Find a colony (Zebra): 2 taps, 1 boxes (opened on "Leaflitter : Colonies")
+    tap [Search] → fill Search=zeb → tap [Zebra ~30 Needs Tending]
+    toast: 
+✓ Add a colony (Cubaris Jupiter, 12, paid $60): 3 taps, 3 boxes (opened on "Leaflitter : Colonies")
+    tap [Colonies] → tap [Add A Colony] → fill Species (As On The Bin)=Cubaris Jupiter → fill Rough Count (Optional)=12 → fill What I Paid $=60 → tap [Add]
+    toast: ✅ Added Cubaris Jupiter. · $60 Counted As Spent Care card and targets from the guide (Jupiter).
+✓ Back up everything to a file: 2 taps, 0 boxes (opened on "Leaflitter : Colonies")
+    tap [More] → tap [Save A Backup File Everything on this phone, in on]
+    toast: ✅ Ready To Save: leaflitter-backup-2027-01-11.json
+✓ See this month's money: 1 taps, 0 boxes (opened on "Leaflitter : Colonies")
+    tap [Money]
+    toast: 

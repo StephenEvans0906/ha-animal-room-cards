@@ -1,0 +1,5 @@
+3 photos: files 3 · timeline 3
+after the cut-off 4th photo, cold start: files 4 · timeline 0 · says ""
+one more photo added: files 5 · timeline 1
+next cold start (tidy runs): files 1 · timeline 1
+✗ the earlier photos were deleted

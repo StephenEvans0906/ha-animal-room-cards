@@ -1,0 +1,58 @@
+            # Siphon : Tanks
+            [Search]
+            [Add A Tank]
+            [More Options]
+            [Today: 8 Due, 2 Overdue]
+            [All 4 (pressed)]
+            [Fish 3]
+            [Shrimp 1]
+            [Supplies]
+            # Your Tanks
+            [List (pressed)]
+            [Photo Cards]
+            [Betta 5, 5 gal, Water Change Overdue 2d]
+            [Living Room 55, 55 gal, Water Change Due Today]
+            [Quarantine 10, 10 gal, Water Change Due Today]
+            [Shrimp 10, 10 gal, Water Change In 4d]
+          [Log Something]
+            [Back]
+            [Share Tank]
+            [More Options]
+            # Betta 5
+            5 gal · Fish · Since Feb 2026
+            [Water Change]
+            [Fed]
+            [Test]
+            [Top Off]
+            [Dosed]
+            [More: Everything You Can Log]
+            [tab: Overview (selected)]
+            [tab: Water]
+            [tab: Livestock]
+            [tab: Log]
+            [Water Change: Overdue 2d, Last Dec 26, 50%. Log Water Change]
+            [Feeding: Feed Due Today, Last Jan 3. Log Feeding]
+            [Last Test: None Yet. Log Water Test]
+            # Equipment
+            No Equipment Yet
+            Add a filter or heater to get cleaning reminders.
+            [Add Equipment]
+            [Add A Job]
+            # Status
+            Last Filter Clean
+            —
+            Started
+            Feb 1, 2026 (11 mo)
+            # Tank Details
+            Feeding
+            Every 1 Day · Betta Pellets
+            Water Changes
+            Every 7 Days
+            [Edit Tank]
+            [Move Livestock]
+      [Log Something For Betta 5]
+    [tab: Tanks (selected)]
+    [tab: Today, 8 Due]
+    [tab: Log]
+    [tab: Money]
+    [tab: More]

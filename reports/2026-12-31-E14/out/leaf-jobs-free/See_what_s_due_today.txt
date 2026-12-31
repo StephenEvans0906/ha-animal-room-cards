@@ -1,0 +1,47 @@
+        # Today
+        [Search]
+        [Log All Due: 5 Jobs]
+          # ✈️ Were You Away?
+          You last opened Leaflitter on Mon, Jan 4. Mark Jan 5 – Jan 10 as away, so those days don't count as missed care.
+            [Mark The Gap As Away]
+            [No Thanks]
+          # Get A Reminder On Days Something Is Due?
+          The phone reminds you once, on days a colony needs misting, protein, calcium or a top-up. Change the time in More.
+            [Turn On Reminders]
+            [Not Now]
+          [By Bin (pressed)]
+          [By Job]
+            0 Of 5 Done
+          # Rack A 2 Bins
+          [Mark All Done: Rack A, 2 Jobs]
+            [Dairy Cow]
+            [Misted + Fed: Dairy Cow, Due Today]
+            [Looks Fine: Dairy Cow]
+            [Powder Orange]
+            [Misted + Fed: Powder Orange, Due Today]
+            [Looks Fine: Powder Orange]
+          # Rack B 3 Bins
+          [Mark All Done: Rack B, 3 Jobs]
+            [Magic Potion]
+            [Misted + Fed: Magic Potion, Due Today]
+            [Looks Fine: Magic Potion]
+            [Rubber Ducky]
+            [Misted + Fed: Rubber Ducky, Due Today]
+            [Looks Fine: Rubber Ducky]
+            [Zebra]
+            [Misted + Fed: Zebra, Due Today]
+            [Looks Fine: Zebra]
+          [Log Something]
+        # Coming Up
+            Jan 18
+            Protein (e.g. Fish Flakes): Dairy Cow, Magic Potion, Powder Orange, Rubber Ducky, Zebra
+          [✈️ Going Away?]
+            🌡️ Room Temperature
+            Check it against 5 colonies' ranges
+            [Log Room Temperature]
+        [Colonies]
+        [Today , 5 Due]
+        [Log]
+        [Money]
+        [More]
+[input: ]

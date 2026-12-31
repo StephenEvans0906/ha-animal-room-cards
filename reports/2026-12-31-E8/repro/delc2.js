@@ -1,0 +1,9 @@
+// R12 #2 re-check, Corkbark: the supply sheet's Remove (.k-btn.btn.danger) and its armed state, by the cascade
+const { BOOT, tick } = require("./boot"); const { cascadeFor } = require("./csfor"); const A = require("./a11ylib"); const C = require("./color"); const { SR } = require("./sr"); const fs = require("fs"), path = require("path");
+(async () => { const h = await BOOT.corkbark(); const sr = new SR(h); const out = [];
+ await sr.act("button", /^More$/); await sr.act("button", /^Supplies/); await sr.act("button", /^Add Supply$/); await sr.type("textbox", /^Name/, "Calcium"); await sr.act("button", /^(Save|Add)/);
+ const items = sr.items().filter((x) => A.CONTROL.has(x.role)).map((x) => x.name); const row = sr.items().find((x) => x.role === "button" && /Calcium/.test(x.name)); out.push("supplies: " + items.slice(0, 12).join(" | "));
+ if (row) { await sr.act("button", new RegExp("^" + row.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "$")); }
+ const show = (lbl) => { const cs = cascadeFor(h); for (const b of A.qDeep(h.w.document, "button.danger, button.arm")) { if (!cs.shown(b)) continue; const r = C.textContrast(b, cs); out.push(`${lbl}: "${A.vtext(b, cs)}" <${A.describe(b)}> ${r.ratio.toFixed(2)}:1 (needs ${r.need}) ${r.fg} on ${r.bg}, ${r.fs.toFixed(0)}px/${r.fw}; color from "${(cs.cascaded(b).color || {}).sel}", fill from "${(cs.cascaded(b)["background-color"] || {}).sel}"`); } };
+ show("Remove"); const d = sr.items().find((x) => x.role === "button" && /^Remove|^Delete/.test(x.name)); if (d) { d.e.click(); await tick(200); show("armed"); } else out.push("no Remove button; reachable: " + sr.items().filter((x) => A.CONTROL.has(x.role)).map((x) => x.name).join(" | "));
+ fs.writeFileSync(path.join(__dirname, "../out/delete-contrast-corkbark.txt"), out.join("\n") + "\n"); console.log(out.join("\n")); process.exit(0); })();

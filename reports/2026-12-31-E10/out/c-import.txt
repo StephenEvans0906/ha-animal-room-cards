@@ -1,0 +1,43 @@
+1. hostile cells: preview markup 0; toast "✅ Imported 12 Animals"
+   12 animals in; names: "Animal 0 <img Src=xqz1 Onerror=alert(1)>" | "Animal 1 '><b Id=xqz3 Class=xqz3>bold</B>" | "Animal 2 </Textarea></Title></Style><i Id=xqz4>" | "Animal 3 <script>window.xqz5=1</Script>" | "Animal 4 \" Onmouseover=\"xqz8\" X=\"" | "Animal 5 ' Onfocus='xqz9' Autofocus X='" | "Animal 6 Tom & Jerry's \"Tank\" <3 > 2" | "Animal 7 👨‍👩‍👧‍👦 🏳️‍🌈 🇺🇸🇯🇵 🦎🐍 ❤️‍🔥 👍" | "Animal 8 سمكة ذهبية עברית" | "Animal 9 Tank‮evil‬⁦x⁩‏" | "Animal 10 Ze​ro‌‍ Width" | "Longxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   the 5,000-character name kept 60 characters, morph 120, notes 2000
+   & < > " ' came through as typed: ["Animal 6 Tom & Jerry's \"Tank\" <3 > 2","Tom & Jerry's \"Tank\" <3 > 2","line one, \"quoted\"\nline two Tom & Jerry's \"Tank\" <3 > 2"]
+   after the import: markup on the screens 0
+   export → import on a new phone: "✅ Imported 12 Animals"; 0 differences
+2. Mango morph: typed "+ Tremper" → after 1 round trip "'+ Tremper" → after 2 "'+ Tremper"
+2. Noodle morph: typed "-Pastel" → after 1 round trip "'-Pastel" → after 2 "'-Pastel"
+2. Mango hets: typed "-" → after 1 round trip "'-" → after 2 "'-"
+2. Noodle hets: typed "+50% Het Clown" → after 1 round trip "'+50% Het Clown" → after 2 "'+50% Het Clown"
+2. Mango notes: typed "- eats well\n- shed 12/1" → after 1 round trip "'- eats well\n- shed 12/1" → after 2 "'- eats well\n- shed 12/1"
+2. Noodle notes: typed "+1 lb since spring" → after 1 round trip "'+1 lb since spring" → after 2 "'+1 lb since spring"
+2. Mango enclosure: typed "=PVC 4x2" → after 1 round trip "'=PVC 4x2" → after 2 "'=PVC 4x2"
+2. Mango source: typed "@geckoguy" → after 1 round trip "'@geckoguy" → after 2 "'@geckoguy"
+2. Noodle source: typed "Imported" → after 1 round trip "Imported" → after 2 "Imported"
+3. UTF-8: ok · 2 animals [["Pépé","Mack Snow","Café — “smart quotes” ½ °F"],["Zoë","Piñata","line 1\nline 2"]] · "✅ Imported 2 Animals"
+3. UTF-8 BOM: ok · 2 animals [["Pépé","Mack Snow","Café — “smart quotes” ½ °F"],["Zoë","Piñata","line 1\nline 2"]] · "✅ Imported 2 Animals"
+3. UTF-16 LE BOM: ok · 2 animals [["Pépé","Mack Snow","Café — “smart quotes” ½ °F"],["Zoë","Piñata","line 1\nline 2"]] · "✅ Imported 2 Animals"
+3. UTF-16 BE BOM: ok · 2 animals [["Pépé","Mack Snow","Café — “smart quotes” ½ °F"],["Zoë","Piñata","line 1\nline 2"]] · "✅ Imported 2 Animals"
+3. UTF-16 LE no BOM: DIFFERENT · 0 animals [] · "⚠️ That doesn't look like a spreadsheet. Save It As CSV First: In Excel, File → Save As → "
+3. Latin-1 (ISO-8859-1): ok · 2 animals [["Pépé","Mack Snow","Café - \"smart quotes\" ½ °F"],["Zoë","Piñata","line 1\nline 2"]] · "✅ Imported 2 Animals"
+3. Windows-1252: ok · 2 animals [["Pépé","Mack Snow","Café — “smart quotes” ½ °F"],["Zoë","Piñata","line 1\nline 2"]] · "✅ Imported 2 Animals"
+3. LF only: ok · 2 animals [["Pépé","Mack Snow","Café — “smart quotes” ½ °F"],["Zoë","Piñata","line 1\nline 2"]] · "✅ Imported 2 Animals"
+3. CR only (old Mac): ok · 2 animals [["Pépé","Mack Snow","Café — “smart quotes” ½ °F"],["Zoë","Piñata","line 1\nline 2"]] · "✅ Imported 2 Animals"
+3. mixed CRLF / LF / CR: ok · 2 animals [["Pépé","Mack Snow","Café — “smart quotes” ½ °F"],["Zoë","Piñata","line 1\nline 2"]] · "✅ Imported 2 Animals"
+3. semicolons: ok · 2 animals [["Pépé","Mack Snow","Café — “smart quotes” ½ °F"],["Zoë","Piñata","line 1\nline 2"]] · "✅ Imported 2 Animals"
+3. tabs (.tsv): ok · 2 animals [["Pépé","Mack Snow","Café — “smart quotes” ½ °F"],["Zoë","Piñata","line 1\nline 2"]] · "✅ Imported 2 Animals"
+3. no final newline, trailing commas: ok · 2 animals [["Pépé","Mack Snow","Café — “smart quotes” ½ °F"],["Zoë","Piñata","line 1\nline 2"]] · "✅ Imported 2 Animals"
+3. NUL bytes inside: DIFFERENT · 0 animals [] · "⚠️ That doesn't look like a spreadsheet. Save It As CSV First: In Excel, File → Save As → "
+4. a 50 MB animals file (738,433 rows, 49.9 MB)
+   read + preview 118450 ms, heap +536 MB; preview: "Import A Spreadsheetbig.csv🦎 A List Of Animals🦎 738,433 New Animals: Gecko 0, Gecko 1, Gecko 2, Gecko 3, Gecko 4, Gecko 5 And 738427 MoreColumns Read: Name, Species, Morph, Sex, Acquired, NotesAnima"
+   a 61 MB file through Add From A File: "⚠️ That File Is Too Big: Save A Shorter Date Range"
+5. empty.csv: toast "⚠️ That File Is Empty" · sheet "" · errors 0
+5. bom-only.csv: toast "⚠️ That File Is Empty" · sheet "" · errors 0
+5. binary.csv: toast "⚠️ That doesn't look like a spreadsheet. Save It As CSV First: In Excel, File → Save As → CSV (Comma Delimited). In Goog" · sheet "" · errors 0
+5. headings-only.csv: toast "" · sheet "Import A Spreadsheetheadings-only.csv🦎 A List Of AnimalsColumns Read: Name, SpeciesAdds to what's on this phone; nothin" · errors 0
+5. one-quote.csv: toast "" · sheet "Import A Spreadsheetone-quote.csv🦎 A List Of Animals🦎 1 New Animal: MangoColumns Read: Name, NotesAnimals with no feed" · errors 0
+5. truncated.xlsx: toast "⚠️ That Excel file couldn't be read. Save It As CSV First: In Excel, File → Save As → CSV (Comma Delimited). In Google S" · sheet "" · errors 0
+5. not-a-zip.xlsx: toast "⚠️ That Excel file couldn't be read. Save It As CSV First: In Excel, File → Save As → CSV (Comma Delimited). In Google S" · sheet "" · errors 0
+5. backup.json: toast "That's A Backup File: Use Restore From A File Below" · sheet "" · errors 0
+5. siphon-backup.json: toast "⚠️ That File Isn't A Spreadsheet Or Hand-Over Records" · sheet "" · errors 0
+5. truncated.json: toast "⚠️ That File Isn't A Spreadsheet Or Hand-Over Records" · sheet "" · errors 0
+5. array.json: toast "⚠️ That File Has Only One Column: Save It As CSV With A Column For Each Value" · sheet "" · errors 0

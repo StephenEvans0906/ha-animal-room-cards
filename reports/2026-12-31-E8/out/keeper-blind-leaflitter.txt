@@ -1,0 +1,32 @@
+== blind keeper: a week in each app, by accessible names only
+
+######## leaflitter
+
+-- Thu: the Today round
+   reads: Today / You're Looking At Sample Colonies / Your Bins2 Bins / Coming Up
+   ✓ done, nothing in the way
+
+-- Fri: mist and feed Dairy Cow
+   reads: Dairy Cow / Status / Weekly Tending
+   ✗ the result "✅ Logged: Dec 25 · Dairy Cow · Misted & Fed. That means a sp" came from outside the open dialog (div.modal.k-full.k-detail): may not be read
+
+-- Sat: count Powder Orange
+   reads: Powder Orange / Log Something / Recent · fields: What Happened, New Count, Note (Optional), Date
+   ✗ the result "✅ Logged: Dec 26 · Powder Orange · Count Update 30 · Count N" came from outside the open dialog (div.modal.k-full.k-detail): may not be read
+
+-- Sun: add a colony
+   reads:  · fields: Kind, Species (As On The Bin), Rough Count (Optional), Starter Size, What I Paid $, Rack Or Shelf (Optional)
+   ✗ focus lost after "^(Add|Save)\b" (reader starts over from the top)
+
+-- Mon: log a sale
+   reads: Sale · fields: Type, What, How Many, Total Received $, Buyer (Optional), Platform (Optional), Fees $ (Optional), Category, For Which Bin, Note (Optional), Date
+   ✗ never heard a result matching /Logged|Sold|Sale|Saved/ (heard: "= $3 each", "= $3 each", "⚠️ Bin Picked From What: Tap Save again to sell these from D")
+
+-- Tue: delete a wrong entry
+   ✗ focus lost after "^Tap Again To Delete" (reader starts over from the top)
+
+-- Wed: turn on Maintenance Days
+   reads: Maintenance Days
+   ✓ done, nothing in the way
+
+5 place(s) where the blind keeper got stuck or got no answer

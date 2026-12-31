@@ -1,0 +1,27 @@
+    # Today
+      [Search]
+    # Needs Doing
+        [Mango Spot Clean: Overdue 1d]
+          [Done]
+        [Mango Water Change Due Today]
+          [Done]
+        [Azul Misting Due Today]
+          [Done]
+        [Kernel New Arrival Checklist Ready]
+          [Start]
+        [Pepper New Arrival Checklist Ready]
+          [Start]
+    # Coming Up This Week
+        [Pepper Next Feed Jan 6]
+        [Mango Next Feed Jan 7]
+        [Noodle Next Feed Jan 11]
+        [Kernel Next Feed Jan 11]
+      [Animals]
+      [Today , 3 Due]
+      [Log]
+      [Money]
+      [More]
+  ✅ Logged: 3 Fed
+  [Undo]
+[input: ]
+[input: ]

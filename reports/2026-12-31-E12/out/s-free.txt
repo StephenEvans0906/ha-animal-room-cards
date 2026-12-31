@@ -1,0 +1,61 @@
+
+#### Free (Pro false), Whole Room trip: Leave Jan 8, Back Jan 12
+  trip saved: true
+  plan: free=true
+    2027-01-04 Mon 07:30 remind=true ["1 Job Due Today: Feed · Reef"]
+    2027-01-05 Tue 07:30 remind=true ["1 Job Due Today: Feed · Reef"]
+    2027-01-06 Wed 07:30 remind=true ["1 Job Due Today: Feed · Reef"]
+    2027-01-07 Thu 07:30 remind=true ["2 Jobs Due Today: 30% Water Change · Nano, Feed · Reef"]
+    2027-01-12 Tue 07:30 remind=true ["3 Jobs Due Today: 30% Water Change · Nano, 30% Water Change · Reef, Feed · Reef"]
+    2027-01-13 Wed 07:30 remind=true ["3 Jobs Due Today: 30% Water Change · Nano, 30% Water Change · Reef, Feed · Reef"]
+    2027-01-14 Thu 07:30 remind=true ["3 Jobs Due Today: 30% Water Change · Nano, 30% Water Change · Reef, Feed · Reef"]
+    2027-01-15 Fri 07:30 remind=true ["3 Jobs Due Today: 30% Water Change · Nano, 30% Water Change · Reef, Feed · Reef"]
+    2027-01-16 Sat 07:30 remind=true ["3 Jobs Due Today: 30% Water Change · Nano, 30% Water Change · Reef, Feed · Reef"]
+    2027-01-17 Sun 07:30 remind=true ["3 Jobs Due Today: 30% Water Change · Nano, 30% Water Change · Reef, Feed · Reef"]
+  ✓ nothing for the room on a trip day (none)
+  ✓ the first day home names Reef's jobs: ["3 Jobs Due Today: 30% Water Change · Nano, 30% Water Change · Reef, Feed · Reef"]
+
+#### Free (Pro false), a trip for Reef only: Leave Jan 8, Back Jan 12
+  trip saved: true
+  plan: free=true
+    2027-01-04 Mon 07:30 remind=true ["1 Job Due Today: Feed · Reef"]
+    2027-01-05 Tue 07:30 remind=true ["1 Job Due Today: Feed · Reef"]
+    2027-01-06 Wed 07:30 remind=true ["1 Job Due Today: Feed · Reef"]
+    2027-01-07 Thu 07:30 remind=true ["2 Jobs Due Today: 30% Water Change · Nano, Feed · Reef"]
+    2027-01-08 Fri 07:30 remind=true ["1 Job Due Today: 30% Water Change · Nano"]
+    2027-01-09 Sat 07:30 remind=true ["1 Job Due Today: 30% Water Change · Nano"]
+    2027-01-10 Sun 07:30 remind=true ["1 Job Due Today: 30% Water Change · Nano"]
+    2027-01-11 Mon 07:30 remind=true ["1 Job Due Today: 30% Water Change · Nano"]
+    2027-01-12 Tue 07:30 remind=true ["3 Jobs Due Today: 30% Water Change · Nano, 30% Water Change · Reef, Feed · Reef"]
+    2027-01-13 Wed 07:30 remind=true ["3 Jobs Due Today: 30% Water Change · Nano, 30% Water Change · Reef, Feed · Reef"]
+    2027-01-14 Thu 07:30 remind=true ["3 Jobs Due Today: 30% Water Change · Nano, 30% Water Change · Reef, Feed · Reef"]
+    2027-01-15 Fri 07:30 remind=true ["3 Jobs Due Today: 30% Water Change · Nano, 30% Water Change · Reef, Feed · Reef"]
+    2027-01-16 Sat 07:30 remind=true ["3 Jobs Due Today: 30% Water Change · Nano, 30% Water Change · Reef, Feed · Reef"]
+    2027-01-17 Sun 07:30 remind=true ["3 Jobs Due Today: 30% Water Change · Nano, 30% Water Change · Reef, Feed · Reef"]
+  ✓ nothing for Reef on a trip day (none)
+  ✓ the first day home names Reef's jobs: ["3 Jobs Due Today: 30% Water Change · Nano, 30% Water Change · Reef, Feed · Reef"]
+
+#### Pro (true) with No Reminders On Sundays and Feeding: No Reminders; Pro ends Jan 5
+  ✅ Feeding: No Reminders
+  ✅ No Reminders On Sundays
+  Pro plan: Sundays 2027-01-10 remind=false, 2027-01-17 remind=false; any feeding line: false
+  Jan 6, Pro false; toast "⚠️ Siphon Pro Has Ended On This Google Account: Back To Siphon Free (Nothing Is Deleted). If A Payment Failed, Update Your Payment Method, Then Tap Restore Purchase"; Phone Reminders card: "Phone Reminders A notification when a water change, feeding, test, dose or gear clean is due, or a supply runs low. It never needs the internet. ⭐ Pro Has Ended: Phone Reminders are now one daily summary. Log It and Snooze come back with Pro. Remind Me At Turn Off Phone Reminders Next Reminder: Thu,"
+  the card shows the Sunday and Feeding choices: false
+  free plan:
+    2027-01-06 Wed 07:30 remind=true ["1 Job Due Today: Feed · Reef"]
+    2027-01-07 Thu 07:30 remind=true ["2 Jobs Due Today: 30% Water Change · Nano, Feed · Reef"]
+    2027-01-08 Fri 07:30 remind=true ["2 Jobs Due Today: 30% Water Change · Nano, Feed · Reef"]
+    2027-01-09 Sat 07:30 remind=true ["2 Jobs Due Today: 30% Water Change · Nano, Feed · Reef"]
+    2027-01-10 Sun 07:30 remind=true ["2 Jobs Due Today: 30% Water Change · Nano, Feed · Reef"]
+    2027-01-11 Mon 07:30 remind=true ["3 Jobs Due Today: 30% Water Change · Nano, 30% Water Change · Reef, Feed · Reef"]
+    2027-01-12 Tue 07:30 remind=true ["3 Jobs Due Today: 30% Water Change · Nano, 30% Water Change · Reef, Feed · Reef"]
+    2027-01-13 Wed 07:30 remind=true ["3 Jobs Due Today: 30% Water Change · Nano, 30% Water Change · Reef, Feed · Reef"]
+    2027-01-14 Thu 07:30 remind=true ["3 Jobs Due Today: 30% Water Change · Nano, 30% Water Change · Reef, Feed · Reef"]
+    2027-01-15 Fri 07:30 remind=true ["3 Jobs Due Today: 30% Water Change · Nano, 30% Water Change · Reef, Feed · Reef"]
+    2027-01-16 Sat 07:30 remind=true ["3 Jobs Due Today: 30% Water Change · Nano, 30% Water Change · Reef, Feed · Reef"]
+    2027-01-17 Sun 07:30 remind=true ["3 Jobs Due Today: 30% Water Change · Nano, 30% Water Change · Reef, Feed · Reef"]
+    2027-01-18 Mon 07:30 remind=true ["3 Jobs Due Today: 30% Water Change · Nano, 30% Water Change · Reef, Feed · Reef"]
+    2027-01-19 Tue 07:30 remind=true ["3 Jobs Due Today: 30% Water Change · Nano, 30% Water Change · Reef, Feed · Reef"]
+  ✗ no reminder on a Sunday (the keeper turned Sundays off): 2027-01-10, 2027-01-17
+  ✗ no feeding in the summary (the keeper turned Feeding off): 14 days name a feeding
+  saved choices still on the phone: {"kinds":{"wc":true,"topoff":true,"feed":false,"gear":true,"dose":true,"test":true,"treat":true,"habit":true},"quiet":[0],"single":false}

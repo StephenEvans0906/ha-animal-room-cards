@@ -1,0 +1,28 @@
+            # Today
+            [Search]
+            Monday, January 4
+            3 Of 6 Done
+            # Due Now
+            [Clean Canister Filter, Living Room 55, 583 Days Overdue]
+            [Open Living Room 55: Clean Canister Filter]
+            [50% Water Change, Betta 5, 2 Days Overdue]
+            [Open Betta 5: 50% Water Change]
+            [30% Water Change, Living Room 55]
+            [Open Living Room 55: 30% Water Change]
+            # Done Today
+            [Done: Fed Flakes, Living Room 55]
+            [Done: Fed Shrimp Pellets, Shrimp 10]
+            [Done: Fed Betta Pellets, Betta 5]
+            [Log These From Here With Siphon Pro]
+            # Upcoming
+            [Tomorrow: Feed Betta Pellets, Betta 5]
+            [Tomorrow: Feed Flakes, Living Room 55]
+            [Wed, Jan 6: Feed Shrimp Pellets, Shrimp 10]
+            [Fri, Jan 8: 20% Water Change, Shrimp 10]
+    [tab: Tanks]
+    [tab: Today, 3 Due (selected)]
+    [tab: Log]
+    [tab: Money]
+    [tab: More]
+  Logged: Fed · Shrimp 10 · Shrimp Pellets
+  [Undo]

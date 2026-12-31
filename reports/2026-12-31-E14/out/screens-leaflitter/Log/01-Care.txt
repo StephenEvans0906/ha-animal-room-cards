@@ -1,0 +1,21 @@
+        # Log
+        [Search]
+          [All]
+          [Care (pressed)]
+          [Counts]
+          [Sales]
+        # Today
+            Powder Orange · Calcium
+            [Edit Jan 4 · Powder Orange · Calcium]
+            [Delete Jan 4 · Powder Orange · Calcium]
+            Dairy Cow · Protein
+            [Edit Jan 4 · Dairy Cow · Protein]
+            [Delete Jan 4 · Dairy Cow · Protein]
+      [Log Something]
+        [Colonies]
+        [Today]
+        [Log]
+        [Money]
+        [More]
+  Press Back Again To Leave
+[input: ]

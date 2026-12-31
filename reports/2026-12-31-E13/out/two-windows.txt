@@ -1,0 +1,3 @@
+Siphon: A saved the water change, B saved the feeding → after a cold start: 2027-01-04 · Alpha · Fed · says ""
+Corkbark (browser preview): A logged Fed, B logged Refused → saved log: 2027-01-04 · Noodle · Refused
+Leaflitter: A "✅ Logged: Jan 4 · Dairy Cow · Count Update 30 · Count Now 30", B "✅ Logged: Jan 4 · Dairy Cow · Count Update 40 · Count Now 40" → after a cold start: Jan 4 · Dairy Cow · Added · ~20 / Jan 4 · Dairy Cow · Count Update 40 · count 40

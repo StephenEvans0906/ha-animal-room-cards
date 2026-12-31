@@ -1,0 +1,72 @@
+            # Log
+            [Search]
+            [All]
+            [Water]
+            [Tests]
+            [Feeding]
+            [Livestock (pressed)]
+            [Health]
+            [Money]
+            # Dec 26, 2026
+            Sample: Planted 20 · Trim
+            ·
+            Rotala Rotundifolia, Red Root Floater
+            [Edit Sat, Dec 26, 2026 · Sample: Planted 20 · Trim · Rotala Rotundifol]
+            [Delete Sat, Dec 26, 2026 · Sample: Planted 20 · Trim · Rotala Rotundif]
+            # Dec 11, 2026
+            Sample: Planted 20 · Trim
+            ·
+            Rotala Rotundifolia
+            [Edit Fri, Dec 11, 2026 · Sample: Planted 20 · Trim · Rotala Rotundifol]
+            [Delete Fri, Dec 11, 2026 · Sample: Planted 20 · Trim · Rotala Rotundif]
+            # Dec 5, 2026
+            Sample: Planted 20 · Added
+            ·
+            Nerite Snail · 2 ·
+            $8
+            [Edit Sat, Dec 5, 2026 · Sample: Planted 20 · Added · Nerite Snail · 2 ]
+            [Delete Sat, Dec 5, 2026 · Sample: Planted 20 · Added · Nerite Snail · ]
+            # Nov 28, 2026
+            Sample: Planted 20 · Loss
+            ·
+            Neon Tetra · 1
+            Found by the filter intake
+            [Edit Sat, Nov 28, 2026 · Sample: Planted 20 · Loss · Neon Tetra · 1]
+            [Delete Sat, Nov 28, 2026 · Sample: Planted 20 · Loss · Neon Tetra · 1]
+            # Nov 25, 2026
+            Sample: Planted 20 · Added
+            ·
+            Neon Tetra · 10 ·
+            $25
+            [Edit Wed, Nov 25, 2026 · Sample: Planted 20 · Added · Neon Tetra · 10 ]
+            [Delete Wed, Nov 25, 2026 · Sample: Planted 20 · Added · Neon Tetra · 1]
+            # Nov 15, 2026
+            Sample: Planted 20 · Added
+            ·
+            Amano Shrimp · 4 ·
+            $14
+            [Edit Sun, Nov 15, 2026 · Sample: Planted 20 · Added · Amano Shrimp · 4]
+            [Delete Sun, Nov 15, 2026 · Sample: Planted 20 · Added · Amano Shrimp ·]
+            Sample: Planted 20 · Added
+            ·
+            Otocinclus · 3 ·
+            $15
+            [Edit Sun, Nov 15, 2026 · Sample: Planted 20 · Added · Otocinclus · 3 ·]
+            [Delete Sun, Nov 15, 2026 · Sample: Planted 20 · Added · Otocinclus · 3]
+            # Nov 10, 2026
+            Sample: Planted 20 · Added
+            ·
+            Harlequin Rasbora · 8 ·
+            $28
+            [Edit Tue, Nov 10, 2026 · Sample: Planted 20 · Added · Harlequin Rasbor]
+            [Delete Tue, Nov 10, 2026 · Sample: Planted 20 · Added · Harlequin Rasb]
+          [Log Something]
+            · Try anything on it: nothing in it is real, and it isn't in your Money.
+            Sample Tank
+            [Remove Sample Tank]
+    [tab: Tanks]
+    [tab: Today, 3 Due]
+    [tab: Log (selected)]
+    [tab: Money]
+    [tab: More]
+  Press Back Again To Leave

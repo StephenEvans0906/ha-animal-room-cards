@@ -1,0 +1,101 @@
+        # Money
+        [Search]
+          [Previous Month (disabled)]
+          # January 2027
+          [Next Month (disabled)]
+            $35
+            In
+            1 Sale
+            $13
+            Spent
+            1 Purchase
+            +$22
+            Net
+            This Month
+          [Purchase]
+          [Sale Or Trade]
+        # Latest
+            Dairy Cow
+            Jan 4 · Sold · Local Expo
+            +$35
+            Leaf Litter
+            Jan 4 · Supplies
+            −$12.99
+        [See All Money ›]
+        # 2027
+            [January 2027: In $35, Spent $12.99 (pressed)]
+            [February 2027: Not Yet (disabled)]
+            [March 2027: Not Yet (disabled)]
+            [April 2027: Not Yet (disabled)]
+            [May 2027: Not Yet (disabled)]
+            [June 2027: Not Yet (disabled)]
+            [July 2027: Not Yet (disabled)]
+            [August 2027: Not Yet (disabled)]
+            [September 2027: Not Yet (disabled)]
+            [October 2027: Not Yet (disabled)]
+            [November 2027: Not Yet (disabled)]
+            [December 2027: Not Yet (disabled)]
+        # Breakdown
+            Category
+            In
+            Spent
+            Net
+            Isopods
+            $35
+            —
+            +$35
+            Supplies
+            —
+            $12.99
+            −$12.99
+          [Sales Log Every sale with buyers, the Buyer Book and your Available Li]
+          [Breeder Money Money in and out, profit and average price per species]
+        [Colonies]
+        [Today]
+        [Log]
+        [Money]
+        [More]
+          # Money
+            [Purchase]
+            [Sale]
+            [Money Settings]
+            [Close]
+            [Previous Month (disabled)]
+            [Period: January 2027. Change Period]
+            [Next Month (disabled)]
+            In
+            $35.00
+            Spent
+            $12.99
+            Net
+            +$22.01
+          1 Sale · 1 Purchase · 10 Sold · Avg $3.50 Each
+            [January 2027: In $35, Spent $12.99 (pressed)]
+            [February 2027: Not Yet (disabled)]
+            [March 2027: Not Yet (disabled)]
+            [April 2027: Not Yet (disabled)]
+            [May 2027: Not Yet (disabled)]
+            [June 2027: Not Yet (disabled)]
+            [July 2027: Not Yet (disabled)]
+            [August 2027: Not Yet (disabled)]
+            [September 2027: Not Yet (disabled)]
+            [October 2027: Not Yet (disabled)]
+            [November 2027: Not Yet (disabled)]
+            [December 2027: Not Yet (disabled)]
+            In
+            Spent
+            [tab: Breakdown (selected)]
+            [tab: Transactions]
+            [Category (pressed)]
+            [Bin]
+            [Item]
+            [Who]
+            [Platform]
+            [Sort By Category]
+            [Sort By In]
+            [Sort By Spent]
+            [Sort By Net]
+            [Isopods $35 — +$35 1 Sale (10 Sold) · Last Jan 4]
+            [Supplies — $12.99 −$12.99 1 Purchase · Last Jan 4]
+  Press Back Again To Leave
+[input: ]

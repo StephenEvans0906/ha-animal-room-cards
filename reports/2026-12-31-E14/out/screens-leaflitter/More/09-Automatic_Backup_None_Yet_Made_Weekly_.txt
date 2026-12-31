@@ -1,0 +1,38 @@
+        # More
+          [Pro (Unlocked On This Test Build) Unlimited colonies]
+        # Supplies
+          Keep leaf litter, substrate, moss, calcium and food here, with a low mark.
+            [Add Supply]
+        # Your Room
+          [Species Guide Care for 201 species and morphs]
+          [Daily Reminder Off]
+          [Maintenance Days Off]
+          [Away Mode Off]
+          [Pet Sitter Sheet Feeding days, checks and contacts for whoever looks a]
+        # Your Data
+          [Export CSV of colonies, log and money, or a full backup]
+          [Save A Backup File Everything on this phone, in one file]
+          [Restore From A Backup Replaces what's on this phone]
+          [Import From A Spreadsheet Add colonies from a CSV or Excel list]
+          [Automatic Backup None Yet (Made Weekly)]
+          [Phone Data 3 Colonies · 8 Log Entries]
+        # Help
+          [Send Feedback Ideas, questions or something that went wrong]
+          [Share Leaflitter Send It To A Friend]
+          [Privacy No account, no tracking: your data stays on this phone]
+          [What's New Notes for recent versions]
+        # More From One More Tank Studio
+          [Siphon Aquarium keeper: tanks, water tests and livestock , On Google P]
+          [Corkbark Reptile keeper: feeding, sheds and weights Coming Soon]
+        Leaflitter · Build 10 (9be7746)
+        [Colonies]
+        [Today]
+        [Log]
+        [Money]
+        [More]
+      # Automatic Backup
+      [Close]
+      Once a week Leaflitter keeps a copy of your colonies, log and supplies on this phone, and the copy before it. It has no 
+      Automatic Backup: None Yet (Made Weekly)
+  Press Back Again To Leave
+[input: ]

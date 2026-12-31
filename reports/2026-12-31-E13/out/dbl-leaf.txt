@@ -1,0 +1,7 @@
+Select › 🗑️ Delete 2 Colonies, double tap: {"colonies":3,"log":4} → {"colonies":1,"log":1} · toast "✅ Deleted 2 Colonies"
+Select › 🗑️ Delete 1 Colony, one tap (control): {"colonies":3,"log":4} → {"colonies":3,"log":4} · toast "Tap Again To Delete 1 Colony"
+Colony page › ✕ on a log entry, double tap: {"colonies":3,"log":4} → {"colonies":3,"log":4} · toast ""
+Colony page › Log, double tap: {"colonies":3,"log":4} → {"colonies":3,"log":5} · toast "Already Saved: Logged: Jan 4 · Rubber Ducky · Count Update 40 · Count Now 40. Tap Again To Save Another"
+Tend All: no button
+Add A Colony › Add, double tap: {"colonies":3,"log":4} → {"colonies":4,"log":5} · toast "✅ Added Zebra."
+Buy Pro › Yearly$9.99 / Year, double tap: purchaseProduct called 1 time(s) · toast "⭐ Leaflitter Pro Unlocked: Thank You!"

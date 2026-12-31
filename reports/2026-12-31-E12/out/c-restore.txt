@@ -1,0 +1,7 @@
+#### Corkbark: backup made with 12 reminders pending ({"on":true,"hour":8})
+✓ same phone, restored: one notification a day, no doubles (✅ Restored 2 Animals And 2 Log Entries) | {"2027-01-06":1,"2027-01-07":1,"2027-01-08":1,"2027-01-09":1,"2027-01-10":1,"2027-01-11":1,"2027-01-12":1,"2027-01-13":1,"2027-01-14":1,"2027-01-15":1,"2027-01-16":1,"2027-01-17":1}
+  new phone, restored ("✅ Restored 2 Animals And 2 Log Entries"): reminder setting {"on":true,"hour":8}; Settings shows On true; handed to the plugin: 13; asked for notifications 0 times; still "prompt"
+✗ new phone: Corkbark asks for notifications (or says reminders are off) after a restore with reminders on
+
+#### Leaflitter: new phone, restored ("✅ Restored: 1 Colony, 0 Log Entries"): asked 1 times; reminders On · 7:30 PM; pending 14
+✓ Leaflitter asks for notifications on the restore

@@ -1,0 +1,13 @@
+Siphon · Play build, lifetime Pro bought, opened offline: Pro true (online it was true) · start toast "" · errors 0
+   resume offline: Pro true · toast "" · errors 
+   Free, offline, Pro sheet: "r changes, to Google Drive or a folder you choose, so a lost phone doesn't mean lost records Tank Journal: a printable PDF record of a tank or all of them, with photos, livestock, water charts and money Will It Fit? across all your tanks: see which tank suits "
+   no button /Year|Lifetime|Month/
+   tap "Restore Purchase" → toast "⚠️ Couldn't Reach Google Play: Network unavailable: BillingResponseCode SERVICE_UNAVAILABLE. Try again when you're online."
+   errors: none
+Corkbark · Play build, Pro bought (online Pro true), opened offline: Pro true · toasts "" · errors none
+   resume offline: Pro true · errors 0
+Leaflitter · Play build, Pro bought (online Pro true), opened offline: Pro true · toast "" · errors none
+   resume offline: Pro true
+   Free, offline, Pro sheet: "sample colonies don't count. YearlyNot Listed YetMonthlyNot Listed YetLifetimeNot Listed Yet ⚠️ Leaflitter Pro isn't listed in Google Play yet Restore Purchase Subscriptions renew until cancelled in your Google Play subscriptions. Payment is handled by Google."
+   no enabled button /Year|Lifetime|Month/
+   tap "Restore Purchase" → toast "⚠️ Couldn't Reach Google Play: Network unavailable: BillingResponseCode SERVICE_UNAVAILABLE. Try again when you're online."

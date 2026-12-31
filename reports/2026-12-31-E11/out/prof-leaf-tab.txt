@@ -1,0 +1,52 @@
+leaf-tab: the action took 12195 ms (jsdom, relative)
+profile e11-leaf-tab.cpuprofile: 12.4 s sampled
+
+by self time:
+   7006 ms  56.4% ents app/www/isopodlogic.js:176
+   1436 ms  11.6% sig cards/isopod-room-card.js:1188
+    713 ms   5.7% _model cards/isopod-room-card.js:1186
+    591 ms   4.8% sig (native):1188
+    364 ms   2.9% _openOrders cards/isopod-room-card.js:683
+    215 ms   1.7% post node:inspector:118
+    105 ms   0.8% (anon) (native):1188
+     89 ms   0.7% getElementById nm/jsdom/lib/jsdom/living/nodes/DocumentFragment-impl.js:24
+     69 ms   0.6% treeToArray nm/symbol-tree/lib/SymbolTree.js:338
+     60 ms   0.5% _node nm/symbol-tree/lib/SymbolTree.js:49
+     43 ms   0.3% filter nm/jsdom/lib/jsdom/living/node.js:104
+     42 ms   0.3% namedItem nm/jsdom/lib/jsdom/living/nodes/HTMLCollection-impl.js:25
+     30 ms   0.2% concatList nm/nwsapi/src/nwsapi.js:229
+     28 ms   0.2% Resolver (native):3
+     23 ms   0.2% exports.asciiLowercase nm/jsdom/lib/jsdom/living/helpers/strings.js:8
+     23 ms   0.2% get nm/jsdom/lib/jsdom/living/generated/HTMLCollection.js:189
+     20 ms   0.2% recOf (native):780
+     20 ms   0.2% exports.hasAttributeByName nm/jsdom/lib/jsdom/living/attributes.js:18
+     19 ms   0.2% contains nm/jsdom/lib/jsdom/living/helpers/ordered-set.js:59
+     18 ms   0.1% _tileHtml cards/isopod-room-card.js:2246
+     18 ms   0.1% getOwnPropertyDescriptor nm/jsdom/lib/jsdom/living/generated/HTMLCollection.js:245
+     17 ms   0.1% parse nm/nwsapi/src/nwsapi.js:1938
+
+by total time, the apps' own code (cards/, app/, apps/):
+  11088 ms  89.3% go apps/isopod/src/isolayout.js:661
+  11088 ms  89.3% (anon) apps/isopod/src/isolayout.js:720
+  11070 ms  89.2% _render cards/isopod-room-card.js:2281
+   9396 ms  75.7% _tileHtml cards/isopod-room-card.js:2246
+   7020 ms  56.6% _noCount90 cards/isopod-room-card.js:2063
+   7006 ms  56.4% ents app/www/isopodlogic.js:176
+   5485 ms  44.2% page apps/isopod/src/isolayout.js:622
+   5474 ms  44.1% colonies apps/isopod/src/isolayout.js:387
+   5434 ms  43.8% kColonyList apps/isopod/src/isolayout.js:361
+   5429 ms  43.7% kRowBin apps/isopod/src/isolayout.js:350
+   5416 ms  43.6% kBin apps/isopod/src/isolayout.js:324
+   4947 ms  39.9% (anon) cards/isopod-room-card.js:2302
+   2862 ms  23.1% _model cards/isopod-room-card.js:1186
+   2304 ms  18.6% _openOrders cards/isopod-room-card.js:683
+   1492 ms  12.0% sig cards/isopod-room-card.js:1188
+    934 ms   7.5% waitOf apps/isopod/src/isosell.js:132
+    932 ms   7.5% waitingFor apps/isopod/src/isosell.js:103
+    287 ms   2.3% bind apps/isopod/src/isolayout.js:702
+    234 ms   1.9% kitify apps/shared/appkit.js:794
+    182 ms   1.5% kitify0 apps/shared/appkit.js:804
+    136 ms   1.1% run apps/shared/appkit.js:892
+    116 ms   0.9% each apps/shared/appkit.js:808
+
+garbage collection:     893 ms   7.2%

@@ -1,0 +1,37 @@
+
+=== siphon · from the main screen: 15 buttons
+✓ [Search]: → ·"Press Back Again To Leave" LEFT"(second Back)"
+✓ [Add A Tank] (typed): ·"⚠️ Not saved yet. Tap again to discard" →"Discarded Changes" ·"Press Back Again To Leave" LEFT"(second Back)"
+✓ [More Options]: → ·"Press Back Again To Leave" LEFT"(second Back)"
+✓ [Today: 0 Due]: → ·"Press Back Again To Leave" LEFT"(second Back)"
+✗ [Supplies]: ·"Press Back Again To Leave" LEFT"(second Back)"  ⟵ Press Back Again away from the main screen
+✓ [Alpha, Water Change In 6d]: → ·"Press Back Again To Leave" LEFT"(second Back)"
+✓ [Log Something]: → ·"Press Back Again To Leave" LEFT"(second Back)"
+✓ [Today]: → ·"Press Back Again To Leave" LEFT"(second Back)"
+✓ [Log]: → ·"Press Back Again To Leave" LEFT"(second Back)"
+✓ [Money]: → ·"Press Back Again To Leave" LEFT"(second Back)"
+
+=== siphon · from the detail screen: 26 buttons
+✓ [Back]: ·"Press Back Again To Leave" LEFT"(second Back)"
+✓ [Share Tank]: → → ·"Press Back Again To Leave" LEFT"(second Back)"
+✓ [Water Change]: → → ·"Press Back Again To Leave" LEFT"(second Back)"
+✓ [Fed]: →"✅ Logged: Fed · Alpha" ·"Press Back Again To Leave" LEFT"(second Back)"
+✓ [Test] (typed): → ·"⚠️ Not saved yet. Tap again to discard" →"Discarded Changes" ·"Press Back Again To Leave" LEFT"(second Back)"
+✓ [Top Off]: → → ·"Press Back Again To Leave" LEFT"(second Back)"
+✓ [Dosed] (typed): → ·"⚠️ Not saved yet. Tap again to discard" →"Discarded Changes" ·"Press Back Again To Leave" LEFT"(second Back)"
+✓ [More: Everything You Can Log] (typed): → ·"⚠️ Not saved yet. Tap again to discard" →"Discarded Changes" ·"Press Back Again To Leave" LEFT"(second Back)"
+✓ [Water]: → → ·"Press Back Again To Leave" LEFT"(second Back)"
+✓ [Livestock]: → → ·"Press Back Again To Leave" LEFT"(second Back)"
+✓ [Log] (typed): → ·"⚠️ Not saved yet. Tap again to discard" →"Discarded Changes" ·"Press Back Again To Leave" LEFT"(second Back)"
+✓ [Water Change: In 6d, Last Jan 3, 25%. Lo] (typed): → ·"⚠️ Not saved yet. Tap again to discard" →"Discarded Changes" ·"Press Back Again To Leave" LEFT"(second Back)"
+✓ [Last Test: None Yet. Log Water Test] (typed): → ·"⚠️ Not saved yet. Tap again to discard" →"Discarded Changes" ·"Press Back Again To Leave" LEFT"(second Back)"
+✓ [Add Equipment] (typed): ·"⚠️ Not saved yet. Tap again to discard" →"Discarded Changes" →"Discarded Changes" ·"Press Back Again To Leave" LEFT"(second Back)"
+✓ [Add A Job] (typed): ·"⚠️ Not saved yet. Tap again to discard" →"Discarded Changes" →"Discarded Changes" ·"Press Back Again To Leave" LEFT"(second Back)"
+✓ [Add The Date This Tank Started] (typed): ·"⚠️ Not saved yet. Tap again to discard" →"Discarded Changes" →"Discarded Changes" ·"Press Back Again To Leave" LEFT"(second Back)"
+✓ [Edit Tank] (typed): ·"⚠️ Not saved yet. Tap again to discard" →"Discarded Changes" →"Discarded Changes" ·"Press Back Again To Leave" LEFT"(second Back)"
+✓ [Tanks]: ·"Press Back Again To Leave" LEFT"(second Back)"
+✓ [Today]: → ·"Press Back Again To Leave" LEFT"(second Back)"
+✓ [Log]: → ·"Press Back Again To Leave" LEFT"(second Back)"
+✓ [Money]: → ·"Press Back Again To Leave" LEFT"(second Back)"
+
+siphon: 31 screens/sheets, 1 with a problem

@@ -1,0 +1,59 @@
+      [Back]
+      # Noodle
+        [Share Noodle]
+        [Edit Noodle]
+          Ball Python · Male
+        [Feeding]
+        [Weigh]
+        [Shed]
+        [Care]
+        [Add A Photo]
+        [More]
+        [tab: Overview (selected)]
+        [tab: Growth]
+        [tab: History]
+        [tab: Photos]
+        [tab: Details]
+        [Feeding: Tomorrow, Last 2 Weeks Ago, Every 7 Days. Log Feeding]
+        [Last Shed: Today, Complete (One Piece). Log Shed]
+        [Weight: 395 g, 13.9 oz, 2 Days Ago. Log Weight]
+        [Day Temp: 78–82°F, No Reading Yet. Log Temp / Humidity]
+      # Enclosure
+          Basking Temp
+          88–92°F
+          Day Humidity
+          55–65%
+      # Prey Size
+          Last Prey
+          No Prey Weight Yet
+          Target
+          10–15% Of 395 g (13.9 oz) (Growing Rule)
+          Aim For
+          39.5–59.3 g (1.39–2.09 oz)
+      # Weight
+        📈 Up 43 g (1.52 oz) In 28 Days
+        [See Growth Charts ›]
+      # Sheds
+          Average
+          Every ~3 Days
+          Today · 3d
+          Jan 1
+      # What's Normal
+          Refusals are common in ball pythons, especially in winter, in blue or in breeding season; check weight and temperatures,
+          Cloudy blue eyes and dull skin come about a week before the shed; leave it be, keep humidity up and hold off on food unt
+          A good shed comes off in one piece; pieces usually mean humidity is low, so add a humid hide and check the eye caps and 
+          Sheds about every 4–8 weeks, more often while growing.
+          Balling up when nervous is normal; keep handling short and calm.
+      [Ball Python Care Guide]
+      [Add A Job]
+    [Log Something For Noodle]
+      [Animals]
+      [Today , 5 Due]
+      [Log]
+      [Money]
+      [More]
+  ✅ Logged: Noodle Shed · Complete (One Piece)
+  [Undo]
+  [Add Details]
+[input: ]
+[input: ]

@@ -1,0 +1,264 @@
+
+### sheet:Corkbark Pro   (path: more → ^Corkbark Pro)  [modal div.sheet.k-sheet ""]
+  Corkbark Pro, dialog
+  Corkbark Pro, heading
+  Close, button
+  Not Now, button
+
+### page More:Archived Animals   (path: more → ^Archived Animals)
+  Back, button
+  Archived Animals, heading
+  (no name), main
+  Nothing Archived, heading
+  Sections, navigation
+  Animals, button
+  Today , 5 Due, button
+  Log, button
+  Money, button
+  More, button [current=page]
+  (no name), status
+  Undo, button
+
+### sheet:Pet Sitter Sheet   (path: more → ^Pet Sitter Sheet)  [modal div.k-full[id=sitterov] ""]
+  Pet Sitter Sheet, dialog
+  Pet Sitter Sheet, heading
+  Close, button
+  Dates Away, heading
+  Leave, textbox [value="2026-12-25"]
+  Back, textbox [value="2026-12-31"]
+  Include, heading
+  Include, group
+  Sample: Mango, button [pressed=true]
+  Sample: Noodle, button [pressed=true]
+  Sample: Azul, button [pressed=true]
+  Pick All, button
+  Pick None, button
+  Contacts, heading
+  Your Name, textbox
+  Your Phone, textbox
+  Backup Contact, textbox
+  Backup Phone, textbox
+  Emergency Vet, textbox
+  Emergency Vet Phone, textbox
+  Notes For The Sitter, heading
+  Where the food is, the door code, anything else., textbox
+  (no name), group
+  Notes For Each Animal, button
+  Save Details, button
+  Preview, heading
+  Previous Page, button [disabled]
+  Next Page, button [disabled]
+  Share, heading
+  Share PDF, button
+  Share Image, button
+  Copy As Text, button
+
+### page More:Backup & Restore   (path: more → ^Backup & Restore)
+  Back, button
+  Backup & Restore, heading
+  (no name), main
+  Save A Backup, heading
+  Save Backup File, button
+  Automatic Backup, heading
+  Spreadsheets, heading
+  Animals, button
+  Log, button
+  Money, button
+  Add From A File, heading
+  Import A Spreadsheet Or Records, button
+  Restore, heading
+  Restore From A File, button
+  Sections, navigation
+  Animals, button
+  Today , 5 Due, button
+  Log, button
+  Money, button
+  More, button [current=page]
+  (no name), status
+  Undo, button
+
+### page More:More   (path: more → ^Send Feedback)
+  More, heading
+  (no name), main
+  Corkbark Pro Restore A Purchase Or See What Pro Adds, button
+  Your Room, heading
+  Freezer & Feeders No Feeder Sizes Yet, button
+  Supplies Substrate, supplements, insects…, button
+  Breeding Pairings, Clutches, Hatch Rates, button
+  Archived Animals 0 Archived, button
+  Guides & Printouts, heading
+  Care Guide Temps and prey size for 1466 species, button
+  Power Outage What to do when the heat goes off, button
+  Pet Sitter Sheet A care plan to print or send, button
+  Enclosure Labels QR labels that open each animal, button
+  Genetics Calculator ⭐ Pro · Ball python and leopard gecko odds, button
+  App, heading
+  Settings Maintenance days, payday, reminders, button
+  Backup & Restore Backups, spreadsheets, imports, button
+  Send Feedback Ideas, problems, questions, button
+  Share Corkbark Send It To A Friend, button
+  What's New Notes for recent versions, button
+  More From One More Tank Studio, heading
+  Siphon Aquarium & Fish Tank Tracker Google Play ›, button
+  Leaflitter Isopod Colony Keeper Coming Soon, button
+  Version 1.0, button
+  Sections, navigation
+  Animals, button
+  Today , 5 Due, button
+  Log, button
+  Money, button
+  More, button [current=page]
+  (no name), status
+
+### page More:Freezer & Feeders   (path: more → ^Send Feedback → Freezer & Feeders No Feeder Sizes Yet)
+  Back, button
+  Freezer & Feeders, heading
+  Add Size, button
+  (no name), main
+  No Feeder Sizes Yet, heading
+  Add A Feeder Size, button
+  Live Cultures, heading
+  Add A Culture, button
+  Sections, navigation
+  Animals, button
+  Today , 5 Due, button
+  Log, button
+  Money, button
+  More, button [current=page]
+  (no name), status
+
+### page More:Supplies   (path: more → ^Send Feedback → Supplies Substrate, supplements, insects…)
+  Back, button
+  Supplies, heading
+  Add Supply, button
+  (no name), main
+  No Supplies Yet, heading
+  Add A Supply, button
+  Sections, navigation
+  Animals, button
+  Today , 5 Due, button
+  Log, button
+  Money, button
+  More, button [current=page]
+  (no name), status
+
+### page More:Breeding   (path: more → ^Send Feedback → Breeding Pairings, Clutches, Hatch Rates)
+  Back, button
+  Breeding, heading
+  Pairing, button
+  Clutch, button
+  (no name), main
+  No Breeding Logged Yet, heading
+  Log A Pairing, button
+  Or Log A Clutch, button
+  Sections, navigation
+  Animals, button
+  Today , 5 Due, button
+  Log, button
+  Money, button
+  More, button [current=page]
+  (no name), status
+
+### page More:Care Guide   (path: more → ^Send Feedback → Care Guide Temps and prey size for 1466 species)
+  Back, button
+  Care Guide, heading
+  (no name), main
+  Search, searchbox
+  Group, group
+  All, button [pressed=true]
+  Sections, navigation
+  Animals, button
+  Today , 5 Due, button
+  Log, button
+  Money, button
+  More, button [current=page]
+  (no name), status
+
+### page More:Power Outage   (path: more → ^Send Feedback → Power Outage What to do when the heat goes off)
+  Back, button
+  Power Outage, heading
+  (no name), main
+  Right Away, heading
+  If It Lasts Hours, heading
+  🦎 Snakes And Lizards, heading
+  🐸 Frogs And Salamanders, heading
+  When It's Back, heading
+  Note The Outage On Every Animal (3), button
+  Sections, navigation
+  Animals, button
+  Today , 5 Due, button
+  Log, button
+  Money, button
+  More, button [current=page]
+  (no name), status
+
+### sheet:Enclosure Labels   (path: more → ^Send Feedback → Enclosure Labels QR labels that open each animal)  [modal div.sheet.k-sheet ""]
+  Enclosure Labels, dialog
+  Enclosure Labels, heading
+  Close, button
+  Preview: 3 Labels, Sample: Mango, Sample: Noodle, Sample: Azul, img
+  Close, button
+  Share PDF To Print, button
+
+### page More:Genetics Calculator   (path: more → ^Send Feedback → Genetics Calculator ⭐ Pro · Ball python and leopard gecko od)
+  Back, button
+  Genetics Calculator, heading
+  (no name), main
+  Unlock With Corkbark Pro, button
+  Example: Pastel Het Clown × Mojave Het Clown, heading
+  Sections, navigation
+  Animals, button
+  Today , 5 Due, button
+  Log, button
+  Money, button
+  More, button [current=page]
+  (no name), status
+
+### page More:Settings   (path: more → ^Send Feedback → Settings Maintenance days, payday, reminders)
+  Back, button
+  Settings, heading
+  (no name), main
+  Maintenance Days, heading
+  Maintenance Days, group
+  Mon, button [pressed=false]
+  Tue, button [pressed=false]
+  Wed, button [pressed=false]
+  Thu, button [pressed=false]
+  Fri, button [pressed=false]
+  Sat, button [pressed=false]
+  Sun, button [pressed=false]
+  Move Due Dates, group
+  Earlier, button [pressed=false]
+  Closest, button [pressed=true]
+  Later, button [pressed=false]
+  Feeding Day, heading
+  Any Day, button [pressed=true]
+  Sunday, button [pressed=false]
+  Monday, button [pressed=false]
+  Tuesday, button [pressed=false]
+  Wednesday, button [pressed=false]
+  Thursday, button [pressed=false]
+  Friday, button [pressed=false]
+  Saturday, button [pressed=false]
+  After A Refusal, heading
+  2 Days, button [pressed=false]
+  3 Days, button [pressed=false]
+  4 Days, button [pressed=true]
+  5 Days, button [pressed=false]
+  7 Days, button [pressed=false]
+  Daily Reminder, heading
+  Off, button [pressed=true]
+  On, button [pressed=false]
+  Payday, heading
+  A Recent Payday, textbox
+  Paid Every (Days), textbox [value="14"]
+  Clear, button
+  Save Payday, button
+  Units, heading
+  Sections, navigation
+  Animals, button
+  Today , 5 Due, button
+  Log, button
+  Money, button
+  More, button [current=page]
+  (no name), status

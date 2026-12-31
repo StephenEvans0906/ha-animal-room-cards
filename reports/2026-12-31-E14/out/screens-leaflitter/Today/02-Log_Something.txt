@@ -1,0 +1,49 @@
+        # Today
+        [Search]
+        [Log All Due (disabled)]
+          [By Bin]
+          [By Job (pressed)]
+            2 Of 2 Done
+            Round Done
+          # All Caught Up
+          Every colony is tended. Nice work.
+            [Log Something]
+        # Coming Up
+            Jan 11
+            Misted + Fed: Dairy Cow, Powder Orange, Rubber Ducky
+          [✈️ Going Away?]
+        [Colonies]
+        [Today]
+        [Log]
+        [Money]
+        [More]
+          Log
+          [Close]
+        Logging for · ~50
+          Dairy Cow
+          [Several Colonies]
+          [radio: Dairy Cow (checked)]
+          [radio: Powder Orange]
+          [radio: Rubber Ducky]
+          [Misted + Fed]
+          [Misted Only]
+          [Fed Only]
+          [Protein (e.g. Fish Flakes)]
+          [Calcium (e.g. Cuttlebone)]
+          [Top Up Leaf Litter]
+          [Looks Fine]
+          [Count]
+          [Count Estimate]
+          [Babies Spotted (Mancae)]
+          [Mold / Mites]
+          [Loss]
+          [Split]
+          [Note]
+          [Purchase]
+          [Sale]
+          [Log All Due (disabled)]
+          [Add Species]
+          [Split Into New Bins]
+          [Cull Or Sell Out]
+  Press Back Again To Leave
+[input: ]

@@ -1,0 +1,4 @@
+corkbark Add And Start Another: heard "✅ Added Pickle Undo Arrival Checklist"
+siphon: toast hidden=false, still in the reader's tree=true, its text now "Logged: Fed · Black Rose · Micro Pellets Undo"; the last things a swipe reaches: tab "More" · status "Logged: Fed · Black Rose · Micro Pellets Undo" · button "Undo"
+corkbark: toast hidden=true, still in the reader's tree=true, its text now "✅ Logged: Sample: Mango Spot Cleaned Undo"; the last things a swipe reaches: button "More" · status "✅ Logged: Sample: Mango Spot Cleaned Undo" · button "Undo"; a reader can still tap its "Undo": nothing changes, heard nothing
+leaflitter: toast hidden=false, still in the reader's tree=true, its text now "✅ Dairy Cow Looks Fine Undo"; the last things a swipe reaches: button "More" · status "✅ Dairy Cow Looks Fine Undo" · button "Undo"

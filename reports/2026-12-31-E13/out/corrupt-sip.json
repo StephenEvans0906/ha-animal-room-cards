@@ -1,0 +1,522 @@
+[
+ {
+  "list": "tanks",
+  "kind": "truncated",
+  "where": "main",
+  "toast": "⚠️ Some saved data was damaged: tanks.json was damaged. A spare copy was used where there was one. Details are in More → Backup & Restore.",
+  "msg": "⚠️ Some saved data was damaged: tanks.json was damaged. A spare copy was used where there was one.",
+  "save": "saved",
+  "after1": "tanks 2 log 7",
+  "after2": "tanks 2 log 7",
+  "dmg": [],
+  "errs": []
+ },
+ {
+  "list": "tanks",
+  "kind": "truncated",
+  "where": "spare",
+  "toast": "",
+  "msg": "",
+  "save": "saved",
+  "after1": "tanks 2 log 7",
+  "after2": "tanks 2 log 7",
+  "dmg": [],
+  "errs": []
+ },
+ {
+  "list": "tanks",
+  "kind": "truncated",
+  "where": "both",
+  "toast": "⚠️ Some saved data was damaged: tanks.json was damaged, tanks.json.new was damaged, no good copy of tanks was left, so it starts empty (the damaged text was kept as tanks.damaged.json). A spare copy was used where there ",
+  "msg": "⚠️ Some saved data was damaged: tanks.json was damaged, tanks.json.new was damaged, no good copy of tanks was left, so it starts empty (the damaged text was kept as tanks.damaged.json). A spare copy was used where there ",
+  "save": "refused No tank matches Alpha",
+  "after1": "tanks 0 log 6",
+  "after2": "tanks 0 log 6",
+  "dmg": [
+   "fishroom/tanks.damaged.json"
+  ],
+  "errs": []
+ },
+ {
+  "list": "tanks",
+  "kind": "invalid",
+  "where": "main",
+  "toast": "⚠️ Some saved data was damaged: tanks.json was damaged. A spare copy was used where there was one. Details are in More → Backup & Restore.",
+  "msg": "⚠️ Some saved data was damaged: tanks.json was damaged. A spare copy was used where there was one.",
+  "save": "saved",
+  "after1": "tanks 2 log 7",
+  "after2": "tanks 2 log 7",
+  "dmg": [],
+  "errs": []
+ },
+ {
+  "list": "tanks",
+  "kind": "invalid",
+  "where": "spare",
+  "toast": "",
+  "msg": "",
+  "save": "saved",
+  "after1": "tanks 2 log 7",
+  "after2": "tanks 2 log 7",
+  "dmg": [],
+  "errs": []
+ },
+ {
+  "list": "tanks",
+  "kind": "invalid",
+  "where": "both",
+  "toast": "⚠️ Some saved data was damaged: tanks.json was damaged, tanks.json.new was damaged, no good copy of tanks was left, so it starts empty (the damaged text was kept as tanks.damaged.json). A spare copy was used where there ",
+  "msg": "⚠️ Some saved data was damaged: tanks.json was damaged, tanks.json.new was damaged, no good copy of tanks was left, so it starts empty (the damaged text was kept as tanks.damaged.json). A spare copy was used where there ",
+  "save": "refused No tank matches Alpha",
+  "after1": "tanks 0 log 6",
+  "after2": "tanks 0 log 6",
+  "dmg": [
+   "fishroom/tanks.damaged.json"
+  ],
+  "errs": []
+ },
+ {
+  "list": "tanks",
+  "kind": "empty",
+  "where": "main",
+  "toast": "⚠️ Some saved data was damaged: tanks.json was damaged. A spare copy was used where there was one. Details are in More → Backup & Restore.",
+  "msg": "⚠️ Some saved data was damaged: tanks.json was damaged. A spare copy was used where there was one.",
+  "save": "saved",
+  "after1": "tanks 2 log 7",
+  "after2": "tanks 2 log 7",
+  "dmg": [],
+  "errs": []
+ },
+ {
+  "list": "tanks",
+  "kind": "empty",
+  "where": "spare",
+  "toast": "",
+  "msg": "",
+  "save": "saved",
+  "after1": "tanks 2 log 7",
+  "after2": "tanks 2 log 7",
+  "dmg": [],
+  "errs": []
+ },
+ {
+  "list": "tanks",
+  "kind": "empty",
+  "where": "both",
+  "toast": "⚠️ Some saved data was damaged: tanks.json was damaged, tanks.json.new was damaged, no good copy of tanks was left, so it starts empty (the damaged text was kept as tanks.damaged.json). A spare copy was used where there ",
+  "msg": "⚠️ Some saved data was damaged: tanks.json was damaged, tanks.json.new was damaged, no good copy of tanks was left, so it starts empty (the damaged text was kept as tanks.damaged.json). A spare copy was used where there ",
+  "save": "refused No tank matches Alpha",
+  "after1": "tanks 0 log 6",
+  "after2": "tanks 0 log 6",
+  "dmg": [
+   "fishroom/tanks.damaged.json"
+  ],
+  "errs": []
+ },
+ {
+  "list": "tanks",
+  "kind": "object",
+  "where": "main",
+  "toast": "⚠️ Some saved data was damaged: tanks.json was damaged. A spare copy was used where there was one. Details are in More → Backup & Restore.",
+  "msg": "⚠️ Some saved data was damaged: tanks.json was damaged. A spare copy was used where there was one.",
+  "save": "saved",
+  "after1": "tanks 2 log 7",
+  "after2": "tanks 2 log 7",
+  "dmg": [],
+  "errs": []
+ },
+ {
+  "list": "tanks",
+  "kind": "object",
+  "where": "spare",
+  "toast": "",
+  "msg": "",
+  "save": "saved",
+  "after1": "tanks 2 log 7",
+  "after2": "tanks 2 log 7",
+  "dmg": [],
+  "errs": []
+ },
+ {
+  "list": "tanks",
+  "kind": "object",
+  "where": "both",
+  "toast": "⚠️ Some saved data was damaged: tanks.json was damaged, tanks.json.new was damaged, no good copy of tanks was left, so it starts empty (the damaged text was kept as tanks.damaged.json). A spare copy was used where there ",
+  "msg": "⚠️ Some saved data was damaged: tanks.json was damaged, tanks.json.new was damaged, no good copy of tanks was left, so it starts empty (the damaged text was kept as tanks.damaged.json). A spare copy was used where there ",
+  "save": "refused No tank matches Alpha",
+  "after1": "tanks 0 log 6",
+  "after2": "tanks 0 log 6",
+  "dmg": [
+   "fishroom/tanks.damaged.json"
+  ],
+  "errs": []
+ },
+ {
+  "list": "tanks",
+  "kind": "numbers",
+  "where": "main",
+  "toast": "⚠️ Some saved data was damaged: 3 unreadable items in tanks.json left out. A spare copy was used where there was one. Details are in More → Backup & Restore.",
+  "msg": "⚠️ Some saved data was damaged: 3 unreadable items in tanks.json left out. A spare copy was used where there was one.",
+  "save": "refused No tank matches Alpha",
+  "after1": "tanks 3 log 6",
+  "after2": "tanks 3 log 6",
+  "dmg": [],
+  "errs": []
+ },
+ {
+  "list": "tanks",
+  "kind": "numbers",
+  "where": "spare",
+  "toast": "",
+  "msg": "",
+  "save": "saved",
+  "after1": "tanks 2 log 7",
+  "after2": "tanks 2 log 7",
+  "dmg": [],
+  "errs": []
+ },
+ {
+  "list": "tanks",
+  "kind": "numbers",
+  "where": "both",
+  "toast": "⚠️ Some saved data was damaged: 3 unreadable items in tanks.json left out. A spare copy was used where there was one. Details are in More → Backup & Restore.",
+  "msg": "⚠️ Some saved data was damaged: 3 unreadable items in tanks.json left out. A spare copy was used where there was one.",
+  "save": "refused No tank matches Alpha",
+  "after1": "tanks 3 log 6",
+  "after2": "tanks 3 log 6",
+  "dmg": [],
+  "errs": []
+ },
+ {
+  "list": "tanks",
+  "kind": "descObj",
+  "where": "main",
+  "toast": "⚠️ Some saved data was damaged: 2 unreadable items in tanks.json left out. A spare copy was used where there was one. Details are in More → Backup & Restore.",
+  "msg": "⚠️ Some saved data was damaged: 2 unreadable items in tanks.json left out. A spare copy was used where there was one.",
+  "save": "refused No tank matches Alpha",
+  "after1": "tanks 2 log 6",
+  "after2": "tanks 2 log 6",
+  "dmg": [],
+  "errs": []
+ },
+ {
+  "list": "tanks",
+  "kind": "descObj",
+  "where": "spare",
+  "toast": "",
+  "msg": "",
+  "save": "saved",
+  "after1": "tanks 2 log 7",
+  "after2": "tanks 2 log 7",
+  "dmg": [],
+  "errs": []
+ },
+ {
+  "list": "tanks",
+  "kind": "descObj",
+  "where": "both",
+  "toast": "⚠️ Some saved data was damaged: 2 unreadable items in tanks.json left out. A spare copy was used where there was one. Details are in More → Backup & Restore.",
+  "msg": "⚠️ Some saved data was damaged: 2 unreadable items in tanks.json left out. A spare copy was used where there was one.",
+  "save": "refused No tank matches Alpha",
+  "after1": "tanks 2 log 6",
+  "after2": "tanks 2 log 6",
+  "dmg": [],
+  "errs": []
+ },
+ {
+  "list": "tanks",
+  "kind": "descBad",
+  "where": "main",
+  "toast": "",
+  "msg": "",
+  "save": "refused No tank matches Alpha",
+  "after1": "tanks 2 log 6",
+  "after2": "tanks 2 log 6",
+  "dmg": [],
+  "errs": []
+ },
+ {
+  "list": "tanks",
+  "kind": "descBad",
+  "where": "spare",
+  "toast": "",
+  "msg": "",
+  "save": "saved",
+  "after1": "tanks 2 log 7",
+  "after2": "tanks 2 log 7",
+  "dmg": [],
+  "errs": []
+ },
+ {
+  "list": "tanks",
+  "kind": "descBad",
+  "where": "both",
+  "toast": "",
+  "msg": "",
+  "save": "refused No tank matches Alpha",
+  "after1": "tanks 2 log 6",
+  "after2": "tanks 2 log 6",
+  "dmg": [],
+  "errs": []
+ },
+ {
+  "list": "log",
+  "kind": "truncated",
+  "where": "main",
+  "toast": "⚠️ Some saved data was damaged: log.json was damaged. A spare copy was used where there was one. Details are in More → Backup & Restore.",
+  "msg": "⚠️ Some saved data was damaged: log.json was damaged. A spare copy was used where there was one.",
+  "save": "saved",
+  "after1": "tanks 2 log 7",
+  "after2": "tanks 2 log 7",
+  "dmg": [],
+  "errs": []
+ },
+ {
+  "list": "log",
+  "kind": "truncated",
+  "where": "spare",
+  "toast": "",
+  "msg": "",
+  "save": "saved",
+  "after1": "tanks 2 log 7",
+  "after2": "tanks 2 log 7",
+  "dmg": [],
+  "errs": []
+ },
+ {
+  "list": "log",
+  "kind": "truncated",
+  "where": "both",
+  "toast": "⚠️ Some saved data was damaged: log.json was damaged, log.json.new was damaged, no good copy of log was left, so it starts empty (the damaged text was kept as log.damaged.json). A spare copy was used where there was one.",
+  "msg": "⚠️ Some saved data was damaged: log.json was damaged, log.json.new was damaged, no good copy of log was left, so it starts empty (the damaged text was kept as log.damaged.json). A spare copy was used where there was one.",
+  "save": "saved",
+  "after1": "tanks 2 log 1",
+  "after2": "tanks 2 log 1",
+  "dmg": [
+   "fishroom/log.damaged.json"
+  ],
+  "errs": []
+ },
+ {
+  "list": "log",
+  "kind": "invalid",
+  "where": "main",
+  "toast": "⚠️ Some saved data was damaged: log.json was damaged. A spare copy was used where there was one. Details are in More → Backup & Restore.",
+  "msg": "⚠️ Some saved data was damaged: log.json was damaged. A spare copy was used where there was one.",
+  "save": "saved",
+  "after1": "tanks 2 log 7",
+  "after2": "tanks 2 log 7",
+  "dmg": [],
+  "errs": []
+ },
+ {
+  "list": "log",
+  "kind": "invalid",
+  "where": "spare",
+  "toast": "",
+  "msg": "",
+  "save": "saved",
+  "after1": "tanks 2 log 7",
+  "after2": "tanks 2 log 7",
+  "dmg": [],
+  "errs": []
+ },
+ {
+  "list": "log",
+  "kind": "invalid",
+  "where": "both",
+  "toast": "⚠️ Some saved data was damaged: log.json was damaged, log.json.new was damaged, no good copy of log was left, so it starts empty (the damaged text was kept as log.damaged.json). A spare copy was used where there was one.",
+  "msg": "⚠️ Some saved data was damaged: log.json was damaged, log.json.new was damaged, no good copy of log was left, so it starts empty (the damaged text was kept as log.damaged.json). A spare copy was used where there was one.",
+  "save": "saved",
+  "after1": "tanks 2 log 1",
+  "after2": "tanks 2 log 1",
+  "dmg": [
+   "fishroom/log.damaged.json"
+  ],
+  "errs": []
+ },
+ {
+  "list": "log",
+  "kind": "empty",
+  "where": "main",
+  "toast": "⚠️ Some saved data was damaged: log.json was damaged. A spare copy was used where there was one. Details are in More → Backup & Restore.",
+  "msg": "⚠️ Some saved data was damaged: log.json was damaged. A spare copy was used where there was one.",
+  "save": "saved",
+  "after1": "tanks 2 log 7",
+  "after2": "tanks 2 log 7",
+  "dmg": [],
+  "errs": []
+ },
+ {
+  "list": "log",
+  "kind": "empty",
+  "where": "spare",
+  "toast": "",
+  "msg": "",
+  "save": "saved",
+  "after1": "tanks 2 log 7",
+  "after2": "tanks 2 log 7",
+  "dmg": [],
+  "errs": []
+ },
+ {
+  "list": "log",
+  "kind": "empty",
+  "where": "both",
+  "toast": "⚠️ Some saved data was damaged: log.json was damaged, log.json.new was damaged, no good copy of log was left, so it starts empty (the damaged text was kept as log.damaged.json). A spare copy was used where there was one.",
+  "msg": "⚠️ Some saved data was damaged: log.json was damaged, log.json.new was damaged, no good copy of log was left, so it starts empty (the damaged text was kept as log.damaged.json). A spare copy was used where there was one.",
+  "save": "saved",
+  "after1": "tanks 2 log 1",
+  "after2": "tanks 2 log 1",
+  "dmg": [
+   "fishroom/log.damaged.json"
+  ],
+  "errs": []
+ },
+ {
+  "list": "log",
+  "kind": "object",
+  "where": "main",
+  "toast": "⚠️ Some saved data was damaged: log.json was damaged. A spare copy was used where there was one. Details are in More → Backup & Restore.",
+  "msg": "⚠️ Some saved data was damaged: log.json was damaged. A spare copy was used where there was one.",
+  "save": "saved",
+  "after1": "tanks 2 log 7",
+  "after2": "tanks 2 log 7",
+  "dmg": [],
+  "errs": []
+ },
+ {
+  "list": "log",
+  "kind": "object",
+  "where": "spare",
+  "toast": "",
+  "msg": "",
+  "save": "saved",
+  "after1": "tanks 2 log 7",
+  "after2": "tanks 2 log 7",
+  "dmg": [],
+  "errs": []
+ },
+ {
+  "list": "log",
+  "kind": "object",
+  "where": "both",
+  "toast": "⚠️ Some saved data was damaged: log.json was damaged, log.json.new was damaged, no good copy of log was left, so it starts empty (the damaged text was kept as log.damaged.json). A spare copy was used where there was one.",
+  "msg": "⚠️ Some saved data was damaged: log.json was damaged, log.json.new was damaged, no good copy of log was left, so it starts empty (the damaged text was kept as log.damaged.json). A spare copy was used where there was one.",
+  "save": "saved",
+  "after1": "tanks 2 log 1",
+  "after2": "tanks 2 log 1",
+  "dmg": [
+   "fishroom/log.damaged.json"
+  ],
+  "errs": []
+ },
+ {
+  "list": "log",
+  "kind": "numbers",
+  "where": "main",
+  "toast": "⚠️ Some saved data was damaged: 3 unreadable items in log.json left out. A spare copy was used where there was one. Details are in More → Backup & Restore.",
+  "msg": "⚠️ Some saved data was damaged: 3 unreadable items in log.json left out. A spare copy was used where there was one.",
+  "save": "saved",
+  "after1": "tanks 2 log 1",
+  "after2": "tanks 2 log 1",
+  "dmg": [],
+  "errs": []
+ },
+ {
+  "list": "log",
+  "kind": "numbers",
+  "where": "spare",
+  "toast": "",
+  "msg": "",
+  "save": "saved",
+  "after1": "tanks 2 log 7",
+  "after2": "tanks 2 log 7",
+  "dmg": [],
+  "errs": []
+ },
+ {
+  "list": "log",
+  "kind": "numbers",
+  "where": "both",
+  "toast": "⚠️ Some saved data was damaged: 3 unreadable items in log.json left out. A spare copy was used where there was one. Details are in More → Backup & Restore.",
+  "msg": "⚠️ Some saved data was damaged: 3 unreadable items in log.json left out. A spare copy was used where there was one.",
+  "save": "saved",
+  "after1": "tanks 2 log 1",
+  "after2": "tanks 2 log 1",
+  "dmg": [],
+  "errs": []
+ },
+ {
+  "list": "log",
+  "kind": "descObj",
+  "where": "main",
+  "toast": "⚠️ Some saved data was damaged: 6 unreadable items in log.json left out. A spare copy was used where there was one. Details are in More → Backup & Restore.",
+  "msg": "⚠️ Some saved data was damaged: 6 unreadable items in log.json left out. A spare copy was used where there was one.",
+  "save": "saved",
+  "after1": "tanks 2 log 1",
+  "after2": "tanks 2 log 1",
+  "dmg": [],
+  "errs": []
+ },
+ {
+  "list": "log",
+  "kind": "descObj",
+  "where": "spare",
+  "toast": "",
+  "msg": "",
+  "save": "saved",
+  "after1": "tanks 2 log 7",
+  "after2": "tanks 2 log 7",
+  "dmg": [],
+  "errs": []
+ },
+ {
+  "list": "log",
+  "kind": "descObj",
+  "where": "both",
+  "toast": "⚠️ Some saved data was damaged: 6 unreadable items in log.json left out. A spare copy was used where there was one. Details are in More → Backup & Restore.",
+  "msg": "⚠️ Some saved data was damaged: 6 unreadable items in log.json left out. A spare copy was used where there was one.",
+  "save": "saved",
+  "after1": "tanks 2 log 1",
+  "after2": "tanks 2 log 1",
+  "dmg": [],
+  "errs": []
+ },
+ {
+  "list": "log",
+  "kind": "descBad",
+  "where": "main",
+  "toast": "",
+  "msg": "",
+  "save": "saved",
+  "after1": "tanks 2 log 7",
+  "after2": "tanks 2 log 7",
+  "dmg": [],
+  "errs": []
+ },
+ {
+  "list": "log",
+  "kind": "descBad",
+  "where": "spare",
+  "toast": "",
+  "msg": "",
+  "save": "saved",
+  "after1": "tanks 2 log 7",
+  "after2": "tanks 2 log 7",
+  "dmg": [],
+  "errs": []
+ },
+ {
+  "list": "log",
+  "kind": "descBad",
+  "where": "both",
+  "toast": "",
+  "msg": "",
+  "save": "saved",
+  "after1": "tanks 2 log 7",
+  "after2": "tanks 2 log 7",
+  "dmg": [],
+  "errs": []
+ }
+]

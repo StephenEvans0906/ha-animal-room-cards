@@ -1,0 +1,1066 @@
+
+### page Colonies:Leaflitter: Colonies   (path: main)
+  Leaflitter: Colonies, heading
+  Search, button
+  Add A Colony, button
+  Colony Tools, button
+  (no name), note
+  You're Looking At Sample Colonies, heading
+  Remove Samples, button
+  Keep Them, button
+  Today: 0 Due, button
+  Room Over Time, button
+  Your Colonies, heading
+  Sort Colonies: Name, button
+  Select Colonies, button
+  Show Colonies As, group
+  List, button [pressed=true]
+  Photo Cards, button [pressed=false]
+  Dairy Cow1 Bin · About 50, heading
+  Dairy Cow~50 New · Mancae Dec 24, button
+  Powder Orange1 Bin · About 25, heading
+  Powder Orange~25 New, button
+  Rubber Ducky1 Bin · About 24, heading
+  Rubber Ducky~24 New, button
+  Set Racks And Shelves, button
+  Log Something, button
+  Pages, navigation
+  Colonies, button [current=page]
+  Today, button
+  Log, button
+  Money, button
+  More, button
+  (no name), status
+
+### page Today:Today   (path: today)
+  Today, heading
+  Search, button
+  Log All Due, button [disabled]
+  (no name), note
+  You're Looking At Sample Colonies, heading
+  Remove Samples, button
+  Keep Them, button
+  Show Today, group
+  By Bin, button [pressed=true]
+  By Job, button [pressed=false]
+  (no name), status
+  Your Bins2 Bins, heading
+  Dairy Cow Done, button
+  Protein (e.g. Fish Flakes): Dairy Cow, Done, button [pressed=true]
+  Looks Fine: Dairy Cow, button [pressed=false]
+  Powder Orange Done, button
+  Calcium (e.g. Cuttlebone): Powder Orange, Done, button [pressed=true]
+  Looks Fine: Powder Orange, button [pressed=false]
+  (no name), group
+  Nothing Due 1 Bin, button
+  Log Something, button
+  Coming Up, heading
+  ✈️ Going Away?, button
+  Pages, navigation
+  Colonies, button
+  Today, button [current=page]
+  Log, button
+  Money, button
+  More, button
+  (no name), status
+
+### page Log:Log   (path: log)
+  Log, heading
+  Search, button
+  Show, group
+  All, button [pressed=true]
+  Care, button [pressed=false]
+  Counts, button [pressed=false]
+  Sales, button [pressed=false]
+  Today, heading
+  Edit Dec 24 · Dairy Cow · Sold 10 · $35 · → Local Expo, button
+  Delete Dec 24 · Dairy Cow · Sold 10 · $35 · → Local Expo, button
+  Edit Dec 24 · General · Bought · $12.99 · Leaf Litter, button
+  Delete Dec 24 · General · Bought · $12.99 · Leaf Litter, button
+  Edit Dec 24 · Powder Orange · Calcium, button
+  Delete Dec 24 · Powder Orange · Calcium, button
+  Edit Dec 24 · Dairy Cow · Protein, button
+  Delete Dec 24 · Dairy Cow · Protein, button
+  Edit Dec 24 · Dairy Cow · Mancae Spotted, button
+  Delete Dec 24 · Dairy Cow · Mancae Spotted, button
+  Edit Dec 24 · Powder Orange · Added · ~20-30, button
+  Delete Dec 24 · Powder Orange · Added · ~20-30, button
+  Edit Dec 24 · Dairy Cow · Added · ~60, button
+  Delete Dec 24 · Dairy Cow · Added · ~60, button
+  Edit Dec 24 · Rubber Ducky · Added · ~24, button
+  Delete Dec 24 · Rubber Ducky · Added · ~24, button
+  Log Something, button
+  Pages, navigation
+  Colonies, button
+  Today, button
+  Log, button [current=page]
+  Money, button
+  More, button
+  (no name), status
+
+### page Money:Money   (path: money)
+  Money, heading
+  Search, button
+  Month, group
+  Previous Month, button [disabled]
+  December 2026, heading
+  Next Month, button [disabled]
+  Purchase, button
+  Sale Or Trade, button
+  Latest, heading
+  See All Money ›, button
+  2026, heading
+  In And Spent By Month, group
+  January 2026: In $0, Spent $0, button [pressed=false]
+  February 2026: In $0, Spent $0, button [pressed=false]
+  March 2026: In $0, Spent $0, button [pressed=false]
+  April 2026: In $0, Spent $0, button [pressed=false]
+  May 2026: In $0, Spent $0, button [pressed=false]
+  June 2026: In $0, Spent $0, button [pressed=false]
+  July 2026: In $0, Spent $0, button [pressed=false]
+  August 2026: In $0, Spent $0, button [pressed=false]
+  September 2026: In $0, Spent $0, button [pressed=false]
+  October 2026: In $0, Spent $0, button [pressed=false]
+  November 2026: In $0, Spent $0, button [pressed=false]
+  December 2026: In $35, Spent $12.99, button [pressed=true]
+  Breakdown, heading
+  Breakdown By Category, table
+  (no name), row
+  (no name), columnheader
+  (no name), columnheader
+  (no name), columnheader
+  (no name), columnheader
+  (no name), row
+  (no name), cell
+  (no name), cell
+  (no name), cell
+  (no name), cell
+  (no name), row
+  (no name), cell
+  (no name), cell
+  (no name), cell
+  (no name), cell
+  Sales Log Every sale with buyers, the Buyer Book and your Available List, button
+  Breeder Money Money in and out, profit and average price per species, button
+  Log Something, button
+  Pages, navigation
+  Colonies, button
+  Today, button
+  Log, button
+  Money, button [current=page]
+  More, button
+  (no name), status
+
+### page More:More   (path: more)
+  More, heading
+  Pro (Unlocked On This Test Build) Unlimited colonies, button
+  Supplies, heading
+  Add Supply, button
+  Your Room, heading
+  Species Guide Care for popular species and morphs, button
+  Daily Reminder Off, button
+  Maintenance Days Off, button
+  Away Mode Off, button
+  Pet Sitter Sheet Feeding days, checks and contacts for whoever looks after your colonies, and Away Dates, button
+  Your Data, heading
+  Export CSV of colonies, log and money, or a full backup, button
+  Save A Backup File Everything on this phone, in one file, button
+  Restore From A Backup Replaces what's on this phone, button
+  Import From A Spreadsheet Add colonies from a CSV or Excel list, button
+  Automatic Backup None Yet (Made Weekly), button
+  Phone Data 3 Colonies · 8 Log Entries, button
+  Help, heading
+  Send Feedback Ideas, questions or something that went wrong, button
+  Share Leaflitter Send It To A Friend, button
+  Privacy No account, no tracking: your data stays on this phone, button
+  What's New Notes for recent versions, button
+  More From One More Tank Studio, heading
+  Siphon Aquarium keeper: tanks, water tests and livestock , On Google Play, button
+  Corkbark Reptile keeper: feeding, sheds and weights Coming Soon, button
+  Pages, navigation
+  Colonies, button
+  Today, button
+  Log, button
+  Money, button
+  More, button [current=page]
+  (no name), status
+
+### sheet:Colony Tools   (path: menu)  [modal div.modal.small.k-sheet ""]
+  Colony Tools, dialog
+  Close, button
+  Add Several Bins A new species or line in numbered bins, all at once, button
+  Split Into New Bins Move part of a colony into one or more new bins, button
+  Cull Or Sell Out Take some or all out of a colony: sold, culled, given away or lost, button
+  Sales Log Every sale and trade, with totals and top buyers, button
+  Show As Photo Cards Big cards with each colony's photo, button
+
+### sheet:Add A Colony   (path: add)  [modal div.modal.small.k-full ""]
+  Add A Colony, dialog
+  Close, button
+  Kind, combobox [value="Isopods"]
+  Species (As On The Bin), textbox
+  Rough Count (Optional), textbox
+  Starter Size, textbox
+  What I Paid $, textbox
+  Rack Or Shelf (Optional), textbox
+  Mixed Bin (Cleanup Crew), checkbox [unchecked]
+  Cancel, button
+  Add, button
+
+### sheet:Log   (path: logsheet)  [modal div.modal.small.k-sheet ""]
+  Log, dialog
+  Close, button
+  Several Colonies, button [pressed=false]
+  Colony, radiogroup
+  Dairy Cow, radio [checked=true]
+  Powder Orange, radio [checked=false]
+  Rubber Ducky, radio [checked=false]
+  What You Did, group
+  Misted + Fed, button
+  Misted Only, button
+  Fed Only, button
+  Protein (e.g. Fish Flakes), button
+  Calcium (e.g. Cuttlebone), button
+  Top Up Leaf Litter, button
+  Looks Fine, button
+  Count, button
+  Count Estimate, button
+  Babies Spotted (Mancae), button
+  Mold / Mites, button
+  Loss, button
+  Split, button
+  Note, button
+  Purchase, button
+  Sale, button
+  Log All Due, button [disabled]
+  Add Species, button
+  Split Into New Bins, button
+  Cull Or Sell Out, button
+
+### sheet:Search   (path: search)  [modal div.modal.k-full ""]
+  Search, dialog
+  Close, button
+  Search, searchbox
+
+### sheet:Dairy Cow · Overview   (path: detail)  [modal div.modal.k-full.k-detail ""]
+  Dairy Cow, dialog
+  Dairy Cow, heading
+  Back, button
+  Share Dairy Cow, button
+  Edit Dairy Cow, button
+  Log Something, group
+  Misted + Fed, button [expanded=false, haspopup=menu]
+  Protein (e.g. Fish Flakes), button [expanded=false, haspopup=menu]
+  Calcium (e.g. Cuttlebone), button [expanded=false, haspopup=menu]
+  Top Up Leaf Litter: Dairy Cow, button
+  Looks Fine: Dairy Cow, button
+  Sale, button
+  Colony Sections, tablist
+  Overview, tab [selected=true]
+  Growth, tab [selected=false]
+  History, tab [selected=false]
+  Details, tab [selected=false]
+  Overview, tabpanel
+  Misted + Fed: Due In 4d, Never Logged, Every 7 Days. Log Misted + Fed, button
+  Protein: Due In 14d, Fed Protein Today, Every 14 Days. Log Protein, button
+  Calcium: Due In 30d, Never Logged, Every 30 Days. Log Calcium, button
+  Count: 50, Mancae Seen Dec 24. Log Count Update, button
+  Status, heading
+  Add A Job, button
+  Weekly Tending, heading
+
+### sheet:Powder Orange · Overview   (path: detail2)  [modal div.modal.k-full.k-detail ""]
+  Powder Orange, dialog
+  Powder Orange, heading
+  Back, button
+  Share Powder Orange, button
+  Edit Powder Orange, button
+  Log Something, group
+  Misted + Fed, button [expanded=false, haspopup=menu]
+  Protein (e.g. Fish Flakes), button [expanded=false, haspopup=menu]
+  Calcium (e.g. Cuttlebone), button [expanded=false, haspopup=menu]
+  Top Up Leaf Litter: Powder Orange, button
+  Looks Fine: Powder Orange, button
+  Sale, button
+  Colony Sections, tablist
+  Overview, tab [selected=true]
+  Growth, tab [selected=false]
+  History, tab [selected=false]
+  Details, tab [selected=false]
+  Overview, tabpanel
+  Misted + Fed: Due In 4d, Never Logged, Every 7 Days. Log Misted + Fed, button
+  Protein: Due In 14d, Never Logged, Every 14 Days. Log Protein, button
+  Calcium: Due In 30d, Gave Calcium Today, Every 30 Days. Log Calcium, button
+  Count: 25 (20-30), Mancae Seen —. Log Count Update, button
+  Status, heading
+  Add A Job, button
+  Weekly Tending, heading
+
+### sheet:Room Over Time   (path: main → Room Over Time)  [modal div.modal.small.k-sheet ""]
+  Room Over Time, dialog
+  Close, button
+
+### sheet:Sort Colonies   (path: main → Sort Colonies: Name)  [modal div.modal.small.k-sheet ""]
+  Sort Colonies, dialog
+  Close, button
+  Sort Colonies, radiogroup
+  Rack Or Shelf Set each colony's rack below, radio [checked=false]
+  Name, radio [checked=true]
+  Most Due First The most overdue colony first, radio [checked=false]
+  Set Racks And Shelves, button
+
+### sheet:Rubber Ducky · Overview   (path: main → Rubber Ducky~24 New)  [modal div.modal.k-full.k-detail ""]
+  Rubber Ducky, dialog
+  Rubber Ducky, heading
+  Back, button
+  Share Rubber Ducky, button
+  Edit Rubber Ducky, button
+  Log Something, group
+  Misted + Fed, button [expanded=false, haspopup=menu]
+  Protein (e.g. Fish Flakes), button [expanded=false, haspopup=menu]
+  Calcium (e.g. Cuttlebone), button [expanded=false, haspopup=menu]
+  Top Up Leaf Litter: Rubber Ducky, button
+  Looks Fine: Rubber Ducky, button
+  Sale, button
+  Colony Sections, tablist
+  Overview, tab [selected=true]
+  Growth, tab [selected=false]
+  History, tab [selected=false]
+  Details, tab [selected=false]
+  Overview, tabpanel
+  Misted + Fed: Due In 4d, Never Logged, Every 7 Days. Log Misted + Fed, button
+  Protein: Due In 14d, Never Logged, Every 14 Days. Log Protein, button
+  Calcium: Due In 30d, Never Logged, Every 30 Days. Log Calcium, button
+  Count: 24, Mancae Seen —. Log Count Update, button
+  Status, heading
+  Add A Job, button
+  Weekly Tending, heading
+
+### sheet:Racks And Shelves   (path: main → Set Racks And Shelves)  [modal div.modal.small.k-sheet ""]
+  Racks And Shelves, dialog
+  Close, button
+  Rack Or Shelf: Dairy Cow, textbox
+  Rack Or Shelf: Powder Orange, textbox
+  Rack Or Shelf: Rubber Ducky, textbox
+  Cancel, button
+  Save, button
+
+### sheet:✈️ Away Mode   (path: today → ✈️ Going Away?)  [modal div[id=appsheet] ""]
+  ✈️ Away Mode, dialog
+  ✈️ Away Mode, heading
+  Close, button
+  Leave, textbox [value="2026-12-24"]
+  Back, textbox [value="2026-12-31"]
+  Turn On Away Mode, button
+
+### sheet:Sale   (path: money → Sale Or Trade)  [modal div.modal.small.k-sheet ""]
+  Sale, dialog
+  Sale, heading
+  Close, button
+  Type, combobox [value="Sold"]
+  What, textbox
+  How Many, textbox
+  Total Received $, textbox
+  Buyer (Optional), textbox
+  Platform (Optional), textbox
+  Fees $ (Optional), textbox
+  Category, combobox [value="Isopods"]
+  For Which Bin, combobox [value="General (No Bin)"]
+  Note (Optional), textbox
+  (no name), group
+  📦 Shipped (Optional), button
+  Date, textbox [value="2026-12-24"]
+  Save, button
+
+### sheet:Money · Breakdown   (path: money → See All Money ›)  [modal div.modal.mmodal.k-sheet ""]
+  Money, dialog
+  Money, heading
+  Purchase, button
+  Sale, button
+  Money Settings, button [expanded=false]
+  Close, button
+  Previous Month, button [disabled]
+  Period: December 2026. Change Period, button [expanded=false, haspopup=true]
+  Next Month, button [disabled]
+  In And Spent By Month, group
+  January 2026: In $0, Spent $0, button [pressed=false]
+  February 2026: In $0, Spent $0, button [pressed=false]
+  March 2026: In $0, Spent $0, button [pressed=false]
+  April 2026: In $0, Spent $0, button [pressed=false]
+  May 2026: In $0, Spent $0, button [pressed=false]
+  June 2026: In $0, Spent $0, button [pressed=false]
+  July 2026: In $0, Spent $0, button [pressed=false]
+  August 2026: In $0, Spent $0, button [pressed=false]
+  September 2026: In $0, Spent $0, button [pressed=false]
+  October 2026: In $0, Spent $0, button [pressed=false]
+  November 2026: In $0, Spent $0, button [pressed=false]
+  December 2026: In $35, Spent $12.99, button [pressed=true]
+  Money Details, tablist
+  Breakdown, tab [selected=true]
+  Transactions, tab [selected=false]
+  Group By, group
+  Category, button [pressed=true]
+  Bin, button [pressed=false]
+  Item, button [pressed=false]
+  Who, button [pressed=false]
+  Platform, button [pressed=false]
+  (no name), tabpanel
+  Sort By Category, button [pressed=false]
+  Sort By In, button [pressed=false]
+  Sort By Spent, button [pressed=false]
+  Sort By Net, button [pressed=false]
+  Isopods $35 — +$35 1 Sale (10 Sold) · Last Dec 24, button [expanded=false]
+  Supplies — $12.99 −$12.99 1 Purchase · Last Dec 24, button [expanded=false]
+
+### sheet:Sales Log   (path: money → Sales Log Every sale with buyers, the Buyer Book and your Av)  [modal div.modal.small.k-sheet ""]
+  Sales Log, dialog
+  Close, button
+  Buyer Book, button
+  Available List, button
+  Claims And Holds, button
+  Local Expo 1 Entry · 10 Isopods $35, button
+  Dairy Cow Dec 24 · 10 Sold · To Local Expo $35, button
+  Export Money CSV, button
+  Open Money, button
+
+### sheet:Breeder Money   (path: money → Breeder Money Money in and out, profit and average price per)  [modal div.modal.small.k-sheet ""]
+  Breeder Money, dialog
+  Close, button
+  Year, group
+  2026, button [pressed=true]
+  All Time, button [pressed=false]
+
+### sheet:Add A Supply   (path: more → Add Supply)  [modal div.modal.small.k-sheet ""]
+  Add A Supply, dialog
+  Close, button
+  Name, textbox
+  On Hand, textbox
+  Unit, textbox
+  Low At, textbox
+  Expires, textbox
+  Prepared (Optional), textbox
+  How, combobox [value="—"]
+  Note, textbox
+  Cancel, button
+  Save, button
+
+### sheet:Species Guide   (path: more → Species Guide Care for popular species and morphs)  [modal div.modal.small.k-sheet ""]
+  Species Guide, dialog
+  Species Guide, heading
+  Close, button
+
+### sheet:Daily Reminder   (path: more → Daily Reminder Off)  [modal div[id=appsheet] ""]
+  Daily Reminder, dialog
+  Daily Reminder, heading
+  Close, button
+  Turn Reminders On, button
+  One Per Colony, checkbox [unchecked]
+  Time, combobox [value="9:00 AM"]
+
+### sheet:Maintenance Days   (path: more → Maintenance Days Off)  [modal div[id=appsheet] ""]
+  Maintenance Days, dialog
+  Maintenance Days, heading
+  Close, button
+  Maintenance Days, group
+  Mon, button [pressed=false]
+  Tue, button [pressed=false]
+  Wed, button [pressed=false]
+  Thu, button [pressed=false]
+  Fri, button [pressed=false]
+  Sat, button [pressed=false]
+  Sun, button [pressed=false]
+  Move Due Dates, group
+  Earlier, button [pressed=false]
+  Closest, button [pressed=true]
+  Later, button [pressed=false]
+  Save, button
+
+### sheet:Pet Sitter Sheet   (path: more → Pet Sitter Sheet Feeding days, checks and contacts for whoev)  [modal div.k-full[id=sitterov] ""]
+  Pet Sitter Sheet, dialog
+  Pet Sitter Sheet, heading
+  Close, button
+  Dates Away, heading
+  Leave, textbox [value="2026-12-25"]
+  Back, textbox [value="2026-12-31"]
+  Pause Today And Reminders While I'm Away, checkbox [unchecked]
+  Include, heading
+  Include, group
+  Dairy Cow, button [pressed=true]
+  Powder Orange, button [pressed=true]
+  Rubber Ducky, button [pressed=true]
+  Pick All, button
+  Pick None, button
+  Contacts, heading
+  Your Name, textbox
+  Your Phone, textbox
+  Backup Contact, textbox
+  Backup Phone, textbox
+  Breeder Or Shop, textbox
+  Breeder Or Shop Phone, textbox
+  Notes For The Sitter, heading
+  Where the food is, the door code, anything else., textbox
+  (no name), group
+  Notes For Each Colony, button
+  Save Details, button
+  Preview, heading
+  Previous Page, button [disabled]
+  Next Page, button [disabled]
+  Share, heading
+  Share PDF, button
+  Share Image, button
+  Copy As Text, button
+
+### sheet:Automatic Backup   (path: more → Automatic Backup None Yet (Made Weekly))  [modal div[id=appsheet] ""]
+  Automatic Backup, dialog
+  Automatic Backup, heading
+  Close, button
+
+### sheet:Phone Data   (path: more → Phone Data 3 Colonies · 8 Log Entries)  [modal div[id=appsheet] ""]
+  Phone Data, dialog
+  Phone Data, heading
+  Close, button
+  Save A Backup File, button
+
+### sheet:What's New   (path: more → What's New Notes for recent versions)  [modal div.au_box.k-sheet ""]
+  What's New, dialog
+  What's New, heading
+  Close, button
+
+### sheet:Add Several Bins   (path: menu → Add Several Bins A new species or line in numbered bins, all)  [modal div.modal.small.k-sheet ""]
+  Add Several Bins, dialog
+  Close, button
+  Kind, combobox [value="Isopods"]
+  Species, textbox
+  Morph Or Line (Optional), textbox
+  How Many Bins, textbox
+  Rough Count Each (Optional), textbox
+  Add Bins, button
+
+### sheet:Split Into New Bins   (path: menu → Split Into New Bins Move part of a colony into one or more n)  [modal div.modal.small.k-sheet ""]
+  Split Into New Bins, dialog
+  Close, button
+  From, combobox [value="Dairy Cow (50)"]
+  New Bins, textbox [value="1"]
+  How Many In Each, textbox
+  New Bin Name (Optional), textbox
+  Rack Or Shelf, textbox
+  Note (Optional), textbox
+  Split, button
+
+### sheet:Cull Or Sell Out   (path: menu → Cull Or Sell Out Take some or all out of a colony: sold, cul)  [modal div.modal.small.k-sheet ""]
+  Cull Or Sell Out, dialog
+  Close, button
+  Colony, combobox [value="Dairy Cow (50)"]
+  What Happened, radiogroup
+  Sold, radio [checked=true]
+  Culled, radio [checked=false]
+  Gave Away, radio [checked=false]
+  Died, radio [checked=false]
+  How Many, textbox
+  All 50, button
+  Total Price $ (Optional), textbox
+  Buyer (Optional), textbox
+  Note (Optional), textbox
+  Archive Dairy Cow When It's Empty, checkbox [unchecked]
+  Save, button
+
+### sheet:Dairy Cow · History   (path: logsheet → Count)  [modal div.modal.k-full.k-detail ""]
+  Dairy Cow, dialog
+  Dairy Cow, heading
+  Back, button
+  Share Dairy Cow, button
+  Edit Dairy Cow, button
+  Log Something, group
+  Misted + Fed, button [expanded=false, haspopup=menu]
+  Protein (e.g. Fish Flakes), button [expanded=false, haspopup=menu]
+  Calcium (e.g. Cuttlebone), button [expanded=false, haspopup=menu]
+  Top Up Leaf Litter: Dairy Cow, button
+  Looks Fine: Dairy Cow, button
+  Sale, button
+  Colony Sections, tablist
+  Overview, tab [selected=false]
+  Growth, tab [selected=false]
+  History, tab [selected=true]
+  Details, tab [selected=false]
+  History, tabpanel
+  Log Something, heading
+  Back To Log, button
+  What Happened, combobox [value="Count Update"]
+  New Count, textbox
+  Count Estimate, button
+  Note (Optional), textbox
+  Date, textbox [value="2026-12-24"]
+  Log, button
+  Recent, heading
+  Edit Dec 24 · Dairy Cow · Sold 10 · $35 · → Local Expo, button
+  Delete Dec 24 · Dairy Cow · Sold 10 · $35 · → Local Expo, button
+  Edit Dec 24 · Dairy Cow · Protein, button
+  Delete Dec 24 · Dairy Cow · Protein, button
+  Edit Dec 24 · Dairy Cow · Mancae Spotted, button
+  Delete Dec 24 · Dairy Cow · Mancae Spotted, button
+  Edit Dec 24 · Dairy Cow · Added · ~60, button
+  Delete Dec 24 · Dairy Cow · Added · ~60, button
+
+### sheet:Count Estimate: Dairy Cow   (path: logsheet → Count Estimate)  [modal div.modal.small.k-sheet ""]
+  Count Estimate: Dairy Cow, dialog
+  Back To Log, button
+  Close, button
+  Count By, group
+  Quick Tally, button [pressed=true]
+  From A Photo, button [pressed=false]
+  One Less, button [disabled]
+  (no name), status
+  One More, button
+  The Bin Is About This Many Patches Like It, heading
+  Patches In The Bin, radiogroup
+  2, radio [checked=false]
+  4, radio [checked=false]
+  6, radio [checked=false]
+  8, radio [checked=true]
+  10, radio [checked=false]
+  12, radio [checked=false]
+  16, radio [checked=false]
+  20, radio [checked=false]
+  Cancel, button
+  Save As Count, button [disabled]
+
+### sheet:Edit Dairy Cow   (path: detail → Edit Dairy Cow)  [modal div.modal.small.k-full ""]
+  Edit Dairy Cow, dialog
+  Close, button
+  (no name), group
+  Basics, button
+  Name, textbox [value="Dairy Cow"]
+  Count, textbox [value="50"]
+  Added, textbox [value="Dec 24, 2026"]
+  Rack Or Shelf, textbox
+  Starter Size, textbox
+  What I Paid $, textbox
+  Notes, textbox
+  (no name), group
+  Bin, button
+  Sale Stock (Keep No Breeding Group), checkbox [unchecked]
+  In Quarantine, checkbox [unchecked]
+  Quarantine Days, textbox
+  Mixed Bin (Cleanup Crew), checkbox [unchecked]
+  (no name), group
+  🧬 Line (Optional) · One Line Per Bin, button
+  (no name), group
+  Care Schedule Days · Blank = Default · 0 = None, button
+  Care Schedule Days · Blank = Default · 0 = None, heading
+  Misting Every, textbox
+  Protein Every, textbox
+  Calcium Every, textbox
+  Top-Up Every, textbox
+  (no name), group
+  Care Targets From The Guide Or Your Own, button
+  Care Targets From The Guide Or Your Own, heading
+  Moisture, combobox [value="Not Set"]
+  Temp Low °F, textbox
+  Temp High °F, textbox
+  Cancel, button
+  Save, button
+
+### sheet:Dairy Cow · Growth   (path: detail → Growth)  [modal div.modal.k-full.k-detail ""]
+  Dairy Cow, dialog
+  Dairy Cow, heading
+  Back, button
+  Share Dairy Cow, button
+  Edit Dairy Cow, button
+  Log Something, group
+  Misted + Fed, button [expanded=false, haspopup=menu]
+  Protein (e.g. Fish Flakes), button [expanded=false, haspopup=menu]
+  Calcium (e.g. Cuttlebone), button [expanded=false, haspopup=menu]
+  Top Up Leaf Litter: Dairy Cow, button
+  Looks Fine: Dairy Cow, button
+  Sale, button
+  Colony Sections, tablist
+  Overview, tab [selected=false]
+  Growth, tab [selected=true]
+  History, tab [selected=false]
+  Details, tab [selected=false]
+  Growth, tabpanel
+  Colony Size Share Colony, heading
+  Share Colony, button
+  Breeding Pace, heading
+  Count Estimate, button
+
+### sheet:Dairy Cow · Details   (path: detail → Details)  [modal div.modal.k-full.k-detail ""]
+  Dairy Cow, dialog
+  Dairy Cow, heading
+  Back, button
+  Share Dairy Cow, button
+  Edit Dairy Cow, button
+  Log Something, group
+  Misted + Fed, button [expanded=false, haspopup=menu]
+  Protein (e.g. Fish Flakes), button [expanded=false, haspopup=menu]
+  Calcium (e.g. Cuttlebone), button [expanded=false, haspopup=menu]
+  Top Up Leaf Litter: Dairy Cow, button
+  Looks Fine: Dairy Cow, button
+  Sale, button
+  Colony Sections, tablist
+  Overview, tab [selected=false]
+  Growth, tab [selected=false]
+  History, tab [selected=false]
+  Details, tab [selected=true]
+  Details, tabpanel
+  Species Guide, heading
+  Care Card Edit Care, heading
+  Edit Care, button
+  (no name), group
+  Details & Notes, button
+  Edit, button
+  Bin Label: Dairy Cow, button
+  Pet Sitter Sheet: Dairy Cow, button
+  🗄️ Archive, button
+
+### sheet:Add A Job   (path: detail → Add A Job)  [modal div.modal.small.k-sheet ""]
+  Add A Job, dialog
+  Close, button
+  Name, textbox
+  Repeat, combobox [value="Every N Days"]
+  Every How Many Days, textbox [value="7"]
+  First Due, textbox [value="2026-12-24"]
+  Notes (Optional), textbox
+  Cancel, button
+  Add Job, button
+
+### sheet:Edit Powder Orange   (path: detail2 → Edit Powder Orange)  [modal div.modal.small.k-full ""]
+  Edit Powder Orange, dialog
+  Close, button
+  (no name), group
+  Basics, button
+  Name, textbox [value="Powder Orange"]
+  Count, textbox [value="20-30"]
+  Added, textbox [value="Dec 24, 2026"]
+  Rack Or Shelf, textbox
+  Starter Size, textbox
+  What I Paid $, textbox
+  Notes, textbox
+  (no name), group
+  Bin, button
+  Sale Stock (Keep No Breeding Group), checkbox [unchecked]
+  In Quarantine, checkbox [unchecked]
+  Quarantine Days, textbox
+  Mixed Bin (Cleanup Crew), checkbox [unchecked]
+  (no name), group
+  🧬 Line (Optional) · One Line Per Bin, button
+  (no name), group
+  Care Schedule Days · Blank = Default · 0 = None, button
+  Care Schedule Days · Blank = Default · 0 = None, heading
+  Misting Every, textbox
+  Protein Every, textbox
+  Calcium Every, textbox
+  Top-Up Every, textbox
+  (no name), group
+  Care Targets From The Guide Or Your Own, button
+  Care Targets From The Guide Or Your Own, heading
+  Moisture, combobox [value="Not Set"]
+  Temp Low °F, textbox
+  Temp High °F, textbox
+  Cancel, button
+  Save, button
+
+### sheet:Powder Orange · Growth   (path: detail2 → Growth)  [modal div.modal.k-full.k-detail ""]
+  Powder Orange, dialog
+  Powder Orange, heading
+  Back, button
+  Share Powder Orange, button
+  Edit Powder Orange, button
+  Log Something, group
+  Misted + Fed, button [expanded=false, haspopup=menu]
+  Protein (e.g. Fish Flakes), button [expanded=false, haspopup=menu]
+  Calcium (e.g. Cuttlebone), button [expanded=false, haspopup=menu]
+  Top Up Leaf Litter: Powder Orange, button
+  Looks Fine: Powder Orange, button
+  Sale, button
+  Colony Sections, tablist
+  Overview, tab [selected=false]
+  Growth, tab [selected=true]
+  History, tab [selected=false]
+  Details, tab [selected=false]
+  Growth, tabpanel
+  Colony Size Share Colony, heading
+  Share Colony, button
+  Breeding Pace, heading
+  Count Estimate, button
+
+### sheet:Powder Orange · History   (path: detail2 → History)  [modal div.modal.k-full.k-detail ""]
+  Powder Orange, dialog
+  Powder Orange, heading
+  Back, button
+  Share Powder Orange, button
+  Edit Powder Orange, button
+  Log Something, group
+  Misted + Fed, button [expanded=false, haspopup=menu]
+  Protein (e.g. Fish Flakes), button [expanded=false, haspopup=menu]
+  Calcium (e.g. Cuttlebone), button [expanded=false, haspopup=menu]
+  Top Up Leaf Litter: Powder Orange, button
+  Looks Fine: Powder Orange, button
+  Sale, button
+  Colony Sections, tablist
+  Overview, tab [selected=false]
+  Growth, tab [selected=false]
+  History, tab [selected=true]
+  Details, tab [selected=false]
+  History, tabpanel
+  Log Something, heading
+  What Happened, combobox [value="Count Update"]
+  New Count, textbox
+  Count Estimate, button
+  Note (Optional), textbox
+  Date, textbox [value="2026-12-24"]
+  Log, button
+  Recent, heading
+  Edit Dec 24 · Powder Orange · Calcium, button
+  Delete Dec 24 · Powder Orange · Calcium, button
+  Edit Dec 24 · Powder Orange · Added · ~20-30, button
+  Delete Dec 24 · Powder Orange · Added · ~20-30, button
+
+### sheet:Powder Orange · Details   (path: detail2 → Details)  [modal div.modal.k-full.k-detail ""]
+  Powder Orange, dialog
+  Powder Orange, heading
+  Back, button
+  Share Powder Orange, button
+  Edit Powder Orange, button
+  Log Something, group
+  Misted + Fed, button [expanded=false, haspopup=menu]
+  Protein (e.g. Fish Flakes), button [expanded=false, haspopup=menu]
+  Calcium (e.g. Cuttlebone), button [expanded=false, haspopup=menu]
+  Top Up Leaf Litter: Powder Orange, button
+  Looks Fine: Powder Orange, button
+  Sale, button
+  Colony Sections, tablist
+  Overview, tab [selected=false]
+  Growth, tab [selected=false]
+  History, tab [selected=false]
+  Details, tab [selected=true]
+  Details, tabpanel
+  Species Guide, heading
+  Care Card Edit Care, heading
+  Edit Care, button
+  (no name), group
+  Details & Notes, button
+  Edit, button
+  Bin Label: Powder Orange, button
+  Pet Sitter Sheet: Powder Orange, button
+  🗄️ Archive, button
+
+### sheet:Edit Rubber Ducky   (path: main → Rubber Ducky~24 New → Edit Rubber Ducky)  [modal div.modal.small.k-full ""]
+  Edit Rubber Ducky, dialog
+  Close, button
+  (no name), group
+  Basics, button
+  Name, textbox [value="Rubber Ducky"]
+  Count, textbox [value="24"]
+  Added, textbox [value="Dec 24, 2026"]
+  Rack Or Shelf, textbox
+  Starter Size, textbox
+  What I Paid $, textbox
+  Notes, textbox
+  (no name), group
+  Bin, button
+  Sale Stock (Keep No Breeding Group), checkbox [unchecked]
+  In Quarantine, checkbox [unchecked]
+  Quarantine Days, textbox
+  Mixed Bin (Cleanup Crew), checkbox [unchecked]
+  (no name), group
+  🧬 Line (Optional) · One Line Per Bin, button
+  (no name), group
+  Care Schedule Days · Blank = Default · 0 = None, button
+  Care Schedule Days · Blank = Default · 0 = None, heading
+  Misting Every, textbox
+  Protein Every, textbox
+  Calcium Every, textbox
+  Top-Up Every, textbox
+  (no name), group
+  Care Targets From The Guide Or Your Own, button
+  Care Targets From The Guide Or Your Own, heading
+  Moisture, combobox [value="Not Set"]
+  Temp Low °F, textbox
+  Temp High °F, textbox
+  Cancel, button
+  Save, button
+
+### sheet:Rubber Ducky · Growth   (path: main → Rubber Ducky~24 New → Growth)  [modal div.modal.k-full.k-detail ""]
+  Rubber Ducky, dialog
+  Rubber Ducky, heading
+  Back, button
+  Share Rubber Ducky, button
+  Edit Rubber Ducky, button
+  Log Something, group
+  Misted + Fed, button [expanded=false, haspopup=menu]
+  Protein (e.g. Fish Flakes), button [expanded=false, haspopup=menu]
+  Calcium (e.g. Cuttlebone), button [expanded=false, haspopup=menu]
+  Top Up Leaf Litter: Rubber Ducky, button
+  Looks Fine: Rubber Ducky, button
+  Sale, button
+  Colony Sections, tablist
+  Overview, tab [selected=false]
+  Growth, tab [selected=true]
+  History, tab [selected=false]
+  Details, tab [selected=false]
+  Growth, tabpanel
+  Colony Size Share Colony, heading
+  Share Colony, button
+  Breeding Pace, heading
+  Count Estimate, button
+
+### sheet:Rubber Ducky · History   (path: main → Rubber Ducky~24 New → History)  [modal div.modal.k-full.k-detail ""]
+  Rubber Ducky, dialog
+  Rubber Ducky, heading
+  Back, button
+  Share Rubber Ducky, button
+  Edit Rubber Ducky, button
+  Log Something, group
+  Misted + Fed, button [expanded=false, haspopup=menu]
+  Protein (e.g. Fish Flakes), button [expanded=false, haspopup=menu]
+  Calcium (e.g. Cuttlebone), button [expanded=false, haspopup=menu]
+  Top Up Leaf Litter: Rubber Ducky, button
+  Looks Fine: Rubber Ducky, button
+  Sale, button
+  Colony Sections, tablist
+  Overview, tab [selected=false]
+  Growth, tab [selected=false]
+  History, tab [selected=true]
+  Details, tab [selected=false]
+  History, tabpanel
+  Log Something, heading
+  What Happened, combobox [value="Count Update"]
+  New Count, textbox
+  Count Estimate, button
+  Note (Optional), textbox
+  Date, textbox [value="2026-12-24"]
+  Log, button
+  Recent, heading
+  Edit Dec 24 · Rubber Ducky · Added · ~24, button
+  Delete Dec 24 · Rubber Ducky · Added · ~24, button
+
+### sheet:Rubber Ducky · Details   (path: main → Rubber Ducky~24 New → Details)  [modal div.modal.k-full.k-detail ""]
+  Rubber Ducky, dialog
+  Rubber Ducky, heading
+  Back, button
+  Share Rubber Ducky, button
+  Edit Rubber Ducky, button
+  Log Something, group
+  Misted + Fed, button [expanded=false, haspopup=menu]
+  Protein (e.g. Fish Flakes), button [expanded=false, haspopup=menu]
+  Calcium (e.g. Cuttlebone), button [expanded=false, haspopup=menu]
+  Top Up Leaf Litter: Rubber Ducky, button
+  Looks Fine: Rubber Ducky, button
+  Sale, button
+  Colony Sections, tablist
+  Overview, tab [selected=false]
+  Growth, tab [selected=false]
+  History, tab [selected=false]
+  Details, tab [selected=true]
+  Details, tabpanel
+  Species Guide, heading
+  Care Card Edit Care, heading
+  Edit Care, button
+  (no name), group
+  Details & Notes, button
+  Edit, button
+  Bin Label: Rubber Ducky, button
+  Pet Sitter Sheet: Rubber Ducky, button
+  🗄️ Archive, button
+
+### sheet:Available List   (path: money → Sales Log Every sale with buyers, the Buyer Book and your Av → Available List)  [modal div.modal.small.k-sheet ""]
+  Available List, dialog
+  Close, button
+  Title, textbox [value="Available Now"]
+  Dairy Cow About 50, checkbox [checked]
+  Claims And Holds For Dairy Cow, button
+  Starter Size, textbox [value="10"]
+  Price $, textbox
+  Ready, textbox [value="3"]
+  Powder Orange About 25, checkbox [unchecked]
+  Claims And Holds For Powder Orange, button
+  Rubber Ducky About 24, checkbox [unchecked]
+  Claims And Holds For Rubber Ducky, button
+  Preview Of The Available List Image, img
+  Copy As Text, button
+  Share Square Image, button
+
+### sheet:Claims And Holds   (path: money → Sales Log Every sale with buyers, the Buyer Book and your Av → Claims And Holds)  [modal div.modal.small.k-sheet ""]
+  Claims And Holds, dialog
+  Close, button
+  Line, combobox [value="Dairy Cow (3 Ready At 10 ct)"]
+  Buyer, textbox
+  Starters, textbox [value="1"]
+  Size (ct), textbox
+  Price Each $, textbox
+  State, combobox [value="Claimed"]
+  Add Claim, button
+
+### sheet:Local Expo   (path: money → Sales Log Every sale with buyers, the Buyer Book and your Av → Local Expo 1 Entry · 10 Isopods $35)  [modal div.modal.small.k-sheet ""]
+  Local Expo, dialog
+  Close, button
+  Line Or Species, textbox
+  How Many (Optional), textbox
+  Add To Waitlist, button
+  Note About Local Expo, textbox
+  Save Note, button
+  Dairy Cow Dec 24 · 10 Sold · To Local Expo $35, button
+
+### sheet:Sale: Dairy Cow   (path: money → Sales Log Every sale with buyers, the Buyer Book and your Av → Dairy Cow Dec 24 · 10 Sold · To Local Expo $35)  [modal div.modal.small.k-sheet ""]
+  Sale: Dairy Cow, dialog
+  Close, button
+  Add Shipping, button
+  Buyer Reports DOA, button
+  Local Expo's Page, button
+
+### sheet:Care Card: Dairy Cow   (path: detail → Details → Edit Care)  [modal div.modal.small.k-sheet ""]
+  Care Card: Dairy Cow, dialog
+  Close, button
+  Species (Scientific + Hobby Name), textbox
+  Looks, textbox
+  Difficulty, textbox
+  Temperature, textbox
+  Misting Schedule, textbox
+  Moisture, textbox
+  Ventilation, textbox
+  Substrate, textbox
+  Diet, textbox
+  Protein & Calcium, textbox
+  Watch Out, textbox
+  Cancel, button
+  Save, button
+
+### sheet:Count Estimate: Powder Orange   (path: detail2 → Growth → Count Estimate)  [modal div.modal.small.k-sheet ""]
+  Count Estimate: Powder Orange, dialog
+  Close, button
+  Count By, group
+  Quick Tally, button [pressed=true]
+  From A Photo, button [pressed=false]
+  One Less, button [disabled]
+  (no name), status
+  One More, button
+  The Bin Is About This Many Patches Like It, heading
+  Patches In The Bin, radiogroup
+  2, radio [checked=false]
+  4, radio [checked=false]
+  6, radio [checked=false]
+  8, radio [checked=true]
+  10, radio [checked=false]
+  12, radio [checked=false]
+  16, radio [checked=false]
+  20, radio [checked=false]
+  Cancel, button
+  Save As Count, button [disabled]
+
+### sheet:Care Card: Powder Orange   (path: detail2 → Details → Edit Care)  [modal div.modal.small.k-sheet ""]
+  Care Card: Powder Orange, dialog
+  Close, button
+  Species (Scientific + Hobby Name), textbox
+  Looks, textbox
+  Difficulty, textbox
+  Temperature, textbox
+  Misting Schedule, textbox
+  Moisture, textbox
+  Ventilation, textbox
+  Substrate, textbox
+  Diet, textbox
+  Protein & Calcium, textbox
+  Watch Out, textbox
+  Cancel, button
+  Save, button

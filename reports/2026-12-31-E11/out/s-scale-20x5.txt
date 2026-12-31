@@ -1,0 +1,60 @@
+  · data: 20 tanks, 17815 entries, log.json 6.51 MB (made/read in 8736 ms)
+cold start 1 (scripts → tanks drawn)              2202 ms scriptsEval=374 total=3298
+cold start 2 (scripts → tanks drawn)              1251 ms scriptsEval=141 total=1801
+tab today                                          304 ms sync=115 nodes=414 writes=0 writes 0.00 MB
+tab tanks                                          182 ms sync=94 nodes=315 writes=0 writes 0.00 MB
+tab log                                            680 ms sync=454 nodes=1082 writes=0 writes 0.00 MB
+tab money                                          263 ms sync=162 nodes=289 writes=0 writes 0.00 MB
+tab more                                           239 ms sync=57 nodes=289 writes=0 writes 0.00 MB
+tab tanks                                          147 ms sync=71 nodes=315 writes=0 writes 0.00 MB
+  · Tanks: 20 tiles drawn of 20
+Tanks: Photo Cards view                            206 ms sync=131 nodes=865
+Tanks: List view                                   482 ms sync=129 nodes=315
+tab log (again)                                    503 ms sync=368 rows=60 nodes=1082
+Log: filter Tests                                  282 ms sync=242 rows=60
+Log: Show More                                    1293 ms sync=1229 rows=120
+Log: filter All                                    302 ms sync=267 rows=60
+open a tank                                       1448 ms sync=1160 nodes=1083
+tank tab water                                      49 ms sync=14 nodes=1083 chartDots=132
+tank tab livestock                                  73 ms sync=28 nodes=1083
+tank tab log                                       193 ms sync=35 nodes=1079
+tank tab overview                                  743 ms sync=696 nodes=1083
+  · water tab: 7 overlay choices, 100 svg
+water: overlay ph                                  612 ms sync=511 nodes=1133
+water: 🧪 Doses marks                              535 ms sync=402 nodes=1155
+tank log: Show More                                760 ms sync=679 rows=24
+💧 Water Change: open its menu                      46 ms sync=9
+  · WC menu first choice: 10% Water Change
+💧 Water Change: pick → toast                     1959 ms sync=13 toast=✅ Logged: Water Change · Tank 01 Reef-Safe · 10% writes=4 writes 13.02 MB
+Fed → toast                                       1785 ms sync=31 toast=✅ Logged: Fed · Tank 01 Reef-Safe · Micro Pellets writes=4 writes 13.03 MB
+Test: open the form                                862 ms sync=777
+Test: Log → toast                                 2552 ms sync=29 toast=✅ Logged: Test · Tank 01 Reef-Safe · Temp 78°F · p writes=5 writes 13.06 MB
+Edit Tank: open                                   1107 ms sync=835
+Edit Tank: Save (notes changed)                   2310 ms sync=770 toast=✅ Saved Tank 01 Reef-Safe writes=6 writes 0.18 MB
+tab today (after the logs)                         500 ms sync=288 nodes=464
+Today: Log All: Feed · 19 Tanks (2nd tap) → toast    2805 ms sync=224 toast=✅ Logged Feeding For 19 Tanks writes=4 writes 13.05 MB
+Search: open                                       760 ms sync=154
+Search: type "n"                                   205 ms sync=119 nodes=839
+Search: type "ne"                                   46 ms sync=0 nodes=839
+Search: type "neo"                                  35 ms sync=0 nodes=839
+Search: type "neon"                                 37 ms sync=0 nodes=839
+  · search "neon": ? · nodes 486
+Search: type "Tank 07"                              92 ms sync=38 nodes=509
+Search: type "nitrate"                             114 ms sync=39 nodes=476
+tab money                                          206 ms sync=129 nodes=289
+Money: period sheet                                140 ms sync=103
+Money: All Time                                    184 ms sync=148 nodes=280
+Money: Transactions                                113 ms sync=78 nodes=431
+Money: Breakdown                                   111 ms sync=72 nodes=280
+Export: Full Backup file made                       17 ms size=7.01 MB
+Export: Full Log CSV made                          296 ms size=1.17 MB
+Restore: read the backup (parseBackup)             433 ms ok=true log=17837
+Restore: pick the file → preview                  1092 ms sync=628 detail=20 Active, 0 Archived · made Dec 30, 2026, 6:30 PM · this replaces everything on
+Restore: Replace Everything → done                2583 ms sync=9 msg=✅ Imported 20 tanks, 17837 log entries and 40 supplies. Changed your mind? Undo Last Impor writes=15 writes 33.36 MB
+  · after the restore: 17837 entries (was 17815)
+  · automatic backup files: fishroom/auto-backup.json.new 7.48 MB, fishroom/auto-backup.json 7.48 MB
+  · heap used 736.00 MB, rss 911.61 MB
+
+real	0m52.592s
+user	0m31.107s
+sys	0m0.493s

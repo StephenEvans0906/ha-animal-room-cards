@@ -1,0 +1,192 @@
+{
+ "rows": [
+  {
+   "label": "💧 Water Change quick log",
+   "ms": 731,
+   "loud": true,
+   "kept": true,
+   "refused": 2,
+   "screen": "892 → 892",
+   "said": "⚠️ Not Saved: Couldn't save on this phone: No space left on device"
+  },
+  {
+   "label": "Fed",
+   "ms": 669,
+   "loud": false,
+   "kept": true,
+   "refused": 1,
+   "screen": "892 → 892",
+   "said": ""
+  },
+  {
+   "label": "Water test form → Log",
+   "ms": 710,
+   "loud": false,
+   "kept": true,
+   "refused": 1,
+   "screen": "892 → 892",
+   "said": ""
+  },
+  {
+   "label": "Edit Tank → Save",
+   "ms": 1156,
+   "loud": true,
+   "kept": true,
+   "refused": 1,
+   "screen": "892 → 892",
+   "said": "⚠️ Not Saved: Couldn't save on this phone: No space left on device"
+  },
+  {
+   "label": "Add A Tank → Save",
+   "ms": 769,
+   "loud": true,
+   "kept": true,
+   "refused": 1,
+   "screen": "892 → 892",
+   "said": "⚠️ Not Saved: Couldn't save on this phone: No space left on device"
+  },
+  {
+   "label": "Today: Log All (2 taps)",
+   "ms": 940,
+   "loud": true,
+   "kept": true,
+   "refused": 1,
+   "screen": "892 → 892",
+   "said": "⚠️ Logged Heater For 0 Of 5 Tanks · Not Logged: Tank 01 Reef-Safe, Tank 02 Community, Tank"
+  },
+  {
+   "label": "Log tab: Delete an entry (2 taps)",
+   "ms": 1092,
+   "loud": true,
+   "kept": true,
+   "refused": 1,
+   "screen": "892 → 892",
+   "said": "⚠️ Couldn't Delete: Couldn't save on this phone: No space left on device"
+  },
+  {
+   "label": "Money: Purchase → Save",
+   "ms": 536,
+   "loud": true,
+   "kept": true,
+   "refused": 1,
+   "screen": "892 → 892",
+   "said": "⚠️ Not Saved: Couldn't save on this phone: No space left on device"
+  },
+  {
+   "label": "Restore: Replace Everything",
+   "ms": 503,
+   "loud": true,
+   "kept": true,
+   "refused": 1,
+   "screen": "892 → 892",
+   "said": "↩️ Tap Redo to save the undone change now. | ⚠️ Import didn't finish: No space left on dev"
+  },
+  {
+   "label": "Import: spreadsheet → Import",
+   "ms": 450,
+   "loud": true,
+   "kept": true,
+   "refused": 1,
+   "screen": "892 → 892",
+   "said": "⚠️ Not Imported: Couldn't save on this phone: No space left on device. Nothing changed."
+  }
+ ],
+ "notes": [
+  "restart after the refused saves: lists read back unchanged; 892 entries; errors 0; first toast \"\"",
+  "a Fed once storage is free: \"✅ Logged: Fed · Tank 01 Reef-Safe · Micro Pellets\", log 892 → 893",
+  "files on the phone: auto-backup.json 398K, auto-backup.json.new 398K, deleted.json 0K, journal.failed.json 0K, journal.json 0K, log.json 333K, log.json.new 333K, supplies.json 6K, tanks.json 9K, problems/log.json 8K, widget/widget.json 12K"
+ ],
+ "paths": [
+  {
+   "label": "💧 Water Change quick log",
+   "ms": 731,
+   "refusedWrites": 2,
+   "said": "⚠️ Not Saved: Couldn't save on this phone: No space left on device",
+   "filesKept": true,
+   "screenEntries": "892 → 892",
+   "loud": true
+  },
+  {
+   "label": "Fed",
+   "ms": 669,
+   "refusedWrites": 1,
+   "said": "",
+   "filesKept": true,
+   "screenEntries": "892 → 892",
+   "loud": false
+  },
+  {
+   "label": "Water test form → Log",
+   "ms": 710,
+   "refusedWrites": 1,
+   "said": "",
+   "filesKept": true,
+   "screenEntries": "892 → 892",
+   "loud": false
+  },
+  {
+   "label": "Edit Tank → Save",
+   "ms": 1156,
+   "refusedWrites": 1,
+   "said": "⚠️ Not Saved: Couldn't save on this phone: No space left on device",
+   "filesKept": true,
+   "screenEntries": "892 → 892",
+   "loud": true
+  },
+  {
+   "label": "Add A Tank → Save",
+   "ms": 769,
+   "refusedWrites": 1,
+   "said": "⚠️ Not Saved: Couldn't save on this phone: No space left on device",
+   "filesKept": true,
+   "screenEntries": "892 → 892",
+   "loud": true
+  },
+  {
+   "label": "Today: Log All (2 taps)",
+   "ms": 940,
+   "refusedWrites": 1,
+   "said": "⚠️ Logged Heater For 0 Of 5 Tanks · Not Logged: Tank 01 Reef-Safe, Tank 02 Community, Tank 03 Grow Out, Tank 04 Community, Tank 05 Reef-Safe",
+   "filesKept": true,
+   "screenEntries": "892 → 892",
+   "loud": true
+  },
+  {
+   "label": "Log tab: Delete an entry (2 taps)",
+   "ms": 1092,
+   "refusedWrites": 1,
+   "said": "⚠️ Couldn't Delete: Couldn't save on this phone: No space left on device",
+   "filesKept": true,
+   "screenEntries": "892 → 892",
+   "loud": true
+  },
+  {
+   "label": "Money: Purchase → Save",
+   "ms": 536,
+   "refusedWrites": 1,
+   "said": "⚠️ Not Saved: Couldn't save on this phone: No space left on device",
+   "filesKept": true,
+   "screenEntries": "892 → 892",
+   "loud": true
+  },
+  {
+   "label": "Restore: Replace Everything",
+   "ms": 503,
+   "refusedWrites": 1,
+   "said": "↩️ Tap Redo to save the undone change now. | ⚠️ Import didn't finish: No space left on device. Check the numbers above, then try again.",
+   "filesKept": true,
+   "screenEntries": "892 → 892",
+   "loud": true
+  },
+  {
+   "label": "Import: spreadsheet → Import",
+   "ms": 450,
+   "refusedWrites": 1,
+   "said": "⚠️ Not Imported: Couldn't save on this phone: No space left on device. Nothing changed.",
+   "filesKept": true,
+   "screenEntries": "892 → 892",
+   "loud": true
+  }
+ ],
+ "load": "0.32 1.32 3.24"
+}

@@ -1,0 +1,21 @@
+            # Siphon : Tanks
+            [Search]
+            [Add A Tank]
+            [More Options]
+            · Try anything on it: nothing in it is real, and it isn't in your Money.
+            Sample Tank
+            [Remove Sample Tank]
+            [Today: 3 Due]
+            [Tanks 1 (pressed)]
+            [Supplies]
+            # Your Tanks
+            [List (pressed)]
+            [Photo Cards]
+            [Sample: Planted 20, 20 gal, Water Change Due Today]
+          [Log Something]
+    [tab: Tanks (selected)]
+    [tab: Today, 3 Due]
+    [tab: Log]
+    [tab: Money]
+    [tab: More]
+  Sample Tank Added: Try anything on it, then tap Remove Sample Tank.

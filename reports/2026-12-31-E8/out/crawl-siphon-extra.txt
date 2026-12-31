@@ -1,0 +1,22 @@
+siphon: 6 screens, 12 boots, 30s, 0 notes
+
+== small (2 distinct)
+  input[id=file] 1x1 "Import File" (size from: input[type=file])    ← 1 screen(s): page More:Backup & Restore
+  input[id=sheetfile] 1x1 "Spreadsheet File" (size from: #sheetfile)    ← 1 screen(s): page More:Import From A Spreadsheet
+== tabindex-1 (4 distinct)
+  tab button.k-tab[id=nav_tanks] "Tanks" has tabindex=-1    ← 5 screen(s): page More:Siphon Pro | page More:Backup & Restore | page More:Import From A Spreadsheet …
+  tab button.k-tab[id=nav_today] "Today, 5 Due" has tabindex=-1    ← 5 screen(s): page More:Siphon Pro | page More:Backup & Restore | page More:Import From A Spreadsheet …
+  tab button.k-tab[id=nav_log] "Log" has tabindex=-1    ← 5 screen(s): page More:Siphon Pro | page More:Backup & Restore | page More:Import From A Spreadsheet …
+  tab button.k-tab[id=nav_money] "Money" has tabindex=-1    ← 5 screen(s): page More:Siphon Pro | page More:Backup & Restore | page More:Import From A Spreadsheet …
+
+== screens
+  page More:Siphon Pro  (12 items, 4 issues)  path: more → ^Siphon Pro
+  page More:Backup & Restore  (17 items, 5 issues)  path: more → ^Backup & Restore
+  page More:Import From A Spreadsheet  (14 items, 5 issues)  path: more → ^Import From A Spreadsheet
+  page More:Help & Feedback  (22 items, 4 issues)  path: more → ^Help & Feedback
+  page More:More  (32 items, 4 issues)  path: more → ^Siphon Pro → Back
+  sheet:Log From Anywhere  (4 items, 0 issues)  path: more → ^Help & Feedback → Show Quick Tips
+
+== toasts seen
+
+== notes

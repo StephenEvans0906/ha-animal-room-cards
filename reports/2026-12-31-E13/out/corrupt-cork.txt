@@ -1,0 +1,102 @@
+seed: main animals 2 log 3 · .bak animals 1 log 2 · toast "✅ Logged: Pickles Fed"
+
+[animals · truncated · main] start says: "" · animals shown: Noodle · log 3
+   save 1 (✅ Added Zed): main animals 2 log 3 · .bak animals 1 log 2
+   save 2: main animals 3 log 3 · .bak animals 2 log 2
+
+[animals · truncated · both] start says: "" · animals shown: (none) · log 3
+   save 1 (✅ Added Zed): main animals 1 log 3 · .bak animals × log 2
+   save 2: main animals 2 log 3 · .bak animals 1 log 2
+
+[animals · invalid · main] start says: "" · animals shown: Noodle · log 3
+   save 1 (✅ Added Zed): main animals 2 log 3 · .bak animals 1 log 2
+   save 2: main animals 3 log 3 · .bak animals 2 log 2
+
+[animals · invalid · both] start says: "" · animals shown: (none) · log 3
+   save 1 (✅ Added Zed): main animals 1 log 3 · .bak animals × log 2
+   save 2: main animals 2 log 3 · .bak animals 1 log 2
+
+[animals · object · main] start says: "" · animals shown: (none) · log 3
+   save 1 (✅ Added Zed): main animals 1 log 3 · .bak animals obj log 2
+   save 2: main animals 2 log 3 · .bak animals 1 log 2
+
+[animals · object · both] start says: "" · animals shown: (none) · log 3
+   save 1 (✅ Added Zed): main animals 1 log 3 · .bak animals obj log 2
+   save 2: main animals 2 log 3 · .bak animals 1 log 2
+
+[animals · numbers · main] start says: "" · animals shown: (none) · log 3
+   save 1 (✅ Added Zed): main animals 1 log 3 · .bak animals 3 log 2
+   save 2: main animals 2 log 3 · .bak animals 1 log 2
+
+[animals · numbers · both] start says: "" · animals shown: (none) · log 3
+   save 1 (✅ Added Zed): main animals 1 log 3 · .bak animals 3 log 2
+   save 2: main animals 2 log 3 · .bak animals 1 log 2
+
+[animals · descObj · main] start says: "" · animals shown: (none) · log 3
+   save 1 (✅ Added Zed): main animals 1 log 3 · .bak animals 2 log 2
+   save 2: main animals 2 log 3 · .bak animals 1 log 2
+
+[animals · descObj · both] start says: "" · animals shown: (none) · log 3
+   save 1 (✅ Added Zed): main animals 1 log 3 · .bak animals 2 log 2
+   save 2: main animals 2 log 3 · .bak animals 1 log 2
+
+[animals · descBad · main] start says: "" · animals shown: (unreadable: Noodle), (unreadable: Pickles) · log 3
+   save 1 (✅ Added Zed): main animals 3 log 3 · .bak animals 2 log 2
+   save 2: main animals 4 log 3 · .bak animals 3 log 2
+
+[animals · descBad · both] start says: "" · animals shown: (unreadable: Noodle), (unreadable: Pickles) · log 3
+   save 1 (✅ Added Zed): main animals 3 log 3 · .bak animals 2 log 2
+   save 2: main animals 4 log 3 · .bak animals 3 log 2
+
+[log · truncated · main] start says: "" · animals shown: Noodle, Pickles · log 2
+   save 1 (✅ Added Zed): main animals 3 log 2 · .bak animals 2 log 2
+   save 2: main animals 4 log 2 · .bak animals 3 log 2
+
+[log · truncated · both] start says: "" · animals shown: Noodle, Pickles · log 0
+   save 1 (✅ Added Zed): main animals 3 log 0 · .bak animals 2 log ×
+   save 2: main animals 4 log 0 · .bak animals 3 log ×
+
+[log · invalid · main] start says: "" · animals shown: Noodle, Pickles · log 2
+   save 1 (✅ Added Zed): main animals 3 log 2 · .bak animals 2 log 2
+   save 2: main animals 4 log 2 · .bak animals 3 log 2
+
+[log · invalid · both] start says: "" · animals shown: Noodle, Pickles · log 0
+   save 1 (✅ Added Zed): main animals 3 log 0 · .bak animals 2 log ×
+   save 2: main animals 4 log 0 · .bak animals 3 log ×
+
+[log · object · main] start says: "" · animals shown: Noodle, Pickles · log 0
+   save 1 (✅ Added Zed): main animals 3 log 0 · .bak animals 2 log obj
+   save 2: main animals 4 log 0 · .bak animals 3 log obj
+
+[log · object · both] start says: "" · animals shown: Noodle, Pickles · log 0
+   save 1 (✅ Added Zed): main animals 3 log 0 · .bak animals 2 log obj
+   save 2: main animals 4 log 0 · .bak animals 3 log obj
+
+[log · numbers · main] start says: "" · animals shown: Noodle, Pickles · log 0
+   save 1 (✅ Added Zed): main animals 3 log 0 · .bak animals 2 log 3
+   save 2: main animals 4 log 0 · .bak animals 3 log 3
+
+[log · numbers · both] start says: "" · animals shown: Noodle, Pickles · log 0
+   save 1 (✅ Added Zed): main animals 3 log 0 · .bak animals 2 log 3
+   save 2: main animals 4 log 0 · .bak animals 3 log 3
+
+[log · descObj · main] start says: "" · animals shown: Noodle, Pickles · log 0
+   save 1 (✅ Added Zed): main animals 3 log 0 · .bak animals 2 log 3
+   save 2: main animals 4 log 0 · .bak animals 3 log 3
+
+[log · descObj · both] start says: "" · animals shown: Noodle, Pickles · log 0
+   save 1 (✅ Added Zed): main animals 3 log 0 · .bak animals 2 log 3
+   save 2: main animals 4 log 0 · .bak animals 3 log 3
+
+[log · descBad · main] start says: "" · animals shown: Noodle, Pickles · log 3
+   save 1 (✅ Added Zed): main animals 3 log 3 · .bak animals 2 log 2
+   save 2: main animals 4 log 3 · .bak animals 3 log 2
+
+[log · descBad · both] start says: "" · animals shown: Noodle, Pickles · log 3
+   save 1 (✅ Added Zed): main animals 3 log 3 · .bak animals 2 log 2
+   save 2: main animals 4 log 3 · .bak animals 3 log 2
+
+[animals · one failed read of each copy at start] start says: "" · animals shown: (none)
+   save 1 (✅ Added Zed): main animals 1 log 3 · .bak animals 2 log 2
+   save 2 (✅ Added Zed2): main animals 2 log 3 · .bak animals 1 log 2
+   next start: animals Zed, Zed2

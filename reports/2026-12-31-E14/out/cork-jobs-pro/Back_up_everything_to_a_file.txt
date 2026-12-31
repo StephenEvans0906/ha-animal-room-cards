@@ -1,0 +1,30 @@
+    [Back]
+    # Backup & Restore
+      # Save A Backup
+      One file with every animal, log entry, freezer count and photo. Keep it somewhere safe, such as Google Drive or email.
+      Photos: 0 · About 0.1 MB in backups
+      [Save Backup File]
+      # Automatic Backup
+      Once a week Corkbark keeps a copy of your animals, log and freezer on this phone, and the copy before it. It has no phot
+      Automatic Backup: Mon, Jan 4 · 8:00 AM · No Photos
+      [↩️ Restore Automatic Backup]
+      [Share Automatic Backup]
+      # Spreadsheets
+      CSV files that open in Google Sheets, Excel or Numbers. For reading only: restore needs the backup file.
+        [Animals]
+        [Log]
+        [Money]
+      # Add From A File
+      Another app's spreadsheet (animals, feeds, sheds, weights), a temperature and humidity sensor's CSV, or Hand-Over Record
+      [Import A Spreadsheet Or Records]
+      # Restore
+      Replaces everything on this phone with the backup's content.
+      [Restore From A File]
+      [Animals]
+      [Today , 6 Due]
+      [Log]
+      [Money]
+      [More]
+  ✅ Backup File Saved
+[input: ]
+[input: ]

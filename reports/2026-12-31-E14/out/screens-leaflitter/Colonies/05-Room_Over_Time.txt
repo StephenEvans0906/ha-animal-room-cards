@@ -1,0 +1,31 @@
+        # Leaflitter : Colonies
+        [Search]
+        [Add A Colony]
+        [Colony Tools]
+        [Today: 0 Due]
+        [Room Over Time]
+          # Your Colonies
+          [Sort Colonies: Name]
+          [Select Colonies]
+            [List (pressed)]
+            [Photo Cards]
+            # Dairy Cow 1 Bin · About 50
+            [Dairy Cow ~50 New · Mancae Jan 4]
+            # Powder Orange 1 Bin · About 25
+            [Powder Orange ~25 New]
+            # Rubber Ducky 1 Bin · About 24
+            [Rubber Ducky ~24 New]
+        [Set Racks And Shelves]
+      [Log Something]
+        [Colonies]
+        [Today]
+        [Log]
+        [Money]
+        [More]
+          Room Over Time
+          [Close]
+        All Colonies
+        About 99 Now. More counts over time draw the chart.
+        From each active colony's counts, arrivals, sales and losses in the log.
+  Press Back Again To Leave
+[input: ]

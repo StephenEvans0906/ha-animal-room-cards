@@ -1,0 +1,24 @@
+
+===== siphon play: 1 requests, 1 distinct
+  CapacitorHttp GET https://stephenevans0906.github.io/ha-animal-room-cards/app-versions.json  ×1  (first at: start-up)
+  pages / apps the person opens (Browser, links, mailto): https://stephenevans0906.github.io/ha-animal-room-cards/terms.html | https://play.google.com/store/apps/details?… | https://stephenevans0906.github.io/ha-animal-room-cards/studio.html | mailto:siphon.app.help@gmail.com?… | https://stephenevans0906.github.io/ha-animal-room-cards/privacy.html
+
+===== siphon ios: 1 requests, 1 distinct
+  CapacitorHttp GET https://stephenevans0906.github.io/ha-animal-room-cards/app-versions.json  ×1  (first at: start-up)
+  pages / apps the person opens (Browser, links, mailto): https://stephenevans0906.github.io/ha-animal-room-cards/terms.html | https://stephenevans0906.github.io/ha-animal-room-cards/studio.html | mailto:siphon.app.help@gmail.com?… | https://stephenevans0906.github.io/ha-animal-room-cards/privacy.html
+
+===== corkbark play: 1 requests, 1 distinct
+  CapacitorHttp GET https://stephenevans0906.github.io/ha-animal-room-cards/app-versions.json  ×1  (first at: start-up)
+  pages / apps the person opens (Browser, links, mailto): none
+
+===== corkbark ios: 1 requests, 1 distinct
+  CapacitorHttp GET https://stephenevans0906.github.io/ha-animal-room-cards/app-versions.json  ×1  (first at: start-up)
+  pages / apps the person opens (Browser, links, mailto): none
+
+===== leaflitter play: 1 requests, 1 distinct
+  CapacitorHttp GET https://stephenevans0906.github.io/ha-animal-room-cards/app-versions.json  ×1  (first at: start-up)
+  pages / apps the person opens (Browser, links, mailto): mailto:siphon.app.help@gmail.com?…
+
+===== leaflitter ios: 1 requests, 1 distinct
+  CapacitorHttp GET https://stephenevans0906.github.io/ha-animal-room-cards/app-versions.json  ×1  (first at: start-up)
+  pages / apps the person opens (Browser, links, mailto): mailto:siphon.app.help@gmail.com?…

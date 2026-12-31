@@ -1,0 +1,1585 @@
+
+### page Animals:Corkbark   (path: main)
+  Corkbark, heading
+  Search, button
+  Add Animal, button
+  More Options, button [haspopup=dialog]
+  (no name), main
+  (no name), note
+  Remove Samples, button
+  Keep Them, button
+  Today: 5 Due, button
+  Show, group
+  All 3, button [pressed=true]
+  Snakes 1, button [pressed=false]
+  Lizards 1, button [pressed=false]
+  Amphibians 1, button [pressed=false]
+  Your Animals, heading
+  Show Animals As, group
+  List, button [pressed=true]
+  Photo Cards, button [pressed=false]
+  Snakes, heading
+  Sample: NoodleBall Python ♂ Feed Overdue Since Dec 22 ⚖️ 395 g (13.9 oz), button
+  Lizards, heading
+  Sample: MangoLeopard Gecko ♀ Feed Due Today ⚖️ 68 g (2.4 oz), button
+  Amphibians, heading
+  Sample: AzulBlue Poison Dart Frog Last Fed Yesterday 💧 88%, button
+  Log Something, button
+  Sections, navigation
+  Animals, button [current=page]
+  Today , 5 Due, button
+  Log, button
+  Money, button
+  More, button
+  (no name), status
+  Undo, button
+
+### page Today :Today   (path: today)
+  Today, heading
+  Search, button
+  (no name), main
+  (no name), note
+  Remove Samples, button
+  Keep Them, button
+  Needs Doing, heading
+  Done For All Due, group
+  Feeding: Done For All 2, button
+  Sample: Noodle Feed Overdue Since Dec 22 · Small Rat, button
+  Fed: Sample: Noodle, button [expanded=false, haspopup=menu]
+  Sample: Mango Spot Clean: Overdue 1d, button
+  Done, button
+  Sample: Mango Feed Due Today · Dubia Roaches, button
+  Fed: Sample: Mango, button [expanded=false, haspopup=menu]
+  Sample: Mango Water Change Due Today, button
+  Done, button
+  Sample: Azul Misting Due Today, button
+  Done, button
+  Sections, navigation
+  Animals, button
+  Today , 5 Due, button [current=page]
+  Log, button
+  Money, button
+  More, button
+  (no name), status
+  Undo, button
+
+### page Log:Log   (path: log)
+  Log, heading
+  Search, button
+  (no name), main
+  Show, group
+  All, button [pressed=true]
+  Feeds, button [pressed=false]
+  Sheds, button [pressed=false]
+  Weights, button [pressed=false]
+  Care, button [pressed=false]
+  Health, button [pressed=false]
+  Breeding, button [pressed=false]
+  Freezer, button [pressed=false]
+  Today, heading
+  Edit Entry, button
+  Delete Entry, button
+  Yesterday, heading
+  Edit Entry, button
+  Delete Entry, button
+  Edit Entry, button
+  Delete Entry, button
+  Dec 22, heading
+  Edit Entry, button
+  Delete Entry, button
+  Dec 21, heading
+  Edit Entry, button
+  Delete Entry, button
+  Edit Entry, button
+  Delete Entry, button
+  Edit Entry, button
+  Delete Entry, button
+  Dec 19, heading
+  Edit Entry, button
+  Delete Entry, button
+  Dec 18, heading
+  Edit Entry, button
+  Delete Entry, button
+  Dec 16, heading
+  Edit Entry, button
+  Delete Entry, button
+  Dec 15, heading
+  Edit Entry, button
+  Delete Entry, button
+  Edit Entry, button
+  Delete Entry, button
+  Dec 14, heading
+  Edit Entry, button
+  Delete Entry, button
+  Dec 12, heading
+  Edit Entry, button
+  Delete Entry, button
+  Dec 8, heading
+  Edit Entry, button
+  Delete Entry, button
+  Dec 4, heading
+  Edit Entry, button
+  Delete Entry, button
+  Nov 24, heading
+  Edit Entry, button
+  Delete Entry, button
+  Edit Entry, button
+  Delete Entry, button
+  Oct 25, heading
+  Edit Entry, button
+  Delete Entry, button
+  Jun 7, heading
+  Edit Entry, button
+  Delete Entry, button
+  Log Something, button
+  Sections, navigation
+  Animals, button
+  Today , 5 Due, button
+  Log, button [current=page]
+  Money, button
+  More, button
+  (no name), status
+  Undo, button
+
+### page Money:Money   (path: money)
+  Money, heading
+  Search, button
+  (no name), main
+  Month, group
+  Previous Month, button
+  December 2026, heading
+  Next Month, button [disabled]
+  Purchase, button
+  Sale, button
+  Latest, heading
+  See All Money ›, button
+  2026, heading
+  In And Spent By Month, group
+  January 2026: In $0, Spent $0, button [pressed=false]
+  February 2026: In $0, Spent $0, button [pressed=false]
+  March 2026: In $0, Spent $0, button [pressed=false]
+  April 2026: In $0, Spent $0, button [pressed=false]
+  May 2026: In $0, Spent $0, button [pressed=false]
+  June 2026: In $0, Spent $120, button [pressed=false]
+  July 2026: In $0, Spent $0, button [pressed=false]
+  August 2026: In $0, Spent $0, button [pressed=false]
+  September 2026: In $0, Spent $0, button [pressed=false]
+  October 2026: In $0, Spent $0, button [pressed=false]
+  November 2026: In $0, Spent $0, button [pressed=false]
+  December 2026: In $0, Spent $0, button [pressed=true]
+  Breakdown, heading
+  Log Something, button
+  Sections, navigation
+  Animals, button
+  Today , 5 Due, button
+  Log, button
+  Money, button [current=page]
+  More, button
+  (no name), status
+  Undo, button
+
+### page More:More   (path: more)
+  More, heading
+  (no name), main
+  Corkbark Pro Restore A Purchase Or See What Pro Adds, button
+  Your Room, heading
+  Freezer & Feeders No Feeder Sizes Yet, button
+  Supplies Substrate, supplements, insects…, button
+  Breeding Pairings, Clutches, Hatch Rates, button
+  Archived Animals 0 Archived, button
+  Guides & Printouts, heading
+  Care Guide Temps and prey size for 1466 species, button
+  Power Outage What to do when the heat goes off, button
+  Pet Sitter Sheet A care plan to print or send, button
+  Enclosure Labels QR labels that open each animal, button
+  Genetics Calculator ⭐ Pro · Ball python and leopard gecko odds, button
+  App, heading
+  Settings Maintenance days, payday, reminders, button
+  Backup & Restore Backups, spreadsheets, imports, button
+  Send Feedback Ideas, problems, questions, button
+  Share Corkbark Send It To A Friend, button
+  What's New Notes for recent versions, button
+  More From One More Tank Studio, heading
+  Siphon Aquarium & Fish Tank Tracker Google Play ›, button
+  Leaflitter Isopod Colony Keeper Coming Soon, button
+  Version 1.0, button
+  Sections, navigation
+  Animals, button
+  Today , 5 Due, button
+  Log, button
+  Money, button
+  More, button [current=page]
+  (no name), status
+  Undo, button
+
+### sheet:More Options   (path: menu)  [modal div.sheet.k-sheet ""]
+  More Options, dialog
+  More Options, heading
+  Close, button
+  Log A Purchase Food, gear, supplies, button
+  Log A Sale An animal or anything else sold, button
+  Done For All: Weigh A weight for each, on one sheet, button
+  Done For All: Shed Check each one that shed, button
+  Freezer & Feeders, button
+  Supplies, button
+  Breeding, button
+  Care Guide, button
+  Archived Animals 0 Archived, button
+  Backup & Restore, button
+
+### sheet:Add An Animal   (path: add)  [modal div.sheet.k-full ""]
+  Add An Animal, dialog
+  Add An Animal, heading
+  Close, button
+  (no name), group
+  Basics, button
+  Name, textbox
+  Species (Optional: type to search the care guide), textbox
+  (no name), group
+  Hatchling, button [pressed=false]
+  Juvenile, button [pressed=false]
+  Adult, button [pressed=false]
+  (no name), group
+  Snake, button [pressed=false]
+  🦎 Lizard, button [pressed=false]
+  🐸 Amphibian, button [pressed=false]
+  🐢 Turtle / Tortoise, button [pressed=false]
+  🐾 Other, button [pressed=false]
+  (no name), group
+  Feeding, button
+  (no name), group
+  Every N Days, button [pressed=true]
+  Log Only, No Reminders, button [pressed=false]
+  Don't Track Feeding, button [pressed=false]
+  Feeds Every (Days), textbox [value="7"]
+  Prey (Optional), textbox
+  Last Fed (Optional), textbox
+  Last Shed (Optional), textbox
+  (no name), group
+  More Details (Optional), button
+  Add And Start Another, button
+  Cancel, button
+  Add Animal, button
+
+### sheet:Log For Sample: Mango   (path: logsheet)  [modal div.sheet.k-sheet ""]
+  Log For Sample: Mango, dialog
+  Log For Sample: Mango, heading
+  Close, button
+  Animal, combobox [value="Sample: Mango"]
+  (no name), group
+  Fed, button [pressed=true]
+  Refused, button [pressed=false]
+  Weight, button [pressed=false]
+  Shed, button [pressed=false]
+  Care, button [pressed=false]
+  Waste, button [pressed=false]
+  Handled, button [pressed=false]
+  Cleaned, button [pressed=false]
+  Vet, button [pressed=false]
+  Medication, button [pressed=false]
+  Paired, button [pressed=false]
+  Clutch Laid, button [pressed=false]
+  Temp / Humidity, button [pressed=false]
+  Note, button [pressed=false]
+  Pick A Food, group
+  Fruit Flies, button [pressed=false]
+  Springtails, button [pressed=false]
+  Crickets, button [pressed=false]
+  Dubia Roaches, button [pressed=true]
+  Black Soldier Fly Larvae, button [pressed=false]
+  Mealworms, button [pressed=false]
+  Isopods, button [pressed=false]
+  Nightcrawlers, button [pressed=false]
+  Fruit Diet, button [pressed=false]
+  Food, textbox [value="Dubia Roaches"]
+  How Many (Optional), textbox
+  Dusting, group
+  Plain, button [pressed=true]
+  Calcium, button [pressed=false]
+  Calcium + D3, button [pressed=false]
+  Multivitamin, button [pressed=false]
+  Date, textbox [value="2026-12-24"]
+  Note (Optional), textbox
+  Cancel, button
+  Save, button
+
+### sheet:Search   (path: search)  [modal div.sheet.k-full ""]
+  Search, dialog
+  Search, heading
+  Close, button
+  Search, searchbox
+
+### page :Sample: Noodle · Overview   (path: detail)
+  Back, button
+  Sample: Noodle, heading
+  Share Sample: Noodle, button
+  Edit Sample: Noodle, button
+  (no name), main
+  Log Something, group
+  Feeding, button [expanded=false, haspopup=menu]
+  Weigh, button
+  Shed, button [expanded=false, haspopup=menu]
+  Care, button [expanded=false, haspopup=menu]
+  Add A Photo, button
+  More, button
+  (no name), tablist
+  Overview, tab [selected=true]
+  Growth, tab [selected=false]
+  History, tab [selected=false]
+  Photos, tab [selected=false]
+  Details, tab [selected=false]
+  Feeding: Overdue 2d, Last 2 Weeks Ago, Every 7 Days. Log Feeding, button
+  Last Shed: 3 Days Ago, Complete (One Piece). Log Shed, button
+  Weight: 395 g, 13.9 oz, 2 Days Ago. Log Weight, button
+  Day Temp: 78–82°F, No Reading Yet. Log Temp / Humidity, button
+  Enclosure, heading
+  Prey Size, heading
+  Weight, heading
+  Weight from 310 g (10.9 oz) to 395 g (13.9 oz), img
+  See Growth Charts ›, button
+  Sheds, heading
+  What's Normal, heading
+  Ball Python Care Guide, button
+  Add A Job, button
+  Log Something For Sample: Noodle, button
+  Sections, navigation
+  Animals, button [current=true]
+  Today , 5 Due, button
+  Log, button
+  Money, button
+  More, button
+  (no name), status
+  Undo, button
+
+### page :Sample: Mango · Overview   (path: detail2)
+  Back, button
+  Sample: Mango, heading
+  Share Sample: Mango, button
+  Edit Sample: Mango, button
+  (no name), main
+  Log Something, group
+  Feeding, button [expanded=false, haspopup=menu]
+  Weigh, button
+  Shed, button
+  Care, button [expanded=false, haspopup=menu]
+  Add A Photo, button
+  More, button
+  (no name), tablist
+  Overview, tab [selected=true]
+  Growth, tab [selected=false]
+  History, tab [selected=false]
+  Photos, tab [selected=false]
+  Details, tab [selected=false]
+  Feeding: Due Today, Last 3 Days Ago, Every 3 Days. Log Feeding, button
+  Last Shed: 12 Days Ago, Complete (One Piece). Log Shed, button
+  Weight: 68 g, 2.4 oz, Yesterday. Log Weight, button
+  Day Temp: 75–85°F, No Reading Yet. Log Temp / Humidity, button
+  Enclosure, heading
+  Weight, heading
+  Weight from 61 g (2.15 oz) to 68 g (2.4 oz), img
+  See Growth Charts ›, button
+  Sheds, heading
+  What's Normal, heading
+  Leopard Gecko Care Guide, button
+  Care Schedule, heading
+  Done, button
+  Done, button
+  Add A Job, button
+  Log Something For Sample: Mango, button
+  Sections, navigation
+  Animals, button [current=true]
+  Today , 5 Due, button
+  Log, button
+  Money, button
+  More, button
+  (no name), status
+  Undo, button
+
+### page :Sample: Azul · Overview   (path: main → Sample: AzulBlue Poison Dart Frog Last Fed Yesterday 💧 88%)
+  Back, button
+  Sample: Azul, heading
+  Share Sample: Azul, button
+  Edit Sample: Azul, button
+  (no name), main
+  Log Something, group
+  Feeding, button [expanded=false, haspopup=menu]
+  Humidity, button
+  Care, button [expanded=false, haspopup=menu]
+  Note, button
+  Add A Photo, button
+  More, button
+  (no name), tablist
+  Overview, tab [selected=true]
+  Growth, tab [selected=false]
+  History, tab [selected=false]
+  Photos, tab [selected=false]
+  Details, tab [selected=false]
+  Feeding: Yesterday, Last Yesterday, Fruit Flies. Log Feeding, button
+  Day Temp: 70–78°F, Last 74°F, 88% Humidity. Log Temp / Humidity, button
+  Misting: Due Today, Never Logged. Log Misting, button
+  Enclosure, heading
+  Blue Poison Dart Frog Care Guide, button
+  Care Schedule, heading
+  Done, button
+  Add A Job, button
+  Log Something For Sample: Azul, button
+  Sections, navigation
+  Animals, button [current=true]
+  Today , 5 Due, button
+  Log, button
+  Money, button
+  More, button
+  (no name), status
+  Undo, button
+
+### sheet:Edit Sample: Azul · Temp / Humidity   (path: log → Edit Entry)  [modal div.sheet.k-sheet ""]
+  Edit Sample: Azul · Temp / Humidity, dialog
+  Edit Sample: Azul · Temp / Humidity, heading
+  Close, button
+  (no name), group
+  Day, button [pressed=true]
+  Night, button [pressed=false]
+  Humidity (%) (Optional), textbox [value="88"]
+  Temp (°F) (Optional), textbox [value="74"]
+  Date, textbox [value="2026-12-24"]
+  Note (Optional), textbox
+  Cancel, button
+  Save Changes, button
+
+### sheet:Edit Sample: Azul · Fed   (path: log → Edit Entry#2)  [modal div.sheet.k-sheet ""]
+  Edit Sample: Azul · Fed, dialog
+  Edit Sample: Azul · Fed, heading
+  Close, button
+  (no name), group
+  Fed, button [pressed=true]
+  Refused, button [pressed=false]
+  Prey (Optional), textbox [value="Fruit Flies"]
+  Prey Weight (g) (Optional), textbox
+  How Many (Optional), textbox
+  Dusted (Calcium / Vitamins), checkbox [checked]
+  Date, textbox [value="2026-12-23"]
+  Note (Optional), textbox
+  Cancel, button
+  Save Changes, button
+
+### sheet:Edit Sample: Mango · Weighed   (path: log → Edit Entry#3)  [modal div.sheet.k-sheet ""]
+  Edit Sample: Mango · Weighed, dialog
+  Edit Sample: Mango · Weighed, heading
+  Close, button
+  Weight (g), textbox [value="68"]
+  Length (in) (Optional), textbox
+  Date, textbox [value="2026-12-23"]
+  Note (Optional), textbox
+  Cancel, button
+  Save Changes, button
+
+### sheet:Edit Sample: Noodle · Weighed   (path: log → Edit Entry#4)  [modal div.sheet.k-sheet ""]
+  Edit Sample: Noodle · Weighed, dialog
+  Edit Sample: Noodle · Weighed, heading
+  Close, button
+  Weight (g), textbox [value="395"]
+  Length (in) (Optional), textbox
+  Date, textbox [value="2026-12-22"]
+  Note (Optional), textbox
+  Cancel, button
+  Save Changes, button
+
+### sheet:Edit Sample: Noodle · Shed   (path: log → Edit Entry#6)  [modal div.sheet.k-sheet ""]
+  Edit Sample: Noodle · Shed, dialog
+  Edit Sample: Noodle · Shed, heading
+  Close, button
+  (no name), group
+  Complete (One Piece), button [pressed=true]
+  In Pieces, button [pressed=false]
+  Stuck Shed, button [pressed=false]
+  Eye Caps Retained, button [pressed=false]
+  Date, textbox [value="2026-12-21"]
+  Note (Optional), textbox
+  Cancel, button
+  Save Changes, button
+
+### sheet:Edit Sample: Mango · Fed   (path: log → Edit Entry#7)  [modal div.sheet.k-sheet ""]
+  Edit Sample: Mango · Fed, dialog
+  Edit Sample: Mango · Fed, heading
+  Close, button
+  (no name), group
+  Fed, button [pressed=true]
+  Refused, button [pressed=false]
+  Prey (Optional), textbox [value="Dubia Roaches"]
+  Prey Weight (g) (Optional), textbox
+  How Many (Optional), textbox [value="6"]
+  Dusted (Calcium / Vitamins), checkbox [unchecked]
+  Date, textbox [value="2026-12-21"]
+  Note (Optional), textbox
+  Cancel, button
+  Save Changes, button
+
+### sheet:Edit Sample: Noodle · In Blue   (path: log → Edit Entry#10)  [modal div.sheet.k-sheet ""]
+  Edit Sample: Noodle · In Blue, dialog
+  Edit Sample: Noodle · In Blue, heading
+  Close, button
+  Date, textbox [value="2026-12-16"]
+  Note (Optional), textbox
+  Cancel, button
+  Save Changes, button
+
+### sheet:Edit Sample: Noodle · Refused   (path: log → Edit Entry#11)  [modal div.sheet.k-sheet ""]
+  Edit Sample: Noodle · Refused, dialog
+  Edit Sample: Noodle · Refused, heading
+  Close, button
+  (no name), group
+  Fed, button [pressed=false]
+  Refused, button [pressed=true]
+  Prey (Optional), textbox [value="Small Rat"]
+  Prey Weight (g) (Optional), textbox
+  How Many (Optional), textbox
+  Dusted (Calcium / Vitamins), checkbox [unchecked]
+  Date, textbox [value="2026-12-15"]
+  Note (Optional), textbox
+  Cancel, button
+  Save Changes, button
+
+### sheet:Edit Sample: Mango · Shed   (path: log → Edit Entry#14)  [modal div.sheet.k-sheet ""]
+  Edit Sample: Mango · Shed, dialog
+  Edit Sample: Mango · Shed, heading
+  Close, button
+  (no name), group
+  Complete (One Piece), button [pressed=true]
+  In Pieces, button [pressed=false]
+  Stuck Shed, button [pressed=false]
+  Eye Caps Retained, button [pressed=false]
+  Date, textbox [value="2026-12-12"]
+  Note (Optional), textbox
+  Cancel, button
+  Save Changes, button
+
+### sheet:Edit Sample: Noodle · Fed   (path: log → Edit Entry#15)  [modal div.sheet.k-sheet ""]
+  Edit Sample: Noodle · Fed, dialog
+  Edit Sample: Noodle · Fed, heading
+  Close, button
+  (no name), group
+  Fed, button [pressed=true]
+  Refused, button [pressed=false]
+  Prey (Optional), textbox [value="Small Rat"]
+  Prey Weight (g) (Optional), textbox
+  How Many (Optional), textbox
+  Dusted (Calcium / Vitamins), checkbox [unchecked]
+  Date, textbox [value="2026-12-08"]
+  Note (Optional), textbox
+  Cancel, button
+  Save Changes, button
+
+### sheet:Log A Sale   (path: money → Sale)  [modal div.sheet.k-sheet ""]
+  Log A Sale, dialog
+  Log A Sale, heading
+  Close, button
+  What, textbox
+  Price $, textbox
+  How Many (Optional), textbox
+  Buyer (Optional), textbox
+  Fees $ (Optional), textbox
+  (no name), group
+  Animal, button [pressed=true]
+  Feeders, button [pressed=false]
+  Supplies, button [pressed=false]
+  Other, button [pressed=false]
+  For (Optional), combobox [value="General"]
+  Date, textbox [value="2026-12-24"]
+  Shipped? Add Shipping, button
+  Note (Optional), textbox
+  Cancel, button
+  Save, button
+
+### page More:Freezer & Feeders   (path: more → Freezer & Feeders No Feeder Sizes Yet)
+  Back, button
+  Freezer & Feeders, heading
+  Add Size, button
+  (no name), main
+  No Feeder Sizes Yet, heading
+  Add A Feeder Size, button
+  Live Cultures, heading
+  Add A Culture, button
+  Sections, navigation
+  Animals, button
+  Today , 5 Due, button
+  Log, button
+  Money, button
+  More, button [current=page]
+  (no name), status
+  Undo, button
+
+### page More:Supplies   (path: more → Supplies Substrate, supplements, insects…)
+  Back, button
+  Supplies, heading
+  Add Supply, button
+  (no name), main
+  No Supplies Yet, heading
+  Add A Supply, button
+  Sections, navigation
+  Animals, button
+  Today , 5 Due, button
+  Log, button
+  Money, button
+  More, button [current=page]
+  (no name), status
+  Undo, button
+
+### page More:Breeding   (path: more → Breeding Pairings, Clutches, Hatch Rates)
+  Back, button
+  Breeding, heading
+  Pairing, button
+  Clutch, button
+  (no name), main
+  No Breeding Logged Yet, heading
+  Log A Pairing, button
+  Or Log A Clutch, button
+  Sections, navigation
+  Animals, button
+  Today , 5 Due, button
+  Log, button
+  Money, button
+  More, button [current=page]
+  (no name), status
+  Undo, button
+
+### page More:Care Guide   (path: more → Care Guide Temps and prey size for 1466 species)
+  Back, button
+  Care Guide, heading
+  (no name), main
+  Search, searchbox
+  Group, group
+  All, button [pressed=true]
+  Sections, navigation
+  Animals, button
+  Today , 5 Due, button
+  Log, button
+  Money, button
+  More, button [current=page]
+  (no name), status
+  Undo, button
+
+### page More:Power Outage   (path: more → Power Outage What to do when the heat goes off)
+  Back, button
+  Power Outage, heading
+  (no name), main
+  Right Away, heading
+  If It Lasts Hours, heading
+  🦎 Snakes And Lizards, heading
+  🐸 Frogs And Salamanders, heading
+  When It's Back, heading
+  Note The Outage On Every Animal (3), button
+  Sections, navigation
+  Animals, button
+  Today , 5 Due, button
+  Log, button
+  Money, button
+  More, button [current=page]
+  (no name), status
+  Undo, button
+
+### sheet:Enclosure Labels   (path: more → Enclosure Labels QR labels that open each animal)  [modal div.sheet.k-sheet ""]
+  Enclosure Labels, dialog
+  Enclosure Labels, heading
+  Close, button
+  Preview: 3 Labels, Sample: Mango, Sample: Noodle, Sample: Azul, img
+  Close, button
+  Share PDF To Print, button
+
+### page More:Genetics Calculator   (path: more → Genetics Calculator ⭐ Pro · Ball python and leopard gecko od)
+  Back, button
+  Genetics Calculator, heading
+  (no name), main
+  Unlock With Corkbark Pro, button
+  Example: Pastel Het Clown × Mojave Het Clown, heading
+  Sections, navigation
+  Animals, button
+  Today , 5 Due, button
+  Log, button
+  Money, button
+  More, button [current=page]
+  (no name), status
+  Undo, button
+
+### page More:Settings   (path: more → Settings Maintenance days, payday, reminders)
+  Back, button
+  Settings, heading
+  (no name), main
+  Maintenance Days, heading
+  Maintenance Days, group
+  Mon, button [pressed=false]
+  Tue, button [pressed=false]
+  Wed, button [pressed=false]
+  Thu, button [pressed=false]
+  Fri, button [pressed=false]
+  Sat, button [pressed=false]
+  Sun, button [pressed=false]
+  Move Due Dates, group
+  Earlier, button [pressed=false]
+  Closest, button [pressed=true]
+  Later, button [pressed=false]
+  Feeding Day, heading
+  Any Day, button [pressed=true]
+  Sunday, button [pressed=false]
+  Monday, button [pressed=false]
+  Tuesday, button [pressed=false]
+  Wednesday, button [pressed=false]
+  Thursday, button [pressed=false]
+  Friday, button [pressed=false]
+  Saturday, button [pressed=false]
+  After A Refusal, heading
+  2 Days, button [pressed=false]
+  3 Days, button [pressed=false]
+  4 Days, button [pressed=true]
+  5 Days, button [pressed=false]
+  7 Days, button [pressed=false]
+  Daily Reminder, heading
+  Off, button [pressed=true]
+  On, button [pressed=false]
+  Payday, heading
+  A Recent Payday, textbox
+  Paid Every (Days), textbox [value="14"]
+  Clear, button
+  Save Payday, button
+  Units, heading
+  Sections, navigation
+  Animals, button
+  Today , 5 Due, button
+  Log, button
+  Money, button
+  More, button [current=page]
+  (no name), status
+  Undo, button
+
+### sheet:What's New   (path: more → What's New Notes for recent versions)  [modal div.au_box.k-sheet ""]
+  What's New, dialog
+  What's New, heading
+  Close, button
+
+### sheet:Log Pairing   (path: logsheet → Paired)  [modal div.sheet.k-sheet ""]
+  Log Pairing, dialog
+  Back, button
+  Log Pairing, heading
+  Close, button
+  Female, combobox [value="Sample: Mango"]
+  (no name), group
+  Paired, button [pressed=true]
+  Lock Observed, button [pressed=false]
+  Gravid, button [pressed=false]
+  Paired With, combobox [value="Sample: Noodle"]
+  Date, textbox [value="2026-12-24"]
+  Note (Optional), textbox
+  Cancel, button
+  Save, button
+
+### sheet:Log A Clutch   (path: logsheet → Clutch Laid)  [modal div.sheet.k-sheet ""]
+  Log A Clutch, dialog
+  Back, button
+  Log A Clutch, heading
+  Close, button
+  Mother, combobox [value="Sample: Mango"]
+  Father (Optional), combobox [value="Sample: Noodle"]
+  (no name), group
+  Eggs, button [pressed=true]
+  Live Birth, button [pressed=false]
+  Laid, textbox [value="2026-12-24"]
+  Eggs Laid, textbox
+  Good (Optional), textbox
+  Slugs / Infertile (Optional), textbox
+  Incubator (Optional), heading
+  Incubator, textbox
+  Temp (°F), textbox
+  Humidity (%), textbox
+  Pick A Method, group
+  Vermiculite, button [pressed=false]
+  Perlite, button [pressed=false]
+  Spawn Free, button [pressed=false]
+  HatchRite, button [pressed=false]
+  Sphagnum Moss, button [pressed=false]
+  Method, textbox
+  Note (Optional), textbox
+  Cancel, button
+  Save, button
+
+### sheet:Edit Sample: Noodle   (path: detail → Edit Sample: Noodle)  [modal div.sheet.k-full ""]
+  Edit Sample: Noodle, dialog
+  Edit Sample: Noodle, heading
+  Close, button
+  (no name), group
+  Basics, button
+  Name, textbox [value="Sample: Noodle"]
+  Species (Optional: type to search the care guide), textbox [value="Ball Python"]
+  (no name), group
+  Hatchling, button [pressed=false]
+  Juvenile, button [pressed=true]
+  Adult, button [pressed=false]
+  (no name), group
+  Snake, button [pressed=true]
+  🦎 Lizard, button [pressed=false]
+  🐸 Amphibian, button [pressed=false]
+  🐢 Turtle / Tortoise, button [pressed=false]
+  🐾 Other, button [pressed=false]
+  (no name), group
+  Feeding, button
+  (no name), group
+  Every N Days, button [pressed=true]
+  Log Only, No Reminders, button [pressed=false]
+  Don't Track Feeding, button [pressed=false]
+  Feeds Every (Days), textbox [value="7"]
+  Prey (Optional), textbox [value="Small Rat"]
+  (no name), group
+  More Details (Optional), button
+  (no name), group
+  Male, button [pressed=true]
+  Female, button [pressed=false]
+  Unknown, button [pressed=false]
+  Morph (Optional), textbox
+  Hets (Optional), textbox
+  (no name), group
+  Every N Days, button [pressed=true]
+  Saturday After Payday, button [pressed=false]
+  Track Weight, checkbox [checked]
+  Freezer Feeder (Optional), combobox [value="None"]
+  Acquired (Optional), textbox [value="2026-06-07"]
+  Hatched (Optional), textbox
+  Enclosure (Optional), textbox
+  Breeder / Source (Optional), textbox
+  Care Schedule (Every N Days, Optional), heading
+  Misting, textbox
+  Water Change, textbox
+  Spot Clean, textbox
+  Substrate Change, textbox
+  Calcium / Vitamins, textbox
+  Soak, textbox
+  Add Your Own, textbox
+  Every (Days), textbox
+  Targets (Optional), heading
+  Day Temp Min (°F), textbox [value="78"]
+  Max (°F), textbox [value="82"]
+  Night Temp Min (°F), textbox
+  Max (°F), textbox
+  Basking Temp Min (°F), textbox [value="88"]
+  Max (°F), textbox [value="92"]
+  Water Temp Min (°F), textbox
+  Max (°F), textbox
+  Day Humidity Min (%), textbox [value="55"]
+  Max (%), textbox [value="65"]
+  Night Humidity Min (%), textbox
+  Max (%), textbox
+  Prey Size Min %, textbox
+  Max %, textbox
+  Gear (Optional), heading
+  Item 1, textbox
+  Replace Every (Days), textbox
+  Item 2, textbox
+  Replace Every (Days), textbox
+  Item 3, textbox
+  Replace Every (Days), textbox
+  Quarantine (Optional), heading
+  Since, textbox
+  For (Days), textbox
+  Notes (Optional), textbox
+  Cancel, button
+  Save Changes, button
+
+### sheet:Log For Sample: Noodle   (path: detail → Weigh)  [modal div.sheet.k-sheet ""]
+  Log For Sample: Noodle, dialog
+  Log For Sample: Noodle, heading
+  Close, button
+  Animal, combobox [value="Sample: Noodle"]
+  (no name), group
+  Fed, button [pressed=false]
+  Refused, button [pressed=false]
+  Weight, button [pressed=true]
+  Shed, button [pressed=false]
+  In Blue, button [pressed=false]
+  Care, button [pressed=false]
+  Waste, button [pressed=false]
+  Handled, button [pressed=false]
+  Cleaned, button [pressed=false]
+  Vet, button [pressed=false]
+  Medication, button [pressed=false]
+  Paired, button [pressed=false]
+  Clutch Laid, button [pressed=false]
+  Temp / Humidity, button [pressed=false]
+  Note, button [pressed=false]
+  Weight (g), textbox
+  Length (in) (Optional), textbox
+  Date, textbox [value="2026-12-24"]
+  Note (Optional), textbox
+  Cancel, button
+  Save, button
+
+### page :Sample: Noodle · Growth   (path: detail → Growth)
+  Back, button
+  Sample: Noodle, heading
+  Share Sample: Noodle, button
+  Edit Sample: Noodle, button
+  (no name), main
+  Log Something, group
+  Feeding, button [expanded=false, haspopup=menu]
+  Weigh, button
+  Shed, button [expanded=false, haspopup=menu]
+  Care, button [expanded=false, haspopup=menu]
+  Add A Photo, button
+  More, button
+  (no name), tablist
+  Overview, tab [selected=false]
+  Growth, tab [selected=true]
+  History, tab [selected=false]
+  Photos, tab [selected=false]
+  Details, tab [selected=false]
+  Weight, heading
+  Weight from 310 g (10.9 oz) to 395 g (13.9 oz), 3 weighings, img
+  Previous Point, button
+  Next Point, button
+  Sheds, heading
+  1 shed from Dec 21, 2026 to Dec 21, 2026, img
+  Feedings A Month, heading
+  Feedings a month, last 12 months: 1 in all, img
+  Previous Point, button
+  Next Point, button
+  Log Something For Sample: Noodle, button
+  Sections, navigation
+  Animals, button [current=true]
+  Today , 5 Due, button
+  Log, button
+  Money, button
+  More, button
+  (no name), status
+  Undo, button
+
+### page :Sample: Noodle · History   (path: detail → History)
+  Back, button
+  Sample: Noodle, heading
+  Share Sample: Noodle, button
+  Edit Sample: Noodle, button
+  (no name), main
+  Log Something, group
+  Feeding, button [expanded=false, haspopup=menu]
+  Weigh, button
+  Shed, button [expanded=false, haspopup=menu]
+  Care, button [expanded=false, haspopup=menu]
+  Add A Photo, button
+  More, button
+  (no name), tablist
+  Overview, tab [selected=false]
+  Growth, tab [selected=false]
+  History, tab [selected=true]
+  Photos, tab [selected=false]
+  Details, tab [selected=false]
+  Dec 22, heading
+  Edit Entry, button
+  Delete Entry, button
+  Dec 21, heading
+  Edit Entry, button
+  Delete Entry, button
+  Dec 16, heading
+  Edit Entry, button
+  Delete Entry, button
+  Dec 15, heading
+  Edit Entry, button
+  Delete Entry, button
+  Dec 8, heading
+  Edit Entry, button
+  Delete Entry, button
+  Nov 24, heading
+  Edit Entry, button
+  Delete Entry, button
+  Oct 25, heading
+  Edit Entry, button
+  Delete Entry, button
+  Jun 7, heading
+  Edit Entry, button
+  Delete Entry, button
+  Sections, navigation
+  Animals, button [current=true]
+  Today , 5 Due, button
+  Log, button
+  Money, button
+  More, button
+  (no name), status
+  Undo, button
+
+### page :Sample: Noodle · Details   (path: detail → Details)
+  Back, button
+  Sample: Noodle, heading
+  Share Sample: Noodle, button
+  Edit Sample: Noodle, button
+  (no name), main
+  Log Something, group
+  Feeding, button [expanded=false, haspopup=menu]
+  Weigh, button
+  Shed, button [expanded=false, haspopup=menu]
+  Care, button [expanded=false, haspopup=menu]
+  Add A Photo, button
+  More, button
+  (no name), tablist
+  Overview, tab [selected=false]
+  Growth, tab [selected=false]
+  History, tab [selected=false]
+  Photos, tab [selected=false]
+  Details, tab [selected=true]
+  Edit Details, button
+  Mark For Sale, button
+  Hand Over Records, button
+  Govee Sensor, heading
+  📡 Add Sensor, button
+  🏥 Add Your Vet's Number, button
+  Vet Sheet, button
+  💡 Add A UVB Or Heat Bulb, button
+  ❄️ Start Brumation, button
+  Add A Photo, button
+  Pet Sitter Sheet, button
+  Archive, button
+  Delete Animal, button
+  Log Something For Sample: Noodle, button
+  Sections, navigation
+  Animals, button [current=true]
+  Today , 5 Due, button
+  Log, button
+  Money, button
+  More, button
+  (no name), status
+  Undo, button
+
+### sheet:Add A Job   (path: detail → Add A Job)  [modal div.sheet.k-sheet ""]
+  Add A Job, dialog
+  Add A Job, heading
+  Close, button
+  Name, textbox
+  Repeat, combobox [value="Every N Days"]
+  Every How Many Days, textbox [value="7"]
+  First Due, textbox [value="2026-12-24"]
+  Notes (Optional), textbox
+  Cancel, button
+  Add Job, button
+
+### sheet:Edit Sample: Mango   (path: detail2 → Edit Sample: Mango)  [modal div.sheet.k-full ""]
+  Edit Sample: Mango, dialog
+  Edit Sample: Mango, heading
+  Close, button
+  (no name), group
+  Basics, button
+  Name, textbox [value="Sample: Mango"]
+  Species (Optional: type to search the care guide), textbox [value="Leopard Gecko"]
+  (no name), group
+  Hatchling, button [pressed=false]
+  Juvenile, button [pressed=false]
+  Adult, button [pressed=true]
+  (no name), group
+  Snake, button [pressed=false]
+  🦎 Lizard, button [pressed=true]
+  🐸 Amphibian, button [pressed=false]
+  🐢 Turtle / Tortoise, button [pressed=false]
+  🐾 Other, button [pressed=false]
+  (no name), group
+  Feeding, button
+  (no name), group
+  Every N Days, button [pressed=true]
+  Log Only, No Reminders, button [pressed=false]
+  Don't Track Feeding, button [pressed=false]
+  Feeds Every (Days), textbox [value="3"]
+  Prey (Optional), textbox [value="Dubia Roaches"]
+  (no name), group
+  More Details (Optional), button
+  (no name), group
+  Male, button [pressed=false]
+  Female, button [pressed=true]
+  Unknown, button [pressed=false]
+  Morph (Optional), textbox
+  Hets (Optional), textbox
+  (no name), group
+  Every N Days, button [pressed=true]
+  Saturday After Payday, button [pressed=false]
+  Track Weight, checkbox [checked]
+  Freezer Feeder (Optional), combobox [value="None"]
+  Acquired (Optional), textbox [value="2026-08-26"]
+  Hatched (Optional), textbox
+  Enclosure (Optional), textbox
+  Breeder / Source (Optional), textbox
+  Care Schedule (Every N Days, Optional), heading
+  Misting, textbox
+  Water Change, textbox [value="1"]
+  Spot Clean, textbox [value="2"]
+  Substrate Change, textbox
+  Calcium / Vitamins, textbox
+  Soak, textbox
+  Add Your Own, textbox
+  Every (Days), textbox
+  Targets (Optional), heading
+  Day Temp Min (°F), textbox [value="75"]
+  Max (°F), textbox [value="85"]
+  Night Temp Min (°F), textbox
+  Max (°F), textbox
+  Basking Temp Min (°F), textbox [value="88"]
+  Max (°F), textbox [value="92"]
+  Water Temp Min (°F), textbox
+  Max (°F), textbox
+  Day Humidity Min (%), textbox [value="30"]
+  Max (%), textbox [value="40"]
+  Night Humidity Min (%), textbox
+  Max (%), textbox
+  Prey Size Min %, textbox
+  Max %, textbox
+  Gear (Optional), heading
+  Item 1, textbox
+  Replace Every (Days), textbox
+  Item 2, textbox
+  Replace Every (Days), textbox
+  Item 3, textbox
+  Replace Every (Days), textbox
+  Quarantine (Optional), heading
+  Since, textbox
+  For (Days), textbox
+  Notes (Optional), textbox
+  Cancel, button
+  Save Changes, button
+
+### page :Sample: Mango · Growth   (path: detail2 → Growth)
+  Back, button
+  Sample: Mango, heading
+  Share Sample: Mango, button
+  Edit Sample: Mango, button
+  (no name), main
+  Log Something, group
+  Feeding, button [expanded=false, haspopup=menu]
+  Weigh, button
+  Shed, button
+  Care, button [expanded=false, haspopup=menu]
+  Add A Photo, button
+  More, button
+  (no name), tablist
+  Overview, tab [selected=false]
+  Growth, tab [selected=true]
+  History, tab [selected=false]
+  Photos, tab [selected=false]
+  Details, tab [selected=false]
+  Weight, heading
+  Weight from 61 g (2.15 oz) to 68 g (2.4 oz), 4 weighings, img
+  Previous Point, button
+  Next Point, button
+  Sheds, heading
+  1 shed from Dec 12, 2026 to Dec 12, 2026, img
+  Feedings A Month, heading
+  Feedings a month, last 12 months: 3 in all, img
+  Previous Point, button
+  Next Point, button
+  Log Something For Sample: Mango, button
+  Sections, navigation
+  Animals, button [current=true]
+  Today , 5 Due, button
+  Log, button
+  Money, button
+  More, button
+  (no name), status
+  Undo, button
+
+### page :Sample: Mango · History   (path: detail2 → History)
+  Back, button
+  Sample: Mango, heading
+  Share Sample: Mango, button
+  Edit Sample: Mango, button
+  (no name), main
+  Log Something, group
+  Feeding, button [expanded=false, haspopup=menu]
+  Weigh, button
+  Shed, button
+  Care, button [expanded=false, haspopup=menu]
+  Add A Photo, button
+  More, button
+  (no name), tablist
+  Overview, tab [selected=false]
+  Growth, tab [selected=false]
+  History, tab [selected=true]
+  Photos, tab [selected=false]
+  Details, tab [selected=false]
+  Yesterday, heading
+  Edit Entry, button
+  Delete Entry, button
+  Dec 21, heading
+  Edit Entry, button
+  Delete Entry, button
+  Dec 18, heading
+  Edit Entry, button
+  Delete Entry, button
+  Dec 15, heading
+  Edit Entry, button
+  Delete Entry, button
+  Dec 14, heading
+  Edit Entry, button
+  Delete Entry, button
+  Dec 12, heading
+  Edit Entry, button
+  Delete Entry, button
+  Dec 4, heading
+  Edit Entry, button
+  Delete Entry, button
+  Nov 24, heading
+  Edit Entry, button
+  Delete Entry, button
+  Sections, navigation
+  Animals, button [current=true]
+  Today , 5 Due, button
+  Log, button
+  Money, button
+  More, button
+  (no name), status
+  Undo, button
+
+### page :Sample: Mango · Details   (path: detail2 → Details)
+  Back, button
+  Sample: Mango, heading
+  Share Sample: Mango, button
+  Edit Sample: Mango, button
+  (no name), main
+  Log Something, group
+  Feeding, button [expanded=false, haspopup=menu]
+  Weigh, button
+  Shed, button
+  Care, button [expanded=false, haspopup=menu]
+  Add A Photo, button
+  More, button
+  (no name), tablist
+  Overview, tab [selected=false]
+  Growth, tab [selected=false]
+  History, tab [selected=false]
+  Photos, tab [selected=false]
+  Details, tab [selected=true]
+  Edit Details, button
+  Mark For Sale, button
+  Hand Over Records, button
+  Govee Sensor, heading
+  📡 Add Sensor, button
+  🏥 Add Your Vet's Number, button
+  Vet Sheet, button
+  💡 Add A UVB Or Heat Bulb, button
+  ❄️ Start Brumation, button
+  Add A Photo, button
+  Pet Sitter Sheet, button
+  Archive, button
+  Delete Animal, button
+  Log Something For Sample: Mango, button
+  Sections, navigation
+  Animals, button [current=true]
+  Today , 5 Due, button
+  Log, button
+  Money, button
+  More, button
+  (no name), status
+  Undo, button
+
+### sheet:Edit Sample: Azul   (path: main → Sample: AzulBlue Poison Dart Frog Last Fed Yesterday 💧 88% → Edit Sample: Azul)  [modal div.sheet.k-full ""]
+  Edit Sample: Azul, dialog
+  Edit Sample: Azul, heading
+  Close, button
+  (no name), group
+  Basics, button
+  Name, textbox [value="Sample: Azul"]
+  Species (Optional: type to search the care guide), textbox [value="Blue Poison Dart Frog"]
+  (no name), group
+  Hatchling, button [pressed=false]
+  Juvenile, button [pressed=false]
+  Adult, button [pressed=true]
+  (no name), group
+  Snake, button [pressed=false]
+  🦎 Lizard, button [pressed=false]
+  🐸 Amphibian, button [pressed=true]
+  🐢 Turtle / Tortoise, button [pressed=false]
+  🐾 Other, button [pressed=false]
+  (no name), group
+  Feeding, button
+  (no name), group
+  Every N Days, button [pressed=false]
+  Log Only, No Reminders, button [pressed=true]
+  Don't Track Feeding, button [pressed=false]
+  Feeds Every (Days), textbox [value="2"]
+  Prey (Optional), textbox [value="Fruit Flies"]
+  (no name), group
+  More Details (Optional), button
+  (no name), group
+  Male, button [pressed=false]
+  Female, button [pressed=false]
+  Unknown, button [pressed=false]
+  Morph (Optional), textbox
+  Hets (Optional), textbox
+  (no name), group
+  Every N Days, button [pressed=true]
+  Saturday After Payday, button [pressed=false]
+  Track Weight, checkbox [unchecked]
+  Freezer Feeder (Optional), combobox [value="None"]
+  Acquired (Optional), textbox [value="2026-09-25"]
+  Hatched (Optional), textbox
+  Enclosure (Optional), textbox
+  Breeder / Source (Optional), textbox
+  Care Schedule (Every N Days, Optional), heading
+  Misting, textbox [value="1"]
+  Water Change, textbox
+  Spot Clean, textbox
+  Substrate Change, textbox
+  Calcium / Vitamins, textbox
+  Soak, textbox
+  Add Your Own, textbox
+  Every (Days), textbox
+  Targets (Optional), heading
+  Day Humidity Min (%), textbox [value="80"]
+  Max (%), textbox [value="100"]
+  Night Humidity Min (%), textbox
+  Max (%), textbox
+  Day Temp Min (°F), textbox [value="70"]
+  Max (°F), textbox [value="78"]
+  Night Temp Min (°F), textbox
+  Max (°F), textbox
+  Basking Temp Min (°F), textbox
+  Max (°F), textbox
+  Water Temp Min (°F), textbox
+  Max (°F), textbox
+  Prey Size Min %, textbox
+  Max %, textbox
+  Gear (Optional), heading
+  Item 1, textbox
+  Replace Every (Days), textbox
+  Item 2, textbox
+  Replace Every (Days), textbox
+  Item 3, textbox
+  Replace Every (Days), textbox
+  Quarantine (Optional), heading
+  Since, textbox
+  For (Days), textbox
+  Notes (Optional), textbox
+  Cancel, button
+  Save Changes, button
+
+### sheet:Log For Sample: Azul   (path: main → Sample: AzulBlue Poison Dart Frog Last Fed Yesterday 💧 88% → Humidity)  [modal div.sheet.k-sheet ""]
+  Log For Sample: Azul, dialog
+  Log For Sample: Azul, heading
+  Close, button
+  Animal, combobox [value="Sample: Azul"]
+  (no name), group
+  Fed, button [pressed=false]
+  Refused, button [pressed=false]
+  Care, button [pressed=false]
+  Waste, button [pressed=false]
+  Handled, button [pressed=false]
+  Cleaned, button [pressed=false]
+  Vet, button [pressed=false]
+  Medication, button [pressed=false]
+  Paired, button [pressed=false]
+  Clutch Laid, button [pressed=false]
+  Temp / Humidity, button [pressed=true]
+  Note, button [pressed=false]
+  (no name), group
+  Day, button [pressed=true]
+  Night, button [pressed=false]
+  Humidity (%) (Optional), textbox
+  Temp (°F) (Optional), textbox
+  Date, textbox [value="2026-12-24"]
+  Note (Optional), textbox
+  Cancel, button
+  Save, button
+
+### page :Sample: Azul · Growth   (path: main → Sample: AzulBlue Poison Dart Frog Last Fed Yesterday 💧 88% → Growth)
+  Back, button
+  Sample: Azul, heading
+  Share Sample: Azul, button
+  Edit Sample: Azul, button
+  (no name), main
+  Log Something, group
+  Feeding, button [expanded=false, haspopup=menu]
+  Humidity, button
+  Care, button [expanded=false, haspopup=menu]
+  Note, button
+  Add A Photo, button
+  More, button
+  (no name), tablist
+  Overview, tab [selected=false]
+  Growth, tab [selected=true]
+  History, tab [selected=false]
+  Photos, tab [selected=false]
+  Details, tab [selected=false]
+  Feedings A Month, heading
+  Feedings a month, last 12 months: 3 in all, img
+  Previous Point, button
+  Next Point, button
+  Log Something For Sample: Azul, button
+  Sections, navigation
+  Animals, button [current=true]
+  Today , 5 Due, button
+  Log, button
+  Money, button
+  More, button
+  (no name), status
+  Undo, button
+
+### page :Sample: Azul · History   (path: main → Sample: AzulBlue Poison Dart Frog Last Fed Yesterday 💧 88% → History)
+  Back, button
+  Sample: Azul, heading
+  Share Sample: Azul, button
+  Edit Sample: Azul, button
+  (no name), main
+  Log Something, group
+  Feeding, button [expanded=false, haspopup=menu]
+  Humidity, button
+  Care, button [expanded=false, haspopup=menu]
+  Note, button
+  Add A Photo, button
+  More, button
+  (no name), tablist
+  Overview, tab [selected=false]
+  Growth, tab [selected=false]
+  History, tab [selected=true]
+  Photos, tab [selected=false]
+  Details, tab [selected=false]
+  Today, heading
+  Edit Entry, button
+  Delete Entry, button
+  Yesterday, heading
+  Edit Entry, button
+  Delete Entry, button
+  Dec 21, heading
+  Edit Entry, button
+  Delete Entry, button
+  Dec 19, heading
+  Edit Entry, button
+  Delete Entry, button
+  Sections, navigation
+  Animals, button [current=true]
+  Today , 5 Due, button
+  Log, button
+  Money, button
+  More, button
+  (no name), status
+  Undo, button
+
+### page :Sample: Azul · Details   (path: main → Sample: AzulBlue Poison Dart Frog Last Fed Yesterday 💧 88% → Details)
+  Back, button
+  Sample: Azul, heading
+  Share Sample: Azul, button
+  Edit Sample: Azul, button
+  (no name), main
+  Log Something, group
+  Feeding, button [expanded=false, haspopup=menu]
+  Humidity, button
+  Care, button [expanded=false, haspopup=menu]
+  Note, button
+  Add A Photo, button
+  More, button
+  (no name), tablist
+  Overview, tab [selected=false]
+  Growth, tab [selected=false]
+  History, tab [selected=false]
+  Photos, tab [selected=false]
+  Details, tab [selected=true]
+  Edit Details, button
+  Mark For Sale, button
+  Hand Over Records, button
+  Govee Sensor, heading
+  📡 Add Sensor, button
+  🏥 Add Your Vet's Number, button
+  Vet Sheet, button
+  💡 Add A UVB Or Heat Bulb, button
+  ❄️ Start Brumation, button
+  Add A Photo, button
+  Pet Sitter Sheet, button
+  Archive, button
+  Delete Animal, button
+  Log Something For Sample: Azul, button
+  Sections, navigation
+  Animals, button [current=true]
+  Today , 5 Due, button
+  Log, button
+  Money, button
+  More, button
+  (no name), status
+  Undo, button
+
+### sheet:Add A Feeder Size   (path: more → Freezer & Feeders No Feeder Sizes Yet → Add Size)  [modal div.sheet.k-sheet ""]
+  Add A Feeder Size, dialog
+  Add A Feeder Size, heading
+  Close, button
+  Name, textbox
+  Warn At (Optional), textbox
+  How Many Now (Optional), textbox
+  Each Weighs (g) (Optional), textbox
+  Bought From (Optional), combobox [value="Not Set"]
+  Shop Or Seller (Optional), textbox
+  Bag Size (Mail Order), textbox
+  Cancel, button
+  Add Size, button
+
+### sheet:Add A Culture   (path: more → Freezer & Feeders No Feeder Sizes Yet → Add A Culture)  [modal div.sheet.k-sheet ""]
+  Add A Culture, dialog
+  Add A Culture, heading
+  Close, button
+  What Kind, group
+  Fruit Flies, button [pressed=true]
+  Springtails, button [pressed=false]
+  Isopods, button [pressed=false]
+  Dubia Roaches, button [pressed=false]
+  Crickets, button [pressed=false]
+  Black Soldier Fly Larvae, button [pressed=false]
+  Mealworms, button [pressed=false]
+  Other, button [pressed=false]
+  Name (Optional), textbox
+  Started, textbox [value="2026-12-24"]
+  Restart Every (Days) (Optional), textbox [value="14"]
+  Feed / Water Every (Days) (Optional), textbox
+  Cancel, button
+  Add Culture, button
+
+### sheet:Add A Supply   (path: more → Supplies Substrate, supplements, insects… → Add Supply)  [modal div.sheet.k-sheet ""]
+  Add A Supply, dialog
+  Add A Supply, heading
+  Close, button
+  Name, textbox
+  Expires (Optional), textbox
+  Cancel, button
+  Add Supply, button
+
+### sheet:Log A Lock   (path: logsheet → Paired → Lock Observed)  [modal div.sheet.k-sheet ""]
+  Log A Lock, dialog
+  Back, button
+  Log A Lock, heading
+  Close, button
+  Female, combobox [value="Sample: Mango"]
+  (no name), group
+  Paired, button [pressed=false]
+  Lock Observed, button [pressed=true]
+  Gravid, button [pressed=false]
+  Male (Optional), combobox [value="Sample: Noodle"]
+  Date, textbox [value="2026-12-24"]
+  Note (Optional), textbox
+  Cancel, button
+  Save, button
+
+### sheet:Log Gravid   (path: logsheet → Paired → Gravid)  [modal div.sheet.k-sheet ""]
+  Log Gravid, dialog
+  Back, button
+  Log Gravid, heading
+  Close, button
+  Female, combobox [value="Sample: Mango"]
+  (no name), group
+  Paired, button [pressed=false]
+  Lock Observed, button [pressed=false]
+  Gravid, button [pressed=true]
+  Date, textbox [value="2026-12-24"]
+  Note (Optional), textbox
+  Cancel, button
+  Save, button
+
+### sheet:Log A Birth   (path: logsheet → Clutch Laid → Live Birth)  [modal div.sheet.k-sheet ""]
+  Log A Birth, dialog
+  Back, button
+  Log A Birth, heading
+  Close, button
+  Mother, combobox [value="Sample: Mango"]
+  Father (Optional), combobox [value="Sample: Noodle"]
+  (no name), group
+  Eggs, button [pressed=false]
+  Live Birth, button [pressed=true]
+  Born, textbox [value="2026-12-24"]
+  Born Alive, textbox
+  Stillborn (Optional), textbox
+  Slugs / Infertile (Optional), textbox
+  Note (Optional), textbox
+  Cancel, button
+  Save, button

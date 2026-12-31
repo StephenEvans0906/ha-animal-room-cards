@@ -1,0 +1,77 @@
+        # Leaflitter : Colonies
+        [Search]
+        [Add A Colony]
+        [Colony Tools]
+        [Today: 5 Due]
+        [Room Over Time]
+          [All 5 (pressed)]
+          [Needs Care 5]
+          # Your Colonies
+          [Sort Colonies: Name]
+          [Select Colonies]
+            [List (pressed)]
+            [Photo Cards]
+            # Dairy Cow 1 Bin · About 60
+            [Dairy Cow ~60 Needs Tending]
+            [Misted + Fed: Dairy Cow]
+            # Magic Potion 1 Bin · About 25
+            [Magic Potion ~25 Needs Tending]
+            [Misted + Fed: Magic Potion]
+            # Powder Orange 1 Bin · About 40
+            [Powder Orange ~40 Needs Tending]
+            [Misted + Fed: Powder Orange]
+            # Rubber Ducky 1 Bin · About 20
+            [Rubber Ducky ~20 Needs Tending · 2/Week]
+            [Misted + Fed: Rubber Ducky]
+            # Zebra 1 Bin · About 30
+            [Zebra ~30 Needs Tending]
+            [Misted + Fed: Zebra]
+        [Set Racks And Shelves]
+        [Colonies]
+        [Today , 5 Due]
+        [Log]
+        [Money]
+        [More]
+    [Log Something For Zebra]
+          # Zebra
+          [Back]
+          [Share Zebra]
+          [Edit Zebra]
+            Zebra (Armadillidium maculatum) · Intermediate; moderate breeding
+            Needs Tending
+          [Misted + Fed]
+          [Protein (e.g. Fish Flakes)]
+          [Calcium (e.g. Cuttlebone)]
+          [Top Up Leaf Litter: Zebra]
+          [Looks Fine: Zebra]
+          [Sale]
+          [tab: Overview (selected)]
+          [tab: Growth]
+          [tab: History]
+          [tab: Details]
+            [Misted + Fed: Due Today, Never Logged, Every 7 Days. Log Misted + Fed]
+            [Protein: Due In 7d, Never Logged, Every 14 Days. Log Protein]
+            [Calcium: Never Logged, No Schedule. Log Calcium]
+            [Count: 30, Mancae Seen —. Log Count Update]
+          # Status
+            Litter / Substrate
+            Due In 23d
+            Never Logged · Every 30 Days
+            Problem
+            None Logged
+            Care Targets
+            Dry · 65–80°F
+            Added
+            Jan 4
+          [Add A Job]
+          # Weekly Tending
+            …
+            This Wk
+            ✗
+            Jan 4
+          Tended 0 of the last 1 week.
+            # New Arrival Checklist
+            A few first-month steps to help Zebra settle in, from its guide care.
+            [Start Checklist]
+            [Dismiss New Arrival Checklist]
+[input: ]

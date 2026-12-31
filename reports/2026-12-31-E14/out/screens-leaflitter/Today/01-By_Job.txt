@@ -1,0 +1,21 @@
+        # Today
+        [Search]
+        [Log All Due (disabled)]
+          [By Bin]
+          [By Job (pressed)]
+            2 Of 2 Done
+            Round Done
+          # All Caught Up
+          Every colony is tended. Nice work.
+            [Log Something]
+        # Coming Up
+            Jan 11
+            Misted + Fed: Dairy Cow, Powder Orange, Rubber Ducky
+          [✈️ Going Away?]
+        [Colonies]
+        [Today]
+        [Log]
+        [Money]
+        [More]
+  Press Back Again To Leave
+[input: ]

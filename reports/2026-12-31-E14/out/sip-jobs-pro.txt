@@ -1,0 +1,42 @@
+✓ See what's due today: 1 taps, 0 boxes (opened on "Siphon : Tanks")
+    tap [Today: 8 Due, 2 Overdue]
+    toast: 
+✓ Log the water change that's due (Living Room 55): 4 taps, 0 boxes (opened on "Siphon : Tanks")
+    tap [Today: 8 Due, 2 Overdue] → tap [Water Change · 2 Tanks: Living Room 55, Quarantine] → tap [Log: 30% Water Change, Living Room 55] → tap [Tap Again To Log: 30% Water Change, Living Room 55]
+    toast: ✅ Logged: Water Change · Living Room 55 · 30%
+✓ Log both due water changes at once (Living Room 55, Quarantine 10): 3 taps, 0 boxes (opened on "Siphon : Tanks")
+    tap [Today: 8 Due, 2 Overdue] → tap [Log All: Water Change · 2 Tanks] → tap [Tap Again To Log All: Water Change · 2 Tanks]
+    toast: ✅ Logged Water Change For 2 Tanks
+✓ Feed every tank that's due (Pro: 4 tanks, Free: 3): 3 taps, 0 boxes (opened on "Siphon : Tanks")
+    tap [Today: 8 Due, 2 Overdue] → tap [Log All: Feed · 4 Tanks] → tap [Tap Again To Log All: Feed · 4 Tanks]
+    toast: ✅ Logged Feeding For 4 Tanks
+✓ Log a water test: temp, pH, ammonia, nitrite, nitrate (Living Room 55): 3 taps, 5 boxes (opened on "Siphon : Tanks")
+    tap [Living Room 55, 55 gal, Water Change Due Today] → tap [Test] → fill Temp=78 → fill pH=7.2 → fill Ammonia=0 → fill Nitrite=0 → fill Nitrate=15 → tap [Log]
+    toast: ✅ Logged: Test · Living Room 55 · Temp 78°F · pH 7.2 · Ammonia 0 ppm · Nitrite 0 ppm · Nitrate 15 ppm
+✓ Log a sale: 10 Blue Dream Shrimp for $30 to a buyer (Shrimp 10): 3 taps, 5 boxes (opened on "Siphon : Tanks")
+    tap [Money] → tap [Log A Sale] → fill For Which TankGeneral (No Tank)Betta 5Li=Shrimp 10 → fill WhatChoose…Blue Dream ShrimpNew Kind=Blue Dream Shrimp → fill How Many=10 → fill Total Received $=30 → fill Buyer (Optional)=Sam → tap [Save]
+    toast: ✅ Logged: Sale · Shrimp 10 · 10 Blue Dream Shrimp · $30
+✓ Log a purchase: 6 Otocinclus for $24 (Living Room 55): 3 taps, 6 boxes (opened on "Siphon : Tanks")
+    tap [Money] → tap [Log A Purchase] → fill For Which TankGeneral (No Tank)Betta 5Li=Living Room 55 → fill CategoryShrimpFishSnailsInvertebratesPla=Fish → fill WhatChoose…Neon TetraBronze CoryNew Kind=New Kind → fill New Kind's Name=Otocinclus → fill How Many=6 → fill Total Paid $=24 → tap [Save]
+    toast: ✅ Logged: Added · Living Room 55 · 6 Otocinclus · $24 · Otocinclus Added To This Tank's Livestock
+✓ Log a loss: 1 Neon Tetra died (Living Room 55): 4 taps, 1 boxes (opened on "Siphon : Tanks")
+    tap [Living Room 55, 55 gal, Water Change Due Today] → tap [Livestock] → tap [Log A Loss: Neon Tetra] → fill How Many=1 → tap [Log]
+    toast: ✅ Logged: Loss · Living Room 55 · 1 Neon Tetra
+✓ Find a tank by name (Betta 5): 2 taps, 1 boxes (opened on "Siphon : Tanks")
+    tap [Search] → fill Search=betta → tap [Betta 5]
+    toast: 
+✓ Find an animal (Pro: Celestial Pearl Danio; Free: Halfmoon Betta) and see its tank: 2 taps, 1 boxes (opened on "Siphon : Tanks")
+    tap [Search] → fill Search=pearl → tap [Celestial Pearl Danio 8 · Quarantine 10]
+    toast: 
+✓ Add a new tank (Grow-Out 20, 20 gal, water change every 7 days): 2 taps, 2 boxes (opened on "Siphon : Tanks")
+    tap [Add A Tank] → fill Name=Grow-Out 20 → fill Volumegal=20 → tap [Save]
+    toast: ✅ Added Grow-Out 20
+✓ Add new livestock to a tank (5 Amano Shrimp into Living Room 55): 4 taps, 3 boxes (opened on "Siphon : Tanks")
+    tap [Living Room 55, 55 gal, Water Change Due Today] → tap [Log Something For Living Room 55] → tap [Livestock] → fill WhatNeon TetraBronze CoryNew Kind=New Kind → fill What (New Name)=Amano Shrimp → fill How Many=5 → tap [Log]
+    toast: ✅ Logged: Added · Living Room 55 · 5 Amano Shrimp · Amano Shrimp Added To This Tank's Livestock
+✓ Back up everything to a file: 4 taps, 0 boxes (opened on "Siphon : Tanks")
+    tap [More] → tap [Backup & Restore Automatic Backup: Jan 4, 2027, 8:] → tap [Export A Backup File] → tap [Share]
+    toast: ✅ Shared siphon-backup-2027-01-04.json
+– (no money logged yet: empty Money tab) See this month's money (in, spent, net): 1 taps, 0 boxes (opened on "Siphon : Tanks")
+    tap [Money]
+    toast: 

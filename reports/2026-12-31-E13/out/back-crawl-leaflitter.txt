@@ -1,0 +1,39 @@
+
+=== leaflitter · from the main screen: 14 buttons
+✓ [Search]: → ·"Press Back Again To Leave" LEFT"(second Back)"
+✗ [Add A Colony] (typed): → ·"Press Back Again To Leave" LEFT"(second Back)"  ⟵ typed text dropped with no word
+✓ [Colony Tools]: → ·"Press Back Again To Leave" LEFT"(second Back)"
+✓ [Today: 0 Due]: → ·"Press Back Again To Leave" LEFT"(second Back)"
+✓ [📈Room Over TimeAll your colonies added ]: → ·"Press Back Again To Leave" LEFT"(second Back)"
+✗ [Photo Cards]: ·"Press Back Again To Leave" LEFT"(second Back)"  ⟵ Press Back Again away from the main screen
+✓ [🌘Dairy Cow~20New]: → ·"Press Back Again To Leave" LEFT"(second Back)"
+✓ [Log Something]: → ·"Press Back Again To Leave" LEFT"(second Back)"
+✓ [Today]: → ·"Press Back Again To Leave" LEFT"(second Back)"
+✓ [Log]: → ·"Press Back Again To Leave" LEFT"(second Back)"
+✓ [Money]: → ·"Press Back Again To Leave" LEFT"(second Back)"
+✓ [More]: → ·"Press Back Again To Leave" LEFT"(second Back)"
+
+=== leaflitter · from the detail screen: 34 buttons
+✓ [Search]: → ·"Press Back Again To Leave" LEFT"(second Back)"
+✗ [Add A Colony] (typed): → ·"Press Back Again To Leave" LEFT"(second Back)"  ⟵ typed text dropped with no word
+✓ [Colony Tools]: → ·"Press Back Again To Leave" LEFT"(second Back)"
+✓ [Today: 0 Due]: → ·"Press Back Again To Leave" LEFT"(second Back)"
+✗ [Photo Cards]: →"✅ Showing Colonies As Photo Cards" ·"Press Back Again To Leave" LEFT"(second Back)"  ⟵ Press Back Again away from the main screen
+✓ [Colonies]: ·"Press Back Again To Leave" LEFT"(second Back)"
+✓ [Today]: → ·"Press Back Again To Leave" LEFT"(second Back)"
+✓ [Log]: → ·"Press Back Again To Leave" LEFT"(second Back)"
+✓ [Money]: → ·"Press Back Again To Leave" LEFT"(second Back)"
+✓ [More]: → ·"Press Back Again To Leave" LEFT"(second Back)"
+✓ [Log Something For Dairy Cow]: → → ·"Press Back Again To Leave" LEFT"(second Back)"
+✓ [Back]: ·"Press Back Again To Leave" LEFT"(second Back)"
+✗ [Share Dairy Cow] (typed): → → ·"Press Back Again To Leave" LEFT"(second Back)"  ⟵ typed text dropped with no word
+✗ [Edit Dairy Cow] (typed): → ·"Press Back Again To Leave" LEFT"(second Back)"  ⟵ typed text dropped with no word
+✗ [Sale] (typed): → ·"Press Back Again To Leave" LEFT"(second Back)"  ⟵ typed text dropped with no word
+✗ [History] (typed): → ·"Press Back Again To Leave" LEFT"(second Back)"  ⟵ typed text dropped with no word
+✗ [Misted + Fed: Due In 7d, Never Logged, E]: →"✅ Logged: Jan 4 · Dairy Cow · Misted & Fed" ·"Press Back Again To Leave" LEFT"(second Back)"  ⟵ Press Back Again away from the main screen
+✗ [Protein: Due In 14d, Never Logged, Every] (typed): → ·"Press Back Again To Leave" LEFT"(second Back)"  ⟵ typed text dropped with no word
+✗ [Calcium: Due In 30d, Never Logged, Every] (typed): → ·"Press Back Again To Leave" LEFT"(second Back)"  ⟵ typed text dropped with no word
+✗ [Count: 20, Mancae Seen —. Log Count Upda] (typed): → ·"Press Back Again To Leave" LEFT"(second Back)"  ⟵ typed text dropped with no word
+✗ [➕ Add A Job] (typed): → ·"Press Back Again To Leave" LEFT"(second Back)"  ⟵ typed text dropped with no word
+
+leaflitter: 33 screens/sheets, 13 with a problem

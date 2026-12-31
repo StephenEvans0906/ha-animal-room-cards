@@ -1,0 +1,19 @@
+
+===== Corkbark
+ok   setup: the 7-day trial started from the Pro sheet :: ⭐ Corkbark Pro Unlocked: Thank You!
+ok   setup: 9 active animals on the trial :: Luna, Noodle, Mango, Pebble, Taz, Moss, Jinx, Ziggy, Basil
+ok   the trial ran out: Free :: ⚠️ Corkbark Pro Has Ended On This Google Account: Back To Corkbark Free (Nothing Is Deleted). If A Payment Failed, Update Your Payment Method, Then Tap Restore Purchase
+ok   Free keeps all 9 active (nothing locked), as the listing says :: 9 active
+     Free with 9: animal page of Ziggy opens: true
+ok   a 10th is refused (the Pro sheet) :: the Pro sheet opened; toast: ⚠️ Corkbark Pro Has Ended On This Google Account: Back To Corkbark Free (Nothing Is Deleted). If A Payment Failed, Update Your Payment Method, Then Tap Restore Purchase
+ok   a second trial isn't offered (Google Play gave it once) :: Yearly: $29.99 / Year 
+     (so a 7-day trial keeps 9 animals active and usable for good on Free: Siphon pauses all but 3 instead)
+
+===== Leaflitter
+ok   setup: the 7-day trial started from the Pro sheet :: ⭐ Leaflitter Pro Unlocked: Thank You!
+ok   setup: 9 active colonies on the trial
+ok   the trial ran out: Free :: ⚠️ Leaflitter Pro Has Ended On This Google Account: Back To The Free Version (Nothing Is Deleted). If A Payment Failed, Update Your Payment Method, Then Tap Restore Purchase
+ok   Free keeps all 9 active, as the listing says (nothing deleted) :: 9
+ok   a 10th is refused :: ⭐ The Free Version Keeps 5 Active Colonies: Archive One, Or Get Pro For Unlimited
+
+0 FAIL

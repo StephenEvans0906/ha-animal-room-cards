@@ -1,0 +1,52 @@
+cork-fed: the action took 20460 ms (jsdom, relative)
+profile e11-cork-fed.cpuprofile: 20.6 s sampled
+
+by self time:
+   5106 ms  24.7% (anon) apps/reptile/www/rmodel.js:389
+   4387 ms  21.3% build apps/reptile/www/rmodel.js:375
+   2837 ms  13.7% feedsIn apps/reptile/www/rmodel.js:652
+   2158 ms  10.5% (anon) apps/reptile/www/rmodel.js:652
+   1255 ms   6.1% realDate (native):50
+    964 ms   4.7% (anon) apps/reptile/www/rmodel.js:391
+    626 ms   3.0% P (native):13
+    279 ms   1.4% (anon) apps/reptile/www/rmodel.js:654
+    180 ms   0.9% post node:inspector:118
+    179 ms   0.9% P apps/reptile/www/rmodel.js:13
+    175 ms   0.8% cleanLog (native):335
+    140 ms   0.7% (anon) apps/reptile/www/rmodel.js:625
+    138 ms   0.7% db.snapshot apps/reptile/www/rstore.js:198
+    134 ms   0.7% (anon) (native):346
+    133 ms   0.6% (anon) apps/reptile/www/rmodel.js:387
+    124 ms   0.6% (anon) (native):387
+    123 ms   0.6% dnum (native):91
+     89 ms   0.4% db.save apps/reptile/www/rstore.js:171
+     79 ms   0.4% (anon) (native):343
+     70 ms   0.3% parse apps/reptile/www/rstore.js:17
+     64 ms   0.3% dstr (native):93
+     63 ms   0.3% pretty apps/reptile/www/rmodel.js:99
+
+by total time, the apps' own code (cards/, app/, apps/):
+  19757 ms  95.7% run apps/reptile/www/rapp.js:273
+  19175 ms  92.9% build apps/reptile/www/rmodel.js:375
+  16070 ms  77.9% pushWidget apps/reptile/www/rapp.js:333
+   6613 ms  32.0% (anon) apps/reptile/www/rmodel.js:389
+   5321 ms  25.8% (anon) apps/reptile/www/rmodel.js:306
+   5321 ms  25.8% shoppingOf apps/reptile/www/rmodel.js:304
+   5320 ms  25.8% feedsIn apps/reptile/www/rmodel.js:652
+   3116 ms  15.1% refresh apps/reptile/www/rapp.js:129
+   2483 ms  12.0% (anon) apps/reptile/www/rmodel.js:652
+    964 ms   4.7% (anon) apps/reptile/www/rmodel.js:391
+    410 ms   2.0% (anon) apps/reptile/www/rmodel.js:387
+    279 ms   1.4% (anon) apps/reptile/www/rmodel.js:654
+    267 ms   1.3% render apps/reptile/www/rapp.js:1765
+    257 ms   1.2% kitify apps/reptile/www/appkit.js:794
+    252 ms   1.2% quickFeed apps/reptile/www/rapp.js:3063
+    252 ms   1.2% (anon) apps/reptile/www/rapp.js:3449
+    183 ms   0.9% (anon) apps/reptile/www/rmodel.js:625
+    179 ms   0.9% P apps/reptile/www/rmodel.js:13
+    138 ms   0.7% db.snapshot apps/reptile/www/rstore.js:198
+    130 ms   0.6% fitParts apps/reptile/www/appkit.js:723
+    129 ms   0.6% db.save apps/reptile/www/rstore.js:171
+    129 ms   0.6% sigOf apps/reptile/www/appkit.js:722
+
+garbage collection:     480 ms   2.3%

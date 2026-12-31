@@ -1,0 +1,44 @@
+            # Siphon : Tanks
+            [Search]
+            [Add A Tank]
+            [More Options]
+            · Try anything on it: nothing in it is real, and it isn't in your Money.
+            Sample Tank
+            [Remove Sample Tank]
+            [Today: 3 Due]
+            [Tanks 1]
+            [Supplies (pressed)]
+            # Supplies
+            No Supplies Tracked Yet
+            Add food, test kits or medicine to see when they run low.
+            [Add A Supply]
+          [Log Something]
+            # Calculators
+            [Close]
+            [tab: Water Change (selected)]
+            [tab: Dosing]
+            [tab: Medication]
+            [tab: Tank Volume]
+            [tab: Units]
+            Tank
+            [select: Tank = Sample: Planted 20]
+            Water Volume
+            [input: Water Volumegal = "20"]
+            gal
+            From Sample: Planted 20
+            Change %
+            [input: Change %]
+            Or Amount
+            [input: Or Amountgal]
+            gal
+            Two Changes In A Row
+            First %
+            [input: First %]
+            Second %
+            [input: Second %]
+            A Reading After The Change
+            Nitrate Now (ppm)
+            [input: Nitrate Now (ppm)]
+            In New Water (ppm)
+            [input: In New Water (ppm)]
+  Press Back Again To Leave

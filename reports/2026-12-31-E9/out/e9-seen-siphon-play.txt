@@ -1,0 +1,739 @@
+Siphon	start
+Welcome To Siphon	start
+Water changes, tests, livestock and spending for every tank, with reminders when something's due. Everything stays on this phone.	start
+Set Up My First Tank	start
+About A Minute · Skip Any Step	start
+Or	start
+Explore With A Sample Tank	start
+Use The Full Tank Form	start
+Have A Backup? Restore It	start
+Import From A Spreadsheet	start
+Backup & Phone Data	start
+Sections	start
+Tanks	start
+Today	start
+Log	start
+Money	start
+More	start
+Press Back Again To Leave	tanks
+Back	tanks › ⚙️ Backup & Phone Data
+Backup & Restore	tanks › ⚙️ Backup & Phone Data
+Open Siphon	tanks › ⚙️ Backup & Phone Data
+On This Phone	tanks › ⚙️ Backup & Phone Data
+0	tanks › ⚙️ Backup & Phone Data
+Log Entries	tanks › ⚙️ Backup & Phone Data
+Supplies	tanks › ⚙️ Backup & Phone Data
+Nothing here yet. Open Siphon to add your first tank, or restore a backup below.	tanks › ⚙️ Backup & Phone Data
+Automatic Backup: None Yet (Made Weekly)	tanks › ⚙️ Backup & Phone Data
+Export A Backup File	tanks › ⚙️ Backup & Phone Data
+Backup files and Cloud Backup include your photos. Google's own phone backup keeps your tanks and log but not your photos (setting up a new phone straight from the old one brings them too).	tanks › ⚙️ Backup & Phone Data
+Cloud Backup	tanks › ⚙️ Backup & Phone Data
+⭐ Pro	tanks › ⚙️ Backup & Phone Data
+☁️	tanks › ⚙️ Backup & Phone Data
+Cloud Backup Comes With Siphon Pro	tanks › ⚙️ Backup & Phone Data
+Every night and after changes, Siphon backs up your tanks, log and photos to Google Drive (or a folder you choose). A new phone restores from it. Restoring from a backup is free.	tanks › ⚙️ Backup & Phone Data
+Turn On With Siphon Pro	tanks › ⚙️ Backup & Phone Data
+Restore From A Backup	tanks › ⚙️ Backup & Phone Data
+Restore A Backup	tanks › ⚙️ Backup & Phone Data
+Have a backup? Choose the file, or paste its text here. To make one, open Siphon on the other phone and tap Export in More → Backup & Restore.	tanks › ⚙️ Backup & Phone Data
+Import File	tanks › ⚙️ Backup & Phone Data
+Paste Backup	tanks › ⚙️ Backup & Phone Data
+Import From Spreadsheet Or App	tanks › ⚙️ Backup & Phone Data
+Bring your history from Excel, Google Sheets or another aquarium app: water tests, water changes, feeding, notes, livestock and purchases. Free, and nothing on the phone is replaced.	tanks › ⚙️ Backup & Phone Data
+Choose A File	tanks › ⚙️ Backup & Phone Data
+Download A Template	tanks › ⚙️ Backup & Phone Data
+Spreadsheet File	tanks › ⚙️ Backup & Phone Data
+CSV, TSV or Excel (.xlsx). From another app, look for Export or Share As CSV in its settings.	tanks › ⚙️ Backup & Phone Data
+Exports from aquarium controllers and monitors come in with each reading's time of day. ICP lab results come in as one water test per sample, every element included.	tanks › ⚙️ Backup & Phone Data
+Tank Journal	tanks › ⚙️ Backup & Phone Data
+A printable PDF of every tank for a year or any dates: photos, livestock, water, maintenance and money.	tanks › ⚙️ Backup & Phone Data
+Make A Tank Journal	tanks › ⚙️ Backup & Phone Data
+Phone Reminders	tanks › ⚙️ Backup & Phone Data
+A notification when a water change, feeding, test, dose or gear clean is due, or a supply runs low. It never needs the internet.	tanks › ⚙️ Backup & Phone Data
+Siphon Free sends one summary a day of what's due. Siphon Pro sends a reminder for each task, with Log It and Snooze.	tanks › ⚙️ Backup & Phone Data
+Remind Me At	tanks › ⚙️ Backup & Phone Data
+Reminder Time	tanks › ⚙️ Backup & Phone Data
+Turn On Phone Reminders	tanks › ⚙️ Backup & Phone Data
+Get Log It And Snooze With Siphon Pro	tanks › ⚙️ Backup & Phone Data
+Help	tanks › ⚙️ Backup & Phone Data
+Show Quick Tips	tanks › ⚙️ Backup & Phone Data
+Supplies: Shopping List And Automatic Doses	tanks › ⚙️ Backup & Phone Data
+🛒	tanks › ⚙️ Backup & Phone Data
+Shopping List	tanks › ⚙️ Backup & Phone Data
+(Tanks → Supplies → 🛒 List): supplies that are low or running low are on it by themselves. Add anything else, tap an item when it's in the cart (Undo is on the toast), 🧾 Log Purchase puts it in Money, and 📤 Share or 📋 Copy sends the list.	tanks › ⚙️ Backup & Phone Data
+⚙️	tanks › ⚙️ Backup & Phone Data
+Automatic Doses	tanks › ⚙️ Backup & Phone Data
+(Siphon Pro; a tank page → Automatic Doses): set up a dosing pump's product, mL per dose, doses a day and days. Siphon counts those doses off the bottle by itself, so its mL Left and run-out forecast stay right. Doses you log by hand still count. A change or a pause only counts from today.	tanks › ⚙️ Backup & Phone Data
+Seasonal Schedules (Ponds)	tanks › ⚙️ Backup & Phone Data
+🍂 A tank page → Seasonal Schedules: pick the months a schedule runs (no feeding in winter, a leaf net in fall), or a different interval in some months (more water changes in summer). Outside its months nothing is due, it never goes Late, and it's due again on its first day back.	tanks › ⚙️ Backup & Phone Data
+Away Dates:	tanks › ⚙️ Backup & Phone Data
+mark the days you're away from the More tab, for the whole room or chosen tanks. Nothing shows late on those days, phone reminders pause for those tanks, Smart Reminders leave the trip out of your usual rhythm, and the Pet Sitter Sheet picks up the dates. When you're back, Today shows what's due.	tanks › ⚙️ Backup & Phone Data
+Cycling Tracker:	tanks › ⚙️ Backup & Phone Data
+turn on Track Cycling (New Tank) in Add Tank, or pick Track Cycling in a tank's ⋮ menu. Log ammonia, nitrite and nitrate as Water Tests; the tank's Overview shows the stage and says Looks Cycled once both have read zero for a week. You end it with Mark As Cycled.	tanks › ⚙️ Backup & Phone Data
+Feedback	tanks › ⚙️ Backup & Phone Data
+Found a problem or have an idea? It opens your email app with a message to the developer, your build number and phone model already filled in.	tanks › ⚙️ Backup & Phone Data
+Send Feedback	tanks › ⚙️ Backup & Phone Data
+No email app? Write to siphon.app.help@gmail.com	tanks › ⚙️ Backup & Phone Data
+About	tanks › ⚙️ Backup & Phone Data
+A rating or review on Google Play helps other fishkeepers find Siphon.	tanks › ⚙️ Backup & Phone Data
+Rate Siphon On Google Play	tanks › ⚙️ Backup & Phone Data
+Report A Problem	tanks › ⚙️ Backup & Phone Data
+Something not working? Send the developer a short report: your build, Android version, phone model and the errors Siphon noticed. Never your tanks, notes, livestock or values, and nothing leaves your phone until you send it yourself.	tanks › ⚙️ Backup & Phone Data
+No Problems Logged	tanks › ⚙️ Backup & Phone Data
+Clear Log	tanks › ⚙️ Backup & Phone Data
+Privacy Policy	tanks › ⚙️ Backup & Phone Data
+Saved in the app's private storage on this phone	tanks › ⚙️ Backup & Phone Data
+Build 41 · 9be7746 · Dec 31, 2026	tanks › ⚙️ Backup & Phone Data
+Set Up Your Tank	tanks › Set Up My First Tank
+Close	tanks › Set Up My First Tank
+Step 1 Of 3	tanks › Set Up My First Tank
+What Do You Call This Tank?	tanks › Set Up My First Tank
+Any name works, and you can change it later. Left blank, Siphon names it for you.	tanks › Set Up My First Tank
+Tank Name	tanks › Set Up My First Tank
+e.g. Living Room Tank	tanks › Set Up My First Tank
+Skip	tanks › Set Up My First Tank
+Next	tanks › Set Up My First Tank
+: Tanks	tanks › Explore With A Sample Tank
+Search	tanks › Explore With A Sample Tank
+Add A Tank	tanks › Explore With A Sample Tank
+More Options	tanks › Explore With A Sample Tank
+Sample Tank	tanks › Explore With A Sample Tank
+· Try anything on it: nothing in it is real, and it isn't in your Money.	tanks › Explore With A Sample Tank
+Remove Sample Tank	tanks › Explore With A Sample Tank
+Today: 3 Due	tanks › Explore With A Sample Tank
+1	tanks › Explore With A Sample Tank
+Tank	tanks › Explore With A Sample Tank
+3	tanks › Explore With A Sample Tank
+Due Today	tanks › Explore With A Sample Tank
+Overdue	tanks › Explore With A Sample Tank
+26	tanks › Explore With A Sample Tank
+Livestock	tanks › Explore With A Sample Tank
+Show	tanks › Explore With A Sample Tank
+Your Tanks	tanks › Explore With A Sample Tank
+Show Tanks As	tanks › Explore With A Sample Tank
+List	tanks › Explore With A Sample Tank
+Photo Cards	tanks › Explore With A Sample Tank
+Sample: Planted 20, 20 gal, Water Change Due Today	tanks › Explore With A Sample Tank
+🐟	tanks › Explore With A Sample Tank
+Sample: Planted 20	tanks › Explore With A Sample Tank
+20 gal	tanks › Explore With A Sample Tank
+Water Change Due Today	tanks › Explore With A Sample Tank
+Log Something	tanks › Explore With A Sample Tank
+Today, 3 Due	tanks › Explore With A Sample Tank
+✅	tanks › Explore With A Sample Tank
+Sample Tank Added: Try anything on it, then tap Remove Sample Tank.	tanks › Explore With A Sample Tank
+✅ Sample Tank Added: Try anything on it, then tap Remove Sample Tank.	tanks › Explore With A Sample Tank (toast)
+Thursday, December 31	today
+Done Today	today
+0 Of 3 Done	today
+Due Now	today
+30% Water Change, Sample: Planted 20	today
+30% Water Change	today
+Open Sample: Planted 20: 30% Water Change	today
+Dose All-In-One Fertilizer · 2 mL, Sample: Planted 20	today
+Dose All-In-One Fertilizer · 2 mL	today
+Open Sample: Planted 20: Dose All-In-One Fertilizer · 2 mL	today
+Feeding	today
+Feed Micro Pellets, Sample: Planted 20	today
+Feed Micro Pellets	today
+Open Sample: Planted 20: Feed Micro Pellets	today
+Log These From Here With Siphon Pro	today
+Upcoming	today
+Wed, Jan 6: Water Test, Sample: Planted 20	today
+Water Test	today
+Wed, Jan 6 · Sample: Planted 20	today
+40	today › ⚙️ Backup & Phone Data
+1 Active, 0 Archived	today › ⚙️ Backup & Phone Data
+Siphon Pro	today › ⚙️ Backup & Phone Data
+Siphon Free: up to 3 tanks, this year in Money and one daily summary reminder. Siphon Pro adds a reminder for each task, with Log It and Snooze.	today › ⚙️ Backup & Phone Data
+Unlock Siphon Pro	today › ⚙️ Backup & Phone Data
+Tanks, Livestock, Plants, Log	today › Search
+Share Tank	today › 30% Water Change, Sample: Planted 20
+20 gal · Fish · Since Nov 2026	today › 30% Water Change, Sample: Planted 20
+Water Change	today › 30% Water Change, Sample: Planted 20
+Fed	today › 30% Water Change, Sample: Planted 20
+Test	today › 30% Water Change, Sample: Planted 20
+Top Off	today › 30% Water Change, Sample: Planted 20
+Dose	today › 30% Water Change, Sample: Planted 20
+More: Everything You Can Log	today › 30% Water Change, Sample: Planted 20
+Tank Sections	today › 30% Water Change, Sample: Planted 20
+Overview	today › 30% Water Change, Sample: Planted 20
+Water	today › 30% Water Change, Sample: Planted 20
+All-In-One Fertilizer Dose Due Today	today › 30% Water Change, Sample: Planted 20
+Water Change: Today, Last Dec 24, 30%. Log Water Change	today › 30% Water Change, Sample: Planted 20
+Last Dec 24 · 30%	today › 30% Water Change, Sample: Planted 20
+Feeding: Feed Due Today, Last Dec 30. Log Feeding	today › 30% Water Change, Sample: Planted 20
+Feed Due Today	today › 30% Water Change, Sample: Planted 20
+Last Dec 30	today › 30% Water Change, Sample: Planted 20
+Last Test: Yesterday, Nitrate 18 ppm. Log Water Test	today › 30% Water Change, Sample: Planted 20
+Last Test	today › 30% Water Change, Sample: Planted 20
+Yesterday	today › 30% Water Change, Sample: Planted 20
+Nitrate 18 ppm	today › 30% Water Change, Sample: Planted 20
+Gear: In 15d, Canister Filter. Log Filter Clean	today › 30% Water Change, Sample: Planted 20
+Gear	today › 30% Water Change, Sample: Planted 20
+In 15d	today › 30% Water Change, Sample: Planted 20
+Canister Filter	today › 30% Water Change, Sample: Planted 20
+Regular Doses	today › 30% Water Change, Sample: Planted 20
+🧪 All-In-One Fertilizer	today › 30% Water Change, Sample: Planted 20
+Dosed 7d Ago · Every 7 Days	today › 30% Water Change, Sample: Planted 20
+Dosing Pump? Set Up Automatic Doses · Siphon Pro	today › 30% Water Change, Sample: Planted 20
+Equipment	today › 30% Water Change, Sample: Planted 20
+Canister	today › 30% Water Change, Sample: Planted 20
+Due In 15d	today › 30% Water Change, Sample: Planted 20
+Cleaned 15d Ago · Every 30 Days	today › 30% Water Change, Sample: Planted 20
+Cleaned Canister Filter	today › 30% Water Change, Sample: Planted 20
+✓ Cleaned	today › 30% Water Change, Sample: Planted 20
+Heater	today › 30% Water Change, Sample: Planted 20
+Never Logged	today › 30% Water Change, Sample: Planted 20
+No Schedule	today › 30% Water Change, Sample: Planted 20
+Checked Heater	today › 30% Water Change, Sample: Planted 20
+✓ Checked	today › 30% Water Change, Sample: Planted 20
+LED Light	today › 30% Water Change, Sample: Planted 20
+Light	today › 30% Water Change, Sample: Planted 20
+Cleaned LED Light	today › 30% Water Change, Sample: Planted 20
+Add A Job	today › 30% Water Change, Sample: Planted 20
+Status	today › 30% Water Change, Sample: Planted 20
+Last Filter Clean	today › 30% Water Change, Sample: Planted 20
+Wed, Dec 16 · Canister Filter	today › 30% Water Change, Sample: Planted 20
+Started	today › 30% Water Change, Sample: Planted 20
+Nov 1, 2026 (2 mo)	today › 30% Water Change, Sample: Planted 20
+Tank Details	today › 30% Water Change, Sample: Planted 20
+Water Preset	today › 30% Water Change, Sample: Planted 20
+Planted (CO2)	today › 30% Water Change, Sample: Planted 20
+Every 1 Day · Micro Pellets	today › 30% Water Change, Sample: Planted 20
+All-In-One Fertilizer 2 mL	today › 30% Water Change, Sample: Planted 20
+Water Changes	today › 30% Water Change, Sample: Planted 20
+Every 7 Days	today › 30% Water Change, Sample: Planted 20
+Edit Tank	today › 30% Water Change, Sample: Planted 20
+Move Livestock	today › 30% Water Change, Sample: Planted 20
+Log Something For Sample: Planted 20	today › 30% Water Change, Sample: Planted 20
+Logging Today's Tasks Is Part Of Siphon Pro	today › Log These From Here With Siphon Pro
+Everything in Siphon, for every tank. No account, no ads.	today › Log These From Here With Siphon Pro
+Choose A Plan	today › Log These From Here With Siphon Pro
+Best Value · Save 33%	today › Log These From Here With Siphon Pro
+Yearly	today › Log These From Here With Siphon Pro
+$39.99 / Year	today › Log These From Here With Siphon Pro
+7-Day Free Trial	today › Log These From Here With Siphon Pro
+Monthly	today › Log These From Here With Siphon Pro
+$4.99 / Month	today › Log These From Here With Siphon Pro
+Lifetime	today › Log These From Here With Siphon Pro
+$99.99	today › Log These From Here With Siphon Pro
+One Payment	today › Log These From Here With Siphon Pro
+Unlimited tanks (Siphon Free covers 3 active tanks)	today › Log These From Here With Siphon Pro
+Past years in Money: Last Year, All Time and each of their months	today › Log These From Here With Siphon Pro
+Phone reminders for each task, with Log It and Snooze, when a water change, feeding, test, dose or gear clean is due, or a supply runs low (Siphon Free sends one summary a day)	today › Log These From Here With Siphon Pro
+Log tasks right from your home screen widget	today › Log These From Here With Siphon Pro
+Water insights: how fast nitrate builds and how often to change water to stay under your target	today › Log These From Here With Siphon Pro
+Graph Overlays: two water values on one graph, each on its own scale, with your water changes and doses marked	today › Log These From Here With Siphon Pro
+Cloud Backup: every night and after changes, to Google Drive or a folder you choose, so a lost phone doesn't mean lost records	today › Log These From Here With Siphon Pro
+Tank Journal: a printable PDF record of a tank or all of them, with photos, livestock, water charts and money	today › Log These From Here With Siphon Pro
+Will It Fit? across all your tanks: see which tank suits a fish best before you buy	today › Log These From Here With Siphon Pro
+Hide the small Made With Siphon mark on Share Tank pictures	today › Log These From Here With Siphon Pro
+Bring back tanks archived past the free limit, and import big backups without archiving	today › Log These From Here With Siphon Pro
+Log Today's tasks right on Today: tap a task's circle twice	today › Log These From Here With Siphon Pro
+Automatic Doses: enter a dosing pump's schedule once and Siphon counts every dose for you	today › Log These From Here With Siphon Pro
+Health Log Loss Rate and chart: how your losses trend over time	today › Log These From Here With Siphon Pro
+Breeding Colony Growth: how your shrimp and snail colonies grow each month	today › Log These From Here With Siphon Pro
+More than 1 Stocking Plan: plan every tank's stocking, not just one	today › Log These From Here With Siphon Pro
+Start 7-Day Free Trial	today › Log These From Here With Siphon Pro
+Free for 7 days, then $39.99 per year unless you cancel before the trial ends. $39.99 per year. Renews automatically until you cancel. Cancel anytime in Google Play: Subscriptions.	today › Log These From Here With Siphon Pro
+Restore Purchase	today › Log These From Here With Siphon Pro
+Terms Of Use	today › Log These From Here With Siphon Pro
+·	today › Log These From Here With Siphon Pro
+Paid through Google Play. Siphon gets no payment details: Google Play only tells the app whether your Google account has Siphon Pro.	today › Log These From Here With Siphon Pro
+All	log
+Tests	log
+Health	log
+Sample: Planted 20 · Fed	log
+Micro Pellets	log
+Edit Wed, Dec 30 · Sample: Planted 20 · Fed · Micro Pellets	log
+Delete Wed, Dec 30 · Sample: Planted 20 · Fed · Micro Pellets	log
+Sample: Planted 20 · Test	log
+Temp 78°F · pH 6.7 · Ammonia 0 ppm · Nitrite 0 ppm · Nitrate 18 ppm · GH 6 dGH · KH 4 dKH	log
+Edit Wed, Dec 30 · Sample: Planted 20 · Test	log
+Delete Wed, Dec 30 · Sample: Planted 20 · Test	log
+Dec 29	log
+Edit Tue, Dec 29 · Sample: Planted 20 · Fed · Micro Pellets	log
+Delete Tue, Dec 29 · Sample: Planted 20 · Fed · Micro Pellets	log
+Dec 28	log
+Edit Mon, Dec 28 · Sample: Planted 20 · Fed · Micro Pellets	log
+Delete Mon, Dec 28 · Sample: Planted 20 · Fed · Micro Pellets	log
+Dec 25	log
+Temp 78°F · pH 6.8 · Ammonia 0 ppm · Nitrite 0 ppm · Nitrate 10 ppm · GH 6 dGH · KH 4 dKH	log
+Edit Fri, Dec 25 · Sample: Planted 20 · Test	log
+Delete Fri, Dec 25 · Sample: Planted 20 · Test	log
+Dec 24	log
+Sample: Planted 20 · Dose	log
+All-In-One Fertilizer · 2 mL	log
+Edit Thu, Dec 24 · Sample: Planted 20 · Dose · All-In-One Fertilizer	log
+Delete Thu, Dec 24 · Sample: Planted 20 · Dose · All-In-One Fertilizer	log
+Sample: Planted 20 · Water Change	log
+30%	log
+Edit Thu, Dec 24 · Sample: Planted 20 · Water Change · 30%	log
+Delete Thu, Dec 24 · Sample: Planted 20 · Water Change · 30%	log
+Dec 22	log
+Sample: Planted 20 · Trim	log
+Rotala Rotundifolia, Red Root Floater	log
+Edit Tue, Dec 22 · Sample: Planted 20 · Trim · Rotala Rotundifolia, Red Root Floater	log
+Delete Tue, Dec 22 · Sample: Planted 20 · Trim · Rotala Rotundifolia, Red Root Floater	log
+Dec 19	log
+Temp 77°F · pH 6.8 · Ammonia 0 ppm · Nitrite 0 ppm · Nitrate 10 ppm · GH 6 dGH · KH 4 dKH	log
+Edit Sat, Dec 19 · Sample: Planted 20 · Test	log
+Delete Sat, Dec 19 · Sample: Planted 20 · Test	log
+Dec 17	log
+Edit Thu, Dec 17 · Sample: Planted 20 · Dose · All-In-One Fertilizer	log
+Delete Thu, Dec 17 · Sample: Planted 20 · Dose · All-In-One Fertilizer	log
+Edit Thu, Dec 17 · Sample: Planted 20 · Water Change · 30%	log
+Delete Thu, Dec 17 · Sample: Planted 20 · Water Change · 30%	log
+Dec 16	log
+Sample: Planted 20 · Cleaned Canister Filter	log
+Edit Wed, Dec 16 · Sample: Planted 20 · Filter Clean · Canister Filter	log
+Delete Wed, Dec 16 · Sample: Planted 20 · Filter Clean · Canister Filter	log
+Dec 12	log
+Temp 78°F · pH 6.7 · Ammonia 0 ppm · Nitrite 0 ppm · Nitrate 10 ppm · GH 6 dGH · KH 3 dKH	log
+Edit Sat, Dec 12 · Sample: Planted 20 · Test	log
+Delete Sat, Dec 12 · Sample: Planted 20 · Test	log
+Dec 10	log
+Edit Thu, Dec 10 · Sample: Planted 20 · Dose · All-In-One Fertilizer	log
+Delete Thu, Dec 10 · Sample: Planted 20 · Dose · All-In-One Fertilizer	log
+Edit Thu, Dec 10 · Sample: Planted 20 · Water Change · 30%	log
+Delete Thu, Dec 10 · Sample: Planted 20 · Water Change · 30%	log
+Dec 7	log
+Rotala Rotundifolia	log
+Edit Mon, Dec 7 · Sample: Planted 20 · Trim · Rotala Rotundifolia	log
+Delete Mon, Dec 7 · Sample: Planted 20 · Trim · Rotala Rotundifolia	log
+Dec 5	log
+Temp 77°F · pH 6.8 · Ammonia 0 ppm · Nitrite 0 ppm · Nitrate 12 ppm · GH 6 dGH · KH 4 dKH	log
+Edit Sat, Dec 5 · Sample: Planted 20 · Test	log
+Delete Sat, Dec 5 · Sample: Planted 20 · Test	log
+Dec 3	log
+Edit Thu, Dec 3 · Sample: Planted 20 · Dose · All-In-One Fertilizer	log
+Delete Thu, Dec 3 · Sample: Planted 20 · Dose · All-In-One Fertilizer	log
+Edit Thu, Dec 3 · Sample: Planted 20 · Water Change · 30%	log
+Delete Thu, Dec 3 · Sample: Planted 20 · Water Change · 30%	log
+Dec 1	log
+Sample: Planted 20 · Added	log
+Nerite Snail · 2 ·	log
+$8	log
+Edit Tue, Dec 1 · Sample: Planted 20 · Added · Nerite Snail · 2 · $8	log
+Delete Tue, Dec 1 · Sample: Planted 20 · Added · Nerite Snail · 2 · $8	log
+Nov 28	log
+Temp 78°F · pH 6.7 · Ammonia 0 ppm · Nitrite 0 ppm · Nitrate 10 ppm · GH 6 dGH · KH 4 dKH	log
+Edit Sat, Nov 28 · Sample: Planted 20 · Test	log
+Delete Sat, Nov 28 · Sample: Planted 20 · Test	log
+Nov 26	log
+Edit Thu, Nov 26 · Sample: Planted 20 · Dose · All-In-One Fertilizer	log
+Delete Thu, Nov 26 · Sample: Planted 20 · Dose · All-In-One Fertilizer	log
+40%	log
+Edit Thu, Nov 26 · Sample: Planted 20 · Water Change · 40%	log
+Delete Thu, Nov 26 · Sample: Planted 20 · Water Change · 40%	log
+Nov 24	log
+Sample: Planted 20 · Loss	log
+Neon Tetra · 1	log
+Found by the filter intake	log
+Edit Tue, Nov 24 · Sample: Planted 20 · Loss · Neon Tetra · 1	log
+Delete Tue, Nov 24 · Sample: Planted 20 · Loss · Neon Tetra · 1	log
+Nov 21	log
+Temp 77°F · pH 6.8 · Ammonia 0 ppm · Nitrite 0 ppm · Nitrate 10 ppm · GH 7 dGH · KH 4 dKH	log
+Edit Sat, Nov 21 · Sample: Planted 20 · Test	log
+Delete Sat, Nov 21 · Sample: Planted 20 · Test	log
+Neon Tetra · 10 ·	log
+$25	log
+Edit Sat, Nov 21 · Sample: Planted 20 · Added · Neon Tetra · 10 · $25	log
+Delete Sat, Nov 21 · Sample: Planted 20 · Added · Neon Tetra · 10 · $25	log
+Nov 19	log
+Edit Thu, Nov 19 · Sample: Planted 20 · Dose · All-In-One Fertilizer	log
+Delete Thu, Nov 19 · Sample: Planted 20 · Dose · All-In-One Fertilizer	log
+Edit Thu, Nov 19 · Sample: Planted 20 · Water Change · 30%	log
+Delete Thu, Nov 19 · Sample: Planted 20 · Water Change · 30%	log
+Nov 16	log
+Edit Mon, Nov 16 · Sample: Planted 20 · Filter Clean · Canister Filter	log
+Delete Mon, Nov 16 · Sample: Planted 20 · Filter Clean · Canister Filter	log
+Nov 15	log
+Temp 77°F · pH 6.7 · Ammonia 0 ppm · Nitrite 0 ppm · Nitrate 15 ppm · GH 6 dGH · KH 4 dKH	log
+Edit Sun, Nov 15 · Sample: Planted 20 · Test	log
+Delete Sun, Nov 15 · Sample: Planted 20 · Test	log
+Nov 12	log
+Edit Thu, Nov 12 · Sample: Planted 20 · Dose · All-In-One Fertilizer	log
+Delete Thu, Nov 12 · Sample: Planted 20 · Dose · All-In-One Fertilizer	log
+Edit Thu, Nov 12 · Sample: Planted 20 · Water Change · 30%	log
+Delete Thu, Nov 12 · Sample: Planted 20 · Water Change · 30%	log
+Nov 11	log
+Amano Shrimp · 4 ·	log
+$14	log
+Edit Wed, Nov 11 · Sample: Planted 20 · Added · Amano Shrimp · 4 · $14	log
+Delete Wed, Nov 11 · Sample: Planted 20 · Added · Amano Shrimp · 4 · $14	log
+Otocinclus · 3 ·	log
+$15	log
+Edit Wed, Nov 11 · Sample: Planted 20 · Added · Otocinclus · 3 · $15	log
+Delete Wed, Nov 11 · Sample: Planted 20 · Added · Otocinclus · 3 · $15	log
+Nov 9	log
+Edit Mon, Nov 9 · Sample: Planted 20 · Test	log
+Delete Mon, Nov 9 · Sample: Planted 20 · Test	log
+Nov 6	log
+Harlequin Rasbora · 8 ·	log
+$28	log
+Edit Fri, Nov 6 · Sample: Planted 20 · Added · Harlequin Rasbora · 8 · $28	log
+Delete Fri, Nov 6 · Sample: Planted 20 · Added · Harlequin Rasbora · 8 · $28	log
+Nov 5	log
+Edit Thu, Nov 5 · Sample: Planted 20 · Dose · All-In-One Fertilizer	log
+Delete Thu, Nov 5 · Sample: Planted 20 · Dose · All-In-One Fertilizer	log
+Edit Thu, Nov 5 · Sample: Planted 20 · Water Change · 30%	log
+Delete Thu, Nov 5 · Sample: Planted 20 · Water Change · 30%	log
+Nov 3	log
+Temp 77°F · pH 6.8 · Ammonia 0.25 ppm · Nitrite 0 ppm · Nitrate 5 ppm · GH 6 dGH · KH 4 dKH	log
+Edit Tue, Nov 3 · Sample: Planted 20 · Test	log
+Delete Tue, Nov 3 · Sample: Planted 20 · Test	log
+Sample: Planted 20 · Purchase	log
+Plant Bundle ·	log
+$32	log
+Edit Tue, Nov 3 · Sample: Planted 20 · Purchase · Plant Bundle · $32	log
+Delete Tue, Nov 3 · Sample: Planted 20 · Purchase · Plant Bundle · $32	log
+Editing Tue, Nov 3 · Sample: Planted 20 · Purchase · Plant Bundle · $32	log › Edit Tue, Nov 3 · Sample: Planted 20 · Purchase · Plant Bundle · $32
+Date	log › Edit Tue, Nov 3 · Sample: Planted 20 · Purchase · Plant Bundle · $32
+General (No Tank)	log › Edit Tue, Nov 3 · Sample: Planted 20 · Purchase · Plant Bundle · $32
+What Happened	log › Edit Tue, Nov 3 · Sample: Planted 20 · Purchase · Plant Bundle · $32
+Loss	log › Edit Tue, Nov 3 · Sample: Planted 20 · Purchase · Plant Bundle · $32
+Birth	log › Edit Tue, Nov 3 · Sample: Planted 20 · Purchase · Plant Bundle · $32
+Berried	log › Edit Tue, Nov 3 · Sample: Planted 20 · Purchase · Plant Bundle · $32
+Molt	log › Edit Tue, Nov 3 · Sample: Planted 20 · Purchase · Plant Bundle · $32
+Filter Clean	log › Edit Tue, Nov 3 · Sample: Planted 20 · Purchase · Plant Bundle · $32
+Treatment	log › Edit Tue, Nov 3 · Sample: Planted 20 · Purchase · Plant Bundle · $32
+Sale	log › Edit Tue, Nov 3 · Sample: Planted 20 · Purchase · Plant Bundle · $32
+Purchase	log › Edit Tue, Nov 3 · Sample: Planted 20 · Purchase · Plant Bundle · $32
+Count	log › Edit Tue, Nov 3 · Sample: Planted 20 · Purchase · Plant Bundle · $32
+Added	log › Edit Tue, Nov 3 · Sample: Planted 20 · Purchase · Plant Bundle · $32
+Note	log › Edit Tue, Nov 3 · Sample: Planted 20 · Purchase · Plant Bundle · $32
+Trim	log › Edit Tue, Nov 3 · Sample: Planted 20 · Purchase · Plant Bundle · $32
+Spawn	log › Edit Tue, Nov 3 · Sample: Planted 20 · Purchase · Plant Bundle · $32
+Fry Seen	log › Edit Tue, Nov 3 · Sample: Planted 20 · Purchase · Plant Bundle · $32
+What	log › Edit Tue, Nov 3 · Sample: Planted 20 · Purchase · Plant Bundle · $32
+How Many	log › Edit Tue, Nov 3 · Sample: Planted 20 · Purchase · Plant Bundle · $32
+Total $ (Incl. Ship / Tax)	log › Edit Tue, Nov 3 · Sample: Planted 20 · Purchase · Plant Bundle · $32
+Category	log › Edit Tue, Nov 3 · Sample: Planted 20 · Purchase · Plant Bundle · $32
+Shrimp	log › Edit Tue, Nov 3 · Sample: Planted 20 · Purchase · Plant Bundle · $32
+Fish	log › Edit Tue, Nov 3 · Sample: Planted 20 · Purchase · Plant Bundle · $32
+Snails	log › Edit Tue, Nov 3 · Sample: Planted 20 · Purchase · Plant Bundle · $32
+Invertebrates	log › Edit Tue, Nov 3 · Sample: Planted 20 · Purchase · Plant Bundle · $32
+Plants	log › Edit Tue, Nov 3 · Sample: Planted 20 · Purchase · Plant Bundle · $32
+Other	log › Edit Tue, Nov 3 · Sample: Planted 20 · Purchase · Plant Bundle · $32
+Food	log › Edit Tue, Nov 3 · Sample: Planted 20 · Purchase · Plant Bundle · $32
+Meds / Water	log › Edit Tue, Nov 3 · Sample: Planted 20 · Purchase · Plant Bundle · $32
+From	log › Edit Tue, Nov 3 · Sample: Planted 20 · Purchase · Plant Bundle · $32
+Platform	log › Edit Tue, Nov 3 · Sample: Planted 20 · Purchase · Plant Bundle · $32
+Cancel	log › Edit Tue, Nov 3 · Sample: Planted 20 · Purchase · Plant Bundle · $32
+Save	log › Edit Tue, Nov 3 · Sample: Planted 20 · Purchase · Plant Bundle · $32
+Logging for	log › Log Something
+· 20 gal	log › Log Something
+What You Did	log › Log Something
+Filter	log › Log Something
+Treat	log › Log Something
+Dosed	log › Log Something
+Search Transactions	money
+No Money Logged Yet	money
+Purchases and sales you log add up here.	money
+Log A Purchase	money
+Log A Sale	money
+Log A Purchase Or Sale	money
+For animals, pick their tank: its livestock count updates.	money › Purchase
+For Which Tank	money › Purchase
+e.g. FX4 Impeller, Food	money › Purchase
+How Many (Optional)	money › Purchase
+Total Paid $	money › Purchase
+incl. shipping/tax	money › Purchase
+From (Optional)	money › Purchase
+Store or seller	money › Purchase
+Platform (Optional)	money › Purchase
+e.g. eBay, Whatnot, AquaBid	money › Purchase
+Note (Optional)	money › Purchase
+e.g. Blue Dreams, API kit	money › Sale
+Total Received $	money › Sale
+Buyer (Optional)	money › Sale
+Who bought it	money › Sale
+e.g. Facebook, AquaBid	money › Sale
+Fees $ (Optional)	money › Sale
+Platform cut, shipping you paid	money › Sale
+The Tank Journal Is Part Of Siphon Pro	money › Tank Journal
+Tank Journal Page 1, Blurred	money › Tank Journal
+Tank Journal: All Tanks: Page 1 Preview	money › Tank Journal
+Close Menu	money › Log A Purchase Or Sale
+Purchase Or Sale	money › Log A Purchase Or Sale
+Unlimited Tanks, Task Reminders, Cloud Backup	more
+Your Data	more
+Off	more
+Also Controller Logs And ICP Results	more
+PRO	more
+Tools	more
+Away Dates	more
+Mark A Trip So Nothing Shows Late	more
+Pet Sitter Sheet	more
+Feeding Days And Contacts For A Trip	more
+Maintenance Days	more
+Due Dates On The Days You Do Tank Work	more
+Calculators	more
+Water Change, Dosing, Volume	more
+Quick Tips	more
+What's New	more
+Notes For Recent Versions	more
+Help & Feedback	more
+Report A Problem, Send An Idea	more
+Share Siphon	more
+Send It To A Friend	more
+More From One More Tank Studio	more
+Corkbark	more
+For Reptiles And Amphibians	more
+Coming Soon	more
+Leaflitter	more
+For Isopod Colonies	more
+Visit One More Tank Studio	more
+Our Apps On The Web	more
+Export	more › Siphon ProUnlimited Tanks, Task Reminders, Cloud Backup › Export A Backup File
+Spreadsheet files (CSV) open in Excel, Google Sheets or Numbers.	more › Siphon ProUnlimited Tanks, Task Reminders, Cloud Backup › Export A Backup File
+Full Log	more › Siphon ProUnlimited Tanks, Task Reminders, Cloud Backup › Export A Backup File
+Every Entry, One Row Each (40)	more › Siphon ProUnlimited Tanks, Task Reminders, Cloud Backup › Export A Backup File
+Share	more › Siphon ProUnlimited Tanks, Task Reminders, Cloud Backup › Export A Backup File
+Copy	more › Siphon ProUnlimited Tanks, Task Reminders, Cloud Backup › Export A Backup File
+Sales & Purchases	more › Siphon ProUnlimited Tanks, Task Reminders, Cloud Backup › Export A Backup File
+One Year, For Taxes	more › Siphon ProUnlimited Tanks, Task Reminders, Cloud Backup › Export A Backup File
+Year	more › Siphon ProUnlimited Tanks, Task Reminders, Cloud Backup › Export A Backup File
+2026	more › Siphon ProUnlimited Tanks, Task Reminders, Cloud Backup › Export A Backup File
+Full Backup	more › Siphon ProUnlimited Tanks, Task Reminders, Cloud Backup › Export A Backup File
+Tanks, Log, Supplies And Photos (Backup File)	more › Siphon ProUnlimited Tanks, Task Reminders, Cloud Backup › Export A Backup File
+· Under 1 MB	more › Siphon ProUnlimited Tanks, Task Reminders, Cloud Backup › Export A Backup File
+Cloud Backup Is Part Of Siphon Pro	more › Siphon ProUnlimited Tanks, Task Reminders, Cloud Backup › Turn On With Siphon Pro
+Where is your backup?	more › Siphon ProUnlimited Tanks, Task Reminders, Cloud Backup › Restore From A Backup
+Pick the backup file (for Google Drive, usually “Siphon Backup.json”) or the folder your old phone backed up to.	more › Siphon ProUnlimited Tanks, Task Reminders, Cloud Backup › Restore From A Backup
+Backup File	more › Siphon ProUnlimited Tanks, Task Reminders, Cloud Backup › Restore From A Backup
+Backup Folder	more › Siphon ProUnlimited Tanks, Task Reminders, Cloud Backup › Restore From A Backup
+Backup Text	more › Siphon ProUnlimited Tanks, Task Reminders, Cloud Backup › Paste Backup
+Paste the backup here	more › Siphon ProUnlimited Tanks, Task Reminders, Cloud Backup › Paste Backup
+Check Backup	more › Siphon ProUnlimited Tanks, Task Reminders, Cloud Backup › Paste Backup
+✅ Shared siphon-import-template.csv. Fill it in, then choose it above.	more › Siphon ProUnlimited Tanks, Task Reminders, Cloud Backup › Download A Template
+↩️ Restore From A Backup	more › Siphon ProUnlimited Tanks, Task Reminders, Cloud Backup › Unlock Siphon Pro
+Turn Off Phone Reminders	more › Siphon ProUnlimited Tanks, Task Reminders, Cloud Backup › Turn On Phone Reminders
+Nothing is due in the next 14 days, so no reminder is set yet.	more › Siphon ProUnlimited Tanks, Task Reminders, Cloud Backup › Turn On Phone Reminders
+Send A Test Reminder	more › Siphon ProUnlimited Tanks, Task Reminders, Cloud Backup › Turn On Phone Reminders
+Daily Summary On: 9:00 AM On Days Something Is Due	more › Siphon ProUnlimited Tanks, Task Reminders, Cloud Backup › Turn On Phone Reminders
+✅ Daily Summary On: 9:00 AM On Days Something Is Due	more › Siphon ProUnlimited Tanks, Task Reminders, Cloud Backup › Turn On Phone Reminders (toast)
+Reminders For Each Task, With Log It And Snooze, Are Part Of Siphon Pro	more › Siphon ProUnlimited Tanks, Task Reminders, Cloud Backup › Get Log It And Snooze With Siphon Pro
+Quick Tips · 1 Of 5	more › Siphon ProUnlimited Tanks, Task Reminders, Cloud Backup › Show Quick Tips
+Log From Anywhere	more › Siphon ProUnlimited Tanks, Task Reminders, Cloud Backup › Show Quick Tips
+Tap a tank for its page and quick buttons: most save in one tap, with Undo. Or tap Log, pick a tank, then what you did.	more › Siphon ProUnlimited Tanks, Task Reminders, Cloud Backup › Show Quick Tips
+✉️	more › Siphon ProUnlimited Tanks, Task Reminders, Cloud Backup › Send Feedback
+Opening Your Email App…	more › Siphon ProUnlimited Tanks, Task Reminders, Cloud Backup › Send Feedback
+✉️ Opening Your Email App…	more › Siphon ProUnlimited Tanks, Task Reminders, Cloud Backup › Send Feedback (toast)
+⭐	more › Siphon ProUnlimited Tanks, Task Reminders, Cloud Backup › Rate Siphon On Google Play
+Opening Siphon On Google Play…	more › Siphon ProUnlimited Tanks, Task Reminders, Cloud Backup › Rate Siphon On Google Play
+⭐ Opening Siphon On Google Play…	more › Siphon ProUnlimited Tanks, Task Reminders, Cloud Backup › Rate Siphon On Google Play (toast)
+What Happened? (Optional)	more › Siphon ProUnlimited Tanks, Task Reminders, Cloud Backup › Report A Problem
+What You Tapped, And What You Expected	more › Siphon ProUnlimited Tanks, Task Reminders, Cloud Backup › Report A Problem
+🔒	more › Siphon ProUnlimited Tanks, Task Reminders, Cloud Backup › Report A Problem
+Only the text below is sent, and only when you send it. Siphon takes tank names, notes, livestock and values out of its log; what you type above goes as you wrote it.	more › Siphon ProUnlimited Tanks, Task Reminders, Cloud Backup › Report A Problem
+Exactly What Will Be Sent	more › Siphon ProUnlimited Tanks, Task Reminders, Cloud Backup › Report A Problem
+1 KB	more › Siphon ProUnlimited Tanks, Task Reminders, Cloud Backup › Report A Problem
+Report Preview	more › Siphon ProUnlimited Tanks, Task Reminders, Cloud Backup › Report A Problem
+Siphon Problem Report	more › Siphon ProUnlimited Tanks, Task Reminders, Cloud Backup › Report A Problem
+What Happened:	more › Siphon ProUnlimited Tanks, Task Reminders, Cloud Backup › Report A Problem
+(Not Filled In)	more › Siphon ProUnlimited Tanks, Task Reminders, Cloud Backup › Report A Problem
+Siphon Build 41 (9be7746, Google Play)	more › Siphon ProUnlimited Tanks, Task Reminders, Cloud Backup › Report A Problem
+Android ? · Unknown Phone	more › Siphon ProUnlimited Tanks, Task Reminders, Cloud Backup › Report A Problem
+Made 2026-12-31 10:01 on this phone	more › Siphon ProUnlimited Tanks, Task Reminders, Cloud Backup › Report A Problem
+Problem Log: Empty (nothing has gone wrong that Siphon noticed)	more › Siphon ProUnlimited Tanks, Task Reminders, Cloud Backup › Report A Problem
+Siphon took tank names, notes, livestock and values out of the log above (What Happened is as you wrote it). This report was sent by you, not by the app.	more › Siphon ProUnlimited Tanks, Task Reminders, Cloud Backup › Report A Problem
+Siphon Support: siphon.app.help@gmail.com	more › Siphon ProUnlimited Tanks, Task Reminders, Cloud Backup › Report A Problem
+Email The Report	more › Siphon ProUnlimited Tanks, Task Reminders, Cloud Backup › Report A Problem
+Share…	more › Siphon ProUnlimited Tanks, Task Reminders, Cloud Backup › Report A Problem
+Copy Details	more › Siphon ProUnlimited Tanks, Task Reminders, Cloud Backup › Report A Problem
+Goes to siphon.app.help@gmail.com, or share it any way you like.	more › Siphon ProUnlimited Tanks, Task Reminders, Cloud Backup › Report A Problem
+Opening The Privacy Policy…	more › Siphon ProUnlimited Tanks, Task Reminders, Cloud Backup › Privacy Policy
+🔒 Opening The Privacy Policy…	more › Siphon ProUnlimited Tanks, Task Reminders, Cloud Backup › Privacy Policy (toast)
+Test Reminder Coming In 5 Seconds	more › Backup & RestoreCloud Backup Comes With Siphon Pro › Send A Test Reminder
+✅ Test Reminder Coming In 5 Seconds	more › Backup & RestoreCloud Backup Comes With Siphon Pro › Send A Test Reminder (toast)
+Daily Summary · 9:00 AM	more › Tank JournalPRO
+Mark the days you're away. Nothing shows late on those days, phone reminders pause for those tanks, and Smart Reminders leave the trip out of your usual rhythm.	more › Tank JournalPRO › Away DatesMark A Trip So Nothing Shows Late
+Add A Trip	more › Tank JournalPRO › Away DatesMark A Trip So Nothing Shows Late
+No Trips Yet	more › Tank JournalPRO › Away DatesMark A Trip So Nothing Shows Late
+Add one before you go; the Pet Sitter Sheet picks up its dates.	more › Tank JournalPRO › Away DatesMark A Trip So Nothing Shows Late
+One sheet for whoever looks after your tanks while you're away: what to feed, on which days, what to check, and who to call.	more › Tank JournalPRO › Pet Sitter SheetFeeding Days And Contacts For A Trip
+Dates Away	more › Tank JournalPRO › Pet Sitter SheetFeeding Days And Contacts For A Trip
+Leave	more › Tank JournalPRO › Pet Sitter SheetFeeding Days And Contacts For A Trip
+6 days with the sitter: Fri, Jan 1 – Wed, Jan 6. Back Thu, Jan 7 is your first day home.	more › Tank JournalPRO › Pet Sitter SheetFeeding Days And Contacts For A Trip
+Include	more › Tank JournalPRO › Pet Sitter SheetFeeding Days And Contacts For A Trip
+Pick All	more › Tank JournalPRO › Pet Sitter SheetFeeding Days And Contacts For A Trip
+Pick None	more › Tank JournalPRO › Pet Sitter SheetFeeding Days And Contacts For A Trip
+Contacts	more › Tank JournalPRO › Pet Sitter SheetFeeding Days And Contacts For A Trip
+Your Name	more › Tank JournalPRO › Pet Sitter SheetFeeding Days And Contacts For A Trip
+Your Phone	more › Tank JournalPRO › Pet Sitter SheetFeeding Days And Contacts For A Trip
+Backup Contact	more › Tank JournalPRO › Pet Sitter SheetFeeding Days And Contacts For A Trip
+Backup Phone	more › Tank JournalPRO › Pet Sitter SheetFeeding Days And Contacts For A Trip
+Fish Store Or Vet	more › Tank JournalPRO › Pet Sitter SheetFeeding Days And Contacts For A Trip
+Fish Store Or Vet Phone	more › Tank JournalPRO › Pet Sitter SheetFeeding Days And Contacts For A Trip
+Notes For The Sitter	more › Tank JournalPRO › Pet Sitter SheetFeeding Days And Contacts For A Trip
+Where the food is, the door code, anything else.	more › Tank JournalPRO › Pet Sitter SheetFeeding Days And Contacts For A Trip
+Notes For Each Tank	more › Tank JournalPRO › Pet Sitter SheetFeeding Days And Contacts For A Trip
+Save Details	more › Tank JournalPRO › Pet Sitter SheetFeeding Days And Contacts For A Trip
+Preview	more › Tank JournalPRO › Pet Sitter SheetFeeding Days And Contacts For A Trip
+Making the preview…	more › Tank JournalPRO › Pet Sitter SheetFeeding Days And Contacts For A Trip
+Previous Page	more › Tank JournalPRO › Pet Sitter SheetFeeding Days And Contacts For A Trip
+‹ Back	more › Tank JournalPRO › Pet Sitter SheetFeeding Days And Contacts For A Trip
+Next Page	more › Tank JournalPRO › Pet Sitter SheetFeeding Days And Contacts For A Trip
+Next ›	more › Tank JournalPRO › Pet Sitter SheetFeeding Days And Contacts For A Trip
+Share PDF	more › Tank JournalPRO › Pet Sitter SheetFeeding Days And Contacts For A Trip
+Share Image	more › Tank JournalPRO › Pet Sitter SheetFeeding Days And Contacts For A Trip
+Copy As Text	more › Tank JournalPRO › Pet Sitter SheetFeeding Days And Contacts For A Trip
+The PDF has a day-by-day checklist page to print.	more › Tank JournalPRO › Pet Sitter SheetFeeding Days And Contacts For A Trip
+Days You Do Tank Work	more › Tank JournalPRO › Maintenance DaysDue Dates On The Days You Do Tank Work
+Monday	more › Tank JournalPRO › Maintenance DaysDue Dates On The Days You Do Tank Work
+Mon	more › Tank JournalPRO › Maintenance DaysDue Dates On The Days You Do Tank Work
+Tuesday	more › Tank JournalPRO › Maintenance DaysDue Dates On The Days You Do Tank Work
+Tue	more › Tank JournalPRO › Maintenance DaysDue Dates On The Days You Do Tank Work
+Wednesday	more › Tank JournalPRO › Maintenance DaysDue Dates On The Days You Do Tank Work
+Wed	more › Tank JournalPRO › Maintenance DaysDue Dates On The Days You Do Tank Work
+Thursday	more › Tank JournalPRO › Maintenance DaysDue Dates On The Days You Do Tank Work
+Thu	more › Tank JournalPRO › Maintenance DaysDue Dates On The Days You Do Tank Work
+Friday	more › Tank JournalPRO › Maintenance DaysDue Dates On The Days You Do Tank Work
+Fri	more › Tank JournalPRO › Maintenance DaysDue Dates On The Days You Do Tank Work
+Saturday	more › Tank JournalPRO › Maintenance DaysDue Dates On The Days You Do Tank Work
+Sat	more › Tank JournalPRO › Maintenance DaysDue Dates On The Days You Do Tank Work
+Sunday	more › Tank JournalPRO › Maintenance DaysDue Dates On The Days You Do Tank Work
+Sun	more › Tank JournalPRO › Maintenance DaysDue Dates On The Days You Do Tank Work
+Move Due Dates	more › Tank JournalPRO › Maintenance DaysDue Dates On The Days You Do Tank Work
+Earlier	more › Tank JournalPRO › Maintenance DaysDue Dates On The Days You Do Tank Work
+Closest	more › Tank JournalPRO › Maintenance DaysDue Dates On The Days You Do Tank Work
+Later	more › Tank JournalPRO › Maintenance DaysDue Dates On The Days You Do Tank Work
+Jobs still follow their schedules; their due dates move to these days.	more › Tank JournalPRO › Maintenance DaysDue Dates On The Days You Do Tank Work
+With one day a week, a job lands every 1 or 2 weeks; its schedule line says which.	more › Tank JournalPRO › Maintenance DaysDue Dates On The Days You Do Tank Work
+Calculator	more › Tank JournalPRO › CalculatorsWater Change, Dosing, Volume
+Dosing	more › Tank JournalPRO › CalculatorsWater Change, Dosing, Volume
+Medication	more › Tank JournalPRO › CalculatorsWater Change, Dosing, Volume
+Meds	more › Tank JournalPRO › CalculatorsWater Change, Dosing, Volume
+Tank Volume	more › Tank JournalPRO › CalculatorsWater Change, Dosing, Volume
+Volume	more › Tank JournalPRO › CalculatorsWater Change, Dosing, Volume
+Units	more › Tank JournalPRO › CalculatorsWater Change, Dosing, Volume
+No Tank	more › Tank JournalPRO › CalculatorsWater Change, Dosing, Volume
+Water Volume	more › Tank JournalPRO › CalculatorsWater Change, Dosing, Volume
+e.g. 20	more › Tank JournalPRO › CalculatorsWater Change, Dosing, Volume
+gal	more › Tank JournalPRO › CalculatorsWater Change, Dosing, Volume
+From Sample: Planted 20	more › Tank JournalPRO › CalculatorsWater Change, Dosing, Volume
+Change %	more › Tank JournalPRO › CalculatorsWater Change, Dosing, Volume
+e.g. 30	more › Tank JournalPRO › CalculatorsWater Change, Dosing, Volume
+Or Amount	more › Tank JournalPRO › CalculatorsWater Change, Dosing, Volume
+e.g. 6	more › Tank JournalPRO › CalculatorsWater Change, Dosing, Volume
+Two Changes In A Row	more › Tank JournalPRO › CalculatorsWater Change, Dosing, Volume
+First %	more › Tank JournalPRO › CalculatorsWater Change, Dosing, Volume
+e.g. 25	more › Tank JournalPRO › CalculatorsWater Change, Dosing, Volume
+Second %	more › Tank JournalPRO › CalculatorsWater Change, Dosing, Volume
+A Reading After The Change	more › Tank JournalPRO › CalculatorsWater Change, Dosing, Volume
+Nitrate Now (ppm)	more › Tank JournalPRO › CalculatorsWater Change, Dosing, Volume
+e.g. 40	more › Tank JournalPRO › CalculatorsWater Change, Dosing, Volume
+In New Water (ppm)	more › Tank JournalPRO › CalculatorsWater Change, Dosing, Volume
+Version 1.0.11	more › Tank JournalPRO › What's NewNotes For Recent Versions
+Phone Reminders are free now: one daily summary of what's due, at the time you pick.	more › Tank JournalPRO › What's NewNotes For Recent Versions
+On These Days: a Regular Dose or job can repeat on the days of the week you pick.	more › Tank JournalPRO › What's NewNotes For Recent Versions
+Log All saves every tank at once, plus a Loss button on livestock and many fixes.	more › Tank JournalPRO › What's NewNotes For Recent Versions
+Version 1.0.9	more › Tank JournalPRO › What's NewNotes For Recent Versions
+A fresh new look, and quick menus: tap Water Change and pick the amount.	more › Tank JournalPRO › What's NewNotes For Recent Versions
+The species guide now has 3,303 animals and 913 plants, and you can add your own.	more › Tank JournalPRO › What's NewNotes For Recent Versions
+Add your own jobs to any tank, plus a Log tab, a clearer Money page and many fixes.	more › Tank JournalPRO › What's NewNotes For Recent Versions
+Closed What's New	more › Tank JournalPRO › Help & FeedbackReport A Problem, Send An Idea
+📤	more › Tank JournalPRO › Share SiphonSend It To A Friend
+Thanks For Sharing Siphon!	more › Tank JournalPRO › Share SiphonSend It To A Friend
+📤 Thanks For Sharing Siphon!	more › Tank JournalPRO › Share SiphonSend It To A Friend (toast)
+Page 1 Of 2	more › Pet Sitter SheetFeeding Days And Contacts For A Trip › Siphon ProUnlimited Tanks, Task Reminders, Cloud Backup
+Pet Sitter Sheet · Fri, Jan 1 – Wed, Jan 6	more › Pet Sitter SheetFeeding Days And Contacts For A Trip › Siphon ProUnlimited Tanks, Task Reminders, Cloud Backup
+Page 1	more › Pet Sitter SheetFeeding Days And Contacts For A Trip › Siphon ProUnlimited Tanks, Task Reminders, Cloud Backup
+January 1, 2027 – January 6, 2027 · 6 Days · Back Thu, Jan 7	more › Pet Sitter SheetFeeding Days And Contacts For A Trip › Siphon ProUnlimited Tanks, Task Reminders, Cloud Backup
+8 Harlequin Rasbora, 3 Otocinclus, 4 Amano Shrimp, 9 Neon Tetra, 2 Nerite Snail	more › Pet Sitter SheetFeeding Days And Contacts For A Trip › Siphon ProUnlimited Tanks, Task Reminders, Cloud Backup
+Feed: Micro Pellets Every Day	more › Pet Sitter SheetFeeding Days And Contacts For A Trip › Siphon ProUnlimited Tanks, Task Reminders, Cloud Backup
+How Much	more › Pet Sitter SheetFeeding Days And Contacts For A Trip › Siphon ProUnlimited Tanks, Task Reminders, Cloud Backup
+A Small Pinch: All Eaten In 2 Minutes (General Tip)	more › Pet Sitter SheetFeeding Days And Contacts For A Trip › Siphon ProUnlimited Tanks, Task Reminders, Cloud Backup
+How Often	more › Pet Sitter SheetFeeding Days And Contacts For A Trip › Siphon ProUnlimited Tanks, Task Reminders, Cloud Backup
+Every Day	more › Pet Sitter SheetFeeding Days And Contacts For A Trip › Siphon ProUnlimited Tanks, Task Reminders, Cloud Backup
+Which Days	more › Pet Sitter SheetFeeding Days And Contacts For A Trip › Siphon ProUnlimited Tanks, Task Reminders, Cloud Backup
+Every Day Of The Trip	more › Pet Sitter SheetFeeding Days And Contacts For A Trip › Siphon ProUnlimited Tanks, Task Reminders, Cloud Backup
+Check Every Day	more › Pet Sitter SheetFeeding Days And Contacts For A Trip › Siphon ProUnlimited Tanks, Task Reminders, Cloud Backup
+Temperature 72–80°F	more › Pet Sitter SheetFeeding Days And Contacts For A Trip › Siphon ProUnlimited Tanks, Task Reminders, Cloud Backup
+Count The Fish: All Swimming	more › Pet Sitter SheetFeeding Days And Contacts For A Trip › Siphon ProUnlimited Tanks, Task Reminders, Cloud Backup
+Filter Running And Bubbling	more › Pet Sitter SheetFeeding Days And Contacts For A Trip › Siphon ProUnlimited Tanks, Task Reminders, Cloud Backup
+Please Don't	more › Pet Sitter SheetFeeding Days And Contacts For A Trip › Siphon ProUnlimited Tanks, Task Reminders, Cloud Backup
+Don't Overfeed: Fish Can Go A Week Without Food	more › Pet Sitter SheetFeeding Days And Contacts For A Trip › Siphon ProUnlimited Tanks, Task Reminders, Cloud Backup
+Don't Clean The Filter	more › Pet Sitter SheetFeeding Days And Contacts For A Trip › Siphon ProUnlimited Tanks, Task Reminders, Cloud Backup
+Don't Change The Water Or Move Decorations	more › Pet Sitter SheetFeeding Days And Contacts For A Trip › Siphon ProUnlimited Tanks, Task Reminders, Cloud Backup
+Call Me If	more › Pet Sitter SheetFeeding Days And Contacts For A Trip › Siphon ProUnlimited Tanks, Task Reminders, Cloud Backup
+A Fish Is Dead Or Stuck To The Filter	more › Pet Sitter SheetFeeding Days And Contacts For A Trip › Siphon ProUnlimited Tanks, Task Reminders, Cloud Backup
+The Water Turns Cloudy Or Smells Bad	more › Pet Sitter SheetFeeding Days And Contacts For A Trip › Siphon ProUnlimited Tanks, Task Reminders, Cloud Backup
+The Filter, Heater Or Light Stops	more › Pet Sitter SheetFeeding Days And Contacts For A Trip › Siphon ProUnlimited Tanks, Task Reminders, Cloud Backup
+Water On The Floor Or A Crack In The Glass	more › Pet Sitter SheetFeeding Days And Contacts For A Trip › Siphon ProUnlimited Tanks, Task Reminders, Cloud Backup
+From The Care Guide	more › Pet Sitter SheetFeeding Days And Contacts For A Trip › Siphon ProUnlimited Tanks, Task Reminders, Cloud Backup
+Harlequin Rasboras eat both plant and meaty foods. Otocinclus graze on algae in the tank.	more › Pet Sitter SheetFeeding Days And Contacts For A Trip › Siphon ProUnlimited Tanks, Task Reminders, Cloud Backup
+📁 Backup Folder	more › Pet Sitter SheetFeeding Days And Contacts For A Trip › Restore From A Backup
+Basics	more › Maintenance DaysDue Dates On The Days You Do Tank Work › Add A Tank
+Name	more › Maintenance DaysDue Dates On The Days You Do Tank Work › Add A Tank
+Group	more › Maintenance DaysDue Dates On The Days You Do Tank Work › Add A Tank
+Amphibian	more › Maintenance DaysDue Dates On The Days You Do Tank Work › Add A Tank
+Planned (Not Set Up Yet)	more › Maintenance DaysDue Dates On The Days You Do Tank Work › Add A Tank
+Track Cycling (New Tank)	more › Maintenance DaysDue Dates On The Days You Do Tank Work › Add A Tank
+Size (Optional)	more › Maintenance DaysDue Dates On The Days You Do Tank Work › Add A Tank
+Dimensions (L × W × H)	more › Maintenance DaysDue Dates On The Days You Do Tank Work › Add A Tank
+Length	more › Maintenance DaysDue Dates On The Days You Do Tank Work › Add A Tank
+L	more › Maintenance DaysDue Dates On The Days You Do Tank Work › Add A Tank
+Width	more › Maintenance DaysDue Dates On The Days You Do Tank Work › Add A Tank
+W	more › Maintenance DaysDue Dates On The Days You Do Tank Work › Add A Tank
+Height	more › Maintenance DaysDue Dates On The Days You Do Tank Work › Add A Tank
+H	more › Maintenance DaysDue Dates On The Days You Do Tank Work › Add A Tank
+in	more › Maintenance DaysDue Dates On The Days You Do Tank Work › Add A Tank
+Start Note	more › Maintenance DaysDue Dates On The Days You Do Tank Work › Add A Tank
+Schedules	more › Maintenance DaysDue Dates On The Days You Do Tank Work › Add A Tank
+Due tasks show on Today. Phone notifications come with Siphon Pro.	more › Maintenance DaysDue Dates On The Days You Do Tank Work › Add A Tank
+Water Change Reminders?	more › Maintenance DaysDue Dates On The Days You Do Tank Work › Add A Tank
+Remind Me Every 7 Days	more › Maintenance DaysDue Dates On The Days You Do Tank Work › Add A Tank
+Just Track	more › Maintenance DaysDue Dates On The Days You Do Tank Work › Add A Tank
+Water Change Every (Days)	more › Maintenance DaysDue Dates On The Days You Do Tank Work › Add A Tank
+Test Every (Days)	more › Maintenance DaysDue Dates On The Days You Do Tank Work › Add A Tank
+Top Off Every (Days)	more › Maintenance DaysDue Dates On The Days You Do Tank Work › Add A Tank
+Feed Every (Days)	more › Maintenance DaysDue Dates On The Days You Do Tank Work › Add A Tank
+Usual Food	more › Maintenance DaysDue Dates On The Days You Do Tank Work › Add A Tank
+e.g. pellets	more › Maintenance DaysDue Dates On The Days You Do Tank Work › Add A Tank
+Fasting Days	more › Maintenance DaysDue Dates On The Days You Do Tank Work › Add A Tank
+Quarantine Tank	more › Maintenance DaysDue Dates On The Days You Do Tank Work › Add A Tank
+Quarantine Days	more › Maintenance DaysDue Dates On The Days You Do Tank Work › Add A Tank
+28	more › Maintenance DaysDue Dates On The Days You Do Tank Work › Add A Tank
++ Add Livestock	more › Maintenance DaysDue Dates On The Days You Do Tank Work › Add A Tank
+Equipment To Maintain	more › Maintenance DaysDue Dates On The Days You Do Tank Work › Add A Tank
++ Add Equipment	more › Maintenance DaysDue Dates On The Days You Do Tank Work › Add A Tank
+Water Targets	more › Maintenance DaysDue Dates On The Days You Do Tank Work › Add A Tank
+None (No Targets)	more › Maintenance DaysDue Dates On The Days You Do Tank Work › Add A Tank
+Tropical Community	more › Maintenance DaysDue Dates On The Days You Do Tank Work › Add A Tank
+Neocaridina Shrimp	more › Maintenance DaysDue Dates On The Days You Do Tank Work › Add A Tank
+Caridina Shrimp	more › Maintenance DaysDue Dates On The Days You Do Tank Work › Add A Tank
+Livebearers	more › Maintenance DaysDue Dates On The Days You Do Tank Work › Add A Tank
+African Cichlid (Rift Lake)	more › Maintenance DaysDue Dates On The Days You Do Tank Work › Add A Tank
+Soft / Acidic (Discus, Tetras)	more › Maintenance DaysDue Dates On The Days You Do Tank Work › Add A Tank
+Goldfish / Coldwater	more › Maintenance DaysDue Dates On The Days You Do Tank Work › Add A Tank
+Axolotl	more › Maintenance DaysDue Dates On The Days You Do Tank Work › Add A Tank
+Brackish	more › Maintenance DaysDue Dates On The Days You Do Tank Work › Add A Tank
+Saltwater (Fish Only / Reef)	more › Maintenance DaysDue Dates On The Days You Do Tank Work › Add A Tank
+Custom	more › Maintenance DaysDue Dates On The Days You Do Tank Work › Add A Tank
+Sample: Planted 20 (7 Values)	more › Maintenance DaysDue Dates On The Days You Do Tank Work › Add A Tank
+Water Values To Track	more › Maintenance DaysDue Dates On The Days You Do Tank Work › Add A Tank
++ Add Water Value	more › Maintenance DaysDue Dates On The Days You Do Tank Work › Add A Tank
++ Add Dose	more › Maintenance DaysDue Dates On The Days You Do Tank Work › Add A Tank
+Light For Plants	more › Maintenance DaysDue Dates On The Days You Do Tank Work › Add A Tank
+Low	more › Maintenance DaysDue Dates On The Days You Do Tank Work › Add A Tank
+Medium	more › Maintenance DaysDue Dates On The Days You Do Tank Work › Add A Tank
+High	more › Maintenance DaysDue Dates On The Days You Do Tank Work › Add A Tank
+No plants listed yet.	more › Maintenance DaysDue Dates On The Days You Do Tank Work › Add A Tank
++ Add Plant	more › Maintenance DaysDue Dates On The Days You Do Tank Work › Add A Tank
+Other Notes	more › Maintenance DaysDue Dates On The Days You Do Tank Work › Add A Tank
+Stock, equipment, lights or anything else	more › Maintenance DaysDue Dates On The Days You Do Tank Work › Add A Tank
+Stock Notes	more › Maintenance DaysDue Dates On The Days You Do Tank Work › Add A Tank
+Equipment Notes	more › Maintenance DaysDue Dates On The Days You Do Tank Work › Add A Tank
+Lights	more › Maintenance DaysDue Dates On The Days You Do Tank Work › Add A Tank
+Notes	more › Maintenance DaysDue Dates On The Days You Do Tank Work › Add A Tank
+Add Room Equipment	more › Maintenance DaysDue Dates On The Days You Do Tank Work › More Options
+Species & Plant Guide	more › Maintenance DaysDue Dates On The Days You Do Tank Work › More Options
+Plan A Tank	more › Maintenance DaysDue Dates On The Days You Do Tank Work › More Options
+No Supplies Tracked Yet	more › Maintenance DaysDue Dates On The Days You Do Tank Work › Supplies
+Add food, test kits or medicine to see when they run low.	more › Maintenance DaysDue Dates On The Days You Do Tank Work › Supplies
+Add A Supply	more › Maintenance DaysDue Dates On The Days You Do Tank Work › Supplies
+No Changes	more › Maintenance DaysDue Dates On The Days You Do Tank Work › Save

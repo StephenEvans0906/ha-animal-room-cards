@@ -1,0 +1,55 @@
+  · data: 500 animals, 179477 entries, log.json 59.85 MB, animals.json 0.62 MB, 10 Govee sensors with 90 days
+cold start 1 (scripts → Today drawn)            101809 ms 
+cold start 2 (scripts → Today drawn)            116886 ms 
+tab today                                         5251 ms sync=4286 nodes=4358 cost=model×0 0ms · 2 writes 120.94 MB
+tab animals                                       1114 ms sync=1071 nodes=5657 cost=model×0 0ms · 0 writes 0.00 MB
+tab log                                            256 ms sync=222 nodes=1058 cost=model×0 0ms · 0 writes 0.00 MB
+tab money                                          134 ms sync=100 nodes=162 cost=model×0 0ms · 0 writes 0.00 MB
+tab more                                           105 ms sync=69 nodes=242 cost=model×0 0ms · 0 writes 0.00 MB
+tab animals                                       1279 ms sync=1243 nodes=5657 cost=model×0 0ms · 0 writes 0.00 MB
+  · Animals: 500 rows drawn of 500; Show More: false
+Animals: other view                               1205 ms sync=934 nodes=6157 cost=model×0 0ms · 0 writes 0.00 MB
+Animals: back                                     1168 ms sync=948 nodes=5657
+Search: open                                       150 ms sync=111
+Search: type "p"                                  1319 ms sync=792 nodes=7442
+Search: type "py"                                 1449 ms sync=657 nodes=6470
+Search: type "pyt"                                1142 ms sync=831 nodes=6470
+Search: type "pyth"                               1062 ms sync=771 nodes=6470
+Search: type "pytho"                               962 ms sync=692 nodes=6470
+Search: type "python"                             1191 ms sync=763 nodes=6470
+  · search "python": 202 buttons in the sheet
+Search: type "pied 4"                             1079 ms sync=799 nodes=5677
+tab log (again)                                    216 ms sync=178 rows=120 nodes=1058
+Log: filter feed                                   207 ms sync=172 nodes=1084
+Log: Show More                                     526 ms sync=492 nodes=2788
+open an animal (with a sensor)                     352 ms sync=293 entries=301 nodes=290 cost=model×0 0ms · 0 writes 0.00 MB
+animal tab Overview                                 44 ms sync=6 nodes=290 svg=37 pts=87 cost=model×0 0ms · 0 writes 0.00 MB
+animal tab Growth                                  148 ms sync=112 nodes=414 svg=36 pts=146 cost=model×0 0ms · 0 writes 0.00 MB
+animal tab History                                 520 ms sync=485 nodes=3855 svg=630 pts=1032 cost=model×0 0ms · 0 writes 0.00 MB
+animal tab Photos                                  173 ms sync=85 nodes=186 svg=32 pts=55 cost=model×0 0ms · 0 writes 0.00 MB
+animal tab Details                                 150 ms sync=98 nodes=280 svg=39 pts=66 cost=model×0 0ms · 0 writes 0.00 MB
+chart prep: Govee histSeries 90 days (×1 of 10)      14 ms points=2328 series=181
+chart prep: Govee histSeries 7 days (×1 of 10)       7 ms points=2328 series=16
+✓ Fed (one tap) → toast                         107598 ms sync=791 toast=✅ Logged: Python 002 Mojave Fed · The Freezer Show cost=model×7 105692ms · 2 writes 119.70 MB
+Shed (one tap) → toast                          129886 ms sync=1676 waited=TIMEOUT toast=✅ Logged: Python 002 Mojave Shed · Complete (One P cost=model×7 126935ms · 2 writes 119.70 MB
+Weigh: open the sheet                              406 ms sync=370
+Weigh: Save → toast                             152187 ms sync=1861 waited=TIMEOUT toast=✅ Logged: Python 002 Mojave Weighed 812 g (28.6 oz cost=model×7 149162ms · 2 writes 119.70 MB
+Today: Feeding: Done For All 69: open              237 ms sync=187 rows=69 cost=model×0 0ms · 0 writes 0.00 MB
+Done For All: Save → toast                      173303 ms sync=25317 waited=TIMEOUT toast=✅ Logged: 69 Fed cost=model×7 146112ms · 2 writes 119.73 MB
+tab money                                          364 ms sync=326 nodes=160 cost=model×0 0ms · 0 writes 0.00 MB
+Backup: the file made (db.exportBackup)            180 ms size=60.50 MB
+Backup: Save Backup File → toast                   536 ms sync=340 toast=✅ Backup File Saved size=60.50 MB
+Restore: read the file → sheet                     734 ms sync=698 sheet=Restore This Backup?500 Animals, 179549 Log Entries, 6 Feeder Sizes.Everything o
+Restore: Restore → toast                         99933 ms sync=4 toast=✅ Restored 500 Animals And 179549 Log Entries cost=model×7 96020ms · 1 writes 60.50 MB
+  · after the restore: 179549 entries, 500 animals; files: 12 keys, animals.json 0.62 MB, log.json 59.88 MB, auto-backup.json.new 60.47 MB, auto-backup.json 60.47 MB, log.json.bak 59.85 MB, before-restore.json 60.50 MB
+Hand Over: make the file (730 entries)             427 ms sync=375 size=0.12 MB toast=✅ Records File Saved
+Hand Over: read it (readHandover)                   10 ms ok=true entries=730
+Hand Over: plan against this big phone (handoverPlan)     229 ms keys=name,entries,again,counts,total
+Hand Over: open it on a new phone (sheet)           33 ms 
+Hand Over: Add on the new phone → toast             92 ms toast=✅ Added Dragon 119 Clown With 730 Entries entries=730
+  · Govee module: true; sensors on animals: 10
+  · heap used 1499.55 MB, rss 1962.23 MB
+
+real	15m20.087s
+user	12m26.578s
+sys	0m5.225s

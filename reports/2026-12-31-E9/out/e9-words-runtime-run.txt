@@ -1,0 +1,15 @@
+
+===== siphon play: 184 taps, 739 distinct lines seen, 0 with the other store's words (203 s)
+
+===== siphon ios: 211 taps, 790 distinct lines seen, 3 with the other store's words (203 s)
+  «Bring your history from Excel, Google Sheets or another aquarium app: water tests, water changes, feeding, notes, livestock and purchases. Free, and nothing on the phone is replaced.»  — at tanks › ⚙️ Backup & Phone Data
+  «Spreadsheet files (CSV) open in Excel, Google Sheets or Numbers.»  — at more › Siphon ProUnlimited Tanks, Task Reminders, Widgets › Export A Backup File
+  «Android ? · Unknown Phone»  — at more › Siphon ProUnlimited Tanks, Task Reminders, Widgets › Report A Problem
+
+===== corkbark play: 256 taps, 3883 distinct lines seen, 0 with the other store's words (203 s)
+
+===== corkbark ios: 247 taps, 3870 distinct lines seen, 0 with the other store's words (202 s)
+
+===== leaflitter play: 206 taps, 1012 distinct lines seen, 0 with the other store's words (202 s)
+
+===== leaflitter ios: 217 taps, 992 distinct lines seen, 0 with the other store's words (203 s)
