@@ -17,7 +17,7 @@ Thanks for testing Corkbark! New:
 • Free temp and humidity charts
 • Free What's Normal tips
 • One daily reminder summary
-• On These Days for jobs
+• Add A Job, with On These Days
 • Spreadsheet import brings it all
 • Thaw card and What To Buy
 • Weekly Automatic Backup

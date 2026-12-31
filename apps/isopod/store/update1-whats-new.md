@@ -19,9 +19,9 @@ Thanks for testing Leaflitter! New:
 • Trades and refunds kept apart
 • Pro: claims, holds, shipping costs
 • One nightly reminder summary
-• On These Days for jobs
+• Add A Job, with On These Days
 • Import keeps lineage, Undo Last Import
-• Weekly Automatic Backup
+• Automatic Backup, Cloud Backup (Pro)
 • Many fixes
 ```
 

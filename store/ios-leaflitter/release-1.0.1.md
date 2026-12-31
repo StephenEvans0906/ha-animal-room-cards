@@ -27,7 +27,7 @@ Thanks for using Leaflitter! New in this update:
 • Add A Job: give any colony its own jobs, every few days, On These Days (any mix of Sun to Sat) or just once.
 • Import From A Spreadsheet keeps species, lineage and racks, with Undo Last Import. Select archives several colonies at once.
 • Export makes a file that imports back the same, and a split keeps its line and moves a generation on (F2 → F3).
-• A weekly Automatic Backup on your phone, free, and a bigger species guide: 201 species and morphs plus 7 springtail cultures.
+• A weekly Automatic Backup on your phone, free, and a bigger species guide: 201 species and morphs plus 7 springtail cultures, with Add Your Own Species.
 • Now on iPad, plus easier screen reader and keyboard use, Reduce Motion, no cut-off text with large text, and many smaller fixes.
 ```
 
