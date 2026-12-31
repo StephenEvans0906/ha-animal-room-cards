@@ -150,6 +150,10 @@
     "ac27e197": {
       "subject": "Siphon: Planned tanks follow the List / Photo Cards choice (no tall empty card in List)",
       "covers": "skip: not in the submitted build (after 0fb5573e)"
+    },
+    "e91ae0af": {
+      "subject": "Siphon: Planned tanks line up with Your Tanks (same width)",
+      "covers": "skip: not in the submitted build (after 0fb5573e)"
     }
   }
 }
