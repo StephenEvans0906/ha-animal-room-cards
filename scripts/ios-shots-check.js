@@ -6,7 +6,7 @@ const APPS = { Siphon: "6851736963", Corkbark: "6853262620", Leaflitter: "685326
 async function get(p) {
   const r = await fetch("https://api.appstoreconnect.apple.com/v1/" + p, { headers: { Authorization: "Bearer " + token() } });
   const j = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(`Apple said ${r.status} for ${p.split("?")[0]}`);
+  if (!r.ok) throw new Error(`Apple said ${r.status} for ${p.split("?")[0]}: ` + (j.errors || []).map((e) => e.detail || e.title).join("; "));
   return j;
 }
 (async () => {
@@ -20,7 +20,7 @@ async function get(p) {
       for (const l of locs) {
         const sets = (await get(`appStoreVersionLocalizations/${l.id}/appScreenshotSets?fields[appScreenshotSets]=screenshotDisplayType`)).data;
         for (const s of sets) {
-          const shots = (await get(`appScreenshotSets/${s.id}/appScreenshots?fields[appScreenshots]=fileName,assetDeliveryState,uploadedDate`)).data;
+          const shots = (await get(`appScreenshotSets/${s.id}/appScreenshots?fields[appScreenshots]=fileName,assetDeliveryState`)).data;
           const st = [...new Set(shots.map((x) => ((x.attributes.assetDeliveryState || {}).state || "?")))].join("/");
           console.log(`   ${l.attributes.locale} ${s.attributes.screenshotDisplayType}: ${shots.length} (${st}) ${shots.slice(0, 3).map((x) => x.attributes.fileName).join(", ")}${shots.length > 3 ? ", …" : ""}`);
         }
