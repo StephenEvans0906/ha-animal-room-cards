@@ -140,8 +140,24 @@ only for things that used to work and now don't, or two fixes that fight each ot
 Cloud Backup and Restore between two phones in all three apps, Siphon's Home Assistant sync both ways, a restore onto a
 phone that already has data, an older app reading a newer backup, and Pro bought on one phone then restored on the other.
 
-## R13b. Re-check the E8-E14 fixes (⏸ until Claude marks it ready; about 60 credit)
-Same as R13a for E8-E14, once those fixes are merged (helpers claude/f-siphon, f-corkbark, f-leaflitter, f-perf, f-shared).
+## E17. Home Assistant side in depth (Ready: main 3ba1b19a or later; about 40 credit)
+Credit check (Stephen, Dec 31 late): 256 of 500 used, about 244 left. Fix helpers are changing the apps tonight, so these
+three items stay in areas the helpers aren't touching; don't re-report anything already in an E/R13a/E15/E16 report.
+The dashboard cards (Fish, Reptile, Isopod rooms and the Morning Brief) against the apps: the same data must give the same
+due dates, targets (day and night), Money, lines and wording. Siphon's Home Assistant link both ways at scale, with HA
+restarts, a slow or offline HA, and two phones. The scripts the cards call: every button confirms success or failure.
+
+## E18. Corkbark breeding and genetics in depth (Ready: main 3ba1b19a or later; about 30 credit)
+Pairings, clutches, incubation, hatch-outs and the Genetics Calculator for the common morph sets (ball python, leopard
+gecko, corn snake, crested gecko, bearded dragon): wrong odds, het/possible-het handling, line breeding, names and lineage
+carried through, Free vs Pro limits on hatchlings, and what the share card and PDFs say.
+
+## E19. Leaflitter sales, claims and Money in depth (Ready: main 3ba1b19a or later; about 30 credit)
+Claims, holds, sales, shipping charged / postage paid, refunds, losses after shipping, Money by month and year, CSV export
+for taxes, and how a split or rename moves sales history. Compare with what a keeper selling at expos would need.
+
+## R13b. Re-check the E8-E14 and R13a/E15/E16 fixes (⏸ until Claude marks it ready; about 60 credit)
+Same as R13a for E8-E14, R13a, E15 and E16, once those fixes are merged (helpers claude/f-siphon, f-corkbark, f-leaflitter, f-perf, f-shared).
 Re-run Duet's E11 benchmarks and report before/after numbers.
 
 ## R14. Final go / no-go on the release candidate (Jan 7, the last day's credit)

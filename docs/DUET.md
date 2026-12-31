@@ -39,10 +39,13 @@ Claude updates this queue after each report.
 | Item | Prompt | Status |
 |---|---|---|
 | R14. Final go / no-go on the release candidate (Jan 7) | docs/duet-campaign4.md, section R14 | ⏸ until Claude names the build |
-| R13b. Re-check the E8-E14 fixes | docs/duet-campaign4.md, section R13b | ⏸ until the E8-E14 fixes are in (about 60 credit) |
-| E16. Two phones, one keeper | docs/duet-campaign4.md, section E16 | Ready (main 2bcff42b or later; about 30 credit) |
-| E15. Regression sweep after 60+ fixes | docs/duet-campaign4.md, section E15 | Ready (main 2bcff42b or later; about 40 credit) |
-| R13a. Re-check the E1-E7 fixes | docs/duet-campaign4.md, section R13a | Ready (main 2bcff42b or later; about 50 credit; do this first) |
+| R13b. Re-check the E8-E14 and R13a/E15/E16 fixes | docs/duet-campaign4.md, section R13b | ⏸ until the E8-E14 fixes are in (about 60 credit) |
+| E19. Leaflitter sales, claims and Money in depth | docs/duet-campaign4.md, section E19 | Ready (main 3ba1b19a or later; about 30 credit) |
+| E18. Corkbark breeding and genetics in depth | docs/duet-campaign4.md, section E18 | Ready (main 3ba1b19a or later; about 30 credit) |
+| E17. Home Assistant side in depth | docs/duet-campaign4.md, section E17 | Ready (main 3ba1b19a or later; about 40 credit) |
+| E16. Two phones, one keeper | docs/duet-campaign4.md, section E16 | ✅ 2026-12-31 (reports on duet-reports; fixes in progress) |
+| E15. Regression sweep after 60+ fixes | docs/duet-campaign4.md, section E15 | ✅ 2026-12-31 (reports on duet-reports; fixes in progress) |
+| R13a. Re-check the E1-E7 fixes | docs/duet-campaign4.md, section R13a | ✅ 2026-12-31 (reports on duet-reports; fixes in progress) |
 | E1. Every byte survives: upgrades from every store build, backups, imports (all 3 apps) | docs/duet-campaign4.md, section E1 | ✅ 2026-12-31 (reports on duet-reports; fixes: E1-E7 merged in 2bcff42b, E8-E14 in progress) |
 | E2. Dates: the new year, time zones, DST, leap years | docs/duet-campaign4.md, section E2 | ✅ 2026-12-31 (reports on duet-reports; fixes: E1-E7 merged in 2bcff42b, E8-E14 in progress) |
 | E3. Siphon: simulated keepers, day by day (long runs) | docs/duet-campaign4.md, section E3 | ✅ 2026-12-31 (reports on duet-reports; fixes: E1-E7 merged in 2bcff42b, E8-E14 in progress) |
