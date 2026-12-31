@@ -120,11 +120,11 @@ const STYLE = `
 .calc .cxcp:active { background: var(--secondary-background-color); }
 .calc .cxnote { margin-top: 6px; }
 .calc .cxacts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-.calc .cxacts > button { flex: 1 1 auto; min-height: 44px; }
+.calc .cxacts > button { flex: 1 1 auto; min-height: 48px; }
 .calc .cxchips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .calc .cxchip { min-height: 44px; padding: 4px 12px; border-radius: 999px; border: 1px solid var(--t-accent, var(--primary-color)); background: rgba(63, 200, 192, .12); color: var(--primary-text-color); font: inherit; font-size: .85em; font-weight: 600; cursor: pointer; }
 .calc .cxseg { display: flex; gap: 6px; margin-top: 8px; }
-.calc .cxseg .segb { min-height: 44px; border: 1px solid var(--divider-color); border-radius: 10px; background: var(--secondary-background-color); color: var(--primary-text-color); font: inherit; font-weight: 600; }
+.calc .cxseg .segb { min-height: 48px; border: 1px solid var(--divider-color); border-radius: 10px; background: var(--secondary-background-color); color: var(--primary-text-color); font: inherit; font-weight: 600; }
 .calc .cxseg .segb.on { background: var(--t-accent, var(--primary-color)); border-color: var(--t-accent, var(--primary-color)); color: #04161c; }
 .calc .cxconv { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 6px; align-items: end; }
 .calc .cxconv .cxeq { padding-bottom: 12px; color: var(--secondary-text-color); }

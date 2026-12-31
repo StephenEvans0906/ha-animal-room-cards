@@ -624,7 +624,7 @@ ${[["mtfa",c=>`.mt-grid${c} .mt-x { display: none; } .mt-grid${c} .mt-w { displa
 .shsw { flex: none; display: inline-flex; gap: 3px; align-items: center; justify-content: center; width: 34px; height: 26px; border-radius: 7px; border: 1px solid; }
 .shsw i { width: 8px; height: 8px; border-radius: 50%; }
 .shchips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-.shchips .segb { flex: 0 1 auto; min-height: 40px; padding: 6px 12px; border-radius: 20px; overflow-wrap: anywhere; }
+.shchips .segb { flex: 0 1 auto; min-height: 48px; padding: 6px 12px; border-radius: 20px; overflow-wrap: anywhere; }
 .shchips .segb[disabled] { opacity: .55; cursor: default; }
 .shsub { margin-top: 6px; padding-left: 10px; border-left: 2px solid var(--t-line, var(--divider-color)); }
 .shbtn { padding: 0 12px; }
