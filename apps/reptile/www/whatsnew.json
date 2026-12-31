@@ -6,7 +6,7 @@
    "ios": "1.0.2",
    "lines": [
     "Govee sensors (Pro): live temperature and humidity, and charts that fill in.",
-    "No sensor yet? Tap the temperature tile to add one. Share Corkbark from More.",
+    "Pro with no sensor yet? Tap the temperature tile to add one. Share Corkbark from More.",
     "Forms stay put when the keyboard closes, and tabs stay in view with large text."
    ]
   },

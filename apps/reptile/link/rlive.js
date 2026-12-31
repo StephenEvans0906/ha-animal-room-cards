@@ -54,7 +54,8 @@
   // the ranges at an hour (0-23): { phase: "day" | "night" | "ramp", t, rh }
   function rangesAt(tg, hr) {
     if (!tg) return { phase: "day", t: null, rh: null };
-    if (!isNum(tg.dayStart) || !isNum(tg.dayEnd)) return { phase: "day", t: tg.tDay || tg.tNight || null, rh: tg.rhDay || tg.rhNight || null };
+    // no Lights On / Off on the record (the app's own form has none): 7 am to 7 pm, as rgovee.js (Duet E6 #1, Dec 31 2026)
+    if (!isNum(tg.dayStart) || !isNum(tg.dayEnd)) tg = { ...tg, dayStart: 7, dayEnd: 19, tDay: tg.tDay || tg.tNight, tNight: tg.tNight || tg.tDay, rhDay: tg.rhDay || tg.rhNight, rhNight: tg.rhNight || tg.rhDay };
     const day = hr >= tg.dayStart && hr < tg.dayEnd;
     const ramp = (hr >= tg.dayStart && hr < tg.dayStart + 2) || (hr >= tg.dayEnd && hr < tg.dayEnd + 2);
     if (ramp) return { phase: "ramp", t: span(tg.tDay, tg.tNight), rh: span(tg.rhDay, tg.rhNight) };

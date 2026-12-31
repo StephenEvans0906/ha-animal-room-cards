@@ -278,6 +278,8 @@
   // run(fn): fn changes db.lists (returns {msg} or {error}); saved, then the screen redraws and the toast offers Undo
   async function run(fn, opts = {}) {
     while (holding) await hold;
+    // (a background save running: the tap waits for it, it isn't dropped: Duet E6 #6)
+    while (quietOn) await new Promise((r) => setTimeout(r, 20));
     if (busy) return false;
     busy = true;
     const before = db.snapshot();
@@ -308,10 +310,11 @@
     } finally { busy = false; }
   }
   // a background save with no toast, no Undo and no sheet closed (Govee sensor history, rgovee.js): busy → false (tried later)
+  let quietOn = false;
   async function quiet(fn) {
     while (holding) await hold;
     if (busy) return false;
-    busy = true;
+    busy = true; quietOn = true;
     const before = db.snapshot();
     try {
       const r = fn();
@@ -319,7 +322,7 @@
       await db.save();
       refresh(); if (!ui.sheet) render();
       return true;
-    } catch (e) { db.restore(before); refresh(); return false; } finally { busy = false; }
+    } catch (e) { db.restore(before); refresh(); return false; } finally { busy = false; quietOn = false; }
   }
   // ReptileLogic's records, with the app's own ids ("app-…") so they never clash with Home Assistant's ("ha-…")
   const appIds = (plan) => { [...plan.adds, ...plan.updates].forEach((o) => { if (o.entity_id === "todo.reptile_log") { const d = JSON.parse(o.description); if (/^ha-/.test(d.id)) d.id = "app-" + d.id.slice(3); o.description = JSON.stringify(d); } }); return plan; };
@@ -1358,7 +1361,8 @@
     const from = M.addDays(model.today, -90), rd = a.logs.filter((l) => l.d.type === "reading" && M.realDate(l.d.date) && l.d.date >= from && l.d.date <= model.today);
     let ha = null; /*@test*/if (LINK && LINK.live && W.CorkbarkLive) ha = LINK.live.history(a, from, model.today);/*@end-test*/ // (test builds: the owner's sensors fill dates without a logged reading; never saved)
     // Pro: the Govee sensor's readings heard while the app was open (rgovee.js goveeHist; test6114)
-    const gh = GV && Gate.isPro() ? GV.hist(a) : [], gv = gh.length ? W.CorkbarkGovee.histSeries(gh, a.tgt, from, model.today) : null;
+    // (shown after Pro ends too: the readings already saved stay theirs, as the listing says: Duet E4 #9)
+    const gh = GV ? GV.hist(a) : [], gv = gh.length ? W.CorkbarkGovee.histSeries(gh, a.tgt, from, model.today) : null;
     const gvNote = gv && gv.n ? `📡 Includes your Govee sensor${gv.fine ? "" : ": a day and a night average for each date without a logged reading"}. ${W.CorkbarkGovee.sensorOf(a) && W.CorkbarkGovee.sensorOf(a).src === "cloud" ? `Govee Cloud is read only while ${CFG.appName} is open, so gaps mean the app was closed.` : `Bluetooth reads only while ${CFG.appName} is open near the sensor, so gaps mean the phone was away.`}` : "";
     return [["tempF", "t", "Temperature", "°F"], ["rh", "rh", "Humidity", "%"]].map(([f, tk, title, unit]) => {
       const logged = (night) => rd.filter((l) => !!l.d.night === night && M.num(l.d[f]) != null).map((l) => ({ date: l.d.date, v: +l.d[f] }));
@@ -1367,7 +1371,7 @@
       const bands = [["day", "Day"], ["night", "Night"]].map(([k, t]) => { const r = M.rangeOf(a.tgt, tk + t); return r ? { k, lo: r[0], hi: r[1] } : null; }).filter(Boolean);
       const fmt = (v) => `${M.fmtG(Math.round(v))}${unit === "%" ? "%" : " °F"}`;
       const newest = (p) => (p.length ? `${fmt(p[p.length - 1].v)} ${M.ago(p[p.length - 1].date, model.today)}` : "");
-      const svg = RS().rangeChart([{ k: "day", pts: day }, { k: "night", pts: night }], bands, { fmt, label: `${title}: ${day.length} day and ${night.length} night readings in the last 90 days` });
+      const svg = RS().rangeChart([{ k: "day", pts: day }, { k: "night", pts: night }], bands, { fmt, ...(unit === "%" ? { min: 0, max: 100 } : {}), label: `${title}: ${day.length} day and ${night.length} night readings in the last 90 days` });
       const read = [day.length ? `Day <b>${esc(newest(day))}</b>` : "", night.length ? `Night <b>${esc(newest(night))}</b>` : ""].filter(Boolean).join(" · ");
       return `<div class="sect" role="heading" aria-level="2">${title}</div><div class="card"><div class="gchart">${svg}</div><div class="gread small">${read}</div><div class="glegend small muted"><span class="gkey day" aria-hidden="true"></span>Day <span class="gkey night" aria-hidden="true"></span>Night${bands.length ? ` <span class="gkey band" aria-hidden="true"></span>Target` : ""}</div>${ha && ha.note ? `<div class="small muted">${esc(ha.note)}</div>` : ""}${gvNote ? `<div class="small muted gvnote">${esc(gvNote)}</div>` : ""}</div>`;
     }).join("");
@@ -2095,7 +2099,7 @@
         extra = `<label for="f_prey">Food <span class="opt">(Optional)</span></label><div class="pick" role="group" aria-label="Pick A Food">${picks.map((n) => `<button type="button" data-act="pickprey" data-v="${esc(n)}" aria-pressed="${fold(lastPrey) === fold(n)}">${esc(n)}</button>`).join("")}</div><input id="f_prey" value="${esc(lastPrey)}" autocomplete="off" maxlength="80" aria-label="Food" placeholder="Or type what you fed">${k === "feed" ? `<div class="row2"><label>How Many <span class="opt">(Optional)</span><input id="f_cnt" inputmode="numeric"></label><div></div></div>${dustRow}` : ""}`;
       }
       else if (k === "feed" || k === "refuse") extra = `${k === "feed" && eatsRodents(a) ? (() => { const p = a.preySize, cur = fold(a.prey || ""); return `<label>Rodent <span class="opt">(Optional: fills Prey and its usual weight)</span></label><div class="pick" role="group" aria-label="Pick A Rodent">${RODENTS.map(([n, g0]) => { const fz = fzNamed(n), g = fz && fz.grams ? fz.grams : g0; return `<button type="button" data-act="pickrodent" data-v="${esc(n)}" data-g="${g}"${fz ? ` data-fz="${esc(fz.id)}"` : ""} aria-pressed="${cur === fold(n)}"${p && g >= p.aim[0] && g <= p.aim[1] ? ' class="fit"' : ""}>${esc(n)} <span class="muted small">${esc(M.fmtG(g))} g</span></button>`; }).join("")}</div>${p ? `<div class="hint">Aim For ${esc(M.fmtG(p.aim[0]))}–${esc(M.fmtG(p.aim[1]))} g (${p.lo}–${p.hi}% Of ${esc(M.fmtWeight(p.w))})</div>` : ""}`; })() : ""}${model.freezer.length ? `<label>Feeder<select id="f_fz">${fzSel(a && a.freezerItem)}</select></label>` : ""}<div class="row2"><label>Prey <span class="opt">(Optional)</span><input id="f_prey" value="${esc(a ? a.prey : "")}" autocomplete="off" maxlength="80"></label><label>Prey Weight (g) <span class="opt">(Optional)</span><input id="f_preyg" inputmode="decimal" value="${esc((() => { const f = a && model.freezer.find((x) => x.id === a.freezerItem); return f && f.grams ? M.fmtG(f.grams) : ""; })())}"></label></div>${model.freezer.length ? `<label class="check"><input type="checkbox" id="f_pull" ${a && a.freezerItem && !pulledFor(a) ? "checked" : ""}> Take One Out Of The Freezer Count</label>${a && a.freezerItem && pulledFor(a) ? `<div class="hint">One Was Already Pulled For This Feed</div>` : ""}` : ""}`;
-      if (k === "reading") { const rr = (key) => a && M.rangeOf(a.tgt, key); const night = s.night != null ? s.night : new Date(now()).getHours() >= 19 || new Date(now()).getHours() < 7; const hum = `<label>Humidity (%) <span class="opt">(Optional)</span><input id="f_rh" inputmode="decimal"></label>`, tmp = `<label>Temp (°F) <span class="opt">(Optional)</span><input id="f_tf" inputmode="decimal"></label>`; extra = `<label>Taken</label><div class="pick" role="group">${[["0", "Day"], ["1", "Night"]].map(([v, t]) => `<button type="button" data-act="pickn" data-v="${v}" aria-pressed="${(v === "1") === night}">${t}</button>`).join("")}</div><div class="row2">${a && a.group === "amphibian" ? hum + tmp : tmp + hum}</div>${a && a.targets.length ? `<div class="hint">Targets: ${esc(a.targets.map((t) => `${t.label} ${fmtRange(t)}`).join(" · "))}</div>` : `<div class="hint">Set targets in Edit to get a warning when a reading is off.</div>`}`; }
+      if (k === "reading") { const rr = (key) => a && M.rangeOf(a.tgt, key); const night = s.night != null ? s.night : W.CorkbarkGovee ? W.CorkbarkGovee.isNight(a && a.tgt, now()) : new Date(now()).getHours() >= 19 || new Date(now()).getHours() < 7; const hum = `<label>Humidity (%) <span class="opt">(Optional)</span><input id="f_rh" inputmode="decimal"></label>`, tmp = `<label>Temp (°F) <span class="opt">(Optional)</span><input id="f_tf" inputmode="decimal"></label>`; extra = `<label>Taken</label><div class="pick" role="group">${[["0", "Day"], ["1", "Night"]].map(([v, t]) => `<button type="button" data-act="pickn" data-v="${v}" aria-pressed="${(v === "1") === night}">${t}</button>`).join("")}</div><div class="row2">${a && a.group === "amphibian" ? hum + tmp : tmp + hum}</div>${a && a.targets.length ? `<div class="hint">Targets: ${esc(a.targets.map((t) => `${t.label} ${fmtRange(t)}`).join(" · "))}</div>` : `<div class="hint">Set targets in Edit to get a warning when a reading is off.</div>`}`; }
       if (k === "weight") extra = `<label>Weight (g)<input id="f_g" inputmode="decimal" autofocus aria-describedby="f_oz"></label><div class="hint" id="f_oz">${a && a.lastW ? `Last: ${esc(M.fmtWeight(a.lastW.g))}` : ""}</div><label>Length (in) <span class="opt">(Optional)</span><input id="f_len" inputmode="decimal"></label>`;
       if (k === "shed") extra = `<label>Shed</label><div class="pick" role="group">${M.QPICK.map((q) => [q, M.QUALITY[q]]).map(([q, t], i) => `<button type="button" data-act="pickq" data-v="${q}" aria-pressed="${i === 0}">${t}</button>`).join("")}</div>`;
       if (k === "care") extra = `<label>What<select id="f_care">${M.careOf(a).map(([c, n]) => `<option value="${c}" ${c === s.care ? "selected" : ""}>${esc(n)}</option>`).join("")}</select></label>`;
@@ -3809,6 +3813,7 @@
     startBilling();
     try { const A = W.Capacitor && W.Capacitor.Plugins && W.Capacitor.Plugins.App; if (A && A.getInfo) A.getInfo().then((i) => { if (i && i.version) { appVer = String(i.version).slice(0, 20); if (ui.tab === "more") render(); } }).catch(() => {}); } catch (e) { /* (no version: the build number alone) */ }
     render(); pushWidget();
+    if (GV && GV.start) GV.start(); // (Govee: listening from a cold start, not only once a sensor animal's page opens)
     // a save cut off last time (the app closed mid-save) was finished from its journal (rstore.js): said once, by name
     if (db.recovered && db.recovered.length) { const NM = { animals: "Animals", log: "Log", freezer: "Freezer", supplies: "Supplies", deleted: "Deleted Items", settings: "Settings" }; setTimeout(() => toast(`✅ A Change Cut Off Last Time Was Finished: ${db.recovered.map((n) => NM[n] || n).join(", ")}`), 400); }
     startUpdates();
