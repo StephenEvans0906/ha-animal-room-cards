@@ -34,6 +34,10 @@
     "bb785035": {
       "subject": "Livestock names wrap at spaces, not mid-word, on a narrow dashboard (test5009 in CI)",
       "covers": "Long livestock names wrap between words instead of mid-word"
+    },
+    "3fc894c3": {
+      "subject": "Siphon iPhone 1.0.5 prep: iPad on, version 1.0.5, What's New and coverage",
+      "covers": "Now on iPad: Siphon fits the iPad's screen in every orientation"
     }
   }
 }
