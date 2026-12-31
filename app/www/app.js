@@ -890,6 +890,13 @@
     const gone = (parsed.missing || []).filter((l) => LIST_WORDS[l]).map((l) => LIST_WORDS[l]);
     if (gone.length) bits.push(`⚠️ this file has no ${gone.join(" or ")}${store.isEmpty() ? "" : ": those would be emptied on the phone"}`);
     if (!store.isEmpty()) bits.push("this replaces everything on the phone now");
+    // (E4 #14, Rule 0: what this phone has that the file doesn't, said before Replace Everything)
+    if (!store.isEmpty() && parsed.lists) {
+      const idOf = (it) => { try { const d = JSON.parse(it.description); return d && d.id != null ? String(d.id) : null; } catch (e) { return null; } };
+      const miss = (n) => { const f = new Set((parsed.lists[n] || []).map(idOf).filter(Boolean)); return (store.lists[n] || []).filter((it) => idOf(it) && !f.has(idOf(it))).length; };
+      const nt = miss("tanks"), nl = miss("log"), lost = [nt ? plural(nt, "tank") : "", nl ? plural(nl, "log entry", "log entries") : ""].filter(Boolean);
+      if (lost.length) bits.push(`⚠️ ${lost.join(" and ")} on this phone ${nt + nl === 1 ? "isn't" : "aren't"} in this file and would be lost`);
+    }
     // Siphon Free: say before Import which tanks won't stay active (the most used 3 do)
     const over = overLimitIn(parsed && parsed.lists);
     if (over.length) bits.push(limitWarn(over));

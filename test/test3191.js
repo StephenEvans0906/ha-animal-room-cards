@@ -19,7 +19,9 @@ const { item, J, boot, act, sherr, sleep } = require("./corkbark-d9-rig.js");
     }
   }
   assert.strictEqual(await logIt("weight", { f_g: "3.5" }), ""); assert.strictEqual(last().grams, 3.5);
-  assert.strictEqual(await logIt("weight", { f_g: "1,250" }), ""); assert.strictEqual(last().grams, 1250, "a thousands comma");
+  // (1250 g after 3.5 g is asked about once, Duet E4 #11: Save again keeps it)
+  assert.strictEqual(await logIt("weight", { f_g: "1,250" }), "⚠️ 1250 g Is 357× Pip's Last Weight (3.5 g): Tap Save Again To Keep It");
+  T.$('#sheethost [data-act="save"]').click(); await sleep(100); assert.strictEqual(last().grams, 1250, "a thousands comma");
   assert.strictEqual(await logIt("weight", { f_g: "1,250.5" }), ""); assert.strictEqual(last().grams, 1250.5);
   assert.strictEqual(await logIt("med", { f_what: "Baytril", f_dose: "0.05" }), ""); assert.strictEqual(last().doseMl, 0.05);
   // money: Purchase with "$1,250.50"

@@ -94,8 +94,8 @@ REMINDERS AND WIDGET
 • A Due Today widget for your Home Screen
 
 FREE, WITH AN OPTIONAL CORKBARK PRO
-• Corkbark Free has every feature for up to 5 active animals (archived animals don't count)
-• Corkbark Pro removes the limit: Monthly ($3.99), Yearly ($29.99, 7-day free trial for new subscribers) or Lifetime ($69.99, one payment)
+• Corkbark Free: up to 5 active animals (archived ones don't count)
+• Corkbark Pro removes the limit and adds Genetics and Govee sensors: Monthly ($3.99), Yearly ($29.99, 7-day free trial for new subscribers) or Lifetime ($69.99, one payment)
 • Payment is charged to your Apple Account. Subscriptions renew automatically unless canceled at least 24 hours before the end of the current period; manage or cancel in Settings › your name › Subscriptions. If Pro ends, nothing is deleted or locked; adding past 5 active animals asks for Pro
 
 YOUR DATA STAYS YOURS
@@ -162,7 +162,7 @@ have it, and only if it is a free 7-day offer (`www/rbilling.js`).
 
 ```
 No account or sign-in. To try the app quickly, tap Try With Sample Animals on the first screen: sample animals with a few months of feedings, sheds and weights (they don't count toward the free limit and can be removed in one tap).
-Corkbark Pro (Monthly, Yearly with a 7-day free trial, or Lifetime) is offered in More > Corkbark Pro, and appears when adding a 6th active animal. Free covers every feature for up to 5 active animals; Pro removes the limit and adds nothing else.
+Corkbark Pro (Monthly, Yearly with a 7-day free trial, or Lifetime) is offered in More > Corkbark Pro, and appears when adding a 6th active animal. Free covers feeding, care, breeding and backups for up to 5 active animals; Pro removes the limit and adds the Genetics Calculator (More > Genetics Calculator) and Govee sensor readings (an animal's Details tab).
 Restore Purchase is on the same Corkbark Pro screen.
 Widget: touch and hold the Home Screen > Edit > Add Widget > Corkbark (Due Today).
 All data stays on the device; the app makes no network requests of its own besides the App Store and a public version check.

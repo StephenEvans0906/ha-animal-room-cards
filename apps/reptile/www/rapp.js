@@ -28,6 +28,8 @@
   const KI = W.APPKIT ? W.APPKIT.icon : null;
 
   let db = null, model = null, build = null, billing = null;
+  // (E1 #7: the store version as the phone has it, 1.0.2 and on, never a fixed "Version 1.0")
+  let appVer = null;
   const storeBuild = () => !!(build && (build.store === "play" || build.store === "ios"));
   // the iPhone build (an App Store build, or the app running on iOS): its words name the App Store and Settings, never Google Play or Android
   const iosApp = () => !!(build && build.store === "ios") || !!(W.Capacitor && W.Capacitor.getPlatform && W.Capacitor.getPlatform() === "ios");
@@ -140,12 +142,16 @@
   // rows the model doesn't make: live cultures (rfeeders.js) and yearly checkups; sorted in as the model sorts (test2120, test2132)
   // New Arrival Checklist on Today (corkfix #9): a started checklist's dated steps that are due or past (the feed step is
   // Today's own feed row); an offered one is one row with Start
+  const ARRIVAL_TODAY_DAYS = 14;
   function arrivalRows(m) {
     const out = [];
     m.active.forEach((a) => {
       let v = null; try { v = M.arrivalView(a.arrival, m.today, a.logs); } catch (e) { v = null; }
       if (!v || v.allDone || v.state === "dismissed") return;
       if (v.state === "offer") { if (M.daysBetween(v.on, m.today) <= 7) out.push({ kind: "arrival", offer: true, state: "due", a, text: "New Arrival Checklist Ready", rank: 2 }); return; }
+      // (E4 #18: its steps are for the first week; two weeks after arrival the ones not checked off leave Today, still on the
+      // animal's page, as an offered one leaves after 7 days: never "Leave Alone 5–7 Days (176d late)")
+      if (v.on && M.daysBetween(v.on, m.today) > ARRIVAL_TODAY_DAYS) return;
       v.steps.filter((st) => !st.done && st.dueDate && st.dueDate <= m.today && st.log !== "feed").forEach((st) => out.push({ kind: "arrival", state: st.dueDate < m.today ? "late" : "due", a, step: st, text: `Arrival: ${st.t.replace(/ °F/g, "\u00a0°F")}`, rank: 1, late: M.daysBetween(st.dueDate, m.today) }));
     });
     return out;
@@ -330,14 +336,21 @@
   }
 
   // ---------- widget (Android home screen; the native side keeps the last rows) ----------
+  // (E4 #17: the next 6 days are 6 more builds of the whole model; they run just after the tap has drawn, not inside it,
+  // and taps close together build them once)
+  let widgetT = null;
   function pushWidget() {
-    try {
-      const P = W.Capacitor && W.Capacitor.Plugins && W.Capacitor.Plugins.ReptileWidget;
-      const later = []; for (let i = 1; i < 7; i++) later.push(M.build(db.lists, { today: M.addDays(model.today, i), settings: db.settings }));
-      const data = JSON.stringify(M.widgetData(model, later));
-      W.__widget = data;
-      if (P && P.update) P.update({ data }).catch(() => {});
-    } catch (e) { /* the widget is optional */ }
+    if (widgetT) return;
+    widgetT = W.setTimeout(() => {
+      widgetT = null;
+      try {
+        const P = W.Capacitor && W.Capacitor.Plugins && W.Capacitor.Plugins.ReptileWidget;
+        const later = []; for (let i = 1; i < 7; i++) later.push(M.build(db.lists, { today: M.addDays(model.today, i), settings: db.settings }));
+        const data = JSON.stringify(M.widgetData(model, later));
+        W.__widget = data;
+        if (P && P.update) P.update({ data }).catch(() => {});
+      } catch (e) { /* the widget is optional */ }
+    }, 0);
   }
 
   // ---------- daily reminder (phone notification) ----------
@@ -783,12 +796,13 @@
     const dt = $("bk_date") ? dateIn("bk_date") : { v: today() }; if (dt.err) return sheetErr(dt.err, "bk_date");
     const on = dt.v || today(), back = on !== today() ? ` (${M.pretty(on, today())})` : "";
     const before = {}; model.freezer.forEach((f) => { before[f.id] = f.count; });
+    const dk = feed ? pressed("pickdust") : "";
     return run(() => {
       const left = {}; let n = 0, nr = 0;
       for (const el of refused) { const a = animalById(el.dataset.id); if (!a) continue; const r = logEntry({ type: "refuse", animal: a.name, date: on }); if (!r.ok) return { error: r.error }; nr++; }
       for (const el of picked) {
         const a = animalById(el.dataset.id); if (!a) continue;
-        if (feed) { const r = feedNow(a, left, on); if (r.error) return r; }
+        if (feed) { const r = feedNow(a, left, on, dk && dustable(a) ? { dust: dk, dusted: dk !== "plain" } : null); if (r.error) return r; }
         else { const c = M.careOf(a).find((x) => x[0] === el.dataset.care); if (!c) continue; const r = logEntry({ type: "care", animal: a.name, what: c[2], date: today(), extra: { care: c[0] } }); if (!r.ok) return { error: r.error }; }
         n++;
       }
@@ -854,7 +868,7 @@
     const fzs = [model.freezer.length ? model.freezer.map((f) => `${f.count} ${f.name}`).join(" · ") : FD && FD.moreSub() ? "" : "No Feeder Sizes Yet", FD ? FD.moreSub() : ""].filter(Boolean).join(" · ");
     const grp = (t, rows) => K ? `<div class="sect k-sect" role="heading" aria-level="2">${t}</div><div class="mlist k-group">${rows}</div>` : `<div class="sect" role="heading" aria-level="2">${t}</div><div class="card mlist" style="padding:0 4px">${rows}</div>`;
     // three short groups with one-line subtitles, not one 12-row list (flow review, test2401)
-    return appbar("More") + `<main>${grp("Your Room", `${item("freezer", "🧊", FD ? "Freezer & Feeders" : "Freezer", fzs)}${item("supplies", "🧴", "Supplies", model.supplies.length ? `${model.supplies.filter((x) => x.level !== "ok").length} Low Or Out · ${model.supplies.length} In All` : "Substrate, supplements, insects…")}${BR ? item("breeding", "🥚", "Breeding", BR.moreSub()) : ""}${item("archived", "🗃️", "Archived Animals", `${model.archived.length} Archived`)}`)}${grp("Guides & Printouts", `${item("guide", "📖", "Care Guide", "Temps and prey size for 1466 species")}${item("outage", "🔦", "Power Outage", "What to do when the heat goes off")}${item("sitter", "📋", "Pet Sitter Sheet", "A care plan to print or send")}${LB() ? item("labels", "🔖", "Enclosure Labels", "QR labels that open each animal") : ""}${GN ? item("genetics", "🧬", "Genetics Calculator", `${Gate.isPro() ? "" : "⭐ Pro · "}Ball python and leopard gecko odds`) : ""}`)}${grp("App", `${/*@test*/LINK && LINK.isOwner() ? item("sync", "🏠", esc(LINK.title), LINK.summary()) : /*@end-test*/""}${item("settings", "⚙️", "Settings", "Maintenance days, payday, reminders")}${item("backup", "💾", "Backup & Restore", "Backups, spreadsheets, imports")}${item("pro", "⭐", CFG.proName, Gate.isPro() ? "Unlocked" : realAnimals().length ? `Free: Up To ${Gate.limit} Active Animals${model.active.filter((a) => !a.sample).length > Gate.limit ? ` · You Have ${model.active.filter((a) => !a.sample).length}` : ""}` : "Restore A Purchase Or See What Pro Adds")}${item("feedback", "✉️", "Send Feedback", "Ideas, problems, questions")}${item("shareapp", "📤", `Share ${esc(CFG.appName)}`, "Send It To A Friend")}${W.AppUpdate ? `<button type="button" data-act="whatsnew"><span class="mi" aria-hidden="true">✨</span><span class="mt">What's New<span class="ms">Notes for recent versions</span></span><span class="chev" aria-hidden="true">›</span></button>` : ""}`)}<div class="sect" role="heading" aria-level="2">More From One More Tank Studio</div><div class="card mlist studio" style="padding:0 4px">${STUDIO.map((x) => `<button type="button" data-act="studio" data-id="${x.id}"><img class="sicon" src="${x.icon}" alt="" aria-hidden="true"><span class="mt">${esc(x.name)}<span class="ms">${esc(x.what)}</span></span>${(iosApp() ? x.iosUrl : x.url) ? `<span class="sbadge">${iosApp() ? "App Store" : "Google Play"} ›</span>` : `<span class="sbadge soon">Coming Soon</span>`}</button>`).join("")}</div><div class="foot"><div>${esc(CFG.appName)} by ${esc(CFG.developer || "One More Tank Studio")}</div><button type="button" data-act="buildline">${build ? (/*@test*/!storeBuild() ? `Test Build ${esc(build.number)} · ${esc(String(build.commit || "").slice(0, 7))}` : /*@end-test*/`Version 1.0 · Build ${esc(build.number)}`) : "Version 1.0"}</button><div>Your data stays on this phone.</div></div></main>`;
+    return appbar("More") + `<main>${grp("Your Room", `${item("freezer", "🧊", FD ? "Freezer & Feeders" : "Freezer", fzs)}${item("supplies", "🧴", "Supplies", model.supplies.length ? `${model.supplies.filter((x) => x.level !== "ok").length} Low Or Out · ${model.supplies.length} In All` : "Substrate, supplements, insects…")}${BR ? item("breeding", "🥚", "Breeding", BR.moreSub()) : ""}${item("archived", "🗃️", "Archived Animals", `${model.archived.length} Archived`)}`)}${grp("Guides & Printouts", `${item("guide", "📖", "Care Guide", "Temps and prey size for 1466 species")}${item("outage", "🔦", "Power Outage", "What to do when the heat goes off")}${item("sitter", "📋", "Pet Sitter Sheet", "A care plan to print or send")}${LB() ? item("labels", "🔖", "Enclosure Labels", "QR labels that open each animal") : ""}${GN ? item("genetics", "🧬", "Genetics Calculator", `${Gate.isPro() ? "" : "⭐ Pro · "}Ball python and leopard gecko odds`) : ""}`)}${grp("App", `${/*@test*/LINK && LINK.isOwner() ? item("sync", "🏠", esc(LINK.title), LINK.summary()) : /*@end-test*/""}${item("settings", "⚙️", "Settings", "Maintenance days, payday, reminders")}${item("backup", "💾", "Backup & Restore", "Backups, spreadsheets, imports")}${item("pro", "⭐", CFG.proName, Gate.isPro() ? "Unlocked" : realAnimals().length ? `Free: Up To ${Gate.limit} Active Animals${model.active.filter((a) => !a.sample).length > Gate.limit ? ` · You Have ${model.active.filter((a) => !a.sample).length}` : ""}` : "Restore A Purchase Or See What Pro Adds")}${item("feedback", "✉️", "Send Feedback", "Ideas, problems, questions")}${item("shareapp", "📤", `Share ${esc(CFG.appName)}`, "Send It To A Friend")}${W.AppUpdate ? `<button type="button" data-act="whatsnew"><span class="mi" aria-hidden="true">✨</span><span class="mt">What's New<span class="ms">Notes for recent versions</span></span><span class="chev" aria-hidden="true">›</span></button>` : ""}`)}<div class="sect" role="heading" aria-level="2">More From One More Tank Studio</div><div class="card mlist studio" style="padding:0 4px">${STUDIO.map((x) => `<button type="button" data-act="studio" data-id="${x.id}"><img class="sicon" src="${x.icon}" alt="" aria-hidden="true"><span class="mt">${esc(x.name)}<span class="ms">${esc(x.what)}</span></span>${(iosApp() ? x.iosUrl : x.url) ? `<span class="sbadge">${iosApp() ? "App Store" : "Google Play"} ›</span>` : `<span class="sbadge soon">Coming Soon</span>`}</button>`).join("")}</div><div class="foot"><div>${esc(CFG.appName)} by ${esc(CFG.developer || "One More Tank Studio")}</div><button type="button" data-act="buildline">${build ? (/*@test*/!storeBuild() ? `Test Build ${esc(build.number)} · ${esc(String(build.commit || "").slice(0, 7))}` : /*@end-test*/`${appVer ? `Version ${esc(appVer)} · ` : ""}Build ${esc(build.number)}`) : appVer ? `Version ${esc(appVer)}` : "Build Unknown"}</button><div>Your data stays on this phone.</div></div></main>`;
   }
   // the studio's other apps (a store link once one ships; until then "Coming Soon")
   const STUDIO = [
@@ -989,7 +1003,7 @@
     const rows = model.archived.map((a) => `<div class="trow"><button type="button" class="tt" data-act="animal" data-id="${esc(a.id)}"><div class="tn">${esc(a.name)}</div><div class="tx">${esc([a.species, [whyLabel(a.archivedWhy), M.realDate(a.archivedOn) ? M.pretty(a.archivedOn, model.today) : ""].filter(Boolean).join(" ")].filter(Boolean).join(" · "))}</div></button><div class="tdo"><button type="button" class="qb" data-act="unarchive" data-id="${esc(a.id)}">Bring Back</button></div></div>`).join("");
     // the animals an import parked at the free limit (archivedWhy "limit") come back in one tap (c-migrate tapped 35 times)
     const parked = model.archived.filter((a) => a.archivedWhy === "limit").length;
-    const all = parked ? `<div class="card"><p class="small">${esc(IM() ? IM().plural(parked, "animal") : parked)} your import put here at the free limit.</p><button type="button" class="k-btn pri btn wide acc" data-act="bringall">♻️ Bring Back All ${parked}</button></div>` : "";
+    const all = parked ? `<div class="card"><p class="small">${esc(IM() ? IM().plural(parked, "animal") : parked)} an import or a restore put here at the free limit.</p><button type="button" class="k-btn pri btn wide acc" data-act="bringall">♻️ Bring Back All ${parked}</button></div>` : "";
     return appbar("Archived Animals", "", true) + `<main>${all}${rows || `<div class="empty"><div class="ei">🗃️</div><h2>Nothing Archived</h2><p>An animal you archive (sold, rehomed or passed away) keeps its history here.</p></div>`}</main>`;
   }
   function settingsScreen() {
@@ -1302,7 +1316,10 @@
     const gs = pts.map((p) => p.g), lo = Math.min(...gs), hi = Math.max(...gs), span = hi - lo || 1;
     const t0 = M.dnum(pts[0].date), t1 = M.dnum(pts[pts.length - 1].date), ts = t1 - t0 || 1;
     const xy = pts.map((p) => [pad + ((M.dnum(p.date) - t0) / ts) * (w - pad * 2), h - pad - ((p.g - lo) / span) * (h - pad * 2)]);
-    return `<svg class="chart" viewBox="0 0 ${w} ${h}" role="img" aria-label="Weight from ${M.fmtG(pts[0].g)} g (${M.g2oz(pts[0].g)} oz) to ${M.fmtG(pts[pts.length - 1].g)} g (${M.g2oz(pts[pts.length - 1].g)} oz)"><polyline fill="none" stroke="#f0a344" stroke-width="2.5" stroke-linejoin="round" points="${xy.map((p) => p.map((n) => n.toFixed(1)).join(",")).join(" ")}"/>${xy.map((p) => `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3.5" fill="#ecc58c"/>`).join("")}<text x="${pad}" y="12" fill="#b59c80" font-size="11">${M.fmtG(hi)} g (${M.g2oz(hi)} oz)</text><text x="${pad}" y="${h - 3}" fill="#b59c80" font-size="11">${M.fmtG(lo)} g (${M.g2oz(lo)} oz)</text><text x="${w - pad}" y="${h - 3}" fill="#b59c80" font-size="11" text-anchor="end">${esc(M.pretty(pts[0].date))} → ${esc(M.pretty(pts[pts.length - 1].date))}</text></svg>`;
+    // (E2 #4: the year on both ends when they differ or aren't this year: "Dec 28, 2025 → Dec 28, 2026", never "Dec 28 → Dec 28")
+    const y0 = pts[0].date.slice(0, 4), y1 = pts[pts.length - 1].date.slice(0, 4), yr = y0 !== y1 || y1 !== model.today.slice(0, 4);
+    const wd = (d) => (yr ? `${M.pretty(d)}, ${d.slice(0, 4)}` : M.pretty(d));
+    return `<svg class="chart" viewBox="0 0 ${w} ${h}" role="img" aria-label="Weight from ${M.fmtG(pts[0].g)} g (${M.g2oz(pts[0].g)} oz) to ${M.fmtG(pts[pts.length - 1].g)} g (${M.g2oz(pts[pts.length - 1].g)} oz)"><polyline fill="none" stroke="#f0a344" stroke-width="2.5" stroke-linejoin="round" points="${xy.map((p) => p.map((n) => n.toFixed(1)).join(",")).join(" ")}"/>${xy.map((p) => `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3.5" fill="#ecc58c"/>`).join("")}<text x="${pad}" y="12" fill="#b59c80" font-size="11">${M.fmtG(hi)} g (${M.g2oz(hi)} oz)</text><text x="${pad}" y="${h - 3}" fill="#b59c80" font-size="11">${M.fmtG(lo)} g (${M.g2oz(lo)} oz)</text><text x="${w - pad}" y="${h - 3}" fill="#b59c80" font-size="11" text-anchor="end">${esc(wd(pts[0].date))} → ${esc(wd(pts[pts.length - 1].date))}</text></svg>`;
   }
 
   // ---------- Growth (the animal page's tab): weight, length, sheds, feedings a month; tap a chart for a point ----------
@@ -1631,11 +1648,14 @@
     const liveNew = pl.animals.filter((a) => !a.archived);
     if (liveNew.length > room) {
       const keep = imKeep(s), k = liveNew.filter((a) => keep.has(a.name)).length;
-      lines.push(`<p class="small warn">${esc(CFG.appName)} Free keeps ${Gate.limit} active animals: pick the ${room} to keep active. The rest go to Archived Animals with their history, and ${esc(CFG.proName)} brings them all back.</p><p class="small" id="impickn" aria-live="polite"><b>${k} Of ${room} Free</b></p><div class="list impick">${liveNew.map((a) => `<label class="chk"><input type="checkbox" data-impick="${esc(a.name)}" ${keep.has(a.name) ? "checked" : ""} ${!keep.has(a.name) && k >= room ? "disabled" : ""}>${esc(a.name)}${a.changes.species ? ` <span class="muted small">${esc(a.changes.species)}</span>` : ""}</label>`).join("")}</div>`);
+      // (E4 #12: with no room left there's nothing to pick: "pick the 0 … 0 Of 0 Free" said so badly)
+      if (!room) lines.push(`<p class="small warn">${esc(CFG.appName)} Free keeps ${Gate.limit} active animals, and ${Gate.limit} are active: ${liveNew.length === 1 ? "this one goes" : `these ${liveNew.length} go`} to Archived Animals with ${liveNew.length === 1 ? "its" : "their"} history, and ${esc(CFG.proName)} brings them all back.</p>`);
+      else lines.push(`<p class="small warn">${esc(CFG.appName)} Free keeps ${Gate.limit} active animals: pick the ${room === 1 ? "one" : room} to keep active. The rest go to Archived Animals with their history, and ${esc(CFG.proName)} brings them all back.</p><p class="small" id="impickn" aria-live="polite"><b>${k} Of ${room} Free</b></p><div class="list impick">${liveNew.map((a) => `<label class="chk"><input type="checkbox" data-impick="${esc(a.name)}" ${keep.has(a.name) ? "checked" : ""} ${!keep.has(a.name) && k >= room ? "disabled" : ""}>${esc(a.name)}${a.changes.species ? ` <span class="muted small">${esc(a.changes.species)}</span>` : ""}</label>`).join("")}</div>`);
     }
     if (pl.entries.length) lines.push(`<p>📓 ${esc(IM().countsLine(pl.counts))}</p>${pl.since ? `<p class="small muted">${pl.since === pl.until ? esc(IM().md(pl.since)) : `${esc(IM().md(pl.since))} To ${esc(IM().md(pl.until))}`}</p>` : ""}`);
     if (an.kind === "sensor" && pl.readingsRead) lines.push(`<p class="small muted">${esc(IM().plural(pl.readingsRead, "Reading"))} In The File${pl.thinned ? ": Each Day's Warmest And Coolest Are Kept" : ""}</p>`);
     if (pl.dupes) lines.push(`<p class="small">↩️ ${esc(IM().plural(pl.dupes, "Row"))} Already On This Phone (Skipped)</p>`);
+    if (pl.fileDupes) lines.push(`<p class="small">↩️ ${esc(IM().plural(pl.fileDupes, "Row"))} ${pl.fileDupes === 1 ? "Repeats" : "Repeat"} An Animal Above In The File (Skipped)</p>`);
     // (text cut to fit is imported, so it's listed on its own, not counted as a row skipped: R9 #18)
     const cutL = pl.bad.filter((b) => /Cut To Fit$/.test(b)), skipL = pl.bad.filter((b) => !/Cut To Fit$/.test(b));
     if (skipL.length || pl.badMore) lines.push(`<p class="small warn">⚠️ ${esc(IM().plural(skipL.length + (pl.badMore || 0), "Row"))} Skipped</p><ul class="small muted imbad">${skipL.slice(0, 10).map((b) => `<li>${esc(b)}</li>`).join("")}${skipL.length + (pl.badMore || 0) > 10 ? `<li>…And ${skipL.length + (pl.badMore || 0) - 10} More</li>` : ""}</ul>`);
@@ -1669,7 +1689,7 @@
         const m = g && ch.species ? g.match(ch.species) : null, f = m && m.exact ? g.fill(m.entry, "adult") : null;
         if (f) {
           ch.guide = f.guide; if (f.group) ch.group = M.groupOf({ group: f.group });
-          if (f.tgt && Object.keys(f.tgt).length) ch.tgt = f.tgt;
+          if (f.tgt && Object.keys(f.tgt).length && !ch.tgt) ch.tgt = f.tgt; // (the file's own Care Targets win, E1 #5)
           if (f.preyPct && ch.group === "snake") ch.preyPct = f.preyPct;
           if (a.noInterval && f.feedDays) { ch.feedDays = f.feedDays; ch.feedMode = "schedule"; }
         }
@@ -1683,6 +1703,12 @@
         db.apply(plan); names[a.name.toLowerCase()] = a.name;
       }
       const lists = db.forLogic();
+      // (E4 #6: L.log reads every entry of the animal for the long text it already holds; with the whole log each time a
+      // year's history took minutes. Each row gets only its animal's entries with such text, kept up to date here)
+      const P0 = (t) => { try { return JSON.parse(t) || {}; } catch (er) { return {}; } };
+      const idOf = new Map(lists["todo.reptiles"].map((it) => [String(it.summary).toLowerCase(), P0(it.description).id]));
+      const longOf = new Map(), keepLong = (it) => { const d = P0(it.description); if (d.animalId && ["prey", "buyer", "cat"].some((k) => typeof d[k] === "string" && d[k].length > 40)) { if (!longOf.has(d.animalId)) longOf.set(d.animalId, []); longOf.get(d.animalId).push(it); } };
+      db.lists.log.forEach(keepLong);
       for (const e of pl.entries) {
         const x = { type: e.type, animal: e.animal, date: e.date, source: "import", extra: { importKey: e.importKey } };
         if (e.prey) x.prey = e.prey;
@@ -1692,12 +1718,12 @@
         if (e.note) x.note = e.note;
         if (e.what) x.what = e.what;
         ["tempF", "rh", "night", "lengthIn"].forEach((k) => { if (e[k] != null) x.extra[k] = e[k]; });
-        const t = stamp(), plan = appIds(L.log(lists, x, t, zone(t)));
+        const t = stamp(), plan = appIds(L.log({ ...lists, "todo.reptile_log": longOf.get(idOf.get(String(e.animal).toLowerCase())) || [] }, x, t, zone(t)));
         // R7: one entry the rules refuse is left out and named; the rest still imports
         if (!plan.result.ok) { left.push(`Row ${e.row}: ${String(plan.result.error).replace(/^⚠️\s*/, "")}`); continue; }
         // an old feed never comes out of today's freezer count
         plan.adds.forEach((o) => { const d = JSON.parse(o.description); delete d.freezerItem; o.description = JSON.stringify(d); });
-        db.apply(plan);
+        db.apply(plan); plan.adds.forEach((o) => { if (o.entity_id === "todo.reptile_log") keepLong(o); });
       }
       const nE = pl.entries.length - left.length, bits = [pl.animals.length ? IM().plural(pl.animals.length, "Animal") : "", nE ? IM().plural(nE, "Entry", "Entries") : ""].filter(Boolean);
       if (!bits.length) return { error: `Nothing Imported: ${left[0]}` };
@@ -1971,9 +1997,10 @@
         if (!el.value.trim()) continue;
         const a = list.find((x) => x.id === el.dataset.id); if (!a) continue;
         const r = numIn(el.id, a.name, { min: 0.1, max: 200000 }); if (r.err) return sheetErr(r.err, el.id);
-        picked.push({ a, g: r.v });
+        picked.push({ a, g: r.v, el: el.id });
       }
       if (!picked.length) return sheetErr("Nothing To Log: Type At Least One Weight", list.length ? "bw_0" : "");
+      for (const p of picked) { const odd = oddWeight(s, model.byId[p.a.id] || p.a, p.g); if (odd) return sheetErr(odd, p.el); }
     } else {
       $("sheethost").querySelectorAll("input[id^=bs_]:checked").forEach((el) => { const a = list.find((x) => x.id === el.dataset.id); if (a) picked.push({ a }); });
       if (!picked.length) return sheetErr("Nothing Picked: Check At Least One");
@@ -2014,6 +2041,10 @@
     const n = ui.catchupOff === m.today ? 0 : awayFeeds().length; if (!n) return "";
     return `<div class="card cucard" role="group" aria-label="Fed While You Were Away?"><b>🍽️ Fed While You Were Away?</b><p class="small muted">${n === 1 ? "One feed is" : `${n} feeds are`} several days overdue. If someone fed while you were away, pick the days and log them in one go.</p><div class="acts"><button type="button" class="k-btn sec btn" data-act="catchupno">Not Now</button><button type="button" class="k-btn pri btn acc" data-act="catchup">Pick Days</button></div></div>`;
   }
+  // (E4 #15: insect eaters' powder in the same save: one Dusting row for every lizard, frog or other fed here (snakes
+  // never get one). "Not Logged" is the quick Fed's: no powder is claimed unless picked)
+  const dustable = (a) => M.groupOf(a) !== "snake";
+  const bulkDust = (g) => (!FD || !g.rows.some((r) => dustable(r.a)) ? "" : `<label>Dusting</label><div class="pick" role="group" aria-label="Dusting">${[["", "Not Logged"]].concat(FD.DUST).map(([v, t]) => `<button type="button" data-act="pickdust" data-v="${v}" aria-pressed="${v === ""}">${esc(t)}</button>`).join("")}</div>`);
   function bulkSheet(s) {
     const g = (model.bulk || []).find((x) => x.key === s.key);
     if (!g) return sh("Done For All") + `<p class="muted">Nothing in this group is due now.</p><div class="acts"><button type="button" class="k-btn sec btn" data-act="close">Close</button></div>`;
@@ -2026,7 +2057,7 @@
     const outcome = (r, i) => `<div class="pick bkout" role="group" aria-label="${esc(r.a.name)}: What Happened">${[["fed", "Fed"], ["refuse", "Refused"], ["skip", "Skip"]].map(([v, t]) => `<button type="button" data-act="bkout" data-i="${i}" data-v="${v}" aria-pressed="${v === start(r)}" aria-label="${t}: ${esc(r.a.name)}">${t}</button>`).join("")}</div>`;
     const why = (r) => (r.a.streak >= 1 ? ` · Refused Last ${r.a.streak}` : "");
     const n0 = feed ? g.rows.filter((r) => start(r) === "fed").length : g.rows.length;
-    return sh(feed ? `Feeding: ${g.rows.length} Due` : `${g.label}: ${g.rows.length} Due`) + `<p class="hint">${feed ? "Each one gets its usual prey. Pick Refused for any that refused, or Skip to leave it for later. Any with no prey set start on Skip." : "Clear any you didn't get to."}</p>${feed ? bulkDateRow() : ""}<div class="bulklist">${g.rows.map((r, i) => feed ? `<div class="bulkrow bkfeed${start(r) === "fed" ? "" : " bkoff"}" data-i="${i}"><input type="checkbox" class="hidden" id="bk_${i}" data-id="${esc(r.a.id)}" ${start(r) === "fed" ? "checked" : ""} aria-hidden="true" tabindex="-1"><span class="bkname"><b>${esc(r.a.name)}</b><span class="small muted"> · ${esc(sub(r) + why(r))}</span></span>${outcome(r, i)}</div>` : `<label class="check bulkrow"><input type="checkbox" id="bk_${i}" data-id="${esc(r.a.id)}" ${r.care ? `data-care="${esc(r.care.k)}"` : ""} checked><span><b>${esc(r.a.name)}</b><span class="small muted"> · ${esc(sub(r))}</span></span></label>`).join("")}</div>` + acts(feed ? feedCountLabel(n0, 0) : "Log Done");
+    return sh(feed ? `Feeding: ${g.rows.length} Due` : `${g.label}: ${g.rows.length} Due`) + `<p class="hint">${feed ? "Each one gets its usual prey. Pick Refused for any that refused, or Skip to leave it for later. Any with no prey set start on Skip." : "Clear any you didn't get to."}</p>${feed ? bulkDateRow() + bulkDust(g) : ""}<div class="bulklist">${g.rows.map((r, i) => feed ? `<div class="bulkrow bkfeed${start(r) === "fed" ? "" : " bkoff"}" data-i="${i}"><input type="checkbox" class="hidden" id="bk_${i}" data-id="${esc(r.a.id)}" ${start(r) === "fed" ? "checked" : ""} aria-hidden="true" tabindex="-1"><span class="bkname"><b>${esc(r.a.name)}</b><span class="small muted"> · ${esc(sub(r) + why(r))}</span></span>${outcome(r, i)}</div>` : `<label class="check bulkrow"><input type="checkbox" id="bk_${i}" data-id="${esc(r.a.id)}" ${r.care ? `data-care="${esc(r.care.k)}"` : ""} checked><span><b>${esc(r.a.name)}</b><span class="small muted"> · ${esc(sub(r))}</span></span></label>`).join("")}</div>` + acts(feed ? feedCountLabel(n0, 0) : "Log Done");
   }
   function sheetHtml(s) {
     const td = today();
@@ -2100,7 +2131,7 @@
     // why the Pro sheet opened (D5): at the free limit, the count and what to do about it
     const proWhy = (s) => { const n = model.active.filter((a) => !a.sample).length; if (!Gate.isPro() && s.why === "samples") { const k = model.active.filter((a) => a.sample).length; return `<p class="warn" id="prowhy">Samples Not Kept: keeping the ${k} samples would make ${n + k} active animals, and ${esc(CFG.appName)} Free keeps ${Gate.limit}. Remove the samples, or get ${esc(CFG.proName)} for no limit.</p>`; } if (!Gate.isPro() && (s.why === "genetics" || s.why === "cloud" || s.why === "govee")) return `<p class="warn" id="prowhy">${s.why === "genetics" ? "The Genetics Calculator" : s.why === "govee" ? "Govee Sensors" : "Cloud Backup"} comes with ${esc(CFG.proName)}.</p>`; return s.why && !Gate.isPro() && n >= Gate.limit ? `<p class="warn" id="prowhy">You have ${n} active animals, and ${esc(CFG.appName)} Free keeps ${Gate.limit}. Archive one to ${s.why === "back" ? "bring this one back" : s.why === "hatch" ? "make room for hatchlings" : "add another"}, or get ${esc(CFG.proName)} for no limit.</p>` : ""; };
     // (once Pro: the animals an import parked at the free limit come back in one tap, on every version of the sheet)
-    const proBack = () => { const n = Gate.isPro() ? model.archived.filter((a) => a.archivedWhy === "limit").length : 0; return n ? `<button type="button" class="k-btn pri btn wide acc" data-act="bringall">♻️ Bring Back All ${n}</button><p class="muted small">${esc(IM() ? IM().plural(n, "animal") : n)} your import put in Archived at the free limit.</p>` : ""; };
+    const proBack = () => { const n = Gate.isPro() ? model.archived.filter((a) => a.archivedWhy === "limit").length : 0; return n ? `<button type="button" class="k-btn pri btn wide acc" data-act="bringall">♻️ Bring Back All ${n}</button><p class="muted small">${esc(IM() ? IM().plural(n, "animal") : n)} an import or a restore kept in Archived at the free limit.</p>` : ""; };
     if (s.kind === "pro" && billing) {
       const st = billing.state, pr = st.prices || {}, save = billing.savings(), ios = build.store === "ios", store = ios ? "the App Store" : "Google Play";
       const plan = (k, t, sub) => pr[k] ? `<button type="button" class="k-btn sec btn wide ${k === "yearly" ? "acc" : ""}" data-act="probuy" data-v="${k}" ${st.busy ? "disabled" : ""}>${t}: ${esc(pr[k].price)}${sub ? ` ${sub}` : ""}${k === "yearly" && pr[k].trial ? " · 7 Days Free" : ""}${k === "yearly" && save ? ` · Save ${save}%` : ""}</button>` : "";
@@ -2197,7 +2228,7 @@
       return sh("Before & After") + `<div class="ba">${cell(pr[0], "Before")}${cell(pr[1], "After")}</div><div class="apart">${esc(PT.apartText(pr[0].at, pr[1].at))}</div>${row("a", "Before", pr[0].at)}${row("b", "After", pr[1].at)}<div class="acts"><button type="button" class="k-btn sec btn" data-act="close">Close</button><button type="button" class="k-btn pri btn acc" data-act="phshare">📤 Share</button></div>`;
     }
     if (s.kind === "restore") {
-      return sh("Restore This Backup?") + `${s.auto ? `<p class="small muted">The automatic backup from ${esc(s.auto)}.</p>` : s.cloud ? `<p class="small muted">${esc(s.cloud)}</p>` : ""}<p>${esc(s.info.counts.animals)} ${s.info.counts.animals === 1 ? "Animal" : "Animals"}, ${esc(s.info.counts.log)} Log Entries, ${esc(s.info.counts.freezer)} Feeder Sizes${s.info.counts.photos ? `, ${esc(s.info.counts.photos)} ${s.info.counts.photos === 1 ? "Photo" : "Photos"}` : ""}.</p>${s.info.counts.undated ? `<p class="small muted">${esc(s.info.counts.undated)} ${s.info.counts.undated === 1 ? "Entry Has A Date" : "Entries Have Dates"} That Can't Be Read: Kept As Typed, Shown As No Date</p>` : ""}<p class="warn">Everything on this phone now is replaced.</p>${(() => { const n = overLimit(s.info.lists); return n ? `<p class="small warn">${esc(CFG.appName)} Free keeps ${Gate.limit} active animals: ${n} of these ${n === 1 ? "goes" : "go"} to Archived Animals with ${n === 1 ? "its" : "their"} history. ${esc(CFG.proName)} brings them back.</p>` : ""; })()}` + acts("Restore");
+      return sh("Restore This Backup?") + `${s.auto ? `<p class="small muted">The automatic backup from ${esc(s.auto)}.</p>` : s.cloud ? `<p class="small muted">${esc(s.cloud)}</p>` : ""}<p>${esc(s.info.counts.animals)} ${s.info.counts.animals === 1 ? "Animal" : "Animals"}, ${esc(s.info.counts.log)} Log Entries, ${esc(s.info.counts.freezer)} Feeder Sizes${s.info.counts.photos ? `, ${esc(s.info.counts.photos)} ${s.info.counts.photos === 1 ? "Photo" : "Photos"}` : ""}.</p>${s.info.counts.undated ? `<p class="small muted">${esc(s.info.counts.undated)} ${s.info.counts.undated === 1 ? "Entry Has A Date" : "Entries Have Dates"} That Can't Be Read: Kept As Typed, Shown As No Date</p>` : ""}<p class="warn">Everything on this phone now is replaced.${(() => { const g = restoreLoss(s); return g ? ` ${esc(g)}` : ""; })()}</p>${(() => { const n = overLimit(s.info.lists); return n ? `<p class="small warn">${esc(CFG.appName)} Free keeps ${Gate.limit} active animals: ${n} of these ${n === 1 ? "goes" : "go"} to Archived Animals with ${n === 1 ? "its" : "their"} history. ${esc(CFG.proName)} brings them back.</p>` : ""; })()}` + acts("Restore");
     }
     return sh("");
   }
@@ -2206,6 +2237,14 @@
   // (a box inside a closed form section, Basics / Feeding / More Details, opens that section first so the focus lands on
   // a box the keeper can see, R11 #12)
   const openTo = (el) => { for (let d = el && el.closest("details"); d; d = d.parentElement && d.parentElement.closest("details")) if (!d.open) { d.open = true; if (d.dataset.ksec && ui.fsec) ui.fsec[d.dataset.ksec] = true; } };
+  // (E4 #11: a weight 5× the animal's last one, or under a fifth of it, is asked about once, as Money asks about a fee
+  // bigger than the price: 450 g typed for a 37 g gecko. Save again with the same number keeps it)
+  const oddWeight = (s, a, g) => {
+    const last = a && a.lastW ? a.lastW.g : null; if (!last || !(g >= last * 5 || g <= last / 5)) return null;
+    const key = `${a.id}|${g}`; s.wOk = s.wOk || []; if (s.wOk.includes(key)) return null; s.wOk.push(key);
+    const r = g / last, how = r >= 1 ? `${r >= 10 ? Math.round(r) : +r.toFixed(1)}× ${a.name}'s Last Weight` : `Under A Fifth Of ${a.name}'s Last Weight`;
+    return `${M.fmtG(g)} g Is ${how} (${M.fmtG(last)} g): Tap Save Again To Keep It`;
+  };
   const sheetErr = (msg, focusId) => { const e = $("sherr"); e.textContent = `⚠️ ${msg}`; e.classList.remove("hidden"); if (focusId && $(focusId)) { openTo($(focusId)); $(focusId).focus(); } return false; };
   // number boxes (D9, Stephen 26 Dec 2026: the same rule in every app): a comma followed by exactly three digits is a
   // thousands separator ("1,250" = 1250, "1,250.50" = 1250.5); any other comma is refused ("Use A Period For Decimals
@@ -2400,7 +2439,7 @@
         if (rh.v == null && tf.v == null) return sheetErr("Enter The Humidity, The Temperature, Or Both", "f_rh");
         x.extra = { night: pressed("pickn") === "1" }; if (rh.v != null) x.extra.rh = rh.v; if (tf.v != null) x.extra.tempF = tf.v;
       }
-      if (type === "weight") { const w = numIn("f_g", "Weight", { min: 0.01, max: 100000, req: true }); if (w.err) return sheetErr(w.err, "f_g"); x.grams = w.v; const ln = numIn("f_len", "Length", { min: 0.1, max: 600 }); if (ln.err) return sheetErr(ln.err, "f_len"); if (ln.v != null) x.extra = { lengthIn: ln.v }; }
+      if (type === "weight") { const w = numIn("f_g", "Weight", { min: 0.01, max: 100000, req: true }); if (w.err) return sheetErr(w.err, "f_g"); { const odd = oddWeight(s, a, w.v); if (odd) return sheetErr(odd, "f_g"); } x.grams = w.v; const ln = numIn("f_len", "Length", { min: 0.1, max: 600 }); if (ln.err) return sheetErr(ln.err, "f_len"); if (ln.v != null) x.extra = { lengthIn: ln.v }; }
       if (type === "shed") x.quality = pressed("pickq") || "clean";
       if (type === "care") { const cs = M.careOf(a), c = cs.find((r) => r[0] === val("f_care")) || cs[0]; x.what = c[2]; x.extra = { care: c[0] }; }
       if (type === "med") { if (!val("f_what")) return sheetErr("Medication: Enter Its Name", "f_what"); x.what = val("f_what"); const d = numIn("f_dose", "Dose", { min: 0.001, max: 1000 }); if (d.err) return sheetErr(d.err, "f_dose"); const cd = numIn("f_days", "Course", { min: 1, max: 365, int: true }); if (cd.err) return sheetErr(cd.err, "f_days"); x.extra = {}; if (d.v != null) x.extra.doseMl = d.v; if (cd.v) x.extra.days = cd.v; }
@@ -3064,7 +3103,7 @@
     const a = animalById(id); if (!a) return;
     run(() => feedNow(a));
   }
-  function feedNow(a, left, on) {
+  function feedNow(a, left, on, extra) {
     const day = on || today();
     const fz0 = a.freezerItem && model.freezer.find((f) => f.id === a.freezerItem);
     const fz = fz0 && left ? { ...fz0, count: fz0.id in left ? left[fz0.id] : fz0.count } : fz0;
@@ -3072,7 +3111,9 @@
     if (fz) x.freezer_item = fz.id; else x.from_shop = true;
     if (fz && !x.prey) x.prey = fz.name; // (always the feeder's name as the prey: corktrust #7)
     if (fz && fz.grams) x.grams = fz.grams;
-    // (the quick Fed logs no dusting: the log never claims a powder nobody gave; Fed With… picks one, corktrust #4)
+    // (the quick Fed logs no dusting: the log never claims a powder nobody gave; Fed With… picks one, corktrust #4;
+    // Done For All's Dusting row hands one in, E4 #15)
+    if (extra) x.extra = extra;
     const r = logEntry(x); if (!r.ok) return { error: r.error };
     // the freezer never goes below 0: with none counted, the feed is logged and the count is left for a Recount
     // (a feeder already pulled for this feed isn't taken again)
@@ -3323,7 +3364,7 @@
     // (sample animals and their entries stay out of spreadsheets, as out of the backup file)
     let m = model;
     if (hasSamples()) { const keep = notSample(); m = M.build(Object.fromEntries(Object.entries(db.lists).map(([l, arr]) => [l, arr.filter((it) => keep(l, it))])), { today: today(), settings: db.settings }); }
-    if (kind === "animals") return toCsv([["Name", "Species", "Morph", "Sex", "Hets", "Acquired", "Feeds Every (Days)", "Prey", "Freezer Feeder", "Enclosure", "Breeder / Source", "Last Fed", "Last Shed", "Weight (g)", "Weight (oz)", "Archived", "Notes", "Day Temps", "Night Temps", "Humidity", "Lineage", "Enclosure Type", "Enclosure Size", "Feeding Mode", "Last Weighed"]].concat(m.animals.map((a) => [a.name, a.species, a.morph, a.sex, a.hets, a.acquired, a.feedMode === "schedule" ? a.feedDays || 7 : "", a.prey, fzName(a.freezerItem), a.enclosure, a.source, a.lastFeed ? a.lastFeed.d.date : "", a.lastShed ? a.lastShed.d.date : "", a.lastW ? a.lastW.g : "", a.lastW ? M.g2oz(a.lastW.g) : "", a.archived ? "Yes" : "", a.notes].concat(["tempDay", "tempNight", "humidity", "lineage", "encType", "encSize"].map((k) => M.txt(a[k])), [a.feedMode === "none" ? "Not Tracked" : a.feedMode === "log" ? "Log Only" : "Schedule", a.lastW ? a.lastW.date : ""]))));
+    if (kind === "animals") return toCsv([["Name", "Species", "Morph", "Sex", "Hets", "Acquired", "Feeds Every (Days)", "Prey", "Freezer Feeder", "Enclosure", "Breeder / Source", "Last Fed", "Last Shed", "Weight (g)", "Weight (oz)", "Archived", "Notes", "Day Temps", "Night Temps", "Humidity", "Lineage", "Enclosure Type", "Enclosure Size", "Feeding Mode", "Last Weighed", "Care Targets"]].concat(m.animals.map((a) => [a.name, a.species, a.morph, a.sex, a.hets, a.acquired, a.feedMode === "schedule" ? a.feedDays || 7 : "", a.prey, fzName(a.freezerItem), a.enclosure, a.source, a.lastFeed ? a.lastFeed.d.date : "", a.lastShed ? a.lastShed.d.date : "", a.lastW ? a.lastW.g : "", a.lastW ? M.g2oz(a.lastW.g) : "", a.archived ? "Yes" : "", a.notes].concat(["tempDay", "tempNight", "humidity", "lineage", "encType", "encSize"].map((k) => M.txt(a[k])), [a.feedMode === "none" ? "Not Tracked" : a.feedMode === "log" ? "Log Only" : "Schedule", a.lastW ? a.lastW.date : "", IM() ? IM().tgtText(a.tgt) : ""]))));
     if (kind === "log") return toCsv([["Date", "Animal", "What", "Details", "Weight (g)", "Prey", "Prey Weight (g)", "Shed", "Freezer Item", "Quantity", "Note"]].concat(m.logs.slice().reverse().map((l) => [l.d.date, nameOf(l.d.animalId), kindLabel(l), entryText(l), l.d.type === "weight" ? l.d.grams : "", l.d.prey, l.d.preyG, l.d.type === "shed" ? M.QUALITY[l.d.quality] || l.d.quality : "", l.d.item ? fzName(l.d.item) : l.d.freezerItem ? fzName(l.d.freezerItem) : "", l.d.qty != null ? l.d.qty : l.d.count, l.d.note])));
     const rows = m.money.spends.concat(m.money.sales).sort((a, b) => (b.d.sortKey || 0) - (a.d.sortKey || 0));
     return toCsv([["Date", "Type", "What", "Category", "Animal", "How Many", "Amount ($)", "Fees ($)", "Buyer", "Note"]].concat(rows.map((l) => [l.d.date, l.d.type === "sale" ? "Sale" : "Purchase", l.d.what || (l.d.type === "freezer" ? fzName(l.d.item) : ""), l.d.type === "freezer" ? "Food" : l.d.cat, nameOf(l.d.animalId), l.d.type === "freezer" ? l.d.qty : l.d.count, (+l.d.price).toFixed(2), l.d.fee ? (+l.d.fee).toFixed(2) : "", l.d.buyer, l.d.note])));
@@ -3426,13 +3467,25 @@
   // Free on a restored backup (D5): the first Gate.limit active animals (samples aside) stay active, the rest are kept
   // archived with their history, as Import A Spreadsheet does. Pro (the restored test switch included) keeps them all.
   const overLimit = (lists) => (Gate.isPro() ? 0 : Math.max(0, (lists.animals || []).filter((it) => { const r = recOf(it); return !r.archived && r.sample !== true; }).length - Gate.limit));
+  // (E4 #14: what this phone has that the file doesn't, said before the restore: another phone's backup takes it away)
+  function restoreLoss(s) {
+    if (s.loss !== undefined) return s.loss;
+    const ids = (l) => new Set(((s.info.lists && s.info.lists[l]) || []).map((it) => recOf(it).id).filter(Boolean));
+    const fl = ids("log"), fa = ids("animals");
+    const nl = db.lists.log.filter((it) => { const id = recOf(it).id; return id && !fl.has(id); }).length;
+    const na = db.lists.animals.filter((it) => { const r = recOf(it); return r.id && !r.sample && !fa.has(r.id); }).length;
+    const bits = [na ? `${na} ${na === 1 ? "animal" : "animals"}` : "", nl ? `${nl} log ${nl === 1 ? "entry" : "entries"}` : ""].filter(Boolean);
+    s.loss = bits.length ? `${bits.join(" and ")} on this phone ${na + nl === 1 ? "isn't" : "aren't"} in this backup and would be lost (Undo Restore brings ${na + nl === 1 ? "it" : "them"} back).` : "";
+    return s.loss;
+  }
   function capRestored(lists) {
     if (!overLimit(lists)) return 0;
     let n = 0, out = 0;
     (lists.animals || []).forEach((it) => {
       const r = recOf(it); if (r.archived || r.sample === true) return;
       if (++n <= Gate.limit) return;
-      it.description = JSON.stringify({ ...r, archived: true, archivedOn: today(), updated: now() }); out++;
+      // (E4 #8: parked for the limit, as an import parks them: "Over The Free Limit", and Pro's Bring Back All counts them)
+      it.description = JSON.stringify({ ...r, archived: true, archivedWhy: "limit", archivedOn: today(), updated: now() }); out++;
     });
     return out;
   }
@@ -3754,6 +3807,7 @@
     if (model.animals.some((a) => !a.sample) && !hintsSeen().first) seeHint("first");
     try { if (location.protocol === "file:") throw 0; const r = await fetch("build.json", { cache: "no-store" }); if (r.ok) build = await r.json(); } catch (e) { build = null; }
     startBilling();
+    try { const A = W.Capacitor && W.Capacitor.Plugins && W.Capacitor.Plugins.App; if (A && A.getInfo) A.getInfo().then((i) => { if (i && i.version) { appVer = String(i.version).slice(0, 20); if (ui.tab === "more") render(); } }).catch(() => {}); } catch (e) { /* (no version: the build number alone) */ }
     render(); pushWidget();
     // a save cut off last time (the app closed mid-save) was finished from its journal (rstore.js): said once, by name
     if (db.recovered && db.recovered.length) { const NM = { animals: "Animals", log: "Log", freezer: "Freezer", supplies: "Supplies", deleted: "Deleted Items", settings: "Settings" }; setTimeout(() => toast(`✅ A Change Cut Off Last Time Was Finished: ${db.recovered.map((n) => NM[n] || n).join(", ")}`), 400); }

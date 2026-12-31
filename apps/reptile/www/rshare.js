@@ -49,7 +49,9 @@
     if (!realDate(from) || !realDate(today) || from > today) return null;
     const [fy, fm, fd] = from.split("-").map(Number), [ty, tm, td] = today.split("-").map(Number);
     let y = ty - fy, m = tm - fm;
-    // the month isn't full until the same day of the month (Jan 31 → Feb 28 is not yet a month; Feb 28 of a later year counts)
+    // the month is full on the same day of the month, or on the month's last day when it is shorter (Jan 31 → Feb 28 is a
+    // month; a Feb 29 hatchling is a year older on Feb 28: test1340). (Duet E2 #5: the photo timeline waits for Mar 1;
+    // which rule both should use is left for Stephen)
     const lastOfTm = new Date(Date.UTC(ty, tm, 0)).getUTCDate();
     if (td < Math.min(fd, lastOfTm)) m--;
     if (m < 0) { y--; m += 12; }

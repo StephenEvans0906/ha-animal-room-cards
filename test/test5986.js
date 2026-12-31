@@ -22,7 +22,7 @@ const csv = fs.readFileSync(path.join(__dirname, "fixtures/import/c-migrate-coll
   await A.R.db.save(); A.R.refresh();
   const ex1 = A.R.csvOf("animals");
   const head = ex1.replace(/^\uFEFF/, "").split("\r\n")[0];
-  assert.ok(/,Feeding Mode,Last Weighed$/.test(head), head);
+  assert.ok(/,Feeding Mode,Last Weighed,Care Targets$/.test(head), head); // (Care Targets last: Duet E1 #5)
 
   const B = await boot(seed({ animals: [], settings: { pro: true } }), Date.parse("2027-01-04T15:00:00"), guide);
   B.w.TextDecoder = TextDecoder; // (jsdom has none; a phone's WebView does)

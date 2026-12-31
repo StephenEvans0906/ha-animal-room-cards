@@ -37,7 +37,7 @@ for (const [app, A] of Object.entries(APPS)) {
   assert.ok(desc.includes(`Monthly (${A.prices.monthly}), Yearly (${A.prices.yearly}, 7-day free trial for new subscribers) or Lifetime (${A.prices.lifetime}, one payment)`), `${app}: the three prices in the description`);
   assert.ok(/renew automatically unless canceled at least 24 hours before the end of the current period/.test(desc) && /Settings › your name › Subscriptions/.test(desc), `${app}: Apple's renewal terms`);
   assert.ok(desc.includes("Terms of Use: https://") && desc.includes("Privacy Policy: " + SITE), `${app}: Terms and Privacy links`);
-  assert.ok(desc.includes(`${A.name} Free has every feature for up to ${A.limit}`) && notes.includes(`${A.name} Pro`) && /Try With Sample (Animals|Colonies)/.test(notes) && notes.includes("Restore Purchase"), `${app}: free limit, where Pro is and sample data`);
+  assert.ok((desc.includes(`${A.name} Free has every feature for up to ${A.limit}`) || desc.includes(`${A.name} Free: up to ${A.limit}`) /* (Corkbark: Pro adds features, E4 #13) */) && notes.includes(`${A.name} Pro`) && /Try With Sample (Animals|Colonies)/.test(notes) && notes.includes("Restore Purchase"), `${app}: free limit, where Pro is and sample data`);
   // products: the app's ids, the prices, the trial on Yearly only
   const row = (id) => (k.split("\n").find((l) => l.startsWith("|") && l.includes("`" + id + "`")) || "");
   assert.ok(P.lifetime && P.iosYearly && P.iosMonthly, `${app}: app.config.json has the iPhone product ids`);
