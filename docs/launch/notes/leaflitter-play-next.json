@@ -294,6 +294,14 @@
   "7adfe474": {
    "subject": "Play answers: AI-made images, Yes for icon and feature graphic, No for screenshots",
    "covers": "skip: Play Console answers, store paperwork only"
+  },
+  "b0c53e9b": {
+   "subject": "Release notes coverage: Corkbark and Leaflitter iPhone 1.0.1, Siphon iPhone 1.0.4, and the next Play builds of all three",
+   "covers": "skip: the What's New text itself (apps/isopod/store/update1-whats-new.md) and coverage files; the app doesn't change"
+  },
+  "0529b1b4": {
+   "subject": "Play What's New character counts (458 Corkbark, 477 Leaflitter)",
+   "covers": "skip: the What's New file's character count note; the app doesn't change"
   }
  }
 }
