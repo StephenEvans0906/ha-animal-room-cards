@@ -8131,7 +8131,7 @@ details.graph > summary { cursor: pointer; color: var(--t-mute, var(--secondary-
 /* (no photo yet: no space for one, or the name's first line would start further in than the next) */
 .lsname > .phthumb:empty { display: none; }
 .kv .lsname, .kv .lsname > .lsn { text-align: left; }
-.lsname > .lsn { min-width: 0; overflow-wrap: anywhere; }
+.lsname > .lsn { min-width: 0; overflow-wrap: break-word; }
 /* level with the 📷 button (40px tall): the name's first line, the photo and the count all centred on it */
 .kv.lsrow .phbtn { vertical-align: middle; }
 .kv.lsrow:has(.phbtn) .lsn { padding-top: calc((40px - 1.4em) / 2); }
