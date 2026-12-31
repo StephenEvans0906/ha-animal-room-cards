@@ -38,6 +38,22 @@ Claude updates this queue after each report.
 
 | Item | Prompt | Status |
 |---|---|---|
+| R14. Final go / no-go on the release candidate (Jan 7) | docs/duet-campaign4.md, section R14 | ⏸ until Claude names the build |
+| R13. Re-check the E fixes | docs/duet-campaign4.md, section R13 | ⏸ until the E fixes are in |
+| E1. Every byte survives: upgrades from every store build, backups, imports (all 3 apps) | docs/duet-campaign4.md, section E1 | Ready (main 6b7b89a5 or later; about 30 credit, more if it keeps finding things) |
+| E2. Dates: the new year, time zones, DST, leap years | docs/duet-campaign4.md, section E2 | Ready (main 6b7b89a5 or later; about 30 credit, more if it keeps finding things) |
+| E3. Siphon: simulated keepers, day by day (long runs) | docs/duet-campaign4.md, section E3 | Ready (main 6b7b89a5 or later; about 30 credit, more if it keeps finding things) |
+| E4. Corkbark: simulated keepers, day by day (long runs) | docs/duet-campaign4.md, section E4 | Ready (main 6b7b89a5 or later; about 30 credit, more if it keeps finding things) |
+| E5. Leaflitter: simulated keepers, day by day (long runs) | docs/duet-campaign4.md, section E5 | Ready (main 6b7b89a5 or later; about 30 credit, more if it keeps finding things) |
+| E6. Corkbark Govee in depth | docs/duet-campaign4.md, section E6 | Ready (main 6b7b89a5 or later; about 30 credit, more if it keeps finding things) |
+| E7. iPad, tablets, folds, small phones, big text | docs/duet-campaign4.md, section E7 | Ready (main 6b7b89a5 or later; about 30 credit, more if it keeps finding things) |
+| E8. Accessibility for real | docs/duet-campaign4.md, section E8 | Ready (main 6b7b89a5 or later; about 30 credit, more if it keeps finding things) |
+| E9. Pro, Free and the stores' rules | docs/duet-campaign4.md, section E9 | Ready (main 6b7b89a5 or later; about 30 credit, more if it keeps finding things) |
+| E10. Hostile input and importers | docs/duet-campaign4.md, section E10 | Ready (main 6b7b89a5 or later; about 30 credit, more if it keeps finding things) |
+| E11. Scale and speed | docs/duet-campaign4.md, section E11 | Ready (main 6b7b89a5 or later; about 30 credit, more if it keeps finding things) |
+| E12. Reminders and notifications | docs/duet-campaign4.md, section E12 | Ready (main 6b7b89a5 or later; about 30 credit, more if it keeps finding things) |
+| E13. Robustness | docs/duet-campaign4.md, section E13 | Ready (main 6b7b89a5 or later; about 30 credit, more if it keeps finding things) |
+| E14. Fresh eyes against the competition | docs/duet-campaign4.md, section E14 | Ready (main 6b7b89a5 or later; about 30 credit, more if it keeps finding things) |
 | R12. The short go/no-go: re-check the R11 fixes (about 30 credit) | docs/duet-campaign3.md, section R12 | ✅ 2026-12-28: Siphon GO (beta update + iPhone 1.0.2); Corkbark and Leaflitter NO-GO on 1 small blocker each, both fixed on 5dbecdcb with tests 3670-3671 built from Duet's repros. Duet paused for the week (about $16 left); no re-check needed |
 | R11. The release test: everything, on the new shared look (massive) | docs/duet-campaign3.md, section R11 | ✅ 2026-12-28: NO-GO all (7 blockers, findings 8-14); all fixed in R12 |
 | R10. Re-check the R9 fixes and give the closed-test go/no-go for Corkbark and Leaflitter | docs/duet-campaign3.md, section R10 | ✅ 2026-12-27: NO-GO both (3 blockers); fixed: Duet's 3 blocker repros pass on the merged code (only the repro's own '?' line check and the zero-width Category, new finding 15, still print ✗); closed tests wait for the new look + R11 (owner) |
