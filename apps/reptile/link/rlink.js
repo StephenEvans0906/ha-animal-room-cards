@@ -8,7 +8,8 @@
   "use strict";
   const W = window;
   const P = (s) => { try { const x = JSON.parse(s); return x && typeof x === "object" && !Array.isArray(x) ? x : null; } catch (e) { return null; } };
-  // R: what rapp.js lends the link: { db(), lock(fn), changed(), redraw(), toast(msg), openMore(key), newUid(), testBuild() }
+  // R: what rapp.js lends the link: { db(), lock(fn), changed(), redraw(), toast(msg), openMore(key), newUid(), testBuild(),
+  //    now(), animal(id) (the model's animal), animalShown(id) (redraws when that animal's page is open) }
   function attach(R) {
     const C = W.Capacitor, plugins = (C && C.Plugins) || {};
     const native = !!(C && C.isNativePlatform && C.isNativePlatform());
@@ -85,6 +86,12 @@
     link.delegate(W.document);
     link.start().catch(() => {});
     // the More screen's row and the screen itself (rapp.js draws them only when the link is there)
+    // live readings from the sensors an animal names (apps/reptile/link/rlive.js): the animal page's row and the Growth
+    // charts; read only, kept in memory (never saved, never synced)
+    if (W.CorkbarkLive) {
+      link.live = W.CorkbarkLive.create({ read: link.read, signedIn: () => link.signedIn, now: () => (R.now ? R.now() : Date.now()), toast: (m) => R.toast(m), onChange: (id) => { if (R.animalShown) R.animalShown(id); } });
+      link.live.delegate(W.document, (id) => (R.animal ? R.animal(id) : null));
+    }
     link.title = "Home Assistant";
     link.screen = (appbar) => appbar("Home Assistant", "", true) + `<main>${link.html(skin)}</main>`;
     return link;

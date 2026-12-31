@@ -286,6 +286,20 @@
       return out;
     }
 
+    // read(fn): fn(conn) on its own short connection with the saved sign-in (renewed when due), closed after. For reading
+    // only (Corkbark's live sensor readings, apps/reptile/link/rlive.js); it never changes the lists or the sync's state.
+    async function read(fn) {
+      if (!st.auth) throw new Error("Not signed in.");
+      const a0 = st.auth, signedOut = () => st.auth === null || st.auth.refresh !== a0.refresh;
+      const renew = async () => { const n = await H.refresh(http, a0, Date.now()); if (signedOut()) throw new Error("Signed out."); await saveAuth(n); };
+      if (!H.fresh(st.auth, Date.now())) await renew();
+      const WS = o.WebSocket || W.WebSocket;
+      let conn;
+      try { conn = await H.connect(WS, st.auth.base, st.auth.access); }
+      catch (e) { if (!e || e.code !== "rejected") throw e; await renew(); conn = await H.connect(WS, st.auth.base, st.auth.access); }
+      try { return await fn(conn); } finally { conn.close(); }
+    }
+
     async function signIn(typed) {
       if (!canSignIn) { toast("Sign-In Works In The Phone App"); return; }
       let base;
@@ -462,7 +476,7 @@
     const resume = () => { if (st.auth) sync(); };
     const stop = () => { clearInterval(st.interval); clearTimeout(st.syncTimer); clearTimeout(st.tapTimer); };
 
-    return { start, stop, tap, html, delegate, act, sync, changed, resume, imported, callback, signIn, summary, planText, state: st, isOwner: () => st.owner, get signedIn() { return !!st.auth; }, engine: S, app, canSignIn };
+    return { start, stop, tap, html, delegate, act, sync, read, changed, resume, imported, callback, signIn, summary, planText, state: st, isOwner: () => st.owner, get signedIn() { return !!st.auth; }, engine: S, app, canSignIn };
   }
 
   return { create, APPS, authorizeUrl, parseCallback, pickClientId, PIN };
