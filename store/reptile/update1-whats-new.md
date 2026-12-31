@@ -21,13 +21,13 @@ Thanks for testing Corkbark! New:
 • Spreadsheet import brings it all
 • Thaw card and What To Buy
 • Weekly Automatic Backup
-• Pro: Cloud Backup, Genetics Calculator
+• Pro: Cloud Backup, Genetics Calculator, Govee
 • Care guide: 1,466 species
 • ‹ Back from a form to Log
 • Many fixes
 ```
 
-(486 characters; the limit is 500. Check the count Play Console shows before saving: it counts each bullet and line break.)
+(493 characters; the limit is 500. Check the count Play Console shows before saving: it counts each bullet and line break.)
 
 In Play Console the release notes box takes the language tags around the text:
 
