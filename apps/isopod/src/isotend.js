@@ -88,7 +88,7 @@
       own.forEach((j) => { if (j.paused || j.finished) return; const done = j.last === t; if ((j.isDue && !done) || done) jobs.push({ k: `job:${j.id}`, label: j.name, ic: "clipboard", late: j.isDue ? j.late || 0 : 0, done: done && !j.isDue, due: !!j.isDue && !done, job: j.id }); });
       let fine = false;
       try { fine = L().IsoLogic.ents(logs, name).some((x) => x.d.event === "Note" && iso(x.d.date) === t && String(x.d.note || "").trim() === FINE); } catch (e) { fine = false; }
-      out.push({ bin: name, b, rack: rackOf(b), jobs, fine, problem: String(d.problem || "").trim() });
+      out.push({ bin: name, b, rack: rackOf(b), jobs, fine, problem: String(d.problem || "").trim(), probSaid: d.problem && card._probLabel ? card._probLabel(d.problem) : "" });
     }
     return out;
   }
@@ -110,7 +110,7 @@
     const open = r.jobs.filter((j) => !j.done).length, allDone = r.jobs.length > 0 && !open;
     const chips = r.jobs.map((j) => `<button type="button" class="k-chip iso-tj${j.done ? " done" : ""}${!j.done && j.late > 0 ? " late" : ""}" data-tjob="${esc(j.k)}" data-bin="${esc(r.bin)}" aria-pressed="${j.done}" aria-label="${esc(`${j.label}: ${r.bin}, ${lateTxt(j)}`)}">${kic(j.ic, 18)}<span class="iso-tjl">${esc(j.label)}</span><small>${esc(lateTxt(j))}</small></button>`).join("");
     const fine = `<button type="button" class="k-chip iso-tj iso-tfine${r.fine ? " done" : ""}" data-tfine="${esc(r.bin)}" aria-pressed="${r.fine}" aria-label="${esc(`${FINE}: ${r.bin}`)}">${kic("eye", 18)}<span class="iso-tjl">${FINE}</span></button>`;
-    const prob = r.problem ? `<button type="button" class="k-chip iso-tj late" data-qlog="Problem Cleared" data-bin="${esc(r.bin)}" aria-label="${esc(`Problem Cleared: ${r.bin}, ${r.problem}`)}">${kic("warn", 18)}<span class="iso-tjl">Problem Cleared</span><small>${esc(String(r.problem).split(":").slice(-1)[0].trim().slice(0, 40))}</small></button>` : "";
+    const prob = r.problem ? `<button type="button" class="k-chip iso-tj late" data-qlog="Problem Cleared" data-bin="${esc(r.bin)}" aria-label="${esc(`Problem Cleared: ${r.bin}, ${r.problem}`)}">${kic("warn", 18)}<span class="iso-tjl">Problem Cleared</span><small>${esc((r.probSaid || String(r.problem).split(":").slice(-1)[0].trim()).slice(0, 40))}</small></button>` : "";
     return `<div class="k-group iso-tbin${allDone ? " done" : ""}" data-tbin="${esc(r.bin)}"><div class="iso-tbh"><button type="button" class="iso-tbn" data-open="${esc(r.bin)}">${esc(r.bin)}${allDone ? `<span class="iso-tbok">${kic("check", 16)}Done</span>` : ""}</button>${r.rack && !grouped ? `<span class="iso-track">${esc(r.rack)}</span>` : ""}${open >= 2 ? `<button type="button" class="k-btn sec iso-tbdone" data-tbindone="${esc(r.bin)}" aria-label="${esc(`Mark All Done: ${r.bin}, ${plural(open, "Job")}`)}">${kic("check", 18)}Mark All Done</button>` : ""}</div><div class="k-chips iso-tjs">${chips}${prob}${fine}</div></div>`;
   }
   // the round's sections: one per rack (in rack order) when colonies have racks, else one; bins with nothing due or done
@@ -124,7 +124,7 @@
     busy.forEach((r) => { const g = racks ? r.rack || "No Rack Set" : "Your Bins"; if (!groups.has(g)) groups.set(g, []); groups.get(g).push(r); });
     const sect = [...groups.entries()].map(([g, list], i) => {
       const left = list.reduce((n, r) => n + r.jobs.filter((j) => !j.done).length, 0);
-      return `<div class="k-listhead iso-tsh"><h2 class="k-sect">${esc(g)}<small>${plural(list.length, "Bin")}</small></h2>${left ? `<button type="button" class="k-btn sec iso-talldone" data-talldone="${i}" aria-label="${esc(`Mark All Done: ${g}, ${plural(left, "Job")}`)}">${kic("check", 18)}Mark All Done</button>` : ""}</div>${list.map((r) => binHtml(r, racks)).join("")}`;
+      return `<div class="k-listhead iso-tsh"><h2 class="k-sect">${esc(g)}<small>${plural(list.length, "Bin")}</small></h2>${g === "No Rack Set" ? racksBtnHtml() : ""}${left ? `<button type="button" class="k-btn sec iso-talldone" data-talldone="${i}" aria-label="${esc(`Mark All Done: ${g}, ${plural(left, "Job")}`)}">${kic("check", 18)}Mark All Done</button>` : ""}</div>${list.map((r) => binHtml(r, racks)).join("")}`;
     }).join("");
     const idleHtml = idle.length ? `<details class="k-fsect iso-tidle"${st(card).isoTidle ? " open" : ""}><summary class="k-sect">Nothing Due<small>${plural(idle.length, "Bin")}</small></summary>${idle.map((r) => binHtml(r, false)).join("")}</details>` : "";
     card.__isoRound = { groups: [...groups.values()].map((list) => list.map((r) => r.bin)) };
@@ -527,6 +527,7 @@
     r.querySelectorAll("[data-tsort]").forEach((el) => el.addEventListener("click", () => { pref("sort", el.dataset.tsort); card._toast(`✅ Colonies Sorted By ${(SORTS.find(([k]) => k === el.dataset.tsort) || [])[1]}`); card._render(); r.querySelector(`[data-tsort="${el.dataset.tsort}"]`)?.focus(); }));
     r.getElementById("tsortx")?.addEventListener("click", () => { s.isoSort = false; card._render(); });
     r.getElementById("tsortov")?.addEventListener("click", (e) => { if (e.target.id === "tsortov") { s.isoSort = false; card._render(); } });
+    r.querySelectorAll("[data-tracksopen]").forEach((el) => el.addEventListener("click", () => { Object.assign(s, { isoSort: false, isoRacks: true }); card._render(); setTimeout(() => r.querySelector("[data-trackin]")?.focus(), 30); }));
     r.getElementById("tracksopen")?.addEventListener("click", () => { s.isoSort = false; s.isoRacks = true; if (card._lastTap && card._lastTap.k === "racks") card._lastTap = null; card._render(); setTimeout(() => r.querySelector("[data-trackin]")?.focus(), 30); });
     r.querySelectorAll("[data-trackin]").forEach((el) => el.addEventListener("input", () => { s.isoRackT = { ...(s.isoRackT || {}), [el.dataset.trackin]: el.value }; }));
     const racksClose = () => { const typed = s.isoRackT && Object.keys(s.isoRackT).length; s.isoRacks = false; s.isoRackT = null; card._render(); if (typed) card._toast("Discarded Changes"); };
@@ -592,6 +593,9 @@
     if (s.isoSort && !s.open && !s.modal) return sortSheetHtml(card, c);
     return "";
   }
+  // Set Racks And Shelves from the Colonies list and Today's No Rack Set (it was only under Sort › Rack Or Shelf: a keeper
+  // with 25 bins set them one Edit Bin at a time, about 125 taps)
+  const racksBtnHtml = (cls = "") => `<button type="button" class="k-btn text iso-tracksb${cls ? ` ${cls}` : ""}" data-tracksopen="1">${kic("tag", 18)}Set Racks And Shelves</button>`;
   const sortBtnHtml = () => `<button type="button" class="k-btn text iso-tsortb" data-tsortopen="1" aria-label="${esc(`Sort Colonies: ${(SORTS.find(([k]) => k === sortMode()) || [])[1]}`)}">${kic("list", 18)}${esc((SORTS.find(([k]) => k === sortMode()) || [])[1])}</button>`;
 
   const css = `
@@ -642,6 +646,8 @@
 .iso-trackrow { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 9em); align-items: center; gap: 10px; margin: 0; }
 .iso-trackrow > span { overflow-wrap: anywhere; }
 .iso-tsortb { margin-left: auto; }
+.iso-tsh .iso-tracksb { margin-left: auto; } .iso-tsh .iso-tracksb + .iso-talldone { margin-left: 0; }
+.iso-tracksb.wide { width: 100%; justify-content: center; margin: 8px 0 0; }
 .iso-tally { display: flex; align-items: center; justify-content: center; gap: 20px; margin: 12px 0; }
 .iso-tally .k-btn { min-width: 72px; min-height: 72px; font-size: 32px; border-radius: 36px; }
 .iso-tn { min-width: 3ch; text-align: center; font-size: 40px; font-weight: 700; font-family: var(--k-display, inherit); }
@@ -656,5 +662,5 @@
 .iso-vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 `;
 
-  ARC.ISOTEND = { css, JOBS, KINDS, MULTI, FINE, round, progress, todayView, viewSwitchHtml, progressHtml, roundHtml, remindHtml, sortMode, sortBins, rackOf, hasRacks, sortBtnHtml, sheetHtml, overlays, bind, back, detail, dfabShow, estimate, pace, paceHtml, doJob, doFine, doMany, groupJobs, PLAIN, logJob, dueList, tendAll, mineNow };
+  ARC.ISOTEND = { css, JOBS, KINDS, MULTI, FINE, round, progress, todayView, viewSwitchHtml, progressHtml, roundHtml, remindHtml, sortMode, sortBins, rackOf, hasRacks, sortBtnHtml, racksBtnHtml, sheetHtml, overlays, bind, back, detail, dfabShow, estimate, pace, paceHtml, doJob, doFine, doMany, groupJobs, PLAIN, logJob, dueList, tendAll, mineNow };
 })();

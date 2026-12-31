@@ -40,6 +40,14 @@ const LOSS_CAUSES = ["Too Hot", "Too Cold", "Dried Out", "Too Wet", "Mold", "Mit
 const KIND_CHIPS = { "Mold / Mites": ["Problem Kind", PROB_KINDS], Loss: ["Cause Of Loss", LOSS_CAUSES] };
 // the kind a note starts with ("Fungus Gnats · …"), or ""
 const kindOf = (note, list) => { const t = String(note || "").trim(); return list.find((k) => t === k || t.startsWith(`${k} · `)) || ""; };
+// a problem as words (leaftend2): the stored "Jan 28: Mold · white fuzz" (or just "Jan 28") reads "Mold Since Jan 28", the
+// tile, the colony's banner and Today said only a red "Jan 28"
+const probParts = (p) => { const t = String(p || "").trim(), i = t.indexOf(":"); return { date: (i >= 0 ? t.slice(0, i) : t).trim(), rest: i >= 0 ? t.slice(i + 1).trim() : "" }; };
+const probKind = (p) => { const { rest } = probParts(p), k = kindOf(rest, PROB_KINDS); return k || (/mou?ld|fuzz|fung/i.test(rest) ? "Mold" : /mite/i.test(rest) ? "Mites" : ""); };
+const probLabel = (p) => { const t = String(p || "").trim(); if (!t) return ""; const { date } = probParts(t); return /^[A-Z][a-z]{2} \d{1,2}(, \d{4})?$/.test(date) ? `${probKind(t) || "Mold Or Mites"} Since ${date}` : t; };
+// what the keeper typed after the kind ("white fuzz"), for the banner's small line
+const probNote = (p) => { const { rest } = probParts(p), k = kindOf(rest, PROB_KINDS); return (k ? rest.slice(k.length).replace(/^\s*·\s*/, "") : rest).trim(); };
+const PROB_TIP = "For mold or mites: take out leftover food, let the top dry a little and give it more air.";
 // What Was Fed (Protein / Calcium): saved as the entry's What; the bin's last foods come first, these fill the row
 const FOODS = { Protein: ["Fish Flakes", "Shrimp Pellets", "Dried Mealworms", "Gammarus"], Calcium: ["Cuttlebone", "Eggshell", "Limestone", "Oyster Shell"] };
 // Keep Lines Pure: a bin's line is its Line box, else the "(…)" part of its name ("Dairy Cow (Line B) #3" → "Line B"; a
@@ -429,6 +437,11 @@ class IsopodRoomCard extends RoomCardBase {
     return "";
   }
   // a Mixed bin added through a script that didn't save the flag gets it here (quietly: the bin itself is saved)
+  async _setRack(name, rack) {
+    const nb = ((await this._fresh(I_BINS)) || this._items(I_BINS)).find((x) => x.summary === name);
+    if (!nb || !rack) return;
+    try { await this._hass.callService("todo", "update_item", { entity_id: I_BINS, item: nb.uid, description: JSON.stringify(this._stamp(I_BINS, { ...parse(nb.description), rack, updated: Date.now() })) }); } catch (e) { /* Edit Bin can set it */ }
+  }
   async _ensureMixed(name) {
     const nb = ((await this._fresh(I_BINS)) || this._items(I_BINS)).find((x) => x.summary === name);
     if (!nb || isMixed(parse(nb.description))) return;
@@ -1986,6 +1999,7 @@ class IsopodRoomCard extends RoomCardBase {
     const since = cu || iAddedIso(b._d.added);
     return !!since && daysBetween(since, todayStr()) > 90;
   }
+  _probLabel(p) { return probLabel(p); } // ("Mold Since Jan 28", for the app's screens)
   _weekStart() { const t = todayStr(); return addDays(t, -((new Date(dnum(t)).getUTCDay() + 6) % 7)); }
   _tendBin(species, toast = true) {
     const data = { species, event: "Misted & Fed" };
@@ -2042,6 +2056,7 @@ class IsopodRoomCard extends RoomCardBase {
     const count = r.getElementById("newcount").value.trim();
     const sizeRaw = r.getElementById("newsize") ? r.getElementById("newsize").value.trim() : "";
     const priceRaw = r.getElementById("newprice") ? r.getElementById("newprice").value.trim().replace(/^\$/, "") : "";
+    const rack = r.getElementById("newrack") ? r.getElementById("newrack").value.trim().replace(/\s+/g, " ").slice(0, 40) : "";
     if (s.adding) return; // a second tap while it is adding
     if (!species) { this._toast("⚠️ Type The Species Name"); return; }
     if (binNameErr(species)) { this._refuse(binNameErr(species)); return; }
@@ -2054,7 +2069,7 @@ class IsopodRoomCard extends RoomCardBase {
     if (count && badComma(count)) { this._refuse("Rough Count: Use A Period For Decimals (3.5)"); return; }
     if (count && countParse(count).n == null) { this._refuse("Rough Count Must Be A Number, A Range Like 20-30, Or 1.5k"); return; }
     const data = { species, count: count || (sz.v ? String(sz.v) : "") };
-    if ((r.getElementById("newkind") || {}).value === "springtail") return this._addCulture(species, data, pr.v, sz.v);
+    if ((r.getElementById("newkind") || {}).value === "springtail") { const ok = await this._addCulture(species, data, pr.v, sz.v); if (ok && rack) await this._setRack(species, rack); return ok; }
     if (sz.v != null) data.starterSize = sz.v;
     if (pr.v != null) data.starterPrice = pr.v;
     if (mixed) data.mixed = true; // (a Mixed bin links no guide species)
@@ -2066,6 +2081,7 @@ class IsopodRoomCard extends RoomCardBase {
     if (res.ok) { if (s.modal === "add") s.modal = null; this._edKey = null; s.newMixed = false; }
     // (a Home Assistant whose isopod_add doesn't know `mixed` yet: the card sets it on the new bin itself)
     if (res.ok && mixed) await this._ensureMixed(species);
+    if (res.ok && rack) await this._setRack(species, rack); // (Rack Or Shelf: the Tending Round walks the bins by it)
     // the starter price is a purchase in Money (How Many = the starter size; the bin's count is the rough count already)
     let buyNote = "";
     if (res.ok && pr.v > 0) {
@@ -2183,7 +2199,7 @@ class IsopodRoomCard extends RoomCardBase {
     if (qq) { const left = daysBetween(todayStr(), qq.end); flagBits.push(left > 0 ? `🩺 Quarantine: ${left} Day${left === 1 ? "" : "s"} Left` : "🩺 Quarantine Done"); }
     if (d.kind === "springtail") flagBits.unshift("🌀 Springtails");
     if (this._openOrders(b.summary).length) flagBits.push(`📦 On Order`);
-    if (this._show("flags") && d.problem) flagBits.push(`⚠️ ${esc(String(d.problem).split(":")[0])}`);
+    if (this._show("flags") && d.problem) flagBits.push(`⚠️ ${esc(probLabel(d.problem))}`);
     const flags = flagBits.join(" · ");
     const diff = researching ? "⏳ Researching Care…" : !d.care ? "" : care.error ? "⚠️ Research Failed" : esc(care.looks || String(care.difficulty || "").split(/[;,.]/)[0]);
     return `<button class="tile ${ok ? "done" : "due"}" data-open="${esc(b.summary)}">
@@ -2239,10 +2255,11 @@ class IsopodRoomCard extends RoomCardBase {
         <div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1">Add A Colony</div><button class="x" id="close" aria-label="Close">✕</button></div>
         <label>Kind<select id="newkind"><option value="">Isopods</option><option value="springtail">Springtails (Culture)</option></select></label>
         <label>Species (As On The Bin)<input id="newname" maxlength="80" placeholder="Rubber Ducky"></label>
-        <label class="chk" style="min-height:48px"><input type="checkbox" id="newmixed" ${s.newMixed ? "checked" : ""}>Mixed Bin (Cleanup Crew)</label><div class="muted small">${esc(MIXED_HINT)}</div>
-        ${this._ig() ? this._ig().addHtml(this) : ""}
         <label>Rough Count (Optional)<input id="newcount" placeholder="20, 20-30 Or 1.5k"></label>
         <div class="row2"><label>Starter Size<input id="newsize" inputmode="numeric" placeholder="Optional"></label><label>What I Paid $<input id="newprice" inputmode="decimal" placeholder="Optional"></label></div>
+        ${(() => { const racks = [...new Set(live.map((x) => String(x._d.rack || "").trim()).filter(Boolean))].sort((a, z) => a.localeCompare(z, "en", { numeric: true })).slice(0, 40); return `<label>Rack Or Shelf (Optional)<input id="newrack" maxlength="40" placeholder="Rack A, Shelf 2"${racks.length ? ' list="newracks"' : ""}></label>${racks.length ? `<datalist id="newracks">${racks.map((x) => `<option value="${esc(x)}"></option>`).join("")}</datalist>` : ""}`; })()}
+        <label class="chk" style="min-height:48px"><input type="checkbox" id="newmixed" ${s.newMixed ? "checked" : ""}>Mixed Bin (Cleanup Crew)</label><div class="muted small">${esc(MIXED_HINT)}</div>
+        ${this._ig() ? this._ig().addHtml(this) : ""}
         <button class="primary wide" id="addgo" ${s.adding ? "disabled" : ""}>${s.adding ? "⏳ Adding…" : "Add"}</button></div></div>`;
     } else if (s.modal === "guide" && this._ig()) {
       modal = this._ig().modalHtml(this);
@@ -2283,9 +2300,11 @@ class IsopodRoomCard extends RoomCardBase {
       const ev = evOpts.includes(s.ev) ? s.ev : evOpts[0];
       const [qp, np] = FIELDS[ev] || FIELDS["Note"];
       const alerts = [];
-      if (d.problem) alerts.push(d.problem);
+      // (a problem: its banner names it, gives the guide's Watch Out tip and has Problem Cleared, not only Today)
+      const watch = String((d.care && d.care.watch_out) || "").trim(), pn = d.problem ? probNote(d.problem) : "";
+      const probHtml = String(d.problem || "").trim() ? `<div class="banner probban" role="status"><div>⚠️ <b>${esc(probLabel(d.problem))}</b>${pn ? ` · ${esc(pn)}` : ""}</div><div class="small">${esc(watch ? `Watch out: ${watch.replace(/^./, (c) => c.toLowerCase())}${/mou?ld|mite/i.test(watch) ? "" : ` ${PROB_TIP}`}` : PROB_TIP)}</div><button class="primary alt" id="probclr" ${busy ? "disabled" : ""}>✅ Problem Cleared</button></div>` : "";
       if (care.error) alerts.push(care.error);
-      const quickHtml = `<div class="quick two">
+      const quickHtml = `${probHtml}<div class="quick two">
         <button class="qb ${!(this._mistDue ? this._mistDue(b) : b.status !== "completed") ? "on" : ""}" data-q="Misted & Fed" ${busy ? "disabled" : ""}>💧 Misted + Fed</button>
         ${spring ? "" : [["Protein", "🍤"], ["Calcium", "🦴"]].map(([q, ic]) => { const f = this._lastFoods(name, q)[0]; return `<button class="qb" data-q="${q}" ${f ? `aria-label="${q}: ${esc(f)}"` : ""} ${busy ? "disabled" : ""}>${ic} ${q}${f ? `<span class="qfood">${esc(f)}</span>` : ""}</button>`; }).join("")}
         <button class="qb" id="binsold" ${busy ? "disabled" : ""}>💵 Sale</button>
@@ -2453,6 +2472,7 @@ class IsopodRoomCard extends RoomCardBase {
       Object.assign(s, { modal: "sale", open: null, saleType: "Sold", saleFor: b.summary, saleCat: "Isopods", confirmDel: null, editing: null, editLog: null });
       this._render();
     });
+    r.getElementById("probclr")?.addEventListener("click", this._once(`q:${b.summary}:Problem Cleared`, () => this._quickLog(b.summary, "Problem Cleared")));
     r.querySelectorAll("[data-q]").forEach((el) => el.addEventListener("click", this._once(`q:${b.summary}:${el.dataset.q}`, () => (el.dataset.q === "Misted & Fed" ? this._tendBin(b.summary, true) : this._quickLog(b.summary, el.dataset.q)))));
     // Problem Kind / Cause Of Loss chips: one at a time, a second tap lets go (no redraw, so typed boxes stay)
     r.querySelectorAll("[data-fkind]").forEach((el) => el.addEventListener("click", () => {
@@ -2533,6 +2553,7 @@ select:focus, input:focus, textarea:focus, .ask textarea:focus { outline: none; 
 .good, .pos { color: var(--w-leaf); }
 .bad, .banner { color: #e2a45c; }
 .banner { background: rgba(184,100,63,.22); border: 1px solid rgba(184,100,63,.45); }
+.probban .small { font-weight: 400; margin-top: 4px; } .probban button { margin-top: 8px; }
 .neg { color: #d9825b; }
 .badge { background: #2e3b29; color: var(--w-gold); border: 1px solid #4b5f40; }
 .badge.warn { background: rgba(184,100,63,.22); color: #e2a45c; }
