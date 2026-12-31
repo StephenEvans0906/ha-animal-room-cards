@@ -1454,7 +1454,8 @@
       kitClosing();
       if (layerBack()) return;
       const s = card && card._state;
-      if (s && (s.open || s.modal)) { if (e && e.canGoBack) history.back(); else if (card._closeAll) card._closeAll(); return; }
+      // a popup: one layer, as Escape and ✕ do, so a form with typed text asks first ("Press Back Again…": Duet E13 #4)
+      if (s && (s.open || s.modal)) { if (card._backdropClose) { if (card._backdropClose("back") && !card._closeTo()) card._closeAll(); if (card._historySync) card._historySync(); } else if (e && e.canGoBack) history.back(); else if (card._closeAll) card._closeAll(); return; }
       if (card && ARC.ISOAPP.back(card)) return;
       // the main screen asks first: "Press Back Again To Leave", and a second Back within 2 s leaves (test6155)
       if (!armed || Date.now() - armed > 2000) { leaveAt = Date.now(); toast({ message: "Press Back Again To Leave", duration: 2000, exact: true }); return; } // (gone when the 2 s are up: test6155)

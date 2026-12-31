@@ -1142,10 +1142,10 @@ class IsopodRoomCard extends RoomCardBase {
   }
   _backdropClose(how) {
     if (!this._edKey || this._edSig() === this._edClean) return true;
-    if (this._tapTrusted && this._discardAt && performance.now() - this._discardAt < 500) return false; // the second half of a double tap
+    if (how !== "back" && this._tapTrusted && this._discardAt && performance.now() - this._discardAt < 500) return false; // the second half of a double tap
     if (this._discardAt && performance.now() - this._discardAt < 5000) { this._discardAt = 0; this._toast("Discarded Changes"); return true; }
     this._discardAt = performance.now();
-    this._toast(how === "outside" ? "⚠️ Not Saved Yet. Tap Outside Again To Discard" : "⚠️ Not Saved Yet. Tap Again To Discard");
+    this._toast(how === "outside" ? "⚠️ Not Saved Yet. Tap Outside Again To Discard" : how === "back" ? "⚠️ Not Saved Yet. Tap Back Again To Discard" : "⚠️ Not Saved Yet. Tap Again To Discard");
     return false;
   }
   _cancelOk() {

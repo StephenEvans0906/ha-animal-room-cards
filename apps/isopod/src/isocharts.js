@@ -511,6 +511,8 @@
       r.getElementById("isochcount")?.addEventListener("change", (e) => { set("showCount", !!e.target.checked); card._render(); card._toast(e.target.checked ? "Count Shown On The Image" : "Count Hidden On The Image"); });
       // (the size box redraws the preview when it's left, so typing keeps its focus)
       r.getElementById("isochsize")?.addEventListener("change", (e) => { set("size", str(e.target.value).slice(0, 24)); card._render(); });
+      // (kept as it's typed, so Back or ✕ before leaving the box keeps it too: Duet E13 #4)
+      r.getElementById("isochsize")?.addEventListener("input", (e) => set("size", str(e.target.value).slice(0, 24)));
       r.getElementById("isochgo")?.addEventListener("click", () => { const el = r.getElementById("isochsize"); if (el && str(el.value) !== shareOpts(card, b).size) set("size", str(el.value).slice(0, 24)); shareGo(card); });
     }
   }
