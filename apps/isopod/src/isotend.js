@@ -355,6 +355,8 @@
       const data = kindData(k, card, name), said = k === "mistonly" ? `✅ ${name} Misted` : k === "fedonly" ? `✅ ${name} Fed` : "";
       return card._logVia("isopod_log", { species: name, ...data }, name, I_LOG, "", said);
     }
+    // (‹ Back on this second step goes back to the Log sheet: stepBack)
+    s.ltFrom = { bin: name, open: from || null, dtab: s.isoDtab || null, dtabFor: s.isoDtabFor || null, modal: how === "buy" || how === "sale" || how === "est" ? how : null, n: card._items(I_LOG).length };
     Object.assign(s, { isoSheet: false, ltMulti: false });
     if (how === "buy") { Object.assign(s, { open: null, editing: null, editLog: null, confirmDel: null, modal: "buy", bcat: "Isopods", bfor: name, bwhatSel: null, bsup: false, bsupName: "", bsupTouched: false }); card._render(); return; }
     if (how === "sale") { Object.assign(s, { open: null, editing: null, editLog: null, confirmDel: null, modal: "sale", saleType: "Sold", saleFor: name, saleCat: "Isopods", saleWhat: null }); card._render(); return; }
@@ -364,6 +366,44 @@
     if (from !== name) s.isoDtabFor = name;
     card._render();
     setTimeout(() => { const r = card.shadowRoot, f = r.querySelector("#ov #qty") || r.querySelector("#ov #fnote") || r.querySelector("#ov #ev"); if (f) { try { f.scrollIntoView({ block: "center" }); } catch (e) { /* jsdom */ } try { f.focus({ preventScroll: true }); } catch (e) { /* none */ } } }, 40);
+  }
+  // ‹ Back on a second step (Stephen, Dec 30 2026: Log, then a kind by mistake, had no way back to the Log choices): the
+  // form a Log sheet's kind opened (the colony's History form, Purchase, Sale, Count Estimate) has a ‹ Back at its top left,
+  // and Android Back does the same, back to the Log sheet for that colony (nothing saved; typing asks first)
+  function onStep(card) {
+    const s = st(card), f = s.ltFrom; if (!f || s.isoSheet) return false;
+    if (card._items(I_LOG).length !== f.n) return false; // (something was logged since: the step is done)
+    if (f.modal === "est") return !!(s.isoEst && s.isoEst.bin === f.bin);
+    if (f.modal) return s.modal === f.modal && !s.open;
+    return !s.modal && !s.isoEst && s.open === f.bin && s.isoDtab === "log" && !s.editing && !s.editLog;
+  }
+  function stepSig(card) {
+    const r = card.shadowRoot, box = r && (r.getElementById("estt") ? r.getElementById("estov") || r : r.getElementById("ov")); if (!box) return "";
+    return JSON.stringify([...box.querySelectorAll("input, textarea, select")].filter((el) => !["date", "time", "hidden", "file"].includes(el.type)).map((el) => (el.type === "checkbox" || el.type === "radio" ? el.checked : el.value)).concat([(s0 => s0 && s0.isoEst ? [s0.isoEst.n, (s0.isoEst.dots || []).length] : [])(st(card))]));
+  }
+  function stepBack(card) {
+    const s = st(card); if (!onStep(card)) return false;
+    const f = s.ltFrom, typed = f.sig != null && stepSig(card) !== f.sig;
+    if (typed && !(card._ltBackAt && Date.now() - card._ltBackAt < 5000)) { card._ltBackAt = Date.now(); card._toast("⚠️ Not saved yet. Tap Back again to discard"); return true; }
+    card._ltBackAt = 0; s.ltFrom = null;
+    Object.assign(s, { modal: null, isoEst: null, editing: null, editLog: null, confirmDel: null, open: f.open, isoDtab: f.dtab, isoDtabFor: f.dtabFor, isoSheet: true, ltPick: f.bin, ltMulti: false, ltKind: null, ltV: null });
+    card._skipIds = /^(qty|fnote)$/; card._edKey = null; // (the form under the sheet starts over)
+    card._render(); setTimeout(() => card.shadowRoot.getElementById("isosheett")?.focus(), 30);
+    card._toast(typed ? "Discarded Changes" : "Nothing Saved");
+    return true;
+  }
+  function stepBind(card) {
+    const r = card.shadowRoot, s = st(card);
+    if (s.ltFrom && !s.isoSheet && !onStep(card)) s.ltFrom = null; // (left the form another way)
+    if (!onStep(card) || r.getElementById("ltback")) return;
+    const f = s.ltFrom, et = f.modal === "est" ? r.getElementById("estt") : null;
+    const head = et ? et.parentNode : f.modal ? r.querySelector("#ov .mhead") : null, ev = !f.modal ? r.querySelector("#ov #ev") : null;
+    if (!head && !ev) return;
+    const b = document.createElement("button"); b.type = "button"; b.id = "ltback"; b.className = "k-sback ltback"; b.textContent = "‹ Back"; b.setAttribute("aria-label", "Back To Log");
+    if (head) head.insertBefore(b, head.firstChild); else ev.parentNode.insertBefore(b, ev);
+    b.addEventListener("click", () => stepBack(card));
+    if (f.sig == null || f.ev !== s.ev) { f.sig = stepSig(card); f.ev = s.ev; }
+    r.querySelectorAll("#logbtn, #estsave, #bsave, #ssave").forEach((x) => x.addEventListener("click", () => { s.ltFrom = null; }, true)); // (saved: no ‹ Back)
   }
   async function multiGo(card) {
     const s = st(card), k = s.ltKind, names = [...(s.ltSel || [])], v = s.ltV || {};
@@ -520,6 +560,7 @@
   // ---------- binding (after every draw; isolayout.js bind calls it) ----------
   function bind(card) {
     const r = card.shadowRoot, s = st(card);
+    stepBind(card);
     // Today
     r.querySelectorAll("[data-tview]").forEach((el) => el.addEventListener("click", () => { pref("todayView", el.dataset.tview); card._render(); r.querySelector(`[data-tview="${el.dataset.tview}"]`)?.focus(); }));
     const tap = (fn) => (e) => { const now = Date.now(); if (now - (card._isoTjAt || 0) < guardMs()) return; card._isoTjAt = now; return fn(e); };
@@ -586,6 +627,7 @@
   // Android Back: the sheets this file draws, top first. true when one closed.
   function back(card) {
     const s = st(card);
+    if (stepBack(card)) return true; // (a form the Log sheet opened: back to the Log sheet)
     if (s.isoEst) { estClose(card); return true; }
     if (s.isoSheet) { if (s.ltMulti && s.ltKind) { s.ltKind = null; card._render(); return true; } closeSheet(card, true); return true; }
     if (s.isoRacks) { s.isoRacks = false; s.isoRackT = null; card._render(); return true; }
@@ -672,5 +714,5 @@
 .iso-vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 `;
 
-  ARC.ISOTEND = { css, JOBS, KINDS, MULTI, FINE, round, progress, todayView, viewSwitchHtml, progressHtml, roundHtml, remindHtml, sortMode, sortBins, rackOf, hasRacks, sortBtnHtml, racksBtnHtml, sheetHtml, overlays, bind, back, detail, dfabShow, estimate, pace, paceHtml, doJob, doFine, doMany, groupJobs, PLAIN, logJob, dueList, tendAll, mineNow };
+  ARC.ISOTEND = { stepBack, onStep, css, JOBS, KINDS, MULTI, FINE, round, progress, todayView, viewSwitchHtml, progressHtml, roundHtml, remindHtml, sortMode, sortBins, rackOf, hasRacks, sortBtnHtml, racksBtnHtml, sheetHtml, overlays, bind, back, detail, dfabShow, estimate, pace, paceHtml, doJob, doFine, doMany, groupJobs, PLAIN, logJob, dueList, tendAll, mineNow };
 })();

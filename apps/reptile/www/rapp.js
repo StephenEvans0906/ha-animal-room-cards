@@ -1797,12 +1797,52 @@
   // (importfix: every way into the Pro sheet asks the store for its prices, so it never sits on "Loading prices…": opened
   // from Archived › Bring Back it did, c-migrate. Once per 20 s, so the sheet redrawn when they arrive doesn't ask again)
   let proAskedAt = 0;
+  // ‹ Back on a second step (Stephen, Dec 30 2026: Log, then Care by mistake, had no way back to the Log choices): a sheet
+  // opened by a tap inside another sheet (Log → another kind, Paired / Clutch Laid, More Options' rows, Done For All) or in a
+  // quick menu (the Care / Feeding / Shed tile's menu) keeps where it came from in ui.sheet.back; ‹ Back at its top left
+  // and the phone's Back go there (nothing saved; typing asks first, as Back on a sheet does). A redraw of the same sheet
+  // keeps it; a chain of kinds on the Log sheet goes back to the Log sheet as it first opened.
+  let stepSrc = null, stepAt = 0;
+  const STEP_SKIP = ["close", "save", "sheetback", "sheetbg", "back"];
+  const sheetSnap = (x) => { const d = { ...x }; delete d.kind; delete d.init; delete d.dirty; delete d.backAt; return { kind: x.kind, data: d }; };
+  function stepNote(el, act) {
+    stepSrc = null;
+    if (STEP_SKIP.includes(act)) return;
+    const qm = el.closest(".k-qmenu");
+    if (qm && qm.id && !ui.sheet) { stepSrc = { qm: qm.id }; stepAt = Date.now(); return; }
+    if (ui.sheet && el.closest("#sheethost .sheet")) { stepSrc = { from: sheetSnap(ui.sheet), act }; stepAt = Date.now(); }
+  }
+  function stepBack(kind, data) {
+    const src = stepSrc && Date.now() - stepAt < 3000 ? stepSrc : null;
+    if ("back" in data) return data.back || null;
+    if (src && src.qm) { stepSrc = null; return { qm: src.qm }; }
+    if (src && src.from) {
+      const f = src.from;
+      if (f.kind !== kind) { stepSrc = null; return f; }
+      if (kind === "log" && src.act === "pickk" && f.data.type !== data.type) { stepSrc = null; const r = f.data.back && f.data.back.kind === "log" ? f.data.back : f; return r.data.type === data.type ? r.data.back || null : r; }
+    }
+    return ui.sheet && ui.sheet.kind === kind ? ui.sheet.back || null : null; // (a redraw of the same sheet keeps its ‹ Back)
+  }
+  function sheetBack() {
+    const s = ui.sheet; if (!s || !s.back) return false;
+    if (s.dirty && !(s.backAt && Date.now() - s.backAt < 5000)) { s.backAt = Date.now(); toast("⚠️ Not Saved Yet: Press Back again to throw away what you typed."); return true; }
+    const typed = s.dirty, b = s.back;
+    if (b.qm) {
+      closeSheet(); const o = $("app").querySelector(`[data-kqm="${b.qm}"]`);
+      if (o) o.click(); toast(typed ? "Threw Away What You Typed" : "Nothing Saved"); return true;
+    }
+    openSheet(b.kind, { ...b.data, back: b.data.back || null });
+    toast(typed ? "Threw Away What You Typed" : "Nothing Saved");
+    return true;
+  }
   function openSheet(kind, data = {}) {
     if (kind === "pro" && billing && !Object.keys(billing.state.prices || {}).length && Date.now() - proAskedAt > 20000) { proAskedAt = Date.now(); Promise.resolve().then(() => billing.loadPrices()).catch(() => {}); }
     const ae = D.activeElement; if (!ui.sheet && ae && ae !== D.body && !$("sheethost").contains(ae)) opener = { el: ae, act: ae.dataset && ae.dataset.act, id: ae.dataset && ae.dataset.id };
     $("app").inert = true;
-    ui.sheet = { kind, ...data };
-    const html = kitSheet(sheetHtml(ui.sheet)), K = W.APPKIT, full = K && FULL_SHEETS.includes(kind);
+    const back = stepBack(kind, data);
+    ui.sheet = { kind, ...data, back };
+    let html = kitSheet(sheetHtml(ui.sheet)); const K = W.APPKIT, full = K && FULL_SHEETS.includes(kind);
+    if (back) { const bb = `<button type="button" class="tbtn k-sback" data-act="sheetback" aria-label="Back">‹ Back</button>`; html = html.includes('<h2 id="shtitle"') ? html.replace('<h2 id="shtitle"', bb + '<h2 id="shtitle"') : bb + html; }
     $("sheethost").innerHTML = `<div class="overlay${K ? " k-scrim" : ""}" data-act="sheetbg"><div class="sheet${K ? (full ? " k-full" : " k-sheet") : ""}" role="dialog" aria-modal="true" aria-labelledby="shtitle"><div class="grab${K ? " k-grab" : ""}" aria-hidden="true"></div>${html}</div></div>`;
     if (K && K.rowIcons && kind === "mainmenu") K.rowIcons($("sheethost")); // (More Options' rows: the kit's line icons, as Siphon's)
     if (K && K.fsect && kind === "animal") kitFormSections($("sheethost").querySelector(".sheet"));
@@ -3369,6 +3409,7 @@
   D.addEventListener("click", (ev) => {
     const el = ev.target.closest("[data-act]"); if (!el) return;
     const act = el.dataset.act, id = el.dataset.id;
+    stepNote(el, act);
     if (act === "sheetbg") { if (ev.target === el) { if (ui.sheet && ui.sheet.dirty) toast("Tap Cancel To Throw Away What You Typed"); else closeSheet(); } return; }
     // a second tap of a double tap that closed a sheet doesn't land on what was under it (a bottom tab)
     const real = ev.isTrusted || W.__trustTaps;
@@ -3409,6 +3450,7 @@
       case "tab": go(() => { ui.tab = el.dataset.t; ui.animal = null; ui.more = null; ui.clutch = null; }); break;
       case "animal": seeHint("first"); go(() => { ui.animal = id; ui.atab = "overview"; ui.clutch = null; }); break;
       case "back": back(); break;
+      case "sheetback": sheetBack(); break;
       case "atab": ui.atab = el.dataset.t; ui.gsel = null; render(); break;
       case "sharea": openShare(id); break;
       case "shareenc": openShare(id, "enc"); break;
@@ -3595,6 +3637,7 @@
     if (W.SitterSheet && W.SitterSheet.back()) return true;
     if (OWN && OWN.isOpen()) return OWN.back(); // Your Own Species (its email text first, then the form)
     // Back on a sheet with typing in it warns first (as a tap outside does); a second Back within 5 s throws it away
+    if (ui.sheet && ui.sheet.back) return sheetBack(); // (a second step: back to the sheet it came from)
     if (ui.sheet) {
       if (ui.sheet.dirty && !(ui.sheet.backAt && Date.now() - ui.sheet.backAt < 5000)) { ui.sheet.backAt = Date.now(); toast("⚠️ Not Saved Yet: Press Back again to throw away what you typed."); return true; }
       const typed = ui.sheet.dirty; closeSheet(); if (typed) toast("Threw Away What You Typed"); return true;

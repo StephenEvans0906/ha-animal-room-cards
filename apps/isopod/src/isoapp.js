@@ -1315,6 +1315,7 @@
     if (window.IsoSitter && IsoSitter.back()) return true;
     if (ARC.ISOOWN && ARC.ISOOWN.isOpen()) { ARC.ISOOWN.back(); return true; } // Your Own Species: its email text first, then the form
     if (sheetOpen()) { closeSheet(); return true; }
+    if (card && ARC.ISOTEND && ARC.ISOTEND.stepBack && ARC.ISOTEND.stepBack(card)) return true; // a form the Log sheet opened: back to the Log sheet
     if (card && card._phSrcClose && card._phSrcClose()) return true; // 📷 Add A Photo's Take Photo / Choose From Photos sheet
     if (card && ARC.photoTL && ARC.photoTL.back(card)) return true; // the Photo Timeline's viewer / Before & After first
     return false;

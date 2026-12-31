@@ -192,6 +192,8 @@ button.k-row-main { align-self: stretch; min-height: 48px; cursor: pointer; }
 .k-x:focus-visible { outline: 2px solid var(--k-accent); outline-offset: -2px; }
 .k-full > .k-sheet-head > .k-x { order: -1; }
 .k-sheet .k-sheet-head > .k-x { order: 9; }
+.k-sback, button.k-sback { display: inline-flex; align-items: center; flex: 0 0 auto; order: -2; box-sizing: border-box; min-width: var(--k-tap); min-height: var(--k-tap); margin: 0; padding: 0 var(--k-sp2); border: 0; border-radius: var(--k-r1, 8px); background: transparent; color: var(--k-accent); font: 600 var(--k-fs-b)/1.2 var(--k-font-body); white-space: nowrap; cursor: pointer; } /* (‹ Back on a second step: the sheet it came from, top left) */
+.k-sback:focus-visible { outline: 2px solid var(--k-accent); outline-offset: -2px; }
 .k-sheet-foot, div.k-sheet-foot { position: sticky; bottom: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: var(--k-sp3); box-sizing: border-box; margin: var(--k-sp4) calc(-1 * var(--k-sp4)) 0;
   padding: var(--k-sp3) var(--k-sp4) calc(var(--k-sp3) + var(--k-ib)); background: var(--k-sheet-bg); border-top: 1px solid var(--k-line); }
 .k-sheet .k-sheet-foot { bottom: calc(-1 * (var(--k-sp4) + var(--k-ib))); margin-bottom: calc(-1 * (var(--k-sp4) + var(--k-ib))); } /* (to the sheet's very bottom edge, over its padding) */

@@ -1880,7 +1880,8 @@ class FishRoomCard extends RoomCardBase {
     if (!this._app()) return false;
     const s = this._state;
     if (step === 1) {
-      if (this._phSrcClose()) return true; // 📷 Add A Photo's Take Photo / Choose From Photos sheet sits over everything
+      if (this._phSrcClose()) return true;
+      if (!s.appMenu && this._appLogStep()) return this._appLogBack(); // (a form the Log sheet opened: back to the Log sheet) // 📷 Add A Photo's Take Photo / Choose From Photos sheet sits over everything
       if (s.appMenu) { const m = s.appMenu; s.appMenu = null; this._render(); this._appFocus = m === "tank" ? "#tpmenu" : m === "money" ? "#moneyadd" : "#appmenu"; this._appDoFocus(); return true; }
       if (s.logSheet && s.logMk) { s.logMk = null; this._render(); this._appFocus = "#logsheett"; this._appDoFocus(); return true; } // (Back from the several-tanks form: back to the tanks)
       if (s.logSheet) { Object.assign(s, { logSheet: false, logMulti: false, logMk: null, logQ: "" }); this._render(); this._appFocus = s.open ? "#tpfab" : "#appfab, #todayfirst"; this._appDoFocus(); return true; }
@@ -1935,6 +1936,7 @@ class FishRoomCard extends RoomCardBase {
     if ((s.open || (s.modal && s.modal !== "money") || s.editLog) && !this._backdropClose("x")) return; // a typed form asks first (tap again to discard)
     s.logSheet = false;
     s.appReturn = (k === "expense" || k === "sale") && s.open ? s.open : null;
+    s.logFrom = k === "photo" ? null : { tank: t.uid, modal: k === "expense" ? "buy" : k === "sale" ? "sale" : null, open: s.open || null, ttab: s.ttab || "overview", n: this._items(F_LOG).length }; // (‹ Back to the Log sheet: _appLogStep)
     if (k === "expense") { Object.assign(s, { modal: "buy", bcat: null, bfor: String(t.id || ""), bwhatSel: null, bsup: false, bsupName: "", bsupTouched: false, open: null, editing: null, editLog: null, confirmDel: null }); this._render(); this._appFocus = "#mtitle"; this._appDoFocus(); return; }
     if (k === "sale") { Object.assign(s, { modal: "sale", saleType: "Sold", saleFor: String(t.id || ""), saleCat: null, saleWhat: null, open: null, editing: null, editLog: null, confirmDel: null }); this._render(); this._appFocus = "#mtitle"; this._appDoFocus(); return; }
     Object.assign(s, { modal: s.modal === "money" ? null : s.modal, open: t.uid, editing: null, sharing: null, moving: null, editLog: null, confirmDel: null, ttabKeep: true });
@@ -1943,6 +1945,35 @@ class FishRoomCard extends RoomCardBase {
     s.ttab = "log"; s.ev = k; s.whatSel = null; s.trimSel = []; this._skipIds = F_NEW_EV; this._appEvSeen = k;
     this._render();
     this._appFocus = "#ev"; this._appDoFocus();
+  }
+  // ‹ Back on a second step (Stephen, Dec 30 2026: Log, then a kind by mistake, had no way back to the Log choices): the form
+  // a Log sheet's kind opened (the tank's Log tab, or Purchase / Sale) has a ‹ Back at its top left, and the phone's Back
+  // does the same, back to the Log sheet for that tank (nothing saved; typing asks first, as ✕ does)
+  _appLogStep() {
+    const s = this._state, f = s.logFrom;
+    if (!this._app() || !f || s.logSheet || s.logMulti) return false;
+    if (this._items(F_LOG).length !== f.n) return false; // (something was logged since: the step is done)
+    if (f.modal) return s.modal === f.modal;
+    return !s.modal && s.open === f.tank && s.ttab === "log" && !s.editing && !s.editLog && !s.moving && !s.sharing;
+  }
+  // what the step's form shows (the boxes, picks and kind), to tell typing from a form left as it opened
+  _appLogSig() {
+    const r = this.shadowRoot, ov = r && r.getElementById("ov"); if (!ov) return "";
+    return JSON.stringify([...ov.querySelectorAll("input, textarea, select")].filter((el) => el.id !== "sq" && el.type !== "date" && el.type !== "time").map((el) => (el.type === "checkbox" || el.type === "radio" ? el.checked : el.value)).concat([...ov.querySelectorAll('[aria-pressed="true"], [aria-checked="true"]')].map((el) => el.id || el.textContent)));
+  }
+  _appLogBack() {
+    const s = this._state; if (!this._appLogStep()) return false;
+    const f = s.logFrom, typed = f.sig != null && this._appLogSig() !== f.sig;
+    if (typed) {
+      if (!(this._logBackAt && performance.now() - this._logBackAt < 5000)) { this._logBackAt = performance.now(); this._toast("⚠️ Not saved yet. Tap Back again to discard"); return true; }
+    }
+    this._logBackAt = 0;
+    s.logFrom = null;
+    Object.assign(s, { modal: null, appReturn: null, open: f.open, ttab: f.ttab, logSheet: true, logMulti: false, logMk: null, logQ: "", logTank: f.tank, ttabKeep: true });
+    s.whatSel = null; s.trimSel = []; this._skipIds = F_NEW_EV; // (the form under the sheet starts over: what was typed is gone)
+    this._render(); this._appFocus = "#logsheett"; this._appDoFocus();
+    this._toast(typed ? "Discarded Changes" : "Nothing Saved");
+    return true;
   }
   // a status tile on the app's tank page: Water Change, Top Off, Feeding and Last Test open the Log tab on that form (as the
   // Log sheet and the quick buttons do) with its first box ready; a filter's Gear tile opens Filter Clean for it, other gear
@@ -2092,6 +2123,17 @@ class FishRoomCard extends RoomCardBase {
       s.logTank = n.dataset.logtank; this._render(); this._appFocus = `[data-logtank="${String(s.logTank).replace(/["\\]/g, "\\$&")}"]`; this._appDoFocus();
     }));
     r.querySelectorAll("[data-logkind]").forEach((el) => el.addEventListener("click", () => this._appLogKind(el.dataset.logkind)));
+    if (s.logFrom && !s.logSheet && !this._appLogStep()) s.logFrom = null; // (left the form another way)
+    if (this._appLogStep() && !r.getElementById("logback")) {
+      const ev = r.getElementById("ev"), head = s.modal ? r.querySelector("#ov .mhead") : null;
+      if (head || ev) {
+        const b = document.createElement("button"); b.type = "button"; b.id = "logback"; b.className = "k-sback logback"; b.textContent = "‹ Back"; b.setAttribute("aria-label", "Back To Log");
+        if (head) head.insertBefore(b, head.firstChild); else ev.parentNode.insertBefore(b, ev);
+        b.addEventListener("click", () => this._appLogBack());
+        if (s.logFrom.sig == null || s.logFrom.ev !== s.ev) { s.logFrom.sig = this._appLogSig(); s.logFrom.ev = s.ev; }
+      }
+    }
+    r.getElementById("logbtn")?.addEventListener("click", () => { s.logFrom = null; }, true); // (a log saved: no ‹ Back)
     window.ARC.APP.multiBind(this, r, s); // (several tanks at once; Today's groups)
     r.querySelectorAll("[data-todaycheck]").forEach((el) => el.addEventListener("click", () => this._appCheck(el.dataset.todaycheck)));
     r.querySelectorAll("[data-todayopen]").forEach((el) => el.addEventListener("click", () => this._appOpenRow(el.dataset.todayopen, !!el.dataset.upcoming)));
