@@ -71,7 +71,7 @@
         "date": "2026-12-30",
         "status": "Submitted to App Review 2026-12-30 ~7:25 PM AZ (roomapps-submit, v2 screenshots incl. iPad 13\"); releases automatically after approval (switched 2026-12-31 by ios-auto-release.js). Move up to the fields above once live, and bump site/app-versions.json"
       },
-      "next": "1.0.2: Prepared; build with corkbark-testflight, then roomapps-submit 1.0.2 once 1.0.1 is out of review (store/ios-corkbark/release-1.0.2.md, docs/launch/notes/corkbark-ios-1.0.2.json). Becomes pending, with its build and commit, when submitted"
+      "next": "1.0.2: Prepared and built (Codemagic, Dec 31, from 55097aa9); build with corkbark-testflight, then roomapps-submit 1.0.2 once 1.0.1 is out of review (store/ios-corkbark/release-1.0.2.md, docs/launch/notes/corkbark-ios-1.0.2.json). Becomes pending, with its build and commit, when submitted"
     }
   },
   "leaflitter": {
@@ -99,7 +99,13 @@
       "exclude": [
         "apps/isopod/android/"
       ],
-      "next": "1.0.2: Prepared; build with leaflitter-testflight, then roomapps-submit 1.0.2 (store/ios-leaflitter/release-1.0.2.md, docs/launch/notes/leaflitter-ios-1.0.2.json). Becomes pending, with its build and commit, when submitted"
+      "pending": {
+        "version": "1.0.2",
+        "build": 5042,
+        "commit": "55097aa9",
+        "date": "2026-12-31",
+        "status": "Submitted to App Review 2026-12-31 ~11:25 AM AZ (roomapps-submit, after a dry run); releases automatically after approval. Move it up once it's live, and bump site/app-versions.json"
+      }
     }
   }
 }
