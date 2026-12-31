@@ -34,7 +34,7 @@ check(J(wd).includes("Feed Overdue Since") && !/Feed: \d+ Days? Late/.test(J(wd)
 check(!/Feed: \$\{r\.late\}/.test(src("apps/reptile/www/rapp.js")), "Today draws the row's own text");
 // Leaflitter and Siphon wording
 check(/Nothing shows as late while you're away/.test(src("apps/isopod/src/isoroom.js")) && !/Nothing shows as due/.test(src("apps/isopod/src/isoroom.js")), "Leaflitter: Nothing shows as late");
-check((src("apps/isopod/src/isolayout.js").match(/💵 Sale Or Trade/g) || []).length === 2 && !/Sale \/ Trade<\/b/.test(src("apps/isopod/src/isolayout.js")), "Leaflitter: 💵 Sale Or Trade");
+check((src("apps/isopod/src/isolayout.js").match(/💵 Log A Sale Or Trade/g) || []).length === 2 && !/Sale \/ Trade<\/b/.test(src("apps/isopod/src/isolayout.js")), "Leaflitter: 💵 Sale Or Trade");
 const aw = src("app/www/away.js");
 check(/✈️ Away Until \$\{esc\(short\(lastAway\(now\)\)\)\}/.test(aw) && !/Away · Back/.test(aw), "Siphon: ✈️ Away Until the last day away");
 check(/✈️ Away \$\{esc\(span\(soon\.from, lastAway\(soon\)\)\)\}/.test(aw), "Siphon: the pre-trip line ends on the last day away, as Welcome Back");

@@ -709,7 +709,7 @@
       after: `<ul class="firsthow"><li><b>1.</b> Add an animal: a name and species are all it needs.</li><li><b>2.</b> Log feeds, sheds, weights and misting on its page.</li><li><b>3.</b> Today shows what's due. Nothing leaves this phone.</li></ul>` })}</main>`;
     if (!m.animals.length) return appbar(CFG.appName, "", false, logo) + `<main><div class="empty first"><img class="hero-logo" src="img/corkbark.png" alt=""><h2>Welcome To ${esc(CFG.appName)}</h2><p>Snakes, lizards, frogs and more: feedings, sheds, weights, humidity and the freezer in one place.</p><div class="firstacts"><button type="button" class="k-btn pri btn acc wide" data-act="addanimal">➕ Add Your First Animal</button><button type="button" class="k-btn sec btn wide" data-act="samples">🧪 Try With Sample Animals</button><button type="button" class="k-btn sec btn wide" data-act="addfile">📥 Import A Spreadsheet</button></div><div><button type="button" class="link" data-act="more:backup">Restore From A Backup</button></div><ul class="firsthow"><li><b>1.</b> Add an animal: a name and species are all it needs.</li><li><b>2.</b> Log feeds, sheds, weights and misting on its page.</li><li><b>3.</b> Today shows what's due. Nothing leaves this phone.</li></ul></div></main>`;
     // (with the shared app kit: Search, Add and ⋮ More Options, the same three as Siphon's and Leaflitter's main tab)
-    const acts = `<button type="button" class="tbtn icon" data-act="search" aria-label="Search">🔍</button><button type="button" class="tbtn" data-act="addanimal">➕ Animal</button>${W.APPKIT ? `<button type="button" class="tbtn icon" data-act="mainmenu" aria-label="More Options" aria-haspopup="dialog">⋯</button>` : ""}`;
+    const acts = `<button type="button" class="tbtn icon" data-act="search" aria-label="Search">🔍</button><button type="button" class="tbtn" data-act="addanimal" aria-label="Add An Animal">➕ Animal</button>${W.APPKIT ? `<button type="button" class="tbtn icon" data-act="mainmenu" aria-label="More Options" aria-haspopup="dialog">⋯</button>` : ""}`;
     const arch = m.archived.length ? `<div class="foot"><button type="button" data-act="more:archived">Archived (${m.archived.length}) ›</button></div>` : "";
     if (!m.active.length) return appbar(CFG.appName, acts, false, logo) + `<main><div class="empty"><div class="ei">🗃️</div><h2>Every Animal Is Archived</h2><p>Archived animals keep their history.</p><button type="button" class="k-btn pri btn acc" data-act="addanimal">➕ Add An Animal</button></div>${arch}</main>`;
     // the type chips (only with more than one type), then the animals grouped by type under "All"
@@ -850,7 +850,7 @@
     const all = mo.spends.concat(mo.sales).sort((a, b) => (b.d.sortKey || 0) - (a.d.sortKey || 0));
     const mine = E.filter((e) => !e.fee && String(e.date || "").slice(0, 7) === ym).sort((a, b) => String(b.date).localeCompare(String(a.date)) || b.sk - a.sk);
     const lat = mine.slice(0, 4).map((e) => ({ ...e, cls: "lrow", icon: e.fz ? "🧊" : e.a && animalById(e.a) ? emoji(animalById(e.a)) : e.in ? "💵" : "🧾", attrs: `data-act="editlog" data-uid="${esc(e.uid)}" aria-label="${esc(`${e.title}, ${e.sub}, ${e.in ? "+" : "−"}${MK.usd(e.amt)}. Edit`)}"` }));
-    const btns = `<div class="k-btns"><button type="button" class="k-btn sec" data-act="purchase">${K.icon("receipt", 20)}Purchase</button><button type="button" class="k-btn sec" data-act="sale">${K.icon("cash", 20)}Sale</button></div>`;
+    const btns = `<div class="k-btns"><button type="button" class="k-btn sec" data-act="purchase">${K.icon("receipt", 20)}Log A Purchase</button><button type="button" class="k-btn sec" data-act="sale">${K.icon("cash", 20)}Log A Sale</button></div>`;
     const latest = all.length ? `<div class="sect k-sect" role="heading" aria-level="2">Latest</div>${lat.length ? `<div class="k-group">${MK.latest(lat)}</div>` : `<div class="k-group"><div class="k-row"><span class="k-row-main"><span class="k-row-sub">Nothing Logged In ${esc(MK.label(ym))}</span></span></div></div>`}` : `<div class="empty"><div class="ei">💵</div><h2>No Money Logged Yet</h2><p>Log what you buy and sell to see where the money goes. Freezer purchases with a price count here too.</p><button type="button" class="k-btn pri btn acc" data-act="purchase">🧾 Log A Purchase</button></div>`;
     const every = ui.moneyAll ? `<div class="sect k-sect" role="heading" aria-level="2">All Money</div>${logRows(all.slice(0, ui.moneyShow))}${all.length > ui.moneyShow ? `<button type="button" class="k-btn sec btn wide" data-act="moneymore">Show More (${all.length - ui.moneyShow} Older)</button>` : ""}` : all.length ? `<button type="button" class="k-more" data-act="moneyall">See All Money ›</button>` : "";
     const nav = MK.nav(ym, model.today, E).replace(/data-kmonth=/g, 'data-act="kmonth" data-kmonth=');
@@ -863,7 +863,7 @@
     const box = (t, p) => `<div class="card"><div class="small muted">${t}</div><div class="stat3"><div><b class="ok">${M.money(p.in)}</b><span>In</span></div><div><b class="warn">${M.money(p.out)}</b><span>Spent</span></div><div><b class="${p.net >= 0 ? "ok" : "late"}">${p.net > 0 ? "+" : ""}${M.money(p.net)}</b><span>Net</span></div></div></div>`;
     const all = mo.spends.concat(mo.sales).sort((a, b) => (b.d.sortKey || 0) - (a.d.sortKey || 0));
     const shown = all.slice(0, ui.moneyShow);
-    return appbar("Money", `<button type="button" class="tbtn" data-act="purchase">🧾 Purchase</button><button type="button" class="tbtn" data-act="sale">💵 Sale</button>`) + `<main>${box("This Month", mo.month)}${box(`This Year (${yr})`, mo.year)}${box("All Time", mo.all)}<div class="sect" role="heading" aria-level="2">Transactions</div>${all.length ? logRows(shown) : `<div class="empty"><div class="ei">💵</div><h2>No Money Logged Yet</h2><p>Log what you buy and sell to see where the money goes. Freezer purchases with a price count here too.</p><button type="button" class="k-btn pri btn acc" data-act="purchase">🧾 Log A Purchase</button></div>`}${all.length > shown.length ? `<button type="button" class="k-btn sec btn wide" data-act="moneymore">Show More (${all.length - shown.length} Older)</button>` : ""}</main>`;
+    return appbar("Money", `<button type="button" class="tbtn" data-act="purchase">🧾 Log A Purchase</button><button type="button" class="tbtn" data-act="sale">💵 Log A Sale</button>`) + `<main>${box("This Month", mo.month)}${box(`This Year (${yr})`, mo.year)}${box("All Time", mo.all)}<div class="sect" role="heading" aria-level="2">Transactions</div>${all.length ? logRows(shown) : `<div class="empty"><div class="ei">💵</div><h2>No Money Logged Yet</h2><p>Log what you buy and sell to see where the money goes. Freezer purchases with a price count here too.</p><button type="button" class="k-btn pri btn acc" data-act="purchase">🧾 Log A Purchase</button></div>`}${all.length > shown.length ? `<button type="button" class="k-btn sec btn wide" data-act="moneymore">Show More (${all.length - shown.length} Older)</button>` : ""}</main>`;
   }
   function moreScreen() {
     /*@test*/if (ui.more === "sync" && LINK) return LINK.screen(appbar);/*@end-test*/
@@ -2621,8 +2621,9 @@
           db.apply(plan); return { msg: `Saved ${name}` };
         }
         if (ch.tgt) { Object.keys(ch.tgt).forEach((k) => { if (ch.tgt[k] == null) delete ch.tgt[k]; }); if (!Object.keys(ch.tgt).length) delete ch.tgt; }
-        // New Arrival Checklist: offered for an animal that arrived in the last two weeks (not one kept for years)
-        const on = acq || today(), offer = M.daysBetween(on, today()) <= 14;
+        // New Arrival Checklist: offered for an animal that arrived in the last two weeks (not one kept for years). With no
+        // Acquired date, a Last Fed or Last Shed ("Moving in an animal you already keep?") means it isn't new (E14 #10)
+        const on = acq || today(), offer = M.daysBetween(on, today()) <= 14 && (acq || (!lastFed && !lastShed));
         if (offer) { const ge = ch.guide && G() ? G().byId(ch.guide) : null; ch.arrival = { on, state: "offer", steps: M.arrivalSteps({ ...ch, feedMode: fmode }, ge, { others: model.active.length > 0 }), done: {} }; }
         const plan = L.update(db.forLogic(), { animal: name, add: true, changes: { ...ch, acquired: acq || today() } }, stamp(), zone(now()));
         if (!plan.result.ok) return { error: plan.result.error };
@@ -3584,7 +3585,7 @@
       case "outagelog": outageLog(); break;
       case "gpt": chartTap(el, ev); break;
       case "gstep": chartStep(el); break;
-      case "agroup": ui.group = el.dataset.g; render(); break;
+      case "agroup": { ui.group = el.dataset.g; render(); const b = $("app").querySelector(`[data-act="agroup"][data-g="${String(el.dataset.g).replace(/["\\]/g, "\\$&")}"]`); if (b) b.focus({ preventScroll: true }); break; } // (focus stays on the chip: E8 #2)
       case "kview": { const ok = W.APPKIT.pref(VIEW_KEY, el.dataset.kview) != null; render(); const b = $("app").querySelector(`[data-kview="${el.dataset.kview}"]`); if (b) b.focus({ preventScroll: true }); toast(ok ? `✅ Showing Animals As ${el.dataset.kview === "cards" ? "Photo Cards" : "A List"}` : "⚠️ Couldn't Keep That Choice On This Phone"); break; }
       case "studio": openStudio(id); break;
       case "whatsnew": if (!AUL) startUpdates(); if (AUL) AUL.openList().catch(() => toast("⚠️ Couldn't Open What's New")); else toast("⚠️ Couldn't Open What's New"); break;
