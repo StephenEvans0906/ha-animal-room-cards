@@ -291,10 +291,10 @@ const SC = require(`./phone-sweep-scenes-${APP}.js`);
         // Android Back closes the topmost popup first (and only that)
         if (a.popup && s.back !== false) {
           const sig = () => page.evaluate(() => { const a = window.__sweepAudit(); const d = window.__sweepDeep(".overlay h2, .overlay .mtitle, [role=dialog] h2, #sitterov h1, .overlay h3").filter((e) => e.getBoundingClientRect().height > 0).map((e) => e.textContent.trim()).join("|"); return { n: a.popups, d }; });
-          const b0 = await sig(), before = b0.n;
+          const b0 = await sig(), before = b0.n, ex0 = await page.evaluate(() => window.__sweepExit); // (the exit count runs on across scenes)
           await H.back();
           const after = await page.evaluate(() => ({ p: window.__sweepAudit().popups, exit: window.__sweepExit }));
-          if (after.exit) rec.issues.push({ at: "back", kind: "back", msg: "Back left the app with a popup open" });
+          if (after.exit > ex0) rec.issues.push({ at: "back", kind: "back", msg: "Back left the app with a popup open" });
           else if (after.p !== before - 1 && !(s.backTo && (await H.has(s.backTo))) && !(after.p === before && (await sig()).d !== b0.d)) rec.issues.push({ at: "back", kind: "back", msg: `Back went from ${before} popups to ${after.p}` });
         }
       } catch (e) { rec.issues.push({ kind: "error", msg: String(e.message || e).slice(0, 200) }); state = null; }
