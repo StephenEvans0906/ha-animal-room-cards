@@ -115,6 +115,13 @@
     // a split into a new bin makes one more colony
     // (only when Into is the new bin: a name left in the new bin's box after picking an existing colony isn't used)
     wrap("_split", (b, qty, into) => !(into === "\u0001new" || !into) || !!(b && b._d && b._d.kind === "springtail") || PRO.canAdd());
+    // at the limit, Add A Colony and Split › ➕ New Bin say so before anything is typed (as Siphon's and Corkbark's Add do),
+    // with the Pro sheet a tap away; a springtail culture can still be added (Duet E14 #4)
+    c._freeNotice = function (kind) {
+      if (kind === "springtail" || PRO.canAdd()) return "";
+      setTimeout(() => { const r = this.shadowRoot, b = r && r.getElementById("freepro"); if (b && !b._w) { b._w = true; b.addEventListener("click", () => PRO.show(`The Free Version Keeps ${PRO.limit} Active Colonies: Archive One, Or Get Pro For Unlimited`)); } }, 0);
+      return `<div class="pro-why" role="note" style="margin:4px 0 10px"><b>⭐ The Free Version Keeps ${PRO.limit} Active Colonies, And You Have ${PRO.activeCount()}.</b> Archive one, or get ${esc(BRAND)} Pro for unlimited. Springtail cultures don't count.<button type="button" class="link" id="freepro" style="display:block;min-height:48px">⭐ See ${esc(BRAND)} Pro</button></div>`;
+    };
     // unarchiving one brings a colony back
     wrap("_archiveBin", (b) => !(b && b._d && b._d.archived) || b._d.kind === "springtail" || PRO.canAdd());
     // Undo on "Archived …" brings the colony back: the same gate

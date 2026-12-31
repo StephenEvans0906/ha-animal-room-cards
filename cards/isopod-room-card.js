@@ -1108,6 +1108,9 @@ class IsopodRoomCard extends RoomCardBase {
   }
   // a sale's or trade's amount is money in (green), as Siphon's type "sale"; isopod entries say so with their event (Duet E8 #7)
   _moneyDir(d) { return d && (d.event === "Sold" || d.event === "Traded") && d.price != null && d.price !== "" && +d.price > 0 ? "pos" : super._moneyDir(d); }
+  // a line said before a form that makes one more colony is filled in, when the app's free limit is reached (the Leaflitter
+  // app sets it: isoapp.js guardCard; kind "springtail" never counts). The dashboard has no limit. (Duet E14 #4)
+  _freeNotice() { return ""; }
   _logList(eid, logs, opts) { return logs.length ? super._logList(eid, logs, opts) : `<div class="muted">Nothing Logged Yet</div>`; }
   // a quick log disables the popup's buttons in place (no whole redraw before the save)
   _busyMark() {
@@ -1337,7 +1340,11 @@ class IsopodRoomCard extends RoomCardBase {
     // arrived: an untended one shows ✈️ / · and isn't counted)
     let tr = null; try { tr = window.IsoRoom && window.IsoRoom.trip ? window.IsoRoom.trip() : null; } catch (e) { tr = null; }
     const aw = (wk) => !!tr && tr.from <= addDays(wk, 6) && wk <= tr.to, addWk = iAddedIso((b._d || {}).added) ? weekStartOf(iAddedIso((b._d || {}).added)) : "";
-    const ok = (w) => w.done.includes(name) || inWk(w.week), miss = (w) => !ok(w) && w.missed.includes(name) && !aw(w.week) && !(addWk && w.week <= addWk);
+    // (E14 #5: a week with no Misted + Fed due in it isn't missed either: on a 14-day schedule, the week between two mistings,
+    // and the first week before its first one is due. Due: the misting before that week, or the day added, plus its Every)
+    const every = schedEvery(b._d || {}, "mist"), added0 = iAddedIso((b._d || {}).added) || "";
+    const dueIn = (wk) => { if (!(every > 0)) return true; const before = mf.filter((dt) => dt && dt < wk).sort().pop() || added0; return !before || addDays(before, every) <= addDays(wk, 6); };
+    const ok = (w) => w.done.includes(name) || inWk(w.week), miss = (w) => !ok(w) && w.missed.includes(name) && !aw(w.week) && !(addWk && w.week <= addWk) && dueIn(w.week);
     const cells = [cell("This Wk", thisDone ? true : null, true)].concat(recent.map((w) => (!ok(w) && aw(w.week) ? `<span class="wkc u"><b>✈️</b><small>${esc(prettyShort(w.week))}</small></span>` : cell(prettyShort(w.week), ok(w) ? true : miss(w) ? false : null))));
     const tended = recent.filter(ok).length, counted = recent.filter((w) => ok(w) || miss(w)).length;
     return `${this._sect("Weekly Tending")}<div class="wk">${cells.join("")}</div>
@@ -2366,6 +2373,7 @@ class IsopodRoomCard extends RoomCardBase {
     if (s.modal === "add") {
       modal = `<div class="overlay" id="ov"><div class="modal small" role="dialog" aria-modal="true" aria-labelledby="mtitle">
         <div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1" role="heading" aria-level="2">Add A Colony</div><button class="x" id="close" aria-label="Close">✕</button></div>
+        <div id="newfree">${this._freeNotice("")}</div>
         <label>Kind<select id="newkind"><option value="">Isopods</option><option value="springtail">Springtails (Culture)</option></select></label>
         <label>Species (As On The Bin)<input id="newname" maxlength="80" placeholder="Rubber Ducky"></label>
         <label>Rough Count (Optional)<input id="newcount" placeholder="20, 20-30 Or 1.5k"></label>
@@ -2567,6 +2575,8 @@ class IsopodRoomCard extends RoomCardBase {
     r.getElementById("sudel")?.addEventListener("click", () => { const x = this._supplies().find((y) => y.uid === s.supEdit); if (x) this._delSupply(x); });
     r.getElementById("iorder")?.addEventListener("change", (e) => { s.iOrder = e.target.checked; });
     r.getElementById("newmixed")?.addEventListener("change", (e) => { s.newMixed = e.target.checked; });
+    // the free limit, said before any typing (the app's _freeNotice; a springtail culture never counts)
+    r.getElementById("newkind")?.addEventListener("change", (e) => { const f = r.getElementById("newfree"); if (f) f.innerHTML = this._freeNotice(e.target.value); });
     r.getElementById("ed_mixed")?.addEventListener("change", (e) => { s.edMixed = e.target.checked; this._render(); });
     r.getElementById("moneypref")?.addEventListener("change", (e) => this._setMoneyPref(e.target.value));
     r.getElementById("tendall")?.addEventListener("click", this._once("tendall", () => this._tendAll()));
@@ -2621,7 +2631,7 @@ class IsopodRoomCard extends RoomCardBase {
     const fsp = r.getElementById("fsplit"), fwarn = r.getElementById("fsplitwarn");
     if (fsp && fwarn) {
       const warn = () => {
-        fwarn.innerHTML = this._splitWarnHtml(b.summary, fsp.value);
+        fwarn.innerHTML = this._splitWarnHtml(b.summary, fsp.value) + (fsp.value === I_NEW_BIN ? this._freeNotice(b._d && b._d.kind) : "");
         // the New Bin Name box only while ➕ New Bin is picked (an existing bin needs no name)
         const nbx = r.getElementById("fsplitnew"); if (nbx) nbx.style.display = fsp.value === I_NEW_BIN ? "" : "none";
         r.getElementById("fsplitnewbtn")?.addEventListener("click", (e) => {
