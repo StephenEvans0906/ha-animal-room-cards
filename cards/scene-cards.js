@@ -891,6 +891,124 @@ const define = (Base) => {
       }
     }
   }
+  // People on the map, only while they are home. map.people: { door: node, spots: { id: { at: node, xy, do: [...], turn: -1 to 1, back } }, list: [{ name, home_t, bed_t, size, kid, skin, hair: [color, style], beard, top, print, bottom, legs: "long" | "shorts" | "rolled", shoes, eyes, bed: { at, xy, a, len, cover }, spots: [ids] }] }
+  // They use the cats' paths (map.cats.nodes and links). Small cartoon figures: style is cap, long, side, mop or pony; print is speckle or buttons.
+  class Person {
+    constructor(k) { this.k = { size: 0.9, skin: [232, 184, 150], hair: [[60, 44, 36], "side"], top: [90, 120, 160], bottom: [70, 74, 84], legs: "long", shoes: [60, 60, 64], eyes: [84, 58, 40], ...k }; }
+    // p: { x, y, turn: -1 to 1, back, step, walk: 0 to 1, act, t, hat, fade }
+    draw(g, p, lamp) {
+      const k = this.k, kid = k.kid || 0, S = k.size, ink = (c, o = 1) => `rgba(${c.map((v, i) => Math.round(clamp(v * lamp[i], 0, 255)))},${o})`, dk = (c, m = 0.78) => c.map((v) => v * m), lt = (c, m = 0.25) => c.map((v) => v + (255 - v) * m);
+      const oval = (x, y, a, b, c, t = 0) => { g.fillStyle = c; g.beginPath(); g.ellipse(x, y, a, b, t, 0, TAU); g.fill(); }, line = (P, w, c) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); P.forEach((q, i) => (i ? g.lineTo(...q) : g.moveTo(...q))); g.stroke(); }, shape = (c, f) => { g.fillStyle = c; g.beginPath(); f(); g.closePath(); g.fill(); };
+      g.save(); g.lineCap = "round"; g.lineJoin = "round"; g.translate(p.x, p.y); g.scale(S, S);
+      if (p.act === "sleep") { this.asleep(g, p, ink, oval, shape); g.restore(); return; }
+      const sit = p.act === "sit" || p.act === "phone" && p.seat || p.act === "game" || p.act === "read", floor = p.act === "play", up = p.act === "cheer" ? Math.abs(Math.sin(p.t * 5)) * 5 : 0, leg = floor ? 7 : sit ? 17 : 36 - kid * 9, T = 31 - kid * 6, r = 15.5 + kid * 0.8, W = 12.5 - kid * 2.2 - (k.slim || 0), q = p.walk || 0, s = p.step || 0, sway = Math.sin(p.t * 1.7) * 0.5, tn = p.back ? 0 : p.turn || 0, side = Math.abs(tn), sh = -(leg + T - 3), hy = -(leg + T + r * 0.72) - sway - Math.abs(Math.sin(s)) * 1.6 * q, skin = ink(k.skin), top = ink(k.top), long = k.hair[1] === "long", hair = k.hair[0];
+      oval(1, 1, 17 + side * 2, 6, "rgba(0,0,0,.34)"); g.translate(0, -up);
+      // long hair hangs behind the shoulders
+      if (long && !p.back) { shape(ink(dk(hair, 0.8)), () => { g.moveTo(-r * 0.9, hy - 4); g.bezierCurveTo(-r * 1.75, hy + 14, -r * 1.35, sh + 12, -r * 1.3, sh + 25 + sway); g.quadraticCurveTo(0, sh + 17, r * 1.3, sh + 25 - sway); g.bezierCurveTo(r * 1.35, sh + 12, r * 1.75, hy + 14, r * 0.9, hy - 4); }); }
+      // legs
+      const cloth = ink(k.bottom), bare = k.legs === "shorts" || k.legs === "skirt";
+      if (floor) { for (const m of [-1, 1]) { line([[m * 6, -9], [m * 15, -4], [m * 3, -1]], 8.5, m < 0 ? ink(dk(k.bottom, 0.85)) : cloth); if (bare) line([[m * 14, -4], [m * 5, -1]], 6.5, skin); oval(m * 2, 0, 5.5, 3.4, ink(k.shoes)); } }
+      else for (const m of tn < 0 ? [1, -1] : [-1, 1]) {
+        const sw = Math.sin(s + (m > 0 ? 0 : Math.PI)) * q, hx = m * (5.4 - side * 2), fx = sit ? m * 7 : m * (6 - side * 2.5) + sw * 9 * side * Math.sign(tn || 1), fy = -Math.max(0, side > 0.4 ? Math.cos(s + (m > 0 ? 0 : Math.PI)) * 3.5 * q : sw * 6), kx = sit ? m * 9 : (hx + fx) / 2, ky = sit ? -14 : (-leg + fy) / 2, c = m < 0 ? ink(dk(k.bottom, 0.86)) : cloth, C = [kx + (fx - kx) * 0.55, ky + (fy - ky) * 0.55];
+        if (bare) { line([[hx, -leg], [kx, ky], [fx, fy - 2]], 6.8, skin); line([[hx, -leg], k.legs === "skirt" ? [hx + (kx - hx) * 0.5, -leg + (ky + leg) * 0.5] : [kx, ky]], 10, c); } else { line([[hx, -leg], [kx, ky], k.legs === "rolled" ? C : [fx, fy - 3]], 9.4, c); if (k.legs === "rolled") { line([C, [fx, fy - 2]], 6, skin); line([C, C], 10.4, ink(lt(k.bottom, 0.35))); } }
+        oval(fx + tn * 2, fy - 0.5, 6.6, 3.9, ink(k.shoes)); if (k.check) { g.fillStyle = ink([245, 245, 245]); for (const [a, b] of [[-3, -2], [1, -2], [-1, 0], [3, 0]]) g.fillRect(fx + tn * 2 + a, fy - 0.5 + b, 2, 2); }
+      }
+      // arms: elbow and hand for what she or he is doing
+      const wv = Math.sin(p.t * 9), swing = Math.sin(s) * 7 * q, arms = { flex: [[-W - 12, sh + 5, -W - 9, sh - 12], [W + 12, sh + 5, W + 9, sh - 12]], cheer: [[-W - 8, sh - 6, -W - 7 + wv * 3, sh - 24], [W + 8, sh - 6, W + 7 + wv * 3, sh - 24]], wave: [[-W - 4, sh + 12, -W - 3, sh + 23], [W + 9, sh + 2, W + 10 + wv * 4, sh - 14]], phone: [[-W - 3, sh + 12, -3, sh + 15], [W + 3, sh + 12, 4, sh + 15]], game: [[-W - 3, sh + 12, -5, sh + 17 + wv * 0.4], [W + 3, sh + 12, 5, sh + 17 - wv * 0.4]], read: [[-W - 4, sh + 12, -8, sh + 16], [W + 4, sh + 12, 8, sh + 16]], play: [[-W - 4, sh + 9, -7, sh + 18 + Math.sin(p.t * 3) * 2], [W + 4, sh + 9, 8 + Math.sin(p.t * 3) * 3, sh + 18]], cook: [[-W - 4, sh + 10, -7, sh + 6], [W + 5, sh + 10, 9 + Math.sin(p.t * 4) * 3, sh + 5 + Math.cos(p.t * 4) * 1.5]] }[p.act] || (side > 0.4 ? [[-W + 4 - swing * 0.35, sh + 13, -W + 4 + swing + tn * 3, sh + 23], [W - 4 + swing * 0.35, sh + 13, W - 4 - swing + tn * 3, sh + 23]] : 0) || [[-W - 3.5, sh + 11, -W - 3 + (side > 0.4 ? swing : 0), sh + 23 - (side > 0.4 ? 0 : Math.max(0, swing) * 0.6)], [W + 3.5, sh + 11, W + 3 - (side > 0.4 ? swing : 0), sh + 23 - (side > 0.4 ? 0 : Math.max(0, -swing) * 0.6)]];
+      const arm = (m) => { const [ex, ey, hx, y] = arms[m < 0 ? 0 : 1], x0 = m * (W - 2 - side * 2.5); line([[x0, sh + 4], [ex, ey], [hx, y]], 5.8, skin); line([[x0, sh + 4], [x0 + (ex - x0) * 0.85, sh + 4 + (ey - sh - 4) * 0.85]], 8.2, m < 0 ? ink(dk(k.top, 0.86)) : top); oval(hx, y, 3.5, 3.5, skin); }, front = /phone|game|read|play/.test(p.act), far = tn < 0 ? 1 : -1;
+      if (p.act === "cook") { arm(-1); arm(1); } else arm(far); if (!front && side < 0.4 && p.act !== "cook") arm(-far);
+      // shirt
+      const body = () => { g.moveTo(-W + side * 2, sh + 1); g.quadraticCurveTo(0, sh - 4, W - side * 2, sh + 1); g.quadraticCurveTo(W - 0.5 - side * 2, -leg - 8, W - 1 - side * 2, -leg + 3); g.quadraticCurveTo(0, -leg + 6, -W + 1 + side * 2, -leg + 3); g.quadraticCurveTo(-W + 0.5 + side * 2, -leg - 8, -W + side * 2, sh + 1); };
+      shape(top, body); g.save(); g.beginPath(); body(); g.clip(); g.fillStyle = "rgba(0,0,0,.13)"; g.fillRect(-W - 2, sh - 4, W * 0.62, T + 14);
+      if (!p.back && k.print === "speckle") for (let i = 0; i < 34; i++) { g.fillStyle = ink([[232, 120, 60], [236, 232, 224], [90, 150, 190], [190, 70, 90]][i % 4], 0.85); g.fillRect(-6.5 + ((i * 7.3) % 13) + tn * 2, sh + 7 + Math.floor(i / 6) * 2.4, 1.7, 1.2); }
+      if (!p.back && k.print === "buttons") { line([[tn * 4, sh], [tn * 4, -leg + 4]], 0.8, ink(dk(k.top, 0.8))); for (let i = 0; i < 4; i++) oval(tn * 4, sh + 6 + i * 5, 0.95, 0.95, ink([250, 250, 250])); }
+      g.restore();
+      if (!p.back) { shape(skin, () => { g.moveTo(-4.4 + tn * 2, sh - 5); g.lineTo(4.4 + tn * 2, sh - 5); g.quadraticCurveTo(4 + tn * 2, sh + 3.4, tn * 2, sh + 3.6); g.quadraticCurveTo(-4 + tn * 2, sh + 3.4, -4.4 + tn * 2, sh - 5); }); if (k.print === "buttons") for (const m of [-1, 1]) shape(ink(lt(k.top)), () => { g.moveTo(tn * 2, sh + 5); g.lineTo(tn * 2 + m * 7.5, sh + 2.6); g.lineTo(tn * 2 + m * 5, sh - 2.4); }); }
+      if (front) { arm(-far); if (p.act === "phone") { g.fillStyle = "#14161b"; g.fillRect(-3.4, sh + 8, 7.4, 10.5); g.fillStyle = "#b9dcff"; g.fillRect(-2.6, sh + 9, 5.8, 8.2); } if (p.act === "game") shape("#24262d", () => { g.ellipse(0, sh + 17, 8, 4, 0, 0, TAU); }); if (p.act === "read") for (const m of [-1, 1]) { shape(ink([170, 58, 52]), () => { g.moveTo(0, sh + 9); g.lineTo(m * 10, sh + 7); g.lineTo(m * 10, sh + 19); g.lineTo(0, sh + 21); }); } if (p.act === "play") { g.fillStyle = ink([214, 66, 54]); g.fillRect(3 + Math.sin(p.t * 3) * 3, sh + 16, 11, 5); oval(6 + Math.sin(p.t * 3) * 3, sh + 21.5, 2, 2, "#17181c"); oval(11.5 + Math.sin(p.t * 3) * 3, sh + 21.5, 2, 2, "#17181c"); } }
+      if (side >= 0.4 && !front && p.act !== "cook") arm(-far);
+      g.translate(tn * 1.5 + sway * 0.4, hy); if (front) g.translate(0, 1.4); this.head(g, p, r, tn, ink, oval, line, shape, dk, lt);
+      g.restore();
+    }
+    // The head, its middle at 0,0
+    head(g, p, r, tn, ink, oval, line, shape, dk, lt) {
+      const k = this.k, [hair, style] = k.hair, H = ink(hair), H2 = ink(dk(hair, 0.76)), HL = ink(lt(hair, 0.2)), skin = ink(k.skin), ox = tn * 5.2, back = p.back, cap = style === "cap";
+      if (style === "pony") { const m = tn > 0.2 ? -1 : 1, w = Math.sin(p.t * 2) * 1 + Math.sin((p.step || 0)) * 2 * (p.walk || 0); shape(H2, () => { g.moveTo(m * r * 0.5, -r * 0.85); g.bezierCurveTo(m * r * 1.5, -r * 1.35, m * (r * 1.65 + w), -r * 0.1, m * (r * 1.3 + w), r * 0.75); g.bezierCurveTo(m * r * 1.1, r * 0.3, m * r * 0.95, -r * 0.2, m * r * 0.5, -r * 0.5); }); }
+      if (!back) for (const m of [-1, 1]) if (tn * m < 0.5) { oval(m * r * 0.97 + tn * 1.5, 2, 3, 3.9, skin); oval(m * r * 0.97 + tn * 1.5, 2.2, 1.4, 2.2, ink(dk(k.skin, 0.84))); }
+      if (back) { oval(0, 0, r, r * 1.05, cap ? H2 : H); if (style === "long") shape(H, () => { g.moveTo(-r, 0); g.bezierCurveTo(-r * 1.4, 18, -r * 1.2, 30, -r, 38); g.quadraticCurveTo(0, 43, r, 38); g.bezierCurveTo(r * 1.2, 30, r * 1.4, 18, r, 0); }); if (cap) shape(ink(k.cap || [52, 52, 56]), () => { g.ellipse(0, -1.5, r * 1.04, r * 1.05, 0, Math.PI, TAU); g.quadraticCurveTo(r * 0.7, 8, 0, 8); g.quadraticCurveTo(-r * 0.7, 8, -r * 1.04, -1.5); }); else if (style !== "long") oval(0, r * 0.82, r * 0.5, r * 0.32, skin); for (let i = -2; i <= 2; i++) line([[i * 4, -r * 0.7], [i * 5.2, r * 0.45]], 0.7, cap ? "rgba(0,0,0,.2)" : H2); return void this.hat(g, p, r, ink); }
+      oval(0, 0.4, r * 0.98, r * 1.06, skin); oval(-r * 0.55, 3, r * 0.4, r * 0.7, "rgba(0,0,0,.05)");
+      // beard, from ear to ear, with the mouth in it
+      if (k.beard) shape(ink(k.beard), () => { g.moveTo(-r * 0.99, 1); g.quadraticCurveTo(-r * 0.76 + ox * 0.6, 4, -r * 0.5 + ox, 4.6); g.quadraticCurveTo(ox, 1.2, r * 0.5 + ox, 4.6); g.quadraticCurveTo(r * 0.76 + ox * 0.6, 4, r * 0.99, 1); g.bezierCurveTo(r * 1.04, r * 0.85, r * 0.6, r * 1.42, ox * 0.4, r * 1.45); g.bezierCurveTo(-r * 0.6, r * 1.42, -r * 1.04, r * 0.85, -r * 0.99, 1); });
+      const happy = /cheer|wave|flex/.test(p.act), blink = p.t % 4.3 < 0.13;
+      for (const m of [-1, 1]) { const x = m * 5.7 + ox, w = 1 - 0.25 * Math.max(0, tn * m); if (blink) line([[x - 2.6, -1], [x, -0.2], [x + 2.6, -1]], 1.1, ink([50, 36, 30])); else { oval(x, -0.9, 3 * w, 2.8, ink([250, 249, 246])); const lx = tn * 0.9, ly = /phone|read|play|game/.test(p.act) ? 1 : 0; oval(x + lx, -1 + ly * 0.7, 2.15, 2.4, ink(k.eyes)); oval(x + lx, -1 + ly * 0.7, 1.15, 1.35, "#120d0b"); oval(x + lx + 0.7, -1.8 + ly * 0.7, 0.6, 0.6, "#fff"); line([[x - 3.1, -2.2], [x - 1.2, -3.7], [x + 1.4, -3.7], [x + 3.1, -2.2]], k.lash ? 1.5 : 1.25, ink([44, 30, 26])); if (k.lash) line([[x + 2.9 * m, -2.4], [x + 4.4 * m, -3.9]], 1, ink([44, 30, 26])); } line([[x - 3, -6.7 + (m > 0 ? 0 : 0.6)], [x, -7.7], [x + 3, -6.7 + (m < 0 ? 0 : 0.6)]], k.beard ? 1.7 : 1.15, ink(dk(k.brow || hair, 0.8))); oval(m * 8.6 + ox, 4, 2.6, 1.5, "rgba(235,96,84,.16)"); }
+      line([[ox * 1.15 - 1.1, 3.2], [ox * 1.15 + 0.2, 3.7], [ox * 1.15 + 1.2, 3.2]], 1, ink(dk(k.skin, 0.72)));
+      if (happy) { shape("#7a2a2a", () => { g.moveTo(ox - 4.4, 6.8); g.quadraticCurveTo(ox, 8, ox + 4.4, 6.8); g.quadraticCurveTo(ox, 13, ox - 4.4, 6.8); }); line([[ox - 3.4, 7.5], [ox + 3.4, 7.5]], 1.2, "#fff"); } else { g.strokeStyle = ink(k.lips || dk(k.skin, 0.6)); g.lineWidth = k.lips ? 1.8 : 1.3; g.beginPath(); g.moveTo(ox - 3.6, 7.4); g.quadraticCurveTo(ox + 0.4, 10, ox + 3.8, 7.1); g.stroke(); }
+      // hair in front
+      if (cap) { const c = k.cap || [52, 52, 56]; shape(ink(c), () => { g.moveTo(-r * 1.05, -2.6); g.bezierCurveTo(-r * 1.1, -r * 1.5, r * 1.1, -r * 1.5, r * 1.05, -2.6); g.quadraticCurveTo(r * 0.6 + ox * 0.5, -8.2, ox * 0.6, -8.4); g.quadraticCurveTo(-r * 0.6 + ox * 0.5, -8.2, -r * 1.05, -2.6); }); shape(skin, () => { g.ellipse(ox * 0.8, -8.6, 4.6, 3.4, 0, Math.PI, TAU); }); line([[ox * 0.8 - 5.6, -8.2], [ox * 0.8, -7.8], [ox * 0.8 + 5.6, -8.2]], 1.9, ink(dk(c, 0.7))); line([[0, -r * 1.23], [ox * 0.6, -12]], 0.7, "rgba(0,0,0,.25)"); }
+      else if (style === "long") for (const m of [-1, 1]) { shape(m < 0 ? ink(dk(hair, 0.93)) : H, () => { g.moveTo(ox * 0.5 - 1.5 * m, -r * 1.13); g.bezierCurveTo(m * r * 1.15, -r * 1.3, m * r * 1.3, -r * 0.1, m * r * 1.12, r * 0.9); g.bezierCurveTo(m * r * 1.45, r * 1.5, m * r * 1.2, r * 2, m * r * 1.05, r * 2.35); g.bezierCurveTo(m * r * 0.72, r * 1.9, m * r * 0.95, r * 1.2, m * r * 0.8, r * 0.5); g.bezierCurveTo(m * r * 0.9, -r * 0.2, m * r * 0.55 + ox * 0.5, -r * 0.62, ox * 0.5, -r * 0.8); }); line([[m * r * 0.45, -r * 0.98], [m * r * 0.98, -r * 0.2], [m * r * 1.02, r * 0.9]], 0.9, HL); }
+      else if (style === "mop") { shape(H, () => { g.moveTo(-r * 1.1, 3.5); g.bezierCurveTo(-r * 1.4, -r * 1.05, -r * 0.4, -r * 1.55, r * 0.25, -r * 1.36); g.bezierCurveTo(r * 1.25, -r * 1.25, r * 1.25, -r * 0.2, r * 1.08, 3.5); g.quadraticCurveTo(r * 0.92, -1, r * 0.86, -5.6); g.quadraticCurveTo(r * 0.5 + ox, -5, r * 0.28 + ox, -8.6); g.quadraticCurveTo(-r * 0.1 + ox, -3.6, -r * 0.78 + ox * 0.5, -3.8); g.quadraticCurveTo(-r * 0.92, -1, -r * 1.1, 3.5); }); for (const a of [-7, -1, 5]) line([[a + 4, -r * 1.12], [a + 1, -r * 0.8], [a - 3, -r * 0.52]], 0.8, HL); }
+      else if (style === "pony") { shape(H, () => { g.moveTo(-r * 1.02, 1); g.bezierCurveTo(-r * 1.15, -r * 1.35, r * 1.15, -r * 1.35, r * 1.02, 1); g.quadraticCurveTo(r * 0.86, -2, r * 0.76 + ox * 0.4, -4); g.quadraticCurveTo(ox, -5.6, -r * 0.76 + ox * 0.4, -4); g.quadraticCurveTo(-r * 0.86, -3, -r * 1.02, 1); }); for (const a of [-7, -3.5, 0, 3.5, 7]) line([[a * 0.7, -r * 0.95], [a + ox * 0.6, -5]], 0.7, a % 7 ? HL : H2); oval((tn > 0.2 ? -1 : 1) * r * 0.62, -r * 0.82, 2.7, 2.7, ink(k.tie || [120, 176, 214])); }
+      else { shape(H, () => { g.moveTo(-r * 1, 1); g.bezierCurveTo(-r * 1.14, -r * 0.9, -r * 0.75, -r * 1.36, r * 0.1, -r * 1.34); g.bezierCurveTo(r * 0.95, -r * 1.36, r * 1.14, -r * 0.7, r, 1); g.quadraticCurveTo(r * 0.92, -4, r * 0.8, -7.4); g.quadraticCurveTo(r * 0.1 + ox, -8.8, -r * 0.5 + ox * 0.5, -10.4); g.quadraticCurveTo(-r * 0.84, -6.4, -r * 1, 1); }); for (const a of [0, 4, 8]) line([[a - 7, -r * 0.92 + a * 0.1], [a, -r * 1.08], [a + 4, -r * 0.8]], 0.8, HL); }
+      this.hat(g, p, r, ink);
+    }
+    hat(g, p, r, ink) {
+      if (!p.hat) return; const [a, b, kind] = p.hat, y = -r * 1.08, w = kind === "witch" ? 11 : kind === "top" ? 9 : 8.5, h = kind === "top" ? 14 : 19; g.fillStyle = ink(a); if (kind === "witch" || kind === "top") { g.beginPath(); g.ellipse(0, y, w * 1.75, 3.6, 0, 0, TAU); g.fill(); }
+      g.beginPath(); g.moveTo(-w, y); if (kind === "top") { g.lineTo(-w * 0.95, y - h); g.lineTo(w * 0.95, y - h); } else if (kind === "santa") g.quadraticCurveTo(-2, y - h, 12, y - h * 0.62); else g.lineTo(1, y - h); g.lineTo(w, y); g.quadraticCurveTo(0, y + 3.5, -w, y); g.fill();
+      g.strokeStyle = ink(b); g.lineWidth = kind === "party" ? 2 : 3.4; g.beginPath(); for (const u of kind === "party" ? [0.12, 0.4, 0.68] : [0.08]) { const q = w * (kind === "top" ? 1 : 1 - u); g.moveTo(-q + u, y - h * u); g.quadraticCurveTo(u, y - h * u + 3.4 * (1 - u), q + u, y - h * u); } g.stroke(); if (kind === "party" || kind === "santa") { g.fillStyle = ink(b); g.beginPath(); g.arc(kind === "santa" ? 12 : 1, y - h * (kind === "santa" ? 0.62 : 1), 3, 0, TAU); g.fill(); }
+    }
+    // In bed: a head on the pillow and a blanket that breathes
+    asleep(g, p, ink, oval, shape) {
+      const k = this.k, b = k.bed || {}, n = b.len || 92, w = (b.wide || 15) + Math.sin(p.t * 1.1) * 0.7, c = b.cover || [90, 110, 150], line = (P, z, o) => { g.strokeStyle = o; g.lineWidth = z; g.beginPath(); P.forEach((q, i) => (i ? g.lineTo(...q) : g.moveTo(...q))); g.stroke(); };
+      const dk = (v, m = 0.78) => v.map((z) => z * m), lt = (v, m = 0.25) => v.map((z) => z + (255 - z) * m), r = 13;
+      g.rotate(b.a || 0); for (const [m, z] of [[0.72, 2.5], [1, 0]]) shape(ink(dk(c, m)), () => { g.moveTo(-w - z, 12); g.bezierCurveTo(-w - 3 - z, n * 0.4, -w - z, n * 0.7, -w * 0.86 - z, n * 0.9); g.quadraticCurveTo(-w * 0.7, n + z, 0, n + z); g.quadraticCurveTo(w * 0.7, n + z, w * 0.86 + z, n * 0.9); g.bezierCurveTo(w + z, n * 0.7, w + 3 + z, n * 0.4, w + z, 12); g.quadraticCurveTo(0, 17, -w - z, 12); }); for (const m of [-1, 1]) line([[m * 4, n * 0.35], [m * 6, n * 0.62], [m * 5, n * 0.86]], 1.6, ink(dk(c, 0.84))); line([[-w + 1, 13], [0, 16], [w - 1, 13]], 4, ink(lt(c, 0.3)));
+      if (k.hair[1] === "long") shape(ink(k.hair[0]), () => { g.moveTo(-r, -4); g.bezierCurveTo(-r * 2, 2, -r * 1.7, 14, -r * 1.2, 19); g.lineTo(r * 1.2, 19); g.bezierCurveTo(r * 1.8, 12, r * 1.9, 0, r, -4); });
+      const cap = k.hair[1] === "cap", K = cap ? new Person({ ...k, hair: [k.hair[0], "side"] }) : this; g.save(); g.scale(r / 15.5, r / 15.5); K.head(g, { ...p, act: "sleep", t: 0.05, hat: null, back: false, walk: 0 }, 15.5, 0, ink, oval, line, shape, dk, lt); g.restore();
+    }
+  }
+  class PeopleLife {
+    constructor(c, paths, see, rnd = Math.random) {
+      this.c = c; this.nodes = paths.nodes || {}; this.see = see; this.R = rnd; this.near = {}; this.world = {}; for (const l of paths.links || []) { const [a, b] = l.split(" "); (this.near[a] = this.near[a] || []).push(b); (this.near[b] = this.near[b] || []).push(a); }
+      this.all = (c.list || []).map((k, i) => ({ i, k, look: new Person(k), on: false, home: null, bed: false, path: [], t: rnd() * 9, fade: 0, turn: 0, lamp: [1, 1, 1], for: 0 }));
+    }
+    // who: [{ home, bed }] in the order of the list
+    set(who, world) { Object.assign(this.world, world); who.forEach((w, i) => { const q = this.all[i], first = q.home === null; q.bed = Boolean(w.bed); if (w.home === q.home) return; q.home = w.home; if (w.home) { if (q.on) { q.leaving = false; q.for = 0; return; } q.on = true; q.leaving = false; if (first) { const [id, s] = this.pick(q); this.place(q, id, s); q.fade = 1; q.for = 8 + this.R() * 60; } else { q.at = this.c.door; [q.x, q.y] = this.nodes[q.at]; q.act = "walk"; q.path = []; q.spot = null; q.fade = 0; q.for = 0; } } else if (q.on) { q.leaving = true; this.go(q, null); } }); }
+    open(id) { const n = this.nodes[id]; return n && (n[2] !== "out" || (this.c.outside || []).includes(id) || /^door/.test(id)) && !(n[2] === "out" && (this.world.rain || this.world.night)); }
+    pick(q) {
+      const S = this.c.spots || {}, taken = new Set(this.all.filter((o) => o !== q && o.on).map((o) => o.spot)); if (q.bed && q.k.bed) return ["bed", { ...q.k.bed, do: ["sleep"] }];
+      const l = (q.k.spots || Object.keys(S)).filter((id) => S[id] && !taken.has(id) && id !== q.spot && this.open(S[id].at)), id = l[Math.floor(this.R() * l.length)]; return id ? [id, S[id]] : ["door", { at: this.c.door, do: ["stand"] }];
+    }
+    place(q, id, s) { q.spot = id; q.at = s.at; [q.x, q.y] = s.xy || this.nodes[s.at]; this.begin(q, s); }
+    begin(q, s) { q.act = s.do[Math.floor(this.R() * s.do.length)]; q.seat = s.seat; q.turn = s.turn || 0; q.back = Boolean(s.back); q.walk = 0; q.for = q.act === "sleep" ? 1e9 : /wave|flex/.test(q.act) ? 5 : 50 + this.R() * 150; }
+    way(a, b) { const from = { [a]: a }, l = [a]; while (l.length) { const n = l.shift(); if (n === b) { const p = []; for (let x = b; x !== a; x = from[x]) p.unshift(x); return p; } for (const m of this.near[n] || []) if (!from[m] && (this.open(m) || m === b)) { from[m] = n; l.push(m); } } return null; }
+    go(q, to) { const [id, s] = to || ["door", { at: this.c.door, do: ["stand"] }], w = this.way(q.at, s.at); if (!w) { q.for = 20; return; } q.act = "walk"; q.back = false; q.spot = id; q.end = s; q.path = [...(Math.hypot(q.x - this.nodes[q.at][0], q.y - this.nodes[q.at][1]) > 4 ? [q.at] : []), ...w].map((n) => [this.nodes[n][0], this.nodes[n][1], n]); if (s.xy) q.path.push([...s.xy, null]); }
+    tick(dt) {
+      let busy = false;
+      for (const q of this.all) {
+        if (!q.on) continue; q.t += dt; q.fade = clamp(q.fade + dt * 1.6 * (q.leaving && q.act !== "walk" ? -1 : 1));
+        if (q.leaving && q.fade <= 0 && q.act !== "walk") { q.on = false; q.spot = null; busy = true; continue; } if (q.fade < 1) busy = true;
+        if (q.act === "walk") {
+          busy = true; let go = 46 * (q.k.kid ? 1.15 : 1) * dt; q.step = (q.step || 0) + dt * (q.k.kid ? 11 : 8.6); q.walk = Math.min(1, (q.walk || 0) + dt * 4);
+          while (go > 0 && q.path.length) { const [a, b, n] = q.path[0], d = Math.hypot(a - q.x, b - q.y); if (d <= go) { q.x = a; q.y = b; go -= d; q.path.shift(); if (n) q.at = n; } else { q.x += ((a - q.x) / d) * go; q.y += ((b - q.y) / d) * go; const u = (a - q.x) / d, v = (b - q.y) / d; q.turn += (clamp(u * 1.3, -1, 1) - q.turn) * Math.min(1, dt * 7); q.back = v < -0.72; go = 0; } }
+          if (!q.path.length) { if (q.end) this.begin(q, q.end); else q.act = "stand"; q.end = null; if (q.leaving) q.act = "stand"; }
+          continue;
+        }
+        if (/wave|cheer|cook|play|game/.test(q.act)) busy = true;
+        if (q.leaving) { if (q.spot !== "door") this.go(q, null); continue; }
+        if (q.act === "sleep" && !q.bed) q.for = 0; if (q.bed && q.act !== "sleep" && q.k.bed) q.for = 0;
+        if (this.world.show && q.act !== "sleep") { busy = true; continue; }
+        if ((q.for -= dt) <= 0) this.go(q, this.pick(q));
+      }
+      return busy;
+    }
+    draw(g) {
+      for (const b of this.boxes || []) g.clearRect(...b); this.boxes = [];
+      for (const q of this.all.filter((o) => o.on).sort((a, b) => a.y - b.y)) {
+        const s = this.see(q.x, q.y - 20).map((v) => clamp(v, 0.6, 1.06)); q.lamp = q.lit ? q.lamp.map((v, i) => v + (s[i] - v) * 0.15) : s; q.lit = true; g.globalAlpha = q.fade;
+        const party = this.world.show && !/walk|sleep/.test(q.act); q.look.draw(g, { ...q, act: party ? "cheer" : q.act, back: party ? false : q.back, hat: this.world.hat }, q.lamp);
+        if (q.act === "sleep") { g.fillStyle = "#e9eef8"; for (const n of [0, 1]) { const u = (q.t * 0.4 + n / 2) % 1; g.globalAlpha = Math.sin(u * Math.PI) * 0.8 * q.fade; g.font = `700 ${Math.round(12 + u * 5)}px sans-serif`; g.fillText("z", q.x + 12 + n * 6 + Math.sin(u * 5) * 4, q.y - 14 - u * 24); } }
+        g.globalAlpha = 1; this.boxes.push([q.x - 125, q.y - 135, 250, 260]);
+      }
+    }
+  }
   // Holidays on the map. map.fest: { eaves: [[x, y]...] the roof's edge for string lights, spots: [[x, y]...] places outside for pumpkins, eggs or gifts, launch: [[x, y]...] where rockets start, show: "newyear" (only to try one) }
   // Everything is drawn on one canvas of its own over the map; nothing moves while nobody could see it, and with reduced motion only the lights show.
   const holiday = (d, only) => {
@@ -921,9 +1039,9 @@ const define = (Base) => {
     day() { const d = new Date(Date.now()), k = d.toDateString(); if (this.dk !== k) { this.dk = k; this.now = holiday(d, this.f.show); this.next = 0; this.after = Date.now() + 8000; } return this.now; }
     // When the next shells go up. Evenings: a few now and then, twelve on the hour. The last ten seconds of the year are counted, then the big show.
     plan(t) {
-      const D = this.now; if (!D || !D.fire || !this.night || this.still) return;
+      const D = this.now; this.big = false; if (!D || !D.fire || !this.night || this.still) return;
       const d = new Date(t), h = d.getHours() + d.getMinutes() / 60 + d.getSeconds() / 3600, m = d.getMonth(), eve = m === 11, first = m === 0, big = first ? h < 0.06 : D.name === "july" && d.getDate() === 4 && h >= 21 && h < 21.06, to = eve ? 86400 - (d.getHours() * 3600 + d.getMinutes() * 60 + d.getSeconds()) : 99999;
-      if (to <= 10 && to !== this.count) { this.count = to; this.word(String(to), 430, 0.8, ["#ffe9b0", "#ffffff", "#ffc24d"]); }
+      this.big = big || to <= 10; if (to <= 10 && to !== this.count) { this.count = to; this.word(String(to), 430, 0.8, ["#ffe9b0", "#ffffff", "#ffc24d"]); }
       if (big && !this.wrote) { this.wrote = true; this.word(first ? String(d.getFullYear()) : "4TH", 330, 6.5, ["#ffd76a", "#ffffff", "#ffb02e"]); if (first) this.jobs.push([t + 11000, () => this.word("HAPPY", 200, 4.5, ["#9fd0ff", "#ffffff"], -170)], [t + 11000, () => this.word("NEW YEAR", 160, 4.5, ["#ffd76a", "#ffffff"], 90)]); }
       if (t < (this.next || 0) || to <= 11) return;
       const some = (n, gap) => { for (let i = 0; i < n; i++) this.jobs.push([t + i * gap * (0.6 + this.R() * 0.8), () => this.shell()]); }, wait = (a, b) => { this.next = t + (a + this.R() * (b - a)) * 1000; };
@@ -1027,7 +1145,7 @@ const define = (Base) => {
     go0() { this.bits = []; this.flares = []; this.fly = []; this.jobs = []; this.dim(); if (this.used) { this.used = false; this.el.getContext("2d").clearRect(0, 0, this.el.width, this.el.height); } }
   }
   class HouseMap {
-    constructor(c, hass, done) { this.c = c; this.hass = hass; this.done = done; this.els = [Object.assign(document.createElement("canvas"), { width: c.size[0], height: c.size[1] })]; if (c.sky) this.els.push(Object.assign(document.createElement("canvas"), { className: "fx", width: c.size[0] >> 1, height: c.size[1] >> 1 })); if (c.cats) this.els.splice(1, 0, (this.catEl = Object.assign(document.createElement("canvas"), { className: "cats", width: c.size[0], height: c.size[1] }))); this.fxEl = c.sky ? this.els[this.els.length - 1] : null; if (c.fest) { this.festEl = Object.assign(document.createElement("canvas"), { className: "fest", width: Math.round(c.size[0] * 0.75), height: Math.round(c.size[1] * 0.75) }); this.els.push(this.festEl); } }
+    constructor(c, hass, done) { this.c = c; this.hass = hass; this.done = done; this.els = [Object.assign(document.createElement("canvas"), { width: c.size[0], height: c.size[1] })]; if (c.sky) this.els.push(Object.assign(document.createElement("canvas"), { className: "fx", width: c.size[0] >> 1, height: c.size[1] >> 1 })); if (c.cats) this.els.splice(1, 0, (this.catEl = Object.assign(document.createElement("canvas"), { className: "cats", width: c.size[0], height: c.size[1] }))); this.fxEl = c.sky ? this.els[this.els.length - 1] : null; if (c.people) { this.folkEl = Object.assign(document.createElement("canvas"), { className: "folk", width: c.size[0], height: c.size[1] }); const i = this.els.indexOf(this.fxEl); this.els.splice(i < 0 ? this.els.length : i, 0, this.folkEl); } if (c.fest) { this.festEl = Object.assign(document.createElement("canvas"), { className: "fest", width: Math.round(c.size[0] * 0.75), height: Math.round(c.size[1] * 0.75) }); this.els.push(this.festEl); } }
     // Where the ground is (0 yard, 1 under a roof, 2 house), soft copies of the house, the roofs and the trees for their shadows (a quarter of the size), and gravel
     ground() {
       const [w, h] = this.c.size, c = this.c.sky, zone = new Uint8Array(w * h), W = Math.ceil(w / 4), H = Math.ceil(h / 4), roofs = [c.carport, ...(c.roofs || [])].filter(Boolean);
@@ -1103,7 +1221,7 @@ const define = (Base) => {
       };
       step();
     }
-    // How bright the picture is around a place, so a cat in a dark room is dark too
+    // How bright the picture is around a place, so a cat or person in a dark room is dark too
     see(x, y) {
       const d = this.seen, [w, h] = this.c.size, r = [0, 0, 0]; let n = 0; if (!d) return [1, 1, 1];
       for (let a = -36; a <= 36; a += 9) for (let b = -36; b <= 36; b += 9) { const X = Math.round(x + a), Y = Math.round(y + b); if (X < 0 || Y < 0 || X >= w || Y >= h) continue; const i = (Y * w + X) * 4; for (let j = 0; j < 3; j++) r[j] += d[i + j]; n++; }
@@ -1122,7 +1240,14 @@ const define = (Base) => {
       };
       step();
     }
-    // Holidays: the class below does the work
+    // The people who are home: 15 pictures a second while one walks or does something, one a second while all sit still
+    folk(who, world, idle) {
+      const el = this.folkEl; if (!el || !this.ready) return; if (!this.men) this.men = new PeopleLife(this.c.people, this.c.cats || this.c.people, (x, y) => this.see(x, y));
+      this.men.set(who, world); if (this.folkT) return; const g = el.getContext("2d"), still = window.matchMedia && matchMedia("(prefers-reduced-motion:reduce)").matches; let last = Date.now();
+      const step = () => { this.folkT = null; if (!el.isConnected) return; const t = Date.now(), away = document.hidden || idle(); let busy = false; this.men.world.show = Boolean(this.fest && this.fest.big); if (!away) { busy = this.men.tick(still ? 0 : clamp((t - last) / 1000, 0, 0.3)); this.men.draw(g); } last = t; this.folkT = setTimeout(step, still ? 30000 : away ? 1500 : busy ? 66 : 400); };
+      step();
+    }
+    // Holidays: the class above does the work
     party(night, idle) { if (!this.festEl) return; if (!this.fest) { this.fest = new Fest(this.c, this.festEl); this.fest.under = this.els.filter((e) => e !== this.festEl); } this.fest.go(night, idle); }
     load() {
       if (this.ready || this.busy || Date.now() < (this.again || 0)) return;
@@ -1465,6 +1590,8 @@ const say = `<div class="sl" role="status">${esc(this._planNote || this._tv(c.li
       if (host && map.sky) this._map.weather(map.sky.still ? "" : (this._outside() || {}).fx, () => Boolean(this._live), this._wind());
       const out = map.fest && this._outside(), day = out && holiday(new Date(Date.now()), map.fest.show);
       if (host && map.fest) this._map.party(Boolean(out && out.night), () => Boolean(this._live));
+      const yes = (t) => Boolean(t && this._truthy(t)), wet = /^(rain|pour|storm|snow)$/.test((this._outside() || {}).fx || "");
+      if (host && map.people) this._map.folk((map.people.list || []).map((q) => ({ home: yes(q.home_t), bed: yes(q.bed_t) })), { hat: (day && day.hat) || null, rain: wet, night: Boolean((this._outside() || {}).night) }, () => Boolean(this._live));
       if (host && map.cats) this._map.cats({ hat: (day && day.hat) || null, rain: /^(rain|pour|storm|snow)$/.test((this._outside() || {}).fx || ""), away: Boolean(map.away_t && this._truthy(map.away_t)) }, () => Boolean(this._live));
     }
     // Until its pictures are here (or if they can't be loaded) the page keeps the plain tiles and the drawn plan
