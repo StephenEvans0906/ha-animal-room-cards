@@ -21,10 +21,12 @@ Thanks for testing Siphon! New:
 • Careful tankmates for bettas
 • Fractions like 1/2 in number boxes
 • Easier with TalkBack and big text
+• ‹ Back from a form to Log
+• Other no longer flagged in Money
 • Many fixes
 ```
 
-(419 characters; the limit is 500. Check the count Play Console shows before saving: it counts each bullet and line break.)
+(482 characters; the limit is 500. Check the count Play Console shows before saving: it counts each bullet and line break.)
 
 In Play Console the release notes box takes the language tags around the text:
 

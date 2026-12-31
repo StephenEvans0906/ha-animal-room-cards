@@ -1,207 +1,215 @@
 {
- "_note": "Coverage for Corkbark's next Google Play update (scripts/notes-check.js), started 2026-12-30: every user-facing commit since 1.0 (f87bdf5). Notes: store/reptile/update1-whats-new.md. Add new commits here as they land (docs/launch/RELEASES.md).",
- "app": "corkbark",
- "store": "play",
- "version": "next",
- "since": "f87bdf5",
- "notes": [
-  {
-   "file": "store/reptile/update1-whats-new.md",
-   "section": "Google Play: What's New (Paste Into Play Console)"
+  "_note": "Coverage for Corkbark's next Google Play update (scripts/notes-check.js), started 2026-12-30: every user-facing commit since 1.0 (f87bdf5). Notes: store/reptile/update1-whats-new.md. Add new commits here as they land (docs/launch/RELEASES.md).",
+  "app": "corkbark",
+  "store": "play",
+  "version": "next",
+  "since": "f87bdf5",
+  "notes": [
+    {
+      "file": "store/reptile/update1-whats-new.md",
+      "section": "Google Play: What's New (Paste Into Play Console)"
+    }
+  ],
+  "commits": {
+    "7b01b3cc": {
+      "subject": "What's New for Corkbark and Leaflitter iPhone 1.0.1, Siphon iPhone 1.0.4 and the next Play builds of all three",
+      "covers": "skip: the What's New text itself (the in-app card says the same as these notes)"
+    },
+    "5752aed5": {
+      "subject": "App kit: line icons for the Weigh and Shed rows in More Options (test3552); notes",
+      "covers": "Done For All counts what it logs"
+    },
+    "322eae7a": {
+      "subject": "Corkbark: Done For All Weigh and Shed sheets (More Options and the clutch page), Fed While You Were Away? on Today, back-dated toasts say the date, hatchlings start on a first feeder",
+      "covers": "Done For All counts what it logs"
+    },
+    "28693e45": {
+      "subject": "Corkbark: one-tap Refused and Shed with Undo and Add Details; What's Normal tips (free) for common species; Temperature and Humidity charts on Growth (free); Hets on Add and Edit; rows show morph, hets and sex; Coming Up This Week lists care jobs",
+      "covers": "One-tap Refused and Shed"
+    },
+    "61e5e108": {
+      "subject": "Import, export, split and lineage fixes for Leaflitter and Corkbark",
+      "covers": "Spreadsheet import brings it all"
+    },
+    "5811f5a9": {
+      "subject": "Corkbark: Done For All starts gravid, In Blue and no-prey rows on Skip and counts on the button, with a Date; breeding cards keep their order; freezer sizes win on rodent chips and name the prey; sale offers Archive As Sold; one Out Of Range row with age, slack and a tip",
+      "covers": "Gravid and In Blue start on Skip"
+    },
+    "68ba13a4": {
+      "subject": "Corkbark: one calcium record (dusted feeds mark the Calcium job, Overview counts Dusted care), quick Fed logs no powder, Dusted off in Edit clears the powder",
+      "covers": "Many fixes"
+    },
+    "de52186a": {
+      "subject": "Corkbark: refusal keeps In Blue, early refusal never pulls the feed earlier, pre-lay shed counts, gravid and new hatchlings pause feeding",
+      "covers": "Gravid and hatchling feeding pauses"
+    },
+    "f2cc2bd8": {
+      "subject": "Phone reminders: a free daily summary in Siphon; one summary a day in Corkbark and Leaflitter",
+      "covers": "One daily reminder summary"
+    },
+    "ce1292f1": {
+      "subject": "Corkbark: a new animal's page shows Add A Photo again (the fixed tile order cut it off)",
+      "covers": "Many fixes"
+    },
+    "e98baceb": {
+      "subject": "Siphon: fixed quick tiles, + Log at big text, never-logged tanks, Loss on livestock rows, fractions (tests 5932-5935)",
+      "covers": "Many fixes"
+    },
+    "05bc03b7": {
+      "subject": "Siphon: Top Off unit, out-of-range warnings, typed tests kept (tests 5930, 5931, 5936)",
+      "covers": "Many fixes"
+    },
+    "df6de958": {
+      "subject": "Kit: 📥 rows draw the download line icon (Leaflitter's Import From A Spreadsheet)",
+      "covers": "skip: Leaflitter only (a shared kit file); Corkbark is unchanged"
+    },
+    "06f1d6c6": {
+      "subject": "Corkbark: Keep The Samples past the free limit opens the Pro sheet with the reason",
+      "covers": "Many fixes"
+    },
+    "4c8d1851": {
+      "subject": "A11y follow-up: dashboard unchanged, lighter popup helper",
+      "covers": "Many fixes"
+    },
+    "d19359cf": {
+      "subject": "Corkbark: Genetics Calculator row gets a line icon; Leaflitter: backup lines redraw only on More",
+      "covers": "Genetics Calculator"
+    },
+    "eefd0761": {
+      "subject": "Bulk logs save as one change; named Redo after a cut-off save; plan on More > Pro",
+      "covers": "Many fixes"
+    },
+    "259a18c4": {
+      "subject": "Leaflitter: a bin's own All Done, a tighter round; no + Log over History in Leaflitter or Corkbark; imported racks set Rack Or Shelf",
+      "covers": "Many fixes"
+    },
+    "55ce43ce": {
+      "subject": "All three apps: Reduce Motion turns off the animations",
+      "covers": "Many fixes"
+    },
+    "96d89c4d": {
+      "subject": "Siphon: tank page tabs stay visible at 2x text",
+      "covers": "skip: Siphon's tank page only (a shared kit file); this app is unchanged"
+    },
+    "34161f76": {
+      "subject": "All three apps: keyboard and screen reader help in every popup",
+      "covers": "Many fixes"
+    },
+    "40bb3dac": {
+      "subject": "Corkbark feeding day and moving in: Thaw card, prey on Today rows, Refused / Skip in the Feeding list, Regurgitated, Last Fed / Last Shed",
+      "covers": "Thaw card and What To Buy"
+    },
+    "14f76d46": {
+      "subject": "Corkbark and Leaflitter Pro: Cloud Backup, ported from Siphon",
+      "covers": "Pro: Cloud Backup"
+    },
+    "bee9e4d3": {
+      "subject": "Corkbark and Leaflitter: weekly Automatic Backup (free); Corkbark Pro: Genetics Calculator",
+      "covers": "Weekly Automatic Backup"
+    },
+    "4bd6d918": {
+      "subject": "Corkbark breeding: hatchlings get the guide's baby feeding, empty Morph, Sex and Hets; clutch form waits for the guide",
+      "covers": "Gravid and hatchling feeding pauses"
+    },
+    "1570e0ab": {
+      "subject": "iPad words: \"Phone restored\", \"Phone data\", \"Phone Feature\", \"Unknown Phone\" too",
+      "covers": "skip: the iPad words show only on an iPad (iPhone builds); Android is unchanged"
+    },
+    "44fcdf21": {
+      "subject": "iPad words in all three apps; Siphon Tanks in two columns from 480 px",
+      "covers": "skip: the iPad words show only on an iPad (iPhone builds); Android is unchanged"
+    },
+    "6f28a0b9": {
+      "subject": "Corkbark: Show More says how many older entries, as in Siphon and Leaflitter",
+      "covers": "Many fixes"
+    },
+    "59b0cf3f": {
+      "subject": "App kit: a quick menu's ⌄ on a filled button is visible again (Corkbark Today's Fed)",
+      "covers": "Many fixes"
+    },
+    "3cc950e0": {
+      "subject": "Corkbark and Leaflitter What's New for iPhone 1.0.1 and the next Play build: in-app cards and Leaflitter's Play text",
+      "covers": "skip: the What's New text itself (the in-app card says the same as these notes)"
+    },
+    "a628d89a": {
+      "subject": "CI fixes: tankmate cache fits in memory; wide fonts at 2x text",
+      "covers": "Many fixes"
+    },
+    "7c4026d8": {
+      "subject": "Care upgrades batches 3-4: 93 Corkbark entries now from species care pages (Chameleon Academy, Caudata Culture, Austin's Turtle Page, anapsid added as sources)",
+      "covers": "Care guide: 1,466 species"
+    },
+    "c494c152": {
+      "subject": "Fix the 11 failing tests after the Dec 29 guide merge",
+      "covers": "Many fixes"
+    },
+    "0fbc5c5a": {
+      "subject": "Corkbark guide 333 → 1466 and Leaflitter 171 → 208 (care from close relatives is labeled; 73 upgraded from species care pages so far); counts in store and site text",
+      "covers": "Care guide: 1,466 species"
+    },
+    "a4c6567a": {
+      "subject": "Fixes after the Dec 29 merge: fits never cost a layout per part, menus keep their ids, the tour steps aside for its menu",
+      "covers": "Many fixes"
+    },
+    "54bfe04b": {
+      "subject": "Kit fit-to-size: a title or stat that fits is never shrunk (a block's scrollWidth is never under its width, so every one lost a step; labels are measured against their tile); Money's table rule no longer catches Siphon's More rows; tests follow the deliberate cut-off rules (3606 fitk sizes, 1183 / 1751 Leaflitter big-text rules, onb-boot Title Case reads a sentence-ending word without its period)",
+      "covers": "Many fixes"
+    },
+    "50436cd0": {
+      "subject": "Care based on close relatives: est entries say so on their care card in all three apps",
+      "covers": "Care guide: 1,466 species"
+    },
+    "3a93b464": {
+      "subject": "Cut-off text: names and labels wrap whole words, numbers shrink to fit, on every screen of the three apps and dashboards; species chip is one pill, \"ⓘ Care\" when it repeats the name; test5000-test5009 sweep every screen at 320-800 px and 200% text",
+      "covers": "Many fixes"
+    },
+    "0fd2a763": {
+      "subject": "Reminders: one per animal / colony, stacked under one heading",
+      "covers": "One daily reminder summary"
+    },
+    "b3614696": {
+      "subject": "Corkbark and Leaflitter: Add Your Own Species and Suggest It To Us",
+      "covers": "Care guide: 1,466 species"
+    },
+    "f048a13e": {
+      "subject": "Tappable status tiles, a floating + Log, quick actions folded into pop-up menus, short no-photo cards",
+      "covers": "Many fixes"
+    },
+    "1060ea59": {
+      "subject": "Add A Job: custom repeating or one-time jobs in Siphon, Corkbark and Leaflitter",
+      "covers": "Add A Job, with On These Days"
+    },
+    "1e4347a6": {
+      "subject": "Reminders: buttons that log, and a tap opens the right item",
+      "covers": "One daily reminder summary"
+    },
+    "e7e752a8": {
+      "subject": "Money tiles: whole dollars and smaller type for long amounts so In / Spent / Net are never cut off; a free purchase reads Free, not −$0; test4950 measures it in a real browser at 320-412 wide",
+      "covers": "Many fixes"
+    },
+    "d9a46089": {
+      "subject": "Reptiles switch-over: links, Ask, HA feeding schedule and Pulled on the app layout; Corkbark freezer buying",
+      "covers": "Thaw card and What To Buy"
+    },
+    "bd789166": {
+      "subject": "Declutter the three apps: no + Log on Today, quick actions as a grid, short overdue, each fact once",
+      "covers": "Many fixes"
+    },
+    "2506ab50": {
+      "subject": "Photo sync: phone apps and dashboard App tabs share photos through Home Assistant's media folder",
+      "covers": "skip: photo sync with the dashboard is only in test builds linked to a dashboard; store builds leave it out"
+    },
+    "e342d98a": {
+      "subject": "Dashboards in the apps' look: dist/app-look.js add-on (Fish Room as Siphon, Reptile Room as Corkbark, Isopod Grove as Leaflitter)",
+      "covers": "skip: dashboard only (the room cards' app look); the apps don't change"
+    },
+    "ce9e3858": {
+      "subject": "‹ Back on a second step: a form the Log sheet opened goes back to it (Corkbark, Siphon, Leaflitter; tests 6020-6022)",
+      "covers": "‹ Back from a form to Log"
+    },
+    "f18f51f4": {
+      "subject": "App kit: the shed line icon moves to 🌀 so an animal's 🐍 avatar stays a picture (test3547); Shed buttons keep the icon",
+      "covers": "skip: icon-only fix, no visible change for users"
+    }
   }
- ],
- "commits": {
-  "7b01b3cc": {
-   "subject": "What's New for Corkbark and Leaflitter iPhone 1.0.1, Siphon iPhone 1.0.4 and the next Play builds of all three",
-   "covers": "skip: the What's New text itself (the in-app card says the same as these notes)"
-  },
-  "5752aed5": {
-   "subject": "App kit: line icons for the Weigh and Shed rows in More Options (test3552); notes",
-   "covers": "Done For All counts what it logs"
-  },
-  "322eae7a": {
-   "subject": "Corkbark: Done For All Weigh and Shed sheets (More Options and the clutch page), Fed While You Were Away? on Today, back-dated toasts say the date, hatchlings start on a first feeder",
-   "covers": "Done For All counts what it logs"
-  },
-  "28693e45": {
-   "subject": "Corkbark: one-tap Refused and Shed with Undo and Add Details; What's Normal tips (free) for common species; Temperature and Humidity charts on Growth (free); Hets on Add and Edit; rows show morph, hets and sex; Coming Up This Week lists care jobs",
-   "covers": "One-tap Refused and Shed"
-  },
-  "61e5e108": {
-   "subject": "Import, export, split and lineage fixes for Leaflitter and Corkbark",
-   "covers": "Spreadsheet import brings it all"
-  },
-  "5811f5a9": {
-   "subject": "Corkbark: Done For All starts gravid, In Blue and no-prey rows on Skip and counts on the button, with a Date; breeding cards keep their order; freezer sizes win on rodent chips and name the prey; sale offers Archive As Sold; one Out Of Range row with age, slack and a tip",
-   "covers": "Gravid and In Blue start on Skip"
-  },
-  "68ba13a4": {
-   "subject": "Corkbark: one calcium record (dusted feeds mark the Calcium job, Overview counts Dusted care), quick Fed logs no powder, Dusted off in Edit clears the powder",
-   "covers": "Many fixes"
-  },
-  "de52186a": {
-   "subject": "Corkbark: refusal keeps In Blue, early refusal never pulls the feed earlier, pre-lay shed counts, gravid and new hatchlings pause feeding",
-   "covers": "Gravid and hatchling feeding pauses"
-  },
-  "f2cc2bd8": {
-   "subject": "Phone reminders: a free daily summary in Siphon; one summary a day in Corkbark and Leaflitter",
-   "covers": "One daily reminder summary"
-  },
-  "ce1292f1": {
-   "subject": "Corkbark: a new animal's page shows Add A Photo again (the fixed tile order cut it off)",
-   "covers": "Many fixes"
-  },
-  "e98baceb": {
-   "subject": "Siphon: fixed quick tiles, + Log at big text, never-logged tanks, Loss on livestock rows, fractions (tests 5932-5935)",
-   "covers": "Many fixes"
-  },
-  "05bc03b7": {
-   "subject": "Siphon: Top Off unit, out-of-range warnings, typed tests kept (tests 5930, 5931, 5936)",
-   "covers": "Many fixes"
-  },
-  "df6de958": {
-   "subject": "Kit: 📥 rows draw the download line icon (Leaflitter's Import From A Spreadsheet)",
-   "covers": "skip: Leaflitter only (a shared kit file); Corkbark is unchanged"
-  },
-  "06f1d6c6": {
-   "subject": "Corkbark: Keep The Samples past the free limit opens the Pro sheet with the reason",
-   "covers": "Many fixes"
-  },
-  "4c8d1851": {
-   "subject": "A11y follow-up: dashboard unchanged, lighter popup helper",
-   "covers": "Many fixes"
-  },
-  "d19359cf": {
-   "subject": "Corkbark: Genetics Calculator row gets a line icon; Leaflitter: backup lines redraw only on More",
-   "covers": "Genetics Calculator"
-  },
-  "eefd0761": {
-   "subject": "Bulk logs save as one change; named Redo after a cut-off save; plan on More > Pro",
-   "covers": "Many fixes"
-  },
-  "259a18c4": {
-   "subject": "Leaflitter: a bin's own All Done, a tighter round; no + Log over History in Leaflitter or Corkbark; imported racks set Rack Or Shelf",
-   "covers": "Many fixes"
-  },
-  "55ce43ce": {
-   "subject": "All three apps: Reduce Motion turns off the animations",
-   "covers": "Many fixes"
-  },
-  "96d89c4d": {
-   "subject": "Siphon: tank page tabs stay visible at 2x text",
-   "covers": "skip: Siphon's tank page only (a shared kit file); this app is unchanged"
-  },
-  "34161f76": {
-   "subject": "All three apps: keyboard and screen reader help in every popup",
-   "covers": "Many fixes"
-  },
-  "40bb3dac": {
-   "subject": "Corkbark feeding day and moving in: Thaw card, prey on Today rows, Refused / Skip in the Feeding list, Regurgitated, Last Fed / Last Shed",
-   "covers": "Thaw card and What To Buy"
-  },
-  "14f76d46": {
-   "subject": "Corkbark and Leaflitter Pro: Cloud Backup, ported from Siphon",
-   "covers": "Pro: Cloud Backup"
-  },
-  "bee9e4d3": {
-   "subject": "Corkbark and Leaflitter: weekly Automatic Backup (free); Corkbark Pro: Genetics Calculator",
-   "covers": "Weekly Automatic Backup"
-  },
-  "4bd6d918": {
-   "subject": "Corkbark breeding: hatchlings get the guide's baby feeding, empty Morph, Sex and Hets; clutch form waits for the guide",
-   "covers": "Gravid and hatchling feeding pauses"
-  },
-  "1570e0ab": {
-   "subject": "iPad words: \"Phone restored\", \"Phone data\", \"Phone Feature\", \"Unknown Phone\" too",
-   "covers": "skip: the iPad words show only on an iPad (iPhone builds); Android is unchanged"
-  },
-  "44fcdf21": {
-   "subject": "iPad words in all three apps; Siphon Tanks in two columns from 480 px",
-   "covers": "skip: the iPad words show only on an iPad (iPhone builds); Android is unchanged"
-  },
-  "6f28a0b9": {
-   "subject": "Corkbark: Show More says how many older entries, as in Siphon and Leaflitter",
-   "covers": "Many fixes"
-  },
-  "59b0cf3f": {
-   "subject": "App kit: a quick menu's ⌄ on a filled button is visible again (Corkbark Today's Fed)",
-   "covers": "Many fixes"
-  },
-  "3cc950e0": {
-   "subject": "Corkbark and Leaflitter What's New for iPhone 1.0.1 and the next Play build: in-app cards and Leaflitter's Play text",
-   "covers": "skip: the What's New text itself (the in-app card says the same as these notes)"
-  },
-  "a628d89a": {
-   "subject": "CI fixes: tankmate cache fits in memory; wide fonts at 2x text",
-   "covers": "Many fixes"
-  },
-  "7c4026d8": {
-   "subject": "Care upgrades batches 3-4: 93 Corkbark entries now from species care pages (Chameleon Academy, Caudata Culture, Austin's Turtle Page, anapsid added as sources)",
-   "covers": "Care guide: 1,466 species"
-  },
-  "c494c152": {
-   "subject": "Fix the 11 failing tests after the Dec 29 guide merge",
-   "covers": "Many fixes"
-  },
-  "0fbc5c5a": {
-   "subject": "Corkbark guide 333 → 1466 and Leaflitter 171 → 208 (care from close relatives is labeled; 73 upgraded from species care pages so far); counts in store and site text",
-   "covers": "Care guide: 1,466 species"
-  },
-  "a4c6567a": {
-   "subject": "Fixes after the Dec 29 merge: fits never cost a layout per part, menus keep their ids, the tour steps aside for its menu",
-   "covers": "Many fixes"
-  },
-  "54bfe04b": {
-   "subject": "Kit fit-to-size: a title or stat that fits is never shrunk (a block's scrollWidth is never under its width, so every one lost a step; labels are measured against their tile); Money's table rule no longer catches Siphon's More rows; tests follow the deliberate cut-off rules (3606 fitk sizes, 1183 / 1751 Leaflitter big-text rules, onb-boot Title Case reads a sentence-ending word without its period)",
-   "covers": "Many fixes"
-  },
-  "50436cd0": {
-   "subject": "Care based on close relatives: est entries say so on their care card in all three apps",
-   "covers": "Care guide: 1,466 species"
-  },
-  "3a93b464": {
-   "subject": "Cut-off text: names and labels wrap whole words, numbers shrink to fit, on every screen of the three apps and dashboards; species chip is one pill, \"ⓘ Care\" when it repeats the name; test5000-test5009 sweep every screen at 320-800 px and 200% text",
-   "covers": "Many fixes"
-  },
-  "0fd2a763": {
-   "subject": "Reminders: one per animal / colony, stacked under one heading",
-   "covers": "One daily reminder summary"
-  },
-  "b3614696": {
-   "subject": "Corkbark and Leaflitter: Add Your Own Species and Suggest It To Us",
-   "covers": "Care guide: 1,466 species"
-  },
-  "f048a13e": {
-   "subject": "Tappable status tiles, a floating + Log, quick actions folded into pop-up menus, short no-photo cards",
-   "covers": "Many fixes"
-  },
-  "1060ea59": {
-   "subject": "Add A Job: custom repeating or one-time jobs in Siphon, Corkbark and Leaflitter",
-   "covers": "Add A Job, with On These Days"
-  },
-  "1e4347a6": {
-   "subject": "Reminders: buttons that log, and a tap opens the right item",
-   "covers": "One daily reminder summary"
-  },
-  "e7e752a8": {
-   "subject": "Money tiles: whole dollars and smaller type for long amounts so In / Spent / Net are never cut off; a free purchase reads Free, not −$0; test4950 measures it in a real browser at 320-412 wide",
-   "covers": "Many fixes"
-  },
-  "d9a46089": {
-   "subject": "Reptiles switch-over: links, Ask, HA feeding schedule and Pulled on the app layout; Corkbark freezer buying",
-   "covers": "Thaw card and What To Buy"
-  },
-  "bd789166": {
-   "subject": "Declutter the three apps: no + Log on Today, quick actions as a grid, short overdue, each fact once",
-   "covers": "Many fixes"
-  },
-  "2506ab50": {
-   "subject": "Photo sync: phone apps and dashboard App tabs share photos through Home Assistant's media folder",
-   "covers": "skip: photo sync with the dashboard is only in test builds linked to a dashboard; store builds leave it out"
-  },
-  "e342d98a": {
-   "subject": "Dashboards in the apps' look: dist/app-look.js add-on (Fish Room as Siphon, Reptile Room as Corkbark, Isopod Grove as Leaflitter)",
-   "covers": "skip: dashboard only (the room cards' app look); the apps don't change"
-  }
- }
 }

@@ -22,10 +22,10 @@ Thanks for testing Leaflitter! New:
 • Add A Job, with On These Days
 • Import keeps lineage, Undo Last Import
 • Automatic Backup, Cloud Backup (Pro)
-• Many fixes
+• ‹ Back to Log, many fixes
 ```
 
-(477 characters; the limit is 500. Check the count Play Console shows before saving: it counts each bullet and line break.)
+(492 characters; the limit is 500. Check the count Play Console shows before saving: it counts each bullet and line break.)
 
 In Play Console the release notes box takes the language tags around the text:
 

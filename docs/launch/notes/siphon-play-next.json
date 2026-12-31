@@ -1,131 +1,139 @@
 {
- "_note": "Coverage for Siphon's next Google Play update (scripts/notes-check.js), started 2026-12-30: every user-facing commit since 1.0.10 (237256f). Notes: store/update3-whats-new.md. Add new commits here as they land (docs/launch/RELEASES.md).",
- "app": "siphon",
- "store": "play",
- "version": "next",
- "since": "237256f",
- "notes": [
-  {
-   "file": "store/update3-whats-new.md",
-   "section": "Google Play: What's New (Paste Into Play Console)"
+  "_note": "Coverage for Siphon's next Google Play update (scripts/notes-check.js), started 2026-12-30: every user-facing commit since 1.0.10 (237256f). Notes: store/update3-whats-new.md. Add new commits here as they land (docs/launch/RELEASES.md).",
+  "app": "siphon",
+  "store": "play",
+  "version": "next",
+  "since": "237256f",
+  "notes": [
+    {
+      "file": "store/update3-whats-new.md",
+      "section": "Google Play: What's New (Paste Into Play Console)"
+    }
+  ],
+  "commits": {
+    "7b01b3cc": {
+      "subject": "What's New for Corkbark and Leaflitter iPhone 1.0.1, Siphon iPhone 1.0.4 and the next Play builds of all three",
+      "covers": "skip: the What's New text itself (the in-app card says the same as these notes)"
+    },
+    "f2cc2bd8": {
+      "subject": "Phone reminders: a free daily summary in Siphon; one summary a day in Corkbark and Leaflitter",
+      "covers": "Free daily reminder summary"
+    },
+    "e98baceb": {
+      "subject": "Siphon: fixed quick tiles, + Log at big text, never-logged tanks, Loss on livestock rows, fractions (tests 5932-5935)",
+      "covers": "Loss button on livestock rows"
+    },
+    "05bc03b7": {
+      "subject": "Siphon: Top Off unit, out-of-range warnings, typed tests kept (tests 5930, 5931, 5936)",
+      "covers": "Out Of Range warnings as you log"
+    },
+    "4c8d1851": {
+      "subject": "A11y follow-up: dashboard unchanged, lighter popup helper",
+      "covers": "Easier with TalkBack and big text"
+    },
+    "eefd0761": {
+      "subject": "Bulk logs save as one change; named Redo after a cut-off save; plan on More > Pro",
+      "covers": "Log All saves every tank at once"
+    },
+    "55ce43ce": {
+      "subject": "All three apps: Reduce Motion turns off the animations",
+      "covers": "Many fixes"
+    },
+    "96d89c4d": {
+      "subject": "Siphon: tank page tabs stay visible at 2x text",
+      "covers": "Easier with TalkBack and big text"
+    },
+    "34161f76": {
+      "subject": "All three apps: keyboard and screen reader help in every popup",
+      "covers": "Easier with TalkBack and big text"
+    },
+    "14f76d46": {
+      "subject": "Corkbark and Leaflitter Pro: Cloud Backup, ported from Siphon",
+      "covers": "skip: Siphon's backup code now takes another app's names; Siphon's own behaviour is unchanged (tests 140-146)"
+    },
+    "44fcdf21": {
+      "subject": "iPad words in all three apps; Siphon Tanks in two columns from 480 px",
+      "covers": "Many fixes"
+    },
+    "a628d89a": {
+      "subject": "CI fixes: tankmate cache fits in memory; wide fonts at 2x text",
+      "covers": "Easier with TalkBack and big text"
+    },
+    "aaed6ea0": {
+      "subject": "Leaflitter Pro: Shipping Charged and Postage Paid on sales (Money, Breeder Money and the CSV count them; Free sees a Pro prompt); a shipped heat pack comes off its Supply; the Sale form remembers platform, carrier and pack; Today's Selling card shows claims, held, ended holds and paid to ship",
+      "covers": "Many fixes"
+    },
+    "f32b8f75": {
+      "subject": "Leaflitter selling: breeding reserve per line plus a Sale Stock switch, typed Ready allowed; DOA refunds as their own dated rows everywhere, CSV to the cent; Paid claims count on a buyer's page; waitlist entry to claim in one tap; Available List unticks stay",
+      "covers": "skip: Leaflitter only (a shared file); Siphon is unchanged"
+    },
+    "5f46f2f2": {
+      "subject": "On These Days: a Regular Dose or a job repeats on any mix of Sun to Sat, beside Every N Days",
+      "covers": "On These Days for Regular Doses and jobs"
+    },
+    "dd9216a6": {
+      "subject": "Siphon: group words in species search, fish-in cycling, conservative tankmates (tests 5937-5939)",
+      "covers": "Fish-in cycling advice"
+    },
+    "13cf74d5": {
+      "subject": "Phone reminders: replanned at once after every change; Pro ending turns them off",
+      "covers": "Many fixes"
+    },
+    "901eab98": {
+      "subject": "Leaflitter: a waitlist that works; the Sale form knows buyers and prices; What I Paid",
+      "covers": "skip: Leaflitter only (a shared file); Siphon is unchanged"
+    },
+    "755aa71f": {
+      "subject": "Leaflitter: day-one wording fixes and a 30-day Top-Up default",
+      "covers": "skip: Leaflitter only (a shared file); Siphon is unchanged"
+    },
+    "6f645cfc": {
+      "subject": "Leaflitter: counts read maybe / roughly / approximately 15 everywhere (Count Update as Add); test5994 for Add A Colony's Rack Or Shelf (counts above the guide chips) and Set Racks And Shelves from Colonies and Today's No Rack Set (both in f772e8a3)",
+      "covers": "skip: Leaflitter only (a shared file); Siphon is unchanged"
+    },
+    "e5708651": {
+      "subject": "Leaflitter and the Isopod Grove card: no calcium job by default on a colony whose care card says calcium is always in (Edit Bin's Calcium Every still sets one)",
+      "covers": "skip: Leaflitter only (a shared file); Siphon is unchanged"
+    },
+    "4fdbd9ce": {
+      "subject": "Leaflitter: a trade never prefills Total Received; a sale of animals with no bin picks the bin from What or asks; Need A Look flags General animal sales",
+      "covers": "Many fixes"
+    },
+    "0343600c": {
+      "subject": "Siphon card: big text uses the kit through applayout.js (test3410: no kit in animal-room-cards.js)",
+      "covers": "skip: a dashboard card only; the app is unchanged"
+    },
+    "833a9138": {
+      "subject": "Reptile Room card in app layout: hand reconnects to the Corkbark host (test5920)",
+      "covers": "skip: a dashboard card only; the app is unchanged"
+    },
+    "166bc294": {
+      "subject": "Siphon: the Pro-ended reminder message in sentence case after its headline (test505)",
+      "covers": "Many fixes"
+    },
+    "3507daba": {
+      "subject": "Sale form: the Available List line is drawn only where a card fills it in",
+      "covers": "skip: the Sale form draws the Available List line only where a card fills it in; Siphon's form looks the same"
+    },
+    "1cd29785": {
+      "subject": "Siphon, Leaflitter: Money's In heading is easy to tap",
+      "covers": "Easier with TalkBack and big text"
+    },
+    "639f6021": {
+      "subject": "Siphon: closing a page opened from More goes back to More",
+      "covers": "Many fixes"
+    },
+    "7ea6f9cb": {
+      "subject": "Siphon 1.0.2 notes: your own jobs and reminder taps (were left out); submit script can pull back and resubmit",
+      "covers": "skip: the iPhone 1.0.2 release notes and the submit script; no change in the Android app"
+    },
+    "ce9e3858": {
+      "subject": "‹ Back on a second step: a form the Log sheet opened goes back to it (Corkbark, Siphon, Leaflitter; tests 6020-6022)",
+      "covers": "‹ Back from a form to Log"
+    },
+    "81711f3d": {
+      "subject": "Money: a Category of Other no longer shows in Needs A Look; only a blank one does (test6023)",
+      "covers": "Other no longer flagged in Money"
+    }
   }
- ],
- "commits": {
-  "7b01b3cc": {
-   "subject": "What's New for Corkbark and Leaflitter iPhone 1.0.1, Siphon iPhone 1.0.4 and the next Play builds of all three",
-   "covers": "skip: the What's New text itself (the in-app card says the same as these notes)"
-  },
-  "f2cc2bd8": {
-   "subject": "Phone reminders: a free daily summary in Siphon; one summary a day in Corkbark and Leaflitter",
-   "covers": "Free daily reminder summary"
-  },
-  "e98baceb": {
-   "subject": "Siphon: fixed quick tiles, + Log at big text, never-logged tanks, Loss on livestock rows, fractions (tests 5932-5935)",
-   "covers": "Loss button on livestock rows"
-  },
-  "05bc03b7": {
-   "subject": "Siphon: Top Off unit, out-of-range warnings, typed tests kept (tests 5930, 5931, 5936)",
-   "covers": "Out Of Range warnings as you log"
-  },
-  "4c8d1851": {
-   "subject": "A11y follow-up: dashboard unchanged, lighter popup helper",
-   "covers": "Easier with TalkBack and big text"
-  },
-  "eefd0761": {
-   "subject": "Bulk logs save as one change; named Redo after a cut-off save; plan on More > Pro",
-   "covers": "Log All saves every tank at once"
-  },
-  "55ce43ce": {
-   "subject": "All three apps: Reduce Motion turns off the animations",
-   "covers": "Many fixes"
-  },
-  "96d89c4d": {
-   "subject": "Siphon: tank page tabs stay visible at 2x text",
-   "covers": "Easier with TalkBack and big text"
-  },
-  "34161f76": {
-   "subject": "All three apps: keyboard and screen reader help in every popup",
-   "covers": "Easier with TalkBack and big text"
-  },
-  "14f76d46": {
-   "subject": "Corkbark and Leaflitter Pro: Cloud Backup, ported from Siphon",
-   "covers": "skip: Siphon's backup code now takes another app's names; Siphon's own behaviour is unchanged (tests 140-146)"
-  },
-  "44fcdf21": {
-   "subject": "iPad words in all three apps; Siphon Tanks in two columns from 480 px",
-   "covers": "Many fixes"
-  },
-  "a628d89a": {
-   "subject": "CI fixes: tankmate cache fits in memory; wide fonts at 2x text",
-   "covers": "Easier with TalkBack and big text"
-  },
-  "aaed6ea0": {
-   "subject": "Leaflitter Pro: Shipping Charged and Postage Paid on sales (Money, Breeder Money and the CSV count them; Free sees a Pro prompt); a shipped heat pack comes off its Supply; the Sale form remembers platform, carrier and pack; Today's Selling card shows claims, held, ended holds and paid to ship",
-   "covers": "Many fixes"
-  },
-  "f32b8f75": {
-   "subject": "Leaflitter selling: breeding reserve per line plus a Sale Stock switch, typed Ready allowed; DOA refunds as their own dated rows everywhere, CSV to the cent; Paid claims count on a buyer's page; waitlist entry to claim in one tap; Available List unticks stay",
-   "covers": "skip: Leaflitter only (a shared file); Siphon is unchanged"
-  },
-  "5f46f2f2": {
-   "subject": "On These Days: a Regular Dose or a job repeats on any mix of Sun to Sat, beside Every N Days",
-   "covers": "On These Days for Regular Doses and jobs"
-  },
-  "dd9216a6": {
-   "subject": "Siphon: group words in species search, fish-in cycling, conservative tankmates (tests 5937-5939)",
-   "covers": "Fish-in cycling advice"
-  },
-  "13cf74d5": {
-   "subject": "Phone reminders: replanned at once after every change; Pro ending turns them off",
-   "covers": "Many fixes"
-  },
-  "901eab98": {
-   "subject": "Leaflitter: a waitlist that works; the Sale form knows buyers and prices; What I Paid",
-   "covers": "skip: Leaflitter only (a shared file); Siphon is unchanged"
-  },
-  "755aa71f": {
-   "subject": "Leaflitter: day-one wording fixes and a 30-day Top-Up default",
-   "covers": "skip: Leaflitter only (a shared file); Siphon is unchanged"
-  },
-  "6f645cfc": {
-   "subject": "Leaflitter: counts read maybe / roughly / approximately 15 everywhere (Count Update as Add); test5994 for Add A Colony's Rack Or Shelf (counts above the guide chips) and Set Racks And Shelves from Colonies and Today's No Rack Set (both in f772e8a3)",
-   "covers": "skip: Leaflitter only (a shared file); Siphon is unchanged"
-  },
-  "e5708651": {
-   "subject": "Leaflitter and the Isopod Grove card: no calcium job by default on a colony whose care card says calcium is always in (Edit Bin's Calcium Every still sets one)",
-   "covers": "skip: Leaflitter only (a shared file); Siphon is unchanged"
-  },
-  "4fdbd9ce": {
-   "subject": "Leaflitter: a trade never prefills Total Received; a sale of animals with no bin picks the bin from What or asks; Need A Look flags General animal sales",
-   "covers": "Many fixes"
-  },
-  "0343600c": {
-   "subject": "Siphon card: big text uses the kit through applayout.js (test3410: no kit in animal-room-cards.js)",
-   "covers": "skip: a dashboard card only; the app is unchanged"
-  },
-  "833a9138": {
-   "subject": "Reptile Room card in app layout: hand reconnects to the Corkbark host (test5920)",
-   "covers": "skip: a dashboard card only; the app is unchanged"
-  },
-  "166bc294": {
-   "subject": "Siphon: the Pro-ended reminder message in sentence case after its headline (test505)",
-   "covers": "Many fixes"
-  },
-  "3507daba": {
-   "subject": "Sale form: the Available List line is drawn only where a card fills it in",
-   "covers": "skip: the Sale form draws the Available List line only where a card fills it in; Siphon's form looks the same"
-  },
-  "1cd29785": {
-   "subject": "Siphon, Leaflitter: Money's In heading is easy to tap",
-   "covers": "Easier with TalkBack and big text"
-  },
-  "639f6021": {
-   "subject": "Siphon: closing a page opened from More goes back to More",
-   "covers": "Many fixes"
-  },
-  "7ea6f9cb": {
-   "subject": "Siphon 1.0.2 notes: your own jobs and reminder taps (were left out); submit script can pull back and resubmit",
-   "covers": "skip: the iPhone 1.0.2 release notes and the submit script; no change in the Android app"
-  }
- }
 }

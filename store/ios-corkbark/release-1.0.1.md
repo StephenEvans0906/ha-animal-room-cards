@@ -28,6 +28,7 @@ Thanks for using Corkbark! New in this update:
 • What To Buy on the Freezer screen and on Today, and Bag Size on each feeder.
 • A weekly Automatic Backup on your phone, free. New in Corkbark Pro: the Genetics Calculator for ball pythons and leopard geckos.
 • A much bigger care guide: 1,466 reptiles and amphibians, up from 333. Care based on close relatives is clearly marked, and you can Add Your Own Species.
+• A ‹ Back button on a form opened from Log, for when you picked the wrong one.
 • Now on iPad, plus easier screen reader and keyboard use, Reduce Motion, no cut-off text with large text, and many smaller fixes.
 ```
 

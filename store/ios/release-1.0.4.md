@@ -25,6 +25,8 @@ Thanks for using Siphon! New in this update:
 • Search for "snail", "shrimp" or "isopod" to list that group's species.
 • Number boxes take fractions like 1/2 or 1 1/2.
 • Quick-log tiles stay in the same order, and closing a page opened from More goes back to More.
+• A ‹ Back button on a form opened from the Log sheet, for when you picked the wrong one.
+• Money: a category of Other you picked no longer shows in Needs A Look.
 • Easier screen reader and keyboard use, Reduce Motion, tabs and + Log that fit at large text, and many smaller fixes.
 ```
 
