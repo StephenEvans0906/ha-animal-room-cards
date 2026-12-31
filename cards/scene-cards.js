@@ -182,7 +182,7 @@ const WALL = `
 .dial { display:flex; align-items:center; gap:16px; padding-top:18px; border-top:1px solid var(--line); } .in { flex:1; min-width:0; display:flex; align-items:center; gap:14px; font-size:18px; font-weight:700; cursor:pointer; } .in b { font:400 52px/1 var(--hf); color:var(--acc); } .in small { display:block; margin-top:3px; font-size:17px; font-weight:600; color:var(--muted); }
 .set { flex:none; display:flex; align-items:center; gap:4px; } .set b { min-width:58px; text-align:center; font-size:24px; font-weight:700; } .set b.wait { color:var(--acc); } .stp { width:56px; height:56px; border-radius:50%; background:var(--in); display:grid; place-items:center; font-size:28px; font-weight:600; cursor:pointer; }
 .gb { display:flex; align-items:center; gap:12px; min-height:56px; padding:0 14px; border-radius:16px; background:var(--surface); font-size:17px; font-weight:700; line-height:1.2; cursor:pointer; } .gb ha-icon { flex:none; --mdc-icon-size:28px; color:var(--muted); } .gb small { display:block; margin-top:2px; font-size:16px; font-weight:600; color:var(--muted); } .gb.on { background:var(--acc); color:var(--bg); } .gb.on :is(ha-icon,small) { color:inherit; }
-.wrap .ln small { font-size:17px; } .tell { display:none; grid-template-columns:minmax(0,1fr); } :host([data-tell]) .tell { display:grid; gap:10px; } .tell > div { display:flex; align-items:center; gap:14px; min-height:56px; padding:0 16px; border-radius:16px; background:var(--surface); font-size:18px; font-weight:700; line-height:1.25; cursor:pointer; } .tell ha-icon { flex:none; --mdc-icon-size:28px; color:var(--warn); } .tell small { font-size:16px; font-weight:600; color:var(--muted); margin-left:10px; }
+.wrap .ln small { font-size:17px; } .again { position:fixed; inset:0; z-index:40; cursor:pointer; } .tell { display:none; grid-template-columns:minmax(0,1fr); } :host([data-tell]) .tell { display:grid; gap:10px; } .tell > div { display:flex; align-items:center; gap:14px; min-height:56px; padding:0 16px; border-radius:16px; background:var(--surface); font-size:18px; font-weight:700; line-height:1.25; cursor:pointer; } .tell ha-icon { flex:none; --mdc-icon-size:28px; color:var(--warn); } .tell small { font-size:16px; font-weight:600; color:var(--muted); margin-left:10px; }
 .tell.two { grid-template-columns:repeat(2,minmax(0,1fr)); } .tell.two > div { gap:10px; padding:4px 12px; font-size:17px; line-height:1.2; } .tell.two small { display:block; margin:1px 0 0; font-size:15px; }
 .tell.two.more { grid-template-columns:repeat(2,minmax(0,1fr)) auto; } .tell .rest { grid-column:3; grid-row:1/-1; flex-direction:column; justify-content:center; gap:0 !important; } .tell.two .rest small { margin:0; }
 .lost { position:fixed; z-index:18; top:calc(14px + env(safe-area-inset-top)); left:50%; transform:translateX(-50%); padding:12px 24px; border-radius:16px; background:var(--warn); color:#1b1512; font-size:18px; font-weight:700; text-align:center; } .lost[hidden] { display:none; } .lost small { display:block; font-size:15px; font-weight:600; } :host([data-lost]) .spot .box { filter:grayscale(1) brightness(.6); }
@@ -737,6 +737,7 @@ const define = (Base) => {
   };
   // Cats on the map. map.cats: { list: [{ coat: "tabby" | "plain" | "patch", colors: [fur, dark, light], eyes, fluff: 0 to 1, size, build: 1 (slim is less), ears: 1, nose, ear, paw, muzzle, chest: colors, out: may go outside }], nodes: { id: [x, y, "out"?] }, links: ["a b"], doors: ["a b"], spots: [{ at: node, xy, do: [...], face: degrees, dry, truck }] }
   // They stroll along the links and nap, wash, stretch, play, roll, knead or look at a tank. fluff goes from a sleek coat to a long groomed one with a neck ruff and a plume of a tail.
+  let nowMs = () => Date.now(); // the time on the map: another one while a day is played again
   const TAU = Math.PI * 2, catRnd = (seed) => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const turn = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a));
   // A small hat for a holiday: [color, second color, kind], its tip leans up the picture whichever way she looks
@@ -826,11 +827,13 @@ const define = (Base) => {
     }
     ok(q, id) { return q.k.out || this.c.nodes[id][2] !== "out"; }
     pick(l) { return l[Math.floor(this.R() * l.length)]; }
-    night() { const h = new Date(Date.now()).getHours(); return h >= 22 || h < 6; }
+    night() { const h = new Date(nowMs()).getHours(); return h >= 22 || h < 6; }
     goal(q, first) {
       const R = this.R, wet = this.world.rain, taken = this.cats.filter((o) => o !== q && o.want).map((o) => o.want), free = (g) => !taken.some((o) => (o.xy ? g.xy && Math.hypot(o.xy[0] - g.xy[0], o.xy[1] - g.xy[1]) < 45 : !g.xy && o.at === g.at));
       const wantOut = q.k.out && R() < 0.7, side = (id) => (this.c.nodes[id][2] === "out") === wantOut, can = (g) => this.ok(q, g.at) && !(g.truck && this.world.away) && free(g);
       const bot = this.world.bot, spots = (this.c.spots || []).filter((g) => can(g) && !(bot && Math.hypot((g.xy || this.c.nodes[g.at])[0] - bot[0], (g.xy || this.c.nodes[g.at])[1] - bot[1]) < 200) && (g.at !== q.at || first) && !(wet && this.c.nodes[g.at][2] === "out" && !g.dry)), here = spots.filter((g) => side(g.at)), pool = here.length ? here : spots, sleepy = this.night() ? 0.72 : 0.3, r = R();
+      if (!first && !q.k.out && this.night() && this.world.cold) { const o = this.cats.find((o) => o !== q && !o.k.out && o.act === "sleep" && o.spot && !(o.want || {}).cuddle); if (o && R() < 0.85) return { at: o.at, xy: [o.x + 31, o.y + 7], act: "sleep", do: ["sleep"], face: 200, cuddle: true }; }
+      const lit = (this.world.sunny || []).filter((g) => can(g) && side(g.at)); if (!first && !wet && lit.length && R() < 0.6) return { ...this.pick(lit), act: this.pick(["sleep", "loaf", "sleep", "wash", "roll"]), sunny: true };
       const beds = pool.filter((g) => g.do.includes("sleep")); if (r < sleepy && beds.length) return { ...this.pick(beds), act: "sleep" };
       if ((r < 0.84 || first || wet) && pool.length) { const g = this.pick(pool), acts = g.do.filter((a) => a !== "sleep"); return { ...g, act: this.pick(acts.length ? acts : g.do) }; }
       const nodes = Object.keys(this.c.nodes).filter((id) => can({ at: id }) && side(id) && id !== q.at && !/^door/.test(id)); return nodes.length ? { at: this.pick(nodes), act: this.pick(["sit", "wash", "roll", "tail", "loaf", "sit"]) } : { at: q.at, act: "sit" };
@@ -878,6 +881,7 @@ const define = (Base) => {
         if (q.act === "tail") { q.a += q.side * dt * 7; q.face = q.a; }
         if (q.act === "play") { const u = q.t % 3.4, f = u < 2 ? 0 : u < 2.35 ? (u - 2) / 0.35 : u < 2.9 ? 1 : 1 - (u - 2.9) / 0.5; q.x = q.base[0] + Math.cos(q.face) * 24 * f; q.y = q.base[1] + Math.sin(q.face) * 24 * f; q.up = u > 2 && u < 2.35 ? Math.sin(f * Math.PI) * 9 : 0; if (u < dt) q.face += (this.R() - 0.5) * 2.4; }
         const leave = (q.spot && q.spot.truck && this.world.away) || (this.world.rain && N[q.at][2] === "out" && !(q.spot && q.spot.dry));
+        if (q.spot && q.spot.sunny && !(this.world.sunny || []).some((g) => Math.hypot(g.xy[0] - q.x, g.xy[1] - q.y) < 75)) q.for = Math.min(q.for, q.t + 4); // the sun has moved on
         if (q.t > q.for || leave) { q.up = 0; if (q.act === "play") [q.x, q.y] = q.base; if (leave) q.act = "sit"; this.next(q); busy = true; }
       }
       return busy;
@@ -942,14 +946,19 @@ const define = (Base) => {
       const away = p.act === "cook" || p.back && (held || /reach|scrub|siphon|feed/.test(pose)); if (away) { arm(-1); arm(1); } else arm(far); if (!front && side < 0.4 && !away) arm(-far);
       const pack = p.pack && !floor && ink(p.pack), bag = (a, b, c, d, f) => { g.fillStyle = f; g.beginPath(); if (g.roundRect) g.roundRect(a, b, c, d, 4); else g.rect(a, b, c, d); g.fill(); }; if (pack && !p.back) bag(-W * (1 - side * 0.5) - 3 - tn * 9, sh + 1, 2 * W * (1 - side * 0.5) + 6, 19, ink(dk(p.pack)));
       if (p.box && p.back) this.parcel(g, 0, sh + 14, ink);
+      const cape = () => shape(ink(p.back ? p.cape : dk(p.cape)), () => { const z = Math.sin(p.t * 2.2) * 2 + Math.sin(s) * 3 * q; g.moveTo(-W + 1, sh); g.quadraticCurveTo(0, sh - 4, W - 1, sh); g.quadraticCurveTo(W + 6, -leg - 6, W + 6 + z, -leg + 13); g.quadraticCurveTo(0, -leg + 18, -W - 6 + z, -leg + 13); g.quadraticCurveTo(-W - 6, -leg - 6, -W + 1, sh); }); if (p.cape && !p.back && !floor) cape();
       // shirt
       const body = () => { g.moveTo(-W + side * 2, sh + 1); g.quadraticCurveTo(0, sh - 4, W - side * 2, sh + 1); g.quadraticCurveTo(W - 0.5 - side * 2, -leg - 8, W - 1 - side * 2, -leg + 3); g.quadraticCurveTo(0, -leg + 6, -W + 1 + side * 2, -leg + 3); g.quadraticCurveTo(-W + 0.5 + side * 2, -leg - 8, -W + side * 2, sh + 1); };
       shape(top, body); g.save(); g.beginPath(); body(); g.clip(); g.fillStyle = "rgba(0,0,0,.13)"; g.fillRect(-W - 2, sh - 4, W * 0.62, T + 14);
       if (!p.back && k.print === "speckle") for (let i = 0; i < 34; i++) { g.fillStyle = ink([[232, 120, 60], [236, 232, 224], [90, 150, 190], [190, 70, 90]][i % 4], 0.85); g.fillRect(-6.5 + ((i * 7.3) % 13) + tn * 2, sh + 7 + Math.floor(i / 6) * 2.4, 1.7, 1.2); }
+      if (k.print === "stripe") for (let i = -2; i <= 2; i++) line([[i * 5 + tn * 2, sh - 3], [i * 5 + tn * 2, -leg + 6]], 1.3, ink([255, 255, 255], 0.55));
+      if (k.print === "zip") { line([[-W, -leg + 1], [0, -leg + 4], [W, -leg + 1]], 3, ink(dk(k.top, 0.7))); if (!p.back) line([[tn * 4, sh + 3], [tn * 4, -leg + 4]], 1.3, ink([206, 210, 216])); }
+      if (!p.back && k.print === "ribs") { line([[tn * 3, sh + 4], [tn * 3, -leg + 2]], 2, ink([240, 240, 232])); for (let i = 0; i < 4; i++) line([[tn * 3 - 7 + i * 0.8, sh + 8 + i * 4.4], [tn * 3, sh + 6.6 + i * 4.4], [tn * 3 + 7 - i * 0.8, sh + 8 + i * 4.4]], 1.7, ink([240, 240, 232])); }
+      if (!p.back && k.print === "star") { g.fillStyle = ink([250, 210, 70]); g.beginPath(); for (let i = 0; i < 10; i++) { const a = (i / 10) * TAU - Math.PI / 2, z = i % 2 ? 2.6 : 6; g.lineTo(tn * 3 + Math.cos(a) * z, sh + 13 + Math.sin(a) * z); } g.fill(); }
       if (!p.back && k.cord) { line([[-5 + tn * 2, sh], [tn * 3, sh + 16], [5 + tn * 2, sh]], 1.7, ink(k.cord)); oval(tn * 3, sh + 17.5, 1.5, 2.2, ink(lt(k.cord, 0.5))); }
       if (!p.back && k.print === "buttons") { line([[tn * 4, sh], [tn * 4, -leg + 4]], 0.8, ink(dk(k.top, 0.8))); for (let i = 0; i < 4; i++) oval(tn * 4, sh + 6 + i * 5, 0.95, 0.95, ink([250, 250, 250])); }
       g.restore();
-      if (pack && p.back) { bag(-W + 1.5, sh + 1, 2 * W - 3, 21, pack); bag(-W + 4, sh + 11, 2 * W - 8, 8.5, ink(lt(p.pack, 0.16))); line([[-3, sh + 1], [0, sh - 2], [3, sh + 1]], 1.6, ink(dk(p.pack))); } else if (pack) for (const m of [-1, 1]) line([[m * (W - 4) + tn * 2, sh], [m * (W - 4.5) + tn * 2, sh + 13]], 2.6, pack);
+      if (p.cape && p.back && !floor) cape(); if (pack && p.back) { bag(-W + 1.5, sh + 1, 2 * W - 3, 21, pack); bag(-W + 4, sh + 11, 2 * W - 8, 8.5, ink(lt(p.pack, 0.16))); line([[-3, sh + 1], [0, sh - 2], [3, sh + 1]], 1.6, ink(dk(p.pack))); } else if (pack) for (const m of [-1, 1]) line([[m * (W - 4) + tn * 2, sh], [m * (W - 4.5) + tn * 2, sh + 13]], 2.6, pack);
       if (!p.back) { shape(skin, () => { g.moveTo(-4.4 + tn * 2, sh - 5); g.lineTo(4.4 + tn * 2, sh - 5); g.quadraticCurveTo(4 + tn * 2, sh + 3.4, tn * 2, sh + 3.6); g.quadraticCurveTo(-4 + tn * 2, sh + 3.4, -4.4 + tn * 2, sh - 5); }); if (k.print === "buttons") for (const m of [-1, 1]) shape(ink(lt(k.top)), () => { g.moveTo(tn * 2, sh + 5); g.lineTo(tn * 2 + m * 7.5, sh + 2.6); g.lineTo(tn * 2 + m * 5, sh - 2.4); }); }
       if (front) { arm(-far); if (p.act === "phone") { g.fillStyle = "#14161b"; g.fillRect(-3.4, sh + 8, 7.4, 10.5); g.fillStyle = "#b9dcff"; g.fillRect(-2.6, sh + 9, 5.8, 8.2); } if (p.act === "game") shape("#24262d", () => { g.ellipse(0, sh + 17, 8, 4, 0, 0, TAU); }); if (p.act === "read") for (const m of [-1, 1]) { shape(ink([170, 58, 52]), () => { g.moveTo(0, sh + 9); g.lineTo(m * 10, sh + 7); g.lineTo(m * 10, sh + 19); g.lineTo(0, sh + 21); }); } if (p.act === "play") { g.fillStyle = ink([214, 66, 54]); g.fillRect(3 + Math.sin(p.t * 3) * 3, sh + 16, 11, 5); oval(6 + Math.sin(p.t * 3) * 3, sh + 21.5, 2, 2, "#17181c"); oval(11.5 + Math.sin(p.t * 3) * 3, sh + 21.5, 2, 2, "#17181c"); } }
       if (side >= 0.4 && !front && !away) arm(-far); if (held && p.back) this.pet(g, p, sh, W, ink, oval, line, dk); this.tool(g, p, arms, sh, W, ink, oval, line); if (p.box && !p.back) this.parcel(g, tn * 4, sh + (p.act === "drop" ? 22 : 15), ink);
@@ -1011,7 +1020,7 @@ const define = (Base) => {
       this.hat(g, p, r, ink);
     }
     hat(g, p, r, ink) {
-      if (!p.hat) return; const [a, b, kind] = p.hat, y = -r * 1.08, w = kind === "witch" ? 11 : kind === "top" ? 9 : 8.5, h = kind === "top" ? 14 : 19; g.fillStyle = ink(a); if (kind === "witch" || kind === "top") { g.beginPath(); g.ellipse(0, y, w * 1.75, 3.6, 0, 0, TAU); g.fill(); }
+      if (!p.hat) return; if (p.hat[2] === "crown") { g.fillStyle = ink(p.hat[0]); g.beginPath(); g.moveTo(-8, -r * 1.0); for (let i = 0; i <= 6; i++) g.lineTo(-8 + i * 2.67, -r * 1.0 - (i % 2 ? 6 : 11)); g.lineTo(8, -r * 1.0); g.quadraticCurveTo(0, -r * 0.9, -8, -r * 1.0); g.fill(); return; } const [a, b, kind] = p.hat, y = -r * 1.08, w = kind === "witch" ? 11 : kind === "top" ? 9 : 8.5, h = kind === "top" ? 14 : 19; g.fillStyle = ink(a); if (kind === "witch" || kind === "top") { g.beginPath(); g.ellipse(0, y, w * 1.75, 3.6, 0, 0, TAU); g.fill(); }
       g.beginPath(); g.moveTo(-w, y); if (kind === "top") { g.lineTo(-w * 0.95, y - h); g.lineTo(w * 0.95, y - h); } else if (kind === "santa") g.quadraticCurveTo(-2, y - h, 12, y - h * 0.62); else g.lineTo(1, y - h); g.lineTo(w, y); g.quadraticCurveTo(0, y + 3.5, -w, y); g.fill();
       g.strokeStyle = ink(b); g.lineWidth = kind === "party" ? 2 : 3.4; g.beginPath(); for (const u of kind === "party" ? [0.12, 0.4, 0.68] : [0.08]) { const q = w * (kind === "top" ? 1 : 1 - u); g.moveTo(-q + u, y - h * u); g.quadraticCurveTo(u, y - h * u + 3.4 * (1 - u), q + u, y - h * u); } g.stroke(); if (kind === "party" || kind === "santa") { g.fillStyle = ink(b); g.beginPath(); g.arc(kind === "santa" ? 12 : 1, y - h * (kind === "santa" ? 0.62 : 1), 3, 0, TAU); g.fill(); }
     }
@@ -1034,6 +1043,8 @@ const define = (Base) => {
     stroll(q, back) { const P = q.k.pass, l = [...P.nodes.map((n) => this.nodes[n]), P.xy].map(([x, y]) => [x, y, null]); if (this.c.road) l.unshift([...this.c.road.xy, null]); if (back) l.reverse(); const [x, y] = l.shift(); Object.assign(q, { on: true, x, y, fade: 0, act: "walk", path: l, end: null, spot: null, clip: 0, walk: 0, back: false, passing: true, leaving: false }); }
     // Somebody was fed: one of those who may do it (c.feeds: { by: [names], at: { animal: spot }, spot }) goes there
     feed(animal) { const F = this.c.feeds; if (!F) return null; const q = (F.by || []).map((n) => this.all.find((o) => o.k.name === n)).find((o) => o && o.on && !o.leaving && !o.bed && o.home); if (!q) return null; (q.chores = q.chores || []).push([(F.at || {})[animal] || F.spot, "offer"]); if (!q.carry && !q.want && q.act !== "walk") q.for = 0; return q; }
+    // A water change in the log: c.water: { by, at: { tank: spot } }: a siphon and a bucket at that very tank
+    water(tank) { const W = this.c.water, id = W && (W.at || {})[tank]; return id ? this.chore(W.by, [id], "siphon") : null; }
     // A checked-off task is acted out by whose it is: one place after the other
     chore(name, spots, act) { const q = this.all.find((o) => o.k.name === name); if (!q || !q.on || q.leaving || q.bed || !q.home) return null; q.chores = [...(q.chores || []), ...spots.map((x) => [x, act])]; if (!q.carry && !q.want && q.act !== "walk") q.for = 0; return q; }
     // A parcel arrives. c.driver: { ways: { "x,y" of the parcel: [nodes from the road] } }: somebody carries it there, in the carrier's color, and leaves again. The parcel shows once it is put down
@@ -1060,7 +1071,7 @@ const define = (Base) => {
     }
     seat(q, taken) { const S = this.c.spots || {}, l = (q.k.hold || []).filter((id) => S[id] && !taken.has(id) && this.open(S[id].at)), id = l[Math.floor(this.R() * l.length)]; return id ? [id, S[id]] : null; }
     place(q, id, s) { q.spot = id; q.at = s.at; q.clip = s.clip; q.pail = s.pail; [q.x, q.y] = s.xy || this.nodes[s.at]; this.begin(q, s); }
-    begin(q, s) { if (!q.leaving) q.pack = null; q.low = s.low; if (q.want || q.carry) { const fetch = Boolean(q.want) || q.home2; q.act = fetch ? "reach" : "hold"; q.seat = s.seat; q.turn = s.turn || 0; q.back = Boolean(s.back); q.walk = 0; q.for = fetch ? 6 : 60 + this.R() * 120; return; } q.act = s.do[Math.floor(this.R() * s.do.length)]; q.seat = s.seat; q.turn = s.turn || 0; q.back = Boolean(s.back); q.walk = 0; q.for = q.act === "sleep" ? 1e9 : /wave|flex/.test(q.act) ? 5 : q.act === "offer" ? 24 : q.act === "stretch" ? 6 : q.act === "mist" ? 13 : q.act === "dance" ? 18 + this.R() * 30 : this.world.music ? 12 + this.R() * 20 : 50 + this.R() * 150; }
+    begin(q, s) { if (!q.leaving) q.pack = null; if (!this.outdoors || !this.outdoors(q.x, q.y)) q.coat = false; q.low = s.low; if (q.want || q.carry) { const fetch = Boolean(q.want) || q.home2; q.act = fetch ? "reach" : "hold"; q.seat = s.seat; q.turn = s.turn || 0; q.back = Boolean(s.back); q.walk = 0; q.for = fetch ? 6 : 60 + this.R() * 120; return; } q.act = s.do[Math.floor(this.R() * s.do.length)]; q.seat = s.seat; q.turn = s.turn || 0; q.back = Boolean(s.back); q.walk = 0; q.for = q.act === "sleep" ? 1e9 : /wave|flex/.test(q.act) ? 5 : q.act === "offer" ? 24 : q.act === "stretch" ? 6 : q.act === "mist" ? 13 : q.act === "dance" ? 18 + this.R() * 30 : this.world.music ? 12 + this.R() * 20 : 50 + this.R() * 150; }
     way(a, b, any) { const from = { [a]: a }, l = [a]; while (l.length) { const n = l.shift(); if (n === b) { const p = []; for (let x = b; x !== a; x = from[x]) p.unshift(x); return p; } for (const m of this.near[n] || []) if (!from[m] && (any || this.open(m) || m === b)) { from[m] = n; l.push(m); } } return null; }
     go(q, to) { const G = !to && q.leaving && this.gate(q), [id, s] = to || ["door", G ? { at: G.node, xy: G.xy, do: ["stand"] } : { at: this.c.door, do: ["stand"] }], w = this.way(q.at, s.at, Boolean(G) || (this.nodes[q.at] || [])[2] === "out"); if (!w) { q.for = 20; return; } q.act = "walk"; q.back = false; q.spot = id; q.end = s; q.clip = s.clip || (q.y > (q.clip || 1e9) ? q.clip : 0); q.pail = s.pail; q.path = [...(Math.hypot(q.x - this.nodes[q.at][0], q.y - this.nodes[q.at][1]) > 4 ? [q.at] : []), ...w].map((n) => [this.nodes[n][0], this.nodes[n][1], n]); if (s.xy) q.path.push([...s.xy, null]); }
     tick(dt) {
@@ -1102,7 +1113,7 @@ const define = (Base) => {
       quad(w[0] - 0.014, w[1] + 0.014, w[2] - 0.05, w[3] + 0.05, ink([112, 108, 104])); quad(...w, pane ? `rgb(${pane})` : ink([74, 92, 108])); if (!pane) quad(0.33, 0.36, w[2], w[3], ink([112, 134, 150]));
       quad(0.88, 0.96, 0.5, 0.86, ink([112, 108, 104])); quad(0.89, 0.95, 0.54, 0.82, pane && !bed ? `rgb(${pane})` : ink([74, 92, 108]));
       if (home) {
-        const k = q.look, r = c.face || 17, blink = (t % 4.7) < 0.14, m = P((w[0] + w[1]) / 2 + 0.012, (w[2] + w[3]) / 2), lit = pane.map((v) => clamp(v / 235, bed ? 0.4 : 0.72, 1.05)), ik = (z, o = 1) => `rgba(${z.map((v, i) => Math.round(clamp(v * lit[i], 0, 255)))},${o})`, oval = (x, y, a, b, f, z = 0) => { g.fillStyle = f; g.beginPath(); g.ellipse(x, y, a, b, z, 0, TAU); g.fill(); }, line = (l, a, f) => { g.strokeStyle = f; g.lineWidth = a; g.beginPath(); l.forEach((z, i) => (i ? g.lineTo(...z) : g.moveTo(...z))); g.stroke(); }, shape = (f, z) => { g.fillStyle = f; g.beginPath(); z(); g.closePath(); g.fill(); };
+        const k = this.wear({ ...q, on: false, looks: (q.looks = q.looks || {}) }), r = c.face || 17, blink = (t % 4.7) < 0.14, m = P((w[0] + w[1]) / 2 + 0.012, (w[2] + w[3]) / 2), lit = pane.map((v) => clamp(v / 235, bed ? 0.4 : 0.72, 1.05)), ik = (z, o = 1) => `rgba(${z.map((v, i) => Math.round(clamp(v * lit[i], 0, 255)))},${o})`, oval = (x, y, a, b, f, z = 0) => { g.fillStyle = f; g.beginPath(); g.ellipse(x, y, a, b, z, 0, TAU); g.fill(); }, line = (l, a, f) => { g.strokeStyle = f; g.lineWidth = a; g.beginPath(); l.forEach((z, i) => (i ? g.lineTo(...z) : g.moveTo(...z))); g.stroke(); }, shape = (f, z) => { g.fillStyle = f; g.beginPath(); z(); g.closePath(); g.fill(); };
         g.save(); g.beginPath(); [[w[0], w[2]], [w[1], w[2]], [w[1], w[3]], [w[0], w[3]]].forEach(([u, v], i) => g[i ? "lineTo" : "moveTo"](...P(u, v))); g.closePath(); g.clip(); g.lineCap = "round"; g.lineJoin = "round"; g.translate(m[0] + (bed ? 0 : Math.sin(t * 0.32) * 2.5), m[1] + (bed ? 6 : 0) + Math.sin(t * 1.1) * 0.5); g.scale(r / 15.5, r / 15.5); shape(ik(k.k.top), () => { g.moveTo(-19, 42); g.quadraticCurveTo(-18, 17, 0, 16); g.quadraticCurveTo(18, 17, 19, 42); });
         k.head(g, { t: bed || blink ? 0.05 : t, act: bed ? "sleep" : "stand", turn: 0, back: false, walk: 0, hat: W.hat }, 15.5, bed ? 0 : Math.sin(t * 0.32) * 0.35, ik, oval, line, shape, (z, n = 0.78) => z.map((v) => v * n), (z, n = 0.25) => z.map((v) => v + (255 - v) * n)); g.restore();
         if (bed) { g.fillStyle = "rgba(230,232,250,.8)"; g.font = "700 11px sans-serif"; const u = (t * 0.3) % 1; g.globalAlpha = Math.sin(u * Math.PI); g.fillText("z", P(0.3, 0.3)[0] - 4 + u * 4, P(0.3, 0.3)[1] + 6 - u * 14); g.globalAlpha = 1; }
@@ -1124,12 +1135,21 @@ const define = (Base) => {
         if (pa.cake) { const [x, y] = pa.cake, l = this.see(x, y).map((v) => clamp(v, 0.6, 1.06)); ell(x, y + 3, 21, 8.5, lit([238, 240, 244], l)); for (const [r, b, h, c] of [[16, y, 11, [246, 176, 196]], [10.5, y - 10, 9, [255, 246, 236]]]) { g.fillStyle = lit(c, l, 0.86); g.beginPath(); g.ellipse(x, b, r, r * 0.42, 0, 0, Math.PI); g.lineTo(x - r, b - h); g.lineTo(x + r, b - h); g.fill(); ell(x, b - h, r, r * 0.42, lit(c, l)); for (let i = 0; i < 6; i++) ell(x + Math.cos(0.35 + i * 0.49) * r, b - h + Math.sin(0.35 + i * 0.49) * r * 0.42 + 2, 1.7, 2.4, lit([255, 255, 255], l)); } for (let i = 0; i < 5; i++) { const a = x - 7 + i * 3.5, b = y - 20 + (i % 2 ? 1.6 : -1); g.fillStyle = lit(col[i], l); g.fillRect(a - 0.8, b - 7, 1.6, 7); ell(a, b - 9, 1.3, 2.4 + Math.sin(t * 9 + i * 2) * 0.5, "#ffd25e"); ell(a, b - 8.4, 0.6, 1.2, "#fff6d8"); } const q = g.createRadialGradient(x, y - 28, 2, x, y - 28, 40); q.addColorStop(0, "rgba(255,206,110,.3)"); q.addColorStop(1, "rgba(255,206,110,0)"); g.fillStyle = q; g.fillRect(x - 40, y - 68, 80, 80); this.boxes.push([x - 42, y - 70, 84, 86]); }
       }
     }
+    // What she or he wears: the everyday clothes, a jacket outside when it is cold, pajamas from 9:30 PM to 7 AM indoors, a costume on Halloween afternoon
+    wear(q) {
+      if (q.errand || q.box || q.k.name === "driver") return q.look; const d = new Date(nowMs()), h = d.getHours() + d.getMinutes() / 60, k = q.k, top = k.top || [90, 110, 140], dk = (c, m) => c.map((v) => v * m), lt = (c, m) => c.map((v) => v + (255 - v) * m); let mode = "";
+      if (d.getMonth() === 9 && d.getDate() === 31 && h >= 15 && h < 22) mode = "boo"; else if (q.on && this.world.temp < 58 && (q.coat || (this.outdoors && this.outdoors(q.x, q.y)))) mode = "coat"; else if ((h >= 21.5 || h < 7) && !(this.outdoors && this.outdoors(q.x, q.y))) mode = "pj";
+      if (!mode) return q.look; if (mode === "coat") q.coat = true; const L = (q.looks = q.looks || {}); if (L[mode]) return L[mode]; const plain = { cord: null, print: null, check: false };
+      const fun = [{ top: [34, 34, 38], bottom: [30, 30, 34], legs: "long", print: "ribs" }, { top: [70, 44, 104], bottom: [40, 32, 52], legs: "skirt", suit: [[52, 40, 66], [240, 138, 40], "witch"] }, { top: [236, 236, 240], bottom: [26, 26, 30], legs: "long", cape: [150, 26, 34] }, { top: [44, 96, 200], bottom: [44, 96, 200], legs: "long", cape: [206, 44, 40], print: "star" }, { top: [238, 150, 196], bottom: [232, 128, 184], legs: "skirt", suit: [[238, 196, 70], [250, 240, 200], "crown"] }, { top: [70, 44, 104], bottom: [40, 32, 52], suit: [[52, 40, 66], [120, 200, 90], "witch"] }];
+      const own = mode === "boo" ? fun[q.i % fun.length] : mode === "coat" ? { top: dk(top, 0.66), print: "zip" } : { top: lt(top, 0.5), bottom: lt(top, 0.42), legs: "long", shoes: lt(top, 0.7), print: "stripe", ...((k.hair || [])[1] === "cap" ? { hair: [k.hair[0], "side"] } : {}) };
+      return (L[mode] = new Person({ ...k, ...plain, ...own }));
+    }
     draw(g) {
       for (const b of this.boxes || []) g.clearRect(...b); this.boxes = []; this.trailer(g); this.props(g);
       for (const q of this.all.filter((o) => o.on).sort((a, b) => a.y - b.y)) {
         const s = this.see(q.x, q.y - 20).map((v) => clamp(v, 0.6, 1.06)); q.lamp = q.lit ? q.lamp.map((v, i) => v + (s[i] - v) * 0.15) : s; q.lit = true; g.globalAlpha = q.fade;
-        const work = q.pail && /scrub|siphon|feed/.test(q.act); if (work) q.look.pail(g, q, q.lamp); g.save(); if (q.clip && q.y > q.clip) { g.beginPath(); g.rect(q.x - 130, q.clip - 200, 260, 200); g.clip(); }
-        const party = this.world.show && !q.carry && !q.clip && !/walk|sleep|reach/.test(q.act); q.look.draw(g, { ...q, act: party ? "cheer" : q.act, back: party ? false : q.back, hat: this.world.hat, sun: q.act === "sleep" ? null : this.sun && this.sun(q.x, q.y), pack: q.pack, box: q.box, low: q.low, ...(q.act === "dance" ? { walk: 0.55, step: q.t * 6.2, turn: Math.sin(q.t * 1.55) * 0.3 } : {}) }, q.lamp); g.restore();
+        const look = this.wear(q), work = q.pail && /scrub|siphon|feed/.test(q.act); if (work) look.pail(g, q, q.lamp); g.save(); if (q.clip && q.y > q.clip) { g.beginPath(); g.rect(q.x - 130, q.clip - 200, 260, 200); g.clip(); }
+        const party = this.world.show && !q.carry && !q.clip && !/walk|sleep|reach/.test(q.act); look.draw(g, { ...q, act: party ? "cheer" : q.act, back: party ? false : q.back, hat: look.k.suit || this.world.hat, cape: look.k.cape, sun: q.act === "sleep" ? null : this.sun && this.sun(q.x, q.y), pack: q.pack, box: q.box, low: q.low, ...(q.act === "dance" ? { walk: 0.55, step: q.t * 6.2, turn: Math.sin(q.t * 1.55) * 0.3 } : {}) }, q.lamp); g.restore();
         if (q.act === "dance") { g.fillStyle = "#ffe2a8"; for (const n of [0, 1]) { const u = (q.t * 0.5 + n / 2 + q.i * 0.3) % 1; g.globalAlpha = Math.sin(u * Math.PI) * 0.9 * q.fade; const x = q.x + (n ? 24 : -26) + Math.sin(u * 6 + n) * 4, y = q.y - 58 - u * 34; g.beginPath(); g.ellipse(x, y, 3.4, 2.6, -0.4, 0, TAU); g.fill(); g.fillRect(x + 2.2, y - 11, 1.4, 11); if (n) { g.beginPath(); g.moveTo(x + 2.2, y - 11); g.quadraticCurveTo(x + 9, y - 8, x + 7, y - 3); g.quadraticCurveTo(x + 7, y - 7, x + 2.2, y - 7.6); g.fill(); } } g.globalAlpha = 1; }
         if (q.act === "sleep") { g.fillStyle = "#e9eef8"; for (const n of [0, 1]) { const u = (q.t * 0.4 + n / 2) % 1; g.globalAlpha = Math.sin(u * Math.PI) * 0.8 * q.fade; g.font = `700 ${Math.round(12 + u * 5)}px sans-serif`; g.fillText("z", q.x + 12 + n * 6 + Math.sin(u * 5) * 4, q.y - 14 - u * 24); } }
         g.globalAlpha = 1; this.boxes.push([q.x - 125, q.y - 135, 250, 260]);
@@ -1271,8 +1291,133 @@ const define = (Base) => {
     near(t) { const d = new Date(t); return this.now.fire && d.getHours() === 23 && d.getMinutes() === 59; }
     go0() { this.bits = []; this.flares = []; this.fly = []; this.jobs = []; this.dim(); if (this.used) { this.used = false; this.el.getContext("2d").clearRect(0, 0, this.el.width, this.el.height); } }
   }
+  // Where the sun is over a place: how high and where (0 north, clockwise), good to a fraction of a degree
+  const sunAt = (t, lat, lon) => {
+    const R = Math.PI / 180, d = t / 864e5 + 2440587.5 - 2451545, m = R * (357.5291 + 0.98560028 * d), l = m + R * (1.9148 * Math.sin(m) + 0.02 * Math.sin(2 * m) + 282.9372), e = R * 23.4397, dec = Math.asin(Math.sin(e) * Math.sin(l)), ra = Math.atan2(Math.sin(l) * Math.cos(e), Math.cos(l)), H = R * (280.16 + 360.9856235 * d) + R * lon - ra, f = R * lat;
+    return { elevation: Math.asin(Math.sin(f) * Math.sin(dec) + Math.cos(f) * Math.cos(dec) * Math.cos(H)) / R, azimuth: (Math.atan2(Math.sin(H), Math.cos(H) * Math.sin(f) - Math.tan(dec) * Math.cos(f)) / R + 180) % 360 };
+  };
+  // Animals that were seen outside, drawn like the cats but in another shape
+  const BEASTS = [
+    [/bird|quail|dove|pigeon|hawk|owl|roadrunner|crow|raven|duck|sparrow|finch|hummingbird|grackle|egret/, null, "bird"], [/lizard|gecko|iguana|toad|frog/, null, "lizard"], [/snake/, null, "snake"],
+    [/cat|kitten/, { colors: [[112, 108, 106], [66, 62, 60], [170, 164, 158]], fluff: 0.2, size: 0.95 }], [/coyote|wolf|fox/, { colors: [[164, 136, 104], [106, 84, 64], [214, 196, 170]], fluff: 0.5, size: 1.4, build: 0.95, ears: 1.25 }], [/bobcat|puma|lion/, { coat: "tabby", colors: [[186, 146, 100], [108, 78, 54], [226, 206, 174]], fluff: 0.2, size: 1.4 }],
+    [/rabbit|hare|bunny/, { colors: [[158, 136, 112], [112, 94, 78], [226, 216, 202]], fluff: 0.7, size: 0.6, ears: 1.9, build: 1.15 }], [/javelina|pig|boar/, { colors: [[88, 82, 78], [54, 50, 48], [140, 132, 124]], fluff: 0.35, size: 1.25, build: 1.7, ears: 0.7 }], [/raccoon|skunk|opossum|possum|ringtail|badger/, { coat: "tabby", colors: [[104, 102, 104], [38, 36, 38], [220, 220, 218]], fluff: 0.8, size: 1 }], [/squirrel|rat|mouse/, { colors: [[142, 122, 102], [96, 80, 66], [210, 198, 182]], fluff: 0.6, size: 0.5 }],
+    [/./, { colors: [[178, 142, 102], [116, 88, 62], [228, 210, 184]], fluff: 0.15, size: 1.3, build: 1.12, ears: 0.9 }],
+  ];
+  // What comes and goes around the house, on a canvas of its own under the cats:
+  // map.truck: { nose: { file, at }, tail: { file, at } } (the car alone, its front to the house or to the street), drive: [x, y] from its place to the street, glass: { nose, tail } its windshield, plug: [x, y] the charger, port: { nose, tail }, back_t: it stands tail in, plug_t: it is plugged in, light, always: true: it is never the one on the house picture }
+  // map.wild: { log: a to-do list with JSON { t, sp, cam, cap }, paths: { camera: [[x, y]...] }, guests: { camera: [x, y] } }, map.sway: [[x, y, r]...] what the wind moves, map.strings: [[[x, y]...]...] cords the wind moves, map.heat: [[x, y]...] a slab that shimmers, map.flights: { entity } with attributes planes: [[id, lat, lon, feet, knots, track, type]...] and at: seconds
+  class Goings {
+    constructor(map, done, rnd = Math.random) { this.m = map; this.c = map.c; this.done = done; this.R = rnd; this.world = {}; this.pic = {}; this.T = { u: null, wait: 0, hold: 0, settle: 0 }; this.beasts = []; this.guests = new Map(); this.passing = []; this.seen = new Map(); this.boxes = []; this.t = 0; }
+    // away: the car is not there (or not yet): for the people and the cats. bare: the house's own picture is the one without the car
+    get away() { return this.T.u !== null && this.T.u < 1; }
+    get bare() { return this.away || Boolean(this.T.u === 1 && (this.T.tail || this.c.truck.always)); }
+    set(world, still) {
+      Object.assign(this.world, world); const T = this.T, home = Boolean(this.world.truck); if (!this.c.truck) return;
+      if (T.u === null || still) { const was = T.u, wt = T.tail; T.u = T.goal = home ? 1 : 0; T.tail = home && Boolean(this.world.tail); T.go = T.hold = T.settle = 0; if (was !== null && (was !== T.u || wt !== T.tail)) this.done(); return; }
+      if ((home ? 1 : 0) !== T.goal) { T.goal = home ? 1 : 0; T.wait = home ? 0 : 40; T.hold = 0.9; T.settle = 0; }
+      if (T.u === 1 && T.goal === 1 && Boolean(this.world.tail) !== Boolean(T.tail) && !T.go) { T.tail = Boolean(this.world.tail); T.settle = 1.2; this.done(); }
+    }
+    drive(dt) {
+      const T = this.T; if (T.u === null) return false; if (T.settle > 0) { T.settle = Math.max(0, T.settle - dt); return true; } if (T.u === T.goal) return false;
+      // whoever drives gets in first
+      const men = (this.m.men || {}).all || []; if (T.goal === 0 && T.u === 1 && T.wait > 0 && men.some((q) => q.k.car && q.on && q.leaving)) { T.wait -= dt; return true; }
+      if (T.u === 1 && T.goal === 0 && !T.go) { T.go = 1; T.ghost = true; T.u = 0.99999; this.done(); return true; } T.go = 1; if (T.hold > 0) { T.hold -= dt; return true; }
+      T.u = clamp(T.u + (Math.sign(T.goal - T.u) * dt) / 6.5); if (T.u === T.goal) { T.go = 0; T.hold = 0; if (T.u === 1) { T.settle = 1.4; T.tail = false; } else T.tail = false; this.done(); } return true;
+    }
+    see(x, y) { return this.m.see(x, y).map((v) => clamp(v, 0.2, 1.1)); }
+    truck(g) {
+      const c = this.c.truck, T = this.T; if (!c || T.u === null) return; const w = this.world, side = T.tail ? "tail" : "nose", p = this.pic[side], P = c[side], [x, y, a, b] = P.at, u = T.u, e = u * u * (3 - 2 * u), dx = c.drive[0] * (1 - e), dy = c.drive[1] * (1 - e), show = u > 0 && (u < 1 || T.tail || c.always || T.settle > 0);
+      if (p && show) {
+        const L = this.see(x + a / 2 + dx, Math.max(60, y + b + dy - 20)), k = c.light || 0.9, o = u < 1 || T.tail || c.always ? 1 : clamp(T.settle / 0.9), ink = L.map((v, i) => Math.round(clamp(v * k * (1 + [-0.02, 0, 0.14][i] * e), 0, 1) * 25) * 10), key = `${side} ${ink}`;
+        // the car in the light of where it stands; made again only when that changes
+        if (this.dyeKey !== key) { this.dyeKey = key; const q = (this.dye = this.dye || document.createElement("canvas")); q.width = a; q.height = b; const z = q.getContext("2d"); z.drawImage(p, 0, 0, a, b); z.globalCompositeOperation = "multiply"; z.fillStyle = `rgb(${ink})`; z.fillRect(0, 0, a, b); z.globalCompositeOperation = "destination-in"; z.drawImage(p, 0, 0, a, b); z.globalCompositeOperation = "source-over"; }
+        g.save(); g.globalAlpha = o * 0.4; g.fillStyle = "#000"; g.beginPath(); if (g.roundRect) g.roundRect(x + 14 + dx, y + 40 + dy, a - 14, b - 42, 16); else g.rect(x + 14 + dx, y + 40 + dy, a - 14, b - 42); g.fill(); g.globalAlpha = o;
+        const front = side === "nose" ? 1 : -1, cx = x + a / 2 + dx, fy = side === "nose" ? y + b + dy - 8 : y + dy + 8, by = side === "nose" ? y + dy + 6 : y + b + dy - 6; if (u < 1 && w.night) for (const m of [-1, 1]) { const q = g.createLinearGradient(0, fy, 0, fy + front * 210); q.addColorStop(0, "rgba(255,240,200,.42)"); q.addColorStop(1, "rgba(255,240,200,0)"); g.fillStyle = q; g.beginPath(); g.moveTo(cx + m * a * 0.32 - 8, fy); g.lineTo(cx + m * a * 0.32 + 8, fy); g.lineTo(cx + m * a * 0.44 + 46, fy + front * 210); g.lineTo(cx + m * a * 0.44 - 46, fy + front * 210); g.fill(); }
+        g.drawImage(this.dye, x + dx, y + dy, a, b); if (u < 1) for (const m of [-1, 1]) { const q = g.createRadialGradient(cx + m * a * 0.4, by, 1, cx + m * a * 0.4, by, 26); q.addColorStop(0, "rgba(255,50,36,.75)"); q.addColorStop(1, "rgba(255,50,36,0)"); g.fillStyle = q; g.fillRect(cx + m * a * 0.4 - 26, by - 26, 52, 52); }
+        g.restore(); this.box(x + dx - 60, y + dy - 230, a + 120, b + 460);
+      }
+      if (u !== 1) return;
+      if (w.frost && c.glass) { const G = c.glass[side], xs = G.map((q) => q[0]), ys = G.map((q) => q[1]), L = this.see(...G[0]), l = clamp((L[0] + L[1] + L[2]) / 3, 0.35, 1), [a0, b0] = [Math.min(...xs), Math.min(...ys)]; g.save(); g.beginPath(); G.forEach((q, i) => g[i ? "lineTo" : "moveTo"](...q)); g.closePath(); g.clip(); g.fillStyle = `rgba(${[222, 236, 250].map((v) => Math.round(v * l))},.62)`; g.fillRect(a0, b0, 200, 120); let s = 5; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647; g.strokeStyle = `rgba(255,255,255,${0.75 * l})`; g.lineWidth = 0.8; for (let i = 0; i < 46; i++) { const X = a0 + rnd() * (Math.max(...xs) - a0), Y = b0 + rnd() * (Math.max(...ys) - b0), z = rnd() * 3, n = 2 + rnd() * 4; g.beginPath(); for (let j = 0; j < 3; j++) { const v = z + (j * Math.PI) / 3; g.moveTo(X - Math.cos(v) * n, Y - Math.sin(v) * n); g.lineTo(X + Math.cos(v) * n, Y + Math.sin(v) * n); } g.stroke(); } g.restore(); this.box(a0 - 2, b0 - 2, 204, 124); }
+      if (w.plug && c.plug) { const [ax, ay] = c.plug, [bx, by] = c.port[side], L = this.see(ax, ay), far = Math.abs(bx - ax) > 90, l = (v) => `rgb(${v.map((q, i) => Math.round(q * L[i]))})`, path = (o) => { g.beginPath(); g.moveTo(ax, ay + o); if (far) g.bezierCurveTo(ax - 20, by - 70 + o, bx - 34, by - 74 + o, bx, by + o); else g.bezierCurveTo(ax - 4, ay + 52 + o, bx + 26, by + 46 + o, bx, by + o); }; g.save(); g.lineCap = "round"; g.strokeStyle = "rgba(0,0,0,.35)"; g.lineWidth = 5; path(4); g.stroke(); g.strokeStyle = l([26, 27, 30]); g.lineWidth = 4; path(0); g.stroke(); g.strokeStyle = l([104, 108, 116]); g.lineWidth = 1; path(-1); g.stroke(); g.fillStyle = l([238, 240, 242]); g.fillRect(ax - 5, ay - 11, 10, 15); g.fillStyle = l([34, 36, 40]); g.fillRect(bx - 4, by - 5, 9, 9); g.restore(); this.box(Math.min(ax, bx) - 50, Math.min(ay, by) - 90, Math.abs(ax - bx) + 100, Math.abs(ay - by) + 170); }
+    }
+    box(...b) { this.boxes.push(b); }
+    // Somebody saw an animal: it wanders along that side of the yard and is gone
+    animal(sp, cam, cap = "") {
+      const P = ((this.c.wild || {}).paths || {})[cam]; if (!P || this.beasts.length > 3) return null; const say = `${sp} ${cap}`.toLowerCase(), [, look, kind] = BEASTS.find(([r]) => r.test(String(sp).toLowerCase())), tone = /black/.test(say) ? [[44, 42, 44], [26, 25, 27], [92, 88, 88]] : /orange|ginger/.test(say) ? [[212, 142, 78], [160, 90, 44], [244, 226, 198]] : /white/.test(say) ? [[228, 224, 216], [184, 178, 168], [246, 244, 240]] : /gr[ae]y/.test(say) ? [[128, 130, 136], [82, 84, 92], [190, 190, 192]] : null, way = this.R() < 0.5 ? P : [...P].reverse();
+      const b = { kind: kind || "cat", look: look ? new Cat({ ...look, ...(tone ? { colors: tone } : {}) }, 9) : null, x: way[0][0], y: way[0][1], a: 0, path: way.slice(1), step: 0, rest: 0, t: 0, fade: 0, pace: kind === "bird" ? 34 : /rabbit|squirrel/.test(say) ? 60 : 40 }; this.beasts.push(b); return b;
+    }
+    // cams: the cameras that see a person just now
+    guest(cams) { const G = (this.c.wild || {}).guests || {}; for (const n of cams) if (G[n] && !this.guests.has(n)) this.guests.set(n, { at: G[n], fade: 0, t: this.R() * 9 }); for (const [n, q] of this.guests) q.here = cams.includes(n); }
+    living(dt, g) {
+      for (const b of this.beasts) {
+        b.t += dt; if (b.rest > 0) b.rest -= dt; else if (b.path.length) { const [x, y] = b.path[0], d = Math.hypot(x - b.x, y - b.y), go = b.pace * dt; b.a += turn(b.a, Math.atan2(y - b.y, x - b.x)) * clamp(dt * 6); if (d <= go + 1) { b.path.shift(); if (b.path.length && this.R() < 0.7) b.rest = 3 + this.R() * 7; } else { b.x += ((x - b.x) / d) * go; b.y += ((y - b.y) / d) * go; b.step += go * 0.32; } } else b.gone = true;
+        b.fade = clamp(b.fade + dt * (b.gone ? -1.2 : 1.2)); const L = this.see(b.x, b.y), sun = this.m.sunOn(b.x, b.y), move = b.rest > 0 || b.gone ? 0 : 1; g.globalAlpha = b.fade;
+        if (b.look) b.look.draw(g, move ? { x: b.x, y: b.y, a: b.a, walk: 1, step: b.step, tail: [Math.sin(b.step * 0.35) * 0.5, Math.sin(b.t) * 0.6], head: 0 } : { x: b.x, y: b.y, a: b.a, len: 0.9, head: Math.sin(b.t * 1.4) * 0.6, tail: [0.6, Math.sin(b.t * 2)] }, L, sun); else this.small(g, b, L, move);
+        g.globalAlpha = 1; this.box(b.x - 80, b.y - 80, 160, 160);
+      }
+      this.beasts = this.beasts.filter((b) => !(b.gone && b.fade <= 0));
+      for (const [n, q] of this.guests) { q.t += dt; q.fade = clamp(q.fade + dt * (q.here ? 0.8 : -0.8)); if (!q.here && q.fade <= 0) { this.guests.delete(n); continue; } this.gray = this.gray || new Person({ size: 0.9, skin: [150, 154, 162], hair: [[108, 112, 120], "side"], top: [122, 126, 136], bottom: [92, 96, 106], shoes: [70, 73, 80] }); g.globalAlpha = q.fade * 0.92; const [x, y] = q.at; this.gray.draw(g, { x, y, t: q.t, act: "stand", turn: 0, back: true, sun: this.m.sunOn(x, y) }, this.see(x, y).map((v) => clamp(v, 0.6, 1.06))); g.globalAlpha = 1; this.box(x - 90, y - 120, 180, 220); }
+    }
+    small(g, b, L, move) {
+      const ink = (c) => `rgb(${c.map((v, i) => Math.round(clamp(v * L[i], 0, 255)))})`, el = (x, y, r, s, c, a = 0) => { g.fillStyle = c; g.beginPath(); g.ellipse(x, y, r, s, a, 0, TAU); g.fill(); }, w = Math.sin(b.step * 1.6); g.save(); g.translate(b.x, b.y); el(2, 4, 12, 6, "rgba(0,0,0,.28)", b.a); g.rotate(b.a);
+      if (b.kind === "bird") { const peck = !move && b.t % 2 < 0.4 ? 3 : 0; el(-13, 0, 7, 2.6, ink([88, 78, 72])); el(-1, 0, 9.5, 6, ink([140, 126, 116])); el(-2, 0, 7, 4, ink([116, 102, 94])); el(9 + peck, w * 0.8, 3.9, 3.5, ink([128, 114, 106])); g.fillStyle = ink([222, 170, 70]); g.beginPath(); g.moveTo(12 + peck, -1.2); g.lineTo(16.5 + peck, 0); g.lineTo(12 + peck, 1.2); g.fill(); }
+      else if (b.kind === "snake") { g.lineCap = "round"; for (const [z, c] of [[5, [122, 98, 66]], [2, [176, 150, 108]]]) { g.strokeStyle = ink(c); g.lineWidth = z; g.beginPath(); for (let i = 0; i <= 18; i++) g.lineTo(20 - i * 3, Math.sin(i * 0.75 + b.step) * 6 * Math.min(1, i / 4)); g.stroke(); } el(22, 0, 4.4, 3.2, ink([122, 98, 66])); }
+      else { g.strokeStyle = ink([116, 104, 82]); g.lineWidth = 2; g.lineCap = "round"; for (const [x, m] of [[5, 1], [5, -1], [-5, 1], [-5, -1]]) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x + w * m * 2, m * 7); g.stroke(); } g.lineWidth = 3; g.beginPath(); g.moveTo(-7, 0); g.quadraticCurveTo(-15, w * 4, -23, -w * 4); g.stroke(); el(0, 0, 9, 3.8, ink([138, 124, 98])); el(10, 0, 4.2, 3, ink([138, 124, 98])); }
+      g.restore();
+    }
+    // A plane that passes close by, at the moment it does: its shadow by day, its lights at night
+    planes(dt, g) {
+      const W = this.world, [w, h] = this.c.size, now = Date.now() / 1000;
+      if (W.here && W.planes && W.planes.length) for (const [id, lat, lon, , kt, track, type] of W.planes) {
+        if (!(kt > 30) || now - (this.seen.get(id) || 0) < 600) continue; const X = (lon - W.here[1]) * 60 * Math.cos((W.here[0] * Math.PI) / 180), Y = (lat - W.here[0]) * 60, a = (track * Math.PI) / 180, vx = Math.sin(a), vy = Math.cos(a), s = -(X * vx + Y * vy), late = now - W.planesAt - (s / kt) * 3600, miss = X * vy - Y * vx; if (late < 0 || late > 6 || Math.abs(miss) > 1.6) continue;
+        this.seen.set(id, now); const big = /^(A3|A2|B7|B3|BCS|E1|E7|CRJ|MD|C17|C5|K35|A19|A20|A21)/.test(type || ""), heli = /^(H|EC|AS3|AS5|R22|R44|R66|B06|B40|B4|S76|UH|A10[0-9])/.test(type || ""), side = clamp(miss * 260, -330, 330), dx = vx, dy = -vy; this.passing.push({ x: w / 2 - dx * 1000 + dy * -side, y: h / 2 - dy * 1000 + dx * side, dx, dy, t: 0, s: big ? 1.5 : heli ? 0.75 : 0.8, heli }); }
+      for (const p of this.passing) {
+        p.t += dt; const v = 240 * dt; p.x += p.dx * v; p.y += p.dy * v; g.save(); g.translate(p.x, p.y); g.rotate(Math.atan2(p.dy, p.dx)); g.scale(p.s, p.s);
+        if (W.night) { const on = Math.sin(p.t * 7) > 0.55, dot = (x, y, c, r) => { const q = g.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, c); q.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = q; g.fillRect(x - r, y - r, r * 2, r * 2); }; dot(0, -46, "rgba(255,70,60,.9)", 9); dot(0, 46, "rgba(80,255,130,.9)", 9); if (on) dot(-6, 0, "rgba(255,255,255,.95)", 17); }
+        else { g.globalAlpha = 0.1 + 0.2 * (W.sun || 0); g.fillStyle = "#0a0f1c"; g.beginPath(); if (p.heli) { g.ellipse(6, 0, 20, 9, 0, 0, TAU); g.rect(-46, -2, 40, 4); g.rect(-50, -9, 5, 18); g.fill(); g.globalAlpha *= 0.55; g.beginPath(); g.arc(4, 0, 44, 0, TAU); g.fill(); } else { g.moveTo(62, 0); g.quadraticCurveTo(52, -7, 34, -7); g.lineTo(18, -7); g.lineTo(-14, -60); g.lineTo(-26, -60); g.lineTo(-10, -7); g.lineTo(-42, -5); g.lineTo(-56, -22); g.lineTo(-64, -22); g.lineTo(-57, 0); g.lineTo(-64, 22); g.lineTo(-56, 22); g.lineTo(-42, 5); g.lineTo(-10, 7); g.lineTo(-26, 60); g.lineTo(-14, 60); g.lineTo(18, 7); g.lineTo(34, 7); g.quadraticCurveTo(52, 7, 62, 0); g.fill(); } }
+        g.restore(); this.box(p.x - 110, p.y - 110, 220, 220);
+      }
+      this.passing = this.passing.filter((p) => p.t < 8.5);
+    }
+    // The wind in the tree, the plants and the cords, and hot air over the slab: the house's own picture, row by row a little to the side
+    bend(g, x, y, w, h, clip, row) {
+      const src = this.m.els[0], [W, H] = this.c.size; x = Math.round(x); y = Math.round(y); g.save(); g.beginPath(); clip(g); g.clip(); for (let j = Math.max(0, -y); j < h && y + j < H; j += 3) { const s = row(j / h, y + j), X = Math.max(0, x), n = Math.min(W, x + w) - X; if (n > 0) g.drawImage(src, X, y + j, n, Math.min(3, H - y - j), X + s, y + j, n, Math.min(3, H - y - j)); } g.restore(); this.box(x - 8, y - 2, w + 16, h + 4);
+    }
+    air(g) {
+      const W = this.world, t = this.t, k = clamp(((W.wind || 0) - 6) / 24), gust = 0.6 + 0.4 * Math.sin(t * 0.7) * Math.sin(t * 0.23 + 1);
+      if (k > 0) {
+        for (const [x, y, r] of this.c.sway || []) this.bend(g, x - r, y - r, 2 * r, 2 * r, (q) => q.arc(x, y, r * 0.96, 0, TAU), (u, Y) => (1.2 + r * 0.045) * (0.35 + k) * gust * Math.sin(u * Math.PI) * Math.sin(t * (2.2 + 26 / (r + 10)) + Y * 0.035 + x));
+        for (const P of this.c.strings || []) { const xs = P.map((q) => q[0]), ys = P.map((q) => q[1]), x = Math.min(...xs) - 9, y = Math.min(...ys), w = Math.max(...xs) - x + 9, h = Math.max(...ys) - y; this.bend(g, x, y, w, h, (q) => { P.forEach(([a, b], i) => { if (!i) return; const [c, d] = P[i - 1], n = Math.hypot(a - c, b - d) || 1, u = (-(b - d) / n) * 8, v = ((a - c) / n) * 8; q.moveTo(c + u, d + v); q.lineTo(a + u, b + v); q.lineTo(a - u, b - v); q.lineTo(c - u, d - v); q.closePath(); }); }, (u, Y) => (1 + 2.4 * k) * gust * Math.sin(t * 2.6 + Y * 0.03)); }
+      }
+      if (W.hot && this.c.heat) { const P = this.c.heat, xs = P.map((q) => q[0]), ys = P.map((q) => q[1]), x = Math.min(...xs), y = Math.min(...ys); this.bend(g, x, y, Math.max(...xs) - x, Math.max(...ys) - y, (q) => { P.forEach(([a, b], i) => q[i ? "lineTo" : "moveTo"](a, b)); q.closePath(); }, (u, Y) => Math.sin(Y * 0.16 - t * 5.2) * 1.25 + Math.sin(Y * 0.05 - t * 2.1) * 0.9); }
+    }
+    // One picture; true while something moves
+    step(dt, g) {
+      this.t += dt; for (const b of this.boxes) g.clearRect(...b); this.boxes = []; const goes = this.drive(dt), windy = ((this.world.wind || 0) > 6 && Boolean(this.c.sway || this.c.strings)) || Boolean(this.world.hot && this.c.heat); if (windy) this.air(g); this.truck(g); this.living(dt, g); this.planes(dt, g);
+      return goes || this.beasts.length || this.guests.size || this.passing.length ? 66 : windy ? 125 : 1000;
+    }
+  }
+  // What lies on the floors, under everybody: the vacuum's stripes on the carpet, and patches of sun behind the windows. At half the size
+  // map.floor: { mask: file (where there is carpet), hours: 3, windows: [{ a: [x, y], b: [x, y] on the floor below the window, in: [x, y] into the room }] }
+  class Floors {
+    constructor(map) { this.m = map; this.c = map.c.floor; this.done = {}; try { this.done = JSON.parse(localStorage.getItem("wall-vacuumed") || "{}") || {}; } catch (e) { this.done = {}; } }
+    // rooms: [{ clean, points }] of the vacuum's plan; here: the one it cleans now
+    clean(here, rooms, now = Date.now()) { this.rooms = rooms; if (here) { const r = this.done[here] || {}; this.done[here] = { from: r.to && now - r.to < 3e5 ? r.from : now, to: now }; try { localStorage.setItem("wall-vacuumed", JSON.stringify(this.done)); } catch (e) { /* it only forgets sooner */ } } }
+    // Patches of sun: from a window the light falls the way the shadows do. [[points], [middle]]
+    patches(sky) {
+      if (!sky || !(sky.k > 0.35)) return []; const [ox, oy] = sky.off, n = Math.hypot(ox, oy) || 1; return (this.c.windows || []).filter((w) => (ox * w.in[0] + oy * w.in[1]) / n > 0.25).map(({ a, b }) => { const p = [0.18, 0.95].map((k) => [ox * k, oy * k]), P = [[a[0] + p[0][0], a[1] + p[0][1]], [b[0] + p[0][0], b[1] + p[0][1]], [b[0] + p[1][0], b[1] + p[1][1]], [a[0] + p[1][0], a[1] + p[1][1]]]; return [P, [(P[0][0] + P[2][0]) / 2, (P[0][1] + P[2][1]) / 2]]; });
+    }
+    carpet(x, y) { const m = this.mask; return Boolean(m && x >= 0 && y >= 0 && x < m.w && y < m.h && m.a[Math.floor(y / 2) * (m.w / 2) + Math.floor(x / 2)] > 128); }
+    draw(g, sky, now = Date.now()) {
+      const m = this.mask; if (!m) return; const hours = this.c.hours || 3, live = Object.entries(this.done).map(([k, r]) => [k, r, clamp(1 - (now - r.to) / 36e5 / hours)]).filter((x) => x[2] > 0), sun = this.patches(sky), key = JSON.stringify([live.map(([k, r, f]) => [k, Math.round(f * 20), Math.round((r.to - r.from) / 2e4)]), sun.map((p) => p[1].map(Math.round)), sky && sky.k]); if (key === this.key) return; this.key = key;
+      g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = "source-over"; g.clearRect(0, 0, m.w, m.h); g.setTransform(0.5, 0, 0, 0.5, 0, 0);
+      for (const [k, r, f] of live) { const q = (this.rooms || []).find((x) => String(x.clean).toLowerCase() === k); if (!q) continue; const P = q.points, xs = P.map((z) => z[0]), ys = P.map((z) => z[1]), x0 = Math.min(...xs), y0 = Math.min(...ys), w = Math.max(...xs) - x0, h = Math.max(...ys) - y0, tall = h > w, part = clamp(0.12 + (r.to - r.from) / 42e4); g.save(); g.beginPath(); P.forEach((z, i) => g[i ? "lineTo" : "moveTo"](...z)); g.closePath(); g.clip(); const L = tall ? w : h, Z = 17; for (let i = 0; i * Z < L * part; i++) { g.fillStyle = i % 2 ? `rgba(255,248,232,${0.15 * f})` : `rgba(0,0,0,${0.15 * f})`; if (tall) g.fillRect(x0 + i * Z, y0, Z, h); else g.fillRect(x0, y0 + i * Z, w, Z); } g.restore(); }
+      for (const [P] of sun) { g.fillStyle = `rgba(255,222,150,${0.3 * sky.k})`; g.beginPath(); P.forEach((z, i) => g[i ? "lineTo" : "moveTo"](...z)); g.closePath(); g.fill(); }
+      g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = "destination-in"; g.drawImage(m.img, 0, 0, m.w / 2, m.h / 2); g.globalCompositeOperation = "source-over";
+    }
+  }
   class HouseMap {
-    constructor(c, hass, done) { this.c = c; this.hass = hass; this.done = done; this.els = [Object.assign(document.createElement("canvas"), { width: c.size[0], height: c.size[1] })]; if (c.sky) this.els.push(Object.assign(document.createElement("canvas"), { className: "fx", width: c.size[0] >> 1, height: c.size[1] >> 1 })); if (c.cats) this.els.splice(1, 0, (this.catEl = Object.assign(document.createElement("canvas"), { className: "cats", width: c.size[0], height: c.size[1] }))); this.fxEl = c.sky ? this.els[this.els.length - 1] : null; if (c.people) { this.folkEl = Object.assign(document.createElement("canvas"), { className: "folk", width: c.size[0], height: c.size[1] }); const i = this.els.indexOf(this.fxEl); this.els.splice(i < 0 ? this.els.length : i, 0, this.folkEl); } if (c.fest) { this.festEl = Object.assign(document.createElement("canvas"), { className: "fest", width: Math.round(c.size[0] * 0.75), height: Math.round(c.size[1] * 0.75) }); this.els.push(this.festEl); } }
+    constructor(c, hass, done) { this.c = c; this.hass = hass; this.done = done; this.els = [Object.assign(document.createElement("canvas"), { width: c.size[0], height: c.size[1] })]; if (c.sky) this.els.push(Object.assign(document.createElement("canvas"), { className: "fx", width: c.size[0] >> 1, height: c.size[1] >> 1 })); if (c.cats) this.els.splice(1, 0, (this.catEl = Object.assign(document.createElement("canvas"), { className: "cats", width: c.size[0], height: c.size[1] }))); this.fxEl = c.sky ? this.els[this.els.length - 1] : null; if (c.truck || c.wild || c.sway || c.flights) this.els.splice(1, 0, (this.goEl = Object.assign(document.createElement("canvas"), { className: "goings", width: c.size[0], height: c.size[1] }))); if (c.floor) this.els.splice(1, 0, (this.floorEl = Object.assign(document.createElement("canvas"), { className: "floor", width: c.size[0] >> 1, height: Math.ceil(c.size[1] / 2) }))); if (c.people) { this.folkEl = Object.assign(document.createElement("canvas"), { className: "folk", width: c.size[0], height: c.size[1] }); const i = this.els.indexOf(this.fxEl); this.els.splice(i < 0 ? this.els.length : i, 0, this.folkEl); } if (c.fest) { this.festEl = Object.assign(document.createElement("canvas"), { className: "fest", width: Math.round(c.size[0] * 0.75), height: Math.round(c.size[1] * 0.75) }); this.els.push(this.festEl); } }
     // Where the ground is (0 yard, 1 under a roof, 2 house), soft copies of the house, the roofs and the trees for their shadows (a quarter of the size), and gravel
     ground() {
       const [w, h] = this.c.size, c = this.c.sky, zone = new Uint8Array(w * h), W = Math.ceil(w / 4), H = Math.ceil(h / 4), roofs = [c.carport, ...(c.roofs || [])].filter(Boolean);
@@ -1375,18 +1520,26 @@ const define = (Base) => {
       const g = el.getContext("2d"), [w, h] = this.c.size, still = window.matchMedia && matchMedia("(prefers-reduced-motion:reduce)").matches; let last = Date.now();
       const step = () => {
         this.catT = null; if (!el.isConnected) return; const t = Date.now(), away = document.hidden || idle(); let busy = false;
-        if (!away) { busy = this.life.tick(still ? 0 : clamp((t - last) / 1000, 0, 0.3)); this.life.draw(g, w, h); } last = t;
+        if (!away) { busy = this.life.tick(still ? 0 : clamp((t - last) / 1000, 0, 0.3) * (this.fast || 1)); this.life.draw(g, w, h); } last = t;
         this.catT = setTimeout(step, still ? 30000 : away ? 1500 : busy ? 66 : 250);
       };
       step();
     }
     // The people who are home: 15 pictures a second while one walks or does something, one a second while all sit still
     folk(who, world, idle) {
-      const el = this.folkEl; if (!el || !this.ready) return; if (!this.men) this.men = new PeopleLife({ printer: this.c.printer, ...this.c.people }, this.c.cats || this.c.people, (x, y) => this.see(x, y)); this.men.sun = (x, y) => this.sunOn(x, y);
+      const el = this.folkEl; if (!el || !this.ready) return; if (!this.men) this.men = new PeopleLife({ printer: this.c.printer, ...this.c.people }, this.c.cats || this.c.people, (x, y) => this.see(x, y)); this.men.sun = (x, y) => this.sunOn(x, y); this.men.outdoors = (x, y) => Boolean(this.gr) && this.gr.zone[Math.round(y) * this.c.size[0] + Math.round(x)] !== 2;
       this.men.set(who, world); if (this.folkT) return; const g = el.getContext("2d"), still = window.matchMedia && matchMedia("(prefers-reduced-motion:reduce)").matches; let last = Date.now();
-      const step = () => { this.folkT = null; if (!el.isConnected) return; const t = Date.now(), away = document.hidden || idle(); let busy = false; this.men.world.show = Boolean(this.fest && this.fest.big); if (!away) { busy = this.men.tick(still ? 0 : clamp((t - last) / 1000, 0, 0.3)); this.men.draw(g); } last = t; this.folkT = setTimeout(step, still ? 30000 : away ? 1500 : busy ? 66 : 400); };
+      const step = () => { this.folkT = null; if (!el.isConnected) return; const t = Date.now(), away = document.hidden || idle(); let busy = false; this.men.world.show = Boolean(this.fest && this.fest.big); if (!away) { busy = this.men.tick(still ? 0 : clamp((t - last) / 1000, 0, 0.3) * (this.fast || 1)); this.men.draw(g); } last = t; this.folkT = setTimeout(step, still ? 30000 : away ? 1500 : busy ? 66 : 400); };
       step();
     }
+    // The car, visitors, animals, planes, wind and heat: the class Goings does the work
+    around(world, idle) {
+      if (!this.goEl || !this.ready) return; const still = window.matchMedia && matchMedia("(prefers-reduced-motion:reduce)").matches, off = () => document.hidden || idle(); if (!this.go) { this.go = new Goings(this, this.done); if (this.pics) this.go.pic = this.pics; }
+      this.go.set(world, still || off()); if (this.goT) return; const g = this.goEl.getContext("2d"); let last = Date.now();
+      const step = () => { this.goT = null; if (!this.goEl.isConnected) return; const t = Date.now(), dt = clamp((t - last) / 1000, 0, 0.3) * (this.fast || 1); last = t; let next = 1500; if (!off()) next = still ? 30000 : this.go.step(dt, g); this.goNext = next; this.goT = setTimeout(step, next); };
+      this.kick = () => { if (this.goT && this.goNext > 200) { clearTimeout(this.goT); last = Date.now(); step(); } }; step();
+    }
+    floors(here, rooms) { if (!this.floorEl || !this.ready) return []; const F = (this.floor = this.floor || new Floors(this)); if (this.maskPic) F.mask = this.maskPic; F.clean(here, rooms); F.draw(this.floorEl.getContext("2d"), this.sky); return F.patches(this.sky).filter(([, m]) => F.carpet(...m)).map(([, m]) => m); }
     // Holidays: the class above does the work
     party(night, idle) { if (!this.festEl) return; if (!this.fest) { this.fest = new Fest(this.c, this.festEl); this.fest.under = this.els.filter((e) => e !== this.festEl); } this.fest.go(night, idle); }
     load() {
@@ -1403,8 +1556,13 @@ const define = (Base) => {
         return { ...l, px };
       };
       // One after another: a tablet has little memory to spare
-      (async () => { const get = async (list) => { const a = []; for (const l of list || []) a.push(await one(l)); return a; }; this.main = await get(this.c.layers); this.away = await get(this.c.away); this.ready = true; this.busy = false; this.done(); await this.doors(get);  })()
+      (async () => { const get = async (list) => { const a = []; for (const l of list || []) a.push(await one(l)); return a; }; this.main = await get(this.c.layers); this.away = await get(this.c.away); this.ready = true; this.busy = false; this.done(); await this.doors(get); await this.extras(); })()
         .catch(() => { this.failed = true; this.again = Date.now() + 60000; }).then(() => { this.busy = false; this.done(); });
+    }
+    // The car alone and the carpet come last: until then it is there or not, without driving
+    async extras() {
+      const pic = async (file) => { const r = await this.hass().callWS({ type: "auth/sign_path", path: `${this.c.dir}/${file}`, expires: 600 }), img = new Image(); await new Promise((yes, no) => { const slow = setTimeout(() => no(new Error("too slow")), 20000); img.onload = () => { clearTimeout(slow); yes(); }; img.onerror = () => { clearTimeout(slow); no(new Error("no picture")); }; img.src = r.path; }); return img; };
+      for (let n = 0; n < 3; n++) try { const T = this.c.truck; if (T && !this.pics) { const p = { nose: await pic(T.nose.file), tail: await pic(T.tail.file) }; this.pics = p; if (this.go) this.go.pic = p; } if (this.c.floor && !this.maskPic) { const img = await pic(this.c.floor.mask), [w, h] = [this.c.size[0], Math.ceil(this.c.size[1] / 2) * 2], q = Object.assign(document.createElement("canvas"), { width: w / 2, height: h / 2 }), z = q.getContext("2d", { willReadFrequently: true }); z.drawImage(img, 0, 0, w / 2, h / 2); const d = z.getImageData(0, 0, w / 2, h / 2).data, a = new Uint8Array((w / 2) * (h / 2)); for (let i = 0; i < a.length; i++) a[i] = d[i * 4 + 3]; this.maskPic = { img: q, w, h, a }; } return; } catch (e) { await new Promise((yes) => setTimeout(yes, 20000)); }
     }
     // The door pictures come after the house, so the map shows as early as before; without them it shows the house as it was drawn
     async doors(get) {
@@ -1485,7 +1643,7 @@ const define = (Base) => {
       super.setConfig({ look: "ember", scene: {}, hero: {}, ...config });
       const w = config.wall || {};
       this._mode = 0;
-      this._entities = [...new Set([...this._entities, ...(w.modes || []).flatMap((m) => (m.items || []).map((i) => i.entity)), (w.dial || {}).entity, ...((config.hero || {}).people || []).map((x) => x.entity), (config.hero || {}).spare, ((w.map || {}).sky || {}).sun, (w.music || {}).entity, ((w.map || {}).printer || {}).status, ((w.map || {}).printer || {}).progress, ...[].concat((w.map || {}).swaps || []).flatMap((q) => q.entities || []), ...((w.map || {}).cams || []).flatMap((x) => [x.entity, x.fallback, x.sees, x.timer, (x.seen || {}).text])].filter(Boolean))];
+      this._entities = [...new Set([...this._entities, ...(w.modes || []).flatMap((m) => (m.items || []).map((i) => i.entity)), (w.dial || {}).entity, ...((config.hero || {}).people || []).map((x) => x.entity), (config.hero || {}).spare, ((w.map || {}).sky || {}).sun, (w.music || {}).entity, ((w.map || {}).printer || {}).status, ((w.map || {}).flights || {}).entity, ((w.map || {}).printer || {}).progress, ...[].concat((w.map || {}).swaps || []).flatMap((q) => q.entities || []), ...((w.map || {}).cams || []).flatMap((x) => [x.entity, x.fallback, x.sees, x.timer, (x.seen || {}).text])].filter(Boolean))];
     }
     connectedCallback() {
       super.connectedCallback();
@@ -1538,6 +1696,10 @@ const define = (Base) => {
       // map.people.feeds.log: a to-do list where every feeding is an item with JSON { type: "feed", ts, animalId }. What is new and from the last 10 minutes is acted out
       const map = (this._config.wall || {}).map || {}, log = ((map.people || {}).feeds || {}).log;
       if (log) this._skies.push(Promise.resolve(conn.subscribeMessage((m) => { const was = this._fed; this._fed = new Set(); for (const i of (m && m.items) || []) { let d = null; try { d = JSON.parse(i.description); } catch (e) { continue; } if (!d || d.type !== "feed") continue; this._fed.add(d.id); if (was && !was.has(d.id) && Date.now() - Number(d.ts) < 600000 && this._map && this._map.men) this._map.men.feed(d.animalId); } }, { type: "todo/item/subscribe", entity_id: log })).catch(() => null));
+      // map.people.water.log: every water change is an item with JSON { type: "wc", ts, tankId }; map.wild.log: every animal seen one with { t, sp, cam, cap }. What is new and from the last 10 minutes is acted out
+      const news = (id, make) => { let was = null; if (id) this._skies.push(Promise.resolve(conn.subscribeMessage((m) => { const old = was; was = new Set(); for (const i of (m && m.items) || []) { was.add(i.uid); if (!old || old.has(i.uid) || !this._map) continue; let d = null; try { d = JSON.parse(i.description); } catch (e) { continue; } if (d) make(d); } }, { type: "todo/item/subscribe", entity_id: id })).catch(() => null)); };
+      news(((map.people || {}).water || {}).log, (d) => { if (d.type === "wc" && Date.now() - Number(d.ts) < 6e5 && this._map.men) this._map.men.water(d.tankId); });
+      news((map.wild || {}).log, (d) => { if (Date.now() / 1000 - Number(d.t) < 600 && this._map.go && !this._live && this._map.go.animal(d.sp, d.cam, d.cap) && this._map.kick) this._map.kick(); });
       // map.people.tasks: { list, by, does: [{ match, spots, act }] }: an item checked off while the page is open is acted out
       const jobs = (map.people || {}).tasks; if (jobs) this._skies.push(Promise.resolve(conn.subscribeMessage((m) => { const was = this._jobs; this._jobs = new Map(((m && m.items) || []).map((i) => [i.uid, i.status])); for (const i of (m && m.items) || []) { const d = i.status === "completed" && was && was.get(i.uid) === "needs_action" && (jobs.does || []).find((x) => String(i.summary).includes(x.match)); if (d && this._map && this._map.men) this._map.men.chore(jobs.by, d.spots, d.act); } }, { type: "todo/item/subscribe", entity_id: jobs.list })).catch(() => null));
       // The page was loaded after the rain: when it last fell is in the history
@@ -1672,7 +1834,7 @@ const define = (Base) => {
       if (this._top !== top) this.style.setProperty("--top", (this._top = top));
     }
     _tock() {
-      const el = this._heroEl && this._heroEl.querySelector(".clk"), d = new Date(Date.now()), t = `${d.getHours() % 12 || 12}:${String(d.getMinutes()).padStart(2, "0")}`;
+      const el = this._heroEl && this._heroEl.querySelector(".clk"), d = new Date(nowMs()), t = `${d.getHours() % 12 || 12}:${String(d.getMinutes()).padStart(2, "0")}`;
       if (el && el.textContent !== t) el.textContent = t;
       this._tellSoon();
       this._dimNow();
@@ -1707,9 +1869,9 @@ const define = (Base) => {
     _renderHero() {
       if (!this._heroEl || !this._parts) return;
       this._watchSky();
-      const h = this._config.hero, d = new Date(Date.now()), wx = this._wx(), temp = wx && wx.attributes ? Number(wx.attributes.temperature) : NaN, dark = (this._st("sun.sun") || {}).state === "below_horizon", [ico, word] = wx ? [(dark && { sunny: "mdi:weather-night", partlycloudy: "mdi:weather-night-partly-cloudy" }[wx.state]) || WEATHER[wx.state] || "mdi:weather-partly-cloudy", this._word(dark && wx.state === "sunny" ? "clear" : wx.state)] : [];
+      const h = this._config.hero, d = new Date(nowMs()), wx = this._wx(), temp = wx && wx.attributes ? Number(wx.attributes.temperature) : NaN, dark = (this._st("sun.sun") || {}).state === "below_horizon", [ico, word] = wx ? [(dark && { sunny: "mdi:weather-night", partlycloudy: "mdi:weather-night-partly-cloudy" }[wx.state]) || WEATHER[wx.state] || "mdi:weather-partly-cloudy", this._word(dark && wx.state === "sunny" ? "clear" : wx.state)] : [];
       this._day = d.getDate();
-      this._put(this._heroEl, `<div class="when1"><div class="clk num"></div><div>${esc(d.toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric" }))}</div></div>${this._people(h.people)}${wx && Number.isFinite(temp) ? `<div class="sky"${this._regAction(h.tap || { action: "more-info", entity: h.weather })}><div><ha-icon icon="${ico}"></ha-icon><b class="num">${Math.round(temp)}°</b></div><div><span>${esc(word)}</span>${h.hi_t && this._tv(h.hi_t) ? ` · <span>${esc(this._tv(h.hi_t))}</span>` : ""}</div></div>` : ""}`);
+      this._put(this._heroEl, `<div class="when1"${((this._config.wall || {}).map || {}).replay ? this._regAction(null, { action: "replay" }) : ""}><div class="clk num"></div><div>${this._past ? "Replay · " : ""}${esc(d.toLocaleDateString("en-US", { weekday: this._past ? "short" : "long", month: "short", day: "numeric" }))}</div></div>${this._people(h.people)}${wx && Number.isFinite(temp) ? `<div class="sky"${this._regAction(h.tap || { action: "more-info", entity: h.weather })}><div><ha-icon icon="${ico}"></ha-icon><b class="num">${Math.round(temp)}°</b></div><div><span>${esc(word)}</span>${h.hi_t && this._tv(h.hi_t) ? ` · <span>${esc(this._tv(h.hi_t))}</span>` : ""}</div></div>` : ""}`);
       this._tock();
       this._place();
       this._drawSpot();
@@ -1747,7 +1909,7 @@ const say = `<div class="sl" role="status">${esc(this._planNote || this._tv(c.li
         const map = this._config.wall.map, all = (m.items || []).filter((i) => this._isShown(i)), at = all.filter((i) => i.area || i.spot);
         const shape = (i, l) => { const a = `class="rp" aria-label="${esc(`${i.name}, ${l.sub}`)}" aria-pressed="${l.on}"${l.gone ? this._regAction(null, i.hold, () => this._toast(`${i.name} Is Offline`)) : i.ask ? this._regAction(null, i.hold, () => this._tapLight(i)) : this._regAction(i.tap, i.hold)}`; return i.spot ? `<circle cx="${i.spot[0]}" cy="${i.spot[1]}" r="${Number(i.spot[2]) || 60}" ${a}/>` : `<polygon points="${i.area.map((q) => q.join(",")).join(" ")}" ${a}/>`; };
         const word = (i, l) => i.at && (l.gone || this._labels()) ? this._mapWord(i.text || [i.name], i.at, l.on) + (/^(On|Off|100%)$/.test(l.sub) ? "" : `<text class="sm${l.gone ? " bad" : " up"}" x="${i.at[0]}" y="${i.at[1] + 9 + ((i.text || [1]).length + 1) * 15}">${esc(l.sub)}</text>`) : "";
-        const seen = at.map((i) => [i, this._lamp(i)]), away = Boolean(map.away_t && this._truthy(map.away_t));
+        const seen = at.map((i) => [i, this._lamp(i)]), away = this._carGone(map);
         // map.spots: [{ name, points, tap or say, away: false }]: things on the map that aren't lights. say: why nothing happens there
         const spots = (map.spots || []).filter((x) => !(away && x.away === false)).map((x) => `<polygon points="${x.points.map((q) => q.join(",")).join(" ")}" class="rp" aria-label="${esc(x.name)}"${x.tap ? this._regAction(x.tap) : this._regAction(null, null, () => this._toast(x.say))}/>`).join("");
         const vac = modes.map((x) => ((this._config.sheets || {})[x.sheet] || {}).plan).find((x) => x && x.on_map), bot = vac && vac.home_t && !this._truthy(vac.home_t) && !(vac.off_t && this._truthy(vac.off_t)) ? this._botAt(vac) : null;
@@ -1768,17 +1930,53 @@ const say = `<div class="sl" role="status">${esc(this._planNote || this._tv(c.li
       if (!this._map) { this._map = new HouseMap(map, () => this._hass, () => this._requestRender(true)); }
       this._map.load();
       if (host && this._map.els[0].parentNode !== host) host.prepend(...this._map.els);
-      if (host) this._map.show(modes.flatMap((x) => x.items || []).filter((i) => i.lamp).map((i) => ({ lamp: i.lamp, tint: i.tint, ...this._lamp(i), br: Number(((this._st(i.entity) || {}).attributes || {}).brightness) || 255 })), Boolean(map.away_t && this._truthy(map.away_t)), [].concat(map.swaps || []).map((q) => (q.entities || []).map((e) => ((this._st(e) || {}).state === "on" ? 1 : 0)).join("")).join(" "), this._outside());
+      if (host) this._map.show(modes.flatMap((x) => x.items || []).filter((i) => i.lamp).map((i) => ({ lamp: i.lamp, tint: i.tint, ...this._lamp(i), br: Number(((this._st(i.entity) || {}).attributes || {}).brightness) || 255 })), this._carBare(map), [].concat(map.swaps || []).map((q) => (q.entities || []).map((e) => ((this._st(e) || {}).state === "on" ? 1 : 0)).join("")).join(" "), this._outside());
       if (host && map.sky) this._map.weather(map.sky.still ? "" : (this._outside() || {}).fx, () => Boolean(this._live), this._wind());
       const out = map.fest && this._outside(), day = out && holiday(new Date(Date.now()), map.fest.show);
-      if (host && map.fest) this._map.party(Boolean(out && out.night), () => Boolean(this._live));
+      if (host && map.fest) this._map.party(Boolean(out && out.night), () => Boolean(this._live || this._past));
+      if (host) this._around(map, modes);
       const pr = map.printer, vp = modes.map((x) => ((this._config.sheets || {})[x.sheet] || {}).plan).find((x) => x && x.on_map), sp = this._st(((this._config.wall || {}).music || {}).entity), born = this._birthday(), hat = (day && day.hat) || (born ? [[74, 142, 226], [250, 214, 92], "party"] : null);
-      const bot = vp && vp.home_t && !this._truthy(vp.home_t) && !(vp.off_t && this._truthy(vp.off_t)) ? this._botAt(vp) : null, gone = Boolean(map.away_t && this._truthy(map.away_t));
+      const bot = vp && vp.home_t && !this._truthy(vp.home_t) && !(vp.off_t && this._truthy(vp.off_t)) ? this._botAt(vp) : null, gone = this._carGone(map);
       const yes = (t) => Boolean(t && this._truthy(t)), wet = /^(rain|pour|storm|snow)$/.test((this._outside() || {}).fx || "");
-      if (host && map.people) this._map.folk((map.people.list || []).map((q) => ({ home: yes(q.home_t), bed: yes(q.bed_t), pack: this._bag(q.name) })), { hat, sui: Boolean((map.people.trailer || {}).lit_t && yes(map.people.trailer.lit_t)), away: gone, party: born, music: Boolean(sp && sp.state === "playing" && (sp.attributes || {}).media_title), print: pr ? { on: /^(running|prepare)$/.test((this._st(pr.status) || {}).state || ""), progress: (this._st(pr.progress) || {}).state } : null, rain: wet, night: Boolean((this._outside() || {}).night) }, () => Boolean(this._live));
+      if (host && map.people) this._map.folk((map.people.list || []).map((q) => ({ home: this._arrived(q, yes(q.home_t), gone), bed: yes(q.bed_t), pack: this._bag(q.name) })), { hat, temp: this._cold(), sui: Boolean((map.people.trailer || {}).lit_t && yes(map.people.trailer.lit_t)), away: gone, party: born, music: Boolean(sp && sp.state === "playing" && (sp.attributes || {}).media_title), print: pr ? { on: /^(running|prepare)$/.test((this._st(pr.status) || {}).state || ""), progress: (this._st(pr.progress) || {}).state } : null, rain: wet, night: Boolean((this._outside() || {}).night) }, () => Boolean(this._live));
       if (host && map.people) this._driver();
-      if (host && map.cats) this._map.cats({ hat, bot, rain: /^(rain|pour|storm|snow)$/.test((this._outside() || {}).fx || ""), away: Boolean(map.away_t && this._truthy(map.away_t)) }, () => Boolean(this._live));
+      if (host && map.cats) this._map.cats({ hat, bot, rain: /^(rain|pour|storm|snow)$/.test((this._outside() || {}).fx || ""), away: gone, cold: this._cold() < 45, sunny: this._sunny }, () => Boolean(this._live));
     }
+    _cold() { const t = Number(((this._wx() || {}).attributes || {}).temperature); return Number.isFinite(t) ? t : 70; }
+    // Is the car away, for whoever is on the map, and does the house's picture need to be the one without it? While it drives the class Goings says so
+    _carGone(map) { const G = this._map && this._map.go; return G && map.truck && G.T.u !== null ? G.away : Boolean(map.away_t && this._truthy(map.away_t)); }
+    _carBare(map) { const G = this._map && this._map.go; return G && map.truck && G.T.u !== null && (this._map.pics || G.T.u === 0) ? G.bare : Boolean(map.away_t && this._truthy(map.away_t)); }
+    // Whoever drives comes in from the car: the phone is often home first, so she or he waits for it, 4 minutes at most
+    _arrived(q, home, gone) {
+      const W = (this._waits = this._waits || {}), was = W[q.name]; if (!home || !q.car || !this._map.go || this._past) { W[q.name] = { in: home }; return home; } if (!was || was.in) { W[q.name] = { in: true }; return true; }
+      const since = was.since || Date.now(); if (!gone || Date.now() - since > 239000) { W[q.name] = { in: true }; return true; } if (!was.since) setTimeout(() => this._requestRender(true), 240000); W[q.name] = { in: false, since }; return false;
+    }
+    _around(map, modes) {
+      const yes = (t) => Boolean(t && this._truthy(t)), out = this._outside() || {}, plan = modes.map((x) => ((this._config.sheets || {})[x.sheet] || {}).plan).find((x) => x && x.on_map), T = map.truck || {}, temp = this._cold(), h = new Date(nowMs()).getHours();
+      const on = plan && plan.home_t && !this._truthy(plan.home_t) && !(plan.off_t && this._truthy(plan.off_t)), here = on && plan.here_t ? String(this._tv(plan.here_t) || "").toLowerCase().trim() : "", rooms = plan ? (plan.rooms || []).filter((r) => r.map).map((r) => ({ clean: r.clean, points: r.map.points })) : [];
+      const N = Object.keys((map.cats || {}).nodes || {}).filter((id) => map.cats.nodes[id][2] !== "out" && !/^door/.test(id)), near = ([x, y]) => N.reduce((a, b) => (Math.hypot(map.cats.nodes[a][0] - x, map.cats.nodes[a][1] - y) <= Math.hypot(map.cats.nodes[b][0] - x, map.cats.nodes[b][1] - y) ? a : b));
+      this._sunny = map.floor && !this._past ? this._map.floors(rooms.some((r) => String(r.clean).toLowerCase() === here) ? here : "", rooms).filter(() => N.length).map((xy) => ({ at: near(xy), xy, do: ["sleep", "loaf"], face: 40 })) : this._sunny || [];
+      const F = map.flights && this._st(map.flights.entity), fa = (F && F.attributes) || {}, g = ((this._hass || {}).config) || {}, men = (this._map.men || {}).all || [], own = men.some((q) => q.errand || (q.on && (q.leaving || (q.act === "walk" && this._map.men.outdoors && this._map.men.outdoors(q.x, q.y)))));
+      this._map.around({ truck: !yes(map.away_t), tail: yes(T.back_t), plug: yes(T.plug_t), frost: temp <= 34 && (h >= 20 || h < 9), night: Boolean(out.night), sun: out.k || 0, wind: this._past ? 0 : Number(this._wind()[1]) || 0, hot: temp >= 105 && !out.night, here: Number.isFinite(g.latitude) ? [g.latitude, g.longitude] : null, planes: this._past ? [] : fa.planes || [], planesAt: Number(fa.at) || 0 }, () => Boolean(this._live));
+      if (this._map.go) { if (map.wild) this._map.go.guest(this._past || own ? [] : (map.cams || []).filter((x) => x.sees && this._sees(x)).map((x) => x.name)); if (this._map.kick) this._map.kick(); }
+    }
+    // Hold the clock: the day once more in a minute. map.replay: { tv: { "a template's name": { entity, is: [states], not: [states], any: [rules], all: [rules], hours: [from, to] } }, from: 5 }: before 9 AM it is yesterday. A touch ends it
+    async _again() {
+      const R = (this._config.wall.map || {}).replay; if (!R || this._past || this._asked || !this._mapOk() || !this._hass.callWS) return; this._asked = true; const end = Date.now(), d = new Date(end), early = d.getHours() < 9, day = new Date(d.getFullYear(), d.getMonth(), d.getDate() - (early ? 1 : 0), R.from ?? 5).getTime(), till = early ? Math.min(end, day + 864e5 - 36e5 * (R.from ?? 5)) : end;
+      const ids = new Set((this._entities || []).filter((e) => /^(light|switch|person|binary_sensor|weather|input_boolean)\./.test(e))), walk = (r) => { if (r.entity) ids.add(r.entity); for (const x of [...(r.any || []), ...(r.all || [])]) walk(x); }; Object.values(R.tv || {}).forEach(walk);
+      try {
+        const wx = [...ids].filter((e) => e.startsWith("weather.")), ask = (l, full) => (l.length ? this._hass.callWS({ type: "history/history_during_period", start_time: new Date(day).toISOString(), end_time: new Date(till).toISOString(), entity_ids: l, minimal_response: !full, no_attributes: !full, significant_changes_only: !full }) : {}), [a, b] = await Promise.all([ask([...ids].filter((e) => !e.startsWith("weather."))), ask(wx, true)]), all = {};
+        for (const [e, l] of Object.entries({ ...a, ...b })) all[e] = (l || []).map((x) => [Number(x.lu || x.lc) * 1000, x.s, x.a]); if (!Object.keys(all).length) throw new Error("nothing");
+        const at = (e) => { const l = all[e]; if (!l || !l.length) return null; let i = 0, j = l.length - 1; const t = this._past.t; while (i < j) { const m = (i + j + 1) >> 1; if (l[m][0] <= t) i = m; else j = m - 1; } return l[i]; }, rule = (r) => { if (r.any) return r.any.some(rule); if (r.all) return r.all.every(rule); if (r.hours) { const h = new Date(this._past.t).getHours(), [x, y] = r.hours; return x > y ? h >= x || h < y : h >= x && h < y; } const s = (at(r.entity) || [])[1]; return r.not ? s !== undefined && !r.not.includes(s) : (r.is || ["on"]).includes(s); };
+        const g = this._hass.config || {}, sun = (this._config.wall.map.sky || {}).sun || "sun.sun";
+        this._past = { t: day, st: (e) => { if (e === sun && Number.isFinite(g.latitude)) { const q = sunAt(this._past.t, g.latitude, g.longitude); return { state: q.elevation > -0.8 ? "above_horizon" : "below_horizon", attributes: q }; } const x = at(e), now = (this._hass.states || {})[e]; return x ? { ...now, state: x[1], attributes: x[2] || (now || {}).attributes || {}, last_changed: new Date(end).toISOString() } : undefined; }, tv: (k) => { const r = (R.tv || {})[k]; return r ? (rule(r) ? "True" : "False") : undefined; } };
+      } catch (e) { this._asked = false; this._toast("No History To Show"); return; }
+      this._asked = false; const t0 = Date.now(), P = this._past; nowMs = () => P.t; this._map.fast = 3; this._replayed = 0; const cover = (this._cover = Object.assign(document.createElement("div"), { className: "again" })); cover.setAttribute("role", "button"); cover.setAttribute("aria-label", "Stop The Replay"); const stop = (e) => { if (e) { e.preventDefault(); e.stopPropagation(); } this._stopAgain(); }; cover.addEventListener("pointerup", stop); cover.addEventListener("click", stop); this.shadowRoot.appendChild(cover);
+      this._againT = setInterval(() => { const u = (Date.now() - t0) / 60000; if (u >= 1 || !this.isConnected || document.hidden) return void this._stopAgain(); P.t = day + (till - day) * u; this._tock(); if (Date.now() - this._replayed > 1100) { this._replayed = Date.now(); this._drawn = false; this._requestRender(true); } }, 150); this._requestRender(true);
+    }
+    _stopAgain() { if (!this._past) return; clearInterval(this._againT); this._past = null; nowMs = () => Date.now(); if (this._map) { this._map.fast = 1; this._map.mem = null; } const c = this._cover; this._cover = null; setTimeout(() => c && c.remove(), 350); this._drawn = false; this._requestRender(true); }
+    _st(id) { const v = this._past && id ? this._past.st(id) : undefined; return v === undefined ? super._st(id) : v; }
+    _tv(key) { const v = this._past ? this._past.tv(key) : undefined; return v === undefined ? super._tv(key) : v; }
     // Until its pictures are here (or if they can't be loaded) the page keeps the plain tiles and the drawn plan
     _mapOk() { return Boolean(this._map && this._map.ready); }
     // The weather with a number in it: hero.weather, or hero.spare while that one has none
@@ -1799,7 +1997,7 @@ const say = `<div class="sl" role="status">${esc(this._planNote || this._tv(c.li
     }
     // 1 while it rains, then less and less for 3 hours, in four steps
     _wetNow(word) { if (/rain|pour|hail|snow/.test(word || "")) this._rained = Date.now(); const h = (Date.now() - (this._rained || 0)) / 36e5; return h < 0.02 ? 1 : h < 3 ? Math.ceil((1 - h / 3) * 4) / 4 : 0; }
-    _outside() { const s = this._skyOnly(); if (!s) return s; const word = (this._wx() || {}).state, g = ((this._hass || {}).config) || {}, wet = this._wetNow(word), sun = (this._st(((this._config.wall.map || {}).sky || {}).sun || "sun.sun") || {}).attributes || {}, out = s.night && Number.isFinite(g.latitude) && Number.isFinite(g.longitude) ? moonLook(s, moonAt(Date.now(), g.latitude, g.longitude), word) : s; return { ...out, ...(wet ? { wet } : {}), ...(!s.fx && /partly/.test(word || "") && sun.elevation > 6 ? { fx: "cloud" } : {}) }; }
+    _outside() { const s = this._skyOnly(); if (!s) return s; const word = (this._wx() || {}).state, g = ((this._hass || {}).config) || {}, wet = this._wetNow(word), sun = (this._st(((this._config.wall.map || {}).sky || {}).sun || "sun.sun") || {}).attributes || {}, out = s.night && Number.isFinite(g.latitude) && Number.isFinite(g.longitude) ? moonLook(s, moonAt(nowMs(), g.latitude, g.longitude), word) : s; return { ...out, ...(wet ? { wet } : {}), ...(!s.fx && /partly/.test(word || "") && sun.elevation > 6 ? { fx: "cloud" } : {}) }; }
     _skyOnly() { const c = (this._config.wall.map || {}).sky, wx = c && this._wx(), a = ((this._st((c || {}).sun || "sun.sun") || {}).attributes) || {}; return c ? skyLook((wx || {}).state, Number.isFinite(a.elevation) ? a.elevation : -7, Number(a.azimuth) || 180) : null; }
     // The vacuum on the map, from above; it glides to the next room
     _bot(at) { return `<g class="bot" style="transform:translate(${at[0]}px,${at[1]}px)"><circle class="glow" r="24"/><circle class="b1" r="18"/><circle class="b2" r="13"/><path class="b3" d="M-13 -9A16 16 0 0 1 13 -9"/><circle class="b4" r="5.5"/><circle class="b5" cx="0" cy="10" r="2.2"/></g>`; }
@@ -1893,6 +2091,7 @@ const say = `<div class="sl" role="status">${esc(this._planNote || this._tv(c.li
     _closeConfirm() { super._closeConfirm(); this._syncBack(); }
     _closeSheet() { super._closeSheet(); this._syncBack(); }
     _executeTap(tap) {
+      if (tap && tap.action === "replay") return void this._again();
       if (this._lost && tap && (tap.action === "perform" || tap.action === "dial")) return void this._toast("Not Connected");
       if (tap && tap.action === "mode") { this._mode = tap.mode; this._picked.clear(); return void this._requestRender(true); }
       // Leaving a pop-up for another page: its step has to be out of the history first, or it would take the new page with it

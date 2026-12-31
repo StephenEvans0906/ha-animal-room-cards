@@ -4,9 +4,9 @@ const assert = require("assert"), fs = require("fs"), path = require("path"), { 
 (async () => {
   const src = fs.readFileSync(path.join(__dirname, "../cards/scene-cards.js"), "utf8"), cut = (a, b) => { const i = src.indexOf(a), j = src.indexOf(b, i); assert.ok(i > 0 && j > i, a); return src.slice(i, j); };
   const clamp = (v, p = 0, q = 1) => Math.max(p, Math.min(q, v)), turn = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a));
-  const { PeopleLife } = new Function("TAU", "clamp", cut("  class Person {", "  // Holidays on the map. map.fest:") + ";return { PeopleLife };")(Math.PI * 2, clamp);
+  const { PeopleLife } = new Function("TAU", "clamp", "let nowMs = () => Date.now();" + cut("  class Person {", "  // Holidays on the map. map.fest:") + ";return { PeopleLife };")(Math.PI * 2, clamp);
   const { moonAt, moonLook } = new Function("clamp", cut("  const moonAt =", "  // Cats on the map. map.cats:") + ";return { moonAt, moonLook };")(clamp);
-  const { CatLife } = new Function("TAU", "clamp", "turn", "Cat", cut("  class CatLife {", "  // People on the map, only while") + ";return { CatLife };")(Math.PI * 2, clamp, turn, class { draw() {} });
+  const { CatLife } = new Function("TAU", "clamp", "turn", "Cat", "let nowMs = () => Date.now();" + cut("  class CatLife {", "  // People on the map, only while") + ";return { CatLife };")(Math.PI * 2, clamp, turn, class { draw() {} });
   // the moon: full on Jan 22, 2027, new on Jan 7; low in the east at dusk when full
   const full = moonAt(Date.parse("2027-01-22T08:00:00Z"), 33, -112), none = moonAt(Date.parse("2027-01-07T20:00:00Z"), 33, -112), dusk = moonAt(Date.parse("2027-01-23T02:00:00Z"), 33, -112);
   assert.ok(full.lit > 0.98 && full.alt > 50, JSON.stringify(full)); assert.ok(none.lit < 0.02, JSON.stringify(none)); assert.ok(dusk.az > 50 && dusk.az < 100 && dusk.alt < 25, JSON.stringify(dusk));
