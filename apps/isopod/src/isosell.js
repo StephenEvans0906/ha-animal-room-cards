@@ -739,7 +739,9 @@
       const cnt = (b) => (B().countOf ? B().countOf(b).n : 0) || 0;
       const bins = (ln ? ln.bins : card._model().bins.filter((b) => !b._d.archived && lkey(lineOfBin(b)) === lkey(cl.what))).slice().sort((a, b) => saleStock(b) - saleStock(a) || cnt(b) - cnt(a)); // (a Sale Stock bin first: it is what's for sale)
       if (!bins.length) { card._refuse(`${cl.what} Has No Active Bin To Sell From`); return; }
-      const size = cl.size || (ln && ln.size) || 0, bin = bins[0].summary;
+      // (E5: a bin that holds the claim; the Sale Stock bin first only when it does, else the fullest bin of the line)
+      const size = cl.size || (ln && ln.size) || 0, need = size ? cl.n * size : 0;
+      const bin = (need ? bins.find((b) => cnt(b) >= need) || bins.slice().sort((a, b) => cnt(b) - cnt(a))[0] : bins[0]).summary;
       Object.assign(s, { isoTool: null, isoSellStack: null, isoSellBin: null, isoAvail: null, isoClaimLine: null, isoClaimF: null, isoClaimHold: null, open: null, modal: "sale", saleType: "Sold", saleFor: bin, saleCat: null, saleWhat: null,
         saleShip: cl.state === "paid" ? { open: true } : null,
         salePre: { for: bin, qty: size ? cl.n * size : "", price: cl.price != null ? Math.round(cl.price * cl.n * 100) / 100 : "", buyer: cl.name, say: `From ${cl.name}'s Claim: ${fmtN(cl.n)} × ${size ? `${fmtN(size)} ct` : "Starter"}${cl.state === "paid" ? " · Paid" : ""}`, claim: { key: cl.key, id: cl.id } } });

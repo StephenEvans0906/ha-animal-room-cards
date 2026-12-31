@@ -19,7 +19,8 @@ const LISTS = {
   // Weekly Tending
   await a.open("Zebra");
   const wk = a.$$("#ov .muted").map((x) => x.textContent).find((t) => /Tended|No Weekly History/.test(t)) || "";
-  check(/^Tended 3 of the last 8 weeks\.$/.test(wk.trim()), `Weekly Tending reads the log (${wk.trim()})`);
+  // (E5 #9, test6553: the week it arrived, Sun Nov 1, isn't missed care, so it isn't counted)
+  check(/^Tended 3 of the last 7 weeks\.$/.test(wk.trim()), `Weekly Tending reads the log (${wk.trim()})`);
   check(a.$$("#ov .wkc.y").length >= 3, "three tended weeks are marked");
   await a.closeAll();
   // Money: springtail purchases

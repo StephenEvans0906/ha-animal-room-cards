@@ -62,11 +62,11 @@ const run = (a, svc, d) => a.w.IsoApp.local.hass.connection.sendMessagePromise({
 
   // 6. free tier at 3 of 3: split into an existing colony with a name left in the new bin's box
   const f = await boot({ freeColonies: 3, previewFree: true });
-  for (const n of ["Alpha", "Bravo", "Charlie"]) await run(f, "isopod_add", { species: n, count: "20", guide: "laevis-dairy-cow" }); // (one guide entry: Keep Lines Pure, test2200)
+  for (const n of ["Dairy Cow", "Dairy Cow #2", "Dairy Cow #3"]) await run(f, "isopod_add", { species: n, count: "20", guide: "laevis-dairy-cow" }); // (one guide entry and one morph: Keep Lines Pure, test2200; E5: names of two morphs on one entry stay apart, test6550)
   await tick(200);
-  const fa = f.card._model().bins.find((x) => x.summary === "Alpha");
-  const ok = await f.card._split(fa, "5", "Bravo", "Leftover Name", "", ""); await tick(200);
-  check(ok !== false && !/Free Version/.test(f.toast()), `a split into Bravo goes through (${f.toast()})`);
+  const fa = f.card._model().bins.find((x) => x.summary === "Dairy Cow");
+  const ok = await f.card._split(fa, "5", "Dairy Cow #2", "Leftover Name", "", ""); await tick(200);
+  check(ok !== false && !/Free Version/.test(f.toast()), `a split into Dairy Cow #2 goes through (${f.toast()})`);
   const ok2 = await f.card._split(fa, "5", "\u0001new", "Delta", "", ""); await tick(100);
   check(ok2 === false && /Free Version/.test(f.toast()), "a split into a new bin at the limit is still refused");
 

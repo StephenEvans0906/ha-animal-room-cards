@@ -170,12 +170,30 @@ const preAdded = (d, added) => d.event === "Count Update" && String(d.date || ""
 const evSk = (d) => (isFinite(+d.sortKey) && +d.sortKey ? +d.sortKey : d.date ? dnum(d.date) : 0);
 // (a stored How Many is read with the one quantity reader: "1,000" is a thousand, as Money counts it; R6 U10)
 const subQty = (d) => (String(d.qty ?? "").trim() === "" ? null : countParse(d.qty).n);
+// (IsoLogic.ents' cache: per list array, the items and descriptions it was built from, and the entries by bin)
+const ENTS = typeof WeakMap === "function" ? new WeakMap() : { get: () => null, set: () => {} };
+const entsSame = (c, l) => {
+  if (c.items.length !== l.length) return false;
+  for (let i = 0; i < l.length; i++) { const it = l[i]; if (it !== c.items[i] || (it && it.description) !== c.desc[i]) return false; }
+  return true;
+};
+const entsBuild = (l) => {
+  const by = new Map(), items = l.slice(), desc = items.map((it) => it && it.description);
+  for (const it of items) { const d = parse(it && it.description); if (d.type !== "event") continue; const k = d.species; if (!by.has(k)) by.set(k, []); by.get(k).push({ it, d }); }
+  for (const g of by.values()) g.sort((a, b) => evSk(a.d) - evSk(b.d) || String(a.d.id || "").localeCompare(String(b.d.id || "")));
+  return { items, desc, by };
+};
 const IsoLogic = {
   buyCounts,
-  // the bin's JSON entries, oldest first
+  // the bin's JSON entries, oldest first. (E5 scale: the log is parsed once and split by bin, kept until an entry changes;
+  // asked per bin and per job on every draw, it parsed the whole log each time: 5 s a tap after a year of 60 bins. The
+  // entries are shared between callers, so they are read, never changed: a change is a copy, as repairFx makes)
   ents(items, name) {
-    return (items || []).map((it) => ({ it, d: parse(it && it.description) })).filter((x) => x.d.type === "event" && x.d.species === name)
-      .sort((a, b) => evSk(a.d) - evSk(b.d) || String(a.d.id || "").localeCompare(String(b.d.id || "")));
+    const l = Array.isArray(items) ? items : [];
+    let c = ENTS.get(l);
+    if (!c || !entsSame(c, l)) { c = entsBuild(l); ENTS.set(l, c); }
+    const g = c.by.get(name);
+    return g ? g.slice() : [];
   },
   // one entry's effect on a count {n, text}: a Count Update sets it, a Sold / Traded / Loss takes from it (never below 0)
   step(c, d) {
@@ -341,12 +359,15 @@ const wholeErr = (t, label, min = 0, max = 100000) => {
   return n < min || n > max ? `${label} Must Be ${min.toLocaleString("en-US")} To ${max.toLocaleString("en-US")}` : "";
 };
 const moneyNum = (t) => String(t == null ? "" : t).trim().replace(/^\$\s*/, "").replace(/,/g, "");
-const inputErr = (ev, q, input, today) => {
+// (E5: a springtail culture of thousands is never counted: its Count may be words, "Lots" or "Booming", kept as typed and
+// shown Not Counted; a colony's count still needs a number)
+const cultureWords = (t) => /^[a-z][a-z .'!-]{0,39}$/i.test(String(t == null ? "" : t).trim()) && countParse(t).n == null;
+const inputErr = (ev, q, input, today, spring) => {
   for (const [k, label] of [["price", "Price"], ["fee", "Fees"]]) { const e = moneyErr(input[k], label); if (e) return e; }
   if (q !== "") {
     if (ev === "Count Update") {
       if (badComma(q)) return "Count: Use A Period For Decimals (3.5)";
-      const c = countParse(q); if (c.n == null) return "Count Must Be A Number, A Range Like 20-30, Or 1.5k";
+      const c = countParse(q); if (c.n == null && !(spring && cultureWords(q))) return "Count Must Be A Number, A Range Like 20-30, Or 1.5k";
       if (c.n > 100000) return "Count Must Be 0 To 100,000";
     } else {
       const e = ev === "Treatment" ? wholeErr(q, "Days", 1, 3650) : wholeErr(q, "How Many"); if (e) return e;
@@ -370,7 +391,7 @@ const isoLog = (bin, input, opts = {}) => {
   // never saved as a line that moves nothing)
   const ev0 = String(input.event == null ? "" : input.event).trim(), ev = evOf(ev0), n = tr(input.note), q0t = tr(input.quantity), sp = tr(input.species);
   if (!ev) return { ok: false, error: ev0 ? `${ev0.slice(0, 40)} Isn't An Event The Log Takes (Like Sold, Protein Or Misted & Fed)` : "Pick An Event (Like Sold, Protein Or Misted & Fed)" };
-  const bad = inputErr(ev, q0t, input, today); if (bad) return { ok: false, error: bad };
+  const bad = inputErr(ev, q0t, input, today, !!(bin && parse(bin.description).kind === "springtail")); if (bad) return { ok: false, error: bad };
   const q = ev !== "Count Update" && q0t !== "" ? String(wholeNum(q0t)) : q0t;
   // (a price of 0 is kept on a sale, trade or purchase: a gift or free cuttings shows Free, not Missing Price)
   const p0 = moneyNum(input.price), p = p0 !== "" && +p0 === 0 && ["Sold", "Traded", "Bought"].includes(ev) ? "0" : typed(p0);
@@ -674,10 +695,17 @@ const mixedKinds = (binName, logItems, bins = []) => {
 // two bins hold the same species and line (what script.isopod_log checks on a Split In; the card's own line check also asks
 // the guide): springtail or isopod alike; the same guide id when both have one, else the same name (no "#n", no Line), and
 // no two scientific names; and the same Line (or none on both)
-const binKey = (name, d) => { const o = d && typeof d === "object" ? d : {}; return { spring: o.kind === "springtail", guide: typeof o.guide === "string" ? o.guide : "", sci: sciOf(o.care), sp: speciesPart(name).toLowerCase().replace(/\s+/g, " "), line: lineKey(o.line || nameLine(name)) }; };
+// (E5: two morphs can share one guide entry, "Orange Dairy Cow" and "Dairy Cow" both linked to Dairy Cow, so with one guide
+// id the names must still name the same morph: a word one name has and the other hasn't is another morph, unless it is the
+// guide id's or the scientific name's; plain words, "#n", a Line, a letter, a number and "F2" tell bins apart, not morphs)
+const spWords = (name) => nameWords(speciesPart(name).replace(/\bline\s+[a-z0-9]+\b/gi, " ")).filter((x) => !PLAIN_WORDS.includes(x) && !/^(\d+|[a-z]|f\d+)$/.test(x));
+const guideWords = (o) => (o && typeof o === "object" ? [typeof o.guide === "string" ? o.guide.replace(/-/g, " ") : "", sciOf(o.care)] : []).flatMap(nameWords);
+// → the words that make two names two morphs ([] = the same morph)
+const morphDiff = (wa, wb, excuse) => { const a = new Set(wa), b = new Set(wb), ok = new Set(excuse || []); return [...[...a].filter((x) => !b.has(x)), ...[...b].filter((x) => !a.has(x))].filter((x) => !ok.has(x)); };
+const binKey = (name, d) => { const o = d && typeof d === "object" ? d : {}; return { spring: o.kind === "springtail", guide: typeof o.guide === "string" ? o.guide : "", sci: sciOf(o.care), sp: speciesPart(name).toLowerCase().replace(/\s+/g, " "), line: lineKey(o.line || nameLine(name)), w: spWords(name), gw: guideWords(o) }; };
 const sameLine = (a, b) => {
   if (a.spring !== b.spring) return false;
-  if (a.guide && b.guide) { if (a.guide !== b.guide) return false; }
+  if (a.guide && b.guide) { if (a.guide !== b.guide) return false; if (a.w && b.w && morphDiff(a.w, b.w, [...(a.gw || []), ...(b.gw || [])]).length) return false; }
   else if ((a.sci && b.sci && a.sci !== b.sci) || a.sp !== b.sp) return false;
   return a.line === b.line;
 };
@@ -781,7 +809,7 @@ const MAINT_WD = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 // "Mon, Fri · Closest" (or "Off")
 const maintLabel = (set) => { const s = maintNorm(set); return maintOn(s) ? `${s.days.map((d) => MAINT_WD[d - 1]).join(", ")} · ${s.mode[0].toUpperCase()}${s.mode.slice(1)}` : "Off"; };
 
-const api = { quarBad, LOG_EVENTS, evOf, BUY_CATS, SALE_CATS, catOf, isoCat, binNameErr, restoreJunk, restoreFix, everyOf, schedEvery, SCHED_DEF, tgtRange, moistOf, MOISTS, quarOf, badComma, moneyErr, moneyNum, priceOf, qtyOf, wholeNum, wholeErr, isMixed, mixedKinds, twoLines, twoNames, baseName, nameLine, speciesPart, lineKey, sciOf, nameWords, PLAIN_WORDS, ownWords, buyCheck, splitNameCheck, binKey, sameLine, dupRename, nameFold, countParse, binCount, careIso, badDate, badDateSay, IsoLogic, DATE_EV, PROB_EV, CNT_EV, weekStartOf, binId, isoLog, evSk, maintNorm, maintOn, maintSnap, maintGap, maintLabel, maintLands, maintLandsTxt, MAINT_WD };
+const api = { cultureWords, spWords, guideWords, morphDiff, quarBad, LOG_EVENTS, evOf, BUY_CATS, SALE_CATS, catOf, isoCat, binNameErr, restoreJunk, restoreFix, everyOf, schedEvery, SCHED_DEF, tgtRange, moistOf, MOISTS, quarOf, badComma, moneyErr, moneyNum, priceOf, qtyOf, wholeNum, wholeErr, isMixed, mixedKinds, twoLines, twoNames, baseName, nameLine, speciesPart, lineKey, sciOf, nameWords, PLAIN_WORDS, ownWords, buyCheck, splitNameCheck, binKey, sameLine, dupRename, nameFold, countParse, binCount, careIso, badDate, badDateSay, IsoLogic, DATE_EV, PROB_EV, CNT_EV, weekStartOf, binId, isoLog, evSk, maintNorm, maintOn, maintSnap, maintGap, maintLabel, maintLands, maintLandsTxt, MAINT_WD };
 if (typeof module !== "undefined" && module.exports) module.exports = api;
 if (root) root.IsopodLogic = api;
 })(typeof window !== "undefined" ? window : null);

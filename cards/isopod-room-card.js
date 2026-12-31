@@ -4,7 +4,7 @@
 const { esc, parse, todayStr, dnum, addDays, daysBetween, prettyShort, prettyIn, fmtMoney, readNum: readNum0, readDate, realDate, RoomCardBase, STYLE } = window.ARC;
 
 // the bin rules (app/www/isopodlogic.js, loaded first in the bundle)
-const { badComma, catOf, isoCat, quarBad, everyOf, priceOf, qtyOf, countParse, binCount, careIso, badDate, badDateSay, IsoLogic, DATE_EV, PROB_EV, CNT_EV, weekStartOf, binId, twoLines, twoNames, maintSnap, maintOn, baseName, speciesPart, nameLine, lineKey, sciOf, buyCheck, splitNameCheck, isMixed, mixedKinds, maintLandsTxt, schedEvery: schedEvery0, quarOf, tgtRange, moistOf, binNameErr } = window.IsopodLogic;
+const { cultureWords, spWords, guideWords, morphDiff, badComma, catOf, isoCat, quarBad, everyOf, priceOf, qtyOf, countParse, binCount, careIso, badDate, badDateSay, IsoLogic, DATE_EV, PROB_EV, CNT_EV, weekStartOf, binId, twoLines, twoNames, maintSnap, maintOn, baseName, speciesPart, nameLine, lineKey, sciOf, buyCheck, splitNameCheck, isMixed, mixedKinds, maintLandsTxt, schedEvery: schedEvery0, quarOf, tgtRange, moistOf, binNameErr } = window.IsopodLogic;
 // every number box (D9, Stephen 26 Dec): a comma is thousands only before exactly three digits; "1,5" is refused, never 15 or 1.5
 const readNum = (text, kind, label) => (badComma(text) ? { err: `⚠️ ${label}: Use A Period For Decimals (3.5)` } : readNum0(text, kind, label));
 // Maintenance Days (tests 2960-2962): the phone app's setting (isoapp.js IsoApp.maint); the dashboard has none, so nothing moves there
@@ -116,6 +116,7 @@ const showDate = (v) => { const i = careIso(v); return i ? prettyIn(i) : badDate
 const MONEY_FOLD = (x) => String(x || "").trim().replace(/\s+/g, " ").toLowerCase();
 // care schedules per bin (Edit Bin, stored in every {mist, protein, calcium, topup}; blank = the default, 0 = none):
 // [key, the bin's date field, what is due, the event that does it, default days]
+const CULT_COUNT = "Count Must Be A Number, A Range Like 20-30, 1.5k Or Words Like Lots";
 const SCHED = [["mist", "last_care", "Misting", "Misted & Fed", 7], ["protein", "protein", "Protein", "Protein", 14], ["calcium", "calcium", "Calcium", "Calcium", 30], ["topup", "topup", "Top-Up", "Litter / Substrate Top-Up", 30]];
 // (one reader: IsopodLogic.schedEvery, which the Pet Sitter Sheet uses too; "14 days" / "every 14 days" read as 14)
 const schedEvery = (d, k) => schedEvery0(d, k);
@@ -363,7 +364,7 @@ class IsopodRoomCard extends RoomCardBase {
     // not linked: a name the guide is sure of gives the species only (two morphs of one species are still asked about)
     let sci = sciOf(d.care) || (ge && ge.sci ? String(ge.sci).toLowerCase() : "");
     if (!sci && !g && d.kind !== "springtail" && G && G.ready && G.match) { try { const m = G.match(speciesPart(name)), e = m && m.id && G.byId(m.id); if (e && e.sci) sci = String(e.sci).toLowerCase(); } catch (e) { /* no guess */ } }
-    return { mixed: isMixed(d), spring: d.kind === "springtail", guide: g, gname: ge ? ge.n : "", sci, sp: speciesPart(name).toLowerCase(), spName: speciesPart(name), line: String(d.line || nameLine(name) || "").trim() };
+    return { mixed: isMixed(d), spring: d.kind === "springtail", guide: g, gname: ge ? ge.n : "", sci, sp: speciesPart(name).toLowerCase(), spName: speciesPart(name), line: String(d.line || nameLine(name) || "").trim(), w: spWords(name), gw: [...guideWords(d), ...(ge ? [ge.n, ge.sci].flatMap((x) => spWords(x)) : [])] };
   }
   // {ok} the same line, {block, why} two species / morphs / lines, or one it can't tell is the same (never mixed: Stephen's
   // rule, so "can't tell" is refused too, with what would make it tell; ➕ New Bin always works)
@@ -382,6 +383,8 @@ class IsopodRoomCard extends RoomCardBase {
     let same;
     if (a.guide && b.guide) {
       if (a.guide !== b.guide) return block(`${nm(a)} and ${nm(b)} are different species or morphs. Each line keeps its own bin, so mixing them would spoil both lines.`);
+      // (E5: one guide entry can hold two morphs, "Orange Dairy Cow" linked to Dairy Cow: the names must still agree)
+      if (a.w && b.w && morphDiff(a.w, b.w, [...(a.gw || []), ...(b.gw || [])]).length) return block(`${a.spName} and ${b.spName} are different morphs, even though the guide gives both ${nm(a)}'s care. Each line keeps its own bin, so mixing them would spoil both lines.`);
       same = true;
     } else if (a.sci && b.sci && a.sci !== b.sci) return block(`${a.spName} and ${b.spName} are different species. Each line keeps its own bin, so mixing them would spoil both lines.`);
     else same = a.sp === b.sp;
@@ -418,7 +421,9 @@ class IsopodRoomCard extends RoomCardBase {
     const blank = `Leave New Bin blank for ${this._nextBinName(from)}.`;
     if (!k.ok) return k.line ? `⚠️ Lines Stay Separate: ${from} is ${k.line}, so its new bin can't be another line. ${blank}` : `⚠️ Lines Stay Separate: ${target} isn't ${from}'s species or morph. ${blank}`;
     const G = this._ig(), a = this._lineInfo({ summary: from, _d: d });
-    if (G && G.ready && G.match && d.kind !== "springtail") {
+    // (E5: a name that is the source's own species name, "Zebra #2" from a Zebra linked to Chocolate Zebra, is the source's
+    // morph whatever the guide makes of the words)
+    if (G && G.ready && G.match && d.kind !== "springtail" && morphDiff(spWords(target), spWords(from)).length) {
       try { const m = G.match(speciesPart(target)), e = m && m.id && G.byId(m.id); if (e && ((a.guide && e.id !== a.guide) || (!a.guide && a.sci && e.sci && String(e.sci).toLowerCase() !== a.sci))) return `⚠️ Lines Stay Separate: ${target} isn't ${from}'s species or morph. ${blank}`; } catch (e) { /* no guess */ }
     }
     return "";
@@ -482,7 +487,7 @@ class IsopodRoomCard extends RoomCardBase {
   // What Was Fed: the bin's last foods for Protein / Calcium, newest first (each once)
   _lastFoods(name, ev) {
     const seen = new Set(), out = [];
-    const ents = this._items(I_LOG).map((x) => ({ x, d: x._d || parse(x.description) })).filter(({ d }) => d.type === "event" && d.species === name && d.event === ev && String(d.what || "").trim())
+    const ents = IsoLogic.ents(this._items(I_LOG), name).filter(({ d }) => d.event === ev && String(d.what || "").trim())
       .sort((p, q) => (+q.d.sortKey || 0) - (+p.d.sortKey || 0) || String(q.d.date).localeCompare(String(p.d.date)));
     for (const { d } of ents) { const w = String(d.what).trim(), k = w.toLowerCase(); if (!seen.has(k)) { seen.add(k); out.push(w); } if (out.length >= 3) break; }
     return out;
@@ -1039,6 +1044,7 @@ class IsopodRoomCard extends RoomCardBase {
   // ---------- guards (as on the Fish card) ----------
   // typed numbers and dates follow ARC.readNum / ARC.readDate in every form; a refusal always starts with ⚠️
   _rules() { return true; }
+  _isCulture(name) { const b = name && this._items(I_BINS).find((x) => x.summary === name); return !!b && parse(b.description).kind === "springtail"; }
   _refuse(message) { this._toast(String(message).startsWith("⚠️") ? message : `⚠️ ${message}`); }
   _numKind(k) { return { qty: "count", price: "money", fee: "money" }[k] || "value"; }
   // Edit Entry: a Count Update's count may be a range or 1.5k, as in the Log form
@@ -1046,8 +1052,9 @@ class IsopodRoomCard extends RoomCardBase {
     const ev = this.shadowRoot && this.shadowRoot.getElementById("le_event");
     if (k === "qty" && ev && ev.value === "Count Update") {
       if (badComma(v)) return { err: "⚠️ Count: Use A Period For Decimals (3.5)" };
-      const c = countParse(v);
-      if (c.n == null) return { err: "⚠️ Count Must Be A Number, A Range Like 20-30, Or 1.5k" };
+      const c = countParse(v), le = this._items(I_LOG).find((x) => x.uid === this._state.editLog), spring = this._isCulture(le ? parse(le.description).species : "");
+      if (c.n == null && !(spring && cultureWords(v))) return { err: `⚠️ ${spring ? CULT_COUNT : "Count Must Be A Number, A Range Like 20-30, Or 1.5k"}` };
+      if (c.n == null) return { v: titleName(v) };
       if (c.n > 100000) return { err: "⚠️ Count Must Be 0 To 100,000" };
       return { v: c.text ? v : c.n };
     }
@@ -1185,11 +1192,15 @@ class IsopodRoomCard extends RoomCardBase {
   // cached between renders while the lists and the day are the same (the arrays are new whenever data arrives)
   _model() {
     // (keyed on what the lists hold, not only on the arrays: a list changed in place still draws fresh)
-    const sig = (eid) => (this._data && this._data[eid] || []).map((x) => (x ? `${x.uid}\u0001${x.summary}\u0001${x.status}\u0001${x.description}` : "")).join("\u0002");
-    const k = [sig(I_BINS), sig(I_LOG), todayStr()], c = this._mc;
-    if (c && c.k.every((x, i) => x === k[i])) return c.v;
+    // (E5 scale: compared field by field with what it was built from, never joined into one string: that cost 4 ms a call
+    // with a year's log, and a tap asks 140 times)
+    const lst = (eid) => (this._data && this._data[eid]) || [];
+    const take = (eid) => { const l = lst(eid), o = new Array(l.length * 4); for (let i = 0; i < l.length; i++) { const x = l[i] || {}; o[4 * i] = x.uid; o[4 * i + 1] = x.summary; o[4 * i + 2] = x.status; o[4 * i + 3] = x.description; } return o; };
+    const same = (eid, o) => { const l = lst(eid); if (!o || o.length !== l.length * 4) return false; for (let i = 0; i < l.length; i++) { const x = l[i] || {}; if (o[4 * i] !== x.uid || o[4 * i + 1] !== x.summary || o[4 * i + 2] !== x.status || o[4 * i + 3] !== x.description) return false; } return true; };
+    const c = this._mc, day = todayStr();
+    if (c && c.day === day && same(I_BINS, c.bins) && same(I_LOG, c.log)) return c.v;
     const v = this._modelBuild();
-    this._mc = { k, v };
+    this._mc = { day, bins: take(I_BINS), log: take(I_LOG), v };
     return v;
   }
   _modelBuild() {
@@ -1316,8 +1327,13 @@ class IsopodRoomCard extends RoomCardBase {
     // after 5 weeks of tending it said "No Weekly History Yet", l-beginner)
     if (!recent.length) { const first = iAddedIso((b._d || {}).added) || mf.filter(Boolean).sort()[0] || ""; const fw = first ? weekStartOf(first) : ws; recent = Array.from({ length: 8 }, (_, i) => addDays(ws, -7 * (i + 1))).filter((wk) => wk >= fw).map((wk) => ({ week: wk, done: [], missed: inWk(wk) ? [] : [name] })); }
     const thisDone = inWk(ws) || (lc ? lc >= ws : b.status === "completed" && !(iAddedIso((b._d || {}).added) >= ws));
-    const cells = [cell("This Wk", thisDone ? true : null, true)].concat(recent.map((w) => cell(prettyShort(w.week), w.done.includes(name) || inWk(w.week) ? true : w.missed.includes(name) ? false : null)));
-    const tended = recent.filter((w) => w.done.includes(name) || inWk(w.week)).length, counted = recent.filter((w) => w.done.includes(name) || w.missed.includes(name) || inWk(w.week)).length;
+    // (E5: a week of the trip, Away Mode or the gap marked as away, isn't missed care, and nor is the week the colony
+    // arrived: an untended one shows ✈️ / · and isn't counted)
+    let tr = null; try { tr = window.IsoRoom && window.IsoRoom.trip ? window.IsoRoom.trip() : null; } catch (e) { tr = null; }
+    const aw = (wk) => !!tr && tr.from <= addDays(wk, 6) && wk <= tr.to, addWk = iAddedIso((b._d || {}).added) ? weekStartOf(iAddedIso((b._d || {}).added)) : "";
+    const ok = (w) => w.done.includes(name) || inWk(w.week), miss = (w) => !ok(w) && w.missed.includes(name) && !aw(w.week) && !(addWk && w.week <= addWk);
+    const cells = [cell("This Wk", thisDone ? true : null, true)].concat(recent.map((w) => (!ok(w) && aw(w.week) ? `<span class="wkc u"><b>✈️</b><small>${esc(prettyShort(w.week))}</small></span>` : cell(prettyShort(w.week), ok(w) ? true : miss(w) ? false : null))));
+    const tended = recent.filter(ok).length, counted = recent.filter((w) => ok(w) || miss(w)).length;
     return `${this._sect("Weekly Tending")}<div class="wk">${cells.join("")}</div>
       <div class="muted">${counted ? `Tended ${tended} of the last ${counted} week${counted === 1 ? "" : "s"}.` : "No Weekly History Yet"}</div>`;
   }
@@ -1674,6 +1690,18 @@ class IsopodRoomCard extends RoomCardBase {
     if (("line" in ch && twoLines(ch.line)) || ("gen" in ch && twoLines(ch.gen))) { this._refuse(ONE_LINE); return; }
     if (ch.line) ch.line = titleName(ch.line);
     if (ch.gen) ch.gen = /^f\d+$/i.test(ch.gen) ? ch.gen.toUpperCase() : ch.gen;
+    // (E5: a rename that makes the bin another line or morph, "Dairy Cow (Line C)" → "Dairy Cow (Line A) #9", moves its
+    // animals into that line for selling and splits: it is said first, and a second Save does it)
+    if (renamed && !mixOn) {
+      const lnWas = String(base.line || nameLine(b.summary) || "").trim(), lnNow = String(("line" in ch ? ch.line : base.line) || nameLine(newName) || "").trim();
+      const lineMove = !!lnWas && lineKey(lnWas) !== lineKey(lnNow), sp = spWords(b.summary).length && spWords(newName).length ? morphDiff(spWords(b.summary), spWords(newName), guideWords(base)) : [];
+      const say = lineMove ? (lnNow ? `This makes ${b.summary} part of ${titleName(lnNow)}: its animals will be sold and split as ${titleName(lnNow)}.` : `This takes ${b.summary} out of ${titleName(lnWas)}: its animals will no longer be sold or split as ${titleName(lnWas)}.`)
+        : sp.length ? `This makes ${b.summary} ${speciesPart(newName)}: its animals will be sold and split as ${speciesPart(newName)}.` : "";
+      const okKey = `${b.uid}\u0001${newName}\u0001${lnNow}`;
+      // (asked again after Edit is closed and opened: the second Save is the same edit's)
+      if (say && !(this._renameOk && this._renameOk.k === okKey && this._renameOk.ed === s.edBase)) { this._renameOk = { k: okKey, ed: s.edBase }; this._refuse(`Another Line Or Morph? ${say} Tap Save again to rename it.`); return; }
+    }
+    this._renameOk = null;
     // Added: a date (as the date box gives it), or the older "Dec 7" style already on a bin
     if (ch.added && !iAddedIso(ch.added)) { this._refuse("Added Must Be A Date Like 2026-12-07"); return; }
     if (ch.added && /^\d{4}-/.test(ch.added) && !this._okDate(ch.added, { label: "Added Date" })) return;
@@ -1683,8 +1711,10 @@ class IsopodRoomCard extends RoomCardBase {
       if (badComma(ch.count)) { this._refuse("Count: Use A Period For Decimals (3.5)"); return; }
       const c = countParse(ch.count);
       // the log form's rule: a number, a range or 1.5k (a count with no number can't be counted by)
-      if (c.n == null) { this._refuse("Count Must Be A Number, A Range Like 20-30, Or 1.5k"); return; }
+      const spring = base.kind === "springtail";
+      if (c.n == null && !(spring && cultureWords(ch.count))) { this._refuse(spring ? CULT_COUNT : "Count Must Be A Number, A Range Like 20-30, Or 1.5k"); return; }
       if (c.n != null && c.n > 100000) { this._refuse("Count Must Be 0 To 100,000"); return; }
+      if (c.n == null) ch.count = titleName(ch.count);
       logCount = c.n != null && !c.text ? c.n : ch.count;
       delete ch.count;
     }
@@ -2129,12 +2159,13 @@ class IsopodRoomCard extends RoomCardBase {
     if (binNameErr(species)) { this._refuse(binNameErr(species)); return; }
     const mixed = !!s.newMixed && (r.getElementById("newkind") || {}).value !== "springtail";
     if (!mixed && twoNames(species)) { this._refuse(NAME_ONE_LINE); return; }
-    if (this._items(I_BINS).some((b) => String(b.summary || "").toLowerCase() === species.toLowerCase())) { this._toast(`⚠️ ${species} Is Already A Bin`); return; }
+    { const dup = this._items(I_BINS).find((b) => String(b.summary || "").toLowerCase() === species.toLowerCase()); if (dup) { this._toast(`⚠️ ${species} Is Already A Bin${parse(dup.description).archived ? " In Archived: Open It There To Unarchive" : ""}`); return; } }
     const sz = readNum(sizeRaw, "count", "Starter Size"); if (sz.err) { this._toast(sz.err); return; }
     const pr = readNum(priceRaw, "money", "What I Paid"); if (pr.err) { this._toast(pr.err); return; }
     if (countParse(count).n > 100000 || /^(~|≈|about\s*|approx\.?\s*)?\s*-\s*\d/i.test(count)) { this._refuse("Rough Count Must Be 0 To 100,000"); return; }
     if (count && badComma(count)) { this._refuse("Rough Count: Use A Period For Decimals (3.5)"); return; }
-    if (count && countParse(count).n == null) { this._refuse("Rough Count Must Be A Number, A Range Like 20-30, Or 1.5k"); return; }
+    const culture = (r.getElementById("newkind") || {}).value === "springtail";
+    if (count && countParse(count).n == null && !(culture && cultureWords(count))) { this._refuse(culture ? `Rough ${CULT_COUNT}` : "Rough Count Must Be A Number, A Range Like 20-30, Or 1.5k"); return; }
     const data = { species, count: count || (sz.v ? String(sz.v) : "") };
     if ((r.getElementById("newkind") || {}).value === "springtail") { const ok = await this._addCulture(species, data, pr.v, sz.v); if (ok && rack) await this._setRack(species, rack); return ok; }
     if (sz.v != null) data.starterSize = sz.v;
@@ -2196,10 +2227,10 @@ class IsopodRoomCard extends RoomCardBase {
     if (qty && event === "Count Update") {
       // a count may be a range or 1.5k (saved as typed, read as its number); plain text has no number to count by
       if (badComma(qty)) { this._refuse("Count: Use A Period For Decimals (3.5)"); return false; }
-      const c = countParse(qty);
-      if (c.n == null) { this._refuse("Count Must Be A Number, A Range Like 20-30, Or 1.5k"); return false; }
+      const c = countParse(qty), spring = this._isCulture(name);
+      if (c.n == null && !(spring && cultureWords(qty))) { this._refuse(spring ? CULT_COUNT : "Count Must Be A Number, A Range Like 20-30, Or 1.5k"); return false; }
       if (c.n > 100000) { this._refuse("Count Must Be 0 To 100,000"); return false; }
-      q = c.text ? qty : c.n;
+      q = c.text || c.n == null ? titleName(qty) : c.n;
     } else if (qty) {
       const x = readNum(qty, "count", "How Many"); if (x.err) { this._toast(x.err); return false; }
       q = x.v;
@@ -2490,6 +2521,19 @@ class IsopodRoomCard extends RoomCardBase {
     r.getElementById("sship")?.addEventListener("toggle", shKeep);
     ["sh_date", "sh_pack", "sh_car", "sh_trk"].forEach((id) => r.getElementById(id)?.addEventListener("input", shKeep));
     r.getElementById("sh_pack")?.addEventListener("change", shKeep);
+    // (E5: a sale from a claim fills Total Received with the claim's price, which has no shipping: while Total Received is
+    // still what the form filled in, Shipping Charged is added to it, since Total Received includes it)
+    const pre = s.modal === "sale" && s.salePre && s.salePre.claim && typeof s.salePre.price === "number" ? s.salePre : null, shIn = r.getElementById("sh_in"), spr = r.getElementById("sprice");
+    if (pre && shIn && spr) {
+      const money2 = (x) => String(Math.round(x * 100) / 100);
+      let auto = spr.value;
+      shIn.addEventListener("input", () => {
+        if (spr.value.trim() !== auto) return; // (typed over: the keeper's own total stays)
+        const t = shIn.value.trim(), x = t && !badComma(t) ? readNum(t, "money", "") : { v: 0 };
+        if (x.err || !(x.v >= 0)) return;
+        auto = money2(pre.price + (x.v || 0)); spr.value = auto;
+      });
+    }
     r.querySelectorAll("[data-open]").forEach((el) => el.addEventListener("click", () => {
       Object.assign(s, { open: el.dataset.open, modal: null, ev: EVENTS[0], confirmDel: null, editing: null, confirmArch: null, editLog: null, recentN: 12, fromSearch: s.modal === "search", editCare: null, jobFor: null, jobEdit: null, arriving: null, confirmCancelOrder: null });
       this._render();

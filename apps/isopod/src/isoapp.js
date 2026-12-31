@@ -202,7 +202,7 @@
   // restore has everything
   function backupDoc({ skipSamples = false } = {}) {
     const l = store.lists, keep = skipSamples ? notSample() : () => true;
-    return { format: "isopod-backup", v: 1, app: CFG.appName, made: new Date().toISOString(), lists: { bins: l.tanks.filter((x) => keep("tanks", x)), log: l.log.filter((x) => keep("log", x)), supplies: l.supplies.filter((x) => keep("supplies", x)), deleted: l.deleted, notes: [] }, sitter: SITTER, buyers: BUYERS, room: ROOM, remind: { on: pref("remind") === "on", at: /^\d{2}:\d{2}$/.test(pref("remindAt") || "") ? pref("remindAt") : "09:00" }, maint: maint(), ...(ARC.ISOOWN ? { ownSpecies: ARC.ISOOWN.all() } : {}) };
+    return { format: "isopod-backup", v: 1, app: CFG.appName, made: new Date().toISOString(), lists: { bins: l.tanks.filter((x) => keep("tanks", x)), log: l.log.filter((x) => keep("log", x)), supplies: l.supplies.filter((x) => keep("supplies", x)), deleted: l.deleted, notes: [] }, sitter: SITTER, buyers: BUYERS, room: ROOM, remind: { on: pref("remind") === "on", at: /^\d{2}:\d{2}$/.test(pref("remindAt") || "") ? pref("remindAt") : "09:00", each: pref("remEach") === "1" }, maint: maint(), ...(ARC.ISOOWN ? { ownSpecies: ARC.ISOOWN.all() } : {}) };
   }
   // the backup file: the lists plus every photo on this phone (photos stay on the phone otherwise, never synced)
   const PHOTO_KEY = /^(tank:iso-[^:]+|row:iso-[^:]+:[^:]+)$/, PHOTO_DATA = /^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/;
@@ -304,7 +304,7 @@
       const to = halves.get(k.replace(/\u0001Split$/, "\u0001Split In")); if (to == null || to === from) continue;
       const a = byName.get(from) || {}, b = byName.get(to) || {};
       if (LG.isMixed && LG.isMixed(b)) continue; // (a Mixed Bin takes any split in)
-      const other = (a.kind === "springtail") !== (b.kind === "springtail") || (a.guide && b.guide ? a.guide !== b.guide : sp(from) !== sp(to)) || (a.line && b.line && fold(a.line).replace(/^line /, "") !== fold(b.line).replace(/^line /, ""));
+      const other = (a.kind === "springtail") !== (b.kind === "springtail") || (a.guide && b.guide ? a.guide !== b.guide || !!(LG.morphDiff && LG.morphDiff(LG.spWords(from), LG.spWords(to), [...LG.guideWords(a), ...LG.guideWords(b)]).length) : sp(from) !== sp(to)) || (a.line && b.line && fold(a.line).replace(/^line /, "") !== fold(b.line).replace(/^line /, ""));
       if (other) out.push({ bin: to, key: `split:${k}`, kind: "split", what: from });
     }
     for (const e of ents) {
@@ -423,7 +423,7 @@
       if (!k.endsWith("\u0001Split")) continue;
       const to = halves.get(k.replace(/\u0001Split$/, "\u0001Split In")); if (to == null || to === from) continue;
       const a = byName.get(from) || {}, b = byName.get(to) || {};
-      const other = (a.kind === "springtail") !== (b.kind === "springtail") || (a.guide && b.guide ? a.guide !== b.guide : sp(from) !== sp(to)) || (a.line && b.line && fold(a.line).replace(/^line /, "") !== fold(b.line).replace(/^line /, ""));
+      const other = (a.kind === "springtail") !== (b.kind === "springtail") || (a.guide && b.guide ? a.guide !== b.guide || !!(LG.morphDiff && LG.morphDiff(LG.spWords(from), LG.spWords(to), [...LG.guideWords(a), ...LG.guideWords(b)]).length) : sp(from) !== sp(to)) || (a.line && b.line && fold(a.line).replace(/^line /, "") !== fold(b.line).replace(/^line /, ""));
       if (other) nCross++;
     }
     // (R9: a renamed colony was kept, so the headline says renamed as well as left out)
@@ -438,7 +438,7 @@
     const sitter = doc.sitter && typeof doc.sitter === "object" && !Array.isArray(doc.sitter) ? sitterNorm(doc.sitter) : null;
     // the daily reminder (newer backups, test1904): {on, at "HH:MM"}; a backup made before it has none, and the phone's
     // setting is kept
-    const rm = doc.remind, remind = rm && typeof rm === "object" && typeof rm.on === "boolean" ? { on: rm.on, at: /^([01]\d|2[0-3]):[0-5]\d$/.test(rm.at || "") ? rm.at : "09:00" } : null;
+    const rm = doc.remind, remind = rm && typeof rm === "object" && typeof rm.on === "boolean" ? { on: rm.on, at: /^([01]\d|2[0-3]):[0-5]\d$/.test(rm.at || "") ? rm.at : "09:00", ...(typeof rm.each === "boolean" ? { each: rm.each } : {}) } : null;
     // the Buyer Book (newer backups): a backup made before it has none, and the phone's is kept
     const buyers = doc.buyers && typeof doc.buyers === "object" && !Array.isArray(doc.buyers) ? buyersNorm(doc.buyers) : null;
     // (R9: a want for a colony Restore renamed follows it, "🐛" → "Colony 🐛", so its ⏳ Waiting chip stays; said on the sheet)
@@ -463,6 +463,8 @@
   async function remindRestore(rm, ask) {
     if (!rm) return "";
     pref("remindAt", rm.at);
+    // (E1: One Reminder Per Colony comes back too; a backup made before it says nothing, and the phone's is kept)
+    if (typeof rm.each === "boolean") pref("remEach", rm.each ? "1" : null);
     if (!rm.on) { pref("remind", null); await remSchedule(); return ""; }
     if (LN) {
       try { let p = await LN.checkPermissions(); if (p.display !== "granted" && ask) p = await LN.requestPermissions(); if (p.display !== "granted") { pref("remind", null); await remSchedule(); return " · 🔕 Reminders Off: Allow Notifications, Then Turn Them On In More"; } }
@@ -600,7 +602,9 @@
       // over the free limit: the keeper picks which stay active (the first ones to start with); the rest go to Archived and
       // Bring Back All returns them after Pro (Stephen, Dec 30 2026). Springtail cultures don't count, so they aren't listed
       const counted = pl.colonies.filter((c) => !c.set.archived && c.data.kind !== "springtail"), keep = impKeep(), k = counted.filter((c) => keep.has(c.row)).length;
-      lines.push(`<p class="pro-why" role="note"><b>The Free Version Keeps ${PRO.limit} Active Colonies: pick the ${room === 1 ? "one" : room} to keep active. The rest go to Archived with their details, and Pro brings them all back.</b></p>
+      // (E5: with no room left there's nothing to pick: "pick the 0" and "0 Of 0 Free" read as broken)
+      if (room < 1) lines.push(`<p class="pro-why" role="note"><b>The Free Version Keeps ${PRO.limit} Active Colonies, And ${PRO.limit} Are Active: There's No Room, So These Go To Archived.</b> They keep their details, and Pro (or archiving one) brings them back.</p>`);
+      else lines.push(`<p class="pro-why" role="note"><b>The Free Version Keeps ${PRO.limit} Active Colonies: pick the ${room === 1 ? "one" : room} to keep active. The rest go to Archived with their details, and Pro brings them all back.</b></p>
         <p class="small" id="impickn" aria-live="polite"><b>${k} Of ${room} Free</b></p><ul class="imcols impick">${counted.map((c) => `<li><label class="chk"><input type="checkbox" data-impick="${c.row}" ${keep.has(c.row) ? "checked" : ""} ${!keep.has(c.row) && k >= room ? "disabled" : ""}>${esc(c.name)}</label></li>`).join("")}</ul>`);
     }
     if (pl.dupes) lines.push(`<p class="small">↩️ ${esc(M.plural(pl.dupes, "Colony", "Colonies"))} Already On This Phone (Skipped): ${esc(pl.dupeNames.join(", "))}${pl.dupes > pl.dupeNames.length ? "…" : ""}</p>`);
@@ -689,8 +693,12 @@
   function undoImportSheet() {
     const x = lastImport(), bins = importedBins();
     if (!x || !bins.length) { pref("lastImport", null); render(); toast("Nothing To Undo: The Imported Colonies Are Gone Already"); return; }
-    const names = new Set(bins.map((b) => String(b.summary).toLowerCase())), ents = store.lists.log.filter((it) => names.has(String(recOf(it).species || "").toLowerCase())).length;
-    sheet("↩️ Undo Last Import", `<p>Removes the ${esc(plural(bins.length, "colony", "colonies"))} the import on ${esc(shortDay(x.at))} added, with ${esc(plural(ents, "log entry", "log entries"))} on ${bins.length === 1 ? "it" : "them"} (what you logged since included).</p><p class="muted small">${esc(bins.slice(0, 6).map((b) => b.summary).join(", "))}${bins.length > 6 ? ` and ${bins.length - 6} more` : ""}. Everything else stays as it is.</p>
+    const names = new Set(bins.map((b) => String(b.summary).toLowerCase())), on = store.lists.log.filter((it) => names.has(String(recOf(it).species || "").toLowerCase())), ents = on.length;
+    // (E5: the sales and purchases logged on them since go too, and Money with them: said plainly, before the tap)
+    const LG = window.IsopodLogic || {}, pr = (d) => (LG.priceOf ? LG.priceOf(d.price) : 0) || 0, money = (evs) => { const l = on.map(recOf).filter((d) => d.type === "event" && evs.includes(d.event)); return { n: l.length, sum: Math.round(l.reduce((a, d) => a + pr(d), 0) * 100) / 100 }; };
+    const sold = money(["Sold", "Traded"]), bought = money(["Bought"]), cash = (m) => (ARC.fmtMoney ? ARC.fmtMoney(m.sum) : `$${m.sum}`);
+    const moneySay = [sold.n ? `${plural(sold.n, "sale", "sales")} (${cash(sold)})` : "", bought.n ? `${plural(bought.n, "purchase", "purchases")} (${cash(bought)})` : ""].filter(Boolean).join(" and ");
+    sheet("↩️ Undo Last Import", `<p>Removes the ${esc(plural(bins.length, "colony", "colonies"))} the import on ${esc(shortDay(x.at))} added, with ${esc(plural(ents, "log entry", "log entries"))} on ${bins.length === 1 ? "it" : "them"} (what you logged since included).</p>${moneySay ? `<p class="pro-why" role="note"><b>${esc(moneySay)} logged on ${bins.length === 1 ? "it go" : "them go"} too, and Money loses ${sold.n + bought.n === 1 ? "it" : "them"}.</b> The toast's Undo puts everything back.</p>` : ""}<p class="muted small">${esc(bins.slice(0, 6).map((b) => b.summary).join(", "))}${bins.length > 6 ? ` and ${bins.length - 6} more` : ""}. Everything else stays as it is.</p>
       <button class="btn primary" id="unimgo">↩️ Remove ${esc(plural(bins.length, "Colony", "Colonies"))}</button><button class="btn" id="unimno">Keep Them</button>`);
     $("unimno").onclick = () => { closeSheet(); toast("Kept: Nothing Changed"); };
     $("unimgo").onclick = () => undoImport();
@@ -698,10 +706,10 @@
   async function undoImport() {
     const bins = importedBins();
     if (!bins.length) { closeSheet(); pref("lastImport", null); render(); return; }
-    const names = new Set(bins.map((b) => String(b.summary).toLowerCase()));
+    const names = new Set(bins.map((b) => String(b.summary).toLowerCase())), was = snap(), last = pref("lastImport"), t = Date.now();
     try {
       await local.run(async () => {
-        const ops = [], t = Date.now();
+        const ops = [];
         for (const b of bins) ops.push({ op: "remove", list: "tanks", uid: b.uid });
         for (const it of store.lists.log) if (names.has(String(recOf(it).species || "").toLowerCase())) ops.push({ op: "remove", list: "log", uid: it.uid });
         // (a deletion marker for each, as any delete leaves, so a linked copy knows they're gone)
@@ -711,7 +719,16 @@
       pref("lastImport", null);
       if (card && card._dropUndos) card._dropUndos();
       local.notify(); closeSheet();
-      toast(`↩️ Import Undone: ${bins.length} ${bins.length === 1 ? "Colony" : "Colonies"} Removed`);
+      // (E5: and it can be taken back, as Siphon's can: the colonies and their entries come back, the deletion markers go)
+      const after = JSON.stringify(snap());
+      toast({ message: `↩️ Import Undone: ${bins.length} ${bins.length === 1 ? "Colony" : "Colonies"} Removed`, duration: 10000, action: { text: "Undo", action: async () => {
+        if (JSON.stringify(snap()) !== after) { toast("⚠️ Can't Undo: Something Changed Since"); return; }
+        try {
+          await local.run(async () => { await putBack(was); const marks = (store.lists.deleted || []).filter((it) => { try { return JSON.parse(it.description || "{}").deleted === t; } catch (e) { return false; } }); if (marks.length) await store.applyOps(marks.map((it) => ({ op: "remove", list: "deleted", uid: it.uid }))); });
+          if (last) pref("lastImport", last);
+          local.notify(); toast(`↩️ Put Back: ${plural(bins.length, "Colony", "Colonies")} And Their Log`);
+        } catch (e) { local.notify(); toast(`⚠️ Couldn't Undo: ${(e && e.message) || e}`); }
+      } } });
     } catch (e) { local.notify(); toast(`⚠️ Couldn't Undo: ${(e && e.message) || e}`); }
   }
 
@@ -778,7 +795,8 @@
   // are left out of backup files unless kept, and never count toward the free limit. Remove Samples / Keep Them (with Undo)
   // are on the banner the Colonies and Today pages show.
   const recOf = (it) => { try { return JSON.parse(it.description || "{}") || {}; } catch (e) { return {}; } };
-  const isSampleIt = (it) => recOf(it).sample === true;
+  // (E5 scale: only a record whose text says "sample" is parsed; the log's thousands of entries are asked on every draw)
+  const isSampleIt = (it) => !!it && typeof it.description === "string" && it.description.includes('"sample"') && recOf(it).sample === true;
   const hasSamples = () => ["tanks", "log", "supplies"].some((l) => (store.lists[l] || []).some(isSampleIt));
   // what's not sample data: no sample record, and no entry on a sample colony (entries name their colony)
   function notSample() {
@@ -1043,14 +1061,35 @@
 
   // ---------- the home-screen widget: what's due today ----------
   let widgetTimer = null;
-  // what is due on each of the next n days: the card's schedule, with anything due today (or overdue) carried to the days
-  // after until it's logged (the card puts overdue care on today only; the plan is worked out again after every save)
+  // what is due on each of the next n days: the card's schedule, with anything due on a day (today, overdue, or one of the
+  // days after) carried to every day after it until it's logged (the card lists a job once, on the day it comes due; E2: a
+  // job that comes due on a day the app isn't opened stays on the later reminders and widget days), its days late counted
+  // from that day (an On These Days job from its latest picked day missed, CareJobs.dueOn, as Today counts it)
   function dueByDay(n) {
     let days = []; try { days = card.dueSchedule(n); } catch (e) { return []; }
-    const carry = days.length ? days[0].items.slice() : [];
+    const CJ = window.CareJobs, jobSt = new Map();
+    const stOf = (it) => {
+      if (!CJ || !it.job) return null;
+      if (!jobSt.has(it.bin)) { let l = []; try { const b = card._model().bins.find((x) => x.summary === it.bin); l = b ? card._jobsOf(b) : []; } catch (e) { l = []; } jobSt.set(it.bin, l); }
+      return jobSt.get(it.bin).find((j) => j.id === it.job) || null;
+    };
+    const KIND_ORDER = ["Misting", "Protein", "Calcium", "Top-Up"];
+    let live = []; try { live = card._model().bins.filter((b) => !b._d.archived).map((b) => b.summary); } catch (e) { live = []; }
+    const binIx = (n) => { const k = live.indexOf(n); return k < 0 ? live.length : k; };
+    const carry = [];
     const out = days.map((d, i) => {
       const items = d.items.slice();
-      if (i > 0) for (const it of carry) if (!items.some((x) => x.bin === it.bin && x.kind === it.kind)) items.push(it);
+      for (const c of carry) {
+        if (items.some((x) => x.bin === c.it.bin && x.kind === c.it.kind)) continue;
+        let late = (+c.it.late || 0) + i - c.i;
+        const st = stOf(c.it);
+        if (st && st.job && st.job.weekdays) { const on = CJ.dueOn(st, d.date); if (on && ARC.daysBetween) late = Math.max(0, ARC.daysBetween(on, d.date)); }
+        items.push({ ...c.it, late });
+      }
+      for (const it of d.items) if (!carry.some((c) => c.it.bin === it.bin && c.it.kind === it.kind)) carry.push({ it, i });
+      // (in the card's own order, so a day reads the same whichever day it was planned on)
+      const key = (it) => { const k = KIND_ORDER.indexOf(it.kind), st = it.job ? stOf(it) : null, jl = st ? jobSt.get(it.bin) : null; return [it.job ? 2 : k < 0 ? 1 : 0, binIx(it.bin), it.job ? (jl ? jl.indexOf(st) : 0) : k]; };
+      items.sort((x, y) => { const a = key(x), b = key(y); return a[0] - b[0] || a[1] - b[1] || a[2] - b[2]; });
       const by = Object.create(null); items.forEach((it) => { (by[it.kind] = by[it.kind] || []).push(it.bin); });
       return { date: d.date, items, named: Object.entries(by).map(([k, v]) => `${k}: ${v.join(", ")}`) };
     });
