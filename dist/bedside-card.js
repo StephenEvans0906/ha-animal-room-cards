@@ -156,7 +156,7 @@ if (this._last && n - this._last < 1500) return;
 this._last = n;
 const a = this._c.lights || {};
 if (what === "night" || what === "off") {
-this._call(a.off.service, a.off.data); this._offAt = n; this._page = what === "night" ? "night" : "off"; this._opened = n; this._stay(30);
+const off = (what === "night" && a.night) || a.off; this._call(off.service, off.data); this._offAt = n; this._page = what === "night" ? "night" : "off"; this._opened = n; this._stay(30);
 } else if (what === "back") { this._call(a.back.service, a.back.data, "Putting Them Back"); this._page = "panel"; this._opened = n; }
 else if (what === "room") this._call("homeassistant.toggle", { entity_id: a.room.entity });
 else if (what === "fan") { this._page = "fan"; this._opened = n; }
@@ -183,7 +183,7 @@ ${a.room ? `<button data-do="room" class="${lit ? "on" : ""}" aria-pressed="${!!
 }
 if (this._page === "fan") return ["up", `<div class="in"><div class="top">${clk}<div class="ok">${esc(v.fan_line || "Fan Only")}</div></div><div class="grid">${this._c.fan.items.filter((x) => x.minutes || this._on("fan_on")).map((x) => `<button data-do="fan:${Number(x.minutes)}">${esc(x.name)}</button>`).join("")}</div></div>`];
 if (this._page === "night" || this._page === "off") {
-const on = Number(v.lights_on) || 0, waiting = on && Date.now() - this._offAt < 12000, l = this._page === "night" ? lines(v.still) : [];
+const on = Number(this._page === "night" && v.night_on !== undefined ? v.night_on : v.lights_on) || 0, waiting = on && Date.now() - this._offAt < 12000, l = this._page === "night" ? lines(v.still) : [];
 return ["up done", `<div class="in"><h1>${this._page === "night" ? "Good Night" : "All Off"}</h1><p class="${on && !waiting ? "bad" : ""}">${waiting ? "Turning Lights Off" : on ? `${on} Light${on > 1 ? "s" : ""} Still On` : "Lights Are Off"}</p>
 ${l.map((x) => `<p class="bad">${esc(x)}</p>`).join("")}${this._page === "night" && !l.length && v.still !== undefined && !waiting ? `<p>${esc(v.all_set || "Everything Is Set")}</p>` : ""}<button data-do="back">${ic("mdi:undo-variant")}Put Them Back</button></div>`];
 }

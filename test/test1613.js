@@ -55,6 +55,9 @@ const same = (a, b, m) => assert.strictEqual(JSON.stringify(a), JSON.stringify(b
   assert.match(text(), /Good Night ?Turning Lights Off.*Truck Not Plugged In/); await say("lights_on", 0); assert.match(text(), /Lights Are Off/); await say("still", ""); assert.match(text(), /Everything Is Set/);
   await say("lights_on", 1); later(13000); c._draw(); assert.match(text(), /1 Light Still On/); click("[data-do=back]"); await tick(); same(calls.splice(0), [["script.off", { do: "back" }]]);
   later(2000); failNext = true; click("[data-do=off]"); await tick(); assert.match(text(), /Didn't Work/); calls.length = 0;
+  // Good Night may keep a night light on: its own call and its own count
+  c._c.lights.night = { service: "script.off", data: { do: "off", keep: "light.stove" } }; c._page = "panel"; c._was = ""; c._draw(); later(2000); click("[data-do=night]"); await tick(); same(calls.splice(0), [["script.off", { do: "off", keep: "light.stove" }]]);
+  await say("lights_on", 1); c._v.night_on = 0; later(13000); c._draw(); assert.match(text(), /Lights Are Off/); c._page = "off"; c._draw(); assert.match(text(), /1 Light Still On/); delete c._v.night_on;
   // left alone it goes back to the clock
   later(31000); c._tick(); assert.match(cls(), /clock night/);
   // a press is not redrawn away
