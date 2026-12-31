@@ -172,7 +172,9 @@
     const plans = Array.isArray(doc.plans) ? doc.plans.filter((p) => isObj(p) && typeof p.id === "string" && !scrubTree(p).bad).slice(0, 500) : null;
     // Your Own Species (optional; app/www/ownspecies.js cleans and merges them): passed on as they are
     const ownSpecies = Array.isArray(doc.ownSpecies) ? doc.ownSpecies.filter((x) => isObj(x) && typeof x.id === "string" && !scrubTree(x).bad).slice(0, 500) : null;
-    return { ok: true, lists, counts: countsOf(lists), photos, plans, ownSpecies, sitter, maint, skipped, skippedBy, missing, empty: LISTS.every((n) => !lists[n].length), exported: typeof doc.exported === "string" ? doc.exported : null };
+    // Phone Reminders (on, time, Pro's settings; E1 #2): passed on as they are, the app cleans them (remindIn)
+    const remind = isObj(doc.remind) ? doc.remind : null;
+    return { ok: true, lists, counts: countsOf(lists), photos, plans, ownSpecies, sitter, maint, remind, skipped, skippedBy, missing, empty: LISTS.every((n) => !lists[n].length), exported: typeof doc.exported === "string" ? doc.exported : null };
   }
   // Make one backup record safe for the card, in place. null and "" (the card's "not set") are left as they are.
   function cleanRecord(list, d, opts = {}) {

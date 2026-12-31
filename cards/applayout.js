@@ -1332,7 +1332,8 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
     if (!sales.length && !spends.length) return;
     const per = card._moneyPerNow(), T = MON.totals(sales, spends, per), pp = MON.prev(per), Tp = pp ? MON.totals(sales, spends, pp) : null;
     const vsW = pp ? (pp.k === "month" ? MON.label(pp).slice(0, 3) : pp.a) : "", usd = K.money.usd, sg = K.money.signed;
-    const ch = (kind, c, p, none) => { const x = Tp && (Tp.nSales + Tp.nTrades + Tp.nBuys) ? MON.change(c, p, kind) : null; return !x ? none : x.text === "same" ? `Same As ${vsW}` : x.text === "none" ? `None In ${vsW}` : `${x.text} vs ${vsW}`; };
+    // (a period with nothing logged yet, the morning of the 1st, says its own plain line: never "↓ 100% vs Dec" in red, E2 #6)
+    const ch = (kind, c, p, none) => { const x = Tp && (Tp.nSales + Tp.nTrades + Tp.nBuys) && (T.nSales + T.nTrades + T.nBuys + (T.nRefunds || 0)) ? MON.change(c, p, kind) : null; return !x ? none : x.text === "same" ? `Same As ${vsW}` : x.text === "none" ? `None In ${vsW}` : `${x.text} vs ${vsW}`; };
     const q = (n, a, b) => `${n} ${n === 1 ? a : b}`;
     const tiles = `<div class="k-stats k-3 k-money"><div class="k-stat"><span class="k-stat-n${T.in ? " ok" : ""}${K.money.tileFit(K.money.tileUsd(T.in))}">${K.money.tileUsd(T.in)}</span><span class="k-stat-l">In</span><span class="k-stat-s">${esc(ch("in", T.in, Tp && Tp.in, T.nSales + T.nTrades ? q(T.nSales + T.nTrades, "Sale", "Sales") : "Nothing Sold"))}</span></div>`
       + `<div class="k-stat"><span class="k-stat-n${K.money.tileFit(K.money.tileUsd(T.spent))}">${K.money.tileUsd(T.spent)}</span><span class="k-stat-l">Spent</span><span class="k-stat-s">${esc(ch("spent", T.spent, Tp && Tp.spent, T.nBuys ? q(T.nBuys, "Purchase", "Purchases") : "Nothing Bought"))}</span></div>`

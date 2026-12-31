@@ -235,7 +235,7 @@ const lg = (id, d, i = 1) => rec(`${d.date || "2026-12-01"} · ${id}`, { id, dat
     assert.ok(!J(t.equipmentList).includes("null") && !J(t.doses).includes("null"), J([t.equipmentList, t.doses]));
     assert.deepStrictEqual(t.equipmentList.find((x) => x.name === "Sponge"), { name: "Sponge", kind: "sponge", every: 90 }, "no last: null");
     { const { added, ...h1 } = t.equipmentList.find((x) => x.name === "Heater 1"); assert.deepStrictEqual(h1, { name: "Heater 1", kind: "heater" }, "no every: null"); assert.ok(/^\d{4}-\d\d-\d\d$/.test(added), "a new piece remembers the day it was added (test121)"); }
-    assert.deepStrictEqual(t.doses, [{ what: "Easy Green", unit: "" }], "no amount: null");
+    { const [d0] = t.doses, { added, ...d1 } = d0; assert.deepStrictEqual([d1], [{ what: "Easy Green", unit: "" }], "no amount: null"); assert.ok(/^\d{4}-\d\d-\d\d$/.test(added), "a new dose remembers the day it was added (E3 #7)"); }
     assert.strictEqual(t.livestock.find((x) => x.name === "Mystery Snail").count, null, "count: null (not counted) stays");
   }
 

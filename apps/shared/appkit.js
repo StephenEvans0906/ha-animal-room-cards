@@ -605,6 +605,8 @@ details.k-fsect > summary:focus-visible { outline: 2px solid var(--k-accent); ou
   function vs(cur, prev, prevYm, kind, fallback) {
     const mon = MONTHS[+prevYm.slice(5) - 1].slice(0, 3);
     if (!prev.nIn && !prev.nOut && !prev.nTr && !prev.nFee) return fallback;
+    // nothing logged this month yet (the morning of the 1st): its plain line, never "↓ 100% vs Dec" against a whole month (E2 #6)
+    if (!cur.nIn && !cur.nOut && !cur.nTr && !cur.nFee) return fallback;
     const c = cur[kind], p = prev[kind], d = Math.round((c - p) * 100) / 100;
     if (!d) return `Same As ${mon}`;
     const arrow = d > 0 ? "↑" : "↓";

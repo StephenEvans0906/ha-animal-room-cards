@@ -512,7 +512,8 @@
       ${grp("mghtools", "Tools", `${window.ARC && window.ARC.AWAY ? row("away", "today", "Away Dates", awaySub()) : ""}
       ${sitter ? row("sitter", "sitter", "Pet Sitter Sheet", "Feeding Days And Contacts For A Trip") : ""}
       ${row("maint", "today", "Maintenance Days", maintSub())}
-      ${row("calc", "calc", "Calculators", "Water Change, Dosing, Volume")}`)}
+      ${row("calc", "calc", "Calculators", "Water Change, Dosing, Volume")}
+      ${window.ARC && window.ARC.GUIDE ? row("guide", "leaf", "Species & Plant Guide", "Fish, Shrimp, Snails And Plants: Care And Tankmates") : ""}`)}
       ${grp("mghhelp", "Help", `${row("tips", "sparkle", "Quick Tips", "")}
       ${window.AppUpdate ? row("whatsnew", "sparkle", "What's New", "Notes For Recent Versions") : ""}
       ${row("help", "help", "Help & Feedback", "Report A Problem, Send An Idea")}
@@ -598,7 +599,15 @@
   // what the backups carry besides the lists: the Pet Sitter Sheet's settings, Maintenance Days and Your Own Species
   // (ownspecies.js; a restore merges them by id in store.js importBackup)
   const ownSp = () => { try { const O = window.ARC && window.ARC.OWNSP, a = O ? O.all() : []; return a.length ? { ownSpecies: a } : {}; } catch (e) { return {}; } };
-  const backupExtra = () => { const o = { ...((sitter && sitter.extra()) || {}), ...(maintSaved ? { maint: maintSaved } : {}), ...ownSp() }; return Object.keys(o).length ? o : null; };
+  // Phone Reminders (E1 #2): on, the time and Pro's reminder settings, so a new phone has them as the old one did
+  const remindOut = () => {
+    try {
+      const ls = window.localStorage, r = JSON.parse(ls.getItem("fishroom/pref.reminders") || "null"), o = JSON.parse(ls.getItem("fishroom/pref.remopts") || "null");
+      if (!r && !o) return {};
+      return { remind: { on: !!(r && r.on), ...(r && /^\d\d:\d\d$/.test(r.time) ? { time: r.time } : {}), ...(o && typeof o === "object" ? { opts: o } : {}) } };
+    } catch (e) { return {}; }
+  };
+  const backupExtra = () => { const o = { ...((sitter && sitter.extra()) || {}), ...(maintSaved ? { maint: maintSaved } : {}), ...ownSp(), ...remindOut() }; return Object.keys(o).length ? o : null; };
   window.ARC.fishBackupExtra = backupExtra;
   function sitterOpen(only) {
     if (!sitter) return;
@@ -634,6 +643,11 @@
     if (k === "away") { awayOpen(); return; }
     if (k === "maint") { maintOpen(); return; }
     if (k === "journal") { $("jnopen").click(); moreBack = { grp: "", modal: "journal" }; return; }
+    // the Species & Plant Guide (E3 #13: a beginner looks in More first; also Tanks › ⋮); Back and ✕ come back to More
+    if (k === "guide") {
+      if (!startCard() || !(window.ARC && window.ARC.GUIDE)) { toast({ message: "⏳ Still Opening: Try Again In A Moment" }); return; }
+      navGo("tanks"); window.ARC.GUIDE.open(card, ""); moreBack = { grp: "", modal: "spguide" }; return;
+    }
     moreGo(k);
   }
   // the card tells which tab it shows, how many tasks are due today, and when a full-screen page covers the bottom bar
@@ -1015,6 +1029,7 @@
     await markResult();
     if (parsed.maint) await window.ARC.maintSave(parsed.maint).catch((e) => noteProblem(`Error: Maintenance Days not restored: ${(e && e.message) || e}`)); // (a backup without them keeps the phone's)
     if (sitter && parsed.sitter) await sitter.restore(parsed.sitter).catch((e) => noteProblem(`Error: Pet Sitter Sheet settings not restored: ${(e && e.message) || e}`)); // (a backup without them keeps the phone's)
+    if (parsed.remind) { try { remindIn(parsed.remind); } catch (e) { noteProblem(`Error: Phone Reminders not restored: ${(e && e.message) || e}`); } } // (a backup without them keeps the phone's)
     dataDamaged = false; // the phone now holds a backup that was read whole
     return { counts, saved, limited };
   }
@@ -1244,6 +1259,19 @@
     return { kinds, quiet, single: v.single === true };
   };
   const remOptsSave = (o) => { try { window.localStorage.setItem(REM_OPTS, JSON.stringify(o)); return true; } catch (e) { return false; } };
+  // a backup's Phone Reminders (remindOut) put back on this phone: the plan is made again (and Android or iPhone asks, or
+  // Phone Reminders says, when notifications are off here)
+  function remindIn(r) {
+    if (!r || typeof r !== "object") return;
+    const p = remPref();
+    remSave({ ...p, on: !!r.on, time: /^([01]\d|2[0-3]):[0-5]\d$/.test(r.time) ? r.time : p.time, wasPro: !!(window.SiphonPro && window.SiphonPro.active) });
+    if (r.opts && typeof r.opts === "object") {
+      const kinds = {}; if (r.opts.kinds && typeof r.opts.kinds === "object") REM_KINDS.forEach(([k]) => { if (r.opts.kinds[k] === false) kinds[k] = false; });
+      const quiet = Array.isArray(r.opts.quiet) ? [...new Set(r.opts.quiet.filter((n) => Number.isInteger(n) && n >= 0 && n < 7))].sort() : [];
+      remOptsSave({ kinds, quiet, ...(r.opts.single === true ? { single: true } : {}) });
+    }
+    try { if (LN) { remShow(); remLater(); } } catch (e) {}
+  }
   // which setting a summary line or a task belongs to ("" = always: supplies, rising levels, quarantine done)
   const remLineKind = (l) => (/^Water Changes? Due/.test(l) ? "wc" : /^Top Offs? Due/.test(l) ? "topoff" : /^Feeding Due/.test(l) ? "feed" : /^Gear Due|^Room Equipment Due| · Room Equipment$/.test(l) ? "gear" : /^Doses? Due/.test(l) ? "dose" : /^Tests? Due/.test(l) ? "test" : /^Treatments? Due/.test(l) ? "treat" : "");
   const remRowKind = (r) => { const k0 = String((r && r.key) || "").split("|")[0], k = k0 === "room" ? "gear" : k0; return ["wc", "topoff", "feed", "gear", "dose", "test", "treat"].includes(k) ? k : ""; };
@@ -1341,7 +1369,7 @@
     $("remquiet").innerHTML = REM_DAYS.map((d, i) => `<button type="button" data-d="${i}" aria-pressed="${o.quiet.includes(i) ? "true" : "false"}" aria-label="${REM_DAYS_LONG[i]}">${d}</button>`).join("");
     $("remquiethint").textContent = o.quiet.length ? `No Reminders On ${o.quiet.map((i) => REM_DAYS[i]).join(" · ")}: What's due waits for the next reminder.` : "Reminders come every day something is due.";
     for (const b of $("remstyle").querySelectorAll("button")) b.setAttribute("aria-pressed", String((b.dataset.v === "single") === o.single));
-    $("remstylehint").textContent = o.single ? "One notification with the day's list." : "One notification per task with Log It And Snooze, bundled under the day's list.";
+    $("remstylehint").textContent = o.single ? "One notification with the day's list." : `One notification per task with Log It And Snooze, bundled under the day's list. A day with more than ${REM_GROUP_MAX} due is one summary (Log It is on Today and the widget).`;
   }
   function remShow() {
     if (!LN) return;
@@ -3141,7 +3169,7 @@
     let h = `<div class="sistep">Step 2 Of 2 · Check And Import</div>`;
     h += `<section class="card"><div class="sisum" id="si_sum">${esc(SI.summaryLine(p, newN) || "Nothing To Import")}</div>`;
     // Siphon's own Full Log: say what doesn't come back as it was (D1 #9)
-    if (si.siphonLog) h += `<div class="msg warn" id="si_fulllog" style="margin:10px 0">${esc("This is Siphon's own Full Log: water tests come back with their readings, and every other entry (Added, Losses, Health, Doses…) comes in as a note. To move everything to another phone, use Export → Full Backup, then Phone Data → Restore.")}</div>`;
+    if (si.siphonLog) h += `<div class="msg warn" id="si_fulllog" style="margin:10px 0">${esc("This is Siphon's own Full Log: water tests, water changes, top offs, feedings and purchases come back as they were, and every other entry (Added, Sales, Losses, Health, Doses…) comes in as a note with its details, so livestock counts and Money aren't changed. To move everything to another phone, use Export → Full Backup, then Phone Data → Restore.")}</div>`;
     const c = p.counts, stat = (v, l) => (v ? `<div class="stat"><b>${v.toLocaleString("en-US")}</b><span>${esc(l)}</span></div>` : "");
     const stats = stat(c.test, "Water Tests") + stat(c.wc, "Water Changes") + stat(c.topoff, "Top Offs") + stat(c.feed, "Feedings") + stat(c.added, "Livestock") + stat(c.expense, "Purchases") + stat(c.note, "Notes");
     if (stats) h += `<div class="sistats">${stats}</div>`;

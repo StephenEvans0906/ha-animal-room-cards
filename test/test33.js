@@ -189,7 +189,7 @@ setTimeout(async () => {
     assert.strictEqual(J(ch.waterParams.find((p) => p.k === "c_copper")), J({ k: "c_copper", name: "Copper", unit: "ppm", lo: 0, hi: 0 }), "custom value saved");
     assert.strictEqual(J(ch.waterParams.find((p) => p.k === "po4")), J({ k: "po4", hi: 0.5 }), "upper-only range saved");
     assert.strictEqual(J(ch.fastDays), J(["Sun", "Wed"]), "fasting toggles saved");
-    assert.strictEqual(J(ch.doses), J([{ what: "Seachem Prime", amount: 5, unit: "mL" }]), "doses parsed");
+    assert.strictEqual(J(ch.doses.map(({ added, ...x }) => x)), J([{ what: "Seachem Prime", amount: 5, unit: "mL" }]), "doses parsed"); assert.ok(ch.doses.every((x) => /^\d{4}-\d\d-\d\d$/.test(x.added)), "a new dose remembers the day it was added (E3 #7)");
     assert.ok(!ch.waterParams.some((p) => p.k === "gh"), "removed row not saved");
     assert.ok(!("feedDays" in ch) && !("food" in ch), "unchanged feeding fields not rewritten: " + J(ch));
     // bad range is refused

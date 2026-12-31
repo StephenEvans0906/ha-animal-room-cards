@@ -1498,10 +1498,32 @@ class RoomCardBase extends HTMLElement {
       // with the number rules, what was typed is read the same way it was checked ("1,250.50", "$12")
       const pn = this._rules() ? readNum(g("bprice"), "money", "").v : +price, qn = this._rules() ? readNum(qty, "count", "").v : (qty ? +qty : null);
       const order = live && !!cfg.orders && !!(r.getElementById("border") && r.getElementById("border").checked);
-      const ok = await cfg.onSubmit({ what, price: pn, cat, forVal, qty: qn, note, date, live, isNew, seller, platform, order });
+      // the same animals already Added that day with no price (Livestock › Added, then this Purchase for its price: E3 #8):
+      // asked once, so one betta never counts as two. Just Record The Price saves the money and leaves the count
+      if (live && !isNew && !order && cfg.addedOn && !(forced && (forced.again || forced.priceOnly))) {
+        const n = cfg.addedOn(forVal, what, date || todayStr());
+        if (n > 0) { this._askAdded(r.getElementById("bsave"), n, what, date && date !== todayStr() ? "On That Day" : "Today", (again) => save({ name: what, isNew: false, ...(again ? { again: true } : { priceOnly: true }) })); return; }
+      }
+      const priceOnly = !!(forced && forced.priceOnly);
+      const ok = await cfg.onSubmit({ what, price: pn, cat, forVal, qty: qn, note, date, live: live && !priceOnly, isNew, seller, platform, order });
       if (ok) { s.modal = null; s.bcat = null; s.bfor = ""; s.bwhatSel = null; s.bOrder = false; this._render(); }
     };
     r.getElementById("bsave")?.addEventListener("click", () => save());
+  }
+
+  // ---- "Already Added 1 Betta Today": a Purchase of animals just added without a price (E3 #8); pick(again) ----
+  _askAdded(before, n, what, when, pick) {
+    const r = this.shadowRoot;
+    r.getElementById("dym")?.remove();
+    const box = document.createElement("div");
+    box.className = "dym"; box.id = "dym"; box.setAttribute("role", "alert");
+    box.innerHTML = `<div class="dymq">Already Added ${esc(String(n))} ${esc(what)} ${esc(when)}</div><div class="muted small">Record just what they cost, or add more to the count?</div>
+      <button class="primary" id="dym_yes">Just Record The Price</button><button class="primary alt" id="dym_no">Add Another</button>`;
+    before.parentNode.insertBefore(box, before);
+    box.querySelector("#dym_yes").addEventListener("click", () => { box.remove(); pick(false); });
+    box.querySelector("#dym_no").addEventListener("click", () => { box.remove(); pick(true); });
+    box.scrollIntoView?.({ block: "nearest" });
+    try { box.querySelector("#dym_yes").focus({ preventScroll: true }); } catch (e) { /* no focus here */ }
   }
 
   // ---- "Did you mean…?" for a typed name that is close to one already saved ----
