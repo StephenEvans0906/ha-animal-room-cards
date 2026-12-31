@@ -167,26 +167,45 @@
     }
   }
 
+  // ---------- the phone's own settings files (sitter.json, buyers.json, room.json): a spare copy (<file>.new) is written first,
+  // so a write cut off by a kill or a full phone never loses the old copy; a file that can't be read uses the spare, and one
+  // with no good copy says so at start (store.problems: the start toast and Phone Data) and is kept as <file>.damaged.json
+  // (Duet E13 #8) ----------
+  async function sideRead(file, what) {
+    const B = store.backend, rd = async (f) => { try { return { t: await B.read(f) }; } catch (e) { return { err: e }; } };
+    const ok = (t) => { if (t == null) return null; try { const j = JSON.parse(t); return j && typeof j === "object" && !Array.isArray(j) ? j : null; } catch (e) { return null; } };
+    const main = await rd(file), mj = main.err ? null : ok(main.t);
+    if (mj) return mj;
+    if (!main.err && main.t == null) { const sp = await rd(`${file}.new`), sj = sp.err ? null : ok(sp.t); return sj || {}; } // (nothing saved yet, or only the spare)
+    const sp = await rd(`${file}.new`), sj = sp.err ? null : ok(sp.t);
+    if (sj) return sj;
+    try { if (!main.err && main.t) await B.write(file.replace(/\.json$/, ".damaged.json"), String(main.t)); } catch (e) { /* kept as it was */ }
+    store.problems = store.problems || [];
+    const said = `${file} couldn't be read and had no good spare, so ${what} start empty${!main.err && main.t ? ` (the damaged text was kept as ${file.replace(/\.json$/, ".damaged.json")})` : ""}`;
+    if (!store.problems.includes(said)) store.problems.push(said);
+    return {};
+  }
+  async function sideWrite(file, text) { await store.backend.write(`${file}.new`, text); await store.backend.write(file, text); }
   // ---------- Pet Sitter Sheet details (contacts, notes, dates): sitter.json on this phone, in the backup file, never synced ----------
   const SITTER_FILE = "sitter.json";
   const sitterNorm = (x) => (window.SitterSheet && SitterSheet.norm ? SitterSheet.norm(x) : x && typeof x === "object" && !Array.isArray(x) ? x : {});
   let SITTER = sitterNorm({});
-  async function sitterRead() { try { SITTER = sitterNorm(JSON.parse((await store.backend.read(SITTER_FILE)) || "{}")); } catch (e) { SITTER = sitterNorm({}); } return SITTER; }
-  async function sitterSave(x) { const n = sitterNorm(x); await store.backend.write(SITTER_FILE, JSON.stringify(n)); SITTER = n; widgetSoon(); remSoon(); return true; } // (Away Dates change what's due: isoroom.js)
+  async function sitterRead() { try { SITTER = sitterNorm(await sideRead(SITTER_FILE, "the Pet Sitter Sheet's details")); } catch (e) { SITTER = sitterNorm({}); } return SITTER; }
+  async function sitterSave(x) { const n = sitterNorm(x); await sideWrite(SITTER_FILE, JSON.stringify(n)); SITTER = n; widgetSoon(); remSoon(); return true; } // (Away Dates change what's due: isoroom.js)
   const sitterLoad = () => SITTER;
   // ---------- Buyer Book (names, notes, who's waiting for what): buyers.json on this phone, in the backup file, never synced ----------
   const BUYERS_FILE = "buyers.json";
   const buyersNorm = (x) => (ARC.ISOSELL && ARC.ISOSELL.norm ? ARC.ISOSELL.norm(x) : x && typeof x === "object" && !Array.isArray(x) ? x : {});
   let BUYERS = buyersNorm({});
-  async function buyersRead() { try { BUYERS = buyersNorm(JSON.parse((await store.backend.read(BUYERS_FILE)) || "{}")); } catch (e) { BUYERS = buyersNorm({}); } return BUYERS; }
-  async function buyersSave(x) { const n = buyersNorm(x); await store.backend.write(BUYERS_FILE, JSON.stringify(n)); BUYERS = n; return true; }
+  async function buyersRead() { try { BUYERS = buyersNorm(await sideRead(BUYERS_FILE, "the Buyer Book's buyers")); } catch (e) { BUYERS = buyersNorm({}); } return BUYERS; }
+  async function buyersSave(x) { const n = buyersNorm(x); await sideWrite(BUYERS_FILE, JSON.stringify(n)); BUYERS = n; return true; }
   const buyersLoad = () => BUYERS;
   // Room readings (isoroom.js): room.json on this phone and in the backup file, like sitter.json
   const ROOM_FILE = "room.json";
   const roomNorm = (x) => (window.IsoRoom ? IsoRoom.norm(x) : x && typeof x === "object" && !Array.isArray(x) ? x : {});
   let ROOM = roomNorm({});
-  async function roomRead() { try { ROOM = roomNorm(JSON.parse((await store.backend.read(ROOM_FILE)) || "{}")); } catch (e) { ROOM = roomNorm({}); } return ROOM; }
-  async function roomSave(x) { const n = roomNorm(x); await store.backend.write(ROOM_FILE, JSON.stringify(n)); ROOM = n; return true; }
+  async function roomRead() { try { ROOM = roomNorm(await sideRead(ROOM_FILE, "the room readings")); } catch (e) { ROOM = roomNorm({}); } return ROOM; }
+  async function roomSave(x) { const n = roomNorm(x); await sideWrite(ROOM_FILE, JSON.stringify(n)); ROOM = n; return true; }
   const roomLoad = () => ROOM;
   // ---------- Maintenance Days (tests 2960-2962): {days: [Mon = 1 … Sun = 7], mode}, this phone's setting, in the backup file ----------
   // due dates of routine care (misting, protein, calcium, top-up) move onto these days (IsopodLogic.maintSnap via the card's dueOf)
@@ -1494,6 +1513,8 @@
     const LN = (names) => (Array.isArray(names) && names.length ? ` (${names.map((n) => ({ tanks: "Colonies", log: "Log Entries", supplies: "Supplies", deleted: "Deleted Items" })[n] || n).join(", ")})` : "");
     if (store.undone) parts.push(redo ? `↩️ A change that didn't finish saving last time was undone: ${FishStore.undoneWords(redo)}. Tap Redo to save it now.` : `↩️ A change that didn't finish saving last time was undone${LN(store.undone)}. Check your latest entries.`);
     if (store.recovered) parts.push(`✅ A change that was cut off last time was finished${LN(store.recovered)}.`);
+    // damaged data is said at start too, not only in More › Phone Data (which keeps the details; Duet E13 #7, as Siphon)
+    if (store.problems && store.problems.length) parts.push(`⚠️ Some saved data was damaged: ${store.problems.join(", ")}. Details are in More › Phone Data.`);
     store.undone = null; store.recovered = null;
     if (!parts.length) return;
     let busy = false;
