@@ -142,6 +142,10 @@
     "2d7158a7": {
       "subject": "Livestock row: the name takes the full width on a narrow dashboard before a word is split (test5009 in CI)",
       "covers": "Many fixes"
+    },
+    "01af758a": {
+      "subject": "Livestock row: keep the rule test118 reads; the wrap goes in its own rule",
+      "covers": "skip: dashboard CSS reorder, no change on screen"
     }
   }
 }
