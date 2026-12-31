@@ -1,0 +1,14 @@
+R12 part L: count-carrying entries turned into a Bought "Cubaris" (Supplies) · kit boot · REPO /root/w/cvw
+ok  counted purchase (Isopods 'Starter Culture' 10) → Note, then → Bought: logged "Dec 21 · Dairy Cow · Bought 10 · $30 · Starter Culture" · count 50 · → Note: "✅ Saved: Dec 21 · Dairy Cow · Note · was a purchase · Dairy Cow Count (count 40)
+      → Bought Supplies "Cubaris" 30: "⚠️ This Entry Changed The Colony's Count, So It Can Only Become A Purchase Of Isopods: Delete It And Log The Purchase A · count 40 → 40 · entry {"event":"Note","fx":{"bin":"Dairy Cow","at":1798106400439,"count":40,"countNote":""}} · lineIssues [] · Restore warns ""
+ok  Sold 5 ($10): logged "Dec 21 · Dairy Cow · Sold 5 · $10" · count 35
+      → Bought Supplies "Cubaris" 30: "⚠️ This Entry Changed The Colony's Count, So It Can Only Become A Purchase Of Isopods: Delete It And Log The Purchase A · count 35 → 35 · entry {"event":"Sold","qty":5,"fx":{"bin":"Dairy Cow","at":1798106400351,"count":40,"countNote":""}} · lineIssues [] · Restore warns ""
+ok  Loss 3: logged "Dec 21 · Dairy Cow · Loss 3" · count 37
+      → Bought Supplies "Cubaris" 30: "⚠️ This Entry Changed The Colony's Count, So It Can Only Become A Purchase Of Isopods: Delete It And Log The Purchase A · count 37 → 37 · entry {"event":"Loss","qty":3,"fx":{"bin":"Dairy Cow","at":1798106400283,"count":40,"countNote":""}} · lineIssues [] · Restore warns ""
+ok  Count Update 45: logged "Dec 21 · Dairy Cow · Count Update 45" · count 45
+      → Bought Supplies "Cubaris" 30: "⚠️ This Entry Changed The Colony's Count, So It Can Only Become A Purchase Of Isopods: Delete It And Log The Purchase A · count 45 → 45 · entry {"event":"Count Update","qty":45,"fx":{"bin":"Dairy Cow","at":1798106400276,"count":40,"countNote":""}} · lineIssues [] · Restore warns ""
+ok  control: Note (no count effect): logged "Dec 21 · Dairy Cow · Note · hello" · count 40
+      → Bought Supplies "Cubaris" 30: "✅ Saved: Dec 21 · Dairy Cow · Bought 30 · $30 · Cubaris · hello" · count 40 → 40 · entry {"event":"Bought","what":"Cubaris","cat":"Supplies","qty":30,"fx":{"bin":"Dairy Cow","at":1798106400276}} · lineIssues [] · Restore warns ""
+ok  Sold 5 ($10) → Bought Supplies 'Cork Bark' 30 (a supply, no line, but counted as isopods?): "⚠️ This Entry Changed The Colony's Count, So It Can Only Become A Purchase Of Isopods: Delete It And Log The  · count 35 → 35 · entry {"event":"Sold","qty":5} · lineIssues []
+
+no case mixes

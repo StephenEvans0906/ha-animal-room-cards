@@ -1,0 +1,10 @@
+Add A Colony offers: Dairy Cow (Porcellio laevis) · Pick the species to take its care from the guide.
+Add: ✅ Added Orange Dairy Cow. Care card and targets from the guide (Dairy Cow).
+Orange Dairy Cow guide: laevis-dairy-cow
+BAD  Dairy Cow's Split › Into offers: Orange Dairy Cow
+BAD  Split 5 Dairy Cow into Orange Dairy Cow: ✅ Split 5 From Dairy Cow Into Orange Dairy Cow · Dairy Cow Now 35
+BAD  and back, Orange Dairy Cow into Dairy Cow: ✅ Split 3 From Orange Dairy Cow Into Dairy Cow · Orange Dairy Cow Now 32
+BAD  IsoApp.lineIssues (restore / after a sync) flags it: []
+BAD  IsopodLogic.sameLine (script.isopod_log's Split In check) says same line: true
+ok   for comparison, Purchase "Dairy Cow" into Orange Dairy Cow: ⚠️ Lines Stay Separate: Dairy Cow Can't Go Into Orange Dairy Cow. Pick ➕ New Bin Under Bin
+counts: Dairy Cow 38, Orange Dairy Cow 32

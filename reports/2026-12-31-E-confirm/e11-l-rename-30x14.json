@@ -1,0 +1,30 @@
+{
+ "rows": [
+  {
+   "label": "rename Dairy Cow A-1 (242 of 5384 entries, log 1.64 MB)",
+   "ms": 128709,
+   "writes": 976,
+   "written": "793.04 MB",
+   "toast": "✅ Saved: Dairy Cow A-1 Founders · Renamed From Dairy Cow A-1 · 242 Log Entries Moved"
+  }
+ ],
+ "notes": [
+  "killed 20 s into the rename (finished: false; 36 entries moved in memory); after a restart: bins 30 → 30; entries 5384 → 5384; under \"Dairy Cow A-1 Founders\": 36, still under \"Dairy Cow A-1\" (no bin by that name: true): 206 of 242; Dairy Cow A-2's parent: \"Dairy Cow A-1\"",
+  "on the restart: toast \"\", errors 0; the colony's own entries (IsoLogic.ents) ?",
+  "the renamed colony's page: Leaflitter : Colonies 30 Colonies 1,835 Isopods 90 Due 0 Problems 📈 Room Over Time All your colonies added up, and springtail cultures › All 30 Needs Care 30 Your Colonies Name ☑️ Select Dairy Cow A-1 Founders 1 Bin · About 47 🕯️ Dairy Cow A-1 Founders ~47 N",
+  "Log tab mentions the old name: 0 times; \"Can't Show\" rows: 0"
+ ],
+ "before": {
+  "bins": 30,
+  "logs": 5384,
+  "mine": 242
+ },
+ "killAt": 20,
+ "after": {
+  "bins": 30,
+  "logs": 5384,
+  "newName": 36,
+  "oldName": 206
+ },
+ "load": "0.99 0.77 1.43"
+}
