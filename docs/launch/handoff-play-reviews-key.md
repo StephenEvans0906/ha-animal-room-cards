@@ -20,6 +20,7 @@ step 4, then gets deleted from the PC.
 6. Copy the service account's email (it ends in `@onemoretank-reviews.iam.gserviceaccount.com` or similar).
 
 ## 2. Play Console: Give It Reviews Access
+Stephen approved adding this one user on Dec 31, 2026, as the only exception to "never change users and permissions".
 1. Play Console (all apps view) → **Users and permissions** → **Invite new users** → paste the service account email.
 2. App permissions → **Add app** → pick **Siphon, Corkbark and Leaflitter**.
 3. Permissions for those apps: **View app information and download bulk reports (read-only)** and **Reply to
@@ -33,7 +34,7 @@ step 1. If the page isn't there, skip this.
 ## 4. GitHub: Save The Key As A Secret
 1. https://github.com/StephenEvans0906/ha-animal-room-cards/settings/secrets/actions → **New repository secret**.
 2. Name: `PLAY_REVIEWS_JSON`. Value: open the downloaded `.json` in Notepad, select all, copy, paste. Add secret.
-3. Delete the `.json` file from Downloads and empty the Recycle Bin.
+3. Permanently delete just that `.json` file (Shift+Delete). Don't empty the whole Recycle Bin.
 
 ## Done
 Tell Stephen: service account made, Play permissions set (which apps, which permissions), secret `PLAY_REVIEWS_JSON`
