@@ -8125,7 +8125,8 @@ details.graph > summary { cursor: pointer; color: var(--t-mute, var(--secondary-
 .kv > span:first-child { flex: 1 1 25%; white-space: normal; overflow-wrap: anywhere; }
 /* a livestock row: the photo, then the name as one block, so a long name's next lines line up under its first line;
    the count and 📷 stay at the top right */
-.kv.lsrow { align-items: flex-start; }
+.kv.lsrow { align-items: flex-start; flex-wrap: wrap; row-gap: 2px; }
+.kv.lsrow > .lsname { flex: 1 1 12em; min-width: 0; }
 .lsname { display: flex; align-items: flex-start; gap: 6px; }
 .lsname > .phthumb:not(.phbanner) { flex: 0 0 auto; margin: 0; }
 /* (no photo yet: no space for one, or the name's first line would start further in than the next) */
