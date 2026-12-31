@@ -902,10 +902,16 @@
     if (!store.isEmpty()) bits.push("this replaces everything on the phone now");
     // (E4 #14, Rule 0: what this phone has that the file doesn't, said before Replace Everything)
     if (!store.isEmpty() && parsed.lists) {
-      const idOf = (it) => { try { const d = JSON.parse(it.description); return d && d.id != null ? String(d.id) : null; } catch (e) { return null; } };
-      const miss = (n) => { const f = new Set((parsed.lists[n] || []).map(idOf).filter(Boolean)); return (store.lists[n] || []).filter((it) => idOf(it) && !f.has(idOf(it))).length; };
-      const nt = miss("tanks"), nl = miss("log"), lost = [nt ? plural(nt, "tank") : "", nl ? plural(nl, "log entry", "log entries") : ""].filter(Boolean);
-      if (lost.length) bits.push(`⚠️ ${lost.join(" and ")} on this phone ${nt + nl === 1 ? "isn't" : "aren't"} in this file and would be lost`);
+      const recOf = (it) => { try { return JSON.parse(it.description) || null; } catch (e) { return null; } };
+      const idOf = (it) => { const d = recOf(it); return d && d.id != null ? String(d.id) : null; };
+      // (the sample tanks and their entries are made up: never counted as the keeper's data that would be lost: E15 #4)
+      const sampleT = (it) => { const d = recOf(it) || {}; return d.sampleKit === true || (d.sample === true && /^Sample: /.test(String(it.summary || ""))); };
+      const sampleIds = new Set((store.lists.tanks || []).filter(sampleT).map(idOf).filter(Boolean));
+      const isSample = (n, it) => (n === "tanks" ? sampleT(it) : n === "log" ? (((d) => d.sample === true || (d.tankId != null && sampleIds.has(String(d.tankId))))(recOf(it) || {})) : false);
+      const miss = (n) => { const f = new Set((parsed.lists[n] || []).map(idOf).filter(Boolean)); return (store.lists[n] || []).filter((it) => idOf(it) && !f.has(idOf(it)) && !isSample(n, it)).length; };
+      // (supplies too: E16 #5)
+      const nt = miss("tanks"), nl = miss("log"), ns = miss("supplies"), lost = [nt ? plural(nt, "tank") : "", nl ? plural(nl, "log entry", "log entries") : "", ns ? plural(ns, "supply", "supplies") : ""].filter(Boolean);
+      if (lost.length) bits.push(`⚠️ ${lost.length > 2 ? `${lost.slice(0, -1).join(", ")} and ${lost[lost.length - 1]}` : lost.join(" and ")} on this phone ${nt + nl + ns === 1 ? "isn't" : "aren't"} in this file and would be lost`);
     }
     // Siphon Free: say before Import which tanks won't stay active (the most used 3 do)
     const over = overLimitIn(parsed && parsed.lists);
@@ -1287,7 +1293,15 @@
       const quiet = Array.isArray(r.opts.quiet) ? [...new Set(r.opts.quiet.filter((n) => Number.isInteger(n) && n >= 0 && n < 7))].sort() : [];
       remOptsSave({ kinds, quiet, ...(r.opts.single === true ? { single: true } : {}) });
     }
+    // (a restore with Phone Reminders on, on a phone never asked (a new phone, a reinstall): it asks for notifications
+    // first, as Corkbark and Leaflitter do, so the reminders come back working, or Phone Reminders says Android blocks
+    // them once the keeper said no: Duet E15 #3)
+    if (r.on && LN && LN.checkPermissions && LN.requestPermissions) { remAskRestored(); return; }
     try { if (LN) { remShow(); remLater(); } } catch (e) {}
+  }
+  async function remAskRestored() {
+    try { const p = await LN.checkPermissions(); if (p && /^prompt/.test(String(p.display))) await LN.requestPermissions(); } catch (e) { /* Phone Reminders says what the phone allows */ }
+    try { remShow(); remLater(); } catch (e) {}
   }
   // which setting a summary line or a task belongs to ("" = always: supplies, rising levels, quarantine done)
   const remLineKind = (l) => (/^Water Changes? Due/.test(l) ? "wc" : /^Top Offs? Due/.test(l) ? "topoff" : /^Feeding Due/.test(l) ? "feed" : /^Gear Due|^Room Equipment Due| · Room Equipment$/.test(l) ? "gear" : /^Doses? Due/.test(l) ? "dose" : /^Tests? Due/.test(l) ? "test" : /^Treatments? Due/.test(l) ? "treat" : "");

@@ -856,7 +856,7 @@
     const every = ui.moneyAll ? `<div class="sect k-sect" role="heading" aria-level="2">All Money</div>${logRows(all.slice(0, ui.moneyShow))}${all.length > ui.moneyShow ? `<button type="button" class="k-btn sec btn wide" data-act="moneymore">Show More (${all.length - ui.moneyShow} Older)</button>` : ""}` : all.length ? `<button type="button" class="k-more" data-act="moneyall">See All Money ›</button>` : "";
     const nav = MK.nav(ym, model.today, E).replace(/data-kmonth=/g, 'data-act="kmonth" data-kmonth=');
     const chart = all.length ? `<div class="sect k-sect" role="heading" aria-level="2">${esc(ym.slice(0, 4))}</div>${MK.chart(E, ym, model.today).replace(/data-kmonth=/g, 'data-act="kmonth" data-kmonth=')}<div class="sect k-sect" role="heading" aria-level="2">Breakdown</div>${MK.breakdown(E, ym)}` : "";
-    return appbar("Money", `<button type="button" class="tbtn icon" data-act="search" aria-label="Search">🔍</button>`) + `<main>${nav}${MK.tiles(E, ym)}${btns}${latest}${every}${chart}</main>${model.active.length ? `<button type="button" class="fab k-fab" data-act="log" aria-label="Log Something">${K.fab("Log")}</button>` : ""}`; // (+ Log on Money too, as the approved draft and the other two apps)
+    return appbar("Money", `<button type="button" class="tbtn icon" data-act="search" aria-label="Search">🔍</button>`) + `<main>${nav}${MK.tiles(E, ym, today())}${btns}${latest}${every}${chart}</main>${model.active.length ? `<button type="button" class="fab k-fab" data-act="log" aria-label="Log Something">${K.fab("Log")}</button>` : ""}`; // (+ Log on Money too, as the approved draft and the other two apps)
   }
   function moneyScreen() {
     if (W.APPKIT) return moneyKit();
@@ -3489,11 +3489,15 @@
   function restoreLoss(s) {
     if (s.loss !== undefined) return s.loss;
     const ids = (l) => new Set(((s.info.lists && s.info.lists[l]) || []).map((it) => recOf(it).id).filter(Boolean));
-    const fl = ids("log"), fa = ids("animals");
-    const nl = db.lists.log.filter((it) => { const id = recOf(it).id; return id && !fl.has(id); }).length;
+    const fl = ids("log"), fa = ids("animals"), ff = ids("freezer");
+    // (the sample animals' entries are made up too: never counted as the keeper's data that would be lost: E15 #4)
+    const sampleIds = new Set(db.lists.animals.map(recOf).filter((r) => r.sample && r.id).map((r) => r.id));
+    const nl = db.lists.log.filter((it) => { const r = recOf(it); return r.id && !r.sample && !sampleIds.has(r.animalId) && !fl.has(r.id); }).length;
     const na = db.lists.animals.filter((it) => { const r = recOf(it); return r.id && !r.sample && !fa.has(r.id); }).length;
-    const bits = [na ? `${na} ${na === 1 ? "animal" : "animals"}` : "", nl ? `${nl} log ${nl === 1 ? "entry" : "entries"}` : ""].filter(Boolean);
-    s.loss = bits.length ? `${bits.join(" and ")} on this phone ${na + nl === 1 ? "isn't" : "aren't"} in this backup and would be lost (Undo Restore brings ${na + nl === 1 ? "it" : "them"} back).` : "";
+    // (the freezer's feeder sizes too: E16 #5)
+    const nf = (db.lists.freezer || []).filter((it) => { const r = recOf(it); return r.id && !r.sample && !ff.has(r.id); }).length;
+    const bits = [na ? `${na} ${na === 1 ? "animal" : "animals"}` : "", nl ? `${nl} log ${nl === 1 ? "entry" : "entries"}` : "", nf ? `${nf} feeder ${nf === 1 ? "size" : "sizes"} in the freezer` : ""].filter(Boolean), n = na + nl + nf;
+    s.loss = bits.length ? `${bits.length > 2 ? `${bits.slice(0, -1).join(", ")} and ${bits[bits.length - 1]}` : bits.join(" and ")} on this phone ${n === 1 ? "isn't" : "aren't"} in this backup and would be lost (Undo Restore brings ${n === 1 ? "it" : "them"} back).` : "";
     return s.loss;
   }
   function capRestored(lists) {

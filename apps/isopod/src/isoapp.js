@@ -479,8 +479,9 @@
   function restoreLoss(lists) {
     const idOf = (it) => { try { const d = JSON.parse(it.description); return d && d.id != null ? String(d.id) : null; } catch (e) { return null; } };
     const miss = (n) => { const f = new Set(((lists && lists[n]) || []).map(idOf).filter(Boolean)); return (store.lists[n] || []).filter((it) => !isSampleIt(it) && idOf(it) && !f.has(idOf(it))).length; };
-    const nb = miss("tanks"), nl = miss("log"), bits = [nb ? plural(nb, "colony", "colonies") : "", nl ? plural(nl, "log entry", "log entries") : ""].filter(Boolean);
-    return bits.length ? ` ${esc(bits.join(" and "))} on this phone ${nb + nl === 1 ? "isn't" : "aren't"} in this backup and would be lost.` : "";
+    // (supplies too: E16 #5)
+    const nb = miss("tanks"), nl = miss("log"), ns = miss("supplies"), bits = [nb ? plural(nb, "colony", "colonies") : "", nl ? plural(nl, "log entry", "log entries") : "", ns ? plural(ns, "supply", "supplies") : ""].filter(Boolean);
+    return bits.length ? ` ${esc(bits.length > 2 ? `${bits.slice(0, -1).join(", ")} and ${bits[bits.length - 1]}` : bits.join(" and "))} on this phone ${nb + nl + ns === 1 ? "isn't" : "aren't"} in this backup and would be lost.` : "";
   }
   async function restore(text, from = {}) {
     const r = readBackup(text);
@@ -613,7 +614,7 @@
       // Bring Back All returns them after Pro (Stephen, Dec 30 2026). Springtail cultures don't count, so they aren't listed
       const counted = pl.colonies.filter((c) => !c.set.archived && c.data.kind !== "springtail"), keep = impKeep(), k = counted.filter((c) => keep.has(c.row)).length;
       // (E5 / E4 #12: with no room left there's nothing to pick: "pick the 0" and "0 Of 0 Free" read as broken)
-      if (room < 1) lines.push(`<p class="pro-why" role="note"><b>The Free Version Keeps ${PRO.limit} Active Colonies, And ${PRO.limit} Are Active: There's No Room, So These Go To Archived.</b> They keep their details, and Pro (or archiving one) brings them back.</p>`);
+      if (room < 1) lines.push(`<p class="pro-why" role="note"><b>The Free Version Keeps ${PRO.limit} Active Colonies, And ${PRO.limit} Are Active: There's No Room, So ${counted.length === 1 ? "This One Goes" : `These ${counted.length} Go`} To Archived.</b> ${counted.length === 1 ? "It keeps its" : "They keep their"} details, and Pro (or archiving one) brings ${counted.length === 1 ? "it" : "them"} back.</p>`);
       else lines.push(`<p class="pro-why" role="note"><b>The Free Version Keeps ${PRO.limit} Active Colonies: pick the ${room === 1 ? "one" : room} to keep active. The rest go to Archived with their details, and Pro brings them all back.</b></p>
         <p class="small" id="impickn" aria-live="polite"><b>${k} Of ${room} Free</b></p><ul class="imcols impick">${counted.map((c) => `<li><label class="chk"><input type="checkbox" data-impick="${c.row}" ${keep.has(c.row) ? "checked" : ""} ${!keep.has(c.row) && k >= room ? "disabled" : ""}>${esc(c.name)}</label></li>`).join("")}</ul>`);
     }
