@@ -941,20 +941,28 @@
     const html = `${why && !PRO.active ? `<p class="pro-why" role="alert"><b>${esc(why)}</b></p>` : ""}<p>Free keeps <b>${PRO.limit} active colonies</b> with everything else but Claims And Holds. Pro is for bigger groves and sellers: unlimited colonies, Claims, Holds and Paid on your sales${cloudSetup() ? ", and Cloud Backup every night to Google Drive (restoring stays free)" : ""}.</p>
       <div class="muted">You have ${n} active ${n === 1 ? "colony" : "colonies"}. Springtail cultures and sample colonies don't count.</div>
       ${archPickHtml(why)}
-      ${plans.map(([k, a, b, c]) => store && !owned ? `<button class="btn plan" data-buy="${k}" ${busy || !b ? "disabled" : ""}><b>${a}</b><span>${esc(b || "Not Listed Yet")}${c ? ` · ${c}` : ""}</span></button>` : `<div class="plan"><b>${a}</b><span>${esc(b)}${c ? ` · ${c}` : ""}</span></div>`).join("")}
+      ${plans.map(([k, a, b, c]) => store && !owned ? `<button class="btn plan" data-buy="${k}" ${busy || !b ? "disabled" : ""}><b>${a}</b><span>${esc(b || (/Couldn't Reach/.test(BILL.state.priceErr || "") ? "Not Loaded" : "Not Listed Yet"))}${c ? ` · ${c}` : ""}</span></button>` : `<div class="plan"><b>${a}</b><span>${esc(b)}${c ? ` · ${c}` : ""}</span></div>`).join("")}
       <p class="muted" id="prostat">${esc(status)}</p>
       ${planLine ? `<p id="proplan">${esc(planLine)}</p>` : ""}
       ${PRO.active && parkedBins().length ? `<button class="btn primary" id="pbback">♻️ Bring Back All ${parkedBins().length}</button><p class="muted small">${esc(plural(parkedBins().length, "colony", "colonies"))} your import put in Archived at the free limit.</p>` : ""}
       ${sub && life && life[2] ? `<button class="btn plan" id="pupgrade" data-buy="lifetime" ${busy ? "disabled" : ""}><b>Upgrade To Lifetime</b><span>${esc(life[2])}</span></button><p class="muted small">Buying Lifetime doesn't stop your subscription: cancel it with Manage Subscription afterwards.</p>` : ""}
       ${/*@test*/test ? `<button class="btn" id="pfree">${PRO.active ? "Preview Free Version" : "Show Pro Again"}</button>` : /*@end-test*/""}
       ${store ? `<button class="btn" id="prestore" ${busy ? "disabled" : ""}>Restore Purchase</button>${BILL.sub ? `<button class="btn" id="pmanage">Manage Subscription</button>` : ""}` : ""}
-      ${store ? `<p class="muted">Subscriptions renew until cancelled in your ${IOS ? "Apple Account settings" : "Google Play subscriptions"}. Payment is handled by ${IOS ? "Apple" : "Google"}.</p>` : ""}`;
+      ${store && !owned && BILL.canRedeem ? `<button class="btn" id="predeem">Redeem A Code</button>` : ""}
+      ${store && !owned && pr.yearly && pr.yearly.trial ? `<p class="muted" id="protrial">Free for 7 days, then ${esc(pr.yearly.price)} per year unless you cancel before the trial ends.</p>` : ""}
+      ${store ? `<p class="muted">${IOS ? "Payment is charged to your Apple Account. Subscriptions renew automatically until cancelled in your Apple Account settings: cancel at least 24 hours before the end of a period to avoid the next charge." : "Subscriptions renew automatically until cancelled. Cancel anytime in Google Play: Subscriptions. Payment is handled by Google."}</p>` : ""}
+      <p class="muted small prolinks">${IOS ? `<button type="button" class="link" id="pterms">Terms Of Use</button><span aria-hidden="true"> · </span>` : ""}<button type="button" class="link" id="pprivacy">Privacy Policy</button></p>`;
     if (redraw === true) { if (sheetOpen()) $("sheetbody").innerHTML = html; } else sheet("⭐ Pro", html);
     archPickBind();
     /*@test*/const b = $("pfree"); if (b) b.onclick = () => { pref("previewFree", PRO.active ? "1" : null); closeSheet(); render(); toast(PRO.active ? "⭐ Pro On (Test Build)" : `Free Version: ${PRO.limit} Active Colonies`); };/*@end-test*/
     document.querySelectorAll("#sheetbody [data-buy]").forEach((el) => { el.onclick = () => BILL.buy(el.dataset.buy).then(() => proSheet(true)); });
     const pb = $("pbback"); if (pb) pb.onclick = () => bringBackAll();
     const rs = $("prestore"); if (rs) rs.onclick = () => BILL.restore().then(() => proSheet(true));
+    // the links Apple 3.1.2 wants in the app (E9 #4: Apple's standard Terms Of Use, as the listing), and Redeem A Code (E9 #8)
+    const web = (u) => { if (P.Browser && P.Browser.open) P.Browser.open({ url: u }).catch(() => toast("⚠️ Couldn't Open The Page: Check The Connection, Then Try Again")); else (window.__openUrl || ((x) => { window.open(x, "_blank", "noopener"); }))(u); };
+    const tm = $("pterms"); if (tm) tm.onclick = () => web("https://www.apple.com/legal/internet-services/itunes/dev/stdeula/");
+    const pv = $("pprivacy"); if (pv) pv.onclick = () => web("https://stephenevans0906.github.io/ha-animal-room-cards/isopod/privacy.html");
+    const rd = $("predeem"); if (rd) rd.onclick = () => BILL.redeem();
     // (an iPhone: Apple's own Manage Subscription screen when the plugin has it, else Apple's subscriptions page)
     const mg = $("pmanage"); if (mg) mg.onclick = () => { const NP = P.NativePurchases; if (IOS && NP && NP.manageSubscriptions) { NP.manageSubscriptions().then(() => BILL.check && BILL.check("manage"), () => toast("⚠️ Couldn't Open Subscriptions: Open Settings, Tap Your Name, Then Subscriptions")); return; } const u = IOS ? IsoBilling.IOS_MANAGE : IsoBilling.MANAGE(CFG.appId); if (window.__openUrl) window.__openUrl(u); else window.open(u, "_blank"); };
   }

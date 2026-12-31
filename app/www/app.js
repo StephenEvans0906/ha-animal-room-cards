@@ -133,7 +133,7 @@
     say("pronote", play ? (st.pending && !life && !sub ? "Siphon Pro unlocks as soon as Google Play confirms the payment."
         : life && sub ? "You also have a subscription: cancel it in Google Play so it doesn't renew."
         : sub && shown.includes("lifetime") ? "Buying Lifetime doesn't stop your subscription: cancel it in Google Play afterwards."
-        : !life && !sub && !shown.length && st.priceErr ? (/available on this phone/.test(st.priceErr) ? `⚠️ ${st.priceErr}` : `⚠️ Siphon Pro isn't listed in Google Play yet. ${/listed/.test(st.priceErr) ? "" : st.priceErr}`.trim()) : "")
+        : !life && !sub && !shown.length && st.priceErr ? (/available on this phone|Couldn't Reach/.test(st.priceErr) ? `⚠️ ${st.priceErr}` : `⚠️ Siphon Pro isn't listed in Google Play yet. ${/listed/.test(st.priceErr) ? "" : st.priceErr}`.trim()) : "")
       : Pr.reason === "beta" ? "Siphon Pro is unlocked for every beta tester. Thank you for testing!"
       : Pr.reason === "test" ? (Pr.active ? "This test build already has Siphon Pro. Buying works in the Google Play version." : "You're previewing the free version of this test build: tap Show Pro Again in " + (APPL ? "More → Siphon Pro" : "Backup & Phone Data → Siphon Pro") + " to switch back.")
       : "Siphon Pro can be bought in the version of Siphon from Google Play.");
@@ -144,6 +144,7 @@
     say("prodisclose", w ? w.terms : "");
     $("promanage").classList.toggle("hidden", !(play && sub));
     $("prorestore").classList.toggle("hidden", !play || life);
+    $("proredeem").classList.toggle("hidden", !(play && !life && !sub && billing && billing.canRedeem)); // (iPhone: an offer code; E9 #8)
     $("propaid").classList.toggle("hidden", !play);
   }
   // while Quick Tips or the Pro sheet is open, the page behind it can't be reached with Tab or a screen reader
@@ -1226,6 +1227,11 @@
   $("probuy").addEventListener("click", async () => {
     if (tooSoon("probuy") || !billing) return;
     await billing.buy(proPlan); proSheetShow();
+  });
+  $("proredeem").addEventListener("click", async () => {
+    if (tooSoon("proredeem") || !billing) return;
+    $("proredeem").disabled = true;
+    try { await billing.redeem(); } finally { $("proredeem").disabled = false; proSheetShow(); }
   });
   $("prorestore").addEventListener("click", async () => {
     if (tooSoon("prorestore") || !billing) return;

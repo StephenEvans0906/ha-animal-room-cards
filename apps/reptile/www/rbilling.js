@@ -137,6 +137,9 @@
       changed();
       const is = active();
       if (is && !was && why !== "restore" && (why === "buy" || why === "update" || wasPending)) toast(thanks[owned ? "lifetime" : (sub && sub.plan) || "monthly"]);
+      // Pro that came from outside the app (an offer or promo code redeemed in the store, a resubscribe there) on a start or a
+      // resume that the saved answer didn't have: say so, so it isn't silent (E9 #8)
+      else if (is && !was && why !== "restore") toast(`⭐ ${NAME} Is On: Thank You!`);
       // Pro ended (a subscription ran out or was refunded, or a refund took the lifetime purchase back)
       // (a subscription: Google Play stops listing it on account hold too, when a renewal payment keeps failing)
       if (was && !is && why !== "buy") toast(`⚠️ ${NAME} Has Ended On This Google Account: Back To ${FREE} (Nothing Is Deleted)${wasSub ? ". If A Payment Failed, Update Your Payment Method, Then Tap Restore Purchase" : ""}`);
@@ -205,11 +208,12 @@
           onChange();
           return prices;
         }
+        let failed = ""; // (E13 #10: offline, Play answers SERVICE_UNAVAILABLE: that isn't "not listed")
         try {
           const r1 = await plugin.getProducts({ productIdentifiers: [PRODUCT], productType: "inapp" });
           const p = ((r1 && r1.products) || []).find((x) => x && (x.identifier === PRODUCT || x.planIdentifier === PRODUCT));
           if (p && p.priceString) prices.lifetime = { price: String(p.priceString), amount: +p.price || 0 };
-        } catch (e) { /* not listed (yet) */ }
+        } catch (e) { failed = msgOf(e); /* not listed (yet), or Play couldn't be reached */ }
         try {
           const r2 = await plugin.getProducts({ productIdentifiers: [SUB], productType: "subs" });
           for (const p of ((r2 && r2.products) || [])) {
@@ -221,9 +225,9 @@
             else if (p.offerId === PLANS[plan].trialOffer) { e.trial = true; e.trialToken = String(p.offerToken || ""); if (!e.price) { e.price = String(p.priceString); e.amount = +p.price || 0; } }
           }
           for (const k of ["monthly", "yearly"]) if (prices[k] && !prices[k].price) delete prices[k];
-        } catch (e) { /* not listed (yet) */ }
+        } catch (e) { failed = msgOf(e); /* not listed (yet), or Play couldn't be reached */ }
         st.prices = prices;
-        st.priceErr = Object.keys(prices).length ? "" : `${NAME} isn't listed in Google Play yet`;
+        st.priceErr = Object.keys(prices).length ? "" : failed && !/not found|unknown product|item_unavailable|invalid product/i.test(failed) ? "Couldn't Reach Google Play: Try Again When You're Online" : `${NAME} isn't listed in Google Play yet`;
         onChange();
         return prices;
       });
@@ -285,8 +289,17 @@
       }
       return check("start");
     }
+    // iPhone: StoreKit's own Redeem Code sheet, for the offer codes handed out (E9 #8). Pro then arrives as a transaction
+    // update (thanked as a purchase), or on the next resume ("… Is On: Thank You!"). Nothing to do on Android: Play's codes
+    // are redeemed in the Play Store app.
+    const canRedeem = () => !!(ios && plugin && typeof plugin.presentOfferCodeRedeemSheet === "function");
+    async function redeem() {
+      if (!canRedeem()) return { ok: false };
+      try { await plugin.presentOfferCodeRedeemSheet(); return { ok: true }; }
+      catch (e) { if (!cancelled(e)) toast(`⚠️ Couldn't Open Redeem Code: ${msgOf(e)}`); return { ok: false }; }
+    }
     return {
-      PRODUCT, SUB, PLANS: plans, ORDER, state: st, check, loadPrices, loadPrice: loadPrices, buy, restore, start,
+      PRODUCT, SUB, PLANS: plans, ORDER, state: st, check, loadPrices, loadPrice: loadPrices, buy, restore, start, redeem, get canRedeem() { return canRedeem(); },
       savings: () => savings(st.prices),
       get owned() { return active(); }, get lifetime() { return st.owned; }, get sub() { return st.sub; }, get pending() { return st.pending; },
     };

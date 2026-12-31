@@ -22,6 +22,6 @@ const Billing = require("../app/www/billing.js");
   }
   // the sheet: that message on its own, and the old "isn't listed" line for a store that has no products yet
   const app = fs.readFileSync(path.join(__dirname, "..", "app", "www", "app.js"), "utf8");
-  assert.ok(app.includes('st.priceErr ? (/available on this phone/.test(st.priceErr) ? `⚠️ ${st.priceErr}` : `⚠️ Siphon Pro isn\'t listed in Google Play yet.'), "the note shows the reason alone");
+  assert.ok(app.includes('st.priceErr ? (/available on this phone|Couldn\'t Reach/.test(st.priceErr) ? `⚠️ ${st.priceErr}` : `⚠️ Siphon Pro isn\'t listed in Google Play yet.'), "the note shows the reason alone");
   console.log("test1933 ok: no store billing: the Siphon Pro sheet says so instead of waiting for prices");
 })().catch((e) => { console.error(e); process.exit(1); });
