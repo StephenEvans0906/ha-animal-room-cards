@@ -701,8 +701,160 @@ const define = (Base) => {
     const a = (Math.round(az / 15) * 15 * Math.PI) / 180, len = clamp(14 / Math.tan((Math.max(e, 6) * Math.PI) / 180), 16, 64);
     return { g: g.map((v) => Math.round(v * 10) / 10), car: car.map((v) => Math.round(v * 100) / 100), sh: Math.round((1 - gray * 0.75) * 55 * clamp((e + 3) / 6)) / 100, off: e > -3 ? [Math.round(-Math.sin(a) * len), Math.round(Math.cos(a) * len)] : [0, 8], fx };
   };
+  // Cats on the map. map.cats: { list: [{ coat: "tabby" | "plain" | "patch", colors: [fur, dark, light], eyes, fluff: 0 to 1, size, out: may go outside }], nodes: { id: [x, y, "out"?] }, links: ["a b"], doors: ["a b"], spots: [{ at: node, xy, do: [...], face: degrees, dry, truck }] }
+  // They stroll along the links and nap, wash, stretch, play, roll, knead or look at a tank. fluff goes from a sleek coat to a long groomed one with a neck ruff and a plume of a tail.
+  const TAU = Math.PI * 2, catRnd = (seed) => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const turn = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a));
+  class Cat {
+    constructor(look, n) { this.k = { coat: "plain", colors: [[120, 122, 130], [84, 86, 94], [170, 172, 180]], eyes: [205, 190, 90], fluff: 0.3, size: 1, ...look }; const R = catRnd(911 + n * 7717); this.tone = Array.from({ length: 400 }, () => R() - 0.5); }
+    // p: { x, y, a: where she looks, len, wide, curl, step, walk: 0 to 1, head: turned by, tail: [bend, wave], shut: eyes, belly: on her back, up: off the ground, reach, knead, paw, lick, tuck, hip }
+    draw(g, p, lamp) {
+      const { k, tone } = this, [fur, dark, light] = k.colors, f = k.fluff, plain = k.coat === "plain", tabby = k.coat === "tabby", patch = k.coat === "patch", S = k.size * (1 + (p.up || 0) * 0.012), L = (40 + f * 3) * (p.len || 1), W = (9.6 + f * 5.2) * (p.wide || 1), K = p.curl || 0, hip = p.hip || 0;
+      const ink = (c, o = 1) => `rgba(${c.map((v, i) => Math.round(clamp(v * lamp[i], 0, 255)))},${o})`, blob = (x, y, rx, ry, c, a = 0) => { g.fillStyle = c; g.beginPath(); g.ellipse(x, y, rx, ry, a, 0, TAU); g.fill(); };
+      g.save(); g.lineCap = "round"; g.lineJoin = "round";
+      blob(p.x + 2 + (p.up || 0) * 0.3, p.y + 4 + (p.up || 0) * 0.8, (K > 2 ? 21 + f * 3 : L * 0.62) * S, (K > 2 ? 20 + f * 3 : W * 1.12) * S, "rgba(0,0,0,.26)", K > 2 ? 0 : p.a);
+      g.translate(p.x, p.y - (p.up || 0) * 0.5); g.rotate(p.a); g.scale(S, S);
+      // the spine; place(u, v): u from tail to neck, v from side to side
+      const N = 24, P = []; let x = 0, y = 0; for (let i = 0; i <= N; i++) { const h = K * (i / N - 0.5); P.push([x, y, h]); x += (Math.cos(h) * L) / N; y += (Math.sin(h) * L) / N; }
+      const cx = P.reduce((s, q) => s + q[0], 0) / (N + 1), cy = P.reduce((s, q) => s + q[1], 0) / (N + 1); for (const q of P) { q[0] -= cx; q[1] -= cy; }
+      const at = (u) => { const i = clamp(u) * N, a = P[Math.min(N, Math.floor(i))], b = P[Math.min(N, Math.floor(i) + 1)], t = i - Math.floor(i); return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2]]; };
+      const wide = (u) => W * (0.9 + 0.1 * Math.cos(u * Math.PI * 2)) * Math.sqrt(clamp(1.02 - Math.pow(Math.abs(clamp(u) * 2 - 1), 2.8), 0.04)) * (1 + hip * (1 - u) * 0.4), place = (u, v) => { const [a, b, h] = at(u), w = wide(u) * v; return [a - Math.sin(h) * w, b + Math.cos(h) * w]; };
+      // a coat outline: locks that lie one over the other, all toward the tail; pt(u, v) as place, out: how far they stand off
+      const coat = (pt, k, n, out) => { g.beginPath(); g.moveTo(...pt(1, k)); for (const w of [1, -1]) for (let i = 0; i < n; i++) { const u0 = w > 0 ? 1 - i / n : i / n, u1 = w > 0 ? 1 - (i + 1) / n : (i + 1) / n, m = (u0 + u1) / 2; if (out < 0.05) g.lineTo(...pt(u1, w * k)); else if (w > 0) { g.quadraticCurveTo(...pt(m, k + out), ...pt(u1 - 0.35 / n, k + out * 0.8)); g.quadraticCurveTo(...pt(u1 + 0.1 / n, k + out * 0.2), ...pt(u1, k)); } else { g.quadraticCurveTo(...pt(u0 - 0.1 / n, -k - out * 0.2), ...pt(u0 - 0.35 / n, -k - out * 0.8)); g.quadraticCurveTo(...pt(m, -k - out), ...pt(u1, -k)); } } g.closePath(); };
+      const paw = plain ? mix3(fur, light, 0.25) : light, leg = (x0, y0, x1, y1, w = 5) => { g.strokeStyle = ink(mix3(fur, dark, 0.2)); g.lineWidth = w + f * 1.4; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x0 + (x1 - x0) * 0.75, y0 + (y1 - y0) * 0.75); g.stroke(); blob(x1, y1, 3.6, 2.9, ink(paw), Math.atan2(y1 - y0, x1 - x0)); };
+      const edge = plain ? mix3(fur, light, 0.45) : patch ? light : mix3(fur, light, 0.3), back = plain ? mix3(fur, dark, 0.55) : patch ? light : mix3(fur, dark, 0.22);
+      // tail: slim, or a plume
+      { const [bend, wave] = p.tail || [0, 0], n = 18, T = [], [tx, ty, th] = at(0.03); let a = th + Math.PI, X = tx, Y = ty; for (let i = 0; i <= n; i++) { T.push([X, Y, a]); a += bend / n + (wave * i) / n / n; X += Math.cos(a) * (1.75 + f * 0.25); Y += Math.sin(a) * (1.75 + f * 0.25); }
+        const w = (u) => (2.3 - u * 0.5) + f * 5.6 * Math.pow(Math.sin(Math.PI * clamp(0.1 + u * 0.8)), 0.8), round = (u) => Math.sqrt(clamp(1.03 - Math.pow(clamp(u), 6), 0.03)), pt = (u, v) => { const t = clamp(1 - u) * n, i = Math.min(n, Math.floor(t)), j = Math.min(n, i + 1), d = t - i, A = T[i][2], r = w(1 - u) * round(1 - u) * v, over = Math.min(0, u) * -30; return [T[i][0] + (T[j][0] - T[i][0]) * d - Math.sin(A) * r + Math.cos(A) * over, T[i][1] + (T[j][1] - T[i][1]) * d + Math.cos(A) * r + Math.sin(A) * over]; }, base = patch ? fur : edge;
+        for (const [q, m] of [[1, 0], [0.72, 0.35], [0.42, 0.7]]) { g.fillStyle = ink(mix3(base, patch ? dark : back, m * (patch ? 0.35 : 1))); coat(pt, q, 7, q === 1 ? f * 0.3 : 0); g.fill(); }
+        if (tabby || patch) { g.save(); coat(pt, 1, 7, f * 0.3); g.clip(); g.strokeStyle = ink(tabby ? dark : mix3(fur, dark, 0.6), tabby ? 0.9 : 0.35); g.lineWidth = 2.1; g.beginPath(); for (const u of [0.86, 0.7, 0.54, 0.38]) { g.moveTo(...pt(u, 1.2)); g.quadraticCurveTo(...pt(u + 0.05, 0), ...pt(u, -1.2)); } g.stroke(); g.fillStyle = ink(tabby ? dark : light); g.beginPath(); g.moveTo(...pt(0.24, 1.6)); g.quadraticCurveTo(...pt(0.3, 0), ...pt(0.24, -1.6)); g.lineTo(...pt(-0.2, -2)); g.lineTo(...pt(-0.2, 2)); g.fill(); g.restore(); }
+        if (f > 0.3) { g.lineWidth = 0.5; for (const v of [-0.8, -0.5, -0.2, 0.2, 0.5, 0.8]) { g.strokeStyle = ink(mix3(base, light, Math.abs(v)), 0.5); g.beginPath(); g.moveTo(...pt(0.92, v * 0.7)); for (let u = 0.8; u > 0.02; u -= 0.12) g.lineTo(...pt(u, v)); g.stroke(); } } }
+      const s = p.step || 0, q = p.walk || 0;
+      if (K < 2 && !p.belly) {
+        if (q || p.show) for (const [u, v, ph] of [[0.84, 1, 0], [0.84, -1, Math.PI], [0.16, 1, Math.PI], [0.16, -1, 0]]) { const [a, b] = place(u, v * 0.62); leg(a, b, a + Math.sin(s + ph) * 8 * q + (u > 0.5 ? 3 : -1), b + v * (3.4 + f)); }
+        const front = p.reach ? [0.5, 15 * p.reach, 5] : p.knead !== undefined ? [0.6, 7, 6] : hip ? [0.42, 7 + f * 2, 3] : null; if (front) for (const w of [1, -1]) { if (p.paw && w > 0) continue; const [a, b] = place(0.95, w * front[0]); leg(a, b, a + front[1] + (p.knead !== undefined ? Math.sin(p.knead + (w > 0 ? 0 : Math.PI)) * 4 : 0), b + w * front[2]); }
+      }
+      // body: soft layers from the edge to the back, the markings, then fine hair that follows them
+      const rim = p.belly ? mix3(fur, light, plain ? 0.3 : 0.5) : edge, mid = p.belly ? light : back, locks = 9, stand = 0.03 + f * 0.2;
+      for (let i = 0; i < 6; i++) { g.fillStyle = ink(mix3(rim, mid, i / 5).map((c) => c * (i ? 1 : 0.9)), i ? 0.75 : 1); coat(place, 1 - i * 0.15, locks, i > 2 ? 0 : stand * (1 - i * 0.3)); g.fill(); }
+      if (!p.belly && !plain) {
+        g.save(); coat(place, 1, locks, stand); g.clip();
+        if (tabby) { g.strokeStyle = ink(dark, 0.85); g.lineWidth = 2.6; g.beginPath(); g.moveTo(...place(0.02, 0)); for (let u = 0.1; u <= 1; u += 0.1) g.lineTo(...place(u, 0)); g.stroke(); g.fillStyle = ink(dark, 0.88); for (let i = 0; i < 8; i++) for (const w of [1, -1]) { const u = 0.08 + i * 0.118 + tone[i] * 0.02, z = 0.026 + (tone[i + 9] + 0.5) * 0.012, e = 0.86 + tone[i * 2 + (w > 0 ? 20 : 41)] * 0.3; g.beginPath(); g.moveTo(...place(u + z, 0.04 * w)); g.quadraticCurveTo(...place(u + z + 0.02, 0.5 * w), ...place(u - 0.05, e * w)); g.quadraticCurveTo(...place(u - z, 0.5 * w), ...place(u - z, 0.04 * w)); g.fill(); } }
+        if (patch) for (const [u, v, a, b] of [[0.76, 0.5, 0.17, 0.75], [0.3, -0.3, 0.24, 0.85], [0.05, 0.3, 0.14, 0.9]]) for (const [m, c] of [[1, mix3(fur, light, 0.25)], [0.86, fur], [0.5, mix3(fur, dark, 0.3)]]) { g.fillStyle = ink(c, 0.9); g.beginPath(); for (let i = 0; i <= 20; i++) { const t = (i / 20) * TAU, r = m * (1 + Math.sin(t * 3 + u * 9) * 0.1); g[i ? "lineTo" : "moveTo"](...place(u + Math.cos(t) * a * r, v + Math.sin(t) * b * r)); } g.fill(); }
+        g.restore();
+      }
+      { const lanes = 7 + Math.round(f * 6), step = 0.15 + f * 0.03; g.lineWidth = 0.55; let n = 0; for (let i = 0; i < lanes; i++) for (let u = 1 - (i % 3) * step * 0.33; u > 0.08; u -= step) { const v = ((i + 0.5) / lanes) * 1.9 - 0.95, t = tone[n++ % 400]; g.strokeStyle = ink(t > 0 ? light : mix3(fur, dark, 0.8), (patch || p.belly ? 0.22 : 0.3) + Math.abs(t) * 0.3); g.beginPath(); g.moveTo(...place(u, v)); g.quadraticCurveTo(...place(u - step * 0.5, v * 1.02), ...place(u - step * 0.95, v * (1.03 + f * 0.07))); g.stroke(); } }
+      if (p.belly) for (const [u, v, d, m] of [[0.82, 0.5, 5, 0], [0.82, -0.5, 5, 1.7], [0.2, 0.55, -5, 3.4], [0.2, -0.55, -5, 5.1]]) { const [a, b] = place(u, v), o = Math.sin(s + m) * 2.5, w = Math.sign(v); leg(a, b, a + d + o, b + w * 4 + o * 0.6, 4.4); blob(a + d + o, b + w * 4 + o * 0.6, 1.2, 1.2, ink([225, 150, 150])); }
+      // head
+      const [hx, hy] = at(1), ha = at(1)[2], H = ha + (p.head || 0) + K * 0.12, r = 9.4 + f * 0.8, reach = 6.5 + f * 1.5 - (p.tuck || 0); g.translate(hx + Math.cos(ha) * reach, hy + Math.sin(ha) * reach); g.rotate(H); if (p.belly) g.scale(1, -1);
+      // the ruff: a collar of long locks laid back over the shoulders
+      const collar = (R, c, n, l) => { g.fillStyle = c; g.beginPath(); g.moveTo(3, R * 0.8); for (let i = 0; i < n; i++) { const a0 = 1.15 + (i / n) * (TAU - 2.3), a1 = 1.15 + ((i + 1) / n) * (TAU - 2.3), m = (a0 + a1) / 2, X = (a, q) => [Math.cos(a) * R * q - 1, Math.sin(a) * R * q]; g.quadraticCurveTo(...X(a0 + (m - a0) * 0.5, 1 + l * 0.75), X(m, 1 + l)[0] - l * R * 0.35, X(m, 1 + l)[1]); g.quadraticCurveTo(...X(m + (a1 - m) * 0.6, 1 + l * 0.6), ...X(a1, 1)); } g.closePath(); g.fill(); };
+      if (f > 0.25) { collar(r * (1 + f * 0.42), ink(mix3(patch ? light : fur, light, 0.45).map((c) => c * 0.95)), 17, f * 0.15); collar(r * (0.98 + f * 0.24), ink(mix3(patch ? light : fur, light, 0.72)), 15, f * 0.14); collar(r * (0.94 + f * 0.08), ink(mix3(patch ? light : fur, light, 0.95)), 13, f * 0.12); }
+      if (p.paw) leg(1, 9, 8 + p.paw * 2, 4.5 - p.paw * 2, 4.2);
+      const base = fur;
+      for (const w of [1, -1]) { g.fillStyle = ink(mix3(fur, dark, plain ? 0.35 : 0.5)); g.beginPath(); g.moveTo(3.5, w * r * 0.5); g.quadraticCurveTo(2, w * (r + 5.5), -2, w * (r + 5.6)); g.quadraticCurveTo(-6, w * (r + 1), -6.4, w * r * 0.5); g.fill(); g.fillStyle = ink([222, 168, 160]); g.beginPath(); g.moveTo(1.7, w * r * 0.7); g.quadraticCurveTo(0.6, w * (r + 3.4), -1.8, w * (r + 3.7)); g.quadraticCurveTo(-3.8, w * (r + 1), -3.8, w * r * 0.75); g.fill(); }
+      blob(0, 0, r, r, ink(mix3(base, patch ? fur : light, 0.18))); blob(-1, 0, r * 0.84, r * 0.82, ink(mix3(base, dark, plain ? 0.22 : 0.1), 0.8)); blob(-1.5, 0, r * 0.55, r * 0.5, ink(mix3(base, dark, plain ? 0.4 : 0.18), 0.55));
+      if (tabby) { g.strokeStyle = ink(dark, 0.9); g.lineWidth = 1.5; g.beginPath(); for (const v of [-3.6, 0, 3.6]) { g.moveTo(-7.5, v * 1.2); g.lineTo(1.2, v); } g.stroke(); }
+      if (patch) { g.fillStyle = ink(light); g.beginPath(); g.moveTo(-4, 0); g.quadraticCurveTo(2, 1.2, 6, 4); g.lineTo(6, -4); g.quadraticCurveTo(2, -1.2, -4, 0); g.fill(); }
+      blob(r * 0.7, 0, 3.5, 4.7, ink(plain ? mix3(base, light, 0.65) : light));
+      for (const w of [1, -1]) if (p.shut) { g.strokeStyle = ink([30, 26, 24]); g.lineWidth = 1; g.beginPath(); g.arc(3.2, w * 4.4, 1.9, -1.1, 1.1); g.stroke(); } else { blob(3.9, w * 4.5, 2.2, 2.5, ink([26, 22, 20])); blob(4, w * 4.5, 1.75, 2.05, ink(k.eyes)); blob(4.3, w * 4.5, 1.2, 0.95, "#0b0908"); blob(3.6, w * 4.5 - 0.7, 0.5, 0.5, "rgba(255,255,255,.85)"); }
+      g.fillStyle = ink([214, 128, 126]); g.beginPath(); g.moveTo(r * 0.99, 0); g.lineTo(r * 0.82, 1.5); g.lineTo(r * 0.82, -1.5); g.fill(); if (p.lick) blob(r + 1.5, 0.6, 2, 1.2, ink([236, 130, 140]));
+      g.strokeStyle = ink([240, 238, 232], 0.5); g.lineWidth = 0.4; g.beginPath(); for (const w of [1, -1]) for (const o of [0, 0.35, 0.7]) { g.moveTo(r * 0.75, w * 3); g.quadraticCurveTo(r * 0.75 + 4 - o * 3, w * 7, r * 0.75 + 4.5 - o * 7, w * (11 + o)); } g.stroke();
+      g.restore();
+    }
+  }
+  class CatLife {
+    // see(x, y): how bright the picture is there, [r, g, b] from 0 to 1
+    constructor(c, see, rnd = Math.random) {
+      this.c = c; this.see = see; this.R = rnd; this.near = {}; this.world = { rain: false, away: false }; const doors = new Set((c.doors || []).flatMap((d) => [d, d.split(" ").reverse().join(" ")])); this.doors = doors;
+      for (const l of c.links || []) { const [a, b] = l.split(" "); (this.near[a] = this.near[a] || []).push(b); (this.near[b] = this.near[b] || []).push(a); }
+      this.cats = (c.list || []).map((k, i) => ({ i, k, look: new Cat(k, i + 1), path: [], lamp: [1, 1, 1], t: 0, tail: this.R() * 9, a: 0 }));
+      // They were here before you looked: everyone starts in the middle of something
+      for (const q of this.cats) { const g = this.goal(q, true); q.at = g.at; [q.x, q.y] = g.xy || this.c.nodes[g.at]; q.spot = g.xy ? g : null; q.up = 0; q.want = g; this.begin(q, g.act, g); q.for *= 0.3 + this.R() * 0.6; }
+    }
+    ok(q, id) { return q.k.out || this.c.nodes[id][2] !== "out"; }
+    pick(l) { return l[Math.floor(this.R() * l.length)]; }
+    night() { const h = new Date(Date.now()).getHours(); return h >= 22 || h < 6; }
+    goal(q, first) {
+      const R = this.R, wet = this.world.rain, taken = this.cats.filter((o) => o !== q && o.want).map((o) => o.want), free = (g) => !taken.some((o) => (o.xy ? g.xy && Math.hypot(o.xy[0] - g.xy[0], o.xy[1] - g.xy[1]) < 45 : !g.xy && o.at === g.at));
+      const wantOut = q.k.out && R() < 0.7, side = (id) => (this.c.nodes[id][2] === "out") === wantOut, can = (g) => this.ok(q, g.at) && !(g.truck && this.world.away) && free(g);
+      const spots = (this.c.spots || []).filter((g) => can(g) && (g.at !== q.at || first) && !(wet && this.c.nodes[g.at][2] === "out" && !g.dry)), here = spots.filter((g) => side(g.at)), pool = here.length ? here : spots, sleepy = this.night() ? 0.72 : 0.3, r = R();
+      const beds = pool.filter((g) => g.do.includes("sleep")); if (r < sleepy && beds.length) return { ...this.pick(beds), act: "sleep" };
+      if ((r < 0.84 || first || wet) && pool.length) { const g = this.pick(pool), acts = g.do.filter((a) => a !== "sleep"); return { ...g, act: this.pick(acts.length ? acts : g.do) }; }
+      const nodes = Object.keys(this.c.nodes).filter((id) => can({ at: id }) && side(id) && id !== q.at && !/^door/.test(id)); return nodes.length ? { at: this.pick(nodes), act: this.pick(["sit", "wash", "roll", "tail", "loaf", "sit"]) } : { at: q.at, act: "sit" };
+    }
+    route(q, to) {
+      const N = this.c.nodes, D = { [q.at]: 0 }, from = {}, open = new Set([q.at]);
+      while (open.size) { let u = null; for (const id of open) if (u === null || D[id] < D[u]) u = id; open.delete(u); if (u === to) break; for (const v of this.near[u] || []) { if (!this.ok(q, v)) continue; const d = D[u] + Math.hypot(N[u][0] - N[v][0], N[u][1] - N[v][1]) * (0.85 + this.R() * 0.3); if (D[v] === undefined || d < D[v]) { D[v] = d; from[v] = u; open.add(v); } } }
+      if (D[to] === undefined) return null; const l = []; for (let v = to; v !== q.at; v = from[v]) l.unshift(v); return l;
+    }
+    begin(q, act, g = {}) {
+      const R = this.R, s = { sleep: 70 + R() * 140, loaf: 40 + R() * 60, sit: 14 + R() * 30, watch: 20 + R() * 40, wash: 10 + R() * 12, roll: 5 + R() * 5, tail: 3 + R() * 3, play: 7 + R() * 9, knead: 8 + R() * 8, stretch: 2.8, friend: 7 + R() * 5 }[act] || 10;
+      q.act = act; q.t = 0; q.for = s * (act === "sleep" && this.night() ? 4 : 1); q.base = [q.x, q.y]; if (act === "play") q.for = Math.round(s / 3.4) * 3.4 || 3.4; q.face = g.face !== undefined ? (g.face * Math.PI) / 180 : q.a + (R() - 0.5); q.side = R() < 0.5 ? 1 : -1;
+    }
+    next(q) {
+      // After a nap a stretch, then somewhere else; sometimes to a friend, sometimes much too fast
+      if (q.act === "sleep" || q.act === "loaf") return this.begin(q, "stretch", {});
+      const R = this.R, o = this.cats.find((o) => o !== q && !o.spot && !o.path.length && !o.hop && ["sit", "loaf", "watch"].includes(o.act) && o.for - o.t > 14 && this.ok(q, o.at)); let g = null;
+      if (o && R() < 0.35) { const n = this.c.nodes[o.at], d = R() < 0.5 ? 1 : -1; g = { at: o.at, act: "friend", friend: o, near: [n[0] + 36 * d, n[1] + 4] }; }
+      g = g || this.goal(q); let way = this.route(q, g.at); if (!way) { g = { at: q.at, act: "sit" }; way = []; }
+      q.want = g; q.path = way; q.fast = way.length > 3 && R() < 0.12 ? 4 : 1; if (q.spot) { q.hop = { from: [q.x, q.y], to: this.c.nodes[q.at], t: 0 }; q.spot = null; } q.act = "walk";
+    }
+    move(q, to, dt, speed) { const d = Math.hypot(to[0] - q.x, to[1] - q.y), h = Math.atan2(to[1] - q.y, to[0] - q.x), w = turn(q.a, h); q.a += clamp(w, -5.5 * dt * Math.sqrt(speed), 5.5 * dt * Math.sqrt(speed)); const v = 36 * speed * (q.k.pace || 1) * clamp(1.15 - Math.abs(w) / 1.6, 0.12) * dt; if (d <= Math.max(v, 1.5)) { q.x = to[0]; q.y = to[1]; return true; } q.x += ((to[0] - q.x) / d) * v; q.y += ((to[1] - q.y) / d) * v; q.step = (q.step || 0) + v * 0.32; return false; }
+    tick(dt) {
+      let busy = false; const N = this.c.nodes;
+      for (const q of this.cats) {
+        q.tail += dt; q.fade = 1;
+        if (q.hop) { const h = q.hop; h.t += dt / (0.4 + Math.hypot(h.to[0] - h.from[0], h.to[1] - h.from[1]) / 330); const u = clamp(h.t); q.a += turn(q.a, Math.atan2(h.to[1] - h.from[1], h.to[0] - h.from[0])) * clamp(dt * 12); q.x = h.from[0] + (h.to[0] - h.from[0]) * u; q.y = h.from[1] + (h.to[1] - h.from[1]) * u; q.up = Math.sin(u * Math.PI) * 14; busy = true; if (u >= 1) { q.hop = null; q.up = 0; if (h.then) { q.spot = h.then; this.begin(q, h.then.act, h.then); } } continue; }
+        if (q.act === "walk") {
+          busy = true;
+          if (q.path.length) { const id = q.path[0], a = N[q.at], b = N[id]; if (this.move(q, b, dt, q.fast)) { q.at = id; q.path.shift(); } else if (this.doors.has(`${q.at} ${id}`)) { const u = clamp(Math.hypot(q.x - a[0], q.y - a[1]) / (Math.hypot(b[0] - a[0], b[1] - a[1]) || 1)); q.fade = clamp(Math.abs(u * 2 - 1) * 1.5 - 0.25); } }
+          else if (q.want.xy && !(q.want.truck && this.world.away)) q.hop = { from: [q.x, q.y], to: q.want.xy, t: 0, then: q.want };
+          else if (q.want.near) { if (this.move(q, q.want.near, dt, 1)) { const o = q.want.friend; if (o.path.length || o.act === "walk") { q.want = { at: q.at, act: "sit" }; this.begin(q, "sit"); } else { this.begin(q, "friend"); q.face = Math.atan2(o.y - q.y, o.x - q.x); o.for = Math.max(o.for, o.t + q.for); } } }
+          else this.begin(q, q.want.act, q.want);
+          continue;
+        }
+        q.t += dt; q.a += turn(q.a, q.face) * clamp(dt * 3);
+        if (!["sleep", "loaf", "sit", "watch"].includes(q.act)) busy = true;
+        if (q.act === "tail") { q.a += q.side * dt * 7; q.face = q.a; }
+        if (q.act === "play") { const u = q.t % 3.4, f = u < 2 ? 0 : u < 2.35 ? (u - 2) / 0.35 : u < 2.9 ? 1 : 1 - (u - 2.9) / 0.5; q.x = q.base[0] + Math.cos(q.face) * 24 * f; q.y = q.base[1] + Math.sin(q.face) * 24 * f; q.up = u > 2 && u < 2.35 ? Math.sin(f * Math.PI) * 9 : 0; if (u < dt) q.face += (this.R() - 0.5) * 2.4; }
+        const leave = (q.spot && q.spot.truck && this.world.away) || (this.world.rain && N[q.at][2] === "out" && !(q.spot && q.spot.dry));
+        if (q.t > q.for || leave) { q.up = 0; if (q.act === "play") [q.x, q.y] = q.base; if (leave) q.act = "sit"; this.next(q); busy = true; }
+      }
+      return busy;
+    }
+    pose(q) {
+      const t = q.t, w = q.tail, slow = Math.sin(w * 0.9), sit = { len: 0.62, wide: 1.1, hip: 0.7, tail: [2.5 * (q.side || 1), 0.9 + slow * 0.7] }, p = { x: q.x, y: q.y, a: q.a, up: q.up || 0 };
+      if (q.hop) return { ...p, len: 1.15, wide: 0.92, reach: 0.6, tail: [0, slow * 0.4] };
+      if (q.act === "walk") return { ...p, walk: q.fast > 1 ? 1.35 : 1, step: q.step || 0, len: q.fast > 1 ? 1.12 : 1, tail: [Math.sin((q.step || 0) * 0.35) * 0.5, slow * 0.9], head: Math.sin(w * 0.7) * 0.12 };
+      return { ...p, ...({
+        sleep: () => ({ curl: 4.3 * (q.side || 1), len: 1.2, wide: 0.95 * (1 + Math.sin(w * 1.5) * 0.025), shut: 1, tail: [-3.3 * (q.side || 1), -(q.side || 1)], tuck: 3 }),
+        loaf: () => ({ len: 0.76, wide: 1.12 * (1 + Math.sin(w * 1.6) * 0.015), tail: [2.7 * (q.side || 1), 1.6], tuck: 2, shut: Math.sin(w * 0.23) > 0.2, head: Math.sin(w * 0.31) * 0.15 }),
+        sit: () => ({ ...sit, head: Math.sin(w * 0.37) > 0.35 ? 0.55 : Math.sin(w * 0.37) < -0.5 ? -0.5 : 0, shut: w % 4.7 < 0.18 }),
+        watch: () => ({ ...sit, tail: [1.6 * (q.side || 1), Math.sin(w * 2.6) * 1.6], head: Math.sin(w * 0.55) * 0.45, shut: w % 5.3 < 0.18 }),
+        wash: () => ({ ...sit, head: 0.55 + Math.sin(t * 4.6) * 0.22, paw: 0.9 + Math.sin(t * 4.6) * 0.5, lick: Math.sin(t * 4.6) > -0.2, shut: 1 }),
+        roll: () => ({ belly: 1, len: 0.95, wide: 1.1, step: t * 5, shut: Math.sin(t * 1.3) > 0, a: q.a + Math.sin(t * 2.1) * 0.35, head: Math.sin(t * 1.7) * 0.5, tail: [Math.sin(t * 1.9) * 1.2, 0.6] }),
+        tail: () => ({ curl: 2.6 * q.side, len: 1.05, tail: [2.2 * -q.side, 0], walk: 1, step: t * 12 }),
+        play: () => { const u = t % 3.4; return u < 2 ? { len: 0.88, wide: 1.05, hip: 0.5, a: q.a + (u > 0.8 ? Math.sin(u * 22) * 0.07 : 0), tail: [Math.sin(u * 7) * 0.8, 0], reach: 0.3 } : { len: 1.14, reach: 1, tail: [0, Math.sin(u * 9)] }; },
+        knead: () => ({ len: 0.85, hip: 0.4, knead: t * 5.5, shut: 1, tail: [0.6, slow], reach: 0 }),
+        stretch: () => { const u = Math.sin(clamp(t / 2.8) * Math.PI); return { len: 0.9 + 0.42 * u, wide: 1.05 - 0.17 * u, reach: Math.max(0.05, u), hip: 0.3, shut: u > 0.4, tail: [0.3, -0.9 * u], show: 1 }; },
+        friend: () => ({ ...sit, head: Math.sin(t * 3.4) * 0.18, lick: Math.sin(t * 6.8) > 0, shut: 1 })
+      }[q.act] || (() => sit))() };
+    }
+    draw(g, w, h) {
+      for (const b of this.boxes || []) g.clearRect(...b); this.boxes = [];
+      for (const q of [...this.cats].sort((a, b) => a.y - b.y)) {
+        const see = this.see(q.x, q.y); q.lamp = q.lit ? q.lamp.map((v, i) => v + (see[i] - v) * 0.2) : see; q.lit = true;
+        g.globalAlpha = q.fade === undefined ? 1 : q.fade; q.look.draw(g, this.pose(q), q.lamp);
+        const float = (n, f) => { const u = (q.t * 0.45 + n / 2) % 1; g.globalAlpha = Math.sin(u * Math.PI) * 0.8; f(q.x + 15 + Math.sin(u * 5 + n * 3) * 4 + n * 5, q.y - 16 - u * 24, 0.7 + u * 0.5); };
+        if (q.act === "sleep") { g.fillStyle = "#e9eef8"; for (const n of [0, 1]) float(n, (x, y, s) => { g.font = `700 ${Math.round(11 * s)}px sans-serif`; g.fillText("z", x, y); }); }
+        if (q.act === "friend" || q.act === "knead") { g.fillStyle = "#f0718a"; for (const n of [0, 1]) float(n, (x, y, s) => { g.beginPath(); g.moveTo(x, y + 4 * s); g.bezierCurveTo(x - 7 * s, y - 1 * s, x - 3 * s, y - 6 * s, x, y - 2 * s); g.bezierCurveTo(x + 3 * s, y - 6 * s, x + 7 * s, y - 1 * s, x, y + 4 * s); g.fill(); }); }
+        g.globalAlpha = 1; this.boxes.push([q.x - 75, q.y - 80, 150, 150]);
+      }
+    }
+  }
   class HouseMap {
-    constructor(c, hass, done) { this.c = c; this.hass = hass; this.done = done; this.els = [Object.assign(document.createElement("canvas"), { width: c.size[0], height: c.size[1] })]; if (c.sky) this.els.push(Object.assign(document.createElement("canvas"), { className: "fx", width: c.size[0] >> 1, height: c.size[1] >> 1 })); }
+    constructor(c, hass, done) { this.c = c; this.hass = hass; this.done = done; this.els = [Object.assign(document.createElement("canvas"), { width: c.size[0], height: c.size[1] })]; if (c.sky) this.els.push(Object.assign(document.createElement("canvas"), { className: "fx", width: c.size[0] >> 1, height: c.size[1] >> 1 })); if (c.cats) this.els.splice(1, 0, (this.catEl = Object.assign(document.createElement("canvas"), { className: "cats", width: c.size[0], height: c.size[1] }))); this.fxEl = c.sky ? this.els[this.els.length - 1] : null; }
     // Where the ground is (0 yard, 1 carport, 2 house), a soft copy of the house for its shadow (a quarter of the size) and some grain
     ground() {
       const [w, h] = this.c.size, c = this.c.sky, zone = new Uint8Array(w * h), W = Math.ceil(w / 4), H = Math.ceil(h / 4);
@@ -727,7 +879,7 @@ const define = (Base) => {
     // What falls or blows: about 15 pictures a second, only while there is something to show and somebody could see it
     // wind: [bearing it comes from, mph]; north is up, so a north wind blows down the picture
     weather(kind, idle, wind) {
-      const el = this.els[1]; if (!el) return;
+      const el = this.fxEl; if (!el) return;
       const [from, mph] = wind || [], known = Number.isFinite(from) && Number.isFinite(mph), rad = ((known ? from : 270) * Math.PI) / 180; this.air = [-Math.sin(rad), Math.cos(rad), known ? clamp(mph / 25) : 0];
       if (kind === this.fx && (this.fxT || !kind)) return;
       clearTimeout(this.fxT); this.fxT = null; this.fx = kind; const g = el.getContext("2d"), w = el.width, h = el.height; g.clearRect(0, 0, w, h); if (!kind) return;
@@ -749,6 +901,25 @@ const define = (Base) => {
         if (kind === "snow") g.fill(); else g.stroke();
         if (kind === "storm") { if (Date.now() > next) { flash = 0.3; next = Date.now() + 12000 + R() * 30000; } if (flash > 0.01) { g.fillStyle = `rgba(214,226,255,${flash})`; g.fillRect(0, 0, w, h); flash *= 0.72; } }
         g.restore();
+      };
+      step();
+    }
+    // How bright the picture is around a place, so a cat in a dark room is dark too
+    see(x, y) {
+      const d = this.seen, [w, h] = this.c.size, r = [0, 0, 0]; let n = 0; if (!d) return [1, 1, 1];
+      for (let a = -36; a <= 36; a += 9) for (let b = -36; b <= 36; b += 9) { const X = Math.round(x + a), Y = Math.round(y + b); if (X < 0 || Y < 0 || X >= w || Y >= h) continue; const i = (Y * w + X) * 4; for (let j = 0; j < 3; j++) r[j] += d[i + j]; n++; }
+      const l = (r[0] * 0.3 + r[1] * 0.55 + r[2] * 0.15) / n, m = clamp(0.3 + l / 150, 0.38, 1.08); return r.map((v) => m * (0.75 + (0.25 * (v / n + 20)) / (l + 20)));
+    }
+    // The cats: 15 pictures a second while one moves, 4 while all rest, none while nobody could see them
+    cats(world, idle) {
+      const el = this.catEl; if (!el || !this.ready) return;
+      if (!this.life) this.life = new CatLife(this.c.cats, (x, y) => this.see(x, y));
+      Object.assign(this.life.world, world); if (this.catT) return;
+      const g = el.getContext("2d"), [w, h] = this.c.size, still = window.matchMedia && matchMedia("(prefers-reduced-motion:reduce)").matches; let last = Date.now();
+      const step = () => {
+        this.catT = null; if (!el.isConnected) return; const t = Date.now(), away = document.hidden || idle(); let busy = false;
+        if (!away) { busy = this.life.tick(still ? 0 : clamp((t - last) / 1000, 0, 0.3)); this.life.draw(g, w, h); } last = t;
+        this.catT = setTimeout(step, still ? 30000 : away ? 1500 : busy ? 66 : 250);
       };
       step();
     }
@@ -1089,6 +1260,7 @@ const say = `<div class="sl" role="status">${esc(this._planNote || this._tv(c.li
       if (host && this._map.els[0].parentNode !== host) host.prepend(...this._map.els);
       if (host) this._map.show(modes.flatMap((x) => x.items || []).filter((i) => i.lamp).map((i) => ({ lamp: i.lamp, tint: i.tint, ...this._lamp(i), br: Number(((this._st(i.entity) || {}).attributes || {}).brightness) || 255 })), Boolean(map.away_t && this._truthy(map.away_t)), [].concat(map.swaps || []).map((q) => (q.entities || []).map((e) => ((this._st(e) || {}).state === "on" ? 1 : 0)).join("")).join(" "), this._outside());
       if (host && map.sky) this._map.weather(map.sky.still ? "" : (this._outside() || {}).fx, () => Boolean(this._live), this._wind());
+      if (host && map.cats) this._map.cats({ rain: /^(rain|pour|storm|snow)$/.test((this._outside() || {}).fx || ""), away: Boolean(map.away_t && this._truthy(map.away_t)) }, () => Boolean(this._live));
     }
     // Until its pictures are here (or if they can't be loaded) the page keeps the plain tiles and the drawn plan
     _mapOk() { return Boolean(this._map && this._map.ready); }
