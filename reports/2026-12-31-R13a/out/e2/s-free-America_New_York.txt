@@ -1,0 +1,8 @@
+INFO  America/New_York Free plan made Dec 31 23:59: [["2027-01-01","Fri Jan 01 2027 09:00:00",["1 Job Due Today: 30% Water Change · Reef"]],["2027-01-02","Sat Jan 02 2027 09:00:00",["2 Jobs Due Today: 30% Water Change · Reef, Feed · Reef"]],["2027-01-03","Sun Jan 03 2027 09:00:00",["2 Jobs Due Today: 30% Water Change · Reef, Feed · Reef"]]]
+PASS  America/New_York Free: one summary a day at 09:00 on its own day
+PASS  America/New_York Free: Jan 1's summary has the water change
+PASS  America/New_York Free: Jan 2's summary (made Dec 31) still has the water change due Jan 1
+PASS  America/New_York widget rows for Jan 2 (made Dec 31): the water change, 1 day late
+PASS  America/New_York Smart Reminders: weekly up to Dec 31 → next Jan 7, past it on Jan 9
+PASS  America/New_York Smart Reminders: weekly through Feb 29 2028 → next Mar 7
+s-free America/New_York: 0 failed

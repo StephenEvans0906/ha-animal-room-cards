@@ -1,0 +1,31 @@
+Commit: 3ba1b19a
+ok   A: a store build, Free
+#### 1. A, the 6th animal: "Corkbark ProFree keeps up to 5 active animals with feeding, care, breeding and the weekly Automatic Backup. Corkbark Pro"
+ok   A bought Lifetime ("⭐ Corkbark Pro Unlocked For Life: Thank You!")
+ok   A has 8 active animals and backed up ("✅ Backed Up To Google Drive: 8 Animals · 0 Log Entries")
+
+#### 2. B: same store account, new phone, online
+ok   B: Pro at start, with no Restore Purchase tapped
+   sheet: "Restore This Backup?From the backup file (Google Drive).8 Animals, 0 Log Entries, 0 Feeder Sizes.Everything on this phone now is replaced.CancelRestore"; toast "✅ Restored 8 Animals And 0 Log Entries"
+ok   B: all 8 active after the restore (8 active, 0 archived)
+
+#### 3. C: same account, offline at its first start
+   C at start: Pro false
+   sheet: "Restore This Backup?From the backup file (Google Drive).8 Animals, 0 Log Entries, 0 Feeder Sizes.Everything on this phone now is replaced.Corkbark Free keeps 5 active animals: 3 of these go to Archived Animals with their history. Corkbark Pro brings them back.CancelRestore"
+   toast: "✅ Restored 8 Animals And 0 Log Entries · 3 Kept In Archived Animals (Free Keeps 5 Active)"
+   C after the restore, on Free: 5 active, 3 archived
+   C opened again online: Pro true; 5 active, 3 archived; toasts: (none)
+ok   C with Pro: the 3 parked at the Free limit come back, or the Animals page says how
+   More → Archived Animals: "3 animals an import or a restore put here at the free limit.♻️ Bring Back All 3Snake 6Over The Free Limit TodayBring BackSnake 7Over The Free Limit TodayBring BackSnake 8Over The Free Limit TodayBring"
+
+#### 4. The trial ends without paying
+ok   D started the yearly trial ("⭐ Corkbark Pro Unlocked: Thank You!")
+   D a week later: Pro false; 8 active, 0 archived; toasts ⚠️ Corkbark Pro Has Ended On This Google Account: Back To Corkbark Free (Nothing Is Deleted). If A Payment Failed, Update Your Payment Method, Then Tap Restore Purchase
+FAIL owner's decision (close the gap, limit everyone): D on Free has at most 5 active (main: 8)
+      not built on main yet (E9 #6)
+   D's Add Animal on Free with 8 active: "Corkbark ProFree keeps up to 5 active animals with feeding, care, breeding and the weekly Automatic Backup. Corkbark Pro removes the limit and adds:🧬 Genetics "
+   E restores D's backup on Free: "Restore This Backup?8 Animals, 0 Log Entries, 0 Feeder Sizes.Everything on this phone now is replaced.Corkbark Free keeps 5 active animals: 3 of these go to Archived Animals with their history. Corkbark Pro brings them back.CancelRestore" → 5 active, 3 archived
+FAIL D and E (one keeper, one store account, the same data) show the same animals active
+      D: 8 active; E: 5 active
+
+2 FAIL

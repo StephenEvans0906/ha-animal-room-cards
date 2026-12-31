@@ -1,0 +1,30 @@
+Main 3ba1b19a  TZ=America/Phoenix
+main made its data (5 tanks, 30 log; skipped: Supply: Seachem Prime, 1 bottle, low at 1: no supadd)
+   jobs: {"ok":true,"summary":"Updated Community 75: jobs"}
+   timed test: {"ok":true,"summary":"2026-12-20 · Community 75 · Test","tank":"Community 75","i
+   loss: {"ok":true,"summary":"2026-12-19 · Nano 12 · Loss · Betta · 1","tank":"Nano 12",
+main's Full Backup: keys format, version, exported, remind, lists; 5 tanks, 32 log; remind {"on":true,"time":"09:00"}
+
+#### old-25463a7 (25463a7d): restores main's Full Backup
+   preview: "Import: 5 Active, 0 Archived · made Dec 20, 2026, 10:00 AM"
+   says: "✅ Imported 5 tanks, 32 log entries and 0 supplies."
+ok   old-25463a7 (25463a7d): every tank and entry comes in byte for byte
+ok   old-25463a7 (25463a7d): no page error
+   main restores the old build's backup: "✅ Imported 5 tanks, 33 log entries and 0 supplies."
+ok   old-25463a7 (25463a7d) → main: nothing main wrote is lost (jobs, On These Days, the timed test, the loss's cause, every entry)
+ok   old-25463a7 (25463a7d) → main: the old build's own edit is there (Nano 12 every 5)
+   Phone Reminders after the round trip: {}
+ok   old-25463a7 (25463a7d)'s own Full Backup restores into main byte for byte ("✅ Imported 5 tanks, 30 log entries and 0 supplies.")
+
+#### old-0fb5573e (0fb5573e): restores main's Full Backup
+   preview: "Import: 5 Active, 0 Archived · made Dec 20, 2026, 10:00 AM"
+   says: "✅ Imported 5 tanks, 32 log entries and 0 supplies."
+ok   old-0fb5573e (0fb5573e): every tank and entry comes in byte for byte
+ok   old-0fb5573e (0fb5573e): no page error
+   main restores the old build's backup: "✅ Imported 5 tanks, 33 log entries and 0 supplies."
+ok   old-0fb5573e (0fb5573e) → main: nothing main wrote is lost (jobs, On These Days, the timed test, the loss's cause, every entry)
+ok   old-0fb5573e (0fb5573e) → main: the old build's own edit is there (Nano 12 every 5)
+   Phone Reminders after the round trip: {}
+ok   old-0fb5573e (0fb5573e)'s own Full Backup restores into main byte for byte ("✅ Imported 5 tanks, 30 log entries and 0 supplies.")
+
+0 FAIL

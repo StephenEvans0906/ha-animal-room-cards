@@ -1,0 +1,13 @@
+A. Log A Clutch on Maize (corn snake): Father box shows "Not Recorded" (options: Not Recorded / Noodle / Not One Of Mine (Type The Name))
+✓ A. no father is picked for her by itself (Noodle is a ball python and was never paired with her)
+A. saved clutch: ✅ Logged: Maize Clutch Laid · 12 Eggs · mateId null what null
+✓ A. the clutch is saved with no father unless one was picked
+A. hatchlings sheet: Hatchlings: MaizeEach one is added with Corn Snake, Maize as mother and Today as its hatch day. Change any name first.Free keeps up to 5 active animals: room for 3 more. Corkbark P
+A. Log Pairing on Maize: Paired With shows "Pick The Male"
+✓ A. Log Pairing doesn't preselect a male of another species
+B. Mar 12, Eve: ✅ Logged: Eve In Blue · Feeding Paused Until The Shed
+B. Mar 25 pre-lay sheds: Eve "Pre-lay Shed Today, Feeding Paused", Ada "Pre-lay Shed Today, Feeding Paused"
+B. Apr 20 after the clutches: Eve "Next Feed Apr 27" · Ada "Next Feed Apr 27"
+B. Today: Today✅All Caught UpNothing is due today.Log SomethingComing Up This Week🐍EveNext Feed Apr 27🐍AdaNext Feed Apr 27Incubating🥚 Ada × Cosmo · 6 EggsIncubating: Day 1 · Laid Today🥚 Eve × Cosmo · 6 EggsIncubating: Day 1 · Laid TodayAnimalsTodayLogMoneyMore
+✓ B. Eve (logged In Blue before her pre-lay shed) gets the same first feed after laying as Ada
+✓ B. no "Fed While You Were Away?" card: nobody was away, she just laid

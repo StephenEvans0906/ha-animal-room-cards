@@ -1,0 +1,42 @@
+# p1-leopard
+CONFUSE [2026-06-15] the care guide filled no prey for a leopard gecko (insects): the Prey box stays empty, so the Log sheet guesses food from the diet
+## Gave up (0)
+## Confusing (1)
+## Thrown errors (0)
+## Synthetic taps / missing fields (0, 0 distinct)
+## Timings
+0 FAIL / 37 checks
+cold start                   n=   67 median=101.4ms p95=207.7ms max=409.9ms
+addanimal                    n=    1 median=191.7ms p95=191.7ms max=191.7ms
+guse                         n=    1 median=11.5ms p95=11.5ms max=11.5ms
+pickst                       n=    2 median=4.9ms p95=4.9ms max=4.9ms
+add animal                   n=    1 median=19.7ms p95=19.7ms max=19.7ms
+tab:money                    n=    2 median=33.7ms p95=33.7ms max=33.7ms
+tab:more                     n=    1 median=53.0ms p95=53.0ms max=53.0ms
+more:supplies                n=    1 median=20.2ms p95=20.2ms max=20.2ms
+supadd                       n=    1 median=27.1ms p95=27.1ms max=27.1ms
+add supply                   n=    1 median=2.6ms p95=2.6ms max=2.6ms
+tab:today                    n=  161 median=6.6ms p95=52.6ms max=203.2ms
+arrstart                     n=    1 median=1.4ms p95=1.4ms max=1.4ms
+day change redraw            n=  134 median=38.3ms p95=130.3ms max=239.4ms
+Fed (Today)                  n=   66 median=1.7ms p95=2.6ms max=7.5ms
+tab:animals                  n=   76 median=30.7ms p95=82.7ms max=88.8ms
+open animal                  n=   76 median=106.8ms p95=199.9ms max=243.1ms
+open log                     n=   69 median=29.8ms p95=60.8ms max=81.2ms
+pick kind                    n=   69 median=37.6ms p95=68.6ms max=92.8ms
+log weight                   n=   26 median=6.3ms p95=11.7ms max=12.8ms
+pick                         n=   42 median=1.9ms p95=6.4ms max=6.8ms
+log feed                     n=   19 median=8.8ms p95=12.8ms max=12.8ms
+log reading                  n=   19 median=5.0ms p95=13.0ms max=13.0ms
+log shed                     n=    5 median=4.7ms p95=6.8ms max=6.8ms
+atab                         n=    6 median=61.2ms p95=157.2ms max=157.2ms
+render growth                n=    5 median=2.2ms p95=10.5ms max=10.5ms
+quickrefuse                  n=    4 median=1.8ms p95=2.0ms max=2.0ms
+tab:log                      n=    2 median=97.7ms p95=97.7ms max=97.7ms
+dellog                       n=    1 median=187.8ms p95=187.8ms max=187.8ms
+dellog 2                     n=    1 median=2.5ms p95=2.5ms max=2.5ms
+undo                         n=    1 median=2.8ms p95=2.8ms max=2.8ms
+catchupno                    n=    1 median=45.9ms p95=45.9ms max=45.9ms
+editanimal                   n=    1 median=81.4ms p95=81.4ms max=81.4ms
+edit animal                  n=    1 median=66.9ms p95=66.9ms max=66.9ms
+render log tab               n=    1 median=2.9ms p95=2.9ms max=2.9ms

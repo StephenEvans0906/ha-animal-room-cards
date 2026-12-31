@@ -1,0 +1,95 @@
+=== test1001 rc=1
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
++ actual - expected
+  actual: '⭐ Opening Leaflitter On Google Play…',
+  expected: '🌱 Leaflitter Is Coming Soon',
+=== test1041 rc=1
+FAIL - the studio row
+FAIL - Corkbark says Coming Soon
+=== test1090 rc=1
+TypeError: Cannot read properties of null (reading 'textContent')
+=== test1181 rc=1
+FAIL - a split into Bravo goes through (⚠️ Lines Stay Separate: Alpha Can't Go Into Bravo)
+=== test1250 rc=1
+FAIL - versionCode = run number (only goes up), versionName 1.0, .aab and a universal APK
+=== test1251 rc=1
+FAIL - Corkbark Play build: Version 1.0 · Build 41 (no Test Build label)
+=== test1605 rc=1
+AssertionError [ERR_ASSERTION]: The input did not match the regular expression /^rotate\(\d+\) scale\(\.62\)$/. Input:
+  actual: 'scale(.9)',
+  expected: /^rotate\(\d+\) scale\(\.62\)$/,
+ok test1607
+=== test1614 rc=1
+AssertionError [ERR_ASSERTION]: rain leans left 48.594237304709345,-32.50036585356149
+  actual: false,
+  expected: true,
+=== test2142 rc=1
+AssertionError [ERR_ASSERTION]: Pumpkin (on the phone) and Atlas twice: skipped
++ actual - expected
+  actual: [Array],
+  expected: [Array],
+=== test3000 rc=1
+  throw new AssertionError(obj);
+AssertionError [ERR_ASSERTION]: one guide id: the same species, whatever the names
+  actual: false,
+  expected: true,
+=== test3002 rc=1
+FAIL - phone renames Rubber Ducky away and Dairy Cow to Rubber Ducky: no clash, nothing renamed ({"renamed":[]})
+=== test3191 rc=1
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
++ actual - expected
+  actual: "⚠️ 1250 g Is 357× Pip's Last Weight (3.5 g): Tap Save Again To Keep It",
+  expected: '',
+=== test33 rc=1
+AssertionError [ERR_ASSERTION]: doses parsed
++ actual - expected
+  actual: '[{"what":"Seachem Prime","amount":5,"unit":"mL","added":"2026-12-31"}]',
+  expected: '[{"what":"Seachem Prime","amount":5,"unit":"mL"}]',
+=== test3522 rc=1
+AssertionError [ERR_ASSERTION]: corkbark: free limit, where Pro is and sample data
+  actual: false,
+  expected: true,
+=== test3532 rc=1
+FAIL AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
++ actual - expected
+=== test3533 rc=1
+FAIL - Corkbark: Coming Soon, no link (Opening Corkbark In The App Store…)
+FAIL - Android: Corkbark's toast as before
+=== test51 rc=1
+AssertionError [ERR_ASSERTION]: no amount: null
++ actual - expected
+  actual: [Array],
+  expected: [Array],
+=== test5952 rc=1
+AssertionError [ERR_ASSERTION]: planned to day 14 (Jan 2): 2027-01-03
+  actual: false,
+  expected: true,
+=== test5986 rc=1
+FAIL AssertionError [ERR_ASSERTION]: Name,Species,Morph,Sex,Hets,Acquired,Feeds Every (Days),Prey,Freezer Feeder,Enclosure,Breeder / Source,Last Fed,Last Shed,Weight (g),Weight (oz),Archived,Notes,Day Temps,Night Temps,Humidity,Lineage,Enclosure Type,Enclosure Size,Feeding Mode,Last Weighed,Care Tar
+=== test5995 rc=1
+FAIL - Weekly Tending reads the log (Tended 3 of the last 7 weeks.)
+=== test6024 rc=1
+  throw new AssertionError(obj);
+AssertionError [ERR_ASSERTION]: no light hours: the day range, as the dashboard
++ actual - expected
+  actual: { phase: 'night', t: [ 80, 85 ], rh: null },
+=== test6112 rc=1
+AssertionError [ERR_ASSERTION]: no element .gvrow [data-act="gvlog"]
+  actual: null,
+  expected: true,
+=== test800 rc=1
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
++ actual - expected
+  actual: 'Due tasks show on Today. Phone Reminders in More send a daily summary.',
+  expected: 'Due tasks show on Today. Phone notifications come with Siphon Pro.',
+=== test904 rc=1
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  actual: 14,
+  expected: 13,
+=== test950 rc=1
+FAIL - no file under app/ refers to the Isopod app
+=== test955 rc=1
+FAIL - each names what's due
+=== test959 rc=1
+FAIL - Split 4 into Beta: 15 / 54
+TypeError: Cannot read properties of undefined (reading 'description')

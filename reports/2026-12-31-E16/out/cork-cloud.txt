@@ -1,0 +1,46 @@
+Commit: 3ba1b19a  TZ=America/Phoenix
+
+#### 1. Phone A, Pro: Cloud Backup card before: "Cloud Backup☁️Cloud Backup Is OffEvery night and after changes, Corkbark backs up your animals, log and photos to Google Drive (or a folder you choose). A new p"
+ok   A backed up to the Drive file (✅ Backed Up To Google Drive: 3 Animals · 4 Log Entries · 1 Photo)
+   file holds animals Ash, Bo, Cy, 4 log entries, settings.remind {"on":true,"hour":8}, photos 1
+
+#### 2. Phone B (new, empty, notifications never asked): card "Cloud Backup⭐ Pro☁️Cloud Backup Comes With Corkbark ProEvery night and after changes, Corkbark backs up your animals, log and photos to Google Drive (or a folder you choose). A new phone restores from"
+   copies listed: Corkbark Backup.json Another Phone3 Animals · 4 Log Entries · 1 Photo
+   sheet: "Restore This Backup?From the backup file (Google Drive).3 Animals, 4 Log Entries, 0 Feeder Sizes, 1 Photo.Everything on this phone now is replaced.CancelRestore"
+   toast: "✅ Restored 3 Animals And 4 Log Entries"
+ok   B has A's animals (Ash, Bo, Cy)
+ok   B has A's log (4 entries)
+ok   B has Ash's photo
+ok   the place's hold ended after the restore (hold=false)
+FAIL E12 #1 (owner: release blocker): the restore asks for notifications or says reminders are off (remind {"on":true,"hour":8}; asked 0 times; permission still "prompt"; 14 notifications handed to the plugin)
+   toasts on B about reminders: (none)
+   B's Settings › Daily Reminder: On pressed=true
+
+#### 3. Both phones keep using the one Drive file
+   B's card after the restore: "Cloud Backup✅No Backup YetGoogle Drive · Corkbark Backup.json · Every Night And After Changes☁️ Back Up Now📁 Change Place↩️ Restore From Backup FileTurn Off Cloud Backup"
+   B: Back Up Now → "✅ Backed Up To Google Drive: 4 Animals · 5 Log Entries · 1 Photo"; file now: Ash, Bo, Cy, Dee (Added On B), 5 log
+   A's card before its next backup: "Cloud Backup✅Last Backup: Mon, Jan 4 · 6:00 AM · Google DriveGoogle Drive · Corkbark Backup.json · Every Night And After Changes · Up To Date☁️ Back Up Now📁 Change Place↩️ Restore From Backup FileTurn Off Cloud Backup"
+   A: Back Up Now → "✅ Backed Up To Google Drive: 3 Animals · 5 Log Entries · 1 Photo"; file now: Ash, Bo, Cy, 5 log
+   who wrote the one Drive file, in order: A → B → A
+FAIL the Drive file still holds what B added (Dee) after A's next backup
+      it holds only A's phone: Ash, Bo, Cy
+FAIL either keeper is told that two phones write the one backup file
+      nothing on either phone says so
+   a third phone restoring now gets: Ash, Bo, Cy (5 log); B's Dee and B's feed of Ash are gone
+
+#### 4. Folder mode: A's clock right, B's clock 3 hours behind
+   folder now: corkbark-auto-2027-01-10-2000.json, corkbark-auto-2027-01-10-1730.json
+   real order of writes: A@03:00Z(real) → B@03:30Z(real)
+   a new phone lists: Sun, Jan 10 · 8:00 PM Newest Another Phone1 Animal · 1 Log Entry | Sun, Jan 10 · 5:30 PM Another Phone1 Animal · 2 Log Entries
+FAIL the copy marked Newest is the one made last (B's, with the feed)
+      the first copy is "Sun, Jan 10 · 8:00 PM Newest Another Phone1 Animal · 1 Log Entry"
+
+#### 5. Restore onto a phone that already has data
+   E had: Eel (Only On E), 2 log, 1 freezer item(s)
+   sheet: "Restore This Backup?From the backup file (Google Drive).3 Animals, 5 Log Entries, 0 Feeder Sizes, 1 Photo.Everything on this phone now is replaced. 1 animal and 2 log entries on this phone aren't in this backup and would be lost (Undo Restore brings them back).CancelRestore"
+   after: Ash, Bo, Cy, 5 log, 0 freezer item(s); toast "✅ Restored 3 Animals And 5 Log Entries"
+FAIL a freezer item that's only on this phone is named among what would be lost
+      lost: Small Mice (20); the sheet names only animals and log entries
+ok   the sheet says the animal only on this phone would be lost
+
+5 FAIL

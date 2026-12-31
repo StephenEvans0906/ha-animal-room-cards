@@ -1,0 +1,13 @@
+note: This is Siphon's own Full Log: water tests come back with their readings, and every other entry (Added, Losses, Health, Doses…) comes in as a note. To move everything to another phone, use Exp
+2026-11-01 planted-40 note   Type: Added
+2026-11-05 shrimp-10 expense  Blue Dream Shrimp Type: Added
+2026-12-12 planted-40 test p_c_percent  Type: Water Change
+2026-12-15 shrimp-10 note   Type: Note
+2026-12-18 planted-40 note   Type: Note
+2026-12-18 planted-40 test   Type: Test
+2026-12-19 planted-40 note   Type: Loss · Found by the filter
+2026-12-19 shrimp-10 expense  Blue Dream Shrimp Type: Sale · Buyer: Jo · Platform: Facebook
+2026-12-19 shrimp-10 test p_c_fee  
+2026-12-20 planted-40 note   Type: Fed
+2026-12-20 shrimp-10 note   Type: Fed
+✗ 4 rows became a Purchase or a made-up reading

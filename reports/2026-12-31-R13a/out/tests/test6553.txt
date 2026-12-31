@@ -1,0 +1,23 @@
+ok - Away Mode on (✅ Away Mode On: Back Sat, Feb 13)
+ok - the trip's weeks show ✈️, nothing ✗ (Weekly Tending ✓ This Wk ✈️ Feb 1 ✈️ Jan 25 ✓ Jan 18 ✓ Jan 11 · Jan 4 Tended 2 of the last 2 weeks.)
+ok - tended weeks ✓, the week it arrived ·
+ok - and only tended or missed weeks are counted
+ok - a week missed after the trip is ✗ (Weekly Tending … This Wk ✗ Feb 22 ✗ Feb 15 ✓ Feb 8 ✈️ Feb 1 ✈️ Jan 25 ✓ Jan 18 ✓ Jan 11 · Jan 4 Tended 3 of the last 5 weeks.)
+ok - a month away: Were You Away? with Mark The Gap As Away
+ok - Welcome Back says nothing about a sitter (Welcome Back Got It While you were away (Jan 5 – Feb 1): nothing was logged for those days. 2 things need care now, listed below. Get A Reminder On Days Something Is Due? The phone reminds you once, on days a col)
+ok - a culture added with Rough Count "lots"
+ok - kept as typed (lots)
+ok - a Count Update "booming" (✅ Logged: Jan 5 · Temperate Springtails · Count Update Booming · Booming)
+ok - the culture shows Not Counted (Booming)
+ok - Edit Bin's Count "thousands" (✅ Saved: Temperate Springtails · Count Logged · Thousands)
+ok - a number still counts
+ok - a count with digits in words is refused (⚠️ Count Must Be A Number, A Range Like 20-30, 1.5k Or Words Like Lots)
+ok - a colony's Rough Count still needs a number
+ok - and its Count Update
+ok - cultureWords reads words only
+ok - isoLog (the script's copy) takes words for a culture ("Lots")
+ok - and refuses them for a colony
+ok - no script errors ()
+ok - no script errors ()
+ok - no script errors ()
+test6553: all passed

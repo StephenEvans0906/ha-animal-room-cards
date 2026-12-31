@@ -1,0 +1,6 @@
+linked on Add: armadillidium-maculatum
+button: ✅ Use For Zebra
+relinked: ✅ Guide Linked: Chocolate Zebra · Targets Dry · 65–80°F · Care Card Filled → maculatum-chocolate
+ok   Split › ➕ New Bin (name blank): ✅ Split 5 From Zebra Into Zebra #2 (New Bin) · Zebra Now 35
+ok   Colony Tools › Split Into New Bins (name blank): ✅ Split 5 From Zebra Into Zebra #3 · Zebra Now 30
+bins: Zebra 30, Zebra #2 5, Zebra #3 5

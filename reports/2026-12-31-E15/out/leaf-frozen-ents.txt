@@ -1,0 +1,19 @@
+=== test1043 rc=1
+FAIL - a second tap right after Save doesn't open the colony behind
+=== test1061 rc=1
+FAIL - Back from an entry goes to the list
+Error: no element to click
+=== test1369 rc=1
+FAIL - browserType.launch: Executable doesn't exist at /opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell
+=== test2240 rc=0
+ok - Today: Too Warm For 1 Colony: Rubber Ducky (🌡️ Room 79°F🔥 Too Warm For 1 ColonyRubber Ducky · Up To 78°FMove them lower or to a cooler spot, add a frozen water bottle near (not in) the bins, and keep the substrate damp. No heat lamps on bins.Last Reading65% Humidity · Just NowLog)
+ok - two too warm, most sensitive first (🌡️ Room 83°F🔥 Too Warm For 2 ColoniesRubber Ducky, Panda King · Up To 78°FMove them lower or to a cooler spot, add a frozen water bottle near (not in) the bins, and keep the substrate damp. No heat lamps on bins.Last ReadingJust NowLog)
+=== test3410 rc=1
+  name: 'Error'
+=== test3543 rc=1
+  name: 'Error'
+=== test3546 rc=1
+  name: 'Error'
+=== test3626 rc=1
+  name: 'Error'
+DONE

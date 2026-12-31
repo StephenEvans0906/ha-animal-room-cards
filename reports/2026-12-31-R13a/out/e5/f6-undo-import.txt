@@ -1,0 +1,11 @@
+import: ✅ Imported 3 Colonies · 3 Linked To The Guide
+imported: Dairy Cow Line K [line K, gen F2, from Kim]; Rubber Ducky A [line A, gen F1, from Bugs4U]; Zebra B [line B, gen F3, from Pod Palace]
+sale 1: ✅ Logged: Jan 8 · Zebra B · Sold 10 · $45 · Count Now 40
+sale 2: ✅ Logged: Jan 8 · Rubber Ducky A · Sold 5 · $60 · Count Now 25
+Money before: In $105 from 2 sales
+More row: ↩️Undo Last ImportRemoves the 3 Colonies it added (Jan 4), until your next import
+sheet: Removes the 3 colonies the import on Jan 4 added, with 5 log entries on them (what you logged since included).2 sales ($105) logged on them go too, and Money loses them. The toast's Undo puts everything back.Dairy Cow Line K, Rubber Ducky A, Zebra B. Everything else stays as it is.
+      ↩️ Remove 3 ColoniesKeep Them
+undo: ↩️ Import Undone: 3 Colonies Removed
+Money after: In $0 from 0 sales
+BAD  two real sales ($105) left Money, and the sheet said nothing about sales or money

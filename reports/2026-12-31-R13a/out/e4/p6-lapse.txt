@@ -1,0 +1,74 @@
+# p6-lapse
+ok   [2026-08-01] 5 animals on Free
+     [2026-08-01] Pro sheet buttons: yearly: Yearly: $29.99 / Year · 7 Days Free · Save 37% | monthly: Monthly: $3.99 / Month | lifetime: Lifetime: $69.99 Once
+     [2026-08-01] after Monthly: ✅ Added Bean · Last Fed Jul 30 ⟫ ⭐ Corkbark Pro Unlocked: Thank You! · Pro true
+ok   [2026-08-01] Monthly bought: Pro :: ✅ Added Bean · Last Fed Jul 30 ⟫ ⭐ Corkbark Pro Unlocked: Thank You!
+ok   [2026-08-01] 9 active with Pro :: 9
+     [2026-08-01] sensor: ✅ Sensor Added To Moss: H5075 0009
+     [2026-08-01] reminders: ✅ Daily Reminder On: 8 AM ⟫ ✅ One Reminder Per Animal
+     [2026-08-01] sold Olive: ✅ Sale Logged: Olive $90 · Olive Archived As Sold
+     [2026-09-30] — the subscription ends (Play no longer lists it) —
+     [2026-10-01] day 61 cold start toasts: ⚠️ Corkbark Pro Has Ended On This Google Account: Back To Corkbark Free (Nothing Is Deleted). If A Payment Failed, Update Your Payment Method, Then Tap Restore Purchase · Pro false
+ok   [2026-10-01] Pro ended: the app says so :: ⚠️ Corkbark Pro Has Ended On This Google Account: Back To Corkbark Free (Nothing Is Deleted). If A Payment Failed, Update Your Payment Method, Then Tap Restore Purchase
+ok   [2026-10-01] all 8 active animals still listed and loggable
+     [2026-10-01] Moss Overview after the lapse: 📡 H5075 0009Live readings come with Corkbark Pro.Upgrade📋 New Arrival Checklist6 first-week steps for Moss. Check them o
+     [2026-10-01] Moss Growth after the lapse: Govee points still in the chart · goveeHist kept on the record: 128 points
+     [2026-10-01] Genetics after the lapse: Genetics Calculator🧬 What will the babies be? Pick a female and a male and see every possible baby with its odds: reces
+     [2026-10-01] ➕ Animal at 8 after the lapse: Corkbark ProFree keeps up to 5 active animals with feeding, care, breeding and the weekly Automatic Backup. Corkbark Pro removes the limit and adds:🧬 Genetics Calculator: every possible baby of a ball python or leopard gecko pairing, with its odds and hets📡 Govee Sensors: live temperature and humi
+     [2026-10-01] Unarchive Olive while Free at 8: Corkbark ProFree keeps up to 5 active animals with feeding, care, breeding and the weekly Automatic Backup. Corkbark Pro removes the limit and adds:🧬 Genetics Calculator: every possible baby of a bal
+     [2026-10-01] reminders after the lapse: [{"schedule":{"at":"2026-10-02T08:00:00.000Z","allowWhileIdle":true},"isExactNotification":false,"smallIcon":"ic_stat_reptile","group":"corkbark.reminders","threadIdentifier":"corkbark.reminders","id":961966004,"title":"Jinx: 1 Thing Due Today","body":"Feed Jinx.","extra":{"tab":"today","wall":"2026 · settings.remind {"on":true,"hour":8,"each":true}
+     [2026-10-01] Settings after the lapse: Daily ReminderOne phone notification on days when a feed or care is due, with everything due that day. Never between 10 PM and 7 AM.Reminders are planned 2 weeks ahead each time you open Corkbark. If it stays closed that long, one last notification asks you to open it.OffOn7 AM8 AM9 AM12 PM5 PM7 PM9 PMOne Summary
+     [2026-10-15] new phone: 0 animals, Pro false
+     [2026-10-15] restore sheet: Restore This Backup?9 Animals, 79 Log Entries, 0 Feeder Sizes.Everything on this phone now is replaced.Corkbark Free keeps 5 active animals: 3 of these go to Archived Animals with their history. Corkbark Pro brings them back.CancelRestore
+     [2026-10-15] restored: ✅ Restored 9 Animals And 79 Log Entries · 3 Kept In Archived Animals (Free Keeps 5 Active) · active 5 · archived Olive, Taz, Moss, Jinx
+ok   [2026-10-15] a Free restore keeps 5 active :: 5
+     [2026-10-15] archived by the restore (not chosen by the keeper): Taz, Moss, Jinx
+     [2026-11-28] — they subscribe again (Monthly) —
+     [2026-11-29] subscribed again: Pro true · ⭐ Corkbark Pro Unlocked: Thank You!
+     [2026-11-29] after Pro is back, still archived: Taz, Moss, Jinx · active 5
+CONFUSE [2026-11-29] the restore's sheet said "Corkbark Pro brings them back", but after buying Pro again 3 animals (Taz, Moss, Jinx) stay in Archived Animals; each has to be brought back by hand
+     [2026-11-29] Moss Growth with Pro again: Govee points back · goveeHist 128
+ok   [2026-12-29] no thrown errors
+     [2026-12-29] store calls: getPurchases:inapp, getPurchases:subs, getProducts:inapp, getProducts:subs, purchase:{"productIdentifier":"reptile_p
+
+## Gave up (0)
+
+## Confusing (1)
+[2026-11-29] the restore's sheet said "Corkbark Pro brings them back", but after buying Pro again 3 animals (Taz, Moss, Jinx) stay in Archived Animals; each has to be brought back by hand
+
+## Thrown errors (0)
+
+## Synthetic taps / missing fields (1, 1 distinct)
+[data-act="animal"][data-id="moss"]: NOT ON SCREEN (synthetic tap)
+
+## Timings
+cold start                   n=   40 median=95.8ms p95=186.5ms max=311.3ms
+tab:animals                  n=   14 median=1.7ms p95=34.0ms max=34.0ms
+open add                     n=    9 median=42.6ms p95=120.1ms max=120.1ms
+pick                         n=    9 median=1.3ms p95=2.6ms max=2.6ms
+add animal                   n=    9 median=6.6ms p95=20.9ms max=20.9ms
+add animal (save)            n=    9 median=60.7ms p95=78.1ms max=78.1ms
+addanimal                    n=    2 median=20.7ms p95=20.7ms max=20.7ms
+probuy monthly               n=    2 median=22.6ms p95=22.6ms max=22.6ms
+open animal                  n=    3 median=60.8ms p95=71.8ms max=71.8ms
+atab                         n=    3 median=48.5ms p95=51.2ms max=51.2ms
+gvadd                        n=    1 median=16.3ms p95=16.3ms max=16.3ms
+gvble                        n=    1 median=18.8ms p95=18.8ms max=18.8ms
+gvpick                       n=    1 median=1.6ms p95=1.6ms max=1.6ms
+tab:more                     n=    5 median=33.6ms p95=38.4ms max=38.4ms
+more:settings                n=    2 median=29.2ms p95=29.2ms max=29.2ms
+remon                        n=    1 median=1.9ms p95=1.9ms max=1.9ms
+remeach                      n=    1 median=1.5ms p95=1.5ms max=1.5ms
+tab:money                    n=    1 median=25.8ms p95=25.8ms max=25.8ms
+sale                         n=    2 median=25.6ms p95=25.6ms max=25.6ms
+day change redraw            n=  112 median=2.9ms p95=29.2ms max=43.3ms
+tab:today                    n=  150 median=1.8ms p95=26.4ms max=40.1ms
+Fed                          n=  140 median=1.4ms p95=2.3ms max=4.5ms
+more:genetics                n=    1 median=18.1ms p95=18.1ms max=18.1ms
+more:archived                n=    1 median=13.9ms p95=13.9ms max=13.9ms
+unarchive                    n=    1 median=15.9ms p95=15.9ms max=15.9ms
+restore                      n=    1 median=4.3ms p95=4.3ms max=4.3ms
+more:pro                     n=    1 median=23.7ms p95=23.7ms max=23.7ms
+
+
+0 FAIL / 7 checks

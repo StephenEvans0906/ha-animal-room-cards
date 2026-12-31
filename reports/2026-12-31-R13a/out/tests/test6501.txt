@@ -1,0 +1,1 @@
+test6501 ok: Govee Bluetooth: cold start, night targets, aging, old readings, Sensor Error, refusals, one sensor on two animals, a new iPhone

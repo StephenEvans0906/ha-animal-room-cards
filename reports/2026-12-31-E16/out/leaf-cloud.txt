@@ -1,0 +1,35 @@
+Commit: 3ba1b19a  TZ=America/Phoenix
+#### 1. A: card "Cloud Backup☁️Cloud Backup Is OffEvery night and after changes, Leaflitter backs up your colonies, log and photos to Google Drive (or a fold"
+ok   A backed up to the Drive file (✅ Backed Up To Google Drive: 3 Colonies · 5 Log Entries; file: Dairy Cow, Powder Blue, Rubber Ducky)
+
+#### 2. B (new, empty, notifications never asked)
+   copies: Leaflitter Backup.json Another Phone3 Colonies · 5 Log Entries
+   sheet: "From the backup file (Google Drive).It has 3 colonies, 5 log entries, 0 supplies. Everything on this phone now is replaced. A copy of it is kept first, so Undo Restore can bring it back. Replace EverythingCancel"
+   toast: "✅ Restored: 3 Colonies, 5 Log Entries"
+ok   B has A's colonies and log (Dairy Cow, Powder Blue, Rubber Ducky; 5 log)
+ok   the hold ended (hold=false)
+ok   the restore asks for notifications (asked 1; remind on; 9 pending)
+
+#### 3. Both phones keep using the one Drive file
+   B: Back Up Now → "✅ Backed Up To Google Drive: 4 Colonies · 6 Log Entries"; file: Dairy Cow, Powder Blue, Rubber Ducky, Zebra (Added On B)
+   A's card before its backup: "Cloud Backup✅Last Backup: Mon, Jan 4 · 6:00 PM · Google DriveGoogle Drive · Leaflitter Backup.json · Every Night And After Changes · Up To Date☁️ Back Up Now📁 Change Place↩️ Restore From Backup FileT"
+   A: Back Up Now → "✅ Backed Up To Google Drive: 3 Colonies · 5 Log Entries"; file: Dairy Cow, Powder Blue, Rubber Ducky
+   writes to the one file: A → B → A
+FAIL the Drive file still holds B's new colony after A's backup
+      file: Dairy Cow, Powder Blue, Rubber Ducky
+FAIL either keeper is told two phones write the one file
+      nothing says so
+
+#### 4. Folder mode, B's clock 3 hours behind
+   folder: leaflitter-auto-2027-01-10-2000.json, leaflitter-auto-2027-01-10-1730.json
+   a new phone lists: Sun, Jan 10 · 8:00 PM Newest Another Phone1 Colony · 1 Log Entry | Sun, Jan 10 · 5:30 PM Another Phone1 Colony · 2 Log Entries
+FAIL the copy marked Newest is the one made last (B's, with the misting)
+      first: "Sun, Jan 10 · 8:00 PM Newest Another Phone1 Colony · 1 Log Entry"
+
+#### 5. Restore onto a phone that already has data
+   E had Magic Potion (Only On E), 1 log
+   sheet: "From the backup file (Google Drive).It has 3 colonies, 5 log entries, 0 supplies. Everything on this phone now is replaced. 1 colony and 1 log entry on this phone aren't in this backup and would be lost. A copy of it is kept first, so Undo Restore can bring it back. Replace EverythingCancel"
+   after: Dairy Cow, Powder Blue, Rubber Ducky, 5 log; "✅ Restored: 3 Colonies, 5 Log Entries"
+ok   the sheet names what only this phone has (the colony and its log) before Replace Everything
+
+3 FAIL

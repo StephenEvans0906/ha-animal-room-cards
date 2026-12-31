@@ -1,0 +1,100 @@
+needs-browser test52 rc=0
+needs-browser test161 rc=1
+needs-browser test203 rc=0
+needs-browser test253 rc=0
+needs-browser test352 rc=0
+needs-browser test305 rc=1
+needs-browser test412 rc=0
+needs-browser test495 rc=1
+needs-browser test496 rc=1
+needs-browser test518 rc=1
+needs-browser test520 rc=1
+needs-browser test521 rc=1
+needs-browser test522 rc=1
+needs-browser test523 rc=1
+needs-browser test732 rc=1
+needs-browser test711 rc=1
+needs-browser test820 rc=1
+needs-browser test821 rc=1
+needs-browser test822 rc=1
+needs-browser test790 rc=0
+needs-browser test891 rc=0
+needs-browser test1081 rc=0
+needs-browser test1091 rc=1
+needs-browser test1241 rc=0
+needs-browser test1281 rc=1
+needs-browser test1320 rc=1
+needs-browser test1322 rc=1
+needs-browser test1386 rc=0
+needs-browser test1363 rc=1
+needs-browser test1366 rc=1
+needs-browser test1369 rc=1
+ok test3340
+needs-browser test3410 rc=1
+needs-browser test3411 rc=1
+needs-browser test3412 rc=1
+needs-browser test3413 rc=1
+needs-browser test3414 rc=1
+needs-browser test3460 rc=1
+needs-browser test3461 rc=1
+needs-browser test3462 rc=1
+needs-browser test3463 rc=1
+needs-browser test3480 rc=1
+needs-browser test3481 rc=1
+needs-browser test3482 rc=1
+needs-browser test3550 rc=1
+needs-browser test3551 rc=1
+needs-browser test3540 rc=1
+needs-browser test3541 rc=1
+needs-browser test3542 rc=1
+needs-browser test3543 rc=1
+needs-browser test3544 rc=1
+needs-browser test3545 rc=1
+needs-browser test3546 rc=1
+needs-browser test3547 rc=1
+needs-browser test3548 rc=1
+needs-browser test3549 rc=1
+needs-browser test3552 rc=1
+needs-browser test3553 rc=1
+needs-browser test3554 rc=1
+needs-browser test3555 rc=1
+needs-browser test3556 rc=1
+needs-browser test3557 rc=1
+needs-browser test3621 rc=1
+needs-browser test3626 rc=1
+ok test3650
+ok test4300
+ok test4403
+needs-browser test4950 rc=1
+ok test4600
+needs-browser test5000 rc=1
+needs-browser test5001 rc=1
+needs-browser test5002 rc=1
+needs-browser test5003 rc=1
+needs-browser test5004 rc=1
+needs-browser test5005 rc=1
+needs-browser test5006 rc=1
+needs-browser test5007 rc=1
+needs-browser test5008 rc=1
+needs-browser test5009 rc=1
+needs-browser test5100 rc=1
+needs-browser test5101 rc=1
+ok test5400
+ok test5401
+ok test5402
+ok test5501
+ok test5505
+needs-browser test5700 rc=1
+needs-browser test5880 rc=0
+needs-browser test5650 rc=1
+needs-browser test5651 rc=1
+needs-browser test5652 rc=1
+needs-browser test5808 rc=1
+ok test5920
+needs-browser test6173 rc=1
+needs-browser test6186 rc=1
+needs-browser test6187 rc=1
+needs-browser test6600 rc=1
+needs-browser test6601 rc=1
+needs-browser test6602 rc=1
+DONE

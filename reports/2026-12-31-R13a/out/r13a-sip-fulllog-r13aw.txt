@@ -1,0 +1,12 @@
+note: This is Siphon's own Full Log: water tests, water changes, top offs, feedings and purchases come back as they were, and every other entry (Added, Sales, Losses, Health, Doses…) comes in as a n
+2026-11-01 planted-40 note   Added · Ember Tetras · 12 · Fish
+2026-11-05 shrimp-10 note   Added · Blue Dream Shrimp · 20 · $40 · Shrimp
+2026-12-12 planted-40 wc   
+2026-12-15 shrimp-10 note  Rinse Moss 
+2026-12-18 planted-40 note  Clean Glass 
+2026-12-18 planted-40 test   
+2026-12-19 planted-40 note   Loss · Ember Tetras · 1 · Found by the filter
+2026-12-19 shrimp-10 note   Sale · Blue Dream Shrimp · 5 · $25 · Fee $2.5 · Buyer: Jo · Facebook · Other
+2026-12-20 planted-40 feed  Micro Pellets 
+2026-12-20 shrimp-10 feed  Bacter AE 
+✓ no Sale or Added as a Purchase, no Percent / Fee reading

@@ -1,0 +1,7 @@
+== leaflitter phone: old (158 taps) → new (158 taps)
+route more: buttons only on old: "CorkbarkReptile keeper: feeding, sheds and weightsComing Soo"
+route more: buttons only on new: "CorkbarkReptile keeper: feeding, sheds and weights, On Googl"
+more → Daily ReminderOff
+    text differs at 395: old "…7:00 PM8:00 PM9:00 PM Reminders are off.…" / new "…7:00 PM8:00 PM9:00 PM Reminders are off. Reminders are planned 2 weeks ahead each time you open Leaflitter. If it stays …"
+taps only on old: more → CorkbarkReptile keeper: feeding, sheds and weightsComing Soo
+(156 taps the same)

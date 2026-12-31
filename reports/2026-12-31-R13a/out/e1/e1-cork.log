@@ -1,0 +1,43 @@
+# E1 Corkbark on main (/root/w/r13aw)
+ok   10 animals made through Add Animal (10)
+Done For All: ✅ Added Sol
+Refused: ✅ Logged: Loki Refused. Refusals are common in ball pythons, especially in winter, in blue or in breeding season; check weight and temperatures, and a healthy adult can safely skip a few weeks.
+Shed: ✅ Logged: Snakey Shed: Complete (One Piece)
+log entries: 2 (refuse,shed)
+animals.json 454887 bytes with 10 sensors (2329/2329/2329/2329/2329/2329/2329/2329/2329/2329 points); settings {"pro":true,"remind":{"on":true,"hour":8,"each":true},"maint":{"days":[6],"mode":"closest"}}
+ok   no page error
+ok   nothing older than 90 days (oldest 90.00 days)
+ok   the last 7 days: a point every 30 minutes (337 points, gaps 30)
+ok   past 7 days: one point an hour (1992 points, gaps 60, 0 hours twice)
+ok   points in time order, none twice
+ok   after 10 days away, one new point and the old week thinned to hourly (1922 points)
+ok   after one reading with the clock a day fast, the next 12 hours of real readings are kept (24 of 24 added)
+backup file with 10 sensors: 445 KB (goveeHist 43 KB an animal); animals.json 444 KB
+ok   the backup stays under 1 MB with 10 sensors (445 KB)
+while open with 10 sensors: animals.json (444 KB) + its .bak rewritten at each 5-minute flush: about 10.4 MB an hour of writes
+ok   a restart rewrites nothing
+ok   Edit Animal Kyle, Save with nothing changed, writes nothing ("No Changes")
+   restore toast: ✅ Restored 10 Animals And 2 Log Entries
+ok   Save Backup File → Restore: every animal (govee, all 23290 history points, jobs, On These Days) and entry back unchanged
+ok   Save Backup File → Restore: the daily reminder (on, 8 AM, One Per Animal) and Maintenance Days come back ({"on":true,"hour":8,"each":true} {"days":[6],"mode":"closest"})
+   Save Backup File → Restore: phone-only choices not carried: corkbark/pref.view (unset), corkbark/pref.vet (unset), corkbark/update.seenVersion (unset)
+ok   the Automatic Backup is written at the next start after a week (445 KB)
+   auto-backup.json keys: format, version, exported, auto, lists, settings; settings in it: {"on":true,"hour":8,"each":true}
+ok   Automatic Backup → Restore: every animal (govee, all 23290 history points, jobs, On These Days) and entry back unchanged
+ok   Automatic Backup → Restore: the daily reminder (on, 8 AM, One Per Animal) and Maintenance Days come back ({"on":true,"hour":8,"each":true} {"days":[6],"mode":"closest"})
+   Automatic Backup → Restore: phone-only choices not carried: corkbark/pref.view (unset), corkbark/pref.vet (unset), corkbark/update.seenVersion (unset)
+ok   Cloud Backup wrote the Drive file (446 KB; ✅ Backed Up To Google Drive: 10 Animals · 2 Log Entries)
+   cloud copy keys: format, version, exported, app, auto, settings, lists
+ok   Cloud Backup → Restore: every animal (govee, all 23290 history points, jobs, On These Days) and entry back unchanged
+ok   Cloud Backup → Restore: the daily reminder (on, 8 AM, One Per Animal) and Maintenance Days come back ({"on":true,"hour":8,"each":true} {"days":[6],"mode":"closest"})
+   Cloud Backup → Restore: phone-only choices not carried: corkbark/pref.view (unset), corkbark/pref.vet (unset), corkbark/update.seenVersion (unset)
+Animals CSV header: ﻿Name,Species,Morph,Sex,Hets,Acquired,Feeds Every (Days),Prey,Freezer Feeder,Enclosure,Breeder / Source,Last Fed,Last Shed,Weight (g),Weight (oz),Archived,Notes,Day Temps,Night Temps,Humidity,Lineage,Enclosure Type,Enclosure Size,Feeding Mode,Last Weighed,Care Targets
+ok   the Animals spreadsheet doesn't carry sensor addresses or history (a sensor belongs to this phone's room)
+   Animals CSV → Import: 10 animals (✅ Imported 10 Animals And 1 Entry)
+ok   Animals CSV → Import: every animal back with its species, feeding, prey and day / night targets (sensors and history stay on the old phone)
+ok   Animals CSV → Import: Your Own Jobs aren't in the spreadsheet (1 animal had jobs)
+ok   Hand Over leaves the seller's sensor and its history out
+   Hand Over animal keys: name, species, group, feedMode, feedDays, trackWeight, tgt, care, careOwn, careSet; jobs carried: false
+
+FAILS:
+(none)

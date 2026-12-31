@@ -1,0 +1,43 @@
+Commit: 3ba1b19a  TZ=America/Phoenix
+A made its data (5 tanks, 30 log; skipped: Supply: Seachem Prime, 1 bottle, low at 1: no supadd)
+  ⇄ A Sync Now: Last sync: Home Assistant 5 tanks added, 30 log entries added; this phone no changes. Synced 9:00 AM. In Home Assistant: 5 Active, 0 Archived · 0 removed items.
+  ⇄ B Sync Now (asked first: "First sync. This is what it will do: • Home Assistant: no changes • This phone: 5 tanks added, 30 log entries added If it changes or removes anything on this phone, a copy of the phone is saved first."): Last sync: Home Assistant no changes; this phone 5 tanks added, 30 log entries added. Synced 9:00 AM. In Home Assistant: 5 Active, 0 Archived · 0 removed items.
+ok   B got A's data (5 tanks, 30 log)
+
+#### 1. Between syncs, both phones and the dashboard change things
+   dashboard: logged a water change on 20 Long (✅ Logged: Thu, Dec 31 · 20 Long Shrimp · Water Change · 10%)
+  ⇄ A Sync Now: Last sync: Home Assistant 1 tank changed, 1 log entry added; this phone 1 log entry added. Synced 10:30 AM. In Home Assistant: 5 Active, 0 Archived · 0 removed items.
+  ⇄ B Sync Now: Last sync: Home Assistant 1 tank changed, 2 log entries added; this phone 1 tank changed, 2 log entries added. Synced 10:30 AM. In Home Assistant: 5 Active, 0 Archived · 0 removed items.
+  ⇄ A Sync Now: Last sync: Home Assistant no changes; this phone 1 tank changed, 2 log entries added. Synced 10:30 AM. In Home Assistant: 5 Active, 0 Archived · 0 removed items.
+ok   A, B and Home Assistant hold the same log (34 / 34 / 34)
+   Community 75 on A / B / HA: wcDays 5 Panda 9 | wcDays 5 Panda 9 | wcDays 5 Panda 9
+ok   both phones' Edit Tank changes stay (Water Change Every 5 and Panda Cory 9) everywhere
+   Dec 20 log on HA: 2026-12-20 · Community 75 · Water Change · 30% | 2026-12-20 · Community 75 · Fed | 2026-12-20 · Community 75 · Count · Panda Cory · 9
+ok   A's water change, B's feed and the dashboard's water change are all there
+
+#### 2. B's clock is 2 hours behind
+  ⇄ B(-2h) Sync Now: Last sync: nothing to change. Synced 10:00 AM. In Home Assistant: 5 Active, 0 Archived · 0 removed items.
+  ⇄ A Sync Now: Last sync: Home Assistant 1 tank changed; this phone no changes. Synced 12:40 PM. In Home Assistant: 5 Active, 0 Archived · 0 removed items.
+  ⇄ B(-2h) Sync Now: Last sync: Home Assistant no changes; this phone 1 tank changed. Synced 10:40 AM. In Home Assistant: 5 Active, 0 Archived · 0 removed items.
+  ⇄ A Sync Now: Last sync: nothing to change. Synced 12:40 PM. In Home Assistant: 5 Active, 0 Archived · 0 removed items.
+   Nano 12 Water Change Every on A / B / HA: 5 / 5 / 5
+FAIL the later change (B's 10, made half an hour after A's) stays
+      A's earlier 5 won: B's clock stamped its change 10:30 (KNOWN_ISSUES "Clocks that disagree" says "minutes off ... a same-minute edit"; here 2 hours off loses an edit made 30 minutes later)
+
+#### 3. A restore on a linked phone
+  ⇄ B(-2h) Sync Now: Last sync: nothing to change. Synced 11:00 AM. In Home Assistant: 5 Active, 0 Archived · 0 removed items.
+  ⇄ A Sync Now: Last sync: Home Assistant 2 log entries added; this phone no changes. Synced 9:00 AM. In Home Assistant: 5 Active, 0 Archived · 0 removed items.
+   A logged 2 entries on Dec 21 and synced; HA has 36 log
+   B's preview: "Replace Everything: 5 Active, 0 Archived · made Dec 20, 2026, 1:00 PM · this replaces everything on the phone now"
+   B says: "✅ Imported 5 tanks, 34 log entries and 0 supplies. Changed your mind? Undo Last Import is on this page."
+  ⇄ B(-2h) Sync Now (asked first: "Home Assistant will be changed to match this phone. This is what it will do: • Home Assistant: 2 log entries removed • This phone: no changes • 2 removed items copied across If it changes or removes anything on this phone, a copy of the phone is saved first. Home Assistant's old copy is saved on this phone before anything is removed from it."): Last sync: Home Assistant 2 log entries removed; this phone no changes. Synced 8:00 AM. In Home Assistant: 5 Active, 0 Archived · 2 removed items.
+   while B synced, A (not touched) went from 36 to 34 log entries; A's toasts: (none); A's sync line: "Last sync: Home Assistant no changes; this phone 2 log entries removed. Synced 10:00 AM. In Home Assistant: 5 Active, 0 Archived · 2 removed items."
+  ⇄ A Sync Now: Last sync: nothing to change. Synced 10:00 AM. In Home Assistant: 5 Active, 0 Archived · 2 removed items.
+   A's log: 34 before its sync, 34 after; A's sync line: "Last sync: nothing to change. Synced 10:00 AM. In Home Assistant: 5 Active, 0 Archived · 2 removed items."; Undo Last Sync copy on A holds 2 of the 2 (38593 bytes); A's restore button: "Undo Last Sync On This Phone"
+ok   A's sync line says when it removed entries from A
+   after B's sync: Home Assistant keeps 0 of A's 2 new entries; after A's next sync, A keeps 0
+ok   B's sync asks first and says entries other devices made will be removed
+FAIL A's entries made after B's backup are not removed from A
+      A lost 2 of 2
+
+2 FAIL

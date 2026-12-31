@@ -1,0 +1,7 @@
+1 Back on a typed Test form: stays true · open tank modal - · screen "Siphon: Tanks1Tank0Due Today0Overdue—LivestockTanks 1Supplies Your Tan" · toast "⚠️ Not saved yet. Tap Back again to discard"
+2 Back again: stays true · open tank modal - · screen "Siphon: Tanks1Tank0Due Today0Overdue—LivestockTanks 1Supplies Your Tan" · Log choices shown true · toast "Discarded Changes"
+3 Back: stays true · open tank modal - · screen "Siphon: Tanks1Tank0Due Today0Overdue—LivestockTanks 1Supplies Your Tan"
+4 Back: stays true · open tank modal - · screen "Siphon: Tanks1Tank0Due Today0Overdue—LivestockTanks 1Supplies Your Tan"
+5 Back on Tanks: stays true · toast "Discarded Changes"
+6 Back 2.3 s later: stays true · toast "Press Back Again To Leave"
+7 Back at once: stays false (false = the app left) · minimized 1

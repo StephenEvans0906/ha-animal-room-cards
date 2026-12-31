@@ -1,0 +1,54 @@
+Main 3ba1b19a  TZ=America/Phoenix
+main made its data through its sheets
+main's backup: 41 KB, 3 animals, 13 log, settings {"pro":true,"remind":{"on":true,"hour":8,"each":true},"maint":{"days":[6],"mode":"closest"}}
+
+#### old-25463a7 (25463a7d): restores main's backup
+   sheet: "Restore This Backup?3 Animals, 13 Log Entries, 2 Feeder Sizes.Everything on this phone now is replaced.CancelRestore"
+   toast: "✅ Restored 3 Animals And 13 Log Entries"
+ok   old-25463a7 (25463a7d): every record comes in byte for byte
+ok   old-25463a7 (25463a7d): the settings come in as they are
+ok   old-25463a7 (25463a7d): no page error showing them
+   old: Edit Kyle (a note) → "✅ Saved Kyle"
+   old: Edit Snakey (no change) → "No Changes"
+   old: Edit Loki (no change) → "No Changes"
+   old: Snakey fed → "✅ Logged: Snakey Fed"
+   records the old build rewrote: animals Kyle: {"uid":"local-myc5nrjf-5-iecydo","s":"Kyle","st":"needs_action","d":{"archived":false,"acquired":"2026-12-10","added":"2026-12-10","species":"Veiled Chameleon","group":"lizard","morph":"","hets":"","sex":"","prey":"Dubia Roaches","freezerItem":"","hatched":"","enclosure":"48x24x48 screen","source":"","notes":"","care":{"mist":1,"substrate":90},"careOwn":[],"feedMode":"schedule","noFeedTracking":fa | log new: 2026-12-24 · Snakey · Fed · Small Mice
+   main restores the old build's backup: "✅ Restored 3 Animals And 14 Log Entries"
+ok   old-25463a7 (25463a7d) → main: nothing main wrote is lost (Govee, history, targets, jobs, every entry)
+ok   old-25463a7 (25463a7d) → main: main's settings come back (reminder per animal, Maintenance Days)
+ok   old-25463a7 (25463a7d) → main: the old build's own edit is there
+ok   old-25463a7 (25463a7d)'s own backup restores into main byte for byte ("✅ Restored 3 Animals And 13 Log Entries")
+
+#### old-e22d587 (e22d5871): restores main's backup
+   sheet: "Restore This Backup?3 Animals, 13 Log Entries, 2 Feeder Sizes.Everything on this phone now is replaced.CancelRestore"
+   toast: "✅ Restored 3 Animals And 13 Log Entries"
+ok   old-e22d587 (e22d5871): every record comes in byte for byte
+ok   old-e22d587 (e22d5871): the settings come in as they are
+ok   old-e22d587 (e22d5871): no page error showing them
+   old: Edit Kyle (a note) → "✅ Saved Kyle"
+   old: Edit Snakey (no change) → "No Changes"
+   old: Edit Loki (no change) → "No Changes"
+   old: Snakey fed → "✅ Logged: Snakey Fed"
+   records the old build rewrote: animals Kyle: {"uid":"local-myc5nrjf-5-iecydo","s":"Kyle","st":"needs_action","d":{"archived":false,"acquired":"2026-12-10","added":"2026-12-10","species":"Veiled Chameleon","group":"lizard","morph":"","hets":"","sex":"","prey":"Dubia Roaches","freezerItem":"","hatched":"","enclosure":"48x24x48 screen","source":"","notes":"","care":{"mist":1,"substrate":90},"careOwn":[],"feedMode":"schedule","noFeedTracking":fa | log new: 2026-12-24 · Snakey · Fed · Small Mice
+   main restores the old build's backup: "✅ Restored 3 Animals And 14 Log Entries"
+ok   old-e22d587 (e22d5871) → main: nothing main wrote is lost (Govee, history, targets, jobs, every entry)
+ok   old-e22d587 (e22d5871) → main: main's settings come back (reminder per animal, Maintenance Days)
+ok   old-e22d587 (e22d5871) → main: the old build's own edit is there
+ok   old-e22d587 (e22d5871)'s own backup restores into main byte for byte ("✅ Restored 3 Animals And 13 Log Entries")
+
+#### old-ab24e9ea (ab24e9ea): restores main's backup
+   sheet: "Restore This Backup?3 Animals, 13 Log Entries, 2 Feeder Sizes.Everything on this phone now is replaced.CancelRestore"
+   toast: "✅ Restored 3 Animals And 13 Log Entries"
+ok   old-ab24e9ea (ab24e9ea): every record comes in byte for byte
+ok   old-ab24e9ea (ab24e9ea): the settings come in as they are
+ok   old-ab24e9ea (ab24e9ea): no page error showing them
+   old: Edit Kyle (a note) → "✅ Saved Kyle"
+   old: Edit Snakey (no change) → "No Changes"
+   old: Edit Loki (no change) → "No Changes"
+   old: Snakey fed → "✅ Logged: Snakey Fed"
+   records the old build rewrote: animals Kyle: {"uid":"local-myc5nrjf-5-iecydo","s":"Kyle","st":"needs_action","d":{"archived":false,"acquired":"2026-12-10","added":"2026-12-10","species":"Veiled Chameleon","group":"lizard","morph":"","hets":"","sex":"","prey":"Dubia Roaches","freezerItem":"","hatched":"","enclosure":"48x24x48 screen","source":"","notes":"","care":{"mist":1,"substrate":90},"careOwn":[],"feedMode":"schedule","noFeedTracking":fa | log new: 2026-12-24 · Snakey · Fed · Small Mice
+   main restores the old build's backup: "✅ Restored 3 Animals And 14 Log Entries"
+ok   old-ab24e9ea (ab24e9ea) → main: nothing main wrote is lost (Govee, history, targets, jobs, every entry)
+ok   old-ab24e9ea (ab24e9ea) → main: main's settings come back (reminder per animal, Maintenance Days)
+ok   old-ab24e9ea (ab24e9ea) → main: the old build's own edit is there
+ok   old-ab24e9ea (ab24e9ea)'s own backup restores into main byte for byte ("✅ Restored 3 Animals And 13 Log Entries")

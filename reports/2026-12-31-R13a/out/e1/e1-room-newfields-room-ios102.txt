@@ -1,0 +1,12 @@
+# E1 room apps, new fields on room-ios102 (55097aa9 Leaflitter iPhone 1.0.2 (5042, in review), Corkbark 1.0.2 (built)) → main
+ok   Corkbark room-ios102: no page error making Govee / jobs data
+ok   Corkbark: main opens room-ios102's phone and rewrites nothing (2329 history points each)
+ok   Corkbark: main reads the sensor and its whole history
+ok   Corkbark: Edit Animal Kyle, nothing changed, writes nothing in main ("No Changes")
+ok   Corkbark: room-ios102's backup restores into main with the sensors, their history, the jobs and the reminder setting (✅ Restored 2 Animals And 0 Log Entries)
+ok   Leaflitter: main opens room-ios102's phone and rewrites nothing
+ok   Leaflitter: main lists the same due days (jobs with On These Days included)
+ok   Leaflitter: room-ios102's backup restores into main with the jobs and the nightly reminder (✅ Restored: 2 Colonies, 3 Log Entries)
+
+FAILS:
+(none)

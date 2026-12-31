@@ -1,0 +1,1 @@
+test6604 ok: each app links its sister apps' store pages (Siphon, Corkbark, Leaflitter)

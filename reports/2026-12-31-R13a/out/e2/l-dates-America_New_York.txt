@@ -1,0 +1,26 @@
+PASS  America/New_York 1 a December sale logged
+INFO  America/New_York 1 widget written Dec 31: [["2026-12-31",["Rubber Ducky: Fri Sort (late 6)"]],["2027-01-01",["Rubber Ducky: Misting, Protein, Calcium, Fri Sort","Zebra: Protein, Calcium"]],["2027-01-02",["Rubber Ducky: Misting, Protein, Calcium, Fri Sort (late 1)","Zebra: Protein, Calcium (late 1)"]]]
+PASS  America/New_York 1 widget written Dec 31, shown Jan 2 (app not opened): Rubber Ducky's misting (due Jan 1), 1 day late
+INFO  America/New_York 1 plan made Dec 31 23:59: [["2027-01-01","Fri Jan 01 2027 09:00:00","🪲 2 Colonies To Tend: Misting 1 · Protein 2 · Calcium 2 · Fri Sort 1"],["2027-01-02","Sat Jan 02 2027 09:00:00","🪲 2 Colonies To Tend: Misting 1 · Protein 2 · Calcium 2 · Fri Sort 1"],["2027-01-03","Sun Jan 03 2027 09:00:00","🪲 2 Colonies To Tend: Misting 2 · Protein 2 · Calcium 2 · Fri Sort 1"]]
+PASS  America/New_York 1 plan: each at 09:00 on its own day
+PASS  America/New_York 1 plan made Dec 31: Jan 2's reminder still lists Rubber Ducky's misting (due Jan 1, nothing logged)
+PASS  America/New_York 1 Jan 1 00:00:30: today is 2027-01-01
+PASS  America/New_York 1 Jan 1: Rubber Ducky's misting, protein and Fri Sort are Due Today
+PASS  America/New_York 1 Jan 1: nothing Overdue
+INFO  America/New_York 1 Jan 2's reminder, plan made Dec 31 23:59: "🪲 2 Colonies To Tend: Misting 1 · Protein 2 · Calcium 2 · Fri Sort 1" / made Jan 1 00:00:30: "🪲 2 Colonies To Tend: Misting 1 · Protein 2 · Calcium 2 · Fri Sort 1"
+PASS  America/New_York 1 the same Jan 2 reminder before and after midnight (nothing logged in between)
+INFO  America/New_York 1 widget days: [["2026-12-31",1,["Rubber Ducky: Fri Sort"]],["2027-01-01",2,["Rubber Ducky: Misting, Protein, Calcium, Fri Sort","Zebra: Protein, Calcium"]],["2027-01-02",2,["Rubber Ducky: Misting, Protein, Calcium, Fri Sort","Zebra: Protein, Calcium"]]]
+PASS  America/New_York 1 Jan 1: Money shows January 2027
+PASS  America/New_York 1 Jan 1: Previous Month → 2026-12
+PASS  America/New_York 1 December 2026 shows the $50 sale
+PASS  America/New_York 2 plan made Dec 26: no reminder Dec 28 – Jan 2
+PASS  America/New_York 2 plan: a reminder Jan 3 (Back)
+PASS  America/New_York 2 2026-12-31T23:59:00: nothing Late / Overdue while away
+PASS  America/New_York 2 2027-01-01T00:00:30: nothing Late / Overdue while away
+PASS  America/New_York 2 Jan 3: Welcome Back
+PASS  America/New_York 2b Jan 1: Zebra's protein (real Jan 1, a Friday) isn't due yet: moved to Sat Jan 2
+PASS  America/New_York 2b Jan 2: Zebra's protein Due Today (Maintenance Day), not Overdue
+PASS  America/New_York 3 Feb 28 2028: the plan's first reminder is Feb 29 at 09:00
+PASS  America/New_York 3 Feb 29 2028: Leap's misting (Feb 27 + 2) Due Today
+INFO  America/New_York 3 colony started Feb 29 2024, age text: [["2027-02-28","2 Years 11 Months"],["2027-03-01","3 Years"],["2028-02-29","4 Years"]]
+l-dates America/New_York: 0 failed

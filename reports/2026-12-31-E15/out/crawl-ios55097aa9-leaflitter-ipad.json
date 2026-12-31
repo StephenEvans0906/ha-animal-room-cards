@@ -1,0 +1,1215 @@
+{
+ "label": "ios55097aa9",
+ "app": "leaflitter",
+ "size": "ipad",
+ "routes": {
+  "main": {
+   "title": "page:Leaflitter: Colonies",
+   "text": "🌿 Opening Your Colonies… ✅ Added 3 Sample Colonies: Remove Them Any Time From The BannerUndo | Leaflitter: ColoniesYou're Looking At Sample ColoniesMade up to show how Leaflitter works. They stay on this phone, aren't in backup files and don't count toward your free colonies.Remove SamplesKeep Them3Colonies99Isopods0Due0ProblemsRoom Over TimeAll your colonies added up, and springtail cultures›Your ColoniesName☑️ SelectDairy Cow1 Bin · About 50🌘Dairy Cow~50New · Mancae Dec 24Powder Orange1 Bin · About 25🌿Powder Orange~25NewRubber Ducky1 Bin · About 24🍄Rubber Ducky~24NewSet Racks And ShelvesLogColoniesTodayLogMoneyMore",
+   "targets": [
+    "Search",
+    "Add A Colony",
+    "Colony Tools",
+    "Keep Them",
+    "Today: 0 Due",
+    "Room Over TimeAll your colonies added up, and springtail cul",
+    "Sort Colonies: Name",
+    "Select Colonies",
+    "List",
+    "🌘Dairy Cow~50New · Mancae Dec 24",
+    "🌿Powder Orange~25New",
+    "🍄Rubber Ducky~24New",
+    "Set Racks And Shelves"
+   ],
+   "errs": []
+  },
+  "today": {
+   "title": "page:Today",
+   "text": "🌿 Opening Your Colonies… ✅ Added 3 Sample Colonies: Remove Them Any Time From The BannerUndo | TodayLog All DueYou're Looking At Sample ColoniesMade up to show how Leaflitter works. They stay on this phone, aren't in backup files and don't count toward your free colonies.Remove SamplesKeep ThemBy BinBy Job2 Of 2 DoneRound DoneYour Bins2 BinsDairy CowDoneProtein (e.g. Fish Flakes)DoneLooks FinePowder OrangeDoneCalcium (e.g. Cuttlebone)DoneLooks FineNothing Due1 BinRubber DuckyLooks FineLog SomethingComing UpDec 28Misted + Fed: Dairy Cow, Powder Orange, Rubber Ducky✈️ Going Away?ColoniesTodayLogMoneyMore",
+   "targets": [
+    "Search",
+    "Keep Them",
+    "By Bin",
+    "By Job",
+    "Dairy CowDone",
+    "Protein (e.g. Fish Flakes): Dairy Cow, Done",
+    "Looks Fine: Dairy Cow",
+    "Powder OrangeDone",
+    "Calcium (e.g. Cuttlebone): Powder Orange, Done",
+    "Looks Fine: Powder Orange",
+    "Nothing Due1 Bin",
+    "Rubber Ducky",
+    "Looks Fine: Rubber Ducky",
+    "Log Something",
+    "✈️ Going Away?"
+   ],
+   "errs": []
+  },
+  "log": {
+   "title": "page:Log",
+   "text": "🌿 Opening Your Colonies… ✅ Added 3 Sample Colonies: Remove Them Any Time From The BannerUndo | LogAllCareCountsSalesTodayDairy Cow · Sold 10 · $35 · → Local ExpoGeneral · Bought · $12.99 · Leaf LitterPowder Orange · CalciumDairy Cow · ProteinDairy Cow · Mancae SpottedPowder Orange · Added · ~20-30Dairy Cow · Added · ~60Rubber Ducky · Added · ~24LogColoniesTodayLogMoneyMore",
+   "targets": [
+    "Search",
+    "All",
+    "Care",
+    "Counts",
+    "Sales",
+    "Edit Dec 24 · Dairy Cow · Sold 10 · $35 · → Local Expo",
+    "Edit Dec 24 · General · Bought · $12.99 · Leaf Litter",
+    "Edit Dec 24 · Powder Orange · Calcium",
+    "Edit Dec 24 · Dairy Cow · Protein",
+    "Edit Dec 24 · Dairy Cow · Mancae Spotted",
+    "Edit Dec 24 · Powder Orange · Added · ~20-30",
+    "Edit Dec 24 · Dairy Cow · Added · ~60",
+    "Edit Dec 24 · Rubber Ducky · Added · ~24"
+   ],
+   "errs": []
+  },
+  "money": {
+   "title": "page:Money",
+   "text": "🌿 Opening Your Colonies… ✅ Added 3 Sample Colonies: Remove Them Any Time From The BannerUndo | MoneyDecember 2026$35In1 Sale$13Spent1 Purchase+$22NetThis MonthPurchaseSale Or TradeLatestDairy CowDec 24 · Sold · Local Expo+$35Leaf LitterDec 24 · Supplies−$12.99See All Money ›2026$35JFMAMJJASONDInSpentBreakdownCategoryInSpentNetIsopods$35—+$35Supplies—$12.99−$12.99Sales LogEvery sale with buyers, the Buyer Book and your Available List›🪲Breeder MoneyMoney in and out, profit and average price per species›LogColoniesTodayLogMoneyMore",
+   "targets": [
+    "Search",
+    "Purchase",
+    "Sale Or Trade",
+    "See All Money ›",
+    "January 2026: In $0, Spent $0",
+    "February 2026: In $0, Spent $0",
+    "March 2026: In $0, Spent $0",
+    "April 2026: In $0, Spent $0",
+    "May 2026: In $0, Spent $0",
+    "June 2026: In $0, Spent $0",
+    "July 2026: In $0, Spent $0",
+    "August 2026: In $0, Spent $0",
+    "September 2026: In $0, Spent $0",
+    "October 2026: In $0, Spent $0",
+    "November 2026: In $0, Spent $0",
+    "December 2026: In $35, Spent $12.99",
+    "Sales LogEvery sale with buyers, the Buyer Book and your Ava",
+    "🪲Breeder MoneyMoney in and out, profit and average price pe"
+   ],
+   "errs": []
+  },
+  "more": {
+   "title": "page:More",
+   "text": "🌿 Opening Your Colonies… ✅ Added 3 Sample Colonies: Remove Them Any Time From The BannerUndo | More Pro (Unlocked On This Test Build)Unlimited colonies SuppliesKeep leaf litter, substrate, moss, calcium and food here, with a low mark.Add Supply Your RoomSpecies GuideCare for popular species and morphsDaily ReminderOffMaintenance DaysOffAway ModeOffPet Sitter SheetFeeding days, checks and contacts for whoever looks after your colonies, and Away Dates Your Data ExportCSV of colonies, log and money, or a full backup Save A Backup FileEverything on this phone, in one file Restore From A BackupReplaces what's on this phone Import From A SpreadsheetAdd colonies from a CSV or Excel list Automatic ",
+   "targets": [
+    "Add Supply",
+    "Species GuideCare for popular species and morphs",
+    "Daily ReminderOff",
+    "Maintenance DaysOff",
+    "Away ModeOff",
+    "Pet Sitter SheetFeeding days, checks and contacts for whoeve",
+    "ExportCSV of colonies, log and money, or a full backup",
+    "Save A Backup FileEverything on this phone, in one file",
+    "Import From A SpreadsheetAdd colonies from a CSV or Excel li",
+    "Automatic BackupNone Yet (Made Weekly)",
+    "Phone Data3 Colonies · 8 Log Entries",
+    "What's NewNotes for recent versions",
+    "SiphonAquarium keeper: tanks, water tests and livestock, On ",
+    "CorkbarkReptile keeper: feeding, sheds and weightsComing Soo"
+   ],
+   "errs": []
+  },
+  "menu": {
+   "title": "sheet:Colony Tools",
+   "text": "Colony ToolsAdd Several BinsA new species or line in numbered bins, all at onceSplit Into New BinsMove part of a colony into one or more new binsCull Or Sell OutTake some or all out of a colony: sold, culled, given away or lostSales LogEvery sale and trade, with totals and top buyersShow As Photo CardsBig cards with each colony's photo",
+   "targets": [
+    "Add Several BinsA new species or line in numbered bins, all ",
+    "Split Into New BinsMove part of a colony into one or more ne",
+    "Cull Or Sell OutTake some or all out of a colony: sold, cull",
+    "Sales LogEvery sale and trade, with totals and top buyers"
+   ],
+   "errs": []
+  },
+  "add": {
+   "title": "sheet:Add A Colony",
+   "text": "Add A Colony KindIsopodsSpringtails (Culture) Species (As On The Bin) Rough Count (Optional) Starter SizeWhat I Paid $ Rack Or Shelf (Optional) Mixed Bin (Cleanup Crew)Any species can go in. Animals from here never go back into a pure bin. ⏳ Loading The Guide… CancelAdd",
+   "targets": [
+    "Cancel",
+    "Add"
+   ],
+   "errs": []
+  },
+  "logsheet": {
+   "title": "sheet:Log",
+   "text": "LogLogging for Dairy Cow · ~50 Several Colonies Dairy CowPowder OrangeRubber Ducky Misted + FedMisted OnlyFed OnlyProtein (e.g. Fish Flakes)Calcium (e.g. Cuttlebone)Top Up Leaf LitterLooks FineCountCount EstimateBabies Spotted (Mancae)Mold / MitesLossSplitNotePurchaseSale Log All DueAdd SpeciesSplit Into New BinsCull Or Sell Out",
+   "targets": [
+    "Several Colonies",
+    "Dairy Cow",
+    "Powder Orange",
+    "Rubber Ducky",
+    "Misted + Fed",
+    "Misted Only",
+    "Fed Only",
+    "Protein (e.g. Fish Flakes)",
+    "Calcium (e.g. Cuttlebone)",
+    "Top Up Leaf Litter",
+    "Looks Fine",
+    "Count",
+    "Count Estimate",
+    "Babies Spotted (Mancae)",
+    "Mold / Mites",
+    "Loss",
+    "Split",
+    "Note",
+    "Purchase",
+    "Sale",
+    "Add Species",
+    "Split Into New Bins",
+    "Cull Or Sell Out"
+   ],
+   "errs": []
+  },
+  "search": {
+   "title": "sheet:Search",
+   "text": "Search Bins, Log Entries And Notes",
+   "targets": [],
+   "errs": []
+  },
+  "detail": {
+   "title": "sheet:Dairy Cow",
+   "text": "Dairy Cow🌘Dairy CowNew Misted + Fed Protein (e.g. Fish Flakes)Calcium (e.g. Cuttlebone) Top Up Leaf LitterLooks FineSale OverviewGrowthHistoryDetailsMisted + FedDue In 4dNever Logged · Every 7 DaysProteinDue In 14dFed Protein Today · Every 14 DaysCalciumDue In 30dNever Logged · Every 30 DaysCount50Mancae Seen Dec 24StatusLitter / SubstrateDue In 30dNever Logged · Every 30 DaysProblemNone LoggedAddedDec 24Add A JobWeekly Tending…This WkNo Weekly History Yet",
+   "targets": [
+    "Edit Dairy Cow",
+    "Misted + Fed",
+    "Protein (e.g. Fish Flakes)",
+    "Calcium (e.g. Cuttlebone)",
+    "Top Up Leaf Litter: Dairy Cow",
+    "Looks Fine: Dairy Cow",
+    "Sale",
+    "Misted + Fed: Due In 4d, Never Logged, Every 7 Days. Log Mis",
+    "Protein: Due In 14d, Fed Protein Today, Every 14 Days. Log P",
+    "Calcium: Due In 30d, Never Logged, Every 30 Days. Log Calciu",
+    "Count: 50, Mancae Seen Dec 24. Log Count Update",
+    "Add A Job"
+   ],
+   "errs": []
+  },
+  "dtab:0": {
+   "title": "sheet:Dairy Cow",
+   "text": "Dairy Cow🌘Dairy CowNew Misted + Fed Protein (e.g. Fish Flakes)Calcium (e.g. Cuttlebone) Top Up Leaf LitterLooks FineSale OverviewGrowthHistoryDetailsMisted + FedDue In 4dNever Logged · Every 7 DaysProteinDue In 14dFed Protein Today · Every 14 DaysCalciumDue In 30dNever Logged · Every 30 DaysCount50Mancae Seen Dec 24StatusLitter / SubstrateDue In 30dNever Logged · Every 30 DaysProblemNone LoggedAddedDec 24Add A JobWeekly Tending…This WkNo Weekly History Yet",
+   "targets": [
+    "Edit Dairy Cow",
+    "Misted + Fed",
+    "Protein (e.g. Fish Flakes)",
+    "Calcium (e.g. Cuttlebone)",
+    "Top Up Leaf Litter: Dairy Cow",
+    "Looks Fine: Dairy Cow",
+    "Sale",
+    "Misted + Fed: Due In 4d, Never Logged, Every 7 Days. Log Mis",
+    "Protein: Due In 14d, Fed Protein Today, Every 14 Days. Log P",
+    "Calcium: Due In 30d, Never Logged, Every 30 Days. Log Calciu",
+    "Count: 50, Mancae Seen Dec 24. Log Count Update",
+    "Add A Job"
+   ],
+   "errs": []
+  },
+  "dtab:1": {
+   "title": "sheet:Dairy Cow",
+   "text": "Dairy Cow🌘Dairy CowNew Misted + Fed Protein (e.g. Fish Flakes)Calcium (e.g. Cuttlebone) Top Up Leaf LitterLooks FineSale OverviewGrowthHistoryDetailsColony SizeShare ColonyLog a Count Update now and then to see this colony grow.Breeding PaceBreeding PaceFastFirst MancaeDec 24 · 0 Days After It ArrivedMancae In 90 DaysSeen 1 TimeCount Estimate",
+   "targets": [
+    "Edit Dairy Cow",
+    "Misted + Fed",
+    "Protein (e.g. Fish Flakes)",
+    "Calcium (e.g. Cuttlebone)",
+    "Top Up Leaf Litter: Dairy Cow",
+    "Looks Fine: Dairy Cow",
+    "Sale",
+    "Count Estimate"
+   ],
+   "errs": []
+  },
+  "dtab:2": {
+   "title": "sheet:Dairy Cow",
+   "text": "Dairy Cow🌘Dairy CowNew Misted + Fed Protein (e.g. Fish Flakes)Calcium (e.g. Cuttlebone) Top Up Leaf LitterLooks FineSale OverviewGrowthHistoryDetailsLog SomethingCount UpdateProtein (e.g. Fish Flakes)Calcium (e.g. Cuttlebone)Babies Spotted (Mancae)Mold / MitesTop Up Leaf Litter (Litter / Substrate Top-Up)TreatmentSplitSelectedLossNoteCount EstimateLogRecentDec 24 · Sold 10 · $35 · → Local Expo Dec 24 · Protein Dec 24 · Mancae Spotted Dec 24 · Added · ~60",
+   "targets": [
+    "Edit Dairy Cow",
+    "Misted + Fed",
+    "Protein (e.g. Fish Flakes)",
+    "Calcium (e.g. Cuttlebone)",
+    "Top Up Leaf Litter: Dairy Cow",
+    "Looks Fine: Dairy Cow",
+    "Sale",
+    "Count Estimate",
+    "Log",
+    "Edit Dec 24 · Dairy Cow · Sold 10 · $35 · → Local Expo",
+    "Edit Dec 24 · Dairy Cow · Protein",
+    "Edit Dec 24 · Dairy Cow · Mancae Spotted",
+    "Edit Dec 24 · Dairy Cow · Added · ~60"
+   ],
+   "errs": []
+  },
+  "dtab:3": {
+   "title": "sheet:Dairy Cow",
+   "text": "Dairy Cow🌘Dairy CowNew Misted + Fed Protein (e.g. Fish Flakes)Calcium (e.g. Cuttlebone) Top Up Leaf LitterLooks FineSale OverviewGrowthHistoryDetailsSpecies Guide⏳ Loading The Guide…Care CardEdit CareNo Care Card YetDetails & NotesAddedDec 24EditLabelSitter Sheet🗄️ Archive",
+   "targets": [
+    "Edit Dairy Cow",
+    "Misted + Fed",
+    "Protein (e.g. Fish Flakes)",
+    "Calcium (e.g. Cuttlebone)",
+    "Top Up Leaf Litter: Dairy Cow",
+    "Looks Fine: Dairy Cow",
+    "Sale",
+    "Edit Care",
+    "Details & Notes",
+    "Edit",
+    "Bin Label: Dairy Cow",
+    "Pet Sitter Sheet: Dairy Cow"
+   ],
+   "errs": []
+  }
+ },
+ "taps": {
+  "main → Search": {
+   "title": "sheet:Search",
+   "toast": "",
+   "text": "Search Bins, Log Entries And Notes",
+   "errs": []
+  },
+  "main → Add A Colony": {
+   "title": "sheet:Add A Colony",
+   "toast": "",
+   "text": "Add A Colony KindIsopodsSpringtails (Culture) Species (As On The Bin) Rough Count (Optional) Starter SizeWhat I Paid $ Rack Or Shelf (Optional) Mixed Bin (Cleanup Crew)Any species can go in. Animals from here never go back into a pure bin. ⏳ Loading The Guide… CancelAdd",
+   "errs": []
+  },
+  "main → Colony Tools": {
+   "title": "sheet:Colony Tools",
+   "toast": "",
+   "text": "Colony ToolsAdd Several BinsA new species or line in numbered bins, all at onceSplit Into New BinsMove part of a colony into one or more new binsCull Or Sell OutTake some or all out of a colony: sold, culled, given away or lostSales LogEvery sale and trade, with totals and top buyersShow As Photo CardsBig cards with each colony's photo",
+   "errs": []
+  },
+  "main → Keep Them": {
+   "title": "page:Leaflitter: Colonies",
+   "toast": "✅ Kept 3 Colonies As Your Own",
+   "text": "🌿 Opening Your Colonies… ✅ Kept 3 Colonies As Your OwnUndo | Leaflitter: Colonies3Colonies99Isopods0Due0ProblemsRoom Over TimeAll your colonies added up, and springtail cultures›Your ColoniesName☑️ SelectDairy Cow1 Bin · About 50🌘Dairy Cow~50New · Mancae Dec 24Powder Orange1 Bin · About 25🌿Powder Orange~25NewRubber Ducky1 Bin · About 24🍄Rubber Ducky~24NewSet Racks And ShelvesLogColoniesTodayLogMoneyMore",
+   "errs": []
+  },
+  "main → Today: 0 Due": {
+   "title": "page:Today",
+   "toast": "",
+   "text": "🌿 Opening Your Colonies… ✅ Added 3 Sample Colonies: Remove Them Any Time From The BannerUndo | TodayLog All DueYou're Looking At Sample ColoniesMade up to show how Leaflitter works. They stay on this phone, aren't in backup files and don't count toward your free colonies.Remove SamplesKeep ThemBy BinBy Job2 Of 2 DoneRound DoneYour Bins2 BinsDairy CowDoneProtein (e.g. Fish Flakes)DoneLooks FinePowder OrangeDoneCalcium (e.g. Cuttlebone)DoneLooks FineNothing Due1 BinRubber DuckyLooks FineLog SomethingComing UpDec 28Misted + Fed: Dairy Cow, Powder Orange, Rubber Ducky✈️ Going Away?ColoniesTodayLogMoneyMore",
+   "errs": []
+  },
+  "main → Room Over TimeAll your colonies added up, and springtail cul": {
+   "title": "sheet:Room Over Time",
+   "toast": "",
+   "text": "Room Over TimeAll ColoniesAbout 99 Now. More counts over time draw the chart.From each active colony's counts, arrivals, sales and losses in the log.",
+   "errs": []
+  },
+  "main → Sort Colonies: Name": {
+   "title": "sheet:Sort Colonies",
+   "toast": "",
+   "text": "Sort Colonies Rack Or ShelfSet each colony's rack belowNameMost Due FirstThe most overdue colony first The Colonies list and Today's Tending Round both follow it. Set Racks And Shelves",
+   "errs": []
+  },
+  "main → Select Colonies": {
+   "title": "page:Leaflitter: Colonies",
+   "toast": "No Active Colonies To Select",
+   "text": "🌿 Opening Your Colonies… No Active Colonies To SelectUndo | Leaflitter: ColoniesYou're Looking At Sample ColoniesMade up to show how Leaflitter works. They stay on this phone, aren't in backup files and don't count toward your free colonies.Remove SamplesKeep Them3Colonies99Isopods0Due0ProblemsRoom Over TimeAll your colonies added up, and springtail cultures›Your ColoniesName☑️ SelectDairy Cow1 Bin · About 50🌘Dairy Cow~50New · Mancae Dec 24Powder Orange1 Bin · About 25🌿Powder Orange~25NewRubber Ducky1 Bin · About 24🍄Rubber Ducky~24NewSet Racks And ShelvesLogColoniesTodayLogMoneyMore",
+   "errs": []
+  },
+  "main → List": {
+   "title": "page:Leaflitter: Colonies",
+   "toast": "✅ Showing Colonies As A List",
+   "text": "🌿 Opening Your Colonies… ✅ Showing Colonies As A ListUndo | Leaflitter: ColoniesYou're Looking At Sample ColoniesMade up to show how Leaflitter works. They stay on this phone, aren't in backup files and don't count toward your free colonies.Remove SamplesKeep Them3Colonies99Isopods0Due0ProblemsRoom Over TimeAll your colonies added up, and springtail cultures›Your ColoniesName☑️ SelectDairy Cow1 Bin · About 50🌘Dairy Cow~50New · Mancae Dec 24Powder Orange1 Bin · About 25🌿Powder Orange~25NewRubber Ducky1 Bin · About 24🍄Rubber Ducky~24NewSet Racks And ShelvesLogColoniesTodayLogMoneyMore",
+   "errs": []
+  },
+  "main → 🌘Dairy Cow~50New · Mancae Dec 24": {
+   "title": "sheet:Dairy Cow",
+   "toast": "",
+   "text": "Dairy Cow🌘Dairy CowNew Misted + Fed Protein (e.g. Fish Flakes)Calcium (e.g. Cuttlebone) Top Up Leaf LitterLooks FineSale OverviewGrowthHistoryDetailsMisted + FedDue In 4dNever Logged · Every 7 DaysProteinDue In 14dFed Protein Today · Every 14 DaysCalciumDue In 30dNever Logged · Every 30 DaysCount50Mancae Seen Dec 24StatusLitter / SubstrateDue In 30dNever Logged · Every 30 DaysProblemNone LoggedAddedDec 24Add A JobWeekly Tending…This WkNo Weekly History Yet",
+   "errs": []
+  },
+  "main → 🌿Powder Orange~25New": {
+   "title": "sheet:Powder Orange",
+   "toast": "",
+   "text": "Powder Orange🌿Powder OrangeNew Misted + Fed Protein (e.g. Fish Flakes)Calcium (e.g. Cuttlebone) Top Up Leaf LitterLooks FineSale OverviewGrowthHistoryDetailsMisted + FedDue In 4dNever Logged · Every 7 DaysProteinDue In 14dNever Logged · Every 14 DaysCalciumDue In 30dGave Calcium Today · Every 30 DaysCount25 (20-30)Mancae Seen —StatusLitter / SubstrateDue In 30dNever Logged · Every 30 DaysProblemNone LoggedAddedDec 24Add A JobWeekly Tending…This WkNo Weekly History Yet",
+   "errs": []
+  },
+  "main → 🍄Rubber Ducky~24New": {
+   "title": "sheet:Rubber Ducky",
+   "toast": "",
+   "text": "Rubber Ducky🍄Rubber DuckyNew Misted + Fed Protein (e.g. Fish Flakes)Calcium (e.g. Cuttlebone) Top Up Leaf LitterLooks FineSale OverviewGrowthHistoryDetailsMisted + FedDue In 4dNever Logged · Every 7 DaysProteinDue In 14dNever Logged · Every 14 DaysCalciumDue In 30dNever Logged · Every 30 DaysCount24Mancae Seen —StatusLitter / SubstrateDue In 30dNever Logged · Every 30 DaysProblemNone LoggedAddedDec 24Add A JobWeekly Tending…This WkNo Weekly History Yet",
+   "errs": []
+  },
+  "main → Set Racks And Shelves": {
+   "title": "sheet:Racks And Shelves",
+   "toast": "",
+   "text": "Racks And Shelves Where each bin sits, so the Tending Round walks them in order. Leave blank for none. Dairy CowPowder OrangeRubber Ducky CancelSave",
+   "errs": []
+  },
+  "today → Search": {
+   "title": "sheet:Search",
+   "toast": "",
+   "text": "Search Bins, Log Entries And Notes",
+   "errs": []
+  },
+  "today → Keep Them": {
+   "title": "page:Today",
+   "toast": "✅ Kept 3 Colonies As Your Own",
+   "text": "🌿 Opening Your Colonies… ✅ Kept 3 Colonies As Your OwnUndo | TodayLog All DueBy BinBy Job2 Of 2 DoneRound DoneYour Bins2 BinsDairy CowDoneProtein (e.g. Fish Flakes)DoneLooks FinePowder OrangeDoneCalcium (e.g. Cuttlebone)DoneLooks FineNothing Due1 BinRubber DuckyLooks FineLog SomethingComing UpDec 28Misted + Fed: Dairy Cow, Powder Orange, Rubber Ducky✈️ Going Away?ColoniesTodayLogMoneyMore",
+   "errs": []
+  },
+  "today → By Bin": {
+   "title": "page:Today",
+   "toast": "",
+   "text": "🌿 Opening Your Colonies… ✅ Added 3 Sample Colonies: Remove Them Any Time From The BannerUndo | TodayLog All DueYou're Looking At Sample ColoniesMade up to show how Leaflitter works. They stay on this phone, aren't in backup files and don't count toward your free colonies.Remove SamplesKeep ThemBy BinBy Job2 Of 2 DoneRound DoneYour Bins2 BinsDairy CowDoneProtein (e.g. Fish Flakes)DoneLooks FinePowder OrangeDoneCalcium (e.g. Cuttlebone)DoneLooks FineNothing Due1 BinRubber DuckyLooks FineLog SomethingComing UpDec 28Misted + Fed: Dairy Cow, Powder Orange, Rubber Ducky✈️ Going Away?ColoniesTodayLogMoneyMore",
+   "errs": []
+  },
+  "today → By Job": {
+   "title": "page:Today",
+   "toast": "",
+   "text": "🌿 Opening Your Colonies… ✅ Added 3 Sample Colonies: Remove Them Any Time From The BannerUndo | TodayLog All DueYou're Looking At Sample ColoniesMade up to show how Leaflitter works. They stay on this phone, aren't in backup files and don't count toward your free colonies.Remove SamplesKeep ThemBy BinBy Job2 Of 2 DoneRound Done🌿All Caught UpEvery colony is tended. Nice work.Log SomethingComing UpDec 28Misted + Fed: Dairy Cow, Powder Orange, Rubber Ducky✈️ Going Away?ColoniesTodayLogMoneyMore",
+   "errs": []
+  },
+  "today → Dairy CowDone": {
+   "title": "sheet:Dairy Cow",
+   "toast": "",
+   "text": "Dairy Cow🌘Dairy CowNew Misted + Fed Protein (e.g. Fish Flakes)Calcium (e.g. Cuttlebone) Top Up Leaf LitterLooks FineSale OverviewGrowthHistoryDetailsMisted + FedDue In 4dNever Logged · Every 7 DaysProteinDue In 14dFed Protein Today · Every 14 DaysCalciumDue In 30dNever Logged · Every 30 DaysCount50Mancae Seen Dec 24StatusLitter / SubstrateDue In 30dNever Logged · Every 30 DaysProblemNone LoggedAddedDec 24Add A JobWeekly Tending…This WkNo Weekly History Yet",
+   "errs": []
+  },
+  "today → Protein (e.g. Fish Flakes): Dairy Cow, Done": {
+   "title": "page:Today",
+   "toast": "↩️ Dairy Cow: Protein (e.g. Fish Flakes) Taken Back. The Chip Stays Here; Tap It Or Undo To Log It Again",
+   "text": "🌿 Opening Your Colonies… ↩️ Dairy Cow: Protein (e.g. Fish Flakes) Taken Back. The Chip Stays Here; Tap It Or Undo To Log It AgainUndo | TodayLog All DueYou're Looking At Sample ColoniesMade up to show how Leaflitter works. They stay on this phone, aren't in backup files and don't count toward your free colonies.Remove SamplesKeep ThemBy BinBy Job1 Of 1 DoneRound DoneYour Bins2 BinsDairy CowDoneProtein (e.g. Fish Flakes)Not DoneLooks FinePowder OrangeDoneCalcium (e.g. Cuttlebone)DoneLooks FineNothing Due1 BinRubber DuckyLooks FineLog SomethingComing UpDec 28Misted + Fed: Dairy Cow, Powder Orange, Rubber Ducky✈️ Going Away?ColoniesTodayLogMoneyMore",
+   "errs": []
+  },
+  "today → Looks Fine: Dairy Cow": {
+   "title": "page:Today",
+   "toast": "✅ Dairy Cow Looks Fine",
+   "text": "🌿 Opening Your Colonies… ✅ Dairy Cow Looks FineUndo | TodayLog All DueYou're Looking At Sample ColoniesMade up to show how Leaflitter works. They stay on this phone, aren't in backup files and don't count toward your free colonies.Remove SamplesKeep ThemBy BinBy Job2 Of 2 DoneRound DoneYour Bins2 BinsDairy CowDoneProtein (e.g. Fish Flakes)DoneLooks FinePowder OrangeDoneCalcium (e.g. Cuttlebone)DoneLooks FineNothing Due1 BinRubber DuckyLooks FineLog SomethingComing UpDec 28Misted + Fed: Dairy Cow, Powder Orange, Rubber Ducky✈️ Going Away?ColoniesTodayLogMoneyMore",
+   "errs": []
+  },
+  "today → Powder OrangeDone": {
+   "title": "sheet:Powder Orange",
+   "toast": "",
+   "text": "Powder Orange🌿Powder OrangeNew Misted + Fed Protein (e.g. Fish Flakes)Calcium (e.g. Cuttlebone) Top Up Leaf LitterLooks FineSale OverviewGrowthHistoryDetailsMisted + FedDue In 4dNever Logged · Every 7 DaysProteinDue In 14dNever Logged · Every 14 DaysCalciumDue In 30dGave Calcium Today · Every 30 DaysCount25 (20-30)Mancae Seen —StatusLitter / SubstrateDue In 30dNever Logged · Every 30 DaysProblemNone LoggedAddedDec 24Add A JobWeekly Tending…This WkNo Weekly History Yet",
+   "errs": []
+  },
+  "today → Calcium (e.g. Cuttlebone): Powder Orange, Done": {
+   "title": "page:Today",
+   "toast": "↩️ Powder Orange: Calcium (e.g. Cuttlebone) Taken Back. The Chip Stays Here; Tap It Or Undo To Log It Again",
+   "text": "🌿 Opening Your Colonies… ↩️ Powder Orange: Calcium (e.g. Cuttlebone) Taken Back. The Chip Stays Here; Tap It Or Undo To Log It AgainUndo | TodayLog All DueYou're Looking At Sample ColoniesMade up to show how Leaflitter works. They stay on this phone, aren't in backup files and don't count toward your free colonies.Remove SamplesKeep ThemBy BinBy Job1 Of 1 DoneRound DoneYour Bins2 BinsDairy CowDoneProtein (e.g. Fish Flakes)DoneLooks FinePowder OrangeDoneCalcium (e.g. Cuttlebone)Not DoneLooks FineNothing Due1 BinRubber DuckyLooks FineLog SomethingComing UpDec 28Misted + Fed: Dairy Cow, Powder Orange, Rubber Ducky✈️ Going Away?ColoniesTodayLogMoneyMore",
+   "errs": []
+  },
+  "today → Looks Fine: Powder Orange": {
+   "title": "page:Today",
+   "toast": "✅ Powder Orange Looks Fine",
+   "text": "🌿 Opening Your Colonies… ✅ Powder Orange Looks FineUndo | TodayLog All DueYou're Looking At Sample ColoniesMade up to show how Leaflitter works. They stay on this phone, aren't in backup files and don't count toward your free colonies.Remove SamplesKeep ThemBy BinBy Job2 Of 2 DoneRound DoneYour Bins2 BinsDairy CowDoneProtein (e.g. Fish Flakes)DoneLooks FinePowder OrangeDoneCalcium (e.g. Cuttlebone)DoneLooks FineNothing Due1 BinRubber DuckyLooks FineLog SomethingComing UpDec 28Misted + Fed: Dairy Cow, Powder Orange, Rubber Ducky✈️ Going Away?ColoniesTodayLogMoneyMore",
+   "errs": []
+  },
+  "today → Nothing Due1 Bin": {
+   "title": "page:Today",
+   "toast": "",
+   "text": "🌿 Opening Your Colonies… ✅ Added 3 Sample Colonies: Remove Them Any Time From The BannerUndo | TodayLog All DueYou're Looking At Sample ColoniesMade up to show how Leaflitter works. They stay on this phone, aren't in backup files and don't count toward your free colonies.Remove SamplesKeep ThemBy BinBy Job2 Of 2 DoneRound DoneYour Bins2 BinsDairy CowDoneProtein (e.g. Fish Flakes)DoneLooks FinePowder OrangeDoneCalcium (e.g. Cuttlebone)DoneLooks FineNothing Due1 BinRubber DuckyLooks FineLog SomethingComing UpDec 28Misted + Fed: Dairy Cow, Powder Orange, Rubber Ducky✈️ Going Away?ColoniesTodayLogMoneyMore",
+   "errs": []
+  },
+  "today → Rubber Ducky": {
+   "title": "sheet:Rubber Ducky",
+   "toast": "",
+   "text": "Rubber Ducky🍄Rubber DuckyNew Misted + Fed Protein (e.g. Fish Flakes)Calcium (e.g. Cuttlebone) Top Up Leaf LitterLooks FineSale OverviewGrowthHistoryDetailsMisted + FedDue In 4dNever Logged · Every 7 DaysProteinDue In 14dNever Logged · Every 14 DaysCalciumDue In 30dNever Logged · Every 30 DaysCount24Mancae Seen —StatusLitter / SubstrateDue In 30dNever Logged · Every 30 DaysProblemNone LoggedAddedDec 24Add A JobWeekly Tending…This WkNo Weekly History Yet",
+   "errs": []
+  },
+  "today → Looks Fine: Rubber Ducky": {
+   "title": "page:Today",
+   "toast": "✅ Rubber Ducky Looks Fine",
+   "text": "🌿 Opening Your Colonies… ✅ Rubber Ducky Looks FineUndo | TodayLog All DueYou're Looking At Sample ColoniesMade up to show how Leaflitter works. They stay on this phone, aren't in backup files and don't count toward your free colonies.Remove SamplesKeep ThemBy BinBy Job2 Of 2 DoneRound DoneYour Bins2 BinsDairy CowDoneProtein (e.g. Fish Flakes)DoneLooks FinePowder OrangeDoneCalcium (e.g. Cuttlebone)DoneLooks FineNothing Due1 BinRubber DuckyLooks FineLog SomethingComing UpDec 28Misted + Fed: Dairy Cow, Powder Orange, Rubber Ducky✈️ Going Away?ColoniesTodayLogMoneyMore",
+   "errs": []
+  },
+  "today → Log Something": {
+   "title": "sheet:Log",
+   "toast": "",
+   "text": "LogLogging for Dairy Cow · ~50 Several Colonies Dairy CowPowder OrangeRubber Ducky Misted + FedMisted OnlyFed OnlyProtein (e.g. Fish Flakes)Calcium (e.g. Cuttlebone)Top Up Leaf LitterLooks FineCountCount EstimateBabies Spotted (Mancae)Mold / MitesLossSplitNotePurchaseSale Log All DueAdd SpeciesSplit Into New BinsCull Or Sell Out",
+   "errs": []
+  },
+  "today → ✈️ Going Away?": {
+   "title": "sheet:✈️ Away Mode",
+   "toast": "",
+   "text": "✈️ Away ModeWhile you're away nothing shows as late on Today and the reminders wait. Care that falls due on these days shows the day you're back. Leave Back Back is your first day home. A sitter's feeding days and contacts are in the Pet Sitter Sheet. Turn On Away Mode",
+   "errs": []
+  },
+  "log → Search": {
+   "title": "sheet:Search",
+   "toast": "",
+   "text": "Search Bins, Log Entries And Notes",
+   "errs": []
+  },
+  "log → All": {
+   "title": "page:Log",
+   "toast": "",
+   "text": "🌿 Opening Your Colonies… ✅ Added 3 Sample Colonies: Remove Them Any Time From The BannerUndo | LogAllCareCountsSalesTodayDairy Cow · Sold 10 · $35 · → Local ExpoGeneral · Bought · $12.99 · Leaf LitterPowder Orange · CalciumDairy Cow · ProteinDairy Cow · Mancae SpottedPowder Orange · Added · ~20-30Dairy Cow · Added · ~60Rubber Ducky · Added · ~24LogColoniesTodayLogMoneyMore",
+   "errs": []
+  },
+  "log → Care": {
+   "title": "page:Log",
+   "toast": "",
+   "text": "🌿 Opening Your Colonies… ✅ Added 3 Sample Colonies: Remove Them Any Time From The BannerUndo | LogAllCareCountsSalesTodayPowder Orange · CalciumDairy Cow · ProteinLogColoniesTodayLogMoneyMore",
+   "errs": []
+  },
+  "log → Counts": {
+   "title": "page:Log",
+   "toast": "",
+   "text": "🌿 Opening Your Colonies… ✅ Added 3 Sample Colonies: Remove Them Any Time From The BannerUndo | LogAllCareCountsSalesTodayDairy Cow · Mancae SpottedPowder Orange · Added · ~20-30Dairy Cow · Added · ~60Rubber Ducky · Added · ~24LogColoniesTodayLogMoneyMore",
+   "errs": []
+  },
+  "log → Sales": {
+   "title": "page:Log",
+   "toast": "",
+   "text": "🌿 Opening Your Colonies… ✅ Added 3 Sample Colonies: Remove Them Any Time From The BannerUndo | LogAllCareCountsSalesTodayDairy Cow · Sold 10 · $35 · → Local ExpoGeneral · Bought · $12.99 · Leaf LitterLogColoniesTodayLogMoneyMore",
+   "errs": []
+  },
+  "log → Edit Dec 24 · Dairy Cow · Sold 10 · $35 · → Local Expo": {
+   "title": "page:Log",
+   "toast": "",
+   "text": "🌿 Opening Your Colonies… ✅ Added 3 Sample Colonies: Remove Them Any Time From The BannerUndo | LogAllCareCountsSalesTodayEditing Dec 24 · Dairy Cow · Sold 10 · $35 · → Local Expo DateEventMisted & FedProteinCalciumCount UpdateSoldBoughtTradedMancae SpottedMold / MitesProblem ClearedLitter / Substrate Top-UpTreatmentSelectedLossNoteBinGeneral (No Bin)Dairy CowPowder OrangeRubber DuckyHow ManyPrice $WhatCategoryNoneIsopodsOtherBuyerPlatformFees $Note CancelSaveGeneral · Bought · $12.99 · Leaf LitterPowder Orange · CalciumDairy Cow · ProteinDairy Cow · Mancae SpottedPowder Orange · Added · ~20-30Dairy Cow · Added · ~60Rubber Ducky · Added · ~24LogColoniesTodayLogMoneyMore",
+   "errs": []
+  },
+  "log → Edit Dec 24 · General · Bought · $12.99 · Leaf Litter": {
+   "title": "page:Log",
+   "toast": "",
+   "text": "🌿 Opening Your Colonies… ✅ Added 3 Sample Colonies: Remove Them Any Time From The BannerUndo | LogAllCareCountsSalesTodayDairy Cow · Sold 10 · $35 · → Local ExpoEditing Dec 24 · General · Bought · $12.99 · Leaf Litter DateEventMisted & FedProteinCalciumCount UpdateSoldBoughtTradedMancae SpottedMold / MitesProblem ClearedLitter / Substrate Top-UpTreatmentSelectedLossNoteBinGeneral (No Bin)Dairy CowPowder OrangeRubber DuckyHow ManyPrice $WhatCategoryNoneIsopodsSuppliesFoodSubstrateEnclosureOtherFromPlatformNote CancelSavePowder Orange · CalciumDairy Cow · ProteinDairy Cow · Mancae SpottedPowder Orange · Added · ~20-30Dairy Cow · Added · ~60Rubber Ducky · Added · ~24LogColoniesTodayLogMoneyMor",
+   "errs": []
+  },
+  "log → Edit Dec 24 · Powder Orange · Calcium": {
+   "title": "page:Log",
+   "toast": "",
+   "text": "🌿 Opening Your Colonies… ✅ Added 3 Sample Colonies: Remove Them Any Time From The BannerUndo | LogAllCareCountsSalesTodayDairy Cow · Sold 10 · $35 · → Local ExpoGeneral · Bought · $12.99 · Leaf LitterEditing Dec 24 · Powder Orange · Calcium DateEventMisted & FedProteinCalciumCount UpdateSoldBoughtTradedMancae SpottedMold / MitesProblem ClearedLitter / Substrate Top-UpTreatmentSelectedLossNoteBinDairy CowPowder OrangeRubber DuckyWhat Was FedNote CancelSaveDairy Cow · ProteinDairy Cow · Mancae SpottedPowder Orange · Added · ~20-30Dairy Cow · Added · ~60Rubber Ducky · Added · ~24LogColoniesTodayLogMoneyMore",
+   "errs": []
+  },
+  "log → Edit Dec 24 · Dairy Cow · Protein": {
+   "title": "page:Log",
+   "toast": "",
+   "text": "🌿 Opening Your Colonies… ✅ Added 3 Sample Colonies: Remove Them Any Time From The BannerUndo | LogAllCareCountsSalesTodayDairy Cow · Sold 10 · $35 · → Local ExpoGeneral · Bought · $12.99 · Leaf LitterPowder Orange · CalciumEditing Dec 24 · Dairy Cow · Protein DateEventMisted & FedProteinCalciumCount UpdateSoldBoughtTradedMancae SpottedMold / MitesProblem ClearedLitter / Substrate Top-UpTreatmentSelectedLossNoteBinDairy CowPowder OrangeRubber DuckyWhat Was FedNote CancelSaveDairy Cow · Mancae SpottedPowder Orange · Added · ~20-30Dairy Cow · Added · ~60Rubber Ducky · Added · ~24LogColoniesTodayLogMoneyMore",
+   "errs": []
+  },
+  "log → Edit Dec 24 · Dairy Cow · Mancae Spotted": {
+   "title": "page:Log",
+   "toast": "",
+   "text": "🌿 Opening Your Colonies… ✅ Added 3 Sample Colonies: Remove Them Any Time From The BannerUndo | LogAllCareCountsSalesTodayDairy Cow · Sold 10 · $35 · → Local ExpoGeneral · Bought · $12.99 · Leaf LitterPowder Orange · CalciumDairy Cow · ProteinEditing Dec 24 · Dairy Cow · Mancae Spotted DateEventMisted & FedProteinCalciumCount UpdateSoldBoughtTradedMancae SpottedMold / MitesProblem ClearedLitter / Substrate Top-UpTreatmentSelectedLossNoteBinDairy CowPowder OrangeRubber DuckyNote CancelSavePowder Orange · Added · ~20-30Dairy Cow · Added · ~60Rubber Ducky · Added · ~24LogColoniesTodayLogMoneyMore",
+   "errs": []
+  },
+  "log → Edit Dec 24 · Powder Orange · Added · ~20-30": {
+   "title": "page:Log",
+   "toast": "",
+   "text": "🌿 Opening Your Colonies… ✅ Added 3 Sample Colonies: Remove Them Any Time From The BannerUndo | LogAllCareCountsSalesTodayDairy Cow · Sold 10 · $35 · → Local ExpoGeneral · Bought · $12.99 · Leaf LitterPowder Orange · CalciumDairy Cow · ProteinDairy Cow · Mancae SpottedEditing Dec 24 · Powder Orange · Added · ~20-30 DateEventMisted & FedProteinCalciumCount UpdateSoldBoughtTradedMancae SpottedMold / MitesProblem ClearedLitter / Substrate Top-UpTreatmentSelectedLossNoteAddedBinDairy CowPowder OrangeRubber DuckyHow ManyNote CancelSaveDairy Cow · Added · ~60Rubber Ducky · Added · ~24LogColoniesTodayLogMoneyMore",
+   "errs": []
+  },
+  "log → Edit Dec 24 · Dairy Cow · Added · ~60": {
+   "title": "page:Log",
+   "toast": "",
+   "text": "🌿 Opening Your Colonies… ✅ Added 3 Sample Colonies: Remove Them Any Time From The BannerUndo | LogAllCareCountsSalesTodayDairy Cow · Sold 10 · $35 · → Local ExpoGeneral · Bought · $12.99 · Leaf LitterPowder Orange · CalciumDairy Cow · ProteinDairy Cow · Mancae SpottedPowder Orange · Added · ~20-30Editing Dec 24 · Dairy Cow · Added · ~60 DateEventMisted & FedProteinCalciumCount UpdateSoldBoughtTradedMancae SpottedMold / MitesProblem ClearedLitter / Substrate Top-UpTreatmentSelectedLossNoteAddedBinDairy CowPowder OrangeRubber DuckyHow ManyNote CancelSaveRubber Ducky · Added · ~24LogColoniesTodayLogMoneyMore",
+   "errs": []
+  },
+  "log → Edit Dec 24 · Rubber Ducky · Added · ~24": {
+   "title": "page:Log",
+   "toast": "",
+   "text": "🌿 Opening Your Colonies… ✅ Added 3 Sample Colonies: Remove Them Any Time From The BannerUndo | LogAllCareCountsSalesTodayDairy Cow · Sold 10 · $35 · → Local ExpoGeneral · Bought · $12.99 · Leaf LitterPowder Orange · CalciumDairy Cow · ProteinDairy Cow · Mancae SpottedPowder Orange · Added · ~20-30Dairy Cow · Added · ~60Editing Dec 24 · Rubber Ducky · Added · ~24 DateEventMisted & FedProteinCalciumCount UpdateSoldBoughtTradedMancae SpottedMold / MitesProblem ClearedLitter / Substrate Top-UpTreatmentSelectedLossNoteAddedBinDairy CowPowder OrangeRubber DuckyHow ManyNote CancelSaveLogColoniesTodayLogMoneyMore",
+   "errs": []
+  },
+  "money → Search": {
+   "title": "sheet:Search",
+   "toast": "",
+   "text": "Search Bins, Log Entries And Notes",
+   "errs": []
+  },
+  "money → Purchase": {
+   "title": "sheet:Purchase",
+   "toast": "",
+   "text": "Purchase WhatTotal Paid $How Many (Optional)CategoryIsopodsSuppliesFoodSubstrateEnclosureOtherFor Which BinGeneral (No Bin)Dairy CowPowder OrangeRubber Ducky➕ New Bin (Named From What)From (Optional)Platform (Optional)Note (Optional) Not Arrived Yet (Online Order) Date Save",
+   "errs": []
+  },
+  "money → Sale Or Trade": {
+   "title": "sheet:Sale",
+   "toast": "",
+   "text": "Sale TypeSoldTraded What How Many Total Received $ Buyer (Optional) Platform (Optional) Fees $ (Optional) CategoryIsopodsOther For Which BinGeneral (No Bin)Dairy CowPowder OrangeRubber Ducky Note (Optional)📦 Shipped (Optional) Ship DateHeat Or Cold PackNo Pack🔥 Heat Pack❄️ Cold Pack CarrierTracking (Optional) Shipping Charged $ (Optional)Postage Paid $ (Optional)Shipping Charged is part of Total Received; Postage Paid counts as Spent. Date Save",
+   "errs": []
+  },
+  "money → See All Money ›": {
+   "title": "sheet:Money",
+   "toast": "",
+   "text": "Money Purchase Sale ‹December 2026›In$35.00Spent$12.99Net+$22.01 1 Sale · 1 Purchase · 10 Sold · Avg $3.50 Each $35JFMAMJJASONDInSpentBreakdownTransactionsCategoryBinItemWhoPlatformCategoryInSpentNetIsopods$35—+$351 Sale (10 Sold) · Last Dec 24Supplies—$12.99$13−$12.99−$131 Purchase · Last Dec 24",
+   "errs": []
+  },
+  "money → January 2026: In $0, Spent $0": {
+   "title": "page:Money",
+   "toast": "",
+   "text": "🌿 Opening Your Colonies… ✅ Added 3 Sample Colonies: Remove Them Any Time From The BannerUndo | MoneyJanuary 2026$0InNothing Sold$0SpentNothing Bought$0NetThis MonthPurchaseSale Or TradeLatestNothing Logged In January 2026See All Money ›2026$35JFMAMJJASONDInSpentBreakdownNothing Logged In January 2026Sales LogEvery sale with buyers, the Buyer Book and your Available List›🪲Breeder MoneyMoney in and out, profit and average price per species›LogColoniesTodayLogMoneyMore",
+   "errs": []
+  },
+  "money → February 2026: In $0, Spent $0": {
+   "title": "page:Money",
+   "toast": "",
+   "text": "🌿 Opening Your Colonies… ✅ Added 3 Sample Colonies: Remove Them Any Time From The BannerUndo | MoneyFebruary 2026$0InNothing Sold$0SpentNothing Bought$0NetThis MonthPurchaseSale Or TradeLatestNothing Logged In February 2026See All Money ›2026$35JFMAMJJASONDInSpentBreakdownNothing Logged In February 2026Sales LogEvery sale with buyers, the Buyer Book and your Available List›🪲Breeder MoneyMoney in and out, profit and average price per species›LogColoniesTodayLogMoneyMore",
+   "errs": []
+  },
+  "money → March 2026: In $0, Spent $0": {
+   "title": "page:Money",
+   "toast": "",
+   "text": "🌿 Opening Your Colonies… ✅ Added 3 Sample Colonies: Remove Them Any Time From The BannerUndo | MoneyMarch 2026$0InNothing Sold$0SpentNothing Bought$0NetThis MonthPurchaseSale Or TradeLatestNothing Logged In March 2026See All Money ›2026$35JFMAMJJASONDInSpentBreakdownNothing Logged In March 2026Sales LogEvery sale with buyers, the Buyer Book and your Available List›🪲Breeder MoneyMoney in and out, profit and average price per species›LogColoniesTodayLogMoneyMore",
+   "errs": []
+  },
+  "money → April 2026: In $0, Spent $0": {
+   "title": "page:Money",
+   "toast": "",
+   "text": "🌿 Opening Your Colonies… ✅ Added 3 Sample Colonies: Remove Them Any Time From The BannerUndo | MoneyApril 2026$0InNothing Sold$0SpentNothing Bought$0NetThis MonthPurchaseSale Or TradeLatestNothing Logged In April 2026See All Money ›2026$35JFMAMJJASONDInSpentBreakdownNothing Logged In April 2026Sales LogEvery sale with buyers, the Buyer Book and your Available List›🪲Breeder MoneyMoney in and out, profit and average price per species›LogColoniesTodayLogMoneyMore",
+   "errs": []
+  },
+  "money → May 2026: In $0, Spent $0": {
+   "title": "page:Money",
+   "toast": "",
+   "text": "🌿 Opening Your Colonies… ✅ Added 3 Sample Colonies: Remove Them Any Time From The BannerUndo | MoneyMay 2026$0InNothing Sold$0SpentNothing Bought$0NetThis MonthPurchaseSale Or TradeLatestNothing Logged In May 2026See All Money ›2026$35JFMAMJJASONDInSpentBreakdownNothing Logged In May 2026Sales LogEvery sale with buyers, the Buyer Book and your Available List›🪲Breeder MoneyMoney in and out, profit and average price per species›LogColoniesTodayLogMoneyMore",
+   "errs": []
+  },
+  "money → June 2026: In $0, Spent $0": {
+   "title": "page:Money",
+   "toast": "",
+   "text": "🌿 Opening Your Colonies… ✅ Added 3 Sample Colonies: Remove Them Any Time From The BannerUndo | MoneyJune 2026$0InNothing Sold$0SpentNothing Bought$0NetThis MonthPurchaseSale Or TradeLatestNothing Logged In June 2026See All Money ›2026$35JFMAMJJASONDInSpentBreakdownNothing Logged In June 2026Sales LogEvery sale with buyers, the Buyer Book and your Available List›🪲Breeder MoneyMoney in and out, profit and average price per species›LogColoniesTodayLogMoneyMore",
+   "errs": []
+  },
+  "money → July 2026: In $0, Spent $0": {
+   "title": "page:Money",
+   "toast": "",
+   "text": "🌿 Opening Your Colonies… ✅ Added 3 Sample Colonies: Remove Them Any Time From The BannerUndo | MoneyJuly 2026$0InNothing Sold$0SpentNothing Bought$0NetThis MonthPurchaseSale Or TradeLatestNothing Logged In July 2026See All Money ›2026$35JFMAMJJASONDInSpentBreakdownNothing Logged In July 2026Sales LogEvery sale with buyers, the Buyer Book and your Available List›🪲Breeder MoneyMoney in and out, profit and average price per species›LogColoniesTodayLogMoneyMore",
+   "errs": []
+  },
+  "money → August 2026: In $0, Spent $0": {
+   "title": "page:Money",
+   "toast": "",
+   "text": "🌿 Opening Your Colonies… ✅ Added 3 Sample Colonies: Remove Them Any Time From The BannerUndo | MoneyAugust 2026$0InNothing Sold$0SpentNothing Bought$0NetThis MonthPurchaseSale Or TradeLatestNothing Logged In August 2026See All Money ›2026$35JFMAMJJASONDInSpentBreakdownNothing Logged In August 2026Sales LogEvery sale with buyers, the Buyer Book and your Available List›🪲Breeder MoneyMoney in and out, profit and average price per species›LogColoniesTodayLogMoneyMore",
+   "errs": []
+  },
+  "money → September 2026: In $0, Spent $0": {
+   "title": "page:Money",
+   "toast": "",
+   "text": "🌿 Opening Your Colonies… ✅ Added 3 Sample Colonies: Remove Them Any Time From The BannerUndo | MoneySeptember 2026$0InNothing Sold$0SpentNothing Bought$0NetThis MonthPurchaseSale Or TradeLatestNothing Logged In September 2026See All Money ›2026$35JFMAMJJASONDInSpentBreakdownNothing Logged In September 2026Sales LogEvery sale with buyers, the Buyer Book and your Available List›🪲Breeder MoneyMoney in and out, profit and average price per species›LogColoniesTodayLogMoneyMore",
+   "errs": []
+  },
+  "money → October 2026: In $0, Spent $0": {
+   "title": "page:Money",
+   "toast": "",
+   "text": "🌿 Opening Your Colonies… ✅ Added 3 Sample Colonies: Remove Them Any Time From The BannerUndo | MoneyOctober 2026$0InNothing Sold$0SpentNothing Bought$0NetThis MonthPurchaseSale Or TradeLatestNothing Logged In October 2026See All Money ›2026$35JFMAMJJASONDInSpentBreakdownNothing Logged In October 2026Sales LogEvery sale with buyers, the Buyer Book and your Available List›🪲Breeder MoneyMoney in and out, profit and average price per species›LogColoniesTodayLogMoneyMore",
+   "errs": []
+  },
+  "money → November 2026: In $0, Spent $0": {
+   "title": "page:Money",
+   "toast": "",
+   "text": "🌿 Opening Your Colonies… ✅ Added 3 Sample Colonies: Remove Them Any Time From The BannerUndo | MoneyNovember 2026$0InNothing Sold$0SpentNothing Bought$0NetThis MonthPurchaseSale Or TradeLatestNothing Logged In November 2026See All Money ›2026$35JFMAMJJASONDInSpentBreakdownNothing Logged In November 2026Sales LogEvery sale with buyers, the Buyer Book and your Available List›🪲Breeder MoneyMoney in and out, profit and average price per species›LogColoniesTodayLogMoneyMore",
+   "errs": []
+  },
+  "money → December 2026: In $35, Spent $12.99": {
+   "title": "page:Money",
+   "toast": "",
+   "text": "🌿 Opening Your Colonies… ✅ Added 3 Sample Colonies: Remove Them Any Time From The BannerUndo | MoneyDecember 2026$35In1 Sale$13Spent1 Purchase+$22NetThis MonthPurchaseSale Or TradeLatestDairy CowDec 24 · Sold · Local Expo+$35Leaf LitterDec 24 · Supplies−$12.99See All Money ›2026$35JFMAMJJASONDInSpentBreakdownCategoryInSpentNetIsopods$35—+$35Supplies—$12.99−$12.99Sales LogEvery sale with buyers, the Buyer Book and your Available List›🪲Breeder MoneyMoney in and out, profit and average price per species›LogColoniesTodayLogMoneyMore",
+   "errs": []
+  },
+  "money → Sales LogEvery sale with buyers, the Buyer Book and your Ava": {
+   "title": "sheet:Sales Log",
+   "toast": "",
+   "text": "Sales Log 1Sale 10Sold $35Taken In $3.50Avg Each Buyer BookAvailable ListClaims And Holds Top BuyersLocal Expo1 Entry · 10 Isopods$35 Sales In 2026 Dairy CowDec 24 · 10 Sold · To Local Expo$35 Export Money CSVOpen Money",
+   "errs": []
+  },
+  "money → 🪲Breeder MoneyMoney in and out, profit and average price pe": {
+   "title": "sheet:Breeder Money",
+   "toast": "",
+   "text": "Breeder Money2026All Time $35Money In $12.99Money Out +$22.01Profit 10Sold By Species In 2026Dairy Cow+$35 In $35Out $0Sold 10Avg $3.50 1 SaleSupplies And General−$12.99 In $0Out $12.99Sold 0Avg — Purchases OnlyOut is purchases, sale fees, postage and DOA refunds. Avg is per animal, from paid sales with How Many. Trades and gifts aren't counted as sold.",
+   "errs": []
+  },
+  "more → Add Supply": {
+   "title": "sheet:Add A Supply",
+   "toast": "",
+   "text": "Add A Supply Name On HandUnit Low AtExpires Prepared (Optional)How—BakedFrozenBought Ready Note CancelSave",
+   "errs": []
+  },
+  "more → Species GuideCare for popular species and morphs": {
+   "title": "sheet:Species Guide",
+   "toast": "",
+   "text": "Species Guide⏳ Loading The Guide…",
+   "errs": []
+  },
+  "more → Daily ReminderOff": {
+   "title": "sheet:Daily Reminder",
+   "toast": "",
+   "text": "Daily ReminderOn days a colony needs misting, protein, calcium or a top-up, the phone reminds you once, at the time you pick, with one summary of every colony to tend. Turn Reminders On One Per Colony Off: one notification a day. On: also one for each colony due, with Misted + Fed or Done. Time HH:MM AM7:00 AM8:00 AM9:00 AM10:00 AM12:00 PM3:00 PM6:00 PM7:00 PM8:00 PM9:00 PM Reminders are off.",
+   "errs": []
+  },
+  "more → Maintenance DaysOff": {
+   "title": "sheet:Maintenance Days",
+   "toast": "",
+   "text": "Maintenance DaysThe days you do your care. MonTueWedThuFriSatSun Move Due Dates EarlierClosestLater Jobs still follow their schedules; their due dates move to these days. With one day a week, a job lands every 1 or 2 weeks; its schedule line says which. Save",
+   "errs": []
+  },
+  "more → Away ModeOff": {
+   "title": "sheet:✈️ Away Mode",
+   "toast": "",
+   "text": "✈️ Away ModeWhile you're away nothing shows as late on Today and the reminders wait. Care that falls due on these days shows the day you're back. Leave Back Back is your first day home. A sitter's feeding days and contacts are in the Pet Sitter Sheet. Turn On Away Mode",
+   "errs": []
+  },
+  "more → Pet Sitter SheetFeeding days, checks and contacts for whoeve": {
+   "title": "sheet:Pet Sitter Sheet",
+   "toast": "",
+   "text": "Pet Sitter Sheet One sheet for whoever looks after your colonies while you're away: what to feed, on which days, what to check, and who to call. Dates AwayLeaveBack6 days with the sitter: Fri, Dec 25 – Wed, Dec 30. Back Thu, Dec 31 is your first day home.Pause Today And Reminders While I'm AwayCare that falls due on these days shows the day you're back, not as missed. IncludeDairy CowPowder OrangeRubber DuckyPick AllPick None ContactsYour NameYour Phone Backup ContactBackup Phone Breeder Or ShopBreeder Or Shop Phone Notes For The SitterWhere the food is, the door code, anything else. Notes For Each ColonyDairy CowPowder OrangeRubber Ducky Save Details PreviewPet Sitter Sheet · Fri, Dec 25 – ",
+   "errs": []
+  },
+  "more → ExportCSV of colonies, log and money, or a full backup": {
+   "title": "sheet:Export",
+   "toast": "",
+   "text": "Export Bins (3) · CSVDownload CopyLog (8) · CSVDownload CopyMoney (2) · CSVDownload CopyFull Backup · JSONDownload Copy The backup holds every isopod list and the page settings.",
+   "errs": []
+  },
+  "more → Save A Backup FileEverything on this phone, in one file": {
+   "title": "page:More",
+   "toast": "✅ Ready To Save: leaflitter-backup-2026-12-24.json",
+   "text": "🌿 Opening Your Colonies… ✅ Ready To Save: leaflitter-backup-2026-12-24.jsonUndo | More Pro (Unlocked On This Test Build)Unlimited colonies SuppliesKeep leaf litter, substrate, moss, calcium and food here, with a low mark.Add Supply Your RoomSpecies GuideCare for popular species and morphsDaily ReminderOffMaintenance DaysOffAway ModeOffPet Sitter SheetFeeding days, checks and contacts for whoever looks after your colonies, and Away Dates Your Data ExportCSV of colonies, log and money, or a full backup Save A Backup FileEverything on this phone, in one file Restore From A BackupReplaces what's on this phone Import From A SpreadsheetAdd colonies from a CSV or Excel list Automatic BackupNone Ye",
+   "errs": []
+  },
+  "more → Import From A SpreadsheetAdd colonies from a CSV or Excel li": {
+   "title": "page:More",
+   "toast": "",
+   "text": "🌿 Opening Your Colonies… ✅ Added 3 Sample Colonies: Remove Them Any Time From The BannerUndo | More Pro (Unlocked On This Test Build)Unlimited colonies SuppliesKeep leaf litter, substrate, moss, calcium and food here, with a low mark.Add Supply Your RoomSpecies GuideCare for popular species and morphsDaily ReminderOffMaintenance DaysOffAway ModeOffPet Sitter SheetFeeding days, checks and contacts for whoever looks after your colonies, and Away Dates Your Data ExportCSV of colonies, log and money, or a full backup Save A Backup FileEverything on this phone, in one file Restore From A BackupReplaces what's on this phone Import From A SpreadsheetAdd colonies from a CSV or Excel list Automatic ",
+   "errs": []
+  },
+  "more → Automatic BackupNone Yet (Made Weekly)": {
+   "title": "sheet:Automatic Backup",
+   "toast": "",
+   "text": "Automatic BackupOnce a week Leaflitter keeps a copy of your colonies, log and supplies on this phone, and the copy before it. It has no photos: Save A Backup File has those. Automatic Backup: None Yet (Made Weekly)",
+   "errs": []
+  },
+  "more → Phone Data3 Colonies · 8 Log Entries": {
+   "title": "sheet:Phone Data",
+   "toast": "",
+   "text": "Phone DataColonies3 Active Log Entries8Supplies0 Saved in the app's private storage on this phone. Nothing is sent anywhere. Uninstalling the app deletes it, so save a backup file now and then. Save A Backup File",
+   "errs": []
+  },
+  "more → What's NewNotes for recent versions": {
+   "title": "sheet:What's New",
+   "toast": "",
+   "text": "What's NewNo notes yet.Close",
+   "errs": []
+  },
+  "more → SiphonAquarium keeper: tanks, water tests and livestock, On ": {
+   "title": "page:More",
+   "toast": "Opening Siphon On Google Play…",
+   "text": "🌿 Opening Your Colonies… Opening Siphon On Google Play…Undo | More Pro (Unlocked On This Test Build)Unlimited colonies SuppliesKeep leaf litter, substrate, moss, calcium and food here, with a low mark.Add Supply Your RoomSpecies GuideCare for popular species and morphsDaily ReminderOffMaintenance DaysOffAway ModeOffPet Sitter SheetFeeding days, checks and contacts for whoever looks after your colonies, and Away Dates Your Data ExportCSV of colonies, log and money, or a full backup Save A Backup FileEverything on this phone, in one file Restore From A BackupReplaces what's on this phone Import From A SpreadsheetAdd colonies from a CSV or Excel list Automatic BackupNone Yet (Made Weekly) Phon",
+   "errs": []
+  },
+  "more → CorkbarkReptile keeper: feeding, sheds and weightsComing Soo": {
+   "title": "page:More",
+   "toast": "🦎 Corkbark Is Coming Soon: Watch For It On Google Play",
+   "text": "🌿 Opening Your Colonies… 🦎 Corkbark Is Coming Soon: Watch For It On Google PlayUndo | More Pro (Unlocked On This Test Build)Unlimited colonies SuppliesKeep leaf litter, substrate, moss, calcium and food here, with a low mark.Add Supply Your RoomSpecies GuideCare for popular species and morphsDaily ReminderOffMaintenance DaysOffAway ModeOffPet Sitter SheetFeeding days, checks and contacts for whoever looks after your colonies, and Away Dates Your Data ExportCSV of colonies, log and money, or a full backup Save A Backup FileEverything on this phone, in one file Restore From A BackupReplaces what's on this phone Import From A SpreadsheetAdd colonies from a CSV or Excel list Automatic BackupNo",
+   "errs": []
+  },
+  "menu → Add Several BinsA new species or line in numbered bins, all ": {
+   "title": "sheet:Add Several Bins",
+   "toast": "",
+   "text": "Add Several Bins KindIsopodsSpringtails (Culture) Species Morph Or Line (Optional) How Many BinsRough Count Each (Optional) Type a species and how many bins. Add Bins",
+   "errs": []
+  },
+  "menu → Split Into New BinsMove part of a colony into one or more ne": {
+   "title": "sheet:Split Into New Bins",
+   "toast": "",
+   "text": "Split Into New Bins FromDairy Cow (50)Powder Orange (25)Rubber Ducky (24) About 50 In Dairy Cow Now New BinsHow Many In Each New Bin Name (Optional) Rack Or Shelf The new bin keeps Dairy Cow's line, source and notes, one generation on. Note (Optional) New: Dairy Cow #2 Split",
+   "errs": []
+  },
+  "menu → Cull Or Sell OutTake some or all out of a colony: sold, cull": {
+   "title": "sheet:Cull Or Sell Out",
+   "toast": "",
+   "text": "Cull Or Sell Out ColonyDairy Cow (50)Powder Orange (25)Rubber Ducky (24) About 50 In Dairy Cow Now SoldCulledGave AwayDied How ManyAll 50 Total Price $ (Optional)Buyer (Optional) Note (Optional) Archive Dairy Cow When It's Empty Save",
+   "errs": []
+  },
+  "menu → Sales LogEvery sale and trade, with totals and top buyers": {
+   "title": "sheet:Sales Log",
+   "toast": "",
+   "text": "Sales Log 1Sale 10Sold $35Taken In $3.50Avg Each Buyer BookAvailable ListClaims And Holds Top BuyersLocal Expo1 Entry · 10 Isopods$35 Sales In 2026 Dairy CowDec 24 · 10 Sold · To Local Expo$35 Export Money CSVOpen Money",
+   "errs": []
+  },
+  "add → Cancel": {
+   "title": "page:Leaflitter: Colonies",
+   "toast": "",
+   "text": "🌿 Opening Your Colonies… ✅ Added 3 Sample Colonies: Remove Them Any Time From The BannerUndo | Leaflitter: ColoniesYou're Looking At Sample ColoniesMade up to show how Leaflitter works. They stay on this phone, aren't in backup files and don't count toward your free colonies.Remove SamplesKeep Them3Colonies99Isopods0Due0ProblemsRoom Over TimeAll your colonies added up, and springtail cultures›Your ColoniesName☑️ SelectDairy Cow1 Bin · About 50🌘Dairy Cow~50New · Mancae Dec 24Powder Orange1 Bin · About 25🌿Powder Orange~25NewRubber Ducky1 Bin · About 24🍄Rubber Ducky~24NewSet Racks And ShelvesLogColoniesTodayLogMoneyMore",
+   "errs": []
+  },
+  "add → Add": {
+   "title": "sheet:Add A Colony",
+   "toast": "⚠️ Type The Species Name",
+   "text": "Add A Colony KindIsopodsSpringtails (Culture) Species (As On The Bin) Rough Count (Optional) Starter SizeWhat I Paid $ Rack Or Shelf (Optional) Mixed Bin (Cleanup Crew)Any species can go in. Animals from here never go back into a pure bin. ⏳ Loading The Guide… CancelAdd",
+   "errs": []
+  },
+  "logsheet → Several Colonies": {
+   "title": "sheet:Log",
+   "toast": "",
+   "text": "LogLogging for 1 Colony Several ColoniesSelect AllClear Dairy CowPowder OrangeRubber Ducky Misted + FedMisted OnlyFed OnlyProtein (e.g. Fish Flakes)Calcium (e.g. Cuttlebone)Top Up Leaf LitterLooks FineCountCount EstimateBabies Spotted (Mancae)Mold / MitesLossSplitNotePurchaseSale Counts, splits, losses and money are logged one colony at a time.",
+   "errs": []
+  },
+  "logsheet → Dairy Cow": {
+   "title": "sheet:Log",
+   "toast": "",
+   "text": "LogLogging for Dairy Cow · ~50 Several Colonies Dairy CowPowder OrangeRubber Ducky Misted + FedMisted OnlyFed OnlyProtein (e.g. Fish Flakes)Calcium (e.g. Cuttlebone)Top Up Leaf LitterLooks FineCountCount EstimateBabies Spotted (Mancae)Mold / MitesLossSplitNotePurchaseSale Log All DueAdd SpeciesSplit Into New BinsCull Or Sell Out",
+   "errs": []
+  },
+  "logsheet → Powder Orange": {
+   "title": "sheet:Log",
+   "toast": "",
+   "text": "LogLogging for Powder Orange · ~25 Several Colonies Dairy CowPowder OrangeRubber Ducky Misted + FedMisted OnlyFed OnlyProtein (e.g. Fish Flakes)Calcium (e.g. Cuttlebone)Top Up Leaf LitterLooks FineCountCount EstimateBabies Spotted (Mancae)Mold / MitesLossSplitNotePurchaseSale Log All DueAdd SpeciesSplit Into New BinsCull Or Sell Out",
+   "errs": []
+  },
+  "logsheet → Rubber Ducky": {
+   "title": "sheet:Log",
+   "toast": "",
+   "text": "LogLogging for Rubber Ducky · ~24 Several Colonies Dairy CowPowder OrangeRubber Ducky Misted + FedMisted OnlyFed OnlyProtein (e.g. Fish Flakes)Calcium (e.g. Cuttlebone)Top Up Leaf LitterLooks FineCountCount EstimateBabies Spotted (Mancae)Mold / MitesLossSplitNotePurchaseSale Log All DueAdd SpeciesSplit Into New BinsCull Or Sell Out",
+   "errs": []
+  },
+  "logsheet → Misted + Fed": {
+   "title": "page:Leaflitter: Colonies",
+   "toast": "✅ Logged: Dec 24 · Dairy Cow · Misted & Fed. That means a spray of water on the damp end and fresh food put in. Tap Undo if you didn't do it.",
+   "text": "🌿 Opening Your Colonies… ✅ Logged: Dec 24 · Dairy Cow · Misted & Fed. That means a spray of water on the damp end and fresh food put in. Tap Undo if you didn't do it.Undo | Leaflitter: ColoniesYou're Looking At Sample ColoniesMade up to show how Leaflitter works. They stay on this phone, aren't in backup files and don't count toward your free colonies.Remove SamplesKeep Them3Colonies99Isopods0Due0ProblemsRoom Over TimeAll your colonies added up, and springtail cultures›Your ColoniesName☑️ SelectDairy Cow1 Bin · About 50🌘Dairy Cow~50Tended · Mancae Dec 24Powder Orange1 Bin · About 25🌿Powder Orange~25NewRubber Ducky1 Bin · About 24🍄Rubber Ducky~24NewSet Racks And ShelvesLogColoniesTodayLog",
+   "errs": []
+  },
+  "logsheet → Misted Only": {
+   "title": "page:Leaflitter: Colonies",
+   "toast": "✅ Dairy Cow Misted",
+   "text": "🌿 Opening Your Colonies… ✅ Dairy Cow MistedUndo | Leaflitter: ColoniesYou're Looking At Sample ColoniesMade up to show how Leaflitter works. They stay on this phone, aren't in backup files and don't count toward your free colonies.Remove SamplesKeep Them3Colonies99Isopods0Due0ProblemsRoom Over TimeAll your colonies added up, and springtail cultures›Your ColoniesName☑️ SelectDairy Cow1 Bin · About 50🌘Dairy Cow~50Tended · Mancae Dec 24Powder Orange1 Bin · About 25🌿Powder Orange~25NewRubber Ducky1 Bin · About 24🍄Rubber Ducky~24NewSet Racks And ShelvesLogColoniesTodayLogMoneyMore",
+   "errs": []
+  },
+  "logsheet → Fed Only": {
+   "title": "page:Leaflitter: Colonies",
+   "toast": "✅ Dairy Cow Fed",
+   "text": "🌿 Opening Your Colonies… ✅ Dairy Cow FedUndo | Leaflitter: ColoniesYou're Looking At Sample ColoniesMade up to show how Leaflitter works. They stay on this phone, aren't in backup files and don't count toward your free colonies.Remove SamplesKeep Them3Colonies99Isopods0Due0ProblemsRoom Over TimeAll your colonies added up, and springtail cultures›Your ColoniesName☑️ SelectDairy Cow1 Bin · About 50🌘Dairy Cow~50Tended · Mancae Dec 24Powder Orange1 Bin · About 25🌿Powder Orange~25NewRubber Ducky1 Bin · About 24🍄Rubber Ducky~24NewSet Racks And ShelvesLogColoniesTodayLogMoneyMore",
+   "errs": []
+  },
+  "logsheet → Protein (e.g. Fish Flakes)": {
+   "title": "page:Leaflitter: Colonies",
+   "toast": "✅ Logged: Dec 24 · Dairy Cow · Protein. That means a pinch of protein, such as fish flakes, shrimp pellets or dried mealworms. Tap Undo if you didn't do it.",
+   "text": "🌿 Opening Your Colonies… ✅ Logged: Dec 24 · Dairy Cow · Protein. That means a pinch of protein, such as fish flakes, shrimp pellets or dried mealworms. Tap Undo if you didn't do it.Undo | Leaflitter: ColoniesYou're Looking At Sample ColoniesMade up to show how Leaflitter works. They stay on this phone, aren't in backup files and don't count toward your free colonies.Remove SamplesKeep Them3Colonies99Isopods0Due0ProblemsRoom Over TimeAll your colonies added up, and springtail cultures›Your ColoniesName☑️ SelectDairy Cow1 Bin · About 50🌘Dairy Cow~50New · Mancae Dec 24Powder Orange1 Bin · About 25🌿Powder Orange~25NewRubber Ducky1 Bin · About 24🍄Rubber Ducky~24NewSet Racks And ShelvesLogColo",
+   "errs": []
+  },
+  "logsheet → Calcium (e.g. Cuttlebone)": {
+   "title": "page:Leaflitter: Colonies",
+   "toast": "✅ Logged: Dec 24 · Dairy Cow · Calcium. That means calcium for their shells, such as cuttlebone, eggshell or limestone. Tap Undo if you didn't do it.",
+   "text": "🌿 Opening Your Colonies… ✅ Logged: Dec 24 · Dairy Cow · Calcium. That means calcium for their shells, such as cuttlebone, eggshell or limestone. Tap Undo if you didn't do it.Undo | Leaflitter: ColoniesYou're Looking At Sample ColoniesMade up to show how Leaflitter works. They stay on this phone, aren't in backup files and don't count toward your free colonies.Remove SamplesKeep Them3Colonies99Isopods0Due0ProblemsRoom Over TimeAll your colonies added up, and springtail cultures›Your ColoniesName☑️ SelectDairy Cow1 Bin · About 50🌘Dairy Cow~50New · Mancae Dec 24Powder Orange1 Bin · About 25🌿Powder Orange~25NewRubber Ducky1 Bin · About 24🍄Rubber Ducky~24NewSet Racks And ShelvesLogColoniesTod",
+   "errs": []
+  },
+  "logsheet → Top Up Leaf Litter": {
+   "title": "page:Leaflitter: Colonies",
+   "toast": "✅ Dairy Cow Topped Up. That means a fresh layer of dry leaves on top, which is also their main food. Tap Undo if you didn't do it.",
+   "text": "🌿 Opening Your Colonies… ✅ Dairy Cow Topped Up. That means a fresh layer of dry leaves on top, which is also their main food. Tap Undo if you didn't do it.Undo | Leaflitter: ColoniesYou're Looking At Sample ColoniesMade up to show how Leaflitter works. They stay on this phone, aren't in backup files and don't count toward your free colonies.Remove SamplesKeep Them3Colonies99Isopods0Due0ProblemsRoom Over TimeAll your colonies added up, and springtail cultures›Your ColoniesName☑️ SelectDairy Cow1 Bin · About 50🌘Dairy Cow~50New · Mancae Dec 24Powder Orange1 Bin · About 25🌿Powder Orange~25NewRubber Ducky1 Bin · About 24🍄Rubber Ducky~24NewSet Racks And ShelvesLogColoniesTodayLogMoneyMore",
+   "errs": []
+  },
+  "logsheet → Looks Fine": {
+   "title": "page:Leaflitter: Colonies",
+   "toast": "✅ Dairy Cow Looks Fine",
+   "text": "🌿 Opening Your Colonies… ✅ Dairy Cow Looks FineUndo | Leaflitter: ColoniesYou're Looking At Sample ColoniesMade up to show how Leaflitter works. They stay on this phone, aren't in backup files and don't count toward your free colonies.Remove SamplesKeep Them3Colonies99Isopods0Due0ProblemsRoom Over TimeAll your colonies added up, and springtail cultures›Your ColoniesName☑️ SelectDairy Cow1 Bin · About 50🌘Dairy Cow~50New · Mancae Dec 24Powder Orange1 Bin · About 25🌿Powder Orange~25NewRubber Ducky1 Bin · About 24🍄Rubber Ducky~24NewSet Racks And ShelvesLogColoniesTodayLogMoneyMore",
+   "errs": []
+  },
+  "logsheet → Count": {
+   "title": "sheet:Dairy Cow",
+   "toast": "",
+   "text": "Dairy Cow🌘Dairy CowNew Misted + Fed Protein (e.g. Fish Flakes)Calcium (e.g. Cuttlebone) Top Up Leaf LitterLooks FineSale OverviewGrowthHistoryDetailsLog Something‹ BackCount UpdateProtein (e.g. Fish Flakes)Calcium (e.g. Cuttlebone)Babies Spotted (Mancae)Mold / MitesTop Up Leaf Litter (Litter / Substrate Top-Up)TreatmentSplitSelectedLossNoteCount EstimateLogRecentDec 24 · Sold 10 · $35 · → Local Expo Dec 24 · Protein Dec 24 · Mancae Spotted Dec 24 · Added · ~60",
+   "errs": []
+  },
+  "logsheet → Count Estimate": {
+   "title": "sheet:Count Estimate: Dairy Cow",
+   "toast": "",
+   "text": "‹ BackCount Estimate: Dairy Cow Quick TallyFrom A PhotoPick one patch of the bin (lift one leaf or one piece of bark) and tap + for each isopod you see there.−0+ The Bin Is About This Many Patches Like It 246810121620 Count one patch to see the estimate. CancelSave As Count",
+   "errs": []
+  },
+  "logsheet → Babies Spotted (Mancae)": {
+   "title": "page:Leaflitter: Colonies",
+   "toast": "✅ Logged: Dec 24 · Dairy Cow · Mancae Spotted",
+   "text": "🌿 Opening Your Colonies… ✅ Logged: Dec 24 · Dairy Cow · Mancae SpottedUndo | Leaflitter: ColoniesYou're Looking At Sample ColoniesMade up to show how Leaflitter works. They stay on this phone, aren't in backup files and don't count toward your free colonies.Remove SamplesKeep Them3Colonies99Isopods0Due0ProblemsRoom Over TimeAll your colonies added up, and springtail cultures›Your ColoniesName☑️ SelectDairy Cow1 Bin · About 50🌘Dairy Cow~50New · Mancae Dec 24Powder Orange1 Bin · About 25🌿Powder Orange~25NewRubber Ducky1 Bin · About 24🍄Rubber Ducky~24NewSet Racks And ShelvesLogColoniesTodayLogMoneyMore",
+   "errs": []
+  },
+  "logsheet → Mold / Mites": {
+   "title": "sheet:Dairy Cow",
+   "toast": "",
+   "text": "Dairy Cow🌘Dairy CowNew Misted + Fed Protein (e.g. Fish Flakes)Calcium (e.g. Cuttlebone) Top Up Leaf LitterLooks FineSale OverviewGrowthHistoryDetailsLog Something‹ BackCount UpdateProtein (e.g. Fish Flakes)Calcium (e.g. Cuttlebone)Babies Spotted (Mancae)Mold / MitesTop Up Leaf Litter (Litter / Substrate Top-Up)TreatmentSplitSelectedLossNoteMoldGrain MitesFungus GnatsPhorid FliesAntsDie-OffDried OutWaterloggedMore…LogRecentDec 24 · Sold 10 · $35 · → Local Expo Dec 24 · Protein Dec 24 · Mancae Spotted Dec 24 · Added · ~60",
+   "errs": []
+  },
+  "logsheet → Loss": {
+   "title": "sheet:Dairy Cow",
+   "toast": "",
+   "text": "Dairy Cow🌘Dairy CowNew Misted + Fed Protein (e.g. Fish Flakes)Calcium (e.g. Cuttlebone) Top Up Leaf LitterLooks FineSale OverviewGrowthHistoryDetailsLog Something‹ BackCount UpdateProtein (e.g. Fish Flakes)Calcium (e.g. Cuttlebone)Babies Spotted (Mancae)Mold / MitesTop Up Leaf Litter (Litter / Substrate Top-Up)TreatmentSplitSelectedLossNoteToo HotToo ColdDried OutToo WetMoldMitesOld AgeUnknownMore…LogRecentDec 24 · Sold 10 · $35 · → Local Expo Dec 24 · Protein Dec 24 · Mancae Spotted Dec 24 · Added · ~60",
+   "errs": []
+  },
+  "logsheet → Split": {
+   "title": "sheet:Dairy Cow",
+   "toast": "",
+   "text": "Dairy Cow🌘Dairy CowNew Misted + Fed Protein (e.g. Fish Flakes)Calcium (e.g. Cuttlebone) Top Up Leaf LitterLooks FineSale OverviewGrowthHistoryDetailsLog Something‹ BackCount UpdateProtein (e.g. Fish Flakes)Calcium (e.g. Cuttlebone)Babies Spotted (Mancae)Mold / MitesTop Up Leaf Litter (Litter / Substrate Top-Up)TreatmentSplitSelectedLossNoteInto➕ New BinLogRecentDec 24 · Sold 10 · $35 · → Local Expo Dec 24 · Protein Dec 24 · Mancae Spotted Dec 24 · Added · ~60",
+   "errs": []
+  },
+  "logsheet → Note": {
+   "title": "sheet:Dairy Cow",
+   "toast": "",
+   "text": "Dairy Cow🌘Dairy CowNew Misted + Fed Protein (e.g. Fish Flakes)Calcium (e.g. Cuttlebone) Top Up Leaf LitterLooks FineSale OverviewGrowthHistoryDetailsLog Something‹ BackCount UpdateProtein (e.g. Fish Flakes)Calcium (e.g. Cuttlebone)Babies Spotted (Mancae)Mold / MitesTop Up Leaf Litter (Litter / Substrate Top-Up)TreatmentSplitSelectedLossNoteLogRecentDec 24 · Sold 10 · $35 · → Local Expo Dec 24 · Protein Dec 24 · Mancae Spotted Dec 24 · Added · ~60",
+   "errs": []
+  },
+  "logsheet → Purchase": {
+   "title": "sheet:Purchase",
+   "toast": "",
+   "text": "‹ BackPurchase WhatTotal Paid $How Many (Optional)CategoryIsopodsSuppliesFoodSubstrateEnclosureOtherFor Which BinGeneral (No Bin)Dairy CowPowder OrangeRubber Ducky➕ New Bin (Named From What)From (Optional)Platform (Optional)Note (Optional) Not Arrived Yet (Online Order) Date Save",
+   "errs": []
+  },
+  "logsheet → Sale": {
+   "title": "sheet:Sale",
+   "toast": "",
+   "text": "‹ BackSale TypeSoldTraded What How Many Total Received $ Buyer (Optional) Platform (Optional) Fees $ (Optional) CategoryIsopodsOther For Which BinGeneral (No Bin)Dairy CowPowder OrangeRubber Ducky Note (Optional)📦 Shipped (Optional) Ship DateHeat Or Cold PackNo Pack🔥 Heat Pack❄️ Cold Pack CarrierTracking (Optional) Shipping Charged $ (Optional)Postage Paid $ (Optional)Shipping Charged is part of Total Received; Postage Paid counts as Spent. Date Save",
+   "errs": []
+  },
+  "logsheet → Add Species": {
+   "title": "sheet:Add A Colony",
+   "toast": "",
+   "text": "Add A Colony KindIsopodsSpringtails (Culture) Species (As On The Bin) Rough Count (Optional) Starter SizeWhat I Paid $ Rack Or Shelf (Optional) Mixed Bin (Cleanup Crew)Any species can go in. Animals from here never go back into a pure bin. ⏳ Loading The Guide… CancelAdd",
+   "errs": []
+  },
+  "logsheet → Split Into New Bins": {
+   "title": "sheet:Split Into New Bins",
+   "toast": "",
+   "text": "Split Into New Bins FromDairy Cow (50)Powder Orange (25)Rubber Ducky (24) About 50 In Dairy Cow Now New BinsHow Many In Each New Bin Name (Optional) Rack Or Shelf The new bin keeps Dairy Cow's line, source and notes, one generation on. Note (Optional) New: Dairy Cow #2 Split",
+   "errs": []
+  },
+  "detail → Edit Dairy Cow": {
+   "title": "sheet:Edit Dairy Cow",
+   "toast": "",
+   "text": "Edit Dairy Cow BasicsNameCountAddedRack Or ShelfStarter SizeWhat I Paid $Notes BinSale Stock (Keep No Breeding Group)Every animal in this bin is for sale: the Available List keeps none of them back. The line's other bins keep its breeding group.In QuarantineQuarantine DaysMixed Bin (Cleanup Crew)Any species can go in. Animals from here never go back into a pure bin.🧬 Line (Optional) · One Line Per Bin LineGeneration From (Breeder Or Shop)Selected For Care Schedule Days · Blank = Default · 0 = NoneMisting EveryProtein EveryCalcium EveryTop-Up Every Care Targets From The Guide Or Your OwnMoistureNot SetDryMediumHumidTemp Low °FTemp High °F CancelSave",
+   "errs": []
+  },
+  "detail → Misted + Fed": {
+   "title": "sheet:Dairy Cow",
+   "toast": "",
+   "text": "Dairy Cow🌘Dairy CowNew Misted + Fed Protein (e.g. Fish Flakes)Calcium (e.g. Cuttlebone) Top Up Leaf LitterLooks FineSale OverviewGrowthHistoryDetailsMisted + FedDue In 4dNever Logged · Every 7 DaysProteinDue In 14dFed Protein Today · Every 14 DaysCalciumDue In 30dNever Logged · Every 30 DaysCount50Mancae Seen Dec 24StatusLitter / SubstrateDue In 30dNever Logged · Every 30 DaysProblemNone LoggedAddedDec 24Add A JobWeekly Tending…This WkNo Weekly History Yet Misted + FedMisted OnlyFed Only",
+   "errs": []
+  },
+  "detail → Protein (e.g. Fish Flakes)": {
+   "title": "sheet:Dairy Cow",
+   "toast": "",
+   "text": "Dairy Cow🌘Dairy CowNew Misted + Fed Protein (e.g. Fish Flakes)Calcium (e.g. Cuttlebone) Top Up Leaf LitterLooks FineSale OverviewGrowthHistoryDetailsMisted + FedDue In 4dNever Logged · Every 7 DaysProteinDue In 14dFed Protein Today · Every 14 DaysCalciumDue In 30dNever Logged · Every 30 DaysCount50Mancae Seen Dec 24StatusLitter / SubstrateDue In 30dNever Logged · Every 30 DaysProblemNone LoggedAddedDec 24Add A JobWeekly Tending…This WkNo Weekly History Yet Protein (e.g. Fish Flakes)Other Food…",
+   "errs": []
+  },
+  "detail → Calcium (e.g. Cuttlebone)": {
+   "title": "sheet:Dairy Cow",
+   "toast": "",
+   "text": "Dairy Cow🌘Dairy CowNew Misted + Fed Protein (e.g. Fish Flakes)Calcium (e.g. Cuttlebone) Top Up Leaf LitterLooks FineSale OverviewGrowthHistoryDetailsMisted + FedDue In 4dNever Logged · Every 7 DaysProteinDue In 14dFed Protein Today · Every 14 DaysCalciumDue In 30dNever Logged · Every 30 DaysCount50Mancae Seen Dec 24StatusLitter / SubstrateDue In 30dNever Logged · Every 30 DaysProblemNone LoggedAddedDec 24Add A JobWeekly Tending…This WkNo Weekly History Yet Calcium (e.g. Cuttlebone)Other Food…",
+   "errs": []
+  },
+  "detail → Top Up Leaf Litter: Dairy Cow": {
+   "title": "sheet:Dairy Cow",
+   "toast": "✅ Dairy Cow Topped Up. That means a fresh layer of dry leaves on top, which is also their main food. Tap Undo if you didn't do it.",
+   "text": "Dairy Cow🌘Dairy CowNew Misted + Fed Protein (e.g. Fish Flakes)Calcium (e.g. Cuttlebone) Top Up Leaf LitterLooks FineSale OverviewGrowthHistoryDetailsMisted + FedDue In 4dNever Logged · Every 7 DaysProteinDue In 14dFed Protein Today · Every 14 DaysCalciumDue In 30dNever Logged · Every 30 DaysCount50Mancae Seen Dec 24StatusLitter / SubstrateDue In 30dTopped Up Today · Every 30 DaysProblemNone LoggedAddedDec 24Add A JobWeekly Tending…This WkNo Weekly History Yet",
+   "errs": []
+  },
+  "detail → Looks Fine: Dairy Cow": {
+   "title": "sheet:Dairy Cow",
+   "toast": "✅ Dairy Cow Looks Fine",
+   "text": "Dairy Cow🌘Dairy CowNew Misted + Fed Protein (e.g. Fish Flakes)Calcium (e.g. Cuttlebone) Top Up Leaf LitterLooks FineSale OverviewGrowthHistoryDetailsMisted + FedDue In 4dNever Logged · Every 7 DaysProteinDue In 14dFed Protein Today · Every 14 DaysCalciumDue In 30dNever Logged · Every 30 DaysCount50Mancae Seen Dec 24StatusLitter / SubstrateDue In 30dNever Logged · Every 30 DaysProblemNone LoggedAddedDec 24Add A JobWeekly Tending…This WkNo Weekly History Yet",
+   "errs": []
+  },
+  "detail → Sale": {
+   "title": "sheet:Sale",
+   "toast": "",
+   "text": "Sale TypeSoldTraded What How Many Total Received $ Buyer (Optional) Platform (Optional) Fees $ (Optional) CategoryIsopodsOther For Which BinGeneral (No Bin)Dairy CowPowder OrangeRubber Ducky Note (Optional)📦 Shipped (Optional) Ship DateHeat Or Cold PackNo Pack🔥 Heat Pack❄️ Cold Pack CarrierTracking (Optional) Shipping Charged $ (Optional)Postage Paid $ (Optional)Shipping Charged is part of Total Received; Postage Paid counts as Spent. Date Save",
+   "errs": []
+  },
+  "detail → Misted + Fed: Due In 4d, Never Logged, Every 7 Days. Log Mis": {
+   "title": "sheet:Dairy Cow",
+   "toast": "✅ Logged: Dec 24 · Dairy Cow · Misted & Fed",
+   "text": "Dairy Cow🌘Dairy CowTended Misted + Fed Protein (e.g. Fish Flakes)Calcium (e.g. Cuttlebone) Top Up Leaf LitterLooks FineSale OverviewGrowthHistoryDetailsMisted + FedDue In 7dMisted Today · Every 7 DaysProteinDue In 14dFed Protein Today · Every 14 DaysCalciumDue In 30dNever Logged · Every 30 DaysCount50Mancae Seen Dec 24StatusLitter / SubstrateDue In 30dNever Logged · Every 30 DaysProblemNone LoggedAddedDec 24Add A JobWeekly Tending✓This WkNo Weekly History Yet",
+   "errs": []
+  },
+  "detail → Protein: Due In 14d, Fed Protein Today, Every 14 Days. Log P": {
+   "title": "sheet:Dairy Cow",
+   "toast": "",
+   "text": "Dairy Cow🌘Dairy CowNew Misted + Fed Protein (e.g. Fish Flakes)Calcium (e.g. Cuttlebone) Top Up Leaf LitterLooks FineSale OverviewGrowthHistoryDetailsLog SomethingCount UpdateProtein (e.g. Fish Flakes)Calcium (e.g. Cuttlebone)Babies Spotted (Mancae)Mold / MitesTop Up Leaf Litter (Litter / Substrate Top-Up)TreatmentSplitSelectedLossNoteFish FlakesShrimp PelletsDried MealwormsGammarusLogRecentDec 24 · Sold 10 · $35 · → Local Expo Dec 24 · Protein Dec 24 · Mancae Spotted Dec 24 · Added · ~60",
+   "errs": []
+  },
+  "detail → Calcium: Due In 30d, Never Logged, Every 30 Days. Log Calciu": {
+   "title": "sheet:Dairy Cow",
+   "toast": "",
+   "text": "Dairy Cow🌘Dairy CowNew Misted + Fed Protein (e.g. Fish Flakes)Calcium (e.g. Cuttlebone) Top Up Leaf LitterLooks FineSale OverviewGrowthHistoryDetailsLog SomethingCount UpdateProtein (e.g. Fish Flakes)Calcium (e.g. Cuttlebone)Babies Spotted (Mancae)Mold / MitesTop Up Leaf Litter (Litter / Substrate Top-Up)TreatmentSplitSelectedLossNoteCuttleboneEggshellLimestoneOyster ShellLogRecentDec 24 · Sold 10 · $35 · → Local Expo Dec 24 · Protein Dec 24 · Mancae Spotted Dec 24 · Added · ~60",
+   "errs": []
+  },
+  "detail → Count: 50, Mancae Seen Dec 24. Log Count Update": {
+   "title": "sheet:Dairy Cow",
+   "toast": "",
+   "text": "Dairy Cow🌘Dairy CowNew Misted + Fed Protein (e.g. Fish Flakes)Calcium (e.g. Cuttlebone) Top Up Leaf LitterLooks FineSale OverviewGrowthHistoryDetailsLog SomethingCount UpdateProtein (e.g. Fish Flakes)Calcium (e.g. Cuttlebone)Babies Spotted (Mancae)Mold / MitesTop Up Leaf Litter (Litter / Substrate Top-Up)TreatmentSplitSelectedLossNoteCount EstimateLogRecentDec 24 · Sold 10 · $35 · → Local Expo Dec 24 · Protein Dec 24 · Mancae Spotted Dec 24 · Added · ~60",
+   "errs": []
+  },
+  "detail → Add A Job": {
+   "title": "sheet:Add A Job",
+   "toast": "",
+   "text": "Add A Job Dairy Cow · Jobs of your own, beside misting and feeding: they show on Today and in reminders when due. Name RepeatEvery N DaysEvery N WeeksEvery N MonthsOn These DaysJust Once Every How Many Days First Due Notes (Optional) CancelAdd Job",
+   "errs": []
+  },
+  "dtab:0 → Edit Dairy Cow": {
+   "title": "sheet:Edit Dairy Cow",
+   "toast": "",
+   "text": "Edit Dairy Cow BasicsNameCountAddedRack Or ShelfStarter SizeWhat I Paid $Notes BinSale Stock (Keep No Breeding Group)Every animal in this bin is for sale: the Available List keeps none of them back. The line's other bins keep its breeding group.In QuarantineQuarantine DaysMixed Bin (Cleanup Crew)Any species can go in. Animals from here never go back into a pure bin.🧬 Line (Optional) · One Line Per Bin LineGeneration From (Breeder Or Shop)Selected For Care Schedule Days · Blank = Default · 0 = NoneMisting EveryProtein EveryCalcium EveryTop-Up Every Care Targets From The Guide Or Your OwnMoistureNot SetDryMediumHumidTemp Low °FTemp High °F CancelSave",
+   "errs": []
+  },
+  "dtab:0 → Misted + Fed": {
+   "title": "sheet:Dairy Cow",
+   "toast": "",
+   "text": "Dairy Cow🌘Dairy CowNew Misted + Fed Protein (e.g. Fish Flakes)Calcium (e.g. Cuttlebone) Top Up Leaf LitterLooks FineSale OverviewGrowthHistoryDetailsMisted + FedDue In 4dNever Logged · Every 7 DaysProteinDue In 14dFed Protein Today · Every 14 DaysCalciumDue In 30dNever Logged · Every 30 DaysCount50Mancae Seen Dec 24StatusLitter / SubstrateDue In 30dNever Logged · Every 30 DaysProblemNone LoggedAddedDec 24Add A JobWeekly Tending…This WkNo Weekly History Yet Misted + FedMisted OnlyFed Only",
+   "errs": []
+  },
+  "dtab:0 → Protein (e.g. Fish Flakes)": {
+   "title": "sheet:Dairy Cow",
+   "toast": "",
+   "text": "Dairy Cow🌘Dairy CowNew Misted + Fed Protein (e.g. Fish Flakes)Calcium (e.g. Cuttlebone) Top Up Leaf LitterLooks FineSale OverviewGrowthHistoryDetailsMisted + FedDue In 4dNever Logged · Every 7 DaysProteinDue In 14dFed Protein Today · Every 14 DaysCalciumDue In 30dNever Logged · Every 30 DaysCount50Mancae Seen Dec 24StatusLitter / SubstrateDue In 30dNever Logged · Every 30 DaysProblemNone LoggedAddedDec 24Add A JobWeekly Tending…This WkNo Weekly History Yet Protein (e.g. Fish Flakes)Other Food…",
+   "errs": []
+  },
+  "dtab:0 → Calcium (e.g. Cuttlebone)": {
+   "title": "sheet:Dairy Cow",
+   "toast": "",
+   "text": "Dairy Cow🌘Dairy CowNew Misted + Fed Protein (e.g. Fish Flakes)Calcium (e.g. Cuttlebone) Top Up Leaf LitterLooks FineSale OverviewGrowthHistoryDetailsMisted + FedDue In 4dNever Logged · Every 7 DaysProteinDue In 14dFed Protein Today · Every 14 DaysCalciumDue In 30dNever Logged · Every 30 DaysCount50Mancae Seen Dec 24StatusLitter / SubstrateDue In 30dNever Logged · Every 30 DaysProblemNone LoggedAddedDec 24Add A JobWeekly Tending…This WkNo Weekly History Yet Calcium (e.g. Cuttlebone)Other Food…",
+   "errs": []
+  },
+  "dtab:0 → Top Up Leaf Litter: Dairy Cow": {
+   "title": "sheet:Dairy Cow",
+   "toast": "✅ Dairy Cow Topped Up. That means a fresh layer of dry leaves on top, which is also their main food. Tap Undo if you didn't do it.",
+   "text": "Dairy Cow🌘Dairy CowNew Misted + Fed Protein (e.g. Fish Flakes)Calcium (e.g. Cuttlebone) Top Up Leaf LitterLooks FineSale OverviewGrowthHistoryDetailsMisted + FedDue In 4dNever Logged · Every 7 DaysProteinDue In 14dFed Protein Today · Every 14 DaysCalciumDue In 30dNever Logged · Every 30 DaysCount50Mancae Seen Dec 24StatusLitter / SubstrateDue In 30dTopped Up Today · Every 30 DaysProblemNone LoggedAddedDec 24Add A JobWeekly Tending…This WkNo Weekly History Yet",
+   "errs": []
+  },
+  "dtab:0 → Looks Fine: Dairy Cow": {
+   "title": "sheet:Dairy Cow",
+   "toast": "✅ Dairy Cow Looks Fine",
+   "text": "Dairy Cow🌘Dairy CowNew Misted + Fed Protein (e.g. Fish Flakes)Calcium (e.g. Cuttlebone) Top Up Leaf LitterLooks FineSale OverviewGrowthHistoryDetailsMisted + FedDue In 4dNever Logged · Every 7 DaysProteinDue In 14dFed Protein Today · Every 14 DaysCalciumDue In 30dNever Logged · Every 30 DaysCount50Mancae Seen Dec 24StatusLitter / SubstrateDue In 30dNever Logged · Every 30 DaysProblemNone LoggedAddedDec 24Add A JobWeekly Tending…This WkNo Weekly History Yet",
+   "errs": []
+  },
+  "dtab:0 → Sale": {
+   "title": "sheet:Sale",
+   "toast": "",
+   "text": "Sale TypeSoldTraded What How Many Total Received $ Buyer (Optional) Platform (Optional) Fees $ (Optional) CategoryIsopodsOther For Which BinGeneral (No Bin)Dairy CowPowder OrangeRubber Ducky Note (Optional)📦 Shipped (Optional) Ship DateHeat Or Cold PackNo Pack🔥 Heat Pack❄️ Cold Pack CarrierTracking (Optional) Shipping Charged $ (Optional)Postage Paid $ (Optional)Shipping Charged is part of Total Received; Postage Paid counts as Spent. Date Save",
+   "errs": []
+  },
+  "dtab:0 → Misted + Fed: Due In 4d, Never Logged, Every 7 Days. Log Mis": {
+   "title": "sheet:Dairy Cow",
+   "toast": "✅ Logged: Dec 24 · Dairy Cow · Misted & Fed",
+   "text": "Dairy Cow🌘Dairy CowTended Misted + Fed Protein (e.g. Fish Flakes)Calcium (e.g. Cuttlebone) Top Up Leaf LitterLooks FineSale OverviewGrowthHistoryDetailsMisted + FedDue In 7dMisted Today · Every 7 DaysProteinDue In 14dFed Protein Today · Every 14 DaysCalciumDue In 30dNever Logged · Every 30 DaysCount50Mancae Seen Dec 24StatusLitter / SubstrateDue In 30dNever Logged · Every 30 DaysProblemNone LoggedAddedDec 24Add A JobWeekly Tending✓This WkNo Weekly History Yet",
+   "errs": []
+  },
+  "dtab:0 → Protein: Due In 14d, Fed Protein Today, Every 14 Days. Log P": {
+   "title": "sheet:Dairy Cow",
+   "toast": "",
+   "text": "Dairy Cow🌘Dairy CowNew Misted + Fed Protein (e.g. Fish Flakes)Calcium (e.g. Cuttlebone) Top Up Leaf LitterLooks FineSale OverviewGrowthHistoryDetailsLog SomethingCount UpdateProtein (e.g. Fish Flakes)Calcium (e.g. Cuttlebone)Babies Spotted (Mancae)Mold / MitesTop Up Leaf Litter (Litter / Substrate Top-Up)TreatmentSplitSelectedLossNoteFish FlakesShrimp PelletsDried MealwormsGammarusLogRecentDec 24 · Sold 10 · $35 · → Local Expo Dec 24 · Protein Dec 24 · Mancae Spotted Dec 24 · Added · ~60",
+   "errs": []
+  },
+  "dtab:0 → Calcium: Due In 30d, Never Logged, Every 30 Days. Log Calciu": {
+   "title": "sheet:Dairy Cow",
+   "toast": "",
+   "text": "Dairy Cow🌘Dairy CowNew Misted + Fed Protein (e.g. Fish Flakes)Calcium (e.g. Cuttlebone) Top Up Leaf LitterLooks FineSale OverviewGrowthHistoryDetailsLog SomethingCount UpdateProtein (e.g. Fish Flakes)Calcium (e.g. Cuttlebone)Babies Spotted (Mancae)Mold / MitesTop Up Leaf Litter (Litter / Substrate Top-Up)TreatmentSplitSelectedLossNoteCuttleboneEggshellLimestoneOyster ShellLogRecentDec 24 · Sold 10 · $35 · → Local Expo Dec 24 · Protein Dec 24 · Mancae Spotted Dec 24 · Added · ~60",
+   "errs": []
+  },
+  "dtab:0 → Count: 50, Mancae Seen Dec 24. Log Count Update": {
+   "title": "sheet:Dairy Cow",
+   "toast": "",
+   "text": "Dairy Cow🌘Dairy CowNew Misted + Fed Protein (e.g. Fish Flakes)Calcium (e.g. Cuttlebone) Top Up Leaf LitterLooks FineSale OverviewGrowthHistoryDetailsLog SomethingCount UpdateProtein (e.g. Fish Flakes)Calcium (e.g. Cuttlebone)Babies Spotted (Mancae)Mold / MitesTop Up Leaf Litter (Litter / Substrate Top-Up)TreatmentSplitSelectedLossNoteCount EstimateLogRecentDec 24 · Sold 10 · $35 · → Local Expo Dec 24 · Protein Dec 24 · Mancae Spotted Dec 24 · Added · ~60",
+   "errs": []
+  },
+  "dtab:0 → Add A Job": {
+   "title": "sheet:Add A Job",
+   "toast": "",
+   "text": "Add A Job Dairy Cow · Jobs of your own, beside misting and feeding: they show on Today and in reminders when due. Name RepeatEvery N DaysEvery N WeeksEvery N MonthsOn These DaysJust Once Every How Many Days First Due Notes (Optional) CancelAdd Job",
+   "errs": []
+  },
+  "dtab:1 → Edit Dairy Cow": {
+   "title": "sheet:Edit Dairy Cow",
+   "toast": "",
+   "text": "Edit Dairy Cow BasicsNameCountAddedRack Or ShelfStarter SizeWhat I Paid $Notes BinSale Stock (Keep No Breeding Group)Every animal in this bin is for sale: the Available List keeps none of them back. The line's other bins keep its breeding group.In QuarantineQuarantine DaysMixed Bin (Cleanup Crew)Any species can go in. Animals from here never go back into a pure bin.🧬 Line (Optional) · One Line Per Bin LineGeneration From (Breeder Or Shop)Selected For Care Schedule Days · Blank = Default · 0 = NoneMisting EveryProtein EveryCalcium EveryTop-Up Every Care Targets From The Guide Or Your OwnMoistureNot SetDryMediumHumidTemp Low °FTemp High °F CancelSave",
+   "errs": []
+  },
+  "dtab:1 → Misted + Fed": {
+   "title": "sheet:Dairy Cow",
+   "toast": "",
+   "text": "Dairy Cow🌘Dairy CowNew Misted + Fed Protein (e.g. Fish Flakes)Calcium (e.g. Cuttlebone) Top Up Leaf LitterLooks FineSale OverviewGrowthHistoryDetailsColony SizeShare ColonyLog a Count Update now and then to see this colony grow.Breeding PaceBreeding PaceFastFirst MancaeDec 24 · 0 Days After It ArrivedMancae In 90 DaysSeen 1 TimeCount Estimate Misted + FedMisted OnlyFed Only",
+   "errs": []
+  },
+  "dtab:1 → Protein (e.g. Fish Flakes)": {
+   "title": "sheet:Dairy Cow",
+   "toast": "",
+   "text": "Dairy Cow🌘Dairy CowNew Misted + Fed Protein (e.g. Fish Flakes)Calcium (e.g. Cuttlebone) Top Up Leaf LitterLooks FineSale OverviewGrowthHistoryDetailsColony SizeShare ColonyLog a Count Update now and then to see this colony grow.Breeding PaceBreeding PaceFastFirst MancaeDec 24 · 0 Days After It ArrivedMancae In 90 DaysSeen 1 TimeCount Estimate Protein (e.g. Fish Flakes)Other Food…",
+   "errs": []
+  },
+  "dtab:1 → Calcium (e.g. Cuttlebone)": {
+   "title": "sheet:Dairy Cow",
+   "toast": "",
+   "text": "Dairy Cow🌘Dairy CowNew Misted + Fed Protein (e.g. Fish Flakes)Calcium (e.g. Cuttlebone) Top Up Leaf LitterLooks FineSale OverviewGrowthHistoryDetailsColony SizeShare ColonyLog a Count Update now and then to see this colony grow.Breeding PaceBreeding PaceFastFirst MancaeDec 24 · 0 Days After It ArrivedMancae In 90 DaysSeen 1 TimeCount Estimate Calcium (e.g. Cuttlebone)Other Food…",
+   "errs": []
+  },
+  "dtab:1 → Top Up Leaf Litter: Dairy Cow": {
+   "title": "sheet:Dairy Cow",
+   "toast": "✅ Dairy Cow Topped Up. That means a fresh layer of dry leaves on top, which is also their main food. Tap Undo if you didn't do it.",
+   "text": "Dairy Cow🌘Dairy CowNew Misted + Fed Protein (e.g. Fish Flakes)Calcium (e.g. Cuttlebone) Top Up Leaf LitterLooks FineSale OverviewGrowthHistoryDetailsColony SizeShare ColonyLog a Count Update now and then to see this colony grow.Breeding PaceBreeding PaceFastFirst MancaeDec 24 · 0 Days After It ArrivedMancae In 90 DaysSeen 1 TimeCount Estimate",
+   "errs": []
+  },
+  "dtab:1 → Looks Fine: Dairy Cow": {
+   "title": "sheet:Dairy Cow",
+   "toast": "✅ Dairy Cow Looks Fine",
+   "text": "Dairy Cow🌘Dairy CowNew Misted + Fed Protein (e.g. Fish Flakes)Calcium (e.g. Cuttlebone) Top Up Leaf LitterLooks FineSale OverviewGrowthHistoryDetailsColony SizeShare ColonyLog a Count Update now and then to see this colony grow.Breeding PaceBreeding PaceFastFirst MancaeDec 24 · 0 Days After It ArrivedMancae In 90 DaysSeen 1 TimeCount Estimate",
+   "errs": []
+  },
+  "dtab:1 → Sale": {
+   "title": "sheet:Sale",
+   "toast": "",
+   "text": "Sale TypeSoldTraded What How Many Total Received $ Buyer (Optional) Platform (Optional) Fees $ (Optional) CategoryIsopodsOther For Which BinGeneral (No Bin)Dairy CowPowder OrangeRubber Ducky Note (Optional)📦 Shipped (Optional) Ship DateHeat Or Cold PackNo Pack🔥 Heat Pack❄️ Cold Pack CarrierTracking (Optional) Shipping Charged $ (Optional)Postage Paid $ (Optional)Shipping Charged is part of Total Received; Postage Paid counts as Spent. Date Save",
+   "errs": []
+  },
+  "dtab:1 → Count Estimate": {
+   "title": "sheet:Count Estimate: Dairy Cow",
+   "toast": "",
+   "text": "Count Estimate: Dairy Cow Quick TallyFrom A PhotoPick one patch of the bin (lift one leaf or one piece of bark) and tap + for each isopod you see there.−0+ The Bin Is About This Many Patches Like It 246810121620 Count one patch to see the estimate. CancelSave As Count",
+   "errs": []
+  },
+  "dtab:2 → Edit Dairy Cow": {
+   "title": "sheet:Edit Dairy Cow",
+   "toast": "",
+   "text": "Edit Dairy Cow BasicsNameCountAddedRack Or ShelfStarter SizeWhat I Paid $Notes BinSale Stock (Keep No Breeding Group)Every animal in this bin is for sale: the Available List keeps none of them back. The line's other bins keep its breeding group.In QuarantineQuarantine DaysMixed Bin (Cleanup Crew)Any species can go in. Animals from here never go back into a pure bin.🧬 Line (Optional) · One Line Per Bin LineGeneration From (Breeder Or Shop)Selected For Care Schedule Days · Blank = Default · 0 = NoneMisting EveryProtein EveryCalcium EveryTop-Up Every Care Targets From The Guide Or Your OwnMoistureNot SetDryMediumHumidTemp Low °FTemp High °F CancelSave",
+   "errs": []
+  },
+  "dtab:2 → Misted + Fed": {
+   "title": "sheet:Dairy Cow",
+   "toast": "",
+   "text": "Dairy Cow🌘Dairy CowNew Misted + Fed Protein (e.g. Fish Flakes)Calcium (e.g. Cuttlebone) Top Up Leaf LitterLooks FineSale OverviewGrowthHistoryDetailsLog SomethingCount UpdateProtein (e.g. Fish Flakes)Calcium (e.g. Cuttlebone)Babies Spotted (Mancae)Mold / MitesTop Up Leaf Litter (Litter / Substrate Top-Up)TreatmentSplitSelectedLossNoteCount EstimateLogRecentDec 24 · Sold 10 · $35 · → Local Expo Dec 24 · Protein Dec 24 · Mancae Spotted Dec 24 · Added · ~60 Misted + FedMisted OnlyFed Only",
+   "errs": []
+  },
+  "dtab:2 → Protein (e.g. Fish Flakes)": {
+   "title": "sheet:Dairy Cow",
+   "toast": "",
+   "text": "Dairy Cow🌘Dairy CowNew Misted + Fed Protein (e.g. Fish Flakes)Calcium (e.g. Cuttlebone) Top Up Leaf LitterLooks FineSale OverviewGrowthHistoryDetailsLog SomethingCount UpdateProtein (e.g. Fish Flakes)Calcium (e.g. Cuttlebone)Babies Spotted (Mancae)Mold / MitesTop Up Leaf Litter (Litter / Substrate Top-Up)TreatmentSplitSelectedLossNoteCount EstimateLogRecentDec 24 · Sold 10 · $35 · → Local Expo Dec 24 · Protein Dec 24 · Mancae Spotted Dec 24 · Added · ~60 Protein (e.g. Fish Flakes)Other Food…",
+   "errs": []
+  },
+  "dtab:2 → Calcium (e.g. Cuttlebone)": {
+   "title": "sheet:Dairy Cow",
+   "toast": "",
+   "text": "Dairy Cow🌘Dairy CowNew Misted + Fed Protein (e.g. Fish Flakes)Calcium (e.g. Cuttlebone) Top Up Leaf LitterLooks FineSale OverviewGrowthHistoryDetailsLog SomethingCount UpdateProtein (e.g. Fish Flakes)Calcium (e.g. Cuttlebone)Babies Spotted (Mancae)Mold / MitesTop Up Leaf Litter (Litter / Substrate Top-Up)TreatmentSplitSelectedLossNoteCount EstimateLogRecentDec 24 · Sold 10 · $35 · → Local Expo Dec 24 · Protein Dec 24 · Mancae Spotted Dec 24 · Added · ~60 Calcium (e.g. Cuttlebone)Other Food…",
+   "errs": []
+  },
+  "dtab:2 → Top Up Leaf Litter: Dairy Cow": {
+   "title": "sheet:Dairy Cow",
+   "toast": "✅ Dairy Cow Topped Up. That means a fresh layer of dry leaves on top, which is also their main food. Tap Undo if you didn't do it.",
+   "text": "Dairy Cow🌘Dairy CowNew Misted + Fed Protein (e.g. Fish Flakes)Calcium (e.g. Cuttlebone) Top Up Leaf LitterLooks FineSale OverviewGrowthHistoryDetailsLog SomethingCount UpdateProtein (e.g. Fish Flakes)Calcium (e.g. Cuttlebone)Babies Spotted (Mancae)Mold / MitesTop Up Leaf Litter (Litter / Substrate Top-Up)TreatmentSplitSelectedLossNoteCount EstimateLogRecentDec 24 · Litter / Substrate Top-Up Dec 24 · Sold 10 · $35 · → Local Expo Dec 24 · Protein Dec 24 · Mancae Spotted Dec 24 · Added · ~60",
+   "errs": []
+  },
+  "dtab:2 → Looks Fine: Dairy Cow": {
+   "title": "sheet:Dairy Cow",
+   "toast": "✅ Dairy Cow Looks Fine",
+   "text": "Dairy Cow🌘Dairy CowNew Misted + Fed Protein (e.g. Fish Flakes)Calcium (e.g. Cuttlebone) Top Up Leaf LitterLooks FineSale OverviewGrowthHistoryDetailsLog SomethingCount UpdateProtein (e.g. Fish Flakes)Calcium (e.g. Cuttlebone)Babies Spotted (Mancae)Mold / MitesTop Up Leaf Litter (Litter / Substrate Top-Up)TreatmentSplitSelectedLossNoteCount EstimateLogRecentDec 24 · Note · Looks Fine Dec 24 · Sold 10 · $35 · → Local Expo Dec 24 · Protein Dec 24 · Mancae Spotted Dec 24 · Added · ~60",
+   "errs": []
+  },
+  "dtab:2 → Sale": {
+   "title": "sheet:Sale",
+   "toast": "",
+   "text": "Sale TypeSoldTraded What How Many Total Received $ Buyer (Optional) Platform (Optional) Fees $ (Optional) CategoryIsopodsOther For Which BinGeneral (No Bin)Dairy CowPowder OrangeRubber Ducky Note (Optional)📦 Shipped (Optional) Ship DateHeat Or Cold PackNo Pack🔥 Heat Pack❄️ Cold Pack CarrierTracking (Optional) Shipping Charged $ (Optional)Postage Paid $ (Optional)Shipping Charged is part of Total Received; Postage Paid counts as Spent. Date Save",
+   "errs": []
+  },
+  "dtab:2 → Count Estimate": {
+   "title": "sheet:Count Estimate: Dairy Cow",
+   "toast": "",
+   "text": "Count Estimate: Dairy Cow Quick TallyFrom A PhotoPick one patch of the bin (lift one leaf or one piece of bark) and tap + for each isopod you see there.−0+ The Bin Is About This Many Patches Like It 246810121620 Count one patch to see the estimate. CancelSave As Count",
+   "errs": []
+  },
+  "dtab:2 → Log": {
+   "title": "sheet:Dairy Cow",
+   "toast": "⚠️ Enter The New Count",
+   "text": "Dairy Cow🌘Dairy CowNew Misted + Fed Protein (e.g. Fish Flakes)Calcium (e.g. Cuttlebone) Top Up Leaf LitterLooks FineSale OverviewGrowthHistoryDetailsLog SomethingCount UpdateProtein (e.g. Fish Flakes)Calcium (e.g. Cuttlebone)Babies Spotted (Mancae)Mold / MitesTop Up Leaf Litter (Litter / Substrate Top-Up)TreatmentSplitSelectedLossNoteCount EstimateLogRecentDec 24 · Sold 10 · $35 · → Local Expo Dec 24 · Protein Dec 24 · Mancae Spotted Dec 24 · Added · ~60",
+   "errs": []
+  },
+  "dtab:2 → Edit Dec 24 · Dairy Cow · Sold 10 · $35 · → Local Expo": {
+   "title": "sheet:Dairy Cow",
+   "toast": "",
+   "text": "Dairy Cow🌘Dairy CowNew Misted + Fed Protein (e.g. Fish Flakes)Calcium (e.g. Cuttlebone) Top Up Leaf LitterLooks FineSale OverviewGrowthHistoryDetailsLog SomethingCount UpdateProtein (e.g. Fish Flakes)Calcium (e.g. Cuttlebone)Babies Spotted (Mancae)Mold / MitesTop Up Leaf Litter (Litter / Substrate Top-Up)TreatmentSplitSelectedLossNoteCount EstimateLogRecentEditing Dec 24 · Dairy Cow · Sold 10 · $35 · → Local Expo DateEventMisted & FedProteinCalciumCount UpdateSoldBoughtTradedMancae SpottedMold / MitesProblem ClearedLitter / Substrate Top-UpTreatmentSelectedLossNoteBinGeneral (No Bin)Dairy CowPowder OrangeRubber DuckyHow ManyPrice $WhatCategoryNoneIsopodsOtherBuyerPlatformFees $Note CancelSa",
+   "errs": []
+  },
+  "dtab:2 → Edit Dec 24 · Dairy Cow · Protein": {
+   "title": "sheet:Dairy Cow",
+   "toast": "",
+   "text": "Dairy Cow🌘Dairy CowNew Misted + Fed Protein (e.g. Fish Flakes)Calcium (e.g. Cuttlebone) Top Up Leaf LitterLooks FineSale OverviewGrowthHistoryDetailsLog SomethingCount UpdateProtein (e.g. Fish Flakes)Calcium (e.g. Cuttlebone)Babies Spotted (Mancae)Mold / MitesTop Up Leaf Litter (Litter / Substrate Top-Up)TreatmentSplitSelectedLossNoteCount EstimateLogRecentDec 24 · Sold 10 · $35 · → Local Expo Editing Dec 24 · Dairy Cow · Protein DateEventMisted & FedProteinCalciumCount UpdateSoldBoughtTradedMancae SpottedMold / MitesProblem ClearedLitter / Substrate Top-UpTreatmentSelectedLossNoteBinDairy CowPowder OrangeRubber DuckyWhat Was FedNote CancelSaveDec 24 · Mancae Spotted Dec 24 · Added · ~60",
+   "errs": []
+  },
+  "dtab:2 → Edit Dec 24 · Dairy Cow · Mancae Spotted": {
+   "title": "sheet:Dairy Cow",
+   "toast": "",
+   "text": "Dairy Cow🌘Dairy CowNew Misted + Fed Protein (e.g. Fish Flakes)Calcium (e.g. Cuttlebone) Top Up Leaf LitterLooks FineSale OverviewGrowthHistoryDetailsLog SomethingCount UpdateProtein (e.g. Fish Flakes)Calcium (e.g. Cuttlebone)Babies Spotted (Mancae)Mold / MitesTop Up Leaf Litter (Litter / Substrate Top-Up)TreatmentSplitSelectedLossNoteCount EstimateLogRecentDec 24 · Sold 10 · $35 · → Local Expo Dec 24 · Protein Editing Dec 24 · Dairy Cow · Mancae Spotted DateEventMisted & FedProteinCalciumCount UpdateSoldBoughtTradedMancae SpottedMold / MitesProblem ClearedLitter / Substrate Top-UpTreatmentSelectedLossNoteBinDairy CowPowder OrangeRubber DuckyNote CancelSaveDec 24 · Added · ~60",
+   "errs": []
+  },
+  "dtab:2 → Edit Dec 24 · Dairy Cow · Added · ~60": {
+   "title": "sheet:Dairy Cow",
+   "toast": "",
+   "text": "Dairy Cow🌘Dairy CowNew Misted + Fed Protein (e.g. Fish Flakes)Calcium (e.g. Cuttlebone) Top Up Leaf LitterLooks FineSale OverviewGrowthHistoryDetailsLog SomethingCount UpdateProtein (e.g. Fish Flakes)Calcium (e.g. Cuttlebone)Babies Spotted (Mancae)Mold / MitesTop Up Leaf Litter (Litter / Substrate Top-Up)TreatmentSplitSelectedLossNoteCount EstimateLogRecentDec 24 · Sold 10 · $35 · → Local Expo Dec 24 · Protein Dec 24 · Mancae Spotted Editing Dec 24 · Dairy Cow · Added · ~60 DateEventMisted & FedProteinCalciumCount UpdateSoldBoughtTradedMancae SpottedMold / MitesProblem ClearedLitter / Substrate Top-UpTreatmentSelectedLossNoteAddedBinDairy CowPowder OrangeRubber DuckyHow ManyNote CancelSave",
+   "errs": []
+  },
+  "dtab:3 → Edit Dairy Cow": {
+   "title": "sheet:Edit Dairy Cow",
+   "toast": "",
+   "text": "Edit Dairy Cow BasicsNameCountAddedRack Or ShelfStarter SizeWhat I Paid $Notes BinSale Stock (Keep No Breeding Group)Every animal in this bin is for sale: the Available List keeps none of them back. The line's other bins keep its breeding group.In QuarantineQuarantine DaysMixed Bin (Cleanup Crew)Any species can go in. Animals from here never go back into a pure bin.🧬 Line (Optional) · One Line Per Bin LineGeneration From (Breeder Or Shop)Selected For Care Schedule Days · Blank = Default · 0 = NoneMisting EveryProtein EveryCalcium EveryTop-Up Every Care Targets From The Guide Or Your OwnMoistureNot SetDryMediumHumidTemp Low °FTemp High °F CancelSave",
+   "errs": []
+  },
+  "dtab:3 → Misted + Fed": {
+   "title": "sheet:Dairy Cow",
+   "toast": "",
+   "text": "Dairy Cow🌘Dairy CowNew Misted + Fed Protein (e.g. Fish Flakes)Calcium (e.g. Cuttlebone) Top Up Leaf LitterLooks FineSale OverviewGrowthHistoryDetailsSpecies Guide⏳ Loading The Guide…Care CardEdit CareNo Care Card YetDetails & NotesAddedDec 24EditLabelSitter Sheet🗄️ Archive Misted + FedMisted OnlyFed Only",
+   "errs": []
+  },
+  "dtab:3 → Protein (e.g. Fish Flakes)": {
+   "title": "sheet:Dairy Cow",
+   "toast": "",
+   "text": "Dairy Cow🌘Dairy CowNew Misted + Fed Protein (e.g. Fish Flakes)Calcium (e.g. Cuttlebone) Top Up Leaf LitterLooks FineSale OverviewGrowthHistoryDetailsSpecies Guide⏳ Loading The Guide…Care CardEdit CareNo Care Card YetDetails & NotesAddedDec 24EditLabelSitter Sheet🗄️ Archive Protein (e.g. Fish Flakes)Other Food…",
+   "errs": []
+  },
+  "dtab:3 → Calcium (e.g. Cuttlebone)": {
+   "title": "sheet:Dairy Cow",
+   "toast": "",
+   "text": "Dairy Cow🌘Dairy CowNew Misted + Fed Protein (e.g. Fish Flakes)Calcium (e.g. Cuttlebone) Top Up Leaf LitterLooks FineSale OverviewGrowthHistoryDetailsSpecies Guide⏳ Loading The Guide…Care CardEdit CareNo Care Card YetDetails & NotesAddedDec 24EditLabelSitter Sheet🗄️ Archive Calcium (e.g. Cuttlebone)Other Food…",
+   "errs": []
+  },
+  "dtab:3 → Top Up Leaf Litter: Dairy Cow": {
+   "title": "sheet:Dairy Cow",
+   "toast": "✅ Dairy Cow Topped Up. That means a fresh layer of dry leaves on top, which is also their main food. Tap Undo if you didn't do it.",
+   "text": "Dairy Cow🌘Dairy CowNew Misted + Fed Protein (e.g. Fish Flakes)Calcium (e.g. Cuttlebone) Top Up Leaf LitterLooks FineSale OverviewGrowthHistoryDetailsSpecies Guide⏳ Loading The Guide…Care CardEdit CareNo Care Card YetDetails & NotesAddedDec 24EditLabelSitter Sheet🗄️ Archive",
+   "errs": []
+  },
+  "dtab:3 → Looks Fine: Dairy Cow": {
+   "title": "sheet:Dairy Cow",
+   "toast": "✅ Dairy Cow Looks Fine",
+   "text": "Dairy Cow🌘Dairy CowNew Misted + Fed Protein (e.g. Fish Flakes)Calcium (e.g. Cuttlebone) Top Up Leaf LitterLooks FineSale OverviewGrowthHistoryDetailsSpecies Guide⏳ Loading The Guide…Care CardEdit CareNo Care Card YetDetails & NotesAddedDec 24EditLabelSitter Sheet🗄️ Archive",
+   "errs": []
+  },
+  "dtab:3 → Sale": {
+   "title": "sheet:Sale",
+   "toast": "",
+   "text": "Sale TypeSoldTraded What How Many Total Received $ Buyer (Optional) Platform (Optional) Fees $ (Optional) CategoryIsopodsOther For Which BinGeneral (No Bin)Dairy CowPowder OrangeRubber Ducky Note (Optional)📦 Shipped (Optional) Ship DateHeat Or Cold PackNo Pack🔥 Heat Pack❄️ Cold Pack CarrierTracking (Optional) Shipping Charged $ (Optional)Postage Paid $ (Optional)Shipping Charged is part of Total Received; Postage Paid counts as Spent. Date Save",
+   "errs": []
+  },
+  "dtab:3 → Edit Care": {
+   "title": "sheet:Care Card: Dairy Cow",
+   "toast": "",
+   "text": "Care Card: Dairy Cow Species (Scientific + Hobby Name)LooksDifficultyTemperatureMisting ScheduleMoistureVentilationSubstrateDietProtein & CalciumWatch Out CancelSave",
+   "errs": []
+  },
+  "dtab:3 → Details & Notes": {
+   "title": "sheet:Dairy Cow",
+   "toast": "",
+   "text": "Dairy Cow🌘Dairy CowNew Misted + Fed Protein (e.g. Fish Flakes)Calcium (e.g. Cuttlebone) Top Up Leaf LitterLooks FineSale OverviewGrowthHistoryDetailsSpecies Guide⏳ Loading The Guide…Care CardEdit CareNo Care Card YetDetails & NotesAddedDec 24EditLabelSitter Sheet🗄️ Archive",
+   "errs": []
+  },
+  "dtab:3 → Edit": {
+   "title": "sheet:Edit Dairy Cow",
+   "toast": "",
+   "text": "Edit Dairy Cow BasicsNameCountAddedRack Or ShelfStarter SizeWhat I Paid $Notes BinSale Stock (Keep No Breeding Group)Every animal in this bin is for sale: the Available List keeps none of them back. The line's other bins keep its breeding group.In QuarantineQuarantine DaysMixed Bin (Cleanup Crew)Any species can go in. Animals from here never go back into a pure bin.🧬 Line (Optional) · One Line Per Bin LineGeneration From (Breeder Or Shop)Selected For Care Schedule Days · Blank = Default · 0 = NoneMisting EveryProtein EveryCalcium EveryTop-Up Every Care Targets From The Guide Or Your OwnMoistureNot SetDryMediumHumidTemp Low °FTemp High °F CancelSave",
+   "errs": []
+  },
+  "dtab:3 → Bin Label: Dairy Cow": {
+   "title": "sheet:Bin Label",
+   "toast": "",
+   "text": "Bin Label A 4 × 2 in label with a QR code: scan it with the phone's camera to open this colony. Dairy CowAdded Dec 24, 2026Scan To Open In Leaflitter Start At Label1 (Top Left)2345678910 US Letter, 10 labels a page (Avery 5163 size). Pick a later start to use a part-used sheet. Share PDF To Print",
+   "errs": []
+  },
+  "dtab:3 → Pet Sitter Sheet: Dairy Cow": {
+   "title": "sheet:Dairy Cow",
+   "toast": "",
+   "text": "Dairy Cow🌘Dairy CowNew Misted + Fed Protein (e.g. Fish Flakes)Calcium (e.g. Cuttlebone) Top Up Leaf LitterLooks FineSale OverviewGrowthHistoryDetailsSpecies Guide⏳ Loading The Guide…Care CardEdit CareNo Care Card YetDetails & NotesAddedDec 24EditLabelSitter Sheet🗄️ Archive",
+   "errs": []
+  }
+ },
+ "bootErrs": [],
+ "ms": 282007
+}

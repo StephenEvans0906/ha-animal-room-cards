@@ -1,0 +1,12 @@
+ok - ents gives the bin's 100 entries
+ok - oldest first
+ok - a caller's array is its own (pop leaves the cache whole)
+ok - an entry edited in place moves to its new bin at once
+ok - another list, another cache
+ok - a chip to tap
+ok - the chip is ticked
+ok - a chip tap parses about the log a few times, not per bin (18372 parses, 1129 ms; was over a million)
+ok - a colony page parses the log at most a few times (487)
+ok - 50 more model reads with nothing changed parse nothing (0)
+ok - no script errors ()
+test6555: all passed

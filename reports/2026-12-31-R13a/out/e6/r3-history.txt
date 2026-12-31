@@ -1,0 +1,19 @@
+✓ 12:29:59 then 12:30:00: a new half hour, a new point (clock-aligned half hours)
+✓ 12:00 then 12:29: one point
+✓ temperature alone is a point :: [[29968980,80,null]]
+✓ humidity alone is a point (whole %) :: [[29968980,null,100]]
+✓ a stray point a day ahead doesn't stop new points being kept :: [[29968980,81,51]]
+✓ …for the next 24 hours of half hours :: 0 of 48 half hours dropped
+✓ cold start on the Today tab (no animal page opened): Corkbark listens (the note says it reads while the app is open) :: 5 scans in ~4 loops
+✓ …and keeps points for the chart :: [[29969040,77,50]]
+✓ after going to the background and back it listens (without opening the page) :: 4 scans
+✓ …and saves :: [[29969040,77,50]]
+✓ 10 half hours heard → 10+ points saved :: 11
+✓ saves: about one per new point (never one per advertisement) :: 8 saves
+✓ a batch that found the app busy is saved on the next try :: 12
+✓ one sensor on two animals: both keep the points
+✓ Pro lapsed: Bluetooth stops (at most the listen already running ends) :: 0 scans after the lapse
+✓ Pro lapsed: the row asks to upgrade (a Govee pitch to a Free keeper who had a sensor) :: 📡 H5110 2EC8Live readings come with Corkbark Pro.Upgrade
+✓ Pro lapsed: the charts leave the sensor's points out (kept on the record)
+
+r3-history: 17 ✓, 0 ✗ (✗ = a finding or a failed expectation; see report)

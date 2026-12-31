@@ -1,0 +1,98 @@
+sip-ios100 096de95 Siphon iPhone 1.0 (build 5010)
+sip-ios101 42ce1fd Siphon iPhone 1.0.1 (5021)
+sip-ios102 7ea6f9c Siphon iPhone 1.0.2 (5034)
+sip-ios103 7ea6f9c Siphon iPhone 1.0.3 (5035 = 10eecbe9, not in this clone: the Log says it is 1.0.2 code 7ea6f9c + version bump)
+sip-ios104 0fb5573e Siphon iPhone 1.0.4 (5039)
+sip-ios105 072a186f Siphon iPhone 1.0.5 (5040, in App Review)
+sip-p108 e2ac8b8 Siphon Play 1.0.8 (8)
+sip-p109 9211d25 Siphon Play 1.0.9 (9)
+sip-p110 237256f Siphon Play 1.0.10 (10)
+room-p25 25463a7 Siphon Play 1.0.12 (12), Corkbark Play 9, Leaflitter Play 10
+room-ios100 e22d587 Corkbark and Leaflitter iPhone 1.0 (5030, 5031)
+room-ios101 ab24e9ea Corkbark and Leaflitter iPhone 1.0.1 (5036, 5037)
+room-ios102 55097aa9 Leaflitter iPhone 1.0.2 (5042, in review), Corkbark 1.0.2 (built)
+room-p56 f87bdf5 Corkbark Play 5, Leaflitter Play 6
+sip-upgrade sip-ios100 exit 0
+sip-upgrade sip-ios101 exit 0
+sip-upgrade sip-ios102 exit 0
+sip-upgrade sip-ios104 exit 0
+sip-upgrade sip-ios105 exit 0
+sip-upgrade sip-p108 exit 0
+sip-upgrade sip-p109 exit 0
+sip-upgrade sip-p110 exit 0
+sip-upgrade room-p25 exit 0
+cork-upgrade room-p56 exit 0
+leaf-upgrade room-p56 exit 0
+cork-upgrade room-ios100 exit 0
+leaf-upgrade room-ios100 exit 0
+cork-upgrade room-ios101 exit 0
+leaf-upgrade room-ios101 exit 0
+cork-upgrade room-p25 exit 0
+leaf-upgrade room-p25 exit 0
+cork-upgrade room-ios102 exit 0
+leaf-upgrade room-ios102 exit 0
+cork-upgrade-room-ios100.txt: 49 ok, 1 FAIL
+cork-upgrade-room-ios101.txt: 49 ok, 1 FAIL
+cork-upgrade-room-ios102.txt: 49 ok, 1 FAIL
+cork-upgrade-room-p25.txt: 49 ok, 1 FAIL
+cork-upgrade-room-p56.txt: 49 ok, 1 FAIL
+leaf-upgrade-room-ios100.txt: 43 ok, 2 FAIL
+leaf-upgrade-room-ios101.txt: 44 ok, 1 FAIL
+leaf-upgrade-room-ios102.txt: 44 ok, 1 FAIL
+leaf-upgrade-room-p25.txt: 44 ok, 1 FAIL
+leaf-upgrade-room-p56.txt: 43 ok, 2 FAIL
+sip-upgrade-room-p25.txt: 52 ok, 2 FAIL
+sip-upgrade-sip-ios100.txt: 55 ok, 1 FAIL
+sip-upgrade-sip-ios101.txt: 54 ok, 2 FAIL
+sip-upgrade-sip-ios102.txt: 54 ok, 2 FAIL
+sip-upgrade-sip-ios104.txt: 54 ok, 2 FAIL
+sip-upgrade-sip-ios105.txt: 54 ok, 2 FAIL
+sip-upgrade-sip-p108.txt: 53 ok, 1 FAIL
+sip-upgrade-sip-p109.txt: 52 ok, 2 FAIL
+sip-upgrade-sip-p110.txt: 52 ok, 2 FAIL
+cork-upgrade room-p56 exit 0
+leaf-upgrade room-p56 exit 0
+cork-upgrade room-ios100 exit 0
+leaf-upgrade room-ios100 exit 0
+cork-upgrade room-ios101 exit 0
+leaf-upgrade room-ios101 exit 0
+cork-upgrade room-p25 exit 0
+leaf-upgrade room-p25 exit 0
+cork-upgrade room-ios102 exit 0
+leaf-upgrade room-ios102 exit 0
+cork-upgrade-room-ios100.txt: 49 ok, 0 FAIL
+cork-upgrade-room-ios101.txt: 49 ok, 0 FAIL
+cork-upgrade-room-ios102.txt: 49 ok, 0 FAIL
+cork-upgrade-room-p25.txt: 49 ok, 0 FAIL
+cork-upgrade-room-p56.txt: 49 ok, 0 FAIL
+leaf-upgrade-room-ios100.txt: 43 ok, 1 FAIL
+leaf-upgrade-room-ios101.txt: 44 ok, 0 FAIL
+leaf-upgrade-room-ios102.txt: 44 ok, 0 FAIL
+leaf-upgrade-room-p25.txt: 44 ok, 0 FAIL
+leaf-upgrade-room-p56.txt: 43 ok, 1 FAIL
+e1-sip-jobs sip-ios102 exit 0
+e1-sip-jobs sip-p110 exit 0
+e1-sip-jobs sip-ios104 exit 0
+e1-sip-jobs sip-ios105 exit 0
+e1-sip-jobs room-p25 exit 0
+e1-room-newfields room-ios101 exit 0
+e1-room-newfields room-p25 exit 0
+e1-room-newfields room-ios102 exit 0
+prefs-upgrade exit 0
+e1-sip exit 0
+e1-cork exit 0
+e1-leaf exit 0
+e1-whatsnew exit 0
+grep: /root/w/r13a/repro/e1/out/_run-all.txt: input file is also the output
+/root/w/r13a/repro/e1/out/e1-sip.txt:FAIL CSV → Import: every entry comes back with its date, type, what, count, %, price, fee, buyer, platform, category, note, time and readings (11/10)
+/root/w/r13a/repro/e1/out/e1-whatsnew.txt:FAIL Corkbark Google Play build 5 → build 9 (both versionName 1.0): the What's New card shows once (whatsnew.json has play 1.0.2, 1.0.1, 1.0)
+/root/w/r13a/repro/e1/out/e1-whatsnew.txt:FAIL Leaflitter Google Play build 6 → build 10 (both versionName 1.0): the What's New card shows once (whatsnew.json has play 1.0.2, 1.0.1, 1.0)
+/root/w/r13a/repro/e1/out/leaf-upgrade-room-ios100.txt:FAIL the same care days for the next 14 days
+/root/w/r13a/repro/e1/out/leaf-upgrade-room-p56.txt:FAIL the same care days for the next 14 days
+/root/w/r13a/repro/e1/out/sip-upgrade-room-p25.txt:FAIL the old build did every step
+/root/w/r13a/repro/e1/out/sip-upgrade-sip-ios101.txt:FAIL the old build did every step
+/root/w/r13a/repro/e1/out/sip-upgrade-sip-ios102.txt:FAIL the old build did every step
+/root/w/r13a/repro/e1/out/sip-upgrade-sip-ios104.txt:FAIL the old build did every step
+/root/w/r13a/repro/e1/out/sip-upgrade-sip-ios105.txt:FAIL the old build did every step
+/root/w/r13a/repro/e1/out/sip-upgrade-sip-p109.txt:FAIL the old build did every step
+/root/w/r13a/repro/e1/out/sip-upgrade-sip-p110.txt:FAIL the old build did every step

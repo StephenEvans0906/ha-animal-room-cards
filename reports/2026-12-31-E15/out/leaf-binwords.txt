@@ -1,0 +1,50 @@
+/root/w/e15w
+same line  "Dairy Cow" / "Dairy Cow #2"  (words: -)
+same line  "Dairy Cow" / "Dairy Cows"  (words: -)
+same line  "Dairy Cow" / "Dairy Cow Starter"  (words: -)
+same line  "Dairy Cow" / "Dairy Cow Bin 2"  (words: -)
+same line  "Dairy Cow" / "Dairy Cow Tub A"  (words: -)
+same line  "Dairy Cow" / "Dairy Cow Breeders"  (words: -)
+TWO LINES  "Dairy Cow" / "Dairy Cow (Line B)"  (words: -)
+TWO LINES  "Dairy Cow" / "Dairy Cow Shelf 2"  (words: shelf)
+TWO LINES  "Dairy Cow" / "Dairy Cow Big Tub"  (words: big)
+TWO LINES  "Dairy Cow" / "Dairy Cow Main"  (words: main)
+TWO LINES  "Dairy Cow" / "Dairy Cow Backup"  (words: backup)
+TWO LINES  "Dairy Cow" / "Dairy Cow Sale Stock"  (words: sale, stock)
+TWO LINES  "Dairy Cow" / "Dairy Cow Overflow"  (words: overflow)
+TWO LINES  "Dairy Cow" / "Dairy Cow Rack 3"  (words: rack)
+TWO LINES  "Dairy Cow" / "Dairy Cow Garage"  (words: garage)
+TWO LINES  "Dairy Cow" / "Dairy Cow Sterilite"  (words: sterilite)
+TWO LINES  "Dairy Cow" / "Dairy Cow Tote"  (words: tote)
+same line  "Dairy Cow" / "Dairy Cow Bin B"  (words: -)
+same line  "Dairy Cow" / "Dairy Cow Group 2"  (words: -)
+same line  "Dairy Cow" / "Dairy Cow 2.0"  (words: -)
+same line  "Dairy Cow" / "Porcellio Laevis Dairy Cow"  (words: -)
+same line  "Dairy Cow" / "Dairy Cow Isopods"  (words: -)
+TWO LINES  "Dairy Cow" / "Orange Dairy Cow"  (words: orange)
+TWO LINES  "Dairy Cow" / "Dairy Cow Orange"  (words: orange)
+/root/w/e15/old-9be7746
+same line  "Dairy Cow" / "Dairy Cow #2"
+same line  "Dairy Cow" / "Dairy Cows"
+same line  "Dairy Cow" / "Dairy Cow Starter"
+same line  "Dairy Cow" / "Dairy Cow Bin 2"
+same line  "Dairy Cow" / "Dairy Cow Tub A"
+same line  "Dairy Cow" / "Dairy Cow Breeders"
+TWO LINES  "Dairy Cow" / "Dairy Cow (Line B)"
+same line  "Dairy Cow" / "Dairy Cow Shelf 2"
+same line  "Dairy Cow" / "Dairy Cow Big Tub"
+same line  "Dairy Cow" / "Dairy Cow Main"
+same line  "Dairy Cow" / "Dairy Cow Backup"
+same line  "Dairy Cow" / "Dairy Cow Sale Stock"
+same line  "Dairy Cow" / "Dairy Cow Overflow"
+same line  "Dairy Cow" / "Dairy Cow Rack 3"
+same line  "Dairy Cow" / "Dairy Cow Garage"
+same line  "Dairy Cow" / "Dairy Cow Sterilite"
+same line  "Dairy Cow" / "Dairy Cow Tote"
+same line  "Dairy Cow" / "Dairy Cow Bin B"
+same line  "Dairy Cow" / "Dairy Cow Group 2"
+same line  "Dairy Cow" / "Dairy Cow 2.0"
+same line  "Dairy Cow" / "Porcellio Laevis Dairy Cow"
+same line  "Dairy Cow" / "Dairy Cow Isopods"
+same line  "Dairy Cow" / "Orange Dairy Cow"
+same line  "Dairy Cow" / "Dairy Cow Orange"

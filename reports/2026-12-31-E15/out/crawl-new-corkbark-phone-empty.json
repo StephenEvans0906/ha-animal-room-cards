@@ -1,0 +1,382 @@
+{
+ "label": "new",
+ "app": "corkbark",
+ "size": "phone",
+ "routes": {
+  "main": {
+   "title": "page:Corkbark",
+   "text": "CorkbarkWelcome To CorkbarkSnakes, lizards, frogs and more: feedings, sheds, weights, humidity and the freezer in one place.Add Your First AnimalTry With Sample AnimalsImport A SpreadsheetRestore From A Backup1. Add an animal: a name and species are all it needs.2. Log feeds, sheds, weights and misting on its page.3. Today shows what's due. Nothing leaves this phone.AnimalsTodayLogMoneyMore Undo",
+   "targets": [
+    "Add Your First Animal",
+    "Try With Sample Animals",
+    "Import A Spreadsheet",
+    "Restore From A Backup"
+   ],
+   "errs": []
+  },
+  "today": {
+   "title": "page:Today",
+   "text": "Today📅Nothing To Do YetFeeds, care and freezer reminders show here once you add an animal.Add Your First AnimalAnimalsTodayLogMoneyMore Undo",
+   "targets": [
+    "Add Your First Animal"
+   ],
+   "errs": []
+  },
+  "log": {
+   "title": "page:Log",
+   "text": "LogAllFeedsShedsWeightsCareHealthBreedingFreezer📓Nothing Logged YetFeeds, sheds, weights and care you log show here, newest first.Add Your First AnimalAnimalsTodayLogMoneyMore Undo",
+   "targets": [
+    "Search",
+    "All",
+    "Feeds",
+    "Sheds",
+    "Weights",
+    "Care",
+    "Health",
+    "Breeding",
+    "Freezer",
+    "Add Your First Animal"
+   ],
+   "errs": []
+  },
+  "money": {
+   "title": "page:Money",
+   "text": "MoneyDecember 2026$0InNothing Sold$0SpentNothing Bought$0NetThis MonthPurchaseSale💵No Money Logged YetLog what you buy and sell to see where the money goes. Freezer purchases with a price count here too.Log A PurchaseAnimalsTodayLogMoneyMore Undo",
+   "targets": [
+    "Search",
+    "Purchase",
+    "Sale",
+    "Log A Purchase"
+   ],
+   "errs": []
+  },
+  "more": {
+   "title": "page:More",
+   "text": "MoreCorkbark ProRestore A Purchase Or See What Pro AddsYour RoomFreezer & FeedersNo Feeder Sizes YetSuppliesSubstrate, supplements, insects…BreedingPairings, Clutches, Hatch RatesArchived Animals0 ArchivedGuides & PrintoutsCare GuideTemps and prey size for 1466 speciesPower OutageWhat to do when the heat goes offPet Sitter SheetA care plan to print or sendEnclosure LabelsQR labels that open each animalGenetics Calculator⭐ Pro · Ball python and leopard gecko oddsAppSettingsMaintenance days, payday, remindersBackup & RestoreBackups, spreadsheets, importsSend FeedbackIdeas, problems, questionsShare CorkbarkSend It To A FriendWhat's NewNotes for recent versions›More From One More Tank StudioSiph",
+   "targets": [
+    "Corkbark ProRestore A Purchase Or See What Pro Adds",
+    "Freezer & FeedersNo Feeder Sizes Yet",
+    "Care GuideTemps and prey size for 1466 species",
+    "Power OutageWhat to do when the heat goes off",
+    "Enclosure LabelsQR labels that open each animal",
+    "Genetics Calculator⭐ Pro · Ball python and leopard gecko odd",
+    "SettingsMaintenance days, payday, reminders",
+    "Backup & RestoreBackups, spreadsheets, imports",
+    "What's NewNotes for recent versions›",
+    "Build Unknown"
+   ],
+   "errs": []
+  },
+  "menu": {
+   "error": "nothing at [data-act=mainmenu]"
+  },
+  "add": {
+   "title": "sheet:Add An Animal",
+   "text": "Add An AnimalBasicsNameSpecies (Optional: type to search the care guide)Life StageHatchlingJuvenileAdultType (Optional: guessed from the species)Snake🦎 Lizard🐸 Amphibian🐢 Turtle / Tortoise🐾 OtherFeedingFeedingEvery N DaysLog Only, No RemindersDon't Track FeedingFeeds Every (Days)Prey (Optional)Every N Days gives due dates and reminders. Log Only keeps a feeding history without them (handy for insect eaters and frogs).Last Fed (Optional)Last Shed (Optional)Moving in an animal you already keep? Its last feed and shed start its reminders on the right day.More Details (Optional)Sex, morph, freezer feeder, care schedule, targets, gear and quarantine. Add them now or any time from Edit.SexMale",
+   "targets": [
+    "Basics",
+    "Hatchling",
+    "Juvenile",
+    "Adult",
+    "Snake",
+    "🦎 Lizard",
+    "🐸 Amphibian",
+    "🐢 Turtle / Tortoise",
+    "🐾 Other",
+    "Feeding",
+    "Every N Days",
+    "Log Only, No Reminders",
+    "Don't Track Feeding",
+    "More Details (Optional)",
+    "Male",
+    "Female",
+    "Unknown",
+    "Every N Days #2",
+    "Saturday After Payday",
+    "Add And Start Another",
+    "Cancel",
+    "Add Animal"
+   ],
+   "errs": []
+  },
+  "logsheet": {
+   "error": "nothing at .fab"
+  },
+  "search": {
+   "error": "no search"
+  },
+  "detail": {
+   "error": "nothing at [data-act=animal]"
+  }
+ },
+ "taps": {
+  "main → Add Your First Animal": {
+   "title": "sheet:Add An Animal",
+   "toast": "",
+   "text": "Add An AnimalBasicsNameSpecies (Optional: type to search the care guide)Life StageHatchlingJuvenileAdultType (Optional: guessed from the species)Snake🦎 Lizard🐸 Amphibian🐢 Turtle / Tortoise🐾 OtherFeedingFeedingEvery N DaysLog Only, No RemindersDon't Track FeedingFeeds Every (Days)Prey (Optional)Every N Days gives due dates and reminders. Log Only keeps a feeding history without them (handy for insect eaters and frogs).Last Fed (Optional)Last Shed (Optional)Moving in an animal you already keep? Its last feed and shed start its reminders on the right day.More Details (Optional)Sex, morph, freezer feeder, care schedule, targets, gear and quarantine. Add them now or any time from Edit.SexMale",
+   "errs": []
+  },
+  "main → Try With Sample Animals": {
+   "title": "page:Corkbark",
+   "toast": "✅ Added 3 Sample Animals: Remove Them Any Time From The Banner",
+   "text": "CorkbarkYou're Looking At Sample AnimalsMade up to show how Corkbark works. They stay on this phone, aren't in backups and don't count toward your free animals.Remove SamplesKeep Them3Animals2Feeds Due1Feed Overdue3Care DueAll 3Snakes 1Lizards 1Amphibians 1Your AnimalsSnakes🐍Sample: NoodleBall Python ♂Feed Overdue 2dFeed Overdue Since Dec 22⚖️ 395 g (13.9 oz)Lizards🦎Sample: MangoLeopard Gecko ♀Feed Due Today⚖️ 68 g (2.4 oz)Amphibians🐸Sample: AzulBlue Poison Dart FrogLast Fed Yesterday💧 88%LogAnimalsToday5, 5 DueLogMoneyMore ✅ Added 3 Sample Animals: Remove Them Any Time From The BannerUndo",
+   "errs": []
+  },
+  "main → Import A Spreadsheet": {
+   "title": "page:Corkbark",
+   "toast": "",
+   "text": "CorkbarkWelcome To CorkbarkSnakes, lizards, frogs and more: feedings, sheds, weights, humidity and the freezer in one place.Add Your First AnimalTry With Sample AnimalsImport A SpreadsheetRestore From A Backup1. Add an animal: a name and species are all it needs.2. Log feeds, sheds, weights and misting on its page.3. Today shows what's due. Nothing leaves this phone.AnimalsTodayLogMoneyMore Undo",
+   "errs": []
+  },
+  "main → Restore From A Backup": {
+   "title": "page:Backup & Restore",
+   "toast": "",
+   "text": "Backup & RestoreSave A BackupOne file with every animal, log entry, freezer count and photo. Keep it somewhere safe, such as Google Drive or email.Photos: 0 · About 0.1 MB in backupsSave Backup FileAutomatic BackupOnce a week Corkbark keeps a copy of your animals, log and freezer on this phone, and the copy before it. It has no photos: Save Backup File has those.Automatic Backup: None Yet (Made Weekly)SpreadsheetsCSV files that open in Google Sheets, Excel or Numbers. For reading only: restore needs the backup file.AnimalsLogMoneyAdd From A FileAnother app's spreadsheet (animals, feeds, sheds, weights), a temperature and humidity sensor's CSV, or Hand-Over Records from another keeper. Adds t",
+   "errs": []
+  },
+  "today → Add Your First Animal": {
+   "title": "sheet:Add An Animal",
+   "toast": "",
+   "text": "Add An AnimalBasicsNameSpecies (Optional: type to search the care guide)Life StageHatchlingJuvenileAdultType (Optional: guessed from the species)Snake🦎 Lizard🐸 Amphibian🐢 Turtle / Tortoise🐾 OtherFeedingFeedingEvery N DaysLog Only, No RemindersDon't Track FeedingFeeds Every (Days)Prey (Optional)Every N Days gives due dates and reminders. Log Only keeps a feeding history without them (handy for insect eaters and frogs).Last Fed (Optional)Last Shed (Optional)Moving in an animal you already keep? Its last feed and shed start its reminders on the right day.More Details (Optional)Sex, morph, freezer feeder, care schedule, targets, gear and quarantine. Add them now or any time from Edit.SexMale",
+   "errs": []
+  },
+  "log → Search": {
+   "title": "sheet:Search",
+   "toast": "",
+   "text": "SearchSearchAnimals, log entries, notes, prey, morphs, buyers.",
+   "errs": []
+  },
+  "log → All": {
+   "title": "page:Log",
+   "toast": "",
+   "text": "LogAllFeedsShedsWeightsCareHealthBreedingFreezer📓Nothing Logged YetFeeds, sheds, weights and care you log show here, newest first.Add Your First AnimalAnimalsTodayLogMoneyMore Undo",
+   "errs": []
+  },
+  "log → Feeds": {
+   "title": "page:Log",
+   "toast": "",
+   "text": "LogAllFeedsShedsWeightsCareHealthBreedingFreezer📓Nothing Logged YetFeeds, sheds, weights and care you log show here, newest first.Add Your First AnimalAnimalsTodayLogMoneyMore Undo",
+   "errs": []
+  },
+  "log → Sheds": {
+   "title": "page:Log",
+   "toast": "",
+   "text": "LogAllFeedsShedsWeightsCareHealthBreedingFreezer📓Nothing Logged YetFeeds, sheds, weights and care you log show here, newest first.Add Your First AnimalAnimalsTodayLogMoneyMore Undo",
+   "errs": []
+  },
+  "log → Weights": {
+   "title": "page:Log",
+   "toast": "",
+   "text": "LogAllFeedsShedsWeightsCareHealthBreedingFreezer📓Nothing Logged YetFeeds, sheds, weights and care you log show here, newest first.Add Your First AnimalAnimalsTodayLogMoneyMore Undo",
+   "errs": []
+  },
+  "log → Care": {
+   "title": "page:Log",
+   "toast": "",
+   "text": "LogAllFeedsShedsWeightsCareHealthBreedingFreezer📓Nothing Logged YetFeeds, sheds, weights and care you log show here, newest first.Add Your First AnimalAnimalsTodayLogMoneyMore Undo",
+   "errs": []
+  },
+  "log → Health": {
+   "title": "page:Log",
+   "toast": "",
+   "text": "LogAllFeedsShedsWeightsCareHealthBreedingFreezer📓Nothing Logged YetFeeds, sheds, weights and care you log show here, newest first.Add Your First AnimalAnimalsTodayLogMoneyMore Undo",
+   "errs": []
+  },
+  "log → Breeding": {
+   "title": "page:Log",
+   "toast": "",
+   "text": "LogAllFeedsShedsWeightsCareHealthBreedingFreezer📓Nothing Logged YetFeeds, sheds, weights and care you log show here, newest first.Add Your First AnimalAnimalsTodayLogMoneyMore Undo",
+   "errs": []
+  },
+  "log → Freezer": {
+   "title": "page:Log",
+   "toast": "",
+   "text": "LogAllFeedsShedsWeightsCareHealthBreedingFreezer📓Nothing Logged YetFeeds, sheds, weights and care you log show here, newest first.Add Your First AnimalAnimalsTodayLogMoneyMore Undo",
+   "errs": []
+  },
+  "log → Add Your First Animal": {
+   "title": "sheet:Add An Animal",
+   "toast": "",
+   "text": "Add An AnimalBasicsNameSpecies (Optional: type to search the care guide)Life StageHatchlingJuvenileAdultType (Optional: guessed from the species)Snake🦎 Lizard🐸 Amphibian🐢 Turtle / Tortoise🐾 OtherFeedingFeedingEvery N DaysLog Only, No RemindersDon't Track FeedingFeeds Every (Days)Prey (Optional)Every N Days gives due dates and reminders. Log Only keeps a feeding history without them (handy for insect eaters and frogs).Last Fed (Optional)Last Shed (Optional)Moving in an animal you already keep? Its last feed and shed start its reminders on the right day.More Details (Optional)Sex, morph, freezer feeder, care schedule, targets, gear and quarantine. Add them now or any time from Edit.SexMale",
+   "errs": []
+  },
+  "money → Search": {
+   "title": "sheet:Search",
+   "toast": "",
+   "text": "SearchSearchAnimals, log entries, notes, prey, morphs, buyers.",
+   "errs": []
+  },
+  "money → Purchase": {
+   "title": "sheet:Log A Purchase",
+   "toast": "",
+   "text": "Log A PurchaseWhatCost $How Many (Optional)CategorySuppliesFoodEnclosureHeat / LightVetAnimalOtherFor (Optional)GeneralDateNote (Optional)CancelSave",
+   "errs": []
+  },
+  "money → Sale": {
+   "title": "sheet:Log A Sale",
+   "toast": "",
+   "text": "Log A SaleWhatPrice $How Many (Optional)Buyer (Optional)Fees $ (Optional)CategoryAnimalFeedersSuppliesOtherFor (Optional)GeneralDateShipped? Add ShippingShipped OnCarrier (Optional)Pick OneUPSFedExUSPSDHLOtherTracking Number (Optional)ArrivedNot YetArrived OKArrived Dead (DOA)Note (Optional)CancelSave",
+   "errs": []
+  },
+  "money → Log A Purchase": {
+   "title": "sheet:Log A Purchase",
+   "toast": "",
+   "text": "Log A PurchaseWhatCost $How Many (Optional)CategorySuppliesFoodEnclosureHeat / LightVetAnimalOtherFor (Optional)GeneralDateNote (Optional)CancelSave",
+   "errs": []
+  },
+  "more → Corkbark ProRestore A Purchase Or See What Pro Adds": {
+   "title": "sheet:Corkbark Pro",
+   "toast": "",
+   "text": "Corkbark ProFree keeps up to 5 active animals with feeding, care, breeding and the weekly Automatic Backup. Corkbark Pro removes the limit and adds:🧬 Genetics Calculator: every possible baby of a ball python or leopard gecko pairing, with its odds and hets📡 Govee Sensors: live temperature and humidity on an animal's page from a Govee thermo-hygrometer, over Bluetooth (no hub) or Govee Cloud♾️ No Animal LimitPrices and purchase come with the store release. Archived animals don't count toward the limit.Not Now",
+   "errs": []
+  },
+  "more → Freezer & FeedersNo Feeder Sizes Yet": {
+   "title": "page:Freezer & Feeders",
+   "toast": "",
+   "text": "Freezer & Feeders🧊No Feeder Sizes YetAdd the frozen feeders you keep (Small Mice, Weaned Rats…) to count them and get a warning before you run out.Add A Feeder SizeLive CulturesFruit fly cultures, roach and cricket colonies, isopods and springtails: get a nudge when one needs feeding, watering or restarting.Add A CultureAnimalsTodayLogMoneyMore Undo",
+   "errs": []
+  },
+  "more → Care GuideTemps and prey size for 1466 species": {
+   "title": "page:Care Guide",
+   "toast": "",
+   "text": "Care GuideSearchAllOpening The Care Guide…Long-term keeping ranges from public care sheets, kept conservative. \"About\" or \"Approximate\" marks values not yet confirmed in two sources. Picking a species for an animal fills its targets; you can change every one.AnimalsTodayLogMoneyMore Undo",
+   "errs": []
+  },
+  "more → Power OutageWhat to do when the heat goes off": {
+   "title": "page:Power Outage",
+   "toast": "",
+   "text": "Power OutageRight AwayKeep enclosure doors and lids shut to hold the heat in.Cover enclosures with blankets or towels, leaving a gap for air.Move small enclosures to the warmest inside room, away from windows.Don't feed until the heat has been back for a day.Keep the freezer shut: a full one stays frozen about 48 hours.If It Lasts HoursHeat packs (hand warmers or shipping heat packs) wrapped in a cloth, never touching the animal.Hot water bottles wrapped in towels, refilled as they cool.Small animals can go in a ventilated container inside your coat or under a blanket with you.In a summer outage heat is the danger: move enclosures to the coolest room, out of the sun. A frozen water bottle wr",
+   "errs": []
+  },
+  "more → Enclosure LabelsQR labels that open each animal": {
+   "title": "sheet:Enclosure Labels",
+   "toast": "",
+   "text": "Enclosure LabelsAdd an animal first: each label opens its animal when scanned.Close",
+   "errs": []
+  },
+  "more → Genetics Calculator⭐ Pro · Ball python and leopard gecko odd": {
+   "title": "page:Genetics Calculator",
+   "toast": "",
+   "text": "Genetics Calculator🧬 What will the babies be? Pick a female and a male and see every possible baby with its odds: recessives, hets and 66% / 50% possible hets, super forms and named combinations, for ball pythons and leopard geckos.Unlock With Corkbark ProExample: Pastel Het Clown × Mojave Het ClownMojave66% Possible Het Clown18.75%Normal66% Possible Het Clown18.75%Pastel66% Possible Het Clown18.75%Pastel Mojave66% Possible Het Clown18.75%…and 4 more possible babies.AnimalsTodayLogMoneyMore Undo",
+   "errs": []
+  },
+  "more → SettingsMaintenance days, payday, reminders": {
+   "title": "page:Settings",
+   "toast": "",
+   "text": "SettingsMaintenance DaysMonTueWedThuFriSatSunMove Due DatesEarlierClosestLaterJobs still follow their schedules; their due dates move to these days.With one day a week, a job lands every 1 or 2 weeks; its schedule line says which.Feeding DayFeed on one day of the week? Next feeds move to that day.Any DaySundayMondayTuesdayWednesdayThursdayFridaySaturdayAfter A RefusalOffer food again after this many days.2 Days3 Days4 Days5 Days7 DaysDaily ReminderOne phone notification on days when a feed or care is due, with everything due that day. Never between 10 PM and 7 AM.Reminders are planned 2 weeks ahead each time you open Corkbark. If it stays closed that long, one last notification asks you to o",
+   "errs": []
+  },
+  "more → Backup & RestoreBackups, spreadsheets, imports": {
+   "title": "page:Backup & Restore",
+   "toast": "",
+   "text": "Backup & RestoreSave A BackupOne file with every animal, log entry, freezer count and photo. Keep it somewhere safe, such as Google Drive or email.Photos: 0 · About 0.1 MB in backupsSave Backup FileAutomatic BackupOnce a week Corkbark keeps a copy of your animals, log and freezer on this phone, and the copy before it. It has no photos: Save Backup File has those.Automatic Backup: None Yet (Made Weekly)SpreadsheetsCSV files that open in Google Sheets, Excel or Numbers. For reading only: restore needs the backup file.AnimalsLogMoneyAdd From A FileAnother app's spreadsheet (animals, feeds, sheds, weights), a temperature and humidity sensor's CSV, or Hand-Over Records from another keeper. Adds t",
+   "errs": []
+  },
+  "more → What's NewNotes for recent versions›": {
+   "title": "sheet:What's New",
+   "toast": "",
+   "text": "What's NewNo notes yet.Close",
+   "errs": []
+  },
+  "more → Build Unknown": {
+   "title": "page:More",
+   "toast": "",
+   "text": "MoreCorkbark ProRestore A Purchase Or See What Pro AddsYour RoomFreezer & FeedersNo Feeder Sizes YetSuppliesSubstrate, supplements, insects…BreedingPairings, Clutches, Hatch RatesArchived Animals0 ArchivedGuides & PrintoutsCare GuideTemps and prey size for 1466 speciesPower OutageWhat to do when the heat goes offPet Sitter SheetA care plan to print or sendEnclosure LabelsQR labels that open each animalGenetics Calculator⭐ Pro · Ball python and leopard gecko oddsAppSettingsMaintenance days, payday, remindersBackup & RestoreBackups, spreadsheets, importsSend FeedbackIdeas, problems, questionsShare CorkbarkSend It To A FriendWhat's NewNotes for recent versions›More From One More Tank StudioSiph",
+   "errs": []
+  },
+  "add → Basics": {
+   "title": "sheet:Add An Animal",
+   "toast": "",
+   "text": "Add An AnimalBasicsNameSpecies (Optional: type to search the care guide)Life StageHatchlingJuvenileAdultType (Optional: guessed from the species)Snake🦎 Lizard🐸 Amphibian🐢 Turtle / Tortoise🐾 OtherFeedingFeedingEvery N DaysLog Only, No RemindersDon't Track FeedingFeeds Every (Days)Prey (Optional)Every N Days gives due dates and reminders. Log Only keeps a feeding history without them (handy for insect eaters and frogs).Last Fed (Optional)Last Shed (Optional)Moving in an animal you already keep? Its last feed and shed start its reminders on the right day.More Details (Optional)Sex, morph, freezer feeder, care schedule, targets, gear and quarantine. Add them now or any time from Edit.SexMale",
+   "errs": []
+  },
+  "add → Hatchling": {
+   "title": "sheet:Add An Animal",
+   "toast": "",
+   "text": "Add An AnimalBasicsNameSpecies (Optional: type to search the care guide)Life StageHatchlingJuvenileAdultType (Optional: guessed from the species)Snake🦎 Lizard🐸 Amphibian🐢 Turtle / Tortoise🐾 OtherFeedingFeedingEvery N DaysLog Only, No RemindersDon't Track FeedingFeeds Every (Days)Prey (Optional)Every N Days gives due dates and reminders. Log Only keeps a feeding history without them (handy for insect eaters and frogs).Last Fed (Optional)Last Shed (Optional)Moving in an animal you already keep? Its last feed and shed start its reminders on the right day.More Details (Optional)Sex, morph, freezer feeder, care schedule, targets, gear and quarantine. Add them now or any time from Edit.SexMale",
+   "errs": []
+  },
+  "add → Juvenile": {
+   "title": "sheet:Add An Animal",
+   "toast": "",
+   "text": "Add An AnimalBasicsNameSpecies (Optional: type to search the care guide)Life StageHatchlingJuvenileAdultType (Optional: guessed from the species)Snake🦎 Lizard🐸 Amphibian🐢 Turtle / Tortoise🐾 OtherFeedingFeedingEvery N DaysLog Only, No RemindersDon't Track FeedingFeeds Every (Days)Prey (Optional)Every N Days gives due dates and reminders. Log Only keeps a feeding history without them (handy for insect eaters and frogs).Last Fed (Optional)Last Shed (Optional)Moving in an animal you already keep? Its last feed and shed start its reminders on the right day.More Details (Optional)Sex, morph, freezer feeder, care schedule, targets, gear and quarantine. Add them now or any time from Edit.SexMale",
+   "errs": []
+  },
+  "add → Adult": {
+   "title": "sheet:Add An Animal",
+   "toast": "",
+   "text": "Add An AnimalBasicsNameSpecies (Optional: type to search the care guide)Life StageHatchlingJuvenileAdultType (Optional: guessed from the species)Snake🦎 Lizard🐸 Amphibian🐢 Turtle / Tortoise🐾 OtherFeedingFeedingEvery N DaysLog Only, No RemindersDon't Track FeedingFeeds Every (Days)Prey (Optional)Every N Days gives due dates and reminders. Log Only keeps a feeding history without them (handy for insect eaters and frogs).Last Fed (Optional)Last Shed (Optional)Moving in an animal you already keep? Its last feed and shed start its reminders on the right day.More Details (Optional)Sex, morph, freezer feeder, care schedule, targets, gear and quarantine. Add them now or any time from Edit.SexMale",
+   "errs": []
+  },
+  "add → Snake": {
+   "title": "sheet:Add An Animal",
+   "toast": "",
+   "text": "Add An AnimalBasicsNameSpecies (Optional: type to search the care guide)Life StageHatchlingJuvenileAdultType (Optional: guessed from the species)Snake🦎 Lizard🐸 Amphibian🐢 Turtle / Tortoise🐾 OtherFeedingFeedingEvery N DaysLog Only, No RemindersDon't Track FeedingFeeds Every (Days)Prey (Optional)Every N Days gives due dates and reminders. Log Only keeps a feeding history without them (handy for insect eaters and frogs).Last Fed (Optional)Last Shed (Optional)Moving in an animal you already keep? Its last feed and shed start its reminders on the right day.More Details (Optional)Sex, morph, freezer feeder, care schedule, targets, gear and quarantine. Add them now or any time from Edit.SexMale",
+   "errs": []
+  },
+  "add → 🦎 Lizard": {
+   "title": "sheet:Add An Animal",
+   "toast": "",
+   "text": "Add An AnimalBasicsNameSpecies (Optional: type to search the care guide)Life StageHatchlingJuvenileAdultType (Optional: guessed from the species)Snake🦎 Lizard🐸 Amphibian🐢 Turtle / Tortoise🐾 OtherFeedingFeedingEvery N DaysLog Only, No RemindersDon't Track FeedingFeeds Every (Days)Prey (Optional)Every N Days gives due dates and reminders. Log Only keeps a feeding history without them (handy for insect eaters and frogs).Last Fed (Optional)Last Shed (Optional)Moving in an animal you already keep? Its last feed and shed start its reminders on the right day.More Details (Optional)Sex, morph, freezer feeder, care schedule, targets, gear and quarantine. Add them now or any time from Edit.SexMale",
+   "errs": []
+  },
+  "add → 🐸 Amphibian": {
+   "title": "sheet:Add An Animal",
+   "toast": "",
+   "text": "Add An AnimalBasicsNameSpecies (Optional: type to search the care guide)Life StageHatchlingJuvenileAdultType (Optional: guessed from the species)Snake🦎 Lizard🐸 Amphibian🐢 Turtle / Tortoise🐾 OtherFeedingFeedingEvery N DaysLog Only, No RemindersDon't Track FeedingFeeds Every (Days)Prey (Optional)Every N Days gives due dates and reminders. Log Only keeps a feeding history without them (handy for insect eaters and frogs).Last Fed (Optional)Last Shed (Optional)Moving in an animal you already keep? Its last feed and shed start its reminders on the right day.More Details (Optional)Sex, morph, freezer feeder, care schedule, targets, gear and quarantine. Add them now or any time from Edit.SexMale",
+   "errs": []
+  },
+  "add → 🐢 Turtle / Tortoise": {
+   "title": "sheet:Add An Animal",
+   "toast": "",
+   "text": "Add An AnimalBasicsNameSpecies (Optional: type to search the care guide)Life StageHatchlingJuvenileAdultType (Optional: guessed from the species)Snake🦎 Lizard🐸 Amphibian🐢 Turtle / Tortoise🐾 OtherFeedingFeedingEvery N DaysLog Only, No RemindersDon't Track FeedingFeeds Every (Days)Prey (Optional)Every N Days gives due dates and reminders. Log Only keeps a feeding history without them (handy for insect eaters and frogs).Last Fed (Optional)Last Shed (Optional)Moving in an animal you already keep? Its last feed and shed start its reminders on the right day.More Details (Optional)Sex, morph, freezer feeder, care schedule, targets, gear and quarantine. Add them now or any time from Edit.SexMale",
+   "errs": []
+  },
+  "add → 🐾 Other": {
+   "title": "sheet:Add An Animal",
+   "toast": "",
+   "text": "Add An AnimalBasicsNameSpecies (Optional: type to search the care guide)Life StageHatchlingJuvenileAdultType (Optional: guessed from the species)Snake🦎 Lizard🐸 Amphibian🐢 Turtle / Tortoise🐾 OtherFeedingFeedingEvery N DaysLog Only, No RemindersDon't Track FeedingFeeds Every (Days)Prey (Optional)Every N Days gives due dates and reminders. Log Only keeps a feeding history without them (handy for insect eaters and frogs).Last Fed (Optional)Last Shed (Optional)Moving in an animal you already keep? Its last feed and shed start its reminders on the right day.More Details (Optional)Sex, morph, freezer feeder, care schedule, targets, gear and quarantine. Add them now or any time from Edit.SexMale",
+   "errs": []
+  },
+  "add → Feeding": {
+   "title": "sheet:Add An Animal",
+   "toast": "",
+   "text": "Add An AnimalBasicsNameSpecies (Optional: type to search the care guide)Life StageHatchlingJuvenileAdultType (Optional: guessed from the species)Snake🦎 Lizard🐸 Amphibian🐢 Turtle / Tortoise🐾 OtherFeedingFeedingEvery N DaysLog Only, No RemindersDon't Track FeedingFeeds Every (Days)Prey (Optional)Every N Days gives due dates and reminders. Log Only keeps a feeding history without them (handy for insect eaters and frogs).Last Fed (Optional)Last Shed (Optional)Moving in an animal you already keep? Its last feed and shed start its reminders on the right day.More Details (Optional)Sex, morph, freezer feeder, care schedule, targets, gear and quarantine. Add them now or any time from Edit.SexMale",
+   "errs": []
+  },
+  "add → Every N Days": {
+   "title": "sheet:Add An Animal",
+   "toast": "",
+   "text": "Add An AnimalBasicsNameSpecies (Optional: type to search the care guide)Life StageHatchlingJuvenileAdultType (Optional: guessed from the species)Snake🦎 Lizard🐸 Amphibian🐢 Turtle / Tortoise🐾 OtherFeedingFeedingEvery N DaysLog Only, No RemindersDon't Track FeedingFeeds Every (Days)Prey (Optional)Every N Days gives due dates and reminders. Log Only keeps a feeding history without them (handy for insect eaters and frogs).Last Fed (Optional)Last Shed (Optional)Moving in an animal you already keep? Its last feed and shed start its reminders on the right day.More Details (Optional)Sex, morph, freezer feeder, care schedule, targets, gear and quarantine. Add them now or any time from Edit.SexMale",
+   "errs": []
+  },
+  "add → Log Only, No Reminders": {
+   "title": "sheet:Add An Animal",
+   "toast": "",
+   "text": "Add An AnimalBasicsNameSpecies (Optional: type to search the care guide)Life StageHatchlingJuvenileAdultType (Optional: guessed from the species)Snake🦎 Lizard🐸 Amphibian🐢 Turtle / Tortoise🐾 OtherFeedingFeedingEvery N DaysLog Only, No RemindersDon't Track FeedingFeeds Every (Days)Prey (Optional)Every N Days gives due dates and reminders. Log Only keeps a feeding history without them (handy for insect eaters and frogs).Last Fed (Optional)Last Shed (Optional)Moving in an animal you already keep? Its last feed and shed start its reminders on the right day.More Details (Optional)Sex, morph, freezer feeder, care schedule, targets, gear and quarantine. Add them now or any time from Edit.SexMale",
+   "errs": []
+  },
+  "add → Don't Track Feeding": {
+   "title": "sheet:Add An Animal",
+   "toast": "",
+   "text": "Add An AnimalBasicsNameSpecies (Optional: type to search the care guide)Life StageHatchlingJuvenileAdultType (Optional: guessed from the species)Snake🦎 Lizard🐸 Amphibian🐢 Turtle / Tortoise🐾 OtherFeedingFeedingEvery N DaysLog Only, No RemindersDon't Track FeedingFeeds Every (Days)Prey (Optional)Every N Days gives due dates and reminders. Log Only keeps a feeding history without them (handy for insect eaters and frogs).Last Fed (Optional)Last Shed (Optional)Moving in an animal you already keep? Its last feed and shed start its reminders on the right day.More Details (Optional)Sex, morph, freezer feeder, care schedule, targets, gear and quarantine. Add them now or any time from Edit.SexMale",
+   "errs": []
+  },
+  "add → More Details (Optional)": {
+   "title": "sheet:Add An Animal",
+   "toast": "",
+   "text": "Add An AnimalBasicsNameSpecies (Optional: type to search the care guide)Life StageHatchlingJuvenileAdultType (Optional: guessed from the species)Snake🦎 Lizard🐸 Amphibian🐢 Turtle / Tortoise🐾 OtherFeedingFeedingEvery N DaysLog Only, No RemindersDon't Track FeedingFeeds Every (Days)Prey (Optional)Every N Days gives due dates and reminders. Log Only keeps a feeding history without them (handy for insect eaters and frogs).Last Fed (Optional)Last Shed (Optional)Moving in an animal you already keep? Its last feed and shed start its reminders on the right day.More Details (Optional)Sex, morph, freezer feeder, care schedule, targets, gear and quarantine. Add them now or any time from Edit.SexMale",
+   "errs": []
+  },
+  "add → Male": {
+   "title": "sheet:Add An Animal",
+   "toast": "",
+   "text": "Add An AnimalBasicsNameSpecies (Optional: type to search the care guide)Life StageHatchlingJuvenileAdultType (Optional: guessed from the species)Snake🦎 Lizard🐸 Amphibian🐢 Turtle / Tortoise🐾 OtherFeedingFeedingEvery N DaysLog Only, No RemindersDon't Track FeedingFeeds Every (Days)Prey (Optional)Every N Days gives due dates and reminders. Log Only keeps a feeding history without them (handy for insect eaters and frogs).Last Fed (Optional)Last Shed (Optional)Moving in an animal you already keep? Its last feed and shed start its reminders on the right day.More Details (Optional)Sex, morph, freezer feeder, care schedule, targets, gear and quarantine. Add them now or any time from Edit.SexMale",
+   "errs": []
+  }
+ },
+ "bootErrs": [
+  "detail: nothing at [data-act=animal]"
+ ],
+ "ms": 39867
+}

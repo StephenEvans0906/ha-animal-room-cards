@@ -1,0 +1,11 @@
+const L = require("./lib.js"); const { tick, vis } = L;
+(async () => { const a = await L.boot({ now: "2027-01-01T08:00:00", pro: false });
+ for (const n of ["Dairy Cow", "Powder Orange", "Rubber Ducky", "Zebra", "Magic Potion"]) await L.addColony(a, { name: n, count: 10 });
+ await L.addColony(a, { name: "Panda King", count: 10, keep: true });
+ const arch = () => a.D$$("button").filter((b) => !b.closest(".hidden") && /Archive/.test(b.textContent) && !/Make Room/.test(b.textContent));
+ console.log("buttons:", arch().map((b) => `${b.outerHTML.slice(0, 120)}`).join("\n"));
+ const b = arch()[4]; b.click(); await tick(700); console.log("after 1:", arch().map((x) => x.textContent.trim()).join(" | "));
+ const b2 = arch().find((x) => /Tap Again/.test(x.textContent)); console.log("same element?", b2 === b); b2.click(); await tick(400);
+ console.log("after 2:", a.toast(), "| sheet:", a.sheet().slice(0, 80), "| archived:", a.bins().filter((x) => x.d.archived).map((x) => x.name));
+ console.log("Add form still open?", !!a.$("#addgo"));
+ process.exit(0); })();

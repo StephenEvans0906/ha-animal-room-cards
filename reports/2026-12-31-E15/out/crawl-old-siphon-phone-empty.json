@@ -1,0 +1,381 @@
+{
+ "label": "old",
+ "app": "siphon",
+ "size": "phone",
+ "routes": {
+  "main": {
+   "title": "page:Siphon",
+   "text": "Backup & Phone Data Backup & Phone Data Open Siphon On This Phone 0Tanks 0Log Entries 0Supplies Nothing here yet. Open Siphon to add your first tank, or restore a backup below. Undo Last Sync On This Phone Automatic Backup: None Yet (Made Weekly) Restore Automatic Backup Restore Older Automatic Backup Share Automatic Backup Export A Backup File Backup files and Cloud Backup include your photos. Google's own phone backup keeps your tanks and log but not your photos (setting up a new phone straight from the old one brings them too). Cloud Backup⭐ Pro ☁️ Checking… Back Up To Google Drive Existing FileA Folder Cancel Turn On With Siphon Pro Back Up NowChange Place Restore From A Backup Turn Off ",
+   "targets": [
+    "Backup & Phone Data",
+    "Set Up My First Tank",
+    "Explore With A Sample Tank",
+    "Use The Full Tank Form",
+    "Have A Backup? Restore It",
+    "Import From A Spreadsheet"
+   ],
+   "errs": []
+  },
+  "today": {
+   "title": "page:Siphon",
+   "text": "Backup & Phone Data Backup & Phone Data Open Siphon On This Phone 0Tanks 0Log Entries 0Supplies Nothing here yet. Open Siphon to add your first tank, or restore a backup below. Undo Last Sync On This Phone Automatic Backup: None Yet (Made Weekly) Restore Automatic Backup Restore Older Automatic Backup Share Automatic Backup Export A Backup File Backup files and Cloud Backup include your photos. Google's own phone backup keeps your tanks and log but not your photos (setting up a new phone straight from the old one brings them too). Cloud Backup⭐ Pro ☁️ Checking… Back Up To Google Drive Existing FileA Folder Cancel Turn On With Siphon Pro Back Up NowChange Place Restore From A Backup Turn Off ",
+   "targets": [
+    "Backup & Phone Data",
+    "Set Up My First Tank",
+    "Explore With A Sample Tank",
+    "Use The Full Tank Form",
+    "Have A Backup? Restore It",
+    "Import From A Spreadsheet"
+   ],
+   "errs": []
+  },
+  "log": {
+   "title": "page:Siphon",
+   "text": "Backup & Phone Data Backup & Phone Data Open Siphon On This Phone 0Tanks 0Log Entries 0Supplies Nothing here yet. Open Siphon to add your first tank, or restore a backup below. Undo Last Sync On This Phone Automatic Backup: None Yet (Made Weekly) Restore Automatic Backup Restore Older Automatic Backup Share Automatic Backup Export A Backup File Backup files and Cloud Backup include your photos. Google's own phone backup keeps your tanks and log but not your photos (setting up a new phone straight from the old one brings them too). Cloud Backup⭐ Pro ☁️ Checking… Back Up To Google Drive Existing FileA Folder Cancel Turn On With Siphon Pro Back Up NowChange Place Restore From A Backup Turn Off ",
+   "targets": [
+    "Backup & Phone Data",
+    "Set Up My First Tank",
+    "Explore With A Sample Tank",
+    "Use The Full Tank Form",
+    "Have A Backup? Restore It",
+    "Import From A Spreadsheet"
+   ],
+   "errs": []
+  },
+  "money": {
+   "title": "sheet:Money",
+   "text": "Money Purchase Sale No Money Logged YetPurchases and sales you log add up here.Log A Purchase Log A Sale",
+   "targets": [
+    "Purchase",
+    "Sale",
+    "Search Transactions",
+    "Log A Purchase",
+    "Log A Sale"
+   ],
+   "errs": []
+  },
+  "more": {
+   "title": "page:Siphon",
+   "text": "Backup & Phone Data More Siphon ProUnlocked: Thank You! Your DataBackup & RestoreAutomatic Backup: None Yet (Made Weekly) Import From A SpreadsheetAlso Controller Logs And ICP Results Tank Journal ToolsAway DatesMark A Trip So Nothing Shows Late Pet Sitter SheetFeeding Days And Contacts For A Trip Maintenance DaysDue Dates On The Days You Do Tank Work CalculatorsWater Change, Dosing, Volume HelpQuick Tips What's NewNotes For Recent Versions Help & FeedbackReport A Problem, Send An Idea Share SiphonSend It To A Friend AboutBuild: local More From One More Tank StudioCorkbarkFor Reptiles And AmphibiansComing SoonLeaflitterFor Isopod ColoniesComing Soon Visit One More Tank StudioOur Apps On The ",
+   "targets": [
+    "Backup & RestoreAutomatic Backup: None Yet (Made Weekly)",
+    "Import From A SpreadsheetAlso Controller Logs And ICP Result",
+    "Tank Journal",
+    "Away DatesMark A Trip So Nothing Shows Late",
+    "Pet Sitter SheetFeeding Days And Contacts For A Trip",
+    "Maintenance DaysDue Dates On The Days You Do Tank Work",
+    "CalculatorsWater Change, Dosing, Volume",
+    "Quick Tips",
+    "What's NewNotes For Recent Versions",
+    "AboutBuild: local",
+    "Open Siphon",
+    "Export A Backup File",
+    "Paste Backup",
+    "Make A Tank Journal",
+    "Show Quick Tips",
+    "Supplies: Shopping List And Automatic Doses",
+    "Seasonal Schedules (Ponds)",
+    "Set Up My First Tank",
+    "Explore With A Sample Tank",
+    "Use The Full Tank Form",
+    "Have A Backup? Restore It",
+    "Import From A Spreadsheet"
+   ],
+   "errs": []
+  },
+  "menu": {
+   "error": "nothing at #appmenu"
+  },
+  "add": {
+   "error": "nothing at #addtankbtn"
+  },
+  "logsheet": {
+   "error": "nothing at #appfab"
+  },
+  "search": {
+   "error": "no search"
+  },
+  "detail": {
+   "error": "nothing at [data-open]"
+  },
+  "dmenu": {
+   "error": "nothing at [data-open]"
+  }
+ },
+ "taps": {
+  "main → Backup & Phone Data": {
+   "title": "page:Siphon",
+   "toast": "",
+   "text": "Backup & Phone Data Backup & Restore Open Siphon On This Phone 0Tanks 0Log Entries 0Supplies Nothing here yet. Open Siphon to add your first tank, or restore a backup below. Undo Last Sync On This Phone Automatic Backup: None Yet (Made Weekly) Restore Automatic Backup Restore Older Automatic Backup Share Automatic Backup Export A Backup File Backup files and Cloud Backup include your photos. Google's own phone backup keeps your tanks and log but not your photos (setting up a new phone straight from the old one brings them too). Cloud Backup⭐ Pro ☁️ Checking… Back Up To Google Drive Existing FileA Folder Cancel Turn On With Siphon Pro Back Up NowChange Place Restore From A Backup Turn Off Clo",
+   "errs": []
+  },
+  "main → Set Up My First Tank": {
+   "title": "sheet:Set Up Your Tank",
+   "toast": "",
+   "text": "Set Up Your TankStep 1 Of 3What Do You Call This Tank?Any name works, and you can change it later. Left blank, Siphon names it for you. Tank NameSkipNext",
+   "errs": []
+  },
+  "main → Explore With A Sample Tank": {
+   "title": "page:Siphon: Tanks",
+   "toast": "✅ Sample Tank Added: Try anything on it, then tap Remove Sample Tank.",
+   "text": "Backup & Phone Data Backup & Phone Data Open Siphon On This Phone 1Tanks 40Log Entries 0Supplies 1 Active, 0 Archived Undo Last Sync On This Phone Automatic Backup: None Yet (Made Weekly) Restore Automatic Backup Restore Older Automatic Backup Share Automatic Backup Export A Backup File Backup files and Cloud Backup include your photos. Google's own phone backup keeps your tanks and log but not your photos (setting up a new phone straight from the old one brings them too). Cloud Backup⭐ Pro ☁️ Checking… Back Up To Google Drive Existing FileA Folder Cancel Turn On With Siphon Pro Back Up NowChange Place Restore From A Backup Turn Off Cloud Backup Home Assistant Sign in to your own Home Assist",
+   "errs": []
+  },
+  "main → Use The Full Tank Form": {
+   "title": "sheet:Add A Tank",
+   "toast": "",
+   "text": "Add A TankSave Basics Name GroupFishAmphibianInvertebratesShrimpOther Planned (Not Set Up Yet) Track Cycling (New Tank) Size (Optional)Volumegal Dimensions (L × W × H)in StartedStart Note Schedules Due tasks show on Today. For phone notifications, turn on More → Phone Reminders. Water Change Reminders?Remind Me Every 7 DaysJust Track Water Change Every (Days) Test Every (Days) Top Off Every (Days) Feed Every (Days)Usual Food Fasting DaysSunMonTueWedThuFriSat Quarantine Tank Quarantine Days Livestock LivestockNameCount+ Add Livestock Equipment Equipment To Maintain+ Add Equipment Water Targets Water PresetNone (No Targets)Tropical CommunityPlanted (CO2)Neocaridina ShrimpCaridina ShrimpLivebea",
+   "errs": []
+  },
+  "main → Have A Backup? Restore It": {
+   "title": "page:Siphon",
+   "toast": "",
+   "text": "Backup & Phone Data Backup & Restore Open Siphon On This Phone 0Tanks 0Log Entries 0Supplies Nothing here yet. Open Siphon to add your first tank, or restore a backup below. Undo Last Sync On This Phone Automatic Backup: None Yet (Made Weekly) Restore Automatic Backup Restore Older Automatic Backup Share Automatic Backup Export A Backup File Backup files and Cloud Backup include your photos. Google's own phone backup keeps your tanks and log but not your photos (setting up a new phone straight from the old one brings them too). Cloud Backup⭐ Pro ☁️ Checking… Back Up To Google Drive Existing FileA Folder Cancel Turn On With Siphon Pro Back Up NowChange Place Restore From A Backup Turn Off Clo",
+   "errs": []
+  },
+  "main → Import From A Spreadsheet": {
+   "title": "page:Siphon",
+   "toast": "",
+   "text": "Backup & Phone Data Import From A Spreadsheet Open Siphon On This Phone 0Tanks 0Log Entries 0Supplies Nothing here yet. Open Siphon to add your first tank, or restore a backup below. Undo Last Sync On This Phone Automatic Backup: None Yet (Made Weekly) Restore Automatic Backup Restore Older Automatic Backup Share Automatic Backup Export A Backup File Backup files and Cloud Backup include your photos. Google's own phone backup keeps your tanks and log but not your photos (setting up a new phone straight from the old one brings them too). Cloud Backup⭐ Pro ☁️ Checking… Back Up To Google Drive Existing FileA Folder Cancel Turn On With Siphon Pro Back Up NowChange Place Restore From A Backup Tur",
+   "errs": []
+  },
+  "today → Backup & Phone Data": {
+   "title": "page:Siphon",
+   "toast": "",
+   "text": "Backup & Phone Data Backup & Restore Open Siphon On This Phone 0Tanks 0Log Entries 0Supplies Nothing here yet. Open Siphon to add your first tank, or restore a backup below. Undo Last Sync On This Phone Automatic Backup: None Yet (Made Weekly) Restore Automatic Backup Restore Older Automatic Backup Share Automatic Backup Export A Backup File Backup files and Cloud Backup include your photos. Google's own phone backup keeps your tanks and log but not your photos (setting up a new phone straight from the old one brings them too). Cloud Backup⭐ Pro ☁️ Checking… Back Up To Google Drive Existing FileA Folder Cancel Turn On With Siphon Pro Back Up NowChange Place Restore From A Backup Turn Off Clo",
+   "errs": []
+  },
+  "today → Set Up My First Tank": {
+   "title": "sheet:Set Up Your Tank",
+   "toast": "",
+   "text": "Set Up Your TankStep 1 Of 3What Do You Call This Tank?Any name works, and you can change it later. Left blank, Siphon names it for you. Tank NameSkipNext",
+   "errs": []
+  },
+  "today → Explore With A Sample Tank": {
+   "title": "page:Siphon: Tanks",
+   "toast": "✅ Sample Tank Added: Try anything on it, then tap Remove Sample Tank.",
+   "text": "Backup & Phone Data Backup & Phone Data Open Siphon On This Phone 1Tanks 40Log Entries 0Supplies 1 Active, 0 Archived Undo Last Sync On This Phone Automatic Backup: None Yet (Made Weekly) Restore Automatic Backup Restore Older Automatic Backup Share Automatic Backup Export A Backup File Backup files and Cloud Backup include your photos. Google's own phone backup keeps your tanks and log but not your photos (setting up a new phone straight from the old one brings them too). Cloud Backup⭐ Pro ☁️ Checking… Back Up To Google Drive Existing FileA Folder Cancel Turn On With Siphon Pro Back Up NowChange Place Restore From A Backup Turn Off Cloud Backup Home Assistant Sign in to your own Home Assist",
+   "errs": []
+  },
+  "today → Use The Full Tank Form": {
+   "title": "sheet:Add A Tank",
+   "toast": "",
+   "text": "Add A TankSave Basics Name GroupFishAmphibianInvertebratesShrimpOther Planned (Not Set Up Yet) Track Cycling (New Tank) Size (Optional)Volumegal Dimensions (L × W × H)in StartedStart Note Schedules Due tasks show on Today. For phone notifications, turn on More → Phone Reminders. Water Change Reminders?Remind Me Every 7 DaysJust Track Water Change Every (Days) Test Every (Days) Top Off Every (Days) Feed Every (Days)Usual Food Fasting DaysSunMonTueWedThuFriSat Quarantine Tank Quarantine Days Livestock LivestockNameCount+ Add Livestock Equipment Equipment To Maintain+ Add Equipment Water Targets Water PresetNone (No Targets)Tropical CommunityPlanted (CO2)Neocaridina ShrimpCaridina ShrimpLivebea",
+   "errs": []
+  },
+  "today → Have A Backup? Restore It": {
+   "title": "page:Siphon",
+   "toast": "",
+   "text": "Backup & Phone Data Backup & Restore Open Siphon On This Phone 0Tanks 0Log Entries 0Supplies Nothing here yet. Open Siphon to add your first tank, or restore a backup below. Undo Last Sync On This Phone Automatic Backup: None Yet (Made Weekly) Restore Automatic Backup Restore Older Automatic Backup Share Automatic Backup Export A Backup File Backup files and Cloud Backup include your photos. Google's own phone backup keeps your tanks and log but not your photos (setting up a new phone straight from the old one brings them too). Cloud Backup⭐ Pro ☁️ Checking… Back Up To Google Drive Existing FileA Folder Cancel Turn On With Siphon Pro Back Up NowChange Place Restore From A Backup Turn Off Clo",
+   "errs": []
+  },
+  "today → Import From A Spreadsheet": {
+   "title": "page:Siphon",
+   "toast": "",
+   "text": "Backup & Phone Data Import From A Spreadsheet Open Siphon On This Phone 0Tanks 0Log Entries 0Supplies Nothing here yet. Open Siphon to add your first tank, or restore a backup below. Undo Last Sync On This Phone Automatic Backup: None Yet (Made Weekly) Restore Automatic Backup Restore Older Automatic Backup Share Automatic Backup Export A Backup File Backup files and Cloud Backup include your photos. Google's own phone backup keeps your tanks and log but not your photos (setting up a new phone straight from the old one brings them too). Cloud Backup⭐ Pro ☁️ Checking… Back Up To Google Drive Existing FileA Folder Cancel Turn On With Siphon Pro Back Up NowChange Place Restore From A Backup Tur",
+   "errs": []
+  },
+  "log → Backup & Phone Data": {
+   "title": "page:Siphon",
+   "toast": "",
+   "text": "Backup & Phone Data Backup & Restore Open Siphon On This Phone 0Tanks 0Log Entries 0Supplies Nothing here yet. Open Siphon to add your first tank, or restore a backup below. Undo Last Sync On This Phone Automatic Backup: None Yet (Made Weekly) Restore Automatic Backup Restore Older Automatic Backup Share Automatic Backup Export A Backup File Backup files and Cloud Backup include your photos. Google's own phone backup keeps your tanks and log but not your photos (setting up a new phone straight from the old one brings them too). Cloud Backup⭐ Pro ☁️ Checking… Back Up To Google Drive Existing FileA Folder Cancel Turn On With Siphon Pro Back Up NowChange Place Restore From A Backup Turn Off Clo",
+   "errs": []
+  },
+  "log → Set Up My First Tank": {
+   "title": "sheet:Set Up Your Tank",
+   "toast": "",
+   "text": "Set Up Your TankStep 1 Of 3What Do You Call This Tank?Any name works, and you can change it later. Left blank, Siphon names it for you. Tank NameSkipNext",
+   "errs": []
+  },
+  "log → Explore With A Sample Tank": {
+   "title": "page:Siphon: Tanks",
+   "toast": "✅ Sample Tank Added: Try anything on it, then tap Remove Sample Tank.",
+   "text": "Backup & Phone Data Backup & Phone Data Open Siphon On This Phone 1Tanks 40Log Entries 0Supplies 1 Active, 0 Archived Undo Last Sync On This Phone Automatic Backup: None Yet (Made Weekly) Restore Automatic Backup Restore Older Automatic Backup Share Automatic Backup Export A Backup File Backup files and Cloud Backup include your photos. Google's own phone backup keeps your tanks and log but not your photos (setting up a new phone straight from the old one brings them too). Cloud Backup⭐ Pro ☁️ Checking… Back Up To Google Drive Existing FileA Folder Cancel Turn On With Siphon Pro Back Up NowChange Place Restore From A Backup Turn Off Cloud Backup Home Assistant Sign in to your own Home Assist",
+   "errs": []
+  },
+  "log → Use The Full Tank Form": {
+   "title": "sheet:Add A Tank",
+   "toast": "",
+   "text": "Add A TankSave Basics Name GroupFishAmphibianInvertebratesShrimpOther Planned (Not Set Up Yet) Track Cycling (New Tank) Size (Optional)Volumegal Dimensions (L × W × H)in StartedStart Note Schedules Due tasks show on Today. For phone notifications, turn on More → Phone Reminders. Water Change Reminders?Remind Me Every 7 DaysJust Track Water Change Every (Days) Test Every (Days) Top Off Every (Days) Feed Every (Days)Usual Food Fasting DaysSunMonTueWedThuFriSat Quarantine Tank Quarantine Days Livestock LivestockNameCount+ Add Livestock Equipment Equipment To Maintain+ Add Equipment Water Targets Water PresetNone (No Targets)Tropical CommunityPlanted (CO2)Neocaridina ShrimpCaridina ShrimpLivebea",
+   "errs": []
+  },
+  "log → Have A Backup? Restore It": {
+   "title": "page:Siphon",
+   "toast": "",
+   "text": "Backup & Phone Data Backup & Restore Open Siphon On This Phone 0Tanks 0Log Entries 0Supplies Nothing here yet. Open Siphon to add your first tank, or restore a backup below. Undo Last Sync On This Phone Automatic Backup: None Yet (Made Weekly) Restore Automatic Backup Restore Older Automatic Backup Share Automatic Backup Export A Backup File Backup files and Cloud Backup include your photos. Google's own phone backup keeps your tanks and log but not your photos (setting up a new phone straight from the old one brings them too). Cloud Backup⭐ Pro ☁️ Checking… Back Up To Google Drive Existing FileA Folder Cancel Turn On With Siphon Pro Back Up NowChange Place Restore From A Backup Turn Off Clo",
+   "errs": []
+  },
+  "log → Import From A Spreadsheet": {
+   "title": "page:Siphon",
+   "toast": "",
+   "text": "Backup & Phone Data Import From A Spreadsheet Open Siphon On This Phone 0Tanks 0Log Entries 0Supplies Nothing here yet. Open Siphon to add your first tank, or restore a backup below. Undo Last Sync On This Phone Automatic Backup: None Yet (Made Weekly) Restore Automatic Backup Restore Older Automatic Backup Share Automatic Backup Export A Backup File Backup files and Cloud Backup include your photos. Google's own phone backup keeps your tanks and log but not your photos (setting up a new phone straight from the old one brings them too). Cloud Backup⭐ Pro ☁️ Checking… Back Up To Google Drive Existing FileA Folder Cancel Turn On With Siphon Pro Back Up NowChange Place Restore From A Backup Tur",
+   "errs": []
+  },
+  "money → Purchase": {
+   "title": "sheet:Purchase",
+   "toast": "",
+   "text": "Purchase For animals, pick their tank: its livestock count updates. For Which TankGeneral (No Tank)CategoryShrimpFishSnailsInvertebratesPlantsEquipmentFoodSuppliesMeds / WaterOtherWhatHow Many (Optional)Total Paid $From (Optional)Platform (Optional)Note (Optional) Date Save",
+   "errs": []
+  },
+  "money → Sale": {
+   "title": "sheet:Sale",
+   "toast": "",
+   "text": "Sale For Which TankGeneral (No Tank)What How Many Total Received $ Buyer (Optional) Platform (Optional) Fees $ (Optional) CategoryShrimpFishSnailsInvertebratesPlantsEquipmentOther Note (Optional) Date Save",
+   "errs": []
+  },
+  "money → Search Transactions": {
+   "title": "sheet:Money",
+   "toast": "",
+   "text": "Money Purchase Sale No Money Logged YetPurchases and sales you log add up here.Log A Purchase Log A Sale",
+   "errs": []
+  },
+  "money → Log A Purchase": {
+   "title": "sheet:Purchase",
+   "toast": "",
+   "text": "Purchase For animals, pick their tank: its livestock count updates. For Which TankGeneral (No Tank)CategoryShrimpFishSnailsInvertebratesPlantsEquipmentFoodSuppliesMeds / WaterOtherWhatHow Many (Optional)Total Paid $From (Optional)Platform (Optional)Note (Optional) Date Save",
+   "errs": []
+  },
+  "money → Log A Sale": {
+   "title": "sheet:Sale",
+   "toast": "",
+   "text": "Sale For Which TankGeneral (No Tank)What How Many Total Received $ Buyer (Optional) Platform (Optional) Fees $ (Optional) CategoryShrimpFishSnailsInvertebratesPlantsEquipmentOther Note (Optional) Date Save",
+   "errs": []
+  },
+  "more → Backup & RestoreAutomatic Backup: None Yet (Made Weekly)": {
+   "title": "page:Siphon",
+   "toast": "",
+   "text": "Backup & Phone Data Backup & Restore Siphon ProUnlocked: Thank You! Your DataBackup & RestoreAutomatic Backup: None Yet (Made Weekly) Import From A SpreadsheetAlso Controller Logs And ICP Results Tank Journal ToolsAway DatesMark A Trip So Nothing Shows Late Pet Sitter SheetFeeding Days And Contacts For A Trip Maintenance DaysDue Dates On The Days You Do Tank Work CalculatorsWater Change, Dosing, Volume HelpQuick Tips What's NewNotes For Recent Versions Help & FeedbackReport A Problem, Send An Idea Share SiphonSend It To A Friend AboutBuild: local More From One More Tank StudioCorkbarkFor Reptiles And AmphibiansComing SoonLeaflitterFor Isopod ColoniesComing Soon Visit One More Tank StudioOur ",
+   "errs": []
+  },
+  "more → Import From A SpreadsheetAlso Controller Logs And ICP Result": {
+   "title": "page:Siphon",
+   "toast": "",
+   "text": "Backup & Phone Data Import From A Spreadsheet Siphon ProUnlocked: Thank You! Your DataBackup & RestoreAutomatic Backup: None Yet (Made Weekly) Import From A SpreadsheetAlso Controller Logs And ICP Results Tank Journal ToolsAway DatesMark A Trip So Nothing Shows Late Pet Sitter SheetFeeding Days And Contacts For A Trip Maintenance DaysDue Dates On The Days You Do Tank Work CalculatorsWater Change, Dosing, Volume HelpQuick Tips What's NewNotes For Recent Versions Help & FeedbackReport A Problem, Send An Idea Share SiphonSend It To A Friend AboutBuild: local More From One More Tank StudioCorkbarkFor Reptiles And AmphibiansComing SoonLeaflitterFor Isopod ColoniesComing Soon Visit One More Tank S",
+   "errs": []
+  },
+  "more → Tank Journal": {
+   "title": "page:Siphon",
+   "toast": "⚠️ No Tanks To Put In A Journal",
+   "text": "Backup & Phone Data More Siphon ProUnlocked: Thank You! Your DataBackup & RestoreAutomatic Backup: None Yet (Made Weekly) Import From A SpreadsheetAlso Controller Logs And ICP Results Tank Journal ToolsAway DatesMark A Trip So Nothing Shows Late Pet Sitter SheetFeeding Days And Contacts For A Trip Maintenance DaysDue Dates On The Days You Do Tank Work CalculatorsWater Change, Dosing, Volume HelpQuick Tips What's NewNotes For Recent Versions Help & FeedbackReport A Problem, Send An Idea Share SiphonSend It To A Friend AboutBuild: local More From One More Tank StudioCorkbarkFor Reptiles And AmphibiansComing SoonLeaflitterFor Isopod ColoniesComing Soon Visit One More Tank StudioOur Apps On The ",
+   "errs": []
+  },
+  "more → Away DatesMark A Trip So Nothing Shows Late": {
+   "title": "sheet:Away Dates",
+   "toast": "",
+   "text": "Away DatesMark the days you're away. Nothing shows late on those days, phone reminders pause for those tanks, and Smart Reminders leave the trip out of your usual rhythm. Add A TripPet Sitter Sheet No Trips YetAdd one before you go; the Pet Sitter Sheet picks up its dates.",
+   "errs": []
+  },
+  "more → Pet Sitter SheetFeeding Days And Contacts For A Trip": {
+   "title": "sheet:Pet Sitter Sheet",
+   "toast": "",
+   "text": "Pet Sitter Sheet One sheet for whoever looks after your tanks while you're away: what to feed, on which days, what to check, and who to call. Dates AwayLeaveBack6 days with the sitter: Mon, Dec 21 – Sat, Dec 26. Back Sun, Dec 27 is your first day home. IncludeNothing to include yet. Add a tank first. ContactsYour NameYour Phone Backup ContactBackup Phone Fish Store Or VetFish Store Or Vet Phone Notes For The SitterWhere the food is, the door code, anything else. Save Details PreviewPick At Least One Tank‹ BackNext › ShareShare PDFShare ImageCopy As TextThe PDF has a day-by-day checklist page to print.",
+   "errs": []
+  },
+  "more → Maintenance DaysDue Dates On The Days You Do Tank Work": {
+   "title": "sheet:Maintenance Days",
+   "toast": "",
+   "text": "Maintenance Days Days You Do Tank WorkMonTueWedThuFriSatSun Move Due DatesEarlierClosestLater Jobs still follow their schedules; their due dates move to these days. With one day a week, a job lands every 1 or 2 weeks; its schedule line says which. CancelSave",
+   "errs": []
+  },
+  "more → CalculatorsWater Change, Dosing, Volume": {
+   "title": "sheet:Calculators",
+   "toast": "",
+   "text": "Calculators WaterDosingMedsVolumeUnits TankNo Tank Water Volumegal Change %Or Amountgal Two Changes In A Row First %Second % A Reading After The Change Nitrate Now (ppm)In New Water (ppm)",
+   "errs": []
+  },
+  "more → Quick Tips": {
+   "title": "sheet:Log From Anywhere",
+   "toast": "",
+   "text": "Quick Tips · 1 Of 5 Log From Anywhere Tap a tank for its page and quick buttons: most save in one tap, with Undo. Or tap Log, pick a tank, then what you did. SkipNext",
+   "errs": []
+  },
+  "more → What's NewNotes For Recent Versions": {
+   "title": "sheet:What's New",
+   "toast": "",
+   "text": "What's NewNo notes yet.Close",
+   "errs": []
+  },
+  "more → AboutBuild: local": {
+   "title": "page:Siphon",
+   "toast": "",
+   "text": "Backup & Phone Data About Siphon ProUnlocked: Thank You! Your DataBackup & RestoreAutomatic Backup: None Yet (Made Weekly) Import From A SpreadsheetAlso Controller Logs And ICP Results Tank Journal ToolsAway DatesMark A Trip So Nothing Shows Late Pet Sitter SheetFeeding Days And Contacts For A Trip Maintenance DaysDue Dates On The Days You Do Tank Work CalculatorsWater Change, Dosing, Volume HelpQuick Tips What's NewNotes For Recent Versions Help & FeedbackReport A Problem, Send An Idea Share SiphonSend It To A Friend AboutBuild: local More From One More Tank StudioCorkbarkFor Reptiles And AmphibiansComing SoonLeaflitterFor Isopod ColoniesComing Soon Visit One More Tank StudioOur Apps On The",
+   "errs": []
+  },
+  "more → Open Siphon": {
+   "title": "page:Siphon",
+   "toast": "",
+   "text": "Backup & Phone Data More Siphon ProUnlocked: Thank You! Your DataBackup & RestoreAutomatic Backup: None Yet (Made Weekly) Import From A SpreadsheetAlso Controller Logs And ICP Results Tank Journal ToolsAway DatesMark A Trip So Nothing Shows Late Pet Sitter SheetFeeding Days And Contacts For A Trip Maintenance DaysDue Dates On The Days You Do Tank Work CalculatorsWater Change, Dosing, Volume HelpQuick Tips What's NewNotes For Recent Versions Help & FeedbackReport A Problem, Send An Idea Share SiphonSend It To A Friend AboutBuild: local More From One More Tank StudioCorkbarkFor Reptiles And AmphibiansComing SoonLeaflitterFor Isopod ColoniesComing Soon Visit One More Tank StudioOur Apps On The ",
+   "errs": []
+  },
+  "more → Export A Backup File": {
+   "title": "sheet:Export",
+   "toast": "",
+   "text": "Export Spreadsheet files (CSV) open in Excel, Google Sheets or Numbers. Full LogEvery Entry, One Row Each (0)ShareCopy Sales & PurchasesOne Year, For Taxes2026ShareCopy Full BackupTanks, Log, Supplies And Photos (Backup File) · Under 1 MBShareCopy",
+   "errs": []
+  },
+  "more → Paste Backup": {
+   "title": "page:Siphon",
+   "toast": "",
+   "text": "Backup & Phone Data More Siphon ProUnlocked: Thank You! Your DataBackup & RestoreAutomatic Backup: None Yet (Made Weekly) Import From A SpreadsheetAlso Controller Logs And ICP Results Tank Journal ToolsAway DatesMark A Trip So Nothing Shows Late Pet Sitter SheetFeeding Days And Contacts For A Trip Maintenance DaysDue Dates On The Days You Do Tank Work CalculatorsWater Change, Dosing, Volume HelpQuick Tips What's NewNotes For Recent Versions Help & FeedbackReport A Problem, Send An Idea Share SiphonSend It To A Friend AboutBuild: local More From One More Tank StudioCorkbarkFor Reptiles And AmphibiansComing SoonLeaflitterFor Isopod ColoniesComing Soon Visit One More Tank StudioOur Apps On The ",
+   "errs": []
+  },
+  "more → Make A Tank Journal": {
+   "title": "page:Siphon",
+   "toast": "⚠️ No Tanks To Put In A Journal",
+   "text": "Backup & Phone Data More Siphon ProUnlocked: Thank You! Your DataBackup & RestoreAutomatic Backup: None Yet (Made Weekly) Import From A SpreadsheetAlso Controller Logs And ICP Results Tank Journal ToolsAway DatesMark A Trip So Nothing Shows Late Pet Sitter SheetFeeding Days And Contacts For A Trip Maintenance DaysDue Dates On The Days You Do Tank Work CalculatorsWater Change, Dosing, Volume HelpQuick Tips What's NewNotes For Recent Versions Help & FeedbackReport A Problem, Send An Idea Share SiphonSend It To A Friend AboutBuild: local More From One More Tank StudioCorkbarkFor Reptiles And AmphibiansComing SoonLeaflitterFor Isopod ColoniesComing Soon Visit One More Tank StudioOur Apps On The ",
+   "errs": []
+  },
+  "more → Show Quick Tips": {
+   "title": "sheet:Log From Anywhere",
+   "toast": "",
+   "text": "Quick Tips · 1 Of 5 Log From Anywhere Tap a tank for its page and quick buttons: most save in one tap, with Undo. Or tap Log, pick a tank, then what you did. SkipNext",
+   "errs": []
+  },
+  "more → Supplies: Shopping List And Automatic Doses": {
+   "title": "page:Siphon",
+   "toast": "",
+   "text": "Backup & Phone Data More Siphon ProUnlocked: Thank You! Your DataBackup & RestoreAutomatic Backup: None Yet (Made Weekly) Import From A SpreadsheetAlso Controller Logs And ICP Results Tank Journal ToolsAway DatesMark A Trip So Nothing Shows Late Pet Sitter SheetFeeding Days And Contacts For A Trip Maintenance DaysDue Dates On The Days You Do Tank Work CalculatorsWater Change, Dosing, Volume HelpQuick Tips What's NewNotes For Recent Versions Help & FeedbackReport A Problem, Send An Idea Share SiphonSend It To A Friend AboutBuild: local More From One More Tank StudioCorkbarkFor Reptiles And AmphibiansComing SoonLeaflitterFor Isopod ColoniesComing Soon Visit One More Tank StudioOur Apps On The ",
+   "errs": []
+  },
+  "more → Seasonal Schedules (Ponds)": {
+   "title": "page:Siphon",
+   "toast": "",
+   "text": "Backup & Phone Data More Siphon ProUnlocked: Thank You! Your DataBackup & RestoreAutomatic Backup: None Yet (Made Weekly) Import From A SpreadsheetAlso Controller Logs And ICP Results Tank Journal ToolsAway DatesMark A Trip So Nothing Shows Late Pet Sitter SheetFeeding Days And Contacts For A Trip Maintenance DaysDue Dates On The Days You Do Tank Work CalculatorsWater Change, Dosing, Volume HelpQuick Tips What's NewNotes For Recent Versions Help & FeedbackReport A Problem, Send An Idea Share SiphonSend It To A Friend AboutBuild: local More From One More Tank StudioCorkbarkFor Reptiles And AmphibiansComing SoonLeaflitterFor Isopod ColoniesComing Soon Visit One More Tank StudioOur Apps On The ",
+   "errs": []
+  },
+  "more → Set Up My First Tank": {
+   "title": "sheet:Set Up Your Tank",
+   "toast": "",
+   "text": "Set Up Your TankStep 1 Of 3What Do You Call This Tank?Any name works, and you can change it later. Left blank, Siphon names it for you. Tank NameSkipNext",
+   "errs": []
+  },
+  "more → Explore With A Sample Tank": {
+   "title": "page:Siphon: Tanks",
+   "toast": "✅ Sample Tank Added: Try anything on it, then tap Remove Sample Tank.",
+   "text": "Backup & Phone Data More Siphon ProUnlocked: Thank You! Your DataBackup & RestoreAutomatic Backup: None Yet (Made Weekly) Import From A SpreadsheetAlso Controller Logs And ICP Results Tank Journal ToolsAway DatesMark A Trip So Nothing Shows Late Pet Sitter SheetFeeding Days And Contacts For A Trip Maintenance DaysDue Dates On The Days You Do Tank Work CalculatorsWater Change, Dosing, Volume HelpQuick Tips What's NewNotes For Recent Versions Help & FeedbackReport A Problem, Send An Idea Share SiphonSend It To A Friend AboutBuild: local More From One More Tank StudioCorkbarkFor Reptiles And AmphibiansComing SoonLeaflitterFor Isopod ColoniesComing Soon Visit One More Tank StudioOur Apps On The ",
+   "errs": []
+  },
+  "more → Use The Full Tank Form": {
+   "title": "sheet:Add A Tank",
+   "toast": "",
+   "text": "Add A TankSave Basics Name GroupFishAmphibianInvertebratesShrimpOther Planned (Not Set Up Yet) Track Cycling (New Tank) Size (Optional)Volumegal Dimensions (L × W × H)in StartedStart Note Schedules Due tasks show on Today. For phone notifications, turn on More → Phone Reminders. Water Change Reminders?Remind Me Every 7 DaysJust Track Water Change Every (Days) Test Every (Days) Top Off Every (Days) Feed Every (Days)Usual Food Fasting DaysSunMonTueWedThuFriSat Quarantine Tank Quarantine Days Livestock LivestockNameCount+ Add Livestock Equipment Equipment To Maintain+ Add Equipment Water Targets Water PresetNone (No Targets)Tropical CommunityPlanted (CO2)Neocaridina ShrimpCaridina ShrimpLivebea",
+   "errs": []
+  },
+  "more → Have A Backup? Restore It": {
+   "title": "page:Siphon",
+   "toast": "",
+   "text": "Backup & Phone Data Backup & Restore Siphon ProUnlocked: Thank You! Your DataBackup & RestoreAutomatic Backup: None Yet (Made Weekly) Import From A SpreadsheetAlso Controller Logs And ICP Results Tank Journal ToolsAway DatesMark A Trip So Nothing Shows Late Pet Sitter SheetFeeding Days And Contacts For A Trip Maintenance DaysDue Dates On The Days You Do Tank Work CalculatorsWater Change, Dosing, Volume HelpQuick Tips What's NewNotes For Recent Versions Help & FeedbackReport A Problem, Send An Idea Share SiphonSend It To A Friend AboutBuild: local More From One More Tank StudioCorkbarkFor Reptiles And AmphibiansComing SoonLeaflitterFor Isopod ColoniesComing Soon Visit One More Tank StudioOur ",
+   "errs": []
+  },
+  "more → Import From A Spreadsheet": {
+   "title": "page:Siphon",
+   "toast": "",
+   "text": "Backup & Phone Data Import From A Spreadsheet Siphon ProUnlocked: Thank You! Your DataBackup & RestoreAutomatic Backup: None Yet (Made Weekly) Import From A SpreadsheetAlso Controller Logs And ICP Results Tank Journal ToolsAway DatesMark A Trip So Nothing Shows Late Pet Sitter SheetFeeding Days And Contacts For A Trip Maintenance DaysDue Dates On The Days You Do Tank Work CalculatorsWater Change, Dosing, Volume HelpQuick Tips What's NewNotes For Recent Versions Help & FeedbackReport A Problem, Send An Idea Share SiphonSend It To A Friend AboutBuild: local More From One More Tank StudioCorkbarkFor Reptiles And AmphibiansComing SoonLeaflitterFor Isopod ColoniesComing Soon Visit One More Tank S",
+   "errs": []
+  }
+ },
+ "bootErrs": [
+  "detail: nothing at [data-open]"
+ ],
+ "ms": 53664
+}

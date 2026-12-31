@@ -1,0 +1,28 @@
+✓ android: permission refused at Add Sensor → toast :: ⚠️ Allow Nearby Devices For Corkbark, Then Try Again
+✓ android: the scan sheet closes
+✓ ios: permission refused at Add Sensor → toast :: ⚠️ Allow Bluetooth For Corkbark In Settings, Then Try Again
+✓ iPhone: the refusal names the iPhone's own setting (Bluetooth), not Android's "Nearby Devices" :: ⚠️ Allow Bluetooth For Corkbark In Settings, Then Try Again
+✓ ios: the scan sheet closes
+✓ Android, Bluetooth off at Add Sensor :: ⚠️ Turn On Bluetooth, Then Try Again
+✓ the plugin rejecting initialize with "BLE powered off" says Turn On Bluetooth :: ⚠️ Turn On Bluetooth, Then Try Again
+✓ the plugin rejecting initialize with "Bluetooth not enabled." says Turn On Bluetooth :: ⚠️ Turn On Bluetooth, Then Try Again
+✓ permission refused: the page doesn't ask Bluetooth to start (a permission prompt on Android) once a minute :: 1 initialize calls in ~5 loops
+✓ permission refused: the row says Bluetooth isn't allowed, not "Listening For The Sensor… Keep The Phone Near The Sensor" :: ⚠️ Allow Nearby Devices For Corkbark, Then Try AgainH5110 2EC8 · No Reading YetTry Again
+✓ Refresh says why :: ⚠️ Allow Nearby Devices For Corkbark, Then Try Again
+✓ …and after Refresh said why, the row still says Listening :: ⚠️ Allow Nearby Devices For Corkbark, Then Try AgainH5110 2EC8 · No Reading YetTry Again
+✓ Bluetooth off: the row says Bluetooth is off, not "Sensor Not Heard Lately: Is The Phone Near It?" :: 🌡️ 77.0°F · 💧 50% · ⚠️ Turn On Bluetooth, Then Try AgainUpdated 11 Min Ago · 📡 BluetoothTry Again
+✓ Refresh says Bluetooth is off :: ⚠️ Turn On Bluetooth, Then Try Again
+✓ never heard: Listening… Keep The Phone Near The Sensor :: 📡 Listening For The Sensor…H5110 2EC8 · Keep The Phone Near The SensorRefresh
+✓ never heard: no Log It
+✓ 9 minutes: still judged, Updated 9 Min Ago :: 🌡️ 77.0°F · 💧 50% · A Bit Cool · Too HumidDay Target 78–88°F, 20–30% · Updated 9 Min Ago · 📡 BluetoothRefresh📥 Log It
+✓ past 10 minutes: Not Heard Lately, no judgement color :: 🌡️ 77.0°F · 💧 50% · Sensor Not Heard Lately: Is The Phone Near It?Updated 10 Min Ago · 📡 BluetoothRefresh
+✓ 7.5 h later the row says 7 Hours Ago :: 🌡️ 77.0°F · 💧 50% · Sensor Not Heard Lately: Is The Phone Near It?Updated 7 Hours Ago · 📡 BluetoothRefresh
+✓ a reading 7 hours old: no 📥 Log It (it would be saved as a reading now) :: 
+✓ battery 12 %: said on the row :: 🌡️ 77.0°F · 💧 50% · A Bit Cool · Too HumidDay Target 78–88°F, 20–30% · Updated Just Now · 📡 Bluetooth · 🔋 Battery 12%Refresh📥 Log It
+✓ a Bluetooth sensor's error bit isn't called "Couldn't Reach Govee" :: 🌡️ 77.0°F · 💧 50% · ⚠️ Sensor ErrorDay Target 78–88°F, 20–30% · Last Known · Updated 2 Min Ago · 📡 Bluetooth · 🔋 Battery 12%Refresh📥 Log It
+✓ one error advert keeps the last good reading on the row :: 🌡️ 77.0°F · 💧 50% · ⚠️ Sensor ErrorDay Target 78–88°F, 20–30% · Last Known · Updated 2 Min Ago · 📡 Bluetooth · 🔋 Battery 12%Refresh📥 Log It
+✓ both listed (by address), nearest first :: ["H5075 DBF8🌡️ 77.2°F · 💧 50% · Close By","H5075 DBF8🌡️ 77.0°F · 💧 50% · Nearby"]
+✓ the two rows can be told apart :: ["H5075 DBF8🌡️ 77.2°F · 💧 50% · Close By","H5075 DBF8🌡️ 77.0°F · 💧 50% · Nearby"]
+✓ the one tapped is the one saved :: {"src":"ble","addr":"A4:C1:38:00:00:01","model":"H5075","name":"H5075 DBF8"}
+
+r2-ble-states: 26 ✓, 0 ✗ (✗ = a finding or a failed expectation; see report)

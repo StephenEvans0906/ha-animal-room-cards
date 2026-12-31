@@ -1,0 +1,47 @@
+# p4-frogs
+## Gave up (0)
+## Confusing (0)
+## Thrown errors (0)
+## Synthetic taps / missing fields (0, 0 distinct)
+## Timings
+0 FAIL / 9 checks
+cold start                   n=   26 median=99.2ms p95=192.8ms max=321.5ms
+tab:animals                  n=  383 median=26.0ms p95=37.8ms max=67.1ms
+addanimal                    n=    4 median=61.0ms p95=173.2ms max=173.2ms
+guse                         n=    4 median=14.5ms p95=24.9ms max=24.9ms
+add animal                   n=    4 median=7.2ms p95=28.7ms max=28.7ms
+tab:more                     n=   10 median=41.4ms p95=59.8ms max=59.8ms
+more:freezer                 n=    7 median=28.9ms p95=34.1ms max=34.1ms
+cfadd                        n=    4 median=32.3ms p95=32.9ms max=32.9ms
+cfkind                       n=    4 median=23.7ms p95=24.8ms max=24.8ms
+add culture                  n=    4 median=2.9ms p95=3.5ms max=3.5ms
+more:supplies                n=    3 median=24.9ms p95=27.8ms max=27.8ms
+supadd                       n=    2 median=16.2ms p95=16.2ms max=16.2ms
+add supply                   n=    2 median=3.7ms p95=3.7ms max=3.7ms
+day change redraw            n=  125 median=27.5ms p95=81.1ms max=100.9ms
+tab:today                    n=  303 median=15.8ms p95=28.4ms max=51.2ms
+open Done For All care       n=  150 median=17.2ms p95=27.4ms max=60.4ms
+Done For All care            n=  150 median=6.1ms p95=10.7ms max=21.3ms
+open animal                  n=  379 median=62.3ms p95=85.9ms max=274.1ms
+open log                     n=  331 median=21.6ms p95=32.3ms max=58.5ms
+pick kind                    n=  331 median=24.9ms p95=40.0ms max=63.7ms
+pick                         n=  331 median=1.4ms p95=1.9ms max=10.1ms
+log feed                     n=  281 median=5.3ms p95=9.5ms max=15.1ms
+culture cfcare               n=   44 median=1.7ms p95=3.3ms max=6.1ms
+log reading                  n=   50 median=5.3ms p95=9.9ms max=11.9ms
+quick Fed (animal page)      n=   41 median=2.7ms p95=4.7ms max=9.3ms
+culture cfrestart            n=   22 median=2.1ms p95=3.0ms max=3.1ms
+log                          n=    1 median=21.3ms p95=21.3ms max=21.3ms
+pickk                        n=    1 median=24.6ms p95=24.6ms max=24.6ms
+log feed (wrong animal)      n=    1 median=3.5ms p95=3.5ms max=3.5ms
+atab                         n=    6 median=43.6ms p95=59.3ms max=59.3ms
+editlog                      n=    1 median=21.4ms p95=21.4ms max=21.4ms
+dellog                       n=    2 median=51.2ms p95=51.2ms max=51.2ms
+render frog overview         n=    5 median=1.6ms p95=1.7ms max=1.7ms
+cflevel crashed              n=    2 median=2.0ms p95=2.0ms max=2.0ms
+cflevel crashed (mistake)    n=    1 median=1.4ms p95=1.4ms max=1.4ms
+undo                         n=    1 median=2.4ms p95=2.4ms max=2.4ms
+supply low                   n=    1 median=2.4ms p95=2.4ms max=2.4ms
+restocked                    n=    1 median=1.5ms p95=1.5ms max=1.5ms
+supedit                      n=    1 median=16.1ms p95=16.1ms max=16.1ms
+edit supply                  n=    1 median=2.9ms p95=2.9ms max=2.9ms

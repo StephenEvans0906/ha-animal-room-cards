@@ -1,0 +1,180 @@
+# p2-breeder
+ok   [2026-01-01] Pro on (test build switch)
+     [2026-01-01] ✅ Added Small Rat
+     [2026-01-01] ✅ Added Medium Rat
+     [2026-01-01] ✅ Added Rat Pup
+     [2026-01-01] ✅ Added Weaned Rat
+ok   [2026-01-01] 4 freezer sizes :: {"Small Rat":120,"Medium Rat":60,"Rat Pup":40,"Weaned Rat":30}
+     [2026-01-01] 40 animals added in 9297 ms wall (jsdom), 0 failed
+ok   [2026-01-01] 40 active animals :: 40
+     [2026-01-01] Ada (Pastel Het Clown) × Brutus (Clown): Clown25%1 In 4 | NormalHet Clown25%1 In 4 | PastelHet Clown25%1 In 4 | Pastel Clown25%1 In 4
+ok   [2026-01-01] Pastel Het Clown × Clown: 25% Pastel Clown :: Clown25%1 In 4 | NormalHet Clown25%1 In 4 | PastelHet Clown25%1 In 4 | Pastel Clown25%1 In 4
+ok   [2026-01-01] …and 25% Clown, 25% Pastel Het Clown, 25% Het Clown (Normal) :: 4 rows
+     [2026-01-01] Hope (typed 'Pastle') × Atlas: Normal50% Possible Het Clown50%1 In 2 | Pastel50% Possible Het Clown50%1 In 2 :: ✅ Female: Hope · Normal · 1 Not In The Gene List ⟫ ✅ Male: Atlas · Pastel Het Clown
+ok   [2026-01-01] a typo'd morph ('Pastle') is called out as Not In The Gene List :: Genetics CalculatorBall PythonLeopard GeckoFemale · HopeNormalNot In The Gene List: Pastle. Add any gene that's missing with Edit Genes.🔄 Change Animal🧬 Edit Genes×Male · AtlasPastel Het Clown🔄 Change Animal🧬 Edit GenesStart OverPossible Babies (2)Normal50% Possible Het Clown50%1 In 2Pastel50% P
+     [2026-01-01] Tia (Morph typed 'Het Clown', no Hets) × Gus (Spider Het Clown): Normal66% Possible Het Clown37.5%3 In 8 | Spider66% Possible Het Clown37.5%3 In 8 | Clown12.5%1 In 8 | Spider Clown12.5%1 In 8 :: ✅ Female: Tia · Het Clown ⟫ ✅ Male: Gus · Spider Het Clown
+ok   [2026-01-01] 'Het Clown' typed in Morph is read as a het (25% Clown) :: Normal66% Possible Het Clown37.5%3 In 8 | Spider66% Possible Het Clown37.5%3 In 8 | Clown12.5%1 In 8 | Spider Clown12.5%1 In 8
+ok   [2026-01-01] Spider pairing shows the welfare note :: Genetics CalculatorBall PythonLeopard GeckoFemale · TiaHet Clown🔄 Change Animal🧬 Edit Genes×Male · GusSpider Het Clown🔄 Change Animal🧬 Edit GenesStart OverPossible Babies (4)⚠️ Spider carries the 
+     [2026-01-01] Uma (Normal 66% Het Pied) × Cosmo (Mojave 66% Het Pied): Mojave50% Possible Het Piebald44.44%4 In 9 | Normal50% Possible Het Piebald44.44%4 In 9 | Mojave Piebald5.56%1 In 18 | Piebald5.56%1 In 18
+     [2026-01-04] Done For All save wrote 0 M chars in 0 writes
+     [2026-01-04] feed night: 11 rows, ✅ Logged: 9 Fed, 1 Refused · 9 Feeders Out Of The Freezer (612 ms wall)
+     [2026-01-07] Done For All save wrote 0 M chars in 0 writes
+     [2026-01-07] feed night: 10 rows, ✅ Logged: 9 Fed, 1 Refused · 9 Feeders Out Of The Freezer (548 ms wall)
+ok   [2026-01-10] 8 pairings logged :: 8
+     [2026-01-10] Breeding after pairing: Breeding💞 Pairing🥚 ClutchCurrent Pairings (8)💞 Ada × BrutusPaired Since Today · No Locks Logged Yet🧬 Odds🔒 LockGravid💞 Bea × AtlasPaired Since Today · No Locks Logged Yet🧬 Odds🔒 LockGravid💞 Cleo × GusPaired Since Today · No Locks Logged Yet🧬 Odds🔒 LockGravid💞 Eve × CosmoPaired Since Today · No Locks Logged Yet🧬 Odds🔒 LockGravid💞 Gia × LokiPaired Since Today · No Locks Logged Yet🧬 O
+     [2026-01-10] Breeding screen render 1 ms
+     [2026-01-11] feed night: 20 rows, ✅ Logged: 15 Fed, 4 Refused · 15 Feeders Out Of The Freezer (775 ms wall)
+     [2026-01-14] feed night: 11 rows, ✅ Logged: 10 Fed, 1 Refused · 10 Feeders Out Of The Freezer (557 ms wall)
+     [2026-01-20] locks on Breeding: 8 buttons; ✅ Logged: Dex Shed: Complete (One Piece) ⟫ ✅ Logged: Ada Lock Observed With Brutus
+     [2026-01-31] day 30: 40 animals (40 active), 300 entries, localStorage 720 KB
+     [2026-03-02] day 60: 40 animals (40 active), 589 entries, localStorage 1445 KB
+     [2026-03-05] ovul for 6: ✅ Logged: Uma Ovulation
+     [2026-03-05] Today after ovul: TodayNeeds Doing🧊 Thaw: 1 Small RatPulledHankFeed Due Today · Small RatFedFedRefusedFed With…RegurgitatedAtlasTime To Size Up: Prey Is 3% Of Body WeightBrutusTime To Size Up: Prey Is 3% Of Body WeightCosmoTime To Size Up: Prey Is 3% Of Body WeightDexTime To Size Up: Prey Is 3% Of Body WeightEchoTim
+     [2026-03-15] batch weigh with one 15000 g typo (Dex): ✅ Logged: 11 Fed, 2 Refused · 11 Feeders Out Of The Freezer :: prey size now: [78.6,110]  · statusText Next Feed Mar 22
+FAIL [2026-03-15] the 15000 g typo fixed from History :: {"date":"2026-02-15","g":1571,"uid":"local-myc5xinb-2l-f8yzzu"}
+     [2026-03-25] preshed for 6: ✅ Logged: Uma Pre-lay Shed
+     [2026-03-25] Today after preshed: TodayNeeds DoingAtlasTime To Size Up: Prey Is 3% Of Body WeightBrutusTime To Size Up: Prey Is 3% Of Body WeightCosmoTime To Size Up: Prey Is 3% Of Body WeightDexTime To Size Up: Prey Is 3% Of Body WeightEchoTime To Size Up: Prey Is 3% Of Body WeightFangTime To Size Up: Prey Is 3% Of Body WeightGusTi
+     [2026-04-01] day 90: 40 animals (40 active), 805 entries, localStorage 1870 KB
+     [2026-04-20] clutch on Bea: ✅ Logged: Bea Clutch Laid · 5 Eggs 
+     [2026-04-20] clutch on Bea: ✅ Logged: Bea Clutch Laid · 7 Eggs 
+     [2026-04-20] clutch on Cleo: ✅ Logged: Cleo Clutch Laid · 6 Eggs 
+     [2026-04-20] clutch on Eve: ✅ Logged: Eve Clutch Laid · 5 Eggs 
+     [2026-04-20] clutch on Gia: ✅ Logged: Gia Clutch Laid · 6 Eggs 
+     [2026-04-20] clutch on Uma: ✅ Logged: Uma Clutch Laid · 8 Eggs 
+     [2026-04-20] clutch moved to Ada: ✅ Saved: Ada's Clutch · 7 Eggs 
+ok   [2026-04-20] 6 clutches: the wrong one moved to Ada, Bea keeps her own :: bea,ada,cleo,eve,gia,uma
+     [2026-04-20] Today with 6 clutches incubating: TodayNeeds Doing🧊 Thaw: 1 Medium RatPulledSkyFeed Due Today · Medium RatFedFedRefusedFed With…RegurgitatedAtlasTime To Size Up: Prey Is 3% Of Body WeightBrutusTime To Size Up: Prey Is 3% Of Body WeightCosmoLosing Weight: −40 g Over 3 WeighingsCosmoTime To Size Up: Prey Is 3% Of Body WeightDexTime T
+     [2026-04-20] Eve: status ok · Next Feed Apr 27 · gravid false · last 4: 2026-04-20 clutch sk1776715200003, 2026-04-15 weight sk1776283200033, 2026-03-25 preshed sk1774468800017, 2026-03-14 shed sk1773518400001
+     [2026-04-20] Ada: status ok · Next Feed Apr 27 · gravid false · last 4: 2026-04-20 clutch sk1776715200001, 2026-04-15 weight sk1776283200029, 2026-03-25 preshed sk1774468800014, 2026-03-05 ovul sk1772740800002
+     [2026-04-20] Gia: status ok · Next Feed Apr 27 · gravid false · last 4: 2026-04-20 clutch sk1776715200004, 2026-04-15 weight sk1776283200035, 2026-03-25 preshed sk1774468800018, 2026-03-05 ovul sk1772740800006
+     [2026-04-30] candled: ✅ Logged: Candled Bea's Clutch · 4 Good · 1 Slug
+     [2026-05-01] day 120: 40 animals (40 active), 1053 entries, localStorage 2474 KB
+     [2026-05-20] egg loss: ✅ Logged: 1 Egg Lost From Uma's Clutch
+     [2026-05-31] day 150: 40 animals (40 active), 1328 entries, localStorage 3016 KB
+     [2026-06-15] Add All tapped twice: 6 hatchlings, active 40 → 46; ✅ Logged: 6 Hatched From Uma's Clutch ⟫ ✅ Added 6 Hatchlings From Uma's Clutch · First Feeder: Rat Pup
+ok   [2026-06-15] Add All tapped twice adds each hatchling once :: 0
+     [2026-06-15] hatchlings: 29 (e.g. Hatchling #1 Pastel Clown Male every 10 prey Rat Pup; Hatchling #2 Clown Female every 10 prey Rat Pup; Hatchling #3 Normal Male every 10 prey Rat Pup)
+ok   [2026-06-15] hatchlings start with a feeding schedule from the guide :: 10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10
+     [2026-06-15] Today with 69 animals: 4 ms render; 29 rows
+     [2026-06-30] day 180: 69 animals (69 active), 1594 entries, localStorage 3834 KB
+     [2026-07-30] day 210: 69 animals (69 active), 2054 entries, localStorage 4670 KB
+     [2026-08-29] day 240: 69 animals (57 active), 2455 entries, localStorage 5778 KB
+     [2026-09-28] day 270: 69 animals (48 active), 2825 entries, localStorage 6525 KB
+     [2026-10-28] Done For All save wrote 0 M chars in 0 writes
+     [2026-10-28] feed night: 13 rows, ✅ Logged: 10 Fed, 1 Refused · 10 Feeders Out Of The Freezer (1095 ms wall)
+     [2026-10-28] day 300: 69 animals (48 active), 3142 entries, localStorage 7308 KB
+     [2026-11-27] day 330: 69 animals (48 active), 3435 entries, localStorage 7894 KB
+     [2026-12-27] Done For All save wrote 0 M chars in 0 writes
+     [2026-12-27] feed night: 21 rows, ✅ Logged: 19 Fed, 1 Refused · 14 Feeders Out Of The Freezer (1642 ms wall)
+     [2026-12-27] day 360: 69 animals (48 active), 3780 entries, localStorage 8704 KB
+     [2026-12-31] sold 21, holdbacks 8, active 48, archived 21
+ok   [2026-12-31] every sold hatchling is archived as sold :: sold,sold,sold,sold,sold,sold,sold,sold,sold,sold,sold,sold,sold,sold,sold,sold,sold,sold,sold,sold,sold
+ok   [2026-12-31] holdbacks stay active
+     [2026-12-31] freezer now {"Small Rat":38,"Medium Rat":0,"Rat Pup":22,"Weaned Rat":63} · net freezer entries {"Small Rat":-82,"Medium Rat":-60,"Rat Pup":-18,"Weaned Rat":33}
+ok   [2026-12-31] freezer counts never below 0
+     [2026-12-31] feeds 1402, refusals 207, pulls 1327, sheds 116
+     [2026-12-31] Money at year end: MoneyDecember 2026$0InSame As Nov$263Spent↑ 133% vs Nov−$262Net↓ $150 vs NovPurchaseSaleLatest🧊50 Weaned RatDec 1 · Freezer−$75🧊50 Medium RatDec 1 · Freezer−$112.50🧊50 Small RatDec 1 · Freezer−$75See All Money ›2026$3,000JFMAMJJASONDInSpentBreakdownCategoryInSpentNetFreezer—$262.50−$262.50LogAnim
+ok   [2026-12-31] no thrown errors
+     [2026-12-31] final cold start: 1048 ms
+     [2026-12-31] Breeding at the end: Breeding💞 Pairing🥚 ClutchCurrent Pairings (2)💞 Vi × DexPaired Since Jan 10 · No Locks Logged Yet🧬 Odds🔒 LockGravid💞 Nia × BrutusPaired Since Jan 10 · No Locks Logged Yet🧬 Odds🔒 LockGravidSeasonsThis Season (2026)Hatch Rate 78%6 Clutches · 6 Females · 37 Eggs · 30 Good · 7 Slugs · 29 Hatched 
+     [2026-12-31] storage by key (chars): reptileroom/auto-backup.json.new 1.45M, reptileroom/auto-backup.json 1.45M, reptileroom/log.json 1.41M, reptileroom/log.json.bak 1.41M, reptileroom/auto-backup.prev.json 1.40M, reptileroom/animals.json 0.05M, reptileroom/animals.json.bak 0.05M, reptileroom/freezer.json 0.00M, reptileroom/freezer.json.bak 0.00M, setItem 0.00M, reptileroom/settings.json 0.00M, corkbark/hints 0.00M
+
+## Gave up (0)
+
+## Confusing (0)
+
+## Thrown errors (0)
+
+## Synthetic taps / missing fields (20, 20 distinct)
+[data-act="brpairnew"][data-id="ada"]: NOT ON SCREEN (synthetic tap)
+[data-act="brpairnew"][data-id="bea"]: NOT ON SCREEN (synthetic tap)
+[data-act="brpairnew"][data-id="cleo"]: NOT ON SCREEN (synthetic tap)
+[data-act="brpairnew"][data-id="eve"]: NOT ON SCREEN (synthetic tap)
+[data-act="brpairnew"][data-id="gia"]: NOT ON SCREEN (synthetic tap)
+[data-act="brpairnew"][data-id="uma"]: NOT ON SCREEN (synthetic tap)
+[data-act="brpairnew"][data-id="vi"]: NOT ON SCREEN (synthetic tap)
+[data-act="brpairnew"][data-id="nia"]: NOT ON SCREEN (synthetic tap)
+[data-act="brhatch"][data-id="app-1776715200005"]: NOT ON SCREEN (synthetic tap)
+[data-act="brhatchlings"][data-id="app-1776715200005"]: NOT ON SCREEN (synthetic tap)
+[data-act="brhatch"][data-id="app-1776715200004"]: NOT ON SCREEN (synthetic tap)
+[data-act="brhatchlings"][data-id="app-1776715200004"]: NOT ON SCREEN (synthetic tap)
+[data-act="brhatch"][data-id="app-1776715200003"]: NOT ON SCREEN (synthetic tap)
+[data-act="brhatchlings"][data-id="app-1776715200003"]: NOT ON SCREEN (synthetic tap)
+[data-act="brhatch"][data-id="app-1776715200002"]: NOT ON SCREEN (synthetic tap)
+[data-act="brhatchlings"][data-id="app-1776715200002"]: NOT ON SCREEN (synthetic tap)
+[data-act="brhatch"][data-id="app-1776715200001"]: NOT ON SCREEN (synthetic tap)
+[data-act="brhatchlings"][data-id="app-1776715200001"]: NOT ON SCREEN (synthetic tap)
+[data-act="brhatch"][data-id="app-1776715200000"]: NOT ON SCREEN (synthetic tap)
+[data-act="brhatchlings"][data-id="app-1776715200000"]: NOT ON SCREEN (synthetic tap)
+
+## Timings
+cold start                   n=   32 median=380.8ms p95=677.5ms max=1048.3ms
+tab:more                     n=   67 median=38.1ms p95=84.9ms max=118.0ms
+more:freezer                 n=   28 median=81.3ms p95=138.4ms max=159.9ms
+fzadd                        n=    4 median=24.5ms p95=48.9ms max=48.9ms
+add feeder                   n=    4 median=3.4ms p95=15.9ms max=15.9ms
+tab:animals                  n=  323 median=75.0ms p95=148.4ms max=403.5ms
+addanimal                    n=    1 median=103.1ms p95=103.1ms max=103.1ms
+pickst                       n=   40 median=1.8ms p95=4.2ms max=4.2ms
+picks                        n=   40 median=1.9ms p95=4.6ms max=6.0ms
+add and start another        n=   39 median=5.1ms p95=10.6ms max=20.3ms
+add (save)                   n=    1 median=3.5ms p95=3.5ms max=3.5ms
+open animal                  n=  297 median=88.3ms p95=168.6ms max=2026.1ms
+more:genetics                n=    4 median=26.8ms p95=32.4ms max=32.4ms
+genpick                      n=    8 median=26.5ms p95=44.3ms max=44.3ms
+genuse                       n=    8 median=21.3ms p95=39.0ms max=39.0ms
+day change redraw            n=  334 median=99.9ms p95=202.8ms max=322.6ms
+tab:today                    n=  121 median=98.0ms p95=213.2ms max=322.1ms
+open Done For All feed       n=  104 median=45.7ms p95=100.0ms max=170.2ms
+Done For All feed (save)     n=  104 median=93.9ms p95=242.2ms max=282.7ms
+quickblue                    n=  121 median=7.9ms p95=19.3ms max=27.6ms
+open pairing                 n=   20 median=29.6ms p95=83.8ms max=83.8ms
+pairing                      n=    8 median=4.1ms p95=9.1ms max=9.1ms
+more:breeding                n=   35 median=42.8ms p95=71.4ms max=116.1ms
+render breeding              n=    1 median=0.9ms p95=0.9ms max=0.9ms
+open log                     n=  116 median=30.0ms p95=53.9ms max=90.3ms
+pick kind                    n=  116 median=31.3ms p95=65.9ms max=109.6ms
+pick                         n=  116 median=1.7ms p95=5.0ms max=72.4ms
+log shed                     n=  116 median=13.0ms p95=28.1ms max=492.9ms
+menu                         n=   12 median=43.8ms p95=80.4ms max=80.4ms
+open batch weigh             n=   12 median=40.8ms p95=68.4ms max=68.4ms
+batch weigh (save)           n=   12 median=194.9ms p95=349.7ms max=349.7ms
+brlock                       n=   15 median=0.2ms p95=11.7ms max=11.7ms
+render animals               n=   12 median=4.8ms p95=18.4ms max=18.4ms
+render today                 n=   12 median=5.8ms p95=16.8ms max=16.8ms
+tab:log                      n=   13 median=115.9ms p95=145.2ms max=145.2ms
+render log                   n=   12 median=3.2ms p95=7.3ms max=7.3ms
+tab:money                    n=   35 median=32.9ms p95=70.6ms max=79.4ms
+render money                 n=   12 median=2.2ms p95=7.1ms max=7.1ms
+fzbuy                        n=   24 median=30.3ms p95=58.2ms max=68.8ms
+freezer bought               n=   24 median=11.9ms p95=30.2ms max=36.2ms
+brpk                         n=   12 median=36.6ms p95=63.3ms max=63.3ms
+ovul                         n=    6 median=10.6ms p95=10.8ms max=10.8ms
+atab                         n=    1 median=70.5ms p95=70.5ms max=70.5ms
+preshed                      n=    6 median=7.0ms p95=10.6ms max=10.6ms
+open clutch                  n=    6 median=29.0ms p95=33.4ms max=33.4ms
+clutch                       n=    6 median=13.8ms p95=14.1ms max=14.1ms
+open clutch page             n=    1 median=28.4ms p95=28.4ms max=28.4ms
+bredit                       n=    1 median=73.0ms p95=73.0ms max=73.0ms
+edit clutch                  n=    1 median=15.0ms p95=15.0ms max=15.0ms
+brclutch                     n=   25 median=36.8ms p95=72.7ms max=76.8ms
+brcandle                     n=   12 median=20.5ms p95=28.7ms max=28.7ms
+candle                       n=   12 median=8.9ms p95=12.7ms max=12.7ms
+brloss                       n=    1 median=57.6ms p95=57.6ms max=57.6ms
+egg loss                     n=    1 median=21.9ms p95=21.9ms max=21.9ms
+brhatch                      n=   12 median=27.5ms p95=45.1ms max=45.1ms
+hatch                        n=   12 median=9.2ms p95=16.4ms max=16.4ms
+brhatchlings                 n=   12 median=34.9ms p95=74.4ms max=74.4ms
+render today                 n=    1 median=3.7ms p95=3.7ms max=3.7ms
+editanimal                   n=   29 median=88.5ms p95=174.6ms max=219.7ms
+edit hatchling               n=   29 median=28.2ms p95=42.9ms max=46.3ms
+sale                         n=   42 median=24.5ms p95=50.9ms max=58.5ms
+pickc                        n=   21 median=1.5ms p95=2.9ms max=9.8ms
+render animals (end)         n=    1 median=5.4ms p95=5.4ms max=5.4ms
+render today (end)           n=    1 median=5.9ms p95=5.9ms max=5.9ms
+render log (end)             n=    1 median=3.1ms p95=3.1ms max=3.1ms
+render money (end)           n=    1 median=3.4ms p95=3.4ms max=3.4ms
+render breeding (end)        n=    1 median=1.3ms p95=1.3ms max=1.3ms
+
+
+1 FAIL / 17 checks

@@ -1,0 +1,1508 @@
+{
+ "label": "new",
+ "app": "corkbark",
+ "size": "ipad",
+ "routes": {
+  "main": {
+   "title": "page:Corkbark",
+   "text": "CorkbarkYou're Looking At Sample AnimalsMade up to show how Corkbark works. They stay on this phone, aren't in backups and don't count toward your free animals.Remove SamplesKeep Them3Animals2Feeds Due1Feed Overdue3Care DueAll 3Snakes 1Lizards 1Amphibians 1Your AnimalsSnakes🐍Sample: NoodleBall Python ♂Feed Overdue 2dFeed Overdue Since Dec 22⚖️ 395 g (13.9 oz)Lizards🦎Sample: MangoLeopard Gecko ♀Feed Due Today⚖️ 68 g (2.4 oz)Amphibians🐸Sample: AzulBlue Poison Dart FrogLast Fed Yesterday💧 88%LogAnimalsToday5, 5 DueLogMoneyMore ✅ Added 3 Sample Animals: Remove Them Any Time From The BannerUndo",
+   "targets": [
+    "Search",
+    "Add Animal",
+    "More Options",
+    "Keep Them",
+    "Today: 5 Due",
+    "All 3",
+    "Snakes 1",
+    "Lizards 1",
+    "Amphibians 1",
+    "List",
+    "🐍Sample: NoodleBall Python ♂Feed Overdue 2dFeed Overdue Sin",
+    "🦎Sample: MangoLeopard Gecko ♀Feed Due Today⚖️ 68 g (2.4 oz)",
+    "🐸Sample: AzulBlue Poison Dart FrogLast Fed Yesterday💧 88%"
+   ],
+   "errs": []
+  },
+  "today": {
+   "title": "page:Today",
+   "text": "TodayYou're Looking At Sample AnimalsMade up to show how Corkbark works. They stay on this phone, aren't in backups and don't count toward your free animals.Remove SamplesKeep ThemNeeds Doing✅ Done For All:Feeding (2)Sample: NoodleFeed Overdue 2dFeed Overdue Since Dec 22 · Small RatFedSample: MangoSpot Clean: Overdue 1dDoneSample: MangoFeed Due Today · Dubia RoachesFedSample: MangoWater Change Due TodayDoneSample: AzulMisting Due TodayDoneAnimalsToday5, 5 DueLogMoneyMore ✅ Added 3 Sample Animals: Remove Them Any Time From The BannerUndo",
+   "targets": [
+    "Search",
+    "Keep Them",
+    "Feeding: Done For All 2",
+    "Sample: NoodleFeed Overdue 2dFeed Overdue Since Dec 22 · Sma",
+    "Fed: Sample: Noodle",
+    "Sample: MangoSpot Clean: Overdue 1d",
+    "Done",
+    "Sample: MangoFeed Due Today · Dubia Roaches",
+    "Fed: Sample: Mango",
+    "Sample: MangoWater Change Due Today",
+    "Done #2",
+    "Sample: AzulMisting Due Today",
+    "Done #3"
+   ],
+   "errs": []
+  },
+  "log": {
+   "title": "page:Log",
+   "text": "LogAllFeedsShedsWeightsCareHealthBreedingFreezerTodaySample: Azul · Temp / Humidity · 74°F · 88% HumidityYesterdaySample: Azul · Fed · Fruit Flies · DustedSample: Mango · Weighed · 68 g (2.4 oz)Dec 22Sample: Noodle · Weighed · 395 g (13.9 oz)Dec 21Sample: Azul · Fed · Fruit Flies · DustedSample: Noodle · Shed · Complete (One Piece)Sample: Mango · Fed · 6 Dubia RoachesDec 19Sample: Azul · Fed · Fruit Flies · DustedDec 18Sample: Mango · Fed · 6 Dubia RoachesDec 16Sample: Noodle · In BlueDec 15Sample: Noodle · Refused · Small RatSample: Mango · Fed · 6 Dubia RoachesDec 14Sample: Mango · Weighed · 66 g (2.33 oz)Dec 12Sample: Mango · Shed · Complete (One Piece)Dec 8Sample: Noodle · Fed · Small Ra",
+   "targets": [
+    "Search",
+    "All",
+    "Feeds",
+    "Sheds",
+    "Weights",
+    "Care",
+    "Health",
+    "Breeding",
+    "Freezer",
+    "Edit Entry",
+    "Edit Entry #2",
+    "Edit Entry #3",
+    "Edit Entry #4",
+    "Edit Entry #5",
+    "Edit Entry #6",
+    "Edit Entry #7",
+    "Edit Entry #8",
+    "Edit Entry #9",
+    "Edit Entry #10",
+    "Edit Entry #11",
+    "Edit Entry #12",
+    "Edit Entry #13",
+    "Edit Entry #14",
+    "Edit Entry #15",
+    "Edit Entry #16",
+    "Edit Entry #17",
+    "Edit Entry #18",
+    "Edit Entry #19",
+    "Edit Entry #20"
+   ],
+   "errs": []
+  },
+  "money": {
+   "title": "page:Money",
+   "text": "MoneyDecember 2026$0InNothing Sold$0SpentNothing Bought$0NetThis MonthPurchaseSaleLatestNothing Logged In December 2026See All Money ›2026$120JFMAMJJASONDInSpentBreakdownNothing Logged In December 2026LogAnimalsToday5, 5 DueLogMoneyMore ✅ Added 3 Sample Animals: Remove Them Any Time From The BannerUndo",
+   "targets": [
+    "Search",
+    "Previous Month",
+    "Purchase",
+    "Sale",
+    "See All Money ›",
+    "January 2026: In $0, Spent $0",
+    "February 2026: In $0, Spent $0",
+    "March 2026: In $0, Spent $0",
+    "April 2026: In $0, Spent $0",
+    "May 2026: In $0, Spent $0",
+    "June 2026: In $0, Spent $120",
+    "July 2026: In $0, Spent $0",
+    "August 2026: In $0, Spent $0",
+    "September 2026: In $0, Spent $0",
+    "October 2026: In $0, Spent $0",
+    "November 2026: In $0, Spent $0",
+    "December 2026: In $0, Spent $0"
+   ],
+   "errs": []
+  },
+  "more": {
+   "title": "page:More",
+   "text": "MoreCorkbark ProRestore A Purchase Or See What Pro AddsYour RoomFreezer & FeedersNo Feeder Sizes YetSuppliesSubstrate, supplements, insects…BreedingPairings, Clutches, Hatch RatesArchived Animals0 ArchivedGuides & PrintoutsCare GuideTemps and prey size for 1466 speciesPower OutageWhat to do when the heat goes offPet Sitter SheetA care plan to print or sendEnclosure LabelsQR labels that open each animalGenetics Calculator⭐ Pro · Ball python and leopard gecko oddsAppSettingsMaintenance days, payday, remindersBackup & RestoreBackups, spreadsheets, importsSend FeedbackIdeas, problems, questionsShare CorkbarkSend It To A FriendWhat's NewNotes for recent versions›More From One More Tank StudioSiph",
+   "targets": [
+    "Corkbark ProRestore A Purchase Or See What Pro Adds",
+    "Freezer & FeedersNo Feeder Sizes Yet",
+    "Care GuideTemps and prey size for 1466 species",
+    "Power OutageWhat to do when the heat goes off",
+    "Enclosure LabelsQR labels that open each animal",
+    "Genetics Calculator⭐ Pro · Ball python and leopard gecko odd",
+    "SettingsMaintenance days, payday, reminders",
+    "Backup & RestoreBackups, spreadsheets, imports",
+    "What's NewNotes for recent versions›",
+    "Build Unknown"
+   ],
+   "errs": []
+  },
+  "menu": {
+   "title": "sheet:More Options",
+   "text": "More OptionsLog A PurchaseFood, gear, suppliesLog A SaleAn animal or anything else soldDone For All: WeighA weight for each, on one sheetDone For All: ShedCheck each one that shedFreezer & FeedersSuppliesBreedingCare GuideArchived Animals0 ArchivedBackup & Restore",
+   "targets": [
+    "Log A PurchaseFood, gear, supplies",
+    "Log A SaleAn animal or anything else sold",
+    "Done For All: WeighA weight for each, on one sheet",
+    "Done For All: ShedCheck each one that shed",
+    "Freezer & Feeders",
+    "Supplies",
+    "Breeding",
+    "Care Guide",
+    "Backup & Restore"
+   ],
+   "errs": []
+  },
+  "add": {
+   "title": "sheet:Add An Animal",
+   "text": "Add An AnimalBasicsNameSpecies (Optional: type to search the care guide)Life StageHatchlingJuvenileAdultType (Optional: guessed from the species)Snake🦎 Lizard🐸 Amphibian🐢 Turtle / Tortoise🐾 OtherFeedingFeedingEvery N DaysLog Only, No RemindersDon't Track FeedingFeeds Every (Days)Prey (Optional)Every N Days gives due dates and reminders. Log Only keeps a feeding history without them (handy for insect eaters and frogs).Last Fed (Optional)Last Shed (Optional)Moving in an animal you already keep? Its last feed and shed start its reminders on the right day.More Details (Optional)Sex, morph, freezer feeder, care schedule, targets, gear and quarantine. Add them now or any time from Edit.SexMale",
+   "targets": [
+    "Basics",
+    "Hatchling",
+    "Juvenile",
+    "Adult",
+    "Snake",
+    "🦎 Lizard",
+    "🐸 Amphibian",
+    "🐢 Turtle / Tortoise",
+    "🐾 Other",
+    "Feeding",
+    "Every N Days",
+    "Log Only, No Reminders",
+    "Don't Track Feeding",
+    "More Details (Optional)",
+    "Male",
+    "Female",
+    "Unknown",
+    "Every N Days #2",
+    "Saturday After Payday",
+    "Add And Start Another",
+    "Cancel",
+    "Add Animal"
+   ],
+   "errs": []
+  },
+  "logsheet": {
+   "title": "sheet:Log For Sample: Mango",
+   "text": "Log For Sample: MangoAnimalSample: MangoSample: NoodleSample: AzulWhat HappenedFedRefusedWeightShedCareWasteHandledCleanedVetMedicationPairedClutch LaidTemp / HumidityNoteFood (Optional)Fruit FliesSpringtailsCricketsDubia RoachesBlack Soldier Fly LarvaeMealwormsIsopodsNightcrawlersFruit DietHow Many (Optional)DustingPlainCalciumCalcium + D3MultivitaminDateNote (Optional)CancelSave",
+   "targets": [
+    "Fed",
+    "Refused",
+    "Weight",
+    "Shed",
+    "Care",
+    "Waste",
+    "Handled",
+    "Cleaned",
+    "Vet",
+    "Medication",
+    "Paired",
+    "Clutch Laid",
+    "Temp / Humidity",
+    "Note",
+    "Fruit Flies",
+    "Springtails",
+    "Crickets",
+    "Dubia Roaches",
+    "Black Soldier Fly Larvae",
+    "Mealworms",
+    "Isopods",
+    "Nightcrawlers",
+    "Fruit Diet",
+    "Plain",
+    "Calcium",
+    "Calcium + D3",
+    "Multivitamin",
+    "Cancel",
+    "Save"
+   ],
+   "errs": []
+  },
+  "search": {
+   "title": "sheet:Search",
+   "text": "SearchSearchAnimals, log entries, notes, prey, morphs, buyers.",
+   "targets": [],
+   "errs": []
+  },
+  "detail": {
+   "title": "page:Sample: Noodle",
+   "text": "Sample: Noodle🐍Sample: NoodleBall Python · MaleFeedingWeighShedCareAdd A PhotoMoreOverviewGrowthHistoryPhotosDetailsFeedingOverdue 2dLast 2 Weeks Ago · Every 7 DaysLast Shed3 Days AgoComplete (One Piece)Weight395 g13.9 oz · 2 Days AgoDay Temp78–82°FNo Reading YetEnclosureBasking Temp88–92°FDay Humidity55–65%Prey SizeLast PreyNo Prey Weight YetTarget10–15% Of 395 g (13.9 oz) (Growing Rule)Aim For39.5–59.3 g (1.39–2.09 oz)Weight📈 Up 43 g (1.52 oz) In 28 Days395 g (13.9 oz)310 g (10.9 oz)Oct 25 → Dec 22See Growth Charts ›ShedsAverageNeeds Two ShedsDec 21What's NormalRefusals are common in ball pythons, especially in winter, in blue or in breeding season; check weight and temperatures, and a h",
+   "targets": [
+    "Edit Sample: Noodle",
+    "Feeding",
+    "Weigh",
+    "Shed",
+    "Care",
+    "More",
+    "Feeding: Overdue 2d, Last 2 Weeks Ago, Every 7 Days. Log Fee",
+    "Last Shed: 3 Days Ago, Complete (One Piece). Log Shed",
+    "Weight: 395 g, 13.9 oz, 2 Days Ago. Log Weight",
+    "Day Temp: 78–82°F, No Reading Yet. Log Temp / Humidity",
+    "Ball Python Care Guide",
+    "Add A Job"
+   ],
+   "errs": []
+  },
+  "dtab:0": {
+   "title": "page:Sample: Noodle",
+   "text": "Sample: Noodle🐍Sample: NoodleBall Python · MaleFeedingWeighShedCareAdd A PhotoMoreOverviewGrowthHistoryPhotosDetailsFeedingOverdue 2dLast 2 Weeks Ago · Every 7 DaysLast Shed3 Days AgoComplete (One Piece)Weight395 g13.9 oz · 2 Days AgoDay Temp78–82°FNo Reading YetEnclosureBasking Temp88–92°FDay Humidity55–65%Prey SizeLast PreyNo Prey Weight YetTarget10–15% Of 395 g (13.9 oz) (Growing Rule)Aim For39.5–59.3 g (1.39–2.09 oz)Weight📈 Up 43 g (1.52 oz) In 28 Days395 g (13.9 oz)310 g (10.9 oz)Oct 25 → Dec 22See Growth Charts ›ShedsAverageNeeds Two ShedsDec 21What's NormalRefusals are common in ball pythons, especially in winter, in blue or in breeding season; check weight and temperatures, and a h",
+   "targets": [
+    "Edit Sample: Noodle",
+    "Feeding",
+    "Weigh",
+    "Shed",
+    "Care",
+    "More",
+    "Feeding: Overdue 2d, Last 2 Weeks Ago, Every 7 Days. Log Fee",
+    "Last Shed: 3 Days Ago, Complete (One Piece). Log Shed",
+    "Weight: 395 g, 13.9 oz, 2 Days Ago. Log Weight",
+    "Day Temp: 78–82°F, No Reading Yet. Log Temp / Humidity",
+    "Ball Python Care Guide",
+    "Add A Job"
+   ],
+   "errs": []
+  },
+  "dtab:1": {
+   "title": "page:Sample: Noodle",
+   "text": "Sample: Noodle🐍Sample: NoodleBall Python · MaleFeedingWeighShedCareAdd A PhotoMoreOverviewGrowthHistoryPhotosDetailsWeight395 g310 gOct 25, 2026Dec 22, 2026‹Now 395 g (13.9 oz) · Up 43 g (1.52 oz) In 28 Days›ShedsSheds1 Shed LoggedLast Shed 3 Days AgoAverage Needs Two ShedsDec 21, 2026Dec 21, 2026Feedings A MonthJFMAMJJASON1D‹1 In The Last 12 Months · 1 In All›LogAnimalsToday5, 5 DueLogMoneyMore ✅ Added 3 Sample Animals: Remove Them Any Time From The BannerUndo",
+   "targets": [
+    "Edit Sample: Noodle",
+    "Feeding",
+    "Weigh",
+    "Shed",
+    "Care",
+    "More",
+    "Previous Point",
+    "Next Point",
+    "Previous Point #2",
+    "Next Point #2"
+   ],
+   "errs": []
+  },
+  "dtab:2": {
+   "title": "page:Sample: Noodle",
+   "text": "Sample: Noodle🐍Sample: NoodleBall Python · MaleFeedingWeighShedCareAdd A PhotoMoreOverviewGrowthHistoryPhotosDetailsDec 22Weighed · 395 g (13.9 oz)Dec 21Shed · Complete (One Piece)Dec 16In BlueDec 15Refused · Small RatDec 8Fed · Small RatNov 24Weighed · 352 g (12.4 oz)Oct 25Weighed · 310 g (10.9 oz)Jun 7Purchase · Ball Python−$120AnimalsToday5, 5 DueLogMoneyMore ✅ Added 3 Sample Animals: Remove Them Any Time From The BannerUndo",
+   "targets": [
+    "Edit Sample: Noodle",
+    "Feeding",
+    "Weigh",
+    "Shed",
+    "Care",
+    "More",
+    "Edit Entry",
+    "Edit Entry #2",
+    "Edit Entry #3",
+    "Edit Entry #4",
+    "Edit Entry #5",
+    "Edit Entry #6",
+    "Edit Entry #7",
+    "Edit Entry #8"
+   ],
+   "errs": []
+  },
+  "dtab:3": {
+   "title": "page:Sample: Noodle",
+   "text": "Sample: Noodle🐍Sample: NoodleBall Python · MaleFeedingWeighShedCareAdd A PhotoMoreOverviewGrowthHistoryPhotosDetails📷No Photos YetAdd a photo now and then to see how Sample: Noodle grows. Every photo is kept here, newest first.Add A PhotoLogAnimalsToday5, 5 DueLogMoneyMore ✅ Added 3 Sample Animals: Remove Them Any Time From The BannerUndo",
+   "targets": [
+    "Edit Sample: Noodle",
+    "Feeding",
+    "Weigh",
+    "Shed",
+    "Care",
+    "More"
+   ],
+   "errs": []
+  },
+  "dtab:4": {
+   "title": "page:Sample: Noodle",
+   "text": "Sample: Noodle🐍Sample: NoodleBall Python · MaleFeedingWeighShedCareAdd A PhotoMoreOverviewGrowthHistoryPhotosDetailsSpeciesBall PythonSexMalePreySmall RatLife StageJuvenileTypeSnakeFeedingEvery 7 DaysWeightTrackedDay Temp78–82°FBasking Temp88–92°FDay Humidity55–65%AcquiredJun 7, 2026Edit DetailsMark For SaleHand Over RecordsGovee Sensor📡 See this enclosure's temperature and humidity live from a Govee thermo-hygrometer, judged against its targets. Comes with Corkbark Pro.📡 Add Sensor🏥 Add Your Vet's NumberVet Sheet💡 Add A UVB Or Heat Bulb❄️ Start BrumationAdd A PhotoPet Sitter SheetArchiveDelete AnimalLogAnimalsToday5, 5 DueLogMoneyMore ✅ Added 3 Sample Animals: Remove Them Any Time From",
+   "targets": [
+    "Edit Sample: Noodle",
+    "Feeding",
+    "Weigh",
+    "Shed",
+    "Care",
+    "More",
+    "Edit Details",
+    "Mark For Sale",
+    "Hand Over Records",
+    "📡 Add Sensor",
+    "🏥 Add Your Vet's Number",
+    "Vet Sheet",
+    "💡 Add A UVB Or Heat Bulb",
+    "❄️ Start Brumation",
+    "Pet Sitter Sheet"
+   ],
+   "errs": []
+  }
+ },
+ "taps": {
+  "main → Search": {
+   "title": "sheet:Search",
+   "toast": "",
+   "text": "SearchSearchAnimals, log entries, notes, prey, morphs, buyers.",
+   "errs": []
+  },
+  "main → Add Animal": {
+   "title": "sheet:Add An Animal",
+   "toast": "",
+   "text": "Add An AnimalBasicsNameSpecies (Optional: type to search the care guide)Life StageHatchlingJuvenileAdultType (Optional: guessed from the species)Snake🦎 Lizard🐸 Amphibian🐢 Turtle / Tortoise🐾 OtherFeedingFeedingEvery N DaysLog Only, No RemindersDon't Track FeedingFeeds Every (Days)Prey (Optional)Every N Days gives due dates and reminders. Log Only keeps a feeding history without them (handy for insect eaters and frogs).Last Fed (Optional)Last Shed (Optional)Moving in an animal you already keep? Its last feed and shed start its reminders on the right day.More Details (Optional)Sex, morph, freezer feeder, care schedule, targets, gear and quarantine. Add them now or any time from Edit.SexMale",
+   "errs": []
+  },
+  "main → More Options": {
+   "title": "sheet:More Options",
+   "toast": "",
+   "text": "More OptionsLog A PurchaseFood, gear, suppliesLog A SaleAn animal or anything else soldDone For All: WeighA weight for each, on one sheetDone For All: ShedCheck each one that shedFreezer & FeedersSuppliesBreedingCare GuideArchived Animals0 ArchivedBackup & Restore",
+   "errs": []
+  },
+  "main → Keep Them": {
+   "title": "page:Corkbark",
+   "toast": "✅ Kept Mango, Noodle, Azul As Your Own",
+   "text": "Corkbark3Animals2Feeds Due1Feed Overdue3Care DueAll 3Snakes 1Lizards 1Amphibians 1Your AnimalsSnakes🐍NoodleBall Python ♂Feed Overdue 2dFeed Overdue Since Dec 22⚖️ 395 g (13.9 oz)Lizards🦎MangoLeopard Gecko ♀Feed Due Today⚖️ 68 g (2.4 oz)Amphibians🐸AzulBlue Poison Dart FrogLast Fed Yesterday💧 88%LogAnimalsToday5, 5 DueLogMoneyMore ✅ Kept Mango, Noodle, Azul As Your OwnUndo",
+   "errs": []
+  },
+  "main → Today: 5 Due": {
+   "title": "page:Today",
+   "toast": "",
+   "text": "TodayYou're Looking At Sample AnimalsMade up to show how Corkbark works. They stay on this phone, aren't in backups and don't count toward your free animals.Remove SamplesKeep ThemNeeds Doing✅ Done For All:Feeding (2)Sample: NoodleFeed Overdue 2dFeed Overdue Since Dec 22 · Small RatFedSample: MangoSpot Clean: Overdue 1dDoneSample: MangoFeed Due Today · Dubia RoachesFedSample: MangoWater Change Due TodayDoneSample: AzulMisting Due TodayDoneAnimalsToday5, 5 DueLogMoneyMore ✅ Added 3 Sample Animals: Remove Them Any Time From The BannerUndo",
+   "errs": []
+  },
+  "main → All 3": {
+   "title": "page:Corkbark",
+   "toast": "",
+   "text": "CorkbarkYou're Looking At Sample AnimalsMade up to show how Corkbark works. They stay on this phone, aren't in backups and don't count toward your free animals.Remove SamplesKeep Them3Animals2Feeds Due1Feed Overdue3Care DueAll 3Snakes 1Lizards 1Amphibians 1Your AnimalsSnakes🐍Sample: NoodleBall Python ♂Feed Overdue 2dFeed Overdue Since Dec 22⚖️ 395 g (13.9 oz)Lizards🦎Sample: MangoLeopard Gecko ♀Feed Due Today⚖️ 68 g (2.4 oz)Amphibians🐸Sample: AzulBlue Poison Dart FrogLast Fed Yesterday💧 88%LogAnimalsToday5, 5 DueLogMoneyMore ✅ Added 3 Sample Animals: Remove Them Any Time From The BannerUndo",
+   "errs": []
+  },
+  "main → Snakes 1": {
+   "title": "page:Corkbark",
+   "toast": "",
+   "text": "CorkbarkYou're Looking At Sample AnimalsMade up to show how Corkbark works. They stay on this phone, aren't in backups and don't count toward your free animals.Remove SamplesKeep Them3Animals2Feeds Due1Feed Overdue3Care DueAll 3Snakes 1Lizards 1Amphibians 1Your Animals🐍Sample: NoodleBall Python ♂Feed Overdue 2dFeed Overdue Since Dec 22⚖️ 395 g (13.9 oz)LogAnimalsToday5, 5 DueLogMoneyMore ✅ Added 3 Sample Animals: Remove Them Any Time From The BannerUndo",
+   "errs": []
+  },
+  "main → Lizards 1": {
+   "title": "page:Corkbark",
+   "toast": "",
+   "text": "CorkbarkYou're Looking At Sample AnimalsMade up to show how Corkbark works. They stay on this phone, aren't in backups and don't count toward your free animals.Remove SamplesKeep Them3Animals2Feeds Due1Feed Overdue3Care DueAll 3Snakes 1Lizards 1Amphibians 1Your Animals🦎Sample: MangoLeopard Gecko ♀Feed Due Today⚖️ 68 g (2.4 oz)LogAnimalsToday5, 5 DueLogMoneyMore ✅ Added 3 Sample Animals: Remove Them Any Time From The BannerUndo",
+   "errs": []
+  },
+  "main → Amphibians 1": {
+   "title": "page:Corkbark",
+   "toast": "",
+   "text": "CorkbarkYou're Looking At Sample AnimalsMade up to show how Corkbark works. They stay on this phone, aren't in backups and don't count toward your free animals.Remove SamplesKeep Them3Animals2Feeds Due1Feed Overdue3Care DueAll 3Snakes 1Lizards 1Amphibians 1Your Animals🐸Sample: AzulBlue Poison Dart FrogLast Fed Yesterday💧 88%LogAnimalsToday5, 5 DueLogMoneyMore ✅ Added 3 Sample Animals: Remove Them Any Time From The BannerUndo",
+   "errs": []
+  },
+  "main → List": {
+   "title": "page:Corkbark",
+   "toast": "✅ Showing Animals As A List",
+   "text": "CorkbarkYou're Looking At Sample AnimalsMade up to show how Corkbark works. They stay on this phone, aren't in backups and don't count toward your free animals.Remove SamplesKeep Them3Animals2Feeds Due1Feed Overdue3Care DueAll 3Snakes 1Lizards 1Amphibians 1Your AnimalsSnakes🐍Sample: NoodleBall Python ♂Feed Overdue 2dFeed Overdue Since Dec 22⚖️ 395 g (13.9 oz)Lizards🦎Sample: MangoLeopard Gecko ♀Feed Due Today⚖️ 68 g (2.4 oz)Amphibians🐸Sample: AzulBlue Poison Dart FrogLast Fed Yesterday💧 88%LogAnimalsToday5, 5 DueLogMoneyMore ✅ Showing Animals As A ListUndo",
+   "errs": []
+  },
+  "main → 🐍Sample: NoodleBall Python ♂Feed Overdue 2dFeed Overdue Sin": {
+   "title": "page:Sample: Noodle",
+   "toast": "",
+   "text": "Sample: Noodle🐍Sample: NoodleBall Python · MaleFeedingWeighShedCareAdd A PhotoMoreOverviewGrowthHistoryPhotosDetailsFeedingOverdue 2dLast 2 Weeks Ago · Every 7 DaysLast Shed3 Days AgoComplete (One Piece)Weight395 g13.9 oz · 2 Days AgoDay Temp78–82°FNo Reading YetEnclosureBasking Temp88–92°FDay Humidity55–65%Prey SizeLast PreyNo Prey Weight YetTarget10–15% Of 395 g (13.9 oz) (Growing Rule)Aim For39.5–59.3 g (1.39–2.09 oz)Weight📈 Up 43 g (1.52 oz) In 28 Days395 g (13.9 oz)310 g (10.9 oz)Oct 25 → Dec 22See Growth Charts ›ShedsAverageNeeds Two ShedsDec 21What's NormalRefusals are common in ball pythons, especially in winter, in blue or in breeding season; check weight and temperatures, and a h",
+   "errs": []
+  },
+  "main → 🦎Sample: MangoLeopard Gecko ♀Feed Due Today⚖️ 68 g (2.4 oz)": {
+   "title": "page:Sample: Mango",
+   "toast": "",
+   "text": "Sample: Mango🦎Sample: MangoLeopard Gecko · FemaleFeedingWeighShedCareAdd A PhotoMoreOverviewGrowthHistoryPhotosDetailsFeedingDue TodayLast 3 Days Ago · Every 3 DaysLast Shed12 Days AgoComplete (One Piece)Weight68 g2.4 oz · YesterdayDay Temp75–85°FNo Reading YetEnclosureBasking Temp88–92°FDay Humidity30–40%Weight📈 Up 7 g (0.25 oz) In 29 Days68 g (2.4 oz)61 g (2.15 oz)Nov 24 → Dec 23See Growth Charts ›ShedsAverageNeeds Two ShedsDec 12What's NormalLeopard geckos may eat less in winter or while shedding; watch the tail, which stores fat, and check the warm side is 88–92 °F.Leopard geckos often eat their shed; check toes and tail tip for stuck skin and offer a humid hide.Skin turning pale or gr",
+   "errs": []
+  },
+  "main → 🐸Sample: AzulBlue Poison Dart FrogLast Fed Yesterday💧 88%": {
+   "title": "page:Sample: Azul",
+   "toast": "",
+   "text": "Sample: Azul🐸Sample: AzulBlue Poison Dart FrogFeedingHumidityCareNoteAdd A PhotoMoreOverviewGrowthHistoryPhotosDetailsFeedingYesterdayLast Yesterday · Fruit FliesDay Temp70–78°FLast 74°F · 88% HumidityMistingDue TodayNever LoggedEnclosureFeedingLogged, No ScheduleDustingDusted Last: YesterdayDay Humidity80–100%Blue Poison Dart Frog Care GuideCare ScheduleMistingDue TodayNever Logged · Every 1 DayDoneAdd A JobLogAnimalsToday5, 5 DueLogMoneyMore ✅ Added 3 Sample Animals: Remove Them Any Time From The BannerUndo",
+   "errs": []
+  },
+  "today → Search": {
+   "title": "sheet:Search",
+   "toast": "",
+   "text": "SearchSearchAnimals, log entries, notes, prey, morphs, buyers.",
+   "errs": []
+  },
+  "today → Keep Them": {
+   "title": "page:Today",
+   "toast": "✅ Kept Mango, Noodle, Azul As Your Own",
+   "text": "TodayNeeds Doing✅ Done For All:Feeding (2)NoodleFeed Overdue 2dFeed Overdue Since Dec 22 · Small RatFedMangoSpot Clean: Overdue 1dDoneMangoFeed Due Today · Dubia RoachesFedMangoWater Change Due TodayDoneAzulMisting Due TodayDoneAnimalsToday5, 5 DueLogMoneyMore ✅ Kept Mango, Noodle, Azul As Your OwnUndo",
+   "errs": []
+  },
+  "today → Feeding: Done For All 2": {
+   "title": "sheet:Feeding: 2 Due",
+   "toast": "",
+   "text": "Feeding: 2 DueEach one gets its usual prey. Pick Refused for any that refused, or Skip to leave it for later. Any with no prey set start on Skip.DateDustingNot LoggedPlainCalciumCalcium + D3MultivitaminSample: Noodle · Small Rat · Refused Last 1FedRefusedSkipSample: Mango · Dubia RoachesFedRefusedSkipCancelLog 2 Feeds",
+   "errs": []
+  },
+  "today → Sample: NoodleFeed Overdue 2dFeed Overdue Since Dec 22 · Sma": {
+   "title": "page:Sample: Noodle",
+   "toast": "",
+   "text": "Sample: Noodle🐍Sample: NoodleBall Python · MaleFeedingWeighShedCareAdd A PhotoMoreOverviewGrowthHistoryPhotosDetailsFeedingOverdue 2dLast 2 Weeks Ago · Every 7 DaysLast Shed3 Days AgoComplete (One Piece)Weight395 g13.9 oz · 2 Days AgoDay Temp78–82°FNo Reading YetEnclosureBasking Temp88–92°FDay Humidity55–65%Prey SizeLast PreyNo Prey Weight YetTarget10–15% Of 395 g (13.9 oz) (Growing Rule)Aim For39.5–59.3 g (1.39–2.09 oz)Weight📈 Up 43 g (1.52 oz) In 28 Days395 g (13.9 oz)310 g (10.9 oz)Oct 25 → Dec 22See Growth Charts ›ShedsAverageNeeds Two ShedsDec 21What's NormalRefusals are common in ball pythons, especially in winter, in blue or in breeding season; check weight and temperatures, and a h",
+   "errs": []
+  },
+  "today → Fed: Sample: Noodle": {
+   "title": "page:Today",
+   "toast": "",
+   "text": "TodayYou're Looking At Sample AnimalsMade up to show how Corkbark works. They stay on this phone, aren't in backups and don't count toward your free animals.Remove SamplesKeep ThemNeeds Doing✅ Done For All:Feeding (2)Sample: NoodleFeed Overdue 2dFeed Overdue Since Dec 22 · Small RatFedFedRefusedFed With…RegurgitatedSample: MangoSpot Clean: Overdue 1dDoneSample: MangoFeed Due Today · Dubia RoachesFedSample: MangoWater Change Due TodayDoneSample: AzulMisting Due TodayDoneAnimalsToday5, 5 DueLogMoneyMore ✅ Added 3 Sample Animals: Remove Them Any Time From The BannerUndo",
+   "errs": []
+  },
+  "today → Sample: MangoSpot Clean: Overdue 1d": {
+   "title": "page:Sample: Mango",
+   "toast": "",
+   "text": "Sample: Mango🦎Sample: MangoLeopard Gecko · FemaleFeedingWeighShedCareAdd A PhotoMoreOverviewGrowthHistoryPhotosDetailsFeedingDue TodayLast 3 Days Ago · Every 3 DaysLast Shed12 Days AgoComplete (One Piece)Weight68 g2.4 oz · YesterdayDay Temp75–85°FNo Reading YetEnclosureBasking Temp88–92°FDay Humidity30–40%Weight📈 Up 7 g (0.25 oz) In 29 Days68 g (2.4 oz)61 g (2.15 oz)Nov 24 → Dec 23See Growth Charts ›ShedsAverageNeeds Two ShedsDec 12What's NormalLeopard geckos may eat less in winter or while shedding; watch the tail, which stores fat, and check the warm side is 88–92 °F.Leopard geckos often eat their shed; check toes and tail tip for stuck skin and offer a humid hide.Skin turning pale or gr",
+   "errs": []
+  },
+  "today → Done": {
+   "title": "page:Today",
+   "toast": "✅ Logged: Sample: Mango Spot Cleaned",
+   "text": "TodayYou're Looking At Sample AnimalsMade up to show how Corkbark works. They stay on this phone, aren't in backups and don't count toward your free animals.Remove SamplesKeep ThemNeeds Doing✅ Done For All:Feeding (2)Sample: NoodleFeed Overdue 2dFeed Overdue Since Dec 22 · Small RatFedSample: MangoFeed Due Today · Dubia RoachesFedSample: MangoWater Change Due TodayDoneSample: AzulMisting Due TodayDoneComing Up This Week🦎Sample: MangoSpot Clean Dec 26AnimalsToday4, 4 DueLogMoneyMore ✅ Logged: Sample: Mango Spot CleanedUndo",
+   "errs": []
+  },
+  "today → Sample: MangoFeed Due Today · Dubia Roaches": {
+   "title": "page:Sample: Mango",
+   "toast": "",
+   "text": "Sample: Mango🦎Sample: MangoLeopard Gecko · FemaleFeedingWeighShedCareAdd A PhotoMoreOverviewGrowthHistoryPhotosDetailsFeedingDue TodayLast 3 Days Ago · Every 3 DaysLast Shed12 Days AgoComplete (One Piece)Weight68 g2.4 oz · YesterdayDay Temp75–85°FNo Reading YetEnclosureBasking Temp88–92°FDay Humidity30–40%Weight📈 Up 7 g (0.25 oz) In 29 Days68 g (2.4 oz)61 g (2.15 oz)Nov 24 → Dec 23See Growth Charts ›ShedsAverageNeeds Two ShedsDec 12What's NormalLeopard geckos may eat less in winter or while shedding; watch the tail, which stores fat, and check the warm side is 88–92 °F.Leopard geckos often eat their shed; check toes and tail tip for stuck skin and offer a humid hide.Skin turning pale or gr",
+   "errs": []
+  },
+  "today → Fed: Sample: Mango": {
+   "title": "page:Today",
+   "toast": "",
+   "text": "TodayYou're Looking At Sample AnimalsMade up to show how Corkbark works. They stay on this phone, aren't in backups and don't count toward your free animals.Remove SamplesKeep ThemNeeds Doing✅ Done For All:Feeding (2)Sample: NoodleFeed Overdue 2dFeed Overdue Since Dec 22 · Small RatFedSample: MangoSpot Clean: Overdue 1dDoneSample: MangoFeed Due Today · Dubia RoachesFedFedRefusedFed With…RegurgitatedSample: MangoWater Change Due TodayDoneSample: AzulMisting Due TodayDoneAnimalsToday5, 5 DueLogMoneyMore ✅ Added 3 Sample Animals: Remove Them Any Time From The BannerUndo",
+   "errs": []
+  },
+  "today → Sample: MangoWater Change Due Today": {
+   "title": "page:Sample: Mango",
+   "toast": "",
+   "text": "Sample: Mango🦎Sample: MangoLeopard Gecko · FemaleFeedingWeighShedCareAdd A PhotoMoreOverviewGrowthHistoryPhotosDetailsFeedingDue TodayLast 3 Days Ago · Every 3 DaysLast Shed12 Days AgoComplete (One Piece)Weight68 g2.4 oz · YesterdayDay Temp75–85°FNo Reading YetEnclosureBasking Temp88–92°FDay Humidity30–40%Weight📈 Up 7 g (0.25 oz) In 29 Days68 g (2.4 oz)61 g (2.15 oz)Nov 24 → Dec 23See Growth Charts ›ShedsAverageNeeds Two ShedsDec 12What's NormalLeopard geckos may eat less in winter or while shedding; watch the tail, which stores fat, and check the warm side is 88–92 °F.Leopard geckos often eat their shed; check toes and tail tip for stuck skin and offer a humid hide.Skin turning pale or gr",
+   "errs": []
+  },
+  "today → Done #2": {
+   "title": "page:Today",
+   "toast": "✅ Logged: Sample: Mango Water Changed",
+   "text": "TodayYou're Looking At Sample AnimalsMade up to show how Corkbark works. They stay on this phone, aren't in backups and don't count toward your free animals.Remove SamplesKeep ThemNeeds Doing✅ Done For All:Feeding (2)Sample: NoodleFeed Overdue 2dFeed Overdue Since Dec 22 · Small RatFedSample: MangoSpot Clean: Overdue 1dDoneSample: MangoFeed Due Today · Dubia RoachesFedSample: AzulMisting Due TodayDoneComing Up This Week🦎Sample: MangoWater Change TomorrowAnimalsToday4, 4 DueLogMoneyMore ✅ Logged: Sample: Mango Water ChangedUndo",
+   "errs": []
+  },
+  "today → Sample: AzulMisting Due Today": {
+   "title": "page:Sample: Azul",
+   "toast": "",
+   "text": "Sample: Azul🐸Sample: AzulBlue Poison Dart FrogFeedingHumidityCareNoteAdd A PhotoMoreOverviewGrowthHistoryPhotosDetailsFeedingYesterdayLast Yesterday · Fruit FliesDay Temp70–78°FLast 74°F · 88% HumidityMistingDue TodayNever LoggedEnclosureFeedingLogged, No ScheduleDustingDusted Last: YesterdayDay Humidity80–100%Blue Poison Dart Frog Care GuideCare ScheduleMistingDue TodayNever Logged · Every 1 DayDoneAdd A JobLogAnimalsToday5, 5 DueLogMoneyMore ✅ Added 3 Sample Animals: Remove Them Any Time From The BannerUndo",
+   "errs": []
+  },
+  "today → Done #3": {
+   "title": "page:Today",
+   "toast": "✅ Logged: Sample: Azul Misted",
+   "text": "TodayYou're Looking At Sample AnimalsMade up to show how Corkbark works. They stay on this phone, aren't in backups and don't count toward your free animals.Remove SamplesKeep ThemNeeds Doing✅ Done For All:Feeding (2)Sample: NoodleFeed Overdue 2dFeed Overdue Since Dec 22 · Small RatFedSample: MangoSpot Clean: Overdue 1dDoneSample: MangoFeed Due Today · Dubia RoachesFedSample: MangoWater Change Due TodayDoneComing Up This Week🐸Sample: AzulMisting TomorrowAnimalsToday4, 4 DueLogMoneyMore ✅ Logged: Sample: Azul MistedUndo",
+   "errs": []
+  },
+  "log → Search": {
+   "title": "sheet:Search",
+   "toast": "",
+   "text": "SearchSearchAnimals, log entries, notes, prey, morphs, buyers.",
+   "errs": []
+  },
+  "log → All": {
+   "title": "page:Log",
+   "toast": "",
+   "text": "LogAllFeedsShedsWeightsCareHealthBreedingFreezerTodaySample: Azul · Temp / Humidity · 74°F · 88% HumidityYesterdaySample: Azul · Fed · Fruit Flies · DustedSample: Mango · Weighed · 68 g (2.4 oz)Dec 22Sample: Noodle · Weighed · 395 g (13.9 oz)Dec 21Sample: Azul · Fed · Fruit Flies · DustedSample: Noodle · Shed · Complete (One Piece)Sample: Mango · Fed · 6 Dubia RoachesDec 19Sample: Azul · Fed · Fruit Flies · DustedDec 18Sample: Mango · Fed · 6 Dubia RoachesDec 16Sample: Noodle · In BlueDec 15Sample: Noodle · Refused · Small RatSample: Mango · Fed · 6 Dubia RoachesDec 14Sample: Mango · Weighed · 66 g (2.33 oz)Dec 12Sample: Mango · Shed · Complete (One Piece)Dec 8Sample: Noodle · Fed · Small Ra",
+   "errs": []
+  },
+  "log → Feeds": {
+   "title": "page:Log",
+   "toast": "",
+   "text": "LogAllFeedsShedsWeightsCareHealthBreedingFreezerYesterdaySample: Azul · Fed · Fruit Flies · DustedDec 21Sample: Azul · Fed · Fruit Flies · DustedSample: Mango · Fed · 6 Dubia RoachesDec 19Sample: Azul · Fed · Fruit Flies · DustedDec 18Sample: Mango · Fed · 6 Dubia RoachesDec 15Sample: Noodle · Refused · Small RatSample: Mango · Fed · 6 Dubia RoachesDec 8Sample: Noodle · Fed · Small RatLogAnimalsToday5, 5 DueLogMoneyMore ✅ Added 3 Sample Animals: Remove Them Any Time From The BannerUndo",
+   "errs": []
+  },
+  "log → Sheds": {
+   "title": "page:Log",
+   "toast": "",
+   "text": "LogAllFeedsShedsWeightsCareHealthBreedingFreezerDec 21Sample: Noodle · Shed · Complete (One Piece)Dec 16Sample: Noodle · In BlueDec 12Sample: Mango · Shed · Complete (One Piece)LogAnimalsToday5, 5 DueLogMoneyMore ✅ Added 3 Sample Animals: Remove Them Any Time From The BannerUndo",
+   "errs": []
+  },
+  "log → Weights": {
+   "title": "page:Log",
+   "toast": "",
+   "text": "LogAllFeedsShedsWeightsCareHealthBreedingFreezerYesterdaySample: Mango · Weighed · 68 g (2.4 oz)Dec 22Sample: Noodle · Weighed · 395 g (13.9 oz)Dec 14Sample: Mango · Weighed · 66 g (2.33 oz)Dec 4Sample: Mango · Weighed · 63 g (2.22 oz)Nov 24Sample: Noodle · Weighed · 352 g (12.4 oz)Sample: Mango · Weighed · 61 g (2.15 oz)Oct 25Sample: Noodle · Weighed · 310 g (10.9 oz)LogAnimalsToday5, 5 DueLogMoneyMore ✅ Added 3 Sample Animals: Remove Them Any Time From The BannerUndo",
+   "errs": []
+  },
+  "log → Care": {
+   "title": "page:Log",
+   "toast": "",
+   "text": "LogAllFeedsShedsWeightsCareHealthBreedingFreezerNothing Logged Of This Kind YetLogAnimalsToday5, 5 DueLogMoneyMore ✅ Added 3 Sample Animals: Remove Them Any Time From The BannerUndo",
+   "errs": []
+  },
+  "log → Health": {
+   "title": "page:Log",
+   "toast": "",
+   "text": "LogAllFeedsShedsWeightsCareHealthBreedingFreezerNothing Logged Of This Kind YetLogAnimalsToday5, 5 DueLogMoneyMore ✅ Added 3 Sample Animals: Remove Them Any Time From The BannerUndo",
+   "errs": []
+  },
+  "log → Breeding": {
+   "title": "page:Log",
+   "toast": "",
+   "text": "LogAllFeedsShedsWeightsCareHealthBreedingFreezerNothing Logged Of This Kind YetLogAnimalsToday5, 5 DueLogMoneyMore ✅ Added 3 Sample Animals: Remove Them Any Time From The BannerUndo",
+   "errs": []
+  },
+  "log → Freezer": {
+   "title": "page:Log",
+   "toast": "",
+   "text": "LogAllFeedsShedsWeightsCareHealthBreedingFreezerNothing Logged Of This Kind YetLogAnimalsToday5, 5 DueLogMoneyMore ✅ Added 3 Sample Animals: Remove Them Any Time From The BannerUndo",
+   "errs": []
+  },
+  "log → Edit Entry": {
+   "title": "sheet:Edit Sample: Azul · Temp / Humidity",
+   "toast": "",
+   "text": "Edit Sample: Azul · Temp / HumidityTakenDayNightHumidity (%) (Optional)Temp (°F) (Optional)DateNote (Optional)CancelSave Changes",
+   "errs": []
+  },
+  "log → Edit Entry #2": {
+   "title": "sheet:Edit Sample: Azul · Fed",
+   "toast": "",
+   "text": "Edit Sample: Azul · FedResultFedRefusedPrey (Optional)Prey Weight (g) (Optional)How Many (Optional) Dusted (Calcium / Vitamins)DateNote (Optional)CancelSave Changes",
+   "errs": []
+  },
+  "log → Edit Entry #3": {
+   "title": "sheet:Edit Sample: Mango · Weighed",
+   "toast": "",
+   "text": "Edit Sample: Mango · WeighedWeight (g)Length (in) (Optional)DateNote (Optional)CancelSave Changes",
+   "errs": []
+  },
+  "log → Edit Entry #4": {
+   "title": "sheet:Edit Sample: Noodle · Weighed",
+   "toast": "",
+   "text": "Edit Sample: Noodle · WeighedWeight (g)Length (in) (Optional)DateNote (Optional)CancelSave Changes",
+   "errs": []
+  },
+  "log → Edit Entry #5": {
+   "title": "sheet:Edit Sample: Azul · Fed",
+   "toast": "",
+   "text": "Edit Sample: Azul · FedResultFedRefusedPrey (Optional)Prey Weight (g) (Optional)How Many (Optional) Dusted (Calcium / Vitamins)DateNote (Optional)CancelSave Changes",
+   "errs": []
+  },
+  "log → Edit Entry #6": {
+   "title": "sheet:Edit Sample: Noodle · Shed",
+   "toast": "",
+   "text": "Edit Sample: Noodle · ShedShedComplete (One Piece)In PiecesStuck ShedEye Caps RetainedDateNote (Optional)CancelSave Changes",
+   "errs": []
+  },
+  "log → Edit Entry #7": {
+   "title": "sheet:Edit Sample: Mango · Fed",
+   "toast": "",
+   "text": "Edit Sample: Mango · FedResultFedRefusedPrey (Optional)Prey Weight (g) (Optional)How Many (Optional) Dusted (Calcium / Vitamins)DateNote (Optional)CancelSave Changes",
+   "errs": []
+  },
+  "log → Edit Entry #8": {
+   "title": "sheet:Edit Sample: Azul · Fed",
+   "toast": "",
+   "text": "Edit Sample: Azul · FedResultFedRefusedPrey (Optional)Prey Weight (g) (Optional)How Many (Optional) Dusted (Calcium / Vitamins)DateNote (Optional)CancelSave Changes",
+   "errs": []
+  },
+  "log → Edit Entry #9": {
+   "title": "sheet:Edit Sample: Mango · Fed",
+   "toast": "",
+   "text": "Edit Sample: Mango · FedResultFedRefusedPrey (Optional)Prey Weight (g) (Optional)How Many (Optional) Dusted (Calcium / Vitamins)DateNote (Optional)CancelSave Changes",
+   "errs": []
+  },
+  "log → Edit Entry #10": {
+   "title": "sheet:Edit Sample: Noodle · In Blue",
+   "toast": "",
+   "text": "Edit Sample: Noodle · In BlueDateNote (Optional)CancelSave Changes",
+   "errs": []
+  },
+  "log → Edit Entry #11": {
+   "title": "sheet:Edit Sample: Noodle · Refused",
+   "toast": "",
+   "text": "Edit Sample: Noodle · RefusedResultFedRefusedPrey (Optional)Prey Weight (g) (Optional)How Many (Optional) Dusted (Calcium / Vitamins)DateNote (Optional)CancelSave Changes",
+   "errs": []
+  },
+  "log → Edit Entry #12": {
+   "title": "sheet:Edit Sample: Mango · Fed",
+   "toast": "",
+   "text": "Edit Sample: Mango · FedResultFedRefusedPrey (Optional)Prey Weight (g) (Optional)How Many (Optional) Dusted (Calcium / Vitamins)DateNote (Optional)CancelSave Changes",
+   "errs": []
+  },
+  "log → Edit Entry #13": {
+   "title": "sheet:Edit Sample: Mango · Weighed",
+   "toast": "",
+   "text": "Edit Sample: Mango · WeighedWeight (g)Length (in) (Optional)DateNote (Optional)CancelSave Changes",
+   "errs": []
+  },
+  "money → Search": {
+   "title": "sheet:Search",
+   "toast": "",
+   "text": "SearchSearchAnimals, log entries, notes, prey, morphs, buyers.",
+   "errs": []
+  },
+  "money → Previous Month": {
+   "title": "page:Money",
+   "toast": "",
+   "text": "MoneyNovember 2026$0InNothing Sold$0SpentNothing Bought$0NetThis MonthPurchaseSaleLatestNothing Logged In November 2026See All Money ›2026$120JFMAMJJASONDInSpentBreakdownNothing Logged In November 2026LogAnimalsToday5, 5 DueLogMoneyMore ✅ Added 3 Sample Animals: Remove Them Any Time From The BannerUndo",
+   "errs": []
+  },
+  "money → Purchase": {
+   "title": "sheet:Log A Purchase",
+   "toast": "",
+   "text": "Log A PurchaseWhatCost $How Many (Optional)CategorySuppliesFoodEnclosureHeat / LightVetAnimalOtherFor (Optional)GeneralSample: MangoSample: NoodleSample: AzulDateNote (Optional)CancelSave",
+   "errs": []
+  },
+  "money → Sale": {
+   "title": "sheet:Log A Sale",
+   "toast": "",
+   "text": "Log A SaleWhatPrice $How Many (Optional)Buyer (Optional)Fees $ (Optional)CategoryAnimalFeedersSuppliesOtherFor (Optional)GeneralSample: MangoSample: NoodleSample: AzulDateShipped? Add ShippingShipped OnCarrier (Optional)Pick OneUPSFedExUSPSDHLOtherTracking Number (Optional)ArrivedNot YetArrived OKArrived Dead (DOA)Note (Optional)CancelSave",
+   "errs": []
+  },
+  "money → See All Money ›": {
+   "title": "page:Money",
+   "toast": "",
+   "text": "MoneyDecember 2026$0InNothing Sold$0SpentNothing Bought$0NetThis MonthPurchaseSaleLatestNothing Logged In December 2026All MoneyJun 7Sample: Noodle · Purchase · Ball Python−$1202026$120JFMAMJJASONDInSpentBreakdownNothing Logged In December 2026LogAnimalsToday5, 5 DueLogMoneyMore ✅ Added 3 Sample Animals: Remove Them Any Time From The BannerUndo",
+   "errs": []
+  },
+  "money → January 2026: In $0, Spent $0": {
+   "title": "page:Money",
+   "toast": "",
+   "text": "MoneyJanuary 2026$0InNothing Sold$0SpentNothing Bought$0NetThis MonthPurchaseSaleLatestNothing Logged In January 2026See All Money ›2026$120JFMAMJJASONDInSpentBreakdownNothing Logged In January 2026LogAnimalsToday5, 5 DueLogMoneyMore ✅ Added 3 Sample Animals: Remove Them Any Time From The BannerUndo",
+   "errs": []
+  },
+  "money → February 2026: In $0, Spent $0": {
+   "title": "page:Money",
+   "toast": "",
+   "text": "MoneyFebruary 2026$0InNothing Sold$0SpentNothing Bought$0NetThis MonthPurchaseSaleLatestNothing Logged In February 2026See All Money ›2026$120JFMAMJJASONDInSpentBreakdownNothing Logged In February 2026LogAnimalsToday5, 5 DueLogMoneyMore ✅ Added 3 Sample Animals: Remove Them Any Time From The BannerUndo",
+   "errs": []
+  },
+  "money → March 2026: In $0, Spent $0": {
+   "title": "page:Money",
+   "toast": "",
+   "text": "MoneyMarch 2026$0InNothing Sold$0SpentNothing Bought$0NetThis MonthPurchaseSaleLatestNothing Logged In March 2026See All Money ›2026$120JFMAMJJASONDInSpentBreakdownNothing Logged In March 2026LogAnimalsToday5, 5 DueLogMoneyMore ✅ Added 3 Sample Animals: Remove Them Any Time From The BannerUndo",
+   "errs": []
+  },
+  "money → April 2026: In $0, Spent $0": {
+   "title": "page:Money",
+   "toast": "",
+   "text": "MoneyApril 2026$0InNothing Sold$0SpentNothing Bought$0NetThis MonthPurchaseSaleLatestNothing Logged In April 2026See All Money ›2026$120JFMAMJJASONDInSpentBreakdownNothing Logged In April 2026LogAnimalsToday5, 5 DueLogMoneyMore ✅ Added 3 Sample Animals: Remove Them Any Time From The BannerUndo",
+   "errs": []
+  },
+  "money → May 2026: In $0, Spent $0": {
+   "title": "page:Money",
+   "toast": "",
+   "text": "MoneyMay 2026$0InNothing Sold$0SpentNothing Bought$0NetThis MonthPurchaseSaleLatestNothing Logged In May 2026See All Money ›2026$120JFMAMJJASONDInSpentBreakdownNothing Logged In May 2026LogAnimalsToday5, 5 DueLogMoneyMore ✅ Added 3 Sample Animals: Remove Them Any Time From The BannerUndo",
+   "errs": []
+  },
+  "money → June 2026: In $0, Spent $120": {
+   "title": "page:Money",
+   "toast": "",
+   "text": "MoneyJune 2026$0InNothing Sold$120Spent1 Purchase−$120NetThis MonthPurchaseSaleLatest🐍Ball PythonJun 7 · Animals · Sample: Noodle−$120See All Money ›2026$120JFMAMJJASONDInSpentBreakdownCategoryInSpentNetAnimals—$120−$120LogAnimalsToday5, 5 DueLogMoneyMore ✅ Added 3 Sample Animals: Remove Them Any Time From The BannerUndo",
+   "errs": []
+  },
+  "money → July 2026: In $0, Spent $0": {
+   "title": "page:Money",
+   "toast": "",
+   "text": "MoneyJuly 2026$0InNothing Sold$0SpentNothing Bought$0NetThis MonthPurchaseSaleLatestNothing Logged In July 2026See All Money ›2026$120JFMAMJJASONDInSpentBreakdownNothing Logged In July 2026LogAnimalsToday5, 5 DueLogMoneyMore ✅ Added 3 Sample Animals: Remove Them Any Time From The BannerUndo",
+   "errs": []
+  },
+  "money → August 2026: In $0, Spent $0": {
+   "title": "page:Money",
+   "toast": "",
+   "text": "MoneyAugust 2026$0InNothing Sold$0SpentNothing Bought$0NetThis MonthPurchaseSaleLatestNothing Logged In August 2026See All Money ›2026$120JFMAMJJASONDInSpentBreakdownNothing Logged In August 2026LogAnimalsToday5, 5 DueLogMoneyMore ✅ Added 3 Sample Animals: Remove Them Any Time From The BannerUndo",
+   "errs": []
+  },
+  "money → September 2026: In $0, Spent $0": {
+   "title": "page:Money",
+   "toast": "",
+   "text": "MoneySeptember 2026$0InNothing Sold$0SpentNothing Bought$0NetThis MonthPurchaseSaleLatestNothing Logged In September 2026See All Money ›2026$120JFMAMJJASONDInSpentBreakdownNothing Logged In September 2026LogAnimalsToday5, 5 DueLogMoneyMore ✅ Added 3 Sample Animals: Remove Them Any Time From The BannerUndo",
+   "errs": []
+  },
+  "money → October 2026: In $0, Spent $0": {
+   "title": "page:Money",
+   "toast": "",
+   "text": "MoneyOctober 2026$0InNothing Sold$0SpentNothing Bought$0NetThis MonthPurchaseSaleLatestNothing Logged In October 2026See All Money ›2026$120JFMAMJJASONDInSpentBreakdownNothing Logged In October 2026LogAnimalsToday5, 5 DueLogMoneyMore ✅ Added 3 Sample Animals: Remove Them Any Time From The BannerUndo",
+   "errs": []
+  },
+  "money → November 2026: In $0, Spent $0": {
+   "title": "page:Money",
+   "toast": "",
+   "text": "MoneyNovember 2026$0InNothing Sold$0SpentNothing Bought$0NetThis MonthPurchaseSaleLatestNothing Logged In November 2026See All Money ›2026$120JFMAMJJASONDInSpentBreakdownNothing Logged In November 2026LogAnimalsToday5, 5 DueLogMoneyMore ✅ Added 3 Sample Animals: Remove Them Any Time From The BannerUndo",
+   "errs": []
+  },
+  "money → December 2026: In $0, Spent $0": {
+   "title": "page:Money",
+   "toast": "",
+   "text": "MoneyDecember 2026$0InNothing Sold$0SpentNothing Bought$0NetThis MonthPurchaseSaleLatestNothing Logged In December 2026See All Money ›2026$120JFMAMJJASONDInSpentBreakdownNothing Logged In December 2026LogAnimalsToday5, 5 DueLogMoneyMore ✅ Added 3 Sample Animals: Remove Them Any Time From The BannerUndo",
+   "errs": []
+  },
+  "more → Corkbark ProRestore A Purchase Or See What Pro Adds": {
+   "title": "sheet:Corkbark Pro",
+   "toast": "",
+   "text": "Corkbark ProFree keeps up to 5 active animals with feeding, care, breeding and the weekly Automatic Backup. Corkbark Pro removes the limit and adds:🧬 Genetics Calculator: every possible baby of a ball python or leopard gecko pairing, with its odds and hets📡 Govee Sensors: live temperature and humidity on an animal's page from a Govee thermo-hygrometer, over Bluetooth (no hub) or Govee Cloud♾️ No Animal LimitPrices and purchase come with the store release. Archived animals don't count toward the limit.Not Now",
+   "errs": []
+  },
+  "more → Freezer & FeedersNo Feeder Sizes Yet": {
+   "title": "page:Freezer & Feeders",
+   "toast": "",
+   "text": "Freezer & Feeders🧊No Feeder Sizes YetAdd the frozen feeders you keep (Small Mice, Weaned Rats…) to count them and get a warning before you run out.Add A Feeder SizeLive CulturesFruit fly cultures, roach and cricket colonies, isopods and springtails: get a nudge when one needs feeding, watering or restarting.Add A CultureAnimalsToday5, 5 DueLogMoneyMore ✅ Added 3 Sample Animals: Remove Them Any Time From The BannerUndo",
+   "errs": []
+  },
+  "more → Care GuideTemps and prey size for 1466 species": {
+   "title": "page:Care Guide",
+   "toast": "",
+   "text": "Care GuideSearchAllOpening The Care Guide…Long-term keeping ranges from public care sheets, kept conservative. \"About\" or \"Approximate\" marks values not yet confirmed in two sources. Picking a species for an animal fills its targets; you can change every one.AnimalsToday5, 5 DueLogMoneyMore ✅ Added 3 Sample Animals: Remove Them Any Time From The BannerUndo",
+   "errs": []
+  },
+  "more → Power OutageWhat to do when the heat goes off": {
+   "title": "page:Power Outage",
+   "toast": "",
+   "text": "Power OutageRight AwayKeep enclosure doors and lids shut to hold the heat in.Cover enclosures with blankets or towels, leaving a gap for air.Move small enclosures to the warmest inside room, away from windows.Don't feed until the heat has been back for a day.Keep the freezer shut: a full one stays frozen about 48 hours.If It Lasts HoursHeat packs (hand warmers or shipping heat packs) wrapped in a cloth, never touching the animal.Hot water bottles wrapped in towels, refilled as they cool.Small animals can go in a ventilated container inside your coat or under a blanket with you.In a summer outage heat is the danger: move enclosures to the coolest room, out of the sun. A frozen water bottle wr",
+   "errs": []
+  },
+  "more → Enclosure LabelsQR labels that open each animal": {
+   "title": "sheet:Enclosure Labels",
+   "toast": "",
+   "text": "Enclosure LabelsSample: MangoLeopard GeckoFemale · Since Aug 26, 2026Scan With Your Phone Camera To Open In CorkbarkSample: NoodleBall PythonMale · Since Jun 7, 2026Scan With Your Phone Camera To Open In CorkbarkSample: AzulBlue Poison Dart FrogSince Sep 25, 2026Scan With Your Phone Camera To Open In Corkbark3 Labels On 1 PageFits 4 × 2 in sticker labels (Avery 5163) or plain paper. Point the phone's camera at a label to open that animal in Corkbark: no internet needed.CloseShare PDF To Print",
+   "errs": []
+  },
+  "more → Genetics Calculator⭐ Pro · Ball python and leopard gecko odd": {
+   "title": "page:Genetics Calculator",
+   "toast": "",
+   "text": "Genetics Calculator🧬 What will the babies be? Pick a female and a male and see every possible baby with its odds: recessives, hets and 66% / 50% possible hets, super forms and named combinations, for ball pythons and leopard geckos.Unlock With Corkbark ProExample: Pastel Het Clown × Mojave Het ClownMojave66% Possible Het Clown18.75%Normal66% Possible Het Clown18.75%Pastel66% Possible Het Clown18.75%Pastel Mojave66% Possible Het Clown18.75%…and 4 more possible babies.AnimalsToday5, 5 DueLogMoneyMore ✅ Added 3 Sample Animals: Remove Them Any Time From The BannerUndo",
+   "errs": []
+  },
+  "more → SettingsMaintenance days, payday, reminders": {
+   "title": "page:Settings",
+   "toast": "",
+   "text": "SettingsMaintenance DaysMonTueWedThuFriSatSunMove Due DatesEarlierClosestLaterJobs still follow their schedules; their due dates move to these days.With one day a week, a job lands every 1 or 2 weeks; its schedule line says which.Feeding DayFeed on one day of the week? Next feeds move to that day.Any DaySundayMondayTuesdayWednesdayThursdayFridaySaturdayAfter A RefusalOffer food again after this many days.2 Days3 Days4 Days5 Days7 DaysDaily ReminderOne phone notification on days when a feed or care is due, with everything due that day. Never between 10 PM and 7 AM.Reminders are planned 2 weeks ahead each time you open Corkbark. If it stays closed that long, one last notification asks you to o",
+   "errs": []
+  },
+  "more → Backup & RestoreBackups, spreadsheets, imports": {
+   "title": "page:Backup & Restore",
+   "toast": "",
+   "text": "Backup & RestoreSave A BackupOne file with every animal, log entry, freezer count and photo. Keep it somewhere safe, such as Google Drive or email.Photos: 0 · About 0.1 MB in backupsSave Backup FileAutomatic BackupOnce a week Corkbark keeps a copy of your animals, log and freezer on this phone, and the copy before it. It has no photos: Save Backup File has those.Automatic Backup: None Yet (Made Weekly)SpreadsheetsCSV files that open in Google Sheets, Excel or Numbers. For reading only: restore needs the backup file.AnimalsLogMoneyAdd From A FileAnother app's spreadsheet (animals, feeds, sheds, weights), a temperature and humidity sensor's CSV, or Hand-Over Records from another keeper. Adds t",
+   "errs": []
+  },
+  "more → What's NewNotes for recent versions›": {
+   "title": "sheet:What's New",
+   "toast": "",
+   "text": "What's NewNo notes yet.Close",
+   "errs": []
+  },
+  "more → Build Unknown": {
+   "title": "page:More",
+   "toast": "",
+   "text": "MoreCorkbark ProRestore A Purchase Or See What Pro AddsYour RoomFreezer & FeedersNo Feeder Sizes YetSuppliesSubstrate, supplements, insects…BreedingPairings, Clutches, Hatch RatesArchived Animals0 ArchivedGuides & PrintoutsCare GuideTemps and prey size for 1466 speciesPower OutageWhat to do when the heat goes offPet Sitter SheetA care plan to print or sendEnclosure LabelsQR labels that open each animalGenetics Calculator⭐ Pro · Ball python and leopard gecko oddsAppSettingsMaintenance days, payday, remindersBackup & RestoreBackups, spreadsheets, importsSend FeedbackIdeas, problems, questionsShare CorkbarkSend It To A FriendWhat's NewNotes for recent versions›More From One More Tank StudioSiph",
+   "errs": []
+  },
+  "menu → Log A PurchaseFood, gear, supplies": {
+   "title": "sheet:Log A Purchase",
+   "toast": "",
+   "text": "‹ BackLog A PurchaseWhatCost $How Many (Optional)CategorySuppliesFoodEnclosureHeat / LightVetAnimalOtherFor (Optional)GeneralSample: MangoSample: NoodleSample: AzulDateNote (Optional)CancelSave",
+   "errs": []
+  },
+  "menu → Log A SaleAn animal or anything else sold": {
+   "title": "sheet:Log A Sale",
+   "toast": "",
+   "text": "‹ BackLog A SaleWhatPrice $How Many (Optional)Buyer (Optional)Fees $ (Optional)CategoryAnimalFeedersSuppliesOtherFor (Optional)GeneralSample: MangoSample: NoodleSample: AzulDateShipped? Add ShippingShipped OnCarrier (Optional)Pick OneUPSFedExUSPSDHLOtherTracking Number (Optional)ArrivedNot YetArrived OKArrived Dead (DOA)Note (Optional)CancelSave",
+   "errs": []
+  },
+  "menu → Done For All: WeighA weight for each, on one sheet": {
+   "title": "sheet:Weigh: Done For All",
+   "toast": "",
+   "text": "‹ BackWeigh: Done For AllType each weight in grams; leave a box empty to skip that one.DateSample: Mango · Last 68 g (2.4 oz) YesterdaySample: Noodle · Last 395 g (13.9 oz) 2 Days AgoCancelLog Weights",
+   "errs": []
+  },
+  "menu → Done For All: ShedCheck each one that shed": {
+   "title": "sheet:Shed: Done For All",
+   "toast": "",
+   "text": "‹ BackShed: Done For AllCheck each one that shed. Any that had trouble can be changed from its History.DateHow Did It GoComplete (One Piece)In PiecesStuck ShedEye Caps RetainedSample: Mango · Last Shed 12 Days AgoSample: Noodle · Last Shed 3 Days AgoCancelLog Sheds",
+   "errs": []
+  },
+  "menu → Freezer & Feeders": {
+   "title": "page:Freezer & Feeders",
+   "toast": "",
+   "text": "Freezer & Feeders🧊No Feeder Sizes YetAdd the frozen feeders you keep (Small Mice, Weaned Rats…) to count them and get a warning before you run out.Add A Feeder SizeLive CulturesFruit fly cultures, roach and cricket colonies, isopods and springtails: get a nudge when one needs feeding, watering or restarting.Add A CultureAnimalsToday5, 5 DueLogMoneyMore ✅ Added 3 Sample Animals: Remove Them Any Time From The BannerUndo",
+   "errs": []
+  },
+  "menu → Supplies": {
+   "title": "page:Supplies",
+   "toast": "",
+   "text": "Supplies🧴No Supplies YetKeep track of substrate, calcium, vitamins, feeder insects and anything that runs out or expires. Today shows what's low.Add A SupplyAnimalsToday5, 5 DueLogMoneyMore ✅ Added 3 Sample Animals: Remove Them Any Time From The BannerUndo",
+   "errs": []
+  },
+  "menu → Breeding": {
+   "title": "page:Breeding",
+   "toast": "",
+   "text": "BreedingPairingClutch🥚No Breeding Logged YetLog pairings, locks and clutches to follow the eggs from the day they're laid to the day they hatch, then add the hatchlings as animals in one tap.Log A PairingOr Log A ClutchAnimalsToday5, 5 DueLogMoneyMore ✅ Added 3 Sample Animals: Remove Them Any Time From The BannerUndo",
+   "errs": []
+  },
+  "menu → Care Guide": {
+   "title": "page:Care Guide",
+   "toast": "",
+   "text": "Care GuideSearchAllOpening The Care Guide…Long-term keeping ranges from public care sheets, kept conservative. \"About\" or \"Approximate\" marks values not yet confirmed in two sources. Picking a species for an animal fills its targets; you can change every one.AnimalsToday5, 5 DueLogMoneyMore ✅ Added 3 Sample Animals: Remove Them Any Time From The BannerUndo",
+   "errs": []
+  },
+  "menu → Backup & Restore": {
+   "title": "page:Backup & Restore",
+   "toast": "",
+   "text": "Backup & RestoreSave A BackupOne file with every animal, log entry, freezer count and photo. Keep it somewhere safe, such as Google Drive or email.Photos: 0 · About 0.1 MB in backupsSave Backup FileAutomatic BackupOnce a week Corkbark keeps a copy of your animals, log and freezer on this phone, and the copy before it. It has no photos: Save Backup File has those.Automatic Backup: None Yet (Made Weekly)SpreadsheetsCSV files that open in Google Sheets, Excel or Numbers. For reading only: restore needs the backup file.AnimalsLogMoneyAdd From A FileAnother app's spreadsheet (animals, feeds, sheds, weights), a temperature and humidity sensor's CSV, or Hand-Over Records from another keeper. Adds t",
+   "errs": []
+  },
+  "add → Basics": {
+   "title": "sheet:Add An Animal",
+   "toast": "",
+   "text": "Add An AnimalBasicsNameSpecies (Optional: type to search the care guide)Life StageHatchlingJuvenileAdultType (Optional: guessed from the species)Snake🦎 Lizard🐸 Amphibian🐢 Turtle / Tortoise🐾 OtherFeedingFeedingEvery N DaysLog Only, No RemindersDon't Track FeedingFeeds Every (Days)Prey (Optional)Every N Days gives due dates and reminders. Log Only keeps a feeding history without them (handy for insect eaters and frogs).Last Fed (Optional)Last Shed (Optional)Moving in an animal you already keep? Its last feed and shed start its reminders on the right day.More Details (Optional)Sex, morph, freezer feeder, care schedule, targets, gear and quarantine. Add them now or any time from Edit.SexMale",
+   "errs": []
+  },
+  "add → Hatchling": {
+   "title": "sheet:Add An Animal",
+   "toast": "",
+   "text": "Add An AnimalBasicsNameSpecies (Optional: type to search the care guide)Life StageHatchlingJuvenileAdultType (Optional: guessed from the species)Snake🦎 Lizard🐸 Amphibian🐢 Turtle / Tortoise🐾 OtherFeedingFeedingEvery N DaysLog Only, No RemindersDon't Track FeedingFeeds Every (Days)Prey (Optional)Every N Days gives due dates and reminders. Log Only keeps a feeding history without them (handy for insect eaters and frogs).Last Fed (Optional)Last Shed (Optional)Moving in an animal you already keep? Its last feed and shed start its reminders on the right day.More Details (Optional)Sex, morph, freezer feeder, care schedule, targets, gear and quarantine. Add them now or any time from Edit.SexMale",
+   "errs": []
+  },
+  "add → Juvenile": {
+   "title": "sheet:Add An Animal",
+   "toast": "",
+   "text": "Add An AnimalBasicsNameSpecies (Optional: type to search the care guide)Life StageHatchlingJuvenileAdultType (Optional: guessed from the species)Snake🦎 Lizard🐸 Amphibian🐢 Turtle / Tortoise🐾 OtherFeedingFeedingEvery N DaysLog Only, No RemindersDon't Track FeedingFeeds Every (Days)Prey (Optional)Every N Days gives due dates and reminders. Log Only keeps a feeding history without them (handy for insect eaters and frogs).Last Fed (Optional)Last Shed (Optional)Moving in an animal you already keep? Its last feed and shed start its reminders on the right day.More Details (Optional)Sex, morph, freezer feeder, care schedule, targets, gear and quarantine. Add them now or any time from Edit.SexMale",
+   "errs": []
+  },
+  "add → Adult": {
+   "title": "sheet:Add An Animal",
+   "toast": "",
+   "text": "Add An AnimalBasicsNameSpecies (Optional: type to search the care guide)Life StageHatchlingJuvenileAdultType (Optional: guessed from the species)Snake🦎 Lizard🐸 Amphibian🐢 Turtle / Tortoise🐾 OtherFeedingFeedingEvery N DaysLog Only, No RemindersDon't Track FeedingFeeds Every (Days)Prey (Optional)Every N Days gives due dates and reminders. Log Only keeps a feeding history without them (handy for insect eaters and frogs).Last Fed (Optional)Last Shed (Optional)Moving in an animal you already keep? Its last feed and shed start its reminders on the right day.More Details (Optional)Sex, morph, freezer feeder, care schedule, targets, gear and quarantine. Add them now or any time from Edit.SexMale",
+   "errs": []
+  },
+  "add → Snake": {
+   "title": "sheet:Add An Animal",
+   "toast": "",
+   "text": "Add An AnimalBasicsNameSpecies (Optional: type to search the care guide)Life StageHatchlingJuvenileAdultType (Optional: guessed from the species)Snake🦎 Lizard🐸 Amphibian🐢 Turtle / Tortoise🐾 OtherFeedingFeedingEvery N DaysLog Only, No RemindersDon't Track FeedingFeeds Every (Days)Prey (Optional)Every N Days gives due dates and reminders. Log Only keeps a feeding history without them (handy for insect eaters and frogs).Last Fed (Optional)Last Shed (Optional)Moving in an animal you already keep? Its last feed and shed start its reminders on the right day.More Details (Optional)Sex, morph, freezer feeder, care schedule, targets, gear and quarantine. Add them now or any time from Edit.SexMale",
+   "errs": []
+  },
+  "add → 🦎 Lizard": {
+   "title": "sheet:Add An Animal",
+   "toast": "",
+   "text": "Add An AnimalBasicsNameSpecies (Optional: type to search the care guide)Life StageHatchlingJuvenileAdultType (Optional: guessed from the species)Snake🦎 Lizard🐸 Amphibian🐢 Turtle / Tortoise🐾 OtherFeedingFeedingEvery N DaysLog Only, No RemindersDon't Track FeedingFeeds Every (Days)Prey (Optional)Every N Days gives due dates and reminders. Log Only keeps a feeding history without them (handy for insect eaters and frogs).Last Fed (Optional)Last Shed (Optional)Moving in an animal you already keep? Its last feed and shed start its reminders on the right day.More Details (Optional)Sex, morph, freezer feeder, care schedule, targets, gear and quarantine. Add them now or any time from Edit.SexMale",
+   "errs": []
+  },
+  "add → 🐸 Amphibian": {
+   "title": "sheet:Add An Animal",
+   "toast": "",
+   "text": "Add An AnimalBasicsNameSpecies (Optional: type to search the care guide)Life StageHatchlingJuvenileAdultType (Optional: guessed from the species)Snake🦎 Lizard🐸 Amphibian🐢 Turtle / Tortoise🐾 OtherFeedingFeedingEvery N DaysLog Only, No RemindersDon't Track FeedingFeeds Every (Days)Prey (Optional)Every N Days gives due dates and reminders. Log Only keeps a feeding history without them (handy for insect eaters and frogs).Last Fed (Optional)Last Shed (Optional)Moving in an animal you already keep? Its last feed and shed start its reminders on the right day.More Details (Optional)Sex, morph, freezer feeder, care schedule, targets, gear and quarantine. Add them now or any time from Edit.SexMale",
+   "errs": []
+  },
+  "add → 🐢 Turtle / Tortoise": {
+   "title": "sheet:Add An Animal",
+   "toast": "",
+   "text": "Add An AnimalBasicsNameSpecies (Optional: type to search the care guide)Life StageHatchlingJuvenileAdultType (Optional: guessed from the species)Snake🦎 Lizard🐸 Amphibian🐢 Turtle / Tortoise🐾 OtherFeedingFeedingEvery N DaysLog Only, No RemindersDon't Track FeedingFeeds Every (Days)Prey (Optional)Every N Days gives due dates and reminders. Log Only keeps a feeding history without them (handy for insect eaters and frogs).Last Fed (Optional)Last Shed (Optional)Moving in an animal you already keep? Its last feed and shed start its reminders on the right day.More Details (Optional)Sex, morph, freezer feeder, care schedule, targets, gear and quarantine. Add them now or any time from Edit.SexMale",
+   "errs": []
+  },
+  "add → 🐾 Other": {
+   "title": "sheet:Add An Animal",
+   "toast": "",
+   "text": "Add An AnimalBasicsNameSpecies (Optional: type to search the care guide)Life StageHatchlingJuvenileAdultType (Optional: guessed from the species)Snake🦎 Lizard🐸 Amphibian🐢 Turtle / Tortoise🐾 OtherFeedingFeedingEvery N DaysLog Only, No RemindersDon't Track FeedingFeeds Every (Days)Prey (Optional)Every N Days gives due dates and reminders. Log Only keeps a feeding history without them (handy for insect eaters and frogs).Last Fed (Optional)Last Shed (Optional)Moving in an animal you already keep? Its last feed and shed start its reminders on the right day.More Details (Optional)Sex, morph, freezer feeder, care schedule, targets, gear and quarantine. Add them now or any time from Edit.SexMale",
+   "errs": []
+  },
+  "add → Feeding": {
+   "title": "sheet:Add An Animal",
+   "toast": "",
+   "text": "Add An AnimalBasicsNameSpecies (Optional: type to search the care guide)Life StageHatchlingJuvenileAdultType (Optional: guessed from the species)Snake🦎 Lizard🐸 Amphibian🐢 Turtle / Tortoise🐾 OtherFeedingFeedingEvery N DaysLog Only, No RemindersDon't Track FeedingFeeds Every (Days)Prey (Optional)Every N Days gives due dates and reminders. Log Only keeps a feeding history without them (handy for insect eaters and frogs).Last Fed (Optional)Last Shed (Optional)Moving in an animal you already keep? Its last feed and shed start its reminders on the right day.More Details (Optional)Sex, morph, freezer feeder, care schedule, targets, gear and quarantine. Add them now or any time from Edit.SexMale",
+   "errs": []
+  },
+  "add → Every N Days": {
+   "title": "sheet:Add An Animal",
+   "toast": "",
+   "text": "Add An AnimalBasicsNameSpecies (Optional: type to search the care guide)Life StageHatchlingJuvenileAdultType (Optional: guessed from the species)Snake🦎 Lizard🐸 Amphibian🐢 Turtle / Tortoise🐾 OtherFeedingFeedingEvery N DaysLog Only, No RemindersDon't Track FeedingFeeds Every (Days)Prey (Optional)Every N Days gives due dates and reminders. Log Only keeps a feeding history without them (handy for insect eaters and frogs).Last Fed (Optional)Last Shed (Optional)Moving in an animal you already keep? Its last feed and shed start its reminders on the right day.More Details (Optional)Sex, morph, freezer feeder, care schedule, targets, gear and quarantine. Add them now or any time from Edit.SexMale",
+   "errs": []
+  },
+  "add → Log Only, No Reminders": {
+   "title": "sheet:Add An Animal",
+   "toast": "",
+   "text": "Add An AnimalBasicsNameSpecies (Optional: type to search the care guide)Life StageHatchlingJuvenileAdultType (Optional: guessed from the species)Snake🦎 Lizard🐸 Amphibian🐢 Turtle / Tortoise🐾 OtherFeedingFeedingEvery N DaysLog Only, No RemindersDon't Track FeedingFeeds Every (Days)Prey (Optional)Every N Days gives due dates and reminders. Log Only keeps a feeding history without them (handy for insect eaters and frogs).Last Fed (Optional)Last Shed (Optional)Moving in an animal you already keep? Its last feed and shed start its reminders on the right day.More Details (Optional)Sex, morph, freezer feeder, care schedule, targets, gear and quarantine. Add them now or any time from Edit.SexMale",
+   "errs": []
+  },
+  "add → Don't Track Feeding": {
+   "title": "sheet:Add An Animal",
+   "toast": "",
+   "text": "Add An AnimalBasicsNameSpecies (Optional: type to search the care guide)Life StageHatchlingJuvenileAdultType (Optional: guessed from the species)Snake🦎 Lizard🐸 Amphibian🐢 Turtle / Tortoise🐾 OtherFeedingFeedingEvery N DaysLog Only, No RemindersDon't Track FeedingFeeds Every (Days)Prey (Optional)Every N Days gives due dates and reminders. Log Only keeps a feeding history without them (handy for insect eaters and frogs).Last Fed (Optional)Last Shed (Optional)Moving in an animal you already keep? Its last feed and shed start its reminders on the right day.More Details (Optional)Sex, morph, freezer feeder, care schedule, targets, gear and quarantine. Add them now or any time from Edit.SexMale",
+   "errs": []
+  },
+  "add → More Details (Optional)": {
+   "title": "sheet:Add An Animal",
+   "toast": "",
+   "text": "Add An AnimalBasicsNameSpecies (Optional: type to search the care guide)Life StageHatchlingJuvenileAdultType (Optional: guessed from the species)Snake🦎 Lizard🐸 Amphibian🐢 Turtle / Tortoise🐾 OtherFeedingFeedingEvery N DaysLog Only, No RemindersDon't Track FeedingFeeds Every (Days)Prey (Optional)Every N Days gives due dates and reminders. Log Only keeps a feeding history without them (handy for insect eaters and frogs).Last Fed (Optional)Last Shed (Optional)Moving in an animal you already keep? Its last feed and shed start its reminders on the right day.More Details (Optional)Sex, morph, freezer feeder, care schedule, targets, gear and quarantine. Add them now or any time from Edit.SexMale",
+   "errs": []
+  },
+  "add → Male": {
+   "title": "sheet:Add An Animal",
+   "toast": "",
+   "text": "Add An AnimalBasicsNameSpecies (Optional: type to search the care guide)Life StageHatchlingJuvenileAdultType (Optional: guessed from the species)Snake🦎 Lizard🐸 Amphibian🐢 Turtle / Tortoise🐾 OtherFeedingFeedingEvery N DaysLog Only, No RemindersDon't Track FeedingFeeds Every (Days)Prey (Optional)Every N Days gives due dates and reminders. Log Only keeps a feeding history without them (handy for insect eaters and frogs).Last Fed (Optional)Last Shed (Optional)Moving in an animal you already keep? Its last feed and shed start its reminders on the right day.More Details (Optional)Sex, morph, freezer feeder, care schedule, targets, gear and quarantine. Add them now or any time from Edit.SexMale",
+   "errs": []
+  },
+  "add → Female": {
+   "title": "sheet:Add An Animal",
+   "toast": "",
+   "text": "Add An AnimalBasicsNameSpecies (Optional: type to search the care guide)Life StageHatchlingJuvenileAdultType (Optional: guessed from the species)Snake🦎 Lizard🐸 Amphibian🐢 Turtle / Tortoise🐾 OtherFeedingFeedingEvery N DaysLog Only, No RemindersDon't Track FeedingFeeds Every (Days)Prey (Optional)Every N Days gives due dates and reminders. Log Only keeps a feeding history without them (handy for insect eaters and frogs).Last Fed (Optional)Last Shed (Optional)Moving in an animal you already keep? Its last feed and shed start its reminders on the right day.More Details (Optional)Sex, morph, freezer feeder, care schedule, targets, gear and quarantine. Add them now or any time from Edit.SexMale",
+   "errs": []
+  },
+  "add → Unknown": {
+   "title": "sheet:Add An Animal",
+   "toast": "",
+   "text": "Add An AnimalBasicsNameSpecies (Optional: type to search the care guide)Life StageHatchlingJuvenileAdultType (Optional: guessed from the species)Snake🦎 Lizard🐸 Amphibian🐢 Turtle / Tortoise🐾 OtherFeedingFeedingEvery N DaysLog Only, No RemindersDon't Track FeedingFeeds Every (Days)Prey (Optional)Every N Days gives due dates and reminders. Log Only keeps a feeding history without them (handy for insect eaters and frogs).Last Fed (Optional)Last Shed (Optional)Moving in an animal you already keep? Its last feed and shed start its reminders on the right day.More Details (Optional)Sex, morph, freezer feeder, care schedule, targets, gear and quarantine. Add them now or any time from Edit.SexMale",
+   "errs": []
+  },
+  "add → Every N Days #2": {
+   "title": "sheet:Add An Animal",
+   "toast": "",
+   "text": "Add An AnimalBasicsNameSpecies (Optional: type to search the care guide)Life StageHatchlingJuvenileAdultType (Optional: guessed from the species)Snake🦎 Lizard🐸 Amphibian🐢 Turtle / Tortoise🐾 OtherFeedingFeedingEvery N DaysLog Only, No RemindersDon't Track FeedingFeeds Every (Days)Prey (Optional)Every N Days gives due dates and reminders. Log Only keeps a feeding history without them (handy for insect eaters and frogs).Last Fed (Optional)Last Shed (Optional)Moving in an animal you already keep? Its last feed and shed start its reminders on the right day.More Details (Optional)Sex, morph, freezer feeder, care schedule, targets, gear and quarantine. Add them now or any time from Edit.SexMale",
+   "errs": []
+  },
+  "add → Saturday After Payday": {
+   "title": "sheet:Add An Animal",
+   "toast": "",
+   "text": "Add An AnimalBasicsNameSpecies (Optional: type to search the care guide)Life StageHatchlingJuvenileAdultType (Optional: guessed from the species)Snake🦎 Lizard🐸 Amphibian🐢 Turtle / Tortoise🐾 OtherFeedingFeedingEvery N DaysLog Only, No RemindersDon't Track FeedingFeeds Every (Days)Prey (Optional)Every N Days gives due dates and reminders. Log Only keeps a feeding history without them (handy for insect eaters and frogs).Last Fed (Optional)Last Shed (Optional)Moving in an animal you already keep? Its last feed and shed start its reminders on the right day.More Details (Optional)Sex, morph, freezer feeder, care schedule, targets, gear and quarantine. Add them now or any time from Edit.SexMale",
+   "errs": []
+  },
+  "add → Add And Start Another": {
+   "title": "sheet:Add An Animal",
+   "toast": "",
+   "text": "Add An AnimalBasicsNameSpecies (Optional: type to search the care guide)Life StageHatchlingJuvenileAdultType (Optional: guessed from the species)Snake🦎 Lizard🐸 Amphibian🐢 Turtle / Tortoise🐾 OtherFeedingFeedingEvery N DaysLog Only, No RemindersDon't Track FeedingFeeds Every (Days)Prey (Optional)Every N Days gives due dates and reminders. Log Only keeps a feeding history without them (handy for insect eaters and frogs).Last Fed (Optional)Last Shed (Optional)Moving in an animal you already keep? Its last feed and shed start its reminders on the right day.More Details (Optional)Sex, morph, freezer feeder, care schedule, targets, gear and quarantine. Add them now or any time from Edit.SexMale",
+   "errs": []
+  },
+  "add → Cancel": {
+   "title": "page:Corkbark",
+   "toast": "",
+   "text": "CorkbarkYou're Looking At Sample AnimalsMade up to show how Corkbark works. They stay on this phone, aren't in backups and don't count toward your free animals.Remove SamplesKeep Them3Animals2Feeds Due1Feed Overdue3Care DueAll 3Snakes 1Lizards 1Amphibians 1Your AnimalsSnakes🐍Sample: NoodleBall Python ♂Feed Overdue 2dFeed Overdue Since Dec 22⚖️ 395 g (13.9 oz)Lizards🦎Sample: MangoLeopard Gecko ♀Feed Due Today⚖️ 68 g (2.4 oz)Amphibians🐸Sample: AzulBlue Poison Dart FrogLast Fed Yesterday💧 88%LogAnimalsToday5, 5 DueLogMoneyMore ✅ Added 3 Sample Animals: Remove Them Any Time From The BannerUndo",
+   "errs": []
+  },
+  "add → Add Animal": {
+   "title": "sheet:Add An Animal",
+   "toast": "",
+   "text": "Add An AnimalBasicsNameSpecies (Optional: type to search the care guide)Life StageHatchlingJuvenileAdultType (Optional: guessed from the species)Snake🦎 Lizard🐸 Amphibian🐢 Turtle / Tortoise🐾 OtherFeedingFeedingEvery N DaysLog Only, No RemindersDon't Track FeedingFeeds Every (Days)Prey (Optional)Every N Days gives due dates and reminders. Log Only keeps a feeding history without them (handy for insect eaters and frogs).Last Fed (Optional)Last Shed (Optional)Moving in an animal you already keep? Its last feed and shed start its reminders on the right day.More Details (Optional)Sex, morph, freezer feeder, care schedule, targets, gear and quarantine. Add them now or any time from Edit.SexMale",
+   "errs": []
+  },
+  "logsheet → Fed": {
+   "title": "sheet:Log For Sample: Mango",
+   "toast": "",
+   "text": "Log For Sample: MangoAnimalSample: MangoSample: NoodleSample: AzulWhat HappenedFedRefusedWeightShedCareWasteHandledCleanedVetMedicationPairedClutch LaidTemp / HumidityNoteFood (Optional)Fruit FliesSpringtailsCricketsDubia RoachesBlack Soldier Fly LarvaeMealwormsIsopodsNightcrawlersFruit DietHow Many (Optional)DustingPlainCalciumCalcium + D3MultivitaminDateNote (Optional)CancelSave",
+   "errs": []
+  },
+  "logsheet → Refused": {
+   "title": "sheet:Log For Sample: Mango",
+   "toast": "",
+   "text": "‹ BackLog For Sample: MangoAnimalSample: MangoSample: NoodleSample: AzulWhat HappenedFedRefusedWeightShedCareWasteHandledCleanedVetMedicationPairedClutch LaidTemp / HumidityNoteFood (Optional)Fruit FliesSpringtailsCricketsDubia RoachesBlack Soldier Fly LarvaeMealwormsIsopodsNightcrawlersFruit DietDateNote (Optional)CancelSave",
+   "errs": []
+  },
+  "logsheet → Weight": {
+   "title": "sheet:Log For Sample: Mango",
+   "toast": "",
+   "text": "‹ BackLog For Sample: MangoAnimalSample: MangoSample: NoodleSample: AzulWhat HappenedFedRefusedWeightShedCareWasteHandledCleanedVetMedicationPairedClutch LaidTemp / HumidityNoteWeight (g)Last: 68 g (2.4 oz)Length (in) (Optional)DateNote (Optional)CancelSave",
+   "errs": []
+  },
+  "logsheet → Shed": {
+   "title": "sheet:Log For Sample: Mango",
+   "toast": "",
+   "text": "‹ BackLog For Sample: MangoAnimalSample: MangoSample: NoodleSample: AzulWhat HappenedFedRefusedWeightShedCareWasteHandledCleanedVetMedicationPairedClutch LaidTemp / HumidityNoteShedComplete (One Piece)In PiecesStuck ShedEye Caps RetainedDateNote (Optional)CancelSave",
+   "errs": []
+  },
+  "logsheet → Care": {
+   "title": "sheet:Log For Sample: Mango",
+   "toast": "",
+   "text": "‹ BackLog For Sample: MangoAnimalSample: MangoSample: NoodleSample: AzulWhat HappenedFedRefusedWeightShedCareWasteHandledCleanedVetMedicationPairedClutch LaidTemp / HumidityNoteWhatMistingWater ChangeSpot CleanSubstrate ChangeCalcium / VitaminsSoakDateNote (Optional)CancelSave",
+   "errs": []
+  },
+  "logsheet → Waste": {
+   "title": "sheet:Log For Sample: Mango",
+   "toast": "",
+   "text": "‹ BackLog For Sample: MangoAnimalSample: MangoSample: NoodleSample: AzulWhat HappenedFedRefusedWeightShedCareWasteHandledCleanedVetMedicationPairedClutch LaidTemp / HumidityNoteDateNote (Optional)CancelSave",
+   "errs": []
+  },
+  "logsheet → Handled": {
+   "title": "sheet:Log For Sample: Mango",
+   "toast": "",
+   "text": "‹ BackLog For Sample: MangoAnimalSample: MangoSample: NoodleSample: AzulWhat HappenedFedRefusedWeightShedCareWasteHandledCleanedVetMedicationPairedClutch LaidTemp / HumidityNoteDateNote (Optional)CancelSave",
+   "errs": []
+  },
+  "logsheet → Cleaned": {
+   "title": "sheet:Log For Sample: Mango",
+   "toast": "",
+   "text": "‹ BackLog For Sample: MangoAnimalSample: MangoSample: NoodleSample: AzulWhat HappenedFedRefusedWeightShedCareWasteHandledCleanedVetMedicationPairedClutch LaidTemp / HumidityNoteDateNote (Optional)CancelSave",
+   "errs": []
+  },
+  "logsheet → Vet": {
+   "title": "sheet:Log For Sample: Mango",
+   "toast": "",
+   "text": "‹ BackLog For Sample: MangoAnimalSample: MangoSample: NoodleSample: AzulWhat HappenedFedRefusedWeightShedCareWasteHandledCleanedVetMedicationPairedClutch LaidTemp / HumidityNoteFecal Test (Optional)No Fecal TestNegativePositivePendingWhat Was Found (Optional)DateNote (Optional)CancelSave",
+   "errs": []
+  },
+  "logsheet → Medication": {
+   "title": "sheet:Log For Sample: Mango",
+   "toast": "",
+   "text": "‹ BackLog For Sample: MangoAnimalSample: MangoSample: NoodleSample: AzulWhat HappenedFedRefusedWeightShedCareWasteHandledCleanedVetMedicationPairedClutch LaidTemp / HumidityNoteMedicationDose (mL) (Optional)Course (Days) (Optional)With a course, Today asks for a dose each day until it ends. This entry counts as the first dose.DateNote (Optional)CancelSave",
+   "errs": []
+  },
+  "logsheet → Paired": {
+   "title": "sheet:Log Pairing",
+   "toast": "",
+   "text": "‹ BackLog PairingFemaleSample: MangoSample: AzulWhat HappenedPairedLock ObservedGravidPaired WithPick The MaleSample: NoodleSample: AzulNot One Of Mine (Type The Name)DateNote (Optional)CancelSave",
+   "errs": []
+  },
+  "logsheet → Clutch Laid": {
+   "title": "sheet:Log A Clutch",
+   "toast": "",
+   "text": "‹ BackLog A ClutchMotherSample: MangoSample: AzulFather (Optional)Not RecordedSample: NoodleSample: AzulNot One Of Mine (Type The Name)Eggs Or Live YoungEggsLive BirthLaidEggs LaidGood (Optional)Slugs / Infertile (Optional)Leave Good blank to count every egg that isn't a slug. Candling later can change both.Incubator (Optional)IncubatorTemp (°F)Humidity (%)Method (Optional)VermiculitePerliteSpawn FreeHatchRiteSphagnum Moss📖 Checking the care guide for Leopard Gecko…Note (Optional)CancelSave",
+   "errs": []
+  },
+  "logsheet → Temp / Humidity": {
+   "title": "sheet:Log For Sample: Mango",
+   "toast": "",
+   "text": "‹ BackLog For Sample: MangoAnimalSample: MangoSample: NoodleSample: AzulWhat HappenedFedRefusedWeightShedCareWasteHandledCleanedVetMedicationPairedClutch LaidTemp / HumidityNoteTakenDayNightTemp (°F) (Optional)Humidity (%) (Optional)Targets: Day Temp 75–85°F · Basking Temp 88–92°F · Day Humidity 30–40%DateNote (Optional)CancelSave",
+   "errs": []
+  },
+  "logsheet → Note": {
+   "title": "sheet:Log For Sample: Mango",
+   "toast": "",
+   "text": "‹ BackLog For Sample: MangoAnimalSample: MangoSample: NoodleSample: AzulWhat HappenedFedRefusedWeightShedCareWasteHandledCleanedVetMedicationPairedClutch LaidTemp / HumidityNoteDateNote (Optional)CancelSave",
+   "errs": []
+  },
+  "logsheet → Fruit Flies": {
+   "title": "sheet:Log For Sample: Mango",
+   "toast": "",
+   "text": "Log For Sample: MangoAnimalSample: MangoSample: NoodleSample: AzulWhat HappenedFedRefusedWeightShedCareWasteHandledCleanedVetMedicationPairedClutch LaidTemp / HumidityNoteFood (Optional)Fruit FliesSpringtailsCricketsDubia RoachesBlack Soldier Fly LarvaeMealwormsIsopodsNightcrawlersFruit DietHow Many (Optional)DustingPlainCalciumCalcium + D3MultivitaminDateNote (Optional)CancelSave",
+   "errs": []
+  },
+  "logsheet → Springtails": {
+   "title": "sheet:Log For Sample: Mango",
+   "toast": "",
+   "text": "Log For Sample: MangoAnimalSample: MangoSample: NoodleSample: AzulWhat HappenedFedRefusedWeightShedCareWasteHandledCleanedVetMedicationPairedClutch LaidTemp / HumidityNoteFood (Optional)Fruit FliesSpringtailsCricketsDubia RoachesBlack Soldier Fly LarvaeMealwormsIsopodsNightcrawlersFruit DietHow Many (Optional)DustingPlainCalciumCalcium + D3MultivitaminDateNote (Optional)CancelSave",
+   "errs": []
+  },
+  "logsheet → Crickets": {
+   "title": "sheet:Log For Sample: Mango",
+   "toast": "",
+   "text": "Log For Sample: MangoAnimalSample: MangoSample: NoodleSample: AzulWhat HappenedFedRefusedWeightShedCareWasteHandledCleanedVetMedicationPairedClutch LaidTemp / HumidityNoteFood (Optional)Fruit FliesSpringtailsCricketsDubia RoachesBlack Soldier Fly LarvaeMealwormsIsopodsNightcrawlersFruit DietHow Many (Optional)DustingPlainCalciumCalcium + D3MultivitaminDateNote (Optional)CancelSave",
+   "errs": []
+  },
+  "logsheet → Dubia Roaches": {
+   "title": "sheet:Log For Sample: Mango",
+   "toast": "",
+   "text": "Log For Sample: MangoAnimalSample: MangoSample: NoodleSample: AzulWhat HappenedFedRefusedWeightShedCareWasteHandledCleanedVetMedicationPairedClutch LaidTemp / HumidityNoteFood (Optional)Fruit FliesSpringtailsCricketsDubia RoachesBlack Soldier Fly LarvaeMealwormsIsopodsNightcrawlersFruit DietHow Many (Optional)DustingPlainCalciumCalcium + D3MultivitaminDateNote (Optional)CancelSave",
+   "errs": []
+  },
+  "logsheet → Black Soldier Fly Larvae": {
+   "title": "sheet:Log For Sample: Mango",
+   "toast": "",
+   "text": "Log For Sample: MangoAnimalSample: MangoSample: NoodleSample: AzulWhat HappenedFedRefusedWeightShedCareWasteHandledCleanedVetMedicationPairedClutch LaidTemp / HumidityNoteFood (Optional)Fruit FliesSpringtailsCricketsDubia RoachesBlack Soldier Fly LarvaeMealwormsIsopodsNightcrawlersFruit DietHow Many (Optional)DustingPlainCalciumCalcium + D3MultivitaminDateNote (Optional)CancelSave",
+   "errs": []
+  },
+  "logsheet → Mealworms": {
+   "title": "sheet:Log For Sample: Mango",
+   "toast": "",
+   "text": "Log For Sample: MangoAnimalSample: MangoSample: NoodleSample: AzulWhat HappenedFedRefusedWeightShedCareWasteHandledCleanedVetMedicationPairedClutch LaidTemp / HumidityNoteFood (Optional)Fruit FliesSpringtailsCricketsDubia RoachesBlack Soldier Fly LarvaeMealwormsIsopodsNightcrawlersFruit DietHow Many (Optional)DustingPlainCalciumCalcium + D3MultivitaminDateNote (Optional)CancelSave",
+   "errs": []
+  },
+  "logsheet → Isopods": {
+   "title": "sheet:Log For Sample: Mango",
+   "toast": "",
+   "text": "Log For Sample: MangoAnimalSample: MangoSample: NoodleSample: AzulWhat HappenedFedRefusedWeightShedCareWasteHandledCleanedVetMedicationPairedClutch LaidTemp / HumidityNoteFood (Optional)Fruit FliesSpringtailsCricketsDubia RoachesBlack Soldier Fly LarvaeMealwormsIsopodsNightcrawlersFruit DietHow Many (Optional)DustingPlainCalciumCalcium + D3MultivitaminDateNote (Optional)CancelSave",
+   "errs": []
+  },
+  "logsheet → Nightcrawlers": {
+   "title": "sheet:Log For Sample: Mango",
+   "toast": "",
+   "text": "Log For Sample: MangoAnimalSample: MangoSample: NoodleSample: AzulWhat HappenedFedRefusedWeightShedCareWasteHandledCleanedVetMedicationPairedClutch LaidTemp / HumidityNoteFood (Optional)Fruit FliesSpringtailsCricketsDubia RoachesBlack Soldier Fly LarvaeMealwormsIsopodsNightcrawlersFruit DietHow Many (Optional)DustingPlainCalciumCalcium + D3MultivitaminDateNote (Optional)CancelSave",
+   "errs": []
+  },
+  "detail → Edit Sample: Noodle": {
+   "title": "sheet:Edit Sample: Noodle",
+   "toast": "",
+   "text": "Edit Sample: NoodleBasicsNameSpecies (Optional: type to search the care guide)Life StageHatchlingJuvenileAdultType (Optional: guessed from the species)Snake🦎 Lizard🐸 Amphibian🐢 Turtle / Tortoise🐾 OtherFeedingFeedingEvery N DaysLog Only, No RemindersDon't Track FeedingFeeds Every (Days)Prey (Optional)Every N Days gives due dates and reminders. Log Only keeps a feeding history without them (handy for insect eaters and frogs).More Details (Optional)Sex, morph, freezer feeder, care schedule, targets, gear and quarantine. Add them now or any time from Edit.SexMaleFemaleUnknownMorph (Optional)Hets (Optional)Feeding DaysEvery N DaysSaturday After PaydaySet a payday under More → Settings to feed",
+   "errs": []
+  },
+  "detail → Feeding": {
+   "title": "page:Sample: Noodle",
+   "toast": "",
+   "text": "Sample: Noodle🐍Sample: NoodleBall Python · MaleFeedingWeighShedCareAdd A PhotoMoreFedRefusedFed With…RegurgitatedOverviewGrowthHistoryPhotosDetailsFeedingOverdue 2dLast 2 Weeks Ago · Every 7 DaysLast Shed3 Days AgoComplete (One Piece)Weight395 g13.9 oz · 2 Days AgoDay Temp78–82°FNo Reading YetEnclosureBasking Temp88–92°FDay Humidity55–65%Prey SizeLast PreyNo Prey Weight YetTarget10–15% Of 395 g (13.9 oz) (Growing Rule)Aim For39.5–59.3 g (1.39–2.09 oz)Weight📈 Up 43 g (1.52 oz) In 28 Days395 g (13.9 oz)310 g (10.9 oz)Oct 25 → Dec 22See Growth Charts ›ShedsAverageNeeds Two ShedsDec 21What's NormalRefusals are common in ball pythons, especially in winter, in blue or in breeding season; check w",
+   "errs": []
+  },
+  "detail → Weigh": {
+   "title": "sheet:Log For Sample: Noodle",
+   "toast": "",
+   "text": "Log For Sample: NoodleAnimalSample: MangoSample: NoodleSample: AzulWhat HappenedFedRefusedWeightShedIn BlueCareWasteHandledCleanedVetMedicationPairedClutch LaidTemp / HumidityNoteWeight (g)Last: 395 g (13.9 oz)Length (in) (Optional)DateNote (Optional)CancelSave",
+   "errs": []
+  },
+  "detail → Shed": {
+   "title": "page:Sample: Noodle",
+   "toast": "",
+   "text": "Sample: Noodle🐍Sample: NoodleBall Python · MaleFeedingWeighShedCareAdd A PhotoMoreShedIn BlueOverviewGrowthHistoryPhotosDetailsFeedingOverdue 2dLast 2 Weeks Ago · Every 7 DaysLast Shed3 Days AgoComplete (One Piece)Weight395 g13.9 oz · 2 Days AgoDay Temp78–82°FNo Reading YetEnclosureBasking Temp88–92°FDay Humidity55–65%Prey SizeLast PreyNo Prey Weight YetTarget10–15% Of 395 g (13.9 oz) (Growing Rule)Aim For39.5–59.3 g (1.39–2.09 oz)Weight📈 Up 43 g (1.52 oz) In 28 Days395 g (13.9 oz)310 g (10.9 oz)Oct 25 → Dec 22See Growth Charts ›ShedsAverageNeeds Two ShedsDec 21What's NormalRefusals are common in ball pythons, especially in winter, in blue or in breeding season; check weight and temperatur",
+   "errs": []
+  },
+  "detail → Care": {
+   "title": "page:Sample: Noodle",
+   "toast": "",
+   "text": "Sample: Noodle🐍Sample: NoodleBall Python · MaleFeedingWeighShedCareAdd A PhotoMoreMistingWater ChangeSpot CleanSubstrate ChangeCalcium / VitaminsSoakOther Care…OverviewGrowthHistoryPhotosDetailsFeedingOverdue 2dLast 2 Weeks Ago · Every 7 DaysLast Shed3 Days AgoComplete (One Piece)Weight395 g13.9 oz · 2 Days AgoDay Temp78–82°FNo Reading YetEnclosureBasking Temp88–92°FDay Humidity55–65%Prey SizeLast PreyNo Prey Weight YetTarget10–15% Of 395 g (13.9 oz) (Growing Rule)Aim For39.5–59.3 g (1.39–2.09 oz)Weight📈 Up 43 g (1.52 oz) In 28 Days395 g (13.9 oz)310 g (10.9 oz)Oct 25 → Dec 22See Growth Charts ›ShedsAverageNeeds Two ShedsDec 21What's NormalRefusals are common in ball pythons, especially in",
+   "errs": []
+  },
+  "detail → More": {
+   "title": "sheet:Log For Sample: Noodle",
+   "toast": "",
+   "text": "Log For Sample: NoodleAnimalSample: MangoSample: NoodleSample: AzulWhat HappenedFedRefusedWeightShedIn BlueCareWasteHandledCleanedVetMedicationPairedClutch LaidTemp / HumidityNoteRodent (Optional: fills Prey and its usual weight)Pinky Mouse 2 gFuzzy Mouse 4 gHopper Mouse 10 gWeaned Mouse 14 gAdult Mouse 25 gRat Pup 12 gWeaned Rat 30 gSmall Rat 65 gMedium Rat 120 gLarge Rat 250 gAim For 39.5–59.3 g (10–15% Of 395 g (13.9 oz))Prey (Optional)Prey Weight (g) (Optional)DateNote (Optional)CancelSave",
+   "errs": []
+  },
+  "detail → Feeding: Overdue 2d, Last 2 Weeks Ago, Every 7 Days. Log Fee": {
+   "title": "sheet:Log For Sample: Noodle",
+   "toast": "",
+   "text": "Log For Sample: NoodleAnimalSample: MangoSample: NoodleSample: AzulWhat HappenedFedRefusedWeightShedIn BlueCareWasteHandledCleanedVetMedicationPairedClutch LaidTemp / HumidityNoteRodent (Optional: fills Prey and its usual weight)Pinky Mouse 2 gFuzzy Mouse 4 gHopper Mouse 10 gWeaned Mouse 14 gAdult Mouse 25 gRat Pup 12 gWeaned Rat 30 gSmall Rat 65 gMedium Rat 120 gLarge Rat 250 gAim For 39.5–59.3 g (10–15% Of 395 g (13.9 oz))Prey (Optional)Prey Weight (g) (Optional)DateNote (Optional)CancelSave",
+   "errs": []
+  },
+  "detail → Last Shed: 3 Days Ago, Complete (One Piece). Log Shed": {
+   "title": "sheet:Log For Sample: Noodle",
+   "toast": "",
+   "text": "Log For Sample: NoodleAnimalSample: MangoSample: NoodleSample: AzulWhat HappenedFedRefusedWeightShedIn BlueCareWasteHandledCleanedVetMedicationPairedClutch LaidTemp / HumidityNoteShedComplete (One Piece)In PiecesStuck ShedEye Caps RetainedDateNote (Optional)CancelSave",
+   "errs": []
+  },
+  "detail → Weight: 395 g, 13.9 oz, 2 Days Ago. Log Weight": {
+   "title": "sheet:Log For Sample: Noodle",
+   "toast": "",
+   "text": "Log For Sample: NoodleAnimalSample: MangoSample: NoodleSample: AzulWhat HappenedFedRefusedWeightShedIn BlueCareWasteHandledCleanedVetMedicationPairedClutch LaidTemp / HumidityNoteWeight (g)Last: 395 g (13.9 oz)Length (in) (Optional)DateNote (Optional)CancelSave",
+   "errs": []
+  },
+  "detail → Day Temp: 78–82°F, No Reading Yet. Log Temp / Humidity": {
+   "title": "sheet:Log For Sample: Noodle",
+   "toast": "",
+   "text": "Log For Sample: NoodleAnimalSample: MangoSample: NoodleSample: AzulWhat HappenedFedRefusedWeightShedIn BlueCareWasteHandledCleanedVetMedicationPairedClutch LaidTemp / HumidityNoteTakenDayNightTemp (°F) (Optional)Humidity (%) (Optional)Targets: Day Temp 78–82°F · Basking Temp 88–92°F · Day Humidity 55–65%DateNote (Optional)CancelSave",
+   "errs": []
+  },
+  "detail → Ball Python Care Guide": {
+   "title": "page:Sample: Noodle",
+   "toast": "",
+   "text": "Sample: Noodle🐍Sample: NoodleBall Python · MaleFeedingWeighShedCareAdd A PhotoMoreOverviewGrowthHistoryPhotosDetailsFeedingOverdue 2dLast 2 Weeks Ago · Every 7 DaysLast Shed3 Days AgoComplete (One Piece)Weight395 g13.9 oz · 2 Days AgoDay Temp78–82°FNo Reading YetEnclosureBasking Temp88–92°FDay Humidity55–65%Prey SizeLast PreyNo Prey Weight YetTarget10–15% Of 395 g (13.9 oz) (Growing Rule)Aim For39.5–59.3 g (1.39–2.09 oz)Weight📈 Up 43 g (1.52 oz) In 28 Days395 g (13.9 oz)310 g (10.9 oz)Oct 25 → Dec 22See Growth Charts ›ShedsAverageNeeds Two ShedsDec 21What's NormalRefusals are common in ball pythons, especially in winter, in blue or in breeding season; check weight and temperatures, and a h",
+   "errs": []
+  },
+  "detail → Add A Job": {
+   "title": "sheet:Add A Job",
+   "toast": "",
+   "text": "Add A JobSample: Noodle · Jobs of your own, beside feeding and care: they show on Today and in reminders when due. Name RepeatEvery N DaysEvery N WeeksEvery N MonthsOn These DaysJust Once Every How Many Days First Due Notes (Optional) CancelAdd Job",
+   "errs": []
+  },
+  "dtab:0 → Edit Sample: Noodle": {
+   "title": "sheet:Edit Sample: Noodle",
+   "toast": "",
+   "text": "Edit Sample: NoodleBasicsNameSpecies (Optional: type to search the care guide)Life StageHatchlingJuvenileAdultType (Optional: guessed from the species)Snake🦎 Lizard🐸 Amphibian🐢 Turtle / Tortoise🐾 OtherFeedingFeedingEvery N DaysLog Only, No RemindersDon't Track FeedingFeeds Every (Days)Prey (Optional)Every N Days gives due dates and reminders. Log Only keeps a feeding history without them (handy for insect eaters and frogs).More Details (Optional)Sex, morph, freezer feeder, care schedule, targets, gear and quarantine. Add them now or any time from Edit.SexMaleFemaleUnknownMorph (Optional)Hets (Optional)Feeding DaysEvery N DaysSaturday After PaydaySet a payday under More → Settings to feed",
+   "errs": []
+  },
+  "dtab:0 → Feeding": {
+   "title": "page:Sample: Noodle",
+   "toast": "",
+   "text": "Sample: Noodle🐍Sample: NoodleBall Python · MaleFeedingWeighShedCareAdd A PhotoMoreFedRefusedFed With…RegurgitatedOverviewGrowthHistoryPhotosDetailsFeedingOverdue 2dLast 2 Weeks Ago · Every 7 DaysLast Shed3 Days AgoComplete (One Piece)Weight395 g13.9 oz · 2 Days AgoDay Temp78–82°FNo Reading YetEnclosureBasking Temp88–92°FDay Humidity55–65%Prey SizeLast PreyNo Prey Weight YetTarget10–15% Of 395 g (13.9 oz) (Growing Rule)Aim For39.5–59.3 g (1.39–2.09 oz)Weight📈 Up 43 g (1.52 oz) In 28 Days395 g (13.9 oz)310 g (10.9 oz)Oct 25 → Dec 22See Growth Charts ›ShedsAverageNeeds Two ShedsDec 21What's NormalRefusals are common in ball pythons, especially in winter, in blue or in breeding season; check w",
+   "errs": []
+  },
+  "dtab:0 → Weigh": {
+   "title": "sheet:Log For Sample: Noodle",
+   "toast": "",
+   "text": "Log For Sample: NoodleAnimalSample: MangoSample: NoodleSample: AzulWhat HappenedFedRefusedWeightShedIn BlueCareWasteHandledCleanedVetMedicationPairedClutch LaidTemp / HumidityNoteWeight (g)Last: 395 g (13.9 oz)Length (in) (Optional)DateNote (Optional)CancelSave",
+   "errs": []
+  },
+  "dtab:0 → Shed": {
+   "title": "page:Sample: Noodle",
+   "toast": "",
+   "text": "Sample: Noodle🐍Sample: NoodleBall Python · MaleFeedingWeighShedCareAdd A PhotoMoreShedIn BlueOverviewGrowthHistoryPhotosDetailsFeedingOverdue 2dLast 2 Weeks Ago · Every 7 DaysLast Shed3 Days AgoComplete (One Piece)Weight395 g13.9 oz · 2 Days AgoDay Temp78–82°FNo Reading YetEnclosureBasking Temp88–92°FDay Humidity55–65%Prey SizeLast PreyNo Prey Weight YetTarget10–15% Of 395 g (13.9 oz) (Growing Rule)Aim For39.5–59.3 g (1.39–2.09 oz)Weight📈 Up 43 g (1.52 oz) In 28 Days395 g (13.9 oz)310 g (10.9 oz)Oct 25 → Dec 22See Growth Charts ›ShedsAverageNeeds Two ShedsDec 21What's NormalRefusals are common in ball pythons, especially in winter, in blue or in breeding season; check weight and temperatur",
+   "errs": []
+  },
+  "dtab:0 → Care": {
+   "title": "page:Sample: Noodle",
+   "toast": "",
+   "text": "Sample: Noodle🐍Sample: NoodleBall Python · MaleFeedingWeighShedCareAdd A PhotoMoreMistingWater ChangeSpot CleanSubstrate ChangeCalcium / VitaminsSoakOther Care…OverviewGrowthHistoryPhotosDetailsFeedingOverdue 2dLast 2 Weeks Ago · Every 7 DaysLast Shed3 Days AgoComplete (One Piece)Weight395 g13.9 oz · 2 Days AgoDay Temp78–82°FNo Reading YetEnclosureBasking Temp88–92°FDay Humidity55–65%Prey SizeLast PreyNo Prey Weight YetTarget10–15% Of 395 g (13.9 oz) (Growing Rule)Aim For39.5–59.3 g (1.39–2.09 oz)Weight📈 Up 43 g (1.52 oz) In 28 Days395 g (13.9 oz)310 g (10.9 oz)Oct 25 → Dec 22See Growth Charts ›ShedsAverageNeeds Two ShedsDec 21What's NormalRefusals are common in ball pythons, especially in",
+   "errs": []
+  },
+  "dtab:0 → More": {
+   "title": "sheet:Log For Sample: Noodle",
+   "toast": "",
+   "text": "Log For Sample: NoodleAnimalSample: MangoSample: NoodleSample: AzulWhat HappenedFedRefusedWeightShedIn BlueCareWasteHandledCleanedVetMedicationPairedClutch LaidTemp / HumidityNoteRodent (Optional: fills Prey and its usual weight)Pinky Mouse 2 gFuzzy Mouse 4 gHopper Mouse 10 gWeaned Mouse 14 gAdult Mouse 25 gRat Pup 12 gWeaned Rat 30 gSmall Rat 65 gMedium Rat 120 gLarge Rat 250 gAim For 39.5–59.3 g (10–15% Of 395 g (13.9 oz))Prey (Optional)Prey Weight (g) (Optional)DateNote (Optional)CancelSave",
+   "errs": []
+  },
+  "dtab:0 → Feeding: Overdue 2d, Last 2 Weeks Ago, Every 7 Days. Log Fee": {
+   "title": "sheet:Log For Sample: Noodle",
+   "toast": "",
+   "text": "Log For Sample: NoodleAnimalSample: MangoSample: NoodleSample: AzulWhat HappenedFedRefusedWeightShedIn BlueCareWasteHandledCleanedVetMedicationPairedClutch LaidTemp / HumidityNoteRodent (Optional: fills Prey and its usual weight)Pinky Mouse 2 gFuzzy Mouse 4 gHopper Mouse 10 gWeaned Mouse 14 gAdult Mouse 25 gRat Pup 12 gWeaned Rat 30 gSmall Rat 65 gMedium Rat 120 gLarge Rat 250 gAim For 39.5–59.3 g (10–15% Of 395 g (13.9 oz))Prey (Optional)Prey Weight (g) (Optional)DateNote (Optional)CancelSave",
+   "errs": []
+  },
+  "dtab:0 → Last Shed: 3 Days Ago, Complete (One Piece). Log Shed": {
+   "title": "sheet:Log For Sample: Noodle",
+   "toast": "",
+   "text": "Log For Sample: NoodleAnimalSample: MangoSample: NoodleSample: AzulWhat HappenedFedRefusedWeightShedIn BlueCareWasteHandledCleanedVetMedicationPairedClutch LaidTemp / HumidityNoteShedComplete (One Piece)In PiecesStuck ShedEye Caps RetainedDateNote (Optional)CancelSave",
+   "errs": []
+  },
+  "dtab:0 → Weight: 395 g, 13.9 oz, 2 Days Ago. Log Weight": {
+   "title": "sheet:Log For Sample: Noodle",
+   "toast": "",
+   "text": "Log For Sample: NoodleAnimalSample: MangoSample: NoodleSample: AzulWhat HappenedFedRefusedWeightShedIn BlueCareWasteHandledCleanedVetMedicationPairedClutch LaidTemp / HumidityNoteWeight (g)Last: 395 g (13.9 oz)Length (in) (Optional)DateNote (Optional)CancelSave",
+   "errs": []
+  },
+  "dtab:0 → Day Temp: 78–82°F, No Reading Yet. Log Temp / Humidity": {
+   "title": "sheet:Log For Sample: Noodle",
+   "toast": "",
+   "text": "Log For Sample: NoodleAnimalSample: MangoSample: NoodleSample: AzulWhat HappenedFedRefusedWeightShedIn BlueCareWasteHandledCleanedVetMedicationPairedClutch LaidTemp / HumidityNoteTakenDayNightTemp (°F) (Optional)Humidity (%) (Optional)Targets: Day Temp 78–82°F · Basking Temp 88–92°F · Day Humidity 55–65%DateNote (Optional)CancelSave",
+   "errs": []
+  },
+  "dtab:0 → Ball Python Care Guide": {
+   "title": "page:Sample: Noodle",
+   "toast": "",
+   "text": "Sample: Noodle🐍Sample: NoodleBall Python · MaleFeedingWeighShedCareAdd A PhotoMoreOverviewGrowthHistoryPhotosDetailsFeedingOverdue 2dLast 2 Weeks Ago · Every 7 DaysLast Shed3 Days AgoComplete (One Piece)Weight395 g13.9 oz · 2 Days AgoDay Temp78–82°FNo Reading YetEnclosureBasking Temp88–92°FDay Humidity55–65%Prey SizeLast PreyNo Prey Weight YetTarget10–15% Of 395 g (13.9 oz) (Growing Rule)Aim For39.5–59.3 g (1.39–2.09 oz)Weight📈 Up 43 g (1.52 oz) In 28 Days395 g (13.9 oz)310 g (10.9 oz)Oct 25 → Dec 22See Growth Charts ›ShedsAverageNeeds Two ShedsDec 21What's NormalRefusals are common in ball pythons, especially in winter, in blue or in breeding season; check weight and temperatures, and a h",
+   "errs": []
+  },
+  "dtab:0 → Add A Job": {
+   "title": "sheet:Add A Job",
+   "toast": "",
+   "text": "Add A JobSample: Noodle · Jobs of your own, beside feeding and care: they show on Today and in reminders when due. Name RepeatEvery N DaysEvery N WeeksEvery N MonthsOn These DaysJust Once Every How Many Days First Due Notes (Optional) CancelAdd Job",
+   "errs": []
+  },
+  "dtab:1 → Edit Sample: Noodle": {
+   "title": "sheet:Edit Sample: Noodle",
+   "toast": "",
+   "text": "Edit Sample: NoodleBasicsNameSpecies (Optional: type to search the care guide)Life StageHatchlingJuvenileAdultType (Optional: guessed from the species)Snake🦎 Lizard🐸 Amphibian🐢 Turtle / Tortoise🐾 OtherFeedingFeedingEvery N DaysLog Only, No RemindersDon't Track FeedingFeeds Every (Days)Prey (Optional)Every N Days gives due dates and reminders. Log Only keeps a feeding history without them (handy for insect eaters and frogs).More Details (Optional)Sex, morph, freezer feeder, care schedule, targets, gear and quarantine. Add them now or any time from Edit.SexMaleFemaleUnknownMorph (Optional)Hets (Optional)Feeding DaysEvery N DaysSaturday After PaydaySet a payday under More → Settings to feed",
+   "errs": []
+  },
+  "dtab:1 → Feeding": {
+   "title": "page:Sample: Noodle",
+   "toast": "",
+   "text": "Sample: Noodle🐍Sample: NoodleBall Python · MaleFeedingWeighShedCareAdd A PhotoMoreFedRefusedFed With…RegurgitatedOverviewGrowthHistoryPhotosDetailsWeight395 g310 gOct 25, 2026Dec 22, 2026‹Now 395 g (13.9 oz) · Up 43 g (1.52 oz) In 28 Days›ShedsSheds1 Shed LoggedLast Shed 3 Days AgoAverage Needs Two ShedsDec 21, 2026Dec 21, 2026Feedings A MonthJFMAMJJASON1D‹1 In The Last 12 Months · 1 In All›LogAnimalsToday5, 5 DueLogMoneyMore ✅ Added 3 Sample Animals: Remove Them Any Time From The BannerUndo",
+   "errs": []
+  },
+  "dtab:1 → Weigh": {
+   "title": "sheet:Log For Sample: Noodle",
+   "toast": "",
+   "text": "Log For Sample: NoodleAnimalSample: MangoSample: NoodleSample: AzulWhat HappenedFedRefusedWeightShedIn BlueCareWasteHandledCleanedVetMedicationPairedClutch LaidTemp / HumidityNoteWeight (g)Last: 395 g (13.9 oz)Length (in) (Optional)DateNote (Optional)CancelSave",
+   "errs": []
+  },
+  "dtab:1 → Shed": {
+   "title": "page:Sample: Noodle",
+   "toast": "",
+   "text": "Sample: Noodle🐍Sample: NoodleBall Python · MaleFeedingWeighShedCareAdd A PhotoMoreShedIn BlueOverviewGrowthHistoryPhotosDetailsWeight395 g310 gOct 25, 2026Dec 22, 2026‹Now 395 g (13.9 oz) · Up 43 g (1.52 oz) In 28 Days›ShedsSheds1 Shed LoggedLast Shed 3 Days AgoAverage Needs Two ShedsDec 21, 2026Dec 21, 2026Feedings A MonthJFMAMJJASON1D‹1 In The Last 12 Months · 1 In All›LogAnimalsToday5, 5 DueLogMoneyMore ✅ Added 3 Sample Animals: Remove Them Any Time From The BannerUndo",
+   "errs": []
+  },
+  "dtab:1 → Care": {
+   "title": "page:Sample: Noodle",
+   "toast": "",
+   "text": "Sample: Noodle🐍Sample: NoodleBall Python · MaleFeedingWeighShedCareAdd A PhotoMoreMistingWater ChangeSpot CleanSubstrate ChangeCalcium / VitaminsSoakOther Care…OverviewGrowthHistoryPhotosDetailsWeight395 g310 gOct 25, 2026Dec 22, 2026‹Now 395 g (13.9 oz) · Up 43 g (1.52 oz) In 28 Days›ShedsSheds1 Shed LoggedLast Shed 3 Days AgoAverage Needs Two ShedsDec 21, 2026Dec 21, 2026Feedings A MonthJFMAMJJASON1D‹1 In The Last 12 Months · 1 In All›LogAnimalsToday5, 5 DueLogMoneyMore ✅ Added 3 Sample Animals: Remove Them Any Time From The BannerUndo",
+   "errs": []
+  },
+  "dtab:1 → More": {
+   "title": "sheet:Log For Sample: Noodle",
+   "toast": "",
+   "text": "Log For Sample: NoodleAnimalSample: MangoSample: NoodleSample: AzulWhat HappenedFedRefusedWeightShedIn BlueCareWasteHandledCleanedVetMedicationPairedClutch LaidTemp / HumidityNoteRodent (Optional: fills Prey and its usual weight)Pinky Mouse 2 gFuzzy Mouse 4 gHopper Mouse 10 gWeaned Mouse 14 gAdult Mouse 25 gRat Pup 12 gWeaned Rat 30 gSmall Rat 65 gMedium Rat 120 gLarge Rat 250 gAim For 39.5–59.3 g (10–15% Of 395 g (13.9 oz))Prey (Optional)Prey Weight (g) (Optional)DateNote (Optional)CancelSave",
+   "errs": []
+  },
+  "dtab:1 → Previous Point": {
+   "title": "page:Sample: Noodle",
+   "toast": "",
+   "text": "Sample: Noodle🐍Sample: NoodleBall Python · MaleFeedingWeighShedCareAdd A PhotoMoreOverviewGrowthHistoryPhotosDetailsWeight395 g310 gOct 25, 2026Dec 22, 2026‹352 g (12.4 oz) · Nov 24, 2026›ShedsSheds1 Shed LoggedLast Shed 3 Days AgoAverage Needs Two ShedsDec 21, 2026Dec 21, 2026Feedings A MonthJFMAMJJASON1D‹1 In The Last 12 Months · 1 In All›LogAnimalsToday5, 5 DueLogMoneyMore ✅ Added 3 Sample Animals: Remove Them Any Time From The BannerUndo",
+   "errs": []
+  },
+  "dtab:1 → Next Point": {
+   "title": "page:Sample: Noodle",
+   "toast": "",
+   "text": "Sample: Noodle🐍Sample: NoodleBall Python · MaleFeedingWeighShedCareAdd A PhotoMoreOverviewGrowthHistoryPhotosDetailsWeight395 g310 gOct 25, 2026Dec 22, 2026‹395 g (13.9 oz) · Dec 22, 2026›ShedsSheds1 Shed LoggedLast Shed 3 Days AgoAverage Needs Two ShedsDec 21, 2026Dec 21, 2026Feedings A MonthJFMAMJJASON1D‹1 In The Last 12 Months · 1 In All›LogAnimalsToday5, 5 DueLogMoneyMore ✅ Added 3 Sample Animals: Remove Them Any Time From The BannerUndo",
+   "errs": []
+  },
+  "dtab:1 → Previous Point #2": {
+   "title": "page:Sample: Noodle",
+   "toast": "",
+   "text": "Sample: Noodle🐍Sample: NoodleBall Python · MaleFeedingWeighShedCareAdd A PhotoMoreOverviewGrowthHistoryPhotosDetailsWeight395 g310 gOct 25, 2026Dec 22, 2026‹Now 395 g (13.9 oz) · Up 43 g (1.52 oz) In 28 Days›ShedsSheds1 Shed LoggedLast Shed 3 Days AgoAverage Needs Two ShedsDec 21, 2026Dec 21, 2026Feedings A MonthJFMAMJJASON1D‹0 Feedings · Nov 2026›LogAnimalsToday5, 5 DueLogMoneyMore ✅ Added 3 Sample Animals: Remove Them Any Time From The BannerUndo",
+   "errs": []
+  },
+  "dtab:1 → Next Point #2": {
+   "title": "page:Sample: Noodle",
+   "toast": "",
+   "text": "Sample: Noodle🐍Sample: NoodleBall Python · MaleFeedingWeighShedCareAdd A PhotoMoreOverviewGrowthHistoryPhotosDetailsWeight395 g310 gOct 25, 2026Dec 22, 2026‹Now 395 g (13.9 oz) · Up 43 g (1.52 oz) In 28 Days›ShedsSheds1 Shed LoggedLast Shed 3 Days AgoAverage Needs Two ShedsDec 21, 2026Dec 21, 2026Feedings A MonthJFMAMJJASON1D‹1 Feeding · Dec 2026›LogAnimalsToday5, 5 DueLogMoneyMore ✅ Added 3 Sample Animals: Remove Them Any Time From The BannerUndo",
+   "errs": []
+  },
+  "dtab:2 → Edit Sample: Noodle": {
+   "title": "sheet:Edit Sample: Noodle",
+   "toast": "",
+   "text": "Edit Sample: NoodleBasicsNameSpecies (Optional: type to search the care guide)Life StageHatchlingJuvenileAdultType (Optional: guessed from the species)Snake🦎 Lizard🐸 Amphibian🐢 Turtle / Tortoise🐾 OtherFeedingFeedingEvery N DaysLog Only, No RemindersDon't Track FeedingFeeds Every (Days)Prey (Optional)Every N Days gives due dates and reminders. Log Only keeps a feeding history without them (handy for insect eaters and frogs).More Details (Optional)Sex, morph, freezer feeder, care schedule, targets, gear and quarantine. Add them now or any time from Edit.SexMaleFemaleUnknownMorph (Optional)Hets (Optional)Feeding DaysEvery N DaysSaturday After PaydaySet a payday under More → Settings to feed",
+   "errs": []
+  },
+  "dtab:2 → Feeding": {
+   "title": "page:Sample: Noodle",
+   "toast": "",
+   "text": "Sample: Noodle🐍Sample: NoodleBall Python · MaleFeedingWeighShedCareAdd A PhotoMoreFedRefusedFed With…RegurgitatedOverviewGrowthHistoryPhotosDetailsDec 22Weighed · 395 g (13.9 oz)Dec 21Shed · Complete (One Piece)Dec 16In BlueDec 15Refused · Small RatDec 8Fed · Small RatNov 24Weighed · 352 g (12.4 oz)Oct 25Weighed · 310 g (10.9 oz)Jun 7Purchase · Ball Python−$120AnimalsToday5, 5 DueLogMoneyMore ✅ Added 3 Sample Animals: Remove Them Any Time From The BannerUndo",
+   "errs": []
+  },
+  "dtab:2 → Weigh": {
+   "title": "sheet:Log For Sample: Noodle",
+   "toast": "",
+   "text": "Log For Sample: NoodleAnimalSample: MangoSample: NoodleSample: AzulWhat HappenedFedRefusedWeightShedIn BlueCareWasteHandledCleanedVetMedicationPairedClutch LaidTemp / HumidityNoteWeight (g)Last: 395 g (13.9 oz)Length (in) (Optional)DateNote (Optional)CancelSave",
+   "errs": []
+  },
+  "dtab:2 → Shed": {
+   "title": "page:Sample: Noodle",
+   "toast": "",
+   "text": "Sample: Noodle🐍Sample: NoodleBall Python · MaleFeedingWeighShedCareAdd A PhotoMoreShedIn BlueOverviewGrowthHistoryPhotosDetailsDec 22Weighed · 395 g (13.9 oz)Dec 21Shed · Complete (One Piece)Dec 16In BlueDec 15Refused · Small RatDec 8Fed · Small RatNov 24Weighed · 352 g (12.4 oz)Oct 25Weighed · 310 g (10.9 oz)Jun 7Purchase · Ball Python−$120AnimalsToday5, 5 DueLogMoneyMore ✅ Added 3 Sample Animals: Remove Them Any Time From The BannerUndo",
+   "errs": []
+  },
+  "dtab:2 → Care": {
+   "title": "page:Sample: Noodle",
+   "toast": "",
+   "text": "Sample: Noodle🐍Sample: NoodleBall Python · MaleFeedingWeighShedCareAdd A PhotoMoreMistingWater ChangeSpot CleanSubstrate ChangeCalcium / VitaminsSoakOther Care…OverviewGrowthHistoryPhotosDetailsDec 22Weighed · 395 g (13.9 oz)Dec 21Shed · Complete (One Piece)Dec 16In BlueDec 15Refused · Small RatDec 8Fed · Small RatNov 24Weighed · 352 g (12.4 oz)Oct 25Weighed · 310 g (10.9 oz)Jun 7Purchase · Ball Python−$120AnimalsToday5, 5 DueLogMoneyMore ✅ Added 3 Sample Animals: Remove Them Any Time From The BannerUndo",
+   "errs": []
+  },
+  "dtab:2 → More": {
+   "title": "sheet:Log For Sample: Noodle",
+   "toast": "",
+   "text": "Log For Sample: NoodleAnimalSample: MangoSample: NoodleSample: AzulWhat HappenedFedRefusedWeightShedIn BlueCareWasteHandledCleanedVetMedicationPairedClutch LaidTemp / HumidityNoteRodent (Optional: fills Prey and its usual weight)Pinky Mouse 2 gFuzzy Mouse 4 gHopper Mouse 10 gWeaned Mouse 14 gAdult Mouse 25 gRat Pup 12 gWeaned Rat 30 gSmall Rat 65 gMedium Rat 120 gLarge Rat 250 gAim For 39.5–59.3 g (10–15% Of 395 g (13.9 oz))Prey (Optional)Prey Weight (g) (Optional)DateNote (Optional)CancelSave",
+   "errs": []
+  },
+  "dtab:2 → Edit Entry": {
+   "title": "sheet:Edit Sample: Noodle · Weighed",
+   "toast": "",
+   "text": "Edit Sample: Noodle · WeighedWeight (g)Length (in) (Optional)DateNote (Optional)CancelSave Changes",
+   "errs": []
+  },
+  "dtab:2 → Edit Entry #2": {
+   "title": "sheet:Edit Sample: Noodle · Shed",
+   "toast": "",
+   "text": "Edit Sample: Noodle · ShedShedComplete (One Piece)In PiecesStuck ShedEye Caps RetainedDateNote (Optional)CancelSave Changes",
+   "errs": []
+  },
+  "dtab:2 → Edit Entry #3": {
+   "title": "sheet:Edit Sample: Noodle · In Blue",
+   "toast": "",
+   "text": "Edit Sample: Noodle · In BlueDateNote (Optional)CancelSave Changes",
+   "errs": []
+  },
+  "dtab:2 → Edit Entry #4": {
+   "title": "sheet:Edit Sample: Noodle · Refused",
+   "toast": "",
+   "text": "Edit Sample: Noodle · RefusedResultFedRefusedPrey (Optional)Prey Weight (g) (Optional)How Many (Optional) Dusted (Calcium / Vitamins)DateNote (Optional)CancelSave Changes",
+   "errs": []
+  },
+  "dtab:2 → Edit Entry #5": {
+   "title": "sheet:Edit Sample: Noodle · Fed",
+   "toast": "",
+   "text": "Edit Sample: Noodle · FedResultFedRefusedPrey (Optional)Prey Weight (g) (Optional)How Many (Optional) Dusted (Calcium / Vitamins)DateNote (Optional)CancelSave Changes",
+   "errs": []
+  },
+  "dtab:2 → Edit Entry #6": {
+   "title": "sheet:Edit Sample: Noodle · Weighed",
+   "toast": "",
+   "text": "Edit Sample: Noodle · WeighedWeight (g)Length (in) (Optional)DateNote (Optional)CancelSave Changes",
+   "errs": []
+  },
+  "dtab:2 → Edit Entry #7": {
+   "title": "sheet:Edit Sample: Noodle · Weighed",
+   "toast": "",
+   "text": "Edit Sample: Noodle · WeighedWeight (g)Length (in) (Optional)DateNote (Optional)CancelSave Changes",
+   "errs": []
+  },
+  "dtab:2 → Edit Entry #8": {
+   "title": "sheet:Edit Sample: Noodle · Purchase",
+   "toast": "",
+   "text": "Edit Sample: Noodle · PurchaseWhatCost $How Many (Optional)DateNote (Optional)CancelSave Changes",
+   "errs": []
+  },
+  "dtab:3 → Edit Sample: Noodle": {
+   "title": "sheet:Edit Sample: Noodle",
+   "toast": "",
+   "text": "Edit Sample: NoodleBasicsNameSpecies (Optional: type to search the care guide)Life StageHatchlingJuvenileAdultType (Optional: guessed from the species)Snake🦎 Lizard🐸 Amphibian🐢 Turtle / Tortoise🐾 OtherFeedingFeedingEvery N DaysLog Only, No RemindersDon't Track FeedingFeeds Every (Days)Prey (Optional)Every N Days gives due dates and reminders. Log Only keeps a feeding history without them (handy for insect eaters and frogs).More Details (Optional)Sex, morph, freezer feeder, care schedule, targets, gear and quarantine. Add them now or any time from Edit.SexMaleFemaleUnknownMorph (Optional)Hets (Optional)Feeding DaysEvery N DaysSaturday After PaydaySet a payday under More → Settings to feed",
+   "errs": []
+  },
+  "dtab:3 → Feeding": {
+   "title": "page:Sample: Noodle",
+   "toast": "",
+   "text": "Sample: Noodle🐍Sample: NoodleBall Python · MaleFeedingWeighShedCareAdd A PhotoMoreFedRefusedFed With…RegurgitatedOverviewGrowthHistoryPhotosDetails📷No Photos YetAdd a photo now and then to see how Sample: Noodle grows. Every photo is kept here, newest first.Add A PhotoLogAnimalsToday5, 5 DueLogMoneyMore ✅ Added 3 Sample Animals: Remove Them Any Time From The BannerUndo",
+   "errs": []
+  },
+  "dtab:3 → Weigh": {
+   "title": "sheet:Log For Sample: Noodle",
+   "toast": "",
+   "text": "Log For Sample: NoodleAnimalSample: MangoSample: NoodleSample: AzulWhat HappenedFedRefusedWeightShedIn BlueCareWasteHandledCleanedVetMedicationPairedClutch LaidTemp / HumidityNoteWeight (g)Last: 395 g (13.9 oz)Length (in) (Optional)DateNote (Optional)CancelSave",
+   "errs": []
+  },
+  "dtab:3 → Shed": {
+   "title": "page:Sample: Noodle",
+   "toast": "",
+   "text": "Sample: Noodle🐍Sample: NoodleBall Python · MaleFeedingWeighShedCareAdd A PhotoMoreShedIn BlueOverviewGrowthHistoryPhotosDetails📷No Photos YetAdd a photo now and then to see how Sample: Noodle grows. Every photo is kept here, newest first.Add A PhotoLogAnimalsToday5, 5 DueLogMoneyMore ✅ Added 3 Sample Animals: Remove Them Any Time From The BannerUndo",
+   "errs": []
+  },
+  "dtab:3 → Care": {
+   "title": "page:Sample: Noodle",
+   "toast": "",
+   "text": "Sample: Noodle🐍Sample: NoodleBall Python · MaleFeedingWeighShedCareAdd A PhotoMoreMistingWater ChangeSpot CleanSubstrate ChangeCalcium / VitaminsSoakOther Care…OverviewGrowthHistoryPhotosDetails📷No Photos YetAdd a photo now and then to see how Sample: Noodle grows. Every photo is kept here, newest first.Add A PhotoLogAnimalsToday5, 5 DueLogMoneyMore ✅ Added 3 Sample Animals: Remove Them Any Time From The BannerUndo",
+   "errs": []
+  },
+  "dtab:3 → More": {
+   "title": "sheet:Log For Sample: Noodle",
+   "toast": "",
+   "text": "Log For Sample: NoodleAnimalSample: MangoSample: NoodleSample: AzulWhat HappenedFedRefusedWeightShedIn BlueCareWasteHandledCleanedVetMedicationPairedClutch LaidTemp / HumidityNoteRodent (Optional: fills Prey and its usual weight)Pinky Mouse 2 gFuzzy Mouse 4 gHopper Mouse 10 gWeaned Mouse 14 gAdult Mouse 25 gRat Pup 12 gWeaned Rat 30 gSmall Rat 65 gMedium Rat 120 gLarge Rat 250 gAim For 39.5–59.3 g (10–15% Of 395 g (13.9 oz))Prey (Optional)Prey Weight (g) (Optional)DateNote (Optional)CancelSave",
+   "errs": []
+  },
+  "dtab:4 → Edit Sample: Noodle": {
+   "title": "sheet:Edit Sample: Noodle",
+   "toast": "",
+   "text": "Edit Sample: NoodleBasicsNameSpecies (Optional: type to search the care guide)Life StageHatchlingJuvenileAdultType (Optional: guessed from the species)Snake🦎 Lizard🐸 Amphibian🐢 Turtle / Tortoise🐾 OtherFeedingFeedingEvery N DaysLog Only, No RemindersDon't Track FeedingFeeds Every (Days)Prey (Optional)Every N Days gives due dates and reminders. Log Only keeps a feeding history without them (handy for insect eaters and frogs).More Details (Optional)Sex, morph, freezer feeder, care schedule, targets, gear and quarantine. Add them now or any time from Edit.SexMaleFemaleUnknownMorph (Optional)Hets (Optional)Feeding DaysEvery N DaysSaturday After PaydaySet a payday under More → Settings to feed",
+   "errs": []
+  },
+  "dtab:4 → Feeding": {
+   "title": "page:Sample: Noodle",
+   "toast": "",
+   "text": "Sample: Noodle🐍Sample: NoodleBall Python · MaleFeedingWeighShedCareAdd A PhotoMoreFedRefusedFed With…RegurgitatedOverviewGrowthHistoryPhotosDetailsSpeciesBall PythonSexMalePreySmall RatLife StageJuvenileTypeSnakeFeedingEvery 7 DaysWeightTrackedDay Temp78–82°FBasking Temp88–92°FDay Humidity55–65%AcquiredJun 7, 2026Edit DetailsMark For SaleHand Over RecordsGovee Sensor📡 See this enclosure's temperature and humidity live from a Govee thermo-hygrometer, judged against its targets. Comes with Corkbark Pro.📡 Add Sensor🏥 Add Your Vet's NumberVet Sheet💡 Add A UVB Or Heat Bulb❄️ Start BrumationAdd A PhotoPet Sitter SheetArchiveDelete AnimalLogAnimalsToday5, 5 DueLogMoneyMore ✅ Added 3 Sample Ani",
+   "errs": []
+  },
+  "dtab:4 → Weigh": {
+   "title": "sheet:Log For Sample: Noodle",
+   "toast": "",
+   "text": "Log For Sample: NoodleAnimalSample: MangoSample: NoodleSample: AzulWhat HappenedFedRefusedWeightShedIn BlueCareWasteHandledCleanedVetMedicationPairedClutch LaidTemp / HumidityNoteWeight (g)Last: 395 g (13.9 oz)Length (in) (Optional)DateNote (Optional)CancelSave",
+   "errs": []
+  },
+  "dtab:4 → Shed": {
+   "title": "page:Sample: Noodle",
+   "toast": "",
+   "text": "Sample: Noodle🐍Sample: NoodleBall Python · MaleFeedingWeighShedCareAdd A PhotoMoreShedIn BlueOverviewGrowthHistoryPhotosDetailsSpeciesBall PythonSexMalePreySmall RatLife StageJuvenileTypeSnakeFeedingEvery 7 DaysWeightTrackedDay Temp78–82°FBasking Temp88–92°FDay Humidity55–65%AcquiredJun 7, 2026Edit DetailsMark For SaleHand Over RecordsGovee Sensor📡 See this enclosure's temperature and humidity live from a Govee thermo-hygrometer, judged against its targets. Comes with Corkbark Pro.📡 Add Sensor🏥 Add Your Vet's NumberVet Sheet💡 Add A UVB Or Heat Bulb❄️ Start BrumationAdd A PhotoPet Sitter SheetArchiveDelete AnimalLogAnimalsToday5, 5 DueLogMoneyMore ✅ Added 3 Sample Animals: Remove Them An",
+   "errs": []
+  },
+  "dtab:4 → Care": {
+   "title": "page:Sample: Noodle",
+   "toast": "",
+   "text": "Sample: Noodle🐍Sample: NoodleBall Python · MaleFeedingWeighShedCareAdd A PhotoMoreMistingWater ChangeSpot CleanSubstrate ChangeCalcium / VitaminsSoakOther Care…OverviewGrowthHistoryPhotosDetailsSpeciesBall PythonSexMalePreySmall RatLife StageJuvenileTypeSnakeFeedingEvery 7 DaysWeightTrackedDay Temp78–82°FBasking Temp88–92°FDay Humidity55–65%AcquiredJun 7, 2026Edit DetailsMark For SaleHand Over RecordsGovee Sensor📡 See this enclosure's temperature and humidity live from a Govee thermo-hygrometer, judged against its targets. Comes with Corkbark Pro.📡 Add Sensor🏥 Add Your Vet's NumberVet Sheet💡 Add A UVB Or Heat Bulb❄️ Start BrumationAdd A PhotoPet Sitter SheetArchiveDelete AnimalLogAnimal",
+   "errs": []
+  },
+  "dtab:4 → More": {
+   "title": "sheet:Log For Sample: Noodle",
+   "toast": "",
+   "text": "Log For Sample: NoodleAnimalSample: MangoSample: NoodleSample: AzulWhat HappenedFedRefusedWeightShedIn BlueCareWasteHandledCleanedVetMedicationPairedClutch LaidTemp / HumidityNoteRodent (Optional: fills Prey and its usual weight)Pinky Mouse 2 gFuzzy Mouse 4 gHopper Mouse 10 gWeaned Mouse 14 gAdult Mouse 25 gRat Pup 12 gWeaned Rat 30 gSmall Rat 65 gMedium Rat 120 gLarge Rat 250 gAim For 39.5–59.3 g (10–15% Of 395 g (13.9 oz))Prey (Optional)Prey Weight (g) (Optional)DateNote (Optional)CancelSave",
+   "errs": []
+  },
+  "dtab:4 → Edit Details": {
+   "title": "sheet:Edit Sample: Noodle",
+   "toast": "",
+   "text": "Edit Sample: NoodleBasicsNameSpecies (Optional: type to search the care guide)Life StageHatchlingJuvenileAdultType (Optional: guessed from the species)Snake🦎 Lizard🐸 Amphibian🐢 Turtle / Tortoise🐾 OtherFeedingFeedingEvery N DaysLog Only, No RemindersDon't Track FeedingFeeds Every (Days)Prey (Optional)Every N Days gives due dates and reminders. Log Only keeps a feeding history without them (handy for insect eaters and frogs).More Details (Optional)Sex, morph, freezer feeder, care schedule, targets, gear and quarantine. Add them now or any time from Edit.SexMaleFemaleUnknownMorph (Optional)Hets (Optional)Feeding DaysEvery N DaysSaturday After PaydaySet a payday under More → Settings to feed",
+   "errs": []
+  },
+  "dtab:4 → Mark For Sale": {
+   "title": "sheet:For Sale: Sample: Noodle",
+   "toast": "",
+   "text": "For Sale: Sample: NoodleBall Python · MalePrice $ (Optional)Note For Buyers (Optional)Shows on the For Sale list (Animals) and the picture. Nothing is posted anywhere.Share For Sale PictureCancelMark For Sale",
+   "errs": []
+  },
+  "dtab:4 → Hand Over Records": {
+   "title": "page:Sample: Noodle",
+   "toast": "✅ Records File Saved",
+   "text": "Sample: Noodle🐍Sample: NoodleBall Python · MaleFeedingWeighShedCareAdd A PhotoMoreOverviewGrowthHistoryPhotosDetailsSpeciesBall PythonSexMalePreySmall RatLife StageJuvenileTypeSnakeFeedingEvery 7 DaysWeightTrackedDay Temp78–82°FBasking Temp88–92°FDay Humidity55–65%AcquiredJun 7, 2026Edit DetailsMark For SaleHand Over RecordsGovee Sensor📡 See this enclosure's temperature and humidity live from a Govee thermo-hygrometer, judged against its targets. Comes with Corkbark Pro.📡 Add Sensor🏥 Add Your Vet's NumberVet Sheet💡 Add A UVB Or Heat Bulb❄️ Start BrumationAdd A PhotoPet Sitter SheetArchiveDelete AnimalLogAnimalsToday5, 5 DueLogMoneyMore ✅ Records File SavedUndo",
+   "errs": []
+  },
+  "dtab:4 → 📡 Add Sensor": {
+   "title": "sheet:Govee Sensors",
+   "toast": "",
+   "text": "Govee Sensors📡 Live temperature and humidity on Sample: Noodle's page from a Govee thermo-hygrometer (H5075, H5110, H5179 and others), colored against its day and night targets.Bluetooth needs no Govee hub: the phone reads the sensor while Corkbark is open and near it.Govee Sensors come with Corkbark Pro.Not NowUpgrade",
+   "errs": []
+  },
+  "dtab:4 → 🏥 Add Your Vet's Number": {
+   "title": "sheet:Vet",
+   "toast": "",
+   "text": "VetClinic Or Vet's NamePhoneOne vet for all your animals. It's printed on the Vet Sheet and the Pet Sitter Sheet. Yearly Checkup Reminder For Sample: NoodleToday shows it 12 months after the last Vet entry.CancelSave",
+   "errs": []
+  },
+  "dtab:4 → Vet Sheet": {
+   "title": "page:Sample: Noodle",
+   "toast": "",
+   "text": "Sample: Noodle🐍Sample: NoodleBall Python · MaleFeedingWeighShedCareAdd A PhotoMoreOverviewGrowthHistoryPhotosDetailsSpeciesBall PythonSexMalePreySmall RatLife StageJuvenileTypeSnakeFeedingEvery 7 DaysWeightTrackedDay Temp78–82°FBasking Temp88–92°FDay Humidity55–65%AcquiredJun 7, 2026Edit DetailsMark For SaleHand Over RecordsGovee Sensor📡 See this enclosure's temperature and humidity live from a Govee thermo-hygrometer, judged against its targets. Comes with Corkbark Pro.📡 Add Sensor🏥 Add Your Vet's NumberVet Sheet💡 Add A UVB Or Heat Bulb❄️ Start BrumationAdd A PhotoPet Sitter SheetArchiveDelete AnimalLogAnimalsToday5, 5 DueLogMoneyMore ✅ Added 3 Sample Animals: Remove Them Any Time From",
+   "errs": []
+  },
+  "dtab:4 → 💡 Add A UVB Or Heat Bulb": {
+   "title": "sheet:Add A Bulb For Sample: Noodle",
+   "toast": "",
+   "text": "Add A Bulb For Sample: NoodleKindUVBHeat / BaskingTypeT5 HOT8CompactMercury VaporBrand (Optional)Strength (Optional)5%6%10%12%14%Went InReplace After (Months)Typical manufacturer guidance for T5 HO bulbs: about 12 months. Change it to follow your bulb's box. A reminder comes 3 weeks before.CancelAdd Bulb",
+   "errs": []
+  },
+  "dtab:4 → ❄️ Start Brumation": {
+   "title": "sheet:Start Brumation For Sample: Noodle",
+   "toast": "",
+   "text": "Start Brumation For Sample: NoodleStartedWhile brumating, feeding reminders and refusal notes pause, and Today asks for a weigh-in once a week. Care schedules carry on.Note (Optional)CancelStart Brumation",
+   "errs": []
+  },
+  "dtab:4 → Pet Sitter Sheet": {
+   "title": "sheet:Pet Sitter Sheet",
+   "toast": "",
+   "text": "Pet Sitter Sheet One sheet for whoever looks after your animals while you're away: what to feed, on which days, what to check, and who to call. Dates AwayLeaveBack6 days with the sitter: Fri, Dec 25 – Wed, Dec 30. Back Thu, Dec 31 is your first day home.While you're away, Today shows nothing as late for the animals on this sheet, and what's due on the trip counts from your Back day, your first day home. IncludeSample: MangoSample: NoodleSample: AzulPick AllPick None ContactsYour NameYour Phone Backup ContactBackup Phone Emergency VetEmergency Vet Phone Notes For The SitterWhere the food is, the door code, anything else. Notes For Each AnimalSample: MangoSample: NoodleSample: Azul Save Detail",
+   "errs": []
+  }
+ },
+ "bootErrs": [],
+ "ms": 273508
+}

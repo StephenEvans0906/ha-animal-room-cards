@@ -1,0 +1,8 @@
+rename Line C → 'Dairy Cow (Line A) #9': 1st Save: ⚠️ Another Line Or Morph? This makes Dairy Cow (Line C) part of Line A: its animals will be sold and split as Line A. Tap Save again to rename it. | 2nd Save: ✅ Saved: Dairy Cow (Line A) #9 · Renamed From Dairy Cow (Line C) · 1 Log Entry Moved
+Available List rows after: Dairy Cow (Line A) [Dairy Cow (Line A) + Dairy Cow (Line A) #9]; Zebra [Zebra]; Rubber Ducky [Rubber Ducky]
+✗ Line C's 40 animals don't become Line A after two Saves (sameLine: true)
+lineIssues after: []
+rename Zebra → 'Rubber Ducky #2': 1st Save: ⚠️ Another Line Or Morph? This makes Zebra Rubber Ducky: its animals will be sold and split as Rubber Ducky. Tap Save again to rename it. | 2nd Save: ✅ Saved: Rubber Ducky #2 · Renamed From Zebra · 1 Log Entry Moved
+✓ a Zebra (Armadillidium maculatum) bin doesn't become a Rubber Ducky line bin (sameLine: false); bins: Dairy Cow (Line A):laevis-dairy-cow, Dairy Cow (Line A) #9:laevis-dairy-cow, Rubber Ducky:cubaris-rubber-ducky, Rubber Ducky #2:armadillidium-maculatum
+import preview, 'Rubber Ducky' row with species Porcellio laevis:  🌿 Opening Your Colonies… 📥 Import From A Spreadsheetmore.csv↩️ 1 Colony Already On This Phone (Skipped): Rubber DuckyI'm Caught Up: Start Schedules TodayThe file has no tending dates, so every colony starts as tended today. Untick to count from when each colony was added.Columns Read: Name, Speci
+import: ✅ Saved: Rubber Ducky #2 · Renamed From Zebra · 1 Log Entry Moved · bins: Dairy Cow (Line A) 60 laevis-dairy-cow, Dairy Cow (Line A) #9 40 laevis-dairy-cow, Rubber Ducky 20 cubaris-rubber-ducky, Rubber Ducky #2 30 armadillidium-maculatum

@@ -1,0 +1,298 @@
+{
+ "label": "old",
+ "app": "leaflitter",
+ "size": "phone",
+ "routes": {
+  "main": {
+   "title": "page:Leaflitter: Colonies",
+   "text": "🌿 Opening Your Colonies… | Leaflitter: ColoniesWelcome To LeaflitterYour isopod colonies, their care and their sales, kept on this phone.Add Your First ColonyTry With Sample ColoniesAdd Several Bins At Once🌱Add a colony: the species is all it needs💧Tap Misted + Fed when you tend them📅Today shows what's due, every dayColoniesTodayLogMoneyMore",
+   "targets": [
+    "Search",
+    "Colony Tools",
+    "Add Your First Colony",
+    "Try With Sample Colonies",
+    "Add Several Bins At Once"
+   ],
+   "errs": []
+  },
+  "today": {
+   "title": "page:Today",
+   "text": "🌿 Opening Your Colonies… | Today📅Nothing Due YetOnce you add a colony, what needs misting, feeding and topping up shows here each day.Add Your First ColonyColoniesTodayLogMoneyMore",
+   "targets": [
+    "Search",
+    "Add Your First Colony"
+   ],
+   "errs": []
+  },
+  "log": {
+   "title": "page:Log",
+   "text": "🌿 Opening Your Colonies… | Log📝Nothing Logged YetMisting, feeding, counts, splits, sales and problems you log show here, newest first.Add Your First ColonyColoniesTodayLogMoneyMore",
+   "targets": [
+    "Search",
+    "Add Your First Colony"
+   ],
+   "errs": []
+  },
+  "money": {
+   "title": "page:Money",
+   "text": "🌿 Opening Your Colonies… | MoneyDecember 2026$0InNothing Sold$0SpentNothing Bought$0NetThis MonthPurchaseSale Or Trade💰No Money Logged YetLog what you buy (cultures, supplies, food) and what you sell or trade, and the totals for the month and year show here.Log A Purchase🪲Breeder MoneyMoney in and out, profit and average price per species›ColoniesTodayLogMoneyMore",
+   "targets": [
+    "Search",
+    "Purchase",
+    "Sale Or Trade",
+    "Log A Purchase",
+    "🪲Breeder MoneyMoney in and out, profit and average price pe"
+   ],
+   "errs": []
+  },
+  "more": {
+   "title": "page:More",
+   "text": "🌿 Opening Your Colonies… | More Pro (Unlocked On This Test Build)Restore a purchase or see what Pro adds SuppliesKeep leaf litter, substrate, moss, calcium and food here, with a low mark.Add Supply Your RoomSpecies GuideCare for popular species and morphsDaily ReminderOffMaintenance DaysOffAway ModeOffPet Sitter SheetFeeding days, checks and contacts for whoever looks after your colonies, and Away Dates Your Data ExportCSV of colonies, log and money, or a full backup Save A Backup FileEverything on this phone, in one file Restore From A BackupReplaces what's on this phone Import From A SpreadsheetAdd colonies from a CSV or Excel list Automatic BackupNone Yet (Made Weekly) Phone Data0 Coloni",
+   "targets": [
+    "Add Supply",
+    "Species GuideCare for popular species and morphs",
+    "Daily ReminderOff",
+    "Maintenance DaysOff",
+    "Away ModeOff",
+    "Pet Sitter SheetFeeding days, checks and contacts for whoeve",
+    "ExportCSV of colonies, log and money, or a full backup",
+    "Save A Backup FileEverything on this phone, in one file",
+    "Import From A SpreadsheetAdd colonies from a CSV or Excel li",
+    "Automatic BackupNone Yet (Made Weekly)",
+    "Phone Data0 Colonies · 0 Log Entries",
+    "What's NewNotes for recent versions",
+    "SiphonAquarium keeper: tanks, water tests and livestock, On ",
+    "CorkbarkReptile keeper: feeding, sheds and weightsComing Soo"
+   ],
+   "errs": []
+  },
+  "menu": {
+   "title": "sheet:Colony Tools",
+   "text": "Colony ToolsAdd Several BinsA new species or line in numbered bins, all at onceSplit Into New BinsAdd a colony firstCull Or Sell OutAdd a colony firstSales LogEvery sale and trade, with totals and top buyersShow As Photo CardsBig cards with each colony's photo",
+   "targets": [
+    "Add Several BinsA new species or line in numbered bins, all ",
+    "Sales LogEvery sale and trade, with totals and top buyers"
+   ],
+   "errs": []
+  },
+  "add": {
+   "title": "sheet:Add A Colony",
+   "text": "Add A Colony KindIsopodsSpringtails (Culture) Species (As On The Bin) Rough Count (Optional) Starter SizeWhat I Paid $ Rack Or Shelf (Optional) Mixed Bin (Cleanup Crew)Any species can go in. Animals from here never go back into a pure bin. ⏳ Loading The Guide… CancelAdd",
+   "targets": [
+    "Cancel",
+    "Add"
+   ],
+   "errs": []
+  },
+  "logsheet": {
+   "error": "nothing at #isofab"
+  },
+  "search": {
+   "title": "sheet:Search",
+   "text": "Search Bins, Log Entries And Notes",
+   "targets": [],
+   "errs": []
+  },
+  "detail": {
+   "error": "nothing at [data-open]"
+  }
+ },
+ "taps": {
+  "main → Search": {
+   "title": "sheet:Search",
+   "toast": "",
+   "text": "Search Bins, Log Entries And Notes",
+   "errs": []
+  },
+  "main → Colony Tools": {
+   "title": "sheet:Colony Tools",
+   "toast": "",
+   "text": "Colony ToolsAdd Several BinsA new species or line in numbered bins, all at onceSplit Into New BinsAdd a colony firstCull Or Sell OutAdd a colony firstSales LogEvery sale and trade, with totals and top buyersShow As Photo CardsBig cards with each colony's photo",
+   "errs": []
+  },
+  "main → Add Your First Colony": {
+   "title": "sheet:Add A Colony",
+   "toast": "",
+   "text": "Add A Colony KindIsopodsSpringtails (Culture) Species (As On The Bin) Rough Count (Optional) Starter SizeWhat I Paid $ Rack Or Shelf (Optional) Mixed Bin (Cleanup Crew)Any species can go in. Animals from here never go back into a pure bin. ⏳ Loading The Guide… CancelAdd",
+   "errs": []
+  },
+  "main → Try With Sample Colonies": {
+   "title": "page:Leaflitter: Colonies",
+   "toast": "✅ Added 3 Sample Colonies: Remove Them Any Time From The Banner",
+   "text": "🌿 Opening Your Colonies… ✅ Added 3 Sample Colonies: Remove Them Any Time From The BannerUndo | Leaflitter: ColoniesYou're Looking At Sample ColoniesMade up to show how Leaflitter works. They stay on this phone, aren't in backup files and don't count toward your free colonies.Remove SamplesKeep Them3Colonies99Isopods0Due0ProblemsRoom Over TimeAll your colonies added up, and springtail cultures›Your ColoniesName☑️ SelectDairy Cow1 Bin · About 50🌘Dairy Cow~50New · Mancae Dec 24Powder Orange1 Bin · About 25🌿Powder Orange~25NewRubber Ducky1 Bin · About 24🍄Rubber Ducky~24NewSet Racks And ShelvesLogColoniesTodayLogMoneyMore",
+   "errs": []
+  },
+  "main → Add Several Bins At Once": {
+   "title": "sheet:Add Several Bins",
+   "toast": "",
+   "text": "Add Several Bins KindIsopodsSpringtails (Culture) Species Morph Or Line (Optional) How Many BinsRough Count Each (Optional) Type a species and how many bins. Add Bins",
+   "errs": []
+  },
+  "today → Search": {
+   "title": "sheet:Search",
+   "toast": "",
+   "text": "Search Bins, Log Entries And Notes",
+   "errs": []
+  },
+  "today → Add Your First Colony": {
+   "title": "sheet:Add A Colony",
+   "toast": "",
+   "text": "Add A Colony KindIsopodsSpringtails (Culture) Species (As On The Bin) Rough Count (Optional) Starter SizeWhat I Paid $ Rack Or Shelf (Optional) Mixed Bin (Cleanup Crew)Any species can go in. Animals from here never go back into a pure bin. ⏳ Loading The Guide… CancelAdd",
+   "errs": []
+  },
+  "log → Search": {
+   "title": "sheet:Search",
+   "toast": "",
+   "text": "Search Bins, Log Entries And Notes",
+   "errs": []
+  },
+  "log → Add Your First Colony": {
+   "title": "sheet:Add A Colony",
+   "toast": "",
+   "text": "Add A Colony KindIsopodsSpringtails (Culture) Species (As On The Bin) Rough Count (Optional) Starter SizeWhat I Paid $ Rack Or Shelf (Optional) Mixed Bin (Cleanup Crew)Any species can go in. Animals from here never go back into a pure bin. ⏳ Loading The Guide… CancelAdd",
+   "errs": []
+  },
+  "money → Search": {
+   "title": "sheet:Search",
+   "toast": "",
+   "text": "Search Bins, Log Entries And Notes",
+   "errs": []
+  },
+  "money → Purchase": {
+   "title": "sheet:Purchase",
+   "toast": "",
+   "text": "Purchase WhatTotal Paid $How Many (Optional)CategoryIsopodsSuppliesFoodSubstrateEnclosureOtherFor Which BinGeneral (No Bin)➕ New Bin (Named From What)From (Optional)Platform (Optional)Note (Optional) Not Arrived Yet (Online Order) Date Save",
+   "errs": []
+  },
+  "money → Sale Or Trade": {
+   "title": "sheet:Sale",
+   "toast": "",
+   "text": "Sale TypeSoldTraded What How Many Total Received $ Buyer (Optional) Platform (Optional) Fees $ (Optional) CategoryIsopodsOther For Which BinGeneral (No Bin) Note (Optional)📦 Shipped (Optional) Ship DateHeat Or Cold PackNo Pack🔥 Heat Pack❄️ Cold Pack CarrierTracking (Optional) Shipping Charged $ (Optional)Postage Paid $ (Optional)Shipping Charged is part of Total Received; Postage Paid counts as Spent. Date Save",
+   "errs": []
+  },
+  "money → Log A Purchase": {
+   "title": "sheet:Purchase",
+   "toast": "",
+   "text": "Purchase WhatTotal Paid $How Many (Optional)CategoryIsopodsSuppliesFoodSubstrateEnclosureOtherFor Which BinGeneral (No Bin)➕ New Bin (Named From What)From (Optional)Platform (Optional)Note (Optional) Not Arrived Yet (Online Order) Date Save",
+   "errs": []
+  },
+  "money → 🪲Breeder MoneyMoney in and out, profit and average price pe": {
+   "title": "sheet:Breeder Money",
+   "toast": "",
+   "text": "Breeder Money🪲Log A Sale To See Your Breeder MoneyOnce you log what you sell and buy, this shows money in and out, profit and average price for each species.Log A Sale",
+   "errs": []
+  },
+  "more → Add Supply": {
+   "title": "sheet:Add A Supply",
+   "toast": "",
+   "text": "Add A Supply Name On HandUnit Low AtExpires Prepared (Optional)How—BakedFrozenBought Ready Note CancelSave",
+   "errs": []
+  },
+  "more → Species GuideCare for popular species and morphs": {
+   "title": "sheet:Species Guide",
+   "toast": "",
+   "text": "Species Guide⏳ Loading The Guide…",
+   "errs": []
+  },
+  "more → Daily ReminderOff": {
+   "title": "sheet:Daily Reminder",
+   "toast": "",
+   "text": "Daily ReminderOn days a colony needs misting, protein, calcium or a top-up, the phone reminds you once, at the time you pick, with one summary of every colony to tend. Turn Reminders On One Per Colony Off: one notification a day. On: also one for each colony due, with Misted + Fed or Done. Time HH:MM AM7:00 AM8:00 AM9:00 AM10:00 AM12:00 PM3:00 PM6:00 PM7:00 PM8:00 PM9:00 PM Reminders are off.",
+   "errs": []
+  },
+  "more → Maintenance DaysOff": {
+   "title": "sheet:Maintenance Days",
+   "toast": "",
+   "text": "Maintenance DaysThe days you do your care. MonTueWedThuFriSatSun Move Due Dates EarlierClosestLater Jobs still follow their schedules; their due dates move to these days. With one day a week, a job lands every 1 or 2 weeks; its schedule line says which. Save",
+   "errs": []
+  },
+  "more → Away ModeOff": {
+   "title": "sheet:✈️ Away Mode",
+   "toast": "",
+   "text": "✈️ Away ModeWhile you're away nothing shows as late on Today and the reminders wait. Care that falls due on these days shows the day you're back. Leave Back Back is your first day home. A sitter's feeding days and contacts are in the Pet Sitter Sheet. Turn On Away Mode",
+   "errs": []
+  },
+  "more → Pet Sitter SheetFeeding days, checks and contacts for whoeve": {
+   "title": "page:More",
+   "toast": "🌱 Add A Colony First: The Sheet Lists Your Colonies",
+   "text": "🌿 Opening Your Colonies… 🌱 Add A Colony First: The Sheet Lists Your Colonies | More Pro (Unlocked On This Test Build)Restore a purchase or see what Pro adds SuppliesKeep leaf litter, substrate, moss, calcium and food here, with a low mark.Add Supply Your RoomSpecies GuideCare for popular species and morphsDaily ReminderOffMaintenance DaysOffAway ModeOffPet Sitter SheetFeeding days, checks and contacts for whoever looks after your colonies, and Away Dates Your Data ExportCSV of colonies, log and money, or a full backup Save A Backup FileEverything on this phone, in one file Restore From A BackupReplaces what's on this phone Import From A SpreadsheetAdd colonies from a CSV or Excel list Auto",
+   "errs": []
+  },
+  "more → ExportCSV of colonies, log and money, or a full backup": {
+   "title": "sheet:Export",
+   "toast": "",
+   "text": "Export Bins (0) · CSVDownload CopyLog (0) · CSVDownload CopyMoney (0) · CSVDownload CopyFull Backup · JSONDownload Copy The backup holds every isopod list and the page settings.",
+   "errs": []
+  },
+  "more → Save A Backup FileEverything on this phone, in one file": {
+   "title": "page:More",
+   "toast": "✅ Ready To Save: leaflitter-backup-2026-12-24.json",
+   "text": "🌿 Opening Your Colonies… ✅ Ready To Save: leaflitter-backup-2026-12-24.json | More Pro (Unlocked On This Test Build)Restore a purchase or see what Pro adds SuppliesKeep leaf litter, substrate, moss, calcium and food here, with a low mark.Add Supply Your RoomSpecies GuideCare for popular species and morphsDaily ReminderOffMaintenance DaysOffAway ModeOffPet Sitter SheetFeeding days, checks and contacts for whoever looks after your colonies, and Away Dates Your Data ExportCSV of colonies, log and money, or a full backup Save A Backup FileEverything on this phone, in one file Restore From A BackupReplaces what's on this phone Import From A SpreadsheetAdd colonies from a CSV or Excel list Automa",
+   "errs": []
+  },
+  "more → Import From A SpreadsheetAdd colonies from a CSV or Excel li": {
+   "title": "page:More",
+   "toast": "",
+   "text": "🌿 Opening Your Colonies… | More Pro (Unlocked On This Test Build)Restore a purchase or see what Pro adds SuppliesKeep leaf litter, substrate, moss, calcium and food here, with a low mark.Add Supply Your RoomSpecies GuideCare for popular species and morphsDaily ReminderOffMaintenance DaysOffAway ModeOffPet Sitter SheetFeeding days, checks and contacts for whoever looks after your colonies, and Away Dates Your Data ExportCSV of colonies, log and money, or a full backup Save A Backup FileEverything on this phone, in one file Restore From A BackupReplaces what's on this phone Import From A SpreadsheetAdd colonies from a CSV or Excel list Automatic BackupNone Yet (Made Weekly) Phone Data0 Coloni",
+   "errs": []
+  },
+  "more → Automatic BackupNone Yet (Made Weekly)": {
+   "title": "sheet:Automatic Backup",
+   "toast": "",
+   "text": "Automatic BackupOnce a week Leaflitter keeps a copy of your colonies, log and supplies on this phone, and the copy before it. It has no photos: Save A Backup File has those. Automatic Backup: None Yet (Made Weekly)",
+   "errs": []
+  },
+  "more → Phone Data0 Colonies · 0 Log Entries": {
+   "title": "sheet:Phone Data",
+   "toast": "",
+   "text": "Phone DataColonies0 Active Log Entries0Supplies0 Saved in the app's private storage on this phone. Nothing is sent anywhere. Uninstalling the app deletes it, so save a backup file now and then. Save A Backup File",
+   "errs": []
+  },
+  "more → What's NewNotes for recent versions": {
+   "title": "sheet:What's New",
+   "toast": "",
+   "text": "What's NewNo notes yet.Close",
+   "errs": []
+  },
+  "more → SiphonAquarium keeper: tanks, water tests and livestock, On ": {
+   "title": "page:More",
+   "toast": "Opening Siphon On Google Play…",
+   "text": "🌿 Opening Your Colonies… Opening Siphon On Google Play… | More Pro (Unlocked On This Test Build)Restore a purchase or see what Pro adds SuppliesKeep leaf litter, substrate, moss, calcium and food here, with a low mark.Add Supply Your RoomSpecies GuideCare for popular species and morphsDaily ReminderOffMaintenance DaysOffAway ModeOffPet Sitter SheetFeeding days, checks and contacts for whoever looks after your colonies, and Away Dates Your Data ExportCSV of colonies, log and money, or a full backup Save A Backup FileEverything on this phone, in one file Restore From A BackupReplaces what's on this phone Import From A SpreadsheetAdd colonies from a CSV or Excel list Automatic BackupNone Yet (",
+   "errs": []
+  },
+  "more → CorkbarkReptile keeper: feeding, sheds and weightsComing Soo": {
+   "title": "page:More",
+   "toast": "🦎 Corkbark Is Coming Soon: Watch For It On Google Play",
+   "text": "🌿 Opening Your Colonies… 🦎 Corkbark Is Coming Soon: Watch For It On Google Play | More Pro (Unlocked On This Test Build)Restore a purchase or see what Pro adds SuppliesKeep leaf litter, substrate, moss, calcium and food here, with a low mark.Add Supply Your RoomSpecies GuideCare for popular species and morphsDaily ReminderOffMaintenance DaysOffAway ModeOffPet Sitter SheetFeeding days, checks and contacts for whoever looks after your colonies, and Away Dates Your Data ExportCSV of colonies, log and money, or a full backup Save A Backup FileEverything on this phone, in one file Restore From A BackupReplaces what's on this phone Import From A SpreadsheetAdd colonies from a CSV or Excel list A",
+   "errs": []
+  },
+  "menu → Add Several BinsA new species or line in numbered bins, all ": {
+   "title": "sheet:Add Several Bins",
+   "toast": "",
+   "text": "Add Several Bins KindIsopodsSpringtails (Culture) Species Morph Or Line (Optional) How Many BinsRough Count Each (Optional) Type a species and how many bins. Add Bins",
+   "errs": []
+  },
+  "menu → Sales LogEvery sale and trade, with totals and top buyers": {
+   "title": "sheet:Sales Log",
+   "toast": "",
+   "text": "Sales Log🧾No Sales YetSales and trades you log (from a colony, Money or Cull Or Sell Out) show here with buyers and totals.Buyer BookAvailable ListClaims And Holds",
+   "errs": []
+  },
+  "add → Cancel": {
+   "title": "page:Leaflitter: Colonies",
+   "toast": "",
+   "text": "🌿 Opening Your Colonies… | Leaflitter: ColoniesWelcome To LeaflitterYour isopod colonies, their care and their sales, kept on this phone.Add Your First ColonyTry With Sample ColoniesAdd Several Bins At Once🌱Add a colony: the species is all it needs💧Tap Misted + Fed when you tend them📅Today shows what's due, every dayColoniesTodayLogMoneyMore",
+   "errs": []
+  },
+  "add → Add": {
+   "title": "sheet:Add A Colony",
+   "toast": "⚠️ Type The Species Name",
+   "text": "Add A Colony KindIsopodsSpringtails (Culture) Species (As On The Bin) Rough Count (Optional) Starter SizeWhat I Paid $ Rack Or Shelf (Optional) Mixed Bin (Cleanup Crew)Any species can go in. Animals from here never go back into a pure bin. ⏳ Loading The Guide… CancelAdd",
+   "errs": []
+  }
+ },
+ "bootErrs": [
+  "detail: nothing at [data-open]"
+ ],
+ "ms": 35813
+}

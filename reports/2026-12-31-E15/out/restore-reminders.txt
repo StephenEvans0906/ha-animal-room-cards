@@ -1,0 +1,9 @@
+/root/w/e15w: backup has remind: {"on":true,"time":"07:30"}
+new phone (notifications never allowed): restored true; reminders saved: {"on":true,"time":"07:30"}; permission asked 0 time(s); plans handed to the phone: 4
+toasts after the restore: ["⚠️ Phone Reminders Are On But Android Blocks Siphon's Notifications: See Phone Reminders In Siphon's Settings"]
+Phone Reminders status line: "⚠️ Notifications are off for Siphon, so no reminders can show. Tap Allow Notifications or Open Notification Settings."
+/root/w/e15/old-9be7746: backup has remind: null
+new phone (notifications never allowed): restored true; reminders saved: null; permission asked 0 time(s); plans handed to the phone: 3
+toasts after the restore: []
+Phone Reminders status line: ""
+/root/w/e15w: Corkbark restore with reminders on, notifications never allowed: settings.remind = {"on":true,"hour":9}; permission asked 0; notifications scheduled 1; toast "✅ Restored 1 Animal And 0 Log Entries"

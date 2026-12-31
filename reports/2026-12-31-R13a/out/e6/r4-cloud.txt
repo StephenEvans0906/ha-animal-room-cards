@@ -1,0 +1,27 @@
+✓ the animal page sitting open 18 minutes reads Govee Cloud again (AGENTS.md / rgovee.js: every 5 min while the page is open) :: 3 new reads; row: 🌡️ 90.5°F · 💧 45% · A Bit WarmDay Target 78–88°F, 40–60% · Updated Just Now · 📡 Govee CloudRefresh📥 Log It
+✓ …and the row shows the new reading :: 🌡️ 90.5°F · 💧 45% · A Bit WarmDay Target 78–88°F, 40–60% · Updated Just Now · 📡 Govee CloudRefresh📥 Log It
+✓ 3 hours on with no tap, the row still says :: 🌡️ 90.5°F · 💧 45% · A Bit WarmDay Target 78–88°F, 40–60% · Updated Just Now · 📡 Govee CloudRefresh📥 Log It
+✗ the chart got a point each half hour the page was open :: 0 points in 3 h
+✓ °C sensor, unit in the list ("unit.temperature.celsius"): 26.5 → 79.7°F :: 🌡️ 79.7°F · 💧 50% · In RangeDay Target 78–88°F, 40–60% · Updated Just Now · 📡 Govee CloudRefresh📥 Log It
+✓ °C sensor, no unit in the list, Govee sends Fahrenheit: 79.7 → 79.7°F :: 🌡️ 79.7°F · 💧 50% · In RangeDay Target 78–88°F, 40–60% · Updated Just Now · 📡 Govee CloudRefresh📥 Log It
+✓ °C sensor, no unit in the list, Govee sends Celsius (a °C account?): 26.5 → 79.7°F :: 🌡️ 79.7°F · 💧 50% · In RangeDay Target 78–88°F, 40–60% · Updated Just Now · 📡 Govee CloudRefresh📥 Log It
+✓ offline at Govee: Sensor Not Reporting :: 🌡️ 84.0°F · 💧 41% · Sensor Not ReportingUpdated Just Now · 📡 Govee CloudRefresh
+✓ offline: no chart point
+✓ online but no values: The Sensor Sent No Reading :: ⚠️ The Sensor Sent No ReadingGecko Tank · No Reading YetRefresh
+✓ 250 °F / 140 %: dropped :: ⚠️ The Sensor Sent No ReadingGecko Tank · No Reading YetRefresh
+✓ 140 °F / 100 %: shown and judged :: 🌡️ 140.0°F · 💧 100% · Too Hot · Too HumidDay Target 78–88°F, 40–60% · Updated Just Now · 📡 Govee CloudRefresh📥 Log It
+✓ 140 °F Log It :: ✅ Logged: Verde 140.0°F · 100%
+✗ 160 °F (a probe on a basking spot) is shown :: 💧 50% · In RangeDay Target 78–88°F, 40–60% · Updated Just Now · 📡 Govee CloudRefresh📥 Log It
+✓ …and 📥 Log It saves what the row shows :: ✅ Logged: Verde 50%
+✗ 28 °F / 0 %: shown as 0 %, judged :: 🌡️ 82.4°F · 💧 0% · Too DryDay Target 78–88°F, 40–60% · Updated Just Now · 📡 Govee CloudRefresh📥 Log It
+✓ the key is in the encrypted store only, not the app's plain storage
+✓ not in a backup file (Automatic Backup and Cloud Backup make the same file)
+✓ Hand Over carries neither the key nor the sensor (an address on the seller's phone) :: 
+✓ not in any list (what a sync sends)
+✓ only Govee's API is called, with no animal name
+Error: timed out: list
+    at until (/root/w/r13a/repro/e6/repro/lib.js:10:117)
+    at runNextTicks (node:internal/process/task_queues:64:5)
+    at process.processTimers (node:internal/timers:518:9)
+    at async pair (/root/w/r13a/repro/e6/repro/r4-cloud.js:24:3)
+    at async /root/w/r13a/repro/e6/repro/r4-cloud.js:110:5

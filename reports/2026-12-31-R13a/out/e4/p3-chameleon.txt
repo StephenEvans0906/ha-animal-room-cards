@@ -1,0 +1,91 @@
+# p3-chameleon
+     [2026-09-01] ✅ Added Kyle
+     [2026-09-01] ✅ Added Pascal
+     [2026-09-01] ✅ Added Luna
+     [2026-09-01] ✅ Added Sprout
+     [2026-09-01] Kyle: Veiled Chameleon targets Day Temp 72-78, Night Temp 55-65, Basking Temp 83-87, Day Humidity 40-50, Night Humidity 80-100 · care {"mist":1}
+     [2026-09-01] Pascal: Panther Chameleon targets Day Temp 72-77, Night Temp 60-70, Basking Temp 85-90, Day Humidity 50-60, Night Humidity 75-100 · care {"mist":1}
+     [2026-09-01] Luna: Veiled Chameleon targets Day Temp 72-78, Night Temp 55-65, Basking Temp 83-87, Day Humidity 40-50, Night Humidity 80-100 · care {"mist":1}
+     [2026-09-01] Sprout: Jackson's Chameleon targets Day Temp 68-75, Night Temp 50-59, Basking Temp 80-85, Day Humidity 50-70, Night Humidity 80-100 · care {"mist":1}
+     [2026-09-01] scan for Kyle: H5075 0001🌡️ 80.1°F · 💧 48% · Close By · 📡 Found 1 Govee Sensor
+     [2026-09-01] ✅ Sensor Added To Kyle: H5075 0001
+     [2026-09-01] scan for Pascal: H5179 0002🌡️ 81.0°F · 💧 48% · Close By · 📡 Found 1 Govee Sensor
+     [2026-09-01] ✅ Sensor Added To Pascal: H5179 0002
+     [2026-09-01] scan for Luna: H5110 0003🌡️ 82.0°F · 💧 48% · Close By · 📡 Found 1 Govee Sensor
+     [2026-09-01] ✅ Sensor Added To Luna: H5110 0003
+     [2026-09-01] cloud: ✅ Sensor Added To Luna: H5110 0003 ⟫ ✅ Govee Key Saved: 1 Sensor Found ⟫ ✅ Sensor Added To Sprout: Frog Room Hygrometer
+ok   [2026-09-01] 4 sensors attached :: "ble","ble","ble","cloud"
+ok   [2026-09-09] Log It twice in a row: the second says Already Logged :: ✅ Logged: Kyle 66.9°F · 88% ⟫ ✅ Already Logged
+     [2026-10-01] Kyle Growth day 30: hist 160 points · has the Govee note · 4 ms · Temperature82 °F53 °FSep 1, 2026Oct 1, 2026Day 76 °F Today · Night 79 °F TodayDay Night Target📡 Includes your Govee sensor: a day and a night average for each 
+     [2026-10-01] Pascal Growth day 30: hist 160 points · has the Govee note · 3 ms · Temperature83 °F58 °FSep 1, 2026Oct 1, 2026Day 76 °F Today · Night 80 °F TodayDay Night Target📡 Includes your Govee sensor: a day and a night average for each 
+     [2026-10-01] Luna Growth day 30: hist 160 points · has the Govee note · 2 ms · Temperature84 °F53 °FSep 1, 2026Oct 1, 2026Day 77 °F Today · Night 80 °F TodayDay Night Target📡 Includes your Govee sensor: a day and a night average for each 
+     [2026-10-01] Sprout Growth day 30: hist 160 points · has the Govee note · 8 ms · Temperature77 °F48 °FSep 1, 2026Oct 1, 2026Day 73 °F Today · Night 73 °F TodayDay Night Target📡 Includes your Govee sensor: a day and a night average for each 
+     [2026-10-11] day 40 scan from Sprout lists: H5075 0001🌡️ 80.1°F · 💧 48% · Close By | H5179 0002🌡️ 81.0°F · 💧 48% · Close By | H5110 0003🌡️ 82.0°F · 💧 48% · Close By
+     [2026-10-11] move: 📡 Found 3 Govee Sensors
+ok   [2026-10-11] Luna's sensor (still on Luna) offered for Sprout
+     [2026-10-11] after picking it for Sprout: on Luna
+     [2026-10-11] remove from Luna: ✅ Sensor Removed From Luna
+FAIL [2026-10-11] Luna has no sensor now, Sprout has …03
+ok   [2026-10-11] Luna keeps her sensor history :: 205
+     [2026-10-31] Kyle Growth day 60: hist 310 points · has the Govee note · 6 ms · Temperature82 °F53 °FSep 1, 2026Oct 31, 2026Day 76 °F Today · Night 67 °F TodayDay Night Target📡 Includes your Govee sensor: a day and a night average for each
+     [2026-10-31] Pascal Growth day 60: hist 310 points · has the Govee note · 5 ms · Temperature83 °F58 °FSep 1, 2026Oct 31, 2026Day 76 °F Today · Night 80 °F TodayDay Night Target📡 Includes your Govee sensor: a day and a night average for each
+     [2026-10-31] Luna Growth day 60: hist 205 points · has the Govee note · 5 ms · Temperature84 °F53 °FSep 1, 2026Oct 11, 2026Day 67 °F 3 Weeks Ago · Night 80 °F 3 Weeks AgoDay Night Target📡 Includes your Govee sensor: a day and a night aver
+     [2026-10-31] Sprout Growth day 60: hist 205 points · has the Govee note · 5 ms · Temperature77 °F48 °FSep 1, 2026Oct 11, 2026Day 73 °F 3 Weeks Ago · Night 73 °F 3 Weeks AgoDay Night Target📡 Includes your Govee sensor: a day and a night aver
+     [2026-11-20] archive Pascal: ✅ Archived Pascal · archived true · govee kept {"src":"ble","addr":"A4:C1:38:00:00:02","model":"H5179","name":"H5179 0002"}
+ok   [2026-11-20] Pascal archived
+     [2026-11-30] Kyle Growth day 90: hist 459 points · has the Govee note · 8 ms · Temperature82 °F53 °FSep 2, 2026Nov 30, 2026Day 76 °F Today · Night 79 °F TodayDay Night Target📡 Includes your Govee sensor: a day and a night average for each
+     [2026-11-30] Luna Growth day 90: hist 205 points · has the Govee note · 4 ms · Temperature84 °F53 °FSep 1, 2026Oct 11, 2026Day 67 °F 7 Weeks Ago · Night 80 °F 7 Weeks AgoDay Night Target📡 Includes your Govee sensor: a day and a night aver
+     [2026-11-30] Sprout Growth day 90: hist 205 points · has the Govee note · 4 ms · Temperature77 °F48 °FSep 1, 2026Oct 11, 2026Day 73 °F 7 Weeks Ago · Night 73 °F 7 Weeks AgoDay Night Target📡 Includes your Govee sensor: a day and a night aver
+     [2026-12-02] Kyle with the sensor silent for 2 days: 🌡️ 66.9°F · 💧 88% · Sensor Not Heard Lately: Is The Phone Near It?Updated 46 Hours Ago · 📡 BluetoothRefresh
+     [2026-12-30] Kyle Growth day 120: hist 430 points · has the Govee note · 8 ms · Temperature82 °F53 °FOct 1, 2026Dec 30, 2026Day 76 °F Today · Night 67 °F TodayDay Night Target📡 Includes your Govee sensor: a day and a night average for each
+     [2026-12-30] Luna Growth day 120: hist 205 points · has the Govee note · 6 ms · Temperature84 °F53 °FOct 1, 2026Oct 11, 2026Day 67 °F 3 Months Ago · Night 80 °F 3 Months AgoDay Night Target📡 Includes your Govee sensor: a day and a night av
+     [2026-12-30] Sprout Growth day 120: hist 205 points · has the Govee note · 13 ms · Temperature77 °F48 °FOct 1, 2026Oct 11, 2026Day 73 °F 3 Months Ago · Night 73 °F 3 Months AgoDay Night Target📡 Includes your Govee sensor: a day and a night av
+     [2026-12-30] night verdicts (10 PM, after the evening mist): 2026-09-08 10 PM: 🌡️ 66.9°F · 💧 88% · A Bit WarmNight Target 55–65°F, 80–100% · Updated Just Now · 📡 BluetoothRefresh📥 Log It ‖ 2026-09-15 10 PM: 🌡️ 66.9°F · 💧 88% · A Bit WarmNight Target 55–65°F, 80–100% · Updated Just Now · 📡 BluetoothRefresh📥 Log It ‖ 2026-09-22 10 PM: 🌡️ 66.9°F · 💧 88% · A Bit WarmNight Target 55–65°F, 80–100% · Updated Just Now · 📡 BluetoothRefresh📥 Log It ‖ 2026-09-29 10 PM: 🌡️ 66.9°F · 💧 88% · A Bit WarmNight Target 55–65°F, 80–100% · Updated Just Now · 📡 BluetoothRefresh📥 Log It ‖ 2026-10-06 10 PM: 🌡️ 66.9°F · 💧 88% · A Bit WarmNight Target 55–65°F, 80–100% · Updated Just Now · 📡 BluetoothRefresh📥 Log It ‖ 2026-10-13 10 PM: 🌡️ 66.9°F · 💧 88% · A Bit WarmNight Target 55–65°F, 80–100% · Updated Just Now · 📡 BluetoothRefresh📥 Log It
+     [2026-12-30] Kyle's record targets: {"rhDay":[40,50],"rhNight":[80,100],"tDay":[72,78],"tNight":[55,65],"bask":[83,87]}
+ok   [2026-12-30] at night (10 PM) the live row judges against the night humidity target, not the day one :: 0 of 17 nights said Too Humid / A Bit Humid at 85-88% with a night target of [80,100]
+     [2026-12-30] history points: Kyle 430, Pascal 405, Luna 205, Sprout 205
+ok   [2026-12-30] readings only from the times the app was open: ≤ 4 points a day (2 sessions × ≤ 2 half hours… plus ramp) :: [["Kyle",430],["Pascal",405],["Luna",205],["Sprout",205]]
+ok   [2026-12-30] Pascal's history stopped when archived
+ok   [2026-12-30] Pascal (archived day 80) got no points after :: 2026-11-20
+ok   [2026-12-30] Log It entries: one per tap, none doubled :: 28 readings for 30 taps
+ok   [2026-12-30] the backup has no Govee API key
+ok   [2026-12-30] the backup has the sensor history
+     [2026-12-30] backup size 192 KB with 4 sensors × 120 days
+ok   [2026-12-30] Govee Cloud was only called with the keeper's key :: 1
+     [2026-12-30] BLE scans 4847, cloud calls 1466
+ok   [2026-12-30] no thrown errors
+
+## Gave up (0)
+
+## Confusing (0)
+
+## Thrown errors (0)
+
+## Synthetic taps / missing fields (2, 1 distinct)
+[data-act="gvlog"][data-id="kyle"]: NOT ON SCREEN (synthetic tap)
+
+## Timings
+cold start                   n=   25 median=122.0ms p95=328.3ms max=546.0ms
+tab:animals                  n=  146 median=33.3ms p95=58.6ms max=126.7ms
+addanimal                    n=    4 median=173.5ms p95=236.7ms max=236.7ms
+guse                         n=    4 median=14.6ms p95=37.8ms max=37.8ms
+picks                        n=    4 median=2.0ms p95=2.5ms max=2.5ms
+add animal                   n=    4 median=8.1ms p95=32.2ms max=32.2ms
+open animal                  n=  142 median=85.2ms p95=135.7ms max=190.1ms
+atab                         n=   21 median=57.6ms p95=73.6ms max=206.5ms
+gvadd                        n=    5 median=16.5ms p95=22.6ms max=22.6ms
+gvble                        n=    4 median=28.0ms p95=45.8ms max=45.8ms
+gvpick                       n=    4 median=6.7ms p95=20.1ms max=20.1ms
+gvcloud                      n=    1 median=1.1ms p95=1.1ms max=1.1ms
+govee key                    n=    1 median=1.8ms p95=1.8ms max=1.8ms
+gvcpick                      n=    1 median=1.3ms p95=1.3ms max=1.3ms
+day change redraw            n=   96 median=83.0ms p95=153.1ms max=223.5ms
+tab:today                    n=  240 median=14.9ms p95=52.6ms max=240.3ms
+care Done                    n=  439 median=2.5ms p95=7.1ms max=42.6ms
+gvlog                        n=   31 median=2.8ms p95=6.1ms max=6.5ms
+render growth with sensor    n=   14 median=5.3ms p95=12.9ms max=12.9ms
+gvdel                        n=    2 median=56.6ms p95=56.6ms max=56.6ms
+archive                      n=    2 median=58.0ms p95=58.0ms max=58.0ms
+
+
+1 FAIL / 15 checks

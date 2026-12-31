@@ -1,0 +1,5 @@
+A. 2026-06-25: arrival rows on Today: Arrival: Check Warm And Cool Sides (late, 10d late) · Arrival: Check Humidity (late, 10d late) · Arrival: Add Two Hides, Warm And Cool (late, 10d late) · Arrival: Weigh On Arrival (late, 10d late) · Arrival: Leave Alone 5–7 Days Before Handling (late, 3d late)
+A. 2026-12-15: arrival rows on Today: none
+✓ A. six months on, the first-week steps are no longer on Today
+B. Humidity chart (Humidity: 4 day and 0 night readings in the last 90 days): axis labels 100% / 78% / Dec 10, 2026 / Dec 13, 2026
+✓ B. the humidity axis tops out at 100 % (it reads 100 %)

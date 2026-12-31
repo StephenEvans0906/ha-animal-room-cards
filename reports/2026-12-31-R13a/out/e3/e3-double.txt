@@ -1,0 +1,11 @@
+A1 Livestock › Added: ✅ Logged: Added · Finn's Tank · 1 Betta · Betta Added To This Tank's Livestock · count 1
+A2 the Purchase form says: [
+  'Purchase For animals, pick their tank: its livestock count updates.',
+  "Adds to this tank's livestock count."
+]
+A3 Purchase: ✅ Logged: Added · Finn's Tank · 1 Betta · Betta Added To This Tank's Livestock · count 1
+✓ A: one betta (an Added and its Purchase on the same day, same name, aren't checked against each other)
+B1 first tap: ✅ Logged: Water Change · Finn's Tank · 30%
+B2 second tap: Already Saved: Logged: Water Change · Finn's Tank · 30%. Tap Again To Save Another · Undo on it: Undo It
+B3 Undo: ↩️ Undone: Mon, Jan 4 · Finn's Tank · Water Change · 30% · water changes 1 → 0
+✗ B: Undo on "Already Saved" leaves the one water change (it took it back: the keeper now has none)

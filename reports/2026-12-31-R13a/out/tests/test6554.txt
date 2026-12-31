@@ -1,0 +1,21 @@
+ok - the backup keeps remind.each ({"on":true,"at":"19:30","each":true})
+ok - restored on a new phone: One Reminder Per Colony and 7:30 PM come back
+ok - a backup with each off turns it off
+ok - a backup made before it keeps the phone's
+ok - readBackup passes each on
+ok - imported (✅ Imported 2 Colonies · 2 Linked To The Guide)
+ok - Money: $125 In (125)
+ok - the sheet says the 2 sales ($105) go too (Removes the 2 colonies the import on Jan 4 added, with 4 log entries on them (what you logged since included).2 sales ($105) logged on them go too, and Money loses them. The toast's Undo puts everything back.Rubber Ducky A, Zebra B. Everything else stays as it)
+ok - the toast has Undo (↩️ Import Undone: 2 Colonies Removed)
+ok - the colonies and their sales are gone
+ok - Undo puts them back (↩️ Put Back: 2 Colonies And Their Log)
+ok - Money $125 again, every entry back (125, 6/6)
+ok - the deletion markers are gone (0/0)
+ok - and Undo Last Import is offered again
+ok - no room: said so (The Free Version Keeps 5 Active Colonies, And 5 Are Active: There's No Room, So These Go To Archived.)
+ok - with room for 2, the pick list as before
+ok - no script errors ()
+ok - no script errors ()
+ok - no script errors ()
+ok - no script errors ()
+test6554: all passed

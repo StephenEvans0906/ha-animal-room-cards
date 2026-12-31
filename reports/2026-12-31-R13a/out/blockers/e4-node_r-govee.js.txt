@@ -1,0 +1,16 @@
+Kyle's targets (from the care guide): {"rhDay":[40,50],"rhNight":[80,100],"tDay":[72,78],"tNight":[55,65],"bask":[83,87]}
+A. 10 PM row: 🌡️ 66.0°F · 💧 88% · A Bit WarmNight Target 55–65°F, 80–100% · Updated Just Now · 📡 BluetoothRefresh📥 Log It
+✓ A. at 10 PM, 88 % is judged against the night humidity target (80–100 %), not the day one (40–50 %)
+A. Log It saved: {"tempF":66,"rh":88,"night":true}
+A. Today after Log It: no Out Of Range row
+A. (so the same reading is Too Cold · Too Humid on the live row, judged by the day range, and fine once logged, judged as a night reading)
+✗ A. the Edit form lets the keeper set when day and night are (Lights On / Off)
+B. after a cold start, 2 hours on Today / Animals: Bluetooth scans 84, history points 2 → 6
+✓ B. readings are heard and kept for the charts while the app is open, wherever the keeper is in it
+B. …after opening Kyle's page once: scans 92, history points 8
+C. 2 days later: 🌡️ 66.0°F · 💧 82% · Sensor Not Heard Lately: Is The Phone Near It?Updated 42 Hours Ago · 📡 BluetoothRefresh
+C. Log It: ⚠️ That Reading Is Old: Tap Refresh For One From Now · entry {"date":"2026-12-01","tempF":66,"rh":88}
+✓ C. a reading not heard for 40+ hours isn't logged as today's reading (no Log It on a stale reading, or it keeps its own time)
+D. Luna's scan lists: H5075 0001🌡️ 75.0°F · 💧 50% · Close By
+D. 📡 Found 1 Govee Sensor
+✓ D. one sensor isn't silently on two animals (now on: Kyle)

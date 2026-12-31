@@ -1,0 +1,4 @@
+Available List before: Dairy Cow (Line A) [Dairy Cow (Line A)] ready 4; Dairy Cow (Line C) [Dairy Cow (Line C)] ready 2
+ok   Edit Bin rename Line C → a Line A name: ⚠️ Another Line Or Morph? This makes Dairy Cow (Line C) part of Line A: its animals will be sold and split as Line A. Tap Save again to rename it.
+Available List after: Dairy Cow (Line A) [Dairy Cow (Line A)] ready 4; Dairy Cow (Line C) [Dairy Cow (Line C)] ready 2
+Line A's Split › Into now offers: 

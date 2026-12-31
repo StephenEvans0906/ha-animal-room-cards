@@ -1,0 +1,11 @@
+== corkbark ipad: old (198 taps) → new (197 taps)
+route more: buttons only on old: "LeaflitterIsopod Colony KeeperComing Soon", "Version 1.0"
+route more: buttons only on new: "Build Unknown"
+today → Feeding: Done For All 2
+    text differs at 149: old "… Any with no prey set start on Skip.DateSample: Noodle · Small Rat · Refused Last 1FedRefusedSkipSample: Mango · Dubia R…" / new "… Any with no prey set start on Skip.DateDustingNot LoggedPlainCalciumCalcium + D3MultivitaminSample: Noodle · Small Rat …"
+money → July 2026: In $0, Spent $0
+    text differs at 18: old "…MoneyJuly 2026$0InSame As Jun$0Spent↓ 100% vs Jun$0Net↑ $120 vs JunPurchaseSaleLatestNothing Logge…" / new "…MoneyJuly 2026$0InNothing Sold$0SpentNothing Bought$0NetThis MonthPurchaseSaleLatestNothing Logged…"
+more → SettingsMaintenance days, payday, reminders
+    text differs at 570: old "… that day. Never between 10 PM and 7 AM.OffOnPaydayAnimals set to feed after payday get fed on the first Saturday on or …" / new "… that day. Never between 10 PM and 7 AM.Reminders are planned 2 weeks ahead each time you open Corkbark. If it stays clo…"
+taps only on old: more → LeaflitterIsopod Colony KeeperComing Soon | more → Version 1.0
+(193 taps the same)

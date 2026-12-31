@@ -1,0 +1,1 @@
+test6606 ok: Corkbark and Leaflitter Play builds take their version from whatsnew.json, and the What's New card shows after an update

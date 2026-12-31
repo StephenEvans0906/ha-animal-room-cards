@@ -1,0 +1,88 @@
+D0 2027-01-01: add Dairy Cow (Line A): ✅ Added Dairy Cow (Line A). Care card and targets from the guide (Dairy Cow).
+D0 2027-01-01: add Dairy Cow: ✅ Added Dairy Cow. Care card and targets from the guide (Dairy Cow).
+D0 2027-01-01: add Dairy Cow (Line C): ✅ Added Dairy Cow (Line C). Care card and targets from the guide (Dairy Cow).
+D0 2027-01-01: add Orange Dairy Cow: ✅ Added Orange Dairy Cow.
+D0 2027-01-01: add Rubber Ducky: ✅ Added Rubber Ducky. Care card and targets from the guide (Rubber Ducky).
+D0 2027-01-01: add Cleanup Crew: ✅ Added Cleanup Crew.
+D0 2027-01-01: Dairy Cow → Line B: ✅ Saved: Dairy Cow
+D0 2027-01-01: Line A gen: ✅ Saved: Dairy Cow (Line A)
+D0 2027-01-01: Ducky gen: ✅ Saved: Rubber Ducky
+D3 2027-01-04: Log All Due 6: ✅ Tended 6 Bins: 6 Jobs Done + Looks Fine
+D5 2027-01-06: tool split Line A ×2: ✅ Split 20 From Dairy Cow (Line A) Into 2 New Bins · Dairy Cow (Line A) Now 26
+D5 2027-01-06:   new Dairy Cow (Line A) #2 line=Line A gen=F2 from=
+D5 2027-01-06:   new Dairy Cow (Line A) #3 line=Line A gen=F2 from=
+D6 2027-01-07: Log All Due 1: ✅ Tended 1 Bin: 1 Job Done + Looks Fine
+D6 2027-01-07: Dairy Cow (Line A) Into: Cleanup Crew, Dairy Cow (Line A) #2, Dairy Cow (Line A) #3
+D6 2027-01-07: Dairy Cow Into: Cleanup Crew
+D6 2027-01-07: Orange Dairy Cow Into: Cleanup Crew
+D6 2027-01-07: Cleanup Crew Into: 
+D9 2027-01-10: round: 9
+D10 2027-01-11: Log All Due 7: ✅ Tended 7 Bins: 7 Jobs Done + Looks Fine
+D10 2027-01-11: buy "Dairy Cow Line B" into Dairy Cow (Line A): ⚠️ Lines Stay Separate: Dairy Cow Line B Can't Go Into Dairy Cow (Line A). Pick ➕ New Bin Under Bin
+D10 2027-01-11: buy "Dairy Cow" into Dairy Cow (Line A): ⚠️ Lines Stay Separate: Dairy Cow (Line A) Is Line A And Dairy Cow Doesn't Say That Line. Write Dairy Cow Line A In What Or Pick ➕ New Bin
+D10 2027-01-11: buy "Dairy Cow Line A" into Dairy Cow (Line A): ✅ Logged: Jan 11 · Dairy Cow (Line A) · Bought 10 · $20 · Dairy Cow Line A · Count Now 40
+D10 2027-01-11: buy "Dairy Cows" into Dairy Cow: ⚠️ Lines Stay Separate: Dairy Cow Is B And Dairy Cows Doesn't Say That Line. Write Dairy Cow B In What Or Pick ➕ New Bin
+D10 2027-01-11: buy "Line B Dairy Cow" into Dairy Cow: ✅ Logged: Jan 11 · Dairy Cow · Bought 10 · $20 · Line B Dairy Cow · Count Now 62
+D11 2027-01-12: buy "Orange Dairy Cow" into Dairy Cow (Line A): ⚠️ Lines Stay Separate: Orange Dairy Cow Can't Go Into Dairy Cow (Line A). Pick ➕ New Bin Under Bin
+D11 2027-01-12: buy "Cubaris" into Dairy Cow (Line C): ⚠️ Lines Stay Separate: Cubaris Can't Go Into Dairy Cow (Line C). Pick ➕ New Bin Under Bin
+D11 2027-01-12: buy "Dairy Cow" into Orange Dairy Cow: ⚠️ Lines Stay Separate: Dairy Cow Can't Go Into Orange Dairy Cow. Pick ➕ New Bin Under Bin
+D11 2027-01-12: buy "Orange Dairy Cows" into Orange Dairy Cow: ✅ Logged: Jan 12 · Orange Dairy Cow · Bought 10 · $20 · Orange Dairy Cows · Count Now 47
+D11 2027-01-12: buy "Starter Culture" into Rubber Ducky: ✅ Logged: Jan 12 · Rubber Ducky · Bought 5 · $20 · Starter Culture · Count Now 29
+D11 2027-01-12: buy "Rubber Ducky F3" into Rubber Ducky: ⚠️ Lines Stay Separate: Rubber Ducky F3 Can't Go Into Rubber Ducky. Pick ➕ New Bin Under Bin
+D12 2027-01-13: Log All Due 1: ✅ Tended 1 Bin: 1 Job Done + Looks Fine
+D12 2027-01-13: rename to a cross: ⚠️ One Line Per Bin: Turn On Mixed Bin (Cleanup Crew) For A Mixed Bin
+D12 2027-01-13: Line box A x B: ⚠️ One Line Per Bin: Lines stay pure, so give each line its own bin.
+D14 2027-01-15: Log All Due 6: ✅ Tended 6 Bins: 6 Jobs Done + Looks Fine
+D15 2027-01-16: round: 9
+D15 2027-01-16: split Orange Dairy Cow → Cleanup Crew: ✅ Split 3 From Orange Dairy Cow Into Cleanup Crew · Orange Dairy Cow Now 52
+D15 2027-01-16: split Ducky → Cleanup Crew: ✅ Split 2 From Rubber Ducky Into Cleanup Crew · Rubber Ducky Now 31
+D15 2027-01-16: Cleanup Crew Into: 
+D15 2027-01-16: Mixed off with two kinds in: ⚠️ Mixed Bin Stays On: Cleanup Crew took in more than one kind (Orange Dairy Cow, Rubber Ducky), so it can't become a pure bin.
+D15 2027-01-16: Mixed → new bin: ✅ Split 1 From Cleanup Crew Into Cleanup Crew 2 (New Bin) · Cleanup Crew Now 4
+D17 2027-01-18: Log All Due 8: ✅ Tended 8 Bins: 8 Jobs Done + Looks Fine
+D18 2027-01-19: Log All Due 1: ✅ Tended 1 Bin: 1 Job Done + Looks Fine
+D19 2027-01-20: Log All Due 2: ✅ Tended 2 Bins: 2 Jobs Done + Looks Fine
+D20 2027-01-21: Edit Entry: move the Line A purchase to the Line B bin: ⚠️ Lines Stay Separate: Dairy Cow (Line A) Can't Go Into Dairy Cow
+D20 2027-01-21: Edit Entry: rename the Line A purchase to Line B: ⚠️ Lines Stay Separate: Dairy Cow Line B Can't Go Into Dairy Cow (Line A)
+D20 2027-01-21: Edit Entry: move it to Orange Dairy Cow: ⚠️ Lines Stay Separate: Dairy Cow (Line A) Can't Go Into Orange Dairy Cow
+D21 2027-01-22: Log All Due 1: ✅ Tended 1 Bin: 1 Job Done + Looks Fine
+D24 2027-01-25: Log All Due 9: ✅ Tended 9 Bins: 9 Jobs Done + Looks Fine
+D25 2027-01-26: online order Line B: ✅ Logged: Jan 26 · Dairy Cow · Bought 12 · $30 · Dairy Cow Line B · 📦 On Order: The Count Waits Until It Arrives
+D27 2027-01-28: Log All Due 1: ✅ Tended 1 Bin: 1 Job Done + Looks Fine
+D28 2027-01-29: Log All Due 6: ✅ Tended 6 Bins: 6 Jobs Done + Looks Fine
+D29 2027-01-30: Log All Due 1: ✅ Tended 1 Bin: 1 Job Done + Looks Fine
+D29 2027-01-30: monthly split Dairy Cow: ✅ Split 19 From Dairy Cow Into Dairy Cow #2 · Dairy Cow Now 60
+D29 2027-01-30:   new Dairy Cow #2 line=B gen=F2
+D30 2027-01-31: round: 19
+D30 2027-01-31: order block: <button class="primary alt k-btn sec" data-arrive="local-mzd78e6v-1-mq2fz8" aria-label="Arrived: 12 Dairy Cow Line B"><span class="k-bi" aria-hidden="true"><svg class="k-svg" viewBox="0 0 24 24" width
+D30 2027-01-31: arrived form: oarrdate,oalive,odoa,qty,fnote,fdate,file
+D30 2027-01-31: arrived: 📦 Arrived: 12 Dairy Cow · Count Now 72
+D30 2027-01-31: Dairy Cow count after arrival 72 (book 60)
+D31 2027-02-01: round: 19
+D33 2027-02-03: Log All Due 3: ✅ Tended 3 Bins: 3 Jobs Done + Looks Fine
+D35 2027-02-05: round: 12
+D36 2027-02-06: round: 11
+D38 2027-02-08: round: 19
+D39 2027-02-09: round: 11
+D40 2027-02-10: Available List lines: Dairy Cow (B)=7[Dairy Cow|Dairy Cow #2]; Dairy Cow (Line A)=7[Dairy Cow (Line A)|Dairy Cow (Line A) #2|Dairy Cow (Line A) #3]; Orange Dairy Cow=5[Orange Dairy Cow]; Dairy Cow (Line C)=3[Dairy Cow (Line C)]; Rubber Ducky=2[Rubber Ducky]
+D40 2027-02-10: claim Line A: 💵 Paid: Kim · 1 × Dairy Cow (Line A)
+D40 2027-02-10: claim sale: {"bin":"Dairy Cow (Line A)","qty":"10","price":"40","buyer":"Kim"} → ✅ Logged: Feb 10 · Dairy Cow (Line A) · Sold 10 · $40 · 📦 Shipped Feb 10 · Count Now 48 · 🔖 Kim's Claim Closed
+D42 2027-02-12: Log All Due 7: ✅ Tended 6 Bins: 7 Jobs Done + Looks Fine
+D43 2027-02-13: Log All Due 2: ✅ Tended 2 Bins: 2 Jobs Done + Looks Fine
+D45 2027-02-15: Log All Due 12: ✅ Tended 10 Bins: 12 Jobs Done + Looks Fine
+D47 2027-02-17: round: 12
+D48 2027-02-18: round: 11
+D50 2027-02-20: split ducky → new F3 bin: ✅ Split 5 From Rubber Ducky Into Rubber Ducky F3 (New Bin) · Rubber Ducky Now 59
+D50 2027-02-20:   gen F3 line 
+D50 2027-02-20: undo split: true ↩️ Undone: 2 entries · Rubber Ducky F3 Put Back · Other Half Deleted Too · Rubber Ducky Count Now 64 · Rubber Ducky F3 Removed
+D51 2027-02-21: Log All Due 1: ✅ Tended 1 Bin: 1 Job Done + Looks Fine
+D52 2027-02-22: Log All Due 9: ✅ Tended 9 Bins: 9 Jobs Done + Looks Fine
+D54 2027-02-24: Log All Due 1: ✅ Tended 1 Bin: 1 Job Done + Looks Fine
+D56 2027-02-26: round: 16
+D57 2027-02-27: Log All Due 3: ✅ Tended 3 Bins: 3 Jobs Done + Looks Fine
+D59 2027-03-01: round: 20
+D59 2027-03-01: monthly split Orange Dairy Cow: ✅ Split 27 From Orange Dairy Cow Into Orange Dairy Cow #2 · Orange Dairy Cow Now 84
+D59 2027-03-01:   new Orange Dairy Cow #2 line= gen=
+D60 2027-03-02: Log All Due 9: ✅ Tended 6 Bins: 9 Jobs Done + Looks Fine
+D60 2027-03-02: rename Line C bin to a Line A name: ⚠️ Another Line Or Morph? This makes Dairy Cow (Line C) part of Line A: its animals will be sold and split as Line A. Tap Save again to rename it.
+D61 2027-03-03: Log All Due 2: ✅ Tended 2 Bins: 2 Jobs Done + Looks Fine

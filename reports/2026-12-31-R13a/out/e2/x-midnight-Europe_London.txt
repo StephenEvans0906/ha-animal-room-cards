@@ -1,0 +1,5 @@
+PASS  Europe/London Siphon: back on screen at 6:30 AM Jan 1, Today is Friday, January 1 with the water change due
+PASS  Europe/London Leaflitter: resumed at 6:30 AM Jan 1, Today shows Zebra's misting Due Today
+PASS  Europe/London Corkbark: the app listens for resume
+PASS  Europe/London Corkbark: resumed at 6:30 AM Jan 1, Today shows Leapy's feed Due Today
+x-midnight Europe/London: 0 failed

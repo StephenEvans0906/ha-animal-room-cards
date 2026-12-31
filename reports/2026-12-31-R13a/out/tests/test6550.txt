@@ -1,0 +1,18 @@
+ok - Add A Colony offers a guide chip for Orange Dairy Cow
+ok - both colonies are linked to one guide entry (laevis-dairy-cow)
+ok - Dairy Cow's Split › Into leaves Orange Dairy Cow out (New Bin only)
+ok - the line check refuses it, saying why (Dairy Cow and Orange Dairy Cow are different morphs, even though the guide gives both Dairy Cow's care. Each line keeps its own bin, so mixing them would spoil both lines.)
+ok - and back
+ok - IsopodLogic.sameLine: Dairy Cow and Orange Dairy Cow are different lines
+ok - Dairy Cows #2 (same guide) is still Dairy Cow
+ok - Dairy Cow Breeders (plain words) is still Dairy Cow
+ok - morphDiff names the words that make a morph
+ok - the import linked both to one entry (porcellio-laevis)
+ok - a split into the other morph never goes (✅ Split 5 From High White Dairy Cow Into High White Dairy Cow #2 (New Bin) · High White Dairy Cow Now 35)
+ok - IsoApp.lineIssues flags the older split ([{"bin":"Orange Dairy Cow","key":"split:p1\u0001Split","kind":"split","what":"Dairy Cow"}])
+ok - a split into Dairy Cow #9 is not flagged
+ok - Zebra is linked to Chocolate Zebra
+ok - Split › ➕ New Bin, name blank, goes (✅ Split 5 From Zebra Into Zebra #2 (New Bin) · Zebra Now 35)
+ok - a new bin named another species is still refused
+ok - no script errors ()
+test6550: all passed

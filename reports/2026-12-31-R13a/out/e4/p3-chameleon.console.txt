@@ -1,0 +1,29 @@
+# p3-chameleon
+FAIL [2026-10-11] Luna has no sensor now, Sprout has …03
+## Gave up (0)
+## Confusing (0)
+## Thrown errors (0)
+## Synthetic taps / missing fields (2, 1 distinct)
+## Timings
+1 FAIL / 15 checks
+cold start                   n=   25 median=122.0ms p95=328.3ms max=546.0ms
+tab:animals                  n=  146 median=33.3ms p95=58.6ms max=126.7ms
+addanimal                    n=    4 median=173.5ms p95=236.7ms max=236.7ms
+guse                         n=    4 median=14.6ms p95=37.8ms max=37.8ms
+picks                        n=    4 median=2.0ms p95=2.5ms max=2.5ms
+add animal                   n=    4 median=8.1ms p95=32.2ms max=32.2ms
+open animal                  n=  142 median=85.2ms p95=135.7ms max=190.1ms
+atab                         n=   21 median=57.6ms p95=73.6ms max=206.5ms
+gvadd                        n=    5 median=16.5ms p95=22.6ms max=22.6ms
+gvble                        n=    4 median=28.0ms p95=45.8ms max=45.8ms
+gvpick                       n=    4 median=6.7ms p95=20.1ms max=20.1ms
+gvcloud                      n=    1 median=1.1ms p95=1.1ms max=1.1ms
+govee key                    n=    1 median=1.8ms p95=1.8ms max=1.8ms
+gvcpick                      n=    1 median=1.3ms p95=1.3ms max=1.3ms
+day change redraw            n=   96 median=83.0ms p95=153.1ms max=223.5ms
+tab:today                    n=  240 median=14.9ms p95=52.6ms max=240.3ms
+care Done                    n=  439 median=2.5ms p95=7.1ms max=42.6ms
+gvlog                        n=   31 median=2.8ms p95=6.1ms max=6.5ms
+render growth with sensor    n=   14 median=5.3ms p95=12.9ms max=12.9ms
+gvdel                        n=    2 median=56.6ms p95=56.6ms max=56.6ms
+archive                      n=    2 median=58.0ms p95=58.0ms max=58.0ms

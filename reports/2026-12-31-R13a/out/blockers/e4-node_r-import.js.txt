@@ -1,0 +1,10 @@
+A. preview on an empty phone: Import A Spreadsheetexport.csv🦎 A List Of Animals🦎 3 New Animals: Unnamed, Unnamed 2, BiscuitColumns Read: Name, Species, Sex, Hatch Date, MorphAnimals with no feeding interval in the file get the care guide's for their species, when the guide knows it.Adds 
+A. ✅ Imported 3 Animals · animals now: Unnamed (Ball Python), Unnamed 2 (Leopard Gecko), Biscuit (Corn Snake)
+✓ A. both 'Unnamed' rows become animals (the second as 'Unnamed 2', as Hand Over names them)
+✓ A. the preview doesn't call a row of the same file 'Already On This Phone' when the phone is empty
+A2. history with Biscuit fed twice on Sep 1: Import A Spreadsheettwice.csv📓 Feeds, Sheds And Weights📓 3 FeedsSep 1, 2026 To Sep 2, 2026Columns Read: Date, Animal, Event, PreyAdds to what's on this phone; nothing is replaced. Undo takes it all  → ✅ Imported 3 Entries
+✓ A2. both Sep 1 feeds come in (Siphon's importer keeps a repeated row as #2): got 2026-09-01, 2026-09-01, 2026-09-02
+B. 1000 history rows: save 322 ms wall (✅ Imported 1,000 Entries)
+B. 2000 history rows: save 440 ms wall (✅ Imported 2,000 Entries)
+B. 4000 history rows: save 587 ms wall (✅ Imported 4,000 Entries)
+✓ B. 4× the rows takes about 4× the time (it took 1.8×: 1000 rows 322 ms, 2000 rows 440 ms, 4000 rows 587 ms)

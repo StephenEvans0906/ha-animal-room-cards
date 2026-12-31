@@ -1,0 +1,150 @@
+# Step 4 Siphon iPhone 1.0: old build /root/w/r13a/repro/e1/builds/sip-ios101 (42ce1fd Siphon iPhone 1.0.1 (5021)) -> main /root/w/r13aw
+ok   the iPhone build runs as an iPhone (its ios.js is on)
+• [old sip-ios101] Add Tank Community 75
+    toast: ✅ Reminders Every 7 Days
+    toast: Filled in 7 water values. Change any target, then save.
+    toast: ✅ Added Community 75 · 2 Added Entries
+• [old sip-ios101] Add Tank Planted 40 Breeder
+    toast: ✅ Reminders Every 7 Days
+    toast: ✅ Added Planted 40 Breeder · 1 Added Entry
+• [old sip-ios101] Add Tank 20 Long Shrimp
+    toast: ✅ Reminders Every 7 Days
+    toast: ✅ Added 20 Long Shrimp · 2 Added Entries
+• [old sip-ios101] Add Tank Nano 12
+    toast: ✅ Reminders Every 7 Days
+    toast: ✅ Added Nano 12 · 1 Added Entry
+• [old sip-ios101] Add Tank Quarantine 10
+    toast: ✅ Reminders Every 7 Days
+    toast: ✅ Added Quarantine 10 · 1 Added Entry
+• [old sip-ios101] Community 75: 🍽️ Fed
+    toast: ✅ Logged: Fed · Community 75
+• [old sip-ios101] Planted 40 Breeder: 🍽️ Fed
+    toast: ✅ Logged: Fed · Planted 40 Breeder
+• [old sip-ios101] Community 75: 🍽️ Fed
+    toast: ✅ Logged: Fed · Community 75
+• [old sip-ios101] Planted 40 Breeder: 🍽️ Fed
+    toast: ✅ Logged: Fed · Planted 40 Breeder
+• [old sip-ios101] Community 75: 🍽️ Fed
+    toast: ✅ Logged: Fed · Community 75
+• [old sip-ios101] Planted 40 Breeder: 🍽️ Fed
+    toast: ✅ Logged: Fed · Planted 40 Breeder
+• [old sip-ios101] Community 75: 🍽️ Fed
+    toast: ✅ Logged: Fed · Community 75
+• [old sip-ios101] Planted 40 Breeder: 🍽️ Fed
+    toast: ✅ Logged: Fed · Planted 40 Breeder
+• [old sip-ios101] Community 75: 🍽️ Fed
+    toast: ✅ Logged: Fed · Community 75
+• [old sip-ios101] Planted 40 Breeder: 🍽️ Fed
+    toast: ✅ Logged: Fed · Planted 40 Breeder
+• [old sip-ios101] Community 75: 💧 30% Water Change
+    toast: ✅ Logged: Water Change · Community 75 · 30%
+• [old sip-ios101] Community 75: 🧪 Easy Green
+    toast: ✅ Logged: Dose · Community 75 · 2 Easy Green
+• [old sip-ios101] Community 75: 📊 Test (nitrate 20, pH 6.8)
+    toast: ✅ Logged: Test · Community 75 · pH 6.8 · Nitrate 20 ppm
+• [old sip-ios101] Planted 40 Breeder: 💧 50% Water Change
+    toast: ✅ Logged: Water Change · Planted 40 Breeder · 50%
+• [old sip-ios101] Planted 40 Breeder: 🧽 Filter
+    toast: ✅ Logged: Filter Clean · Planted 40 Breeder
+• [old sip-ios101] 20 Long Shrimp: 💧 10% Water Change
+    toast: ✅ Logged: Water Change · 20 Long Shrimp · 10%
+• [old sip-ios101] 20 Long Shrimp: Birth: 15 Cherry Shrimp
+    toast: ✅ Logged: Birth · 20 Long Shrimp · 15 Cherry Shrimp
+• [old sip-ios101] 20 Long Shrimp: Sale: 10 Cherry Shrimp to Club, $25
+    toast: ✅ Logged: Sale · 20 Long Shrimp · 10 Cherry Shrimp · $25
+• [old sip-ios101] Community 75: Loss: 1 Neon Tetra
+    toast: ✅ Logged: Loss · Community 75 · 1 Neon Tetra
+• [old sip-ios101] Nano 12: 💧 30% Water Change
+    toast: ✅ Logged: Water Change · Nano 12 · 30%
+• [old sip-ios101] Quarantine 10: 💧 30% Water Change
+    toast: ✅ Logged: Water Change · Quarantine 10 · 30%
+• [old sip-ios101] Purchase: Seachem Prime $12.99
+    toast: ✅ Logged: Purchase · Seachem Prime · $12.99
+• [old sip-ios101] Supply: Seachem Prime, 1 bottle, low at 1  !! ERROR no supadd
+    (no toast)
+• [old sip-ios101] Community 75: ✏️ Edit Tank, Panda Cory 6 → 7
+    toast: ✅ Saved Community 75 · Count Logged
+• [old sip-ios101] 📷 tank photo
+    (no toast)
+FAIL the old build did every step
+      Supply: Seachem Prime, 1 bottle, low at 1: no supadd
+ok   no page error in the old build
+ok   the old build wrote its Full Backup (exports/siphon-backup-2026-12-20.json)
+old phone: 5 tanks, 30 log, 0 supplies, 0 photos; files fishroom/tanks.json, fishroom/log.json, fishroom/deleted.json, fishroom/supplies.json, fishroom/journal.json, fishroom/tanks.json.new, fishroom/log.json.new, problems/log.json, widget/widget.json
+ok   main runs as an iPhone too
+ok   main starts on the old phone with no page error
+ok   main rewrites no record just by starting
+ok   no prompt or warning on the first start
+ok   Community 75: same livestock, water change, test, feeding and gear dates (2026-12-20 · Neon Tetra=19,Panda Cory=7)
+ok   Planted 40 Breeder: same livestock, water change, test, feeding and gear dates (2026-12-20 · Harlequin Rasbora=12)
+ok   20 Long Shrimp: same livestock, water change, test, feeding and gear dates (2026-12-25 · Cherry Shrimp=35,Nerite Snail=2)
+ok   Nano 12: same livestock, water change, test, feeding and gear dates (2026-12-22 · Betta=1)
+ok   Quarantine 10: same livestock, water change, test, feeding and gear dates (2026-12-18 · Otocinclus=4)
+ok   every photo kept (0)
+ok   Money totals the same ({"in":25,"spent":12.99,"n":2})
+ok   Today / widget rows on 2026-12-20 the same
+ok   Today / widget rows on 2026-12-22 the same
+ok   Today / widget rows on 2026-12-25 the same
+ok   Community 75: Top Off buttons by the inch (+½ In +1 In +2 In)
+ok   Planted 40 Breeder: Top Off buttons by the inch (+½ In +1 In +2 In)
+ok   20 Long Shrimp: Top Off buttons by the inch (+½ In +1 In +2 In)
+ok   Nano 12: Top Off buttons by the gallon (Top Off +1 gal +2 gal +5 gal)
+ok   Quarantine 10: Top Off buttons by the inch (+½ In +1 In +2 In)
+• [main sip-ios101] Community 75: [data-topin="1"]
+    toast: ✅ Top Off: 1 In (≈3.7 Gal)
+ok   Community 75: [data-topin="1"] logs {"in":1,"gal":3.7,"std":"75"} (✅ Top Off: 1 In (≈3.7 Gal))
+• [main sip-ios101] Planted 40 Breeder: [data-topin="0.5"]
+    toast: ✅ Top Off: ½ In (≈1.4 Gal)
+ok   Planted 40 Breeder: [data-topin="0.5"] logs {"in":0.5,"gal":1.4} (✅ Top Off: ½ In (≈1.4 Gal))
+• [main sip-ios101] 20 Long Shrimp: [data-topin="2"]
+    toast: ✅ Top Off: 2 In (≈3.1 Gal)
+ok   20 Long Shrimp: [data-topin="2"] logs {"in":2,"gal":3.1,"std":"20 Long"} (✅ Top Off: 2 In (≈3.1 Gal))
+• [main sip-ios101] Quarantine 10: [data-topin="1"]
+    toast: ✅ Top Off: 1 In (≈0.9 Gal)
+ok   Quarantine 10: [data-topin="1"] logs {"in":1,"gal":0.9,"std":"10"} (✅ Top Off: 1 In (≈0.9 Gal))
+• [main sip-ios101] Nano 12: [data-top="1"]
+    toast: ✅ Logged: Top Off · Nano 12 · 1 gal
+ok   Nano 12: [data-top="1"] logs {"gal":1} (✅ Logged: Top Off · Nano 12 · 1 gal)
+ok   Community 75: Edit Tank says "Assumed Standard 75 Gal: 48 × 18 × 21 In. Type your own to change it." (placeholders 48/18/21)
+• [main sip-ios101] Community 75: Save with no changes
+    toast: No Changes
+ok   Community 75: saved unchanged, nothing assumed written (toast No Changes)
+ok   20 Long Shrimp: Edit Tank says "Assumed Standard 20 Gal Long: 30 × 12 × 12 In. Type your own to change it." (placeholders 30/12/12)
+• [main sip-ios101] 20 Long Shrimp: Save with no changes
+    toast: No Changes
+ok   20 Long Shrimp: saved unchanged, nothing assumed written (toast No Changes)
+ok   Quarantine 10: Edit Tank says "Assumed Standard 10 Gal: 20 × 10 × 12 In. Type your own to change it." (placeholders 20/10/12)
+• [main sip-ios101] Quarantine 10: Save with no changes
+    toast: No Changes
+ok   Quarantine 10: saved unchanged, nothing assumed written (toast No Changes)
+ok   Nano 12: Edit Tank says "(none)" (placeholders L/W/H)
+• [main sip-ios101] Nano 12: Save with no changes
+    toast: No Changes
+ok   Nano 12: saved unchanged, nothing assumed written (toast No Changes)
+ok   Maintenance Days opens with the weekday chips
+• [main sip-ios101] Maintenance Days: Sat · Closest → Save
+    toast: ✅ Maintenance Days: Sat · Closest
+ok   saved ({"days":[6],"mode":"closest"})
+ok   Community 75: water change 2026-12-20 -> 2026-12-26 (Sat); reminders on 2026-12-26,2026-12-27,2026-12-28,2026-12-29,2026-12-30,2026-12-31,2027-01-01,2027-01-02,2027-01-03,2027-01-04,2027-01-05,2027-01-06,2027-01-07,2027-01-08,2027-01-09; gear Canister Filter:2027-01-09 -> Canister Filter:2027-01-09
+ok   Community 75: gear Canister Filter:2027-01-09 on a Saturday
+ok   Planted 40 Breeder: water change 2026-12-20 -> 2026-12-26 (Sat); reminders on 2026-12-26,2026-12-27,2026-12-28,2026-12-29,2026-12-30,2026-12-31,2027-01-01,2027-01-02,2027-01-03,2027-01-04,2027-01-05,2027-01-06,2027-01-07,2027-01-08,2027-01-09; gear Sponge Filter:2026-12-27 -> Sponge Filter:2026-12-26
+ok   Planted 40 Breeder: gear Sponge Filter:2026-12-26 on a Saturday
+ok   20 Long Shrimp: water change 2026-12-25 -> 2026-12-26 (Sat); reminders on 2026-12-26,2026-12-27,2026-12-28,2026-12-29,2026-12-30,2026-12-31,2027-01-01,2027-01-02,2027-01-03,2027-01-04,2027-01-05,2027-01-06,2027-01-07,2027-01-08,2027-01-09; gear - -> -
+ok   Nano 12: water change 2026-12-22 -> 2026-12-26 (Sat); reminders on (none in 21 days); gear - -> -
+ok   Quarantine 10: water change 2026-12-18 -> 2026-12-18 (Fri); reminders on 2026-12-20,2026-12-21,2026-12-22,2026-12-23,2026-12-24,2026-12-25; gear - -> -
+ok   Community 75: Today's rows list the water change on 2026-12-26
+ok   Planted 40 Breeder: Today's rows list the water change on 2026-12-26
+ok   20 Long Shrimp: Today's rows list the water change on 2026-12-26
+ok   Nano 12: Today's rows list the water change on 2026-12-26
+reminders Dec 26: {"date":"2026-12-26","text":"5 Water Changes Due · 2 Feedings Due · Gear Due On 1 Tank · 1 Test Due","named":["Water Change Due: Community 75, Planted 40 Breeder, 20 Long Shrimp +2","Feeding Due: Community 75, Planted 40 Breeder","Gear Due: Planted 40 Breeder","Test Due: Community 75"]}
+• [main sip-ios101] Maintenance Days: none → Save
+    toast: ✅ Maintenance Days Off
+ok   Maintenance Days off: every date back as before ({"days":[],"mode":"closest"})
+ok   no page error in main after all of that
+ok   the old Full Backup restores in main with every number (✅ Imported 5 tanks, 30 log entries and 0 supplies.)
+ok   every record of the old backup restored unchanged
+ok   the backup's photos restored (0 of 0)
+ok   no page error restoring
+
+FAILS:
+the old build did every step

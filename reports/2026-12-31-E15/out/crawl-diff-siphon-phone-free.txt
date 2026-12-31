@@ -1,0 +1,43 @@
+== siphon phone: old (174 taps) → new (175 taps)
+route more: buttons only on new: "Species & Plant GuideFish, Shrimp, Snails And Plants: Care A"
+main → Add A Tank
+    text differs at 122: old "…nlimited tanks, past years in Money and phone reminders. Or archive a tank you no longer use to free a slot: open the ta…" / new "…nlimited tanks, past years in Money and a reminder for each task. Or archive a tank you no longer use to free a slot: op…"
+more → Backup & RestoreAutomatic Backup: None Yet (Made Weekly)
+    text differs at 434: old "…CalculatorsWater Change, Dosing, Volume HelpQuick Tips What's NewNotes For Recent Versions Help & FeedbackReport A Probl…" / new "…CalculatorsWater Change, Dosing, Volume Species & Plant GuideFish, Shrimp, Snails And Plants: Care And Tankmates HelpQui…"
+more → Import From A SpreadsheetAlso Controller Logs And ICP Result
+    text differs at 443: old "…CalculatorsWater Change, Dosing, Volume HelpQuick Tips What's NewNotes For Recent Versions Help & FeedbackReport A Probl…" / new "…CalculatorsWater Change, Dosing, Volume Species & Plant GuideFish, Shrimp, Snails And Plants: Care And Tankmates HelpQui…"
+more → AboutBuild: local
+    text differs at 423: old "…CalculatorsWater Change, Dosing, Volume HelpQuick Tips What's NewNotes For Recent Versions Help & FeedbackReport A Probl…" / new "…CalculatorsWater Change, Dosing, Volume Species & Plant GuideFish, Shrimp, Snails And Plants: Care And Tankmates HelpQui…"
+more → Open Siphon
+    text differs at 422: old "…CalculatorsWater Change, Dosing, Volume HelpQuick Tips What's NewNotes For Recent Versions Help & FeedbackReport A Probl…" / new "…CalculatorsWater Change, Dosing, Volume Species & Plant GuideFish, Shrimp, Snails And Plants: Care And Tankmates HelpQui…"
+more → Paste Backup
+    text differs at 422: old "…CalculatorsWater Change, Dosing, Volume HelpQuick Tips What's NewNotes For Recent Versions Help & FeedbackReport A Probl…" / new "…CalculatorsWater Change, Dosing, Volume Species & Plant GuideFish, Shrimp, Snails And Plants: Care And Tankmates HelpQui…"
+more → Supplies: Shopping List And Automatic Doses
+    text differs at 422: old "…CalculatorsWater Change, Dosing, Volume HelpQuick Tips What's NewNotes For Recent Versions Help & FeedbackReport A Probl…" / new "…CalculatorsWater Change, Dosing, Volume Species & Plant GuideFish, Shrimp, Snails And Plants: Care And Tankmates HelpQui…"
+more → Seasonal Schedules (Ponds)
+    text differs at 422: old "…CalculatorsWater Change, Dosing, Volume HelpQuick Tips What's NewNotes For Recent Versions Help & FeedbackReport A Probl…" / new "…CalculatorsWater Change, Dosing, Volume Species & Plant GuideFish, Shrimp, Snails And Plants: Care And Tankmates HelpQui…"
+more → Add A Tank
+    text differs at 122: old "…nlimited tanks, past years in Money and phone reminders. Or archive a tank you no longer use to free a slot: open the ta…" / new "…nlimited tanks, past years in Money and a reminder for each task. Or archive a tank you no longer use to free a slot: op…"
+more → Today: 5 Due, 4 Overdue
+    text differs at 422: old "…CalculatorsWater Change, Dosing, Volume HelpQuick Tips What's NewNotes For Recent Versions Help & FeedbackReport A Probl…" / new "…CalculatorsWater Change, Dosing, Volume Species & Plant GuideFish, Shrimp, Snails And Plants: Care And Tankmates HelpQui…"
+more → All 3
+    text differs at 422: old "…CalculatorsWater Change, Dosing, Volume HelpQuick Tips What's NewNotes For Recent Versions Help & FeedbackReport A Probl…" / new "…CalculatorsWater Change, Dosing, Volume Species & Plant GuideFish, Shrimp, Snails And Plants: Care And Tankmates HelpQui…"
+more → Fish 1
+    text differs at 422: old "…CalculatorsWater Change, Dosing, Volume HelpQuick Tips What's NewNotes For Recent Versions Help & FeedbackReport A Probl…" / new "…CalculatorsWater Change, Dosing, Volume Species & Plant GuideFish, Shrimp, Snails And Plants: Care And Tankmates HelpQui…"
+more → Amphibian 1
+    text differs at 422: old "…CalculatorsWater Change, Dosing, Volume HelpQuick Tips What's NewNotes For Recent Versions Help & FeedbackReport A Probl…" / new "…CalculatorsWater Change, Dosing, Volume Species & Plant GuideFish, Shrimp, Snails And Plants: Care And Tankmates HelpQui…"
+more → Supplies
+    text differs at 422: old "…CalculatorsWater Change, Dosing, Volume HelpQuick Tips What's NewNotes For Recent Versions Help & FeedbackReport A Probl…" / new "…CalculatorsWater Change, Dosing, Volume Species & Plant GuideFish, Shrimp, Snails And Plants: Care And Tankmates HelpQui…"
+more → List
+    text differs at 422: old "…CalculatorsWater Change, Dosing, Volume HelpQuick Tips What's NewNotes For Recent Versions Help & FeedbackReport A Probl…" / new "…CalculatorsWater Change, Dosing, Volume Species & Plant GuideFish, Shrimp, Snails And Plants: Care And Tankmates HelpQui…"
+add → Get Siphon Pro
+    text differs at 122: old "…nlimited tanks, past years in Money and phone reminders. Or archive a tank you no longer use to free a slot: open the ta…" / new "…nlimited tanks, past years in Money and a reminder for each task. Or archive a tank you no longer use to free a slot: op…"
+detail → Edit Tank
+    text differs at 279: old "…chedules Due tasks show on Today. Phone notifications come with Siphon Pro. Water Change Every (Days) Test Every (Days) …" / new "…chedules Due tasks show on Today. Phone Reminders in More send a daily summary. Water Change Every (Days) Test Every (Da…"
+dtab:0 → Edit Tank
+    text differs at 279: old "…chedules Due tasks show on Today. Phone notifications come with Siphon Pro. Water Change Every (Days) Test Every (Days) …" / new "…chedules Due tasks show on Today. Phone Reminders in More send a daily summary. Water Change Every (Days) Test Every (Da…"
+dtab:2 → Add Plants
+    text differs at 279: old "…chedules Due tasks show on Today. Phone notifications come with Siphon Pro. Water Change Every (Days) Test Every (Days) …" / new "…chedules Due tasks show on Today. Phone Reminders in More send a daily summary. Water Change Every (Days) Test Every (Da…"
+dmenu → Edit Tank
+    text differs at 279: old "…chedules Due tasks show on Today. Phone notifications come with Siphon Pro. Water Change Every (Days) Test Every (Days) …" / new "…chedules Due tasks show on Today. Phone Reminders in More send a daily summary. Water Change Every (Days) Test Every (Da…"
+(154 taps the same)

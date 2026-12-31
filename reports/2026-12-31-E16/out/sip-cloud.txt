@@ -1,0 +1,37 @@
+Commit: 3ba1b19a  TZ=America/Phoenix
+FAIL A made its data through its screens (5 tanks, 30 log)
+      Supply: Seachem Prime, 1 bottle, low at 1: no supadd
+   A's reminders: {"on":true,"time":"09:00"}
+ok   #### 1. A backed up to the Drive file (✅ Backed Up To Google Drive: 5 Tanks · 30 Log Entries; 5 tanks)
+
+#### 2. B (new, empty, notifications never asked)
+   copies: Siphon Backup.json Another Phone5 Tanks · 30 Log Entries
+   preview: "Import: 5 Active, 0 Archived · from the backup file (Google Drive) · made Dec 20, 2026, 9:00 AM"
+   says: "✅ Imported 5 tanks, 30 log entries and 0 supplies."
+ok   B has A's tanks and log (5 tanks, 30 log)
+ok   B has A's photos (0 of 0)
+ok   the hold ended (hold=false)
+   B's reminders after the restore: {"on":true,"time":"09:00"}; asked 0; permission "prompt"; 13 pending; toasts: ⚠️ Phone Reminders Are On But Android Blocks Siphon's Notifications: See Phone Reminders In Siphon's Settings
+ok   Rule 0 for E12 #1: Siphon's restore asks for notifications or says reminders can't arrive
+
+#### 3. Both phones keep using the one Drive file
+   B: Back Up Now → "✅ Backed Up To Google Drive: 6 Tanks · 30 Log Entries"; file: 6 tanks (Bowl Added On B)
+   A's card before its backup: "Last Backup: Sun, Dec 20 · 9:00 AM · Google Drive"
+   A: Back Up Now → "✅ Backed Up To Google Drive: 5 Tanks · 31 Log Entries"; file: 5 tanks; writes: A → B → A
+FAIL the Drive file still holds B's new tank after A's backup
+      file: 20 Long Shrimp, Community 75, Nano 12, Planted 40 Breeder, Quarantine 10
+FAIL either keeper is told two phones write the one file
+      nothing says so
+
+#### 4. Folder mode, B's clock 3 hours behind
+   folder: siphon-auto-2026-12-23-2000.json, siphon-auto-2026-12-23-1730.json
+   a new phone lists: Wed, Dec 23 · 8:00 PM Newest Another Phone5 Tanks · 31 Log Entries | Wed, Dec 23 · 5:30 PM Another Phone5 Tanks · 32 Log Entries
+FAIL the copy marked Newest is the one made last (B's, 32 log entries)
+      first: "Wed, Dec 23 · 8:00 PM Newest Another Phone5 Tanks · 31 Log Entries"
+
+#### 5. Restore onto a phone that already has data
+   preview: "Replace Everything: 5 Active, 0 Archived · from the backup file (Google Drive) · made Dec 22, 2026, 8:00 AM · this replaces everything on the phone now · ⚠️ 1 tank and 1 log entry on this phone aren't in this file and would be lost"
+   after: 5 tanks, 31 log; "✅ Imported 5 tanks, 31 log entries and 0 supplies. Changed your mind? Undo Last Import is on this page."
+ok   the preview names the tank and log entry only on this phone
+
+4 FAIL

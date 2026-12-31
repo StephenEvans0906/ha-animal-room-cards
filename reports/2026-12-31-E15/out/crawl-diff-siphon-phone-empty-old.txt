@@ -1,0 +1,28 @@
+== siphon phone: old (45 taps) → new (46 taps)
+boot errors: old ["detail: nothing at [data-open]"] new ["detail: nothing at [data-open]"]
+route more: buttons only on new: "Species & Plant GuideFish, Shrimp, Snails And Plants: Care A"
+more → Backup & RestoreAutomatic Backup: None Yet (Made Weekly)
+    text differs at 406: old "…CalculatorsWater Change, Dosing, Volume HelpQuick Tips What's NewNotes For Recent Versions Help & FeedbackReport A Probl…" / new "…CalculatorsWater Change, Dosing, Volume Species & Plant GuideFish, Shrimp, Snails And Plants: Care And Tankmates HelpQui…"
+more → Import From A SpreadsheetAlso Controller Logs And ICP Result
+    text differs at 415: old "…CalculatorsWater Change, Dosing, Volume HelpQuick Tips What's NewNotes For Recent Versions Help & FeedbackReport A Probl…" / new "…CalculatorsWater Change, Dosing, Volume Species & Plant GuideFish, Shrimp, Snails And Plants: Care And Tankmates HelpQui…"
+more → Tank Journal
+    text differs at 394: old "…CalculatorsWater Change, Dosing, Volume HelpQuick Tips What's NewNotes For Recent Versions Help & FeedbackReport A Probl…" / new "…CalculatorsWater Change, Dosing, Volume Species & Plant GuideFish, Shrimp, Snails And Plants: Care And Tankmates HelpQui…"
+more → AboutBuild: local
+    text differs at 395: old "…CalculatorsWater Change, Dosing, Volume HelpQuick Tips What's NewNotes For Recent Versions Help & FeedbackReport A Probl…" / new "…CalculatorsWater Change, Dosing, Volume Species & Plant GuideFish, Shrimp, Snails And Plants: Care And Tankmates HelpQui…"
+more → Open Siphon
+    text differs at 394: old "…CalculatorsWater Change, Dosing, Volume HelpQuick Tips What's NewNotes For Recent Versions Help & FeedbackReport A Probl…" / new "…CalculatorsWater Change, Dosing, Volume Species & Plant GuideFish, Shrimp, Snails And Plants: Care And Tankmates HelpQui…"
+more → Paste Backup
+    text differs at 394: old "…CalculatorsWater Change, Dosing, Volume HelpQuick Tips What's NewNotes For Recent Versions Help & FeedbackReport A Probl…" / new "…CalculatorsWater Change, Dosing, Volume Species & Plant GuideFish, Shrimp, Snails And Plants: Care And Tankmates HelpQui…"
+more → Make A Tank Journal
+    text differs at 394: old "…CalculatorsWater Change, Dosing, Volume HelpQuick Tips What's NewNotes For Recent Versions Help & FeedbackReport A Probl…" / new "…CalculatorsWater Change, Dosing, Volume Species & Plant GuideFish, Shrimp, Snails And Plants: Care And Tankmates HelpQui…"
+more → Supplies: Shopping List And Automatic Doses
+    text differs at 394: old "…CalculatorsWater Change, Dosing, Volume HelpQuick Tips What's NewNotes For Recent Versions Help & FeedbackReport A Probl…" / new "…CalculatorsWater Change, Dosing, Volume Species & Plant GuideFish, Shrimp, Snails And Plants: Care And Tankmates HelpQui…"
+more → Seasonal Schedules (Ponds)
+    text differs at 394: old "…CalculatorsWater Change, Dosing, Volume HelpQuick Tips What's NewNotes For Recent Versions Help & FeedbackReport A Probl…" / new "…CalculatorsWater Change, Dosing, Volume Species & Plant GuideFish, Shrimp, Snails And Plants: Care And Tankmates HelpQui…"
+more → Explore With A Sample Tank
+    text differs at 394: old "…CalculatorsWater Change, Dosing, Volume HelpQuick Tips What's NewNotes For Recent Versions Help & FeedbackReport A Probl…" / new "…CalculatorsWater Change, Dosing, Volume Species & Plant GuideFish, Shrimp, Snails And Plants: Care And Tankmates HelpQui…"
+more → Have A Backup? Restore It
+    text differs at 406: old "…CalculatorsWater Change, Dosing, Volume HelpQuick Tips What's NewNotes For Recent Versions Help & FeedbackReport A Probl…" / new "…CalculatorsWater Change, Dosing, Volume Species & Plant GuideFish, Shrimp, Snails And Plants: Care And Tankmates HelpQui…"
+more → Import From A Spreadsheet
+    text differs at 415: old "…CalculatorsWater Change, Dosing, Volume HelpQuick Tips What's NewNotes For Recent Versions Help & FeedbackReport A Probl…" / new "…CalculatorsWater Change, Dosing, Volume Species & Plant GuideFish, Shrimp, Snails And Plants: Care And Tankmates HelpQui…"
+(33 taps the same)

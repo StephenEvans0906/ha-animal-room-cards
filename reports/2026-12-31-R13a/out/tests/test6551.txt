@@ -1,0 +1,11 @@
+ok - planned Dec 31, Jan 2's reminder still lists Rubber Ducky's misting, protein and calcium (due Jan 1) (Misting: Rubber Ducky · Protein: Rubber Ducky, Zebra · Calcium: Rubber Ducky, Zebra · Fri Sort: Rubber Ducky)
+ok - and so does every later day until it's logged
+ok - the widget's Jan 2: Rubber Ducky's misting, 1 day late ({"name":"Rubber Ducky","what":"Misting, Protein, Calcium, Fri Sort","late":1})
+ok - the widget's Jan 5: 4 days late ({"name":"Rubber Ducky","what":"Misting, Protein, Calcium, Fri Sort","late":4})
+ok - the widget's Jan 1 (a Friday): Fri Sort due that day, not 6 days late ({"name":"Rubber Ducky","what":"Misting, Protein, Calcium, Fri Sort","late":0})
+ok - Dec 31: Fri Sort 6 days late, as Today says
+ok - planned at 00:00:30, Jan 2's reminder is the same (🪲 2 Colonies To Tend: Misting 1 · Protein 2 · Calcium 2 · Fri Sort 1 / 🪲 2 Colonies To Tend: Misting 1 · Protein 2 · Calcium 2 · Fri Sort 1)
+ok - Protein logged Jan 1
+ok - once logged, Jan 3 has no Protein for Rubber Ducky (Misting: Rubber Ducky, Zebra · Calcium: Rubber Ducky, Zebra · Protein: Zebra · Fri Sort: Rubber Ducky)
+ok - no script errors ()
+test6551: all passed

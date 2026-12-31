@@ -1,0 +1,1 @@
+test6500 ok: Govee: night targets with no hours, a future point, range checks, Cloud units, one night per point

@@ -1,0 +1,5 @@
+PASS  America/New_York Siphon: back on screen at 6:30 AM Jan 1, Today is Friday, January 1 with the water change due
+PASS  America/New_York Leaflitter: resumed at 6:30 AM Jan 1, Today shows Zebra's misting Due Today
+PASS  America/New_York Corkbark: the app listens for resume
+PASS  America/New_York Corkbark: resumed at 6:30 AM Jan 1, Today shows Leapy's feed Due Today
+x-midnight America/New_York: 0 failed

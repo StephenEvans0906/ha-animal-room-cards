@@ -1,0 +1,2 @@
+dashboard at 11 pm: {"tf":72,"hv":40,"day":true,"tr":[78,88],"hrng":[20,30],"inT":false,"inH":false}
+✗ 72 °F / 40 % at 11 pm is judged against the Night target (68–75 °F, 30–50 %), as the phone app does

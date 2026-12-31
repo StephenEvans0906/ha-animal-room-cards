@@ -1,0 +1,902 @@
+
+=== siphon @ phone320 320x568 (insets t20 b0 l0 r0) · iPhone SE (1st) / a 320 px Android
+  nav: bottom bar, full width; --navh on body 80px; z 998
+  page: #cardview margin-left ?px; ha-card.app width ~320px
+  + Log: right 16 bottom 96 (from button.k-fab)
+  toast: left 12 right 12 max 560 → x 12..308, bottom 164 (left from .k-toast)
+  detail: overlay left 0px, pane ~320px; list beside it ~320px, bottom 80
+  Log sheet over the detail: bottom sheet, max-width 640, max-height 100%, scrim padding 28/0/0/0 (bottom from .overlay.bsheet), room 540px tall, scrim left 0, z 1000
+    iOS keyboard (--kb 300px): scrim padding-bottom 300px (from .overlay.bsheet)
+    nav while it is open: inert, hidden (navcover); sheet z 1000 vs nav z 998
+  Add form: full screen (modal.k-full), max-width none, max-height none, scrim padding 0/0/0/0, room 568px tall
+    sticky header 84px (sticky), footer sticky 72px
+    iOS keyboard (--kb 300px): form scrim padding-bottom 0px
+
+=== siphon @ slide320 320x1194 (insets t24 b20 l0 r0) · iPad 11" portrait: Slide Over / 1/3 Split View
+  nav: bottom bar, full width; --navh on body 80px; z 998
+  page: #cardview margin-left ?px; ha-card.app width ~320px
+  + Log: right 16 bottom 96 (from button.k-fab)
+  toast: left 12 right 12 max 560 → x 12..308, bottom 164 (left from .k-toast)
+  detail: overlay left 0px, pane ~320px; list beside it ~320px, bottom 80
+  Log sheet over the detail: bottom sheet, max-width 640, max-height 100%, scrim padding 32/0/0/0 (bottom from .overlay.bsheet), room 1162px tall, scrim left 0, z 1000
+    iOS keyboard (--kb 300px): scrim padding-bottom 300px (from .overlay.bsheet)
+    nav while it is open: inert, hidden (navcover); sheet z 1000 vs nav z 998
+  Add form: full screen (modal.k-full), max-width none, max-height none, scrim padding 0/0/0/0, room 1194px tall
+    sticky header 88px (sticky), footer sticky 92px
+    iOS keyboard (--kb 300px): form scrim padding-bottom 0px
+
+=== siphon @ split507 507x1194 (insets t24 b20 l0 r0) · iPad 11" portrait: 2/3 Split View
+  nav: bottom bar, full width; --navh on body 80px; z 998
+  page: #cardview margin-left ?px; ha-card.app width ~507px
+  + Log: right 16 bottom 96 (from button.k-fab)
+  toast: left 12 right 12 max 560 → x 12..495, bottom 164 (left from .k-toast)
+  detail: overlay left 0px, pane ~507px; list beside it ~507px, bottom 80
+  Log sheet over the detail: bottom sheet, max-width 640, max-height 100%, scrim padding 32/0/0/0 (bottom from .overlay.bsheet), room 1162px tall, scrim left 0, z 1000
+    iOS keyboard (--kb 300px): scrim padding-bottom 300px (from .overlay.bsheet)
+    nav while it is open: inert, hidden (navcover); sheet z 1000 vs nav z 998
+  Add form: full screen (modal.k-full), max-width none, max-height none, scrim padding 0/0/0/0, room 1194px tall
+    sticky header 88px (sticky), footer sticky 92px
+    iOS keyboard (--kb 300px): form scrim padding-bottom 0px
+
+=== siphon @ split694 694x1032 (insets t24 b20 l0 r0) · iPad 13" landscape: 1/2 Split View
+  nav: bottom bar, full width; --navh on body 80px; z 998
+  page: #cardview margin-left ?px; ha-card.app width ~694px
+  + Log: right 16 bottom 96 (from button.k-fab)
+  toast: left 12 right 12 max 560 → x 67..627, bottom 164 (left from .k-toast)
+  detail: overlay left 0px, pane ~694px; list beside it ~694px, bottom 80
+  Log sheet over the detail: centered dialog, max-width 560, max-height 100%, scrim padding 48/24/44/24 (bottom from @media (min-width: 600px) and (min-height: 500px) .overlay.bsheet), room 940px tall, scrim left 0, z 1000
+    iOS keyboard (--kb 300px): scrim padding-bottom 324px (from @media (min-width: 600px) and (min-height: 500px) .overlay.bsheet)
+    nav while it is open: inert, hidden (navcover); sheet z 1000 vs nav z 998
+  Add form: full screen (modal.k-full), max-width 720, max-height 100%, scrim padding 48/24/44/24, room 940px tall
+    sticky header 88px (sticky), footer sticky 72px
+    iOS keyboard (--kb 300px): form scrim padding-bottom 44px
+
+=== siphon @ split809 809x834 (insets t24 b20 l0 r0) · iPad 11" landscape: 2/3 Split View
+  nav: bottom bar, full width; --navh on body 80px; z 998
+  page: #cardview margin-left ?px; ha-card.app width ~809px
+  + Log: right 16 bottom 96 (from button.k-fab)
+  toast: left 12 right 12 max 560 → x 125..685, bottom 164 (left from .k-toast)
+  detail: overlay left 0px, pane ~809px; list beside it ~809px, bottom 80
+  Log sheet over the detail: centered dialog, max-width 560, max-height 100%, scrim padding 48/24/44/24 (bottom from @media (min-width: 600px) and (min-height: 500px) .overlay.bsheet), room 742px tall, scrim left 0, z 1000
+    iOS keyboard (--kb 300px): scrim padding-bottom 324px (from @media (min-width: 600px) and (min-height: 500px) .overlay.bsheet)
+    nav while it is open: inert, hidden (navcover); sheet z 1000 vs nav z 998
+  Add form: top-aligned box (modal.k-full), max-width 720, max-height 100%, scrim padding 48/24/44/24, room 742px tall
+    sticky header 88px (sticky), footer sticky 72px
+    iOS keyboard (--kb 300px): form scrim padding-bottom 44px
+    dialog pane rules (viewport 809px decides, the dialog is ~720px): none
+
+=== siphon @ ipad11p 834x1194 (insets t24 b20 l0 r0) · iPad 11" portrait
+  nav: bottom bar, full width; --navh on body 80px; z 998
+  page: #cardview margin-left ?px; ha-card.app width ~834px
+  + Log: right 16 bottom 96 (from button.k-fab)
+  toast: left 12 right 12 max 560 → x 137..697, bottom 164 (left from .k-toast)
+  detail: overlay left 0px, pane ~834px; list beside it ~834px, bottom 80
+  Log sheet over the detail: centered dialog, max-width 560, max-height 100%, scrim padding 48/24/44/24 (bottom from @media (min-width: 600px) and (min-height: 500px) .overlay.bsheet), room 1102px tall, scrim left 0, z 1000
+    iOS keyboard (--kb 300px): scrim padding-bottom 324px (from @media (min-width: 600px) and (min-height: 500px) .overlay.bsheet)
+    nav while it is open: inert, hidden (navcover); sheet z 1000 vs nav z 998
+  Add form: top-aligned box (modal.k-full), max-width 720, max-height 100%, scrim padding 48/24/44/24, room 1102px tall
+    sticky header 88px (sticky), footer sticky 72px
+    iOS keyboard (--kb 300px): form scrim padding-bottom 44px
+    dialog pane rules (viewport 834px decides, the dialog is ~720px): none
+
+=== siphon @ ipad11l 1194x834 (insets t24 b20 l0 r0) · iPad 11" landscape
+  nav: RAIL on the left, 88px wide; --navh on body 0px; z 998
+  page: #cardview margin-left 88px; ha-card.app width ~1106px
+  + Log: right 16 bottom 36 (from button.k-fab)
+  toast: left 100 right 12 max 560 → x 361..921, bottom 104 (left from @media (min-width: 840px) and (min-height: 500px) body.app .toast)
+  detail: overlay left 470px, pane ~724px; list beside it ~1106px, bottom 0
+  detail pane rules (viewport 1194px decides, the pane is ~724px): none
+  Log sheet over the detail: centered dialog, max-width 560, max-height 100%, scrim padding 48/24/44/24 (bottom from @media (min-width: 600px) and (min-height: 500px) .overlay.bsheet), room 742px tall, scrim left 0, z 1000
+    iOS keyboard (--kb 300px): scrim padding-bottom 324px (from @media (min-width: 600px) and (min-height: 500px) .overlay.bsheet)
+    nav while it is open: not inert; sheet z 1000 vs nav z 998
+  Add form: top-aligned box (modal.k-full), max-width 720, max-height 100%, scrim padding 48/24/44/24, room 742px tall
+    sticky header 64px (sticky), footer sticky 72px
+    iOS keyboard (--kb 300px): form scrim padding-bottom 44px
+    dialog pane rules (viewport 1194px decides, the dialog is ~720px): 
+      @media (min-width: 840px) :is(.k-full, div.k-full) { width }  (e.g. div.modal.newtank)
+      @media (min-width: 840px) .k-full > .k-sheet-head { min-height }  (e.g. div.mhead.k-sheet-head)
+      @media (min-width: 840px) .k-full > .k-sheet-head { padding-top }  (e.g. div.mhead.k-sheet-head)
+      @media (min-width: 840px) .k-full .k-sheet-foot { bottom }  (e.g. div.row2.savebar)
+
+=== siphon @ ipad13p 1032x1376 (insets t24 b20 l0 r0) · iPad 13" portrait
+  nav: RAIL on the left, 88px wide; --navh on body 0px; z 998
+  page: #cardview margin-left 88px; ha-card.app width ~944px
+  + Log: right 16 bottom 36 (from button.k-fab)
+  toast: left 100 right 12 max 560 → x 280..840, bottom 104 (left from @media (min-width: 840px) and (min-height: 500px) body.app .toast)
+  detail: overlay left 418px, pane ~614px; list beside it ~944px, bottom 0
+  detail pane rules (viewport 1032px decides, the pane is ~614px): none
+  Log sheet over the detail: centered dialog, max-width 560, max-height 100%, scrim padding 48/24/44/24 (bottom from @media (min-width: 600px) and (min-height: 500px) .overlay.bsheet), room 1284px tall, scrim left 0, z 1000
+    iOS keyboard (--kb 300px): scrim padding-bottom 324px (from @media (min-width: 600px) and (min-height: 500px) .overlay.bsheet)
+    nav while it is open: not inert; sheet z 1000 vs nav z 998
+  Add form: top-aligned box (modal.k-full), max-width 720, max-height 100%, scrim padding 48/24/44/24, room 1284px tall
+    sticky header 64px (sticky), footer sticky 72px
+    iOS keyboard (--kb 300px): form scrim padding-bottom 44px
+    dialog pane rules (viewport 1032px decides, the dialog is ~720px): 
+      @media (min-width: 840px) :is(.k-full, div.k-full) { width }  (e.g. div.modal.newtank)
+      @media (min-width: 840px) .k-full > .k-sheet-head { min-height }  (e.g. div.mhead.k-sheet-head)
+      @media (min-width: 840px) .k-full > .k-sheet-head { padding-top }  (e.g. div.mhead.k-sheet-head)
+      @media (min-width: 840px) .k-full .k-sheet-foot { bottom }  (e.g. div.row2.savebar)
+
+=== siphon @ ipad13l 1376x1032 (insets t24 b20 l0 r0) · iPad 13" landscape
+  nav: RAIL on the left, 88px wide; --navh on body 0px; z 998
+  page: #cardview margin-left 88px; ha-card.app width ~1288px
+  + Log: right 16 bottom 36 (from button.k-fab)
+  toast: left 100 right 12 max 560 → x 452..1012, bottom 104 (left from @media (min-width: 840px) and (min-height: 500px) body.app .toast)
+  detail: overlay left 488px, pane ~888px; list beside it ~1288px, bottom 0
+  detail pane rules (viewport 1376px decides, the pane is ~888px): none
+  Log sheet over the detail: centered dialog, max-width 560, max-height 100%, scrim padding 48/24/44/24 (bottom from @media (min-width: 600px) and (min-height: 500px) .overlay.bsheet), room 940px tall, scrim left 0, z 1000
+    iOS keyboard (--kb 300px): scrim padding-bottom 324px (from @media (min-width: 600px) and (min-height: 500px) .overlay.bsheet)
+    nav while it is open: not inert; sheet z 1000 vs nav z 998
+  Add form: top-aligned box (modal.k-full), max-width 720, max-height 100%, scrim padding 48/24/44/24, room 940px tall
+    sticky header 64px (sticky), footer sticky 72px
+    iOS keyboard (--kb 300px): form scrim padding-bottom 44px
+    dialog pane rules (viewport 1376px decides, the dialog is ~720px): 
+      @media (min-width: 840px) :is(.k-full, div.k-full) { width }  (e.g. div.modal.newtank)
+      @media (min-width: 840px) .k-full > .k-sheet-head { min-height }  (e.g. div.mhead.k-sheet-head)
+      @media (min-width: 840px) .k-full > .k-sheet-head { padding-top }  (e.g. div.mhead.k-sheet-head)
+      @media (min-width: 840px) .k-full .k-sheet-foot { bottom }  (e.g. div.row2.savebar)
+
+=== siphon @ iphoneL 932x430 (insets t0 b21 l59 r59) · iPhone Pro Max held sideways
+  nav: bottom bar, full width; --navh on body 80px; z 998
+  page: #cardview margin-left ?px; ha-card.app width ~932px
+  + Log: right 75 bottom 96 (from button.k-fab)
+  toast: left 71 right 71 max 560 → x 186..746, bottom 164 (left from .k-toast)
+  detail: overlay left 0px, pane ~932px; list beside it ~932px, bottom 80
+  Log sheet over the detail: bottom sheet, max-width 640, max-height 100%, scrim padding 8/59/0/59 (bottom from .overlay.bsheet), room 422px tall, scrim left 0, z 1000
+    iOS keyboard (--kb 300px): scrim padding-bottom 300px (from .overlay.bsheet)
+    nav while it is open: inert, hidden (navcover); sheet z 1000 vs nav z 998
+  Add form: centered dialog (modal.k-full), max-width none, max-height 100%, scrim padding 0/59/0/59, room 430px tall
+    sticky header 64px (sticky), footer sticky 72px
+    iOS keyboard (--kb 300px): form scrim padding-bottom 0px
+    dialog pane rules (viewport 932px decides, the dialog is ~814px): 
+      @media (min-width: 840px) :is(.k-full, div.k-full) { width }  (e.g. div.modal.newtank)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { min-height }  (e.g. div.modal.newtank)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { max-height }  (e.g. div.modal.newtank)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { margin }  (e.g. div.modal.newtank)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { margin-top }  (e.g. div.modal.newtank)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { margin-right }  (e.g. div.modal.newtank)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { margin-bottom }  (e.g. div.modal.newtank)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { margin-left }  (e.g. div.modal.newtank)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { overflow-y }  (e.g. div.modal.newtank)
+      @media (min-width: 840px) .k-full > .k-sheet-head { min-height }  (e.g. div.mhead.k-sheet-head)
+      @media (min-width: 840px) .k-full > .k-sheet-head { padding-top }  (e.g. div.mhead.k-sheet-head)
+      @media (min-width: 840px) .k-full .k-sheet-foot { bottom }  (e.g. div.row2.savebar)
+      @media (min-width: 840px) :is(.k-sheet-foot, div.k-sheet-foot) { padding-bottom }  (e.g. div.row2.savebar)
+
+=== siphon @ androidL 915x412 (insets t24 b0 l0 r48) · Android phone held sideways (3-button bar on the right)
+  nav: bottom bar, full width; --navh on body 80px; z 998
+  page: #cardview margin-left ?px; ha-card.app width ~915px
+  + Log: right 64 bottom 96 (from button.k-fab)
+  toast: left 12 right 60 max 560 → x 154..714, bottom 164 (left from .k-toast)
+  detail: overlay left 0px, pane ~915px; list beside it ~915px, bottom 80
+  Log sheet over the detail: bottom sheet, max-width 640, max-height 100%, scrim padding 32/48/0/0 (bottom from .overlay.bsheet), room 380px tall, scrim left 0, z 1000
+    iOS keyboard (--kb 300px): scrim padding-bottom 300px (from .overlay.bsheet)
+    nav while it is open: inert, hidden (navcover); sheet z 1000 vs nav z 998
+  Add form: centered dialog (modal.k-full), max-width none, max-height 100%, scrim padding 0/48/0/0, room 412px tall
+    sticky header 64px (sticky), footer sticky 72px
+    iOS keyboard (--kb 300px): form scrim padding-bottom 0px
+    dialog pane rules (viewport 915px decides, the dialog is ~867px): none
+
+=== siphon @ foldCover 344x882 (insets t40 b24 l0 r0) · Z Fold cover
+  nav: bottom bar, full width; --navh on body 80px; z 998
+  page: #cardview margin-left ?px; ha-card.app width ~344px
+  + Log: right 16 bottom 96 (from button.k-fab)
+  toast: left 12 right 12 max 560 → x 12..332, bottom 164 (left from .k-toast)
+  detail: overlay left 0px, pane ~344px; list beside it ~344px, bottom 80
+  Log sheet over the detail: bottom sheet, max-width 640, max-height 100%, scrim padding 48/0/0/0 (bottom from .overlay.bsheet), room 834px tall, scrim left 0, z 1000
+    iOS keyboard (--kb 300px): scrim padding-bottom 300px (from .overlay.bsheet)
+    nav while it is open: inert, hidden (navcover); sheet z 1000 vs nav z 998
+  Add form: full screen (modal.k-full), max-width none, max-height none, scrim padding 0/0/0/0, room 882px tall
+    sticky header 104px (sticky), footer sticky 96px
+    iOS keyboard (--kb 300px): form scrim padding-bottom 0px
+
+=== siphon @ foldInner 884x1104 (insets t32 b70 l0 r0) · Z Fold open, taskbar
+  nav: RAIL on the left, 88px wide; --navh on body 0px; z 998
+  page: #cardview margin-left 88px; ha-card.app width ~796px
+  + Log: right 16 bottom 86 (from button.k-fab)
+  toast: left 100 right 12 max 560 → x 206..766, bottom 154 (left from @media (min-width: 840px) and (min-height: 500px) body.app .toast)
+  detail: overlay left 388px, pane ~496px; list beside it ~796px, bottom 0
+  detail pane rules (viewport 884px decides, the pane is ~496px): none
+  Log sheet over the detail: centered dialog, max-width 560, max-height 100%, scrim padding 56/24/94/24 (bottom from @media (min-width: 600px) and (min-height: 500px) .overlay.bsheet), room 954px tall, scrim left 0, z 1000
+    iOS keyboard (--kb 300px): scrim padding-bottom 324px (from @media (min-width: 600px) and (min-height: 500px) .overlay.bsheet)
+    nav while it is open: not inert; sheet z 1000 vs nav z 998
+  Add form: top-aligned box (modal.k-full), max-width 720, max-height 100%, scrim padding 56/24/94/24, room 954px tall
+    sticky header 64px (sticky), footer sticky 72px
+    iOS keyboard (--kb 300px): form scrim padding-bottom 94px
+    dialog pane rules (viewport 884px decides, the dialog is ~720px): 
+      @media (min-width: 840px) :is(.k-full, div.k-full) { width }  (e.g. div.modal.newtank)
+      @media (min-width: 840px) .k-full > .k-sheet-head { min-height }  (e.g. div.mhead.k-sheet-head)
+      @media (min-width: 840px) .k-full > .k-sheet-head { padding-top }  (e.g. div.mhead.k-sheet-head)
+      @media (min-width: 840px) .k-full .k-sheet-foot { bottom }  (e.g. div.row2.savebar)
+
+=== siphon @ foldLand 1104x884 (insets t24 b70 l36 r0) · Z Fold open sideways
+  nav: RAIL on the left, 124px wide; --navh on body 0px; z 998
+  page: #cardview margin-left 124px; ha-card.app width ~980px
+  + Log: right 16 bottom 86 (from button.k-fab)
+  toast: left 136 right 12 max 560 → x 334..894, bottom 154 (left from @media (min-width: 840px) and (min-height: 500px) body.app .toast)
+  detail: overlay left 477px, pane ~627px; list beside it ~980px, bottom 0
+  detail pane rules (viewport 1104px decides, the pane is ~627px): none
+  Log sheet over the detail: centered dialog, max-width 560, max-height 100%, scrim padding 48/24/94/60 (bottom from @media (min-width: 600px) and (min-height: 500px) .overlay.bsheet), room 742px tall, scrim left 0, z 1000
+    iOS keyboard (--kb 300px): scrim padding-bottom 324px (from @media (min-width: 600px) and (min-height: 500px) .overlay.bsheet)
+    nav while it is open: not inert; sheet z 1000 vs nav z 998
+  Add form: top-aligned box (modal.k-full), max-width 720, max-height 100%, scrim padding 48/24/94/60, room 742px tall
+    sticky header 64px (sticky), footer sticky 72px
+    iOS keyboard (--kb 300px): form scrim padding-bottom 94px
+    dialog pane rules (viewport 1104px decides, the dialog is ~720px): 
+      @media (min-width: 840px) :is(.k-full, div.k-full) { width }  (e.g. div.modal.newtank)
+      @media (min-width: 840px) .k-full > .k-sheet-head { min-height }  (e.g. div.mhead.k-sheet-head)
+      @media (min-width: 840px) .k-full > .k-sheet-head { padding-top }  (e.g. div.mhead.k-sheet-head)
+      @media (min-width: 840px) .k-full .k-sheet-foot { bottom }  (e.g. div.row2.savebar)
+
+=== siphon @ tab10p 800x1280 (insets t24 b48 l0 r0) · Android 10" tablet upright
+  nav: bottom bar, full width; --navh on body 80px; z 998
+  page: #cardview margin-left ?px; ha-card.app width ~800px
+  + Log: right 16 bottom 96 (from button.k-fab)
+  toast: left 12 right 12 max 560 → x 120..680, bottom 164 (left from .k-toast)
+  detail: overlay left 0px, pane ~800px; list beside it ~800px, bottom 80
+  Log sheet over the detail: centered dialog, max-width 560, max-height 100%, scrim padding 48/24/72/24 (bottom from @media (min-width: 600px) and (min-height: 500px) .overlay.bsheet), room 1160px tall, scrim left 0, z 1000
+    iOS keyboard (--kb 300px): scrim padding-bottom 324px (from @media (min-width: 600px) and (min-height: 500px) .overlay.bsheet)
+    nav while it is open: inert, hidden (navcover); sheet z 1000 vs nav z 998
+  Add form: top-aligned box (modal.k-full), max-width 720, max-height 100%, scrim padding 48/24/72/24, room 1160px tall
+    sticky header 88px (sticky), footer sticky 72px
+    iOS keyboard (--kb 300px): form scrim padding-bottom 72px
+    dialog pane rules (viewport 800px decides, the dialog is ~720px): none
+
+=== corkbark @ phone320 320x568 (insets t20 b0 l0 r0) · iPhone SE (1st) / a 320 px Android
+  nav: bottom bar, full width; --navh on body (unset); z 30
+  page: main. margin-left ?px, max-width 760px, width ~320px
+  + Log: right 16 bottom 80 (from button.k-fab)
+  toast: left 12 right 12 max 560 → x 12..308, bottom 148 (left from .k-toast)
+  detail: in the page, pane ~320px
+  Log sheet over the detail: bottom sheet, max-width 640, max-height 100%, scrim padding 28/0/8/0 (bottom from div.k-scrim), room 532px tall, scrim left 0, z 50
+    nav while it is open: not inert; sheet z 50 vs nav z 30
+  Add form: full screen (sheet.k-full), max-width none, max-height none, scrim padding 0/0/8/0, room 560px tall
+    sticky header 84px (sticky), footer sticky 72px
+
+=== corkbark @ slide320 320x1194 (insets t24 b20 l0 r0) · iPad 11" portrait: Slide Over / 1/3 Split View
+  nav: bottom bar, full width; --navh on body (unset); z 30
+  page: main. margin-left ?px, max-width 760px, width ~320px
+  + Log: right 16 bottom 100 (from button.k-fab)
+  toast: left 12 right 12 max 560 → x 12..308, bottom 168 (left from .k-toast)
+  detail: in the page, pane ~320px
+  Log sheet over the detail: bottom sheet, max-width 640, max-height 100%, scrim padding 32/0/8/0 (bottom from div.k-scrim), room 1154px tall, scrim left 0, z 50
+    nav while it is open: not inert; sheet z 50 vs nav z 30
+  Add form: full screen (sheet.k-full), max-width none, max-height none, scrim padding 0/0/8/0, room 1186px tall
+    sticky header 88px (sticky), footer sticky 92px
+
+=== corkbark @ split507 507x1194 (insets t24 b20 l0 r0) · iPad 11" portrait: 2/3 Split View
+  nav: bottom bar, full width; --navh on body (unset); z 30
+  page: main. margin-left ?px, max-width 760px, width ~507px
+  + Log: right 16 bottom 100 (from button.k-fab)
+  toast: left 12 right 12 max 560 → x 12..495, bottom 168 (left from .k-toast)
+  detail: in the page, pane ~507px
+  Log sheet over the detail: bottom sheet, max-width 640, max-height 100%, scrim padding 32/0/8/0 (bottom from div.k-scrim), room 1154px tall, scrim left 0, z 50
+    nav while it is open: not inert; sheet z 50 vs nav z 30
+  Add form: full screen (sheet.k-full), max-width none, max-height none, scrim padding 0/0/8/0, room 1186px tall
+    sticky header 88px (sticky), footer sticky 92px
+
+=== corkbark @ split694 694x1032 (insets t24 b20 l0 r0) · iPad 13" landscape: 1/2 Split View
+  nav: bottom bar, full width; --navh on body (unset); z 30
+  page: main. margin-left ?px, max-width 760px, width ~694px
+  + Log: right 16 bottom 100 (from button.k-fab)
+  toast: left 12 right 12 max 560 → x 67..627, bottom 168 (left from .k-toast)
+  detail: in the page, pane ~694px
+  Log sheet over the detail: bottom sheet, max-width 640, max-height 100%, scrim padding 32/0/8/0 (bottom from div.k-scrim), room 992px tall, scrim left 0, z 50
+    nav while it is open: not inert; sheet z 50 vs nav z 30
+  Add form: full screen (sheet.k-full), max-width none, max-height none, scrim padding 0/0/8/0, room 1024px tall
+    sticky header 88px (sticky), footer sticky 92px
+
+=== corkbark @ split809 809x834 (insets t24 b20 l0 r0) · iPad 11" landscape: 2/3 Split View
+  nav: bottom bar, full width; --navh on body (unset); z 30
+  page: main. margin-left ?px, max-width 760px, width ~760px
+  + Log: right 16 bottom 100 (from button.k-fab)
+  toast: left 12 right 12 max 560 → x 125..685, bottom 168 (left from .k-toast)
+  detail: in the page, pane ~809px
+  Log sheet over the detail: bottom sheet, max-width 640, max-height 100%, scrim padding 32/0/8/0 (bottom from div.k-scrim), room 794px tall, scrim left 0, z 50
+    nav while it is open: not inert; sheet z 50 vs nav z 30
+  Add form: full screen (sheet.k-full), max-width none, max-height none, scrim padding 0/0/8/0, room 826px tall
+    sticky header 88px (sticky), footer sticky 92px
+
+=== corkbark @ ipad11p 834x1194 (insets t24 b20 l0 r0) · iPad 11" portrait
+  nav: bottom bar, full width; --navh on body (unset); z 30
+  page: main. margin-left ?px, max-width 760px, width ~760px
+  + Log: right 16 bottom 100 (from button.k-fab)
+  toast: left 12 right 12 max 560 → x 137..697, bottom 168 (left from .k-toast)
+  detail: in the page, pane ~834px
+  Log sheet over the detail: bottom sheet, max-width 640, max-height 100%, scrim padding 32/0/8/0 (bottom from div.k-scrim), room 1154px tall, scrim left 0, z 50
+    nav while it is open: not inert; sheet z 50 vs nav z 30
+  Add form: full screen (sheet.k-full), max-width none, max-height none, scrim padding 0/0/8/0, room 1186px tall
+    sticky header 88px (sticky), footer sticky 92px
+
+=== corkbark @ ipad11l 1194x834 (insets t24 b20 l0 r0) · iPad 11" landscape
+  nav: bottom bar, full width; --navh on body (unset); z 30
+  page: main. margin-left ?px, max-width 1100px, width ~1100px
+  + Log: right 16 bottom 100 (from button.k-fab)
+  toast: left 12 right 12 max 560 → x 317..877, bottom 168 (left from .k-toast)
+  detail: in the page, pane ~1194px
+  Log sheet over the detail: centered dialog, max-width 560, max-height 100%, scrim padding 48/24/44/24 (bottom from @media (min-width: 840px) :is(.k-scrim, div.k-scrim)), room 742px tall, scrim left 0, z 50
+    nav while it is open: not inert; sheet z 50 vs nav z 30
+  Add form: centered dialog (sheet.k-full), max-width 720, max-height 100%, scrim padding 48/24/44/24, room 742px tall
+    sticky header 64px (sticky), footer sticky 92px
+    dialog pane rules (viewport 1194px decides, the dialog is ~720px): 
+      @media (min-width: 840px) :is(.k-full, div.k-full) { width }  (e.g. div.sheet.k-full)
+      @media (min-width: 840px) .k-scrim > :is(.k-full, div.k-full) { max-width }  (e.g. div.sheet.k-full)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { max-height }  (e.g. div.sheet.k-full)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { overflow-y }  (e.g. div.sheet.k-full)
+      @media (min-width: 840px) .k-scrim > :is(.k-full, div.k-full) { background }  (e.g. div.sheet.k-full)
+      @media (min-width: 840px) .k-scrim > :is(.k-full, div.k-full) { background-color }  (e.g. div.sheet.k-full)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { border }  (e.g. div.sheet.k-full)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { border-radius }  (e.g. div.sheet.k-full)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { border-top-left-radius }  (e.g. div.sheet.k-full)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { padding-bottom }  (e.g. div.sheet.k-full)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { min-height }  (e.g. div.sheet.k-full)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { margin }  (e.g. div.sheet.k-full)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { margin-top }  (e.g. div.sheet.k-full)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { margin-right }  (e.g. div.sheet.k-full)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { margin-bottom }  (e.g. div.sheet.k-full)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { margin-left }  (e.g. div.sheet.k-full)
+      @media (min-width: 840px) .k-scrim > :is(.k-full, div.k-full) { --k-sheet-bg }  (e.g. div.sheet.k-full)
+      @media (min-width: 840px) .k-scrim > :is(.k-full, div.k-full) { flex }  (e.g. div.sheet.k-full)
+      @media (min-width: 840px) .k-full > .k-sheet-head { min-height }  (e.g. div.sh.k-sheet-head)
+      @media (min-width: 840px) .k-full > .k-sheet-head { padding-top }  (e.g. div.sh.k-sheet-head)
+      @media (min-width: 840px) .sheet.k-full .k-sheet-foot.acts { bottom }  (e.g. div.k-sheet-foot.acts)
+      @media (min-width: 840px) .sheet.k-full .k-sheet-foot.acts { margin-bottom }  (e.g. div.k-sheet-foot.acts)
+
+=== corkbark @ ipad13p 1032x1376 (insets t24 b20 l0 r0) · iPad 13" portrait
+  nav: bottom bar, full width; --navh on body (unset); z 30
+  page: main. margin-left ?px, max-width 1100px, width ~1032px
+  + Log: right 16 bottom 100 (from button.k-fab)
+  toast: left 12 right 12 max 560 → x 236..796, bottom 168 (left from .k-toast)
+  detail: in the page, pane ~1032px
+  Log sheet over the detail: centered dialog, max-width 560, max-height 100%, scrim padding 48/24/44/24 (bottom from @media (min-width: 840px) :is(.k-scrim, div.k-scrim)), room 1284px tall, scrim left 0, z 50
+    nav while it is open: not inert; sheet z 50 vs nav z 30
+  Add form: centered dialog (sheet.k-full), max-width 720, max-height 100%, scrim padding 48/24/44/24, room 1284px tall
+    sticky header 64px (sticky), footer sticky 92px
+    dialog pane rules (viewport 1032px decides, the dialog is ~720px): 
+      @media (min-width: 840px) :is(.k-full, div.k-full) { width }  (e.g. div.sheet.k-full)
+      @media (min-width: 840px) .k-scrim > :is(.k-full, div.k-full) { max-width }  (e.g. div.sheet.k-full)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { max-height }  (e.g. div.sheet.k-full)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { overflow-y }  (e.g. div.sheet.k-full)
+      @media (min-width: 840px) .k-scrim > :is(.k-full, div.k-full) { background }  (e.g. div.sheet.k-full)
+      @media (min-width: 840px) .k-scrim > :is(.k-full, div.k-full) { background-color }  (e.g. div.sheet.k-full)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { border }  (e.g. div.sheet.k-full)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { border-radius }  (e.g. div.sheet.k-full)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { border-top-left-radius }  (e.g. div.sheet.k-full)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { padding-bottom }  (e.g. div.sheet.k-full)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { min-height }  (e.g. div.sheet.k-full)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { margin }  (e.g. div.sheet.k-full)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { margin-top }  (e.g. div.sheet.k-full)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { margin-right }  (e.g. div.sheet.k-full)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { margin-bottom }  (e.g. div.sheet.k-full)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { margin-left }  (e.g. div.sheet.k-full)
+      @media (min-width: 840px) .k-scrim > :is(.k-full, div.k-full) { --k-sheet-bg }  (e.g. div.sheet.k-full)
+      @media (min-width: 840px) .k-scrim > :is(.k-full, div.k-full) { flex }  (e.g. div.sheet.k-full)
+      @media (min-width: 840px) .k-full > .k-sheet-head { min-height }  (e.g. div.sh.k-sheet-head)
+      @media (min-width: 840px) .k-full > .k-sheet-head { padding-top }  (e.g. div.sh.k-sheet-head)
+      @media (min-width: 840px) .sheet.k-full .k-sheet-foot.acts { bottom }  (e.g. div.k-sheet-foot.acts)
+      @media (min-width: 840px) .sheet.k-full .k-sheet-foot.acts { margin-bottom }  (e.g. div.k-sheet-foot.acts)
+
+=== corkbark @ ipad13l 1376x1032 (insets t24 b20 l0 r0) · iPad 13" landscape
+  nav: bottom bar, full width; --navh on body (unset); z 30
+  page: main. margin-left ?px, max-width 1100px, width ~1100px
+  + Log: right 16 bottom 100 (from button.k-fab)
+  toast: left 12 right 12 max 560 → x 408..968, bottom 168 (left from .k-toast)
+  detail: in the page, pane ~1376px
+  Log sheet over the detail: centered dialog, max-width 560, max-height 100%, scrim padding 48/24/44/24 (bottom from @media (min-width: 840px) :is(.k-scrim, div.k-scrim)), room 940px tall, scrim left 0, z 50
+    nav while it is open: not inert; sheet z 50 vs nav z 30
+  Add form: centered dialog (sheet.k-full), max-width 720, max-height 100%, scrim padding 48/24/44/24, room 940px tall
+    sticky header 64px (sticky), footer sticky 92px
+    dialog pane rules (viewport 1376px decides, the dialog is ~720px): 
+      @media (min-width: 840px) :is(.k-full, div.k-full) { width }  (e.g. div.sheet.k-full)
+      @media (min-width: 840px) .k-scrim > :is(.k-full, div.k-full) { max-width }  (e.g. div.sheet.k-full)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { max-height }  (e.g. div.sheet.k-full)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { overflow-y }  (e.g. div.sheet.k-full)
+      @media (min-width: 840px) .k-scrim > :is(.k-full, div.k-full) { background }  (e.g. div.sheet.k-full)
+      @media (min-width: 840px) .k-scrim > :is(.k-full, div.k-full) { background-color }  (e.g. div.sheet.k-full)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { border }  (e.g. div.sheet.k-full)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { border-radius }  (e.g. div.sheet.k-full)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { border-top-left-radius }  (e.g. div.sheet.k-full)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { padding-bottom }  (e.g. div.sheet.k-full)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { min-height }  (e.g. div.sheet.k-full)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { margin }  (e.g. div.sheet.k-full)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { margin-top }  (e.g. div.sheet.k-full)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { margin-right }  (e.g. div.sheet.k-full)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { margin-bottom }  (e.g. div.sheet.k-full)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { margin-left }  (e.g. div.sheet.k-full)
+      @media (min-width: 840px) .k-scrim > :is(.k-full, div.k-full) { --k-sheet-bg }  (e.g. div.sheet.k-full)
+      @media (min-width: 840px) .k-scrim > :is(.k-full, div.k-full) { flex }  (e.g. div.sheet.k-full)
+      @media (min-width: 840px) .k-full > .k-sheet-head { min-height }  (e.g. div.sh.k-sheet-head)
+      @media (min-width: 840px) .k-full > .k-sheet-head { padding-top }  (e.g. div.sh.k-sheet-head)
+      @media (min-width: 840px) .sheet.k-full .k-sheet-foot.acts { bottom }  (e.g. div.k-sheet-foot.acts)
+      @media (min-width: 840px) .sheet.k-full .k-sheet-foot.acts { margin-bottom }  (e.g. div.k-sheet-foot.acts)
+
+=== corkbark @ iphoneL 932x430 (insets t0 b21 l59 r59) · iPhone Pro Max held sideways
+  nav: bottom bar, full width; --navh on body (unset); z 30
+  page: main. margin-left ?px, max-width 1100px, width ~932px
+  + Log: right 75 bottom 101 (from button.k-fab)
+  toast: left 71 right 71 max 560 → x 186..746, bottom 169 (left from .k-toast)
+  detail: in the page, pane ~932px
+  Log sheet over the detail: centered dialog, max-width 560, max-height 100%, scrim padding 24/83/45/83 (bottom from @media (min-width: 840px) :is(.k-scrim, div.k-scrim)), room 361px tall, scrim left 0, z 50
+    nav while it is open: not inert; sheet z 50 vs nav z 30
+  Add form: centered dialog (sheet.k-full), max-width 720, max-height 100%, scrim padding 24/83/45/83, room 361px tall
+    sticky header 64px (sticky), footer sticky 93px
+    dialog pane rules (viewport 932px decides, the dialog is ~720px): 
+      @media (min-width: 840px) :is(.k-full, div.k-full) { width }  (e.g. div.sheet.k-full)
+      @media (min-width: 840px) .k-scrim > :is(.k-full, div.k-full) { max-width }  (e.g. div.sheet.k-full)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { max-height }  (e.g. div.sheet.k-full)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { overflow-y }  (e.g. div.sheet.k-full)
+      @media (min-width: 840px) .k-scrim > :is(.k-full, div.k-full) { background }  (e.g. div.sheet.k-full)
+      @media (min-width: 840px) .k-scrim > :is(.k-full, div.k-full) { background-color }  (e.g. div.sheet.k-full)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { border }  (e.g. div.sheet.k-full)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { border-radius }  (e.g. div.sheet.k-full)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { border-top-left-radius }  (e.g. div.sheet.k-full)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { padding-bottom }  (e.g. div.sheet.k-full)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { min-height }  (e.g. div.sheet.k-full)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { margin }  (e.g. div.sheet.k-full)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { margin-top }  (e.g. div.sheet.k-full)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { margin-right }  (e.g. div.sheet.k-full)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { margin-bottom }  (e.g. div.sheet.k-full)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { margin-left }  (e.g. div.sheet.k-full)
+      @media (min-width: 840px) .k-scrim > :is(.k-full, div.k-full) { --k-sheet-bg }  (e.g. div.sheet.k-full)
+      @media (min-width: 840px) .k-scrim > :is(.k-full, div.k-full) { flex }  (e.g. div.sheet.k-full)
+      @media (min-width: 840px) .k-full > .k-sheet-head { min-height }  (e.g. div.sh.k-sheet-head)
+      @media (min-width: 840px) .k-full > .k-sheet-head { padding-top }  (e.g. div.sh.k-sheet-head)
+      @media (min-width: 840px) .sheet.k-full .k-sheet-foot.acts { bottom }  (e.g. div.k-sheet-foot.acts)
+      @media (min-width: 840px) .sheet.k-full .k-sheet-foot.acts { margin-bottom }  (e.g. div.k-sheet-foot.acts)
+
+=== corkbark @ androidL 915x412 (insets t24 b0 l0 r48) · Android phone held sideways (3-button bar on the right)
+  nav: bottom bar, full width; --navh on body (unset); z 30
+  page: main. margin-left ?px, max-width 1100px, width ~915px
+  + Log: right 64 bottom 80 (from button.k-fab)
+  toast: left 12 right 60 max 560 → x 154..714, bottom 148 (left from .k-toast)
+  detail: in the page, pane ~915px
+  Log sheet over the detail: centered dialog, max-width 560, max-height 100%, scrim padding 48/72/24/24 (bottom from @media (min-width: 840px) :is(.k-scrim, div.k-scrim)), room 340px tall, scrim left 0, z 50
+    nav while it is open: not inert; sheet z 50 vs nav z 30
+  Add form: centered dialog (sheet.k-full), max-width 720, max-height 100%, scrim padding 48/72/24/24, room 340px tall
+    sticky header 64px (sticky), footer sticky 72px
+    dialog pane rules (viewport 915px decides, the dialog is ~720px): 
+      @media (min-width: 840px) :is(.k-full, div.k-full) { width }  (e.g. div.sheet.k-full)
+      @media (min-width: 840px) .k-scrim > :is(.k-full, div.k-full) { max-width }  (e.g. div.sheet.k-full)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { max-height }  (e.g. div.sheet.k-full)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { overflow-y }  (e.g. div.sheet.k-full)
+      @media (min-width: 840px) .k-scrim > :is(.k-full, div.k-full) { background }  (e.g. div.sheet.k-full)
+      @media (min-width: 840px) .k-scrim > :is(.k-full, div.k-full) { background-color }  (e.g. div.sheet.k-full)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { border }  (e.g. div.sheet.k-full)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { border-radius }  (e.g. div.sheet.k-full)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { border-top-left-radius }  (e.g. div.sheet.k-full)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { padding-bottom }  (e.g. div.sheet.k-full)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { min-height }  (e.g. div.sheet.k-full)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { margin }  (e.g. div.sheet.k-full)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { margin-top }  (e.g. div.sheet.k-full)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { margin-right }  (e.g. div.sheet.k-full)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { margin-bottom }  (e.g. div.sheet.k-full)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { margin-left }  (e.g. div.sheet.k-full)
+      @media (min-width: 840px) .k-scrim > :is(.k-full, div.k-full) { --k-sheet-bg }  (e.g. div.sheet.k-full)
+      @media (min-width: 840px) .k-scrim > :is(.k-full, div.k-full) { flex }  (e.g. div.sheet.k-full)
+      @media (min-width: 840px) .k-full > .k-sheet-head { min-height }  (e.g. div.sh.k-sheet-head)
+      @media (min-width: 840px) .k-full > .k-sheet-head { padding-top }  (e.g. div.sh.k-sheet-head)
+      @media (min-width: 840px) .sheet.k-full .k-sheet-foot.acts { bottom }  (e.g. div.k-sheet-foot.acts)
+      @media (min-width: 840px) .sheet.k-full .k-sheet-foot.acts { margin-bottom }  (e.g. div.k-sheet-foot.acts)
+
+=== corkbark @ foldCover 344x882 (insets t40 b24 l0 r0) · Z Fold cover
+  nav: bottom bar, full width; --navh on body (unset); z 30
+  page: main. margin-left ?px, max-width 760px, width ~344px
+  + Log: right 16 bottom 104 (from button.k-fab)
+  toast: left 12 right 12 max 560 → x 12..332, bottom 172 (left from .k-toast)
+  detail: in the page, pane ~344px
+  Log sheet over the detail: bottom sheet, max-width 640, max-height 100%, scrim padding 48/0/8/0 (bottom from div.k-scrim), room 826px tall, scrim left 0, z 50
+    nav while it is open: not inert; sheet z 50 vs nav z 30
+  Add form: full screen (sheet.k-full), max-width none, max-height none, scrim padding 0/0/8/0, room 874px tall
+    sticky header 104px (sticky), footer sticky 96px
+
+=== corkbark @ foldInner 884x1104 (insets t32 b70 l0 r0) · Z Fold open, taskbar
+  nav: bottom bar, full width; --navh on body (unset); z 30
+  page: main. margin-left ?px, max-width 760px, width ~760px
+  + Log: right 16 bottom 150 (from button.k-fab)
+  toast: left 12 right 12 max 560 → x 162..722, bottom 218 (left from .k-toast)
+  detail: in the page, pane ~884px
+  Log sheet over the detail: centered dialog, max-width 560, max-height 100%, scrim padding 56/24/94/24 (bottom from @media (min-width: 840px) :is(.k-scrim, div.k-scrim)), room 954px tall, scrim left 0, z 50
+    nav while it is open: not inert; sheet z 50 vs nav z 30
+  Add form: centered dialog (sheet.k-full), max-width 720, max-height 100%, scrim padding 56/24/94/24, room 954px tall
+    sticky header 64px (sticky), footer sticky 142px
+    dialog pane rules (viewport 884px decides, the dialog is ~720px): 
+      @media (min-width: 840px) :is(.k-full, div.k-full) { width }  (e.g. div.sheet.k-full)
+      @media (min-width: 840px) .k-scrim > :is(.k-full, div.k-full) { max-width }  (e.g. div.sheet.k-full)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { max-height }  (e.g. div.sheet.k-full)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { overflow-y }  (e.g. div.sheet.k-full)
+      @media (min-width: 840px) .k-scrim > :is(.k-full, div.k-full) { background }  (e.g. div.sheet.k-full)
+      @media (min-width: 840px) .k-scrim > :is(.k-full, div.k-full) { background-color }  (e.g. div.sheet.k-full)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { border }  (e.g. div.sheet.k-full)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { border-radius }  (e.g. div.sheet.k-full)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { border-top-left-radius }  (e.g. div.sheet.k-full)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { padding-bottom }  (e.g. div.sheet.k-full)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { min-height }  (e.g. div.sheet.k-full)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { margin }  (e.g. div.sheet.k-full)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { margin-top }  (e.g. div.sheet.k-full)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { margin-right }  (e.g. div.sheet.k-full)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { margin-bottom }  (e.g. div.sheet.k-full)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { margin-left }  (e.g. div.sheet.k-full)
+      @media (min-width: 840px) .k-scrim > :is(.k-full, div.k-full) { --k-sheet-bg }  (e.g. div.sheet.k-full)
+      @media (min-width: 840px) .k-scrim > :is(.k-full, div.k-full) { flex }  (e.g. div.sheet.k-full)
+      @media (min-width: 840px) .k-full > .k-sheet-head { min-height }  (e.g. div.sh.k-sheet-head)
+      @media (min-width: 840px) .k-full > .k-sheet-head { padding-top }  (e.g. div.sh.k-sheet-head)
+      @media (min-width: 840px) .sheet.k-full .k-sheet-foot.acts { bottom }  (e.g. div.k-sheet-foot.acts)
+      @media (min-width: 840px) .sheet.k-full .k-sheet-foot.acts { margin-bottom }  (e.g. div.k-sheet-foot.acts)
+
+=== corkbark @ foldLand 1104x884 (insets t24 b70 l36 r0) · Z Fold open sideways
+  nav: bottom bar, full width; --navh on body (unset); z 30
+  page: main. margin-left ?px, max-width 1100px, width ~1100px
+  + Log: right 16 bottom 150 (from button.k-fab)
+  toast: left 48 right 12 max 560 → x 290..850, bottom 218 (left from .k-toast)
+  detail: in the page, pane ~1104px
+  Log sheet over the detail: centered dialog, max-width 560, max-height 100%, scrim padding 48/24/94/60 (bottom from @media (min-width: 840px) :is(.k-scrim, div.k-scrim)), room 742px tall, scrim left 0, z 50
+    nav while it is open: not inert; sheet z 50 vs nav z 30
+  Add form: centered dialog (sheet.k-full), max-width 720, max-height 100%, scrim padding 48/24/94/60, room 742px tall
+    sticky header 64px (sticky), footer sticky 142px
+    dialog pane rules (viewport 1104px decides, the dialog is ~720px): 
+      @media (min-width: 840px) :is(.k-full, div.k-full) { width }  (e.g. div.sheet.k-full)
+      @media (min-width: 840px) .k-scrim > :is(.k-full, div.k-full) { max-width }  (e.g. div.sheet.k-full)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { max-height }  (e.g. div.sheet.k-full)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { overflow-y }  (e.g. div.sheet.k-full)
+      @media (min-width: 840px) .k-scrim > :is(.k-full, div.k-full) { background }  (e.g. div.sheet.k-full)
+      @media (min-width: 840px) .k-scrim > :is(.k-full, div.k-full) { background-color }  (e.g. div.sheet.k-full)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { border }  (e.g. div.sheet.k-full)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { border-radius }  (e.g. div.sheet.k-full)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { border-top-left-radius }  (e.g. div.sheet.k-full)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { padding-bottom }  (e.g. div.sheet.k-full)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { min-height }  (e.g. div.sheet.k-full)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { margin }  (e.g. div.sheet.k-full)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { margin-top }  (e.g. div.sheet.k-full)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { margin-right }  (e.g. div.sheet.k-full)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { margin-bottom }  (e.g. div.sheet.k-full)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { margin-left }  (e.g. div.sheet.k-full)
+      @media (min-width: 840px) .k-scrim > :is(.k-full, div.k-full) { --k-sheet-bg }  (e.g. div.sheet.k-full)
+      @media (min-width: 840px) .k-scrim > :is(.k-full, div.k-full) { flex }  (e.g. div.sheet.k-full)
+      @media (min-width: 840px) .k-full > .k-sheet-head { min-height }  (e.g. div.sh.k-sheet-head)
+      @media (min-width: 840px) .k-full > .k-sheet-head { padding-top }  (e.g. div.sh.k-sheet-head)
+      @media (min-width: 840px) .sheet.k-full .k-sheet-foot.acts { bottom }  (e.g. div.k-sheet-foot.acts)
+      @media (min-width: 840px) .sheet.k-full .k-sheet-foot.acts { margin-bottom }  (e.g. div.k-sheet-foot.acts)
+
+=== corkbark @ tab10p 800x1280 (insets t24 b48 l0 r0) · Android 10" tablet upright
+  nav: bottom bar, full width; --navh on body (unset); z 30
+  page: main. margin-left ?px, max-width 760px, width ~760px
+  + Log: right 16 bottom 128 (from button.k-fab)
+  toast: left 12 right 12 max 560 → x 120..680, bottom 196 (left from .k-toast)
+  detail: in the page, pane ~800px
+  Log sheet over the detail: bottom sheet, max-width 640, max-height 100%, scrim padding 32/0/8/0 (bottom from div.k-scrim), room 1240px tall, scrim left 0, z 50
+    nav while it is open: not inert; sheet z 50 vs nav z 30
+  Add form: full screen (sheet.k-full), max-width none, max-height none, scrim padding 0/0/8/0, room 1272px tall
+    sticky header 88px (sticky), footer sticky 120px
+
+=== leaflitter @ phone320 320x568 (insets t20 b0 l0 r0) · iPhone SE (1st) / a 320 px Android
+  nav: bottom bar, full width; --navh on body (unset); z 20
+  page: div.iso-app margin-left ?px, max-width none, width ~320px
+  + Log: right 16 bottom 80 (from button.k-fab)
+  toast: left 12 right 12 max 560 → x 12..308, bottom 148 (left from .k-toast)
+  detail: overlay left 0px, pane ~320px, bottom 64
+  Log sheet over the detail: full screen, max-width none, max-height none, scrim padding 0/0/0/0 (bottom from .overlay.k-dpage), room 504px tall, scrim left 0, z 50
+    nav while it is open: not inert; sheet z 50 vs nav z 20
+  Add form: full screen (modal.k-full), max-width none, max-height none, scrim padding 0/0/0/0, room 568px tall
+    sticky header 84px (sticky), footer sticky 72px
+
+=== leaflitter @ slide320 320x1194 (insets t24 b20 l0 r0) · iPad 11" portrait: Slide Over / 1/3 Split View
+  nav: bottom bar, full width; --navh on body (unset); z 20
+  page: div.iso-app margin-left ?px, max-width none, width ~320px
+  + Log: right 16 bottom 100 (from button.k-fab)
+  toast: left 12 right 12 max 560 → x 12..308, bottom 168 (left from .k-toast)
+  detail: overlay left 0px, pane ~320px, bottom 84
+  Log sheet over the detail: full screen, max-width none, max-height none, scrim padding 0/0/0/0 (bottom from .overlay.k-dpage), room 1110px tall, scrim left 0, z 50
+    nav while it is open: not inert; sheet z 50 vs nav z 20
+  Add form: full screen (modal.k-full), max-width none, max-height none, scrim padding 0/0/0/0, room 1194px tall
+    sticky header 88px (sticky), footer sticky 92px
+
+=== leaflitter @ split507 507x1194 (insets t24 b20 l0 r0) · iPad 11" portrait: 2/3 Split View
+  nav: bottom bar, full width; --navh on body (unset); z 20
+  page: div.iso-app margin-left ?px, max-width none, width ~507px
+  + Log: right 16 bottom 100 (from button.k-fab)
+  toast: left 12 right 12 max 560 → x 12..495, bottom 168 (left from .k-toast)
+  detail: overlay left 0px, pane ~507px, bottom 84
+  Log sheet over the detail: full screen, max-width none, max-height none, scrim padding 0/0/0/0 (bottom from .overlay.k-dpage), room 1110px tall, scrim left 0, z 50
+    nav while it is open: not inert; sheet z 50 vs nav z 20
+  Add form: full screen (modal.k-full), max-width none, max-height none, scrim padding 0/0/0/0, room 1194px tall
+    sticky header 88px (sticky), footer sticky 92px
+
+=== leaflitter @ split694 694x1032 (insets t24 b20 l0 r0) · iPad 13" landscape: 1/2 Split View
+  nav: bottom bar, full width; --navh on body (unset); z 20
+  page: div.iso-app margin-left ?px, max-width none, width ~694px
+  + Log: right 16 bottom 100 (from button.k-fab)
+  toast: left 12 right 12 max 560 → x 67..627, bottom 168 (left from .k-toast)
+  detail: overlay left 0px, pane ~694px, bottom 84
+  Log sheet over the detail: full screen, max-width none, max-height none, scrim padding 0/0/0/0 (bottom from .overlay.k-dpage), room 948px tall, scrim left 0, z 50
+    nav while it is open: not inert; sheet z 50 vs nav z 20
+  Add form: full screen (modal.k-full), max-width none, max-height none, scrim padding 0/0/0/0, room 1032px tall
+    sticky header 88px (sticky), footer sticky 92px
+
+=== leaflitter @ split809 809x834 (insets t24 b20 l0 r0) · iPad 11" landscape: 2/3 Split View
+  nav: bottom bar, full width; --navh on body (unset); z 20
+  page: div.iso-app margin-left ?px, max-width none, width ~809px
+  + Log: right 16 bottom 100 (from button.k-fab)
+  toast: left 12 right 12 max 560 → x 125..685, bottom 168 (left from .k-toast)
+  detail: overlay left 0px, pane ~809px, bottom 84
+  Log sheet over the detail: full screen, max-width none, max-height none, scrim padding 0/0/0/0 (bottom from .overlay.k-dpage), room 750px tall, scrim left 0, z 50
+    nav while it is open: not inert; sheet z 50 vs nav z 20
+  Add form: full screen (modal.k-full), max-width none, max-height none, scrim padding 0/0/0/0, room 834px tall
+    sticky header 88px (sticky), footer sticky 92px
+
+=== leaflitter @ ipad11p 834x1194 (insets t24 b20 l0 r0) · iPad 11" portrait
+  nav: bottom bar, full width; --navh on body (unset); z 20
+  page: div.iso-app margin-left ?px, max-width none, width ~834px
+  + Log: right 16 bottom 100 (from button.k-fab)
+  toast: left 12 right 12 max 560 → x 137..697, bottom 168 (left from .k-toast)
+  detail: overlay left 0px, pane ~834px, bottom 84
+  Log sheet over the detail: full screen, max-width none, max-height none, scrim padding 0/0/0/0 (bottom from .overlay.k-dpage), room 1110px tall, scrim left 0, z 50
+    nav while it is open: not inert; sheet z 50 vs nav z 20
+  Add form: full screen (modal.k-full), max-width none, max-height none, scrim padding 0/0/0/0, room 1194px tall
+    sticky header 88px (sticky), footer sticky 92px
+
+=== leaflitter @ ipad11l 1194x834 (insets t24 b20 l0 r0) · iPad 11" landscape
+  nav: bottom bar, full width; --navh on body (unset); z 20
+  page: div.iso-app margin-left ?px, max-width none, width ~1194px
+  + Log: right 16 bottom 100 (from button.k-fab)
+  toast: left 12 right 12 max 560 → x 317..877, bottom 168 (left from .k-toast)
+  detail: overlay left 0px, pane ~1194px, bottom 84
+  Log sheet over the detail: top-aligned box, max-width 720, max-height none, scrim padding 0/0/0/0 (bottom from .overlay.k-dpage), room 750px tall, scrim left 0, z 50
+    nav while it is open: not inert; sheet z 50 vs nav z 20
+  Add form: centered dialog (modal.k-full), max-width 720, max-height 100%, scrim padding 48/24/44/24, room 742px tall
+    sticky header 64px (sticky), footer sticky 72px
+    dialog pane rules (viewport 1194px decides, the dialog is ~720px): 
+      @media (min-width: 840px) .k-scrim > :is(.k-full, div.k-full) { background }  (e.g. div.modal.small)
+      @media (min-width: 840px) .k-scrim > :is(.k-full, div.k-full) { background-color }  (e.g. div.modal.small)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { border-radius }  (e.g. div.modal.small)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { border-top-left-radius }  (e.g. div.modal.small)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { padding-bottom }  (e.g. div.modal.small)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { width }  (e.g. div.modal.small)
+      @media (min-width: 840px) .k-scrim > :is(.k-full, div.k-full) { max-width }  (e.g. div.modal.small)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { border }  (e.g. div.modal.small)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { min-height }  (e.g. div.modal.small)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { max-height }  (e.g. div.modal.small)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { margin }  (e.g. div.modal.small)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { margin-top }  (e.g. div.modal.small)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { margin-right }  (e.g. div.modal.small)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { margin-bottom }  (e.g. div.modal.small)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { margin-left }  (e.g. div.modal.small)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { overflow-y }  (e.g. div.modal.small)
+      @media (min-width: 840px) .k-scrim > :is(.k-full, div.k-full) { --k-sheet-bg }  (e.g. div.modal.small)
+      @media (min-width: 840px) .k-scrim > :is(.k-full, div.k-full) { flex }  (e.g. div.modal.small)
+      @media (min-width: 840px) .k-full > .k-sheet-head { min-height }  (e.g. div.mhead.k-sheet-head)
+      @media (min-width: 840px) .k-full > .k-sheet-head { padding-top }  (e.g. div.mhead.k-sheet-head)
+      @media (min-width: 840px) .k-full .k-sheet-foot { bottom }  (e.g. div.row2.k-sheet-foot)
+      @media (min-width: 840px) .k-full .k-sheet-foot { margin-bottom }  (e.g. div.row2.k-sheet-foot)
+      @media (min-width: 840px) :is(.k-sheet-foot, div.k-sheet-foot) { padding-bottom }  (e.g. div.row2.k-sheet-foot)
+
+=== leaflitter @ ipad13p 1032x1376 (insets t24 b20 l0 r0) · iPad 13" portrait
+  nav: bottom bar, full width; --navh on body (unset); z 20
+  page: div.iso-app margin-left ?px, max-width none, width ~1032px
+  + Log: right 16 bottom 100 (from button.k-fab)
+  toast: left 12 right 12 max 560 → x 236..796, bottom 168 (left from .k-toast)
+  detail: overlay left 0px, pane ~1032px, bottom 84
+  Log sheet over the detail: top-aligned box, max-width 720, max-height none, scrim padding 0/0/0/0 (bottom from .overlay.k-dpage), room 1292px tall, scrim left 0, z 50
+    nav while it is open: not inert; sheet z 50 vs nav z 20
+  Add form: centered dialog (modal.k-full), max-width 720, max-height 100%, scrim padding 48/24/44/24, room 1284px tall
+    sticky header 64px (sticky), footer sticky 72px
+    dialog pane rules (viewport 1032px decides, the dialog is ~720px): 
+      @media (min-width: 840px) .k-scrim > :is(.k-full, div.k-full) { background }  (e.g. div.modal.small)
+      @media (min-width: 840px) .k-scrim > :is(.k-full, div.k-full) { background-color }  (e.g. div.modal.small)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { border-radius }  (e.g. div.modal.small)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { border-top-left-radius }  (e.g. div.modal.small)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { padding-bottom }  (e.g. div.modal.small)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { width }  (e.g. div.modal.small)
+      @media (min-width: 840px) .k-scrim > :is(.k-full, div.k-full) { max-width }  (e.g. div.modal.small)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { border }  (e.g. div.modal.small)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { min-height }  (e.g. div.modal.small)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { max-height }  (e.g. div.modal.small)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { margin }  (e.g. div.modal.small)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { margin-top }  (e.g. div.modal.small)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { margin-right }  (e.g. div.modal.small)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { margin-bottom }  (e.g. div.modal.small)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { margin-left }  (e.g. div.modal.small)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { overflow-y }  (e.g. div.modal.small)
+      @media (min-width: 840px) .k-scrim > :is(.k-full, div.k-full) { --k-sheet-bg }  (e.g. div.modal.small)
+      @media (min-width: 840px) .k-scrim > :is(.k-full, div.k-full) { flex }  (e.g. div.modal.small)
+      @media (min-width: 840px) .k-full > .k-sheet-head { min-height }  (e.g. div.mhead.k-sheet-head)
+      @media (min-width: 840px) .k-full > .k-sheet-head { padding-top }  (e.g. div.mhead.k-sheet-head)
+      @media (min-width: 840px) .k-full .k-sheet-foot { bottom }  (e.g. div.row2.k-sheet-foot)
+      @media (min-width: 840px) .k-full .k-sheet-foot { margin-bottom }  (e.g. div.row2.k-sheet-foot)
+      @media (min-width: 840px) :is(.k-sheet-foot, div.k-sheet-foot) { padding-bottom }  (e.g. div.row2.k-sheet-foot)
+
+=== leaflitter @ ipad13l 1376x1032 (insets t24 b20 l0 r0) · iPad 13" landscape
+  nav: bottom bar, full width; --navh on body (unset); z 20
+  page: div.iso-app margin-left ?px, max-width none, width ~1376px
+  + Log: right 16 bottom 100 (from button.k-fab)
+  toast: left 12 right 12 max 560 → x 408..968, bottom 168 (left from .k-toast)
+  detail: overlay left 0px, pane ~1376px, bottom 84
+  Log sheet over the detail: top-aligned box, max-width 720, max-height none, scrim padding 0/0/0/0 (bottom from .overlay.k-dpage), room 948px tall, scrim left 0, z 50
+    nav while it is open: not inert; sheet z 50 vs nav z 20
+  Add form: centered dialog (modal.k-full), max-width 720, max-height 100%, scrim padding 48/24/44/24, room 940px tall
+    sticky header 64px (sticky), footer sticky 72px
+    dialog pane rules (viewport 1376px decides, the dialog is ~720px): 
+      @media (min-width: 840px) .k-scrim > :is(.k-full, div.k-full) { background }  (e.g. div.modal.small)
+      @media (min-width: 840px) .k-scrim > :is(.k-full, div.k-full) { background-color }  (e.g. div.modal.small)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { border-radius }  (e.g. div.modal.small)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { border-top-left-radius }  (e.g. div.modal.small)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { padding-bottom }  (e.g. div.modal.small)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { width }  (e.g. div.modal.small)
+      @media (min-width: 840px) .k-scrim > :is(.k-full, div.k-full) { max-width }  (e.g. div.modal.small)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { border }  (e.g. div.modal.small)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { min-height }  (e.g. div.modal.small)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { max-height }  (e.g. div.modal.small)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { margin }  (e.g. div.modal.small)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { margin-top }  (e.g. div.modal.small)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { margin-right }  (e.g. div.modal.small)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { margin-bottom }  (e.g. div.modal.small)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { margin-left }  (e.g. div.modal.small)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { overflow-y }  (e.g. div.modal.small)
+      @media (min-width: 840px) .k-scrim > :is(.k-full, div.k-full) { --k-sheet-bg }  (e.g. div.modal.small)
+      @media (min-width: 840px) .k-scrim > :is(.k-full, div.k-full) { flex }  (e.g. div.modal.small)
+      @media (min-width: 840px) .k-full > .k-sheet-head { min-height }  (e.g. div.mhead.k-sheet-head)
+      @media (min-width: 840px) .k-full > .k-sheet-head { padding-top }  (e.g. div.mhead.k-sheet-head)
+      @media (min-width: 840px) .k-full .k-sheet-foot { bottom }  (e.g. div.row2.k-sheet-foot)
+      @media (min-width: 840px) .k-full .k-sheet-foot { margin-bottom }  (e.g. div.row2.k-sheet-foot)
+      @media (min-width: 840px) :is(.k-sheet-foot, div.k-sheet-foot) { padding-bottom }  (e.g. div.row2.k-sheet-foot)
+
+=== leaflitter @ iphoneL 932x430 (insets t0 b21 l59 r59) · iPhone Pro Max held sideways
+  nav: bottom bar, full width; --navh on body (unset); z 20
+  page: div.iso-app margin-left ?px, max-width none, width ~932px
+  + Log: right 75 bottom 101 (from button.k-fab)
+  toast: left 71 right 71 max 560 → x 186..746, bottom 169 (left from .k-toast)
+  detail: overlay left 0px, pane ~932px, bottom 85
+  Log sheet over the detail: top-aligned box, max-width 720, max-height none, scrim padding 0/59/0/59 (bottom from .overlay.k-dpage), room 345px tall, scrim left 0, z 50
+    nav while it is open: not inert; sheet z 50 vs nav z 20
+  Add form: centered dialog (modal.k-full), max-width 720, max-height 100%, scrim padding 24/83/45/83, room 361px tall
+    sticky header 64px (sticky), footer sticky 72px
+    dialog pane rules (viewport 932px decides, the dialog is ~720px): 
+      @media (min-width: 840px) .k-scrim > :is(.k-full, div.k-full) { background }  (e.g. div.modal.small)
+      @media (min-width: 840px) .k-scrim > :is(.k-full, div.k-full) { background-color }  (e.g. div.modal.small)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { border-radius }  (e.g. div.modal.small)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { border-top-left-radius }  (e.g. div.modal.small)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { padding-bottom }  (e.g. div.modal.small)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { width }  (e.g. div.modal.small)
+      @media (min-width: 840px) .k-scrim > :is(.k-full, div.k-full) { max-width }  (e.g. div.modal.small)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { border }  (e.g. div.modal.small)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { min-height }  (e.g. div.modal.small)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { max-height }  (e.g. div.modal.small)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { margin }  (e.g. div.modal.small)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { margin-top }  (e.g. div.modal.small)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { margin-right }  (e.g. div.modal.small)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { margin-bottom }  (e.g. div.modal.small)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { margin-left }  (e.g. div.modal.small)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { overflow-y }  (e.g. div.modal.small)
+      @media (min-width: 840px) .k-scrim > :is(.k-full, div.k-full) { --k-sheet-bg }  (e.g. div.modal.small)
+      @media (min-width: 840px) .k-scrim > :is(.k-full, div.k-full) { flex }  (e.g. div.modal.small)
+      @media (min-width: 840px) .k-full > .k-sheet-head { min-height }  (e.g. div.mhead.k-sheet-head)
+      @media (min-width: 840px) .k-full > .k-sheet-head { padding-top }  (e.g. div.mhead.k-sheet-head)
+      @media (min-width: 840px) .k-full .k-sheet-foot { bottom }  (e.g. div.row2.k-sheet-foot)
+      @media (min-width: 840px) .k-full .k-sheet-foot { margin-bottom }  (e.g. div.row2.k-sheet-foot)
+      @media (min-width: 840px) :is(.k-sheet-foot, div.k-sheet-foot) { padding-bottom }  (e.g. div.row2.k-sheet-foot)
+
+=== leaflitter @ androidL 915x412 (insets t24 b0 l0 r48) · Android phone held sideways (3-button bar on the right)
+  nav: bottom bar, full width; --navh on body (unset); z 20
+  page: div.iso-app margin-left ?px, max-width none, width ~915px
+  + Log: right 64 bottom 80 (from button.k-fab)
+  toast: left 12 right 60 max 560 → x 154..714, bottom 148 (left from .k-toast)
+  detail: overlay left 0px, pane ~915px, bottom 64
+  Log sheet over the detail: top-aligned box, max-width 720, max-height none, scrim padding 0/48/0/0 (bottom from .overlay.k-dpage), room 348px tall, scrim left 0, z 50
+    nav while it is open: not inert; sheet z 50 vs nav z 20
+  Add form: centered dialog (modal.k-full), max-width 720, max-height 100%, scrim padding 48/72/24/24, room 340px tall
+    sticky header 64px (sticky), footer sticky 72px
+    dialog pane rules (viewport 915px decides, the dialog is ~720px): 
+      @media (min-width: 840px) .k-scrim > :is(.k-full, div.k-full) { background }  (e.g. div.modal.small)
+      @media (min-width: 840px) .k-scrim > :is(.k-full, div.k-full) { background-color }  (e.g. div.modal.small)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { border-radius }  (e.g. div.modal.small)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { border-top-left-radius }  (e.g. div.modal.small)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { padding-bottom }  (e.g. div.modal.small)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { width }  (e.g. div.modal.small)
+      @media (min-width: 840px) .k-scrim > :is(.k-full, div.k-full) { max-width }  (e.g. div.modal.small)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { border }  (e.g. div.modal.small)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { min-height }  (e.g. div.modal.small)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { max-height }  (e.g. div.modal.small)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { margin }  (e.g. div.modal.small)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { margin-top }  (e.g. div.modal.small)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { margin-right }  (e.g. div.modal.small)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { margin-bottom }  (e.g. div.modal.small)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { margin-left }  (e.g. div.modal.small)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { overflow-y }  (e.g. div.modal.small)
+      @media (min-width: 840px) .k-scrim > :is(.k-full, div.k-full) { --k-sheet-bg }  (e.g. div.modal.small)
+      @media (min-width: 840px) .k-scrim > :is(.k-full, div.k-full) { flex }  (e.g. div.modal.small)
+      @media (min-width: 840px) .k-full > .k-sheet-head { min-height }  (e.g. div.mhead.k-sheet-head)
+      @media (min-width: 840px) .k-full > .k-sheet-head { padding-top }  (e.g. div.mhead.k-sheet-head)
+      @media (min-width: 840px) .k-full .k-sheet-foot { bottom }  (e.g. div.row2.k-sheet-foot)
+      @media (min-width: 840px) .k-full .k-sheet-foot { margin-bottom }  (e.g. div.row2.k-sheet-foot)
+      @media (min-width: 840px) :is(.k-sheet-foot, div.k-sheet-foot) { padding-bottom }  (e.g. div.row2.k-sheet-foot)
+
+=== leaflitter @ foldCover 344x882 (insets t40 b24 l0 r0) · Z Fold cover
+  nav: bottom bar, full width; --navh on body (unset); z 20
+  page: div.iso-app margin-left ?px, max-width none, width ~344px
+  + Log: right 16 bottom 104 (from button.k-fab)
+  toast: left 12 right 12 max 560 → x 12..332, bottom 172 (left from .k-toast)
+  detail: overlay left 0px, pane ~344px, bottom 88
+  Log sheet over the detail: full screen, max-width none, max-height none, scrim padding 0/0/0/0 (bottom from .overlay.k-dpage), room 794px tall, scrim left 0, z 50
+    nav while it is open: not inert; sheet z 50 vs nav z 20
+  Add form: full screen (modal.k-full), max-width none, max-height none, scrim padding 0/0/0/0, room 882px tall
+    sticky header 104px (sticky), footer sticky 96px
+
+=== leaflitter @ foldInner 884x1104 (insets t32 b70 l0 r0) · Z Fold open, taskbar
+  nav: bottom bar, full width; --navh on body (unset); z 20
+  page: div.iso-app margin-left ?px, max-width none, width ~884px
+  + Log: right 16 bottom 150 (from button.k-fab)
+  toast: left 12 right 12 max 560 → x 162..722, bottom 218 (left from .k-toast)
+  detail: overlay left 0px, pane ~884px, bottom 134
+  Log sheet over the detail: top-aligned box, max-width 720, max-height none, scrim padding 0/0/0/0 (bottom from .overlay.k-dpage), room 970px tall, scrim left 0, z 50
+    nav while it is open: not inert; sheet z 50 vs nav z 20
+  Add form: centered dialog (modal.k-full), max-width 720, max-height 100%, scrim padding 56/24/94/24, room 954px tall
+    sticky header 64px (sticky), footer sticky 72px
+    dialog pane rules (viewport 884px decides, the dialog is ~720px): 
+      @media (min-width: 840px) .k-scrim > :is(.k-full, div.k-full) { background }  (e.g. div.modal.small)
+      @media (min-width: 840px) .k-scrim > :is(.k-full, div.k-full) { background-color }  (e.g. div.modal.small)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { border-radius }  (e.g. div.modal.small)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { border-top-left-radius }  (e.g. div.modal.small)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { padding-bottom }  (e.g. div.modal.small)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { width }  (e.g. div.modal.small)
+      @media (min-width: 840px) .k-scrim > :is(.k-full, div.k-full) { max-width }  (e.g. div.modal.small)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { border }  (e.g. div.modal.small)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { min-height }  (e.g. div.modal.small)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { max-height }  (e.g. div.modal.small)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { margin }  (e.g. div.modal.small)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { margin-top }  (e.g. div.modal.small)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { margin-right }  (e.g. div.modal.small)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { margin-bottom }  (e.g. div.modal.small)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { margin-left }  (e.g. div.modal.small)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { overflow-y }  (e.g. div.modal.small)
+      @media (min-width: 840px) .k-scrim > :is(.k-full, div.k-full) { --k-sheet-bg }  (e.g. div.modal.small)
+      @media (min-width: 840px) .k-scrim > :is(.k-full, div.k-full) { flex }  (e.g. div.modal.small)
+      @media (min-width: 840px) .k-full > .k-sheet-head { min-height }  (e.g. div.mhead.k-sheet-head)
+      @media (min-width: 840px) .k-full > .k-sheet-head { padding-top }  (e.g. div.mhead.k-sheet-head)
+      @media (min-width: 840px) .k-full .k-sheet-foot { bottom }  (e.g. div.row2.k-sheet-foot)
+      @media (min-width: 840px) .k-full .k-sheet-foot { margin-bottom }  (e.g. div.row2.k-sheet-foot)
+      @media (min-width: 840px) :is(.k-sheet-foot, div.k-sheet-foot) { padding-bottom }  (e.g. div.row2.k-sheet-foot)
+
+=== leaflitter @ foldLand 1104x884 (insets t24 b70 l36 r0) · Z Fold open sideways
+  nav: bottom bar, full width; --navh on body (unset); z 20
+  page: div.iso-app margin-left ?px, max-width none, width ~1104px
+  + Log: right 16 bottom 150 (from button.k-fab)
+  toast: left 48 right 12 max 560 → x 290..850, bottom 218 (left from .k-toast)
+  detail: overlay left 0px, pane ~1104px, bottom 134
+  Log sheet over the detail: top-aligned box, max-width 720, max-height none, scrim padding 0/0/0/36 (bottom from .overlay.k-dpage), room 750px tall, scrim left 0, z 50
+    nav while it is open: not inert; sheet z 50 vs nav z 20
+  Add form: centered dialog (modal.k-full), max-width 720, max-height 100%, scrim padding 48/24/94/60, room 742px tall
+    sticky header 64px (sticky), footer sticky 72px
+    dialog pane rules (viewport 1104px decides, the dialog is ~720px): 
+      @media (min-width: 840px) .k-scrim > :is(.k-full, div.k-full) { background }  (e.g. div.modal.small)
+      @media (min-width: 840px) .k-scrim > :is(.k-full, div.k-full) { background-color }  (e.g. div.modal.small)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { border-radius }  (e.g. div.modal.small)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { border-top-left-radius }  (e.g. div.modal.small)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { padding-bottom }  (e.g. div.modal.small)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { width }  (e.g. div.modal.small)
+      @media (min-width: 840px) .k-scrim > :is(.k-full, div.k-full) { max-width }  (e.g. div.modal.small)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { border }  (e.g. div.modal.small)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { min-height }  (e.g. div.modal.small)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { max-height }  (e.g. div.modal.small)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { margin }  (e.g. div.modal.small)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { margin-top }  (e.g. div.modal.small)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { margin-right }  (e.g. div.modal.small)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { margin-bottom }  (e.g. div.modal.small)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { margin-left }  (e.g. div.modal.small)
+      @media (min-width: 840px) :is(.k-full, div.k-full) { overflow-y }  (e.g. div.modal.small)
+      @media (min-width: 840px) .k-scrim > :is(.k-full, div.k-full) { --k-sheet-bg }  (e.g. div.modal.small)
+      @media (min-width: 840px) .k-scrim > :is(.k-full, div.k-full) { flex }  (e.g. div.modal.small)
+      @media (min-width: 840px) .k-full > .k-sheet-head { min-height }  (e.g. div.mhead.k-sheet-head)
+      @media (min-width: 840px) .k-full > .k-sheet-head { padding-top }  (e.g. div.mhead.k-sheet-head)
+      @media (min-width: 840px) .k-full .k-sheet-foot { bottom }  (e.g. div.row2.k-sheet-foot)
+      @media (min-width: 840px) .k-full .k-sheet-foot { margin-bottom }  (e.g. div.row2.k-sheet-foot)
+      @media (min-width: 840px) :is(.k-sheet-foot, div.k-sheet-foot) { padding-bottom }  (e.g. div.row2.k-sheet-foot)
+
+=== leaflitter @ tab10p 800x1280 (insets t24 b48 l0 r0) · Android 10" tablet upright
+  nav: bottom bar, full width; --navh on body (unset); z 20
+  page: div.iso-app margin-left ?px, max-width none, width ~800px
+  + Log: right 16 bottom 128 (from button.k-fab)
+  toast: left 12 right 12 max 560 → x 120..680, bottom 196 (left from .k-toast)
+  detail: overlay left 0px, pane ~800px, bottom 112
+  Log sheet over the detail: full screen, max-width none, max-height none, scrim padding 0/0/0/0 (bottom from .overlay.k-dpage), room 1168px tall, scrim left 0, z 50
+    nav while it is open: not inert; sheet z 50 vs nav z 20
+  Add form: full screen (modal.k-full), max-width none, max-height none, scrim padding 0/0/0/0, room 1280px tall
+    sticky header 88px (sticky), footer sticky 120px

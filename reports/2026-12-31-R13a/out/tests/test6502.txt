@@ -1,0 +1,1 @@
+test6502 ok: Govee Cloud every 5 minutes, same names, the key never in plain storage, a tap during the background save, charts after Pro, 100 %, the form's hours

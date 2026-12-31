@@ -1,0 +1,4 @@
+Error: no element #edsave
+    at Object.click (/root/w/r13a/repro/e5/repro/simboot.js:40:112)
+    at twice (/root/w/r13a/repro/r13a/leaf-rename-import.js:15:66)
+    at async /root/w/r13a/repro/r13a/leaf-rename-import.js:17:20

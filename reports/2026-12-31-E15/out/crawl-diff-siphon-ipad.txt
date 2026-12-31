@@ -1,0 +1,29 @@
+== siphon ipad: old (193 taps) → new (194 taps)
+route more: buttons only on new: "Species & Plant GuideFish, Shrimp, Snails And Plants: Care A"
+more → Backup & RestoreAutomatic Backup: None Yet (Made Weekly)
+    text differs at 406: old "…CalculatorsWater Change, Dosing, Volume HelpQuick Tips What's NewNotes For Recent Versions Help & FeedbackReport A Probl…" / new "…CalculatorsWater Change, Dosing, Volume Species & Plant GuideFish, Shrimp, Snails And Plants: Care And Tankmates HelpQui…"
+more → Import From A SpreadsheetAlso Controller Logs And ICP Result
+    text differs at 415: old "…CalculatorsWater Change, Dosing, Volume HelpQuick Tips What's NewNotes For Recent Versions Help & FeedbackReport A Probl…" / new "…CalculatorsWater Change, Dosing, Volume Species & Plant GuideFish, Shrimp, Snails And Plants: Care And Tankmates HelpQui…"
+more → AboutBuild: local
+    text differs at 395: old "…CalculatorsWater Change, Dosing, Volume HelpQuick Tips What's NewNotes For Recent Versions Help & FeedbackReport A Probl…" / new "…CalculatorsWater Change, Dosing, Volume Species & Plant GuideFish, Shrimp, Snails And Plants: Care And Tankmates HelpQui…"
+more → Open Siphon
+    text differs at 394: old "…CalculatorsWater Change, Dosing, Volume HelpQuick Tips What's NewNotes For Recent Versions Help & FeedbackReport A Probl…" / new "…CalculatorsWater Change, Dosing, Volume Species & Plant GuideFish, Shrimp, Snails And Plants: Care And Tankmates HelpQui…"
+more → Paste Backup
+    text differs at 394: old "…CalculatorsWater Change, Dosing, Volume HelpQuick Tips What's NewNotes For Recent Versions Help & FeedbackReport A Probl…" / new "…CalculatorsWater Change, Dosing, Volume Species & Plant GuideFish, Shrimp, Snails And Plants: Care And Tankmates HelpQui…"
+more → Supplies: Shopping List And Automatic Doses
+    text differs at 394: old "…CalculatorsWater Change, Dosing, Volume HelpQuick Tips What's NewNotes For Recent Versions Help & FeedbackReport A Probl…" / new "…CalculatorsWater Change, Dosing, Volume Species & Plant GuideFish, Shrimp, Snails And Plants: Care And Tankmates HelpQui…"
+more → Seasonal Schedules (Ponds)
+    text differs at 394: old "…CalculatorsWater Change, Dosing, Volume HelpQuick Tips What's NewNotes For Recent Versions Help & FeedbackReport A Probl…" / new "…CalculatorsWater Change, Dosing, Volume Species & Plant GuideFish, Shrimp, Snails And Plants: Care And Tankmates HelpQui…"
+more → Today: 5 Due, 4 Overdue
+    text differs at 394: old "…CalculatorsWater Change, Dosing, Volume HelpQuick Tips What's NewNotes For Recent Versions Help & FeedbackReport A Probl…" / new "…CalculatorsWater Change, Dosing, Volume Species & Plant GuideFish, Shrimp, Snails And Plants: Care And Tankmates HelpQui…"
+more → All 3
+    text differs at 394: old "…CalculatorsWater Change, Dosing, Volume HelpQuick Tips What's NewNotes For Recent Versions Help & FeedbackReport A Probl…" / new "…CalculatorsWater Change, Dosing, Volume Species & Plant GuideFish, Shrimp, Snails And Plants: Care And Tankmates HelpQui…"
+more → Fish 1
+    text differs at 394: old "…CalculatorsWater Change, Dosing, Volume HelpQuick Tips What's NewNotes For Recent Versions Help & FeedbackReport A Probl…" / new "…CalculatorsWater Change, Dosing, Volume Species & Plant GuideFish, Shrimp, Snails And Plants: Care And Tankmates HelpQui…"
+more → Amphibian 1
+    text differs at 394: old "…CalculatorsWater Change, Dosing, Volume HelpQuick Tips What's NewNotes For Recent Versions Help & FeedbackReport A Probl…" / new "…CalculatorsWater Change, Dosing, Volume Species & Plant GuideFish, Shrimp, Snails And Plants: Care And Tankmates HelpQui…"
+more → Supplies
+    text differs at 394: old "…CalculatorsWater Change, Dosing, Volume HelpQuick Tips What's NewNotes For Recent Versions Help & FeedbackReport A Probl…" / new "…CalculatorsWater Change, Dosing, Volume Species & Plant GuideFish, Shrimp, Snails And Plants: Care And Tankmates HelpQui…"
+more → List
+    text differs at 394: old "…CalculatorsWater Change, Dosing, Volume HelpQuick Tips What's NewNotes For Recent Versions Help & FeedbackReport A Probl…" / new "…CalculatorsWater Change, Dosing, Volume Species & Plant GuideFish, Shrimp, Snails And Plants: Care And Tankmates HelpQui…"
+(180 taps the same)

@@ -1,0 +1,5 @@
+Add A Tank Save, tank 1: 663 ms to return from the tap, 3 redraws (in 600 ms after)
+Add A Tank Save, tank 6: 521 ms to return from the tap, 3 redraws (in 600 ms after)
+Add A Tank Save, tank 12: 573 ms to return from the tap, 3 redraws (in 600 ms after)
+Edit Tank Save (nothing changed), 12 tanks: 183 ms to return from the tap, 1 redraws (in 600 ms after)
+Edit Tank Save (a dose added), 12 tanks: 1021 ms to return from the tap, 4 redraws (in 600 ms after)

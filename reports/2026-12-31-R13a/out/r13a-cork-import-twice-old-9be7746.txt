@@ -1,0 +1,6 @@
+1st animals import: ✅ Imported 2 Animals · Unnamed, Biscuit
+2nd animals import (same file): Import A Spreadsheetexport.csv🦎 A List Of Animals↩️ 3 Rows Already On This Phone (Skipped)Columns Read: Name, Species, Sex, Hatch Date, MorphAdds to what's on this phone; nothing is replaced. Undo takes it all back out.CancelNothing New → Nothing New: Everything In The File Is Already Here
+✗ the same animals file twice: still 3 animals (Unnamed, Biscuit)
+1st history import: ✅ Imported 3 Entries · feeds 2 | 2nd (same file): Import A Spreadsheethist.csv📓 Feeds, Sheds And Weights↩️ 4 Rows Already On This Phone (Skipped)Columns Read: Date, Animal, Event, PreyAdds to what's on this phone; nothing is replaced. Undo takes it  → Nothing New: Everything In The File Is Already Here · feeds 2
+✗ the same history file twice: Biscuit's feeds stay 3 (after 1st 2, after 2nd 2)
+a different Biscuit (ball python) in another file: Import A Spreadsheetother.csv🦎 A List Of Animals↩️ 1 Row Already On This Phone (Skipped)Columns Read: Name, Species, Sex, Hatch DateAdds to what's on this phone; nothing is replaced. Undo takes it all back out.CancelNot → Nothing New: Everything In The File Is Already Here · Unnamed (Ball Python), Biscuit (Corn Snake)

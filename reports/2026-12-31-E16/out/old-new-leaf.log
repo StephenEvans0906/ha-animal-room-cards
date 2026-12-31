@@ -1,0 +1,33 @@
+Main 3ba1b19a  TZ=America/Phoenix
+   main: Edit Bin Rubber Ducky line + generation → "✅ Saved: Rubber Ducky"
+main's backup: keys format, v, app, made, lists, sitter, buyers, room, remind, maint, ownSpecies; 3 colonies, 6 log; remind {"on":true,"at":"19:30","each":true}; maint {"days":[6],"mode":"closest"}
+
+#### old-25463a7 (25463a7d): restores main's backup
+   sheet: "It has 3 colonies, 6 log entries, 0 supplies. Everything on this phone now is replaced. A copy of it is kept first, so Undo Restore can bring it back. Replace EverythingCancel"
+   toast: "✅ Restored: 3 Colonies, 6 Log Entries"
+ok   old-25463a7 (25463a7d): every colony and entry comes in byte for byte
+   reminder on the old build: remind=on at=19:30 each=undefined; maint {"days":[6],"mode":"closest"}
+   old: Edit Bin Dairy Cow (a note) → "✅ Saved: Dairy Cow"
+   old: Edit Bin Rubber Ducky (no change) → "No Changes"
+   old: Edit Bin Powder Blue (no change) → "No Changes"
+   old: Rubber Ducky misted → ok
+   main restores the old build's backup: "✅ Restored: 3 Colonies, 7 Log Entries"
+ok   old-25463a7 (25463a7d) → main: nothing main wrote is lost (jobs, On These Days, line, generation, every entry)
+   note: One Reminder Per Colony after the round trip: remEach undefined (the old build's backup has no remind.each: it doesn't know the setting; expected)
+ok   old-25463a7 (25463a7d) → main: the old build's note is there
+ok   old-25463a7 (25463a7d)'s own backup restores into main byte for byte ("✅ Restored: 2 Colonies, 3 Log Entries")
+
+#### old-ab24e9ea (ab24e9ea): restores main's backup
+   sheet: "It has 3 colonies, 6 log entries, 0 supplies. Everything on this phone now is replaced. A copy of it is kept first, so Undo Restore can bring it back. Replace EverythingCancel"
+   toast: "✅ Restored: 3 Colonies, 6 Log Entries"
+ok   old-ab24e9ea (ab24e9ea): every colony and entry comes in byte for byte
+   reminder on the old build: remind=on at=19:30 each=undefined; maint {"days":[6],"mode":"closest"}
+   old: Edit Bin Dairy Cow (a note) → "✅ Saved: Dairy Cow"
+   old: Edit Bin Rubber Ducky (no change) → "No Changes"
+   old: Edit Bin Powder Blue (no change) → "No Changes"
+   old: Rubber Ducky misted → ok
+   main restores the old build's backup: "✅ Restored: 3 Colonies, 7 Log Entries"
+ok   old-ab24e9ea (ab24e9ea) → main: nothing main wrote is lost (jobs, On These Days, line, generation, every entry)
+   note: One Reminder Per Colony after the round trip: remEach undefined (the old build's backup has no remind.each: it doesn't know the setting; expected)
+ok   old-ab24e9ea (ab24e9ea) → main: the old build's note is there
+ok   old-ab24e9ea (ab24e9ea)'s own backup restores into main byte for byte ("✅ Restored: 2 Colonies, 3 Log Entries")

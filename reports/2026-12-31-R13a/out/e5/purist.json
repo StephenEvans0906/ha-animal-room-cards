@@ -1,0 +1,111 @@
+{
+ "stepFails": [],
+ "persona": "purist",
+ "days": 62,
+ "end": "2027-03-04",
+ "summary": {
+  "bins": 11,
+  "live": 11,
+  "log": 457,
+  "filesKB": 875,
+  "perFileKB": {
+   "fishroom/journal.json": 0,
+   "fishroom/tanks.json.new": 11.9,
+   "fishroom/tanks.json": 11.9,
+   "fishroom/log.json.new": 183.7,
+   "fishroom/log.json": 183.7,
+   "fishroom/auto-backup.json.new": 168,
+   "fishroom/auto-backup.json": 168,
+   "fishroom/auto-backup.prev.json": 145.8,
+   "fishroom/buyers.json": 0.1,
+   "fishroom/deleted.json.new": 1,
+   "fishroom/deleted.json": 1
+  }
+ },
+ "findings": [],
+ "confused": [],
+ "gaveUp": [],
+ "notes": [],
+ "timings": {
+  "boot": {
+   "n": 63,
+   "p50": 305,
+   "max": 1017,
+   "maxDay": 31,
+   "firstTenth": 468,
+   "lastTenth": 279
+  },
+  "logAllDue": {
+   "n": 41,
+   "p50": 709,
+   "max": 882,
+   "maxDay": 45,
+   "firstTenth": 464,
+   "lastTenth": 439
+  },
+  "roundByBin": {
+   "n": 21,
+   "p50": 2115,
+   "max": 4522,
+   "maxDay": 30,
+   "firstTenth": 150,
+   "lastTenth": 3821
+  },
+  "toolSplit": {
+   "n": 3,
+   "p50": 1665,
+   "max": 1674,
+   "maxDay": 5,
+   "firstTenth": 1674,
+   "lastTenth": 1498
+  },
+  "draw:colonies": {
+   "n": 3,
+   "p50": 102,
+   "max": 110,
+   "maxDay": 40,
+   "firstTenth": 102,
+   "lastTenth": 76
+  },
+  "draw:today": {
+   "n": 3,
+   "p50": 57,
+   "max": 107,
+   "maxDay": 60,
+   "firstTenth": 57,
+   "lastTenth": 107
+  },
+  "draw:log": {
+   "n": 3,
+   "p50": 125,
+   "max": 208,
+   "maxDay": 20,
+   "firstTenth": 208,
+   "lastTenth": 92
+  },
+  "draw:money": {
+   "n": 3,
+   "p50": 66,
+   "max": 71,
+   "maxDay": 60,
+   "firstTenth": 66,
+   "lastTenth": 71
+  },
+  "draw:more": {
+   "n": 3,
+   "p50": 70,
+   "max": 147,
+   "maxDay": 60,
+   "firstTenth": 64,
+   "lastTenth": 147
+  },
+  "draw:colony": {
+   "n": 3,
+   "p50": 277,
+   "max": 318,
+   "maxDay": 40,
+   "firstTenth": 201,
+   "lastTenth": 277
+  }
+ }
+}

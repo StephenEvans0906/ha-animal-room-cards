@@ -1,0 +1,75 @@
+# p2-breeder
+FAIL [2026-03-15] the 15000 g typo fixed from History :: {"date":"2026-02-15","g":1571,"uid":"local-myc5xinb-2l-f8yzzu"}
+## Gave up (0)
+## Confusing (0)
+## Thrown errors (0)
+## Synthetic taps / missing fields (20, 20 distinct)
+## Timings
+1 FAIL / 17 checks
+cold start                   n=   32 median=380.8ms p95=677.5ms max=1048.3ms
+tab:more                     n=   67 median=38.1ms p95=84.9ms max=118.0ms
+more:freezer                 n=   28 median=81.3ms p95=138.4ms max=159.9ms
+fzadd                        n=    4 median=24.5ms p95=48.9ms max=48.9ms
+add feeder                   n=    4 median=3.4ms p95=15.9ms max=15.9ms
+tab:animals                  n=  323 median=75.0ms p95=148.4ms max=403.5ms
+addanimal                    n=    1 median=103.1ms p95=103.1ms max=103.1ms
+pickst                       n=   40 median=1.8ms p95=4.2ms max=4.2ms
+picks                        n=   40 median=1.9ms p95=4.6ms max=6.0ms
+add and start another        n=   39 median=5.1ms p95=10.6ms max=20.3ms
+add (save)                   n=    1 median=3.5ms p95=3.5ms max=3.5ms
+open animal                  n=  297 median=88.3ms p95=168.6ms max=2026.1ms
+more:genetics                n=    4 median=26.8ms p95=32.4ms max=32.4ms
+genpick                      n=    8 median=26.5ms p95=44.3ms max=44.3ms
+genuse                       n=    8 median=21.3ms p95=39.0ms max=39.0ms
+day change redraw            n=  334 median=99.9ms p95=202.8ms max=322.6ms
+tab:today                    n=  121 median=98.0ms p95=213.2ms max=322.1ms
+open Done For All feed       n=  104 median=45.7ms p95=100.0ms max=170.2ms
+Done For All feed (save)     n=  104 median=93.9ms p95=242.2ms max=282.7ms
+quickblue                    n=  121 median=7.9ms p95=19.3ms max=27.6ms
+open pairing                 n=   20 median=29.6ms p95=83.8ms max=83.8ms
+pairing                      n=    8 median=4.1ms p95=9.1ms max=9.1ms
+more:breeding                n=   35 median=42.8ms p95=71.4ms max=116.1ms
+render breeding              n=    1 median=0.9ms p95=0.9ms max=0.9ms
+open log                     n=  116 median=30.0ms p95=53.9ms max=90.3ms
+pick kind                    n=  116 median=31.3ms p95=65.9ms max=109.6ms
+pick                         n=  116 median=1.7ms p95=5.0ms max=72.4ms
+log shed                     n=  116 median=13.0ms p95=28.1ms max=492.9ms
+menu                         n=   12 median=43.8ms p95=80.4ms max=80.4ms
+open batch weigh             n=   12 median=40.8ms p95=68.4ms max=68.4ms
+batch weigh (save)           n=   12 median=194.9ms p95=349.7ms max=349.7ms
+brlock                       n=   15 median=0.2ms p95=11.7ms max=11.7ms
+render animals               n=   12 median=4.8ms p95=18.4ms max=18.4ms
+render today                 n=   12 median=5.8ms p95=16.8ms max=16.8ms
+tab:log                      n=   13 median=115.9ms p95=145.2ms max=145.2ms
+render log                   n=   12 median=3.2ms p95=7.3ms max=7.3ms
+tab:money                    n=   35 median=32.9ms p95=70.6ms max=79.4ms
+render money                 n=   12 median=2.2ms p95=7.1ms max=7.1ms
+fzbuy                        n=   24 median=30.3ms p95=58.2ms max=68.8ms
+freezer bought               n=   24 median=11.9ms p95=30.2ms max=36.2ms
+brpk                         n=   12 median=36.6ms p95=63.3ms max=63.3ms
+ovul                         n=    6 median=10.6ms p95=10.8ms max=10.8ms
+atab                         n=    1 median=70.5ms p95=70.5ms max=70.5ms
+preshed                      n=    6 median=7.0ms p95=10.6ms max=10.6ms
+open clutch                  n=    6 median=29.0ms p95=33.4ms max=33.4ms
+clutch                       n=    6 median=13.8ms p95=14.1ms max=14.1ms
+open clutch page             n=    1 median=28.4ms p95=28.4ms max=28.4ms
+bredit                       n=    1 median=73.0ms p95=73.0ms max=73.0ms
+edit clutch                  n=    1 median=15.0ms p95=15.0ms max=15.0ms
+brclutch                     n=   25 median=36.8ms p95=72.7ms max=76.8ms
+brcandle                     n=   12 median=20.5ms p95=28.7ms max=28.7ms
+candle                       n=   12 median=8.9ms p95=12.7ms max=12.7ms
+brloss                       n=    1 median=57.6ms p95=57.6ms max=57.6ms
+egg loss                     n=    1 median=21.9ms p95=21.9ms max=21.9ms
+brhatch                      n=   12 median=27.5ms p95=45.1ms max=45.1ms
+hatch                        n=   12 median=9.2ms p95=16.4ms max=16.4ms
+brhatchlings                 n=   12 median=34.9ms p95=74.4ms max=74.4ms
+render today                 n=    1 median=3.7ms p95=3.7ms max=3.7ms
+editanimal                   n=   29 median=88.5ms p95=174.6ms max=219.7ms
+edit hatchling               n=   29 median=28.2ms p95=42.9ms max=46.3ms
+sale                         n=   42 median=24.5ms p95=50.9ms max=58.5ms
+pickc                        n=   21 median=1.5ms p95=2.9ms max=9.8ms
+render animals (end)         n=    1 median=5.4ms p95=5.4ms max=5.4ms
+render today (end)           n=    1 median=5.9ms p95=5.9ms max=5.9ms
+render log (end)             n=    1 median=3.1ms p95=3.1ms max=3.1ms
+render money (end)           n=    1 median=3.4ms p95=3.4ms max=3.4ms
+render breeding (end)        n=    1 median=1.3ms p95=1.3ms max=1.3ms

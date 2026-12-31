@@ -1,0 +1,8 @@
+p1-leopard exit 0 67s :: 0 FAIL / 37 checks
+p2-breeder exit 0 424s :: 1 FAIL / 17 checks
+p3-chameleon exit 0 165s :: 1 FAIL / 15 checks
+p4-frogs exit 0 183s :: 0 FAIL / 9 checks
+p5-free exit 0 22s :: 0 FAIL / 12 checks
+p6-lapse exit 0 38s :: 0 FAIL / 7 checks
+p7-import exit 0 117s :: 0 FAIL / 6 checks
+p8-household exit 0 15s :: 1 FAIL / 8 checks

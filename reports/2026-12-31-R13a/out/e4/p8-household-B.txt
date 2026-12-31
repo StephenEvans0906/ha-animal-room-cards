@@ -1,0 +1,27 @@
+# p8-household-B
+
+## Gave up (0)
+
+## Confusing (0)
+
+## Thrown errors (0)
+
+## Synthetic taps / missing fields (0, 0 distinct)
+
+## Timings
+cold start                   n=    1 median=140.1ms p95=140.1ms max=140.1ms
+restore                      n=    6 median=3.1ms p95=8.6ms max=8.6ms
+day change redraw            n=   60 median=23.6ms p95=33.9ms max=36.6ms
+tab:today                    n=   60 median=2.3ms p95=32.0ms max=42.6ms
+Fed                          n=   61 median=1.5ms p95=2.2ms max=6.0ms
+tab:more                     n=    1 median=24.9ms p95=24.9ms max=24.9ms
+more:freezer                 n=    1 median=21.6ms p95=21.6ms max=21.6ms
+fzbuy                        n=    1 median=14.2ms p95=14.2ms max=14.2ms
+bought                       n=    1 median=3.7ms p95=3.7ms max=3.7ms
+tab:animals                  n=    1 median=19.0ms p95=19.0ms max=19.0ms
+open add                     n=    1 median=81.0ms p95=81.0ms max=81.0ms
+add animal                   n=    1 median=6.6ms p95=6.6ms max=6.6ms
+add animal (save)            n=    1 median=47.7ms p95=47.7ms max=47.7ms
+
+
+0 FAIL / 0 checks

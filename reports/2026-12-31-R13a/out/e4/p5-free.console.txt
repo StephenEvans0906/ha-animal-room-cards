@@ -1,0 +1,40 @@
+# p5-free
+CONFUSE [2026-09-01] a free animal's Details tab carries a Govee card ('Comes with Corkbark Pro' + Add Sensor) on every animal, while the temp tile was made pitch-free on purpose
+## Gave up (0)
+## Confusing (1)
+## Thrown errors (0)
+## Synthetic taps / missing fields (1, 1 distinct)
+## Timings
+0 FAIL / 12 checks
+cold start                   n=   41 median=93.4ms p95=117.7ms max=228.0ms
+samples                      n=    1 median=28.2ms p95=28.2ms max=28.2ms
+tab:today                    n=  121 median=2.0ms p95=30.6ms max=54.2ms
+tab:animals                  n=   10 median=1.8ms p95=30.5ms max=30.5ms
+samplesclear                 n=    1 median=1.6ms p95=1.6ms max=1.6ms
+addanimal                    n=    6 median=36.7ms p95=99.9ms max=99.9ms
+guse                         n=    5 median=6.5ms p95=7.4ms max=7.4ms
+picks                        n=    5 median=1.8ms p95=5.8ms max=5.8ms
+add animal                   n=    5 median=8.6ms p95=11.6ms max=11.6ms
+saveadd                      n=    1 median=4.4ms p95=4.4ms max=4.4ms
+tab:more                     n=   21 median=29.5ms p95=38.1ms max=40.3ms
+more:genetics                n=    1 median=18.7ms p95=18.7ms max=18.7ms
+open animal                  n=    2 median=95.6ms p95=95.6ms max=95.6ms
+atab                         n=    1 median=42.8ms p95=42.8ms max=42.8ms
+more:backup                  n=   18 median=22.0ms p95=41.7ms max=41.7ms
+tab:money                    n=    1 median=25.1ms p95=25.1ms max=25.1ms
+sale                         n=    2 median=32.7ms p95=32.7ms max=32.7ms
+open add                     n=    1 median=27.4ms p95=27.4ms max=27.4ms
+add animal (save)            n=    1 median=54.8ms p95=54.8ms max=54.8ms
+more:settings                n=    1 median=19.5ms p95=19.5ms max=19.5ms
+remon                        n=    1 median=1.0ms p95=1.0ms max=1.0ms
+day change redraw            n=   80 median=16.4ms p95=26.7ms max=36.8ms
+Fed                          n=   98 median=1.4ms p95=2.1ms max=6.5ms
+brclutchnew                  n=    1 median=44.6ms p95=44.6ms max=44.6ms
+clutch                       n=    1 median=4.5ms p95=4.5ms max=4.5ms
+more:breeding                n=    1 median=17.5ms p95=17.5ms max=17.5ms
+open clutch                  n=    1 median=26.4ms p95=26.4ms max=26.4ms
+brhatch                      n=    1 median=18.6ms p95=18.6ms max=18.6ms
+hatch                        n=    1 median=4.3ms p95=4.3ms max=4.3ms
+brhatchlings                 n=    1 median=38.3ms p95=38.3ms max=38.3ms
+brmakeall                    n=    1 median=20.5ms p95=20.5ms max=20.5ms
+import                       n=    1 median=63.9ms p95=63.9ms max=63.9ms

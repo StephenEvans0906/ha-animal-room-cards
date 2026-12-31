@@ -1,0 +1,18 @@
+/root/w/e15w
+phone before: ["Sample: Planted 29","Sample: Shrimp Rack","Sample: Betta 5"], 20 log entries (all samples)
+preview: 1 Active, 0 Archived · this replaces everything on the phone now · ⚠️ 3 tanks and 20 log entries on this phone aren't in this file and would be lost
+/root/w/e15w
+phone before: ["Sample: Mango","Sample: Noodle","Sample: Azul"], 20 log entries
+sheet: Restore This Backup?1 Animal, 0 Log Entries, 0 Feeder Sizes.Everything on this phone now is replaced. 20 log entries on this phone aren't in this backup and would be lost (Undo Restore brings them back).CancelRestore
+/root/w/e15w
+phone before: ["Rubber Ducky","Dairy Cow","Powder Orange"], 8 log entries
+sheet: Restore This Backup?It has 1 colony, 0 log entries, 0 supplies. Everything on this phone now is replaced. A copy of it is kept first, so Undo Restore can bring it back. Replace EverythingCancel Restore This Backup?It has 1 colony, 0 log entries, 0 supplies. Everything on this phone now is replaced. A copy of it is kept first, so Undo Restore can bring it back. Replace EverythingCancel It has 1 colony, 0 log entries, 0 supplies. Everything on this phone now is replaced. A copy of it is kept first
+/root/w/e15/old-9be7746
+phone before: ["Sample: Planted 29","Sample: Shrimp Rack","Sample: Betta 5"], 20 log entries (all samples)
+preview: 1 Active, 0 Archived · this replaces everything on the phone now
+/root/w/e15/old-9be7746
+phone before: ["Sample: Mango","Sample: Noodle","Sample: Azul"], 20 log entries
+sheet: Restore This Backup?1 Animal, 0 Log Entries, 0 Feeder Sizes.Everything on this phone now is replaced.CancelRestore
+/root/w/e15/old-9be7746
+phone before: ["Rubber Ducky","Dairy Cow","Powder Orange"], 8 log entries
+sheet: Restore This Backup?It has 1 colony, 0 log entries, 0 supplies. Everything on this phone now is replaced. A copy of it is kept first, so Undo Restore can bring it back. Replace EverythingCancel Restore This Backup?It has 1 colony, 0 log entries, 0 supplies. Everything on this phone now is replaced. A copy of it is kept first, so Undo Restore can bring it back. Replace EverythingCancel It has 1 colony, 0 log entries, 0 supplies. Everything on this phone now is replaced. A copy of it is kept first

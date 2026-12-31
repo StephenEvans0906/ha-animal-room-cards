@@ -1,0 +1,64 @@
+# p8-household
+     [2026-11-01] — phone A (Sam) —
+ok   [2026-11-01] A: 4 animals
+     [2026-11-01] B's restore sheet: Restore This Backup?4 Animals, 5 Log Entries, 1 Feeder Sizes.Everything on this phone now is replaced.CancelRestore
+ok   [2026-11-01] B restored A's 4 animals and the freezer :: 4 {"Small Mouse":30}
+     [2026-11-10] A: Kernel shed ✅ Logged: Kernel Shed: Complete (One Piece)
+     [2026-11-13] B: bought 20 mice ✅ Bought 20 Small Mouse
+     [2026-11-16] B: added Nugget ✅ Added Nugget
+     [2026-11-22] after 3 weeks: A has 16 entries (11 new), freezer {"Small Mouse":25}; B has 24 (19 new), freezer {"Small Mouse":50}, 5 animals
+     [2026-11-22] A's restore sheet for B's backup: Restore This Backup?5 Animals, 24 Log Entries, 1 Feeder Sizes.Everything on this phone now is replaced. 11 log entries on this phone aren't in this backup and would be lost (Undo Restore brings them back).CancelRestore
+     [2026-11-22] A after restoring B's backup: 24 entries; 11 of A's entries gone (0 sheds left); freezer {"Small Mouse":50}
+ok   [2026-11-22] restoring the other phone's backup drops this phone's own entries (as the sheet warns) :: 11
+ok   [2026-11-22] Undo Restore brings A's own data back :: true 16 vs 16
+     [2026-11-22] B's Animals CSV head: ﻿Name,Species,Morph,Sex,Hets,Acquired,Feeds Every (Days),Prey,Freezer Feeder,Enclosure,Breeder / Source,Last Fed,Last Shed,Weight (g),Weight (oz),Archived,Notes,Day Temps,Night Temps,Humidity,Lineage,Enclosure Type,Enclosure Size,Feeding Mode,Last Weighed,Care Targets
+     [2026-11-22] B's Log CSV head: ﻿Date,Animal,What,Details,Weight (g),Prey,Prey Weight (g),Shed,Freezer Item,Quantity,Note
+     [2026-11-22] A imports B's Animals CSV: Import A Spreadsheetcorkbark-animals.csv🦎 A List Of Animals🦎 1 New Animal: Nugget↩️ 4 Rows Already On This Phone (Skipped)Columns Read: Name, Species, Morph, Sex, Hets, Acquired, Feeds Every (Days), Prey, Freezer Feeder, Enclosure, Breeder / Source, Last Fed, Last Shed, Weight (g), Archived, Notes, Day Temps, Night Temps, Humidity, Lineage, Enclosure Type, Enclosure Size, Feeding Mode, Last Weig → ✅ Imported 1 Animal 
+     [2026-11-22] A imports B's Log CSV: Import A Spreadsheetcorkbark-log.csv📓 Feeds, Sheds And Weights⚠️ Not Used: What, Freezer Item, Note📓 18 FeedsNov 2, 2026 To Nov 22, 2026↩️ 2 Rows Already On This Phone (Skipped)⚠️ 4 Rows SkippedRow 10: No Animal NameRow 21: No Animal NameRow 24: Nothing To LogRow 25: Nothing To LogColumns Read: Date, Animal, Details, Weight (g), Prey, Prey Weight (g), Shed, QuantityAdds to what's on this phone;  → ✅ Imported 18 Entries 
+     [2026-11-22] after the CSV imports: A has 34 entries (was 16); Freckles + Sunny feeds on A 18 of B's 18; Nugget on A: true; A's freezer {"Small Mouse":25} (B bought 20)
+ok   [2026-11-22] the CSV merge: B's lizard feeds land on A once each :: 18/18, 0 doubled
+FAIL [2026-11-22] …and B's mouse purchase reaches A's freezer :: A 25 vs B 50
+     [2026-11-29] Sunday 2026-11-29: B restores A's backup, 26 of B's entries gone
+     [2026-12-06] Sunday 2026-12-06: B restores A's backup, 8 of B's entries gone
+     [2026-12-13] Sunday 2026-12-13: B restores A's backup, 8 of B's entries gone
+     [2026-12-20] Sunday 2026-12-20: B restores A's backup, 8 of B's entries gone
+     [2026-12-27] Sunday 2026-12-27: B restores A's backup, 8 of B's entries gone
+     [2026-12-31] 5 weeks of Sunday restores: 58 entries Alex logged on B are gone (Sunny's and Nugget's feeds were only on B)
+GIVEUP [2026-12-31] two people can't keep one collection: there's no merge or sync between phones; every restore replaces, so the other phone's entries are lost (58 of Alex's in 5 weeks); the CSV import brings feeds back but not the freezer or money
+ok   [2026-12-31] no thrown errors (A)
+ok   [2026-12-31] no thrown errors (B)
+
+## Gave up (1)
+[2026-12-31] two people can't keep one collection: there's no merge or sync between phones; every restore replaces, so the other phone's entries are lost (58 of Alex's in 5 weeks); the CSV import brings feeds back but not the freezer or money
+
+## Confusing (0)
+
+## Thrown errors (0)
+
+## Synthetic taps / missing fields (0, 0 distinct)
+
+## Timings
+cold start                   n=    1 median=249.7ms p95=249.7ms max=249.7ms
+tab:more                     n=    1 median=72.1ms p95=72.1ms max=72.1ms
+more:freezer                 n=    1 median=17.7ms p95=17.7ms max=17.7ms
+fzadd                        n=    1 median=38.1ms p95=38.1ms max=38.1ms
+add feeder                   n=    1 median=17.3ms p95=17.3ms max=17.3ms
+tab:animals                  n=    5 median=1.2ms p95=25.2ms max=25.2ms
+open add                     n=    4 median=54.4ms p95=69.1ms max=69.1ms
+add animal                   n=    4 median=8.4ms p95=12.9ms max=12.9ms
+add animal (save)            n=    4 median=51.2ms p95=62.1ms max=62.1ms
+day change redraw            n=   60 median=22.7ms p95=38.1ms max=67.6ms
+tab:today                    n=   60 median=1.8ms p95=20.4ms max=27.8ms
+Fed                          n=   27 median=1.7ms p95=2.6ms max=2.7ms
+open animal                  n=    1 median=75.8ms p95=75.8ms max=75.8ms
+open log                     n=    1 median=25.0ms p95=25.0ms max=25.0ms
+pick kind                    n=    1 median=31.8ms p95=31.8ms max=31.8ms
+pick                         n=    1 median=1.5ms p95=1.5ms max=1.5ms
+log shed                     n=    1 median=4.6ms p95=4.6ms max=4.6ms
+restore                      n=    1 median=2.6ms p95=2.6ms max=2.6ms
+undo                         n=    1 median=1.6ms p95=1.6ms max=1.6ms
+import corkbark-animals.csv  n=    1 median=14.7ms p95=14.7ms max=14.7ms
+import corkbark-log.csv      n=    1 median=3.6ms p95=3.6ms max=3.6ms
+
+
+1 FAIL / 8 checks

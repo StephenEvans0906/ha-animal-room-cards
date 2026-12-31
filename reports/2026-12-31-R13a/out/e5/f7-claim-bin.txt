@@ -1,0 +1,5 @@
+Sale Stock on #2: ✅ Saved: Rubber Ducky #2 · Sale Stock On
+Available List: Rubber Ducky Ready 4 (bins Rubber Ducky + Rubber Ducky #2)
+claim: 💵 Paid: Mia · 2 × Rubber Ducky
+Log Sale form: {"bin":"Rubber Ducky","qty":"20","price":"60","buyer":"Mia"} → ✅ Logged: Jan 5 · Rubber Ducky · Sold 20 · $60 · 📦 Shipped Jan 5 · Count Now 40 · 🔖 Mia's Claim Closed
+ok
