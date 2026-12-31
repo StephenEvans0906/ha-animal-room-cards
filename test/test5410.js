@@ -4,6 +4,7 @@
 // screenshots and uploads the 8 + 8 from the repo in their order with their MD5 checksums, waits for Apple to process
 // them, and only then puts the build on and submits. A live, waiting or in-review version is refused with no writes, the
 // live version's screenshots are never read or changed, and without --shots the screenshot requests aren't allowed at all.
+// iPad is on for Siphon from 1.0.5 (store/ipad.json), so --shots also makes and fills the 13" iPad set (store/ios/screenshots-v2/ipad-13).
 // The shared upload code (scripts/roomapp-ios/shots.js) is the one listing.js uses (test3663 covers that side).
 const assert = require("assert");
 const fs = require("fs"), path = require("path"), crypto = require("crypto");
@@ -119,6 +120,8 @@ const touchesLive = (F) => F.calls.some((c) => /l-v102|s6[57]-v102|o6[57]-v102/.
   assert.deepStrictEqual(w, [
     "POST v1/appStoreVersions", "PATCH v1/appStoreVersionLocalizations/l-v103",
     ...shotW("s67-v103", ["o67-v103-1", "o67-v103-2", "o67-v103-3"]), ...shotW("s65-v103", ["o65-v103-1", "o65-v103-2"]),
+    // iPad on for Siphon from 1.0.5 (store/ipad.json): the 13" set is made on the new version and gets its 8 too
+    "POST v1/appScreenshotSets", ...NAMES.flatMap((_, i) => ["POST v1/appScreenshots", `PATCH v1/appScreenshots/shot${i + 17}`]),
     "PATCH v1/appStoreVersions/v103/relationships/build", "POST v1/reviewSubmissions", "POST v1/reviewSubmissionItems", "PATCH v1/reviewSubmissions/rs1",
   ], w.join("\n"));
   const W = F.writes();
@@ -132,7 +135,7 @@ const touchesLive = (F) => F.calls.some((c) => /l-v102|s6[57]-v102|o6[57]-v102/.
     sums.forEach((a, i) => assert.deepStrictEqual(a, { uploaded: true, sourceFileChecksum: md5(`${size}/${NAMES[i]}`) }, `${size} ${NAMES[i]}: its MD5`));
     assert.deepStrictEqual(F.loc["l-v103"][set].shots.map((x) => x.attributes.fileName), NAMES, size + ": 1.0.3 now holds exactly the 8");
   }
-  assert.strictEqual(F.puts.length, 32, "two parts per picture, to Apple's upload address");
+  assert.strictEqual(F.puts.length, 48, "two parts per picture (8 + 8 iPhone, 8 iPad), to Apple's upload address");
   assert.ok(F.puts.every((p) => p.method === "PUT" && !p.head.Authorization), "the upload address gets no token");
   assert.strictEqual(F.puts[0].len + F.puts[1].len, fs.statSync(path.join(ROOT, "store/ios/screenshots-v2/6.9/1-glance.png")).size, "the parts make the whole file");
   assert.ok(waits >= 1, "it waits for Apple to process them before the build and submit");
@@ -151,9 +154,9 @@ const touchesLive = (F) => F.calls.some((c) => /l-v102|s6[57]-v102|o6[57]-v102/.
   F = fake({ versions: [{ id: "v102", v: "1.0.2", st: "READY_FOR_SALE", rt: "AFTER_APPROVAL" }, { id: "v103", v: "1.0.3", st: "DEVELOPER_REJECTED", rt: "AFTER_APPROVAL" }], sets: { v103: { "s67-v103": { type: "APP_IPHONE_67", shots: [] } } } });
   await S.run({ ...base, fetch: F.fetch, apply: true });
   const mk = F.writes().filter((c) => c.bare === "v1/appScreenshotSets");
-  assert.strictEqual(mk.length, 1);
-  assert.deepStrictEqual([mk[0].body.data.attributes.screenshotDisplayType, mk[0].body.data.relationships.appStoreVersionLocalization.data.id], ["APP_IPHONE_65", "l-v103"]);
-  assert.strictEqual(F.writes().filter((c) => c.bare === "v1/appScreenshots").length, 16);
+  assert.strictEqual(mk.length, 2, "the 6.5\" set, and the 13\" iPad set (iPad on from 1.0.5)");
+  assert.deepStrictEqual(mk.map((m) => [m.body.data.attributes.screenshotDisplayType, m.body.data.relationships.appStoreVersionLocalization.data.id]), [["APP_IPHONE_65", "l-v103"], ["APP_IPAD_PRO_3GEN_129", "l-v103"]]);
+  assert.strictEqual(F.writes().filter((c) => c.bare === "v1/appScreenshots").length, 24);
 
   // Apple turns one down: it stops before the build and the submission
   F = fake({ failOne: true });
@@ -202,7 +205,7 @@ const touchesLive = (F) => F.calls.some((c) => /l-v102|s6[57]-v102|o6[57]-v102/.
     assert.strictEqual(F.calls.length, 0);
   }
   await assert.rejects(S.run({ ...base, version: "1.0.3; x", fetch: fake().fetch }), /--version takes/);
-  assert.strictEqual(S.VERSION, "1.0.4", "the next version by default (1.0.3 is in review)");
+  assert.strictEqual(S.VERSION, "1.0.5", "the next version by default (1.0.4 is live)");
 
   // the coverage file for the notes gate: since the 1.0.2 build in releases.json
   const rel = JSON.parse(read("docs/launch/releases.json")).siphon.ios;
@@ -214,7 +217,7 @@ const touchesLive = (F) => F.calls.some((c) => /l-v102|s6[57]-v102|o6[57]-v102/.
   // the workflow: screenshots off by default, the v2 folder, the version input, the tests first
   const yml = read(".github/workflows/siphon-ios-submit.yml");
   assert.ok(/screenshots:\n\s+description: [^\n]*\n\s+type: boolean\n\s+default: false/.test(yml), "screenshots off by default");
-  assert.ok(/version:\n\s+description: [^\n]*\n\s+type: string\n\s+default: "1\.0\.4"/.test(yml), "version 1.0.4 by default (1.0.3 is in review)");
+  assert.ok(/version:\n\s+description: [^\n]*\n\s+type: string\n\s+default: "1\.0\.5"/.test(yml), "version 1.0.5 by default (1.0.4 is live)");
   assert.ok(/\$\(\[ "\$SHOTS" = "true" \] && echo --shots=store\/ios\/screenshots-v2\)/.test(yml) && /"--version=\$VERSION"/.test(yml), "the inputs reach the script");
   assert.ok(/dry_run:[\s\S]*?default: true/.test(yml) && yml.indexOf("node test/test5410.js") < yml.indexOf("node scripts/ios-submit-siphon.js"), "dry run by default; this test runs first");
   assert.ok(!/echo .*\$\{\{ *secrets/.test(yml) && !/set -x/.test(yml), "no secret printed");

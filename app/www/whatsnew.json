@@ -2,6 +2,14 @@
  "_note": "What's New in Siphon (app/www/appupdate.js). Newest first. play / ios: the store version each entry is for. At most 3 short lines.",
  "notes": [
   {
+   "ios": "1.0.5",
+   "lines": [
+    "Now on iPad: Siphon fits any iPad screen, with a side bar and your tank beside the list.",
+    "Share Siphon in More → Help sends a friend a link to the app.",
+    "Planned tanks line up with Your Tanks, and long livestock names wrap between words."
+   ]
+  },
+  {
    "play": "1.0.11",
    "ios": "1.0.4",
    "lines": [

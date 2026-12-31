@@ -116,13 +116,13 @@ async function boot(dir, { platform = "ios", files = {}, build } = {}) {
   assert.ok(web.indexOf("strip-ha.js") > web.indexOf("npx cap sync ios"), "web.sh strips after cap sync");
   assert.ok(!/strip-ha/.test(read("app/package.json")) && !/strip-ha/.test(read("app/scripts/copy-card.js")), "nothing on the Android side runs it");
 
-  // 6. version 1.0.4 (1.0.2 was R11 finding 9; 1.0.3 is the version-only branch siphon-ios-1.0.3) (build numbers stay automatic)
+  // 6. version 1.0.5 (1.0.4 is live; 1.0.2 was R11 finding 9; 1.0.3 is the version-only branch siphon-ios-1.0.3) (build numbers stay automatic)
   const pbx = read("app/ios/App/App.xcodeproj/project.pbxproj");
   const vers = [...pbx.matchAll(/MARKETING_VERSION = ([^;]+);/g)].map((x) => x[1]);
-  assert.ok(vers.length >= 2 && vers.every((v) => v === "1.0.4"), `MARKETING_VERSION ${vers}`);
-  assert.ok(read("app/ios/scripts/project.rb").includes('"MARKETING_VERSION" => "1.0.4"'), "project.rb writes the same");
+  assert.ok(vers.length >= 2 && vers.every((v) => v === "1.0.5"), `MARKETING_VERSION ${vers}`);
+  assert.ok(read("app/ios/scripts/project.rb").includes('"MARKETING_VERSION" => "1.0.5"'), "project.rb writes the same");
   for (const p of ["app/ios/App/App/Info.plist", "app/ios/App/Widgets/Info.plist"]) assert.ok(read(p).includes("<string>$(MARKETING_VERSION)</string>"), p);
-  assert.ok(fs.existsSync(path.join(ROOT, "store/ios/release-1.0.4.md")), "the release notes are written");
+  assert.ok(fs.existsSync(path.join(ROOT, "store/ios/release-1.0.5.md")), "the release notes are written");
   console.log("ok test835");
   process.exit(0);
 })().catch((e) => { console.error(e); process.exit(1); });

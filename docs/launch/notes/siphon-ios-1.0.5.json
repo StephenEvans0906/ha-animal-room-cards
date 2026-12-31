@@ -1,0 +1,39 @@
+{
+  "_note": "Coverage for Siphon iPhone 1.0.5 (scripts/notes-check.js). 1.0.4 (build 5039, 0fb5573e) was released on the App Store Dec 31, 2026, so every app change on main since then is new here. 1.0.5 turns on iPad (store/ipad.json). Notes: store/ios/release-1.0.5.md. main's MARKETING_VERSION is 1.0.5 (project.rb, the Xcode project, test3603, test835). Add new commits here as they land (docs/launch/RELEASES.md).",
+  "app": "siphon",
+  "store": "ios",
+  "version": "1.0.5",
+  "since": "0fb5573e",
+  "notes": [
+    {
+      "file": "store/ios/release-1.0.5.md",
+      "section": "What's New (Paste Into App Store Connect)"
+    }
+  ],
+  "commits": {
+    "080ab969": {
+      "subject": "Share the app from More; Back twice to leave on Android (Siphon, Corkbark, Leaflitter)",
+      "covers": "Share Siphon in More → Help sends a friend a link to the app"
+    },
+    "e91ae0af": {
+      "subject": "Siphon: Planned tanks line up with Your Tanks (same width)",
+      "covers": "Planned tanks line up with Your Tanks"
+    },
+    "ac27e197": {
+      "subject": "Siphon: Planned tanks follow the List / Photo Cards choice (no tall empty card in List)",
+      "covers": "follow your List or Photo Cards choice"
+    },
+    "01af758a": {
+      "subject": "Livestock row: keep the rule test118 reads; the wrap goes in its own rule",
+      "covers": "skip: dashboard CSS reorder, no change on screen"
+    },
+    "2d7158a7": {
+      "subject": "Livestock row: the name takes the full width on a narrow dashboard before a word is split (test5009 in CI)",
+      "covers": "Long livestock names wrap between words instead of mid-word"
+    },
+    "bb785035": {
+      "subject": "Livestock names wrap at spaces, not mid-word, on a narrow dashboard (test5009 in CI)",
+      "covers": "Long livestock names wrap between words instead of mid-word"
+    }
+  }
+}

@@ -10,7 +10,7 @@ const IPAD = require("../scripts/ipad-family.js");
 
 // 1. the switch: three booleans, all off today
 const S = JSON.parse(read("store/ipad.json"));
-assert.deepStrictEqual([S.siphon, S.corkbark, S.leaflitter], [false, true, true], "store/ipad.json: Corkbark and Leaflitter on iPad from 1.0.1; Siphon off until Stephen flips it");
+assert.deepStrictEqual([S.siphon, S.corkbark, S.leaflitter], [true, true, true], "store/ipad.json: Corkbark and Leaflitter on iPad from 1.0.1; Siphon from 1.0.5 (Stephen, Dec 31)");
 assert.ok(/first version/.test(S._note) && /restarts the review/.test(S._note), "the note says why Corkbark and Leaflitter waited");
 
 // 2. apply / check: both directions, every line, and a project without the setting stops
@@ -27,7 +27,7 @@ assert.ok(IPAD.check(sip, S.siphon) && (sip.match(/TARGETED_DEVICE_FAMILY/g) || 
 assert.ok(IPAD.check(cork, S.corkbark) && (cork.match(/TARGETED_DEVICE_FAMILY/g) || []).length === 4, "Corkbark's project matches store/ipad.json");
 const chk = cp.spawnSync(process.execPath, [path.join(ROOT, "scripts/ipad-family.js"), "--check"], { encoding: "utf8" });
 assert.strictEqual(chk.status, 0, chk.stdout + chk.stderr);
-assert.ok(/siphon iPhone only, corkbark iPad on, leaflitter iPad on/.test(chk.stdout), chk.stdout);
+assert.ok(/siphon iPad on, corkbark iPad on, leaflitter iPad on/.test(chk.stdout), chk.stdout);
 // project.rb (writes Siphon's project) reads the same switch
 const rb = read("app/ios/scripts/project.rb");
 assert.ok(rb.includes('JSON.parse(File.read(File.expand_path("../../../store/ipad.json", __dir__)))["siphon"] == true') && rb.includes('"TARGETED_DEVICE_FAMILY" => (IPAD ? "1,2" : "1")'), "project.rb: the family from store/ipad.json");
@@ -76,8 +76,7 @@ for (const f of ["app/ios/App/Widgets/SiphonWidgets.swift", "apps/reptile/ios/Ap
 const Shots = require("../scripts/roomapp-ios/shots.js");
 assert.deepStrictEqual(Shots.IPAD["ipad-13"], { type: "APP_IPAD_PRO_3GEN_129", sizes: ["2064x2752", "2048x2732"] });
 assert.deepStrictEqual(Object.keys(Shots.SHOTS), ["6.9", "6.5"], "the iPhone sizes are unchanged");
-assert.deepStrictEqual(Object.keys(Shots.sizes("siphon")), ["6.9", "6.5"], "siphon: no iPad set is sent while iPad is off");
-for (const a of ["corkbark", "leaflitter"]) assert.deepStrictEqual(Object.keys(Shots.sizes(a)), ["6.9", "6.5", "ipad-13"], a + ": the 13\" iPad set too, with iPad on");
+for (const a of ["siphon", "corkbark", "leaflitter"]) assert.deepStrictEqual(Object.keys(Shots.sizes(a)), ["6.9", "6.5", "ipad-13"], a + ": the 13\" iPad set too, with iPad on");
 const tmp2 = fs.mkdtempSync(path.join(os.tmpdir(), "ipad5600s-"));
 try {
   const png = (w, h) => { const b = Buffer.alloc(33); b.writeUInt32BE(0x89504e47, 0); b.writeUInt32BE(w, 16); b.writeUInt32BE(h, 20); return b; };
