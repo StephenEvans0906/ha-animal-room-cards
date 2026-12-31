@@ -624,8 +624,10 @@
     return { icp, colsCut: Math.max(0, width0 - width), header: h, firstHeader: h0, header2: h2, dc, cols, mapping, layout: layoutOf(cols, mapping), name: sheet.name, transposed: !!sheet.transposed, rowsTotal: data.filter((r) => filled(r)).length, siphonLog: siphonLogOf(cols) };
   }
   // Siphon's own Export → Full Log (its first headings, as the card writes them): only its water tests come back with their
-  // readings, every other type (Added, Loss, Health, Dose...) comes in as a note, so the preview says so (D1 #9, test2505)
+  // readings, every other type (Added, Loss, Health, Dose...) comes in as a note, so the preview says so (D1 #9, test2505);
+  // its Type column is read (E1 #1, test6400): see siphonRow in plan
   const SIPHON_LOG_HEAD = ["date", "tank", "type", "what", "count", "percent", "price", "fee", "buyer", "platform", "from", "category", "amount", "unit"];
+  const SIPHON_LOG_KIND = { test: "test", "water change": "wc", "top off": "topoff", fed: "feed", purchase: "expense" };
   const siphonLogOf = (cols) => cols.length >= SIPHON_LOG_HEAD.length && SIPHON_LOG_HEAD.every((h, i) => str(cols[i].heading).trim().toLowerCase() === h);
   const MAX_COLS = 300;
   const colName = (i) => { let s = ""; i++; while (i > 0) { const r = (i - 1) % 26; s = String.fromCharCode(65 + r) + s; i = Math.floor((i - 1) / 26); } return s; };
@@ -807,6 +809,8 @@
       const { sheet, an, mapping } = part;
       const col = (t) => { const k = mapping.findIndex((x) => x === t); return k >= 0 ? an.cols[k].i : -1; };
       const cols = an.cols.map((c, k) => ({ ...c, to: mapping[k] }));
+      // Siphon's own Full Log: its readings are the columns after Unit (never Count, Percent, Price, Fee or Amount)
+      const siphonReadCols = an.siphonLog ? cols.filter((c, k) => k >= SIPHON_LOG_HEAD.length && !["time", "top off gallons", "inches", "note"].includes(c.heading.trim().toLowerCase()) && (/^wp:/.test(c.to) || c.to === "custom")) : [];
       // decimal commas, per column: the file's (a semicolon file, or "7,2" all through it), or a column whose commas all
       // read as decimals ("0,25") with no "7.2" and no thousands ("1,200") in it. readValue only reads a comma as a
       // decimal point when the cell has one ("1.025" stays 1.025)
@@ -891,6 +895,15 @@
         const note = notes.join(" · ").slice(0, 1000);
         const made = [];
         const push = (e) => { made.push(e); };
+        // Siphon's own Full Log (E1 #1): its Type column says what each row is. Tests, water changes, top offs, feeds and
+        // purchases come back as themselves; every other kind (Added, Sale, Loss, Dose...) as a note that says all its columns,
+        // so a phone that already has the tanks never counts livestock or money twice, and Percent / Fee are never readings
+        if (an.siphonLog) {
+          if (!date) { skip("No Date"); continue; }
+          siphonRow();
+          if (!made.length) { skip("Nothing To Import In This Row"); continue; }
+          finishRow(); continue;
+        }
         // purchases (a row with an item and a price)
         const ic = col("item"), pc = col("price");
         if (pc >= 0 && str(cells[pc]).trim() && (ic < 0 || !str(cells[ic]).trim()) && layout !== "purchases") problem("Price", cells[pc], ic < 0 ? "Has No Item Column" : "Has No Item");
@@ -978,7 +991,8 @@
           if (!okSize(raw) || (rg && !(rg({ size: raw }) > 0))) { problem("Tank Size", raw, "Isn't A Size"); continue; }
           if (!tankRec(tankLabel).size) tankRec(tankLabel).size = raw;
         }
-        for (const c of cols) {
+        readInto(vals, cols);
+        function readInto(vals, list) { for (const c of list) {
           const raw = str(cells[c.i]).trim();
           if (!raw) continue;
           if (/^wp:/.test(c.to)) {
@@ -1000,7 +1014,7 @@
             vals[k] = rv.unit === "ppb" ? round(rv.v / 1000, 4) : rv.v;
             tankRec(tankLabel).params.set(k, { k, name: nm, unit: unitWord(c.heading) });
           }
-        }
+        } }
         if (Object.keys(vals).length) push({ kind: "test", args: { type: "test" }, vals, content: valsKey(vals) });
         for (const c of cols) if (["wc", "wcgal", "topoff", "fed"].includes(c.to) && str(cells[c.i]).trim()) rowEntries(c.to, str(cells[c.i]).trim(), c.to === "wcgal" || c.to === "topoff" ? (unitHint(c.heading) === "L" ? "L" : "gal") : unitHint(c.heading), c.heading, dcCol[c.i]);
         // a Top Off's inches (test3113): beside the row's Top Off gallons, or a top off of their own (its gallons worked out when read)
@@ -1030,6 +1044,52 @@
         if (note) made[0].note = note;
         finishRow();
 
+        function siphonRow() {
+          const cell = (h) => { const c = cols.find((x) => x.heading.trim().toLowerCase() === h); return c ? str(cells[c.i]).trim() : ""; };
+          const own = cell("note"), type = cell("type"), kind = SIPHON_LOG_KIND[type.toLowerCase()] || "";
+          const what = cell("what"), num = (h) => { const v = cell(h); if (!v) return null; const rv = readValue(v.replace(/[$£€]/g, ""), false); return rv.v != null && !rv.range ? rv.v : null; };
+          const noteOf = () => {
+            const b = [type || "Entry", what, cell("count")];
+            if (cell("percent")) b.push(`${cell("percent")}%`);
+            if (cell("price")) b.push(`$${cell("price")}`);
+            if (cell("fee")) b.push(`Fee $${cell("fee")}`);
+            if (cell("buyer")) b.push(`Buyer: ${cell("buyer")}`);
+            b.push(cell("platform"));
+            if (cell("from")) b.push(`From: ${cell("from")}`);
+            b.push(cell("category"));
+            if (cell("amount")) b.push(`${cell("amount")}${cell("unit") ? ` ${cell("unit")}` : ""}`);
+            b.push(own);
+            return b.filter(Boolean).join(" · ").slice(0, 1000);
+          };
+          const asNote = () => { const n = noteOf(); push({ kind: "note", args: { type: "note" }, ownNote: n, content: n.toLowerCase() }); };
+          if (kind === "test") {
+            const vals = {}; readInto(vals, siphonReadCols);
+            if (Object.keys(vals).length) { push({ kind: "test", args: { type: "test" }, vals, content: valsKey(vals), note: own }); return; }
+          } else if (kind === "wc") {
+            const pct = num("percent");
+            push({ kind: "wc", args: { type: "wc", ...(pct >= 1 && pct <= 100 ? { pct: Math.round(pct) } : {}) }, content: pct >= 1 && pct <= 100 ? `${Math.round(pct)}` : "", note: own });
+            return;
+          } else if (kind === "topoff") {
+            const g = num("top off gallons"), inch = num("inches"), extra = { ...(g > 0 && g <= 100000 ? { gal: round(g, 2) } : {}), ...(inch > 0 && inch <= 100 ? { in: round(inch, 2) } : {}) };
+            push({ kind: "topoff", args: { type: "topoff" }, extra, content: `${extra.gal || ""}gal|${extra.in || ""}in`, note: own });
+            return;
+          } else if (kind === "feed") {
+            push({ kind: "feed", args: { type: "feed", ...(what ? { what: what.slice(0, 200) } : {}) }, content: what.toLowerCase(), note: own });
+            return;
+          } else if (type.toLowerCase() === "note" && (what || own)) {
+            push({ kind: "note", args: { type: "note", ...(what ? { what: what.slice(0, 200) } : {}) }, content: `${what}|${own}`.toLowerCase(), note: own });
+            return;
+          } else if (kind === "expense") {
+            const pr = num("price"), qn = num("count"), catRaw = cell("category"), from = cell("from");
+            if (what && pr != null && pr >= 0 && pr <= 1e6) {
+              const cat = EXP_CATS.find((c) => c.toLowerCase() === catRaw.toLowerCase()) || (catRaw ? "Other" : "Supplies");
+              const args = { type: "expense", what: what.slice(0, 200), price: round(pr, 2), cat, ...(qn > 0 && Number.isInteger(qn) && qn <= 100000 ? { count: qn } : {}) };
+              push({ kind: "expense", args, content: `${what.toLowerCase()}|${args.price}|${args.count || ""}`, extra: { ...(from ? { seller: from.slice(0, 200) } : {}) }, note: own });
+              return;
+            }
+          }
+          asNote();
+        }
         function rowEntries(to, raw, unit, heading, dc) {
           if (to === "note") { if (raw) push({ kind: "note", args: { type: "note" }, ownNote: `${heading}: ${raw}`, content: `${heading}: ${raw}`.toLowerCase() }); return; }
           if (to === "fed") {

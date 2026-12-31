@@ -107,10 +107,9 @@
   function html(card, t) {
     if (!can(t)) return "";
     let r; try { r = recOf(card, t); } catch (e) { return ""; }
-    if (!r) return "";
     const u = esc(t.uid), busy = !!card._state.busy;
+    if (!r || (!r.on && !(isDate(r.done) && between(r.done, today()) <= DONE_SHOW))) return fishInHtml(card, t, u, busy);
     if (!r.on) {
-      if (!isDate(r.done) || between(r.done, today()) > DONE_SHOW) return "";
       return `<style>${CSS}</style><div class="cyc cycfin"><b>Cycled ✓ (${esc(short(r.done))})</b><span class="muted small">You marked ${esc(t.name)} as cycled. Add livestock a few at a time and keep testing for the first weeks.</span></div>`;
     }
     let st; try { st = stageOf(card, t, r); } catch (e) { return `<style>${CSS}</style><div class="cyc"><b class="bad">⚠️ Can't Show This One</b><span class="muted small">Its saved data can't be read. The rest of the page still works.</span></div>`; }
@@ -128,6 +127,19 @@
       ${st.act ? `<div class="small cycact" role="note"><b>⚠️ ${esc(st.act)}</b></div>` : ""}
       <div class="muted small">${esc(st.act ? st.say.slice(st.act.length + 1) : st.say)}</div>
       <div class="cycbtns"><button type="button" class="primary alt small" data-cyctest="" data-cyct="${u}" ${busy ? "disabled" : ""}>Log A Test</button><button type="button" class="primary${st.looks ? "" : " alt"} small" data-cycdone="" data-cyct="${u}" ${busy ? "disabled" : ""}>Mark As Cycled</button><button type="button" class="link small" data-cycoff="" data-cyct="${u}" ${busy ? "disabled" : ""} aria-label="Stop Tracking Cycling For ${esc(t.name)}">Stop Tracking</button></div></section>`;
+  }
+  // not tracking cycling, animals in the tank, and the newest test (this week) reads ammonia or nitrite at 0.25 ppm or more:
+  // the same "change water now" line the tracker gives a fish-in cycle, and Track Cycling one tap away (E3 #3: a beginner
+  // in Set Up My First Tank never met the tracker, so her betta's 1 ppm ammonia said only "Out Of Range")
+  function fishInHtml(card, t, u, busy) {
+    if (!hasFish(t)) return "";
+    const ts = testsOf(t).filter((x) => between(x.date, today()) <= 7 && between(x.date, today()) >= 0);
+    if (!ts.length) return "";
+    const st = stage(ts, "", today(), "fish");
+    if (!st.act) return "";
+    return `<style>${CSS}</style><section class="cyc cycadv" role="region" aria-label="Ammonia And Nitrite"><div class="small cycact" role="note"><b>⚠️ ${esc(st.act)}</b></div>
+      <div class="muted small">In a new tank this is the nitrogen cycle getting going. Track Cycling follows it test by test.</div>
+      <div class="cycbtns"><button type="button" class="primary alt small" data-cycstart="${u}" ${busy ? "disabled" : ""}>Track Cycling</button></div></section>`;
   }
   // the Add Tank form's box (app layout only); its state is kept across redraws while the form is open
   function addHtml(card) {

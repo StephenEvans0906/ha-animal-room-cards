@@ -42,7 +42,7 @@ const { boot } = require("./app-boot.js");
 
   // Edit Tank's Schedules: where reminders show
   card()._state.open = t().uid; card()._state.editing = t().uid; await h.render();
-  assert.strictEqual(h.sq(R("#ed_remhint").textContent), "Due tasks show on Today. Phone notifications come with Siphon Pro.");
+  assert.strictEqual(h.sq(R("#ed_remhint").textContent), "Due tasks show on Today. Phone Reminders in More send a daily summary.");
   w.SiphonPro.active = true; await h.render();
   assert.ok(/More → Phone Reminders/.test(R("#ed_remhint").textContent), "with Pro: where to turn phone notifications on");
   w.SiphonPro.active = false; card()._state.editing = null; card()._state.open = null; await h.render();

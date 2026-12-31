@@ -59,6 +59,9 @@
     clean,
   };
   ARC.PLANS = PLANS;
+  // the phone's own day (ARC.todayStr, as every other save path; E2 #3: never the UTC day, which is tomorrow from 5 PM in
+  // Phoenix and yesterday on a morning in Sydney)
+  const localToday = () => { if (typeof ARC.todayStr === "function") return ARC.todayStr(); const t = new Date(), p = (n) => String(n).padStart(2, "0"); return `${t.getFullYear()}-${p(t.getMonth() + 1)}-${p(t.getDate())}`; };
 
   // ---------- the rules (pure; S = SpeciesData, P = PlantData or null) ----------
   // input: {gal, len (in) | null, w, planted, base: [{name, count, sp}] (a tank's livestock now), rows: [{sp, count}] (the plan)}
@@ -352,7 +355,7 @@
     const ids = d.rows.map((r) => r.sp).filter((id) => S.byId(id)), sug = card.suggestTargets(ids);
     const base = card._wpDefault().map((k) => ({ k })), wp = base.map((p) => { const n = sug.waterParams.find((x) => x.k === p.k); return n ? { ...p, lo: n.lo, hi: n.hi } : p; });
     sug.waterParams.forEach((n) => { if (!wp.some((p) => p.k === n.k)) wp.push({ k: n.k, lo: n.lo, hi: n.hi }); });
-    const ch = { group: ids.length && ids.every((id) => S.byId(id).g === "Shrimp") ? "Shrimp" : "Fish", planned: true, added: new Date().toISOString().slice(0, 10), waterParams: wp,
+    const ch = { group: ids.length && ids.every((id) => S.byId(id).g === "Shrimp") ? "Shrimp" : "Fish", planned: true, added: localToday(), waterParams: wp,
       livestock: d.rows.filter((r) => S.byId(r.sp)).map((r) => ({ name: r.count === 1 ? S.byId(r.sp).n : card._spPl(S.byId(r.sp)), count: r.count, species: r.sp })) };
     if (gal) { ch.volume = gal; ch.volumeUnit = "gal"; }
     if (d.dims && d.dims.l && d.dims.w && d.dims.h) Object.assign(ch, { dimL: d.dims.l, dimW: d.dims.w, dimH: d.dims.h, dimUnit: "in" });
