@@ -134,6 +134,10 @@
     "81711f3d": {
       "subject": "Money: a Category of Other no longer shows in Needs A Look; only a blank one does (test6023)",
       "covers": "Money: a category of Other you picked no longer shows in Needs A Look"
+    },
+    "bb785035": {
+      "subject": "Livestock names wrap at spaces, not mid-word, on a narrow dashboard (test5009 in CI)",
+      "covers": "and many smaller fixes"
     }
   }
 }
