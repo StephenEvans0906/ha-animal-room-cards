@@ -950,7 +950,7 @@
       ${store ? `<button class="btn" id="prestore" ${busy ? "disabled" : ""}>Restore Purchase</button>${BILL.sub ? `<button class="btn" id="pmanage">Manage Subscription</button>` : ""}` : ""}
       ${store && !owned && BILL.canRedeem ? `<button class="btn" id="predeem">Redeem A Code</button>` : ""}
       ${store && !owned && pr.yearly && pr.yearly.trial ? `<p class="muted" id="protrial">Free for 7 days, then ${esc(pr.yearly.price)} per year unless you cancel before the trial ends.</p>` : ""}
-      ${store ? `<p class="muted">${IOS ? "Payment is charged to your Apple Account. Subscriptions renew automatically until cancelled in your Apple Account settings: cancel at least 24 hours before the end of a period to avoid the next charge." : "Subscriptions renew automatically until cancelled. Cancel anytime in Google Play: Subscriptions. Payment is handled by Google."}</p>` : ""}
+      ${store ? `<p class="muted">${IOS ? "Payment is charged to your Apple Account. Subscriptions renew until cancelled in your Apple Account settings: cancel at least 24 hours before the end of a period to avoid the next charge." : "Subscriptions renew until cancelled. Cancel anytime in Google Play: Subscriptions. Payment is handled by Google."}</p>` : ""}
       <p class="muted small prolinks">${IOS ? `<button type="button" class="link" id="pterms">Terms Of Use</button><span aria-hidden="true"> · </span>` : ""}<button type="button" class="link" id="pprivacy">Privacy Policy</button></p>`;
     if (redraw === true) { if (sheetOpen()) $("sheetbody").innerHTML = html; } else sheet("⭐ Pro", html);
     archPickBind();

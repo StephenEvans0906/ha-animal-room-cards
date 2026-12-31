@@ -1,14 +1,13 @@
-// test6807 (E14 #11, wording only; E8 #2 Corkbark): the same job has the same words in each app. Money's buttons are
-// "Log A Purchase" / "Log A Sale" (Leaflitter "Log A Sale Or Trade", it takes trades) as Siphon's and as each form's own
-// title; Corkbark's header ➕ Animal is named "Add An Animal" (its form's title; Siphon "Add A Tank", Leaflitter
-// "Add A Colony"). Corkbark's filter chips keep focus on the chip that was tapped (as Siphon's).
+// test6807 (E14 #11, wording only; E8 #2 Corkbark): Corkbark's header ➕ Animal is named "Add An Animal" (its form's
+// title; Siphon "Add A Tank", Leaflitter "Add A Colony"). Corkbark's filter chips keep focus on the chip that was tapped
+// (as Siphon's). (Money's button words are left for Stephen: "Log A Sale Or Trade" won't fit beside "Log A Purchase" at
+// 360 wide in Leaflitter, test3463, and the look audit's screens are recorded under the current words, test3552.)
 const assert = require("assert"), fs = require("fs"), path = require("path");
 const { boot } = require("./reptile-app-rig.js");
 const read = (f) => fs.readFileSync(path.join(__dirname, "..", f), "utf8");
 const cork = read("apps/reptile/www/rapp.js"), leaf = read("apps/isopod/src/isolayout.js");
-assert.ok(cork.includes('data-act="purchase">${K.icon("receipt", 20)}Log A Purchase</button>') && cork.includes('data-act="sale">${K.icon("cash", 20)}Log A Sale</button>'), "Corkbark Money");
-assert.ok(!/data-act="purchase">🧾 Purchase</.test(cork) && !/data-act="sale">💵 Sale</.test(cork));
-assert.ok((leaf.match(/Log A Purchase<\/button>/g) || []).length >= 3 && !/>(🧾 )?Purchase<\/button>/.test(leaf) && (leaf.match(/Log A Sale Or Trade</g) || []).length === 3, "Leaflitter Money");
+// (Leaflitter's Money buttons keep "Purchase" / "Sale Or Trade": "Log A Sale Or Trade" doesn't fit beside "Log A Purchase"
+// at 360 wide, so its buttons would stack, unlike the other two (test3463). Listed for Stephen.)
 assert.ok(/data-act="addanimal" aria-label="Add An Animal">➕ Animal</.test(cork), "Corkbark's header button");
 (async () => {
   const T = await boot({});

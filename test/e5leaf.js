@@ -100,7 +100,7 @@ async function undoToast(a) { const b = a.w.document.getElementById("toastact");
 // ---------- Money forms ----------
 async function money(a) { await closeAll(a); await a.tab("money"); }
 async function saleForm(a, { type = "Sold", bin = "", what = "", qty = "", price = "", buyer = "", platform = "", fee = "", cat = "", date = "", note = "", twice = true } = {}) {
-  await money(a); const sb = find(a, "button", /^\s*(Log A )?Sale Or Trade\s*$/) || find(a, "#sale") || find(a, "button", /Sale/); if (!sb) throw new Error("no Sale button"); sb.click(); await tick(120);
+  await money(a); const sb = find(a, "button", /^\s*Sale Or Trade\s*$/) || find(a, "#sale") || find(a, "button", /Sale/); if (!sb) throw new Error("no Sale button"); sb.click(); await tick(120);
   if (type !== "Sold") { a.put("#stype", type); await tick(80); }
   if (bin) { a.put("#sfor", bin); await tick(80); }
   if (a.$("#swhat_sel") && what) { const opt = [...a.$("#swhat_sel").options].find((o) => o.value === what); a.put("#swhat_sel", opt ? what : "__other__"); await tick(60); }
@@ -161,7 +161,7 @@ async function doa(a, uid, { dead, refund = "", note = "" }) {
   await a.click("#sd_doago", 300); const t = a.toast(); await closeAll(a); return t;
 }
 async function saleWithShip(a, o) {
-  await money(a); const sb = find(a, "button", /^\s*(Log A )?Sale Or Trade\s*$/); sb.click(); await tick(120);
+  await money(a); const sb = find(a, "button", /^\s*Sale Or Trade\s*$/); sb.click(); await tick(120);
   if (o.type && o.type !== "Sold") { a.put("#stype", o.type); await tick(80); }
   if (o.bin) { a.put("#sfor", o.bin); await tick(80); }
   if (o.what && a.$("#swhat")) a.put("#swhat", o.what);

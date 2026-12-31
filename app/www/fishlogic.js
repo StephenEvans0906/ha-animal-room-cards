@@ -427,6 +427,9 @@
     if (byIdCi.length) return byIdCi.map((c) => c.ref);
     const byName = cands.filter((c) => str(c.name).toLowerCase() === q);
     if (byName.length) return firstName ? [byName[0].ref] : byName.map((c) => c.ref);
+    // (the same name with its invisible or control characters taken out, as a tank is saved now: E10 #7)
+    const byClean = cands.filter((c) => nameKey(c.name) === nameKey(raw));
+    if (byClean.length) return firstName ? [byClean[0].ref] : byClean.map((c) => c.ref);
     return cands.filter((c) => str(c.name).toLowerCase().includes(q)).map((c) => c.ref);
   }
   const tankError = (arg, names) => (names.length === 0 ? `No tank matches ${arg}` : `More than one tank matches ${arg}: ${names.join(", ")}`);
