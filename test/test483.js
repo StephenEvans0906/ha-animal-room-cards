@@ -110,12 +110,12 @@ const click = async (el, ms = 520) => { el.click(); await tick(ms); };
     q = h.plan();
     assert.ok(!q.days.some((x) => x.date <= dayOf(6) && x.lines.some((l) => /^Black Rose/.test(l))), `logged: no nudge before day 8 again: ${J(q.days.map((x) => [x.date, x.lines]))}`);
   }
-  // ---- Siphon Free: no phone reminders at all, so no nudges either; the in-app lines stay ----
+  // ---- Siphon Free: only the daily summary of tasks due (1.0.4), so no nudges in it; the in-app lines stay ----
   {
     const h = await boot({ tanks, log: L }, { build: { number: 5, commit: "abcdef1234", date: "2026-12-17", store: "play" } });
     await tick(2700);
     const p = h.plan();
-    assert.ok(!p || p.pro === false || !(p.days || []).length, `free: nothing scheduled: ${J(p)}`);
+    assert.ok(!p || p.pro === false || !(p.days || []).length || (p.free === true && p.days.every((d) => d.tasks.length === 0 && d.lines.every((l) => /^\d+ Jobs? Due Today: /.test(l)))), `free: no nudges scheduled: ${J(p)}`);
     const c = h.card(); c._state.open = "u-br"; c._render(); await tick(20);
     // in the app the card renders in the page (no shadow DOM in jsdom's rig? it has one)
     const root = c.shadowRoot || c;

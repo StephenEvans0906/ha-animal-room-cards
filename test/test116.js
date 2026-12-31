@@ -325,8 +325,10 @@ const calledBilling = (m) => m.calls.filter((c) => c[0] !== "addListener");
     const h = await boot(PLAY, m);
     const card = h.card();
     card._getPro("years"); await tick(60); assert.ok(h.sheetOpen(), "Money past years"); h.$("proclose").click();
-    assert.ok(/Phone Reminders Are Siphon Pro/.test(h.$("remtoggle").textContent), h.$("remtoggle").textContent);
-    h.$("remtoggle").click(); await tick(60); assert.ok(h.sheetOpen(), "reminders"); h.$("proclose").click();
+    // (Siphon Free has the daily summary: its Log It And Snooze button is the upsell, 1.0.4)
+    assert.ok(/Turn On Phone Reminders/.test(h.$("remtoggle").textContent), h.$("remtoggle").textContent);
+    assert.ok(!h.$("remgopro").classList.contains("hidden"), "the upsell button");
+    h.$("remgopro").click(); await tick(60); assert.ok(h.sheetOpen(), "reminders"); h.$("proclose").click();
     card._state.modal = "prolimit"; card._render(); await tick(40);
     card.shadowRoot.getElementById("getpro").click(); await tick(80);
     assert.ok(h.sheetOpen(), "tank limit");

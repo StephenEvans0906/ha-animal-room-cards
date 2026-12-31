@@ -31,7 +31,7 @@ The dashboard shows a "Set up your app" task list (also under Policy and program
 
 1. **Privacy policy:** paste `https://stephenevans0906.github.io/ha-animal-room-cards/privacy.html`
 2. **App access:** choose "All functionality is available without special access". There is no sign-in anywhere in a Play build. Checked in the code 2026-12-23 (`docs/launch/data-safety.md` section 4): the Home Assistant link is hidden behind 7 taps on the build line, and that tap handler returns at once in a build stamped `store: "play"` (`app/www/app.js`, `if (playBuild && !owner) return;`); the sign-in callback also ignores links while the link is hidden. Test builds are a different app id (`app.siphon.tanks.test`), so nothing from them carries over. Before each Play release, check it on a phone: tap the build line 10 times; nothing should appear.
-   - Siphon Pro is a purchase, not a restricted login, so no credentials are needed. If Google asks how to reach Pro features anyway, paste: `Closed-test builds unlock Siphon Pro for every tester. In a production build, Pro is the subscription siphon_pro_sub (base plans monthly and yearly) or the one-time in-app product siphon_pro; license testers can buy them with Google's test card. Pro adds unlimited tanks (Free: 3 active), Cloud Backup, logging from the widget, water insights, phone reminders, the Tank Journal, hiding the Share Tank mark and past years in Money. Free never locks or hides existing data.`
+   - Siphon Pro is a purchase, not a restricted login, so no credentials are needed. If Google asks how to reach Pro features anyway, paste: `Closed-test builds unlock Siphon Pro for every tester. In a production build, Pro is the subscription siphon_pro_sub (base plans monthly and yearly) or the one-time in-app product siphon_pro; license testers can buy them with Google's test card. Pro adds unlimited tanks (Free: 3 active), Cloud Backup, logging from the widget, water insights, a reminder for each task with Log It and Snooze, the Tank Journal, hiding the Share Tank mark and past years in Money. Free never locks or hides existing data.`
 3. **Ads:** choose "No, my app does not contain ads".
 4. **Content rating:** start the questionnaire (refreshed 2026-12-23). Email: siphon.app.help@gmail.com. Category: **All Other App Types** (not a game, not social, not a reference/news app). Answers:
    - Violence, fear, sexuality, nudity, crude humor, language, drugs, alcohol, tobacco, gambling or simulated gambling: **No** to every one.
@@ -72,7 +72,7 @@ Open **Grow users**, then **Store presence**, then **Main store listing**.
 
 ## 3b. Siphon Pro (Subscriptions And Lifetime)
 
-Siphon Pro (unlimited tanks, Cloud Backup, logging from the widget and on Today, water insights, phone reminders, the Tank Journal, Will It Fit? across all tanks, hiding the Share Tank mark, past years in Money) is sold three ways (Stephen, 24 Dec 2026). The app looks for these exact ids (`app/www/billing.js`), and shows Play's own localized prices, never its own:
+Siphon Pro (unlimited tanks, Cloud Backup, logging from the widget and on Today, water insights, a reminder for each task with Log It and Snooze, the Tank Journal, Will It Fit? across all tanks, hiding the Share Tank mark, past years in Money) is sold three ways (Stephen, 24 Dec 2026). The app looks for these exact ids (`app/www/billing.js`), and shows Play's own localized prices, never its own:
 
 | Plan | Play product | Id | Price (US) |
 | --- | --- | --- | --- |
@@ -86,12 +86,12 @@ No launch or introductory discount besides the yearly trial. Free stays 3 active
 2. **A bundle with billing must be uploaded first.** Play only lets you create products once a bundle that uses Play Billing is uploaded to any track. Run the **play** workflow (Pro for everyone unticked) and upload it to **Internal testing** (Test and release, Testing, Internal testing, Create new release). It doesn't need review.
 3. **Lifetime (one-time product).** **Monetize with Play** → **Products** → **One-time products** → **Create one-time product**.
    - **Product ID:** `siphon_pro` (permanent; an id can never be reused). If it already exists from an earlier setup, keep it and only change the price.
-   - **Name:** `Siphon Pro Lifetime` · **Description:** `Siphon Pro for life: unlimited tanks, Cloud Backup, reminders and more. One payment.`
+   - **Name:** `Siphon Pro Lifetime` · **Description:** `Siphon Pro for life: unlimited tanks, Cloud Backup, task reminders and more. One payment.`
    - **Purchase option:** one Buy option (for example id `buy`), backward compatible. **Price:** $99.99 (let Play convert it for other countries). Tax category: digital app / software.
    - **Save**, then **Activate**.
 4. **The subscription.** **Monetize with Play** → **Products** → **Subscriptions** → **Create subscription**.
    - **Product ID:** `siphon_pro_sub` (permanent) · **Name:** `Siphon Pro`.
-   - **Benefits** (shown by Play; up to 4): `Unlimited tanks` · `Cloud Backup` · `Phone reminders` · `Past years in Money`. **Description:** `Every Siphon Pro feature for every tank.`
+   - **Benefits** (shown by Play; up to 4): `Unlimited tanks` · `Cloud Backup` · `Task reminders` · `Past years in Money`. **Description:** `Every Siphon Pro feature for every tank.`
    - **Save**.
 5. **Base plan `monthly`.** In the subscription, **Add base plan**: **Base plan ID** `monthly`, type **Auto-renewing**, **Billing period** 1 month, **Grace period** 7 days, **Account hold** on (Play's default length), **Resubscribe** allowed, **Tags** none. **Set prices**: $4.99 (United States), then **Update prices** for other countries from it. **Save**, then **Activate**.
 6. **Base plan `yearly`.** **Add base plan** again: **Base plan ID** `yearly`, **Auto-renewing**, **Billing period** 1 year, **Grace period** 7 days, **Account hold** on, price $39.99 (US), converted for the rest. **Save**, **Activate**.
