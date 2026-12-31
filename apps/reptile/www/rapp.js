@@ -1201,6 +1201,7 @@
         if (tl.some((t) => t.row && a.targets.some((x) => x.label === t.row))) shown.add("Last Reading");
         body += K.tiles(tl); for (let i = kv.length - 1; i >= 0; i--) if (shown.has(kv[i][0])) kv.splice(i, 1);
       }
+      /*@test*/if (LINK && LINK.live && !a.archived) body += LINK.live.html(a);/*@end-test*/
       body += arrivalCard(a);
       if (K && kv.length) body += `<div class="sect" role="heading" aria-level="2">Enclosure</div>`; // (a heading over the facts, as Siphon's and Leaflitter's)
       if (kv.length || !K) body += `<div class="card"><div class="kv">${kv.map(([k, v, note]) => `<span>${esc(k)}</span><span>${esc(v)}${note ? ` <span class="muted small mdlands">· ${esc(note)}</span>` : ""}</span>`).join("")}</div></div>`; // (no empty card when the tiles said it all)
@@ -1319,15 +1320,17 @@
   function readingCharts(a) {
     if (!RS().rangeChart) return "";
     const from = M.addDays(model.today, -90), rd = a.logs.filter((l) => l.d.type === "reading" && M.realDate(l.d.date) && l.d.date >= from && l.d.date <= model.today);
+    let ha = null; /*@test*/if (LINK && LINK.live && W.CorkbarkLive) ha = LINK.live.history(a, from, model.today);/*@end-test*/ // (test builds: the owner's sensors fill dates without a logged reading; never saved)
     return [["tempF", "t", "Temperature", "°F"], ["rh", "rh", "Humidity", "%"]].map(([f, tk, title, unit]) => {
-      const pts = (night) => rd.filter((l) => !!l.d.night === night && M.num(l.d[f]) != null).map((l) => ({ date: l.d.date, v: +l.d[f] }));
-      const day = pts(false), night = pts(true); if (day.length + night.length < 2) return "";
+      const logged = (night) => rd.filter((l) => !!l.d.night === night && M.num(l.d[f]) != null).map((l) => ({ date: l.d.date, v: +l.d[f] }));
+      const pts = (night) => (ha ? W.CorkbarkLive.merge(logged(night), ha[tk][night ? "night" : "day"], from, model.today) : logged(night));
+      const day = pts(false), night = pts(true); if (day.length + night.length < 2) return ha && tk === "t" && ha.note ? `<p class="muted small">${esc(ha.note)}</p>` : "";
       const bands = [["day", "Day"], ["night", "Night"]].map(([k, t]) => { const r = M.rangeOf(a.tgt, tk + t); return r ? { k, lo: r[0], hi: r[1] } : null; }).filter(Boolean);
       const fmt = (v) => `${M.fmtG(Math.round(v))}${unit === "%" ? "%" : " °F"}`;
       const newest = (p) => (p.length ? `${fmt(p[p.length - 1].v)} ${M.ago(p[p.length - 1].date, model.today)}` : "");
       const svg = RS().rangeChart([{ k: "day", pts: day }, { k: "night", pts: night }], bands, { fmt, label: `${title}: ${day.length} day and ${night.length} night readings in the last 90 days` });
       const read = [day.length ? `Day <b>${esc(newest(day))}</b>` : "", night.length ? `Night <b>${esc(newest(night))}</b>` : ""].filter(Boolean).join(" · ");
-      return `<div class="sect" role="heading" aria-level="2">${title}</div><div class="card"><div class="gchart">${svg}</div><div class="gread small">${read}</div><div class="glegend small muted"><span class="gkey day" aria-hidden="true"></span>Day <span class="gkey night" aria-hidden="true"></span>Night${bands.length ? ` <span class="gkey band" aria-hidden="true"></span>Target` : ""}</div></div>`;
+      return `<div class="sect" role="heading" aria-level="2">${title}</div><div class="card"><div class="gchart">${svg}</div><div class="gread small">${read}</div><div class="glegend small muted"><span class="gkey day" aria-hidden="true"></span>Day <span class="gkey night" aria-hidden="true"></span>Night${bands.length ? ` <span class="gkey band" aria-hidden="true"></span>Target` : ""}</div>${ha && ha.note ? `<div class="small muted">${esc(ha.note)}</div>` : ""}</div>`;
     }).join("");
   }
   // a chart's points (for a tap): weight / length / feed months
@@ -3752,6 +3755,9 @@
       changed: () => { refresh(); render(); pushWidget(); scheduleReminders(); },
       redraw: () => { if (ui.tab === "more" && !ui.animal) render(); },
       openMore: (k) => { closeSheet(); go(() => { ui.tab = "more"; ui.animal = null; ui.more = k; }); },
+      now, animal: (id) => (model && model.byId[id]) || null,
+      // (a live reading came: the animal's page is drawn again when it is open on Overview or Growth)
+      animalShown: (id) => { if (ui.animal === id && !ui.sheet && (ui.atab === "overview" || ui.atab === "growth" || !ui.atab)) render(); },
     };
     const done = () => { if (!LINK && W.CorkbarkLink) { LINK = W.CorkbarkLink.attach(hooks); render(); } };
     if (W.CorkbarkLink) return done();

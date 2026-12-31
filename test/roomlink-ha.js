@@ -54,6 +54,8 @@ exports.make = (lists, opts = {}) => {
       lists.put(eid, L);
       return result(m.id, null);
     }
+    // other commands a test answers itself (sensor states, history): ha.more(m, { result, fail }) → a message, a list of them, or undefined
+    if (ha.more) { const r = ha.more(m, { result, fail }); if (r !== undefined) return r; }
     return fail(m.id, "unknown_command", `Unknown command ${m.type}`);
   }
   ha.WS = class {
@@ -73,7 +75,7 @@ exports.make = (lists, opts = {}) => {
         return;
       }
       const r = handle(m);
-      if (r) this.emit(r);
+      if (Array.isArray(r)) r.forEach((x) => this.emit(x)); else if (r) this.emit(r);
     }
     close() { this.readyState = 3; }
   };
