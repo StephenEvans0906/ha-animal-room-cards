@@ -1,4 +1,4 @@
-# Leaflitter Update 1: What's New On Google Play (30 Dec 2026)
+# Leaflitter Update 1: What's New On Google Play (30 Dec 2026, rewritten 31 Dec)
 
 The first update to Leaflitter's closed test on Google Play. Covers every user-facing change on `main` since the live Play
 bundle (versionCode 6, versionName 1.0, from `f87bdf5`, 28 Dec). The coverage file is
@@ -10,20 +10,22 @@ the bundle is published. The iPhone text (longer) is `store/ios-leaflitter/relea
 
 ```
 Thanks for testing Leaflitter! New:
-• Species guide: 201 species and morphs
-• Care from close relatives is clearly marked
-• Add Your Own Species
-• Add A Job: your own jobs for any colony
-• Answer reminders: Misted + Fed or Done
-• One reminder per colony, stacked
-• Tap a status tile to log it
-• Tap Due or Problems to open Today
-• A tidy quick-action grid
-• Calmer screens, no cut-off text
+• Log All Due and a bin-by-bin round
+• Springtails don't count toward Free's 5
+• Free for 5 colonies, up from 3
+• Away Mode and plain words
+• Problems in words, with what to do
+• Breeding reserve per line, Sale Stock
+• Trades and refunds kept apart
+• Pro: claims, holds, shipping costs
+• One nightly reminder summary
+• On These Days for jobs
+• Import keeps lineage, Undo Last Import
+• Weekly Automatic Backup
 • Many fixes
 ```
 
-(402 characters; the limit is 500. Check the count Play Console shows before saving: it counts each bullet and line break.)
+(457 characters; the limit is 500. Check the count Play Console shows before saving: it counts each bullet and line break.)
 
 In Play Console the release notes box takes the language tags around the text:
 
