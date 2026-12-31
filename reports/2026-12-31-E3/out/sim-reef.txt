@@ -1,0 +1,89 @@
+---- # persona reef: reef-curious freshwater keeper, 2 FW tanks and a Planned reef, Siphon Free
+2026-12-01 ✓ added Shrimp 10 | ✅ Added Shrimp 10
+2026-12-01 ✓ added Reef 40B | ✅ Added Reef 40B
+2026-12-01 ℹ Tanks with a Planned reef | Siphon: Tanks2Tanks0Due Today0Overdue—LivestockAll 2Fish 1Shrimp 1Supplies Your Tanks Community 2929 galWater Change In 7d Shrimp 1010 galWater Change In 14dPlanned Reef 40B40 galPlanned
+2026-12-01 ℹ a 3rd running tank while one Planned (Free) | false · undefined · Siphon: Tanks2Tanks0Due Today0Overdue—LivestockAll 2Fish 1Shrimp 1Supplies Your Tanks Community 2929 galWater Change In 7d Shrimp 1010 galWater Change In 14dPlanned Reef 40B40 galPlannedSiphon Pro Siphon Free covers 3 tanks, and you have 3 active (1 planned). Siphon Pro unlocks unlimited tanks, past years in Money and phone reminders. Or archive a tank you no longer use to free a slot: open the tank and choose Archive Tank in its ⋮ menu. Archived tanks keep all their history. Get Siphon Pro Go To My Tanks
+2026-12-06 ℹ guide search "clownfish" | Species & Plant GuideSearch Species And Plants Ocellaris ClownfishFish · Saltwater · ClownfishMaroon ClownfishFish · SaltwaterPink Skunk ClownfishFish · Saltwater · Skunk ClownfishClarkii ClownfishFish · SaltwaterPercula ClownfishFish · SaltwaterAkallopisos ClownfishFish · Saltwater · EstimatedTomat
+2026-12-06 ℹ guide search "zoanthid" | Species & Plant GuideSearch Species And Plants ZoanthidsCoral · SaltwaterNot Listed?Add Your Own SpeciesSuggest It To Us
+2026-12-06 ℹ guide search "cleaner shrimp" | Species & Plant GuideSearch Species And Plants All Shrimp (58)Skunk Cleaner ShrimpShrimp · Saltwater · Cleaner ShrimpFire ShrimpShrimp · Saltwater · Scarlet Cleaner ShrimpAtlantic Cleaner ShrimpShrimp · Saltwater · EstimatedPederson Cleaner ShrimpShrimp · SaltwaterAnemone ShrimpShrimp · Saltwater · 
+2026-12-06 ℹ guide search "salt" | Species & Plant GuideSearch Species And Plants Peppered CoryFish · Freshwater · Salt and Pepper CoryHabrosus CoryFish · Freshwater · Salt and Pepper Dwarf CoryNot Listed?Add Your Own SpeciesSuggest It To Us
+2027-03-30 ℹ end Tanks | Siphon: Tanks2Tanks0Due Today0Overdue—LivestockAll 2Fish 1Shrimp 1Supplies Your Tanks Community 2929 galWater Change In 6d Shrimp 1010 galWater Change In 13dPlanned Reef 40B40 galPlanned
+
+## timings (ms)
+{
+ "coldStart": {
+  "n": 5,
+  "median": 784,
+  "p90": 968,
+  "max": 968,
+  "firstFifthAvg": 730,
+  "lastFifthAvg": 584
+ },
+ "guideCreate": {
+  "n": 1,
+  "median": 182,
+  "p90": 182,
+  "max": 182,
+  "firstFifthAvg": 182,
+  "lastFifthAvg": 182
+ },
+ "tab:tanks": {
+  "n": 82,
+  "median": 41,
+  "p90": 53,
+  "max": 100,
+  "firstFifthAvg": 39,
+  "lastFifthAvg": 36
+ },
+ "addTankOpen": {
+  "n": 3,
+  "median": 398,
+  "p90": 501,
+  "max": 501,
+  "firstFifthAvg": 501,
+  "lastFifthAvg": 238
+ },
+ "addTankSave": {
+  "n": 2,
+  "median": 471,
+  "p90": 471,
+  "max": 471,
+  "firstFifthAvg": 470,
+  "lastFifthAvg": 471
+ },
+ "resume": {
+  "n": 77,
+  "median": 453,
+  "p90": 459,
+  "max": 658,
+  "firstFifthAvg": 455,
+  "lastFifthAvg": 453
+ },
+ "openTank": {
+  "n": 75,
+  "median": 141,
+  "p90": 180,
+  "max": 279,
+  "firstFifthAvg": 134,
+  "lastFifthAvg": 150
+ },
+ "tab:today": {
+  "n": 79,
+  "median": 33,
+  "p90": 47,
+  "max": 61,
+  "firstFifthAvg": 35,
+  "lastFifthAvg": 31
+ },
+ "quick:feed": {
+  "n": 41,
+  "median": 7,
+  "p90": 12,
+  "max": 21,
+  "firstFifthAvg": 6,
+  "lastFifthAvg": 8
+ }
+}
+## sizes
+{"tanks.json":2075,"log.json":24645}
+## wall 146729 ms

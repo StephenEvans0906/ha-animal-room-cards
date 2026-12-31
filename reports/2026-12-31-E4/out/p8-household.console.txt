@@ -1,0 +1,51 @@
+# p8-household-B
+## Gave up (0)
+## Confusing (0)
+## Thrown errors (0)
+## Synthetic taps / missing fields (0, 0 distinct)
+## Timings
+0 FAIL / 0 checks
+cold start                   n=    1 median=245.7ms p95=245.7ms max=245.7ms
+restore                      n=    6 median=4.8ms p95=6.7ms max=6.7ms
+day change redraw            n=   60 median=41.9ms p95=70.4ms max=152.6ms
+tab:today                    n=   60 median=2.1ms p95=56.7ms max=111.3ms
+Fed                          n=   61 median=1.5ms p95=5.9ms max=14.0ms
+tab:more                     n=    1 median=66.5ms p95=66.5ms max=66.5ms
+more:freezer                 n=    1 median=39.7ms p95=39.7ms max=39.7ms
+fzbuy                        n=    1 median=34.6ms p95=34.6ms max=34.6ms
+bought                       n=    1 median=4.5ms p95=4.5ms max=4.5ms
+tab:animals                  n=    1 median=57.2ms p95=57.2ms max=57.2ms
+open add                     n=    1 median=123.2ms p95=123.2ms max=123.2ms
+add animal                   n=    1 median=10.1ms p95=10.1ms max=10.1ms
+add animal (save)            n=    1 median=89.2ms p95=89.2ms max=89.2ms
+# p8-household
+CONFUSE [2026-11-22] A's restore sheet for B's backup says only "Everything on this phone now is replaced": nothing tells Sam that 11 entries logged on this phone (Kernel's and Bowie's feeds, the shed) aren't in Alex's file and will go
+FAIL [2026-11-22] …and B's mouse purchase reaches A's freezer :: A 25 vs B 50
+GIVEUP [2026-12-31] two people can't keep one collection: there's no merge or sync between phones; every restore replaces, so the other phone's entries are lost (58 of Alex's in 5 weeks); the CSV import brings feeds back but not the freezer or money
+## Gave up (1)
+## Confusing (1)
+## Thrown errors (0)
+## Synthetic taps / missing fields (0, 0 distinct)
+## Timings
+1 FAIL / 8 checks
+cold start                   n=    1 median=410.8ms p95=410.8ms max=410.8ms
+tab:more                     n=    1 median=138.1ms p95=138.1ms max=138.1ms
+more:freezer                 n=    1 median=34.5ms p95=34.5ms max=34.5ms
+fzadd                        n=    1 median=46.0ms p95=46.0ms max=46.0ms
+add feeder                   n=    1 median=33.6ms p95=33.6ms max=33.6ms
+tab:animals                  n=    5 median=6.3ms p95=45.5ms max=45.5ms
+open add                     n=    4 median=95.9ms p95=107.5ms max=107.5ms
+add animal                   n=    4 median=10.2ms p95=14.5ms max=14.5ms
+add animal (save)            n=    4 median=133.9ms p95=199.9ms max=199.9ms
+day change redraw            n=   60 median=43.6ms p95=75.2ms max=114.7ms
+tab:today                    n=   60 median=2.3ms p95=32.0ms max=47.2ms
+Fed                          n=   27 median=1.7ms p95=2.2ms max=2.3ms
+open animal                  n=    1 median=164.2ms p95=164.2ms max=164.2ms
+open log                     n=    1 median=36.0ms p95=36.0ms max=36.0ms
+pick kind                    n=    1 median=84.7ms p95=84.7ms max=84.7ms
+pick                         n=    1 median=1.5ms p95=1.5ms max=1.5ms
+log shed                     n=    1 median=5.3ms p95=5.3ms max=5.3ms
+restore                      n=    1 median=7.4ms p95=7.4ms max=7.4ms
+undo                         n=    1 median=1.7ms p95=1.7ms max=1.7ms
+import corkbark-animals.csv  n=    1 median=31.1ms p95=31.1ms max=31.1ms
+import corkbark-log.csv      n=    1 median=6.8ms p95=6.8ms max=6.8ms

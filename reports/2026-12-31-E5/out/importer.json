@@ -1,0 +1,146 @@
+{
+ "stepFails": [],
+ "persona": "importer",
+ "days": 60,
+ "end": "2027-03-02",
+ "summary": {
+  "bins": 84,
+  "live": 84,
+  "log": 2620,
+  "filesKB": 6176,
+  "perFileKB": {
+   "fishroom/journal.json": 0,
+   "fishroom/tanks.json.new": 88.3,
+   "fishroom/tanks.json": 88.3,
+   "fishroom/log.json.new": 1079,
+   "fishroom/log.json": 1079,
+   "fishroom/auto-backup.json.new": 1251.7,
+   "fishroom/auto-backup.json": 1251.7,
+   "fishroom/auto-backup.prev.json": 1118.7,
+   "fishroom/deleted.json.new": 109.6,
+   "fishroom/deleted.json": 109.6
+  }
+ },
+ "findings": [
+  {
+   "label": "DATA",
+   "title": "Count differs from what the keeper logged",
+   "detail": "Dairy Cow: app 35 (stored 35), keeper's book 40",
+   "n": 1,
+   "days": [
+    4
+   ],
+   "first": "2027-01-05"
+  },
+  {
+   "label": "CONFUSING",
+   "title": "Undo Last Import deletes the sales logged on the imported colonies, and its sheet doesn't say so",
+   "detail": "Money sales 1 → 0 ($45 gone); sheet: (closed)",
+   "n": 1,
+   "days": [
+    10
+   ],
+   "first": "2027-01-11"
+  },
+  {
+   "label": "DATA",
+   "title": "Animals of one line went into another line's bin (split)",
+   "detail": "Dairy Cow (own-dc) → Dairy Cow #2 (imp2-Dairy Cow #2)",
+   "n": 50,
+   "days": [
+    11,
+    12,
+    13,
+    14,
+    15,
+    16
+   ],
+   "first": "2027-01-12"
+  }
+ ],
+ "confused": [],
+ "gaveUp": [],
+ "notes": [],
+ "timings": {
+  "boot": {
+   "n": 61,
+   "p50": 867,
+   "max": 1777,
+   "maxDay": 47,
+   "firstTenth": 635,
+   "lastTenth": 1390
+  },
+  "import": {
+   "n": 1,
+   "p50": 3151,
+   "max": 3151,
+   "maxDay": 0,
+   "firstTenth": 3151,
+   "lastTenth": 3151
+  },
+  "logAllDue": {
+   "n": 59,
+   "p50": 3199,
+   "max": 8026,
+   "maxDay": 42,
+   "firstTenth": 631,
+   "lastTenth": 6152
+  },
+  "roundByBin": {
+   "n": 1,
+   "p50": 116,
+   "max": 116,
+   "maxDay": 11,
+   "firstTenth": 116,
+   "lastTenth": 116
+  },
+  "draw:colonies": {
+   "n": 4,
+   "p50": 855,
+   "max": 1140,
+   "maxDay": 60,
+   "firstTenth": 439,
+   "lastTenth": 1140
+  },
+  "draw:today": {
+   "n": 4,
+   "p50": 1269,
+   "max": 1370,
+   "maxDay": 60,
+   "firstTenth": 463,
+   "lastTenth": 1370
+  },
+  "draw:log": {
+   "n": 4,
+   "p50": 352,
+   "max": 602,
+   "maxDay": 60,
+   "firstTenth": 178,
+   "lastTenth": 602
+  },
+  "draw:money": {
+   "n": 4,
+   "p50": 433,
+   "max": 491,
+   "maxDay": 60,
+   "firstTenth": 163,
+   "lastTenth": 491
+  },
+  "draw:more": {
+   "n": 4,
+   "p50": 425,
+   "max": 543,
+   "maxDay": 60,
+   "firstTenth": 204,
+   "lastTenth": 543
+  },
+  "draw:colony": {
+   "n": 4,
+   "p50": 1253,
+   "max": 1493,
+   "maxDay": 45,
+   "firstTenth": 631,
+   "lastTenth": 1253
+  }
+ }
+}

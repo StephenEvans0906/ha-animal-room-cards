@@ -1,0 +1,40 @@
+# E1 Leaflitter on main (/root/w/e1w)
+Log All Due (isopod_batch): {"ok":true,"results":[{"ok":true,"summary":"Dec 20 · Dairy Cow · Misted & Fed","id":"app-1797757205585"},{"ok":true,"sum
+phone A: 4 colonies, 9 entries; jobs on Dairy Cow: [{"id":"j-moss","name":"Mist Moss Corner","every":2,"unit":"d","start":"2026-12-14","weekdays":[1,3,5]},{"id":"j-leaf","name":"Add Oak Leaves","every":1,"unit":"m","start":"2026-12-01"},{"id":"j-once","name":"Rehouse","once":true,"start":"2026-12-30"}]
+ok   On These Days saved on the colony
+ok   the Loss is in the log
+ok   a restart rewrites no list
+backup keys: format, v, app, made, lists, sitter, buyers, room, remind, maint, ownSpecies; remind {"on":true,"at":"19:30"}; maint {"days":[6],"mode":"closest"}
+   restore: ✅ Restored: 4 Colonies, 9 Log Entries
+ok   Save A Backup File → Restore: every colony (jobs, On These Days) and entry (Loss, Sale, Log All Due) back unchanged
+ok   Save A Backup File → Restore: the same due list as phone A
+   Save A Backup File → Restore: not carried: isopod/remEach (1 -> unset), isopod/view (tiles -> unset), leaflitter/update.seenVersion (1.0.2 -> unset)
+ok   Save A Backup File → Restore: the nightly reminder (on, 7:30 PM) comes back
+FAIL Save A Backup File → Restore: One Reminder Per Colony (Pro) comes back, as Corkbark's settings.remind.each does
+      isopod/remEach: 1 -> unset (back to one summary a night)
+ok   Save A Backup File → Restore: Maintenance Days back ({"days":[6],"mode":"closest"})
+ok   the Automatic Backup is written (8523 bytes; files fishroom/auto-backup.json.new,fishroom/auto-backup.json)
+   auto keys: format, v, app, made, lists, sitter, buyers, room, remind, maint, ownSpecies, exported, auto
+ok   Automatic Backup → Restore (compared with the phone on Dec 28, after its Monday reset): every colony (jobs, On These Days) and entry (Loss, Sale, Log All Due) back unchanged
+   Automatic Backup → Restore (compared with the phone on Dec 28, after its Monday reset): not carried: isopod/remEach (1 -> unset), isopod/view (tiles -> unset), leaflitter/update.seenVersion (1.0.2 -> unset)
+ok   Automatic Backup → Restore (compared with the phone on Dec 28, after its Monday reset): the nightly reminder (on, 7:30 PM) comes back
+FAIL Automatic Backup → Restore (compared with the phone on Dec 28, after its Monday reset): One Reminder Per Colony (Pro) comes back, as Corkbark's settings.remind.each does
+      isopod/remEach: 1 -> unset (back to one summary a night)
+ok   Automatic Backup → Restore (compared with the phone on Dec 28, after its Monday reset): Maintenance Days back ({"days":[6],"mode":"closest"})
+ok   Cloud Backup wrote the Drive file (9488 bytes; ✅ Backed Up To Google Drive: 4 Colonies · 9 Log Entries; card set up)
+   cloud keys: format, version, exported, app, auto, v, sitter, buyers, room, remind, maint, ownSpecies, lists
+ok   Cloud Backup → Restore: every colony (jobs, On These Days) and entry (Loss, Sale, Log All Due) back unchanged
+ok   Cloud Backup → Restore: the same due list as phone A
+   Cloud Backup → Restore: not carried: isopod/remEach (1 -> unset), isopod/view (tiles -> unset), leaflitter/update.seenVersion (1.0.2 -> unset)
+ok   Cloud Backup → Restore: the nightly reminder (on, 7:30 PM) comes back
+FAIL Cloud Backup → Restore: One Reminder Per Colony (Pro) comes back, as Corkbark's settings.remind.each does
+      isopod/remEach: 1 -> unset (back to one summary a night)
+ok   Cloud Backup → Restore: Maintenance Days back ({"days":[6],"mode":"closest"})
+   Bins CSV → Import: ✅ Imported 4 Colonies · 3 Linked To The Guide · 
+ok   Bins CSV → Import: every colony back with its count, kind, line and care dates (4/4)
+ok   Bins CSV → Import: Your Own Jobs aren't in the spreadsheet (expected; 1 colony had jobs)
+
+FAILS:
+Save A Backup File → Restore: One Reminder Per Colony (Pro) comes back, as Corkbark's settings.remind.each does
+Automatic Backup → Restore (compared with the phone on Dec 28, after its Monday reset): One Reminder Per Colony (Pro) comes back, as Corkbark's settings.remind.each does
+Cloud Backup → Restore: One Reminder Per Colony (Pro) comes back, as Corkbark's settings.remind.each does

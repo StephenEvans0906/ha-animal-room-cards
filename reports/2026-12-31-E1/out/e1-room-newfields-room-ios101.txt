@@ -1,0 +1,8 @@
+# E1 room apps, new fields on room-ios101 (ab24e9ea Corkbark and Leaflitter iPhone 1.0.1 (5036, 5037)) → main
+Corkbark: room-ios101 has no Govee (rgovee.js), skipped
+ok   Leaflitter: main opens room-ios101's phone and rewrites nothing
+ok   Leaflitter: main lists the same due days (jobs with On These Days included)
+ok   Leaflitter: room-ios101's backup restores into main with the jobs and the nightly reminder (✅ Restored: 2 Colonies, 3 Log Entries)
+
+FAILS:
+(none)

@@ -1,0 +1,70 @@
+D0 2027-01-01: import preview: collection.csv🪴 80 New Colonies: R1-S1-1 Rubber Ducky, R1-S1-2 Panda King, R1-S1-3 Jupiter, R1-S1-4 Lemon Blue, R1-S2-1 Amber Ducky, R1-S2-2 Papaya And 74 MoreRacks Or Shelves: R1 · Shelf 1, R1 · Shelf 2, R1 · Shelf 3, R1 · Shelf 4, R1 · Shelf 5, R2 · Shelf 1…I'm Caught Up: Start Schedules TodayThe file has no tending dates, so every colony starts as tended today. Untick to count from when each colony was added.Columns Read: Bin, Rack, Shelf, Genus/species, Morph, Line, Parent, Source, Acquired, Count, NotesAdds to what's on this phone; nothing is replaced. Undo Last Import on More › Your Data takes it all back out, until your next import.
+      📥 Import 80 ColoniesColumnsEach column's bes
+D0 2027-01-01: columns: 0:name, 1:rack, 2:shelf, 3:species, 4:morph, 5:line, 6:parent, 7:lineFrom, 8:added, 9:count, 10:notes
+D0 2027-01-01: I'm Caught Up: true
+D0 2027-01-01: import: ✅ Imported 80 Colonies · 72 Linked To The Guide
+D0 2027-01-01: imported 80; sample: R1-S1-1 Rubber Ducky [line Rubber Ducky Line A, from Bugs4U, gen , parent , rack R1 · Shelf 1, guide cubaris-rubber-ducky]; R1-S1-2 Panda King [line Panda King Line A, from Pod Palace, gen , parent , rack R1 · Shelf 1, guide cubaris-panda-king]; R1-S1-3 Jupiter [line Jupiter Line A, from Bugs4U, gen , parent , rack R1 · Shelf 1, guide cubaris-jupiter]
+D0 2027-01-01: no Line: 0, no guide: 8
+D0 2027-01-01: Today after import: Log All Due · Today Log All Due By Bin By Job 320 Of 320 Done Round Done R1 · Shelf 1 4 Bins R1-S1-1 Rubber Ducky Done Misted + Fed Done Protein (e.g. Fish Flakes) Done Calcium (e.g. Cuttlebone) Done Top Up Leaf Litter Done Looks Fine R1-S1-2 Panda King Done Misted + Fed Done Protein (e.g. Fish Flakes) Done Calci
+D3 2027-01-04: Log All Due 34: ✅ Tended 34 Bins: 34 Jobs Done + Looks Fine
+D3 2027-01-04: split imported R1-S1-1 Rubber Ducky: ✅ Split 10 From R1-S1-1 Rubber Ducky Into R1-S1-1 Rubber Ducky #2 (New Bin) · R1-S1-1 Rubber Ducky Now 40
+D3 2027-01-04:   R1-S1-1 Rubber Ducky #2 line=Rubber Ducky Line A gen= from=Bugs4U parent=R1-S1-1 Rubber Ducky
+D4 2027-01-05: own split: ✅ Split 5 From Dairy Cow Into Dairy Cow #2 (New Bin) · Dairy Cow Now 35
+D4 2027-01-05: FINDING DATA: Count differs from what the keeper logged :: Dairy Cow: app 35 (stored 35), keeper's book 40
+D6 2027-01-07: Log All Due 32: ✅ Tended 32 Bins: 32 Jobs Done + Looks Fine
+D6 2027-01-07: sale from imported R1-S1-1 Rubber Ducky: ✅ Logged: Jan 7 · R1-S1-1 Rubber Ducky · Sold 10 · $45 · Count Now 30
+D7 2027-01-08: Log All Due 48: ✅ Tended 48 Bins: 48 Jobs Done + Looks Fine
+D9 2027-01-10: Log All Due 32: ✅ Tended 32 Bins: 32 Jobs Done + Looks Fine
+D10 2027-01-11: Log All Due 4: ✅ Tended 4 Bins: 4 Jobs Done + Looks Fine
+D10 2027-01-11: Undo row: ↩️Undo Last ImportRemoves the 80 Colonies it added (Jan 1), until your next import
+D10 2027-01-11: undo sheet: Removes the 80 colonies the import on Jan 1 added, with 378 log entries on them (what you logged since included).R1-S1-1 Rubber Ducky, R1-S1-2 Panda King, R1-S1-3 Jupiter, R1-S1-4 Lemon Blue, R1-S2-1 Amber Ducky, R1-S2-2 Papaya and 74 more. Everything else stays as it is.
+      ↩️ Remove 80 ColoniesKeep Them
+D10 2027-01-11: undo: ↩️ Import Undone: 80 Colonies Removed
+D10 2027-01-11: bins 84 → 4; sales in Money 1 → 0
+D10 2027-01-11: FINDING CONFUSING: Undo Last Import deletes the sales logged on the imported colonies, and its sheet doesn't say so :: Money sales 1 → 0 ($45 gone); sheet: (closed)
+D10 2027-01-11: split-born R1-S1-1 Rubber Ducky #2 after undo: still here, count 10
+D10 2027-01-11: log entries left on no bin: 0 
+D11 2027-01-12: re-import v2: ✅ Imported 80 Colonies · 48 Linked To The Guide
+D11 2027-01-12: FINDING DATA: Animals of one line went into another line's bin (split) :: Dairy Cow (own-dc) → Dairy Cow #2 (imp2-Dairy Cow #2)
+D12 2027-01-13: Log All Due 272: ✅ Tended 80 Bins: 272 Jobs Done + Looks Fine
+D12 2027-01-13: export sheet: ⬇️ Export Bins (84) · CSV ⬇️ Download 📋 Copy Log (453) · CSV ⬇️ Download 📋 Copy Money (0) · CSV ⬇️ Download 📋 Copy Full Backup · JSON ⬇️ Download 📋 Copy The backup holds every isopod list and the page settings.
+D13 2027-01-14: Log All Due 1: ✅ Tended 1 Bin: 1 Job Done + Looks Fine
+D14 2027-01-15: Log All Due 2: ✅ Tended 2 Bins: 2 Jobs Done + Looks Fine
+D15 2027-01-16: Log All Due 28: ✅ Tended 28 Bins: 28 Jobs Done + Looks Fine
+D16 2027-01-17: Log All Due 1: ✅ Tended 1 Bin: 1 Job Done + Looks Fine
+D17 2027-01-18: Log All Due 4: ✅ Tended 4 Bins: 4 Jobs Done + Looks Fine
+D18 2027-01-19: Log All Due 29: ✅ Tended 29 Bins: 29 Jobs Done + Looks Fine
+D19 2027-01-20: Log All Due 53: ✅ Tended 53 Bins: 53 Jobs Done + Looks Fine
+D21 2027-01-22: Log All Due 28: ✅ Tended 28 Bins: 28 Jobs Done + Looks Fine
+D22 2027-01-23: Log All Due 1: ✅ Tended 1 Bin: 1 Job Done + Looks Fine
+D24 2027-01-25: Log All Due 31: ✅ Tended 31 Bins: 31 Jobs Done + Looks Fine
+D25 2027-01-26: Log All Due 1: ✅ Tended 1 Bin: 1 Job Done + Looks Fine
+D26 2027-01-27: Log All Due 132: ✅ Tended 80 Bins: 132 Jobs Done + Looks Fine
+D27 2027-01-28: Log All Due 28: ✅ Tended 28 Bins: 28 Jobs Done + Looks Fine
+D28 2027-01-29: Log All Due 3: ✅ Tended 3 Bins: 3 Jobs Done + Looks Fine
+D30 2027-01-31: Log All Due 30: ✅ Tended 30 Bins: 30 Jobs Done + Looks Fine
+D31 2027-02-01: Log All Due 5: ✅ Tended 4 Bins: 5 Jobs Done + Looks Fine
+D32 2027-02-02: Log All Due 1: ✅ Tended 1 Bin: 1 Job Done + Looks Fine
+D33 2027-02-03: Log All Due 81: ✅ Tended 81 Bins: 81 Jobs Done + Looks Fine
+D34 2027-02-04: Log All Due 2: ✅ Tended 2 Bins: 2 Jobs Done + Looks Fine
+D36 2027-02-06: Log All Due 28: ✅ Tended 28 Bins: 28 Jobs Done + Looks Fine
+D37 2027-02-07: Log All Due 1: ✅ Tended 1 Bin: 1 Job Done + Looks Fine
+D38 2027-02-08: Log All Due 3: ✅ Tended 3 Bins: 3 Jobs Done + Looks Fine
+D39 2027-02-09: Log All Due 28: ✅ Tended 28 Bins: 28 Jobs Done + Looks Fine
+D40 2027-02-10: Log All Due 133: ✅ Tended 81 Bins: 133 Jobs Done + Looks Fine
+D42 2027-02-12: Log All Due 142: ✅ Tended 82 Bins: 142 Jobs Done + Looks Fine
+D43 2027-02-13: Log All Due 1: ✅ Tended 1 Bin: 1 Job Done + Looks Fine
+D45 2027-02-15: Log All Due 32: ✅ Tended 32 Bins: 32 Jobs Done + Looks Fine
+D46 2027-02-16: Log All Due 2: ✅ Tended 2 Bins: 2 Jobs Done + Looks Fine
+D47 2027-02-17: Log All Due 52: ✅ Tended 52 Bins: 52 Jobs Done + Looks Fine
+D48 2027-02-18: Log All Due 28: ✅ Tended 28 Bins: 28 Jobs Done + Looks Fine
+D49 2027-02-19: Log All Due 1: ✅ Tended 1 Bin: 1 Job Done + Looks Fine
+D51 2027-02-21: Log All Due 28: ✅ Tended 28 Bins: 28 Jobs Done + Looks Fine
+D52 2027-02-22: Log All Due 4: ✅ Tended 4 Bins: 4 Jobs Done + Looks Fine
+D54 2027-02-24: Log All Due 160: ✅ Tended 80 Bins: 160 Jobs Done + Looks Fine
+D55 2027-02-25: Log All Due 1: ✅ Tended 1 Bin: 1 Job Done + Looks Fine
+D56 2027-02-26: Log All Due 2: ✅ Tended 2 Bins: 2 Jobs Done + Looks Fine
+D57 2027-02-27: Log All Due 28: ✅ Tended 28 Bins: 28 Jobs Done + Looks Fine
+D58 2027-02-28: Log All Due 1: ✅ Tended 1 Bin: 1 Job Done + Looks Fine
+D59 2027-03-01: Log All Due 4: ✅ Tended 4 Bins: 4 Jobs Done + Looks Fine
+D60 2027-03-02: Log All Due 31: ✅ Tended 31 Bins: 31 Jobs Done + Looks Fine

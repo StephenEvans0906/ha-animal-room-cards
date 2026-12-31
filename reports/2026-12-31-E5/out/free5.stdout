@@ -1,0 +1,42 @@
+{
+ "findings": [
+  {
+   "label": "CONFUSING",
+   "title": "Shipping Charged and Postage Paid are Pro, but the store listing says Free has every feature except claims and holds",
+   "detail": "⭐ Shipping Charged And Postage Paid (Pro)",
+   "n": 1,
+   "days": [
+    5
+   ],
+   "first": "2027-01-06"
+  },
+  {
+   "label": "CONFUSING",
+   "title": "After archiving one from the Pro sheet, the 6th still can't be added",
+   "detail": "⚠️ Panda King Is Already A Bin",
+   "n": 1,
+   "days": [
+    10
+   ],
+   "first": "2027-01-11"
+  }
+ ],
+ "stepFails": [],
+ "confused": [],
+ "summary": {
+  "bins": 8,
+  "live": 6,
+  "log": 89,
+  "filesKB": 210,
+  "perFileKB": {
+   "fishroom/journal.json": 0,
+   "fishroom/tanks.json.new": 11,
+   "fishroom/tanks.json": 11,
+   "fishroom/log.json.new": 35,
+   "fishroom/log.json": 35,
+   "fishroom/auto-backup.json.new": 42.4,
+   "fishroom/auto-backup.json": 42.4,
+   "fishroom/auto-backup.prev.json": 33.1
+  }
+ }
+}

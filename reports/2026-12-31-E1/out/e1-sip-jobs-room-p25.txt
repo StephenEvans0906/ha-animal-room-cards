@@ -1,0 +1,12 @@
+# E1 Siphon jobs: room-p25 (25463a7 Siphon Play 1.0.12 (12), Corkbark Play 9, Leaflitter Play 10) → main; On These Days in this build: true
+   Log All (fish_batch) on the old build: saved
+ok   no page error on the old build
+ok   main starts with no page error
+ok   main rewrites no record just by starting
+ok   main lists the same job reminders as the old build
+ok   the daily reminder is still on in main
+ok   main's Edit Tank Save with nothing changed writes nothing (No Changes)
+ok   the old build's Full Backup restores into main with every job and entry
+
+FAILS:
+(none)

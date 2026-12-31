@@ -1,0 +1,3 @@
+cull 5 of Dairy Cow: {"t":"✅ Culled 5 Dairy Cow · Count Now 35","archOn":false}
+sell out Zebra (All): {"t":"✅ Sold 25 Zebra · $90 · Count Now 0 · Archived","archOn":true}
+counts: Dairy Cow=35, Zebra=0 (archived) · Money In $90 from 1 sale

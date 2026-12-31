@@ -1,0 +1,101 @@
+# p4-frogs
+     [2026-08-01] ✅ Added Azureus Trio · Dyeing Dart Frog, amphibian, feed log every 2, weight tracked false, care {"mist":1}, targets Day Humidity 80-100, Night Humidity 85-100, Day Temp 72-76, Night Temp 68-72
+     [2026-08-01] ✅ Added Leucs · Yellow-Banded Dart Frog, amphibian, feed log every 2, weight tracked false, care {"mist":1}, targets Day Humidity 80-100, Night Humidity 85-100, Day Temp 72-76, Night Temp 68-72
+     [2026-08-01] ✅ Added Vents Group · Amazonian Poison Frog, amphibian, feed log every 1, weight tracked false, care {"mist":1}, targets Day Humidity 80-100, Night Humidity 85-100, Day Temp 72-76, Night Temp 68-72
+     [2026-08-01] ✅ Added Chonk · Ornate Horned Frog, amphibian, feed log every 7, weight tracked false, care {"mist":1}, targets Day Humidity 60-70, Night Humidity 65-75, Day Temp 75-78, Night Temp 72-75
+ok   [2026-08-01] 4 frogs added :: azureus_trio,leucs,vents_group,chonk
+     [2026-08-01] ✅ Added Melanogaster #1
+     [2026-08-01] ✅ Added Hydei #2
+     [2026-08-01] ✅ Added Springtails
+     [2026-08-01] ✅ Added Dwarf Whites
+ok   [2026-08-01] 4 cultures :: ["Melanogaster #1","Hydei #2","Springtails","Dwarf Whites"]
+     [2026-08-01] ✅ Added Repashy Calcium Plus
+     [2026-08-01] ✅ Added Repashy Supervite
+     [2026-08-02] feed rows on Today with Log Only frogs: 0
+     [2026-08-07] no Done For All: Feeding with Log Only frogs; quick Fed on each page
+     [2026-08-13] Log sheet after switching the animal to Chonk: ‹ BackLog For ChonkAnimalAzureus TrioLeucsVents GroupChonkWhat HappenedFedRefusedCareWasteHandledCleanedVetMedicationPairedClutch LaidTemp / HumidityNoteFood (Optional)Fruit FliesSpringtailsCricketsDu
+     [2026-08-13] wrong-animal feed: ✅ Logged: Chonk Fed · Multivitamin
+     [2026-08-13] Chonk's newest feed: 2026-08-13 Nightcrawlers
+     [2026-08-13] deleted: ✅ Deleted: Chonk Fed
+ok   [2026-08-13] the wrong feed is gone from Chonk :: 2026-08-02,2026-08-09
+     [2026-08-31] Azureus overview day 30: OverviewGrowthHistoryPhotosDetailsFeedingYesterday … dust facts: Calcium / VitaminsSoakOther Care…OverviewGrowth | Calcium Last: 7 Days Ago 
+     [2026-08-31] Azureus Growth day 30: HistoryPhotosDetailsTemperature77 °F67 °FAug 4, 2026Aug 31, 2026Day 74 °F TodayDay Night TargetHumidity102%78%Aug 4, 2026Aug 31, 2026Day 88% TodayDay Night TargetFeedings A MonthSONDJFMAMJJ15A‹15 In The Last 12 Mon
+     [2026-09-10] crashed: ✅ Hydei #2: Marked Crashed · Tap Restarted When You Start A New One
+     [2026-09-25] crashed: ✅ Hydei #2: Marked Crashed · Tap Restarted When You Start A New One
+     [2026-09-25] Crashed by mistake on Melanogaster, then Undo: ↩️ Undone
+ok   [2026-09-25] the mistaken Crashed is undone
+     [2026-09-30] Supervite low: ✅ Repashy Supervite: Low
+     [2026-09-30] Azureus overview day 60: OverviewGrowthHistoryPhotosDetailsFeedingYesterday … dust facts: Calcium / VitaminsSoakOther Care…OverviewGrowth | Calcium Last: Yesterday 
+     [2026-09-30] Azureus Growth day 60: HistoryPhotosDetailsTemperature77 °F67 °FAug 4, 2026Sep 30, 2026Day 74 °F TodayDay Night TargetHumidity102%78%Aug 4, 2026Sep 30, 2026Day 88% TodayDay Night TargetFeedings A MonthONDJFMAMJJ15A15S‹30 In The Last 12 M
+ok   [2026-10-03] a 62% reading in a dart frog viv shows Out Of Range :: TodayOut Of RangeAzureus TrioHumidity Low: 62% (Day Target 80–100%) · TodayHumidity low? Try a bigger water bowl, cover part of the screen top, or add a damp moss hide.Needs DoingSuppliesRepashy Supervite: Running LowRestockedComing Up This
+     [2026-10-04] restocked from Today: ✅ Repashy Supervite: Plenty
+     [2026-10-04] new expiry: ✅ Saved Repashy Supervite
+     [2026-10-16] Today the day after Supervite's first expiry date: TodayOut Of RangeAzureus TrioHumidity Low: 62% (Day Target 80–100%) · YesterdayHumidity low? Try a bigger water bowl, cover part of the screen top, or add a damp moss hide.✅All Caught UpNothing is due today.Log SomethingComing Up This Week🐸Azureus TrioMisting Tomorrow🐸LeucsMisting Tomorrow🐸Vents 
+     [2026-10-30] Azureus overview day 90: OverviewGrowthHistoryPhotosDetailsFeedingYesterday … dust facts: Calcium / VitaminsSoakOther Care…OverviewGrowth | Calcium Last: Yesterday 
+     [2026-10-30] Azureus Growth day 90: HistoryPhotosDetailsTemperature77 °F67 °FAug 4, 2026Oct 30, 2026Day 74 °F TodayDay Night TargetHumidity103%59%Aug 4, 2026Oct 30, 2026Day 88% TodayDay Night TargetFeedings A MonthNDJFMAMJJ15A15S15O‹45 In The Last 12
+     [2026-11-29] Azureus overview day 120: OverviewGrowthHistoryPhotosDetailsFeedingYesterday … dust facts: Calcium / VitaminsSoakOther Care…OverviewGrowth | Calcium Last: Yesterday 
+     [2026-11-29] Azureus Growth day 120: HistoryPhotosDetailsTemperature77 °F67 °FAug 31, 2026Nov 29, 2026Day 74 °F TodayDay Night TargetHumidity103%59%Aug 31, 2026Nov 29, 2026Day 88% TodayDay Night TargetFeedings A MonthDJFMAMJJ15A15S16O14N‹60 In The Las
+     [2026-12-29] Azureus overview day 150: OverviewGrowthHistoryPhotosDetailsFeedingYesterday … dust facts: Calcium / VitaminsSoakOther Care…OverviewGrowth | Calcium Last: Yesterday 
+     [2026-12-29] Azureus Growth day 150: HistoryPhotosDetailsTemperature77 °F67 °FSep 30, 2026Dec 29, 2026Day 74 °F TodayDay Night TargetHumidity103%59%Sep 30, 2026Dec 29, 2026Day 88% TodayDay Night TargetFeedings A MonthJFMAMJJ15A15S16O15N14D‹75 In The L
+     [2026-12-29] Azureus: 75 feeds, dust {"multi":11,"cal":43,"plain":11,"none":10}; care due [{"k":"mist","name":"Misting","done":"Misted","own":false,"every":1,"last":"2026-12-29","due":"2026-12-30","late":-1,"isDue":false,"moved":false}]
+ok   [2026-12-29] dusting saved on Fed With… feeds :: {"multi":11,"cal":43,"plain":11,"none":10}
+     [2026-12-29] feed sheets opened by hand: 281 over 150 days (Fed With… for each vivarium); Done For All Feeding had no dusting choice on 0 Fridays
+     [2026-12-29] Calcium / vitamin care rows on Today at the end: 0
+     [2026-12-29] Freezer & Feeders at the end: Freezer & FeedersAdd the frozen feeders you keep (Small Mice, Weaned Rats…) to count them and get a warning before you run out.➕ Add A Feeder SizeLive CulturesMelanogaster #1Started Dec 26 (3 Days)Restart Every 14 Days · Next Jan 9, 2027✏️PlentyLowCrashedRestartedHydei #2Started Dec 19 (10 Days)Restart Every 14 Days · Next Jan 2, 2027✏️PlentyLowCrashedRestartedSpringtailsStarted Jul 1 (181 Days)Feed / Water Every 7 Days · Next Jan 3, 2027✏️PlentyLowCrashedFed / WateredRestartedDwarf WhitesStarte
+ok   [2026-12-29] cultures still 4, none lost :: Melanogaster #1 ok started 2026-12-26; Hydei #2 ok started 2026-12-19; Springtails ok started 2026-07-01; Dwarf Whites ok started 2026-06-15
+     [2026-12-29] Melanogaster #1: ok, started 2026-12-26, last care  · Hydei #2: ok, started 2026-12-19, last care  · Springtails: ok, started 2026-07-01, last care 2026-12-27 · Dwarf Whites: ok, started 2026-06-15, last care 2026-12-27
+ok   [2026-12-29] the backup carries the cultures
+ok   [2026-12-29] no thrown errors
+
+## Gave up (0)
+
+## Confusing (0)
+
+## Thrown errors (0)
+
+## Synthetic taps / missing fields (0, 0 distinct)
+
+## Timings
+cold start                   n=   26 median=206.1ms p95=486.8ms max=739.5ms
+tab:animals                  n=  383 median=42.3ms p95=88.9ms max=173.7ms
+addanimal                    n=    4 median=138.7ms p95=294.8ms max=294.8ms
+guse                         n=    4 median=23.7ms p95=39.0ms max=39.0ms
+add animal                   n=    4 median=31.2ms p95=32.8ms max=32.8ms
+tab:more                     n=   10 median=73.5ms p95=161.8ms max=161.8ms
+more:freezer                 n=    7 median=38.0ms p95=77.0ms max=77.0ms
+cfadd                        n=    4 median=53.5ms p95=66.0ms max=66.0ms
+cfkind                       n=    4 median=42.5ms p95=52.1ms max=52.1ms
+add culture                  n=    4 median=3.1ms p95=5.7ms max=5.7ms
+more:supplies                n=    3 median=33.4ms p95=37.1ms max=37.1ms
+supadd                       n=    2 median=40.1ms p95=40.1ms max=40.1ms
+add supply                   n=    2 median=2.0ms p95=2.0ms max=2.0ms
+day change redraw            n=  125 median=51.2ms p95=156.4ms max=249.0ms
+tab:today                    n=  303 median=22.2ms p95=60.0ms max=119.1ms
+open Done For All care       n=  150 median=31.8ms p95=68.0ms max=98.5ms
+Done For All care            n=  150 median=9.8ms p95=20.2ms max=25.7ms
+open animal                  n=  379 median=111.1ms p95=202.4ms max=1068.6ms
+open log                     n=  331 median=35.4ms p95=77.0ms max=176.0ms
+pick kind                    n=  331 median=44.0ms p95=80.2ms max=162.7ms
+pick                         n=  331 median=1.4ms p95=5.7ms max=83.8ms
+log feed                     n=  281 median=8.4ms p95=15.2ms max=28.4ms
+culture cfcare               n=   44 median=2.1ms p95=7.0ms max=10.2ms
+log reading                  n=   50 median=9.0ms p95=16.4ms max=21.8ms
+quick Fed (animal page)      n=   41 median=3.9ms p95=8.6ms max=12.5ms
+culture cfrestart            n=   22 median=2.4ms p95=7.9ms max=11.2ms
+log                          n=    1 median=52.3ms p95=52.3ms max=52.3ms
+pickk                        n=    1 median=23.9ms p95=23.9ms max=23.9ms
+log feed (wrong animal)      n=    1 median=9.0ms p95=9.0ms max=9.0ms
+atab                         n=    6 median=94.0ms p95=170.4ms max=170.4ms
+editlog                      n=    1 median=29.7ms p95=29.7ms max=29.7ms
+dellog                       n=    2 median=50.5ms p95=50.5ms max=50.5ms
+render frog overview         n=    5 median=1.7ms p95=5.5ms max=5.5ms
+cflevel crashed              n=    2 median=2.1ms p95=2.1ms max=2.1ms
+cflevel crashed (mistake)    n=    1 median=1.8ms p95=1.8ms max=1.8ms
+undo                         n=    1 median=1.9ms p95=1.9ms max=1.9ms
+supply low                   n=    1 median=2.7ms p95=2.7ms max=2.7ms
+restocked                    n=    1 median=2.2ms p95=2.2ms max=2.2ms
+supedit                      n=    1 median=55.8ms p95=55.8ms max=55.8ms
+edit supply                  n=    1 median=7.4ms p95=7.4ms max=7.4ms
+
+
+0 FAIL / 9 checks

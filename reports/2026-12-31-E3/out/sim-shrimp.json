@@ -1,0 +1,172 @@
+{
+ "persona": "shrimp",
+ "who": "shrimp breeder, 6 racks, births, recounts, sales with fees, a Planned tank, Pro monthly",
+ "fails": [
+  {
+   "day": "2026-09-30",
+   "msg": "Move: 20 Blue Dream from R1 to R6",
+   "extra": "R1 10 (was 10) · R6 null"
+  }
+ ],
+ "stuck": [],
+ "notes": [
+  {
+   "day": "2026-08-01",
+   "msg": "Tanks with a Planned tank",
+   "extra": "Siphon: Tanks5Tanks4Due Today0Overdue110LivestockTanks 5Supplies Your Tanks R110 galWater Change In 7d R210 galWater Change In 7d R310 galWater Change In 7d R410 galWater Change In 7d R5 Grow Out10 galWater Change In 7dPlanned R610 galPlanned"
+  },
+  {
+   "day": "2026-08-01",
+   "msg": "Photo Cards view with a Planned tank",
+   "extra": "eding Logged R5 Grow Out10 gal Water Change In 7d Planned R610 gal Planned"
+  },
+  {
+   "day": "2026-09-19",
+   "msg": "Money",
+   "extra": "MoneyMoney Purchase Sale September 2026$60In↓ 50% vs Aug$9Spent↓ 50% vs Aug+$51Net↓ $51 vs AugPurchaseSaleLatestBloody MarySep 13 · Sold · R2+$30Orange SakuraSep 6 · Sold · R3+$30See All Money ›In$60Spent$9incl. $9 FeesNet+$51 ↓ 50% vs Aug↓ 50% vs Aug↓ $51 vs Aug 2 Sales · 20 Sold · Avg $3 Each JFMA"
+  },
+  {
+   "day": "2026-09-30",
+   "msg": "Tanks after setting R6 up",
+   "extra": "Siphon: Tanks6Tanks0Due Today1Overdue143LivestockTanks 6Supplies Your Tanks R110 galWater Change In 3d R210 galWater Change In 3d R310 galWater Change In 3d R410 galWater Change In 3dOut Of Range: GH 7 dGH, TDS 180 ppm R5 Grow Out10 galWater Change In 3d R610 galWater Change Never Logged"
+  },
+  {
+   "day": "2026-09-30",
+   "msg": "Move Livestock form",
+   "extra": "Move Livestock From R1 Destination TankR2R3R4R5 Grow OutR6 LivestockBlue Dream Count Date CancelSave · mv_dest[SELECT],mv_what[SELECT],mv_count[INPUT],mv_date[INPUT]"
+  },
+  {
+   "day": "2026-09-30",
+   "msg": "Move",
+   "extra": "⚠️ Only 10 Blue Dream In R1 · +0 entries"
+  },
+  {
+   "day": "2026-11-08",
+   "msg": "Money",
+   "extra": "MoneyMoney Purchase Sale November 2026$60In↓ 33% vs Oct$9Spent↓ 33% vs Oct+$51Net↓ $25.50 vs OctPurchaseSaleLatestBlue DreamNov 8 · Sold · R1+$30Bloody MaryNov 1 · Sold · R2+$30See All Money ›In$60Spent$9incl. $9 FeesNet+$51 ↓ 33% vs Oct↓ 33% vs Oct↓ $25.50 vs Oct 2 Sales · 20 Sold · Avg $3 Each JFM"
+  },
+  {
+   "day": "2026-12-28",
+   "msg": "Money",
+   "extra": "MoneyMoney Purchase Sale December 2026$120In↓ 20% vs Nov$18Spent↓ 20% vs Nov+$102Net↓ $25.50 vs NovPurchaseSaleLatestOrange SakuraDec 27 · Sold · R3+$30Blue DreamDec 20 · Sold · R1+$30Blue DreamDec 13 · Sold · R1+$30Blue DreamDec 6 · Sold · R1+$30See All Money ›In$120Spent$18incl. $18 FeesNet+$102 ↓"
+  },
+  {
+   "day": "2027-02-16",
+   "msg": "Money",
+   "extra": "MoneyMoney Purchase Sale February 2027$30In↓ 80% vs Jan$5Spent↓ 80% vs Jan+$26Net↓ $102 vs JanPurchaseSaleLatestBlue DreamFeb 14 · Sold · R1+$30See All Money ›In$30.00Spent$4.50incl. $4.50 FeesNet+$25.50 ↓ 80% vs Jan↓ 80% vs Jan↓ $102 vs Jan 1 Sale · 10 Sold · Avg $3 Each JFMAMJJASONDInSpentBreakdow"
+  },
+  {
+   "day": "2027-02-16",
+   "msg": "end Money",
+   "extra": "MoneyMoney Purchase Sale February 2027$30In↓ 80% vs Jan$5Spent↓ 80% vs Jan+$26Net↓ $102 vs JanPurchaseSaleLatestBlue DreamFeb 14 · Sold · R1+$30See All Money ›In$30.00Spent$4.50incl. $4.50 FeesNet+$25.50 ↓ 80% vs Jan↓ 80% vs Jan↓ $102 vs Jan 1 Sale · 10 Sold · Avg $3 Each JFMAMJJASONDInSpentBreakdownTransactionsCategoryTankItemWhoPlatformCategoryInSpentNetShrimp$30$4.50+$25.501 Sale (10 Sold) · Fe"
+  },
+  {
+   "day": "2027-02-16",
+   "msg": "end",
+   "extra": "775 entries · {\"tanks.json\":5809,\"log.json\":269053}"
+  }
+ ],
+ "timings": {
+  "coldStart": {
+   "n": 26,
+   "median": 607,
+   "p90": 786,
+   "max": 998,
+   "firstFifthAvg": 667,
+   "lastFifthAvg": 534
+  },
+  "tab:tanks": {
+   "n": 317,
+   "median": 41,
+   "p90": 60,
+   "max": 138,
+   "firstFifthAvg": 47,
+   "lastFifthAvg": 38
+  },
+  "addTankOpen": {
+   "n": 6,
+   "median": 406,
+   "p90": 589,
+   "max": 589,
+   "firstFifthAvg": 589,
+   "lastFifthAvg": 406
+  },
+  "addTankSave": {
+   "n": 6,
+   "median": 586,
+   "p90": 679,
+   "max": 679,
+   "firstFifthAvg": 586,
+   "lastFifthAvg": 583
+  },
+  "openTank": {
+   "n": 192,
+   "median": 204,
+   "p90": 265,
+   "max": 372,
+   "firstFifthAvg": 210,
+   "lastFifthAvg": 202
+  },
+  "log:added": {
+   "n": 4,
+   "median": 14,
+   "p90": 22,
+   "max": 22,
+   "firstFifthAvg": 11,
+   "lastFifthAvg": 5
+  },
+  "resume": {
+   "n": 160,
+   "median": 454,
+   "p90": 569,
+   "max": 918,
+   "firstFifthAvg": 499,
+   "lastFifthAvg": 480
+  },
+  "log:sale": {
+   "n": 25,
+   "median": 38,
+   "p90": 63,
+   "max": 94,
+   "firstFifthAvg": 34,
+   "lastFifthAvg": 33
+  },
+  "multi:wc": {
+   "n": 26,
+   "median": 94,
+   "p90": 120,
+   "max": 132,
+   "firstFifthAvg": 80,
+   "lastFifthAvg": 106
+  },
+  "log:test": {
+   "n": 104,
+   "median": 12,
+   "p90": 17,
+   "max": 42,
+   "firstFifthAvg": 14,
+   "lastFifthAvg": 13
+  },
+  "tab:money": {
+   "n": 5,
+   "median": 89,
+   "p90": 93,
+   "max": 93,
+   "firstFifthAvg": 93,
+   "lastFifthAvg": 65
+  },
+  "editTankSave": {
+   "n": 1,
+   "median": 850,
+   "p90": 850,
+   "max": 850,
+   "firstFifthAvg": 850,
+   "lastFifthAvg": 850
+  }
+ },
+ "sizes": {
+  "tanks.json": 5809,
+  "log.json": 269053
+ },
+ "wallMs": 703394
+}

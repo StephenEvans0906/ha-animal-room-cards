@@ -1,0 +1,75 @@
+PASS  S Phoenix 3 PM Dec 31: the water change is dated 2026-12-31
+PASS  S Sydney: the app's day is now 2027-01-01
+PASS  S Sydney: Today says Friday, January 1
+PASS  S Sydney: a feed logged now is dated 2027-01-01
+PASS  S Sydney: the reminder plan names Australia/Sydney and each day is at 09:00 Sydney
+PASS  S London 11 PM: the app's day is 2026-12-31 again
+INFO  S London: Reef's page: FeedingNext Feed In 2dNext Sat, Jan 2Last TestNone Yet EquipmentNo  | RecentJan 1 · Sale · Frag · $10 Jan 1 · Fed Dec 31 · Water Change · 30% Dec 30 · Fed
+PASS  S London: nothing odd on Reef's page (NaN, negative days)
+PASS  S London: nothing odd on Today
+PASS  S London: the plan names Europe/London, each day at 09:00 London
+INFO  S London Dec 31: the Jan 1 sale (logged in Sydney): years in the picker ["2026"]; This Year In 0; All Time In 10
+PASS  C Sydney: the model's day is 2027-01-01
+PASS  C Sydney: Leapy's feed (Dec 25 + 7) is due today with a Fed button
+PASS  C Sydney: the feed is dated 2027-01-01
+PASS  C London 11 PM: the model's day is 2026-12-31
+INFO  C London: Leapy's page: FeedingWeighCareTemp / RHAdd A PhotoMoreFedRefusedFed With…Regurgit
+PASS  C London: nothing odd on Leapy's page
+PASS  C London: the Sydney feed has an Edit button in History
+PASS  C London: editing only its note saves (the date is kept)
+PASS  C London: each reminder at 08:00 London on its wall day
+PASS  L Sydney: the app's day is 2027-01-01
+PASS  L Sydney: Misted & Fed is dated 2027-01-01
+PASS  L London 11 PM: the app's day is 2026-12-31
+INFO  L London: Today: TodayLog All Due (3)By BinBy Job0 Of 3 DoneYour Bins1 BinMark All DoneRubber DuckyMark All DoneProtein (e.g. Fish Flakes)Overdue 350dCalcium (e.g. Cuttlebone)Overdue 334dTop Up Leaf LitterOverdue 334d | Colonies: Rubber Ducky~20Tended · Protein Overdue · Calcium Overdue · Top-Up Overdue · No Count In 90dL
+PASS  L London: nothing odd on Today or Colonies
+PASS  L London: each reminder at 09:00 London on its wall day
+PASS  S America/New_York 2027-03-14 at 02:30: the plan has the clock-change day and the two after, once each
+PASS  S America/New_York 2027-03-14 at 02:30: each day's reminder falls on its own day
+INFO  S America/New_York 2027-03-14: reminder at Sun Mar 14 2027 03:30:00 GMT-0400 (Eastern Daylight Time); next day Mon Mar 15 2027 02:30:00 GMT-0400 (Eastern Daylight Time)
+PASS  S America/New_York 2027-03-14 at 02:30: every other day at exactly 02:30
+PASS  L America/New_York 2027-03-14 at 02:30: each reminder on its own day, the change day there once
+PASS  C America/New_York 2027-03-14: each reminder 08:00 on its own day
+PASS  S America/New_York 2027-11-07 at 01:30: the plan has the clock-change day and the two after, once each
+PASS  S America/New_York 2027-11-07 at 01:30: each day's reminder falls on its own day
+INFO  S America/New_York 2027-11-07: reminder at Sun Nov 07 2027 01:30:00 GMT-0400 (Eastern Daylight Time); next day Mon Nov 08 2027 01:30:00 GMT-0500 (Eastern Standard Time)
+PASS  S America/New_York 2027-11-07 at 01:30: every other day at exactly 01:30
+PASS  L America/New_York 2027-11-07 at 01:30: each reminder on its own day, the change day there once
+PASS  C America/New_York 2027-11-07: each reminder 08:00 on its own day
+PASS  S Europe/London 2027-03-28 at 01:30: the plan has the clock-change day and the two after, once each
+PASS  S Europe/London 2027-03-28 at 01:30: each day's reminder falls on its own day
+INFO  S Europe/London 2027-03-28: reminder at Sun Mar 28 2027 02:30:00 GMT+0100 (British Summer Time); next day Mon Mar 29 2027 01:30:00 GMT+0100 (British Summer Time)
+PASS  S Europe/London 2027-03-28 at 01:30: every other day at exactly 01:30
+PASS  L Europe/London 2027-03-28 at 01:30: each reminder on its own day, the change day there once
+PASS  C Europe/London 2027-03-28: each reminder 08:00 on its own day
+PASS  S Europe/London 2027-10-31 at 01:30: the plan has the clock-change day and the two after, once each
+PASS  S Europe/London 2027-10-31 at 01:30: each day's reminder falls on its own day
+INFO  S Europe/London 2027-10-31: reminder at Sun Oct 31 2027 01:30:00 GMT+0100 (British Summer Time); next day Mon Nov 01 2027 01:30:00 GMT+0000 (Greenwich Mean Time)
+PASS  S Europe/London 2027-10-31 at 01:30: every other day at exactly 01:30
+PASS  L Europe/London 2027-10-31 at 01:30: each reminder on its own day, the change day there once
+PASS  C Europe/London 2027-10-31: each reminder 08:00 on its own day
+PASS  S Australia/Sydney 2027-04-04 at 02:30: the plan has the clock-change day and the two after, once each
+PASS  S Australia/Sydney 2027-04-04 at 02:30: each day's reminder falls on its own day
+INFO  S Australia/Sydney 2027-04-04: reminder at Sun Apr 04 2027 02:30:00 GMT+1100 (Australian Eastern Daylight Time); next day Mon Apr 05 2027 02:30:00 GMT+1000 (Australian Eastern Standard Time)
+PASS  S Australia/Sydney 2027-04-04 at 02:30: every other day at exactly 02:30
+PASS  L Australia/Sydney 2027-04-04 at 02:30: each reminder on its own day, the change day there once
+PASS  C Australia/Sydney 2027-04-04: each reminder 08:00 on its own day
+PASS  S Australia/Sydney 2027-10-03 at 02:30: the plan has the clock-change day and the two after, once each
+PASS  S Australia/Sydney 2027-10-03 at 02:30: each day's reminder falls on its own day
+INFO  S Australia/Sydney 2027-10-03: reminder at Sun Oct 03 2027 03:30:00 GMT+1100 (Australian Eastern Daylight Time); next day Mon Oct 04 2027 02:30:00 GMT+1100 (Australian Eastern Daylight Time)
+PASS  S Australia/Sydney 2027-10-03 at 02:30: every other day at exactly 02:30
+PASS  L Australia/Sydney 2027-10-03 at 02:30: each reminder on its own day, the change day there once
+PASS  C Australia/Sydney 2027-10-03: each reminder 08:00 on its own day
+PASS  S America/New_York 2027-03-14 at 09:00: the plan has the clock-change day and the two after, once each
+PASS  S America/New_York 2027-03-14 at 09:00: each day's reminder falls on its own day
+INFO  S America/New_York 2027-03-14: reminder at Sun Mar 14 2027 09:00:00 GMT-0400 (Eastern Daylight Time); next day Mon Mar 15 2027 09:00:00 GMT-0400 (Eastern Daylight Time)
+PASS  S America/New_York 2027-03-14 at 09:00: every other day at exactly 09:00
+PASS  L America/New_York 2027-03-14 at 09:00: each reminder on its own day, the change day there once
+PASS  C America/New_York 2027-03-14: each reminder 08:00 on its own day
+INFO  S clock fixed: Reef's water change: Water ChangeFedTestTop OffDosedMore10% Water Change30% Water C | RecentJan 2 · Water Change · 30%
+PASS  S clock fixed: nothing odd on Reef's page
+INFO  S clock fixed: moving the entry to Jan 1 with fish_edit: {"ok":true,"summary":"2027-01-02 · Reef · Water Change · 30%","id":"app-1798909200833"}
+INFO  C clock fixed: Leapy's page: FeedingWeighCareTemp / RHAdd A PhotoMoreFedRefusedFed With…Regurgit
+PASS  C clock fixed: nothing odd on Leapy's page
+PASS  C clock fixed: the Jan 2 feed can be moved back to Jan 1
+x-zones: 0 failed

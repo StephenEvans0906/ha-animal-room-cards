@@ -1,0 +1,13 @@
+PASS  America/Phoenix 2026-12-31T20:00:00: Turn Into Tank button
+INFO  America/Phoenix 2026-12-31T20:00:00: phone's day 2026-12-31; toast "✅ Planned Tank Made: Year End Plan"; planned tank's added = 2027-01-01
+FAIL  America/Phoenix 2026-12-31T20:00:00: a planned tank made from the Stocking Planner is added on the phone's day (2026-12-31)  -> 2027-01-01
+PASS  America/Phoenix 2026-12-31T20:00:00: (Add Tank's path saves the phone's day)
+PASS  Australia/Sydney 2027-01-01T08:00:00: Turn Into Tank button
+INFO  Australia/Sydney 2027-01-01T08:00:00: phone's day 2027-01-01; toast "✅ Planned Tank Made: Year End Plan"; planned tank's added = 2026-12-31
+FAIL  Australia/Sydney 2027-01-01T08:00:00: a planned tank made from the Stocking Planner is added on the phone's day (2027-01-01)  -> 2026-12-31
+PASS  Australia/Sydney 2027-01-01T08:00:00: (Add Tank's path saves the phone's day)
+PASS  Europe/London 2026-12-31T20:00:00: Turn Into Tank button
+INFO  Europe/London 2026-12-31T20:00:00: phone's day 2026-12-31; toast "✅ Planned Tank Made: Year End Plan"; planned tank's added = 2026-12-31
+PASS  Europe/London 2026-12-31T20:00:00: a planned tank made from the Stocking Planner is added on the phone's day (2026-12-31)
+PASS  Europe/London 2026-12-31T20:00:00: (Add Tank's path saves the phone's day)
+s-utcdays: 2 failed

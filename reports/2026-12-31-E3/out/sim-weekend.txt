@@ -1,0 +1,180 @@
+---- # persona weekend: forgetful weekend keeper, 2 tanks, Saturdays only, backdates entries, two 5-week gaps, Siphon Free
+2026-09-05 ✓ added Living Room 55 | ✅ Added Living Room 55
+2026-09-05 ✓ added Kids 10 | ✅ Added Kids 10
+2026-09-05 ✓ daily summary on | ✅ Daily Summary On: 9:00 AM On Days Something Is Due
+2026-09-06 ✓ Kids 10 water change dated 2026-09-02 | ✅ Logged: Wed, Sep 2 · Water Change · Kids 10 · 25%
+2026-09-06 ✓ the backdated change counts from Wednesday | Water Change In 3d
+2026-09-06 ✓ monthly test | ✅ Logged: Test · Living Room 55 · Temp 77°F · pH 7.8 · Nitrate 42 ppm
+2026-09-13 ✓ Kids 10 water change dated 2026-09-09 | ✅ Logged: Wed, Sep 9 · Water Change · Kids 10 · 25%
+2026-09-13 ✓ the backdated change counts from Wednesday | Water Change In 3d
+2026-09-19 ✓ Kids 10 water change dated 2026-09-16 | ✅ Logged: Wed, Sep 16 · Water Change · Kids 10 · 25%
+2026-09-19 ✓ the backdated change counts from Wednesday | Water Change In 4d
+2026-09-19 ✓ big tank 50% | ✅ Logged: Water Change · Living Room 55 · 50%
+2026-09-26 ✓ Kids 10 water change dated 2026-09-23 | ✅ Logged: Wed, Sep 23 · Water Change · Kids 10 · 25%
+2026-09-26 ✓ the backdated change counts from Wednesday | Water Change In 4d
+2026-10-10 ✓ big tank 50% | ✅ Logged: Water Change · Living Room 55 · 50%
+2026-10-17 ✓ Kids 10 water change dated 2026-10-14 | ✅ Logged: Wed, Oct 14 · Water Change · Kids 10 · 25%
+2026-10-17 ✓ the backdated change counts from Wednesday | Water Change In 4d
+2026-11-28 ℹ back after 42 days: Today | TodaySaturday, November 280 Of 2 Done Due NowWater Change · 2 Tanks OverdueKids 10, Living Room 55 Log These From Here With Siphon Pro
+2026-11-28 ℹ back: Tanks | Siphon: Tanks2Tanks0Due Today2Overdue—LivestockTanks 2Supplies Your Tanks Kids 1010 galWater Change Overdue 38d Living Room 5555 galWater Change Overdue 35d
+2026-11-28 ℹ the last reminder plan before the gap | made 2026-10-17 · 10 days · last reminder 2026-10-30 · then nothing until he opened Siphon on 2026-11-28
+2026-11-28 ✗ reminders kept coming while he was away (the tanks were overdue all along) | last reminder day 2026-10-30, back 2026-11-28
+2026-11-28 ✓ Kids 10 water change dated 2026-11-25 | ✅ Logged: Wed, Nov 25 · Water Change · Kids 10 · 25%
+2026-11-28 ✓ the backdated change counts from Wednesday | Water Change In 4d
+2026-11-28 ✓ big tank 50% | ✅ Logged: Water Change · Living Room 55 · 50%
+2026-11-29 ✓ Kids 10 water change dated 2026-11-25 | ✅ Logged: Wed, Nov 25 · Water Change · Kids 10 · 25%
+2026-11-29 ✓ the backdated change counts from Wednesday | Water Change In 3d
+2026-12-05 ✓ Kids 10 water change dated 2026-12-02 | ✅ Logged: Wed, Dec 2 · Water Change · Kids 10 · 25%
+2026-12-05 ✓ the backdated change counts from Wednesday | Water Change In 4d
+2026-12-05 ✓ monthly test | ✅ Logged: Test · Living Room 55 · Temp 77°F · pH 7.8 · Nitrate 26 ppm
+2026-12-06 ✓ Kids 10 water change dated 2026-12-02 | ✅ Logged: Wed, Dec 2 · Water Change · Kids 10 · 25%
+2026-12-06 ✓ the backdated change counts from Wednesday | Water Change In 3d
+2026-12-06 ✓ monthly test | ✅ Logged: Test · Living Room 55 · Temp 77°F · pH 7.8 · Nitrate 50 ppm
+2026-12-13 ✓ Kids 10 water change dated 2026-12-09 | ✅ Logged: Wed, Dec 9 · Water Change · Kids 10 · 25%
+2026-12-13 ✓ the backdated change counts from Wednesday | Water Change In 3d
+2026-12-13 ✓ big tank 50% | ✅ Logged: Water Change · Living Room 55 · 50%
+2026-12-19 ✓ Kids 10 water change dated 2026-12-16 | ✅ Logged: Wed, Dec 16 · Water Change · Kids 10 · 25%
+2026-12-19 ✓ the backdated change counts from Wednesday | Water Change In 4d
+2027-01-02 ✓ Kids 10 water change dated 2026-12-30 | ✅ Logged: Wed, Dec 30, 2026 · Water Change · Kids 10 · 25%
+2027-01-02 ✓ the backdated change counts from Wednesday | Water Change In 4d
+2027-01-02 ✓ big tank 50% | ✅ Logged: Water Change · Living Room 55 · 50%
+2027-01-02 ✓ monthly test | ✅ Logged: Test · Living Room 55 · Temp 77°F · pH 7.8 · Nitrate 46 ppm
+2027-01-03 ✓ Kids 10 water change dated 2026-12-30 | ✅ Logged: Wed, Dec 30, 2026 · Water Change · Kids 10 · 25%
+2027-01-03 ✓ the backdated change counts from Wednesday | Water Change In 3d
+2027-01-03 ✓ monthly test | ✅ Logged: Test · Living Room 55 · Temp 77°F · pH 7.8 · Nitrate 45 ppm
+2027-01-16 ✓ Kids 10 water change dated 2027-01-13 | ✅ Logged: Wed, Jan 13 · Water Change · Kids 10 · 25%
+2027-01-16 ✓ the backdated change counts from Wednesday | Water Change In 4d
+2027-01-23 ✓ Kids 10 water change dated 2027-01-20 | ✅ Logged: Wed, Jan 20 · Water Change · Kids 10 · 25%
+2027-01-23 ✓ the backdated change counts from Wednesday | Water Change In 4d
+2027-01-23 ✓ big tank 50% | ✅ Logged: Water Change · Living Room 55 · 50%
+2027-01-30 ✓ Kids 10 water change dated 2027-01-27 | ✅ Logged: Wed, Jan 27 · Water Change · Kids 10 · 25%
+2027-01-30 ✓ the backdated change counts from Wednesday | Water Change In 4d
+2027-01-31 ✓ Kids 10 water change dated 2027-01-27 | ✅ Logged: Wed, Jan 27 · Water Change · Kids 10 · 25%
+2027-01-31 ✓ the backdated change counts from Wednesday | Water Change In 3d
+2027-02-06 ✓ Kids 10 water change dated 2027-02-03 | ✅ Logged: Wed, Feb 3 · Water Change · Kids 10 · 25%
+2027-02-06 ✓ the backdated change counts from Wednesday | Water Change In 4d
+2027-02-06 ✓ big tank 50% | ✅ Logged: Water Change · Living Room 55 · 50%
+2027-02-06 ✓ monthly test | ✅ Logged: Test · Living Room 55 · Temp 77°F · pH 7.8 · Nitrate 27 ppm
+2027-03-20 ℹ back after 42 days: Today | TodaySaturday, March 200 Of 2 Done Due NowWater Change · 2 Tanks OverdueKids 10, Living Room 55 Log These From Here With Siphon Pro
+2027-03-20 ℹ back: Tanks | Siphon: Tanks2Tanks0Due Today2Overdue—LivestockTanks 2Supplies Your Tanks Kids 1010 galWater Change Overdue 38d Living Room 5555 galWater Change Overdue 28d
+2027-03-20 ℹ the last reminder plan before the gap | made 2027-02-06 · 10 days · last reminder 2027-02-19 · then nothing until he opened Siphon on 2027-03-20
+2027-03-20 ✗ reminders kept coming while he was away (the tanks were overdue all along) | last reminder day 2027-02-19, back 2027-03-20
+2027-03-20 ✓ Kids 10 water change dated 2027-03-17 | ✅ Logged: Wed, Mar 17 · Water Change · Kids 10 · 25%
+2027-03-20 ✓ the backdated change counts from Wednesday | Water Change In 4d
+2027-03-20 ✓ big tank 50% | ✅ Logged: Water Change · Living Room 55 · 50%
+2027-04-03 ✓ Kids 10 water change dated 2027-03-31 | ✅ Logged: Wed, Mar 31 · Water Change · Kids 10 · 25%
+2027-04-03 ✓ the backdated change counts from Wednesday | Water Change In 4d
+2027-04-03 ✓ big tank 50% | ✅ Logged: Water Change · Living Room 55 · 50%
+2027-04-03 ✓ monthly test | ✅ Logged: Test · Living Room 55 · Temp 77°F · pH 7.8 · Nitrate 45 ppm
+2027-04-04 ✓ Kids 10 water change dated 2027-03-31 | ✅ Logged: Wed, Mar 31 · Water Change · Kids 10 · 25%
+2027-04-04 ✓ the backdated change counts from Wednesday | Water Change In 3d
+2027-04-04 ✓ monthly test | ✅ Logged: Test · Living Room 55 · Temp 77°F · pH 7.8 · Nitrate 20 ppm
+2027-04-11 ✓ Kids 10 water change dated 2027-04-07 | ✅ Logged: Wed, Apr 7 · Water Change · Kids 10 · 25%
+2027-04-11 ✓ the backdated change counts from Wednesday | Water Change In 3d
+2027-04-17 ✓ Kids 10 water change dated 2027-04-14 | ✅ Logged: Wed, Apr 14 · Water Change · Kids 10 · 25%
+2027-04-17 ✓ the backdated change counts from Wednesday | Water Change In 4d
+2027-04-17 ✓ big tank 50% | ✅ Logged: Water Change · Living Room 55 · 50%
+2027-04-18 ✓ Kids 10 water change dated 2027-04-14 | ✅ Logged: Wed, Apr 14 · Water Change · Kids 10 · 25%
+2027-04-18 ✓ the backdated change counts from Wednesday | Water Change In 3d
+2027-04-24 ✓ Kids 10 water change dated 2027-04-21 | ✅ Logged: Wed, Apr 21 · Water Change · Kids 10 · 25%
+2027-04-24 ✓ the backdated change counts from Wednesday | Water Change In 4d
+2027-05-01 ✓ Kids 10 water change dated 2027-04-28 | ✅ Logged: Wed, Apr 28 · Water Change · Kids 10 · 25%
+2027-05-01 ✓ the backdated change counts from Wednesday | Water Change In 4d
+2027-05-01 ✓ big tank 50% | ✅ Logged: Water Change · Living Room 55 · 50%
+2027-05-01 ✓ monthly test | ✅ Logged: Test · Living Room 55 · Temp 77°F · pH 7.8 · Nitrate 33 ppm
+2027-05-09 ✓ Kids 10 water change dated 2027-05-05 | ✅ Logged: Wed, May 5 · Water Change · Kids 10 · 25%
+2027-05-09 ✓ the backdated change counts from Wednesday | Water Change In 3d
+2027-05-15 ✓ big tank 50% | ✅ Logged: Water Change · Living Room 55 · 50%
+2027-05-22 ✓ Kids 10 water change dated 2027-05-19 | ✅ Logged: Wed, May 19 · Water Change · Kids 10 · 25%
+2027-05-22 ✓ the backdated change counts from Wednesday | Water Change In 4d
+2027-05-23 ✓ Kids 10 water change dated 2027-05-19 | ✅ Logged: Wed, May 19 · Water Change · Kids 10 · 25%
+2027-05-23 ✓ the backdated change counts from Wednesday | Water Change In 3d
+2027-05-29 ✓ big tank 50% | ✅ Logged: Water Change · Living Room 55 · 50%
+2027-06-01 ℹ end Today | TodayTuesday, June 10 Of 1 Done Due Now25% Water ChangeKids 10 · Overdue 6d Log These From Here With Siphon Pro
+
+## timings (ms)
+{
+ "coldStart": {
+  "n": 41,
+  "median": 628,
+  "p90": 743,
+  "max": 880,
+  "firstFifthAvg": 632,
+  "lastFifthAvg": 548
+ },
+ "tab:tanks": {
+  "n": 51,
+  "median": 35,
+  "p90": 60,
+  "max": 114,
+  "firstFifthAvg": 43,
+  "lastFifthAvg": 36
+ },
+ "addTankOpen": {
+  "n": 2,
+  "median": 569,
+  "p90": 569,
+  "max": 569,
+  "firstFifthAvg": 569,
+  "lastFifthAvg": 344
+ },
+ "addTankSave": {
+  "n": 2,
+  "median": 516,
+  "p90": 516,
+  "max": 516,
+  "firstFifthAvg": 516,
+  "lastFifthAvg": 495
+ },
+ "tab:more": {
+  "n": 1,
+  "median": 26,
+  "p90": 26,
+  "max": 26,
+  "firstFifthAvg": 26,
+  "lastFifthAvg": 26
+ },
+ "tab:today": {
+  "n": 40,
+  "median": 30,
+  "p90": 92,
+  "max": 132,
+  "firstFifthAvg": 36,
+  "lastFifthAvg": 33
+ },
+ "openTank": {
+  "n": 47,
+  "median": 155,
+  "p90": 241,
+  "max": 331,
+  "firstFifthAvg": 158,
+  "lastFifthAvg": 133
+ },
+ "log:wc": {
+  "n": 29,
+  "median": 9,
+  "p90": 19,
+  "max": 31,
+  "firstFifthAvg": 11,
+  "lastFifthAvg": 8
+ },
+ "log:test": {
+  "n": 9,
+  "median": 10,
+  "p90": 50,
+  "max": 50,
+  "firstFifthAvg": 50,
+  "lastFifthAvg": 13
+ },
+ "quick:wc": {
+  "n": 13,
+  "median": 9,
+  "p90": 16,
+  "max": 17,
+  "firstFifthAvg": 8,
+  "lastFifthAvg": 17
+ }
+}
+## sizes
+{"tanks.json":1171,"log.json":17958}
+## wall 120235 ms

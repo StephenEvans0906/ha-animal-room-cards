@@ -1,0 +1,137 @@
+{
+ "persona": "free3",
+ "who": "Siphon Free at the 3-tank limit, archives to make room, Money across the new year",
+ "fails": [
+  {
+   "day": "2027-01-01",
+   "msg": "January's Money says what last year made (free)",
+   "extra": "sold $36 in 2026 · MoneyMoney Purchase Sale January 2027$18In↓ 50% vs Dec$0SpentNothing Bought+$18Net↓ $18 vs DecPurchaseSaleLatestGuppyJan 1 · Sold · Guppy 20+$18See All Money ›In$18Spent$0Net+$18 ↓ 50% vs Dec↓ $18 vs Dec 1 Sale · 6 Sold · Avg $3 Each JFMAMJJASONDInSpentBreakdownTransactionsCategoryTankItemWhoPlatfor"
+  }
+ ],
+ "stuck": [],
+ "notes": [
+  {
+   "day": "2026-11-15",
+   "msg": "what the 4th tank shows",
+   "extra": "undefined · Siphon Pro Siphon Free covers 3 tanks, and you have 3 active. Siphon Pro unlocks unlimited tanks, past years in Money and phone reminders. Or archive a tank you no longer use to free a slot: open the tank and choose Archive Tank in its ⋮ menu. Archived tanks keep all their history. Get Siphon Pro Go"
+  },
+  {
+   "day": "2026-12-05",
+   "msg": "archive Nano 5",
+   "extra": "✅ Archived Nano 5"
+  },
+  {
+   "day": "2027-01-01",
+   "msg": "Money on the first day of 2027 (Free)",
+   "extra": "MoneyMoney Purchase Sale January 2027$18In↓ 50% vs Dec$0SpentNothing Bought+$18Net↓ $18 vs DecPurchaseSaleLatestGuppyJan 1 · Sold · Guppy 20+$18See All Money ›In$18Spent$0Net+$18 ↓ 50% vs Dec↓ $18 vs Dec 1 Sale · 6 Sold · Avg $3 Each JFMAMJJASONDInSpentBreakdownTransactionsCategoryTankItemWhoPlatformCategoryInSpentNetFish$18—+$181 Sale (6 Sold) · Last Jan 1 Tank JournalExport January 2027"
+  },
+  {
+   "day": "2027-04-13",
+   "msg": "end Money",
+   "extra": "MoneyMoney Purchase Sale April 2027$36InSame As Mar$0SpentNothing Bought+$36NetSame As MarPurchaseSaleLatestGuppyApr 9 · Sold · Guppy 20+$18GuppyApr 2 · Sold · Guppy 20+$18See All Money ›In$36Spent$0Net+$36 Same As MarSame As Mar 2 Sales · 12 Sold · Avg $3 Each JFMAMJJASONDInSpentBreakdownTransactionsCategoryTankItemWhoPlatformCategoryInSpentNetFish$36—+$362 Sales (12 Sold) · Last Apr 9 Tank Journ"
+  }
+ ],
+ "timings": {
+  "coldStart": {
+   "n": 21,
+   "median": 616,
+   "p90": 853,
+   "max": 919,
+   "firstFifthAvg": 613,
+   "lastFifthAvg": 626
+  },
+  "tab:tanks": {
+   "n": 118,
+   "median": 40,
+   "p90": 53,
+   "max": 91,
+   "firstFifthAvg": 36,
+   "lastFifthAvg": 45
+  },
+  "addTankOpen": {
+   "n": 5,
+   "median": 369,
+   "p90": 499,
+   "max": 499,
+   "firstFifthAvg": 499,
+   "lastFifthAvg": 428
+  },
+  "addTankSave": {
+   "n": 4,
+   "median": 432,
+   "p90": 513,
+   "max": 513,
+   "firstFifthAvg": 432,
+   "lastFifthAvg": 313
+  },
+  "openTank": {
+   "n": 111,
+   "median": 150,
+   "p90": 210,
+   "max": 262,
+   "firstFifthAvg": 133,
+   "lastFifthAvg": 177
+  },
+  "log:added": {
+   "n": 1,
+   "median": 18,
+   "p90": 18,
+   "max": 18,
+   "firstFifthAvg": 18,
+   "lastFifthAvg": 18
+  },
+  "resume": {
+   "n": 76,
+   "median": 453,
+   "p90": 492,
+   "max": 748,
+   "firstFifthAvg": 460,
+   "lastFifthAvg": 482
+  },
+  "quick:feed": {
+   "n": 50,
+   "median": 9,
+   "p90": 14,
+   "max": 27,
+   "firstFifthAvg": 9,
+   "lastFifthAvg": 8
+  },
+  "tab:today": {
+   "n": 95,
+   "median": 33,
+   "p90": 51,
+   "max": 150,
+   "firstFifthAvg": 34,
+   "lastFifthAvg": 45
+  },
+  "quick:wc": {
+   "n": 55,
+   "median": 8,
+   "p90": 14,
+   "max": 36,
+   "firstFifthAvg": 8,
+   "lastFifthAvg": 11
+  },
+  "log:sale": {
+   "n": 13,
+   "median": 38,
+   "p90": 48,
+   "max": 48,
+   "firstFifthAvg": 26,
+   "lastFifthAvg": 34
+  },
+  "tab:money": {
+   "n": 2,
+   "median": 97,
+   "p90": 97,
+   "max": 97,
+   "firstFifthAvg": 66,
+   "lastFifthAvg": 97
+  }
+ },
+ "sizes": {
+  "tanks.json": 2461,
+  "log.json": 44917
+ },
+ "wallMs": 204548
+}

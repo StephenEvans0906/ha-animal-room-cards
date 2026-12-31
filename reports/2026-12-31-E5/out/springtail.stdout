@@ -1,0 +1,27 @@
+{
+ "findings": [],
+ "stepFails": [],
+ "confused": [
+  "A springtail culture's Rough Count can't be words (\"lots\"): Add refuses it",
+  "A springtail culture's Rough Count can't be words (\"thousands\"): Add refuses it",
+  "A springtail culture's Count Update can't be words (\"loads\")",
+  "A springtail culture's Count Update can't be words (\"boom\")",
+  "A springtail culture's Count Update can't be words (\"lots\")"
+ ],
+ "summary": {
+  "bins": 14,
+  "live": 14,
+  "log": 1070,
+  "filesKB": 2165,
+  "perFileKB": {
+   "fishroom/journal.json": 0,
+   "fishroom/tanks.json.new": 17.1,
+   "fishroom/tanks.json": 17.1,
+   "fishroom/log.json.new": 439.1,
+   "fishroom/log.json": 439.1,
+   "fishroom/auto-backup.json.new": 423.6,
+   "fishroom/auto-backup.json": 423.6,
+   "fishroom/auto-backup.prev.json": 405.2
+  }
+ }
+}

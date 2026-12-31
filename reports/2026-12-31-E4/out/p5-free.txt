@@ -1,0 +1,82 @@
+# p5-free
+ok   [2026-09-01] Play build, nothing bought: Free
+     [2026-09-01] samples: ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner · active 3
+     [2026-09-01] Today with samples: Today🧪 You're Looking At Sample AnimalsMade up to show how Corkbark works. They stay on this phone, aren't in backups and don't count toward your free animals.Remove SamplesKeep ThemNeeds Doing✅ Done
+     [2026-09-01] samples cleared: ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner ⟫ ✅ Removed 3 Sample Animals · animals 0
+ok   [2026-09-01] samples gone :: 0
+     [2026-09-01] the 5th with Add And Start Another: ✅ Added Pebble · Last Fed Aug 29 · then on screen: 
+ok   [2026-09-01] 5 active :: 5
+     [2026-09-01] ➕ Animal at 5: Corkbark ProFree keeps up to 5 active animals with feeding, care, breeding and the weekly Automatic Backup. Corkbark Pro removes the limit and adds:🧬 Genetics Calculator: every possible baby of a ball python or leopard gecko pairing, with its odds and hets📡 Govee Sensors: live temperature and humidity on an animal's page from a Govee thermo-hygrometer, over Bluetooth (no hub) or Govee Cloud♾️ No Animal LimitArchived animals don't count toward the limit.You have 5 active animals, and Corkbark Free keeps 5. Archive one to add another, or get Corkbark Pro for no limit.Yearly: $29.99 / Year · 7 
+ok   [2026-09-01] the Pro sheet opens and says why (the 5-animal limit) :: Corkbark ProFree keeps up to 5 active animals with feeding, care, breeding and the weekly Automatic Backup. Corkbark Pro removes the limit and adds:🧬 Genetics Calculator: every possible baby of a bal
+ok   [2026-09-01] the Pro sheet shows the store's prices :: Corkbark ProFree keeps up to 5 active animals with feeding, care, breeding and the weekly Automatic Backup. Corkbark Pro removes the limit and adds:🧬 Genetics Calculator: every possible baby of a ball python or leopard gecko pairing, with its odds and hets📡 Govee Sensors: live temperature and humi
+ok   [2026-09-01] …and the free trial
+     [2026-09-01] Pro sheet names: Genetics, Govee, Limit
+     [2026-09-01] Genetics Calculator (free): Genetics Calculator🧬 What will the babies be? Pick a female and a male and see every possible baby with its odds: recessives, hets and 66% / 50% possible hets, super forms and named combinations, for ball pythons and le
+ok   [2026-09-01] Genetics Calculator is Pro: an example and Unlock
+ok   [2026-09-01] no Govee pitch on a free animal's Overview
+     [2026-09-01] Details tab Govee card (free): Govee Sensor📡 See this enclosure's temperature and humidity live from a Govee thermo-hygrometer, judged against its targets. Comes with Corkbark Pro.📡 Add Sensor🏥 Add Your Vet's Number🩺 Vet Sheet💡 Add A UVB 
+CONFUSE [2026-09-01] a free animal's Details tab carries a Govee card ('Comes with Corkbark Pro' + Add Sensor) on every animal, while the temp tile was made pitch-free on purpose
+     [2026-09-01] Backup & Restore (free): Backup & RestoreSave A BackupOne file with every animal, log entry, freezer count and photo. Keep it somewhere safe, such as Google Drive or email.Photos: 0 · About 0.1 MB in backups⬇️ Save Backup FileAutomatic BackupOnce a week Corkbark keeps a copy of your animals, log and freezer on this phone, and the copy before it. It has no photos: Save Backup File has those.Automatic Backup: None Yet (Made Weekly)SpreadsheetsCSV files that open in Google Sheets, Excel or Numbers. For reading only: restore needs the backup file.📄 Animals📄 Log📄 MoneyAdd From A FileAnother app's spreadsheet (animals, f
+     [2026-09-01] sold Spike: ✅ Sale Logged: Spike $120 · Spike Archived As Sold
+ok   [2026-09-01] after a sale archives one, a new 5th fits :: {"ok":true,"toast":"✅ Added Biscuit","err":""}
+     [2026-09-01] Settings: SettingsMaintenance DaysMonTueWedThuFriSatSunMove Due DatesEarlierClosestLaterJobs still follow their schedules; their due dates move to these days.With one day a week, a job lands every 1 or 2 weeks; its schedule line says which.Feeding DayFeed on one day of the week? Next feeds move to that day.Any DaySundayMondayTuesdayWednesdayThursdayFridaySaturdayAfter A RefusalOffer food again after this many days.2 Days3 Days4 Days5 Days7 DaysDaily ReminderOne phone notification on days when a feed or ca
+     [2026-09-01] reminders: ✅ Daily Reminder On: 8 AM
+     [2026-10-01] Maize clutch: ✅ Logged: Maize Clutch Laid · 12 Eggs 
+     [2026-11-30] hatched: ✅ Logged: 12 Hatched From Maize's Clutch
+     [2026-11-30] hatchlings sheet at 5 of 5: Hatchlings: Maize × NoodleEach one is added with Corn Snake, Maize as mother, Noodle as father and Today as its hatch day. They start on the care guide's hatchling feeding: every 6 days, prey 10–15% of body weight. Change any name first.Free keeps up to 5 active animals and you have 5. Corkbark Pro removes the limit.NameMorph (Optional)SexUnknownMaleFemaleHets (Optional)➕ Add Hatchling #1NameMorph
+     [2026-11-30] Add All at 5 of 5: ⚠️ Free Keeps Up To 5 Active Animals: Get Corkbark Pro Or Archive One To Add These Hatchlings  · animals 6 → 6 · active 5 · ‹ BackCorkbark ProFree keeps up to 5 active animals with feeding, care, breeding and the weekly Automatic Backup. Corkbark Pro removes the limit and adds:🧬 Genetics Calculator: every possible baby of
+     [2026-12-10] import sheet (free at 5): ‹ BackImport A Spreadsheetmore.csv🦎 A List Of Animals🦎 3 New Animals: Rio, Sage, TacoCorkbark Free keeps 5 active animals: pick the 0 to keep active. The rest go to Archived Animals with their history, and Corkbark Pro brings them all back.0 Of 0 FreeRio Corn SnakeSage Kenyan Sand BoaTaco Crested Gecko📓 3 FeedsDec 1, 2026 To Dec 5, 2026Columns Read: Name, Species, Sex, Morph, Last FedAnimals with no feeding interval in the file get the care guide's for their species, when the guide knows it.A
+     [2026-12-10] import: ✅ Imported 3 Animals And 3 Entries (3 In Archived Animals) · active 5 · archived 4
+ok   [2026-12-10] Free import keeps 5 active, the rest archived with their rows
+     [2026-12-30] Automatic Backup card weekly: 2026-09-08: Automatic Backup: Fri, Sep 4 · 7:00 PM · No Photos↩️ Restore Automatic Backup📤 Share Automatic Ba ‖ 2026-09-15: Automatic Backup: Sun, Sep 13 · 7:00 PM · No Photos · Older: Fri, Sep 4 · 7:00 PM↩️ Restore Automa ‖ 2026-09-22: Automatic Backup: Tue, Sep 22 · 7:00 PM · No Photos · Older: Sun, Sep 13 · 7:00 PM↩️ Restore Autom ‖ 2026-09-29: Automatic Backup: Tue, Sep 22 · 7:00 PM · No Photos · Older: Sun, Sep 13 · 7:00 PM↩️ Restore Autom
+ok   [2026-12-30] the weekly Automatic Backup ran (free) :: 2026-12-29: Automatic Backup: Mon, Dec 21 · 7:00 PM · No Photos · Older: Sat, Dec 12 · 7:00 PM↩️ Restore Autom
+     [2026-12-30] reminder plan: [{"schedule":{"at":"2026-12-31T08:00:00.000Z","allowWhileIdle":true},"isExactNotification":false,"smallIcon":"ic_stat_reptile","group":"corkbark.reminders","threadIdentifier":"corkbark.reminders","id":1618016438,"title":"3 Animals Due Today","body":"Feed Mango, Pebble and Biscuit.","extra":{"tab":"today","wall":"2026-12-31T08:00","day":"2026-12-31","rem":"cb"}},{"schedule":{"at":"2027-01-01T08:00:
+ok   [2026-12-30] no thrown errors
+     [2026-12-30] store calls: getPurchases:inapp, getPurchases:subs, getProducts:inapp, getProducts:subs
+
+## Gave up (0)
+
+## Confusing (1)
+[2026-09-01] a free animal's Details tab carries a Govee card ('Comes with Corkbark Pro' + Add Sensor) on every animal, while the temp tile was made pitch-free on purpose
+
+## Thrown errors (0)
+
+## Synthetic taps / missing fields (1, 1 distinct)
+[data-act="brclutchnew"][data-id="maize"]: NOT ON SCREEN (synthetic tap)
+
+## Timings
+cold start                   n=   41 median=180.9ms p95=562.8ms max=777.3ms
+samples                      n=    1 median=88.3ms p95=88.3ms max=88.3ms
+tab:today                    n=  121 median=9.7ms p95=76.3ms max=128.2ms
+tab:animals                  n=   10 median=10.8ms p95=93.7ms max=93.7ms
+samplesclear                 n=    1 median=5.9ms p95=5.9ms max=5.9ms
+addanimal                    n=    6 median=158.9ms p95=260.5ms max=260.5ms
+guse                         n=    5 median=19.6ms p95=39.6ms max=39.6ms
+picks                        n=    5 median=7.8ms p95=13.4ms max=13.4ms
+add animal                   n=    5 median=18.5ms p95=28.0ms max=28.0ms
+saveadd                      n=    1 median=22.5ms p95=22.5ms max=22.5ms
+tab:more                     n=   21 median=68.4ms p95=105.7ms max=148.2ms
+more:genetics                n=    1 median=78.1ms p95=78.1ms max=78.1ms
+open animal                  n=    2 median=296.2ms p95=296.2ms max=296.2ms
+atab                         n=    1 median=160.1ms p95=160.1ms max=160.1ms
+more:backup                  n=   18 median=54.5ms p95=220.7ms max=220.7ms
+tab:money                    n=    1 median=111.6ms p95=111.6ms max=111.6ms
+sale                         n=    2 median=73.9ms p95=73.9ms max=73.9ms
+open add                     n=    1 median=95.0ms p95=95.0ms max=95.0ms
+add animal (save)            n=    1 median=188.9ms p95=188.9ms max=188.9ms
+more:settings                n=    1 median=56.7ms p95=56.7ms max=56.7ms
+remon                        n=    1 median=5.4ms p95=5.4ms max=5.4ms
+day change redraw            n=   80 median=36.1ms p95=76.5ms max=97.5ms
+Fed                          n=   98 median=1.5ms p95=6.0ms max=24.2ms
+brclutchnew                  n=    1 median=99.6ms p95=99.6ms max=99.6ms
+clutch                       n=    1 median=11.7ms p95=11.7ms max=11.7ms
+more:breeding                n=    1 median=33.7ms p95=33.7ms max=33.7ms
+open clutch                  n=    1 median=20.1ms p95=20.1ms max=20.1ms
+brhatch                      n=    1 median=68.2ms p95=68.2ms max=68.2ms
+hatch                        n=    1 median=9.9ms p95=9.9ms max=9.9ms
+brhatchlings                 n=    1 median=108.6ms p95=108.6ms max=108.6ms
+brmakeall                    n=    1 median=84.9ms p95=84.9ms max=84.9ms
+import                       n=    1 median=178.7ms p95=178.7ms max=178.7ms
+
+
+0 FAIL / 12 checks

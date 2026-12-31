@@ -1,0 +1,26 @@
+{
+ "findings": [],
+ "stepFails": [],
+ "confused": [
+  "A Line C bin can be renamed into Line A's name with no warning: the Line C animals now read as Line A on the Available List and claims"
+ ],
+ "summary": {
+  "bins": 14,
+  "live": 14,
+  "log": 1302,
+  "filesKB": 2568,
+  "perFileKB": {
+   "fishroom/journal.json": 0,
+   "fishroom/tanks.json.new": 16.4,
+   "fishroom/tanks.json": 16.4,
+   "fishroom/log.json.new": 523,
+   "fishroom/log.json": 523,
+   "fishroom/auto-backup.json.new": 506.3,
+   "fishroom/auto-backup.json": 506.3,
+   "fishroom/auto-backup.prev.json": 474.4,
+   "fishroom/buyers.json": 0.1,
+   "fishroom/deleted.json.new": 1,
+   "fishroom/deleted.json": 1
+  }
+ }
+}

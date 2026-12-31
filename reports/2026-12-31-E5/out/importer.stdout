@@ -1,0 +1,59 @@
+{
+ "findings": [
+  {
+   "label": "DATA",
+   "title": "Count differs from what the keeper logged",
+   "detail": "Dairy Cow: app 35 (stored 35), keeper's book 40",
+   "n": 1,
+   "days": [
+    4
+   ],
+   "first": "2027-01-05"
+  },
+  {
+   "label": "CONFUSING",
+   "title": "Undo Last Import deletes the sales logged on the imported colonies, and its sheet doesn't say so",
+   "detail": "Money sales 1 → 0 ($45 gone); sheet: (closed)",
+   "n": 1,
+   "days": [
+    10
+   ],
+   "first": "2027-01-11"
+  },
+  {
+   "label": "DATA",
+   "title": "Animals of one line went into another line's bin (split)",
+   "detail": "Dairy Cow (own-dc) → Dairy Cow #2 (imp2-Dairy Cow #2)",
+   "n": 50,
+   "days": [
+    11,
+    12,
+    13,
+    14,
+    15,
+    16
+   ],
+   "first": "2027-01-12"
+  }
+ ],
+ "stepFails": [],
+ "confused": [],
+ "summary": {
+  "bins": 84,
+  "live": 84,
+  "log": 2620,
+  "filesKB": 6176,
+  "perFileKB": {
+   "fishroom/journal.json": 0,
+   "fishroom/tanks.json.new": 88.3,
+   "fishroom/tanks.json": 88.3,
+   "fishroom/log.json.new": 1079,
+   "fishroom/log.json": 1079,
+   "fishroom/auto-backup.json.new": 1251.7,
+   "fishroom/auto-backup.json": 1251.7,
+   "fishroom/auto-backup.prev.json": 1118.7,
+   "fishroom/deleted.json.new": 109.6,
+   "fishroom/deleted.json": 109.6
+  }
+ }
+}

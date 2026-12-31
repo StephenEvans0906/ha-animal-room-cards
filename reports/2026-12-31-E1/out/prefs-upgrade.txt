@@ -1,0 +1,245 @@
+# R11 part U: view preferences across the update to the new look (main ?)
+
+## Siphon sip-ios100 (096de95 Siphon iPhone 1.0 (build 5010)) -> main
+notes: sort set by the old Sort Tanks sheet (✅ Sorted By Size); Money This Year + Group By Item by the old card's own _setMoneyPer / _saveMoneyView; moneyTile by its own setter
+old phone's choices: {"arc/fish-room-card/pref.moneyView":"{\"preset\":\"thisYear\",\"tab\":\"item\"}","fishroom/pref.firstLog":"1","fishroom/pref.moneyTile":"small","fishroom/pref.tankSort":"{\"mode\":\"size\",\"order\":[]}"}
+old Tanks order (uids): local-mxhqtkre-6-s60rmb,local-mxhqtjh3-1-hqd2vf,local-mxhqtk4y-4-b1bjj5,local-mxhqtlck-9-6t47iu,local-mxhqtlxr-b-vef7ky; old Money opens on {"k":"year","a":"2026"} / item
+ok   main starts with no page error
+ok   main changes no stored view choice at start (4 keys)
+ok   Tanks order the same in the sort picked (5 tanks)
+ok   the new look's List / Photo Cards switch shows (cards; 1 photos on this phone)
+ok   the switch matches what is drawn (photo cards)
+ok   Money opens on {"k":"year","a":"2026"} / item
+ok   the Money tab draws This Year and Group By Item (label "2026", Group By item)
+ok   Money On The Main Page is still read as Always Small ("small")
+
+## Siphon sip-ios101 (42ce1fd Siphon iPhone 1.0.1 (5021)) -> main
+notes: sort set by the old Sort Tanks sheet (✅ Sorted By Size); Money This Year + Group By Item by the old card's own _setMoneyPer / _saveMoneyView; moneyTile by its own setter
+old phone's choices: {"arc/fish-room-card/pref.moneyView":"{\"preset\":\"thisYear\",\"tab\":\"item\"}","fishroom/pref.firstLog":"1","fishroom/pref.moneyTile":"small","fishroom/pref.tankSort":"{\"mode\":\"size\",\"order\":[]}"}
+old Tanks order (uids): local-mxhqtjfw-1-hozu54,local-mxhqtk29-4-kfxv2o,local-mxhqtkos-6-v898g2,local-mxhqtlae-9-aoos1g,local-mxhqtlx2-b-hvkigw; old Money opens on {"k":"year","a":"2026"} / item
+ok   main starts with no page error
+ok   main changes no stored view choice at start (4 keys)
+ok   Tanks order the same in the sort picked (5 tanks)
+ok   the new look's List / Photo Cards switch shows (list; 0 photos on this phone)
+ok   the switch matches what is drawn (list)
+ok   Money opens on {"k":"year","a":"2026"} / item
+ok   the Money tab draws This Year and Group By Item (label "2026", Group By item)
+ok   Money On The Main Page is still read as Always Small ("small")
+
+## Siphon sip-ios102 (7ea6f9c Siphon iPhone 1.0.2 (5034)) -> main
+notes: sort set by the old Sort Tanks sheet (✅ Sorted By Size); Money This Year + Group By Item by the old card's own _setMoneyPer / _saveMoneyView; moneyTile by its own setter
+old phone's choices: {"arc/fish-room-card/pref.moneyView":"{\"preset\":\"thisYear\",\"tab\":\"item\"}","fishroom/pref.firstLog":"1","fishroom/pref.moneyTile":"small","fishroom/pref.tankSort":"{\"mode\":\"size\",\"order\":[]}"}
+old Tanks order (uids): local-mxhqtjhk-1-zs9c0m,local-mxhqtk3d-4-9ugar8,local-mxhqtkpc-6-ormwhl,local-mxhqtlaa-9-r0fysr,local-mxhqtlvf-b-x4yuv0; old Money opens on {"k":"year","a":"2026"} / item
+ok   main starts with no page error
+ok   main changes no stored view choice at start (4 keys)
+ok   Tanks order the same in the sort picked (5 tanks)
+ok   the new look's List / Photo Cards switch shows (list; 0 photos on this phone)
+ok   the switch matches what is drawn (list)
+ok   Money opens on {"k":"year","a":"2026"} / item
+ok   the Money tab draws This Year and Group By Item (label "2026", Group By item)
+ok   Money On The Main Page is still read as Always Small ("small")
+
+## Siphon sip-ios104 (0fb5573e Siphon iPhone 1.0.4 (5039)) -> main
+notes: sort set by the old Sort Tanks sheet (✅ Sorted By Size); Money This Year + Group By Item by the old card's own _setMoneyPer / _saveMoneyView; moneyTile by its own setter
+old phone's choices: {"arc/fish-room-card/pref.moneyView":"{\"preset\":\"thisYear\",\"tab\":\"item\"}","fishroom/pref.firstLog":"1","fishroom/pref.moneyTile":"small","fishroom/pref.tankSort":"{\"mode\":\"size\",\"order\":[]}"}
+old Tanks order (uids): local-mxhqtjh6-1-po50zz,local-mxhqtk3a-4-iuyuo0,local-mxhqtkp3-6-0ju4th,local-mxhqtl9y-9-0nzhrn,local-mxhqtluq-b-cedwl2; old Money opens on {"k":"year","a":"2026"} / item
+ok   main starts with no page error
+ok   main changes no stored view choice at start (4 keys)
+ok   Tanks order the same in the sort picked (5 tanks)
+ok   the new look's List / Photo Cards switch shows (list; 0 photos on this phone)
+ok   the switch matches what is drawn (list)
+ok   Money opens on {"k":"year","a":"2026"} / item
+ok   the Money tab draws This Year and Group By Item (label "2026", Group By item)
+ok   Money On The Main Page is still read as Always Small ("small")
+
+## Siphon sip-ios105 (072a186f Siphon iPhone 1.0.5 (5040, in App Review)) -> main
+notes: sort set by the old Sort Tanks sheet (✅ Sorted By Size); Money This Year + Group By Item by the old card's own _setMoneyPer / _saveMoneyView; moneyTile by its own setter
+old phone's choices: {"arc/fish-room-card/pref.moneyView":"{\"preset\":\"thisYear\",\"tab\":\"item\"}","fishroom/pref.firstLog":"1","fishroom/pref.moneyTile":"small","fishroom/pref.tankSort":"{\"mode\":\"size\",\"order\":[]}"}
+old Tanks order (uids): local-mxhqtjgr-1-slbl87,local-mxhqtk2x-4-b2je6n,local-mxhqtkph-6-ijf6lv,local-mxhqtlam-9-kr3pap,local-mxhqtlvy-b-awa8ml; old Money opens on {"k":"year","a":"2026"} / item
+ok   main starts with no page error
+ok   main changes no stored view choice at start (4 keys)
+ok   Tanks order the same in the sort picked (5 tanks)
+ok   the new look's List / Photo Cards switch shows (list; 0 photos on this phone)
+ok   the switch matches what is drawn (list)
+ok   Money opens on {"k":"year","a":"2026"} / item
+ok   the Money tab draws This Year and Group By Item (label "2026", Group By item)
+ok   Money On The Main Page is still read as Always Small ("small")
+
+## Siphon sip-p108 (e2ac8b8 Siphon Play 1.0.8 (8)) -> main
+notes: sort set by the old Sort Tanks sheet (✅ Sorted By Size); Money This Year + Group By Item by the old card's own _setMoneyPer / _saveMoneyView; moneyTile by its own setter
+old phone's choices: {"arc/fish-room-card/pref.moneyView":"{\"preset\":\"thisYear\",\"tab\":\"item\"}","fishroom/pref.firstLog":"1","fishroom/pref.moneyTile":"small","fishroom/pref.tankSort":"{\"mode\":\"size\",\"order\":[]}"}
+old Tanks order (uids): local-mxhqtkob-6-27x24u,local-mxhqtjg7-1-lf25dr,local-mxhqtk2c-4-8n5gx5,local-mxhqtl9x-9-n9sw7s,local-mxhqtluz-b-rux3dl; old Money opens on {"k":"year","a":"2026"} / item
+ok   main starts with no page error
+ok   main changes no stored view choice at start (4 keys)
+ok   Tanks order the same in the sort picked (5 tanks)
+ok   the new look's List / Photo Cards switch shows (cards; 1 photos on this phone)
+ok   the switch matches what is drawn (photo cards)
+ok   Money opens on {"k":"year","a":"2026"} / item
+ok   the Money tab draws This Year and Group By Item (label "2026", Group By item)
+ok   Money On The Main Page is still read as Always Small ("small")
+
+## Siphon sip-p109 (9211d25 Siphon Play 1.0.9 (9)) -> main
+notes: sort set by the old Sort Tanks sheet (✅ Sorted By Size); Money This Year + Group By Item by the old card's own _setMoneyPer / _saveMoneyView; moneyTile by its own setter
+old phone's choices: {"arc/fish-room-card/pref.moneyView":"{\"preset\":\"thisYear\",\"tab\":\"item\"}","fishroom/pref.firstLog":"1","fishroom/pref.moneyTile":"small","fishroom/pref.tankSort":"{\"mode\":\"size\",\"order\":[]}"}
+old Tanks order (uids): local-mxhqtjhm-1-n20csq,local-mxhqtk3y-4-0ay9wd,local-mxhqtkrx-6-00xpwh,local-mxhqtldn-9-na3zp8,local-mxhqtm2a-b-yqpg1s; old Money opens on {"k":"year","a":"2026"} / item
+ok   main starts with no page error
+ok   main changes no stored view choice at start (4 keys)
+ok   Tanks order the same in the sort picked (5 tanks)
+ok   the new look's List / Photo Cards switch shows (list; 0 photos on this phone)
+ok   the switch matches what is drawn (list)
+ok   Money opens on {"k":"year","a":"2026"} / item
+ok   the Money tab draws This Year and Group By Item (label "2026", Group By item)
+ok   Money On The Main Page is still read as Always Small ("small")
+
+## Siphon sip-p110 (237256f Siphon Play 1.0.10 (10)) -> main
+notes: sort set by the old Sort Tanks sheet (✅ Sorted By Size); Money This Year + Group By Item by the old card's own _setMoneyPer / _saveMoneyView; moneyTile by its own setter
+old phone's choices: {"arc/fish-room-card/pref.moneyView":"{\"preset\":\"thisYear\",\"tab\":\"item\"}","fishroom/pref.firstLog":"1","fishroom/pref.moneyTile":"small","fishroom/pref.tankSort":"{\"mode\":\"size\",\"order\":[]}"}
+old Tanks order (uids): local-mxhqtjg3-1-3jf5k5,local-mxhqtk26-4-twmwii,local-mxhqtknd-6-twtl8c,local-mxhqtl7h-9-nz20py,local-mxhqtlss-b-037nyl; old Money opens on {"k":"year","a":"2026"} / item
+ok   main starts with no page error
+ok   main changes no stored view choice at start (4 keys)
+ok   Tanks order the same in the sort picked (5 tanks)
+ok   the new look's List / Photo Cards switch shows (list; 0 photos on this phone)
+ok   the switch matches what is drawn (list)
+ok   Money opens on {"k":"year","a":"2026"} / item
+ok   the Money tab draws This Year and Group By Item (label "2026", Group By item)
+ok   Money On The Main Page is still read as Always Small ("small")
+
+## Siphon room-p25 (25463a7 Siphon Play 1.0.12 (12), Corkbark Play 9, Leaflitter Play 10) -> main
+notes: sort set by the old Sort Tanks sheet (✅ Sorted By Size); Money This Year + Group By Item by the old card's own _setMoneyPer / _saveMoneyView; moneyTile by its own setter
+old phone's choices: {"arc/fish-room-card/pref.moneyView":"{\"preset\":\"thisYear\",\"tab\":\"item\"}","fishroom/pref.firstLog":"1","fishroom/pref.moneyTile":"small","fishroom/pref.tankSort":"{\"mode\":\"size\",\"order\":[]}"}
+old Tanks order (uids): local-mxhqtjj0-1-q5x54v,local-mxhqtk6k-4-8m7ug6,local-mxhqtkt8-6-hup69z,local-mxhqtlfu-9-y2htf5,local-mxhqtm25-b-vohjyh; old Money opens on {"k":"year","a":"2026"} / item
+ok   main starts with no page error
+ok   main changes no stored view choice at start (4 keys)
+ok   Tanks order the same in the sort picked (5 tanks)
+ok   the new look's List / Photo Cards switch shows (list; 0 photos on this phone)
+ok   the switch matches what is drawn (list)
+ok   Money opens on {"k":"year","a":"2026"} / item
+ok   the Money tab draws This Year and Group By Item (label "2026", Group By item)
+ok   Money On The Main Page is still read as Always Small ("small")
+(Siphon room-p56: no state-old-room-p56.json or no room-p56: skipped)
+(Siphon room-ios100: no state-old-room-ios100.json or no room-ios100: skipped)
+(Siphon room-ios101: no state-old-room-ios101.json or no room-ios101: skipped)
+(Siphon room-ios102: no state-old-room-ios102.json or no room-ios102: skipped)
+(Corkbark sip-ios100: no state-cork-sip-ios100.json or no build: skipped)
+(Corkbark sip-ios101: no state-cork-sip-ios101.json or no build: skipped)
+(Corkbark sip-ios102: no state-cork-sip-ios102.json or no build: skipped)
+(Corkbark sip-ios104: no state-cork-sip-ios104.json or no build: skipped)
+(Corkbark sip-ios105: no state-cork-sip-ios105.json or no build: skipped)
+(Corkbark sip-p108: no state-cork-sip-p108.json or no build: skipped)
+(Corkbark sip-p109: no state-cork-sip-p109.json or no build: skipped)
+(Corkbark sip-p110: no state-cork-sip-p110.json or no build: skipped)
+
+## Corkbark room-p25 (25463a7 Siphon Play 1.0.12 (12), Corkbark Play 9, Leaflitter Play 10) -> main
+old phone's per-phone keys: {"corkbark/hints":"{\"first\":1}","corkbark/pref.vet":"{\"name\":\"Dr Lee\",\"phone\":\"555-0101\"}"}
+ok   main starts with no page error
+ok   main changes no per-phone key at start (2 keys; hints {"first":1})
+ok   no saved choice opens as List, the new look's default (list)
+ok   the same animals in the same order (3)
+ok   Photo Cards picked in main is kept over a restart (✅ Showing Animals As Photo Cards)
+ok   the other keys are still as the old phone stored them
+
+## Corkbark room-p56 (f87bdf5 Corkbark Play 5, Leaflitter Play 6) -> main
+old phone's per-phone keys: {"corkbark/hints":"{\"first\":1}","corkbark/pref.vet":"{\"name\":\"Dr Lee\",\"phone\":\"555-0101\"}"}
+ok   main starts with no page error
+ok   main changes no per-phone key at start (2 keys; hints {"first":1})
+ok   no saved choice opens as List, the new look's default (list)
+ok   the same animals in the same order (3)
+ok   Photo Cards picked in main is kept over a restart (✅ Showing Animals As Photo Cards)
+ok   the other keys are still as the old phone stored them
+
+## Corkbark room-ios100 (e22d587 Corkbark and Leaflitter iPhone 1.0 (5030, 5031)) -> main
+old phone's per-phone keys: {"corkbark/hints":"{\"first\":1}","corkbark/pref.vet":"{\"name\":\"Dr Lee\",\"phone\":\"555-0101\"}"}
+ok   main starts with no page error
+ok   main changes no per-phone key at start (2 keys; hints {"first":1})
+ok   no saved choice opens as List, the new look's default (list)
+ok   the same animals in the same order (3)
+ok   Photo Cards picked in main is kept over a restart (✅ Showing Animals As Photo Cards)
+ok   the other keys are still as the old phone stored them
+
+## Corkbark room-ios101 (ab24e9ea Corkbark and Leaflitter iPhone 1.0.1 (5036, 5037)) -> main
+old phone's per-phone keys: {"corkbark/hints":"{\"first\":1}","corkbark/pref.vet":"{\"name\":\"Dr Lee\",\"phone\":\"555-0101\"}"}
+ok   main starts with no page error
+ok   main changes no per-phone key at start (2 keys; hints {"first":1})
+ok   no saved choice opens as List, the new look's default (list)
+ok   the same animals in the same order (3)
+ok   Photo Cards picked in main is kept over a restart (✅ Showing Animals As Photo Cards)
+ok   the other keys are still as the old phone stored them
+
+## Corkbark room-ios102 (55097aa9 Leaflitter iPhone 1.0.2 (5042, in review), Corkbark 1.0.2 (built)) -> main
+old phone's per-phone keys: {"corkbark/hints":"{\"first\":1}","corkbark/pref.vet":"{\"name\":\"Dr Lee\",\"phone\":\"555-0101\"}"}
+ok   main starts with no page error
+ok   main changes no per-phone key at start (2 keys; hints {"first":1})
+ok   no saved choice opens as List, the new look's default (list)
+ok   the same animals in the same order (3)
+ok   Photo Cards picked in main is kept over a restart (✅ Showing Animals As Photo Cards)
+ok   the other keys are still as the old phone stored them
+(Leaflitter sip-ios100: no state-leaf-sip-ios100.json or no build: skipped)
+(Leaflitter sip-ios101: no state-leaf-sip-ios101.json or no build: skipped)
+(Leaflitter sip-ios102: no state-leaf-sip-ios102.json or no build: skipped)
+(Leaflitter sip-ios104: no state-leaf-sip-ios104.json or no build: skipped)
+(Leaflitter sip-ios105: no state-leaf-sip-ios105.json or no build: skipped)
+(Leaflitter sip-p108: no state-leaf-sip-p108.json or no build: skipped)
+(Leaflitter sip-p109: no state-leaf-sip-p109.json or no build: skipped)
+(Leaflitter sip-p110: no state-leaf-sip-p110.json or no build: skipped)
+
+## Leaflitter room-p25 (25463a7 Siphon Play 1.0.12 (12), Corkbark Play 9, Leaflitter Play 10) -> main
+ok   [no choice] main changes no stored choice at start ({"arc/isopod-room-card/pref.moneyView":"{\"preset\":\"lastYear\"}"})
+ok   [no choice] the colonies show as a List (the new look's default; the old build showed its tile grid) (switch list)
+ok   [no choice] See All Money opens on the old phone's period ({"k":"year","a":"2025"})
+ok   [list] main changes no stored choice at start ({"arc/isopod-room-card/pref.moneyView":"{\"preset\":\"lastYear\"}","isopod/view":"list"})
+ok   [list] the colonies show as a List as picked (switch list)
+ok   [list] See All Money opens on the old phone's period ({"k":"year","a":"2025"})
+ok   Photo Cards picked in main is kept over a restart (stored "tiles")
+ok   [tiles] main changes no stored choice at start ({"arc/isopod-room-card/pref.moneyView":"{\"preset\":\"lastYear\"}","isopod/view":"tiles"})
+ok   [tiles] the colonies show as Photo Cards as picked (switch cards)
+ok   [tiles] See All Money opens on the old phone's period ({"k":"year","a":"2025"})
+
+## Leaflitter room-p56 (f87bdf5 Corkbark Play 5, Leaflitter Play 6) -> main
+ok   [no choice] main changes no stored choice at start ({"arc/isopod-room-card/pref.moneyView":"{\"preset\":\"lastYear\"}"})
+ok   [no choice] the colonies show as a List (the new look's default; the old build showed its tile grid) (switch list)
+ok   [no choice] See All Money opens on the old phone's period ({"k":"year","a":"2025"})
+ok   [list] main changes no stored choice at start ({"arc/isopod-room-card/pref.moneyView":"{\"preset\":\"lastYear\"}","isopod/view":"list"})
+ok   [list] the colonies show as a List as picked (switch list)
+ok   [list] See All Money opens on the old phone's period ({"k":"year","a":"2025"})
+ok   Photo Cards picked in main is kept over a restart (stored "tiles")
+ok   [tiles] main changes no stored choice at start ({"arc/isopod-room-card/pref.moneyView":"{\"preset\":\"lastYear\"}","isopod/view":"tiles"})
+ok   [tiles] the colonies show as Photo Cards as picked (switch cards)
+ok   [tiles] See All Money opens on the old phone's period ({"k":"year","a":"2025"})
+
+## Leaflitter room-ios100 (e22d587 Corkbark and Leaflitter iPhone 1.0 (5030, 5031)) -> main
+ok   [no choice] main changes no stored choice at start ({"arc/isopod-room-card/pref.moneyView":"{\"preset\":\"lastYear\"}"})
+ok   [no choice] the colonies show as a List (the new look's default; the old build showed its tile grid) (switch list)
+ok   [no choice] See All Money opens on the old phone's period ({"k":"year","a":"2025"})
+ok   [list] main changes no stored choice at start ({"arc/isopod-room-card/pref.moneyView":"{\"preset\":\"lastYear\"}","isopod/view":"list"})
+ok   [list] the colonies show as a List as picked (switch list)
+ok   [list] See All Money opens on the old phone's period ({"k":"year","a":"2025"})
+ok   Photo Cards picked in main is kept over a restart (stored "tiles")
+ok   [tiles] main changes no stored choice at start ({"arc/isopod-room-card/pref.moneyView":"{\"preset\":\"lastYear\"}","isopod/view":"tiles"})
+ok   [tiles] the colonies show as Photo Cards as picked (switch cards)
+ok   [tiles] See All Money opens on the old phone's period ({"k":"year","a":"2025"})
+
+## Leaflitter room-ios101 (ab24e9ea Corkbark and Leaflitter iPhone 1.0.1 (5036, 5037)) -> main
+ok   [no choice] main changes no stored choice at start ({"arc/isopod-room-card/pref.moneyView":"{\"preset\":\"lastYear\"}"})
+ok   [no choice] the colonies show as a List (the new look's default; the old build showed its tile grid) (switch list)
+ok   [no choice] See All Money opens on the old phone's period ({"k":"year","a":"2025"})
+ok   [list] main changes no stored choice at start ({"arc/isopod-room-card/pref.moneyView":"{\"preset\":\"lastYear\"}","isopod/view":"list"})
+ok   [list] the colonies show as a List as picked (switch list)
+ok   [list] See All Money opens on the old phone's period ({"k":"year","a":"2025"})
+ok   Photo Cards picked in main is kept over a restart (stored "tiles")
+ok   [tiles] main changes no stored choice at start ({"arc/isopod-room-card/pref.moneyView":"{\"preset\":\"lastYear\"}","isopod/view":"tiles"})
+ok   [tiles] the colonies show as Photo Cards as picked (switch cards)
+ok   [tiles] See All Money opens on the old phone's period ({"k":"year","a":"2025"})
+
+## Leaflitter room-ios102 (55097aa9 Leaflitter iPhone 1.0.2 (5042, in review), Corkbark 1.0.2 (built)) -> main
+ok   [no choice] main changes no stored choice at start ({"arc/isopod-room-card/pref.moneyView":"{\"preset\":\"lastYear\"}"})
+ok   [no choice] the colonies show as a List (the new look's default; the old build showed its tile grid) (switch list)
+ok   [no choice] See All Money opens on the old phone's period ({"k":"year","a":"2025"})
+ok   [list] main changes no stored choice at start ({"arc/isopod-room-card/pref.moneyView":"{\"preset\":\"lastYear\"}","isopod/view":"list"})
+ok   [list] the colonies show as a List as picked (switch list)
+ok   [list] See All Money opens on the old phone's period ({"k":"year","a":"2025"})
+ok   Photo Cards picked in main is kept over a restart (stored "tiles")
+ok   [tiles] main changes no stored choice at start ({"arc/isopod-room-card/pref.moneyView":"{\"preset\":\"lastYear\"}","isopod/view":"tiles"})
+ok   [tiles] the colonies show as Photo Cards as picked (switch cards)
+ok   [tiles] See All Money opens on the old phone's period ({"k":"year","a":"2025"})
+
+0 FAIL

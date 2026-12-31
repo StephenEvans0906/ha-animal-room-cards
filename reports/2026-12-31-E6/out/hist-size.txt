@@ -1,0 +1,3 @@
+points 2329 bytes 43820
+addHist on a full history x1000: 192 ms
+addHist same half hour x1000: 35 ms

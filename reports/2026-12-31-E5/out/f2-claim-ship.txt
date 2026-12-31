@@ -1,0 +1,7 @@
+claim: 💵 Paid: Alex · 2 × Zebra
+Sale form from the claim: Total Received = 60 · How Many = 20 · Shipped row open: true
+hint: Shipping Charged is part of Total Received; Postage Paid counts as Spent.
+after typing Shipping Charged 10: Total Received = 60
+saved: ✅ Logged: Jan 5 · Zebra · Sold 20 · $60 · 📦 Shipped Jan 5 · $10 Shipping Charged · $8.50 Postage · Count Now 60 · 🔖 Alex's Claim Closed
+Money: In $60 (of it Shipping Charged $10) · Spent $8.5 (postage $8.5) · Net $51.5
+BAD  the buyer paid $60 for the starters + $10 shipping = $70, but Money says $60 In incl. $10 shipping

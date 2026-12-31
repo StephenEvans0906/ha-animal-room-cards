@@ -1,0 +1,4 @@
+✗ Pick Your Sensor: two sensors with the same name can be told apart :: ["Gecko TankH5179","Gecko TankH5179"]
+✓ each animal reads its own device (by Govee's device id) :: ["🌡️ 80.0°F · 💧 40%Updated Just Now · 📡 Govee CloudRefresh📥 Log It","🌡️ 90.0°F · 💧 60%Updated Just Now · 📡 Govee CloudRefresh📥 Log It"]
+
+r8-cloud-same-name: 1 ✓, 1 ✗ (✗ = a finding or a failed expectation; see report)

@@ -1,0 +1,62 @@
+D0 2027-01-01: reminders: 🔔 Reminders On: 9:00 AM On Days Something Is Due
+D0 2027-01-01: pending after turning on: [{"id":2014032703,"at":"2027-01-02T09:00","title":"🪲 1 Colony To Tend: Misting 1","body":"Misting: Temperate White Springtails"},{"id":1997255084,"at":"2027-01-03T09:00","title":"🪲 1 Colony To Tend: Misting 1","body":"Misting: Temperate White Springtails"},{"id":1980477465,"at":"2027-01-04T09:00","title":"🪲 8 Colonies To Tend: Misting 8","body":"Misting: Dairy Cow, Magic Potion, Panda King, Powder Orange, Rubber Ducky, Spanish Orange, Zebra, Te"},{"id":1963699846,"at":"2027-01-05T09:00","title":"🪲 1 Colony To Tend: Misting 1","body":"Misting: Temperate White Springtails"}]
+D1 2027-01-02: Log All Due 1: ✅ Tended 1 Bin: 1 Job Done + Looks Fine
+D3 2027-01-04: Log All Due 7: ✅ Tended 7 Bins: 7 Jobs Done + Looks Fine
+D4 2027-01-05: round: 9
+D6 2027-01-07: round: 10
+D7 2027-01-08: Log All Due 1: ✅ Tended 1 Bin: 1 Job Done + Looks Fine
+D9 2027-01-10: Log All Due 2: ✅ Tended 2 Bins: 2 Jobs Done + Looks Fine
+D10 2027-01-11: Log All Due 6: ✅ Tended 6 Bins: 6 Jobs Done + Looks Fine
+D12 2027-01-13: Log All Due 2: ✅ Tended 2 Bins: 2 Jobs Done + Looks Fine
+D13 2027-01-14: round: 9
+D14 2027-01-15: Log All Due 7: ✅ Tended 7 Bins: 7 Jobs Done + Looks Fine
+D15 2027-01-16: Log All Due 2: ✅ Tended 2 Bins: 2 Jobs Done + Looks Fine
+D16 2027-01-17: round: 9
+D17 2027-01-18: round: 13
+D18 2027-01-19: Log All Due 2: ✅ Tended 2 Bins: 2 Jobs Done + Looks Fine
+D19 2027-01-20: Log All Due 1: ✅ Tended 1 Bin: 1 Job Done + Looks Fine
+D20 2027-01-21: More Away row: Away ModeOff
+D20 2027-01-21: away on: ✅ Away Mode On: Back Sat, Feb 20
+D20 2027-01-21: pending reminders now (0): []
+D20 2027-01-21: SCREEN Today with Away Mode on, the day before leaving: Today Log All Due 🌿 All Caught Up Every colony is tended. Nice work. Log Something ✈️ Going Away? 🌡️ Room Temperature Check it against 8 colonies' ranges Log Colonies Today Log Money More || SHEET: 
+D35 2027-02-05: SCREEN Today mid-trip (Away Mode): Today Log All Due By Bin By Job ✈️ Away Until Fri, Feb 19 Nothing shows as late while you're away, and reminders wait until you're back. Care due on these days shows on Sat, Feb 20. I'm Back Pet Sitter Sheet 🌡️ Room Temperature Check it against 8 colonies' ranges Log Colonies Today Log Money More || SHEET: 
+D50 2027-02-20: SCREEN Today, first day back (Away Mode): Today Log All Due (23) 👋 Welcome Back Got It While you were away (Jan 22 – Feb 19): nothing was logged for those days. 23 things need care now, listed below. To log what the sitter did, open the colony and set the entry's date, so its schedule carries on from that day. By Bin By Job 0 Of 23 Done Your Bins 8 Bins Mark All Done Dairy Cow Mark All Done Misted + Fed Due Today Protein (e.g. Fish Flakes) Due Today Top Up Leaf Litter Due Today Looks Fine Magic Potion Mark All Done Misted + Fed Due Today Protein (e.g. Fish Flakes) Due Today Top Up Leaf Litter Due Today Looks Fine Panda King Mark All Done Misted + Fed Due Today Protein (e.g. Fish Flakes) Due Today Top Up Leaf Litter Due Today Looks Fine Powder Orange Mark All Done Misted + Fed Due Today Protein (e.g. Fish Flakes) Due Today Top Up Leaf Litter Due Today Looks Fine Rubber Ducky Mark All Done Misted + Fed Due Today Protein (e.g. Fish Flakes) Due Today Top Up Leaf Litter Due Today Looks Fine Spanish Orange Mark All Done Misted + Fed Due Today Protein (e.g. Fish Flakes) Due Today Top Up Leaf Litter Due Today Looks Fine Temperate White Springtails Mark All Done Misted + Fed Due Today Top Up Leaf Litter Due Today Looks Fine Zebra Mark All Done Misted + Fed Due Today Protein (e.g. Fish Flakes) Due Today Top Up Leaf Litter Due Today Looks Fine Log Something ✈️ Going Away? 🌡️ Room Temperature Check it against 8 colonies' ranges Log Colonies Today 23 , 23 Due Log Money More || SHEET: 
+D50 2027-02-20: More Away row after the trip: Away ModeOff
+D50 2027-02-20: pending after the trip (13): [{"id":317261911,"at":"2027-02-21T09:00","title":"🪲 8 Colonies To Tend: Misting 8 · Protein 7 · Top-Up 8","body":"Misting: Dairy Cow, Magic Potion, Panda King, Powder Orange, Rubber Ducky, Spanish Orange, Temperate"},{"id":334039530,"at":"2027-02-22T09:00","title":"🪲 8 Colonies To Tend: Misting 8 · Protein 7 · Top-Up 8","body":"Misting: Dairy Cow, Magic Potion, Panda King, Powder Orange, Rubber Ducky, Spanish Orange, Temperate"},{"id":350817149,"at":"2027-02-23T09:00","title":"🪲 8 Colonies To Tend: Misting 8 · Protein 7 · Top-Up 8","body":"Misting: Dairy Cow, Magic Potion, Panda King, Powder Orange, Rubber Ducky, Spanish Orange, Temperate"}]
+D50 2027-02-20: Log All Due 23: ✅ Tended 8 Bins: 23 Jobs Done + Looks Fine
+D53 2027-02-23: round: 11
+D56 2027-02-26: Log All Due 3: ✅ Tended 3 Bins: 3 Jobs Done + Looks Fine
+D57 2027-02-27: Log All Due 5: ✅ Tended 5 Bins: 5 Jobs Done + Looks Fine
+D59 2027-03-01: Log All Due 3: ✅ Tended 3 Bins: 3 Jobs Done + Looks Fine
+D62 2027-03-04: Log All Due 3: ✅ Tended 3 Bins: 3 Jobs Done + Looks Fine
+D64 2027-03-06: Log All Due 12: ✅ Tended 7 Bins: 12 Jobs Done + Looks Fine
+D65 2027-03-07: Log All Due 3: ✅ Tended 3 Bins: 3 Jobs Done + Looks Fine
+D68 2027-03-10: round: 11
+D71 2027-03-13: Log All Due 8: ✅ Tended 8 Bins: 8 Jobs Done + Looks Fine
+D74 2027-03-16: Log All Due 3: ✅ Tended 3 Bins: 3 Jobs Done + Looks Fine
+D77 2027-03-19: round: 11
+D78 2027-03-20: Log All Due 12: ✅ Tended 7 Bins: 12 Jobs Done + Looks Fine
+D80 2027-03-22: Log All Due 11: ✅ Tended 8 Bins: 11 Jobs Done + Looks Fine
+D110 2027-04-21: SCREEN Today after 29 days away without Away Mode: Today Log All Due (23) ✈️ Were You Away? You last opened Leaflitter on Mon, Mar 22. Mark Mar 23 – Apr 20 as away, so those days don't count as missed care. Mark The Gap As Away No Thanks By Bin By Job 0 Of 23 Done Your Bins 8 Bins Mark All Done Dairy Cow Mark All Done Misted + Fed Due Today Protein (e.g. Fish Flakes) Due Today Top Up Leaf Litter Due Today Looks Fine Magic Potion Mark All Done Misted + Fed Due Today Protein (e.g. Fish Flakes) Due Today Top Up Leaf Litter Due Today Looks Fine Panda King Mark All Done Misted + Fed Due Today Protein (e.g. Fish Flakes) Due Today Top Up Leaf Litter Due Today Looks Fine Powder Orange Mark All Done Misted + Fed Due Today Protein (e.g. Fish Flakes) Due Today Top Up Leaf Litter Due Today Looks Fine Rubber Ducky Mark All Done Misted + Fed Due Today Protein (e.g. Fish Flakes) Due Today Top Up Leaf Litter Due Today Looks Fine Spanish Orange Mark All Done Misted + Fed Due Today Protein (e.g. Fish Flakes) Due Today Top Up Leaf Litter Due Today Looks Fine Temperate White Springtails Mark All Done Misted + Fed Due Today Top Up Leaf Litter Due Today Looks Fine Zebra Mark All Done Misted + Fed Due Today Protein (e.g. Fish Flakes) Due Today Top Up Leaf Litter Due Today Looks Fine Log Something ✈️ Going Away? 🌡️ Room Temperature Check it against 8 colonies' ranges Log Colonies Today 23 , 23 Due Log Money More || SHEET: 
+D110 2027-04-21: gap marked: ✅ Marked Mar 23 – Apr 20 As Away
+D110 2027-04-21: SCREEN Today after Mark The Gap As Away: Today Log All Due (23) 👋 Welcome Back Got It While you were away (Mar 23 – Apr 20): nothing was logged for those days. 23 things need care now, listed below. To log what the sitter did, open the colony and set the entry's date, so its schedule carries on from that day. By Bin By Job 0 Of 23 Done Your Bins 8 Bins Mark All Done Dairy Cow Mark All Done Misted + Fed Due Today Protein (e.g. Fish Flakes) Due Today Top Up Leaf Litter Due Today Looks Fine Magic Potion Mark All Done Misted + Fed Due Today Protein (e.g. Fish Flakes) Due Today Top Up Leaf Litter Due Today Looks Fine Panda King Mark All Done Misted + Fed Due Today Protein (e.g. Fish Flakes) Due Today Top Up Leaf Litter Due Today Looks Fine Powder Orange Mark All Done Misted + Fed Due Today Protein (e.g. Fish Flakes) Due Today Top Up Leaf Litter Due Today Looks Fine Rubber Ducky Mark All Done Misted + Fed Due Today Protein (e.g. Fish Flakes) Due Today Top Up Leaf Litter Due Today Looks Fine Spanish Orange Mark All Done Misted + Fed Due Today Protein (e.g. Fish Flakes) Due Today Top Up Leaf Litter Due Today Looks Fine Temperate White Springtails Mark All Done Misted + Fed Due Today Top Up Leaf Litter Due Today Looks Fine Zebra Mark All Done Misted + Fed Due Today Protein (e.g. Fish Flakes) Due Today Top Up Leaf Litter Due Today Looks Fine Log Something ✈️ Going Away? 🌡️ Room Temperature Check it against 8 colonies' ranges Log Colonies Today 23 , 23 Due Log Money More || SHEET: 
+D110 2027-04-21: Log All Due 23: ✅ Tended 8 Bins: 23 Jobs Done + Looks Fine
+D110 2027-04-21: Dairy Cow after the round: {"last_care":"2027-04-21","protein":"2027-04-21"}
+D113 2027-04-24: Log All Due 3: ✅ Tended 3 Bins: 3 Jobs Done + Looks Fine
+D116 2027-04-27: round: 11
+D117 2027-04-28: round: 13
+D117 2027-04-28: Dairy Cow weekly strip: Weekly Tending ✓ This Wk ✓ Apr 19 ✗ Apr 12 ✗ Apr 5 ✗ Mar 29 ✗ Mar 22 ✓ Mar 15 ✓ Mar 8 ✓ Mar 1 Tended 4 of the last 8 weeks. New Arrival Checklist A few first-month steps to help Dairy Cow settle in, from its guide care. Start Checklist Dismiss Colony Size About 40 → About 55 Since Jan 1 📸 Share Colony 55 Jan 1 ·
+D119 2027-04-30: Log All Due 3: ✅ Tended 3 Bins: 3 Jobs Done + Looks Fine
+D122 2027-05-03: Log All Due 3: ✅ Tended 3 Bins: 3 Jobs Done + Looks Fine
+D124 2027-05-05: Log All Due 12: ✅ Tended 7 Bins: 12 Jobs Done + Looks Fine
+D125 2027-05-06: Log All Due 3: ✅ Tended 3 Bins: 3 Jobs Done + Looks Fine
+D128 2027-05-09: Log All Due 3: ✅ Tended 3 Bins: 3 Jobs Done + Looks Fine
+D131 2027-05-12: Log All Due 8: ✅ Tended 8 Bins: 8 Jobs Done + Looks Fine
+D134 2027-05-15: Log All Due 3: ✅ Tended 3 Bins: 3 Jobs Done + Looks Fine
+D137 2027-05-18: Log All Due 3: ✅ Tended 3 Bins: 3 Jobs Done + Looks Fine
+D138 2027-05-19: Log All Due 12: ✅ Tended 7 Bins: 12 Jobs Done + Looks Fine
+D140 2027-05-21: round: 19
+D143 2027-05-24: Log All Due 3: ✅ Tended 3 Bins: 3 Jobs Done + Looks Fine
+D145 2027-05-26: Log All Due 5: ✅ Tended 5 Bins: 5 Jobs Done + Looks Fine
+D146 2027-05-27: round: 11
+D149 2027-05-30: Log All Due 3: ✅ Tended 3 Bins: 3 Jobs Done + Looks Fine

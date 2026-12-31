@@ -1,0 +1,14 @@
+Corkbark play: seen 1.0, running 1.0: card none; seenVersion now 1.0
+FAIL Corkbark Google Play build 5 → build 9 (both versionName 1.0): the What's New card shows once (whatsnew.json has play 1.0.2, 1.0.1, 1.0)
+   More → What's New: What's New · Version 1.0.2 · Version 1.0.1 · Version 1.0; More's footer: Corkbark by One More Tank StudioVersion 1.0 · Build 9Your data stays on this pho
+Corkbark ios: seen 1.0.1, running 1.0.2: card "What's New In 1.0.2"; seenVersion now 1.0.2
+ok   Corkbark iPhone 1.0.1 → 1.0.2: the What's New card shows once (whatsnew.json has ios 1.0.2, 1.0.1, 1.0)
+   More → What's New: What's New In 1.0.2; More's footer: Corkbark by One More Tank StudioVersion 1.0 · Build 9Your data stays on this pho
+Leaflitter play: seen 1.0, running 1.0: card none; seenVersion now 1.0
+FAIL Leaflitter Google Play build 6 → build 10 (both versionName 1.0): the What's New card shows once (whatsnew.json has play 1.0.2, 1.0.1, 1.0)
+Leaflitter ios: seen 1.0.1, running 1.0.2: card "What's New In 1.0.2"; seenVersion now 1.0.2
+ok   Leaflitter iPhone 1.0.1 → 1.0.2: the What's New card shows once (whatsnew.json has ios 1.0.2, 1.0.1, 1.0)
+
+FAILS:
+Corkbark Google Play build 5 → build 9 (both versionName 1.0): the What's New card shows once (whatsnew.json has play 1.0.2, 1.0.1, 1.0)
+Leaflitter Google Play build 6 → build 10 (both versionName 1.0): the What's New card shows once (whatsnew.json has play 1.0.2, 1.0.1, 1.0)

@@ -1,0 +1,106 @@
+{
+ "stepFails": [],
+ "persona": "springtail",
+ "days": 120,
+ "end": "2027-05-01",
+ "summary": {
+  "bins": 14,
+  "live": 14,
+  "log": 1070,
+  "filesKB": 2165,
+  "perFileKB": {
+   "fishroom/journal.json": 0,
+   "fishroom/tanks.json.new": 17.1,
+   "fishroom/tanks.json": 17.1,
+   "fishroom/log.json.new": 439.1,
+   "fishroom/log.json": 439.1,
+   "fishroom/auto-backup.json.new": 423.6,
+   "fishroom/auto-backup.json": 423.6,
+   "fishroom/auto-backup.prev.json": 405.2
+  }
+ },
+ "findings": [],
+ "confused": [
+  "A springtail culture's Rough Count can't be words (\"lots\"): Add refuses it",
+  "A springtail culture's Rough Count can't be words (\"thousands\"): Add refuses it",
+  "A springtail culture's Count Update can't be words (\"loads\")",
+  "A springtail culture's Count Update can't be words (\"boom\")",
+  "A springtail culture's Count Update can't be words (\"lots\")"
+ ],
+ "gaveUp": [],
+ "notes": [],
+ "timings": {
+  "boot": {
+   "n": 91,
+   "p50": 315,
+   "max": 557,
+   "maxDay": 0,
+   "firstTenth": 340,
+   "lastTenth": 331
+  },
+  "roundByBin": {
+   "n": 30,
+   "p50": 4331,
+   "max": 13888,
+   "maxDay": 90,
+   "firstTenth": 4208,
+   "lastTenth": 6802
+  },
+  "logAllDue": {
+   "n": 60,
+   "p50": 743,
+   "max": 1117,
+   "maxDay": 118,
+   "firstTenth": 536,
+   "lastTenth": 474
+  },
+  "draw:colonies": {
+   "n": 4,
+   "p50": 142,
+   "max": 180,
+   "maxDay": 120,
+   "firstTenth": 84,
+   "lastTenth": 180
+  },
+  "draw:today": {
+   "n": 4,
+   "p50": 145,
+   "max": 172,
+   "maxDay": 120,
+   "firstTenth": 75,
+   "lastTenth": 172
+  },
+  "draw:log": {
+   "n": 4,
+   "p50": 117,
+   "max": 127,
+   "maxDay": 90,
+   "firstTenth": 76,
+   "lastTenth": 85
+  },
+  "draw:money": {
+   "n": 4,
+   "p50": 82,
+   "max": 88,
+   "maxDay": 90,
+   "firstTenth": 41,
+   "lastTenth": 82
+  },
+  "draw:more": {
+   "n": 4,
+   "p50": 74,
+   "max": 120,
+   "maxDay": 120,
+   "firstTenth": 44,
+   "lastTenth": 120
+  },
+  "draw:colony": {
+   "n": 4,
+   "p50": 237,
+   "max": 325,
+   "maxDay": 120,
+   "firstTenth": 190,
+   "lastTenth": 325
+  }
+ }
+}

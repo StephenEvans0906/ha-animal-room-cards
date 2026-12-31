@@ -1,0 +1,193 @@
+{
+ "stepFails": [],
+ "persona": "breeder",
+ "days": 60,
+ "end": "2027-03-02",
+ "summary": {
+  "bins": 62,
+  "live": 62,
+  "log": 2308,
+  "filesKB": 4430,
+  "perFileKB": {
+   "fishroom/journal.json": 0,
+   "fishroom/tanks.json.new": 77.6,
+   "fishroom/tanks.json": 77.6,
+   "fishroom/log.json.new": 929,
+   "fishroom/log.json": 929,
+   "fishroom/supplies.json.new": 0.2,
+   "fishroom/supplies.json": 0.2,
+   "fishroom/auto-backup.json.new": 828,
+   "fishroom/auto-backup.json": 828,
+   "fishroom/buyers.json": 0.5,
+   "fishroom/auto-backup.prev.json": 759.3,
+   "fishroom/deleted.json.new": 0.2,
+   "fishroom/deleted.json": 0.2
+  }
+ },
+ "findings": [],
+ "confused": [],
+ "gaveUp": [],
+ "notes": [],
+ "timings": {
+  "boot": {
+   "n": 61,
+   "p50": 936,
+   "max": 2342,
+   "maxDay": 31,
+   "firstTenth": 416,
+   "lastTenth": 1172
+  },
+  "bulk": {
+   "n": 9,
+   "p50": 1476,
+   "max": 1653,
+   "maxDay": 0,
+   "firstTenth": 1177,
+   "lastTenth": 1653
+  },
+  "edit": {
+   "n": 18,
+   "p50": 1437,
+   "max": 1532,
+   "maxDay": 0,
+   "firstTenth": 1477,
+   "lastTenth": 1357
+  },
+  "logAllDue": {
+   "n": 49,
+   "p50": 1026,
+   "max": 6089,
+   "maxDay": 42,
+   "firstTenth": 407,
+   "lastTenth": 3752
+  },
+  "count": {
+   "n": 108,
+   "p50": 4143,
+   "max": 8631,
+   "maxDay": 43,
+   "firstTenth": 1450,
+   "lastTenth": 5178
+  },
+  "sale": {
+   "n": 33,
+   "p50": 2473,
+   "max": 3707,
+   "maxDay": 40,
+   "firstTenth": 1051,
+   "lastTenth": 3182
+  },
+  "claim": {
+   "n": 9,
+   "p50": 1358,
+   "max": 3815,
+   "maxDay": 59,
+   "firstTenth": 1028,
+   "lastTenth": 3815
+  },
+  "rackDone": {
+   "n": 3,
+   "p50": 1630,
+   "max": 3450,
+   "maxDay": 30,
+   "firstTenth": 688,
+   "lastTenth": 1630
+  },
+  "trade": {
+   "n": 2,
+   "p50": 2688,
+   "max": 2688,
+   "maxDay": 42,
+   "firstTenth": 1373,
+   "lastTenth": 2688
+  },
+  "claimSale": {
+   "n": 7,
+   "p50": 3357,
+   "max": 8665,
+   "maxDay": 28,
+   "firstTenth": 1348,
+   "lastTenth": 5979
+  },
+  "draw:colonies": {
+   "n": 4,
+   "p50": 764,
+   "max": 768,
+   "maxDay": 42,
+   "firstTenth": 241,
+   "lastTenth": 672
+  },
+  "draw:today": {
+   "n": 4,
+   "p50": 940,
+   "max": 1528,
+   "maxDay": 28,
+   "firstTenth": 338,
+   "lastTenth": 874
+  },
+  "draw:log": {
+   "n": 4,
+   "p50": 490,
+   "max": 762,
+   "maxDay": 28,
+   "firstTenth": 174,
+   "lastTenth": 414
+  },
+  "draw:money": {
+   "n": 4,
+   "p50": 363,
+   "max": 368,
+   "maxDay": 28,
+   "firstTenth": 102,
+   "lastTenth": 361
+  },
+  "draw:more": {
+   "n": 4,
+   "p50": 343,
+   "max": 387,
+   "maxDay": 56,
+   "firstTenth": 118,
+   "lastTenth": 387
+  },
+  "draw:colony": {
+   "n": 4,
+   "p50": 1099,
+   "max": 1336,
+   "maxDay": 28,
+   "firstTenth": 474,
+   "lastTenth": 976
+  },
+  "doa": {
+   "n": 2,
+   "p50": 4455,
+   "max": 4455,
+   "maxDay": 48,
+   "firstTenth": 2405,
+   "lastTenth": 4455
+  },
+  "split": {
+   "n": 2,
+   "p50": 15136,
+   "max": 15136,
+   "maxDay": 24,
+   "firstTenth": 15136,
+   "lastTenth": 9044
+  },
+  "buy": {
+   "n": 6,
+   "p50": 2278,
+   "max": 2368,
+   "maxDay": 32,
+   "firstTenth": 2135,
+   "lastTenth": 2214
+  },
+  "roundByBin": {
+   "n": 2,
+   "p50": 218715,
+   "max": 218715,
+   "maxDay": 59,
+   "firstTenth": 140975,
+   "lastTenth": 218715
+  }
+ }
+}

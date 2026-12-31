@@ -1,0 +1,6 @@
+toast: ⚠️ Logged, Out Of Range: Ammonia 1 ppm (Target 0 ppm) · Finn's Tank
+✗ the tank page or toast says what to do about ammonia 1 ppm with a fish in (the guide's 3 steps: name, what lives in it, size and water changes; no Track Cycling)
+  Overview: OverviewWaterLivestockLog Ammonia 1 ppm (Target 0) New Arrival ChecklistA few steps to help the 1 Betta settle in. Start ChecklistDismissEquipmentNo Equipment YetAdd a filter or heater to get cleaning
+✗ Today says what to do: TodayMonday, January 4Out Of RangeAmmonia 1 ppmFinn's Tank · Ammonia Target 0 ppm1 Of 1 Done Done TodayWater TestFinn's Tank Upcoming30% Water ChangeMon, Jan 11 · Finn's Tank
+Track Cycling is in the tank's ⋮ menu: true
+after turning it on: ✓ advice shows: Cycling TrackerStarted Jan 4 · Day 1 · Ammonia Spike With FishFishless Ammonia Spike Nitrite Spike Nitrate Only Latest Jan 4: Ammonia 1 · Nitrite 0 ppm ⚠️ Ammonia 1 ppm with fish in: change 25–50% of the water today (with a conditioner) and retest tomorrow. The first bacteria are getting going. Keep

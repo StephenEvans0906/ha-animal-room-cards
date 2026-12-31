@@ -1,0 +1,5 @@
+Sale Stock on #2: ✅ Saved: Rubber Ducky #2 · Sale Stock On
+Available List: Rubber Ducky Ready 4 (bins Rubber Ducky + Rubber Ducky #2)
+claim: 💵 Paid: Mia · 2 × Rubber Ducky
+Log Sale form: {"bin":"Rubber Ducky #2","qty":"20","price":"60","buyer":"Mia"} → ⚠️ Only 9 Rubber Ducky #2 In The Bin || ⚠️ Only 9 Rubber Ducky #2 In The Bin
+BAD  the claim's one-tap sale is refused: the form picked the Sale Stock bin of 9 for 20

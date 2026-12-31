@@ -1,0 +1,22 @@
+{
+ "findings": [],
+ "stepFails": [],
+ "confused": [],
+ "summary": {
+  "bins": 8,
+  "live": 8,
+  "log": 506,
+  "filesKB": 1026,
+  "perFileKB": {
+   "fishroom/journal.json": 0,
+   "fishroom/tanks.json.new": 10.9,
+   "fishroom/tanks.json": 10.9,
+   "fishroom/log.json.new": 199.3,
+   "fishroom/log.json": 199.3,
+   "fishroom/auto-backup.json.new": 207.9,
+   "fishroom/auto-backup.json": 207.9,
+   "fishroom/auto-backup.prev.json": 189.6,
+   "fishroom/sitter.json": 0.2
+  }
+ }
+}

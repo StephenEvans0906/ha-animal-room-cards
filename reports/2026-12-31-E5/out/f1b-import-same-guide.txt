@@ -1,0 +1,4 @@
+import: ✅ Imported 2 Colonies · 2 Linked To The Guide
+guides: Orange Dairy Cow → porcellio-laevis, High White Dairy Cow → porcellio-laevis
+BAD  Orange Dairy Cow's Split › Into: High White Dairy Cow
+BAD  ✅ Split 5 From Orange Dairy Cow Into High White Dairy Cow · Orange Dairy Cow Now 35

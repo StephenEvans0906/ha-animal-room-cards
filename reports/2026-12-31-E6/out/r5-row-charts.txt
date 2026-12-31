@@ -1,0 +1,14 @@
+✗ 15 minutes with no advert and no tap: the row no longer says "Updated Just Now · In Range" :: 🌡️ 82.4°F · 💧 25% · In RangeDay Target 78–88°F, 20–30% · Updated Just Now · 📡 BluetoothRefresh📥 Log It
+tgt saved by the app's form: {"rhDay":[20,30],"rhNight":[30,50],"tDay":[78,88],"tNight":[68,75]}
+✗ 11 pm, 72 °F with a 68–75 °F night target: judged against the NIGHT target, In Range :: 🌡️ 72.0°F · 💧 40% · Too Cold · Too HumidDay Target 78–88°F, 20–30% · Updated Just Now · 📡 BluetoothRefresh📥 Log It
+✓ Log It at 11 pm saves a night reading :: {"night":true}
+✓ → so the row and the saved entry disagree at 11 pm (row: day target; entry: night)
+✓ 6 dates: a day average a date; 10 am and 8 pm are day (lights 9–21): (84+82)/2 = 83 :: [83,83,83,83,83,83]
+✓ night: 8 am and 10 pm of the same date averaged (70+71)/2 = 70.5 (two different nights in one point) :: [70.5,70.5,70.5,70.5,70.5,70.5]
+✓ Temperature: 6 day + 6 night points (a logged reading replaces the sensor's average on its date and side) :: ["Temperature: 6 day and 6 night readings in the last 90 days","Humidity: 6 day and 6 night readings in the last 90 days"]
+✓ the note says averages, and Bluetooth reads only while Corkbark is open :: 📡 Includes your Govee sensor: a day and a night average for each date without a logged reading. Bluetooth reads only while Corkbark is open near the sensor, so gaps mean the phone was away.
+✓ newest under each chart :: ["Day 83 °F Yesterday · Night 71 °F Yesterday","Day 51% Yesterday · Night 61% Yesterday"]
+✓ day line: five 83s and the logged 90 :: [53.6,53.6,33,53.6,53.6,53.6]
+✓ points older than the chart's 90 days are left out :: 24
+
+r5-row-charts: 9 ✓, 2 ✗ (✗ = a finding or a failed expectation; see report)

@@ -1,0 +1,5 @@
+PASS  Australia/Sydney Siphon: back on screen at 6:30 AM Jan 1, Today is Friday, January 1 with the water change due
+PASS  Australia/Sydney Leaflitter: resumed at 6:30 AM Jan 1, Today shows Zebra's misting Due Today
+PASS  Australia/Sydney Corkbark: the app listens for resume
+PASS  Australia/Sydney Corkbark: resumed at 6:30 AM Jan 1, Today shows Leapy's feed Due Today
+x-midnight Australia/Sydney: 0 failed

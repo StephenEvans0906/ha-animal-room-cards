@@ -1,0 +1,98 @@
+Width / height @media rules (file:line · condition · sizes where it is on · what it styles)
+
+app/www/index.html:35              (max-width: 380px)                             on: phone320,slide320,foldCover
+                                   .row > * { font-size: 15px; letter-spacing: -0.1px; } }
+app/www/index.html:176             (max-width: 380px)                             on: phone320,slide320,foldCover
+                                   .sicols li { grid-template-columns: 1fr; } }
+app/www/index.html:247             (min-width: 840px) and (min-height: 500px)     on: ipad11l,ipad13p,ipad13l,foldInner,foldLand
+                                   body.app { --navw: calc(88px + var(--il)); }
+cards/applayout.js:315             (orientation: landscape) and (max-height: 600px) on: iphoneL,androidL
+                                   .xfab { padding: 0; width: 56px; } .xfab .xl { display: none; }
+cards/applayout.js:358             (min-width: 480px)                             on: split507,split694,split809,ipad11p,ipad11l,ipad13p,ipad13l,iphoneL,androidL,foldInner,foldLand,tab10p
+                                   .tcards { grid-template-columns: 1fr 1fr; } } /* (480: an iPad's Split View or Slide Over 
+cards/applayout.js:359             (min-width: 840px)                             on: ipad11l,ipad13p,ipad13l,iphoneL,androidL,foldInner,foldLand
+                                   .tcards { grid-template-columns: 1fr 1fr 1fr; } }
+cards/applayout.js:372             (min-width: 840px)                             on: ipad11l,ipad13p,ipad13l,iphoneL,androidL,foldInner,foldLand
+                                   .trows { grid-template-columns: 1fr 1fr; } }
+cards/applayout.js:549             (max-width: 400px)                             on: phone320,slide320,foldCover
+                                   .msubtabs { flex-wrap: wrap !important; } .msubtabs > .mchip { flex: 1 1 auto !important; 
+cards/applayout.js:572             (min-width: 600px) and (min-height: 500px)     on: split694,split809,ipad11p,ipad11l,ipad13p,ipad13l,foldInner,foldLand,tab10p
+                                   .overlay.bsheet { align-items: center !important; justify-content: center; padding: var(--
+cards/applayout.js:588             (min-width: 840px) and (min-height: 500px)     on: ipad11l,ipad13p,ipad13l,foldInner,foldLand
+                                   .overlay.apptab { left: var(--navw, 0px) !important; }
+cards/shared.js:2078               (max-width: 560px)                             on: phone320,slide320,split507,foldCover
+                                   .head { flex-direction: column; } .hbtns { width: 100%; flex-wrap: wrap; justify-content: 
+cards/shared.js:2079               (max-width: 440px)                             on: phone320,slide320,foldCover
+                                   .hbtns:not(.four) button { flex: 1 1 auto; } .head .hbtns button { font-size: .86em; paddi
+cards/shared.js:2113               (max-width: 480px)                             on: phone320,slide320,foldCover
+                                   .kv.kv-stack { flex-direction: column; align-items: stretch; gap: 2px; } .kv.kv-stack > sp
+cards/shared.js:2125               (min-width: 561px)                             on: split694,split809,ipad11p,ipad11l,ipad13p,ipad13l,iphoneL,androidL,foldInner,foldLand,tab10p
+                                   .quick.two { grid-template-columns: repeat(4, 1fr); } }
+cards/shared.js:2159               (min-width: 561px)                             on: split694,split809,ipad11p,ipad11l,ipad13p,ipad13l,iphoneL,androidL,foldInner,foldLand,tab10p
+                                   .head { flex-wrap: wrap; } .head > div:first-child { flex: 1 1 18ch; min-width: min(18ch, 
+cards/animal-room-cards.js:8149    (max-width: 480px)                             on: phone320,slide320,foldCover
+                                   .kv { flex-wrap: wrap; row-gap: 2px; } .kv > span:first-child { flex-basis: 30%; } .kv > s
+cards/animal-room-cards.js:8150    (min-width: 481px)                             on: split507,split694,split809,ipad11p,ipad11l,ipad13p,ipad13l,iphoneL,androidL,foldInner,foldLand,tab10p
+                                   .kv > span:first-child { flex: 0 1 auto; max-width: 60%; } .kv > span:last-child { flex: 1
+cards/calculators.js:136           (max-width: 380px)                             on: phone320,slide320,foldCover
+                                   .calc .cxg { gap: 0 8px; } .calc .cxtank { padding: 10px; } }
+app/www/away.js:302                (max-width:360px)                              on: phone320,slide320,foldCover
+                                   #awayov .awrow{grid-template-columns:1fr}}
+app/www/sitter.js:447              (max-width:420px)                              on: phone320,slide320,foldCover
+                                   #sitterov .strow{grid-template-columns:1fr}}
+apps/shared/appkit.js:58           (max-width: 400px)                             on: phone320,slide320,foldCover
+                                   .k-btn, button.k-btn { padding-left: 10px; padding-right: 10px; } .k-btn.text { padding-le
+apps/shared/appkit.js:206          (min-width: 840px)                             on: ipad11l,ipad13p,ipad13l,iphoneL,androidL,foldInner,foldLand
+                                   .k-scrim, .k-scrim:has(> .k-full) { justify-content: center; align-items: center; padding:
+apps/shared/appkit.js:243          (min-width: 600px)                             on: split694,split809,ipad11p,ipad11l,ipad13p,ipad13l,iphoneL,androidL,foldInner,foldLand,tab10p
+                                   .k-pcards { grid-template-columns: repeat(2, minmax(0, 1fr)); } .k-rows { grid-template-co
+apps/shared/appkit.js:244          (min-width: 1000px)                            on: ipad11l,ipad13p,ipad13l,foldLand
+                                   .k-pcards { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+apps/shared/appkit.js:350          (max-width: 440px)                             on: phone320,slide320,foldCover
+                                   .k-tabs > button, .k-tabs > [role="tab"] { padding-left: 6px; padding-right: 6px; } .k-tab
+apps/reptile/www/styles.css:63     (min-width: 560px)                             on: split694,split809,ipad11p,ipad11l,ipad13p,ipad13l,iphoneL,androidL,foldInner,foldLand,tab10p
+                                   .grid { grid-template-columns: 1fr 1fr; } }
+apps/reptile/www/styles.css:64     (min-width: 900px)                             on: ipad11l,ipad13p,ipad13l,iphoneL,androidL,foldLand
+                                   .grid { grid-template-columns: 1fr 1fr 1fr; } main { max-width: 1100px; } }
+apps/reptile/www/styles.css:124    (max-width: 360px)                             on: phone320,slide320,foldCover
+                                   .qgrid:not(.k-pills) { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+apps/reptile/www/styles.css:130    (max-width: 380px)                             on: phone320,slide320,foldCover
+                                   .kv:not(.k-group) { grid-template-columns: 1fr; } .kv > span:nth-child(even) { margin-bott
+apps/reptile/www/styles.css:179    (max-width: 380px)                             on: phone320,slide320,foldCover
+                                   .sheet .row2 { grid-template-columns: 1fr; } }
+apps/reptile/www/styles.css:397    (min-width: 840px)                             on: ipad11l,ipad13p,ipad13l,iphoneL,androidL,foldInner,foldLand
+                                   .sheet.k-sheet .k-sheet-foot.acts { bottom: calc(-1 * var(--k-sp4)); margin-bottom: calc(-
+apps/isopod/src/isolayout.js:103   (max-width: 359px)                             on: phone320,slide320,foldCover
+                                   .iso-stats > div { flex-basis: calc(50% - 4px); } }
+apps/isopod/src/isolayout.js:105   (min-width: 600px)                             on: split694,split809,ipad11p,ipad11l,ipad13p,ipad13l,iphoneL,androidL,foldInner,foldLand,tab10p
+                                   .iso-app .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+apps/isopod/src/isolayout.js:106   (min-width: 900px)                             on: ipad11l,ipad13p,ipad13l,iphoneL,androidL,foldLand
+                                   .iso-app .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+Siphon's expanded query, three places (must match):
+  index.html (rail)          (min-width: 840px) and (min-height: 500px)
+  applayout.js (expanded)    (min-width: 840px) and (min-height: 500px)
+  app.js WIDE                (min-width: 840px) and (min-height: 500px)
+  → same
+
+Rules that change a phone held sideways (on at iphoneL 932x430 or androidL 915x412, off upright at 430x932 / 412x915):
+  (on purpose, a short-screen rule) cards/applayout.js:315 (orientation: landscape) and (max-height: 600px)
+  siphon     cards/applayout.js:358           (min-width: 480px)           on at iphoneL, androidL: .tcards { grid-template-columns: 1fr 1fr; } } /* (480: an iPad's Split View or Slide Over 
+  siphon     cards/applayout.js:359           (min-width: 840px)           on at iphoneL, androidL: .tcards { grid-template-columns: 1fr 1fr 1fr; } }
+  siphon     cards/applayout.js:372           (min-width: 840px)           on at iphoneL, androidL: .trows { grid-template-columns: 1fr 1fr; } }
+  siphon     cards/shared.js:2125             (min-width: 561px)           on at iphoneL, androidL: .quick.two { grid-template-columns: repeat(4, 1fr); } }
+  siphon     cards/shared.js:2159             (min-width: 561px)           on at iphoneL, androidL: .head { flex-wrap: wrap; } .head > div:first-child { flex: 1 1 18ch; min-width: min(18ch, 
+  siphon     cards/animal-room-cards.js:8150  (min-width: 481px)           on at iphoneL, androidL: .kv > span:first-child { flex: 0 1 auto; max-width: 60%; } .kv > span:last-child { flex: 1
+  siphon     apps/shared/appkit.js:206        (min-width: 840px)           on at iphoneL, androidL: .k-scrim, .k-scrim:has(> .k-full) { justify-content: center; align-items: center; padding:
+  siphon     apps/shared/appkit.js:243        (min-width: 600px)           on at iphoneL, androidL: .k-pcards { grid-template-columns: repeat(2, minmax(0, 1fr)); } .k-rows { grid-template-co
+  corkbark   apps/reptile/www/styles.css:63   (min-width: 560px)           on at iphoneL, androidL: .grid { grid-template-columns: 1fr 1fr; } }
+  corkbark   apps/reptile/www/styles.css:64   (min-width: 900px)           on at iphoneL, androidL: .grid { grid-template-columns: 1fr 1fr 1fr; } main { max-width: 1100px; } }
+  corkbark   apps/reptile/www/styles.css:397  (min-width: 840px)           on at iphoneL, androidL: .sheet.k-sheet .k-sheet-foot.acts { bottom: calc(-1 * var(--k-sp4)); margin-bottom: calc(-
+  corkbark   apps/shared/appkit.js:206        (min-width: 840px)           on at iphoneL, androidL: .k-scrim, .k-scrim:has(> .k-full) { justify-content: center; align-items: center; padding:
+  corkbark   apps/shared/appkit.js:243        (min-width: 600px)           on at iphoneL, androidL: .k-pcards { grid-template-columns: repeat(2, minmax(0, 1fr)); } .k-rows { grid-template-co
+  leaflitter apps/isopod/src/isolayout.js:105 (min-width: 600px)           on at iphoneL, androidL: .iso-app .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  leaflitter apps/isopod/src/isolayout.js:106 (min-width: 900px)           on at iphoneL, androidL: .iso-app .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  leaflitter cards/shared.js:2125             (min-width: 561px)           on at iphoneL, androidL: .quick.two { grid-template-columns: repeat(4, 1fr); } }
+  leaflitter cards/shared.js:2159             (min-width: 561px)           on at iphoneL, androidL: .head { flex-wrap: wrap; } .head > div:first-child { flex: 1 1 18ch; min-width: min(18ch, 
+  leaflitter apps/shared/appkit.js:206        (min-width: 840px)           on at iphoneL, androidL: .k-scrim, .k-scrim:has(> .k-full) { justify-content: center; align-items: center; padding:
+  leaflitter apps/shared/appkit.js:243        (min-width: 600px)           on at iphoneL, androidL: .k-pcards { grid-template-columns: repeat(2, minmax(0, 1fr)); } .k-rows { grid-template-co

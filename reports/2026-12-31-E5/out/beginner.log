@@ -1,0 +1,116 @@
+D0 2027-01-01: add Dairy Cow: ✅ Added Dairy Cow. · $18 Counted As Spent Care card and targets from the guide (Dairy Cow).
+D0 2027-01-01: add Powder Orange: ✅ Added Powder Orange. · $15 Counted As Spent Care card and targets from the guide (Powder Orange).
+D0 2027-01-01: add Temperate White Springtails: ✅ Added Temperate White Springtails (Springtails)
+D1 2027-01-02: Log All Due 1: ✅ Tended 1 Bin: 1 Job Done + Looks Fine
+D4 2027-01-05: Log All Due 3: ✅ Tended 3 Bins: 3 Jobs Done + Looks Fine
+D8 2027-01-09: round by bin: 4 taps
+D11 2027-01-12: Log All Due 3: ✅ Tended 3 Bins: 3 Jobs Done + Looks Fine
+D14 2027-01-15: round by bin: 6 taps
+D15 2027-01-16: count Dairy Cow 13: ✅ Logged: Jan 16 · Dairy Cow · Count Update 13 · Count Now 13
+D15 2027-01-16: count Powder Orange about 13: ✅ Logged: Jan 16 · Powder Orange · Count Update about 13 · Count Now 13
+D17 2027-01-18: Log All Due 1: ✅ Tended 1 Bin: 1 Job Done + Looks Fine
+D18 2027-01-19: Log All Due 2: ✅ Tended 2 Bins: 2 Jobs Done + Looks Fine
+D21 2027-01-22: round by bin: 4 taps
+D22 2027-01-23: mistake: Misted + Fed done again on Dairy Cow from its page, then Undo
+D22 2027-01-23: toast: ✅ Logged: Jan 23 · Dairy Cow · Misted & Fed
+D22 2027-01-23: after undo: ↩️ Undone: Jan 23 · Dairy Cow · Misted & Fed · Dairy Cow Put Back
+D25 2027-01-26: Log All Due 3: ✅ Tended 3 Bins: 3 Jobs Done + Looks Fine
+D28 2027-01-29: Log All Due 3: ✅ Tended 3 Bins: 3 Jobs Done + Looks Fine
+D31 2027-02-01: Log All Due 4: ✅ Tended 3 Bins: 4 Jobs Done + Looks Fine
+D32 2027-02-02: Log All Due 2: ✅ Tended 2 Bins: 2 Jobs Done + Looks Fine
+D33 2027-02-03: mancae: ✅ Logged: Feb 3 · Dairy Cow · Mancae Spotted · lots of tiny white ones
+D34 2027-02-04: Log All Due 1: ✅ Tended 1 Bin: 1 Job Done + Looks Fine
+D37 2027-02-07: Log All Due 1: ✅ Tended 1 Bin: 1 Job Done + Looks Fine
+D39 2027-02-09: Log All Due 2: ✅ Tended 2 Bins: 2 Jobs Done + Looks Fine
+D40 2027-02-10: round by bin: 4 taps
+D40 2027-02-10: mold: ✅ Logged: Feb 10 · Powder Orange · Mold / Mites · white fuzz on the carrot
+D42 2027-02-12: Log All Due 2: ✅ Tended 2 Bins: 2 Jobs Done + Looks Fine
+D44 2027-02-14: Log All Due 1: ✅ Tended 1 Bin: 1 Job Done + Looks Fine
+D45 2027-02-15: count Dairy Cow 16: ✅ Logged: Feb 15 · Dairy Cow · Count Update 16 · Count Now 16
+D45 2027-02-15: count Powder Orange 17: ✅ Logged: Feb 15 · Powder Orange · Count Update 17 · Count Now 17
+D46 2027-02-16: Log All Due 2: ✅ Tended 2 Bins: 2 Jobs Done + Looks Fine
+D47 2027-02-17: Log All Due 1: ✅ Tended 1 Bin: 1 Job Done + Looks Fine
+D47 2027-02-17: problem cleared: ✅ Logged: Feb 17 · Powder Orange · Problem Cleared
+D52 2027-02-22: round by bin: 4 taps
+D53 2027-02-23: Log All Due 2: ✅ Tended 2 Bins: 2 Jobs Done + Looks Fine
+D55 2027-02-25: round by bin: 4 taps
+D55 2027-02-25: loss: ✅ Logged: Feb 25 · Dairy Cow · Loss 2 · found 2 dead · Count Now 14
+D56 2027-02-26: Log All Due 2: ✅ Tended 2 Bins: 2 Jobs Done + Looks Fine
+D59 2027-03-01: round by bin: 4 taps
+D60 2027-03-02: round by bin: 5 taps
+D61 2027-03-03: Log All Due 3: ✅ Tended 3 Bins: 3 Jobs Done + Looks Fine
+D62 2027-03-04: round by bin: 4 taps
+D63 2027-03-05: Powder Orange split offers Into: new
+D63 2027-03-05: split Dairy Cow 7 → new bin: ✅ Split 7 From Dairy Cow Into Dairy Cow #2 (New Bin) · Dairy Cow Now 7
+D63 2027-03-05: new bin Dairy Cow #2 line= gen= guide=laevis-dairy-cow
+D65 2027-03-07: Log All Due 1: ✅ Tended 1 Bin: 1 Job Done + Looks Fine
+D66 2027-03-08: Log All Due 1: ✅ Tended 1 Bin: 1 Job Done + Looks Fine
+D67 2027-03-09: round by bin: 6 taps
+D69 2027-03-11: Log All Due 1: ✅ Tended 1 Bin: 1 Job Done + Looks Fine
+D70 2027-03-12: round by bin: 6 taps
+D72 2027-03-14: Log All Due 1: ✅ Tended 1 Bin: 1 Job Done + Looks Fine
+D73 2027-03-15: Log All Due 1: ✅ Tended 1 Bin: 1 Job Done + Looks Fine
+D74 2027-03-16: round by bin: 6 taps
+D75 2027-03-17: Log All Due 1: ✅ Tended 1 Bin: 1 Job Done + Looks Fine
+D75 2027-03-17: count Dairy Cow 11: ✅ Logged: Mar 17 · Dairy Cow · Count Update 11 · Count Now 11
+D75 2027-03-17: count Powder Orange 25: ✅ Logged: Mar 17 · Powder Orange · Count Update 25 · Count Now 25
+D75 2027-03-17: buy new bin: {"t":"✅ Added Rubber Ducky With 10 From The Purchase ($45).","still":false}
+D76 2027-03-18: purchase → new bin is: Rubber Ducky count 10
+D77 2027-03-19: Log All Due 1: ✅ Tended 1 Bin: 1 Job Done + Looks Fine
+D78 2027-03-20: Log All Due 1: ✅ Tended 1 Bin: 1 Job Done + Looks Fine
+D80 2027-03-22: Log All Due 2: ✅ Tended 2 Bins: 2 Jobs Done + Looks Fine
+D81 2027-03-23: Log All Due 3: ✅ Tended 3 Bins: 3 Jobs Done + Looks Fine
+D84 2027-03-26: Log All Due 3: ✅ Tended 3 Bins: 3 Jobs Done + Looks Fine
+D87 2027-03-29: round by bin: 8 taps
+D88 2027-03-30: Log All Due 2: ✅ Tended 2 Bins: 2 Jobs Done + Looks Fine
+D89 2027-03-31: Log All Due 1: ✅ Tended 1 Bin: 1 Job Done + Looks Fine
+D90 2027-04-01: Log All Due 1: ✅ Tended 1 Bin: 1 Job Done + Looks Fine
+D90 2027-04-01: add 5th: ✅ Added Orange Dairy Cow. · $25 Counted As Spent
+D90 2027-04-01: add 6th: ⭐ The Free Version Keeps 5 Active Colonies: Archive One, Or Get Pro For Unlimited | sheet: The Free Version Keeps 5 Active Colonies: Archive One, Or Get Pro For UnlimitedFree keeps 5 active colonies with everything else but Claims And Holds. Pro is for bigger groves and sellers: unlimited colonies, Claims, Holds and Paid on your sales.
+      You have 5 active colonies. Springtail cultures
+D90 2027-04-01: springtail at the limit: ✅ Added Orange Springtails (Springtails)
+D92 2027-04-03: round by bin: 12 taps
+D93 2027-04-04: round by bin: 9 taps
+D95 2027-04-06: round by bin: 13 taps
+D96 2027-04-07: Log All Due 1: ✅ Tended 1 Bin: 1 Job Done + Looks Fine
+D98 2027-04-09: Log All Due 3: ✅ Tended 3 Bins: 3 Jobs Done + Looks Fine
+D99 2027-04-10: round by bin: 8 taps
+D114 2027-04-25: back after 14 days: Today Log All Due (14) ✈️ Were You Away? You last opened Leaflitter on Sat, Apr 10. Mark Apr 11 – Apr 24 as away, so those days don't count as missed care. Mark The Gap As Away No Thanks Get A Reminder On Days Something Is Due? The phone reminds you once, on days a colony needs misting, protein, cal
+D114 2027-04-25: gap marked: ✅ Marked Apr 11 – Apr 24 As Away
+D114 2027-04-25: round by bin: 21 taps
+D117 2027-04-28: Log All Due 2: ✅ Tended 2 Bins: 2 Jobs Done + Looks Fine
+D120 2027-05-01: round by bin: 12 taps
+D122 2027-05-03: round by bin: 15 taps
+D123 2027-05-04: Log All Due 3: ✅ Tended 3 Bins: 3 Jobs Done + Looks Fine
+D125 2027-05-06: sale: {"t":"✅ Logged: May 6 · Dairy Cow · Sold 10 · $20 · Count Now 1","still":false}
+D127 2027-05-08: round by bin: 9 taps
+D129 2027-05-10: Log All Due 10: ✅ Tended 5 Bins: 10 Jobs Done + Looks Fine
+D130 2027-05-11: Log All Due 2: ✅ Tended 2 Bins: 2 Jobs Done + Looks Fine
+D133 2027-05-14: Log All Due 2: ✅ Tended 2 Bins: 2 Jobs Done + Looks Fine
+D135 2027-05-16: count Dairy Cow about 1: ✅ Logged: May 16 · Dairy Cow · Count Update about 1 · Count Now 1
+D135 2027-05-16: count Powder Orange about 34: ✅ Logged: May 16 · Powder Orange · Count Update about 34 · Count Now 34
+D136 2027-05-17: Log All Due 7: ✅ Tended 7 Bins: 7 Jobs Done + Looks Fine
+D140 2027-05-21: Log All Due 2: ✅ Tended 2 Bins: 2 Jobs Done + Looks Fine
+D140 2027-05-21: buy Orange Dairy Cow into Dairy Cow: {"t":"⚠️ Lines Stay Separate: Orange Dairy Cow Can't Go Into Dairy Cow. Pick ➕ New Bin Under Bin","still":true}
+D140 2027-05-21: buy Dairy Cows into Dairy Cow: {"t":"✅ Logged: May 21 · Dairy Cow · Bought 5 · $15 · Dairy Cows · Count Now 6","still":false}
+D143 2027-05-24: Log All Due 12: ✅ Tended 7 Bins: 12 Jobs Done + Looks Fine
+D144 2027-05-25: Log All Due 2: ✅ Tended 1 Bin: 2 Jobs Done + Looks Fine
+D146 2027-05-27: Log All Due 2: ✅ Tended 2 Bins: 2 Jobs Done + Looks Fine
+D149 2027-05-30: round by bin: 9 taps
+D150 2027-05-31: round by bin: 15 taps
+D153 2027-06-03: round by bin: 13 taps
+D156 2027-06-06: round by bin: 9 taps
+D158 2027-06-08: round by bin: 17 taps
+D159 2027-06-09: round by bin: 9 taps
+D160 2027-06-10: ducky loss: ✅ Logged: Jun 10 · Rubber Ducky · Loss 3 · Count Now 7
+D162 2027-06-12: Log All Due 2: ✅ Tended 2 Bins: 2 Jobs Done + Looks Fine
+D165 2027-06-15: Log All Due 7: ✅ Tended 7 Bins: 7 Jobs Done + Looks Fine
+D165 2027-06-15: count Dairy Cow 8: ✅ Logged: Jun 15 · Dairy Cow · Count Update 8 · Count Now 8
+D165 2027-06-15: count Powder Orange 47: ✅ Logged: Jun 15 · Powder Orange · Count Update 47 · Count Now 47
+D168 2027-06-18: round by bin: 9 taps
+D171 2027-06-21: round by bin: 9 taps
+D172 2027-06-22: round by bin: 17 taps
+D174 2027-06-24: Log All Due 4: ✅ Tended 3 Bins: 4 Jobs Done + Looks Fine
+D177 2027-06-27: round by bin: 9 taps
+D179 2027-06-29: Log All Due 5: ✅ Tended 5 Bins: 5 Jobs Done + Looks Fine
+D180 2027-06-30: Log All Due 5: ✅ Tended 3 Bins: 5 Jobs Done + Looks Fine

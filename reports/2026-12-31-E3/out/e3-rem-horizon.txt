@@ -1,0 +1,10 @@
+Free: ✅ Daily Summary On: 9:00 AM On Days Something Is Due · Next Reminder: Fri, Jan 8 At 9:00 AM.
+  plan made 2027-01-04: 10 days, 2027-01-08 … 2027-01-17; reminders on 10 of them
+  water change due Jan 8, still not done: a reminder each day Jan 8 … 2027-01-17, then none (Jan 18 onward) until Siphon is opened again
+  ✗ reminders after day 14 · the status line says: "Next Reminder: Fri, Jan 8 At 9:00 AM."
+  ✗ the Phone Reminders card says they need Siphon opened every 2 weeks: "Phone Reminders A notification when a water change, feeding, test, dose or gear clean is due, or a supply runs low. It never needs the internet. Siphon Free sends one summary a day of what's due. Siphon Pro sends a reminder for each task, with Log It and Snooz"
+Pro: ✅ Phone Reminders On: 9:00 AM On Days Something Is Due · Next Reminder: Fri, Jan 8 At 9:00 AM.
+  plan made 2027-01-04: 10 days, 2027-01-08 … 2027-01-17; reminders on 10 of them
+  water change due Jan 8, still not done: a reminder each day Jan 8 … 2027-01-17, then none (Jan 18 onward) until Siphon is opened again
+  ✗ reminders after day 14 · the status line says: "Next Reminder: Fri, Jan 8 At 9:00 AM."
+  ✗ the Phone Reminders card says they need Siphon opened every 2 weeks: "Phone Reminders A notification when a water change, feeding, test, dose or gear clean is due, or a supply runs low. It never needs the internet. Remind Me At Turn Off Phone Reminders Next Reminder: Fri, Jan 8 At 9:00 AM. Remind Me About Water ChangesTop Offs🍤"

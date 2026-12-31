@@ -1,0 +1,1336 @@
+---- # persona planted: planted-tank nerd, 2 high-tech tanks, weekly 7-value tests, doses on these days in fractions, Pro lifetime
+2026-06-07 ✓ Pro from the lifetime purchase | {"active":true,"reason":"play"}
+2026-06-07 ✓ added Iwagumi 60P | ✅ Added Iwagumi 60P
+2026-06-07 ✓ added Dutch 75 | ✅ Added Dutch 75
+2026-06-07 ✓ doses saved on Iwagumi 60P (fractions, On These Days) | ✅ Saved Iwagumi 60P
+2026-06-07 ℹ Iwagumi 60P doses as saved | [{"what":"Macros (NPK)","amount":0.5,"unit":"mL","every":2,"weekdays":[1,3,5]},{"what":"Micros (CSM+B)","amount":0.25,"unit":"tsp","every":2,"weekdays":[2,4,6]},{"what":"Excel","amount":2.5,"unit":"mL","every":1}]
+2026-06-07 ✓ Iwagumi 60P: 3 doses, two on weekdays | [{"what":"Macros (NPK)","amount":0.5,"unit":"mL","every":2,"weekdays":[1,3,5]},{"what":"Micros (CSM+B)","amount":0.25,"unit":"tsp","every":2,"weekdays":[2,4,6]},{"what":"Excel","amount":2.5,"unit":"mL","every":1}]
+2026-06-07 ✓ doses saved on Dutch 75 (fractions, On These Days) | ✅ Saved Dutch 75
+2026-06-07 ℹ Dutch 75 doses as saved | [{"what":"Macros (NPK)","amount":1.5,"unit":"tsp","every":2,"weekdays":[1,3,5]},{"what":"Micros (CSM+B)","amount":0.0625,"unit":"tsp","every":2,"weekdays":[2,4,6]},{"what":"Excel","amount":2.5,"unit":"mL","every":1}]
+2026-06-07 ✓ Dutch 75: 3 doses, two on weekdays | [{"what":"Macros (NPK)","amount":1.5,"unit":"tsp","every":2,"weekdays":[1,3,5]},{"what":"Micros (CSM+B)","amount":0.0625,"unit":"tsp","every":2,"weekdays":[2,4,6]},{"what":"Excel","amount":2.5,"unit":"mL","every":1}]
+2026-06-07 ℹ a dose just added to a tank started May 1 | see the page line below (Overdue counted from the tank's start)
+2026-06-07 ℹ Dutch 75 page with doses | Regular Doses🧪 Macros (NPK)Overdue 2dNever Logged · Every Mon, Wed, Fri🧪 Micros (CSM+B)Overdue 1dNever Logged · Every Tue, Thu, Sat🧪 ExcelOverdue 36dNever Logged · Every 1 DayDosing Pump? Set Up Automatic DosesEquipmentNo Equipment YetAdd a filter or heater to get cleaning reminders.Add EquipmentAdd A Job StatusLast Filter Clean— Last Fed— StartedMay 1, 2026 (37 Days) Tank DetailsWater PresetPlanted (CO2)Re
+2026-06-07 ✓ Pro reminders on | ✅ Phone Reminders On: 6:30 AM On Days Something Is Due · Next Reminder: Mon, Jun 8 At 6:30 AM.
+2026-06-08 ✓ Today › Log All logged the doses | 6 groups, +8 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2026-06-08 ℹ Today before Log All | TodayMonday, June 80 Of 10 Done Due NowDose Excel · 2.5 mL · 2 Tanks OverdueDutch 75, Iwagumi 60PDoneWater Change · 2 Tanks OverdueDutch 75, Iwagumi 60PDoneWater Test · 2 Tanks OverdueDutch 75, Iwagumi 60PDose Micros (CSM+B) · 0.063 tspDutch 75 · Overdue 2dDoneDose Micros (CSM+B) · 0.25 tspIwagumi 6
+2026-06-08 ✓ nothing left on Today after Log All | TodayMonday, June 88 Of 10 Done Due NowWater Test · 2 Tanks OverdueDutch 75, Iwagumi 60P
+2026-06-08 ✓ Macros due only on Mon/Wed/Fri (Mon) | TodayMonday, June 80 Of 10 Done Due NowDose Excel · 2.5 mL · 2 Tanks OverdueDutch 75, Iwagumi 60PDoneWater Change · 2 Tanks OverdueDutch 75, Iwagumi 60PDoneWater Test · 2 Tanks OverdueDutch 75, Iwagum
+2026-06-08 ✓ Micros due only on Tue/Thu/Sat (Mon) | TodayMonday, June 80 Of 10 Done Due NowDose Excel · 2.5 mL · 2 Tanks OverdueDutch 75, Iwagumi 60PDoneWater Change · 2 Tanks OverdueDutch 75, Iwagumi 60PDoneWater Test · 2 Tanks OverdueDutch 75, Iwagum
+2026-06-09 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2026-06-09 ✓ nothing left on Today after Log All | TodayTuesday, June 94 Of 6 Done Due NowWater Test · 2 Tanks OverdueDutch 75, Iwagumi 60P
+2026-06-09 ℹ Micros 1/16 tsp as logged by Log All | 2026-06-08 · Dutch 75 · Dose · Micros (CSM+B) · 0.063 tsp amount=0.0625 ‖ 2026-06-08 · Iwagumi 60P · Dose · Micros (CSM+B) · 0.25 tsp amount=0.25 ‖ 2026-06-09 · Dutch 75 · Dose · Micros (CSM+B) · 0.063 tsp amount=0.0625 ‖ 2026-06-09 · Iwagumi 60P · Dose · Micros (CSM+B) · 0.25 tsp amount=0.25
+2026-06-09 ✓ Macros due only on Mon/Wed/Fri (Tue) | TodayTuesday, June 90 Of 6 Done Due NowWater Test · 2 Tanks OverdueDutch 75, Iwagumi 60PDose Micros (CSM+B) · 0.063 tspDutch 75DoneDose Excel · 2.5 mL · 2 TanksDutch 75, Iwagumi 60PDoneDose Micros (CS
+2026-06-09 ✓ Micros due only on Tue/Thu/Sat (Tue) | TodayTuesday, June 90 Of 6 Done Due NowWater Test · 2 Tanks OverdueDutch 75, Iwagumi 60PDose Micros (CSM+B) · 0.063 tspDutch 75DoneDose Excel · 2.5 mL · 2 TanksDutch 75, Iwagumi 60PDoneDose Micros (CS
+2026-06-10 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2026-06-10 ✓ nothing left on Today after Log All | TodayWednesday, June 104 Of 6 Done Due NowWater Test · 2 Tanks OverdueDutch 75, Iwagumi 60P
+2026-06-10 ✓ Macros due only on Mon/Wed/Fri (Wed) | TodayWednesday, June 100 Of 6 Done Due NowWater Test · 2 Tanks OverdueDutch 75, Iwagumi 60PDose Macros (NPK) · 1.5 tspDutch 75DoneDose Excel · 2.5 mL · 2 TanksDutch 75, Iwagumi 60PDoneDose Macros (NPK
+2026-06-10 ✓ Micros due only on Tue/Thu/Sat (Wed) | TodayWednesday, June 100 Of 6 Done Due NowWater Test · 2 Tanks OverdueDutch 75, Iwagumi 60PDose Macros (NPK) · 1.5 tspDutch 75DoneDose Excel · 2.5 mL · 2 TanksDutch 75, Iwagumi 60PDoneDose Macros (NPK
+2026-06-10 ✓ Pro plan has per-task reminders | {"date":"2026-06-10","at":1781073000000,"remind":true,"title":"Siphon","lines":["Test Due: Iwagumi 60P, Dutch 75"],"tasks":[{"key":"test|dutch-75","tank":"dutch-75","kind":"test","title":"Water Test","sub":"Dutch 75","late":33,"open":"test","text":"Dutch 75 · Water Test · Overdue 33d","name":"Water 
+2026-06-10 ✓ no reminder on a quiet Saturday | [["2026-06-13",false],["2026-06-20",false]]
+2026-06-10 ℹ Pro plan | 14 days · 2026-06-10 🔔 Test Due: Iwagumi 60P, Dutch 75 [2 tasks] ‖ 2026-06-11 🔔 Test Due: Iwagumi 60P, Dutch 75 / Doses Due: Iwagumi 60P, Dutch 75 [0 tasks] ‖ 2026-06-12 🔔 Test Due: Iwagumi 60P, Dutch 75 / Doses Due: Iwagumi 60P, Dutch 75 [0 tasks]
+2026-06-11 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2026-06-11 ✓ nothing left on Today after Log All | TodayThursday, June 114 Of 6 Done Due NowWater Test · 2 Tanks OverdueDutch 75, Iwagumi 60P
+2026-06-11 ✓ Macros due only on Mon/Wed/Fri (Thu) | TodayThursday, June 110 Of 6 Done Due NowWater Test · 2 Tanks OverdueDutch 75, Iwagumi 60PDose Micros (CSM+B) · 0.063 tspDutch 75DoneDose Excel · 2.5 mL · 2 TanksDutch 75, Iwagumi 60PDoneDose Micros (
+2026-06-11 ✓ Micros due only on Tue/Thu/Sat (Thu) | TodayThursday, June 110 Of 6 Done Due NowWater Test · 2 Tanks OverdueDutch 75, Iwagumi 60PDose Micros (CSM+B) · 0.063 tspDutch 75DoneDose Excel · 2.5 mL · 2 TanksDutch 75, Iwagumi 60PDoneDose Micros (
+2026-06-12 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2026-06-12 ✓ nothing left on Today after Log All | TodayFriday, June 124 Of 6 Done Due NowWater Test · 2 Tanks OverdueDutch 75, Iwagumi 60P
+2026-06-12 ✓ Macros due only on Mon/Wed/Fri (Fri) | TodayFriday, June 120 Of 6 Done Due NowWater Test · 2 Tanks OverdueDutch 75, Iwagumi 60PDose Macros (NPK) · 1.5 tspDutch 75DoneDose Excel · 2.5 mL · 2 TanksDutch 75, Iwagumi 60PDoneDose Macros (NPK) ·
+2026-06-12 ✓ Micros due only on Tue/Thu/Sat (Fri) | TodayFriday, June 120 Of 6 Done Due NowWater Test · 2 Tanks OverdueDutch 75, Iwagumi 60PDose Macros (NPK) · 1.5 tspDutch 75DoneDose Excel · 2.5 mL · 2 TanksDutch 75, Iwagumi 60PDoneDose Macros (NPK) ·
+2026-06-13 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2026-06-13 ✓ nothing left on Today after Log All | TodaySaturday, June 134 Of 6 Done Due NowWater Test · 2 Tanks OverdueDutch 75, Iwagumi 60P
+2026-06-13 ✓ Macros due only on Mon/Wed/Fri (Sat) | TodaySaturday, June 130 Of 6 Done Due NowWater Test · 2 Tanks OverdueDutch 75, Iwagumi 60PDose Micros (CSM+B) · 0.063 tspDutch 75DoneDose Excel · 2.5 mL · 2 TanksDutch 75, Iwagumi 60PDoneDose Micros (
+2026-06-13 ✓ Micros due only on Tue/Thu/Sat (Sat) | TodaySaturday, June 130 Of 6 Done Due NowWater Test · 2 Tanks OverdueDutch 75, Iwagumi 60PDose Micros (CSM+B) · 0.063 tspDutch 75DoneDose Excel · 2.5 mL · 2 TanksDutch 75, Iwagumi 60PDoneDose Micros (
+2026-06-14 ✓ Today › Log All logged the doses | 1 groups, +2 · ✅ Logged Dose Excel · 2.5 mL For 2 Tanks
+2026-06-14 ✓ nothing left on Today after Log All | TodaySunday, June 142 Of 4 Done Due NowWater Test · 2 Tanks OverdueDutch 75, Iwagumi 60P
+2026-06-14 ✓ Macros due only on Mon/Wed/Fri (Sun) | TodaySunday, June 140 Of 4 Done Due NowWater Test · 2 Tanks OverdueDutch 75, Iwagumi 60PDose Excel · 2.5 mL · 2 TanksDutch 75, Iwagumi 60PDone 
+2026-06-14 ✓ Micros due only on Tue/Thu/Sat (Sun) | TodaySunday, June 140 Of 4 Done Due NowWater Test · 2 Tanks OverdueDutch 75, Iwagumi 60PDose Excel · 2.5 mL · 2 TanksDutch 75, Iwagumi 60PDone 
+2026-06-14 ✓ weekly test Iwagumi 60P (NO3 15) | ✅ Logged: Test · Iwagumi 60P · Temp 77°F · pH 6.6 · Ammonia 0 ppm · Nitrite 0 ppm · Nitrate 15 ppm · GH 6 dGH · KH 2 dKH
+2026-06-14 ✓ weekly test Dutch 75 (NO3 23) | ⚠️ Logged, Out Of Range: Nitrate 23 ppm (Target 0–20 ppm) · Dutch 75
+2026-06-14 ✓ a nitrate over 20 is said when logged | ⚠️ Logged, Out Of Range: Nitrate 23 ppm (Target 0–20 ppm) · Dutch 75
+2026-06-15 ✓ Today › Log All logged the doses | 4 groups, +6 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2026-06-15 ✓ nothing left on Today after Log All | TodayMonday, June 15Out Of RangeNitrate 23 ppmDutch 75 · Nitrate Target 0–20 ppm6 Of 6 Done 
+2026-06-15 ✓ Macros due only on Mon/Wed/Fri (Mon) | TodayMonday, June 15Out Of RangeNitrate 23 ppmDutch 75 · Nitrate Target 0–20 ppm0 Of 6 Done Due NowWater Change · 2 TanksDutch 75, Iwagumi 60PDoneDose Macros (NPK) · 1.5 tspDutch 75DoneDose Excel · 2.
+2026-06-15 ✓ Micros due only on Tue/Thu/Sat (Mon) | TodayMonday, June 15Out Of RangeNitrate 23 ppmDutch 75 · Nitrate Target 0–20 ppm0 Of 6 Done Due NowWater Change · 2 TanksDutch 75, Iwagumi 60PDoneDose Macros (NPK) · 1.5 tspDutch 75DoneDose Excel · 2.
+2026-06-16 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2026-06-16 ✓ nothing left on Today after Log All | TodayTuesday, June 16Out Of RangeNitrate 23 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-06-16 ✓ Macros due only on Mon/Wed/Fri (Tue) | TodayTuesday, June 16Out Of RangeNitrate 23 ppmDutch 75 · Nitrate Target 0–20 ppm0 Of 4 Done Due NowDose Micros (CSM+B) · 0.063 tspDutch 75DoneDose Excel · 2.5 mL · 2 TanksDutch 75, Iwagumi 60PDoneDos
+2026-06-16 ✓ Micros due only on Tue/Thu/Sat (Tue) | TodayTuesday, June 16Out Of RangeNitrate 23 ppmDutch 75 · Nitrate Target 0–20 ppm0 Of 4 Done Due NowDose Micros (CSM+B) · 0.063 tspDutch 75DoneDose Excel · 2.5 mL · 2 TanksDutch 75, Iwagumi 60PDoneDos
+2026-06-17 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2026-06-17 ✓ nothing left on Today after Log All | TodayWednesday, June 17Out Of RangeNitrate 23 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-06-17 ✓ Macros due only on Mon/Wed/Fri (Wed) | TodayWednesday, June 17Out Of RangeNitrate 23 ppmDutch 75 · Nitrate Target 0–20 ppm0 Of 4 Done Due NowDose Macros (NPK) · 1.5 tspDutch 75DoneDose Excel · 2.5 mL · 2 TanksDutch 75, Iwagumi 60PDoneDose 
+2026-06-17 ✓ Micros due only on Tue/Thu/Sat (Wed) | TodayWednesday, June 17Out Of RangeNitrate 23 ppmDutch 75 · Nitrate Target 0–20 ppm0 Of 4 Done Due NowDose Macros (NPK) · 1.5 tspDutch 75DoneDose Excel · 2.5 mL · 2 TanksDutch 75, Iwagumi 60PDoneDose 
+2026-06-18 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2026-06-18 ✓ nothing left on Today after Log All | TodayThursday, June 18Out Of RangeNitrate 23 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-06-18 ✓ Macros due only on Mon/Wed/Fri (Thu) | TodayThursday, June 18Out Of RangeNitrate 23 ppmDutch 75 · Nitrate Target 0–20 ppm0 Of 4 Done Due NowDose Micros (CSM+B) · 0.063 tspDutch 75DoneDose Excel · 2.5 mL · 2 TanksDutch 75, Iwagumi 60PDoneDo
+2026-06-18 ✓ Micros due only on Tue/Thu/Sat (Thu) | TodayThursday, June 18Out Of RangeNitrate 23 ppmDutch 75 · Nitrate Target 0–20 ppm0 Of 4 Done Due NowDose Micros (CSM+B) · 0.063 tspDutch 75DoneDose Excel · 2.5 mL · 2 TanksDutch 75, Iwagumi 60PDoneDo
+2026-06-19 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2026-06-19 ✓ nothing left on Today after Log All | TodayFriday, June 19Out Of RangeNitrate 23 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-06-19 ✓ Macros due only on Mon/Wed/Fri (Fri) | TodayFriday, June 19Out Of RangeNitrate 23 ppmDutch 75 · Nitrate Target 0–20 ppm0 Of 4 Done Due NowDose Macros (NPK) · 1.5 tspDutch 75DoneDose Excel · 2.5 mL · 2 TanksDutch 75, Iwagumi 60PDoneDose Mac
+2026-06-19 ✓ Micros due only on Tue/Thu/Sat (Fri) | TodayFriday, June 19Out Of RangeNitrate 23 ppmDutch 75 · Nitrate Target 0–20 ppm0 Of 4 Done Due NowDose Macros (NPK) · 1.5 tspDutch 75DoneDose Excel · 2.5 mL · 2 TanksDutch 75, Iwagumi 60PDoneDose Mac
+2026-06-20 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2026-06-20 ✓ nothing left on Today after Log All | TodaySaturday, June 20Out Of RangeNitrate 23 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-06-20 ✓ Macros due only on Mon/Wed/Fri (Sat) | TodaySaturday, June 20Out Of RangeNitrate 23 ppmDutch 75 · Nitrate Target 0–20 ppm0 Of 4 Done Due NowDose Micros (CSM+B) · 0.063 tspDutch 75DoneDose Excel · 2.5 mL · 2 TanksDutch 75, Iwagumi 60PDoneDo
+2026-06-20 ✓ Micros due only on Tue/Thu/Sat (Sat) | TodaySaturday, June 20Out Of RangeNitrate 23 ppmDutch 75 · Nitrate Target 0–20 ppm0 Of 4 Done Due NowDose Micros (CSM+B) · 0.063 tspDutch 75DoneDose Excel · 2.5 mL · 2 TanksDutch 75, Iwagumi 60PDoneDo
+2026-06-21 ✓ Today › Log All logged the doses | 1 groups, +2 · ✅ Logged Dose Excel · 2.5 mL For 2 Tanks
+2026-06-21 ✓ nothing left on Today after Log All | TodaySunday, June 21Out Of RangeNitrate 23 ppmDutch 75 · Nitrate Target 0–20 ppm2 Of 4 Done Due NowWater Test · 2 TanksDutch 75, Iwagumi 60P
+2026-06-21 ✓ Macros due only on Mon/Wed/Fri (Sun) | TodaySunday, June 21Out Of RangeNitrate 23 ppmDutch 75 · Nitrate Target 0–20 ppm0 Of 4 Done Due NowDose Excel · 2.5 mL · 2 TanksDutch 75, Iwagumi 60PDoneWater Test · 2 TanksDutch 75, Iwagumi 60P 
+2026-06-21 ✓ Micros due only on Tue/Thu/Sat (Sun) | TodaySunday, June 21Out Of RangeNitrate 23 ppmDutch 75 · Nitrate Target 0–20 ppm0 Of 4 Done Due NowDose Excel · 2.5 mL · 2 TanksDutch 75, Iwagumi 60PDoneWater Test · 2 TanksDutch 75, Iwagumi 60P 
+2026-06-21 ✓ weekly test Iwagumi 60P (NO3 25) | ⚠️ Logged, Out Of Range: Nitrate 25 ppm (Target 0–20 ppm), KH 1 dKH (Target 2–6 dKH) · Iwagumi 60P
+2026-06-21 ✓ a nitrate over 20 is said when logged | ⚠️ Logged, Out Of Range: Nitrate 25 ppm (Target 0–20 ppm), KH 1 dKH (Target 2–6 dKH) · Iwagumi 60P
+2026-06-21 ✓ weekly test Dutch 75 (NO3 39) | ⚠️ Logged, Out Of Range: Nitrate 39 ppm (Target 0–20 ppm) · Dutch 75
+2026-06-21 ✓ a nitrate over 20 is said when logged | ⚠️ Logged, Out Of Range: Nitrate 39 ppm (Target 0–20 ppm) · Dutch 75
+2026-06-21 ✓ 50% water change Iwagumi 60P | ✅ Logged: Water Change · Iwagumi 60P · 50%
+2026-06-21 ✓ trim Iwagumi 60P | ✅ Logged: Trim · Iwagumi 60P
+2026-06-21 ✓ 50% water change Dutch 75 | ✅ Logged: Water Change · Dutch 75 · 50%
+2026-06-21 ✓ trim Dutch 75 | ✅ Logged: Trim · Dutch 75
+2026-06-22 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2026-06-22 ✓ nothing left on Today after Log All | TodayMonday, June 22Out Of RangeNitrate 25 ppm, KH 1 dKHIwagumi 60P · Nitrate Target 0–20 ppm · KH Target 2–6 dKHNitrate 39 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-06-22 ✓ Macros due only on Mon/Wed/Fri (Mon) | TodayMonday, June 22Out Of RangeNitrate 25 ppm, KH 1 dKHIwagumi 60P · Nitrate Target 0–20 ppm · KH Target 2–6 dKHNitrate 39 ppmDutch 75 · Nitrate Target 0–20 ppm0 Of 4 Done Due NowDose Macros (NPK) · 
+2026-06-22 ✓ Micros due only on Tue/Thu/Sat (Mon) | TodayMonday, June 22Out Of RangeNitrate 25 ppm, KH 1 dKHIwagumi 60P · Nitrate Target 0–20 ppm · KH Target 2–6 dKHNitrate 39 ppmDutch 75 · Nitrate Target 0–20 ppm0 Of 4 Done Due NowDose Macros (NPK) · 
+2026-06-23 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2026-06-23 ✓ nothing left on Today after Log All | TodayTuesday, June 23Out Of RangeNitrate 25 ppm, KH 1 dKHIwagumi 60P · Nitrate Target 0–20 ppm · KH Target 2–6 dKHNitrate 39 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-06-23 ✓ Macros due only on Mon/Wed/Fri (Tue) | TodayTuesday, June 23Out Of RangeNitrate 25 ppm, KH 1 dKHIwagumi 60P · Nitrate Target 0–20 ppm · KH Target 2–6 dKHNitrate 39 ppmDutch 75 · Nitrate Target 0–20 ppm0 Of 4 Done Due NowDose Micros (CSM+B)
+2026-06-23 ✓ Micros due only on Tue/Thu/Sat (Tue) | TodayTuesday, June 23Out Of RangeNitrate 25 ppm, KH 1 dKHIwagumi 60P · Nitrate Target 0–20 ppm · KH Target 2–6 dKHNitrate 39 ppmDutch 75 · Nitrate Target 0–20 ppm0 Of 4 Done Due NowDose Micros (CSM+B)
+2026-06-24 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2026-06-24 ✓ nothing left on Today after Log All | TodayWednesday, June 24Out Of RangeNitrate 25 ppm, KH 1 dKHIwagumi 60P · Nitrate Target 0–20 ppm · KH Target 2–6 dKHNitrate 39 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-06-24 ✓ Macros due only on Mon/Wed/Fri (Wed) | TodayWednesday, June 24Out Of RangeNitrate 25 ppm, KH 1 dKHIwagumi 60P · Nitrate Target 0–20 ppm · KH Target 2–6 dKHNitrate 39 ppmDutch 75 · Nitrate Target 0–20 ppm0 Of 4 Done Due NowDose Macros (NPK)
+2026-06-24 ✓ Micros due only on Tue/Thu/Sat (Wed) | TodayWednesday, June 24Out Of RangeNitrate 25 ppm, KH 1 dKHIwagumi 60P · Nitrate Target 0–20 ppm · KH Target 2–6 dKHNitrate 39 ppmDutch 75 · Nitrate Target 0–20 ppm0 Of 4 Done Due NowDose Macros (NPK)
+2026-06-25 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2026-06-25 ✓ nothing left on Today after Log All | TodayThursday, June 25Out Of RangeNitrate 25 ppm, KH 1 dKHIwagumi 60P · Nitrate Target 0–20 ppm · KH Target 2–6 dKHNitrate 39 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-06-25 ✓ Macros due only on Mon/Wed/Fri (Thu) | TodayThursday, June 25Out Of RangeNitrate 25 ppm, KH 1 dKHIwagumi 60P · Nitrate Target 0–20 ppm · KH Target 2–6 dKHNitrate 39 ppmDutch 75 · Nitrate Target 0–20 ppm0 Of 4 Done Due NowDose Micros (CSM+B
+2026-06-25 ✓ Micros due only on Tue/Thu/Sat (Thu) | TodayThursday, June 25Out Of RangeNitrate 25 ppm, KH 1 dKHIwagumi 60P · Nitrate Target 0–20 ppm · KH Target 2–6 dKHNitrate 39 ppmDutch 75 · Nitrate Target 0–20 ppm0 Of 4 Done Due NowDose Micros (CSM+B
+2026-06-25 ✓ Pro plan has per-task reminders | {"date":"2026-06-26","at":1782455400000,"remind":true,"title":"Siphon","lines":["Doses Due: Iwagumi 60P, Dutch 75"],"tasks":[{"key":"dose|dutch-75|macro npk","tank":"dutch-75","kind":"dose","title":"Dose Macros (NPK) · 1.5 tsp","sub":"Dutch 75","late":0,"log":{"type":"dose","what":"Macros (NPK)","ex
+2026-06-25 ✓ no reminder on a quiet Saturday | [["2026-06-27",false],["2026-07-04",false]]
+2026-06-25 ℹ Pro plan | 13 days · 2026-06-26 🔔 Doses Due: Iwagumi 60P, Dutch 75 [4 tasks] ‖ 2026-06-27 🔕 Doses Due: Iwagumi 60P, Dutch 75 [0 tasks] ‖ 2026-06-28 🔔 Water Change Due: Iwagumi 60P, Dutch 75 / Test Due: Iwagumi 60P, Dutch 75 / Doses Due: Iwagumi 60P, Dutch 75 [0 tasks]
+2026-06-26 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2026-06-26 ✓ nothing left on Today after Log All | TodayFriday, June 26Out Of RangeNitrate 25 ppm, KH 1 dKHIwagumi 60P · Nitrate Target 0–20 ppm · KH Target 2–6 dKHNitrate 39 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-06-26 ✓ Macros due only on Mon/Wed/Fri (Fri) | TodayFriday, June 26Out Of RangeNitrate 25 ppm, KH 1 dKHIwagumi 60P · Nitrate Target 0–20 ppm · KH Target 2–6 dKHNitrate 39 ppmDutch 75 · Nitrate Target 0–20 ppm0 Of 4 Done Due NowDose Macros (NPK) · 
+2026-06-26 ✓ Micros due only on Tue/Thu/Sat (Fri) | TodayFriday, June 26Out Of RangeNitrate 25 ppm, KH 1 dKHIwagumi 60P · Nitrate Target 0–20 ppm · KH Target 2–6 dKHNitrate 39 ppmDutch 75 · Nitrate Target 0–20 ppm0 Of 4 Done Due NowDose Macros (NPK) · 
+2026-06-27 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2026-06-27 ✓ nothing left on Today after Log All | TodaySaturday, June 27Out Of RangeNitrate 25 ppm, KH 1 dKHIwagumi 60P · Nitrate Target 0–20 ppm · KH Target 2–6 dKHNitrate 39 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-06-27 ✓ Macros due only on Mon/Wed/Fri (Sat) | TodaySaturday, June 27Out Of RangeNitrate 25 ppm, KH 1 dKHIwagumi 60P · Nitrate Target 0–20 ppm · KH Target 2–6 dKHNitrate 39 ppmDutch 75 · Nitrate Target 0–20 ppm0 Of 4 Done Due NowDose Micros (CSM+B
+2026-06-27 ✓ Micros due only on Tue/Thu/Sat (Sat) | TodaySaturday, June 27Out Of RangeNitrate 25 ppm, KH 1 dKHIwagumi 60P · Nitrate Target 0–20 ppm · KH Target 2–6 dKHNitrate 39 ppmDutch 75 · Nitrate Target 0–20 ppm0 Of 4 Done Due NowDose Micros (CSM+B
+2026-06-28 ✓ Today › Log All logged the doses | 2 groups, +4 · ✅ Logged Dose Excel · 2.5 mL For 2 Tanks
+2026-06-28 ✓ nothing left on Today after Log All | TodaySunday, June 28Out Of RangeNitrate 25 ppm, KH 1 dKHIwagumi 60P · Nitrate Target 0–20 ppm · KH Target 2–6 dKHNitrate 39 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 6 Done Due NowWater Test · 2 TanksDutch 75, Iwagumi 60P
+2026-06-28 ✓ Macros due only on Mon/Wed/Fri (Sun) | TodaySunday, June 28Out Of RangeNitrate 25 ppm, KH 1 dKHIwagumi 60P · Nitrate Target 0–20 ppm · KH Target 2–6 dKHNitrate 39 ppmDutch 75 · Nitrate Target 0–20 ppm0 Of 6 Done Due NowWater Change · 2 Tan
+2026-06-28 ✓ Micros due only on Tue/Thu/Sat (Sun) | TodaySunday, June 28Out Of RangeNitrate 25 ppm, KH 1 dKHIwagumi 60P · Nitrate Target 0–20 ppm · KH Target 2–6 dKHNitrate 39 ppmDutch 75 · Nitrate Target 0–20 ppm0 Of 6 Done Due NowWater Change · 2 Tan
+2026-06-28 ✓ weekly test Iwagumi 60P (NO3 22) | ⚠️ Logged, Out Of Range: Nitrate 22 ppm (Target 0–20 ppm) · Iwagumi 60P
+2026-06-28 ✓ a nitrate over 20 is said when logged | ⚠️ Logged, Out Of Range: Nitrate 22 ppm (Target 0–20 ppm) · Iwagumi 60P
+2026-06-28 ✓ weekly test Dutch 75 (NO3 35) | ⚠️ Logged, Out Of Range: Nitrate 35 ppm (Target 0–20 ppm) · Dutch 75
+2026-06-28 ✓ a nitrate over 20 is said when logged | ⚠️ Logged, Out Of Range: Nitrate 35 ppm (Target 0–20 ppm) · Dutch 75
+2026-06-28 ✓ 50% water change Iwagumi 60P | ✅ Logged: Water Change · Iwagumi 60P · 50%
+2026-06-28 ✓ 50% water change Dutch 75 | ✅ Logged: Water Change · Dutch 75 · 50%
+2026-06-29 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2026-06-29 ✓ nothing left on Today after Log All | TodayMonday, June 29Out Of RangeNitrate 22 ppmIwagumi 60P · Nitrate Target 0–20 ppmNitrate 35 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-06-29 ✓ Macros due only on Mon/Wed/Fri (Mon) | TodayMonday, June 29Out Of RangeNitrate 22 ppmIwagumi 60P · Nitrate Target 0–20 ppmNitrate 35 ppmDutch 75 · Nitrate Target 0–20 ppm0 Of 4 Done Due NowDose Macros (NPK) · 1.5 tspDutch 75DoneDose Excel 
+2026-06-29 ✓ Micros due only on Tue/Thu/Sat (Mon) | TodayMonday, June 29Out Of RangeNitrate 22 ppmIwagumi 60P · Nitrate Target 0–20 ppmNitrate 35 ppmDutch 75 · Nitrate Target 0–20 ppm0 Of 4 Done Due NowDose Macros (NPK) · 1.5 tspDutch 75DoneDose Excel 
+2026-06-30 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2026-06-30 ✓ nothing left on Today after Log All | TodayTuesday, June 30Out Of RangeNitrate 22 ppmIwagumi 60P · Nitrate Target 0–20 ppmNitrate 35 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-06-30 ✓ Macros due only on Mon/Wed/Fri (Tue) | TodayTuesday, June 30Out Of RangeNitrate 22 ppmIwagumi 60P · Nitrate Target 0–20 ppmNitrate 35 ppmDutch 75 · Nitrate Target 0–20 ppm0 Of 4 Done Due NowDose Micros (CSM+B) · 0.063 tspDutch 75DoneDose E
+2026-06-30 ✓ Micros due only on Tue/Thu/Sat (Tue) | TodayTuesday, June 30Out Of RangeNitrate 22 ppmIwagumi 60P · Nitrate Target 0–20 ppmNitrate 35 ppmDutch 75 · Nitrate Target 0–20 ppm0 Of 4 Done Due NowDose Micros (CSM+B) · 0.063 tspDutch 75DoneDose E
+2026-07-01 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2026-07-01 ✓ nothing left on Today after Log All | TodayWednesday, July 1Out Of RangeNitrate 22 ppmIwagumi 60P · Nitrate Target 0–20 ppmNitrate 35 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-07-01 ✓ Macros due only on Mon/Wed/Fri (Wed) | TodayWednesday, July 1Out Of RangeNitrate 22 ppmIwagumi 60P · Nitrate Target 0–20 ppmNitrate 35 ppmDutch 75 · Nitrate Target 0–20 ppm0 Of 4 Done Due NowDose Macros (NPK) · 1.5 tspDutch 75DoneDose Exce
+2026-07-01 ✓ Micros due only on Tue/Thu/Sat (Wed) | TodayWednesday, July 1Out Of RangeNitrate 22 ppmIwagumi 60P · Nitrate Target 0–20 ppmNitrate 35 ppmDutch 75 · Nitrate Target 0–20 ppm0 Of 4 Done Due NowDose Macros (NPK) · 1.5 tspDutch 75DoneDose Exce
+2026-07-02 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2026-07-02 ✓ nothing left on Today after Log All | TodayThursday, July 2Out Of RangeNitrate 22 ppmIwagumi 60P · Nitrate Target 0–20 ppmNitrate 35 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-07-02 ✓ Macros due only on Mon/Wed/Fri (Thu) | TodayThursday, July 2Out Of RangeNitrate 22 ppmIwagumi 60P · Nitrate Target 0–20 ppmNitrate 35 ppmDutch 75 · Nitrate Target 0–20 ppm0 Of 4 Done Due NowDose Micros (CSM+B) · 0.063 tspDutch 75DoneDose E
+2026-07-02 ✓ Micros due only on Tue/Thu/Sat (Thu) | TodayThursday, July 2Out Of RangeNitrate 22 ppmIwagumi 60P · Nitrate Target 0–20 ppmNitrate 35 ppmDutch 75 · Nitrate Target 0–20 ppm0 Of 4 Done Due NowDose Micros (CSM+B) · 0.063 tspDutch 75DoneDose E
+2026-07-03 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2026-07-03 ✓ nothing left on Today after Log All | TodayFriday, July 3Out Of RangeNitrate 22 ppmIwagumi 60P · Nitrate Target 0–20 ppmNitrate 35 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-07-03 ✓ Macros due only on Mon/Wed/Fri (Fri) | TodayFriday, July 3Out Of RangeNitrate 22 ppmIwagumi 60P · Nitrate Target 0–20 ppmNitrate 35 ppmDutch 75 · Nitrate Target 0–20 ppm0 Of 4 Done Due NowDose Macros (NPK) · 1.5 tspDutch 75DoneDose Excel ·
+2026-07-03 ✓ Micros due only on Tue/Thu/Sat (Fri) | TodayFriday, July 3Out Of RangeNitrate 22 ppmIwagumi 60P · Nitrate Target 0–20 ppmNitrate 35 ppmDutch 75 · Nitrate Target 0–20 ppm0 Of 4 Done Due NowDose Macros (NPK) · 1.5 tspDutch 75DoneDose Excel ·
+2026-07-04 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2026-07-04 ✓ nothing left on Today after Log All | TodaySaturday, July 4Out Of RangeNitrate 22 ppmIwagumi 60P · Nitrate Target 0–20 ppmNitrate 35 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-07-04 ✓ Macros due only on Mon/Wed/Fri (Sat) | TodaySaturday, July 4Out Of RangeNitrate 22 ppmIwagumi 60P · Nitrate Target 0–20 ppmNitrate 35 ppmDutch 75 · Nitrate Target 0–20 ppm0 Of 4 Done Due NowDose Micros (CSM+B) · 0.063 tspDutch 75DoneDose E
+2026-07-04 ✓ Micros due only on Tue/Thu/Sat (Sat) | TodaySaturday, July 4Out Of RangeNitrate 22 ppmIwagumi 60P · Nitrate Target 0–20 ppmNitrate 35 ppmDutch 75 · Nitrate Target 0–20 ppm0 Of 4 Done Due NowDose Micros (CSM+B) · 0.063 tspDutch 75DoneDose E
+2026-07-05 ✓ Today › Log All logged the doses | 2 groups, +4 · ✅ Logged Dose Excel · 2.5 mL For 2 Tanks
+2026-07-05 ✓ nothing left on Today after Log All | TodaySunday, July 5Out Of RangeNitrate 22 ppmIwagumi 60P · Nitrate Target 0–20 ppmNitrate 35 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 6 Done Due NowWater Test · 2 TanksDutch 75, Iwagumi 60P
+2026-07-05 ✓ Macros due only on Mon/Wed/Fri (Sun) | TodaySunday, July 5Out Of RangeNitrate 22 ppmIwagumi 60P · Nitrate Target 0–20 ppmNitrate 35 ppmDutch 75 · Nitrate Target 0–20 ppm0 Of 6 Done Due NowWater Change · 2 TanksDutch 75, Iwagumi 60PDoneDose
+2026-07-05 ✓ Micros due only on Tue/Thu/Sat (Sun) | TodaySunday, July 5Out Of RangeNitrate 22 ppmIwagumi 60P · Nitrate Target 0–20 ppmNitrate 35 ppmDutch 75 · Nitrate Target 0–20 ppm0 Of 6 Done Due NowWater Change · 2 TanksDutch 75, Iwagumi 60PDoneDose
+2026-07-05 ✓ weekly test Iwagumi 60P (NO3 21) | ⚠️ Logged, Out Of Range: Nitrate 21 ppm (Target 0–20 ppm) · Iwagumi 60P
+2026-07-05 ✓ a nitrate over 20 is said when logged | ⚠️ Logged, Out Of Range: Nitrate 21 ppm (Target 0–20 ppm) · Iwagumi 60P
+2026-07-05 ✓ weekly test Dutch 75 (NO3 33) | ⚠️ Logged, Out Of Range: Nitrate 33 ppm (Target 0–20 ppm) · Dutch 75
+2026-07-05 ✓ a nitrate over 20 is said when logged | ⚠️ Logged, Out Of Range: Nitrate 33 ppm (Target 0–20 ppm) · Dutch 75
+2026-07-05 ✓ 50% water change Iwagumi 60P | ✅ Logged: Water Change · Iwagumi 60P · 50%
+2026-07-05 ✓ trim Iwagumi 60P | ✅ Logged: Trim · Iwagumi 60P
+2026-07-05 ✓ 50% water change Dutch 75 | ✅ Logged: Water Change · Dutch 75 · 50%
+2026-07-05 ✓ trim Dutch 75 | ✅ Logged: Trim · Dutch 75
+2026-07-06 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2026-07-06 ✓ nothing left on Today after Log All | TodayMonday, July 6Out Of RangeNitrate 21 ppmIwagumi 60P · Nitrate Target 0–20 ppmNitrate 33 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-07-06 ✓ Macros due only on Mon/Wed/Fri (Mon) | TodayMonday, July 6Out Of RangeNitrate 21 ppmIwagumi 60P · Nitrate Target 0–20 ppmNitrate 33 ppmDutch 75 · Nitrate Target 0–20 ppm0 Of 4 Done Due NowDose Macros (NPK) · 1.5 tspDutch 75DoneDose Excel ·
+2026-07-06 ✓ Micros due only on Tue/Thu/Sat (Mon) | TodayMonday, July 6Out Of RangeNitrate 21 ppmIwagumi 60P · Nitrate Target 0–20 ppmNitrate 33 ppmDutch 75 · Nitrate Target 0–20 ppm0 Of 4 Done Due NowDose Macros (NPK) · 1.5 tspDutch 75DoneDose Excel ·
+2026-07-07 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2026-07-07 ✓ nothing left on Today after Log All | TodayTuesday, July 7Out Of RangeNitrate 21 ppmIwagumi 60P · Nitrate Target 0–20 ppmNitrate 33 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-07-07 ✓ Macros due only on Mon/Wed/Fri (Tue) | TodayTuesday, July 7Out Of RangeNitrate 21 ppmIwagumi 60P · Nitrate Target 0–20 ppmNitrate 33 ppmDutch 75 · Nitrate Target 0–20 ppm0 Of 4 Done Due NowDose Micros (CSM+B) · 0.063 tspDutch 75DoneDose Ex
+2026-07-07 ✓ Micros due only on Tue/Thu/Sat (Tue) | TodayTuesday, July 7Out Of RangeNitrate 21 ppmIwagumi 60P · Nitrate Target 0–20 ppmNitrate 33 ppmDutch 75 · Nitrate Target 0–20 ppm0 Of 4 Done Due NowDose Micros (CSM+B) · 0.063 tspDutch 75DoneDose Ex
+2026-07-08 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2026-07-08 ℹ Today before Log All | TodayWednesday, July 8Out Of RangeNitrate 21 ppmIwagumi 60P · Nitrate Target 0–20 ppmNitrate 33 ppmDutch 75 · Nitrate Target 0–20 ppm0 Of 4 Done Due NowDose Macros (NPK) · 1.5 tspDutch 75DoneDose Excel · 2.5 mL · 2 TanksDutch 75, Iwagumi 60PDoneDose Macros (NPK) · 0.5 mLIwagumi 60PDone 
+2026-07-08 ✓ nothing left on Today after Log All | TodayWednesday, July 8Out Of RangeNitrate 21 ppmIwagumi 60P · Nitrate Target 0–20 ppmNitrate 33 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-07-08 ✓ Macros due only on Mon/Wed/Fri (Wed) | TodayWednesday, July 8Out Of RangeNitrate 21 ppmIwagumi 60P · Nitrate Target 0–20 ppmNitrate 33 ppmDutch 75 · Nitrate Target 0–20 ppm0 Of 4 Done Due NowDose Macros (NPK) · 1.5 tspDutch 75DoneDose Exce
+2026-07-08 ✓ Micros due only on Tue/Thu/Sat (Wed) | TodayWednesday, July 8Out Of RangeNitrate 21 ppmIwagumi 60P · Nitrate Target 0–20 ppmNitrate 33 ppmDutch 75 · Nitrate Target 0–20 ppm0 Of 4 Done Due NowDose Macros (NPK) · 1.5 tspDutch 75DoneDose Exce
+2026-07-09 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2026-07-09 ✓ nothing left on Today after Log All | TodayThursday, July 9Out Of RangeNitrate 21 ppmIwagumi 60P · Nitrate Target 0–20 ppmNitrate 33 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-07-09 ✓ Macros due only on Mon/Wed/Fri (Thu) | TodayThursday, July 9Out Of RangeNitrate 21 ppmIwagumi 60P · Nitrate Target 0–20 ppmNitrate 33 ppmDutch 75 · Nitrate Target 0–20 ppm0 Of 4 Done Due NowDose Micros (CSM+B) · 0.063 tspDutch 75DoneDose E
+2026-07-09 ✓ Micros due only on Tue/Thu/Sat (Thu) | TodayThursday, July 9Out Of RangeNitrate 21 ppmIwagumi 60P · Nitrate Target 0–20 ppmNitrate 33 ppmDutch 75 · Nitrate Target 0–20 ppm0 Of 4 Done Due NowDose Micros (CSM+B) · 0.063 tspDutch 75DoneDose E
+2026-07-10 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2026-07-10 ✓ nothing left on Today after Log All | TodayFriday, July 10Out Of RangeNitrate 21 ppmIwagumi 60P · Nitrate Target 0–20 ppmNitrate 33 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-07-10 ✓ Macros due only on Mon/Wed/Fri (Fri) | TodayFriday, July 10Out Of RangeNitrate 21 ppmIwagumi 60P · Nitrate Target 0–20 ppmNitrate 33 ppmDutch 75 · Nitrate Target 0–20 ppm0 Of 4 Done Due NowDose Macros (NPK) · 1.5 tspDutch 75DoneDose Excel 
+2026-07-10 ✓ Micros due only on Tue/Thu/Sat (Fri) | TodayFriday, July 10Out Of RangeNitrate 21 ppmIwagumi 60P · Nitrate Target 0–20 ppmNitrate 33 ppmDutch 75 · Nitrate Target 0–20 ppm0 Of 4 Done Due NowDose Macros (NPK) · 1.5 tspDutch 75DoneDose Excel 
+2026-07-10 ✓ Pro plan has per-task reminders | {"date":"2026-07-11","at":1783751400000,"remind":false,"title":"Siphon","lines":["Doses Due: Iwagumi 60P, Dutch 75"],"tasks":[{"key":"dose|dutch-75|micro csm b","tank":"dutch-75","kind":"dose","title":"Dose Micros (CSM+B) · 0.063 tsp","sub":"Dutch 75","late":0,"log":{"type":"dose","what":"Micros (CS
+2026-07-10 ✓ no reminder on a quiet Saturday | [["2026-07-11",false],["2026-07-18",false]]
+2026-07-10 ℹ Pro plan | 13 days · 2026-07-11 🔕 Doses Due: Iwagumi 60P, Dutch 75 [4 tasks] ‖ 2026-07-12 🔔 Water Change Due: Iwagumi 60P, Dutch 75 / Test Due: Iwagumi 60P, Dutch 75 / Doses Due: Iwagumi 60P, Dutch 75 [0 tasks] ‖ 2026-07-13 🔔 Water Change Due: Iwagumi 60P, Dutch 75 / Test Due: Iwagumi 60P, Dutch 75 / Doses Due: Iwagumi 60P, Dutch 75 [0 tasks]
+2026-07-11 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2026-07-11 ✓ nothing left on Today after Log All | TodaySaturday, July 11Out Of RangeNitrate 21 ppmIwagumi 60P · Nitrate Target 0–20 ppmNitrate 33 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-07-11 ✓ Macros due only on Mon/Wed/Fri (Sat) | TodaySaturday, July 11Out Of RangeNitrate 21 ppmIwagumi 60P · Nitrate Target 0–20 ppmNitrate 33 ppmDutch 75 · Nitrate Target 0–20 ppm0 Of 4 Done Due NowDose Micros (CSM+B) · 0.063 tspDutch 75DoneDose 
+2026-07-11 ✓ Micros due only on Tue/Thu/Sat (Sat) | TodaySaturday, July 11Out Of RangeNitrate 21 ppmIwagumi 60P · Nitrate Target 0–20 ppmNitrate 33 ppmDutch 75 · Nitrate Target 0–20 ppm0 Of 4 Done Due NowDose Micros (CSM+B) · 0.063 tspDutch 75DoneDose 
+2026-07-12 ✓ Today › Log All logged the doses | 2 groups, +4 · ✅ Logged Dose Excel · 2.5 mL For 2 Tanks
+2026-07-12 ✓ nothing left on Today after Log All | TodaySunday, July 12Out Of RangeNitrate 21 ppmIwagumi 60P · Nitrate Target 0–20 ppmNitrate 33 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 6 Done Due NowWater Test · 2 TanksDutch 75, Iwagumi 60P
+2026-07-12 ✓ Macros due only on Mon/Wed/Fri (Sun) | TodaySunday, July 12Out Of RangeNitrate 21 ppmIwagumi 60P · Nitrate Target 0–20 ppmNitrate 33 ppmDutch 75 · Nitrate Target 0–20 ppm0 Of 6 Done Due NowWater Change · 2 TanksDutch 75, Iwagumi 60PDoneDos
+2026-07-12 ✓ Micros due only on Tue/Thu/Sat (Sun) | TodaySunday, July 12Out Of RangeNitrate 21 ppmIwagumi 60P · Nitrate Target 0–20 ppmNitrate 33 ppmDutch 75 · Nitrate Target 0–20 ppm0 Of 6 Done Due NowWater Change · 2 TanksDutch 75, Iwagumi 60PDoneDos
+2026-07-12 ✓ weekly test Iwagumi 60P (NO3 20) | ⚠️ Logged, Out Of Range: KH 1 dKH (Target 2–6 dKH) · Iwagumi 60P
+2026-07-12 ✓ weekly test Dutch 75 (NO3 32) | ⚠️ Logged, Out Of Range: Nitrate 32 ppm (Target 0–20 ppm) · Dutch 75
+2026-07-12 ✓ a nitrate over 20 is said when logged | ⚠️ Logged, Out Of Range: Nitrate 32 ppm (Target 0–20 ppm) · Dutch 75
+2026-07-12 ✓ 50% water change Iwagumi 60P | ✅ Logged: Water Change · Iwagumi 60P · 50%
+2026-07-12 ✓ 50% water change Dutch 75 | ✅ Logged: Water Change · Dutch 75 · 50%
+2026-07-13 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2026-07-13 ✓ nothing left on Today after Log All | TodayMonday, July 13Out Of RangeKH 1 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 32 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-07-13 ✓ Macros due only on Mon/Wed/Fri (Mon) | TodayMonday, July 13Out Of RangeKH 1 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 32 ppmDutch 75 · Nitrate Target 0–20 ppm0 Of 4 Done Due NowDose Macros (NPK) · 1.5 tspDutch 75DoneDose Excel · 2.5 mL · 2
+2026-07-13 ✓ Micros due only on Tue/Thu/Sat (Mon) | TodayMonday, July 13Out Of RangeKH 1 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 32 ppmDutch 75 · Nitrate Target 0–20 ppm0 Of 4 Done Due NowDose Macros (NPK) · 1.5 tspDutch 75DoneDose Excel · 2.5 mL · 2
+2026-07-14 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2026-07-14 ✓ nothing left on Today after Log All | TodayTuesday, July 14Out Of RangeKH 1 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 32 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-07-14 ✓ Macros due only on Mon/Wed/Fri (Tue) | TodayTuesday, July 14Out Of RangeKH 1 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 32 ppmDutch 75 · Nitrate Target 0–20 ppm0 Of 4 Done Due NowDose Micros (CSM+B) · 0.063 tspDutch 75DoneDose Excel · 2.5 m
+2026-07-14 ✓ Micros due only on Tue/Thu/Sat (Tue) | TodayTuesday, July 14Out Of RangeKH 1 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 32 ppmDutch 75 · Nitrate Target 0–20 ppm0 Of 4 Done Due NowDose Micros (CSM+B) · 0.063 tspDutch 75DoneDose Excel · 2.5 m
+2026-07-15 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2026-07-15 ✓ nothing left on Today after Log All | TodayWednesday, July 15Out Of RangeKH 1 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 32 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-07-15 ✓ Macros due only on Mon/Wed/Fri (Wed) | TodayWednesday, July 15Out Of RangeKH 1 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 32 ppmDutch 75 · Nitrate Target 0–20 ppm0 Of 4 Done Due NowDose Macros (NPK) · 1.5 tspDutch 75DoneDose Excel · 2.5 mL 
+2026-07-15 ✓ Micros due only on Tue/Thu/Sat (Wed) | TodayWednesday, July 15Out Of RangeKH 1 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 32 ppmDutch 75 · Nitrate Target 0–20 ppm0 Of 4 Done Due NowDose Macros (NPK) · 1.5 tspDutch 75DoneDose Excel · 2.5 mL 
+2026-07-16 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2026-07-16 ✓ nothing left on Today after Log All | TodayThursday, July 16Out Of RangeKH 1 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 32 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-07-16 ✓ Macros due only on Mon/Wed/Fri (Thu) | TodayThursday, July 16Out Of RangeKH 1 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 32 ppmDutch 75 · Nitrate Target 0–20 ppm0 Of 4 Done Due NowDose Micros (CSM+B) · 0.063 tspDutch 75DoneDose Excel · 2.5 
+2026-07-16 ✓ Micros due only on Tue/Thu/Sat (Thu) | TodayThursday, July 16Out Of RangeKH 1 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 32 ppmDutch 75 · Nitrate Target 0–20 ppm0 Of 4 Done Due NowDose Micros (CSM+B) · 0.063 tspDutch 75DoneDose Excel · 2.5 
+2026-07-17 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2026-07-17 ✓ nothing left on Today after Log All | TodayFriday, July 17Out Of RangeKH 1 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 32 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-07-18 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2026-07-18 ✓ nothing left on Today after Log All | TodaySaturday, July 18Out Of RangeKH 1 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 32 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-07-19 ✓ Today › Log All logged the doses | 2 groups, +4 · ✅ Logged Dose Excel · 2.5 mL For 2 Tanks
+2026-07-19 ✓ nothing left on Today after Log All | TodaySunday, July 19Out Of RangeKH 1 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 32 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 6 Done Due NowWater Test · 2 TanksDutch 75, Iwagumi 60P
+2026-07-19 ✓ weekly test Iwagumi 60P (NO3 20) | ⚠️ Logged, Out Of Range: KH 1 dKH (Target 2–6 dKH) · Iwagumi 60P
+2026-07-19 ✓ weekly test Dutch 75 (NO3 310) | ⚠️ Logged, Out Of Range: Nitrate 310 ppm (Target 0–20 ppm) · Dutch 75
+2026-07-19 ✓ a nitrate over 20 is said when logged | ⚠️ Logged, Out Of Range: Nitrate 310 ppm (Target 0–20 ppm) · Dutch 75
+2026-07-19 ℹ typo 10x nitrate: toast | ⚠️ Logged, Out Of Range: Nitrate 310 ppm (Target 0–20 ppm) · Dutch 75
+2026-07-19 ✋ GIVE-UP? Edit Entry: no Nitrate box | le_date,le_what,le_amount,le_unit,le_note
+2026-07-19 ✗ Edit Entry fixes the nitrate | No Changes · undefined
+2026-07-19 ✓ 50% water change Iwagumi 60P | ✅ Logged: Water Change · Iwagumi 60P · 50%
+2026-07-19 ✓ trim Iwagumi 60P | ✅ Logged: Trim · Iwagumi 60P
+2026-07-19 ✓ 50% water change Dutch 75 | ✅ Logged: Water Change · Dutch 75 · 50%
+2026-07-19 ✓ trim Dutch 75 | ✅ Logged: Trim · Dutch 75
+2026-07-20 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2026-07-20 ✓ nothing left on Today after Log All | TodayMonday, July 20Out Of RangeKH 1 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 310 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-07-21 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2026-07-21 ✓ nothing left on Today after Log All | TodayTuesday, July 21Out Of RangeKH 1 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 310 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-07-22 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2026-07-22 ✓ nothing left on Today after Log All | TodayWednesday, July 22Out Of RangeKH 1 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 310 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-07-23 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2026-07-23 ✓ nothing left on Today after Log All | TodayThursday, July 23Out Of RangeKH 1 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 310 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-07-24 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2026-07-24 ✓ nothing left on Today after Log All | TodayFriday, July 24Out Of RangeKH 1 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 310 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-07-25 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2026-07-25 ✓ nothing left on Today after Log All | TodaySaturday, July 25Out Of RangeKH 1 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 310 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-07-25 ✗ Pro plan has per-task reminders | {"date":"2026-07-26","at":1785047400000,"remind":true,"title":"Siphon","lines":["Water Change Due: Iwagumi 60P, Dutch 75","Test Due: Iwagumi 60P, Dutch 75","Doses Due: Iwagumi 60P, Dutch 75"],"tasks":[]}
+2026-07-25 ✓ no reminder on a quiet Saturday | [["2026-08-01",false]]
+2026-07-25 ℹ Pro plan | 13 days · 2026-07-26 🔔 Water Change Due: Iwagumi 60P, Dutch 75 / Test Due: Iwagumi 60P, Dutch 75 / Doses Due: Iwagumi 60P, Dutch 75 [0 tasks] ‖ 2026-07-27 🔔 Water Change Due: Iwagumi 60P, Dutch 75 / Test Due: Iwagumi 60P, Dutch 75 / Doses Due: Iwagumi 60P, Dutch 75 [0 tasks] ‖ 2026-07-28 🔔 Water Change Due: Iwagumi 60P, Dutch 75 / Test Due: Iwagumi 60P, Dutch 75 / Doses Due: Iwagumi 60P, Dutch 75 [0 tasks]
+2026-07-26 ✓ Today › Log All logged the doses | 2 groups, +4 · ✅ Logged Dose Excel · 2.5 mL For 2 Tanks
+2026-07-26 ✓ nothing left on Today after Log All | TodaySunday, July 26Out Of RangeKH 1 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 310 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 6 Done Due NowWater Test · 2 TanksDutch 75, Iwagumi 60P
+2026-07-26 ✓ weekly test Iwagumi 60P (NO3 20) | ⚠️ Logged, Out Of Range: KH 1 dKH (Target 2–6 dKH) · Iwagumi 60P
+2026-07-26 ✓ weekly test Dutch 75 (NO3 31) | ⚠️ Logged, Out Of Range: Nitrate 31 ppm (Target 0–20 ppm) · Dutch 75
+2026-07-26 ✓ a nitrate over 20 is said when logged | ⚠️ Logged, Out Of Range: Nitrate 31 ppm (Target 0–20 ppm) · Dutch 75
+2026-07-26 ✓ 50% water change Iwagumi 60P | ✅ Logged: Water Change · Iwagumi 60P · 50%
+2026-07-26 ✓ 50% water change Dutch 75 | ✅ Logged: Water Change · Dutch 75 · 50%
+2026-07-27 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2026-07-27 ✓ nothing left on Today after Log All | TodayMonday, July 27Out Of RangeKH 1 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-07-28 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2026-07-28 ✓ nothing left on Today after Log All | TodayTuesday, July 28Out Of RangeKH 1 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-07-29 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2026-07-29 ✓ nothing left on Today after Log All | TodayWednesday, July 29Out Of RangeKH 1 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-07-30 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2026-07-30 ✓ nothing left on Today after Log All | TodayThursday, July 30Out Of RangeKH 1 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-07-31 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2026-07-31 ✓ nothing left on Today after Log All | TodayFriday, July 31Out Of RangeKH 1 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-08-01 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2026-08-01 ✓ nothing left on Today after Log All | TodaySaturday, August 1Out Of RangeKH 1 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-08-02 ✓ Today › Log All logged the doses | 2 groups, +4 · ✅ Logged Dose Excel · 2.5 mL For 2 Tanks
+2026-08-02 ✓ nothing left on Today after Log All | TodaySunday, August 2Out Of RangeKH 1 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 6 Done Due NowWater Test · 2 TanksDutch 75, Iwagumi 60P
+2026-08-02 ✓ weekly test Iwagumi 60P (NO3 20) | ⚠️ Logged, Out Of Range: KH 0 dKH (Target 2–6 dKH) · Iwagumi 60P
+2026-08-02 ✓ weekly test Dutch 75 (NO3 31) | ⚠️ Logged, Out Of Range: Nitrate 31 ppm (Target 0–20 ppm) · Dutch 75
+2026-08-02 ✓ a nitrate over 20 is said when logged | ⚠️ Logged, Out Of Range: Nitrate 31 ppm (Target 0–20 ppm) · Dutch 75
+2026-08-02 ✓ 50% water change Iwagumi 60P | ✅ Logged: Water Change · Iwagumi 60P · 50%
+2026-08-02 ✓ trim Iwagumi 60P | ✅ Logged: Trim · Iwagumi 60P
+2026-08-02 ✓ 50% water change Dutch 75 | ✅ Logged: Water Change · Dutch 75 · 50%
+2026-08-02 ✓ trim Dutch 75 | ✅ Logged: Trim · Dutch 75
+2026-08-02 ℹ Dutch 75 Water tab after 56 days | GraphTemppHAmmoniaNitriteNitrateGHKH Jun 14 – Aug 2 · Low 23 ppm · High 310 ppm · 0 of 8 tests in the target band · Dashed Lines: Water ChangesOverlayNoneTemppHAmmoniaNitriteGHKHDosesLast TestLast Tested Today · 7:30 PMTemp (72–80°F)76°FpH (6–7.2)6.6Ammonia (0 ppm)0 ppmNitrite (0 ppm)0 ppmNitrate (0–20 ppm)31 ppm ⚠️GH (3–10 dGH)5 dGHKH (2–6 dKH)2 dKH
+2026-08-02 ✗ Pro water insights show after weeks of tests (nitrate rising between changes) | GraphTemppHAmmoniaNitriteNitrateGHKH Jun 14 – Aug 2 · Low 23 ppm · High 310 ppm · 0 of 8 tests in the target band · Dashed Lines: Water ChangesOverlayNoneTemppHAmmoniaNitriteGHKHDosesLast TestLast Tested Today · 7:30 PMTemp (72–80°F)76°FpH (6–7.2)6.6Ammonia (0 ppm)0 ppmNitrite (0 ppm)0 ppmNitrate (0–20 ppm)31 ppm ⚠️GH (3–10 dGH)5 dGHKH (2–6 dKH)2 dKH
+2026-08-02 ✓ Graph Overlay (Pro) is offered
+2026-08-03 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2026-08-03 ✓ nothing left on Today after Log All | TodayMonday, August 3Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-08-04 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2026-08-04 ✓ nothing left on Today after Log All | TodayTuesday, August 4Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-08-05 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2026-08-05 ✓ nothing left on Today after Log All | TodayWednesday, August 5Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-08-05 ℹ data | {"tanks.json":2629,"log.json":108001} · 276 log entries
+2026-08-06 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2026-08-06 ✓ nothing left on Today after Log All | TodayThursday, August 6Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-08-07 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2026-08-07 ℹ Today before Log All | TodayFriday, August 7Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm0 Of 4 Done Due NowDose Macros (NPK) · 1.5 tspDutch 75DoneDose Excel · 2.5 mL · 2 TanksDutch 75, Iwagumi 60PDoneDose Macros (NPK) · 0.5 mLIwagumi 60PDone 
+2026-08-07 ✓ nothing left on Today after Log All | TodayFriday, August 7Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-08-08 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2026-08-08 ✓ nothing left on Today after Log All | TodaySaturday, August 8Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-08-09 ✓ Today › Log All logged the doses | 2 groups, +4 · ✅ Logged Dose Excel · 2.5 mL For 2 Tanks
+2026-08-09 ✓ nothing left on Today after Log All | TodaySunday, August 9Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 6 Done Due NowWater Test · 2 TanksDutch 75, Iwagumi 60P
+2026-08-09 ✓ weekly test Iwagumi 60P (NO3 20) | ⚠️ Logged, Out Of Range: KH 0 dKH (Target 2–6 dKH) · Iwagumi 60P
+2026-08-09 ✓ weekly test Dutch 75 (NO3 31) | ⚠️ Logged, Out Of Range: Nitrate 31 ppm (Target 0–20 ppm) · Dutch 75
+2026-08-09 ✓ a nitrate over 20 is said when logged | ⚠️ Logged, Out Of Range: Nitrate 31 ppm (Target 0–20 ppm) · Dutch 75
+2026-08-09 ✓ 50% water change Iwagumi 60P | ✅ Logged: Water Change · Iwagumi 60P · 50%
+2026-08-09 ✓ 50% water change Dutch 75 | ✅ Logged: Water Change · Dutch 75 · 50%
+2026-08-09 ✓ Pro plan has per-task reminders | {"date":"2026-08-10","at":1786343400000,"remind":true,"title":"Siphon","lines":["Doses Due: Iwagumi 60P, Dutch 75"],"tasks":[{"key":"dose|dutch-75|macro npk","tank":"dutch-75","kind":"dose","title":"Dose Macros (NPK) · 1.5 tsp","sub":"Dutch 75","late":0,"log":{"type":"dose","what":"Macros (NPK)","ex
+2026-08-09 ✓ no reminder on a quiet Saturday | [["2026-08-15",false],["2026-08-22",false]]
+2026-08-09 ℹ Pro plan | 13 days · 2026-08-10 🔔 Doses Due: Iwagumi 60P, Dutch 75 [4 tasks] ‖ 2026-08-11 🔔 Doses Due: Iwagumi 60P, Dutch 75 [0 tasks] ‖ 2026-08-12 🔔 Doses Due: Iwagumi 60P, Dutch 75 [0 tasks]
+2026-08-10 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2026-08-10 ✓ nothing left on Today after Log All | TodayMonday, August 10Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-08-11 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2026-08-11 ✓ nothing left on Today after Log All | TodayTuesday, August 11Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-08-12 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2026-08-12 ✓ nothing left on Today after Log All | TodayWednesday, August 12Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-08-13 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2026-08-13 ✓ nothing left on Today after Log All | TodayThursday, August 13Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-08-14 away 11 days (sitter doses)
+2026-08-25 ✓ Today › Log All logged the doses | 6 groups, +8 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2026-08-25 ✓ nothing left on Today after Log All | TodayTuesday, August 25Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm8 Of 10 Done Due NowWater Test · 2 Tanks OverdueDutch 75, Iwagumi 60P
+2026-08-26 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2026-08-26 ✓ nothing left on Today after Log All | TodayWednesday, August 26Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 6 Done Due NowWater Test · 2 Tanks OverdueDutch 75, Iwagumi 60P
+2026-08-27 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2026-08-27 ✓ nothing left on Today after Log All | TodayThursday, August 27Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 6 Done Due NowWater Test · 2 Tanks OverdueDutch 75, Iwagumi 60P
+2026-08-28 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2026-08-28 ✓ nothing left on Today after Log All | TodayFriday, August 28Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 6 Done Due NowWater Test · 2 Tanks OverdueDutch 75, Iwagumi 60P
+2026-08-29 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2026-08-29 ✓ nothing left on Today after Log All | TodaySaturday, August 29Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 6 Done Due NowWater Test · 2 Tanks OverdueDutch 75, Iwagumi 60P
+2026-08-30 ✓ Today › Log All logged the doses | 1 groups, +2 · ✅ Logged Dose Excel · 2.5 mL For 2 Tanks
+2026-08-30 ✓ nothing left on Today after Log All | TodaySunday, August 30Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm2 Of 4 Done Due NowWater Test · 2 Tanks OverdueDutch 75, Iwagumi 60P
+2026-08-30 ✓ weekly test Iwagumi 60P (NO3 24) | ⚠️ Logged, Out Of Range: Nitrate 24 ppm (Target 0–20 ppm), KH 0 dKH (Target 2–6 dKH) · Iwagumi 60P
+2026-08-30 ✓ a nitrate over 20 is said when logged | ⚠️ Logged, Out Of Range: Nitrate 24 ppm (Target 0–20 ppm), KH 0 dKH (Target 2–6 dKH) · Iwagumi 60P
+2026-08-30 ✓ weekly test Dutch 75 (NO3 37) | ⚠️ Logged, Out Of Range: Nitrate 37 ppm (Target 0–20 ppm) · Dutch 75
+2026-08-30 ✓ a nitrate over 20 is said when logged | ⚠️ Logged, Out Of Range: Nitrate 37 ppm (Target 0–20 ppm) · Dutch 75
+2026-08-30 ✓ 50% water change Iwagumi 60P | ✅ Logged: Water Change · Iwagumi 60P · 50%
+2026-08-30 ✓ trim Iwagumi 60P | ✅ Logged: Trim · Iwagumi 60P
+2026-08-30 ✓ 50% water change Dutch 75 | ✅ Logged: Water Change · Dutch 75 · 50%
+2026-08-30 ✓ trim Dutch 75 | ✅ Logged: Trim · Dutch 75
+2026-08-31 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2026-08-31 ✓ nothing left on Today after Log All | TodayMonday, August 31Out Of RangeNitrate 24 ppm, KH 0 dKHIwagumi 60P · Nitrate Target 0–20 ppm · KH Target 2–6 dKHNitrate 37 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-09-01 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2026-09-01 ✓ nothing left on Today after Log All | TodayTuesday, September 1Out Of RangeNitrate 24 ppm, KH 0 dKHIwagumi 60P · Nitrate Target 0–20 ppm · KH Target 2–6 dKHNitrate 37 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-09-02 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2026-09-02 ✓ nothing left on Today after Log All | TodayWednesday, September 2Out Of RangeNitrate 24 ppm, KH 0 dKHIwagumi 60P · Nitrate Target 0–20 ppm · KH Target 2–6 dKHNitrate 37 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-09-03 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2026-09-03 ✓ nothing left on Today after Log All | TodayThursday, September 3Out Of RangeNitrate 24 ppm, KH 0 dKHIwagumi 60P · Nitrate Target 0–20 ppm · KH Target 2–6 dKHNitrate 37 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-09-04 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2026-09-04 ✓ nothing left on Today after Log All | TodayFriday, September 4Out Of RangeNitrate 24 ppm, KH 0 dKHIwagumi 60P · Nitrate Target 0–20 ppm · KH Target 2–6 dKHNitrate 37 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-09-05 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2026-09-05 ✓ nothing left on Today after Log All | TodaySaturday, September 5Out Of RangeNitrate 24 ppm, KH 0 dKHIwagumi 60P · Nitrate Target 0–20 ppm · KH Target 2–6 dKHNitrate 37 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-09-06 ✓ Today › Log All logged the doses | 2 groups, +4 · ✅ Logged Dose Excel · 2.5 mL For 2 Tanks
+2026-09-06 ℹ Today before Log All | TodaySunday, September 6Out Of RangeNitrate 24 ppm, KH 0 dKHIwagumi 60P · Nitrate Target 0–20 ppm · KH Target 2–6 dKHNitrate 37 ppmDutch 75 · Nitrate Target 0–20 ppm0 Of 6 Done Due NowWater Change · 2 TanksDutch 75, Iwagumi 60PDoneDose Excel · 2.5 mL · 2 TanksDutch 75, Iwagumi 60PDoneWater Test · 2 
+2026-09-06 ✓ nothing left on Today after Log All | TodaySunday, September 6Out Of RangeNitrate 24 ppm, KH 0 dKHIwagumi 60P · Nitrate Target 0–20 ppm · KH Target 2–6 dKHNitrate 37 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 6 Done Due NowWater Test · 2 TanksDutch 75, Iwagumi 60P
+2026-09-06 ✓ weekly test Iwagumi 60P (NO3 22) | ⚠️ Logged, Out Of Range: Nitrate 22 ppm (Target 0–20 ppm), KH 0 dKH (Target 2–6 dKH) · Iwagumi 60P
+2026-09-06 ✓ a nitrate over 20 is said when logged | ⚠️ Logged, Out Of Range: Nitrate 22 ppm (Target 0–20 ppm), KH 0 dKH (Target 2–6 dKH) · Iwagumi 60P
+2026-09-06 ✓ weekly test Dutch 75 (NO3 34) | ⚠️ Logged, Out Of Range: Nitrate 34 ppm (Target 0–20 ppm) · Dutch 75
+2026-09-06 ✓ a nitrate over 20 is said when logged | ⚠️ Logged, Out Of Range: Nitrate 34 ppm (Target 0–20 ppm) · Dutch 75
+2026-09-06 ✓ 50% water change Iwagumi 60P | ✅ Logged: Water Change · Iwagumi 60P · 50%
+2026-09-06 ✓ 50% water change Dutch 75 | ✅ Logged: Water Change · Dutch 75 · 50%
+2026-09-07 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2026-09-07 ✓ nothing left on Today after Log All | TodayMonday, September 7Out Of RangeNitrate 22 ppm, KH 0 dKHIwagumi 60P · Nitrate Target 0–20 ppm · KH Target 2–6 dKHNitrate 34 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-09-08 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2026-09-08 ✓ nothing left on Today after Log All | TodayTuesday, September 8Out Of RangeNitrate 22 ppm, KH 0 dKHIwagumi 60P · Nitrate Target 0–20 ppm · KH Target 2–6 dKHNitrate 34 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-09-08 ✓ Pro plan has per-task reminders | {"date":"2026-09-09","at":1788935400000,"remind":true,"title":"Siphon","lines":["Doses Due: Iwagumi 60P, Dutch 75"],"tasks":[{"key":"dose|dutch-75|macro npk","tank":"dutch-75","kind":"dose","title":"Dose Macros (NPK) · 1.5 tsp","sub":"Dutch 75","late":0,"log":{"type":"dose","what":"Macros (NPK)","ex
+2026-09-08 ✓ no reminder on a quiet Saturday | [["2026-09-12",false],["2026-09-19",false]]
+2026-09-08 ℹ Pro plan | 13 days · 2026-09-09 🔔 Doses Due: Iwagumi 60P, Dutch 75 [4 tasks] ‖ 2026-09-10 🔔 Doses Due: Iwagumi 60P, Dutch 75 [0 tasks] ‖ 2026-09-11 🔔 Doses Due: Iwagumi 60P, Dutch 75 [0 tasks]
+2026-09-09 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2026-09-09 ✓ nothing left on Today after Log All | TodayWednesday, September 9Out Of RangeNitrate 22 ppm, KH 0 dKHIwagumi 60P · Nitrate Target 0–20 ppm · KH Target 2–6 dKHNitrate 34 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-09-10 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2026-09-10 ✓ nothing left on Today after Log All | TodayThursday, September 10Out Of RangeNitrate 22 ppm, KH 0 dKHIwagumi 60P · Nitrate Target 0–20 ppm · KH Target 2–6 dKHNitrate 34 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-09-11 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2026-09-11 ✓ nothing left on Today after Log All | TodayFriday, September 11Out Of RangeNitrate 22 ppm, KH 0 dKHIwagumi 60P · Nitrate Target 0–20 ppm · KH Target 2–6 dKHNitrate 34 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-09-12 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2026-09-12 ✓ nothing left on Today after Log All | TodaySaturday, September 12Out Of RangeNitrate 22 ppm, KH 0 dKHIwagumi 60P · Nitrate Target 0–20 ppm · KH Target 2–6 dKHNitrate 34 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-09-13 ✓ Today › Log All logged the doses | 2 groups, +4 · ✅ Logged Dose Excel · 2.5 mL For 2 Tanks
+2026-09-13 ✓ nothing left on Today after Log All | TodaySunday, September 13Out Of RangeNitrate 22 ppm, KH 0 dKHIwagumi 60P · Nitrate Target 0–20 ppm · KH Target 2–6 dKHNitrate 34 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 6 Done Due NowWater Test · 2 TanksDutch 75, Iwagumi 60P
+2026-09-13 ✓ weekly test Iwagumi 60P (NO3 21) | ⚠️ Logged, Out Of Range: Nitrate 21 ppm (Target 0–20 ppm), KH 0 dKH (Target 2–6 dKH) · Iwagumi 60P
+2026-09-13 ✓ a nitrate over 20 is said when logged | ⚠️ Logged, Out Of Range: Nitrate 21 ppm (Target 0–20 ppm), KH 0 dKH (Target 2–6 dKH) · Iwagumi 60P
+2026-09-13 ✓ weekly test Dutch 75 (NO3 32) | ⚠️ Logged, Out Of Range: Nitrate 32 ppm (Target 0–20 ppm) · Dutch 75
+2026-09-13 ✓ a nitrate over 20 is said when logged | ⚠️ Logged, Out Of Range: Nitrate 32 ppm (Target 0–20 ppm) · Dutch 75
+2026-09-13 ✓ 50% water change Iwagumi 60P | ✅ Logged: Water Change · Iwagumi 60P · 50%
+2026-09-13 ✓ trim Iwagumi 60P | ✅ Logged: Trim · Iwagumi 60P
+2026-09-13 ✓ 50% water change Dutch 75 | ✅ Logged: Water Change · Dutch 75 · 50%
+2026-09-13 ✓ trim Dutch 75 | ✅ Logged: Trim · Dutch 75
+2026-09-14 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2026-09-14 ✓ nothing left on Today after Log All | TodayMonday, September 14Out Of RangeNitrate 21 ppm, KH 0 dKHIwagumi 60P · Nitrate Target 0–20 ppm · KH Target 2–6 dKHNitrate 32 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-09-15 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2026-09-15 ✓ nothing left on Today after Log All | TodayTuesday, September 15Out Of RangeNitrate 21 ppm, KH 0 dKHIwagumi 60P · Nitrate Target 0–20 ppm · KH Target 2–6 dKHNitrate 32 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-09-16 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2026-09-16 ✓ nothing left on Today after Log All | TodayWednesday, September 16Out Of RangeNitrate 21 ppm, KH 0 dKHIwagumi 60P · Nitrate Target 0–20 ppm · KH Target 2–6 dKHNitrate 32 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-09-17 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2026-09-17 ✓ nothing left on Today after Log All | TodayThursday, September 17Out Of RangeNitrate 21 ppm, KH 0 dKHIwagumi 60P · Nitrate Target 0–20 ppm · KH Target 2–6 dKHNitrate 32 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-09-18 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2026-09-18 ✓ nothing left on Today after Log All | TodayFriday, September 18Out Of RangeNitrate 21 ppm, KH 0 dKHIwagumi 60P · Nitrate Target 0–20 ppm · KH Target 2–6 dKHNitrate 32 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-09-19 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2026-09-19 ✓ nothing left on Today after Log All | TodaySaturday, September 19Out Of RangeNitrate 21 ppm, KH 0 dKHIwagumi 60P · Nitrate Target 0–20 ppm · KH Target 2–6 dKHNitrate 32 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-09-20 ✓ Today › Log All logged the doses | 2 groups, +4 · ✅ Logged Dose Excel · 2.5 mL For 2 Tanks
+2026-09-20 ✓ nothing left on Today after Log All | TodaySunday, September 20Out Of RangeNitrate 21 ppm, KH 0 dKHIwagumi 60P · Nitrate Target 0–20 ppm · KH Target 2–6 dKHNitrate 32 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 6 Done Due NowWater Test · 2 TanksDutch 75, Iwagumi 60P
+2026-09-20 ✓ weekly test Iwagumi 60P (NO3 20) | ⚠️ Logged, Out Of Range: KH 0 dKH (Target 2–6 dKH) · Iwagumi 60P
+2026-09-20 ✓ weekly test Dutch 75 (NO3 32) | ⚠️ Logged, Out Of Range: Nitrate 32 ppm (Target 0–20 ppm) · Dutch 75
+2026-09-20 ✓ a nitrate over 20 is said when logged | ⚠️ Logged, Out Of Range: Nitrate 32 ppm (Target 0–20 ppm) · Dutch 75
+2026-09-20 ✓ 50% water change Iwagumi 60P | ✅ Logged: Water Change · Iwagumi 60P · 50%
+2026-09-20 ✓ 50% water change Dutch 75 | ✅ Logged: Water Change · Dutch 75 · 50%
+2026-09-21 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2026-09-21 ✓ nothing left on Today after Log All | TodayMonday, September 21Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 32 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-09-22 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2026-09-22 ✓ nothing left on Today after Log All | TodayTuesday, September 22Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 32 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-09-23 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2026-09-23 ✓ nothing left on Today after Log All | TodayWednesday, September 23Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 32 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-09-23 ✓ Pro plan has per-task reminders | {"date":"2026-09-24","at":1790231400000,"remind":true,"title":"Siphon","lines":["Doses Due: Iwagumi 60P, Dutch 75"],"tasks":[{"key":"dose|dutch-75|micro csm b","tank":"dutch-75","kind":"dose","title":"Dose Micros (CSM+B) · 0.063 tsp","sub":"Dutch 75","late":0,"log":{"type":"dose","what":"Micros (CSM
+2026-09-23 ✓ no reminder on a quiet Saturday | [["2026-09-26",false],["2026-10-03",false]]
+2026-09-23 ℹ Pro plan | 13 days · 2026-09-24 🔔 Doses Due: Iwagumi 60P, Dutch 75 [4 tasks] ‖ 2026-09-25 🔔 Doses Due: Iwagumi 60P, Dutch 75 [0 tasks] ‖ 2026-09-26 🔕 Doses Due: Iwagumi 60P, Dutch 75 [0 tasks]
+2026-09-24 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2026-09-24 ✓ nothing left on Today after Log All | TodayThursday, September 24Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 32 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-09-25 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2026-09-25 ✓ nothing left on Today after Log All | TodayFriday, September 25Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 32 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-09-26 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2026-09-26 ✓ nothing left on Today after Log All | TodaySaturday, September 26Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 32 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-09-27 ✓ Today › Log All logged the doses | 2 groups, +4 · ✅ Logged Dose Excel · 2.5 mL For 2 Tanks
+2026-09-27 ✓ nothing left on Today after Log All | TodaySunday, September 27Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 32 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 6 Done Due NowWater Test · 2 TanksDutch 75, Iwagumi 60P
+2026-09-27 ✓ weekly test Iwagumi 60P (NO3 20) | ⚠️ Logged, Out Of Range: KH 0 dKH (Target 2–6 dKH) · Iwagumi 60P
+2026-09-27 ✓ weekly test Dutch 75 (NO3 31) | ⚠️ Logged, Out Of Range: Nitrate 31 ppm (Target 0–20 ppm) · Dutch 75
+2026-09-27 ✓ a nitrate over 20 is said when logged | ⚠️ Logged, Out Of Range: Nitrate 31 ppm (Target 0–20 ppm) · Dutch 75
+2026-09-27 ✓ 50% water change Iwagumi 60P | ✅ Logged: Water Change · Iwagumi 60P · 50%
+2026-09-27 ✓ trim Iwagumi 60P | ✅ Logged: Trim · Iwagumi 60P
+2026-09-27 ✓ 50% water change Dutch 75 | ✅ Logged: Water Change · Dutch 75 · 50%
+2026-09-27 ✓ trim Dutch 75 | ✅ Logged: Trim · Dutch 75
+2026-09-28 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2026-09-28 ✓ nothing left on Today after Log All | TodayMonday, September 28Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-09-29 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2026-09-29 ✓ nothing left on Today after Log All | TodayTuesday, September 29Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-09-30 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2026-09-30 ✓ nothing left on Today after Log All | TodayWednesday, September 30Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-10-01 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2026-10-01 ✓ nothing left on Today after Log All | TodayThursday, October 1Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-10-02 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2026-10-02 ✓ nothing left on Today after Log All | TodayFriday, October 2Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-10-03 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2026-10-03 ✓ nothing left on Today after Log All | TodaySaturday, October 3Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-10-04 ✓ Today › Log All logged the doses | 2 groups, +4 · ✅ Logged Dose Excel · 2.5 mL For 2 Tanks
+2026-10-04 ✓ nothing left on Today after Log All | TodaySunday, October 4Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 6 Done Due NowWater Test · 2 TanksDutch 75, Iwagumi 60P
+2026-10-04 ✓ weekly test Iwagumi 60P (NO3 20) | ⚠️ Logged, Out Of Range: KH 0 dKH (Target 2–6 dKH) · Iwagumi 60P
+2026-10-04 ✓ weekly test Dutch 75 (NO3 31) | ⚠️ Logged, Out Of Range: Nitrate 31 ppm (Target 0–20 ppm) · Dutch 75
+2026-10-04 ✓ a nitrate over 20 is said when logged | ⚠️ Logged, Out Of Range: Nitrate 31 ppm (Target 0–20 ppm) · Dutch 75
+2026-10-04 ✓ 50% water change Iwagumi 60P | ✅ Logged: Water Change · Iwagumi 60P · 50%
+2026-10-04 ✓ 50% water change Dutch 75 | ✅ Logged: Water Change · Dutch 75 · 50%
+2026-10-04 ℹ data | {"tanks.json":2629,"log.json":198716} · 508 log entries
+2026-10-05 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2026-10-05 ✓ nothing left on Today after Log All | TodayMonday, October 5Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-10-06 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2026-10-06 ℹ Today before Log All | TodayTuesday, October 6Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm0 Of 4 Done Due NowDose Micros (CSM+B) · 0.063 tspDutch 75DoneDose Excel · 2.5 mL · 2 TanksDutch 75, Iwagumi 60PDoneDose Micros (CSM+B) · 0.25 tspIwagumi 60PDone 
+2026-10-06 ✓ nothing left on Today after Log All | TodayTuesday, October 6Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-10-07 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2026-10-07 ✓ nothing left on Today after Log All | TodayWednesday, October 7Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-10-08 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2026-10-08 ✓ nothing left on Today after Log All | TodayThursday, October 8Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-10-08 ✓ Pro plan has per-task reminders | {"date":"2026-10-09","at":1791527400000,"remind":true,"title":"Siphon","lines":["Doses Due: Iwagumi 60P, Dutch 75"],"tasks":[{"key":"dose|dutch-75|macro npk","tank":"dutch-75","kind":"dose","title":"Dose Macros (NPK) · 1.5 tsp","sub":"Dutch 75","late":0,"log":{"type":"dose","what":"Macros (NPK)","ex
+2026-10-08 ✓ no reminder on a quiet Saturday | [["2026-10-10",false],["2026-10-17",false]]
+2026-10-08 ℹ Pro plan | 13 days · 2026-10-09 🔔 Doses Due: Iwagumi 60P, Dutch 75 [4 tasks] ‖ 2026-10-10 🔕 Doses Due: Iwagumi 60P, Dutch 75 [0 tasks] ‖ 2026-10-11 🔔 Water Change Due: Iwagumi 60P, Dutch 75 / Test Due: Iwagumi 60P, Dutch 75 / Doses Due: Iwagumi 60P, Dutch 75 [0 tasks]
+2026-10-09 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2026-10-09 ✓ nothing left on Today after Log All | TodayFriday, October 9Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-10-10 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2026-10-10 ✓ nothing left on Today after Log All | TodaySaturday, October 10Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-10-11 ✓ Today › Log All logged the doses | 2 groups, +4 · ✅ Logged Dose Excel · 2.5 mL For 2 Tanks
+2026-10-11 ✓ nothing left on Today after Log All | TodaySunday, October 11Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 6 Done Due NowWater Test · 2 TanksDutch 75, Iwagumi 60P
+2026-10-11 ✓ weekly test Iwagumi 60P (NO3 20) | ⚠️ Logged, Out Of Range: KH 0 dKH (Target 2–6 dKH) · Iwagumi 60P
+2026-10-11 ✓ weekly test Dutch 75 (NO3 31) | ⚠️ Logged, Out Of Range: Nitrate 31 ppm (Target 0–20 ppm) · Dutch 75
+2026-10-11 ✓ a nitrate over 20 is said when logged | ⚠️ Logged, Out Of Range: Nitrate 31 ppm (Target 0–20 ppm) · Dutch 75
+2026-10-11 ✓ 50% water change Iwagumi 60P | ✅ Logged: Water Change · Iwagumi 60P · 50%
+2026-10-11 ✓ trim Iwagumi 60P | ✅ Logged: Trim · Iwagumi 60P
+2026-10-11 ✓ 50% water change Dutch 75 | ✅ Logged: Water Change · Dutch 75 · 50%
+2026-10-11 ✓ trim Dutch 75 | ✅ Logged: Trim · Dutch 75
+2026-10-12 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2026-10-12 ✓ nothing left on Today after Log All | TodayMonday, October 12Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-10-13 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2026-10-13 ✓ nothing left on Today after Log All | TodayTuesday, October 13Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-10-14 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2026-10-14 ✓ nothing left on Today after Log All | TodayWednesday, October 14Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-10-15 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2026-10-15 ✓ nothing left on Today after Log All | TodayThursday, October 15Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-10-16 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2026-10-16 ✓ nothing left on Today after Log All | TodayFriday, October 16Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-10-17 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2026-10-17 ✓ nothing left on Today after Log All | TodaySaturday, October 17Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-10-18 ✓ Today › Log All logged the doses | 2 groups, +4 · ✅ Logged Dose Excel · 2.5 mL For 2 Tanks
+2026-10-18 ✓ nothing left on Today after Log All | TodaySunday, October 18Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 6 Done Due NowWater Test · 2 TanksDutch 75, Iwagumi 60P
+2026-10-18 ✓ weekly test Iwagumi 60P (NO3 20) | ⚠️ Logged, Out Of Range: KH 0 dKH (Target 2–6 dKH) · Iwagumi 60P
+2026-10-18 ✓ weekly test Dutch 75 (NO3 31) | ⚠️ Logged, Out Of Range: Nitrate 31 ppm (Target 0–20 ppm) · Dutch 75
+2026-10-18 ✓ a nitrate over 20 is said when logged | ⚠️ Logged, Out Of Range: Nitrate 31 ppm (Target 0–20 ppm) · Dutch 75
+2026-10-18 ✓ 50% water change Iwagumi 60P | ✅ Logged: Water Change · Iwagumi 60P · 50%
+2026-10-18 ✓ 50% water change Dutch 75 | ✅ Logged: Water Change · Dutch 75 · 50%
+2026-10-19 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2026-10-19 ✓ nothing left on Today after Log All | TodayMonday, October 19Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-10-20 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2026-10-20 ✓ nothing left on Today after Log All | TodayTuesday, October 20Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-10-21 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2026-10-21 ✓ nothing left on Today after Log All | TodayWednesday, October 21Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-10-22 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2026-10-22 ✓ nothing left on Today after Log All | TodayThursday, October 22Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-10-23 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2026-10-23 ✓ nothing left on Today after Log All | TodayFriday, October 23Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-10-23 ✓ Pro plan has per-task reminders | {"date":"2026-10-24","at":1792823400000,"remind":false,"title":"Siphon","lines":["Doses Due: Iwagumi 60P, Dutch 75"],"tasks":[{"key":"dose|dutch-75|micro csm b","tank":"dutch-75","kind":"dose","title":"Dose Micros (CSM+B) · 0.063 tsp","sub":"Dutch 75","late":0,"log":{"type":"dose","what":"Micros (CS
+2026-10-23 ✓ no reminder on a quiet Saturday | [["2026-10-24",false],["2026-10-31",false]]
+2026-10-23 ℹ Pro plan | 13 days · 2026-10-24 🔕 Doses Due: Iwagumi 60P, Dutch 75 [4 tasks] ‖ 2026-10-25 🔔 Water Change Due: Iwagumi 60P, Dutch 75 / Test Due: Iwagumi 60P, Dutch 75 / Doses Due: Iwagumi 60P, Dutch 75 [0 tasks] ‖ 2026-10-26 🔔 Water Change Due: Iwagumi 60P, Dutch 75 / Test Due: Iwagumi 60P, Dutch 75 / Doses Due: Iwagumi 60P, Dutch 75 [0 tasks]
+2026-10-24 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2026-10-24 ✓ nothing left on Today after Log All | TodaySaturday, October 24Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-10-25 ✓ Today › Log All logged the doses | 2 groups, +4 · ✅ Logged Dose Excel · 2.5 mL For 2 Tanks
+2026-10-25 ✓ nothing left on Today after Log All | TodaySunday, October 25Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 6 Done Due NowWater Test · 2 TanksDutch 75, Iwagumi 60P
+2026-10-25 ✓ weekly test Iwagumi 60P (NO3 20) | ⚠️ Logged, Out Of Range: KH 0 dKH (Target 2–6 dKH) · Iwagumi 60P
+2026-10-25 ✓ weekly test Dutch 75 (NO3 31) | ⚠️ Logged, Out Of Range: Nitrate 31 ppm (Target 0–20 ppm) · Dutch 75
+2026-10-25 ✓ a nitrate over 20 is said when logged | ⚠️ Logged, Out Of Range: Nitrate 31 ppm (Target 0–20 ppm) · Dutch 75
+2026-10-25 ✓ 50% water change Iwagumi 60P | ✅ Logged: Water Change · Iwagumi 60P · 50%
+2026-10-25 ✓ trim Iwagumi 60P | ✅ Logged: Trim · Iwagumi 60P
+2026-10-25 ✓ 50% water change Dutch 75 | ✅ Logged: Water Change · Dutch 75 · 50%
+2026-10-25 ✓ trim Dutch 75 | ✅ Logged: Trim · Dutch 75
+2026-10-26 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2026-10-26 ✓ nothing left on Today after Log All | TodayMonday, October 26Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-10-27 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2026-10-27 ✓ nothing left on Today after Log All | TodayTuesday, October 27Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-10-28 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2026-10-28 ✓ nothing left on Today after Log All | TodayWednesday, October 28Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-10-29 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2026-10-29 ✓ nothing left on Today after Log All | TodayThursday, October 29Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-10-30 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2026-10-30 ✓ nothing left on Today after Log All | TodayFriday, October 30Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-10-31 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2026-10-31 ✓ nothing left on Today after Log All | TodaySaturday, October 31Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-11-01 ✓ Today › Log All logged the doses | 2 groups, +4 · ✅ Logged Dose Excel · 2.5 mL For 2 Tanks
+2026-11-01 ✓ nothing left on Today after Log All | TodaySunday, November 1Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 6 Done Due NowWater Test · 2 TanksDutch 75, Iwagumi 60P
+2026-11-01 ✓ weekly test Iwagumi 60P (NO3 20) | ⚠️ Logged, Out Of Range: KH 1 dKH (Target 2–6 dKH) · Iwagumi 60P
+2026-11-01 ✓ weekly test Dutch 75 (NO3 31) | ⚠️ Logged, Out Of Range: Nitrate 31 ppm (Target 0–20 ppm) · Dutch 75
+2026-11-01 ✓ a nitrate over 20 is said when logged | ⚠️ Logged, Out Of Range: Nitrate 31 ppm (Target 0–20 ppm) · Dutch 75
+2026-11-01 ✓ 50% water change Iwagumi 60P | ✅ Logged: Water Change · Iwagumi 60P · 50%
+2026-11-01 ✓ 50% water change Dutch 75 | ✅ Logged: Water Change · Dutch 75 · 50%
+2026-11-02 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2026-11-02 ✓ nothing left on Today after Log All | TodayMonday, November 2Out Of RangeKH 1 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-11-03 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2026-11-03 ✓ nothing left on Today after Log All | TodayTuesday, November 3Out Of RangeKH 1 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-11-04 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2026-11-04 ✓ nothing left on Today after Log All | TodayWednesday, November 4Out Of RangeKH 1 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-11-05 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2026-11-05 ℹ Today before Log All | TodayThursday, November 5Out Of RangeKH 1 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm0 Of 4 Done Due NowDose Micros (CSM+B) · 0.063 tspDutch 75DoneDose Excel · 2.5 mL · 2 TanksDutch 75, Iwagumi 60PDoneDose Micros (CSM+B) · 0.25 tspIwagumi 60PDone 
+2026-11-05 ✓ nothing left on Today after Log All | TodayThursday, November 5Out Of RangeKH 1 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-11-06 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2026-11-06 ✓ nothing left on Today after Log All | TodayFriday, November 6Out Of RangeKH 1 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-11-07 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2026-11-07 ✓ nothing left on Today after Log All | TodaySaturday, November 7Out Of RangeKH 1 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-11-07 ✗ Pro plan has per-task reminders | {"date":"2026-11-08","at":1794119400000,"remind":true,"title":"Siphon","lines":["Water Change Due: Iwagumi 60P, Dutch 75","Test Due: Iwagumi 60P, Dutch 75","Doses Due: Iwagumi 60P, Dutch 75"],"tasks":[]}
+2026-11-07 ✓ no reminder on a quiet Saturday | [["2026-11-14",false]]
+2026-11-07 ℹ Pro plan | 13 days · 2026-11-08 🔔 Water Change Due: Iwagumi 60P, Dutch 75 / Test Due: Iwagumi 60P, Dutch 75 / Doses Due: Iwagumi 60P, Dutch 75 [0 tasks] ‖ 2026-11-09 🔔 Water Change Due: Iwagumi 60P, Dutch 75 / Test Due: Iwagumi 60P, Dutch 75 / Doses Due: Iwagumi 60P, Dutch 75 [0 tasks] ‖ 2026-11-10 🔔 Water Change Due: Iwagumi 60P, Dutch 75 / Test Due: Iwagumi 60P, Dutch 75 / Doses Due: Iwagumi 60P, Dutch 75 [0 tasks]
+2026-11-08 ✓ Today › Log All logged the doses | 2 groups, +4 · ✅ Logged Dose Excel · 2.5 mL For 2 Tanks
+2026-11-08 ✓ nothing left on Today after Log All | TodaySunday, November 8Out Of RangeKH 1 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 6 Done Due NowWater Test · 2 TanksDutch 75, Iwagumi 60P
+2026-11-08 ✓ weekly test Iwagumi 60P (NO3 20) | ⚠️ Logged, Out Of Range: KH 1 dKH (Target 2–6 dKH) · Iwagumi 60P
+2026-11-08 ✓ weekly test Dutch 75 (NO3 31) | ⚠️ Logged, Out Of Range: Nitrate 31 ppm (Target 0–20 ppm) · Dutch 75
+2026-11-08 ✓ a nitrate over 20 is said when logged | ⚠️ Logged, Out Of Range: Nitrate 31 ppm (Target 0–20 ppm) · Dutch 75
+2026-11-08 ✓ 50% water change Iwagumi 60P | ✅ Logged: Water Change · Iwagumi 60P · 50%
+2026-11-08 ✓ trim Iwagumi 60P | ✅ Logged: Trim · Iwagumi 60P
+2026-11-08 ✓ 50% water change Dutch 75 | ✅ Logged: Water Change · Dutch 75 · 50%
+2026-11-08 ✓ trim Dutch 75 | ✅ Logged: Trim · Dutch 75
+2026-11-09 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2026-11-09 ✓ nothing left on Today after Log All | TodayMonday, November 9Out Of RangeKH 1 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-11-10 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2026-11-10 ✓ nothing left on Today after Log All | TodayTuesday, November 10Out Of RangeKH 1 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-11-11 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2026-11-11 ✓ nothing left on Today after Log All | TodayWednesday, November 11Out Of RangeKH 1 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-11-12 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2026-11-12 ✓ nothing left on Today after Log All | TodayThursday, November 12Out Of RangeKH 1 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-11-13 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2026-11-13 ✓ nothing left on Today after Log All | TodayFriday, November 13Out Of RangeKH 1 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-11-14 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2026-11-14 ✓ nothing left on Today after Log All | TodaySaturday, November 14Out Of RangeKH 1 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-11-15 ✓ Today › Log All logged the doses | 2 groups, +4 · ✅ Logged Dose Excel · 2.5 mL For 2 Tanks
+2026-11-15 ✓ nothing left on Today after Log All | TodaySunday, November 15Out Of RangeKH 1 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 6 Done Due NowWater Test · 2 TanksDutch 75, Iwagumi 60P
+2026-11-15 ✓ weekly test Iwagumi 60P (NO3 20) | ⚠️ Logged, Out Of Range: KH 0 dKH (Target 2–6 dKH) · Iwagumi 60P
+2026-11-15 ✓ weekly test Dutch 75 (NO3 31) | ⚠️ Logged, Out Of Range: Nitrate 31 ppm (Target 0–20 ppm) · Dutch 75
+2026-11-15 ✓ a nitrate over 20 is said when logged | ⚠️ Logged, Out Of Range: Nitrate 31 ppm (Target 0–20 ppm) · Dutch 75
+2026-11-15 ✓ 50% water change Iwagumi 60P | ✅ Logged: Water Change · Iwagumi 60P · 50%
+2026-11-15 ✓ 50% water change Dutch 75 | ✅ Logged: Water Change · Dutch 75 · 50%
+2026-11-16 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2026-11-16 ✓ nothing left on Today after Log All | TodayMonday, November 16Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-11-17 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2026-11-17 ✓ nothing left on Today after Log All | TodayTuesday, November 17Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-11-18 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2026-11-18 ✓ nothing left on Today after Log All | TodayWednesday, November 18Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-11-19 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2026-11-19 ✓ nothing left on Today after Log All | TodayThursday, November 19Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-11-20 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2026-11-20 ✓ nothing left on Today after Log All | TodayFriday, November 20Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-11-21 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2026-11-21 ✓ nothing left on Today after Log All | TodaySaturday, November 21Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-11-22 ✓ Today › Log All logged the doses | 2 groups, +4 · ✅ Logged Dose Excel · 2.5 mL For 2 Tanks
+2026-11-22 ✓ nothing left on Today after Log All | TodaySunday, November 22Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 6 Done Due NowWater Test · 2 TanksDutch 75, Iwagumi 60P
+2026-11-22 ✓ weekly test Iwagumi 60P (NO3 20) | ⚠️ Logged, Out Of Range: KH 0 dKH (Target 2–6 dKH) · Iwagumi 60P
+2026-11-22 ✓ weekly test Dutch 75 (NO3 31) | ⚠️ Logged, Out Of Range: Nitrate 31 ppm (Target 0–20 ppm) · Dutch 75
+2026-11-22 ✓ a nitrate over 20 is said when logged | ⚠️ Logged, Out Of Range: Nitrate 31 ppm (Target 0–20 ppm) · Dutch 75
+2026-11-22 ✓ 50% water change Iwagumi 60P | ✅ Logged: Water Change · Iwagumi 60P · 50%
+2026-11-22 ✓ trim Iwagumi 60P | ✅ Logged: Trim · Iwagumi 60P
+2026-11-22 ✓ 50% water change Dutch 75 | ✅ Logged: Water Change · Dutch 75 · 50%
+2026-11-22 ✓ trim Dutch 75 | ✅ Logged: Trim · Dutch 75
+2026-11-22 ✓ Pro plan has per-task reminders | {"date":"2026-11-23","at":1795415400000,"remind":true,"title":"Siphon","lines":["Doses Due: Iwagumi 60P, Dutch 75"],"tasks":[{"key":"dose|dutch-75|macro npk","tank":"dutch-75","kind":"dose","title":"Dose Macros (NPK) · 1.5 tsp","sub":"Dutch 75","late":0,"log":{"type":"dose","what":"Macros (NPK)","ex
+2026-11-22 ✓ no reminder on a quiet Saturday | [["2026-11-28",false],["2026-12-05",false]]
+2026-11-22 ℹ Pro plan | 13 days · 2026-11-23 🔔 Doses Due: Iwagumi 60P, Dutch 75 [4 tasks] ‖ 2026-11-24 🔔 Doses Due: Iwagumi 60P, Dutch 75 [0 tasks] ‖ 2026-11-25 🔔 Doses Due: Iwagumi 60P, Dutch 75 [0 tasks]
+2026-11-23 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2026-11-23 ✓ nothing left on Today after Log All | TodayMonday, November 23Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-11-24 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2026-11-24 ✓ nothing left on Today after Log All | TodayTuesday, November 24Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-11-25 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2026-11-25 ✓ nothing left on Today after Log All | TodayWednesday, November 25Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-11-26 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2026-11-26 ✓ nothing left on Today after Log All | TodayThursday, November 26Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-11-27 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2026-11-27 ✓ nothing left on Today after Log All | TodayFriday, November 27Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-11-28 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2026-11-28 ✓ nothing left on Today after Log All | TodaySaturday, November 28Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-11-29 ✓ Today › Log All logged the doses | 2 groups, +4 · ✅ Logged Dose Excel · 2.5 mL For 2 Tanks
+2026-11-29 ✓ nothing left on Today after Log All | TodaySunday, November 29Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 6 Done Due NowWater Test · 2 TanksDutch 75, Iwagumi 60P
+2026-11-29 ✓ weekly test Iwagumi 60P (NO3 20) | ⚠️ Logged, Out Of Range: KH 0 dKH (Target 2–6 dKH) · Iwagumi 60P
+2026-11-29 ✓ weekly test Dutch 75 (NO3 31) | ⚠️ Logged, Out Of Range: Nitrate 31 ppm (Target 0–20 ppm) · Dutch 75
+2026-11-29 ✓ a nitrate over 20 is said when logged | ⚠️ Logged, Out Of Range: Nitrate 31 ppm (Target 0–20 ppm) · Dutch 75
+2026-11-29 ✓ 50% water change Iwagumi 60P | ✅ Logged: Water Change · Iwagumi 60P · 50%
+2026-11-29 ✓ 50% water change Dutch 75 | ✅ Logged: Water Change · Dutch 75 · 50%
+2026-11-30 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2026-11-30 ✓ nothing left on Today after Log All | TodayMonday, November 30Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-12-01 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2026-12-01 ✓ nothing left on Today after Log All | TodayTuesday, December 1Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-12-02 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2026-12-02 ✓ nothing left on Today after Log All | TodayWednesday, December 2Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-12-03 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2026-12-03 ✓ nothing left on Today after Log All | TodayThursday, December 3Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-12-03 ℹ data | {"tanks.json":2629,"log.json":308119} · 788 log entries
+2026-12-04 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2026-12-04 ✓ nothing left on Today after Log All | TodayFriday, December 4Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-12-05 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2026-12-05 ℹ Today before Log All | TodaySaturday, December 5Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm0 Of 4 Done Due NowDose Micros (CSM+B) · 0.063 tspDutch 75DoneDose Excel · 2.5 mL · 2 TanksDutch 75, Iwagumi 60PDoneDose Micros (CSM+B) · 0.25 tspIwagumi 60PDone 
+2026-12-05 ✓ nothing left on Today after Log All | TodaySaturday, December 5Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-12-06 ✓ Today › Log All logged the doses | 2 groups, +4 · ✅ Logged Dose Excel · 2.5 mL For 2 Tanks
+2026-12-06 ✓ nothing left on Today after Log All | TodaySunday, December 6Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 6 Done Due NowWater Test · 2 TanksDutch 75, Iwagumi 60P
+2026-12-06 ✓ weekly test Iwagumi 60P (NO3 20) | ⚠️ Logged, Out Of Range: KH 0 dKH (Target 2–6 dKH) · Iwagumi 60P
+2026-12-06 ✓ weekly test Dutch 75 (NO3 31) | ⚠️ Logged, Out Of Range: Nitrate 31 ppm (Target 0–20 ppm) · Dutch 75
+2026-12-06 ✓ a nitrate over 20 is said when logged | ⚠️ Logged, Out Of Range: Nitrate 31 ppm (Target 0–20 ppm) · Dutch 75
+2026-12-06 ✓ 50% water change Iwagumi 60P | ✅ Logged: Water Change · Iwagumi 60P · 50%
+2026-12-06 ✓ trim Iwagumi 60P | ✅ Logged: Trim · Iwagumi 60P
+2026-12-06 ✓ 50% water change Dutch 75 | ✅ Logged: Water Change · Dutch 75 · 50%
+2026-12-06 ✓ trim Dutch 75 | ✅ Logged: Trim · Dutch 75
+2026-12-06 ℹ Dutch 75 Water tab after 182 days | GraphTemppHAmmoniaNitriteNitrateGHKH Jun 14 – Dec 6 · Low 23 ppm · High 310 ppm · 0 of 24 tests in the target band · Dashed Lines: Water ChangesOverlayNoneTemppHAmmoniaNitriteGHKHDosesLast TestLast Tested Today · 7:30 PMTemp (72–80°F)78°FpH (6–7.2)6.5Ammonia (0 ppm)0 ppmNitrite (0 ppm)0 ppmNitrate (0–20 ppm)31 ppm ⚠️GH (3–10 dGH)7 dGHKH (2–6 dKH)2 dKH
+2026-12-06 ✗ Pro water insights show after weeks of tests (nitrate rising between changes) | GraphTemppHAmmoniaNitriteNitrateGHKH Jun 14 – Dec 6 · Low 23 ppm · High 310 ppm · 0 of 24 tests in the target band · Dashed Lines: Water ChangesOverlayNoneTemppHAmmoniaNitriteGHKHDosesLast TestLast Tested Today · 7:30 PMTemp (72–80°F)78°FpH (6–7.2)6.5Ammonia (0 ppm)0 ppmNitrite (0 ppm)0 ppmNitrate (0–20 ppm)31 ppm ⚠️GH (3–10 dGH)7 dGHKH (2–6 dKH)2 dKH
+2026-12-06 ✓ Graph Overlay (Pro) is offered
+2026-12-07 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2026-12-07 ✓ nothing left on Today after Log All | TodayMonday, December 7Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-12-07 ✓ Pro plan has per-task reminders | {"date":"2026-12-08","at":1796711400000,"remind":true,"title":"Siphon","lines":["Doses Due: Iwagumi 60P, Dutch 75"],"tasks":[{"key":"dose|dutch-75|micro csm b","tank":"dutch-75","kind":"dose","title":"Dose Micros (CSM+B) · 0.063 tsp","sub":"Dutch 75","late":0,"log":{"type":"dose","what":"Micros (CSM
+2026-12-07 ✓ no reminder on a quiet Saturday | [["2026-12-12",false],["2026-12-19",false]]
+2026-12-07 ℹ Pro plan | 13 days · 2026-12-08 🔔 Doses Due: Iwagumi 60P, Dutch 75 [4 tasks] ‖ 2026-12-09 🔔 Doses Due: Iwagumi 60P, Dutch 75 [0 tasks] ‖ 2026-12-10 🔔 Doses Due: Iwagumi 60P, Dutch 75 [0 tasks]
+2026-12-08 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2026-12-08 ✓ nothing left on Today after Log All | TodayTuesday, December 8Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-12-09 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2026-12-09 ✓ nothing left on Today after Log All | TodayWednesday, December 9Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-12-10 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2026-12-10 ✓ nothing left on Today after Log All | TodayThursday, December 10Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-12-11 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2026-12-11 ✓ nothing left on Today after Log All | TodayFriday, December 11Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-12-12 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2026-12-12 ✓ nothing left on Today after Log All | TodaySaturday, December 12Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-12-13 ✓ Today › Log All logged the doses | 2 groups, +4 · ✅ Logged Dose Excel · 2.5 mL For 2 Tanks
+2026-12-13 ✓ nothing left on Today after Log All | TodaySunday, December 13Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 6 Done Due NowWater Test · 2 TanksDutch 75, Iwagumi 60P
+2026-12-13 ✓ weekly test Iwagumi 60P (NO3 20) | ⚠️ Logged, Out Of Range: KH 0 dKH (Target 2–6 dKH) · Iwagumi 60P
+2026-12-13 ✓ weekly test Dutch 75 (NO3 31) | ⚠️ Logged, Out Of Range: Nitrate 31 ppm (Target 0–20 ppm) · Dutch 75
+2026-12-13 ✓ a nitrate over 20 is said when logged | ⚠️ Logged, Out Of Range: Nitrate 31 ppm (Target 0–20 ppm) · Dutch 75
+2026-12-13 ✓ 50% water change Iwagumi 60P | ✅ Logged: Water Change · Iwagumi 60P · 50%
+2026-12-13 ✓ 50% water change Dutch 75 | ✅ Logged: Water Change · Dutch 75 · 50%
+2026-12-14 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2026-12-14 ✓ nothing left on Today after Log All | TodayMonday, December 14Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-12-15 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2026-12-15 ✓ nothing left on Today after Log All | TodayTuesday, December 15Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-12-16 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2026-12-16 ✓ nothing left on Today after Log All | TodayWednesday, December 16Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-12-17 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2026-12-17 ✓ nothing left on Today after Log All | TodayThursday, December 17Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-12-18 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2026-12-18 ✓ nothing left on Today after Log All | TodayFriday, December 18Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-12-19 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2026-12-19 ✓ nothing left on Today after Log All | TodaySaturday, December 19Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-12-20 ✓ Today › Log All logged the doses | 2 groups, +4 · ✅ Logged Dose Excel · 2.5 mL For 2 Tanks
+2026-12-20 ✓ nothing left on Today after Log All | TodaySunday, December 20Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 6 Done Due NowWater Test · 2 TanksDutch 75, Iwagumi 60P
+2026-12-20 ✓ weekly test Iwagumi 60P (NO3 20) | ⚠️ Logged, Out Of Range: KH 0 dKH (Target 2–6 dKH) · Iwagumi 60P
+2026-12-20 ✓ weekly test Dutch 75 (NO3 31) | ⚠️ Logged, Out Of Range: Nitrate 31 ppm (Target 0–20 ppm) · Dutch 75
+2026-12-20 ✓ a nitrate over 20 is said when logged | ⚠️ Logged, Out Of Range: Nitrate 31 ppm (Target 0–20 ppm) · Dutch 75
+2026-12-20 ✓ 50% water change Iwagumi 60P | ✅ Logged: Water Change · Iwagumi 60P · 50%
+2026-12-20 ✓ trim Iwagumi 60P | ✅ Logged: Trim · Iwagumi 60P
+2026-12-20 ✓ 50% water change Dutch 75 | ✅ Logged: Water Change · Dutch 75 · 50%
+2026-12-20 ✓ trim Dutch 75 | ✅ Logged: Trim · Dutch 75
+2026-12-21 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2026-12-21 ✓ nothing left on Today after Log All | TodayMonday, December 21Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-12-22 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2026-12-22 ✓ nothing left on Today after Log All | TodayTuesday, December 22Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-12-22 ✓ Pro plan has per-task reminders | {"date":"2026-12-23","at":1798007400000,"remind":true,"title":"Siphon","lines":["Doses Due: Iwagumi 60P, Dutch 75"],"tasks":[{"key":"dose|dutch-75|macro npk","tank":"dutch-75","kind":"dose","title":"Dose Macros (NPK) · 1.5 tsp","sub":"Dutch 75","late":0,"log":{"type":"dose","what":"Macros (NPK)","ex
+2026-12-22 ✓ no reminder on a quiet Saturday | [["2026-12-26",false],["2027-01-02",false]]
+2026-12-22 ℹ Pro plan | 13 days · 2026-12-23 🔔 Doses Due: Iwagumi 60P, Dutch 75 [4 tasks] ‖ 2026-12-24 🔔 Doses Due: Iwagumi 60P, Dutch 75 [0 tasks] ‖ 2026-12-25 🔔 Doses Due: Iwagumi 60P, Dutch 75 [0 tasks]
+2026-12-23 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2026-12-23 ✓ nothing left on Today after Log All | TodayWednesday, December 23Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-12-24 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2026-12-24 ✓ nothing left on Today after Log All | TodayThursday, December 24Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-12-25 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2026-12-25 ✓ nothing left on Today after Log All | TodayFriday, December 25Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-12-26 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2026-12-26 ✓ nothing left on Today after Log All | TodaySaturday, December 26Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-12-27 ✓ Today › Log All logged the doses | 2 groups, +4 · ✅ Logged Dose Excel · 2.5 mL For 2 Tanks
+2026-12-27 ✓ nothing left on Today after Log All | TodaySunday, December 27Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 6 Done Due NowWater Test · 2 TanksDutch 75, Iwagumi 60P
+2026-12-27 ✓ weekly test Iwagumi 60P (NO3 20) | ⚠️ Logged, Out Of Range: KH 0 dKH (Target 2–6 dKH) · Iwagumi 60P
+2026-12-27 ✓ weekly test Dutch 75 (NO3 31) | ⚠️ Logged, Out Of Range: Nitrate 31 ppm (Target 0–20 ppm) · Dutch 75
+2026-12-27 ✓ a nitrate over 20 is said when logged | ⚠️ Logged, Out Of Range: Nitrate 31 ppm (Target 0–20 ppm) · Dutch 75
+2026-12-27 ✓ 50% water change Iwagumi 60P | ✅ Logged: Water Change · Iwagumi 60P · 50%
+2026-12-27 ✓ 50% water change Dutch 75 | ✅ Logged: Water Change · Dutch 75 · 50%
+2026-12-28 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2026-12-28 ✓ nothing left on Today after Log All | TodayMonday, December 28Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-12-29 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2026-12-29 ✓ nothing left on Today after Log All | TodayTuesday, December 29Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-12-30 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2026-12-30 ✓ nothing left on Today after Log All | TodayWednesday, December 30Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2026-12-31 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2026-12-31 ✓ nothing left on Today after Log All | TodayThursday, December 31Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2027-01-01 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2027-01-01 ✓ nothing left on Today after Log All | TodayFriday, January 1Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2027-01-02 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2027-01-02 ✓ nothing left on Today after Log All | TodaySaturday, January 2Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2027-01-03 ✓ Today › Log All logged the doses | 2 groups, +4 · ✅ Logged Dose Excel · 2.5 mL For 2 Tanks
+2027-01-03 ✓ nothing left on Today after Log All | TodaySunday, January 3Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 6 Done Due NowWater Test · 2 TanksDutch 75, Iwagumi 60P
+2027-01-03 ✓ weekly test Iwagumi 60P (NO3 20) | ⚠️ Logged, Out Of Range: KH 1 dKH (Target 2–6 dKH) · Iwagumi 60P
+2027-01-03 ✓ weekly test Dutch 75 (NO3 31) | ⚠️ Logged, Out Of Range: Nitrate 31 ppm (Target 0–20 ppm) · Dutch 75
+2027-01-03 ✓ a nitrate over 20 is said when logged | ⚠️ Logged, Out Of Range: Nitrate 31 ppm (Target 0–20 ppm) · Dutch 75
+2027-01-03 ✓ 50% water change Iwagumi 60P | ✅ Logged: Water Change · Iwagumi 60P · 50%
+2027-01-03 ✓ trim Iwagumi 60P | ✅ Logged: Trim · Iwagumi 60P
+2027-01-03 ✓ 50% water change Dutch 75 | ✅ Logged: Water Change · Dutch 75 · 50%
+2027-01-03 ✓ trim Dutch 75 | ✅ Logged: Trim · Dutch 75
+2027-01-04 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2027-01-04 ℹ Today before Log All | TodayMonday, January 4Out Of RangeKH 1 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm0 Of 4 Done Due NowDose Macros (NPK) · 1.5 tspDutch 75DoneDose Excel · 2.5 mL · 2 TanksDutch 75, Iwagumi 60PDoneDose Macros (NPK) · 0.5 mLIwagumi 60PDone 
+2027-01-04 ✓ nothing left on Today after Log All | TodayMonday, January 4Out Of RangeKH 1 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2027-01-05 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2027-01-05 ✓ nothing left on Today after Log All | TodayTuesday, January 5Out Of RangeKH 1 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2027-01-06 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2027-01-06 ✓ nothing left on Today after Log All | TodayWednesday, January 6Out Of RangeKH 1 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2027-01-06 ✓ Pro plan has per-task reminders | {"date":"2027-01-07","at":1799303400000,"remind":true,"title":"Siphon","lines":["Doses Due: Iwagumi 60P, Dutch 75"],"tasks":[{"key":"dose|dutch-75|micro csm b","tank":"dutch-75","kind":"dose","title":"Dose Micros (CSM+B) · 0.063 tsp","sub":"Dutch 75","late":0,"log":{"type":"dose","what":"Micros (CSM
+2027-01-06 ✓ no reminder on a quiet Saturday | [["2027-01-09",false],["2027-01-16",false]]
+2027-01-06 ℹ Pro plan | 13 days · 2027-01-07 🔔 Doses Due: Iwagumi 60P, Dutch 75 [4 tasks] ‖ 2027-01-08 🔔 Doses Due: Iwagumi 60P, Dutch 75 [0 tasks] ‖ 2027-01-09 🔕 Doses Due: Iwagumi 60P, Dutch 75 [0 tasks]
+2027-01-07 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2027-01-07 ✓ nothing left on Today after Log All | TodayThursday, January 7Out Of RangeKH 1 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2027-01-08 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2027-01-08 ✓ nothing left on Today after Log All | TodayFriday, January 8Out Of RangeKH 1 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2027-01-09 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2027-01-09 ✓ nothing left on Today after Log All | TodaySaturday, January 9Out Of RangeKH 1 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2027-01-10 ✓ Today › Log All logged the doses | 2 groups, +4 · ✅ Logged Dose Excel · 2.5 mL For 2 Tanks
+2027-01-10 ✓ nothing left on Today after Log All | TodaySunday, January 10Out Of RangeKH 1 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 6 Done Due NowWater Test · 2 TanksDutch 75, Iwagumi 60P
+2027-01-10 ✓ weekly test Iwagumi 60P (NO3 20) | ⚠️ Logged, Out Of Range: KH 1 dKH (Target 2–6 dKH) · Iwagumi 60P
+2027-01-10 ✓ weekly test Dutch 75 (NO3 31) | ⚠️ Logged, Out Of Range: Nitrate 31 ppm (Target 0–20 ppm) · Dutch 75
+2027-01-10 ✓ a nitrate over 20 is said when logged | ⚠️ Logged, Out Of Range: Nitrate 31 ppm (Target 0–20 ppm) · Dutch 75
+2027-01-10 ✓ 50% water change Iwagumi 60P | ✅ Logged: Water Change · Iwagumi 60P · 50%
+2027-01-10 ✓ 50% water change Dutch 75 | ✅ Logged: Water Change · Dutch 75 · 50%
+2027-01-11 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2027-01-11 ✓ nothing left on Today after Log All | TodayMonday, January 11Out Of RangeKH 1 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2027-01-12 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2027-01-12 ✓ nothing left on Today after Log All | TodayTuesday, January 12Out Of RangeKH 1 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2027-01-13 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2027-01-13 ✓ nothing left on Today after Log All | TodayWednesday, January 13Out Of RangeKH 1 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2027-01-14 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2027-01-14 ✓ nothing left on Today after Log All | TodayThursday, January 14Out Of RangeKH 1 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2027-01-15 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2027-01-15 ✓ nothing left on Today after Log All | TodayFriday, January 15Out Of RangeKH 1 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2027-01-16 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2027-01-16 ✓ nothing left on Today after Log All | TodaySaturday, January 16Out Of RangeKH 1 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2027-01-17 ✓ Today › Log All logged the doses | 2 groups, +4 · ✅ Logged Dose Excel · 2.5 mL For 2 Tanks
+2027-01-17 ✓ nothing left on Today after Log All | TodaySunday, January 17Out Of RangeKH 1 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 6 Done Due NowWater Test · 2 TanksDutch 75, Iwagumi 60P
+2027-01-17 ✓ weekly test Iwagumi 60P (NO3 20) | ⚠️ Logged, Out Of Range: KH 1 dKH (Target 2–6 dKH) · Iwagumi 60P
+2027-01-17 ✓ weekly test Dutch 75 (NO3 31) | ⚠️ Logged, Out Of Range: Nitrate 31 ppm (Target 0–20 ppm) · Dutch 75
+2027-01-17 ✓ a nitrate over 20 is said when logged | ⚠️ Logged, Out Of Range: Nitrate 31 ppm (Target 0–20 ppm) · Dutch 75
+2027-01-17 ✓ 50% water change Iwagumi 60P | ✅ Logged: Water Change · Iwagumi 60P · 50%
+2027-01-17 ✓ trim Iwagumi 60P | ✅ Logged: Trim · Iwagumi 60P
+2027-01-17 ✓ 50% water change Dutch 75 | ✅ Logged: Water Change · Dutch 75 · 50%
+2027-01-17 ✓ trim Dutch 75 | ✅ Logged: Trim · Dutch 75
+2027-01-18 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2027-01-18 ✓ nothing left on Today after Log All | TodayMonday, January 18Out Of RangeKH 1 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2027-01-19 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2027-01-19 ✓ nothing left on Today after Log All | TodayTuesday, January 19Out Of RangeKH 1 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2027-01-20 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2027-01-20 ✓ nothing left on Today after Log All | TodayWednesday, January 20Out Of RangeKH 1 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2027-01-21 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2027-01-21 ✓ nothing left on Today after Log All | TodayThursday, January 21Out Of RangeKH 1 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2027-01-21 ✓ Pro plan has per-task reminders | {"date":"2027-01-22","at":1800599400000,"remind":true,"title":"Siphon","lines":["Doses Due: Iwagumi 60P, Dutch 75"],"tasks":[{"key":"dose|dutch-75|macro npk","tank":"dutch-75","kind":"dose","title":"Dose Macros (NPK) · 1.5 tsp","sub":"Dutch 75","late":0,"log":{"type":"dose","what":"Macros (NPK)","ex
+2027-01-21 ✓ no reminder on a quiet Saturday | [["2027-01-23",false],["2027-01-30",false]]
+2027-01-21 ℹ Pro plan | 13 days · 2027-01-22 🔔 Doses Due: Iwagumi 60P, Dutch 75 [4 tasks] ‖ 2027-01-23 🔕 Doses Due: Iwagumi 60P, Dutch 75 [0 tasks] ‖ 2027-01-24 🔔 Water Change Due: Iwagumi 60P, Dutch 75 / Test Due: Iwagumi 60P, Dutch 75 / Doses Due: Iwagumi 60P, Dutch 75 [0 tasks]
+2027-01-22 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2027-01-22 ✓ nothing left on Today after Log All | TodayFriday, January 22Out Of RangeKH 1 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2027-01-23 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2027-01-23 ✓ nothing left on Today after Log All | TodaySaturday, January 23Out Of RangeKH 1 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2027-01-24 ✓ Today › Log All logged the doses | 2 groups, +4 · ✅ Logged Dose Excel · 2.5 mL For 2 Tanks
+2027-01-24 ✓ nothing left on Today after Log All | TodaySunday, January 24Out Of RangeKH 1 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 6 Done Due NowWater Test · 2 TanksDutch 75, Iwagumi 60P
+2027-01-24 ✓ weekly test Iwagumi 60P (NO3 20) | ⚠️ Logged, Out Of Range: KH 0 dKH (Target 2–6 dKH) · Iwagumi 60P
+2027-01-24 ✓ weekly test Dutch 75 (NO3 31) | ⚠️ Logged, Out Of Range: Nitrate 31 ppm (Target 0–20 ppm) · Dutch 75
+2027-01-24 ✓ a nitrate over 20 is said when logged | ⚠️ Logged, Out Of Range: Nitrate 31 ppm (Target 0–20 ppm) · Dutch 75
+2027-01-24 ✓ 50% water change Iwagumi 60P | ✅ Logged: Water Change · Iwagumi 60P · 50%
+2027-01-24 ✓ 50% water change Dutch 75 | ✅ Logged: Water Change · Dutch 75 · 50%
+2027-01-25 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2027-01-25 ✓ nothing left on Today after Log All | TodayMonday, January 25Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2027-01-26 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2027-01-26 ✓ nothing left on Today after Log All | TodayTuesday, January 26Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2027-01-27 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2027-01-27 ✓ nothing left on Today after Log All | TodayWednesday, January 27Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2027-01-28 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2027-01-28 ✓ nothing left on Today after Log All | TodayThursday, January 28Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2027-01-29 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2027-01-29 ✓ nothing left on Today after Log All | TodayFriday, January 29Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2027-01-30 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2027-01-30 ✓ nothing left on Today after Log All | TodaySaturday, January 30Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2027-01-31 ✓ Today › Log All logged the doses | 2 groups, +4 · ✅ Logged Dose Excel · 2.5 mL For 2 Tanks
+2027-01-31 ✓ nothing left on Today after Log All | TodaySunday, January 31Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 6 Done Due NowWater Test · 2 TanksDutch 75, Iwagumi 60P
+2027-01-31 ✓ weekly test Iwagumi 60P (NO3 20) | ⚠️ Logged, Out Of Range: KH 1 dKH (Target 2–6 dKH) · Iwagumi 60P
+2027-01-31 ✓ weekly test Dutch 75 (NO3 31) | ⚠️ Logged, Out Of Range: Nitrate 31 ppm (Target 0–20 ppm) · Dutch 75
+2027-01-31 ✓ a nitrate over 20 is said when logged | ⚠️ Logged, Out Of Range: Nitrate 31 ppm (Target 0–20 ppm) · Dutch 75
+2027-01-31 ✓ 50% water change Iwagumi 60P | ✅ Logged: Water Change · Iwagumi 60P · 50%
+2027-01-31 ✓ trim Iwagumi 60P | ✅ Logged: Trim · Iwagumi 60P
+2027-01-31 ✓ 50% water change Dutch 75 | ✅ Logged: Water Change · Dutch 75 · 50%
+2027-01-31 ✓ trim Dutch 75 | ✅ Logged: Trim · Dutch 75
+2027-02-01 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2027-02-01 ✓ nothing left on Today after Log All | TodayMonday, February 1Out Of RangeKH 1 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2027-02-01 ℹ data | {"tanks.json":2629,"log.json":419754} · 1074 log entries
+2027-02-02 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2027-02-02 ✓ nothing left on Today after Log All | TodayTuesday, February 2Out Of RangeKH 1 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2027-02-03 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2027-02-03 ℹ Today before Log All | TodayWednesday, February 3Out Of RangeKH 1 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm0 Of 4 Done Due NowDose Macros (NPK) · 1.5 tspDutch 75DoneDose Excel · 2.5 mL · 2 TanksDutch 75, Iwagumi 60PDoneDose Macros (NPK) · 0.5 mLIwagumi 60PDone 
+2027-02-03 ✓ nothing left on Today after Log All | TodayWednesday, February 3Out Of RangeKH 1 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2027-02-04 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2027-02-04 ✓ nothing left on Today after Log All | TodayThursday, February 4Out Of RangeKH 1 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2027-02-05 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2027-02-05 ✓ nothing left on Today after Log All | TodayFriday, February 5Out Of RangeKH 1 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2027-02-05 ✓ Pro plan has per-task reminders | {"date":"2027-02-06","at":1801895400000,"remind":false,"title":"Siphon","lines":["Doses Due: Iwagumi 60P, Dutch 75"],"tasks":[{"key":"dose|dutch-75|micro csm b","tank":"dutch-75","kind":"dose","title":"Dose Micros (CSM+B) · 0.063 tsp","sub":"Dutch 75","late":0,"log":{"type":"dose","what":"Micros (CS
+2027-02-05 ✓ no reminder on a quiet Saturday | [["2027-02-06",false],["2027-02-13",false]]
+2027-02-05 ℹ Pro plan | 13 days · 2027-02-06 🔕 Doses Due: Iwagumi 60P, Dutch 75 [4 tasks] ‖ 2027-02-07 🔔 Water Change Due: Iwagumi 60P, Dutch 75 / Test Due: Iwagumi 60P, Dutch 75 / Doses Due: Iwagumi 60P, Dutch 75 [0 tasks] ‖ 2027-02-08 🔔 Water Change Due: Iwagumi 60P, Dutch 75 / Test Due: Iwagumi 60P, Dutch 75 / Doses Due: Iwagumi 60P, Dutch 75 [0 tasks]
+2027-02-06 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2027-02-06 ✓ nothing left on Today after Log All | TodaySaturday, February 6Out Of RangeKH 1 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2027-02-07 ✓ Today › Log All logged the doses | 2 groups, +4 · ✅ Logged Dose Excel · 2.5 mL For 2 Tanks
+2027-02-07 ✓ nothing left on Today after Log All | TodaySunday, February 7Out Of RangeKH 1 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 6 Done Due NowWater Test · 2 TanksDutch 75, Iwagumi 60P
+2027-02-07 ✓ weekly test Iwagumi 60P (NO3 20) | ⚠️ Logged, Out Of Range: KH 1 dKH (Target 2–6 dKH) · Iwagumi 60P
+2027-02-07 ✓ weekly test Dutch 75 (NO3 31) | ⚠️ Logged, Out Of Range: Nitrate 31 ppm (Target 0–20 ppm) · Dutch 75
+2027-02-07 ✓ a nitrate over 20 is said when logged | ⚠️ Logged, Out Of Range: Nitrate 31 ppm (Target 0–20 ppm) · Dutch 75
+2027-02-07 ✓ 50% water change Iwagumi 60P | ✅ Logged: Water Change · Iwagumi 60P · 50%
+2027-02-07 ✓ 50% water change Dutch 75 | ✅ Logged: Water Change · Dutch 75 · 50%
+2027-02-08 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2027-02-08 ✓ nothing left on Today after Log All | TodayMonday, February 8Out Of RangeKH 1 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2027-02-09 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2027-02-09 ✓ nothing left on Today after Log All | TodayTuesday, February 9Out Of RangeKH 1 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2027-02-10 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2027-02-10 ✓ nothing left on Today after Log All | TodayWednesday, February 10Out Of RangeKH 1 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2027-02-11 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2027-02-11 ✓ nothing left on Today after Log All | TodayThursday, February 11Out Of RangeKH 1 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2027-02-12 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2027-02-12 ✓ nothing left on Today after Log All | TodayFriday, February 12Out Of RangeKH 1 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2027-02-13 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2027-02-13 ✓ nothing left on Today after Log All | TodaySaturday, February 13Out Of RangeKH 1 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2027-02-14 ✓ Today › Log All logged the doses | 2 groups, +4 · ✅ Logged Dose Excel · 2.5 mL For 2 Tanks
+2027-02-14 ✓ nothing left on Today after Log All | TodaySunday, February 14Out Of RangeKH 1 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 6 Done Due NowWater Test · 2 TanksDutch 75, Iwagumi 60P
+2027-02-14 ✓ weekly test Iwagumi 60P (NO3 20) | ✅ Logged: Test · Iwagumi 60P · Temp 77°F · pH 6.1 · Ammonia 0 ppm · Nitrite 0 ppm · Nitrate 20 ppm · GH 7 dGH · KH 2 dKH
+2027-02-14 ✓ weekly test Dutch 75 (NO3 31) | ⚠️ Logged, Out Of Range: Nitrate 31 ppm (Target 0–20 ppm), KH 7 dKH (Target 2–6 dKH) · Dutch 75
+2027-02-14 ✓ a nitrate over 20 is said when logged | ⚠️ Logged, Out Of Range: Nitrate 31 ppm (Target 0–20 ppm), KH 7 dKH (Target 2–6 dKH) · Dutch 75
+2027-02-14 ✓ 50% water change Iwagumi 60P | ✅ Logged: Water Change · Iwagumi 60P · 50%
+2027-02-14 ✓ trim Iwagumi 60P | ✅ Logged: Trim · Iwagumi 60P
+2027-02-14 ✓ 50% water change Dutch 75 | ✅ Logged: Water Change · Dutch 75 · 50%
+2027-02-14 ✓ trim Dutch 75 | ✅ Logged: Trim · Dutch 75
+2027-02-15 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2027-02-15 ✓ nothing left on Today after Log All | TodayMonday, February 15Out Of RangeNitrate 31 ppm, KH 7 dKHDutch 75 · Nitrate Target 0–20 ppm · KH Target 2–6 dKH4 Of 4 Done 
+2027-02-16 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2027-02-16 ✓ nothing left on Today after Log All | TodayTuesday, February 16Out Of RangeNitrate 31 ppm, KH 7 dKHDutch 75 · Nitrate Target 0–20 ppm · KH Target 2–6 dKH4 Of 4 Done 
+2027-02-17 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2027-02-17 ✓ nothing left on Today after Log All | TodayWednesday, February 17Out Of RangeNitrate 31 ppm, KH 7 dKHDutch 75 · Nitrate Target 0–20 ppm · KH Target 2–6 dKH4 Of 4 Done 
+2027-02-18 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2027-02-18 ✓ nothing left on Today after Log All | TodayThursday, February 18Out Of RangeNitrate 31 ppm, KH 7 dKHDutch 75 · Nitrate Target 0–20 ppm · KH Target 2–6 dKH4 Of 4 Done 
+2027-02-19 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2027-02-19 ✓ nothing left on Today after Log All | TodayFriday, February 19Out Of RangeNitrate 31 ppm, KH 7 dKHDutch 75 · Nitrate Target 0–20 ppm · KH Target 2–6 dKH4 Of 4 Done 
+2027-02-20 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2027-02-20 ✓ nothing left on Today after Log All | TodaySaturday, February 20Out Of RangeNitrate 31 ppm, KH 7 dKHDutch 75 · Nitrate Target 0–20 ppm · KH Target 2–6 dKH4 Of 4 Done 
+2027-02-20 ✗ Pro plan has per-task reminders | {"date":"2027-02-21","at":1803191400000,"remind":true,"title":"Siphon","lines":["Water Change Due: Iwagumi 60P, Dutch 75","Test Due: Iwagumi 60P, Dutch 75","Doses Due: Iwagumi 60P, Dutch 75"],"tasks":[]}
+2027-02-20 ✓ no reminder on a quiet Saturday | [["2027-02-27",false]]
+2027-02-20 ℹ Pro plan | 13 days · 2027-02-21 🔔 Water Change Due: Iwagumi 60P, Dutch 75 / Test Due: Iwagumi 60P, Dutch 75 / Doses Due: Iwagumi 60P, Dutch 75 [0 tasks] ‖ 2027-02-22 🔔 Water Change Due: Iwagumi 60P, Dutch 75 / Test Due: Iwagumi 60P, Dutch 75 / Doses Due: Iwagumi 60P, Dutch 75 [0 tasks] ‖ 2027-02-23 🔔 Water Change Due: Iwagumi 60P, Dutch 75 / Test Due: Iwagumi 60P, Dutch 75 / Doses Due: Iwagumi 60P, Dutch 75 [0 tasks]
+2027-02-21 ✓ Today › Log All logged the doses | 2 groups, +4 · ✅ Logged Dose Excel · 2.5 mL For 2 Tanks
+2027-02-21 ✓ nothing left on Today after Log All | TodaySunday, February 21Out Of RangeNitrate 31 ppm, KH 7 dKHDutch 75 · Nitrate Target 0–20 ppm · KH Target 2–6 dKH4 Of 6 Done Due NowWater Test · 2 TanksDutch 75, Iwagumi 60P
+2027-02-21 ✓ weekly test Iwagumi 60P (NO3 20) | ⚠️ Logged, Out Of Range: KH 1 dKH (Target 2–6 dKH) · Iwagumi 60P
+2027-02-21 ✓ weekly test Dutch 75 (NO3 31) | ⚠️ Logged, Out Of Range: Nitrate 31 ppm (Target 0–20 ppm) · Dutch 75
+2027-02-21 ✓ a nitrate over 20 is said when logged | ⚠️ Logged, Out Of Range: Nitrate 31 ppm (Target 0–20 ppm) · Dutch 75
+2027-02-21 ✓ 50% water change Iwagumi 60P | ✅ Logged: Water Change · Iwagumi 60P · 50%
+2027-02-21 ✓ 50% water change Dutch 75 | ✅ Logged: Water Change · Dutch 75 · 50%
+2027-02-22 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2027-02-22 ✓ nothing left on Today after Log All | TodayMonday, February 22Out Of RangeKH 1 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2027-02-23 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2027-02-23 ✓ nothing left on Today after Log All | TodayTuesday, February 23Out Of RangeKH 1 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2027-02-24 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2027-02-24 ✓ nothing left on Today after Log All | TodayWednesday, February 24Out Of RangeKH 1 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2027-02-25 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2027-02-25 ✓ nothing left on Today after Log All | TodayThursday, February 25Out Of RangeKH 1 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2027-02-26 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2027-02-26 ✓ nothing left on Today after Log All | TodayFriday, February 26Out Of RangeKH 1 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2027-02-27 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2027-02-27 ✓ nothing left on Today after Log All | TodaySaturday, February 27Out Of RangeKH 1 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2027-02-28 ✓ Today › Log All logged the doses | 2 groups, +4 · ✅ Logged Dose Excel · 2.5 mL For 2 Tanks
+2027-02-28 ✓ nothing left on Today after Log All | TodaySunday, February 28Out Of RangeKH 1 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 6 Done Due NowWater Test · 2 TanksDutch 75, Iwagumi 60P
+2027-02-28 ✓ weekly test Iwagumi 60P (NO3 20) | ✅ Logged: Test · Iwagumi 60P · Temp 79°F · pH 6.3 · Ammonia 0 ppm · Nitrite 0 ppm · Nitrate 20 ppm · GH 6 dGH · KH 2 dKH
+2027-02-28 ✓ weekly test Dutch 75 (NO3 31) | ⚠️ Logged, Out Of Range: Nitrate 31 ppm (Target 0–20 ppm) · Dutch 75
+2027-02-28 ✓ a nitrate over 20 is said when logged | ⚠️ Logged, Out Of Range: Nitrate 31 ppm (Target 0–20 ppm) · Dutch 75
+2027-02-28 ✓ 50% water change Iwagumi 60P | ✅ Logged: Water Change · Iwagumi 60P · 50%
+2027-02-28 ✓ trim Iwagumi 60P | ✅ Logged: Trim · Iwagumi 60P
+2027-02-28 ✓ 50% water change Dutch 75 | ✅ Logged: Water Change · Dutch 75 · 50%
+2027-02-28 ✓ trim Dutch 75 | ✅ Logged: Trim · Dutch 75
+2027-03-01 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2027-03-01 ✓ nothing left on Today after Log All | TodayMonday, March 1Out Of RangeNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2027-03-02 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2027-03-02 ✓ nothing left on Today after Log All | TodayTuesday, March 2Out Of RangeNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2027-03-03 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2027-03-03 ✓ nothing left on Today after Log All | TodayWednesday, March 3Out Of RangeNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2027-03-04 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2027-03-04 ✓ nothing left on Today after Log All | TodayThursday, March 4Out Of RangeNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2027-03-05 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2027-03-05 ℹ Today before Log All | TodayFriday, March 5Out Of RangeNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm0 Of 4 Done Due NowDose Macros (NPK) · 1.5 tspDutch 75DoneDose Excel · 2.5 mL · 2 TanksDutch 75, Iwagumi 60PDoneDose Macros (NPK) · 0.5 mLIwagumi 60PDone 
+2027-03-05 ✓ nothing left on Today after Log All | TodayFriday, March 5Out Of RangeNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2027-03-06 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2027-03-06 ✓ nothing left on Today after Log All | TodaySaturday, March 6Out Of RangeNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2027-03-07 ✓ Today › Log All logged the doses | 2 groups, +4 · ✅ Logged Dose Excel · 2.5 mL For 2 Tanks
+2027-03-07 ✓ nothing left on Today after Log All | TodaySunday, March 7Out Of RangeNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 6 Done Due NowWater Test · 2 TanksDutch 75, Iwagumi 60P
+2027-03-07 ✓ weekly test Iwagumi 60P (NO3 20) | ⚠️ Logged, Out Of Range: KH 1 dKH (Target 2–6 dKH) · Iwagumi 60P
+2027-03-07 ✓ weekly test Dutch 75 (NO3 31) | ⚠️ Logged, Out Of Range: Nitrate 31 ppm (Target 0–20 ppm) · Dutch 75
+2027-03-07 ✓ a nitrate over 20 is said when logged | ⚠️ Logged, Out Of Range: Nitrate 31 ppm (Target 0–20 ppm) · Dutch 75
+2027-03-07 ✓ 50% water change Iwagumi 60P | ✅ Logged: Water Change · Iwagumi 60P · 50%
+2027-03-07 ✓ 50% water change Dutch 75 | ✅ Logged: Water Change · Dutch 75 · 50%
+2027-03-07 ✓ Pro plan has per-task reminders | {"date":"2027-03-08","at":1804487400000,"remind":true,"title":"Siphon","lines":["Doses Due: Iwagumi 60P, Dutch 75"],"tasks":[{"key":"dose|dutch-75|macro npk","tank":"dutch-75","kind":"dose","title":"Dose Macros (NPK) · 1.5 tsp","sub":"Dutch 75","late":0,"log":{"type":"dose","what":"Macros (NPK)","ex
+2027-03-07 ✓ no reminder on a quiet Saturday | [["2027-03-13",false],["2027-03-20",false]]
+2027-03-07 ℹ Pro plan | 13 days · 2027-03-08 🔔 Doses Due: Iwagumi 60P, Dutch 75 [4 tasks] ‖ 2027-03-09 🔔 Doses Due: Iwagumi 60P, Dutch 75 [0 tasks] ‖ 2027-03-10 🔔 Doses Due: Iwagumi 60P, Dutch 75 [0 tasks]
+2027-03-08 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2027-03-08 ✓ nothing left on Today after Log All | TodayMonday, March 8Out Of RangeKH 1 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2027-03-09 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2027-03-09 ✓ nothing left on Today after Log All | TodayTuesday, March 9Out Of RangeKH 1 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2027-03-10 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2027-03-10 ✓ nothing left on Today after Log All | TodayWednesday, March 10Out Of RangeKH 1 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2027-03-11 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2027-03-11 ✓ nothing left on Today after Log All | TodayThursday, March 11Out Of RangeKH 1 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2027-03-12 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2027-03-12 ✓ nothing left on Today after Log All | TodayFriday, March 12Out Of RangeKH 1 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2027-03-13 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2027-03-13 ✓ nothing left on Today after Log All | TodaySaturday, March 13Out Of RangeKH 1 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2027-03-14 ✓ Today › Log All logged the doses | 2 groups, +4 · ✅ Logged Dose Excel · 2.5 mL For 2 Tanks
+2027-03-14 ✓ nothing left on Today after Log All | TodaySunday, March 14Out Of RangeKH 1 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 6 Done Due NowWater Test · 2 TanksDutch 75, Iwagumi 60P
+2027-03-14 ✓ weekly test Iwagumi 60P (NO3 20) | ⚠️ Logged, Out Of Range: KH 1 dKH (Target 2–6 dKH) · Iwagumi 60P
+2027-03-14 ✓ weekly test Dutch 75 (NO3 31) | ⚠️ Logged, Out Of Range: Nitrate 31 ppm (Target 0–20 ppm) · Dutch 75
+2027-03-14 ✓ a nitrate over 20 is said when logged | ⚠️ Logged, Out Of Range: Nitrate 31 ppm (Target 0–20 ppm) · Dutch 75
+2027-03-14 ✓ 50% water change Iwagumi 60P | ✅ Logged: Water Change · Iwagumi 60P · 50%
+2027-03-14 ✓ trim Iwagumi 60P | ✅ Logged: Trim · Iwagumi 60P
+2027-03-14 ✓ 50% water change Dutch 75 | ✅ Logged: Water Change · Dutch 75 · 50%
+2027-03-14 ✓ trim Dutch 75 | ✅ Logged: Trim · Dutch 75
+2027-03-15 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2027-03-15 ✓ nothing left on Today after Log All | TodayMonday, March 15Out Of RangeKH 1 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2027-03-16 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2027-03-16 ✓ nothing left on Today after Log All | TodayTuesday, March 16Out Of RangeKH 1 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2027-03-17 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2027-03-17 ✓ nothing left on Today after Log All | TodayWednesday, March 17Out Of RangeKH 1 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2027-03-18 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2027-03-18 ✓ nothing left on Today after Log All | TodayThursday, March 18Out Of RangeKH 1 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2027-03-19 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2027-03-19 ✓ nothing left on Today after Log All | TodayFriday, March 19Out Of RangeKH 1 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2027-03-20 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2027-03-20 ✓ nothing left on Today after Log All | TodaySaturday, March 20Out Of RangeKH 1 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2027-03-21 ✓ Today › Log All logged the doses | 2 groups, +4 · ✅ Logged Dose Excel · 2.5 mL For 2 Tanks
+2027-03-21 ✓ nothing left on Today after Log All | TodaySunday, March 21Out Of RangeKH 1 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 6 Done Due NowWater Test · 2 TanksDutch 75, Iwagumi 60P
+2027-03-21 ✓ weekly test Iwagumi 60P (NO3 20) | ⚠️ Logged, Out Of Range: KH 0 dKH (Target 2–6 dKH) · Iwagumi 60P
+2027-03-21 ✓ weekly test Dutch 75 (NO3 31) | ⚠️ Logged, Out Of Range: Nitrate 31 ppm (Target 0–20 ppm) · Dutch 75
+2027-03-21 ✓ a nitrate over 20 is said when logged | ⚠️ Logged, Out Of Range: Nitrate 31 ppm (Target 0–20 ppm) · Dutch 75
+2027-03-21 ✓ 50% water change Iwagumi 60P | ✅ Logged: Water Change · Iwagumi 60P · 50%
+2027-03-21 ✓ 50% water change Dutch 75 | ✅ Logged: Water Change · Dutch 75 · 50%
+2027-03-22 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2027-03-22 ✓ nothing left on Today after Log All | TodayMonday, March 22Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2027-03-22 ✓ Pro plan has per-task reminders | {"date":"2027-03-23","at":1805783400000,"remind":true,"title":"Siphon","lines":["Doses Due: Iwagumi 60P, Dutch 75"],"tasks":[{"key":"dose|dutch-75|micro csm b","tank":"dutch-75","kind":"dose","title":"Dose Micros (CSM+B) · 0.063 tsp","sub":"Dutch 75","late":0,"log":{"type":"dose","what":"Micros (CSM
+2027-03-22 ✓ no reminder on a quiet Saturday | [["2027-03-27",false],["2027-04-03",false]]
+2027-03-22 ℹ Pro plan | 13 days · 2027-03-23 🔔 Doses Due: Iwagumi 60P, Dutch 75 [4 tasks] ‖ 2027-03-24 🔔 Doses Due: Iwagumi 60P, Dutch 75 [0 tasks] ‖ 2027-03-25 🔔 Doses Due: Iwagumi 60P, Dutch 75 [0 tasks]
+2027-03-23 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2027-03-23 ✓ nothing left on Today after Log All | TodayTuesday, March 23Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2027-03-24 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2027-03-24 ✓ nothing left on Today after Log All | TodayWednesday, March 24Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2027-03-25 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2027-03-25 ✓ nothing left on Today after Log All | TodayThursday, March 25Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2027-03-26 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2027-03-26 ✓ nothing left on Today after Log All | TodayFriday, March 26Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2027-03-27 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2027-03-27 ✓ nothing left on Today after Log All | TodaySaturday, March 27Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2027-03-28 ✓ Today › Log All logged the doses | 2 groups, +4 · ✅ Logged Dose Excel · 2.5 mL For 2 Tanks
+2027-03-28 ✓ nothing left on Today after Log All | TodaySunday, March 28Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 6 Done Due NowWater Test · 2 TanksDutch 75, Iwagumi 60P
+2027-03-28 ✓ weekly test Iwagumi 60P (NO3 20) | ⚠️ Logged, Out Of Range: KH 0 dKH (Target 2–6 dKH) · Iwagumi 60P
+2027-03-28 ✓ weekly test Dutch 75 (NO3 31) | ⚠️ Logged, Out Of Range: Nitrate 31 ppm (Target 0–20 ppm) · Dutch 75
+2027-03-28 ✓ a nitrate over 20 is said when logged | ⚠️ Logged, Out Of Range: Nitrate 31 ppm (Target 0–20 ppm) · Dutch 75
+2027-03-28 ✓ 50% water change Iwagumi 60P | ✅ Logged: Water Change · Iwagumi 60P · 50%
+2027-03-28 ✓ trim Iwagumi 60P | ✅ Logged: Trim · Iwagumi 60P
+2027-03-28 ✓ 50% water change Dutch 75 | ✅ Logged: Water Change · Dutch 75 · 50%
+2027-03-28 ✓ trim Dutch 75 | ✅ Logged: Trim · Dutch 75
+2027-03-29 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2027-03-29 ✓ nothing left on Today after Log All | TodayMonday, March 29Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2027-03-30 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2027-03-30 ✓ nothing left on Today after Log All | TodayTuesday, March 30Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2027-03-31 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2027-03-31 ✓ nothing left on Today after Log All | TodayWednesday, March 31Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2027-04-01 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2027-04-01 ✓ nothing left on Today after Log All | TodayThursday, April 1Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2027-04-02 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2027-04-02 ✓ nothing left on Today after Log All | TodayFriday, April 2Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2027-04-02 ℹ data | {"tanks.json":2629,"log.json":529133} · 1354 log entries
+2027-04-03 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2027-04-03 ✓ nothing left on Today after Log All | TodaySaturday, April 3Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2027-04-04 ✓ Today › Log All logged the doses | 2 groups, +4 · ✅ Logged Dose Excel · 2.5 mL For 2 Tanks
+2027-04-04 ℹ Today before Log All | TodaySunday, April 4Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm0 Of 6 Done Due NowWater Change · 2 TanksDutch 75, Iwagumi 60PDoneDose Excel · 2.5 mL · 2 TanksDutch 75, Iwagumi 60PDoneWater Test · 2 TanksDutch 75, Iwagumi 60P 
+2027-04-04 ✓ nothing left on Today after Log All | TodaySunday, April 4Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 6 Done Due NowWater Test · 2 TanksDutch 75, Iwagumi 60P
+2027-04-04 ✓ weekly test Iwagumi 60P (NO3 20) | ⚠️ Logged, Out Of Range: KH 0 dKH (Target 2–6 dKH) · Iwagumi 60P
+2027-04-04 ✓ weekly test Dutch 75 (NO3 31) | ⚠️ Logged, Out Of Range: Nitrate 31 ppm (Target 0–20 ppm) · Dutch 75
+2027-04-04 ✓ a nitrate over 20 is said when logged | ⚠️ Logged, Out Of Range: Nitrate 31 ppm (Target 0–20 ppm) · Dutch 75
+2027-04-04 ✓ 50% water change Iwagumi 60P | ✅ Logged: Water Change · Iwagumi 60P · 50%
+2027-04-04 ✓ 50% water change Dutch 75 | ✅ Logged: Water Change · Dutch 75 · 50%
+2027-04-05 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2027-04-05 ✓ nothing left on Today after Log All | TodayMonday, April 5Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2027-04-06 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2027-04-06 ✓ nothing left on Today after Log All | TodayTuesday, April 6Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2027-04-06 ✓ Pro plan has per-task reminders | {"date":"2027-04-07","at":1807079400000,"remind":true,"title":"Siphon","lines":["Doses Due: Iwagumi 60P, Dutch 75"],"tasks":[{"key":"dose|dutch-75|macro npk","tank":"dutch-75","kind":"dose","title":"Dose Macros (NPK) · 1.5 tsp","sub":"Dutch 75","late":0,"log":{"type":"dose","what":"Macros (NPK)","ex
+2027-04-06 ✓ no reminder on a quiet Saturday | [["2027-04-10",false],["2027-04-17",false]]
+2027-04-06 ℹ Pro plan | 13 days · 2027-04-07 🔔 Doses Due: Iwagumi 60P, Dutch 75 [4 tasks] ‖ 2027-04-08 🔔 Doses Due: Iwagumi 60P, Dutch 75 [0 tasks] ‖ 2027-04-09 🔔 Doses Due: Iwagumi 60P, Dutch 75 [0 tasks]
+2027-04-07 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2027-04-07 ✓ nothing left on Today after Log All | TodayWednesday, April 7Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2027-04-08 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2027-04-08 ✓ nothing left on Today after Log All | TodayThursday, April 8Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2027-04-09 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2027-04-09 ✓ nothing left on Today after Log All | TodayFriday, April 9Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2027-04-10 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2027-04-10 ✓ nothing left on Today after Log All | TodaySaturday, April 10Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2027-04-11 ✓ Today › Log All logged the doses | 2 groups, +4 · ✅ Logged Dose Excel · 2.5 mL For 2 Tanks
+2027-04-11 ✓ nothing left on Today after Log All | TodaySunday, April 11Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 6 Done Due NowWater Test · 2 TanksDutch 75, Iwagumi 60P
+2027-04-11 ✓ weekly test Iwagumi 60P (NO3 20) | ⚠️ Logged, Out Of Range: KH 0 dKH (Target 2–6 dKH) · Iwagumi 60P
+2027-04-11 ✓ weekly test Dutch 75 (NO3 31) | ⚠️ Logged, Out Of Range: Nitrate 31 ppm (Target 0–20 ppm) · Dutch 75
+2027-04-11 ✓ a nitrate over 20 is said when logged | ⚠️ Logged, Out Of Range: Nitrate 31 ppm (Target 0–20 ppm) · Dutch 75
+2027-04-11 ✓ 50% water change Iwagumi 60P | ✅ Logged: Water Change · Iwagumi 60P · 50%
+2027-04-11 ✓ trim Iwagumi 60P | ✅ Logged: Trim · Iwagumi 60P
+2027-04-11 ✓ 50% water change Dutch 75 | ✅ Logged: Water Change · Dutch 75 · 50%
+2027-04-11 ✓ trim Dutch 75 | ✅ Logged: Trim · Dutch 75
+2027-04-12 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2027-04-12 ✓ nothing left on Today after Log All | TodayMonday, April 12Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2027-04-13 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2027-04-13 ✓ nothing left on Today after Log All | TodayTuesday, April 13Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2027-04-14 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2027-04-14 ✓ nothing left on Today after Log All | TodayWednesday, April 14Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2027-04-15 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2027-04-15 ✓ nothing left on Today after Log All | TodayThursday, April 15Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2027-04-16 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2027-04-16 ✓ nothing left on Today after Log All | TodayFriday, April 16Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2027-04-17 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2027-04-17 ✓ nothing left on Today after Log All | TodaySaturday, April 17Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2027-04-18 ✓ Today › Log All logged the doses | 2 groups, +4 · ✅ Logged Dose Excel · 2.5 mL For 2 Tanks
+2027-04-18 ✓ nothing left on Today after Log All | TodaySunday, April 18Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 6 Done Due NowWater Test · 2 TanksDutch 75, Iwagumi 60P
+2027-04-18 ✓ weekly test Iwagumi 60P (NO3 20) | ⚠️ Logged, Out Of Range: KH 0 dKH (Target 2–6 dKH) · Iwagumi 60P
+2027-04-18 ✓ weekly test Dutch 75 (NO3 31) | ⚠️ Logged, Out Of Range: Nitrate 31 ppm (Target 0–20 ppm) · Dutch 75
+2027-04-18 ✓ a nitrate over 20 is said when logged | ⚠️ Logged, Out Of Range: Nitrate 31 ppm (Target 0–20 ppm) · Dutch 75
+2027-04-18 ✓ 50% water change Iwagumi 60P | ✅ Logged: Water Change · Iwagumi 60P · 50%
+2027-04-18 ✓ 50% water change Dutch 75 | ✅ Logged: Water Change · Dutch 75 · 50%
+2027-04-19 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2027-04-19 ✓ nothing left on Today after Log All | TodayMonday, April 19Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2027-04-20 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2027-04-20 ✓ nothing left on Today after Log All | TodayTuesday, April 20Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2027-04-21 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2027-04-21 ✓ nothing left on Today after Log All | TodayWednesday, April 21Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2027-04-21 ✓ Pro plan has per-task reminders | {"date":"2027-04-22","at":1808375400000,"remind":true,"title":"Siphon","lines":["Doses Due: Iwagumi 60P, Dutch 75"],"tasks":[{"key":"dose|dutch-75|micro csm b","tank":"dutch-75","kind":"dose","title":"Dose Micros (CSM+B) · 0.063 tsp","sub":"Dutch 75","late":0,"log":{"type":"dose","what":"Micros (CSM
+2027-04-21 ✓ no reminder on a quiet Saturday | [["2027-04-24",false],["2027-05-01",false]]
+2027-04-21 ℹ Pro plan | 13 days · 2027-04-22 🔔 Doses Due: Iwagumi 60P, Dutch 75 [4 tasks] ‖ 2027-04-23 🔔 Doses Due: Iwagumi 60P, Dutch 75 [0 tasks] ‖ 2027-04-24 🔕 Doses Due: Iwagumi 60P, Dutch 75 [0 tasks]
+2027-04-22 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2027-04-22 ✓ nothing left on Today after Log All | TodayThursday, April 22Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2027-04-23 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2027-04-23 ✓ nothing left on Today after Log All | TodayFriday, April 23Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2027-04-24 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2027-04-24 ✓ nothing left on Today after Log All | TodaySaturday, April 24Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2027-04-25 ✓ Today › Log All logged the doses | 2 groups, +4 · ✅ Logged Dose Excel · 2.5 mL For 2 Tanks
+2027-04-25 ✓ nothing left on Today after Log All | TodaySunday, April 25Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 6 Done Due NowWater Test · 2 TanksDutch 75, Iwagumi 60P
+2027-04-25 ✓ weekly test Iwagumi 60P (NO3 20) | ⚠️ Logged, Out Of Range: KH 1 dKH (Target 2–6 dKH) · Iwagumi 60P
+2027-04-25 ✓ weekly test Dutch 75 (NO3 31) | ⚠️ Logged, Out Of Range: Nitrate 31 ppm (Target 0–20 ppm) · Dutch 75
+2027-04-25 ✓ a nitrate over 20 is said when logged | ⚠️ Logged, Out Of Range: Nitrate 31 ppm (Target 0–20 ppm) · Dutch 75
+2027-04-25 ✓ 50% water change Iwagumi 60P | ✅ Logged: Water Change · Iwagumi 60P · 50%
+2027-04-25 ✓ trim Iwagumi 60P | ✅ Logged: Trim · Iwagumi 60P
+2027-04-25 ✓ 50% water change Dutch 75 | ✅ Logged: Water Change · Dutch 75 · 50%
+2027-04-25 ✓ trim Dutch 75 | ✅ Logged: Trim · Dutch 75
+2027-04-26 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2027-04-26 ✓ nothing left on Today after Log All | TodayMonday, April 26Out Of RangeKH 1 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2027-04-27 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2027-04-27 ✓ nothing left on Today after Log All | TodayTuesday, April 27Out Of RangeKH 1 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2027-04-28 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2027-04-28 ✓ nothing left on Today after Log All | TodayWednesday, April 28Out Of RangeKH 1 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2027-04-29 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2027-04-29 ✓ nothing left on Today after Log All | TodayThursday, April 29Out Of RangeKH 1 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2027-04-30 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2027-04-30 ✓ nothing left on Today after Log All | TodayFriday, April 30Out Of RangeKH 1 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2027-05-01 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2027-05-01 ✓ nothing left on Today after Log All | TodaySaturday, May 1Out Of RangeKH 1 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2027-05-02 ✓ Today › Log All logged the doses | 2 groups, +4 · ✅ Logged Dose Excel · 2.5 mL For 2 Tanks
+2027-05-02 ✓ nothing left on Today after Log All | TodaySunday, May 2Out Of RangeKH 1 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 6 Done Due NowWater Test · 2 TanksDutch 75, Iwagumi 60P
+2027-05-02 ✓ weekly test Iwagumi 60P (NO3 20) | ⚠️ Logged, Out Of Range: KH 1 dKH (Target 2–6 dKH) · Iwagumi 60P
+2027-05-02 ✓ weekly test Dutch 75 (NO3 31) | ⚠️ Logged, Out Of Range: Nitrate 31 ppm (Target 0–20 ppm) · Dutch 75
+2027-05-02 ✓ a nitrate over 20 is said when logged | ⚠️ Logged, Out Of Range: Nitrate 31 ppm (Target 0–20 ppm) · Dutch 75
+2027-05-02 ✓ 50% water change Iwagumi 60P | ✅ Logged: Water Change · Iwagumi 60P · 50%
+2027-05-02 ✓ 50% water change Dutch 75 | ✅ Logged: Water Change · Dutch 75 · 50%
+2027-05-03 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2027-05-03 ✓ nothing left on Today after Log All | TodayMonday, May 3Out Of RangeKH 1 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2027-05-04 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2027-05-04 ℹ Today before Log All | TodayTuesday, May 4Out Of RangeKH 1 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm0 Of 4 Done Due NowDose Micros (CSM+B) · 0.063 tspDutch 75DoneDose Excel · 2.5 mL · 2 TanksDutch 75, Iwagumi 60PDoneDose Micros (CSM+B) · 0.25 tspIwagumi 60PDone 
+2027-05-04 ✓ nothing left on Today after Log All | TodayTuesday, May 4Out Of RangeKH 1 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2027-05-05 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2027-05-05 ✓ nothing left on Today after Log All | TodayWednesday, May 5Out Of RangeKH 1 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2027-05-06 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2027-05-06 ✓ nothing left on Today after Log All | TodayThursday, May 6Out Of RangeKH 1 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2027-05-06 ✓ Pro plan has per-task reminders | {"date":"2027-05-07","at":1809671400000,"remind":true,"title":"Siphon","lines":["Doses Due: Iwagumi 60P, Dutch 75"],"tasks":[{"key":"dose|dutch-75|macro npk","tank":"dutch-75","kind":"dose","title":"Dose Macros (NPK) · 1.5 tsp","sub":"Dutch 75","late":0,"log":{"type":"dose","what":"Macros (NPK)","ex
+2027-05-06 ✓ no reminder on a quiet Saturday | [["2027-05-08",false],["2027-05-15",false]]
+2027-05-06 ℹ Pro plan | 13 days · 2027-05-07 🔔 Doses Due: Iwagumi 60P, Dutch 75 [4 tasks] ‖ 2027-05-08 🔕 Doses Due: Iwagumi 60P, Dutch 75 [0 tasks] ‖ 2027-05-09 🔔 Water Change Due: Iwagumi 60P, Dutch 75 / Test Due: Iwagumi 60P, Dutch 75 / Doses Due: Iwagumi 60P, Dutch 75 [0 tasks]
+2027-05-07 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2027-05-07 ✓ nothing left on Today after Log All | TodayFriday, May 7Out Of RangeKH 1 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2027-05-08 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2027-05-08 ✓ nothing left on Today after Log All | TodaySaturday, May 8Out Of RangeKH 1 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2027-05-09 ✓ Today › Log All logged the doses | 2 groups, +4 · ✅ Logged Dose Excel · 2.5 mL For 2 Tanks
+2027-05-09 ✓ nothing left on Today after Log All | TodaySunday, May 9Out Of RangeKH 1 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 6 Done Due NowWater Test · 2 TanksDutch 75, Iwagumi 60P
+2027-05-09 ✓ weekly test Iwagumi 60P (NO3 20) | ⚠️ Logged, Out Of Range: KH 1 dKH (Target 2–6 dKH) · Iwagumi 60P
+2027-05-09 ✓ weekly test Dutch 75 (NO3 31) | ⚠️ Logged, Out Of Range: Nitrate 31 ppm (Target 0–20 ppm) · Dutch 75
+2027-05-09 ✓ a nitrate over 20 is said when logged | ⚠️ Logged, Out Of Range: Nitrate 31 ppm (Target 0–20 ppm) · Dutch 75
+2027-05-09 ✓ 50% water change Iwagumi 60P | ✅ Logged: Water Change · Iwagumi 60P · 50%
+2027-05-09 ✓ trim Iwagumi 60P | ✅ Logged: Trim · Iwagumi 60P
+2027-05-09 ✓ 50% water change Dutch 75 | ✅ Logged: Water Change · Dutch 75 · 50%
+2027-05-09 ✓ trim Dutch 75 | ✅ Logged: Trim · Dutch 75
+2027-05-10 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2027-05-10 ✓ nothing left on Today after Log All | TodayMonday, May 10Out Of RangeKH 1 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2027-05-11 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2027-05-11 ✓ nothing left on Today after Log All | TodayTuesday, May 11Out Of RangeKH 1 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2027-05-12 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2027-05-12 ✓ nothing left on Today after Log All | TodayWednesday, May 12Out Of RangeKH 1 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2027-05-13 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2027-05-13 ✓ nothing left on Today after Log All | TodayThursday, May 13Out Of RangeKH 1 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2027-05-14 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2027-05-14 ✓ nothing left on Today after Log All | TodayFriday, May 14Out Of RangeKH 1 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2027-05-15 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2027-05-15 ✓ nothing left on Today after Log All | TodaySaturday, May 15Out Of RangeKH 1 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2027-05-16 ✓ Today › Log All logged the doses | 2 groups, +4 · ✅ Logged Dose Excel · 2.5 mL For 2 Tanks
+2027-05-16 ✓ nothing left on Today after Log All | TodaySunday, May 16Out Of RangeKH 1 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 6 Done Due NowWater Test · 2 TanksDutch 75, Iwagumi 60P
+2027-05-16 ✓ weekly test Iwagumi 60P (NO3 20) | ✅ Logged: Test · Iwagumi 60P · Temp 77°F · pH 6.3 · Ammonia 0 ppm · Nitrite 0 ppm · Nitrate 20 ppm · GH 5 dGH · KH 2 dKH
+2027-05-16 ✓ weekly test Dutch 75 (NO3 31) | ⚠️ Logged, Out Of Range: Nitrate 31 ppm (Target 0–20 ppm) · Dutch 75
+2027-05-16 ✓ a nitrate over 20 is said when logged | ⚠️ Logged, Out Of Range: Nitrate 31 ppm (Target 0–20 ppm) · Dutch 75
+2027-05-16 ✓ 50% water change Iwagumi 60P | ✅ Logged: Water Change · Iwagumi 60P · 50%
+2027-05-16 ✓ 50% water change Dutch 75 | ✅ Logged: Water Change · Dutch 75 · 50%
+2027-05-17 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2027-05-17 ✓ nothing left on Today after Log All | TodayMonday, May 17Out Of RangeNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2027-05-18 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2027-05-18 ✓ nothing left on Today after Log All | TodayTuesday, May 18Out Of RangeNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2027-05-19 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2027-05-19 ✓ nothing left on Today after Log All | TodayWednesday, May 19Out Of RangeNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2027-05-20 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2027-05-20 ✓ nothing left on Today after Log All | TodayThursday, May 20Out Of RangeNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2027-05-21 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2027-05-21 ✓ nothing left on Today after Log All | TodayFriday, May 21Out Of RangeNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2027-05-21 ✓ Pro plan has per-task reminders | {"date":"2027-05-22","at":1810967400000,"remind":false,"title":"Siphon","lines":["Doses Due: Iwagumi 60P, Dutch 75"],"tasks":[{"key":"dose|dutch-75|micro csm b","tank":"dutch-75","kind":"dose","title":"Dose Micros (CSM+B) · 0.063 tsp","sub":"Dutch 75","late":0,"log":{"type":"dose","what":"Micros (CS
+2027-05-21 ✓ no reminder on a quiet Saturday | [["2027-05-22",false],["2027-05-29",false]]
+2027-05-21 ℹ Pro plan | 13 days · 2027-05-22 🔕 Doses Due: Iwagumi 60P, Dutch 75 [4 tasks] ‖ 2027-05-23 🔔 Water Change Due: Iwagumi 60P, Dutch 75 / Test Due: Iwagumi 60P, Dutch 75 / Doses Due: Iwagumi 60P, Dutch 75 [0 tasks] ‖ 2027-05-24 🔔 Water Change Due: Iwagumi 60P, Dutch 75 / Test Due: Iwagumi 60P, Dutch 75 / Doses Due: Iwagumi 60P, Dutch 75 [0 tasks]
+2027-05-22 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2027-05-22 ✓ nothing left on Today after Log All | TodaySaturday, May 22Out Of RangeNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2027-05-23 ✓ Today › Log All logged the doses | 2 groups, +4 · ✅ Logged Dose Excel · 2.5 mL For 2 Tanks
+2027-05-23 ✓ nothing left on Today after Log All | TodaySunday, May 23Out Of RangeNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 6 Done Due NowWater Test · 2 TanksDutch 75, Iwagumi 60P
+2027-05-23 ✓ weekly test Iwagumi 60P (NO3 20) | ⚠️ Logged, Out Of Range: KH 1 dKH (Target 2–6 dKH) · Iwagumi 60P
+2027-05-23 ✓ weekly test Dutch 75 (NO3 31) | ⚠️ Logged, Out Of Range: Nitrate 31 ppm (Target 0–20 ppm) · Dutch 75
+2027-05-23 ✓ a nitrate over 20 is said when logged | ⚠️ Logged, Out Of Range: Nitrate 31 ppm (Target 0–20 ppm) · Dutch 75
+2027-05-23 ✓ 50% water change Iwagumi 60P | ✅ Logged: Water Change · Iwagumi 60P · 50%
+2027-05-23 ✓ trim Iwagumi 60P | ✅ Logged: Trim · Iwagumi 60P
+2027-05-23 ✓ 50% water change Dutch 75 | ✅ Logged: Water Change · Dutch 75 · 50%
+2027-05-23 ✓ trim Dutch 75 | ✅ Logged: Trim · Dutch 75
+2027-05-24 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2027-05-24 ✓ nothing left on Today after Log All | TodayMonday, May 24Out Of RangeKH 1 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2027-05-25 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2027-05-25 ✓ nothing left on Today after Log All | TodayTuesday, May 25Out Of RangeKH 1 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2027-05-26 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2027-05-26 ✓ nothing left on Today after Log All | TodayWednesday, May 26Out Of RangeKH 1 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2027-05-27 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2027-05-27 ✓ nothing left on Today after Log All | TodayThursday, May 27Out Of RangeKH 1 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2027-05-28 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2027-05-28 ✓ nothing left on Today after Log All | TodayFriday, May 28Out Of RangeKH 1 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2027-05-29 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2027-05-29 ✓ nothing left on Today after Log All | TodaySaturday, May 29Out Of RangeKH 1 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2027-05-30 ✓ Today › Log All logged the doses | 2 groups, +4 · ✅ Logged Dose Excel · 2.5 mL For 2 Tanks
+2027-05-30 ✓ nothing left on Today after Log All | TodaySunday, May 30Out Of RangeKH 1 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 6 Done Due NowWater Test · 2 TanksDutch 75, Iwagumi 60P
+2027-05-30 ✓ weekly test Iwagumi 60P (NO3 20) | ⚠️ Logged, Out Of Range: KH 0 dKH (Target 2–6 dKH) · Iwagumi 60P
+2027-05-30 ✓ weekly test Dutch 75 (NO3 31) | ⚠️ Logged, Out Of Range: Nitrate 31 ppm (Target 0–20 ppm) · Dutch 75
+2027-05-30 ✓ a nitrate over 20 is said when logged | ⚠️ Logged, Out Of Range: Nitrate 31 ppm (Target 0–20 ppm) · Dutch 75
+2027-05-30 ✓ 50% water change Iwagumi 60P | ✅ Logged: Water Change · Iwagumi 60P · 50%
+2027-05-30 ✓ 50% water change Dutch 75 | ✅ Logged: Water Change · Dutch 75 · 50%
+2027-05-30 ℹ Dutch 75 Water tab after 357 days | GraphTemppHAmmoniaNitriteNitrateGHKH Aug 30, 2026 – May 30, 2027 · Low 31 ppm · High 37 ppm · 0 of 40 tests in the target band · Dashed Lines: Water ChangesOverlayNoneTemppHAmmoniaNitriteGHKHDosesLast TestLast Tested Today · 7:30 PMTemp (72–80°F)77°FpH (6–7.2)6.3Ammonia (0 ppm)0 ppmNitrite (0 ppm)0 ppmNitrate (0–20 ppm)31 ppm ⚠️GH (3–10 dGH)6 dGHKH (2–6 dKH)3 dKH
+2027-05-30 ✗ Pro water insights show after weeks of tests (nitrate rising between changes) | GraphTemppHAmmoniaNitriteNitrateGHKH Aug 30, 2026 – May 30, 2027 · Low 31 ppm · High 37 ppm · 0 of 40 tests in the target band · Dashed Lines: Water ChangesOverlayNoneTemppHAmmoniaNitriteGHKHDosesLast TestLast Tested Today · 7:30 PMTemp (72–80°F)77°FpH (6–7.2)6.3Ammonia (0 ppm)0 ppmNitrite (0 ppm)0 ppmNitrate (0–20 ppm)31 ppm ⚠️GH (3–10 dGH)6 dGHKH (2–6 dKH)3 dKH
+2027-05-30 ✓ Graph Overlay (Pro) is offered
+2027-05-31 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2027-05-31 ✓ nothing left on Today after Log All | TodayMonday, May 31Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2027-06-01 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2027-06-01 ✓ nothing left on Today after Log All | TodayTuesday, June 1Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2027-06-01 ℹ data | {"tanks.json":2629,"log.json":640084} · 1638 log entries
+2027-06-02 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2027-06-02 ✓ nothing left on Today after Log All | TodayWednesday, June 2Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2027-06-03 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2027-06-03 ℹ Today before Log All | TodayThursday, June 3Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm0 Of 4 Done Due NowDose Micros (CSM+B) · 0.063 tspDutch 75DoneDose Excel · 2.5 mL · 2 TanksDutch 75, Iwagumi 60PDoneDose Micros (CSM+B) · 0.25 tspIwagumi 60PDone 
+2027-06-03 ✓ nothing left on Today after Log All | TodayThursday, June 3Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2027-06-04 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Macros (NPK) · 0.5 mL
+2027-06-04 ✓ nothing left on Today after Log All | TodayFriday, June 4Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2027-06-05 ✓ Today › Log All logged the doses | 3 groups, +4 · ✅ Logged: Dose · Iwagumi 60P · Micros (CSM+B) · 0.25 tsp
+2027-06-05 ✓ nothing left on Today after Log All | TodaySaturday, June 5Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 4 Done 
+2027-06-05 ✗ Pro plan has per-task reminders | {"date":"2027-06-06","at":1812263400000,"remind":true,"title":"Siphon","lines":["Water Change Due: Iwagumi 60P, Dutch 75","Test Due: Iwagumi 60P, Dutch 75","Doses Due: Iwagumi 60P, Dutch 75"],"tasks":[]}
+2027-06-05 ✓ no reminder on a quiet Saturday | [["2027-06-12",false]]
+2027-06-05 ℹ Pro plan | 13 days · 2027-06-06 🔔 Water Change Due: Iwagumi 60P, Dutch 75 / Test Due: Iwagumi 60P, Dutch 75 / Doses Due: Iwagumi 60P, Dutch 75 [0 tasks] ‖ 2027-06-07 🔔 Water Change Due: Iwagumi 60P, Dutch 75 / Test Due: Iwagumi 60P, Dutch 75 / Doses Due: Iwagumi 60P, Dutch 75 [0 tasks] ‖ 2027-06-08 🔔 Water Change Due: Iwagumi 60P, Dutch 75 / Test Due: Iwagumi 60P, Dutch 75 / Doses Due: Iwagumi 60P, Dutch 75 [0 tasks]
+2027-06-06 ✓ Today › Log All logged the doses | 2 groups, +4 · ✅ Logged Dose Excel · 2.5 mL For 2 Tanks
+2027-06-06 ✓ nothing left on Today after Log All | TodaySunday, June 6Out Of RangeKH 0 dKHIwagumi 60P · KH Target 2–6 dKHNitrate 31 ppmDutch 75 · Nitrate Target 0–20 ppm4 Of 6 Done Due NowWater Test · 2 TanksDutch 75, Iwagumi 60P
+2027-06-06 ✓ weekly test Iwagumi 60P (NO3 20) | ⚠️ Logged, Out Of Range: KH 0 dKH (Target 2–6 dKH) · Iwagumi 60P
+2027-06-06 ✓ weekly test Dutch 75 (NO3 31) | ⚠️ Logged, Out Of Range: Nitrate 31 ppm (Target 0–20 ppm) · Dutch 75
+2027-06-06 ✓ a nitrate over 20 is said when logged | ⚠️ Logged, Out Of Range: Nitrate 31 ppm (Target 0–20 ppm) · Dutch 75
+2027-06-06 ✓ 50% water change Iwagumi 60P | ✅ Logged: Water Change · Iwagumi 60P · 50%
+2027-06-06 ✓ trim Iwagumi 60P | ✅ Logged: Trim · Iwagumi 60P
+2027-06-06 ✓ 50% water change Dutch 75 | ✅ Logged: Water Change · Dutch 75 · 50%
+2027-06-06 ✓ trim Dutch 75 | ✅ Logged: Trim · Dutch 75
+2027-06-06 ℹ end Iwagumi 60P | Water Change In 7d · tests 50 · [["Macros (NPK)","2027-06-07","Every Mon, Wed, Fri"],["Micros (CSM+B)","2027-06-08","Every Tue, Thu, Sat"],["Excel","2027-06-07",1]]
+2027-06-06 ℹ end Dutch 75 | Water Change In 7d · tests 50 · [["Macros (NPK)","2027-06-07","Every Mon, Wed, Fri"],["Micros (CSM+B)","2027-06-08","Every Tue, Thu, Sat"],["Excel","2027-06-07",1]]
+2027-06-06 ℹ Log tab (a year in) | LogAllWaterTestsLivestockHealthTodayDutch 75 · Trimtrimmed stemsDutch 75 · Water Change · 50%Iwagumi 60P · Trimtrimmed stemsIwagumi 60P · Water Change · 50%Iwagumi 60P · Dose · Excel · 2.5 mLDutch 75 · Dose · Excel · 2.5 mLIwagumi 60P · Water Change · 50%Dutch 75 · Water Change · 50%7:30 PM · Iwagum
+
+## timings (ms)
+{
+ "coldStart": {
+  "n": 42,
+  "median": 796,
+  "p90": 1307,
+  "max": 3505,
+  "firstFifthAvg": 1337,
+  "lastFifthAvg": 646
+ },
+ "tab:tanks": {
+  "n": 204,
+  "median": 45,
+  "p90": 117,
+  "max": 400,
+  "firstFifthAvg": 111,
+  "lastFifthAvg": 40
+ },
+ "addTankOpen": {
+  "n": 2,
+  "median": 2230,
+  "p90": 2230,
+  "max": 2230,
+  "firstFifthAvg": 2230,
+  "lastFifthAvg": 964
+ },
+ "addTankSave": {
+  "n": 2,
+  "median": 2546,
+  "p90": 2546,
+  "max": 2546,
+  "firstFifthAvg": 2546,
+  "lastFifthAvg": 2010
+ },
+ "openTank": {
+  "n": 202,
+  "median": 216,
+  "p90": 449,
+  "max": 841,
+  "firstFifthAvg": 407,
+  "lastFifthAvg": 204
+ },
+ "editTankSave": {
+  "n": 2,
+  "median": 3117,
+  "p90": 3117,
+  "max": 3117,
+  "firstFifthAvg": 3117,
+  "lastFifthAvg": 2524
+ },
+ "tab:more": {
+  "n": 1,
+  "median": 137,
+  "p90": 137,
+  "max": 137,
+  "firstFifthAvg": 137,
+  "lastFifthAvg": 137
+ },
+ "resume": {
+  "n": 313,
+  "median": 452,
+  "p90": 589,
+  "max": 1947,
+  "firstFifthAvg": 618,
+  "lastFifthAvg": 469
+ },
+ "tab:today": {
+  "n": 1059,
+  "median": 45,
+  "p90": 112,
+  "max": 456,
+  "firstFifthAvg": 98,
+  "lastFifthAvg": 40
+ },
+ "today:logAll": {
+  "n": 1013,
+  "median": 50,
+  "p90": 125,
+  "max": 329,
+  "firstFifthAvg": 108,
+  "lastFifthAvg": 42
+ },
+ "log:test": {
+  "n": 100,
+  "median": 15,
+  "p90": 31,
+  "max": 65,
+  "firstFifthAvg": 23,
+  "lastFifthAvg": 13
+ },
+ "quick:wc": {
+  "n": 98,
+  "median": 11,
+  "p90": 30,
+  "max": 70,
+  "firstFifthAvg": 26,
+  "lastFifthAvg": 12
+ },
+ "log:trim": {
+  "n": 50,
+  "median": 14,
+  "p90": 29,
+  "max": 59,
+  "firstFifthAvg": 21,
+  "lastFifthAvg": 10
+ },
+ "tab:log": {
+  "n": 2,
+  "median": 476,
+  "p90": 476,
+  "max": 476,
+  "firstFifthAvg": 476,
+  "lastFifthAvg": 253
+ },
+ "editSave": {
+  "n": 1,
+  "median": 212,
+  "p90": 212,
+  "max": 212,
+  "firstFifthAvg": 212,
+  "lastFifthAvg": 212
+ }
+}
+## sizes
+{"tanks.json":2629,"log.json":650174}
+## wall 1981995 ms

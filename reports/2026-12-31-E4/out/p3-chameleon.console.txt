@@ -1,0 +1,31 @@
+# p3-chameleon
+CONFUSE [2026-10-11] the same Govee sensor can be on two animals at once (Luna and Sprout): picking it for Sprout didn't say it's on Luna, nor take it off her; both get its readings in their charts until the keeper finds Luna's Details and removes it
+CONFUSE [2026-12-02] Log It still shows while the sensor is "Not Heard Lately" and logs the old reading as today's (2026-12-02, 66.9°F 88%, night true): ✅ Logged: Kyle 66.9°F · 88%
+FAIL [2026-12-30] at night (10 PM) the live row judges against the night humidity target, not the day one :: 16 of 17 nights said Too Humid / A Bit Humid at 85-88% with a night target of [80,100]
+## Gave up (0)
+## Confusing (2)
+## Thrown errors (0)
+## Synthetic taps / missing fields (1, 1 distinct)
+## Timings
+1 FAIL / 15 checks
+cold start                   n=   25 median=120.5ms p95=209.7ms max=300.9ms
+tab:animals                  n=  146 median=34.8ms p95=84.0ms max=164.8ms
+addanimal                    n=    4 median=53.5ms p95=93.0ms max=93.0ms
+guse                         n=    4 median=10.1ms p95=22.2ms max=22.2ms
+picks                        n=    4 median=1.3ms p95=1.6ms max=1.6ms
+add animal                   n=    4 median=10.1ms p95=22.1ms max=22.1ms
+open animal                  n=  142 median=92.4ms p95=186.6ms max=246.9ms
+atab                         n=   21 median=61.8ms p95=107.1ms max=114.9ms
+gvadd                        n=    5 median=16.2ms p95=29.2ms max=29.2ms
+gvble                        n=    4 median=35.1ms p95=42.9ms max=42.9ms
+gvpick                       n=    4 median=1.9ms p95=4.8ms max=4.8ms
+gvcloud                      n=    1 median=1.1ms p95=1.1ms max=1.1ms
+govee key                    n=    1 median=2.1ms p95=2.1ms max=2.1ms
+gvcpick                      n=    1 median=1.2ms p95=1.2ms max=1.2ms
+day change redraw            n=   96 median=89.8ms p95=201.4ms max=230.9ms
+tab:today                    n=  240 median=15.3ms p95=67.1ms max=98.2ms
+care Done                    n=  439 median=2.0ms p95=9.9ms max=22.7ms
+gvlog                        n=   32 median=2.8ms p95=6.8ms max=11.0ms
+render growth with sensor    n=   14 median=4.4ms p95=13.9ms max=13.9ms
+gvdel                        n=    2 median=76.3ms p95=76.3ms max=76.3ms
+archive                      n=    2 median=28.8ms p95=28.8ms max=28.8ms

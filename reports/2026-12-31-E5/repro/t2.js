@@ -1,0 +1,11 @@
+const { boot, vis, tick } = require("./simboot.js");
+(async () => { const a = await boot({});
+ await a.click("#addbtn", 100);
+ console.log("ADD:", vis(a).slice(0, 2000));
+ a.put("#newname", "Dairy Cow"); await tick(200);
+ console.log("AFTER NAME:", vis(a).slice(0, 2500));
+ a.put("#newcount", "20"); a.put("#newprice", "35");
+ await a.click("#addgo", 600);
+ console.log("TOAST", a.toast()); console.log(JSON.stringify(a.bins(), null, 1).slice(0, 2500));
+ console.log("SCREEN:", vis(a).slice(0, 2500));
+ process.exit(0); })();

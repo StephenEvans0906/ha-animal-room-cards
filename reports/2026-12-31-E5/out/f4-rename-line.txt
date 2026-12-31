@@ -1,0 +1,4 @@
+Available List before: Dairy Cow (Line A) [Dairy Cow (Line A)] ready 4; Dairy Cow (Line C) [Dairy Cow (Line C)] ready 2
+BAD  Edit Bin rename Line C → a Line A name: ✅ Saved: Dairy Cow (Line A) #9 · Renamed From Dairy Cow (Line C) · 1 Log Entry Moved
+Available List after: Dairy Cow (Line A) [Dairy Cow (Line A) + Dairy Cow (Line A) #9] ready 8
+Line A's Split › Into now offers: Dairy Cow (Line A) #9

@@ -1,0 +1,20 @@
+sip-upgrade sip-ios100 exit 0
+sip-upgrade sip-ios101 exit 0
+sip-upgrade sip-ios102 exit 0
+sip-upgrade sip-ios104 exit 0
+sip-upgrade sip-ios105 exit 0
+sip-upgrade sip-p108 exit 0
+sip-upgrade sip-p109 exit 0
+sip-upgrade sip-p110 exit 0
+sip-upgrade room-p25 exit 0
+sip-upgrade-p108.txt: 53 ok, 1 FAIL
+sip-upgrade-room-p25.txt: 52 ok, 2 FAIL
+sip-upgrade-sip-ios100.txt: 55 ok, 1 FAIL
+sip-upgrade-sip-ios101.txt: 54 ok, 2 FAIL
+sip-upgrade-sip-ios102.txt: 54 ok, 2 FAIL
+sip-upgrade-sip-ios104.txt: 54 ok, 2 FAIL
+sip-upgrade-sip-ios105.txt: 54 ok, 2 FAIL
+sip-upgrade-sip-p108.txt: 53 ok, 1 FAIL
+sip-upgrade-sip-p109.txt: 52 ok, 2 FAIL
+sip-upgrade-sip-p110.txt: 52 ok, 2 FAIL
+(the cork-/leaf-upgrade lines of this first run used R11's boots, which skipped scripts on main; see e1-run-room-upgrades.txt for the rerun)

@@ -1,0 +1,22 @@
+siphon     main     header   span.vh ": Tanks" (29px at first sighting): NOWRAP-CUT (~110px of text in ~1px; nowrap from .vh); CLIPPED (one line needs ~34px, its height is 1px from .vh)
+                             at: 320px 1.3x, 320px 1.6x, 320px 2x, 834px 1.3x, 834px 1.6x, 834px 2x, 1194px 1.3x, 1194px 1.6x, 1194px 2x
+siphon     main     tab bar  span.k-tab-l "Tanks" (24px at first sighting): NOWRAP-CUT (~66px of text in ~60px; nowrap from .k-nav .k-tab .k-tab-l)
+                             at: 320px 2x
+siphon     detail   sheet    h1.mtitle.k-hero-t "Black Rose" (29px at first sighting): NOWRAP-CUT (~157px of text in ~1px; nowrap from .k-hero .k-hero-t); CLIPPED (one line needs ~34px, its height is 1px from .k-hero .k-hero-t)
+                             at: 320px 1.3x, 320px 1.6x, 320px 2x, 834px 1.3x, 834px 1.6x, 834px 2x, 1194px 1.3x, 1194px 1.6x, 1194px 2x
+corkbark   main     page     span.vh "Feed Overdue Since Dec 22" (18px at first sighting): CLIPPED (one line needs ~25px, its height is 1px from .vh)
+                             at: 320px 1.3x, 320px 1.6x, 320px 2x, 834px 1.3x, 834px 1.6x, 834px 2x, 1194px 1.3x, 1194px 1.6x, 1194px 2x
+corkbark   main     tab bar  span.vh ", 5 Due" (15px at first sighting): NOWRAP-CUT (~58px of text in ~1px; nowrap from .nav button > span:not(.ni):not(.badge)); CLIPPED (one line needs ~18px, its height is 1px from .vh)
+                             at: 320px 1.3x, 320px 1.6x, 320px 2x, 834px 1.3x, 834px 1.6x, 834px 2x, 1194px 1.3x, 1194px 1.6x, 1194px 2x
+corkbark   main     tab bar  span.k-tab-l "Animals" (18px at first sighting): NOWRAP-CUT (~71px of text in ~60px; nowrap from .nav button > span:not(.ni):not(.badge))
+                             at: 320px 1.6x, 320px 2x
+corkbark   add      sheet    label. "Feeding" (18px at first sighting): NOWRAP-CUT (~70px of text in ~1px; nowrap from .sheet details.k-fsect[data-ksec="feeding"] > summary + label); CLIPPED (one line needs ~24px, its height is 1px from .sheet details.k-fsect[data-ksec="feeding"] > summary + label)
+                             at: 320px 1.3x, 320px 1.6x, 320px 2x, 834px 1.3x, 834px 1.6x, 834px 2x, 1194px 1.3x, 1194px 1.6x, 1194px 2x
+leaflitter main     page     span. "✅ Added 3 Sample Colonies: Remov" (21px at first sighting): CLIPPED (one line needs ~28px, a parent's height is 1px from #toast.hidden)
+                             at: 320px 1.3x, 320px 1.6x, 320px 2x, 834px 1.3x, 834px 1.6x, 834px 2x, 1194px 1.3x, 1194px 1.6x, 1194px 2x
+leaflitter main     tab bar  span.tl.k-tab-l "Colonies" (15px at first sighting): NOWRAP-CUT (~65px of text in ~60px; nowrap from .k-nav .k-tab .k-tab-l)
+                             at: 320px 2x
+leaflitter money    page     span.k-stat-n.ok "+$22" (35px at first sighting): NOWRAP-CUT (~77px of text in ~67px; nowrap from .k-stats.k-money .k-stat-n)
+                             at: 320px 1.6x, 320px 2x
+leaflitter more     page     span.iso-vh ", On Google Play" (21px at first sighting): NOWRAP-CUT (~183px of text in ~1px; nowrap from .iso-vh); CLIPPED (one line needs ~27px, its height is 1px from .iso-vh)
+                             at: 320px 1.3x, 320px 1.6x, 320px 2x, 834px 1.3x, 834px 1.6x, 834px 2x, 1194px 1.3x, 1194px 1.6x, 1194px 2x

@@ -1,0 +1,141 @@
+{
+ "persona": "weekend",
+ "who": "forgetful weekend keeper, 2 tanks, Saturdays only, backdates entries, two 5-week gaps, Siphon Free",
+ "fails": [
+  {
+   "day": "2026-11-28",
+   "msg": "reminders kept coming while he was away (the tanks were overdue all along)",
+   "extra": "last reminder day 2026-10-30, back 2026-11-28"
+  },
+  {
+   "day": "2027-03-20",
+   "msg": "reminders kept coming while he was away (the tanks were overdue all along)",
+   "extra": "last reminder day 2027-02-19, back 2027-03-20"
+  }
+ ],
+ "stuck": [],
+ "notes": [
+  {
+   "day": "2026-11-28",
+   "msg": "back after 42 days: Today",
+   "extra": "TodaySaturday, November 280 Of 2 Done Due NowWater Change · 2 Tanks OverdueKids 10, Living Room 55 Log These From Here With Siphon Pro"
+  },
+  {
+   "day": "2026-11-28",
+   "msg": "back: Tanks",
+   "extra": "Siphon: Tanks2Tanks0Due Today2Overdue—LivestockTanks 2Supplies Your Tanks Kids 1010 galWater Change Overdue 38d Living Room 5555 galWater Change Overdue 35d"
+  },
+  {
+   "day": "2026-11-28",
+   "msg": "the last reminder plan before the gap",
+   "extra": "made 2026-10-17 · 10 days · last reminder 2026-10-30 · then nothing until he opened Siphon on 2026-11-28"
+  },
+  {
+   "day": "2027-03-20",
+   "msg": "back after 42 days: Today",
+   "extra": "TodaySaturday, March 200 Of 2 Done Due NowWater Change · 2 Tanks OverdueKids 10, Living Room 55 Log These From Here With Siphon Pro"
+  },
+  {
+   "day": "2027-03-20",
+   "msg": "back: Tanks",
+   "extra": "Siphon: Tanks2Tanks0Due Today2Overdue—LivestockTanks 2Supplies Your Tanks Kids 1010 galWater Change Overdue 38d Living Room 5555 galWater Change Overdue 28d"
+  },
+  {
+   "day": "2027-03-20",
+   "msg": "the last reminder plan before the gap",
+   "extra": "made 2027-02-06 · 10 days · last reminder 2027-02-19 · then nothing until he opened Siphon on 2027-03-20"
+  },
+  {
+   "day": "2027-06-01",
+   "msg": "end Today",
+   "extra": "TodayTuesday, June 10 Of 1 Done Due Now25% Water ChangeKids 10 · Overdue 6d Log These From Here With Siphon Pro"
+  }
+ ],
+ "timings": {
+  "coldStart": {
+   "n": 41,
+   "median": 628,
+   "p90": 743,
+   "max": 880,
+   "firstFifthAvg": 632,
+   "lastFifthAvg": 548
+  },
+  "tab:tanks": {
+   "n": 51,
+   "median": 35,
+   "p90": 60,
+   "max": 114,
+   "firstFifthAvg": 43,
+   "lastFifthAvg": 36
+  },
+  "addTankOpen": {
+   "n": 2,
+   "median": 569,
+   "p90": 569,
+   "max": 569,
+   "firstFifthAvg": 569,
+   "lastFifthAvg": 344
+  },
+  "addTankSave": {
+   "n": 2,
+   "median": 516,
+   "p90": 516,
+   "max": 516,
+   "firstFifthAvg": 516,
+   "lastFifthAvg": 495
+  },
+  "tab:more": {
+   "n": 1,
+   "median": 26,
+   "p90": 26,
+   "max": 26,
+   "firstFifthAvg": 26,
+   "lastFifthAvg": 26
+  },
+  "tab:today": {
+   "n": 40,
+   "median": 30,
+   "p90": 92,
+   "max": 132,
+   "firstFifthAvg": 36,
+   "lastFifthAvg": 33
+  },
+  "openTank": {
+   "n": 47,
+   "median": 155,
+   "p90": 241,
+   "max": 331,
+   "firstFifthAvg": 158,
+   "lastFifthAvg": 133
+  },
+  "log:wc": {
+   "n": 29,
+   "median": 9,
+   "p90": 19,
+   "max": 31,
+   "firstFifthAvg": 11,
+   "lastFifthAvg": 8
+  },
+  "log:test": {
+   "n": 9,
+   "median": 10,
+   "p90": 50,
+   "max": 50,
+   "firstFifthAvg": 50,
+   "lastFifthAvg": 13
+  },
+  "quick:wc": {
+   "n": 13,
+   "median": 9,
+   "p90": 16,
+   "max": 17,
+   "firstFifthAvg": 8,
+   "lastFifthAvg": 17
+  }
+ },
+ "sizes": {
+  "tanks.json": 1171,
+  "log.json": 17958
+ },
+ "wallMs": 120235
+}

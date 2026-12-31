@@ -1,0 +1,26 @@
+total sampled ms 13061
+  6584 ms  parse :8
+  2559 ms  ents :176
+   666 ms  hashText :41
+   559 ms  (garbage collector) :0
+   422 ms  sig :1188
+   255 ms  (anon) :177
+   150 ms  post node:inspector:118
+   121 ms  (anon) :1190
+   101 ms  getElementById DocumentFragment-impl.js:24
+    80 ms  _openOrders :683
+    75 ms  _node SymbolTree.js:49
+    68 ms  dstr :11
+    58 ms  (anon) :1188
+    56 ms  treeToArray SymbolTree.js:338
+    53 ms  _querySelectorAll nwsapi.js:2076
+    50 ms  parse nwsapi.js:1938
+    50 ms  Resolver :3
+    47 ms  recOf :780
+    44 ms  concatList nwsapi.js:229
+    42 ms  parse :12
+    42 ms  freeId :16
+    38 ms  dnum :10
+    32 ms  _saveAll :490
+    31 ms  filter node.js:104
+    29 ms  exports.hasAttributeByName attributes.js:18

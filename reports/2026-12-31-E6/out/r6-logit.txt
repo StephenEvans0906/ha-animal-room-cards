@@ -1,0 +1,11 @@
+✓ first Log It logs
+✓ 9 min 59 s later, same reading: Already Logged :: ✅ Already Logged
+✓ 10 min 1 s later: a new entry :: ✅ Logged: Verde 77.0°F · 50%
+✓ two entries :: 2
+✓ Undo removes it :: 1
+✓ after Undo, Log It logs again (the undone one doesn't count) :: ✅ Logged: Verde 77.0°F · 50%
+  Log It after a hand-typed 77 °F / 50 % 3 minutes earlier: ✅ Already Logged (0 new)
+✗ a Log It tapped during the background history save is saved (or the keeper is told it wasn't) :: 0 saved; toast: "✅ Added Verde" → "✅ Added Verde"
+  (history saves seen while testing: 1 )
+
+r6-logit: 6 ✓, 1 ✗ (✗ = a finding or a failed expectation; see report)

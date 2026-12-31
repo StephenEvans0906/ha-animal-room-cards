@@ -1,0 +1,24 @@
+The kit's 840 block (no min-height, so a phone held sideways gets it too):
+    .k-scrim, .k-scrim:has(> .k-full) { justify-content: center; align-items: center; padding: calc(var(--k-it) + var(--k-sp5)) calc(var(--ir, 0px) + var(--k-sp5)
+    .k-sheet, .k-full { width: 100%; max-width: 560px; max-height: 100%; min-height: 0; margin: auto; overflow-y: auto; border-radius: var(--k-r4); border: 1px so
+    .k-full { max-width: 720px; background: var(--k-surface); --k-sheet-bg: var(--k-surface); }
+    .k-sheet::before { visibility: hidden; }
+    .k-full > .k-sheet-head { min-height: 64px; padding-top: 0; }
+    .k-sheet-foot { padding-bottom: var(--k-sp3); } .k-sheet .k-sheet-foot { bottom: calc(-1 * var(--k-sp4)); margin-bottom: calc(-1 * var(--k-sp4)); }
+
+corkbark   phone                412x915 b24: "Log For Sample: " dim layer justify flex-end (div.k-scrim); sheet margin auto auto 0 (div.k-sheet), max-width 640px, padding-bottom 40px (div.k-sheet); Save row: bottom -40px (.sheet.k-sheet .k-sheet-foot.acts), its padding-bottom 36px → on the sheet's edge
+corkbark   iPad 11 sideways     1194x834 b20: "Log For Sample: " dim layer justify flex-end (div.k-scrim); sheet margin auto auto 0 (div.k-sheet), max-width 640px, padding-bottom 36px (div.k-sheet); Save row: bottom -16px (@media (min-width: 840px) .sheet.k-sheet .k-sheet-foot.acts), its padding-bottom 12px → ✗ the sticky Save row stops 20px above the sheet's edge; the fields scroll on under it in that band
+corkbark   Fold open (taskbar)  884x1104 b70: "Log For Sample: " dim layer justify flex-end (div.k-scrim); sheet margin auto auto 0 (div.k-sheet), max-width 640px, padding-bottom 86px (div.k-sheet); Save row: bottom -16px (@media (min-width: 840px) .sheet.k-sheet .k-sheet-foot.acts), its padding-bottom 12px → ✗ the sticky Save row stops 70px above the sheet's edge; the fields scroll on under it in that band
+corkbark   iPhone sideways      932x430 b21: "Log For Sample: " dim layer justify flex-end (div.k-scrim); sheet margin auto auto 0 (div.k-sheet), max-width 640px, padding-bottom 37px (div.k-sheet); Save row: bottom -16px (@media (min-width: 840px) .sheet.k-sheet .k-sheet-foot.acts), its padding-bottom 12px → ✗ the sticky Save row stops 21px above the sheet's edge; the fields scroll on under it in that band
+leaflitter phone                412x915 b24: "Sale" dim layer justify flex-end (div.k-scrim); sheet margin auto auto 0 (div.k-sheet), max-width 420px, padding-bottom 40px (div.k-sheet); no Save row
+leaflitter iPad 11 sideways     1194x834 b20: "Sale" dim layer justify flex-end (div.k-scrim); sheet margin auto auto 0 (div.k-sheet), max-width 420px, padding-bottom 36px (div.k-sheet); no Save row
+leaflitter Fold open (taskbar)  884x1104 b70: "Sale" dim layer justify flex-end (div.k-scrim); sheet margin auto auto 0 (div.k-sheet), max-width 420px, padding-bottom 86px (div.k-sheet); no Save row
+leaflitter iPhone sideways      932x430 b21: "Sale" dim layer justify flex-end (div.k-scrim); sheet margin auto auto 0 (div.k-sheet), max-width 420px, padding-bottom 37px (div.k-sheet); no Save row
+
+leaflitter Add A Colony at  412 wide: max-width 420px (.modal.small), margin 0, dim layer align-items stretch → the form spans 0..412
+leaflitter Add A Colony at  507 wide: max-width 420px (.modal.small), margin 0, dim layer align-items stretch → the form spans 0..420  ✗ a 420px column on the left edge, 87px empty on the right
+leaflitter Add A Colony at  694 wide: max-width 420px (.modal.small), margin 0, dim layer align-items stretch → the form spans 0..420  ✗ a 420px column on the left edge, 274px empty on the right
+leaflitter Add A Colony at  800 wide: max-width 420px (.modal.small), margin 0, dim layer align-items stretch → the form spans 0..420  ✗ a 420px column on the left edge, 380px empty on the right
+leaflitter Add A Colony at  834 wide: max-width 420px (.modal.small), margin 0, dim layer align-items stretch → the form spans 0..420  ✗ a 420px column on the left edge, 414px empty on the right
+leaflitter Add A Colony at 1194 wide: max-width 420px (.modal.small), margin 0, dim layer align-items center → the form spans 387..807
+(Rule 0) corkbark Add An Animal at 834: max-width none: the whole width; Siphon's Add Tank at 834: a centred 720px dialog (applayout.js:572-583)

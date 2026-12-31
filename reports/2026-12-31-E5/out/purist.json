@@ -1,0 +1,124 @@
+{
+ "stepFails": [],
+ "persona": "purist",
+ "days": 62,
+ "end": "2027-03-04",
+ "summary": {
+  "bins": 11,
+  "live": 11,
+  "log": 457,
+  "filesKB": 955,
+  "perFileKB": {
+   "fishroom/journal.json": 0,
+   "fishroom/tanks.json.new": 11.9,
+   "fishroom/tanks.json": 11.9,
+   "fishroom/log.json.new": 183.8,
+   "fishroom/log.json": 183.8,
+   "fishroom/auto-backup.json.new": 197.1,
+   "fishroom/auto-backup.json": 197.1,
+   "fishroom/auto-backup.prev.json": 167.3,
+   "fishroom/buyers.json": 0.1,
+   "fishroom/deleted.json.new": 1,
+   "fishroom/deleted.json": 1
+  }
+ },
+ "findings": [
+  {
+   "label": "DATA",
+   "title": "Count differs from what the keeper logged",
+   "detail": "Cleanup Crew: app 4 (stored 4), keeper's book 0",
+   "n": 1,
+   "days": [
+    15
+   ],
+   "first": "2027-01-16"
+  }
+ ],
+ "confused": [
+  "A Line C bin can be renamed into Line A's name with no warning: the Line C animals now read as Line A on the Available List and claims"
+ ],
+ "gaveUp": [],
+ "notes": [],
+ "timings": {
+  "boot": {
+   "n": 63,
+   "p50": 326,
+   "max": 649,
+   "maxDay": 21,
+   "firstTenth": 507,
+   "lastTenth": 363
+  },
+  "logAllDue": {
+   "n": 41,
+   "p50": 715,
+   "max": 1043,
+   "maxDay": 57,
+   "firstTenth": 461,
+   "lastTenth": 518
+  },
+  "roundByBin": {
+   "n": 21,
+   "p50": 2106,
+   "max": 6272,
+   "maxDay": 59,
+   "firstTenth": 173,
+   "lastTenth": 6024
+  },
+  "toolSplit": {
+   "n": 3,
+   "p50": 1794,
+   "max": 1922,
+   "maxDay": 59,
+   "firstTenth": 1794,
+   "lastTenth": 1922
+  },
+  "draw:colonies": {
+   "n": 3,
+   "p50": 94,
+   "max": 167,
+   "maxDay": 20,
+   "firstTenth": 167,
+   "lastTenth": 94
+  },
+  "draw:today": {
+   "n": 3,
+   "p50": 99,
+   "max": 112,
+   "maxDay": 40,
+   "firstTenth": 74,
+   "lastTenth": 99
+  },
+  "draw:log": {
+   "n": 3,
+   "p50": 99,
+   "max": 160,
+   "maxDay": 20,
+   "firstTenth": 160,
+   "lastTenth": 90
+  },
+  "draw:money": {
+   "n": 3,
+   "p50": 88,
+   "max": 184,
+   "maxDay": 20,
+   "firstTenth": 184,
+   "lastTenth": 53
+  },
+  "draw:more": {
+   "n": 3,
+   "p50": 87,
+   "max": 184,
+   "maxDay": 20,
+   "firstTenth": 184,
+   "lastTenth": 86
+  },
+  "draw:colony": {
+   "n": 3,
+   "p50": 312,
+   "max": 608,
+   "maxDay": 20,
+   "firstTenth": 608,
+   "lastTenth": 312
+  }
+ }
+}

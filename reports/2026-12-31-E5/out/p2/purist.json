@@ -1,0 +1,113 @@
+{
+ "stepFails": [],
+ "persona": "purist",
+ "days": 150,
+ "end": "2027-05-31",
+ "summary": {
+  "bins": 14,
+  "live": 14,
+  "log": 1302,
+  "filesKB": 2568,
+  "perFileKB": {
+   "fishroom/journal.json": 0,
+   "fishroom/tanks.json.new": 16.4,
+   "fishroom/tanks.json": 16.4,
+   "fishroom/log.json.new": 523,
+   "fishroom/log.json": 523,
+   "fishroom/auto-backup.json.new": 506.3,
+   "fishroom/auto-backup.json": 506.3,
+   "fishroom/auto-backup.prev.json": 474.4,
+   "fishroom/buyers.json": 0.1,
+   "fishroom/deleted.json.new": 1,
+   "fishroom/deleted.json": 1
+  }
+ },
+ "findings": [],
+ "confused": [
+  "A Line C bin can be renamed into Line A's name with no warning: the Line C animals now read as Line A on the Available List and claims"
+ ],
+ "gaveUp": [],
+ "notes": [],
+ "timings": {
+  "boot": {
+   "n": 151,
+   "p50": 284,
+   "max": 636,
+   "maxDay": 150,
+   "firstTenth": 274,
+   "lastTenth": 370
+  },
+  "logAllDue": {
+   "n": 111,
+   "p50": 761,
+   "max": 1530,
+   "maxDay": 150,
+   "firstTenth": 500,
+   "lastTenth": 810
+  },
+  "roundByBin": {
+   "n": 39,
+   "p50": 3124,
+   "max": 8277,
+   "maxDay": 140,
+   "firstTenth": 129,
+   "lastTenth": 6724
+  },
+  "toolSplit": {
+   "n": 6,
+   "p50": 1784,
+   "max": 2075,
+   "maxDay": 149,
+   "firstTenth": 1423,
+   "lastTenth": 2075
+  },
+  "draw:colonies": {
+   "n": 7,
+   "p50": 91,
+   "max": 147,
+   "maxDay": 100,
+   "firstTenth": 63,
+   "lastTenth": 132
+  },
+  "draw:today": {
+   "n": 7,
+   "p50": 84,
+   "max": 147,
+   "maxDay": 140,
+   "firstTenth": 35,
+   "lastTenth": 147
+  },
+  "draw:log": {
+   "n": 7,
+   "p50": 136,
+   "max": 140,
+   "maxDay": 120,
+   "firstTenth": 89,
+   "lastTenth": 138
+  },
+  "draw:money": {
+   "n": 7,
+   "p50": 66,
+   "max": 108,
+   "maxDay": 140,
+   "firstTenth": 66,
+   "lastTenth": 108
+  },
+  "draw:more": {
+   "n": 7,
+   "p50": 66,
+   "max": 87,
+   "maxDay": 140,
+   "firstTenth": 66,
+   "lastTenth": 87
+  },
+  "draw:colony": {
+   "n": 7,
+   "p50": 230,
+   "max": 328,
+   "maxDay": 140,
+   "firstTenth": 189,
+   "lastTenth": 328
+  }
+ }
+}

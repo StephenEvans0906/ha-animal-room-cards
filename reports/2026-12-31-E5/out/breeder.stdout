@@ -1,0 +1,203 @@
+{
+ "findings": [
+  {
+   "label": "BROKEN",
+   "title": "A paid claim couldn't be logged as a sale",
+   "detail": "⚠️ Only 9 Rubber Ducky #6 In The Bin || ⚠️ Only 9 Rubber Ducky #6 In The Bin",
+   "n": 23,
+   "days": [
+    49,
+    54,
+    56,
+    56,
+    61,
+    61
+   ],
+   "first": "2027-02-19"
+  }
+ ],
+ "stepFails": [],
+ "timings": {
+  "boot": {
+   "n": 91,
+   "p50": 789,
+   "max": 2144,
+   "maxDay": 87,
+   "firstTenth": 457,
+   "lastTenth": 1284
+  },
+  "bulk": {
+   "n": 9,
+   "p50": 1469,
+   "max": 1775,
+   "maxDay": 0,
+   "firstTenth": 1179,
+   "lastTenth": 1775
+  },
+  "edit": {
+   "n": 18,
+   "p50": 1790,
+   "max": 1967,
+   "maxDay": 0,
+   "firstTenth": 1912,
+   "lastTenth": 1637
+  },
+  "logAllDue": {
+   "n": 74,
+   "p50": 1250,
+   "max": 6733,
+   "maxDay": 60,
+   "firstTenth": 539,
+   "lastTenth": 3612
+  },
+  "count": {
+   "n": 104,
+   "p50": 3833,
+   "max": 6051,
+   "maxDay": 78,
+   "firstTenth": 1716,
+   "lastTenth": 5493
+  },
+  "sale": {
+   "n": 47,
+   "p50": 2323,
+   "max": 4767,
+   "maxDay": 85,
+   "firstTenth": 1159,
+   "lastTenth": 4095
+  },
+  "claim": {
+   "n": 13,
+   "p50": 1453,
+   "max": 3539,
+   "maxDay": 87,
+   "firstTenth": 645,
+   "lastTenth": 3539
+  },
+  "rackDone": {
+   "n": 4,
+   "p50": 1810,
+   "max": 2754,
+   "maxDay": 72,
+   "firstTenth": 686,
+   "lastTenth": 2754
+  },
+  "trade": {
+   "n": 3,
+   "p50": 2381,
+   "max": 3313,
+   "maxDay": 70,
+   "firstTenth": 1351,
+   "lastTenth": 3313
+  },
+  "buy": {
+   "n": 5,
+   "p50": 1914,
+   "max": 3565,
+   "maxDay": 60,
+   "firstTenth": 1233,
+   "lastTenth": 2568
+  },
+  "claimSale": {
+   "n": 29,
+   "p50": 2582,
+   "max": 6471,
+   "maxDay": 42,
+   "firstTenth": 1919,
+   "lastTenth": 4064
+  },
+  "draw:colonies": {
+   "n": 6,
+   "p50": 734,
+   "max": 1074,
+   "maxDay": 84,
+   "firstTenth": 342,
+   "lastTenth": 1074
+  },
+  "draw:today": {
+   "n": 6,
+   "p50": 914,
+   "max": 1005,
+   "maxDay": 84,
+   "firstTenth": 500,
+   "lastTenth": 1005
+  },
+  "draw:log": {
+   "n": 6,
+   "p50": 334,
+   "max": 544,
+   "maxDay": 84,
+   "firstTenth": 171,
+   "lastTenth": 544
+  },
+  "draw:money": {
+   "n": 6,
+   "p50": 370,
+   "max": 380,
+   "maxDay": 56,
+   "firstTenth": 160,
+   "lastTenth": 372
+  },
+  "draw:more": {
+   "n": 6,
+   "p50": 297,
+   "max": 373,
+   "maxDay": 70,
+   "firstTenth": 147,
+   "lastTenth": 346
+  },
+  "draw:colony": {
+   "n": 6,
+   "p50": 865,
+   "max": 1088,
+   "maxDay": 84,
+   "firstTenth": 424,
+   "lastTenth": 1088
+  },
+  "doa": {
+   "n": 3,
+   "p50": 3040,
+   "max": 4125,
+   "maxDay": 76,
+   "firstTenth": 894,
+   "lastTenth": 4125
+  },
+  "split": {
+   "n": 3,
+   "p50": 7528,
+   "max": 9702,
+   "maxDay": 83,
+   "firstTenth": 5179,
+   "lastTenth": 9702
+  },
+  "roundByBin": {
+   "n": 3,
+   "p50": 195358,
+   "max": 400710,
+   "maxDay": 90,
+   "firstTenth": 129330,
+   "lastTenth": 400710
+  }
+ },
+ "summary": {
+  "bins": 63,
+  "live": 63,
+  "log": 3318,
+  "filesKB": 6521,
+  "perFileKB": {
+   "fishroom/journal.json": 0,
+   "fishroom/tanks.json.new": 80.3,
+   "fishroom/tanks.json": 80.3,
+   "fishroom/log.json.new": 1336.5,
+   "fishroom/log.json": 1336.5,
+   "fishroom/supplies.json.new": 0.2,
+   "fishroom/supplies.json": 0.2,
+   "fishroom/auto-backup.json.new": 1251.6,
+   "fishroom/auto-backup.json": 1251.6,
+   "fishroom/buyers.json": 1,
+   "fishroom/auto-backup.prev.json": 1182.2,
+   "fishroom/deleted.json.new": 0.2,
+   "fishroom/deleted.json": 0.2
+  }
+ }
+}

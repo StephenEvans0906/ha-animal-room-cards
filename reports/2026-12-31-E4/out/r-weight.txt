@@ -1,0 +1,7 @@
+Log sheet, Gizmo (last 37 g) typed 450: ✅ Logged: Gizmo Weighed 450 g (15.9 oz)  · sheet still open: false
+✗ a leopard gecko weight 12× the last one gets a question before it saves
+Done For All: Weigh, Dex (last 1571 g) typed 15000: ✅ Logged: 1 Weight 
+✗ Done For All: Weigh asks about a weight almost 10× the last one
+Dex now: last weight 15000 g; prey size aim 750–1050 g (5–7% of 15000 g)
+Today: DexFeed Due Today · Small RatFedFedRefusedFed With…RegurgitatedGizmoNew Arrival Checklist Rea
+Dex's Fed sheet hint: none: Log For DexAnimalGizmoDexWhat HappenedFedRefusedWeightShedIn BlueCareWasteHandledCleanedVetMedicationPairedClutch LaidTemp / HumidityNoteWeight (g)Last: 15000 g

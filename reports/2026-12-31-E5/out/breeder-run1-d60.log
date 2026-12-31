@@ -1,0 +1,92 @@
+D0 2027-01-01: bulk Dairy Cow  ×8: ✅ Added 8 Bins: Dairy Cow #1 To #8 · Care From The Guide: Dairy Cow
+D0 2027-01-01: bulk Dairy Cow Line B ×6: ✅ Added 6 Bins: Dairy Cow (Line B) #1 To #6 · Care From The Guide: Dairy Cow
+D0 2027-01-01: bulk Rubber Ducky  ×6: ✅ Added 6 Bins: Rubber Ducky #1 To #6 · Care From The Guide: Rubber Ducky
+D0 2027-01-01: bulk Powder Orange  ×8: ✅ Added 8 Bins: Powder Orange #1 To #8 · Care From The Guide: Powder Orange
+D0 2027-01-01: bulk Zebra  ×6: ✅ Added 6 Bins: Zebra #1 To #6 · Care From The Guide: Zebra
+D0 2027-01-01: bulk Magic Potion  ×6: ✅ Added 6 Bins: Magic Potion #1 To #6 · Care From The Guide: Magic Potion
+D0 2027-01-01: bulk Panda King  ×6: ✅ Added 6 Bins: Panda King #1 To #6 · Care From The Guide: Panda King
+D0 2027-01-01: bulk Spanish Orange  ×6: ✅ Added 6 Bins: Spanish Orange #1 To #6 · Care From The Guide: Spanish Orange
+D0 2027-01-01: bulk Orange Dairy Cow  ×8: ✅ Added 8 Bins: Orange Dairy Cow #1 To #8
+D0 2027-01-01: bins: 60; model 60
+D0 2027-01-01: supply form ids: su_name,su_qty,su_unit,su_low,su_exp,su_prep,su_note,file
+D0 2027-01-01: supply: ✅ Saved: Heat Packs
+D2 2027-01-03: rack round: 0 Mark All Done
+D3 2027-01-04: Log All Due 60: ✅ Tended 60 Bins: 60 Jobs Done + Looks Fine
+D3 2027-01-04: claim Mia R Rubber Ducky (ready 14): 🔖 Claimed: Mia R · 2 × Rubber Ducky
+D6 2027-01-07: Log All Due 12: ✅ Tended 12 Bins: 12 Jobs Done + Looks Fine
+D7 2027-01-08: mark paid Mia R: 💵 Paid: Mia R · Rubber Ducky
+D9 2027-01-10: rack round: 1 Mark All Done
+D10 2027-01-11: Log All Due 48: ✅ Tended 48 Bins: 48 Jobs Done + Looks Fine
+D10 2027-01-11: claim Alex T Spanish Orange (ready 20): 🔖 Claimed: Alex T · 2 × Spanish Orange
+D11 2027-01-12: trade Dairy Cow #5: ✅ Logged: Jan 12 · Dairy Cow #5 · Traded 10 · Count Now 50 (prefill {"qty":"10","price":""})
+D12 2027-01-13: Log All Due 12: ✅ Tended 12 Bins: 12 Jobs Done + Looks Fine
+D12 2027-01-13: mark paid Alex T: 💵 Paid: Alex T · Spanish Orange
+D12 2027-01-13: claim sale Mia R Rubber Ducky: form {"bin":"Rubber Ducky #6","qty":"20","price":"60","buyer":"Mia R"} → ✅ Logged: Jan 13 · Rubber Ducky #6 · Sold 20 · $60 · 📦 Shipped Jan 13 · UPS · $10 Shipping Charged · $8.50 Postage · Count Now 7 · 🔖 Mia R's Claim Closed
+D14 2027-01-15: Log All Due 60: ✅ Tended 60 Bins: 60 Jobs Done + Looks Fine
+D14 2027-01-15: claim sale Alex T Spanish Orange: form {"bin":"Spanish Orange #5","qty":"20","price":"60","buyer":"Alex T"} → ✅ Logged: Jan 15 · Spanish Orange #5 · Sold 20 · $60 · 📦 Shipped Jan 15 · UPS · $10 Shipping Charged · $8.50 Postage · Count Now 20 · 🔖 Alex T's Claim Closed
+D14 2027-01-15: money: app in 561 spent 95.01 net 465.99 (fees 95.01, postage 85.95, refunds 0); keeper in 561 spent 95.01
+D15 2027-01-16: Log All Due 12: ✅ Tended 12 Bins: 12 Jobs Done + Looks Fine
+D16 2027-01-17: rack round: 0 Mark All Done
+D17 2027-01-18: Log All Due 48: ✅ Tended 48 Bins: 48 Jobs Done + Looks Fine
+D17 2027-01-18: claim Taylor Zebra (ready 25): 🔖 Claimed: Taylor · 2 × Zebra
+D17 2027-01-18: DOA on Powder Orange #5: ☠️ DOA Report Saved: 2 Arrived Dead · $10 Refund In Money
+D18 2027-01-19: Log All Due 12: ✅ Tended 12 Bins: 12 Jobs Done + Looks Fine
+D21 2027-01-22: Log All Due 12: ✅ Tended 12 Bins: 12 Jobs Done + Looks Fine
+D23 2027-01-24: rack round: 0 Mark All Done
+D24 2027-01-25: Log All Due 60: ✅ Tended 60 Bins: 60 Jobs Done + Looks Fine
+D24 2027-01-25: claim Alex T Zebra (ready 22): 🔖 Claimed: Alex T · 2 × Zebra
+D24 2027-01-25: split Orange Dairy Cow #3 35: ✅ Split 35 From Orange Dairy Cow #3 Into Orange Dairy Cow #9 (New Bin) · Orange Dairy Cow #3 Now 72
+D24 2027-01-25:   new bin Orange Dairy Cow #9 line= gen=
+D24 2027-01-25: Dairy Cow #1 split Into offers 7: Dairy Cow #2, Dairy Cow #3, Dairy Cow #4, Dairy Cow #5, Dairy Cow #6, Dairy Cow #7, Dairy Cow #8
+D26 2027-01-27: mark paid Alex T: 💵 Paid: Alex T · Zebra
+D27 2027-01-28: Log All Due 12: ✅ Tended 12 Bins: 12 Jobs Done + Looks Fine
+D28 2027-01-29: Log All Due 60: ✅ Tended 60 Bins: 60 Jobs Done + Looks Fine
+D28 2027-01-29: claim sale Alex T Zebra: form {"bin":"Zebra #5","qty":"20","price":"60","buyer":"Alex T"} → ✅ Logged: Jan 29 · Zebra #5 · Sold 20 · $60 · 📦 Shipped Jan 29 · UPS · $10 Shipping Charged · $8.50 Postage · Count Now 22 · 🔖 Alex T's Claim Closed
+D28 2027-01-29: money: app in 1246 spent 227.15 net 1018.85 (fees 195.15, postage 173.25, refunds 1); keeper in 1246 spent 227.15
+D30 2027-01-31: rack round: 1 Mark All Done
+D31 2027-02-01: bin-by-bin round: 110 taps
+D31 2027-02-01: claim Chris B Dairy Cow (Line B) (ready 35): ⏸ Held For Chris B Until Feb 6: 2 × Dairy Cow (Line B)
+D33 2027-02-03: Log All Due 12: ✅ Tended 12 Bins: 12 Jobs Done + Looks Fine
+D33 2027-02-03: mark paid Chris B: 💵 Paid: Chris B · Dairy Cow (Line B)
+D35 2027-02-05: claim sale Chris B Dairy Cow (Line B): form {"bin":"Dairy Cow (Line B) #5","qty":"20","price":"60","buyer":"Chris B"} → ✅ Logged: Feb 5 · Dairy Cow (Line B) #5 · Sold 20 · $60 · 📦 Shipped Feb 5 · UPS · $10 Shipping Charged · $8.50 Postage · Count Now 40 · 🔖 Chris B's Claim Closed
+D36 2027-02-06: Log All Due 12: ✅ Tended 12 Bins: 12 Jobs Done + Looks Fine
+D37 2027-02-07: rack round: 0 Mark All Done
+D38 2027-02-08: Log All Due 50: ✅ Tended 49 Bins: 50 Jobs Done + Looks Fine
+D38 2027-02-08: claim Alex T Dairy Cow (ready 51): 🔖 Claimed: Alex T · 2 × Dairy Cow
+D39 2027-02-09: Log All Due 12: ✅ Tended 12 Bins: 12 Jobs Done + Looks Fine
+D40 2027-02-10: mark paid Taylor: 💵 Paid: Taylor · Zebra
+D40 2027-02-10: mark paid Alex T: 💵 Paid: Alex T · Dairy Cow
+D40 2027-02-10: buy Orange Dairy Cow into Dairy Cow #1: ⚠️ Lines Stay Separate: Orange Dairy Cow Can't Go Into Dairy Cow #1. Pick ➕ New Bin Under Bin
+D40 2027-02-10: buy Cubaris into Dairy Cow #1: ⚠️ Lines Stay Separate: Cubaris Can't Go Into Dairy Cow #1. Pick ➕ New Bin Under Bin
+D40 2027-02-10: buy Dairy Cow Line B into Dairy Cow #2: ⚠️ Lines Stay Separate: Dairy Cow Line B Can't Go Into Dairy Cow #2. Pick ➕ New Bin Under Bin
+D40 2027-02-10: buy Dairy Cow into Dairy Cow (Line B) #1: ⚠️ Lines Stay Separate: Dairy Cow (Line B) #1 Is Line B And Dairy Cow Doesn't Say That Line. Write Dairy Cow Line B In What Or Pick ➕ New Bin
+D41 2027-02-11: buy Dairy Cow Line B into its own bin: ✅ Logged: Feb 11 · Dairy Cow (Line B) #1 · Bought 10 · $20 · Dairy Cow Line B · Count Now 70
+D42 2027-02-12: Log All Due 72: ✅ Tended 60 Bins: 72 Jobs Done + Looks Fine
+D42 2027-02-12: claim sale Taylor Zebra: form {"bin":"Zebra #6","qty":"20","price":"60","buyer":"Taylor"} → ✅ Logged: Feb 12 · Zebra #6 · Sold 20 · $60 · 📦 Shipped Feb 12 · UPS · $10 Shipping Charged · $8.50 Postage · Count Now 16 · 🔖 Taylor's Claim Closed
+D42 2027-02-12: claim sale Alex T Dairy Cow: form {"bin":"Dairy Cow #6","qty":"20","price":"60","buyer":"Alex T"} → ✅ Logged: Feb 12 · Dairy Cow #6 · Sold 20 · $60 · 📦 Shipped Feb 12 · UPS · $10 Shipping Charged · $8.50 Postage · Count Now 38 · 🔖 Alex T's Claim Closed
+D42 2027-02-12: trade Dairy Cow #6: ✅ Logged: Feb 12 · Dairy Cow #6 · Traded 10 · Count Now 28 (prefill {"qty":"10","price":""})
+D42 2027-02-12: money: app in 1887 spent 374.25 net 1512.75 (fees 287.25, postage 257.85, refunds 1); keeper in 1887 spent 374.25
+D44 2027-02-14: rack round: 0 Mark All Done
+D45 2027-02-15: Log All Due 61: ✅ Tended 61 Bins: 61 Jobs Done + Looks Fine
+D45 2027-02-15: claim Chris B Magic Potion (ready 18): 🔖 Claimed: Chris B · 2 × Magic Potion
+D48 2027-02-18: Log All Due 12: ✅ Tended 12 Bins: 12 Jobs Done + Looks Fine
+D48 2027-02-18: DOA on Dairy Cow (Line B) #5: ☠️ DOA Report Saved: 2 Arrived Dead · $10 Refund In Money
+D49 2027-02-19: mark paid Chris B: 💵 Paid: Chris B · Magic Potion
+D50 2027-02-20: wrong-bin sale: ✅ Logged: Feb 20 · Zebra #1 · Sold 5 · $30 · Count Now 35
+D50 2027-02-20: undo: true ↩️ Undone: Feb 20 · Zebra #1 · Sold 5 · $30 · → Jordan · Zebra #1 Count Now 40
+D51 2027-02-21: rack round: 1 Mark All Done
+D52 2027-02-22: Log All Due 50: ✅ Tended 49 Bins: 50 Jobs Done + Looks Fine
+D52 2027-02-22: claim Priya S Dairy Cow (ready 50): 🔖 Claimed: Priya S · 2 × Dairy Cow
+D54 2027-02-24: Log All Due 14: ✅ Tended 13 Bins: 14 Jobs Done + Looks Fine
+D54 2027-02-24: claim sale Chris B Magic Potion: form {"bin":"Magic Potion #5","qty":"20","price":"60","buyer":"Chris B"} → ✅ Logged: Feb 24 · Magic Potion #5 · Sold 20 · $60 · 📦 Shipped Feb 24 · UPS · $10 Shipping Charged · $8.50 Postage · Count Now 23 · 🔖 Chris B's Claim Closed
+D55 2027-02-25: split Powder Orange #4 38: ✅ Split 38 From Powder Orange #4 Into Powder Orange #9 (New Bin) · Powder Orange #4 Now 78
+D55 2027-02-25:   new bin Powder Orange #9 line= gen=
+D55 2027-02-25: Dairy Cow #1 split Into offers 7: Dairy Cow #2, Dairy Cow #3, Dairy Cow #4, Dairy Cow #5, Dairy Cow #6, Dairy Cow #7, Dairy Cow #8
+D56 2027-02-26: Log All Due 60: ✅ Tended 60 Bins: 60 Jobs Done + Looks Fine
+D56 2027-02-26: money: app in 2326 spent 481.41 net 1844.59 (fees 351.41, postage 305.75, refunds 2); keeper in 2326 spent 481.41
+D57 2027-02-27: Log All Due 12: ✅ Tended 12 Bins: 12 Jobs Done + Looks Fine
+D58 2027-02-28: rack round: 0 Mark All Done
+D59 2027-03-01: bin-by-bin round: 112 taps
+D59 2027-03-01: claim Taylor Orange Dairy Cow (ready 48): ⏸ Held For Taylor Until Mar 6: 2 × Orange Dairy Cow
+D60 2027-03-02: Log All Due 80: ✅ Tended 60 Bins: 80 Jobs Done + Looks Fine
+D60 2027-03-02: oversell: ⚠️ Only 24 Panda King #1 In The Bin || ⚠️ Only 24 Panda King #1 In The Bin

@@ -1,0 +1,29 @@
+# p7-import
+FAIL [2026-10-01] 120 animals in (the two 'Unnamed' kept apart) :: 119
+FAIL [2026-10-01] importing both again adds nothing :: 119 animals, 10913 entries
+## Gave up (0)
+## Confusing (0)
+## Thrown errors (0)
+## Synthetic taps / missing fields (0, 0 distinct)
+## Timings
+2 FAIL / 6 checks
+cold start                   n=    8 median=1976.4ms p95=2614.2ms max=2614.2ms
+import animals               n=    1 median=1251.5ms p95=1251.5ms max=1251.5ms
+import log                   n=    1 median=96317.7ms p95=96317.7ms max=96317.7ms
+import animals again         n=    1 median=15.3ms p95=15.3ms max=15.3ms
+import log again             n=    1 median=13.0ms p95=13.0ms max=13.0ms
+tab:animals                  n=    4 median=320.7ms p95=415.0ms max=415.0ms
+render animals after import  n=    1 median=23.6ms p95=23.6ms max=23.6ms
+tab:today                    n=   95 median=56.7ms p95=703.2ms max=899.9ms
+render today after import    n=    1 median=136.2ms p95=136.2ms max=136.2ms
+tab:log                      n=    4 median=198.5ms p95=279.7ms max=279.7ms
+render log after import      n=    1 median=3.6ms p95=3.6ms max=3.6ms
+tab:money                    n=    1 median=53.5ms p95=53.5ms max=53.5ms
+render money after import    n=    1 median=1.6ms p95=1.6ms max=1.6ms
+day change redraw            n=   84 median=793.6ms p95=1438.8ms max=2146.5ms
+open Done For All feed       n=   90 median=265.0ms p95=493.9ms max=562.5ms
+Done For All feed            n=   90 median=66.4ms p95=117.8ms max=467.5ms
+search                       n=    3 median=57.3ms p95=116.6ms max=116.6ms
+render animals (with history) n=    3 median=37.7ms p95=42.2ms max=42.2ms
+render today (with history)  n=    3 median=30.4ms p95=30.8ms max=30.8ms
+render log (with history)    n=    3 median=3.5ms p95=4.3ms max=4.3ms

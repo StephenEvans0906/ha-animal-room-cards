@@ -1,0 +1,20 @@
+cork-upgrade room-p56 exit 0
+leaf-upgrade room-p56 exit 0
+cork-upgrade room-ios100 exit 0
+leaf-upgrade room-ios100 exit 0
+cork-upgrade room-ios101 exit 0
+leaf-upgrade room-ios101 exit 0
+cork-upgrade room-p25 exit 0
+leaf-upgrade room-p25 exit 0
+cork-upgrade room-ios102 exit 0
+leaf-upgrade room-ios102 exit 0
+cork-upgrade-room-ios100.txt: 49 ok, 0 FAIL
+cork-upgrade-room-ios101.txt: 49 ok, 0 FAIL
+cork-upgrade-room-ios102.txt: 49 ok, 0 FAIL
+cork-upgrade-room-p25.txt: 49 ok, 0 FAIL
+cork-upgrade-room-p56.txt: 49 ok, 0 FAIL
+leaf-upgrade-room-ios100.txt: 43 ok, 1 FAIL
+leaf-upgrade-room-ios101.txt: 44 ok, 0 FAIL
+leaf-upgrade-room-ios102.txt: 44 ok, 0 FAIL
+leaf-upgrade-room-p25.txt: 44 ok, 0 FAIL
+leaf-upgrade-room-p56.txt: 43 ok, 1 FAIL

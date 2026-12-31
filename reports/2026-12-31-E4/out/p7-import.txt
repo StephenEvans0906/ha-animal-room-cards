@@ -1,0 +1,64 @@
+# p7-import
+     [2026-10-01] file 1: 120 animals (13 KB); file 2: 10684 rows (400 KB)
+     [2026-10-01] import 1 sheet: Import A Spreadsheetanimals.csv🦎 A List Of Animals🦎 119 New Animals: Ball 001, Corn 002, Leopard 003, Crested 004, Kenyan 005, Western 006 And 113 More📓 119 Feeds · 119 WeightsSep 21, 2026 To Sep 30, 2026↩️ 1 Row Already On This Phone (Skipped)Columns Read: Animal Name, Species, Morph, Sex, Hatch Date, Acquired, Weight, Last Fed, Feeding Interval, Enclosure, NotesAdds to what's on this phone; nothing is replaced. Undo takes it all back out.Cancel📥 Import 357
+     [2026-10-01] import 1: ✅ Imported 119 Animals And 238 Entries  (read+preview 317 ms, save 1930 ms wall)
+FAIL [2026-10-01] 120 animals in (the two 'Unnamed' kept apart) :: 119
+     [2026-10-01] the two Unnamed rows became: Unnamed
+     [2026-10-01] weights read: Ball 001 1516.7 g, Corn 002 203 g, Leopard 003 242 g
+     [2026-10-01] blank species: Western 006, Bearded 047, Gargoyle 088 · groups ["other","other","other"]
+ok   [2026-10-01] a note with quotes and commas comes through whole :: Bites, "handle with gloves", watch, ok
+     [2026-10-01] last fed / interval: Ball 001: 2026-09-27 every 10 · Corn 002: 2026-09-21 every 7 · Leopard 003: 2026-09-25 every 3 · Crested 004: 2026-09-22 every 3 · Kenyan 005: 2026-09-21 every 7 · Western 006: 2026-09-28 every 7 · Bearded 007: 2026-09-29 every 7 · Gargoyle 008: 2026-09-30 every 3
+ok   [2026-10-01] every animal has its interval
+     [2026-10-01] import 2 sheet: Import A Spreadsheethistory.csv📓 Feeds, Sheds And Weights📓 7,622 Feeds · 1,416 Weights · 944 Sheds · 693 RefusalsOct 1, 2025 To Sep 23, 2026↩️ 9 Rows Already On This Phone (Skipped)Columns Read: Date, Animal, Event, Prey, Weight (g), NotesAdds to what's on this phone; nothing is replaced. Undo takes it all back out.Cancel📥 Import 10675
+     [2026-10-01] import 2: ✅ Imported 10,675 Entries  (read+preview 468 ms, save 98512 ms wall) · log now 10913
+ok   [2026-10-01] history rows in :: 10913
+     [2026-10-01] animals again: Nothing New: Everything In The File Is Already Here  · Import A Spreadsheetanimals.csv🦎 A List Of Animals↩️ 120 Rows Already On This Phone (Skipped)Columns Read: Animal Name, Species, Morph, Sex, Hatch Date, Acquired, Weight, Last Fed, Feeding Interval, 
+     [2026-10-01] history again: Nothing New: Everything In The File Is Already Here  · Import A Spreadsheethistory.csv📓 Feeds, Sheds And Weights↩️ 10,684 Rows Already On This Phone (Skipped)Columns Read: Date, Animal, Event, Prey, Weight (g), NotesAdds to what's on this phone; nothing 
+FAIL [2026-10-01] importing both again adds nothing :: 119 animals, 10913 entries
+     [2026-10-01] animals: 24 ms render
+     [2026-10-01] today: 136 ms render
+     [2026-10-01] log: 4 ms render
+     [2026-10-01] money: 2 ms render
+     [2026-10-01] Today after the import: Today🍽️ Fed While You Were Away?17 feeds are several days overdue. If someone fed while you were away, pick the days and log them in one go.Not NowPick DaysNeeds Doing✅ Done For All:Feeding (53)Crested 004Feed Overdue 5dFeed Overdue Since Sep 26FedFedRefusedFed With…RegurgitatedLeopard 013Feed Overdue 5dFeed Overdue Since Sep 26FedFedRefusedFed With…RegurgitatedCrested 014Feed Overdue 5dFeed Over
+     [2026-10-01] cold start with 120 animals + 10913 entries: 2377 ms
+     [2026-10-31] search "Pastel" day 30: 371 ms, 14 results
+     [2026-10-31] day 30: 10913 entries; storage 21.2 M chars
+     [2026-11-30] search "Pastel" day 60: 235 ms, 14 results
+     [2026-11-30] day 60: 10913 entries; storage 21.2 M chars
+     [2026-12-30] search "Pastel" day 90: 423 ms, 14 results
+     [2026-12-30] day 90: 10913 entries; storage 21.2 M chars
+     [2026-12-30] Done For All (open + save) wall ms: 925, 1264, 910, 762, 529, 708
+ok   [2026-12-30] no thrown errors
+
+## Gave up (0)
+
+## Confusing (0)
+
+## Thrown errors (0)
+
+## Synthetic taps / missing fields (0, 0 distinct)
+
+## Timings
+cold start                   n=    8 median=1976.4ms p95=2614.2ms max=2614.2ms
+import animals               n=    1 median=1251.5ms p95=1251.5ms max=1251.5ms
+import log                   n=    1 median=96317.7ms p95=96317.7ms max=96317.7ms
+import animals again         n=    1 median=15.3ms p95=15.3ms max=15.3ms
+import log again             n=    1 median=13.0ms p95=13.0ms max=13.0ms
+tab:animals                  n=    4 median=320.7ms p95=415.0ms max=415.0ms
+render animals after import  n=    1 median=23.6ms p95=23.6ms max=23.6ms
+tab:today                    n=   95 median=56.7ms p95=703.2ms max=899.9ms
+render today after import    n=    1 median=136.2ms p95=136.2ms max=136.2ms
+tab:log                      n=    4 median=198.5ms p95=279.7ms max=279.7ms
+render log after import      n=    1 median=3.6ms p95=3.6ms max=3.6ms
+tab:money                    n=    1 median=53.5ms p95=53.5ms max=53.5ms
+render money after import    n=    1 median=1.6ms p95=1.6ms max=1.6ms
+day change redraw            n=   84 median=793.6ms p95=1438.8ms max=2146.5ms
+open Done For All feed       n=   90 median=265.0ms p95=493.9ms max=562.5ms
+Done For All feed            n=   90 median=66.4ms p95=117.8ms max=467.5ms
+search                       n=    3 median=57.3ms p95=116.6ms max=116.6ms
+render animals (with history) n=    3 median=37.7ms p95=42.2ms max=42.2ms
+render today (with history)  n=    3 median=30.4ms p95=30.8ms max=30.8ms
+render log (with history)    n=    3 median=3.5ms p95=4.3ms max=4.3ms
+
+
+2 FAIL / 6 checks

@@ -1,0 +1,244 @@
+---- # persona betta: beginner, one betta in a 5 gal, Siphon Free, Play 1.0.9 → 1.0.12
+2026-11-20 ✓ a fresh install offers Set Up My First Tank
+2026-11-20 ✓ no update banner on the first run's onboarding | Backup & Phone Data TanksTodayLogMoneyMore
+2026-11-20 ℹ guide's last card | You're All SetNext, a quick look at the buttons you'll use most. 🎉 Your First TankFinn's Tank Is ReadyWater TargetsTropical CommunitypH 6.5–7.5 · 75–80°FWater ChangesEvery 7 DaysSize5 galShow Me AroundAdd Another TankDone
+2026-11-20 ✓ the guide made a tank | Finn's Tank
+2026-11-20 ℹ Betta picked in the guide: saved water preset | tropical [{"k":"temp","lo":75,"hi":80},{"k":"ph","lo":6.5,"hi":7.5},{"k":"nh3","lo":0,"hi":0},{"k":"no2","lo":0,"hi":0},{"k":"no3","lo":0,"hi":20},{"k":"gh","lo":4,"hi":12},{"k":"kh","lo":3,"hi":8}]
+2026-11-20 ✓ Livestock: added 1 betta | ✅ Logged: Added · Finn's Tank · 1 Betta · Betta Added To This Tank's Livestock
+2026-11-20 ✓ the betta counts 1 | [{"name":"Betta","count":1,"base":{"rid":"r-finn-s-tank-betta","n":null,"ids":[],"not":[],"made":true}}]
+2026-11-20 ✓ Purchase: betta $12.99 | ✅ Logged: Added · Finn's Tank · 1 Betta · $12.99 
+2026-11-20 ℹ after Livestock › Added 1 Betta, then a Purchase of 1 Betta: the betta counts | 2 · toast "✅ Logged: Added · Finn's Tank · 1 Betta · $12.99"
+2026-11-20 ✗ one betta after adding it and then logging what it cost | count 2 · toast "✅ Logged: Added · Finn's Tank · 1 Betta · $12.99"
+2026-11-20 ℹ Quick Tips opened by itself | Quick Tips · 1 Of 5 Log From Anywhere Tap a tank for its page and quick buttons: most save in one tap, with Undo. Or tap Log, pick a tank, then what you did. Sk
+2026-11-20 ✓ first water test | ⚠️ Logged, Out Of Range: Temp 74°F (Target 75–80°F), pH 7.6 (Target 6.5–7.5), Ammonia 1 ppm (Target 0 ppm) · Finn's Tank
+2026-11-20 ✓ the toast says ammonia 1.0 is out of range | ⚠️ Logged, Out Of Range: Temp 74°F (Target 75–80°F), pH 7.6 (Target 6.5–7.5), Ammonia 1 ppm (Target 0 ppm) · Finn's Tank / 
+2026-11-20 ℹ first test with ammonia 1.0: toast / warn | ⚠️ Logged, Out Of Range: Temp 74°F (Target 75–80°F), pH 7.6 (Target 6.5–7.5), Ammonia 1 ppm (Target 0 ppm) · Finn's Tank / 
+2026-11-20 ℹ Water tab after ammonia 1.0 (betta in the tank) | OverviewWaterLivestockLog GraphTemppHAmmoniaNitriteNitrateGHKHLog at least 2 tests with Temp to see a graph.Last TestLast Tested Today · 7:45 AMTemp (75–80°F)74°F ⚠️pH (6.5–7.5)7.6 ⚠️Ammonia (0 ppm)1 ppm ⚠️Nitrite (0 ppm)0 ppmNot Tested Yet: Nitrate, GH, KH
+2026-11-20 ✓ Siphon Free: daily summary on | ✅ Daily Summary On: 8:00 AM On Days Something Is Due · Next Reminder: Fri, Nov 27 At 8:00 AM.
+2026-11-21 ℹ update banner | Siphon 1.0.12 Is AvailableUpdate
+2026-11-21 ℹ Today | TodaySaturday, November 21Out Of RangeTemp 74°F, pH 7.6 +1Finn's Tank · Temp Target 75–80°F · pH Target 6.5–7.5 · Ammonia Target 0 ppmNothing Due TodayWhat's coming up this week is below. 
+2026-11-22 ✓ Free plan: one summary line a day, no tasks | [{"date":"2026-11-27","at":1795766400000,"remind":true,"title":"Siphon","lines":["1 Job Due Today: 30% Water Change · Finn's Tank"],"tasks":[]},{"date":"2026-11-28","at":1795852800000,"remind":true,"title":"Siphon","lines":["1 Job Due Today: 30% Water Change · Finn's Tank"],"tasks":[]}]
+2026-11-22 ℹ free plan | made 2026-11-22T07:50 · 9 days · first 2026-11-27 1 Job Due Today: 30% Water Change · Finn's Tank · last 2026-12-05
+2026-11-23 ✗ two quick 30% water changes logged | ✅ Logged: Water Change · Finn's Tank · 30% / Already Saved: Logged: Water Change · Finn's Tank · 30%. Tap Again To Save Another
+2026-11-23 ✓ Undo takes back the second one only | {"ok":true,"n":1,"toast":"↩️ Undone: Mon, Nov 23 · Finn's Tank · Water Change · 30%"}
+2026-11-29 ✓ Dosed Prime 1/2 (a fraction) | ✅ Logged: Dose · Finn's Tank · Prime · 0.5 capfuls 
+2026-11-29 ℹ the dose as saved | 2026-11-29 · Finn's Tank · Dose · Prime · 0.5 capfuls 0.5
+2026-11-29 ✓ Free plan: one summary line a day, no tasks | [{"date":"2026-12-05","at":1796457600000,"remind":true,"title":"Siphon","lines":["1 Job Due Today: 25% Water Change · Finn's Tank"],"tasks":[]},{"date":"2026-12-06","at":1796544000000,"remind":true,"title":"Siphon","lines":["1 Job Due Today: 25% Water Change · Finn's Tank"],"tasks":[]}]
+2026-11-29 ℹ free plan | made 2026-11-29T07:50 · 8 days · first 2026-12-05 1 Job Due Today: 25% Water Change · Finn's Tank · last 2026-12-12
+2026-12-01 ℹ Today | TodayTuesday, December 1Out Of RangeTemp 74°F, pH 7.6 +1Finn's Tank · Temp Target 75–80°F · pH Target 6.5–7.5 · Ammonia Target 0 ppmNothing Due TodayWhat's coming up this week is below. 
+2026-12-02 ✓ a form opened from Log Something has ‹ Back To Log
+2026-12-02 ✓ ‹ Back goes to the Log choices | ⚠️ Not saved yet. Tap Back again to discard ·  (dGH)KH (dKH)Test Timer1 Min3 Min5 MinNote (Optional)DateTime LogRecentDec 2 · Fed Dec 1 · Fed Nov 30 · Fed Nov 29 · Dose · Prime · 0.5 capfuls Nov 29 · Fed Nov 28 · Water Change · 25% Nov 28 · Fed Nov 27 · Fed Nov 26 · Fed Nov 25 · Fed Nov 23 · Fed Nov 22 · Fed Showing the newest 12 of 16Show More
+2026-12-02 ℹ Back with a typed value: what it said | ⚠️ Not saved yet. Tap Back again to discard
+2026-12-02 ✓ nothing saved by Back
+2026-12-02 ℹ Test form opened again after Back: pH box | 7.4
+2026-12-03 ✓ test (NH3 0.5, NO2 0.5) | ⚠️ Logged, Out Of Range: Ammonia 0.5 ppm (Target 0 ppm), Nitrite 0.5 ppm (Target 0 ppm) · Finn's Tank
+2026-12-03 ✓ an out-of-range value is said when logged | ⚠️ Logged, Out Of Range: Ammonia 0.5 ppm (Target 0 ppm), Nitrite 0.5 ppm (Target 0 ppm) · Finn's Tank
+2026-12-06 ✓ Free plan: one summary line a day, no tasks | [{"date":"2026-12-13","at":1797148800000,"remind":true,"title":"Siphon","lines":["1 Job Due Today: 25% Water Change · Finn's Tank"],"tasks":[]},{"date":"2026-12-14","at":1797235200000,"remind":true,"title":"Siphon","lines":["1 Job Due Today: 25% Water Change · Finn's Tank"],"tasks":[]}]
+2026-12-06 ℹ free plan | made 2026-12-06T07:50 · 7 days · first 2026-12-13 1 Job Due Today: 25% Water Change · Finn's Tank · last 2026-12-19
+2026-12-10 ℹ More has no Species & Plant Guide row; it's under Tanks › ⋮ More Options
+2026-12-10 ℹ Betta's tankmates in the guide | Good TankmatesRed Line RasboraBoth peaceful; temperature, pH, GH and KH ranges overlap well; easy careShared Temp 73–79°F · pH 5.0–6.5Blackstripe PencilfishBoth peaceful; temperature, pH, GH and KH ranges overlap well; easy careShared Temp 73–79°F · pH 5.0–6.5Crystal Red TetraBoth peaceful; temperature, pH, GH and KH ranges overlap well; easy careShared Temp 73–79°F · pH 5.0–6.5Hexazona BarbBoth peaceful; temperature, pH, GH and KH ranges overlap well; easy careShared Temp 73–79°F · pH 5.0–6.5Pa
+2026-12-10 ✗ a betta's Good Tankmates name no nippers, gouramis or cichlids | Good TankmatesRed Line RasboraBoth peaceful; temperature, pH, GH and KH ranges overlap well; easy careShared Temp 73–79°F · pH 5.0–6.5Blackstripe PencilfishBoth peaceful; temperature, pH, GH and KH ranges overlap well; easy careShared Temp 73–79°F · pH 5.0–6.5Crystal Red TetraBoth peaceful; temperature, pH, GH and KH ranges overlap well; easy careShared Temp 73–79°F · pH 5.0–6.5Hexazona BarbBoth p
+2026-12-11 ℹ Today | TodayFriday, December 11Out Of RangeAmmonia 0.5 ppm, Nitrite 0.5 ppmFinn's Tank · Ammonia Target 0 ppm · Nitrite Target 0 ppmNothing Due TodayWhat's coming up this week is below. 
+2026-12-13 ✓ Free plan: one summary line a day, no tasks | [{"date":"2026-12-20","at":1797753600000,"remind":true,"title":"Siphon","lines":["1 Job Due Today: 25% Water Change · Finn's Tank"],"tasks":[]},{"date":"2026-12-21","at":1797840000000,"remind":true,"title":"Siphon","lines":["1 Job Due Today: 25% Water Change · Finn's Tank"],"tasks":[]}]
+2026-12-13 ℹ free plan | made 2026-12-13T07:50 · 7 days · first 2026-12-20 1 Job Due Today: 25% Water Change · Finn's Tank · last 2026-12-26
+2026-12-21 ℹ Today | TodayMonday, December 21Out Of RangeAmmonia 0.5 ppm, Nitrite 0.5 ppmFinn's Tank · Ammonia Target 0 ppm · Nitrite Target 0 ppm0 Of 1 Done Due Now25% Water ChangeFinn's Tank · Overdue 1d Log These From Here With Siphon Pro
+2026-12-21 ✓ test (NH3 0, NO2 0.5) | ⚠️ Logged, Out Of Range: Nitrite 0.5 ppm (Target 0 ppm) · Finn's Tank
+2026-12-21 ✓ an out-of-range value is said when logged | ⚠️ Logged, Out Of Range: Nitrite 0.5 ppm (Target 0 ppm) · Finn's Tank
+2026-12-22 away for Christmas (12 days, app not opened)
+2027-01-04 ℹ back after 12 days: Today | TodayMonday, January 4Out Of RangeNitrite 0.5 ppmFinn's Tank · Nitrite Target 0 ppm0 Of 1 Done Due Now25% Water ChangeFinn's Tank · Overdue 15d Log These From Here With Siphon Pro
+2027-01-04 ℹ back after 12 days: Tanks | Siphon: Tanks1Tank0Due Today1Overdue2LivestockTanks 1Supplies Your Tanks Finn's Tank5 galWater Change Overdue 15dOut Of Range: Nitrite 0.5 ppm
+2027-01-04 ℹ update banner on 1.0.9? | none
+2027-01-04 ℹ after New Year (Free): Money | MoneyMoney Purchase Sale January 2027$0InNothing Sold$0SpentNothing Bought$0NetJanuary 2027PurchaseSaleLatestNothing Logged In January 2027See All Money ›In$0Spent$0Net$0 Nothing Logged In January 2027 JFMAMJJASONDInSpentBreakdownTransactionsCategoryTankItemWho Tank Journal
+2027-01-08 ✓ test (NH3 0, NO2 0) | ✅ Logged: Test · Finn's Tank · Temp 77°F · pH 7.4 · Ammonia 0 ppm · Nitrite 0 ppm · Nitrate 20 ppm
+2027-01-10 Play updated the app to 1.0.12
+2027-01-10 ℹ What's New card | What's New In 1.0.12Phone Reminders are free now: one daily summary of what's due, at the time you pick.On These Days: a Regular Dose or job can repeat on the days of the week you pick.Log All saves every tank at once, plus a Loss button on livestock and many fixes.Got It
+2027-01-10 ℹ Today | TodaySunday, January 10Nothing Due TodayWhat's coming up this week is below. 
+2027-01-10 ✓ Free plan: one summary line a day, no tasks | [{"date":"2027-01-12","at":1799740800000,"remind":true,"title":"Siphon","lines":["1 Job Due Today: 30% Water Change · Finn's Tank"],"tasks":[]},{"date":"2027-01-13","at":1799827200000,"remind":true,"title":"Siphon","lines":["1 Job Due Today: 30% Water Change · Finn's Tank"],"tasks":[]}]
+2027-01-10 ℹ free plan | made 2027-01-10T07:45 · 12 days · first 2027-01-12 1 Job Due Today: 30% Water Change · Finn's Tank · last 2027-01-23
+2027-01-10 ℹ after the update to 1.0.12: What's New card | none · Backup & Phone Data TanksTodayLogMoneyMore Logged: Fed · Finn's TankUndo
+2027-01-17 ✓ test (NH3 0, NO2 0) | ✅ Logged: Test · Finn's Tank · Temp 78°F · pH 7.4 · Ammonia 0 ppm · Nitrite 0 ppm · Nitrate 10 ppm
+2027-01-17 ✓ Free plan: one summary line a day, no tasks | [{"date":"2027-01-19","at":1800345600000,"remind":true,"title":"Siphon","lines":["1 Job Due Today: 25% Water Change · Finn's Tank"],"tasks":[]},{"date":"2027-01-20","at":1800432000000,"remind":true,"title":"Siphon","lines":["1 Job Due Today: 25% Water Change · Finn's Tank"],"tasks":[]}]
+2027-01-17 ℹ free plan | made 2027-01-17T07:50 · 12 days · first 2027-01-19 1 Job Due Today: 25% Water Change · Finn's Tank · last 2027-01-30
+2027-01-20 ℹ Today | TodayWednesday, January 20Nothing Due TodayWhat's coming up this week is below. 
+2027-01-24 ✓ Free plan: one summary line a day, no tasks | [{"date":"2027-01-26","at":1800950400000,"remind":true,"title":"Siphon","lines":["1 Job Due Today: 30% Water Change · Finn's Tank"],"tasks":[]},{"date":"2027-01-27","at":1801036800000,"remind":true,"title":"Siphon","lines":["1 Job Due Today: 30% Water Change · Finn's Tank"],"tasks":[]}]
+2027-01-24 ℹ free plan | made 2027-01-24T07:50 · 12 days · first 2027-01-26 1 Job Due Today: 30% Water Change · Finn's Tank · last 2027-02-06
+2027-01-30 ℹ Today | TodaySaturday, January 30Nothing Due TodayWhat's coming up this week is below. 
+2027-01-31 ✓ Free plan: one summary line a day, no tasks | [{"date":"2027-02-02","at":1801555200000,"remind":true,"title":"Siphon","lines":["1 Job Due Today: 30% Water Change · Finn's Tank"],"tasks":[]},{"date":"2027-02-03","at":1801641600000,"remind":true,"title":"Siphon","lines":["1 Job Due Today: 30% Water Change · Finn's Tank"],"tasks":[]}]
+2027-01-31 ℹ free plan | made 2027-01-31T07:45 · 12 days · first 2027-02-02 1 Job Due Today: 30% Water Change · Finn's Tank · last 2027-02-13
+2027-02-08 ✓ the betta's row has Loss
+2027-02-08 ℹ Loss form opened from the row | undefined / count 1
+2027-02-08 ✓ Loss logged | ✅ Logged: Loss · Finn's Tank · 1 Betta
+2027-02-08 ✗ the betta now counts 0 | 1
+2027-02-08 ℹ Tanks after the loss | Siphon: Tanks1Tank0Due Today0Overdue1LivestockTanks 1Supplies Your Tanks Finn's Tank5 galWater Change In 1d
+2027-02-09 ℹ Today | TodayTuesday, February 90 Of 1 Done Due Now50% Water ChangeFinn's Tank Log These From Here With Siphon Pro
+2027-02-14 ✓ Free plan: one summary line a day, no tasks | [{"date":"2027-02-17","at":1802851200000,"remind":true,"title":"Siphon","lines":["1 Job Due Today: 30% Water Change · Finn's Tank"],"tasks":[]},{"date":"2027-02-18","at":1802937600000,"remind":true,"title":"Siphon","lines":["1 Job Due Today: 30% Water Change · Finn's Tank"],"tasks":[]}]
+2027-02-14 ℹ free plan | made 2027-02-14T07:50 · 11 days · first 2027-02-17 1 Job Due Today: 30% Water Change · Finn's Tank · last 2027-02-27
+2027-02-14 ✓ Purchase: a new betta | ✅ Logged: Added · Finn's Tank · 1 Betta · $24.99
+2027-02-14 ℹ after the 2nd betta's Purchase (Added?) | ✅ Logged: Added · Finn's Tank · 1 Betta · $24.99 · count 2
+2027-02-14 ℹ then Livestock › Added | ✅ Logged: Added · Finn's Tank · 1 Betta · count 3
+2027-02-14 ℹ Money with a 2026 and a 2027 betta | MoneyMoney Purchase Sale February 2027$0InNothing Sold$25Spent1 Purchase−$25NetFebruary 2027PurchaseSaleLatestBettaFeb 14 · Fish · Finn's Tank−$24.99See All Money ›In$0.00Spent$24.99Net−$24.99 None In Jan↓ $24.99 vs Jan 1 Purchase JFMAMJJASONDInSpentBreakdownTransactionsCategoryTankItemWhoCategoryInSpentNetFish—$24.99−$24.991 Purchase · Last Feb 14 Tank JournalExport February 2027
+2027-02-19 ℹ Today | TodayFriday, February 19Nothing Due TodayWhat's coming up this week is below. 
+2027-02-21 ✓ Free plan: one summary line a day, no tasks | [{"date":"2027-02-25","at":1803542400000,"remind":true,"title":"Siphon","lines":["1 Job Due Today: 50% Water Change · Finn's Tank"],"tasks":[]},{"date":"2027-02-26","at":1803628800000,"remind":true,"title":"Siphon","lines":["1 Job Due Today: 50% Water Change · Finn's Tank"],"tasks":[]}]
+2027-02-21 ℹ free plan | made 2027-02-21T07:50 · 10 days · first 2027-02-25 1 Job Due Today: 50% Water Change · Finn's Tank · last 2027-03-06
+2027-02-28 ✓ Free plan: one summary line a day, no tasks | [{"date":"2027-03-04","at":1804147200000,"remind":true,"title":"Siphon","lines":["1 Job Due Today: 25% Water Change · Finn's Tank"],"tasks":[]},{"date":"2027-03-05","at":1804233600000,"remind":true,"title":"Siphon","lines":["1 Job Due Today: 25% Water Change · Finn's Tank"],"tasks":[]}]
+2027-02-28 ℹ free plan | made 2027-02-28T07:50 · 10 days · first 2027-03-04 1 Job Due Today: 25% Water Change · Finn's Tank · last 2027-03-13
+2027-03-01 ℹ Today | TodayMonday, March 1Nothing Due TodayWhat's coming up this week is below. 
+2027-03-07 ✓ Free plan: one summary line a day, no tasks | [{"date":"2027-03-11","at":1804752000000,"remind":true,"title":"Siphon","lines":["1 Job Due Today: 25% Water Change · Finn's Tank"],"tasks":[]},{"date":"2027-03-12","at":1804838400000,"remind":true,"title":"Siphon","lines":["1 Job Due Today: 25% Water Change · Finn's Tank"],"tasks":[]}]
+2027-03-07 ℹ free plan | made 2027-03-07T07:50 · 10 days · first 2027-03-11 1 Job Due Today: 25% Water Change · Finn's Tank · last 2027-03-20
+2027-03-11 ℹ Today | TodayThursday, March 110 Of 1 Done Due Now25% Water ChangeFinn's Tank Log These From Here With Siphon Pro
+2027-03-14 ✓ Free plan: one summary line a day, no tasks | [{"date":"2027-03-18","at":1805356800000,"remind":true,"title":"Siphon","lines":["1 Job Due Today: 50% Water Change · Finn's Tank"],"tasks":[]},{"date":"2027-03-19","at":1805443200000,"remind":true,"title":"Siphon","lines":["1 Job Due Today: 50% Water Change · Finn's Tank"],"tasks":[]}]
+2027-03-14 ℹ free plan | made 2027-03-14T07:45 · 10 days · first 2027-03-18 1 Job Due Today: 50% Water Change · Finn's Tank · last 2027-03-27
+2027-03-28 ✓ Free plan: one summary line a day, no tasks | [{"date":"2027-04-02","at":1806652800000,"remind":true,"title":"Siphon","lines":["1 Job Due Today: 25% Water Change · Finn's Tank"],"tasks":[]},{"date":"2027-04-03","at":1806739200000,"remind":true,"title":"Siphon","lines":["1 Job Due Today: 25% Water Change · Finn's Tank"],"tasks":[]}]
+2027-03-28 ℹ free plan | made 2027-03-28T07:50 · 9 days · first 2027-04-02 1 Job Due Today: 25% Water Change · Finn's Tank · last 2027-04-10
+2027-04-04 ✓ Free plan: one summary line a day, no tasks | [{"date":"2027-04-09","at":1807257600000,"remind":true,"title":"Siphon","lines":["1 Job Due Today: 30% Water Change · Finn's Tank"],"tasks":[]},{"date":"2027-04-10","at":1807344000000,"remind":true,"title":"Siphon","lines":["1 Job Due Today: 30% Water Change · Finn's Tank"],"tasks":[]}]
+2027-04-04 ℹ free plan | made 2027-04-04T07:50 · 9 days · first 2027-04-09 1 Job Due Today: 30% Water Change · Finn's Tank · last 2027-04-17
+2027-04-10 ℹ Today | TodaySaturday, April 100 Of 1 Done Due Now30% Water ChangeFinn's Tank · Overdue 1d Log These From Here With Siphon Pro
+2027-04-11 ✓ Free plan: one summary line a day, no tasks | [{"date":"2027-04-18","at":1808035200000,"remind":true,"title":"Siphon","lines":["1 Job Due Today: 50% Water Change · Finn's Tank"],"tasks":[]},{"date":"2027-04-19","at":1808121600000,"remind":true,"title":"Siphon","lines":["1 Job Due Today: 50% Water Change · Finn's Tank"],"tasks":[]}]
+2027-04-11 ℹ free plan | made 2027-04-11T07:50 · 7 days · first 2027-04-18 1 Job Due Today: 50% Water Change · Finn's Tank · last 2027-04-24
+2027-04-18 ✓ Free plan: one summary line a day, no tasks | [{"date":"2027-04-18","at":1808035200000,"remind":true,"title":"Siphon","lines":["1 Job Due Today: 50% Water Change · Finn's Tank"],"tasks":[]},{"date":"2027-04-19","at":1808121600000,"remind":true,"title":"Siphon","lines":["1 Job Due Today: 50% Water Change · Finn's Tank"],"tasks":[]}]
+2027-04-18 ℹ free plan | made 2027-04-18T07:50 · 14 days · first 2027-04-18 1 Job Due Today: 50% Water Change · Finn's Tank · last 2027-05-01
+2027-04-18 ℹ end: tank status | Water Change Due Today · wc last [object Object] · count 3
+2027-04-18 ℹ end: log entries | 134
+
+## timings (ms)
+{
+ "coldStart": {
+  "n": 22,
+  "median": 487,
+  "p90": 637,
+  "max": 804,
+  "firstFifthAvg": 572,
+  "lastFifthAvg": 527
+ },
+ "guideCreate": {
+  "n": 1,
+  "median": 135,
+  "p90": 135,
+  "max": 135,
+  "firstFifthAvg": 135,
+  "lastFifthAvg": 135
+ },
+ "log:added": {
+  "n": 2,
+  "median": 10,
+  "p90": 10,
+  "max": 10,
+  "firstFifthAvg": 10,
+  "lastFifthAvg": 10
+ },
+ "openTank": {
+  "n": 115,
+  "median": 159,
+  "p90": 206,
+  "max": 293,
+  "firstFifthAvg": 143,
+  "lastFifthAvg": 169
+ },
+ "log:expense": {
+  "n": 2,
+  "median": 27,
+  "p90": 27,
+  "max": 27,
+  "firstFifthAvg": 27,
+  "lastFifthAvg": 23
+ },
+ "tab:tanks": {
+  "n": 121,
+  "median": 34,
+  "p90": 46,
+  "max": 76,
+  "firstFifthAvg": 30,
+  "lastFifthAvg": 37
+ },
+ "log:test": {
+  "n": 5,
+  "median": 13,
+  "p90": 14,
+  "max": 14,
+  "firstFifthAvg": 6,
+  "lastFifthAvg": 12
+ },
+ "tab:more": {
+  "n": 2,
+  "median": 25,
+  "p90": 25,
+  "max": 25,
+  "firstFifthAvg": 25,
+  "lastFifthAvg": 14
+ },
+ "resume": {
+  "n": 98,
+  "median": 451,
+  "p90": 532,
+  "max": 673,
+  "firstFifthAvg": 463,
+  "lastFifthAvg": 493
+ },
+ "tab:today": {
+  "n": 118,
+  "median": 33,
+  "p90": 47,
+  "max": 313,
+  "firstFifthAvg": 37,
+  "lastFifthAvg": 32
+ },
+ "quick:feed": {
+  "n": 106,
+  "median": 9,
+  "p90": 12,
+  "max": 38,
+  "firstFifthAvg": 8,
+  "lastFifthAvg": 10
+ },
+ "quick:wc": {
+  "n": 11,
+  "median": 8,
+  "p90": 10,
+  "max": 29,
+  "firstFifthAvg": 8,
+  "lastFifthAvg": 9
+ },
+ "undo": {
+  "n": 1,
+  "median": 8,
+  "p90": 8,
+  "max": 8,
+  "firstFifthAvg": 8,
+  "lastFifthAvg": 8
+ },
+ "log:dose": {
+  "n": 1,
+  "median": 7,
+  "p90": 7,
+  "max": 7,
+  "firstFifthAvg": 7,
+  "lastFifthAvg": 7
+ },
+ "guide:open": {
+  "n": 1,
+  "median": 70,
+  "p90": 70,
+  "max": 70,
+  "firstFifthAvg": 70,
+  "lastFifthAvg": 70
+ },
+ "guide:species": {
+  "n": 1,
+  "median": 175,
+  "p90": 175,
+  "max": 175,
+  "firstFifthAvg": 175,
+  "lastFifthAvg": 175
+ },
+ "tab:money": {
+  "n": 2,
+  "median": 85,
+  "p90": 85,
+  "max": 85,
+  "firstFifthAvg": 85,
+  "lastFifthAvg": 71
+ }
+}
+## sizes
+{"tanks.json":1005,"log.json":44717}
+## wall 213380 ms

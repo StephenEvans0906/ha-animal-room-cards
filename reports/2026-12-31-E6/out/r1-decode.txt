@@ -1,0 +1,278 @@
+✓ encoder H5075 = govee-ble fixture 00034db26400 :: 00034db26400
+✓ encoder H5110 = govee-ble fixture 0101038efe64 :: 0101038efe64
+✓ encoder H5074 = govee-ble fixture 00e609bc126402 :: 00e609bc126402
+✓ encoder H5179 = govee-ble fixture ec0001010a0aa40664 :: ec0001010a0aa40664
+✓ H5075: 240 adverts, every field (model, °C, %, battery, error, key, rssi) for -20…65 °C, 0…99.9 %, battery 1…100 :: []
+✗ H5075: 100 % humidity reads 100 % (3-byte format: n % 1000 can't hold 1000) :: [{"tC":-20,"h":100,"batt":1,"bad":["t -20.1 vs -20","h 0 vs 100"]},{"tC":-20,"h":100,"batt":15,"bad":["t -20.1 vs -20","h 0 vs 100"]}]
+✓ H5074: 240 adverts, every field (model, °C, %, battery, error, key, rssi) for -20…65 °C, 0…99.9 %, battery 1…100 :: []
+✓ H5074: 100 % humidity reads 100 % :: []
+✓ H5101: 240 adverts, every field (model, °C, %, battery, error, key, rssi) for -20…65 °C, 0…99.9 %, battery 1…100 :: []
+✗ H5101: 100 % humidity reads 100 % (3-byte format: n % 1000 can't hold 1000) :: [{"tC":-20,"h":100,"batt":1,"bad":["t -20.1 vs -20","h 0 vs 100"]},{"tC":-20,"h":100,"batt":15,"bad":["t -20.1 vs -20","h 0 vs 100"]}]
+✓ H5110: 240 adverts, every field (model, °C, %, battery, error, key, rssi) for -20…65 °C, 0…99.9 %, battery 1…100 :: []
+✗ H5110: 100 % humidity reads 100 % (3-byte format: n % 1000 can't hold 1000) :: [{"tC":-20,"h":100,"batt":1,"bad":["t -20.1 vs -20","h 0 vs 100"]},{"tC":-20,"h":100,"batt":15,"bad":["t -20.1 vs -20","h 0 vs 100"]}]
+✓ H5179: 240 adverts, every field (model, °C, %, battery, error, key, rssi) for -20…65 °C, 0…99.9 %, battery 1…100 :: []
+✓ H5179: 100 % humidity reads 100 % :: []
+[
+ {
+  "model": "H5075",
+  "cases": 240,
+  "fails": 48,
+  "nameShown": "H5075 DBF8",
+  "first": [
+   {
+    "tC": -20,
+    "h": 100,
+    "batt": 1,
+    "bad": [
+     "t -20.1 vs -20",
+     "h 0 vs 100"
+    ]
+   },
+   {
+    "tC": -20,
+    "h": 100,
+    "batt": 15,
+    "bad": [
+     "t -20.1 vs -20",
+     "h 0 vs 100"
+    ]
+   },
+   {
+    "tC": -20,
+    "h": 100,
+    "batt": 16,
+    "bad": [
+     "t -20.1 vs -20",
+     "h 0 vs 100"
+    ]
+   },
+   {
+    "tC": -20,
+    "h": 100,
+    "batt": 100,
+    "bad": [
+     "t -20.1 vs -20",
+     "h 0 vs 100"
+    ]
+   }
+  ]
+ },
+ {
+  "model": "H5074",
+  "cases": 240,
+  "fails": 0,
+  "nameShown": "H5074 5FF4",
+  "first": []
+ },
+ {
+  "model": "H5101",
+  "cases": 240,
+  "fails": 48,
+  "nameShown": "H5101 1A2B",
+  "first": [
+   {
+    "tC": -20,
+    "h": 100,
+    "batt": 1,
+    "bad": [
+     "t -20.1 vs -20",
+     "h 0 vs 100"
+    ]
+   },
+   {
+    "tC": -20,
+    "h": 100,
+    "batt": 15,
+    "bad": [
+     "t -20.1 vs -20",
+     "h 0 vs 100"
+    ]
+   },
+   {
+    "tC": -20,
+    "h": 100,
+    "batt": 16,
+    "bad": [
+     "t -20.1 vs -20",
+     "h 0 vs 100"
+    ]
+   },
+   {
+    "tC": -20,
+    "h": 100,
+    "batt": 100,
+    "bad": [
+     "t -20.1 vs -20",
+     "h 0 vs 100"
+    ]
+   }
+  ]
+ },
+ {
+  "model": "H5110",
+  "cases": 240,
+  "fails": 48,
+  "nameShown": "H5110 2EC8",
+  "first": [
+   {
+    "tC": -20,
+    "h": 100,
+    "batt": 1,
+    "bad": [
+     "t -20.1 vs -20",
+     "h 0 vs 100"
+    ]
+   },
+   {
+    "tC": -20,
+    "h": 100,
+    "batt": 15,
+    "bad": [
+     "t -20.1 vs -20",
+     "h 0 vs 100"
+    ]
+   },
+   {
+    "tC": -20,
+    "h": 100,
+    "batt": 16,
+    "bad": [
+     "t -20.1 vs -20",
+     "h 0 vs 100"
+    ]
+   },
+   {
+    "tC": -20,
+    "h": 100,
+    "batt": 100,
+    "bad": [
+     "t -20.1 vs -20",
+     "h 0 vs 100"
+    ]
+   }
+  ]
+ },
+ {
+  "model": "H5179",
+  "cases": 240,
+  "fails": 0,
+  "nameShown": "H5179 3CD5",
+  "first": []
+ }
+]
+H5075 sending 25.0 °C / 100 % (if the firmware ever encodes 1000): {"t":25.1,"h":0} (govee-ble decodes the same bytes the same way)
+[
+ {
+  "model": "H5075",
+  "sent": "101 °C / 50 %",
+  "read": {
+   "t": null,
+   "h": null,
+   "err": true
+  },
+  "shownF": null
+ },
+ {
+  "model": "H5075",
+  "sent": "-41 °C / 50 %",
+  "read": {
+   "t": null,
+   "h": null,
+   "err": true
+  },
+  "shownF": null
+ },
+ {
+  "model": "H5101",
+  "sent": "101 °C / 50 %",
+  "read": {
+   "t": null,
+   "h": null,
+   "err": true
+  },
+  "shownF": null
+ },
+ {
+  "model": "H5074",
+  "sent": "101 °C / 50 %",
+  "read": {
+   "t": 101,
+   "h": 50,
+   "err": false
+  },
+  "shownF": 213.8
+ },
+ {
+  "model": "H5074",
+  "sent": "-41 °C / 50 %",
+  "read": {
+   "t": -41,
+   "h": 50,
+   "err": false
+  },
+  "shownF": -41.8
+ },
+ {
+  "model": "H5179",
+  "sent": "101 °C / 50 %",
+  "read": {
+   "t": 101,
+   "h": 50,
+   "err": false
+  },
+  "shownF": 213.8
+ },
+ {
+  "model": "H5179",
+  "sent": "25 °C / 150 %",
+  "read": {
+   "t": 25,
+   "h": 150,
+   "err": false
+  },
+  "shownF": 77
+ },
+ {
+  "model": "H5074",
+  "sent": "25 °C / 655.35 %",
+  "read": {
+   "t": 25,
+   "h": 655.35,
+   "err": false
+  },
+  "shownF": 77
+ },
+ {
+  "model": "H5179",
+  "sent": "-327.68 °C / 0 %",
+  "read": {
+   "t": -327.68,
+   "h": 0,
+   "err": false
+  },
+  "shownF": -557.8
+ },
+ {
+  "model": "H5179",
+  "sent": "327.67 °C / 655.35 %",
+  "read": {
+   "t": 327.67,
+   "h": 655.35,
+   "err": false
+  },
+  "shownF": 621.8
+ }
+]
+✗ H5074 / H5179: an impossible reading (over 100 °C, over 100 %) is dropped as the other formats' are :: ["H5074 101 °C / 50 % → 213.8°F 50%","H5074 -41 °C / 50 % → -41.8°F 50%","H5179 101 °C / 50 % → 213.8°F 50%","H5179 25 °C / 150 % → 77°F 150%","H5074 25 °C / 655.35 % → 77°F 655.35%","H5179 -327.68 °C / 0 % → -557.8°F 0%","H5179 327.67 °C / 655.35 % → 621.8°F 655.35%"]
+✓ H5075 / H5101: outside -40…100 °C → no reading (err)
+✓ H5075 error bit → no reading, battery kept :: {"key":"ble:A1","addr":"A1","ch":"","model":"H5075","name":"H5075 DBF8","t":null,"h":null,"batt":40,"err":true,"rssi":-60}
+✓ H5110 error bit → no reading, battery kept :: {"key":"ble:A1","addr":"A1","ch":"","model":"H5110","name":"H5110 2EC8","t":null,"h":null,"batt":12,"err":true,"rssi":-60}
+✓ °C → °F to a tenth at the edges :: [32,31.8,140,-4,100,78.3,22.1]
+✓ hundredths of a °C to a tenth of a °F :: 77.6
+✓ two sensors with the same name: two keys, the same name :: ["ble:A4:C1:38:00:00:01","ble:A4:C1:38:00:00:02","H5075 DBF8"]
+names shown: GVH5075_DBF8 → "H5075 DBF8", Govee_H5074_5FF4 → "H5074 5FF4", GVH5101_1A2B → "H5101 1A2B", GVH5110_2EC8 → "H5110 2EC8", Govee_H5179_3CD5 → "H5179 3CD5"
+✓ H5075's name has Govee's GV prefix taken off like the H5110's (GVH5110_2EC8 → H5110 2EC8) :: H5075 DBF8
+no name in the advert: {"h5101":null,"h5075":["H5072/H5075","H5072"],"h5179":["H5179","H5179"]}
+✓ an advert without a name still reads for the 0xEC88 / 0x8801 company ids
+
+r1-decode: 19 ✓, 4 ✗ (✗ = a finding or a failed expectation; see report)

@@ -1,0 +1,10 @@
+test6110: test6110 ok: 38 Govee thermo-hygrometer advertisements decode as govee-ble does; 57 other devices left alone
+test6111: test6111 ok: 4000 readings judged as rlive.js does; Govee Cloud listing, reading and errors
+test6112: test6112 ok: Govee over Bluetooth: Free sees Upgrade, Pro pairs, the row reads and judges, refresh, log, remove
+test6113: test6113 ok: Govee Cloud: key on this phone only, list, pick, read, errors, forget; store build and permissions
+test6114: test6114 ok: Govee history on the record (batched, 30 min points, thinned), Growth charts draw it, Log It de-dupes, temp tile temp first
+test6190: test6190 passed
+test6205: test6205 ok
+test1202: test1202 ok
+test902: test902 ok
+test2146: test2146 ok

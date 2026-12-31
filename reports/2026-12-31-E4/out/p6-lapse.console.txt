@@ -1,0 +1,36 @@
+# p6-lapse
+CONFUSE [2026-10-01] after Pro ends, the 10 Govee readings already saved on Moss vanish from the Temperature and Humidity charts (kept on the record, shown again only with Pro), though the listing says "If Pro ends, nothing is deleted or locked"
+CONFUSE [2026-11-29] the restore's sheet said "Corkbark Pro brings them back", but after buying Pro again 3 animals (Taz, Moss, Jinx) stay in Archived Animals; each has to be brought back by hand
+## Gave up (0)
+## Confusing (2)
+## Thrown errors (0)
+## Synthetic taps / missing fields (1, 1 distinct)
+## Timings
+0 FAIL / 7 checks
+cold start                   n=   40 median=216.0ms p95=339.2ms max=709.9ms
+tab:animals                  n=   14 median=2.8ms p95=87.8ms max=87.8ms
+open add                     n=    9 median=115.6ms p95=216.2ms max=216.2ms
+pick                         n=    9 median=1.5ms p95=8.1ms max=8.1ms
+add animal                   n=    9 median=14.5ms p95=81.3ms max=81.3ms
+add animal (save)            n=    9 median=149.2ms p95=236.8ms max=236.8ms
+addanimal                    n=    2 median=38.8ms p95=38.8ms max=38.8ms
+probuy monthly               n=    2 median=33.6ms p95=33.6ms max=33.6ms
+open animal                  n=    3 median=153.3ms p95=179.4ms max=179.4ms
+atab                         n=    3 median=142.8ms p95=210.9ms max=210.9ms
+gvadd                        n=    1 median=22.7ms p95=22.7ms max=22.7ms
+gvble                        n=    1 median=43.1ms p95=43.1ms max=43.1ms
+gvpick                       n=    1 median=1.8ms p95=1.8ms max=1.8ms
+tab:more                     n=    5 median=72.5ms p95=118.5ms max=118.5ms
+more:settings                n=    2 median=39.4ms p95=39.4ms max=39.4ms
+remon                        n=    1 median=1.0ms p95=1.0ms max=1.0ms
+remeach                      n=    1 median=1.0ms p95=1.0ms max=1.0ms
+tab:money                    n=    1 median=36.2ms p95=36.2ms max=36.2ms
+sale                         n=    2 median=88.7ms p95=88.7ms max=88.7ms
+day change redraw            n=  112 median=3.2ms p95=71.5ms max=121.7ms
+tab:today                    n=  150 median=1.8ms p95=62.2ms max=119.9ms
+Fed                          n=  140 median=1.6ms p95=13.6ms max=22.5ms
+more:genetics                n=    1 median=33.4ms p95=33.4ms max=33.4ms
+more:archived                n=    1 median=66.3ms p95=66.3ms max=66.3ms
+unarchive                    n=    1 median=62.6ms p95=62.6ms max=62.6ms
+restore                      n=    1 median=4.5ms p95=4.5ms max=4.5ms
+more:pro                     n=    1 median=68.8ms p95=68.8ms max=68.8ms

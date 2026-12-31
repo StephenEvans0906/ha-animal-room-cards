@@ -1,0 +1,24 @@
+✓ uses-feature bluetooth required="false"
+✓ uses-feature bluetooth_le required="false"
+✓ uses-feature location required="false"
+✓ uses-feature location.gps required="false"
+✓ no required hardware in the app's manifest
+✓ BLUETOOTH_SCAN neverForLocation
+✓ legacy BLUETOOTH / ADMIN / FINE_LOCATION end at Android 11
+✗ ACCESS_COARSE_LOCATION declared (the plugin's initialize asks for it on Android 11 and older; if the plugin's own manifest doesn't add it, Capacitor refuses the request) :: not in the app manifest: depends on the plugin's merged manifest (not checkable here)
+✓ BLUETOOTH_CONNECT declared (needed by the plugin on Android 12+; it makes the system ask to "find, connect to, and determine the relative position of nearby devices")
+✗ Android backups leave out the WebView's storage (where the Govee key goes when the encrypted store fails) :: no root / app_webview exclude: the WebView's localStorage is in Google's cloud backup and device transfer
+✓ (allowBackup is on)
+✓ iPhone Bluetooth text names Govee and says only while open :: Read the temperature and humidity from your Govee sensors near the phone while $(REPTILE_APP_NAME) is open.
+✓ no background Bluetooth mode (it reads only while open)
+✓ one refusal text on every platform: "Allow Nearby Devices For Corkbark" (Android 12+'s name; Android 8–11 call it Location, iPhone calls it Bluetooth)
+✗ Android 8–11: the app checks Location is on (scans there find nothing with Location off) :: rgovee.js never calls the plugin's isLocationEnabled: "No Govee sensors found" says to bring the phone closer
+What's New (shown to every keeper, Free too): ["Govee sensors (Pro): live temperature and humidity, and charts that fill in.","No sensor yet? Tap the temperature tile to add one. Share Corkbark from More.","Forms stay put when the keyboard closes, and tabs stay in view with large text."]
+✗ What's New doesn't tell Free keepers to tap the temperature tile to add a sensor (their tile logs a reading) :: No sensor yet? Tap the temperature tile to add one. Share Corkbark from More.
+✓ Free, Overview: no Govee mention :: 
+  Free, Details tab card: 📡 See this enclosure's temperature and humidity live from a Govee thermo-hygrometer, judged against its targets. Comes with Corkbark Pro.📡 Add Sensor
+✓ Free, Growth: no Govee mention
+✓ Free: no Govee on Today, Animals or More :: 
+✗ restored on a new iPhone: the same sensor (same Govee name) is heard but the row keeps listening for the old phone's id with no word to pair again :: 📡 Listening For The Sensor…H5110 2EC8 · Keep The Phone Near The SensorRefresh
+
+r7-static: 15 ✓, 5 ✗ (✗ = a finding or a failed expectation; see report)

@@ -1,0 +1,725 @@
+{
+ "persona": "fishroom",
+ "who": "30-tank fish room, daily Log All, rack water changes, sales twice a week, Pro yearly",
+ "fails": [],
+ "stuck": [],
+ "notes": [
+  {
+   "day": "2026-10-01",
+   "msg": "30 tanks added through the form",
+   "extra": "100 s wall (jsdom) · 30 tanks"
+  },
+  {
+   "day": "2026-10-11",
+   "msg": "day 10",
+   "extra": "393 entries · {\"tanks.json\":23583,\"log.json\":136737} · cold start 1193 ms"
+  },
+  {
+   "day": "2026-10-21",
+   "msg": "day 20",
+   "extra": "776 entries · {\"tanks.json\":23583,\"log.json\":264190} · cold start 1127 ms"
+  },
+  {
+   "day": "2026-10-31",
+   "msg": "day 30",
+   "extra": "1179 entries · {\"tanks.json\":23583,\"log.json\":397855} · cold start 1389 ms"
+  },
+  {
+   "day": "2026-11-10",
+   "msg": "day 40",
+   "extra": "1542 entries · {\"tanks.json\":23583,\"log.json\":518465} · cold start 1138 ms"
+  },
+  {
+   "day": "2026-11-20",
+   "msg": "day 50",
+   "extra": "1964 entries · {\"tanks.json\":23583,\"log.json\":657897} · cold start 1159 ms"
+  },
+  {
+   "day": "2026-11-30",
+   "msg": "day 60",
+   "extra": "2327 entries · {\"tanks.json\":23582,\"log.json\":778436} · cold start 1105 ms"
+  },
+  {
+   "day": "2026-12-10",
+   "msg": "day 70",
+   "extra": "2730 entries · {\"tanks.json\":23582,\"log.json\":911907} · cold start 738 ms"
+  },
+  {
+   "day": "2026-12-20",
+   "msg": "day 80",
+   "extra": "3113 entries · {\"tanks.json\":23582,\"log.json\":1038932} · cold start 791 ms"
+  },
+  {
+   "day": "2026-12-30",
+   "msg": "day 90",
+   "extra": "3496 entries · {\"tanks.json\":23582,\"log.json\":1165954} · cold start 1075 ms"
+  },
+  {
+   "day": "2027-01-09",
+   "msg": "day 100",
+   "extra": "3899 entries · {\"tanks.json\":23582,\"log.json\":1299433} · cold start 664 ms"
+  },
+  {
+   "day": "2027-01-19",
+   "msg": "day 110",
+   "extra": "4262 entries · {\"tanks.json\":23582,\"log.json\":1419960} · cold start 714 ms"
+  },
+  {
+   "day": "2027-01-28",
+   "msg": "end",
+   "extra": "4634 entries · {\"tanks.json\":23582,\"log.json\":1542909} · cold start 889 ms"
+  },
+  {
+   "day": "2027-01-28",
+   "msg": "model build",
+   "extra": "0 ms"
+  }
+ ],
+ "timings": {
+  "coldStart": {
+   "n": 19,
+   "median": 1075,
+   "p90": 1944,
+   "max": 3665,
+   "firstFifthAvg": 1995,
+   "lastFifthAvg": 910
+  },
+  "tab:tanks": {
+   "n": 167,
+   "median": 127,
+   "p90": 276,
+   "max": 595,
+   "firstFifthAvg": 171,
+   "lastFifthAvg": 132
+  },
+  "addTankOpen": {
+   "n": 30,
+   "median": 856,
+   "p90": 1194,
+   "max": 2035,
+   "firstFifthAvg": 1009,
+   "lastFifthAvg": 930
+  },
+  "addTankSave": {
+   "n": 30,
+   "median": 1440,
+   "p90": 2340,
+   "max": 2745,
+   "firstFifthAvg": 1541,
+   "lastFifthAvg": 1725
+  },
+  "openTank": {
+   "n": 75,
+   "median": 314,
+   "p90": 678,
+   "max": 1051,
+   "firstFifthAvg": 357,
+   "lastFifthAvg": 317
+  },
+  "log:added": {
+   "n": 30,
+   "median": 14,
+   "p90": 42,
+   "max": 54,
+   "firstFifthAvg": 28,
+   "lastFifthAvg": 14
+  },
+  "resume": {
+   "n": 102,
+   "median": 457,
+   "p90": 614,
+   "max": 1250,
+   "firstFifthAvg": 564,
+   "lastFifthAvg": 485
+  },
+  "tab:today": {
+   "n": 249,
+   "median": 71,
+   "p90": 182,
+   "max": 434,
+   "firstFifthAvg": 104,
+   "lastFifthAvg": 78
+  },
+  "today:render": {
+   "n": 119,
+   "median": 242,
+   "p90": 407,
+   "max": 1077,
+   "firstFifthAvg": 319,
+   "lastFifthAvg": 253
+  },
+  "today:logAll": {
+   "n": 168,
+   "median": 87,
+   "p90": 205,
+   "max": 453,
+   "firstFifthAvg": 113,
+   "lastFifthAvg": 85
+  },
+  "multi:wc": {
+   "n": 51,
+   "median": 295,
+   "p90": 433,
+   "max": 582,
+   "firstFifthAvg": 289,
+   "lastFifthAvg": 321
+  },
+  "log:sale": {
+   "n": 34,
+   "median": 98,
+   "p90": 214,
+   "max": 352,
+   "firstFifthAvg": 76,
+   "lastFifthAvg": 127
+  },
+  "tab:tanks@10": {
+   "n": 1,
+   "median": 218,
+   "p90": 218,
+   "max": 218,
+   "firstFifthAvg": 218,
+   "lastFifthAvg": 218
+  },
+  "openTank@10": {
+   "n": 1,
+   "median": 579,
+   "p90": 579,
+   "max": 579,
+   "firstFifthAvg": 579,
+   "lastFifthAvg": 579
+  },
+  "tab:log": {
+   "n": 11,
+   "median": 406,
+   "p90": 1101,
+   "max": 1129,
+   "firstFifthAvg": 682,
+   "lastFifthAvg": 341
+  },
+  "tab:log@10": {
+   "n": 1,
+   "median": 388,
+   "p90": 388,
+   "max": 388,
+   "firstFifthAvg": 388,
+   "lastFifthAvg": 388
+  },
+  "tab:money": {
+   "n": 11,
+   "median": 136,
+   "p90": 479,
+   "max": 586,
+   "firstFifthAvg": 346,
+   "lastFifthAvg": 166
+  },
+  "tab:money@10": {
+   "n": 1,
+   "median": 260,
+   "p90": 260,
+   "max": 260,
+   "firstFifthAvg": 260,
+   "lastFifthAvg": 260
+  },
+  "tab:today@10": {
+   "n": 1,
+   "median": 295,
+   "p90": 295,
+   "max": 295,
+   "firstFifthAvg": 295,
+   "lastFifthAvg": 295
+  },
+  "render@10": {
+   "n": 1,
+   "median": 112,
+   "p90": 112,
+   "max": 112,
+   "firstFifthAvg": 112,
+   "lastFifthAvg": 112
+  },
+  "tab:tanks@20": {
+   "n": 1,
+   "median": 377,
+   "p90": 377,
+   "max": 377,
+   "firstFifthAvg": 377,
+   "lastFifthAvg": 377
+  },
+  "openTank@20": {
+   "n": 1,
+   "median": 1351,
+   "p90": 1351,
+   "max": 1351,
+   "firstFifthAvg": 1351,
+   "lastFifthAvg": 1351
+  },
+  "tab:log@20": {
+   "n": 1,
+   "median": 1285,
+   "p90": 1285,
+   "max": 1285,
+   "firstFifthAvg": 1285,
+   "lastFifthAvg": 1285
+  },
+  "tab:money@20": {
+   "n": 1,
+   "median": 762,
+   "p90": 762,
+   "max": 762,
+   "firstFifthAvg": 762,
+   "lastFifthAvg": 762
+  },
+  "tab:today@20": {
+   "n": 1,
+   "median": 524,
+   "p90": 524,
+   "max": 524,
+   "firstFifthAvg": 524,
+   "lastFifthAvg": 524
+  },
+  "render@20": {
+   "n": 1,
+   "median": 436,
+   "p90": 436,
+   "max": 436,
+   "firstFifthAvg": 436,
+   "lastFifthAvg": 436
+  },
+  "tab:tanks@30": {
+   "n": 1,
+   "median": 294,
+   "p90": 294,
+   "max": 294,
+   "firstFifthAvg": 294,
+   "lastFifthAvg": 294
+  },
+  "openTank@30": {
+   "n": 1,
+   "median": 1361,
+   "p90": 1361,
+   "max": 1361,
+   "firstFifthAvg": 1361,
+   "lastFifthAvg": 1361
+  },
+  "tab:log@30": {
+   "n": 1,
+   "median": 1255,
+   "p90": 1255,
+   "max": 1255,
+   "firstFifthAvg": 1255,
+   "lastFifthAvg": 1255
+  },
+  "tab:money@30": {
+   "n": 1,
+   "median": 657,
+   "p90": 657,
+   "max": 657,
+   "firstFifthAvg": 657,
+   "lastFifthAvg": 657
+  },
+  "tab:today@30": {
+   "n": 1,
+   "median": 467,
+   "p90": 467,
+   "max": 467,
+   "firstFifthAvg": 467,
+   "lastFifthAvg": 467
+  },
+  "render@30": {
+   "n": 1,
+   "median": 281,
+   "p90": 281,
+   "max": 281,
+   "firstFifthAvg": 281,
+   "lastFifthAvg": 281
+  },
+  "tab:tanks@40": {
+   "n": 1,
+   "median": 383,
+   "p90": 383,
+   "max": 383,
+   "firstFifthAvg": 383,
+   "lastFifthAvg": 383
+  },
+  "openTank@40": {
+   "n": 1,
+   "median": 900,
+   "p90": 900,
+   "max": 900,
+   "firstFifthAvg": 900,
+   "lastFifthAvg": 900
+  },
+  "tab:log@40": {
+   "n": 1,
+   "median": 519,
+   "p90": 519,
+   "max": 519,
+   "firstFifthAvg": 519,
+   "lastFifthAvg": 519
+  },
+  "tab:money@40": {
+   "n": 1,
+   "median": 274,
+   "p90": 274,
+   "max": 274,
+   "firstFifthAvg": 274,
+   "lastFifthAvg": 274
+  },
+  "tab:today@40": {
+   "n": 1,
+   "median": 587,
+   "p90": 587,
+   "max": 587,
+   "firstFifthAvg": 587,
+   "lastFifthAvg": 587
+  },
+  "render@40": {
+   "n": 1,
+   "median": 154,
+   "p90": 154,
+   "max": 154,
+   "firstFifthAvg": 154,
+   "lastFifthAvg": 154
+  },
+  "tab:tanks@50": {
+   "n": 1,
+   "median": 373,
+   "p90": 373,
+   "max": 373,
+   "firstFifthAvg": 373,
+   "lastFifthAvg": 373
+  },
+  "openTank@50": {
+   "n": 1,
+   "median": 1171,
+   "p90": 1171,
+   "max": 1171,
+   "firstFifthAvg": 1171,
+   "lastFifthAvg": 1171
+  },
+  "tab:log@50": {
+   "n": 1,
+   "median": 689,
+   "p90": 689,
+   "max": 689,
+   "firstFifthAvg": 689,
+   "lastFifthAvg": 689
+  },
+  "tab:money@50": {
+   "n": 1,
+   "median": 448,
+   "p90": 448,
+   "max": 448,
+   "firstFifthAvg": 448,
+   "lastFifthAvg": 448
+  },
+  "tab:today@50": {
+   "n": 1,
+   "median": 328,
+   "p90": 328,
+   "max": 328,
+   "firstFifthAvg": 328,
+   "lastFifthAvg": 328
+  },
+  "render@50": {
+   "n": 1,
+   "median": 303,
+   "p90": 303,
+   "max": 303,
+   "firstFifthAvg": 303,
+   "lastFifthAvg": 303
+  },
+  "tab:tanks@60": {
+   "n": 1,
+   "median": 424,
+   "p90": 424,
+   "max": 424,
+   "firstFifthAvg": 424,
+   "lastFifthAvg": 424
+  },
+  "openTank@60": {
+   "n": 1,
+   "median": 684,
+   "p90": 684,
+   "max": 684,
+   "firstFifthAvg": 684,
+   "lastFifthAvg": 684
+  },
+  "tab:log@60": {
+   "n": 1,
+   "median": 684,
+   "p90": 684,
+   "max": 684,
+   "firstFifthAvg": 684,
+   "lastFifthAvg": 684
+  },
+  "tab:money@60": {
+   "n": 1,
+   "median": 295,
+   "p90": 295,
+   "max": 295,
+   "firstFifthAvg": 295,
+   "lastFifthAvg": 295
+  },
+  "tab:today@60": {
+   "n": 1,
+   "median": 320,
+   "p90": 320,
+   "max": 320,
+   "firstFifthAvg": 320,
+   "lastFifthAvg": 320
+  },
+  "render@60": {
+   "n": 1,
+   "median": 105,
+   "p90": 105,
+   "max": 105,
+   "firstFifthAvg": 105,
+   "lastFifthAvg": 105
+  },
+  "tab:tanks@70": {
+   "n": 1,
+   "median": 221,
+   "p90": 221,
+   "max": 221,
+   "firstFifthAvg": 221,
+   "lastFifthAvg": 221
+  },
+  "openTank@70": {
+   "n": 1,
+   "median": 659,
+   "p90": 659,
+   "max": 659,
+   "firstFifthAvg": 659,
+   "lastFifthAvg": 659
+  },
+  "tab:log@70": {
+   "n": 1,
+   "median": 619,
+   "p90": 619,
+   "max": 619,
+   "firstFifthAvg": 619,
+   "lastFifthAvg": 619
+  },
+  "tab:money@70": {
+   "n": 1,
+   "median": 274,
+   "p90": 274,
+   "max": 274,
+   "firstFifthAvg": 274,
+   "lastFifthAvg": 274
+  },
+  "tab:today@70": {
+   "n": 1,
+   "median": 325,
+   "p90": 325,
+   "max": 325,
+   "firstFifthAvg": 325,
+   "lastFifthAvg": 325
+  },
+  "render@70": {
+   "n": 1,
+   "median": 134,
+   "p90": 134,
+   "max": 134,
+   "firstFifthAvg": 134,
+   "lastFifthAvg": 134
+  },
+  "tab:tanks@80": {
+   "n": 1,
+   "median": 248,
+   "p90": 248,
+   "max": 248,
+   "firstFifthAvg": 248,
+   "lastFifthAvg": 248
+  },
+  "openTank@80": {
+   "n": 1,
+   "median": 684,
+   "p90": 684,
+   "max": 684,
+   "firstFifthAvg": 684,
+   "lastFifthAvg": 684
+  },
+  "tab:log@80": {
+   "n": 1,
+   "median": 527,
+   "p90": 527,
+   "max": 527,
+   "firstFifthAvg": 527,
+   "lastFifthAvg": 527
+  },
+  "tab:money@80": {
+   "n": 1,
+   "median": 304,
+   "p90": 304,
+   "max": 304,
+   "firstFifthAvg": 304,
+   "lastFifthAvg": 304
+  },
+  "tab:today@80": {
+   "n": 1,
+   "median": 300,
+   "p90": 300,
+   "max": 300,
+   "firstFifthAvg": 300,
+   "lastFifthAvg": 300
+  },
+  "render@80": {
+   "n": 1,
+   "median": 108,
+   "p90": 108,
+   "max": 108,
+   "firstFifthAvg": 108,
+   "lastFifthAvg": 108
+  },
+  "tab:tanks@90": {
+   "n": 1,
+   "median": 235,
+   "p90": 235,
+   "max": 235,
+   "firstFifthAvg": 235,
+   "lastFifthAvg": 235
+  },
+  "openTank@90": {
+   "n": 1,
+   "median": 610,
+   "p90": 610,
+   "max": 610,
+   "firstFifthAvg": 610,
+   "lastFifthAvg": 610
+  },
+  "tab:log@90": {
+   "n": 1,
+   "median": 559,
+   "p90": 559,
+   "max": 559,
+   "firstFifthAvg": 559,
+   "lastFifthAvg": 559
+  },
+  "tab:money@90": {
+   "n": 1,
+   "median": 280,
+   "p90": 280,
+   "max": 280,
+   "firstFifthAvg": 280,
+   "lastFifthAvg": 280
+  },
+  "tab:today@90": {
+   "n": 1,
+   "median": 318,
+   "p90": 318,
+   "max": 318,
+   "firstFifthAvg": 318,
+   "lastFifthAvg": 318
+  },
+  "render@90": {
+   "n": 1,
+   "median": 111,
+   "p90": 111,
+   "max": 111,
+   "firstFifthAvg": 111,
+   "lastFifthAvg": 111
+  },
+  "tab:tanks@100": {
+   "n": 1,
+   "median": 218,
+   "p90": 218,
+   "max": 218,
+   "firstFifthAvg": 218,
+   "lastFifthAvg": 218
+  },
+  "openTank@100": {
+   "n": 1,
+   "median": 655,
+   "p90": 655,
+   "max": 655,
+   "firstFifthAvg": 655,
+   "lastFifthAvg": 655
+  },
+  "tab:log@100": {
+   "n": 1,
+   "median": 522,
+   "p90": 522,
+   "max": 522,
+   "firstFifthAvg": 522,
+   "lastFifthAvg": 522
+  },
+  "tab:money@100": {
+   "n": 1,
+   "median": 380,
+   "p90": 380,
+   "max": 380,
+   "firstFifthAvg": 380,
+   "lastFifthAvg": 380
+  },
+  "tab:today@100": {
+   "n": 1,
+   "median": 275,
+   "p90": 275,
+   "max": 275,
+   "firstFifthAvg": 275,
+   "lastFifthAvg": 275
+  },
+  "render@100": {
+   "n": 1,
+   "median": 114,
+   "p90": 114,
+   "max": 114,
+   "firstFifthAvg": 114,
+   "lastFifthAvg": 114
+  },
+  "tab:tanks@110": {
+   "n": 1,
+   "median": 224,
+   "p90": 224,
+   "max": 224,
+   "firstFifthAvg": 224,
+   "lastFifthAvg": 224
+  },
+  "openTank@110": {
+   "n": 1,
+   "median": 646,
+   "p90": 646,
+   "max": 646,
+   "firstFifthAvg": 646,
+   "lastFifthAvg": 646
+  },
+  "tab:log@110": {
+   "n": 1,
+   "median": 466,
+   "p90": 466,
+   "max": 466,
+   "firstFifthAvg": 466,
+   "lastFifthAvg": 466
+  },
+  "tab:money@110": {
+   "n": 1,
+   "median": 266,
+   "p90": 266,
+   "max": 266,
+   "firstFifthAvg": 266,
+   "lastFifthAvg": 266
+  },
+  "tab:today@110": {
+   "n": 1,
+   "median": 251,
+   "p90": 251,
+   "max": 251,
+   "firstFifthAvg": 251,
+   "lastFifthAvg": 251
+  },
+  "render@110": {
+   "n": 1,
+   "median": 95,
+   "p90": 95,
+   "max": 95,
+   "firstFifthAvg": 95,
+   "lastFifthAvg": 95
+  }
+ },
+ "sizes": {
+  "tanks.json": 23582,
+  "log.json": 1542909
+ },
+ "wallMs": 893945
+}

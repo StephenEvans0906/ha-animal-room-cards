@@ -1,0 +1,4 @@
+N=8000: one _model() cache hit takes 4 ms, 4 ms, 3 ms
+Today tab draw: 2580 ms in all, _model() called 69 times (142 ms inside it)
+one chip tap (Dairy Cow (Line B) #1: mist) until it shows done: 5625 ms in all, _model() called 140 times (344 ms inside it)
+Colonies tab draw: 1982 ms in all, _model() called 184 times (391 ms inside it)

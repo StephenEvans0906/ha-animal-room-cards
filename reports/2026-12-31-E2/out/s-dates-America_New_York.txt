@@ -1,0 +1,70 @@
+PASS  1 jobs saved
+INFO  America/New_York 1 Dec 31 23:59 jobs: [{"name":"Fri Glass","next":"2027-01-01","left":1},{"name":"Month Job","next":"2027-01-31","left":31},{"name":"New Year Once","next":"2027-01-01","left":1},{"name":"Yearly","next":"2027-01-01","left":1}]
+PASS  America/New_York 1 Dec 31 23:59: job Fri Glass next 2027-01-01, Due In 1d
+PASS  America/New_York 1 Dec 31 23:59: job Month Job next 2027-01-31, Due In 31d
+PASS  America/New_York 1 Dec 31 23:59: job New Year Once next 2027-01-01, Due In 1d
+PASS  America/New_York 1 Dec 31 23:59: job Yearly next 2027-01-01, Due In 1d
+INFO  America/New_York 1 plan made Dec 31 23:59: [{"date":"2027-01-01","hm":"09:00","remind":true,"lines":["Water Change Due: Reef","Feeding Due: Reef","Fri Glass Due: Reef","New Year Once Due: Reef","Yearly Due: Reef"]},{"date":"2027-01-02","hm":"09:00","remind":true,"lines":["Water Change Due: Reef","Feeding Due: Reef, Summer","Fri Glass Due: Reef","New Year Once Due: Reef","Yearly Due: Reef"]},{"date":"2027-01-03","hm":"09:00","remind":true,"lines":["Water Change Due: Reef, Pond","Feeding Due: Reef, Summer","Test Due: Reef","Fri Glass Due: Reef","New Year Once Due: Reef","Yearly Due: Reef"]},{"date":"2027-01-04","hm":"09:00","remind":true,"lines":["Water Change Due: Reef, Pond","Feeding Due: Reef, Summer","Test Due: Reef","Fri Glass Due: Reef","New Year Once Due: Reef","Yearly Due: Reef"]},{"date":"2027-01-05","hm":"09:00","remind":true,"lines":["Water Change Due: Reef, Pond","Feeding Due: Reef, Summer","Test Due: Reef","Fri Glass Due: Reef","New Year Once Due: Reef","Yearly Due: Reef"]}]
+PASS  America/New_York 1 plan: every day at 09:00 local
+PASS  America/New_York 1 plan: Jan 1 2027 has Reef's water change and the jobs
+PASS  America/New_York 1 plan: dates unique and in order
+PASS  America/New_York 1 Dec 31: This Year In $140, Spent $25
+PASS  America/New_York 1 Jan 1 00:00:30: today is 2027-01-01
+PASS  America/New_York 1 Jan 1: job Fri Glass Due Today
+PASS  America/New_York 1 Jan 1: job New Year Once Due Today
+PASS  America/New_York 1 Jan 1: job Yearly Due Today
+PASS  America/New_York 1 Jan 1: Today says Friday, January 1
+PASS  America/New_York 1 Jan 1: Today lists Fri Glass, New Year Once and Yearly
+PASS  America/New_York 1 Jan 1: nothing Overdue on Today but the never-done gear
+PASS  America/New_York 1 Jan 1: This Month and This Year start at $0
+PASS  America/New_York 1 ‹ from January 2027 is December 2026
+PASS  America/New_York 1 › from December 2026 is January 2027, and no further
+PASS  America/New_York 1 Last Month on Jan 1 is December 2026 (and free)
+PASS  America/New_York 1 Last Year on Jan 1 is 2026 and This Year 2027
+PASS  America/New_York 1 year step: 2027 ‹ 2026, › stops at 2027
+PASS  America/New_York 1 Free: November 2026 is Pro on Jan 1 (only Last Month of last year is free)
+PASS  America/New_York 1 Jan 1: Money tab opens on January 2027
+PASS  America/New_York 1 a sale logged Jan 1 00:00:30 is dated 2027-01-01
+PASS  America/New_York 1 Jan 1: This Year In $10 after it
+PASS  America/New_York 1 Jan 1: journal Last Year = Jan 1 – Dec 31 2026 ("2026")
+PASS  America/New_York 1 Jan 1: journal This Year = Jan 1 2027 only ("2027 So Far")
+INFO  America/New_York 1 journal files: siphon-journal-all-tanks-2026.pdf · siphon-journal-all-tanks-2027-so-far.pdf; pages 6 / 5
+PASS  America/New_York 1 Jan 1: Last Year's journal page 1 names 2026
+INFO  America/New_York 1 Last Year journal money amounts: ["$25","$140","$25","$140","$100","$40","$25","$140","$25"]
+PASS  America/New_York 1 Last Year journal: In $140 (Mar $100 + Dec $40), not Jan 1's $10
+PASS  America/New_York 1 Dec 31: journal This Year = all of 2026 so far
+PASS  America/New_York 2 trip saved
+PASS  America/New_York 2 plan made Dec 26: no reminder Dec 28 – Jan 2 (Back Jan 3 is the first day home)
+PASS  America/New_York 2 plan: Jan 3 2027 (Back) reminds
+PASS  America/New_York 2 2026-12-31T23:59:00: nothing Late/Overdue on Today or Tanks while away
+PASS  America/New_York 2 2027-01-01T00:01:00: nothing Late/Overdue on Today or Tanks while away
+PASS  America/New_York 2 2027-01-02T21:00:00: nothing Late/Overdue on Today or Tanks while away
+INFO  America/New_York 2 Jan 3 Today: TodaySunday, January 3👋 Welcome BackYou were away Dec 28 – Jan 2. 5 things are due now; the days away don't count as late. Water Test · Reef20% Water Change · Pond30% Water Change · ReefFeed · ReefFeed · SummerGot It0 Of 5 Done Due NowWater TestReef · Overdue 1026dWater Change · 2 TanksPond, ReefDoneFeedingFeed · 2 TanksReef, SummerDone
+PASS  America/New_York 2 Jan 3: Welcome Back
+PASS  America/New_York 2 Jan 3: Reef's water change is due, not 'Overdue 4d' (the trip's days left out)
+PASS  America/New_York 3 Reef's water change (real Jan 1, Friday) moves to Sat Jan 2
+PASS  America/New_York 3 Jan 2: Due Today (Maintenance Day), not Overdue
+PASS  America/New_York 3 plan: no water change line on Jan 1
+PASS  America/New_York 4 Dec 31 2027: This Year In $30 (not 2026's $20)
+PASS  America/New_York 4 Jan 1 2028: This Year $0, Last Year 2027 $30
+PASS  America/New_York 4 Jan 1 2028: Year picker 2028, 2027, 2026
+PASS  America/New_York 4 Jan 1 2028: Reef's water change Due Today (Dec 25 + 7)
+PASS  America/New_York 4 Jan 1 2028: tank age 46 mo (Feb 29 2024)
+INFO  America/New_York 5 2028 Feb 27 jobs: [{"name":"Month From 29","next":"2028-02-29","left":2},{"name":"Month From 31","next":"2028-02-29","left":2},{"name":"Every 12 Months","next":"2028-02-28","left":1},{"name":"Tue Job","next":"2028-02-22","left":-5}]
+PASS  America/New_York 5 2028: monthly from Jan 29 → Feb 29
+PASS  America/New_York 5 2028: monthly from Jan 31 → Feb 29 (last day)
+PASS  America/New_York 5 2028: every 12 months from Feb 28 last year → Feb 28 2028
+PASS  America/New_York 5 2028-02-29: Reef water change (Feb 22 + 7) is Due Today
+PASS  America/New_York 5 2028: plan has no Feb 29 day missing
+PASS  America/New_York 5 2028: plan days at 09:00
+PASS  America/New_York 5 2028-03-01: water change Overdue 1d
+PASS  America/New_York 5 Mar 1 2028: tank age 48 mo (Feb 29 2024, four years)
+INFO  America/New_York 5 2027 Feb 27 jobs: [{"name":"Month From 29","next":"2027-02-28","left":1},{"name":"Month From 31","next":"2027-02-28","left":1},{"name":"Every 12 Months","next":"2027-02-28","left":1},{"name":"Tue Job","next":"2027-02-23","left":-4}]
+PASS  America/New_York 5 2027: monthly from Jan 29 → Feb 28
+PASS  America/New_York 5 2027: monthly from Jan 31 → Feb 28 (last day)
+PASS  America/New_York 5 2027: every 12 months from Feb 28 last year → Feb 28 2027
+PASS  America/New_York 5 2027-02-28: Reef water change (Feb 22 + 7) is Due Tomorrow (Mar 1)
+PASS  America/New_York 5 2027: plan has no Feb 29 day made up
+PASS  America/New_York 5 2027: plan days at 09:00
+PASS  America/New_York 5 2027-03-01: water change Due Today
+s-dates America/New_York: 0 failed

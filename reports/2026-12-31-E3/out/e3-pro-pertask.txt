@@ -1,0 +1,7 @@
+2 tanks fed daily (Pro, One Per Task): 14 of 14 days have per-task reminders · 01-04:2 01-05:2 01-06:2 01-07:2 01-08:2 01-09:2 01-10:2 01-11:4 01-12:4 01-13:4 01-14:4 01-15:4 01-16:4 01-17:4
+  first day's summary: Feeding Due: Tank 1, Tank 2
+3 tanks fed daily (Pro, One Per Task): 7 of 14 days have per-task reminders · 01-04:3 01-05:3 01-06:3 01-07:3 01-08:3 01-09:3 01-10:3 01-11:0 01-12:0 01-13:0 01-14:0 01-15:0 01-16:0 01-17:0
+  first day's summary: Feeding Due: Tank 1, Tank 2, Tank 3
+6 tanks fed daily (Pro, One Per Task): 0 of 14 days have per-task reminders · 01-04:0 01-05:0 01-06:0 01-07:0 01-08:0 01-09:0 01-10:0 01-11:0 01-12:0 01-13:0 01-14:0 01-15:0 01-16:0 01-17:0
+  first day's summary: Feeding Due: Tank 1, Tank 2, Tank 3 +3
+  ✗ Phone Reminders says a busy day is one summary: "Phone Reminders A notification when a water change, feeding, test, dose or gear clean is due, or a supply runs low. It never needs the internet. Remind Me At Turn Off Phone Reminders Next Reminder: Mon, Jan 4 At 7:00 AM. Remind Me About Water ChangesTop Offs🍤 FeedingGearDosesTests🩹 TreatmentsUsual Rhythm Quiet Days SunMonTueWedThuFriSat Reminders come every day something is due. Notifications On"

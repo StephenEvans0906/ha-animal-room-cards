@@ -1,0 +1,13 @@
+A. Log A Clutch on Maize (corn snake): Father box shows "Noodle" (options: Not Recorded / Noodle / Not One Of Mine (Type The Name))
+✗ A. no father is picked for her by itself (Noodle is a ball python and was never paired with her)
+A. saved clutch: ✅ Logged: Maize Clutch Laid · 12 Eggs · mateId "noodle" what "Noodle"
+✗ A. the clutch is saved with no father unless one was picked
+A. hatchlings sheet: Hatchlings: Maize × NoodleEach one is added with Corn Snake, Maize as mother, Noodle as father and Today as its hatch day. Change any name first.Free keeps up to 5 active animals: 
+A. Log Pairing on Maize: Paired With shows "Noodle"
+✗ A. Log Pairing doesn't preselect a male of another species
+B. Mar 12, Eve: ✅ Logged: Eve In Blue · Feeding Paused Until The Shed
+B. Mar 25 pre-lay sheds: Eve "Pre-lay Shed Today, Feeding Paused", Ada "Pre-lay Shed Today, Feeding Paused"
+B. Apr 20 after the clutches: Eve "Feed Overdue Since Mar 26" · Ada "Next Feed Apr 27"
+B. Today: Today🍽️ Fed While You Were Away?One feed is several days overdue. If someone fed while you were away, pick the days and log them in one go.Not NowPick DaysNeeds DoingEveFeed Overdue 25dFeed Overdue Since Mar 26FedFedRefusedFed With…RegurgitatedComing Up This 
+✗ B. Eve (logged In Blue before her pre-lay shed) gets the same first feed after laying as Ada
+✗ B. no "Fed While You Were Away?" card: nobody was away, she just laid

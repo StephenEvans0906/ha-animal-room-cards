@@ -1,0 +1,66 @@
+# p8-household
+     [2026-11-01] — phone A (Sam) —
+ok   [2026-11-01] A: 4 animals
+     [2026-11-01] B's restore sheet: Restore This Backup?4 Animals, 5 Log Entries, 1 Feeder Sizes.Everything on this phone now is replaced.CancelRestore
+ok   [2026-11-01] B restored A's 4 animals and the freezer :: 4 {"Small Mouse":30}
+     [2026-11-10] A: Kernel shed ✅ Logged: Kernel Shed: Complete (One Piece)
+     [2026-11-13] B: bought 20 mice ✅ Bought 20 Small Mouse
+     [2026-11-16] B: added Nugget ✅ Added Nugget
+     [2026-11-22] after 3 weeks: A has 16 entries (11 new), freezer {"Small Mouse":25}; B has 24 (19 new), freezer {"Small Mouse":50}, 5 animals
+     [2026-11-22] A's restore sheet for B's backup: Restore This Backup?5 Animals, 24 Log Entries, 1 Feeder Sizes.Everything on this phone now is replaced.CancelRestore
+CONFUSE [2026-11-22] A's restore sheet for B's backup says only "Everything on this phone now is replaced": nothing tells Sam that 11 entries logged on this phone (Kernel's and Bowie's feeds, the shed) aren't in Alex's file and will go
+     [2026-11-22] A after restoring B's backup: 24 entries; 11 of A's entries gone (0 sheds left); freezer {"Small Mouse":50}
+ok   [2026-11-22] restoring the other phone's backup drops this phone's own entries (as the sheet warns) :: 11
+ok   [2026-11-22] Undo Restore brings A's own data back :: true 16 vs 16
+     [2026-11-22] B's Animals CSV head: ﻿Name,Species,Morph,Sex,Hets,Acquired,Feeds Every (Days),Prey,Freezer Feeder,Enclosure,Breeder / Source,Last Fed,Last Shed,Weight (g),Weight (oz),Archived,Notes,Day Temps,Night Temps,Humidity,Lineage,Enclosure Type,Enclosure Size,Feeding Mode,Last Weighed
+     [2026-11-22] B's Log CSV head: ﻿Date,Animal,What,Details,Weight (g),Prey,Prey Weight (g),Shed,Freezer Item,Quantity,Note
+     [2026-11-22] A imports B's Animals CSV: Import A Spreadsheetcorkbark-animals.csv🦎 A List Of Animals🦎 1 New Animal: Nugget↩️ 4 Rows Already On This Phone (Skipped)Columns Read: Name, Species, Morph, Sex, Hets, Acquired, Feeds Every (Days), Prey, Freezer Feeder, Enclosure, Breeder / Source, Last Fed, Last Shed, Weight (g), Archived, Notes, Day Temps, Night Temps, Humidity, Lineage, Enclosure Type, Enclosure Size, Feeding Mode, Last Weig → ✅ Imported 1 Animal 
+     [2026-11-22] A imports B's Log CSV: Import A Spreadsheetcorkbark-log.csv📓 Feeds, Sheds And Weights⚠️ Not Used: What, Freezer Item, Note📓 18 FeedsNov 2, 2026 To Nov 22, 2026↩️ 2 Rows Already On This Phone (Skipped)⚠️ 4 Rows SkippedRow 10: No Animal NameRow 21: No Animal NameRow 24: Nothing To LogRow 25: Nothing To LogColumns Read: Date, Animal, Details, Weight (g), Prey, Prey Weight (g), Shed, QuantityAdds to what's on this phone;  → ✅ Imported 18 Entries 
+     [2026-11-22] after the CSV imports: A has 34 entries (was 16); Freckles + Sunny feeds on A 18 of B's 18; Nugget on A: true; A's freezer {"Small Mouse":25} (B bought 20)
+ok   [2026-11-22] the CSV merge: B's lizard feeds land on A once each :: 18/18, 0 doubled
+FAIL [2026-11-22] …and B's mouse purchase reaches A's freezer :: A 25 vs B 50
+     [2026-11-29] Sunday 2026-11-29: B restores A's backup, 26 of B's entries gone
+     [2026-12-06] Sunday 2026-12-06: B restores A's backup, 8 of B's entries gone
+     [2026-12-13] Sunday 2026-12-13: B restores A's backup, 8 of B's entries gone
+     [2026-12-20] Sunday 2026-12-20: B restores A's backup, 8 of B's entries gone
+     [2026-12-27] Sunday 2026-12-27: B restores A's backup, 8 of B's entries gone
+     [2026-12-31] 5 weeks of Sunday restores: 58 entries Alex logged on B are gone (Sunny's and Nugget's feeds were only on B)
+GIVEUP [2026-12-31] two people can't keep one collection: there's no merge or sync between phones; every restore replaces, so the other phone's entries are lost (58 of Alex's in 5 weeks); the CSV import brings feeds back but not the freezer or money
+ok   [2026-12-31] no thrown errors (A)
+ok   [2026-12-31] no thrown errors (B)
+
+## Gave up (1)
+[2026-12-31] two people can't keep one collection: there's no merge or sync between phones; every restore replaces, so the other phone's entries are lost (58 of Alex's in 5 weeks); the CSV import brings feeds back but not the freezer or money
+
+## Confusing (1)
+[2026-11-22] A's restore sheet for B's backup says only "Everything on this phone now is replaced": nothing tells Sam that 11 entries logged on this phone (Kernel's and Bowie's feeds, the shed) aren't in Alex's file and will go
+
+## Thrown errors (0)
+
+## Synthetic taps / missing fields (0, 0 distinct)
+
+## Timings
+cold start                   n=    1 median=410.8ms p95=410.8ms max=410.8ms
+tab:more                     n=    1 median=138.1ms p95=138.1ms max=138.1ms
+more:freezer                 n=    1 median=34.5ms p95=34.5ms max=34.5ms
+fzadd                        n=    1 median=46.0ms p95=46.0ms max=46.0ms
+add feeder                   n=    1 median=33.6ms p95=33.6ms max=33.6ms
+tab:animals                  n=    5 median=6.3ms p95=45.5ms max=45.5ms
+open add                     n=    4 median=95.9ms p95=107.5ms max=107.5ms
+add animal                   n=    4 median=10.2ms p95=14.5ms max=14.5ms
+add animal (save)            n=    4 median=133.9ms p95=199.9ms max=199.9ms
+day change redraw            n=   60 median=43.6ms p95=75.2ms max=114.7ms
+tab:today                    n=   60 median=2.3ms p95=32.0ms max=47.2ms
+Fed                          n=   27 median=1.7ms p95=2.2ms max=2.3ms
+open animal                  n=    1 median=164.2ms p95=164.2ms max=164.2ms
+open log                     n=    1 median=36.0ms p95=36.0ms max=36.0ms
+pick kind                    n=    1 median=84.7ms p95=84.7ms max=84.7ms
+pick                         n=    1 median=1.5ms p95=1.5ms max=1.5ms
+log shed                     n=    1 median=5.3ms p95=5.3ms max=5.3ms
+restore                      n=    1 median=7.4ms p95=7.4ms max=7.4ms
+undo                         n=    1 median=1.7ms p95=1.7ms max=1.7ms
+import corkbark-animals.csv  n=    1 median=31.1ms p95=31.1ms max=31.1ms
+import corkbark-log.csv      n=    1 median=6.8ms p95=6.8ms max=6.8ms
+
+
+1 FAIL / 8 checks

@@ -1,0 +1,34 @@
+siphon     form  Fold: cover → open → cover                 884x1104: open, text kept, focus kept, nav rail, dialogs | 344x882: open, text kept, focus kept, nav bar, phone sheets
+siphon     form  iPad 11: portrait → landscape → portrait   1194x834: open, text kept, focus kept, nav rail, dialogs | 834x1194: open, text kept, focus kept, nav bar, dialogs
+siphon     form  iPad 11: Split View 834 → 507 → 320 → 834  507x1194: open, text kept, focus kept, nav bar, phone sheets | 320x1194: open, text kept, focus kept, nav bar, phone sheets | 834x1194: open, text kept, focus kept, nav bar, dialogs
+siphon     form  Fold open sideways → cover                 344x882: open, text kept, focus kept, nav bar, phone sheets | 1104x884: open, text kept, focus kept, nav rail, dialogs
+siphon     form  Android tablet sideways: keyboard opens, closes 1280x420: open, text kept, focus kept, nav bar, phone sheets | 1280x800: open, text kept, focus kept, nav rail, dialogs
+siphon     sheet Fold: cover → open → cover                 (no text box) 884x1104: open, text (no box), focus on div#logsheett, nav rail, dialogs | 344x882: open, text (no box), focus on div#logsheett, nav bar, phone sheets
+siphon     sheet iPad 11: portrait → landscape → portrait   (no text box) 1194x834: open, text (no box), focus on div#logsheett, nav rail, dialogs | 834x1194: open, text (no box), focus on div#logsheett, nav bar, dialogs
+siphon     sheet iPad 11: Split View 834 → 507 → 320 → 834  (no text box) 507x1194: open, text (no box), focus on div#logsheett, nav bar, phone sheets | 320x1194: open, text (no box), focus on div#logsheett, nav bar, phone sheets | 834x1194: open, text (no box), focus on div#logsheett, nav bar, dialogs
+siphon     sheet Fold open sideways → cover                 (no text box) 344x882: open, text (no box), focus on div#logsheett, nav bar, phone sheets | 1104x884: open, text (no box), focus on div#logsheett, nav rail, dialogs
+siphon     sheet Android tablet sideways: keyboard opens, closes (no text box) 1280x420: open, text (no box), focus on div#logsheett, nav bar, phone sheets | 1280x800: open, text (no box), focus on div#logsheett, nav rail, dialogs
+corkbark   form  Fold: cover → open → cover                 884x1104: open, text kept, focus kept, nav bar | 344x882: open, text kept, focus kept, nav bar
+corkbark   form  iPad 11: portrait → landscape → portrait   1194x834: open, text kept, focus kept, nav bar | 834x1194: open, text kept, focus kept, nav bar
+corkbark   form  iPad 11: Split View 834 → 507 → 320 → 834  507x1194: open, text kept, focus kept, nav bar | 320x1194: open, text kept, focus kept, nav bar | 834x1194: open, text kept, focus kept, nav bar
+corkbark   form  Fold open sideways → cover                 344x882: open, text kept, focus kept, nav bar | 1104x884: open, text kept, focus kept, nav bar
+corkbark   form  Android tablet sideways: keyboard opens, closes 1280x420: open, text kept, focus kept, nav bar | 1280x800: open, text kept, focus kept, nav bar
+corkbark   sheet Fold: cover → open → cover                 884x1104: open, text kept, focus kept, nav bar | 344x882: open, text kept, focus kept, nav bar
+corkbark   sheet iPad 11: portrait → landscape → portrait   1194x834: open, text kept, focus kept, nav bar | 834x1194: open, text kept, focus kept, nav bar
+corkbark   sheet iPad 11: Split View 834 → 507 → 320 → 834  507x1194: open, text kept, focus kept, nav bar | 320x1194: open, text kept, focus kept, nav bar | 834x1194: open, text kept, focus kept, nav bar
+corkbark   sheet Fold open sideways → cover                 344x882: open, text kept, focus kept, nav bar | 1104x884: open, text kept, focus kept, nav bar
+corkbark   sheet Android tablet sideways: keyboard opens, closes 1280x420: open, text kept, focus kept, nav bar | 1280x800: open, text kept, focus kept, nav bar
+leaflitter form  Fold: cover → open → cover                 884x1104: open, text kept, focus kept, nav bar | 344x882: open, text kept, focus kept, nav bar
+leaflitter form  iPad 11: portrait → landscape → portrait   1194x834: open, text kept, focus kept, nav bar | 834x1194: open, text kept, focus kept, nav bar
+leaflitter form  iPad 11: Split View 834 → 507 → 320 → 834  507x1194: open, text kept, focus kept, nav bar | 320x1194: open, text kept, focus kept, nav bar | 834x1194: open, text kept, focus kept, nav bar
+leaflitter form  Fold open sideways → cover                 344x882: open, text kept, focus kept, nav bar | 1104x884: open, text kept, focus kept, nav bar
+leaflitter form  Android tablet sideways: keyboard opens, closes 1280x420: open, text kept, focus kept, nav bar | 1280x800: open, text kept, focus kept, nav bar
+leaflitter sheet Fold: cover → open → cover                 (no text box) 884x1104: open, text (no box), focus on div#isosheett, nav bar | 344x882: open, text (no box), focus on div#isosheett, nav bar
+leaflitter sheet iPad 11: portrait → landscape → portrait   (no text box) 1194x834: open, text (no box), focus on div#isosheett, nav bar | 834x1194: open, text (no box), focus on div#isosheett, nav bar
+leaflitter sheet iPad 11: Split View 834 → 507 → 320 → 834  (no text box) 507x1194: open, text (no box), focus on div#isosheett, nav bar | 320x1194: open, text (no box), focus on div#isosheett, nav bar | 834x1194: open, text (no box), focus on div#isosheett, nav bar
+leaflitter sheet Fold open sideways → cover                 (no text box) 344x882: open, text (no box), focus on div#isosheett, nav bar | 1104x884: open, text (no box), focus on div#isosheett, nav bar
+leaflitter sheet Android tablet sideways: keyboard opens, closes (no text box) 1280x420: open, text (no box), focus on div#isosheett, nav bar | 1280x800: open, text (no box), focus on div#isosheett, nav bar
+
+The kit's keyboard hold (appkit.js kbHold) and an iPad turning with a box focused in a bottom sheet:
+  corkbark   box focused; turned sideways (1194x834): min-height "" → turned back upright (834x1194): min-height "min(780px, 100%)" + k-kbhold
+  leaflitter box none in this sheet; turned sideways (1194x834): min-height "" → turned back upright (834x1194): min-height ""

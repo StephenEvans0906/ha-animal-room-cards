@@ -1,0 +1,6 @@
+logged: ⚠️ Logged, Out Of Range: Nitrate 310 ppm (Target 0–20 ppm) · Dutch 75
+Log tab ✏️: Edit Sun, Jan 3 · Dutch 75 · Dose · Excel · 2.5 ‖ Edit Sun, Jan 3 · Dutch 75 · Test · pH 6.6 · Nitrate 310 ppm
+Edit Entry boxes: le_date=2027-01-03 ; le_time=19:30 ; le_tankId=dutch-75 ; le_type=test ; le_p_temp= ; le_p_ph=6.6 ; le_p_nh3= ; le_p_no2= ; le_p_no3=310 ; le_p_gh= ; le_p_kh= ; le_note=
+save: ✅ Saved: Sun, Jan 3 · Dutch 75 · Test · pH 6.6 · Nitrate 31 ppm
+✓ nitrate now undefined
+Water tab: Last TestLast Tested Today · 7:30 PMpH (6–7.2)6.6Nitrate (0–20 ppm)31 ppm ⚠️Not Tested Yet: Temp, Ammonia, Nitrite, GH, KH

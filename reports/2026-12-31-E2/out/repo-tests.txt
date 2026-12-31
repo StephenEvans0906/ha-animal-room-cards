@@ -1,0 +1,11 @@
+test870: test870 ok
+test1930: test1930 ok: Corkbark and Leaflitter reminders keep their clock time after a time-zone change
+test2550: test2550 ok
+test2000: test2000 ok: Time Of Day on water tests (form default, saved time, same-day order, latest reading, Recent and Last Tested, Edit Entry)
+test2040: test2040 ok
+test2041: test2041 ok
+test2042: test2042 ok
+test2043: test2043 ok
+test310: test310 ok
+test311: test311 ok
+test312: test312 ok

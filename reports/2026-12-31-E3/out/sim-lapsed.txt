@@ -1,0 +1,129 @@
+---- # persona lapsed: Pro monthly that lapses (cancelled, ends Feb 14), keeps 3 tanks, subscribes again May 1
+2026-12-01 ✓ Pro from the monthly subscription | {"active":true,"reason":"play"}
+2026-12-01 ✓ added Main 75 | ✅ Added Main 75
+2026-12-01 ✓ added Shell Dwellers | ✅ Added Shell Dwellers
+2026-12-01 ✓ added Plant 20 | ✅ Added Plant 20
+2026-12-01 ✓ added Breeder 1 | ✅ Added Breeder 1
+2026-12-01 ✓ added Breeder 2 | ✅ Added Breeder 2
+2026-12-01 ✓ added Quarantine | ✅ Added Quarantine
+2026-12-01 ✓ Pro reminders on | ✅ Phone Reminders On: 7:00 AM On Days Something Is Due
+2027-01-20 store: subscription cancelled, runs until Feb 14
+2027-02-10 ℹ plan 4 days before Pro ends | ends 2027-02-14T00:00:00.000Z · 2027-02-11:0t 2027-02-12:0t 2027-02-13:0t 2027-02-14:0t 2027-02-15:0t 2027-02-16:0t 2027-02-17:0t 2027-02-18:0t 2027-02-19:0t 2027-02-20:0t 2027-02-21:0t 2027-02-22:0t 2027-02-23:0t
+2027-02-10 ✓ after the end date the plan is the free summary (no Log It) | [{"date":"2027-02-21","at":1803193200000,"remind":true,"title":"Siphon","lines":["12 Jobs Due Today: 30% Water Change · Breeder 1, 30% Water Change · Breeder 2, 30% Water Change · Main 75, 30% Water Change · Plant 20, +8 More"],"tasks":[]},{"date":"2027-02-22","at":1803279600000,"remind":true,"title
+2027-02-14 ✓ Pro has ended on Feb 14 | {"active":false,"reason":"play"}
+2027-02-14 ℹ Feb 14: what she sees | modal actives · toast "⚠️ Siphon Pro Has Ended On This Google Account: Back To Siphon Free (Nothing Is Deleted). If A Payment Failed, Update Your Payment Method, Then Tap Restore Purchase" · Siphon Pro EndedEverything stays on your phone. Pick the 3 tanks you want to keep using; the rest are paused, read-only, until you subscribe again. You can change your 3 once every 30 days.Main 75Shell DwellersPlant 20Breeder 1Breeder 2Quarantine3 Of 3 PickedKeep These 3
+2027-02-14 ✓ Siphon Pro Ended: pick 3 tanks | actives
+2027-02-14 ℹ picked for her (most used) | ✓Main 75, ✓Shell Dwellers, ✓Plant 20
+2027-02-14 ℹ Keep These 3 | ✅ Active Tanks: Main 75, Breeder 1, Breeder 2
+2027-02-14 ✓ reminders are now the free daily summary | {"free":true,"pro":true,"d0":{"date":"2027-02-14","at":1802588400000,"remind":true,"title":"Siphon","lines":["3 Jobs Due Today: Feed · Breeder 1, Feed · Breeder 2, Feed · Main 75"],"tasks":[]}}
+2027-02-14 ✓ Quarantine is paused | {"paused":true}
+2027-02-14 ✓ nothing deleted when Pro ended | 456 entries
+2027-02-16 ℹ a paused tank's page | Siphon: Tanks6Tanks0Due Today0Overdue—LivestockTanks 6Supplies Your Tanks Breeder 120 galWater Change In 1d Breeder 220 galWater Change In 1d Main 7520 galWater Change In 1d Plant 2020 gal Pro EndedPaused: Read-Only Quarantine20 gal Pro EndedPaused: Read-Only Shell Dwellers20 gal Pro EndedPaused: Re
+2027-02-16 ✓ a water change on a paused tank isn't saved
+2027-02-16 ℹ Water Change on a paused tank | undefined · Quarantine20 gal · FishPaused: Read-OnlyGet Siphon ProChange Active Tanks OverviewWaterLivestockLog ⏸️ Paused: Siphon Pro ended. You can look at Quarantine, share it and export it, but nothing new is logged on it.EquipmentNo Equipment YetAdd a filter or heater to get cleaning reminders.Add Equipment
+2027-02-16 ℹ More: Phone Reminders row | Phone RemindersDaily Summary · 7:00 AM
+2027-02-16 ℹ Money (now Free) | MoneyMoney Purchase Sale No Money Logged YetPurchases and sales you log add up here.Log A Purchase Log A Sale Tank Journal
+2027-05-01 ℹ More › Siphon Pro | Siphon Pro Open Siphon On This Phone 6Tanks 654Log Entries 0Supplies 6 Active, 0 Archived Automatic Backup: Apr 29, 2027, 7:10 AM · No Photos · Older: Apr 21, 2027, 7:10 AM Restore Automatic Backup Re
+2027-05-01 ℹ Pro sheet as it opens | Siphon Pro Everything in Siphon, for every tank. No account, no ads. Best Value · Save 58%Yearly$9.99 / Year Monthly$1.99 / Month Lifetime$14.99One Payment Unlimited tanks (Siphon Free covers 3 active tanks) Past years in Money: Last Year, All Time and each of their months Phone reminders for each t
+2027-05-01 ℹ Pro sheet with the store's prices | Siphon Pro Everything in Siphon, for every tank. No account, no ads. Best Value · Save 58%Yearly$9.99 / Year Monthly$1.99 / Month Lifetime$14.99One Payment Unlimited tanks (Siphon Free covers 3 active tanks) Past years in Money: Last Year, All Time and each of their months Phone reminders for each task, with Log It and Snooze, when a water change, feeding, test, dose or gear clean is due, or a supply runs low (Siphon Free sends one summary a day) Log tasks right from your home screen widget Wate
+2027-05-01 ℹ Buy button | Subscribe For $1.99 / Month
+2027-05-01 ✓ Pro again after buying | {"active":true,"reason":"play"} · ⭐ Siphon Pro Is Back: Every Tank Is Active Again
+2027-05-01 ✓ every tank active again |  · ⭐ Siphon Pro Is Back: Every Tank Is Active Again
+2027-05-01 ✓ nothing lost while Free | 654 vs 456
+2027-05-01 ✓ reminders are per-task again | {}
+2027-06-18 ℹ end | 948 entries · pro true
+
+## timings (ms)
+{
+ "coldStart": {
+  "n": 36,
+  "median": 568,
+  "p90": 813,
+  "max": 1273,
+  "firstFifthAvg": 817,
+  "lastFifthAvg": 517
+ },
+ "tab:tanks": {
+  "n": 207,
+  "median": 36,
+  "p90": 45,
+  "max": 136,
+  "firstFifthAvg": 37,
+  "lastFifthAvg": 34
+ },
+ "addTankOpen": {
+  "n": 6,
+  "median": 397,
+  "p90": 557,
+  "max": 557,
+  "firstFifthAvg": 557,
+  "lastFifthAvg": 398
+ },
+ "addTankSave": {
+  "n": 6,
+  "median": 497,
+  "p90": 768,
+  "max": 768,
+  "firstFifthAvg": 768,
+  "lastFifthAvg": 497
+ },
+ "tab:more": {
+  "n": 3,
+  "median": 18,
+  "p90": 21,
+  "max": 21,
+  "firstFifthAvg": 18,
+  "lastFifthAvg": 21
+ },
+ "resume": {
+  "n": 141,
+  "median": 451,
+  "p90": 465,
+  "max": 610,
+  "firstFifthAvg": 452,
+  "lastFifthAvg": 451
+ },
+ "tab:today": {
+  "n": 108,
+  "median": 32,
+  "p90": 46,
+  "max": 79,
+  "firstFifthAvg": 46,
+  "lastFifthAvg": 30
+ },
+ "today:logAll": {
+  "n": 125,
+  "median": 32,
+  "p90": 44,
+  "max": 74,
+  "firstFifthAvg": 38,
+  "lastFifthAvg": 30
+ },
+ "openTank": {
+  "n": 200,
+  "median": 135,
+  "p90": 163,
+  "max": 245,
+  "firstFifthAvg": 131,
+  "lastFifthAvg": 135
+ },
+ "quick:feed": {
+  "n": 198,
+  "median": 8,
+  "p90": 9,
+  "max": 16,
+  "firstFifthAvg": 7,
+  "lastFifthAvg": 7
+ },
+ "tab:money": {
+  "n": 1,
+  "median": 50,
+  "p90": 50,
+  "max": 50,
+  "firstFifthAvg": 50,
+  "lastFifthAvg": 50
+ }
+}
+## sizes
+{"tanks.json":4129,"log.json":300452}
+## wall 437992 ms
