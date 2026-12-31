@@ -3,6 +3,15 @@ name: App purchase notice links
 # making a new Home Assistant webhook. Prints only whether Apple kept it, never the link.
 on:
   workflow_dispatch:
+    inputs:
+      test_only:
+        description: "Only ask Apple for test notices (Corkbark,Leaflitter or empty for all three)"
+        required: false
+        default: ""
+      test:
+        description: "Ask Apple for test notices instead of setting the link"
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
@@ -20,4 +29,6 @@ jobs:
           ISSUER: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
           KEY_P8: ${{ secrets.APP_STORE_CONNECT_KEY_P8 }}
           NEW_URL: ${{ secrets.SIPHON_STATUS_URL }}
-        run: node scripts/siphon-status-url.js
+          TEST: ${{ inputs.test }}
+          APPS: ${{ inputs.test_only }}
+        run: if [ "$TEST" = "true" ]; then node scripts/app-notice-test.js; else node scripts/siphon-status-url.js; fi
