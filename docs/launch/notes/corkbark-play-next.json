@@ -242,6 +242,10 @@
     "37039e5a": {
       "subject": "Corkbark and Leaflitter: a short sheet keeps its place when the keyboard closes; full-screen forms keep their title and Save row clear of the fields",
       "covers": "Many fixes"
+    },
+    "5d17d50a": {
+      "subject": "Corkbark Pro: the temp tile opens Add A Govee Sensor when there's no reading or sensor",
+      "covers": "Many fixes"
     }
   }
 }
