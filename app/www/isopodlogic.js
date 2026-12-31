@@ -26,7 +26,7 @@ const countParse = (v) => {
   const raw = String(v == null ? "" : v).trim();
   if (!raw) return { n: null, text: "" };
   const thou = (x) => x.replace(/\b(\d{1,3})((?:[, ]\d{3})+)\b/g, (m, a, b) => a + b.replace(/[, ]/g, ""));
-  let t = thou(raw.toLowerCase()).replace(/^(~|≈|about\s*|approx\.?\s*|around\s*|\+)/, "").trim();
+  let t = thou(raw.toLowerCase()).replace(/^(~|≈|about\s*|approximately\s+|approx\.?\s*|around\s*|maybe\s+|roughly\s+|probably\s+|nearly\s+|almost\s+|est\.?\s+|estimated\s+|\+)/, "").replace(/^(~|about\s+|around\s+)/, "").trim();
   for (let i = 0; i < 2 && COUNT_WORDS.test(t); i++) t = t.replace(COUNT_WORDS, "").trim();
   t = t.replace(/\+$/, "").trim();
   let n = null;
