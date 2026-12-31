@@ -123,10 +123,27 @@ ReptiTrak and similar; Leaflitter vs spreadsheets and isopod trackers). What's m
 what takes more taps than it should, wording that's unclear, anything inconsistent between the three apps (Rule 0),
 Title Case labels, never "WC" or "tick". Rank the top 10 changes per app by how much a real keeper would care.
 
-## R13. Re-check the E fixes (⏸ until Claude marks it ready)
-Re-run every E repro and confirm/ each fix; anything that worked before and doesn't now is a blocker. Hunt each fixed
-problem's whole class once more.
+## R13a. Re-check the E1-E7 fixes (Ready: main 2bcff42b or later; about 50 credit)
+Credit check (Stephen, Dec 31): 215 of 500 used by E1-E14, so about 285 left this week. Budget below keeps about 60 in reserve.
+The E1-E7 fixes are merged (helper reports: claude/e-siphon, e-corkbark, e-govee, e-leaflitter, e-shared; tests 6400-6606).
+Re-run every E1-E7 repro and confirm each fix; anything that worked before and doesn't now is a blocker. Hunt each fixed
+problem's whole class once more. Not fixed on purpose (Stephen's call pending, don't re-report): E3 #5 Planned tanks in
+the Free count, E3 #2 the 5-reminder cap, E2 #5 Feb 29 age rule, E4 #12 hatchlings at the limit, E4 #15 Log Only feeding,
+E4 #16 Govee card on Free, E5 #6 Free wording, E6 #10 Cloud unit guess, Lights On / Off field, E7 #4 Android tablet flip.
+
+## E15. Regression sweep after 60+ fixes (Ready: main 2bcff42b or later; about 40 credit)
+About 60 fixes landed in one afternoon from five helpers working side by side. Walk each app's everyday flows end to end
+(first run, add, log, Today, reminders, Money, backup and restore, Pro sheet, More) on a phone and an iPad size, looking
+only for things that used to work and now don't, or two fixes that fight each other. Compare with the store builds.
+
+## E16. Two phones, one keeper (Ready: main 2bcff42b or later; about 30 credit)
+Cloud Backup and Restore between two phones in all three apps, Siphon's Home Assistant sync both ways, a restore onto a
+phone that already has data, an older app reading a newer backup, and Pro bought on one phone then restored on the other.
+
+## R13b. Re-check the E8-E14 fixes (⏸ until Claude marks it ready; about 60 credit)
+Same as R13a for E8-E14, once those fixes are merged (helpers claude/f-siphon, f-corkbark, f-leaflitter, f-perf, f-shared).
+Re-run Duet's E11 benchmarks and report before/after numbers.
 
 ## R14. Final go / no-go on the release candidate (Jan 7, the last day's credit)
-The build Claude names in the queue: re-run R13's repros, one full pass per app on the areas changed this week, upgrades
+The build Claude names in the queue: re-run R13a/R13b's repros, one full pass per app on the areas changed this week, upgrades
 from every store build, and a plain GO / NO-GO per app per store for the Jan 8-9 submission.
