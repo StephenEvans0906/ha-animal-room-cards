@@ -174,10 +174,12 @@ button.k-row-main { align-self: stretch; min-height: 48px; cursor: pointer; }
   // Fold and tablet (840 and wider) keep a centered dialog (AGENTS.md "Fold and tablet").
   const SHEET = `
 .k-scrim, div.k-scrim { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 50; display: flex; flex-direction: column; align-items: stretch; justify-content: flex-end; box-sizing: border-box;
-  margin: 0; padding: calc(var(--k-it) + var(--k-sp2)) var(--ir, 0px) var(--k-sheet-b, 0px) var(--il, 0px); background: rgba(0,0,0,.62); overflow: hidden; backdrop-filter: none; }
+  margin: 0; padding: calc(var(--k-it) + var(--k-sp2)) var(--ir, 0px) var(--k-sheet-b, 0px) var(--il, 0px); background: rgba(0,0,0,.62); overflow: hidden; overflow: clip; backdrop-filter: none; } /* (clip: never a scroll box, so focusing a box can't scroll the sheet up inside it) */
 .k-scrim:has(> .k-full) { padding: 0 var(--ir, 0px) 0 var(--il, 0px); background: var(--k-bg); overflow-y: auto; overscroll-behavior: contain; justify-content: flex-start; }
 .k-sheet, div.k-sheet { position: relative; box-sizing: border-box; width: 100%; max-width: 640px; max-height: 100%; margin: auto auto 0; padding: 0 var(--k-sp4) calc(var(--k-sp4) + var(--k-ib));
   overflow-y: auto; overscroll-behavior: contain; border: 0; border-radius: var(--k-r4) var(--k-r4) 0 0; background: var(--k-surface); color: var(--k-ink); box-shadow: 0 -8px 24px rgba(0,0,0,.4); --k-sheet-bg: var(--k-surface); }
+.k-sheet.k-kbhold { display: flex; flex-direction: column; } .k-sheet.k-kbhold > * { flex: none; } .k-sheet.k-kbhold > .k-sheet-foot { margin-top: auto; } /* (held where the keyboard lifted it: kbHold) */
+.k-scrim > .k-full { flex: none; } /* (test6187: as tall as its form; shrunk to the screen, its sticky title scrolled away under the status bar and its Save row sat over the form's end) */
 .k-sheet::before { content: ""; display: block; width: 32px; height: 4px; margin: 10px auto 2px; border-radius: 2px; background: var(--k-muted); opacity: .5; }
 .k-full, div.k-full { position: relative; box-sizing: border-box; width: 100%; max-width: none; min-height: 100%; max-height: none; margin: 0; padding: 0 var(--k-sp4) 0;
   border: 0; border-radius: 0; background: var(--k-bg); color: var(--k-ink); box-shadow: none; overflow: visible; --k-sheet-bg: var(--k-bg); }
@@ -1085,9 +1087,34 @@ details.k-fsect > summary:focus-visible { outline: 2px solid var(--k-accent); ou
     doc.addEventListener("click", (e) => { const p = e.composedPath ? e.composedPath() : []; remember(p[0] && p[0].nodeType === 1 ? p[0] : e.target); closing(doc); }, true);
   }
 
+  // ---------- a bottom sheet stays where the keyboard lifted it (phone sweep, Dec 31 2026; test6186) ----------
+  // Corkbark and Leaflitter (.k-scrim > .k-sheet; Siphon lays its own sheets out). On Android the page gets shorter while
+  // the keyboard is up, so a short sheet with a text box rises with it; when the keyboard closed it dropped ~380px back to
+  // the bottom, the box being typed in going with it. Now the sheet keeps its top and grows down to the bottom instead
+  // (min-height, never past the screen: min()), its Cancel / Save row at the bottom, until it closes. The keyboard opening
+  // again lets it go first, so it rises above the keyboard as before.
+  function kbHold(doc) {
+    if (!doc || doc.__kkb || W.APPKIT_CARDS_ONLY || !W.addEventListener) return; doc.__kkb = true;
+    let lastH = W.innerHeight;
+    const sheets = () => { const out = []; for (const r of roots(doc)) r.querySelectorAll(".k-scrim > .k-sheet").forEach((s) => { if (shown(s)) out.push(s); }); return out; };
+    W.addEventListener("resize", () => {
+      const h = W.innerHeight, was = lastH; lastH = h;
+      if (h < was - 120) { // the keyboard opened: a sheet with the focused box remembers its top above the keyboard
+        const a = deepActive(doc);
+        for (const s of sheets()) { s.style.minHeight = ""; s.classList.remove("k-kbhold"); if (a && within(a, s) && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) s.__kkbTop = s.getBoundingClientRect().top; }
+      } else if (h > was + 120) { // it closed: keep that top
+        for (const s of sheets()) {
+          if (s.__kkbTop == null) continue;
+          const r = s.getBoundingClientRect(), grow = Math.round(r.top - s.__kkbTop);
+          if (grow > 0) { s.style.minHeight = `min(${Math.round(r.height + grow)}px, 100%)`; s.classList.add("k-kbhold"); }
+        }
+      }
+    });
+  }
+
   W.APPKIT = { version: 1, bigText, topModal, closing, css, mount, mounted, icon, deviceKind, deviceText, deviceWords, lineBtns, logRow, chipN, chips, viewSwitch, pref, stats, money, fab, rowIcons, ROW_IC, fsect, kitify, watch, stat, BTN_IC, hbtns, fitNav, fitWords, fitStats, fitParts, hero, empty, tiles, qmenu, qmenuBind, ICONS: P };
   // (the dashboard add-on dist/app-look.js sets APPKIT_CARDS_ONLY: its styles, all .k-* classes and --k-* colors, still go on the
   // page, but the look pass rewrites only its own cards, never Home Assistant's page)
   if (W.document && W.APPKIT_CARDS_ONLY) mount(W.document);
-  else if (W.document) { mount(W.document); a11yKeys(W.document); if (W.document.readyState === "loading") W.document.addEventListener("DOMContentLoaded", () => watch(W.document)); else watch(W.document); }
+  else if (W.document) { mount(W.document); a11yKeys(W.document); kbHold(W.document); if (W.document.readyState === "loading") W.document.addEventListener("DOMContentLoaded", () => watch(W.document)); else watch(W.document); }
 })();
