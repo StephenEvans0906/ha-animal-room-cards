@@ -68,7 +68,7 @@
   // ---------- what a bin needs today, and what was done today ----------
   // → [{bin, b, rack, jobs: [{k, label, ev, ic, late, done, due, job?}], fine, problem}] for the live colonies `mine` lets in
   function round(card, c, mine = () => true) {
-    const t = today(), live = c.live.filter((b) => mine(b.summary));
+    const t = today(), live = c.live.filter((b) => mine(b.summary)), keep = (st(card) && st(card).isoKeep && st(card).isoKeep.day === t && st(card).isoKeep.map) || {};
     let items = []; try { items = (card.dueSchedule(1)[0] || {}).items || []; } catch (e) { items = []; }
     // (around a trip its days don't count as late, as By Job says it: "Due Today", never "Overdue 12d" the day you're back)
     const R = app() && W.IsoRoom ? W.IsoRoom : null;
@@ -81,7 +81,10 @@
       for (const [k] of JOBS) {
         const due = items.find((it) => it.bin === name && it.kind === J[k].word && !it.job);
         const done = iso(d[J[k].field]) === t;
-        if (due || done) jobs.push({ k, label: J[k].label, ev: J[k].ev, ic: J[k].ic, late: due ? due.late || 0 : 0, done: done && !due, due: !!due });
+        // (a done chip tapped again is taken back and stays on the round for this session, so a stray tap can be put right
+        // with one more tap; it used to vanish when the job wasn't due, l-weekly25)
+        const kept = !!(keep[`${name}|${k}`]);
+        if (due || done || kept) jobs.push({ k, label: J[k].label, ev: J[k].ev, ic: J[k].ic, late: due ? due.late || 0 : 0, done: done && !due, due: !!due, kept: kept && !due && !done });
       }
       // the colony's own jobs (Add A Job): due now, or done today
       let own = []; try { own = card._jobsOf ? card._jobsOf(b) : []; } catch (e) { own = []; }
@@ -92,7 +95,7 @@
     }
     return out;
   }
-  const progress = (rows) => { let done = 0, total = 0; rows.forEach((r) => r.jobs.forEach((j) => { total++; if (j.done) done++; })); return { done, total }; };
+  const progress = (rows) => { let done = 0, total = 0; rows.forEach((r) => r.jobs.forEach((j) => { if (j.kept) return; total++; if (j.done) done++; })); return { done, total }; };
 
   // ---------- Today: the view switch, the progress line, the round ----------
   const todayView = () => (pref("todayView") === "job" ? "job" : "bin");
@@ -105,9 +108,9 @@
     const pc = Math.round((p.done / p.total) * 100);
     return `<div class="iso-tprog" role="status" aria-live="polite"><div class="iso-tprog-t"><b>${p.done.toLocaleString("en-US")} Of ${p.total.toLocaleString("en-US")} Done</b>${p.done === p.total ? `<span class="iso-tprog-ok">${kic("check", 18)}Round Done</span>` : ""}</div><div class="iso-tbar" aria-hidden="true"><i style="width:${pc}%"></i></div></div>`;
   }
-  const lateTxt = (j) => (j.done ? "Done" : j.late > 0 ? `Overdue ${j.late}d` : "Due Today");
+  const lateTxt = (j) => (j.done ? "Done" : j.kept ? "Not Done" : j.late > 0 ? `Overdue ${j.late}d` : "Due Today");
   function binHtml(r, grouped) {
-    const open = r.jobs.filter((j) => !j.done).length, allDone = r.jobs.length > 0 && !open;
+    const open = r.jobs.filter((j) => !j.done && !j.kept).length, allDone = r.jobs.length > 0 && !open;
     const chips = r.jobs.map((j) => `<button type="button" class="k-chip iso-tj${j.done ? " done" : ""}${!j.done && j.late > 0 ? " late" : ""}" data-tjob="${esc(j.k)}" data-bin="${esc(r.bin)}" aria-pressed="${j.done}" aria-label="${esc(`${j.label}: ${r.bin}, ${lateTxt(j)}`)}">${kic(j.ic, 18)}<span class="iso-tjl">${esc(j.label)}</span><small>${esc(lateTxt(j))}</small></button>`).join("");
     const fine = `<button type="button" class="k-chip iso-tj iso-tfine${r.fine ? " done" : ""}" data-tfine="${esc(r.bin)}" aria-pressed="${r.fine}" aria-label="${esc(`${FINE}: ${r.bin}`)}">${kic("eye", 18)}<span class="iso-tjl">${FINE}</span></button>`;
     const prob = r.problem ? `<button type="button" class="k-chip iso-tj late" data-qlog="Problem Cleared" data-bin="${esc(r.bin)}" aria-label="${esc(`Problem Cleared: ${r.bin}, ${r.problem}`)}">${kic("warn", 18)}<span class="iso-tjl">Problem Cleared</span><small>${esc((r.probSaid || String(r.problem).split(":").slice(-1)[0].trim()).slice(0, 40))}</small></button>` : "";
@@ -123,7 +126,7 @@
     const groups = new Map(), racks = busy.some((r) => r.rack);
     busy.forEach((r) => { const g = racks ? r.rack || "No Rack Set" : "Your Bins"; if (!groups.has(g)) groups.set(g, []); groups.get(g).push(r); });
     const sect = [...groups.entries()].map(([g, list], i) => {
-      const left = list.reduce((n, r) => n + r.jobs.filter((j) => !j.done).length, 0);
+      const left = list.reduce((n, r) => n + r.jobs.filter((j) => !j.done && !j.kept).length, 0);
       return `<div class="k-listhead iso-tsh"><h2 class="k-sect">${esc(g)}<small>${plural(list.length, "Bin")}</small></h2>${g === "No Rack Set" ? racksBtnHtml() : ""}${left ? `<button type="button" class="k-btn sec iso-talldone" data-talldone="${i}" aria-label="${esc(`Mark All Done: ${g}, ${plural(left, "Job")}`)}">${kic("check", 18)}Mark All Done</button>` : ""}</div>${list.map((r) => binHtml(r, racks)).join("")}`;
     }).join("");
     const idleHtml = idle.length ? `<details class="k-fsect iso-tidle"${st(card).isoTidle ? " open" : ""}><summary class="k-sect">Nothing Due<small>${plural(idle.length, "Bin")}</small></summary>${idle.map((r) => binHtml(r, false)).join("")}</details>` : "";
@@ -151,7 +154,11 @@
     if (j && j.done) { // a second tap: undo today's entry
       const id = j.job ? todayEntry(card, name, (d) => d.event === "Note" && d.job === j.job) : todayEntry(card, name, (d) => d.event === J[k].ev);
       if (!id) { card._toast("⚠️ Couldn't Find Today's Entry: Delete It From The Colony's History"); return false; }
-      return card._undo(I_LOG, id);
+      const s = st(card), t = today(); if (!s.isoKeep || s.isoKeep.day !== t) s.isoKeep = { day: t, map: {} }; s.isoKeep.map[`${name}|${k}`] = true;
+      const ok = await card._undo(I_LOG, id);
+      // (the chip stays, unstruck; the toast says so and Undo puts the entry back, l-weekly25's stray tap)
+      if (ok && card._toastAct) card._toastAct(`↩️ ${name}: ${j.label} Taken Back. The Chip Stays Here; Tap It Or Undo To Log It Again`, () => doJob(card, name, k));
+      return ok;
     }
     if (String(k).startsWith("job:")) return card._jobDone ? card._jobDone(b, k.slice(4)) : false;
     return logJob(card, name, k);
@@ -204,9 +211,9 @@
     for (const name of names) {
       const b = binOf(card, name); if (!b) continue;
       const r = round(card, { live: [b] })[0];
-      const look = fine && !r.fine && !r.problem && r.jobs.some((j) => !j.done);
+      const look = fine && !r.fine && !r.problem && r.jobs.some((j) => !j.done && !j.kept);
       for (const j of r.jobs) {
-        if (j.done) continue;
+        if (j.done || j.kept) continue; // (a chip taken back today is only there to put back by hand)
         if (j.job) { out.push({ bin: name, job: j.job }); continue; }
         const food = (j.k === "protein" || j.k === "calcium") && card._lastFoods ? card._lastFoods(name, j.ev)[0] : "";
         out.push({ bin: name, data: { event: j.ev, ...(food ? { what: food } : {}) } });
@@ -222,8 +229,8 @@
   }
   // Log All Due (Today's header, the Log sheet): every open job on the round, each such bin's Looks Fine with it, one save
   function dueList(card, c, mine = mineNow()) {
-    const rows = round(card, c, mine), names = rows.filter((r) => r.jobs.some((j) => !j.done)).map((r) => r.bin);
-    const n = rows.reduce((t, r) => t + r.jobs.filter((j) => !j.done).length, 0);
+    const rows = round(card, c, mine), names = rows.filter((r) => r.jobs.some((j) => !j.done && !j.kept)).map((r) => r.bin);
+    const n = rows.reduce((t, r) => t + r.jobs.filter((j) => !j.done && !j.kept).length, 0);
     return { names, n };
   }
   async function tendAll(card) {
