@@ -19,7 +19,7 @@ screenshots when something was confusing or broke, such as a button cut off on a
 was hard to undo. I fixed those as they came in and shipped several closed-test updates.
 
 **4. Summarize the feedback and how you collected it.**
-Through the testing service's report, screenshots and messages from keepers, and the app's Report A Problem screen.
+Through the testing service's report, screenshots and messages from keepers, and the app's Send Feedback screen.
 Themes: feeding days needed one-tap Refused and Shed; gravid and hatchling animals need feeding pauses; temperature and
 humidity history should be free; keepers wanted their own jobs on chosen days; importing from a spreadsheet had to bring
 everything; and Back should step back one screen instead of closing a form.
@@ -65,7 +65,7 @@ selling, and sent screenshots of anything confusing, such as text cut off on a f
 many taps. I fixed them and shipped several closed-test updates.
 
 **4. Summarize the feedback and how you collected it.**
-From the testing service's report, keepers' screenshots and messages, and the app's Report A Problem screen. Themes:
+From the testing service's report, keepers' screenshots and messages, and the app's Send Feedback screen. Themes:
 care rounds across many bins should be quicker; sellers need breeding reserves, claims, holds and shipping costs; trades
 and refunds belong apart from sales; problems should be described in plain words with what to do; and the free limit was
 too low for keepers who also culture springtails.
