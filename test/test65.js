@@ -155,14 +155,18 @@ const now = () => new Date(), pad = (n) => String(n).padStart(2, "0");
     h.$("remtoggle").click(); await tick(520);
     assert.ok(/Couldn't Set Phone Reminders: boom/.test(h.toastText()), h.toastText());
   }
-  // free build: Pro button, event, cancel
+  // free build (1.0.4): the daily summary is scheduled ("N Jobs Due Today: …"); Log It And Snooze opens the Pro sheet; Turn Off cancels
   {
-    const h = await boot(lists, { build: { number: 5, commit: "abcdef1234", date: "2026-12-17", store: "play" }, pref: { on: true, time: "09:00" } });
-    assert.strictEqual(h.$("remtoggle").textContent, "⭐ Phone Reminders Are Siphon Pro");
+    const h = await boot(lists, { build: { number: 5, commit: "abcdef1234", date: "2026-12-17", store: "play" }, pref: { on: true, time: "23:59" } });
+    await tick(2800);
+    assert.strictEqual(h.$("remtoggle").textContent, "Turn Off Phone Reminders");
+    assert.ok(h.calls.schedule.length >= 1 && /^\d+ Jobs? Due Today: /.test(h.calls.schedule[h.calls.schedule.length - 1].notifications[0].body), JSON.stringify(h.calls.schedule));
     let asked = null; h.w.document.addEventListener("siphon-pro", (e) => { asked = e.detail; });
-    const c0 = h.calls.cancel.length;
+    h.$("remgopro").click(); await tick(100);
+    assert.strictEqual(asked && asked.why, "reminders");
+    const c0 = h.calls.cancel.length, s0 = h.calls.schedule.length;
     h.$("remtoggle").click(); await tick(520);
-    assert.strictEqual(asked && asked.why, "reminders"); assert.ok(h.calls.cancel.length > c0, "reminders cancelled"); assert.strictEqual(h.calls.schedule.length, 0);
+    assert.ok(h.calls.cancel.length > c0, "reminders cancelled"); assert.strictEqual(h.calls.schedule.length, s0);
     assert.strictEqual(h.calls.request, 0);
   }
   // app start: reminders already on are scheduled once the card has data

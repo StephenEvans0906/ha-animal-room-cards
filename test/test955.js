@@ -19,7 +19,8 @@ const { boot, check, done, tick, read } = require("./iso-boot.js");
   // (one per colony a day since the per-item reminders, 0fd2a763: "🪲 Dairy Cow: 1 Job Today" / "Misting: Dairy Cow", under
   // Android's "Leaflitter · 3 Colonies To Tend"; a day past the budget gets one "🪲 3 Colonies To Tend Today")
   const per = list.filter((n) => !n.groupSummary), who = (n) => (n.title.match(/^🪲 (.+): \d+ Jobs? Today$/) || [])[1];
-  check(per.length && per.every((n) => (who(n) && n.body.includes(`: ${who(n)}`)) || /^🪲 \d+ Colon(y|ies) To Tend Today$/.test(n.title)) && per.some((n) => /Misting: /.test(n.body)), "each names what's due");
+  // (since 1.0.4 one a day by default, test5952: "🪲 3 Colonies To Tend: Misting 3 · …" / "Misting: Dairy Cow, …")
+  check(per.length && per.every((n) => (who(n) && n.body.includes(`: ${who(n)}`)) || /^🪲 \d+ Colon(y|ies) To Tend( Today|: )/.test(n.title)) && per.some((n) => /Misting: /.test(n.body)), "each names what's due");
   // a change redoes them: a misting logged today moves that colony's next reminder
   const before = JSON.stringify(list.map((n) => [n.id, n.body]));
   await a.w.IsoApp.local.hass.connection.sendMessagePromise({ type: "call_service", domain: "script", service: "isopod_log", service_data: { species: "Rubber Ducky", event: "Misted & Fed", date: "2026-12-12" } });

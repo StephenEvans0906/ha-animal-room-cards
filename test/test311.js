@@ -133,16 +133,18 @@ const click = async (el, ms = 520) => { el.click(); await tick(ms); };
     assert.ok(h.$("remopts").classList.contains("hidden"));
   }
 
-  // ---- Siphon Free: no reminders; the button opens the Pro sheet; settings never shown ----
+  // ---- Siphon Free: the daily summary only (no tasks: no Log It or Snooze); settings never shown (1.0.4, test5950) ----
   {
     const h = await boot(lists, { pref: { on: true, time: "23:59" } });
     await click(h.$("propreview")); await tick(2300); // Preview Free (a test build)
     assert.ok(h.w.SiphonPro.active === false);
-    assert.ok(/Siphon Pro/.test(h.$("remtoggle").textContent), h.$("remtoggle").textContent);
-    assert.ok(h.plan().pro === false && h.plan().days.length === 0, "Free: nothing planned");
+    assert.ok(/Turn Off Phone Reminders/.test(h.$("remtoggle").textContent), h.$("remtoggle").textContent);
+    assert.ok(h.plan().pro === true && h.plan().free === true && h.plan().single === true && h.plan().days.every((d) => d.tasks.length === 0 && d.lines.length === 1), "Free: the summary: " + J(h.plan()));
     assert.ok(h.$("remopts").classList.contains("hidden"));
+    assert.ok(!h.$("remfree").classList.contains("hidden"), "what Free gets");
     await click(h.$("remtoggle"));
-    assert.ok(!h.$("prosheet").classList.contains("hidden"), "the Pro sheet");
+    assert.ok(/Phone Reminders Off/.test(h.toastText()), h.toastText());
+    assert.ok(h.plan().pro === false && h.plan().days.length === 0, "off: nothing planned");
   }
 
   // ---- refused: explained, a button to Android's settings, and on once allowed there ----

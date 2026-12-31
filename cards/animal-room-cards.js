@@ -40,6 +40,10 @@ const sitIn = (left, sit) => !!sit && left != null && left <= (sit && typeof sit
 const dueSayS = (left, sit) => (sitIn(left, sit) ? "With The Sitter" : dueSay(left));
 const dueClsS = (left, sit) => (sitIn(left, sit) ? "" : dueCls(left));
 const everyTxt = (n) => `Every ${n} Day${+n === 1 ? "" : "s"}`;
+// On These Days (Regular Doses, 1.0.4): the shared CareJobs rules (app/www/carejobs.js, in every bundle), with a plain
+// fallback reader when it isn't loaded
+const WD_SHORT = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const wdClean = (x) => (window.CareJobs && window.CareJobs.cleanDays ? window.CareJobs.cleanDays(x) : Array.isArray(x) ? [...new Set(x.filter((d) => Number.isInteger(d) && d >= 0 && d <= 6))].sort((a, b) => a - b) : []);
 // a piece's clean stamp, fat["equipmentList:<name>"], found whatever the name's capitals (Edit Tank saves names
 // capitalized, so "Sponge filter" becomes "Sponge Filter" on the next save; an older stamp still counts)
 const gearStamp = (fat, name) => { if (!fat || typeof fat !== "object") return 0; const k = `equipmentList:${name}`; if (fat[k]) return +fat[k] || 0; const lk = k.toLowerCase(); let v = 0; for (const x of Object.keys(fat)) if (x.toLowerCase() === lk) v = Math.max(v, +fat[x] || 0); return v; };
@@ -315,6 +319,8 @@ const cleanTank = (raw, summary) => {
     const q = rowAt({ ...x, what: txt(x.what) }, i);
     if ("unit" in q) q.unit = txt(q.unit);
     if ("every" in q) { const n = days(q.every); if (n) q.every = n; else delete q.every; }
+    // On These Days (1.0.4): weekdays 0 = Sun … 6 = Sat, any mix; none readable = every N days as before
+    if ("weekdays" in q) { const w = wdClean(q.weekdays); if (w.length) q.weekdays = w; else delete q.weekdays; }
     if ("amount" in q) { const n = oldNum(q.amount); if (n == null) delete q.amount; else q.amount = n; } // ("2 mL" reads as 2, R7)
     return q;
   });
@@ -717,11 +723,15 @@ const gearActSel = (x) => {
   const [a, a2] = gearActs(x), auto = !(x && GEAR_ACTS.includes(x.act));
   return `${rf("Button Says", `<select class="r-act" data-auto="${auto ? 1 : ""}" aria-label="Button Says">${GEAR_ACTS.map((w) => `<option value="${w}" ${w === a ? "selected" : ""}>${w}</option>`).join("")}</select>`)}${rf("Second Button", `<select class="r-act2" data-auto="${auto ? 1 : ""}" aria-label="Second Button"><option value="">None</option>${GEAR_ACTS.map((w) => `<option value="${w}" ${w === a2 ? "selected" : ""}>${w}</option>`).join("")}</select>`)}`;
 };
+// a Regular Dose's Repeat (1.0.4): Every N Days (the Every box) or On These Days (seven day boxes, any mix, Sun to Sat)
+const doseWd = (x) => wdClean(x && x.weekdays);
+const doseRepHtml = (x) => { const wd = doseWd(x).length > 0; return `${rf("Repeat", `<select class="r-rep" aria-label="Repeat"><option value="n" ${wd ? "" : "selected"}>Every N Days</option><option value="wd" ${wd ? "selected" : ""}>On These Days</option></select>`)}${rf("Every", sfx(`<input class="r-every" inputmode="numeric" placeholder="Off" value="${x.every && !wd ? esc(x.every) : ""}" aria-label="Every How Many Days">`, "days")).replace('class="rf"', `class="rf rf-every"${wd ? " hidden" : ""}`)}`; };
+const doseDaysHtml = (x) => { const w = doseWd(x); return `<div class="days r-wd" role="group" aria-label="On These Days"${w.length ? "" : " hidden"}>${WDAYS.map((d, i) => `<label class="day"><input type="checkbox" class="r-wdd" value="${i}" ${w.includes(i) ? "checked" : ""} aria-label="${["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][i]}"><span>${d}</span></label>`).join("")}</div>`; };
 const ROWS = {
   ls: { add: "+ Add Livestock", head: ["Name", "Count"], html: (x = {}) => `<div class="erow" data-row="ls" data-orig="${esc(x.name || "")}" data-rid="${esc((x.base && typeof x.base === "object" && x.base.rid != null) ? x.base.rid : "")}" data-sp="${esc(typeof x.species === "string" ? x.species : "")}"><input class="r-name" maxlength="200" placeholder="e.g. Cherry shrimp" value="${esc(x.name || "")}" aria-label="Livestock Name"><input class="r-count" inputmode="numeric" placeholder="?" value="${x.count == null ? "" : esc(x.count)}" aria-label="Count (Blank If Unknown)">${rowX}<label class="rf rpaid"><span class="rfl">Paid $ For These (Optional)</span><input class="r-paid" inputmode="decimal" aria-label="Paid For These (Optional)"></label></div>` },
   gear: { add: "+ Add Equipment", head: ["Name", "Kind", "Every"], html: (x = {}) => { const kind = GEAR_KINDS.includes(x.kind) ? x.kind : "canister"; return `<div class="erow" data-row="gear" data-orig="${esc(x.name || "")}">${rf("Name", `<input class="r-name" maxlength="200" placeholder="e.g. FX6" value="${esc(x.name || "")}" aria-label="Equipment Name">`)}${rf("Kind", `<select class="r-kind" aria-label="Kind">${GEAR_KINDS.map((k) => `<option value="${k}" ${k === kind ? "selected" : ""}>${GEAR_LABEL[k]}</option>`).join("")}</select>`)}${rf("Every", sfx(`<input class="r-every" inputmode="numeric" placeholder="${GEAR_DAYS[kind] || "Off"}" value="${x.every != null && x.every !== "" ? esc(x.every) : ""}" aria-label="Every How Many Days">`, "days"))}${rowX}<div class="gacts">${gearActSel(x)}${rf(`Last ${gearActs(x)[0]}`, `<input class="r-last" type="date" max="${todayStr()}" value="${esc(realDate(x.last) ? x.last : "")}" aria-label="Last ${gearActs(x)[0]}">`).replace('class="rf"', 'class="rf rf-last"')}</div></div>`; } },
   wp: { add: "+ Add Water Value", head: ["Value", "Min", "Max"], html: (x = {}) => { const custom = !!x.k && !WP[x.k]; const k = custom ? "custom" : x.k || ""; return `<div class="erow" data-row="wp" data-ri="${x._ri ?? ""}">${rf("Value", `<select class="r-k" aria-label="Water Value"><option value="" ${!k ? "selected" : ""} disabled>Pick A Value</option>${Object.keys(WP).map((key) => `<option value="${key}" ${key === k ? "selected" : ""}>${esc(WP[key].n)}${WP[key].u ? ` (${esc(WP[key].u)})` : ""}</option>`).join("")}<option value="custom" ${custom ? "selected" : ""}>Custom…</option></select>`)}${rf("Min", `<input class="r-lo" inputmode="decimal" placeholder="No Limit" value="${numV(dispV(x.k, x.lo))}" ${tdf(x, "lo")} aria-label="Minimum">`)}${rf("Max", `<input class="r-hi" inputmode="decimal" placeholder="No Limit" value="${numV(dispV(x.k, x.hi))}" ${tdf(x, "hi")} aria-label="Maximum">`)}${rowX}<div class="cust" ${custom ? "" : "hidden"}><input class="r-cname" maxlength="200" placeholder="Name, e.g. Copper" value="${esc(custom ? x.name || "" : "")}" aria-label="Custom Value Name"><input class="r-cunit" placeholder="Unit, e.g. ppm" value="${esc(custom ? x.unit || "" : "")}" aria-label="Custom Value Unit"></div></div>`; } },
-  dose: { add: "+ Add Dose", head: ["Product", "Amount", "Unit", "Every"], html: (x = {}) => `<div class="erow" data-row="dose" data-ri="${x._ri ?? ""}">${rf("Product", `<input class="r-name" maxlength="200" placeholder="e.g. Easy Green" value="${esc(x.what || "")}" aria-label="Product">`)}${rf("Amount", `<input class="r-amt" inputmode="decimal" placeholder="—" value="${numV(x.amount)}" aria-label="Amount">`)}${rf("Unit", `<select class="r-unit" aria-label="Unit"><option value="">—</option>${DOSE_UNITS.concat(x.unit && !DOSE_UNITS.includes(x.unit) ? [x.unit] : []).map((u) => `<option value="${esc(u)}" ${u === x.unit ? "selected" : ""}>${esc(u)}</option>`).join("")}</select>`)}${rf("Every", sfx(`<input class="r-every" inputmode="numeric" placeholder="Off" value="${x.every ? esc(x.every) : ""}" aria-label="Every How Many Days">`, "days"))}${rowX}</div>` },
+  dose: { add: "+ Add Dose", head: ["Product", "Amount", "Unit", "Every"], html: (x = {}) => `<div class="erow" data-row="dose" data-ri="${x._ri ?? ""}">${rf("Product", `<input class="r-name" maxlength="200" placeholder="e.g. Easy Green" value="${esc(x.what || "")}" aria-label="Product">`)}${rf("Amount", `<input class="r-amt" inputmode="decimal" placeholder="—" value="${numV(x.amount)}" aria-label="Amount">`)}${rf("Unit", `<select class="r-unit" aria-label="Unit"><option value="">—</option>${DOSE_UNITS.concat(x.unit && !DOSE_UNITS.includes(x.unit) ? [x.unit] : []).map((u) => `<option value="${esc(u)}" ${u === x.unit ? "selected" : ""}>${esc(u)}</option>`).join("")}</select>`)}${doseRepHtml(x)}${rowX}${doseDaysHtml(x)}</div>` },
 };
 const rowsBlock = (kind, title, items, hint = "") => `<div class="esec"><div class="elabel">${title}</div>${kind === "ls" ? `<div class="erow rhead" data-row="${kind}">${ROWS[kind].head.map((h) => `<span>${h}</span>`).join("")}</div>` : ""}<div class="erows" id="rows_${kind}">${items.map(ROWS[kind].html).join("")}</div>${hint ? `<div class="muted small">${hint}</div>` : ""}<button type="button" class="qb addrow" data-addrow="${kind}">${ROWS[kind].add}</button></div>`;
 // ---- plants: plants2 on the tank record [{id, name, cells, tags, note?, added?, gone?}] (docs/PLANTS_SPEC.md) ----
@@ -1424,7 +1434,7 @@ class FishRoomCard extends RoomCardBase {
       (fut ? (t.doseAll || []).filter((x) => x.next && x.next <= d && on(`dose:${nameKey(x.what)}`)) : t.doseDue || []).forEach((x) => {
         const dl = { type: "dose", what: x.what };
         if (x.amount != null) { dl.extra = { amount: x.amount, ...(x.unit ? { unit: x.unit } : {}) }; dl.detail = ` · ${fmtNum(x.amount)}${x.unit ? ` ${x.unit}` : ""}`; }
-        add({ key: `dose|${t.id}|${nameKey(x.what)}`, tank: t.id, kind: "dose", title: `Dose ${titleName(x.what)}${x.amount != null ? ` · ${fmtNum(x.amount)}${x.unit ? ` ${x.unit}` : ""}` : ""}`, sub: t.name, late: fut ? this._lateDays(t, x.next, d) : lateOf(x.left), log: dl });
+        add({ key: `dose|${t.id}|${nameKey(x.what)}`, tank: t.id, kind: "dose", title: `Dose ${titleName(x.what)}${x.amount != null ? ` · ${fmtNum(x.amount)}${x.unit ? ` ${x.unit}` : ""}` : ""}`, sub: t.name, late: fut ? this._lateDays(t, x.weekdays && window.CareJobs ? window.CareJobs.onDays(x.weekdays, x.lastD, x.from, d) : x.next, d) : lateOf(x.left), log: dl });
       });
       (t.treats || []).filter((x) => !x.ended && x.start <= d && x.end > d && !x.dosedOn.has(d)).forEach((x) => {
         add({ key: `treat|${t.id}|${nameKey(x.what)}`, tank: t.id, kind: "treat", title: `Treat: ${titleName(x.what)} · Day ${daysBetween(x.start, d) + 1}`, sub: t.name, late: 0, open: "tank" });
@@ -1440,7 +1450,7 @@ class FishRoomCard extends RoomCardBase {
         add({ key: `topoff|${t.id}`, tank: t.id, kind: "topoff", title: `Top Off${g ? ` · ${topAmt({ gal: g, in: ti })}` : ""}`, sub: t.name, late: fut ? this._lateDays(t, t.topInfo.next, d) : lateOf(t.topInfo.left), log: tl });
       }
       // the keeper's own jobs (Add A Job): Done logs a Note naming the job, the same entry the tank page's Done makes
-      if (window.CareJobs) for (const j of t.jobList || []) if (window.CareJobs.dueBy(j, d)) add({ key: `job|${t.id}|${j.id}`, tank: t.id, kind: "job", title: titleName(j.name), sub: t.name, late: this._lateDays(t, j.next, d), log: { type: "note", what: j.name, extra: { job: j.id } } });
+      if (window.CareJobs) for (const j of t.jobList || []) if (window.CareJobs.dueBy(j, d)) add({ key: `job|${t.id}|${j.id}`, tank: t.id, kind: "job", title: titleName(j.name), sub: t.name, late: this._lateDays(t, window.CareJobs.dueOn ? window.CareJobs.dueOn(j, d) : j.next, d), log: { type: "note", what: j.name, extra: { job: j.id } } });
     }
     // Room Equipment (no one tank's): a piece due that day, as a tank's equipment is, but no Log It (its tap opens its
     // sheet: `tank` "rg:<uid>" is what the widget's and a reminder's open note carry back to widgetOpen)
@@ -2296,9 +2306,18 @@ class FishRoomCard extends RoomCardBase {
       // top offs: their own last date and optional schedule (topDays); a top off is never a water change (test1401)
       const lastTop = last("topoff"), topEvery = +t.topDays > 0 ? Math.min(+t.topDays, MAX_DAYS) : 0;
       const topInfo = topEvery ? dueOf(topEvery, lastTop ? lastTop._d.date : "", "top") : null;
-      const doseAll = (Array.isArray(t.doses) ? t.doses : []).filter((x) => +x.every > 0).map((x) => {
-        const l = [...dated].reverse().find((e) => e._d.type === "dose" && nameKey(e._d.what) === nameKey(x.what)), every = Math.min(+x.every, MAX_DAYS);
-        return { ...x, every, lastD: l ? l._d.date : "", ...dueOf(every, l ? l._d.date : "", `dose:${nameKey(x.what)}`) };
+      const CJd = window.CareJobs;
+      const doseAll = (Array.isArray(t.doses) ? t.doses : []).filter((x) => +x.every > 0 || (CJd && wdClean(x.weekdays).length)).map((x) => {
+        const l = [...dated].reverse().find((e) => e._d.type === "dose" && nameKey(e._d.what) === nameKey(x.what)), lastD = l ? l._d.date : "";
+        // On These Days: due on the days picked (never moved by Maintenance Days or a season's interval); overdue from the
+        // latest picked day missed; `from` (the tank's start) for the reminders' later days (CareJobs.onDays)
+        const wds = CJd ? wdClean(x.weekdays) : [];
+        if (wds.length) {
+          const next = CJd.onDays(wds, lastD, from0, today), left = next ? daysBetween(today, next) : null, ev = CJd.daysEvery(wds);
+          return { ...x, weekdays: wds, every: ev, lastD, from: from0, next, left, everyNow: ev, wdTxt: CJd.daysText(wds), late: left != null && left < 0, due: left === 0, never: !lastD, ...(!SEASON.runs(seas(`dose:${nameKey(x.what)}`), today) ? { off: SEASON.offTxt(seas(`dose:${nameKey(x.what)}`), today) } : {}) };
+        }
+        const every = Math.min(+x.every, MAX_DAYS);
+        return { ...x, every, lastD, ...dueOf(every, lastD, `dose:${nameKey(x.what)}`) };
       });
       const doseDue = doseAll.filter((x) => x.late || x.due);
       // treatment courses: a Treatment entry runs from its date for its Days, until a note with treatEnd ends it early;
@@ -3799,12 +3818,16 @@ class FishRoomCard extends RoomCardBase {
       if (rawD && [...row.querySelectorAll("input,select")].every(untouched)) { doses.push([rawD, ri]); continue; }
       const amt0 = rawD && untouched(row.querySelector(".r-amt")), ev0 = rawD && untouched(row.querySelector(".r-every"));
       const a = amt0 ? { v: null } : readNum(amt, "pos", `Dose Amount For ${what}`); if (bad(a)) return;
-      const ev = ev0 ? { v: null } : readNum(rv(row, "r-every"), "days", `Every (Days) For ${what}`); if (bad(ev)) return;
+      // On These Days: the days ticked (at least one); Every then stays about as often, so an older build doses every N days
+      const repWd = rv(row, "r-rep") === "wd", wdTicked = [...row.querySelectorAll(".r-wdd")].filter((c) => c.checked).map((c) => +c.value);
+      const wd0 = rawD && untouched(row.querySelector(".r-rep")) && [...row.querySelectorAll(".r-wdd")].every(untouched);
+      if (repWd && !wd0 && !wdTicked.length) { this._refuse(`Pick At Least One Day For ${what}`); return; }
+      const ev = ev0 || repWd ? { v: null } : readNum(rv(row, "r-every"), "days", `Every (Days) For ${what}`); if (bad(ev)) return;
       // a rate saved by Calculators stays (the row's own, also when it is renamed here; else one saved under this name)
       const was = (rawD && rawD.rate ? rawD : null) || (Array.isArray(rawT.doses) ? rawT.doses : []).find((x) => x && x.rate && nameKey(x.what) === nameKey(what));
       // renamed here (R8): its Dose entries and its Seasonal Schedules rule follow in the same save (where the fish rules run here)
       const renD = rawD && txt(rawD.what).trim() && nameKey(rawD.what) !== nameKey(what) && this._hass && (this._hass.local || this._fishLocal("fish_tank_update")) ? { renamedFrom: txt(rawD.what) } : {};
-      doses.push([{ what, ...(amt0 ? (rawD.amount !== undefined ? { amount: rawD.amount } : {}) : a.v != null ? { amount: a.v } : {}), unit: rv(row, "r-unit"), ...(ev0 ? (rawD.every !== undefined ? { every: rawD.every } : {}) : ev.v ? { every: ev.v } : {}), ...(was ? { rate: was.rate } : {}), ...renD }, ri]);
+      doses.push([{ what, ...(amt0 ? (rawD.amount !== undefined ? { amount: rawD.amount } : {}) : a.v != null ? { amount: a.v } : {}), unit: rv(row, "r-unit"), ...(repWd ? (wd0 ? { ...(rawD.every !== undefined ? { every: rawD.every } : {}), weekdays: rawD.weekdays } : { every: Math.max(1, Math.round(7 / wdTicked.length)), weekdays: wdTicked }) : ev0 && !(rawD && wdClean(rawD.weekdays).length) ? (rawD.every !== undefined ? { every: rawD.every } : {}) : ev.v ? { every: ev.v } : {}), ...(was ? { rate: was.rate } : {}), ...renD }, ri]);
     }
     // two dose rows with one name (a rename onto another dose's name, R9) are refused, as water values are: their histories
     // would merge for good; rows saved twice before (both phones added it) still save
@@ -4628,7 +4651,7 @@ class FishRoomCard extends RoomCardBase {
     if (+t.testDays > 0) out.push(["test", "Water Tests", +t.testDays]);
     if (+t.topDays > 0) out.push(["top", "Top Offs", +t.topDays]);
     for (const g of t.gear || []) if (+g.every > 0) out.push([`gear:${nameKey(g.name)}`, titleName(g.name), +g.every]);
-    for (const x of t.doses || []) if (+x.every > 0) out.push([`dose:${nameKey(x.what)}`, `${titleName(x.what)} Dose`, +x.every]);
+    for (const x of t.doses || []) if (+x.every > 0 && !wdClean(x.weekdays).length) out.push([`dose:${nameKey(x.what)}`, `${titleName(x.what)} Dose`, +x.every]); // (On These Days: no season interval)
     return out;
   }
   // a pond or outdoor tub (by name or the Goldfish / Coldwater preset): where Seasonal Schedules sits on the Overview
@@ -6432,7 +6455,7 @@ class FishRoomCard extends RoomCardBase {
         // Due first: a dose with an Every says when it is due, then (small) when it was last dosed and how often
         const lastTxt = lastD ? `Dosed ${esc(agoT(lastD))}` : "Never Logged";
         // (no Every: the last date is the big line, like a piece of equipment with no schedule)
-        return `<div class="kv"><span>🧪 ${esc(x.what)}</span><span>${due && due.left != null ? `<span class="duebig ${due.off ? "" : dueClsS(due.left, sitNow)}">${due.off ? esc(due.off) : dueSayS(due.left, sitNow)}</span><br><span class="muted small">${lastTxt} · ${esc(everyTxt(due.everyNow || due.every))}</span>` : `<span class="duebig">${lastTxt}</span><br><span class="muted small">No Schedule</span>`}</span></div>`;
+        return `<div class="kv"><span>🧪 ${esc(x.what)}</span><span>${due && due.left != null ? `<span class="duebig ${due.off ? "" : dueClsS(due.left, sitNow)}">${due.off ? esc(due.off) : dueSayS(due.left, sitNow)}</span><br><span class="muted small">${lastTxt} · ${esc(due.wdTxt || everyTxt(due.everyNow || due.every))}</span>` : `<span class="duebig">${lastTxt}</span><br><span class="muted small">No Schedule</span>`}</span></div>`;
       }).join("")}`;
       const doseHist0 = doseHist; doseHist = `${doseHist0}${this._adTankHtml(t)}${this._seTankHtml(t)}`;
       const ordHtml = this._hlBlockHtml(t, busy) + (!t.planned && (t.orders || []).length ? `${this._sect("On Order")}${t.orders.map((l) => this._orderHtml(l)).join("")}` : "");
@@ -6736,6 +6759,8 @@ class FishRoomCard extends RoomCardBase {
         const el = e.target, row = el.closest(".erow"); if (!row) return;
         if (el.classList.contains("r-k")) { const c = row.querySelector(".cust"); if (c) { c.hidden = el.value !== "custom"; if (!c.hidden) c.querySelector("input").focus(); } }
         if (el.classList.contains("r-kind")) { const ev = row.querySelector(".r-every"); if (ev) ev.placeholder = GEAR_DAYS[el.value] || "Off"; }
+        // a dose's Repeat: the Every box or the seven day boxes
+        if (el.classList.contains("r-rep")) { const wd = el.value === "wd", ev = row.querySelector(".rf-every"), dy = row.querySelector(".r-wd"); if (ev) ev.hidden = wd; if (dy) dy.hidden = !wd; }
         // Button Says: still on the defaults, it follows a new name or kind; picked by hand, it stays. The date's label follows it.
         if (row.dataset.row === "gear") {
           const a = row.querySelector(".r-act"), a2 = row.querySelector(".r-act2");
@@ -7889,6 +7914,8 @@ const F_THEME = `
 .gbtns { display: inline-flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
 .erow[data-row="wp"] { grid-template-columns: minmax(0, 1fr) 72px 72px 40px; }
 .erow[data-row="dose"] { grid-template-columns: minmax(0, 1fr) 72px 92px 40px; }
+.erow[data-row="dose"] > .r-wd { grid-column: 1 / -1; }
+#rows_dose > .erow:not(:last-child) { border-bottom: 1px solid var(--t-line); padding-bottom: 10px; margin-bottom: 10px; }
 .erow.rhead { margin-bottom: 2px; opacity: .7; }
 .erow .rf { display: flex; flex-direction: column; gap: 2px; min-width: 0; margin: 0; }
 .erow .rfl { font-size: .78em; opacity: .7; }
@@ -7942,6 +7969,9 @@ details.morenotes .mnh { display: block; font-weight: 400; font-size: .85em; col
 .days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
 @container (max-width: 30ch) { .days { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .day { display: flex; cursor: pointer; min-width: 0; }
+/* a Regular Dose's On These Days boxes under its row; the box Repeat doesn't use is hidden */
+.erow .r-wd { flex: 1 1 100%; margin-top: 4px; }
+.erow [hidden] { display: none !important; }
 .day > span { flex: 1 1 auto; min-width: 0; }
 .day input { position: absolute; opacity: 0; width: 1px; height: 1px; }
 .day span { padding: 8px 0; border-radius: 10px; border: 1px solid var(--t-line, var(--divider-color)); min-width: 0; min-height: 44px; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; text-align: center; }

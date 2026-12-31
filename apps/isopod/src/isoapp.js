@@ -1056,12 +1056,14 @@
     clearTimeout(widgetTimer);
     widgetTimer = setTimeout(() => { const j = widgetJson(); if (j && P.IsoWidget && P.IsoWidget.update) P.IsoWidget.update({ json: JSON.stringify(j) }).catch(() => {}); }, 400);
   }
-  // ---------- phone reminders: one per colony a day at the chosen time, on days something is due (the next 14 days) ----------
+  // ---------- phone reminders: ONE summary a day at the chosen time, on days something is due (the next 14 days); One Per
+  // Colony (off unless turned on, pref remEach) adds a notification per colony with its button (sims l-weekly25, l-seller,
+  // l-collector, Dec 30 2026: one per colony was 9-56 a night) ----------
   // Inexact (isExactNotification: false, as Siphon's): with exact alarms not allowed (Android 12+; the manifest drops the
   // permission, scripts/android.js) the plugin would open "Alarms & reminders" on every schedule. allowWhileIdle: Doze.
   // extra.wall: the clock time, kept after a time-zone change by native ReminderZoneReceiver.java (test1930).
   const LN = P.LocalNotifications || null, REM_IDS = Array.from({ length: 14 }, (_, i) => 9100 + i);
-  const remOn = () => pref("remind") === "on", remAt = () => (/^\d{2}:\d{2}$/.test(pref("remindAt") || "") ? pref("remindAt") : "09:00");
+  const remOn = () => pref("remind") === "on", remEach = () => pref("remEach") === "1", remAt = () => (/^\d{2}:\d{2}$/.test(pref("remindAt") || "") ? pref("remindAt") : "09:00");
   const hourLabel = (hm) => { const h = +hm.slice(0, 2); return `${h % 12 || 12}:${hm.slice(3)} ${h < 12 ? "AM" : "PM"}`; };
   let remTimer = null, remTypesSet = false;
   // the reminder's buttons (Capacitor action types) and the Today button each one stands for (the job's word in dueSchedule
@@ -1124,8 +1126,26 @@
   const remId = (k) => { let h = 2166136261; for (const c of String(k)) { h ^= c.codePointAt(0); h = Math.imul(h, 16777619) >>> 0; } return 200000000 + (h % 1900000000); };
   const remSaved = () => { try { const v = JSON.parse(localStorage.getItem(REM_SAVED) || "[]"); return Array.isArray(v) ? v.filter((x) => Number.isInteger(x)) : []; } catch (e) { return []; } };
   const remSaveIds = (ids) => { try { localStorage.setItem(REM_SAVED, JSON.stringify(ids.slice(0, 200))); } catch (e) { /* the plugin's own list is checked too */ } };
+  // the day's one notification: "🪲 26 Colonies To Tend: Misting 25 · Protein 4 · Calcium 2" (each job's colonies counted),
+  // then the colonies by job ("Misting: Zebra, Dairy Cow · Protein: …"); a tap opens Today
+  function remDayNote(d, at) {
+    const bins = new Set(d.items.map((it) => it.bin)), by = new Map();
+    d.items.forEach((it) => { if (!by.has(it.kind)) by.set(it.kind, new Set()); by.get(it.kind).add(it.bin); });
+    const n = bins.size;
+    return { id: remId(`day|${d.date}`), title: `🪲 ${n} ${n === 1 ? "Colony" : "Colonies"} To Tend: ${[...by.entries()].map(([k, v]) => `${k} ${v.size}`).join(" · ")}`, body: d.named.join(" · ").slice(0, 240), largeBody: d.named.join("\n").slice(0, 1000),
+      schedule: { at, allowWhileIdle: true }, isExactNotification: false, extra: { wall: `${d.date}T${remAt()}`, day: d.date, rem: "lf", summary: true } };
+  }
   function remPlan() {
     if (!card) return [];
+    if (!remEach()) {
+      const [hh, mm] = remAt().split(":").map(Number), now = Date.now(), out = [];
+      for (const d of dueByDay(14)) {
+        if (!d.items.length) continue;
+        const [y, m, dd] = d.date.split("-").map(Number), at = new Date(y, m - 1, dd, hh, mm, 0, 0);
+        if (at.getTime() > now + 60000) out.push(remDayNote(d, at));
+      }
+      return out;
+    }
     const [hh, mm] = remAt().split(":").map(Number), now = Date.now(), out = [], used = new Set();
     const idOf = (k) => { let id = remId(k); while (used.has(id)) id = id >= 2099999999 ? 200000000 : id + 1; used.add(id); return id; };
     const days = dueByDay(14);
@@ -1190,14 +1210,17 @@
   }
   function remSheet() {
     const times = ["06:00", "07:00", "08:00", "09:00", "10:00", "12:00", "15:00", "18:00", "19:00", "20:00", "21:00"];
-    sheet("🔔 Daily Reminder", `<p>On days a colony needs misting, protein, calcium or a top-up, the phone reminds you once, at the time you pick.</p>
+    sheet("🔔 Daily Reminder", `<p>On days a colony needs misting, protein, calcium or a top-up, the phone reminds you once, at the time you pick, with one summary of every colony to tend.</p>
       <button class="btn ${remOn() ? "" : "primary"}" id="remtog">${remOn() ? "Turn Reminders Off" : "Turn Reminders On"}</button>
+      <label class="muted" style="display:flex;align-items:center;gap:10px;min-height:48px;margin-top:10px"><input type="checkbox" id="remeach" ${remEach() ? "checked" : ""} style="width:24px;height:24px"> One Per Colony</label>
+      <p class="muted small">Off: one notification a day. On: also one for each colony due, with Misted + Fed or Done.</p>
       <label class="muted" for="remtime" style="display:block;margin-top:14px">Time</label>
       <select id="remtime" class="btn" style="text-align:left">${times.map((t) => `<option value="${t}" ${t === remAt() ? "selected" : ""}>${hourLabel(t)}</option>`).join("")}</select>
       <p class="muted" id="remnext"></p>`);
     const next = () => { const l = remOn() ? remPlan() : []; $("remnext").textContent = !remOn() ? "Reminders are off." : l.length ? `Next: ${l[0].schedule.at.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })} at ${hourLabel(remAt())}.` : "Nothing is due in the next two weeks."; };
     next();
     $("remtime").onchange = (e) => { pref("remindAt", e.target.value); remSchedule().then(next); toast(`✅ Reminder Time: ${hourLabel(e.target.value)}`); };
+    $("remeach").onchange = (e) => { pref("remEach", e.target.checked ? "1" : null); remSchedule().then(next); toast(e.target.checked ? "✅ One Reminder Per Colony" : "✅ One Summary Reminder A Day"); };
     $("remtog").onclick = async () => {
       if (remOn()) { pref("remind", null); await remSchedule(); closeSheet(); toast("🔕 Reminders Off"); return; }
       if (await remTurnOn()) closeSheet();
