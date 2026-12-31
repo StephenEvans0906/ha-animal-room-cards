@@ -184,7 +184,7 @@
     if (!c.live.some((b) => L().binCount && L().binCount(b._d).n != null)) return "";
     // (one line for a few colonies: on a 360 × 780 phone the 3-row list ended under + Log, l-casual)
     const few = c.live.length <= 5;
-    return `<button class="iso-row iso-more isoch-row${few ? " few" : ""}" id="isochroom"><span aria-hidden="true">📈</span><span class="nm">Room Over Time${few ? "" : "<small>All your colonies added up, and springtail cultures</small>"}</span><span class="chev" aria-hidden="true">›</span></button>`;
+    return `<button class="iso-row iso-more isoch-row${few ? " few" : ""}" id="isochroom"><span aria-hidden="true">📈</span><span class="nm">Room Over Time<small>All your colonies added up, and springtail cultures</small></span><span class="chev" aria-hidden="true">›</span></button>`;
   }
   // Money: the Breeder Money row, and the Sales Log (Buyer Book, Available List) once something was sold: a seller looks for
   // them on Money, not only under Colonies ⋯ Colony Tools
@@ -444,7 +444,7 @@
 .isoch-hint { margin: 8px 0 4px; }
 .isoch-chip { display: inline-flex; flex-direction: column; gap: 1px; border: 1px solid var(--w-leaf); border-radius: 14px; padding: 8px 12px; color: var(--w-leaf); font-weight: 700; min-height: 48px; box-sizing: border-box; justify-content: center; max-width: 100%; }
 .isoch-chip small { color: var(--w-soft); font-weight: 400; font-size: .86em; overflow-wrap: anywhere; }
-.isoch-row { display: flex; align-items: center; gap: 10px; min-height: 48px; } .isoch-row.few { padding-top: 4px; padding-bottom: 4px; }
+.isoch-row { display: flex; align-items: center; gap: 10px; min-height: 48px; } .isoch-row.few { padding-top: 4px; padding-bottom: 4px; } .isoch-row.few small { display: none; }
 .isoch-row { width: 100%; background: none; border: 0; border-top: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; margin: 0 0 10px; padding: 8px 12px; border-radius: 14px; background: linear-gradient(160deg, var(--iso-card), var(--iso-card2)); border: 1px solid var(--iso-line); }
 .isoch-link { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 8px 0; background: none; border: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .isoch-link + .isoch-link { border-top: 1px solid var(--iso-line); }
