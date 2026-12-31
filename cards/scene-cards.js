@@ -1594,12 +1594,12 @@ const define = (Base) => {
       // On a low screen a second row would push the page's own lines out of view: keep the two that matter most
       if (show && list.length > 2) requestAnimationFrame(() => { const w = this._pageEl; if (w && this._tellMax > 2 && getComputedStyle(this).display === "grid" && w.scrollHeight > w.clientHeight + 2) { this._tellMax = 2; this._drawTell(); } });
     }
-    // wall.music: { entity }: what a speaker plays, with pause and volume. Only for something with a title, so a spoken alert doesn't show; paused, it stays 10 minutes
+    // wall.music: { entity }: what a speaker plays, with pause, skip (when it can) and volume. Only for something with a title, so a spoken alert doesn't show; paused, it stays 10 minutes
     _song() {
       const c = (this._config.wall || {}).music, s = c && this._st(c.entity), a = (s && s.attributes) || {};
       if (!s || !a.media_title || !(/^(playing|buffering)$/.test(s.state) || (s.state === "paused" && Date.now() - Date.parse(s.last_changed) < 600000))) return "";
       const on = s.state !== "paused", b = (icon, name, service) => `<button type="button" aria-label="${name}"${this._regAction({ action: "perform", service: `media_player.${service}`, data: { entity_id: c.entity }, quiet: true })}><ha-icon icon="mdi:${icon}"></ha-icon></button>`;
-      return `<section class="song"><ha-icon icon="mdi:music"></ha-icon><span>${esc(a.media_title)}<small>${esc(a.media_artist || c.name || "")}</small></span>${b("volume-minus", "Quieter", "volume_down")}${b(on ? "pause" : "play", on ? "Pause" : "Play", "media_play_pause")}${b("volume-plus", "Louder", "volume_up")}</section>`;
+      return `<section class="song"><ha-icon icon="mdi:music"></ha-icon><span>${esc(a.media_title)}<small>${esc(a.media_artist || c.name || "")}</small></span>${b("volume-minus", "Quieter", "volume_down")}${b(on ? "pause" : "play", on ? "Pause" : "Play", "media_play_pause")}${(Number(a.supported_features) || 0) & 32 ? b("skip-next", "Next Song", "media_next_track") : ""}${b("volume-plus", "Louder", "volume_up")}</section>`;
     }
     // wall.tomorrow: { text_t, from: 16 }: from that hour, tomorrow's weather and a few words next to "Tomorrow" in the calendar. Rain or storms that are likely show all day
     _tellSoon() {
@@ -1607,7 +1607,7 @@ const define = (Base) => {
       if (!card) return;
       const name = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1).toLocaleDateString("en-US", { weekday: "long" }), wx = (this._days().split("\n").find((l) => l.startsWith(`${name}|`)) || "").split("|").slice(1).reverse();
       const late = d.getHours() >= (c.from ?? 16), wet = /(Rain|Storm|Snow|Thunder|Pour|Hail)/.test(wx[1] || "") && Number((/(\d+)% Chance/.exec(wx[1]) || [])[1]) >= 60;
-      card.soon = late || wet ? [late && c.text_t && this._tv(c.text_t), ...(late ? wx : wx.slice(1))].filter(Boolean).join(" · ") : "";
+      card.soon = late || wet ? [late && c.text_t && this._tv(c.text_t), ...(late ? wx : wx.slice(1))].filter(Boolean).join(" · ").replace("% Chance", "%") : "";
     }
     // { from: 22, to: 6 }: is it between these hours
     _during(c) { const h = new Date(Date.now()).getHours(); return Boolean(c && (c.from > c.to ? h >= c.from || h < c.to : h >= c.from && h < c.to)); }

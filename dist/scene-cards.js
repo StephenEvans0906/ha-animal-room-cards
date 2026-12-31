@@ -1429,14 +1429,14 @@ _song() {
 const c = (this._config.wall || {}).music, s = c && this._st(c.entity), a = (s && s.attributes) || {};
 if (!s || !a.media_title || !(/^(playing|buffering)$/.test(s.state) || (s.state === "paused" && Date.now() - Date.parse(s.last_changed) < 600000))) return "";
 const on = s.state !== "paused", b = (icon, name, service) => `<button type="button" aria-label="${name}"${this._regAction({ action: "perform", service: `media_player.${service}`, data: { entity_id: c.entity }, quiet: true })}><ha-icon icon="mdi:${icon}"></ha-icon></button>`;
-return `<section class="song"><ha-icon icon="mdi:music"></ha-icon><span>${esc(a.media_title)}<small>${esc(a.media_artist || c.name || "")}</small></span>${b("volume-minus", "Quieter", "volume_down")}${b(on ? "pause" : "play", on ? "Pause" : "Play", "media_play_pause")}${b("volume-plus", "Louder", "volume_up")}</section>`;
+return `<section class="song"><ha-icon icon="mdi:music"></ha-icon><span>${esc(a.media_title)}<small>${esc(a.media_artist || c.name || "")}</small></span>${b("volume-minus", "Quieter", "volume_down")}${b(on ? "pause" : "play", on ? "Pause" : "Play", "media_play_pause")}${(Number(a.supported_features) || 0) & 32 ? b("skip-next", "Next Song", "media_next_track") : ""}${b("volume-plus", "Louder", "volume_up")}</section>`;
 }
 _tellSoon() {
 const c = (this._config.wall || {}).tomorrow, card = c && this.shadowRoot && this.shadowRoot.querySelector("month-card"), d = new Date(Date.now());
 if (!card) return;
 const name = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1).toLocaleDateString("en-US", { weekday: "long" }), wx = (this._days().split("\n").find((l) => l.startsWith(`${name}|`)) || "").split("|").slice(1).reverse();
 const late = d.getHours() >= (c.from ?? 16), wet = /(Rain|Storm|Snow|Thunder|Pour|Hail)/.test(wx[1] || "") && Number((/(\d+)% Chance/.exec(wx[1]) || [])[1]) >= 60;
-card.soon = late || wet ? [late && c.text_t && this._tv(c.text_t), ...(late ? wx : wx.slice(1))].filter(Boolean).join(" · ") : "";
+card.soon = late || wet ? [late && c.text_t && this._tv(c.text_t), ...(late ? wx : wx.slice(1))].filter(Boolean).join(" · ").replace("% Chance", "%") : "";
 }
 _during(c) { const h = new Date(Date.now()).getHours(); return Boolean(c && (c.from > c.to ? h >= c.from || h < c.to : h >= c.from && h < c.to)); }
 get _lost() { const h = this._hass; return Boolean(h && (h.connected === false || (h.connection && h.connection.connected === false))); }
