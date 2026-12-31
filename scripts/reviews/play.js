@@ -10,8 +10,15 @@ const MAX = 350;
 
 function parseKey(raw) {
   if (!raw || !String(raw).trim()) return null;
-  let k;
-  try { k = JSON.parse(raw); } catch (e) { throw new Error("PLAY_REVIEWS_JSON isn't valid JSON: paste the whole key file"); }
+  // Tolerate what a copy and paste adds: a byte-order mark, outer quotes, a base64 copy of the file.
+  let t = String(raw).replace(/^\uFEFF/, "").trim(), k;
+  if (/^["'][\s\S]*["']$/.test(t)) t = t.slice(1, -1).trim();
+  if (!t.startsWith("{")) { try { const d = Buffer.from(t, "base64").toString("utf8").trim(); if (d.startsWith("{")) t = d; } catch (e) { /* not base64 */ } }
+  try { k = JSON.parse(t); } catch (e) {
+    // Shape only (public log): never any of the key's text.
+    const shape = `${t.length} characters, starts with ${t.startsWith("{") ? "{" : "something else"}, ends with ${t.endsWith("}") ? "}" : "something else"}`;
+    throw new Error(`PLAY_REVIEWS_JSON isn't valid JSON (${shape}): paste the whole key file`);
+  }
   if (!k.client_email || !k.private_key) throw new Error("PLAY_REVIEWS_JSON has no client_email / private_key: use the service account's JSON key file");
   return k;
 }
