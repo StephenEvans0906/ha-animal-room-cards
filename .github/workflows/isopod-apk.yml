@@ -82,6 +82,15 @@ jobs:
           for old in $(gh release view isopod-latest --json assets --jq '.assets[].name' | grep -E "\.apk$" | grep -vx "$APK" || true); do gh release delete-asset isopod-latest "$old" -y || true; done
           # an update check can read "test build N" from these notes: change them only after the APK is up
           gh release edit isopod-latest --title "Leaflitter Test App (Latest Test Build)" --notes "$notes"
+      - name: Tell Stephen's phone (one tap downloads it)
+        env:
+          HOOK: ${{ secrets.SALES_HOOK }}
+        run: |
+          # Home Assistant's App Sales Pings automation sends the notification; the hook is a secret (masked in this log)
+          [ -n "$HOOK" ] || { echo "SALES_HOOK not set: no phone ping"; exit 0; }
+          url="https://github.com/${{ github.repository }}/releases/download/isopod-latest/$APK"
+          body=$(printf '{"kind":"apk","app":"leaflitter","build":"%s","url":"%s"}' "${{ github.run_number }}" "$url")
+          curl -s -o /dev/null -w "phone ping: HTTP %{http_code}\n" -X POST -H "Content-Type: application/json" --data "$body" "$HOOK" || echo "phone ping failed"
   # Starts the APK on an Android emulator: installs, opens, waits, and fails on a crash or a page that never drew.
   # Screenshots go to the isopod-emulator-shots artifact.
   emulator:

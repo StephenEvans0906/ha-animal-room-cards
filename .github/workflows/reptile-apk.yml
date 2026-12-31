@@ -62,3 +62,12 @@ jobs:
           # (the app was called Reptile Room until 2026-12-24: no stale APK under the old name)
           gh release delete-asset reptile-latest reptile-room.apk -y 2>/dev/null || true
           gh release edit reptile-latest --prerelease --title "Corkbark Test App (Latest Test Build)" --notes "$notes"
+      - name: Tell Stephen's phone (one tap downloads it)
+        env:
+          HOOK: ${{ secrets.SALES_HOOK }}
+        run: |
+          # Home Assistant's App Sales Pings automation sends the notification; the hook is a secret (masked in this log)
+          [ -n "$HOOK" ] || { echo "SALES_HOOK not set: no phone ping"; exit 0; }
+          url="https://github.com/${{ github.repository }}/releases/download/reptile-latest/corkbark.apk"
+          body=$(printf '{"kind":"apk","app":"corkbark","build":"%s","url":"%s"}' "${{ github.run_number }}" "$url")
+          curl -s -o /dev/null -w "phone ping: HTTP %{http_code}\n" -X POST -H "Content-Type: application/json" --data "$body" "$HOOK" || echo "phone ping failed"

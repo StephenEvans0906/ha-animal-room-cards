@@ -82,3 +82,13 @@ jobs:
           gh release upload app-latest fish-room.apk --clobber
           # the app's update check reads "Test build N" from these notes: change them only after the APK is up
           gh release edit app-latest --title "Siphon Test App (Latest Test Build)" --notes "$notes"
+      - name: Tell Stephen's phone (one tap downloads it)
+        if: github.ref == 'refs/heads/main'
+        env:
+          HOOK: ${{ secrets.SALES_HOOK }}
+        run: |
+          # Home Assistant's App Sales Pings automation sends the notification; the hook is a secret (masked in this log)
+          [ -n "$HOOK" ] || { echo "SALES_HOOK not set: no phone ping"; exit 0; }
+          url="https://github.com/${{ github.repository }}/releases/download/app-latest/fish-room.apk"
+          body=$(printf '{"kind":"apk","app":"siphon","build":"%s","url":"%s"}' "${{ github.run_number }}" "$url")
+          curl -s -o /dev/null -w "phone ping: HTTP %{http_code}\n" -X POST -H "Content-Type: application/json" --data "$body" "$HOOK" || echo "phone ping failed"
