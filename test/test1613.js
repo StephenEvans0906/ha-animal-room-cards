@@ -32,7 +32,7 @@ const same = (a, b, m) => assert.strictEqual(JSON.stringify(a), JSON.stringify(b
   // the clock: red at night, and nothing is said to be good before it is known
   assert.match(text(), /^11:07PM/); assert.ok(!/All Good/.test(text())); assert.match(cls(), /clock night/);
   await say("wrong", ""); await say("outside", "49°"); await say("alarm", "6:15 AM"); assert.match(text(), /49°.*6:15 AM.*All Good/);
-  await say("wrong", "A Open\nB Offline\nC Cold\nD"); assert.match(text(), /A Open · B Offline · C Cold · 1 More/); assert.ok($(".ok.bad"));
+  await say("wrong", "A Open\nB Offline\nC Cold\nD"); assert.match(text(), /A Open · B Offline · 2 More/); assert.ok($(".ok.bad")); c._page = "panel"; c._until = Infinity; c._draw(); assert.match(text(), /A Open · B Offline · C Cold · D/); c._page = "clock";
   await say("wrong", "<b>x</b>"); assert.ok(!$(".ok b")); await say("wrong", "");
   subs.wrong({ error: "boom" }); await tick(); c._was = ""; c._draw(); assert.ok(!/All Good/.test(text()), "a broken check is not All Good"); await say("wrong", "");
   c.hass = { ...hass(), connected: false }; assert.match(text(), /No Connection/); await put();

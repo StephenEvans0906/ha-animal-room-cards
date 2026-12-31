@@ -24,6 +24,7 @@ ha-icon{--mdc-icon-size:1.05em;display:inline-flex;flex:none}
 .top{display:flex;align-items:baseline;justify-content:space-between;gap:3vw;height:19vh}
 .top .clk{font-size:17vh}
 .top .ok{font-size:5.6vh;text-align:right}
+.top .many{font-size:4.6vh;line-height:1.2;-webkit-line-clamp:3}
 .grid{flex:1;display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:1fr;gap:2.4vh 1.6vw;min-height:0}
 button{font:inherit;line-height:1.1;color:var(--ink);background:var(--btn);border:0;border-radius:3.5vh;font-size:6.6vh;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1vh;padding:1vh 1vw;min-width:0;cursor:pointer;touch-action:manipulation}
 button ha-icon{--mdc-icon-size:9vh}
@@ -166,10 +167,10 @@ _status() {
 if (this._h && this._h.connected === false) return ["No Connection", true];
 if (this._v.wrong === undefined) return ["", false];
 const l = lines(this._v.wrong);
-return l.length ? [l.slice(0, 3).join(" · ") + (l.length > 3 ? ` · ${l.length - 3} More` : ""), true] : ["All Good", false];
+return l.length ? [(l.length > 2 && this._page === "clock" ? [...l.slice(0, 2), `${l.length - 2} More`] : l).join(" · "), true, l.length > 2] : ["All Good", false];
 }
 _html(now) {
-const v = this._v, [s, bad] = this._status(), ok = `<div class="ok${bad ? " bad" : ""}" role="status">${s.split(" · ").map((x) => `<i>${esc(x)}</i>`).join(" · ")}</div>`;
+const v = this._v, [s, bad, many] = this._status(), ok = `<div class="ok${bad ? " bad" : ""}${many ? " many" : ""}" role="status">${s.split(" · ").map((x) => `<i>${esc(x)}</i>`).join(" · ")}</div>`;
 const clk = `<div class="clk">${hm(now)}<small>${now.getHours() >= 12 ? "PM" : "AM"}</small></div>`, ic = (i) => `<ha-icon icon="${esc(i)}"></ha-icon>`;
 if (this._who) return ["who", `<img alt="" src="${esc(this._who.src)}"><div class="say"><span>${esc(this._who.where)}</span><span>${time(this._who.at)}</span></div>`];
 if (this._page === "panel") {
