@@ -222,6 +222,10 @@
     "794b741f": {
       "subject": "Corkbark: popup button rows wrap instead of running off the screen",
       "covers": "Many fixes"
+    },
+    "1005dc6f": {
+      "subject": "Corkbark Pro: Govee sensors on an enclosure, over Bluetooth (no hub) or Govee Cloud (tests 6110-6113)",
+      "covers": "Pro: Cloud Backup, Genetics Calculator, Govee"
     }
   }
 }
