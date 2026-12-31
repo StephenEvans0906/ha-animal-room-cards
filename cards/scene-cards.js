@@ -196,12 +196,13 @@ const WALL = `
 @media (max-width:479px) { :host([data-look=ember]) .stage .hero { font-size:15px; } .stage .hero { flex-wrap:wrap; } .ppl { order:3; flex:1 1 100%; display:flex; gap:16px; } .dial { flex-wrap:wrap; justify-content:space-between; } .dial .in { flex:1 1 100%; } }
 @media (min-width:960px) and (min-height:640px) {
   :host { display:grid; box-sizing:border-box; min-height:0; height:calc(100dvh - var(--top,0px)); overflow:hidden; padding:calc(24px + var(--dy,0px)) calc(28px - var(--dx,0px)) calc(24px - var(--dy,0px) + env(safe-area-inset-bottom)) calc(28px + var(--dx,0px)); gap:20px 36px; grid-template-columns:minmax(0,var(--mapw,1.06fr)) minmax(0,1fr); grid-template-rows:auto auto minmax(0,1fr) auto; }
+  :host { touch-action:none; } .wrap, .sheet { touch-action:pan-y; overscroll-behavior:contain; } :host([data-whole]) .wrap, :host([data-short]) .sheet { touch-action:none; } /* nothing to drag, so a tap that slides moves nothing and doesn't pull to refresh; only a list that is too long scrolls */
   .hm { container-type:size; } .hm .fit { width:min(100cqw,100cqh*var(--ar)); } /* one screen: the map fills the height that is left; on a phone the page scrolls and the map is as wide as the page */
   .spot { grid-column:1; grid-row:1/-1; } .stage { grid-column:2; grid-row:1; } .dial { grid-column:2; grid-row:2; } .wrap { grid-column:2; grid-row:3; overflow:hidden auto; scrollbar-width:none; } .go { grid-column:2; grid-row:4; }
   :host([data-tell]) { grid-template-rows:auto auto minmax(0,1fr) auto auto; } .tell { grid-column:2; grid-row:4; } :host([data-tell]) .go { grid-row:5; }
   @media (max-height:830px) { :host { gap:14px 36px; padding:calc(18px + var(--dy,0px)) calc(28px - var(--dx,0px)) calc(18px - var(--dy,0px) + env(safe-area-inset-bottom)) calc(28px + var(--dx,0px)); } .dial { padding-top:14px; } .go .gb { min-height:66px; } .tell { gap:8px !important; } .tell > div { min-height:54px; } } /* an iPad on its side: room for the notes without cutting off what is above them */
   :host([data-far]) .go { display:none; } :host([data-far]) .stage .hero { flex-wrap:wrap; gap:12px 20px; font-size:22px; } :host([data-far]) .clk { font-size:132px; min-height:122px; } :host([data-far]) .sky b { font-size:76px; } :host([data-far]) .sky ha-icon { --mdc-icon-size:58px; } :host([data-far]) .ppl { order:3; flex:1 1 100%; display:flex; gap:22px; font-size:20px; } :host([data-far]) .ppl div:not(.home) span { font-size:18px; }
-  :host([data-far]) .in { font-size:23px; } :host([data-far]) .in b { font-size:76px; } :host([data-far]) .in small { font-size:21px; } :host([data-far]) .dial .gb { font-size:20px; min-height:64px; } :host([data-far]) .wrap { zoom:1.2; } :host([data-far][data-snug]) .wrap { zoom:1; } :host([data-far]) .tell > div { font-size:22px; } :host([data-far]) .tell small { font-size:18px; } :host([data-far]) .thin { font-size:20px; }
+  :host([data-far]) .in { font-size:23px; } :host([data-far]) .in b { font-size:76px; } :host([data-far]) .in small { font-size:21px; } :host([data-far]) .dial .gb { font-size:20px; min-height:64px; } :host([data-far]) .wrap { zoom:1.2; } :host([data-far][data-snug]) .wrap { zoom:1; } :host([data-snug="2"]) .wrap { zoom:.92; } :host([data-far][data-snug="2"]) .wrap { zoom:.92; } :host([data-far]) .tell > div { font-size:22px; } :host([data-far]) .tell small { font-size:18px; } :host([data-far]) .thin { font-size:20px; }
   .pops .sheet-bg { justify-content:flex-end; padding:0 28px; background:linear-gradient(90deg,#0000 46%,#000c 54%); } .pops .sheet { width:min(528px,47vw); box-sizing:border-box; } /* over the right side, so the house stays in view while its light changes */
 }
 `;
@@ -1342,7 +1343,7 @@ const define = (Base) => {
       clearInterval(this._clockT); this._clockT = null;
       clearTimeout(this._idleT); this._idleT = null; for (const t of Object.values(this._glowT || {})) clearTimeout(t); clearTimeout(this._undoT); this._undo = null; this._lostAt = 0;
       for (const u of this._skies || []) u.then((f) => { if (typeof f === "function") f(); }).catch(() => {}); this._skies = null;
-      this._shutCam();
+      this._shutCam(); if (this._held) this._hold();
       window.removeEventListener("resize", this._fit);
       window.removeEventListener("popstate", this._back); this._leaving = false;
     }
@@ -1469,7 +1470,19 @@ const define = (Base) => {
       if (w.drift && Date.now() - (this._touched || 0) > 60000) { const n = Math.floor(Date.now() / 600000) % 8, [x, y] = [[0, 0], [3, 2], [4, -2], [1, -4], [-3, -3], [-4, 1], [-2, 4], [2, 3]][n]; if (this._drift !== n) { this._drift = n; this.style.setProperty("--dx", `${x}px`); this.style.setProperty("--dy", `${y}px`); } }
       // Coming events only where there is room for them
       const card = this.shadowRoot && this.shadowRoot.querySelector("month-card"), page = this._pageEl;
-      if (card && page) { const k = [this.hasAttribute("data-far"), this._tellKey, card.rows].join(); if (k !== this._roomKey) { this._roomKey = k; card.removeAttribute("tight"); this.removeAttribute("data-snug"); const full = () => getComputedStyle(this).display === "grid" && page.scrollHeight > page.clientHeight + 2; requestAnimationFrame(() => { if (!full()) return; card.setAttribute("tight", ""); requestAnimationFrame(() => { if (full()) this.setAttribute("data-snug", ""); }); }); } }
+      if (card && page) {
+        const k = [this.hasAttribute("data-far"), this._tellKey, card.rows].join(), steps = [() => card.setAttribute("tight", ""), () => this.setAttribute("data-snug", ""), () => this.setAttribute("data-snug", "2")];
+        if (k !== this._roomKey) { this._roomKey = k; this._room = 0; card.removeAttribute("tight"); this.removeAttribute("data-snug"); }
+        // One step tighter at a time while something is cut off, and looked at again every time: events and fonts can come in after the first look
+        const fit = () => { if (this._room < steps.length && getComputedStyle(this).display === "grid" && page.scrollHeight > page.clientHeight + 2) { steps[this._room++](); this._roomT = requestAnimationFrame(fit); } };
+        cancelAnimationFrame(this._roomT); this._roomT = requestAnimationFrame(fit);
+      }
+    }
+    // One screen that never moves: the page behind it can't be dragged either, and the parts that fit don't scroll. On a phone everything scrolls as usual
+    _hold() {
+      const one = this.isConnected && getComputedStyle(this).display === "grid", root = document.documentElement, fits = (e) => Boolean(e) && e.scrollHeight <= e.clientHeight + 2, open = this.shadowRoot ? [...this.shadowRoot.querySelectorAll(".sheet")] : [];
+      if (one !== Boolean(this._held)) { this._held = one; root.style.touchAction = one ? "none" : ""; root.style.overscrollBehavior = one ? "none" : ""; }
+      this.toggleAttribute("data-whole", one && fits(this._pageEl)); this.toggleAttribute("data-short", one && open.length > 0 && open.every(fits));
     }
     // Nobody is using it: safe to load the page again
     get resting() { return !this._live && !this._sheet && !this._confirmState && !this._picked.size && Date.now() - (this._touched || 0) > 120000; }
@@ -1498,6 +1511,7 @@ const define = (Base) => {
       this._dimNow();
       this._farNow();
       this._link();
+      this._hold();
       if (this._day !== undefined && this._day !== d.getDate()) this._requestRender(true);
     }
     // Changes only what is different and leaves every other element where it is: the picture never leaves the page, and a tap under way keeps its button
