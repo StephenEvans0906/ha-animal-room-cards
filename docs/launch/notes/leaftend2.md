@@ -25,7 +25,8 @@ dashboard card cards/isopod-room-card.js (dist rebuilt). Tests 5990-5995.
   bar. Counts read "about 15", "maybe 15", "roughly 15". (f772e8a3, 6f645cfc)
 - Weekly Tending reads your Misted & Fed history (no more "No Weekly History Yet"); springtail purchases are Springtails in
   Money; Room Over Time marks a split as Split Out, not Arrival; a Done chip tapped by mistake stays as Not Done, with Undo;
-  Room Over Time is one line for a few colonies, so a short list clears + Log on small phones. (81ed77ff)
+  Room Over Time is one line for a few colonies, so a short list clears + Log on small phones. (81ed77ff; big-text
+  wrapping and the Away Mode icon 6a6c8ea9)
 
 ## Store and site text changed (7c1a217f)
 
@@ -56,3 +57,8 @@ problem labels, rack on Add, count words and the springtail Money category are s
 
 - Notifications wording: the reminders belong to another helper (REM_EV / remAction in isoapp.js).
 - Springtail Money category: a display mapping only (the stored cat is unchanged); the Money forms are another helper's.
+
+## Open
+
+- test890 (main bundle under 1.65e6 characters) fails on main: about 1.667e6 with every helper's changes (this branch added
+  about 13k). The budget is a decision for the owner, so it was left as is.
