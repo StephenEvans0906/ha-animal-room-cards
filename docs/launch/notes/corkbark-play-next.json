@@ -218,6 +218,10 @@
     "325be2e4": {
       "subject": "Sales pings and daily summary for Corkbark and Leaflitter; keep the photo card emoji placeholder",
       "covers": "Many fixes"
+    },
+    "794b741f": {
+      "subject": "Corkbark: popup button rows wrap instead of running off the screen",
+      "covers": "Many fixes"
     }
   }
 }
