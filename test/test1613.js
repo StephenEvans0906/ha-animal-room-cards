@@ -84,7 +84,29 @@ const same = (a, b, m) => assert.strictEqual(JSON.stringify(a), JSON.stringify(b
   // sunrise glow: before the alarm, over the night look, gone at 0; a tap still opens the buttons
   at = new w.Date(2026, 0, 6, 5, 0); c._v.asleep = "True"; c._v.glow = 30; c._draw(); assert.match(cls(), /^r clock glow$/); assert.strictEqual($(".r").style.getPropertyValue("--glow"), "0.3"); c._v.glow = 100; c._draw(); assert.match(cls(), /glow high$/);
   click(".r"); assert.ok($("[data-do=night]")); c._page = "clock"; c._v.glow = 0; c._draw(); assert.match(cls(), /clock night/); c._v.alarm = "No Alarm Set"; c._draw(); assert.ok($("ha-icon[icon='mdi:alarm-off']")); c._v.asleep = "";
-  c.remove(); await tick(); assert.strictEqual(gone, T.length); assert.strictEqual(c._t, null);
+  // holding the room's button sends its low light once, and letting go is not a tap; a short press still toggles
+  c._c.lights.room.hold = { service: "light.turn_on", data: { entity_id: "light.den", brightness_pct: 12 } }; c._page = "panel"; c._until = Infinity; c._was = ""; c._draw(); later(5000); calls.length = 0;
+  const hb = $("[data-do=room]"), ev = (n) => hb.dispatchEvent(new w.Event(n, { bubbles: true, composed: true }));
+  ev("pointerdown"); await tick(620); ev("pointerup"); ev("click"); await tick(80); same(calls.splice(0), [["light.turn_on", { entity_id: "light.den", brightness_pct: 12 }]]);
+  later(2000); click("[data-do=room]"); await tick(); same(calls.splice(0), [["homeassistant.toggle", { entity_id: "light.den" }]]); await tick(80);
+  st["light.den"].state = "off"; await put(); c._c.lights.room.on = { brightness: 254 }; later(2000); click("[data-do=room]"); await tick(); same(calls.splice(0), [["light.turn_on", { entity_id: "light.den", brightness: 254 }]]); await tick(80);
+  // the evening's Good Night also shows the day that comes; after midnight that is today
+  at = new w.Date(2026, 0, 6, 22, 0); c._c.tomorrow = { forecast: "weather.x", leave_t: "leave", truck_t: "tk", truck_sub_t: "tk2" }; const iso7 = (h) => new Date(2026, 0, 7, h).toISOString();
+  events = [{ summary: "Dentist", start: { dateTime: iso7(9) }, end: { dateTime: iso7(10) } }]; Object.assign(c._v, { still: "", leave: "Other|Leave 7:00\nDentist|Leave 8:20", tk: "Truck 82%", tk2: "Enough Range" }); c._page = "panel"; c._draw(); later(2000);
+  click("[data-do=night]"); await tick(); subs[undefined]({ type: "hourly", forecast: [{ datetime: iso7(3), temperature: 41 }, { datetime: iso7(6), temperature: 38.4 }, { datetime: iso7(12), temperature: 20 }] }); await tick();
+  assert.match(text(), /Good Night.*Wednesday.*Dentist ?9:00 AM · Leave 8:20.*Low 38°.*Truck 82% ?Enough Range/); assert.strictEqual(c._next().getDate(), 7); at = new w.Date(2026, 0, 7, 0, 30); assert.strictEqual(c._next().getDate(), 7); delete c._c.tomorrow; calls.length = 0;
+  // the morning line for what happened overnight takes the place of All Good
+  at = new w.Date(2026, 0, 6, 6, 30); c._page = "clock"; c._v.slept = "Gordon <67>"; c._v.wrong = ""; c._draw(); assert.match($(".slept").textContent, /Gordon <67>/); assert.ok(!/All Good/.test(text())); c._v.slept = "";
+  // the stranger's photo: lights and live video, each once; the video closes by itself or on a tap
+  at = new w.Date(2026, 0, 6, 23, 0); c._c.cams = { Yard: { entity: "camera.y", timer: "timer.y", lights: ["light.p"], lights_name: "Porch" } }; c._c.cam_service = "script.cam"; c._c.cam_light = { brightness: 254 };
+  Object.assign(st, { "camera.y": { state: "idle", attributes: {} }, "timer.y": { state: "idle", attributes: {} }, "light.p": { state: "off", attributes: {} } }); await put();
+  later(5000); await say("stranger", `${s()}|/media/local/b.jpg|Yard`); await tick(); assert.ok($("[data-do=watch]")); for (let i = 0; i < 6; i++) click("[data-do=porch]"); await tick(); same(calls.splice(0), [["light.turn_on", { entity_id: ["light.p"], brightness: 254 }]]);
+  w.loadCardHelpers = async () => ({ createCardElement: () => { const d = w.document.createElement("div"); d.innerHTML = "<video></video>"; Object.defineProperty(d.firstChild, "readyState", { value: 4 }); return d; } });
+  click("[data-do=watch]"); await tick(); same(calls.splice(0), [["script.cam", { cam: "camera.y", action: "open" }]]); assert.match($(".live small").textContent, /Waking/); assert.strictEqual(c.resting, false);
+  st["camera.y"].state = "streaming"; st["timer.y"].state = "active"; await put(); c._tick(); await tick(); later(3100); c._tick(); await tick(); c._tick(); await tick(); assert.strictEqual($(".live small").textContent, "Live"); assert.strictEqual($(".live video").muted, true);
+  st["timer.y"].state = "idle"; await put(); c._tick(); await tick(); assert.ok(!$(".live")); same(calls.splice(0), [["script.cam", { cam: "camera.y", action: "close" }]]); assert.match(cls(), /clock/);
+  c._seen = ""; st["camera.y"].state = "idle"; await put(); await say("stranger", `${s()}|/media/local/b.jpg|Yard`); await tick(); click("[data-do=watch]"); $(".live").click(); assert.ok($(".live"), "the second half of a double tap does not close it"); later(1000); $(".live").click(); assert.ok(!$(".live")); calls.length = 0;
+  c.remove(); await tick(); assert.strictEqual(gone, T.length + 1); assert.strictEqual(c._t, null);
   // the page frame (dist/scene-cards.js) waits for a card whose file arrives later instead of saying it couldn't load
   for (const f of ["../cards/home-card.js", "../dist/scene-cards.js"]) w.eval(fs.readFileSync(path.join(__dirname, f), "utf8"));
   const fr = w.document.createElement("wall-frame-card"); fr.setConfig({ from: "x" }); w.document.body.appendChild(fr);

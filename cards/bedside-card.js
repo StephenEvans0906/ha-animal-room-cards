@@ -54,12 +54,19 @@ button small{font-size:4.8vh;font-weight:500;color:var(--soft)}
 .done h1{font-size:13vh;margin:0;font-weight:600}
 .done p{margin:0;font-size:8vh;display:flex;gap:1.5vw;align-items:center}
 .done p.bad{color:var(--warn);font-weight:600}
+.done.next .in{display:grid;grid-template-columns:1fr 43%;column-gap:3vw;align-items:center}
+.done.next .now{display:flex;flex-direction:column;gap:2.2vh;min-width:0}
+.done.next h1{font-size:12vh}.done.next p{font-size:6.2vh;line-height:1.15}
+.done.next .rows h2{margin:0;font-size:6.2vh;font-weight:500;color:var(--soft)}
+.done.next .row{font-size:6.2vh}
 .done button{align-self:flex-start;flex-direction:row;padding:2.4vh 3vw;font-size:6vh;margin-top:2vh}
 .done button ha-icon{--mdc-icon-size:7vh}
 .am .in{display:grid;grid-template-columns:42% 1fr;grid-template-rows:1fr auto;column-gap:4vw;align-items:center}
 .am .clk{font-size:min(40vh,17vw)}
 .am .clk+div{font-size:7vh;color:var(--soft);margin-top:2vh}
 .am .ok{grid-column:1/-1}
+.slept{grid-column:1/-1;display:flex;align-items:center;gap:1.4vw;font-size:5.2vh;line-height:1.15;color:var(--ink);min-width:0}
+.slept ha-icon{--mdc-icon-size:7vh;color:var(--soft)}
 .rows{display:flex;flex-direction:column;gap:2.8vh;min-width:0}
 .row{display:flex;align-items:center;gap:2vw;min-width:0;font-size:6.6vh;font-weight:600;line-height:1.12}
 .row>ha-icon{--mdc-icon-size:9.5vh;color:var(--warn)}
@@ -69,6 +76,16 @@ button small{font-size:4.8vh;font-weight:500;color:var(--soft)}
 .who img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 .who.night img{filter:brightness(var(--dim,.35))}
 .who .say{position:absolute;left:0;right:0;bottom:0;padding:3vh 3vw;font-size:7.5vh;font-weight:600;background:linear-gradient(transparent,#000c 45%);display:flex;justify-content:space-between}
+.who .acts{position:absolute;right:2vw;top:3vh;display:flex;gap:1.4vw}
+.who .acts button,.live button{flex-direction:row;gap:1vw;padding:2.6vh 2.4vw;font-size:6vh;background:#000a;color:#ffe3c2;border:1px solid #fff3}
+.who .acts button.on{background:#5a4420}
+.who .acts ha-icon{--mdc-icon-size:7.5vh}
+.live{position:fixed;inset:0;z-index:5;background:#000;color:#ffe3c2;font-family:Figtree,Roboto,system-ui,sans-serif;cursor:pointer;overflow:hidden}
+.live>img,.live .film{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.live .film{display:flex;align-items:center;justify-content:center}.live .film>*{width:100%}
+.live.airing>img{visibility:hidden}
+.live .say{position:absolute;left:0;right:0;bottom:0;padding:3vh 3vw;font-size:6.2vh;font-weight:600;background:linear-gradient(transparent,#000c 45%);display:flex;justify-content:space-between;gap:2vw}
+.live .say small{font-size:5vh;font-weight:500}
 .toast{position:absolute;left:50%;bottom:4vh;transform:translateX(-50%);background:#000;border:1px solid var(--soft);border-radius:3vh;padding:1.5vh 3vw;font-size:5.6vh;white-space:nowrap}`;
 
 class BedsideCard extends HTMLElement {
@@ -80,15 +97,15 @@ class BedsideCard extends HTMLElement {
     this._r = this.shadowRoot.querySelector(".r"); this._was = "";
     this._r.addEventListener("click", (e) => this._tap(e));
     // the page is not redrawn under a finger, so a press always lands on what was pressed
-    this._r.addEventListener("pointerdown", () => { this._down = Date.now(); });
-    for (const n of ["pointerup", "pointercancel"]) this._r.addEventListener(n, () => { this._down = 0; setTimeout(() => this._draw(), 60); });
+    this._r.addEventListener("pointerdown", (e) => { this._down = Date.now(); this._press(e); });
+    for (const n of ["pointerup", "pointercancel"]) this._r.addEventListener(n, () => { clearTimeout(this._holdT); this._down = 0; setTimeout(() => this._draw(), 60); });
   }
-  set hass(h) { const first = !this._h; this._h = h; if (first) this._listen(); this._draw(); }
+  set hass(h) { const first = !this._h; this._h = h; if (this._film && this._film.card) this._film.card.hass = h; if (first) this._listen(); this._draw(); }
   connectedCallback() { clearInterval(this._t); this._t = setInterval(() => this._tick(), 1000); this._listen(); }
-  disconnectedCallback() { clearInterval(this._t); this._t = null; for (const u of this._subs || []) Promise.resolve(u).then((f) => f && f()).catch(() => {}); this._subs = null; }
+  disconnectedCallback() { this._shut(); clearTimeout(this._holdT); clearInterval(this._t); this._t = null; if (this._fcast) { Promise.resolve(this._fcast).then((f) => f && f()).catch(() => {}); this._fcast = null; } for (const u of this._subs || []) Promise.resolve(u).then((f) => f && f()).catch(() => {}); this._subs = null; }
   getCardSize() { return 6; }
   // false while someone is using it, so the page does not reload under them (wall-frame-card)
-  get resting() { return this._page === "clock" && !this._who; }
+  get resting() { return this._page === "clock" && !this._who && !this._film; }
   _now() { return new Date(); }
 
   _listen() {
@@ -110,9 +127,10 @@ class BedsideCard extends HTMLElement {
     const n = Date.now();
     if (this._down && n - this._down > 8000) this._down = 0;
     if (this._page !== "clock" && n > this._until) { this._page = "clock"; }
-    if (this._who && n > this._who.until) this._who = null;
+    if (this._film) { this._roll(); }
+    else if (this._who && n > this._who.until) this._who = null;
     if (this._toastEnd && n > this._toastEnd) { this._toastEnd = 0; this._note = ""; }
-    if (this._isMorning(this._now())) this._calendar();
+    if (this._isMorning(this._now())) this._calendar(); else if (this._page === "night") this._calendar(this._next());
     this._draw();
   }
   _stay(s = this._c.idle || 20) { this._until = Date.now() + s * 1000; }
@@ -130,11 +148,13 @@ class BedsideCard extends HTMLElement {
     } catch (e) { /* no photo: the phone alert has said it */ }
   }
 
-  async _calendar() {
-    const now = this._now(), d = day(now);
+  // Good Night looks at the day that comes: tomorrow, or after midnight the same day
+  _next() { const n = this._now(); return new Date(n.getFullYear(), n.getMonth(), n.getDate() + (n.getHours() >= 12 ? 1 : 0)); }
+  async _calendar(on = this._now()) {
+    const d = day(on);
     if (!this._c.calendars || this._asking || (this._calDay === d && Date.now() - this._calAt < 600000)) return;
-    this._asking = true;
-    const a = new Date(now.getFullYear(), now.getMonth(), now.getDate()), b = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+    this._asking = true; if (this._calDay !== d) this._events = null;
+    const a = new Date(on.getFullYear(), on.getMonth(), on.getDate()), b = new Date(on.getFullYear(), on.getMonth(), on.getDate() + 1);
     const q = `?start=${encodeURIComponent(a.toISOString())}&end=${encodeURIComponent(b.toISOString())}`;
     const got = await Promise.all(this._c.calendars.map((e) => Promise.resolve().then(() => this._h.callApi("GET", `calendars/${e}${q}`)).catch(() => null)));
     this._asking = false; this._calAt = Date.now(); this._calDay = d;
@@ -145,11 +165,23 @@ class BedsideCard extends HTMLElement {
     }).filter(Boolean);
     this._draw();
   }
+  // The coldest hour until 8 in the morning, from the hourly forecast
+  _forecast() {
+    const f = this._c.tomorrow && this._c.tomorrow.forecast; if (!f || this._fcast || !this._h.connection) return;
+    this._fcast = this._h.connection.subscribeMessage((m) => { this._hours = m.forecast || []; this._draw(); }, { type: "weather/subscribe_forecast", entity_id: f, forecast_type: "hourly" }).catch(() => { this._fcast = null; return null; });
+  }
+  _low() {
+    const n = this._now(), d = this._next(), end = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 8);
+    const t = (this._hours || []).filter((h) => { const x = new Date(h.datetime); return x >= n - 3600000 && x <= end; }).map((h) => Number(h.temperature)).filter(Number.isFinite);
+    return t.length ? `${Math.round(Math.min(...t))}°` : "";
+  }
+
   // The first thing with a time that is not over; without one, the first all-day event
   _first() {
     if (!this._events) return null;
     const n = this._now(), timed = this._events.filter((e) => e.at && (e.end || e.at) > n).sort((x, y) => x.at - y.at)[0];
     const e = timed || this._events.find((x) => !x.at);
+    if (!e && this._page === "night") return { text: "Nothing Planned", sub: "" };
     return e ? { text: e.name, sub: e.at ? (e.at < n ? "Now" : time(e.at)) : "All Day" } : { text: "Nothing Planned", sub: "Calendar" };
   }
 
@@ -172,11 +204,64 @@ class BedsideCard extends HTMLElement {
     this._send = setTimeout(() => { if (this._want !== undefined) this._call(this._c.climate.service, { temperature: this._want }); }, 900);
   }
 
+  // Holding the room's button sends its own setting (a low light); letting go afterwards is not a tap
+  _press(e) {
+    clearTimeout(this._holdT); this._held = 0;
+    const b = e.composedPath().find((x) => x.dataset && x.dataset.do === "room"), h = ((this._c.lights || {}).room || {}).hold;
+    if (!b || !h || this._page !== "panel" || Date.now() - this._opened < 400) return;
+    this._holdT = setTimeout(() => { if (!this._down) return; this._held = Date.now(); this._stay(); this._call(h.service, h.data, h.say); }, 550);
+  }
+
+  // A camera's video over everything, asked for from the photo. The camera's own timer ends it.
+  _cam() { return this._who && (this._c.cams || {})[this._who.where]; }
+  _watch() {
+    const x = this._cam(), w = this._who; if (!x || !x.entity) return;
+    const el = document.createElement("div"); el.className = "live";
+    el.innerHTML = `<img alt="" src="${esc(w.src)}"><div class="film"></div><div class="say"><span>${esc(w.where)}</span><small role="status">Waking Up The Camera</small></div>`;
+    el.addEventListener("click", () => { if (Date.now() - this._film.asked > 800) this._shut(); });
+    this.shadowRoot.appendChild(el); this._film = { el, x, asked: Date.now() }; this._who = null;
+    this._call(this._c.cam_service, { cam: x.entity, action: "open" });
+    const k = window.kioskSatellite; // brighter while someone is watching, then back to what it was
+    if (k && k.getBrightness && this._c.live_brightness) { const f = this._film; Promise.resolve(k.getBrightness()).then((b) => { if (this._film === f && b < this._c.live_brightness) { f.was = b; return k.setBrightness(this._c.live_brightness); } return null; }).catch(() => {}); }
+  }
+  _airs(root) { for (const e of root.querySelectorAll("*")) { if (e.localName === "video") e.muted = true; if ((e.localName === "video" && e.readyState > 1) || (e.localName === "img" && e.naturalWidth > 0) || (e.shadowRoot && this._airs(e.shadowRoot))) return true; } return false; }
+  async _roll() {
+    const f = this._film, st = (e) => (this._h.states[e] || {}).state, n = Date.now(), on = st(f.x.entity) === "streaming" && st(f.x.timer) === "active";
+    const say = (t) => { const l = f.el.querySelector("small"); if (l.textContent !== t) l.textContent = t; };
+    if (!on) {
+      if (f.ran) return this._shut(); // it ran and its time is up
+      if (n - f.asked > 95000) return this._shut();
+      return say(n - f.asked > 85000 ? "Camera Didn't Answer" : "Waking Up The Camera");
+    }
+    f.ran = f.ran || n;
+    if (!f.card && n - f.ran >= 3000) { // asked too soon, the video fails and is only tried again 10 seconds later
+      f.card = {};
+      try {
+        const none = { action: "none" }, make = (await window.loadCardHelpers()).createCardElement; if (this._film !== f) return;
+        const c = make({ type: "picture-entity", entity: f.x.entity, camera_view: "live", show_name: false, show_state: false, tap_action: none, hold_action: none, double_tap_action: none });
+        c.hass = this._h; f.card = c; f.el.querySelector(".film").replaceChildren(c);
+      } catch (e) { return say("No Video"); }
+    }
+    const airs = !!f.card && this._airs(f.el.querySelector(".film")); f.el.classList.toggle("airing", airs); say(airs ? "Live" : "Starting The Video");
+  }
+  _shut() {
+    const f = this._film; if (!f) return; this._film = null; f.el.remove(); this._opened = Date.now();
+    this._call(this._c.cam_service, { cam: f.x.entity, action: "close" });
+    if (f.was !== undefined) Promise.resolve(window.kioskSatellite.setBrightness(f.was)).catch(() => {});
+    this._draw();
+  }
+
   _tap(e) {
     this._down = 0;
     const n = Date.now();
-    if (this._who) { this._who = null; this._opened = n; return this._draw(); }
+    if (this._held) { this._held = 0; return this._draw(); }
     const b = e.composedPath().find((x) => x.dataset && x.dataset.do), what = b && b.dataset.do;
+    if (this._who && what === "watch") return this._watch();
+    if (this._who && what === "porch") {
+      if (this._last && n - this._last < 1500) return; this._last = n; this._who.until = n + 60000;
+      this._call(b.classList.contains("on") ? "light.turn_off" : "light.turn_on", { entity_id: this._cam().lights, ...(b.classList.contains("on") ? {} : this._c.cam_light) }); return;
+    }
+    if (this._who) { this._who = null; this._opened = n; return this._draw(); }
     if (this._page === "clock") { this._page = "panel"; this._opened = n; this._stay(); return this._draw(); }
     if (n - this._opened < 400) return; // the second half of a double tap
     this._stay();
@@ -187,9 +272,12 @@ class BedsideCard extends HTMLElement {
     this._last = n;
     const a = this._c.lights || {};
     if (what === "night" || what === "off") {
-      const off = (what === "night" && a.night) || a.off; this._call(off.service, off.data); this._offAt = n; this._page = what === "night" ? "night" : "off"; this._opened = n; this._stay(30);
+      const off = (what === "night" && a.night) || a.off; this._call(off.service, off.data); this._offAt = n; this._page = what === "night" ? "night" : "off"; this._opened = n; this._stay(this._c.tomorrow ? 45 : 30);
+      if (what === "night" && this._c.tomorrow) { this._forecast(); this._calendar(this._next()); }
     } else if (what === "back") { this._call(a.back.service, a.back.data, "Putting Them Back"); this._page = "panel"; this._opened = n; }
-    else if (what === "room") this._call("homeassistant.toggle", { entity_id: a.room.entity });
+    else if (what === "room") { // room.on: full light again after a low one, which the bulbs would otherwise remember
+      const s = this._h.states[a.room.entity]; if (a.room.on && s && s.state === "off") this._call("light.turn_on", { entity_id: a.room.entity, ...a.room.on }); else this._call("homeassistant.toggle", { entity_id: a.room.entity });
+    }
     else if (what === "fan") { this._page = "fan"; this._opened = n; }
     else if (what.startsWith("fan:")) { const m = Number(what.slice(4)); this._call(this._c.fan.service, { minutes: m }, m ? "Fan Sent" : "Stop Sent"); this._page = "panel"; this._opened = n; }
     this._draw();
@@ -202,10 +290,15 @@ class BedsideCard extends HTMLElement {
     // asleep: the first two and how many more; awake: all of them
     return l.length ? [(l.length > 2 && this._page === "clock" ? [...l.slice(0, 2), `${l.length - 2} More`] : l).join(" · "), true, l.length > 2] : ["All Good", false];
   }
+  _acts(ic) {
+    const x = this._cam(); if (!x) return "";
+    const lit = (x.lights || []).some((l) => (this._h.states[l] || {}).state === "on"), up = x.entity && this._c.cam_service && !["unavailable", undefined].includes((this._h.states[x.entity] || {}).state);
+    return `<div class="acts">${up ? `<button data-do="watch">${ic("mdi:cctv")}Watch Live</button>` : ""}${x.lights ? `<button data-do="porch" class="${lit ? "on" : ""}" aria-pressed="${lit}">${ic(lit ? "mdi:lightbulb" : "mdi:lightbulb-outline")}${esc(x.lights_name || "Lights")}</button>` : ""}</div>`;
+  }
   _html(now) {
     const v = this._v, [s, bad, many] = this._status(), ok = `<div class="ok${bad ? " bad" : ""}${many ? " many" : ""}" role="status">${s.split(" · ").map((x) => `<i>${esc(x)}</i>`).join(" · ")}</div>`;
     const clk = `<div class="clk">${hm(now)}<small>${now.getHours() >= 12 ? "PM" : "AM"}</small></div>`, ic = (i) => `<ha-icon icon="${esc(i)}"></ha-icon>`;
-    if (this._who) return ["who", `<img alt="" src="${esc(this._who.src)}"><div class="say"><span>${esc(this._who.where)}</span><span>${time(this._who.at)}</span></div>`];
+    if (this._who) return ["who", `<img alt="" src="${esc(this._who.src)}"><div class="say"><span>${esc(this._who.where)}</span><span>${time(this._who.at)}</span></div>${this._acts(ic)}`];
     if (this._page === "panel") {
       const h = this._heat(), a = this._c.lights || {}, lit = a.room && this._h.states[a.room.entity] && this._h.states[a.room.entity].state === "on", fan = this._on("fan_on");
       return ["up", `<div class="in"><div class="top">${clk}${ok}</div><div class="grid">
@@ -217,8 +310,11 @@ ${a.room ? `<button data-do="room" class="${lit ? "on" : ""}" aria-pressed="${!!
     if (this._page === "fan") return ["up", `<div class="in"><div class="top">${clk}<div class="ok">${esc(v.fan_line || "Fan Only")}</div></div><div class="grid${this._on("fan_on") ? "" : " two"}">${this._c.fan.items.filter((x) => x.minutes || this._on("fan_on")).map((x) => `<button data-do="fan:${Number(x.minutes)}"${x.minutes ? "" : ' class="wide"'}>${esc(x.name)}</button>`).join("")}</div></div>`];
     if (this._page === "night" || this._page === "off") {
       const on = Number(this._page === "night" && v.night_on !== undefined ? v.night_on : v.lights_on) || 0, waiting = on && Date.now() - this._offAt < 12000, l = this._page === "night" ? lines(v.still) : [];
-      return ["up done", `<div class="in"><h1>${this._page === "night" ? "Good Night" : "All Off"}</h1><p class="${on && !waiting ? "bad" : ""}">${waiting ? "Turning Lights Off" : on ? `${on} Light${on > 1 ? "s" : ""} Still On` : "Lights Are Off"}</p>
-${l.map((x) => `<p class="bad">${esc(x)}</p>`).join("")}${this._page === "night" && !l.length && v.still !== undefined && !waiting ? `<p>${esc(v.all_set || "Everything Is Set")}</p>` : ""}<button data-do="back">${ic("mdi:undo-variant")}Put Them Back</button></div>`];
+      const head = `<h1>${this._page === "night" ? "Good Night" : "All Off"}</h1><p class="${on && !waiting ? "bad" : ""}">${waiting ? "Turning Lights Off" : on ? `${on} Light${on > 1 ? "s" : ""} Still On` : "Lights Are Off"}</p>
+${l.map((x) => `<p class="bad">${esc(x)}</p>`).join("")}${this._page === "night" && !l.length && v.still !== undefined && !waiting ? `<p>${esc(v.all_set || "Everything Is Set")}</p>` : ""}<button data-do="back">${ic("mdi:undo-variant")}Put Them Back</button>`;
+      const t = this._page === "night" && this._c.tomorrow; if (!t) return ["up done", `<div class="in">${head}</div>`];
+      const first = this._first(), low = this._low(), row = (i, x, y) => (x ? `<div class="row">${ic(i)}<div><b>${esc(x)}</b>${y ? `<small>${esc(y)}</small>` : ""}</div></div>` : "");
+      return ["up done next", `<div class="in"><div class="now">${head}</div><div class="rows"><h2>${this._next().toLocaleDateString("en-US", { weekday: "long" })}</h2>${row("mdi:calendar", first && first.text, first && [first.sub, lines(v[t.leave_t]).filter((x) => x.startsWith(`${first.text.slice(0, 40).trim()}|`)).map((x) => x.split("|").pop())[0]].filter(Boolean).join(" · "))}${row("mdi:thermometer-low", low && `Low ${low}`, "Overnight")}${row("mdi:truck", v[t.truck_t], v[t.truck_sub_t])}</div></div>`];
     }
     const glow = Math.min(100, Number(v.glow) || 0);
     if (!glow && this._isMorning(now)) {
@@ -226,7 +322,7 @@ ${l.map((x) => `<p class="bad">${esc(x)}</p>`).join("")}${this._page === "night"
         const x = r.calendar ? this._first() : { text: v[r.text_t], sub: v[r.sub_t] };
         return x && x.text ? `<div class="row">${ic(r.icon_t && v[r.icon_t] ? v[r.icon_t] : r.icon)}<div><b>${esc(x.text)}</b><small>${esc(x.sub || "")}</small></div></div>` : "";
       }).join("");
-      return ["am", `<div class="in"><div>${clk}<div>${now.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })}</div></div><div class="rows">${rows}</div>${ok}</div>`];
+      return ["am", `<div class="in"><div>${clk}<div>${now.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })}</div></div><div class="rows">${rows}</div>${v.slept ? `<div class="slept">${ic("mdi:weather-night")}<span>${esc(v.slept)}</span></div>${bad ? ok : ""}` : ok}</div>`];
     }
     return [`clock${glow > 0 ? ` glow${glow > 55 ? " high" : ""}` : ""}`, `<div class="in">${clk}<div class="facts">${v.outside ? `<span>${ic("mdi:thermometer")}${esc(v.outside)}</span>` : ""}${v.alarm ? `<span>${ic(/^No /.test(v.alarm) ? "mdi:alarm-off" : "mdi:alarm")}${esc(v.alarm)}</span>` : ""}</div>${ok}</div>`];
   }
