@@ -31,7 +31,7 @@ the same value. With iPad on, a build stops if the app's Info.plist doesn't offe
 3. Add the iPad screenshots in App Store Connect (below), then build and submit that version as usual (Codemagic).
 4. App Store Connect → the app → Pricing and Availability: decide on **"Make this app available on Mac (Designed for iPad)"**.
    It's on by default once an app runs on iPad. The apps work there (the words say "Mac"), but nobody has looked at them on a
-   Mac: untick it unless Stephen wants it.
+   Mac: untick it unless Stephen wants it. **Done Dec 31 2026: Mac and Apple Vision Pro are off for all three apps (Stephen).**
 
 ## Orientations and multitasking
 - iPad: all four orientations (`UISupportedInterfaceOrientations~ipad`: portrait, upside down, both landscapes) and no
