@@ -58,6 +58,8 @@ const same = (a, b, m) => assert.strictEqual(JSON.stringify(a), JSON.stringify(b
   // Good Night may keep a night light on: its own call and its own count
   c._c.lights.night = { service: "script.off", data: { do: "off", keep: "light.stove" } }; c._page = "panel"; c._was = ""; c._draw(); later(2000); click("[data-do=night]"); await tick(); same(calls.splice(0), [["script.off", { do: "off", keep: "light.stove" }]]);
   await say("lights_on", 1); c._v.night_on = 0; later(13000); c._draw(); assert.match(text(), /Lights Are Off/); c._page = "off"; c._draw(); assert.match(text(), /1 Light Still On/); delete c._v.night_on;
+  // lights.hide_off: no All Off, Good Night takes its place
+  c._c.lights.hide_off = true; c._page = "panel"; c._draw(); assert.ok(!$("[data-do=off]")); assert.ok($("[data-do=night].wide")); c._c.lights.hide_off = false; c._draw(); assert.ok($("[data-do=off]")); assert.ok(!$(".wide"));
   // left alone it goes back to the clock
   later(31000); c._tick(); assert.match(cls(), /clock night/);
   // a press is not redrawn away

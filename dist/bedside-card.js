@@ -28,6 +28,7 @@ ha-icon{--mdc-icon-size:1.05em;display:inline-flex;flex:none}
 .grid{flex:1;display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:1fr;gap:2.4vh 1.6vw;min-height:0}
 button{font:inherit;line-height:1.1;color:var(--ink);background:var(--btn);border:0;border-radius:3.5vh;font-size:6.6vh;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1vh;padding:1vh 1vw;min-width:0;cursor:pointer;touch-action:manipulation}
 button ha-icon{--mdc-icon-size:9vh}
+.wide{grid-column:span 2}
 button.on{background:var(--on)}
 button:active{filter:brightness(1.5)}
 button[disabled]{opacity:.35}
@@ -176,7 +177,7 @@ if (this._who) return ["who", `<img alt="" src="${esc(this._who.src)}"><div clas
 if (this._page === "panel") {
 const h = this._heat(), a = this._c.lights || {}, lit = a.room && this._h.states[a.room.entity] && this._h.states[a.room.entity].state === "on", fan = this._on("fan_on");
 return ["up", `<div class="in"><div class="top">${clk}${ok}</div><div class="grid">
-<button data-do="night">${ic("mdi:weather-night")}Good Night</button><button data-do="off">${ic("mdi:lightbulb-off-outline")}All Off</button>
+<button data-do="night"${a.hide_off ? ' class="wide"' : ""}>${ic("mdi:weather-night")}Good Night</button>${a.hide_off ? "" : `<button data-do="off">${ic("mdi:lightbulb-off-outline")}All Off</button>`}
 ${a.room ? `<button data-do="room" class="${lit ? "on" : ""}" aria-pressed="${!!lit}">${ic(lit ? "mdi:lightbulb" : "mdi:lightbulb-outline")}${esc(a.room.name)}</button>` : ""}
 <div class="dial"><button data-do="down" aria-label="Cooler"${h.ok ? "" : " disabled"}>${ic("mdi:minus")}</button><div class="mid"><b>${h.ok ? Math.round(h.set) + "°" : esc(v.inside || "–")}</b><small>${esc(v.heat_line || "")}</small></div><button data-do="up" aria-label="Warmer"${h.ok ? "" : " disabled"}>${ic("mdi:plus")}</button></div>
 <button data-do="fan" class="${fan ? "on" : ""}">${ic("mdi:fan")}Fan Only</button></div></div>`];
