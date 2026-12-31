@@ -23,8 +23,10 @@
   const X = () => ARC.ISOCHARTS || null; // charts, Breeder Money, Share Colony (isocharts.js)
   const SIPHON_URL = "https://play.google.com/store/apps/details?id=app.siphon.tanks";
   // the iPhone app (Capacitor on iOS; never the dashboard card): Siphon's App Store page and the App Store's name, never Google Play.
-  // Corkbark has no App Store id yet, so its row stays Coming Soon there (docs/launch/roomapps-ios-checklist.md)
+  // Corkbark's store pages (on both stores since Dec 30 2026; site/app-versions.json; E3 #9)
   const SIPHON_IOS_URL = "https://apps.apple.com/app/id6851736963";
+  const CORKBARK_URL = "https://play.google.com/store/apps/details?id=app.onemoretank.reptiles";
+  const CORKBARK_IOS_URL = "https://apps.apple.com/app/id6853262620";
   const iosApp = () => !!(W.Capacitor && W.Capacitor.getPlatform && W.Capacitor.getPlatform() === "ios");
   const storeName = () => (iosApp() ? "The App Store" : "Google Play");
   const LS = () => { try { return W.localStorage; } catch (e) { return null; } };
@@ -183,6 +185,10 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
 /* the shared kit's sheets: a bottom sheet ends above the toast (--arc-overlay-bottom) */
 .overlay.k-scrim { --k-sheet-b: var(--arc-overlay-bottom, 0px); }
 .overlay.k-scrim:has(> .k-full) { padding-bottom: var(--arc-overlay-bottom, 0px); }
+@media (min-width: 840px) { .overlay.k-scrim:not(.k-dpage):has(> .k-full) { padding-bottom: max(var(--arc-overlay-bottom, 0px), calc(max(var(--k-ib), var(--k-kb, 0px)) + var(--k-sp5))); }
+  .overlay.k-scrim.k-dpage { padding-top: 0; padding-left: var(--il, 0px); padding-right: var(--ir, 0px); background: var(--k-bg); }
+  .overlay.k-dpage > .modal.k-detail { overflow: visible; margin: 0 auto; border: 0; border-radius: 0; background: var(--k-bg); --k-sheet-bg: var(--k-bg); }
+  .overlay.k-dpage > .modal.k-detail > .k-sheet-head { min-height: calc(var(--k-barh) + var(--k-it)); padding-top: var(--k-it); } } /* (a centred form keeps the kit's gap at the bottom; the colony page stays a page, a 720 column that grows while its layer scrolls, its sticky head at the top: E7 #1) */
 .overlay.k-dpage { bottom: var(--k-navbar, calc(64px + var(--ib, 0px))) !important; padding-bottom: 0 !important; } /* (a colony's page keeps the tab bar under it, as the other two apps' detail pages do) */
 .modal.k-detail > .k-sheet-head.k-dhead { padding-right: var(--k-sp2); } .modal.k-detail > .k-dhead .k-sheet-title { line-height: 1.2; } /* (the same bar as Siphon's tank page and Corkbark's animal: the last button 8px from the edge, the title's line 1.2) */
 .overlay.k-dpage > .modal.k-detail { flex: none !important; height: auto !important; max-height: none !important; min-height: 100%; box-sizing: border-box; } /* (it grows with its content, so its end padding counts) */
@@ -601,10 +607,10 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
       </div>
       ${k ? `<h2 class="k-sect">More From One More Tank Studio</h2><div class="k-group iso-mgrp">
         <button class="iso-row k-row" id="isosiphon"><img class="ico k-row-av" src="icon-siphon.png" alt=""><span class="nm k-row-main"><span class="k-row-t">Siphon</span><span class="k-row-sub">Aquarium keeper: tanks, water tests and livestock</span></span><span class="iso-vh">, ${iosApp() ? "In" : "On"} ${storeName()}</span><span class="chev k-chev" aria-hidden="true">${kic("chev", 20)}</span></button>
-        <button class="iso-row k-row" id="isocorkbark"><img class="ico k-row-av" src="icon-corkbark.png" alt=""><span class="nm k-row-main"><span class="k-row-t">Corkbark</span><span class="k-row-sub">Reptile keeper: feeding, sheds and weights</span></span><span class="soon">Coming Soon</span></button>
+        <button class="iso-row k-row" id="isocorkbark"><img class="ico k-row-av" src="icon-corkbark.png" alt=""><span class="nm k-row-main"><span class="k-row-t">Corkbark</span><span class="k-row-sub">Reptile keeper: feeding, sheds and weights</span></span><span class="iso-vh">, ${iosApp() ? "In" : "On"} ${storeName()}</span><span class="chev k-chev" aria-hidden="true">${kic("chev", 20)}</span></button>
       </div>` : `<div class="iso-card iso-more"><h2>More From One More Tank Studio</h2>
         <button class="iso-row" id="isosiphon"><img class="ico" src="icon-siphon.png" alt=""><span class="nm">Siphon<small>Aquarium keeper: tanks, water tests and livestock</small></span><span class="iso-vh">, ${iosApp() ? "In" : "On"} ${storeName()}</span><span class="chev" aria-hidden="true">›</span></button>
-        <button class="iso-row" id="isocorkbark"><img class="ico" src="icon-corkbark.png" alt=""><span class="nm">Corkbark<small>Reptile keeper: feeding, sheds and weights</small></span><span class="soon">Coming Soon</span></button>
+        <button class="iso-row" id="isocorkbark"><img class="ico" src="icon-corkbark.png" alt=""><span class="nm">Corkbark<small>Reptile keeper: feeding, sheds and weights</small></span><span class="iso-vh">, ${iosApp() ? "In" : "On"} ${storeName()}</span><span class="chev" aria-hidden="true">›</span></button>
       </div>`}
       <div class="iso-ver" id="isover">${esc(info.version || "")}</div>
     </div>`;
@@ -781,12 +787,13 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
     }));
     r.querySelectorAll("[data-isologf]").forEach((el) => el.addEventListener("click", () => { s.isoLogF = el.dataset.isologf; s.isoLogN = 0; card._render(); r.querySelector(`[data-isologf="${el.dataset.isologf}"]`)?.focus(); }));
     // More From One More Tank Studio
-    r.getElementById("isosiphon")?.addEventListener("click", () => {
+    const sister = (name, play, ios0) => () => {
       const ios = iosApp();
-      try { (W.__openUrl || ((u) => { W.open(u, "_blank", "noopener"); }))(ios ? SIPHON_IOS_URL : SIPHON_URL); card._toast(`Opening Siphon ${ios ? "In" : "On"} ${storeName()}…`); }
+      try { (W.__openUrl || ((u) => { W.open(u, "_blank", "noopener"); }))(ios ? ios0 : play); card._toast(`Opening ${name} ${ios ? "In" : "On"} ${storeName()}…`); }
       catch (e) { card._toast(`⚠️ Couldn't Open ${storeName()}: ${(e && e.message) || e}`); }
-    });
-    r.getElementById("isocorkbark")?.addEventListener("click", () => card._toast(`🦎 Corkbark Is Coming Soon: Watch For It On ${iosApp() ? "The App Store" : "Google Play"}`));
+    };
+    r.getElementById("isosiphon")?.addEventListener("click", sister("Siphon", SIPHON_URL, SIPHON_IOS_URL));
+    r.getElementById("isocorkbark")?.addEventListener("click", sister("Corkbark", CORKBARK_URL, CORKBARK_IOS_URL));
     r.querySelectorAll("[data-app]").forEach((el) => el.addEventListener("click", () => { const A = app(); if (A && A.action) A.action(el.dataset.app, card); }));
     // a tap on the first-colony card's buttons puts it away (once per phone)
     r.querySelectorAll(".iso-hint [data-tend], .iso-hint [data-open]").forEach((el) => el.addEventListener("click", () => { const A = app(); if (A && A.action) A.action("hintseen", card); }));

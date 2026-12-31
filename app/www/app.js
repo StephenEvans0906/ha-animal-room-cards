@@ -542,14 +542,23 @@
   }
   // More From One More Tank Studio: Siphon's sister apps (icons ship in www/studio, so nothing is missing offline)
   const STUDIO_URL = "https://stephenevans0906.github.io/ha-animal-room-cards/studio.html";
+  // (on both stores since Dec 30 2026: site/app-versions.json; E3 #9)
   const STUDIO_APPS = [
-    { id: "corkbark", name: "Corkbark", sub: "For Reptiles And Amphibians" },
-    { id: "leaflitter", name: "Leaflitter", sub: "For Isopod Colonies" },
+    { id: "corkbark", name: "Corkbark", sub: "For Reptiles And Amphibians", play: "https://play.google.com/store/apps/details?id=app.onemoretank.reptiles", ios: "https://apps.apple.com/app/id6853262620" },
+    { id: "leaflitter", name: "Leaflitter", sub: "For Isopod Colonies", play: "https://play.google.com/store/apps/details?id=app.onemoretank.isopods", ios: "https://apps.apple.com/app/id6853262657" },
   ];
+  const storeWord = () => `${IOS ? "The App Store" : "Google Play"}`;
   function studioRows(A) {
-    const apps = STUDIO_APPS.map((a) => `<li class="mrow msis k-row" id="studio_${a.id}"><img class="c k-row-av" src="studio/${a.id}-128.png" width="40" height="40" alt=""><span class="tx k-row-main"><span class="t k-row-t">${esc(a.name)}</span><span class="s k-row-sub">${esc(a.sub)}</span></span><span class="soon">Coming Soon</span></li>`).join("");
+    const apps = STUDIO_APPS.map((a) => `<li class="msis-li"><button class="mrow msis k-row" id="studio_${a.id}" data-more="sis_${a.id}"><img class="c k-row-av" src="studio/${a.id}-128.png" width="40" height="40" alt=""><span class="tx k-row-main"><span class="t k-row-t">${esc(a.name)}</span><span class="s k-row-sub">${esc(a.sub)}</span></span><span class="k-vh">, ${IOS ? "In" : "On"} ${storeWord()}</span><span class="ch k-chev">${A.ic("chev", 22)}</span></button></li>`).join("");
     return `<h2 class="mgh k-sect" id="studiohead">More From One More Tank Studio</h2><div class="k-group"><ul class="mstudio" aria-labelledby="studiohead">${apps}</ul>
       <button class="mrow k-row" data-more="studio" id="studioopen"><span class="c k-row-av">${A.ic("leaf")}</span><span class="tx k-row-main"><span class="t k-row-t">Visit One More Tank Studio</span><span class="s k-row-sub">Our Apps On The Web</span></span><span class="ch k-chev">${A.ic("chev", 22)}</span></button></div>`;
+  }
+  // a sister app's store page (the App Store on an iPhone or iPad, Google Play on Android)
+  function sisterOpen(id) {
+    const a = STUDIO_APPS.find((x) => x.id === id); if (!a || tooSoon("sis_" + id)) return;
+    const url = IOS ? a.ios : a.play, where = storeWord();
+    try { (window.__openUrl || ((u) => { window.location.href = u; }))(url); toast({ message: `⭐ Opening ${a.name} ${IOS ? "In" : "On"} ${where}…` }); }
+    catch (e) { toast({ message: `⚠️ Couldn't Open ${where}: ${(e && e.message) || e}` }); }
   }
   async function studioOpen() {
     if (tooSoon("studioopen")) return;
@@ -638,6 +647,7 @@
     if (k === "tips") { $("tipsopen").click(); return; }
     if (k === "whatsnew") { whatsNewList(); return; }
     if (k === "studio") { studioOpen(); return; }
+    if (/^sis_/.test(k)) { sisterOpen(k.slice(4)); return; }
     if (k === "shareapp") { shareApp(); return; }
     if (k === "sitter") { sitterOpen(); return; }
     if (k === "away") { awayOpen(); return; }
@@ -1237,7 +1247,7 @@
   // ---- Phone Reminders: one local notification a day for the next 14 days, at the chosen time, from the card's dueSchedule().
   // Siphon Free: one daily summary of what's due ("3 Jobs Due Today: …", remFreePlan), no per-task reminders, no Log It or
   // Snooze. Siphon Pro: the per-task reminders below. When Pro ends, the free summary carries on (said once: freeSaid). ----
-  const LN = P.LocalNotifications, REM = "fishroom/pref.reminders", REM_IDS = Array.from({ length: 14 }, (_, i) => ({ id: 7000 + i }));
+  const LN = P.LocalNotifications, REM = "fishroom/pref.reminders", REM_IDS = Array.from({ length: 14 }, (_, i) => ({ id: 7000 + i })), REM_NUDGE_ID = 7014; // (7014: the last one, remNudge)
   const remPref = () => {
     try { const v = JSON.parse(window.localStorage.getItem(REM) || "null") || {}; return { on: !!v.on, time: /^\d\d:\d\d$/.test(v.time) ? v.time : "09:00", wasPro: v.wasPro !== false, ...(v.freeSaid === true ? { freeSaid: true } : {}) }; } catch (e) { return { on: false, time: "09:00" }; }
   };
@@ -1345,6 +1355,18 @@
     const kept = days.filter((d) => (d.lines.length || d.tasks.length) && !(endAt && d.at >= endAt));
     const after = endAt ? remFreePlan(p, now).days.filter((d) => d.at >= endAt) : [];
     return { v: 1, pro: true, single: o.single, time: p.time, zone, made: now, ...(endAt ? { ends: endAt } : {}), days: kept.concat(after).sort((a, b) => (a.date < b.date ? -1 : 1)) };
+  }
+  // The plan covers 14 days from when Siphon was last opened (each open plans again). If it stays closed that long, the day
+  // after the plan ends brings one last notification asking to open it, so reminders don't just stop without a word (E3 #1).
+  const REM_NUDGE = "Open Siphon To Keep Reminders Coming: They're Planned 2 Weeks At A Time";
+  // (its own notification, id 7014, beside the plan: the plan the native side posts from stays as it is)
+  async function remNudgeSet(p) {
+    try {
+      await LN.cancel({ notifications: [{ id: REM_NUDGE_ID }] });
+      if (!p || !LN.schedule) return;
+      const [hh, mm] = p.time.split(":").map(Number), t = new Date(); t.setDate(t.getDate() + 14);
+      await LN.schedule({ notifications: [{ id: REM_NUDGE_ID, title: "Siphon", body: REM_NUDGE, schedule: { at: new Date(t.getFullYear(), t.getMonth(), t.getDate(), hh, mm, 0, 0), allowWhileIdle: true }, isExactNotification: false }] });
+    } catch (e) { /* the reminders themselves are set; this last one is a courtesy */ }
   }
   // Siphon Free: one summary a day at the chosen time, on each of the next 14 days with a task due (the same tasks as Today
   // and the widget, card.widgetRows(date); a tank away with the sitter is left out): "3 Jobs Due Today: 30% Water Change ·
@@ -1457,6 +1479,7 @@
         } else if (pro && p.on && (p.freeSaid || !p.wasPro)) remSave({ ...p, wasPro: true, freeSaid: false });
         else if (!pro && !p.on && p.wasPro && window.SiphonPro.reason) remSave({ ...p, wasPro: false });
         await LN.cancel({ notifications: REM_IDS }); // (with the native reminders: the old daily ones from before, once)
+        if (RN) await remNudgeSet(want ? p : null); // (builds with the native reminders: every store build since 1.0.4)
         if (RN) {
           const r = await RN.set({ plan: JSON.stringify(!want ? { v: 1, pro: false, days: [] } : pro ? remPlan(p, Date.now()) : remFreePlan(p, Date.now())) });
           remNext = want && r && +r.next > 0 ? +r.next : 0;

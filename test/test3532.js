@@ -1,6 +1,6 @@
 // test3532 (iPhone words, Corkbark app): an App Store build (build.json "store": "ios") names no Google Play, Play Store or
-// Android: More (The Studio's Other Apps: Siphon opens its App Store page, Leaflitter stays Coming Soon with no link until it
-// has an App Store id), the Pro sheet, Restore Purchase, Manage Subscription (Apple's subscriptions page when the plugin
+// Android: More (The Studio's Other Apps: Siphon and Leaflitter open their App Store pages,
+// E3 #9), the Pro sheet, Restore Purchase, Manage Subscription (Apple's subscriptions page when the plugin
 // can't open the iPhone's own sheet) and the blocked-notifications toast. The Play build keeps its Google Play words.
 const assert = require("assert");
 const { boot, sleep } = require("./reptile-app-rig.js");
@@ -24,8 +24,8 @@ const start = (store, extra) => boot({ "reptileroom/pro.store": JSON.stringify({
   assert.strictEqual(h.toast(), "⭐ Opening Siphon In The App Store…");
   h.w.__lastOpen = null;
   await h.click('[data-act="studio"][data-id="leaflitter"]');
-  assert.strictEqual(h.toast(), "🌱 Leaflitter Is Coming Soon"); assert.strictEqual(h.w.__lastOpen, null, "Leaflitter: no link on iPhone yet");
-  console.log("ok - More: Siphon's App Store page, Leaflitter Coming Soon, no Google words");
+  assert.strictEqual(h.toast(), "⭐ Opening Leaflitter In The App Store…"); assert.strictEqual(h.w.__lastOpen, "https://apps.apple.com/app/id6853262657", "Leaflitter opens its App Store page");
+  console.log("ok - More: Siphon's and Leaflitter's App Store pages, no Google words");
   await h.click('[data-act="more:pro"]'); await sleep(60);
   const sheet = h.$(".sheet").textContent;
   assert.ok(/Manage Subscription/.test(sheet) && !BAD.test(sheet), `Pro sheet: ${sheet}`);

@@ -2,7 +2,7 @@
 // Amphibian: feeding Log Only, no weights, humidity targets first), its quick buttons (Humidity, no Refused / Shed /
 // In Blue / Weigh), insect feedings with How Many and Dusted, a Temp / Humidity reading checked against targets,
 // target checks in the sheet, a chameleon with feeding not tracked, the Animals summary, type chips and sections, and
-// the "More From One More Tank Studio" row (Siphon opens Google Play, Leaflitter is Coming Soon). Every save: a toast.
+// the "More From One More Tank Studio" row (Siphon and Leaflitter open Google Play). Every save: a toast.
 const assert = require("assert");
 const fs = require("fs"), path = require("path");
 const { JSDOM } = require("jsdom");
@@ -93,11 +93,11 @@ const quick = (t) => t.$$(".qgrid button").map((b) => b.lastChild.textContent.tr
   assert.deepStrictEqual(t.$$(".gsect").map((h) => h.textContent.trim()), ["🐍 Snakes", "🦎 Lizards", "🐸 Amphibians"]);
   assert.ok(/3\s*Animals/.test(t.$(".summary").textContent));
   await t.click('[data-act="agroup"][data-g="amphibian"]'); assert.deepStrictEqual(t.$$("main .acard").map((c) => c.dataset.id), ["azul"]); assert.ok(!t.$(".gsect"));
-  // the studio row: Siphon opens its Google Play page, Leaflitter is Coming Soon
+  // the studio row: Siphon and Leaflitter open their Google Play pages (E3 #9)
   await t.click('[data-act="tab"][data-t="more"]');
   assert.ok(/More From One More Tank Studio/.test(t.$("main").textContent));
   await t.click('[data-act="studio"][data-id="siphon"]'); assert.strictEqual(t.w.__lastOpen, "https://play.google.com/store/apps/details?id=app.siphon.tanks"); assert.strictEqual(t.toast(), "⭐ Opening Siphon On Google Play…");
-  await t.click('[data-act="studio"][data-id="leaflitter"]'); assert.strictEqual(t.toast(), "🌱 Leaflitter Is Coming Soon");
+  await t.click('[data-act="studio"][data-id="leaflitter"]'); assert.strictEqual(t.w.__lastOpen, "https://play.google.com/store/apps/details?id=app.onemoretank.isopods"); assert.strictEqual(t.toast(), "⭐ Opening Leaflitter On Google Play…");
   assert.ok(t.$$(".studio img").every((i) => fs.existsSync(path.join(WWW, i.getAttribute("src")))), "studio icons are in www/img");
   // a backup round trip keeps types, feeding modes, targets and readings
   const before = JSON.stringify(t.R.db.lists);

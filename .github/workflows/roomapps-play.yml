@@ -10,7 +10,8 @@ name: roomapps-play
 #   CORKBARK_UPLOAD_KEY_PASSWORD     the key's password                       LEAFLITTER_UPLOAD_KEY_PASSWORD
 # versionCode is this workflow's run number (shared by both apps, so it only goes up for each). Don't rename or re-create
 # this file: the run number would start again at 1 and Google Play refuses a versionCode it has already had.
-# versionName is "1.0".
+# versionName is the newest "play" version in the app's whatsnew.json (scripts/roomapp-version.js), so the What's New card shows
+# after an update (E1 #4; it was always "1.0").
 # The release notes gate (scripts/notes-check.js <app> play) runs after the build checks and before the bundle is published:
 # it fails when a user-facing change since the app's last Play build (docs/launch/releases.json) isn't covered by the What's
 # New in its coverage file (docs/launch/notes/). skip_notes_check is for an emergency hotfix only: it warns loudly instead.
@@ -109,12 +110,13 @@ jobs:
         working-directory: ${{ env.DIR }}/android
         env:
           VERSION_CODE: ${{ github.run_number }}
-          VERSION_NAME: "1.0"
           KS: ${{ inputs.app == 'corkbark' && secrets.CORKBARK_UPLOAD_KEYSTORE_B64 || secrets.LEAFLITTER_UPLOAD_KEYSTORE_B64 }}
           UPLOAD_KEYSTORE_PASSWORD: ${{ inputs.app == 'corkbark' && secrets.CORKBARK_UPLOAD_KEYSTORE_PASSWORD || secrets.LEAFLITTER_UPLOAD_KEYSTORE_PASSWORD }}
           UPLOAD_KEY_ALIAS: ${{ inputs.app == 'corkbark' && secrets.CORKBARK_UPLOAD_KEY_ALIAS || secrets.LEAFLITTER_UPLOAD_KEY_ALIAS }}
           UPLOAD_KEY_PASSWORD: ${{ inputs.app == 'corkbark' && secrets.CORKBARK_UPLOAD_KEY_PASSWORD || secrets.LEAFLITTER_UPLOAD_KEY_PASSWORD }}
         run: |
+          export VERSION_NAME="$(node "$GITHUB_WORKSPACE/scripts/roomapp-version.js" "${{ inputs.app }}")"
+          echo "versionName $VERSION_NAME"
           export UPLOAD_KEYSTORE="$RUNNER_TEMP/upload.jks"
           echo "$KS" | base64 -d > "$UPLOAD_KEYSTORE"
           trap 'rm -f "$UPLOAD_KEYSTORE"' EXIT
@@ -130,7 +132,8 @@ jobs:
           if grep -qi "CN=Android Debug" "$RUNNER_TEMP/certs.txt"; then echo "::error::signed with the debug key, not the upload key"; exit 1; fi
           BADGING=$("$BT/aapt2" dump badging "$APK")
           echo "$BADGING" | head -3
-          echo "$BADGING" | grep -q "package: name='$APP_ID' versionCode='${{ github.run_number }}' versionName='1.0'" || { echo "::error::the APK isn't $APP_ID versionCode ${{ github.run_number }} versionName 1.0"; exit 1; }
+          VN="$(node "$GITHUB_WORKSPACE/scripts/roomapp-version.js" "${{ inputs.app }}")"
+          echo "$BADGING" | grep -q "package: name='$APP_ID' versionCode='${{ github.run_number }}' versionName='$VN'" || { echo "::error::the APK isn't $APP_ID versionCode ${{ github.run_number }} versionName $VN"; exit 1; }
           echo "$BADGING" | grep -q "application-label:'$APP_NAME'" || { echo "::error::the app's name isn't $APP_NAME"; exit 1; }
           if echo "$BADGING" | grep -q "application-debuggable"; then echo "::error::the release is debuggable"; exit 1; fi
           echo "$BADGING" | grep -q "uses-permission: name='com.android.vending.BILLING'" || { echo "::error::no BILLING permission"; exit 1; }

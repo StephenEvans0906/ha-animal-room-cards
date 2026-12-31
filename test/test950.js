@@ -35,7 +35,8 @@ async function dashboard(withLayout) {
   check(!/isopod/i.test(copyCard), "Siphon's copy-card.js copies no isopod file");
   check(!/apps\/isopod|isopod/i.test(apk.split("\n").find((l) => /paths:/.test(l)) || ""), "Siphon's APK workflow doesn't build on isopod changes");
   const appFiles = cp.execSync("git ls-files app", { cwd: ROOT }).toString().split("\n").filter((f) => /\.(js|html|json|java|xml|gradle)$/.test(f));
-  check(appFiles.every((f) => !/apps\/isopod|IsoHass|ISOAPP|IsoScripts|onemoretank/.test(fs.readFileSync(path.join(ROOT, f), "utf8"))), "no file under app/ refers to the Isopod app");
+  // (a sister app's Google Play page in More From One More Tank Studio is a store link, not a reference to its code: E3 #9)
+  check(appFiles.every((f) => !/apps\/isopod|IsoHass|ISOAPP|IsoScripts|onemoretank/.test(fs.readFileSync(path.join(ROOT, f), "utf8").replace(/https:\/\/play\.google\.com\/store\/apps\/details\?id=app\.onemoretank\.(isopods|reptiles)/g, ""))), "no file under app/ refers to the Isopod app");
   const iw = read(".github/workflows/isopod-apk.yml");
   check(/claude\/app-isopod|apps\/isopod/.test(iw) && !/app-latest|play-latest/.test(iw.replace(/#.*$/gm, "")), "the Isopod workflow publishes only its own release");
 

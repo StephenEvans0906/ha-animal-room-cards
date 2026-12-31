@@ -1200,7 +1200,15 @@
     return { id: remId(`day|${d.date}`), title: `🪲 ${n} ${n === 1 ? "Colony" : "Colonies"} To Tend: ${[...by.entries()].map(([k, v]) => `${k} ${v.size}`).join(" · ")}`, body: d.named.join(" · ").slice(0, 240), largeBody: d.named.join("\n").slice(0, 1000),
       schedule: { at, allowWhileIdle: true }, isExactNotification: false, extra: { wall: `${d.date}T${remAt()}`, day: d.date, rem: "lf", summary: true } };
   }
-  function remPlan() {
+  function remPlan() { const out = remPlanDays(); return card ? out.concat([remNudge()]) : out; }
+  // the plan covers 14 days from when the app was last opened (each open plans again): the day after it ends, one last
+  // notification asks to open it, so reminders don't just stop without a word (E3 #1)
+  function remNudge() {
+    const [hh, mm] = remAt().split(":").map(Number), t = new Date(); t.setDate(t.getDate() + 14);
+    const day = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
+    return { id: remId(`nudge|${day}`), title: `Open ${BRAND} To Keep Reminders Coming`, body: "They're planned 2 weeks at a time, from when you last opened it.", schedule: { at: new Date(t.getFullYear(), t.getMonth(), t.getDate(), hh, mm, 0, 0), allowWhileIdle: true }, isExactNotification: false, extra: { wall: `${day}T${remAt()}`, day, rem: "lf", nudge: true } };
+  }
+  function remPlanDays() {
     if (!card) return [];
     if (!remEach()) {
       const [hh, mm] = remAt().split(":").map(Number), now = Date.now(), out = [];
@@ -1215,7 +1223,7 @@
     const idOf = (k) => { let id = remId(k); while (used.has(id)) id = id >= 2099999999 ? 200000000 : id + 1; used.add(id); return id; };
     const days = dueByDay(14);
     let live = []; try { live = card._model().bins.filter((b) => !b._d.archived); } catch (e) { live = []; }
-    let left = REM_BUDGET;
+    let left = REM_BUDGET - 1; // (one kept for the last one, remNudge)
     for (const d of days) {
       if (!d.items.length) continue;
       const [y, m, dd] = d.date.split("-").map(Number), at = new Date(y, m - 1, dd, hh, mm, 0, 0);
@@ -1281,8 +1289,9 @@
       <p class="muted small">Off: one notification a day. On: also one for each colony due, with Misted + Fed or Done.</p>
       <label class="muted" for="remtime" style="display:block;margin-top:14px">Time</label>
       <select id="remtime" class="btn" style="text-align:left">${times.map((t) => `<option value="${t}" ${t === remAt() ? "selected" : ""}>${hourLabel(t)}</option>`).join("")}</select>
-      <p class="muted" id="remnext"></p>`);
-    const next = () => { const l = remOn() ? remPlan() : []; $("remnext").textContent = !remOn() ? "Reminders are off." : l.length ? `Next: ${l[0].schedule.at.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })} at ${hourLabel(remAt())}.` : "Nothing is due in the next two weeks."; };
+      <p class="muted" id="remnext"></p>
+      <p class="muted small" id="remhorizon">Reminders are planned 2 weeks ahead each time you open ${esc(BRAND)}. If it stays closed that long, one last notification asks you to open it.</p>`);
+    const next = () => { const l = remOn() ? remPlanDays() : []; $("remnext").textContent = !remOn() ? "Reminders are off." : l.length ? `Next: ${l[0].schedule.at.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })} at ${hourLabel(remAt())}.` : "Nothing is due in the next two weeks."; };
     next();
     $("remtime").onchange = (e) => { pref("remindAt", e.target.value); remSchedule().then(next); toast(`✅ Reminder Time: ${hourLabel(e.target.value)}`); };
     $("remeach").onchange = (e) => { pref("remEach", e.target.checked ? "1" : null); remSchedule().then(next); toast(e.target.checked ? "✅ One Reminder Per Colony" : "✅ One Summary Reminder A Day"); };

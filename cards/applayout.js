@@ -570,8 +570,8 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
    Medium (600px+ wide, 500px+ tall: a Fold's inner screen held upright, a tablet upright): the Log and Sort sheets and the
    full-screen forms become centered dialogs with a readable width; Money keeps a readable width. */
 @media (min-width: 600px) and (min-height: 500px) {
-  .overlay.bsheet { align-items: center !important; justify-content: center; padding: var(--sp5) !important; }
-  .bsheet .modal { margin: auto !important; width: 100%; max-width: 560px !important; max-height: calc(100% - 2 * var(--sp5)); overflow-y: auto; border-radius: var(--r4) !important; padding-bottom: var(--sp4) !important; }
+  .overlay.bsheet { align-items: center !important; justify-content: center; padding: calc(var(--it, 0px) + var(--sp5)) calc(var(--ir, 0px) + var(--sp5)) calc(max(var(--ib, 0px), var(--kb, 0px)) + var(--sp5)) calc(var(--il, 0px) + var(--sp5)) !important; } /* (clear of the status bar and taskbar, and above an iPad's keyboard: ios.js --kb; E7 #2, #8) */
+  .bsheet .modal { margin: auto !important; width: 100%; max-width: 560px !important; max-height: 100%; overflow-y: auto; border-radius: var(--r4) !important; padding-bottom: var(--sp4) !important; }
   .bsheet .handle { visibility: hidden; }
   /* (the form scrolls inside its box, which starts below the status bar and ends above the taskbar: phone sweep 2026-12-25,
      Edit Tank's fields slid under the status bar on an open Fold) */

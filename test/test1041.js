@@ -1,5 +1,5 @@
 // Leaflitter polish: the Today badge, the Colonies stats and filters (4 colonies up), the list view grouped by species
-// (remembered), More From One More Tank Studio (Siphon on Google Play, Corkbark Coming Soon), the logo, a tool form left by
+// (remembered), More From One More Tank Studio (Siphon and Corkbark on Google Play), the logo, a tool form left by
 // a tab change says Discarded Changes, and Title Case on the new sheets.
 const { boot, tick, check, done, read } = require("./iso-boot");
 const run = (a, svc, d) => a.w.IsoApp.local.hass.connection.sendMessagePromise({ type: "call_service", domain: "script", service: svc, service_data: d });
@@ -46,12 +46,12 @@ const run = (a, svc, d) => a.w.IsoApp.local.hass.connection.sendMessagePromise({
   // More From One More Tank Studio
   await a.tab("more");
   const more = a.$(".iso-wrap").textContent;
-  check(/More From One More Tank Studio/.test(more) && /Siphon/.test(more) && /Corkbark/.test(more) && /Coming Soon/.test(more), "the studio row");
+  check(/More From One More Tank Studio/.test(more) && /Siphon/.test(more) && /Corkbark/.test(more) && !/Coming Soon/.test(more), "the studio row");
   check(/icon-siphon\.png/.test(a.$("#isosiphon").innerHTML) && /icon-corkbark\.png/.test(a.$("#isocorkbark").innerHTML), "with the studio's icons");
   await a.click("#isosiphon");
   check(a.opened.includes("https://play.google.com/store/apps/details?id=app.siphon.tanks") && /Opening Siphon/.test(a.toast()), "Siphon opens its Google Play page and says so");
   await a.click("#isocorkbark");
-  check(/Corkbark Is Coming Soon/.test(a.toast()), "Corkbark says Coming Soon");
+  check(a.opened.includes("https://play.google.com/store/apps/details?id=app.onemoretank.reptiles") && /Opening Corkbark On Google Play/.test(a.toast()), "Corkbark opens its Google Play page and says so (E3 #9)");
   const fs = require("fs"), path = require("path");
   check(["icon-leaflitter.png", "icon-siphon.png", "icon-corkbark.png"].every((f) => fs.existsSync(path.join(__dirname, "..", "apps/isopod/src", f))), "the icons ship with the app");
   // a tool form left by a tab change

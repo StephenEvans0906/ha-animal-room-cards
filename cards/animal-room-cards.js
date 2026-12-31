@@ -2905,8 +2905,8 @@ class FishRoomCard extends RoomCardBase {
       if (L && L.k === key && !L.warned && performance.now() - L.at < 1500 && (!sig || L.sig === sig())) {
         // keep the Undo of the save this tap repeated
         this._lastTap = { k: key, warned: performance.now(), sig: L.sig }; const U = this._lastUndo;
-        if (U && U.at >= L.at - 5000) super._toastUndo(`Already Saved: ${U.m.replace(/^✅ /, "")}. Tap Again To Save Another`, U.eid, U.id, U.more);
-        else this._toast("Just saved that. Tap again to save another");
+        if (U && U.at >= L.at - 5000) super._toastUndo(`Already Saved: ${U.m.replace(/^✅ /, "")}. Tap Again To Save Another`, U.eid, U.id, U.more, "Undo It"); // (one entry: its Undo says so, so it isn't read as taking back a second one; E3 #12)
+        else this._toast("Just Saved That. Tap Again To Save Another");
         return;
       }
       if (await fn()) this._lastTap = { k: key, at: performance.now(), sig: sig ? sig() : null };

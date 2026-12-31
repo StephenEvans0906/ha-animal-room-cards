@@ -40,7 +40,7 @@ const fakeLN = (grant = "granted") => {
   assert.strictEqual(byDay[26].title, "1 Animal Due Today"); assert.strictEqual(byDay[26].body, "Feed Ziggy. Misting for Ziggy.");
   assert.ok(new Set(plan.map((n) => n.id)).size === plan.length);
   // scheduled on the fake phone, old ones cancelled first, every time
-  assert.strictEqual(ln.scheduled.length, plan.length); assert.ok(ln.cancelled.length >= 3);
+  assert.strictEqual(ln.scheduled.length, plan.length + 1); assert.ok(ln.cancelled.length >= 3); // (+1: the last one, 14 days on, asking to open the app: E3 #1, test6605)
   assert.ok(ln.cancelled.every((ids) => [7100, 7101, 7102, 7103, 7104, 7105, 7106].every((id) => ids.includes(id))), "the old one-a-day ids are always cancelled too");
   // a day with nothing due: no misting, Noodle only → only feed days
   await t.click('[data-act="animal"]'); await t.click('.appbar [data-act="editanimal"]');

@@ -1214,8 +1214,8 @@ class ReptileRoomCard extends RoomCardBase {
       if (this._tapTrusted && L && L.k === key && L.warned && performance.now() - L.warned < 500 && (!sig || L.sig === sig())) return;
       if (L && L.k === key && !L.warned && performance.now() - L.at < 1500 && (!sig || L.sig === sig())) {
         this._lastTap = { k: key, warned: performance.now(), sig: L.sig }; const U = this._lastUndo;
-        if (U && U.at >= L.at - 5000 && U.act) this.dispatchEvent(new CustomEvent("hass-notification", { detail: { message: `Already Saved: ${U.m.replace(/^✅ /, "")}. Tap Again To Save Another`, duration: 20000, action: { text: "Undo", action: U.act } }, bubbles: true, composed: true }));
-        else if (U && U.at >= L.at - 5000) super._toastUndo(`Already Saved: ${U.m.replace(/^✅ /, "")}. Tap Again To Save Another`, U.eid, U.id, U.more);
+        if (U && U.at >= L.at - 5000 && U.act) this.dispatchEvent(new CustomEvent("hass-notification", { detail: { message: `Already Saved: ${U.m.replace(/^✅ /, "")}. Tap Again To Save Another`, duration: 20000, action: { text: "Undo It", action: U.act } }, bubbles: true, composed: true }));
+        else if (U && U.at >= L.at - 5000) super._toastUndo(`Already Saved: ${U.m.replace(/^✅ /, "")}. Tap Again To Save Another`, U.eid, U.id, U.more, "Undo It"); // (one entry: its Undo says so, so it isn't read as taking back a second one; E3 #12)
         else this._toast("Just Saved That. Tap Again To Save Another");
         return;
       }
