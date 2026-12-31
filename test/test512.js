@@ -31,7 +31,7 @@ const { boot, seed } = require("./app-boot.js");
   const nLog = () => h.list("log").length;
   const before = nLog();
   const ck = () => R(`[data-todaycheck="${wc.key}"]`);
-  assert.ok(/^Log: /.test(ck().getAttribute("aria-label")), "the circle says what it logs");
+  assert.ok(/^(Log|Mark Done): /.test(ck().getAttribute("aria-label")), "the circle says what it logs (Mark Done when it shows Done: Duet E8 #8)");
   await h.tap(ck());
   assert.strictEqual(nLog(), before, "one tap logs nothing");
   assert.ok(ck().classList.contains("armed") && /Tap Again To Log/.test(R(`[data-taskkey="${wc.key}"]`).textContent));

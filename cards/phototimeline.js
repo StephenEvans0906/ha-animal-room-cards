@@ -375,7 +375,8 @@
         toast(card, "✅ Cover Photo Set", async () => { try { if (before) await p.setMeta(before.id, { cover: true }); else await p.setMeta(x.id, { cover: false }); await changed(card, w.key); toast(card, "↩️ Cover Put Back"); } catch (e) { toast(card, `⚠️ Couldn't Undo: ${(e && e.message) || e}`); } });
       } catch (e) { toast(card, `⚠️ Couldn't Set The Cover: ${(e && e.message) || e}`); }
     } else if (v === "del") {
-      if (!w.del) { w.del = true; draw(card); clearTimeout(st.delT); st.delT = setTimeout(() => { if (st.view === w && w.del) { w.del = false; draw(card); } }, 4000); return; }
+      if (!w.del) { w.del = true; (card._armAt = card._armAt || {}).ptldel = performance.now(); draw(card); clearTimeout(st.delT); st.delT = setTimeout(() => { if (st.view === w && w.del) { w.del = false; draw(card); } }, 4000); return; }
+      if (card._armFresh && card._armFresh("ptldel")) return; // the second half of a double tap is not the confirm (Duet E13 #3)
       if (st.busy) return;
       st.busy = true;
       const rec = p.out(x);

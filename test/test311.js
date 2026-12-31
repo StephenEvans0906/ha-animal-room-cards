@@ -139,7 +139,7 @@ const click = async (el, ms = 520) => { el.click(); await tick(ms); };
     await click(h.$("propreview")); await tick(2300); // Preview Free (a test build)
     assert.ok(h.w.SiphonPro.active === false);
     assert.ok(/Turn Off Phone Reminders/.test(h.$("remtoggle").textContent), h.$("remtoggle").textContent);
-    assert.ok(h.plan().pro === true && h.plan().free === true && h.plan().single === true && h.plan().days.every((d) => d.tasks.length === 0 && d.lines.length === 1), "Free: the summary: " + J(h.plan()));
+    assert.ok(h.plan().pro === true && h.plan().free === true && h.plan().single === true && h.plan().days.every((d) => d.tasks.length === 0 && d.lines.filter((l) => !/^Suppl(y|ies) /.test(l)).length === 1), "Free: the summary (and a low supply: Duet E12 #4): " + J(h.plan()));
     assert.ok(h.$("remopts").classList.contains("hidden"));
     assert.ok(!h.$("remfree").classList.contains("hidden"), "what Free gets");
     await click(h.$("remtoggle"));

@@ -85,7 +85,7 @@ const read = (f) => fs.readFileSync(path.join(__dirname, "..", f), "utf8");
   const st = new S.Store(be); await st.load();
   assert.ok(!("log" in st._disk), "not hashed during start");
   for (let i = 0; i < 10 && idle.length; i++) idle.shift()();
-  assert.strictEqual(st._disk.log, S.hashText(JSON.stringify(items)), "the log fingerprint, worked out when idle");
+  assert.strictEqual(st._disk.log, S.listPrint(items), "the log fingerprint, worked out when idle"); // (per record since Duet E11 #4)
   assert.ok(typeof st._disk.log === "string" && st._disk.log.length > 0, "fingerprint made");
   assert.strictEqual(warmed, st.lists.log, "FishLogic read the ids while idle");
   FL.warmIds = realWarm; delete w.requestIdleCallback;

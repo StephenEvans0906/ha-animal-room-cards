@@ -54,7 +54,7 @@ const read = (f) => fs.readFileSync(path.join(__dirname, "..", f), "utf8");
   const cks = RA(".task .ck");
   assert.ok(cks.length, "Today has task circles");
   for (const c of cks) {
-    if (c.tagName === "BUTTON") assert.ok(/^(Log|Log All|Tap Again To Log|Tap Again To Log All|Open [^:]+): \S/.test(c.getAttribute("aria-label")), `circle says what it does: ${c.getAttribute("aria-label")}`);
+    if (c.tagName === "BUTTON") assert.ok(/^(Log|Mark Done|Log All|Tap Again To Log|Tap Again To Log All|Open [^:]+): \S/.test(c.getAttribute("aria-label")), `circle says what it does: ${c.getAttribute("aria-label")}`);
     else assert.strictEqual(c.getAttribute("aria-label"), "Done", "a done row's circle says Done");
   }
   const first = R("[data-todaycheck]");

@@ -79,8 +79,9 @@ const ymd = (t) => `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0
   assert.strictEqual(putBacks.length, 0, "a refused row isn't kept on the widget");
 
   // a tick that can't be saved (storage full) goes back on the widget's list, ticked, with a warning that says so
-  const n1 = logN(), wc2 = { ...wc, key: "wc|bd" };
-  failLog = true; wq.queue = [{ key: wc2.key, row: wc2, at: Date.now(), date: today }];
+  // (the row without its key: it was logged above, and a keyed row no longer due is "Nothing To Log" now, Duet E12 #3)
+  const n1 = logN(), wc2 = { ...wc, key: "" };
+  failLog = true; wq.queue = [{ key: "wc|bd", row: wc2, at: Date.now(), date: today }];
   await w.SiphonWidgetTake(); await tick(100); failLog = false;
   assert.strictEqual(logN(), n1, "nothing saved");
   assert.ok(putBacks.length === 1 && putBacks[0][0].key === "wc|bd", `kept on the widget: ${J(putBacks)}`);

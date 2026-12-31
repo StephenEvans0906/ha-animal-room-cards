@@ -1141,12 +1141,16 @@ class FishRoomCard extends RoomCardBase {
     if (live.length <= this._freeTanks()) return false;
     this._activesOpen("ended"); return true;
   }
-  // the app: Siphon Pro is back (subscribed again, or Lifetime): every paused tank is active again and the 30 days are cleared
+  // the app: Siphon Pro is back (subscribed again, or Lifetime): every paused tank is active again, the 30 days are cleared,
+  // and tanks a restore archived past the free limit (archivedWhy "limit") come back too, as the Pro sheet promises (Duet
+  // E9 #2; a tank the keeper archived themselves stays archived)
   async _proBack() {
     let k = 0;
     for (const it of this._items(F_TANKS)) {
-      const d = parse(it.description); if (!d || !d.id || !(d.paused === true || d.swapAt)) continue;
-      const res = await this._script("fish_tank_update", { tank: d.id, changes: { paused: null, pausedWhy: null, swapAt: null } });
+      const d = parse(it.description); if (!d || !d.id) continue;
+      const lim = d.archived === true && d.archivedWhy === "limit";
+      if (!(d.paused === true || d.swapAt || lim)) continue;
+      const res = await this._script("fish_tank_update", { tank: d.id, changes: { paused: null, pausedWhy: null, swapAt: null, ...(lim ? { archived: false, archivedWhy: null } : {}) } });
       if (res && res.ok) k++;
     }
     if (this._state.modal === "actives" || this._state.modal === "pausedinfo") this._state.modal = null;
@@ -1558,6 +1562,13 @@ class FishRoomCard extends RoomCardBase {
     // refused: logging it again later can't work, so the app doesn't keep it on the widget
     if (!t) return { ok: false, refused: true, error: "That Tank Is Gone Or Archived" };
     if (!row.log || typeof row.log !== "object" || !(["wc", "topoff", "feed", "filter", "dose"].includes(row.log.type) || (row.log.type === "note" && row.log.extra && row.log.extra.job))) return { ok: false, refused: true, error: "Nothing To Log" }; // (a note only as a job's Done)
+    // logged meanwhile (in Siphon, from the dashboard or another phone through the sync) before the queue was taken: it isn't
+    // on today's list any more (a job still due from an earlier day is, as overdue), so nothing is logged twice (as
+    // Corkbark and Leaflitter check; Duet E12 #3). A row with no key (an older widget's queue) is logged as before.
+    if (row.key) {
+      let has = true; try { has = (this.widgetRows() || []).some((r) => r && r.key === row.key); } catch (e) { has = true; }
+      if (!has) return { ok: false, refused: true, nothing: true, error: "Isn't Due Now" };
+    }
     // (at: when it was ticked, so the day's list keeps it in time order)
     return this._script("fish_log", { ...row.log, tank: t.id, ...(realDate(date) && date <= todayStr() ? { date, ...(Number(at) > 0 ? { at: Number(at) } : {}) } : {}) });
   }
@@ -1898,6 +1909,8 @@ class FishRoomCard extends RoomCardBase {
     if (!this._app()) return false;
     const s = this._state;
     if ((s.appTab || "tanks") !== "tanks" && !s.open && (!s.modal || (s.modal === "money" && s.appTab === "money"))) { this.appTab("tanks"); this._appDoFocus(); return true; }
+    // the Tanks tab's Supplies chip shows a different list: Back goes to the tanks first (Duet E13 #12)
+    if ((s.appTab || "tanks") === "tanks" && !s.open && !s.modal && s.appGroup === "supplies") { s.appGroup = "all"; this._render(); const b = this.shadowRoot && this.shadowRoot.querySelector('[data-appgroup="all"]'); if (b) b.focus(); return true; }
     return false;
   }
   // A tank page tab: every tab's panel is already drawn, so a tap only shows the other one (what a redraw would draw:
@@ -2232,9 +2245,11 @@ class FishRoomCard extends RoomCardBase {
       // piece (or a piece since removed) is that piece's, and counts through its date (see filterLast)
       const eqk = new Set((Array.isArray(t.equipmentList) ? t.equipmentList : []).filter((g) => g && g.name).map((g) => nameKey(g.name)));
       const lastFilter = (() => { for (let i = dated.length - 1; i >= 0; i--) { const d = dated[i]._d; if (d.type === "filter" && (!nameKey(d.what) || (!eqk.has(nameKey(d.what)) && /^(the )?filters?$/.test(nameKey(d.what))))) return dated[i]; } return null; })();
-      // where every schedule counts from when nothing has been logged yet: Started, else the day the tank was added,
-      // else (older tanks with neither) its first log entry, else today
-      const from0 = realDate(t.started) && t.started <= today ? t.started : realDate(t.added) && t.added <= today ? t.added : t._from && t._from <= today ? t._from : (dated[0] && realDate(dated[0]._d.date) && dated[0]._d.date <= today ? dated[0]._d.date : today);
+      // where every schedule counts from when nothing has been logged yet: the later of Started and the day the tank was
+      // added to Siphon (a tank moved in with its real Started date of last year isn't 600 days overdue on day one: Duet
+      // E14 #1, as Corkbark and Leaflitter count), else (older tanks with neither) its first log entry, else today
+      const st0 = realDate(t.started) && t.started <= today ? t.started : "", ad0 = realDate(t.added) && t.added <= today ? t.added : "";
+      const from0 = st0 && ad0 ? (ad0 > st0 ? ad0 : st0) : st0 ? st0 : ad0 ? ad0 : t._from && t._from <= today ? t._from : (dated[0] && realDate(dated[0]._d.date) && dated[0]._d.date <= today ? dated[0]._d.date : today);
       const noWc = String(t.wcDays) === "0", wcDays = noWc ? 0 : (+t.wcDays || 30);
       // Seasonal Schedules: a schedule that runs only in some months, or every N days in some (SEASON; tests 2066-2069)
       // Maintenance Days: the real due date first, then moved onto a maintenance day (MAINT; `moved` says which were)
@@ -4008,7 +4023,7 @@ class FishRoomCard extends RoomCardBase {
     if (!t) {
       const ch = this._diff({}, fields);
       if (planned) ch.planned = true;
-      ch.added = todayStr(); // schedules count from here until something is logged (or a Started date is given)
+      ch.added = todayStr(); // schedules count from here (or a later Started date) until something is logged
       s.busy = "tank"; this._render();
       const res = await this._script("fish_tank_update", { tank: fields.name, changes: ch, add: true });
       if (!res.ok) { s.busy = null; this._toast(`⚠️ Not Saved: ${res.error}`); this._render(); return; }
@@ -5630,7 +5645,8 @@ class FishRoomCard extends RoomCardBase {
   _phStep(d) { const v = this._pv; if (!v || v.list.length < 2) return; v.i = (v.i + d + v.list.length) % v.list.length; v.del = false; this._phViewer(); }
   async _phDelete() {
     const v = this._pv; if (!v) return;
-    if (!v.del) { v.del = true; this._phViewer(); clearTimeout(this._phDelT); this._phDelT = setTimeout(() => { if (this._pv === v && v.del) { v.del = false; this._phViewer(); } }, 4000); return; }
+    if (!v.del) { v.del = true; (this._armAt = this._armAt || {}).phdel = performance.now(); this._phViewer(); clearTimeout(this._phDelT); this._phDelT = setTimeout(() => { if (this._pv === v && v.del) { v.del = false; this._phViewer(); } }, 4000); return; }
+    if (this._armFresh("phdel")) return; // the second half of a double tap is not the confirm (Duet E13 #3)
     if (v.busy) return; // a quick second tap while the first is deleting
     v.busy = true;
     const cur = v.list[v.i];
