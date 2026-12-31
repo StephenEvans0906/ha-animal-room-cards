@@ -6537,7 +6537,7 @@ class FishRoomCard extends RoomCardBase {
       const plannedApp = planned.length ? `${this._sect("Planned", { major: true })}<div class="tcards" style="padding:0">${planned.map((x) => (x.broken ? this._tile(x) : APP.tankCard(this, x))).join("")}</div>` : "";
       let page;
       if (!tanks.length) page = `${APP.appBar("Siphon")}<div class="apage" style="padding:0 16px">${sampleBanner}${body}</div>`;
-      else if (tab === "tanks") page = APP.tanksHtml(this, { tanks, live, welcome: body, sampleBanner, plannedHtml: plannedApp, suppliesHtml: supplies.length || shopN ? suppliesHtml : suppliesHtml.replace('<button class="primary alt small" id="supadd">➕ Supply</button>', ""), archivedHtml: this._archivedHtml(archived.map((x) => ({ key: x.uid, name: x.name }))), calc: this._calcOn(), orders: ordN, rack: live.some((x) => (x.group || "Other") === "Shrimp") });
+      else if (tab === "tanks") page = APP.tanksHtml(this, { tanks, live, welcome: body, sampleBanner, plannedHtml: plannedApp, planned, suppliesHtml: supplies.length || shopN ? suppliesHtml : suppliesHtml.replace('<button class="primary alt small" id="supadd">➕ Supply</button>', ""), archivedHtml: this._archivedHtml(archived.map((x) => ({ key: x.uid, name: x.name }))), calc: this._calcOn(), orders: ordN, rack: live.some((x) => (x.group || "Other") === "Shrimp") });
       else if (tab === "money") page = APP.appBar("Money");
       else page = APP.todayHtml(this) + (sampleBanner ? `<div style="padding:0 16px">${sampleBanner}</div>` : "");
       // the main button: + Log on Tanks (a tank page has its own), + Add (Purchase / Sale) on Money; none on Today, which is
