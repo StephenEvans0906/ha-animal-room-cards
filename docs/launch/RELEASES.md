@@ -139,4 +139,6 @@ The log fell 5 days behind once (Dec 24-29). From now on step 10 happens in the 
 
 **Corkbark decisions (Stephen, 2026-12-30, from docs/launch/sim-corkbark.md):** the temperature and humidity chart is free; short "what's normal" species tips are free; when an import goes over the free limit (both room apps), the user picks which stay active. Free limit stays 5.
 
+**Money decision (Stephen, 2026-12-30):** a Category of Other no longer shows in Needs A Look; only a blank category does (all three apps).
+
 **Queued (Stephen, 2026-12-30): second evaluation of Corkbark and Leaflitter once the review fixes land.** Different angle from the first: (1) simulate 30-60 days of real use day by day (feeds, sheds, refusals, splits, deaths, sales, travel gaps, a phone swap with restore), looking for data loss, wrong due dates, clutter and dead ends; (2) run each app with real-shaped data: Stephen's actual collection (private, scratchpad realrep/, never committed) and Jennie's actual bins as recorded in her HA isopod page; (3) edge cases: 0, 1 and 150 animals or bins, long names, odd species, offline, time zones, free-limit edges, Pro expiry; (4) the HA link (sync both ways); (5) a fresh-eyes first-run review by a helper that hasn't seen the code. Then the Thursday Dec 31 Duet round puts both apps on real iPhones and Androids.

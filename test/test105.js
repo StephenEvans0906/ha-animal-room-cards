@@ -244,15 +244,15 @@ const css = (h) => [...h.R.querySelectorAll("style")].map((x) => x.textContent).
   {
     const h = await boot({ tanks: TANKS, log: LOG() });
     await h.tap("#moneyopen");
-    // December: Java Moss (no How Many), Tubing (Other), Heater (no price, no category)
-    assert.strictEqual(sq(h.$("mattn").textContent), "⚠️ 3 Need A Look");
+    // December: Java Moss (no How Many), Heater (no price, no category); Tubing (Other, picked) is fine (Stephen 2026-12-30)
+    assert.strictEqual(sq(h.$("mattn").textContent), "⚠️ 2 Need A Look");
     await h.tap("#mattn");
     assert.ok(h.R.querySelector('[data-mview][aria-selected="true"]').textContent.includes("Transactions"));
     assert.ok(h.$("mattnclear") && !h.R.querySelector(".mfilter [data-mtab].on"), "the filter chip is on instead");
     const rows = [...h.R.querySelectorAll("#ov .mbody [data-mentry]")].map((x) => sq(x.textContent));
-    assert.strictEqual(rows.length, 3);
+    assert.strictEqual(rows.length, 2);
     assert.ok(rows.find((t) => t.includes("Java Moss")).includes("Missing: How Many"));
-    assert.ok(rows.find((t) => t.includes("Tubing")).includes("Missing: Category"));
+    assert.ok(!rows.some((t) => t.includes("Tubing")), "a category of Other is not missing");
     const heater = rows.find((t) => t.includes("Heater")); assert.ok(heater.includes("Missing: Price · Category") && heater.includes("No Price"), heater);
     // an unpriced entry opens too, and its sheet says what's missing
     [...h.R.querySelectorAll("#ov .mbody [data-mentry]")].find((x) => x.textContent.includes("Heater")).click(); await tick();

@@ -437,7 +437,17 @@ const MONEY = {
   // an online order on a purchase: "open" | "arrived" | "cancelled" | ""
   // (a card can say better with e.orderState: Fish counts an order with an Added logged for it as arrived)
   orderOf(e) { const d = (e && e.item && e.item._d) || {}, o = e && e.orderState ? e.orderState : d.order; return ["open", "arrived", "cancelled"].includes(o) ? o : ""; },
-  // what an entry is missing (Needs Attention): a price, How Many on a sale, a category; or an order open over 30 days
+  // no category: a blank one. "Other" the keeper picked is a category (Stephen, Dec 30 2026); the cards show a blank stored
+  // category as "Other" too, so for an entry with a record, Other counts as missing only when the record's own is blank
+  noCat(e) {
+    const c = String((e && e.cat) == null ? "" : e.cat).trim();
+    if (!c) return true;
+    if (c !== "Other" || !e.item) return false;
+    const d = e.item._d || parse(e.item.description);
+    return !String((d && d.cat) == null ? "" : d.cat).trim();
+  },
+  // what an entry is missing (Needs Attention): a price, How Many on a sale, a category (blank only: Other is a
+  // category the keeper picked, Stephen 2026-12-30); or an order open over 30 days
   needs(e, sale) {
     const out = [];
     const d = (e && e.item && e.item._d) || {};
@@ -446,7 +456,7 @@ const MONEY = {
     if (sale && !e.isTrade && !MONEY.qtyOf(e)) out.push("How Many");
     // a sale of animals with no tank / bin / animal: no count went down (the card names it: "Bin", "Tank", "Animal")
     if (sale && e.needsWhere) out.push(e.needsWhere);
-    if (!e.cat || e.cat === "Other") out.push("Category");
+    if (MONEY.noCat(e)) out.push("Category");
     return out;
   },
   totals(sales, spends, per) {
