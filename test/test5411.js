@@ -1,7 +1,7 @@
-// test5411: Corkbark and Leaflitter iPhone 1.0.1 (scripts/roomapp-ios/submit.js <app> --version=1.0.1
+// test5411: Corkbark and Leaflitter iPhone 1.0.2 (scripts/roomapp-ios/submit.js <app> --version=1.0.2
 // --shots=store/ios-<app>/screenshots-v2) against the pretend App Store Connect (test/asc-mock.js). The dry run only reads.
-// --apply creates 1.0.1 (always released by itself after approval, though the live 1.0 was MANUAL), puts What's New from store/ios-<app>/release-1.0.1.md on
-// 1.0.1's own en-US localization, then on that localization replaces the 6.9" and 6.5" iPhone sets and, with iPad on in
+// --apply creates 1.0.2 (always released by itself after approval, though the live 1.0 was MANUAL), puts What's New from store/ios-<app>/release-1.0.2.md on
+// 1.0.2's own en-US localization, then on that localization replaces the 6.9" and 6.5" iPhone sets and, with iPad on in
 // store/ipad.json, the 13" iPad set, with the repo's PNGs in their numbered order and their MD5 checksums; it waits for
 // Apple to process them, and only then puts the newest 5000+ build on and submits. The live version's localization and
 // screenshots are never written. A live or in-review version is refused before any write, a folder of the other app is
@@ -16,7 +16,7 @@ const md5 = (f) => crypto.createHash("md5").update(fs.readFileSync(f)).digest("h
 const IDS = { corkbark: ["6853262620", "app.onemoretank.reptiles"], leaflitter: ["6853262657", "app.onemoretank.isopods"] };
 const ok = { gate: () => ({ ok: true, lines: [] }) }; // (the notes gate itself: test5405 and notes-check.js)
 
-// the live 1.0 with its own localization and old screenshots, the three products approved, a processed 1.0.1 build
+// the live 1.0 with its own localization and old screenshots, the three products approved, a processed 1.0.2 build
 function world(app, { liveState = "READY_FOR_SALE", extra = [] } = {}) {
   const st = M.state(...IDS[app]);
   st.versions = [{ type: "appStoreVersions", id: "v-live", attributes: { platform: "IOS", versionString: "1.0", appVersionState: liveState, releaseType: "MANUAL" } }, ...extra];
@@ -37,11 +37,11 @@ const files = (app, size) => Shots.list(path.join(ROOT, `store/ios-${app}/screen
 
 (async () => {
   // 0. each app submits its project's version; iPad is on for both, so the 13" set goes too
-  assert.deepStrictEqual(S.VERSIONS, { corkbark: "1.0.1", leaflitter: "1.0.1" });
+  assert.deepStrictEqual(S.VERSIONS, { corkbark: "1.0.2", leaflitter: "1.0.2" });
   for (const app of ["corkbark", "leaflitter"]) assert.deepStrictEqual(Object.keys(Shots.sizes(app)), ["6.9", "6.5", "ipad-13"], app + ": iPhone and iPad sets");
 
   for (const app of ["corkbark", "leaflitter"]) {
-    const shots = `store/ios-${app}/screenshots-v2`, wn = require("../scripts/ios-submit-siphon.js").notes(read(`store/ios-${app}/release-1.0.1.md`)).whatsNew;
+    const shots = `store/ios-${app}/screenshots-v2`, wn = require("../scripts/ios-submit-siphon.js").notes(read(`store/ios-${app}/release-1.0.2.md`)).whatsNew;
     for (const size of ["6.9", "6.5", "ipad-13"]) assert.ok(files(app, size).length >= 3 && files(app, size).length <= 10, `${app} ${size}: the v2 set is in the repo`);
 
     // 1. the dry run only reads, and says what it would do
@@ -49,16 +49,16 @@ const files = (app, size) => Shots.list(path.join(ROOT, `store/ios-${app}/screen
     const r = await S.run({ app, shots, fetch: api.fetch, token: () => "t", log: (s) => out.push(s), ...ok, wait: async () => {} });
     assert.deepStrictEqual(writes(api), [], app + ": the dry run writes nothing");
     assert.ok(!api.calls.some((c) => !c.path), app + ": no upload in a dry run");
-    assert.ok(r.steps[0].startsWith("create version 1.0.1 (iOS, release AFTER_APPROVAL)"), r.steps[0]);
+    assert.ok(r.steps[0].startsWith("create version 1.0.2 (iOS, release AFTER_APPROVAL)"), r.steps[0]);
     for (const size of ["6.9", "6.5", "ipad-13"]) assert.ok(r.steps.some((x) => x.startsWith(`replace the ${size}" screenshots`)), `${app}: the plan replaces ${size}`);
-    assert.ok(out.some((l) => /Would: put build 5040 on version 1\.0\.1/.test(l)), out.join("\n"));
+    assert.ok(out.some((l) => /Would: put build 5040 on version 1\.0\.2/.test(l)), out.join("\n"));
 
-    // 2. --apply: version, What's New, the three sets on 1.0.1's own localization, then the build and the submission
+    // 2. --apply: version, What's New, the three sets on 1.0.2's own localization, then the build and the submission
     st = world(app); api = M.mock(st); out = [];
     let waited = 0;
     await S.run({ app, shots, apply: true, fetch: api.fetch, token: () => "t", log: (s) => out.push(s), ...ok, wait: async () => { waited++; } });
-    const v = st.versions.find((x) => x.attributes.versionString === "1.0.1");
-    assert.ok(v && v.attributes.releaseType === "AFTER_APPROVAL", app + ": 1.0.1 made, released by itself after approval");
+    const v = st.versions.find((x) => x.attributes.versionString === "1.0.2");
+    assert.ok(v && v.attributes.releaseType === "AFTER_APPROVAL", app + ": 1.0.2 made, released by itself after approval");
     const loc = st.verLocs.find((l) => l.ver === v.id);
     assert.strictEqual(loc.attributes.whatsNew, wn, app + ": What's New from the release notes");
     assert.ok(wn.length > 200 && [...wn].length <= 4000, app + ": What's New under Apple's 4,000");
@@ -66,7 +66,7 @@ const files = (app, size) => Shots.list(path.join(ROOT, `store/ios-${app}/screen
     assert.strictEqual(live.attributes.whatsNew, null, app + ": the live version's localization is untouched");
     for (const [size, type] of [["6.9", "APP_IPHONE_67"], ["6.5", "APP_IPHONE_65"], ["ipad-13", "APP_IPAD_PRO_3GEN_129"]]) {
       const set = st.sets.find((x) => x.loc === loc.id && x.attributes.screenshotDisplayType === type);
-      assert.ok(set, `${app} ${size}: a set on 1.0.1's localization`);
+      assert.ok(set, `${app} ${size}: a set on 1.0.2's localization`);
       const got = st.shots.filter((x) => x.set === set.id).map((x) => x.data.attributes);
       const want = files(app, size);
       assert.deepStrictEqual(got.map((x) => x.fileName), want.map((f) => path.basename(f)), `${app} ${size}: the repo's files in order`);
@@ -89,12 +89,12 @@ const files = (app, size) => Shots.list(path.join(ROOT, `store/ios-${app}/screen
 
   // 3. refusals, before any write
   const refuse = async (st, opts, re, why) => { const api = M.mock(st); await assert.rejects(S.run({ app: "corkbark", fetch: api.fetch, token: () => "t", log: () => {}, ...ok, wait: async () => {}, ...opts }), re, why); assert.deepStrictEqual(writes(api), [], why + ": no write"); };
-  await refuse(world("corkbark", { extra: [{ type: "appStoreVersions", id: "v-101", attributes: { versionString: "1.0.1", appVersionState: "READY_FOR_SALE" } }] }), { shots: "store/ios-corkbark/screenshots-v2", apply: true }, /refused: version 1\.0\.1 is READY_FOR_SALE: its screenshots can't be changed/, "a live 1.0.1");
-  await refuse(world("corkbark", { extra: [{ type: "appStoreVersions", id: "v-101", attributes: { versionString: "1.0.1", appVersionState: "IN_REVIEW" } }] }), { shots: "store/ios-corkbark/screenshots-v2", apply: true }, /IN_REVIEW/, "1.0.1 in review");
+  await refuse(world("corkbark", { extra: [{ type: "appStoreVersions", id: "v-101", attributes: { versionString: "1.0.2", appVersionState: "READY_FOR_SALE" } }] }), { shots: "store/ios-corkbark/screenshots-v2", apply: true }, /refused: version 1\.0\.2 is READY_FOR_SALE: its screenshots can't be changed/, "a live 1.0.2");
+  await refuse(world("corkbark", { extra: [{ type: "appStoreVersions", id: "v-101", attributes: { versionString: "1.0.2", appVersionState: "IN_REVIEW" } }] }), { shots: "store/ios-corkbark/screenshots-v2", apply: true }, /IN_REVIEW/, "1.0.2 in review");
   await refuse(world("corkbark", { liveState: "WAITING_FOR_REVIEW" }), { apply: true }, /refused: version 1\.0 is WAITING_FOR_REVIEW/, "another version waiting");
   await refuse(world("corkbark"), { shots: "store/ios-leaflitter/screenshots-v2", apply: true }, /must be in store\/ios-corkbark\//, "the other app's pictures");
   await refuse(world("corkbark"), { shots: "../outside", apply: true }, /a folder in the repo/, "a folder outside the repo");
-  await refuse(world("corkbark"), { apply: true, gate: () => ({ ok: false, lines: ["notes-check corkbark ios 1.0.1: FAILED"] }) }, /refused: the release notes/, "the notes gate");
+  await refuse(world("corkbark"), { apply: true, gate: () => ({ ok: false, lines: ["notes-check corkbark ios 1.0.2: FAILED"] }) }, /refused: the release notes/, "the notes gate");
   await refuse(world("corkbark"), { shots: "store/ios-corkbark/screenshots-v2", version: "1.0", apply: true }, /--shots is for a version after 1\.0/, "1.0's pictures came from listing.js");
 
   // 4. without --shots: What's New and the submission, and no screenshot request is even allowed
@@ -115,7 +115,7 @@ const files = (app, size) => Shots.list(path.join(ROOT, `store/ios-${app}/screen
   // 6. the workflow: version and screenshots inputs, a dry run by default, the gate on that version
   const yml = read(".github/workflows/roomapps-submit.yml");
   assert.ok(/screenshots:\s*\n\s*description:[^\n]*screenshots-v2[^\n]*\n\s*type: boolean\s*\n\s*default: false/.test(yml), "a screenshots input, off by default");
-  assert.ok(/version:\s*\n\s*description:[^\n]*\n\s*required: true\s*\n\s*default: "1\.0\.1"/.test(yml), "a version input, 1.0.1 by default");
+  assert.ok(/version:\s*\n\s*description:[^\n]*\n\s*required: true\s*\n\s*default: "1\.0\.2"/.test(yml), "a version input, 1.0.2 by default");
   assert.ok(/dry_run:\s*\n\s*description:[^\n]*\n\s*type: boolean\s*\n\s*default: true/.test(yml), "a dry run by default");
   assert.ok(yml.includes('node scripts/notes-check.js "$APP" ios --version "$VERSION"'), "the gate checks the version asked for");
   assert.ok(yml.includes('$([ "$SHOTS" = "true" ] && echo "--shots=store/ios-$APP/screenshots-v2")') && yml.includes('"--version=$VERSION"'), "the inputs reach submit.js");

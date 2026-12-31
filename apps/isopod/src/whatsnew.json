@@ -2,6 +2,15 @@
  "_note": "What's New in Leaflitter (app/www/appupdate.js, copied in by scripts/build.js). Newest first. At most 3 short lines.",
  "notes": [
   {
+   "play": "1.0.2",
+   "ios": "1.0.2",
+   "lines": [
+    "Share Leaflitter with a friend from More.",
+    "Forms stay put when the keyboard closes, and full-screen forms keep Save clear.",
+    "With large text, the colony page's tabs stay in view under the top bar."
+   ]
+  },
+  {
    "play": "1.0.1",
    "ios": "1.0.1",
    "lines": [

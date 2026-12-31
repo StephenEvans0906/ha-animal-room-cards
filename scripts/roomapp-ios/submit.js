@@ -1,5 +1,5 @@
 // Sends a Corkbark or Leaflitter iPhone version to App Review through Apple's API:
-//   submit.js <corkbark|leaflitter> [--apply] [--version=1.0.1] [--shots=store/ios-<app>/screenshots-v2] [--build=NNNN] [--commit=<sha>]
+//   submit.js <corkbark|leaflitter> [--apply] [--version=1.0.2] [--shots=store/ios-<app>/screenshots-v2] [--build=NNNN] [--commit=<sha>]
 // 1. finds the version (default VERSIONS[app], the app's Xcode version), or creates it after the first release (release
 //    type as the live version's, MANUAL if none), 2. after the first release, puts What's New from
 //    store/ios-<app>/release-<version>.md on its en-US localization, 3. with --shots=<folder>, replaces that version's
@@ -68,7 +68,7 @@ function client({ fetch, token, appId, allowed = ALLOWED }) {
 
 // The version each app submits: its Xcode project's MARKETING_VERSION (Corkbark: apps/reptile/ios/App/App.xcodeproj;
 // Leaflitter: apps/isopod/scripts/ios.js writes it into the generated project). test3521 keeps them the same.
-const VERSIONS = { corkbark: "1.0.1", leaflitter: "1.0.1" };
+const VERSIONS = { corkbark: "1.0.2", leaflitter: "1.0.2" };
 const FIRST = "1.0"; // the first release: no What's New, the version made by hand in App Store Connect
 const LOCALE = "en-US";
 const LIVE = ["READY_FOR_SALE", "READY_FOR_DISTRIBUTION"];

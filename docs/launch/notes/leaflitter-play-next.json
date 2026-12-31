@@ -11,6 +11,10 @@
     }
   ],
   "commits": {
+    "13581fc5": {
+      "subject": "Corkbark and Leaflitter iPhone 1.0.2: versions, What's New and notes coverage since 1.0.1 (ab24e9ea)",
+      "covers": "skip: iPhone version and notes; the in-app What's New entry is for 1.0.2 and Play builds are versionName 1.0, so it never shows on Play"
+    },
     "21416439": {
       "subject": "Leaflitter: the Tending Round (By Bin), Racks And Shelves, Siphon's Log sheet, quick menus, Count Estimate and Breeding Pace",
       "covers": "Log All Due and a bin-by-bin round"

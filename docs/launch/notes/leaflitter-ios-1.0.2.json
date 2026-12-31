@@ -1,0 +1,43 @@
+{
+  "_note": "Coverage for Leaflitter's iPhone 1.0.2 (scripts/notes-check.js), started 2026-12-31: every user-facing commit since 1.0.1 (ab24e9ea, builds 5036/5037). Notes: store/ios-leaflitter/release-1.0.2.md. The Android-only parts of a commit (Press Back Again To Leave, Back twice to leave) aren't named; each such commit is covered by its iPhone part. Add new commits here as they land (docs/launch/RELEASES.md).",
+  "app": "leaflitter",
+  "store": "ios",
+  "version": "1.0.2",
+  "since": "ab24e9ea",
+  "notes": [
+    {
+      "file": "store/ios-leaflitter/release-1.0.2.md",
+      "section": "What's New (Paste Into App Store Connect)"
+    }
+  ],
+  "commits": {
+    "13581fc5": {
+      "subject": "Corkbark and Leaflitter iPhone 1.0.2: versions, What's New and notes coverage since 1.0.1 (ab24e9ea)",
+      "covers": "skip: the version number and the What's New text itself (the in-app card says the same as these notes)"
+    },
+    "37039e5a": {
+      "subject": "Corkbark and Leaflitter: a short sheet keeps its place when the keyboard closes; full-screen forms keep their title and Save row clear of the fields",
+      "covers": "a short sheet keeps its place when the keyboard closes"
+    },
+    "3a4a2694": {
+      "subject": "Night sim fixes: Back-to-leave toast lasts exactly 2 s; tabs stay under a tall bar at 2x text; no Nothing Saved after the Pro sheet",
+      "covers": "the colony page's tabs stay in view under the top bar"
+    },
+    "35be9e0a": {
+      "subject": "App kit: 📤 rows draw the share line icon (Share Corkbark / Share Leaflitter in More, test3547)",
+      "covers": "Share Leaflitter with a friend from More"
+    },
+    "080ab969": {
+      "subject": "Share the app from More; Back twice to leave on Android (Siphon, Corkbark, Leaflitter)",
+      "covers": "Share Leaflitter with a friend from More"
+    },
+    "325be2e4": {
+      "subject": "Sales pings and daily summary for Corkbark and Leaflitter; keep the photo card emoji placeholder",
+      "covers": "skip: shared look tweak only affects animal photo cards, not Leaflitter screens"
+    },
+    "760a8698": {
+      "subject": "Corkbark test builds: live temp / RH from your own HA sensors on the animal page and in the Growth charts (tests 6024-6025)",
+      "covers": "skip: test builds only (HA link); Leaflitter's shared link file gains a read-only helper it doesn't use"
+    }
+  }
+}

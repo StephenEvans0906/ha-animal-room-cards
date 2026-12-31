@@ -18,7 +18,7 @@ on:
       version:
         description: "Version to submit (store/ios-<app>/release-<version>.md and docs/launch/notes/<app>-ios-<version>.json must exist)"
         required: true
-        default: "1.0.1"
+        default: "1.0.2"
       screenshots:
         description: "Replace this version's screenshots with store/ios-<app>/screenshots-v2 first (6.9\", 6.5\" and, with iPad on, 13\" iPad)"
         type: boolean
