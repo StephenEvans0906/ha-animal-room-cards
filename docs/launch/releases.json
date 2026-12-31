@@ -29,7 +29,14 @@
       "status": "Released on the App Store 2026-12-30 (Ready for Distribution by ~9:56 PM AZ, released automatically after approval)",
       "exclude": [
         "app/android/"
-      ]
+      ],
+      "pending": {
+        "version": "1.0.4",
+        "build": 5039,
+        "commit": "0fb5573e",
+        "date": "2026-12-30",
+        "status": "Submitted to App Review 2026-12-30 ~10:00 PM AZ (siphon-ios-submit, after a dry run); releases automatically after approval. Move it up once it's live, and bump site/app-versions.json"
+      }
     }
   },
   "corkbark": {
