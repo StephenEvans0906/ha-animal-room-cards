@@ -179,7 +179,23 @@
     const more = () => { try { const x = deps.extra && deps.extra(); return x && typeof x === "object" ? x : null; } catch (e) { return null; } };
     // (the Stocking Planner's plans ride along, app only: window.ARC.PLANS; not in a photos-only part)
     const plansNow = () => { if (!D.plans) return []; try { const P = typeof window !== "undefined" && window.ARC && window.ARC.PLANS; return P ? P.all() : []; } catch (e) { return []; } };
-    const docOf = (lists, extra) => { const pl = extra && extra.photosOnly ? [] : plansNow(); return JSON.stringify({ format: FORMAT, version: C.version, exported: new Date(now()).toISOString(), app: APP, auto: true, ...(extra || {}), ...(pl.length ? { plans: pl } : {}), lists }, null, 2); };
+    // this phone's own mark on each copy, and when it last took the file over (Back Up Now, a restore from it): a single
+    // file another phone wrote since then is never written over by an automatic run (Duet E16 #1: two phones on one
+    // Drive file overwrote each other without a word). (deps.storage, optional: tests)
+    const mem = {}, LS = deps.storage || (typeof localStorage !== "undefined" ? localStorage : { getItem: (k) => (k in mem ? mem[k] : null), setItem: (k, v) => { mem[k] = String(v); } });
+    const lsGet = (k) => { try { return LS.getItem(k); } catch (e) { return null; } }, lsSet = (k, v) => { try { LS.setItem(k, v); } catch (e) { /* kept for this run only */ } };
+    const PHONE_K = `${C.prefix}.backup.phone`, TOOK_K = `${C.prefix}.backup.took`;
+    function phoneId() { let id = lsGet(PHONE_K); if (!id) { id = `p${Math.random().toString(36).slice(2, 10)}${now().toString(36)}`; lsSet(PHONE_K, id); } return id; }
+    const tookFile = () => lsSet(TOOK_K, String(now()));
+    const docOf = (lists, extra) => { const pl = extra && extra.photosOnly ? [] : plansNow(); return JSON.stringify({ format: FORMAT, version: C.version, exported: new Date(now()).toISOString(), app: APP, auto: true, phone: phoneId(), ...(extra || {}), ...(pl.length ? { plans: pl } : {}), lists }, null, 2); };
+    // the single file holds a copy another phone made after this phone's last backup (or its taking the file over)
+    async function otherPhoneWrote() {
+      let d = null;
+      try { const r = await P.read({ name: (status && status.name) || "" }); const t = String((r && r.text) || ""); d = t ? JSON.parse(t) : null; } catch (e) { return false; } // (can't tell: as before)
+      if (!d || typeof d !== "object" || !d.phone || d.phone === phoneId()) return false; // (an older build's copy has no mark)
+      const at = Date.parse(d.exported || ""), mine = Math.max(+((status && status.lastGood && status.lastGood.at) || 0), +(lsGet(TOOK_K) || 0));
+      return Number.isFinite(at) && at >= mine; // (the same moment counts: two clocks can agree to the second)
+    }
     const isFile = () => !!(status && status.kind === "file");
     const held = () => !!(status && status.hold);
 
@@ -245,10 +261,16 @@
           try { staged = await stage(force); } catch (e) { return { ok: false, error: stageErr || `couldn't get the data ready: ${cleanErr(e)}` }; }
           // nothing current to copy: never copy an older staged copy and call it done
           if (!staged) return { ok: false, nothing: true, error: stageErr || "there's nothing on this phone to back up yet" };
+          // (Back Up Now waits too, once: the place is then held, and Back Up Now again replaces the file, as the hold says)
+          if (isFile() && !held() && await otherPhoneWrote()) {
+            await hold(); note("Cloud backup waits: another phone backed up to this file since this phone's last backup");
+            return { ok: false, held: true, other: true, error: "another phone backed up to this file since this phone's last backup: restore from it, or tap Back Up Now to replace it with this phone's data" };
+          }
           let r;
           try { r = await P.backupNow({ by, force: !!force }); } catch (e) { r = { ok: false, error: cleanErr(e) }; }
           dirty = false;
           await refresh(); // (knows the copy just made, so it counts as this phone's newest)
+          if (r && r.ok && isFile()) tookFile();
           if (r && r.ok) await prune().catch((e) => note(`Error: Backup couldn't remove old copies: ${cleanErr(e)}`));
           else note(`Error: Cloud backup failed: ${cleanErr(r && r.error)}`);
           return r || { ok: false, error: "no answer" };
@@ -356,7 +378,7 @@
       return r;
     }
     // the place's backup was restored (or this phone now goes there): automatic runs may write again
-    async function release() { if (!held()) return status; try { return set(await P.configure({ hold: false })); } catch (e) { note(`Error: ${cleanErr(e)}`); return status; } }
+    async function release() { tookFile(); if (!held()) return status; try { return set(await P.configure({ hold: false })); } catch (e) { note(`Error: ${cleanErr(e)}`); return status; } }
     async function hold() { try { return set(await P.configure({ hold: true })); } catch (e) { note(`Error: ${cleanErr(e)}`); return status; } }
     async function forget() { const r = await P.forget(); details = {}; await refresh(); return r; }
     return {

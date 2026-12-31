@@ -1126,7 +1126,7 @@
     CB = W.CloudBackupUI.create({
       plugin: RB, kit, app: CFG.appName, pro: CFG.proName, words: { main: ["Animal", "Animals"], mainLower: "animals" },
       cls: { pri: "k-btn pri btn acc wide", sec: "k-btn sec btn wide", row: "cbk-row" },
-      folderDeps: { extra: () => ({ settings: db.settings }), photos: () => photoSrc, isPro: () => Gate.isPro(), note: (m) => { if (/^Error: /.test(m)) abNote(m.replace(/^Error: /, "")); } },
+      folderDeps: { now, extra: () => ({ settings: db.settings }), photos: () => photoSrc, isPro: () => Gate.isPro(), note: (m) => { if (/^Error: /.test(m)) abNote(m.replace(/^Error: /, "")); } },
       parse: (t) => S.readBackup(t),
       isEmpty: (p) => !(p.counts.animals + p.counts.log),
       openRestore: (info, label) => openSheet("restore", { info, cloud: label }),

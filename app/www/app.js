@@ -2887,6 +2887,7 @@
       const r = await folder.run("app", true);
       const h = folder.health(), m = (folder.status && folder.status.staged) || {};
       if (r && r.ok) toast({ message: `✅ Backed Up To ${h.where || "Your Folder"}: ${plural(Number(m.tanks) || 0, "Tank")} · ${plural(Number(m.log) || 0, "Log Entry", "Log Entries")}${m.photos ? ` · ${plural(Number(m.photos), "Photo")}` : ""}` });
+      else if (r && r.other) toast({ message: "⏸️ Another Phone Backed Up To This File Since This Phone's Last Backup: Restore From It, Or Tap Back Up Now Again To Replace It With This Phone's Data", duration: 10000 });
       else toast({ message: `⚠️ Backup Didn't Work: ${fbErr(r && r.error)}${r && r.nothing ? "" : ". Nothing On This Phone Was Lost"}`, duration: 8000 });
     } catch (e) { toast({ message: `⚠️ Backup Didn't Work: ${fbErr(e)}` }); }
     finally { fbBusy = false; $("fbk_now").disabled = false; $("fbk_now").textContent = "☁️ Back Up Now"; fbShow(); }
@@ -2976,7 +2977,8 @@
     if (P.App && P.App.addListener) P.App.addListener("pause", () => { folder.paused().catch(() => {}); });
   }
   // a backup from the place was restored: the automatic runs may write there again (and back up what's here now)
-  async function fbRestored() { if (!folder || !folder.status || !folder.status.hold) return; await folder.release(); fbShow(); folder.changed(); }
+  // (a restore from the backup place takes it over: release() notes that even when nothing was held, E16 #1)
+  async function fbRestored() { if (!folder || !folder.status) return; const was = !!folder.status.hold; await folder.release(); if (!was) return; fbShow(); folder.changed(); }
   // app start and resume: check the place, keep the nightly job's Pro flag right, back up if a day has gone by, and say
   // once per problem and app start when something is wrong (also outside Phone Data)
   async function fbStart() {
