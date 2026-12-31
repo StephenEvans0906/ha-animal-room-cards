@@ -238,6 +238,10 @@
     "35be9e0a": {
       "subject": "App kit: 📤 rows draw the share line icon (Share Corkbark / Share Leaflitter in More, test3547)",
       "covers": "skip: not in the submitted build"
+    },
+    "3a4a2694": {
+      "subject": "Night sim fixes: Back-to-leave toast lasts exactly 2 s; tabs stay under a tall bar at 2x text; no Nothing Saved after the Pro sheet",
+      "covers": "skip: not in the submitted build"
     }
   }
 }

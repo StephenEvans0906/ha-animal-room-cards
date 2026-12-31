@@ -250,12 +250,12 @@
     st.setProperty("--k-toastclear", `${on && !low ? Math.max(0, Math.ceil(W.innerHeight - r.top) + 12) : 0}px`); // (a page's end clears the toast above + Log while it shows)
     st.setProperty("--arc-overlay-bottom", `${on ? Math.max(0, Math.ceil(W.innerHeight - r.top) + 8) : 0}px`);
   }
-  function toast(msg, undo, act) {
+  function toast(msg, undo, act, ms) {
     $("toastmsg").textContent = msg; undoFn = undo || null; goFn = act ? act.fn : null;
     $("toastact").classList.toggle("hidden", !undo);
     const tg = $("toastgo"); if (tg) { tg.classList.toggle("hidden", !act); tg.textContent = act ? act.label : ""; }
     $("toast").classList.remove("hidden");
-    clearTimeout(toastT); toastT = setTimeout(() => { $("toast").classList.add("hidden"); undoFn = null; }, undo || act ? 7000 : 3500);
+    clearTimeout(toastT); toastT = setTimeout(() => { $("toast").classList.add("hidden"); undoFn = null; }, ms || (undo || act ? 7000 : 3500));
   }
 
   // ---------- saving: one at a time; a failed save puts everything back ----------
@@ -1751,7 +1751,13 @@
     const next = (K ? K.chips(kEmpty(html), ["fchips", "pick"]).replace(/<span class="cnt">/g, '<span class="cnt k-chip-n">') : html) + nav;
     const app = $("app");
     if (app.__html !== next) { app.innerHTML = next; app.__html = next; if (K) kitKv(app); if (K && K.rowIcons && ui.tab === "more" && !ui.animal) K.rowIcons(app); if (K && K.kitify) K.kitify(app); } // (More's rows: the kit's line icons; every heading and button the kit's: the look audit)
-    fitNav();
+    fitNav(); fitTabs();
+  }
+  // the animal page's tabs stay just under the bar while the page scrolls: the bar's real height, which big text makes taller
+  // when the name wraps (night sim Dec 31 2026: at 2x text Overview and Growth slid under a two-line bar; test6173)
+  function fitTabs() {
+    const app = $("app"), bar = app && app.querySelector(".appbar"), tabs = app && app.querySelector(".k-tabs"), st = D.documentElement.style;
+    if (bar && tabs && bar.offsetHeight) st.setProperty("--k-tbh", bar.offsetHeight + "px"); else st.removeProperty("--k-tbh");
   }
   // the shared app kit's key / value rows (step 10): a card that holds only facts (<div class="card"><div class="kv">, pairs of
   // spans) becomes one kit group of rows, the name muted on the left and the value on the right; the .kv box stays (it is the group)
@@ -1831,13 +1837,13 @@
   function sheetBack() {
     const s = ui.sheet; if (!s || !s.back) return false;
     if (s.dirty && !(s.backAt && Date.now() - s.backAt < 5000)) { s.backAt = Date.now(); toast("⚠️ Not Saved Yet: Press Back again to throw away what you typed."); return true; }
-    const typed = s.dirty, b = s.back;
+    const typed = s.dirty, b = s.back, say = () => { if (typed || s.kind !== "pro") toast(typed ? "Threw Away What You Typed" : "Nothing Saved"); }; // (the Pro sheet has nothing to save: no toast, night sim Dec 31 2026)
     if (b.qm) {
       closeSheet(); const o = $("app").querySelector(`[data-kqm="${b.qm}"]`);
-      if (o) o.click(); toast(typed ? "Threw Away What You Typed" : "Nothing Saved"); return true;
+      if (o) o.click(); say(); return true;
     }
     openSheet(b.kind, { ...b.data, back: b.data.back || null });
-    toast(typed ? "Threw Away What You Typed" : "Nothing Saved");
+    say();
     return true;
   }
   function openSheet(kind, data = {}) {
@@ -3704,7 +3710,7 @@
     if (k < 1) nav.style.setProperty("--navk", String(Math.max(0.5, Math.floor(k * 100) / 100)));
   }
   async function start(backend) {
-    fitText(); W.addEventListener("resize", () => { fitText(); fitNav(); fitToast(); });
+    fitText(); W.addEventListener("resize", () => { fitText(); fitNav(); fitToast(); fitTabs(); });
     if (W.MutationObserver && $("toast")) new W.MutationObserver(fitToast).observe($("toast"), { attributes: true, attributeFilter: ["class"], childList: true, subtree: true, characterData: true });
     if (W.MutationObserver && $("sheethost")) new W.MutationObserver(fitToast).observe($("sheethost"), { childList: true }); // (a sheet opening or closing moves the toast: .k-low)
     D.title = CFG.appName;
@@ -3736,7 +3742,7 @@
       D.addEventListener("click", () => { leaveAt = 0; }, true);
       App.addListener("backButton", () => {
         if (back()) { leaveAt = 0; return; }
-        if (!(AU && AU.isBlocked()) && (!leaveAt || now() - leaveAt > 2000)) { leaveAt = now(); toast("Press Back Again To Leave"); return; }
+        if (!(AU && AU.isBlocked()) && (!leaveAt || now() - leaveAt > 2000)) { leaveAt = now(); toast("Press Back Again To Leave", null, null, 2000); return; } // (gone when the 2 s are up, so it never asks after they are: test6153)
         leaveAt = 0; App.exitApp();
       });
       App.addListener("pause", () => { if (CB) CB.paused(); if (GV) GV.pause(); });

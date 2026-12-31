@@ -985,6 +985,10 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
     const bar = document.createElement("div"); bar.className = "k-tabs"; bar.setAttribute("role", "tablist"); bar.setAttribute("aria-label", "Colony Sections");
     bar.innerHTML = used.map(([k, t]) => `<button type="button" role="tab" id="kdt-${k}" data-kdtab="${k}" aria-controls="kdp-${k}" aria-selected="${k === s.isoDtab}" tabindex="${k === s.isoDtab ? 0 : -1}">${t}</button>`).join("");
     after.after(bar);
+    // the tabs stay just under the bar while the page scrolls: the bar's real height, taller when big text wraps the name
+    // (night sim Dec 31 2026: at 2x text Overview and Growth slid under a two-line bar; as Siphon's tank page does: test6173)
+    const hd = m.querySelector(":scope > .k-dhead");
+    if (hd) { const put = () => { if (hd.offsetHeight) m.style.setProperty("--k-tbh", hd.offsetHeight + "px"); }; put(); if (typeof ResizeObserver === "function") new ResizeObserver(put).observe(hd); }
     let at = bar; used.forEach(([k]) => { const p = panels[k]; p.hidden = k !== s.isoDtab; at.after(p); at = p; });
     const det = panels.details.querySelector("details"); if (det) det.open = true; // (under its own tab, Details & Notes shows open)
     bar.addEventListener("click", (e) => { const t = e.target.closest("[data-kdtab]"); if (t) kitTab(m, s, t.dataset.kdtab); });
