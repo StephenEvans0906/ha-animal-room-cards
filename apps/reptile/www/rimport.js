@@ -108,6 +108,26 @@
   const LOCAL_TODAY = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
   const T_KEYS = ["tDay", "tNight", "bask", "water"], RH_KEYS = ["rhDay", "rhNight"];
   const TGT_NAME = { tDay: "Day Temp", tNight: "Night Temp", bask: "Basking Temp", water: "Water Temp", rhDay: "Day Humidity", rhNight: "Night Humidity" };
+  // (E1 #5: the Animals spreadsheet's Care Targets column, so the round trip keeps the keeper's own targets and the guide's
+  // don't replace them) "Day Temp 80–88°F; Night Temp 72–78°F; Day Humidity 40–60%; Lights On 7; Lights Off 19"
+  const tgtText = (t) => {
+    if (!t || typeof t !== "object") return "";
+    const n = (x) => (typeof x === "number" && Number.isFinite(x) ? String(+x.toFixed(1)) : null), out = [];
+    T_KEYS.concat(RH_KEYS).forEach((k) => { const v = t[k]; if (!Array.isArray(v) || v.length !== 2) return; const a = n(v[0]), b = n(v[1]); if (a == null || b == null) return; out.push(`${TGT_NAME[k]} ${a === b ? a : `${a}–${b}`}${RH_KEYS.includes(k) ? "%" : "°F"}`); });
+    [["dayStart", "Lights On"], ["dayEnd", "Lights Off"]].forEach(([k, l]) => { if (Number.isInteger(t[k]) && t[k] >= 0 && t[k] <= 23) out.push(`${l} ${t[k]}`); });
+    return out.join("; ");
+  };
+  const tgtRead = (txt) => {
+    const t = {}, bad = [], s = str(txt);
+    [["dayStart", "Lights On"], ["dayEnd", "Lights Off"]].forEach(([k, l]) => { const m = new RegExp(`${l}\\s*:?\\s*(\\d{1,2})\\b`, "i").exec(s); if (m && +m[1] <= 23) t[k] = +m[1]; else if (m) bad.push(`${l} ${m[1]} Not Used`); });
+    T_KEYS.concat(RH_KEYS).forEach((k) => {
+      const m = new RegExp(`${TGT_NAME[k]}\\s*:?\\s*(-?\\d+(?:\\.\\d+)?)\\s*(?:°?\\s*[fF%])?\\s*(?:[–\\-]|to)?\\s*(-?\\d+(?:\\.\\d+)?)?`, "i").exec(s); if (!m) return;
+      const a = +m[1], b = m[2] != null ? +m[2] : a, lim = RH_KEYS.includes(k) ? [0, 100] : [-40, 150];
+      if (a > b || a < lim[0] || b > lim[1]) { bad.push(`${TGT_NAME[k]} ${m[0].trim().slice(0, 30)} Not Used`); return; }
+      t[k] = [a, b];
+    });
+    return { tgt: t, bad };
+  };
   // entry fields: [min, max, whole number?, the label, the unit]
   const ENTRY_NUM = { grams: [0.01, 100000, false, "Weight", " g"], preyG: [0.01, 100000, false, "Prey Weight", " g"], count: [0, 100000, true, "How Many", ""], lengthIn: [0.1, 600, false, "Length", " in"], minutes: [1, 1440, false, "Minutes", " min"], tempF: [-40, 150, false, "Temp", "°F"], rh: [0, 100, false, "Humidity", "%"], days: [1, 365, true, "Course", " Days"], doseMl: [0.001, 1000, false, "Dose", " mL"], good: [0, 500, true, "Good", ""], slugs: [0, 500, true, "Slugs", ""], still: [0, 500, true, "Stillborn", ""], incF: [50, 110, false, "Incubator Temp", "°F"], incRh: [0, 100, false, "Incubator Humidity", "%"] };
   const rNum = (v) => { const m = RM(); return m ? m.num(v) : numOrNull(v); };
@@ -231,6 +251,7 @@
     ["enctype", ["enclosure type", "tank type", "cage type", "enclosure kind"]],
     ["encsize", ["enclosure size", "tank size", "cage size", "enclosure dimensions"]],
     ["archived", ["archived", "archive"]],
+    ["caretargets", ["care targets", "care target", "targets"]],
     ["name", ["name", "animal", "animal name", "pet", "pet name", "reptile", "snake", "gecko", "lizard", "frog", "nickname", "animal id", "id", "tag", "subject"]],
     ["species", ["species", "common name", "scientific name", "breed", "kind", "animal type", "species name"]],
     ["morph", ["morph", "morphs", "genetics", "traits", "gene", "genes", "visual", "visuals", "phenotype", "color", "colour"]],
@@ -253,7 +274,7 @@
     ["temp", ["temp", "temperature", "temp f", "temp c", "temperature f", "temperature c", "temperature fahrenheit", "temperature celsius", "air temp", "air temperature", "probe", "temp1"]],
     ["rh", ["humidity", "rh", "relative humidity", "hum", "humidity %", "humidity1"]],
   ];
-  const LABEL = { lastfed: "Last Fed", feeddays: "Feeds Every", feedmode: "Feeding Mode", lastshed: "Last Shed", lastweigh: "Last Weighed", source: "Breeder / Source", freezer: "Freezer Feeder", tempday: "Day Temps", tempnight: "Night Temps", lineage: "Lineage", enctype: "Enclosure Type", encsize: "Enclosure Size", archived: "Archived", name: "Animal", species: "Species", morph: "Morph", hets: "Hets", sex: "Sex", hatched: "Hatched", acquired: "Acquired", enclosure: "Enclosure", notes: "Notes", date: "Date", time: "Time", event: "What Happened", weight: "Weight", prey: "Food", preyg: "Prey Weight", count: "How Many", result: "Ate / Refused", shed: "Shed", length: "Length", temp: "Temperature", rh: "Humidity" };
+  const LABEL = { caretargets: "Care Targets", lastfed: "Last Fed", feeddays: "Feeds Every", feedmode: "Feeding Mode", lastshed: "Last Shed", lastweigh: "Last Weighed", source: "Breeder / Source", freezer: "Freezer Feeder", tempday: "Day Temps", tempnight: "Night Temps", lineage: "Lineage", enctype: "Enclosure Type", encsize: "Enclosure Size", archived: "Archived", name: "Animal", species: "Species", morph: "Morph", hets: "Hets", sex: "Sex", hatched: "Hatched", acquired: "Acquired", enclosure: "Enclosure", notes: "Notes", date: "Date", time: "Time", event: "What Happened", weight: "Weight", prey: "Food", preyg: "Prey Weight", count: "How Many", result: "Ate / Refused", shed: "Shed", length: "Length", temp: "Temperature", rh: "Humidity" };
   const clean = (h) => str(h).toLowerCase().replace(/[_\-./]+/g, " ").replace(/\([^)]*\)|\[[^\]]*\]|[°%#:*?]/g, " ").replace(/\b(fahrenheit|celsius)\b/g, (m) => m).replace(/\s+/g, " ").trim();
   function heading(h) {
     const raw = str(h).toLowerCase(), c = clean(h);
@@ -297,7 +318,7 @@
   // what each kind of file reads (any other column is Not Used, and the preview says so at its top)
   const ANIMAL_COLS = ["name", "species", "morph", "hets", "sex", "hatched", "acquired", "enclosure", "notes"];
   const USE = {
-    animals: ANIMAL_COLS.concat(["temp", "rh", "weight", "prey", "lastfed", "feeddays", "feedmode", "lastshed", "lastweigh", "source", "freezer", "tempday", "tempnight", "lineage", "enctype", "encsize", "archived"]),
+    animals: ANIMAL_COLS.concat(["temp", "rh", "weight", "prey", "lastfed", "feeddays", "feedmode", "lastshed", "lastweigh", "source", "freezer", "tempday", "tempnight", "lineage", "enctype", "encsize", "archived", "caretargets"]),
     log: ANIMAL_COLS.concat(["date", "time", "event", "weight", "prey", "preyg", "count", "result", "shed", "length", "temp", "rh"]),
     sensor: ["date", "time", "temp", "rh"],
   };
@@ -422,20 +443,39 @@
       }
       return { key: nm.toLowerCase(), name: nm, add: a };
     };
+    // (E4 #1: the same row twice in one file, a hatchling fed morning and evening, is two entries: the second's key
+    // carries "#2", so it comes in and the same file again still adds nothing, as Siphon's importer keeps a repeated row)
+    const seenRow = new Map();
     const push = (aRef, type, date, f, i, v) => {
       const aid = aRef.old ? aRef.id : `new:${aRef.key}`;
-      const importKey = `im-${hash([aRef.name.toLowerCase(), type, date, f.time || "", v == null ? "" : v, f.prey || "", f.quality || "", f.note || ""].join("|"))}`;
-      if (keys.has(importKey) || (aRef.old && (type === "weight" ? hand.has(handKey(aid, "weight", date, v)) : type === "reading" ? false : hand.has(handKey(aid, type, date))))) { out.dupes++; return; }
+      const base = [aRef.name.toLowerCase(), type, date, f.time || "", v == null ? "" : v, f.prey || "", f.quality || "", f.note || ""].join("|");
+      const nth = (seenRow.get(base) || 0) + 1; seenRow.set(base, nth);
+      const importKey = `im-${hash(nth === 1 ? base : `${base}|#${nth}`)}`;
+      // (a by-hand entry that day matches the first of them only)
+      if (keys.has(importKey) || (nth === 1 && aRef.old && (type === "weight" ? hand.has(handKey(aid, "weight", date, v)) : type === "reading" ? false : hand.has(handKey(aid, type, date))))) { out.dupes++; return; }
       keys.add(importKey);
       out.entries.push({ animal: aRef.name, newKey: aRef.old ? null : aRef.key, type, date, importKey, ...f, row: rowNo(i) });
       span(date);
     };
     if (an.kind === "animals") {
+      // what tells two animals of one name apart: species, sex, hatch date, morph (both given and different)
+      const facts = (r) => ["species", "sex", "hatched", "morph"].map((k) => cell(r, k).toLowerCase().replace(/\s+/g, " ").replace(/^(m|male|1\.0|♂)$/, "male").replace(/^(f|female|0\.1|♀)$/, "female"));
+      const clash = (a, b) => a.some((v, i) => v && b[i] && v !== b[i]);
+      const seenName = new Map(), fileNames = new Set(an.rows.map((r) => title(cell(r, "name").replace(/\s+/g, " ")).slice(0, 60).trim().toLowerCase()).filter(Boolean));
       an.rows.forEach((r, i) => {
         const nm = cell(r, "name"); if (!nm) { addBad(rowNo(i), "No Name"); return; }
-        if (byName.has(title(nm).toLowerCase())) { out.dupes++; return; }
-        if (newAnimals.has(title(nm).toLowerCase())) { out.dupes++; return; }
-        const aRef = animalFor(nm, r), ch = aRef.add.changes, rn = rowNo(i), raw = (k) => cell(r, k).slice(0, 20);
+        // (E4 #1: a second row with the same name, another app's "Unnamed" placeholders, is a second animal: "Unnamed 2",
+        // as Hand Over names a second "Pumpkin"; the n-th one always gets the same name, so the same file again adds nothing)
+        // (a repeat that agrees with the first, "Atlas,,,,," after Atlas's own row, is that animal listed twice: skipped, and
+        // named as a repeat in the file, never "Already On This Phone")
+        const k0 = title(nm.replace(/\s+/g, " ")).slice(0, 60).trim(), lk = k0.toLowerCase(), fp = facts(r), same = seenName.get(lk) || [];
+        if (same.length && same.some((f) => !clash(f, fp))) { out.fileDupes = (out.fileDupes || 0) + 1; return; }
+        same.push(fp); seenName.set(lk, same);
+        let nmUse = nm, key = k0; // (the name as typed goes on, so one past 60 characters is still named as cut)
+        if (same.length > 1) { let n = same.length; const fmt = (x) => { const suf = /\d$/.test(k0) ? ` (${x})` : ` ${x}`; return k0.slice(0, 60 - suf.length).trim() + suf; /* (still 60 at most) */ }; while (fileNames.has(fmt(n).toLowerCase()) || newAnimals.has(fmt(n).toLowerCase())) n++; nmUse = key = fmt(n); }
+        if (byName.has(key.toLowerCase())) { out.dupes++; return; }
+        if (newAnimals.has(key.toLowerCase())) { out.dupes++; return; }
+        const aRef = animalFor(nmUse, r), ch = aRef.add.changes, rn = rowNo(i), raw = (k) => cell(r, k).slice(0, 20);
         // feeding: Feeds Every (days, 1 to 3,650) and the mode; Prey as typed; the Breeder / Source; the freezer size by name
         const fdT = cell(r, "feeddays");
         if (fdT) { const n = rDays(fdT); if (n != null && n >= 1 && n <= 3650) { ch.feedDays = Math.round(n); ch.feedMode = "schedule"; } else addBad(rn, `Feeds Every ${raw("feeddays")} Not Read: Not Used`); }
@@ -451,6 +491,7 @@
         if (cell(r, "tempnight")) ch.tempNight = cutTo(cell(r, "tempnight"), 60, "Night Temps", rn);
         [["lineage", "lineage", 200, "Lineage"], ["encType", "enctype", 60, "Enclosure Type"], ["encSize", "encsize", 60, "Enclosure Size"]].forEach(([k, c, max, lab]) => { const v = cell(r, c); if (v) ch[k] = cutTo(v, max, lab, rn); });
         if (/^(y|yes|true|1|x|archived)$/i.test(cell(r, "archived"))) aRef.add.archived = true;
+        if (cell(r, "caretargets")) { const tr = tgtRead(cell(r, "caretargets")); tr.bad.forEach((b) => addBad(rn, b)); if (Object.keys(tr.tgt).length) ch.tgt = tr.tgt; }
         // Last Fed, Last Shed and the Weight become back-dated entries (a Fed with the prey, a Shed, a Weigh)
         const when = (k) => { const v = cell(r, k); if (!v) return null; const d = X.readDate(v, order); if (!d) { addBad(rn, `${LABEL[k]} ${raw(k)} Isn't A Date: Not Used`); return null; } if (d.date > today) { addBad(rn, `${LABEL[k]} ${raw(k)} Is In The Future: Not Used`); return null; } if (d.date < "1990-01-01") { addBad(rn, `${LABEL[k]} ${raw(k)} Is Too Long Ago: Not Used`); return null; } return d.date; };
         const fed = when("lastfed"), shed = when("lastshed"), weighed = when("lastweigh");
@@ -559,5 +600,5 @@
   // "120 Feeds · 14 Sheds · 30 Weights"
   const countsLine = (counts) => Object.entries(counts).sort((a, b) => b[1] - a[1]).map(([k, n]) => { const w = Object.prototype.hasOwnProperty.call(KIND_WORD, k) ? KIND_WORD[k] : [k, k]; return `${fmtN(n)} ${n === 1 ? w[0] : w[1]}`; }).join(" · ");
 
-  return { USE, HANDOVER, ANIMAL_KEEP, makeHandover, readHandover, handoverPlan, SYN, LABEL, heading, unitOf, eventOf, analyze, plan, countsLine, plural, md, hash };
+  return { tgtText, tgtRead, USE, HANDOVER, ANIMAL_KEEP, makeHandover, readHandover, handoverPlan, SYN, LABEL, heading, unitOf, eventOf, analyze, plan, countsLine, plural, md, hash };
 });

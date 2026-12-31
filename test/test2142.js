@@ -48,7 +48,7 @@ const ctx = (o = {}) => ({ X, M, existing, today: "2026-12-25", ...o });
   assert.strictEqual(an.kind, "animals");
   p = I.plan(an, ctx());
   assert.deepStrictEqual(p.animals.map((a) => [a.name, a.changes]), [["Atlas", { species: "Ball Python", morph: "Clown", sex: "Male", hatched: "2024-06-01", notes: "Proven breeder" }], ["Nova", { species: "Crested Gecko", sex: "Female" }]]);
-  assert.deepStrictEqual([p.dupes, p.bad], [2, ["Row 6: No Name"]], "Pumpkin (on the phone) and Atlas twice: skipped");
+  assert.deepStrictEqual([p.dupes, p.fileDupes, p.bad], [1, 1, ["Row 6: No Name"]], "Pumpkin (on the phone) and Atlas twice (a repeat in the file, Duet E4 #1): skipped");
   // "Type" with species in it is the species
   an = I.analyze(await read("Name,Type\nSlinky,Corn Snake\nBob,Leopard Gecko\n"), X);
   assert.deepStrictEqual([an.kind, an.cols[1].to], ["animals", "species"]);

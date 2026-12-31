@@ -85,8 +85,8 @@ Reminders And Widget
 • A home screen widget with what's due today
 
 Free, With An Optional Corkbark Pro
-• Corkbark Free has every feature for up to 5 active animals (archived animals don't count)
-• Corkbark Pro removes the limit: $3.99 a month, or $29.99 a year with a 7-day free trial for new subscribers, or a one-time $69.99 lifetime unlock
+• Corkbark Free: up to 5 active animals (archived ones don't count)
+• Corkbark Pro removes the limit and adds Genetics, Cloud Backup and Govee sensors: $3.99 a month, or $29.99 a year with a 7-day free trial for new subscribers, or a one-time $69.99 lifetime unlock
 • Subscriptions renew until you cancel, anytime in Google Play. If Pro ends, nothing is deleted or locked; adding past 5 active animals asks for Pro
 
 Your Data Stays Yours
@@ -96,7 +96,7 @@ Your Data Stays Yours
 
 Made by a keeper with a room full of animals. From One More Tank Studio, the makers of Siphon for fish keepers.
 ---
-(3967 of 4000)
+(3993 of 4000)
 
 ## What's New (1.0, Max 500)
 

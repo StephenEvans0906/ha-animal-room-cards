@@ -42,7 +42,7 @@ async function cork(www, build, store) {
   const a = await cork(www, { number: 41, commit: "abc1234", date: "2026-12-25", store: "play", proForAll: false }, true);
   check(a.w.__reptile.billing && a.calls.some((c) => c[0] === "purchases") && a.w.ReptileGate.isPro() === false, "Corkbark Play build: Google Play Billing asked, free until bought");
   await a.click('[data-act="tab"][data-t="more"]');
-  check(/Version 1\.0 · Build 41/.test(a.$('[data-act="buildline"]').textContent), "Corkbark Play build: Version 1.0 · Build 41 (no Test Build label)");
+  check(/^(Version [\d.]+ · )?Build 41$/.test(a.$('[data-act="buildline"]').textContent) && !/Version 1\.0 ·/.test(a.$('[data-act="buildline"]').textContent), "Corkbark Play build: Build 41 with the phone's own version, never a fixed Version 1.0 (no Test Build label; E1 #7)");
   for (let i = 0; i < 7; i++) a.$('[data-act="buildline"]').click();
   await sleep(40);
   check(!/Home Assistant/.test(a.toast()), "Corkbark Play build: 7 taps on the build line say nothing about Home Assistant");

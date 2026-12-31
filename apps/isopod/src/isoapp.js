@@ -471,13 +471,20 @@
     pref("remind", "on"); await remSchedule();
     return "";
   }
+  // (E4 #14, Rule 0: what this phone has that the file doesn't, said before the restore: another phone's backup takes it away)
+  function restoreLoss(lists) {
+    const idOf = (it) => { try { const d = JSON.parse(it.description); return d && d.id != null ? String(d.id) : null; } catch (e) { return null; } };
+    const miss = (n) => { const f = new Set(((lists && lists[n]) || []).map(idOf).filter(Boolean)); return (store.lists[n] || []).filter((it) => !isSampleIt(it) && idOf(it) && !f.has(idOf(it))).length; };
+    const nb = miss("tanks"), nl = miss("log"), bits = [nb ? plural(nb, "colony", "colonies") : "", nl ? plural(nl, "log entry", "log entries") : ""].filter(Boolean);
+    return bits.length ? ` ${esc(bits.join(" and "))} on this phone ${nb + nl === 1 ? "isn't" : "aren't"} in this backup and would be lost.` : "";
+  }
   async function restore(text, from = {}) {
     const r = readBackup(text);
     if (!r.ok) { toast(`⚠️ ${r.error}`); return false; }
     const c = r.parsed.counts, skipped = r.parsed.skipped.length;
     const np = r.photos.length;
     sheet("Restore This Backup?", `${from.auto ? `<p class="muted">The automatic backup from ${esc(from.auto)}.</p>` : from.cloud ? `<p class="muted">${esc(from.cloud)}</p>` : ""}<p>It has <b>${c.tanks}</b> ${c.tanks === 1 ? "colony" : "colonies"}, <b>${c.log}</b> log ${c.log === 1 ? "entry" : "entries"}, <b>${c.supplies}</b> ${c.supplies === 1 ? "supply" : "supplies"}${np ? ` and <b>${np}</b> ${np === 1 ? "photo" : "photos"}` : ""}${sitterSome(r.sitter) ? ", plus your Pet Sitter Sheet details" : ""}${skipped ? ` (${skipped} damaged ${skipped === 1 ? "record" : "records"} left out)` : ""}.</p>${(r.warn || []).map((x) => `<p class="note">⚠️ ${esc(x)}</p>`).join("")}${np ? `<p class="muted">Photos are added to the ones on this phone; none are removed.</p>` : ""}
-      <p>Everything on this phone now is replaced. A copy of it is kept first, so Undo Restore can bring it back.</p>
+      <p>Everything on this phone now is replaced.${restoreLoss(r.parsed.lists)} A copy of it is kept first, so Undo Restore can bring it back.</p>
       <button class="btn danger" id="rgo">Replace Everything</button><button class="btn" id="rno">Cancel</button>`);
     $("rno").onclick = closeSheet;
     $("rgo").onclick = async () => {
@@ -600,7 +607,9 @@
       // over the free limit: the keeper picks which stay active (the first ones to start with); the rest go to Archived and
       // Bring Back All returns them after Pro (Stephen, Dec 30 2026). Springtail cultures don't count, so they aren't listed
       const counted = pl.colonies.filter((c) => !c.set.archived && c.data.kind !== "springtail"), keep = impKeep(), k = counted.filter((c) => keep.has(c.row)).length;
-      lines.push(`<p class="pro-why" role="note"><b>The Free Version Keeps ${PRO.limit} Active Colonies: pick the ${room === 1 ? "one" : room} to keep active. The rest go to Archived with their details, and Pro brings them all back.</b></p>
+      // (E4 #12, Rule 0: with no room left there's nothing to pick, never "pick the 0 … 0 Of 0 Free")
+      if (!room) lines.push(`<p class="pro-why" role="note"><b>The Free Version Keeps ${PRO.limit} Active Colonies, and ${PRO.limit} are active: ${counted.length === 1 ? "this one goes" : `these ${counted.length} go`} to Archived with ${counted.length === 1 ? "its" : "their"} details, and Pro brings them all back.</b></p>`);
+      else lines.push(`<p class="pro-why" role="note"><b>The Free Version Keeps ${PRO.limit} Active Colonies: pick the ${room === 1 ? "one" : room} to keep active. The rest go to Archived with their details, and Pro brings them all back.</b></p>
         <p class="small" id="impickn" aria-live="polite"><b>${k} Of ${room} Free</b></p><ul class="imcols impick">${counted.map((c) => `<li><label class="chk"><input type="checkbox" data-impick="${c.row}" ${keep.has(c.row) ? "checked" : ""} ${!keep.has(c.row) && k >= room ? "disabled" : ""}>${esc(c.name)}</label></li>`).join("")}</ul>`);
     }
     if (pl.dupes) lines.push(`<p class="small">↩️ ${esc(M.plural(pl.dupes, "Colony", "Colonies"))} Already On This Phone (Skipped): ${esc(pl.dupeNames.join(", "))}${pl.dupes > pl.dupeNames.length ? "…" : ""}</p>`);

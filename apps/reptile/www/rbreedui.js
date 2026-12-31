@@ -186,7 +186,8 @@
     const malesFor = (damId, keep) => {
       const all = R.model.animals.filter((a) => (!a.archived || a.id === keep) && a.id !== damId && !isFemale(a)), dam = R.model.byId[damId];
       const mine = dam && (dam.species || dam.guide) ? all.filter((a) => a.id === keep || sameSp(a, dam) || (!a.species && !a.guide)) : all;
-      return mine.some((a) => a.id !== keep) ? mine : all;
+      // (her species' only male picked: still just hers, E4 #2)
+      return mine.some((a) => a.id !== keep || sameSp(a, dam)) ? mine : all;
     };
     // the father picker: one of the keeper's males, or a name typed ("Not One Of Mine")
     function sireField(damId, sel, typed) {
@@ -201,11 +202,13 @@
     const numBox = (id, label, v, opt) => `<label>${label}${opt ? ` <span class="opt">(Optional)</span>` : ""}<input id="${id}" inputmode="numeric" value="${esc(v == null ? "" : v)}"></label>`;
     const PAIR_KINDS = [["pair", "Paired"], ["lock", "Lock Observed"], ["ovul", "Ovulation"], ["preshed", "Pre-lay Shed"], ["gravid", "Gravid"]];
     // what a new pairing defaults to: the last male she was with
-    // (else the only male the keeper has, when there is just one)
-    const lastMale = (damId) => {
+    // (else, for Log Pairing only, the keeper's one male of her species. E4 #2: never a male of another species, and a
+    // clutch's father is only ever the male she was paired with or the one the keeper picks: "Not Recorded" otherwise)
+    const lastMale = (damId, guess) => {
       const b = bm(), p = b.pairings.concat(b.gravid).find((x) => x.dam.id === damId); const m = p && p.males[p.males.length - 1];
       if (m) return { id: m.id, name: m.name };
-      const ms = R.model.active.filter((a) => isMale(a) && a.id !== damId);
+      if (!guess) return null;
+      const dam = R.model.byId[damId], ms = R.model.active.filter((a) => isMale(a) && a.id !== damId && sameSp(a, dam));
       return ms.length === 1 ? { id: ms[0].id, name: ms[0].name } : null;
     };
 
@@ -219,7 +222,7 @@
         const type = s.type || d.type || "pair";
         const kinds = PAIR_KINDS.filter(([k]) => k === type || !B.SNAKE_ONLY.includes(k) || isSnake(dam));
         const withMale = type === "pair" || type === "lock";
-        const lm = !it && s.sire == null ? lastMale(dam.id) : null;
+        const lm = !it && s.sire == null ? lastMale(dam.id, true) : null;
         const sire = s.sire != null ? s.sire : it ? d.mateId || (d.what ? "__other" : "") : lm ? lm.id || "__other" : "";
         const typed = s.sirename != null ? s.sirename : it ? (d.mateId ? "" : d.what || "") : lm && !lm.id ? lm.name : "";
         const male = `<label>${type === "pair" ? "Paired With" : "Male"}${type === "lock" ? ` <span class="opt">(Optional)</span>` : ""}<select id="b_sire">${opts(malesFor(dam.id, sire), sire === "__other" ? "" : sire, "Pick The Male")}<option value="__other" ${sire === "__other" ? "selected" : ""}>Not One Of Mine (Type The Name)</option></select></label><input id="b_sirename" class="${sire === "__other" ? "" : "hidden"}" value="${esc(sire === "__other" ? typed : "")}" maxlength="80" autocomplete="off" aria-label="Male's Name" placeholder="Male's Name">`;

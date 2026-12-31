@@ -432,7 +432,8 @@
         // In Blue safety net: 14 days with no shed logged, the snake comes back to the feeding list (owner, Dec 27 2026)
         if (blueStale) { due = roundUp(addDays(lastBlue.d.date, 14), lastBlue.d.date); if (lastOffer && lastOffer.d.sortKey > lastBlue.d.sortKey && lastOffer.d.type === "refuse") { const r = roundUp(addDays(lastOffer.d.date, Math.min(retryDays, every)), lastOffer.d.date); if (r > due) due = r; } }
         else if (lastEnd && !(blueOpen && lastBlue.d.sortKey > lastEnd.endKey)) due = roundUp(addDays(lastEnd.end, Math.min(7, every)), lastEnd.end);
-        else if (blueOpen && lastShed && lastShed.d.sortKey > lastBlue.d.sortKey && (!lastOffer || lastOffer.d.sortKey < lastShed.d.sortKey)) due = roundUp(addDays(lastShed.d.date, 1), lastShed.d.date);
+        // (E4 #5: In Blue, then her pre-lay shed, then the clutch: the clutch counts, so the first offer is a week after laying)
+        else if (blueOpen && lastShed && lastShed.d.sortKey > lastBlue.d.sortKey && (!lastOffer || lastOffer.d.sortKey < lastShed.d.sortKey) && !(afterLay && afterLay.d.sortKey > lastShed.d.sortKey)) due = roundUp(addDays(lastShed.d.date, 1), lastShed.d.date);
         else if (afterLay) due = roundUp(addDays(afterLay.d.date, Math.min(7, every)), afterLay.d.date);
         else if (hatchD && firstShed) due = roundUp(addDays(firstShed.d.date, 1), firstShed.d.date);
         else if (hatchD) due = roundUp(addDays(hatchD, HATCH_SHED_MAX), hatchD);
