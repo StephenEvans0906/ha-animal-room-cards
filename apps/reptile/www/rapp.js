@@ -839,7 +839,7 @@
     const fzs = [model.freezer.length ? model.freezer.map((f) => `${f.count} ${f.name}`).join(" · ") : FD && FD.moreSub() ? "" : "No Feeder Sizes Yet", FD ? FD.moreSub() : ""].filter(Boolean).join(" · ");
     const grp = (t, rows) => K ? `<div class="sect k-sect" role="heading" aria-level="2">${t}</div><div class="mlist k-group">${rows}</div>` : `<div class="sect" role="heading" aria-level="2">${t}</div><div class="card mlist" style="padding:0 4px">${rows}</div>`;
     // three short groups with one-line subtitles, not one 12-row list (flow review, test2401)
-    return appbar("More") + `<main>${grp("Your Room", `${item("freezer", "🧊", FD ? "Freezer & Feeders" : "Freezer", fzs)}${item("supplies", "🧴", "Supplies", model.supplies.length ? `${model.supplies.filter((x) => x.level !== "ok").length} Low Or Out · ${model.supplies.length} In All` : "Substrate, supplements, insects…")}${BR ? item("breeding", "🥚", "Breeding", BR.moreSub()) : ""}${item("archived", "🗃️", "Archived Animals", `${model.archived.length} Archived`)}`)}${grp("Guides & Printouts", `${item("guide", "📖", "Care Guide", "Temps and prey size for 1466 species")}${item("outage", "🔦", "Power Outage", "What to do when the heat goes off")}${item("sitter", "📋", "Pet Sitter Sheet", "A care plan to print or send")}${LB() ? item("labels", "🔖", "Enclosure Labels", "QR labels that open each animal") : ""}${GN ? item("genetics", "🧬", "Genetics Calculator", `${Gate.isPro() ? "" : "⭐ Pro · "}Ball python and leopard gecko odds`) : ""}`)}${grp("App", `${/*@test*/LINK && LINK.isOwner() ? item("sync", "🏠", esc(LINK.title), LINK.summary()) : /*@end-test*/""}${item("settings", "⚙️", "Settings", "Maintenance days, payday, reminders")}${item("backup", "💾", "Backup & Restore", "Backups, spreadsheets, imports")}${item("pro", "⭐", CFG.proName, Gate.isPro() ? "Unlocked" : realAnimals().length ? `Free: Up To ${Gate.limit} Active Animals${model.active.filter((a) => !a.sample).length > Gate.limit ? ` · You Have ${model.active.filter((a) => !a.sample).length}` : ""}` : "Restore A Purchase Or See What Pro Adds")}${item("feedback", "✉️", "Send Feedback", "Ideas, problems, questions")}${W.AppUpdate ? `<button type="button" data-act="whatsnew"><span class="mi" aria-hidden="true">✨</span><span class="mt">What's New<span class="ms">Notes for recent versions</span></span><span class="chev" aria-hidden="true">›</span></button>` : ""}`)}<div class="sect" role="heading" aria-level="2">More From One More Tank Studio</div><div class="card mlist studio" style="padding:0 4px">${STUDIO.map((x) => `<button type="button" data-act="studio" data-id="${x.id}"><img class="sicon" src="${x.icon}" alt="" aria-hidden="true"><span class="mt">${esc(x.name)}<span class="ms">${esc(x.what)}</span></span>${(iosApp() ? x.iosUrl : x.url) ? `<span class="sbadge">${iosApp() ? "App Store" : "Google Play"} ›</span>` : `<span class="sbadge soon">Coming Soon</span>`}</button>`).join("")}</div><div class="foot"><div>${esc(CFG.appName)} by ${esc(CFG.developer || "One More Tank Studio")}</div><button type="button" data-act="buildline">${build ? (/*@test*/!storeBuild() ? `Test Build ${esc(build.number)} · ${esc(String(build.commit || "").slice(0, 7))}` : /*@end-test*/`Version 1.0 · Build ${esc(build.number)}`) : "Version 1.0"}</button><div>Your data stays on this phone.</div></div></main>`;
+    return appbar("More") + `<main>${grp("Your Room", `${item("freezer", "🧊", FD ? "Freezer & Feeders" : "Freezer", fzs)}${item("supplies", "🧴", "Supplies", model.supplies.length ? `${model.supplies.filter((x) => x.level !== "ok").length} Low Or Out · ${model.supplies.length} In All` : "Substrate, supplements, insects…")}${BR ? item("breeding", "🥚", "Breeding", BR.moreSub()) : ""}${item("archived", "🗃️", "Archived Animals", `${model.archived.length} Archived`)}`)}${grp("Guides & Printouts", `${item("guide", "📖", "Care Guide", "Temps and prey size for 1466 species")}${item("outage", "🔦", "Power Outage", "What to do when the heat goes off")}${item("sitter", "📋", "Pet Sitter Sheet", "A care plan to print or send")}${LB() ? item("labels", "🔖", "Enclosure Labels", "QR labels that open each animal") : ""}${GN ? item("genetics", "🧬", "Genetics Calculator", `${Gate.isPro() ? "" : "⭐ Pro · "}Ball python and leopard gecko odds`) : ""}`)}${grp("App", `${/*@test*/LINK && LINK.isOwner() ? item("sync", "🏠", esc(LINK.title), LINK.summary()) : /*@end-test*/""}${item("settings", "⚙️", "Settings", "Maintenance days, payday, reminders")}${item("backup", "💾", "Backup & Restore", "Backups, spreadsheets, imports")}${item("pro", "⭐", CFG.proName, Gate.isPro() ? "Unlocked" : realAnimals().length ? `Free: Up To ${Gate.limit} Active Animals${model.active.filter((a) => !a.sample).length > Gate.limit ? ` · You Have ${model.active.filter((a) => !a.sample).length}` : ""}` : "Restore A Purchase Or See What Pro Adds")}${item("feedback", "✉️", "Send Feedback", "Ideas, problems, questions")}${item("shareapp", "📤", `Share ${esc(CFG.appName)}`, "Send It To A Friend")}${W.AppUpdate ? `<button type="button" data-act="whatsnew"><span class="mi" aria-hidden="true">✨</span><span class="mt">What's New<span class="ms">Notes for recent versions</span></span><span class="chev" aria-hidden="true">›</span></button>` : ""}`)}<div class="sect" role="heading" aria-level="2">More From One More Tank Studio</div><div class="card mlist studio" style="padding:0 4px">${STUDIO.map((x) => `<button type="button" data-act="studio" data-id="${x.id}"><img class="sicon" src="${x.icon}" alt="" aria-hidden="true"><span class="mt">${esc(x.name)}<span class="ms">${esc(x.what)}</span></span>${(iosApp() ? x.iosUrl : x.url) ? `<span class="sbadge">${iosApp() ? "App Store" : "Google Play"} ›</span>` : `<span class="sbadge soon">Coming Soon</span>`}</button>`).join("")}</div><div class="foot"><div>${esc(CFG.appName)} by ${esc(CFG.developer || "One More Tank Studio")}</div><button type="button" data-act="buildline">${build ? (/*@test*/!storeBuild() ? `Test Build ${esc(build.number)} · ${esc(String(build.commit || "").slice(0, 7))}` : /*@end-test*/`Version 1.0 · Build ${esc(build.number)}`) : "Version 1.0"}</button><div>Your data stays on this phone.</div></div></main>`;
   }
   // the studio's other apps (a store link once one ships; until then "Coming Soon")
   const STUDIO = [
@@ -3630,6 +3630,7 @@
           if (k === "sitter") openSitter();
           else if (k === "labels") openSheet("label", {});
           else if (k === "pro") { openSheet("pro"); if (billing) billing.loadPrices().catch(() => {}); }
+          else if (k === "shareapp") shareApp();
           else if (k === "feedback") { const u = `mailto:${CFG.feedbackEmail}?subject=${encodeURIComponent(`${CFG.appName} Feedback`)}&body=${encodeURIComponent(`\n\n— ${CFG.appName} ${build ? (/*@test*/!storeBuild() ? `test build ${build.number}` : /*@end-test*/`1.0 build ${build.number}`) : "1.0"}, ${navigator.userAgent}`)}`; W.__lastMail = u; if (!W.__noDownload) W.location.href = u; toast("✉️ Opening Your Email App"); }
           else go(() => { ui.tab = "more"; ui.animal = null; ui.more = k; ui.clutch = null; });
         }
@@ -3638,6 +3639,25 @@
   // the Care Guide's search box: the list follows what is typed (the box keeps focus)
   D.addEventListener("input", (e) => { if (e.target && e.target.id === "g_q") { ui.gq = e.target.value; const l = $("glist"); if (l) l.innerHTML = guideList(); } });
   D.addEventListener("keydown", (e) => { if (e.key === "Escape") back(); });
+  // Share Corkbark (More → App): the app's page on the project site, which links to both stores. The share sheet, else the
+  // browser's, else the link is copied; a cancelled share says nothing (test6152)
+  const SHARE_APP_URL = "https://stephenevans0906.github.io/ha-animal-room-cards/corkbark/";
+  let shareAppAt = 0;
+  async function shareApp() {
+    if (Date.now() - shareAppAt < 500) return; shareAppAt = Date.now();
+    const name = CFG.appName, text = `${name}, the reptile keeping app I use:`, url = SHARE_APP_URL;
+    const C = W.Capacitor, SH = C && C.Plugins && C.Plugins.Share, CL = C && C.Plugins && C.Plugins.Clipboard;
+    const cancelled = (e) => /cancel|abort/i.test(String((e && (e.message || e.name)) || e));
+    try {
+      if (SH && SH.share) { await SH.share({ title: name, text, url, dialogTitle: `Share ${name}` }); toast(`📤 Thanks For Sharing ${name}!`); return; }
+      if (navigator.share) { await navigator.share({ title: name, text, url }); toast(`📤 Thanks For Sharing ${name}!`); return; }
+    } catch (e) { if (cancelled(e)) return; }
+    try {
+      const t = `${text} ${url}`;
+      if (CL && CL.write) await CL.write({ string: t }); else await navigator.clipboard.writeText(t);
+      toast("🔗 Link Copied");
+    } catch (e) { toast(`⚠️ Couldn't Share ${name}: The Link Is ${url}`); }
+  }
   // Android Back: Pet Sitter Sheet → sheet → animal page → More screen → Animals → leave
   function back() {
     if (AU && AU.isBlocked()) return false; // Update Required: Back leaves the app
@@ -3710,7 +3730,15 @@
     /*@test*/loadLink();/*@end-test*/
     const C = W.Capacitor, App = C && C.Plugins && C.Plugins.App;
     if (App && App.addListener) {
-      App.addListener("backButton", () => { if (!back()) App.exitApp(); });
+      // Back on the main screen asks first: "Press Back Again To Leave", and a second Back within 2 s leaves. Any tap, or a
+      // Back that goes somewhere, starts over (test6153). Update Required leaves at once, as before.
+      let leaveAt = 0;
+      D.addEventListener("click", () => { leaveAt = 0; }, true);
+      App.addListener("backButton", () => {
+        if (back()) { leaveAt = 0; return; }
+        if (!(AU && AU.isBlocked()) && (!leaveAt || now() - leaveAt > 2000)) { leaveAt = now(); toast("Press Back Again To Leave"); return; }
+        leaveAt = 0; App.exitApp();
+      });
       App.addListener("pause", () => { if (CB) CB.paused(); if (GV) GV.pause(); });
       // a scanned Enclosure Label (corkbark://a/<id>) opens its animal, while running or from a cold start
       App.addListener("appUrlOpen", (ev) => { if (ev && ev.url) openLink(ev.url); });
