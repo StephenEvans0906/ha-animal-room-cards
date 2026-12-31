@@ -59,7 +59,11 @@ sOk("Dairy Cow #2", lineA, "Dairy Cow (Line A) #3"); sOk("Dairy Cow #2", lineA, 
 
 // ---------- the same species and line (sameLine) ----------
 const K = L.binKey;
-assert.strictEqual(L.sameLine(K("Dairy Cow", dc), K("Zebra", { guide: "laevis-dairy-cow" })), true, "one guide id: the same species, whatever the names");
+// (E5, Stephen: lines are by morph, never merged because two morphs share a guide entry: one guide id and names that name
+// another morph are two lines; a plural, "#n" or the guide's own words are the same, test6550)
+assert.strictEqual(L.sameLine(K("Dairy Cow", dc), K("Zebra", { guide: "laevis-dairy-cow" })), false, "one guide id, another name: two lines");
+assert.strictEqual(L.sameLine(K("Dairy Cow", dc), K("Orange Dairy Cow", { guide: "laevis-dairy-cow" })), false, "one guide id, another morph: two lines");
+assert.strictEqual(L.sameLine(K("Dairy Cow", dc), K("Dairy Cows #4", { guide: "laevis-dairy-cow" })), true, "one guide id, the same morph: one line");
 assert.strictEqual(L.sameLine(K("Dairy Cow", dc), K("Rubber Ducky", { guide: "cubaris-rubber-ducky" })), false);
 assert.strictEqual(L.sameLine(K("Kim", {}), K("Kim #2", {})), true, "no guide: the same name base");
 assert.strictEqual(L.sameLine(K("Kim", {}), K("Zebra", {})), false);

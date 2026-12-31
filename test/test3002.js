@@ -50,6 +50,7 @@ async function run(scn) {
     await t.tab("colonies"); await t.click(`[data-open="${from}"]`, 80);
     const eb = t.$$("button").find((x) => /✏️ Edit$/.test(x.textContent.trim()) || x.id === "editbtn");
     await t.click(eb, 80); t.type("#ed_name", to); await t.click("#edsave", 200);
+    if (/Another Line Or Morph\?/.test(t.toast())) await t.click("#edsave", 200); // (E5: a rename into another species asks first, test6552)
     const m = t.toast(); if (t.$("#close")) await t.click("#close"); return m;
   };
   const dcard = dash.mount(); await tick(80);
@@ -61,6 +62,7 @@ async function run(scn) {
     eb.click(); await tick(80);
     const n = d$("#ed_name"); n.value = to; n.dispatchEvent(new dash.w.Event("input", { bubbles: true }));
     d$("#edsave").click(); await tick(200);
+    if (d$("#edsave")) { d$("#edsave").click(); await tick(200); } // (E5: a rename into another species asks first)
     return dash.store.lists.tanks.map((x) => x.summary).join("/");
   };
   let a = "", b = "";

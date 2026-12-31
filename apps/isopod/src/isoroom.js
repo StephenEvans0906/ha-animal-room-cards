@@ -168,6 +168,8 @@
       // (a colony left off the sheet keeps its days as they are)
       if (d.date >= x.from && d.date <= x.to) { items.forEach((it) => { if (!own.has(it.bin) && !held.some((h) => key(h) === key(it))) held.push({ ...it, late: 0 }); }); items = items.filter((it) => own.has(it.bin)); return { ...d, items, named: named(items) }; }
       if (d.date > x.to) {
+        // (what the trip held counts from the day back, also when the plan already carries it to this day, isoapp.js dueByDay)
+        const hk = new Set(held.map(key)); items = items.map((it) => (hk.has(key(it)) ? { ...it, late: Math.min(+it.late || 0, Math.max(0, daysBetween(back, d.date))) } : it));
         for (const h of held) if (!items.some((it) => key(it) === key(h))) items.push({ ...h, late: Math.max(0, daysBetween(back, d.date)) });
         if (t > x.to) items = items.map((it) => (own.has(it.bin) ? it : { ...it, late: Math.min(it.late || 0, sinceBack) }));
       }
@@ -181,12 +183,14 @@
     return `<div class="iso-card iso-away"><h2>✈️ Away Until ${esc(dayName(x.to))}</h2><p class="muted">${left.length ? `Only colonies left off the Pet Sitter Sheet (${esc(left.join(", "))}) show as due while you're away; the others' reminders wait until you're back.` : "Nothing shows as late while you're away, and reminders wait until you're back."} Care due on these days shows on ${esc(dayName(addDays(x.to, 1)))}.</p><div class="iso-btns"><button class="k-btn sec iso-btn" data-app="awayback">I'm Back</button><button class="k-btn sec iso-btn" data-app="sitter">Pet Sitter Sheet</button></div></div>`;
   }
   // Today after a trip: what happened while away (entries logged, the room), put away with Got It
+  // (E5: a trip that is only a gap marked as away had no sitter, so Welcome Back says nothing about one)
+  const gapOnly = (x, s = sitter()) => !!(s && x && s.gapTrip === `${x.from}..${x.back || x.to}`);
   function welcomeHtml(c, x, dueN) {
     let logged = 0; try { logged = (c._model().parsed || []).filter((e) => e && e.date && e.date >= x.from && e.date <= x.to && e.kind !== "week").length; } catch (e) { logged = 0; }
     const rs = load().readings.filter((r) => { const d = localDay(new Date(r.at)); return d >= x.from && d <= x.to; });
     const bits = [logged ? `${plural(logged, "entry", "entries")} logged for those days` : "nothing was logged for those days"];
     if (rs.length) { const ts = rs.map((r) => r.t), lo = Math.min(...ts), hi = Math.max(...ts); bits.push(`the room was ${lo === hi ? deg(lo) : `${deg(lo)}–${deg(hi)}`}`); }
-    return `<div class="iso-card iso-away"><div class="iso-hhead"><h2>👋 Welcome Back</h2><button class="k-btn sec iso-btn" data-app="welcomeok">Got It</button></div><p>While you were away (${esc(x.from === x.to ? pretty(x.from) : `${pretty(x.from)} – ${pretty(x.to)}`)}): ${esc(bits.join("; "))}. ${dueN ? `${esc(plural(dueN, "thing needs", "things need"))} care now, listed below.` : "Nothing needs care now."}</p><p class="muted small">To log what the sitter did, open the colony and set the entry's date, so its schedule carries on from that day.</p></div>`;
+    return `<div class="iso-card iso-away"><div class="iso-hhead"><h2>👋 Welcome Back</h2><button class="k-btn sec iso-btn" data-app="welcomeok">Got It</button></div><p>While you were away (${esc(x.from === x.to ? pretty(x.from) : `${pretty(x.from)} – ${pretty(x.to)}`)}): ${esc(bits.join("; "))}. ${dueN ? `${esc(plural(dueN, "thing needs", "things need"))} care now, listed below.` : "Nothing needs care now."}</p><p class="muted small">${gapOnly(x) ? "" : "To log what the sitter did, open the colony and set the entry's date, so its schedule carries on from that day."}</p></div>`;
   }
 
   // ---------- Away Mode (More › Away Mode, Today's "Going Away?"; leaftend2, Dec 30 2026) ----------
@@ -248,7 +252,7 @@
   const brandName = () => String((W.ISO_CONFIG && W.ISO_CONFIG.appName) || "Leaflitter").replace(/ Test$/, "") || "Leaflitter";
   async function gapAway() {
     const a = A(), g = gap(); if (!a || !g) { redraw(); return; }
-    const s = sitter(), next = { ...s, away: true, from: g.from, to: addDays(g.to, 1) };
+    const s = sitter(), next = { ...s, away: true, from: g.from, to: addDays(g.to, 1), gapTrip: `${g.from}..${addDays(g.to, 1)}` };
     try { await a.sitterSave(next); } catch (e) { say(`⚠️ Not Saved: ${(e && e.message) || e}`); return; }
     LSK("gap", null); redraw();
     a.toast({ message: `✅ Marked ${pretty(g.from)} – ${pretty(g.to)} As Away`, duration: 8000, action: { text: "Undo", action: async () => { try { await a.sitterSave(s); LSK("gap", JSON.stringify(g)); redraw(); say("↩️ Undone: Not Marked As Away"); } catch (e) { say(`⚠️ Couldn't Undo: ${(e && e.message) || e}`); } } } });
