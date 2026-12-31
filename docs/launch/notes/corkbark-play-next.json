@@ -214,6 +214,10 @@
     "760a8698": {
       "subject": "Corkbark test builds: live temp / RH from your own HA sensors on the animal page and in the Growth charts (tests 6024-6025)",
       "covers": "skip: test builds only (HA link)"
+    },
+    "325be2e4": {
+      "subject": "Sales pings and daily summary for Corkbark and Leaflitter; keep the photo card emoji placeholder",
+      "covers": "Many fixes"
     }
   }
 }
