@@ -1,0 +1,12 @@
+✗ no unit in Govee's list, 45 °F (a brumation fridge): the row shows 45.0°F :: 🌡️ 113.0°F · 💧 55% · Too HotDay Target 45–55°F, 40–70% · Updated Just Now · 📡 Govee CloudRefresh📥 Log It
+✗ no unit in Govee's list, 45 °F (a brumation fridge): Log It saves 45 °F :: {"tempF":113} · ✅ Logged: Verde 113.0°F · 55%
+✗ no unit in Govee's list, 28 °F (a heater died): the row shows 28.0°F :: 🌡️ 82.4°F · 💧 55% · In RangeDay Target 78–88°F, 40–60% · Updated Just Now · 📡 Govee CloudRefresh📥 Log It
+✗ no unit in Govee's list, 28 °F (a heater died): Log It saves 28 °F :: {"tempF":82.4} · ✅ Logged: Verde 82.4°F · 55%
+✓ unit named Fahrenheit, 28 °F: the row shows 28.0°F :: 🌡️ 28.0°F · 💧 55% · Too ColdDay Target 78–88°F, 40–60% · Updated Just Now · 📡 Govee CloudRefresh📥 Log It
+✓ unit named Fahrenheit, 28 °F: Log It saves 28 °F :: {"tempF":28} · ✅ Logged: Verde 28.0°F · 55%
+✗ paired on an older build (no fahrenheit flag), Govee names Fahrenheit, 28 °F: the row shows 28.0°F :: record {"src":"cloud","sku":"H5179","device":"D1","model":"H5179","name":"Gecko Tank"} · row 🌡️ 82.4°F · 💧 55% · In RangeDay Target 78–88°F, 40–60% · Updated Just Now · 📡 Govee CloudRefresh📥 Log It
+✗ 160 °F: the row doesn't say In Range with the temperature left out :: 💧 50% · In RangeDay Target 78–88°F, 40–60% · Updated Just Now · 📡 Govee CloudRefresh📥 Log It
+✓ Cloud: 3.5 hours with the page open (save timer 50 ms) keeps chart points :: 8 points; row 🌡️ 84.7°F · 💧 45% · In RangeDay Target 78–88°F, 40–60% · Updated Just Now · 📡 Govee CloudRefresh📥 Log It
+
+govee-cloud-cold: 3 ✓, 6 ✗ (✗ = a finding or a failed expectation; see report)
+exit 1

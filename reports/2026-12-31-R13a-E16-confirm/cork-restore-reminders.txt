@@ -1,0 +1,2 @@
+/root/w/cv2w: Corkbark restore with reminders on, notifications never allowed: settings.remind = {"on":true,"hour":9}; permission asked 0; notifications scheduled 1; toast "✅ Restored 1 Animal And 0 Log Entries"
+exit 0

@@ -1,0 +1,6 @@
+/root/w/cv2w: bins "Dairy Cow Main" and "Dairy Cow Backup", both guide laevis-dairy-cow
+split 5 Dairy Cow Main → Dairy Cow Backup: REFUSED; toast "⚠️ Lines Stay Separate: Dairy Cow Main Can't Go Into Dairy Cow Backup"; counts 30 / 30
+Purchase "Dairy Cows" into Dairy Cow Main: ok
+Purchase "Dairy Cows" into Dairy Cow Backup: ok
+Edit Bin rename Dairy Cow Backup → Dairy Cow Shelf 2: toast "⚠️ Another Line Or Morph? This makes Dairy Cow Backup Dairy Cow Shelf 2: its animals will be sold and split as Dairy Cow Shelf 2. Tap Save again to rename it."; bins now ["Dairy Cow Main","Dairy Cow Backup"]
+exit 0
