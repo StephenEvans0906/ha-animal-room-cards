@@ -392,7 +392,11 @@ const MONEY = {
   qtyOf(e) { const d = (e && e.item && e.item._d) || {}; const q = +(e && e.qty) || +d.count || 0; return q > 0 ? q : 0; },
   sellerOf(e) { const d = (e && e.item && e.item._d) || {}; return String((e && e.seller) || d.seller || "").trim(); },
   // a sale's fees (platform / auction cut, shipping paid): kept apart from the price, which stays what the buyer paid
-  feeOf(e) { const d = (e && e.item && e.item._d) || {}; const f = oldNum((e && e.fee) ?? d.fee) || 0; /* ("$3" reads as 3: the one reader, R7) */ return f > 0 ? f : 0; },
+  feeOf(e) { const d = (e && e.item && e.item._d) || {}; const f = oldNum((e && e.fee) ?? d.fee) || 0; /* ("$3" reads as 3: the one reader, R7) */ return (f > 0 ? f : 0) + MONEY.postOf(e); },
+  // shipping on a sale (Leaflitter Pro; the card puts them on its rows): what the buyer paid for shipping, already in the
+  // sale's price (In), and the postage the keeper paid, counted with the fees (Spent) wherever fees are
+  postOf(e) { const v = +(e && e.postage) || 0; return v > 0 ? v : 0; },
+  shipInOf(e) { const v = +(e && e.shipIn) || 0; return v > 0 ? v : 0; },
   fees(arr) { return Math.round(arr.reduce((s, e) => s + MONEY.feeOf(e), 0) * 100) / 100; },
   // an entry with no tank / animal (the card says so with noTank; "General" is the old way)
   noTank(e) { return !!(e && (e.noTank || !e.entity || e.entity === "General" || e.entity === "No Tank")); },
@@ -449,13 +453,14 @@ const MONEY = {
     const S = sales.filter((e) => MONEY.inPer(e, per)), P = spends.filter((e) => MONEY.inPer(e, per));
     // Spent is every dollar out: purchases and the sales' fees (so In − Spent = Net on screen); buys = purchases alone
     const inn = MONEY.sum(S), buys = MONEY.sum(P), fees = MONEY.fees(S), spent = Math.round((buys + fees) * 100) / 100;
+    const r2 = (v) => Math.round(v * 100) / 100, shipIn = r2(S.reduce((a, e) => a + MONEY.shipInOf(e), 0)), postage = r2(S.reduce((a, e) => a + MONEY.postOf(e), 0));
     // items sold: the How Many of each sale (not trades); the average is over the sales that say how many and were paid
     // for ($0 gifts are left out of Avg Each)
     const counted = S.filter((e) => !e.isTrade && MONEY.qtyOf(e) > 0), paid = counted.filter((e) => +e.price > 0);
     const items = counted.reduce((a, e) => a + MONEY.qtyOf(e), 0), paidN = paid.reduce((a, e) => a + MONEY.qtyOf(e), 0), itemsIn = MONEY.sum(paid);
     // bought: the How Many of the purchases that say it (not orders still on their way or cancelled)
     const bought = P.reduce((a, e) => a + MONEY.boughtOf(e), 0);
-    return { in: inn, spent, buys, fees, bought, net: Math.round((inn - spent) * 100) / 100, nSales: S.filter((e) => !e.isTrade).length, nTrades: S.filter((e) => e.isTrade).length, nBuys: P.filter((e) => !e.refund).length, nRefunds: P.filter((e) => e.refund).length, items, avg: paidN ? Math.round((itemsIn / paidN) * 100) / 100 : 0 };
+    return { in: inn, spent, buys, fees, shipIn, postage, bought, net: Math.round((inn - spent) * 100) / 100, nSales: S.filter((e) => !e.isTrade).length, nTrades: S.filter((e) => e.isTrade).length, nBuys: P.filter((e) => !e.refund).length, nRefunds: P.filter((e) => e.refund).length, items, avg: paidN ? Math.round((itemsIn / paidN) * 100) / 100 : 0 };
   },
   // the period before (for "↑ 18% vs November"); none for All Time
   prev(per) { return per.k === "month" ? { k: "month", a: ymAdd(per.a, -1) } : per.k === "year" ? { k: "year", a: String(+per.a - 1) } : null; },
@@ -1016,7 +1021,7 @@ class RoomCardBase extends HTMLElement {
       const sameName = MONEY.fold(String(e.entity || "").trim()) === MONEY.fold(String(e.what || "").trim());
       // an online order: "📦 On Order", "Arrived Dec 23 (2 DOA)" or "Order Cancelled"
       const ord = sale ? "" : MONEY.orderOf(e), ordTxt = ord === "open" ? "📦 On Order" : ord === "arrived" ? `Arrived${d.arrived ? ` ${prettyIn(d.arrived)}` : ""}${+d.doa > 0 ? ` (${d.doa} DOA)` : ""}` : ord === "cancelled" ? "Order Cancelled" : "";
-      const sub = [count, e.date ? prettyIn(e.date) : "Undated", by !== "entity" && !sameName && !MONEY.noTank(e) ? e.entity : "", who, by !== "platform" ? plat : "", fee ? `Fees ${fmtMoney(fee)}` : ""].concat(ordTxt ? [ordTxt] : []).filter(Boolean).join(" · ");
+      const sub = [count, e.date ? prettyIn(e.date) : "Undated", by !== "entity" && !sameName && !MONEY.noTank(e) ? e.entity : "", who, by !== "platform" ? plat : "", fee > MONEY.postOf(e) ? `Fees ${fmtMoney(Math.round((fee - MONEY.postOf(e)) * 100) / 100)}` : "", MONEY.postOf(e) ? `Postage ${fmtMoney(MONEY.postOf(e))}` : ""].concat(ordTxt ? [ordTxt] : []).filter(Boolean).join(" · ");
       const free = !e.noPrice && !(+e.price > 0);
       const amt = e.noPrice ? "No Price" : free ? "Free" : sale ? `+${fmtMoney(e.price)}` : `−${fmtMoney(e.price)}`;
       const miss = needs ? MONEY.needs(e, sale) : [];
@@ -1107,7 +1112,9 @@ class RoomCardBase extends HTMLElement {
       ["Each", each],
       sale ? [e.isTrade ? "Traded With" : "Buyer", e.buyer ? `${MONEY.personName(e.buyer)}${times > 1 ? ` · Bought ${times} Times` : ""}` : ""] : ["From", MONEY.personName(MONEY.sellerOf(e))],
       ["Platform", MONEY.platformName(e.platform || d.platform)],
-      ["Fees", fee ? `${fmtMoney(fee)} · You Kept ${fmtMoney(Math.round((e.price - fee) * 100) / 100)}` : ""],
+      ["Shipping Charged", sale && MONEY.shipInOf(e) ? fmtMoney(MONEY.shipInOf(e)) : ""],
+      ["Postage Paid", sale && MONEY.postOf(e) ? fmtMoney(MONEY.postOf(e)) : ""],
+      ["Fees", fee ? `${fee > MONEY.postOf(e) ? fmtMoney(Math.round((fee - MONEY.postOf(e)) * 100) / 100) : ""}${MONEY.postOf(e) ? `${fee > MONEY.postOf(e) ? " + " : ""}${fmtMoney(MONEY.postOf(e))} Postage` : ""} · You Kept ${fmtMoney(Math.round((e.price - fee) * 100) / 100)}` : ""],
       ["Note", d.note ? this._noteShown(d.note) : ""],
     ].filter(([, v]) => v);
     const conf = s.confirmDel === it.uid;
@@ -1211,7 +1218,7 @@ class RoomCardBase extends HTMLElement {
     const gapS = 0.55, need3 = (f) => 3 * colW(f) + 2 * gapS;
     const cmpNeed = (w) => 3 * 0.78 * w + 2 * gapS;
     const sumFit = [fitCls("msfs", need3(1.15)), fitCls("msfb", need3(1)), cmpW.length ? fitCls("mcfs", cmpNeed(Math.max(cmpW.x || 0, ...cmpW))) : ""].filter(Boolean).join(" ");
-    const sumHtml = `<div class="msumc"><div class="msum" data-fit="${sumFit}"><div><div class="muted small"><i class="mdot in"></i>In</div><div class="big">${sumV[0]}</div></div><div><div class="muted small"><i class="mdot out"></i>Spent</div><div class="big">${sumV[1]}</div>${T.fees ? `<div class="small muted mfee">incl. ${fmtMoney(T.fees)} Fees</div>` : ""}</div><div><div class="muted small">Net</div><div class="big ${signCls(T.net)}">${sumV[2]}</div></div></div>
+    const sumHtml = `<div class="msumc"><div class="msum" data-fit="${sumFit}"><div><div class="muted small"><i class="mdot in"></i>In</div><div class="big">${sumV[0]}</div>${T.shipIn ? `<div class="small muted mfee">incl. ${fmtMoney(T.shipIn)} Shipping</div>` : ""}</div><div><div class="muted small"><i class="mdot out"></i>Spent</div><div class="big">${sumV[1]}</div>${T.fees ? `<div class="small muted mfee">incl. ${[T.fees > T.postage ? `${fmtMoney(Math.round((T.fees - T.postage) * 100) / 100)} Fees` : "", T.postage ? `${fmtMoney(T.postage)} Postage` : ""].filter(Boolean).join(" · ")}</div>` : ""}</div><div><div class="muted small">Net</div><div class="big ${signCls(T.net)}">${sumV[2]}</div></div></div>
       ${cmps.some(Boolean) ? `<div class="mcmps" data-fit="${sumFit}">${cmps.map((c) => `<div>${c}</div>`).join("")}</div>` : ""}</div>
       <div class="mcountrow"><span class="muted small mcount">${counts || `Nothing Logged In ${esc(perLabel)}`}</span>${attnHtml}</div>${emptyHtml && !emptyOnly && !sales.length && !spends.length && !unpriced.length ? emptyHtml : ""}${moLine ? `<div class="muted small mmonthly">${moLine}</div>` : ""}
       ${extraKvs.filter(([, v]) => v).map(([k, v]) => `<div class="kv"><span>${esc(k)}</span><span>${v}</span></div>`).join("")}`;
@@ -1549,9 +1556,12 @@ class RoomCardBase extends HTMLElement {
     [qtyId, priceId].forEach((id) => r.getElementById(id)?.addEventListener("input", upd));
     upd();
   }
+  // the last sale's Platform, kept on this device: the Sale form starts with it (Leaflitter seller sim: retyped every sale)
+  _salePlatKey() { return `arc/${this.localName || "card"}/pref.salePlatform`; }
   _bindSale(cfg) {
     const r = this.shadowRoot, s = this._state;
-    if (s.modal !== "sale") return;
+    if (s.modal !== "sale") { s.salePlatSet = false; return; }
+    if (!s.salePlatSet) { s.salePlatSet = true; const pl = r.getElementById("splatform"); let lp = ""; try { lp = window.localStorage.getItem(this._salePlatKey()) || ""; } catch (e) { /* none kept */ } if (pl && !pl.value && lp) pl.value = lp.slice(0, 60); }
     r.getElementById("stype")?.addEventListener("change", (e) => {
       s.saleType = e.target.value;
       const sf = r.getElementById("sfor"); if (sf) s.saleFor = sf.value;
@@ -1634,6 +1644,7 @@ class RoomCardBase extends HTMLElement {
       }
       this._feeOk = null;
       const ok = await cfg.onSubmit({ type, isTrade, what, isNew, qty: qn, price: pn, buyer, cat, forVal, note, date, platform, fee });
+      if (ok && platform) { try { window.localStorage.setItem(this._salePlatKey(), platform.slice(0, 60)); } catch (e) { /* kept next time */ } }
       if (ok) { s.modal = null; s.saleType = "Sold"; s.saleFor = ""; s.saleCat = null; s.saleWhat = null; s.salePre = null; this._render(); }
     };
     r.getElementById("ssave")?.addEventListener("click", () => save());

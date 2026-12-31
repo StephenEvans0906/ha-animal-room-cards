@@ -40,16 +40,13 @@ const { seed } = require("./test1350.js");
   // ---- Split on screen: another species ----
   await open("Dairy Cow #1");
   await pickEv("Split");
-  t.$("#fsplit").value = "Rubber Ducky"; t.$("#fsplit").dispatchEvent(new w.Event("change", { bubbles: true })); await tick(20);
-  const warn = t.$("#fsplitwarn");
-  check(/Lines Stay Separate: Dairy Cow #1 Can't Go Into Rubber Ducky/.test(warn.textContent) && t.$("#fsplitnewbtn"), `the Into box says so at once (${warn.textContent.trim().slice(0, 80)})`);
-  t.type("#qty", "5");
+  // (importfix: Into offers only bins of the same species and line, so Rubber Ducky isn't in the list; a split into it is
+  // still refused underneath)
+  check(![...t.$("#fsplit").options].some((o) => o.value === "Rubber Ducky") && [...t.$("#fsplit").options].some((o) => o.value === "Dairy Cow"), `the Into box offers only the same line (${[...t.$("#fsplit").options].map((o) => o.textContent).join(" | ")})`);
   const n0 = entries().length;
-  await t.click("#logbtn", 200);
-  check(entries().length === n0 && /⚠️ Lines Stay Separate: Dairy Cow #1 Can't Go Into Rubber Ducky/.test(t.toast()), `Log is refused (${t.toast()})`);
-  // ➕ Split Into A New Bin Instead
-  await t.click("#fsplitnewbtn", 40);
-  check(t.$("#fsplit").value === "\u0001new" && t.$("#fsplitnew").value === "Dairy Cow #3" && !t.$("#fsplitwarn").textContent.trim(), "the button picks ➕ New Bin with the next number");
+  await card._split(card._model().bins.find((x) => x.summary === "Dairy Cow #1"), "5", "Rubber Ducky", "", "", ""); await tick(200);
+  check(entries().length === n0 && /⚠️ Lines Stay Separate: Dairy Cow #1 Can't Go Into Rubber Ducky/.test(t.toast()), `a split into another species is refused (${t.toast()})`);
+  check(card._splitWarnHtml("Dairy Cow #1", "Rubber Ducky").includes("fsplitnewbtn"), "the warning still offers ➕ Split Into A New Bin Instead");
   check(!/cross|combine/i.test(t.$(".modal").textContent), "no way to cross or combine lines is offered");
 
   // ---- Edit Bin: the Line boxes ----
@@ -77,13 +74,13 @@ const { seed } = require("./test1350.js");
   // can't tell: refused every time, never split on a second tap (D6 B5)
   await open("Zebra");
   await pickEv("Split");
-  t.$("#fsplit").value = "Striped Thing"; t.$("#fsplit").dispatchEvent(new w.Event("change", { bubbles: true }));
-  t.type("#qty", "5");
-  await t.click("#logbtn", 200);
+  // (importfix: a bin it can't tell is the same line isn't offered under Into; underneath, a split into it is refused every time)
+  check(![...t.$("#fsplit").options].some((o) => o.value === "Striped Thing"), "Striped Thing isn't offered");
+  const zb = () => card._model().bins.find((x) => x.summary === "Zebra");
+  await card._split(zb(), "5", "Striped Thing", "", "", ""); await tick(200);
   check(/Lines Stay Separate: Zebra Can't Go Into Striped Thing/.test(t.toast()) && !entries().some((e) => e.event === "Split" && e.species === "Zebra"), `refused (${t.toast()})`);
-  await t.click("#logbtn", 300);
-  check(!entries().some((e) => e.event === "Split" && e.species === "Zebra") && /Lines Stay Separate/.test(t.toast()), `the second Log is refused too (${t.toast()})`);
-
+  await card._split(zb(), "5", "Striped Thing", "", "", ""); await tick(200);
+  check(!entries().some((e) => e.event === "Split" && e.species === "Zebra") && /Lines Stay Separate/.test(t.toast()), `the second try is refused too (${t.toast()})`);
   // the same line: no warning, no extra tap
   await open("Dairy Cow #2");
   await pickEv("Split");
@@ -102,7 +99,7 @@ const { seed } = require("./test1350.js");
   t.type("#qty", "10");
   await t.click("#logbtn", 400);
   const d3 = bin("Dairy Cow #3") && bin("Dairy Cow #3").d;
-  check(d3 && d3.parent === "Dairy Cow #1" && d3.line === "Line A" && d3.gen === "F2" && d3.lineFrom === "Bug Barn" && d3.selFor === "High White", `the new bin carries the line (${JSON.stringify(d3 && [d3.parent, d3.line, d3.gen])})`);
+  check(d3 && d3.parent === "Dairy Cow #1" && d3.line === "Line A" && d3.gen === "F3" && d3.lineFrom === "Bug Barn" && d3.selFor === "High White", `the new bin carries the line, one generation on (${JSON.stringify(d3 && [d3.parent, d3.line, d3.gen])})`);
   check(card._lineCheck("Dairy Cow #3", "Dairy Cow #1").ok, "and splits back into its parent with no question");
   // Split Into New Bins (Colony Tools) does the same
   const B = w.ARC.ISOBREED;

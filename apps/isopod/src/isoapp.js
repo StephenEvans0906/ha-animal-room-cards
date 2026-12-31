@@ -528,8 +528,11 @@
 
   // ---------- Import From A Spreadsheet (FREE, Dec 30 2026): a CSV or .xlsx list of colonies (isoimport.js) ----------
   // Siphon's file reader (lib/importer.js) and Corkbark's analyze → plan pattern; each colony goes in through isopod_add, so
-  // the Add Species rules hold, with its dates, line and notes (the rack kept in them) put on after. Undo takes it all out.
+  // the Add Species rules hold, with its dates, lineage, rack and notes put on after. The preview's Columns step says what
+  // each column becomes (a field, Add To Notes or Not Used), "I'm Caught Up" starts the undated schedules today, and Undo
+  // Last Import stays on More › Your Data until the next import (importfix, test5980-5983).
   const IMX = () => window.SiphonImport, IMP = () => window.IsoImport;
+  const plural = (n, one, many) => `${Number(n).toLocaleString("en-US")} ${n === 1 ? one : many || one + "s"}`;
   let impFile = null, impBusy = false;
   function importPick() {
     if (!IMX() || !IMP()) { toast("⚠️ Import Isn't Available In This Version"); return; }
@@ -556,44 +559,82 @@
   }
   let impSt = null;
   function importOpen(st) {
-    const X = IMX(), M = IMP(), an = M.analyze(st.sheets[st.si], X);
+    const X = IMX(), M = IMP(), an = M.analyze(st.sheets[st.si], X, st.map || null);
     const order = st.order || (an.ok ? an.order : "mdy");
-    const pl = an.ok ? M.plan(an, { X, L: window.IsopodLogic, existing: store.lists.tanks, order, today: localDay() }) : null;
-    impSt = { ...st, order, an, pl };
+    // I'm Caught Up: on by itself when the file dates no tending (else every schedule would start overdue)
+    const caught = st.caught != null ? st.caught : !(an.ok && an.tending);
+    const pl = an.ok ? M.plan(an, { X, L: window.IsopodLogic, existing: store.lists.tanks, order, today: localDay(), caughtUp: caught }) : null;
+    impSt = { ...st, order, caught, an, pl };
     importSheet();
   }
   const impRoom = () => (PRO.active ? Infinity : Math.max(0, PRO.limit - PRO.activeCount()));
+  // the rows kept active when the import goes past the free limit: the keeper's picks, else the first that fit
+  const impKeep = () => {
+    if (impSt.keep) return impSt.keep;
+    const room = impRoom(), out = new Set();
+    for (const c of (impSt.pl ? impSt.pl.colonies : [])) { if (out.size >= room) break; if (!c.set.archived && c.data.kind !== "springtail") out.add(c.row); }
+    return out;
+  };
   function importSheet() {
     const s = impSt, M = IMP(), an = s.an, pl = s.pl;
     const chips = (attr, list, on, label) => `<div class="mdseg" role="group" aria-label="${esc(label)}">${list.map(([k, t]) => `<button type="button" ${attr}="${esc(k)}" aria-pressed="${k === on}">${esc(t)}</button>`).join("")}</div>`;
     let h = `<p class="muted small">${esc(s.name)}</p>`;
     if (s.sheets.length > 1) h += `<div class="muted small">Sheet</div>${chips("data-imsheet", s.sheets.map((x, i) => [String(i), x.name || `Sheet ${i + 1}`]), String(s.si), "Sheet")}`;
     const tpl = `<button class="btn" id="imtpl">📄 Get A Template</button>`;
+    // the Columns step: each column, what's in it, and what it becomes (the heading's guess, or the keeper's pick)
+    const colsHtml = (cols) => `<h3 class="imh">Columns</h3><p class="muted small">Each column's best guess from its heading. Change any that's wrong: a column can be a field, go into the notes, or not be used.</p><ul class="imcols">${cols.map((c) => `<li><label for="imc${c.i}"><b>${esc(c.heading)}</b><small>${c.samples && c.samples.length ? esc(c.samples.join(" · ")) : "Empty"}</small></label><select id="imc${c.i}" data-imcol="${c.i}">${M.TARGETS.map(([k, t]) => `<option value="${esc(k)}" ${k === c.to ? "selected" : ""}>${esc(t)}</option>`).join("")}</select></li>`).join("")}</ul>`;
     if (!an.ok) {
-      sheet("📥 Import From A Spreadsheet", h + `<p class="pro-why" role="alert"><b>⚠️ ${esc(an.error)}</b></p><p class="muted">${esc(BRAND)} reads a list of colonies: one row each, with a Name or Species, and any of Count, Rack, Added, Misted &amp; Fed, What I Paid and Notes.</p>${tpl}`);
+      sheet("📥 Import From A Spreadsheet", h + `<p class="pro-why" role="alert"><b>⚠️ ${esc(an.error)}</b></p><p class="muted">${esc(BRAND)} reads a list of colonies: one row each, with a Name or Species, and any of Count, Rack, Line, Generation, From, Added, Misted &amp; Fed, What I Paid and Notes.</p>${an.cols && an.cols.length ? colsHtml(an.cols) : ""}${tpl}`);
       return importBind();
     }
+    // (what isn't read leads the sheet, so a dropped column is seen before Import: c-migrate, l-collector)
+    if (an.unused.length) h += `<p class="pro-why" role="note"><b>⚠️ Not Used: ${esc(an.unused.join(", "))}</b></p>`;
+    if (an.noted.length) h += `<p class="small">📝 Added To Each Colony's Notes: ${esc(an.noted.join(", "))}</p>`;
     if (an.askOrder) h += `<div class="muted small">Dates Like 3/4/2026 Mean</div>${chips("data-imorder", [["mdy", "Month / Day (Mar 4)"], ["dmy", "Day / Month (3 Apr)"]], s.order, "Dates")}`;
-    const n = pl.colonies.length, room = impRoom(), over = Math.max(0, n - room);
+    const n = pl.colonies.length, room = impRoom(), over = Math.max(0, pl.colonies.filter((c) => !c.set.archived && c.data.kind !== "springtail").length - room);
     const lines = [];
     if (n) lines.push(`<p>🪴 <b>${esc(M.plural(n, "New Colony", "New Colonies"))}</b>: ${esc(pl.colonies.slice(0, 6).map((c) => c.name).join(", "))}${n > 6 ? ` And ${n - 6} More` : ""}</p>`);
     const racks = new Set(pl.colonies.map((c) => c.rack).filter(Boolean));
-    if (racks.size) lines.push(`<p class="muted small">Racks (Kept In Each Colony's Notes): ${esc([...racks].slice(0, 6).join(", "))}${racks.size > 6 ? "…" : ""}</p>`);
-    if (over) lines.push(`<p class="pro-why" role="note"><b>The Free Version Keeps ${PRO.limit} Active Colonies: ${over} of these ${over === 1 ? "goes" : "go"} to Archived, with ${over === 1 ? "its" : "their"} details. Pro brings them back.</b></p>`);
+    if (racks.size) lines.push(`<p class="muted small">Racks Or Shelves: ${esc([...racks].slice(0, 6).join(", "))}${racks.size > 6 ? "…" : ""}</p>`);
+    if (over) {
+      // over the free limit: the keeper picks which stay active (the first ones to start with); the rest go to Archived and
+      // Bring Back All returns them after Pro (Stephen, Dec 30 2026). Springtail cultures don't count, so they aren't listed
+      const counted = pl.colonies.filter((c) => !c.set.archived && c.data.kind !== "springtail"), keep = impKeep(), k = counted.filter((c) => keep.has(c.row)).length;
+      lines.push(`<p class="pro-why" role="note"><b>The Free Version Keeps ${PRO.limit} Active Colonies: pick the ${room === 1 ? "one" : room} to keep active. The rest go to Archived with their details, and Pro brings them all back.</b></p>
+        <p class="small" id="impickn" aria-live="polite"><b>${k} Of ${room} Free</b></p><ul class="imcols impick">${counted.map((c) => `<li><label class="chk"><input type="checkbox" data-impick="${c.row}" ${keep.has(c.row) ? "checked" : ""} ${!keep.has(c.row) && k >= room ? "disabled" : ""}>${esc(c.name)}</label></li>`).join("")}</ul>`);
+    }
     if (pl.dupes) lines.push(`<p class="small">↩️ ${esc(M.plural(pl.dupes, "Colony", "Colonies"))} Already On This Phone (Skipped): ${esc(pl.dupeNames.join(", "))}${pl.dupes > pl.dupeNames.length ? "…" : ""}</p>`);
     const cut = pl.bad.filter((b) => /Cut To Fit$/.test(b)), skip = pl.bad.filter((b) => !/Cut To Fit$/.test(b));
     const list = (l, more) => `<ul class="small muted">${l.slice(0, 10).map((b) => `<li>${esc(b)}</li>`).join("")}${l.length + more > 10 ? `<li>…And ${l.length + more - 10} More</li>` : ""}</ul>`;
     if (skip.length || pl.badMore) lines.push(`<p class="small">⚠️ ${esc(M.plural(skip.length + pl.badMore, "Value"))} Not Used</p>${list(skip, pl.badMore)}`);
     if (cut.length) lines.push(`<p class="small">✂️ ${esc(M.plural(cut.length, "Value"))} Cut To Fit</p>${list(cut, 0)}`);
-    lines.push(`<p class="muted small">Columns Read: ${esc(an.used.join(", "))}${an.unused.length ? ` · Not Used: ${esc(an.unused.slice(0, 8).join(", "))}` : ""}</p>`);
-    sheet("📥 Import From A Spreadsheet", h + lines.join("") + `<p class="muted small">Adds to what's on this phone; nothing is replaced. Undo takes it all back out.</p>
-      <button class="btn primary" id="imgo" ${n ? "" : "disabled"}>${n ? `📥 Import ${esc(M.plural(n, "Colony", "Colonies"))}` : "Nothing New To Import"}</button>${over ? `<button class="btn" id="impro">⭐ See ${esc(BRAND)} Pro</button>` : ""}${tpl}`);
+    // I'm Caught Up: Misted & Fed, Protein, Calcium and Top-Up the file doesn't date start today
+    lines.push(`<label class="chk imcaught"><input type="checkbox" id="imcaught" ${s.caught ? "checked" : ""}>I'm Caught Up: Start Schedules Today</label><p class="muted small">${an.tending ? "Tending the file doesn't date (Misted & Fed, Protein, Calcium, Top-Up) counts as done today, so it isn't overdue. Dates in the file are kept." : "The file has no tending dates, so every colony starts as tended today. Untick to count from when each colony was added."}</p>`);
+    lines.push(`<p class="muted small">Columns Read: ${esc(an.used.join(", "))}</p>`);
+    sheet("📥 Import From A Spreadsheet", h + lines.join("") + `<p class="muted small">Adds to what's on this phone; nothing is replaced. Undo Last Import on More › Your Data takes it all back out, until your next import.</p>
+      <button class="btn primary" id="imgo" ${n ? "" : "disabled"}>${n ? `📥 Import ${esc(M.plural(n, "Colony", "Colonies"))}` : "Nothing New To Import"}</button>${over ? `<button class="btn" id="impro">⭐ See ${esc(BRAND)} Pro</button>` : ""}${colsHtml(an.cols)}${tpl}`);
     importBind();
   }
   function importBind() {
     const q = (sel) => document.querySelectorAll(`#sheetbody ${sel}`);
-    q("[data-imsheet]").forEach((b) => { b.onclick = () => importOpen({ ...impSt, si: +b.dataset.imsheet, order: null }); });
+    q("[data-imsheet]").forEach((b) => { b.onclick = () => importOpen({ ...impSt, si: +b.dataset.imsheet, order: null, map: null, caught: null, keep: null }); });
     q("[data-imorder]").forEach((b) => { b.onclick = () => importOpen({ ...impSt, order: b.dataset.imorder }); });
+    q("[data-imcol]").forEach((el) => { el.onchange = () => {
+      const k = +el.dataset.imcol, map = { ...(impSt.map || {}) };
+      // (picking a field another column had moves that one to the notes, so each field is read from one column)
+      if (!["xnote", "skip"].includes(el.value)) for (const c of (impSt.an.cols || [])) if (c.i !== k && c.to === el.value) map[c.i] = "xnote";
+      map[k] = el.value;
+      const y = $("sheetbody").scrollTop; importOpen({ ...impSt, map }); $("sheetbody").scrollTop = y;
+      const back = $(`imc${k}`); if (back) try { back.focus({ preventScroll: true }); } catch (e) { /* fine */ }
+      toast(`✅ ${impSt.an.cols.find((c) => c.i === k)?.heading || "Column"}: ${(IMP().TARGETS.find(([t]) => t === el.value) || [0, "Not Used"])[1]}`);
+    }; });
+    q("[data-impick]").forEach((el) => { el.onchange = () => {
+      const keep = new Set(impKeep()), row = +el.dataset.impick;
+      if (el.checked) { if (keep.size >= impRoom()) { el.checked = false; toast(`⚠️ ${PRO.limit} Of ${PRO.limit} Free Picked: Untick One First`); return; } keep.add(row); } else keep.delete(row);
+      impSt.keep = keep; const y = $("sheetbody").scrollTop; importSheet(); $("sheetbody").scrollTop = y;
+      toast(`✅ ${keep.size} Of ${impRoom()} Free Picked`);
+    }; });
+    const cu = $("imcaught"); if (cu) cu.onchange = () => { const y = $("sheetbody").scrollTop; importOpen({ ...impSt, caught: cu.checked }); $("sheetbody").scrollTop = y; toast(cu.checked ? "✅ Schedules Start Today" : "✅ Schedules Count From Each Colony's Dates"); };
     const t = $("imtpl"); if (t) t.onclick = () => shareFile(`${BRAND.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-colonies-template.csv`, IMP().template(localDay()), "text/csv");
     const p = $("impro"); if (p) p.onclick = () => proSheet(false, `The Free Version Keeps ${PRO.limit} Active Colonies: Get Pro To Import Them All As Active`);
     const g = $("imgo"); if (g) g.onclick = () => importSave();
@@ -602,21 +643,31 @@
     const pl = impSt && impSt.pl;
     if (impBusy || !pl || !pl.colonies.length) return;
     impBusy = true; const go = $("imgo"); if (go) go.disabled = true;
-    const was = snap(), G = window.ARC && ARC.ISOGUIDE, room = impRoom(), left = [];
-    let added = 0, archived = 0;
+    const was = snap(), G = window.ARC && ARC.ISOGUIDE, room = impRoom(), left = [], ids = [];
+    const counted = pl.colonies.filter((c) => !c.set.archived && c.data.kind !== "springtail"), keep = impKeep(), pickN = counted.length > room;
+    if (G && G.ensure) G.ensure();
+    let added = 0, archived = 0, linked = 0, live = 0;
     try {
       await local.run(async () => {
         for (const c of pl.colonies) {
-          let gd = {};
-          if (!c.data.mixed && G && G.bulkData) for (const q of IMP().guideAsks(c)) { gd = G.bulkData(q) || {}; if (gd.guide) break; }
+          // the guide entry the Species (or the name) names: its care targets and care card come with it
+          const gid = IMP().guideFor(c, G && G.ready ? G : null), e = gid ? G.byId(gid) : null;
+          const gd = e ? { guide: e.id, tgt: G.targets(e), care: G.careCard(e) } : {};
           const r = await IsoScripts.runScript(store, "isopod_add", { ...c.data, ...gd }, c.added ? { today: c.added } : {});
           if (!r.ok) { left.push(`Row ${c.row}: ${String(r.error || "Not Added").replace(/^⚠️\s*/, "").replace(/\.$/, "")}`); continue; }
           const it = store.lists.tanks.find((x) => x.summary === c.name);
           if (it) {
-            const d = recOf(it), arch = added >= room;
-            const next = { ...d, ...c.set, ...(arch ? { archived: true } : {}), updated: Date.now() };
+            // (past the free limit a colony goes to Archived, marked as parked by the import, so Pro brings them all back)
+            const d = recOf(it), spring = c.data.kind === "springtail", parked = !c.set.archived && !spring && room !== Infinity && (pickN ? !keep.has(c.row) : live >= room), arch = !!c.set.archived || parked;
+            if (!arch && !spring) live++;
+            const set = { ...c.set };
+            // a species the guide doesn't know stays in the notes, so nothing typed is lost
+            if (c.speciesNote && !e) set.notes = [c.speciesNote, set.notes].filter(Boolean).join("\n").slice(0, 2000);
+            const next = { ...d, ...set, ...(arch ? { archived: true } : {}), ...(parked ? { parked: "import" } : {}), updated: Date.now() };
             if (arch) archived++;
-            await store.applyOps([{ op: "update", list: "tanks", uid: it.uid, description: JSON.stringify(next), ...(c.set.last_care && !arch ? { status: c.set.last_care >= weekStartDay() ? "completed" : "needs_action" } : {}) }]);
+            if (e) linked++;
+            await store.applyOps([{ op: "update", list: "tanks", uid: it.uid, description: JSON.stringify(next), ...(set.last_care && !arch ? { status: set.last_care >= weekStartDay() ? "completed" : "needs_action" } : {}) }]);
+            if (d.id) ids.push(String(d.id));
           }
           added++;
         }
@@ -624,11 +675,103 @@
       local.notify();
       closeSheet();
       if (!added) { toast(`⚠️ Nothing Imported: ${left[0] || "No Colonies"}`); return; }
-      undoable(`✅ Imported ${added} ${added === 1 ? "Colony" : "Colonies"}${archived ? ` (${archived} In Archived)` : ""}${left.length ? ` · Left Out ${left.length === 1 ? left[0] : `${left.length} Rows (${left[0]} …)`}` : ""}`, was);
+      // Undo Last Import (More › Your Data): these colonies, until the next import
+      pref("lastImport", JSON.stringify({ at: localDay(), n: added, ids }));
+      undoable(`✅ Imported ${added} ${added === 1 ? "Colony" : "Colonies"}${archived ? ` (${archived} In Archived)` : ""}${linked ? ` · ${linked} Linked To The Guide` : ""}${left.length ? ` · Left Out ${left.length === 1 ? left[0] : `${left.length} Rows (${left[0]} …)`}` : ""}`, was, () => pref("lastImport", null));
     } catch (e) { local.notify(); toast(`⚠️ Not Imported: ${(e && e.message) || e}`); if (go) go.disabled = false; } finally { impBusy = false; }
   }
   // this week's Monday (a colony misted and fed since then is checked off, as the card's tending does)
   const weekStartDay = () => { const t = new Date(); t.setDate(t.getDate() - ((t.getDay() + 6) % 7)); return localDay(t); };
+  // ---------- Undo Last Import (More › Your Data): the colonies the last import added, and what was logged on them ----------
+  const lastImport = () => { try { const x = JSON.parse(pref("lastImport") || "null"); return x && Array.isArray(x.ids) ? x : null; } catch (e) { return null; } };
+  const importedBins = () => { const x = lastImport(); if (!x) return []; const ids = new Set(x.ids); return store.lists.tanks.filter((it) => ids.has(String(recOf(it).id || ""))); };
+  const shortDay = (d) => { const t = new Date(`${d}T12:00:00`); return isNaN(t) ? d : t.toLocaleDateString("en-US", { month: "short", day: "numeric" }); };
+  function undoImportSheet() {
+    const x = lastImport(), bins = importedBins();
+    if (!x || !bins.length) { pref("lastImport", null); render(); toast("Nothing To Undo: The Imported Colonies Are Gone Already"); return; }
+    const names = new Set(bins.map((b) => String(b.summary).toLowerCase())), ents = store.lists.log.filter((it) => names.has(String(recOf(it).species || "").toLowerCase())).length;
+    sheet("↩️ Undo Last Import", `<p>Removes the ${esc(plural(bins.length, "colony", "colonies"))} the import on ${esc(shortDay(x.at))} added, with ${esc(plural(ents, "log entry", "log entries"))} on ${bins.length === 1 ? "it" : "them"} (what you logged since included).</p><p class="muted small">${esc(bins.slice(0, 6).map((b) => b.summary).join(", "))}${bins.length > 6 ? ` and ${bins.length - 6} more` : ""}. Everything else stays as it is.</p>
+      <button class="btn primary" id="unimgo">↩️ Remove ${esc(plural(bins.length, "Colony", "Colonies"))}</button><button class="btn" id="unimno">Keep Them</button>`);
+    $("unimno").onclick = () => { closeSheet(); toast("Kept: Nothing Changed"); };
+    $("unimgo").onclick = () => undoImport();
+  }
+  async function undoImport() {
+    const bins = importedBins();
+    if (!bins.length) { closeSheet(); pref("lastImport", null); render(); return; }
+    const names = new Set(bins.map((b) => String(b.summary).toLowerCase()));
+    try {
+      await local.run(async () => {
+        const ops = [], t = Date.now();
+        for (const b of bins) ops.push({ op: "remove", list: "tanks", uid: b.uid });
+        for (const it of store.lists.log) if (names.has(String(recOf(it).species || "").toLowerCase())) ops.push({ op: "remove", list: "log", uid: it.uid });
+        // (a deletion marker for each, as any delete leaves, so a linked copy knows they're gone)
+        for (const o of ops) { const it = store.lists[o.list].find((y) => y.uid === o.uid), id = it && recOf(it).id; if (id) ops.push({ op: "add", list: "deleted", summary: String(id), description: JSON.stringify({ id, list: o.list === "tanks" ? "bins" : "log", deleted: t, summary: it.summary, v: 1 }) }); }
+        await store.applyOps(ops);
+      });
+      pref("lastImport", null);
+      if (card && card._dropUndos) card._dropUndos();
+      local.notify(); closeSheet();
+      toast(`↩️ Import Undone: ${bins.length} ${bins.length === 1 ? "Colony" : "Colonies"} Removed`);
+    } catch (e) { local.notify(); toast(`⚠️ Couldn't Undo: ${(e && e.message) || e}`); }
+  }
+
+  // ---------- Select Colonies (the Colonies list's ☑️ Select): archive or delete several at once, with Undo ----------
+  let selPick = new Set(), selArm = false;
+  function selectSheet(keep) {
+    const live = store.lists.tanks.filter((it) => !recOf(it).archived && !isSampleIt(it)).sort((a, b) => String(a.summary).localeCompare(String(b.summary), "en", { numeric: true }));
+    if (!keep) { selPick = new Set(); selArm = false; }
+    for (const u of [...selPick]) if (!live.some((it) => it.uid === u)) selPick.delete(u);
+    if (!live.length) { toast("No Active Colonies To Select"); return; }
+    const n = selPick.size, all = n === live.length;
+    const rackOf = (it) => String(recOf(it).rack || "").trim();
+    const html = `<p class="muted small">Tick the colonies, then archive them (their history stays, and they come back from Archived) or delete them with everything logged on them.</p>
+      <button class="btn" id="selall">${all ? "☐ Clear All" : `☑️ Select All ${live.length}`}</button>
+      <ul class="imcols selbins">${live.map((it) => `<li><label class="chk"><input type="checkbox" data-selbin="${esc(it.uid)}" ${selPick.has(it.uid) ? "checked" : ""}>${esc(it.summary)}${rackOf(it) ? ` <small>${esc(rackOf(it))}</small>` : ""}</label></li>`).join("")}</ul>
+      <button class="btn primary" id="selarch" ${n ? "" : "disabled"}>🗃️ Archive ${esc(plural(n, "Colony", "Colonies"))}</button>
+      <button class="btn danger" id="seldel" ${n ? "" : "disabled"}>${selArm ? `Tap Again To Delete ${esc(plural(n, "Colony", "Colonies"))}` : `🗑️ Delete ${esc(plural(n, "Colony", "Colonies"))}`}</button>`;
+    if (keep && sheetOpen()) { const y = $("sheetbody").scrollTop; $("sheetbody").innerHTML = html; $("sheetbody").scrollTop = y; } else sheet("☑️ Select Colonies", html);
+    document.querySelectorAll("#sheetbody [data-selbin]").forEach((el) => { el.onchange = () => { if (el.checked) selPick.add(el.dataset.selbin); else selPick.delete(el.dataset.selbin); selArm = false; selectSheet(true); }; });
+    $("selall").onclick = () => { selPick = all ? new Set() : new Set(live.map((it) => it.uid)); selArm = false; selectSheet(true); toast(all ? "Cleared" : `✅ ${plural(live.length, "Colony", "Colonies")} Selected`); };
+    $("selarch").onclick = () => selDo("archive");
+    $("seldel").onclick = () => { if (!selArm) { selArm = true; selectSheet(true); toast(`Tap Again To Delete ${plural(n, "Colony", "Colonies")}`); return; } selDo("delete"); };
+  }
+  async function selDo(how) {
+    const bins = store.lists.tanks.filter((it) => selPick.has(it.uid));
+    if (!bins.length) return;
+    const was = snap(), names = new Set(bins.map((b) => String(b.summary).toLowerCase())), t = Date.now();
+    try {
+      await local.run(async () => {
+        const ops = [];
+        if (how === "archive") for (const b of bins) { const d = recOf(b); if (!d.id && window.IsopodLogic && IsopodLogic.binId) d.id = IsopodLogic.binId(b.summary); delete d.parked; ops.push({ op: "update", list: "tanks", uid: b.uid, description: JSON.stringify({ ...d, archived: true, updated: t }), status: "completed" }); }
+        else {
+          const gone = bins.concat(store.lists.log.filter((it) => names.has(String(recOf(it).species || "").toLowerCase())));
+          for (const it of gone) {
+            const list = bins.includes(it) ? "tanks" : "log", id = recOf(it).id;
+            ops.push({ op: "remove", list, uid: it.uid });
+            if (id) ops.push({ op: "add", list: "deleted", summary: String(id), description: JSON.stringify({ id, list: list === "tanks" ? "bins" : "log", deleted: t, summary: it.summary, v: 1 }) });
+          }
+        }
+        await store.applyOps(ops);
+      });
+      local.notify(); closeSheet(); selPick = new Set(); selArm = false;
+      undoable(`✅ ${how === "archive" ? "Archived" : "Deleted"} ${plural(bins.length, "Colony", "Colonies")}`, was);
+    } catch (e) { local.notify(); toast(`⚠️ Not ${how === "archive" ? "Archived" : "Deleted"}: ${(e && e.message) || e}`); }
+  }
+  // ---------- Bring Back All: the colonies an import put in Archived past the free limit (parked: "import") ----------
+  const parkedBins = () => store.lists.tanks.filter((it) => { const d = recOf(it); return d.archived && d.parked === "import"; });
+  async function bringBackAll() {
+    const bins = parkedBins();
+    if (!bins.length) { toast("Nothing To Bring Back"); return; }
+    if (!PRO.canAdd(bins.length)) { proSheet(false, `Bring Back ${plural(bins.length, "Colony", "Colonies")}: The Free Version Keeps ${PRO.limit} Active Colonies`); return; }
+    const was = snap(), t = Date.now(), ws = weekStartDay();
+    try {
+      await local.run(async () => {
+        await store.applyOps(bins.map((b) => { const d = recOf(b); delete d.archived; delete d.parked; return { op: "update", list: "tanks", uid: b.uid, description: JSON.stringify({ ...d, updated: t }), status: String((window.IsopodLogic && IsopodLogic.careIso ? IsopodLogic.careIso(d.last_care) : d.last_care) || "") >= ws ? "completed" : "needs_action" }; }));
+      });
+      local.notify(); if (sheetOpen() && $("pbback")) proSheet(true);
+      undoable(`✅ Brought Back ${plural(bins.length, "Colony", "Colonies")}`, was);
+    } catch (e) { local.notify(); toast(`⚠️ Not Brought Back: ${(e && e.message) || e}`); }
+  }
 
   // ---------- sample colonies (an empty grove can try the app) ----------
   // Every record they make carries sample: true. They stay on this phone (the owner link won't sync while there are any),
@@ -662,11 +805,11 @@
     }
     if (ops.length) await store.applyOps(ops);
   }
-  function undoable(msg, was) {
+  function undoable(msg, was, onUndo) {
     const after = JSON.stringify(snap());
     toast({ message: msg, duration: 7000, action: { text: "Undo", action: async () => {
       if (JSON.stringify(snap()) !== after) { toast("⚠️ Can't Undo: Something Changed Since"); return; }
-      try { await local.run(() => putBack(was)); local.notify(); toast("↩️ Undone"); } catch (e) { local.notify(); toast(`⚠️ Couldn't Undo: ${(e && e.message) || e}`); }
+      try { await local.run(() => putBack(was)); if (onUndo) onUndo(); local.notify(); toast("↩️ Undone"); } catch (e) { local.notify(); toast(`⚠️ Couldn't Undo: ${(e && e.message) || e}`); }
     } } });
   }
   async function clearSamples() {
@@ -776,6 +919,7 @@
       ${plans.map(([k, a, b, c]) => store && !owned ? `<button class="btn plan" data-buy="${k}" ${busy || !b ? "disabled" : ""}><b>${a}</b><span>${esc(b || "Not Listed Yet")}${c ? ` · ${c}` : ""}</span></button>` : `<div class="plan"><b>${a}</b><span>${esc(b)}${c ? ` · ${c}` : ""}</span></div>`).join("")}
       <p class="muted" id="prostat">${esc(status)}</p>
       ${planLine ? `<p id="proplan">${esc(planLine)}</p>` : ""}
+      ${PRO.active && parkedBins().length ? `<button class="btn primary" id="pbback">♻️ Bring Back All ${parkedBins().length}</button><p class="muted small">${esc(plural(parkedBins().length, "colony", "colonies"))} your import put in Archived at the free limit.</p>` : ""}
       ${sub && life && life[2] ? `<button class="btn plan" id="pupgrade" data-buy="lifetime" ${busy ? "disabled" : ""}><b>Upgrade To Lifetime</b><span>${esc(life[2])}</span></button><p class="muted small">Buying Lifetime doesn't stop your subscription: cancel it with Manage Subscription afterwards.</p>` : ""}
       ${/*@test*/test ? `<button class="btn" id="pfree">${PRO.active ? "Preview Free Version" : "Show Pro Again"}</button>` : /*@end-test*/""}
       ${store ? `<button class="btn" id="prestore" ${busy ? "disabled" : ""}>Restore Purchase</button>${BILL.sub ? `<button class="btn" id="pmanage">Manage Subscription</button>` : ""}` : ""}
@@ -784,6 +928,7 @@
     archPickBind();
     /*@test*/const b = $("pfree"); if (b) b.onclick = () => { pref("previewFree", PRO.active ? "1" : null); closeSheet(); render(); toast(PRO.active ? "⭐ Pro On (Test Build)" : `Free Version: ${PRO.limit} Active Colonies`); };/*@end-test*/
     document.querySelectorAll("#sheetbody [data-buy]").forEach((el) => { el.onclick = () => BILL.buy(el.dataset.buy).then(() => proSheet(true)); });
+    const pb = $("pbback"); if (pb) pb.onclick = () => bringBackAll();
     const rs = $("prestore"); if (rs) rs.onclick = () => BILL.restore().then(() => proSheet(true));
     // (an iPhone: Apple's own Manage Subscription screen when the plugin has it, else Apple's subscriptions page)
     const mg = $("pmanage"); if (mg) mg.onclick = () => { const NP = P.NativePurchases; if (IOS && NP && NP.manageSubscriptions) { NP.manageSubscriptions().then(() => BILL.check && BILL.check("manage"), () => toast("⚠️ Couldn't Open Subscriptions: Open Settings, Tap Your Name, Then Subscriptions")); return; } const u = IOS ? IsoBilling.IOS_MANAGE : IsoBilling.MANAGE(CFG.appId); if (window.__openUrl) window.__openUrl(u); else window.open(u, "_blank"); };
@@ -849,6 +994,9 @@
     if (name === "hintok") { pref("hintFirst", "1"); return render(); }
     if (name === "hintseen") { pref("hintFirst", "1"); return; }
     if (name === "undorestore") return undoRestore();
+    if (name === "undoimport") return undoImportSheet();
+    if (name === "selectbins") return selectSheet();
+    if (name === "bringback") return bringBackAll();
     if (name === "reminders") return remSheet();
     if (name === "maint") return maintSheet();
     if (name === "room" || name === "awayback" || name === "welcomeok" || name === "away" || name === "gapaway" || name === "gapno") return window.IsoRoom ? IsoRoom.action(name, card) : toast("⚠️ Room And Trips Aren't In This Build");
@@ -863,6 +1011,8 @@
       samples: hasSamples(), realColonies: store.lists.tanks.filter((x) => !isSampleIt(x)).length, hintSeen: pref("hintFirst") === "1",
       limitText: PRO.active ? "Unlimited colonies" : `${PRO.activeCount()} of ${PRO.limit} free colonies used`,
       restoredAt: +pref("restoredAt") || 0,
+      lastImport: (() => { const x = lastImport(), n = x ? importedBins().length : 0; return n ? `${n} ${n === 1 ? "Colony" : "Colonies"}, ${shortDay(x.at)}` : ""; })(),
+      parked: parkedBins().length,
       reminders: remOn() ? `On · ${hourLabel(remAt())}` : "Off",
       maint: window.IsopodLogic ? IsopodLogic.maintLabel(maint()) : "Off",
       autoBackup: abLine(),

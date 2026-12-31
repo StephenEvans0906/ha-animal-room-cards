@@ -205,8 +205,9 @@
     const shipBlock = f === "ship" ? `<div class="row2"><label>Ship Date${shD && !/^\d{4}-\d{2}-\d{2}$/.test(shD) ? `<input id="sd_date" value="${esc(shD)}" placeholder="YYYY-MM-DD">` : `<input id="sd_date" type="date" value="${esc(shD || p.date || today())}">`}</label><label>Heat Or Cold Pack<select id="sd_pack"><option value="">No Pack</option><option value="heat" ${sh && sh.pack === "heat" ? "selected" : ""}>🔥 Heat Pack</option><option value="cold" ${sh && sh.pack === "cold" ? "selected" : ""}>❄️ Cold Pack</option>${oddPack ? `<option value="${esc(oddPack)}" selected>${esc(oddPack)} (As Saved)</option>` : ""}</select></label></div>
         <div class="row2"><label>Carrier<input id="sd_car" maxlength="40" autocomplete="off" list="sd_carl" placeholder="USPS, UPS, FedEx" value="${esc((sh && sh.carrier) || "")}"></label><label>Tracking (Optional)<input id="sd_trk" maxlength="60" autocomplete="off" value="${esc((sh && sh.track) || "")}"></label></div>
         <datalist id="sd_carl"><option value="USPS"></option><option value="UPS"></option><option value="FedEx"></option></datalist>
+        ${proOn() ? `<div class="row2"><label>Shipping Charged $ (Optional)<input id="sd_in" inputmode="decimal" autocomplete="off" placeholder="0" value="${esc(sh && sh.charged ? sh.charged : "")}"></label><label>Postage Paid $ (Optional)<input id="sd_post" inputmode="decimal" autocomplete="off" placeholder="0" value="${esc(sh && sh.postage ? sh.postage : "")}"></label></div>` : `<button class="link small" id="sd_shippro" style="min-height:44px">⭐ Shipping Charged And Postage Paid (Pro)</button>`}
         <div class="iso-btns"><button class="k-btn sec iso-btn" data-isosaleform="">Cancel</button><button class="k-btn pri iso-btn gold" id="sd_shipgo">💾 Save Shipping</button></div>`
-      : sh ? `${kv("Shipped", sh.date ? pretty(sh.date) : "Yes")}${kv("Pack", sh.pack === "heat" ? "🔥 Heat Pack" : sh.pack === "cold" ? "❄️ Cold Pack" : "No Pack")}${kv("Carrier", sh.carrier || "")}${kv("Tracking", sh.track || "")}<div class="iso-btns"><button class="k-btn sec iso-btn" data-isosaleform="ship">✏️ Change Shipping</button>${sh.track ? `<button class="k-btn sec iso-btn" id="sd_trkcopy">📋 Copy Tracking</button>` : ""}</div>`
+      : sh ? `${kv("Shipped", sh.date ? pretty(sh.date) : "Yes")}${kv("Pack", sh.pack === "heat" ? "🔥 Heat Pack" : sh.pack === "cold" ? "❄️ Cold Pack" : "No Pack")}${kv("Carrier", sh.carrier || "")}${kv("Tracking", sh.track || "")}${kv("Shipping Charged", W.IsopodLogic.priceOf(sh.charged) > 0 ? money(W.IsopodLogic.priceOf(sh.charged)) : "")}${kv("Postage Paid", W.IsopodLogic.priceOf(sh.postage) > 0 ? money(W.IsopodLogic.priceOf(sh.postage)) : "")}<div class="iso-btns"><button class="k-btn sec iso-btn" data-isosaleform="ship">✏️ Change Shipping</button>${sh.track ? `<button class="k-btn sec iso-btn" id="sd_trkcopy">📋 Copy Tracking</button>` : ""}</div>`
       : `<div class="muted small">Not marked as shipped.</div><div class="iso-btns"><button class="k-btn sec iso-btn" data-isosaleform="ship">📦 Add Shipping</button></div>`;
     const doaBlock = f === "doa" ? `<div class="row2"><label>How Many Arrived Dead<input id="sd_dead" inputmode="numeric" autocomplete="off" placeholder="${p.qty ? `Of ${esc(String(p.qty))}` : "0"}" value="${esc(doa && doa.n != null ? doa.n : "")}"></label><label>Refund $ (Optional)<input id="sd_ref" inputmode="decimal" autocomplete="off" placeholder="0" value="${esc(doa && doa.refund ? doa.refund : "")}"></label></div>
         <label>Note (Optional)<input id="sd_dnote" maxlength="200" autocomplete="off" placeholder="Photo sent, box was cold, reshipped" value="${esc((doa && doa.note) || "")}"></label>
@@ -414,6 +415,18 @@
       ${groups || `<div class="muted small">${only ? `No claims on ${esc(only)} yet.` : "No claims yet."}</div>`}${only ? `<div class="iso-btns" style="margin-top:6px"><button class="k-btn sec iso-btn" id="cl_all">Show Every Line</button></div>` : ""}${form}`;
     return wrap("isoclaims", only ? `Claims And Holds: ${only}` : "Claims And Holds", body);
   }
+  // Selling at a glance (Today; Seller sim D7/D35: a hold that ended was silent, 3 taps deep): the claims by state, a hold
+  // that ended apart, each with its buyer. null when there are none
+  function todayRows() {
+    const all = claimsAll(); if (!all.length) return null;
+    const t = today(), late = (c) => c.state === "held" && c.until && c.until < t;
+    const g = { claimed: all.filter((c) => c.state === "claimed"), held: all.filter((c) => c.state === "held" && !late(c)), ended: all.filter(late), paid: all.filter((c) => c.state === "paid") };
+    const nOf = (l) => l.reduce((a, c) => a + (c.n || 1), 0);
+    const sum = [g.claimed.length ? `${fmtN(nOf(g.claimed))} Claimed` : "", g.held.length ? `${fmtN(nOf(g.held))} Held` : "", g.ended.length ? `${fmtN(nOf(g.ended))} Hold Ended` : "", g.paid.length ? `${fmtN(nOf(g.paid))} Paid To Ship` : ""].filter(Boolean).join(" · ");
+    const row = (c, word) => ({ title: `${c.name} · ${c.what}`, sub: word, line: c.what, late: word.startsWith("Hold Ended") });
+    const rows = [...g.ended.map((c) => row(c, `Hold Ended ${short(c.until)}`)), ...g.paid.map((c) => row(c, `Paid · ${fmtN(c.n || 1)} × ${c.size ? `${fmtN(c.size)} ct` : "Starter"} · Waiting To Ship`))];
+    return { n: all.length, ended: g.ended.length, paid: g.paid.length, sum, rows };
+  }
   // the buyer page's claims
   const buyerClaimsHtml = (x) => { const cl = claimsAll().filter((c) => c.key === x.key); return cl.length ? `<div class="sect2">Claims</div>${cl.map((c) => `<button class="iso-row isosell-row" data-isoclaims="${esc(c.what)}"><span class="nm">${esc(c.what)}<small>${esc(claimSub(c))}</small></span><b>${esc(STATE_WORD[c.state])}</b></button>`).join("")}` : ""; };
 
@@ -445,7 +458,7 @@
   }
   function typed(card) {
     const r = card.shadowRoot; if (!has(card._state.isoTool)) return false;
-    return ["bb_new", "bb_newwant", "bb_what", "bb_n", "sd_car", "sd_trk", "sd_dead", "sd_ref", "sd_dnote", "cl_who", "cl_size", "cl_price"].some((id) => { const el = r.getElementById(id); return el && el.value.trim() !== "" && el.value !== el.defaultValue; }) || (() => { const el = r.getElementById("bb_note"); return !!el && el.value !== el.defaultValue; })();
+    return ["bb_new", "bb_newwant", "bb_what", "bb_n", "sd_car", "sd_trk", "sd_in", "sd_post", "sd_dead", "sd_ref", "sd_dnote", "cl_who", "cl_size", "cl_price"].some((id) => { const el = r.getElementById(id); return el && el.value.trim() !== "" && el.value !== el.defaultValue; }) || (() => { const el = r.getElementById("bb_note"); return !!el && el.value !== el.defaultValue; })();
   }
   async function patch(card, uid, ch, msg) {
     const it = saleItem(card, uid); if (!it) { card._toast("⚠️ That Sale Isn't Here Any More"); return false; }
@@ -532,10 +545,17 @@
       if (!dateAsWas && !/^\d{4}-\d{2}-\d{2}$/.test(date)) { card._refuse("Ship Date Isn't A Real Date"); return; }
       const pk = g("sd_pack"), ship = { ...(w || {}), date, pack: w && pk === String(w.pack || "") ? w.pack : ["heat", "cold"].includes(pk) ? pk : "" }, car = keep("sd_car", "carrier") ? w.carrier : g("sd_car").slice(0, 40), trk = keep("sd_trk", "track") ? w.track : g("sd_trk").replace(/\s+/g, "").slice(0, 60);
       if (car) ship.carrier = car; else delete ship.carrier; if (trk) ship.track = trk; else delete ship.track;
+      // (Pro: Shipping Charged and Postage Paid; a cleared box takes it off)
+      if (proOn() && el("sd_in")) {
+        const sm = card._shipMoney ? card._shipMoney("sd_in", "sd_post", it ? W.IsopodLogic.priceOf(parse(it.description).price) : null) : {};
+        if (sm.err) { card._refuse(sm.err); return; }
+        for (const k of ["charged", "postage"]) { if (sm[k]) ship[k] = sm[k]; else delete ship[k]; }
+      }
       if (ship.pack === undefined) delete ship.pack; if (ship.date === undefined) delete ship.date;
       if (w && JSON.stringify(ship) === JSON.stringify(w)) { s.isoSaleForm = ""; card._render(); card._toast("No Changes"); return; }
       patch(card, s.isoSaleUid, { ship }, `✅ Saved: ${card._shipTxt ? card._shipTxt(ship) : "Shipping"}`);
     });
+    r.getElementById("sd_shippro")?.addEventListener("click", () => { const P = W.IsoPro; if (P && P.show) P.show("Shipping Charged And Postage Paid Are In Leaflitter Pro"); });
     r.getElementById("sd_trkcopy")?.addEventListener("click", async () => { const it = saleItem(card, s.isoSaleUid), d = it ? parse(it.description) : {}; try { await copyText(String((d.ship && d.ship.track) || "")); card._toast("✅ Tracking Number Copied"); } catch (e) { card._toast(`⚠️ Couldn't Copy: ${(e && e.message) || e}`); } });
     r.getElementById("sd_doago")?.addEventListener("click", () => {
       const it = saleItem(card, s.isoSaleUid), d = it ? parse(it.description) : {}, g = (id) => str((r.getElementById(id) || {}).value);
@@ -754,5 +774,5 @@
 .isosell-pre { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; font-size: .92em; background: rgba(74,48,32,.45); border: 1px solid var(--iso-line); border-radius: 12px; padding: 10px; margin: 4px 0 10px; }
 `;
 
-  ARC.ISOSELL = { norm, book, people, waitingFor, waitOf, chipHtml, wire, offList, claimsAll, claimsOn, claimChipHtml, spareOf, readyFor, has, html, bind, back, typed, go, lines, rowsNow, availText, availList, salesExtraHtml, buttonsHtml, saleRowHtml, keyOf, css, KEEP };
+  ARC.ISOSELL = { norm, book, people, waitingFor, waitOf, chipHtml, wire, offList, claimsAll, claimsOn, claimChipHtml, spareOf, readyFor, todayRows, has, html, bind, back, typed, go, lines, rowsNow, availText, availList, salesExtraHtml, buttonsHtml, saleRowHtml, keyOf, css, KEEP };
 })();
