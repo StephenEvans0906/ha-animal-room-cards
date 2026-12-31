@@ -1,0 +1,228 @@
+// Bedside clock (bedside-card): a dim red clock on black for a small screen beside the bed (about 790 x 390).
+// Asleep: the time, the outside temperature, the next alarm and one line that says All Good or what is wrong.
+// A tap wakes it: Good Night, All Off, one room's lights, thermostat up and down, Fan Only. In the morning hours it shows
+// the day's first things instead. A stranger's photo fills it for a minute. Every entity, text and hour is in the dashboard config.
+(() => {
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const lines = (s) => String(s ?? "").split("\n").map((x) => x.trim()).filter(Boolean);
+const hm = (d) => `${d.getHours() % 12 || 12}:${String(d.getMinutes()).padStart(2, "0")}`;
+const time = (d) => `${hm(d)} ${d.getHours() >= 12 ? "PM" : "AM"}`;
+const day = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+// { from: 21, to: 5 } may cross midnight
+const within = (w, h) => !!w && (w.from <= w.to ? h >= w.from && h < w.to : h >= w.from || h < w.to);
+const CSS = `
+:host{display:block}
+.r{--ink:#d9cdbd;--soft:#8f8576;--warn:#f0a53a;--btn:#1c1a17;--on:#5a4420;position:relative;box-sizing:border-box;height:calc(100vh - var(--header-height,0px));overflow:hidden;background:#000;color:var(--ink);font-family:Figtree,Roboto,system-ui,sans-serif;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;cursor:pointer}
+.r.night{--ink:#8e1d10;--soft:#661a10;--warn:#c04a12;--btn:#170503;--on:#3d0d06}
+.r.night.up{--ink:#d2492f;--soft:#a53a26;--warn:#e8792c}
+.in{position:absolute;inset:0;box-sizing:border-box;padding:4vh 3.5vw;display:flex;flex-direction:column}
+.clock .in{align-items:center;justify-content:center;gap:1vh}
+.clk{font-weight:600;font-variant-numeric:tabular-nums;line-height:.95;letter-spacing:-.02em;font-size:min(56vh,29vw)}
+.clk small{font-size:.2em;font-weight:500;letter-spacing:0;margin-left:.15em;color:var(--soft)}
+.facts{display:flex;gap:5vw;font-size:7.5vh;color:var(--soft)}
+.facts span{display:flex;align-items:center;gap:1.2vw}
+ha-icon{--mdc-icon-size:1.05em;display:inline-flex;flex:none}
+.ok{font-size:6vh;color:var(--soft);max-width:92vw;text-align:center;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.ok.bad{color:var(--warn);font-weight:600}
+.top{display:flex;align-items:baseline;justify-content:space-between;gap:3vw;height:19vh}
+.top .clk{font-size:17vh}
+.top .ok{font-size:5.6vh;text-align:right}
+.grid{flex:1;display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:1fr;gap:2.4vh 1.6vw;min-height:0}
+button{font:inherit;color:var(--ink);background:var(--btn);border:0;border-radius:3.5vh;font-size:6.6vh;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1vh;padding:0 1vw;min-width:0;cursor:pointer;touch-action:manipulation}
+button ha-icon{--mdc-icon-size:10vh}
+button.on{background:var(--on)}
+button:active{filter:brightness(1.5)}
+button[disabled]{opacity:.35}
+button small{font-size:4.8vh;font-weight:500;color:var(--soft)}
+.dial{grid-column:span 2;display:grid;grid-template-columns:1fr 1.3fr 1fr;background:var(--btn);border-radius:3.5vh;overflow:hidden}
+.dial button{border-radius:0;background:none}
+.dial .mid{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;text-align:center}
+.dial b{font-size:15vh;line-height:1;font-weight:600}
+.dial small{font-size:4.8vh;color:var(--soft)}
+.done .in{justify-content:center;gap:2.2vh}
+.done h1{font-size:13vh;margin:0;font-weight:600}
+.done p{margin:0;font-size:8vh;display:flex;gap:1.5vw;align-items:center}
+.done p.bad{color:var(--warn);font-weight:600}
+.done button{align-self:flex-start;flex-direction:row;padding:2.4vh 3vw;font-size:6vh;margin-top:2vh}
+.done button ha-icon{--mdc-icon-size:7vh}
+.am .in{display:grid;grid-template-columns:42% 1fr;grid-template-rows:1fr auto;column-gap:4vw;align-items:center}
+.am .clk{font-size:min(40vh,17vw)}
+.am .clk+div{font-size:7vh;color:var(--soft);margin-top:2vh}
+.am .ok{grid-column:1/-1}
+.rows{display:flex;flex-direction:column;gap:3.4vh;min-width:0}
+.row{display:flex;align-items:center;gap:2vw;min-width:0;font-size:7.4vh;font-weight:600;line-height:1.1}
+.row>ha-icon{--mdc-icon-size:9.5vh;color:var(--warn)}
+.row div{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row small{display:block;font-size:5.2vh;font-weight:500;color:var(--soft);overflow:hidden;text-overflow:ellipsis}
+.who img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.who.night img{filter:brightness(var(--dim,.35))}
+.who .say{position:absolute;left:0;right:0;bottom:0;padding:3vh 3vw;font-size:7.5vh;font-weight:600;background:linear-gradient(transparent,#000c 45%);display:flex;justify-content:space-between}
+.toast{position:absolute;left:50%;bottom:4vh;transform:translateX(-50%);background:#000;border:1px solid var(--soft);border-radius:3vh;padding:1.5vh 3vw;font-size:5.6vh;white-space:nowrap}`;
+
+class BedsideCard extends HTMLElement {
+  setConfig(c) {
+    if (!c || !c.templates) throw new Error("bedside-card: templates is needed");
+    this._c = c; this._v = {}; this._page = "clock";
+    if (!this.shadowRoot) this.attachShadow({ mode: "open" });
+    this.shadowRoot.innerHTML = `<style>${CSS}</style><div class="r"></div>`;
+    this._r = this.shadowRoot.querySelector(".r"); this._was = "";
+    this._r.addEventListener("click", (e) => this._tap(e));
+    // the page is not redrawn under a finger, so a press always lands on what was pressed
+    this._r.addEventListener("pointerdown", () => { this._down = Date.now(); });
+    for (const n of ["pointerup", "pointercancel"]) this._r.addEventListener(n, () => { this._down = 0; setTimeout(() => this._draw(), 60); });
+  }
+  set hass(h) { const first = !this._h; this._h = h; if (first) this._listen(); this._draw(); }
+  connectedCallback() { clearInterval(this._t); this._t = setInterval(() => this._tick(), 1000); this._listen(); }
+  disconnectedCallback() { clearInterval(this._t); this._t = null; for (const u of this._subs || []) Promise.resolve(u).then((f) => f && f()).catch(() => {}); this._subs = null; }
+  getCardSize() { return 6; }
+  // false while someone is using it, so the page does not reload under them (wall-frame-card)
+  get resting() { return this._page === "clock" && !this._who; }
+  _now() { return new Date(); }
+
+  _listen() {
+    if (this._subs || !this._h || !this._t || !this._h.connection) return;
+    this._subs = Object.entries(this._c.templates).map(([k, template]) => this._h.connection.subscribeMessage((m) => {
+      if (m.error !== undefined && m.result === undefined) { this._v[k] = undefined; return; }
+      this._v[k] = typeof m.result === "string" ? m.result.trim() : m.result;
+      if (k === "stranger") this._stranger();
+      this._draw();
+    }, { type: "render_template", template, report_errors: true }).catch(() => { this._v[k] = undefined; return null; }));
+  }
+  _on(k) { const v = this._v[k]; return v === true || String(v).toLowerCase() === "true"; }
+
+  _tick() {
+    const n = Date.now();
+    if (this._down && n - this._down > 8000) this._down = 0;
+    if (this._page !== "clock" && n > this._until) { this._page = "clock"; }
+    if (this._who && n > this._who.until) this._who = null;
+    if (this._toastEnd && n > this._toastEnd) { this._toastEnd = 0; this._note = ""; }
+    if (within(this._c.morning, this._now().getHours())) this._calendar();
+    this._draw();
+  }
+  _stay(s = this._c.idle || 20) { this._until = Date.now() + s * 1000; }
+
+  // "seconds|photo path|Where": shown once, and only while it is new, so a page that loads later stays a clock
+  async _stranger() {
+    const [at, path, where] = String(this._v.stranger || "").split("|"), secs = Number(at);
+    if (!secs || !path || at === this._seen || Date.now() / 1000 - secs > 180) return;
+    this._seen = at;
+    try {
+      const s = await this._h.callWS({ type: "auth/sign_path", path: path.split("?")[0], expires: 300 }), img = new Image();
+      await new Promise((ok, no) => { img.onload = ok; img.onerror = no; img.src = s.path; });
+      this._who = { src: s.path, where, at: new Date(secs * 1000), until: Date.now() + (this._c.stranger_seconds || 60) * 1000 };
+      this._draw();
+    } catch (e) { /* no photo: the phone alert has said it */ }
+  }
+
+  async _calendar() {
+    const now = this._now(), d = day(now);
+    if (!this._c.calendars || this._asking || (this._calDay === d && Date.now() - this._calAt < 600000)) return;
+    this._asking = true;
+    const a = new Date(now.getFullYear(), now.getMonth(), now.getDate()), b = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+    const q = `?start=${encodeURIComponent(a.toISOString())}&end=${encodeURIComponent(b.toISOString())}`;
+    const got = await Promise.all(this._c.calendars.map((e) => Promise.resolve().then(() => this._h.callApi("GET", `calendars/${e}${q}`)).catch(() => null)));
+    this._asking = false; this._calAt = Date.now(); this._calDay = d;
+    this._events = got.every((x) => !Array.isArray(x)) ? null : got.flatMap((x) => (Array.isArray(x) ? x : [])).map((e) => {
+      const t = e.start && e.start.dateTime, from = e.start && e.start.date, to = e.end && e.end.date;
+      if (!t && !(from <= d && d < (to || "9"))) return null; // an all-day event of a neighbouring day
+      return { name: e.summary || "Busy", at: t ? new Date(t) : null, end: t && e.end ? new Date(e.end.dateTime) : null };
+    }).filter(Boolean);
+    this._draw();
+  }
+  // The first thing with a time that is not over; without one, the first all-day event
+  _first() {
+    if (!this._events) return null;
+    const n = this._now(), timed = this._events.filter((e) => e.at && (e.end || e.at) > n).sort((x, y) => x.at - y.at)[0];
+    const e = timed || this._events.find((x) => !x.at);
+    return e ? { text: e.name, sub: e.at ? (e.at < n ? "Now" : time(e.at)) : "All Day" } : { text: "Nothing Planned", sub: "Calendar" };
+  }
+
+  _call(service, data, say) {
+    const [d, s] = service.split(".");
+    Promise.resolve().then(() => this._h.callService(d, s, data || {})).then(() => say && this._toast(say), () => this._toast("Didn't Work · Try Again"));
+  }
+  _toast(t) { this._note = t; this._toastEnd = Date.now() + 2500; this._draw(); }
+
+  // The thermostat: taps add up on the page and one temperature is sent when they stop
+  _heat() {
+    const x = this._c.climate, s = x && this._h.states[x.entity], lim = s && x.limits && x.limits[s.state], set = s && Number(s.attributes.temperature);
+    if (this._want !== undefined && (set === this._want || Date.now() > this._wantEnd)) this._want = undefined;
+    return { ok: !!lim && !!set && !(x.step_t && !this._on(x.step_t)), lim, set: this._want ?? set };
+  }
+  _step(by) {
+    const h = this._heat(); if (!h.ok) return;
+    this._want = Math.min(h.lim[1], Math.max(h.lim[0], Math.round(h.set) + by)); this._wantEnd = Date.now() + 12000;
+    clearTimeout(this._send);
+    this._send = setTimeout(() => { if (this._want !== undefined) this._call(this._c.climate.service, { temperature: this._want }); }, 900);
+  }
+
+  _tap(e) {
+    this._down = 0;
+    const n = Date.now();
+    if (this._who) { this._who = null; this._opened = n; return this._draw(); }
+    const b = e.composedPath().find((x) => x.dataset && x.dataset.do), what = b && b.dataset.do;
+    if (this._page === "clock") { this._page = "panel"; this._opened = n; this._stay(); return this._draw(); }
+    if (n - this._opened < 400) return; // the second half of a double tap
+    this._stay();
+    if (!what) { if (this._page !== "panel" || !e.composedPath().some((x) => x.classList && x.classList.contains("grid"))) this._page = "clock"; return this._draw(); }
+    if (what === "up" || what === "down") { this._step(what === "up" ? 1 : -1); return this._draw(); }
+    // a button that sends something: quick extra taps on it count once
+    if (this._last && n - this._last < 1500) return;
+    this._last = n;
+    const a = this._c.lights || {};
+    if (what === "night" || what === "off") {
+      this._call(a.off.service, a.off.data); this._offAt = n; this._page = what === "night" ? "night" : "off"; this._opened = n; this._stay(30);
+    } else if (what === "back") { this._call(a.back.service, a.back.data, "Putting Them Back"); this._page = "panel"; this._opened = n; }
+    else if (what === "room") this._call("homeassistant.toggle", { entity_id: a.room.entity });
+    else if (what === "fan") { this._page = "fan"; this._opened = n; }
+    else if (what.startsWith("fan:")) { const m = Number(what.slice(4)); this._call(this._c.fan.service, { minutes: m }, m ? "Fan Sent" : "Stop Sent"); this._page = "panel"; this._opened = n; }
+    this._draw();
+  }
+
+  _status() {
+    if (this._h && this._h.connected === false) return ["No Connection", true];
+    if (this._v.wrong === undefined) return ["", false];
+    const l = lines(this._v.wrong);
+    return l.length ? [l.slice(0, 3).join(" · ") + (l.length > 3 ? ` · ${l.length - 3} More` : ""), true] : ["All Good", false];
+  }
+  _html(now) {
+    const v = this._v, [s, bad] = this._status(), ok = `<div class="ok${bad ? " bad" : ""}" role="status">${esc(s)}</div>`;
+    const clk = `<div class="clk">${hm(now)}<small>${now.getHours() >= 12 ? "PM" : "AM"}</small></div>`, ic = (i) => `<ha-icon icon="${esc(i)}"></ha-icon>`;
+    if (this._who) return ["who", `<img alt="" src="${esc(this._who.src)}"><div class="say"><span>${esc(this._who.where)}</span><span>${time(this._who.at)}</span></div>`];
+    if (this._page === "panel") {
+      const h = this._heat(), a = this._c.lights || {}, lit = a.room && this._h.states[a.room.entity] && this._h.states[a.room.entity].state === "on", fan = this._on("fan_on");
+      return ["up", `<div class="in"><div class="top">${clk}${ok}</div><div class="grid">
+<button data-do="night">${ic("mdi:weather-night")}Good Night</button><button data-do="off">${ic("mdi:lightbulb-off-outline")}All Off</button>
+${a.room ? `<button data-do="room" class="${lit ? "on" : ""}" aria-pressed="${!!lit}">${ic(lit ? "mdi:lightbulb" : "mdi:lightbulb-outline")}${esc(a.room.name)}</button>` : ""}
+<div class="dial"><button data-do="down" aria-label="Cooler"${h.ok ? "" : " disabled"}>${ic("mdi:minus")}</button><div class="mid"><b>${h.ok ? Math.round(h.set) + "°" : esc(v.inside || "–")}</b><small>${esc(v.heat_line || "")}</small></div><button data-do="up" aria-label="Warmer"${h.ok ? "" : " disabled"}>${ic("mdi:plus")}</button></div>
+<button data-do="fan" class="${fan ? "on" : ""}">${ic("mdi:fan")}Fan Only</button></div></div>`];
+    }
+    if (this._page === "fan") return ["up", `<div class="in"><div class="top">${clk}<div class="ok">${esc(v.fan_line || "Fan Only")}</div></div><div class="grid">${this._c.fan.items.filter((x) => x.minutes || this._on("fan_on")).map((x) => `<button data-do="fan:${Number(x.minutes)}">${esc(x.name)}</button>`).join("")}</div></div>`];
+    if (this._page === "night" || this._page === "off") {
+      const on = Number(v.lights_on) || 0, waiting = on && Date.now() - this._offAt < 12000, l = this._page === "night" ? lines(v.still) : [];
+      return ["up done", `<div class="in"><h1>${this._page === "night" ? "Good Night" : "All Off"}</h1><p class="${on && !waiting ? "bad" : ""}">${waiting ? "Turning Lights Off" : on ? `${on} Light${on > 1 ? "s" : ""} Still On` : "Lights Are Off"}</p>
+${l.map((x) => `<p class="bad">${esc(x)}</p>`).join("")}${this._page === "night" && !l.length && v.still !== undefined && !waiting ? `<p>${esc(v.all_set || "Everything Is Set")}</p>` : ""}<button data-do="back">${ic("mdi:undo-variant")}Put Them Back</button></div>`];
+    }
+    if (within(this._c.morning, now.getHours())) {
+      const rows = (this._c.morning.rows || []).map((r) => {
+        const x = r.calendar ? this._first() : { text: v[r.text_t], sub: v[r.sub_t] };
+        return x && x.text ? `<div class="row">${ic(r.icon_t && v[r.icon_t] ? v[r.icon_t] : r.icon)}<div>${esc(x.text)}<small>${esc(x.sub || "")}</small></div></div>` : "";
+      }).join("");
+      return ["am", `<div class="in"><div>${clk}<div>${now.toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric" })}</div></div><div class="rows">${rows}</div>${ok}</div>`];
+    }
+    return ["clock", `<div class="in">${clk}<div class="facts">${v.outside ? `<span>${ic("mdi:thermometer")}${esc(v.outside)}</span>` : ""}${v.alarm ? `<span>${ic("mdi:alarm")}${esc(v.alarm)}</span>` : ""}</div>${ok}</div>`];
+  }
+  _draw() {
+    if (!this._h || !this._r || this._down) return;
+    const now = this._now(), [cls, html] = this._html(now), night = within(this._c.night, now.getHours()) ? " night" : "";
+    // The picture moves a few points every minute, so the screen doesn't wear in one place
+    const m = now.getHours() * 60 + now.getMinutes(), x = (m % 9) - 4, y = (Math.floor(m / 9) % 7) - 3;
+    const all = `${html}${this._note ? `<div class="toast" role="status">${esc(this._note)}</div>` : ""}`, key = `${cls}${night}|${x},${y}|${all}`;
+    if (key === this._was) return;
+    this._was = key; this._r.className = `r ${cls}${night}`; this._r.innerHTML = all;
+    this._r.style.setProperty("--dim", this._c.stranger_dim || 0.35);
+    const i = this._r.querySelector(".in"); if (i && this.resting) i.style.transform = `translate(${x * 2}px,${y * 2}px)`;
+  }
+}
+if (!customElements.get("bedside-card")) customElements.define("bedside-card", BedsideCard);
+})();
