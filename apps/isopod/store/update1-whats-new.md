@@ -25,7 +25,7 @@ Thanks for testing Leaflitter! New:
 • Many fixes
 ```
 
-(457 characters; the limit is 500. Check the count Play Console shows before saving: it counts each bullet and line break.)
+(477 characters; the limit is 500. Check the count Play Console shows before saving: it counts each bullet and line break.)
 
 In Play Console the release notes box takes the language tags around the text:
 
