@@ -12,11 +12,11 @@
     ],
     "play": {
       "track": "Closed testing",
-      "versionName": "1.0.10",
-      "versionCode": 10,
-      "commit": "237256f",
-      "date": "2026-12-29",
-      "status": "Live to closed testers (published Dec 29; seen live Dec 30)",
+      "versionName": "1.0.12",
+      "versionCode": 12,
+      "commit": "25463a7",
+      "date": "2026-12-31",
+      "status": "Live to closed testers (published Dec 31 11:07 AM AZ; Pro for everyone)",
       "exclude": [
         "app/ios/"
       ]
@@ -47,10 +47,10 @@
     "play": {
       "track": "Closed testing",
       "versionName": "1.0",
-      "versionCode": 5,
-      "commit": "f87bdf5",
-      "date": "2026-12-28",
-      "status": "Live to closed testers (no testers joined yet)",
+      "versionCode": 9,
+      "commit": "25463a7",
+      "date": "2026-12-31",
+      "status": "Live to closed testers (published Dec 31 11:04 AM AZ; Pro for everyone). Play: 18 devices dropped by implied Bluetooth/location features, fixed for the next build",
       "exclude": [
         "apps/reptile/ios/"
       ]
@@ -82,10 +82,10 @@
     "play": {
       "track": "Closed testing",
       "versionName": "1.0",
-      "versionCode": 6,
-      "commit": "f87bdf5",
-      "date": "2026-12-28",
-      "status": "Live to closed testers (no testers joined yet)",
+      "versionCode": 10,
+      "commit": "25463a7",
+      "date": "2026-12-31",
+      "status": "In Google review (uploaded Dec 31 ~11 AM AZ; Pro for everyone); testers stay on 6 until approved, publishes by itself",
       "exclude": [
         "apps/isopod/ios/"
       ]

@@ -63,7 +63,9 @@ assert.ok(/^Now on iPad/.test(AU.pickNotes(SN, "ios", "1.0.5", "1.0.4").lines[0]
 // (1.0.4 / Play 1.0.11: the free daily reminder first, and nothing 1.0.2 already said)
 const S4 = SN.find((e) => e.ios === "1.0.4");
 assert.ok(S4 && S4.play === "1.0.11" && /daily summary/i.test(S4.lines[0]), "Siphon 1.0.4 / Play 1.0.11: the free daily reminder first");
-assert.ok(AU.cmp(SN[0].ios, rel.siphon.ios.version) >= 0 && AU.cmp(S4.play, rel.siphon.play.versionName) > 0, "Siphon's newest notes are for the next (or, once it's out, the live) store versions");
+assert.ok(AU.cmp(SN[0].ios, rel.siphon.ios.version) >= 0, "Siphon's newest iPhone notes are for the next (or, once it's out, the live) version");
+// (Play 1.0.12, built from the same code as 1.0.11 was meant to be, shows the 1.0.11 entry: the newest no newer than it)
+assert.ok(AU.cmp(S4.play, rel.siphon.play.versionName) <= 0 ? /daily summary/i.test(AU.pickNotes(SN, "play", rel.siphon.play.versionName, "1.0.10").lines[0]) : true, "the live Play build shows the newest Play lines");
 // (The newest entry may be for a version already live, as 1.0.2 on iPhone is, until the next update adds its own. On Play its
 // label may even trail the live build (1.0.9 vs 1.0.10): appupdate.js shows the newest entry no newer than the running version.)
 assert.ok(sn && AU.cmp(sn.play, "1.0.9") >= 0, "Siphon 1.0.2's notes are still there");
