@@ -91,21 +91,14 @@
       ]
     },
     "ios": {
-      "version": "1.0.1",
-      "build": 5037,
-      "commit": "ab24e9ea",
-      "date": "2026-12-31",
-      "status": "Released on the App Store 2026-12-31 (approved ~8:21 AM AZ; released by ios-auto-release.js)",
+      "version": "1.0.2",
+      "build": 5042,
+      "commit": "55097aa9",
+      "date": "2027-01-01",
+      "status": "Released on the App Store 2027-01-01 (approved ~11:00 AM AZ; Ready for Distribution ~11:02 AM AZ, automatic release)",
       "exclude": [
         "apps/isopod/android/"
-      ],
-      "pending": {
-        "version": "1.0.2",
-        "build": 5042,
-        "commit": "55097aa9",
-        "date": "2026-12-31",
-        "status": "Submitted to App Review 2026-12-31 ~10:50 AM AZ (roomapps-submit, after a dry run); releases automatically after approval. Move it up once it's live, and bump site/app-versions.json"
-      }
+      ]
     }
   }
 }

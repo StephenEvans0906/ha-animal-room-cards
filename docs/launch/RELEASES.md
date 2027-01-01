@@ -133,6 +133,7 @@ The log fell 5 days behind once (Dec 24-29). From now on step 10 happens in the 
 | 2026-12-31 | Leaflitter | App Store | 1.0.2 / 5042 | 55097aa9 | Submitted ~10:50 AM AZ; releases automatically after approval. Corkbark 1.0.2 is built and goes in once 1.0.1 is out of review |
 | 2026-12-31 | All 3 | App Store | availability | - | Mac ("Designed for iPad") and Apple Vision Pro turned off for Siphon, Corkbark and Leaflitter (Stephen; PC session). Still 174 countries, nothing else changed |
 | 2026-12-31 | All 3 | Google Play (closed testing) | Siphon 1.0.12 / 12, Corkbark 1.0 / 9, Leaflitter 1.0 / 10 | 25463a7 | Uploaded by the PC session. Siphon published 11:07 AM, Corkbark 11:04 AM, Leaflitter in Google review (publishes by itself). Play warnings: no deobfuscation file (all 3); Corkbark 18 devices dropped by implied Bluetooth/location features, fixed on main for the next build |
+| 2027-01-01 | Leaflitter | App Store | 1.0.2 / 5042 | 55097aa9 | Released (approved ~11:00 AM AZ, automatic release ~11:02 AM AZ) |
 
 ## After Duet R11 (Stephen, Dec 27 2026)
 - Split the GitHub test run across 3 machines (a matrix in .github/workflows/test.yml, each running a third of test/run.js),
