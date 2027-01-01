@@ -163,7 +163,8 @@ jobs:
           # (say which kind of bundle this is: a Pro-for-everyone one must never reach production)
           if [ "$PRO_FOR_ALL" = "true" ]; then pro="PRO FOR EVERYONE: closed test only. Never upload or promote this bundle to production."; else pro="Pro is paid (Google Play Billing): safe for production."; fi
           if [ "${{ inputs.skip_notes_check }}" = "true" ]; then pro="${pro} NOTES CHECK SKIPPED (emergency): check What's New by hand."; fi
-          notes="Play build ${{ github.run_number }} (versionCode ${{ github.run_number }}, versionName 1.0) of $APP_NAME ($APP_ID) from ${GITHUB_SHA::7} ($(date -u +%Y-%m-%d)). ${pro} Upload $APP.aab in the Play Console (Testing -> Closed testing -> Create new release). $APP-play-check.apk is the same build as an APK, signed with the upload key, to install and check (uninstall a Play copy first)."
+          vn="$(node "$GITHUB_WORKSPACE/scripts/roomapp-version.js" "${{ inputs.app }}")"
+          notes="Play build ${{ github.run_number }} (versionCode ${{ github.run_number }}, versionName $vn) of $APP_NAME ($APP_ID) from ${GITHUB_SHA::7} ($(date -u +%Y-%m-%d)). ${pro} Upload $APP.aab in the Play Console (Testing -> Closed testing -> Create new release). $APP-play-check.apk is the same build as an APK, signed with the upload key, to install and check (uninstall a Play copy first)."
           title="$APP_NAME For Google Play (Latest Bundle)"
           if ! gh release view "$TAG" >/dev/null 2>&1; then
             gh release create "$TAG" --draft --title "$title" --notes "$notes" --target "$GITHUB_SHA"

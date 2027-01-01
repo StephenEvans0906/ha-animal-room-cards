@@ -955,10 +955,16 @@
     if (!store.isEmpty()) bits.push("this replaces everything on the phone now");
     // (E4 #14, Rule 0: what this phone has that the file doesn't, said before Replace Everything)
     if (!store.isEmpty() && parsed.lists) {
-      const idOf = (it) => { try { const d = JSON.parse(it.description); return d && d.id != null ? String(d.id) : null; } catch (e) { return null; } };
-      const miss = (n) => { const f = new Set((parsed.lists[n] || []).map(idOf).filter(Boolean)); return (store.lists[n] || []).filter((it) => idOf(it) && !f.has(idOf(it))).length; };
-      const nt = miss("tanks"), nl = miss("log"), lost = [nt ? plural(nt, "tank") : "", nl ? plural(nl, "log entry", "log entries") : ""].filter(Boolean);
-      if (lost.length) bits.push(`⚠️ ${lost.join(" and ")} on this phone ${nt + nl === 1 ? "isn't" : "aren't"} in this file and would be lost`);
+      const recOf = (it) => { try { return JSON.parse(it.description) || null; } catch (e) { return null; } };
+      const idOf = (it) => { const d = recOf(it); return d && d.id != null ? String(d.id) : null; };
+      // (the sample tanks and their entries are made up: never counted as the keeper's data that would be lost: E15 #4)
+      const sampleT = (it) => { const d = recOf(it) || {}; return d.sampleKit === true || (d.sample === true && /^Sample: /.test(String(it.summary || ""))); };
+      const sampleIds = new Set((store.lists.tanks || []).filter(sampleT).map(idOf).filter(Boolean));
+      const isSample = (n, it) => (n === "tanks" ? sampleT(it) : n === "log" ? (((d) => d.sample === true || (d.tankId != null && sampleIds.has(String(d.tankId))))(recOf(it) || {})) : false);
+      const miss = (n) => { const f = new Set((parsed.lists[n] || []).map(idOf).filter(Boolean)); return (store.lists[n] || []).filter((it) => idOf(it) && !f.has(idOf(it)) && !isSample(n, it)).length; };
+      // (supplies too: E16 #5)
+      const nt = miss("tanks"), nl = miss("log"), ns = miss("supplies"), lost = [nt ? plural(nt, "tank") : "", nl ? plural(nl, "log entry", "log entries") : "", ns ? plural(ns, "supply", "supplies") : ""].filter(Boolean);
+      if (lost.length) bits.push(`⚠️ ${lost.length > 2 ? `${lost.slice(0, -1).join(", ")} and ${lost[lost.length - 1]}` : lost.join(" and ")} on this phone ${nt + nl + ns === 1 ? "isn't" : "aren't"} in this file and would be lost`);
     }
     // Siphon Free: say before Import which tanks won't stay active (the most used 3 do)
     const over = overLimitIn(parsed && parsed.lists);
@@ -1106,7 +1112,9 @@
       throw e;
     }
     // the phone is what's right now: the next sync (which asks first) makes Home Assistant match it
-    await store.backend.write(SyncFiles.STATE_FILE, JSON.stringify({ phoneWins: true, at: Date.now() })).catch(() => store.backend.write(SyncFiles.STATE_FILE, "").catch(() => {}));
+    // (keepHA: a restore never removes from Home Assistant what another device logged after the backup: the next sync
+    // copies it to this phone instead, E16 #3; Undo Last Import still makes Home Assistant match the phone)
+    await store.backend.write(SyncFiles.STATE_FILE, JSON.stringify({ phoneWins: true, keepHA: true, at: Date.now() })).catch(() => store.backend.write(SyncFiles.STATE_FILE, "").catch(() => {}));
     await store.backend.write("recount-owed.json", "").catch(() => {}); // a recount owed for the old data means nothing for the new
     await store.load();
     // the older copy was kept, but it holds just what this import brought back (Restore → Undo Last Import → Restore the same
@@ -1364,7 +1372,15 @@
       const quiet = Array.isArray(r.opts.quiet) ? [...new Set(r.opts.quiet.filter((n) => Number.isInteger(n) && n >= 0 && n < 7))].sort() : [];
       remOptsSave({ kinds, quiet, ...(r.opts.single === true ? { single: true } : {}) });
     }
+    // (a restore with Phone Reminders on, on a phone never asked (a new phone, a reinstall): it asks for notifications
+    // first, as Corkbark and Leaflitter do, so the reminders come back working, or Phone Reminders says Android blocks
+    // them once the keeper said no: Duet E15 #3)
+    if (r.on && LN && LN.checkPermissions && LN.requestPermissions) { remAskRestored(); return; }
     try { if (LN) { remShow(); remLater(); } } catch (e) {}
+  }
+  async function remAskRestored() {
+    try { const p = await LN.checkPermissions(); if (p && /^prompt/.test(String(p.display))) await LN.requestPermissions(); } catch (e) { /* Phone Reminders says what the phone allows */ }
+    try { remShow(); remLater(); } catch (e) {}
   }
   // which setting a summary line or a task belongs to ("" = always: supplies, rising levels, quarantine done)
   const remLineKind = (l) => (/^Water Changes? Due/.test(l) ? "wc" : /^Top Offs? Due/.test(l) ? "topoff" : /^Feeding Due/.test(l) ? "feed" : /^Gear Due|^Room Equipment Due| · Room Equipment$/.test(l) ? "gear" : /^Doses? Due/.test(l) ? "dose" : /^Tests? Due/.test(l) ? "test" : /^Treatments? Due/.test(l) ? "treat" : "");
@@ -2081,7 +2097,7 @@
   }
   function planText(r) {
     const c = r.counts, toHA = FishSync.describeLists(c.byList.toHA), toPh = FishSync.describeLists(c.byList.toPhone);
-    const lines = [r.phoneWins ? "Home Assistant will be changed to match this phone. This is what it will do:" : r.first ? "First sync. This is what it will do:" : "This sync would remove more than usual. Check it's what you expect:"];
+    const lines = [r.phoneWins && r.counts.kept != null ? `Home Assistant will be changed to match this restored phone, but nothing is removed from it${c.kept ? `: ${plural(c.kept, "record")} Home Assistant has that the backup doesn't (logged on another device since) ${c.kept === 1 ? "is" : "are"} copied to this phone` : ""}. This is what it will do:` : r.phoneWins ? "Home Assistant will be changed to match this phone. This is what it will do:" : r.first ? "First sync. This is what it will do:" : "This sync would remove more than usual. Check it's what you expect:"];
     lines.push(`• Home Assistant: ${toHA || "no changes"}`);
     lines.push(`• This phone: ${toPh || "no changes"}`);
     if (c.markers) lines.push(`• ${plural(c.markers, "removed item")} copied across`);
@@ -2992,6 +3008,7 @@
       const r = await folder.run("app", true);
       const h = folder.health(), m = (folder.status && folder.status.staged) || {};
       if (r && r.ok) toast({ message: `✅ Backed Up To ${h.where || "Your Folder"}: ${plural(Number(m.tanks) || 0, "Tank")} · ${plural(Number(m.log) || 0, "Log Entry", "Log Entries")}${m.photos ? ` · ${plural(Number(m.photos), "Photo")}` : ""}` });
+      else if (r && r.other) toast({ message: "⏸️ Another Phone Backed Up To This File Since This Phone's Last Backup: Restore From It, Or Tap Back Up Now Again To Replace It With This Phone's Data", duration: 10000 });
       else toast({ message: `⚠️ Backup Didn't Work: ${fbErr(r && r.error)}${r && r.nothing ? "" : ". Nothing On This Phone Was Lost"}`, duration: 8000 });
     } catch (e) { toast({ message: `⚠️ Backup Didn't Work: ${fbErr(e)}` }); }
     finally { fbBusy = false; $("fbk_now").disabled = false; $("fbk_now").textContent = "☁️ Back Up Now"; fbShow(); }
@@ -3023,7 +3040,7 @@
     if (!list.length) { box.innerHTML = `<div class="muted">No Siphon backups in ${esc(folder.health().folder || "this folder")} yet. Choose the place your old phone backed up to.</div>${other}`; wire(); return; }
     box.innerHTML = `<div class="fbk-lhead">${list.length > 1 ? "Choose A Copy To Restore" : "Restore This Backup"}</div>` + list.map((x, i) => `<button class="copy" data-name="${esc(x.name)}" aria-describedby="fbd${i}"><span class="cw">${esc(x.when || x.name)}${i === 0 && list.length > 1 ? ` <span class="pill">Newest</span>` : ""}${x.mine ? "" : ` <span class="pill dim">Another Phone</span>`}</span><span class="muted small" id="fbd${i}">Reading…</span></button>`).join("") + other;
     wire();
-    const btns = [...box.querySelectorAll("button.copy")];
+    const btns = [...box.querySelectorAll("button.copy")], dets = {};
     btns.forEach((b) => b.addEventListener("click", () => fbPickCopy(b.dataset.name, b, btns.indexOf(b))));
     for (const [i, b] of btns.entries()) {
       const d = await folder.detail(b.dataset.name, FishStore.parseBackup);
@@ -3031,7 +3048,15 @@
       if (d.ok) el.textContent = `${plural(d.tanks, "Tank")} · ${plural(d.log, "Log Entry", "Log Entries")}${d.supplies ? ` · ${plural(d.supplies, "Supply", "Supplies")}` : ""}${d.photos ? ` · ${plural(d.photos, "Photo")}` : ""}`;
       else { el.textContent = /newer version/i.test(String(d.error || "")) ? "⚠️ From A Newer Version: Update The App First" : `⚠️ Damaged: Can't Be Restored.${folder.health().file ? "" : " Try An Older Copy."}`; b.title = String(d.error || ""); b.disabled = true; }
       if (!b.querySelector(".cw").textContent.trim() && d.exported) b.querySelector(".cw").textContent = when(d.exported);
+      dets[b.dataset.name] = d;
     }
+    // (Newest: the one made last, by the time inside each copy, never the writing phone's local time in its name: E16 #2)
+    const ord = folder.byMade ? folder.byMade(list, dets) : list;
+    if (ord !== list) ord.forEach((x, k) => {
+      const b = btns.find((y) => y.dataset.name === x.name); if (!b || !b.isConnected) return;
+      b.querySelector(".cw").innerHTML = `${esc(x.when || x.name)}${k === 0 ? ` <span class="pill">Newest</span>` : ""}${x.mine ? "" : ` <span class="pill dim">Another Phone</span>`}`;
+      const o = $("fbk_other"); if (o && o.parentNode === box) box.insertBefore(b, o); else box.appendChild(b);
+    });
   }
   // from the restore list: pick another place (the same choices as Change Place, held)
   function fbOtherPlace() {
@@ -3081,7 +3106,8 @@
     if (P.App && P.App.addListener) P.App.addListener("pause", () => { folder.paused().catch(() => {}); });
   }
   // a backup from the place was restored: the automatic runs may write there again (and back up what's here now)
-  async function fbRestored() { if (!folder || !folder.status || !folder.status.hold) return; await folder.release(); fbShow(); folder.changed(); }
+  // (a restore from the backup place takes it over: release() notes that even when nothing was held, E16 #1)
+  async function fbRestored() { if (!folder || !folder.status) return; const was = !!folder.status.hold; await folder.release(); if (!was) return; fbShow(); folder.changed(); }
   // app start and resume: check the place, keep the nightly job's Pro flag right, back up if a day has gone by, and say
   // once per problem and app start when something is wrong (also outside Phone Data)
   async function fbStart() {

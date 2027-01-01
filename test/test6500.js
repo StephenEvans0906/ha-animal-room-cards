@@ -64,13 +64,14 @@ const MIN = 60000;
   const list = await G.cloudDevices(http, "k");
   assert.deepStrictEqual(list.map((d) => [d.celsius, !!d.fahrenheit]), [[true, false], [false, true], [false, false]]);
   assert.strictEqual((await G.cloudState(http, "k", list[0])).t, 79.7, "named Celsius");
-  assert.strictEqual((await G.cloudState(http, "k", list[2])).t, 79.7, "no unit named, 26.5: °C");
+  assert.strictEqual((await G.cloudState(http, "k", list[2])).t, 26.5, "no unit named, 26.5: °F as Govee sends it, never guessed (Duet R13a #1)");
   sent = 79.7;
   assert.strictEqual((await G.cloudState(http, "k", list[2])).t, 79.7, "no unit named, 79.7: °F");
   sent = 45;
   assert.strictEqual((await G.cloudState(http, "k", list[1])).t, 45, "named Fahrenheit: 45 stays °F");
   sent = 160;
   assert.strictEqual((await G.cloudState(http, "k", list[1])).t, null, "over 150 °F: no reading (Log It can't take it either)");
+  assert.strictEqual((await G.cloudState(http, "k", list[1])).bad, true, "over 150 °F: marked bad (Sensor Error, R13a #2)");
 
   // ---- the night average is one night ----
   const T = { dayStart: 7, dayEnd: 19, tDay: [78, 88], tNight: [68, 75] };

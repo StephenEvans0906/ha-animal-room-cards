@@ -52,7 +52,7 @@ const lsOf = (a) => { const o = {}; for (let i = 0; i < a.w.localStorage.length;
   for (const n of ["Dairy Cow", "Zebra", "Rubber Ducky", "Panda King", "Magic Potion"]) await L.addColony(c, { name: n, count: 20 });
   await c.w.IsoApp.importBytes("more.csv", new TextEncoder().encode("Name,Count\nLemon Blue,20\nPowder Orange,20\n")); await tick(200);
   const ish = c.sheet();
-  check(/There's No Room, So These Go To Archived/.test(ish) && !/pick the 0/.test(ish) && !/0 Of 0 Free/.test(ish), `no room: said so (${(ish.match(/The Free Version[^.]*\./) || [""])[0]})`);
+  check(/There's No Room, So These 2 Go To Archived/.test(ish) && !/pick the 0/.test(ish) && !/0 Of 0 Free/.test(ish), `no room: said so (${(ish.match(/The Free Version[^.]*\./) || [""])[0]})`);
   const d = await L.boot({ now: "2027-01-04T19:00:00", pro: false });
   for (const n of ["Dairy Cow", "Zebra", "Rubber Ducky"]) await L.addColony(d, { name: n, count: 20 });
   await d.w.IsoApp.importBytes("more.csv", new TextEncoder().encode("Name,Count\nLemon Blue,20\nPowder Orange,20\nPanda King,20\n")); await tick(200);

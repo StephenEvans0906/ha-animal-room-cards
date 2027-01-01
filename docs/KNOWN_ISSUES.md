@@ -14,8 +14,10 @@ Count or rename on one device.
   until the next edit. Counts follow the rows, not the names.
 - **A row removed on one device while the other logs a Sale or Loss for it:** the row stays removed. Only an Added or
   Count logged after the removal brings it back.
-- **Clocks that disagree between devices:** "newer wins" uses each device's clock. A device with a clock that's minutes
-  off can win or lose a same-minute edit the other way round.
+- **Clocks that disagree between devices:** "newer wins" uses each device's clock. A device whose clock is off by some
+  amount can lose an edit made up to that long after the other device's edit of the same setting (a clock 2 hours behind
+  loses an edit made half an hour later, with no message; Duet E16 #4). Phones that set their clock from the network
+  are off by seconds at most.
 - **A rename on the losing device that matches an existing name:** the kept row becomes "Name 2".
 
 ## Counts in unusual histories

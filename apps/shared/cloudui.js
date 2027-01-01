@@ -111,6 +111,7 @@
         const r = await folder.run("app", true);
         const h = folder.health(), m = (folder.status && folder.status.staged) || {};
         if (r && r.ok) toast(`✅ Backed Up To ${h.where || "Your Folder"}: ${counts(m)}`);
+        else if (r && r.other) toast("⏸️ Another Phone Backed Up To This File Since This Phone's Last Backup: Restore From It, Or Tap Back Up Now Again To Replace It With This Phone's Data", 10000);
         else toast(`⚠️ Backup Didn't Work: ${err(r && r.error)}${r && r.nothing ? "" : `. Nothing On This Phone Was Lost`}`, 8000);
       } catch (e) { toast(`⚠️ Backup Didn't Work: ${err(e)}`); }
       finally { ui.busy = false; redraw(); }
@@ -126,6 +127,7 @@
       if (!items.length) { ui.list = { mode: "none" }; redraw(); return; }
       const L = ui.list = { mode: "copies", items, details: {} }; redraw();
       for (const x of items) { const d = await folder.detail(x.name, deps.parse); if (ui.list !== L) return; L.details[x.name] = d; redraw(); }
+      if (folder.byMade) { L.items = folder.byMade(L.items, L.details); redraw(); } // (Newest: the one made last, E16 #2)
     }
     async function pickCopy(name) {
       const L = ui.list; if (!L || L.mode !== "copies" || L.opening) return;
@@ -172,7 +174,9 @@
       return h;
     }
     // the place's backup was restored: the automatic runs may write there again (and back up what's here now)
-    async function restored() { if (!folder.status || !folder.status.hold) return; await folder.release(); redraw(); folder.changed(); }
+    // (a restore from the backup place: this phone takes it over, so a copy another phone wrote there before is no reason
+    // to wait: release() notes that even when nothing was held, E16 #1)
+    async function restored() { if (!folder.status) return; const was = !!folder.status.hold; await folder.release(); if (!was) return; redraw(); folder.changed(); }
     const changed = () => { try { folder.changed(); } catch (e) { /* the next start backs up */ } };
     const paused = () => folder.paused().catch(() => null);
     return { html, tap, start, restored, changed, paused, folder, get ui() { return ui; } };

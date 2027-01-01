@@ -621,14 +621,16 @@ details.k-fsect > summary:focus-visible { outline: 2px solid var(--k-accent); ou
     const now = String(today).slice(0, 7); return /^\d{4}-\d{2}$/.test(first || "") && first < now ? first : now;
   };
   const monthNav = (ym, today, first) => `<div class="k-month" role="group" aria-label="Month"><button type="button" class="k-hbtn tonal" data-kmonth="${ymAdd(ym, -1)}" aria-label="Previous Month" ${first !== undefined && ym <= firstYm(first, today) ? "disabled" : ""}>${icon("back")}</button><span class="k-month-l" role="heading" aria-level="2">${moneyLabel(ym)}</span><button type="button" class="k-hbtn tonal" data-kmonth="${ymAdd(ym, 1)}" aria-label="Next Month" ${ym >= String(today).slice(0, 7) ? "disabled" : ""}>${icon("next")}</button></div>`;
-  function moneyTiles(entries, ym) {
+  // (today: YYYY-MM-DD, else the phone's own date; a past month's Net plain line is its own name, never "This Month": E15 #5)
+  function moneyTiles(entries, ym, today) {
+    const nowYm = /^\d{4}-\d{2}/.test(String(today || "")) ? String(today).slice(0, 7) : (() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`; })();
     const c = sums(entries, ym), pYm = ymAdd(ym, -1), p = sums(entries, pYm), q = (n, a, b) => `${n} ${n === 1 ? a : b}`;
     const both = (x, y) => [x, y].filter(Boolean).join(" · ");
     const inN = both(c.nIn ? q(c.nIn, "Sale", "Sales") : "", c.nTr ? q(c.nTr, "Trade", "Trades") : ""), outN = both(c.nOut ? q(c.nOut, "Purchase", "Purchases") : "", c.nFee ? q(c.nFee, "Fee", "Fees") : "");
     return `<div class="k-stats k-3 k-money">`
       + `<div class="k-stat"><span class="k-stat-n${c.in ? " ok" : ""}${tileFit(tileUsd(c.in))}">${tileUsd(c.in)}</span><span class="k-stat-l">In</span><span class="k-stat-s">${vs(c, p, pYm, "in", inN || "Nothing Sold")}</span></div>`
       + `<div class="k-stat"><span class="k-stat-n${tileFit(tileUsd(c.spent))}">${tileUsd(c.spent)}</span><span class="k-stat-l">Spent</span><span class="k-stat-s">${vs(c, p, pYm, "spent", outN || "Nothing Bought")}</span></div>`
-      + `<div class="k-stat"><span class="k-stat-n${Math.round(c.net) > 0 ? " ok" : Math.round(c.net) < 0 ? " late" : ""}${tileFit(tileSigned(c.net))}">${tileSigned(c.net)}</span><span class="k-stat-l">Net</span><span class="k-stat-s">${vs(c, p, pYm, "net", "This Month")}</span></div></div>`;
+      + `<div class="k-stat"><span class="k-stat-n${Math.round(c.net) > 0 ? " ok" : Math.round(c.net) < 0 ? " late" : ""}${tileFit(tileSigned(c.net))}">${tileSigned(c.net)}</span><span class="k-stat-l">Net</span><span class="k-stat-s">${vs(c, p, pYm, "net", ym === nowYm ? "This Month" : moneyLabel(ym))}</span></div></div>`;
   }
   // Latest: the month's newest entries as kit rows (the amount at the end, green in, red out)
   const latestRows = (list) => list.map((e) => `<${e.attrs ? `button type="button" ${e.attrs}` : "div"} class="k-row${e.cls ? ` ${e.cls}` : ""}"><span class="k-row-av" aria-hidden="true">${e.icon || (e.in ? icon("cash", 22) : icon("receipt", 22))}</span><span class="k-row-main"><span class="k-row-t">${q(e.title)}</span>${e.sub ? `<span class="k-row-sub">${q(e.sub)}</span>` : ""}</span><span class="k-row-amt ${e.in ? "in" : "out"}">${e.trade && !(+e.amt) ? "Trade" : !(+e.amt) ? "Free" : `${e.in ? "+" : "−"}${usd(e.amt)}`}</span></${e.attrs ? "button" : "div"}>`).join("");

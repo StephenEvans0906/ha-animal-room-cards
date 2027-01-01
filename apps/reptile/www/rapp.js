@@ -784,7 +784,11 @@
     // (with the shared app kit: Search, Add and ⋮ More Options, the same three as Siphon's and Leaflitter's main tab)
     const acts = `<button type="button" class="tbtn icon" data-act="search" aria-label="Search">🔍</button><button type="button" class="tbtn" data-act="addanimal" aria-label="Add An Animal">➕ Animal</button>${W.APPKIT ? `<button type="button" class="tbtn icon" data-act="mainmenu" aria-label="More Options" aria-haspopup="dialog">⋯</button>` : ""}`;
     const arch = m.archived.length ? `<div class="foot"><button type="button" data-act="more:archived">Archived (${m.archived.length}) ›</button></div>` : "";
-    if (!m.active.length) return appbar(CFG.appName, acts, false, logo) + `<main><div class="empty"><div class="ei">🗃️</div><h2>Every Animal Is Archived</h2><p>Archived animals keep their history.</p><button type="button" class="k-btn pri btn acc" data-act="addanimal">➕ Add An Animal</button></div>${arch}</main>`;
+    // (R13a #6, E16 #6: once Pro is on, the animals a restore or an import kept in Archived at the free limit are named here,
+    // with Bring Back All, so a keeper who bought Pro, or whose Pro was found after an offline start, sees them waiting)
+    const nPark = Gate.isPro() ? m.archived.filter((a) => a.archivedWhy === "limit").length : 0;
+    const back = nPark ? `<div class="card parkback"><p class="small">♻️ ${esc(IM() ? IM().plural(nPark, "Animal") : nPark)} Kept In Archived Animals At The Free Limit Can Come Back Now With ${esc(CFG.proName)}.</p><button type="button" class="k-btn pri btn wide acc" data-act="bringall">♻️ Bring Back All ${nPark}</button></div>` : "";
+    if (!m.active.length) return appbar(CFG.appName, acts, false, logo) + `<main><div class="empty"><div class="ei">🗃️</div><h2>Every Animal Is Archived</h2><p>Archived animals keep their history.</p><button type="button" class="k-btn pri btn acc" data-act="addanimal">➕ Add An Animal</button></div>${back}${arch}</main>`;
     // the type chips (only with more than one type), then the animals grouped by type under "All"
     const present = M.GROUPS.filter((g) => m.active.some((a) => a.group === g[0]));
     const onSale = m.active.filter(forSaleOf);
@@ -801,7 +805,7 @@
     else body = wrap(m.active.filter((a) => ui.group === "all" || a.group === ui.group).map(item).join(""));
     // (with the shared kit: the stat strip, the chips, then Your Animals with the List / Photo Cards switch)
     const head = K ? `<div class="k-listhead"><h2 class="k-sect">Your Animals</h2>${K.viewSwitch(view, "Show Animals As").replace(/data-kview=/g, 'data-act="kview" data-kview=')}</div>` : "";
-    return appbar(CFG.appName, acts, false, logo) + `<main>${samplesBar()}${summary}${firstHint()}${chips}${head}${body}${arch}</main><button type="button" class="fab k-fab" data-act="log" aria-label="Log Something">${W.APPKIT ? W.APPKIT.fab("Log") : "✏️ Log"}</button>`;
+    return appbar(CFG.appName, acts, false, logo) + `<main>${samplesBar()}${back}${summary}${firstHint()}${chips}${head}${body}${arch}</main><button type="button" class="fab k-fab" data-act="log" aria-label="Log Something">${W.APPKIT ? W.APPKIT.fab("Log") : "✏️ Log"}</button>`;
   }
   function todayScreen() {
     const m = model;
@@ -928,7 +932,7 @@
     const every = ui.moneyAll ? `<div class="sect k-sect" role="heading" aria-level="2">All Money</div>${logRows(all.slice(0, ui.moneyShow))}${all.length > ui.moneyShow ? `<button type="button" class="k-btn sec btn wide" data-act="moneymore">Show More (${all.length - ui.moneyShow} Older)</button>` : ""}` : all.length ? `<button type="button" class="k-more" data-act="moneyall">See All Money ›</button>` : "";
     const nav = MK.nav(ym, model.today, E).replace(/data-kmonth=/g, 'data-act="kmonth" data-kmonth=');
     const chart = all.length ? `<div class="sect k-sect" role="heading" aria-level="2">${esc(ym.slice(0, 4))}</div>${MK.chart(E, ym, model.today).replace(/data-kmonth=/g, 'data-act="kmonth" data-kmonth=')}<div class="sect k-sect" role="heading" aria-level="2">Breakdown</div>${MK.breakdown(E, ym)}` : "";
-    return appbar("Money", `<button type="button" class="tbtn icon" data-act="search" aria-label="Search">🔍</button>`) + `<main>${nav}${MK.tiles(E, ym)}${btns}${latest}${every}${chart}</main>${model.active.length ? `<button type="button" class="fab k-fab" data-act="log" aria-label="Log Something">${K.fab("Log")}</button>` : ""}`; // (+ Log on Money too, as the approved draft and the other two apps)
+    return appbar("Money", `<button type="button" class="tbtn icon" data-act="search" aria-label="Search">🔍</button>`) + `<main>${nav}${MK.tiles(E, ym, today())}${btns}${latest}${every}${chart}</main>${model.active.length ? `<button type="button" class="fab k-fab" data-act="log" aria-label="Log Something">${K.fab("Log")}</button>` : ""}`; // (+ Log on Money too, as the approved draft and the other two apps)
   }
   function moneyScreen() {
     if (W.APPKIT) return moneyKit();
@@ -1199,7 +1203,7 @@
     CB = W.CloudBackupUI.create({
       plugin: RB, kit, app: CFG.appName, pro: CFG.proName, words: { main: ["Animal", "Animals"], mainLower: "animals" },
       cls: { pri: "k-btn pri btn acc wide", sec: "k-btn sec btn wide", row: "cbk-row" },
-      folderDeps: { extra: () => ({ settings: db.settings }), photos: () => photoSrc, isPro: () => Gate.isPro(), note: (m) => { if (/^Error: /.test(m)) abNote(m.replace(/^Error: /, "")); } },
+      folderDeps: { now, extra: () => ({ settings: db.settings }), photos: () => photoSrc, isPro: () => Gate.isPro(), note: (m) => { if (/^Error: /.test(m)) abNote(m.replace(/^Error: /, "")); } },
       parse: (t) => S.readBackup(t),
       isEmpty: (p) => !(p.counts.animals + p.counts.log),
       openRestore: (info, label) => openSheet("restore", { info, cloud: label }),
@@ -1762,6 +1766,7 @@
     if (pl.entries.length) lines.push(`<p>📓 ${esc(IM().countsLine(pl.counts))}</p>${pl.since ? `<p class="small muted">${pl.since === pl.until ? esc(IM().md(pl.since)) : `${esc(IM().md(pl.since))} To ${esc(IM().md(pl.until))}`}</p>` : ""}`);
     if (an.kind === "sensor" && pl.readingsRead) lines.push(`<p class="small muted">${esc(IM().plural(pl.readingsRead, "Reading"))} In The File${pl.thinned ? ": Each Day's Warmest And Coolest Are Kept" : ""}</p>`);
     if (pl.dupes) lines.push(`<p class="small">↩️ ${esc(IM().plural(pl.dupes, "Row"))} Already On This Phone (Skipped)</p>`);
+    if (pl.renamed) lines.push(`<p class="small">🆕 ${esc(IM().plural(pl.renamed, "Animal"))} ${pl.renamed === 1 ? "Has" : "Have"} The Name Of A Different Animal On This Phone: Added With A Number After The Name</p>`);
     if (pl.fileDupes) lines.push(`<p class="small">↩️ ${esc(IM().plural(pl.fileDupes, "Row"))} ${pl.fileDupes === 1 ? "Repeats" : "Repeat"} An Animal Above In The File (Skipped)</p>`);
     // (text cut to fit is imported, so it's listed on its own, not counted as a row skipped: R9 #18)
     const cutL = pl.bad.filter((b) => /Cut To Fit$/.test(b)), skipL = pl.bad.filter((b) => !/Cut To Fit$/.test(b));
@@ -3577,7 +3582,7 @@
     const msg = undoing ? "↩️ Restore Undone" : `✅ Restored ${info.counts.animals} ${info.counts.animals === 1 ? "Animal" : "Animals"} And ${info.counts.log} Log ${info.counts.log === 1 ? "Entry" : "Entries"}${info.counts.damaged ? ` · ${info.counts.damaged} Damaged ${info.counts.damaged === 1 ? "Record" : "Records"} Left Out` : ""}${info.counts.dupes ? ` · ${info.counts.dupes} ${info.counts.dupes === 1 ? "Duplicate" : "Duplicates"} Left Out` : ""}`;
     let capped = 0;
     const ok = await run(() => { db.lists = info.lists; db.settings = info.settings; if (!undoing) capped = capRestored(db.lists); return { msg: msg.slice(msg.indexOf(" ") + 1) + (capped ? cappedText(capped) : "") }; }, { noUndo: true, icon: msg.slice(0, msg.indexOf(" ")) });
-    /*@test*/if (ok && LINK) LINK.imported();/*@end-test*/
+    /*@test*/if (ok && LINK) LINK.imported(!undoing);/*@end-test*/
     if (ok) {
       // a newer backup has every photo (timeline); an older one has each animal's one photo
       const tlb = info.timeline || {};
@@ -3602,11 +3607,15 @@
   function restoreLoss(s) {
     if (s.loss !== undefined) return s.loss;
     const ids = (l) => new Set(((s.info.lists && s.info.lists[l]) || []).map((it) => recOf(it).id).filter(Boolean));
-    const fl = ids("log"), fa = ids("animals");
-    const nl = db.lists.log.filter((it) => { const id = recOf(it).id; return id && !fl.has(id); }).length;
+    const fl = ids("log"), fa = ids("animals"), ff = ids("freezer");
+    // (the sample animals' entries are made up too: never counted as the keeper's data that would be lost: E15 #4)
+    const sampleIds = new Set(db.lists.animals.map(recOf).filter((r) => r.sample && r.id).map((r) => r.id));
+    const nl = db.lists.log.filter((it) => { const r = recOf(it); return r.id && !r.sample && !sampleIds.has(r.animalId) && !fl.has(r.id); }).length;
     const na = db.lists.animals.filter((it) => { const r = recOf(it); return r.id && !r.sample && !fa.has(r.id); }).length;
-    const bits = [na ? `${na} ${na === 1 ? "animal" : "animals"}` : "", nl ? `${nl} log ${nl === 1 ? "entry" : "entries"}` : ""].filter(Boolean);
-    s.loss = bits.length ? `${bits.join(" and ")} on this phone ${na + nl === 1 ? "isn't" : "aren't"} in this backup and would be lost (Undo Restore brings ${na + nl === 1 ? "it" : "them"} back).` : "";
+    // (the freezer's feeder sizes too: E16 #5)
+    const nf = (db.lists.freezer || []).filter((it) => { const r = recOf(it); return r.id && !r.sample && !ff.has(r.id); }).length;
+    const bits = [na ? `${na} ${na === 1 ? "animal" : "animals"}` : "", nl ? `${nl} log ${nl === 1 ? "entry" : "entries"}` : "", nf ? `${nf} feeder ${nf === 1 ? "size" : "sizes"} in the freezer` : ""].filter(Boolean), n = na + nl + nf;
+    s.loss = bits.length ? `${bits.length > 2 ? `${bits.slice(0, -1).join(", ")} and ${bits[bits.length - 1]}` : bits.join(" and ")} on this phone ${n === 1 ? "isn't" : "aren't"} in this backup and would be lost (Undo Restore brings ${n === 1 ? "it" : "them"} back).` : "";
     return s.loss;
   }
   function capRestored(lists) {

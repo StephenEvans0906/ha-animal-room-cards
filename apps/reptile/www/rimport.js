@@ -466,6 +466,11 @@
       // what tells two animals of one name apart: species, sex, hatch date, morph (both given and different)
       const facts = (r) => ["species", "sex", "hatched", "morph"].map((k) => cell(r, k).toLowerCase().replace(/\s+/g, " ").replace(/^(m|male|1\.0|♂)$/, "male").replace(/^(f|female|0\.1|♀)$/, "female"));
       const clash = (a, b) => a.some((v, i) => v && b[i] && v !== b[i]);
+      // an animal on the phone against a row: species, sex and hatch date (not the morph, which a keeper edits)
+      const sexN = (v) => String(v || "").toLowerCase().trim().replace(/^(m|male|1\.0|♂)$/, "male").replace(/^(f|female|0\.1|♀)$/, "female").replace(/^(u|unsexed|unknown|\?|0\.0\.1)$/, "");
+      const pfacts = (d) => [String(d.species || "").toLowerCase().replace(/\s+/g, " ").trim(), sexN(d.sex), rDate(String(d.hatched || "")) || ""];
+      const rfacts = (r) => [cell(r, "species").toLowerCase().replace(/\s+/g, " "), sexN(cell(r, "sex")), rDate(cell(r, "hatched")) || ""];
+      const phoneClash = (d, r) => clash(pfacts(d || {}), rfacts(r));
       const seenName = new Map(), fileNames = new Set(an.rows.map((r) => title(cell(r, "name").replace(/\s+/g, " ")).slice(0, 60).trim().toLowerCase()).filter(Boolean));
       an.rows.forEach((r, i) => {
         const nm = cell(r, "name"); if (!nm) { addBad(rowNo(i), "No Name"); return; }
@@ -477,7 +482,16 @@
         if (same.length && same.some((f) => !clash(f, fp))) { out.fileDupes = (out.fileDupes || 0) + 1; return; }
         same.push(fp); seenName.set(lk, same);
         let nmUse = nm, key = k0; // (the name as typed goes on, so one past 60 characters is still named as cut)
-        if (same.length > 1) { let n = same.length; const fmt = (x) => { const suf = /\d$/.test(k0) ? ` (${x})` : ` ${x}`; return k0.slice(0, 60 - suf.length).trim() + suf; /* (still 60 at most) */ }; while (fileNames.has(fmt(n).toLowerCase()) || newAnimals.has(fmt(n).toLowerCase())) n++; nmUse = key = fmt(n); }
+        const fmt = (x) => { const suf = /\d$/.test(k0) ? ` (${x})` : ` ${x}`; return k0.slice(0, 60 - suf.length).trim() + suf; /* (still 60 at most) */ };
+        if (same.length > 1) { let n = same.length; while (fileNames.has(fmt(n).toLowerCase()) || newAnimals.has(fmt(n).toLowerCase())) n++; nmUse = key = fmt(n); }
+        // (R13a #5: the phone's animal of this name is another animal (its species, sex or hatch date, both given, differ):
+        // this one is "Name 2", as a second row of the name in the file is, and that name again next time, so the same
+        // file twice still adds nothing)
+        if (byName.has(key.toLowerCase()) && phoneClash(byName.get(key.toLowerCase()).d, r)) {
+          let n = Math.max(2, same.length + 1);
+          for (;;) { const c = fmt(n).toLowerCase(), ex = byName.get(c); if (ex ? !phoneClash(ex.d, r) : !fileNames.has(c) && !newAnimals.has(c)) break; n++; }
+          nmUse = key = fmt(n); if (!byName.has(key.toLowerCase())) out.renamed = (out.renamed || 0) + 1;
+        }
         if (byName.has(key.toLowerCase())) { out.dupes++; return; }
         if (newAnimals.has(key.toLowerCase())) { out.dupes++; return; }
         const aRef = animalFor(nmUse, r), ch = aRef.add.changes, rn = rowNo(i), raw = (k) => cell(r, k).slice(0, 20);
