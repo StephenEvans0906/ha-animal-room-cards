@@ -168,7 +168,14 @@ production; (4) Siphon posts the 5 most overdue jobs plus "+N More Due Today"; (
 years, everywhere; (6) Corkbark Edit Animal gets Lights On / Off (default 7 AM / 7 PM), used by Govee, Log It and the
 dashboard cards; (7) Corkbark and Leaflitter forms are centred dialogs from 600 px wide; (8) hatchlings at the Free limit
 stay Waiting, no Feed All for Log Only animals, Corkbark Free's Govee card can be hidden once, Leaflitter's listing names
-what Pro adds. Left for later (not blockers): E7 #4 Siphon Android tablet layout flip when the keyboard opens.
+what Pro adds. Jan 1, round 2 ("Yes" to all 7): the Sale form still prefills the last platform (a cleared box stays cleared);
+bins with no guide link stay separate lines; the Money CSV columns don't change; the Reptiles card uses Corkbark's wording
+everywhere ("Feeding Not Tracked", "N Days Ago", first feed date for never-fed animals); no corn snake / crested gecko /
+bearded dragon genetics before launch; hatchling het fill-in is Pro only; pairing clutch mates or a parent with its
+offspring shows a warning; "Super Raptor" reads as Raptor with a note; Spider can't be two copies; a possible het with no
+number is 50%; buying Pro brings animals/colonies parked at the Free limit back automatically in Corkbark and Leaflitter.
+Left for later (not blockers): Siphon Bring Back All for parked tanks; the nightly Android backup's other-phone check;
+hand-set wrong phone clocks in backup ordering. Also left for later (not blockers): E7 #4 Siphon Android tablet layout flip when the keyboard opens.
 
 ## R13b. Re-check the E8-E14 and R13a/E15/E16 fixes (⏸ until Claude marks it ready; about 60 credit)
 Same as R13a for E8-E14, R13a, E15 and E16, once those fixes are merged (helpers claude/f-siphon, f-corkbark, f-leaflitter, f-perf, f-shared).
