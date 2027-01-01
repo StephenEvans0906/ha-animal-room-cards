@@ -93,8 +93,8 @@ const day = (n) => { const x = new Date(Date.now() - n * 864e5); return `${x.get
     const tanks = [rec("__proto__", { id: "__proto__", name: "__proto__", group: "Fish", livestock: [{ name: "constructor", count: 3 }] }), rec("constructor", { id: "constructor", name: "constructor", group: "Fish", livestock: [] })];
     const log = [];
     NAMES.forEach((n, i) => {
-      log.push({ uid: `s${i}`, summary: `Sale ${n}`, status: "needs_action", description: J({ id: `s${i}`, tankId: i % 2 ? "constructor" : "__proto__", type: "sale", what: "constructor", count: 1, price: 5, buyer: n, cat: n, date: day(1), sortKey: 1e12 + i, updated: 1, v: 1 }) });
-      log.push({ uid: `e${i}`, summary: `Expense ${n}`, status: "needs_action", description: J({ id: `e${i}`, tankId: "__proto__", type: "expense", what: n, price: 3, cat: n, date: day(1), sortKey: 1e12 + 10 + i, updated: 1, v: 1 }) });
+      log.push({ uid: `s${i}`, summary: `Sale ${n}`, status: "needs_action", description: J({ id: `s${i}`, tankId: i % 2 ? "constructor" : "__proto__", type: "sale", what: "constructor", count: 1, price: 5, buyer: n, cat: n, date: day(0), sortKey: 1e12 + i, updated: 1, v: 1 }) });
+      log.push({ uid: `e${i}`, summary: `Expense ${n}`, status: "needs_action", description: J({ id: `e${i}`, tankId: "__proto__", type: "expense", what: n, price: 3, cat: n, date: day(0), sortKey: 1e12 + 10 + i, updated: 1, v: 1 }) });
       log.push({ uid: `m${i}`, summary: `Molt ${n}`, status: "needs_action", description: J({ id: `m${i}`, tankId: "__proto__", type: "molt", what: n, date: day(2), sortKey: 1e12 + 20 + i, updated: 1, v: 1 }) });
     });
     const h = await boot({ tanks, log });

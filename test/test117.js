@@ -61,6 +61,9 @@ const tankOf = (h, id) => h.st.lists.tanks.map((x) => P(x.description)).find((t)
 const rowsOf = (h, id) => (tankOf(h, id).livestock || []).map((x) => `${x.name}=${x.count}`).join(", ");
 const openTank = async (h, name) => { [...h.R.querySelectorAll("[data-open]")].find((b) => b.textContent.includes(name)).click(); await tick(); };
 const setup = async (tanks, steps) => {
+  // the same fixed clock boot() uses, so entries are not dated by the real calendar (which crossed into 2027)
+  { const ND = global.__realDate || (global.__realDate = global.Date), fixed = new ND("2026-12-21T12:00:00").getTime(), n0 = ND.now();
+    global.Date = class extends ND { constructor(...a) { if (a.length) super(...a); else super(fixed + ND.now() - n0); } static now() { return fixed + ND.now() - n0; } }; }
   const st = await new Store(memoryBackend({})).load(); st.lists.tanks = tanks; st.lists.log = []; await st.saveList("tanks"); await st.saveList("log");
   for (const a of steps) { const r = await FishLogic.runScript(st, "fish_log", a); assert.ok(r.ok, J(r)); }
   return { tanks: st.lists.tanks, log: st.lists.log };
