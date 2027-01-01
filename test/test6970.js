@@ -55,19 +55,22 @@ const log = [
     if (a.due) assert.strictEqual(c.due, a.due, `${a.id}: the same next feed (app "${a.statusText}", card "${c.statusText}")`);
     if (["ok", "due", "late"].includes(a.status)) assert.strictEqual(c.status, a.status, `${a.id}: ${a.status}`);
   }
-  assert.strictEqual(card.gravid.statusText, "Gravid 11d Ago, Feeding Paused");
-  assert.strictEqual(card.ovul.statusText, "Ovulated 9d Ago, Feeding Paused");
-  assert.strictEqual(card.prelay.statusText, "Pre-lay Shed 7d Ago, Feeding Paused", "a pre-lay shed ends In Blue, as a shed");
+  assert.strictEqual(card.gravid.statusText, "Gravid 11 Days Ago, Feeding Paused");
+  assert.strictEqual(card.ovul.statusText, "Ovulated 9 Days Ago, Feeding Paused");
+  assert.strictEqual(card.prelay.statusText, "Pre-lay Shed 7 Days Ago, Feeding Paused", "a pre-lay shed ends In Blue, as a shed");
   assert.strictEqual(card.brum.statusText, "Brumating Since Dec 1, Feeding Paused");
-  assert.strictEqual(card.hatch.statusText, "Hatched 11d Ago · First Feed After Its First Shed");
+  assert.strictEqual(card.hatch.statusText, "Hatched 11 Days Ago · First Feed After Its First Shed");
   assert.strictEqual(card.hshed.due, "2027-01-02", "a hatchling's first feed: the Saturday after its first shed");
   assert.strictEqual(card.woke.due, "2027-01-09", "out of brumation: a week after it ended (Dec 28), then the Saturday");
   assert.strictEqual(card.laid.statusText, "Next Feed Sat, Jan 2", "after the clutch: a week later");
   assert.strictEqual(card.regurg.statusText, "Next Feed Sat, Jan 9", "after a regurgitation: two weeks");
   assert.ok(card.regurg.alerts.some((x) => /^Regurgitated .*Let It Rest, Next Meal Smaller$/.test(x)), "the regurgitation alert, as Corkbark");
   assert.strictEqual(card.oldsign.status, "late", "a gravid sign over 90 days old no longer pauses feeding");
-  assert.strictEqual(card.none.statusText, "No Schedule", "Feeding Mode none is Not Tracked");
+  assert.strictEqual(card.none.statusText, "Feeding Not Tracked", "Feeding Mode none is Not Tracked, in Corkbark's words");
   assert.ok(card.none.noFeedTracking && !card.none.due);
+  // (Corkbark's wording wins on the card: Stephen, Jan 1 2027)
+  const appBy = Object.fromEntries(app.animals.map((a) => [a.id, a]));
+  ["gravid", "ovul", "prelay", "brum", "hatch", "none"].forEach((k) => assert.strictEqual(card[k].statusText, appBy[k].statusText, `${k}: Corkbark's words`));
   assert.ok(card.refused.alerts.includes("3 Refusals In A Row"));
   // the Feeding list and the due list hold only what Corkbark has due
   const due = m.animals.filter((a) => a.status === "due" || a.status === "late").map((a) => a.id).sort();

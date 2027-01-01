@@ -13,7 +13,7 @@ const seed = () => ({ "todo.reptiles": [{ uid: "o-rex", summary: "Rex", descript
     {
       const h = R.make(seed(), { config }); await h.ready();
       await h.click("[data-open='o-rex']");
-      ok(/Replaced \d+d Ago/.test(h.q(".modal") ? h.q(".modal").textContent : "") , `${tag}: no-kind gear says Replaced`);
+      ok(/Replaced (\d+ Days|\d+ Weeks|\d+ Months) Ago/.test(h.q(".modal") ? h.q(".modal").textContent : "") , `${tag}: no-kind gear says Replaced`);
       await h.click("#editbtn"); await h.click("#edsave", 40);
       ok(h.last() === "No Changes" && J(h.animal("Rex").gear) === J(gear), `${tag}: no change: ${h.last()} · ${J(h.animal("Rex").gear)}`);
     }

@@ -1,6 +1,6 @@
 // Reptile R5: Money parity. Sale Fees + Platform and Purchase From / How Many reach reptile_log (as `extra`, which the
 // live script now merges into the entry); For is an animal picker, pre-picked from the animal popup; category memory;
-// name suggestions; unpriced entries under Need A Look; rich Transactions; By Animal follows the period; the Money
+// name suggestions; unpriced entries in Transactions; rich Transactions; By Animal follows the period; the Money
 // tile size setting; Edit is blocked on summary-only entries.
 const assert = require("assert");
 const R = require("./reptile-rig.js");
@@ -38,10 +38,13 @@ const R = require("./reptile-rig.js");
   await h.click("#buyopen"); h.set("bwhat", "Mister"); h.set("bprice", "5"); h.set("bqty", "0"); await h.click("#bsave", 30);
   assert.ok(/At Least 1/.test(h.last()), h.last());
   await h.click("#close"); await h.click("#close");
-  // Money: unpriced entries under Need A Look; rich Transactions rows; By Animal follows the period
+  // Money: unpriced entries in Transactions (no Need A Look line); rich Transactions rows; By Animal follows the period
   await h.click("#moneyopen");
-  assert.ok(/Needs? A Look/.test(h.modal()), "the unpriced Cork Bark is flagged: " + h.modal().slice(0, 300));
+  // (Corkbark's Money wording wins on the Reptiles card, Stephen Jan 1 2027: no Need A Look line; the unpriced Cork Bark is
+  // listed in Transactions, as Corkbark lists it)
+  assert.ok(!/Needs? A Look/.test(h.modal()), "no Need A Look line: " + h.modal().slice(0, 300));
   await h.click("[data-mtab='txn']");
+  assert.ok(/Cork Bark/.test(h.modal()), "the unpriced Cork Bark is in Transactions");
   assert.ok(h.q("[data-mentry]"), "Transactions are Money rows");
   await h.click("[data-mtab='entity']");
   const dec = h.modal();

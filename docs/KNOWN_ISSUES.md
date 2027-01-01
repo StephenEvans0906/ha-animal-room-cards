@@ -18,6 +18,7 @@ Count or rename on one device.
   amount can lose an edit made up to that long after the other device's edit of the same setting (a clock 2 hours behind
   loses an edit made half an hour later, with no message; Duet E16 #4). Phones that set their clock from the network
   are off by seconds at most.
+  A clock set wrong by hand is not detected or warned about (deferred until after launch: Stephen, Jan 1 2027).
 - **A rename on the losing device that matches an existing name:** the kept row becomes "Name 2".
 
 ## Counts in unusual histories
@@ -33,5 +34,9 @@ Count or rename on one device.
   expected. A Count fixes it.
 
 ## Other
+- **Two phones backing up to one Cloud Backup file** (all three apps, Android): the nightly backup doesn't check whether
+  another phone wrote the file since this phone's last copy, so the last phone to back up wins and a later restore can
+  miss the other phone's changes (Duet E16 #1). Deferred until after launch (Stephen, Jan 1 2027); use one phone per
+  backup file until then.
 - **Photos stay on the device** that took them, except in the phone apps signed in to the Home Assistant link and on the dashboard's App tabs (`layout: "app"` with the add-on), which share them through Home Assistant's media folder (docs/launch/roomapps-photosync.md).
 - **Pro in the store builds:** all three apps sell Pro through Google Play Billing (and the App Store on iPhone) once a build without `proForAll` / `pro_for_all` goes to production; the closed test's builds give every tester Pro.

@@ -1,4 +1,5 @@
-// test5987 (Corkbark, importfix): the animals an import parked at the free limit come back with Bring Back All after Pro
+// test5987 (Corkbark, importfix): the animals an import parked at the free limit come back by themselves when Pro turns on,
+// and with Bring Back All after Pro
 // (Archived screen and the Pro sheet), the Pro sheet opened from Archived › Bring Back asks for its prices (it sat on
 // "Loading prices…"), the welcome screen offers Import A Spreadsheet, and Not Used leads the import preview.
 const assert = require("assert");
@@ -30,8 +31,13 @@ const rows = ["Name,Species,Mood", ...["A1", "B2", "C3", "D4", "E5", "F6", "G7",
   await click('[data-act="bringall"]'); await sleep(30);
   assert.ok($("#sheethost .sheet") && /Pro/.test($("#sheethost").textContent) && R.model.archived.length === 3, "free: Bring Back All opens the Pro sheet");
   await click('#sheethost [data-act="close"]');
-  // ---- Pro: Bring Back All 3, from the Pro sheet's thank-you and from Archived ----
+  // ---- Pro: they come back by themselves (Stephen, Jan 1 2027; test6903); after Undo, Bring Back All 3 from the Pro
+  // sheet's thank-you and from Archived ----
   R.db.settings.pro = true; R.refresh(); R.render();
+  for (let i = 0; i < 50 && R.model.archived.length; i++) await sleep(20);
+  assert.ok(R.model.active.length === 8 && /Brought Back 3 Animals From Archived/.test(toast()), toast());
+  await click("#toastact"); await sleep(60);
+  assert.strictEqual(R.model.archived.length, 3, "Undo: back in Archived");
   await click('[data-act="tab"][data-t="more"]'); await click('[data-act="more:pro"]'); await sleep(30);
   const pb = $('#sheethost [data-act="bringall"]');
   assert.ok(pb && /Bring Back All 3/.test(pb.textContent), "the Pro sheet, once Pro: Bring Back All 3");

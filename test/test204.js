@@ -1,5 +1,5 @@
 // Reptile R4: Title Case wording, facts not how-to, names saved capitalized, Add Animal button with a duplicate check,
-// "No Schedule" where feed tracking is off, toast dates in screen format, "Fed 9d Ago".
+// "Feeding Not Tracked" where feed tracking is off, toast dates in screen format, "Fed 9 Days Ago" (Corkbark's words).
 const assert = require("assert");
 const R = require("./reptile-rig.js");
 // words of a label that must start with a capital (units, user data and short joiners allowed)
@@ -8,8 +8,8 @@ const badWords = (text) => String(text).split(/[\s·/(),:–-]+/).filter((w) => 
 (async () => {
   let h = R.make(R.SEED()); await h.ready();
   const page = h.text();
-  assert.ok(/1 To Feed/.test(page) && /Next Feed Sat, Dec 26/.test(page) && /Fed 9d Ago/.test(page), page.slice(0, 500));
-  assert.ok(/Kyle.*No Schedule/.test(page), "feed tracking off: No Schedule");
+  assert.ok(/1 To Feed/.test(page) && /Next Feed Sat, Dec 26/.test(page) && /Fed 9 Days Ago/.test(page), page.slice(0, 500));
+  assert.ok(/Kyle.*Feeding Not Tracked/.test(page), "feed tracking off: Feeding Not Tracked");
   assert.ok(/Prey Is 8\.4% Of Body Weight: Time To Step Up/.test(page));
   assert.ok(h.$("addanimal") && /Animal/.test(h.$("addanimal").textContent), "an Add Animal button in the header");
   // labels, buttons, options and placeholders in Title Case on the main page and every popup

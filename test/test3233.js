@@ -103,11 +103,11 @@ const lines = (row) => { const big = row.lastElementChild.querySelector(".duebig
     const rows = h.qa(".modal .kv.care");
     const row = (n) => rows.find((r) => r.firstElementChild.textContent.includes(n));
     const cl = (n) => { const r = row(n), b = r.querySelector(".duebig"), s = b.nextElementSibling; return { big: b.textContent.trim(), cls: b.className, small: s && s.tagName === "DIV" ? s.textContent.trim() : "" }; };
-    let c = cl("Misting"); assert.strictEqual(c.big, "Due In 1d"); assert.ok(/\bwarnc\b/.test(c.cls), c.cls); assert.strictEqual(c.small, "Misted 2d Ago · Every 3 Days");
-    c = cl("Water Change"); assert.strictEqual(c.big, "Overdue 4d"); assert.ok(/\blate\b/.test(c.cls), c.cls); assert.strictEqual(c.small, "Water Changed 11d Ago · Every 7 Days");
+    let c = cl("Misting"); assert.strictEqual(c.big, "Due In 1d"); assert.ok(/\bwarnc\b/.test(c.cls), c.cls); assert.strictEqual(c.small, "Misted 2 Days Ago · Every 3 Days");
+    c = cl("Water Change"); assert.strictEqual(c.big, "Overdue 4d"); assert.ok(/\blate\b/.test(c.cls), c.cls); assert.strictEqual(c.small, "Water Changed 11 Days Ago · Every 7 Days");
     c = cl("Spot Clean"); assert.strictEqual(c.big, "Due In 20d"); assert.ok(!/late|warnc/.test(c.cls), c.cls); assert.strictEqual(c.small, "Never Logged · Every 30 Days");
-    c = cl("Arcadia T5"); assert.strictEqual(c.big, "Due In 162d"); assert.ok(/ 20d Ago · Every 182 Days$/.test(c.small), c.small);
-    c = cl("Cork Hide"); assert.ok(/ 10d Ago$/.test(c.big) && c.small === "No Schedule", "no schedule: its last date is the big line: " + JSON.stringify(c));
+    c = cl("Arcadia T5"); assert.strictEqual(c.big, "Due In 162d"); assert.ok(/ 3 Weeks Ago · Every 182 Days$/.test(c.small), c.small);
+    c = cl("Cork Hide"); assert.ok(/ 10 Days Ago$/.test(c.big) && c.small === "No Schedule", "no schedule: its last date is the big line: " + JSON.stringify(c));
     assert.ok(!row("Misting").firstElementChild.textContent.includes("Every"), "the schedule isn't said twice");
   }
   // ---- Corkbark app: Care Schedule rows lead with the due line, then last done · Every ----

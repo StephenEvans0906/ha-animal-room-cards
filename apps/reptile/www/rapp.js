@@ -35,6 +35,7 @@
   const KI = W.APPKIT ? W.APPKIT.icon : null;
 
   let db = null, model = null, build = null, billing = null;
+  let proWas = null, proBackTry = 0; // (proWatch: Pro at the last render, and the automatic Bring Back's retries)
   // (E1 #7: the store version as the phone has it, 1.0.2 and on, never a fixed "Version 1.0")
   let appVer = null;
   const storeBuild = () => !!(build && (build.store === "play" || build.store === "ios"));
@@ -791,10 +792,9 @@
     // (with the shared app kit: Search, Add and ⋮ More Options, the same three as Siphon's and Leaflitter's main tab)
     const acts = `<button type="button" class="tbtn icon" data-act="search" aria-label="Search">🔍</button><button type="button" class="tbtn" data-act="addanimal" aria-label="Add An Animal">➕ Animal</button>${W.APPKIT ? `<button type="button" class="tbtn icon" data-act="mainmenu" aria-label="More Options" aria-haspopup="dialog">⋯</button>` : ""}`;
     const arch = m.archived.length ? `<div class="foot"><button type="button" data-act="more:archived">Archived (${m.archived.length}) ›</button></div>` : "";
-    // (R13a #6, E16 #6: once Pro is on, the animals a restore or an import kept in Archived at the free limit are named here,
-    // with Bring Back All, so a keeper who bought Pro, or whose Pro was found after an offline start, sees them waiting)
-    const nPark = Gate.isPro() ? m.archived.filter((a) => a.archivedWhy === "limit").length : 0;
-    const back = nPark ? `<div class="card parkback"><p class="small">♻️ ${esc(IM() ? IM().plural(nPark, "Animal") : nPark)} Kept In Archived Animals At The Free Limit Can Come Back Now With ${esc(CFG.proName)}.</p><button type="button" class="k-btn pri btn wide acc" data-act="bringall">♻️ Bring Back All ${nPark}</button></div>` : "";
+    // (Stephen, Jan 1 2027: the animals kept in Archived at the free limit come back by themselves when Pro turns on, see
+    // proWatch, so this page no longer asks; anything left has Bring Back All on the Archived screen and the Pro sheet)
+    const back = "";
     if (!m.active.length) return appbar(CFG.appName, acts, false, logo) + `<main><div class="empty"><div class="ei">🗃️</div><h2>Every Animal Is Archived</h2><p>Archived animals keep their history.</p><button type="button" class="k-btn pri btn acc" data-act="addanimal">➕ Add An Animal</button></div>${back}${arch}</main>`;
     // the type chips (only with more than one type), then the animals grouped by type under "All"
     const present = M.GROUPS.filter((g) => m.active.some((a) => a.group === g[0]));
@@ -1928,6 +1928,7 @@
   const KIT_TAB = { animals: "lizard", today: "today", log: "log", money: "money", more: "more" };
   function render() {
     if (!model) return;
+    proWatch();
     if (BR && BR.forget && !(ui.tab === "more" && ui.more === "breeding" && !ui.animal && !ui.clutch)) BR.forget();
     const scr = (BR && ui.clutch ? BR.page() : null) || (ui.animal ? animalPage() : null);
     const html = scr || (ui.tab === "today" ? todayScreen() : ui.tab === "log" ? logScreen() : ui.tab === "money" ? moneyScreen() : ui.tab === "more" ? moreScreen() : animalsScreen());
@@ -3379,16 +3380,31 @@
     const a = animalById(id); if (!a) return;
     run(() => { const plan = L.update(db.forLogic(), { animal: a.name, changes }, stamp(), zone(now())); if (!plan.result.ok) return { error: plan.result.error }; if (plan.updates[0]) plan.updates[0].item = a.uid; db.apply(plan); return { msg }; });
   }
+  // Pro turns on (bought, restored, or found by the store check; the test build's switch too): every animal parked in
+  // Archived at the free limit (archivedWhy "limit": an import, a restore or Pro ending parked it) comes back by itself, in
+  // one save, with a toast naming the count and Undo (Stephen, Jan 1 2027). An animal the keeper archived (any other
+  // archivedWhy, or none) stays where it is. render() watches for the change, so every way Pro turns on is covered.
+  function proWatch() {
+    const on = !!Gate.isPro(), was = proWas; proWas = on;
+    if (on && was === false) { proBackTry = 0; setTimeout(autoBack, 0); }
+  }
+  function autoBack() {
+    if (!model || !Gate.isPro() || !model.archived.some((a) => a.archivedWhy === "limit")) return;
+    // (a save already running: tried again shortly, a few times)
+    if (busy) { if (++proBackTry < 20) setTimeout(autoBack, 250); return; }
+    bringBackAll({ auto: true });
+  }
   // Bring Back All: the animals an import parked in Archived at the free limit, in one save (Undo puts them back)
-  function bringBackAll() {
+  function bringBackAll(o = {}) {
     const list = model.archived.filter((a) => a.archivedWhy === "limit");
-    if (!list.length) { toast("Nothing To Bring Back"); return; }
+    if (!list.length) { if (!o.auto) toast("Nothing To Bring Back"); return; }
     const room = Gate.isPro() ? Infinity : Math.max(0, Gate.limit - model.active.filter((a) => !a.sample).length);
     if (list.length > room) { openSheet("pro", { why: "back" }); return; }
     run(() => {
       for (const a of list) { const plan = L.update(db.forLogic(), { animal: a.name, changes: { archived: false, archivedWhy: null, archivedOn: null } }, stamp(), zone(now())); if (!plan.result.ok) return { error: plan.result.error }; if (plan.updates[0]) plan.updates[0].item = a.uid; db.apply(plan); }
-      return { msg: `Brought Back ${IM() ? IM().plural(list.length, "Animal") : list.length}` };
-    }).then((ok) => { if (ok && ui.sheet && ui.sheet.kind === "pro") openSheet("pro", { why: ui.sheet.why }); });
+      const n = IM() ? IM().plural(list.length, "Animal") : list.length;
+      return o.auto ? { icon: "♻️", msg: `${CFG.proName}: Brought Back ${n} From Archived` } : { msg: `Brought Back ${n}` };
+    }, o.auto ? { close: false } : {}).then((ok) => { if (ok && ui.sheet && ui.sheet.kind === "pro") openSheet("pro", { why: ui.sheet.why }); });
   }
   function deleteAnimal(id) {
     const a = animalById(id); if (!a) return;

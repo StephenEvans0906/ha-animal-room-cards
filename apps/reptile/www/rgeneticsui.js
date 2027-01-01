@@ -44,7 +44,9 @@
       const s = st(), picked = !!(s.dam.id || s.sire.id), line = [...new Set((s.dam.line || []).concat(s.sire.line || []))];
       const lineNote = line.length ? `<p class="muted small genline">💡 Line-Bred, No Fixed Odds: ${esc(line.join(", "))}. These looks come from many genes, so they don't follow set odds and aren't in the shares below; babies of parents that show one are likely to show it too, more or less strongly.</p>` : "";
       const none = r.any ? "" : picked ? `<p class="muted small">Neither parent carries a gene from the calculator's list, so for those genes every baby is Normal.</p>` : `<p class="muted small">No genes picked yet: every baby is Normal. Pick the animals or edit their genes.</p>`;
-      const warns = r.warns.map((t) => `<p class="warn small genwarn">⚠️ ${esc(t)}</p>`).join("");
+      // (clutch mates, or a parent with its own offspring: one warning line, not blocking; rbreed.js kin)
+      const k = s.dam.id && s.sire.id && W.ReptileBreed && W.ReptileBreed.kin ? W.ReptileBreed.kin(R.model.animals, s.dam.id, s.sire.id) : null;
+      const warns = (k ? `<p class="warn small genkin">⚠️ ${esc(k.text)}</p>` : "") + r.warns.map((t) => `<p class="warn small genwarn">⚠️ ${esc(t)}</p>`).join("");
       const notes = r.notes.map((t) => `<p class="muted small">💡 ${esc(t)}</p>`).join("");
       const rows = r.outcomes.map((o) => `<div class="trow s-ok genrow"><div class="tt"><div class="tn">${esc(o.name)}</div>${o.from ? `<div class="tx">${esc(o.from)}</div>` : ""}${o.hets.length ? `<div class="tx">${esc(o.hets.join(" · "))}</div>` : ""}</div><div class="genpct"><b>${esc(o.pct)}</b>${o.oneIn ? `<span class="small muted">${esc(o.oneIn)}</span>` : ""}</div></div>`).join("");
       return sect(`Possible Babies (${r.outcomes.length})`) + none + warns + rows + lineNote + notes + `<p class="muted small">Each percentage is that baby's share of a clutch on average; a real clutch can come out differently. A possible het counts as the chance it really is het.</p>`;
