@@ -1403,16 +1403,17 @@ const define = (Base) => {
       }
       if (u !== 1) return;
       if (w.frost && c.glass) { const G = c.glass[side], xs = G.map((q) => q[0]), ys = G.map((q) => q[1]), L = this.see(...G[0]), l = clamp((L[0] + L[1] + L[2]) / 3, 0.35, 1), [a0, b0] = [Math.min(...xs), Math.min(...ys)]; g.save(); g.beginPath(); G.forEach((q, i) => g[i ? "lineTo" : "moveTo"](...q)); g.closePath(); g.clip(); g.fillStyle = `rgba(${[222, 236, 250].map((v) => Math.round(v * l))},.62)`; g.fillRect(a0, b0, 200, 120); let s = 5; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647; g.strokeStyle = `rgba(255,255,255,${0.75 * l})`; g.lineWidth = 0.8; for (let i = 0; i < 46; i++) { const X = a0 + rnd() * (Math.max(...xs) - a0), Y = b0 + rnd() * (Math.max(...ys) - b0), z = rnd() * 3, n = 2 + rnd() * 4; g.beginPath(); for (let j = 0; j < 3; j++) { const v = z + (j * Math.PI) / 3; g.moveTo(X - Math.cos(v) * n, Y - Math.sin(v) * n); g.lineTo(X + Math.cos(v) * n, Y + Math.sin(v) * n); } g.stroke(); } g.restore(); this.box(a0 - 2, b0 - 2, 204, 124); }
-      if (w.plug && c.plug) { const [ax, ay] = c.plug, [bx, by] = c.port[side], L = this.see(ax, ay), far = Math.abs(bx - ax) > 90, l = (v) => `rgb(${v.map((q, i) => Math.round(q * L[i]))})`, K = far ? [ax - 20, by - 70, bx - 34, by - 74] : [ax - 4, ay + 52, bx + 26, by + 46], path = (o) => { g.beginPath(); g.moveTo(ax, ay + o); g.bezierCurveTo(K[0], K[1] + o, K[2], K[3] + o, bx, by + o); }; g.save(); g.lineCap = "round"; g.strokeStyle = "rgba(0,0,0,.35)"; g.lineWidth = 5; path(4); g.stroke(); g.strokeStyle = l([26, 27, 30]); g.lineWidth = 4; path(0); g.stroke(); g.strokeStyle = l([104, 108, 116]); g.lineWidth = 1; path(-1); g.stroke(); g.fillStyle = l([238, 240, 242]); g.fillRect(ax - 5, ay - 11, 10, 15); g.fillStyle = l([34, 36, 40]); g.fillRect(bx - 4, by - 5, 9, 9); if (w.charge) this.current(g, [ax, ay, ...K, bx, by]); g.restore(); this.box(Math.min(ax, bx) - 50, Math.min(ay, by) - 90, Math.abs(ax - bx) + 100, Math.abs(ay - by) + 170); }
+      if (w.plug && c.plug) { const [ax, ay] = c.plug, [bx, by] = c.port[side], L = this.see(ax, ay), far = Math.abs(bx - ax) > 90, l = (v) => `rgb(${v.map((q, i) => Math.round(q * L[i]))})`, K = far ? [ax - 20, by - 70, bx - 34, by - 74] : [ax - 4, ay + 52, bx + 26, by + 46], path = (o) => { g.beginPath(); g.moveTo(ax, ay + o); g.bezierCurveTo(K[0], K[1] + o, K[2], K[3] + o, bx, by + o); }; g.save(); g.lineCap = "round"; g.strokeStyle = "rgba(0,0,0,.35)"; g.lineWidth = 5; path(4); g.stroke(); g.strokeStyle = l([26, 27, 30]); g.lineWidth = 4; path(0); g.stroke(); g.strokeStyle = l([104, 108, 116]); g.lineWidth = 1; path(-1); g.stroke(); g.fillStyle = l([238, 240, 242]); g.fillRect(ax - 5, ay - 11, 10, 15); g.fillStyle = l([34, 36, 40]); g.fillRect(bx - 4, by - 5, 9, 9); this.cable = [ax, ay, ...K, bx, by]; g.restore(); this.box(Math.min(ax, bx) - 50, Math.min(ay, by) - 90, Math.abs(ax - bx) + 100, Math.abs(ay - by) + 170); }
     }
     // Charging: pulses of blue light run down the cable from the charger to the car, its port glows as each one comes in
-    current(g, [x0, y0, x1, y1, x2, y2, x3, y3]) {
+    current(g, [x0, y0, x1, y1, x2, y2, x3, y3], t) {
       const on = (u) => { const v = 1 - u, a = v * v * v, b = 3 * v * v * u, c = 3 * v * u * u, d = u * u * u; return [a * x0 + b * x1 + c * x2 + d * x3, a * y0 + b * y1 + c * y2 + d * y3]; }, dot = (x, y, n, k, o) => { g.globalAlpha = o; g.fillStyle = k; g.beginPath(); g.ellipse(x, y, n, n, 0, 0, Math.PI * 2); g.fill(); };
       let far = 0, was = [x0, y0]; for (let i = 1; i <= 16; i++) { const q = on(i / 16); far += Math.hypot(q[0] - was[0], q[1] - was[1]); was = q; }
-      const gap = 78, lead = (this.t * 62) % gap, tail = 30; let hit = 0;
+      const gap = 78, lead = (t * 62) % gap, tail = 30; let hit = 0;
       for (let at = lead; at < far + tail; at += gap) { for (let i = 9; i >= 0; i--) { const u = (at - (i * tail) / 10) / far; if (u < 0 || u > 1) continue; const [x, y] = on(u), k = 1 - i / 10; if (i % 3 === 0) dot(x, y, 4 + 4 * k, "rgb(40,140,255)", 0.16 * k); dot(x, y, 1.2 + 1.4 * k, i ? "rgb(70,170,255)" : "rgb(214,240,255)", 0.25 + 0.7 * k); } if (at > far - 14) hit = Math.max(hit, 1 - Math.abs(at - far) / tail); }
       dot(x3, y3, 13, "rgb(40,140,255)", 0.1 + 0.2 * clamp(hit)); dot(x3, y3, 7, "rgb(70,170,255)", 0.16 + 0.34 * clamp(hit)); dot(x3, y3, 2.4, "rgb(190,228,255)", 0.95); dot(x0, y0 - 6, 2, "rgb(90,180,255)", 0.95); g.globalAlpha = 1;
     }
+    get flows() { return Boolean(this.world.charge && this.world.plug && this.T.u === 1 && this.cable); }
     box(...b) { this.boxes.push(b); }
     // Somebody saw an animal: it wanders along that side of the yard and is gone
     animal(sp, cam, cap = "") {
@@ -1487,7 +1488,7 @@ const define = (Base) => {
     // One picture; true while something moves
     step(dt, g) {
       this.t += dt; for (const b of this.boxes) g.clearRect(...b); this.boxes = []; const goes = this.drive(dt), windy = ((this.world.wind || 0) > 6 && Boolean(this.c.sway || this.c.strings)) || Boolean(this.world.hot && this.c.heat); if (windy) this.air(g); this.season(dt, g); this.truck(g); this.living(dt, g); this.planes(dt, g); this.rainbow(g); this.meteors(dt, g);
-      return this.stars.length ? 40 : goes || (this.world.charge && this.world.plug && this.T.u === 1) || this.beasts.length || this.guests.size || this.passing.length ? 66 : windy || this.leaves.some((l) => l.t < l.fall) ? 125 : 1000;
+      return this.stars.length ? 40 : goes || this.beasts.length || this.guests.size || this.passing.length ? 66 : windy || this.leaves.some((l) => l.t < l.fall) ? 125 : 1000;
     }
   }
   // What lies on the floors, under everybody: the vacuum's stripes on the carpet, and patches of sun behind the windows. At half the size
@@ -1510,7 +1511,7 @@ const define = (Base) => {
     }
   }
   class HouseMap {
-    constructor(c, hass, done) { this.c = c; this.hass = hass; this.done = done; this.els = [Object.assign(document.createElement("canvas"), { width: c.size[0], height: c.size[1] })]; if (c.sky) this.els.push(Object.assign(document.createElement("canvas"), { className: "fx", width: c.size[0] >> 1, height: c.size[1] >> 1 })); if (c.cats) this.els.splice(1, 0, (this.catEl = Object.assign(document.createElement("canvas"), { className: "cats", width: c.size[0], height: c.size[1] }))); this.fxEl = c.sky ? this.els[this.els.length - 1] : null; if (c.truck || c.wild || c.sway || c.flights) this.els.splice(1, 0, (this.goEl = Object.assign(document.createElement("canvas"), { className: "goings", width: c.size[0], height: c.size[1] }))); if (c.floor) this.els.splice(1, 0, (this.floorEl = Object.assign(document.createElement("canvas"), { className: "floor", width: c.size[0] >> 1, height: Math.ceil(c.size[1] / 2) }))); if (c.people) { this.folkEl = Object.assign(document.createElement("canvas"), { className: "folk", width: c.size[0], height: c.size[1] }); const i = this.els.indexOf(this.fxEl); this.els.splice(i < 0 ? this.els.length : i, 0, this.folkEl); } if (c.fest) { this.festEl = Object.assign(document.createElement("canvas"), { className: "fest", width: Math.round(c.size[0] * 0.75), height: Math.round(c.size[1] * 0.75) }); this.els.push(this.festEl); } }
+    constructor(c, hass, done) { this.c = c; this.hass = hass; this.done = done; this.els = [Object.assign(document.createElement("canvas"), { width: c.size[0], height: c.size[1] })]; if (c.sky) this.els.push(Object.assign(document.createElement("canvas"), { className: "fx", width: c.size[0] >> 1, height: c.size[1] >> 1 })); if (c.cats) this.els.splice(1, 0, (this.catEl = Object.assign(document.createElement("canvas"), { className: "cats", width: c.size[0], height: c.size[1] }))); this.fxEl = c.sky ? this.els[this.els.length - 1] : null; if (c.truck || c.wild || c.sway || c.flights) this.els.splice(1, 0, (this.goEl = Object.assign(document.createElement("canvas"), { className: "goings", width: c.size[0], height: c.size[1] }))); if (c.truck && c.truck.charge_t) this.els.splice(2, 0, (this.flowEl = Object.assign(document.createElement("canvas"), { className: "flow", width: 1, height: 1 }))); if (c.floor) this.els.splice(1, 0, (this.floorEl = Object.assign(document.createElement("canvas"), { className: "floor", width: c.size[0] >> 1, height: Math.ceil(c.size[1] / 2) }))); if (c.people) { this.folkEl = Object.assign(document.createElement("canvas"), { className: "folk", width: c.size[0], height: c.size[1] }); const i = this.els.indexOf(this.fxEl); this.els.splice(i < 0 ? this.els.length : i, 0, this.folkEl); } if (c.fest) { this.festEl = Object.assign(document.createElement("canvas"), { className: "fest", width: Math.round(c.size[0] * 0.75), height: Math.round(c.size[1] * 0.75) }); this.els.push(this.festEl); } }
     // Where the ground is (0 yard, 1 under a roof, 2 house), soft copies of the house, the roofs and the trees for their shadows (a quarter of the size), and gravel
     ground() {
       const [w, h] = this.c.size, c = this.c.sky, zone = new Uint8Array(w * h), W = Math.ceil(w / 4), H = Math.ceil(h / 4), roofs = [c.carport, ...(c.roofs || [])].filter(Boolean);
@@ -1638,8 +1639,21 @@ const define = (Base) => {
     around(world, idle) {
       if (!this.goEl || !this.ready) return; const still = window.matchMedia && matchMedia("(prefers-reduced-motion:reduce)").matches, off = () => document.hidden || idle(); if (!this.go) { this.go = new Goings(this, this.done); if (this.pics) this.go.pic = this.pics; }
       this.go.set(world, still || off()); if (this.goT) return; const g = this.goEl.getContext("2d"); let last = Date.now();
-      const step = () => { this.goT = null; if (!this.goEl.isConnected) return; const t = Date.now(), dt = clamp((t - last) / 1000, 0, 0.3) * (this.fast || 1); last = t; let next = 1500; if (!off()) { next = this.go.step(still ? 0 : dt, g); if (still) next = 30000; } this.goNext = next; this.goT = setTimeout(step, next); };
-      this.kick = () => { if (this.goT && this.goNext > 200) { clearTimeout(this.goT); last = Date.now(); step(); } }; step();
+      const step = () => { this.goT = null; if (!this.goEl.isConnected) return; const t = Date.now(), dt = clamp((t - last) / 1000, 0, 0.3) * (this.fast || 1); last = t; let next = 1500; if (!off()) { next = this.go.step(still ? 0 : dt, g); if (still) next = 30000; this.flow(still, off); } this.goNext = next; this.goT = setTimeout(step, next); };
+      this.kick = () => { if (this.goT && this.goNext > 200) { clearTimeout(this.goT); last = Date.now(); step(); } this.flow(still, off); }; step(); this.flow(still, off);
+    }
+    // The light in the charging cable has a canvas of its own, only as big as the cable: the big one with the car, the plants and the string lights would be drawn again 15 times a second with it, and that made a tablet lag
+    flow(still, off) {
+      const el = this.flowEl, G = this.go; if (!el || this.flowT || !G.flows) return; const [W, H] = this.c.size, V = this.c.view || [0, 0, W, H]; let t = 0, last = Date.now(), key = "";
+      const step = () => {
+        this.flowT = null; let g = el.getContext("2d"); if (!G.flows) { g.clearRect(0, 0, el.width, el.height); return; } if (!el.isConnected) return; const now = Date.now(); t += still ? 0 : clamp((now - last) / 1000, 0, 0.3); last = now;
+        if (!off()) {
+          const C = G.cable, xs = C.filter((_, i) => !(i % 2)), ys = C.filter((_, i) => i % 2), x = Math.floor(Math.min(...xs)) - 16, y = Math.floor(Math.min(...ys)) - 16, w = Math.ceil(Math.max(...xs)) + 16 - x, h = Math.ceil(Math.max(...ys)) + 16 - y, k = [x, y, w, h].join();
+          if (k !== key) { key = k; el.width = w; el.height = h; const pc = (v) => `${(v * 100).toFixed(4)}%`; Object.assign(el.style, { left: pc((x - V[0]) / V[2]), top: pc((y - V[1]) / V[3]), width: pc(w / V[2]), height: pc(h / V[3]), maskImage: "none", webkitMaskImage: "none" }); g = el.getContext("2d"); } else g.clearRect(0, 0, w, h);
+          g.save(); g.translate(-x, -y); G.current(g, C, t); g.restore();
+        }
+        this.flowT = setTimeout(step, still ? 30000 : off() ? 1500 : 83);
+      }; step();
     }
     floors(here, rooms) { if (!this.floorEl || !this.ready) return []; const F = (this.floor = this.floor || new Floors(this)); if (this.maskPic) F.mask = this.maskPic; F.clean(here, rooms); F.draw(this.floorEl.getContext("2d"), this.sky); return F.patches(this.sky).filter(([, m]) => F.carpet(...m)).map(([, m]) => m); }
     // Holidays: the class above does the work
