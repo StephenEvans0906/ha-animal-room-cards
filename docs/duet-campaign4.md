@@ -188,3 +188,10 @@ Report to reports/2027-01-01-R13b.md on duet-reports, with a blocker list at the
 ## R14. Final go / no-go on the release candidate (Jan 7, the last day's credit)
 The build Claude names in the queue: re-run R13a/R13b's repros, one full pass per app on the areas changed this week, upgrades
 from every store build, and a plain GO / NO-GO per app per store for the Jan 8-9 submission.
+
+New since R13b (built Jan 1; check these too):
+- Corkbark Pro live readings (Govee): temperature and humidity on each animal's list row, the "Off Target Now" card on Today, and the Low / High / % In Band line under each chart. Free shows none of it. A stale sensor says "Sensor Not Reporting", never In Range.
+- Corkbark and Leaflitter: buying Pro (or restoring it) brings back every animal or colony parked at the Free limit, with one toast and Undo. Anything archived by hand stays archived.
+- Corkbark Breeding: pairing clutch mates, or a parent with its own offspring, shows one warning line on the pairing row and the Odds view. It doesn't block the pairing.
+- Reptiles dashboard card (Siphon's dashboard): Corkbark's wording ("Feeding Not Tracked", "3 Days Ago", first feed date; "↑ $X vs Nov", a Fees row). The Fish and Isopod cards should be unchanged.
+- Store builds must have no Home Assistant link or text (the owner test builds read Home Assistant sensors; that isn't in scope for Duet).
