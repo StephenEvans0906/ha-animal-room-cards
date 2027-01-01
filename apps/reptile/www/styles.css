@@ -399,7 +399,7 @@ main .card .acts .btn { flex: 1 1 9rem; }
 @media (min-width: 600px) and (min-height: 500px) { .sheet.k-sheet .k-sheet-foot.acts, .sheet.k-full .k-sheet-foot.acts { bottom: calc(-1 * var(--k-sp4)); margin-bottom: calc(-1 * var(--k-sp4)); } .sheet .k-sheet-foot.acts { padding-bottom: var(--k-sp3); } }
 /* the shared kit's main list (step 8): rows and photo cards */
 .k-rows .k-row.k-card .k-row-av img, .k-pcard-ph img { display: block; }
-.k-stats.summary { margin: 0 0 var(--k-sp3); }
+.k-stats.summary { align-items: stretch; margin: 0 0 var(--k-sp3); } /* (equal tile heights: .summary above centers its items; Jan 1 2027) */
 .k-row-sub.ast::before, .k-row-sub.ast::after { display: none !important; content: none !important; }
 .acard .k-row-sub.ast { margin-top: 0; font-weight: 400; }
 main > .k-empty:first-child { margin-top: 0; } /* (the page already starts 12 under the bar, as the empty state does in every app) */

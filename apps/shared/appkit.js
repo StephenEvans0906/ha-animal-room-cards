@@ -217,7 +217,7 @@ button.k-row-main { align-self: stretch; min-height: 48px; cursor: pointer; }
   // Cards switch (.k-listhead, .k-view), then Siphon's rows (.k-row.k-card: the item's own photo as its 48px avatar, an emoji
   // when it has none) or big photo cards (.k-pcards of .k-pcard: the photo across the top, drawn art or the emoji without one).
   const LIST = `
-.k-stats, div.k-stats, button.k-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--k-sp2); box-sizing: border-box; width: 100%; margin: 0 0 var(--k-sp3); padding: 0; border: 0; background: none;
+.k-stats, div.k-stats, button.k-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: stretch; gap: var(--k-sp2); box-sizing: border-box; width: 100%; margin: 0 0 var(--k-sp3); padding: 0; border: 0; background: none;
   color: inherit; font: inherit; text-align: center; box-shadow: none; }
 button.k-stats { cursor: pointer; }
 .k-stats.k-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }

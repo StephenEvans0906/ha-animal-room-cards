@@ -159,7 +159,7 @@ button.k-row-main { align-self: stretch; min-height: 48px; cursor: pointer; }
   .k-full > .k-sheet-head { min-height: 64px; padding-top: 0; }
   :is(.k-sheet-foot, div.k-sheet-foot) { padding-bottom: var(--k-sp3); } .k-sheet .k-sheet-foot, .k-full .k-sheet-foot { bottom: calc(-1 * var(--k-sp4)); margin-bottom: calc(-1 * var(--k-sp4)); } /* (to the dialog's very bottom edge, over its padding) */
 }`+`
-.k-stats, div.k-stats, button.k-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--k-sp2); box-sizing: border-box; width: 100%; margin: 0 0 var(--k-sp3); padding: 0; border: 0; background: none;
+.k-stats, div.k-stats, button.k-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: stretch; gap: var(--k-sp2); box-sizing: border-box; width: 100%; margin: 0 0 var(--k-sp3); padding: 0; border: 0; background: none;
   color: inherit; font: inherit; text-align: center; box-shadow: none; }
 button.k-stats { cursor: pointer; }
 .k-stats.k-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -1907,7 +1907,7 @@ main .card .acts .btn { flex: 1 1 9rem; }
 @media (min-width: 600px) and (min-height: 500px) { .sheet.k-sheet .k-sheet-foot.acts, .sheet.k-full .k-sheet-foot.acts { bottom: calc(-1 * var(--k-sp4)); margin-bottom: calc(-1 * var(--k-sp4)); } .sheet .k-sheet-foot.acts { padding-bottom: var(--k-sp3); } }
 /* the shared kit's main list (step 8): rows and photo cards */
 .k-rows .k-row.k-card .k-row-av img, .k-pcard-ph img { display: block; }
-.k-stats.summary { margin: 0 0 var(--k-sp3); }
+.k-stats.summary { align-items: stretch; margin: 0 0 var(--k-sp3); } /* (equal tile heights: .summary above centers its items; Jan 1 2027) */
 .k-row-sub.ast::before, .k-row-sub.ast::after { display: none !important; content: none !important; }
 .acard .k-row-sub.ast { margin-top: 0; font-weight: 400; }
 main > .k-empty:first-child { margin-top: 0; } /* (the page already starts 12 under the bar, as the empty state does in every app) */
@@ -2132,7 +2132,7 @@ button.k-row-main { align-self: stretch; min-height: 48px; cursor: pointer; }
   .k-full > .k-sheet-head { min-height: 64px; padding-top: 0; }
   :is(.k-sheet-foot, div.k-sheet-foot) { padding-bottom: var(--k-sp3); } .k-sheet .k-sheet-foot, .k-full .k-sheet-foot { bottom: calc(-1 * var(--k-sp4)); margin-bottom: calc(-1 * var(--k-sp4)); } /* (to the dialog's very bottom edge, over its padding) */
 }`+`
-.k-stats, div.k-stats, button.k-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--k-sp2); box-sizing: border-box; width: 100%; margin: 0 0 var(--k-sp3); padding: 0; border: 0; background: none;
+.k-stats, div.k-stats, button.k-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: stretch; gap: var(--k-sp2); box-sizing: border-box; width: 100%; margin: 0 0 var(--k-sp3); padding: 0; border: 0; background: none;
   color: inherit; font: inherit; text-align: center; box-shadow: none; }
 button.k-stats { cursor: pointer; }
 .k-stats.k-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
