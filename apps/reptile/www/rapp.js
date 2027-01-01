@@ -7,7 +7,10 @@
   const CFG = Object.assign({ appName: "Corkbark", proName: "Corkbark Pro", freeAnimalLimit: 5, feedbackEmail: "" }, W.REPTILE_CONFIG || {});
   // file names start with the app's name: "corkbark-backup-2026-12-24.json"
   const SLUG = String(CFG.appName).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "reptiles";
+  // the Pro sheet's links (E9 #4): Apple's standard Terms Of Use (as the App Store listing), and this app's privacy page
+  const APPLE_EULA = "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/", PRIVACY_URL = "https://stephenevans0906.github.io/ha-animal-room-cards/reptile-privacy.html";
   const L = W.ReptileLogic, M = W.ReptileModel, S = W.ReptileStore;
+  const tidyName = (x) => String(x == null ? "" : x).replace(/[\u200B\u200C\u2060\uFEFF\u00AD\u200E\u200F\u202A-\u202E\u2066-\u2069]|(?<!\p{Extended_Pictographic}\uFE0F?)\u200D|\u200D(?!\p{Extended_Pictographic})/gu, "").replace(/[\u0000-\u001F\u007F]+/g, " ").replace(/\s+/g, " ").trim(); // (invisible and control characters out of a name: E10 #7, as Siphon's fishlogic.js cleanName)
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const $ = (id) => D.getElementById(id);
   const now = () => (W.__now ? W.__now() : Date.now());
@@ -41,8 +44,31 @@
   function startBilling() {
     const NP = W.Capacitor && W.Capacitor.Plugins && W.Capacitor.Plugins.NativePurchases;
     if (!storeBuild() || betaBuild() || billing || !W.ReptileBilling) return;
-    billing = W.ReptileBilling.create({ plugin: NP || null, storage: W.localStorage, ios: build.store === "ios", name: CFG.proName, freeName: `${CFG.appName} Free`, products: CFG.products, toast: (m) => toast(m), onChange: () => { render(); if (ui.sheet && ui.sheet.kind === "pro") openSheet("pro", { why: ui.sheet.why }); if (CB) CB.start().catch(() => {}); } });
-    billing.start().catch(() => {});
+    billing = W.ReptileBilling.create({ plugin: NP || null, storage: W.localStorage, ios: build.store === "ios", name: CFG.proName, freeName: `${CFG.appName} Free`, products: CFG.products, toast: (m) => toast(m), onChange: () => { render(); setTimeout(checkLapse, 0); if (ui.sheet && ui.sheet.kind === "pro") openSheet("pro", { why: ui.sheet.why }); if (CB) CB.start().catch(() => {}); } });
+    billingReady = billing.start().catch(() => {});
+  }
+  // E9 #6 (Stephen, Dec 31 2026): once Pro is off (a trial or a subscription ended), Free's limit on ACTIVE animals applies
+  // again, also to someone already over it. Nothing is deleted or hidden: the first time it applies (each start until it's
+  // done), the keeper picks which ${Gate.limit} stay active (the first ones to start with); the rest are parked in Archived
+  // Animals (archivedWhy "limit", as an import parks them), and Pro's Bring Back All returns them. Samples don't count.
+  let billingReady = null, lapseAsked = false;
+  const overLive = () => (model ? model.active.filter((a) => !a.sample) : []);
+  function checkLapse() {
+    if (lapseAsked || !model || Gate.isPro() || ui.sheet || (AU && AU.isBlocked && AU.isBlocked())) return;
+    const live = overLive();
+    if (live.length <= Gate.limit) return;
+    lapseAsked = true;
+    openSheet("lapse", { keep: new Set(live.slice(0, Gate.limit).map((a) => a.id)) });
+  }
+  function lapseKeep() {
+    const s = ui.sheet; if (!s || s.kind !== "lapse") return;
+    const live = overLive(), park = live.filter((a) => !s.keep.has(a.id));
+    if (s.keep.size > Gate.limit) { toast(`⚠️ ${s.keep.size} Picked: ${CFG.appName} Free Keeps ${Gate.limit}`); return; }
+    if (!park.length) { closeSheet(); return; }
+    run(() => {
+      for (const a of park) { const plan = L.update(db.forLogic(), { animal: a.name, changes: { archived: true, archivedWhy: "limit", archivedOn: today() } }, stamp(), zone(now())); if (!plan.result.ok) return { error: plan.result.error }; if (plan.updates[0]) plan.updates[0].item = a.uid; db.apply(plan); }
+      return { msg: `✅ ${live.length - park.length} Kept Active · ${IM() ? IM().plural(park.length, "Animal") : park.length} In Archived Animals: ${CFG.proName} Brings ${park.length === 1 ? "It" : "Them"} Back` };
+    }).then((ok) => { if (ok && ui.sheet && ui.sheet.kind === "lapse") closeSheet(); });
   }
   let AU = null, AUL = null; // store updates and What's New (appupdate.js, copied in by scripts/configure.js; tests 3130-3149)
   const ui = { tab: "animals", group: "all", animal: null, clutch: null, atab: "overview", more: null, logFilter: "all", logShow: 60, moneyShow: 40, sheet: null, open: null };
@@ -756,7 +782,7 @@
       after: `<ul class="firsthow"><li><b>1.</b> Add an animal: a name and species are all it needs.</li><li><b>2.</b> Log feeds, sheds, weights and misting on its page.</li><li><b>3.</b> Today shows what's due. Nothing leaves this phone.</li></ul>` })}</main>`;
     if (!m.animals.length) return appbar(CFG.appName, "", false, logo) + `<main><div class="empty first"><img class="hero-logo" src="img/corkbark.png" alt=""><h2>Welcome To ${esc(CFG.appName)}</h2><p>Snakes, lizards, frogs and more: feedings, sheds, weights, humidity and the freezer in one place.</p><div class="firstacts"><button type="button" class="k-btn pri btn acc wide" data-act="addanimal">➕ Add Your First Animal</button><button type="button" class="k-btn sec btn wide" data-act="samples">🧪 Try With Sample Animals</button><button type="button" class="k-btn sec btn wide" data-act="addfile">📥 Import A Spreadsheet</button></div><div><button type="button" class="link" data-act="more:backup">Restore From A Backup</button></div><ul class="firsthow"><li><b>1.</b> Add an animal: a name and species are all it needs.</li><li><b>2.</b> Log feeds, sheds, weights and misting on its page.</li><li><b>3.</b> Today shows what's due. Nothing leaves this phone.</li></ul></div></main>`;
     // (with the shared app kit: Search, Add and ⋮ More Options, the same three as Siphon's and Leaflitter's main tab)
-    const acts = `<button type="button" class="tbtn icon" data-act="search" aria-label="Search">🔍</button><button type="button" class="tbtn" data-act="addanimal">➕ Animal</button>${W.APPKIT ? `<button type="button" class="tbtn icon" data-act="mainmenu" aria-label="More Options" aria-haspopup="dialog">⋯</button>` : ""}`;
+    const acts = `<button type="button" class="tbtn icon" data-act="search" aria-label="Search">🔍</button><button type="button" class="tbtn" data-act="addanimal" aria-label="Add An Animal">➕ Animal</button>${W.APPKIT ? `<button type="button" class="tbtn icon" data-act="mainmenu" aria-label="More Options" aria-haspopup="dialog">⋯</button>` : ""}`;
     const arch = m.archived.length ? `<div class="foot"><button type="button" data-act="more:archived">Archived (${m.archived.length}) ›</button></div>` : "";
     if (!m.active.length) return appbar(CFG.appName, acts, false, logo) + `<main><div class="empty"><div class="ei">🗃️</div><h2>Every Animal Is Archived</h2><p>Archived animals keep their history.</p><button type="button" class="k-btn pri btn acc" data-act="addanimal">➕ Add An Animal</button></div>${arch}</main>`;
     // the type chips (only with more than one type), then the animals grouped by type under "All"
@@ -768,7 +794,7 @@
     const K = W.APPKIT, view = viewNow(), item = K ? (view === "cards" ? animalPCard : animalRow) : animalCard, wrap = (h) => (K ? `<div class="${view === "cards" ? "k-pcards" : "k-rows"}">${h}</div>` : `<div class="grid">${h}</div>`);
     // (Overdue counts feeds only, so it is never more than Feeds Due: late care is in Care Due; corkfix)
     const lateN = m.todayRows.filter((r) => r.kind === "feed" && r.state === "late").length;
-    const summary = K ? K.stats([[m.active.length, m.active.length === 1 ? "Animal" : "Animals"], [feeds, feeds === 1 ? "Feed Due" : "Feeds Due", feeds ? "warn" : ""], [lateN, lateN === 1 ? "Feed Overdue" : "Feeds Overdue", lateN ? "late" : ""], [Math.max(0, m.dueCount - feeds), "Care Due", m.dueCount - feeds > 0 ? "warn" : ""]], 'class="summary" data-act="tab" data-t="today" aria-label="Today: ' + `${m.dueCount} Due${looks ? `, ${looks} Need A Look` : ""}"`).replace('<button type="button" class="k-stats" class="summary"', '<button type="button" class="k-stats summary"') : `<button type="button" class="summary" data-act="tab" data-t="today"><span><b>${m.active.length}</b> ${m.active.length === 1 ? "Animal" : "Animals"}</span>${feeds ? `<span class="warn"><b>${feeds}</b> ${feeds === 1 ? "Feed" : "Feeds"} Due</span>` : ""}${m.dueCount - feeds > 0 ? `<span class="warn"><b>${m.dueCount - feeds}</b> Care Due</span>` : ""}${looks ? `<span class="late"><b>${looks}</b> Need A Look</span>` : ""}${!m.dueCount && !looks ? `<span class="ok">All Caught Up</span>` : ""}<span class="chev" aria-hidden="true">›</span></button>`;
+    const summary = K ? K.stats([[m.active.length, m.active.length === 1 ? "Animal" : "Animals"], [feeds, feeds === 1 ? "Feed Due" : "Feeds Due", feeds ? "warn" : ""], [lateN, lateN === 1 ? "Feed Overdue" : "Feeds Overdue", lateN ? "late" : ""], [Math.max(0, m.dueCount - feeds), "Care Due", m.dueCount - feeds > 0 ? "warn" : ""]], 'class="summary" data-act="tab" data-t="today" aria-label="Today: ' + `${m.dueCount} Due${lateN ? `, ${lateN} ${lateN === 1 ? "Feed" : "Feeds"} Overdue` : ""}${looks ? `, ${looks} Need A Look` : ""}. ${m.active.length} ${m.active.length === 1 ? "Animal" : "Animals"}"`).replace('<button type="button" class="k-stats" class="summary"', '<button type="button" class="k-stats summary"') : `<button type="button" class="summary" data-act="tab" data-t="today"><span><b>${m.active.length}</b> ${m.active.length === 1 ? "Animal" : "Animals"}</span>${feeds ? `<span class="warn"><b>${feeds}</b> ${feeds === 1 ? "Feed" : "Feeds"} Due</span>` : ""}${m.dueCount - feeds > 0 ? `<span class="warn"><b>${m.dueCount - feeds}</b> Care Due</span>` : ""}${looks ? `<span class="late"><b>${looks}</b> Need A Look</span>` : ""}${!m.dueCount && !looks ? `<span class="ok">All Caught Up</span>` : ""}<span class="chev" aria-hidden="true">›</span></button>`;
     let body = "";
     if (ui.group === "sale") body = `${wrap(onSale.map(item).join(""))}<button type="button" class="k-btn sec btn wide" data-act="salelist">📤 Share The For Sale List</button>`;
     else if (ui.group === "all" && present.length > 1) body = present.map((g) => `<div class="sect gsect${K ? " k-sect" : ""}" role="heading" aria-level="2">${K ? "" : `${g[3]} `}${esc(g[1])}</div>${wrap(m.active.filter((a) => a.group === g[0]).map(item).join(""))}`).join("");
@@ -898,7 +924,7 @@
     const mine = E.filter((e) => !e.fee && String(e.date || "").slice(0, 7) === ym).sort((a, b) => String(b.date).localeCompare(String(a.date)) || b.sk - a.sk);
     const lat = mine.slice(0, 4).map((e) => ({ ...e, cls: "lrow", icon: e.fz ? "🧊" : e.a && animalById(e.a) ? emoji(animalById(e.a)) : e.in ? "💵" : "🧾", attrs: `data-act="editlog" data-uid="${esc(e.uid)}" aria-label="${esc(`${e.title}, ${e.sub}, ${e.in ? "+" : "−"}${MK.usd(e.amt)}. Edit`)}"` }));
     const btns = `<div class="k-btns"><button type="button" class="k-btn sec" data-act="purchase">${K.icon("receipt", 20)}Purchase</button><button type="button" class="k-btn sec" data-act="sale">${K.icon("cash", 20)}Sale</button></div>`;
-    const latest = all.length ? `<div class="sect k-sect" role="heading" aria-level="2">Latest</div>${lat.length ? `<div class="k-group">${MK.latest(lat)}</div>` : `<div class="k-group"><div class="k-row"><span class="k-row-main"><span class="k-row-sub">Nothing Logged In ${esc(MK.label(ym))}</span></span></div></div>`}` : `<div class="empty"><div class="ei">💵</div><h2>No Money Logged Yet</h2><p>Log what you buy and sell to see where the money goes. Freezer purchases with a price count here too.</p><button type="button" class="k-btn pri btn acc" data-act="purchase">🧾 Log A Purchase</button></div>`;
+    const latest = all.length ? `<div class="sect k-sect" role="heading" aria-level="2">Latest</div>${lat.length ? `<div class="k-group">${MK.latest(lat)}</div>` : `<div class="k-group"><div class="k-row"><span class="k-row-main"><span class="k-row-sub">Nothing Logged In ${esc(MK.label(ym))}</span></span></div></div>`}` : `<div class="empty"><div class="ei">💵</div><h2>No Money Logged Yet</h2><p>Log what you buy and sell to see where the money goes. Freezer purchases with a price count here too.</p><button type="button" class="k-btn pri btn acc" data-act="purchase">🧾 Purchase</button></div>`;
     const every = ui.moneyAll ? `<div class="sect k-sect" role="heading" aria-level="2">All Money</div>${logRows(all.slice(0, ui.moneyShow))}${all.length > ui.moneyShow ? `<button type="button" class="k-btn sec btn wide" data-act="moneymore">Show More (${all.length - ui.moneyShow} Older)</button>` : ""}` : all.length ? `<button type="button" class="k-more" data-act="moneyall">See All Money ›</button>` : "";
     const nav = MK.nav(ym, model.today, E).replace(/data-kmonth=/g, 'data-act="kmonth" data-kmonth=');
     const chart = all.length ? `<div class="sect k-sect" role="heading" aria-level="2">${esc(ym.slice(0, 4))}</div>${MK.chart(E, ym, model.today).replace(/data-kmonth=/g, 'data-act="kmonth" data-kmonth=')}<div class="sect k-sect" role="heading" aria-level="2">Breakdown</div>${MK.breakdown(E, ym)}` : "";
@@ -910,7 +936,7 @@
     const box = (t, p) => `<div class="card"><div class="small muted">${t}</div><div class="stat3"><div><b class="ok">${M.money(p.in)}</b><span>In</span></div><div><b class="warn">${M.money(p.out)}</b><span>Spent</span></div><div><b class="${p.net >= 0 ? "ok" : "late"}">${p.net > 0 ? "+" : ""}${M.money(p.net)}</b><span>Net</span></div></div></div>`;
     const all = mo.spends.concat(mo.sales).sort((a, b) => (b.d.sortKey || 0) - (a.d.sortKey || 0));
     const shown = all.slice(0, ui.moneyShow);
-    return appbar("Money", `<button type="button" class="tbtn" data-act="purchase">🧾 Purchase</button><button type="button" class="tbtn" data-act="sale">💵 Sale</button>`) + `<main>${box("This Month", mo.month)}${box(`This Year (${yr})`, mo.year)}${box("All Time", mo.all)}<div class="sect" role="heading" aria-level="2">Transactions</div>${all.length ? logRows(shown) : `<div class="empty"><div class="ei">💵</div><h2>No Money Logged Yet</h2><p>Log what you buy and sell to see where the money goes. Freezer purchases with a price count here too.</p><button type="button" class="k-btn pri btn acc" data-act="purchase">🧾 Log A Purchase</button></div>`}${all.length > shown.length ? `<button type="button" class="k-btn sec btn wide" data-act="moneymore">Show More (${all.length - shown.length} Older)</button>` : ""}</main>`;
+    return appbar("Money", `<button type="button" class="tbtn" data-act="purchase">🧾 Purchase</button><button type="button" class="tbtn" data-act="sale">💵 Sale</button>`) + `<main>${box("This Month", mo.month)}${box(`This Year (${yr})`, mo.year)}${box("All Time", mo.all)}<div class="sect" role="heading" aria-level="2">Transactions</div>${all.length ? logRows(shown) : `<div class="empty"><div class="ei">💵</div><h2>No Money Logged Yet</h2><p>Log what you buy and sell to see where the money goes. Freezer purchases with a price count here too.</p><button type="button" class="k-btn pri btn acc" data-act="purchase">🧾 Purchase</button></div>`}${all.length > shown.length ? `<button type="button" class="k-btn sec btn wide" data-act="moneymore">Show More (${all.length - shown.length} Older)</button>` : ""}</main>`;
   }
   function moreScreen() {
     /*@test*/if (ui.more === "sync" && LINK) return LINK.screen(appbar);/*@end-test*/
@@ -930,7 +956,7 @@
     const fzs = [model.freezer.length ? model.freezer.map((f) => `${f.count} ${f.name}`).join(" · ") : FD && FD.moreSub() ? "" : "No Feeder Sizes Yet", FD ? FD.moreSub() : ""].filter(Boolean).join(" · ");
     const grp = (t, rows) => K ? `<div class="sect k-sect" role="heading" aria-level="2">${t}</div><div class="mlist k-group">${rows}</div>` : `<div class="sect" role="heading" aria-level="2">${t}</div><div class="card mlist" style="padding:0 4px">${rows}</div>`;
     // three short groups with one-line subtitles, not one 12-row list (flow review, test2401)
-    return appbar("More") + `<main>${grp("Your Room", `${item("freezer", "🧊", FD ? "Freezer & Feeders" : "Freezer", fzs)}${item("supplies", "🧴", "Supplies", model.supplies.length ? `${model.supplies.filter((x) => x.level !== "ok").length} Low Or Out · ${model.supplies.length} In All` : "Substrate, supplements, insects…")}${BR ? item("breeding", "🥚", "Breeding", BR.moreSub()) : ""}${item("archived", "🗃️", "Archived Animals", `${model.archived.length} Archived`)}`)}${grp("Guides & Printouts", `${item("guide", "📖", "Care Guide", "Temps and prey size for 1466 species")}${item("outage", "🔦", "Power Outage", "What to do when the heat goes off")}${item("sitter", "📋", "Pet Sitter Sheet", "A care plan to print or send")}${LB() ? item("labels", "🔖", "Enclosure Labels", "QR labels that open each animal") : ""}${GN ? item("genetics", "🧬", "Genetics Calculator", `${Gate.isPro() ? "" : "⭐ Pro · "}Ball python and leopard gecko odds`) : ""}`)}${grp("App", `${/*@test*/LINK && LINK.isOwner() ? item("sync", "🏠", esc(LINK.title), LINK.summary()) : /*@end-test*/""}${item("settings", "⚙️", "Settings", "Maintenance days, payday, reminders")}${item("backup", "💾", "Backup & Restore", "Backups, spreadsheets, imports")}${item("pro", "⭐", CFG.proName, Gate.isPro() ? "Unlocked" : realAnimals().length ? `Free: Up To ${Gate.limit} Active Animals${model.active.filter((a) => !a.sample).length > Gate.limit ? ` · You Have ${model.active.filter((a) => !a.sample).length}` : ""}` : "Restore A Purchase Or See What Pro Adds")}${item("feedback", "✉️", "Send Feedback", "Ideas, problems, questions")}${item("shareapp", "📤", `Share ${esc(CFG.appName)}`, "Send It To A Friend")}${W.AppUpdate ? `<button type="button" data-act="whatsnew"><span class="mi" aria-hidden="true">✨</span><span class="mt">What's New<span class="ms">Notes for recent versions</span></span><span class="chev" aria-hidden="true">›</span></button>` : ""}`)}<div class="sect" role="heading" aria-level="2">More From One More Tank Studio</div><div class="card mlist studio" style="padding:0 4px">${STUDIO.map((x) => `<button type="button" data-act="studio" data-id="${x.id}"><img class="sicon" src="${x.icon}" alt="" aria-hidden="true"><span class="mt">${esc(x.name)}<span class="ms">${esc(x.what)}</span></span>${(iosApp() ? x.iosUrl : x.url) ? `<span class="sbadge">${iosApp() ? "App Store" : "Google Play"} ›</span>` : `<span class="sbadge soon">Coming Soon</span>`}</button>`).join("")}</div><div class="foot"><div>${esc(CFG.appName)} by ${esc(CFG.developer || "One More Tank Studio")}</div><button type="button" data-act="buildline">${build ? (/*@test*/!storeBuild() ? `Test Build ${esc(build.number)} · ${esc(String(build.commit || "").slice(0, 7))}` : /*@end-test*/`${appVer ? `Version ${esc(appVer)} · ` : ""}Build ${esc(build.number)}`) : appVer ? `Version ${esc(appVer)}` : "Build Unknown"}</button><div>Your data stays on this phone.</div></div></main>`;
+    return appbar("More") + `<main>${grp("Your Room", `${item("freezer", "🧊", FD ? "Freezer & Feeders" : "Freezer", fzs)}${item("supplies", "🧴", "Supplies", model.supplies.length ? `${model.supplies.filter((x) => x.level !== "ok").length} Low Or Out · ${model.supplies.length} In All` : "Substrate, supplements, insects…")}${BR ? item("breeding", "🥚", "Breeding", BR.moreSub()) : ""}${item("archived", "🗃️", "Archived Animals", `${model.archived.length} Archived`)}`)}${grp("Guides & Printouts", `${item("guide", "📖", "Care Guide", "Temps and prey size for 1,466 species")}${item("outage", "🔦", "Power Outage", "What to do when the heat goes off")}${item("sitter", "📋", "Pet Sitter Sheet", "A care plan to print or send")}${LB() ? item("labels", "🔖", "Enclosure Labels", "QR labels that open each animal") : ""}${GN ? item("genetics", "🧬", "Genetics Calculator", `${Gate.isPro() ? "" : "⭐ Pro · "}Ball python and leopard gecko odds`) : ""}`)}${grp("App", `${/*@test*/LINK && LINK.isOwner() ? item("sync", "🏠", esc(LINK.title), LINK.summary()) : /*@end-test*/""}${item("settings", "⚙️", "Settings", "Maintenance days, payday, reminders")}${item("backup", "💾", "Backup & Restore", "Backups, spreadsheets, imports")}${item("pro", "⭐", CFG.proName, Gate.isPro() ? "Unlocked" : realAnimals().length ? `Free: Up To ${Gate.limit} Active Animals${model.active.filter((a) => !a.sample).length > Gate.limit ? ` · You Have ${model.active.filter((a) => !a.sample).length}` : ""}` : "Restore A Purchase Or See What Pro Adds")}${item("feedback", "✉️", "Send Feedback", "Ideas, problems, questions")}${item("shareapp", "📤", `Share ${esc(CFG.appName)}`, "Send It To A Friend")}${W.AppUpdate ? `<button type="button" data-act="whatsnew"><span class="mi" aria-hidden="true">✨</span><span class="mt">What's New<span class="ms">Notes for recent versions</span></span><span class="chev" aria-hidden="true">›</span></button>` : ""}`)}<div class="sect" role="heading" aria-level="2">More From One More Tank Studio</div><div class="card mlist studio" style="padding:0 4px">${STUDIO.map((x) => `<button type="button" data-act="studio" data-id="${x.id}"><img class="sicon" src="${x.icon}" alt="" aria-hidden="true"><span class="mt">${esc(x.name)}<span class="ms">${esc(x.what)}</span></span>${(iosApp() ? x.iosUrl : x.url) ? `<span class="sbadge">${iosApp() ? "App Store" : "Google Play"} ›</span>` : `<span class="sbadge soon">Coming Soon</span>`}</button>`).join("")}</div><div class="foot"><div>${esc(CFG.appName)} by ${esc(CFG.developer || "One More Tank Studio")}</div><button type="button" data-act="buildline">${build ? (/*@test*/!storeBuild() ? `Test Build ${esc(build.number)} · ${esc(String(build.commit || "").slice(0, 7))}` : /*@end-test*/`${appVer ? `Version ${esc(appVer)} · ` : ""}Build ${esc(build.number)}`) : appVer ? `Version ${esc(appVer)}` : "Build Unknown"}</button><div>Your data stays on this phone.</div></div></main>`;
   }
   // the studio's other apps, with their store pages (an app with no link yet says "Coming Soon")
   const STUDIO = [
@@ -2198,6 +2224,10 @@
       return sh(sale ? "Log A Sale" : "Log A Purchase") + `<label>What<input id="m_what" autocomplete="off" maxlength="120" autofocus value="${esc(s.what || "")}"></label><div class="row2"><label>${sale ? "Price $" : "Cost $"}<input id="m_price" inputmode="decimal" value="${esc(s.price != null ? s.price : "")}"></label><label>How Many <span class="opt">(Optional)</span><input id="m_count" inputmode="numeric"></label></div>${sale ? `<div class="row2"><label>Buyer <span class="opt">(Optional)</span><input id="m_buyer" autocomplete="off" maxlength="80"></label><label>Fees $ <span class="opt">(Optional)</span><input id="m_fee" inputmode="decimal"></label></div>` : ""}<label>Category</label><div class="pick" role="group">${(sale ? ["Animal", "Feeders", "Supplies", "Other"] : ["Supplies", "Food", "Enclosure", "Heat / Light", "Vet", "Animal", "Other"]).map((c, i) => `<button type="button" data-act="pickc" data-v="${esc(c)}" aria-pressed="${i === 0}">${esc(c)}</button>`).join("")}</div><label>For <span class="opt">(Optional)</span><select id="m_animal">${animalOpts(s.animalId || "", "General")}</select></label>${sale ? `<div id="m_archwrap">${archBox(s.animalId)}</div>` : ""}<div class="row2"><label>Date<input id="m_date" type="date" value="${td}" max="${td}"></label><div></div></div>${sale ? shipHtml(null, "m") : ""}<label>Note <span class="opt">(Optional)</span><textarea id="m_note" maxlength="500"></textarea></label>` + acts("Save");
     }
     // 📷 Add A Photo (test1322): the camera or the photo picker, then the same shrink / save either way
+    if (s.kind === "lapse") {
+      const live = overLive(), k = live.filter((a) => s.keep.has(a.id)).length, L0 = Gate.limit;
+      return sh(`Pick The ${L0} To Keep Active`) + `<p>${esc(CFG.proName)} is off now (a trial or a subscription ended), and ${esc(CFG.appName)} Free keeps <b>${L0} active animals</b>. You have ${live.length}.</p><p class="small">Pick the ${L0} to keep active. The rest go to Archived Animals with all their history: nothing is deleted, and ${esc(CFG.proName)} brings them all back in one tap.</p><p class="small" id="lapsen" aria-live="polite"><b>${k} Of ${L0} Picked</b></p><div class="list impick">${live.map((a) => `<label class="chk"><input type="checkbox" data-lapsepick="${esc(a.id)}" ${s.keep.has(a.id) ? "checked" : ""} ${!s.keep.has(a.id) && k >= L0 ? "disabled" : ""}>${esc(a.name)}${a.species ? ` <span class="muted small">${esc(a.species)}</span>` : ""}</label>`).join("")}</div><div class="acts"><button type="button" class="k-btn sec btn" data-act="lapsepro">⭐ See ${esc(CFG.proName)}</button><button type="button" class="k-btn pri btn acc" data-act="lapsekeep">Keep These ${k} Active</button></div><p class="muted small">Not now? It asks again the next time ${esc(CFG.appName)} starts.</p>`;
+    }
     if (s.kind === "photosrc") return sh("Add A Photo") + `<button type="button" class="k-btn sec btn wide" data-act="phcam" autofocus>📷 Take Photo</button><button type="button" class="k-btn sec btn wide" data-act="phlib">🖼️ Choose From Photos</button><div class="acts"><button type="button" class="k-btn sec btn" data-act="close">Cancel</button></div>`;
     if (s.kind === "fzitem") {
       const f = s.id ? model.allFreezer.find((x) => x.id === s.id) : null;
@@ -2223,9 +2253,9 @@
       const planLine = st.owned ? `Your Plan: Lifetime. Yours to keep, no renewal.${st.sub && !st.sub.willCancel ? ` You also have a subscription: cancel it with Manage Subscription so ${store} doesn't charge you again.` : ""}` : sub ? `Your Plan: ${sub.plan === "yearly" ? "Yearly" : sub.plan === "monthly" ? "Monthly" : "Subscription"}${sub.grace ? `. ${ios ? "The App Store" : "Google Play"} couldn't take the last payment: update it to keep ${CFG.proName}.` : sub.willCancel ? (day(sub.renews) ? `. Ends on ${day(sub.renews)}: it won't renew.` : ". It won't renew.") : day(sub.renews) ? `. Renews on ${day(sub.renews)}.` : `. Renews automatically until you cancel in ${store}.`}` : "";
       const plans = Gate.isPro() ? `<p class="ok"><b>⭐ ${esc(CFG.proName)} Is Unlocked. Thank You!</b></p>${proBack()}${planLine ? `<p class="muted small" id="proplan">${esc(planLine)}</p>` : ""}${sub && pr.lifetime ? `<button type="button" class="k-btn pri btn wide acc" data-act="probuy" data-v="lifetime" ${st.busy ? "disabled" : ""}>Upgrade To Lifetime: ${esc(pr.lifetime.price)}</button><p class="muted small">Buying Lifetime doesn't stop your subscription: cancel it with Manage Subscription afterwards.</p>` : ""}${st.sub ? `<button type="button" class="k-btn sec btn wide" data-act="promanage">Manage Subscription</button>` : ""}`
         : billing.pending ? `<p class="warn">⏳ Purchase pending: it unlocks as soon as ${store} confirms the payment.</p>`
-        : Object.keys(pr).length ? plan("yearly", "Yearly", "/ Year") + plan("monthly", "Monthly", "/ Month") + plan("lifetime", "Lifetime", "Once") + `<p class="muted small">Subscriptions renew until cancelled in ${store}. Cancel at least 24 hours before the end of a period to avoid the next charge.</p>`
+        : Object.keys(pr).length ? plan("yearly", "Yearly", "/ Year") + plan("monthly", "Monthly", "/ Month") + plan("lifetime", "Lifetime", "Once") + `${pr.yearly && pr.yearly.trial ? `<p class="muted small" id="protrial">Free for 7 days, then ${esc(pr.yearly.price)} per year unless you cancel before the trial ends.</p>` : ""}<p class="muted small">${ios ? "Payment is charged to your Apple Account. Subscriptions renew until cancelled in your Apple Account settings: cancel at least 24 hours before the end of a period to avoid the next charge." : "Subscriptions renew until cancelled. Cancel anytime in Google Play: Subscriptions."}</p>`
         : `<p class="muted">${esc(st.priceErr || `Loading prices from ${store}…`)}</p>`;
-      return sh(CFG.proName) + `${proPitch()}<p class="muted small">Archived animals don't count toward the limit.</p>${proWhy(s)}${plans}<div class="acts"><button type="button" class="k-btn sec btn" data-act="close">${Gate.isPro() ? "Close" : "Not Now"}</button><button type="button" class="k-btn sec btn" data-act="prorestore">Restore Purchase</button></div>`;
+      return sh(CFG.proName) + `${proPitch()}<p class="muted small">Archived animals don't count toward the limit.</p>${proWhy(s)}${plans}<div class="acts"><button type="button" class="k-btn sec btn" data-act="close">${Gate.isPro() ? "Close" : "Not Now"}</button><button type="button" class="k-btn sec btn" data-act="prorestore">Restore Purchase</button></div>${!Gate.isPro() && billing.canRedeem ? `<button type="button" class="k-btn sec btn wide" data-act="proredeem">Redeem A Code</button>` : ""}<p class="prolinks small">${ios ? `<button type="button" class="link" data-act="proterms">Terms Of Use</button><span aria-hidden="true"> · </span>` : ""}<button type="button" class="link" data-act="proprivacy">Privacy Policy</button></p>`;
     }
     if (s.kind === "pro" && betaBuild()) return sh(CFG.proName) + `${proPitch()}<p class="ok"><b>⭐ ${esc(CFG.proName)} Is Unlocked For Every Tester. Thank You For Testing!</b></p>${proBack()}<div class="acts"><button type="button" class="k-btn sec btn" data-act="close">Close</button></div>`;
     /*@test*/
@@ -2412,6 +2442,15 @@
       if (val("a_species") || !ui.sheet.id) upd();
     }
     const ma = $("m_animal"), mw = $("m_archwrap"); if (ma && mw) ma.addEventListener("change", () => { mw.innerHTML = archBox(ma.value); });
+    // after Pro ended: which animals stay active (E9 #6; never more than Free keeps)
+    $("sheethost").querySelectorAll("[data-lapsepick]").forEach((el) => el.addEventListener("change", () => {
+      const t = ui.sheet; if (!t || t.kind !== "lapse") return;
+      if (el.checked) { if (t.keep.size >= Gate.limit) { el.checked = false; toast(`⚠️ ${Gate.limit} Of ${Gate.limit} Picked: Untick One First`); return; } t.keep.add(el.dataset.lapsepick); } else t.keep.delete(el.dataset.lapsepick);
+      const y = $("sheethost").querySelector(".sheet") ? $("sheethost").querySelector(".sheet").scrollTop : 0;
+      openSheet("lapse", { keep: t.keep });
+      const sh2 = $("sheethost").querySelector(".sheet"); if (sh2) sh2.scrollTop = y;
+      const b = $("sheethost").querySelector(`[data-lapsepick="${String(el.dataset.lapsepick).replace(/["\\]/g, "\\$&")}"]`); if (b) b.focus({ preventScroll: true });
+    }));
     // the free limit's picks: which new animals stay active (never more than there's room for)
     $("sheethost").querySelectorAll("[data-impick]").forEach((el) => el.addEventListener("change", () => {
       const t = ui.sheet; if (!t || t.kind !== "import") return;
@@ -2565,9 +2604,9 @@
     if (s.kind === "animal") {
       // (a Name left as shown keeps the stored name exactly, "rex" and an older long name too: only a typed name is
       // capitalized and checked, R9 #9)
-      const a = s.id ? model.byId[s.id] : null, name = a && !changed("a_name") && a.name ? a.name : M.titleCase(val("a_name").replace(/\s+/g, " "));
+      const a = s.id ? model.byId[s.id] : null, name = a && !changed("a_name") && a.name ? a.name : M.titleCase(tidyName(val("a_name")));
       if (!name) return sheetErr("Name: Give The Animal A Name", "a_name");
-      const dup = model.animals.find((o) => o.name.toLowerCase() === name.toLowerCase() && (!a || o.id !== a.id));
+      const dup = model.animals.find((o) => tidyName(o.name).toLowerCase() === tidyName(name).toLowerCase() && (!a || o.id !== a.id));
       if (dup) return sheetErr(`Name: ${dup.name} Already Exists${dup.archived ? " (Archived)" : ""}`, "a_name");
       // Edit (D9 #5): a box the person didn't change keeps its stored value (old text included) and isn't checked again;
       // a save with nothing changed writes nothing
@@ -2687,8 +2726,9 @@
           db.apply(plan); return { msg: `Saved ${name}` };
         }
         if (ch.tgt) { Object.keys(ch.tgt).forEach((k) => { if (ch.tgt[k] == null) delete ch.tgt[k]; }); if (!Object.keys(ch.tgt).length) delete ch.tgt; }
-        // New Arrival Checklist: offered for an animal that arrived in the last two weeks (not one kept for years)
-        const on = acq || today(), offer = M.daysBetween(on, today()) <= 14;
+        // New Arrival Checklist: offered for an animal that arrived in the last two weeks (not one kept for years). With no
+        // Acquired date, a Last Fed or Last Shed ("Moving in an animal you already keep?") means it isn't new (E14 #10)
+        const on = acq || today(), offer = M.daysBetween(on, today()) <= 14 && (acq || (!lastFed && !lastShed));
         if (offer) { const ge = ch.guide && G() ? G().byId(ch.guide) : null; ch.arrival = { on, state: "offer", steps: M.arrivalSteps({ ...ch, feedMode: fmode }, ge, { others: model.active.length > 0 }), done: {} }; }
         const plan = L.update(db.forLogic(), { animal: name, add: true, changes: { ...ch, acquired: acq || today() } }, stamp(), zone(now()));
         if (!plan.result.ok) return { error: plan.result.error };
@@ -3666,7 +3706,7 @@
       case "outagelog": outageLog(); break;
       case "gpt": chartTap(el, ev); break;
       case "gstep": chartStep(el); break;
-      case "agroup": ui.group = el.dataset.g; render(); break;
+      case "agroup": { ui.group = el.dataset.g; render(); const b = $("app").querySelector(`[data-act="agroup"][data-g="${String(el.dataset.g).replace(/["\\]/g, "\\$&")}"]`); if (b) b.focus({ preventScroll: true }); break; } // (focus stays on the chip: E8 #2)
       case "kview": { const ok = W.APPKIT.pref(VIEW_KEY, el.dataset.kview) != null; render(); const b = $("app").querySelector(`[data-kview="${el.dataset.kview}"]`); if (b) b.focus({ preventScroll: true }); toast(ok ? `✅ Showing Animals As ${el.dataset.kview === "cards" ? "Photo Cards" : "A List"}` : "⚠️ Couldn't Keep That Choice On This Phone"); break; }
       case "studio": openStudio(id); break;
       case "whatsnew": if (!AUL) startUpdates(); if (AUL) AUL.openList().catch(() => toast("⚠️ Couldn't Open What's New")); else toast("⚠️ Couldn't Open What's New"); break;
@@ -3700,6 +3740,8 @@
       case "jobdone": jobDone(id, el.dataset.job); break;
       case "jobpause": jobPause(id, el.dataset.job); break;
       case "bringall": bringBackAll(); break;
+      case "lapsekeep": lapseKeep(); break;
+      case "lapsepro": openSheet("pro", { why: "lapse" }); break;
       case "unarchive": if (!Gate.canAddActive(model)) openSheet("pro", { why: "back" }); else setAnimal(id, { archived: false, archivedWhy: null, archivedOn: null }, `${animalById(id).name} Is Back`); break;
       case "photo": seeHint("first"); openSheet("photosrc", { id }); break;
       case "samples": addSamples(); break;
@@ -3739,6 +3781,9 @@
       case "export": doExport(); break;
       case "import": doImport(); break;
       case "probuy": if (billing) billing.buy(el.dataset.v).then(() => { if (ui.sheet && ui.sheet.kind === "pro") openSheet("pro", { why: ui.sheet.why }); }); break;
+      // the Pro sheet's links (E9 #4: Apple 3.1.2 wants the Terms Of Use and the Privacy Policy in the app) and Redeem A Code (E9 #8)
+      case "proterms": case "proprivacy": { const u = act === "proterms" ? APPLE_EULA : PRIVACY_URL; W.__lastOpen = u; const B = W.Capacitor && W.Capacitor.Plugins && W.Capacitor.Plugins.Browser; if (B && B.open) B.open({ url: u }).catch(() => toast("⚠️ Couldn't Open The Page: Check The Connection, Then Try Again")); else if (!W.__noDownload) W.open(u, "_system"); break; }
+      case "proredeem": if (billing) billing.redeem(); break;
       case "prorestore": if (billing) billing.restore().then(() => { if (ui.sheet && ui.sheet.kind === "pro") openSheet("pro", { why: ui.sheet.why }); }); break;
       case "promanage": { const NP = W.Capacitor && W.Capacitor.Plugins && W.Capacitor.Plugins.NativePurchases; if (build.store === "ios" && NP && NP.manageSubscriptions) NP.manageSubscriptions().catch(() => toast("⚠️ Couldn't Open Subscriptions: Open Settings, Tap Your Name, Then Subscriptions")); else { const u = iosApp() ? W.ReptileBilling.IOS_MANAGE : W.ReptileBilling.MANAGE(CFG.appId, (CFG.products || {}).sub); W.__lastOpen = u; if (!W.__noDownload) W.open(u, "_system"); } break; }
       /*@test*/
@@ -3909,6 +3954,7 @@
     startBilling();
     try { const A = W.Capacitor && W.Capacitor.Plugins && W.Capacitor.Plugins.App; if (A && A.getInfo) A.getInfo().then((i) => { if (i && i.version) { appVer = String(i.version).slice(0, 20); if (ui.tab === "more") render(); } }).catch(() => {}); } catch (e) { /* (no version: the build number alone) */ }
     render(); pushWidget();
+    Promise.resolve(billingReady).then(() => setTimeout(checkLapse, 0)); // (after the store's first answer: a Pro that came back isn't asked)
     if (GV && GV.start) GV.start(); // (Govee: listening from a cold start, not only once a sensor animal's page opens)
     // a save cut off last time (the app closed mid-save) was finished from its journal (rstore.js): said once, by name
     // damaged or unreadable data (rstore.js db.problems, Duet E13 #1): said at start, with the way to Backup & Restore

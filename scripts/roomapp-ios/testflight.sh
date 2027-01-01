@@ -70,3 +70,9 @@ echo "Signing and uploading to App Store Connect"
 xcodebuild -exportArchive -archivePath "$WORK/App.xcarchive" -exportOptionsPlist "$WORK/export.plist" -exportPath "$WORK/out" "${AUTH[@]}" > "$WORK/export.log" 2>&1 || { show "$WORK/export.log"; exit 1; }
 echo "$APP build $BUILD is with App Store Connect. Apple now processes it (usually 5 to 30 minutes)."
 node scripts/roomapp-ios/apple.js "$ID" wait "$BUILD"
+# A Pro For Everyone build (the shipped build.json or appconfig.js says so) is marked in TestFlight's What to Test, so
+# scripts/roomapp-ios/submit.js refuses to send it to App Review (E9 #3). If it can't be marked, this job fails.
+if grep -qsE '"proForAll": *true' "$BUILT/public/build.json" "$BUILT/public/appconfig.js"; then
+  echo "::warning::$APP build $BUILD is Pro For Everyone: TestFlight testers only, never App Review"
+  node scripts/roomapp-ios/apple.js "$ID" mark "$BUILD"
+fi

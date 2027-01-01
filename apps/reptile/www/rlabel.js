@@ -182,7 +182,7 @@
       }
       const tx = q ? qx + box + 8 : x + 14, tw = x + LAB.w - 12 - tx;
       let ty = y + 32;
-      const nm = fitText(f.name, 18, 10, tw, true);
+      const nm = fitText(win(f.name).trim() ? f.name : "Animal (Emoji Name)", 18, 10, tw, true); // (a name that prints as nothing, only emoji: E10 #10)
       ops.push({ t: "text", x: tx, y: ty, s: win(nm.t), size: nm.s, bold: true, color: "#111111" });
       ty += 16;
       f.lines.forEach((l, i) => {

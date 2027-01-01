@@ -24,6 +24,7 @@
 // coverage file (docs/launch/notes/<app>-ios-<version>.json) to pass. With --apply a failure stops it before Apple is
 // asked anything; a dry run prints it and fails at the end. Prints no key or token.
 const { APPS } = require("./listing.js");
+const ProGuard = require("../pro-build-guard.js");
 const BASE = "https://api.appstoreconnect.apple.com/";
 const PRODUCTS = { corkbark: ["reptile_pro", "reptile_pro_yearly", "reptile_pro_monthly"], leaflitter: ["isopod_pro", "isopod_pro_yearly", "isopod_pro_monthly"] };
 
@@ -53,7 +54,7 @@ function client({ fetch, token, appId, allowed = ALLOWED }) {
       const m = allowed.map((re) => re.exec(key)).find(Boolean);
       if (!m) throw new Error(`refused: ${key} isn't one of the submit requests`);
       if (m[1] && /^\d+$/.test(m[1]) && m[1] !== appId) throw new Error(`refused: ${key} is another app`);
-      if (key.startsWith("GET v1/builds") && !p.includes(`filter[app]=${appId}`)) throw new Error("refused: builds of another app");
+      if (key === "GET v1/builds" && !p.includes(`filter[app]=${appId}`)) throw new Error("refused: builds of another app");
       if (method === "PATCH" && key.startsWith("PATCH v1/builds/") && Object.keys(body.data.attributes).join() !== "usesNonExemptEncryption") throw new Error("refused: only export compliance is set on a build");
       const r = await fetch(BASE + p, { method, headers: { Authorization: "Bearer " + bearer(), ...(body ? { "Content-Type": "application/json" } : {}) }, body: body ? JSON.stringify(body) : undefined });
       if (r.status === 204) return {};
@@ -117,7 +118,7 @@ async function run({ app, apply = false, version = null, shots = null, build = n
   const g = gate({ app, version: VERSION, whatsNew, commit: commit || "HEAD" });
   for (const l of g.lines) log(l);
   if (!g.ok && apply) throw new Error("refused: the release notes don't account for every user-facing change (the notes check above); nothing was sent to Apple");
-  const api = client({ fetch, token, appId: A.id, allowed: ALLOWED.concat(first ? [] : VERSION_ALLOWED, pics ? SHOT_ALLOWED : []) });
+  const api = client({ fetch, token, appId: A.id, allowed: ALLOWED.concat(ProGuard.ALLOWED, first ? [] : VERSION_ALLOWED, pics ? SHOT_ALLOWED : []) });
   const a = (await api.call("GET", `v1/apps/${A.id}?fields[apps]=bundleId`)).data;
   if (!a || a.attributes.bundleId !== A.bundle) throw new Error(`refused: app ${A.id} isn't ${A.bundle}`);
   log(`${A.label} (${A.id}) iPhone ${VERSION}: App Review, ${apply ? "submitting" : "dry run, nothing is changed"}`);
@@ -151,6 +152,7 @@ async function run({ app, apply = false, version = null, shots = null, build = n
   const builds = ((await api.call("GET", `v1/builds?filter[app]=${A.id}&filter[preReleaseVersion.version]=${VERSION}&filter[processingState]=VALID&sort=-uploadedDate&limit=10`)).data || [])
     .filter((x) => Number(x.attributes.version) > 5000 && !x.attributes.expired && (!x.attributes.processingState || x.attributes.processingState === "VALID"));
   const b = builds.find((x) => build == null || x.attributes.version === String(build));
+  if (b) await ProGuard.check(api, b); // never a Pro For Everyone build (E9 #3)
   let notReady = null;
   if (!b) {
     if (first) throw new Error("no processed 1.0 build above 5000 yet (Codemagic's TestFlight build)");

@@ -660,7 +660,7 @@
 .k-group.iso-tbin { padding: 10px 12px 12px; }
 .iso-tbin.done .iso-tbn { color: var(--k-muted); } /* (no dimming: done stays 4.5:1; the ✓ and the strike-through say done, Duet E8 #6) */
 .iso-tbh { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
-.iso-tbn { all: unset; cursor: pointer; font-weight: 700; font-size: 17px; color: var(--k-ink); min-height: 40px; display: inline-flex; align-items: center; gap: 8px; overflow-wrap: anywhere; }
+.iso-tbn { all: unset; cursor: pointer; font-weight: 700; font-size: 17px; color: var(--k-ink); min-height: 48px; display: inline-flex; align-items: center; gap: 8px; overflow-wrap: anywhere; }
 .iso-tbn:focus-visible { outline: 2px solid var(--k-accent); outline-offset: 2px; border-radius: 6px; }
 .iso-tbok { white-space: nowrap; display: inline-flex; align-items: center; gap: 2px; font-size: 13px; font-weight: 600; color: var(--k-accent); }
 .k-btn.iso-tbdone { flex: none; min-height: 40px; padding: 0 14px; font-size: 15px; margin-left: auto; }
@@ -680,7 +680,7 @@
 .iso-remask h2 { display: flex; align-items: center; gap: 8px; }
 .iso-lt .iso-ltcols { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
 .iso-lt .iso-ltcols.multi { flex-wrap: wrap; overflow: visible; max-height: 40vh; overflow-y: auto; }
-.iso-lt .iso-ltcols > .k-chip { flex: none; min-height: 44px; display: inline-flex; align-items: center; gap: 4px; }
+.iso-lt .iso-ltcols > .k-chip { flex: none; min-height: 48px; display: inline-flex; align-items: center; gap: 4px; }
 .iso-lt .lsrow { margin: 4px 0 10px; }
 .iso-ltgrid { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
 .iso-ltgrid > .iso-ltk { flex: 1 0 max(96px, 6.6em); min-width: min-content !important; }

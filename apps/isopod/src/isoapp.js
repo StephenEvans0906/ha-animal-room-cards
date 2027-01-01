@@ -103,7 +103,7 @@
   };
   window.IsoPro = PRO;
   if (!TEST && !BETA && CFG.proOnSale && window.IsoBilling && P.NativePurchases) {
-    BILL = IsoBilling.create({ plugin: P.NativePurchases, storage: LS, ios: IOS, toast: (m) => toast(m), onChange: () => { render(); if (sheetOpen() && $("sheett").textContent.includes("Pro")) proSheet(true); if (CB) CB.start().catch(() => {}); } });
+    BILL = IsoBilling.create({ plugin: P.NativePurchases, storage: LS, ios: IOS, toast: (m) => toast(m), onChange: () => { render(); setTimeout(() => checkLapse(), 0); if (sheetOpen() && $("sheett").textContent.includes("Pro")) proSheet(true); if (CB) CB.start().catch(() => {}); } });
   }
   PRO.billing = () => BILL;
 
@@ -843,7 +843,47 @@
     } catch (e) { local.notify(); toast(`⚠️ Not ${how === "archive" ? "Archived" : "Deleted"}: ${(e && e.message) || e}`); }
   }
   // ---------- Bring Back All: the colonies an import put in Archived past the free limit (parked: "import") ----------
-  const parkedBins = () => store.lists.tanks.filter((it) => { const d = recOf(it); return d.archived && d.parked === "import"; });
+  // (parked "limit": kept in Archived when Pro ended, E9 #6; both come back the same way)
+  const parkedBins = () => store.lists.tanks.filter((it) => { const d = recOf(it); return d.archived && (d.parked === "import" || d.parked === "limit"); });
+  // ---------- E9 #6 (Stephen, Dec 31 2026): once Pro is off (a trial or a subscription ended), Free's limit on ACTIVE
+  // colonies applies again, also to someone already over it. Nothing is deleted or hidden: the first time it applies (each
+  // start until it's done) the keeper picks which stay active (the first ones to start with); the rest are parked in
+  // Archived (parked "limit") and Pro's Bring Back All returns them. Springtail cultures and samples don't count. ----------
+  let lapseAsked = false, lapseSt = null;
+  const lapseLive = () => store.lists.tanks.filter((x) => PRO.counts(x));
+  function checkLapse() {
+    if (lapseAsked || PRO.active || !Number.isFinite(PRO.limit) || sheetOpen() || (() => { try { return !!(AU && AU.isBlocked && AU.isBlocked()); } catch (e) { return false; } })()) return;
+    const live = lapseLive();
+    if (live.length <= PRO.limit) return;
+    lapseAsked = true;
+    lapseSt = { keep: new Set(live.slice(0, PRO.limit).map((x) => x.uid)) };
+    lapseSheet();
+  }
+  function lapseSheet() {
+    const live = lapseLive(), L0 = PRO.limit, keep = lapseSt.keep, k = live.filter((x) => keep.has(x.uid)).length;
+    sheet(`Pick The ${L0} To Keep Active`, `<p>Pro is off now (a trial or a subscription ended), and the free version keeps <b>${L0} active colonies</b>. You have ${live.length}.</p><p class="small">Pick the ${L0} to keep active. The rest go to Archived with all their details and history: nothing is deleted, and Pro brings them all back in one tap. Springtail cultures don't count.</p>
+      <p class="small" id="lapsen" aria-live="polite"><b>${k} Of ${L0} Picked</b></p><ul class="imcols impick">${live.map((x) => `<li><label class="chk"><input type="checkbox" data-lapsepick="${esc(x.uid)}" ${keep.has(x.uid) ? "checked" : ""} ${!keep.has(x.uid) && k >= L0 ? "disabled" : ""}>${esc(x.summary)}</label></li>`).join("")}</ul>
+      <button class="btn primary" id="lapsekeep">Keep These ${k} Active</button><button class="btn" id="lapsepro">⭐ See Pro</button><p class="muted small">Not now? It asks again the next time ${esc(CFG.appName)} starts.</p>`);
+    document.querySelectorAll("#sheetbody [data-lapsepick]").forEach((el) => { el.onchange = () => {
+      const u = el.dataset.lapsepick;
+      if (el.checked) { if (keep.size >= L0) { el.checked = false; toast(`⚠️ ${L0} Of ${L0} Picked: Untick One First`); return; } keep.add(u); } else keep.delete(u);
+      const y = $("sheetbody").scrollTop; lapseSheet(); $("sheetbody").scrollTop = y;
+      const b = [...document.querySelectorAll("#sheetbody [data-lapsepick]")].find((x) => x.dataset.lapsepick === u); if (b) b.focus({ preventScroll: true });
+    }; });
+    $("lapsekeep").onclick = () => lapseKeep();
+    $("lapsepro").onclick = () => proSheet(false, `The Free Version Keeps ${L0} Active Colonies: Pro Keeps Them All Active`);
+  }
+  async function lapseKeep() {
+    const live = lapseLive(), park = live.filter((x) => !lapseSt.keep.has(x.uid));
+    if (lapseSt.keep.size > PRO.limit) { toast(`⚠️ ${lapseSt.keep.size} Picked: The Free Version Keeps ${PRO.limit}`); return; }
+    if (!park.length) { closeSheet(); return; }
+    const was = snap(), t = Date.now();
+    try {
+      await local.run(async () => { await store.applyOps(park.map((b) => ({ op: "update", list: "tanks", uid: b.uid, description: JSON.stringify({ ...recOf(b), archived: true, parked: "limit", updated: t }) }))); });
+      local.notify(); closeSheet();
+      undoable(`✅ ${live.length - park.length} Kept Active · ${plural(park.length, "Colony", "Colonies")} In Archived: Pro Brings ${park.length === 1 ? "It" : "Them"} Back`, was);
+    } catch (e) { local.notify(); toast(`⚠️ Not Changed: ${(e && e.message) || e}`); }
+  }
   async function bringBackAll() {
     const bins = parkedBins();
     if (!bins.length) { toast("Nothing To Bring Back"); return; }
@@ -1006,20 +1046,28 @@
     const html = `${why && !PRO.active ? `<p class="pro-why" role="alert"><b>${esc(why)}</b></p>` : ""}<p>Free keeps <b>${PRO.limit} active colonies</b> with everything else but Claims And Holds. Pro is for bigger groves and sellers: unlimited colonies, Claims, Holds and Paid on your sales${cloudSetup() ? ", and Cloud Backup every night to Google Drive (restoring stays free)" : ""}.</p>
       <div class="muted">You have ${n} active ${n === 1 ? "colony" : "colonies"}. Springtail cultures and sample colonies don't count.</div>
       ${archPickHtml(why)}
-      ${plans.map(([k, a, b, c]) => store && !owned ? `<button class="btn plan" data-buy="${k}" ${busy || !b ? "disabled" : ""}><b>${a}</b><span>${esc(b || "Not Listed Yet")}${c ? ` · ${c}` : ""}</span></button>` : `<div class="plan"><b>${a}</b><span>${esc(b)}${c ? ` · ${c}` : ""}</span></div>`).join("")}
+      ${plans.map(([k, a, b, c]) => store && !owned ? `<button class="btn plan" data-buy="${k}" ${busy || !b ? "disabled" : ""}><b>${a}</b><span>${esc(b || (/Couldn't Reach/.test(BILL.state.priceErr || "") ? "Not Loaded" : "Not Listed Yet"))}${c ? ` · ${c}` : ""}</span></button>` : `<div class="plan"><b>${a}</b><span>${esc(b)}${c ? ` · ${c}` : ""}</span></div>`).join("")}
       <p class="muted" id="prostat">${esc(status)}</p>
       ${planLine ? `<p id="proplan">${esc(planLine)}</p>` : ""}
-      ${PRO.active && parkedBins().length ? `<button class="btn primary" id="pbback">♻️ Bring Back All ${parkedBins().length}</button><p class="muted small">${esc(plural(parkedBins().length, "colony", "colonies"))} your import put in Archived at the free limit.</p>` : ""}
+      ${PRO.active && parkedBins().length ? `<button class="btn primary" id="pbback">♻️ Bring Back All ${parkedBins().length}</button><p class="muted small">${esc(plural(parkedBins().length, "colony", "colonies"))} kept in Archived at the free limit.</p>` : ""}
       ${sub && life && life[2] ? `<button class="btn plan" id="pupgrade" data-buy="lifetime" ${busy ? "disabled" : ""}><b>Upgrade To Lifetime</b><span>${esc(life[2])}</span></button><p class="muted small">Buying Lifetime doesn't stop your subscription: cancel it with Manage Subscription afterwards.</p>` : ""}
       ${/*@test*/test ? `<button class="btn" id="pfree">${PRO.active ? "Preview Free Version" : "Show Pro Again"}</button>` : /*@end-test*/""}
       ${store ? `<button class="btn" id="prestore" ${busy ? "disabled" : ""}>Restore Purchase</button>${BILL.sub ? `<button class="btn" id="pmanage">Manage Subscription</button>` : ""}` : ""}
-      ${store ? `<p class="muted">Subscriptions renew until cancelled in your ${IOS ? "Apple Account settings" : "Google Play subscriptions"}. Payment is handled by ${IOS ? "Apple" : "Google"}.</p>` : ""}`;
+      ${store && !owned && BILL.canRedeem ? `<button class="btn" id="predeem">Redeem A Code</button>` : ""}
+      ${store && !owned && pr.yearly && pr.yearly.trial ? `<p class="muted" id="protrial">Free for 7 days, then ${esc(pr.yearly.price)} per year unless you cancel before the trial ends.</p>` : ""}
+      ${store ? `<p class="muted">${IOS ? "Payment is charged to your Apple Account. Subscriptions renew until cancelled in your Apple Account settings: cancel at least 24 hours before the end of a period to avoid the next charge." : "Subscriptions renew until cancelled. Cancel anytime in Google Play: Subscriptions. Payment is handled by Google."}</p>` : ""}
+      <p class="muted small prolinks">${IOS ? `<button type="button" class="link" id="pterms">Terms Of Use</button><span aria-hidden="true"> · </span>` : ""}<button type="button" class="link" id="pprivacy">Privacy Policy</button></p>`;
     if (redraw === true) { if (sheetOpen()) $("sheetbody").innerHTML = html; } else sheet(`⭐ ${BRAND} Pro`, html);
     archPickBind();
     /*@test*/const b = $("pfree"); if (b) b.onclick = () => { pref("previewFree", PRO.active ? "1" : null); closeSheet(); render(); toast(PRO.active ? "⭐ Pro On (Test Build)" : `Free Version: ${PRO.limit} Active Colonies`); };/*@end-test*/
     document.querySelectorAll("#sheetbody [data-buy]").forEach((el) => { el.onclick = () => BILL.buy(el.dataset.buy).then(() => proSheet(true)); });
     const pb = $("pbback"); if (pb) pb.onclick = () => bringBackAll();
     const rs = $("prestore"); if (rs) rs.onclick = () => BILL.restore().then(() => proSheet(true));
+    // the links Apple 3.1.2 wants in the app (E9 #4: Apple's standard Terms Of Use, as the listing), and Redeem A Code (E9 #8)
+    const web = (u) => { if (P.Browser && P.Browser.open) P.Browser.open({ url: u }).catch(() => toast("⚠️ Couldn't Open The Page: Check The Connection, Then Try Again")); else (window.__openUrl || ((x) => { window.open(x, "_blank", "noopener"); }))(u); };
+    const tm = $("pterms"); if (tm) tm.onclick = () => web("https://www.apple.com/legal/internet-services/itunes/dev/stdeula/");
+    const pv = $("pprivacy"); if (pv) pv.onclick = () => web("https://stephenevans0906.github.io/ha-animal-room-cards/isopod/privacy.html");
+    const rd = $("predeem"); if (rd) rd.onclick = () => BILL.redeem();
     // (an iPhone: Apple's own Manage Subscription screen when the plugin has it, else Apple's subscriptions page)
     const mg = $("pmanage"); if (mg) mg.onclick = () => { const NP = P.NativePurchases; if (IOS && NP && NP.manageSubscriptions) { NP.manageSubscriptions().then(() => BILL.check && BILL.check("manage"), () => toast("⚠️ Couldn't Open Subscriptions: Open Settings, Tap Your Name, Then Subscriptions")); return; } const u = IOS ? IsoBilling.IOS_MANAGE : IsoBilling.MANAGE(CFG.appId); if (window.__openUrl) window.__openUrl(u); else window.open(u, "_blank"); };
   }
@@ -1460,7 +1508,8 @@
     fitToast();
     $("boot").classList.add("hidden");
     widgetSoon(); remSoon(); weeklyReset(); setTimeout(() => { remCheck().catch(() => {}); }, 1200);
-    if (BILL) BILL.start().then(() => render(), () => {});
+    if (BILL) BILL.start().then(() => render(), () => {}).then(() => setTimeout(checkLapse, 0)); // (after the store's first answer)
+    else setTimeout(checkLapse, 0);
   }
   // Android Back: the app's sheet, then a card popup (its own Back history), then the Log sheet / other tabs, then leave
   // the app's own layers over the card, in Back's order (true: one closed)

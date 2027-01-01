@@ -133,7 +133,7 @@
     say("pronote", play ? (st.pending && !life && !sub ? "Siphon Pro unlocks as soon as Google Play confirms the payment."
         : life && sub ? "You also have a subscription: cancel it in Google Play so it doesn't renew."
         : sub && shown.includes("lifetime") ? "Buying Lifetime doesn't stop your subscription: cancel it in Google Play afterwards."
-        : !life && !sub && !shown.length && st.priceErr ? (/available on this phone/.test(st.priceErr) ? `⚠️ ${st.priceErr}` : `⚠️ Siphon Pro isn't listed in Google Play yet. ${/listed/.test(st.priceErr) ? "" : st.priceErr}`.trim()) : "")
+        : !life && !sub && !shown.length && st.priceErr ? (/available on this phone|Couldn't Reach/.test(st.priceErr) ? `⚠️ ${st.priceErr}` : `⚠️ Siphon Pro isn't listed in Google Play yet. ${/listed/.test(st.priceErr) ? "" : st.priceErr}`.trim()) : "")
       : Pr.reason === "beta" ? "Siphon Pro is unlocked for every beta tester. Thank you for testing!"
       : Pr.reason === "test" ? (Pr.active ? "This test build already has Siphon Pro. Buying works in the Google Play version." : "You're previewing the free version of this test build: tap Show Pro Again in " + (APPL ? "More → Siphon Pro" : "Backup & Phone Data → Siphon Pro") + " to switch back.")
       : "Siphon Pro can be bought in the version of Siphon from Google Play.");
@@ -144,6 +144,7 @@
     say("prodisclose", w ? w.terms : "");
     $("promanage").classList.toggle("hidden", !(play && sub));
     $("prorestore").classList.toggle("hidden", !play || life);
+    $("proredeem").classList.toggle("hidden", !(play && !life && !sub && billing && billing.canRedeem)); // (iPhone: an offer code; E9 #8)
     $("propaid").classList.toggle("hidden", !play);
   }
   // while Quick Tips or the Pro sheet is open, the page behind it can't be reached with Tab or a screen reader
@@ -1297,6 +1298,11 @@
   $("probuy").addEventListener("click", async () => {
     if (tooSoon("probuy") || !billing) return;
     await billing.buy(proPlan); proSheetShow();
+  });
+  $("proredeem").addEventListener("click", async () => {
+    if (tooSoon("proredeem") || !billing) return;
+    $("proredeem").disabled = true;
+    try { await billing.redeem(); } finally { $("proredeem").disabled = false; proSheetShow(); }
   });
   $("prorestore").addEventListener("click", async () => {
     if (tooSoon("prorestore") || !billing) return;
@@ -2964,7 +2970,8 @@
           toast({ message: `⏸️ ${h.folder}: A backup with ${plural(d.tanks, "tank")} and ${plural(d.log, "log entry", "log entries")}. Restore it, or tap Back Up Now to replace it`, duration: 9000 });
           return true;
         }
-        if (text) { await folder.forget().catch(() => {}); toast({ message: "⚠️ That File Isn't A Siphon Backup, So It Wasn't Used: Pick Another, Or Tap Back Up To Google Drive" }); return false; }
+        // (a backup from a newer version, or a cut-off one, says so: as Corkbark's and Leaflitter's apps/shared/cloudui.js, E10 #5)
+        if (text) { await folder.forget().catch(() => {}); const er = String((d && d.error) || ""); toast({ message: /newer version/i.test(er) ? "⚠️ This Backup Is From A Newer Version: Update The App First, Then Restore It" : (d && d.damaged) || /damaged|cut off/i.test(er) ? "⚠️ This Backup File Is Damaged Or Cut Off, So It Wasn't Used: Pick Another Copy" : "⚠️ That File Isn't A Siphon Backup, So It Wasn't Used: Pick Another, Or Tap Back Up To Google Drive" }); return false; }
         await folder.release();
       }
       if (restore) return true;
@@ -3022,7 +3029,7 @@
       const d = await folder.detail(b.dataset.name, FishStore.parseBackup);
       const el = $(`fbd${i}`); if (!el || !b.isConnected) return; // closed meanwhile
       if (d.ok) el.textContent = `${plural(d.tanks, "Tank")} · ${plural(d.log, "Log Entry", "Log Entries")}${d.supplies ? ` · ${plural(d.supplies, "Supply", "Supplies")}` : ""}${d.photos ? ` · ${plural(d.photos, "Photo")}` : ""}`;
-      else { el.textContent = "⚠️ Damaged: Can't be restored. Try an older copy."; b.title = String(d.error || ""); b.disabled = true; }
+      else { el.textContent = /newer version/i.test(String(d.error || "")) ? "⚠️ From A Newer Version: Update The App First" : `⚠️ Damaged: Can't Be Restored.${folder.health().file ? "" : " Try An Older Copy."}`; b.title = String(d.error || ""); b.disabled = true; }
       if (!b.querySelector(".cw").textContent.trim() && d.exported) b.querySelector(".cw").textContent = when(d.exported);
     }
   }

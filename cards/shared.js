@@ -873,6 +873,13 @@ class RoomCardBase extends HTMLElement {
     if (this._delBusy === uid) return; // a third quick tap
     this._delBusy = uid;
     const it = this._items(eid).find((x) => x.uid === uid);
+    // (where focus goes once the entry is gone: the next entry's Delete, else the one before, else the page's heading;
+    // a screen reader keeps its place in the log instead of starting again from the top: E8 #2)
+    try {
+      const all = [...this.shadowRoot.querySelectorAll("[data-del]")], k = all.findIndex((b) => b.dataset.del === uid), nb = k >= 0 ? all[k + 1] || all[k - 1] : null;
+      const q = (v) => String(v).replace(/["\\]/g, "\\$&");
+      this._wantFocus = { sel: nb ? `[data-del="${q(nb.dataset.del)}"]` : "h1, h2, [role=heading]", at: Date.now() };
+    } catch (e) { /* no page drawn */ }
     try {
       const res = it ? await this._removeItem(eid, it) : (await this._hass.callService("todo", "remove_item", { entity_id: eid, item: uid }), {});
       // a "marker didn't save" warning stays up instead of being replaced
@@ -1812,7 +1819,7 @@ class RoomCardBase extends HTMLElement {
       else if (kind === "num") { const n = v.replace("$", ""); if (!/^\d+(\.\d+)?$/.test(n)) { this._refuse(`${label} Must Be A Number`); return; } d[k] = +n; }
       else d[k] = v;
     }
-    if (JSON.stringify(d) === JSON.stringify(old)) { this._toast("No Changes"); s.editLog = null; this._render(); return; }
+    if (JSON.stringify(d) === JSON.stringify(old)) { this._toast("No Changes"); this._wantFocus = { sel: `[data-editlog="${String(s.editLog).replace(/["\\]/g, "\\$&")}"]`, at: Date.now() }; s.editLog = null; this._render(); return; }
     const why = this._editCheck(d, old); if (why) { this._toast(why); return; }
     const has = (o, k) => o[k] != null && o[k] !== "";
     const lost = this._editRequired(d, old).find((k) => has(old, k) && !has(d, k));
@@ -1822,7 +1829,7 @@ class RoomCardBase extends HTMLElement {
     try {
       const r = await this._commitEdit(eid, it, old, d, summary);
       if (r && r.error) { this._toast(r.error); this._render(); return; } // refused: the editor stays open
-      this._toast(`✅ Saved: ${summary}${noteTxt}${(r && r.note) || ""}`); s.editLog = null;
+      this._toast(`✅ Saved: ${summary}${noteTxt}${(r && r.note) || ""}`); this._wantFocus = { sel: `[data-editlog="${String(s.editLog).replace(/["\\]/g, "\\$&")}"]`, at: Date.now() }; s.editLog = null; // (focus back on the entry's Edit, as Cancel: E8 #2)
     } catch (e) { this._toast(`⚠️ Not Saved: ${e.message || e}`); }
     this._render();
   }

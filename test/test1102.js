@@ -22,7 +22,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const type = async (id, v) => { const el = D.getElementById(id); el.value = v; el.dispatchEvent(new w.Event("input", { bubbles: true })); await sleep(30); };
   await click('[data-act="tab"][data-t="more"]');
   const cnt = DATA.length;
-  assert.ok(new RegExp(`for ${cnt} species`).test($("main").textContent), "the More screen gives the real species count");
+  assert.ok(new RegExp(`for ${cnt.toLocaleString("en-US")} species`).test($("main").textContent), "the More screen gives the real species count");
   await click('[data-act="more:guide"]'); await sleep(30);
   assert.ok($('[data-act="ggroup"][data-g="Caecilian"]'), "a Caecilians chip");
   assert.strictEqual($('[data-act="ggroup"][data-g="Caecilian"]').textContent, "Caecilians");

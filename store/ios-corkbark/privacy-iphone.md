@@ -18,7 +18,13 @@ care, the freezer, supplies and money."
 > other apps. That copy is managed by you and Apple, not by us.
 >
 > Backups, spreadsheets, sheets and pictures leave the iPhone only when you save or share them, and go only where you send
-> them. Deleting the app deletes its data from the iPhone.
+> them. The weekly Automatic Backup stays in Corkbark's own storage on the iPhone unless you share it. Cloud Backup is not
+> part of the iPhone app. Deleting the app deletes its data from the iPhone.
+>
+> Govee Sensors (Corkbark Pro, optional) work on the iPhone as on Android: over Bluetooth, the iPhone listens for the
+> readings your Govee thermometers broadcast while the app is open (iOS asks for Bluetooth permission first), and the readings
+> stay on the iPhone, on that animal's record. With Govee Cloud, your Govee API key is kept on this iPhone only and sent only
+> to Govee (Govee's privacy policy) to list your sensors and read them; nothing about your animals is sent.
 >
 > Send Feedback opens an email you can read and edit first. Nothing is sent unless you send it.
 >

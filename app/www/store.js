@@ -14,6 +14,7 @@
   const BACKUP_FORMAT = "fish-room-backup";
   const BACKUP_VERSION = 1;
   const NAME_MAX = 200; // longest name kept (a tank, a supply, a livestock row)
+  const cut16 = (s, n) => { s = String(s); if (s.length <= n) return s; const c = s.charCodeAt(n - 1); return s.slice(0, c >= 0xD800 && c <= 0xDBFF ? n - 1 : n); }; // (a name cut to NAME_MAX never ends in half an emoji: E10 #8)
   // A log entry's line is built from its date, tank name, kind, what (each up to 200) and count / percent / price, so it can
   // be longer than a name: cutting it at 200 made a restored entry lose its count and price from the line (data safety
   // round trip, test780). It is still capped, so a crafted file can't bring in a huge line.
@@ -220,7 +221,7 @@
     const text = (o, k) => { if (o[k] !== undefined && o[k] !== null && typeof o[k] !== "string") delete o[k]; };
     if (typeof d.id === "number") d.id = String(d.id);
     for (const k of ["buyer", "note", "what", "notes"]) text(d, k);
-    if (typeof d.name === "string" && d.name.length > NAME_MAX) d.name = d.name.slice(0, NAME_MAX);
+    if (typeof d.name === "string" && d.name.length > NAME_MAX) d.name = cut16(d.name, NAME_MAX);
     // numbers: a price is a real amount, a percent is 0 to 100, a count is a whole non-negative number
     // (keepOld, Leaflitter's Restore: text is a number only when it plainly is one, "12.5"; "1e3", "0x10" or "Infinity"
     // stay as typed for its own checks, never $1,000 / $16. Siphon passes nothing and reads as before; R7)
@@ -254,7 +255,7 @@
         const n = num(g.count), isText = typeof g.count === "string" && !Number.isFinite(n);
         if (!isText && !(Number.isFinite(n) && n >= 0 && n <= 1e6)) g.count = 0;
       }
-      if (g.name.length > NAME_MAX) g.name = g.name.slice(0, NAME_MAX);
+      if (g.name.length > NAME_MAX) g.name = cut16(g.name, NAME_MAX);
     }
     // (a Last in another shape the card reads, "12/01/2026", is kept: ARC.oldDate)
     for (const g of d.equipmentList || []) { if (!unset(g.last) && !validDate(g.last) && !reads(A.oldDate, g.last)) delete g.last; days(g, "every"); }

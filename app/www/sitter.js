@@ -326,7 +326,7 @@
         add({ t: "rect", x: M, y: top, w: box, h: box, fill: col.tint, r: 4 });
         add({ t: "img", id: im.id, x: M + (box - w) / 2, y: top + (box - h) / 2, w, h });
       }
-      para2(tx, tw, it.name, 15, { bold: true }); y += 1;
+      para2(tx, tw, Jn.printable ? Jn.printable(it.name, `${it.word || "Pet"} (Emoji Name)`) : it.name, 15, { bold: true }); // (only emoji prints as nothing: E10 #10) y += 1;
       if (it.sub) para2(tx, tw, it.sub, 9.5, { color: col.soft });
       y += 4;
       const sect = (label, list, opt = {}) => {
@@ -449,7 +449,7 @@
 #sitterov .stchip[aria-pressed="true"]{background:var(--st-accent);border-color:var(--st-accent);color:var(--st-on)}#sitterov .stlinks{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 #sitterov .stbtn{min-height:48px;padding:10px 16px;border-radius:12px;border:1px solid var(--st-line);background:var(--st-card);color:var(--st-ink);font:inherit;font-weight:600;cursor:pointer}
 #sitterov .stbtn.p{background:var(--st-accent);border-color:var(--st-accent);color:var(--st-on)}#sitterov .stacts{display:flex;flex-wrap:wrap;gap:10px}#sitterov .stacts .stbtn{flex:1 1 140px}
-#sitterov .stprev{background:#fff;border-radius:8px;overflow:hidden;border:1px solid var(--st-line)}#sitterov .stprev svg{display:block;width:100%;height:auto}
+#sitterov .stprev{background:#fff;border-radius:8px;overflow:hidden;border:1px solid var(--st-line)}#sitterov .stprev svg{display:block;width:100%;height:auto}#sitterov .stprev .sthint{color:#555}
 #sitterov .stbtn:disabled{opacity:.45;cursor:default}#sitterov .stpager{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px}#sitterov details summary{min-height:48px;display:flex;align-items:center;cursor:pointer;font-weight:600}
 #sitterov .stsum{font-size:15px;margin:6px 0 0}#sitterov .stsum li{margin:2px 0}`;
   // Focus back where the sheet was opened from (screen readers). The opener is the focused element inside any shadow root

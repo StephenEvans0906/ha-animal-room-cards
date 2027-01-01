@@ -68,6 +68,7 @@ function mock(S) {
     if ((m = /^DELETE appScreenshots\/([\w-]+)$/.exec(key))) { S.shots = S.shots.filter((x) => x.data.id !== m[1]); return { ok: true, status: 204, json: async () => ({}) }; }
     // submit.js (test5411)
     if (key === "GET builds") return json(200, { data: S.builds });
+    if ((m = /^GET builds\/([\w-]+)\/betaBuildLocalizations$/.exec(key))) return json(200, { data: (S.betaLoc || {})[m[1]] || [] });
     if ((m = /^GET appStoreVersions\/([\w-]+)\/build$/.exec(key))) return S.onBuild[m[1]] ? json(200, { data: S.onBuild[m[1]] }) : json(404, { errors: [{ code: "NOT_FOUND", title: "no build" }] });
     if (key === `GET apps/${S.app.id}/inAppPurchasesV2`) return json(200, { data: S.iaps });
     if (key === `GET apps/${S.app.id}/subscriptionGroups`) return json(200, { data: S.groups.map((g) => ({ type: "subscriptionGroups", id: g.id, attributes: { referenceName: g.id } })) });
