@@ -3469,7 +3469,7 @@
     const msg = undoing ? "↩️ Restore Undone" : `✅ Restored ${info.counts.animals} ${info.counts.animals === 1 ? "Animal" : "Animals"} And ${info.counts.log} Log ${info.counts.log === 1 ? "Entry" : "Entries"}${info.counts.damaged ? ` · ${info.counts.damaged} Damaged ${info.counts.damaged === 1 ? "Record" : "Records"} Left Out` : ""}`;
     let capped = 0;
     const ok = await run(() => { db.lists = info.lists; db.settings = info.settings; if (!undoing) capped = capRestored(db.lists); return { msg: msg.slice(msg.indexOf(" ") + 1) + (capped ? cappedText(capped) : "") }; }, { noUndo: true, icon: msg.slice(0, msg.indexOf(" ")) });
-    /*@test*/if (ok && LINK) LINK.imported();/*@end-test*/
+    /*@test*/if (ok && LINK) LINK.imported(!undoing);/*@end-test*/
     if (ok) {
       // a newer backup has every photo (timeline); an older one has each animal's one photo
       const tlb = info.timeline || {};

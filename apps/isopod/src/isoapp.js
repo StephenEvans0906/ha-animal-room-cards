@@ -516,7 +516,7 @@
         }
         local.notify(); closeSheet();
         pref("restoredAt", String(Date.now()));
-        /*@test*/if (LINK) LINK.imported();/*@end-test*/
+        /*@test*/if (LINK) LINK.imported(true);/*@end-test*/
         if (from.cloud && CB) CB.restored().catch(() => {});
         toast({ message: `✅ Restored: ${c.tanks} ${c.tanks === 1 ? "Colony" : "Colonies"}, ${c.log} Log ${c.log === 1 ? "Entry" : "Entries"}${phNote}${remNote}`, duration: 12000, action: { text: "Undo Restore", action: undoRestore } });
       } catch (e) { $("rgo").disabled = false; toast(`⚠️ Not Restored: ${(e && e.message) || e}`); }

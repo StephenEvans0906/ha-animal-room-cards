@@ -1040,7 +1040,9 @@
       throw e;
     }
     // the phone is what's right now: the next sync (which asks first) makes Home Assistant match it
-    await store.backend.write(SyncFiles.STATE_FILE, JSON.stringify({ phoneWins: true, at: Date.now() })).catch(() => store.backend.write(SyncFiles.STATE_FILE, "").catch(() => {}));
+    // (keepHA: a restore never removes from Home Assistant what another device logged after the backup: the next sync
+    // copies it to this phone instead, E16 #3; Undo Last Import still makes Home Assistant match the phone)
+    await store.backend.write(SyncFiles.STATE_FILE, JSON.stringify({ phoneWins: true, keepHA: true, at: Date.now() })).catch(() => store.backend.write(SyncFiles.STATE_FILE, "").catch(() => {}));
     await store.backend.write("recount-owed.json", "").catch(() => {}); // a recount owed for the old data means nothing for the new
     await store.load();
     // the older copy was kept, but it holds just what this import brought back (Restore → Undo Last Import → Restore the same
@@ -1978,7 +1980,7 @@
   }
   function planText(r) {
     const c = r.counts, toHA = FishSync.describeLists(c.byList.toHA), toPh = FishSync.describeLists(c.byList.toPhone);
-    const lines = [r.phoneWins ? "Home Assistant will be changed to match this phone. This is what it will do:" : r.first ? "First sync. This is what it will do:" : "This sync would remove more than usual. Check it's what you expect:"];
+    const lines = [r.phoneWins && r.counts.kept != null ? `Home Assistant will be changed to match this restored phone, but nothing is removed from it${c.kept ? `: ${plural(c.kept, "record")} Home Assistant has that the backup doesn't (logged on another device since) ${c.kept === 1 ? "is" : "are"} copied to this phone` : ""}. This is what it will do:` : r.phoneWins ? "Home Assistant will be changed to match this phone. This is what it will do:" : r.first ? "First sync. This is what it will do:" : "This sync would remove more than usual. Check it's what you expect:"];
     lines.push(`• Home Assistant: ${toHA || "no changes"}`);
     lines.push(`• This phone: ${toPh || "no changes"}`);
     if (c.markers) lines.push(`• ${plural(c.markers, "removed item")} copied across`);

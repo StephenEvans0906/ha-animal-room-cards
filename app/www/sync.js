@@ -379,10 +379,13 @@
   // uncleaned: {list: {id: canon}} Home Assistant's records as they came, before cleaning (so "differs only by cleaning" isn't a conflict).
   // markAt: the time on deletion records a phone-wins plan makes (the import's time, so the same plan looks the same each
   // time it is worked out and the OK given to it goes through)
-  function planSync({ phone, ha, base, now = Date.now(), lostLists = null, phoneWins: phoneRules = false, skipIds = null, markAt = null, uncleaned = null }) {
+  // keepHA (with phoneWins, after a restore): nothing is removed from Home Assistant: a record it has that the phone
+  //   doesn't (logged on another device after the backup was made) is copied to the phone instead (Duet E16 #3)
+  function planSync({ phone, ha, base, now = Date.now(), lostLists = null, phoneWins: phoneRules = false, keepHA = false, skipIds = null, markAt = null, uncleaned = null }) {
     const haOps = [], phoneOps = [], notes = [];
     const n = () => ({ add: 0, update: 0, remove: 0 });
     const counts = { toHA: n(), toPhone: n(), conflicts: 0, markers: 0, byList: { toHA: {}, toPhone: {} } };
+    if (phoneRules && keepHA) counts.kept = 0;
     const per = (c, list) => { const k = c === counts.toHA ? "toHA" : "toPhone"; return (counts.byList[k][list] = counts.byList[k][list] || n()); };
     const B = base && base.lists ? base.lists : null;
     // records that can't be used (from the caller) plus those with an id but no name: left alone on both sides
@@ -460,7 +463,8 @@
           continue;
         }
         if (h && !p) {
-          if (was !== undefined && canon(h) === was) { drop(haOps, counts.toHA, list, h, phoneRules); if (phoneRules) markGone(list, id, h); }
+          if (phoneRules && keepHA) { copy(phoneOps, counts.toPhone, list, h, null); counts.kept = (counts.kept || 0) + 1; }
+          else if (was !== undefined && canon(h) === was) { drop(haOps, counts.toHA, list, h, phoneRules); if (phoneRules) markGone(list, id, h); }
           else { copy(phoneOps, counts.toPhone, list, h, null); if (mk) outlived.add(`${list}:${id}`); }
           continue;
         }
@@ -682,7 +686,8 @@
           }
         }
         const lost = lostLists.size > 0;
-        const plan = planSync({ phone: store.lists, ha, base, now, lostLists, phoneWins, skipIds: clean.skipIds, uncleaned: clean.uncleaned, markAt: phoneWins ? Number(st.at) || 1 : null });
+        const keepHA = phoneWins && st.keepHA === true;
+        const plan = planSync({ phone: store.lists, ha, base, now, lostLists, phoneWins, keepHA, skipIds: clean.skipIds, uncleaned: clean.uncleaned, markAt: phoneWins ? Number(st.at) || 1 : null });
         plan.notes.push(...clean.notes); plan.cleaned = clean.cleaned;
         const first = !base || lost;
         const nothing = !plan.haOps.length && !plan.phoneOps.length;

@@ -177,7 +177,7 @@
     // ---- sync ----
     function planText(r) {
       const c = r.counts, toHA = S.describeLists(c.byList.toHA), toPh = S.describeLists(c.byList.toPhone);
-      const lines = [r.phoneWins ? "Home Assistant will be changed to match this phone. This is what it will do:" : r.first ? "First sync. This is what it will do:" : "This sync would remove more than usual. Check it's what you expect:"];
+      const lines = [r.phoneWins && c.kept != null ? `Home Assistant will be changed to match this restored phone, but nothing is removed from it${c.kept ? `: ${plural(c.kept, "record")} Home Assistant has that the backup doesn't (logged on another device since) ${c.kept === 1 ? "is" : "are"} copied to this phone` : ""}. This is what it will do:` : r.phoneWins ? "Home Assistant will be changed to match this phone. This is what it will do:" : r.first ? "First sync. This is what it will do:" : "This sync would remove more than usual. Check it's what you expect:"];
       lines.push(`• Home Assistant: ${toHA || "no changes"}`);
       lines.push(`• This phone: ${toPh || "no changes"}`);
       if (c.markers) lines.push(`• ${plural(c.markers, "removed item")} copied across`);
@@ -392,7 +392,9 @@
     }
     // after a backup was restored on the phone: the phone is what's right, and the next sync asks before changing
     // Home Assistant to match it (Siphon's import does the same)
-    async function imported() { try { await lock(() => be().write(S.STATE_FILE, JSON.stringify({ phoneWins: true, at: Date.now() }))); } catch (e) { /* the next sync asks anyway */ } }
+    // (restored: a restore never removes from Home Assistant what another device logged after the backup: the next sync
+    // copies it to this phone instead, E16 #3; an undo still makes Home Assistant match the phone)
+    async function imported(restored) { try { await lock(() => be().write(S.STATE_FILE, JSON.stringify({ phoneWins: true, ...(restored === true ? { keepHA: true } : {}), at: Date.now() }))); } catch (e) { /* the next sync asks anyway */ } }
 
     // ---- the Sync section ----
     // k: the app's classes { card, head, muted, input, btn, primary, row }
