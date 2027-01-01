@@ -47,6 +47,7 @@
   const extras = (r, known) => { const o = {}; let n = 0; for (const k of Object.keys(r)) { if (known.has(k) || k === "__proto__" || n >= 40) continue; let t; try { t = JSON.stringify(r[k]); } catch (e) { continue; } if (t === undefined || t.length > 4000) continue; o[k] = JSON.parse(t); n++; } return o; };
   const KNOWN = new Set(["v", "b"]), KNOWN_E = new Set(["name", "note", "wants", "keep", "claims"]), KNOWN_C = new Set(["id", "what", "n", "size", "price", "state", "until", "at"]);
   const isDay = (t) => /^\d{4}-\d{2}-\d{2}$/.test(String(t || ""));
+  const p0date = (d) => (d && isDay(d.date) ? d.date : ""); // (a log entry's own day, when it has one)
   // a claim: {id, what (the Available List line), n (starters), size (ct each), price (each starter), state, until (a hold's
   // last day), at}; anything a newer build adds is kept
   const normClaim = (c) => {
@@ -279,6 +280,7 @@
       : sh ? `${kv("Shipped", sh.date ? pretty(sh.date) : "Yes")}${kv("Pack", sh.pack === "heat" ? "🔥 Heat Pack" : sh.pack === "cold" ? "❄️ Cold Pack" : "No Pack")}${kv("Carrier", sh.carrier || "")}${kv("Tracking", sh.track || "")}${kv("Shipping Charged", W.IsopodLogic.priceOf(sh.charged) > 0 ? money(W.IsopodLogic.priceOf(sh.charged)) : "")}${kv("Postage Paid", W.IsopodLogic.priceOf(sh.postage) > 0 ? money(W.IsopodLogic.priceOf(sh.postage)) : "")}<div class="iso-btns"><button class="k-btn sec iso-btn" data-isosaleform="ship">✏️ Change Shipping</button>${sh.track ? `<button class="k-btn sec iso-btn" id="sd_trkcopy">📋 Copy Tracking</button>` : ""}</div>`
       : `<div class="muted small">Not marked as shipped.</div><div class="iso-btns"><button class="k-btn sec iso-btn" data-isosaleform="ship">📦 Add Shipping</button></div>`;
     const doaBlock = f === "doa" ? `<div class="row2"><label>How Many Arrived Dead<input id="sd_dead" inputmode="numeric" autocomplete="off" placeholder="${p.qty ? `Of ${esc(String(p.qty))}` : "0"}" value="${esc(doa && doa.n != null ? doa.n : "")}"></label><label>Refund $ (Optional)<input id="sd_ref" inputmode="decimal" autocomplete="off" placeholder="0" value="${esc(doa && doa.refund ? doa.refund : "")}"></label></div>
+        <label>Refunded On<input id="sd_ddate" type="date" value="${esc(doa && isDay(doa.date) ? doa.date : today())}"></label>
         <label>Note (Optional)<input id="sd_dnote" maxlength="200" autocomplete="off" placeholder="Photo sent, box was cold, reshipped" value="${esc((doa && doa.note) || "")}"></label>
         <div class="iso-btns"><button class="k-btn sec iso-btn" data-isosaleform="">Cancel</button><button class="k-btn pri iso-btn gold" id="sd_doago">💾 Save DOA Report</button></div>`
       : doa ? `${kv("Reported", doa.date ? pretty(doa.date) : "")}${kv("Arrived Dead", doa.n != null ? `${fmtN(doa.n)}${p.qty ? ` Of ${fmtN(p.qty)}` : ""}` : "")}${kv("Refunded", W.IsopodLogic.priceOf(doa.refund) ? `${money(W.IsopodLogic.priceOf(doa.refund))} (In Money As A Refund)` : "")}${doa.note ? `<div class="notes">${esc(doa.note)}</div>` : ""}<div class="iso-btns"><button class="k-btn sec iso-btn" data-isosaleform="doa">✏️ Change</button><button class="k-btn sec iso-btn" id="sd_doadel">🗑️ Remove DOA Report</button></div>`
@@ -527,7 +529,7 @@
   }
   function typed(card) {
     const r = card.shadowRoot; if (!has(card._state.isoTool)) return false;
-    return ["bb_new", "bb_newwant", "bb_what", "bb_n", "sd_car", "sd_trk", "sd_in", "sd_post", "sd_dead", "sd_ref", "sd_dnote", "cl_who", "cl_size", "cl_price"].some((id) => { const el = r.getElementById(id); return el && el.value.trim() !== "" && el.value !== el.defaultValue; }) || (() => { const el = r.getElementById("bb_note"); return !!el && el.value !== el.defaultValue; })();
+    return ["bb_new", "bb_newwant", "bb_what", "bb_n", "sd_car", "sd_trk", "sd_in", "sd_post", "sd_dead", "sd_ref", "sd_ddate", "sd_dnote", "cl_who", "cl_size", "cl_price"].some((id) => { const el = r.getElementById(id); return el && el.value.trim() !== "" && el.value !== el.defaultValue; }) || (() => { const el = r.getElementById("bb_note"); return !!el && el.value !== el.defaultValue; })();
   }
   async function patch(card, uid, ch, msg) {
     const it = saleItem(card, uid); if (!it) { card._toast("⚠️ That Sale Isn't Here Any More"); return false; }
@@ -641,10 +643,16 @@
       const w = d.doa && typeof d.doa === "object" ? d.doa : null, noteEl = r.getElementById("sd_dnote");
       const note = w && w.note != null && noteEl && (noteEl.value === noteEl.defaultValue || noteEl.value === String(w.note)) ? w.note : g("sd_dnote").slice(0, 200);
       const refW = w ? LG.priceOf(w.refund) || 0 : 0;
-      const doa = { ...(w || {}), date: (w && w.date) || today(), n, ...(note ? { note } : {}) };
+      // (Duet E19 #5: the day it was refunded is a box, today at first, so a refund paid Dec 30 and typed Jan 2 counts in the
+      // year it was paid; a report being changed keeps its day unless the box is changed)
+      const dd = g("sd_ddate"), ddEl = r.getElementById("sd_ddate");
+      if (ddEl && dd && card._okDate && !card._okDate(dd, { label: "Refunded On" })) return;
+      if (ddEl && dd && p0date(d) && dd < p0date(d)) { card._refuse(`Refunded On Can't Be Before The Sale (${short(p0date(d))})`); return; }
+      const dDay = ddEl && dd && !(w && w.date && ddEl.value === ddEl.defaultValue) ? dd : (w && w.date) || dd || today();
+      const doa = { ...(w || {}), date: dDay, n, ...(note ? { note } : {}) };
       if (ref > 0) doa.refund = Math.round(ref * 100) / 100; else delete doa.refund;
       if (!note) delete doa.note;
-      if (w && LG.qtyOf(w.n) === n && refW === (doa.refund || 0) && String(w.note ?? "") === String(doa.note ?? "")) { s.isoSaleForm = ""; card._render(); card._toast("No Changes"); return; }
+      if (w && LG.qtyOf(w.n) === n && refW === (doa.refund || 0) && String(w.note ?? "") === String(doa.note ?? "") && String(w.date ?? "") === String(doa.date ?? "")) { s.isoSaleForm = ""; card._render(); card._toast("No Changes"); return; }
       // (a trade, a gift or a sale with no price has nothing to check a refund against: it may be real, so it's kept, and the
       // toast says plainly that it counts as Spent, Duet D2 L2)
       const refTxt = ref > 0 ? (dp > 0 ? ` · ${money(ref)} Refund In Money` : ` · ${money(ref)} Refund Counts As Spent In Money: No Price Was Logged`) : "";

@@ -211,7 +211,7 @@
       r.in += p; r.fees += +e.fee || 0; r.postage += +e.postage || 0; // (Pro shipping: Shipping Charged is in the price)
       if (e.isTrade) { r.trades++; continue; }
       r.sales++; r.sold += q;
-      if (p > 0 && q > 0) { r.paidQty += q; r.paidIn += p; }
+      if (p > 0 && q > 0) { r.paidQty += q; r.paidIn += Math.max(0, p - (+e.shipIn > 0 ? +e.shipIn : 0)); } // (Avg is per animal: not the Shipping Charged, Duet E19 #3)
     }
     for (const e of (m.spends || []).filter(inYr)) { if (e.refund) row(keyOf(e, true)).refunds += +e.price || 0; else row(keyOf(e, false)).buys += +e.price || 0; }
     const c2 = (v) => Math.round(v * 100) / 100;

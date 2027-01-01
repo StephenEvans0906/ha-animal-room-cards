@@ -476,7 +476,7 @@ const MONEY = {
     // items sold: the How Many of each sale (not trades); the average is over the sales that say how many and were paid
     // for ($0 gifts are left out of Avg Each)
     const counted = S.filter((e) => !e.isTrade && MONEY.qtyOf(e) > 0), paid = counted.filter((e) => +e.price > 0);
-    const items = counted.reduce((a, e) => a + MONEY.qtyOf(e), 0), paidN = paid.reduce((a, e) => a + MONEY.qtyOf(e), 0), itemsIn = MONEY.sum(paid);
+    const items = counted.reduce((a, e) => a + MONEY.qtyOf(e), 0), paidN = paid.reduce((a, e) => a + MONEY.qtyOf(e), 0), itemsIn = r2(MONEY.sum(paid) - paid.reduce((a, e) => a + MONEY.shipInOf(e), 0)); // (Avg Each is per animal: the Shipping Charged in a Total is left out, Duet E19 #3)
     // bought: the How Many of the purchases that say it (not orders still on their way or cancelled)
     const bought = P.reduce((a, e) => a + MONEY.boughtOf(e), 0);
     return { in: inn, spent, buys, fees, shipIn, postage, bought, net: Math.round((inn - spent) * 100) / 100, nSales: S.filter((e) => !e.isTrade).length, nTrades: S.filter((e) => e.isTrade).length, nBuys: P.filter((e) => !e.refund).length, nRefunds: P.filter((e) => e.refund).length, items, avg: paidN ? Math.round((itemsIn / paidN) * 100) / 100 : 0 };
@@ -1589,7 +1589,7 @@ class RoomCardBase extends HTMLElement {
       <div class="muted small meach" id="seach" aria-live="polite"></div>
       <label>${isTrade ? "Traded With" : "Buyer"} (Optional)<input id="sbuyer" maxlength="200" placeholder="${isTrade ? "Who you traded with" : "Who bought it"}"${pv("buyer")}${names.length ? ` list="sbuyer_l" autocomplete="off"` : ""}></label>${names.length ? `<datalist id="sbuyer_l">${names.slice(0, 80).map((x) => `<option value="${esc(x)}"></option>`).join("")}</datalist>` : ""}
       ${cfg.platforms ? this._suggestHtml("splatform", "Platform", "e.g. Facebook, AquaBid", cfg.platforms()) : ""}
-      ${cfg.fees ? `<label>Fees $ (Optional)<input id="sfee" inputmode="decimal" placeholder="Platform cut, shipping you paid"></label>` : ""}
+      ${cfg.fees ? `<label>Fees $ (Optional)<input id="sfee" inputmode="decimal" placeholder="${esc(cfg.feeHint || "Platform cut, shipping you paid")}"></label>` : ""}
       <label>Category<select id="scat">${cfg.cats.map((c) => `<option value="${esc(c)}" ${c === selCat ? "selected" : ""}>${esc(showLabel(c))}</option>`).join("")}</select></label>
       ${cfg.whatOptions ? "" : forHtml}
       <label>Note (Optional)<input id="snote"></label>${cfg.extraHtml || ""}
@@ -1610,9 +1610,11 @@ class RoomCardBase extends HTMLElement {
   _bindSale(cfg) {
     const r = this.shadowRoot, s = this._state;
     if (s.modal !== "sale") { s.salePlatSet = false; return; }
-    if (!s.salePlatSet) { s.salePlatSet = true; const pl = r.getElementById("splatform"); let lp = ""; try { lp = window.localStorage.getItem(this._salePlatKey()) || ""; } catch (e) { /* none kept */ } if (pl && !pl.value && lp) pl.value = lp.slice(0, 60); }
+    if (!s.salePlatSet) { s.salePlatSet = true; const pl = r.getElementById("splatform"); let lp = ""; try { lp = window.localStorage.getItem(this._salePlatKey()) || ""; } catch (e) { /* none kept */ } if (pl && !pl.value && lp && !(cfg.hasTrade && s.saleType === "Traded")) pl.value = lp.slice(0, 60); }
     r.getElementById("stype")?.addEventListener("change", (e) => {
       s.saleType = e.target.value;
+      // (a trade never takes the last sale's platform: a box still holding it is emptied, Duet E19 #2)
+      if (s.saleType === "Traded") { const pl = r.getElementById("splatform"); let lp = ""; try { lp = window.localStorage.getItem(this._salePlatKey()) || ""; } catch (e2) { /* none kept */ } if (pl && lp && pl.value === lp.slice(0, 60)) pl.value = ""; }
       const sf = r.getElementById("sfor"); if (sf) s.saleFor = sf.value;
       const sc = r.getElementById("scat"); if (sc) s.saleCat = sc.value;
       this._render();
@@ -1693,7 +1695,9 @@ class RoomCardBase extends HTMLElement {
       }
       this._feeOk = null;
       const ok = await cfg.onSubmit({ type, isTrade, what, isNew, qty: qn, price: pn, buyer, cat, forVal, note, date, platform, fee });
-      if (ok && platform) { try { window.localStorage.setItem(this._salePlatKey(), platform.slice(0, 60)); } catch (e) { /* kept next time */ } }
+      // (Duet E19 #2: the platform a sale was saved with is next time's, a cleared box included, so a cash sale at an expo
+      // isn't saved as eBay; a trade keeps what the last sale had and never takes it)
+      if (ok && type !== "Traded") { try { if (platform) window.localStorage.setItem(this._salePlatKey(), platform.slice(0, 60)); else window.localStorage.removeItem(this._salePlatKey()); } catch (e) { /* kept next time */ } }
       if (ok) { s.modal = null; s.saleType = "Sold"; s.saleFor = ""; s.saleCat = null; s.saleWhat = null; s.salePre = null; this._render(); }
     };
     r.getElementById("ssave")?.addEventListener("click", () => save());

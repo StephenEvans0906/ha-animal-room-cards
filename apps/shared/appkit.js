@@ -597,17 +597,17 @@ details.k-fsect > summary:focus-visible { outline: 2px solid var(--k-accent); ou
   const tileFit = (s) => (String(s).length > 7 ? " k-long k-longer" : String(s).length > 5 ? " k-long" : "");
   function sums(entries, ym) {
     // (R11: a trade (trade: true) is counted as a Trade, not a Sale; a sale's fee (fee: true) isn't a Purchase, as See All Money)
-    const o = { in: 0, spent: 0, nIn: 0, nOut: 0, nTr: 0, nFee: 0 };
-    for (const e of entries) if (String(e.date || "").slice(0, 7) === ym) { if (e.in) { o.in += +e.amt || 0; if (e.trade) o.nTr++; else o.nIn++; } else { o.spent += +e.amt || 0; if (e.fee) o.nFee++; else o.nOut++; } }
+    const o = { in: 0, spent: 0, nIn: 0, nOut: 0, nTr: 0, nFee: 0, nRef: 0 };
+    for (const e of entries) if (String(e.date || "").slice(0, 7) === ym) { if (e.in) { o.in += +e.amt || 0; if (e.trade) o.nTr++; else o.nIn++; } else { o.spent += +e.amt || 0; if (e.fee) o.nFee++; else if (e.refund) o.nRef++; else o.nOut++; } } // (a refund, refund: true, isn't a Purchase: Duet E19 #9)
     o.in = Math.round(o.in * 100) / 100; o.spent = Math.round(o.spent * 100) / 100; o.net = Math.round((o.in - o.spent) * 100) / 100;
     return o;
   }
   // a change against last month: "↑ 20% vs Nov", "↓ $12 vs Nov", or a plain line when there's nothing to compare
   function vs(cur, prev, prevYm, kind, fallback) {
     const mon = MONTHS[+prevYm.slice(5) - 1].slice(0, 3);
-    if (!prev.nIn && !prev.nOut && !prev.nTr && !prev.nFee) return fallback;
+    if (!prev.nIn && !prev.nOut && !prev.nTr && !prev.nFee && !prev.nRef) return fallback;
     // nothing logged this month yet (the morning of the 1st): its plain line, never "↓ 100% vs Dec" against a whole month (E2 #6)
-    if (!cur.nIn && !cur.nOut && !cur.nTr && !cur.nFee) return fallback;
+    if (!cur.nIn && !cur.nOut && !cur.nTr && !cur.nFee && !cur.nRef) return fallback;
     const c = cur[kind], p = prev[kind], d = Math.round((c - p) * 100) / 100;
     if (!d) return `Same As ${mon}`;
     const arrow = d > 0 ? "↑" : "↓";
@@ -623,8 +623,8 @@ details.k-fsect > summary:focus-visible { outline: 2px solid var(--k-accent); ou
   const monthNav = (ym, today, first) => `<div class="k-month" role="group" aria-label="Month"><button type="button" class="k-hbtn tonal" data-kmonth="${ymAdd(ym, -1)}" aria-label="Previous Month" ${first !== undefined && ym <= firstYm(first, today) ? "disabled" : ""}>${icon("back")}</button><span class="k-month-l" role="heading" aria-level="2">${moneyLabel(ym)}</span><button type="button" class="k-hbtn tonal" data-kmonth="${ymAdd(ym, 1)}" aria-label="Next Month" ${ym >= String(today).slice(0, 7) ? "disabled" : ""}>${icon("next")}</button></div>`;
   function moneyTiles(entries, ym) {
     const c = sums(entries, ym), pYm = ymAdd(ym, -1), p = sums(entries, pYm), q = (n, a, b) => `${n} ${n === 1 ? a : b}`;
-    const both = (x, y) => [x, y].filter(Boolean).join(" · ");
-    const inN = both(c.nIn ? q(c.nIn, "Sale", "Sales") : "", c.nTr ? q(c.nTr, "Trade", "Trades") : ""), outN = both(c.nOut ? q(c.nOut, "Purchase", "Purchases") : "", c.nFee ? q(c.nFee, "Fee", "Fees") : "");
+    const both = (...x) => x.filter(Boolean).join(" · ");
+    const inN = both(c.nIn ? q(c.nIn, "Sale", "Sales") : "", c.nTr ? q(c.nTr, "Trade", "Trades") : ""), outN = both(c.nOut ? q(c.nOut, "Purchase", "Purchases") : "", c.nFee ? q(c.nFee, "Fee", "Fees") : "", c.nRef ? q(c.nRef, "Refund", "Refunds") : "");
     return `<div class="k-stats k-3 k-money">`
       + `<div class="k-stat"><span class="k-stat-n${c.in ? " ok" : ""}${tileFit(tileUsd(c.in))}">${tileUsd(c.in)}</span><span class="k-stat-l">In</span><span class="k-stat-s">${vs(c, p, pYm, "in", inN || "Nothing Sold")}</span></div>`
       + `<div class="k-stat"><span class="k-stat-n${tileFit(tileUsd(c.spent))}">${tileUsd(c.spent)}</span><span class="k-stat-l">Spent</span><span class="k-stat-s">${vs(c, p, pYm, "spent", outN || "Nothing Bought")}</span></div>`

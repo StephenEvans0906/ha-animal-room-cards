@@ -232,6 +232,13 @@ class IsopodRoomCard extends RoomCardBase {
     // a changed event must have what that event needs (a Count Update its count, a sale its price)
     const miss = (I_EV_REQ[d.event] || []).find((k) => !has(k));
     if (miss && d.event !== old.event) return `⚠️ ${I_EV_LBL[miss] || miss} Can't Be Empty For ${d.event}`;
+    // (Duet E19 #4: a Total changed here keeps the Sale and DOA forms' rules: never under the Shipping Charged it includes,
+    // nor under its refund)
+    if ((d.event === "Sold" || d.event === "Traded") && String(d.price ?? "") !== String(old.price ?? "")) {
+      const tot = priceOf(d.price) || 0, ch = d.ship && typeof d.ship === "object" ? priceOf(d.ship.charged) || 0 : 0, rf = d.doa && typeof d.doa === "object" ? priceOf(d.doa.refund) || 0 : 0;
+      if (ch > 0 && ch > tot) return `⚠️ Shipping Charged Can't Be More Than Total Received: This Sale Charged ${fmtMoney(ch)} Shipping, So The Total Can't Be Under ${fmtMoney(ch)}`;
+      if (rf > 0 && rf > tot) return `⚠️ The Refund Can't Be More Than The Sale: ${fmtMoney(rf)} Was Refunded, So The Total Can't Be Under ${fmtMoney(rf)}`;
+    }
     return "";
   }
   async _saveLogEdit() {
@@ -1583,6 +1590,8 @@ class IsopodRoomCard extends RoomCardBase {
     return {
       prefill: (forVal) => this._salePrefill(forVal),
       extraHtml: this._shipHtml(),
+      // (Duet E19 #8: with Pro's Postage Paid box beside it, Fees is the platform's cut only, so postage isn't counted twice)
+      ...(this._proShip() ? { feeHint: "Platform or auction cut" } : {}),
       hasTrade: true,
       cats: I_SALE_CATS,
       forLabel: "Bin",
