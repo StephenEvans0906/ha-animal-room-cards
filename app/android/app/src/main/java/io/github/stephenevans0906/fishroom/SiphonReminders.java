@@ -248,6 +248,9 @@ public class SiphonReminders {
                 if (r == null || covered(q, r, d.optString("date"))) continue; // already ticked (today, or since it became due)
                 postTask(ctx, p, r, false); n++;
             }
+            // a day with more due than get their own: the most overdue have one each, the rest are one "+N More Due Today"
+            int more = d.optInt("more", 0);
+            if (more > 0 && n > 0) { postMore(ctx, more); n++; }
         }
         postSummary(ctx, d, single, n == 0 && !single ? -1 : n, true);
     }
@@ -315,6 +318,14 @@ public class SiphonReminders {
             .setGroup(GROUP).setGroupAlertBehavior(Notification.GROUP_ALERT_SUMMARY).setContentIntent(act(ctx, ACTION_UNDO, row))
             .setAutoCancel(true).setTimeoutAfter(LOGGED_MS).setDeleteIntent(act(ctx, ACTION_TIDY, row));
         try { nm(ctx).notify(TAG_TASK + row.optString("key"), ID_TASK, b.build()); } catch (Exception e) { /* nothing to show */ }
+    }
+
+    /** "+N More Due Today": the rest of a busy day's tasks, one notification that opens Today (Log It is there). */
+    static void postMore(Context ctx, int more) {
+        Notification.Builder b = base(ctx).setContentTitle("+" + more + " More Due Today").setContentText("Open Siphon to see them on Today.")
+            .setGroup(GROUP).setGroupAlertBehavior(Notification.GROUP_ALERT_SUMMARY).setSortKey("zzzz")
+            .setContentIntent(openApp(ctx, ID_TASK)).setAutoCancel(true).setWhen(System.currentTimeMillis()).setTimeoutAfter(TASK_MS);
+        try { nm(ctx).notify(TAG_TASK + "~more", ID_TASK, b.build()); } catch (Exception e) { /* nothing to show */ }
     }
 
     /** A short notice in a task's place (Undo after Siphon already logged it, or a Log It that couldn't be saved). */

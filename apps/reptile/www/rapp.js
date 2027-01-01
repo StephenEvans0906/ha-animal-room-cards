@@ -419,7 +419,7 @@
   // after a time-zone change ReminderZoneReceiver.java moves it to that time where the phone is now (test1930).
   const REM_DAYS = 14, QUIET_FROM = 22, QUIET_TO = 7, REM_IDS = [7100, 7101, 7102, 7103, 7104, 7105, 7106], REM_FEED = "cb-feed", REM_CARE = "cb-care";
   // per animal and day (stable, so a new plan replaces rather than adds): a number from "a|<animal>|<day>" (FNV-1a)
-  const REM_GROUP = "corkbark.reminders", REM_CAP = 30, REM_BUDGET = 60, REM_SAVED = "corkbark/pref.remids";
+  const REM_GROUP = "corkbark.reminders", REM_CAP = 5, REM_BUDGET = 60, REM_SAVED = "corkbark/pref.remids";
   const remId = (k) => { let h = 2166136261; for (const c of String(k)) { h ^= c.codePointAt(0); h = Math.imul(h, 16777619) >>> 0; } return 200000000 + (h % 1900000000); };
   const remSaved = () => { try { const v = JSON.parse(W.localStorage.getItem(REM_SAVED) || "[]"); return Array.isArray(v) ? v.filter((x) => Number.isInteger(x)) : []; } catch (e) { return []; } };
   const remSave = (ids) => { try { W.localStorage.setItem(REM_SAVED, JSON.stringify(ids.slice(0, 200))); } catch (e) { /* the plugin's own list is checked too */ } };
@@ -470,7 +470,7 @@
         .sort((p, q) => (p.a ? 0 : 1) - (q.a ? 0 : 1) || q.late - p.late || String(p.a ? p.a.name : "").localeCompare(String(q.a ? q.a.name : "")));
       const shown = items.slice(0, REM_CAP), more = items.length - shown.length, animals = items.filter((x) => x.a).length;
       const sum = !ios && shown.length > 1; // (iPhone stacks a thread by itself; a summary there would be one more notification)
-      if (!r.each || left < shown.length + (sum ? 1 : 0)) {
+      if (!r.each || left < shown.length + (sum ? 1 : 0) + (more ? 1 : 0)) {
         // the day's one notification (the default), or One Per Animal with the budget used up by nearer days: no buttons
         if (left < 1) break;
         out.push(note({ id: idOf(`day|${day}`), title: animals ? `${animals} ${animals === 1 ? "Animal" : "Animals"} Due Today` : "Freezer Needs Restocking", body: remParts(rows).join(" "), extra: base }));
@@ -489,13 +489,15 @@
         }
         out.push(note({ id: idOf(it.a ? `a|${it.a.id}|${day}` : `fz|${day}`), title: it.a ? `${it.a.name}: ${n} ${n === 1 ? "Thing" : "Things"} Due Today` : "Freezer Needs Restocking", body: remParts(it.rs).join(" "), extra, ...(btn ? { actionTypeId: btn } : {}) }));
       });
+      // the rest of a busy day: one "+N More Due Today" of its own, on iPhone too (Siphon's rule; Stephen, Jan 1 2027)
+      if (more) out.push(note({ id: idOf(`more|${day}`), title: `+${more} More Due Today`, body: `Open ${brand} to see them on Today.`, extra: { ...base } }));
       if (sum) {
         const names = shown.map((it) => (it.a ? it.a.name : "Freezer"));
         out.push(note({ id: idOf(`sum|${day}`), groupSummary: true, title: animals ? `${brand} · ${animals} ${animals === 1 ? "Animal" : "Animals"} Due` : `${brand} · Freezer Needs Restocking`,
           body: names.join(" · ") + (more ? ` · Showing The First ${REM_CAP}, ${more} More In The App` : ""), inboxList: shown.map((it) => (it.a ? `${it.a.name}: ${remParts(it.rs)[0] || "Due Today"}` : `Freezer: ${remParts(it.rs).join(" ")}`)).concat(more ? [`+${more} More: Open Today`] : []),
           summaryText: more ? `Showing ${REM_CAP} Of ${items.length}` : `${items.length} Due`, extra: { ...base, summary: true } }));
       }
-      left -= shown.length + (sum ? 1 : 0);
+      left -= shown.length + (sum ? 1 : 0) + (more ? 1 : 0);
     }
     return out;
   }

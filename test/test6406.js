@@ -1,7 +1,8 @@
 // Siphon words a Free keeper and a beginner read (test6406, Duet E3 #2, #6, #11, #13):
 // - #6: the 3-tank limit says Pro brings "a reminder for each task" (Free has the daily summary), and Edit Tank's schedule
 //   hint says Phone Reminders in More send a daily summary: never that phone reminders are a Siphon Pro thing.
-// - #2: Phone Reminders' per-task style says a day with more than 5 due is one summary.
+// - #2: Phone Reminders' per-task style says a day with more than 5 due gets the 5 most overdue plus one +N More Due Today
+//   (Stephen, Jan 1 2027; was one summary).
 // - #11: Set Up My First Tank with Betta says "Betta" on the finish card (with its ranges), not "Tropical Community".
 // - #13: More › Tools has Species & Plant Guide; it opens the guide, and Back comes back to More.
 const assert = require("assert");
@@ -43,7 +44,7 @@ const ok = (r) => { if (!r || r.ok === false) throw new Error(JSON.stringify(r))
     assert.ok(/Siphon Free covers 3 active tanks; planned ones don't count\. You have 3 active\. Siphon Pro unlocks unlimited tanks, past years in Money and a reminder for each task\./.test(html) && !/and phone reminders/.test(html), html.slice(0, 400));
     // Phone Reminders' style hint
     const app = require("fs").readFileSync(require("path").join(__dirname, "../app/www/app.js"), "utf8");
-    assert.ok(app.includes("A day with more than ${REM_GROUP_MAX} due is one summary (Log It is on Today and the widget)."), "per-task style hint");
+    assert.ok(app.includes("A day with more than ${REM_GROUP_MAX} due gets the ${REM_GROUP_MAX} most overdue and one +N More Due Today (Log It for the rest is on Today and the widget)."), "per-task style hint");
     // More › Species & Plant Guide
     Object.assign(c._state, { open: null, modal: null }); await h.render();
     h.$("nav_more").click(); await h.tick(120);

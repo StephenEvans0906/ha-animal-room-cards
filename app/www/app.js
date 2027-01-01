@@ -1386,12 +1386,14 @@
       try { tasks = card.widgetRows ? card.widgetRows(date).filter((r) => !r.sitter && on(remRowKind(r))).slice(0, 20) : []; } catch (e) { tasks = []; }
       // the day each task became due: a Log It from an earlier day's reminder (queued, the app not opened yet) covers it
       tasks = tasks.map((r) => { const late = +r.late > 0 ? +r.late : 0; if (!late) return { ...r, due: date }; const d0 = atOf(date); d0.setDate(d0.getDate() - late); return { ...r, due: ymd(d0) }; });
-      // more than REM_GROUP_MAX tasks due at once: the day's one summary only (no task of its own on the plan, so the native
-      // side posts one notification, never a pile of them; Log It and Snooze are on Today and the widget)
-      if (tasks.length > REM_GROUP_MAX) tasks = [];
+      // more than REM_GROUP_MAX tasks due at once: the REM_GROUP_MAX most overdue get their own notification and the rest
+      // are one "+N More Due Today" notification (more: N; Stephen, Jan 1 2027), never a pile of them (Log It for the rest
+      // is on Today and the widget)
+      let more = 0;
+      if (tasks.length > REM_GROUP_MAX) { more = tasks.length - REM_GROUP_MAX; tasks = tasks.map((r, i) => [r, i]).sort((a, b) => (+b[0].late || 0) - (+a[0].late || 0) || a[1] - b[1]).slice(0, REM_GROUP_MAX).map(([r]) => r); }
       // remind: today too when its time has passed: the native side posts it only if an alarm was set for it (late, or
       // the phone was off), never at once just because reminders were turned on after the time
-      return { date, at: at.getTime(), remind: !o.quiet.includes(at.getDay()) && lines.length > 0, title: "Siphon", lines, tasks };
+      return { date, at: at.getTime(), remind: !o.quiet.includes(at.getDay()) && lines.length > 0, title: "Siphon", lines, tasks, ...(more ? { more } : {}) };
     };
     const days = card.dueSchedule(14).slice(0, 14).map((d) => mkDay(d.date, Array.isArray(d.named) && d.named.length ? d.named.slice() : [d.text]));
     // Smart Reminders: the tasks with no schedule that are past their usual rhythm that day (card.habitSchedule) go on the
@@ -1507,7 +1509,7 @@
     $("remquiet").innerHTML = REM_DAYS.map((d, i) => `<button type="button" data-d="${i}" aria-pressed="${o.quiet.includes(i) ? "true" : "false"}" aria-label="${REM_DAYS_LONG[i]}">${d}</button>`).join("");
     $("remquiethint").textContent = o.quiet.length ? `No Reminders On ${o.quiet.map((i) => REM_DAYS[i]).join(" · ")}: What's due waits for the next reminder.` : "Reminders come every day something is due.";
     for (const b of $("remstyle").querySelectorAll("button")) b.setAttribute("aria-pressed", String((b.dataset.v === "single") === o.single));
-    $("remstylehint").textContent = o.single ? "One notification with the day's list." : `One notification per task with Log It And Snooze, bundled under the day's list. A day with more than ${REM_GROUP_MAX} due is one summary (Log It is on Today and the widget).`;
+    $("remstylehint").textContent = o.single ? "One notification with the day's list." : `One notification per task with Log It And Snooze, bundled under the day's list. A day with more than ${REM_GROUP_MAX} due gets the ${REM_GROUP_MAX} most overdue and one +N More Due Today (Log It for the rest is on Today and the widget).`;
   }
   function remShow() {
     if (!LN) return;

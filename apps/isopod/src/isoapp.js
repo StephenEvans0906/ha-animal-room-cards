@@ -1300,7 +1300,7 @@
   // ("Leaflitter · 5 Colonies To Tend"), iPhone's thread. At most REM_CAP a day (the most overdue first; the summary says
   // how many more) and REM_BUDGET in all (iPhone keeps 64): a later day that doesn't fit gets one notification for the day.
   // Ids are stable per colony and day, so a new plan replaces rather than adds.
-  const REM_GROUP = "leaflitter.reminders", REM_CAP = 30, REM_BUDGET = 60, REM_SAVED = "isopod/remids";
+  const REM_GROUP = "leaflitter.reminders", REM_CAP = 5, REM_BUDGET = 60, REM_SAVED = "isopod/remids";
   const remId = (k) => { let h = 2166136261; for (const c of String(k)) { h ^= c.codePointAt(0); h = Math.imul(h, 16777619) >>> 0; } return 200000000 + (h % 1900000000); };
   const remSaved = () => { try { const v = JSON.parse(localStorage.getItem(REM_SAVED) || "[]"); return Array.isArray(v) ? v.filter((x) => Number.isInteger(x)) : []; } catch (e) { return []; } };
   const remSaveIds = (ids) => { try { localStorage.setItem(REM_SAVED, JSON.stringify(ids.slice(0, 200))); } catch (e) { /* the plugin's own list is checked too */ } };
@@ -1347,7 +1347,7 @@
       d.items.forEach((it) => { if (!by.has(it.bin)) by.set(it.bin, []); by.get(it.bin).push(it); });
       const items = [...by.entries()].map(([bin, its]) => ({ bin, its, late: Math.max(0, ...its.map((x) => +x.late || 0)) })).sort((p, q) => q.late - p.late || p.bin.localeCompare(q.bin));
       const shown = items.slice(0, REM_CAP), more = items.length - shown.length, sum = !IOS && shown.length > 1;
-      if (left < shown.length + (sum ? 1 : 0)) {
+      if (left < shown.length + (sum ? 1 : 0) + (more ? 1 : 0)) {
         if (left < 1) break;
         out.push(note({ id: idOf(`day|${d.date}`), title: `🪲 ${items.length} ${items.length === 1 ? "Colony" : "Colonies"} To Tend Today`, body: d.named.join(" · ").slice(0, 240), extra: base }));
         left -= 1; continue;
@@ -1361,11 +1361,13 @@
         if (ev) extra.ev = ev;
         out.push(note({ id: idOf(`c|${extra.binId || it.bin}|${d.date}`), title: `🪲 ${it.bin}: ${kinds.length} ${kinds.length === 1 ? "Job" : "Jobs"} Today`, body: kinds.map((k) => `${k}: ${it.bin}`).join(" · ").slice(0, 240), extra, ...(ev ? { actionTypeId: ev === "Misted & Fed" ? REM_MIST : REM_DONE } : {}) }));
       }
+      // the rest of a busy day: one "+N More Due Today" of its own, on iPhone too (Siphon's rule; Stephen, Jan 1 2027)
+      if (more) out.push(note({ id: idOf(`more|${d.date}`), title: `+${more} More Due Today`, body: `Open ${BRAND} to see them on Today.`, extra: { ...base } }));
       if (sum) out.push(note({ id: idOf(`sum|${d.date}`), groupSummary: true, title: `${BRAND} · ${items.length} ${items.length === 1 ? "Colony" : "Colonies"} To Tend`,
         body: shown.map((it) => it.bin).join(" · ") + (more ? ` · Showing The First ${REM_CAP}, ${more} More In The App` : ""),
         inboxList: shown.map((it) => `${it.bin}: ${[...new Set(it.its.map((x) => x.kind))].join(", ")}`).concat(more ? [`+${more} More: Open Today`] : []),
         summaryText: more ? `Showing ${REM_CAP} Of ${items.length}` : `${items.length} To Tend`, extra: { ...base, summary: true } }));
-      left -= shown.length + (sum ? 1 : 0);
+      left -= shown.length + (sum ? 1 : 0) + (more ? 1 : 0);
     }
     return out;
   }
