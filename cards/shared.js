@@ -247,10 +247,19 @@ const habitatTgt = (hass, key) => {
 };
 const resolveTgt = (hass, { tgt, sensorId, id } = {}) => habitatTgt(hass, sensorId) || habitatTgt(hass, id) || tgt || null;
 const spanRange = (a, b) => (a && b ? [Math.min(a[0], b[0]), Math.max(a[1], b[1])] : a || b);
+// (no Lights On / Off on the record: 7 AM to 7 PM, a side with no range of its own using the other's, as Corkbark's
+// Govee, Home Assistant link, reading form and Log It do; Stephen, Jan 1 2027, test7004)
 const targetsAt = (tg, hr) => {
-  if (!tg || tg.dayStart == null) return { day: true, tr: tg && tg.tDay, hrng: tg && tg.rhDay };
+  if (!tg) return { day: true, tr: undefined, hrng: undefined };
+  const hrOk = (v) => typeof v === "number" && Number.isFinite(v);
+  if (!hrOk(tg.dayStart) || !hrOk(tg.dayEnd)) {
+    if (!tg.tNight && !tg.rhNight) return { day: true, tr: tg.tDay, hrng: tg.rhDay };
+    tg = { ...tg, dayStart: 7, dayEnd: 19, tDay: tg.tDay || tg.tNight, tNight: tg.tNight || tg.tDay, rhDay: tg.rhDay || tg.rhNight, rhNight: tg.rhNight || tg.rhDay };
+  }
   const day = hr >= tg.dayStart && hr < tg.dayEnd;
-  const ramp = !!tg.ramp && ((hr >= tg.dayStart && hr < tg.dayStart + 2) || (hr >= tg.dayEnd && hr < tg.dayEnd + 2));
+  // (the 2 hours after lights on and off are ramp hours, the day and night ranges combined, for a record's own targets too:
+  // as Corkbark's rangesAt, so the app and the dashboard agree)
+  const ramp = (hr >= tg.dayStart && hr < tg.dayStart + 2) || (hr >= tg.dayEnd && hr < tg.dayEnd + 2);
   if (ramp) return { day, ramp, tr: spanRange(tg.tDay, tg.tNight), hrng: spanRange(tg.rhDay, tg.rhNight) };
   return { day, tr: day ? tg.tDay : tg.tNight, hrng: day ? tg.rhDay : tg.rhNight };
 };

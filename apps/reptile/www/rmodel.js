@@ -273,6 +273,12 @@
   // targets, the dashboard's shape: tDay / tNight / bask / water (°F), rhDay / rhNight (%), each [min, max]
   const TGT = [["rhDay", "Day Humidity", "%"], ["rhNight", "Night Humidity", "%"], ["tDay", "Day Temp", "°F"], ["tNight", "Night Temp", "°F"], ["bask", "Basking Temp", "°F"], ["water", "Water Temp", "°F"]];
   // R6 #22: read through readRange, so a target stored as text items (["84°F", "88°F"], from the HA chat) is 84–88
+  // Lights On / Lights Off: whole hours on the record (tgt dayStart / dayEnd, on before off), else 7 AM to 7 PM, the one
+  // default every reader uses (Govee rangesAt, the Home Assistant link, the reading form, Log It, the dashboard's targetsAt;
+  // Stephen, Jan 1 2027, test7004)
+  const LIGHTS_ON = 7, LIGHTS_OFF = 19;
+  const lightsOf = (tgt) => { const s = tgt && typeof tgt === "object" ? num(tgt.dayStart) : null, e = tgt && typeof tgt === "object" ? num(tgt.dayEnd) : null; return Number.isInteger(s) && Number.isInteger(e) && s >= 0 && e <= 23 && s < e ? { on: s, off: e, set: true } : { on: LIGHTS_ON, off: LIGHTS_OFF, set: false }; };
+  const isNightAt = (tgt, ms) => { const L = lightsOf(tgt), hr = new Date(ms).getHours(); return !(hr >= L.on && hr < L.off); };
   const rangeOf = (tgt, k) => { const v = tgt && typeof tgt === "object" ? tgt[k] : null; return Array.isArray(v) ? readRange(v) : null; };
   const LABEL = { feed: "Fed", refuse: "Refused", blue: "In Blue", shed: "Shed", weight: "Weighed", waste: "Waste", handle: "Handled", clean: "Cleaned", vet: "Vet", note: "Note", reading: "Temp / Humidity", freezer: "Freezer", expense: "Purchase", sale: "Sale", med: "Medication", dose: "Dose Given", move: "Moved", pair: "Paired", clutch: "Clutch Laid", hatch: "Hatched", care: "Care", gear: "Gear", bulb: "Bulb Changed", brum: "Brumation" };
   // shed quality: the four a keeper picks, plus "retained" from older entries and the dashboard card
@@ -894,5 +900,5 @@
     t.species = !!byS;
     return t;
   }
-  return { TIPS, tipsFor, OUT_SLACK, OUT_TIP, outOf, OLD_DAYS, fzQty, pullAhead, BULB_TYPES, BULB_MAX, BULB_SOON, gearAct, addMonths, bulbType, strengthOf, bulbLabel, isDueRow, GEAR_MAX, GROUPS, guessGroup, groupOf, FEED_MODES, feedModeOf, TGT, rangeOf, readNum, readRange, readTemp, readDate, readDays, readExpiry, sexOf, stageOf, fold, build, widgetData, P, txt, num, realDate, addDays, daysBetween, localToday, pretty, ago, fmtG, g2oz, fmtWeight, money, titleCase, CARE, careOf, cleanOwn, ownKey, OWN_MAX, awayOf, LABEL, QUALITY, QPICK, BADSHED, STAGE, PREY_RULE, WEEKDAYS, dnum, payFeedOnOrAfter, maintSnap, maintOf, maintClean, maintGap, maintLabel, maintLands, maintLandsTxt, MAINT_MODES, MAINT_DAYS, onOrAfterWeekday, isSnake, arrivalSteps, cleanArrival, arrivalView };
+  return { lightsOf, isNightAt, LIGHTS_ON, LIGHTS_OFF, TIPS, tipsFor, OUT_SLACK, OUT_TIP, outOf, OLD_DAYS, fzQty, pullAhead, BULB_TYPES, BULB_MAX, BULB_SOON, gearAct, addMonths, bulbType, strengthOf, bulbLabel, isDueRow, GEAR_MAX, GROUPS, guessGroup, groupOf, FEED_MODES, feedModeOf, TGT, rangeOf, readNum, readRange, readTemp, readDate, readDays, readExpiry, sexOf, stageOf, fold, build, widgetData, P, txt, num, realDate, addDays, daysBetween, localToday, pretty, ago, fmtG, g2oz, fmtWeight, money, titleCase, CARE, careOf, cleanOwn, ownKey, OWN_MAX, awayOf, LABEL, QUALITY, QPICK, BADSHED, STAGE, PREY_RULE, WEEKDAYS, dnum, payFeedOnOrAfter, maintSnap, maintOf, maintClean, maintGap, maintLabel, maintLands, maintLandsTxt, MAINT_MODES, MAINT_DAYS, onOrAfterWeekday, isSnake, arrivalSteps, cleanArrival, arrivalView };
 });

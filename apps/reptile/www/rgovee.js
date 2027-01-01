@@ -140,8 +140,8 @@
   const DAY_ON = 7, DAY_OFF = 19;
   function rangesAt(tg, hr) {
     if (!tg) return { phase: "day", t: null, rh: null };
-    // no Lights On / Off on the record (the app's own form has none): 7 am to 7 pm, as Log It, the reading form and the
-    // charts; a side with no range of its own uses the other's (Duet E6 #1, Dec 31 2026)
+    // no Lights On / Off on the record (Edit Animal sets them, Jan 1 2027): 7 am to 7 pm, as Log It, the reading form and
+    // the charts; a side with no range of its own uses the other's (Duet E6 #1, Dec 31 2026)
     if (!isNum(tg.dayStart) || !isNum(tg.dayEnd)) tg = { ...tg, dayStart: DAY_ON, dayEnd: DAY_OFF, tDay: tg.tDay || tg.tNight, tNight: tg.tNight || tg.tDay, rhDay: tg.rhDay || tg.rhNight, rhNight: tg.rhNight || tg.rhDay };
     const day = hr >= tg.dayStart && hr < tg.dayEnd;
     const ramp = (hr >= tg.dayStart && hr < tg.dayStart + 2) || (hr >= tg.dayEnd && hr < tg.dayEnd + 2);
@@ -212,10 +212,8 @@
   // ================= sensor history (pure; test6114) =================
   const H_STEP = 30, H_DAYS = 90, H_FINE = 7, H_MAX = 4300;
   // day or night at a time: the animal's own day hours (record tgt dayStart / dayEnd), else 7 am to 7 pm (as Log It)
-  function isNight(t, ms) {
-    const hr = new Date(ms).getHours(), tg = recordTgt(t);
-    return tg && isNum(tg.dayStart) && isNum(tg.dayEnd) ? !(hr >= tg.dayStart && hr < tg.dayEnd) : hr >= 19 || hr < 7;
-  }
+  // (the model's one reader, rmodel.js lightsOf: Edit Animal's Lights On / Lights Off, else 7 to 7; test7004)
+  function isNight(t, ms) { return RMOD().isNightAt(t, ms); }
   const histOf = (v) => (Array.isArray(v) ? v.filter((p) => Array.isArray(p) && isNum(p[0]) && (isNum(p[1]) || isNum(p[2]))) : []);
   // older than 90 days gone; past 7 days one point an hour; never more than H_MAX
   function thinHist(h, nowMin) {
