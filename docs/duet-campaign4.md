@@ -156,6 +156,20 @@ carried through, Free vs Pro limits on hatchlings, and what the share card and P
 Claims, holds, sales, shipping charged / postage paid, refunds, losses after shipping, Money by month and year, CSV export
 for taxes, and how a split or rename moves sales history. Compare with what a keeper selling at expos would need.
 
+## Stephen's Jan 1 decisions (don't re-report these as findings; check they're built as described)
+Dec 31 (via Duet and confirmed in chat): Corkbark restore must ask for notification permission (blocker); the trial gap is
+closed for everyone (a "Pick The N To Keep Active" chooser, nothing deleted); Siphon logging from Today is free; Planned
+tanks don't count toward Siphon Free's 3 but can't be logged until Start This Tank; everyday bin names are one line;
+renaming Line C into Line A is refused; E19 #1 (claims left under the old name after a rename) is a blocker.
+Jan 1 ("Take your recommendations"): (1) Leaflitter's Line box alone may change to a label no other bin of that morph uses
+(typo fix) and is refused if it would join an existing line; (2) Corkbark ~1 s a tap at 500 animals × 5 years is accepted;
+(3) Play builds with Pro For Everyone stop honouring it 60 days after the build date, and the upload refuses that bundle for
+production; (4) Siphon posts the 5 most overdue jobs plus "+N More Due Today"; (5) Feb 29 anniversaries are Feb 28 in other
+years, everywhere; (6) Corkbark Edit Animal gets Lights On / Off (default 7 AM / 7 PM), used by Govee, Log It and the
+dashboard cards; (7) Corkbark and Leaflitter forms are centred dialogs from 600 px wide; (8) hatchlings at the Free limit
+stay Waiting, no Feed All for Log Only animals, Corkbark Free's Govee card can be hidden once, Leaflitter's listing names
+what Pro adds. Left for later (not blockers): E7 #4 Siphon Android tablet layout flip when the keyboard opens.
+
 ## R13b. Re-check the E8-E14 and R13a/E15/E16 fixes (⏸ until Claude marks it ready; about 60 credit)
 Same as R13a for E8-E14, R13a, E15 and E16, once those fixes are merged (helpers claude/f-siphon, f-corkbark, f-leaflitter, f-perf, f-shared).
 Re-run Duet's E11 benchmarks and report before/after numbers.

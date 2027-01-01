@@ -121,7 +121,7 @@ const S = require("../app/www/sync.js");
     assert.ok(/\$0(?![.\d])/.test(m.textContent) && !/[−+]\$0(?![.\d])/.test(m.textContent), "a zero net is plain $0: " + m.textContent);
     // F4: Purchase wording
     const lab = h.card._readable("2026-12-18 · General · Expense · Net · $4");
-    assert.strictEqual(lab, "Fri, Dec 18 · General · Purchase · Net · $4");
+    assert.strictEqual(lab.replace(/, \d{4}(?= ·)/, ""), "Fri, Dec 18 · General · Purchase · Net · $4"); // a past year shows its year
     m.click(); await tick();
     assert.ok(!/Expense/.test(h.R.querySelector(".modal").textContent), "no Expense word in the Money popup");
     // D4: a water change dated tomorrow
