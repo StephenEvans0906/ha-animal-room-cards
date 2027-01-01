@@ -2445,7 +2445,7 @@
     // after Pro ended: which animals stay active (E9 #6; never more than Free keeps)
     $("sheethost").querySelectorAll("[data-lapsepick]").forEach((el) => el.addEventListener("change", () => {
       const t = ui.sheet; if (!t || t.kind !== "lapse") return;
-      if (el.checked) { if (t.keep.size >= Gate.limit) { el.checked = false; toast(`⚠️ ${Gate.limit} Of ${Gate.limit} Picked: Untick One First`); return; } t.keep.add(el.dataset.lapsepick); } else t.keep.delete(el.dataset.lapsepick);
+      if (el.checked) { if (t.keep.size >= Gate.limit) { el.checked = false; toast(`⚠️ ${Gate.limit} Of ${Gate.limit} Picked: Uncheck One First`); return; } t.keep.add(el.dataset.lapsepick); } else t.keep.delete(el.dataset.lapsepick);
       const y = $("sheethost").querySelector(".sheet") ? $("sheethost").querySelector(".sheet").scrollTop : 0;
       openSheet("lapse", { keep: t.keep });
       const sh2 = $("sheethost").querySelector(".sheet"); if (sh2) sh2.scrollTop = y;

@@ -7,6 +7,8 @@
 const assert = require("assert");
 const fs = require("fs"), path = require("path");
 const { boot, seed } = require("./app-boot.js");
+// apps/reptile/www/sitter.js is a copy configure.js makes (gitignored): make it first, as the Corkbark tests do
+require("child_process").execFileSync(process.execPath, [path.join(__dirname, "../apps/reptile/scripts/configure.js")], { stdio: "ignore" });
 (async () => {
   for (const f of ["app/www/sitter.js", "apps/reptile/www/sitter.js"]) {
     const t = fs.readFileSync(path.join(__dirname, "..", f), "utf8");
