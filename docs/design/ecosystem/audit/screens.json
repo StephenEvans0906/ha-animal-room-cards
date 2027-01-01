@@ -710,7 +710,7 @@
   "group": null,
   "steps": [
    "main",
-   "🐍Sample: NoodleBall PythonFeed Overdue Since Dec "
+   "🐍Sample: Noodle, Ball PythonFeed Overdue Since Dec"
   ]
  },
  {
@@ -721,7 +721,7 @@
   "group": null,
   "steps": [
    "main",
-   "🦎Sample: MangoLeopard GeckoFeed Due Today⚖️ 68 g "
+   "🦎Sample: Mango, Leopard GeckoFeed Due Today⚖️ 68 g"
   ]
  },
  {
@@ -732,7 +732,7 @@
   "group": null,
   "steps": [
    "main",
-   "🐸Sample: AzulBlue Poison Dart FrogLast Fed Yester"
+   "🐸Sample: Azul, Blue Poison Dart FrogLast Fed Yeste"
   ]
  },
  {
@@ -764,7 +764,7 @@
   "group": "editlog",
   "steps": [
    "log",
-   "Edit Entry"
+   "Edit Today · Sample: Azul · Temp / Humidity"
   ]
  },
  {
@@ -1262,7 +1262,7 @@
   "group": "editlog",
   "steps": [
    "dtab:2",
-   "Edit Entry"
+   "Edit Dec 22 · Weighed · 395 g (13.9 oz)"
   ]
  },
  {

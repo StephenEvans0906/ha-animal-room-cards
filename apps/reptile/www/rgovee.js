@@ -94,7 +94,12 @@
     return null;
   }
   // Govee's own names: "GVH5110_2EC8" → "H5110 2EC8", "Govee_H5179_3CD5" → "H5179 3CD5"
-  const niceName = (nm) => { const s = String(nm || ""); return s.startsWith("Govee_") ? s.slice(6).replace(/_/g, " ") : s.startsWith("GV") ? s.slice(2).replace(/_/g, " ") : s.replace(/_/g, " "); };
+  // a device's name as kept on the animal: no control or invisible characters, spaces tidied, at most 40 characters (whole
+  // emoji), "" when nothing is left (the model is used then). A Govee Cloud name or a Bluetooth advert anyone nearby can set
+  // is never saved whole into every backup and sync (Duet E10 #11).
+  const NAME_MAX = 40;
+  const cleanName = (nm) => Array.from(String(nm == null ? "" : nm).replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2060-\u2064\ufeff]/g, "").replace(/\s+/g, " ").trim()).slice(0, NAME_MAX).join("").trim();
+  const niceName = (nm) => { const s = String(nm || ""); return cleanName(s.startsWith("Govee_") ? s.slice(6).replace(/_/g, " ") : s.startsWith("GV") ? s.slice(2).replace(/_/g, " ") : s.replace(/_/g, " ")); };
   const looksGovee = (nm, ids, uuids) => /^(Govee|GV|GVH|B5178|H5\d)/.test(String(nm || "")) || ids.some((i) => i === 0xec88 || i === 0x8801) || (uuids || []).some((u) => /^0000ec88/i.test(String(u)));
   const companyId = (k) => { const s = String(k).trim(); const v = /^0x/i.test(s) ? parseInt(s, 16) : parseInt(s, 10); return isFinite(v) ? v : NaN; };
   // one scan result ({ device: { deviceId, name }, localName, rssi, manufacturerData: { "1": "0101…" }, uuids }) →
@@ -187,7 +192,7 @@
     const list = Array.isArray(d.data) ? d.data : Array.isArray(d.payload) ? d.payload : [];
     return list.filter((x) => x && x.sku && x.device && isSensor(x)).map((x) => {
       const tc = capsOf(x).find((c) => c && c.instance === "sensorTemperature"), unit = JSON.stringify((tc && tc.parameters) || {});
-      return { sku: String(x.sku), device: String(x.device), name: String(x.deviceName || x.sku), celsius: /celsius/i.test(unit), ...(/fahrenheit/i.test(unit) ? { fahrenheit: true } : {}) };
+      return { sku: String(x.sku), device: String(x.device), name: cleanName(x.deviceName) || cleanName(x.sku) || "Govee Sensor", celsius: /celsius/i.test(unit), ...(/fahrenheit/i.test(unit) ? { fahrenheit: true } : {}) };
     });
   }
   // a value Govee sends as a number or as { currentHumidity } / { currentTemperature } / { value }
@@ -625,5 +630,5 @@
     return { html, details, owns, sheetHtml, save, click, pause, resume, start, hist: histNow, flush, cache: live, get scanning() { return scanning; }, getKey };
   }
 
-  return { MODELS, bytesOf, decodeMfr, readAdvert, niceName, bleKey, keyOf, sensorOf, recordTgt, rangesAt, judge, status, agoText, cToF, cloudDevices, cloudState, API, isNight, thinHist, addHist, histSeries, attach };
+  return { MODELS, bytesOf, decodeMfr, readAdvert, niceName, cleanName, bleKey, keyOf, sensorOf, recordTgt, rangesAt, judge, status, agoText, cToF, cloudDevices, cloudState, API, isNight, thinHist, addHist, histSeries, attach };
 });

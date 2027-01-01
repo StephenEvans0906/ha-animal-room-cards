@@ -168,9 +168,10 @@
       const x = LAB.left + col * (LAB.w + LAB.gapX), y = LAB.top + row * LAB.h;
       ops.push({ t: "rect", x: x + 2, y: y + 2, w: LAB.w - 4, h: LAB.h - 4, r: 10, stroke: "#D5D9D3", lw: 0.6 });
       // the code with its quiet zone (4 modules), as big as the label's height allows
-      const q = qr(f.link), qz = 4, box = LAB.h - 20, mod = box / (q.size + qz * 2), qx = x + 10, qy = y + 10;
-      ops.push({ t: "rect", x: qx, y: qy, w: box, h: box, fill: "#FFFFFF" });
-      for (let r = 0; r < q.size; r++) {
+      // (a link too long for a version-10 code: that label gets its words without a code, never an error for every label: Duet E10 #4)
+      const q = qr(f.link), qz = 4, box = LAB.h - 20, mod = q ? box / (q.size + qz * 2) : 0, qx = x + 10, qy = y + 10;
+      if (q) ops.push({ t: "rect", x: qx, y: qy, w: box, h: box, fill: "#FFFFFF" });
+      for (let r = 0; q && r < q.size; r++) {
         // one rect per run of dark modules in a row keeps the PDF small
         for (let c = 0; c < q.size; c++) {
           if (!q.dark[r][c]) continue;
@@ -179,7 +180,7 @@
           c = e;
         }
       }
-      const tx = qx + box + 8, tw = x + LAB.w - 12 - tx;
+      const tx = q ? qx + box + 8 : x + 14, tw = x + LAB.w - 12 - tx;
       let ty = y + 32;
       const nm = fitText(f.name, 18, 10, tw, true);
       ops.push({ t: "text", x: tx, y: ty, s: win(nm.t), size: nm.s, bold: true, color: "#111111" });
