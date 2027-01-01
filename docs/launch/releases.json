@@ -85,7 +85,7 @@
       "versionCode": 10,
       "commit": "25463a7",
       "date": "2026-12-31",
-      "status": "In Google review (uploaded Dec 31 ~11 AM AZ; Pro for everyone); testers stay on 6 until approved, publishes by itself",
+      "status": "Live to closed testers (published Dec 31 11:10 AM AZ; Pro for everyone); confirmed Jan 1 in Play Console, no policy issues",
       "exclude": [
         "apps/isopod/ios/"
       ]
