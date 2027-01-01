@@ -159,9 +159,9 @@ The look audit's crawl (test/audit-rig.js), 2026-12-28: every page, sheet and po
 | 3 | Add A Colony | sheet | add | main → Add A Colony |
 | 4 | Colony Tools | sheet | menu | main → Colony Tools |
 | 5 | Room Over Time | sheet | (its own) | main → 📈Room Over TimeAll your colonies added up, and sp |
-| 6 | Dairy Cow | sheet | (its own) | main → 🌘Dairy Cow~50New |
-| 7 | Powder Orange | sheet | (its own) | main → 🌿Powder Orange~25New |
-| 8 | Rubber Ducky | sheet | (its own) | main → 🍄Rubber Ducky~24New |
+| 6 | Dairy Cow | sheet | (its own) | main → 🌘Dairy Cow, About ~50New |
+| 7 | Powder Orange | sheet | (its own) | main → 🌿Powder Orange, About ~25New |
+| 8 | Rubber Ducky | sheet | (its own) | main → 🍄Rubber Ducky, About ~24New |
 | 9 | Today | page | today | today |
 | 10 | Log | sheet | logsheet | today → Log Something |
 | 11 | Log | page | log | log |

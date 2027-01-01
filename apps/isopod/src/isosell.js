@@ -138,7 +138,7 @@
   }
 
   // ---------- sheets ----------
-  const head = (id, title) => `<div class="mhead"><div class="mtitle" id="${id}t" tabindex="-1">${esc(title)}</div><button class="x" data-isosellx="" aria-label="Close">✕</button></div>`;
+  const head = (id, title) => `<div class="mhead"><div class="mtitle" id="${id}t" tabindex="-1" role="heading" aria-level="2">${esc(title)}</div><button class="x" data-isosellx="" aria-label="Close">✕</button></div>`;
   const wrap = (id, title, body) => `<div class="overlay iso-sheet" id="isotoolov"><div class="modal small" role="dialog" aria-modal="true" aria-labelledby="${id}t">${head(id, title)}${body}</div></div>`;
   const saleWord = (p) => (p.event === "Traded" && !(+p.price) ? "Trade" : p.noPrice ? "No Price" : !(+p.price) ? "Free" : money(+p.price || 0));
   const badges = (d) => [d && d.ship ? "📦" : "", d && d.doa ? "☠️ DOA" : ""].filter(Boolean).join(" ");

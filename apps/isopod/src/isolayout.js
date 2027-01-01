@@ -209,6 +209,8 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
    the dashboard keeps Isopod Grove's) */
 :host .kv span.duebig.bad, :host .bad, :host .banner, :host .badge.warn { color: var(--k-warn, #e3a857); }
 :host .kv span.duebig.neg, :host .neg, :host .link.danger, :host .wkc.n { color: var(--k-late, #e8735a); }
+/* (a danger button on the kit's raised fill, surface-3: a lighter red, 5.4:1 there; Duet E8 #10) */
+:host .k-btn.sec.danger, :host .k-btn.link.danger { color: #f2937c; }
 /* (R11: every page that shows + Log, not only the list: the tab bar (64) and + Log's band (88) plus a gap) */
 .iso-app[data-page=colonies] { padding-bottom: max(calc(var(--ib, 0px) + 160px), var(--k-toastclear, 0px)); }
 .iso-app[data-fab] { padding-bottom: max(calc(var(--ib, 0px) + 160px), var(--k-toastclear, 0px)); }
@@ -321,7 +323,7 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
         const bits = [cn.n != null ? `About ${cn.n.toLocaleString("en-US")}` : "Not Counted", b._d.kind === "springtail" ? "🌀 Springtails" : "", String(b._d.problem || "").trim() ? `⚠️ ${card._probLabel ? card._probLabel(b._d.problem) : String(b._d.problem).split(":")[0]}` : ""].filter(Boolean);
         return `<div class="iso-row"><button class="nmb" data-open="${esc(b.summary)}">${esc(b.summary)}<small><span class="${due ? "st-due" : "st-ok"}">${due ? "🕯️ Needs Tending" : "🌿 Tended"}</span> · ${esc(bits.join(" · "))}</small></button>${due ? `<button class="go" data-tend="${esc(b.summary)}" aria-label="Misted + Fed: ${esc(b.summary)}">💧</button>` : ""}</div>`;
       }).join("");
-      return `<div class="iso-card iso-group"><h3>${esc(sp)}<small>${bs.length} ${bs.length === 1 ? "Bin" : "Bins"}${any ? ` · About ${tot.toLocaleString("en-US")}` : ""}</small></h3>${rows}</div>`;
+      return `<div class="iso-card iso-group"><h3>${esc(sp)}<small><span class="k-vh">, </span>${bs.length} ${bs.length === 1 ? "Bin" : "Bins"}${any ? ` · About ${tot.toLocaleString("en-US")}` : ""}</small></h3>${rows}</div>`;
     }).join("");
   }
   // the shared app kit's main list (lib/appkit.js): a colony as a row (.k-row.k-card: its own photo over its emoji as the
@@ -356,12 +358,12 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
   function kRowBin(card, b, ws, we) {
     const x = kBin(card, b, ws, we), ph = x.key ? card._phThumb(x.key, "kph", b.summary) : "";
     const sub = x.sub;
-    return `<div class="iso-row k-krow"><button class="nmb k-row k-card" data-open="${esc(b.summary)}"><span class="k-row-av" aria-hidden="true">${x.emo}${ph}</span><span class="k-row-main"><span class="k-row-t">${esc(b.summary)}${x.n != null ? `<span class="k-sz">~${esc(x.n.toLocaleString("en-US"))}</span>` : ""}</span><span class="k-row-sub${x.lv ? ` ${x.lv}` : ""}"><i class="k-dot ${x.lv || "ok"}"></i>${esc(sub)}</span></span><span class="k-chev">${kic("chev", 20)}</span></button>${x.due ? `<button class="go k-ibtn" data-tend="${esc(b.summary)}" aria-label="Misted + Fed: ${esc(b.summary)}">${kic("drop", 20)}</button>` : ""}</div>`;
+    return `<div class="iso-row k-krow"><button class="nmb k-row k-card" data-open="${esc(b.summary)}"><span class="k-row-av" aria-hidden="true">${x.emo}${ph}</span><span class="k-row-main"><span class="k-row-t">${esc(b.summary)}${x.n != null ? `<span class="k-sz"><span class="k-vh">, About </span><span aria-hidden="true">~</span>${esc(x.n.toLocaleString("en-US"))}</span>` : ""}</span><span class="k-row-sub${x.lv ? ` ${x.lv}` : ""}"><i class="k-dot ${x.lv || "ok"}"></i>${esc(sub)}</span></span><span class="k-chev">${kic("chev", 20)}</span></button>${x.due ? `<button class="go k-ibtn" data-tend="${esc(b.summary)}" aria-label="Misted + Fed: ${esc(b.summary)}">${kic("drop", 20)}</button>` : ""}</div>`;
   }
   function kCardBin(card, b, ws, we) {
     const x = kBin(card, b, ws, we), ph = x.key ? card._phThumb(x.key, "kph", b.summary) : "";
     const N = card._phNewest, has = x.key && N && x.key in N ? !!N[x.key] : !ph ? false : null; // (unknown until the painter looks: a short strip, which it opens up for a photo)
-    return `<button class="k-pcard${has ? "" : " k-pcard-noph"}" data-open="${esc(b.summary)}"><span class="k-pcard-ph" aria-hidden="true">${x.emo}${ph}</span><span class="k-pcard-bd"><span class="k-row-main"><span class="k-row-t">${esc(b.summary)}${x.n != null ? `<span class="k-sz">~${esc(x.n.toLocaleString("en-US"))}</span>` : ""}</span><span class="k-row-sub${x.lv ? ` ${x.lv}` : ""}"><i class="k-dot ${x.lv || "ok"}"></i>${esc(x.sub)}</span></span><span class="k-chev">${kic("chev", 20)}</span></span></button>`;
+    return `<button class="k-pcard${has ? "" : " k-pcard-noph"}" data-open="${esc(b.summary)}"><span class="k-pcard-ph" aria-hidden="true">${x.emo}${ph}</span><span class="k-pcard-bd"><span class="k-row-main"><span class="k-row-t">${esc(b.summary)}${x.n != null ? `<span class="k-sz"><span class="k-vh">, About </span><span aria-hidden="true">~</span>${esc(x.n.toLocaleString("en-US"))}</span>` : ""}</span><span class="k-row-sub${x.lv ? ` ${x.lv}` : ""}"><i class="k-dot ${x.lv || "ok"}"></i>${esc(x.sub)}</span></span><span class="k-chev">${kic("chev", 20)}</span></span></button>`;
   }
   // the list view with the kit: grouped by species, each a heading (its bins and count) over its rows
   function kColonyList(card, list) {
@@ -372,7 +374,7 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
       const sorted = T.sortBins(card, list, mode);
       if (mode === "due") return `<section class="iso-group"><h3 class="k-sect k-vh">Most Due First</h3><div class="k-rows">${sorted.map((b) => kRowBin(card, b, ws, we)).join("")}</div></section>`;
       const by = new Map(); sorted.forEach((b) => { const k = T.rackOf(b) || "No Rack Set"; if (!by.has(k)) by.set(k, []); by.get(k).push(b); });
-      return [...by.entries()].map(([k, bs]) => `<section class="iso-group"><h3 class="k-sect">${esc(k)}<small>${bs.length} ${bs.length === 1 ? "Bin" : "Bins"}</small></h3><div class="k-rows">${bs.map((b) => kRowBin(card, b, ws, we)).join("")}</div></section>`).join("");
+      return [...by.entries()].map(([k, bs]) => `<section class="iso-group"><h3 class="k-sect">${esc(k)}<small><span class="k-vh">, </span>${bs.length} ${bs.length === 1 ? "Bin" : "Bins"}</small></h3><div class="k-rows">${bs.map((b) => kRowBin(card, b, ws, we)).join("")}</div></section>`).join("");
     }
     for (const b of list) { const k = Bt ? Bt.speciesOf(b.summary) : b.summary; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(b); }
     // (species with one bin side by side share one set of rows, so on a tablet they fill both columns; each was its own
@@ -383,7 +385,7 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
       let tot = 0, any = false;
       for (const b of bs) { const cn = Bt ? Bt.countOf(b) : { n: null }; if (cn.n != null) { tot += cn.n; any = true; } }
       // (a species with one bin: its heading is for screen readers only; the row already says its name)
-      const head = `<h3 class="k-sect${bs.length === 1 ? " k-vh" : ""}">${esc(sp)}<small>${bs.length} ${bs.length === 1 ? "Bin" : "Bins"}${any ? ` · About ${tot.toLocaleString("en-US")}` : ""}</small></h3>`;
+      const head = `<h3 class="k-sect${bs.length === 1 ? " k-vh" : ""}">${esc(sp)}<small><span class="k-vh">, </span>${bs.length} ${bs.length === 1 ? "Bin" : "Bins"}${any ? ` · About ${tot.toLocaleString("en-US")}` : ""}</small></h3>`;
       if (bs.length === 1) { run.push(head + kRowBin(card, bs[0], ws, we)); continue; }
       flush(); out.push(`<section class="iso-group">${head}<div class="k-rows">${bs.map((b) => kRowBin(card, b, ws, we)).join("")}</div></section>`);
     }
@@ -617,7 +619,7 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
   }
 
   function logSheet(card, c) {
-    return `<div class="overlay iso-sheet" id="isosheetov"><div class="modal small" role="dialog" aria-modal="true" aria-labelledby="isosheett"><div class="mhead"><div class="mtitle" id="isosheett" tabindex="-1">What Happened?</div><button class="x" id="isosheetx" aria-label="Close">✕</button></div>
+    return `<div class="overlay iso-sheet" id="isosheetov"><div class="modal small" role="dialog" aria-modal="true" aria-labelledby="isosheett"><div class="mhead"><div class="mtitle" id="isosheett" tabindex="-1" role="heading" aria-level="2">What Happened?</div><button class="x" id="isosheetx" aria-label="Close">✕</button></div>
       <div class="muted" style="margin:2px 0 8px">Pick a colony to mist, feed, count, split or note something.</div>
       <div class="iso-chips">${c.live.map((b) => `<button data-open="${esc(b.summary)}">${esc(b.summary)}</button>`).join("")}</div>
       <div class="iso-btns" style="margin-top:14px"><button class="k-btn sec iso-btn" id="isobuy">🧾 Purchase</button><button class="k-btn sec iso-btn" id="isosale">💵 Sale Or Trade</button><button class="k-btn sec iso-btn" id="isotend" ${st(card).tendingAll ? "disabled" : ""}>💧 Tend All</button><button class="k-btn sec iso-btn" id="isoadd">🌱 Add Species</button><button class="k-btn sec iso-btn" data-isotool="cull">🧮 Cull Or Sell Out</button><button class="k-btn sec iso-btn" data-isotool="split">✂️ Split Into New Bins</button></div>

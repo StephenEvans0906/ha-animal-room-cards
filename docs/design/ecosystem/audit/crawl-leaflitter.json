@@ -78,7 +78,7 @@
   "title": "Dairy Cow",
   "dialog": true,
   "root": "main",
-  "path": "main → 🌘Dairy Cow~50New",
+  "path": "main → 🌘Dairy Cow, About ~50New",
   "find": {
    "btn": [],
    "emoji": [],
@@ -92,7 +92,7 @@
   "title": "Powder Orange",
   "dialog": true,
   "root": "main",
-  "path": "main → 🌿Powder Orange~25New",
+  "path": "main → 🌿Powder Orange, About ~25New",
   "find": {
    "btn": [],
    "emoji": [],
@@ -106,7 +106,7 @@
   "title": "Rubber Ducky",
   "dialog": true,
   "root": "main",
-  "path": "main → 🍄Rubber Ducky~24New",
+  "path": "main → 🍄Rubber Ducky, About ~24New",
   "find": {
    "btn": [],
    "emoji": [],

@@ -87,7 +87,7 @@ const X = require("../app/www/importer.js"), M = require("../apps/isopod/src/iso
   await b.w.IsoApp.importBytes("colonies.csv", new TextEncoder().encode(["Name,Count", "A One,1", "B Two,2", "C Three,3", "D Four,4", "E Five,5", "F Six,6", "G Seven,7"].join("\n"))); await tick(60);
   check(/The Free Version Keeps 5 Active Colonies: pick the 5 to keep active/.test(bsheet()) && /5 Of 5 Free/.test(bsheet()) && !!bd.getElementById("impro"), `free: the sheet lets you pick the 5 and offers Pro (${bsheet().slice(0, 200)})`);
   bd.getElementById("impro").click(); await tick(60);
-  check(/⭐ Pro/.test(bd.getElementById("sheett").textContent) && /Get Pro To Import Them All As Active/.test(bsheet()), "See Leaflitter Pro opens the Pro sheet, saying why");
+  check(/⭐ Leaflitter Pro/.test(bd.getElementById("sheett").textContent) && /Get Pro To Import Them All As Active/.test(bsheet()), "See Leaflitter Pro opens the Pro sheet, saying why");
   await b.w.IsoApp.importBytes("colonies.csv", new TextEncoder().encode(["Name,Count", "A One,1", "B Two,2", "C Three,3", "D Four,4", "E Five,5", "F Six,6", "G Seven,7"].join("\n"))); await tick(60);
   bd.getElementById("imgo").click(); await tick(500);
   const arch = b.bins().filter((x) => x.d.archived).map((x) => x.name);

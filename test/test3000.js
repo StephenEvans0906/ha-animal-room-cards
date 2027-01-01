@@ -61,6 +61,10 @@ sOk("Dairy Cow #2", lineA, "Dairy Cow (Line A) #3"); sOk("Dairy Cow #2", lineA, 
 const K = L.binKey;
 // (E5, Stephen: lines are by morph, never merged because two morphs share a guide entry: one guide id and names that name
 // another morph are two lines; a plural, "#n" or the guide's own words are the same, test6550)
+// (Duet E15 #1: only a word that names a species or morph counts, the app's guide names, given here as isoguide.js gives them;
+// test6761 has the everyday names, Main / Backup / Tote, that stay one line)
+L.setMorphNames(["Dairy Cow", "Orange Dairy Cow", "Zebra", "Rubber Ducky", "Porcellio laevis", "Armadillidium maculatum"]);
+assert.strictEqual(L.sameLine(K("Dairy Cow", dc), K("Dairy Cow Main", { guide: "laevis-dairy-cow" })), true, "one guide id, an everyday word: one line");
 assert.strictEqual(L.sameLine(K("Dairy Cow", dc), K("Zebra", { guide: "laevis-dairy-cow" })), false, "one guide id, another name: two lines");
 assert.strictEqual(L.sameLine(K("Dairy Cow", dc), K("Orange Dairy Cow", { guide: "laevis-dairy-cow" })), false, "one guide id, another morph: two lines");
 assert.strictEqual(L.sameLine(K("Dairy Cow", dc), K("Dairy Cows #4", { guide: "laevis-dairy-cow" })), true, "one guide id, the same morph: one line");

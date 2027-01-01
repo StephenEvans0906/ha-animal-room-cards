@@ -84,6 +84,8 @@
       for (const label of e._names) { const tk = tokens(label); if (tk.length) IDX.push({ e, label, tk: core(tk), str: tk.join(" ") }); }
     }
     loaded = LIST.length > 0;
+    // the words that name a species or morph: the line check counts only these as another morph (Duet E15 #1)
+    try { if (W.IsopodLogic && W.IsopodLogic.setMorphNames) W.IsopodLogic.setMorphNames(LIST.flatMap((e) => e._names || [e.n])); } catch (e) { /* the check stays as it was */ }
     return loaded;
   };
   // how well what was typed fits one of an entry's names: 0-100

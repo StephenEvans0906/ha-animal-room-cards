@@ -19,7 +19,7 @@ const { JSDOM } = require("jsdom");
   await a.click("#addgo", 300);
   let rd = a.bins().find((x) => x.name === "Rubber Ducky");
   check(rd && rd.d.guide === "cubaris-rubber-ducky" && rd.d.tgt.moist === "humid" && rd.d.tgt.t.join() === "70,80" && rd.d.care.guide === "cubaris-rubber-ducky" && /Twice a week/.test(rd.d.care.mist_schedule), "the new colony saves the guide id, care targets and care card");
-  check(/✅ Added Rubber Ducky\. Care card and targets from the guide \(Rubber Ducky\)\./.test(a.toast()), `toast confirms the guide care (${a.toast()})`);
+  check(/✅ Added Rubber Ducky · Care And Targets From The Guide \(Rubber Ducky\)$/.test(a.toast()), `toast confirms the guide care (${a.toast()})`);
 
   // an ambiguous name asks; None Of These adds without guide care
   await a.click("#addbtn", 60);
@@ -35,7 +35,7 @@ const { JSDOM } = require("jsdom");
   check(/No guide care/.test(a.$("#gsug").textContent), "None Of These turns the guide off for this colony");
   await a.click("#addgo", 300);
   let cow = a.bins().find((x) => x.name === "Dairy Cow");
-  check(cow && !cow.d.guide && !cow.d.care && !cow.d.tgt && /^✅ Added Dairy Cow\.$/.test(a.toast().replace(/\s*$/, "")), "added without guide data, the toast says nothing about the guide");
+  check(cow && !cow.d.guide && !cow.d.care && !cow.d.tgt && /^✅ Added Dairy Cow$/.test(a.toast().replace(/\s*$/, "")), "added without guide data, the toast says nothing about the guide");
   // a springtail culture keeps its own built-in card
   await a.click("#addbtn", 60);
   a.$("#newkind").value = "springtail"; a.$("#newkind").dispatchEvent(new a.w.Event("change", { bubbles: true }));

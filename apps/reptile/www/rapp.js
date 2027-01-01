@@ -2416,7 +2416,7 @@
     $("sheethost").querySelectorAll("[data-impick]").forEach((el) => el.addEventListener("change", () => {
       const t = ui.sheet; if (!t || t.kind !== "import") return;
       const keep = new Set(imKeep(t)), room = Gate.isPro() ? Infinity : Math.max(0, Gate.limit - model.active.filter((a) => !a.sample).length);
-      if (el.checked) { if (keep.size >= room) { el.checked = false; toast(`⚠️ ${room} Of ${room} Free Picked: Untick One First`); return; } keep.add(el.dataset.impick); } else keep.delete(el.dataset.impick);
+      if (el.checked) { if (keep.size >= room) { el.checked = false; toast(`⚠️ ${room} Of ${room} Free Picked: Uncheck One First`); return; } keep.add(el.dataset.impick); } else keep.delete(el.dataset.impick);
       const y = $("sheethost").querySelector(".sheet") ? $("sheethost").querySelector(".sheet").scrollTop : 0;
       openImport({ name: t.name, sheets: t.sheets, si: t.si, order: t.order, animalId: t.animalId, keep });
       const sh2 = $("sheethost").querySelector(".sheet"); if (sh2) sh2.scrollTop = y;

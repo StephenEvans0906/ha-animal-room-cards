@@ -63,6 +63,8 @@ const LINE_KEYS = ["line", "lineFrom", "gen", "selFor"];
 // the generation after this one, for a bin split from it: "F2" → "F3", "Gen 2" → "Gen 3", "2" → "3"; other text stays
 const nextGen = (g) => { const t = String(g == null ? "" : g).trim(), m = /^(f|gen\.?\s*|g)?(\d{1,3})$/i.exec(t); return m ? `${m[1] || ""}${+m[2] + 1}` : t; };
 // a Purchase's What that names no species ("Starter Culture", "Isopods", "Adults"): fine for any bin
+// a purchase's What that names springtails: its new bin is a springtail culture (Duet E9 #1)
+const SPRING_WHAT = /\bspringtails?\b|\bcollembola\b/i;
 const BUY_PLAIN = /^(isopods?|springtails?|starter( culture)?|cultures?|colony|colonies|restock|more|extras?|adults?|juveniles?|juvies|mancae|breeders?|breeding group|group|sub ?adults?|mixed sizes?)$/i;
 // a species name as saved: trimmed, one space between words, each word starting with a capital ("rubber ducky" → "Rubber
 // Ducky"); capitals typed are kept (the Fish card's titleName)
@@ -593,7 +595,7 @@ class IsopodRoomCard extends RoomCardBase {
   }
   _jobFormHtml(b) {
     const CJ = window.CareJobs, s = this._state, cur = s.jobEdit === "new" ? null : CJ.clean(this._jobRaw(b)).find((j) => j.id === s.jobEdit) || null;
-    return `<div class="overlay" id="ov"><div class="modal small" role="dialog" aria-modal="true" aria-labelledby="mtitle"><style>${CJ.CSS}</style><div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1">${cur ? `Edit Job: ${esc(cur.name)}` : "Add A Job"}</div><button class="x" id="close" aria-label="Close">✕</button></div>
+    return `<div class="overlay" id="ov"><div class="modal small" role="dialog" aria-modal="true" aria-labelledby="mtitle"><style>${CJ.CSS}</style><div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1" role="heading" aria-level="2">${cur ? `Edit Job: ${esc(cur.name)}` : "Add A Job"}</div><button class="x" id="close" aria-label="Close">✕</button></div>
       <div class="muted small">${esc(b.summary)}${cur ? "" : " · Jobs of your own, beside misting and feeding: they show on Today and in reminders when due."}</div>
       ${CJ.formHtml(cur, { p: "jb", today: todayStr() })}
       <div class="cj-acts"><button class="primary alt" id="jbcancel">Cancel</button><button class="primary" id="jbsave" ${s.busy ? "disabled" : ""}>${cur ? "Save" : "Add Job"}</button></div>
@@ -664,7 +666,7 @@ class IsopodRoomCard extends RoomCardBase {
   _careEditHtml(b) {
     const c = b._d.care && typeof b._d.care === "object" && !b._d.care.error ? b._d.care : {};
     const f = [["name", "Species (Scientific + Hobby Name)", 1], ["looks", "Looks", 1], ["difficulty", "Difficulty", 1], ...CARE.map(([k, , t]) => [k, t, 2])];
-    return `<div class="overlay" id="ov"><div class="modal small" role="dialog" aria-modal="true" aria-labelledby="mtitle"><div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1">Care Card: ${esc(b.summary)}</div><button class="x" id="close" aria-label="Close">✕</button></div>
+    return `<div class="overlay" id="ov"><div class="modal small" role="dialog" aria-modal="true" aria-labelledby="mtitle"><div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1" role="heading" aria-level="2">Care Card: ${esc(b.summary)}</div><button class="x" id="close" aria-label="Close">✕</button></div>
       ${f.map(([k, t, rows]) => `<label>${esc(t)}<textarea id="ce_${k}" rows="${rows}">${esc(c[k] ?? "")}</textarea></label>`).join("")}
       <div class="row2" style="margin-top:12px"><button class="primary alt" id="cecancel">Cancel</button><button class="primary" id="cesave">Save</button></div></div></div>`;
   }
@@ -1020,7 +1022,7 @@ class IsopodRoomCard extends RoomCardBase {
         if (a === "close") this._phClose();
         else if (a === "prev") this._phStep(-1);
         else if (a === "next") this._phStep(1);
-        else if (a === "del") this._phDelete();
+        else if (a === "del") this._phDelete(e.isTrusted);
       });
     }
     const cur = v.list[v.i], n = v.list.length;
@@ -1035,7 +1037,7 @@ class IsopodRoomCard extends RoomCardBase {
     else if (had) { const b = had === "box" ? null : el.querySelector(`[data-pv="${had}"]:not([disabled])`); (b || el).focus(); }
   }
   _phStep(d) { const v = this._pv; if (!v || v.list.length < 2) return; v.i = (v.i + d + v.list.length) % v.list.length; v.del = false; this._phViewer(); }
-  async _phDelete() {
+  async _phDelete(trusted) {
     const v = this._pv; if (!v) return;
     if (!v.del) { v.del = true; (this._armAt = this._armAt || {}).phdel = performance.now(); this._phViewer(); clearTimeout(this._phDelT); this._phDelT = setTimeout(() => { if (this._pv === v && v.del) { v.del = false; this._phViewer(); } }, 4000); return; }
     if (this._armFresh("phdel")) return; // the second half of a double tap is not the confirm (Duet E13 #3)
@@ -1111,6 +1113,11 @@ class IsopodRoomCard extends RoomCardBase {
     const label = `${d.event || "Entry"} ${prettyIn(careIso(d.date)) || ""}`.trim();
     return pk ? html.replace('<span class="lbtns">', `<span class="lbtns">${this._phThumb(pk, "", label)}${this._phBtn(pk, label)}`) : html;
   }
+  // a sale's or trade's amount is money in (green), as Siphon's type "sale"; isopod entries say so with their event (Duet E8 #7)
+  _moneyDir(d) { return d && (d.event === "Sold" || d.event === "Traded") && priceOf(d.price) > 0 ? "pos" : super._moneyDir(d); }
+  // a line said before a form that makes one more colony is filled in, when the app's free limit is reached (the Leaflitter
+  // app sets it: isoapp.js guardCard; kind "springtail" never counts). The dashboard has no limit. (Duet E14 #4)
+  _freeNotice() { return ""; }
   _logList(eid, logs, opts) { return logs.length ? super._logList(eid, logs, opts) : `<div class="muted">Nothing Logged Yet</div>`; }
   // a quick log disables the popup's buttons in place (no whole redraw before the save)
   _busyMark() {
@@ -1145,10 +1152,10 @@ class IsopodRoomCard extends RoomCardBase {
   }
   _backdropClose(how) {
     if (!this._edKey || this._edSig() === this._edClean) return true;
-    if (this._tapTrusted && this._discardAt && performance.now() - this._discardAt < 500) return false; // the second half of a double tap
+    if (how !== "back" && this._tapTrusted && this._discardAt && performance.now() - this._discardAt < 500) return false; // the second half of a double tap
     if (this._discardAt && performance.now() - this._discardAt < 5000) { this._discardAt = 0; this._toast("Discarded Changes"); return true; }
     this._discardAt = performance.now();
-    this._toast(how === "outside" ? "⚠️ Not Saved Yet. Tap Outside Again To Discard" : "⚠️ Not Saved Yet. Tap Again To Discard");
+    this._toast(how === "outside" ? "⚠️ Not Saved Yet. Tap Outside Again To Discard" : how === "back" ? "⚠️ Not Saved Yet. Tap Back Again To Discard" : "⚠️ Not Saved Yet. Tap Again To Discard");
     return false;
   }
   _cancelOk() {
@@ -1341,7 +1348,11 @@ class IsopodRoomCard extends RoomCardBase {
     // arrived: an untended one shows ✈️ / · and isn't counted)
     let tr = null; try { tr = window.IsoRoom && window.IsoRoom.trip ? window.IsoRoom.trip() : null; } catch (e) { tr = null; }
     const aw = (wk) => !!tr && tr.from <= addDays(wk, 6) && wk <= tr.to, addWk = iAddedIso((b._d || {}).added) ? weekStartOf(iAddedIso((b._d || {}).added)) : "";
-    const ok = (w) => w.done.includes(name) || inWk(w.week), miss = (w) => !ok(w) && w.missed.includes(name) && !aw(w.week) && !(addWk && w.week <= addWk);
+    // (E14 #5: a week with no Misted + Fed due in it isn't missed either: on a 14-day schedule, the week between two mistings,
+    // and the first week before its first one is due. Due: the misting before that week, or the day added, plus its Every)
+    const every = schedEvery(b._d || {}, "mist"), added0 = iAddedIso((b._d || {}).added) || "";
+    const dueIn = (wk) => { if (!(every > 0)) return true; const before = mf.filter((dt) => dt && dt < wk).sort().pop() || added0; return !before || addDays(before, every) <= addDays(wk, 6); };
+    const ok = (w) => w.done.includes(name) || inWk(w.week), miss = (w) => !ok(w) && w.missed.includes(name) && !aw(w.week) && !(addWk && w.week <= addWk) && dueIn(w.week);
     const cells = [cell("This Wk", thisDone ? true : null, true)].concat(recent.map((w) => (!ok(w) && aw(w.week) ? `<span class="wkc u"><b>✈️</b><small>${esc(prettyShort(w.week))}</small></span>` : cell(prettyShort(w.week), ok(w) ? true : miss(w) ? false : null))));
     const tended = recent.filter(ok).length, counted = recent.filter((w) => ok(w) || miss(w)).length;
     return `${this._sect("Weekly Tending")}<div class="wk">${cells.join("")}</div>
@@ -1424,6 +1435,15 @@ class IsopodRoomCard extends RoomCardBase {
     try {
       const res = await this._script("isopod_add", { species });
       if (!res.ok) { this._toast(`⚠️ Not Added: ${res.error}`); return false; }
+      // a purchase of springtails ("Silver Springtails") starts a springtail culture, as Add A Colony's Kind does: its own
+      // care card, and it never counts toward Free (Duet E9 #1)
+      const spring = SPRING_WHAT.test(species);
+      if (spring) {
+        try {
+          const items = (await this._fresh(I_BINS)) || this._items(I_BINS), it = items.find((x) => x.summary === species);
+          if (it) await this._hass.callService("todo", "update_item", { entity_id: I_BINS, item: it.uid, description: JSON.stringify(this._stamp(I_BINS, { ...parse(it.description), kind: "springtail", care: { ...SPRING_CARE } })) });
+        } catch (e) { /* it stays an isopod bin: Edit Bin can change it */ }
+      }
       const d = { event: "Bought", species, what: species, price, cat: "Isopods" };
       if (qty != null) d.quantity = qty;
       if (note) d.note = note; if (seller) d.seller = seller; if (platform) d.platform = platform;
@@ -1436,7 +1456,7 @@ class IsopodRoomCard extends RoomCardBase {
         this._toast(back ? `⚠️ Not Added: The Purchase Didn't Save (${lr.error}). Nothing Changed.` : `⚠️ Added ${species}, But The Purchase Didn't Save (${lr.error})`);
         return false;
       }
-      const rs = this._config && this._config.research === false ? "" : " Care Research Is Running.";
+      const rs = spring || (this._config && this._config.research === false) ? "" : " Care Research Is Running.";
       this._toastUndo((order ? `✅ Added ${species} From The Purchase (${fmtMoney(price)}) · 📦 On Order: The Count Waits Until It Arrives.${rs}` : `✅ Added ${species} With ${qty ? `${fmtCount(qty)} ` : ""}From The Purchase (${fmtMoney(price)}).${rs}`), I_LOG, lr.id, async () => ((await this._undoAdd(species, true)) ? ` · ${species} Removed` : ` · ${species} Kept (It Has Entries Now: Archive It Instead)`));
       return true;
     } finally { s.busy = null; this._render(); }
@@ -1606,7 +1626,7 @@ class IsopodRoomCard extends RoomCardBase {
 
   _editBinHtml(b) {
     const d = b._d;
-    return `<div class="overlay" id="ov"><div class="modal small" role="dialog" aria-modal="true" aria-labelledby="mtitle"><div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1">Edit ${esc(b.summary)}</div><button class="x" id="close" aria-label="Close">✕</button></div>
+    return `<div class="overlay" id="ov"><div class="modal small" role="dialog" aria-modal="true" aria-labelledby="mtitle"><div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1" role="heading" aria-level="2">Edit ${esc(b.summary)}</div><button class="x" id="close" aria-label="Close">✕</button></div>
       <label>Name<input id="ed_name" maxlength="200" value="${esc(b.summary)}"></label>
       <label>Count<input id="ed_count" value="${esc(countBox(d))}" placeholder="40, 20-30 Or 1.5k"></label>
       <label>Added<input id="ed_added" value="${esc(d.added ?? "")}" placeholder="YYYY-MM-DD"></label>
@@ -1614,7 +1634,7 @@ class IsopodRoomCard extends RoomCardBase {
       <div class="row2"><label>Starter Size<input id="ed_starterSize" inputmode="numeric" value="${esc(d.starterSize ?? "")}" placeholder="Optional"></label><label>What I Paid $<input id="ed_starterPrice" inputmode="decimal" value="${esc(d.starterPrice ?? "")}" placeholder="Optional"></label></div>
       <label>Notes<textarea id="ed_notes" rows="4">${esc(d.notes ?? "")}</textarea></label>
       ${isMixed(d) ? "" : `<label class="chk" style="min-height:48px"><input type="checkbox" id="ed_salestock" ${d.saleStock === true ? "checked" : ""}>Sale Stock (Keep No Breeding Group)</label><div class="muted small">Every animal in this bin is for sale: the Available List keeps none of them back. The line's other bins keep its breeding group.</div>`}
-      <div class="row2"><label class="chk"><input type="checkbox" id="ed_q" ${quarOf(d) ? "checked" : ""}>In Quarantine</label><label>Quarantine Days<input id="ed_qdays" inputmode="numeric" value="${esc(d.quarantine && d.quarantine.days ? d.quarantine.days : "")}" placeholder="28"></label></div>${quarBad(d) ? `<div class="muted small">Quarantine was saved since ${esc(quarBad(d).slice(0, 24))}, which isn't a real date, so it is off. Tick In Quarantine to start it today.</div>` : ""}
+      <div class="row2"><label class="chk"><input type="checkbox" id="ed_q" ${quarOf(d) ? "checked" : ""}>In Quarantine</label><label>Quarantine Days<input id="ed_qdays" inputmode="numeric" value="${esc(d.quarantine && d.quarantine.days ? d.quarantine.days : "")}" placeholder="28"></label></div>${quarBad(d) ? `<div class="muted small">Quarantine was saved since ${esc(quarBad(d).slice(0, 24))}, which isn't a real date, so it is off. Check In Quarantine to start it today.</div>` : ""}
       <label class="chk" style="min-height:48px"><input type="checkbox" id="ed_mixed" ${(this._state.edMixed != null ? this._state.edMixed : isMixed(d)) ? "checked" : ""}>Mixed Bin (Cleanup Crew)</label><div class="muted small">${esc(MIXED_HINT)}</div>
       ${(this._state.edMixed != null ? this._state.edMixed : isMixed(d)) ? "" : `<details class="lineedit" ${LINE_KEYS.some((k) => d[k] != null && String(d[k]).trim() !== "") || d.parent ? "open" : ""} style="margin:10px 0 4px"><summary style="min-height:48px;display:flex;align-items:center;cursor:pointer;font-weight:600">🧬 Line (Optional) · One Line Per Bin</summary>
       <div class="row2"><label>Line<input id="ed_line" maxlength="40" value="${esc(d.line ?? "")}" placeholder="${esc(nameLine(b.summary) || "Line B")}"></label><label>Generation<input id="ed_gen" maxlength="12" value="${esc(d.gen ?? "")}" placeholder="F1"></label></div>
@@ -1660,7 +1680,7 @@ class IsopodRoomCard extends RoomCardBase {
     // (one reader, quarOf: a since of "Dec 20" is on; Quarantine Days typed with the box unticked is refused, never dropped)
     const qWasDays = String((base.quarantine && typeof base.quarantine === "object" && base.quarantine.days) || "");
     const qEl = r.getElementById("ed_q"), qWas = !!quarOf(base), qOn = !!(qEl && qEl.checked), qDaysT = box("ed_qdays", qWasDays);
-    if (qEl && !qOn && !qWas && qDaysT !== "" && qDaysT !== qWasDays) { this._refuse("Tick In Quarantine To Use Quarantine Days"); return; }
+    if (qEl && !qOn && !qWas && qDaysT !== "" && qDaysT !== qWasDays) { this._refuse("Check In Quarantine To Use Quarantine Days"); return; }
     let qCh = false, qNext = cur.quarantine;
     if (qEl && (qOn !== qWas || (qOn && qDaysT !== qWasDays))) {
       if (qOn) {
@@ -1707,6 +1727,9 @@ class IsopodRoomCard extends RoomCardBase {
       const lineMove = !!lnWas && lineKey(lnWas) !== lineKey(lnNow), sp = spWords(b.summary).length && spWords(newName).length ? morphDiff(spWords(b.summary), spWords(newName), guideWords(base)) : [];
       const say = lineMove ? (lnNow ? `This makes ${b.summary} part of ${titleName(lnNow)}: its animals will be sold and split as ${titleName(lnNow)}.` : `This takes ${b.summary} out of ${titleName(lnWas)}: its animals will no longer be sold or split as ${titleName(lnWas)}.`)
         : sp.length ? `This makes ${b.summary} ${speciesPart(newName)}: its animals will be sold and split as ${speciesPart(newName)}.` : "";
+      // one named line into another ("Line C" → "Line A") is refused outright: lines never mix (Stephen, Dec 31 2026); a
+      // name with no line ("Dairy Cow #9") is still said first and done on a second Save
+      if (lineMove && lnNow) { this._refuse(`Lines Never Mix: ${b.summary} Is ${titleName(lnWas)} And Can't Become ${titleName(lnNow)}`); return; }
       const okKey = `${b.uid}\u0001${newName}\u0001${lnNow}`;
       // (asked again after Edit is closed and opened: the second Save is the same edit's)
       if (say && !(this._renameOk && this._renameOk.k === okKey && this._renameOk.ed === s.edBase)) { this._renameOk = { k: okKey, ed: s.edBase }; this._refuse(`Another Line Or Morph? ${say} Tap Save again to rename it.`); return; }
@@ -1894,7 +1917,7 @@ class IsopodRoomCard extends RoomCardBase {
   _exportHtml() {
     const m = this._model(), n = { bins: m.bins.length, log: m.parsed.filter((p) => p.kind !== "week").length, money: m.money.sales.length + m.money.spends.length + m.money.unpriced.length };
     const row = (k, t) => `<div class="kv exrow"><span>${esc(t)}</span><span><button class="link small" data-exdl="${k}" aria-label="Download ${esc(t)}">⬇️ Download</button> <button class="link small" data-excopy="${k}" aria-label="Copy ${esc(t)}">📋 Copy</button></span></div>`;
-    return `<div class="overlay" id="ov"><div class="modal small" role="dialog" aria-modal="true" aria-labelledby="mtitle"><div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1">⬇️ Export</div><button class="x" id="close" aria-label="Close">✕</button></div>
+    return `<div class="overlay" id="ov"><div class="modal small" role="dialog" aria-modal="true" aria-labelledby="mtitle"><div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1" role="heading" aria-level="2">⬇️ Export</div><button class="x" id="close" aria-label="Close">✕</button></div>
       ${row("bins", `Bins (${n.bins}) · CSV`)}${row("log", `Log (${n.log}) · CSV`)}${row("money", `Money (${n.money}) · CSV`)}${row("backup", "Full Backup · JSON")}
       <div class="muted small">The backup holds every isopod list and the page settings.</div></div></div>`;
   }
@@ -1961,7 +1984,7 @@ class IsopodRoomCard extends RoomCardBase {
   }
   _supplyModalHtml(x) {
     const d = (x && x._d) || {}, s = this._state;
-    return `<div class="overlay" id="ov"><div class="modal small" role="dialog" aria-modal="true" aria-labelledby="mtitle"><div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1">${x ? `Edit ${esc(x.summary)}` : "Add A Supply"}</div><button class="x" id="close" aria-label="Close">✕</button></div>
+    return `<div class="overlay" id="ov"><div class="modal small" role="dialog" aria-modal="true" aria-labelledby="mtitle"><div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1" role="heading" aria-level="2">${x ? `Edit ${esc(x.summary)}` : "Add A Supply"}</div><button class="x" id="close" aria-label="Close">✕</button></div>
       <label>Name<input id="su_name" value="${esc(x ? x.summary : "")}" placeholder="Leaf Litter"></label>
       <div class="row2"><label>On Hand<input id="su_qty" inputmode="decimal" value="${esc(d.qty ?? "")}" placeholder="2"></label><label>Unit<input id="su_unit" value="${esc(d.unit ?? "")}" placeholder="Bags"></label></div>
       <div class="row2"><label>Low At<input id="su_low" inputmode="decimal" value="${esc(d.low ?? "")}" placeholder="1"></label><label>Expires${d.expires && !realDate(d.expires) ? `<input id="su_exp" value="${esc(d.expires)}" placeholder="YYYY-MM-DD">` : `<input id="su_exp" type="date" value="${esc(d.expires ?? "")}">`}</label></div>
@@ -2133,7 +2156,7 @@ class IsopodRoomCard extends RoomCardBase {
         + (logs.length ? `${this._sect(`Log (${logs.length})`)}${this._logList(I_LOG, logs)}` : "")
         + (!bins.length && !logs.length ? `<div class="muted">Nothing Found For “${esc(q)}”</div>` : "");
     }
-    return `<div class="overlay" id="ov"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="mtitle"><div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1">🔍 Search</div><button class="x" id="close" aria-label="Close">✕</button></div>
+    return `<div class="overlay" id="ov"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="mtitle"><div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1" role="heading" aria-level="2">🔍 Search</div><button class="x" id="close" aria-label="Close">✕</button></div>
       <input id="sq" type="search" placeholder="Search" aria-label="Search" value="${esc(s.sq || "")}" autocomplete="off">${body}</div></div>`;
   }
   // a counted bin whose last Count Update (or its Added day) is over 90 days ago
@@ -2233,7 +2256,7 @@ class IsopodRoomCard extends RoomCardBase {
       const lr = await this._script("isopod_log", { species, event: "Bought", what: "Starter Culture", price: pr.v, cat: "Isopods", no_count: true, ...(sz.v ? { quantity: sz.v } : {}) });
       buyNote = lr.ok ? ` · ${fmtMoney(pr.v)} Counted As Spent` : ` · ⚠️ What I Paid Isn't In Money: ${lr.error}`;
     }
-    if (res.ok) this._toastAct(`✅ ${res.summary}${buyNote}${data.guide ? ` Care card and targets from the guide (${(this._ig() && this._ig().byId(data.guide) || {}).n || "linked"}).` : ""}`, () => this._undoAdd(species)); else this._toast(`⚠️ Not Added: ${res.error}`);
+    if (res.ok) this._toastAct(`✅ ${String(res.summary || "").replace(/\.\s*$/, "")}${buyNote}${data.guide ? ` · Care And Targets From The Guide (${(this._ig() && this._ig().byId(data.guide) || {}).n || "Linked"})` : ""}`, () => this._undoAdd(species)); else this._toast(`⚠️ Not Added: ${res.error}`);
     this._render();
     return res.ok;
   }
@@ -2397,7 +2420,8 @@ class IsopodRoomCard extends RoomCardBase {
     const b = s.open && bins.find((x) => x.summary === s.open);
     if (s.modal === "add") {
       modal = `<div class="overlay" id="ov"><div class="modal small" role="dialog" aria-modal="true" aria-labelledby="mtitle">
-        <div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1">Add A Colony</div><button class="x" id="close" aria-label="Close">✕</button></div>
+        <div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1" role="heading" aria-level="2">Add A Colony</div><button class="x" id="close" aria-label="Close">✕</button></div>
+        <div id="newfree">${this._freeNotice("")}</div>
         <label>Kind<select id="newkind"><option value="">Isopods</option><option value="springtail">Springtails (Culture)</option></select></label>
         <label>Species (As On The Bin)<input id="newname" maxlength="80" placeholder="Rubber Ducky"></label>
         <label>Rough Count (Optional)<input id="newcount" placeholder="20, 20-30 Or 1.5k"></label>
@@ -2480,13 +2504,13 @@ class IsopodRoomCard extends RoomCardBase {
       const bk = this._binKey(b);
       const blocksHtml = `${this._jobsBlockHtml(b, busy)}${bk ? this._phThumb(bk, "phbanner", name) : ""}${bk ? this._ptlHtml(bk, name, d) : ""}${this._coursesHtml(b)}${this._ordersHtml(name)}${this._growthHtml(b)}${this._weeksHtml(b, weeks)}${this._ig() ? this._ig().binHtml(this, b) : ""}${this._sect("Care Card", { right: `<button class="link small" id="editcare">✏️ Edit Care</button>` })}${careHtml}`;
       const logFormHtml = `<select id="ev" aria-label="What Happened">${evOpts.map((e) => `<option value="${esc(e)}" ${e === ev ? "selected" : ""}>${esc(e)}</option>`).join("")}</select>
-        ${qp ? `<input id="qty" inputmode="numeric" placeholder="${esc(qp)}" aria-label="${esc(qp)}">` : ""}
-        ${ev === "Split" ? `<label>Into<select id="fsplit">${(() => { const into = bins.filter((x) => !x._d.archived && x.summary !== name && !this._lineCheck(name, x.summary).block); return `${into.map((x) => `<option value="${esc(x.summary)}">${esc(x.summary)}</option>`).join("")}<option value="${I_NEW_BIN}" ${into.length ? "" : "selected"}>➕ New Bin</option>`; })()}</select></label><div id="fsplitwarn"></div><input id="fsplitnew" maxlength="200" aria-label="New Bin Name" placeholder="New Bin Name (Blank: ${esc(this._nextBinName(name))})">` : ""}
+        ${qp ? `<label>${esc(qp)}<input id="qty" inputmode="numeric" aria-label="${esc(qp)}"></label>` : ""}
+        ${ev === "Split" ? `<label>Into<select id="fsplit">${(() => { const into = bins.filter((x) => !x._d.archived && x.summary !== name && !this._lineCheck(name, x.summary).block); return `${into.map((x) => `<option value="${esc(x.summary)}">${esc(x.summary)}</option>`).join("")}<option value="${I_NEW_BIN}" ${into.length ? "" : "selected"}>➕ New Bin</option>`; })()}</select></label><div id="fsplitwarn"></div><label id="fsplitnewl">New Bin Name<input id="fsplitnew" maxlength="200" aria-label="New Bin Name" placeholder="Blank: ${esc(this._nextBinName(name))}"></label>` : ""}
         ${KIND_CHIPS[ev] ? `<div class="lchips" role="group" aria-label="${KIND_CHIPS[ev][0]} (Optional)">${KIND_CHIPS[ev][1].map((k, i) => `<button type="button" data-fkind="${esc(k)}" aria-pressed="false" ${i >= 4 ? 'class="fkx" style="display:none"' : ""}>${esc(k)}</button>`).join("")}${KIND_CHIPS[ev][1].length > 4 ? `<button type="button" id="fkmore" aria-expanded="false">More…</button>` : ""}</div>` : ""}
         ${FOODS[ev] ? (() => { const last = this._lastFoods(name, ev), list = [...last, ...FOODS[ev].filter((f) => !last.some((l) => l.toLowerCase() === f.toLowerCase()))].slice(0, Math.max(4, last.length)); return `<div class="lchips" role="group" aria-label="What Was Fed">${list.map((f) => `<button type="button" data-ffood="${esc(f)}" aria-pressed="${f === last[0]}" class="${f === last[0] ? "on" : ""}">${esc(f)}</button>`).join("")}</div><input id="ffood" maxlength="60" aria-label="What Was Fed" placeholder="What Was Fed (Optional)" value="${esc(last[0] || "")}">`; })() : ""}
-        <input id="fnote" placeholder="${esc(np)}" aria-label="${esc(np)}">
+        <label>${esc(np)}<input id="fnote" aria-label="${esc(np)}"></label>
         ${ev === "Litter / Substrate Top-Up" && this._supplies().length ? `<label>From Supply (Optional, Takes 1 Off)<select id="fsup"><option value="">—</option>${this._supplies().map((x) => `<option value="${esc(x.uid)}">${esc(x.summary)}${this._supPrepTxt(x._d) ? ` (${esc(this._supPrepTxt(x._d))})` : ""}${x._d.qty !== "" && x._d.qty != null ? ` · ${esc(this._supQty(x._d).n != null ? fmtCount(this._supQty(x._d).n) : String(x._d.qty))} Left` : ""}</option>`).join("")}</select></label>` : ""}
-        <input id="fdate" type="date" value="${todayStr()}" aria-label="Date">
+        <label>Date<input id="fdate" type="date" value="${todayStr()}" aria-label="Date"></label>
         <button class="primary wide" id="logbtn" ${busy ? "disabled" : ""}>Log</button>`;
       const recentAll = parsed
         .filter((p) => p.kind !== "week" && p.kind !== "week-legacy" && (p.kind === "event" ? p.species === name : String(p.item.summary || "").includes(` · ${name} · `) || String(p.item.summary || "").endsWith(` · ${name}`)))
@@ -2519,7 +2543,7 @@ class IsopodRoomCard extends RoomCardBase {
       });
     } catch (e) {
       // one odd bin record can't take the page down: its popup says so and can still be closed
-      modal = `<div class="overlay" id="ov"><div class="modal small" role="dialog" aria-modal="true" aria-labelledby="mtitle"><div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1">${esc(b.summary)}</div><button class="x" id="close" aria-label="Close">✕</button></div><div class="note">⚠️ Can't Show This Bin</div></div></div>`;
+      modal = `<div class="overlay" id="ov"><div class="modal small" role="dialog" aria-modal="true" aria-labelledby="mtitle"><div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1" role="heading" aria-level="2">${esc(b.summary)}</div><button class="x" id="close" aria-label="Close">✕</button></div><div class="note">⚠️ Can't Show This Bin</div></div></div>`;
     } }
 
     // the Isopod phone app (apps/isopod) passes layout: "app" and loads its own screens (ARC.ISOAPP); the dashboard never does
@@ -2599,6 +2623,8 @@ class IsopodRoomCard extends RoomCardBase {
     r.getElementById("sudel")?.addEventListener("click", () => { const x = this._supplies().find((y) => y.uid === s.supEdit); if (x) this._delSupply(x); });
     r.getElementById("iorder")?.addEventListener("change", (e) => { s.iOrder = e.target.checked; });
     r.getElementById("newmixed")?.addEventListener("change", (e) => { s.newMixed = e.target.checked; });
+    // the free limit, said before any typing (the app's _freeNotice; a springtail culture never counts)
+    r.getElementById("newkind")?.addEventListener("change", (e) => { const f = r.getElementById("newfree"); if (f) f.innerHTML = this._freeNotice(e.target.value); });
     r.getElementById("ed_mixed")?.addEventListener("change", (e) => { s.edMixed = e.target.checked; this._render(); });
     r.getElementById("moneypref")?.addEventListener("change", (e) => this._setMoneyPref(e.target.value));
     r.getElementById("tendall")?.addEventListener("click", this._once("tendall", () => this._tendAll()));
@@ -2653,9 +2679,9 @@ class IsopodRoomCard extends RoomCardBase {
     const fsp = r.getElementById("fsplit"), fwarn = r.getElementById("fsplitwarn");
     if (fsp && fwarn) {
       const warn = () => {
-        fwarn.innerHTML = this._splitWarnHtml(b.summary, fsp.value);
+        fwarn.innerHTML = this._splitWarnHtml(b.summary, fsp.value) + (fsp.value === I_NEW_BIN ? this._freeNotice(b._d && b._d.kind) : "");
         // the New Bin Name box only while ➕ New Bin is picked (an existing bin needs no name)
-        const nbx = r.getElementById("fsplitnew"); if (nbx) nbx.style.display = fsp.value === I_NEW_BIN ? "" : "none";
+        const nbx = r.getElementById("fsplitnewl") || r.getElementById("fsplitnew"); if (nbx) nbx.style.display = fsp.value === I_NEW_BIN ? "" : "none";
         r.getElementById("fsplitnewbtn")?.addEventListener("click", (e) => {
           fsp.value = I_NEW_BIN; fsp.dispatchEvent(new Event("change", { bubbles: true }));
           const nb = r.getElementById("fsplitnew"); if (nb) { nb.value = e.currentTarget.dataset.name || ""; nb.focus(); }

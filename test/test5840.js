@@ -26,7 +26,7 @@ const ROOT = path.join(__dirname, ".."), read = (p) => fs.readFileSync(path.join
   for (const n of ["A One", "B Two", "C Three", "D Four", "E Five"]) { await a.click("#addbtn", 60); a.type("#newname", n); await a.click("#addgo", 250); }
   check(a.bins().length === 5 && !open(), "five fit, no Pro sheet");
   await a.click("#addbtn", 60); a.type("#newname", "F Six"); await a.click("#addgo", 250);
-  check(a.bins().length === 5 && open() && /⭐ Pro/.test(a.w.document.getElementById("sheett").textContent) && /Free Version Keeps 5 Active Colonies: Archive One, Or Get Pro For Unlimited/.test(sheet()) && /5 active colonies/.test(sheet()), `the 6th opens the Pro sheet (${sheet().slice(0, 140)})`);
+  check(a.bins().length === 5 && open() && /⭐ Leaflitter Pro/.test(a.w.document.getElementById("sheett").textContent) && /Free Version Keeps 5 Active Colonies: Archive One, Or Get Pro For Unlimited/.test(sheet()) && /5 active colonies/.test(sheet()), `the 6th opens the Pro sheet (${sheet().slice(0, 140)})`);
   await shut();
   // Add Several Bins past the room left: the Pro sheet says the room
   const b = await boot({ previewFree: true });

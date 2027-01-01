@@ -435,7 +435,7 @@
   }
 
   // ---------- sheets and wiring (isolayout.js draws sheetHtml and calls bind / close) ----------
-  const sheet = (title, body, id = "isoch") => `<div class="overlay iso-sheet" id="isochov"><div class="modal small" role="dialog" aria-modal="true" aria-labelledby="${id}t"><div class="mhead"><div class="mtitle" id="${id}t" tabindex="-1">${esc(title)}</div><button class="x" id="isochx" aria-label="Close">✕</button></div>${body}</div></div>`;
+  const sheet = (title, body, id = "isoch") => `<div class="overlay iso-sheet" id="isochov"><div class="modal small" role="dialog" aria-modal="true" aria-labelledby="${id}t"><div class="mhead"><div class="mtitle" id="${id}t" tabindex="-1" role="heading" aria-level="2">${esc(title)}</div><button class="x" id="isochx" aria-label="Close">✕</button></div>${body}</div></div>`;
   const css = `
 .isoch { margin: 4px 0 6px; }
 .isoch-svg { display: block; width: 100%; height: auto; max-height: 220px; }
@@ -511,6 +511,8 @@
       r.getElementById("isochcount")?.addEventListener("change", (e) => { set("showCount", !!e.target.checked); card._render(); card._toast(e.target.checked ? "Count Shown On The Image" : "Count Hidden On The Image"); });
       // (the size box redraws the preview when it's left, so typing keeps its focus)
       r.getElementById("isochsize")?.addEventListener("change", (e) => { set("size", str(e.target.value).slice(0, 24)); card._render(); });
+      // (kept as it's typed, so Back or ✕ before leaving the box keeps it too: Duet E13 #4)
+      r.getElementById("isochsize")?.addEventListener("input", (e) => set("size", str(e.target.value).slice(0, 24)));
       r.getElementById("isochgo")?.addEventListener("click", () => { const el = r.getElementById("isochsize"); if (el && str(el.value) !== shareOpts(card, b).size) set("size", str(el.value).slice(0, 24)); shareGo(card); });
     }
   }

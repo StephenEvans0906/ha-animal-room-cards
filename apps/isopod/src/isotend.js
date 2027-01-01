@@ -127,9 +127,9 @@
     busy.forEach((r) => { const g = racks ? r.rack || "No Rack Set" : "Your Bins"; if (!groups.has(g)) groups.set(g, []); groups.get(g).push(r); });
     const sect = [...groups.entries()].map(([g, list], i) => {
       const left = list.reduce((n, r) => n + r.jobs.filter((j) => !j.done && !j.kept).length, 0);
-      return `<div class="k-listhead iso-tsh"><h2 class="k-sect">${esc(g)}<small>${plural(list.length, "Bin")}</small></h2>${g === "No Rack Set" ? racksBtnHtml() : ""}${left ? `<button type="button" class="k-btn sec iso-talldone" data-talldone="${i}" aria-label="${esc(`Mark All Done: ${g}, ${plural(left, "Job")}`)}">${kic("check", 18)}Mark All Done</button>` : ""}</div>${list.map((r) => binHtml(r, racks)).join("")}`;
+      return `<div class="k-listhead iso-tsh"><h2 class="k-sect">${esc(g)}<small><span class="k-vh">, </span>${plural(list.length, "Bin")}</small></h2>${g === "No Rack Set" ? racksBtnHtml() : ""}${left ? `<button type="button" class="k-btn sec iso-talldone" data-talldone="${i}" aria-label="${esc(`Mark All Done: ${g}, ${plural(left, "Job")}`)}">${kic("check", 18)}Mark All Done</button>` : ""}</div>${list.map((r) => binHtml(r, racks)).join("")}`;
     }).join("");
-    const idleHtml = idle.length ? `<details class="k-fsect iso-tidle"${st(card).isoTidle ? " open" : ""}><summary class="k-sect">Nothing Due<small>${plural(idle.length, "Bin")}</small></summary>${idle.map((r) => binHtml(r, false)).join("")}</details>` : "";
+    const idleHtml = idle.length ? `<details class="k-fsect iso-tidle"${st(card).isoTidle ? " open" : ""}><summary class="k-sect">Nothing Due<small><span class="k-vh">, </span>${plural(idle.length, "Bin")}</small></summary>${idle.map((r) => binHtml(r, false)).join("")}</details>` : "";
     card.__isoRound = { groups: [...groups.values()].map((list) => list.map((r) => r.bin)) };
     return { html: sect + idleHtml, p: progress(rows), any: busy.length > 0 };
   }
@@ -245,14 +245,14 @@
   // ---------- Sort Colonies and Racks And Shelves (sheets) ----------
   function sortSheetHtml(card, c) {
     const m = sortMode();
-    return `<div class="overlay iso-sheet" id="tsortov"><div class="modal small" role="dialog" aria-modal="true" aria-labelledby="tsortt"><div class="mhead"><div class="mtitle" id="tsortt" tabindex="-1">Sort Colonies</div><button class="x" id="tsortx" aria-label="Close">✕</button></div>
+    return `<div class="overlay iso-sheet" id="tsortov"><div class="modal small" role="dialog" aria-modal="true" aria-labelledby="tsortt"><div class="mhead"><div class="mtitle" id="tsortt" tabindex="-1" role="heading" aria-level="2">Sort Colonies</div><button class="x" id="tsortx" aria-label="Close">✕</button></div>
       <div class="k-group" role="radiogroup" aria-label="Sort Colonies">${SORTS.map(([k, n]) => `<button type="button" class="k-row iso-tsort" role="radio" data-tsort="${k}" aria-checked="${k === m}"><span class="k-row-main"><span class="k-row-t">${esc(n)}</span>${k === "rack" ? `<span class="k-row-sub">${hasRacks(c.live) ? "Racks in order, then names" : "Set each colony's rack below"}</span>` : k === "due" ? `<span class="k-row-sub">The most overdue colony first</span>` : ""}</span>${k === m ? `<span class="k-chev">${kic("check", 20)}</span>` : ""}</button>`).join("")}</div>
       <p class="muted small">The Colonies list and Today's Tending Round both follow it.</p>
       <button type="button" class="k-btn sec iso-btn wide" id="tracksopen">${kic("tag", 18)}Set Racks And Shelves</button></div></div>`;
   }
   function racksSheetHtml(card, c) {
     const list = sortBins(card, c.live, "rack"), keep = st(card).isoRackT || {};
-    return `<div class="overlay iso-sheet" id="tracksov"><div class="modal small" role="dialog" aria-modal="true" aria-labelledby="trackst"><div class="mhead"><div class="mtitle" id="trackst" tabindex="-1">Racks And Shelves</div><button class="x" id="tracksx" aria-label="Close">✕</button></div>
+    return `<div class="overlay iso-sheet" id="tracksov"><div class="modal small" role="dialog" aria-modal="true" aria-labelledby="trackst"><div class="mhead"><div class="mtitle" id="trackst" tabindex="-1" role="heading" aria-level="2">Racks And Shelves</div><button class="x" id="tracksx" aria-label="Close">✕</button></div>
       <p class="muted small">Where each bin sits, so the Tending Round walks them in order. Leave blank for none.</p>
       <div class="iso-tracks">${list.map((b) => `<label class="iso-trackrow"><span>${esc(b.summary)}</span><input data-trackin="${esc(b.uid)}" maxlength="40" value="${esc(keep[b.uid] != null ? keep[b.uid] : rackOf(b))}" placeholder="Rack A, Shelf 2" aria-label="${esc(`Rack Or Shelf: ${b.summary}`)}"></label>`).join("")}</div>
       <div class="row2 k-sheet-foot"><button type="button" class="primary alt k-btn sec" id="trackscancel">Cancel</button><button type="button" class="primary k-btn pri" id="trackssave">Save</button></div></div></div>`;
@@ -306,7 +306,7 @@
     if (!live.length) return "";
     const pick = live.some((b) => b.summary === s.ltPick) ? s.ltPick : s.open && live.some((b) => b.summary === s.open) ? s.open : live[0].summary;
     s.ltPick = pick;
-    const head = `<div class="mhead"><div class="mtitle" id="isosheett" tabindex="-1">Log</div><button class="x" id="isosheetx" aria-label="Close">✕</button></div>`;
+    const head = `<div class="mhead"><div class="mtitle" id="isosheett" tabindex="-1" role="heading" aria-level="2">Log</div><button class="x" id="isosheetx" aria-label="Close">✕</button></div>`;
     const kindBtn = (k, n, ic, on = true) => `<button type="button" class="iso-ltk k-kind" data-ltkind="${k}" ${on ? "" : 'disabled aria-disabled="true"'}><span class="c">${kic(ic, 24)}</span>${esc(n)}</button>`;
     const spring = (name) => ((live.find((b) => b.summary === name) || {})._d || {}).kind === "springtail";
     let body;
@@ -468,7 +468,7 @@
     const count = e.mode === "tally"
       ? `<p class="muted small">Pick one patch of the bin (lift one leaf or one piece of bark) and tap + for each isopod you see there.</p><div class="iso-tally"><button type="button" class="k-btn sec iso-tminus" id="estminus" aria-label="One Less" ${e.n ? "" : "disabled"}>−</button><output class="iso-tn" id="estn" aria-live="polite">${counted}</output><button type="button" class="k-btn pri iso-tplus" id="estplus" aria-label="One More">+</button></div>`
       : `<p class="muted small">Take a photo of one patch of the bin, then tap each isopod in it. Tap a dot again to take it off.</p>${e.img ? `<div class="iso-estph" id="estph" role="img" aria-label="${esc(`Photo, ${counted} Counted`)}"><img src="${esc(e.img)}" alt="">${e.dots.map(([x, y], i) => `<button type="button" class="iso-dot k-mark" data-estdot="${i}" style="left:${x}%;top:${y}%" aria-label="${esc(`Counted ${i + 1}: Take Off`)}">${i + 1}</button>`).join("")}</div><div class="bsm">${plural(counted, "Isopod")} Counted</div>` : ""}<label class="k-btn sec iso-btn wide iso-estpick">${kic("camera", 18)}${e.img ? "Another Photo" : "Take Or Pick A Photo"}<input type="file" id="estfile" accept="image/*" capture="environment" hidden></label>`;
-    return `<div class="overlay iso-sheet" id="estov"><div class="modal small" role="dialog" aria-modal="true" aria-labelledby="estt"><div class="mhead"><div class="mtitle" id="estt" tabindex="-1">Count Estimate: ${esc(e.bin)}</div><button class="x" id="estx" aria-label="Close">✕</button></div>
+    return `<div class="overlay iso-sheet" id="estov"><div class="modal small" role="dialog" aria-modal="true" aria-labelledby="estt"><div class="mhead"><div class="mtitle" id="estt" tabindex="-1" role="heading" aria-level="2">Count Estimate: ${esc(e.bin)}</div><button class="x" id="estx" aria-label="Close">✕</button></div>
       ${tabs}${count}
       <h2 class="k-sect">The Bin Is About This Many Patches Like It</h2>
       <div class="k-chips" role="radiogroup" aria-label="Patches In The Bin">${PARTS.map((p) => `<button type="button" class="k-chip${+e.parts === p ? " on" : ""}" role="radio" data-estparts="${p}" aria-checked="${+e.parts === p}">${p}</button>`).join("")}</div>
@@ -548,7 +548,7 @@
     // the Count Update form: Count Estimate beside its box
     const qty = m.querySelector("#qty"), ev = m.querySelector("#ev");
     if (ev) [...ev.options].forEach((o) => { const t = OPT[o.value]; if (t && o.textContent !== t) o.textContent = t; });
-    if (qty && ev && ev.value === "Count Update" && !m.querySelector("#estform")) qty.insertAdjacentHTML("afterend", `<button type="button" class="k-btn text iso-estlink" id="estform" data-estopen="${esc(b.summary)}">${kic("calc", 18)}Count Estimate</button>`);
+    if (qty && ev && ev.value === "Count Update" && !m.querySelector("#estform")) (qty.closest("label") || qty).insertAdjacentHTML("afterend", `<button type="button" class="k-btn text iso-estlink" id="estform" data-estopen="${esc(b.summary)}">${kic("calc", 18)}Count Estimate</button>`);
     quickMenus(card, m, b);
     dfabShow(card);
   }
@@ -658,7 +658,7 @@
 .iso-tsh { margin-top: 10px; }
 .iso-tsh .k-sect small, .iso-tidle > summary small { margin-left: 8px; font-weight: 400; color: var(--k-muted); font-size: 13px; font-family: inherit; }
 .k-group.iso-tbin { padding: 10px 12px 12px; }
-.iso-tbin.done { opacity: .62; }
+.iso-tbin.done .iso-tbn { color: var(--k-muted); } /* (no dimming: done stays 4.5:1; the ✓ and the strike-through say done, Duet E8 #6) */
 .iso-tbh { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
 .iso-tbn { all: unset; cursor: pointer; font-weight: 700; font-size: 17px; color: var(--k-ink); min-height: 40px; display: inline-flex; align-items: center; gap: 8px; overflow-wrap: anywhere; }
 .iso-tbn:focus-visible { outline: 2px solid var(--k-accent); outline-offset: 2px; border-radius: 6px; }
@@ -673,7 +673,6 @@
 .iso-tjs.k-chips { gap: 8px; flex-wrap: wrap; }
 .iso-tj small { font-size: 12px; color: var(--k-warn); }
 .iso-tj.late small { color: var(--k-late); }
-.iso-tj.done { opacity: .7; }
 .iso-tj.done .iso-tjl { text-decoration: line-through; }
 .iso-tj.done small { color: var(--k-muted); }
 .iso-tfine small { display: none; }

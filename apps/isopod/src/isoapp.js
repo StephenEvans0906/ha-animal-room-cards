@@ -39,6 +39,26 @@
     t.classList.remove("hidden");
     clearTimeout(toastTimer); toastTimer = setTimeout(hideToast, m.exact ? +m.duration : Math.max(3000, +m.duration || 4500));
     fitToast();
+    sayInDialog(String(m.message || ""));
+  }
+  // (Duet E8 #1) VoiceOver hears nothing outside an open aria-modal popup, so while one is open the toast's words are also
+  // said from a hidden status line inside it (Corkbark's sheets do the same with #sherr). If the popup closes before the
+  // line speaks, the app's own toast says it again once the popup is gone.
+  let dlgTimer = null;
+  function sayInDialog(msg) {
+    clearTimeout(dlgTimer);
+    const open = (r) => (r ? [...r.querySelectorAll('[role="dialog"][aria-modal="true"]')].filter((x) => !x.closest(".hidden, [hidden], [inert]")) : []);
+    const top = () => (window.APPKIT && APPKIT.topModal && APPKIT.topModal()) || open(document)[0] || open(card && card.shadowRoot).pop() || null;
+    const d = msg && top(); if (!d) return;
+    let live = d.querySelector(":scope > .iso-dlglive");
+    if (!live) { live = document.createElement("div"); live.className = "iso-dlglive"; live.setAttribute("role", "status"); live.setAttribute("aria-live", "polite"); live.style.cssText = "position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;"; d.appendChild(live); }
+    live.textContent = "";
+    dlgTimer = setTimeout(() => {
+      if (live.isConnected) { live.textContent = msg; return; }
+      const d2 = top(); // (the popup was drawn again or closed)
+      if (d2) { const again = d2.querySelector(":scope > .iso-dlglive"); if (again) { again.textContent = msg; return; } return sayInDialog(msg); }
+      const tm = $("toastmsg"); if (tm && !$("toast").classList.contains("hidden") && tm.textContent === msg) { tm.textContent = ""; setTimeout(() => { tm.textContent = msg; }, 30); }
+    }, 60);
   }
   function hideToast() { clearTimeout(toastTimer); $("toast").classList.add("hidden"); fitToast(); }
   // (as Siphon: popups and sheets end above the toast, however tall it is, and the Log button rises over it)
@@ -91,10 +111,17 @@
     const wrap = (name, test) => { const orig = c[name]; if (typeof orig !== "function") return; c[name] = function (...a) { if (!test.apply(this, a)) { PRO.refuse(); return Promise.resolve(false); } return orig.apply(this, a); }; };
     // (a springtail culture never counts, so adding one is never refused)
     wrap("_add", function () { return ((this.shadowRoot && this.shadowRoot.getElementById("newkind")) || {}).value === "springtail" || PRO.canAdd(); });
-    wrap("_buyNewBin", () => PRO.canAdd());
+    wrap("_buyNewBin", (o) => /\bspringtails?\b|\bcollembola\b/i.test(String((o && o.what) || "")) || PRO.canAdd()); // (a springtail purchase starts a culture: Duet E9 #1)
     // a split into a new bin makes one more colony
     // (only when Into is the new bin: a name left in the new bin's box after picking an existing colony isn't used)
     wrap("_split", (b, qty, into) => !(into === "\u0001new" || !into) || !!(b && b._d && b._d.kind === "springtail") || PRO.canAdd());
+    // at the limit, Add A Colony and Split › ➕ New Bin say so before anything is typed (as Siphon's and Corkbark's Add do),
+    // with the Pro sheet a tap away; a springtail culture can still be added (Duet E14 #4)
+    c._freeNotice = function (kind) {
+      if (kind === "springtail" || PRO.canAdd()) return "";
+      setTimeout(() => { const r = this.shadowRoot, b = r && r.getElementById("freepro"); if (b && !b._w) { b._w = true; b.addEventListener("click", () => PRO.show(`The Free Version Keeps ${PRO.limit} Active Colonies: Archive One, Or Get Pro For Unlimited`)); } }, 0);
+      return `<div class="pro-why" role="note" style="margin:4px 0 10px"><b>⭐ The Free Version Keeps ${PRO.limit} Active Colonies, And You Have ${PRO.activeCount()}.</b> Archive one, or get ${esc(BRAND)} Pro for unlimited. Springtail cultures don't count.<button type="button" class="link" id="freepro" style="display:block;min-height:48px">⭐ See ${esc(BRAND)} Pro</button></div>`;
+    };
     // unarchiving one brings a colony back
     wrap("_archiveBin", (b) => !(b && b._d && b._d.archived) || b._d.kind === "springtail" || PRO.canAdd());
     // Undo on "Archived …" brings the colony back: the same gate
@@ -147,26 +174,45 @@
     }
   }
 
+  // ---------- the phone's own settings files (sitter.json, buyers.json, room.json): a spare copy (<file>.new) is written first,
+  // so a write cut off by a kill or a full phone never loses the old copy; a file that can't be read uses the spare, and one
+  // with no good copy says so at start (store.problems: the start toast and Phone Data) and is kept as <file>.damaged.json
+  // (Duet E13 #8) ----------
+  async function sideRead(file, what) {
+    const B = store.backend, rd = async (f) => { try { return { t: await B.read(f) }; } catch (e) { return { err: e }; } };
+    const ok = (t) => { if (t == null) return null; try { const j = JSON.parse(t); return j && typeof j === "object" && !Array.isArray(j) ? j : null; } catch (e) { return null; } };
+    const main = await rd(file), mj = main.err ? null : ok(main.t);
+    if (mj) return mj;
+    if (!main.err && main.t == null) { const sp = await rd(`${file}.new`), sj = sp.err ? null : ok(sp.t); return sj || {}; } // (nothing saved yet, or only the spare)
+    const sp = await rd(`${file}.new`), sj = sp.err ? null : ok(sp.t);
+    if (sj) return sj;
+    try { if (!main.err && main.t) await B.write(file.replace(/\.json$/, ".damaged.json"), String(main.t)); } catch (e) { /* kept as it was */ }
+    store.problems = store.problems || [];
+    const said = `${file} couldn't be read and had no good spare, so ${what} start empty${!main.err && main.t ? ` (the damaged text was kept as ${file.replace(/\.json$/, ".damaged.json")})` : ""}`;
+    if (!store.problems.includes(said)) store.problems.push(said);
+    return {};
+  }
+  async function sideWrite(file, text) { await store.backend.write(`${file}.new`, text); await store.backend.write(file, text); }
   // ---------- Pet Sitter Sheet details (contacts, notes, dates): sitter.json on this phone, in the backup file, never synced ----------
   const SITTER_FILE = "sitter.json";
   const sitterNorm = (x) => (window.SitterSheet && SitterSheet.norm ? SitterSheet.norm(x) : x && typeof x === "object" && !Array.isArray(x) ? x : {});
   let SITTER = sitterNorm({});
-  async function sitterRead() { try { SITTER = sitterNorm(JSON.parse((await store.backend.read(SITTER_FILE)) || "{}")); } catch (e) { SITTER = sitterNorm({}); } return SITTER; }
-  async function sitterSave(x) { const n = sitterNorm(x); await store.backend.write(SITTER_FILE, JSON.stringify(n)); SITTER = n; widgetSoon(); remSoon(); return true; } // (Away Dates change what's due: isoroom.js)
+  async function sitterRead() { try { SITTER = sitterNorm(await sideRead(SITTER_FILE, "the Pet Sitter Sheet's details")); } catch (e) { SITTER = sitterNorm({}); } return SITTER; }
+  async function sitterSave(x) { const n = sitterNorm(x); await sideWrite(SITTER_FILE, JSON.stringify(n)); SITTER = n; widgetSoon(); remSoon(); return true; } // (Away Dates change what's due: isoroom.js)
   const sitterLoad = () => SITTER;
   // ---------- Buyer Book (names, notes, who's waiting for what): buyers.json on this phone, in the backup file, never synced ----------
   const BUYERS_FILE = "buyers.json";
   const buyersNorm = (x) => (ARC.ISOSELL && ARC.ISOSELL.norm ? ARC.ISOSELL.norm(x) : x && typeof x === "object" && !Array.isArray(x) ? x : {});
   let BUYERS = buyersNorm({});
-  async function buyersRead() { try { BUYERS = buyersNorm(JSON.parse((await store.backend.read(BUYERS_FILE)) || "{}")); } catch (e) { BUYERS = buyersNorm({}); } return BUYERS; }
-  async function buyersSave(x) { const n = buyersNorm(x); await store.backend.write(BUYERS_FILE, JSON.stringify(n)); BUYERS = n; return true; }
+  async function buyersRead() { try { BUYERS = buyersNorm(await sideRead(BUYERS_FILE, "the Buyer Book's buyers")); } catch (e) { BUYERS = buyersNorm({}); } return BUYERS; }
+  async function buyersSave(x) { const n = buyersNorm(x); await sideWrite(BUYERS_FILE, JSON.stringify(n)); BUYERS = n; return true; }
   const buyersLoad = () => BUYERS;
   // Room readings (isoroom.js): room.json on this phone and in the backup file, like sitter.json
   const ROOM_FILE = "room.json";
   const roomNorm = (x) => (window.IsoRoom ? IsoRoom.norm(x) : x && typeof x === "object" && !Array.isArray(x) ? x : {});
   let ROOM = roomNorm({});
-  async function roomRead() { try { ROOM = roomNorm(JSON.parse((await store.backend.read(ROOM_FILE)) || "{}")); } catch (e) { ROOM = roomNorm({}); } return ROOM; }
-  async function roomSave(x) { const n = roomNorm(x); await store.backend.write(ROOM_FILE, JSON.stringify(n)); ROOM = n; return true; }
+  async function roomRead() { try { ROOM = roomNorm(await sideRead(ROOM_FILE, "the room readings")); } catch (e) { ROOM = roomNorm({}); } return ROOM; }
+  async function roomSave(x) { const n = roomNorm(x); await sideWrite(ROOM_FILE, JSON.stringify(n)); ROOM = n; return true; }
   const roomLoad = () => ROOM;
   // ---------- Maintenance Days (tests 2960-2962): {days: [Mon = 1 … Sun = 7], mode}, this phone's setting, in the backup file ----------
   // due dates of routine care (misting, protein, calcium, top-up) move onto these days (IsopodLogic.maintSnap via the card's dueOf)
@@ -332,7 +378,8 @@
   }
   // → {ok, parsed (FishStore.parseBackup's result), counts} or {ok:false, error}
   function readBackup(text, opts = {}) {
-    let doc; try { doc = JSON.parse(String(text || "").replace(/^\uFEFF/, "")); } catch (e) { return { ok: false, error: `That file isn't a ${BRAND} backup (it can't be read).` }; }
+    // (one that starts as a Leaflitter backup but doesn't parse was cut off or damaged, as Siphon and Corkbark say: Duet E10 #12)
+    let doc; try { doc = JSON.parse(String(text || "").replace(/^\uFEFF/, "")); } catch (e) { return /^\uFEFF?\s*\{[\s\S]{0,400}"format"\s*:\s*"isopod-backup"/.test(String(text || "")) ? { ok: false, damaged: true, error: "This Backup Is Damaged Or Cut Off: Export It Again" } : { ok: false, error: `That file isn't a ${BRAND} backup (it can't be read).` }; }
     if (!doc || typeof doc !== "object" || doc.format !== "isopod-backup" || !doc.lists || typeof doc.lists !== "object") return { ok: false, error: `That file isn't a ${BRAND} backup. Use More → Save A Backup File.` };
     if (typeof doc.v === "number" && doc.v > 1) return { ok: false, error: "This backup was made by a newer version. Update the app first." };
     const lists = {};
@@ -561,7 +608,15 @@
   async function importBytes(name, bytes) {
     const X = IMX(), M = IMP();
     if (!X || !M) { toast("⚠️ Import Isn't Available In This Version"); return; }
-    if (bytes[0] !== 0x50 && /^\s*\{/.test(X.decodeText(bytes.slice(0, 64)).replace(/^\uFEFF/, ""))) { toast("That's A Backup File: Use Restore From A Backup"); return; }
+    // a file of JSON: this app's backup goes to Restore; a cut-off one, or another app's, says so (Duet E10 #12)
+    if (bytes[0] !== 0x50 && /^\s*\{/.test(X.decodeText(bytes.slice(0, 64)).replace(/^\uFEFF/, ""))) {
+      const txt = X.decodeText(bytes).replace(/^\uFEFF/, ""), r = readBackup(txt);
+      let fmt = ""; try { fmt = (JSON.parse(txt) || {}).format; } catch (e) { fmt = ""; }
+      if (r.ok || fmt === "isopod-backup") toast("That's A Backup File: Use Restore From A Backup");
+      else if (r.damaged) toast(`⚠️ ${r.error}`);
+      else toast(`⚠️ That File Isn't A Spreadsheet Or A ${BRAND} Backup: Export A CSV Or Excel File`);
+      return;
+    }
     const f = await X.readFile({ name, bytes }).catch(() => ({ ok: false, error: "That File Couldn't Be Read" }));
     if (!f.ok) { toast(`⚠️ ${String(f.error).replace(/Siphon/g, BRAND)}`); return; }
     importOpen({ name, sheets: f.sheets, si: Math.max(0, f.sheets.findIndex((s) => M.analyze(s, X).ok)) });
@@ -620,7 +675,7 @@
     if (skip.length || pl.badMore) lines.push(`<p class="small">⚠️ ${esc(M.plural(skip.length + pl.badMore, "Value"))} Not Used</p>${list(skip, pl.badMore)}`);
     if (cut.length) lines.push(`<p class="small">✂️ ${esc(M.plural(cut.length, "Value"))} Cut To Fit</p>${list(cut, 0)}`);
     // I'm Caught Up: Misted & Fed, Protein, Calcium and Top-Up the file doesn't date start today
-    lines.push(`<label class="chk imcaught"><input type="checkbox" id="imcaught" ${s.caught ? "checked" : ""}>I'm Caught Up: Start Schedules Today</label><p class="muted small">${an.tending ? "Tending the file doesn't date (Misted & Fed, Protein, Calcium, Top-Up) counts as done today, so it isn't overdue. Dates in the file are kept." : "The file has no tending dates, so every colony starts as tended today. Untick to count from when each colony was added."}</p>`);
+    lines.push(`<label class="chk imcaught"><input type="checkbox" id="imcaught" ${s.caught ? "checked" : ""}>I'm Caught Up: Start Schedules Today</label><p class="muted small">${an.tending ? "Tending the file doesn't date (Misted & Fed, Protein, Calcium, Top-Up) counts as done today, so it isn't overdue. Dates in the file are kept." : "The file has no tending dates, so every colony starts as tended today. Uncheck to count from when each colony was added."}</p>`);
     lines.push(`<p class="muted small">Columns Read: ${esc(an.used.join(", "))}</p>`);
     sheet("📥 Import From A Spreadsheet", h + lines.join("") + `<p class="muted small">Adds to what's on this phone; nothing is replaced. Undo Last Import on More › Your Data takes it all back out, until your next import.</p>
       <button class="btn primary" id="imgo" ${n ? "" : "disabled"}>${n ? `📥 Import ${esc(M.plural(n, "Colony", "Colonies"))}` : "Nothing New To Import"}</button>${over ? `<button class="btn" id="impro">⭐ See ${esc(BRAND)} Pro</button>` : ""}${colsHtml(an.cols)}${tpl}`);
@@ -641,7 +696,7 @@
     }; });
     q("[data-impick]").forEach((el) => { el.onchange = () => {
       const keep = new Set(impKeep()), row = +el.dataset.impick;
-      if (el.checked) { if (keep.size >= impRoom()) { el.checked = false; toast(`⚠️ ${PRO.limit} Of ${PRO.limit} Free Picked: Untick One First`); return; } keep.add(row); } else keep.delete(row);
+      if (el.checked) { if (keep.size >= impRoom()) { el.checked = false; toast(`⚠️ ${PRO.limit} Of ${PRO.limit} Free Picked: Uncheck One First`); return; } keep.add(row); } else keep.delete(row);
       impSt.keep = keep; const y = $("sheetbody").scrollTop; importSheet(); $("sheetbody").scrollTop = y;
       toast(`✅ ${keep.size} Of ${impRoom()} Free Picked`);
     }; });
@@ -654,7 +709,7 @@
     const pl = impSt && impSt.pl;
     if (impBusy || !pl || !pl.colonies.length) return;
     impBusy = true; const go = $("imgo"); if (go) go.disabled = true;
-    const was = snap(), G = window.ARC && ARC.ISOGUIDE, room = impRoom(), left = [], ids = [];
+    const was = snap(), G = window.ARC && ARC.ISOGUIDE, room = impRoom(), left = [], ids = [], before = new Set(store.lists.log.map((it) => it.uid));
     const counted = pl.colonies.filter((c) => !c.set.archived && c.data.kind !== "springtail"), keep = impKeep(), pickN = counted.length > room;
     if (G && G.ensure) G.ensure();
     let added = 0, archived = 0, linked = 0, live = 0;
@@ -687,7 +742,10 @@
       closeSheet();
       if (!added) { toast(`⚠️ Nothing Imported: ${left[0] || "No Colonies"}`); return; }
       // Undo Last Import (More › Your Data): these colonies, until the next import
-      pref("lastImport", JSON.stringify({ at: localDay(), n: added, ids }));
+      // (and the log entries already on those names before it, an older deleted colony's sales: Undo leaves them: Duet E10 #1)
+      const impNames = new Set(store.lists.tanks.filter((it) => ids.includes(String(recOf(it).id || ""))).map((it) => String(it.summary).toLowerCase()));
+      const older = store.lists.log.filter((it) => before.has(it.uid) && impNames.has(String(recOf(it).species || "").toLowerCase())).map((it) => it.uid);
+      pref("lastImport", JSON.stringify({ at: localDay(), n: added, ids, older }));
       undoable(`✅ Imported ${added} ${added === 1 ? "Colony" : "Colonies"}${archived ? ` (${archived} In Archived)` : ""}${linked ? ` · ${linked} Linked To The Guide` : ""}${left.length ? ` · Left Out ${left.length === 1 ? left[0] : `${left.length} Rows (${left[0]} …)`}` : ""}`, was, () => pref("lastImport", null));
     } catch (e) { local.notify(); toast(`⚠️ Not Imported: ${(e && e.message) || e}`); if (go) go.disabled = false; } finally { impBusy = false; }
   }
@@ -695,12 +753,14 @@
   const weekStartDay = () => { const t = new Date(); t.setDate(t.getDate() - ((t.getDay() + 6) % 7)); return localDay(t); };
   // ---------- Undo Last Import (More › Your Data): the colonies the last import added, and what was logged on them ----------
   const lastImport = () => { try { const x = JSON.parse(pref("lastImport") || "null"); return x && Array.isArray(x.ids) ? x : null; } catch (e) { return null; } };
+  // the log entries Undo Last Import takes with the colonies: those on their names, less any that were there before the import
+  const importedLog = (bins) => { const x = lastImport() || {}, older = new Set(Array.isArray(x.older) ? x.older : []), names = new Set(bins.map((b) => String(b.summary).toLowerCase())); return store.lists.log.filter((it) => !older.has(it.uid) && names.has(String(recOf(it).species || "").toLowerCase())); };
   const importedBins = () => { const x = lastImport(); if (!x) return []; const ids = new Set(x.ids); return store.lists.tanks.filter((it) => ids.has(String(recOf(it).id || ""))); };
   const shortDay = (d) => { const t = new Date(`${d}T12:00:00`); return isNaN(t) ? d : t.toLocaleDateString("en-US", { month: "short", day: "numeric" }); };
   function undoImportSheet() {
     const x = lastImport(), bins = importedBins();
     if (!x || !bins.length) { pref("lastImport", null); render(); toast("Nothing To Undo: The Imported Colonies Are Gone Already"); return; }
-    const names = new Set(bins.map((b) => String(b.summary).toLowerCase())), on = store.lists.log.filter((it) => names.has(String(recOf(it).species || "").toLowerCase())), ents = on.length;
+    const on = importedLog(bins), ents = on.length;
     // (E5: the sales and purchases logged on them since go too, and Money with them: said plainly, before the tap)
     const LG = window.IsopodLogic || {}, pr = (d) => (LG.priceOf ? LG.priceOf(d.price) : 0) || 0, money = (evs) => { const l = on.map(recOf).filter((d) => d.type === "event" && evs.includes(d.event)); return { n: l.length, sum: Math.round(l.reduce((a, d) => a + pr(d), 0) * 100) / 100 }; };
     const sold = money(["Sold", "Traded"]), bought = money(["Bought"]), cash = (m) => (ARC.fmtMoney ? ARC.fmtMoney(m.sum) : `$${m.sum}`);
@@ -713,12 +773,12 @@
   async function undoImport() {
     const bins = importedBins();
     if (!bins.length) { closeSheet(); pref("lastImport", null); render(); return; }
-    const names = new Set(bins.map((b) => String(b.summary).toLowerCase())), was = snap(), last = pref("lastImport"), t = Date.now();
+    const on = importedLog(bins), was = snap(), last = pref("lastImport"), t = Date.now();
     try {
       await local.run(async () => {
         const ops = [];
         for (const b of bins) ops.push({ op: "remove", list: "tanks", uid: b.uid });
-        for (const it of store.lists.log) if (names.has(String(recOf(it).species || "").toLowerCase())) ops.push({ op: "remove", list: "log", uid: it.uid });
+        for (const it of on) ops.push({ op: "remove", list: "log", uid: it.uid });
         // (a deletion marker for each, as any delete leaves, so a linked copy knows they're gone)
         for (const o of ops) { const it = store.lists[o.list].find((y) => y.uid === o.uid), id = it && recOf(it).id; if (id) ops.push({ op: "add", list: "deleted", summary: String(id), description: JSON.stringify({ id, list: o.list === "tanks" ? "bins" : "log", deleted: t, summary: it.summary, v: 1 }) }); }
         await store.applyOps(ops);
@@ -740,7 +800,7 @@
   }
 
   // ---------- Select Colonies (the Colonies list's ☑️ Select): archive or delete several at once, with Undo ----------
-  let selPick = new Set(), selArm = false;
+  let selPick = new Set(), selArm = false, selArmAt = 0;
   function selectSheet(keep) {
     const live = store.lists.tanks.filter((it) => !recOf(it).archived && !isSampleIt(it)).sort((a, b) => String(a.summary).localeCompare(String(b.summary), "en", { numeric: true }));
     if (!keep) { selPick = new Set(); selArm = false; }
@@ -748,7 +808,7 @@
     if (!live.length) { toast("No Active Colonies To Select"); return; }
     const n = selPick.size, all = n === live.length;
     const rackOf = (it) => String(recOf(it).rack || "").trim();
-    const html = `<p class="muted small">Tick the colonies, then archive them (their history stays, and they come back from Archived) or delete them with everything logged on them.</p>
+    const html = `<p class="muted small">Check the colonies, then archive them (their history stays, and they come back from Archived) or delete them with everything logged on them.</p>
       <button class="btn" id="selall">${all ? "☐ Clear All" : `☑️ Select All ${live.length}`}</button>
       <ul class="imcols selbins">${live.map((it) => `<li><label class="chk"><input type="checkbox" data-selbin="${esc(it.uid)}" ${selPick.has(it.uid) ? "checked" : ""}>${esc(it.summary)}${rackOf(it) ? ` <small>${esc(rackOf(it))}</small>` : ""}</label></li>`).join("")}</ul>
       <button class="btn primary" id="selarch" ${n ? "" : "disabled"}>🗃️ Archive ${esc(plural(n, "Colony", "Colonies"))}</button>
@@ -757,7 +817,8 @@
     document.querySelectorAll("#sheetbody [data-selbin]").forEach((el) => { el.onchange = () => { if (el.checked) selPick.add(el.dataset.selbin); else selPick.delete(el.dataset.selbin); selArm = false; selectSheet(true); }; });
     $("selall").onclick = () => { selPick = all ? new Set() : new Set(live.map((it) => it.uid)); selArm = false; selectSheet(true); toast(all ? "Cleared" : `✅ ${plural(live.length, "Colony", "Colonies")} Selected`); };
     $("selarch").onclick = () => selDo("archive");
-    $("seldel").onclick = () => { if (!selArm) { selArm = true; selectSheet(true); toast(`Tap Again To Delete ${plural(n, "Colony", "Colonies")}`); return; } selDo("delete"); };
+    // (the second half of a double tap, within half a second of arming, is not the confirm: Duet E13 #5, as the card's _armFresh)
+    $("seldel").onclick = (e) => { if (!selArm) { selArm = true; selArmAt = performance.now(); selectSheet(true); toast(`Tap Again To Delete ${plural(n, "Colony", "Colonies")}`); return; } if (e && e.isTrusted && performance.now() - selArmAt < 500) return; selDo("delete"); };
   }
   async function selDo(how) {
     const bins = store.lists.tanks.filter((it) => selPick.has(it.uid));
@@ -928,6 +989,9 @@
     if (store && !pricesAsked) { pricesAsked = true; BILL.loadPrices(); }
     const plans = [["yearly", "Yearly", "$19.99 / Year", "7-Day Free Trial"], ["monthly", "Monthly", "$2.99 / Month", ""], ["lifetime", "Lifetime", "$44.99 Once", ""]]
       .map(([k, a, b, c]) => [k, a, store ? (pr[k] ? pr[k].price + (k === "yearly" ? " / Year" : k === "monthly" ? " / Month" : " Once") : "") : b, store ? (pr[k] && pr[k].trial ? "7-Day Free Trial" : "") : c]);
+    // the yearly plan's saving against a year of monthly, as Siphon's and Corkbark's sheets say it (Duet E9 #9)
+    const save = (() => { try { if (store) return BILL.savings ? BILL.savings() : null; const p = Math.round((1 - 19.99 / (2.99 * 12)) * 100); return p >= 1 ? p : null; } catch (e) { return null; } })();
+    if (save) { const y = plans.find((x) => x[0] === "yearly"); if (y && y[2]) y[3] = [y[3], `Save ${save}%`].filter(Boolean).join(" · "); }
     const owned = store && BILL.owned, busy = store && BILL.state.busy;
     // what was bought: the plan, its renewal or end date when the store gives one, and Upgrade To Lifetime for a subscriber
     // (as Siphon's More → Siphon Pro; s-fishroom found only a thank-you line there)
@@ -950,7 +1014,7 @@
       ${/*@test*/test ? `<button class="btn" id="pfree">${PRO.active ? "Preview Free Version" : "Show Pro Again"}</button>` : /*@end-test*/""}
       ${store ? `<button class="btn" id="prestore" ${busy ? "disabled" : ""}>Restore Purchase</button>${BILL.sub ? `<button class="btn" id="pmanage">Manage Subscription</button>` : ""}` : ""}
       ${store ? `<p class="muted">Subscriptions renew until cancelled in your ${IOS ? "Apple Account settings" : "Google Play subscriptions"}. Payment is handled by ${IOS ? "Apple" : "Google"}.</p>` : ""}`;
-    if (redraw === true) { if (sheetOpen()) $("sheetbody").innerHTML = html; } else sheet("⭐ Pro", html);
+    if (redraw === true) { if (sheetOpen()) $("sheetbody").innerHTML = html; } else sheet(`⭐ ${BRAND} Pro`, html);
     archPickBind();
     /*@test*/const b = $("pfree"); if (b) b.onclick = () => { pref("previewFree", PRO.active ? "1" : null); closeSheet(); render(); toast(PRO.active ? "⭐ Pro On (Test Build)" : `Free Version: ${PRO.limit} Active Colonies`); };/*@end-test*/
     document.querySelectorAll("#sheetbody [data-buy]").forEach((el) => { el.onclick = () => BILL.buy(el.dataset.buy).then(() => proSheet(true)); });
@@ -1052,7 +1116,7 @@
     const b = CFG.build || {}, c = store.counts();
     return {
       version: `${CFG.appName} · Build ${b.number || "Local"}${b.commit ? ` (${b.commit})` : ""}`,
-      pro: false, proName: PRO.active ? (/*@test*/TEST ? "Pro (Unlocked On This Test Build)" : /*@end-test*/BETA ? "Pro (Unlocked For Testers)" : "Pro (Unlocked)") : "Pro",
+      pro: false, proName: `${BRAND} ` + (PRO.active ? (/*@test*/TEST ? "Pro (Unlocked On This Test Build)" : /*@end-test*/BETA ? "Pro (Unlocked For Testers)" : "Pro (Unlocked)") : "Pro"), // (More › Leaflitter Pro, as App Review is told: Duet E9 #9)
       samples: hasSamples(), realColonies: store.lists.tanks.filter((x) => !isSampleIt(x)).length, hintSeen: pref("hintFirst") === "1",
       limitText: PRO.active ? "Unlimited colonies" : `${PRO.activeCount()} of ${PRO.limit} free colonies used`,
       restoredAt: +pref("restoredAt") || 0,
@@ -1390,6 +1454,8 @@
     $("host").appendChild(card);
     card.hass = local.hass;
     if (window.APPKIT && card.shadowRoot) window.APPKIT.mount(card.shadowRoot); // (the shared app kit: apps/shared/appkit.js)
+    // the species guide from the start: the line check knows a morph's name from it (Duet E15 #1)
+    try { if (ARC.ISOGUIDE && ARC.ISOGUIDE.ensure) ARC.ISOGUIDE.ensure(); } catch (e) { /* loaded when first needed */ }
     if (window.APPKIT && window.APPKIT.watch && card.shadowRoot) window.APPKIT.watch(card.shadowRoot); // (the look audit: anything the card adds later is the kit's too)
     fitToast();
     $("boot").classList.add("hidden");
@@ -1432,7 +1498,8 @@
       kitClosing();
       if (layerBack()) return;
       const s = card && card._state;
-      if (s && (s.open || s.modal)) { if (e && e.canGoBack) history.back(); else if (card._closeAll) card._closeAll(); return; }
+      // a popup: one layer, as Escape and ✕ do, so a form with typed text asks first ("Press Back Again…": Duet E13 #4)
+      if (s && (s.open || s.modal)) { if (card._backdropClose) { if (card._backdropClose("back") && !card._closeTo()) card._closeAll(); if (card._historySync) card._historySync(); } else if (e && e.canGoBack) history.back(); else if (card._closeAll) card._closeAll(); return; }
       if (card && ARC.ISOAPP.back(card)) return;
       // the main screen asks first: "Press Back Again To Leave", and a second Back within 2 s leaves (test6155)
       if (!armed || Date.now() - armed > 2000) { leaveAt = Date.now(); toast({ message: "Press Back Again To Leave", duration: 2000, exact: true }); return; } // (gone when the 2 s are up: test6155)
@@ -1471,6 +1538,8 @@
     const LN = (names) => (Array.isArray(names) && names.length ? ` (${names.map((n) => ({ tanks: "Colonies", log: "Log Entries", supplies: "Supplies", deleted: "Deleted Items" })[n] || n).join(", ")})` : "");
     if (store.undone) parts.push(redo ? `↩️ A change that didn't finish saving last time was undone: ${FishStore.undoneWords(redo)}. Tap Redo to save it now.` : `↩️ A change that didn't finish saving last time was undone${LN(store.undone)}. Check your latest entries.`);
     if (store.recovered) parts.push(`✅ A change that was cut off last time was finished${LN(store.recovered)}.`);
+    // damaged data is said at start too, not only in More › Phone Data (which keeps the details; Duet E13 #7, as Siphon)
+    if (store.problems && store.problems.length) parts.push(`⚠️ Some saved data was damaged: ${store.problems.join(", ")}. Details are in More › Phone Data.`);
     store.undone = null; store.recovered = null;
     if (!parts.length) return;
     let busy = false;

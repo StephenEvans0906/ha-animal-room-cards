@@ -1,7 +1,7 @@
 // test6552 (Duet campaign 4, E5 #4, #7, #8 and #11): a paid claim's 📦 Log Sale picks a bin of the line that holds the
 // claim (the Sale Stock bin only when it does); its Total Received follows Shipping Charged while it is still the claim's
 // price (a total the keeper typed stays); Edit Bin's rename into another line ("Dairy Cow (Line C)" → "Dairy Cow (Line A)
-// #9") or another species says so and needs a second Save (a rename that keeps the line, or a plain "Colony X", doesn't);
+// #9") is refused (lines never mix, Stephen Dec 31: test6760); one into another species says so and needs a second Save (a rename that keeps the line, or a plain "Colony X", doesn't);
 // Add A Colony with an archived colony's name says where it is.
 const L = require("./e5leaf.js"), { tick } = L;
 const { check, done } = require("./iso-boot.js");
@@ -42,14 +42,14 @@ const { check, done } = require("./iso-boot.js");
   a.put("#sprice", "45"); a.put("#sh_in", "10"); await tick(30);
   check(a.$("#sprice").value === "45", `a typed Total Received stays (${a.$("#sprice").value})`);
   await L.closeAll(a);
-  // #8: a rename into another line asks first
+  // #8: a rename into another line is refused
   await L.addColony(a, { name: "Dairy Cow (Line A)", count: 60 });
   await L.addColony(a, { name: "Dairy Cow (Line C)", count: 40 });
   const t1 = await L.editBin(a, "Dairy Cow (Line C)", { name: "Dairy Cow (Line A) #9" });
-  check(/Another Line Or Morph\? This makes Dairy Cow \(Line C\) part of Line A/.test(t1) && a.bins().some((b) => b.name === "Dairy Cow (Line C)"), `the first Save says it and renames nothing (${t1})`);
+  check(/Lines Never Mix: Dairy Cow \(Line C\) Is Line C And Can't Become Line A/.test(t1) && a.bins().some((b) => b.name === "Dairy Cow (Line C)"), `the first Save refuses it (lines never mix: Stephen, Dec 31) (${t1})`);
   await L.open(a, "Dairy Cow (Line C)"); a.$("#editbtn").click(); await tick(100); a.put("#ed_name", "Dairy Cow (Line A) #9");
-  await a.click("#edsave", 300); const t2a = a.toast(); await a.click("#edsave", 300); const t2 = a.toast(); await L.closeAll(a);
-  check(/Another Line/.test(t2a) && /Renamed From Dairy Cow \(Line C\)/.test(t2) && a.bins().some((b) => b.name === "Dairy Cow (Line A) #9"), `a second Save renames it (${t2})`);
+  await a.click("#edsave", 300); await a.click("#edsave", 300); const t2 = a.toast(); await L.closeAll(a);
+  check(/Lines Never Mix/.test(t2) && a.bins().some((b) => b.name === "Dairy Cow (Line C)") && !a.bins().some((b) => b.name === "Dairy Cow (Line A) #9"), `and so does a second Save (${t2})`);
   const t3 = await L.editBin(a, "Dairy Cow (Line A)", { name: "Dairy Cow Breeders (Line A)" });
   check(/Renamed From/.test(t3), `a rename in the same line goes at once (${t3})`);
   const t4 = await L.editBin(a, "Zebra", { name: "Rubber Ducky #5" });
