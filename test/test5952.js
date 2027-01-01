@@ -39,7 +39,8 @@ const ymd = (t) => `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0
   // One Per Animal: one per animal (with Fed / Refused) under a summary again
   await t.click('[data-act="tab"][data-t="more"]'); await t.click('[data-act="more:settings"]'); await t.click('[data-act="remeach"][data-v="1"]'); await t.sleep(80);
   assert.strictEqual(t.toast(), "✅ One Reminder Per Animal");
-  assert.ok(cb().filter((n) => n.extra.wall.slice(0, 10) === "2026-12-27" && n.extra.animal).length === 6, "One Per Animal: six");
+  assert.ok(cb().filter((n) => n.extra.wall.slice(0, 10) === "2026-12-27" && n.extra.animal).length === 5, "One Per Animal: the 5 most overdue of six");
+  assert.ok(cb().some((n) => n.extra.wall.slice(0, 10) === "2026-12-27" && n.title === "+1 More Due Today"), "and +1 More Due Today (Stephen, Jan 1 2027: more than 5 due)");
   await t.click('[data-act="remeach"][data-v="0"]'); await t.sleep(80);
   assert.ok(byDay(cb()).get("2026-12-27") === 1, "back to one");
 
