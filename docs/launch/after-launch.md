@@ -1,6 +1,6 @@
 # After launch (Jan 8-9 2027 batch): parked work
 
-Things deliberately left until after the launch submissions. Each line says who decided and when.
+Things deliberately left until after the launch submissions. Each line says who decided and when. "Stephen approved" means Claude recommended it and Stephen said yes.
 
 ## Decided: do after launch
 - **Dashboards' app layout: live readings and graphs** (Stephen, Jan 1 2027). `layout: "app"` on /reptile-room/animals shows
@@ -8,11 +8,14 @@ Things deliberately left until after the launch submissions. Each line says who 
   tap-through graph with the day/night target band (cards/shared.js history code). The classic page still works at
   /reptile-room/classic. Check the fish and isopod dashboards' app layouts for the same gap (Rule 0). Moving the
   dashboard resource pins needs Stephen's OK; never @main.
-- **Siphon: Bring Back All for tanks parked at the free limit** (Stephen, Jan 1 2027; Corkbark and Leaflitter have it).
-- **Nightly Android backup: check for another phone's write** before replacing the Drive file (Stephen, Jan 1 2027;
+- **Siphon: Bring Back All for tanks parked at the free limit** (Claude's recommendation, Stephen approved, Jan 1 2027; Corkbark and Leaflitter have it).
+- **Nightly Android backup: check for another phone's write** before replacing the Drive file (Claude's recommendation, Stephen approved, Jan 1 2027;
   runs while the app is open already check). Java: SiphonBackupCore / RoomBackupCore.
-- **Backup ordering with a hand-set wrong phone clock** (Stephen, Jan 1 2027): use Drive's own modified time.
-- **Siphon Android tablet: layout flip when the keyboard opens** (E7 #4; not a blocker).
+- **Backup ordering with a hand-set wrong phone clock** (Claude's recommendation, Stephen approved, Jan 1 2027): use Drive's own modified time.
+
+## Put off by a helper, not decided by Stephen
+- **Siphon Android tablet: layout flip when the keyboard opens** (Duet E7 #4). A helper left it on Dec 31 2026 as not a
+  blocker; Stephen hasn't decided.
 
 ## To check after launch
 - **Corkbark Govee history gaps while the app is closed.** Readings are recorded while the app runs (Bluetooth) or checks
