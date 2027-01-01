@@ -379,7 +379,7 @@
   // → {ok, parsed (FishStore.parseBackup's result), counts} or {ok:false, error}
   function readBackup(text, opts = {}) {
     // (one that starts as a Leaflitter backup but doesn't parse was cut off or damaged, as Siphon and Corkbark say: Duet E10 #12)
-    let doc; try { doc = JSON.parse(String(text || "").replace(/^\uFEFF/, "")); } catch (e) { return /^\uFEFF?\s*\{[\s\S]{0,400}"format"\s*:\s*"isopod-backup"/.test(String(text || "")) ? { ok: false, damaged: true, error: "This Backup Is Damaged Or Cut Off: Export It Again" } : { ok: false, error: `That file isn't a ${BRAND} backup (it can't be read).` }; }
+    let doc; try { doc = JSON.parse(String(text || "").replace(/^\uFEFF/, "")); } catch (e) { return /^\uFEFF?\s*\{[\s\S]{0,400}"format"\s*:\s*"isopod-backup"/.test(String(text || "")) ? { ok: false, damaged: true, error: "This Backup File Is Damaged Or Cut Off: Nothing Was Changed" } : { ok: false, error: `That file isn't a ${BRAND} backup (it can't be read).` }; }
     if (!doc || typeof doc !== "object" || doc.format !== "isopod-backup" || !doc.lists || typeof doc.lists !== "object") return { ok: false, error: `That file isn't a ${BRAND} backup. Use More → Save A Backup File.` };
     if (typeof doc.v === "number" && doc.v > 1) return { ok: false, error: "This backup was made by a newer version. Update the app first." };
     const lists = {};
@@ -866,7 +866,7 @@
       <button class="btn primary" id="lapsekeep">Keep These ${k} Active</button><button class="btn" id="lapsepro">⭐ See Pro</button><p class="muted small">Not now? It asks again the next time ${esc(CFG.appName)} starts.</p>`);
     document.querySelectorAll("#sheetbody [data-lapsepick]").forEach((el) => { el.onchange = () => {
       const u = el.dataset.lapsepick;
-      if (el.checked) { if (keep.size >= L0) { el.checked = false; toast(`⚠️ ${L0} Of ${L0} Picked: Untick One First`); return; } keep.add(u); } else keep.delete(u);
+      if (el.checked) { if (keep.size >= L0) { el.checked = false; toast(`⚠️ ${L0} Of ${L0} Picked: Uncheck One First`); return; } keep.add(u); } else keep.delete(u);
       const y = $("sheetbody").scrollTop; lapseSheet(); $("sheetbody").scrollTop = y;
       const b = [...document.querySelectorAll("#sheetbody [data-lapsepick]")].find((x) => x.dataset.lapsepick === u); if (b) b.focus({ preventScroll: true });
     }; });
@@ -1502,8 +1502,9 @@
     $("host").appendChild(card);
     card.hass = local.hass;
     if (window.APPKIT && card.shadowRoot) window.APPKIT.mount(card.shadowRoot); // (the shared app kit: apps/shared/appkit.js)
-    // the species guide from the start: the line check knows a morph's name from it (Duet E15 #1)
-    try { if (ARC.ISOGUIDE && ARC.ISOGUIDE.ensure) ARC.ISOGUIDE.ensure(); } catch (e) { /* loaded when first needed */ }
+    // the species guide soon after start: the line check knows a morph's name from it (Duet E15 #1); asked for once the
+    // Colonies page is up, not before it, so opening the app doesn't wait on it (test1062)
+    setTimeout(() => { try { if (ARC.ISOGUIDE && ARC.ISOGUIDE.ensure) ARC.ISOGUIDE.ensure(); } catch (e) { /* loaded when first needed */ } }, 1500);
     if (window.APPKIT && window.APPKIT.watch && card.shadowRoot) window.APPKIT.watch(card.shadowRoot); // (the look audit: anything the card adds later is the kit's too)
     fitToast();
     $("boot").classList.add("hidden");

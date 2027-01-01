@@ -1,6 +1,6 @@
-// test6803 (E10 #9): a fraction saves 4 decimals ("1/3" → 0.3333, "1/16" → 0.0625, "1/32" → 0.0313), and that value typed
-// back into the same box is taken (it was "Can Have Up To 3 Decimals"); any other 4-decimal number still is refused, and 5
-// decimals always are. A fraction too small to keep a digit ("1/100000") is refused, never saved as 0. ARC.readNum serves
+// test6803 (E10 #9): a fraction saves as many decimals as its box shows (3, and 4 under 0.1: "1/3" → 0.333, "1/16" →
+// 0.0625, "1/32" → 0.0313; the rule test6652 checks too), and that value typed back into the same box is taken (it was
+// "Can Have Up To 3 Decimals"); any other 4-decimal number over 0.1 still is refused, and 5 decimals always are. A fraction too small to keep a digit ("1/100000") is refused, never saved as 0. ARC.readNum serves
 // Siphon and Leaflitter; Corkbark's numIn has no decimals limit, so it never refused these (Rule 0, checked in test5935).
 const assert = require("assert");
 const { rig, tank, J } = require("./r6s-rig.js");
@@ -8,7 +8,7 @@ const { rig, tank, J } = require("./r6s-rig.js");
   const R = await rig({ "fishroom/tanks.json": J([tank("u-p", "75 Planted", {})]) }, true), A = R.h.w.ARC;
   for (const k of ["pos", "amount"]) {
     const n = (t) => A.readNum(t, k, "Amount");
-    for (const [f, v] of [["1/3", 0.3333], ["2/3", 0.6667], ["1/16", 0.0625], ["1/32", 0.0313], ["1/64", 0.0156]]) {
+    for (const [f, v] of [["1/3", 0.333], ["2/3", 0.667], ["1/16", 0.0625], ["1/32", 0.0313], ["1/64", 0.0156]]) {
       assert.strictEqual(n(f).v, v, `${k} ${f}`);
       assert.strictEqual(n(String(v)).v, v, `${k}: ${v} typed back is taken`);
     }

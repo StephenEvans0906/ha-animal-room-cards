@@ -139,7 +139,7 @@ const readNum = (text, kind, label) => {
   const places = (v) => (R.dec == null ? 4 : R.dec === 3 && Math.abs(v) < 0.1 ? 4 : R.dec);
   if (fr) {
     const fv = (+fr[1] || 0) + +fr[2] / +fr[3], p10 = 10 ** places(fv), rv = Math.round(fv * p10) / p10;
-    if (fv > 0 && rv === 0) return { err: `⚠️ ${label} Is Too Small: The Smallest Is ${1 / p10}` };
+    if (fv > 0 && rv === 0) return { err: `⚠️ ${label} Is Too Small To Save: The Smallest Is ${1 / p10}` };
     s = String(rv);
   }
   if (R.whole) {
