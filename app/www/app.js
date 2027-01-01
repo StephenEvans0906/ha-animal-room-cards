@@ -1388,14 +1388,15 @@
       const at = atOf(date), lines = named.filter((l) => on(remLineKind(l)));
       let tasks = [];
       // (a task of a tank away that day says Sitter on the widget and Today: never a phone reminder, Away Dates)
-      try { tasks = card.widgetRows ? card.widgetRows(date).filter((r) => !r.sitter && on(remRowKind(r))).slice(0, 20) : []; } catch (e) { tasks = []; }
+      try { tasks = card.widgetRows ? card.widgetRows(date).filter((r) => !r.sitter && on(remRowKind(r))) : []; } catch (e) { tasks = []; }
       // the day each task became due: a Log It from an earlier day's reminder (queued, the app not opened yet) covers it
       tasks = tasks.map((r) => { const late = +r.late > 0 ? +r.late : 0; if (!late) return { ...r, due: date }; const d0 = atOf(date); d0.setDate(d0.getDate() - late); return { ...r, due: ymd(d0) }; });
       // more than REM_GROUP_MAX tasks due at once: the REM_GROUP_MAX most overdue get their own notification and the rest
       // are one "+N More Due Today" notification (more: N; Stephen, Jan 1 2027), never a pile of them (Log It for the rest
       // is on Today and the widget)
       let more = 0;
-      if (tasks.length > REM_GROUP_MAX) { more = tasks.length - REM_GROUP_MAX; tasks = tasks.map((r, i) => [r, i]).sort((a, b) => (+b[0].late || 0) - (+a[0].late || 0) || a[1] - b[1]).slice(0, REM_GROUP_MAX).map(([r]) => r); }
+      if (tasks.length <= REM_GROUP_MAX) tasks = tasks.slice(0, 20);
+      else { more = tasks.length - REM_GROUP_MAX; tasks = tasks.map((r, i) => [r, i]).sort((a, b) => (+b[0].late || 0) - (+a[0].late || 0) || a[1] - b[1]).slice(0, REM_GROUP_MAX).map(([r]) => r); }
       // remind: today too when its time has passed: the native side posts it only if an alarm was set for it (late, or
       // the phone was off), never at once just because reminders were turned on after the time
       return { date, at: at.getTime(), remind: !o.quiet.includes(at.getDay()) && lines.length > 0, title: "Siphon", lines, tasks, ...(more ? { more } : {}) };

@@ -34,7 +34,7 @@ const J = JSON.stringify;
   assert.ok(grouped > 0, `some day has more than the limit: ${J(p.days.map((d) => [d.date, d.tasks.length]))}`);
   void each;
   const app = fs.readFileSync(path.join(__dirname, "..", "app/www/app.js"), "utf8");
-  assert.ok(/const REM_GROUP_MAX = [^\n]*: 5;/.test(app) && app.includes("if (tasks.length > REM_GROUP_MAX) { more = tasks.length - REM_GROUP_MAX;"), "the limit is 5");
+  assert.ok(/const REM_GROUP_MAX = [^\n]*: 5;/.test(app) && app.includes("else { more = tasks.length - REM_GROUP_MAX;"), "the limit is 5");
   const jv = fs.readFileSync(path.join(__dirname, "..", "app/android/app/src/main/java/io/github/stephenevans0906/fishroom/SiphonReminders.java"), "utf8");
   assert.ok(/int more = d\.optInt\("more", 0\);\s*if \(more > 0 && n > 0\) \{ postMore\(ctx, more\);/.test(jv) && jv.includes('"+" + more + " More Due Today"'), "the native side posts +N More Due Today");
   console.log("test5951 ok");
