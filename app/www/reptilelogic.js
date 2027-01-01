@@ -276,12 +276,20 @@
   // lists: {"todo.reptiles": items, "todo.reptile_freezer": items} (items as todo.get_items gives them). x: the script's fields.
   // Returns { result: {ok, summary, id} | {ok:false, error}, adds: [{entity_id, item, description}], updates: [{entity_id, item (uid), description}] }
   // opts.tz: the phone's zone (minutes ahead of UTC); Home Assistant's copy is Phoenix
+  // (E11 #2, Rule 0: a log entry read once while its text is the same; Done For All logs dozens of feeds, and each read
+  // the whole log for the animal's stored words. Only read here, never changed)
+  const PD = typeof WeakMap === "function" ? new WeakMap() : null;
+  const pItem = (it) => {
+    if (!PD || !it || typeof it !== "object") return P(it && it.description);
+    const c = PD.get(it); if (c && c.desc === it.description) return c.d;
+    const d = P(it.description); PD.set(it, { desc: it.description, d }); return d;
+  };
   const log = (lists, x, now = Date.now(), opts = {}) => {
     const tz = Number.isFinite(opts.tz) ? opts.tz : PHX;
     // (R10 #5: a value already stored on the animal or in its log, sent back as it is, never blocks a save; only newly typed text is capped)
     const stored = new Set();
     { const m0 = find(lists["todo.reptiles"] || [], x && x.animal), a0 = m0.length === 1 ? P(m0[0].description) : null;
-      if (a0) { if (typeof a0.prey === "string") stored.add(a0.prey); (lists["todo.reptile_log"] || []).forEach((it) => { const d = P(it.description); if (d && d.animalId === a0.id) ["prey", "buyer", "cat"].forEach((k) => { if (typeof d[k] === "string" && d[k].length > 40) stored.add(d[k]); }); }); } }
+      if (a0) { if (typeof a0.prey === "string") stored.add(a0.prey); (lists["todo.reptile_log"] || []).forEach((it) => { const d = pItem(it); if (d && d.animalId === a0.id) ["prey", "buyer", "cat"].forEach((k) => { if (typeof d[k] === "string" && d[k].length > 40) stored.add(d[k]); }); }); } }
     { const c = checkLog(x, today(now, tz), lists["todo.reptile_log"], stored); if (c.err) return { adds: [], updates: [], result: { ok: false, error: c.err } }; x = c.x; }
     const ts = now, d = x.date || today(now, tz), ev = String(x.type == null ? "note" : x.type).toLowerCase().trim();
     const sortKey = sortKeyOf(d, ts, tz), out = { adds: [], updates: [] };

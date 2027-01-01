@@ -177,6 +177,11 @@ const entsSame = (c, l) => {
   for (let i = 0; i < l.length; i++) { const it = l[i]; if (it !== c.items[i] || (it && it.description) !== c.desc[i]) return false; }
   return true;
 };
+// (E11 #3: the card's model is asked for hundreds of times in one draw, and comparing both lists field by field on every
+// ask was most of a 300-bin draw: a token for the current run of code, so a list checked once in it is taken as unchanged
+// until anything else gets to run, a save's answer or a tap. IsoLogic.ents still checks every time: it is cheap)
+let TURN = null;
+const turnNow = () => { if (!TURN) { TURN = {}; Promise.resolve().then(() => { TURN = null; }); } return TURN; };
 const entsBuild = (l) => {
   const by = new Map(), items = l.slice(), desc = items.map((it) => it && it.description);
   for (const it of items) { const d = parse(it && it.description); if (d.type !== "event") continue; const k = d.species; if (!by.has(k)) by.set(k, []); by.get(k).push({ it, d }); }
@@ -185,6 +190,7 @@ const entsBuild = (l) => {
 };
 const IsoLogic = {
   buyCounts,
+  turnNow,
   // the bin's JSON entries, oldest first. (E5 scale: the log is parsed once and split by bin, kept until an entry changes;
   // asked per bin and per job on every draw, it parsed the whole log each time: 5 s a tap after a year of 60 bins. The
   // entries are shared between callers, so they are read, never changed: a change is a copy, as repairFx makes)

@@ -302,7 +302,7 @@ class IsopodRoomCard extends RoomCardBase {
     if (moved && old.fx && old.species && (DATE_EV[old.event] || PROB_EV.includes(old.event))) {
       try {
         const log = await this._fresh(I_LOG);
-        for (const x of IsoLogic.repairFx(old, IsoLogic.ents(log || [], old.species))) await this._hass.callService("todo", "update_item", { entity_id: I_LOG, item: x.it.uid, description: JSON.stringify(this._stamp(I_LOG, x.d)) });
+        await this._updateMany(IsoLogic.repairFx(old, IsoLogic.ents(log || [], old.species)).map((x) => ({ entity_id: I_LOG, item: x.it.uid, description: JSON.stringify(this._stamp(I_LOG, x.d)) })), { stop: true });
       } catch (e) { notes.push(`⚠️ Later Entries Not Updated: ${e.message || e}`); }
     }
     try {
@@ -363,7 +363,12 @@ class IsopodRoomCard extends RoomCardBase {
     const G = this._ig(), g = typeof d.guide === "string" && d.guide ? d.guide : "", ge = g && G && G.byId ? G.byId(g) : null;
     // not linked: a name the guide is sure of gives the species only (two morphs of one species are still asked about)
     let sci = sciOf(d.care) || (ge && ge.sci ? String(ge.sci).toLowerCase() : "");
-    if (!sci && !g && d.kind !== "springtail" && G && G.ready && G.match) { try { const m = G.match(speciesPart(name)), e = m && m.id && G.byId(m.id); if (e && e.sci) sci = String(e.sci).toLowerCase(); } catch (e) { /* no guess */ } }
+    if (!sci && !g && d.kind !== "springtail" && G && G.ready && G.match) {
+      // (E11 #3: the guide's guess for a name is kept while the guide is the same: a Split's Into list asks it for every bin)
+      const q = speciesPart(name), gl = G.list, gn = gl && gl.length, mc = this._lineGuess && this._lineGuess.G === G && this._lineGuess.gl === gl && this._lineGuess.gn === gn ? this._lineGuess : (this._lineGuess = { G, gl, gn, m: new Map() });
+      if (!mc.m.has(q)) { let v = ""; try { const m = G.match(q), e = m && m.id && G.byId(m.id); if (e && e.sci) v = String(e.sci).toLowerCase(); } catch (e) { /* no guess */ } mc.m.set(q, v); }
+      sci = mc.m.get(q);
+    }
     return { mixed: isMixed(d), spring: d.kind === "springtail", guide: g, gname: ge ? ge.n : "", sci, sp: speciesPart(name).toLowerCase(), spName: speciesPart(name), line: String(d.line || nameLine(name) || "").trim(), w: spWords(name), gw: [...guideWords(d), ...(ge ? [ge.n, ge.sci].flatMap((x) => spWords(x)) : [])] };
   }
   // {ok} the same line, {block, why} two species / morphs / lines, or one it can't tell is the same (never mixed: Stephen's
@@ -686,7 +691,10 @@ class IsopodRoomCard extends RoomCardBase {
   }
   // the open online orders (Bought with order "open"), oldest first; of one bin when name is given
   _openOrders(name) {
-    return this._model().parsed.filter((p) => p.kind === "event" && p.event === "Bought" && p.item._d.order === "open" && (!name || p.species === name)).sort((x, y) => (x.sortKey || 0) - (y.sortKey || 0));
+    // (E11 #3: worked out once per model, not once per tile)
+    const m = this._model();
+    if (!m._orders) Object.defineProperty(m, "_orders", { value: m.parsed.filter((p) => p.kind === "event" && p.event === "Bought" && p.item._d.order === "open").sort((x, y) => (x.sortKey || 0) - (y.sortKey || 0)) });
+    return m._orders.filter((p) => !name || p.species === name);
   }
   _ordersHtml(name) {
     const s = this._state, list = this._openOrders(name);
@@ -820,7 +828,7 @@ class IsopodRoomCard extends RoomCardBase {
     if (eid !== I_LOG || d.type !== "event" || !d.species || !(DATE_EV[d.event] || PROB_EV.includes(d.event) || CNT_EV.includes(d.event))) return res;
     try {
       const log = await this._fresh(I_LOG);
-      for (const x of IsoLogic.repairFx(d, IsoLogic.ents(log || [], d.species))) await this._hass.callService("todo", "update_item", { entity_id: I_LOG, item: x.it.uid, description: JSON.stringify(this._stamp(I_LOG, x.d)) });
+      await this._updateMany(IsoLogic.repairFx(d, IsoLogic.ents(log || [], d.species)).map((x) => ({ entity_id: I_LOG, item: x.it.uid, description: JSON.stringify(this._stamp(I_LOG, x.d)) })), { stop: true });
       const f = await this._fixBin(d.species, { removed: [d] });
       if (f.kept) res.kept = `${d.species} Count Kept (Change It In Edit Bin If Needed)`;
       else if (f.changed) res.kept = f.now != null ? `${d.species} Count Now ${fmtCount(f.now)}` : `${d.species} Put Back`;
@@ -1198,10 +1206,11 @@ class IsopodRoomCard extends RoomCardBase {
     const lst = (eid) => (this._data && this._data[eid]) || [];
     const take = (eid) => { const l = lst(eid), o = new Array(l.length * 4); for (let i = 0; i < l.length; i++) { const x = l[i] || {}; o[4 * i] = x.uid; o[4 * i + 1] = x.summary; o[4 * i + 2] = x.status; o[4 * i + 3] = x.description; } return o; };
     const same = (eid, o) => { const l = lst(eid); if (!o || o.length !== l.length * 4) return false; for (let i = 0; i < l.length; i++) { const x = l[i] || {}; if (o[4 * i] !== x.uid || o[4 * i + 1] !== x.summary || o[4 * i + 2] !== x.status || o[4 * i + 3] !== x.description) return false; } return true; };
-    const c = this._mc, day = todayStr();
-    if (c && c.day === day && same(I_BINS, c.bins) && same(I_LOG, c.log)) return c.v;
+    // (E11 #3: checked once per run of code, as IsoLogic.ents is: a 300-bin draw asks hundreds of times)
+    const c = this._mc, day = todayStr(), turn = typeof IsoLogic !== "undefined" && IsoLogic.turnNow ? IsoLogic.turnNow() : null;
+    if (c && c.day === day && ((turn && c.turn === turn && c.bl === lst(I_BINS) && c.ll === lst(I_LOG)) || (same(I_BINS, c.bins) && same(I_LOG, c.log)))) { c.turn = turn; c.bl = lst(I_BINS); c.ll = lst(I_LOG); return c.v; }
     const v = this._modelBuild();
-    this._mc = { day, bins: take(I_BINS), log: take(I_LOG), v };
+    this._mc = { day, bins: take(I_BINS), log: take(I_LOG), v, turn, bl: lst(I_BINS), ll: lst(I_LOG) };
     return v;
   }
   _modelBuild() {
@@ -1734,8 +1743,10 @@ class IsopodRoomCard extends RoomCardBase {
     s.busy = "bin";
     let msg = "";
     try {
-      if (Object.keys(ch).length || renamed || evCh || qCh || mxCh || mixCh || ssCh || gt.changed) await this._hass.callService("todo", "update_item", { entity_id: I_BINS, item: b.uid, description: JSON.stringify(this._stamp(I_BINS, next)), ...(renamed ? { rename: newName } : {}) });
-      if (renamed) { msg += await this._renameLog(b.summary, newName); s.open = newName; }
+      const own = Object.keys(ch).length || renamed || evCh || qCh || mxCh || mixCh || ssCh || gt.changed ? { entity_id: I_BINS, item: b.uid, description: JSON.stringify(this._stamp(I_BINS, next)), ...(renamed ? { rename: newName } : {}) } : null;
+      // (a rename takes the bin's log with it: in the app the bin and all of its log are ONE save, E11 #1)
+      if (renamed) { msg += await this._renameLog(b.summary, newName, own); s.open = newName; }
+      else if (own) await this._hass.callService("todo", "update_item", own);
       if (logCount != null) {
         const was = countText(cur);
         const res = await this._script("isopod_log", { species: newName, event: "Count Update", quantity: logCount, note: was ? `Changed in Edit Bin (was ${was})` : "Set in Edit Bin" });
@@ -1749,11 +1760,30 @@ class IsopodRoomCard extends RoomCardBase {
     } finally { s.busy = null; this._render(); }
   }
 
-  // a renamed bin takes its log along: its entries (species, fx, the line's text), the weekly records and the old lines
-  async _renameLog(from, to) {
+  // several items' edits [{entity_id, item, rename?, description?}]: in the app ONE journalled save (todo.batch: all of
+  // them or none, and it throws when none were saved); on Home Assistant one update_item each, as before (stop: the first
+  // that fails throws; otherwise it is counted in bad) → {n, bad}
+  _canBatch() { const h = this._hass; return !!(h && h.local && h.services && h.services.todo && h.services.todo.batch); }
+  async _updateMany(changes, opts = {}) {
+    if (!changes.length) return { n: 0, bad: 0 };
+    if (this._canBatch()) { await this._hass.callService("todo", "batch", { changes }); return { n: changes.length, bad: 0 }; }
+    let n = 0, bad = 0;
+    for (const c of changes) {
+      try { await this._hass.callService("todo", "update_item", c); n++; } catch (e) { if (opts.stop) throw e; bad++; }
+    }
+    return { n, bad };
+  }
+  // a renamed bin takes its log along: its entries (species, fx, the line's text), the weekly records and the old lines.
+  // own: the bin's own edit (its new name). In the app the bin, its log and the bins split from it are ONE save, so an app
+  // closed part-way leaves it under its old name with all of its history, or renamed with all of it (E11 #1: it was a whole
+  // save of the log per entry, minutes for a big bin). On Home Assistant the bin is saved first, then each entry.
+  async _renameLog(from, to, own) {
+    const batch = this._canBatch();
+    if (own && !batch) await this._hass.callService("todo", "update_item", own);
     const items = (await this._fresh(I_LOG)) || this._items(I_LOG);
     const swap = (t) => String(t || "").split(` · ${from} · `).join(` · ${to} · `).replace(new RegExp(` · ${from.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`), ` · ${to}`);
     let n = 0, bad = 0;
+    const logCh = [], binCh = [];
     for (const it of items) {
       const d = parse(it.description);
       let nd = null, sum = it.summary;
@@ -1761,14 +1791,19 @@ class IsopodRoomCard extends RoomCardBase {
       else if (d.type === "week" && [d.done, d.missed].some((a) => Array.isArray(a) && a.includes(from))) nd = { ...d, done: (d.done || []).map((x) => (x === from ? to : x)), missed: (d.missed || []).map((x) => (x === from ? to : x)) };
       else if (!d.type && swap(it.summary) !== it.summary) sum = swap(it.summary);
       if (!nd && sum === it.summary) continue;
-      try { await this._hass.callService("todo", "update_item", { entity_id: I_LOG, item: it.uid, ...(sum !== it.summary ? { rename: sum } : {}), ...(nd ? { description: JSON.stringify(this._stamp(I_LOG, nd)) } : {}) }); n++; } catch (e) { bad++; }
+      logCh.push({ entity_id: I_LOG, item: it.uid, ...(sum !== it.summary ? { rename: sum } : {}), ...(nd ? { description: JSON.stringify(this._stamp(I_LOG, nd)) } : {}) });
     }
+    if (!batch) { const r = await this._updateMany(logCh); n += r.n; bad += r.bad; }
     // the bins split from it point at the new name (a new bin given the old name later isn't their parent)
     const bins = (await this._fresh(I_BINS)) || this._items(I_BINS);
     for (const c of bins) {
-      const cd = parse(c.description); if (cd.parent !== from) continue;
-      try { await this._hass.callService("todo", "update_item", { entity_id: I_BINS, item: c.uid, description: JSON.stringify(this._stamp(I_BINS, { ...cd, parent: to })) }); } catch (e) { bad++; }
+      const ownBin = batch && own && c.uid === own.item;
+      const cd = ownBin ? parse(own.description) : parse(c.description); if (cd.parent !== from) continue;
+      const desc = JSON.stringify(this._stamp(I_BINS, { ...cd, parent: to }));
+      if (ownBin) own = { ...own, description: desc }; else binCh.push({ entity_id: I_BINS, item: c.uid, description: desc });
     }
+    if (batch) { await this._updateMany([...(own ? [own] : []), ...logCh, ...binCh]); n = logCh.length; }
+    else { const r = await this._updateMany(binCh); bad += r.bad; }
     return ` · Renamed From ${from}${n ? ` · ${n} Log Entr${n === 1 ? "y" : "ies"} Moved` : ""}${bad ? ` · ⚠️ ${bad} Not Moved` : ""}`;
   }
   async _archiveBin(b) {
@@ -2037,14 +2072,25 @@ class IsopodRoomCard extends RoomCardBase {
   // what is due on each of the next `days` days (overdue counts on today), for the header, reminders and a widget:
   // [{date, named: ["Misting: Rubber Ducky, Zebra", …], items: [{bin, kind, late}]}]
   dueSchedule(days = 14) {
+    // (E11 #3: asked once per bin by Log All Due and Mark All Done, so it is kept for the rest of that run of code, while the
+    // model and the day are the same; each caller gets its own copy)
+    const turn = typeof IsoLogic !== "undefined" && IsoLogic.turnNow ? IsoLogic.turnNow() : null, m = this._model(), key = `${todayStr()}|${days}|${JSON.stringify(maintSet() || null)}`;
+    const dc = this._dsC;
+    const v = dc && turn && dc.turn === turn && dc.m === m && dc.key === key ? dc.v : this._dueSchedule(days);
+    if (turn) this._dsC = { turn, m, key, v };
+    return v.map((d) => ({ ...d, items: d.items.map((it) => ({ ...it })), named: d.named.slice() }));
+  }
+  _dueSchedule(days) {
     // (Maintenance Days on: a later day lists what the app will show as due that day if nothing is tended before, worked
     // out as that day, so a missed care day's job comes back on the care day it rolls on to; R5 blocker 5)
     const today = todayStr(), live = this._model().bins.filter((b) => !b._d.archived), out = [], mOn = maintOn(maintSet());
     const jobs = window.CareJobs ? live.map((b) => ({ b, list: this._jobsOf(b, today) })).filter((x) => x.list.length) : [];
+    // (E11 #3: each bin's schedules as of today worked out once, not again for each of the days)
+    const now = live.map((b) => SCHED.map(([k]) => { try { return dueOf(b, k, today); } catch (e) { return null; } }));
     for (let i = 0; i < days; i++) {
       const date = addDays(today, i), items = [];
-      for (const b of live) for (const [k, , word] of SCHED) {
-        let x = null; try { x = dueOf(b, k, today); } catch (e) { x = null; }
+      for (let bi = 0; bi < live.length; bi++) for (let si = 0; si < SCHED.length; si++) {
+        const b = live[bi], [k, , word] = SCHED[si], x = now[bi][si];
         if (!x) continue;
         if (mOn && i > 0 && (x.last || (k !== "mist" && !x.none))) { let y = null; try { y = dueOf(b, k, date); } catch (e) { y = null; } if (y && y.next === date) items.push({ bin: b.summary, kind: word, late: 0 }); continue; }
         const on = x.next <= today ? today : x.next;

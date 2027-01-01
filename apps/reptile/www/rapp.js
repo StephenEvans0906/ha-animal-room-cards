@@ -352,20 +352,34 @@
   // ---------- widget (Android home screen; the native side keeps the last rows) ----------
   // (E4 #17: the next 6 days are 6 more builds of the whole model; they run just after the tap has drawn, not inside it,
   // and taps close together build them once)
-  let widgetT = null;
+  // (E11 #2: with no widget plugin to send them to, the rows are only worked out when something reads W.__widget; with
+  // one, they are sent once the taps have stopped for a moment, so a run of taps builds them once and none waits for them)
+  let widgetT = null, widgetMemo = null;
+  const widgetJson = () => {
+    const later = []; for (let i = 1; i < 7; i++) later.push(M.build(db.lists, { today: M.addDays(model.today, i), settings: db.settings }));
+    return JSON.stringify(M.widgetData(model, later));
+  };
+  try {
+    Object.defineProperty(W, "__widget", { configurable: true, enumerable: true,
+      get() { if (widgetMemo && widgetMemo.data == null) { try { widgetMemo.data = widgetJson(); } catch (e) { widgetMemo = null; } } return widgetMemo ? widgetMemo.data : undefined; },
+      set(v) { widgetMemo = { data: v }; } });
+  } catch (e) { /* a window that won't take it: W.__widget is set as before */ }
   function pushWidget() {
-    if (widgetT) return;
-    widgetT = W.setTimeout(() => {
-      widgetT = null;
-      try {
-        const P = W.Capacitor && W.Capacitor.Plugins && W.Capacitor.Plugins.ReptileWidget;
-        const later = []; for (let i = 1; i < 7; i++) later.push(M.build(db.lists, { today: M.addDays(model.today, i), settings: db.settings }));
-        const data = JSON.stringify(M.widgetData(model, later));
-        W.__widget = data;
-        if (P && P.update) P.update({ data }).catch(() => {});
-      } catch (e) { /* the widget is optional */ }
-    }, 0);
+    const P = W.Capacitor && W.Capacitor.Plugins && W.Capacitor.Plugins.ReptileWidget;
+    W.clearTimeout(widgetT); widgetT = null;
+    if (!(P && P.update)) { widgetMemo = { data: null }; return; }
+    widgetT = W.setTimeout(() => sendWidget(P), 600);
   }
+  function sendWidget(P) {
+    widgetT = null;
+    try {
+      const data = widgetJson();
+      W.__widget = data;
+      P.update({ data }).catch(() => {});
+    } catch (e) { /* the widget is optional */ }
+  }
+  // (the app put away within that moment: the widget still gets the change)
+  const flushWidget = () => { if (!widgetT) return; W.clearTimeout(widgetT); const P = W.Capacitor && W.Capacitor.Plugins && W.Capacitor.Plugins.ReptileWidget; if (P && P.update) sendWidget(P); else widgetT = null; };
 
   // ---------- daily reminder (phone notification) ----------
   // At the chosen hour, for the next 14 days (so a keeper who opens it once a week still gets next week's, sim c-mixed15):
@@ -3919,7 +3933,7 @@
         if (!(AU && AU.isBlocked()) && (!leaveAt || now() - leaveAt > 2000)) { leaveAt = now(); toast("Press Back Again To Leave", null, null, 2000); return; } // (gone when the 2 s are up, so it never asks after they are: test6153)
         leaveAt = 0; App.exitApp();
       });
-      App.addListener("pause", () => { if (CB) CB.paused(); if (GV) GV.pause(); });
+      App.addListener("pause", () => { flushWidget(); if (CB) CB.paused(); if (GV) GV.pause(); });
       // a scanned Enclosure Label (corkbark://a/<id>) opens its animal, while running or from a cold start
       App.addListener("appUrlOpen", (ev) => { if (ev && ev.url) openLink(ev.url); });
       if (App.getLaunchUrl) App.getLaunchUrl().then((r) => { if (r && r.url) openLink(r.url); }).catch(() => {});

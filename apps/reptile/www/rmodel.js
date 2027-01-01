@@ -371,6 +371,50 @@
     return a;
   };
 
+  // The log as build reads it: each entry parsed and cleaned, oldest first. E11 #2: a tap builds the model several times
+  // (the widget's next 6 days, the reminders' 14) from the same lists, and a save changes one entry or a few, so each
+  // stored item's parsed entry is kept while its text is the same, and the whole sorted list while no item changed.
+  // (Nothing changes these entries once made: every reader filters or slices them.)
+  // (keyed by uid, so a restore or an Undo, which reads the lists back as new objects, still finds them)
+  let parsedOf = new Map();
+  let lastLog = null; // { src, items, descs, sums, uids, logs, memo }
+  const sortLog = (a, b) => (a.d.sortKey || 0) - (b.d.sortKey || 0) || (a.d.ts || 0) - (b.d.ts || 0);
+  // next: the map being made (in a full pass a new one; for items added at the end, parsedOf itself, which then holds
+  // every item in the list). An item whose uid is already in it is a second copy: it gets an entry of its own.
+  const entryOf = (l, next) => {
+    const uid = l && typeof l === "object" ? l.uid : undefined, fresh = () => ({ uid: l.uid, summary: txt(l.summary), d: cleanLog(P(l.description)) });
+    if (uid == null || next.has(uid)) return fresh();
+    const c = parsedOf.get(uid), e = c && c.desc === l.description && c.sum === l.summary ? c.e : fresh();
+    next.set(uid, { desc: l.description, sum: l.summary, e });
+    return e;
+  };
+  const sameAt = (L, src, i) => { const l = src[i]; return l === L.items[i] && !!l && l.description === L.descs[i] && l.summary === L.sums[i] && l.uid === L.uids[i]; };
+  const remember = (src, logs) => { lastLog = { src, items: src.slice(), descs: src.map((l) => l && l.description), sums: src.map((l) => l && l.summary), uids: src.map((l) => l && l.uid), logs, memo: {} }; };
+  function logsOf(src) {
+    const L = lastLog;
+    // (the same stored items, none changed since: the same entries, and what build worked out from them alone, `memo`)
+    let same = !!L && L.items.length <= src.length;
+    for (let i = 0; same && i < L.items.length; i++) same = sameAt(L, src, i);
+    if (same && L.items.length === src.length) return { logs: L.logs.slice(), memo: L.memo };
+    if (same) {
+      // only new items at the end (a feed, a shed): each goes in after every entry that sorts the same, as the stable sort
+      // of the whole list puts it (it comes after them in the list)
+      const logs = L.logs.slice();
+      for (let i = L.items.length; i < src.length; i++) {
+        const e = entryOf(src[i], parsedOf);
+        let lo = 0, hi = logs.length; while (lo < hi) { const mid = (lo + hi) >> 1; if (sortLog(logs[mid], e) <= 0) lo = mid + 1; else hi = mid; }
+        logs.splice(lo, 0, e);
+      }
+      remember(src, logs);
+      return { logs: logs.slice(), memo: lastLog.memo };
+    }
+    const next = new Map();
+    const logs = src.map((l) => entryOf(l, next)).sort(sortLog);
+    parsedOf = next;
+    remember(src, logs);
+    return { logs: logs.slice(), memo: lastLog.memo };
+  }
+
   // lists: { animals, log, freezer } (item arrays); opts: { today, settings: { feedDay (-1 any | 0-6), retryDays } }
   function build(lists, opts = {}) {
     const today = opts.today || localToday();
@@ -384,11 +428,14 @@
     // opts.haDue: {today, animals: [{id, due, last}]} as sensor.reptile_feeding_schedule holds it; only one made today counts
     const hs = opts.haDue && typeof opts.haDue === "object" ? opts.haDue : null;
     const haDue = hs && hs.today === today && Array.isArray(hs.animals) ? Object.fromEntries(hs.animals.filter((x) => x && x.id && x.due).map((x) => [String(x.id), { due: String(x.due), last: x.last ? String(x.last) : "" }])) : null;
-    const logs = (lists.log || []).map((l) => ({ uid: l.uid, summary: txt(l.summary), d: cleanLog(P(l.description)) })).sort((a, b) => (a.d.sortKey || 0) - (b.d.sortKey || 0) || (a.d.ts || 0) - (b.d.ts || 0));
+    const { logs, memo } = logsOf(lists.log || []);
     const freezer = (lists.freezer || []).map((f) => { const d = P(f.description); return { ...d, uid: f.uid, id: txt(d.id) || `uid:${f.uid}`, name: titleCase(txt(d.name) || txt(f.summary) || "?"), low: num(d.low), grams: num(d.grams) > 0 ? num(d.grams) : null }; });
+    // each animal's entries, in log order (E11 #2: one pass over the log, not one per animal)
+    const byAnimal = memo.byAnimal || (memo.byAnimal = new Map());
+    if (!memo.grouped) { for (const l of logs) { const k = l.d.animalId; const arr = byAnimal.get(k); if (arr) arr.push(l); else byAnimal.set(k, [l]); } memo.grouped = true; }
     const animals = (lists.animals || []).map((it) => {
       const a = cleanAnimal(P(it.description), it); a.uid = it.uid; a.name = txt(it.summary) || "?";
-      const mine = logs.filter((l) => l.d.animalId === a.id);
+      const mine = (byAnimal.get(a.id) || []).slice();
       // (an entry whose date can't be read is left out of due dates)
       const last = (t) => { for (let i = mine.length - 1; i >= 0; i--) if (t.includes(mine[i].d.type) && mine[i].d.date) return mine[i]; return null; };
       const lastOffer = last(["feed", "refuse"]), lastFeed = last(["feed"]), lastBlue = last(["blue"]), lastShed = last(["shed", "preshed"]); // (a Pre-lay Shed is a shed too: corktrust #9)
@@ -623,8 +670,9 @@
       });
     });
     // the freezer: the last Recount, plus what was bought since, less what was pulled since
+    const fzLogs = memo.fzLogs || (memo.fzLogs = logs.filter((l) => l.d.type === "freezer"));
     const fz = freezer.filter((f) => !f.unused).map((f) => {
-      const fl = logs.filter((l) => l.d.type === "freezer" && l.d.item === f.id);
+      const fl = fzLogs.filter((l) => l.d.item === f.id), pulls = fl.filter((l) => l.d.kind === "pull");
       const counts = fl.filter((l) => l.d.kind === "count"), base = counts.length ? counts[counts.length - 1] : null, bk = base ? base.d.sortKey : -Infinity;
       // replayed in order and never below 0: a deleted or lowered buy can't leave a negative count (a pull with none
       // left takes nothing, as Fed does then)
@@ -652,7 +700,7 @@
       // coming feed is out of the count, so that feed needs none)
       const feedsIn = (n) => eaters.filter((a) => a.feedMode === "schedule" && !a.brum && a.due).reduce((s, a) => {
         const end = addDays(today, n), from = a.due > today ? a.due : today; if (from > end) return s;
-        const ahead = logs.some((l) => l.d.type === "freezer" && l.d.kind === "pull" && l.d.item === f.id && pullAhead(l, a));
+        const ahead = pulls.some((l) => pullAhead(l, a)); // (this size's pulls: fl holds every freezer entry for it)
         return s + Math.max(0, 1 + Math.floor(daysBetween(from, end) / (a.feedDays || 7)) - (ahead ? 1 : 0));
       }, 0);
       return { ...f, warnAt: f.low, count, eaters, perWeek, weeks, low, order, empty: count <= 0, oldest, oldDays, old: oldDays != null && oldDays > OLD_DAYS, feedsIn, unitCost: priced ? Math.round((+priced.d.price / +priced.d.qty) * 100) / 100 : null, lastBuy: lastBuy ? lastBuy.d.date : "", lastBuyQty: lastBuy ? +lastBuy.d.qty || 0 : 0, lastBuyPrice: lastBuy ? num(lastBuy.d.price) : null, restocks: buys.slice(-10).reverse() };

@@ -13,9 +13,19 @@
   const localToday = (now) => { const d = new Date(now); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
   const today = (opts) => opts.today || (root && root.ARC && root.ARC.todayStr ? root.ARC.todayStr() : localToday(opts.now != null ? opts.now : Date.now()));
   // an id no record in these lists has yet: two saves in the same millisecond (samples, a split's two entries) must not share one
-  const freeId = (lists, base) => {
-    const used = new Set();
-    for (const n of ["tanks", "log"]) for (const it of lists[n] || []) { try { const id = JSON.parse(it.description || "{}").id; if (id != null) used.add(String(id)); } catch (e) { /* not JSON */ } }
+  // (E11 #3: each item's id is read once while its text stays the same; a batch keeps one set of every id as it goes, ids,
+  // instead of reading the whole log again for each of its hundreds of entries)
+  const ID_OF = typeof WeakMap === "function" ? new WeakMap() : null;
+  const idOf = (it) => {
+    const c = ID_OF && it && typeof it === "object" ? ID_OF.get(it) : null;
+    if (c && c.desc === it.description) return c.id;
+    let id = null; try { const v = JSON.parse(it.description || "{}").id; if (v != null) id = String(v); } catch (e) { /* not JSON */ }
+    if (ID_OF && it && typeof it === "object") ID_OF.set(it, { desc: it.description, id });
+    return id;
+  };
+  const idsOf = (lists) => { const used = new Set(); for (const n of ["tanks", "log"]) for (const it of lists[n] || []) { const id = idOf(it); if (id != null) used.add(id); } return used; };
+  const freeId = (lists, base, ids) => {
+    const used = ids instanceof Set ? ids : idsOf(lists);
     if (!used.has(base)) return base;
     for (let i = 2; ; i++) if (!used.has(`${base}-${i}`)) return `${base}-${i}`;
   };
@@ -29,7 +39,7 @@
     const r = L().isoLog(bin, data || {}, { now, log: lists.log, bins: lists.tanks, today: today(opts), tz: opts.tz != null ? opts.tz : -new Date(now).getTimezoneOffset() }); // (the phone's zone)
     if (!r.ok) return { result: r, ops: [] };
     // ids made on the phone start with "app-" (the dashboard's with "ha-"), so the two never meet
-    const entry = { ...r.entry, id: freeId(lists, String(r.entry.id).replace(/^ha-/, "app-")) };
+    const entry = { ...r.entry, id: freeId(lists, String(r.entry.id).replace(/^ha-/, "app-"), opts.ids) };
     const ops = [{ op: "add", list: "log", summary: r.summary, description: JSON.stringify(entry) }];
     if (bin && r.next) {
       // (a backdated Count's baseline names the entry by the id it is saved with)
@@ -67,7 +77,7 @@
     const szT = String(data.starterSize == null ? "" : data.starterSize).trim();
     const szE = Lg.wholeErr(szT, "Starter Size"); if (szE) return bad(szE);
     const prE = Lg.moneyErr(data.starterPrice, "Starter Price"); if (prE) return bad(prE);
-    const d = { id: freeId(lists, `bin-app-${now}`), added: `${MON[+t.slice(5, 7) - 1]} ${+t.slice(8, 10)}, ${t.slice(0, 4)}`, count };
+    const d = { id: freeId(lists, `bin-app-${now}`, opts.ids), added: `${MON[+t.slice(5, 7) - 1]} ${+t.slice(8, 10)}, ${t.slice(0, 4)}`, count };
     const sz = num(data.starterSize), pr = num(data.starterPrice);
     if (sz != null) d.starterSize = sz;
     if (pr != null) d.starterPrice = pr;
@@ -96,7 +106,7 @@
     if (data.kind === "springtail") d.kind = "springtail"; // a split of a springtail culture stays one
     if (mixed) d.mixed = true;
     Object.assign(d, { updated: now, v: 1 });
-    const e = { type: "event", id: freeId(lists, `app-${now}`), date: t, sortKey: now, species: sp, event: "Added", updated: now, v: 1 };
+    const e = { type: "event", id: freeId(lists, `app-${now}`, opts.ids), date: t, sortKey: now, species: sp, event: "Added", updated: now, v: 1 };
     if (count) e.qty = count;
     const ops = [
       { op: "add", list: "tanks", summary: sp, description: JSON.stringify(d), status: "completed" },
@@ -114,18 +124,24 @@
     let work = { ...lists }, n = 0;
     const ops = [], results = [], PEND = "\u0000pending-", addOf = {};
     const FN = { isopod_log: isopodLog, isopod_add: isopodAdd };
+    // every id in work, kept up to date as each call's changes go in (null: worked out again, after a change it can't follow)
+    let ids = idsOf(work);
+    const idIn = (desc) => idOf({ description: desc });
     for (const c of calls) {
       const fn = c && FN[c.service];
       if (!fn) { results.push({ ok: false, error: `The app can't run ${c && c.service} in a batch` }); continue; }
-      let r; try { r = fn(work, c.data || {}, opts); } catch (e) { results.push({ ok: false, error: e && e.message ? e.message : String(e) }); continue; }
+      if (!ids) ids = idsOf(work);
+      let r; try { r = fn(work, c.data || {}, { ...opts, ids }); } catch (e) { results.push({ ok: false, error: e && e.message ? e.message : String(e) }); continue; }
       results.push(r.result);
       if (!r.result || !r.result.ok || !r.ops.length) continue;
       const next = { ...work }, own = {};
       const get = (name) => own[name] || (own[name] = next[name] = (next[name] || []).slice());
       for (const op0 of r.ops) {
         const op = { ...op0 }, arr = get(op.list);
-        if (op.op === "add") { const uid = PEND + ++n; arr.push({ uid, summary: op.summary, status: op.status === "completed" ? "completed" : "needs_action", description: op.description == null ? "" : String(op.description) }); addOf[uid] = op; ops.push(op); continue; }
+        if (op.op === "add") { const uid = PEND + ++n, it = { uid, summary: op.summary, status: op.status === "completed" ? "completed" : "needs_action", description: op.description == null ? "" : String(op.description) }; arr.push(it); addOf[uid] = op; ops.push(op); if (ids) { const id = idOf(it); if (id != null) ids.add(id); } continue; }
         const i = arr.findIndex((x) => x.uid === op.uid);
+        // (a removed item, or one whose id changes: the set is made again before the next call)
+        if (ids && i >= 0 && (op.op === "remove" || (op.description != null && idIn(String(op.description)) !== idOf(arr[i])))) ids = null;
         if (i >= 0 && op.op === "remove") arr.splice(i, 1);
         else if (i >= 0) arr[i] = { ...arr[i], ...(op.description != null ? { description: String(op.description) } : {}), ...(op.status ? { status: op.status === "completed" ? "completed" : "needs_action" } : {}) };
         // a change to an item this batch adds (a split's new bin gets its Split In): folded into that add, which has no uid yet
