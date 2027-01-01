@@ -177,9 +177,13 @@ number is 50%; buying Pro brings animals/colonies parked at the Free limit back 
 Left for later (not blockers): Siphon Bring Back All for parked tanks; the nightly Android backup's other-phone check;
 hand-set wrong phone clocks in backup ordering. Also left for later (not blockers): E7 #4 Siphon Android tablet layout flip when the keyboard opens.
 
-## R13b. Re-check the E8-E14 and R13a/E15/E16 fixes (⏸ until Claude marks it ready; about 60 credit)
-Same as R13a for E8-E14, R13a, E15 and E16, once those fixes are merged (helpers claude/f-siphon, f-corkbark, f-leaflitter, f-perf, f-shared).
-Re-run Duet's E11 benchmarks and report before/after numbers.
+## R13b. Re-check the E8-E19 and R13a/E15/E16 fixes (✅ ready: main e59daba1 or later; about 80 credit)
+Same as R13a for E8-E19, R13a, E15 and E16: all merged on main at e59daba1 (helpers claude/f-siphon, f-corkbark, f-leaflitter,
+f-perf, f-shared, merge-f, g-fixes, h-fixes, i-decisions). Check each blocker in reports/2026-12-31-E-summary.md first, then
+each finding, marking it Fixed / Partly / Not Fixed / Regressed with a repro for anything not Fixed. Also check Stephen's
+Jan 1 decisions above are built as described (round 2's card wording, clutch-mate warning and Pro auto bring-back are still
+being built: skip those three and say so). Re-run Duet's E11 benchmarks and report before/after numbers.
+Report to reports/2027-01-01-R13b.md on duet-reports, with a blocker list at the top.
 
 ## R14. Final go / no-go on the release candidate (Jan 7, the last day's credit)
 The build Claude names in the queue: re-run R13a/R13b's repros, one full pass per app on the areas changed this week, upgrades

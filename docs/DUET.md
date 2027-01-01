@@ -39,7 +39,7 @@ Claude updates this queue after each report.
 | Item | Prompt | Status |
 |---|---|---|
 | R14. Final go / no-go on the release candidate (Jan 7) | docs/duet-campaign4.md, section R14 | ⏸ until Claude names the build |
-| R13b. Re-check the E8-E14 and R13a/E15/E16 fixes | docs/duet-campaign4.md, section R13b | ⏸ until the E8-E14 fixes are in (about 60 credit) |
+| R13b. Re-check the E8-E19 and R13a/E15/E16 fixes | docs/duet-campaign4.md, section R13b | ✅ Ready (main e59daba1 or later; about 80 credit) |
 | E19. Leaflitter sales, claims and Money in depth | docs/duet-campaign4.md, section E19 | Ready (main 3ba1b19a or later; about 30 credit) |
 | E18. Corkbark breeding and genetics in depth | docs/duet-campaign4.md, section E18 | Ready (main 3ba1b19a or later; about 30 credit) |
 | E17. Home Assistant side in depth | docs/duet-campaign4.md, section E17 | Ready (main 3ba1b19a or later; about 40 credit) |
