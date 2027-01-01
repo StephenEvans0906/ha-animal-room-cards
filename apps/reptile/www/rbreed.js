@@ -275,5 +275,19 @@
     return { dam, sire, sireName, damName, mates, kids, clutches, any: !!(dam || sire || sireName || damName || mates.length || kids.length) };
   }
 
-  return { TYPES, TSD, tsdOf, PAIRING, GRAVID, LITTER, UPDATES, LABEL, SNAKE_ONLY, METHODS, WINDOW_SOON, liveGuess, incOf, hatchWindow, countdown, eggCounts, hatchlingNames, build, entryText, pct, md, plural, addDays, between, family };
+  // Related Pairing (Stephen, Jan 1 2027): two of your animals who are clutch mates (the same clutch, or with no clutch the
+  // same two known parents) or a parent and its own offspring. A warning only: pairing them is never blocked.
+  // → { k: "mates" | "parent", text } or null
+  function kin(animals, aId, bId) {
+    const list = Array.isArray(animals) ? animals : [], byId = Object.fromEntries(list.map((x) => [x.id, x]));
+    const a = byId[aId], b = byId[bId];
+    if (!a || !b || a.id === b.id) return null;
+    const par = (kid, p) => (kid.dam === p.id ? "Mother" : kid.sire === p.id ? "Father" : "");
+    const pa = par(b, a), pb = par(a, b);
+    if (pa || pb) { const [p, kid, w] = pa ? [a, b, pa] : [b, a, pb]; return { k: "parent", text: `Parent And Offspring: ${p.name} Is ${kid.name}'s ${w}` }; }
+    if ((a.clutchId && a.clutchId === b.clutchId) || (a.dam && a.sire && a.dam === b.dam && a.sire === b.sire)) return { k: "mates", text: `Clutch Mates: ${a.name} And ${b.name} Have The Same Parents` };
+    return null;
+  }
+
+  return { TYPES, TSD, tsdOf, PAIRING, GRAVID, LITTER, UPDATES, LABEL, SNAKE_ONLY, METHODS, WINDOW_SOON, liveGuess, incOf, hatchWindow, countdown, eggCounts, hatchlingNames, build, entryText, pct, md, plural, addDays, between, family, kin };
 });

@@ -110,6 +110,7 @@
     const out = {}, copies = {};
     for (const [id, st] of Object.entries(picks || {})) {
       const g = geneOf(sp, id); if (!g || !st) continue;
+      // (Spider, Champagne: no two copies, as they aren't viable; decided, Stephen Jan 1 2027: keep)
       if (g.one && st === "2") return { error: `${g.name}: Two Copies Aren't Known To Survive, So Pick Has It` };
       if (!okState(g, st)) return { error: `${g.name}: Pick How It Is Carried` };
       const L = locusOf(g);
@@ -304,11 +305,13 @@
       }
       t.split(",").map((x) => x.replace(/\d+\s*%/g, " ").replace(/\b(normal|wild type|wildtype|hets?|pos|ph)\b/g, " ").trim()).filter((x) => x.length > 1).forEach((x) => {
         // "Super" left over ("Super Raptor"): which gene is super isn't said
+        // ("Super Raptor" stays Raptor with this note; decided, Stephen Jan 1 2027: keep)
         if (x === "super") { notes.push("\"Super\" Isn't Counted: The Name Doesn't Say Which Gene Has Two Copies. Set It With Edit Genes."); return; }
         unknown.push(x.replace(/\b\w/g, (c) => c.toUpperCase()));
       });
     };
     take(morph, false); take(hets, true);
+    // (a possible het with no number is 50%; decided, Stephen Jan 1 2027: keep)
     if (assumed.size) notes.push(`Possible Het With No Share (${[...assumed].join(", ")}): Counted As 50%. Type The Share If You Know It, Like "66% Het ${[...assumed][0]}".`);
     return { picks, unknown: [...new Set(unknown)], notes: [...new Set(notes)], line: [...new Set(line)] };
   }

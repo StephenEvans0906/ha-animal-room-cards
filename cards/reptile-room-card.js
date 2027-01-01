@@ -52,8 +52,19 @@ const R_DISPLAY = window.ARC.DISPLAY_NAMES;
 // Deep-link keys (?animal=<key>) from the Home dashboard that differ from the animal's id or name.
 const R_LINK_ALIASES = { snakey: "gtp", betty: "carpet", loki: "bp_jennie", kyle: "cham", zachary_s_ball: "bp", liam_s_ball: "bp_liam2", cal_king: "calking" };
 const rSlug = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "");
-// "Fed Today", "Fed 3d Ago"; names saved capitalized ("ball python" → "Ball Python"; capitals typed are kept)
-const agoT = (s) => ago(s).replace(/(^|\s)([a-z])/g, (m, sp, c) => sp + c.toUpperCase());
+// "Fed Today", "Fed Yesterday", "Fed 3 Days Ago", "5 Weeks Ago", "3 Months Ago": Corkbark's words (rmodel.js ago; Stephen,
+// Jan 1 2027: Corkbark's wording wins on this card). A day still to come: "Tomorrow" or its date. Only this card: the Fish
+// Room and Isopod cards keep their own short "3d Ago" (shared.js ago / agoI), as Siphon and Leaflitter say it.
+const agoT = (s) => {
+  if (!s) return "";
+  const d = daysBetween(s, todayStr());
+  if (isNaN(d)) return "";
+  if (d <= 0) return d === 0 ? "Today" : d === -1 ? "Tomorrow" : prettyIn(s);
+  if (d === 1) return "Yesterday";
+  if (d < 14) return `${d} Days Ago`;
+  if (d < 70) return `${Math.round(d / 7)} Weeks Ago`;
+  return `${Math.round(d / 30.4)} Months Ago`;
+};
 // Due first: due within this many days shows amber (the same in all three apps)
 const R_DUE_SOON = 3;
 const titleName = (x) => String(x == null ? "" : x).trim().replace(/\s+/g, " ").replace(/(^|[\s(])(\p{Ll})/gu, (m, a, c) => a + c.toUpperCase());
@@ -218,7 +229,7 @@ const cleanRLog = (raw) => {
 };
 
 class ReptileRoomCard extends RoomCardBase {
-  constructor() { super(); this.LISTS = [R_ANIMALS, R_LOG, R_FREEZER, "todo.reptile_briefing", R_SUP]; this.SYNC_LISTS = { [R_ANIMALS]: "animals", [R_LOG]: "log", [R_FREEZER]: "freezer", [R_SUP]: "supplies" }; this.DELETED_LIST = R_DEL; this.SETTINGS_LIST = "todo.reptile_briefing"; this.PAGE = "reptile"; this.SECT_NAMES = { feedlist: "Feeding", spending: "Money" }; this.ACCENTS = { amber: "#e39b3f", jade: "#4fb38a", crimson: "#d0574b", violet: "#9b7be0", slate: "#8aa0b4" }; this._wantsLive = true; this.THEME = R_THEME; }
+  constructor() { super(); this.LISTS = [R_ANIMALS, R_LOG, R_FREEZER, "todo.reptile_briefing", R_SUP]; this.SYNC_LISTS = { [R_ANIMALS]: "animals", [R_LOG]: "log", [R_FREEZER]: "freezer", [R_SUP]: "supplies" }; this.DELETED_LIST = R_DEL; this.SETTINGS_LIST = "todo.reptile_briefing"; this.PAGE = "reptile"; this.SECT_NAMES = { feedlist: "Feeding", spending: "Money" }; this.ACCENTS = { amber: "#e39b3f", jade: "#4fb38a", crimson: "#d0574b", violet: "#9b7be0", slate: "#8aa0b4" }; this._wantsLive = true; this.THEME = R_THEME; this.MONEY_CORK = true; }
 
   // the model is worked out again only when a list, the feeding schedule, the settings, the day or the minute changes
   _model() {
@@ -262,7 +273,7 @@ class ReptileRoomCard extends RoomCardBase {
       // nothing late, as rmodel.js; R11 #12)
       const logOnly = !a.noFeedTracking && a.feedMode === "log";
       if (P.brum) { status = "blue"; a.feedPause = "brum"; statusText = `Brumating Since ${prettyIn(P.brum.start)}${a.noFeedTracking ? "" : ", Feeding Paused"}`; }
-      else if (a.noFeedTracking) { status = "none"; statusText = "No Schedule"; }
+      else if (a.noFeedTracking) { status = "none"; statusText = "Feeding Not Tracked"; } // (Corkbark's words: Stephen, Jan 1 2027)
       else if (logOnly) { status = "none"; statusText = lastFeed ? `Last Fed ${agoT(lastFeed._d.date)}` : "No Feeds Logged Yet"; }
       else if (inBlue && !blueStale) { status = "blue"; statusText = "In Blue, Feeding Paused"; }
       else if (P.gravid) { status = "blue"; a.feedPause = "gravid"; statusText = `${{ preshed: "Pre-lay Shed", ovul: "Ovulated" }[P.gravid._d.type] || "Gravid"} ${agoT(P.gravid._d.date)}, Feeding Paused`; }
@@ -285,11 +296,24 @@ class ReptileRoomCard extends RoomCardBase {
           // (a refusal on an early offer never pulls the next feed earlier than the regular schedule, as Corkbark: corktrust #8)
           if (lastOffer._d.type === "refuse" && lastFeed) { const s0 = nextSat(addDays(lastFeed._d.date, every - 3)); if (s0 > due) due = s0; }
         }
+        // never fed here: its first feed as Corkbark works it out (rmodel.js, Stephen Jan 1 2027): a new arrival on the day
+        // of its first-feed step (Corkbark's `arrival` steps); others one schedule after the day they were added (`added`; older records:
+        // Acquired), moved to the Feeding Day (Saturday here) for weekly-or-longer schedules
+        let fresh = false;
+        const addedD = RR.readDate(a.added), acqD = RR.readDate(a.acquired);
+        if (!due && !lastOffer && (addedD || acqD)) {
+          const arr = a.arrival && typeof a.arrival === "object" && a.arrival.state !== "dismissed" && realDate(a.arrival.on) && Array.isArray(a.arrival.steps) ? a.arrival : null;
+          const arrFeed = arr ? arr.steps.find((x) => x && x.k === "feed" && rNum(x.day) != null && +x.day >= 0) : null;
+          const arrDay = arrFeed ? addDays(arr.on, Math.round(+arrFeed.day)) : "";
+          const from = addedD && (!acqD || addedD > acqD) ? addedD : acqD;
+          due = arrDay && arrDay >= (addedD || arr.on) ? arrDay : every >= 7 ? nextSat(addDays(from, every)) : addDays(from, every); fresh = true;
+        }
         // Home Assistant's schedule wins only while it has seen this animal's latest feed or refusal: right after a tap it
         // still holds the old due date for a few seconds, which kept a just-fed animal on the list (owner, Dec 27 2026)
         const fs = fsDue && fsDue[a.id];
-        if (fs && !(fs.last && lastOffer && fs.last !== `${lastOffer._d.date} ${lastOffer._d.type}`)) due = fs.due;
-        if (!due) { status = "none"; statusText = "No Feeds Logged"; }
+        if (fs && !(fs.last && lastOffer && fs.last !== `${lastOffer._d.date} ${lastOffer._d.type}`)) { due = fs.due; fresh = false; }
+        if (!due) { status = "none"; statusText = "No Feeds Logged Yet"; }
+        else if (fresh && due > today) { status = "ok"; statusText = `No Feeds Logged Yet · First Feed ${pretty(due)}`; }
         else if (due > today) { status = "ok"; statusText = `Next Feed ${pretty(due)}`; }
         else if (due === today) { status = "due"; statusText = "Feed Due Today"; }
         else { status = "late"; statusText = `Feed Overdue Since ${pretty(due)}`; }

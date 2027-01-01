@@ -919,17 +919,19 @@
       undoable(`✅ ${live.length - park.length} Kept Active · ${plural(park.length, "Colony", "Colonies")} In Archived: Pro Brings ${park.length === 1 ? "It" : "Them"} Back`, was);
     } catch (e) { local.notify(); toast(`⚠️ Not Changed: ${(e && e.message) || e}`); }
   }
-  // (R13a #6 / E16 #6, as Corkbark: when Pro turns on (bought, or found after an offline first start), the colonies an
-  // import or a restore kept in Archived at the free limit are named once, with Bring Back All, after the store's thank-you)
+  // When Pro turns on (bought, restored, or found by the store check; the test build's switch too), every colony parked in
+  // Archived at the free limit (parked "import" or "limit") comes back by itself, in one save, with a toast naming the count
+  // and Undo, after the store's thank-you (Stephen, Jan 1 2027; as Corkbark). A colony the keeper archived (no parked flag)
+  // stays where it is. Anything left keeps Bring Back All (More › Your Data, the Pro sheet).
   function proBackSay() {
     const on = !!(PRO && PRO.active), was = proWas; proWas = on;
     if (!on || was !== false) return;
-    const n = parkedBins().length; if (!n) return;
-    setTimeout(() => toast({ message: `♻️ ${plural(n, "Colony", "Colonies")} Kept In Archived At The Free Limit Can Come Back Now`, action: { text: "Bring Back All", action: () => bringBackAll() } }), 3600);
+    if (!parkedBins().length) return;
+    setTimeout(() => { if (PRO.active) bringBackAll({ auto: true }); }, 3600);
   }
-  async function bringBackAll() {
+  async function bringBackAll(o = {}) {
     const bins = parkedBins();
-    if (!bins.length) { toast("Nothing To Bring Back"); return; }
+    if (!bins.length) { if (!o.auto) toast("Nothing To Bring Back"); return; }
     if (!PRO.canAdd(bins.length)) { proSheet(false, `Bring Back ${plural(bins.length, "Colony", "Colonies")}: The Free Version Keeps ${PRO.limit} Active Colonies`); return; }
     const was = snap(), t = Date.now(), ws = weekStartDay();
     try {
@@ -937,7 +939,7 @@
         await store.applyOps(bins.map((b) => { const d = recOf(b); delete d.archived; delete d.parked; return { op: "update", list: "tanks", uid: b.uid, description: JSON.stringify({ ...d, updated: t }), status: String((window.IsopodLogic && IsopodLogic.careIso ? IsopodLogic.careIso(d.last_care) : d.last_care) || "") >= ws ? "completed" : "needs_action" }; }));
       });
       local.notify(); if (sheetOpen() && $("pbback")) proSheet(true);
-      undoable(`✅ Brought Back ${plural(bins.length, "Colony", "Colonies")}`, was);
+      undoable(o.auto ? `♻️ ${BRAND} Pro: Brought Back ${plural(bins.length, "Colony", "Colonies")} From Archived` : `✅ Brought Back ${plural(bins.length, "Colony", "Colonies")}`, was);
     } catch (e) { local.notify(); toast(`⚠️ Not Brought Back: ${(e && e.message) || e}`); }
   }
 
@@ -1102,7 +1104,7 @@
       <p class="muted small prolinks">${IOS ? `<button type="button" class="link" id="pterms">Terms Of Use</button><span aria-hidden="true"> · </span>` : ""}<button type="button" class="link" id="pprivacy">Privacy Policy</button></p>`;
     if (redraw === true) { if (sheetOpen()) $("sheetbody").innerHTML = html; } else sheet(`⭐ ${BRAND} Pro`, html);
     archPickBind();
-    /*@test*/const b = $("pfree"); if (b) b.onclick = () => { pref("previewFree", PRO.active ? "1" : null); closeSheet(); render(); toast(PRO.active ? "⭐ Pro On (Test Build)" : `Free Version: ${PRO.limit} Active Colonies`); };/*@end-test*/
+    /*@test*/const b = $("pfree"); if (b) b.onclick = () => { pref("previewFree", PRO.active ? "1" : null); closeSheet(); render(); proBackSay(); toast(PRO.active ? "⭐ Pro On (Test Build)" : `Free Version: ${PRO.limit} Active Colonies`); };/*@end-test*/
     document.querySelectorAll("#sheetbody [data-buy]").forEach((el) => { el.onclick = () => BILL.buy(el.dataset.buy).then(() => proSheet(true)); });
     const pb = $("pbback"); if (pb) pb.onclick = () => bringBackAll();
     const rs = $("prestore"); if (rs) rs.onclick = () => BILL.restore().then(() => proSheet(true));

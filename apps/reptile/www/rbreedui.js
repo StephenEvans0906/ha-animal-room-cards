@@ -48,7 +48,9 @@
     function pairRow(p) {
       const sub = [`Paired Since ${pretty(p.since)}`, p.locks ? `${plural(p.locks, "Lock")}, Last ${pretty(p.lastLock)}` : "No Locks Logged Yet"].join(" · ");
       const m = p.males[p.males.length - 1];
-      return `<div class="trow s-ok"><button type="button" class="tt" data-act="animal" data-id="${esc(p.dam.id)}"><div class="tn">💞 ${esc(p.dam.name)}${p.males.length ? ` × ${esc(males(p))}` : ""}</div><div class="tx">${esc(sub)}</div></button><div class="tdo">${R.GN ? R.GN.pairBtn(p.dam, m) : ""}<button type="button" class="qb" data-act="brlock" data-id="${esc(p.dam.id)}" data-m="${esc(m ? m.id || m.name : "")}">🔒 Lock</button><button type="button" class="qb" data-act="brpairnew" data-id="${esc(p.dam.id)}" data-type="gravid">Gravid</button></div></div>`;
+      // (related: clutch mates or parent and offspring, one warning line, not blocking)
+      const kin = p.males.map((x) => x && x.id && B.kin ? B.kin(R.model.animals, p.dam.id, x.id) : null).find(Boolean);
+      return `<div class="trow s-ok"><button type="button" class="tt" data-act="animal" data-id="${esc(p.dam.id)}"><div class="tn">💞 ${esc(p.dam.name)}${p.males.length ? ` × ${esc(males(p))}` : ""}</div><div class="tx">${esc(sub)}</div>${kin ? `<div class="tx warn brkin">⚠️ ${esc(kin.text)}</div>` : ""}</button><div class="tdo">${R.GN ? R.GN.pairBtn(p.dam, m) : ""}<button type="button" class="qb" data-act="brlock" data-id="${esc(p.dam.id)}" data-m="${esc(m ? m.id || m.name : "")}">🔒 Lock</button><button type="button" class="qb" data-act="brpairnew" data-id="${esc(p.dam.id)}" data-type="gravid">Gravid</button></div></div>`;
     }
     function gravidRow(p) {
       const sign = p.sign === "gravid" ? "" : `${B.LABEL[p.sign]} ${M.ago(p.signDate, R.model.today)}`;
@@ -285,7 +287,8 @@
         // Sex and Hets can be set per baby; corkfix #1)
         const sire = c.sireId ? R.model.byId[c.sireId] : null;
         const picks = [...new Set(["Normal", dam.morph, sire && sire.morph].map((x) => String(x || "").trim()).filter(Boolean))];
-        // (Pro: Hets start with what the pairing makes likely, from the Genetics Calculator; E18 #4)
+        // (Pro: Hets start with what the pairing makes likely, from the Genetics Calculator; E18 #4. Pro only, decided:
+        // Stephen Jan 1 2027; test6987 locks it)
         const kidHets = R.Gate.isPro() && R.GN && R.GN.babyHets && c.dam && sire ? R.GN.babyHets(c.dam, sire) : "";
         const hetsNote = kidHets ? `<p class="muted small brkidhets">🧬 Hets are filled in from the parents' genes (${esc(kidHets)}). A baby that shows the gene keeps it in Morph. Change any you know better.</p>` : `<p class="muted small brkidhets">Hets aren't filled in for you: type any each baby may carry.</p>`;
         const sexOpt = (v) => [["", "Unknown"], ["Male", "Male"], ["Female", "Female"]].map(([k, t]) => `<option value="${k}"${String(v || "") === k ? " selected" : ""}>${t}</option>`).join("");

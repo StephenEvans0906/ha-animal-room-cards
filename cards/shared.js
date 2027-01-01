@@ -531,12 +531,13 @@ const MONEY = {
     return p ? p[1] : "";
   },
   // rows for one breakdown: by "cat" | "entity" | "item" | "buyer" | "platform"; sorted by activity (In + Spent, as sizes), then name
-  breakdown(sales, spends, per, by) {
-    const rows = Object.create(null);
+  // feesRow (the Reptiles card, as Corkbark's Money: Duet E17 #5): by Category, the sales' fees are a row of their own, "Fees"
+  breakdown(sales, spends, per, by, feesRow = false) {
+    const rows = Object.create(null), feeRow = feesRow && by === "cat";
     const rowOf = (k) => (rows[k] = rows[k] || { key: k, in: 0, spent: 0, fees: 0, nIn: 0, nOut: 0, items: 0, bought: 0, last: "", hasSpent: false, names: Object.create(null), buyers: Object.create(null) });
     // Item and Who: the most common way the name is written is the one shown ("jamie" and "Jamie" are one row)
     const named = (r, e, sale) => { if (by === "item" || by === "buyer") { const n0 = String(by === "item" ? e.what || "" : sale ? e.buyer || "" : MONEY.sellerOf(e)).trim().replace(/\s+/g, " "), n = by === "buyer" ? MONEY.personName(n0) : n0; if (n) r.names[n] = (r.names[n] || 0) + 1; } };
-    sales.filter((e) => MONEY.inPer(e, per)).forEach((e) => { const r = rowOf(MONEY.keyOf(e, by, true)); r.in += +e.price || 0; r.fees += MONEY.feeOf(e); r.nIn++; if (!e.isTrade) r.items += MONEY.qtyOf(e); if (e.date > r.last) r.last = e.date; named(r, e, true); });
+    sales.filter((e) => MONEY.inPer(e, per)).forEach((e) => { const r = rowOf(MONEY.keyOf(e, by, true)); r.in += +e.price || 0; if (feeRow) { const f = MONEY.feeOf(e); if (f) { const fr = rowOf("Fees"); fr.fees += f; if (e.date > fr.last) fr.last = e.date; } } else r.fees += MONEY.feeOf(e); r.nIn++; if (!e.isTrade) r.items += MONEY.qtyOf(e); if (e.date > r.last) r.last = e.date; named(r, e, true); });
     // purchases: Who is the From field and Platform the field or a guess; one without it is under Not Recorded, so the
     // rows always add up to the totals
     spends.filter((e) => MONEY.inPer(e, per)).forEach((e) => { const k = MONEY.keyOf(e, by, false); const r = rowOf(k); r.spent += +e.price || 0; r.bought += MONEY.boughtOf(e); r.nOut++; r.hasSpent = true; if (e.date > r.last) r.last = e.date; named(r, e, false); });
@@ -553,8 +554,9 @@ const MONEY = {
   // Who (by "buyer"): the buyer of a sale, the From of a purchase
   keyOf(e, by, sale) { return by === "cat" ? e.cat || "Other" : by === "entity" ? e.entity || "General" : by === "item" ? MONEY.itemKey(e) : by === "buyer" ? MONEY.fold(String(sale === false ? MONEY.sellerOf(e) : e.buyer || "").trim().replace(/\s+/g, " ")) : MONEY.platformOf(e); },
   // the entries behind one breakdown row (tap a row to see them), newest first: { e, sale }
-  entries(sales, spends, per, by, key) {
-    const S = sales.filter((e) => MONEY.inPer(e, per) && MONEY.keyOf(e, by, true) === key).map((e) => ({ e, sale: true }));
+  entries(sales, spends, per, by, key, feesRow = false) {
+    // (feesRow: the Fees row lists the sales its fees came from)
+    const S = sales.filter((e) => MONEY.inPer(e, per) && (MONEY.keyOf(e, by, true) === key || (feesRow && by === "cat" && key === "Fees" && MONEY.feeOf(e) > 0))).map((e) => ({ e, sale: true }));
     const P = spends.filter((e) => MONEY.inPer(e, per) && MONEY.keyOf(e, by, false) === key).map((e) => ({ e, sale: false }));
     return S.concat(P).sort((a, b) => (b.e.sortKey || 0) - (a.e.sortKey || 0) || String(b.e.date || "").localeCompare(String(a.e.date || "")));
   },
@@ -1172,6 +1174,11 @@ class RoomCardBase extends HTMLElement {
   _moneyModalHtml({ logEid, logOpts, entityLabel, sales = [], spends = [], unpriced = [], extraKvs = [], byHtml, footHtml = "", settingsHtml = "", hasSource = false, richItems = false, byPeriod = false, emptyHtml = "", emptyOnly = false }) {
     const s = this._state, today = todayStr(), yr = today.slice(0, 4);
     const pro = this._proYears();
+    // MONEY_CORK (the Reptiles card only): Corkbark's Money wording wins (Stephen, Jan 1 2027; Duet E17 #5): a total against
+    // a period that had $0 of it says the dollars ("↑ $170.11 vs Nov", not "None In Nov"), the sales' fees are their own
+    // "Fees" row in the Category breakdown, and there is no "Need A Look" line (unpriced entries are listed in Transactions
+    // instead, as Corkbark lists them in See All Money). Siphon's and Leaflitter's cards keep their own wording.
+    const ck = !!this.MONEY_CORK;
     // what an open row's details need (the entity's name, all sales for "Bought N Times"); an entry gone since is closed
     this._moneyCtx = { entityLabel, sales, spends, unpriced }; this._moneyEid = logEid;
     this._moneyCtx.names = this._moneyNames("");
@@ -1222,8 +1229,9 @@ class RoomCardBase extends HTMLElement {
     // then "vs Nov"
     const cmpW = [];
     const cmp = (kind, c, p) => {
-      const x = Tp ? MONEY.change(c, p, kind) : null;
+      let x = Tp ? MONEY.change(c, p, kind) : null;
       if (!x) return "";
+      if (ck && x.text === "none") x = { text: `${c > p ? "↑" : "↓"} ${fmtMoney(Math.round(Math.abs(c - p) * 100) / 100)}`, cls: x.cls };
       const k = { in: "In", spent: "Spent", net: "Net" }[kind];
       if (x.text === "same" || x.text === "none") { const t = x.text === "same" ? `Same As ${vs}` : `None In ${vs}`; cmpW.push(Math.max(...t.split(" ").map(emOf))); return `<div class="mcmp ${x.cls}" data-k="${k}">${esc(t)}</div>`; }
       const m = x.text.match(/^([↑↓]) \$([\d,.]+)$/), sh = m && +m[2].replace(/,/g, "") >= 1000 ? `${m[1]} ${shortMoney(+m[2].replace(/,/g, ""))}` : x.text;
@@ -1242,7 +1250,7 @@ class RoomCardBase extends HTMLElement {
     // Need A Look: the period's entries missing a price, How Many (a sale) or a category
     const pUnpriced = unpriced.filter((e) => MONEY.inPer(e, per));
     const attn = [...sales.filter((e) => MONEY.inPer(e, per)).map((e) => ({ e, sale: true })), ...spends.filter((e) => MONEY.inPer(e, per)).map((e) => ({ e, sale: false })), ...pUnpriced.map((e) => ({ e, sale: !!e.sale }))].filter((x) => MONEY.needs(x.e, x.sale).length);
-    const attnHtml = attn.length ? `<button class="link small mattn" id="mattn">⚠️ ${attn.length} Need${attn.length === 1 ? "s" : ""} A Look</button>` : "";
+    const attnHtml = attn.length && !ck ? `<button class="link small mattn" id="mattn">⚠️ ${attn.length} Need${attn.length === 1 ? "s" : ""} A Look</button>` : "";
     // the comparisons sit in their own row under the totals, on the same three columns
     const cmps = [cmp("in", T.in, Tp && Tp.in), cmp("spent", T.spent, Tp && Tp.spent), cmp("net", T.net, Tp && Tp.net)];
     // Spent includes the sales' fees (platform cuts, shipping), said under it when there are any; Net = In − Spent
@@ -1309,7 +1317,9 @@ class RoomCardBase extends HTMLElement {
     const pSales = sales.filter((e) => MONEY.inPer(e, per)), pSpends = spends.filter((e) => MONEY.inPer(e, per));
     const hasPlatform = [...sales, ...spends].some((e) => MONEY.platformOf(e));
     const groups = [["cat", "Category"], ["entity", entityLabel], ["item", "Item"], ["buyer", "Who"], ...(hasPlatform ? [["platform", "Platform"]] : [])];
-    const filters = [["txn", `All (${pSales.length + pSpends.length})`], ["sales", `In (${pSales.length})`], ["buys", `Out (${pSpends.length})`]];
+    // (Reptiles, as Corkbark: the period's unpriced entries are listed among the rest, marked No Price)
+    const ckUn = ck ? pUnpriced : [], ckUnS = ckUn.filter((e) => e.sale), ckUnB = ckUn.filter((e) => !e.sale);
+    const filters = [["txn", `All (${pSales.length + pSpends.length + ckUn.length})`], ["sales", `In (${pSales.length + ckUnS.length})`], ["buys", `Out (${pSpends.length + ckUnB.length})`]];
     const isTxn = (k) => ["txn", "sales", "buys"].includes(k);
     const tabOk = (k) => [...groups, ...filters].some(([x]) => x === k) && !(locked && !isTxn(k));
     const tab = tabOk(s.moneyTab) ? s.moneyTab : locked ? "txn" : "cat";
@@ -1317,7 +1327,7 @@ class RoomCardBase extends HTMLElement {
     const lastGroup = groups.some(([k]) => k === s.moneyGroup) ? s.moneyGroup : "cat", lastFilter = isTxn(s.moneyFilter) ? s.moneyFilter : "txn";
     const viewTabs = `<div class="mtabs mviews" role="tablist" aria-label="Money Details">${locked ? "" : `<button class="mtab mchip segb${view === "group" ? " on" : ""}" role="tab" data-mview="${view === "group" ? tab : lastGroup}" aria-selected="${view === "group"}">Breakdown</button>`}<button class="mtab mchip segb${view === "txn" ? " on" : ""}" role="tab" data-mview="${view === "txn" ? tab : lastFilter}" aria-selected="${view === "txn"}">Transactions</button></div>`;
     // Group By: one segmented row that fits a phone; Show: All / In / Out (and the Need A Look filter when it is on)
-    const attnOn = !!s.moneyAttn && view === "txn" && !locked;
+    const attnOn = !!s.moneyAttn && view === "txn" && !locked && !ck;
     // the open orders (from the main page's "📦 N On Order"): every period
     const ordersOn = !!s.moneyOrders && view === "txn";
     // (the same set as the main page's count: unpriced open orders too, shown as "No Price")
@@ -1332,7 +1342,7 @@ class RoomCardBase extends HTMLElement {
 
     let bodyHtml = "";
     if (view === "group") {
-      const rows0 = MONEY.breakdown(sales, spends, per, tab);
+      const rows0 = MONEY.breakdown(sales, spends, per, tab, ck);
       // tap a column heading to sort by it: In / Spent / Net highest first, then lowest first, then back to by activity;
       // the name A→Z, Z→A, then back. Kept while the popup is open (also across Group By)
       const so = s.moneySort && ["name", "in", "spent", "net"].includes(s.moneySort.k) ? s.moneySort : null;
@@ -1346,12 +1356,12 @@ class RoomCardBase extends HTMLElement {
       const drill = !locked, opened = Array.isArray(s.moneyOpen) ? s.moneyOpen : [];
       const rowHtml = (r, i) => {
         const [cIn, cOut, cNet] = cells(r);
-        const sub = [tab === "buyer" && r.key && r.nIn > 1 ? "Repeat" : "", r.nIn ? `${plural(r.nIn, "Sale")}${r.items && r.items !== r.nIn ? ` (${r.items} Sold)` : ""}` : "", r.nOut ? `${plural(r.nOut, "Purchase")}${r.bought && r.bought !== r.nOut ? ` (${r.bought} Bought)` : ""}` : "", r.fees ? `Fees ${fmtMoney(r.fees)}` : "", r.last ? `Last ${prettyIn(r.last)}` : ""].filter(Boolean).join(" · ");
+        const sub = [tab === "buyer" && r.key && r.nIn > 1 ? "Repeat" : "", r.nIn ? `${plural(r.nIn, "Sale")}${r.items && r.items !== r.nIn ? ` (${r.items} Sold)` : ""}` : "", r.nOut ? `${plural(r.nOut, "Purchase")}${r.bought && r.bought !== r.nOut ? ` (${r.bought} Bought)` : ""}` : "", r.fees && !(ck && tab === "cat" && r.key === "Fees") ? `Fees ${fmtMoney(r.fees)}` : "", r.last ? `Last ${prettyIn(r.last)}` : ""].filter(Boolean).join(" · ");
         const inner = `<span class="mname${r.key ? "" : " muted"}">${esc(r.key ? r.name : noneName)}</span><span class="mamt${r.nIn ? " inc" : ""}" data-l="In">${cIn}</span><span class="mamt${r.hasSpent ? " outc" : ""}" data-l="Spent">${cOut}</span><span class="mamt ${signCls(r.net)}" data-l="Net">${cNet}</span>${sub ? `<span class="mrsub muted small">${esc(sub)}</span>` : ""}`;
         // (no share bar: a shaded bar behind the row cut through the amounts on a wide screen; the rows are sorted by activity)
         if (!drill) return `<div class="mrow">${inner}</div>`;
         const on = opened.includes(r.key);
-        return `<button class="mrow mrowbtn" data-mgrp="${esc(r.key)}" aria-expanded="${on}"${on ? ` aria-controls="mgrp${i}"` : ""}>${inner}</button>${on ? this._moneyDrillHtml(`mgrp${i}`, MONEY.entries(sales, spends, per, tab, r.key), r.key, tab, logEid, r.key ? r.name : noneName) : ""}`;
+        return `<button class="mrow mrowbtn" data-mgrp="${esc(r.key)}" aria-expanded="${on}"${on ? ` aria-controls="mgrp${i}"` : ""}>${inner}</button>${on ? this._moneyDrillHtml(`mgrp${i}`, MONEY.entries(sales, spends, per, tab, r.key, ck), r.key, tab, logEid, r.key ? r.name : noneName) : ""}`;
       };
       const head = esc(groups.find(([k]) => k === tab)[1]);
       const sortHead = (k, label, cls) => {
@@ -1369,7 +1379,7 @@ class RoomCardBase extends HTMLElement {
     } else {
       // Transactions: sales and purchases together (or just In / Out), newest first, under month headings with their totals
       const q = s.moneyQ || "";
-      const list = (ordersOn ? orderList : attnOn ? attn : (tab === "buys" ? [] : pSales.map((e) => ({ e, sale: true }))).concat(tab === "sales" ? [] : pSpends.map((e) => ({ e, sale: false })))).filter((x) => MONEY.match(x.e, q));
+      const list = (ordersOn ? orderList : attnOn ? attn : (tab === "buys" ? [] : pSales.concat(ckUnS).map((e) => ({ e, sale: true }))).concat(tab === "sales" ? [] : pSpends.concat(ckUnB).map((e) => ({ e, sale: false })))).filter((x) => MONEY.match(x.e, q));
       const nKey = tab === "sales" ? "moneySaleN" : tab === "buys" ? "moneyBuyN" : "moneyTxnN";
       const n = Math.max(20, +s[nKey] || 20);
       const sorted = list.slice().sort((a, b) => (b.e.sortKey || 0) - (a.e.sortKey || 0) || (b.e.date || "").localeCompare(a.e.date || ""));
@@ -1706,7 +1716,7 @@ class RoomCardBase extends HTMLElement {
       this._feeOk = null;
       const ok = await cfg.onSubmit({ type, isTrade, what, isNew, qty: qn, price: pn, buyer, cat, forVal, note, date, platform, fee });
       // (Duet E19 #2: the platform a sale was saved with is next time's, a cleared box included, so a cash sale at an expo
-      // isn't saved as eBay; a trade keeps what the last sale had and never takes it)
+      // isn't saved as eBay; a trade keeps what the last sale had and never takes it. Decided, Stephen Jan 1 2027: keep)
       if (ok && type !== "Traded") { try { if (platform) window.localStorage.setItem(this._salePlatKey(), platform.slice(0, 60)); else window.localStorage.removeItem(this._salePlatKey()); } catch (e) { /* kept next time */ } }
       if (ok) { s.modal = null; s.saleType = "Sold"; s.saleFor = ""; s.saleCat = null; s.saleWhat = null; s.salePre = null; this._render(); }
     };
