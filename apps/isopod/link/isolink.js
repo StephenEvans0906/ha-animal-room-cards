@@ -28,7 +28,7 @@
     });
     // deletes made on this phone are noted, so the next photo sync removes them from Home Assistant too (even the phone's
     // last photo, which otherwise reads as a wiped phone and is copied back)
-    if (W.PhotoSync && W.PhotoSync.watchArc && W.ARC && W.ARC.photos) W.PhotoSync.watchArc(W.ARC.photos, "leaflitter", () => W.PhotoSync.fileState(A.store.backend));
+    if (W.PhotoSync && W.PhotoSync.watchArc && W.ARC && W.ARC.photos) W.PhotoSync.watchArc(W.ARC.photos, "leaflitter", () => W.PhotoSync.fileState(A.store.backend), () => link.changed());
     link.section = () => link.html(skin);
     link.delegate(W.document);
     link.start().catch(() => {});

@@ -34,7 +34,9 @@ Home Assistant's own media folder (Media → My Media), in `onemoretank/<app>/`:
 - **Deletes made on the phone are noted** (`gone` in `photo-sync.json`, kept until a photo sync has the photo gone from
   Home Assistant, at most 500, a year): a noted delete is always honoured, the phone's last photo and deletes made
   offline included. Undo puts the photo back on the phone, so nothing goes. (Before Jan 2027 the phone's only photo,
-  once deleted, read as a wiped phone and was copied back on every sync: test7200, test7201.)
+  once deleted, read as a wiped phone and was copied back on every sync: test7200, test7201.) A noted delete also asks
+  the app for a sync once Undo has run out (9 s), so it reaches Home Assistant before a reinstall (which has no photos,
+  and copies Home Assistant's back) could bring it back (test7202).
 - **At most 20 uploads and 20 downloads a sync;** the rest go next time ("📷 5 Photos More Next Sync").
 - **Dashboard:** the App tab lists the folder (kept 30 seconds; a change made on the tab shows at once), shows each
   photo through a signed link (`auth/sign_path`, never the file's bare path), adds by upload, and removes from the

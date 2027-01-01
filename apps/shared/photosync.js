@@ -362,8 +362,11 @@
       return ids.length;
     });
   }
-  // Siphon and Leaflitter: ARC.photos' deletes (remove, removeMany) are noted. Once per store.
-  function watchArc(P, app, st) {
+  // Siphon and Leaflitter: ARC.photos' deletes (remove, removeMany) are noted. Once per store. onGone(): called after a
+  // noted delete, so the app can sync soon (the delete reaches Home Assistant before a reinstall can bring it back).
+  const GONE_SYNC_MS = 9000; // (past the app's Undo, 7.6 s)
+  const soon = (fn) => { if (typeof fn !== "function") return; clearTimeout(soon.t); soon.t = setTimeout(() => { try { fn(); } catch (e) { /* next sync */ } }, GONE_SYNC_MS); };
+  function watchArc(P, app, st, onGone) {
     if (!P || P.__psGone || typeof P.remove !== "function") return P;
     const rm = P.remove, rmMany = P.removeMany;
     const which = async (ids) => {
@@ -373,17 +376,18 @@
         return l.filter((x) => want.has(String(x.id)) && x.key && stemOf(app, x.key)).map((x) => ({ key: x.key, at: +x.at }));
       } catch (e) { return []; }
     };
-    P.remove = async function (id) { const l = await which(id); const r = await rm.apply(this, arguments); await noteGone(st, l).catch(() => {}); return r; };
-    if (typeof rmMany === "function") P.removeMany = async function (ids) { const l = await which(ids); const r = await rmMany.apply(this, arguments); await noteGone(st, l).catch(() => {}); return r; };
+    const note = async (l) => { if ((await noteGone(st, l).catch(() => 0)) > 0) soon(onGone); };
+    P.remove = async function (id) { const l = await which(id); const r = await rm.apply(this, arguments); await note(l); return r; };
+    if (typeof rmMany === "function") P.removeMany = async function (ids) { const l = await which(ids); const r = await rmMany.apply(this, arguments); await note(l); return r; };
     P.__psGone = true;
     return P;
   }
   // Corkbark: rstore.js's db.removePhoto (a photo taken out of an animal's timeline; Undo puts it back, which the next
-  // photo sync sees: the phone has it again). Once per db.
-  function watchCork(db, st) {
+  // photo sync sees: the phone has it again). Once per db. onGone as for watchArc.
+  function watchCork(db, st, onGone) {
     if (!db || db.__psGone || typeof db.removePhoto !== "function") return db;
     const rm = db.removePhoto;
-    db.removePhoto = async function (id, at) { const r = await rm.apply(this, arguments); if (r) await noteGone(st, [{ key: `animal:${id}`, at }]).catch(() => {}); return r; };
+    db.removePhoto = async function (id, at) { const r = await rm.apply(this, arguments); if (r && (await noteGone(st, [{ key: `animal:${id}`, at }]).catch(() => 0)) > 0) soon(onGone); return r; };
     db.__psGone = true;
     return db;
   }

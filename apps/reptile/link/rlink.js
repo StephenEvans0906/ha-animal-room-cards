@@ -85,7 +85,7 @@
     });
     // deletes made on this phone are noted, so the next photo sync removes them from Home Assistant too (even the phone's
     // last photo, which otherwise reads as a wiped phone and is copied back)
-    if (W.PhotoSync && W.PhotoSync.watchCork && R.db()) W.PhotoSync.watchCork(R.db(), () => W.PhotoSync.fileState(store.backend));
+    if (W.PhotoSync && W.PhotoSync.watchCork && R.db()) W.PhotoSync.watchCork(R.db(), () => W.PhotoSync.fileState(store.backend), () => link.changed());
     link.delegate(W.document);
     link.start().catch(() => {});
     // the More screen's row and the screen itself (rapp.js draws them only when the link is there)
