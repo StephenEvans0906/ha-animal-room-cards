@@ -1,6 +1,7 @@
 // App Store reviews for the three apps, through the App Store Connect API (the same key as the iPhone submits:
 // KEY_ID / ISSUER / KEY_P8, signed by scripts/roomapp-ios/apple.js). Prints nothing itself; run.js logs counts only.
 //   list(appleId, {fetch, token, since})  newest reviews down to `since` (ms), with whether a developer response exists
+//                                          and its text (reply)
 //   reply(id, text, {fetch, token})       posts a response; refuses when one is already there (never overwrites)
 const API = "https://api.appstoreconnect.apple.com/v1/";
 const MAX = 5970;
@@ -20,9 +21,15 @@ function answered(rev, included) {
   if (rel && rel.data) return true;
   return (included || []).some((x) => x.type === "customerReviewResponses" && x.relationships && x.relationships.review && x.relationships.review.data && x.relationships.review.data.id === rev.id);
 }
+// the developer response's text, when Apple included it (include=response)
+function replyText(rev, included) {
+  const rel = rev.relationships && rev.relationships.response && rev.relationships.response.data;
+  const r = (included || []).find((x) => x.type === "customerReviewResponses" && ((rel && x.id === rel.id) || (x.relationships && x.relationships.review && x.relationships.review.data && x.relationships.review.data.id === rev.id)));
+  return (r && r.attributes && r.attributes.responseBody) || "";
+}
 function shape(rev, included) {
   const a = rev.attributes || {};
-  return { id: rev.id, stars: a.rating, title: a.title || "", body: a.body || "", date: a.createdDate || "", country: a.territory || "", answered: answered(rev, included) };
+  return { id: rev.id, stars: a.rating, title: a.title || "", body: a.body || "", date: a.createdDate || "", country: a.territory || "", answered: answered(rev, included), reply: replyText(rev, included) };
 }
 
 async function list(appleId, opt = {}) {

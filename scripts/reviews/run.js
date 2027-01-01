@@ -1,6 +1,8 @@
 // Store reviews for Siphon, Corkbark and Leaflitter (.github/workflows/store-reviews.yml; docs/launch/reviews.md).
-//   MODE=fetch  every review from the last 8 days with no developer reply, on both stores, is sent to Home Assistant
-//               (SALES_HOOK, JSON kind "review"; Home Assistant drops ids it already has). The reviewer's name is never sent.
+//   MODE=fetch  every review from the last 8 days (FETCH_DAYS, 1 to 400, reaches further back on a run by hand), on both
+//               stores, is sent to Home Assistant (SALES_HOOK, JSON kind "review"; Home Assistant drops ids it already
+//               has). An answered one carries answered: true and the reply's text, so Home Assistant lists it as replied
+//               without a ping (Jan 1 2027: the App Sales page shows replies too). The reviewer's name is never sent.
 //   MODE=reply  STORE (ios|play), APP (siphon|corkbark|leaflitter), ID, TEXT: posts that one reply, after the checks below.
 // The repository and its Actions logs are public: this prints counts, outcomes and HTTP statuses only, never review
 // text, titles, names, reply text or the hook address.
@@ -31,6 +33,7 @@ const day = (iso) => String(iso || "").slice(0, 10);
 function payload(app, store, r) {
   const p = { kind: "review", app, store, id: r.id, stars: r.stars, title: (r.title || "").slice(0, 200), body: (r.body || "").slice(0, BODY), date: day(r.date), country: r.country || "" };
   if (r.version) p.version = r.version;
+  if (r.answered) { p.answered = true; p.reply = String(r.reply || "").slice(0, BODY); }
   return p;
 }
 
@@ -44,7 +47,8 @@ const has = (env, ...k) => k.every((x) => env[x] && String(env[x]).trim());
 async function fetchAll(env, deps) {
   const f = deps.fetch || fetch, log = deps.log || console.log, now = deps.now || Date.now();
   if (!has(env, "SALES_HOOK")) { log("SALES_HOOK not set yet: nothing sent"); return 0; }
-  const since = now - DAYS * 86400000;
+  const days = Math.min(400, Math.max(1, parseInt(env.FETCH_DAYS, 10) || DAYS));
+  const since = now - days * 86400000;
   const iosOn = has(env, "KEY_ID", "ISSUER", "KEY_P8") || !!deps.token;
   let key = null, bad = 0;
   try { key = play.parseKey(env.PLAY_REVIEWS_JSON); } catch (e) { log("Google Play: " + e.message); bad++; }
@@ -58,13 +62,13 @@ async function fetchAll(env, deps) {
       let revs;
       try { revs = store === "ios" ? await apple.list(a.apple, { fetch: f, token: deps.token, since }) : await play.list(a.play, popt); }
       catch (e) { log(`${label}: couldn't read reviews (${e.status ? "HTTP " + e.status : "error"})`); bad++; continue; }
-      const open = revs.filter((r) => !r.answered);
+      const done = revs.filter((r) => r.answered).length;
       let sent = 0;
-      for (const r of open) {
+      for (const r of revs) {
         try { await hook(env, f, payload(app, store, r)); sent++; }
         catch (e) { log(`${label}: Home Assistant didn't take one (${e.status ? "HTTP " + e.status : "error"})`); bad++; }
       }
-      log(`${label}: ${sent} sent (${revs.length - open.length} already answered)`);
+      log(`${label}: ${sent} sent (${done} already answered)`);
     }
   }
   return bad;

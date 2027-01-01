@@ -1,6 +1,7 @@
-// test6310: store reviews, fetch (scripts/reviews/run.js, docs/launch/reviews.md). New reviews from the last 8 days
-// with no developer reply go to Home Assistant from both stores, as JSON kind "review" without the reviewer's name;
-// answered and older ones don't; the public log has counts only; Google Play with no key is a soft skip.
+// test6310: store reviews, fetch (scripts/reviews/run.js, docs/launch/reviews.md). Reviews from the last 8 days go to
+// Home Assistant from both stores, as JSON kind "review" without the reviewer's name; answered ones carry
+// answered: true and the reply's text (Jan 1 2027); older ones don't go (FETCH_DAYS reaches further); the public log
+// has counts only; Google Play with no key is a soft skip.
 const assert = require("assert"), crypto = require("crypto"), fs = require("fs"), path = require("path");
 const R = require("../scripts/reviews/run.js");
 const NOW = Date.parse("2026-12-31T12:00:00Z"), DAY = 86400000;
@@ -8,7 +9,7 @@ const iso = (d) => new Date(NOW - d * DAY).toISOString();
 const { privateKey } = crypto.generateKeyPairSync("rsa", { modulusLength: 2048 });
 const KEY = JSON.stringify({ client_email: "reviews@x.iam.gserviceaccount.com", private_key: privateKey.export({ type: "pkcs8", format: "pem" }), token_uri: "https://oauth2.googleapis.com/token" });
 const HOOK = "https://ha.example/api/webhook/secret-hook-id";
-const SECRET_WORDS = ["Loved the cycling", "Great App", "NickName42", "Jane Doe", "Old one", "Already done", "secret-hook-id", "Crashes on open"];
+const SECRET_WORDS = ["Thanks for the note", "Glad it helps", "Loved the cycling", "Great App", "NickName42", "Jane Doe", "Old one", "Already done", "secret-hook-id", "Crashes on open"];
 
 function fake() {
   const sent = [], calls = [];
@@ -28,7 +29,7 @@ function fake() {
           { type: "customerReviews", id: "r-done2", attributes: { rating: 3, title: "Already done", body: "x", reviewerNickname: "NickName42", createdDate: iso(3), territory: "GBR" }, relationships: {} },
           { type: "customerReviews", id: "r-old", attributes: { rating: 2, title: "Old one", body: "x", reviewerNickname: "NickName42", createdDate: iso(9), territory: "USA" }, relationships: { response: { data: null } } },
         ],
-        included: [{ type: "customerReviewResponses", id: "resp2", relationships: { review: { data: { type: "customerReviews", id: "r-done2" } } } }],
+        included: [{ type: "customerReviewResponses", id: "resp1", attributes: { responseBody: "Thanks for the note" } }, { type: "customerReviewResponses", id: "resp2", attributes: { responseBody: "Glad it helps" }, relationships: { review: { data: { type: "customerReviews", id: "r-done2" } } } }],
         links: { next: "https://api.appstoreconnect.apple.com/v1/apps/6851736963/customerReviews?cursor=abc" },
       });
     }
@@ -53,7 +54,10 @@ function fake() {
   const env = { MODE: "fetch", SALES_HOOK: HOOK, KEY_ID: "K", ISSUER: "I", KEY_P8: "P", PLAY_REVIEWS_JSON: KEY };
   let bad = await R.main(env, { fetch: F.fetch, log: (s) => out.push(s), now: NOW, token: () => "apple.jwt" });
   assert.strictEqual(bad, 0, out.join("\n"));
-  assert.deepStrictEqual(F.sent.map((p) => p.id).sort(), ["gp:AOqpTOnew", "r-new"], "only unanswered reviews from the last 8 days");
+  assert.deepStrictEqual(F.sent.map((p) => p.id).sort(), ["gp:AOqpTOdone", "gp:AOqpTOnew", "r-done", "r-done2", "r-new"], "every review from the last 8 days");
+  assert.strictEqual(F.sent.find((p) => p.id === "r-done").reply, "Thanks for the note"); assert.strictEqual(F.sent.find((p) => p.id === "r-done").answered, true);
+  assert.strictEqual(F.sent.find((p) => p.id === "r-done2").reply, "Glad it helps");
+  assert.deepStrictEqual([F.sent.find((p) => p.id === "gp:AOqpTOdone").answered, F.sent.find((p) => p.id === "gp:AOqpTOdone").reply], [true, "Thanks"]);
   const a = F.sent.find((p) => p.id === "r-new");
   assert.deepStrictEqual(a, { kind: "review", app: "siphon", store: "ios", id: "r-new", stars: 5, title: "Great App", body: "Loved the cycling", date: "2026-12-30", country: "USA" });
   const g = F.sent.find((p) => p.store === "play");
@@ -63,8 +67,8 @@ function fake() {
   assert.strictEqual(F.calls.filter((c) => c.url.startsWith("https://oauth2")).length, 1, "one Google sign-in for the three apps");
   assert.ok(!F.calls.some((c) => /cursor=abc/.test(c.url)), "stops paging once past 8 days");
   assert.strictEqual(out.length, 6, out.join("\n"));
-  assert.ok(out.includes("Siphon iPhone: 1 sent (2 already answered)"), out.join("\n"));
-  assert.ok(out.includes("Corkbark Google Play: 1 sent (1 already answered)"), out.join("\n"));
+  assert.ok(out.includes("Siphon iPhone: 3 sent (2 already answered)"), out.join("\n"));
+  assert.ok(out.includes("Corkbark Google Play: 2 sent (1 already answered)"), out.join("\n"));
   assert.ok(out.includes("Leaflitter iPhone: 0 sent (0 already answered)"));
   const log = out.join("\n");
   for (const w of SECRET_WORDS) assert.ok(!log.includes(w), "the log never has: " + w);
@@ -74,8 +78,14 @@ function fake() {
   bad = await R.main({ ...env, PLAY_REVIEWS_JSON: "" }, { fetch: F.fetch, log: (s) => out.push(s), now: NOW, token: () => "apple.jwt" });
   assert.strictEqual(bad, 0, "not a failure");
   assert.ok(out.includes("Google Play: not set up yet"), out.join("\n"));
-  assert.deepStrictEqual(F.sent.map((p) => p.id), ["r-new"]);
+  assert.deepStrictEqual(F.sent.map((p) => p.id), ["r-new", "r-done", "r-done2"]);
   assert.ok(!F.calls.some((c) => /google/.test(c.url)), "Google not asked");
+
+  // FETCH_DAYS reaches further back (a run by hand, to fill in older reviews once)
+  F = fake(); out = [];
+  const paged = async (url, opt) => (/cursor=abc/.test(url) ? { ok: true, status: 200, json: async () => ({ data: [] }) } : F.fetch(url, opt));
+  bad = await R.main({ ...env, PLAY_REVIEWS_JSON: "", FETCH_DAYS: "30" }, { fetch: paged, log: (s) => out.push(s), now: NOW, token: () => "apple.jwt" });
+  assert.strictEqual(bad, 0); assert.ok(F.sent.some((p) => p.id === "r-old"), "the 9-day-old one with 30 days");
 
   // a broken key is a failure that names the secret, not its contents
   F = fake(); out = [];
@@ -93,12 +103,12 @@ function fake() {
   bad = await R.main(env, { fetch: err, log: (s) => out.push(s), now: NOW, token: () => "apple.jwt" });
   assert.strictEqual(bad, 3, out.join("\n"));
   assert.ok(out.includes("Siphon iPhone: couldn't read reviews (HTTP 401)"), out.join("\n"));
-  assert.deepStrictEqual(F.sent.map((p) => p.id), ["gp:AOqpTOnew"]);
+  assert.deepStrictEqual(F.sent.map((p) => p.id), ["gp:AOqpTOnew", "gp:AOqpTOdone"]);
 
   // the workflow: twice a day, by hand with the reply inputs, read-only, secrets as env, inputs never in a run line
   const wf = fs.readFileSync(path.join(__dirname, "../.github/workflows/store-reviews.yml"), "utf8");
   assert.ok(wf.includes('cron: "17 13 * * *"') && wf.includes('cron: "17 1 * * *"'), "schedule");
-  for (const k of ["mode", "store", "app", "id", "text"]) assert.ok(new RegExp(`\\n      ${k}:\\n`).test(wf), "input " + k);
+  for (const k of ["mode", "store", "app", "id", "text", "days"]) assert.ok(new RegExp(`\\n      ${k}:\\n`).test(wf), "input " + k);
   assert.ok(/permissions:\n  contents: read\n/.test(wf), "read only");
   assert.ok(/node-version: 22/.test(wf) && !/npm (ci|install)/.test(wf), "Node 22, nothing installed");
   for (const s of ["APP_STORE_CONNECT_KEY_ID", "APP_STORE_CONNECT_ISSUER_ID", "APP_STORE_CONNECT_KEY_P8", "SALES_HOOK", "PLAY_REVIEWS_JSON"]) assert.ok(wf.includes("secrets." + s), s);

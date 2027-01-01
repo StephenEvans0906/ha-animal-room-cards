@@ -50,10 +50,10 @@ async function call(opt, path, init) {
 const secs = (t) => (t && t.seconds ? Number(t.seconds) * 1000 : 0);
 function shape(rev) {
   const user = (rev.comments || []).map((c) => c.userComment).find(Boolean) || {};
-  const dev = (rev.comments || []).some((c) => c.developerComment);
+  const devc = (rev.comments || []).map((c) => c.developerComment).find(Boolean), dev = !!devc;
   const lang = user.reviewerLanguage || "";
   return { id: rev.reviewId, stars: user.starRating, title: "", body: (user.text || "").trim(), date: new Date(secs(user.lastModified) || 0).toISOString(),
-    country: /[_-]([A-Za-z]{2})$/.test(lang) ? lang.slice(-2).toUpperCase() : "", lang, version: user.appVersionName || "", answered: dev };
+    country: /[_-]([A-Za-z]{2})$/.test(lang) ? lang.slice(-2).toUpperCase() : "", lang, version: user.appVersionName || "", answered: dev, reply: (devc && devc.text) || "" };
 }
 const okPkg = (p) => /^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$/.test(String(p));
 

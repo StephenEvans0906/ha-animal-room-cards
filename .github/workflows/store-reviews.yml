@@ -35,6 +35,10 @@ on:
         description: "reply: the reply text"
         required: false
         default: ""
+      days:
+        description: "fetch: how many days back (default 8; up to 400, to fill in older reviews once)"
+        required: false
+        default: ""
 permissions:
   contents: read
 concurrency:
@@ -56,6 +60,7 @@ jobs:
           APP: ${{ inputs.app }}
           ID: ${{ inputs.id }}
           TEXT: ${{ inputs.text }}
+          FETCH_DAYS: ${{ inputs.days }}
           KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
           ISSUER: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
           KEY_P8: ${{ secrets.APP_STORE_CONNECT_KEY_P8 }}
