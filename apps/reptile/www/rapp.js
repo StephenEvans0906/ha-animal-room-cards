@@ -1475,62 +1475,71 @@
     }
     return out.join("") || `<div class="empty"><div class="ei">📈</div><h2>Nothing To Chart Yet</h2><p>Weights, sheds and feedings you log show here as charts.</p></div>`;
   }
-  // Temperature and Humidity on Growth (free; corktrust #17): the last 90 days of readings, day and night lines over the
-  // target bands, with the newest of each
+  // Temperature and Humidity on Growth (free; corktrust #17). One chart style (Stephen, Jan 1 2027, as his dashboard's
+  // history chart): one line of readings over the target band as it steps between day, ramp and night (hourCard)
   function readingCharts(a) {
-    if (!RS().rangeChart) return "";
-    const from = M.addDays(model.today, -90), rd = a.logs.filter((l) => l.d.type === "reading" && M.realDate(l.d.date) && l.d.date >= from && l.d.date <= model.today);
-    let ha = null; /*@test*/if (LINK && LINK.live && W.CorkbarkLive) ha = LINK.live.history(a, from, model.today);/*@end-test*/ // (test builds: the owner's sensors fill dates without a logged reading; never saved)
+    const from = M.addDays(model.today, -90);
+    let ha = null; /*@test*/if (LINK && LINK.live && W.CorkbarkLive) ha = LINK.live.history(a, from, model.today);/*@end-test*/ // (test builds: fills the hourly cache of the owner's sensors for all 90 days; never saved)
     // Pro: the Govee sensor's readings heard while the app was open (rgovee.js goveeHist; test6114)
     // (shown after Pro ends too: the readings already saved stay theirs, as the listing says: Duet E4 #9)
-    const gh = GV ? GV.hist(a) : [], gv = gh.length ? W.CorkbarkGovee.histSeries(gh, a.tgt, from, model.today) : null;
-    const gvNote = gv && gv.n ? `📡 Includes your Govee sensor${gv.fine ? "" : ": a day and a night average for each date without a logged reading"}. ${W.CorkbarkGovee.sensorOf(a) && W.CorkbarkGovee.sensorOf(a).src === "cloud" ? `Govee Cloud is read only while ${CFG.appName} is open, so gaps mean the app was closed.` : `Bluetooth reads only while ${CFG.appName} is open near the sensor, so gaps mean the phone was away.`}` : "";
-    return [["tempF", "t", "Temperature", "°F"], ["rh", "rh", "Humidity", "%"]].map(([f, tk, title, unit]) => {
-      const logged = (night) => rd.filter((l) => !!l.d.night === night && M.num(l.d[f]) != null).map((l) => ({ date: l.d.date, v: +l.d[f] }));
-      // (Home Assistant's continuous history, when it has this kind, is used instead of the Govee sensor's: test7105)
-      const haHas = !!ha && (ha[tk].day.length + ha[tk].night.length > 0), useGv = !!gv && !haHas;
-      const pts = (night) => { const p = /*@test*/ha ? W.CorkbarkLive.merge(logged(night), ha[tk][night ? "night" : "day"], from, model.today) : /*@end-test*/logged(night); return useGv ? mergeGv(p, gv[tk][night ? "night" : "day"], gv.fine) : p; };
-      const hour = hourCard(a, tk, title, unit, gvNote);
-      const day = pts(false), night = pts(true); if (day.length + night.length < 2) return hour ? `<div class="sect" role="heading" aria-level="2">${title}</div>${hour}${ha && tk === "t" && ha.note ? `<p class="muted small">${esc(ha.note)}</p>` : ""}` : ha && tk === "t" && ha.note ? `<p class="muted small">${esc(ha.note)}</p>` : "";
-      const bands = [["day", "Day"], ["night", "Night"]].map(([k, t]) => { const r = M.rangeOf(a.tgt, tk + t); return r ? { k, lo: r[0], hi: r[1] } : null; }).filter(Boolean);
-      const fmt = (v) => `${M.fmtG(Math.round(v))}${unit === "%" ? "%" : " °F"}`;
-      const newest = (p) => (p.length ? `${fmt(p[p.length - 1].v)} ${M.ago(p[p.length - 1].date, model.today)}` : "");
-      const svg = RS().rangeChart([{ k: "day", pts: day }, { k: "night", pts: night }], bands, { fmt, ...(unit === "%" ? { min: 0, max: 100 } : {}), label: `${title}: ${day.length} day and ${night.length} night readings in the last 90 days` });
-      const read = [day.length ? `Day <b>${esc(newest(day))}</b>` : "", night.length ? `Night <b>${esc(newest(night))}</b>` : ""].filter(Boolean).join(" · ");
-      return `<div class="sect" role="heading" aria-level="2">${title}</div>${hour}<div class="card"><div class="gsub">Last 90 Days: Day And Night</div><div class="gchart">${svg}</div><div class="gread small">${read}</div><div class="glegend small muted"><span class="gkey day" aria-hidden="true"></span>Day <span class="gkey night" aria-hidden="true"></span>Night${bands.some((b) => b.k === "day") ? ` <span class="gkey band" aria-hidden="true"></span>Day Target` : ""}${bands.some((b) => b.k === "night") ? ` <span class="gkey band night" aria-hidden="true"></span>Night Target` : ""}</div>${CL ? CL.statsLine(a, Date.parse(from + "T00:00:00"), now(), tk) : ""}${ha && ha.note ? `<div class="small muted">${esc(ha.note)}</div>` : ""}${gvNote && useGv ? `<div class="small muted gvnote">${esc(gvNote)}</div>` : ""}</div>`;
+    const f0 = Date.parse(from + "T00:00:00"), gh = GV ? GV.hist(a) : [], gs = W.CorkbarkGovee ? W.CorkbarkGovee.sensorOf(a) : null;
+    const gvNote = gh.some((p) => p[0] * 60000 >= f0) ? `📡 Includes your Govee sensor. ${gs && gs.src === "cloud" ? `Govee Cloud is read only while ${CFG.appName} is open, so gaps mean the app was closed.` : `Bluetooth reads only while ${CFG.appName} is open near the sensor, so gaps mean the phone was away.`}` : "";
+    const note = ha && ha.note ? `<div class="small muted">${esc(ha.note)}</div>` : "";
+    return [["t", "Temperature", "°F"], ["rh", "Humidity", "%"]].map(([tk, title, unit]) => {
+      const hour = hourCard(a, tk, title, unit, gvNote, note);
+      return hour ? `<div class="sect" role="heading" aria-level="2">${title}</div>${hour}` : tk === "t" && ha && ha.note ? `<p class="muted small">${esc(ha.note)}</p>` : "";
     }).join("");
   }
-  // the hour-by-hour line above each 90-day chart (Stephen, Jan 1 2027: the real readings over time against the target
-  // band, as his dashboard's history chart): Last 24 Hours or Last 7 Days, from the first climate source (rclimate.js
-  // series: Home Assistant first in test builds, then the Govee sensor) with readings then. Nothing without readings.
-  const HWIN = { 24: "Last 24 Hours", 168: "Last 7 Days" };
-  const hwin = () => (ui.hwin === 168 ? 168 : 24);
-  const hourSeries = (a, tk, hrs) => { if (!CL || !CL.series) return null; const to = now(), from = to - (hrs || hwin()) * 3600000; const s = CL.series(a, from, to, tk); return s && s.pts.length >= 2 ? { ...s, from, to } : null; }; // (one reading is no line yet, as the other charts)
+  // the readings for 24 Hours, 7 Days, 30 Days or 90 Days: the first climate source (rclimate.js series) with readings
+  // then, else the Govee readings saved on the record (after Pro ends), with the logged readings merged in as points (a
+  // day reading at 12:00, a night one at 22:00 on its date); the logged readings alone when no sensor has any (free).
+  // 30 and 90 days: 3- and 6-hour means, so the line isn't crowded. Nothing without readings.
+  const HWIN = { 24: "24 Hours", 168: "7 Days", 720: "30 Days", 2160: "90 Days" }, HLONG = { 24: "Last 24 Hours", 168: "Last 7 Days", 720: "Last 30 Days", 2160: "Last 90 Days" };
+  const HBUCKET = { 720: 3, 2160: 6 }; // (hours a point)
+  const hwin = () => (HWIN[ui.hwin] ? +ui.hwin : 24);
+  const loggedPts = (a, tk, from, to) => {
+    const f = tk === "t" ? "tempF" : "rh";
+    return (a.logs || []).filter((l) => l.d && l.d.type === "reading" && M.realDate(l.d.date) && M.num(l.d[f]) != null).map((l) => { const [y, m, d] = l.d.date.split("-").map(Number); const x = new Date(y, m - 1, d, l.d.night ? 22 : 12).getTime(); return [x > to && new Date(y, m - 1, d).getTime() <= to ? to : x, +l.d[f]]; }).filter((p) => p[0] >= from && p[0] <= to); // (today's, logged before its hour: now)
+  };
+  // each bh hours of the phone's clock as one point: the mean time and the mean reading
+  const bucketed = (pts, bh) => {
+    const by = new Map();
+    for (const p of pts) { const d = new Date(p[0]), k = new Date(d.getFullYear(), d.getMonth(), d.getDate(), Math.floor(d.getHours() / bh) * bh).getTime(), b = by.get(k) || [0, 0, 0]; b[0] += p[0]; b[1] += p[1]; b[2]++; by.set(k, b); }
+    return [...by.values()].map((b) => [Math.round(b[0] / b[2]), Math.round((b[1] / b[2]) * 10) / 10]).sort((x, y) => x[0] - y[0]);
+  };
+  function hourSeries(a, tk, hrs) {
+    if (!a || !W.CorkbarkClimate) return null;
+    hrs = hrs || hwin();
+    const H = 3600000, to = now(), from = to - hrs * H, i = tk === "t" ? 1 : 2, bh = HBUCKET[hrs];
+    let s = CL && CL.series ? CL.series(a, from, to, tk) : null;
+    if (!s && GV) { const gp = GV.hist(a).map((p) => [p[0] * 60000, p[i]]).filter((p) => p[0] >= from && p[0] <= to && typeof p[1] === "number" && isFinite(p[1])); if (gp.length) s = { id: "govee", label: "Govee", pts: gp, tg: null }; }
+    const lg = loggedPts(a, tk, from, to), all = (s ? s.pts : []).concat(lg).sort((x, y) => x[0] - y[0]);
+    const pts = bh ? bucketed(all, bh) : all;
+    if (pts.length < 2) return null; // (one reading is no line yet, as the other charts)
+    // (the line breaks across a gap: 2 hours between a sensor's readings, twice a point's span when averaged; 3 days
+    // for logged readings alone, which come once or twice a day)
+    const gap = (s ? (bh ? 2 * bh : 2) : 72) * H;
+    return { id: s ? s.id : "logged", label: s ? s.label : "", pts, tg: (s && s.tg) || (W.CorkbarkGovee ? W.CorkbarkGovee.recordTgt(a.tgt) : null), from, to, gap, bh };
+  }
   const clock = (ms) => { const d = new Date(ms), h = d.getHours(); return `${h % 12 || 12}:${String(d.getMinutes()).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`; };
   const ymdOf = (ms) => { const d = new Date(ms); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
   const whenText = (ms) => `${M.pretty(ymdOf(ms), model.today)} ${clock(ms)}`;
-  function hourCard(a, tk, title, unit, gvNote) {
-    const hrs = hwin(), s = hourSeries(a, tk, hrs), other = s ? null : hourSeries(a, tk, hrs === 24 ? 168 : 24);
-    if (!s && !other) return "";
+  function hourCard(a, tk, title, unit, gvNote, extra) {
+    const hrs = hwin(), s = hourSeries(a, tk, hrs);
+    if (!s && !Object.keys(HWIN).some((h) => +h !== hrs && hourSeries(a, tk, +h))) return "";
     const c = "h" + tk, fmt = (v) => (unit === "%" ? `${Math.round(v)}%` : `${(Math.round(v * 10) / 10).toFixed(1)} °F`);
-    const sw = `<div class="fchips gwin" role="group" aria-label="${esc(title)}: Time Span">${[24, 168].map((h) => `<button type="button" data-act="hwin" data-v="${h}" aria-pressed="${h === hrs}">${HWIN[h]}</button>`).join("")}</div>`;
-    if (!s) return `<div class="card ghourc" data-hour="${tk}">${sw}<p class="muted small">No ${title} Readings In The ${HWIN[hrs]}.</p></div>`;
+    const sw = `<div class="fchips gwin" role="group" aria-label="${esc(title)}: Time Span">${Object.keys(HWIN).map((h) => `<button type="button" data-act="hwin" data-v="${h}" aria-pressed="${+h === hrs}">${HWIN[h]}</button>`).join("")}</div>`;
+    if (!s) return `<div class="card ghourc" data-hour="${tk}">${sw}<p class="muted small">No ${title} Readings In The ${HLONG[hrs]}.</p>${extra || ""}</div>`;
     const sel = ui.gsel && ui.gsel.id === a.id && ui.gsel.c === c && ui.gsel.i >= 0 && ui.gsel.i < s.pts.length ? ui.gsel.i : -1;
     const steps = W.CorkbarkClimate.bandSteps(s.tg, tk, s.from, s.to);
-    const svg = RS().hourChart(s.pts, steps, { from: s.from, to: s.to, sel, fmt, ...(unit === "%" ? { min: 0, max: 100 } : {}), when: (ms) => (hrs === 24 ? (ms >= s.to - 60000 ? "Now" : clock(ms)) : M.pretty(ymdOf(ms), model.today)), label: `${title} hour by hour, ${HWIN[hrs]}: ${s.pts.length} readings` });
+    const svg = RS().hourChart(s.pts, steps, { from: s.from, to: s.to, gap: s.gap, sel, fmt, ...(unit === "%" ? { min: 0, max: 100 } : {}), when: (ms) => (hrs === 24 ? (ms >= s.to - 60000 ? "Now" : clock(ms)) : M.pretty(ymdOf(ms), model.today)), label: `${title}, ${HLONG[hrs]}: ${s.pts.length} ${s.bh ? `${s.bh}-hour averages` : "readings"}` });
     const p = s.pts[sel >= 0 ? sel : s.pts.length - 1];
     const read = sel >= 0 ? `<b>${esc(fmt(p[1]))}</b> · ${esc(whenText(p[0]))}` : `Newest <b>${esc(fmt(p[1]))}</b> · ${esc(whenText(p[0]))}`;
     const n = s.pts.length, btn = (d, l, t) => `<button type="button" class="tbtn icon" data-act="gstep" data-c="${c}" data-id="${esc(a.id)}" data-d="${d}" aria-label="${l}" ${n < 2 ? "disabled" : ""}>${t}</button>`;
-    const gv = s.id === "govee" && gvNote ? `<div class="small muted gvnote">${esc(gvNote.replace(/^📡 Includes your Govee sensor[^.]*\. /, "📡 "))}</div>` : "";
-    return `<div class="card ghourc" data-hour="${tk}">${sw}<div class="gchart" data-act="gpt" data-c="${c}" data-id="${esc(a.id)}">${svg}</div><div class="gread">${btn(-1, "Previous Point", "‹")}<span class="gval" aria-live="polite">${read}</span>${btn(1, "Next Point", "›")}</div><div class="glegend small muted"><span class="gkey day" aria-hidden="true"></span>${esc(title)}${steps.some((b) => (b.phase || "day") === "day") ? ` <span class="gkey band" aria-hidden="true"></span>Day Target` : ""}${steps.some((b) => b.phase === "night") ? ` <span class="gkey band night" aria-hidden="true"></span>Night Target` : ""}</div>${CL.statsLine(a, s.from, s.to, tk)}${gv}</div>`;
+    const gv = s.id === "govee" && gvNote ? `<div class="small muted gvnote">${esc(gvNote)}</div>` : "";
+    const lg = s.id === "logged" ? `<div class="small muted glog">📝 From your logged readings.</div>` : "";
+    return `<div class="card ghourc" data-hour="${tk}">${sw}<div class="gchart" data-act="gpt" data-c="${c}" data-id="${esc(a.id)}">${svg}</div><div class="gread">${btn(-1, "Previous Point", "‹")}<span class="gval" aria-live="polite">${read}</span>${btn(1, "Next Point", "›")}</div><div class="glegend small muted"><span class="gkey day" aria-hidden="true"></span>${esc(title)}${steps.some((b) => (b.phase || "day") === "day") ? ` <span class="gkey band" aria-hidden="true"></span>Day Target` : ""}${steps.some((b) => b.phase === "night") ? ` <span class="gkey band night" aria-hidden="true"></span>Night Target` : ""}</div>${CL ? CL.statsLine(a, s.from, s.to, tk) : ""}${gv}${lg}${extra || ""}</div>`;
   }
-  // logged readings and the Govee sensor's: by date, a logged reading wins its date over the sensor's average; read as
-  // they came (fine), both show, at the time read (a logged one at midday)
-  const mergeGv = (logged, gp, fine) => {
-    const have = new Set(logged.map((p) => p.date)), x = (p) => (p.x != null ? p.x : Date.parse(p.date + "T12:00:00Z"));
-    const all = fine ? logged.map((p) => ({ ...p, x: x(p) })).concat(gp) : logged.concat(gp.filter((p) => !have.has(p.date)));
-    return all.sort((p, q) => (fine ? x(p) - x(q) : p.date < q.date ? -1 : p.date > q.date ? 1 : 0));
-  };
   // a chart's points (for a tap): weight / length / feed months
   const gPoints = (a, c) => { if (c === "ht" || c === "hrh") { const s = hourSeries(a, c.slice(1)); return s ? s.pts : []; } const g = RS().growth(a, model.today); return c === "w" ? g.weights : c === "l" ? g.lengths : g.months; };
   function chartTap(el, ev) {
@@ -3812,7 +3821,7 @@
       case "outagelog": outageLog(); break;
       case "gpt": chartTap(el, ev); break;
       case "gstep": chartStep(el); break;
-      case "hwin": ui.hwin = +el.dataset.v === 168 ? 168 : 24; if (ui.gsel && /^h/.test(ui.gsel.c)) ui.gsel = null; render(); break;
+      case "hwin": ui.hwin = [24, 168, 720, 2160].includes(+el.dataset.v) ? +el.dataset.v : 24; if (ui.gsel && /^h/.test(ui.gsel.c)) ui.gsel = null; render(); break;
       case "agroup": { ui.group = el.dataset.g; render(); const b = $("app").querySelector(`[data-act="agroup"][data-g="${String(el.dataset.g).replace(/["\\]/g, "\\$&")}"]`); if (b) b.focus({ preventScroll: true }); break; } // (focus stays on the chip: E8 #2)
       case "kview": { const ok = W.APPKIT.pref(VIEW_KEY, el.dataset.kview) != null; render(); const b = $("app").querySelector(`[data-kview="${el.dataset.kview}"]`); if (b) b.focus({ preventScroll: true }); toast(ok ? `✅ Showing Animals As ${el.dataset.kview === "cards" ? "Photo Cards" : "A List"}` : "⚠️ Couldn't Keep That Choice On This Phone"); break; }
       case "studio": openStudio(id); break;

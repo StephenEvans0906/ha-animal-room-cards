@@ -337,24 +337,6 @@
     const xs = JSON.stringify(xy.map((p) => +(p[0] / CW).toFixed(4)));
     return `<svg class="gsvg" viewBox="0 0 ${CW} ${CH}" role="img" aria-label="${xml(opts.label || "")}" data-xs='${xs}'><line class="gaxis" x1="${GL}" x2="${CW - PR}" y1="${CH - PB}" y2="${CH - PB}"/>${sheds}${guide}<polyline class="gline" fill="none" points="${xy.map((p) => p.map((v) => v.toFixed(1)).join(",")).join(" ")}"/>${dots}<text class="gtxt" x="${GL - 4}" y="${PT + 4}" text-anchor="end">${xml(fmt(hi))}</text><text class="gtxt" x="${GL - 4}" y="${CH - PB}" text-anchor="end">${xml(fmt(lo))}</text><text class="gtxt" x="${GL}" y="${CH - 4}">${xml(prettyD(pts[0].date))}</text><text class="gtxt" x="${CW - PR}" y="${CH - 4}" text-anchor="end">${xml(prettyD(pts[n - 1].date))}</text></svg>`;
   }
-  // temperature / humidity (free; corktrust #17): day and night lines over the target bands. lines: [{k: "day"|"night",
-  // pts: [{date, v}]}], bands: [{k, lo, hi}]; one y scale for both, so the night line sits where it really is
-  function rangeChart(lines, bands, opts = {}) {
-    const all = lines.flatMap((l) => l.pts); if (all.length < 2) return "";
-    const fmt = opts.fmt || ((v) => String(v));
-    const vs = all.map((p) => p.v).concat(bands.flatMap((b) => [b.lo, b.hi])); let lo = Math.min(...vs), hi = Math.max(...vs);
-    const pad = (hi - lo) * 0.08 || 1; lo -= pad; hi += pad;
-    // (humidity never labels past 100 % or under 0 %: Duet E4 #19)
-    if (opts.max != null && hi > opts.max) hi = Math.max(opts.max, Math.max(...vs)); if (opts.min != null && lo < opts.min) lo = Math.min(opts.min, Math.min(...vs));
-    // (a point may carry x, its time as a chart position, for readings a few hours apart: rgovee.js histSeries)
-    const at = (p) => (p.x != null ? p.x : dnum(p.date)), xs = all.map(at);
-    // (a right gutter for the band's low / high when there is a band: Stephen, Jan 1 2027, "pretty subtle")
-    const ds = all.map((p) => p.date).sort(), t0 = Math.min(...xs), t1 = Math.max(...xs), ts = t1 - t0 || 1, GL = 48, GR = bands.length ? BGR : PR;
-    const X = (p) => GL + ((at(p) - t0) / ts) * (CW - GL - GR), Y = (v) => PT + (1 - (v - lo) / (hi - lo)) * (CH - PT - PB);
-    const band = bandSvg(bands.map((b) => ({ k: b.k, x0: GL, x1: CW - GR, lo: b.lo, hi: b.hi })), Y, fmt, CW - GR);
-    const line = lines.filter((l) => l.pts.length).map((l) => { const xy = l.pts.map((p) => [X(p), Y(p.v)]); return `<polyline class="gline ${l.k}" fill="none" points="${xy.map((p) => p.map((v) => v.toFixed(1)).join(",")).join(" ")}"/>${xy.length <= 60 ? xy.map((p) => `<circle class="gdot ${l.k}" cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3"/>`).join("") : ""}`; }).join("");
-    return `<svg class="gsvg" viewBox="0 0 ${CW} ${CH}" role="img" aria-label="${xml(opts.label || "")}">${band}<line class="gaxis" x1="${GL}" x2="${CW - GR}" y1="${CH - PB}" y2="${CH - PB}"/>${line}<text class="gtxt" x="${GL - 4}" y="${PT + 4}" text-anchor="end">${xml(fmt(hi))}</text><text class="gtxt" x="${GL - 4}" y="${CH - PB}" text-anchor="end">${xml(fmt(lo))}</text><text class="gtxt" x="${GL}" y="${CH - 4}">${xml(prettyD(ds[0]))}</text><text class="gtxt" x="${CW - GR}" y="${CH - 4}" text-anchor="end">${xml(prettyD(ds[ds.length - 1]))}</text></svg>`;
-  }
   // the target band, easy to see on the dark theme: a fill with a thin dashed edge at its low and its high, and the low
   // and high written in the right gutter (at gx) when they don't crowd each other. steps: [{ k (day|night|ramp), x0, x1,
   // lo, hi }] in chart units
@@ -407,5 +389,5 @@
   // the point nearest a tap: frac = the tap's x across the chart (0–1), xs = each point's x the same way
   const nearest = (xs, frac) => { let bi = 0, bd = Infinity; xs.forEach((x, i) => { const d = Math.abs(x - frac); if (d < bd) { bd = d; bi = i; } }); return bi; };
 
-  return { ENC_TOGGLES, ENC_DEFAULT, mates, encFacts, cells, ICON, FONT, LAYOUTS, THEMES, TOGGLES, DEFAULT_SHOW, age, facts, build, fit, svg, draw, png, loadImg, growth, lineChart, rangeChart, hourChart, barChart, shedLine, nearest, fmtWeight, fmtIn, prettyD };
+  return { ENC_TOGGLES, ENC_DEFAULT, mates, encFacts, cells, ICON, FONT, LAYOUTS, THEMES, TOGGLES, DEFAULT_SHOW, age, facts, build, fit, svg, draw, png, loadImg, growth, lineChart, hourChart, barChart, shedLine, nearest, fmtWeight, fmtIn, prettyD };
 });

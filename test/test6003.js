@@ -1,7 +1,7 @@
 // Corkbark trust fixes on Today and the animal page (corktrust #12 #16 #17 #36), and the Reptiles dashboard card (#2 #8):
 // an out-of-range reading is one Out Of Range row with its age and a short tip (not repeated under Needs Doing); a ball
 // python's page has a What's Normal card (free) that leads with the refusal tip after a refusal; Growth draws Temperature
-// and Humidity charts (free, no Pro) with day and night lines over the target bands; Coming Up This Week lists a care job
+// and Humidity charts (free, no Pro) from the logged readings, one line over the target band; Coming Up This Week lists a care job
 // due tomorrow beside the next feed. The dashboard card keeps In Blue through a refusal and never pulls a feed earlier.
 const assert = require("assert");
 const { boot } = require("./reptile-app-rig.js");
@@ -23,14 +23,22 @@ const { boot } = require("./reptile-app-rig.js");
   assert.ok(/Humidity Low: 62% \(Day Target \d+–\d+%\) · Today/.test(oor[0].textContent), oor[0].textContent);
   assert.ok(/bigger water bowl/.test(oor[0].querySelector(".oortip").textContent));
   assert.ok(!$$(".trow").some((r) => !r.classList.contains("oor") && /Humidity Low/.test(r.textContent)), "not again under Needs Doing");
-  // #17 Growth: Temperature and Humidity charts, day and night lines over the bands; free (no Pro on this phone)
+  // #17 Growth: Temperature and Humidity charts from the logged readings alone (no sensor), one line over the band as it
+  // steps between day and night (Stephen, Jan 1 2027: one chart style; test7301); free (no Pro on this phone)
   assert.ok(!R.Gate.isPro());
   await page("growth");
   const heads = $$("main .sect").map((x) => x.textContent); assert.ok(heads.includes("Temperature") && heads.includes("Humidity"), heads.join("|"));
-  const svgs = $$("main svg.gsvg").filter((s) => /readings in the last 90 days/.test(s.getAttribute("aria-label")));
-  assert.strictEqual(svgs.length, 2);
-  assert.ok(svgs[0].querySelector(".gline.day") && svgs[0].querySelector(".gline.night") && svgs[0].querySelector(".gband.day"));
-  assert.ok(/Day 86 °F Today · Night 76 °F Yesterday/.test($$("main .gread").map((x) => x.textContent).join("|")), $$("main .gread").map((x) => x.textContent).join("|"));
+  // (the last 24 hours: last night's reading at 22:00 and today's at 12:00)
+  let svgs = $$("main svg.gsvg.ghour");
+  assert.deepStrictEqual(svgs.map((s) => s.getAttribute("aria-label")), ["Temperature, Last 24 Hours: 2 readings", "Humidity, Last 24 Hours: 2 readings"]);
+  assert.ok(!$$("main svg.gsvg:not(.ghour)").length && !/Last 90 Days: Day And Night/.test($("main").textContent), "no 90-day day and night chart");
+  assert.ok(/^Newest 86\.0 °F · Today 12:00 PM$/.test($$("main .ghourc .gval")[0].textContent), $$("main .ghourc .gval")[0].textContent);
+  assert.ok(/From your logged readings/.test($(".ghourc .glog").textContent));
+  await click('.ghourc [data-act="hwin"][data-v="168"]');
+  svgs = $$("main svg.gsvg.ghour");
+  assert.strictEqual(svgs[0].getAttribute("aria-label"), "Temperature, Last 7 Days: 5 readings");
+  assert.ok(svgs[0].querySelector("polyline.gline.hr") && svgs[0].querySelector(".gband.day") && svgs[0].querySelector(".gband.night"), "one line over a day and a night band");
+  await click('.ghourc [data-act="hwin"][data-v="24"]');
   // #16 What's Normal, the refusal tip first after a refusal (free)
   await page();
   await click('.qgrid [data-act="quickrefuse"], .k-qmenu [data-act="quickrefuse"]');

@@ -1,14 +1,14 @@
-// Corkbark's hour-by-hour Temperature and Humidity line (test7300): on the Growth tab, above each 90-day chart, the
-// readings of the first climate source (rclimate.js series) for the Last 24 Hours or Last 7 Days, over the target band
-// as it steps between day and night (bandSteps). Checks, in Chromium: the switch, a gap breaks the line, the band steps
-// at lights on / off, a tap and Previous / Next show the reading at that time, no hourly box without readings, and the
-// stronger band (edges and labels) on the 90-day chart too. Made-up readings on the sample animals only.
+// Corkbark's Temperature and Humidity line (test7300): on the Growth tab, the one chart for each (no 90-day day and
+// night chart under it any more: test7301), the readings of the first climate source (rclimate.js series) for the
+// Last 24 Hours or Last 7 Days (30 and 90 days: test7301), over the target band as it steps between day and night
+// (bandSteps). Checks, in Chromium: the switch, a gap breaks the line, the band steps at lights on / off, a tap and
+// Previous / Next show the reading at that time, no box without readings. Made-up readings on the sample animals only.
 const assert = require("assert"), path = require("path");
 const SHOTS = process.env.SHOT_DIR || "";
 (async () => {
   // store builds: the hour-by-hour chart goes only through the climate sources (rclimate.js), never Home Assistant code
   const fs = require("fs"), ROOT = path.join(__dirname, "..");
-  const app = fs.readFileSync(ROOT + "/apps/reptile/www/rapp.js", "utf8"), i0 = app.indexOf("const HWIN = "), i1 = app.indexOf("// logged readings and the Govee sensor's", i0);
+  const app = fs.readFileSync(ROOT + "/apps/reptile/www/rapp.js", "utf8"), i0 = app.indexOf("const HWIN = "), i1 = app.indexOf("// a chart's points (for a tap)", i0);
   assert.ok(i0 > 0 && i1 > i0, "the hourly chart's code found");
   assert.ok(!/LINK|CorkbarkLive|Home Assistant|haTemp|haRh|@test/.test(app.slice(i0, i1)), "no Home Assistant code in the hourly chart");
   const cl = fs.readFileSync(ROOT + "/apps/reptile/www/rclimate.js", "utf8").replace(/^\s*\/\/.*$/gm, "");
@@ -46,7 +46,7 @@ const SHOTS = process.env.SHOT_DIR || "";
     assert.strictEqual(x.length, 2, "an hourly card for Temperature and for Humidity: " + JSON.stringify(x.map((c) => c.tk)));
     assert.deepStrictEqual(x.map((c) => c.tk), ["t", "rh"]);
     const t = x[0];
-    assert.strictEqual(t.win, "Last 24 Hours", "Last 24 Hours by default");
+    assert.strictEqual(t.win, "24 Hours", "24 Hours by default");
     assert.ok(t.n >= 30 && t.n <= 48, "24 hours of half-hour readings less the gap: " + t.n);
     assert.strictEqual(t.runs, 2, "the 5-hour gap breaks the line in two");
     assert.strictEqual(t.lines, 2, "two polylines, none across the gap");
@@ -56,8 +56,7 @@ const SHOTS = process.env.SHOT_DIR || "";
     assert.ok(t.labs >= 2, "the band's low and high labeled");
     assert.ok(/^Newest 8\d\.\d °F · /.test(t.read), "the newest reading: " + t.read);
     assert.ok(/Low 72\.0°F · High 8\d\.\d°F/.test(t.stat) && /Test Sensor/.test(t.stat), "low / high for the window: " + t.stat);
-    const ninety = await page.evaluate(() => ({ charts: window.__deep("svg.gsvg:not(.ghour)").filter((x) => x.querySelector(".gband")).length, subs: window.__deep(".gsub").map((e) => e.textContent) }));
-    assert.ok(ninety.subs.length >= ninety.charts && ninety.subs.every((t) => t === "Last 90 Days: Day And Night"), "each 90-day chart titled: " + JSON.stringify(ninety));
+    assert.strictEqual(await page.evaluate(() => window.__deep(".gsub").length), 0, "no 90-day day and night chart");
     const shot = async (n) => { if (!SHOTS) return; await page.evaluate(() => { const n = window.__deep(".k-nav, .nav, .k-fab, .fab"); n.forEach((e) => { e.style.visibility = "hidden"; }); }); const el = await page.$(".ghourc"); if (el) await el.screenshot({ path: path.join(SHOTS, n) }); };
     await shot("hourly-24h.png");
 
@@ -77,18 +76,16 @@ const SHOTS = process.env.SHOT_DIR || "";
     // ---- Last 7 Days ----
     await h.click('.ghourc[data-hour="t"] [data-act="hwin"][data-v="168"]', 400);
     x = await info();
-    assert.strictEqual(x[0].win, "Last 7 Days");
-    assert.strictEqual(x[1].win, "Last 7 Days", "one switch for both charts");
+    assert.strictEqual(x[0].win, "7 Days");
+    assert.strictEqual(x[1].win, "7 Days", "one switch for both charts");
     assert.ok(x[0].n > 250, "7 days of readings: " + x[0].n);
     assert.ok(/^Newest/.test(x[0].read), "switching clears the pick");
     assert.ok(x[0].steps.filter((k) => k === "night").length >= 7, "a night step each night: " + x[0].steps.join());
     await shot("hourly-7d.png");
     await h.click('.ghourc[data-hour="t"] [data-act="hwin"][data-v="24"]', 400);
-    assert.strictEqual((await info())[0].win, "Last 24 Hours");
+    assert.strictEqual((await info())[0].win, "24 Hours");
 
-    // ---- the 90-day chart's band: stronger fill with edges ----
-    const band = await page.evaluate(() => { const r = window.__deep("svg.gsvg:not(.ghour) rect.gband")[0]; return r ? { op: +getComputedStyle(r).opacity, edges: r.parentNode.querySelectorAll(".gbedge").length } : null; });
-    if (band) { assert.ok(band.op >= 0.2, "a clearly visible band: " + band.op); assert.ok(band.edges >= 2, "edge lines on the 90-day band"); }
+    // ---- the band: a clearly visible fill ----
     const hb = await page.evaluate(() => +getComputedStyle(window.__deep("svg.ghour rect.gband")[0]).opacity);
     assert.ok(hb >= 0.2, "the hourly band's fill is clearly visible: " + hb);
 
