@@ -83,13 +83,13 @@ Your Data Stays Yours
 • Export spreadsheets (CSV) and save a full backup you can restore
 
 Free, With An Optional Leaflitter Pro
-• Leaflitter Free has every feature for up to 5 active colonies (springtail cultures don't count), except claims and holds on sales
-• Leaflitter Pro removes the limit and adds claims, holds and paid on sales: $2.99 a month, or $19.99 a year with a 7-day free trial for new subscribers, or a one-time $44.99 lifetime unlock
+• Leaflitter Free keeps up to 5 active colonies (springtail cultures don't count), with the guide, breeder tools, Today, reminders, Money and backups
+• Leaflitter Pro adds unlimited colonies, claims and holds on sales, Shipping Charged and Postage Paid, and Cloud Backup to Google Drive: $2.99 a month, or $19.99 a year with a 7-day free trial for new subscribers, or a one-time $44.99 lifetime unlock
 • Subscriptions renew until you cancel, anytime in Google Play. If Pro ends, nothing is deleted
 
 From One More Tank Studio, the makers of Siphon for fish keepers.
 ---
-(3262 of 4000)
+(3341 of 4000)
 
 ## What's New (1.0, Max 500)
 
@@ -104,6 +104,8 @@ The first release of Leaflitter: colonies and bins, a species guide for 201 spec
 | --- | --- | --- |
 | Active colonies | 5 (`freeColonies` in `app.config.json`; 3 until Dec 30 2026) | Unlimited |
 | Claims, Holds and Paid on sales (Available List › Claims And Holds) | No (a Pro prompt) | Yes |
+| Shipping Charged / Postage Paid on a sale | No (a Pro prompt) | Yes |
+| Cloud Backup to Google Drive (Android; restoring stays free) | No | Yes |
 | Every other feature (guide, breeder tools, Today, widget, reminders, Money, search, CSV, backup) | Yes | Yes |
 | Price | Free | $2.99/month · $19.99/year (7-day free trial, new subscribers) · $44.99 lifetime |
 | When Pro ends | Nothing deleted | |

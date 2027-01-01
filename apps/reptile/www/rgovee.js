@@ -476,12 +476,17 @@
       const batt = L.batt != null && L.batt <= 15 ? `🔋 Battery ${L.batt}%` : "";
       return `<div class="trow ${L.err || L.sErr || stale ? "s-soon" : kk ? row[kk] : "s-soon"} livers gvrow" id="gv_${id}"><div class="tt"><div class="tn">${vals}${word ? ` · ${word}` : ""}</div><div class="tx">${esc([tgt, when, `📡 ${where}`, batt].filter(Boolean).join(" · "))}</div></div>${btns}</div>`;
     }
+    const HIDE_LS = "corkbark/pref.goveeHide";
+    const proHidden = () => { try { return !!W.localStorage && W.localStorage.getItem(HIDE_LS) === "1"; } catch (e) { return false; } };
     // the Details tab's card: what is attached, Add / Change / Remove
     function details(a) {
       if (!a || a.archived) return "";
       const g = sensorOf(a), id = esc(a.id);
       const head = `<div class="sect" role="heading" aria-level="2">Govee Sensor</div>`;
-      if (!g) return head + `<div class="card gvcard"><p class="small">📡 See this enclosure's temperature and humidity live from a Govee thermo-hygrometer, judged against its targets.${pro() ? "" : ` Comes with ${esc(R.CFG.proName)}.`}</p><button type="button" class="k-btn sec btn wide" data-act="gvadd" data-id="${id}">📡 Add Sensor</button></div>`;
+      // (Free: the "Comes With Pro" card shows until ✕ Hide This is tapped once, then never again on this phone; Stephen,
+      // Jan 1 2027, test7005)
+      if (!g && !pro() && proHidden()) return "";
+      if (!g) return head + `<div class="card gvcard"><p class="small">📡 See this enclosure's temperature and humidity live from a Govee thermo-hygrometer, judged against its targets.${pro() ? "" : ` Comes with ${esc(R.CFG.proName)}.`}</p><button type="button" class="k-btn sec btn wide" data-act="gvadd" data-id="${id}">📡 Add Sensor</button>${pro() ? "" : `<button type="button" class="k-btn sec btn wide" data-act="gvhide" data-id="${id}">✕ Hide This</button>`}</div>`;
       const armed = R.ui.open === "gvdel:" + a.id;
       return head + `<div class="card gvcard"><div class="kv"><span>Sensor</span><span>${esc(g.name || g.model || "Govee")}</span><span>Model</span><span>${esc(g.model || g.sku || "")}</span><span>Reads By</span><span>${g.src === "cloud" ? "Govee Cloud" : "Bluetooth, While The App Is Open"}</span></div><div class="chips"><button type="button" class="qb" data-act="gvadd" data-id="${id}">🔄 Change Sensor</button><button type="button" class="qb ${armed ? "arm" : "danger"}" data-act="gvdel" data-id="${id}">${armed ? "Tap Again To Remove" : "Remove Sensor"}</button></div></div>`;
     }
@@ -565,6 +570,10 @@
     function click(act, el) {
       const id = el.dataset.id || (R.ui.sheet && R.ui.sheet.id);
       const a = (R.model && R.model.byId[id]) || null;
+      if (act === "gvhide") {
+        try { W.localStorage.setItem(HIDE_LS, "1"); } catch (e) { toast("⚠️ Couldn't Hide It: This Phone Won't Save Settings"); return true; }
+        toast(`✅ Hidden: Govee Sensors Come With ${R.CFG.proName}`); R.render(); return true;
+      }
       if (act === "gvpro") { R.closeSheet(); R.openSheet("pro", { why: "govee" }); return true; }
       if (act === "gvadd") { if (!a) { toast("⚠️ Couldn't Find That Animal"); return true; } R.openSheet("gvadd", { id }); return true; }
       if (!pro() && act !== "gvdel" && act !== "gvforget") { R.closeSheet(); R.openSheet("pro", { why: "govee" }); return true; }

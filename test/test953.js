@@ -39,7 +39,7 @@ const addVia = async (a, name) => { await a.click("#addbtn", 60); a.type("#newna
   // the Pro sheet: plans, limit used, and the test build's switch
   await a.tab("more"); await a.click('[data-app="pro"]');
   const sh = a.w.document.getElementById("sheetbody").textContent;
-  check(/5 active colonies/.test(sh) && /\$19\.99/.test(sh) && /Claims, Holds and Paid/.test(sh) && a.w.document.getElementById("pfree"), "Pro sheet: free limit, plans, Show Pro Again");
+  check(/5 active colonies/.test(sh) && /\$19\.99/.test(sh) && /Claims and Holds on your sales, Shipping Charged and Postage Paid/.test(sh) && a.w.document.getElementById("pfree"), "Pro sheet: free limit, what Pro adds (Jan 1 2027: was Claims, Holds and Paid), plans, Show Pro Again");
   a.w.document.getElementById("pfree").click(); await tick(60);
   check(a.w.IsoPro.active === true, "Show Pro Again unlocks the test build");
 
