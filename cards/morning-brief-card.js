@@ -1386,10 +1386,14 @@ class MorningBriefCard extends HTMLElement {
       if (!d.haTemp && !d.haRh) continue;
       const r = arc.readSensor(this._hass, { haTemp: d.haTemp, haRh: d.haRh, tgt: d.tgt, sensorId: d.sensorId, id: d.id });
       if (!r) continue;
+      // (an animal with no range at this hour, a night with only Day targets, is left out of the count: nothing to be on
+      // or off; a side with no range is left out, as Corkbark judges it; Duet E17 #4)
+      const hasT = !!(d.haTemp && Array.isArray(r.tr)), hasH = !!(d.haRh && Array.isArray(r.hrng));
+      if (!hasT && !hasH) continue;
       totalWithSensors++;
-      const tOk = d.haTemp ? r.inT === true : true;
-      const hOk = d.haRh ? r.inH === true : true;
-      if (tOk && hOk && (r.inT === true || r.inH === true)) onTargetCount++;
+      const tOk = hasT ? r.inT === true : true;
+      const hOk = hasH ? r.inH === true : true;
+      if (tOk && hOk) onTargetCount++;
       if (r.inT === false || r.inH === false) {
         const name = (d.id && displayNames[d.id]) || it.summary || d.id || "";
         const parts = [];

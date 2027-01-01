@@ -246,11 +246,14 @@ const habitatTgt = (hass, key) => {
   return { dayStart: a[0], dayEnd: a[1], tDay: [a[2], a[3]], rhDay: [a[4], a[5]], tNight: [a[6], a[7]], rhNight: [a[8], a[9]], ramp: true, src: "habitat" };
 };
 const resolveTgt = (hass, { tgt, sensorId, id } = {}) => habitatTgt(hass, sensorId) || habitatTgt(hass, id) || tgt || null;
-const spanRange = (a, b) => (a && b ? [Math.min(a[0], b[0]), Math.max(a[1], b[1])] : a || b);
+// (a side saved as text, ["80°F", "85"], is read as numbers first, as readSensor reads it)
+const spanRange = (a, b) => { const n = (r) => (Array.isArray(r) && r.length === 2 && oldNum(r[0]) != null && oldNum(r[1]) != null ? [oldNum(r[0]), oldNum(r[1])] : null), x = n(a), y = n(b); return x && y ? [Math.min(x[0], y[0]), Math.max(x[1], y[1])] : x || y || a || b; };
 const targetsAt = (tg, hr) => {
   if (!tg || tg.dayStart == null) return { day: true, tr: tg && tg.tDay, hrng: tg && tg.rhDay };
   const day = hr >= tg.dayStart && hr < tg.dayEnd;
-  const ramp = !!tg.ramp && ((hr >= tg.dayStart && hr < tg.dayStart + 2) || (hr >= tg.dayEnd && hr < tg.dayEnd + 2));
+  // (the 2 hours after lights on and off are ramp hours for a record's own Lights On / Off too, as Corkbark judges them:
+  // rgovee.js / rlive.js rangesAt, Duet E17 #3, test6972)
+  const ramp = (hr >= tg.dayStart && hr < tg.dayStart + 2) || (hr >= tg.dayEnd && hr < tg.dayEnd + 2);
   if (ramp) return { day, ramp, tr: spanRange(tg.tDay, tg.tNight), hrng: spanRange(tg.rhDay, tg.rhNight) };
   return { day, tr: day ? tg.tDay : tg.tNight, hrng: day ? tg.rhDay : tg.rhNight };
 };
