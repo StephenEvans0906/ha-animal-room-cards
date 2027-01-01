@@ -11,11 +11,9 @@ Things deliberately left until after the launch submissions. Each line says who 
 - **Siphon: Bring Back All for tanks parked at the free limit** (Claude's recommendation, Stephen approved, Jan 1 2027; Corkbark and Leaflitter have it).
 - **Nightly Android backup: check for another phone's write** before replacing the Drive file (Claude's recommendation, Stephen approved, Jan 1 2027;
   runs while the app is open already check). Java: SiphonBackupCore / RoomBackupCore.
+- **Siphon Android tablet: layout flip when the keyboard opens** (Duet E7 #4; Claude's recommendation, Stephen approved,
+  Jan 1 2027).
 - **Backup ordering with a hand-set wrong phone clock** (Claude's recommendation, Stephen approved, Jan 1 2027): use Drive's own modified time.
-
-## Put off by a helper, not decided by Stephen
-- **Siphon Android tablet: layout flip when the keyboard opens** (Duet E7 #4). A helper left it on Dec 31 2026 as not a
-  blocker; Stephen hasn't decided.
 
 ## To check after launch
 - **Corkbark Govee history gaps while the app is closed.** Readings are recorded while the app runs (Bluetooth) or checks
