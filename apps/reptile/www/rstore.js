@@ -81,7 +81,9 @@
     span: (a, b) => {
       let p = ymd(a), q = ymd(b); if (!p || !q) return null;
       if (dayNo(q) < dayNo(p)) [p, q] = [q, p];
-      let months = (q.y - p.y) * 12 + (q.m - p.m); if (q.d < p.d) months--;
+      // (a month is full on the same day, or on the month's last day when it is shorter: a Feb 29 hatchling is a year
+      // older on Feb 28, as the share card counts; Stephen, Jan 1 2027, test7002)
+      let months = (q.y - p.y) * 12 + (q.m - p.m); if (q.d < Math.min(p.d, new Date(Date.UTC(q.y, q.m + 1, 0)).getUTCDate())) months--;
       return { months, days: dayNo(q) - dayNo(p) };
     },
     // "1 Yr 3 Mo", "5 Months", "12 Days" (Title Case: these sit in labels)
