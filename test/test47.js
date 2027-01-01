@@ -488,7 +488,7 @@ const entry = (r) => P(r.ops.filter((o) => o.op === "add" && o.list === "log").p
       await assert.rejects(st.applyOps([{ op: "update", list: "tanks", uid: st.lists.tanks[0].uid, description: tank(9).description }, { op: "add", list: "log", summary: "loss", description: J({ id: "e1", date: "2026-12-15" }) }]));
       const j = P(files["journal.json"]);
       assert.deepStrictEqual(Object.keys(j.before).sort(), ["log", "tanks"]); assert.strictEqual(typeof j.before.tanks, "string"); assert.ok(j.before.tanks.length < 20, "a short fingerprint");
-      assert.strictEqual(j.after.tanks, FS.hashText(files["tanks.json"]), "tanks was fully written"); assert.strictEqual(j.before.log, FS.hashText("[]"));
+      assert.strictEqual(j.after.tanks, FS.listPrint(P(files["tanks.json"])), "tanks was fully written"); assert.strictEqual(j.before.log, FS.listPrint([])); // (the per-record list fingerprint: Duet E11 #4; line 499 checks an older build's whole-text one still works)
       assert.strictEqual(P(j.back.tanks[0].description).livestock[0].count, 10, "the journal holds the lists as they were");
       ctl.fail = () => false;
       const again = await new FS.Store(be).load();
@@ -546,12 +546,13 @@ const entry = (r) => P(r.ops.filter((o) => o.op === "add" && o.list === "log").p
     const files = { "tanks.json": J([null, good, 7, "x", { uid: "u", summary: "no description" }, { uid: "u2", summary: "bad", description: 5 }, [1]]), "log.json": '[{"brok', "log.json.new": "also broken", "supplies.json": "{}" };
     const st = await new FS.Store(FS.memoryBackend(files)).load();
     assert.strictEqual(st.lists.tanks.length, 1); assert.strictEqual(st.lists.tanks[0].uid, good.uid);
-    assert.ok(st.problems.includes("6 unreadable items in tanks.json left out"), J(st.problems));
+    // (no spare to fall back on: the damaged records are left out and the whole file kept; Duet E13 #6)
+    assert.ok(st.problems.includes("6 damaged records in tanks.json (no good spare copy; the file was kept as tanks.damaged.json)"), J(st.problems));
     assert.deepStrictEqual(st.counts(), { tanks: 1, activeTanks: 1, archivedTanks: 0, log: 0, supplies: 0, deleted: 0 });
     assert.strictEqual(files["log.damaged.json"], '[{"brok', "the damaged text is kept before anything overwrites it");
     assert.strictEqual(files["supplies.damaged.json"], "{}");
     assert.ok(st.problems.some((p) => p.includes("log.damaged.json")) && st.problems.some((p) => p.includes("supplies.damaged.json")), J(st.problems));
-    assert.ok(!("tanks.damaged.json" in files) && !("deleted.damaged.json" in files));
+    assert.ok("tanks.damaged.json" in files && !("deleted.damaged.json" in files)); // (a file with damaged records is kept whole too: Duet E13 #6)
     await st.applyOps([{ op: "add", list: "log", summary: "x", description: "{}" }]);
     assert.strictEqual(files["log.damaged.json"], '[{"brok', "still there after the next save");
     assert.strictEqual(FS.countsOf({ tanks: [null, good] }).tanks, 2, "countsOf doesn't crash on a null item");

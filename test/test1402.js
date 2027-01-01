@@ -56,7 +56,8 @@ const { boot, seed } = require("./app-boot.js");
   const later = card().widgetRows("2026-12-22").find((r) => r.kind === "topoff");
   assert.ok(later && later.title === "Top Off · 3 gal" && later.name === "Top Off" && later.amt === "3 gal" && later.log.extra.gal === 3, `Dec 22 row: ${JSON.stringify(later)}`);
   // the widget / notification path logs it
-  const r2 = await card().widgetLog(later, "2026-12-20");
+  // (Dec 22's row logged two days early: without its key, so the "still on today's list" check (Duet E12 #3) doesn't apply)
+  const r2 = await card().widgetLog({ ...later, key: "" }, "2026-12-20");
   assert.ok(r2 && r2.ok, `widgetLog: ${JSON.stringify(r2)}`);
   assert.ok(h.recs("log").slice(-1)[0].d.gal === 3, "with its gallons");
   // the tank widget's next thing due

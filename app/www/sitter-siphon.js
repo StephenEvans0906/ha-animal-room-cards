@@ -125,10 +125,14 @@
     const norm = (x) => SPD().norm(x);
     const load = () => loading || (loading = (async () => {
       let raw = null;
-      try { const t = await D.backend.read(FILE); raw = t ? JSON.parse(t) : null; } catch (e) { raw = null; if (D.problem) D.problem(`Error: Pet Sitter Sheet settings: ${(e && e.message) || e}`); }
+      // (a torn file falls back to its .new spare, and a loss is said, never silent: Duet E13 #8)
+      try {
+        if (D.readSide) { const r = await D.readSide(D.backend, FILE); raw = r.text ? JSON.parse(r.text) : null; if (r.problem && D.problem) D.problem(`Pet Sitter Sheet settings: ${r.problem}`); if (r.damaged && D.toast) setTimeout(() => D.toast("⚠️ Pet Sitter Sheet Settings Couldn't Be Read: Check Them Before You Share The Sheet"), 1500); }
+        else { const t = await D.backend.read(FILE); raw = t ? JSON.parse(t) : null; }
+      } catch (e) { raw = null; if (D.problem) D.problem(`Error: Pet Sitter Sheet settings: ${(e && e.message) || e}`); }
       cache = norm(raw); return cache;
     })());
-    const save = async (s) => { const n = norm(s); await D.backend.write(FILE, JSON.stringify(n)); cache = n; loading = Promise.resolve(n); return n; };
+    const save = async (s) => { const n = norm(s), text = JSON.stringify(n); if (D.writeSide) await D.writeSide(D.backend, FILE, text); else await D.backend.write(FILE, text); cache = n; loading = Promise.resolve(n); return n; };
     // what goes into a backup ({sitter} or null when nothing was ever saved)
     const extra = () => (cache && (!SPD().isEmpty(cache) || cache.from || cache.skip.length) ? { sitter: cache } : null);
     // a restored backup's sitter settings (a backup without them keeps the phone's)

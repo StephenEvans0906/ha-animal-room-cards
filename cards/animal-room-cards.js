@@ -1103,6 +1103,7 @@ class FishRoomCard extends RoomCardBase {
     return this._items(F_TANKS).filter((it) => {
       const d = parse(it.description);
       if (!d || !d.id || d.archived) return false; // (no id: unreadable, and Archive can't find it)
+      if (d.planned === true) return false; // (a Planned tank isn't set up yet: it doesn't count, and nothing is logged on it: _plannedRefusal)
       if (!withPaused && d.paused === true && !this._pro()) return false; // (paused: Siphon Pro ended, not one of the free tanks)
       if (d.sampleKit && /^Sample: /.test(String(it.summary || ""))) return false; // the sample tank (Explore With A Sample Tank) never counts, whatever is logged on it
       if (d.sample !== true) return true;
@@ -1141,12 +1142,16 @@ class FishRoomCard extends RoomCardBase {
     if (live.length <= this._freeTanks()) return false;
     this._activesOpen("ended"); return true;
   }
-  // the app: Siphon Pro is back (subscribed again, or Lifetime): every paused tank is active again and the 30 days are cleared
+  // the app: Siphon Pro is back (subscribed again, or Lifetime): every paused tank is active again, the 30 days are cleared,
+  // and tanks a restore archived past the free limit (archivedWhy "limit") come back too, as the Pro sheet promises (Duet
+  // E9 #2; a tank the keeper archived themselves stays archived)
   async _proBack() {
     let k = 0;
     for (const it of this._items(F_TANKS)) {
-      const d = parse(it.description); if (!d || !d.id || !(d.paused === true || d.swapAt)) continue;
-      const res = await this._script("fish_tank_update", { tank: d.id, changes: { paused: null, pausedWhy: null, swapAt: null } });
+      const d = parse(it.description); if (!d || !d.id) continue;
+      const lim = d.archived === true && d.archivedWhy === "limit";
+      if (!(d.paused === true || d.swapAt || lim)) continue;
+      const res = await this._script("fish_tank_update", { tank: d.id, changes: { paused: null, pausedWhy: null, swapAt: null, ...(lim ? { archived: false, archivedWhy: null } : {}) } });
       if (res && res.ok) k++;
     }
     if (this._state.modal === "actives" || this._state.modal === "pausedinfo") this._state.modal = null;
@@ -1207,12 +1212,13 @@ class FishRoomCard extends RoomCardBase {
   _swapWhen(b) { return b.clock ? `Your phone's clock is earlier than your last change. You can change your active tanks again on ${this._usDay(b.until)}.` : `You can change your active tanks again on ${this._usDay(b.until)}.`; }
   // @lazy extras (dashboard bundle: fetched on first use, build/build.js)
   _proLimitHtml() {
-    const n = this._freeTanks(), have = this._activeTankCount(), planned = this._tanksForLimit().filter((it) => (parse(it.description) || {}).planned).length;
+    const n = this._freeTanks(), have = this._activeTankCount(), planned = (this._model().tanks || []).filter((t) => t && t.planned && !t.archived).length;
     return `<div class="overlay" id="ov"><div class="modal small" role="dialog" aria-modal="true" aria-labelledby="mtitle"><div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1" role="heading" aria-level="2">⭐ Siphon Pro</div><button class="x" id="close" aria-label="Close">✕</button></div>
-      <div>Siphon Free covers ${n} tanks, and you have ${have} active${planned ? ` (${planned} planned)` : ""}. Siphon Pro unlocks unlimited tanks, past years in Money and a reminder for each task.</div>
+      <div>Siphon Free covers ${n} active tanks; planned ones don't count. You have ${have} active${planned ? ` and ${planned} planned` : ""}. Siphon Pro unlocks unlimited tanks, past years in Money and a reminder for each task.</div>
       <div class="muted small" style="margin-top:8px">Or archive a tank you no longer use to free a slot: open the tank and ${this._app && this._app() ? "choose Archive Tank in its ⋮ menu" : "tap Archive at the bottom"}. Archived tanks keep all their history.</div>
       <button class="primary wide" id="getpro" style="margin-top:12px">⭐ Get Siphon Pro</button>
-      <button class="link wide" id="gotanks" style="margin-top:6px">🗄️ Go To My Tanks</button></div></div>`;
+      <button class="link wide" id="gotanks" style="margin-top:6px">🗄️ Go To My Tanks</button>
+      <button class="link wide" id="planadd" style="margin-top:6px">📝 Add A Planned Tank (Doesn't Count)</button></div></div>`;
   }
   // @lazy end
   // a livestock name in a save, capitalized (titleName) before it goes to the rules here or to Home Assistant's scripts
@@ -1227,7 +1233,17 @@ class FishRoomCard extends RoomCardBase {
     if (service === "fish_move" && data.what) return { ...data, what: titleName(data.what) };
     return data;
   }
+  // A Planned tank (not set up yet) doesn't count toward Siphon Free's active tanks (Stephen, 31 Dec 2026: Duet E3 #5), so
+  // nothing is logged on it until ▶️ Start This Tank: tests, water changes, feeds, doses and the other care entries are
+  // refused here, whatever path they come from (a tank page, + Log, the Log sheet, a reminder, an import of one entry).
+  // A purchase or a note for the planned tank is fine.
+  _plannedRefusal(service, data) {
+    if (service !== "fish_log" || !data || data.type === "expense" || data.type === "note" || data.tank == null) return null;
+    const k = String(data.tank), t = (this._model().tanks || []).find((x) => x && !x.archived && (String(x.id) === k || nameKey(x.name) === nameKey(k)));
+    return t && t.planned ? { ok: false, refused: true, error: `${t.name} Is Planned: Tap ▶️ Start This Tank First` } : null;
+  }
   _script(service, data) {
+    { const no = this._plannedRefusal(service, data); if (no) return Promise.resolve(no); }
     // a tank saved without an id (its stand-in id is in data): it is given a real id first (fish_tank_update by its name),
     // then this runs with that id, so an entry lands on the tank instead of General (D9 finding 13, test3157)
     if (data && JSON.stringify(data).includes(NOID)) return this._noIdRun(service, data);
@@ -1245,7 +1261,7 @@ class FishRoomCard extends RoomCardBase {
   // them one at a time. → each call's own result, in order (a call that fails changes nothing; the others still go ahead).
   async _scriptMany(calls) {
     const err = (e) => ({ ok: false, error: (e && e.message) || String(e || "No response") });
-    if (calls.length > 1 && this._hass && this._hass.local && this._hasScript("fish_batch")) {
+    if (calls.length > 1 && this._hass && this._hass.local && this._hasScript("fish_batch") && !calls.some((c) => this._plannedRefusal(c.service, c.data))) {
       let r; try { r = await this._script("fish_batch", { calls: calls.map((c) => ({ service: c.service, data: this._titleData(c.service, c.data) })) }); } catch (e) { r = err(e); }
       if (r && Array.isArray(r.results) && r.results.length === calls.length) return r.results.map((x) => x || err());
       if (!(r && r.oneByOne)) return calls.map(() => (r && r.error ? { ok: false, error: r.error } : err()));
@@ -1558,6 +1574,13 @@ class FishRoomCard extends RoomCardBase {
     // refused: logging it again later can't work, so the app doesn't keep it on the widget
     if (!t) return { ok: false, refused: true, error: "That Tank Is Gone Or Archived" };
     if (!row.log || typeof row.log !== "object" || !(["wc", "topoff", "feed", "filter", "dose"].includes(row.log.type) || (row.log.type === "note" && row.log.extra && row.log.extra.job))) return { ok: false, refused: true, error: "Nothing To Log" }; // (a note only as a job's Done)
+    // logged meanwhile (in Siphon, from the dashboard or another phone through the sync) before the queue was taken: it isn't
+    // on today's list any more (a job still due from an earlier day is, as overdue), so nothing is logged twice (as
+    // Corkbark and Leaflitter check; Duet E12 #3). A row with no key (an older widget's queue) is logged as before.
+    if (row.key) {
+      let has = true; try { has = (this.widgetRows() || []).some((r) => r && r.key === row.key); } catch (e) { has = true; }
+      if (!has) return { ok: false, refused: true, nothing: true, error: "Isn't Due Now" };
+    }
     // (at: when it was ticked, so the day's list keeps it in time order)
     return this._script("fish_log", { ...row.log, tank: t.id, ...(realDate(date) && date <= todayStr() ? { date, ...(Number(at) > 0 ? { at: Number(at) } : {}) } : {}) });
   }
@@ -1898,6 +1921,8 @@ class FishRoomCard extends RoomCardBase {
     if (!this._app()) return false;
     const s = this._state;
     if ((s.appTab || "tanks") !== "tanks" && !s.open && (!s.modal || (s.modal === "money" && s.appTab === "money"))) { this.appTab("tanks"); this._appDoFocus(); return true; }
+    // the Tanks tab's Supplies chip shows a different list: Back goes to the tanks first (Duet E13 #12)
+    if ((s.appTab || "tanks") === "tanks" && !s.open && !s.modal && s.appGroup === "supplies") { s.appGroup = "all"; this._render(); const b = this.shadowRoot && this.shadowRoot.querySelector('[data-appgroup="all"]'); if (b) b.focus(); return true; }
     return false;
   }
   // A tank page tab: every tab's panel is already drawn, so a tap only shows the other one (what a redraw would draw:
@@ -2017,13 +2042,12 @@ class FishRoomCard extends RoomCardBase {
     this._render();
     this._appFocus = "#mv_count"; this._appDoFocus();
   }
-  // Today's check circle (Siphon Pro): the widget's rule, tap twice. The first tap arms it for 5 seconds ("Tap Again To Log"),
+  // Today's check circle (free, as Corkbark's and Leaflitter's Today: Stephen, 31 Dec 2026): the widget's rule, tap twice. The first tap arms it for 5 seconds ("Tap Again To Log"),
   // the second logs it through the tank's own button path, with Undo.
   async _appCheck(key) {
     const s = this._state, row = this.widgetRows(undefined, { kit: true }).find((r) => r.key === key);
     if (s.busy === "today") return; // saving: a tap now neither arms nor logs again
     if (!row || !row.log) { s.todayArm = null; this._render(); return; }
-    if (!this._pro()) { this._getPro("widget"); return; }
     const a = s.todayArm, now = performance.now();
     if (a && a.key === key && now - a.at < 5000) {
       if (now - a.at < 350) return; // the rest of a double tap is not the confirm
@@ -2038,7 +2062,7 @@ class FishRoomCard extends RoomCardBase {
   }
   // Log for several tanks: one entry per tank, one toast whose Undo takes all of them back
   _appLogMulti(k, v) { return window.ARC.APP.logMulti(this, k, v); }
-  // Today: a group's circle, tapped twice, logs the task for every tank in it (Siphon Pro, as one row)
+  // Today: a group's circle, tapped twice, logs the task for every tank in it (as one row; free)
   _appCheckGroup(gkey) { return window.ARC.APP.checkGroup(this, gkey); }
   _appOpenRow(key, upcoming) {
     const s = this._state, d = this._appToday();
@@ -2140,7 +2164,6 @@ class FishRoomCard extends RoomCardBase {
     r.querySelectorAll("[data-todaycheck]").forEach((el) => el.addEventListener("click", () => this._appCheck(el.dataset.todaycheck)));
     r.querySelectorAll("[data-todayopen]").forEach((el) => el.addEventListener("click", () => this._appOpenRow(el.dataset.todayopen, !!el.dataset.upcoming)));
     r.querySelectorAll("[data-todaydone]").forEach((el) => el.addEventListener("click", () => { if (el.dataset.todaydone.startsWith("rg:")) { this._rgOpen(el.dataset.todaydone.slice(3)); return; } Object.assign(s, { modal: null, open: el.dataset.todaydone, ttab: "log", ttabKeep: true }); this._render(); }));
-    r.getElementById("todaypro")?.addEventListener("click", () => this._getPro("widget"));
     // Edit Tank's sections: which are open is kept while the form is
     r.querySelectorAll("details.esect").forEach((d) => d.addEventListener("toggle", () => { (s.edOpen = s.edOpen || {})[d.dataset.esec] = d.open; }));
     // what a full-screen page or the Log sheet covers can't be reached by TalkBack or Tab
@@ -2232,9 +2255,11 @@ class FishRoomCard extends RoomCardBase {
       // piece (or a piece since removed) is that piece's, and counts through its date (see filterLast)
       const eqk = new Set((Array.isArray(t.equipmentList) ? t.equipmentList : []).filter((g) => g && g.name).map((g) => nameKey(g.name)));
       const lastFilter = (() => { for (let i = dated.length - 1; i >= 0; i--) { const d = dated[i]._d; if (d.type === "filter" && (!nameKey(d.what) || (!eqk.has(nameKey(d.what)) && /^(the )?filters?$/.test(nameKey(d.what))))) return dated[i]; } return null; })();
-      // where every schedule counts from when nothing has been logged yet: Started, else the day the tank was added,
-      // else (older tanks with neither) its first log entry, else today
-      const from0 = realDate(t.started) && t.started <= today ? t.started : realDate(t.added) && t.added <= today ? t.added : t._from && t._from <= today ? t._from : (dated[0] && realDate(dated[0]._d.date) && dated[0]._d.date <= today ? dated[0]._d.date : today);
+      // where every schedule counts from when nothing has been logged yet: the later of Started and the day the tank was
+      // added to Siphon (a tank moved in with its real Started date of last year isn't 600 days overdue on day one: Duet
+      // E14 #1, as Corkbark and Leaflitter count), else (older tanks with neither) its first log entry, else today
+      const st0 = realDate(t.started) && t.started <= today ? t.started : "", ad0 = realDate(t.added) && t.added <= today ? t.added : "";
+      const from0 = st0 && ad0 ? (ad0 > st0 ? ad0 : st0) : st0 ? st0 : ad0 ? ad0 : t._from && t._from <= today ? t._from : (dated[0] && realDate(dated[0]._d.date) && dated[0]._d.date <= today ? dated[0]._d.date : today);
       const noWc = String(t.wcDays) === "0", wcDays = noWc ? 0 : (+t.wcDays || 30);
       // Seasonal Schedules: a schedule that runs only in some months, or every N days in some (SEASON; tests 2066-2069)
       // Maintenance Days: the real due date first, then moved onto a maintenance day (MAINT; `moved` says which were)
@@ -3646,7 +3671,7 @@ class FishRoomCard extends RoomCardBase {
       ${sec("basics", "Basics", `
       ${inp("name", "Name")}
       <label>Group<select id="ed_group">${F_GROUPS.map((g) => `<option value="${g}" ${g === (t.group || "Other") ? "selected" : ""}>${window.ARC.showLabel ? window.ARC.showLabel(g) : g}</option>`).join("")}</select></label>
-      <label class="chk"><input type="checkbox" id="ed_planned" ${t.planned ? "checked" : ""}> Planned (Not Set Up Yet)</label>
+      <label class="chk"><input type="checkbox" id="ed_planned" ${t.planned || (isNew && this._state.newPlanned) ? "checked" : ""}> Planned (Not Set Up Yet)</label>
       ${isNew && this._cycAddHtml ? this._cycAddHtml() : ""}
       ${this._sizeHtml(t)}
       <div id="ed_lineWrap" ${t.group === "Shrimp" || String(t.line || "").trim() ? "" : "hidden"}>${inp("line", "Strain / Line")}</div><div class="row2">${!t.started || /^\d{4}-\d{2}-\d{2}$/.test(t.started) ? `<label>Started<input id="ed_started" type="date" value="${v("started")}"></label>` : inp("started", "Started")}${inp("startedNote", "Start Note")}</div>${startBef()}
@@ -3688,7 +3713,7 @@ class FishRoomCard extends RoomCardBase {
     return `<div class="overlay" id="ov"><div class="modal${isNew ? " newtank" : ""}" role="dialog" aria-modal="true" aria-labelledby="mtitle"><div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1" role="heading" aria-level="2">${isNew ? "Add A Tank" : `Edit ${esc(t.name)}`}</div><button class="primary small edtop" id="edsave2" ${this._state.busy === "tank" ? "disabled" : ""}>Save</button><button class="x" id="close" aria-label="Close">✕</button></div>
       ${inp("name", "Name")}
       <label>Group<select id="ed_group">${F_GROUPS.map((g) => `<option value="${g}" ${g === (t.group || "Other") ? "selected" : ""}>${window.ARC.showLabel(g)}</option>`).join("")}</select></label>
-      <label class="chk"><input type="checkbox" id="ed_planned" ${t.planned ? "checked" : ""}> Planned (Not Set Up Yet)</label>
+      <label class="chk"><input type="checkbox" id="ed_planned" ${t.planned || (isNew && this._state.newPlanned) ? "checked" : ""}> Planned (Not Set Up Yet)</label>
       ${isNew ? `<div class="esec" id="wcq"><div class="elabel">Water Change Reminders?</div><div class="quick"><button type="button" class="qb segb ${this._state.wcPick === 7 ? "on" : ""}" id="wcq7" aria-pressed="${this._state.wcPick === 7}">🔔 Remind Me Every 7 Days</button><button type="button" class="qb segb ${this._state.wcPick === 0 ? "on" : ""}" id="wcq0" aria-pressed="${this._state.wcPick === 0}">📋 Just Track</button></div></div>` : ""}
       <label>Water Change Every (Days)<input id="ed_wcDays" inputmode="numeric" placeholder="Off" value="${v("wcDays")}"></label>${bef("wcDays")}
       <label>Test Every (Days)<input id="ed_testDays" inputmode="numeric" placeholder="Off" value="${v("testDays")}"></label>${bef("testDays")}
@@ -4004,11 +4029,14 @@ class FishRoomCard extends RoomCardBase {
     // A tank can be from 1900 on; a planned one can start up to 2 years ahead.
     if (/^\d{4}-\d{2}-\d{2}$/.test(fields.started) && (fields.started !== String(rawT.started ?? "") || (!planned && rawT.planned && fields.started > addDays(todayStr(), 1))) && bad(readDate(fields.started, { label: "Start Date", min: "1900-01-01", ...(planned ? { max: addDays(todayStr(), 730) } : {}) }))) return;
     // the limit was reached while this form was open (a sync, another device): the typing is kept
-    if (!t && this._atTankLimit()) { this._toast(`⚠️ Not Saved: Siphon Free covers ${this._freeTanks()} active tanks. Archive one, or get Siphon Pro.`); return; }
+    if (!t && !planned && this._atTankLimit()) { this._toast(`⚠️ Not Saved: Siphon Free covers ${this._freeTanks()} active tanks (planned ones don't count). Archive one, save it as Planned, or get Siphon Pro.`); return; }
+    // a Planned tank set up from Edit Tank (Planned unticked) at the limit: the limit applies, as for a new tank
+    if (t && t.planned && !planned && this._atTankLimit()) { this._toast(`⚠️ Not Saved: Siphon Free covers ${this._freeTanks()} active tanks (planned ones don't count). Archive one, or get Siphon Pro.`); return; }
     if (!t) {
       const ch = this._diff({}, fields);
       if (planned) ch.planned = true;
-      ch.added = todayStr(); // schedules count from here until something is logged (or a Started date is given)
+      s.newPlanned = false;
+      ch.added = todayStr(); // schedules count from here (or a later Started date) until something is logged
       s.busy = "tank"; this._render();
       const res = await this._script("fish_tank_update", { tank: fields.name, changes: ch, add: true });
       if (!res.ok) { s.busy = null; this._toast(`⚠️ Not Saved: ${res.error}`); this._render(); return; }
@@ -5630,7 +5658,8 @@ class FishRoomCard extends RoomCardBase {
   _phStep(d) { const v = this._pv; if (!v || v.list.length < 2) return; v.i = (v.i + d + v.list.length) % v.list.length; v.del = false; this._phViewer(); }
   async _phDelete() {
     const v = this._pv; if (!v) return;
-    if (!v.del) { v.del = true; this._phViewer(); clearTimeout(this._phDelT); this._phDelT = setTimeout(() => { if (this._pv === v && v.del) { v.del = false; this._phViewer(); } }, 4000); return; }
+    if (!v.del) { v.del = true; (this._armAt = this._armAt || {}).phdel = performance.now(); this._phViewer(); clearTimeout(this._phDelT); this._phDelT = setTimeout(() => { if (this._pv === v && v.del) { v.del = false; this._phViewer(); } }, 4000); return; }
+    if (this._armFresh("phdel")) return; // the second half of a double tap is not the confirm (Duet E13 #3)
     if (v.busy) return; // a quick second tap while the first is deleting
     v.busy = true;
     const cur = v.list[v.i];
@@ -6637,7 +6666,7 @@ class FishRoomCard extends RoomCardBase {
     if (!this._gearTitled && window.ARC && window.ARC.APP && !window.ARC.LOOK && window.ARC.APP.gearTitleOnce) setTimeout(() => window.ARC.APP.gearTitleOnce(this), 0);
     this._bindPurchase(buyCfg);
     this._bindSale(saleCfg);
-    r.getElementById("addtankbtn")?.addEventListener("click", () => { s.open = null; s.modal = this._atTankLimit() ? "prolimit" : "addtank"; s.wcPick = null; this._render(); });
+    r.getElementById("addtankbtn")?.addEventListener("click", () => { s.open = null; s.modal = this._atTankLimit() ? "prolimit" : "addtank"; s.wcPick = null; s.newPlanned = false; this._render(); });
     r.getElementById("getpro")?.addEventListener("click", () => this._getPro("tanks"));
     // Siphon Pro ended: paused tanks, the active tanks sheet
     r.getElementById("pausedpro")?.addEventListener("click", () => { if (s.modal === "pausedinfo") { s.modal = null; this._render(); } this._getPro("paused"); });
@@ -6676,7 +6705,9 @@ class FishRoomCard extends RoomCardBase {
       if (q && r.activeElement !== q) { try { q.focus(); } catch (e) { /* no focus */ } }
     }
     r.getElementById("gotanks")?.addEventListener("click", () => { s.modal = null; s.open = null; this._render(); });
-    r.getElementById("firsttank")?.addEventListener("click", () => { s.open = null; s.modal = "addtank"; s.wcPick = null; this._render(); });
+    // (at the limit: a tank still being planned can be added, Planned ticked; it counts once it's started)
+    r.getElementById("planadd")?.addEventListener("click", () => { Object.assign(s, { modal: "addtank", open: null, wcPick: null, newPlanned: true }); this._render(); });
+    r.getElementById("firsttank")?.addEventListener("click", () => { s.open = null; s.modal = "addtank"; s.wcPick = null; s.newPlanned = false; this._render(); });
     r.getElementById("restorebtn")?.addEventListener("click", () => this.dispatchEvent(new CustomEvent("siphon-restore", { bubbles: true, composed: true })));
     r.getElementById("trysamples")?.addEventListener("click", () => this.dispatchEvent(new CustomEvent("siphon-samples", { bubbles: true, composed: true })));
     // tap twice: the first arms it for 5 seconds
@@ -6864,7 +6895,10 @@ class FishRoomCard extends RoomCardBase {
     r.getElementById("editbtn")?.addEventListener("click", () => { s.editing = t.uid; this._render(); });
     // archived: Unarchive up top does what the footer's Unarchive does; planned: Start takes it off Planned (today, if no start date)
     r.querySelector("[data-start]")?.addEventListener("click", async () => {
-      if (s.busy) return; s.busy = "start"; this._render();
+      if (s.busy) return;
+      // at Siphon Free's limit, starting it would make one active tank too many: the limit's sheet (Pro, or archive one)
+      if (this._atTankLimit()) { s.open = null; s.modal = "prolimit"; this._render(); return; }
+      s.busy = "start"; this._render();
       const res = await this._script("fish_tank_update", { tank: t.id, changes: { planned: false, ...(realDate(t.started) && t.started > todayStr() || !t.started ? { started: todayStr() } : {}) } });
       s.busy = null; this._toast(res.ok ? `✅ Started ${t.name}` : `⚠️ Not Saved: ${res.error}`); this._render();
     });

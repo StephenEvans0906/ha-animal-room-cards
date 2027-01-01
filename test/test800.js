@@ -54,7 +54,7 @@ const { boot } = require("./app-boot.js");
 
   // the free-limit box
   card()._state.modal = "prolimit"; await h.render();
-  assert.ok(R("#ov") && /Siphon Free covers 3 tanks/.test(R("#ov").textContent) && !/one payment/.test(R("#ov").textContent), "no 'one payment' (Pro is also a subscription)");
+  assert.ok(R("#ov") && /Siphon Free covers 3 active tanks; planned ones don't count/.test(R("#ov").textContent) && !/one payment/.test(R("#ov").textContent), "no 'one payment' (Pro is also a subscription)");
   card()._state.modal = null; await h.render();
 
   // the Log sheet: Loss

@@ -3,7 +3,7 @@
 // Siphon Pro: a check circle logs on the second tap within 5 seconds (the widget's rule): the first tap only arms it
 // ("Tap Again To Log", no entry), a tap right after the first (a double tap) doesn't count, the second logs the same
 // entry the tank's button makes, with Undo, and Undo takes it out. A water test row has no circle: it opens the tank on
-// the test form. Siphon Free: no circles (a row opens its tank) and the footer opens the Siphon Pro sheet.
+// the test form. Siphon Free: the same circles (free since 31 Dec 2026), and a row opens its tank.
 const assert = require("assert");
 const { boot, seed } = require("./app-boot.js");
 (async () => {
@@ -31,7 +31,7 @@ const { boot, seed } = require("./app-boot.js");
   const nLog = () => h.list("log").length;
   const before = nLog();
   const ck = () => R(`[data-todaycheck="${wc.key}"]`);
-  assert.ok(/^Log: /.test(ck().getAttribute("aria-label")), "the circle says what it logs");
+  assert.ok(/^(Log|Mark Done): /.test(ck().getAttribute("aria-label")), "the circle says what it logs (Mark Done when it shows Done: Duet E8 #8)");
   await h.tap(ck());
   assert.strictEqual(nLog(), before, "one tap logs nothing");
   assert.ok(ck().classList.contains("armed") && /Tap Again To Log/.test(R(`[data-taskkey="${wc.key}"]`).textContent));
@@ -57,12 +57,9 @@ const { boot, seed } = require("./app-boot.js");
   // Siphon Free
   const f = await boot({ pro: false }); await seed(f);
   await f.tap(f.$("nav_today"));
-  assert.ok(!f.R("[data-todaycheck]"), "Free: no circles");
-  const pros = []; f.w.document.addEventListener("siphon-pro", (x) => pros.push(x.detail.why));
-  assert.ok(/Log These From Here With Siphon Pro/.test(f.R("#todaypro").textContent));
-  await f.tap("#todaypro");
-  assert.deepStrictEqual(pros, ["widget"], "the footer opens the Pro sheet");
-  assert.ok(!f.$("prosheet").classList.contains("hidden"));
+  // (logging from Today is free since Stephen's call of 31 Dec 2026, Duet E14 #2: test6656)
+  assert.ok(f.R("[data-todaycheck]"), "Free: the circles too");
+  assert.ok(!f.R("#todaypro"), "no Pro footer");
   const fr = f.card().widgetRows()[0];
   await f.tap(f.R(`.trow[data-todayopen="${fr.key}"]`));
   assert.ok(f.R("#ov .tpage"), "Free: a row opens its tank");

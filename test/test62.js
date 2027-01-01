@@ -60,7 +60,7 @@ async function boot(lists, { without = [], config = {}, pro = null } = {}) {
     const h = await boot({ tanks: five() }, { ...gate, pro: false });
     let asked = 0; h.w.document.addEventListener("siphon-pro", () => asked++);
     h.$("addtankbtn").click(); await tick();
-    assert.ok(/Siphon Free covers 5 tanks, and you have 5 active/.test(h.R.querySelector(".modal").textContent));
+    assert.ok(/Siphon Free covers 5 active tanks; planned ones don't count\. You have 5 active/.test(h.R.querySelector(".modal").textContent));
     h.$("getpro").click(); await tick(); assert.strictEqual(asked, 1, "Get Pro asks the app");
     h.R.getElementById("close").click(); await tick(600);
     // unarchiving a 6th is stopped too; archiving one frees a slot

@@ -132,11 +132,20 @@ const readNum = (text, kind, label) => {
   // (s-planted: "1/2" tsp refused twice; test5935). Never in a whole-number or money box.
   const fr = !R.whole && kind !== "money" ? /^(?:(\d+)[\s-]+)?(\d+)\s*\/\s*(\d+)$/.exec(s) : null;
   if (fr && !(+fr[3] > 0)) return { err: `⚠️ ${label} Must Be A Number` };
-  if (fr) s = String(Math.round(((+fr[1] || 0) + +fr[2] / +fr[3]) * 10000) / 10000);
+  // how many decimals a box keeps: its limit, and one more under 0.1 in a 3-decimal box, as the cards show amounts
+  // (fmtNum: "1/16" tsp is 0.0625, E3 #10). A fraction is kept to that many, so the value the app shows can be typed back
+  // in ("1/3" saves 0.333, not 0.3333 that the same box refused), and one too small for it is refused, never saved as 0
+  // (Duet E10 #9)
+  const places = (v) => (R.dec == null ? 4 : R.dec === 3 && Math.abs(v) < 0.1 ? 4 : R.dec);
+  if (fr) {
+    const fv = (+fr[1] || 0) + +fr[2] / +fr[3], p10 = 10 ** places(fv), rv = Math.round(fv * p10) / p10;
+    if (fv > 0 && rv === 0) return { err: `⚠️ ${label} Is Too Small: The Smallest Is ${1 / p10}` };
+    s = String(rv);
+  }
   if (R.whole) {
     if (!/^\d+$/.test(s)) return { err: `⚠️ ${label} Must Be A Whole Number` };
   } else if (!/^(\d+\.?\d*|\.\d+)$/.test(s)) return { err: `⚠️ ${label} Must Be A Number` };
-  else if (!fr && R.dec != null && (s.split(".")[1] || "").length > R.dec) return { err: `⚠️ ${label} Can Have Up To ${R.dec} Decimals` };
+  else if (!fr && R.dec != null && (s.split(".")[1] || "").length > places(+s)) return { err: `⚠️ ${label} Can Have Up To ${R.dec} Decimals${R.dec === 3 ? " (4 Under 0.1)" : ""}` };
   const v = +s;
   if (R.gt && !(v > R.min && v <= R.max)) return { err: `⚠️ ${label} Must Be More Than 0, Up To ${R.max.toLocaleString("en-US")}` };
   if (!(v >= R.min && v <= R.max)) return { err: `⚠️ ${label} Must Be ${range}` };

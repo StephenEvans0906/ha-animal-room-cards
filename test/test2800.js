@@ -18,12 +18,13 @@ const low = (s) => s.toLowerCase().replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&
   const sheet = read("app/www/index.html").split('<ul id="profeats">')[1].split("</ul>")[0];
   // each gate in the code, and the words that name it
   const GATES = [["Automatic Doses", /automatic doses/], ["Loss Rate", /loss rate and chart/], ["Colony Growth", /colony growth/],
-    ["Stocking Plans", /more than 1 stocking plan|as many plans/], ["Graph Overlays", /graph overlays/], ["Log Today's Tasks", /(widget and today|right on today)/]];
+    ["Stocking Plans", /more than 1 stocking plan|as many plans/], ["Graph Overlays", /graph overlays/]];
+  // (Log Today's tasks on Today is free since Stephen's call of 31 Dec 2026, Duet E14 #2: no Pro list names it)
   for (const [where, text] of [["Play", play], ["App Store", iosDesc], ["website", site], ["help", help], ["Pro sheet", sheet]])
     for (const [g, re] of GATES) assert.ok(re.test(low(text)), `${where} names ${g} as Pro`);
   // the code still gates them (if a gate goes, its line here should go too)
   const card = read("cards/animal-room-cards.js");
-  for (const why of ["autodose", "losses", "overlay", "widget"]) assert.ok(card.includes(`_getPro("${why}")`), `card gate ${why}`);
+  for (const why of ["autodose", "losses", "overlay"]) assert.ok(card.includes(`_getPro("${why}")`), `card gate ${why}`);
   assert.ok(read("app/www/breeding.js").includes('_getPro("breeding")') && read("app/www/planner.js").includes('_getPro("plans")'), "breeding and planner gates");
   // import is free, and no Pro list names ICP
   for (const [where, text] of [["Play", play], ["App Store", iosDesc]]) assert.ok(/spreadsheet or another app \(CSV or Excel, free\)/.test(text), `${where}: import is free`);

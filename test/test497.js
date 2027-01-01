@@ -35,7 +35,7 @@ const { boot, tick } = require("./onb-boot");
   e.R("gdanother").click(); await tick();
   const m = e.R("ov").textContent;
   assert.strictEqual(e.card()._state.modal, "prolimit");
-  assert.ok(/Siphon Free covers 3 tanks, and you have 3 active/.test(m), m);
+  assert.ok(/Siphon Free covers 3 active tanks; planned ones don't count\. You have 3 active/.test(m), m);
   assert.ok(/archive a tank you no longer use/.test(m) && /Archived tanks keep all their history/.test(m), "the free way");
   assert.ok(e.R("gotanks") && e.R("getpro") && e.R("close"), "back to the tanks, Get Pro, ✕");
   e.R("gotanks").click(); await tick();

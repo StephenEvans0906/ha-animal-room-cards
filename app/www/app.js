@@ -184,10 +184,10 @@
   });
   function showPro() {
     const P = window.SiphonPro, test = P.reason === "test";
-    $("prostatus").textContent = P.active ? (P.reason === "beta" ? "⭐ Pro: unlocked for beta testers. Thank you for testing!" : "⭐ Pro: unlocked on this test build.") : test ? `Showing the free version (${FREE_TANKS} tanks, this year in Money, one daily summary reminder) as a preview.` : `Siphon Free: up to ${FREE_TANKS} tanks, this year in Money and one daily summary reminder. Siphon Pro adds a reminder for each task, with Log It and Snooze.`;
+    $("prostatus").textContent = P.active ? (P.reason === "beta" ? "⭐ Pro: unlocked for beta testers. Thank you for testing!" : "⭐ Pro: unlocked on this test build.") : test ? `Showing the free version (${FREE_TANKS} active tanks, this year in Money, one daily summary reminder) as a preview.` : `Siphon Free: up to ${FREE_TANKS} active tanks (planned ones don't count), this year in Money and one daily summary reminder. Siphon Pro adds a reminder for each task, with Log It and Snooze.`;
     $("propreview").classList.toggle("hidden", !test);
     $("proget").classList.toggle("hidden", P.reason !== "play" || P.active);
-    if (P.reason === "play") $("prostatus").textContent = P.active ? "⭐ Siphon Pro: unlocked. Thank you for supporting Siphon!" : billing && billing.pending ? os("⏳ Purchase pending: Siphon Pro unlocks as soon as Google Play confirms the payment.") : `Siphon Free: up to ${FREE_TANKS} tanks, this year in Money and one daily summary reminder. Siphon Pro adds a reminder for each task, with Log It and Snooze.`;
+    if (P.reason === "play") $("prostatus").textContent = P.active ? "⭐ Siphon Pro: unlocked. Thank you for supporting Siphon!" : billing && billing.pending ? os("⏳ Purchase pending: Siphon Pro unlocks as soon as Google Play confirms the payment.") : `Siphon Free: up to ${FREE_TANKS} active tanks (planned ones don't count), this year in Money and one daily summary reminder. Siphon Pro adds a reminder for each task, with Log It and Snooze.`;
     $("propreview").textContent = previewFree() ? "Show Pro Again" : "Preview Free Version";
     // what was bought (s-fishroom: More → Siphon Pro said only "Thank you", with no plan, no renewal date, no way to Lifetime and
     // no Manage Subscription): the plan, its renewal or end date when the store gives one, Upgrade To Lifetime for a
@@ -572,7 +572,7 @@
   // ---- Pet Sitter Sheet (free; app/www/sitter.js's screen, Siphon's adapter and host in sitter-siphon.js): More → Pet
   // Sitter Sheet, and a tank page's ⋮ → Pet Sitter Sheet (data-sitter: just that tank picked). Its settings (sitter.json)
   // go into the backups (fishBackupExtra, autoDoc, Cloud Backup's extra) and come back with replaceEverything. ----
-  const sitter = window.SiphonSitter && window.SitterSheet ? window.SiphonSitter.create({ backend: store.backend, card: () => card, toast: (m) => toast({ message: m }), problem: (m) => noteProblem(m) }) : null;
+  const sitter = window.SiphonSitter && window.SitterSheet ? window.SiphonSitter.create({ backend: store.backend, readSide: FishStore.readSide, writeSide: FishStore.writeSide, card: () => card, toast: (m) => toast({ message: m }), problem: (m) => noteProblem(m) }) : null;
   if (sitter) {
     sitter.load().catch(() => {});
     document.addEventListener("click", (e) => {
@@ -598,8 +598,17 @@
     try { remLater(); } catch (e) {} // (the widget and the phone reminders follow the moved dates)
   };
   window.ARC = window.ARC || {};
-  window.ARC.maintSave = async (set) => { const c = maintClean(set); await store.backend.write(MAINT_FILE, JSON.stringify(c)); maintPut(c); return c; };
-  (async () => { try { const t = await store.backend.read(MAINT_FILE); if (t) maintPut(JSON.parse(t)); } catch (e) { noteProblem(`Error: Maintenance Days: ${(e && e.message) || e}`); } })();
+  // (written .new first, then the file, and read back from the spare when a cut-off write tore it: FishStore.readSide; a
+  // loss is said at start, never silent: Duet E13 #8)
+  window.ARC.maintSave = async (set) => { const c = maintClean(set); await FishStore.writeSide(store.backend, MAINT_FILE, JSON.stringify(c)); maintPut(c); return c; };
+  (async () => {
+    try {
+      const r = await FishStore.readSide(store.backend, MAINT_FILE);
+      if (r.text) maintPut(JSON.parse(r.text));
+      if (r.problem) noteProblem(`Maintenance Days: ${r.problem}`);
+      if (r.damaged) setTimeout(() => toast({ message: "⚠️ Maintenance Days Couldn't Be Read: Turn Them On Again In More › Maintenance Days", duration: 8000 }), 1500);
+    } catch (e) { noteProblem(`Error: Maintenance Days: ${(e && e.message) || e}`); }
+  })();
   const maintSub = () => { const m = window.ARC.maintDays, DN = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]; return m && m.days.length < 7 ? `${m.days.map((d) => DN[d - 1]).join(", ")} · ${m.mode[0].toUpperCase()}${m.mode.slice(1)}` : "Due Dates On The Days You Do Tank Work"; };
   function maintOpen() {
     if (!startCard() || !card._mdOpen) { toast({ message: "⏳ Still Opening: Try Again In A Moment" }); return; }
@@ -755,6 +764,46 @@
     window.addEventListener("error", (e) => noteProblem(`Error: ${(e && e.message) || e}${e && e.filename ? ` (${String(e.filename).split("/").pop()}:${e.lineno})` : ""}`));
     window.addEventListener("unhandledrejection", (e) => noteProblem(`Error: ${(e && e.reason && e.reason.message) || (e && e.reason) || "a task failed"}`));
   }
+  // Duet E8 #1: while an aria-modal dialog is open (a form, the tank page), iPhone VoiceOver can't hear the #toast outside it,
+  // so the same words also go into a hidden role=status inside the topmost open dialog (as Corkbark's #sherr does).
+  let sayN = 0;
+  function dialogSay(message) {
+    const n = ++sayN;
+    const open = () => {
+      const q = (root) => (root ? [...root.querySelectorAll('[role="dialog"][aria-modal="true"], [role="alertdialog"][aria-modal="true"]')] : []).filter((d) => !d.closest(".hidden"));
+      return [...q(document), ...q(card && card.shadowRoot)];
+    };
+    const say = (text) => {
+      const all = open(), dlg = all[all.length - 1];
+      for (const d of all) { const o = d.querySelector(":scope > .dlgsay"); if (o && d !== dlg) o.textContent = ""; }
+      // (no dialog open: the #toast speaks; one open: only the dialog's copy does, so TalkBack doesn't read it twice)
+      $("toast").setAttribute("aria-live", dlg && text ? "off" : "polite");
+      if (!dlg || !text) return null;
+      let el = dlg.querySelector(":scope > .dlgsay");
+      if (!el) {
+        el = document.createElement("div"); el.className = "dlgsay"; el.setAttribute("role", "status"); el.setAttribute("aria-live", "polite");
+        el.style.cssText = "position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0";
+        dlg.appendChild(el);
+      }
+      return el;
+    };
+    try {
+      const el = say(message);
+      if (el) el.textContent = "";
+      // a region made just now is read only on a change, and the card may redraw the dialog after a log: so the words go in
+      // a moment later, into whatever dialog is open then
+      const said = message ? String(message) : "", wasOff = !!el;
+      setTimeout(() => {
+        if (n !== sayN) return; // (a newer toast speaks for itself)
+        try {
+          const e2 = say(said);
+          if (e2) e2.textContent = said;
+          // the dialog closed in that moment (a Sale sheet closes as it logs): the #toast speaks after all
+          else if (wasOff && said && !$("toast").classList.contains("hidden")) { const t = $("toasttext"), h = t.innerHTML; t.innerHTML = ""; t.innerHTML = h; }
+        } catch (e) { /* the #toast still shows it */ }
+      }, 80);
+    } catch (e) { /* the #toast still says it */ }
+  }
   function toast({ message, duration, action }) {
     message = message && os(message);
     if (/^⚠️/.test(String(message || ""))) noteProblem(message);
@@ -769,6 +818,7 @@
     const b2 = $("toastact2"), act2 = b2 && window.ARC && window.ARC.ARRIVAL && card ? window.ARC.ARRIVAL.toastAction(message) : null;
     if (b2) { b2.classList.toggle("hidden", !act2); b2.textContent = act2 ? act2.text : ""; b2.onclick = act2 ? () => { hideToast(); act2.action(); } : null; }
     $("toast").classList.remove("hidden");
+    dialogSay(message);
     clearTimeout(toastTimer);
     toastTimer = setTimeout(hideToast, duration || 4500);
     fitToast();
@@ -862,7 +912,9 @@
     const redo = store.undone && store.undoneRedo ? store.undoneRedo : null;
     if (store.undone) { parts.push(redo ? `↩️ A change that didn't finish saving last time was undone: ${FishStore.undoneWords(redo)}. Tap Redo to save it now.` : `↩️ A change that didn't finish saving last time was undone${LN(store.undone)}. Check your latest entries.`); kind = "warn"; }
     if (store.recovered) parts.push(`✅ A change that was cut off last time was finished${LN(store.recovered)}.`);
-    if (store.problems.length) { parts.push(`⚠️ Some saved data was damaged: ${store.problems.join(", ")}. A spare copy was used where there was one.`); kind = "warn"; }
+    // (the spare copy is named only when one was used: Duet E13 #6 read "A spare copy was used" when none was)
+    const spare = Object.keys(store._fromSpare || {}).filter((n) => store._fromSpare[n] && !store.problems.some((p) => p.startsWith(`${n}.json had `)));
+    if (store.problems.length) { parts.push(`⚠️ Some saved data was damaged: ${store.problems.join(", ")}.${spare.length ? ` The spare copy was used${LN(spare)}.` : ""}`); kind = "warn"; }
     if (store.full) { parts.push("⚠️ The phone's storage is full. Free some space before adding anything, or new changes won't save."); kind = "warn"; }
     if (parts.length) note = [parts.join(" "), kind];
     if (store.problems.length) dataDamaged = true; // the weekly automatic backup never replaces its good copy with this
@@ -948,15 +1000,27 @@
   // A phone linked to Home Assistant is never limited (Home Assistant's tanks have no limit; AGENTS.md).
   const haLinked = () => { try { return !!auth; } catch (e) { return false; } };
   const limitOff = () => window.SiphonPro.active || haLinked();
+  // A phone whose Siphon Pro ended (it had Pro here, or has tanks paused when it ended): the tanks past the limit are paused
+  // as Pro's end pauses them (read-only, Change Active Tanks, back with Pro), never archived, so a restore while lapsed
+  // leaves the phone as Pro's end did (Duet E9 #2). A phone that never had Pro archives them, as before.
+  const limitPause = () => {
+    let had = false; try { had = window.localStorage.getItem(PRO_HAD) === "1"; } catch (e) { had = false; }
+    if (had || pausedSeen) return true;
+    try { pausedSeen = (store.lists.tanks || []).some((it) => { try { return (JSON.parse(it.description) || {}).paused === true; } catch (e) { return false; } }); } catch (e) { pausedSeen = false; }
+    return pausedSeen;
+  };
+  let pausedSeen = false; // (remembered: a restore replaces the lists that held the paused tanks before the limit is applied)
   async function enforceFreeLimit() {
     if (limitOff()) return 0;
     const over = overLimit(store.lists);
     if (!over.length) return 0;
-    const now = Date.now();
+    const now = Date.now(), pause = limitPause();
     const rec = (it) => { try { return JSON.parse(it.description) || null; } catch (e) { return null; } };
     // archivedWhy: the tank's page says why it was archived (the card clears it on Unarchive)
-    await store.applyOps(over.map((it) => ({ op: "update", list: "tanks", uid: it.uid, description: JSON.stringify((({ fat, ...d }) => ({ ...d, archived: true, archivedWhy: "limit", fat: { ...(fat && typeof fat === "object" ? fat : {}), archived: now, archivedWhy: now }, updated: now }))(rec(it))) })));
-    return over.length;
+    await store.applyOps(over.map((it) => ({ op: "update", list: "tanks", uid: it.uid, description: JSON.stringify((({ fat, ...d }) => (pause
+      ? { ...d, paused: true, pausedWhy: "pro", fat: { ...(fat && typeof fat === "object" ? fat : {}), paused: now, pausedWhy: now }, updated: now }
+      : { ...d, archived: true, archivedWhy: "limit", fat: { ...(fat && typeof fat === "object" ? fat : {}), archived: now, archivedWhy: now }, updated: now }))(rec(it))) })));
+    return pause ? -over.length : over.length; // (negative: paused, for the words; limitText)
   }
   // the tank items in these lists that would go past the free limit (the counted tanks: active, readable, not an untouched
   // sample), the least used first out
@@ -967,6 +1031,10 @@
     const counted = (Array.isArray(lists.tanks) ? lists.tanks : []).filter((it) => {
       const d = rec(it);
       if (!d || !d.id || d.archived) return false;
+      // paused (Siphon Pro ended: not one of the free tanks) isn't active: a restore on a lapsed phone keeps it paused, never
+      // archived, so Pro brings it back (Duet E9 #2)
+      if (d.paused === true) return false;
+      if (d.planned === true) return false; // (a Planned tank isn't set up: it doesn't count either, as the card's _tanksForLimit)
       if (d.sampleKit && /^Sample: /.test(String(it.summary || ""))) return false; // the sample tank never counts toward the Free limit
       if (d.sample !== true) return true;
       return !/^Sample: /.test(String(it.summary || "")) || logs.some((x) => x.tankId === d.id && x.sample !== true);
@@ -995,20 +1063,23 @@
   // the tanks a backup, a restore or an undo would archive past the free limit (none when Pro or linked to Home Assistant)
   const overLimitIn = (lists) => (limitOff() ? [] : overLimit(lists));
   const tanksWord = (n) => `${n} Tank${n === 1 ? "" : "s"}`;
-  const limitText = (n) => `${tanksWord(n)} Past The Free Limit Of ${FREE_TANKS} ${n === 1 ? "Was" : "Were"} Archived (Nothing Deleted): Unarchive ${n === 1 ? "It" : "Them"} With Siphon Pro`;
+  // (n < 0: that many were paused, on a phone whose Pro ended: enforceFreeLimit)
+  const limitText = (n) => (n < 0 ? `${tanksWord(-n)} Past The Free Limit Of ${FREE_TANKS} ${n === -1 ? "Was" : "Were"} Paused (Nothing Deleted): ${n === -1 ? "It Comes" : "They Come"} Back With Siphon Pro`
+    : `${tanksWord(n)} Past The Free Limit Of ${FREE_TANKS} ${n === 1 ? "Was" : "Were"} Archived (Nothing Deleted): Unarchive ${n === 1 ? "It" : "Them"} With Siphon Pro`);
   // said before it happens (the import preview and the restore confirmations), naming the tanks (short)
   const limitWarn = (over) => {
     const nm = over.map((it) => { const n = String(it.summary == null ? "" : it.summary).trim() || "Unnamed"; return n.length > 30 ? `${n.slice(0, 29)}…` : n; });
     const shown = nm.slice(0, 5).join(", ") + (nm.length > 5 ? ` +${nm.length - 5} More` : "");
-    return `⚠️ ${tanksWord(over.length)} Past The Free Limit Of ${FREE_TANKS} Will Be Archived (The ${FREE_TANKS} Most Used Stay Active; Nothing Deleted): ${shown}`;
+    return `⚠️ ${tanksWord(over.length)} Past The Free Limit Of ${FREE_TANKS} Will Be ${limitPause() ? "Paused" : "Archived"} (The ${FREE_TANKS} Most Used Stay Active; Nothing Deleted): ${shown}`;
   };
   const limitNote = (n) => (n ? ` ⚠️ ${limitText(n)}.` : "");
   // a toast too, so the reason is seen outside Phone Data
-  const limitToast = (n) => { if (n) toast({ message: `🗄️ ${limitText(n)}.`, duration: 10000 }); };
+  const limitToast = (n) => { if (n) toast({ message: `${n < 0 ? "⏸️" : "🗄️"} ${limitText(n)}.`, duration: 10000 }); };
   // Replace everything on the phone with a parsed backup (Replace Everything, and restoring the automatic backup).
   // Runs inside lockRun. Nothing but the phone's lists changes unless the import succeeds: the copy for Undo Last
   // Import is put back as it was if it fails, and the sync memory is only changed once the import has worked.
   async function replaceEverything(parsed) {
+    limitPause(); // (looked at before the lists are replaced: are tanks paused because Pro ended?)
     let oldCopy = null, copied = false, saved = false, same = false, prePhone = null, oldPhone = null;
     const files = await sideFiles(); // (Maintenance Days and the Pet Sitter Sheet's settings: a restore changes them too)
     {
@@ -1055,7 +1126,7 @@
   const SIDE_FILES = [MAINT_FILE, "sitter.json"];
   async function sideFiles() {
     const o = {};
-    for (const f of SIDE_FILES) { let t = null; try { t = await store.backend.read(f); } catch (e) { t = null; } o[f] = typeof t === "string" && t ? t : null; }
+    for (const f of SIDE_FILES) { let t = null; try { t = (await FishStore.readSide(store.backend, f)).text; } catch (e) { t = null; } o[f] = typeof t === "string" && t ? t : null; }
     return o;
   }
   async function putSideFiles(files) {
@@ -1063,7 +1134,7 @@
     for (const f of SIDE_FILES) {
       if (!(f in files)) continue;
       const t = typeof files[f] === "string" ? files[f] : "";
-      await store.backend.write(f, t);
+      await FishStore.writeSide(store.backend, f, t);
       if (f === MAINT_FILE) { let v = null; try { v = t ? JSON.parse(t) : null; } catch (e) { v = null; } maintPut(v); }
       else if (sitter && sitter.reload) await sitter.reload().catch(() => {});
     }
@@ -1381,10 +1452,33 @@
   function remFreePlan(p, now) {
     const [hh, mm] = p.time.split(":").map(Number), days = [];
     const ymd = (t) => `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
+    // the choices made with Pro (fishroom/pref.remopts: kinds left out, quiet days) still apply when Pro has ended; Phone
+    // Reminders says so and offers to clear them (remKeptShow; Duet E12 #5)
+    const o = remOpts(), on = (k) => !k || o.kinds[k] !== false;
+    // the day's lines that aren't tasks (Supplies Low / Expiring / Running Out, a level rising, a quarantine done): on the
+    // summary too, as the card promises ("…or a supply runs low"; Duet E12 #4)
+    const other = {};
+    try { for (const d of card.dueSchedule ? card.dueSchedule(14) : []) { const named = Array.isArray(d.named) && d.named.length ? d.named : []; other[d.date] = named.filter((l) => remLineKind(l) === ""); } } catch (e) { /* tasks only */ }
     for (let i = 0; i < 14; i++) {
       const t = new Date(now); t.setDate(t.getDate() + i); const date = ymd(t), at = new Date(t.getFullYear(), t.getMonth(), t.getDate(), hh, mm, 0, 0);
-      let rows = []; try { rows = card.widgetRows ? card.widgetRows(date).filter((r) => !r.sitter) : []; } catch (e) { rows = []; }
-      if (rows.length) days.push({ date, at: at.getTime(), remind: true, title: "Siphon", lines: [remFreeLine(rows)], tasks: [] });
+      let rows = []; try { rows = card.widgetRows ? card.widgetRows(date).filter((r) => !r.sitter && on(remRowKind(r))) : []; } catch (e) { rows = []; }
+      const extra = other[date] || [];
+      if (rows.length || extra.length) days.push({ date, at: at.getTime(), remind: !o.quiet.includes(at.getDay()), title: "Siphon", lines: [...(rows.length ? [remFreeLine(rows)] : []), ...extra], tasks: [] });
+    }
+    // Supplies Low is only on today's entry: when today's summary won't come (time passed, a quiet day), it goes on the next
+    // summary still to come (a day is made for it if nothing else is due), as Pro's plan does
+    const todayS = ymd(new Date(now)), t0 = days.find((d) => d.date === todayS), supLine = t0 && t0.lines.find((x) => /^Suppl(y|ies) Low: /.test(x));
+    if (supLine && !(t0.remind && t0.at > now)) {
+      const A = window.ARC && window.ARC.AWAY;
+      for (let i = 1; i < 14; i++) {
+        const t = new Date(now); t.setDate(t.getDate() + i); const date = ymd(t);
+        if (o.quiet.includes(t.getDay())) continue;
+        try { if (A && A.roomAwayOn && A.roomAwayOn(card, date)) continue; } catch (e) { /* no trips */ }
+        const e = days.find((d) => d.date === date), at = new Date(t.getFullYear(), t.getMonth(), t.getDate(), hh, mm, 0, 0);
+        if (e) { if (!e.lines.includes(supLine)) e.lines.push(supLine); e.remind = true; } else days.push({ date, at: at.getTime(), remind: true, title: "Siphon", lines: [supLine], tasks: [] });
+        break;
+      }
+      days.sort((x, y) => (x.date < y.date ? -1 : 1));
     }
     let zone = ""; try { zone = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) { zone = ""; }
     return { v: 1, pro: true, free: true, single: true, time: p.time, zone, made: now, days };
@@ -1394,6 +1488,15 @@
     if (!RN) return;
     const o = remOpts(), p = remPref(), pro = window.SiphonPro.active;
     $("remopts").classList.toggle("hidden", !(pro && p.on && !remBlocked));
+    // Siphon Free after Pro: the kinds left out and quiet days chosen with Pro still apply to the daily summary; said here,
+    // with a way to clear them (the switches themselves are Pro's; Duet E12 #5)
+    const kept = $("remkept");
+    if (kept) {
+      const offK = REM_KINDS.filter(([k]) => o.kinds[k] === false).map(([, , label]) => `No ${label}`), offD = o.quiet.length ? [`No Reminders On ${o.quiet.map((i) => REM_DAYS_LONG[i]).join(", ")}`] : [];
+      const show = !pro && p.on && !remBlocked && (offK.length + offD.length) > 0;
+      kept.classList.toggle("hidden", !show);
+      if (show) $("remkepttext").textContent = `Your Choices From Siphon Pro Still Apply: ${[...offK, ...offD].join(" · ")}.`;
+    }
     $("remkinds").innerHTML = REM_KINDS.map(([k, ic, label]) => `<button type="button" data-k="${k}" aria-pressed="${o.kinds[k] ? "true" : "false"}">${ic} ${label}</button>`).join("");
     $("remquiet").innerHTML = REM_DAYS.map((d, i) => `<button type="button" data-d="${i}" aria-pressed="${o.quiet.includes(i) ? "true" : "false"}" aria-label="${REM_DAYS_LONG[i]}">${d}</button>`).join("");
     $("remquiethint").textContent = o.quiet.length ? `No Reminders On ${o.quiet.map((i) => REM_DAYS[i]).join(" · ")}: What's due waits for the next reminder.` : "Reminders come every day something is due.";
@@ -1587,13 +1690,18 @@
       try { q = JSON.parse((got && got.queue) || "[]"); } catch (e) { q = []; }
       try { open = got && got.open ? JSON.parse(got.open) : null; } catch (e) { open = null; }
       if (!Array.isArray(q)) q = [];
-      if (q.length && !window.SiphonPro.active) toast({ message: "⚠️ Not Logged: Logging From The Widget Comes With Siphon Pro" });
-      else if (q.length) {
-        const ids = [], done = [], bad = [], retry = [];
+      // Siphon Free: a Log It from a reminder or the widget can only have been made while the phone still showed Siphon Pro's
+      // Log It (Free's summary and widget have none): Pro ended before Siphon was opened (a cancelled plan's last day, a
+      // refund), and the phone said "Logged ✓", so it is logged (Duet E12 #2). Siri's Mark Done stays Pro.
+      const siriQ = q.filter((it) => it && it.from === "siri");
+      if (q.length && !window.SiphonPro.active && siriQ.length) { q = q.filter((it) => !(it && it.from === "siri")); toast({ message: "⚠️ Not Logged: Mark Done With Siri Comes With Siphon Pro" }); }
+      if (q.length) {
+        const ids = [], done = [], bad = [], retry = [], nothing = [];
         for (const it of q) {
           const row = (it && it.row) || {}, what = String(row.title ? `${row.sub ? `${row.sub} · ` : ""}${row.title}` : row.text || "Widget Task");
           let r; try { r = await card.widgetLog(row, it && it.date, it && it.at); } catch (e) { r = { ok: false, error: (e && e.message) || String(e) }; }
           if (r && r.ok) { if (r.id) ids.push(r.id); done.push(what); }
+          else if (r && r.nothing) nothing.push(what); // (logged meanwhile: Duet E12 #3)
           else { bad.push(`${what} (${(r && r.error) || "Not Saved"})`); if (!r || !r.refused) retry.push(it); }
         }
         // not saved (storage full, a failed write): back on the widget's list, ticked, to log on the next open
@@ -1601,7 +1709,9 @@
         if (retry.length && P.SiphonWidget.putBack) { try { await P.SiphonWidget.putBack({ queue: JSON.stringify(retry) }); kept = true; } catch (e) {} }
         const siri = q.every((it) => it && it.from === "siri"); // (a Siphon Pro "Mark Done" said to Siri on iPhone)
         const rem = q.every((it) => it && it.from === "reminder"); // (Log It on a phone reminder: test4520)
-        const okMsg = !done.length ? "" : siri ? `✅ Logged From Siri: ${done.join(" · ")}` : rem ? `✅ Logged From Reminder: ${done.join(" · ")}` : `✅ Logged From Widget: ${done.join(" · ")}`;
+        const okMsg0 = !done.length ? "" : siri ? `✅ Logged From Siri: ${done.join(" · ")}` : rem ? `✅ Logged From Reminder: ${done.join(" · ")}` : `✅ Logged From Widget: ${done.join(" · ")}`;
+        const noneMsg = nothing.length ? `${okMsg0 ? "" : "✅ "}Nothing To Log: ${nothing.join(" · ")} ${nothing.length === 1 ? "Isn't" : "Aren't"} Due Now (Already Logged)` : "";
+        const okMsg = [okMsg0, noneMsg].filter(Boolean).join(" · ");
         if (bad.length) {
           toast({ message: `${okMsg ? `${okMsg} · ` : ""}⚠️ Not Logged: ${bad.join(" · ")}${kept ? " · Still Waiting On The Widget: Siphon Tries Again Next Time It Opens" : ""}` });
           if (ids.length && card._toastUndo) setTimeout(() => card._toastUndo(okMsg, "todo.fish_log", ids), 6000); // Undo for the ones that did log
@@ -1708,6 +1818,7 @@
         if (tooSoon("remsettings")) return;
         try { await RN.openSettings(); toast({ message: "✅ Opening Android's Notification Settings For Siphon" }); } catch (e) { toast({ message: `⚠️ Couldn't Open Android Settings: ${remMsg(e)}. Open Settings › Apps › Siphon › Notifications.` }); }
       });
+      if ($("remkeptclear")) $("remkeptclear").addEventListener("click", () => { if (!remOptsSave({ kinds: {}, quiet: [], ...(remOpts().single ? { single: true } : {}) })) { toast({ message: "⚠️ Couldn't Change That On This Phone" }); return; } remOptsShow(); toast({ message: "✅ The Daily Summary Covers Everything, Every Day" }); remApply(false); });
       const optSave = (o, msg) => { if (!remOptsSave(o)) { toast({ message: "⚠️ Couldn't Change That On This Phone" }); return; } remOptsShow(); toast({ message: msg }); remApply(false); };
       $("remkinds").addEventListener("click", (e) => {
         const b = e.target.closest("button[data-k]"); if (!b || tooSoon(`remk${b.dataset.k}`)) return;
@@ -2387,6 +2498,7 @@
     confirmRestore = false; clearTimeout(restoreTimer);
     $("restore").textContent = restoreLabel();
     $("restore").disabled = true;
+    limitPause(); // (looked at before the lists are put back: are tanks paused because Pro ended?)
     dropUndo();
     try {
       const snap = await showRestore();

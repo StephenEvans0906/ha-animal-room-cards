@@ -8,7 +8,7 @@ const { rig, tank, J } = require("./r6s-rig.js");
   const R = await rig({ "fishroom/tanks.json": J([tank("u-p", "75 Planted", {})]) }, true), h = R.h, c = R.c, A = h.w.ARC;
   const n = (t, k = "pos") => A.readNum(t, k, "Amount");
   assert.strictEqual(n("1/2").v, 0.5); assert.strictEqual(n("1/16").v, 0.0625); assert.strictEqual(n("1 1/2").v, 1.5); assert.strictEqual(n("1-1/2").v, 1.5); assert.strictEqual(n(" 3 / 4 ").v, 0.75);
-  assert.strictEqual(n("1/3").v, 0.3333, "to 4 decimals");
+  assert.strictEqual(n("1/3").v, 0.333, "to the box's 3 decimals, so it can be typed back in (Duet E10 #9)");
   assert.strictEqual(n("1/2", "value").v, 0.5, "a value box too");
   assert.ok(n("1/0").err, "1/0 is not a number"); assert.ok(n("1 5").err, "two numbers aren't a fraction");
   assert.ok(n("1/2", "count").err && /Whole Number/.test(n("1/2", "count").err), "How Many still wants a whole number");

@@ -73,7 +73,7 @@ const eightBackup = () => J({ format: "fish-room-backup", version: 1, lists: { t
     set([{ uid: "bad", summary: "Broken", status: "needs_action", description: "{not json" }, { uid: "bad2", summary: "Broken 2", status: "needs_action", description: "nope" }, rec("T1", { id: "t1" })]);
     assert.strictEqual(card._activeTankCount(), 1, "unreadable records don't use a slot");
     set([1, 2, 3, 4].map((n) => rec(`T${n}`, { id: `t${n}` })).concat([rec("P", { id: "p", planned: true })]));
-    assert.ok(/you have 5 active \(1 planned\)\./.test(card._proLimitHtml().replace(/<[^>]+>/g, "")), "planned tank named in the Pro box");
+    assert.ok(/planned ones don't count\. You have 4 active and 1 planned\./.test(card._proLimitHtml().replace(/<[^>]+>/g, "")), "planned tank named in the Pro box, and not counted (Duet E3 #5)");
   }
 
   // source checks for wording, CSS and focus
