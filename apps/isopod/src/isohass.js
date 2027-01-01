@@ -6,6 +6,8 @@
 //   connection.subscribeMessage(cb, {type:"todo/item/subscribe", entity_id})   live list contents
 //   connection.sendMessagePromise({type:"call_service", domain:"script", ...})  script calls -> IsoScripts
 //   callService("todo", "add_item" | "update_item" | "remove_item", data)       direct list edits
+//   callService("todo", "batch", {changes: [{entity_id, item, rename?, description?, status?}]})  the app only: several
+//     items' edits, in one or more lists, as ONE journalled save (all of them or none: a rename's log, E11 #1)
 // Writes run one at a time, and every subscriber gets the new list contents after each one.
 (function (root, factory) {
   const api = factory();
@@ -79,17 +81,28 @@
     function callService(domain, service, data = {}) {
       if (domain !== "todo") return Promise.reject(new Error(`${domain}.${service} isn't available in the app`));
       return serial(async () => {
-        const list = listOf(data.entity_id);
+        const list = service === "batch" ? null : listOf(data.entity_id);
+        if (service === "batch") (Array.isArray(data.changes) ? data.changes : []).forEach((c) => listOf(c && c.entity_id));
         // a change that was cut off earlier is finished first. An edit worked out from the old copy of that
         // list would write over it, so that edit is refused once: the card now shows the finished change.
         if (typeof store.finishPending === "function") {
           const was = { ...store.lists };
           if (await store.finishPending()) {
             notify(was);
-            if (service === "update_item" && store.lists[list] !== was[list]) throw new Error("An earlier change that was cut off has just been finished. Check it, then try again.");
+            const edits = service === "batch" ? [...new Set((Array.isArray(data.changes) ? data.changes : []).map((c) => ENTITY[c && c.entity_id]).filter(Boolean))] : service === "update_item" ? [list] : [];
+            if (edits.some((n) => store.lists[n] !== was[n])) throw new Error("An earlier change that was cut off has just been finished. Check it, then try again.");
           }
         }
         let ops;
+        if (service === "batch") {
+          const ch = Array.isArray(data.changes) ? data.changes : [];
+          if (!ch.length) return { context: { id: "local" } };
+          ops = ch.map((c) => { const l = listOf(c.entity_id); return { op: "update", list: l, uid: findUid(l, c.item), rename: c.rename, description: c.description, status: c.status }; });
+          const before = { ...store.lists };
+          try { await store.applyOps(ops); } catch (e) { if (changed(before)) notify(before); throw e; }
+          notify(before);
+          return { context: { id: "local" } };
+        }
         if (service === "add_item") {
           ops = [{ op: "add", list, summary: data.item, description: data.description, status: data.status }];
         } else if (service === "update_item") {
@@ -107,7 +120,7 @@
 
     return {
       // services: which scripts exist here, as Home Assistant lists them (cards check before using a newer script)
-      hass: { local: true, connection, callService, services: { script: Object.fromEntries(Object.keys(logic.SCRIPTS || {}).map((k) => [k, {}])), todo: { add_item: {}, update_item: {}, remove_item: {} } }, states: {}, user: { name: opts.userName || "Phone" }, language: "en", locale: { language: "en" }, themes: { darkMode: true }, config: {} },
+      hass: { local: true, connection, callService, services: { script: Object.fromEntries(Object.keys(logic.SCRIPTS || {}).map((k) => [k, {}])), todo: { add_item: {}, update_item: {}, remove_item: {}, batch: {} } }, states: {}, user: { name: opts.userName || "Phone" }, language: "en", locale: { language: "en" }, themes: { darkMode: true }, config: {} },
       notify: () => notify(),
       run: serial, // run fn with the card's writes waiting (used by sync)
       idle: () => queue,
