@@ -2919,7 +2919,7 @@
     if (!list.length) { box.innerHTML = `<div class="muted">No Siphon backups in ${esc(folder.health().folder || "this folder")} yet. Choose the place your old phone backed up to.</div>${other}`; wire(); return; }
     box.innerHTML = `<div class="fbk-lhead">${list.length > 1 ? "Choose A Copy To Restore" : "Restore This Backup"}</div>` + list.map((x, i) => `<button class="copy" data-name="${esc(x.name)}" aria-describedby="fbd${i}"><span class="cw">${esc(x.when || x.name)}${i === 0 && list.length > 1 ? ` <span class="pill">Newest</span>` : ""}${x.mine ? "" : ` <span class="pill dim">Another Phone</span>`}</span><span class="muted small" id="fbd${i}">Reading…</span></button>`).join("") + other;
     wire();
-    const btns = [...box.querySelectorAll("button.copy")];
+    const btns = [...box.querySelectorAll("button.copy")], dets = {};
     btns.forEach((b) => b.addEventListener("click", () => fbPickCopy(b.dataset.name, b, btns.indexOf(b))));
     for (const [i, b] of btns.entries()) {
       const d = await folder.detail(b.dataset.name, FishStore.parseBackup);
@@ -2927,7 +2927,15 @@
       if (d.ok) el.textContent = `${plural(d.tanks, "Tank")} · ${plural(d.log, "Log Entry", "Log Entries")}${d.supplies ? ` · ${plural(d.supplies, "Supply", "Supplies")}` : ""}${d.photos ? ` · ${plural(d.photos, "Photo")}` : ""}`;
       else { el.textContent = "⚠️ Damaged: Can't be restored. Try an older copy."; b.title = String(d.error || ""); b.disabled = true; }
       if (!b.querySelector(".cw").textContent.trim() && d.exported) b.querySelector(".cw").textContent = when(d.exported);
+      dets[b.dataset.name] = d;
     }
+    // (Newest: the one made last, by the time inside each copy, never the writing phone's local time in its name: E16 #2)
+    const ord = folder.byMade ? folder.byMade(list, dets) : list;
+    if (ord !== list) ord.forEach((x, k) => {
+      const b = btns.find((y) => y.dataset.name === x.name); if (!b || !b.isConnected) return;
+      b.querySelector(".cw").innerHTML = `${esc(x.when || x.name)}${k === 0 ? ` <span class="pill">Newest</span>` : ""}${x.mine ? "" : ` <span class="pill dim">Another Phone</span>`}`;
+      const o = $("fbk_other"); if (o && o.parentNode === box) box.insertBefore(b, o); else box.appendChild(b);
+    });
   }
   // from the restore list: pick another place (the same choices as Change Place, held)
   function fbOtherPlace() {

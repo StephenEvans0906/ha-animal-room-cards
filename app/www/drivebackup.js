@@ -339,7 +339,9 @@
         const r = await P.read({ name });
         const parsed = parse(String((r && r.text) || ""));
         const c = parsed && parsed.ok ? D.parsed(parsed) : null;
-        d = c ? { ok: true, tanks: c.main, log: c.log, supplies: c.other, main: c.main, other: c.other, photos: c.photos, exported: c.exported } : { ok: false, error: (parsed && parsed.error) || "it couldn't be read" };
+        // (when it was made: the copy's own "exported", a UTC time, also for an app whose parse leaves it out)
+        const txt = String((r && r.text) || ""), ex = c && (c.exported || ((/"exported"\s*:\s*"([^"]{10,40})"/.exec(txt.slice(0, 4000)) || [])[1]) || null);
+        d = c ? { ok: true, tanks: c.main, log: c.log, supplies: c.other, main: c.main, other: c.other, photos: c.photos, exported: ex } : { ok: false, error: (parsed && parsed.error) || "it couldn't be read" };
       } catch (e) { d = { ok: false, error: cleanErr(e) }; }
       details[name] = d;
       return d;
@@ -381,8 +383,16 @@
     async function release() { tookFile(); if (!held()) return status; try { return set(await P.configure({ hold: false })); } catch (e) { note(`Error: ${cleanErr(e)}`); return status; } }
     async function hold() { try { return set(await P.configure({ hold: true })); } catch (e) { note(`Error: ${cleanErr(e)}`); return status; } }
     async function forget() { const r = await P.forget(); details = {}; await refresh(); return r; }
+    // the copies in the order they were made, once each has been read: by the UTC time inside each copy, never by its
+    // file name, which is the writing phone's local time (a phone in another time zone put an older copy on top: Duet
+    // E16 #2); each copy's time is shown in this phone's own. Unread or damaged copies leave the name order as it is.
+    function byMade(items, details) {
+      const ms = (x) => { const d = details && details[x.name], t = d && d.ok && d.exported ? Date.parse(d.exported) : NaN; return Number.isFinite(t) ? t : null; };
+      if (!Array.isArray(items) || items.length < 2 || items.some((x) => x.file || ms(x) == null)) return items;
+      return items.map((x) => ({ ...x, at: ms(x), when: fmtWhen(ms(x)) })).sort((a, b) => b.at - a.at || (a.name < b.name ? 1 : -1));
+    }
     return {
-      refresh, stage, run, prune, changed, paused, start, copies, detail, load, choose, forget, release, hold,
+      refresh, stage, run, prune, changed, paused, start, copies, detail, load, choose, forget, release, hold, byMade,
       get status() { return status; }, get dirty() { return dirty; }, get statusErr() { return statusErr; }, get stageErr() { return stageErr; },
       health: () => health(status, now(), !!isPro(), { stageErr }),
     };

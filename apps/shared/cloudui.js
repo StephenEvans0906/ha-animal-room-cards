@@ -121,6 +121,7 @@
       if (!items.length) { ui.list = { mode: "none" }; redraw(); return; }
       const L = ui.list = { mode: "copies", items, details: {} }; redraw();
       for (const x of items) { const d = await folder.detail(x.name, deps.parse); if (ui.list !== L) return; L.details[x.name] = d; redraw(); }
+      if (folder.byMade) { L.items = folder.byMade(L.items, L.details); redraw(); } // (Newest: the one made last, E16 #2)
     }
     async function pickCopy(name) {
       const L = ui.list; if (!L || L.mode !== "copies" || L.opening) return;
