@@ -221,7 +221,7 @@ button.k-row-main { align-self: stretch; min-height: 48px; cursor: pointer; }
   color: inherit; font: inherit; text-align: center; box-shadow: none; }
 button.k-stats { cursor: pointer; }
 .k-stats.k-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.k-stat, div.k-stat { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; box-sizing: border-box; min-width: 0; min-height: 72px; margin: 0; padding: var(--k-sp2) var(--k-sp1);
+.k-stat, div.k-stat { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; box-sizing: border-box; min-width: 0; min-height: 78px; margin: 0; padding: var(--k-sp2) var(--k-sp1); /* (78: room for a two-line label, so a strip with one looks the same in all three apps; Jan 1 2027) */
   background: var(--k-surface); border: 1px solid var(--k-line); border-radius: var(--k-r2); text-align: center; }
 .k-stat-n, .k-stat .k-stat-n { display: block; max-width: 100%; font: var(--k-display-weight, 600) calc(var(--k-fs-t) * var(--k-fitk, 1))/1.15 var(--k-font-display); color: var(--k-ink); overflow-wrap: break-word; font-variant-numeric: tabular-nums; }
 .k-stat-n.warn { color: var(--k-warn); } .k-stat-n.late { color: var(--k-late); } .k-stat-n.ok { color: var(--k-ok); }
