@@ -343,6 +343,7 @@
       else live[x.key] = { t: tf, h: x.h, batt: x.batt, err: false, rssi: x.rssi, at: now(), name: x.name, model: x.model, addr: x.addr, ch: x.ch, n: ++heard };
       bleErr = null;
       if (!bad) keep(x.key, live[x.key]);
+      if (!was || was.t !== live[x.key].t || was.h !== live[x.key].h || !was.sErr !== !live[x.key].sErr) paint();
       if (found) { const isNew = !found[x.key]; found[x.key] = x; if (isNew || true) drawFound(); }
       const shown = R.ui.animal && R.model && R.model.byId[R.ui.animal];
       const g = shown && sensorOf(shown);
@@ -350,6 +351,8 @@
       else if (g && g.src !== "cloud" && !live[keyOf(g)] && movedTo(g, shown)) redrawPage(); // (the sensor heard under a new id: the row offers it)
     }
     function redrawPage() { if (!R.ui.sheet && (R.ui.atab === "overview" || !R.ui.atab)) R.render(); }
+    // (the Animals list's and Today's reading lines, drawn again in place: rclimate.js)
+    const paint = () => { try { if (R.climatePaint) R.climatePaint(); } catch (e) { /* drawn again next time */ } };
     async function bleReady() {
       const B = ble(); if (!B) throw new Error("none");
       if (!ready) { await B.initialize({ androidNeverForLocation: true }); ready = true; }
@@ -415,7 +418,7 @@
         live[k] = { ...(live[k] || {}), got: now(), at: (live[k] && live[k].at) || 0, err: e && e.kind ? e.message : "Couldn't Reach Govee" };
         if (manual) toast(`⚠️ ${(e && e.kind && e.message) || "Couldn't Reach Govee"}`);
         return false;
-      }).finally(() => { delete cloudBusy[k]; const sh = R.ui.animal && R.model && R.model.byId[R.ui.animal]; if (sh && keyOf(sensorOf(sh)) === k) { if (D.getElementById("gv_" + sh.id)) redrawRow(sh); else redrawPage(); } });
+      }).finally(() => { delete cloudBusy[k]; paint(); const sh = R.ui.animal && R.model && R.model.byId[R.ui.animal]; if (sh && keyOf(sensorOf(sh)) === k) { if (D.getElementById("gv_" + sh.id)) redrawRow(sh); else redrawPage(); } });
       return cloudBusy[k];
     }
 
@@ -434,6 +437,7 @@
       }
       const shown = R.ui.animal && R.model && R.model.byId[R.ui.animal];
       if (shown && sensorOf(shown)) redrawRow(shown);
+      paint(); // (ages move on: a reading gone old says so on the list too)
       if (animals().some((a) => sensorOf(a))) tickT = setTimeout(tick, tickMs());
     }
     // (only the row is drawn again: the page under it keeps its scroll and anything open)
@@ -644,7 +648,29 @@
       }
       return false;
     }
-    return { html, details, owns, sheetHtml, save, click, pause, resume, start, hist: histNow, flush, cache: live, get scanning() { return scanning; }, getKey };
+    // ---- the readings display's source (rclimate.js: the Animals list, Today's Off Target Now, the charts' Low / High) ----
+    // Pro only, as the row; no reading heard yet: nothing (the list shows no empty line)
+    const source = {
+      id: "govee", label: "Govee",
+      has: (a) => !!a && !a.archived && pro() && !!sensorOf(a),
+      current(a) {
+        const g = source.has(a) ? sensorOf(a) : null; if (!g) return null;
+        const k = keyOf(g), cloud = g.src === "cloud", L = live[k], label = cloud ? "Govee Cloud" : "Govee Bluetooth";
+        // (listening and reading kept going while the list is shown, as the animal page's row does)
+        if (cloud) { if ((!L || now() - (L.got || L.at || 0) > CLOUD_MS) && !cloudBusy[k]) fetchCloud(g, false); }
+        else if (!loopT && !scanning && !hidden && !blocked) Promise.resolve().then(loop);
+        if (!tickT && !hidden) Promise.resolve().then(() => { if (!tickT) tick(); });
+        if (!L) return null;
+        const err = L.sErr ? "Sensor Error" : L.err ? (L.err === true ? "Couldn't Reach Govee" : String(L.err)) : "";
+        if (L.t == null && L.h == null) return err ? { t: null, rh: null, at: L.at || 0, error: err, stale: false, label } : null;
+        return { t: L.t, rh: L.h, at: L.at, error: err, stale: !!L.offline || now() - L.at > (cloud ? CLOUD_STALE : BLE_STALE), label };
+      },
+      history(a, fromMs, toMs) {
+        if (!source.has(a)) return null;
+        return histNow(a).map((p) => [p[0] * 60000, p[1], p[2]]).filter((p) => p[0] >= fromMs && p[0] <= toMs);
+      },
+    };
+    return { html, details, owns, sheetHtml, save, click, pause, resume, start, hist: histNow, flush, cache: live, source, get scanning() { return scanning; }, getKey };
   }
 
   return { MODELS, bytesOf, decodeMfr, readAdvert, niceName, cleanName, bleKey, keyOf, sensorOf, recordTgt, rangesAt, judge, status, agoText, cToF, cloudDevices, cloudState, API, isNight, thinHist, addHist, histSeries, attach };
