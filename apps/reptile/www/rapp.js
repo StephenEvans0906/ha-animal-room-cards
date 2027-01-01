@@ -1583,7 +1583,10 @@
   // shown as typed (a range in them also reads as a target when the animal has none, rmodel.js)
   const dashRows = (a) => [["Enclosure Type", M.txt(a.encType)], ["Enclosure Size", M.txt(a.encSize)], ["Day Temps", M.txt(a.tempDay)], ["Night Temps", M.txt(a.tempNight)], ["Humidity", M.txt(a.humidity)], ["Lineage", M.txt(a.lineage)], ["Paid", a.price == null || a.price === "" ? "" : M.num(a.price) != null && /^\s*\$?\s*[\d,.]+\s*$/.test(String(a.price)) ? M.money(M.num(a.price)) : M.txt(a.price)]];
   const hatchWord = (a) => (M.realDate(a.hatched) ? `Hatched ${M.pretty(a.hatched)}, ${a.hatched.slice(0, 4)}` : "");
-  const saleLine = (a) => [a.species, a.morph, sexWord(a), hatchWord(a)].filter(Boolean).join(" · ");
+  // (hets too: the selling point on a breeder's list; E18 #8)
+  // (the Hets box names hets, so "Clown, Pied" reads "Het Clown, Het Pied"; "66% Het Clown" stays as typed)
+  const hetsWord = (h) => String(h || "").split(/\s*[,;]\s*/).map((x) => x.trim()).filter(Boolean).map((x) => (/\bhets?\b|%|\bposs?\b|\bpossible\b|\bph\b/i.test(x) ? x : `Het ${x}`)).join(", ");
+  const saleLine = (a) => [a.species, a.morph, hetsWord(a.hets), sexWord(a), hatchWord(a)].filter(Boolean).join(" · ");
   function updateAnimal(a, changes) {
     const plan = L.update(db.forLogic(), { animal: a.name, changes }, stamp(), zone(now()));
     if (!plan.result.ok) return plan.result;
@@ -1808,6 +1811,22 @@
         const plan = L.update(db.forLogic(), { animal: a.name, add: true, changes: ch }, stamp(), zone(now()));
         if (!plan.result.ok) return { error: plan.result.error };
         db.apply(plan); names[a.name.toLowerCase()] = a.name;
+      }
+      // (Mother / Father from the file: one animal of that name here becomes the parent's link, as a hatchling's is; else the
+      // name stays as typed, as a handed-over animal's does; E18 #1)
+      {
+        const all = db.forLogic()["todo.reptiles"].map((it) => ({ name: String(it.summary), d: M.P(it.description) }));
+        for (const a of pl.animals) {
+          const ch = {};
+          for (const [k, nk] of [["dam", "damName"], ["sire", "sireName"]]) {
+            const t = String(a.changes[nk] || "").trim().toLowerCase(); if (!t) continue;
+            const hits = all.filter((x) => x.name.toLowerCase() === t && x.name.toLowerCase() !== a.name.toLowerCase());
+            if (hits.length === 1 && hits[0].d.id) ch[k] = hits[0].d.id;
+          }
+          if (!Object.keys(ch).length) continue;
+          const plan = L.update(db.forLogic(), { animal: a.name, changes: ch }, stamp(), zone(now()));
+          if (plan.result.ok) db.apply(plan);
+        }
       }
       const lists = db.forLogic();
       // (E4 #6: L.log reads every entry of the animal for the long text it already holds; with the whole log each time a
@@ -3486,11 +3505,13 @@
   // a cell that starts like a formula (= + - @) gets a leading ' so a spreadsheet shows it as text, never runs it
   const cell = (v) => { let t = v == null ? "" : String(v); if (/^[=+\-@\t\r]/.test(t) && !/^-?\d+(\.\d+)?$/.test(t)) t = "'" + t; return /[",\n\r]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; };
   const toCsv = (rows) => "\uFEFF" + rows.map((r) => r.map(cell).join(",")).join("\r\n") + "\r\n";
+  // (a parent in the Animals CSV: the animal's name, or the name typed for one that isn't yours; E18 #1)
+  const parentOf = (a, k) => { const id = M.txt(a[k]), p = id && model.byId[id]; return p ? p.name : M.txt(a[k === "dam" ? "damName" : "sireName"]); };
   function csvOf(kind) {
     // (sample animals and their entries stay out of spreadsheets, as out of the backup file)
     let m = model;
     if (hasSamples()) { const keep = notSample(); m = M.build(Object.fromEntries(Object.entries(db.lists).map(([l, arr]) => [l, arr.filter((it) => keep(l, it))])), { today: today(), settings: db.settings }); }
-    if (kind === "animals") return toCsv([["Name", "Species", "Morph", "Sex", "Hets", "Acquired", "Feeds Every (Days)", "Prey", "Freezer Feeder", "Enclosure", "Breeder / Source", "Last Fed", "Last Shed", "Weight (g)", "Weight (oz)", "Archived", "Notes", "Day Temps", "Night Temps", "Humidity", "Lineage", "Enclosure Type", "Enclosure Size", "Feeding Mode", "Last Weighed", "Care Targets"]].concat(m.animals.map((a) => [a.name, a.species, a.morph, a.sex, a.hets, a.acquired, a.feedMode === "schedule" ? a.feedDays || 7 : "", a.prey, fzName(a.freezerItem), a.enclosure, a.source, a.lastFeed ? a.lastFeed.d.date : "", a.lastShed ? a.lastShed.d.date : "", a.lastW ? a.lastW.g : "", a.lastW ? M.g2oz(a.lastW.g) : "", a.archived ? "Yes" : "", a.notes].concat(["tempDay", "tempNight", "humidity", "lineage", "encType", "encSize"].map((k) => M.txt(a[k])), [a.feedMode === "none" ? "Not Tracked" : a.feedMode === "log" ? "Log Only" : "Schedule", a.lastW ? a.lastW.date : "", IM() ? IM().tgtText(a.tgt) : ""]))));
+    if (kind === "animals") return toCsv([["Name", "Species", "Morph", "Sex", "Hets", "Acquired", "Feeds Every (Days)", "Prey", "Freezer Feeder", "Enclosure", "Breeder / Source", "Last Fed", "Last Shed", "Weight (g)", "Weight (oz)", "Archived", "Notes", "Day Temps", "Night Temps", "Humidity", "Lineage", "Enclosure Type", "Enclosure Size", "Feeding Mode", "Last Weighed", "Care Targets", "Hatched", "Mother", "Father"]].concat(m.animals.map((a) => [a.name, a.species, a.morph, a.sex, a.hets, a.acquired, a.feedMode === "schedule" ? a.feedDays || 7 : "", a.prey, fzName(a.freezerItem), a.enclosure, a.source, a.lastFeed ? a.lastFeed.d.date : "", a.lastShed ? a.lastShed.d.date : "", a.lastW ? a.lastW.g : "", a.lastW ? M.g2oz(a.lastW.g) : "", a.archived ? "Yes" : "", a.notes].concat(["tempDay", "tempNight", "humidity", "lineage", "encType", "encSize"].map((k) => M.txt(a[k])), [a.feedMode === "none" ? "Not Tracked" : a.feedMode === "log" ? "Log Only" : "Schedule", a.lastW ? a.lastW.date : "", IM() ? IM().tgtText(a.tgt) : "", M.txt(a.hatched), parentOf(a, "dam"), parentOf(a, "sire")]))));
     if (kind === "log") return toCsv([["Date", "Animal", "What", "Details", "Weight (g)", "Prey", "Prey Weight (g)", "Shed", "Freezer Item", "Quantity", "Note"]].concat(m.logs.slice().reverse().map((l) => [l.d.date, nameOf(l.d.animalId), kindLabel(l), entryText(l), l.d.type === "weight" ? l.d.grams : "", l.d.prey, l.d.preyG, l.d.type === "shed" ? M.QUALITY[l.d.quality] || l.d.quality : "", l.d.item ? fzName(l.d.item) : l.d.freezerItem ? fzName(l.d.freezerItem) : "", l.d.qty != null ? l.d.qty : l.d.count, l.d.note])));
     const rows = m.money.spends.concat(m.money.sales).sort((a, b) => (b.d.sortKey || 0) - (a.d.sortKey || 0));
     return toCsv([["Date", "Type", "What", "Category", "Animal", "How Many", "Amount ($)", "Fees ($)", "Buyer", "Note"]].concat(rows.map((l) => [l.d.date, l.d.type === "sale" ? "Sale" : "Purchase", l.d.what || (l.d.type === "freezer" ? fzName(l.d.item) : ""), l.d.type === "freezer" ? "Food" : l.d.cat, nameOf(l.d.animalId), l.d.type === "freezer" ? l.d.qty : l.d.count, (+l.d.price).toFixed(2), l.d.fee ? (+l.d.fee).toFixed(2) : "", l.d.buyer, l.d.note])));

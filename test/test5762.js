@@ -84,12 +84,13 @@ for (const sp of ["bp", "leo"]) {
 // the species from an animal's species text
 assert.strictEqual(G.speciesOf("Ball Python"), "bp"); assert.strictEqual(G.speciesOf("Leopard Gecko"), "leo"); assert.strictEqual(G.speciesOf("Crested Gecko"), "");
 // an animal's Morph and Hets read into genes, and what isn't in the list said back
-assert.deepStrictEqual(G.readMorph("bp", "Pastel Mojave", "Het Clown, 66% Albino"), { picks: { pastel: "1", mojave: "1", clown: "het", albino: "66" }, unknown: [] });
-assert.deepStrictEqual(G.readMorph("bp", "Super Pastel Lesser", "het pied, 66% het hypo, ph clown"), { picks: { pastel: "2", lesser: "1", piebald: "het", hypo: "66", clown: "50" }, unknown: [] });
-assert.deepStrictEqual(G.readMorph("bp", "Bumblebee Orange Dream", "pos het pied"), { picks: { spider: "1", pastel: "1", piebald: "50" }, unknown: ["Orange Dream"] });
-assert.deepStrictEqual(G.readMorph("bp", "Ivory", "Clown"), { picks: { yellowbelly: "2", clown: "het" }, unknown: [] });
-assert.deepStrictEqual(G.readMorph("leo", "Raptor", "50% het blizzard, Marble Eye"), { picks: { tremper: "vis", eclipse: "vis", blizzard: "50", marbleeye: "het" }, unknown: [] });
-assert.deepStrictEqual(G.readMorph("leo", "Super Snow Tremper Albino", ""), { picks: { macksnow: "2", tremper: "vis" }, unknown: [] });
-assert.deepStrictEqual(G.readMorph("bp", "Normal", ""), { picks: {}, unknown: [] });
+const rm = (...x) => { const r = G.readMorph(...x); return { picks: r.picks, unknown: r.unknown }; }; // (notes and line: test6985)
+assert.deepStrictEqual(rm("bp", "Pastel Mojave", "Het Clown, 66% Albino"), { picks: { pastel: "1", mojave: "1", clown: "het", albino: "66" }, unknown: [] });
+assert.deepStrictEqual(rm("bp", "Super Pastel Lesser", "het pied, 66% het hypo, ph clown"), { picks: { pastel: "2", lesser: "1", piebald: "het", hypo: "66", clown: "50" }, unknown: [] });
+assert.deepStrictEqual(rm("bp", "Bumblebee Orange Dream", "pos het pied"), { picks: { spider: "1", pastel: "1", piebald: "50" }, unknown: ["Orange Dream"] });
+assert.deepStrictEqual(rm("bp", "Ivory", "Clown"), { picks: { yellowbelly: "2", clown: "het" }, unknown: [] });
+assert.deepStrictEqual(rm("leo", "Raptor", "50% het blizzard, Marble Eye"), { picks: { tremper: "vis", eclipse: "vis", blizzard: "50", marbleeye: "het" }, unknown: [] });
+assert.deepStrictEqual(rm("leo", "Super Snow Tremper Albino", ""), { picks: { macksnow: "2", tremper: "vis" }, unknown: [] });
+assert.deepStrictEqual(rm("bp", "Normal", ""), { picks: {}, unknown: [] });
 assert.strictEqual(G.describe("bp", { pastel: "2", clown: "66", mojave: "1" }), "Super Pastel Mojave 66% Possible Het Clown");
 console.log("test5762 ok: genetics odds for known pairings");

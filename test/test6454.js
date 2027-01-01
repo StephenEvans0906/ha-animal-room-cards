@@ -14,7 +14,7 @@ const WWW = path.join(__dirname, "../apps/reptile/www");
   const A = await boot(seed({ animals: [animal("Kyle", { species: "Veiled Chameleon", group: "lizard", stage: "adult", tgt }), animal("Plain", { species: "Corn Snake", group: "snake" })] }));
   const csv = A.R.csvOf("animals");
   const head = csv.split("\n")[0];
-  assert.ok(/,Care Targets\s*$/.test(head), head);
+  assert.ok(/,Care Targets,Hatched,Mother,Father\s*$/.test(head), head); // (then Hatched and the parents: E18 #1)
   assert.ok(csv.includes("Day Temp 80–88°F; Night Temp 72–78°F; Day Humidity 40–60%; Night Humidity 50–70%; Lights On 7; Lights Off 19"), csv);
   // a new phone with the care guide loaded (its Veiled Chameleon has other night targets)
   const B = await boot({}, undefined, (w) => { w.TextDecoder = TextDecoder; w.__guideLoader = async () => { for (const f of ["rguide-data.js", "rguide.js"]) w.eval(fs.readFileSync(path.join(WWW, f), "utf8")); }; });
