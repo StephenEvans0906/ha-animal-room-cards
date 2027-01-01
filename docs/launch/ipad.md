@@ -44,7 +44,8 @@ the same value. With iPad on, a build stops if the app's Info.plist doesn't offe
 
 ## Layouts on an iPad (the web side)
 The Android fold and tablet rules (`docs/launch/fold-tablet.md`) do the work: medium at 600 px+ wide and 500 px+ tall (sheets
-and forms as centred dialogs), expanded at 840 px+ (a side rail, wider grids, list + detail). iPad sizes in points:
+and forms as centred scrolling dialogs, in all three apps: Corkbark and Leaflitter too since Jan 1 2027, before that only
+from 840 px; test6600), expanded at 840 px+ (a side rail, wider grids, list + detail). iPad sizes in points:
 
 | iPad | Upright | Sideways | Layout |
 |---|---|---|---|

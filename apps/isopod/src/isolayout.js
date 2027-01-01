@@ -185,7 +185,7 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
 /* the shared kit's sheets: a bottom sheet ends above the toast (--arc-overlay-bottom) */
 .overlay.k-scrim { --k-sheet-b: var(--arc-overlay-bottom, 0px); }
 .overlay.k-scrim:has(> .k-full) { padding-bottom: var(--arc-overlay-bottom, 0px); }
-@media (min-width: 840px) { .overlay.k-scrim:not(.k-dpage):has(> .k-full) { padding-bottom: max(var(--arc-overlay-bottom, 0px), calc(max(var(--k-ib), var(--k-kb, 0px)) + var(--k-sp5))); }
+@media (min-width: 600px) and (min-height: 500px) { .overlay.k-scrim:not(.k-dpage):has(> .k-full) { padding-bottom: max(var(--arc-overlay-bottom, 0px), calc(max(var(--k-ib), var(--k-kb, 0px)) + var(--k-sp5))); }
   .overlay.k-scrim.k-dpage { padding-top: 0; padding-left: var(--il, 0px); padding-right: var(--ir, 0px); background: var(--k-bg); }
   .overlay.k-dpage > .modal.k-detail { overflow: visible; margin: 0 auto; border: 0; border-radius: 0; background: var(--k-bg); --k-sheet-bg: var(--k-bg); }
   .overlay.k-dpage > .modal.k-detail > .k-sheet-head { min-height: calc(var(--k-barh) + var(--k-it)); padding-top: var(--k-it); } } /* (a centred form keeps the kit's gap at the bottom; the colony page stays a page, a 720 column that grows while its layer scrolls, its sticky head at the top: E7 #1) */

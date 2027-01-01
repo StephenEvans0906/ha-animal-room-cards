@@ -390,13 +390,13 @@ main .card .acts .btn { flex: 1 1 9rem; }
 /* the shared kit's sheets (step 7): a bottom sheet ends above the toast (--toasth), a full-screen one keeps its footer clear of it */
 .overlay.k-scrim { --k-sheet-b: var(--toasth, 0px); }
 .overlay.k-scrim:has(> .k-full) { padding-bottom: var(--toasth, 0px); }
-@media (min-width: 840px) { .overlay.k-scrim:has(> .k-full) { padding-bottom: max(var(--toasth, 0px), calc(max(var(--k-ib), var(--k-kb, 0px)) + var(--k-sp5))); } } /* (a centred form keeps the kit's gap at the bottom: E7 #1) */
+@media (min-width: 600px) and (min-height: 500px) { .overlay.k-scrim:has(> .k-full) { padding-bottom: max(var(--toasth, 0px), calc(max(var(--k-ib), var(--k-kb, 0px)) + var(--k-sp5))); } } /* (a centred form keeps the kit's gap at the bottom: E7 #1) */
 .sheet.k-full .acts.stick, .sheet .k-sheet-foot.acts { margin-top: 18px; }
 .k-sheet-foot.acts .btn { flex: 1 1 0; }
 .k-sheet-foot.acts .btn.acc { flex: 1.4 1 0; }
 .sheet .k-sheet-foot.acts, .sheet .k-sheet-foot.acts.stick { position: sticky; bottom: 0; display: flex; flex-wrap: wrap; gap: var(--k-sp3); margin: var(--k-sp4) calc(-1 * var(--k-sp4)) 0; padding: var(--k-sp3) var(--k-sp4) calc(var(--k-sp3) + var(--k-ib)); background: var(--k-sheet-bg); }
 .sheet.k-sheet .k-sheet-foot.acts { bottom: calc(-1 * (var(--k-sp4) + var(--k-ib))); margin-bottom: calc(-1 * (var(--k-sp4) + var(--k-ib))); }
-@media (min-width: 840px) { .sheet.k-sheet .k-sheet-foot.acts, .sheet.k-full .k-sheet-foot.acts { bottom: calc(-1 * var(--k-sp4)); margin-bottom: calc(-1 * var(--k-sp4)); } .sheet .k-sheet-foot.acts { padding-bottom: var(--k-sp3); } }
+@media (min-width: 600px) and (min-height: 500px) { .sheet.k-sheet .k-sheet-foot.acts, .sheet.k-full .k-sheet-foot.acts { bottom: calc(-1 * var(--k-sp4)); margin-bottom: calc(-1 * var(--k-sp4)); } .sheet .k-sheet-foot.acts { padding-bottom: var(--k-sp3); } }
 /* the shared kit's main list (step 8): rows and photo cards */
 .k-rows .k-row.k-card .k-row-av img, .k-pcard-ph img { display: block; }
 .k-stats.summary { margin: 0 0 var(--k-sp3); }
