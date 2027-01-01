@@ -67,7 +67,7 @@ try {
   check(first > 0 && first < co && /missing="\$missing \$\{P\}_UPLOAD_KEYSTORE_B64"/.test(wf) && /::error::Missing repository secrets/.test(wf), "missing secrets fail first, naming them");
   check(/"store": "play", "proForAll": %s/.test(wf) && /ISO_RELEASE: "1"/.test(wf) && (wf.match(/roomapp-store\.js www --name "\$APP_NAME" --id "\$APP_ID"/g) || []).length === 2, "store config stamped and cut for both apps");
   check(/VERSION_CODE: \$\{\{ github\.run_number \}\}/.test(wf) && /export VERSION_NAME="\$\(node "\$GITHUB_WORKSPACE\/scripts\/roomapp-version\.js"/.test(wf) && !/VERSION_NAME: "1\.0"/.test(wf) && /bundleRelease assembleRelease/.test(wf), "versionCode = run number (only goes up), versionName from whatsnew.json (E1 #4), .aab and a universal APK");
-  check(/gh release create "\$TAG" --draft/.test(wf) && /TAG: \$\{\{ inputs\.app \}\}-play/.test(wf) && /actions\/upload-artifact/.test(wf), "the .aab goes to an artifact and the corkbark-play / leaflitter-play draft release");
+  check(/tag="\$TAG"; aab="\$APP\.aab"/.test(wf) && /gh release create "\$tag" --draft/.test(wf) && /TAG: \$\{\{ inputs\.app \}\}-play/.test(wf) && /actions\/upload-artifact/.test(wf), "the .aab goes to an artifact and the corkbark-play / leaflitter-play draft release");
   check(!/r0adkll|upload-google-play|androidpublisher|fastlane|supply/i.test(wf), "never uploads to Google Play itself");
   check(/CN=Android Debug/.test(wf) && /application-debuggable/.test(wf) && /application-label:'\$APP_NAME'/.test(wf), "the bundle is checked: upload key, not debuggable, release name");
   const g = read("apps/reptile/android/app/build.gradle"), aj = read("apps/isopod/scripts/android.js");

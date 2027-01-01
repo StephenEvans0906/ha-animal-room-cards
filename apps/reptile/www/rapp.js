@@ -40,7 +40,12 @@
   const storeBuild = () => !!(build && (build.store === "play" || build.store === "ios"));
   // the iPhone build (an App Store build, or the app running on iOS): its words name the App Store and Settings, never Google Play or Android
   const iosApp = () => !!(build && build.store === "ios") || !!(W.Capacitor && W.Capacitor.getPlatform && W.Capacitor.getPlatform() === "ios");
-  const betaBuild = () => storeBuild() && build.proForAll === true; // exactly true: a paid build can't unlock by mistake
+  // Pro For Everyone on a Google Play build lasts 60 days from the build's date (build.json "date", stamped at build time):
+  // after that the build is a normal store build and the Pro sheet works as usual (Stephen, Jan 1 2027; test7003). A Play
+  // build with no readable date fails closed. iPhone (TestFlight) builds are not changed.
+  const PRO_ALL_DAYS = 60;
+  const proAllLive = (b, now = Date.now()) => { if (!b || b.store !== "play") return true; const d = String(b.date || ""), t = /^\d{4}-\d{2}-\d{2}$/.test(d) ? Date.parse(`${d}T00:00:00Z`) : NaN; return Number.isFinite(t) && now < t + PRO_ALL_DAYS * 864e5; };
+  const betaBuild = () => storeBuild() && build.proForAll === true && proAllLive(build, now()); // exactly true: a paid build can't unlock by mistake
   function startBilling() {
     const NP = W.Capacitor && W.Capacitor.Plugins && W.Capacitor.Plugins.NativePurchases;
     if (!storeBuild() || betaBuild() || billing || !W.ReptileBilling) return;

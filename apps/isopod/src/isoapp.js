@@ -87,7 +87,12 @@
   // the products in app.config.json). Test builds never load it.
   // A store build stamped proForAll (exactly true: the closed test, roomapps-play.yml) is Pro for every tester, no billing.
   // Code between the test-only markers is cut from store builds (scripts/roomapp-store.js).
-  const TEST = !!(CFG.build && CFG.build.test), BETA = !TEST && !!CFG.build && CFG.build.proForAll === true, IOS = !!(CAP && CAP.getPlatform && CAP.getPlatform() === "ios");
+  // Pro For Everyone on a Google Play build lasts 60 days from the build's date (build.json "date", stamped at build time):
+  // after that the build is a normal store build and the Pro sheet works as usual (Stephen, Jan 1 2027; test7003). A Play
+  // build with no readable date fails closed. iPhone (TestFlight) builds are not changed.
+  const PRO_ALL_DAYS = 60;
+  const proAllLive = (b, now = Date.now()) => { if (!b || b.store !== "play") return true; const d = String(b.date || ""), t = /^\d{4}-\d{2}-\d{2}$/.test(d) ? Date.parse(`${d}T00:00:00Z`) : NaN; return Number.isFinite(t) && now < t + PRO_ALL_DAYS * 864e5; };
+  const TEST = !!(CFG.build && CFG.build.test), BETA = !TEST && !!CFG.build && CFG.build.proForAll === true && proAllLive(CFG.build), IOS = !!(CAP && CAP.getPlatform && CAP.getPlatform() === "ios");
   let BILL = null;
   const PRO = {
     limit: +CFG.freeColonies > 0 ? +CFG.freeColonies : Infinity,

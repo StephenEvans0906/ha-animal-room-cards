@@ -41,12 +41,17 @@
   const FREE_TANKS = 3; // Siphon Free: active tanks allowed (the card reads it from free_tanks)
   const PREVIEW_FREE = "fishroom/pref.previewFree";
   const previewFree = () => { try { return window.localStorage.getItem(PREVIEW_FREE) === "1"; } catch (e) { return false; } };
+  // Pro For Everyone on a Google Play build lasts 60 days from the build's date (build.json "date", stamped at build time):
+  // after that the build is a normal store build and the Pro sheet works as usual (Stephen, Jan 1 2027; test7003). A Play
+  // build with no readable date fails closed. iPhone (TestFlight) builds are not changed.
+  const PRO_ALL_DAYS = 60;
+  const proAllLive = (b, now = Date.now()) => { if (!b || b.store !== "play") return true; const d = String(b.date || ""), t = /^\d{4}-\d{2}-\d{2}$/.test(d) ? Date.parse(`${d}T00:00:00Z`) : NaN; return Number.isFinite(t) && now < t + PRO_ALL_DAYS * 864e5; };
   function setPro(b) {
     // a test build (GitHub: build.json without store) is Pro; a Play build only when stamped proForAll; unreadable: not Pro
     // fails closed: only a build.json with no store (or "test") is a test build, only a play one stamped exactly `true` is beta
     // ([] or {} is no build stamp: a test build has a build number, as apk.yml writes it)
     const stamped = !!b && typeof b === "object" && !Array.isArray(b) && Number.isFinite(b.number) && b.number > 0;
-    const byBuild = !stamped || (IOS && b.store !== "ios") ? "" : b.store === undefined || b.store === "test" ? "test" : b.store === "play" || b.store === "ios" ? (b.proForAll === true ? "beta" : "play") : "";
+    const byBuild = !stamped || (IOS && b.store !== "ios") ? "" : b.store === undefined || b.store === "test" ? "test" : b.store === "play" || b.store === "ios" ? (b.proForAll === true && proAllLive(b) ? "beta" : "play") : "";
     if (byBuild === "play") startBilling();
     const was = window.SiphonPro.active;
     window.SiphonPro.active = byBuild === "play" ? !!(billing && billing.owned) : !!byBuild && !(byBuild === "test" && previewFree());
