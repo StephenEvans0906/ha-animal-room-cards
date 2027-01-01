@@ -140,8 +140,8 @@
   const DAY_ON = 7, DAY_OFF = 19;
   function rangesAt(tg, hr) {
     if (!tg) return { phase: "day", t: null, rh: null };
-    // no Lights On / Off on the record (the app's own form has none): 7 am to 7 pm, as Log It, the reading form and the
-    // charts; a side with no range of its own uses the other's (Duet E6 #1, Dec 31 2026)
+    // no Lights On / Off on the record (Edit Animal sets them, Jan 1 2027): 7 am to 7 pm, as Log It, the reading form and
+    // the charts; a side with no range of its own uses the other's (Duet E6 #1, Dec 31 2026)
     if (!isNum(tg.dayStart) || !isNum(tg.dayEnd)) tg = { ...tg, dayStart: DAY_ON, dayEnd: DAY_OFF, tDay: tg.tDay || tg.tNight, tNight: tg.tNight || tg.tDay, rhDay: tg.rhDay || tg.rhNight, rhNight: tg.rhNight || tg.rhDay };
     const day = hr >= tg.dayStart && hr < tg.dayEnd;
     const ramp = (hr >= tg.dayStart && hr < tg.dayStart + 2) || (hr >= tg.dayEnd && hr < tg.dayEnd + 2);
@@ -219,10 +219,8 @@
   // ================= sensor history (pure; test6114) =================
   const H_STEP = 30, H_DAYS = 90, H_FINE = 7, H_MAX = 4300;
   // day or night at a time: the animal's own day hours (record tgt dayStart / dayEnd), else 7 am to 7 pm (as Log It)
-  function isNight(t, ms) {
-    const hr = new Date(ms).getHours(), tg = recordTgt(t);
-    return tg && isNum(tg.dayStart) && isNum(tg.dayEnd) ? !(hr >= tg.dayStart && hr < tg.dayEnd) : hr >= 19 || hr < 7;
-  }
+  // (the model's one reader, rmodel.js lightsOf: Edit Animal's Lights On / Lights Off, else 7 to 7; test7004)
+  function isNight(t, ms) { return RMOD().isNightAt(t, ms); }
   const histOf = (v) => (Array.isArray(v) ? v.filter((p) => Array.isArray(p) && isNum(p[0]) && (isNum(p[1]) || isNum(p[2]))) : []);
   // older than 90 days gone; past 7 days one point an hour; never more than H_MAX
   function thinHist(h, nowMin) {
@@ -487,12 +485,17 @@
       const batt = L.batt != null && L.batt <= 15 ? `🔋 Battery ${L.batt}%` : "";
       return `<div class="trow ${L.err || L.sErr || stale ? "s-soon" : kk ? row[kk] : "s-soon"} livers gvrow" id="gv_${id}"><div class="tt"><div class="tn">${vals}${word ? ` · ${word}` : ""}</div><div class="tx">${esc([tgt, when, `📡 ${where}`, batt].filter(Boolean).join(" · "))}</div></div>${btns}</div>`;
     }
+    const HIDE_LS = "corkbark/pref.goveeHide";
+    const proHidden = () => { try { return !!W.localStorage && W.localStorage.getItem(HIDE_LS) === "1"; } catch (e) { return false; } };
     // the Details tab's card: what is attached, Add / Change / Remove
     function details(a) {
       if (!a || a.archived) return "";
       const g = sensorOf(a), id = esc(a.id);
       const head = `<div class="sect" role="heading" aria-level="2">Govee Sensor</div>`;
-      if (!g) return head + `<div class="card gvcard"><p class="small">📡 See this enclosure's temperature and humidity live from a Govee thermo-hygrometer, judged against its targets.${pro() ? "" : ` Comes with ${esc(R.CFG.proName)}.`}</p><button type="button" class="k-btn sec btn wide" data-act="gvadd" data-id="${id}">📡 Add Sensor</button></div>`;
+      // (Free: the "Comes With Pro" card shows until ✕ Hide This is tapped once, then never again on this phone; Stephen,
+      // Jan 1 2027, test7005)
+      if (!g && !pro() && proHidden()) return "";
+      if (!g) return head + `<div class="card gvcard"><p class="small">📡 See this enclosure's temperature and humidity live from a Govee thermo-hygrometer, judged against its targets.${pro() ? "" : ` Comes with ${esc(R.CFG.proName)}.`}</p><button type="button" class="k-btn sec btn wide" data-act="gvadd" data-id="${id}">📡 Add Sensor</button>${pro() ? "" : `<button type="button" class="k-btn sec btn wide" data-act="gvhide" data-id="${id}">✕ Hide This</button>`}</div>`;
       const armed = R.ui.open === "gvdel:" + a.id;
       return head + `<div class="card gvcard"><div class="kv"><span>Sensor</span><span>${esc(g.name || g.model || "Govee")}</span><span>Model</span><span>${esc(g.model || g.sku || "")}</span><span>Reads By</span><span>${g.src === "cloud" ? "Govee Cloud" : "Bluetooth, While The App Is Open"}</span></div><div class="chips"><button type="button" class="qb" data-act="gvadd" data-id="${id}">🔄 Change Sensor</button><button type="button" class="qb ${armed ? "arm" : "danger"}" data-act="gvdel" data-id="${id}">${armed ? "Tap Again To Remove" : "Remove Sensor"}</button></div></div>`;
     }
@@ -576,6 +579,10 @@
     function click(act, el) {
       const id = el.dataset.id || (R.ui.sheet && R.ui.sheet.id);
       const a = (R.model && R.model.byId[id]) || null;
+      if (act === "gvhide") {
+        try { W.localStorage.setItem(HIDE_LS, "1"); } catch (e) { toast("⚠️ Couldn't Hide It: This Phone Won't Save Settings"); return true; }
+        toast(`✅ Hidden: Govee Sensors Come With ${R.CFG.proName}`); R.render(); return true;
+      }
       if (act === "gvpro") { R.closeSheet(); R.openSheet("pro", { why: "govee" }); return true; }
       if (act === "gvadd") { if (!a) { toast("⚠️ Couldn't Find That Animal"); return true; } R.openSheet("gvadd", { id }); return true; }
       if (!pro() && act !== "gvdel" && act !== "gvforget") { R.closeSheet(); R.openSheet("pro", { why: "govee" }); return true; }

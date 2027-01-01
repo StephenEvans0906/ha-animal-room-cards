@@ -248,15 +248,18 @@ const habitatTgt = (hass, key) => {
 const resolveTgt = (hass, { tgt, sensorId, id } = {}) => habitatTgt(hass, sensorId) || habitatTgt(hass, id) || tgt || null;
 // (a side saved as text, ["80°F", "85"], is read as numbers first, as readSensor reads it)
 const spanRange = (a, b) => { const n = (r) => (Array.isArray(r) && r.length === 2 && oldNum(r[0]) != null && oldNum(r[1]) != null ? [oldNum(r[0]), oldNum(r[1])] : null), x = n(a), y = n(b); return x && y ? [Math.min(x[0], y[0]), Math.max(x[1], y[1])] : x || y || a || b; };
+// (no Lights On / Off on the record: 7 AM to 7 PM, a side with no range of its own using the other's, as Corkbark's
+// Govee, Home Assistant link, reading form and Log It do; Stephen, Jan 1 2027, test7004)
 const targetsAt = (tg, hr) => {
-  // (a record with Night ranges but no Lights On / Off, as the Corkbark app's own form saves: 7 am to 7 pm, as the app
-  // judges it, and a side with no range of its own uses the other's: Duet R13a #3. With no Night range at all, as
-  // Siphon's tanks, the Day range all day, as before)
-  if (tg && tg.dayStart == null && (tg.tNight || tg.rhNight)) tg = { ...tg, dayStart: 7, dayEnd: 19, tDay: tg.tDay || tg.tNight, tNight: tg.tNight || tg.tDay, rhDay: tg.rhDay || tg.rhNight, rhNight: tg.rhNight || tg.rhDay };
-  if (!tg || tg.dayStart == null) return { day: true, tr: tg && tg.tDay, hrng: tg && tg.rhDay };
+  if (!tg) return { day: true, tr: undefined, hrng: undefined };
+  const hrOk = (v) => typeof v === "number" && Number.isFinite(v);
+  if (!hrOk(tg.dayStart) || !hrOk(tg.dayEnd)) {
+    if (!tg.tNight && !tg.rhNight) return { day: true, tr: tg.tDay, hrng: tg.rhDay };
+    tg = { ...tg, dayStart: 7, dayEnd: 19, tDay: tg.tDay || tg.tNight, tNight: tg.tNight || tg.tDay, rhDay: tg.rhDay || tg.rhNight, rhNight: tg.rhNight || tg.rhDay };
+  }
   const day = hr >= tg.dayStart && hr < tg.dayEnd;
-  // (the 2 hours after lights on and off are ramp hours for a record's own Lights On / Off too, as Corkbark judges them:
-  // rgovee.js / rlive.js rangesAt, Duet E17 #3, test6972)
+  // (the 2 hours after lights on and off are ramp hours, the day and night ranges combined, for a record's own targets too:
+  // as Corkbark's rangesAt, so the app and the dashboard agree)
   const ramp = (hr >= tg.dayStart && hr < tg.dayStart + 2) || (hr >= tg.dayEnd && hr < tg.dayEnd + 2);
   if (ramp) return { day, ramp, tr: spanRange(tg.tDay, tg.tNight), hrng: spanRange(tg.rhDay, tg.rhNight) };
   return { day, tr: day ? tg.tDay : tg.tNight, hrng: day ? tg.rhDay : tg.rhNight };

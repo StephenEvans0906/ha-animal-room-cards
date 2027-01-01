@@ -3,8 +3,9 @@
 // animal or colony per day, all in one group (Android: group + a groupSummary notification "Corkbark · 3 Animals Due";
 // iPhone: the same threadIdentifier, no summary). Ids are stable per animal / colony and day, so a new plan replaces the
 // old one; every schedule cancels the old one-a-day ids (7100-7106 / 9100-9113), the ids it set last time and any pending
-// reminder of its own. At most 30 a day (most overdue first) with the summary saying how many more; 60 in all (iPhone
-// keeps 64): a day that doesn't fit gets one notification for the day.
+// reminder of its own. At most 5 a day (most overdue first) plus one "+N More Due Today" of its own, with the summary saying
+// how many more (Siphon's rule, Stephen Jan 1 2027; was 30 and the rest only in the summary); 60 in all (iPhone keeps 64):
+// a day that doesn't fit gets one notification for the day.
 const assert = require("assert");
 const { boot } = require("./reptile-app-rig.js");
 const iso = require("./iso-boot.js");
@@ -56,7 +57,7 @@ const day = (n) => n.extra.wall.slice(0, 10);
   assert.strictEqual(all().length, 0, "Off cancels every per-animal reminder");
   assert.ok(ln.pending.has(5555));
 
-  // the cap: 35 animals due at once → 30 and the summary says so; nearer days first, a day that doesn't fit gets one
+  // the cap: 35 animals due at once → the 5 most overdue, one +30 More Due Today, and the summary says so; nearer days first, a day that doesn't fit gets one
   const ln2 = fakeLN();
   const u = await boot({}, new Date(2026, 11, 24, 15, 0).getTime(), (w) => { w.Capacitor = { isNativePlatform: () => false, Plugins: { LocalNotifications: ln2 } }; });
   u.R.db.settings.pro = true;
@@ -65,12 +66,14 @@ const day = (n) => n.extra.wall.slice(0, 10);
   const plan = u.R.reminderPlan();
   const byDay = {}; plan.forEach((n) => { (byDay[day(n)] = byDay[day(n)] || []).push(n); });
   const first = Object.keys(byDay).sort()[0], f = byDay[first];
-  assert.strictEqual(f.filter((n) => !n.groupSummary).length, 30, `30 shown on ${first}`);
+  const mo = f.filter((n) => /^\+\d+ More Due Today$/.test(n.title));
+  assert.strictEqual(f.filter((n) => !n.groupSummary && !mo.includes(n)).length, 5, `5 shown on ${first}`);
+  assert.ok(mo.length === 1 && mo[0].title === "+30 More Due Today" && !mo[0].actionTypeId, `one +30 More Due Today (${JSON.stringify(mo)})`);
   const s = f.find((n) => n.groupSummary);
-  assert.ok(s && /35 Animals Due$/.test(s.title) && /Showing The First 30, 5 More In The App/.test(s.body) && /^\+5 More: Open Today$/.test(s.inboxList[s.inboxList.length - 1]) && s.summaryText === "Showing 30 Of 35", JSON.stringify(s));
+  assert.ok(s && /35 Animals Due$/.test(s.title) && /Showing The First 5, 30 More In The App/.test(s.body) && /^\+30 More: Open Today$/.test(s.inboxList[s.inboxList.length - 1]) && s.summaryText === "Showing 5 Of 35", JSON.stringify(s));
   assert.ok(plan.length <= 60, `at most 60 in all (${plan.length})`);
   const later = Object.keys(byDay).sort().slice(1);
-  assert.ok(later.length && later.every((d) => byDay[d].length === 1 && /35 Animals Due Today/.test(byDay[d][0].title) && !byDay[d][0].actionTypeId), "later days that don't fit: one notification each, no button: " + later.map((d) => `${d}:${byDay[d].length}`));
+  assert.ok(later.length && later.every((d) => byDay[d].length === 7 || (byDay[d].length === 1 && /35 Animals Due Today/.test(byDay[d][0].title) && !byDay[d][0].actionTypeId)), "later days: the same 7, or one notification each with no button when they don't fit: " + later.map((d) => `${d}:${byDay[d].length}`));
   assert.strictEqual(new Set(plan.map((n) => n.id)).size, plan.length, "no two with one id");
 
   // iPhone: the thread stacks them, no summary notification

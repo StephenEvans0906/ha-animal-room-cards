@@ -268,7 +268,7 @@
   };
   const ageText = (from, t = today(), short = false) => {
     if (!realDate(from) || from > t) return "";
-    const d = daysBetween(from, t), mo = (+t.slice(0, 4) - +from.slice(0, 4)) * 12 + (+t.slice(5, 7) - +from.slice(5, 7)) - (+t.slice(8, 10) < +from.slice(8, 10) ? 1 : 0);
+    const d = daysBetween(from, t), mo = (+t.slice(0, 4) - +from.slice(0, 4)) * 12 + (+t.slice(5, 7) - +from.slice(5, 7)) - (+t.slice(8, 10) < Math.min(+from.slice(8, 10), new Date(Date.UTC(+t.slice(0, 4), +t.slice(5, 7), 0)).getUTCDate()) ? 1 : 0); // (Feb 29 → Feb 28: Stephen, Jan 1 2027)
     if (short && mo >= 1) { const y = Math.floor(mo / 12), r = mo % 12; return [y ? `${y} Yr` : "", r ? `${r} Mo` : ""].filter(Boolean).join(" "); }
     if (mo >= 12) { const y = Math.floor(mo / 12), r = mo % 12; return `${y} ${y === 1 ? "Year" : "Years"}${r ? ` ${r} ${r === 1 ? "Month" : "Months"}` : ""}`; }
     if (mo >= 1) return `${mo} ${mo === 1 ? "Month" : "Months"}`;
@@ -521,7 +521,7 @@
     }
   }
 
-  ARC.ISOCHARTS = { css, series, sum, at, room, binSeries, splitHint, SPLIT, chartHtml, binHtml, roomRowHtml, moneyRowHtml, breeder, facts, build, svg, draw, png, sendPng, ageText, LAYOUTS, sheetHtml, bind, open, close, MARK };
+  ARC.ISOCHARTS = { css, ageText, series, sum, at, room, binSeries, splitHint, SPLIT, chartHtml, binHtml, roomRowHtml, moneyRowHtml, breeder, facts, build, svg, draw, png, sendPng, ageText, LAYOUTS, sheetHtml, bind, open, close, MARK };
 
   // the colony page: in the app, Colony Size is this chart (with Could Split Soon and Share Colony); the dashboard keeps its own
   const patch = () => {

@@ -162,6 +162,8 @@
       }
       if (!inc && c.rate != null) kv.push([egg ? "Hatch Rate" : "Born Alive Rate", `${B.pct(c.rate)} (${c.hatched} Of ${c.eggs})`]);
       if (c.note) kv.push(["Note", c.note]);
+      // (Stephen, Jan 1 2027: at the Free limit they stay Waiting here; one line says what makes room)
+      const fullNote = (n) => { if (R.Gate.isPro()) return ""; const room = Math.max(0, R.Gate.limit - R.model.active.filter((a) => !a.sample).length); return room < n ? `<div class="tx small warn">Free keeps up to ${R.Gate.limit} active animals: ${esc(R.CFG.proName)} or archiving one makes room.</div>` : ""; };
       const dam = c.dam, can = dam && !dam.archived;
       const tsd = egg && inc && dam && B.tsdOf ? B.tsdOf(dam.guide) : "";
       // 🧬 Odds for this clutch's parents (the pairing row is gone once she lays; E18 #11)
@@ -172,7 +174,7 @@
       const baby = c.kind === "birth" ? "Neonate" : "Hatchling";
       let kids = "";
       if (c.hatched || c.made.length) {
-        kids = sect(`${baby}s`) + (c.waiting ? `<div class="trow s-soon"><div class="tt"><div class="tn">${esc(plural(c.waiting, baby))} Waiting</div><div class="tx">Add them as animals with the parents, ${c.kind === "birth" ? "birth" : "hatch"} date and species filled in.</div></div><div class="tdo"><button type="button" class="qb acc" data-act="brhatchlings" data-id="${esc(c.id)}">➕ Make Animals</button></div></div>` : "")
+        kids = sect(`${baby}s`) + (c.waiting ? `<div class="trow s-soon"><div class="tt"><div class="tn">${esc(plural(c.waiting, baby))} Waiting</div><div class="tx">Add them as animals with the parents, ${c.kind === "birth" ? "birth" : "hatch"} date and species filled in.</div>${fullNote(c.waiting)}</div><div class="tdo"><button type="button" class="qb acc" data-act="brhatchlings" data-id="${esc(c.id)}">➕ Make Animals</button></div></div>` : "")
           + c.made.map((a) => `<div class="trow s-ok"><button type="button" class="tt" data-act="animal" data-id="${esc(a.id)}"><div class="tn">${esc(a.name)}${a.archived ? " (Archived)" : ""}</div><div class="tx">${esc([a.species, a.morph, a.sex].filter(Boolean).join(" · ") || "Added As An Animal")}</div></button></div>`).join("")
           // (the whole clutch at once: weights and first sheds, corktrust #19)
           + (c.made.some((a) => !a.archived) ? `<div class="acts"><button type="button" class="k-btn sec btn" data-act="batch" data-w="weight" data-clutch="${esc(c.id)}">⚖️ Weigh This Clutch</button><button type="button" class="k-btn sec btn" data-act="batch" data-w="shed" data-clutch="${esc(c.id)}">🐍 Log Sheds</button></div>` : "");

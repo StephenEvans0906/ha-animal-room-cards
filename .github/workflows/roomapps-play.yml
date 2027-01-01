@@ -24,7 +24,7 @@ on:
         options: [corkbark, leaflitter]
         required: true
       pro_for_all:
-        description: "Pro for everyone: tick ONLY for the closed test. Never for production (it can't be taken back from users later)."
+        description: "Pro for everyone: tick ONLY for the closed test. Never for production. It stops 60 days after the build date; the bundle goes to <app>-play-closed-test."
         type: boolean
         default: false
       skip_notes_check:
@@ -156,18 +156,25 @@ jobs:
           path: |
             ${{ runner.temp }}/${{ inputs.app }}.aab
             ${{ runner.temp }}/${{ inputs.app }}-play-check.apk
-      - name: Attach to the draft release (${{ env.TAG }})
+      - name: Attach to the draft release (${{ env.TAG }}; a Pro For Everyone bundle to ${{ env.TAG }}-closed-test instead)
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          # (say which kind of bundle this is: a Pro-for-everyone one must never reach production)
-          if [ "$PRO_FOR_ALL" = "true" ]; then pro="PRO FOR EVERYONE: closed test only. Never upload or promote this bundle to production."; else pro="Pro is paid (Google Play Billing): safe for production."; fi
+          # (say which kind of bundle this is: a Pro-for-everyone one must never reach production. It never goes on $TAG,
+          # the release meant for production: it goes to its own $TAG-closed-test release, its file named
+          # $APP-PRO-FOR-EVERYONE-closed-test-only.aab; Stephen, Jan 1 2027. Its Pro For Everyone also stops 60 days after
+          # the build date, in the app itself: test7003)
+          tag="$TAG"; aab="$APP.aab"; title="$APP_NAME For Google Play (Latest Bundle)"
+          if [ "$PRO_FOR_ALL" = "true" ]; then
+            tag="$TAG-closed-test"; aab="$APP-PRO-FOR-EVERYONE-closed-test-only.aab"; title="$APP_NAME For Google Play (Closed Test Only, Pro For Everyone)"
+            cp "$RUNNER_TEMP/$APP.aab" "$RUNNER_TEMP/$aab"
+            pro="PRO FOR EVERYONE: closed test only. Never upload or promote this bundle to production. Its Pro For Everyone stops 60 days after $(date -u +%Y-%m-%d), then it is a normal store build."
+          else pro="Pro is paid (Google Play Billing): safe for production."; fi
           if [ "${{ inputs.skip_notes_check }}" = "true" ]; then pro="${pro} NOTES CHECK SKIPPED (emergency): check What's New by hand."; fi
           vn="$(node "$GITHUB_WORKSPACE/scripts/roomapp-version.js" "${{ inputs.app }}")"
-          notes="Play build ${{ github.run_number }} (versionCode ${{ github.run_number }}, versionName $vn) of $APP_NAME ($APP_ID) from ${GITHUB_SHA::7} ($(date -u +%Y-%m-%d)). ${pro} Upload $APP.aab in the Play Console (Testing -> Closed testing -> Create new release). $APP-play-check.apk is the same build as an APK, signed with the upload key, to install and check (uninstall a Play copy first)."
-          title="$APP_NAME For Google Play (Latest Bundle)"
-          if ! gh release view "$TAG" >/dev/null 2>&1; then
-            gh release create "$TAG" --draft --title "$title" --notes "$notes" --target "$GITHUB_SHA"
+          notes="Play build ${{ github.run_number }} (versionCode ${{ github.run_number }}, versionName $vn) of $APP_NAME ($APP_ID) from ${GITHUB_SHA::7} ($(date -u +%Y-%m-%d)). ${pro} Upload $aab in the Play Console (Testing -> Closed testing -> Create new release). $APP-play-check.apk is the same build as an APK, signed with the upload key, to install and check (uninstall a Play copy first)."
+          if ! gh release view "$tag" >/dev/null 2>&1; then
+            gh release create "$tag" --draft --title "$title" --notes "$notes" --target "$GITHUB_SHA"
           fi
-          gh release upload "$TAG" "$RUNNER_TEMP/$APP.aab" "$RUNNER_TEMP/$APP-play-check.apk" --clobber
-          gh release edit "$TAG" --draft --title "$title" --notes "$notes"
+          gh release upload "$tag" "$RUNNER_TEMP/$aab" "$RUNNER_TEMP/$APP-play-check.apk" --clobber
+          gh release edit "$tag" --draft --title "$title" --notes "$notes"

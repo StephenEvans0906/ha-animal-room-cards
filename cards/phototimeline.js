@@ -27,7 +27,9 @@
   // whole months and days from a to b (calendar days, b on or after a)
   const span = (a, b) => {
     let mo = (b.y - a.y) * 12 + (b.m - a.m);
-    if (b.d < a.d) mo--;
+    // a month is full on the same day, or on the month's last day when it is shorter: a Feb 29 start is a year older on
+    // Feb 28 in a year with no Feb 29, as the share card counts (Stephen, Jan 1 2027; test1340, test7002)
+    if (b.d < Math.min(a.d, new Date(Date.UTC(b.y, b.m + 1, 0)).getUTCDate())) mo--;
     const base = new Date(Date.UTC(a.y, a.m + mo, 1)), last = new Date(Date.UTC(base.getUTCFullYear(), base.getUTCMonth() + 1, 0)).getUTCDate();
     const anchor = { y: base.getUTCFullYear(), m: base.getUTCMonth(), d: Math.min(a.d, last) };
     return { mo: Math.max(0, mo), days: Math.round(dnum(b) - dnum(anchor)), total: Math.round(dnum(b) - dnum(a)) };

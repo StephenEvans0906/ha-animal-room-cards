@@ -27,7 +27,9 @@ const eightBackup = () => J({ format: "fish-room-backup", version: 1, lists: { t
   for (const [build, pro] of [
     [{ number: 1, store: "play", proForAll: false }, false], [{ number: 1, store: "play", proForAll: "false" }, false], [{ number: 1, store: "play", proForAll: 1 }, false],
     [{ number: 1, store: "play", proForAll: {} }, false], [{ number: 1, store: "Play" }, false], [{ number: 1, store: " play", proForAll: true }, false],
-    [{ number: 1, store: "play", proForAll: true }, true], [{ number: 1 }, true], [null, false],
+    [{ number: 1, store: "play", proForAll: true, date: new Date().toISOString().slice(0, 10) }, true], [{ number: 1 }, true], [null, false],
+    // (Pro For Everyone lasts 60 days from the build date, and a Play build needs one: Stephen, Jan 1 2027, test7003)
+    [{ number: 1, store: "play", proForAll: true }, false], [{ number: 1, store: "play", proForAll: true, date: "2020-01-01" }, false],
   ]) {
     const { w } = await boot({}, build);
     assert.strictEqual(w.SiphonPro.active, pro, `Pro for ${J(build)}`);
@@ -49,7 +51,7 @@ const eightBackup = () => J({ format: "fish-room-backup", version: 1, lists: { t
   // Pro on: nothing is archived
   {
     const files = {};
-    const { $ } = await boot(files, { number: 5, commit: "abcdef1", date: "2026-12-19", store: "play", proForAll: true });
+    const { $ } = await boot(files, { number: 5, commit: "abcdef1", date: new Date().toISOString().slice(0, 10), store: "play", proForAll: true });
     $("pasteopen").click(); $("pastetext").value = eightBackup(); $("pastego").click(); await tick();
     $("pgo").click(); await tick(200);
     assert.strictEqual(P(files["fishroom/tanks.json"]).map((t) => P(t.description)).filter((t) => !t.archived).length, 8);

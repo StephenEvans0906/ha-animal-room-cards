@@ -87,7 +87,12 @@
   // the products in app.config.json). Test builds never load it.
   // A store build stamped proForAll (exactly true: the closed test, roomapps-play.yml) is Pro for every tester, no billing.
   // Code between the test-only markers is cut from store builds (scripts/roomapp-store.js).
-  const TEST = !!(CFG.build && CFG.build.test), BETA = !TEST && !!CFG.build && CFG.build.proForAll === true, IOS = !!(CAP && CAP.getPlatform && CAP.getPlatform() === "ios");
+  // Pro For Everyone on a Google Play build lasts 60 days from the build's date (build.json "date", stamped at build time):
+  // after that the build is a normal store build and the Pro sheet works as usual (Stephen, Jan 1 2027; test7003). A Play
+  // build with no readable date fails closed. iPhone (TestFlight) builds are not changed.
+  const PRO_ALL_DAYS = 60;
+  const proAllLive = (b, now = Date.now()) => { if (!b || b.store !== "play") return true; const d = String(b.date || ""), t = d.length === 10 ? Date.parse(`${d}T00:00:00Z`) : NaN; return Number.isFinite(t) && now < t + PRO_ALL_DAYS * 864e5; };
+  const TEST = !!(CFG.build && CFG.build.test), BETA = !TEST && !!CFG.build && CFG.build.proForAll === true && proAllLive(CFG.build), IOS = !!(CAP && CAP.getPlatform && CAP.getPlatform() === "ios");
   let BILL = null;
   let proWas = null; // (Pro before the store's last answer: proBackSay)
   const PRO = {
@@ -1081,7 +1086,7 @@
       : /*@end-test*/BETA ? "⭐ Pro is unlocked for every tester. Thank you for testing!" : owned ? (BILL.lifetime ? "⭐ Pro is yours for life. Thank you!" : "⭐ Pro is on. Thank you!")
       : store && BILL.pending ? "⏳ Purchase pending: Pro unlocks as soon as the store confirms the payment."
       : store ? (BILL.state.priceErr ? `⚠️ ${BILL.state.priceErr}` : "") : "Pro isn't on sale yet. Thanks for being an early grower!";
-    const html = `${why && !PRO.active ? `<p class="pro-why" role="alert"><b>${esc(why)}</b></p>` : ""}<p>Free keeps <b>${PRO.limit} active colonies</b> with everything else but Claims And Holds. Pro is for bigger groves and sellers: unlimited colonies, Claims, Holds and Paid on your sales${cloudSetup() ? ", and Cloud Backup every night to Google Drive (restoring stays free)" : ""}.</p>
+    const html = `${why && !PRO.active ? `<p class="pro-why" role="alert"><b>${esc(why)}</b></p>` : ""}<p>Free keeps <b>${PRO.limit} active colonies</b> with the guide, breeder tools, Today, reminders, Money and backups. Pro is for bigger groves and sellers: unlimited colonies, Claims and Holds on your sales, Shipping Charged and Postage Paid${cloudSetup() ? ", and Cloud Backup every night to Google Drive (restoring stays free)" : ""}.</p>
       <div class="muted">You have ${n} active ${n === 1 ? "colony" : "colonies"}. Springtail cultures and sample colonies don't count.</div>
       ${archPickHtml(why)}
       ${plans.map(([k, a, b, c]) => store && !owned ? `<button class="btn plan" data-buy="${k}" ${busy || !b ? "disabled" : ""}><b>${a}</b><span>${esc(b || (/Couldn't Reach/.test(BILL.state.priceErr || "") ? "Not Loaded" : "Not Listed Yet"))}${c ? ` · ${c}` : ""}</span></button>` : `<div class="plan"><b>${a}</b><span>${esc(b)}${c ? ` · ${c}` : ""}</span></div>`).join("")}
@@ -1338,7 +1343,7 @@
   // ("Leaflitter · 5 Colonies To Tend"), iPhone's thread. At most REM_CAP a day (the most overdue first; the summary says
   // how many more) and REM_BUDGET in all (iPhone keeps 64): a later day that doesn't fit gets one notification for the day.
   // Ids are stable per colony and day, so a new plan replaces rather than adds.
-  const REM_GROUP = "leaflitter.reminders", REM_CAP = 30, REM_BUDGET = 60, REM_SAVED = "isopod/remids";
+  const REM_GROUP = "leaflitter.reminders", REM_CAP = 5, REM_BUDGET = 60, REM_SAVED = "isopod/remids";
   const remId = (k) => { let h = 2166136261; for (const c of String(k)) { h ^= c.codePointAt(0); h = Math.imul(h, 16777619) >>> 0; } return 200000000 + (h % 1900000000); };
   const remSaved = () => { try { const v = JSON.parse(localStorage.getItem(REM_SAVED) || "[]"); return Array.isArray(v) ? v.filter((x) => Number.isInteger(x)) : []; } catch (e) { return []; } };
   const remSaveIds = (ids) => { try { localStorage.setItem(REM_SAVED, JSON.stringify(ids.slice(0, 200))); } catch (e) { /* the plugin's own list is checked too */ } };
@@ -1385,7 +1390,7 @@
       d.items.forEach((it) => { if (!by.has(it.bin)) by.set(it.bin, []); by.get(it.bin).push(it); });
       const items = [...by.entries()].map(([bin, its]) => ({ bin, its, late: Math.max(0, ...its.map((x) => +x.late || 0)) })).sort((p, q) => q.late - p.late || p.bin.localeCompare(q.bin));
       const shown = items.slice(0, REM_CAP), more = items.length - shown.length, sum = !IOS && shown.length > 1;
-      if (left < shown.length + (sum ? 1 : 0)) {
+      if (left < shown.length + (sum ? 1 : 0) + (more ? 1 : 0)) {
         if (left < 1) break;
         out.push(note({ id: idOf(`day|${d.date}`), title: `🪲 ${items.length} ${items.length === 1 ? "Colony" : "Colonies"} To Tend Today`, body: d.named.join(" · ").slice(0, 240), extra: base }));
         left -= 1; continue;
@@ -1399,11 +1404,13 @@
         if (ev) extra.ev = ev;
         out.push(note({ id: idOf(`c|${extra.binId || it.bin}|${d.date}`), title: `🪲 ${it.bin}: ${kinds.length} ${kinds.length === 1 ? "Job" : "Jobs"} Today`, body: kinds.map((k) => `${k}: ${it.bin}`).join(" · ").slice(0, 240), extra, ...(ev ? { actionTypeId: ev === "Misted & Fed" ? REM_MIST : REM_DONE } : {}) }));
       }
+      // the rest of a busy day: one "+N More Due Today" of its own, on iPhone too (Siphon's rule; Stephen, Jan 1 2027)
+      if (more) out.push(note({ id: idOf(`more|${d.date}`), title: `+${more} More Due Today`, body: `Open ${BRAND} to see them on Today.`, extra: { ...base } }));
       if (sum) out.push(note({ id: idOf(`sum|${d.date}`), groupSummary: true, title: `${BRAND} · ${items.length} ${items.length === 1 ? "Colony" : "Colonies"} To Tend`,
         body: shown.map((it) => it.bin).join(" · ") + (more ? ` · Showing The First ${REM_CAP}, ${more} More In The App` : ""),
         inboxList: shown.map((it) => `${it.bin}: ${[...new Set(it.its.map((x) => x.kind))].join(", ")}`).concat(more ? [`+${more} More: Open Today`] : []),
         summaryText: more ? `Showing ${REM_CAP} Of ${items.length}` : `${items.length} To Tend`, extra: { ...base, summary: true } }));
-      left -= shown.length + (sum ? 1 : 0);
+      left -= shown.length + (sum ? 1 : 0) + (more ? 1 : 0);
     }
     return out;
   }
