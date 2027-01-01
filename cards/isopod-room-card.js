@@ -4,7 +4,7 @@
 const { esc, parse, todayStr, dnum, addDays, daysBetween, prettyShort, prettyIn, fmtMoney, readNum: readNum0, readDate, realDate, RoomCardBase, STYLE } = window.ARC;
 
 // the bin rules (app/www/isopodlogic.js, loaded first in the bundle)
-const { cultureWords, spWords, guideWords, morphDiff, badComma, catOf, isoCat, quarBad, everyOf, priceOf, qtyOf, countParse, binCount, careIso, badDate, badDateSay, IsoLogic, DATE_EV, PROB_EV, CNT_EV, weekStartOf, binId, twoLines, twoNames, maintSnap, maintOn, baseName, speciesPart, nameLine, lineKey, sciOf, buyCheck, splitNameCheck, isMixed, mixedKinds, maintLandsTxt, schedEvery: schedEvery0, quarOf, tgtRange, moistOf, binNameErr } = window.IsopodLogic;
+const { cultureWords, spWords, guideWords, morphDiff, badComma, catOf, isoCat, quarBad, everyOf, priceOf, qtyOf, countParse, binCount, careIso, badDate, badDateSay, IsoLogic, DATE_EV, PROB_EV, CNT_EV, weekStartOf, binId, twoLines, twoNames, maintSnap, maintOn, baseName, speciesPart, nameLine, lineKey, sciOf, buyCheck, splitNameCheck, isMixed, mixedKinds, binKey, sameLine, maintLandsTxt, schedEvery: schedEvery0, quarOf, tgtRange, moistOf, binNameErr } = window.IsopodLogic;
 // every number box (D9, Stephen 26 Dec): a comma is thousands only before exactly three digits; "1,5" is refused, never 15 or 1.5
 const readNum = (text, kind, label) => (badComma(text) ? { err: `⚠️ ${label}: Use A Period For Decimals (3.5)` } : readNum0(text, kind, label));
 // Maintenance Days (tests 2960-2962): the phone app's setting (isoapp.js IsoApp.maint); the dashboard has none, so nothing moves there
@@ -1733,6 +1733,17 @@ class IsopodRoomCard extends RoomCardBase {
       const okKey = `${b.uid}\u0001${newName}\u0001${lnNow}`;
       // (asked again after Edit is closed and opened: the second Save is the same edit's)
       if (say && !(this._renameOk && this._renameOk.k === okKey && this._renameOk.ed === s.edBase)) { this._renameOk = { k: okKey, ed: s.edBase }; this._refuse(`Another Line Or Morph? ${say} Tap Save again to rename it.`); return; }
+    }
+    // (Stephen, Jan 1 2027: only the Line box changed, "Line C" → "Line A", no rename: a typo fix is allowed when no other
+    // bin of that morph, active or archived, already carries the new label; joining a line that exists is refused, lines
+    // never mix)
+    if (!renamed && !mixOn && "line" in ch && ch.line) {
+      const lnWas = String(base.line || nameLine(b.summary) || "").trim(), lnNow = String(ch.line).trim();
+      if (lnWas && lineKey(lnWas) !== lineKey(lnNow)) {
+        const me = binKey(b.summary, { ...base, line: lnNow });
+        const hit = this._items(I_BINS).find((x) => x.uid !== b.uid && !isMixed(parse(x.description)) && sameLine(me, binKey(x.summary, parse(x.description))));
+        if (hit) { this._refuse(`Lines Never Mix: ${b.summary} Is ${titleName(lnWas)} And Can't Join ${titleName(lnNow)} (${hit.summary})`); return; }
+      }
     }
     this._renameOk = null;
     // Added: a date (as the date box gives it), or the older "Dec 7" style already on a bin
