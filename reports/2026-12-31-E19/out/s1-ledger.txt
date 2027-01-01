@@ -1,0 +1,73 @@
+add: ✅ Added Dairy Cow. Care card and targets from the guide (Dairy Cow).
+add: ✅ Added Rubber Ducky. Care card and targets from the guide (Rubber Ducky).
+add: ✅ Added Magic Potion. Care card and targets from the guide (Magic Potion).
+add: ✅ Added Zebra. Care card and targets from the guide (Zebra).
+sale 2026-11-05 Sold Dairy Cow 10 $40: ✅ Logged: Nov 5, 2026 · Dairy Cow · Sold 10 · $40 · Count Now 300 
+sale 2026-11-20 Sold Rubber Ducky 5 $75: ✅ Logged: Nov 20 · Rubber Ducky · Sold 5 · $75 · 📦 Shipped Nov 20 · Heat Pack · USPS · $12 Shipping Charged · $9.15 Postage · Count Now 115 
+buy 2026-11-10 Substrate Leaf Litter $25.5: ✅ Logged: Nov 10 · General · Bought · $25.5 · Leaf Litter 
+sale 2026-12-03 Sold Dairy Cow 20 $70: ✅ Logged: Dec 3 · Dairy Cow · Sold 20 · $70 · 📦 Shipped Dec 3 · Heat Pack · UPS · $10 Shipping Charged · $8.50 Postage · Count Now 280 
+sale 2026-12-15 Sold Magic Potion 10 $120: ✅ Logged: Dec 15 · Magic Potion · Sold 10 · $120 · 📦 Shipped Dec 15 · Heat Pack · USPS · $11.20 Postage · Count Now 80 
+sale 2026-12-20 Traded Zebra 10 $: ✅ Logged: Dec 20, 2026 · Zebra · Traded 10 · Count Now 80 
+buy 2026-12-01 Supplies Cork Bark $18.99: ✅ Logged: Dec 1 · General · Bought · $18.99 · Cork Bark 
+sale 2027-01-04 Sold Dairy Cow 10 $40: ✅ Logged: Jan 4 · Dairy Cow · Sold 10 · $40 · Count Now 300 
+buy 2027-01-02 Food Fish Flakes $7.25: ✅ Logged: Jan 2 · General · Bought · $7.25 · Fish Flakes 
+DOA: ☠️ DOA Report Saved: 2 Arrived Dead · $24 Refund In Money
+
+== See All Money (ARC.MONEY.totals, what the summary row draws) ==
+2026-11: In 115 (ship 12) · Spent 44.26 (fees+postage 18.76, postage 9.15, buys 25.5) · Net 70.74 · items 15 · Avg 7.67
+ok   2026-11 matches by hand: In 115 · Spent 44.26 · Net 70.74
+BAD  2026-11 Avg Each is the animals' price: by hand 6.87 without the $12 shipping charged (Money says 7.67; with shipping it is 7.67)
+2026-12: In 190 (ship 10) · Spent 42.47 (fees+postage 23.48, postage 19.7, buys 18.99) · Net 147.53 · items 30 · Avg 6.33
+ok   2026-12 matches by hand: In 190 · Spent 42.47 · Net 147.53
+BAD  2026-12 Avg Each is the animals' price: by hand 6 without the $10 shipping charged (Money says 6.33; with shipping it is 6.33)
+2027-01: In 40 (ship 0) · Spent 31.25 (fees+postage 0, postage 0, buys 31.25) · Net 8.75 · items 10 · Avg 4
+ok   2027-01 matches by hand: In 40 · Spent 31.25 · Net 8.75
+2026: In 305 (ship 22) · Spent 86.73 (fees+postage 42.24, postage 28.85, buys 44.489999999999995) · Net 218.27 · items 45 · Avg 6.78
+ok   2026 matches by hand: In 305 · Spent 86.73 · Net 218.27
+BAD  2026 Avg Each is the animals' price: by hand 6.29 without the $22 shipping charged (Money says 6.78; with shipping it is 6.78)
+2027: In 40 (ship 0) · Spent 31.25 (fees+postage 0, postage 0, buys 31.25) · Net 8.75 · items 10 · Avg 4
+ok   2027 matches by hand: In 40 · Spent 31.25 · Net 8.75
+
+== Money tab tiles (read from the screen) ==
+2027-01: $40In↓ 79% vs Dec | $31Spent↓ 26% vs Dec | +$9Net↓ $138.78 vs Dec
+ok   2027-01 tiles = whole dollars of In 40 / Spent 31.25 / Net 8.75
+2026-12: $190In↑ 65% vs Nov | $42Spent↓ 4% vs Nov | +$148Net↑ $76.79 vs Nov
+ok   2026-12 tiles = whole dollars of In 190 / Spent 42.47 / Net 147.53
+2026-11: $115In2 Sales | $44Spent1 Purchase · 1 Fee | +$71NetThis Month
+ok   2026-11 tiles = whole dollars of In 115 / Spent 44.26 / Net 70.74
+
+== See All Money, the screen ==
+modal buttons: #mperbtn:January 2027 [mper=thisMonth]:This Month [mper=lastMonth]:Last Month [mper=thisYear]:This Year [mper=lastYear]:Last Year [mper=all]:All Time
+summary (This Month): In$40.00Spent$31.25Net+$8.75
+
+== Breeder Money (isocharts.breeder) ==
+2026: In 305 · Out 86.73 (buys 44.489999999999995, fees 13.39, postage 28.85, refunds 0) · Profit 218.27 · Sold 45
+   rows: Magic Potion: in 120 out 14.98 profit 105.02 sold 10 avg 12 | Dairy Cow: in 110 out 8.5 profit 101.5 sold 30 avg 3.67 | Rubber Ducky: in 75 out 18.76 profit 56.24 sold 5 avg 15 | Supplies And General: in 0 out 44.49 profit -44.49 sold 0 avg — | Zebra: in 0 out 0 profit 0 sold 0 avg —
+ok   Breeder Money 2026 = Money 2026 (In 305, Out 86.73, Profit 218.27)
+2027: In 40 · Out 31.25 (buys 7.25, fees 0, postage 0, refunds 24) · Profit 8.75 · Sold 10
+   rows: Dairy Cow: in 40 out 0 profit 40 sold 10 avg 4 | Supplies And General: in 0 out 7.25 profit -7.25 sold 0 avg — | Magic Potion: in 0 out 24 profit -24 sold 0 avg —
+ok   Breeder Money 2027 = Money 2027 (In 40, Out 31.25, Profit 8.75)
+all: In 345 · Out 117.98 (buys 51.739999999999995, fees 13.39, postage 28.85, refunds 24) · Profit 227.02 · Sold 55
+   rows: Dairy Cow: in 150 out 8.5 profit 141.5 sold 40 avg 3.75 | Magic Potion: in 120 out 38.98 profit 81.02 sold 10 avg 12 | Rubber Ducky: in 75 out 18.76 profit 56.24 sold 5 avg 15 | Supplies And General: in 0 out 51.74 profit -51.74 sold 0 avg — | Zebra: in 0 out 0 profit 0 sold 0 avg —
+BAD  Breeder Money Rubber Ducky Avg per animal: by hand $12.6 (75 less 12 shipping, / 5); it says $15
+
+== Money CSV (More › Export › Money) ==
+file: isopods-money-2027-01-10.csv · columns: Date | Kind | Bin | What | How Many | Amount | Fees | Category | Buyer / From | Platform | Status | Note | Shipping Charged | Postage Paid | Carrier | Tracking
+   2026-11-05 | Sale | Dairy Cow |  | 10 | 40 |  | Isopods | Ann | Facebook |  |  |  |  |  | 
+   2026-11-10 | Purchase | General | Leaf Litter |  | 25.5 |  | Substrate |  |  |  |  |  |  |  | 
+   2026-11-20 | Sale | Rubber Ducky |  | 5 | 75 | 9.61 | Isopods | Bo | eBay |  |  | 12 | 9.15 | USPS | 
+   2026-12-01 | Purchase | General | Cork Bark |  | 18.99 |  | Supplies |  |  |  |  |  |  |  | 
+   2026-12-03 | Sale | Dairy Cow |  | 20 | 70 |  | Isopods | Cy | eBay |  |  | 10 | 8.5 | UPS | 
+   2026-12-15 | Sale | Magic Potion |  | 10 | 120 | 3.78 | Isopods | Di | Etsy |  |  |  | 11.2 | USPS | 
+   2026-12-20 | Trade | Zebra |  | 10 | 0 |  | Isopods | Eve | Etsy |  |  |  |  |  | 
+   2027-01-02 | Purchase | General | Fish Flakes |  | 7.25 |  | Food |  |  |  |  |  |  |  | 
+   2027-01-04 | Sale | Dairy Cow |  | 10 | 40 |  | Isopods | Ann | Etsy |  |  |  |  |  | 
+   2027-01-10 | Refund | Magic Potion | Refund: Magic Potion |  | 24 |  | Refunds | Di | Etsy |  |  |  |  |  | 
+2026 from the CSV: gross 305 (shipping collected 22) · fees 13.39 · postage 28.85 · refunds 0 · purchases 44.49 · net 218.27
+ok   CSV 2026 totals = Money 2026 (net 218.27)
+2027 from the CSV: gross 40 (shipping collected 0) · fees 0 · postage 0 · refunds 24 · purchases 7.25 · net 8.75
+ok   CSV 2027 totals = Money 2027 (net 8.75)
+CSV has a totals row or a per-year file: no · file name: isopods-money-2027-01-10.csv
+
+errors: []
+4 BAD

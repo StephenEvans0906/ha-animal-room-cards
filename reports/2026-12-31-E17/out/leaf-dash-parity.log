@@ -1,0 +1,19 @@
+# E17 B: Leaflitter vs the dashboard Isopod Grove card, the same lists, Thu Dec 31 2026 12:00 Phoenix (/root/w/e17w)
+SAME app "2026-12-31: Misting: Dairy Cow, Rubber Ducky | Protein: Dairy Cow, Rubber Ducky, Zebra | Calcium: Dairy Cow, Rubber Ducky, Zebra | Top-Up: Dairy Cow, Rubber Ducky, Zebra | Sort Mancae: Dairy Cow | New Leaf Litter: Dairy Cow | Check Moss: Rubber Ducky"
+     dashboard "2026-12-31: Misting: Dairy Cow, Rubber Ducky | Protein: Dairy Cow, Rubber Ducky, Zebra | Calcium: Dairy Cow, Rubber Ducky, Zebra | Top-Up: Dairy Cow, Rubber Ducky, Zebra | Sort Mancae: Dairy Cow | New Leaf Litter: Dairy Cow | Check Moss: Rubber Ducky"
+SAME app "2027-01-01: "
+     dashboard "2027-01-01: "
+SAME app "2027-01-02: "
+     dashboard "2027-01-02: "
+SAME app "2027-01-03: "
+     dashboard "2027-01-03: "
+SAME app "2027-01-04: Misting: Zebra"
+     dashboard "2027-01-04: Misting: Zebra"
+SAME app "2027-01-05: "
+     dashboard "2027-01-05: "
+SAME app "2027-01-06: "
+     dashboard "2027-01-06: "
+SAME due now: app {"mist":["Dairy Cow","Rubber Ducky"],"protein":["Dairy Cow","Rubber Ducky","Zebra"],"calcium":["Dairy Cow","Rubber Ducky","Zebra"],"topup":["Dairy Cow","Rubber Ducky","Zebra"]} | dashboard {"mist":["Dairy Cow","Rubber Ducky"],"protein":["Dairy Cow","Rubber Ducky","Zebra"],"calcium":["Dairy Cow","Rubber Ducky","Zebra"],"topup":["Dairy Cow","Rubber Ducky","Zebra"]}
+Money tile: app "(the app draws Money on its own tab)" | dashboard "💰 MoneyInSpentNet This MonthIn$40$40$40Spent$4$4$4Net+$36+$36+$36This YearIn$40$40$40Spent$4$4$4Net+$36+$36+$36"
+Leaflitter Today (the app's own screen): "TodayLog All Due (14) Get A Reminder On Days Something Is Due?The phone reminds you once, on days a colony needs misting, protein, calcium or a top-up. Change the time in More.Turn On RemindersNot NowBy BinBy Job1 Of 15 DoneYour Bins3 BinsMark All DoneDairy CowMark All DoneMisted + FedDue TodayProtein (e.g. Fish Flakes)Overdue 4dCalcium (e.g. Cuttlebone)Overdue 7dTop Up Leaf LitterDue TodaySort Ma"
+0 DIFF rows

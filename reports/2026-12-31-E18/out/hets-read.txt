@@ -1,0 +1,24 @@
+ok   Morph "Normal" Hets "Pos Het Clown" → clown: 50 (want 50) · unknown [] · × Clown male: 25% Clown babies
+ok   Morph "Normal" Hets "Possible Het Clown" → clown: 50 (want 50) · unknown [] · × Clown male: 25% Clown babies
+FAIL Morph "Normal" Hets "Poss Het Clown" → clown: het (want 50) · unknown ["Poss"] · × Clown male: 50% Clown babies
+FAIL Morph "Normal" Hets "Pos. Het Clown" → clown: het (want 50) · unknown [] · × Clown male: 50% Clown babies
+FAIL Morph "Normal" Hets "Pos Clown" → clown: het (want 50) · unknown [] · × Clown male: 50% Clown babies
+FAIL Morph "Normal" Hets "Possible Clown" → clown: het (want 50) · unknown [] · × Clown male: 50% Clown babies
+ok   Morph "Normal" Hets "PH Clown" → clown: 50 (want 50) · unknown [] · × Clown male: 25% Clown babies
+ok   Morph "Normal" Hets "50% Het Clown" → clown: 50 (want 50) · unknown [] · × Clown male: 25% Clown babies
+ok   Morph "Normal" Hets "50% Pos Het Clown" → clown: 50 (want 50) · unknown [] · × Clown male: 25% Clown babies
+ok   Morph "Normal" Hets "66% Het Clown" → clown: 66 (want 66) · unknown [] · × Clown male: 33.33% Clown babies
+ok   Morph "Normal" Hets "66%Het Clown" → clown: 66 (want 66) · unknown [] · × Clown male: 33.33% Clown babies
+FAIL Morph "Normal" Hets "66 Het Clown" → clown: het (want 66) · unknown ["66"] · × Clown male: 50% Clown babies
+FAIL Morph "Normal" Hets "Het Clown 66%" → clown: het (want 66) · unknown [] · × Clown male: 50% Clown babies
+FAIL Morph "Normal" Hets "Het Clown (66%)" → clown: het (want 66) · unknown [] · × Clown male: 50% Clown babies
+FAIL Morph "Normal" Hets "Clown (66%)" → clown: het (want 66) · unknown [] · × Clown male: 50% Clown babies
+ok   Morph "Normal" Hets "67% Het Clown" → clown: 66 (want 66) · unknown [] · × Clown male: 33.33% Clown babies
+ok   Morph "Normal" Hets "33% Het Clown" → clown: 50 (want 50) · unknown [] · × Clown male: 25% Clown babies
+ok   Morph "Normal" Hets "100% Het Clown" → clown: het (want het) · unknown [] · × Clown male: 50% Clown babies
+ok   Morph "Normal" Hets "Het Clown" → clown: het (want het) · unknown [] · × Clown male: 50% Clown babies
+ok   Morph "Normal" Hets "Clown" → clown: het (want het) · unknown [] · × Clown male: 50% Clown babies
+ok   Morph "Pastel 66% Het Clown" Hets "" → clown: 66 (want 66) · unknown [] · × Clown male: 33.33% Clown babies
+ok   Morph "Pastel Pos Het Clown" Hets "" → clown: 50 (want 50) · unknown [] · × Clown male: 25% Clown babies
+FAIL Morph "Pastel Het Clown 66%" Hets "" → clown: het (want 66) · unknown [] · × Clown male: 50% Clown babies
+ok   Morph "Pastel ph Clown" Hets "" → clown: 50 (want 50) · unknown [] · × Clown male: 25% Clown babies

@@ -1,0 +1,12 @@
+# E17 A3: Money, Corkbark vs the Reptiles card, the same items, Dec 31 2026 (/root/w/e17w)
+Corkbark errors: none
+Corkbark Money tab (December): "MoneyDecember 2026$120In↓ 40% vs Nov$170Spent↑ $170.11 vs Nov−$50Net↓ $250.11 vs NovPurchaseSaleLatest🧊10 Small MiceDec 15 · Freezer−$25🧊10 Small MiceDec 14 · Freezer−$30🧊20 Small MiceDec 13 · Freezer−$60🧾TubsDec 12 · Supplies−$45.50See All Money ›2026$200JFMAMJJASONDInSpentBreakdownCategoryInSpentNetAnimal$120—+$120Freezer—$115−$115Supplies—$45.50−$45.50Fees—$9.61−$9.61LogAnimalsToday1, 1 Due"
+Corkbark model.money month {"in":120,"out":170.11,"net":-50.110000000000014} year {"in":320,"out":170.11,"net":149.89} all {"in":320,"out":270.11,"net":49.889999999999986}
+card Money tile: " 💰 MoneyInSpentNet This MonthIn$120$120$120Spent$170.11$170$170Net−$50.11−$50−$50This YearIn$320$320$320Spent$170.11$170$170Net+$149.89+$150+$150 Food Rate ≈$0/mo Details › "
+card MONEY.totals month {"in":120,"spent":170.11,"net":-50.110000000000014} year {"in":320,"spent":170.11,"net":149.89} all {"in":320,"spent":270.11,"net":49.889999999999986}
+card Money popup (This Month): "Money🧾 Purchase💵 Sale⚙✕ ‹December 2026›This MonthLast MonthThis YearLast YearAll TimeYearAll Time20262025MonthWhole YearJanuaryFebruaryMarchAprilMayJuneJulyAugustSeptemberOctoberNovemberDecemberIn$120.00Spent$170.11incl. $9.61 FeesNet−$50.11 ↓ 40% vs NovNone In Nov↓ $250.11 vs Nov 2 Sales · 4 Purchases · 2 Sold · Avg $120 Each⚠️ 3 Need A Look $200JFMAMJJASONDInSpentBreakdownTransactionsCategoryAnimalItemWhoPlatformShowAll (6)In (2)Out (4)CategoryInSpentNetAnimal$120$9.61$10+$110.39+$1102 Sales"
+SAME December In: app 120 | card 120
+SAME December Spent: app 170.11 | card 170.11
+SAME December Net: app -50.110000000000014 | card -50.110000000000014
+amounts on Corkbark's Money tab: $120 $170 $170.11 −$50 $250.11 −$25 −$30 −$60 −$45.50 $200 $120 +$120 $115 −$115 $45.50 −$45.50 $9.61 −$9.61
+amounts on the card's popup: $120.00 $170.11 $9.61 −$50.11 $250.11 $120 $200 $120 $9.61 $10 +$110.39 +$1102 $9.61 $115 −$1153 $45.50 $46 −$45

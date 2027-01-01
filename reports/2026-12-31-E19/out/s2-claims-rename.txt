@@ -1,0 +1,39 @@
+add: ✅ Added Rubber Duckie.
+add: ✅ Added Dairy Cow. Care card and targets from the guide (Dairy Cow).
+claims: 🔖 Claimed: Ann · 2 × Rubber Duckie
+claims: ⏸ Held For Bo Until Jan 15: 3 × Rubber Duckie
+claims: 💵 Paid: Cy · 1 × Rubber Duckie
+claims now: [["Ann","Rubber Duckie","claimed",2],["Bo","Rubber Duckie","held",3],["Cy","Rubber Duckie","paid",1]]
+Available List before: Dairy Cow: n 150 · ready 13 · claims 0 | Rubber Duckie: n 200 · ready 12 · claims 3
+
+Edit Bin rename Rubber Duckie → Rubber Ducky, Save: ⚠️ Another Line Or Morph? This makes Rubber Duckie Rubber Ducky: its animals will be sold and split as Rubber Ducky. Tap Save again to rename it.
+Save again: ✅ Saved: Rubber Ducky · Renamed From Rubber Duckie · 2 Log Entries Moved
+bins: Rubber Ducky, Dairy Cow
+claims after: [["Ann","Rubber Duckie","claimed",2],["Bo","Rubber Duckie","held",3],["Cy","Rubber Duckie","paid",1]]
+Available List after: Rubber Ducky: n 200 · ready 18 · claims 0 | Dairy Cow: n 150 · ready 13 · claims 0
+BAD  the 3 claims follow the renamed line (claims on Rubber Ducky: 0)
+BAD  Ready stays as before the rename (12 → 18): the 6 claimed starters stay off Ready
+sales now on: 2027-01-02 Rubber Ducky $35
+ok   the sale moved with the rename (Money's bin is Rubber Ducky)
+colony page claim chip: (none)
+BAD  the renamed colony's page shows its 🔖 claims chip
+Cy's paid claim › 📦 Log Sale: refused: ⚠️ Rubber Duckie Has No Active Bin To Sell From
+BAD  the paid claim's Log Sale opens the Sale form on the renamed bin
+Claims And Holds: Rubber Ducky sheet: 
+buyer book keys: ann, bo, cy
+
+Split 60 of Rubber Ducky into a new bin: ✅ Split 60 From Rubber Ducky Into Rubber Ducky #2 (New Bin) · Rubber Ducky Now 140
+bins: Rubber Ducky 140, Dairy Cow 150, Rubber Ducky #2 60
+Available List after split: Rubber Ducky: n 200 · ready 18 · claims 0 | Dairy Cow: n 150 · ready 13 · claims 0
+sales: Rubber Ducky
+
+== Dec 31 'One line' decision: Main / Backup bins of one morph ==
+add: ✅ Added Magic Potion Main.
+add: ✅ Added Magic Potion Backup.
+Available List: Rubber Ducky: n 200 · ready 18 · claims 0 | Dairy Cow: n 150 · ready 13 · claims 0 | Magic Potion Main: n 30 · ready 1 · claims 0 | Magic Potion Backup: n 25 · ready 0 · claims 0
+Magic Potion is 2 Available List line(s): Magic Potion Main (ready 1, keeps 20 back), Magic Potion Backup (ready 0, keeps 20 back)
+BAD  Main and Backup are one line on the Available List (owner: 'One line'): 55 animals, one breeding group kept back
+Breeder Money rows: Magic Potion Backup in 40 sold 5 | Magic Potion Main in 40 sold 5
+BAD  Breeder Money keeps one Magic Potion row for one line's two bins
+errors: []
+6 BAD

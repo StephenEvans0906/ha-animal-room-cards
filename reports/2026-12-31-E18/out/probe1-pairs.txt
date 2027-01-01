@@ -1,0 +1,124 @@
+{"clown":"het"} x {"clown":"het"}
+       75% Normal [66% Possible Het Clown] 
+       25% Clown  
+{"clown":"vis"} x {"clown":"het"}
+       50% Clown  
+       50% Normal [Het Clown] 
+{"clown":"66"} x {"clown":"66"}
+    88.89% Normal [50% Possible Het Clown] 
+    11.11% Clown  
+{"clown":"het"} x {"clown":"66"}
+    83.33% Normal [60% Possible Het Clown] 
+    16.67% Clown  
+{"clown":"66"} x {"clown":"50"}
+    91.67% Normal [45% Possible Het Clown] 
+     8.33% Clown  
+{"clown":"66"} x {}
+      100% Normal [33% Possible Het Clown] 
+{"pastel":"1"} x {"pastel":"1"}
+       50% Pastel  
+       25% Normal  
+       25% Super Pastel  
+{"spider":"1"} x {"spider":"1"}
+       50% Spider  
+       25% Normal  
+       25% Spider (Homozygous)  
+  WARN Spider carries the wobble: a head tremor and balance problem seen in spider morphs, from barely there to severe. Many breeders won't work with it.
+{"champagne":"1"} x {"champagne":"1"}
+       50% Champagne  
+       25% Champagne (Homozygous)  
+       25% Normal  
+  WARN Both parents carry Champagne: a quarter of the eggs would be super Champagne, which is reported not to survive.
+  WARN Champagne can wobble too, and the super form (Champagne × Champagne) is reported not to survive. Many breeders avoid pairing two Champagnes.
+{"champagne":"2"} x {}
+      100% Champagne  
+  WARN Champagne can wobble too, and the super form (Champagne × Champagne) is reported not to survive. Many breeders avoid pairing two Champagnes.
+{"mojave":"1"} x {"lesser":"1"}
+       25% Lesser  
+       25% Mojave  
+       25% Mojave Lesser (Blue-Eyed Leucistic)  
+       25% Normal  
+  NOTE Two BEL complex genes together (Mojave, Lesser, Butter, Russo, or a super of one) make a B
+{"mojave":"1","lesser":"1"} x {}
+       50% Lesser  
+       50% Mojave  
+{"mojave":"1"} x {"phantom":"1"}
+       25% Mojave  
+       25% Normal  
+       25% Phantom  
+       25% Purple Passion  (Mojave Phantom)
+{"fire":"1"} x {"fire":"1"}
+       50% Fire  
+       25% Black-Eyed Leucistic  
+       25% Normal  
+{"yellowbelly":"1"} x {"yellowbelly":"1"}
+       50% Yellow Belly  
+       25% Ivory  
+       25% Normal  
+{"cinnamon":"1"} x {"cinnamon":"1"}
+       50% Cinnamon  
+       25% Normal  
+       25% Super Cinnamon  
+{"blackpastel":"1"} x {"cinnamon":"1"}
+       25% Black Pastel  
+       25% Cinnamon  
+       25% Cinnamon Black Pastel  
+       25% Normal  
+{"spider":"1","pastel":"1"} x {"pastel":"1"}
+       25% Bumblebee  (Spider + Pastel)
+       25% Pastel  
+     12.5% Killer Bee  (Spider + Super Pastel)
+     12.5% Normal  
+     12.5% Spider  
+     12.5% Super Pastel  
+  WARN Spider carries the wobble: a head tremor and balance problem seen in spider morphs, from barely there to severe. Many breeders won't work with it.
+{"albino":"vis"} x {"axanthic":"vis"}
+      100% Normal [Het Albino, Het Axanthic] 
+  NOTE Axanthic (VPI) is one of several axanthic lines. TSK, Jolliff and MJ axanthic are separate
+{"albino":"het","axanthic":"het"} x {"albino":"het","axanthic":"het"}
+    56.25% Normal [66% Possible Het Albino, 66% Possible Het Axanthic] 
+    18.75% Albino [66% Possible Het Axanthic] 
+    18.75% Axanthic [66% Possible Het Albino] 
+     6.25% Snow  (Albino + Axanthic)
+  NOTE Axanthic (VPI) is one of several axanthic lines. TSK, Jolliff and MJ axanthic are separate
+{"albino":"vis"} x {"lavender":"vis"}
+      100% Normal [Het Albino, Het Lavender Albino] 
+  NOTE Lavender Albino is a different gene from Albino: an Albino × Lavender Albino baby looks no
+{"tremper":"het"} x {"bell":"het"}
+      100% Normal [50% Possible Het Tremper Albino, 50% Possible Het Bell Albino] 
+  NOTE Tremper, Bell and Rainwater Albino are separate genes that don't work together: a baby fro
+{"tremper":"vis"} x {"bell":"vis"}
+      100% Normal [Het Tremper Albino, Het Bell Albino] 
+  NOTE Tremper, Bell and Rainwater Albino are separate genes that don't work together: a baby fro
+{"macksnow":"1"} x {"macksnow":"1"}
+       50% Mack Snow  
+       25% Normal  
+       25% Super Snow  
+{"macksnow":"1","eclipse":"het"} x {"macksnow":"1","eclipse":"vis"}
+       25% Mack Snow [Het Eclipse] 
+       25% Mack Snow Eclipse  
+     12.5% Eclipse  
+     12.5% Normal [Het Eclipse] 
+     12.5% Super Snow [Het Eclipse] 
+     12.5% Total Eclipse  (Super Snow + Eclipse)
+{"tremper":"vis","eclipse":"vis","blizzard":"vis"} x {"tremper":"vis","eclipse":"vis","blizzard":"vis"}
+      100% Raptor Blizzard  (Tremper Albino + Eclipse)
+{"tremper":"vis","eclipse":"vis","macksnow":"2"} x {"tremper":"vis","eclipse":"vis","macksnow":"2"}
+      100% Raptor Super Snow  (Tremper Albino + Eclipse)
+{"enigma":"1"} x {"enigma":"1"}
+       50% Enigma  
+       25% Enigma (Homozygous)  
+       25% Normal  
+  WARN Enigma comes with Enigma Syndrome: circling, stargazing, head tilt and trouble catching food, mild in some geckos and severe in others. Many breeders won't work with it.
+{"lemonfrost":"1"} x {"macksnow":"1"}
+       25% Lemon Frost  
+       25% Mack Snow  
+       25% Mack Snow Lemon Frost  
+       25% Normal  
+  WARN Lemon Frost geckos often grow white skin tumors (iridophoroma) as they age, and supers are more affected.
+{"wy":"1"} x {"enigma":"1"}
+       25% Enigma  
+       25% Enigma White & Yellow  
+       25% Normal  
+       25% White & Yellow  
+  WARN Enigma comes with Enigma Syndrome: circling, stargazing, head tilt and trouble catching food, mild in some geckos and severe in others. Many breeders won't work with it.

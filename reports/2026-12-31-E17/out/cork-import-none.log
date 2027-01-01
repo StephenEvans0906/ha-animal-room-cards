@@ -1,0 +1,4 @@
+sheet: Import A Spreadsheetanimals.csv🦎 A List Of Animals🦎 2 New Animals: Tumbleweed, PepperColumns Read: Name, Species, Feeding Mode, Feeds EveryAdds to what's on this phone; nothing is replaced. Undo tak
+tapped: 📥 Import 2
+toast: ✅ Imported 2 Animals
+stored: [{"name":"Tumbleweed","feedMode":"none"},{"name":"Pepper","feedMode":"schedule","feedDays":10}]

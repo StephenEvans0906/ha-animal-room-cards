@@ -1,0 +1,17 @@
+waiting for Rubber Duckie: 1
+colony page before: ⏳ 1 Waiting Colonies Today Log Money More Log Rubber Duckie 🕯️ Rubber Duckie New Misted + Fed Protein (e.g. Fish Flakes) Calcium (e.g. Cuttlebone) Top Up Leaf Litter Looks Fine Sale Overview Growth History Details ⏳ 1 Waiting
+rename: ✅ Saved: Rubber Ducky · Renamed From Rubber Duckie · 1 Log Entry Moved
+colony page after: (no waiting chip)
+BAD  Fay's wait follows the renamed bin (⏳ Waiting chip on Rubber Ducky)
+Fay's wants now: ["Rubber Duckie"]
+
+== Line box change ==
+Line A: ✅ Saved: Dairy Cow
+Available List: Rubber Ducky ready 18 | Dairy Cow (A) ready 13
+claim: 💵 Paid: Gus · 2 × Dairy Cow (A)
+claims: [["Gus","Dairy Cow (A)"]]
+Line box 'A' → 'Line A' (same line): ✅ Saved: Dairy Cow
+line now: Dairy Cow (Line A) · claims on it: 1
+ok   "A" and "Line A" are one line (R9): Gus's paid claim stays on it
+errors: []
+1 BAD

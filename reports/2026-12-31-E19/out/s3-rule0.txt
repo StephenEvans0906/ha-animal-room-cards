@@ -1,0 +1,27 @@
+== Siphon ==
+sale 2026-12-05 Ember Tetras $20 (Platform box when the form opened: ""): ✅ Logged: Sat, Dec 5 · Sale · Black Rose · 4 Ember Tetras · $20
+sale 2026-12-12 Ember Tetras $10 (Platform box when the form opened: "AquaBid"): ✅ Logged: Sat, Dec 12 · Sale · Black Rose · 2 Ember Tetras · $10
+BAD  Siphon: a new sale's Platform box opens empty (it opened with "AquaBid", the last sale's platform)
+buy: ✅ Logged: Thu, Dec 10 · Purchase · Fish Food · $12.75
+saved sales: 2026-12-05 Ember Tetras $20 fee 2.5 platform "AquaBid" | 2026-12-12 Ember Tetras $10 fee 0 platform "AquaBid"
+Money 2026: In 30 · Spent 15.25 · Net 14.75 · Avg 5
+CSV siphon-money-2026.csv columns: Date | Kind | Tank | What | Qty | Amount $ | Fee $ | Category | Buyer | Platform | From | Status | Note
+   2026-12-05 | Sale | Black Rose | Ember Tetras | 4 | 20 | 2.5 | Fish | Ann | AquaBid |  |  | 
+   2026-12-10 | Purchase | No Tank | Fish Food |  | 12.75 |  | Other |  |  |  |  | 
+   2026-12-12 | Sale | Black Rose | Ember Tetras | 2 | 10 |  | Fish | Bo | AquaBid |  |  | 
+ok   Siphon CSV 2026 sums (gross 30, fees 2.5, purchases 12.75) = Money 2026 (In 30, Spent 15.25)
+
+== Corkbark ==
+sale 2026-12-03 Ball Python Hatchling $150: ✅ Sale Logged: Ball Python Hatchling $150
+sale 2026-11-20 Ball Python Hatchling $175.5: ✅ Sale Logged: Ball Python Hatchling $175.50
+buy 2026-12-08 Heat Mat $32.99: ✅ Purchase Logged: Heat Mat $32.99
+Corkbark model money keys: month, year, all, spends, sales
+CSV columns: Date | Type | What | Category | Animal | How Many | Amount ($) | Fees ($) | Buyer | Note
+   2026-12-08 | Purchase | Heat Mat | Supplies |  |  | 32.99 |  |  | 
+   2026-12-03 | Sale | Ball Python Hatchling | Animal |  | 1 | 150.00 | 12.40 | Cy | 
+   2026-11-20 | Sale | Ball Python Hatchling | Animal |  | 1 | 175.50 |  | Di | 
+Corkbark CSV 2026: gross 325.5 · fees 12.4 · purchases 32.99 · net 280.11
+ok   Corkbark CSV 2026 = by hand (In 325.5, Spent 45.39)
+Corkbark Money tiles (Dec 2026): $150In↓ 15% vs Nov | $45Spent↑ $45.39 vs Nov | +$105Net↓ $70.89 vs Nov
+ok   Corkbark Dec tiles: In $150, Spent $45 (32.99 + 12.40)
+1 BAD

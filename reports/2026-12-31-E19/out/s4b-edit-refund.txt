@@ -1,0 +1,4 @@
+DOA: ☠️ DOA Report Saved: 10 Arrived Dead · $40 Refund In Money
+Edit Entry Total 40 → 15: ✅ Saved: Jan 10 · Zebra · Sold 10 · $15 · → Ann
+Money: In 15 · Spent 40 (refund 40) · Net -25
+BAD  the refund ($40) is now more than the sale ($15); the DOA form would refuse this

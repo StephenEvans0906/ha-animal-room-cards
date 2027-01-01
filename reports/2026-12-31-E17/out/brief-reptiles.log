@@ -1,0 +1,16 @@
+# E17 D: Morning Brief "On Target" vs Corkbark's rows (/root/w/e17w)
+
+## 21:00 Phoenix · brief: On Target 1/3; lines ["Cy: 80.0°F (target 70–76°F) · 55.0% RH (target 60–70%)"]
+   Ada 73°F 65%: Corkbark "In Range" (ramp) | brief's readSensor inT true inH true (night)
+   Bo 73°F 65%: Corkbark "Too Cold · A Bit Humid" (ramp) | brief's readSensor inT null inH null (night)
+   Cy 80°F 55%: Corkbark "In Range" (ramp) | brief's readSensor inT false inH false (night)
+
+## 23:00 Phoenix · brief: On Target 1/3; lines ["Cy: 80.0°F (target 70–76°F) · 55.0% RH (target 60–70%)"]
+   Ada 73°F 65%: Corkbark "In Range" (night) | brief's readSensor inT true inH true (night)
+   Bo 73°F 65%: Corkbark "(no words: no range now)" (night) | brief's readSensor inT null inH null (night)
+   Cy 80°F 55%: Corkbark "Too Hot · A Bit Dry" (night) | brief's readSensor inT false inH false (night)
+
+## 08:30 Phoenix · brief: On Target 1/3; lines ["Ada: 73.0°F (target 78–88°F) · 65.0% RH (target 50–60%)","Bo: 73.0°F (target 78–88°F) · 65.0% RH (target 50–60%)"]
+   Ada 73°F 65%: Corkbark "In Range" (ramp) | brief's readSensor inT false inH false (day)
+   Bo 73°F 65%: Corkbark "Too Cold · A Bit Humid" (ramp) | brief's readSensor inT false inH false (day)
+   Cy 80°F 55%: Corkbark "In Range" (ramp) | brief's readSensor inT true inH true (day)

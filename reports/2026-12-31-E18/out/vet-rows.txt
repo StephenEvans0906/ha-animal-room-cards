@@ -1,0 +1,1 @@
+Vet Sheet rows: [["Species","Ball Python"],["Morph","Pastel Mojave"],["Hets","66% Het Clown"],["Sex","Female"],["Type","Snake"],["Life Stage","Hatchling"],["Hatched","Apr 20, 2026 (Age 1 Month)"],["Owned Since","Apr 20, 2026 (1 Month)"],["Breeder / Source","Own Breeding"],["Current Weight","Not Weighed Yet"],["Feeding","Every 7 Days"]]

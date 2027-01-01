@@ -1,0 +1,41 @@
+Ball Python: guide inc {"days":[55,60],"f":[88,90]} unc-inc true
+   86°F → About At 88–90°F: 55–60 Days · 86°F Is Outside The Guide's Range (2026-06-25..2026-06-30) [outside]
+   88°F → About At 88–90°F: 55–60 Days (2026-06-25..2026-06-30)
+   89°F → About At 88–90°F: 55–60 Days (2026-06-25..2026-06-30)
+   90°F → About At 88–90°F: 55–60 Days (2026-06-25..2026-06-30)
+   91°F → About At 88–90°F: 55–60 Days · 91°F Is Outside The Guide's Range (2026-06-25..2026-06-30) [outside]
+   no temp  → About At 88–90°F: 55–60 Days (2026-06-25..2026-06-30)
+Leopard Gecko: guide inc {"byTemp":[{"f":[79,81],"days":[55,65]},{"f":[82,85],"days":[45,55]},{"f":[86,88],"days":[35,45]}]} unc-inc true
+   78°F → About At 79–81°F: 55–65 Days · 78°F Is Outside The Guide's Range (2026-06-25..2026-07-05) [outside]
+   80°F → About At 79–81°F: 55–65 Days (2026-06-25..2026-07-05)
+   81°F → About At 79–81°F: 55–65 Days (2026-06-25..2026-07-05)
+   81.5°F → About At 79–81°F: 55–65 Days · 81.5°F Is Outside The Guide's Range (2026-06-25..2026-07-05) [outside]
+   82°F → About At 82–85°F: 45–55 Days (2026-06-15..2026-06-25)
+   84°F → About At 82–85°F: 45–55 Days (2026-06-15..2026-06-25)
+   85.5°F → About At 82–85°F: 45–55 Days · 85.5°F Is Outside The Guide's Range (2026-06-15..2026-06-25) [outside]
+   86°F → About At 86–88°F: 35–45 Days (2026-06-05..2026-06-15)
+   87°F → About At 86–88°F: 35–45 Days (2026-06-05..2026-06-15)
+   88°F → About At 86–88°F: 35–45 Days (2026-06-05..2026-06-15)
+   90°F → About At 86–88°F: 35–45 Days · 90°F Is Outside The Guide's Range (2026-06-05..2026-06-15) [outside]
+   no temp  → About 35–65 Days (Depends On The Temperature) (2026-06-05..2026-07-05)
+Corn Snake: guide inc {"days":[55,65],"f":[78,82]} unc-inc true
+   76°F → About At 78–82°F: 55–65 Days · 76°F Is Outside The Guide's Range (2026-06-25..2026-07-05) [outside]
+   78°F → About At 78–82°F: 55–65 Days (2026-06-25..2026-07-05)
+   80°F → About At 78–82°F: 55–65 Days (2026-06-25..2026-07-05)
+   82°F → About At 78–82°F: 55–65 Days (2026-06-25..2026-07-05)
+   84°F → About At 78–82°F: 55–65 Days · 84°F Is Outside The Guide's Range (2026-06-25..2026-07-05) [outside]
+   no temp  → About At 78–82°F: 55–65 Days (2026-06-25..2026-07-05)
+Crested Gecko: guide inc {"days":[60,90],"f":[72,78]} unc-inc true
+   68°F → About At 72–78°F: 60–90 Days · 68°F Is Outside The Guide's Range (2026-06-30..2026-07-30) [outside]
+   72°F → About At 72–78°F: 60–90 Days (2026-06-30..2026-07-30)
+   76°F → About At 72–78°F: 60–90 Days (2026-06-30..2026-07-30)
+   78°F → About At 72–78°F: 60–90 Days (2026-06-30..2026-07-30)
+   80°F → About At 72–78°F: 60–90 Days · 80°F Is Outside The Guide's Range (2026-06-30..2026-07-30) [outside]
+   no temp  → About At 72–78°F: 60–90 Days (2026-06-30..2026-07-30)
+Bearded Dragon: guide inc {"days":[55,75],"f":[82,86]} unc-inc true
+   80°F → About At 82–86°F: 55–75 Days · 80°F Is Outside The Guide's Range (2026-06-25..2026-07-15) [outside]
+   82°F → About At 82–86°F: 55–75 Days (2026-06-25..2026-07-15)
+   84°F → About At 82–86°F: 55–75 Days (2026-06-25..2026-07-15)
+   86°F → About At 82–86°F: 55–75 Days (2026-06-25..2026-07-15)
+   88°F → About At 82–86°F: 55–75 Days · 88°F Is Outside The Guide's Range (2026-06-25..2026-07-15) [outside]
+   no temp  → About At 82–86°F: 55–75 Days (2026-06-25..2026-07-15)

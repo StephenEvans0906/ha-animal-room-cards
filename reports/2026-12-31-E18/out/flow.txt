@@ -1,0 +1,37 @@
+Animals saved: Peach [Ball Python · guide - · Pastel / Het Clown] | Rex [Ball Python · guide - · Mojave / Het Clown] | Gigi [Leopard Gecko · guide - · Tangerine Mack Snow / Het Tremper] | Leo [Leopard Gecko · guide - · Tremper Albino / -] | Maize [Corn Snake · guide - · Amel / Het Anery] | Pops [Corn Snake · guide - · Anery / Het Amel]
+Peach Log Pairing: father options Pick The Male / Rex / Not One Of Mine (Type The Name), picked "Rex"
+toast: ✅ Logged: Peach Paired With Rex
+Breeding: Current Pairings (1)💞 Peach × RexPaired Since Today · No Locks Logged Yet🧬 Odds🔒 LockGravid🧬Genetics CalculatorWhat a pairing's babies can be, with their odds›Eggs and hatchlings don't count toward the free limit. A hatchling counts once you add it as an animal.
+ok   BP pairing row has 🧬 Odds
+Odds screen: Ball PythonLeopard GeckoFemale · PeachPastel Het Clown🔄 Change Animal🧬 Edit Genes×Male · RexMojave Het Clown🔄 Change Animal🧬 Edit GenesStart OverPossible Babies (8)Mojave66% Possible Het Clown18.75%3 In 16Normal66% Possible Het Clown18.75%3 In 16Pastel66% Possible Het Clown18.75%3 In 16Pastel Mojave66% Possible Het Clown18.75%3 In 16Clown6.25%1 In 16Mojave Clown6.25%1 In 16Pastel Clown6.25%1 In 16Pastel Mojave Clown6.25%1 In 16Each percentage is that baby's share of a clutch on average; a real clutch can come out differently. A possible het counts as the chance it really is het.
+Clutch: father "Rex"
+toast: ✅ Logged: Peach Clutch Laid · 6 Eggs
+Clutch page: Incubating: Day 57Peach × Rex · Typical Range Unknown🔦Candled➖Egg Loss🐣HatchedLaidJul 1, 2026IncubatingDay 57MotherPeachFatherRexEggs Laid6Good6Slugs / Infertile0Hatched0Still Incubating6 EggsIncubator89°FHatch WindowTypical Range UnknownExpected HatchNot SetHistoryJul 1Clutch Laid · 6 Eggs · Father Rex · 89°F
+hatch toast: ✅ Logged: 6 Hatched From Peach's Clutch
+Hatchlings sheet: Hatchlings: Peach × RexEach one is added with Ball Python, Peach as mother, Rex as father and Today as its hatch day. Change any name first.Parents' morphs: Peach: Pastel Het Clown · Rex: Mojave Het Clown. Leave Morph empty until you know it.NameMorph (Optional)SexUnknownMaleFemaleHets (Optional)➕ Add Hatchling #1NameMorph (Optional)SexUnknownMaleFemaleHets (Optional)➕ Add Hatchling #2NameMorph (Optional)SexUnknownMaleFemaleHets (Optional)➕ Add Hatchling #3NameMorph (Optional)SexUnknownMaleFemaleHets (Optional)➕ Add Hatchling #4NameMorph (Optional)SexUnknownMaleFemaleHets (Optional)➕ Add Hatchling #5NameMorph (Optional)SexUnknownMaleFemaleHets (Optional)➕ Add Hatchling #6Cancel➕ Add All 6
+Morph picks offered: Normal / Pastel / Mojave
+Hets boxes prefilled: "", "", "", "", "", ""
+FAIL BP Pastel Het Clown × Mojave Het Clown: the hatchlings' Hets start with 66% Possible Het Clown (the calculator knows it)
+make all toast: ✅ Added 6 Hatchlings From Peach's Clutch
+  hatchling Hatchling #1: morph "Pastel Mojave" hets "" sex "Female" dam true sire true sireName "" lineage "Peach × Rex" hatched 2026-08-26 acquired 2026-08-26 source "Own Breeding" species "Ball Python" guide ""
+  hatchling Hatchling #2: morph "" hets "" sex "" dam true sire true sireName "" lineage "Peach × Rex" hatched 2026-08-26 acquired 2026-08-26 source "Own Breeding" species "Ball Python" guide ""
+  hatchling Hatchling #3: morph "" hets "" sex "" dam true sire true sireName "" lineage "Peach × Rex" hatched 2026-08-26 acquired 2026-08-26 source "Own Breeding" species "Ball Python" guide ""
+  hatchling Hatchling #4: morph "" hets "" sex "" dam true sire true sireName "" lineage "Peach × Rex" hatched 2026-08-26 acquired 2026-08-26 source "Own Breeding" species "Ball Python" guide ""
+  hatchling Hatchling #5: morph "" hets "" sex "" dam true sire true sireName "" lineage "Peach × Rex" hatched 2026-08-26 acquired 2026-08-26 source "Own Breeding" species "Ball Python" guide ""
+  hatchling Hatchling #6: morph "" hets "" sex "" dam true sire true sireName "" lineage "Peach × Rex" hatched 2026-08-26 acquired 2026-08-26 source "Own Breeding" species "Ball Python" guide ""
+Holdback Hatchling #1 × her father Rex: Ball PythonLeopard GeckoFemale · Hatchling #1Pastel Mojave🔄 Change Animal🧬 Edit Genes×Male · RexMojave Het Clown🔄 Change Animal🧬 Edit GenesStart OverPossible Babies (6)Mojave50% Possible Het Clown25%1 In 4Pastel Mojave50% Possible Het Clown25%1 In 4Normal50% Possible Het Clown12.5%1 In 8Pastel50% Possible Het Clown12.5%1 In 8Pastel Super Mojave (Blue-Eyed Leucistic)50% Possible Het Clown12.5%1 In 8Super Mojave (Blue-Eyed Leucistic)50% Possible Het Clown12.5%1 In 8💡 Two BEL complex genes together (Mojave, Lesser, Butter, Russo, or a super of one) make a Blue-Eyed Leucistic: all white with 
+🧬 Gigi × Leo: Ball PythonLeopard GeckoFemale · GigiMack Snow Het Tremper AlbinoNot In The Gene List: Tangerine. Add any gene that's missing with Edit Genes.🔄 Change Animal🧬 Edit Genes×Male · LeoTremper Albino🔄 Change Animal🧬 Edit GenesStart OverPossible Babies (4)Mack SnowHet Tremper Albino25%1 In 4Mack Snow Tremper Albino25%1 In 4NormalHet Tremper Albino25%1 In 4Tremper Albino25%1 In 4Each percentage is that baby's share of a clutch on average; a real clutch can come out differently. A possible het count · toast: ✅ Added 6 Hatchlings From Peach's Clutch
+🧬 Maize × Pops: Ball PythonLeopard GeckoFemaleNormal🦎 Pick An Animal🧬 Edit Genes×MaleNormal🦎 Pick An Animal🧬 Edit GenesPossible Babies (1)No genes picked yet: every baby is Normal. Pick the animals or edit their genes.Normal100%1 In 1Each percentage is that baby's share of a clutch on average; a real clutch can come out differently. A possible het counts as the chance it really is het. · toast: The Genetics Calculator Knows Ball Pythons And Leopard Geckos So Far
+Breeding with a corn snake pairing: Current Pairings (1)💞 Maize × PopsPaired Since Today · No Locks Logged Yet🔒 LockGravidSeasonsThis Season (2026)Hatch Rate 100%1 Clutch · 1 Female · 6 Eggs · 6 Good · 0 Slugs · 6 Hatched Or Born🥚 Peach × Rex · 6 EggsLaid Jul 1 · 6 Of 6 Hatched🧬Genetics CalculatorWhat a pairing's babies can be, with their odds›Eggs and hatchlings don't count toward the free limit. A hatchling counts once you add it as an animal.
+ok   corn snake pairing has no 🧬 Odds button (calculator doesn't know corn snakes)
+  species typed "BP" → saved species "BP" guide "" · calculator knows it as "(nothing)"
+  species typed "Royal Python" → saved species "Royal Python" guide "" · calculator knows it as "bp"
+  species typed "Python regius" → saved species "Python Regius" guide "" · calculator knows it as "bp"
+  species typed "Ball python (Pastel)" → saved species "Ball Python (Pastel)" guide "" · calculator knows it as "bp"
+  species typed "Ball-Python" → saved species "Ball-Python" guide "" · calculator knows it as "(nothing)"
+  species typed "Leo" → saved species "Leo" guide "" · calculator knows it as "(nothing)"
+  species typed "Leopard gecko" → saved species "Leopard Gecko" guide "" · calculator knows it as "leo"
+  species typed "Eublepharis macularius" → saved species "Eublepharis Macularius" guide "" · calculator knows it as "leo"
+  species typed "Leopard Gecko (Eublepharis)" → saved species "Leopard Gecko (Eublepharis)" guide "" · calculator knows it as "leo"
+  species typed "Ball Pythons" → saved species "Ball Pythons" guide "" · calculator knows it as "bp"
+errors: []

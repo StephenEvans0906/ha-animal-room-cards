@@ -1,0 +1,20 @@
+12 cash sales: 36 taps and 36 boxes (3.0 taps + 3.0 boxes a sale); the form closes after each Save (no Save And Add Another)
+the Platform box when each expo sale opened: ["eBay","eBay","eBay","eBay","eBay","eBay","eBay","eBay","eBay","eBay","eBay","eBay"]
+BAD  expo cash sales are saved with no platform (saved: ["eBay"] on 13 of 13)
+after clearing Platform on one sale, the next sale's Platform box: "eBay"
+January so far: In 440 · Spent 10.4 · 14 sales · Sold 135 · Avg 3.26
+Money periods offered: ["PRESETS","personName","preset","presetOf","inPer"] · a day can't be picked (quick periods: This Month, Last Month, This Year, Last Year, All Time)
+Sale form boxes: stype swhat sqty sprice sbuyer splatform sfee scat sfor snote sh_date sh_pack sh_car sh_trk sh_in sh_post sdate
+Bin box is a single SELECT (one bin)
+Traded: Total box shown: true label "Total Received $ (Optional)"
+trade saved: ✅ Logged: Jan 9 · Zebra · Traded 10 · $30 · Count Now 120
+the trade in Money: price 30 · counts In: 30
+Purchase categories: Isopods, Supplies, Food, Substrate, Enclosure, Other
+
+== Edit Entry on a shipped sale ==
+Edit Entry opens: true price box 40 · shipping boxes in Edit Entry: false
+saved: ✅ Saved: Jan 9 · Dairy Cow · Sold 10 · $8 · → Ship Sam
+after: Total 8 · Shipping Charged 12 · Postage 9 → the animals read as $-4
+BAD  Edit Entry refuses a Total below the sale's Shipping Charged (the Sale form refuses it: "Shipping Charged Can't Be More Than Total Received")
+errors: []
+2 BAD

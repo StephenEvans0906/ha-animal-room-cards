@@ -1,0 +1,16 @@
+Animals CSV header: ﻿Name,Species,Morph,Sex,Hets,Acquired,Feeds Every (Days),Prey,Freezer Feeder,Enclosure,Breeder / Source,Last Fed,Last Shed,Weight (g),Weight (oz),Archived,Notes,Day Temps,Night Temps,Humidity,Lineage,Enclosure Type,Enclosure Size,Feeding Mode,Last Weighed,Care Targets
+Hatchling #1 row: Hatchling #1,Ball Python,Pastel Mojave,Female,66% Het Clown,2026-04-20,7,,,,Own Breeding,,,,,,,,,,Peach × Rex,,,Schedule,,
+FAIL the Animals CSV has a hatch date column
+FAIL the Animals CSV names the parents (or a lineage that the import reads back as the parents)
+  after import Hatchling #1: {"acquired":"2026-04-20","morph":"Pastel Mojave","hets":"66% Het Clown","sex":"Female","lineage":"Peach × Rex","source":"Own Breeding"}
+FAIL Hatchling #1: hatch date survives Export → Animals CSV → Import :: 2026-04-20 → undefined
+  after import Hatchling #2: {"acquired":"2026-04-20","morph":"Clown","sex":"Male","lineage":"Peach × Outside Male","source":"Own Breeding"}
+FAIL Hatchling #2: hatch date survives Export → Animals CSV → Import :: 2026-04-20 → undefined
+Hand Over animal: {"name":"Hatchling #1","species":"Ball Python","morph":"Pastel Mojave","hets":"66% Het Clown","sex":"Female","hatched":"2026-04-20","group":"snake","stage":"baby","feedDays":7,"damName":"Peach","sireName":"Rex"}
+For Sale list text: "For Sale (Jun 1, 2026)\n\n• Hatchling #1 · Ball Python · Pastel Mojave · Female · Hatched Apr 20, 2026 · $150"
+FAIL the For Sale list says Hatchling #1 is 66% Het Clown
+Share card facts (Hatchling #1): {"name":"Hatchling #1","species":"Ball Python","sci":"","morph":"Pastel Mojave","tiles":[{"k":"age","label":"Age","value":"1 Month"},{"k":"sex","label":"Sex","value":"♀ Female"}],"stats":["📅 42 Days Together"],"photo":"","show":{"photo":true,"age":true,"weight":true,"sex":true,"enclosure":true,"stats":true}}
+Free? isPro=false limit=5
+Free hatchlings sheet: Hatchlings: Fern × MossEach one is added with Corn Snake, Fern as mother, Moss as father and May 1 as its hatch day. Change any name first.Free keeps up to 5 active animals: room for 1 more. Corkbark Pro removes the limit.NameMorph (Optional)SexUnknownMaleFemaleHets (Optional)➕ Add Hatchling #1NameM
+Free Add All toast: ✅ Added Hatchling #1 · Free Keeps Up To 5 Active Animals: 2 Still Waiting For Corkbark Pro · active now 5
+errors: [][]

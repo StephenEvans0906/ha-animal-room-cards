@@ -1,0 +1,95 @@
+# E17 F: dashboard buttons that call Home Assistant, ok / refuse / none (/root/w/e17w)
+
+## fish · main: 12 buttons
+  ok: 2 taps made calls; 0 without a matching confirmation
+  refuse: 2 taps made calls; 0 without a matching confirmation
+    taps: One Less: Flakes [supdec] → todo.update_item :: "⚠️ Not Saved: Home Assistant Is Restarting"
+          One More: Flakes [supinc] → todo.update_item :: "⚠️ Not Saved: Home Assistant Is Restarting"
+  none: 2 taps made calls; 0 without a matching confirmation
+    taps: One Less: Flakes [supdec] → todo.update_item :: "✅ Flakes: 1"
+          One More: Flakes [supinc] → todo.update_item :: "✅ Flakes: 2"
+
+## fish · item: 36 buttons
+  ok: 10 taps made calls; 0 without a matching confirmation
+  refuse: 10 taps made calls; 0 without a matching confirmation
+    taps: One Less: Flakes [supdec] → todo.update_item :: "⚠️ Not Saved: Home Assistant Is Restarting"
+          One More: Flakes [supinc] → todo.update_item :: "⚠️ Not Saved: Home Assistant Is Restarting"
+          10% Water Change [wc] → todo.add_item :: "⚠️ Not Saved: Home Assistant Is Restarting. Nothing changed."
+          30% Water Change [wc] → todo.add_item :: "⚠️ Not Saved: Home Assistant Is Restarting. Nothing changed."
+          50% Water Change [wc] → todo.add_item :: "⚠️ Not Saved: Home Assistant Is Restarting. Nothing changed."
+          🍽️ Fed [feed] → todo.add_item :: "⚠️ Not Saved: Home Assistant Is Restarting. Nothing changed."
+          🧽 Filter [ft] → todo.update_item :: "⚠️ Not Saved: Home Assistant Is Restarting. Nothing changed."
+          ✂️ Trim [ft] → todo.add_item :: "⚠️ Not Saved: Home Assistant Is Restarting. Nothing changed."
+          Dosed Easy Green [dose] → todo.add_item :: "⚠️ Not Saved: Home Assistant Is Restarting. Nothing changed."
+          Cleaned Canister [gear] [gact] → todo.update_item :: "⚠️ Not Saved: Home Assistant Is Restarting. Nothing changed."
+  none: 10 taps made calls; 0 without a matching confirmation
+    taps: One Less: Flakes [supdec] → todo.update_item :: "✅ Flakes: 1"
+          One More: Flakes [supinc] → todo.update_item :: "✅ Flakes: 2"
+          10% Water Change [wc] → todo.add_item :: "✅ Logged: Thu, Dec 31 · Main 40 · Water Change · 10%"
+          30% Water Change [wc] → todo.add_item :: "✅ Logged: Thu, Dec 31 · Main 40 · Water Change · 30%"
+          50% Water Change [wc] → todo.add_item :: "✅ Logged: Thu, Dec 31 · Main 40 · Water Change · 50%"
+          🍽️ Fed [feed] → todo.add_item :: "✅ Logged: Thu, Dec 31 · Main 40 · Fed · Flakes"
+          🧽 Filter [ft] → todo.update_item, todo.add_item :: "✅ Logged: Thu, Dec 31 · Main 40 · Filter Clean"
+          ✂️ Trim [ft] → todo.add_item :: "✅ Logged: Thu, Dec 31 · Main 40 · Trim"
+          Dosed Easy Green [dose] → todo.add_item :: "✅ Logged: Thu, Dec 31 · Main 40 · Dose · Easy Green · 2 mL"
+          Cleaned Canister [gear] [gact] → todo.add_item :: "✓ Cleaned Canister"
+
+## reptile · main: 13 buttons
+  ok: 4 taps made calls; 0 without a matching confirmation
+  refuse: 4 taps made calls; 0 without a matching confirmation
+    taps: 🧊 Pulled [flpull] → script.reptile_log :: "⚠️ Not Saved: Home Assistant Is Restarting"
+          🍽️ Fed [flfed] → script.reptile_log :: "⚠️ Not Saved: Home Assistant Is Restarting"
+          🙅 Refused [flref] → script.reptile_log :: "⚠️ Not Saved: Home Assistant Is Restarting"
+          💧 Change Water: All Due (1) [tend] → script.reptile_log :: "⚠️ Not Logged: Rex (Home Assistant Is Restarting)"
+  none: 4 taps made calls; 0 without a matching confirmation
+    taps: 🧊 Pulled [flpull] → script.reptile_log :: "⚠️ Not Saved: No response"
+          🍽️ Fed [flfed] → script.reptile_log :: "⚠️ Not Saved: No response"
+          🙅 Refused [flref] → script.reptile_log :: "⚠️ Not Saved: No response"
+          💧 Change Water: All Due (1) [tend] → script.reptile_log :: "⚠️ Not Logged: Rex (No response)"
+
+## reptile · item: 28 buttons
+  ok: 9 taps made calls; 0 without a matching confirmation
+  refuse: 9 taps made calls; 0 without a matching confirmation
+    taps: 🧊 Pulled [flpull] → script.reptile_log :: "⚠️ Not Saved: Home Assistant Is Restarting"
+          🍽️ Fed [flfed] → script.reptile_log :: "⚠️ Not Saved: Home Assistant Is Restarting"
+          🙅 Refused [flref] → script.reptile_log :: "⚠️ Not Saved: Home Assistant Is Restarting"
+          💧 Change Water: All Due (1) [tend] → script.reptile_log :: "⚠️ Not Logged: Rex (Home Assistant Is Restarting)"
+          🍽️ Fed [q] → script.reptile_log :: "⚠️ Not Saved: Home Assistant Is Restarting"
+          🙅 Refused [q] → script.reptile_log :: "⚠️ Not Saved: Home Assistant Is Restarting"
+          🔵 In Blue [q] → script.reptile_log :: "⚠️ Not Saved: Home Assistant Is Restarting"
+          Water Changed [care] → script.reptile_log :: "⚠️ Not Saved: Home Assistant Is Restarting"
+          Bulb Changed: UVB [gear] → script.reptile_log :: "⚠️ Not Saved: Home Assistant Is Restarting"
+  none: 9 taps made calls; 0 without a matching confirmation
+    taps: 🧊 Pulled [flpull] → script.reptile_log :: "⚠️ Not Saved: No response"
+          🍽️ Fed [flfed] → script.reptile_log :: "⚠️ Not Saved: No response"
+          🙅 Refused [flref] → script.reptile_log :: "⚠️ Not Saved: No response"
+          💧 Change Water: All Due (1) [tend] → script.reptile_log :: "⚠️ Not Logged: Rex (No response)"
+          🍽️ Fed [q] → script.reptile_log :: "⚠️ Not Saved: No response"
+          🙅 Refused [q] → script.reptile_log :: "⚠️ Not Saved: No response"
+          🔵 In Blue [q] → script.reptile_log :: "⚠️ Not Saved: No response"
+          Water Changed [care] → script.reptile_log :: "⚠️ Not Saved: No response"
+          Bulb Changed: UVB [gear] → script.reptile_log :: "⚠️ Not Saved: No response"
+
+## isopod · main: 9 buttons
+  ok: 1 taps made calls; 0 without a matching confirmation
+  refuse: 1 taps made calls; 0 without a matching confirmation
+    taps: 💧 Tend All #tendall → script.isopod_log :: "⚠️ Couldn't Tend Dairy Cow: Home Assistant Is Restarting"
+  none: 1 taps made calls; 0 without a matching confirmation
+    taps: 💧 Tend All #tendall → script.isopod_log :: "⚠️ Couldn't Tend Dairy Cow: No response"
+
+## isopod · item: 20 buttons
+  ok: 5 taps made calls; 0 without a matching confirmation
+  refuse: 5 taps made calls; 0 without a matching confirmation
+    taps: 💧 Tend All #tendall → script.isopod_log :: "⚠️ Couldn't Tend Dairy Cow: Home Assistant Is Restarting"
+          💧 Misted + Fed [q] → script.isopod_log :: "⚠️ Not Saved: Home Assistant Is Restarting"
+          🍤 Protein [q] → script.isopod_log :: "⚠️ Not Saved: Home Assistant Is Restarting"
+          🦴 Calcium [q] → script.isopod_log :: "⚠️ Not Saved: Home Assistant Is Restarting"
+          🔄 Research #rr → script.isopod_research :: "⏳ Researching Dairy Cow (about 30 seconds)… | ⚠️ Research Failed: Home Assistant Is Restarting"
+  none: 5 taps made calls; 0 without a matching confirmation
+    taps: 💧 Tend All #tendall → script.isopod_log :: "⚠️ Couldn't Tend Dairy Cow: No response"
+          💧 Misted + Fed [q] → script.isopod_log :: "⚠️ Not Saved: No response"
+          🍤 Protein [q] → script.isopod_log :: "⚠️ Not Saved: No response"
+          🦴 Calcium [q] → script.isopod_log :: "⚠️ Not Saved: No response"
+          🔄 Research #rr → script.isopod_research :: "⏳ Researching Dairy Cow (about 30 seconds)… | ⚠️ Research Failed: No response"
+
+0 taps without a matching confirmation

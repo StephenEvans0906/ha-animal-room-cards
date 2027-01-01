@@ -1,0 +1,32 @@
+cards/shared.js: 8 call sites, 8 with a toast / error path within the next lines, 0 to read by hand
+cards/animal-room-cards.js: 80 call sites, 69 with a toast / error path within the next lines, 11 to read by hand
+   cards/animal-room-cards.js:1254: for (const c of calls) { let r; try { r = await this._script(c.service, c.data); } catch (e) { r = err(e); } out.push(r || err()); }
+   cards/animal-room-cards.js:1280: const svc = (name, d) => this._hass.callService("todo", name, d);
+   cards/animal-room-cards.js:3312: const res = await this._script("fish_log", d);
+   cards/animal-room-cards.js:4022: const r2s = startAdds.length ? await this._scriptMany(startAdds.map((a) => ({ service: "fish_log", data: { tank: newId, type: "added", what: a.name, count: a.co
+   cards/animal-room-cards.js:4085: const r0 = await this._script("fish_log", { tank: t.id, type: "count", what: String(x.name), count: 0, note: "Removed in Edit Tank", extra: { hand: true } });
+   cards/animal-room-cards.js:4089: const res = Object.keys(ch1).length ? await this._script("fish_tank_update", { tank: t.id, changes: ch1 }) : { ok: true };
+   cards/animal-room-cards.js:4090: if (!res.ok) for (const z of zeroed) await this._script("fish_log_remove", { id: z.id }).catch(() => null);
+   cards/animal-room-cards.js:4093: const after = !res.ok ? [] : await this._scriptMany([
+   cards/animal-room-cards.js:4105: await this._script("fish_tank_update", { tank: t.id, changes: { equipmentList: now.map((g) => { const c = g && bad.find((b) => b.name === g.name); return c ? { 
+   cards/animal-room-cards.js:4143: await this._script("fish_tank_update", { tank, changes: {}, order }).catch(() => null); // only the order: the rows are saved either way
+   cards/animal-room-cards.js:9164: const all = rows.length ? await this._scriptMany(rows.map((r) => ({ service: "fish_log", data: { tank: tankId, type: "added", what: r.name, count: r.n, date: to
+cards/reptile-room-card.js: 31 call sites, 30 with a toast / error path within the next lines, 1 to read by hand
+   cards/reptile-room-card.js:905: if (an && rFold(cur.enclosure) === rFold(md.what)) { const r2 = await this._script("reptile_update", { animal: an.summary, changes: { enclosure: md.from } }); c
+cards/isopod-room-card.js: 61 call sites, 47 with a toast / error path within the next lines, 14 to read by hand
+   cards/isopod-room-card.js:292: await this._hass.callService("todo", "update_item", { entity_id: I_LOG, item: other.uid, rename: this._summaryFor(n, other.summary), description: JSON.stringify
+   cards/isopod-room-card.js:305: for (const x of IsoLogic.repairFx(old, IsoLogic.ents(log || [], old.species))) await this._hass.callService("todo", "update_item", { entity_id: I_LOG, item: x.i
+   cards/isopod-room-card.js:354: const res = await this._hass.connection.sendMessagePromise({ type: "call_service", domain: "todo", service: "get_items", target: { entity_id: eid }, service_dat
+   cards/isopod-room-card.js:450: try { await this._hass.callService("todo", "update_item", { entity_id: I_BINS, item: nb.uid, description: JSON.stringify(this._stamp(I_BINS, { ...parse(nb.descr
+   cards/isopod-room-card.js:455: try { await this._hass.callService("todo", "update_item", { entity_id: I_BINS, item: nb.uid, description: JSON.stringify(this._stamp(I_BINS, { ...parse(nb.descr
+   cards/isopod-room-card.js:464: if (isMixed(p)) { next.mixed = true; for (const k of LINE_KEYS) delete next[k]; try { await this._hass.callService("todo", "update_item", { entity_id: I_BINS, i
+   cards/isopod-room-card.js:471: try { await this._hass.callService("todo", "update_item", { entity_id: I_BINS, item: nb.uid, description: JSON.stringify(this._stamp(I_BINS, next)) }); } catch 
+   cards/isopod-room-card.js:823: for (const x of IsoLogic.repairFx(d, IsoLogic.ents(log || [], d.species))) await this._hass.callService("todo", "update_item", { entity_id: I_LOG, item: x.it.ui
+   cards/isopod-room-card.js:843: try { await this._hass.callService("todo", "update_item", { entity_id: I_LOG, item: ord.uid, description: JSON.stringify(this._stamp(I_LOG, o)) }); res.kept = [
+   cards/isopod-room-card.js:1469: try { await this._hass.callService("todo", "update_item", { entity_id: I_SUP, item: sup.uid, description: JSON.stringify(this._stamp(I_SUP, { ...sup._d, qty: n,
+   cards/isopod-room-card.js:1472: try { const cur = this._supplies().find((x) => x.uid === sup.uid); if (!cur) return ""; await this._hass.callService("todo", "update_item", { entity_id: I_SUP, 
+   cards/isopod-room-card.js:1510: await this._hass.callService("todo", "update_item", { entity_id: I_LOG, item: it.uid, description: JSON.stringify(this._stamp(I_LOG, d)) });
+   cards/isopod-room-card.js:1763: try { await this._hass.callService("todo", "update_item", { entity_id: I_LOG, item: it.uid, ...(sum !== it.summary ? { rename: sum } : {}), ...(nd ? { descripti
+   cards/isopod-room-card.js:1769: try { await this._hass.callService("todo", "update_item", { entity_id: I_BINS, item: c.uid, description: JSON.stringify(this._stamp(I_BINS, { ...cd, parent: to 
+cards/morning-brief-card.js: 2 call sites, 1 with a toast / error path within the next lines, 1 to read by hand
+   cards/morning-brief-card.js:1318: const res = await this._hass.callService(domain, service, {}, undefined, false, true);

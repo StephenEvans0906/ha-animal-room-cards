@@ -1,0 +1,20 @@
+# E17 C: Siphon app vs the dashboard Fish Room card, the same lists (/root/w/e17w)
+SAME Reef 40.status: app "Water Change Due Today" | dashboard "Water Change Due Today"
+SAME Reef 40.nextWc: app "2026-12-31" | dashboard "2026-12-31"
+SAME Reef 40.nextFeed: app "2026-12-31" | dashboard "2026-12-31"
+SAME Reef 40.feed: app "Feed Due Today" | dashboard "Feed Due Today"
+SAME Reef 40.gear: app "Skimmer:2026-12-24" | dashboard "Skimmer:2026-12-24"
+SAME Reef 40.dose: app "[]" | dashboard "[]"
+SAME Reef 40.jobs: app "Clean Glass:2026-12-20 DUE late 11; Top Off RO:2026-12-31 DUE; Replace Pump:2026-12-29 DUE late 2" | dashboard "Clean Glass:2026-12-20 DUE late 11; Top Off RO:2026-12-31 DUE; Replace Pump:2026-12-29 DUE late 2"
+SAME Reef 40.out: app "[{\"p\":{\"k\":\"temp\",\"lo\":74,\"hi\":80},\"v\":82},{\"p\":{\"k\":\"ph\",\"lo\":6.5,\"hi\":7.5},\"v\":7.9},{\"p\":{\"k\":\"no3\",\"lo\":0,\"hi\":20},\"v\":25}]" | dashboard "[{\"p\":{\"k\":\"temp\",\"lo\":74,\"hi\":80},\"v\":82},{\"p\":{\"k\":\"ph\",\"lo\":6.5,\"hi\":7.5},\"v\":7.9},{\"p\":{\"k\":\"no3\",\"lo\":0,\"hi\":20},\"v\":25}]"
+SAME Shrimp 10.status: app "Water Change Overdue 6d" | dashboard "Water Change Overdue 6d"
+SAME Shrimp 10.nextWc: app "2026-12-25" | dashboard "2026-12-25"
+SAME Shrimp 10.nextFeed: app null | dashboard null
+SAME Shrimp 10.feed: app "No Feeding Logged" | dashboard "No Feeding Logged"
+SAME Shrimp 10.gear: app "" | dashboard ""
+SAME Shrimp 10.dose: app "[]" | dashboard "[]"
+SAME Shrimp 10.jobs: app "" | dashboard ""
+SAME Shrimp 10.out: app "[]" | dashboard "[]"
+SAME Money entries: app {"sales":[],"spends":[]} | dashboard {"sales":[],"spends":[]}
+errors: app none; dashboard none
+0 DIFF rows

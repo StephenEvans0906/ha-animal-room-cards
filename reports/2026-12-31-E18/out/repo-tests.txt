@@ -1,0 +1,15 @@
+test1100: test1100 ok (1466 species, 1124 with 2+ sources)
+test1304: test1304: all passed
+test1430: test1430 ok
+test1432: test1432 ok
+test1433: test1433 ok
+test1435: test1435 ok
+test1436: test1436 ok
+test2141: test2141 ok
+test2650: test2650 ok
+test3054: test3054: all passed
+test3431: test3431 ok
+test3500: test3500 ok
+test5720: test5720 ok
+test6002: test6002 ok
+test902: test902 ok

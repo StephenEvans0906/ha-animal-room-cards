@@ -1,0 +1,35 @@
+FAIL BP Morph "Super Yellow Belly" is read as two copies of yellowbelly
+       read: {"yellowbelly":"1"} → "Yellow Belly"; × Normal: 50% Normal | 50% Yellow Belly
+FAIL BP Morph "Super Fire" is read as two copies of fire
+       read: {"fire":"1"} → "Fire"; × Normal: 50% Fire | 50% Normal
+ok   BP Morph "Ivory" is read as two copies of yellowbelly
+       read: {"yellowbelly":"2"} → "Ivory"; × Normal: 100% Yellow Belly
+ok   BP Morph "Super Pastel" is read as two copies of pastel
+       read: {"pastel":"2"} → "Super Pastel"; × Normal: 100% Pastel
+FAIL Hets "33% Possible Het Clown" × a Clown male: 16.67% Clown babies expected
+       read as 50; shown 25% Clown
+FAIL Hets "60% Possible Het Clown" × a Clown male: 30% Clown babies expected
+       read as 66; shown 33.33% Clown
+FAIL Hets "45% Possible Het Clown" × a Clown male: 22.73% Clown babies expected
+       read as 50; shown 25% Clown
+FAIL Hets "Het Clown 66%" × a Clown male: 33.33% Clown babies expected
+       read as het; shown 50% Clown
+FAIL Hets "Pos Clown" × a Clown male: 25% Clown babies expected
+       read as het; shown 50% Clown
+FAIL Spider × Spider says something about the Spider (Homozygous) quarter (reported not to survive / never proven), as Champagne × Champagne does
+       50% Spider | 25% Normal | 25% Spider (Homozygous) · warns: Spider carries the wobble: a head tremor and balance problem seen in spider morphs, from barely there to severe. Many breeders won't work with it.
+FAIL Super Cinnamon (25% of a Cinnamon × Cinnamon clutch) gets a welfare note (kinks / duckbill reported in the supers)
+       50% Cinnamon | 25% Normal | 25% Super Cinnamon · notes 0
+FAIL Super Black Pastel (25% of a Black Pastel × Black Pastel clutch) gets a welfare note (kinks / duckbill reported in the supers)
+       50% Black Pastel | 25% Normal | 25% Super Black Pastel · notes 0
+FAIL Champagne × Champagne shows its super-Champagne warning once
+       1. Both parents carry Champagne: a quarter of the eggs would be super Champagne, which is reported not to survive.
+       2. Champagne can wobble too, and the super form (Champagne × Champagne) is reported not to survive. Many breeders avoid pairing two Champagnes.
+FAIL a parent picked as Champagne "Two Copies (Homozygous)" (reported not to survive) is questioned
+       {"loci":{"champagne":[{"a":["champagne","champagne"],"p":1}]}}
+FAIL Tangerine × Tangerine (a line-bred, polygenic trait) isn't shown as 100% Normal
+       parents read {"picks":{},"unknown":["Tangerine"]}; results: 100% Normal; any=false
+FAIL the "Not In The Gene List" hint doesn't promise Edit Genes can add a missing gene (Edit Genes lists only the curated genes)
+       rgeneticsui.js:36 says "Add any gene that's missing with Edit Genes."; :70 lists only sp.genes
+FAIL Tremper Albino + Eclipse + Blizzard is named Diablo Blanco (on the masterlist the gene list cites)
+       100% Raptor Blizzard
