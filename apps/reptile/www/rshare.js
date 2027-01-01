@@ -348,11 +348,46 @@
     if (opts.max != null && hi > opts.max) hi = Math.max(opts.max, Math.max(...vs)); if (opts.min != null && lo < opts.min) lo = Math.min(opts.min, Math.min(...vs));
     // (a point may carry x, its time as a chart position, for readings a few hours apart: rgovee.js histSeries)
     const at = (p) => (p.x != null ? p.x : dnum(p.date)), xs = all.map(at);
-    const ds = all.map((p) => p.date).sort(), t0 = Math.min(...xs), t1 = Math.max(...xs), ts = t1 - t0 || 1, GL = 48;
-    const X = (p) => GL + ((at(p) - t0) / ts) * (CW - GL - PR), Y = (v) => PT + (1 - (v - lo) / (hi - lo)) * (CH - PT - PB);
-    const band = bands.map((b) => `<rect class="gband ${b.k}" x="${GL}" width="${CW - GL - PR}" y="${Y(b.hi).toFixed(1)}" height="${Math.max(1, Y(b.lo) - Y(b.hi)).toFixed(1)}"/>`).join("");
+    // (a right gutter for the band's low / high when there is a band: Stephen, Jan 1 2027, "pretty subtle")
+    const ds = all.map((p) => p.date).sort(), t0 = Math.min(...xs), t1 = Math.max(...xs), ts = t1 - t0 || 1, GL = 48, GR = bands.length ? BGR : PR;
+    const X = (p) => GL + ((at(p) - t0) / ts) * (CW - GL - GR), Y = (v) => PT + (1 - (v - lo) / (hi - lo)) * (CH - PT - PB);
+    const band = bandSvg(bands.map((b) => ({ k: b.k, x0: GL, x1: CW - GR, lo: b.lo, hi: b.hi })), Y, fmt, CW - GR);
     const line = lines.filter((l) => l.pts.length).map((l) => { const xy = l.pts.map((p) => [X(p), Y(p.v)]); return `<polyline class="gline ${l.k}" fill="none" points="${xy.map((p) => p.map((v) => v.toFixed(1)).join(",")).join(" ")}"/>${xy.length <= 60 ? xy.map((p) => `<circle class="gdot ${l.k}" cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3"/>`).join("") : ""}`; }).join("");
-    return `<svg class="gsvg" viewBox="0 0 ${CW} ${CH}" role="img" aria-label="${xml(opts.label || "")}">${band}<line class="gaxis" x1="${GL}" x2="${CW - PR}" y1="${CH - PB}" y2="${CH - PB}"/>${line}<text class="gtxt" x="${GL - 4}" y="${PT + 4}" text-anchor="end">${xml(fmt(hi))}</text><text class="gtxt" x="${GL - 4}" y="${CH - PB}" text-anchor="end">${xml(fmt(lo))}</text><text class="gtxt" x="${GL}" y="${CH - 4}">${xml(prettyD(ds[0]))}</text><text class="gtxt" x="${CW - PR}" y="${CH - 4}" text-anchor="end">${xml(prettyD(ds[ds.length - 1]))}</text></svg>`;
+    return `<svg class="gsvg" viewBox="0 0 ${CW} ${CH}" role="img" aria-label="${xml(opts.label || "")}">${band}<line class="gaxis" x1="${GL}" x2="${CW - GR}" y1="${CH - PB}" y2="${CH - PB}"/>${line}<text class="gtxt" x="${GL - 4}" y="${PT + 4}" text-anchor="end">${xml(fmt(hi))}</text><text class="gtxt" x="${GL - 4}" y="${CH - PB}" text-anchor="end">${xml(fmt(lo))}</text><text class="gtxt" x="${GL}" y="${CH - 4}">${xml(prettyD(ds[0]))}</text><text class="gtxt" x="${CW - GR}" y="${CH - 4}" text-anchor="end">${xml(prettyD(ds[ds.length - 1]))}</text></svg>`;
+  }
+  // the target band, easy to see on the dark theme: a fill with a thin dashed edge at its low and its high, and the low
+  // and high written in the right gutter (at gx) when they don't crowd each other. steps: [{ k (day|night|ramp), x0, x1,
+  // lo, hi }] in chart units
+  const BGR = 34;
+  function bandSvg(steps, Y, fmt, gx) {
+    const num = (v) => `${Math.round(v * 10) / 10}${/%/.test(String(fmt(v))) ? "%" : "°"}`, put = [];
+    const rect = steps.map((b) => { const y1 = Y(b.hi), y0 = Y(b.lo), w = Math.max(0.5, b.x1 - b.x0); return `<rect class="gband ${b.k}" x="${b.x0.toFixed(1)}" width="${w.toFixed(1)}" y="${y1.toFixed(1)}" height="${Math.max(1, y0 - y1).toFixed(1)}"/><line class="gbedge ${b.k}" x1="${b.x0.toFixed(1)}" x2="${(b.x0 + w).toFixed(1)}" y1="${y1.toFixed(1)}" y2="${y1.toFixed(1)}"/><line class="gbedge ${b.k}" x1="${b.x0.toFixed(1)}" x2="${(b.x0 + w).toFixed(1)}" y1="${y0.toFixed(1)}" y2="${y0.toFixed(1)}"/>`; }).join("");
+    // (the newest step's values first, so the band now always gets its labels)
+    const lab = steps.slice().reverse().flatMap((b) => [[b.hi, b.k], [b.lo, b.k]]).map(([v, k]) => { const y = Y(v); if (put.some((q) => Math.abs(q - y) < 10)) return ""; put.push(y); return `<text class="gtxt gblab ${k}" x="${(gx + 3).toFixed(1)}" y="${(y + 4).toFixed(1)}">${xml(num(v))}</text>`; }).join("");
+    return rect + lab;
+  }
+  // the hour-by-hour Temperature or Humidity line (Stephen, Jan 1 2027: the dashboard's history chart, cards/shared.js
+  // histChartHtml): pts [[ms, v], …] oldest first, drawn from opts.from to opts.to (ms); the line breaks where readings
+  // are more than opts.gap apart (2 hours), never a straight line across a gap; steps: the target band as it steps
+  // between day and night ([{ x0, x1, lo, hi, phase }], ms: rclimate.js bandSteps); opts.sel: the picked point;
+  // opts.when(ms): a time as text for the axis
+  function hourChart(pts, steps, opts = {}) {
+    const n = pts.length; if (!n) return "";
+    const fmt = opts.fmt || ((v) => String(v)), when = opts.when || ((ms) => new Date(ms).toISOString()), gap = opts.gap || 2 * 3600000;
+    const t0 = opts.from != null ? opts.from : pts[0][0], t1 = opts.to != null ? opts.to : pts[n - 1][0], ts = t1 - t0 || 1;
+    const sel = opts.sel != null && opts.sel >= 0 && opts.sel < n ? opts.sel : -1, GL = 48, GR = steps.length ? BGR : PR;
+    const vs = pts.map((p) => p[1]).concat(steps.flatMap((b) => [b.lo, b.hi])); let lo = Math.min(...vs), hi = Math.max(...vs);
+    const pad = (hi - lo) * 0.08 || 1; lo -= pad; hi += pad;
+    if (opts.max != null && hi > opts.max) hi = Math.max(opts.max, Math.max(...vs)); if (opts.min != null && lo < opts.min) lo = Math.min(opts.min, Math.min(...vs));
+    const X = (ms) => GL + ((Math.max(t0, Math.min(t1, ms)) - t0) / ts) * (CW - GL - GR), Y = (v) => PT + (1 - (v - lo) / (hi - lo)) * (CH - PT - PB);
+    const band = bandSvg(steps.map((b) => ({ k: b.phase || "day", x0: X(b.x0), x1: X(b.x1), lo: b.lo, hi: b.hi })), Y, fmt, CW - GR);
+    const runs = []; pts.forEach((p, i) => { if (!i || p[0] - pts[i - 1][0] > gap) runs.push([]); runs[runs.length - 1].push([X(p[0]), Y(p[1])]); });
+    const f = (v) => v.toFixed(1);
+    const line = runs.map((r) => (r.length > 1 ? `<polyline class="gline hr" fill="none" points="${r.map((p) => `${f(p[0])},${f(p[1])}`).join(" ")}"/>` : `<circle class="gdot hr" cx="${f(r[0][0])}" cy="${f(r[0][1])}" r="2.5"/>`)).join("");
+    const sx = sel >= 0 ? X(pts[sel][0]) : 0, sy = sel >= 0 ? Y(pts[sel][1]) : 0;
+    const guide = sel >= 0 ? `<line class="gsel" x1="${f(sx)}" x2="${f(sx)}" y1="${PT - 4}" y2="${CH - PB}"/><circle class="gdot sel" cx="${f(sx)}" cy="${f(sy)}" r="5"/>` : "";
+    const xs = JSON.stringify(pts.map((p) => +(X(p[0]) / CW).toFixed(4)));
+    return `<svg class="gsvg ghour" viewBox="0 0 ${CW} ${CH}" role="img" aria-label="${xml(opts.label || "")}" data-xs='${xs}' data-runs="${runs.length}">${band}<line class="gaxis" x1="${GL}" x2="${CW - GR}" y1="${CH - PB}" y2="${CH - PB}"/>${line}${guide}<text class="gtxt" x="${GL - 4}" y="${PT + 4}" text-anchor="end">${xml(fmt(hi))}</text><text class="gtxt" x="${GL - 4}" y="${CH - PB}" text-anchor="end">${xml(fmt(lo))}</text><text class="gtxt" x="${GL}" y="${CH - 4}">${xml(when(t0))}</text><text class="gtxt" x="${CW - GR}" y="${CH - 4}" text-anchor="end">${xml(when(t1))}</text></svg>`;
   }
   // bars: [{label, n}], one a month
   function barChart(bars, opts = {}) {
@@ -372,5 +407,5 @@
   // the point nearest a tap: frac = the tap's x across the chart (0–1), xs = each point's x the same way
   const nearest = (xs, frac) => { let bi = 0, bd = Infinity; xs.forEach((x, i) => { const d = Math.abs(x - frac); if (d < bd) { bd = d; bi = i; } }); return bi; };
 
-  return { ENC_TOGGLES, ENC_DEFAULT, mates, encFacts, cells, ICON, FONT, LAYOUTS, THEMES, TOGGLES, DEFAULT_SHOW, age, facts, build, fit, svg, draw, png, loadImg, growth, lineChart, rangeChart, barChart, shedLine, nearest, fmtWeight, fmtIn, prettyD };
+  return { ENC_TOGGLES, ENC_DEFAULT, mates, encFacts, cells, ICON, FONT, LAYOUTS, THEMES, TOGGLES, DEFAULT_SHOW, age, facts, build, fit, svg, draw, png, loadImg, growth, lineChart, rangeChart, hourChart, barChart, shedLine, nearest, fmtWeight, fmtIn, prettyD };
 });

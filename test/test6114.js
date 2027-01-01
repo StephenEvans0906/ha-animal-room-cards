@@ -84,9 +84,12 @@ const TGT = { dayStart: 7, dayEnd: 19, tDay: [78, 88], tNight: [68, 75], rhDay: 
   await until(() => /77\.0°F/.test(row()), "the second reading");
   await page("growth");
   const g = () => $(".apage").textContent.replace(/\s+/g, " ");
-  assert.ok(/Temperature/.test(g()) && /Humidity/.test(g()) && $(".apage .gsvg"), g());
-  assert.ok(/2 day and 0 night readings/.test($(".apage .gsvg").getAttribute("aria-label")), $(".apage .gsvg").getAttribute("aria-label"));
-  assert.ok(/📡 Includes your Govee sensor\. Bluetooth reads only while Corkbark is open near the sensor, so gaps mean the phone was away\./.test($(".gvnote").textContent), $(".gvnote").textContent);
+  // (the 90-day charts: the hour-by-hour line above each one is test7300's)
+  const d90 = ".apage .gsvg:not(.ghour)";
+  assert.ok(/Temperature/.test(g()) && /Humidity/.test(g()) && $(d90), g());
+  assert.ok(/2 day and 0 night readings/.test($(d90).getAttribute("aria-label")), $(d90).getAttribute("aria-label"));
+  assert.ok(/📡 Includes your Govee sensor\. Bluetooth reads only while Corkbark is open near the sensor, so gaps mean the phone was away\./.test($(".card:not(.ghourc) .gvnote").textContent), $(".card:not(.ghourc) .gvnote").textContent);
+  assert.ok(/^📡 Bluetooth reads only while Corkbark is open near the sensor, so gaps mean the phone was away\.$/.test($(".ghourc .gvnote").textContent), "the hourly line's Govee note: " + $(".ghourc .gvnote").textContent);
   // the app goes to the background: what is waiting is saved then
   w.__goveeSaveMs = 1e7;
   B.adverts = [H5110_A]; setNow(NOW + 62 * MIN);

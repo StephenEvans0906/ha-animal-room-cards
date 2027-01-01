@@ -635,7 +635,7 @@ const testChartHtml = (p, pts, wcDates, H = 90, o = {}) => { // (H: the app's Wa
   if (hasRange(p)) {
     const top = py(p.hi != null ? p.hi : y1), bot = py(p.lo != null ? p.lo : y0);
     band = bot - top < 1.5 ? `<line x1="0" x2="${W}" y1="${top.toFixed(1)}" y2="${top.toFixed(1)}" stroke="var(--t-ok)" stroke-width="2" opacity=".5" vector-effect="non-scaling-stroke"/>`
-      : `<rect x="0" y="${top.toFixed(1)}" width="${W}" height="${(bot - top).toFixed(1)}" fill="var(--t-ok)" opacity=".15"/>`;
+      : `<rect x="0" y="${top.toFixed(1)}" width="${W}" height="${(bot - top).toFixed(1)}" fill="var(--t-ok)" opacity=".26"/>${[p.hi != null ? top : null, p.lo != null ? bot : null].filter((y) => y != null).map((y) => `<line x1="0" x2="${W}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" class="bedge" stroke="var(--t-ok)" stroke-width="1" style="stroke-dasharray:4 3" opacity=".9" vector-effect="non-scaling-stroke"/>`).join("")}`; // (the band clear on a dark theme, with a dashed edge at its low and high: Jan 1 2027)
   }
   const inT = (d) => dnum(d) >= dnum(dstrOf(t0)) && dnum(d) <= t1;
   const wcs = wcDates.filter(inT).map((d) => `<line x1="${px(d).toFixed(1)}" x2="${px(d).toFixed(1)}" y1="0" y2="${H}" stroke="var(--t-sky, #7cc4ff)" stroke-dasharray="3 3" opacity=".45" vector-effect="non-scaling-stroke"/>`).join("");
