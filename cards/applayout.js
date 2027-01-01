@@ -705,7 +705,7 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
       const late = r.late > 0 ? ` · <b>Overdue ${r.late}d</b>` : ""; // (as everywhere else in the app: "Overdue 5d")
       const sub = armed ? `<span class="arm">Tap Again To Log</span>` : `${esc(r.sub)}${r.extra ? ` · ${esc(r.extra)}` : ""}${late}`;
       const said = `${esc(r.title)}, ${esc(r.sub)}${r.extra ? `, ${esc(r.extra)}` : ""}${r.late > 0 ? `, ${r.late} ${r.late === 1 ? "Day" : "Days"} Overdue` : ""}${armed ? ", Tap Again To Log" : ""}`;
-      const check = r.open || !pro ? `<button class="ck" data-todayopen="${esc(r.key)}" aria-label="Open ${esc(r.sub)}: ${esc(r.title)}">${ic("chev", 22)}</button>`
+      const check = r.open ? `<button class="ck" data-todayopen="${esc(r.key)}" aria-label="Open ${esc(r.sub)}: ${esc(r.title)}">${ic("chev", 22)}</button>`
         // (with the shared kit: a Done pill in the row, as Corkbark's and Leaflitter's; still tapped twice, "Tap Again" between)
         : K ? `<button class="ck k-btn pri${armed ? " armed" : ""}" data-todaycheck="${esc(r.key)}" aria-label="${armed ? "Tap Again To Log" : "Mark Done"}: ${esc(r.title)}, ${esc(r.sub)}" ${busy ? "disabled" : ""}>${armed ? `${ic("check", 18)}Tap Again` : "Done"}</button>`
         : `<button class="ck${armed ? " armed" : ""}" data-todaycheck="${esc(r.key)}" aria-label="${armed ? "Tap Again To Log" : "Log"}: ${esc(r.title)}, ${esc(r.sub)}" ${busy ? "disabled" : ""}><i>${armed ? ic("check", 18) : ""}</i></button>`;
@@ -721,7 +721,7 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
       const names = g.rows.map((r) => r.sub), peek = names.slice(0, 3).join(", ") + (names.length > 3 ? ` +${names.length - 3}` : "");
       const sub = saving ? `<span class="arm">Saving ${saving.n} Tanks…</span>` : armed ? `<span class="arm">Tap Again To Log All ${g.rows.length}</span>` : esc(peek);
       const lbl = saving ? `Saving…: ${esc(g.title)}` : `${armed ? "Tap Again To Log All" : "Log All"}: ${esc(g.title)}`;
-      const check = !g.log || !pro ? "" : K ? `<button class="ck k-btn pri${armed ? " armed" : ""}" data-todaygcheck="${esc(g.gkey)}" aria-label="${lbl}" ${busy ? "disabled" : ""}>${saving ? "Saving…" : armed ? `${ic("check", 18)}Tap Again` : "Done"}</button>`
+      const check = !g.log ? "" : K ? `<button class="ck k-btn pri${armed ? " armed" : ""}" data-todaygcheck="${esc(g.gkey)}" aria-label="${lbl}" ${busy ? "disabled" : ""}>${saving ? "Saving…" : armed ? `${ic("check", 18)}Tap Again` : "Done"}</button>`
         : `<button class="ck${armed ? " armed" : ""}" data-todaygcheck="${esc(g.gkey)}" aria-label="${lbl}" ${busy ? "disabled" : ""}><i>${armed ? ic("check", 18) : ""}</i></button>`;
       const head = `<div class="task tgroup${open ? " open" : ""}${K ? " k-row" : ""}"><button class="trow${K ? " k-row-tap" : ""}" data-tgopen="${esc(g.gkey)}" aria-expanded="${open}" aria-label="${esc(g.title)}: ${esc(names.join(", "))}${armed ? ", Tap Again To Log All" : ""}"><span class="ti${K ? " k-row-av" : ""}">${ic(KIND_ICON[g.kind] || "note", 22)}</span><span class="tx${K ? " k-row-main" : ""}"><span class="t${K ? " k-row-t" : ""}">${esc(g.title)}</span><span class="s${K ? " k-row-sub" : ""}">${sub}</span></span><span class="gchev" aria-hidden="true">${ic("chev", 20)}</span></button>${check}</div>`;
       const kids = open ? `<div class="tgkids" role="group" aria-label="${esc(g.title)}">${g.rows.map(rowHtml).join("")}</div>` : "";
@@ -750,7 +750,6 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
           : `<div class="tempty">${ic("check")}<b>All Caught Up</b>Nothing is due in the next week.</div>`; })() + hlSec
       : `${total ? `<div class="prog"><div class="bar" role="progressbar" aria-label="Done Today" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${doneN}" aria-valuetext="${doneN} Of ${total} Done"><i style="width:${total ? Math.round((100 * doneN) / total) : 0}%"></i></div><span>${doneN} Of ${total} Done</span></div>` : K ? K.empty({ pic: ic("check", 36), title: "Nothing Due Today", text: "What's coming up this week is below.", cls: "tempty" }) : `<div class="tempty" style="margin-top:8px">${ic("check")}<b>Nothing Due Today</b></div>`}
         ${grp("Due Now", listHtml(dueNow), "tdue")}${grp("Feeding", listHtml(feeding), "tfeed")}${hlSec}${grp("Done Today", d.done.map(doneHtml).join(""), "tdone")}
-        ${!pro && d.due.some((r) => !r.open) ? `<div class="todayfoot"><button class="primary alt" id="todaypro">${ic("star", 20)}Log These From Here With Siphon Pro</button></div>` : ""}
         ${grp("Upcoming", upcoming, "tup")}`);
     // supplies running low: one quiet line, each name opens its supply
     const runLow = (d.runLow || []).length ? `<div class="todayrun" role="group" aria-label="Running Low"><span class="trl">Running Low:</span>${d.runLow.map((x) => `<button class="trb" data-supopen="${esc(x.uid)}" aria-label="${esc(x.name)}, ${esc(x.when)}">${esc(x.name)}${x.when ? ` · ${esc(x.when)}` : ""}</button>`).join("")}</div>` : "";
@@ -1190,7 +1189,6 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
     if (s.busy === "today") return; // saving: a tap now neither arms nor logs again
     const d = card._appToday(), g = A.todayGroups(d.due).find((x) => x.gkey === gkey);
     if (!g || !g.log) { s.todayArm = null; card._render(); return; }
-    if (!card._pro()) { card._getPro("widget"); return; }
     const a = s.todayArm, now = performance.now();
     if (a && a.key === key && now - a.at < 5000) {
       if (now - a.at < 350) return; // the rest of a double tap is not the confirm

@@ -57,8 +57,8 @@ Sales And Spending (Optional)
 • This year on Free; past years with Siphon Pro
 
 Free, With An Optional Siphon Pro
-• Siphon Free covers up to 3 active tanks
-• Siphon Pro is optional: $4.99/month, $39.99/year (7-day free trial for new customers) or $99.99 once for life. It adds unlimited tanks, past years in Money, task reminders, logging tasks on the widget and Today, water insights, Graph Overlays, Automatic Doses, Health Log loss rate and chart, Breeding colony growth, more than 1 Stocking Plan, Cloud Backup, the Tank Journal, Will It Fit? across all your tanks, and no Made With Siphon mark on Share Tank pictures
+• Siphon Free: 3 active tanks (planned ones don't count)
+• Siphon Pro is optional: $4.99/month, $39.99/year (7-day free trial for new customers) or $99.99 once for life. It adds unlimited tanks, past years in Money, task reminders, logging tasks on the widget, water insights, Graph Overlays, Automatic Doses, Health Log loss rate and chart, Breeding colony growth, more than 1 Stocking Plan, Cloud Backup, the Tank Journal, Will It Fit? across all your tanks, and no Made With Siphon mark on Share Tank pictures
 • Subscriptions renew until you cancel, anytime in Google Play. If one ends, nothing is deleted: you keep 3 tanks active and the rest are paused, read-only, until you subscribe again
 
 Your Data Stays Yours

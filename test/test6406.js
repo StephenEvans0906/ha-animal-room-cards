@@ -40,7 +40,7 @@ const ok = (r) => { if (!r || r.ok === false) throw new Error(JSON.stringify(r))
     await h.tap("#edcancel", 100).catch(() => {});
     // the limit box
     const html = c._proLimitHtml ? c._proLimitHtml() : "";
-    assert.ok(/Siphon Free covers 3 tanks, and you have 3 active\. Siphon Pro unlocks unlimited tanks, past years in Money and a reminder for each task\./.test(html) && !/and phone reminders/.test(html), html.slice(0, 400));
+    assert.ok(/Siphon Free covers 3 active tanks; planned ones don't count\. You have 3 active\. Siphon Pro unlocks unlimited tanks, past years in Money and a reminder for each task\./.test(html) && !/and phone reminders/.test(html), html.slice(0, 400));
     // Phone Reminders' style hint
     const app = require("fs").readFileSync(require("path").join(__dirname, "../app/www/app.js"), "utf8");
     assert.ok(app.includes("A day with more than ${REM_GROUP_MAX} due is one summary (Log It is on Today and the widget)."), "per-task style hint");

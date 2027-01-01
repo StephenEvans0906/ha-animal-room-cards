@@ -76,14 +76,15 @@ const ok = (r) => { if (!r || r.ok === false) throw new Error(JSON.stringify(r))
   act.click(); await h.tick(300);
   assert.strictEqual(h.toast(), "⚠️ Couldn't Undo: The Tank Changed Since");
   assert.ok(tanks().some((x) => x.d.name === "Nano Plan"), "kept");
-  // Siphon Free at its tank limit: refused
+  // Siphon Free at its tank limit: a Planned tank is still made (planned tanks don't count: Duet E3 #5, Stephen 31 Dec 2026)
   h.w.SiphonPro.active = false;
   ok(await h.send("fish_tank_update", { add: true, tank: "Third", changes: { group: "Fish" } })); await h.tick(150);
   await type("#plnname", "Fourth Tank"); await h.render();
   const n1 = tanks().length;
   await h.tap("#plntank", 300);
-  assert.ok(/^⚠️ Not Saved: Siphon Free covers 3 active tanks\./.test(h.toast()), h.toast());
-  assert.strictEqual(tanks().length, n1);
+  assert.strictEqual(h.toast(), "✅ Planned Tank Made: Fourth Tank");
+  assert.strictEqual(tanks().length, n1 + 1);
+  assert.strictEqual(h.card()._model().tanks.filter((t) => !t.archived && !t.planned).length, h.card()._activeTankCount(), "only set-up tanks count");
   // Share Plan: the text, no verdicts
   let shared = null; h.w.navigator.share = async (x) => { shared = x; };
   await h.tap("#plnshare", 100);

@@ -184,10 +184,10 @@
   });
   function showPro() {
     const P = window.SiphonPro, test = P.reason === "test";
-    $("prostatus").textContent = P.active ? (P.reason === "beta" ? "⭐ Pro: unlocked for beta testers. Thank you for testing!" : "⭐ Pro: unlocked on this test build.") : test ? `Showing the free version (${FREE_TANKS} tanks, this year in Money, one daily summary reminder) as a preview.` : `Siphon Free: up to ${FREE_TANKS} tanks, this year in Money and one daily summary reminder. Siphon Pro adds a reminder for each task, with Log It and Snooze.`;
+    $("prostatus").textContent = P.active ? (P.reason === "beta" ? "⭐ Pro: unlocked for beta testers. Thank you for testing!" : "⭐ Pro: unlocked on this test build.") : test ? `Showing the free version (${FREE_TANKS} active tanks, this year in Money, one daily summary reminder) as a preview.` : `Siphon Free: up to ${FREE_TANKS} active tanks (planned ones don't count), this year in Money and one daily summary reminder. Siphon Pro adds a reminder for each task, with Log It and Snooze.`;
     $("propreview").classList.toggle("hidden", !test);
     $("proget").classList.toggle("hidden", P.reason !== "play" || P.active);
-    if (P.reason === "play") $("prostatus").textContent = P.active ? "⭐ Siphon Pro: unlocked. Thank you for supporting Siphon!" : billing && billing.pending ? os("⏳ Purchase pending: Siphon Pro unlocks as soon as Google Play confirms the payment.") : `Siphon Free: up to ${FREE_TANKS} tanks, this year in Money and one daily summary reminder. Siphon Pro adds a reminder for each task, with Log It and Snooze.`;
+    if (P.reason === "play") $("prostatus").textContent = P.active ? "⭐ Siphon Pro: unlocked. Thank you for supporting Siphon!" : billing && billing.pending ? os("⏳ Purchase pending: Siphon Pro unlocks as soon as Google Play confirms the payment.") : `Siphon Free: up to ${FREE_TANKS} active tanks (planned ones don't count), this year in Money and one daily summary reminder. Siphon Pro adds a reminder for each task, with Log It and Snooze.`;
     $("propreview").textContent = previewFree() ? "Show Pro Again" : "Preview Free Version";
     // what was bought (s-fishroom: More → Siphon Pro said only "Thank you", with no plan, no renewal date, no way to Lifetime and
     // no Manage Subscription): the plan, its renewal or end date when the store gives one, Upgrade To Lifetime for a
@@ -1034,6 +1034,7 @@
       // paused (Siphon Pro ended: not one of the free tanks) isn't active: a restore on a lapsed phone keeps it paused, never
       // archived, so Pro brings it back (Duet E9 #2)
       if (d.paused === true) return false;
+      if (d.planned === true) return false; // (a Planned tank isn't set up: it doesn't count either, as the card's _tanksForLimit)
       if (d.sampleKit && /^Sample: /.test(String(it.summary || ""))) return false; // the sample tank never counts toward the Free limit
       if (d.sample !== true) return true;
       return !/^Sample: /.test(String(it.summary || "")) || logs.some((x) => x.tankId === d.id && x.sample !== true);
