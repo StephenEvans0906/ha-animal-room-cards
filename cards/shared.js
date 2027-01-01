@@ -323,7 +323,7 @@ const histChartHtml = ({ haTemp, haRh, tgt, hrs = 24, hist, now = Date.now(), bu
     let band = "";
     const same = (a, b) => (a && b ? a[0] === b[0] && a[1] === b[1] : a === b);
     let segStart = t0, segR = rangeAt(t0, k);
-    const flush = (end) => { if (segR) band += `<rect x="${px(segStart).toFixed(1)}" y="${py(segR[1]).toFixed(1)}" width="${(px(end) - px(segStart)).toFixed(1)}" height="${(py(segR[0]) - py(segR[1])).toFixed(1)}" fill="var(--success-color, #43a047)" opacity=".15"/>`; };
+    const flush = (end) => { if (segR) band += `<rect x="${px(segStart).toFixed(1)}" y="${py(segR[1]).toFixed(1)}" width="${(px(end) - px(segStart)).toFixed(1)}" height="${(py(segR[0]) - py(segR[1])).toFixed(1)}" fill="var(--success-color, #43a047)" opacity=".26"/>${[segR[0], segR[1]].map((v) => `<line x1="${px(segStart).toFixed(1)}" x2="${px(end).toFixed(1)}" y1="${py(v).toFixed(1)}" y2="${py(v).toFixed(1)}" class="bedge" stroke="var(--success-color, #43a047)" stroke-width="1" style="stroke-dasharray:4 3" opacity=".9" vector-effect="non-scaling-stroke"/>`).join("")}`; }; // (a stronger fill with a dashed edge at the low and high: "pretty subtle", Jan 1 2027)
     for (let x = t0 + 3600000; x < t1; x += 3600000) { const r = rangeAt(x, k); if (!same(r, segR)) { flush(x); segStart = x; segR = r; } }
     flush(t1);
     const line = pts.filter((p) => p[0] >= t0).map((p) => `${px(p[0]).toFixed(1)},${py(p[1]).toFixed(1)}`).join(" ");

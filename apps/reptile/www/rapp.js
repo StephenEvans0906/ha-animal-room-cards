@@ -1490,14 +1490,39 @@
       // (Home Assistant's continuous history, when it has this kind, is used instead of the Govee sensor's: test7105)
       const haHas = !!ha && (ha[tk].day.length + ha[tk].night.length > 0), useGv = !!gv && !haHas;
       const pts = (night) => { const p = /*@test*/ha ? W.CorkbarkLive.merge(logged(night), ha[tk][night ? "night" : "day"], from, model.today) : /*@end-test*/logged(night); return useGv ? mergeGv(p, gv[tk][night ? "night" : "day"], gv.fine) : p; };
-      const day = pts(false), night = pts(true); if (day.length + night.length < 2) return ha && tk === "t" && ha.note ? `<p class="muted small">${esc(ha.note)}</p>` : "";
+      const hour = hourCard(a, tk, title, unit, gvNote);
+      const day = pts(false), night = pts(true); if (day.length + night.length < 2) return hour ? `<div class="sect" role="heading" aria-level="2">${title}</div>${hour}${ha && tk === "t" && ha.note ? `<p class="muted small">${esc(ha.note)}</p>` : ""}` : ha && tk === "t" && ha.note ? `<p class="muted small">${esc(ha.note)}</p>` : "";
       const bands = [["day", "Day"], ["night", "Night"]].map(([k, t]) => { const r = M.rangeOf(a.tgt, tk + t); return r ? { k, lo: r[0], hi: r[1] } : null; }).filter(Boolean);
       const fmt = (v) => `${M.fmtG(Math.round(v))}${unit === "%" ? "%" : " °F"}`;
       const newest = (p) => (p.length ? `${fmt(p[p.length - 1].v)} ${M.ago(p[p.length - 1].date, model.today)}` : "");
       const svg = RS().rangeChart([{ k: "day", pts: day }, { k: "night", pts: night }], bands, { fmt, ...(unit === "%" ? { min: 0, max: 100 } : {}), label: `${title}: ${day.length} day and ${night.length} night readings in the last 90 days` });
       const read = [day.length ? `Day <b>${esc(newest(day))}</b>` : "", night.length ? `Night <b>${esc(newest(night))}</b>` : ""].filter(Boolean).join(" · ");
-      return `<div class="sect" role="heading" aria-level="2">${title}</div><div class="card"><div class="gchart">${svg}</div><div class="gread small">${read}</div><div class="glegend small muted"><span class="gkey day" aria-hidden="true"></span>Day <span class="gkey night" aria-hidden="true"></span>Night${bands.length ? ` <span class="gkey band" aria-hidden="true"></span>Target` : ""}</div>${CL ? CL.statsLine(a, Date.parse(from + "T00:00:00"), now(), tk) : ""}${ha && ha.note ? `<div class="small muted">${esc(ha.note)}</div>` : ""}${gvNote && useGv ? `<div class="small muted gvnote">${esc(gvNote)}</div>` : ""}</div>`;
+      return `<div class="sect" role="heading" aria-level="2">${title}</div>${hour}<div class="card"><div class="gsub">Last 90 Days: Day And Night</div><div class="gchart">${svg}</div><div class="gread small">${read}</div><div class="glegend small muted"><span class="gkey day" aria-hidden="true"></span>Day <span class="gkey night" aria-hidden="true"></span>Night${bands.length ? ` <span class="gkey band" aria-hidden="true"></span>Target` : ""}</div>${CL ? CL.statsLine(a, Date.parse(from + "T00:00:00"), now(), tk) : ""}${ha && ha.note ? `<div class="small muted">${esc(ha.note)}</div>` : ""}${gvNote && useGv ? `<div class="small muted gvnote">${esc(gvNote)}</div>` : ""}</div>`;
     }).join("");
+  }
+  // the hour-by-hour line above each 90-day chart (Stephen, Jan 1 2027: the real readings over time against the target
+  // band, as his dashboard's history chart): Last 24 Hours or Last 7 Days, from the first climate source (rclimate.js
+  // series: Home Assistant first in test builds, then the Govee sensor) with readings then. Nothing without readings.
+  const HWIN = { 24: "Last 24 Hours", 168: "Last 7 Days" };
+  const hwin = () => (ui.hwin === 168 ? 168 : 24);
+  const hourSeries = (a, tk, hrs) => { if (!CL || !CL.series) return null; const to = now(), from = to - (hrs || hwin()) * 3600000; const s = CL.series(a, from, to, tk); return s && s.pts.length >= 2 ? { ...s, from, to } : null; }; // (one reading is no line yet, as the other charts)
+  const clock = (ms) => { const d = new Date(ms), h = d.getHours(); return `${h % 12 || 12}:${String(d.getMinutes()).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`; };
+  const ymdOf = (ms) => { const d = new Date(ms); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+  const whenText = (ms) => `${M.pretty(ymdOf(ms), model.today)} ${clock(ms)}`;
+  function hourCard(a, tk, title, unit, gvNote) {
+    const hrs = hwin(), s = hourSeries(a, tk, hrs), other = s ? null : hourSeries(a, tk, hrs === 24 ? 168 : 24);
+    if (!s && !other) return "";
+    const c = "h" + tk, fmt = (v) => (unit === "%" ? `${Math.round(v)}%` : `${(Math.round(v * 10) / 10).toFixed(1)} °F`);
+    const sw = `<div class="fchips gwin" role="group" aria-label="${esc(title)}: Time Span">${[24, 168].map((h) => `<button type="button" data-act="hwin" data-v="${h}" aria-pressed="${h === hrs}">${HWIN[h]}</button>`).join("")}</div>`;
+    if (!s) return `<div class="card ghourc" data-hour="${tk}">${sw}<p class="muted small">No ${title} Readings In The ${HWIN[hrs]}.</p></div>`;
+    const sel = ui.gsel && ui.gsel.id === a.id && ui.gsel.c === c && ui.gsel.i >= 0 && ui.gsel.i < s.pts.length ? ui.gsel.i : -1;
+    const steps = W.CorkbarkClimate.bandSteps(s.tg, tk, s.from, s.to);
+    const svg = RS().hourChart(s.pts, steps, { from: s.from, to: s.to, sel, fmt, ...(unit === "%" ? { min: 0, max: 100 } : {}), when: (ms) => (hrs === 24 ? (ms >= s.to - 60000 ? "Now" : clock(ms)) : M.pretty(ymdOf(ms), model.today)), label: `${title} hour by hour, ${HWIN[hrs]}: ${s.pts.length} readings` });
+    const p = s.pts[sel >= 0 ? sel : s.pts.length - 1];
+    const read = sel >= 0 ? `<b>${esc(fmt(p[1]))}</b> · ${esc(whenText(p[0]))}` : `Newest <b>${esc(fmt(p[1]))}</b> · ${esc(whenText(p[0]))}`;
+    const n = s.pts.length, btn = (d, l, t) => `<button type="button" class="tbtn icon" data-act="gstep" data-c="${c}" data-id="${esc(a.id)}" data-d="${d}" aria-label="${l}" ${n < 2 ? "disabled" : ""}>${t}</button>`;
+    const gv = s.id === "govee" && gvNote ? `<div class="small muted gvnote">${esc(gvNote.replace(/^📡 Includes your Govee sensor[^.]*\. /, "📡 "))}</div>` : "";
+    return `<div class="card ghourc" data-hour="${tk}">${sw}<div class="gchart" data-act="gpt" data-c="${c}" data-id="${esc(a.id)}">${svg}</div><div class="gread">${btn(-1, "Previous Point", "‹")}<span class="gval" aria-live="polite">${read}</span>${btn(1, "Next Point", "›")}</div><div class="glegend small muted"><span class="gkey day" aria-hidden="true"></span>${esc(title)}${steps.length ? ` <span class="gkey band" aria-hidden="true"></span>Target` : ""}</div>${CL.statsLine(a, s.from, s.to, tk)}${gv}</div>`;
   }
   // logged readings and the Govee sensor's: by date, a logged reading wins its date over the sensor's average; read as
   // they came (fine), both show, at the time read (a logged one at midday)
@@ -1507,7 +1532,7 @@
     return all.sort((p, q) => (fine ? x(p) - x(q) : p.date < q.date ? -1 : p.date > q.date ? 1 : 0));
   };
   // a chart's points (for a tap): weight / length / feed months
-  const gPoints = (a, c) => { const g = RS().growth(a, model.today); return c === "w" ? g.weights : c === "l" ? g.lengths : g.months; };
+  const gPoints = (a, c) => { if (c === "ht" || c === "hrh") { const s = hourSeries(a, c.slice(1)); return s ? s.pts : []; } const g = RS().growth(a, model.today); return c === "w" ? g.weights : c === "l" ? g.lengths : g.months; };
   function chartTap(el, ev) {
     const a = model.byId[el.dataset.id]; if (!a) return;
     const c = el.dataset.c, svg = el.querySelector("svg"); if (!svg) return;
@@ -3787,6 +3812,7 @@
       case "outagelog": outageLog(); break;
       case "gpt": chartTap(el, ev); break;
       case "gstep": chartStep(el); break;
+      case "hwin": ui.hwin = +el.dataset.v === 168 ? 168 : 24; if (ui.gsel && /^h/.test(ui.gsel.c)) ui.gsel = null; render(); break;
       case "agroup": { ui.group = el.dataset.g; render(); const b = $("app").querySelector(`[data-act="agroup"][data-g="${String(el.dataset.g).replace(/["\\]/g, "\\$&")}"]`); if (b) b.focus({ preventScroll: true }); break; } // (focus stays on the chip: E8 #2)
       case "kview": { const ok = W.APPKIT.pref(VIEW_KEY, el.dataset.kview) != null; render(); const b = $("app").querySelector(`[data-kview="${el.dataset.kview}"]`); if (b) b.focus({ preventScroll: true }); toast(ok ? `✅ Showing Animals As ${el.dataset.kview === "cards" ? "Photo Cards" : "A List"}` : "⚠️ Couldn't Keep That Choice On This Phone"); break; }
       case "studio": openStudio(id); break;

@@ -7,6 +7,8 @@
 //     Nothing when every reading is in range (on the screen only: no notification).
 //   - Under the Growth tab's Temperature and Humidity charts: the Low, the High and how many of the readings were in the
 //     target band at their hour, for the chart's days (as the dashboard's history chart, cards/shared.js histChartHtml).
+//   - Above those charts: the readings hour by hour for the last 24 hours or 7 days (series), over the target band as it
+//     steps between day and night (bandSteps), from the first source with readings then.
 // A source: { id, label, has(a), current(a) → { t (°F), rh, at (ms), error ("" or words), stale } | null,
 //             history(a, fromMs, toMs) → [[ms, °F | null, % | null], …] | null, targets?(a) → ranges (rangesAt's) }
 // The first source registered with { first: true } goes before the others; a source with a good reading now wins over
@@ -36,6 +38,21 @@
       if (r) { judged++; if (v >= r[0] && v <= r[1]) inside++; }
     }
     return { lo, hi, n: vals.length, pct: judged ? Math.round((inside / judged) * 100) : null };
+  }
+  // the target band hour by hour from fromMs to toMs: [{ x0, x1, lo, hi, phase }] (ms), a new step whenever the range at
+  // the hour changes (day, night and the 2 ramp hours between: rangesAt), none where an hour has no range
+  function bandSteps(tg, kind, fromMs, toMs, hourOf) {
+    const hr = hourOf || ((ms) => new Date(ms).getHours()), out = [], H = 3600000;
+    if (!isNum(fromMs) || !isNum(toMs) || toMs <= fromMs) return out;
+    let cur = null;
+    for (let x = fromMs; x < toMs; x = Math.min(toMs, Math.floor(x / H) * H + H)) {
+      const g = G().rangesAt(tg, hr(x)), r = g[kind === "t" ? "t" : "rh"];
+      if (cur && r && cur.lo === r[0] && cur.hi === r[1]) continue;
+      if (cur) { cur.x1 = x; out.push(cur); }
+      cur = r ? { x0: x, x1: toMs, lo: r[0], hi: r[1], phase: g.phase } : null;
+    }
+    if (cur) { cur.x1 = toMs; out.push(cur); }
+    return out;
   }
   const statsText = (s, kind) => (s ? [`Low ${kind === "t" ? fmtT(s.lo) : fmtH(s.lo)}`, `High ${kind === "t" ? fmtT(s.hi) : fmtH(s.hi)}`, s.pct != null ? `${s.pct}% Of Readings In The Target Band` : ""].filter(Boolean).join(" · ") : "");
 
@@ -107,7 +124,20 @@
       }
       return "";
     }
-    return { register, sources, has, reading, judged, rowInner, rowHtml, offTarget, offText, todayInner, todayHtml, statsLine };
+    // the hour-by-hour chart's readings: the first source (in order) with readings of this kind between fromMs and toMs →
+    // { id, label, pts: [[ms, v], …] oldest first, tg } | null
+    function series(a, fromMs, toMs, kind) {
+      if (!a) return null;
+      const i = kind === "t" ? 1 : 2;
+      for (const s of sources) {
+        if (!call(s, "has", a)) continue;
+        const h = call(s, "history", a, fromMs, toMs);
+        const pts = (Array.isArray(h) ? h : []).filter((p) => Array.isArray(p) && isNum(p[0]) && isNum(p[i]) && p[0] >= fromMs && p[0] <= toMs).map((p) => [p[0], p[i]]).sort((x, y) => x[0] - y[0]);
+        if (pts.length) return { id: s.id, label: s.label || "", pts, tg: tgOf(s, a) };
+      }
+      return null;
+    }
+    return { register, sources, has, reading, judged, rowInner, rowHtml, offTarget, offText, todayInner, todayHtml, statsLine, series };
   }
-  return { create, statsOf, statsText };
+  return { create, statsOf, statsText, bandSteps };
 });

@@ -442,14 +442,27 @@ main > .k-empty:first-child { margin-top: 0; } /* (the page already starts 12 un
 .oortip { display: block; margin-top: 2px; }
 ul.tips { margin: 0; padding-left: 18px; } ul.tips li { margin: 4px 0; }
 /* Temperature and Humidity charts (corktrust #17): day and night lines over the target bands */
-.gsvg .gband.day { fill: var(--ok, #4a9a5b); opacity: 0.14; }
-.gsvg .gband.night { fill: var(--blue, #6f9bd1); opacity: 0.14; }
+/* the target band, clear on the dark theme (Stephen, Jan 1 2027: "pretty subtle"): a stronger fill, a thin dashed edge
+   at its low and high, and the values in the right gutter; ramp hours (between day and night) in between */
+.gsvg .gband { fill: var(--ok, #4a9a5b); opacity: 0.26; }
+.gsvg .gband.night { fill: var(--blue, #6f9bd1); }
+.gsvg .gband.ramp { fill: var(--sand, #ecc58c); opacity: 0.16; }
+.gsvg .gbedge { stroke: var(--ok, #4a9a5b); stroke-width: 1; stroke-dasharray: 4 3; opacity: 0.9; }
+.gsvg .gbedge.night { stroke: var(--blue, #6f9bd1); }
+.gsvg .gbedge.ramp { stroke: var(--sand, #ecc58c); opacity: 0.7; }
+.gsvg .gblab { font-size: 10px; fill: var(--ok, #4a9a5b); }
+.gsvg .gblab.night { fill: var(--blue, #6f9bd1); }
+.gsvg .gblab.ramp { fill: var(--sand, #ecc58c); }
+.gsvg .gline.hr { stroke-width: 2; }
+.gsvg .gdot.hr { fill: var(--accent); }
+.gsub { font-weight: 700; font-size: .92rem; margin-bottom: 4px; }
+.ghourc .gwin { margin-bottom: 6px; }
 .gsvg .gline.night { stroke: var(--blue, #6f9bd1); stroke-dasharray: 5 3; }
 .gsvg .gdot.night { fill: var(--blue, #6f9bd1); }
 .gkey.day, .gkey.night, .gkey.band { display: inline-block; width: 14px; vertical-align: middle; margin-left: 6px; }
 .gkey.day { border-top: 2.5px solid var(--accent); }
 .gkey.night { border-top: 2.5px dashed var(--blue, #6f9bd1); }
-.gkey.band { height: 8px; background: var(--ok, #4a9a5b); opacity: 0.3; }
+.gkey.band { height: 8px; background: rgba(147, 180, 108, 0.42); border-top: 1px dashed var(--ok, #4a9a5b); border-bottom: 1px dashed var(--ok, #4a9a5b); box-sizing: border-box; }
 /* Done For All: Weigh (corktrust #19) and Fed While You Were Away? (#14) */
 .bwrow { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--line); }
 .bwrow > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
