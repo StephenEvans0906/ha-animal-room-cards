@@ -730,6 +730,15 @@ if (this.hat && !p.belly) { const t = -(p.a + H) - Math.PI / 2; catHat(g, this.h
 g.restore();
 }
 }
+const beat = (ms, now = Date.now()) => (ms < 60 || ms > 1400 ? ms : Math.max(20, Math.round((now + ms) / 66) * 66 - now));
+const redraw = (o, g, all, items) => {
+const old = o.kept || new Map(), go = new Set(), wipe = [], meet = (a, b) => a[0] < b[0] + b[2] && b[0] < a[0] + a[2] && a[1] < b[1] + b[3] && b[1] < a[1] + a[3], add = (i) => { go.add(i); wipe.push(...(old.get(i.k) || []), ...i.box); };
+for (const [k, b] of old) if (!items.some((i) => i.k === k)) wipe.push(...b);
+for (const i of items) if (all || i.live || !old.has(i.k)) add(i);
+for (let more = true; more; ) { more = false; for (const i of items) if (!go.has(i) && old.get(i.k).some((a) => wipe.some((b) => meet(a, b)))) { add(i); more = true; } }
+for (const b of wipe) g.clearRect(...b); for (const i of items) if (go.has(i)) i.draw();
+o.kept = new Map(items.map((i) => [i.k, go.has(i) ? i.box : old.get(i.k)]));
+};
 class CatLife {
 constructor(c, see, rnd = Math.random) {
 this.c = c; this.see = see; this.R = rnd; this.near = {}; this.world = { rain: false, away: false }; const doors = new Set((c.doors || []).flatMap((d) => [d, d.split(" ").reverse().join(" ")])); this.doors = doors;
@@ -824,15 +833,17 @@ stretch: () => { const u = Math.sin(clamp(t / 2.8) * Math.PI); return { len: 0.9
 friend: () => ({ ...sit, head: Math.sin(t * 3.4) * 0.18, lick: Math.sin(t * 6.8) > 0, shut: 1 })
 }[q.act] || (() => sit))() };
 }
-draw(g, w, h) {
-for (const b of this.boxes || []) g.clearRect(...b); this.boxes = [];
-for (const q of [...this.cats].sort((a, b) => a.y - b.y)) {
+draw(g, w, h, all = true) {
+redraw(this, g, all, [...this.cats].sort((a, b) => a.y - b.y).map((q) => ({ k: q, live: Boolean(q.hop) || !["sleep", "loaf", "sit", "watch"].includes(q.act) || q.fade < 1 || q.x !== q.ox || q.y !== q.oy, box: [[q.x - 75, q.y - 80, 150, 150]], draw: () => { q.ox = q.x; q.oy = q.y; this.one(g, q); } })));
+}
+one(g, q) {
+{
 const see = this.see(q.x, q.y); q.lamp = q.lit ? q.lamp.map((v, i) => v + (see[i] - v) * 0.2) : see; q.lit = true;
 g.globalAlpha = q.fade === undefined ? 1 : q.fade; q.look.hat = this.world.hat; q.look.draw(g, this.pose(q), q.lamp, this.sun && this.sun(q.x, q.y));
 const float = (n, f) => { const u = (q.t * 0.45 + n / 2) % 1; g.globalAlpha = Math.sin(u * Math.PI) * 0.8; f(q.x + 15 + Math.sin(u * 5 + n * 3) * 4 + n * 5, q.y - 16 - u * 24, 0.7 + u * 0.5); };
 if (q.act === "sleep") { g.fillStyle = "#e9eef8"; for (const n of [0, 1]) float(n, (x, y, s) => { g.font = `700 ${Math.round(11 * s)}px sans-serif`; g.fillText("z", x, y); }); }
 if (q.act === "friend" || q.act === "knead") { g.fillStyle = "#f0718a"; for (const n of [0, 1]) float(n, (x, y, s) => { g.beginPath(); g.moveTo(x, y + 4 * s); g.bezierCurveTo(x - 7 * s, y - 1 * s, x - 3 * s, y - 6 * s, x, y - 2 * s); g.bezierCurveTo(x + 3 * s, y - 6 * s, x + 7 * s, y - 1 * s, x, y + 4 * s); g.fill(); }); }
-g.globalAlpha = 1; this.boxes.push([q.x - 75, q.y - 80, 150, 150]);
+g.globalAlpha = 1;
 }
 }
 }
@@ -936,6 +947,7 @@ if (k.hair[1] === "long") shape(ink(k.hair[0]), () => { g.moveTo(-r, -4); g.bezi
 const cap = k.hair[1] === "cap", K = cap ? new Person({ ...k, hair: [k.hair[0], "side"] }) : this; g.save(); g.scale(r / 15.5, r / 15.5); K.head(g, { ...p, act: "sleep", t: 0.05, hat: null, back: false, walk: 0 }, 15.5, 0, ink, oval, line, shape, dk, lt); g.restore();
 }
 }
+const MOVES = /walk|wave|cheer|brush|cook|play|game|hold|reach|scrub|siphon|feed|dance|offer|stretch|mist|drop/;
 class PeopleLife {
 constructor(c, paths, see, rnd = Math.random) {
 this.c = c; this.nodes = paths.nodes || {}; this.see = see; this.R = rnd; this.near = {}; this.world = {}; for (const l of paths.links || []) { const [a, b] = l.split(" "); (this.near[a] = this.near[a] || []).push(b); (this.near[b] = this.near[b] || []).push(a); }
@@ -981,7 +993,7 @@ if (!q.path.length && q.errand) { if (q.box) { q.act = "drop"; q.turn = 0; q.bac
 continue;
 }
 if (q.act === "drop") { busy = true; if ((q.for -= dt) <= 0) { q.box = false; this.errand = null; if (this.laid) this.laid(); q.act = "walk"; q.path = q.back2; } continue; }
-if (/wave|cheer|brush|cook|play|game|hold|reach|scrub|siphon|feed|dance|offer|stretch|mist|drop/.test(q.act)) busy = true;
+if (MOVES.test(q.act)) busy = true;
 if (q.leaving) { q.want = q.carry = null; q.home2 = false; if (q.spot !== "door") this.go(q, null); continue; }
 if (q.leaving || q.bed || !q.on) { q.want = q.carry = null; q.home2 = false; if (/^(hold|reach)$/.test(q.act)) q.for = 0; } if (q.act === "sleep" && !q.bed) q.for = 0; if (q.bed && q.act !== "sleep" && q.k.bed && !q.riting) q.for = 0;
 if (this.world.show && q.act !== "sleep") { busy = true; continue; }
@@ -1067,15 +1079,21 @@ const fun = [{ top: [34, 34, 38], bottom: [30, 30, 34], legs: "long", print: "ri
 const own = mode === "boo" ? fun[q.i % fun.length] : mode === "coat" ? { top: dk(top, 0.66), print: "zip" } : { top: lt(top, 0.5), bottom: lt(top, 0.42), legs: "long", shoes: lt(top, 0.7), print: "stripe", ...((k.hair || [])[1] === "cap" ? { hair: [k.hair[0], "side"] } : {}), ...(k.pj || {}) };
 return (L[mode] = new Person({ ...k, ...plain, ...own }));
 }
-draw(g) {
-for (const b of this.boxes || []) g.clearRect(...b); this.boxes = []; this.trailer(g); this.props(g);
-for (const q of this.all.filter((o) => o.on).sort((a, b) => a.y - b.y)) {
+draw(g, all = true) {
+const c = this.c, W = this.world, now = Date.now(), pr = c.printer, print = Boolean(pr && W.print && W.print.on), T = c.trailer, items = []; this.boxes = [];
+if (T) { const [[ax, ay], [, by]] = T.foot; items.push({ k: "trailer", live: now % 5000 < 500, box: [[0, ay - 30, ax + 96, by - ay + 60]], draw: () => this.trailer(g) }); }
+if (print || W.party) items.push({ k: "props", live: true, box: print ? [[pr.at[0] - 26, pr.at[1] - 14, pr.at[2] + 52, pr.at[3] + 52]] : [], draw: () => this.props(g) });
+for (const q of this.all.filter((o) => o.on).sort((a, b) => a.y - b.y)) items.push({ k: q, live: q.fade < 1 || Boolean(q.leaving || W.show) || q.x !== q.ox || q.y !== q.oy || MOVES.test(q.act), box: [[q.x - 125, q.y - 135, 250, 260]], draw: () => { q.ox = q.x; q.oy = q.y; this.one(g, q); } });
+for (const b of this.extra || []) g.clearRect(...b); redraw(this, g, all || Boolean(W.party) || Boolean(this.extra && this.extra.length), items); this.extra = W.party ? this.boxes : [];
+}
+one(g, q) {
+{
 const s = this.see(q.x, q.y - 20).map((v) => clamp(v, 0.6, 1.06)); q.lamp = q.lit ? q.lamp.map((v, i) => v + (s[i] - v) * 0.15) : s; q.lit = true; g.globalAlpha = q.fade;
 const look = this.wear(q), work = q.pail && /scrub|siphon|feed/.test(q.act); if (work) look.pail(g, q, q.lamp); g.save(); if (q.clip && q.y > q.clip) { g.beginPath(); g.rect(q.x - 130, q.clip - 200, 260, 200); g.clip(); }
 const party = this.world.show && !q.carry && !q.clip && !/walk|sleep|reach/.test(q.act); look.draw(g, { ...q, act: party ? "cheer" : q.act, back: party ? false : q.back, hat: look.k.suit || this.world.hat, cape: look.k.cape, sun: q.act === "sleep" ? null : this.sun && this.sun(q.x, q.y), pack: q.pack, box: q.box, low: q.low, ...(q.act === "dance" ? { walk: 0.55, step: q.t * 6.2, turn: Math.sin(q.t * 1.55) * 0.3 } : {}) }, q.lamp); g.restore();
 if (q.act === "dance") { g.fillStyle = "#ffe2a8"; for (const n of [0, 1]) { const u = (q.t * 0.5 + n / 2 + q.i * 0.3) % 1; g.globalAlpha = Math.sin(u * Math.PI) * 0.9 * q.fade; const x = q.x + (n ? 24 : -26) + Math.sin(u * 6 + n) * 4, y = q.y - 58 - u * 34; g.beginPath(); g.ellipse(x, y, 3.4, 2.6, -0.4, 0, TAU); g.fill(); g.fillRect(x + 2.2, y - 11, 1.4, 11); if (n) { g.beginPath(); g.moveTo(x + 2.2, y - 11); g.quadraticCurveTo(x + 9, y - 8, x + 7, y - 3); g.quadraticCurveTo(x + 7, y - 7, x + 2.2, y - 7.6); g.fill(); } } g.globalAlpha = 1; }
 if (q.act === "sleep") { g.fillStyle = "#e9eef8"; for (const n of [0, 1]) { const u = (q.t * 0.4 + n / 2) % 1; g.globalAlpha = Math.sin(u * Math.PI) * 0.8 * q.fade; g.font = `700 ${Math.round(12 + u * 5)}px sans-serif`; g.fillText("z", q.x + 12 + n * 6 + Math.sin(u * 5) * 4, q.y - 14 - u * 24); } }
-g.globalAlpha = 1; this.boxes.push([q.x - 125, q.y - 135, 250, 260]);
+g.globalAlpha = 1;
 }
 }
 }
@@ -1199,7 +1217,7 @@ step() {
 this.T = null; if (!this.el.isConnected || !this.day()) return void this.go0(); const t = Date.now(), dt = clamp((t - this.last) / 1000, 0, 0.1), off = document.hidden || (this.idle && this.idle()); this.last = t;
 if (!off) { this.plan(t); this.visitors(t); if (this.jobs.length) this.jobs = this.jobs.filter(([at, f]) => at > t || (t - at < 3000 && f(), false)); this.move(dt); this.paint(dt); } else { this.jobs = []; this.bits = []; this.flares = []; } this.dim();
 const busy = this.bits.length || this.flares.length || this.fly.length, twinkle = this.night && !this.still;
-this.T = setTimeout(() => this.step(), off ? 1500 : busy ? 33 : this.jobs.length ? 60 : twinkle ? (this.near(t) ? 100 : 350) : 5000);
+this.T = setTimeout(() => this.step(), off ? 1500 : busy ? 33 : this.jobs.length ? 60 : twinkle ? beat(this.near(t) ? 100 : 350) : 5000);
 }
 near(t) { const d = new Date(t); return this.now.fire && d.getHours() === 23 && d.getMinutes() === 59; }
 go0() { this.bits = []; this.flares = []; this.fly = []; this.jobs = []; this.dim(); if (this.used) { this.used = false; this.el.getContext("2d").clearRect(0, 0, this.el.width, this.el.height); } }
@@ -1219,11 +1237,11 @@ const SEASONS = { spring: { tone: [0.62, 0.8, 0.42], bloom: [252, 226, 214] }, s
 const SHOWERS = { 102: 1, 103: 3, 421: 1, 422: 2, 504: 1, 505: 2, 730: 1, 811: 2, 812: 3, 813: 1, 1021: 1, 1117: 1, 1212: 1, 1213: 3, 1214: 2, 1222: 1 };
 const showerOn = (d) => { const e = new Date(d.getTime() - 432e5); return SHOWERS[(e.getMonth() + 1) * 100 + e.getDate()] || 0; };
 class Goings {
-constructor(map, done, rnd = Math.random) { this.m = map; this.c = map.c; this.done = done; this.R = rnd; this.world = {}; this.pic = {}; this.T = { u: null, wait: 0, hold: 0, settle: 0 }; this.beasts = []; this.guests = new Map(); this.passing = []; this.leaves = []; this.stars = []; this.seen = new Map(); this.boxes = []; this.t = 0; }
+constructor(map, done, rnd = Math.random) { this.m = map; this.c = map.c; this.done = done; this.R = rnd; this.world = {}; this.pic = {}; this.T = { u: null, wait: 0, hold: 0, settle: 0 }; this.beasts = []; this.guests = new Map(); this.passing = []; this.leaves = []; this.stars = []; this.seen = new Map(); this.boxes = []; this.over = []; this.t = 0; }
 get away() { return this.T.u !== null && this.T.u < 1; }
 get bare() { return this.away || Boolean(this.T.u === 1 && (this.T.tail || this.c.truck.always)); }
 set(world, still) {
-Object.assign(this.world, world); const T = this.T, home = Boolean(this.world.truck); if (!this.c.truck) return;
+this.fresh = true; Object.assign(this.world, world); const T = this.T, home = Boolean(this.world.truck); if (!this.c.truck) return;
 if (T.u === null || still) { const was = T.u, wt = T.tail; T.u = T.goal = home ? 1 : 0; T.tail = home && Boolean(this.world.tail); T.go = T.hold = T.settle = 0; if (was !== null && (was !== T.u || wt !== T.tail)) this.done(); return; }
 if ((home ? 1 : 0) !== T.goal) { T.goal = home ? 1 : 0; T.wait = home ? 0 : 40; T.since = Date.now(); T.hold = 0.9; T.settle = 0; }
 if (T.u === 1 && T.goal === 1 && Boolean(this.world.tail) !== Boolean(T.tail) && !T.go) { T.tail = Boolean(this.world.tail); T.settle = 1.2; this.done(); }
@@ -1248,14 +1266,23 @@ g.restore(); this.box(x + dx - 60, y + dy - 230, a + 120, b + 460);
 }
 if (u !== 1) return;
 if (w.frost && c.glass) { const G = c.glass[side], xs = G.map((q) => q[0]), ys = G.map((q) => q[1]), L = this.see(...G[0]), l = clamp((L[0] + L[1] + L[2]) / 3, 0.35, 1), [a0, b0] = [Math.min(...xs), Math.min(...ys)]; g.save(); g.beginPath(); G.forEach((q, i) => g[i ? "lineTo" : "moveTo"](...q)); g.closePath(); g.clip(); g.fillStyle = `rgba(${[222, 236, 250].map((v) => Math.round(v * l))},.62)`; g.fillRect(a0, b0, 200, 120); let s = 5; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647; g.strokeStyle = `rgba(255,255,255,${0.75 * l})`; g.lineWidth = 0.8; for (let i = 0; i < 46; i++) { const X = a0 + rnd() * (Math.max(...xs) - a0), Y = b0 + rnd() * (Math.max(...ys) - b0), z = rnd() * 3, n = 2 + rnd() * 4; g.beginPath(); for (let j = 0; j < 3; j++) { const v = z + (j * Math.PI) / 3; g.moveTo(X - Math.cos(v) * n, Y - Math.sin(v) * n); g.lineTo(X + Math.cos(v) * n, Y + Math.sin(v) * n); } g.stroke(); } g.restore(); this.box(a0 - 2, b0 - 2, 204, 124); }
-if (w.plug && c.plug) { const [ax, ay] = c.plug, [bx, by] = c.port[side], L = this.see(ax, ay), far = Math.abs(bx - ax) > 90, l = (v) => `rgb(${v.map((q, i) => Math.round(q * L[i]))})`, K = far ? [ax - 20, by - 70, bx - 34, by - 74] : [ax - 4, ay + 52, bx + 26, by + 46], path = (o) => { g.beginPath(); g.moveTo(ax, ay + o); g.bezierCurveTo(K[0], K[1] + o, K[2], K[3] + o, bx, by + o); }; g.save(); g.lineCap = "round"; g.strokeStyle = "rgba(0,0,0,.35)"; g.lineWidth = 5; path(4); g.stroke(); g.strokeStyle = l([26, 27, 30]); g.lineWidth = 4; path(0); g.stroke(); g.strokeStyle = l([104, 108, 116]); g.lineWidth = 1; path(-1); g.stroke(); g.fillStyle = l([238, 240, 242]); g.fillRect(ax - 5, ay - 11, 10, 15); g.fillStyle = l([34, 36, 40]); g.fillRect(bx - 4, by - 5, 9, 9); this.cable = [ax, ay, ...K, bx, by]; g.restore(); this.box(Math.min(ax, bx) - 50, Math.min(ay, by) - 90, Math.abs(ax - bx) + 100, Math.abs(ay - by) + 170); }
+if (w.plug && c.plug) this.wire(g, c.plug, c.port[side]);
 }
-current(g, [x0, y0, x1, y1, x2, y2, x3, y3], t) {
+wire(g, [ax, ay], [bx, by]) {
+const far = Math.abs(bx - ax) > 90, m = far ? -1 : 1, L = this.see(ax, ay), P = this.see(bx + m * 14, by), ink = (v, l = P) => `rgb(${v.map((q, i) => Math.round(clamp(q * l[i], 0, 255)))})`, ex = bx + m * 23, ey = by - 2, K = far ? [ax - 20, by - 70, ex - 30, ey - 74] : [ax + 1, ay + 58, ex + 22, ey + 13];
+const path = (o) => { g.beginPath(); g.moveTo(ax, ay + 5 + o); g.bezierCurveTo(K[0], K[1] + o, K[2], K[3] + o, ex, ey + o); g.stroke(); }, slab = (x, y, a, b, r, f) => { g.fillStyle = f; g.beginPath(); if (g.roundRect) g.roundRect(x, y, a, b, r); else g.rect(x, y, a, b); g.fill(); };
+g.save(); g.lineCap = "round"; g.strokeStyle = "rgba(0,0,0,.16)"; g.lineWidth = 7; path(4); g.strokeStyle = "rgba(0,0,0,.24)"; g.lineWidth = 4; path(3.5); g.strokeStyle = ink([22, 23, 26], L); g.lineWidth = 4; path(0); g.strokeStyle = ink([92, 96, 104], L); g.lineWidth = 1; path(-1);
+slab(ax - 7, ay - 12, 16, 22, 4, "rgba(0,0,0,.3)"); slab(ax - 8, ay - 14, 16, 22, 4, ink([232, 234, 238], L)); slab(ax - 5.6, ay - 11.6, 11.2, 13, 2.4, ink([44, 47, 54], L)); slab(ax - 2.6, ay + 3, 5.2, 6, 2, ink([30, 31, 35], L));
+g.translate(bx, by); g.scale(m, 1); slab(-4, -7, 9, 14, 2.5, ink([26, 27, 31])); g.fillStyle = ink([150, 152, 160]); g.beginPath(); g.moveTo(-3, -8); g.lineTo(4, -8); g.lineTo(9, -17); g.lineTo(0, -17); g.closePath(); g.fill(); g.fillStyle = ink([96, 98, 106]); g.beginPath(); g.moveTo(4, -8); g.lineTo(9, -17); g.lineTo(10.4, -16); g.lineTo(5.4, -7.4); g.closePath(); g.fill();
+g.fillStyle = "rgba(0,0,0,.28)"; g.beginPath(); g.ellipse(14, 6, 12, 3.4, 0, 0, TAU); g.fill(); slab(1, -4, 7, 8, 1.6, ink([70, 73, 80])); g.fillStyle = ink([32, 33, 38]); g.beginPath(); g.moveTo(6.5, -5); g.lineTo(13, -5); g.quadraticCurveTo(20, -5, 24, -4); g.lineTo(24, 0.2); g.quadraticCurveTo(17, 1.5, 13, 5); g.lineTo(6.5, 5); g.closePath(); g.fill(); g.strokeStyle = ink([118, 122, 132]); g.lineWidth = 1; g.beginPath(); g.moveTo(7.5, -3.8); g.lineTo(13, -3.8); g.quadraticCurveTo(19, -3.8, 23, -3); g.stroke(); slab(9, -1.6, 4, 2.6, 1.2, ink([196, 200, 208]));
+g.restore(); this.cable = [ax, ay + 5, ...K, ex, ey, bx + m * 1, by]; this.box(Math.min(ax, bx) - 60, Math.min(ay, by) - 90, Math.abs(ax - bx) + 120, Math.abs(ay - by) + 180);
+}
+current(g, [x0, y0, x1, y1, x2, y2, x3, y3, x4 = x3, y4 = y3], t) {
 const on = (u) => { const v = 1 - u, a = v * v * v, b = 3 * v * v * u, c = 3 * v * u * u, d = u * u * u; return [a * x0 + b * x1 + c * x2 + d * x3, a * y0 + b * y1 + c * y2 + d * y3]; }, dot = (x, y, n, k, o) => { g.globalAlpha = o; g.fillStyle = k; g.beginPath(); g.ellipse(x, y, n, n, 0, 0, Math.PI * 2); g.fill(); };
 let far = 0, was = [x0, y0]; for (let i = 1; i <= 16; i++) { const q = on(i / 16); far += Math.hypot(q[0] - was[0], q[1] - was[1]); was = q; }
 const gap = 78, lead = (t * 62) % gap, tail = 30; let hit = 0;
 for (let at = lead; at < far + tail; at += gap) { for (let i = 9; i >= 0; i--) { const u = (at - (i * tail) / 10) / far; if (u < 0 || u > 1) continue; const [x, y] = on(u), k = 1 - i / 10; if (i % 3 === 0) dot(x, y, 4 + 4 * k, "rgb(40,140,255)", 0.16 * k); dot(x, y, 1.2 + 1.4 * k, i ? "rgb(70,170,255)" : "rgb(214,240,255)", 0.25 + 0.7 * k); } if (at > far - 14) hit = Math.max(hit, 1 - Math.abs(at - far) / tail); }
-dot(x3, y3, 13, "rgb(40,140,255)", 0.1 + 0.2 * clamp(hit)); dot(x3, y3, 7, "rgb(70,170,255)", 0.16 + 0.34 * clamp(hit)); dot(x3, y3, 2.4, "rgb(190,228,255)", 0.95); dot(x0, y0 - 6, 2, "rgb(90,180,255)", 0.95); g.globalAlpha = 1;
+const h = clamp(hit), bar = (a, b, k, o) => { g.globalAlpha = o; g.fillStyle = k; g.beginPath(); g.ellipse(x4, y4, a, b, 0, 0, Math.PI * 2); g.fill(); }; bar(7, 11, "rgb(40,140,255)", 0.1 + 0.16 * h); bar(4, 8.5, "rgb(70,170,255)", 0.16 + 0.3 * h); bar(1.3, 5.6, "rgb(190,228,255)", 0.7 + 0.3 * h); dot(x0, y0 - 12, 1.8, "rgb(90,180,255)", 0.95); g.globalAlpha = 1;
 }
 get flows() { return Boolean(this.world.charge && this.world.plug && this.T.u === 1 && this.cable); }
 box(...b) { this.boxes.push(b); }
@@ -1322,9 +1349,14 @@ if (!this.stars.length) return; g.save(); g.beginPath(); g.rect(0, 0, w, h); con
 for (const m of this.stars) { m.t += dt; const u = m.t / 0.9, d = m.len * 2 * u, x = m.x + m.dx * d, y = m.y + m.dy * d, o = Math.sin(Math.PI * clamp(u)), b = m.len * Math.min(1, u * 2), q = g.createLinearGradient(x, y, x - m.dx * b, y - m.dy * b); q.addColorStop(0, `rgba(240,248,255,${(0.95 * o).toFixed(3)})`); q.addColorStop(1, "rgba(150,190,255,0)"); g.strokeStyle = q; g.lineWidth = m.big ? 4 : 2.4; g.beginPath(); g.moveTo(x, y); g.lineTo(x - m.dx * b, y - m.dy * b); g.stroke(); this.box(Math.min(x, x - m.dx * b) - 8, Math.min(y, y - m.dy * b) - 8, Math.abs(m.dx * b) + 16, Math.abs(m.dy * b) + 16); }
 g.restore(); this.stars = this.stars.filter((m) => m.t < 0.9);
 }
-step(dt, g) {
-this.t += dt; for (const b of this.boxes) g.clearRect(...b); this.boxes = []; const goes = this.drive(dt), windy = ((this.world.wind || 0) > 6 && Boolean(this.c.sway || this.c.strings)) || Boolean(this.world.hot && this.c.heat); if (windy) this.air(g); this.season(dt, g); this.truck(g); this.living(dt, g); this.planes(dt, g); this.rainbow(g); this.meteors(dt, g);
-return this.stars.length ? 40 : goes || this.beasts.length || this.guests.size || this.passing.length ? 66 : windy || this.leaves.some((l) => l.t < l.fall) ? 125 : 1000;
+step(dt, g, far = null) {
+this.t += dt; this.due = (this.due || 0) + dt; const W = this.world, goes = this.drive(dt), windy = ((W.wind || 0) > 6 && Boolean(this.c.sway || this.c.strings)) || Boolean(W.hot && this.c.heat), falls = () => this.leaves.some((l) => l.t < l.fall), fast = this.beasts.length || this.guests.size || this.passing.length || this.stars.length;
+if (!far) for (const b of this.over) g.clearRect(...b);
+if (!far || !fast || goes || this.went || this.fresh || this.due >= (windy || falls() ? 0.12 : 0.95)) {
+const d = this.due; this.due = 0; this.fresh = false; for (const b of this.boxes) g.clearRect(...b); this.boxes = []; if (windy) this.air(g); this.season(d, g); this.truck(g); this.rainbow(g);
+}
+this.went = goes; const under = this.boxes, top = far || g; if (far) for (const b of this.over) top.clearRect(...b); this.boxes = []; this.living(dt, top); this.planes(dt, top); this.meteors(dt, top); this.over = this.boxes; this.boxes = under;
+return this.stars.length ? 40 : goes || this.beasts.length || this.passing.length || [...this.guests.values()].some((q) => !q.here || q.fade < 1) ? 66 : windy || falls() ? 125 : this.guests.size ? 200 : 1000;
 }
 }
 class Floors {
@@ -1343,7 +1375,7 @@ g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = "destination-in";
 }
 }
 class HouseMap {
-constructor(c, hass, done) { this.c = c; this.hass = hass; this.done = done; this.els = [Object.assign(document.createElement("canvas"), { width: c.size[0], height: c.size[1] })]; if (c.sky) this.els.push(Object.assign(document.createElement("canvas"), { className: "fx", width: c.size[0] >> 1, height: c.size[1] >> 1 })); if (c.cats) this.els.splice(1, 0, (this.catEl = Object.assign(document.createElement("canvas"), { className: "cats", width: c.size[0], height: c.size[1] }))); this.fxEl = c.sky ? this.els[this.els.length - 1] : null; if (c.truck || c.wild || c.sway || c.flights) this.els.splice(1, 0, (this.goEl = Object.assign(document.createElement("canvas"), { className: "goings", width: c.size[0], height: c.size[1] }))); if (c.truck && c.truck.charge_t) this.els.splice(2, 0, (this.flowEl = Object.assign(document.createElement("canvas"), { className: "flow", width: 1, height: 1 }))); if (c.floor) this.els.splice(1, 0, (this.floorEl = Object.assign(document.createElement("canvas"), { className: "floor", width: c.size[0] >> 1, height: Math.ceil(c.size[1] / 2) }))); if (c.people) { this.folkEl = Object.assign(document.createElement("canvas"), { className: "folk", width: c.size[0], height: c.size[1] }); const i = this.els.indexOf(this.fxEl); this.els.splice(i < 0 ? this.els.length : i, 0, this.folkEl); } if (c.fest) { this.festEl = Object.assign(document.createElement("canvas"), { className: "fest", width: Math.round(c.size[0] * 0.75), height: Math.round(c.size[1] * 0.75) }); this.els.push(this.festEl); } }
+constructor(c, hass, done) { this.c = c; this.hass = hass; this.done = done; this.els = [Object.assign(document.createElement("canvas"), { width: c.size[0], height: c.size[1] })]; if (c.sky) this.els.push(Object.assign(document.createElement("canvas"), { className: "fx", width: c.size[0] >> 1, height: c.size[1] >> 1 })); if (c.cats) this.els.splice(1, 0, (this.catEl = Object.assign(document.createElement("canvas"), { className: "cats", width: c.size[0], height: c.size[1] }))); this.fxEl = c.sky ? this.els[this.els.length - 1] : null; if (c.truck || c.wild || c.sway || c.flights) this.els.splice(1, 0, (this.goEl = Object.assign(document.createElement("canvas"), { className: "goings", width: c.size[0], height: c.size[1] }))); if (this.goEl) { this.els.splice(2, 0, (this.farEl = Object.assign(document.createElement("canvas"), { className: "far", width: c.size[0], height: c.size[1] }))); this.farEl.style.display = "none"; } if (c.truck && c.truck.charge_t) this.els.splice(2, 0, (this.flowEl = Object.assign(document.createElement("canvas"), { className: "flow", width: 1, height: 1 }))); if (c.floor) this.els.splice(1, 0, (this.floorEl = Object.assign(document.createElement("canvas"), { className: "floor", width: c.size[0] >> 1, height: Math.ceil(c.size[1] / 2) }))); if (c.people) { this.folkEl = Object.assign(document.createElement("canvas"), { className: "folk", width: c.size[0], height: c.size[1] }); const i = this.els.indexOf(this.fxEl); this.els.splice(i < 0 ? this.els.length : i, 0, this.folkEl); } if (c.fest) { this.festEl = Object.assign(document.createElement("canvas"), { className: "fest", width: Math.round(c.size[0] * 0.75), height: Math.round(c.size[1] * 0.75) }); this.els.push(this.festEl); } }
 ground() {
 const [w, h] = this.c.size, c = this.c.sky, zone = new Uint8Array(w * h), W = Math.ceil(w / 4), H = Math.ceil(h / 4), roofs = [c.carport, ...(c.roofs || [])].filter(Boolean);
 const fill = (P, f) => { const Y = P.map((q) => q[1]); for (let y = Math.max(0, Math.floor(Math.min(...Y))); y < Math.min(h, Math.max(...Y) + 1); y++) { const v = y + 0.5, X = []; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const a = P[i], d = P[j]; if (a[1] > v !== d[1] > v) X.push(((d[0] - a[0]) * (v - a[1])) / (d[1] - a[1]) + a[0]); } X.sort((a, b) => a - b); for (let k = 0; k + 1 < X.length; k += 2) for (let x = Math.max(0, Math.ceil(X[k] - 0.5)), e = Math.min(w, X[k + 1] - 0.5); x < e; x++) f(y * w + x); } }; // row by row, between the edges
@@ -1410,7 +1442,7 @@ const puff = kind === "cloud" ? Array.from({ length: 4 }, (_, i) => { const e = 
 const poly = (P) => { P.forEach(([x, y], i) => g[i ? "lineTo" : "moveTo"](x / 2, y / 2)); g.closePath(); }; let flash = 0, next = Date.now() + 6000 + R() * 15000;
 const step = () => {
 this.fxT = null; if (!el.isConnected) { this.fx = ""; return; }
-if (!still) this.fxT = setTimeout(step, document.hidden || idle() ? 1500 : puff ? 200 : 66);
+if (!still) this.fxT = setTimeout(step, document.hidden || idle() ? 1500 : beat(puff ? 200 : 66));
 if (document.hidden || idle()) return;
 g.clearRect(0, 0, w, h); g.save(); g.beginPath(); g.rect(0, 0, w, h); poly(this.c.sky.house); g.clip("evenodd");
 if (puff) { const [ax, ay, s] = this.air, v = 1 + 3 * s; for (const b of puff) { b[1] += v * ax * b[3]; b[2] += v * ay * b[3]; if (b[1] > w) b[1] = -340; else if (b[1] < -340) b[1] = w; if (b[2] > h) b[2] = -240; else if (b[2] < -240) b[2] = h; g.drawImage(b[0], b[1], b[2]); } return void g.restore(); }
@@ -1440,23 +1472,23 @@ if (!this.life) { this.life = new CatLife(this.c.cats, (x, y) => this.see(x, y))
 if (world.late && !this.life.world.late) for (const q of this.life.cats) if (!q.k.out && q.act !== "sleep") q.for = Math.min(q.for, q.t + 5 + Math.random() * 20); // good night: they look for a place to sleep
 Object.assign(this.life.world, world); this.life.spotted(world.seen, !this.catT); if (this.catT) return;
 const g = el.getContext("2d"), [w, h] = this.c.size, still = window.matchMedia && matchMedia("(prefers-reduced-motion:reduce)").matches; let last = Date.now();
-const step = () => {
+let whole = 0; const step = () => {
 this.catT = null; if (!el.isConnected) return; const t = Date.now(), away = document.hidden || idle(); let busy = false;
-if (!away) { busy = this.life.tick(still ? 0 : clamp((t - last) / 1000, 0, 0.3) * (this.fast || 1)); this.life.draw(g, w, h); } last = t;
-this.catT = setTimeout(step, still ? 30000 : away ? 1500 : busy ? 66 : 250);
+if (!away) { busy = this.life.tick(still ? 0 : clamp((t - last) / 1000, 0, 0.3) * (this.fast || 1)); const all = !busy || t - whole >= 240; if (all) whole = t; this.life.draw(g, w, h, all); } last = t;
+this.catT = setTimeout(step, still ? 30000 : away ? 1500 : beat(busy ? 66 : 250));
 };
 step();
 }
 folk(who, world, idle) {
 const el = this.folkEl; if (!el || !this.ready) return; if (!this.men) this.men = new PeopleLife({ printer: this.c.printer, ...this.c.people }, this.c.cats || this.c.people, (x, y) => this.see(x, y)); this.men.sun = (x, y) => this.sunOn(x, y); this.men.wall = () => this.wallLight(); this.men.outdoors = (x, y) => Boolean(this.gr) && this.gr.zone[Math.round(y) * this.c.size[0] + Math.round(x)] !== 2;
-this.men.set(who, world); if (this.folkT) return; const g = el.getContext("2d"), still = window.matchMedia && matchMedia("(prefers-reduced-motion:reduce)").matches; let last = Date.now();
-const step = () => { this.folkT = null; if (!el.isConnected) return; const t = Date.now(), away = document.hidden || idle(); let busy = false; this.men.world.show = Boolean(this.fest && this.fest.big); if (!away) { busy = this.men.tick(still ? 0 : clamp((t - last) / 1000, 0, 0.3) * (this.fast || 1)); this.men.draw(g); } last = t; this.folkT = setTimeout(step, still ? 30000 : away ? 1500 : busy ? 66 : 400); };
+this.men.set(who, world); if (this.folkT) return; const g = el.getContext("2d"), still = window.matchMedia && matchMedia("(prefers-reduced-motion:reduce)").matches; let last = Date.now(), whole = 0;
+const step = () => { this.folkT = null; if (!el.isConnected) return; const t = Date.now(), away = document.hidden || idle(); let busy = false; this.men.world.show = Boolean(this.fest && this.fest.big); if (!away) { busy = this.men.tick(still ? 0 : clamp((t - last) / 1000, 0, 0.3) * (this.fast || 1)); const all = !busy || t - whole >= 380; if (all) whole = t; this.men.draw(g, all); } last = t; this.folkT = setTimeout(step, still ? 30000 : away ? 1500 : beat(busy ? 66 : 400)); };
 step();
 }
 around(world, idle) {
 if (!this.goEl || !this.ready) return; const still = window.matchMedia && matchMedia("(prefers-reduced-motion:reduce)").matches, off = () => document.hidden || idle(); if (!this.go) { this.go = new Goings(this, this.done); if (this.pics) this.go.pic = this.pics; }
-this.go.set(world, still || off()); if (this.goT) return; const g = this.goEl.getContext("2d"); let last = Date.now();
-const step = () => { this.goT = null; if (!this.goEl.isConnected) return; const t = Date.now(), dt = clamp((t - last) / 1000, 0, 0.3) * (this.fast || 1); last = t; let next = 1500; if (!off()) { next = this.go.step(still ? 0 : dt, g); if (still) next = 30000; this.flow(still, off); } this.goNext = next; this.goT = setTimeout(step, next); };
+this.go.set(world, still || off()); if (this.goT) return; const g = this.goEl.getContext("2d"), far = this.farEl.getContext("2d"); let last = Date.now();
+const step = () => { this.goT = null; if (!this.goEl.isConnected) return; const t = Date.now(), dt = clamp((t - last) / 1000, 0, 0.3) * (this.fast || 1); last = t; let next = 1500; if (!off()) { next = this.go.step(still ? 0 : dt, g, far); const show = this.go.over.length ? "" : "none"; if (this.farEl.style.display !== show) this.farEl.style.display = show; if (still) next = 30000; this.flow(still, off); } this.goNext = next; this.goT = setTimeout(step, beat(next)); };
 this.kick = () => { if (this.goT && this.goNext > 200) { clearTimeout(this.goT); last = Date.now(); step(); } this.flow(still, off); }; step(); this.flow(still, off);
 }
 flow(still, off) {
@@ -1468,7 +1500,7 @@ const C = G.cable, xs = C.filter((_, i) => !(i % 2)), ys = C.filter((_, i) => i 
 if (k !== key) { key = k; el.width = w; el.height = h; const pc = (v) => `${(v * 100).toFixed(4)}%`; Object.assign(el.style, { left: pc((x - V[0]) / V[2]), top: pc((y - V[1]) / V[3]), width: pc(w / V[2]), height: pc(h / V[3]), maskImage: "none", webkitMaskImage: "none" }); g = el.getContext("2d"); } else g.clearRect(0, 0, w, h);
 g.save(); g.translate(-x, -y); G.current(g, C, t); g.restore();
 }
-this.flowT = setTimeout(step, still ? 30000 : off() ? 1500 : 83);
+this.flowT = setTimeout(step, still ? 30000 : off() ? 1500 : beat(83));
 }; step();
 }
 floors(here, rooms) { if (!this.floorEl || !this.ready) return []; const F = (this.floor = this.floor || new Floors(this)); if (this.maskPic) F.mask = this.maskPic; F.clean(here, rooms); F.draw(this.floorEl.getContext("2d"), this.sky); return F.patches(this.sky).filter(([, m]) => F.carpet(...m)).map(([, m]) => m); }
@@ -1530,19 +1562,20 @@ box = box ? join(box, l.at) : l.at; if (!this.main.includes(l)) continue;
 const [R, G, B] = b.map((v, j) => { const t = new Float32Array(256); for (let i = 0; i < 256; i++) t[i] = (i / 255) ** 2 * l.max * (v - a[j]); return t; }), d = l.px, [lx, ly, lw, lh] = l.at;
 for (let y = 0, i = 0; y < lh; y++) for (let x = 0, o = ((ly + y) * w + lx) * 3; x < lw; x++, i += 3, o += 3) { sum[o] = Math.max(0, sum[o] + R[d[i]]); sum[o + 1] = Math.max(0, sum[o + 1] + G[d[i + 1]]); sum[o + 2] = Math.max(0, sum[o + 2] + B[d[i + 2]]); }
 }
-M.want = new Map(want); M.n++; const next = M.last; if (!box) return { next: next.slice(), box };
+M.want = new Map(want); M.n++; const next = M.last; if (!box) return { next, box: [0, 0, 0, 0] };
 for (let more = true; more; ) { more = false; for (const o of over) if (!o[2] && meet(box, o[1])) { o[2] = more = true; box = join(box, o[1]); } }
 for (let y = box[1]; y < box[1] + box[3]; y++) { const a = y * w + box[0]; for (let n = a; n < a + box[2]; n++) tone3(sum, n * 3, base, n * 4); next.set(base.subarray(a * 4, (a + box[2]) * 4), a * 4); }
 for (const [l, b, on] of over) if (on) put(next, l, b); if (sky) this.outdoors(next, sky, away, box);
-return { next: next.slice(), box };
+return { next, box };
 }
 draw(want, away, lit, first, doors = "", sky = null) {
-const [w, h] = this.c.size, { next } = this.mix(want, away, lit, doors, sky);
+const [w, h] = this.c.size, { next, box } = this.mix(want, away, lit, doors, sky);
 cancelAnimationFrame(this.frame);
-if (first || !this.seen) { this.seen = next; return void this.els[0].getContext("2d").putImageData(new ImageData(next, w, h), 0, 0); }
+if (first || !this.seen) { this.seen = next.slice(); return void this.els[0].getContext("2d").putImageData(new ImageData(next, w, h), 0, 0); }
 const seen = this.seen; let x0 = w, y0 = h, x1 = -1, y1 = -1;
-for (let y = 0, i = 0; y < h; y++) for (let x = 0; x < w; x++, i += 4) if (Math.abs(next[i] - seen[i]) > 2 || Math.abs(next[i + 1] - seen[i + 1]) > 2 || Math.abs(next[i + 2] - seen[i + 2]) > 2) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; y1 = y; }
-if (x1 < 0) return;
+const old = this.fading, U = !box ? [0, 0, w, h] : !old ? box : !box[2] ? old : [Math.min(box[0], old[0]), Math.min(box[1], old[1]), Math.max(box[0] + box[2], old[0] + old[2]), Math.max(box[1] + box[3], old[1] + old[3])].map((v, i, a) => (i < 2 ? v : v - a[i - 2])); this.fading = null;
+for (let y = U[1]; y < U[1] + U[3]; y++) for (let x = U[0], i = (y * w + x) * 4; x < U[0] + U[2]; x++, i += 4) if (Math.abs(next[i] - seen[i]) > 2 || Math.abs(next[i + 1] - seen[i + 1]) > 2 || Math.abs(next[i + 2] - seen[i + 2]) > 2) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; y1 = y; }
+if (x1 < 0) return; this.fading = [x0, y0, x1 - x0 + 1, y1 - y0 + 1];
 const bw = x1 - x0 + 1, bh = y1 - y0 + 1, part = new ImageData(bw, bh), d = part.data, cut = (a) => { const o = new Uint8ClampedArray(d.length); for (let y = 0; y < bh; y++) { const i = ((y0 + y) * w + x0) * 4; o.set(a.subarray(i, i + bw * 4), y * bw * 4); } return o; }, from = cut(seen), to = cut(next), [D, A, B] = [d, from, to].map((v) => new Uint32Array(v.buffer));
 let start = null;
 const step = (t) => {
@@ -1551,7 +1584,7 @@ const k = Math.min(1, (t - start) / 400);
 if (k < 1) { const m = Math.round(k * 256), r = 256 - m; for (let i = 0; i < D.length; i++) { const f = A[i], g = B[i]; D[i] = f === g ? f : ((((f & 0xff00ff) * r + (g & 0xff00ff) * m) >>> 8) & 0xff00ff) | ((((f >>> 8) & 0xff00ff) * r + ((g >>> 8) & 0xff00ff) * m) & 0xff00ff00); } } else d.set(to); // two colors at a time: quick enough for an old tablet
 for (let y = 0; y < bh; y++) seen.set(d.subarray(y * bw * 4, (y + 1) * bw * 4), ((y0 + y) * w + x0) * 4); // always what is on screen, so a tap in the middle of a fade goes on from there
 this.els[0].getContext("2d").putImageData(part, x0, y0);
-if (k < 1) this.frame = requestAnimationFrame(step);
+if (k < 1) this.frame = requestAnimationFrame(step); else this.fading = null;
 };
 this.frame = requestAnimationFrame(step);
 }
