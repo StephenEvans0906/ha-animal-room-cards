@@ -995,12 +995,12 @@ this.go(q, this.pick(q));
 return busy || Boolean(this.c.trailer) && Date.now() % 5000 < 500 || Boolean(this.world.music || this.world.party || (this.world.print || {}).on);
 }
 trailer(g) {
-const c = this.c.trailer; if (!c) return; const [[ax, ay], [bx, by]] = c.foot, wd = c.wide, q = this.all.find((o) => o.k.name === c.who), W = this.world, P = (u, v) => [ax + (bx - ax) * u - wd * v, ay + (by - ay) * u + (u - 0.45) * 26 * v], L = this.see(ax + 14, (ay + by) / 2).map((v) => Math.round(v * (W.night ? 0.46 : 0.96) * 50) / 50), home = Boolean(q && q.home && !q.on), hour = new Date(Date.now()).getHours(), bed = hour >= 22 || hour < 7, t = Date.now() / 1000;
+const c = this.c.trailer; if (!c) return; const [[ax, ay], [bx, by]] = c.foot, wd = c.wide, q = this.all.find((o) => o.k.name === c.who), W = this.world, P = (u, v) => [ax + (bx - ax) * u - wd * v, ay + (by - ay) * u + (u - 0.45) * 26 * v], sunny = this.wall ? this.wall() : null, L = this.see(ax + 14, (ay + by) / 2).map((v) => Math.round((Math.min(1.06, v / (sunny ? sunny.base : 1)) * (W.night ? 0.46 : 0.96)) * 50) / 50), home = Boolean(q && q.home && !q.on), hour = new Date(Date.now()).getHours(), bed = hour >= 22 || hour < 7, t = Date.now() / 1000;
 const dark = clamp(1.15 - (L[0] + L[1] + L[2]) / 3), pane = home ? [255, 214, 148].map((v, i) => Math.round(v * (bed ? 0.34 : 0.62 + 0.38 * dark) + [0, 0, 10][i])) : null, w = [0.3, 0.56, 0.37, 0.87];
 this.boxes.push([0, ay - 30, ax + 96, by - ay + 60]);
-const key = [L, home, bed, W.sui, W.night].join(), fixed = (name, paint) => {
+const key = [L, home, bed, W.sui, W.night, sunny && sunny.key].join(), fixed = (name, paint) => {
 if (typeof document === "undefined") return paint(g); const T = (this.parked = this.parked || {}), o = (T[name] = T[name] || { c: document.createElement("canvas") }), X = Math.ceil(Math.max(ax, bx) + 96), Y = Math.floor(ay - 30), H = Math.ceil(by - ay + 60);
-if (o.key !== key) { o.key = key; o.c.width = X * 2; o.c.height = H * 2; const z = o.c.getContext("2d"); z.save(); z.scale(2, 2); z.translate(0, -Y); paint(z); z.restore(); } g.drawImage(o.c, 0, Y, X, H);
+if (o.key !== key) { o.key = key; o.c.width = X * 2; o.c.height = H * 2; const z = o.c.getContext("2d"); z.save(); z.scale(2, 2); z.translate(0, -Y); paint(z); if (sunny && sunny.k > 0) this.sunWall(z, sunny, P); z.restore(); } g.drawImage(o.c, 0, Y, X, H);
 };
 const ink = (r, m = 1, o = 1) => `rgba(${r.map((x, i) => Math.round(clamp(x * L[i] * m, 0, 255)))},${o})`, mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
 const kit = (z) => {
@@ -1014,7 +1014,7 @@ return { poly, quad, soft, oval, line, glow, pot };
 const window = ({ quad, soft }, [u0, u1, v0, v1]) => { soft(u0 - 0.018, u1 + 0.018, v0 - 0.075, v1 + 0.06, 9, ink([40, 34, 30], 1, 0.3)); soft(u0 - 0.014, u1 + 0.014, v0 - 0.055, v1 + 0.055, 8, ink([250, 248, 242])); soft(u0 - 0.004, u1 + 0.004, v0 - 0.018, v1 + 0.018, 6, ink([150, 146, 140])); soft(u0, u1, v0, v1, 5, pane ? `rgb(${pane})` : ink([66, 86, 102])); if (!pane) quad(u0 + (u1 - u0) * 0.16, u0 + (u1 - u0) * 0.3, v0, v1, ink([140, 164, 180], 1, 0.5)); };
 fixed("back", (z) => {
 const K = kit(z), { poly, quad, soft, oval, line, glow, pot } = K;
-for (const [n, o] of [[17, 0.09], [11, 0.12], [5, 0.18]]) poly([P(-0.005, 0.1), [ax + n, ay + 5], [bx + n, by + 5], P(1.006, 0.1)], `rgba(0,0,0,${o})`);
+for (const [n, o] of this.wall ? [[8, 0.1], [4, 0.18]] : [[17, 0.09], [11, 0.12], [5, 0.18]]) poly([P(-0.005, 0.1), [ax + n, ay + 5], [bx + n, by + 5], P(1.006, 0.1)], `rgba(0,0,0,${o})`);
 quad(0, 1, 0, 0.06, ink([50, 48, 50])); const [x0] = P(0.5, 0.05), [x1] = P(0.5, 1.1), m = z.createLinearGradient(x0 + 4, 0, x1 - 4, 0); [[0, [204, 192, 172]], [0.3, [236, 228, 212]], [0.72, [248, 243, 232]], [0.9, [255, 253, 247]], [1, [214, 206, 192]]].forEach(([s, k]) => m.addColorStop(s, ink(k))); soft(0, 1, 0.04, 1.7, 7, m);
 soft(0, 1, 0.04, 0.27, 6, ink([150, 96, 64])); quad(0.004, 0.996, 0.04, 0.085, ink([118, 72, 48])); quad(0.002, 0.998, 0.2, 0.225, ink([178, 124, 86])); quad(0, 1, 0.265, 0.295, ink([222, 224, 226])); quad(0, 1, 0.262, 0.271, ink([120, 118, 118]));
 for (let v = 0.35; v < 0.93; v += 0.06) { quad(0.003, 0.997, v, v + 0.011, ink([196, 186, 168], 1, 0.75)); quad(0.003, 0.997, v + 0.011, v + 0.02, ink([255, 255, 255], 1, 0.5)); }
@@ -1042,6 +1042,10 @@ quad(w[0], w[1], w[3] - 0.022, w[3], ink([196, 120, 128], f));
 soft(w[0] - 0.012, w[1] + 0.012, 0.15, 0.3, 3, "rgba(0,0,0,.28)"); soft(w[0] - 0.01, w[1] + 0.01, 0.18, 0.31, 3, ink([244, 240, 230])); quad(w[0] - 0.006, w[1] + 0.006, 0.215, 0.228, ink([196, 188, 172])); for (let i = 0; i < 26; i++) { const [x, y] = P(w[0] + 0.002 + (i / 25) * (w[1] - w[0] - 0.004), 0.305 + (i % 3) * 0.022); oval(x, y, 3.6, 3.2, ink([84, 138, 80], 0.8 + (i % 4) * 0.12)); } for (let i = 0; i < 17; i++) { const [x, y] = P(w[0] + 0.006 + (i / 16) * (w[1] - w[0] - 0.012), 0.3 + ((i * 7) % 4) * 0.022); oval(x, y, 2.5, 2.5, ink([[236, 96, 116], [250, 204, 92], [244, 240, 248], [186, 124, 214]][i % 4], 1.05)); oval(x, y, 0.8, 0.8, ink([250, 226, 130])); }
 const at = (u) => P(u, 0.965 - 0.075 * Math.abs(Math.sin(u * Math.PI * 9))); line([...Array(109).keys()].map((i) => at(i / 108)), 0.9, ink([62, 62, 60])); for (let i = 0; i < 36; i++) { const [x, y] = at((i + 0.5) / 36); if (W.sui) { oval(x, y, 9, 9, "rgba(255,200,110,.14)"); oval(x, y, 5, 5, "rgba(255,210,126,.3)"); } oval(x, y, 2, 2.2, W.sui ? "#ffe9b8" : ink([236, 226, 200])); }
 });
+}
+sunWall(z, l, P) {
+const o = document.createElement("canvas"); o.width = l.w; o.height = l.h; const g = o.getContext("2d"), d = g.createImageData(l.w, l.h); l.lit.forEach((v, i) => { const a = 0.3 * l.k * (1 - v), b = 0.2 * l.k * v, t = a + b || 1; d.data.set([255 * b / t, 232 * b / t, 180 * b / t, 255 * (a + b)].map(Math.round), i * 4); }); g.putImageData(d, 0, 0);
+const [x, y] = P(0, 0), [a, b] = P(1, 0), [c, e] = P(0.45, 1), [m, n] = P(0.45, 0); z.save(); z.globalCompositeOperation = "source-atop"; z.imageSmoothingEnabled = true; const q = 1.06 / l.w, f = 2 / l.h; z.transform((a - x) * q, (b - y) * q, (c - m) * f, (e - n) * f, x - (a - x) * 0.03 - (c - m) * 0.3, y - (b - y) * 0.03 - (e - n) * 0.3); z.drawImage(o, 0, 0); z.restore();
 }
 props(g) {
 const t = Date.now() / 1000, W = this.world, pr = this.c.printer, pa = this.c.party, ell = (x, y, a, b, c) => { g.fillStyle = c; g.beginPath(); g.ellipse(x, y, a, b, 0, 0, TAU); g.fill(); };
@@ -1335,7 +1339,7 @@ constructor(c, hass, done) { this.c = c; this.hass = hass; this.done = done; thi
 ground() {
 const [w, h] = this.c.size, c = this.c.sky, zone = new Uint8Array(w * h), W = Math.ceil(w / 4), H = Math.ceil(h / 4), roofs = [c.carport, ...(c.roofs || [])].filter(Boolean);
 const fill = (P, f) => { const Y = P.map((q) => q[1]); for (let y = Math.max(0, Math.floor(Math.min(...Y))); y < Math.min(h, Math.max(...Y) + 1); y++) { const v = y + 0.5, X = []; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const a = P[i], d = P[j]; if (a[1] > v !== d[1] > v) X.push(((d[0] - a[0]) * (v - a[1])) / (d[1] - a[1]) + a[0]); } X.sort((a, b) => a - b); for (let k = 0; k + 1 < X.length; k += 2) for (let x = Math.max(0, Math.ceil(X[k] - 0.5)), e = Math.min(w, X[k + 1] - 0.5); x < e; x++) f(y * w + x); } }; // row by row, between the edges
-for (const P of roofs) fill(P, (n) => { zone[n] = 1; }); fill(c.house, (n) => { zone[n] = 2; });
+for (const P of roofs) fill(P, (n) => { zone[n] = 1; }); fill(c.house, (n) => { zone[n] = 2; }); const park = (this.c.people || {}).trailer, low = park ? new Float32Array(W * H) : null; if (park) { const [[ax, ay], [bx, by]] = park.foot; for (let y = Math.max(0, Math.ceil(ay / 4)); y < Math.min(H, by / 4); y++) for (let x = 0; x < Math.min(W, (ax + 16 + ((bx - ax) * (y * 4 - ay)) / (by - ay)) / 4); x++) low[y * W + x] = 1; }
 const blur = (a, r) => { for (const [dx, dy] of [[1, 0], [0, 1]]) { const o = new Float32Array(W * H); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { let t = 0; for (let k = -r; k <= r; k++) { const i = x + k * dx, j = y + k * dy; if (i >= 0 && j >= 0 && i < W && j < H) t += a[j * W + i]; } o[y * W + x] = t / (2 * r + 1); } a = o; } return a; };
 const small = (z) => { const o = new Float32Array(W * H); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) o[y * W + x] = zone[Math.min(h - 1, y * 4) * w + Math.min(w - 1, x * 4)] === z ? 1 : 0; return o; };
 let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -1350,7 +1354,7 @@ for (const [lx, ly, lr] of lumps) for (let i = 0; i < lr * lr * 0.34; i++) { con
 }
 const faces = (c.faces || []).map((f) => { const l = []; fill(f.p, (n) => l.push(n)); return [Uint32Array.from(l), (f.az * Math.PI) / 180]; });
 const solid = new Uint8Array(w * h); for (const P of c.solid || []) fill(P, (n) => { solid[n] = 1; });
-return { zone, solid, house: blur(blur(small(2), 1), 1), roof: blur(blur(small(1), 1), 1), trees: trees.length ? blur(shade, 1) : null, W, H, tex, leaf, faces };
+return { zone, solid, house: blur(blur(small(2), 1), 1), roof: blur(blur(small(1), 1), 1), trees: trees.length ? blur(shade, 1) : null, low: low && blur(blur(low, 1), 1), W, H, tex, leaf, faces };
 }
 pools() {
 const [w, h] = this.c.size, { zone, solid } = this.gr, m = new Uint8Array(w * h), at = [], [vx, vy, vw, vh] = this.c.view || [0, 0, w, h]; let seed = 31; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647, dry = (x, y) => { const n = Math.round(y) * w + Math.round(x); return x < 0 || y < 0 || x >= w || y >= h || zone[n] || solid[n]; };
@@ -1359,9 +1363,15 @@ for (const [x, y, r, p, q] of at) for (let b = Math.max(0, Math.floor(y - r)); b
 this.gr.pool = m; this.gr.poolAt = at; return m;
 }
 shadows([ox, oy]) {
-const { house, roof, trees, W, H } = this.gr, out = new Float32Array(W * H), n = Math.max(2, Math.ceil(Math.hypot(ox, oy) / 10)), at = (a, x, y) => { const i = Math.round(x), j = Math.round(y); return i < 0 || j < 0 || i >= W || j >= H ? 0 : a[j * W + i]; };
-for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { let s = 0; for (let k = 0; k <= n && s < 0.99; k++) s = Math.max(s, at(house, x - (ox * k) / n / 4, y - (oy * k) / n / 4)); s = Math.max(s, at(roof, x - (ox * 0.85) / 4, y - (oy * 0.85) / 4)); if (trees) s = 1 - (1 - s) * (1 - 0.8 * at(trees, x - (ox * 1.1) / 4, y - (oy * 1.1) / 4)); out[y * W + x] = s; }
+const { house, roof, trees, low, W, H } = this.gr, out = new Float32Array(W * H), n = Math.max(2, Math.ceil(Math.hypot(ox, oy) / 10)), m = n * 3, at = (a, x, y) => { const i = Math.round(x), j = Math.round(y); return i < 0 || j < 0 || i >= W || j >= H ? 0 : a[j * W + i]; };
+for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { let s = 0; for (let k = 0; k <= n && s < 0.99; k++) s = Math.max(s, at(house, x - (ox * k) / n / 4, y - (oy * k) / n / 4)); if (low) for (let k = 0; k <= m && s < 0.99; k++) s = Math.max(s, at(low, x - (ox * k) / m / 4, y - (oy * k) / m / 4)); s = Math.max(s, at(roof, x - (ox * 0.85) / 4, y - (oy * 0.85) / 4)); if (trees) s = 1 - (1 - s) * (1 - 0.8 * at(trees, x - (ox * 1.1) / 4, y - (oy * 1.1) / 4)); out[y * W + x] = s; }
 return out;
+}
+wallLight() {
+const s = this.sky, G = this.gr, T = (this.c.people || {}).trailer; if (!s || !G || !T || !this.sh) return null; const key = [s.off, s.sun, s.k, s.sh].join(); if (this.wl && this.wl.key === key) return this.wl;
+const [[ax, ay], [bx, by]] = T.foot, [ox, oy] = s.off, d = Math.hypot(bx - ax, by - ay) || 1, face = s.k > 0 ? clamp(((((by - ay) / d) * s.sun[0] - ((bx - ax) / d) * s.sun[1]) * s.sun[2] * 1.5) / s.k) : 0, w = 34, h = 20, lit = new Float32Array(w * h), at = (a, x, y) => { const i = Math.round(x / 4), j = Math.round(y / 4); return i < 0 || j < 0 || i >= G.W || j >= G.H ? 0 : a[j * G.W + i]; };
+if (face) for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const u = clamp(((i + 0.5) / w) * 1.06 - 0.03), v = ((j + 0.5) / h) * 2 - 0.3, z = clamp(v) * 0.95, x = ax + (bx - ax) * u, y = ay + (by - ay) * u; let sh = z < 0.85 ? at(G.roof, x - ox * (0.85 - z), y - oy * (0.85 - z)) : 0; for (let k = z; k <= 1 && sh < 0.99; k += 0.05) sh = Math.max(sh, at(G.house, x - ox * (k - z), y - oy * (k - z))); lit[j * w + i] = face * (1 - sh); } for (let j = 13; j < h; j++) lit.fill(0.7, j * w, j * w + w); // its roof has the sun all day
+return (this.wl = { key, w, h, lit, k: s.k, base: 1 - s.sh * at(this.sh, ax + 14, (ay + by) / 2) });
 }
 outdoors(px, sky, away, box) {
 const [w, h] = this.c.size, [vx, vy, vw, vh] = this.c.view || [0, 0, w, h], { zone, solid, W, H, tex, leaf, faces } = (this.gr = this.gr || this.ground()), key = sky.off.join(), S = this.shKey === key ? this.sh : (this.sh = this.shadows(sky.off)); this.shKey = key; this.sky = sky;
@@ -1430,7 +1440,7 @@ this.catT = setTimeout(step, still ? 30000 : away ? 1500 : busy ? 66 : 250);
 step();
 }
 folk(who, world, idle) {
-const el = this.folkEl; if (!el || !this.ready) return; if (!this.men) this.men = new PeopleLife({ printer: this.c.printer, ...this.c.people }, this.c.cats || this.c.people, (x, y) => this.see(x, y)); this.men.sun = (x, y) => this.sunOn(x, y); this.men.outdoors = (x, y) => Boolean(this.gr) && this.gr.zone[Math.round(y) * this.c.size[0] + Math.round(x)] !== 2;
+const el = this.folkEl; if (!el || !this.ready) return; if (!this.men) this.men = new PeopleLife({ printer: this.c.printer, ...this.c.people }, this.c.cats || this.c.people, (x, y) => this.see(x, y)); this.men.sun = (x, y) => this.sunOn(x, y); this.men.wall = () => this.wallLight(); this.men.outdoors = (x, y) => Boolean(this.gr) && this.gr.zone[Math.round(y) * this.c.size[0] + Math.round(x)] !== 2;
 this.men.set(who, world); if (this.folkT) return; const g = el.getContext("2d"), still = window.matchMedia && matchMedia("(prefers-reduced-motion:reduce)").matches; let last = Date.now();
 const step = () => { this.folkT = null; if (!el.isConnected) return; const t = Date.now(), away = document.hidden || idle(); let busy = false; this.men.world.show = Boolean(this.fest && this.fest.big); if (!away) { busy = this.men.tick(still ? 0 : clamp((t - last) / 1000, 0, 0.3) * (this.fast || 1)); this.men.draw(g); } last = t; this.folkT = setTimeout(step, still ? 30000 : away ? 1500 : busy ? 66 : 400); };
 step();
