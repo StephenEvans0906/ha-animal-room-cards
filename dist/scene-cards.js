@@ -740,12 +740,18 @@ for (const q of this.cats) { const g = this.goal(q, true); q.at = g.at; [q.x, q.
 ok(q, id) { return q.k.out || this.c.nodes[id][2] !== "out"; }
 pick(l) { return l[Math.floor(this.R() * l.length)]; }
 night() { const h = new Date(nowMs()).getHours(); return h >= 22 || h < 6; }
+sat(g, near) { const [x, y] = g.xy || this.c.nodes[g.at]; return Boolean(this.folk) && this.folk().some(([a, b, far]) => !(near && far > 110) && Math.abs(x - a) < 42 && y > b - 78 && y < b + 28); }
+shoo(q, dt) {
+q.shy = Math.max(0, (q.shy || 0) - dt); if (!this.folk || q.hop || q.act === "walk" || q.shy || this.called(q) || !this.sat({ xy: [q.x, q.y] }, true)) return false;
+if (dt) { q.shy = 4; q.up = 0; if (q.act === "play") [q.x, q.y] = q.base; q.act = "sit"; this.next(q); return true; }
+const g = this.goal(q); if (this.sat(g)) return false; q.at = g.at; [q.x, q.y] = g.xy || this.c.nodes[g.at]; q.spot = g.xy ? g : null; q.up = 0; q.want = g; q.path = []; this.begin(q, g.act, g); return true; // no moving pictures: she is simply there
+}
 spotted(s, now) { const q = this.cats.find((o) => o.k.out), l = s && s.near.filter((id) => this.c.nodes[id]); if (!q || !l || !l.length || (q.call && q.call.t === s.t)) return; q.call = { t: s.t, near: l, until: s.until }; if (now) { q.at = this.pick(l); [q.x, q.y] = this.c.nodes[q.at]; q.path = []; q.hop = q.spot = null; q.up = 0; q.want = { at: q.at, act: "sit" }; this.begin(q, "sit"); } else if (q.act !== "walk" && !q.hop) q.for = Math.min(q.for, q.t + 1); }
 called(q) { return Boolean(q.call && nowMs() < q.call.until); }
 goal(q, first) {
 if (this.called(q)) { const l = q.call.near, g = (this.c.spots || []).filter((x) => l.includes(x.at) && !(x.truck && this.world.away)); if (g.length && this.R() < 0.6) { const x = this.pick(g); return { ...x, act: this.pick(x.do) }; } return { at: this.pick(l), act: this.pick(["sit", "wash", "watch", "roll", "loaf"]) }; }
-if (this.world.late && !q.k.out && !first) { const l = (this.c.spots || []).filter((g) => g.do.includes("sleep") && this.ok(q, g.at) && this.c.nodes[g.at][2] !== "out" && !this.cats.some((o) => o !== q && o.want && o.want.xy && g.xy && Math.hypot(o.want.xy[0] - g.xy[0], o.want.xy[1] - g.xy[1]) < 45)), b = l.filter((g) => g.bed); if (l.length && this.R() < 0.92) return { ...this.pick(b.length && this.R() < 0.75 ? b : l), act: "sleep" }; }
-const R = this.R, wet = this.world.rain, taken = this.cats.filter((o) => o !== q && o.want).map((o) => o.want), free = (g) => !taken.some((o) => (o.xy ? g.xy && Math.hypot(o.xy[0] - g.xy[0], o.xy[1] - g.xy[1]) < 45 : !g.xy && o.at === g.at));
+if (this.world.late && !q.k.out && !first) { const l = (this.c.spots || []).filter((g) => g.do.includes("sleep") && this.ok(q, g.at) && this.c.nodes[g.at][2] !== "out" && !this.sat(g) && !this.cats.some((o) => o !== q && o.want && o.want.xy && g.xy && Math.hypot(o.want.xy[0] - g.xy[0], o.want.xy[1] - g.xy[1]) < 45)), b = l.filter((g) => g.bed); if (l.length && this.R() < 0.92) return { ...this.pick(b.length && this.R() < 0.75 ? b : l), act: "sleep" }; }
+const R = this.R, wet = this.world.rain, taken = this.cats.filter((o) => o !== q && o.want).map((o) => o.want), free = (g) => !this.sat(g) && !taken.some((o) => (o.xy ? g.xy && Math.hypot(o.xy[0] - g.xy[0], o.xy[1] - g.xy[1]) < 45 : !g.xy && o.at === g.at));
 const wantOut = q.k.out && R() < 0.7, side = (id) => (this.c.nodes[id][2] === "out") === wantOut, can = (g) => this.ok(q, g.at) && !(g.truck && this.world.away) && free(g);
 const bot = this.world.bot, spots = (this.c.spots || []).filter((g) => can(g) && !(bot && Math.hypot((g.xy || this.c.nodes[g.at])[0] - bot[0], (g.xy || this.c.nodes[g.at])[1] - bot[1]) < 200) && (g.at !== q.at || first) && !(wet && this.c.nodes[g.at][2] === "out" && !g.dry)), here = spots.filter((g) => side(g.at)), pool = here.length ? here : spots, sleepy = this.night() ? 0.72 : 0.3, r = R();
 if (!first && !q.k.out && this.night() && this.world.cold) { const o = this.cats.find((o) => o !== q && !o.k.out && o.act === "sleep" && o.spot && !(o.want || {}).cuddle); if (o && R() < 0.85) return { at: o.at, xy: [o.x + 31, o.y + 7], act: "sleep", do: ["sleep"], face: 200, cuddle: true }; }
@@ -780,7 +786,7 @@ move(q, to, dt, speed) { const d = Math.hypot(to[0] - q.x, to[1] - q.y), h = Mat
 tick(dt) {
 let busy = false; const N = this.c.nodes;
 for (const q of this.cats) {
-q.tail += dt; q.fade = 1; if (this.scare(q, dt)) busy = true;
+q.tail += dt; q.fade = 1; if (this.scare(q, dt) || this.shoo(q, dt)) busy = true;
 if (q.hop) { const h = q.hop; h.t += dt / (0.4 + Math.hypot(h.to[0] - h.from[0], h.to[1] - h.from[1]) / 330); const u = clamp(h.t); q.a += turn(q.a, Math.atan2(h.to[1] - h.from[1], h.to[0] - h.from[0])) * clamp(dt * 12); q.x = h.from[0] + (h.to[0] - h.from[0]) * u; q.y = h.from[1] + (h.to[1] - h.from[1]) * u; q.up = Math.sin(u * Math.PI) * 14; busy = true; if (u >= 1) { q.hop = null; q.up = 0; if (h.then) { q.spot = h.then; this.begin(q, h.then.act, h.then); } } continue; }
 if (q.act === "walk") {
 busy = true;
@@ -945,6 +951,7 @@ const D = this.c.driver, way = D && (D.ways || {})[at], R = this.c.road; if (!wa
 const q = { i: 99, k: { name: "driver" }, look: new Person({ size: 0.88, hair: [[58, 44, 36], "cap"], cap: color.map((v) => v * 0.7), skin: [214, 168, 132], top: color, bottom: [58, 60, 68], shoes: [40, 40, 44] }), on: true, home: true, x: R.xy[0], y: R.xy[1], path: [...way.map((n) => [...this.nodes[n], null]), [x + (D.beside || 40), y + 6, null]], act: "walk", t: 0, fade: 0, turn: 0, lamp: [1, 1, 1], for: 0, box: true, errand: true, spot: "errand" };
 q.back2 = [...way.map((n) => [...this.nodes[n], null]).reverse(), [...R.xy, null]]; this.all.push(q); this.errand = q; return true;
 }
+seats() { return this.all.filter((q) => q.on && q.act !== "sleep" && !q.leaving && !(q.act === "walk" && !q.end)).map((q) => { if (q.act !== "walk") return [q.x, q.y, 0]; const [x, y] = q.end.xy || this.nodes[q.end.at]; return [x, y, Math.hypot(x - q.x, y - q.y)]; }); }
 set(who, world) { const music = Boolean(this.world.music); Object.assign(this.world, world); if (Boolean(this.world.music) !== music) for (const q of this.all) if (q.on && !q.bed && !q.carry && !q.want && q.act !== "walk" && (!music || q.act === "dance")) q.for = Math.min(q.for, this.R() * (music ? 2 : 8)); who.forEach((w, i) => { const q = this.all[i], first = q.home === null, slept = q.bed; q.bed = Boolean(w.bed); if (!q.bed) { q.rite = null; q.riting = false; } else if (!slept && !first && q.on && w.home && this.c.night && q.k.bed) q.rite = q.k.kid ? "wave" : (this.c.night[q.k.name] || null); // c.night: { name: spot }: before bed the children wave, the others brush their teeth there
 const now = new Date(Date.now()), M = this.c.morning; if (slept && !q.bed && q.on && w.home && now.getHours() >= 3 && now.getHours() < 10) { q.wake = true; if (M && (M.by || []).includes(q.k.name) && this.up !== now.toDateString()) { this.up = now.toDateString(); q.chores = [[M.spots[Math.floor(this.R() * M.spots.length)], null], ...(q.chores || [])]; } }
 if (w.home !== q.home && q.home !== null) q.pack = w.pack || null; if (w.home === q.home) return; q.home = w.home; if (q.k.pass) { if (!first) this.stroll(q, !w.home); return; } if (w.home) { if (q.on) { q.leaving = false; q.for = 0; return; } q.on = true; q.leaving = false; if (first) { const [id, s] = this.pick(q); this.place(q, id, s); q.fade = 1; q.for = 8 + this.R() * 60; } else { const G = this.gate(q); q.at = G ? G.node : this.c.door; [q.x, q.y] = G ? G.xy : this.nodes[q.at]; q.act = "walk"; q.path = []; q.end = null; q.spot = null; q.clip = 0; q.fade = 0; q.for = 0; } } else if (q.on) { q.leaving = true; q.chores = null; this.go(q, null); } }); }
@@ -1089,7 +1096,7 @@ constructor(c, el) { this.c = c; this.el = el; this.f = c.fest; this.bits = []; 
 bulbs() {
 if (this.bl) return this.bl; const P = this.f.eaves || this.c.sky.house, out = []; let left = 0;
 P.forEach(([x, y], i) => { const [a, b] = P[(i + 1) % P.length], l = Math.hypot(a - x, b - y); let t = left; for (; t < l; t += 27) out.push([x + ((a - x) * t) / l, y + ((b - y) * t) / l]); left = t - l; });
-return (this.bl = out);
+const hid = this.f.behind || []; return (this.bl = out.filter(([x, y]) => !hid.some(([a, b, w, h]) => x >= a && x <= a + w && y >= b && y <= b + h)));
 }
 go(night, idle) { this.night = night; this.idle = idle; if (this.T) return; if (!this.day()) { if (this.used) { this.used = false; this.el.getContext("2d").clearRect(0, 0, this.el.width, this.el.height); } return; } this.last = Date.now(); this.step(); }
 day() { const d = new Date(Date.now()), k = d.toDateString(); if (this.dk !== k) { this.dk = k; this.now = holiday(d, this.f.show); this.next = 0; this.after = Date.now() + 8000; } return this.now; }
@@ -1411,7 +1418,7 @@ const l = (r[0] * 0.3 + r[1] * 0.55 + r[2] * 0.15) / n, m = clamp(0.3 + l / 150,
 }
 cats(world, idle) {
 const el = this.catEl; if (!el || !this.ready) return;
-if (!this.life) { this.life = new CatLife(this.c.cats, (x, y) => this.see(x, y)); this.life.sun = (x, y) => this.sunOn(x, y); }
+if (!this.life) { this.life = new CatLife(this.c.cats, (x, y) => this.see(x, y)); this.life.sun = (x, y) => this.sunOn(x, y); this.life.folk = () => (this.men ? this.men.seats() : []); }
 if (world.late && !this.life.world.late) for (const q of this.life.cats) if (!q.k.out && q.act !== "sleep") q.for = Math.min(q.for, q.t + 5 + Math.random() * 20); // good night: they look for a place to sleep
 Object.assign(this.life.world, world); this.life.spotted(world.seen, !this.catT); if (this.catT) return;
 const g = el.getContext("2d"), [w, h] = this.c.size, still = window.matchMedia && matchMedia("(prefers-reduced-motion:reduce)").matches; let last = Date.now();
