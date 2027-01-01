@@ -206,7 +206,7 @@ const WALL = `
   /* music and a note at the same time: the clock and the inside temperature give some of their room too */
   :host(:is([data-snug="3"],[data-snug="4"])) .wrap, :host([data-far]:is([data-snug="3"],[data-snug="4"])) .wrap { zoom:.92; } :host(:is([data-snug="3"],[data-snug="4"])) { row-gap:12px; }
   :host([data-far]:is([data-snug="3"],[data-snug="4"])) .clk { font-size:104px; min-height:96px; } :host([data-far]:is([data-snug="3"],[data-snug="4"])) .sky b { font-size:62px; } :host([data-far]:is([data-snug="3"],[data-snug="4"])) .in b { font-size:58px; } :host([data-far]:is([data-snug="3"],[data-snug="4"])) .stage .hero { gap:6px 20px; }
-  :host([data-snug="4"]) .wrap, :host([data-far][data-snug="4"]) .wrap { zoom:.84; } :host([data-far][data-snug="4"]) .clk { font-size:84px; min-height:78px; } :host([data-far]) .tell > div { font-size:22px; } :host([data-far]) .tell small { font-size:18px; } :host([data-far]) .thin { font-size:20px; }
+  :host([data-snug="4"]) .wrap, :host([data-far][data-snug="4"]) .wrap { zoom:.84; } :host([data-far][data-snug="4"]) .clk { font-size:84px; min-height:78px; } :host([data-far]) .tell > div { font-size:22px; } :host([data-far]) .tell small { font-size:18px; } :host([data-far]) .thin { font-size:20px; } :host .tell.two.pk > div:not(.rest), :host([data-far]) .tell.two.pk > div:not(.rest) { font-size:17px; gap:8px; padding:4px 10px; } :host([data-far]) .tell.two.pk small { font-size:15px; } .tell.two.pk ha-icon { --mdc-icon-size:24px; }
   .pops .sheet-bg { justify-content:flex-end; padding:0 28px; background:linear-gradient(90deg,#0000 46%,#000c 54%); } .pops .sheet { width:min(528px,47vw); box-sizing:border-box; } /* over the right side, so the house stays in view while its light changes */
 }
 `;
@@ -1781,13 +1781,14 @@ const define = (Base) => {
     _drawTell() {
       const own = (this._config.wall || {}).notes || [], cams = ((this._config.wall || {}).map || {}).cams || [];
       const all = own.flatMap((n) => n.cams ? cams.filter((x) => this._sees(x)).map((x) => ({ text: `Person ${x.where || `At ${x.name}`}`, icon: "mdi:account-eye", wake: true, run: () => this._openCam(x) })) : n.arriving ? this._boxNote() || [] : n.rain ? this._rainNote() || [] : { ...n, text: this._tv(n.text_t), more: n.more_t ? this._tv(n.more_t) : "" }).concat(own.some((n) => n.rain) ? [] : this._rainNote() || []).filter((n) => n.text);
-      const thin = all.filter((n) => n.small), song = this._song(); all.splice(0, all.length, ...all.filter((n) => !n.small), ...thin); // a small note is a line of text, not a box
+      let thin = all.filter((n) => n.small); const song = this._song(); all.splice(0, all.length, ...all.filter((n) => !n.small), ...thin); // a small note is a line of text, not a box
       const key = all.map((n) => n.text).join("|") + song + this.hasAttribute("data-far"); if (this._tellKey !== key) { this._tellKey = key; this._tellMax = 4; }
+      const pack = Boolean(this._packed && thin.length && thin.length < all.length); if (pack) thin = []; // no room left: the small line goes beside the note as a second box, or under +1 More
       const boxes = all.length - thin.length, list = all.slice(0, Math.min(boxes, this._tellMax)), show = (list.length || thin.length || song) && !this._side, el = this._parts.tell, rest = boxes - list.length, loud = all.filter((n) => n.wake).map((n) => n.text);
       if (loud.some((t) => !(this._loud || []).includes(t))) this._loudAt = Date.now();
       this._loud = loud; this._told = all; this._dimNow();
       this.toggleAttribute("data-tell", Boolean(show));
-      el.classList.toggle("two", list.length > 1); el.classList.toggle("more", rest > 0);
+      el.classList.toggle("two", list.length > 1); el.classList.toggle("more", rest > 0); el.classList.toggle("pk", pack);
       this._put(el, show ? list.map((n) => `<div role="status"${n.run ? this._regAction(null, null, n.run) : this._regAction(n.tap)}><ha-icon icon="${esc(n.icon)}"></ha-icon><span>${esc(n.text)}${n.more ? `<small>${esc(n.more)}</small>` : ""}</span></div>`).join("") + (rest > 0 ? `<div class="rest" aria-label="${rest} More"${this._regAction(null, null, () => this._openOwn({ title: "Right Now", notes: true }))}>+${rest}<small>More</small></div>` : "") + (thin.length ? `<p class="thin">${thin.map((n) => `<span role="status"${this._regAction(n.tap)}><ha-icon icon="${esc(n.icon)}"></ha-icon>${esc(n.text)}</span>`).join("")}</p>` : "") + song : "");
       // On a low screen a second row would push the page's own lines out of view: keep the two that matter most
       if (show && list.length > 2) requestAnimationFrame(() => { const w = this._pageEl; if (w && this._tellMax > 2 && getComputedStyle(this).display === "grid" && w.scrollHeight > w.clientHeight + 2) { this._tellMax = 2; this._drawTell(); } });
@@ -1833,8 +1834,8 @@ const define = (Base) => {
       // Coming events only where there is room for them
       const card = this.shadowRoot && this.shadowRoot.querySelector("month-card"), page = this._pageEl;
       if (card && page) {
-        const k = [this.hasAttribute("data-far"), this._tellKey, card.rows, window.innerWidth, window.innerHeight].join(), steps = [() => card.setAttribute("tight", ""), () => this.setAttribute("data-snug", ""), () => this.setAttribute("data-snug", "2"), () => this.setAttribute("data-snug", "3"), () => this.setAttribute("data-snug", "4")];
-        const large = () => { this._room = 0; card.removeAttribute("tight"); this.removeAttribute("data-snug"); }, over = () => this._room < steps.length && getComputedStyle(this).display === "grid" && page.scrollHeight > page.clientHeight + 2;
+        const k = [this.hasAttribute("data-far"), this._tellKey, card.rows, window.innerWidth, window.innerHeight].join(), steps = [() => card.setAttribute("tight", ""), () => this.setAttribute("data-snug", ""), () => this.setAttribute("data-snug", "2"), () => { this._packed = true; this._tellMax = 2; this._drawTell(); }, () => this.setAttribute("data-snug", "3"), () => this.setAttribute("data-snug", "4")];
+        const large = () => { this._room = 0; if (this._packed) { this._packed = false; this._tellMax = 4; this._drawTell(); } card.removeAttribute("tight"); this.removeAttribute("data-snug"); }, over = () => this._room < steps.length && getComputedStyle(this).display === "grid" && page.scrollHeight > page.clientHeight + 2;
         if (k !== this._roomKey) { this._roomKey = k; this._roomAt = Date.now(); this._roomTry = 0; large(); }
         // While the page loads something can be too tall for a moment: the large size gets another chance after 8 seconds and after a minute, tried and measured before anything is painted
         if (this._room && Date.now() - this._roomAt > [8000, 60000, Infinity][this._roomTry]) { this._roomTry++; large(); while (over()) steps[this._room++](); }
