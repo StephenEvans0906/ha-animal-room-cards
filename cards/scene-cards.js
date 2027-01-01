@@ -1782,7 +1782,7 @@ const define = (Base) => {
       const own = (this._config.wall || {}).notes || [], cams = ((this._config.wall || {}).map || {}).cams || [];
       const all = own.flatMap((n) => n.cams ? cams.filter((x) => this._sees(x)).map((x) => ({ text: `Person ${x.where || `At ${x.name}`}`, icon: "mdi:account-eye", wake: true, run: () => this._openCam(x) })) : n.arriving ? this._boxNote() || [] : n.rain ? this._rainNote() || [] : { ...n, text: this._tv(n.text_t), more: n.more_t ? this._tv(n.more_t) : "" }).concat(own.some((n) => n.rain) ? [] : this._rainNote() || []).filter((n) => n.text);
       let thin = all.filter((n) => n.small); const song = this._song(); all.splice(0, all.length, ...all.filter((n) => !n.small), ...thin); // a small note is a line of text, not a box
-      const key = all.map((n) => n.text).join("|") + song + this.hasAttribute("data-far"); if (this._tellKey !== key) { this._tellKey = key; this._tellMax = 4; }
+      const key = all.map((n) => n.text).join("|") + Boolean(song) + this.hasAttribute("data-far"); if (this._tellKey !== key) { this._tellKey = key; this._tellMax = this._packed ? 2 : 4; } // another song is as tall as the last one
       const pack = Boolean(this._packed && thin.length && thin.length < all.length); if (pack) thin = []; // no room left: the small line goes beside the note as a second box, or under +1 More
       const boxes = all.length - thin.length, list = all.slice(0, Math.min(boxes, this._tellMax)), show = (list.length || thin.length || song) && !this._side, el = this._parts.tell, rest = boxes - list.length, loud = all.filter((n) => n.wake).map((n) => n.text);
       if (loud.some((t) => !(this._loud || []).includes(t))) this._loudAt = Date.now();
@@ -1795,9 +1795,15 @@ const define = (Base) => {
     }
     // wall.music: { entity }: what a speaker plays, with pause, skip (when it can) and volume. Only for something with a title, so a spoken alert doesn't show; paused, it stays 10 minutes
     _song() {
-      const c = (this._config.wall || {}).music, s = c && this._st(c.entity), a = (s && s.attributes) || {};
-      if (!s || !a.media_title || !(/^(playing|buffering)$/.test(s.state) || (s.state === "paused" && Date.now() - Date.parse(s.last_changed) < 600000))) return "";
-      const on = s.state !== "paused", b = (icon, name, service) => `<button type="button" aria-label="${name}"${this._regAction({ action: "perform", service: `media_player.${service}`, data: { entity_id: c.entity }, quiet: true })}><ha-icon icon="mdi:${icon}"></ha-icon></button>`;
+      const c = (this._config.wall || {}).music, s = c && this._st(c.entity); let a = (s && s.attributes) || {}, on = Boolean(s) && s.state !== "paused";
+      // Between two songs (half a second) and in a commercial (half a minute) the speaker has no title: the last one stays, or the page would grow and shrink again each time
+      const old = this._sung; clearTimeout(this._sungT);
+      if (s && !a.media_title && old && /^(playing|buffering|paused)$/.test(s.state) && Date.now() - (old.gone = old.gone || Date.now()) < 40000) { ({ a, on } = old); this._sungT = setTimeout(() => this.isConnected && this._drawTell(), 40100 - (Date.now() - old.gone)); } else {
+        this._sung = null;
+        if (!s || !a.media_title || !(/^(playing|buffering)$/.test(s.state) || (s.state === "paused" && Date.now() - Date.parse(s.last_changed) < 600000))) return "";
+        this._sung = { a, on };
+      }
+      const b = (icon, name, service) => `<button type="button" aria-label="${name}"${this._regAction({ action: "perform", service: `media_player.${service}`, data: { entity_id: c.entity }, quiet: true })}><ha-icon icon="mdi:${icon}"></ha-icon></button>`;
       return `<section class="song"><ha-icon icon="mdi:music"></ha-icon><span>${esc(a.media_title)}<small>${esc(a.media_artist || c.name || "")}</small></span>${b("volume-minus", "Quieter", "volume_down")}${b(on ? "pause" : "play", on ? "Pause" : "Play", "media_play_pause")}${(Number(a.supported_features) || 0) & 32 ? b("skip-next", "Next Song", "media_next_track") : ""}${b("volume-plus", "Louder", "volume_up")}</section>`;
     }
     // wall.tomorrow: { text_t, from: 16 }: from that hour, tomorrow's weather and a few words next to "Tomorrow" in the calendar. Rain or storms that are likely show all day
@@ -1839,9 +1845,9 @@ const define = (Base) => {
         if (k !== this._roomKey) { this._roomKey = k; this._roomAt = Date.now(); this._roomTry = 0; large(); }
         // While the page loads something can be too tall for a moment: the large size gets another chance after 8 seconds and after a minute, tried and measured before anything is painted
         if (this._room && Date.now() - this._roomAt > [8000, 60000, Infinity][this._roomTry]) { this._roomTry++; large(); while (over()) steps[this._room++](); }
-        // One step tighter at a time while something is cut off, and looked at again every time: events and fonts can come in after the first look
-        const fit = () => { if (over()) { steps[this._room++](); this._roomT = requestAnimationFrame(fit); } };
-        cancelAnimationFrame(this._roomT); this._roomT = requestAnimationFrame(fit);
+        // Tighter until nothing is cut off, all before the next picture, so no size in between is ever seen (Stephen saw it zoom in and back). Looked at again every time: events and fonts can come in after the first look
+        const fit = () => { while (over()) steps[this._room++](); };
+        fit(); cancelAnimationFrame(this._roomT); this._roomT = requestAnimationFrame(fit);
       }
     }
     // One screen that never moves: the page behind it can't be dragged either, and the parts that fit don't scroll. On a phone everything scrolls as usual

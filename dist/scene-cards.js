@@ -1586,7 +1586,7 @@ _drawTell() {
 const own = (this._config.wall || {}).notes || [], cams = ((this._config.wall || {}).map || {}).cams || [];
 const all = own.flatMap((n) => n.cams ? cams.filter((x) => this._sees(x)).map((x) => ({ text: `Person ${x.where || `At ${x.name}`}`, icon: "mdi:account-eye", wake: true, run: () => this._openCam(x) })) : n.arriving ? this._boxNote() || [] : n.rain ? this._rainNote() || [] : { ...n, text: this._tv(n.text_t), more: n.more_t ? this._tv(n.more_t) : "" }).concat(own.some((n) => n.rain) ? [] : this._rainNote() || []).filter((n) => n.text);
 let thin = all.filter((n) => n.small); const song = this._song(); all.splice(0, all.length, ...all.filter((n) => !n.small), ...thin); // a small note is a line of text, not a box
-const key = all.map((n) => n.text).join("|") + song + this.hasAttribute("data-far"); if (this._tellKey !== key) { this._tellKey = key; this._tellMax = 4; }
+const key = all.map((n) => n.text).join("|") + Boolean(song) + this.hasAttribute("data-far"); if (this._tellKey !== key) { this._tellKey = key; this._tellMax = this._packed ? 2 : 4; } // another song is as tall as the last one
 const pack = Boolean(this._packed && thin.length && thin.length < all.length); if (pack) thin = []; // no room left: the small line goes beside the note as a second box, or under +1 More
 const boxes = all.length - thin.length, list = all.slice(0, Math.min(boxes, this._tellMax)), show = (list.length || thin.length || song) && !this._side, el = this._parts.tell, rest = boxes - list.length, loud = all.filter((n) => n.wake).map((n) => n.text);
 if (loud.some((t) => !(this._loud || []).includes(t))) this._loudAt = Date.now();
@@ -1597,9 +1597,14 @@ this._put(el, show ? list.map((n) => `<div role="status"${n.run ? this._regActio
 if (show && list.length > 2) requestAnimationFrame(() => { const w = this._pageEl; if (w && this._tellMax > 2 && getComputedStyle(this).display === "grid" && w.scrollHeight > w.clientHeight + 2) { this._tellMax = 2; this._drawTell(); } });
 }
 _song() {
-const c = (this._config.wall || {}).music, s = c && this._st(c.entity), a = (s && s.attributes) || {};
+const c = (this._config.wall || {}).music, s = c && this._st(c.entity); let a = (s && s.attributes) || {}, on = Boolean(s) && s.state !== "paused";
+const old = this._sung; clearTimeout(this._sungT);
+if (s && !a.media_title && old && /^(playing|buffering|paused)$/.test(s.state) && Date.now() - (old.gone = old.gone || Date.now()) < 40000) { ({ a, on } = old); this._sungT = setTimeout(() => this.isConnected && this._drawTell(), 40100 - (Date.now() - old.gone)); } else {
+this._sung = null;
 if (!s || !a.media_title || !(/^(playing|buffering)$/.test(s.state) || (s.state === "paused" && Date.now() - Date.parse(s.last_changed) < 600000))) return "";
-const on = s.state !== "paused", b = (icon, name, service) => `<button type="button" aria-label="${name}"${this._regAction({ action: "perform", service: `media_player.${service}`, data: { entity_id: c.entity }, quiet: true })}><ha-icon icon="mdi:${icon}"></ha-icon></button>`;
+this._sung = { a, on };
+}
+const b = (icon, name, service) => `<button type="button" aria-label="${name}"${this._regAction({ action: "perform", service: `media_player.${service}`, data: { entity_id: c.entity }, quiet: true })}><ha-icon icon="mdi:${icon}"></ha-icon></button>`;
 return `<section class="song"><ha-icon icon="mdi:music"></ha-icon><span>${esc(a.media_title)}<small>${esc(a.media_artist || c.name || "")}</small></span>${b("volume-minus", "Quieter", "volume_down")}${b(on ? "pause" : "play", on ? "Pause" : "Play", "media_play_pause")}${(Number(a.supported_features) || 0) & 32 ? b("skip-next", "Next Song", "media_next_track") : ""}${b("volume-plus", "Louder", "volume_up")}</section>`;
 }
 _tellSoon() {
@@ -1632,8 +1637,8 @@ const k = [this.hasAttribute("data-far"), this._tellKey, card.rows, window.inner
 const large = () => { this._room = 0; if (this._packed) { this._packed = false; this._tellMax = 4; this._drawTell(); } card.removeAttribute("tight"); this.removeAttribute("data-snug"); }, over = () => this._room < steps.length && getComputedStyle(this).display === "grid" && page.scrollHeight > page.clientHeight + 2;
 if (k !== this._roomKey) { this._roomKey = k; this._roomAt = Date.now(); this._roomTry = 0; large(); }
 if (this._room && Date.now() - this._roomAt > [8000, 60000, Infinity][this._roomTry]) { this._roomTry++; large(); while (over()) steps[this._room++](); }
-const fit = () => { if (over()) { steps[this._room++](); this._roomT = requestAnimationFrame(fit); } };
-cancelAnimationFrame(this._roomT); this._roomT = requestAnimationFrame(fit);
+const fit = () => { while (over()) steps[this._room++](); };
+fit(); cancelAnimationFrame(this._roomT); this._roomT = requestAnimationFrame(fit);
 }
 }
 _hold() {
