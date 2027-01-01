@@ -31,6 +31,10 @@ Home Assistant's own media folder (Media → My Media), in `onemoretank/<app>/`:
   Assistant has come down (kept at their own time, so the timeline order is right).
 - **Deletes:** a photo deleted on one side since the last photo sync is deleted on the other. Corkbark's dashboard
   waits until Undo has run out before removing the file.
+- **Deletes made on the phone are noted** (`gone` in `photo-sync.json`, kept until a photo sync has the photo gone from
+  Home Assistant, at most 500, a year): a noted delete is always honoured, the phone's last photo and deletes made
+  offline included. Undo puts the photo back on the phone, so nothing goes. (Before Jan 2027 the phone's only photo,
+  once deleted, read as a wiped phone and was copied back on every sync: test7200, test7201.)
 - **At most 20 uploads and 20 downloads a sync;** the rest go next time ("📷 5 Photos More Next Sync").
 - **Dashboard:** the App tab lists the folder (kept 30 seconds; a change made on the tab shows at once), shows each
   photo through a signed link (`auth/sign_path`, never the file's bare path), adds by upload, and removes from the
@@ -44,7 +48,7 @@ Home Assistant's own media folder (Media → My Media), in `onemoretank/<app>/`:
   Assistant doesn't have it.
 - A photo is deleted on one side only when the last photo sync saw it on **both** sides and the other side has lost it
   since.
-- If one side has lost **every** photo, or more than 5 and more than a third of what the last sync saw (a wiped folder,
+- If one side has lost **every** photo (and the phone noted none of them as deleted), or more than 5 and more than a third of what the last sync saw (a wiped folder,
   a restored phone), nothing is deleted: they are copied back instead.
 - A photo whose upload failed isn't remembered as sent, so it is never deleted from the phone; it is tried again at
   the next sync. A failed photo never fails the record sync.

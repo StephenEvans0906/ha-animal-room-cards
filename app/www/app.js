@@ -1236,6 +1236,9 @@
     window.SiphonPhotoFiles = keeper; // (tests)
     keeper.started = keeper.start().catch((e) => noteProblem(`Error: Photo files: ${(e && e.message) || e}`));
   }
+  // deletes made on this phone are noted for the Home Assistant photo sync (card/photosync.js), so they go there too, the
+  // phone's last photo included (which otherwise reads as a wiped phone and is copied back)
+  if (window.PhotoSync && window.PhotoSync.watchArc && window.ARC && window.ARC.photos) window.PhotoSync.watchArc(window.ARC.photos, "siphon", () => window.PhotoSync.fileState(store.backend));
 
   showPro();
   $("propreview").addEventListener("click", () => {

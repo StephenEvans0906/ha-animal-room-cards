@@ -131,7 +131,9 @@
   // Safety: a photo is deleted on one side only when the last photo sync saw it on both sides and the other side has lost
   // it since. A first sync (no base) never deletes. When one side has lost every photo, or more than 5 and more than a
   // third of the ones the last sync saw, nothing is deleted: they are copied back instead (a wiped folder or phone).
-  function plan({ phone = [], ha = [], base = null }) {
+  // gone: {id: when} photos deleted on this phone on purpose (noteGone): always removed from Home Assistant, never copied
+  // back, and never counted as a wipe (deleting the phone's only photo looked like a wiped phone: Corkbark, Jan 2027).
+  function plan({ phone = [], ha = [], base = null, gone = null }) {
     const P = new Map(), H = new Map(), out = { upload: [], download: [], removeHA: [], removePhone: [], renameHA: [], coverPhone: [], dupes: [], keep: {}, held: { ha: 0, phone: 0 } };
     for (const p of effective(phone)) { const id = idOf(p); if (!P.has(id)) P.set(id, p); }
     for (const h of effective(ha)) {
@@ -142,6 +144,7 @@
       if (keepNew) { out.dupes.push(had); H.set(id, h); } else out.dupes.push(h);
     }
     const B = base && typeof base === "object" ? base : null, nb = B ? Object.keys(B).length : 0;
+    const G = gone && typeof gone === "object" ? gone : {}, isGone = (id) => Object.prototype.hasOwnProperty.call(G, id);
     const goneHA = [], gonePh = [];
     for (const id of new Set([...P.keys(), ...H.keys()])) {
       const p = P.get(id), h = H.get(id), inBase = !!B && Object.prototype.hasOwnProperty.call(B, id), b = inBase ? !!B[id] : undefined;
@@ -150,6 +153,7 @@
         else if (inBase && b === p.c) out.coverPhone.push({ p, cover: h.c, id }); // changed in Home Assistant
         else out.renameHA.push({ p, h, id }); // changed on the phone (or both: the phone's pick wins)
       } else if (p) { if (inBase) goneHA.push(p); else out.upload.push(p); }
+      else if (isGone(id)) out.removeHA.push(h); // deleted on this phone: it goes from Home Assistant too
       else if (inBase) gonePh.push(h); else out.download.push(h);
     }
     const tooMany = (n, sideCount) => n > 0 && (sideCount === 0 || (n > 5 && n * 3 > nb));
@@ -276,7 +280,8 @@
     try { ha = await browse(o.call, app); } catch (e) { return { error: why(e) }; }
     try { phone = await o.store.list(); } catch (e) { return { error: `This Phone's Photos Couldn't Be Read (${why(e)})` }; }
     const base = st && st.v === 1 && st.ha === o.haId && st.ids && typeof st.ids === "object" ? st.ids : null;
-    const p = plan({ phone, ha, base });
+    const gone = cleanGone(st && st.gone);
+    const p = plan({ phone, ha, base, gone });
     r.held = p.held;
     const ids = { ...p.keep };
     // what the last sync knew and isn't settled now stays known (a delete that failed is tried again next time)
@@ -307,16 +312,82 @@
     for (const { p: x, cover, id } of p.coverPhone) {
       try { await o.store.setCover(x, cover); ids[id] = cover; } catch (e) { known(id); }
     }
+    const unsettled = new Set(); // deletes made on this phone that Home Assistant still has (tried again next time)
     for (const x of [...p.removeHA, ...p.dupes]) {
       const dupe = p.dupes.includes(x);
-      try { await remove(o.call, app, x.name); if (!dupe) r.removedHA++; } catch (e) { if (!dupe) { fail("remove", x.name, e); known(idOf(x)); } }
+      try { await remove(o.call, app, x.name); if (!dupe) r.removedHA++; } catch (e) { if (!dupe) { fail("remove", x.name, e); known(idOf(x)); unsettled.add(idOf(x)); } }
     }
     if (p.removePhone.length) {
       try { await o.store.remove(p.removePhone); r.removedPhone += p.removePhone.length; } catch (e) { p.removePhone.forEach((x) => { fail("remove", nameOf(app, x), e); known(idOf(x)); }); }
     }
-    try { await o.state.write({ v: 1, ha: o.haId, ids, at: Date.now(), off: false }); } catch (e) { /* the next sync works it out again: nothing is deleted without a base */ }
+    // a delete is settled once Home Assistant doesn't have it (removed now, or never had it) or the phone has it again
+    // (Undo); one noted while this sync ran is kept for the next
+    try {
+      await goneQueue(async () => {
+        let cur = null; try { cur = await o.state.read(); } catch (e) { cur = null; }
+        const now = cleanGone(cur && cur.gone), left = {};
+        for (const id of Object.keys(now)) if (unsettled.has(id) || !Object.prototype.hasOwnProperty.call(gone, id) || now[id] !== gone[id]) left[id] = now[id];
+        const out = { v: 1, ha: o.haId, ids, at: Date.now(), off: false };
+        if (Object.keys(left).length) out.gone = left;
+        await o.state.write(out);
+      });
+    } catch (e) { /* the next sync works it out again: nothing is deleted without a base */ }
     return r;
   }
+  // ---------- deletes made on this phone ----------
+  // photo-sync.json keeps `gone` {id: when}: the photos deleted on this phone, until a photo sync has them gone from Home
+  // Assistant too. So a delete is always honoured, the phone's last photo included; with none noted, a phone that has lost
+  // every photo (a wiped or restored phone) still gets them copied back. The apps' Home Assistant links note them (watchArc,
+  // watchCork); the store builds have no photo sync and note nothing.
+  const GONE_MAX = 500, GONE_DAYS = 400;
+  function cleanGone(g) {
+    const out = {}; if (!g || typeof g !== "object" || Array.isArray(g)) return out;
+    const old = Date.now() - GONE_DAYS * 86400000;
+    const l = Object.keys(g).filter((id) => /^[^|]{1,300}\|\d{1,16}$/.test(id) && Number.isFinite(+g[id]) && +g[id] > old).sort((a, b) => +g[b] - +g[a]).slice(0, GONE_MAX);
+    for (const id of l) out[id] = +g[id];
+    return out;
+  }
+  let gq = Promise.resolve();
+  const goneQueue = (fn) => { const p = gq.then(fn); gq = p.catch(() => {}); return p; };
+  // st: a state ({read, write}) or a function giving one; list: [{key, at}] or ids ("key|at")
+  function noteGone(st, list) {
+    const ids = (Array.isArray(list) ? list : []).map((x) => (typeof x === "string" ? x : x && x.key ? idOf({ key: x.key, at: Math.round(+x.at) }) : "")).filter(Boolean);
+    if (!ids.length) return Promise.resolve(0);
+    return goneQueue(async () => {
+      const state = typeof st === "function" ? st() : st; if (!state) return 0;
+      let s = null; try { s = await state.read(); } catch (e) { s = null; }
+      const g = cleanGone(s && s.gone), t = Date.now();
+      for (const id of ids) g[id] = t;
+      await state.write({ ...(s || {}), gone: cleanGone(g) });
+      return ids.length;
+    });
+  }
+  // Siphon and Leaflitter: ARC.photos' deletes (remove, removeMany) are noted. Once per store.
+  function watchArc(P, app, st) {
+    if (!P || P.__psGone || typeof P.remove !== "function") return P;
+    const rm = P.remove, rmMany = P.removeMany;
+    const which = async (ids) => {
+      try {
+        const want = new Set((Array.isArray(ids) ? ids : [ids]).filter((x) => x != null).map(String)); if (!want.size) return [];
+        const l = typeof P.index === "function" ? await P.index() : await P.all();
+        return l.filter((x) => want.has(String(x.id)) && x.key && stemOf(app, x.key)).map((x) => ({ key: x.key, at: +x.at }));
+      } catch (e) { return []; }
+    };
+    P.remove = async function (id) { const l = await which(id); const r = await rm.apply(this, arguments); await noteGone(st, l).catch(() => {}); return r; };
+    if (typeof rmMany === "function") P.removeMany = async function (ids) { const l = await which(ids); const r = await rmMany.apply(this, arguments); await noteGone(st, l).catch(() => {}); return r; };
+    P.__psGone = true;
+    return P;
+  }
+  // Corkbark: rstore.js's db.removePhoto (a photo taken out of an animal's timeline; Undo puts it back, which the next
+  // photo sync sees: the phone has it again). Once per db.
+  function watchCork(db, st) {
+    if (!db || db.__psGone || typeof db.removePhoto !== "function") return db;
+    const rm = db.removePhoto;
+    db.removePhoto = async function (id, at) { const r = await rm.apply(this, arguments); if (r) await noteGone(st, [{ key: `animal:${id}`, at }]).catch(() => {}); return r; };
+    db.__psGone = true;
+    return db;
+  }
+
   // the phone's photo-sync.json through the app's file backend (read(name) / write(name, text))
   const fileState = (be, file = "photo-sync.json") => ({
     async read() { const t = await be.read(file); return t ? JSON.parse(t) : null; },
@@ -457,5 +528,5 @@
     return s;
   }
 
-  return { forCard, FOLDER, APPS, MAX_SIDE, QUALITY, PER_RUN, enc, dec, stemOf, keyOfStem, nameOf, parseName, folderId, mediaPath, isSigned, fitSize, prepare, effective, plan, why, summary, browse, remove, capHttp, arcStore, corkStore, run, fileState, isOff, setOff, offLabel, offToast, client, mergedStore };
+  return { noteGone, watchArc, watchCork, cleanGone, forCard, FOLDER, APPS, MAX_SIDE, QUALITY, PER_RUN, enc, dec, stemOf, keyOfStem, nameOf, parseName, folderId, mediaPath, isSigned, fitSize, prepare, effective, plan, why, summary, browse, remove, capHttp, arcStore, corkStore, run, fileState, isOff, setOff, offLabel, offToast, client, mergedStore };
 });

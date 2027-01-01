@@ -26,6 +26,9 @@
       photos: () => { const ph = W.ARC && W.ARC.photos; return W.PhotoSync && ph && ph.available() ? W.PhotoSync.arcStore(ph, "leaflitter", (k) => /^(tank|row):iso-/.test(k)) : null; },
       onPhotosChanged: () => { const c = A.card(); if (c) c._phNewest = Object.create(null); A.render(); },
     });
+    // deletes made on this phone are noted, so the next photo sync removes them from Home Assistant too (even the phone's
+    // last photo, which otherwise reads as a wiped phone and is copied back)
+    if (W.PhotoSync && W.PhotoSync.watchArc && W.ARC && W.ARC.photos) W.PhotoSync.watchArc(W.ARC.photos, "leaflitter", () => W.PhotoSync.fileState(A.store.backend));
     link.section = () => link.html(skin);
     link.delegate(W.document);
     link.start().catch(() => {});
