@@ -221,7 +221,30 @@
         fetchLive(a, true); // (a second tap while reading waits for the same read)
       }, true);
     }
-    return { html, history, delegate, refresh: (a) => fetchLive(a, true), cache: { live, hist } };
+    // the readings display's second source (apps/reptile/www/rclimate.js: the Animals list, Today's Off Target Now and
+    // the charts' Low / High): registered first, so an animal with Govee too shows Home Assistant's reading, which has
+    // the whole history (Stephen, Jan 1 2027). Judged by the same targets as the row above (the habitat sensor first).
+    const source = {
+      id: "ha", label: "Home Assistant",
+      has: (a) => { const s = sensorsOf(a); return !!a && !a.archived && (!!s.t || !!s.h) && !!o.signedIn(); },
+      targets: (a) => targetsFor(a, habitat),
+      current(a) {
+        if (!source.has(a)) return null;
+        const L = live[a.id];
+        if ((!L || now() - L.got > LIVE_MS) && !busy["l:" + a.id]) fetchLive(a, false);
+        if (!L) return null;
+        const t = L.t, h = L.h, err = L.err ? "Couldn't Reach Home Assistant" : "";
+        if (!t && !h) return err ? { t: null, rh: null, at: 0, error: err, stale: false } : null;
+        const at = Math.max((t && t.at) || 0, (h && h.at) || 0);
+        return { t: t ? t.v : null, rh: h ? h.v : null, at, error: err, stale: !!at && now() - at > STALE_MS };
+      },
+      // (what the charts read already: hourly means, never asked for again here)
+      history(a, fromMs, toMs) {
+        const H = source.has(a) ? hist[a.id] : null; if (!H || !H.r) return null;
+        return H.r.t.map(([ms, v]) => [ms, v, null]).concat(H.r.h.map(([ms, v]) => [ms, null, v])).filter((p) => p[0] >= fromMs && p[0] <= toMs);
+      },
+    };
+    return { html, history, delegate, source, refresh: (a) => fetchLive(a, true), cache: { live, hist } };
   }
 
   return { HABITAT_SENSOR, BIG, sensorsOf, habitatTgt, recordTgt, targetsFor, rangesAt, judge, status, daily, merge, agoText, statesOf, readNow, readHist, create };

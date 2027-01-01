@@ -86,6 +86,13 @@
   let BR = null, GN = null; // (GN: the Genetics Calculator, Pro: rgeneticsui.js)
   let FD = null; // live feeder cultures (rfeeders.js)
   let GV = null; // Govee sensors, Pro (rgovee.js)
+  let CL = null; // the live readings on the Animals list, Today and under the charts, from every source (rclimate.js)
+  // (a reading came or aged: the list's lines and Today's Off Target Now drawn again in place, keeping the scroll)
+  function climatePaint() {
+    if (!CL || ui.sheet || ui.animal || !model || (ui.tab !== "animals" && ui.tab !== "today")) return;
+    for (const el of D.querySelectorAll("[data-clim]")) { const a = model.byId[el.getAttribute("data-clim")], h = a ? CL.rowInner(a) : ""; if (el.innerHTML !== h) el.innerHTML = h; }
+    const t = D.getElementById("tclim"); if (t) { const h = CL.todayInner(model.active, W.APPKIT); if (t.innerHTML !== h) t.innerHTML = h; }
+  }
 
   // ---------- the care guide: loaded the first time it's needed (rguide.js, then its species list) ----------
   let guideP = null;
@@ -758,7 +765,7 @@
       a.quarantine ? `<span class="chip">🚧 ${a.quarantine.done ? "Quarantine Done" : `Quarantine Day ${a.quarantine.day} Of ${a.quarantine.days}`}</span>` : "",
       ...a.alerts.map((x) => `<span class="chip warn">⚠️ ${esc(x.text)}</span>`),
     ].join("");
-    return `<button type="button" class="acard st-${a.status}" data-act="animal" data-id="${esc(a.id)}">${photoHtml(a)}<div class="ab"><div class="an">${esc(a.name)}</div>${idLine(a, true) ? `<div class="as">${esc(idLine(a, true))}</div>` : ""}<div class="ast ${statusCls(a)}">${esc(a.statusText)}</div>${chips ? `<div class="chips">${chips}</div>` : ""}</div><span class="chev" aria-hidden="true">›</span></button>`;
+    return `<button type="button" class="acard st-${a.status}" data-act="animal" data-id="${esc(a.id)}">${photoHtml(a)}<div class="ab"><div class="an">${esc(a.name)}</div>${idLine(a, true) ? `<div class="as">${esc(idLine(a, true))}</div>` : ""}<div class="ast ${statusCls(a)}">${esc(a.statusText)}</div>${chips ? `<div class="chips">${chips}</div>` : ""}${CL ? CL.rowHtml(a) : ""}</div><span class="chev" aria-hidden="true">›</span></button>`;
   }
   // the shared app kit's main list (apps/shared/appkit.js): a row (.k-row.k-card: the animal's own photo as its avatar, its
   // type's emoji without one, the name and species, the status dot and words, a chevron) or a big photo card (.k-pcard);
@@ -777,11 +784,11 @@
   const twoWay = (long, short) => (short && short !== long ? `<span aria-hidden="true">${esc(short)}</span><span class="vh">${esc(long)}</span>` : esc(long));
   function animalRow(a) {
     const K = W.APPKIT, p = photos[a.id], lv = stCls(a), extra = chipLine(a);
-    return `<button type="button" class="acard k-row k-card st-${a.status}" data-act="animal" data-id="${esc(a.id)}"><span class="k-row-av" aria-hidden="true">${p ? `<img src="${p}" alt="">` : emoji(a)}</span><span class="k-row-main"><span class="k-row-t">${esc(a.name)}${idLine(a) ? `<span class="k-vh">, </span><span class="k-sz">${esc(idLine(a))}</span>` : ""}</span><span class="k-row-sub ast${lv ? ` ${lv}` : ""}"><i class="k-dot${lv ? ` ${lv}` : a.status === "ok" ? " ok" : ""}"></i>${twoWay(a.statusText, shortSt(a))}</span>${extra ? `<span class="k-row-sub achips">${esc(extra)}</span>` : ""}</span><span class="k-chev" aria-hidden="true">${K.icon("chev", 20)}</span></button>`;
+    return `<button type="button" class="acard k-row k-card st-${a.status}" data-act="animal" data-id="${esc(a.id)}"><span class="k-row-av" aria-hidden="true">${p ? `<img src="${p}" alt="">` : emoji(a)}</span><span class="k-row-main"><span class="k-row-t">${esc(a.name)}${idLine(a) ? `<span class="k-vh">, </span><span class="k-sz">${esc(idLine(a))}</span>` : ""}</span><span class="k-row-sub ast${lv ? ` ${lv}` : ""}"><i class="k-dot${lv ? ` ${lv}` : a.status === "ok" ? " ok" : ""}"></i>${twoWay(a.statusText, shortSt(a))}</span>${extra ? `<span class="k-row-sub achips">${esc(extra)}</span>` : ""}${CL ? CL.rowHtml(a) : ""}</span><span class="k-chev" aria-hidden="true">${K.icon("chev", 20)}</span></button>`;
   }
   function animalPCard(a) {
     const K = W.APPKIT, p = photos[a.id], lv = stCls(a), extra = chipLine(a);
-    return `<button type="button" class="acard k-pcard${p ? "" : " k-pcard-noph"} st-${a.status}" data-act="animal" data-id="${esc(a.id)}"><span class="k-pcard-ph" aria-hidden="true">${p ? `<img src="${p}" alt="">` : emoji(a)}</span><span class="k-pcard-bd"><span class="k-row-main"><span class="k-row-t">${esc(a.name)}${idLine(a) ? `<span class="k-vh">, </span><span class="k-sz">${esc(idLine(a))}</span>` : ""}</span><span class="k-row-sub ast${lv ? ` ${lv}` : ""}"><i class="k-dot${lv ? ` ${lv}` : a.status === "ok" ? " ok" : ""}"></i>${twoWay(a.statusText, shortSt(a))}</span>${extra ? `<span class="k-row-sub achips">${esc(extra)}</span>` : ""}</span><span class="k-chev" aria-hidden="true">${K.icon("chev", 20)}</span></span></button>`;
+    return `<button type="button" class="acard k-pcard${p ? "" : " k-pcard-noph"} st-${a.status}" data-act="animal" data-id="${esc(a.id)}"><span class="k-pcard-ph" aria-hidden="true">${p ? `<img src="${p}" alt="">` : emoji(a)}</span><span class="k-pcard-bd"><span class="k-row-main"><span class="k-row-t">${esc(a.name)}${idLine(a) ? `<span class="k-vh">, </span><span class="k-sz">${esc(idLine(a))}</span>` : ""}</span><span class="k-row-sub ast${lv ? ` ${lv}` : ""}"><i class="k-dot${lv ? ` ${lv}` : a.status === "ok" ? " ok" : ""}"></i>${twoWay(a.statusText, shortSt(a))}</span>${extra ? `<span class="k-row-sub achips">${esc(extra)}</span>` : ""}${CL ? CL.rowHtml(a) : ""}</span><span class="k-chev" aria-hidden="true">${K.icon("chev", 20)}</span></span></button>`;
   }
   function animalsScreen() {
     const m = model;
@@ -862,7 +869,7 @@
     // one short row, not a stack of wide buttons above the list: "✅ Done For All: Feeding (10) Misting (5)" (flow review, test2400)
     const bulk = (m.bulk || []).length ? `<div class="bulkbar" role="group" aria-label="Done For All Due"><span class="bulklbl" aria-hidden="true">✅ Done For All:</span>${m.bulk.map((g) => `<button type="button" class="qb" data-act="bulk" data-k="${esc(g.key)}" aria-label="${esc(g.label)}: Done For All ${g.rows.length}">${esc(g.label)} (${g.rows.length})</button>`).join("")}</div>` : "";
     const body = !m.active.length ? `<div class="empty"><div class="ei">📅</div><h2>Nothing To Do Yet</h2><p>Feeds, care and freezer reminders show here once you add an animal.</p><button type="button" class="k-btn pri btn acc" data-act="addanimal">➕ Add Your First Animal</button></div>`
-      : `${awayHtml(m)}${catchupHtml(m)}${oorHtml}${m.todayRows.length ? `<div class="sect${K ? " k-sect" : ""}" role="heading" aria-level="2">Needs Doing</div>${bulk}${thawHtml(m)}${rows}` : `<div class="empty"><div class="ei">✅</div><h2>All Caught Up</h2><p>Nothing is due today.</p>${K ? `<button type="button" class="k-btn pri btn acc" data-act="log">✏️ Log Something</button>` : ""}</div>`}${wk.length ? `<div class="sect${K ? " k-sect" : ""}" role="heading" aria-level="2">Coming Up This Week</div>${up}` : ""}${BR ? BR.todayHtml() : ""}${pay}${fz ? `<div class="sect${K ? " k-sect" : ""}" role="heading" aria-level="2">Freezer</div>${fz}` : ""}`;
+      : `${CL ? CL.todayHtml(m.active, K) : ""}${awayHtml(m)}${catchupHtml(m)}${oorHtml}${m.todayRows.length ? `<div class="sect${K ? " k-sect" : ""}" role="heading" aria-level="2">Needs Doing</div>${bulk}${thawHtml(m)}${rows}` : `<div class="empty"><div class="ei">✅</div><h2>All Caught Up</h2><p>Nothing is due today.</p>${K ? `<button type="button" class="k-btn pri btn acc" data-act="log">✏️ Log Something</button>` : ""}</div>`}${wk.length ? `<div class="sect${K ? " k-sect" : ""}" role="heading" aria-level="2">Coming Up This Week</div>${up}` : ""}${BR ? BR.todayHtml() : ""}${pay}${fz ? `<div class="sect${K ? " k-sect" : ""}" role="heading" aria-level="2">Freezer</div>${fz}` : ""}`;
     // (with the shared kit: no + Log on Today, as in Siphon and Leaflitter; the header has Search, as theirs)
     return appbar("Today", K ? (m.active.length ? `<button type="button" class="tbtn icon" data-act="search" aria-label="Search">🔍</button>` : "") : m.active.length ? `<button type="button" class="tbtn" data-act="log">✏️ Log</button>` : "") + `<main>${samplesBar()}${body}</main>`; // (no + Log on Today: it is for checking off, and + Log covered its last row)
   }
@@ -1480,14 +1487,16 @@
     const gvNote = gv && gv.n ? `📡 Includes your Govee sensor${gv.fine ? "" : ": a day and a night average for each date without a logged reading"}. ${W.CorkbarkGovee.sensorOf(a) && W.CorkbarkGovee.sensorOf(a).src === "cloud" ? `Govee Cloud is read only while ${CFG.appName} is open, so gaps mean the app was closed.` : `Bluetooth reads only while ${CFG.appName} is open near the sensor, so gaps mean the phone was away.`}` : "";
     return [["tempF", "t", "Temperature", "°F"], ["rh", "rh", "Humidity", "%"]].map(([f, tk, title, unit]) => {
       const logged = (night) => rd.filter((l) => !!l.d.night === night && M.num(l.d[f]) != null).map((l) => ({ date: l.d.date, v: +l.d[f] }));
-      const pts = (night) => { const p = ha ? W.CorkbarkLive.merge(logged(night), ha[tk][night ? "night" : "day"], from, model.today) : logged(night); return gv ? mergeGv(p, gv[tk][night ? "night" : "day"], gv.fine) : p; };
+      // (Home Assistant's continuous history, when it has this kind, is used instead of the Govee sensor's: test7105)
+      const haHas = !!ha && (ha[tk].day.length + ha[tk].night.length > 0), useGv = !!gv && !haHas;
+      const pts = (night) => { const p = /*@test*/ha ? W.CorkbarkLive.merge(logged(night), ha[tk][night ? "night" : "day"], from, model.today) : /*@end-test*/logged(night); return useGv ? mergeGv(p, gv[tk][night ? "night" : "day"], gv.fine) : p; };
       const day = pts(false), night = pts(true); if (day.length + night.length < 2) return ha && tk === "t" && ha.note ? `<p class="muted small">${esc(ha.note)}</p>` : "";
       const bands = [["day", "Day"], ["night", "Night"]].map(([k, t]) => { const r = M.rangeOf(a.tgt, tk + t); return r ? { k, lo: r[0], hi: r[1] } : null; }).filter(Boolean);
       const fmt = (v) => `${M.fmtG(Math.round(v))}${unit === "%" ? "%" : " °F"}`;
       const newest = (p) => (p.length ? `${fmt(p[p.length - 1].v)} ${M.ago(p[p.length - 1].date, model.today)}` : "");
       const svg = RS().rangeChart([{ k: "day", pts: day }, { k: "night", pts: night }], bands, { fmt, ...(unit === "%" ? { min: 0, max: 100 } : {}), label: `${title}: ${day.length} day and ${night.length} night readings in the last 90 days` });
       const read = [day.length ? `Day <b>${esc(newest(day))}</b>` : "", night.length ? `Night <b>${esc(newest(night))}</b>` : ""].filter(Boolean).join(" · ");
-      return `<div class="sect" role="heading" aria-level="2">${title}</div><div class="card"><div class="gchart">${svg}</div><div class="gread small">${read}</div><div class="glegend small muted"><span class="gkey day" aria-hidden="true"></span>Day <span class="gkey night" aria-hidden="true"></span>Night${bands.length ? ` <span class="gkey band" aria-hidden="true"></span>Target` : ""}</div>${ha && ha.note ? `<div class="small muted">${esc(ha.note)}</div>` : ""}${gvNote ? `<div class="small muted gvnote">${esc(gvNote)}</div>` : ""}</div>`;
+      return `<div class="sect" role="heading" aria-level="2">${title}</div><div class="card"><div class="gchart">${svg}</div><div class="gread small">${read}</div><div class="glegend small muted"><span class="gkey day" aria-hidden="true"></span>Day <span class="gkey night" aria-hidden="true"></span>Night${bands.length ? ` <span class="gkey band" aria-hidden="true"></span>Target` : ""}</div>${CL ? CL.statsLine(a, Date.parse(from + "T00:00:00"), now(), tk) : ""}${ha && ha.note ? `<div class="small muted">${esc(ha.note)}</div>` : ""}${gvNote && useGv ? `<div class="small muted gvnote">${esc(gvNote)}</div>` : ""}</div>`;
     }).join("");
   }
   // logged readings and the Govee sensor's: by date, a logged reading wins its date over the sensor's average; read as
@@ -4014,7 +4023,8 @@
     if (db.problems && db.problems.length) remWarned = true; // (the damaged data message comes first; Settings still shows a blocked reminder)
     if (W.ReptileFeeders && !FD) FD = W.ReptileFeeders.attach({ M, esc, ui, get db() { return db; }, run, stamp, today, sh, acts, openSheet, closeSheet, toast, val, pressed, sheetErr, numIn, dateIn, changed, anyChanged });
     if (W.ReptileBreedUI && W.ReptileBreed && !BR) BR = W.ReptileBreedUI.attach({ M, L, esc, ui, Gate, CFG, get model() { return model; }, get db() { return db; }, run, logEntry, stamp, zone, now, today, nameOf, logRows, appbar, sh, acts, go, render, openSheet, closeSheet, toast, val, pressed, sheetErr, numIn, dateIn, changed, anyChanged, G, loadGuide, get GN() { return GN; } });
-    if (W.CorkbarkGovee && !GV) GV = W.CorkbarkGovee.attach({ M, ui, Gate, CFG, get model() { return model; }, run, quiet, updateAnimal, logEntry, now, today, sh, acts, openSheet, closeSheet, render, toast, val, sheetErr });
+    if (W.CorkbarkGovee && !GV) GV = W.CorkbarkGovee.attach({ M, ui, Gate, CFG, get model() { return model; }, run, quiet, updateAnimal, logEntry, now, today, sh, acts, openSheet, closeSheet, render, toast, val, sheetErr, climatePaint });
+    if (W.CorkbarkClimate && !CL) { CL = W.CorkbarkClimate.create({ now }); if (GV && GV.source) CL.register(GV.source); }
     if (W.ReptileGeneticsUI && W.ReptileGenetics && !GN) GN = W.ReptileGeneticsUI.attach({ M, esc, ui, Gate, CFG, get model() { return model; }, appbar, sh, acts, go, render, openSheet, closeSheet, toast, val, sheetErr });
     for (const it of db.lists.animals) { const id = M.P(it.description).id; if (id) { const p = await db.photo(id); if (p) photos[id] = p; } }
     // an older version's photo files move into photos/ (out of Android's cloud backup: rstore.js movePhotos, test1900),
@@ -4063,7 +4073,7 @@
     scheduleReminders();
     // the day changes at midnight: redraw so "Today" moves on
     setInterval(() => { if (model && model.today !== today()) { refresh(); render(); pushWidget(); scheduleReminders(); } }, 60000);
-    W.__reptile = { /*@test*/get link() { return LINK; },/*@end-test*/ addFileBytes, openLink, saleListText, lock, hasSamples, addSamples, clearSamples, keepSamples, get billing() { return billing; }, db, ui, csvOf, openSitter, searchResults, scheduleReminders, reminderPlan, get model() { return model; }, render, refresh, importText, Gate, start, photos, tl, addPhotoUrl, beforeAfterPng };
+    W.__reptile = { /*@test*/get link() { return LINK; },/*@end-test*/ get climate() { return CL; }, addFileBytes, openLink, saleListText, lock, hasSamples, addSamples, clearSamples, keepSamples, get billing() { return billing; }, db, ui, csvOf, openSitter, searchResults, scheduleReminders, reminderPlan, get model() { return model; }, render, refresh, importText, Gate, start, photos, tl, addPhotoUrl, beforeAfterPng };
   }
   // Store updates (a banner when the store has a newer version, Update Required below the minimum) and What's New,
   // store builds only; More → What's New lists the notes on any build
@@ -4104,9 +4114,10 @@
       openMore: (k) => { closeSheet(); go(() => { ui.tab = "more"; ui.animal = null; ui.more = k; }); },
       now, animal: (id) => (model && model.byId[id]) || null,
       // (a live reading came: the animal's page is drawn again when it is open on Overview or Growth)
-      animalShown: (id) => { if (ui.animal === id && !ui.sheet && (ui.atab === "overview" || ui.atab === "growth" || !ui.atab)) render(); },
+      animalShown: (id) => { if (ui.animal === id && !ui.sheet && (ui.atab === "overview" || ui.atab === "growth" || !ui.atab)) render(); else climatePaint(); },
     };
-    const done = () => { if (!LINK && W.CorkbarkLink) { LINK = W.CorkbarkLink.attach(hooks); render(); } };
+    // (its live readings are the readings display's first source: rclimate.js, test7106)
+    const done = () => { if (!LINK && W.CorkbarkLink) { LINK = W.CorkbarkLink.attach(hooks); if (CL && LINK.live && LINK.live.source) CL.register(LINK.live.source, { first: true }); render(); } };
     if (W.CorkbarkLink) return done();
     if (W.__noLinkFile) return;
     const el = D.createElement("script"); el.src = "link.js"; el.onload = done; el.onerror = () => {}; D.head.appendChild(el);
