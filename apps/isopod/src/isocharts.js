@@ -196,11 +196,14 @@
   // ---------- Breeder Money ----------
   // → {years, rows: [{key, in, out, buys, fees, refunds, profit, sold, paidQty, paidIn, avg, sales, trades}], total, sales (count)}
   // (a DOA refund is its own figure, counted on the day it was reported, as Money and the Sales Log count it)
-  function breeder(m, yr = "all") {
+  function breeder(m, yr = "all", bins = null) {
     const inYr = (e) => yr === "all" || String(e.date || "").startsWith(yr);
     const all = [...(m.sales || []), ...(m.spends || [])];
     const years = [...new Set(all.map((e) => String(e.date || "").slice(0, 4)).filter((y) => /^\d{4}$/.test(y)))].sort().reverse();
-    const keyOf = (e, sale) => (e.noTank ? (sale ? "General" : "Supplies And General") : speciesOf(e.entity));
+    // ("One line", Duet E19 #6: bins the app's line check calls one morph, "Dairy Cow Main" and "Dairy Cow Backup", are one row)
+    const S = W.ARC && W.ARC.ISOSELL, gs = S && S.groupsOf ? S.groupsOf((bins || m.bins || []).filter((b) => !(b._d && b._d.mixed === true)), true) : [];
+    const rowOf = new Map(); for (const g of gs) for (const b of g.bins) rowOf.set(b.summary, g.line);
+    const keyOf = (e, sale) => (e.noTank ? (sale ? "General" : "Supplies And General") : rowOf.get(e.entity) || speciesOf(e.entity));
     const by = new Map();
     const row = (k) => { if (!by.has(k)) by.set(k, { key: k, in: 0, buys: 0, fees: 0, refunds: 0, postage: 0, sold: 0, paidQty: 0, paidIn: 0, sales: 0, trades: 0 }); return by.get(k); };
     for (const e of (m.sales || []).filter(inYr)) {
@@ -220,10 +223,11 @@
   }
   function moneyHtml(card) {
     const s = card._state, m = card._model().money || { sales: [], spends: [] };
-    let x = breeder(m, "all");
+    const bins = card._model().bins;
+    let x = breeder(m, "all", bins);
     if (!x.anySale) return sheet("Breeder Money", `<div class="iso-empty"><div class="big" aria-hidden="true">🪲</div><h2>Log A Sale To See Your Breeder Money</h2><p>Once you log what you sell and buy, this shows money in and out, profit and average price for each species.</p><div class="iso-btns"><button class="iso-btn gold" id="isochsale">💵 Log A Sale</button></div></div>`);
     const yr = s.isoChYr === "all" || x.years.includes(s.isoChYr) ? s.isoChYr : x.years[0] || "all";
-    if (yr !== "all") x = { ...breeder(m, yr), years: x.years };
+    if (yr !== "all") x = { ...breeder(m, yr, bins), years: x.years };
     const chips = `<div class="iso-chips" role="group" aria-label="Year">${[...x.years, "all"].map((y) => `<button data-isochyr="${y}" class="${y === yr ? "on" : ""}" aria-pressed="${y === yr}">${y === "all" ? "All Time" : y}</button>`).join("")}</div>`;
     const t = x.total;
     const stats = `<div class="iso-stats isoch-stats">
