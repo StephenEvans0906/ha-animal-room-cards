@@ -7,7 +7,8 @@
 //   connection.sendMessagePromise({type:"call_service", domain:"script", ...})  script calls -> IsoScripts
 //   callService("todo", "add_item" | "update_item" | "remove_item", data)       direct list edits
 //   callService("todo", "batch", {changes: [{entity_id, item, rename?, description?, status?}]})  the app only: several
-//     items' edits, in one or more lists, as ONE journalled save (all of them or none: a rename's log, E11 #1)
+//     items' edits, in one or more lists, as ONE journalled save (all of them or none: a rename's log, E11 #1); with
+//     rename: {from, to}, opts.onRename moves the bin's claims and Waitlist wants too (E19 #1) → {moved}
 // Writes run one at a time, and every subscriber gets the new list contents after each one.
 (function (root, factory) {
   const api = factory();
@@ -99,9 +100,16 @@
           if (!ch.length) return { context: { id: "local" } };
           ops = ch.map((c) => { const l = listOf(c.entity_id); return { op: "update", list: l, uid: findUid(l, c.item), rename: c.rename, description: c.description, status: c.status }; });
           const before = { ...store.lists };
-          try { await store.applyOps(ops); } catch (e) { if (changed(before)) notify(before); throw e; }
+          // a rename's batch ({rename: {from, to}}) also moves that bin's claims, holds and Waitlist wants (buyers.json, Duet
+          // E19 #1): opts.onRename marks the move first, so an app stopped part-way still moves them at its next start
+          // (isoapp.js), then moves them once the lists are saved → moved (how many; -1 when the Buyer Book couldn't be saved)
+          const mv = data.rename && typeof opts.onRename === "function" && data.rename.from && data.rename.to ? { from: String(data.rename.from), to: String(data.rename.to) } : null;
+          if (mv) await opts.onRename("before", mv);
+          try { await store.applyOps(ops); } catch (e) { if (mv) await Promise.resolve(opts.onRename("cancel", mv)).catch(() => {}); if (changed(before)) notify(before); throw e; }
+          let moved = 0;
+          if (mv) { try { moved = (await opts.onRename("after", mv)) || 0; } catch (e) { moved = -1; } }
           notify(before);
-          return { context: { id: "local" } };
+          return { context: { id: "local" }, moved };
         }
         if (service === "add_item") {
           ops = [{ op: "add", list, summary: data.item, description: data.description, status: data.status }];

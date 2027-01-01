@@ -251,6 +251,8 @@
     ["tempday", ["day temps", "day temp", "day temperature", "day temperatures"]],
     ["tempnight", ["night temps", "night temp", "night temperature", "night temperatures"]],
     ["lineage", ["lineage", "bloodline", "parents", "line"]],
+    ["mother", ["mother", "dam", "mom", "mum"]],
+    ["father", ["father", "sire", "dad"]],
     ["enctype", ["enclosure type", "tank type", "cage type", "enclosure kind"]],
     ["encsize", ["enclosure size", "tank size", "cage size", "enclosure dimensions"]],
     ["archived", ["archived", "archive"]],
@@ -277,7 +279,7 @@
     ["temp", ["temp", "temperature", "temp f", "temp c", "temperature f", "temperature c", "temperature fahrenheit", "temperature celsius", "air temp", "air temperature", "probe", "temp1"]],
     ["rh", ["humidity", "rh", "relative humidity", "hum", "humidity %", "humidity1"]],
   ];
-  const LABEL = { caretargets: "Care Targets", lastfed: "Last Fed", feeddays: "Feeds Every", feedmode: "Feeding Mode", lastshed: "Last Shed", lastweigh: "Last Weighed", source: "Breeder / Source", freezer: "Freezer Feeder", tempday: "Day Temps", tempnight: "Night Temps", lineage: "Lineage", enctype: "Enclosure Type", encsize: "Enclosure Size", archived: "Archived", name: "Animal", species: "Species", morph: "Morph", hets: "Hets", sex: "Sex", hatched: "Hatched", acquired: "Acquired", enclosure: "Enclosure", notes: "Notes", date: "Date", time: "Time", event: "What Happened", weight: "Weight", prey: "Food", preyg: "Prey Weight", count: "How Many", result: "Ate / Refused", shed: "Shed", length: "Length", temp: "Temperature", rh: "Humidity" };
+  const LABEL = { caretargets: "Care Targets", mother: "Mother", father: "Father", lastfed: "Last Fed", feeddays: "Feeds Every", feedmode: "Feeding Mode", lastshed: "Last Shed", lastweigh: "Last Weighed", source: "Breeder / Source", freezer: "Freezer Feeder", tempday: "Day Temps", tempnight: "Night Temps", lineage: "Lineage", enctype: "Enclosure Type", encsize: "Enclosure Size", archived: "Archived", name: "Animal", species: "Species", morph: "Morph", hets: "Hets", sex: "Sex", hatched: "Hatched", acquired: "Acquired", enclosure: "Enclosure", notes: "Notes", date: "Date", time: "Time", event: "What Happened", weight: "Weight", prey: "Food", preyg: "Prey Weight", count: "How Many", result: "Ate / Refused", shed: "Shed", length: "Length", temp: "Temperature", rh: "Humidity" };
   const clean = (h) => str(h).toLowerCase().replace(/[_\-./]+/g, " ").replace(/\([^)]*\)|\[[^\]]*\]|[°%#:*?]/g, " ").replace(/\b(fahrenheit|celsius)\b/g, (m) => m).replace(/\s+/g, " ").trim();
   function heading(h) {
     const raw = str(h).toLowerCase(), c = clean(h);
@@ -321,7 +323,7 @@
   // what each kind of file reads (any other column is Not Used, and the preview says so at its top)
   const ANIMAL_COLS = ["name", "species", "morph", "hets", "sex", "hatched", "acquired", "enclosure", "notes"];
   const USE = {
-    animals: ANIMAL_COLS.concat(["temp", "rh", "weight", "prey", "lastfed", "feeddays", "feedmode", "lastshed", "lastweigh", "source", "freezer", "tempday", "tempnight", "lineage", "enctype", "encsize", "archived", "caretargets"]),
+    animals: ANIMAL_COLS.concat(["temp", "rh", "weight", "prey", "lastfed", "feeddays", "feedmode", "lastshed", "lastweigh", "source", "freezer", "tempday", "tempnight", "lineage", "enctype", "encsize", "archived", "caretargets", "mother", "father"]),
     log: ANIMAL_COLS.concat(["date", "time", "event", "weight", "prey", "preyg", "count", "result", "shed", "length", "temp", "rh"]),
     sensor: ["date", "time", "temp", "rh"],
   };
@@ -509,6 +511,8 @@
         if (cell(r, "tempday")) ch.tempDay = cutTo(cell(r, "tempday"), 60, "Day Temps", rn);
         if (cell(r, "tempnight")) ch.tempNight = cutTo(cell(r, "tempnight"), 60, "Night Temps", rn);
         [["lineage", "lineage", 200, "Lineage"], ["encType", "enctype", 60, "Enclosure Type"], ["encSize", "encsize", 60, "Enclosure Size"]].forEach(([k, c, max, lab]) => { const v = cell(r, c); if (v) ch[k] = cutTo(v, max, lab, rn); });
+        // (Mother / Father: kept by name; the app links each to the animal of that name once they're all in; E18 #1)
+        [["damName", "mother", "Mother"], ["sireName", "father", "Father"]].forEach(([k, c, lab]) => { const v = cell(r, c).replace(/\s+/g, " ").trim(); if (v) ch[k] = cutTo(title(v), 60, lab, rn); });
         if (/^(y|yes|true|1|x|archived)$/i.test(cell(r, "archived"))) aRef.add.archived = true;
         if (cell(r, "caretargets")) { const tr = tgtRead(cell(r, "caretargets")); tr.bad.forEach((b) => addBad(rn, b)); if (Object.keys(tr.tgt).length) ch.tgt = tr.tgt; }
         // Last Fed, Last Shed and the Weight become back-dated entries (a Fed with the prey, a Shed, a Weigh)

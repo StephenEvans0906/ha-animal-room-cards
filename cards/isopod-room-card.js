@@ -232,6 +232,13 @@ class IsopodRoomCard extends RoomCardBase {
     // a changed event must have what that event needs (a Count Update its count, a sale its price)
     const miss = (I_EV_REQ[d.event] || []).find((k) => !has(k));
     if (miss && d.event !== old.event) return `⚠️ ${I_EV_LBL[miss] || miss} Can't Be Empty For ${d.event}`;
+    // (Duet E19 #4: a Total changed here keeps the Sale and DOA forms' rules: never under the Shipping Charged it includes,
+    // nor under its refund)
+    if ((d.event === "Sold" || d.event === "Traded") && String(d.price ?? "") !== String(old.price ?? "")) {
+      const tot = priceOf(d.price) || 0, ch = d.ship && typeof d.ship === "object" ? priceOf(d.ship.charged) || 0 : 0, rf = d.doa && typeof d.doa === "object" ? priceOf(d.doa.refund) || 0 : 0;
+      if (ch > 0 && ch > tot) return `⚠️ Shipping Charged Can't Be More Than Total Received: This Sale Charged ${fmtMoney(ch)} Shipping, So The Total Can't Be Under ${fmtMoney(ch)}`;
+      if (rf > 0 && rf > tot) return `⚠️ The Refund Can't Be More Than The Sale: ${fmtMoney(rf)} Was Refunded, So The Total Can't Be Under ${fmtMoney(rf)}`;
+    }
     return "";
   }
   async _saveLogEdit() {
@@ -1546,7 +1553,9 @@ class IsopodRoomCard extends RoomCardBase {
     const bins = this._model().bins, b = bins.find((x) => x.summary === forVal); if (!b) return null;
     const base = (n) => String(n || "").replace(/\s*#\d+$/, "").trim().toLowerCase(), ln = (x) => String((x._d || {}).line || "").trim().toLowerCase();
     const sellOf = (x) => (x && x._d && x._d.sell && typeof x._d.sell === "object" ? x._d.sell : null);
-    const sl = sellOf(b) || sellOf(bins.find((x) => x !== b && !x._d.archived && base(x.summary) === base(b.summary) && ln(x) === ln(b) && sellOf(x)));
+    // (another bin of the line: the line check's rule, so "Dairy Cow Backup" takes Main's price, Duet E19 #6 "One line")
+    const one = (x) => { try { return !this._lineCmp(this._lineInfo(x), this._lineInfo(b), x.summary, b.summary).block; } catch (e) { return base(x.summary) === base(b.summary) && ln(x) === ln(b); } };
+    const sl = sellOf(b) || sellOf(bins.find((x) => x !== b && !x._d.archived && !isMixed(x._d) && sellOf(x) && one(x)));
     if (!sl) return null;
     const size = qtyOf(sl.size), price = priceOf(sl.price);
     if (!(size > 0) && !(price > 0)) return null;
@@ -1581,6 +1590,8 @@ class IsopodRoomCard extends RoomCardBase {
     return {
       prefill: (forVal) => this._salePrefill(forVal),
       extraHtml: this._shipHtml(),
+      // (Duet E19 #8: with Pro's Postage Paid box beside it, Fees is the platform's cut only, so postage isn't counted twice)
+      ...(this._proShip() ? { feeHint: "Platform or auction cut" } : {}),
       hasTrade: true,
       cats: I_SALE_CATS,
       forLabel: "Bin",
@@ -1789,7 +1800,8 @@ class IsopodRoomCard extends RoomCardBase {
   _canBatch() { const h = this._hass; return !!(h && h.local && h.services && h.services.todo && h.services.todo.batch); }
   async _updateMany(changes, opts = {}) {
     if (!changes.length) return { n: 0, bad: 0 };
-    if (this._canBatch()) { await this._hass.callService("todo", "batch", { changes }); return { n: changes.length, bad: 0 }; }
+    // (opts.rename {from, to}: the app also moves that bin's claims, holds and Waitlist wants in the same save: moved)
+    if (this._canBatch()) { const r = await this._hass.callService("todo", "batch", { changes, ...(opts.rename ? { rename: opts.rename } : {}) }); return { n: changes.length, bad: 0, moved: (r && r.moved) || 0 }; }
     let n = 0, bad = 0;
     for (const c of changes) {
       try { await this._hass.callService("todo", "update_item", c); n++; } catch (e) { if (opts.stop) throw e; bad++; }
@@ -1825,9 +1837,10 @@ class IsopodRoomCard extends RoomCardBase {
       const desc = JSON.stringify(this._stamp(I_BINS, { ...cd, parent: to }));
       if (ownBin) own = { ...own, description: desc }; else binCh.push({ entity_id: I_BINS, item: c.uid, description: desc });
     }
-    if (batch) { await this._updateMany([...(own ? [own] : []), ...logCh, ...binCh]); n = logCh.length; }
+    let moved = 0;
+    if (batch) { const r = await this._updateMany([...(own ? [own] : []), ...logCh, ...binCh], { rename: { from, to } }); n = logCh.length; moved = r.moved || 0; }
     else { const r = await this._updateMany(binCh); bad += r.bad; }
-    return ` · Renamed From ${from}${n ? ` · ${n} Log Entr${n === 1 ? "y" : "ies"} Moved` : ""}${bad ? ` · ⚠️ ${bad} Not Moved` : ""}`;
+    return ` · Renamed From ${from}${n ? ` · ${n} Log Entr${n === 1 ? "y" : "ies"} Moved` : ""}${moved > 0 ? ` · Claims And Waitlist Moved Too (${moved})` : ""}${moved < 0 ? " · ⚠️ Claims And Waitlist Not Moved: Check Claims And Holds" : ""}${bad ? ` · ⚠️ ${bad} Not Moved` : ""}`;
   }
   async _archiveBin(b) {
     const s = this._state, d = b._d;

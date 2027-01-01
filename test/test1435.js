@@ -60,7 +60,8 @@ const seed = {
   assert.ok(/Hatching Soon: Expected In 4 Days/.test(pg) && /Good6/.test(pg) && /Lost1/.test(pg) && /Hatched2/.test(pg) && /Still Incubating3 Eggs/.test(pg) && /NoteTwo pipped early/.test(pg) && /Hatchling #1/.test(pg) && /1 Hatchling Waiting/.test(pg), pg);
   // ---- the card's code isn't touched by breeding (no app-only words or hooks in it)
   const card = fs.readFileSync(path.join(__dirname, "../cards/reptile-room-card.js"), "utf8");
-  assert.ok(!/ReptileBreed|eggloss|preshed|brclutch/.test(card), "the dashboard card is unchanged");
+  // (a Pre-lay Shed, `preshed`, is read by the card since Duet E17 #1: it pauses feeding there as in Corkbark, test6970)
+  assert.ok(!/ReptileBreed|eggloss|brclutch/.test(card), "the dashboard card is unchanged");
   console.log("test1435 ok");
   process.exit(0);
 })().catch((e) => { console.error(e); process.exit(1); });

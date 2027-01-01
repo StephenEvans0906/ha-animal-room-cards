@@ -47,6 +47,7 @@
   const extras = (r, known) => { const o = {}; let n = 0; for (const k of Object.keys(r)) { if (known.has(k) || k === "__proto__" || n >= 40) continue; let t; try { t = JSON.stringify(r[k]); } catch (e) { continue; } if (t === undefined || t.length > 4000) continue; o[k] = JSON.parse(t); n++; } return o; };
   const KNOWN = new Set(["v", "b"]), KNOWN_E = new Set(["name", "note", "wants", "keep", "claims"]), KNOWN_C = new Set(["id", "what", "n", "size", "price", "state", "until", "at"]);
   const isDay = (t) => /^\d{4}-\d{2}-\d{2}$/.test(String(t || ""));
+  const p0date = (d) => (d && isDay(d.date) ? d.date : ""); // (a log entry's own day, when it has one)
   // a claim: {id, what (the Available List line), n (starters), size (ct each), price (each starter), state, until (a hold's
   // last day), at}; anything a newer build adds is kept
   const normClaim = (c) => {
@@ -107,7 +108,9 @@
     // a want for one Line ("Dairy Cow (Line A)") is that Line's bins only (the Line box joins the name, as on the Available List)
     const bd = (card._model().bins.find((b) => b.summary === binName) || {})._d || {}, ln = String(bd.line || "").trim();
     const lined = ln && !/\([^)]*\)\s*$/.test(lineOf(binName)) ? keyOf(`${lineOf(binName)} (${ln})`) : "";
-    for (const e of Object.values(book().b)) for (const w of e.wants || []) { const k = keyOf(w.what); if (k && (k === line || k === sp || k === keyOf(binName) || (lined && lk(k) === lk(lined)))) out.push({ name: e.name, ...w }); }
+    // ("One line": a want for the line's name, "Dairy Cow" for Main and Backup, or for another of its bins, is this bin's too)
+    const bb = card._model().bins.find((b) => b.summary === binName), gs = bb ? lineGroups(card) : [], g = bb ? gs.find((x) => x.bins.includes(bb)) : null;
+    for (const e of Object.values(book().b)) for (const w of e.wants || []) { const k = keyOf(w.what); if (k && (k === line || k === sp || k === keyOf(binName) || (lined && lk(k) === lk(lined)) || (g && groupFor(gs, w.what) === g))) out.push({ name: e.name, ...w }); }
     return out.sort((a, b) => String(a.at).localeCompare(String(b.at)));
   }
   // ---------- claims ----------
@@ -118,15 +121,82 @@
     const out = []; for (const [k, e] of Object.entries(book().b)) for (const c of e.claims || []) out.push({ key: k, name: e.name, ...c });
     return out.sort((a, b) => STATES.indexOf(a.state) - STATES.indexOf(b.state) || String(a.at).localeCompare(String(b.at)) || a.name.localeCompare(b.name));
   }
-  const claimsOn = (line) => { const k = lkey(line); return claimsAll().filter((c) => lkey(c.what) === k); };
+  // ---------- one line, many bins (Stephen, Dec 31 2026 "One line"; Duet E19 #6): the app's line check (IsopodLogic sameLine)
+  // says which bins are one line, so "Dairy Cow Main" and "Dairy Cow Backup" on the guide's Dairy Cow are one Available
+  // List line, one claim can draw on both and one Breeder Money row; "Orange Dairy Cow" and Line C stay apart ----------
+  // bins: [{summary, _d}] → [{line (its name), bins, keys (every name it answers to)}]; noLine: species rows (Breeder Money)
+  function groupsOf(bins, noLine) {
+    const LG = W.IsopodLogic || {}, gs = [];
+    const kOf = (b) => { if (!LG.binKey) return null; const k = LG.binKey(b.summary, b._d || {}); return noLine ? { ...k, line: "" } : k; };
+    const same = (a, b) => { const ka = kOf(a), kb = kOf(b); return ka && kb ? LG.sameLine(ka, kb) : lkey(noLine ? speciesOfB(a.summary) : lineOfBin(a)) === lkey(noLine ? speciesOfB(b.summary) : lineOfBin(b)); };
+    for (const b of bins) { const g = gs.find((x) => x.bins.some((y) => same(y, b))); if (g) g.bins.push(b); else gs.push({ bins: [b] }); }
+    for (const g of gs) {
+      const own = g.bins.map((b) => (noLine ? speciesOfB(b.summary) : lineOfBin(b)));
+      let line = own[0];
+      if (new Set(own.map(lkey)).size > 1) {
+        // the words every name starts with ("Dairy Cow Main" + "Dairy Cow Backup" → "Dairy Cow"), with the Line joined on
+        const sp = g.bins.map((b) => speciesOfB(b.summary).split(/\s+/)); let i = 0;
+        while (sp.every((w) => i < w.length && w[i].toLowerCase() === sp[0][i].toLowerCase())) i++;
+        const ln = noLine ? "" : String((g.bins[0]._d || {}).line || (W.IsopodLogic && W.IsopodLogic.nameLine ? W.IsopodLogic.nameLine(g.bins[0].summary) : "") || "").trim().replace(/\s+/g, " ");
+        line = i ? `${sp[0].slice(0, i).join(" ")}${ln ? ` (${ln})` : ""}` : own.slice().sort((a, b) => a.length - b.length || a.localeCompare(b))[0];
+      }
+      g.line = line; g.keys = new Set([line, ...own].map(lkey));
+    }
+    return gs;
+  }
+  const speciesOfB = (n) => (B().speciesOf ? B().speciesOf(n) : lineOf(n).replace(/\s*\([^)]*\)\s*$/, "").trim());
+  // the group a claim's or want's line name is on: its own name first, then the line check (a claim made as "Dairy Cow
+  // Main" is still on the line once Backup joins it, and a claim on "Dairy Cow" once Backup is archived), or null
+  function groupFor(gs, what) {
+    const k = lkey(what); if (!k) return null;
+    const hit = gs.find((g) => g.keys.has(k)); if (hit) return hit;
+    const LG = W.IsopodLogic || {}; if (!LG.binKey) return null;
+    return gs.find((g) => g.bins.some((b) => { const d = b._d || {}, kb = LG.binKey(b.summary, d), kw = LG.binKey(String(what), { guide: d.guide, care: d.care, kind: d.kind }); return kb.guide && LG.sameLine(kw, kb); })) || null;
+  }
+  // the bins that are offered (not archived, not Mixed), grouped, kept for one model
+  const liveBins = (card) => card._model().bins.filter((b) => !(b._d && (b._d.archived || b._d.mixed === true)));
+  const GCACHE = new WeakMap();
+  const lineGroups = (card) => { const bins = card._model().bins; let g = GCACHE.get(bins); if (!g) { g = groupsOf(liveBins(card)); GCACHE.set(bins, g); } return g; };
+  const claimsOn = (line, card) => {
+    const k = lkey(line);
+    if (card) { const gs = lineGroups(card), g = groupFor(gs, line); if (g) return claimsAll().filter((c) => groupFor(gs, c.what) === g); }
+    return claimsAll().filter((c) => lkey(c.what) === k);
+  };
+  // ---------- a renamed bin takes its line's claims, holds, paid claims and Waitlist wants along (Duet E19 #1, Stephen, Jan 1
+  // 2027: "a blocker"), when no other bin keeps the old line: tanks = the bins list as saved after the rename (todo items).
+  // Safe to run twice (what already moved is on the new line). → {book, n} or null when nothing moves
+  function renameMove(bk0, tanks, from, to) {
+    const bins = (Array.isArray(tanks) ? tanks : []).map((it) => ({ summary: String(it.summary || ""), _d: parse(it.description) }));
+    const rb = bins.find((b) => b.summary === to); if (!rb || !from || from === to) return null;
+    const off = (b) => b._d.archived || b._d.mixed === true;
+    if (off(rb)) return null;
+    const old = { summary: from, _d: rb._d };
+    const live = bins.filter((b) => !off(b)), gs = groupsOf(live), g = gs.find((x) => x.bins.includes(rb));
+    const ogs = groupsOf(live.map((b) => (b === rb ? old : b))), og = ogs.find((x) => x.bins.includes(old));
+    const oldKeys = new Set([lineOfBin(old), lineOf(from), from].map(lkey)), spOld = keyOf(speciesOfB(from));
+    const onOld = (what) => oldKeys.has(lkey(what)) || groupFor(ogs, what) === og;
+    const bk = norm(bk0); let n = 0;
+    for (const e of Object.values(bk.b)) {
+      for (const c of e.claims || []) if (onOld(c.what) && !groupFor(gs, c.what)) { c.what = g.line; n++; }
+      for (const w of e.wants || []) {
+        const k = keyOf(w.what);
+        if (!(onOld(w.what) || k === spOld)) continue;
+        if (groupFor(gs, w.what) || live.some((b) => keyOf(speciesOfB(b.summary)) === k)) continue; // (another bin keeps it)
+        w.what = k === spOld && spOld !== keyOf(lineOf(from)) ? speciesOfB(to) : g.line; n++;
+      }
+    }
+    return n ? { book: bk, n } : null;
+  }
+  // the line a bin is sold as (its group's name), or its own line
+  const lineOfB = (card, b) => { const g = lineGroups(card).find((x) => x.bins.includes(b)); return g ? g.line : lineOfBin(b); };
   const heldOf = (cl, size) => cl.reduce((a, c) => a + (c.n || 1) * (c.size || size), 0); // (animals kept back for claims)
   const claimTxt = (cl) => STATES.map((st) => { const n = cl.filter((c) => c.state === st).reduce((a, c) => a + (c.n || 1), 0); return n ? `${n} ${STATE_WORD[st]}` : ""; }).filter(Boolean).join(" · ");
   const proOn = () => { const P = W.IsoPro; return !P || P.active !== false; };
   // the colony page's chip for claims on its line: "🔖 1 Claimed · 1 Paid"
   function claimChipHtml(card, b) {
     if (!b || (b._d && (b._d.archived || b._d.mixed === true))) return "";
-    const cl = claimsOn(lineOfBin(b)); if (!cl.length) return "";
-    return `<div class="iso-chips isoch-hint"><button class="isoch-chip isosell-chip" id="isoclaimchip" data-isoclaims="${esc(lineOfBin(b))}" aria-label="${esc(`${claimTxt(cl)} On ${lineOfBin(b)}: open Claims And Holds`)}">🔖 ${esc(claimTxt(cl))}<small>${esc(whoTxt(cl))}</small></button></div>`;
+    const ln = lineOfB(card, b), cl = claimsOn(ln, card); if (!cl.length) return "";
+    return `<div class="iso-chips isoch-hint"><button class="isoch-chip isosell-chip" id="isoclaimchip" data-isoclaims="${esc(ln)}" aria-label="${esc(`${claimTxt(cl)} On ${ln}: open Claims And Holds`)}">🔖 ${esc(claimTxt(cl))}<small>${esc(whoTxt(cl))}</small></button></div>`;
   }
   // who's waiting for a colony ([] for an archived or Mixed bin: nobody waits for a Mixed bin)
   const waitOf = (card, b) => (!b || (b._d && (b._d.archived || b._d.mixed === true)) ? [] : waitingFor(card, b.summary));
@@ -155,8 +225,8 @@
   const wantClaimBtn = (key, w) => `<button class="k-btn sec iso-btn isosell-wclaim" data-isowantclaim="${esc(w.id)}" data-wkey="${esc(key)}" aria-label="${esc(`Claim ${w.what} For ${w.name || ""}`.replace(/ For $/, ""))}">🔖 Claim${proOn() ? "" : " (Pro)"}</button>`;
   // the Available List line a want is for (its line, or a line of its species), or null
   function wantLine(card, c, w) {
-    const ls = lines(card, c), k = lkey(w.what);
-    return ls.find((x) => lkey(x.line) === k) || ls.find((x) => x.bins.some((b) => keyOf(B().speciesOf ? B().speciesOf(b.summary) : b.summary) === keyOf(w.what))) || null;
+    const ls = lines(card, c), g = groupFor(lineGroups(card), w.what);
+    return (g && ls.find((x) => x.line === g.line)) || ls.find((x) => x.bins.some((b) => keyOf(B().speciesOf ? B().speciesOf(b.summary) : b.summary) === keyOf(w.what))) || null;
   }
   function buyersHtml(card, c) {
     const s = card._state, list = people(card, c).sort((a, b) => String(b.last).localeCompare(String(a.last)) || a.name.localeCompare(b.name));
@@ -210,6 +280,7 @@
       : sh ? `${kv("Shipped", sh.date ? pretty(sh.date) : "Yes")}${kv("Pack", sh.pack === "heat" ? "🔥 Heat Pack" : sh.pack === "cold" ? "❄️ Cold Pack" : "No Pack")}${kv("Carrier", sh.carrier || "")}${kv("Tracking", sh.track || "")}${kv("Shipping Charged", W.IsopodLogic.priceOf(sh.charged) > 0 ? money(W.IsopodLogic.priceOf(sh.charged)) : "")}${kv("Postage Paid", W.IsopodLogic.priceOf(sh.postage) > 0 ? money(W.IsopodLogic.priceOf(sh.postage)) : "")}<div class="iso-btns"><button class="k-btn sec iso-btn" data-isosaleform="ship">✏️ Change Shipping</button>${sh.track ? `<button class="k-btn sec iso-btn" id="sd_trkcopy">📋 Copy Tracking</button>` : ""}</div>`
       : `<div class="muted small">Not marked as shipped.</div><div class="iso-btns"><button class="k-btn sec iso-btn" data-isosaleform="ship">📦 Add Shipping</button></div>`;
     const doaBlock = f === "doa" ? `<div class="row2"><label>How Many Arrived Dead<input id="sd_dead" inputmode="numeric" autocomplete="off" placeholder="${p.qty ? `Of ${esc(String(p.qty))}` : "0"}" value="${esc(doa && doa.n != null ? doa.n : "")}"></label><label>Refund $ (Optional)<input id="sd_ref" inputmode="decimal" autocomplete="off" placeholder="0" value="${esc(doa && doa.refund ? doa.refund : "")}"></label></div>
+        <label>Refunded On<input id="sd_ddate" type="date" value="${esc(doa && isDay(doa.date) ? doa.date : today())}"></label>
         <label>Note (Optional)<input id="sd_dnote" maxlength="200" autocomplete="off" placeholder="Photo sent, box was cold, reshipped" value="${esc((doa && doa.note) || "")}"></label>
         <div class="iso-btns"><button class="k-btn sec iso-btn" data-isosaleform="">Cancel</button><button class="k-btn pri iso-btn gold" id="sd_doago">💾 Save DOA Report</button></div>`
       : doa ? `${kv("Reported", doa.date ? pretty(doa.date) : "")}${kv("Arrived Dead", doa.n != null ? `${fmtN(doa.n)}${p.qty ? ` Of ${fmtN(p.qty)}` : ""}` : "")}${kv("Refunded", W.IsopodLogic.priceOf(doa.refund) ? `${money(W.IsopodLogic.priceOf(doa.refund))} (In Money As A Refund)` : "")}${doa.note ? `<div class="notes">${esc(doa.note)}</div>` : ""}<div class="iso-btns"><button class="k-btn sec iso-btn" data-isosaleform="doa">✏️ Change</button><button class="k-btn sec iso-btn" id="sd_doadel">🗑️ Remove DOA Report</button></div>`
@@ -223,13 +294,13 @@
   // lines with a count: [{line, bins, n, size, price, ready, keep, springtail}]
   function lines(card, c) {
     const by = new Map();
-    for (const b of card._model().bins) {
-      const d = b._d || {}; if (d.archived || d.mixed === true) continue; // (a Mixed bin, Cleanup Crew, is never offered)
+    // one list line per line (Keep Lines Pure, and "One line" for Main / Backup / Tote: groupsOf, the app's line check); a
+    // Mixed bin (Cleanup Crew) is never offered
+    // (R9: "A" and "Line A" are one line, as the app's line check reads them)
+    for (const g of lineGroups(card)) for (const b of g.bins) {
+      const d = b._d || {};
       const cn = B().countOf ? B().countOf(b) : { n: null };
-      // one list line per Line (Keep Lines Pure): a bin's Line box joins its name, so Line A and Line B are never offered as one
-      const base = lineOf(b.summary), ln = String(d.line || "").trim().replace(/\s+/g, " ");
-      // (R9: "A" and "Line A" are one line, as the app's line check reads them: the key leaves out a leading "Line")
-      const k0 = ln && !/\([^)]*\)\s*$/.test(base) ? `${base} (${ln})` : base, k = keyOf(k0).replace(/\(line /g, "("), x = by.get(k) || { line: k0, bins: [], n: 0, counted: 0, springtail: d.kind === "springtail", sell: null, quarantine: false, quarBad: "" };
+      const k = g, x = by.get(k) || { line: g.line, keys: g.keys, bins: [], n: 0, counted: 0, springtail: d.kind === "springtail", sell: null, quarantine: false, quarBad: "" };
       x.bins.push(b); if (cn.n != null) { x.n += cn.n; x.counted++; }
       if (!x.sell && d.sell && typeof d.sell === "object") x.sell = d.sell;
       if (W.IsopodLogic.quarOf(d)) x.quarantine = true; // (one reader: a since of "Dec 20" is in quarantine here as on the tile)
@@ -243,8 +314,8 @@
       const LG = W.IsopodLogic, size = (x.sell && LG.qtyOf(x.sell.size)) || 10;
       const price = x.sell && LG.priceOf(x.sell.price) > 0 ? LG.priceOf(x.sell.price) : null;
       // (claimed, held and paid starters are kept back: they come off Ready until the sale is logged or the claim released)
-      const claims = claimsOn(x.line), keep = Math.max(KEEP, size), ready = spareOf({ bins: x.bins, claims }, size);
-      return { line: x.line, bins: x.bins, n: x.n, size, price, ready, keep, springtail: x.springtail, quarantine: x.quarantine, quarBad: x.quarBad, claims };
+      const claims = claimsOn(x.line, card), keep = Math.max(KEEP, size), ready = spareOf({ bins: x.bins, claims }, size);
+      return { line: x.line, keys: x.keys, bins: x.bins, n: x.n, size, price, ready, keep, springtail: x.springtail, quarantine: x.quarantine, quarBad: x.quarBad, claims };
     }).sort((a, b) => b.ready - a.ready || a.line.localeCompare(b.line));
   }
   // everyone waiting for a list line: the waitlists of its bins, each buyer's want once
@@ -400,7 +471,7 @@
     return `<div class="isosell-claim" data-claimrow="${id}"><button class="iso-row isosell-row" data-isobuyer="${esc(c.key)}"><span class="nm">${esc(c.name)} · ${esc(c.what)}<small class="${late ? "warnc" : ""}">${esc(claimSub(c, line))}</small></span><span class="chev" aria-hidden="true">›</span></button>${hold}<div class="iso-btns isosell-cbtns">${acts}</div></div>`;
   }
   function claimsHtml(card, c) {
-    const s = card._state, pro = proOn(), only = s.isoClaimLine || "", ls = lines(card, c), all = claimsAll().filter((x) => !only || lkey(x.what) === lkey(only));
+    const s = card._state, pro = proOn(), only = s.isoClaimLine || "", ls = lines(card, c), gs = lineGroups(card), og = only ? groupFor(gs, only) : null, all = claimsAll().filter((x) => !only || (og ? groupFor(gs, x.what) === og : lkey(x.what) === lkey(only)));
     const promo = pro ? "" : `<div class="iso-card isosell-pro" role="note"><h3>⭐ Claims, Holds And Paid Are In Leaflitter Pro</h3><p>Keep each buyer's claim, hold starters until a day, mark who has paid, and keep those starters off Ready on the Available List until they ship.</p><button class="k-btn pri iso-btn gold" id="cl_pro">⭐ See Leaflitter Pro</button></div>`;
     const groups = STATES.map((st) => { const g = all.filter((x) => x.state === st); return g.length ? `<div class="sect2">${STATE_WORD[st]}</div>${g.map((x) => claimRowHtml(x, ls, pro, s)).join("")}` : ""; }).join("");
     const f = s.isoClaimF || {}, pick = f.line || only || (ls.find((x) => x.ready > 0) || ls[0] || {}).line || "", ln = ls.find((x) => x.line === pick);
@@ -458,7 +529,7 @@
   }
   function typed(card) {
     const r = card.shadowRoot; if (!has(card._state.isoTool)) return false;
-    return ["bb_new", "bb_newwant", "bb_what", "bb_n", "sd_car", "sd_trk", "sd_in", "sd_post", "sd_dead", "sd_ref", "sd_dnote", "cl_who", "cl_size", "cl_price"].some((id) => { const el = r.getElementById(id); return el && el.value.trim() !== "" && el.value !== el.defaultValue; }) || (() => { const el = r.getElementById("bb_note"); return !!el && el.value !== el.defaultValue; })();
+    return ["bb_new", "bb_newwant", "bb_what", "bb_n", "sd_car", "sd_trk", "sd_in", "sd_post", "sd_dead", "sd_ref", "sd_ddate", "sd_dnote", "cl_who", "cl_size", "cl_price"].some((id) => { const el = r.getElementById(id); return el && el.value.trim() !== "" && el.value !== el.defaultValue; }) || (() => { const el = r.getElementById("bb_note"); return !!el && el.value !== el.defaultValue; })();
   }
   async function patch(card, uid, ch, msg) {
     const it = saleItem(card, uid); if (!it) { card._toast("⚠️ That Sale Isn't Here Any More"); return false; }
@@ -572,10 +643,16 @@
       const w = d.doa && typeof d.doa === "object" ? d.doa : null, noteEl = r.getElementById("sd_dnote");
       const note = w && w.note != null && noteEl && (noteEl.value === noteEl.defaultValue || noteEl.value === String(w.note)) ? w.note : g("sd_dnote").slice(0, 200);
       const refW = w ? LG.priceOf(w.refund) || 0 : 0;
-      const doa = { ...(w || {}), date: (w && w.date) || today(), n, ...(note ? { note } : {}) };
+      // (Duet E19 #5: the day it was refunded is a box, today at first, so a refund paid Dec 30 and typed Jan 2 counts in the
+      // year it was paid; a report being changed keeps its day unless the box is changed)
+      const dd = g("sd_ddate"), ddEl = r.getElementById("sd_ddate");
+      if (ddEl && dd && card._okDate && !card._okDate(dd, { label: "Refunded On" })) return;
+      if (ddEl && dd && p0date(d) && dd < p0date(d)) { card._refuse(`Refunded On Can't Be Before The Sale (${short(p0date(d))})`); return; }
+      const dDay = ddEl && dd && !(w && w.date && ddEl.value === ddEl.defaultValue) ? dd : (w && w.date) || dd || today();
+      const doa = { ...(w || {}), date: dDay, n, ...(note ? { note } : {}) };
       if (ref > 0) doa.refund = Math.round(ref * 100) / 100; else delete doa.refund;
       if (!note) delete doa.note;
-      if (w && LG.qtyOf(w.n) === n && refW === (doa.refund || 0) && String(w.note ?? "") === String(doa.note ?? "")) { s.isoSaleForm = ""; card._render(); card._toast("No Changes"); return; }
+      if (w && LG.qtyOf(w.n) === n && refW === (doa.refund || 0) && String(w.note ?? "") === String(doa.note ?? "") && String(w.date ?? "") === String(doa.date ?? "")) { s.isoSaleForm = ""; card._render(); card._toast("No Changes"); return; }
       // (a trade, a gift or a sale with no price has nothing to check a refund against: it may be real, so it's kept, and the
       // toast says plainly that it counts as Spent, Duet D2 L2)
       const refTxt = ref > 0 ? (dp > 0 ? ` · ${money(ref)} Refund In Money` : ` · ${money(ref)} Refund Counts As Spent In Money: No Price Was Logged`) : "";
@@ -735,7 +812,7 @@
     r.querySelectorAll("[data-clsale]").forEach((el) => el.addEventListener("click", () => {
       if (!proOn()) { showPro(); return; }
       const cl = claimsAll().find((x) => x.id === el.dataset.clsale); if (!cl) { card._toast("⚠️ That Claim Isn't Here Any More"); return; }
-      const ln = lines(card, c).find((x) => lkey(x.line) === lkey(cl.what));
+      const cg = groupFor(lineGroups(card), cl.what), ln = cg ? lines(card, c).find((x) => x.line === cg.line) : null;
       const cnt = (b) => (B().countOf ? B().countOf(b).n : 0) || 0;
       const bins = (ln ? ln.bins : card._model().bins.filter((b) => !b._d.archived && lkey(lineOfBin(b)) === lkey(cl.what))).slice().sort((a, b) => saleStock(b) - saleStock(a) || cnt(b) - cnt(a)); // (a Sale Stock bin first: it is what's for sale)
       if (!bins.length) { card._refuse(`${cl.what} Has No Active Bin To Sell From`); return; }
@@ -776,5 +853,5 @@
 .isosell-pre { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; font-size: .92em; background: rgba(74,48,32,.45); border: 1px solid var(--iso-line); border-radius: 12px; padding: 10px; margin: 4px 0 10px; }
 `;
 
-  ARC.ISOSELL = { norm, book, people, waitingFor, waitOf, chipHtml, wire, offList, claimsAll, claimsOn, claimChipHtml, spareOf, readyFor, todayRows, has, html, bind, back, typed, go, lines, rowsNow, availText, availList, salesExtraHtml, buttonsHtml, saleRowHtml, keyOf, css, KEEP };
+  ARC.ISOSELL = { norm, book, groupsOf, groupFor, renameMove, people, waitingFor, waitOf, chipHtml, wire, offList, claimsAll, claimsOn, claimChipHtml, spareOf, readyFor, todayRows, has, html, bind, back, typed, go, lines, rowsNow, availText, availList, salesExtraHtml, buttonsHtml, saleRowHtml, keyOf, css, KEEP };
 })();

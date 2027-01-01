@@ -18,7 +18,7 @@
     customElements.define("ha-card", class extends HTMLElement { constructor() { super(); this.attachShadow({ mode: "open" }).innerHTML = "<style>:host { display: block; }</style><slot></slot>"; } });
   }
   const store = new FishStore.Store(FishStore.defaultBackend(window));
-  const local = IsoHass.createLocalHass(store, IsoScripts, { onChange: () => changed() });
+  const local = IsoHass.createLocalHass(store, IsoScripts, { onChange: () => changed(), onRename: (step, mv) => buyersRename(step, mv) });
   let card = null;
   /*@test*/
   let LINK = null; // the owner-only link: a test build loads it from link.js (scripts/build.js); a store build has none
@@ -209,6 +209,24 @@
   async function buyersRead() { try { BUYERS = buyersNorm(await sideRead(BUYERS_FILE, "the Buyer Book's buyers")); } catch (e) { BUYERS = buyersNorm({}); } return BUYERS; }
   async function buyersSave(x) { const n = buyersNorm(x); await sideWrite(BUYERS_FILE, JSON.stringify(n)); BUYERS = n; return true; }
   const buyersLoad = () => BUYERS;
+  // a bin renamed in Edit Bin takes its claims, holds, paid claims and Waitlist wants along, in the rename's one save (Duet
+  // E19 #1, Stephen: "a blocker"; isohass.js todo.batch): buyers.move.json marks the move before the lists are saved, so an
+  // app stopped part-way moves them at its next start once the rename is there (and forgets it when the rename isn't)
+  const MOVE_FILE = "buyers.move.json";
+  async function buyersRename(step, mv) {
+    if (step === "before") { await store.backend.write(MOVE_FILE, JSON.stringify({ from: mv.from, to: mv.to })); return 0; }
+    if (step !== "after") { await store.backend.write(MOVE_FILE, ""); return 0; }
+    const S = window.ARC && window.ARC.ISOSELL, r = S && S.renameMove ? S.renameMove(BUYERS, store.lists.tanks || [], mv.from, mv.to) : null;
+    if (r) await buyersSave(r.book);
+    try { await store.backend.write(MOVE_FILE, ""); } catch (e) { /* the next start finds nothing left to move */ }
+    return r ? r.n : 0;
+  }
+  async function buyersMoveFinish() {
+    let mv = null; try { const t = await store.backend.read(MOVE_FILE); mv = t ? JSON.parse(t) : null; } catch (e) { mv = null; }
+    if (!mv || typeof mv !== "object" || !mv.from || !mv.to) return;
+    const names = new Set((store.lists.tanks || []).map((x) => x.summary));
+    try { await buyersRename(names.has(mv.to) && !names.has(mv.from) ? "after" : "cancel", mv); } catch (e) { /* kept for the next start */ }
+  }
   // Room readings (isoroom.js): room.json on this phone and in the backup file, like sitter.json
   const ROOM_FILE = "room.json";
   const roomNorm = (x) => (window.IsoRoom ? IsoRoom.norm(x) : x && typeof x === "object" && !Array.isArray(x) ? x : {});
@@ -497,7 +515,14 @@
         const r = renames.find(([was]) => was === w.what) || renames.find(([was]) => was.trim() === String(w.what).trim());
         if (r) { moved.push(`${e.name}: ${String(w.what).trim()} → ${r[1]}`); w.what = r[1]; }
       }
+      // (Duet E19 #1: a claim, hold or paid claim on a renamed colony follows it too)
       if (moved.length) warn.push(`${moved.length} Waitlist ${moved.length === 1 ? "Want Follows Its Renamed Colony" : "Wants Follow Their Renamed Colonies"}: ${moved.slice(0, 6).join(" · ")}`);
+      const cMoved = [];
+      for (const e of Object.values(buyers.b)) for (const c of e.claims || []) {
+        const r = renames.find(([was]) => was === c.what) || renames.find(([was]) => was.trim() === String(c.what).trim());
+        if (r) { cMoved.push(`${e.name}: ${String(c.what).trim()} → ${r[1]}`); c.what = r[1]; }
+      }
+      if (cMoved.length) warn.push(`${cMoved.length} ${cMoved.length === 1 ? "Claim Follows Its Renamed Colony" : "Claims Follow Their Renamed Colonies"}: ${cMoved.slice(0, 6).join(" · ")}`);
     }
     // room readings (newer backups, isoroom.js): a backup made before them has none, and the phone's are kept
     const room = doc.room && typeof doc.room === "object" && !Array.isArray(doc.room) ? roomNorm(doc.room) : null;
@@ -1580,6 +1605,7 @@
     catch (e) { $("boot").textContent = `⚠️ Couldn't open the data on this phone: ${(e && e.message) || e}`; return; }
     await sitterRead();
     await buyersRead();
+    await buyersMoveFinish();
     await sitterRead(); await roomRead();
     if (store.lists.tanks.some((x) => !isSampleIt(x))) pref("hintFirst", "1"); // a phone with colonies already never sees first-run hints
     startCard();

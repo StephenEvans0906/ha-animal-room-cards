@@ -246,7 +246,8 @@ const habitatTgt = (hass, key) => {
   return { dayStart: a[0], dayEnd: a[1], tDay: [a[2], a[3]], rhDay: [a[4], a[5]], tNight: [a[6], a[7]], rhNight: [a[8], a[9]], ramp: true, src: "habitat" };
 };
 const resolveTgt = (hass, { tgt, sensorId, id } = {}) => habitatTgt(hass, sensorId) || habitatTgt(hass, id) || tgt || null;
-const spanRange = (a, b) => (a && b ? [Math.min(a[0], b[0]), Math.max(a[1], b[1])] : a || b);
+// (a side saved as text, ["80°F", "85"], is read as numbers first, as readSensor reads it)
+const spanRange = (a, b) => { const n = (r) => (Array.isArray(r) && r.length === 2 && oldNum(r[0]) != null && oldNum(r[1]) != null ? [oldNum(r[0]), oldNum(r[1])] : null), x = n(a), y = n(b); return x && y ? [Math.min(x[0], y[0]), Math.max(x[1], y[1])] : x || y || a || b; };
 const targetsAt = (tg, hr) => {
   // (a record with Night ranges but no Lights On / Off, as the Corkbark app's own form saves: 7 am to 7 pm, as the app
   // judges it, and a side with no range of its own uses the other's: Duet R13a #3. With no Night range at all, as
@@ -254,7 +255,9 @@ const targetsAt = (tg, hr) => {
   if (tg && tg.dayStart == null && (tg.tNight || tg.rhNight)) tg = { ...tg, dayStart: 7, dayEnd: 19, tDay: tg.tDay || tg.tNight, tNight: tg.tNight || tg.tDay, rhDay: tg.rhDay || tg.rhNight, rhNight: tg.rhNight || tg.rhDay };
   if (!tg || tg.dayStart == null) return { day: true, tr: tg && tg.tDay, hrng: tg && tg.rhDay };
   const day = hr >= tg.dayStart && hr < tg.dayEnd;
-  const ramp = !!tg.ramp && ((hr >= tg.dayStart && hr < tg.dayStart + 2) || (hr >= tg.dayEnd && hr < tg.dayEnd + 2));
+  // (the 2 hours after lights on and off are ramp hours for a record's own Lights On / Off too, as Corkbark judges them:
+  // rgovee.js / rlive.js rangesAt, Duet E17 #3, test6972)
+  const ramp = (hr >= tg.dayStart && hr < tg.dayStart + 2) || (hr >= tg.dayEnd && hr < tg.dayEnd + 2);
   if (ramp) return { day, ramp, tr: spanRange(tg.tDay, tg.tNight), hrng: spanRange(tg.rhDay, tg.rhNight) };
   return { day, tr: day ? tg.tDay : tg.tNight, hrng: day ? tg.rhDay : tg.rhNight };
 };
@@ -480,7 +483,7 @@ const MONEY = {
     // items sold: the How Many of each sale (not trades); the average is over the sales that say how many and were paid
     // for ($0 gifts are left out of Avg Each)
     const counted = S.filter((e) => !e.isTrade && MONEY.qtyOf(e) > 0), paid = counted.filter((e) => +e.price > 0);
-    const items = counted.reduce((a, e) => a + MONEY.qtyOf(e), 0), paidN = paid.reduce((a, e) => a + MONEY.qtyOf(e), 0), itemsIn = MONEY.sum(paid);
+    const items = counted.reduce((a, e) => a + MONEY.qtyOf(e), 0), paidN = paid.reduce((a, e) => a + MONEY.qtyOf(e), 0), itemsIn = r2(MONEY.sum(paid) - paid.reduce((a, e) => a + MONEY.shipInOf(e), 0)); // (Avg Each is per animal: the Shipping Charged in a Total is left out, Duet E19 #3)
     // bought: the How Many of the purchases that say it (not orders still on their way or cancelled)
     const bought = P.reduce((a, e) => a + MONEY.boughtOf(e), 0);
     return { in: inn, spent, buys, fees, shipIn, postage, bought, net: Math.round((inn - spent) * 100) / 100, nSales: S.filter((e) => !e.isTrade).length, nTrades: S.filter((e) => e.isTrade).length, nBuys: P.filter((e) => !e.refund).length, nRefunds: P.filter((e) => e.refund).length, items, avg: paidN ? Math.round((itemsIn / paidN) * 100) / 100 : 0 };
@@ -1593,7 +1596,7 @@ class RoomCardBase extends HTMLElement {
       <div class="muted small meach" id="seach" aria-live="polite"></div>
       <label>${isTrade ? "Traded With" : "Buyer"} (Optional)<input id="sbuyer" maxlength="200" placeholder="${isTrade ? "Who you traded with" : "Who bought it"}"${pv("buyer")}${names.length ? ` list="sbuyer_l" autocomplete="off"` : ""}></label>${names.length ? `<datalist id="sbuyer_l">${names.slice(0, 80).map((x) => `<option value="${esc(x)}"></option>`).join("")}</datalist>` : ""}
       ${cfg.platforms ? this._suggestHtml("splatform", "Platform", "e.g. Facebook, AquaBid", cfg.platforms()) : ""}
-      ${cfg.fees ? `<label>Fees $ (Optional)<input id="sfee" inputmode="decimal" placeholder="Platform cut, shipping you paid"></label>` : ""}
+      ${cfg.fees ? `<label>Fees $ (Optional)<input id="sfee" inputmode="decimal" placeholder="${esc(cfg.feeHint || "Platform cut, shipping you paid")}"></label>` : ""}
       <label>Category<select id="scat">${cfg.cats.map((c) => `<option value="${esc(c)}" ${c === selCat ? "selected" : ""}>${esc(showLabel(c))}</option>`).join("")}</select></label>
       ${cfg.whatOptions ? "" : forHtml}
       <label>Note (Optional)<input id="snote"></label>${cfg.extraHtml || ""}
@@ -1614,9 +1617,11 @@ class RoomCardBase extends HTMLElement {
   _bindSale(cfg) {
     const r = this.shadowRoot, s = this._state;
     if (s.modal !== "sale") { s.salePlatSet = false; return; }
-    if (!s.salePlatSet) { s.salePlatSet = true; const pl = r.getElementById("splatform"); let lp = ""; try { lp = window.localStorage.getItem(this._salePlatKey()) || ""; } catch (e) { /* none kept */ } if (pl && !pl.value && lp) pl.value = lp.slice(0, 60); }
+    if (!s.salePlatSet) { s.salePlatSet = true; const pl = r.getElementById("splatform"); let lp = ""; try { lp = window.localStorage.getItem(this._salePlatKey()) || ""; } catch (e) { /* none kept */ } if (pl && !pl.value && lp && !(cfg.hasTrade && s.saleType === "Traded")) pl.value = lp.slice(0, 60); }
     r.getElementById("stype")?.addEventListener("change", (e) => {
       s.saleType = e.target.value;
+      // (a trade never takes the last sale's platform: a box still holding it is emptied, Duet E19 #2)
+      if (s.saleType === "Traded") { const pl = r.getElementById("splatform"); let lp = ""; try { lp = window.localStorage.getItem(this._salePlatKey()) || ""; } catch (e2) { /* none kept */ } if (pl && lp && pl.value === lp.slice(0, 60)) pl.value = ""; }
       const sf = r.getElementById("sfor"); if (sf) s.saleFor = sf.value;
       const sc = r.getElementById("scat"); if (sc) s.saleCat = sc.value;
       this._render();
@@ -1697,7 +1702,9 @@ class RoomCardBase extends HTMLElement {
       }
       this._feeOk = null;
       const ok = await cfg.onSubmit({ type, isTrade, what, isNew, qty: qn, price: pn, buyer, cat, forVal, note, date, platform, fee });
-      if (ok && platform) { try { window.localStorage.setItem(this._salePlatKey(), platform.slice(0, 60)); } catch (e) { /* kept next time */ } }
+      // (Duet E19 #2: the platform a sale was saved with is next time's, a cleared box included, so a cash sale at an expo
+      // isn't saved as eBay; a trade keeps what the last sale had and never takes it)
+      if (ok && type !== "Traded") { try { if (platform) window.localStorage.setItem(this._salePlatKey(), platform.slice(0, 60)); else window.localStorage.removeItem(this._salePlatKey()); } catch (e) { /* kept next time */ } }
       if (ok) { s.modal = null; s.saleType = "Sold"; s.saleFor = ""; s.saleCat = null; s.saleWhat = null; s.salePre = null; this._render(); }
     };
     r.getElementById("ssave")?.addEventListener("click", () => save());

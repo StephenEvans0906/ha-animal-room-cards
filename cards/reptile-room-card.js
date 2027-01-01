@@ -179,7 +179,30 @@ const cleanAnimal = (raw, it) => {
   Object.entries(R_TXT_TGT).forEach(([k, [f]]) => { if (!RR.readRange(T0[k]) && typeof a[f] === "string") { const r = k === "rhDay" ? RR.readRange(a[f]) : RR.readTemp(a[f]); if (r) { a.tgtUse = { ...(a.tgtUse || T0), [k]: r }; a.tgtFromText = (a.tgtFromText || []).concat(k); } } });
   if (a.price != null && typeof a.price === "object") a.price = "";
   a.archived = !!a.archived; a.noFeedTracking = !!a.noFeedTracking;
+  // (Feeding Mode "none" is Not Tracked, as Corkbark reads it: its Import A Spreadsheet stores only feedMode; E17 #1)
+  if (a.feedMode === "none") a.noFeedTracking = true;
   return a;
+};
+// Corkbark's feeding pauses (rmodel.js build, E17 #1; test6970 runs both on the same lists, so change them together):
+// brumation (Brumation entries, phase start / end), a gravid sign (Ovulation, Pre-lay Shed, Gravid; at most 90 days) with no
+// clutch or birth after it, the 120 days after a clutch, and a hatchling never fed (its first feed after its first shed)
+const R_GRAVID_MAX = 90, R_HATCH_SHED_MAX = 21, R_REGURG_DAYS = 14;
+const rPausesOf = (a, mine, last, lastOffer, lastFeed, today) => {
+  const out = { brum: null, lastEnd: null, gravid: null, afterLay: null, hatch: "", firstShed: null };
+  const periods = []; let open = null;
+  mine.forEach((l) => {
+    if (l._d.type !== "brum" || !realDate(l._d.date)) return;
+    if (l._d.phase === "end") { if (open && l._d.date >= open.start) { periods.push({ ...open, end: l._d.date, endKey: l._d.sortKey }); open = null; } }
+    else if (!open) open = { start: l._d.date };
+  });
+  if (open && open.start <= today && !a.archived) out.brum = open;
+  out.lastEnd = periods.reverse().find((p) => !lastOffer || p.endKey > lastOffer._d.sortKey) || null;
+  const sign = a.archived ? null : last(["ovul", "preshed", "gravid"]), litter = last(["clutch", "birth"]);
+  if (sign && realDate(sign._d.date) && !(litter && litter._d.date >= sign._d.date) && !(lastFeed && lastFeed._d.sortKey > sign._d.sortKey) && daysBetween(sign._d.date, today) <= R_GRAVID_MAX) out.gravid = sign;
+  if (litter && sign && litter._d.date >= sign._d.date && !(lastOffer && lastOffer._d.sortKey > litter._d.sortKey) && daysBetween(litter._d.date, today) <= 120) out.afterLay = litter;
+  const hd = RR.readDate(a.hatched);
+  if (hd && !lastOffer && daysBetween(hd, today) <= 120) { out.hatch = hd; out.firstShed = mine.find((l) => l._d.type === "shed" && realDate(l._d.date) && l._d.date >= hd) || null; }
+  return out;
 };
 const cleanRLog = (raw) => {
   const d = raw && typeof raw === "object" && !Array.isArray(raw) ? { ...raw } : {};
@@ -224,27 +247,43 @@ class ReptileRoomCard extends RoomCardBase {
       const a = cleanAnimal(parse(it.description), it); a.realName = rTxt(it.summary); a.name = R_DISPLAY[a.id] || a.realName; a.uid = it.uid;
       const mine = logs.filter((l) => l._d.animalId === a.id);
       const last = (t) => { for (let i = mine.length - 1; i >= 0; i--) if (t.includes(mine[i]._d.type)) return mine[i]; return null; };
-      const lastOffer = last(["feed", "refuse"]), lastFeed = last(["feed"]), lastBlue = last(["blue"]), lastShed = last(["shed"]);
+      const lastOffer = last(["feed", "refuse"]), lastFeed = last(["feed"]), lastBlue = last(["blue"]), lastShed = last(["shed", "preshed"]); // (a Pre-lay Shed is a shed too, as Corkbark: E17 #1)
       const weights = mine.filter((l) => l._d.type === "weight" && rNum(l._d.grams) > 0).map((l) => ({ date: l._d.date, g: rNum(l._d.grams), id: l._d.id, uid: l.uid }));
       let due = null, status = "none", statusText = "";
       // (only a feed or a shed ends In Blue: a refusal during blue keeps feeding paused, as Corkbark: corktrust #2)
       const blueOpen = !!(lastBlue && !(lastFeed && lastFeed._d.sortKey > lastBlue._d.sortKey));
       const inBlue = blueOpen && !(lastShed && lastShed._d.sortKey > lastBlue._d.sortKey);
       const blueStale = inBlue && daysBetween(lastBlue._d.date, today) >= R_BLUE_MAX;
+      // Corkbark's feeding pauses (E17 #1; rmodel.js build, the same rules: test6970 runs both on the same lists): brumation,
+      // a gravid sign (Ovulation, Pre-lay Shed, Gravid) with no clutch or birth after it, a hatchling's first shed; after a
+      // clutch, brumation or a regurgitation the next offer waits as in Corkbark
+      const P = rPausesOf(a, mine, last, lastOffer, lastFeed, today);
       // (Corkbark's "Logged, No Schedule" (feedMode "log"): feeds are logged but never due, so no In Blue safety net and
       // nothing late, as rmodel.js; R11 #12)
       const logOnly = !a.noFeedTracking && a.feedMode === "log";
-      if (a.noFeedTracking) { status = "none"; statusText = "No Schedule"; }
+      if (P.brum) { status = "blue"; a.feedPause = "brum"; statusText = `Brumating Since ${prettyIn(P.brum.start)}${a.noFeedTracking ? "" : ", Feeding Paused"}`; }
+      else if (a.noFeedTracking) { status = "none"; statusText = "No Schedule"; }
       else if (logOnly) { status = "none"; statusText = lastFeed ? `Last Fed ${agoT(lastFeed._d.date)}` : "No Feeds Logged Yet"; }
       else if (inBlue && !blueStale) { status = "blue"; statusText = "In Blue, Feeding Paused"; }
+      else if (P.gravid) { status = "blue"; a.feedPause = "gravid"; statusText = `${{ preshed: "Pre-lay Shed", ovul: "Ovulated" }[P.gravid._d.type] || "Gravid"} ${agoT(P.gravid._d.date)}, Feeding Paused`; }
+      else if (P.hatch && !P.firstShed && daysBetween(P.hatch, today) < R_HATCH_SHED_MAX) { status = "blue"; a.feedPause = "firstshed"; statusText = `Hatched ${agoT(P.hatch)} · First Feed After Its First Shed`; }
       else {
+        const every = a.feedDays || 7;
         // In Blue safety net: 14 days with no shed logged, the snake comes back to the feeding list (owner, Dec 27 2026)
-        if (blueStale) due = nextSat(addDays(lastBlue._d.date, R_BLUE_MAX));
-        else if (blueOpen && lastShed && lastShed._d.sortKey > lastBlue._d.sortKey && (!lastOffer || lastOffer._d.sortKey < lastShed._d.sortKey)) due = nextSat(addDays(lastShed._d.date, 1));
+        if (blueStale) { due = nextSat(addDays(lastBlue._d.date, R_BLUE_MAX)); if (lastOffer && lastOffer._d.sortKey > lastBlue._d.sortKey && lastOffer._d.type === "refuse") { const r = nextSat(addDays(lastOffer._d.date, Math.min(4, every))); if (r > due) due = r; } }
+        // out of brumation: the first offer a week after it ended (or one schedule, when shorter)
+        else if (P.lastEnd && !(blueOpen && lastBlue._d.sortKey > P.lastEnd.endKey)) due = nextSat(addDays(P.lastEnd.end, Math.min(7, every)));
+        else if (blueOpen && lastShed && lastShed._d.sortKey > lastBlue._d.sortKey && (!lastOffer || lastOffer._d.sortKey < lastShed._d.sortKey) && !(P.afterLay && P.afterLay._d.sortKey > lastShed._d.sortKey)) due = nextSat(addDays(lastShed._d.date, 1));
+        // after laying: the first offer a week later
+        else if (P.afterLay) due = nextSat(addDays(P.afterLay._d.date, Math.min(7, every)));
+        else if (P.hatch && P.firstShed) due = nextSat(addDays(P.firstShed._d.date, 1));
+        else if (P.hatch) due = nextSat(addDays(P.hatch, R_HATCH_SHED_MAX));
+        // Regurgitated (a Refused entry with regurg: true): the next meal waits two weeks, or one schedule when longer
+        else if (lastOffer && lastOffer._d.regurg === true) due = nextSat(addDays(lastOffer._d.date, Math.max(R_REGURG_DAYS, every)));
         else if (lastOffer) {
-          due = lastOffer._d.type === "feed" ? nextSat(addDays(lastOffer._d.date, (a.feedDays || 7) - 3)) : nextSat(addDays(lastOffer._d.date, 4));
+          due = lastOffer._d.type === "feed" ? nextSat(addDays(lastOffer._d.date, every - 3)) : nextSat(addDays(lastOffer._d.date, 4));
           // (a refusal on an early offer never pulls the next feed earlier than the regular schedule, as Corkbark: corktrust #8)
-          if (lastOffer._d.type === "refuse" && lastFeed) { const s0 = nextSat(addDays(lastFeed._d.date, (a.feedDays || 7) - 3)); if (s0 > due) due = s0; }
+          if (lastOffer._d.type === "refuse" && lastFeed) { const s0 = nextSat(addDays(lastFeed._d.date, every - 3)); if (s0 > due) due = s0; }
         }
         // Home Assistant's schedule wins only while it has seen this animal's latest feed or refusal: right after a tap it
         // still holds the old due date for a few seconds, which kept a just-fed animal on the list (owner, Dec 27 2026)
@@ -257,9 +296,11 @@ class ReptileRoomCard extends RoomCardBase {
       }
       // alerts
       const alerts = [];
-      let streak = 0; for (let i = mine.length - 1; i >= 0; i--) { const t = mine[i]._d.type; if (t === "refuse") streak++; else if (t === "feed") break; }
-      if (streak >= 3) alerts.push(`${streak} Refusals In A Row`);
-      if (blueStale && !a.noFeedTracking && !logOnly) alerts.push(`In Blue ${daysBetween(lastBlue._d.date, today)} Days: Log The Shed`);
+      // (a regurgitation isn't a refusal; brumation has no refusal or In Blue alerts: as Corkbark)
+      let streak = 0; for (let i = mine.length - 1; i >= 0; i--) { const t = mine[i]._d.type; if (t === "refuse" && mine[i]._d.regurg !== true) streak++; else if (t === "feed") break; }
+      if (streak >= 3 && !P.brum) alerts.push(`${streak} Refusals In A Row`);
+      if (blueStale && !P.brum && !a.noFeedTracking && !logOnly) alerts.push(`In Blue ${daysBetween(lastBlue._d.date, today)} Days: Log The Shed`);
+      { const rg = mine.filter((l) => l._d.type === "refuse" && l._d.regurg === true && realDate(l._d.date)).pop(); if (rg && daysBetween(rg._d.date, today) <= R_REGURG_DAYS && !(lastFeed && lastFeed._d.sortKey > rg._d.sortKey)) alerts.push(`Regurgitated ${prettyIn(rg._d.date)}: Let It Rest, Next Meal Smaller`); }
       // losing weight: the last 3 weighings (or more) each lower than the one before (one lower reading alone isn't a trend)
       let down = 0; for (let i = weights.length - 1; i > 0 && weights[i].g < weights[i - 1].g; i--) down++;
       const lossG = down >= 2 ? weights[weights.length - 1 - down].g - weights[weights.length - 1].g : 0;
@@ -310,7 +351,11 @@ class ReptileRoomCard extends RoomCardBase {
         const dueD = every > 0 && lastD ? addDays(lastD, every) : "", late = dueD ? daysBetween(dueD, today) : null;
         return { i, name, kind: g.kind || "other", act: gearAct(g), every, last: lastD, due: dueD, late, isDue: late != null && late >= 0 };
       });
-      return { ...a, logs: mine, lastFeed, lastShed, lastOffer, weights, due, status, statusText, alerts, streak, noHandle, preyChk, costMo, costItem: fi, sheds, shedAvg, sinceShed, shedSoon, preyTrend, careDue, gearList: gear, gearMore };
+      // Add A Job (app/www/carejobs.js, E17 #2): the animal's own jobs, worked out as Corkbark's rmodel.js does (a Done is a
+      // Note naming the job; an entry with no job id counts by its name from the day the job was added)
+      const CJ = window.CareJobs;
+      const jobList = CJ && !a.archived ? CJ.list(a.jobs, mine.filter((l) => l._d.job || l._d.type === "note").map((l) => l._d), today, { from: RR.readDate(a.added) || "" }) : [];
+      return { ...a, logs: mine, lastFeed, lastShed, lastOffer, weights, due, status, statusText, alerts, streak, noHandle, preyChk, costMo, costItem: fi, sheds, shedAvg, sinceShed, shedSoon, preyTrend, careDue, gearList: gear, gearMore, jobList };
     }
   }
   _modelRest(animals, logs, freezer) {
@@ -922,6 +967,7 @@ class ReptileRoomCard extends RoomCardBase {
         if (!a.noFeedTracking && a.status !== "blue" && on(a.due)) items.push({ kind: "feed", what: "Feed", animal: a.name, uid: a.uid, late: daysBetween(a.due, d) });
         (a.careDue || []).forEach((c) => { if (on(c.due)) items.push({ kind: "care", key: c.k, what: c.name, animal: a.name, uid: a.uid, late: daysBetween(c.due, d) }); });
         (a.gearList || []).forEach((g) => { if (on(g.due)) items.push({ kind: "gear", what: g.name, act: g.act, animal: a.name, uid: a.uid, late: daysBetween(g.due, d) }); });
+        const CJ = window.CareJobs; if (CJ) (a.jobList || []).forEach((j) => { const jd = j.paused || j.finished ? "" : CJ.dueOn(j, d); if (on(jd)) items.push({ kind: "job", key: j.id, what: j.name, animal: a.name, uid: a.uid, late: daysBetween(jd, d) }); });
         const q = this._quar(a); if (q && q.end === d) items.push({ kind: "quar", what: "Quarantine Done", animal: a.name, uid: a.uid, late: 0 });
         this._courses(a).forEach((c) => { if (d >= c.start && d <= c.end && !(i === 0 && c.dosedToday)) items.push({ kind: "dose", what: `${c.what} Dose`, animal: a.name, uid: a.uid, late: 0 }); });
       });
@@ -932,9 +978,9 @@ class ReptileRoomCard extends RoomCardBase {
   }
   // the main page's Care section (only once an animal has a schedule or gear): today's due list and Tend All buttons
   _careSectHtml(live, todayDue) {
-    if (!todayDue.length && !live.some((a) => (a.careDue || []).length || (a.gearList || []).length)) return "";
+    if (!todayDue.length && !live.some((a) => (a.careDue || []).length || (a.gearList || []).length || (a.jobList || []).length)) return "";
     const by = Object.create(null); todayDue.forEach((x) => { const k = x.kind === "care" ? x.key : `${x.kind}:${x.what}`; (by[k] = by[k] || []).push(x); });
-    const lines = Object.entries(by).map(([k, l]) => { const c = R_CARE.find((x) => x[0] === k), x0 = l[0]; const name = c ? `${c[3]} ${c[1]}` : x0.kind === "gear" ? `💡 ${x0.what} ${x0.act}` : x0.kind === "quar" ? `🩺 ${x0.what}` : `💊 ${x0.what}`;
+    const lines = Object.entries(by).map(([k, l]) => { const c = R_CARE.find((x) => x[0] === k), x0 = l[0]; const name = c ? `${c[3]} ${c[1]}` : x0.kind === "gear" ? `💡 ${x0.what} ${x0.act}` : x0.kind === "quar" ? `🩺 ${x0.what}` : x0.kind === "job" ? `📋 ${x0.what}` : `💊 ${x0.what}`;
       return `<div class="kv"><span>${esc(name)}</span><span>${l.map((x) => `<span class="offname" role="button" tabindex="0" data-open="${esc(x.uid)}">${esc(x.animal)}</span>${x.late > 0 ? ` <span class="late small">(${x.late}d)</span>` : ""}`).join(", ")}</span></div>`; }).join("");
     const tend = ["mist", "water"].map((k) => { const n = todayDue.filter((x) => x.key === k).length, c = R_CARE.find((x) => x[0] === k); return n ? `<button class="primary alt small" data-tend="${k}">${c[3]} ${{ mist: "Mist", water: "Change Water" }[k]}: All Due (${n})</button>` : ""; }).join("");
     return `${this._sect(this._lbl("care", "🌿 Care"), { major: true })}${lines || `<div class="muted small">Nothing Due Today</div>`}${tend ? `<div class="row2 tend">${tend}</div>` : ""}`;
@@ -956,6 +1002,86 @@ class ReptileRoomCard extends RoomCardBase {
   _careLog(a, kind, x) {
     const d = kind === "care" ? { animal: a.realName, type: "care", what: x.done, extra: { care: x.k } } : { animal: a.realName, type: "gear", what: x.name, extra: { act: x.act } };
     return this._logVia("reptile_log", d, a.uid, R_LOG);
+  }
+  // ---- Add A Job (app/www/carejobs.js, tests 4800-4809; E17 #2): Corkbark's own jobs on an animal, kept in its record as
+  // `jobs`, in the popup (Done, Edit, Pause, Delete, Add A Job), on the main page's Care list and in dueSchedule. Free. ----
+  _jobRaw(a) { const d = parse((this._items(R_ANIMALS).find((x) => x.uid === a.uid) || {}).description) || {}; return Array.isArray(d.jobs) ? d.jobs : []; }
+  _jobsBlockHtml(a, busy) {
+    const CJ = window.CareJobs; if (!CJ || a.archived) return "";
+    const rank = (j) => (j.finished ? 2 : j.paused ? 1 : 0), list = (a.jobList || []).slice().sort((x, y) => rank(x) - rank(y) || String(x.next).localeCompare(String(y.next)));
+    const add = CJ.addHtml({ disabled: busy });
+    if (!list.length) return `<style>${CJ.CSS}</style>${add}`;
+    return `<style>${CJ.CSS}</style>${this._sect("Jobs")}${CJ.rowsHtml(list, { today: todayStr(), busy })}${add}`;
+  }
+  _jobFormHtml(a) {
+    const CJ = window.CareJobs, s = this._state, cur = s.jobEdit === "new" ? null : CJ.clean(this._jobRaw(a)).find((j) => j.id === s.jobEdit) || null;
+    return `<div class="overlay" id="ov"><div class="modal small" role="dialog" aria-modal="true" aria-labelledby="mtitle"><style>${CJ.CSS}</style><div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1" role="heading" aria-level="2">${cur ? `Edit Job: ${esc(cur.name)}` : "Add A Job"}</div><button class="x" id="close" aria-label="Close">✕</button></div>
+      <div class="muted small">${esc(a.name)}${cur ? "" : " · Jobs of your own, beside feeding and care: they show on the Care list when due."}</div>
+      ${CJ.formHtml(cur, { p: "jb", today: todayStr() })}
+      <div class="cj-acts"><button class="primary alt" id="jbcancel">Cancel</button><button class="primary" id="jbsave" ${s.busy ? "disabled" : ""}>${cur ? "Save" : "Add Job"}</button></div>
+      ${CJ.moreHtml(cur, { armed: !!cur && s.jobArm === cur.id })}</div></div>`;
+  }
+  _jobOpen(a, id) {
+    if (!a || a.archived || !window.CareJobs) return;
+    if (id !== "new" && !window.CareJobs.clean(this._jobRaw(a)).some((j) => j.id === id)) { this._toast("⚠️ That Job Is Gone"); return; }
+    Object.assign(this._state, { jobFor: a.uid, jobEdit: id, jobArm: null }); this._render();
+  }
+  _jobClose() { Object.assign(this._state, { jobFor: null, jobEdit: null, jobArm: null }); }
+  // the animal's whole jobs list saved (reptile_update); Undo puts back the list it had, only while nothing changed it since
+  async _jobWrite(a, next, msg, undoMsg) {
+    const s = this._state; if (s.busy) return false;
+    const before = this._jobRaw(a);
+    s.busy = a.uid; this._busyMark();
+    let res; try { res = await this._script("reptile_update", { animal: a.realName, changes: { jobs: next } }); } finally { s.busy = null; }
+    if (!res || !res.ok) { this._toast(`⚠️ Not Saved: ${(res && res.error) || "No Response"}`); this._render(); return false; }
+    this._jobClose();
+    const saved = JSON.stringify(next);
+    this._toastAct(msg, async () => {
+      if (JSON.stringify(this._jobRaw(a)) !== saved) { this._toast(`⚠️ Couldn't Undo: ${a.name}'s Jobs Changed Since`); return; }
+      const r2 = await this._script("reptile_update", { animal: a.realName, changes: { jobs: before } });
+      this._toast(r2 && r2.ok ? `↩️ Undone: ${undoMsg}` : `⚠️ Couldn't Undo: ${(r2 && r2.error) || "No Response"}`);
+    });
+    this._render();
+    return true;
+  }
+  async _jobSave(a) {
+    const CJ = window.CareJobs, s = this._state, r = this.shadowRoot, raw = this._jobRaw(a), jobs = CJ.clean(raw), old = s.jobEdit === "new" ? null : jobs.find((j) => j.id === s.jobEdit);
+    if (s.jobEdit !== "new" && !old) { this._toast("⚠️ Not Saved: That Job Is Gone"); return false; }
+    const got = CJ.readForm(r, { p: "jb", old, others: jobs, today: todayStr() });
+    if (got.err) { this._toast(`⚠️ ${got.err}`); const f = r.getElementById(got.field); if (f) f.focus(); return false; }
+    if (old && JSON.stringify(CJ.store(old)) === JSON.stringify(CJ.store({ ...old, ...got.job }))) { this._toast("No Changes"); this._jobClose(); this._render(); return false; }
+    return this._jobWrite(a, CJ.put(raw, got.job.id, got.job), old ? `✅ Job Saved: ${got.job.name}` : `✅ Job Added: ${got.job.name} · ${CJ.everyText(CJ.clean([got.job])[0])}`, old ? `${old.name} Back As It Was` : `${got.job.name} Removed`);
+  }
+  async _jobPause(a, id) {
+    const CJ = window.CareJobs, raw = this._jobRaw(a), j = CJ.clean(raw).find((x) => x.id === id); if (!j) { this._toast("⚠️ That Job Is Gone"); return false; }
+    return this._jobWrite(a, CJ.put(raw, id, { ...j, paused: !j.paused }), j.paused ? `✅ Job Resumed: ${j.name}` : `✅ Job Paused: ${j.name} · It won't come due until you resume it.`, j.paused ? `${j.name} Paused Again` : `${j.name} Resumed`);
+  }
+  async _jobDelete(a, id) {
+    const CJ = window.CareJobs, raw = this._jobRaw(a), j = CJ.clean(raw).find((x) => x.id === id); if (!j) { this._toast("⚠️ That Job Is Gone"); return false; }
+    return this._jobWrite(a, CJ.put(raw, id, null), `🗑️ Job Deleted: ${j.name}`, `${j.name} Is Back`);
+  }
+  // Done: a Note naming the job, as Corkbark logs it (the entry's Undo takes it back, so the job is due again as it was)
+  _jobDone(a, id) {
+    const j = (a.jobList || []).find((x) => x.id === id); if (!j) { this._toast("⚠️ That Job Is Gone"); return false; }
+    if (j.paused || j.finished) { this._toast(j.paused ? "⚠️ That Job Is Paused: Resume It First" : "⚠️ That Job Is Already Done"); return false; }
+    return this._logVia("reptile_log", { animal: a.realName, type: "note", what: j.name, extra: { job: j.id } }, a.uid, R_LOG);
+  }
+  _jobBind(a) {
+    const r = this.shadowRoot, s = this._state; if (!a || !window.CareJobs) return;
+    r.querySelectorAll("[data-jobadd]").forEach((el) => el.addEventListener("click", () => this._jobOpen(a, "new")));
+    r.querySelectorAll("[data-jobedit]").forEach((el) => el.addEventListener("click", () => this._jobOpen(a, el.dataset.jobedit)));
+    r.querySelectorAll("[data-jobdone]").forEach((el) => el.addEventListener("click", this._once(`jobdone:${a.uid}:${el.dataset.jobdone}`, () => this._jobDone(a, el.dataset.jobdone))));
+    if (s.jobFor !== a.uid) return;
+    window.CareJobs.bindForm(r, "jb");
+    r.getElementById("jbcancel")?.addEventListener("click", () => { if (!this._cancelOk()) return; this._jobClose(); this._render(); });
+    r.getElementById("jbsave")?.addEventListener("click", this._once(`jbsave:${a.uid}:${s.jobEdit}`, () => this._jobSave(a)));
+    r.querySelectorAll("[data-jobpause]").forEach((el) => el.addEventListener("click", this._once(`jobpause:${el.dataset.jobpause}:${/Resume/.test(el.textContent) ? "on" : "off"}`, () => this._jobPause(a, el.dataset.jobpause))));
+    r.querySelectorAll("[data-jobdel]").forEach((el) => el.addEventListener("click", () => {
+      const id = el.dataset.jobdel;
+      if (s.jobArm !== id) { s.jobArm = id; el.textContent = "Tap Again To Delete"; el.classList.add("arm"); this._toast("Tap Again To Delete This Job"); this._armFor("jobdel", () => s.jobArm === id, () => { s.jobArm = null; const x = r.querySelector("[data-jobdel]"); if (x) { x.textContent = "🗑️ Delete Job"; x.classList.remove("arm"); } }); return; }
+      if (this._armFresh("jobdel")) return;
+      s.jobArm = null; this._jobDelete(a, id);
+    }));
   }
   // Tend All: one kind of care logged for every animal it is due for, with one Undo for all of them
   async _tendAll(key) {
@@ -1277,13 +1403,14 @@ class ReptileRoomCard extends RoomCardBase {
     const s = this._state;
     if (s.editLog && ((s.open && !s.modal) || s.modal === "money" || s.modal === "freezer" || s.modal === "search")) { s.editLog = null; s.confirmDel = null; this._render(); return true; }
     if (s.modal === "supplies" && s.supEdit) { s.supEdit = null; s.supDel = null; this._render(); return true; }
+    if (s.jobFor && s.open && !s.modal) { this._jobClose(); this._render(); return true; }
     if (s.editing && !s.modal) { s.editing = null; this._render(); return true; }
     // an animal or the freezer opened from a search result goes back to the search, the query kept
     if (s.fromSearch && (s.open || s.modal === "freezer")) { Object.assign(s, { open: null, modal: "search", fromSearch: false, editLog: null, confirmDel: null }); this._render(); return true; }
     if (s.editing && !s.modal) { s.editing = null; this._render(); return true; }
     return false;
   }
-  _viewKey() { const s = this._state; return [s.open, s.modal, s.editing, s.editLog].map((x) => x || "").join("|"); }
+  _viewKey() { const s = this._state; return [s.open, s.modal, s.editing, s.editLog, s.jobFor && `${s.jobFor}:${s.jobEdit}`].map((x) => x || "").join("|"); }
   // the shed quality picked in the Log form stays across a redraw
   _keepSelect(id) { return /^(fq|bcat|scat)$/.test(id); }
   // tick boxes (No Feed Tracking) are kept across a redraw of the same form too
@@ -1482,6 +1609,7 @@ class ReptileRoomCard extends RoomCardBase {
         <div class="row2"><button class="primary" id="fzbuy" ${s.busy ? "disabled" : ""}>➕ Bought</button><button class="primary alt" id="fzcount" ${s.busy ? "disabled" : ""}>🔢 Recount</button></div>
         ${fzLogs.length ? `${this._sect("Freezer History")}${this._logList(R_LOG, fzLogs)}${this._rMore("fz", nFz, fzAll.length)}` : ""}</div></div>`}`;
     }
+    if (s.jobFor && (s.jobFor !== s.open || s.modal)) this._jobClose(); // (Add A Job belongs to the open animal's popup)
     const a0 = s.open && animals.find((x) => x.uid === s.open);
     const a = a0 && !a0.broken ? a0 : null;
     if (a0 && a0.broken) modal = `<div class="overlay" id="ov"><div class="modal small" role="dialog" aria-modal="true" aria-labelledby="mtitle"><div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1" role="heading" aria-level="2">${esc(a0.name)}</div><button class="x" id="close" aria-label="Close">✕</button></div><div class="muted">${esc(R_BROKEN)}</div></div></div>`;
@@ -1509,6 +1637,8 @@ class ReptileRoomCard extends RoomCardBase {
       const logs = a.logs.slice().reverse().slice(0, nRecent);
       if (s.editing === a.uid) {
         modal = this._editAnimalHtml(a, fz);
+      } else if (s.jobFor === a.uid && window.CareJobs && !a.archived) {
+        modal = this._jobFormHtml(a);
       } else {
         const quickHtml = `<div class="quick${!a.noFeedTracking && a.id !== "frogs" ? " two" : ""}">
           ${a.noFeedTracking ? "" : `<button class="qb" data-q="feed" ${busy ? "disabled" : ""}>🍽️ Fed</button><button class="qb" data-q="refuse" ${busy ? "disabled" : ""}>🙅 Refused</button><button class="qb" data-q="blue" ${busy ? "disabled" : ""}>🔵 In Blue</button>`}
@@ -1531,7 +1661,7 @@ class ReptileRoomCard extends RoomCardBase {
         const qHtml = q ? `<div class="kv"><span>🩺 Quarantine</span><span>${q.done ? `Done ${esc(prettyIn(q.end))}` : `${q.left} Days Left (Until ${esc(prettyIn(q.end))})`}</span></div>` : "";
         const brd = a.logs.filter((l) => l._d.type === "pair" || l._d.type === "clutch").slice().reverse();
         const brdHtml = brd.length ? `${this._sect("Breeding")}${brd.slice(0, 6).map((l) => `<div class="kv"><span>${esc(prettyIn(l._d.date))}</span><span>${l._d.type === "pair" ? `Paired${l._d.what ? ` With ${esc(l._d.what)}` : ""}` : `Clutch${l._d.count != null ? `: ${l._d.count} Eggs` : ""}${l._d.what ? ` · ${esc(l._d.what)}` : ""}`}</span></div>`).join("")}` : "";
-        const blocksHtml = `${phHtml}${qHtml}${medHtml}${this._careHtml(a)}${brdHtml}${a.haTemp ? `${this._sect("Enclosure History")}${this._histChart(a)}` : ""}${a.weights.length >= 2 ? `${this._sect("Weight")}${wPick}${this._spark(wShown)}` : ""}${a.weights.length ? `${this._sect("Weights")}${wList}` : ""}${a.sheds.length ? `${this._sect("Sheds")}${sList}` : ""}`;
+        const blocksHtml = `${phHtml}${qHtml}${medHtml}${this._careHtml(a)}${this._jobsBlockHtml(a, busy)}${brdHtml}${a.haTemp ? `${this._sect("Enclosure History")}${this._histChart(a)}` : ""}${a.weights.length >= 2 ? `${this._sect("Weight")}${wPick}${this._spark(wShown)}` : ""}${a.weights.length ? `${this._sect("Weights")}${wList}` : ""}${a.sheds.length ? `${this._sect("Sheds")}${sList}` : ""}`;
         const logFormHtml = `<select id="ev" aria-label="What To Log">${R_FORM.map((t) => `<option value="${t}" ${t === ev ? "selected" : ""}>${R_LABEL[t]}</option>`).join("")}</select>
           ${showPrey ? `<label>Prey Came From<select id="fpick">${fz.map((f) => `<option value="fz:${esc(f.id)}" ${f.id === (s.fpick ? s.fpick.replace("fz:", "") : a.freezerItem) ? "selected" : ""}>🧊 ${esc(f.name)} (${f.count} Left)</option>`).join("")}
             <option value="shop" ${s.fpick === "shop" ? "selected" : ""}>🏪 Bought Thawed At The Shop</option><option value="live" ${s.fpick === "live" || (!s.fpick && !a.freezerItem) ? "selected" : ""}>🐁 Live</option></select></label>
@@ -1791,7 +1921,8 @@ class ReptileRoomCard extends RoomCardBase {
       const ch = this._diff({ ...was, name: wasName }, fields);
       // (_diff compares objects as text: care, careSet and tgt are only in fields when they changed)
       ["care", "careSet", "tgt"].forEach((k) => { if (k in fields) ch[k] = fields[k]; else delete ch[k]; });
-      if (nofeed !== !!was.noFeedTracking) ch.noFeedTracking = nofeed;
+      // (Corkbark reads Feeding Mode first: No Feed Tracking writes "none", and turned off a "none" is back on a schedule; E17 #1)
+      if (nofeed !== !!was.noFeedTracking) { ch.noFeedTracking = nofeed; if (nofeed && was.feedMode != null && was.feedMode !== "none") ch.feedMode = "none"; if (!nofeed && was.feedMode === "none") ch.feedMode = "schedule"; }
       if (!Object.keys(ch).length) { this._toast("No Changes"); s.editing = null; this._render(); return; }
       const nowRec = { ...a, name: a.realName };
       const clash = b && Object.keys(ch).filter((k) => JSON.stringify(k === "name" ? wasName : was[k] ?? "") !== JSON.stringify(nowRec[k] ?? "") && JSON.stringify(nowRec[k] ?? "") !== JSON.stringify(ch[k] ?? ""));
@@ -1920,6 +2051,7 @@ class ReptileRoomCard extends RoomCardBase {
     })));
     r.querySelectorAll("[data-dose]").forEach((el) => el.addEventListener("click", this._once(`dose:${el.dataset.dose}`, () => { const c = this._courses(a).find((x) => x.uid === el.dataset.dose); return c ? this._logVia("reptile_log", { animal: a.realName, type: "dose", what: c.what }, a.uid, R_LOG, ` · Day ${c.day} Of ${c.days}`) : false; })));
     r.querySelectorAll("[data-care]").forEach((el) => el.addEventListener("click", this._once(`care:${a.uid}:${el.dataset.care}`, () => { const c = (a.careDue || []).find((x) => x.k === el.dataset.care); return c ? this._careLog(a, "care", c) : false; })));
+    this._jobBind(a);
     r.querySelectorAll("[data-gear]").forEach((el) => el.addEventListener("click", this._once(`gear:${a.uid}:${el.dataset.gear}`, () => { const g = (a.gearList || [])[+el.dataset.gear]; return g ? this._careLog(a, "gear", g) : false; })));
     r.querySelector("[data-shed]")?.addEventListener("click", () => { s.shedPick = s.shedPick === a.uid ? null : a.uid; this._render(); });
     r.querySelectorAll("[data-sq]").forEach((el) => el.addEventListener("click", this._once(`shed:${a.uid}`, async () => { s.shedPick = null; return this._logVia("reptile_log", { ...base, type: "shed", quality: el.dataset.sq }, a.uid, R_LOG); })));

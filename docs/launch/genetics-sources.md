@@ -16,13 +16,16 @@ test5762 (the odds of known pairings) and test5763 (the screens).
 | Fire | Incomplete dominant | Black-Eyed Leucistic |
 | Banana (Coral Glow) | Incomplete dominant | Super Banana. Sex-linked (male / female makers): the odds are for the clutch, either sex |
 | Mojave, Lesser, Butter, Russo, Phantom | Incomplete dominant, **one locus** (BEL complex) | A snake carries at most two. Any two of Mojave / Lesser / Butter / Russo, or a super of one, is Blue-Eyed Leucistic. Mojave + Phantom is Purple Passion; Phantom + Phantom is Super Phantom |
-| Spider, Pinstripe, Champagne | Dominant | Two copies look like one ("Homozygous") |
+| Pinstripe | Dominant | Two copies look like one ("Homozygous") |
+| Spider, Champagne | Dominant | A parent can't be picked with two copies: a homozygous Spider has never been proven to hatch (believed lethal), super Champagne is reported not to survive. "Super Spider" / "Super Champagne" typed in Morph reads as one copy and says why (Duet E18 #5) |
 
 Named combinations: Bumblebee (Spider + Pastel), Killer Bee (Spider + Super Pastel), Lemon Blast (Pinstripe + Pastel),
 Snow (Albino + Axanthic), Purple Passion (Mojave + Phantom). Anything else is named by its genes ("Pastel Mojave Clown").
 
-Welfare notes shown with a pairing: Spider wobble; Champagne wobble and super Champagne reported not to survive (and a
-warning when both parents carry it); Super Lesser / Butter / Mojave being Blue-Eyed Leucistic.
+Welfare notes shown with a pairing: Spider wobble; Champagne wobble; when both parents carry Spider or Champagne one
+warning about the two-copy quarter instead (Spider never proven to hatch, super Champagne reported not to survive);
+Super Cinnamon and Super Black Pastel kinks and "duckbill" heads when the pairing can make one (breeder reports; Duet
+E18 #5); Super Lesser / Butter / Mojave being Blue-Eyed Leucistic.
 
 Left out on purpose: Spider and Champagne are sometimes described as allelic (the "Spider complex"); the calculator treats
 them as separate genes, which gives the same odds for every pairing except two-gene parents. Mystic, Special and the
@@ -38,10 +41,22 @@ Yellow Belly / Gravel / Spector complex aren't on the list yet.
 | Lemon Frost | Incomplete dominant | Super Lemon Frost |
 | Enigma, White & Yellow | Dominant | |
 
-Named combinations: Raptor (Tremper Albino + Eclipse), Radar (Bell Albino + Eclipse), Typhoon (Rainwater Albino +
+Named combinations: Diablo Blanco (Tremper Albino + Eclipse + Blizzard, masterlist below), Raptor (Tremper Albino + Eclipse), Radar (Bell Albino + Eclipse), Typhoon (Rainwater Albino +
 Eclipse), Total Eclipse (Super Snow + Eclipse), Blazing Blizzard (any albino strain + Blizzard).
 
 Welfare notes: Enigma Syndrome; Lemon Frost skin tumors (iridophoroma), worse in supers.
+
+Line-bred (polygenic) looks: Hypo, Super Hypo, Tangerine, Carrot Tail / Head, Baldy, Bold / Red / Reverse Stripe, Stripe,
+Jungle, Aberrant, Bandit, High Yellow, Inferno, Electric, SHTCT(B). Read from Morph and said back as "Line-Bred, No Fixed
+Odds" on the parent card and with the results; never counted as a gene (Duet E18 #6).
+
+## Reading Morph And Hets (Duet E18 #2, #3)
+
+Possible hets in the usual spellings keep their share: "66% Het X", "66 Het X", "Het X 66%", "Het X (66%)", and in the
+Hets box "X (66%)". Any share the results print ("33%", "45%", "60%") reads back as the chance it stands for (the simplest
+fraction printed as that share: 1/3, 5/11, 3/5), and Edit Genes keeps it. "Pos Het X", "Poss Het X", "Pos. Het X",
+"Possible X", "Pos X" and "PH X" with no share count as 50%, and the parent card says so. A super's name is two copies:
+"Super Yellow Belly", "Super Fire", "Black Eyed Leucistic" (with or without the hyphen).
 
 ## How The Odds Are Worked Out
 

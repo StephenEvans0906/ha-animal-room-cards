@@ -35,9 +35,9 @@ assert.deepStrictEqual([w.kind, w.label], ["temp", "At 79–80°F: 55–60 Days"
 w = B.hatchWindow({ laid, incF: 90 }, B.incOf(leo));
 assert.deepStrictEqual([w.kind, w.from, w.to, w.label], ["near", B.addDays(laid, 35), B.addDays(laid, 40), "About At 87–88°F: 35–40 Days · 90°F Is Outside The Guide's Range"], "outside every band: the nearest, About");
 w = B.hatchWindow({ laid, incF: 81 }, B.incOf(leo));
-assert.deepStrictEqual([w.kind, w.label], ["near", "About At 79–80°F: 55–60 Days · 81°F Is Outside The Guide's Range"], "between bands: the nearer one");
+assert.deepStrictEqual([w.kind, w.label], ["temp", "About 45–60 Days · 81°F Is Between 79–80°F And 82–84°F"], "between bands: inside the guide's range, spanning both (Duet E18 #9)");
 w = B.hatchWindow({ laid, incF: 85.6 }, B.incOf(leo));
-assert.strictEqual(w.label, "About At 87–88°F: 35–40 Days · 85.6°F Is Outside The Guide's Range");
+assert.strictEqual(w.label, "About 35–53 Days · 85.6°F Is Between 82–84°F And 87–88°F");
 w = B.hatchWindow({ laid, incF: 95 }, B.incOf({ inc: { days: [55, 65], f: [88, 90] } }));
 assert.deepStrictEqual([w.label, w.outside], ["About At 88–90°F: 55–65 Days · 95°F Is Outside The Guide's Range", true], "one band, outside it: says so (R5 finding 13)");
 w = B.hatchWindow({ laid, incF: null }, B.incOf(leo));
