@@ -61,6 +61,12 @@
     if (bands.length) return { days: [Math.min(...bands.map((b) => b.days[0])), Math.max(...bands.map((b) => b.days[1]))], f: null, bands, about };
     return pair2(v.days) ? { days: pair2(v.days), f: pair2(v.f), bands: null, about } : null;
   }
+  // species whose incubation temperature sets the hatchlings' sex (said on the clutch page while eggs incubate; E18 #9)
+  const TSD = {
+    "leopard-gecko": "Incubation temperature decides a leopard gecko's sex: about 80°F gives mostly females, about 90°F mostly males, and the temperatures between a mix.",
+    "bearded-dragon": "Bearded dragons have sex chromosomes, but incubating warmer than about 90°F can turn genetic males into females.",
+  };
+  const tsdOf = (guideId) => TSD[guideId] || "";
   const fmtF = (f) => (f[0] === f[1] ? `${f[0]}°F` : `${f[0]}–${f[1]}°F`);
   const fmtDays = (d) => `${d[0] === d[1] ? d[0] : `${d[0]}–${d[1]}`} Days`;
   // the hatch window for a clutch: from the guide (the band holding the incubator's temperature when it depends on it, the
@@ -78,6 +84,12 @@
         if (t == null) { kind = "wide"; label = `${fmtDays(days)} (Depends On The Temperature)`; }
         else {
           let b = inc.bands.find((x) => t >= x.f[0] && t <= x.f[1]);
+          // (between two bands, 81.5°F between 79–81 and 82–85: inside the guide's range, the window spans both; E18 #9)
+          const lo = inc.bands.filter((x) => x.f[1] < t).pop(), hi = inc.bands.find((x) => x.f[0] > t);
+          if (!b && lo && hi) {
+            days = [Math.min(lo.days[0], hi.days[0]), Math.max(lo.days[1], hi.days[1])];
+            return { kind: "temp", days, from: addDays(c.laid, days[0]), to: addDays(c.laid, days[1]), label: `About ${fmtDays(days)} · ${Math.round(t * 10) / 10}°F Is Between ${fmtF(lo.f)} And ${fmtF(hi.f)}`, about: true };
+          }
           if (b) kind = "temp";
           else { kind = "near"; about = true; b = inc.bands.reduce((best, x) => { const dist = Math.min(Math.abs(t - x.f[0]), Math.abs(t - x.f[1])); return !best || dist < best.dist ? { x, dist } : best; }, null).x; }
           days = b.days; label = `At ${fmtF(b.f)}: ${fmtDays(days)}`; if (kind === "near") outside = warn(t);
@@ -263,5 +275,5 @@
     return { dam, sire, sireName, damName, mates, kids, clutches, any: !!(dam || sire || sireName || damName || mates.length || kids.length) };
   }
 
-  return { TYPES, PAIRING, GRAVID, LITTER, UPDATES, LABEL, SNAKE_ONLY, METHODS, WINDOW_SOON, liveGuess, incOf, hatchWindow, countdown, eggCounts, hatchlingNames, build, entryText, pct, md, plural, addDays, between, family };
+  return { TYPES, TSD, tsdOf, PAIRING, GRAVID, LITTER, UPDATES, LABEL, SNAKE_ONLY, METHODS, WINDOW_SOON, liveGuess, incOf, hatchWindow, countdown, eggCounts, hatchlingNames, build, entryText, pct, md, plural, addDays, between, family };
 });

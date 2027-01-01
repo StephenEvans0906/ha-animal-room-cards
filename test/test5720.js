@@ -56,7 +56,7 @@ const CL = "app-1766000000001";
   await click('#sheethost [data-act="brmakeall"]');
   assert.ok(/Added 3 Hatchlings/.test(toast()), toast());
   const kids = R.model.animals.filter((a) => a.clutchId === CL);
-  assert.deepStrictEqual(JSON.parse(JSON.stringify(kids.map((a) => [a.morph || "", a.sex || "", a.hets || "", a.feedDays]))), [["Pastel Mojave", "Female", "50% Possible Het Clown", 6], ["", "", "", 6], ["", "", "", 6]]);
+  assert.deepStrictEqual(JSON.parse(JSON.stringify(kids.map((a) => [a.morph || "", a.sex || "", a.hets || "", a.feedDays]))), [["Pastel Mojave", "Female", "50% Possible Het Clown", 6], ["", "", "50% Possible Het Clown", 6], ["", "", "50% Possible Het Clown", 6]]); // (Pro: Hets start from the pairing, Duet E18 #4)
   assert.deepStrictEqual(JSON.parse(JSON.stringify(kids[0].preyPct)), [10, 15]);
   console.log("test5720 ok");
   process.exit(0);

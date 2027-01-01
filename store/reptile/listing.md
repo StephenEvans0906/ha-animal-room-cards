@@ -33,7 +33,7 @@ Feedings, sheds, weights, freezer and care guide for snakes, lizards and frogs.
 Corkbark keeps your whole collection in one place: every snake, lizard, gecko, chameleon and frog, when it last ate, shed and was weighed, and how many feeders are left in the freezer.
 
 Animals, Today, Log, Money
-• Animals: every animal at a glance, grouped by snakes, lizards, amphibians and more, with its next feeding, latest weight and anything that needs a look
+• Animals: every animal at a glance, grouped by snakes, lizards, amphibians and more, with its next feeding, latest weight and what needs a look
 • Today: everything due in one list, from feedings and misting to doses, gear and low supplies, each with a one-tap Done
 • Log: every entry, newest first, with filters for feeds, sheds, weights, care, health and more
 • Log a feeding, refusal, weight, shed, care, vet visit, medication, pairing, clutch, reading or note in a couple of taps
@@ -66,12 +66,12 @@ For Every Animal
 
 The Freezer
 • Count frozen feeders by size, with each size's weight
-• Logging a feeding takes the feeder out of the count for you
-• About how many weeks each size will last, what each one cost and a warning before you run out
+• Logging a feeding takes the feeder out of the count
+• About how many weeks each size lasts, what it cost and a warning before you run out
 
 Supplies
 • Substrate, calcium, vitamins, feeders and anything else that runs out
-• Mark each one Plenty, Low or Out, add an expiry date and see what's low on Today
+• Mark each Plenty, Low or Out, add an expiry date and see what's low on Today
 
 Money
 • What you spend on animals, feeders and gear and what you sell: in, spent and net for the month, year and all time
@@ -86,7 +86,7 @@ Reminders And Widget
 
 Free, With An Optional Corkbark Pro
 • Corkbark Free: up to 5 active animals (archived ones don't count)
-• Corkbark Pro removes the limit and adds Genetics, Cloud Backup and Govee sensors: $3.99 a month, or $29.99 a year with a 7-day free trial for new subscribers, or a one-time $69.99 lifetime unlock
+• Corkbark Pro removes the limit and adds Genetics (ball pythons and leopard geckos), Cloud Backup and Govee sensors: $3.99 a month, or $29.99 a year with a 7-day free trial for new subscribers, or a one-time $69.99 lifetime unlock
 • Subscriptions renew until you cancel, anytime in Google Play. If Pro ends, nothing is deleted or locked; adding past 5 active animals asks for Pro
 
 Your Data Stays Yours
@@ -96,7 +96,7 @@ Your Data Stays Yours
 
 Made by a keeper with a room full of animals. From One More Tank Studio, the makers of Siphon for fish keepers.
 ---
-(3993 of 4000)
+(3996 of 4000)
 
 ## What's New (1.0, Max 500)
 
