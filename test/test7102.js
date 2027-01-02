@@ -86,7 +86,7 @@ const H5110_A = { device: { deviceId: ADDR, name: "GVH5110_2EC8" }, localName: "
   // ---- the charts: Home Assistant's hourly history, with its Low / High / % ----
   await click('[data-act="atab"][data-t="growth"]');
   await until(() => $(".gstat"), "the chart stats from Home Assistant's history");
-  const st = [...w.document.querySelectorAll(".card:not(.ghourc) .gstat")] /* (the 90-day charts; the hour-by-hour ones above them: test7300) */.map((x) => x.textContent);
+  const st = [...w.document.querySelectorAll(".ghourc .gstat")] /* (the one chart for each, Last 24 Hours: test7300) */.map((x) => x.textContent);
   assert.deepStrictEqual(st, ["Low 71.0°F · High 84.0°F · 100% Of Readings In The Target Band · Home Assistant", "Low 60% · High 70% · 100% Of Readings In The Target Band · Home Assistant"], st.join(" | "));
 
   // ---- Verde gets a Govee sensor too (Pro): Home Assistant's reading still wins ----

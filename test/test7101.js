@@ -60,7 +60,7 @@ const TGT = { dayStart: 7, dayEnd: 19, tDay: [76, 88], tNight: [68, 75], rhDay: 
   // ---- the charts: Low, High and % in the band (two half-hour points) ----
   await until(() => (rec("Verde").goveeHist || []).length === 2, "two points saved", 3000);
   await click(`[data-act="animal"][data-id="${id}"]`); await click('[data-act="atab"][data-t="growth"]');
-  const stats = [...w.document.querySelectorAll(".card:not(.ghourc) .gstat")] /* (the 90-day charts; the hour-by-hour ones above them: test7300) */.map((x) => x.textContent);
+  const stats = [...w.document.querySelectorAll(".ghourc .gstat")] /* (the one chart for each, Last 24 Hours: test7300) */.map((x) => x.textContent);
   assert.deepStrictEqual(stats, ["Low 73.9°F · High 77.0°F · 50% Of Readings In The Target Band · Govee", "Low 21% · High 50% · 50% Of Readings In The Target Band · Govee"], stats.join(" | "));
 
   // ---- old: Sensor Not Reporting on the list, never In Range; not on Today ----

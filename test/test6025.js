@@ -87,8 +87,16 @@ const T = "sensor.rough_green_snake_temperature", H = "sensor.rough_green_snake_
   await until(() => /Includes Home Assistant/.test($("main").textContent), "the charts with Home Assistant's history");
   assert.ok(asked.includes("recorder/statistics_during_period"), "statistics for the 90 days");
   const charts = [...w.document.querySelectorAll(".gsvg[role=img]")].map((x) => x.getAttribute("aria-label")).filter((x) => /Temperature|Humidity/.test(x));
-  assert.deepStrictEqual(charts, ["Temperature: 5 day and 5 night readings in the last 90 days", "Humidity: 5 day and 5 night readings in the last 90 days"], charts.join(" | "));
-  assert.ok(/Day 84 °F 1 day ago|Day 84 °F Yesterday/i.test($("main").textContent) || /Day <b>84 °F/.test($("main").innerHTML), "the newest day average");
+  // (one line for each over the stepping band: test7300 / test7301; the hourly statistics of the last 24 hours)
+  assert.deepStrictEqual(charts, ["Temperature, Last 24 Hours: 12 readings", "Humidity, Last 24 Hours: 12 readings"], charts.join(" | "));
+  assert.ok(/^Newest 71\.0 °F · Yesterday 11:00 PM$/.test($(".ghourc .gval").textContent), $(".ghourc .gval").textContent);
+  // 7 days: the 5 days of statistics and the logged Dec 20 reading merged in as a point; 90 days: 6-hour means
+  await click('.ghourc [data-act="hwin"][data-v="168"]');
+  assert.strictEqual($(".gsvg.ghour").getAttribute("aria-label"), "Temperature, Last 7 Days: 121 readings");
+  await click('.ghourc [data-act="hwin"][data-v="2160"]');
+  assert.strictEqual($(".gsvg.ghour").getAttribute("aria-label"), "Temperature, Last 90 Days: 20 6-hour averages");
+  assert.ok(/Includes Home Assistant/.test($("main").textContent), "the note stays");
+  await click('.ghourc [data-act="hwin"][data-v="24"]');
   // never saved, never synced, nothing written to Home Assistant
   assert.strictEqual(db().lists.log.length, logN, "no log entries made");
   assert.ok(!/"mean"|84\.0|sensor\.reptile_habitat/.test(JSON.stringify(t.dump())), "nothing from Home Assistant in the phone's storage");
