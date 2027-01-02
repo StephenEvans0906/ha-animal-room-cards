@@ -44,7 +44,7 @@ const TGT = { dayStart: 7, dayEnd: 19, tDay: [76, 88], tNight: [68, 75], rhDay: 
   // ---- Today: Off Target Now, first; a tap opens Verde ----
   await tab("today");
   const today = () => ($("#tclim") ? $("#tclim").textContent.replace(/\s+/g, " ").trim() : "");
-  assert.ok(/Off Target Now/.test(today()) && /Verde/.test(today()) && /A Bit Cool · 74°F \(Target \d+–\d+°F\) · Too Dry · 21% \(Target \d+–\d+%\)/.test(today()), today());
+  assert.ok(/Off Target Now/.test(today()) && /Verde/.test(today()) && /A Bit Cool · 73\.9°F \(Target \d+–\d+°F\) · Too Dry · 21% \(Target \d+–\d+%\)/.test(today()), today());
   assert.ok($("main .sect").closest("#tclim"), "the card is at the top of Today: its heading is the first");
   await click('#tclim [data-act="animal"]');
   assert.strictEqual(w.__reptile.ui.animal, id, "the tap opens the animal");

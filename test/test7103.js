@@ -57,7 +57,7 @@ const CONF = path.join(ROOT, "apps/reptile/scripts/configure.js");
   await until(() => $(`[data-clim="${id}"]`) && /73\.9°F/.test($(`[data-clim="${id}"]`).textContent), "the list's Govee reading");
   assert.strictEqual($(`[data-clim="${id}"]`).textContent, "🌡️ 73.9°F · 💧 21% · Too Cold · Govee Bluetooth");
   await click('[data-act="tab"][data-t="today"]'); await sleep(20);
-  assert.ok(/Off Target Now/.test($("#tclim").textContent) && /Too Cold · 74°F/.test($("#tclim").textContent), $("#tclim").textContent);
+  assert.ok(/Off Target Now/.test($("#tclim").textContent) && /Too Cold · 73\.9°F/.test($("#tclim").textContent), $("#tclim").textContent);
   assert.ok(!/home assistant/i.test(w.document.body.textContent), "no Home Assistant words on the screen");
   console.log("test7103 ok: store builds carry no Home Assistant reading code or words; Govee readings work without the link");
   process.exit(0);

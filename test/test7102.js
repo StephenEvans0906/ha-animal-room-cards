@@ -80,7 +80,7 @@ const H5110_A = { device: { deviceId: ADDR, name: "GVH5110_2EC8" }, localName: "
   assert.ok(!$('[data-clim="gus"]'), "an animal with no sensors: no line");
   // ---- Today ----
   await click('[data-act="tab"][data-t="today"]');
-  assert.ok(/Off Target Now/.test(today()) && /Verde/.test(today()) && /Too Hot · 92°F/.test(today()) && /Home Assistant/.test(today()), today());
+  assert.ok(/Off Target Now/.test(today()) && /Verde/.test(today()) && /Too Hot · 91\.5°F/.test(today()) && /Home Assistant/.test(today()), today());
   await click('#tclim [data-act="animal"]');
   assert.strictEqual(w.__reptile.ui.animal, id, "the tap opens Verde");
   // ---- the charts: Home Assistant's hourly history, with its Low / High / % ----

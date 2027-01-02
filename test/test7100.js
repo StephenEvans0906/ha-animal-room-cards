@@ -66,13 +66,13 @@ gv.v1 = { t: 89.5, rh: 40, at: NOW, error: "", stale: false, label: "Govee Cloud
 gv.g1 = { t: 82, rh: 60, at: NOW, error: "", stale: false };
 const off = D.offTarget([verde, snakey, gus]);
 assert.deepStrictEqual(off.map((x) => x.a.name), ["Verde", "Snakey"], "Gus is in range; the clearly off first");
-assert.strictEqual(D.offText(off[0]), "A Bit Warm · 90°F (Target 78–88°F) · Too Dry · 40% (Target 50–75%)");
-assert.strictEqual(D.offText(off[1]), "Too Cold · 71°F (Target 78–88°F)");
+assert.strictEqual(D.offText(off[0]), "A Bit Warm · 89.5°F (Target 78–88°F) · Too Dry · 40% (Target 50–75%)");
+assert.strictEqual(D.offText(off[1]), "Too Cold · 71.0°F (Target 78–88°F)");
 const kit = { icon: () => "<svg></svg>" };
 for (const k of [kit, null]) {
   const h = D.todayInner([verde, snakey, gus], k);
   assert.ok(/Off Target Now/.test(h) && /data-act="animal" data-id="s1"/.test(h) && /data-act="animal" data-id="v1"/.test(h) && !/data-id="g1"/.test(h), h);
-  assert.ok(/Snakey/.test(text(h)) && /Too Cold · 71°F/.test(text(h)), text(h));
+  assert.ok(/Snakey/.test(text(h)) && /Too Cold · 71\.0°F/.test(text(h)), text(h));
 }
 assert.ok(/🌡️ Snakey: Too Cold · 71°F/.test(text(D.todayInner([snakey], null))), "without the kit: the name and what is off on one line");
 // all in range (or old): nothing at all
