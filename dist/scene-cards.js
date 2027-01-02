@@ -1379,7 +1379,10 @@ return this.stars.length ? 40 : goes || this.beasts.length || this.passing.lengt
 }
 class Floors {
 constructor(map) { this.m = map; this.c = map.c.floor; this.done = {}; try { this.done = JSON.parse(localStorage.getItem("wall-vacuumed") || "{}") || {}; } catch (e) { this.done = {}; } }
-clean(here, rooms, now = Date.now()) { this.rooms = rooms; if (here) { const r = this.done[here] || {}; this.done[here] = { from: r.to && now - r.to < 3e5 ? r.from : now, to: now }; try { localStorage.setItem("wall-vacuumed", JSON.stringify(this.done)); } catch (e) { /* it only forgets sooner */ } } }
+clean(here, rooms, now = Date.now(), area = null) {
+this.rooms = rooms; if (area !== null) { const a = parseFloat(area), v = this.visit; if (!here) { this.visit = null; return; } if (!v || v.here !== here) this.visit = { here, a: isFinite(a) ? a : null, grown: 0, since: now }; else if (isFinite(a)) { if (v.a !== null && a > v.a) v.grown += a - v.a; v.a = a; } const q = this.visit; if (q.grown < 0.6) return; if (!q.told) { q.told = true; const r = this.done[here]; this.done[here] = { from: r && q.since - r.to < 3e5 ? r.from : q.since, to: now }; } }
+if (here) { const r = this.done[here] || {}; this.done[here] = { from: r.to && now - r.to < 3e5 ? r.from : now, to: now }; try { localStorage.setItem("wall-vacuumed", JSON.stringify(this.done)); } catch (e) { /* it only forgets sooner */ } }
+}
 patches(sky) {
 if (!sky || !(sky.k > 0.35)) return []; const [ox, oy] = sky.off, n = Math.hypot(ox, oy) || 1; return (this.c.windows || []).filter((w) => (ox * w.in[0] + oy * w.in[1]) / n > 0.25).map(({ a, b }) => { const p = [0.18, 0.95].map((k) => [ox * k, oy * k]), P = [[a[0] + p[0][0], a[1] + p[0][1]], [b[0] + p[0][0], b[1] + p[0][1]], [b[0] + p[1][0], b[1] + p[1][1]], [a[0] + p[1][0], a[1] + p[1][1]]]; return [P, [(P[0][0] + P[2][0]) / 2, (P[0][1] + P[2][1]) / 2]]; });
 }
@@ -1411,9 +1414,9 @@ const lumps = Array.from({ length: 24 }, (_, i) => { const a = i * 2.4 + rnd() *
 const put = (X, Y, a, L, B, v, t) => { const ca = Math.cos(a), sa = Math.sin(a), R = Math.ceil(L + 1); for (let y = Math.max(0, Math.floor(Y - R)); y <= Math.min(h - 1, Y + R); y++) for (let x = Math.max(0, Math.floor(X - R)); x <= Math.min(w - 1, X + R); x++) { const e = ((x - X) * ca + (y - Y) * sa) / L, f = (y - Y) * ca - (x - X) * sa; if (e <= -1 || e >= 1) continue; const o = clamp(B * (1 - e * e) - Math.abs(f) + 0.5); if (!o) continue; const n = y * w + x, c0 = cover[n] / 255, g = clamp(v + (Math.abs(f) < 0.5 ? 14 : 0) - (f > 0 ? 9 : 0), 30, 240); leaf[n] = Math.round(c0 ? leaf[n] + (g - leaf[n]) * o : g); cover[n] = Math.round(255 * (1 - (1 - c0) * (1 - o))); if (o > 0.5 || !kind[n]) kind[n] = t; } };
 for (const [lx, ly, lr, far] of lumps) for (let i = 0, N = Math.round(lr * lr * 0.3); i < N; i++) { const u = i / N, a = rnd() * 6.283, d = Math.sqrt(1 - u * 0.96) * lr * (0.94 + rnd() * 0.16), dx = Math.cos(a) * d, dy = Math.sin(a) * d, lit = 66 + 74 * u - ((dx + dy) / lr) * 24 - far * 18 + (rnd() - 0.5) * 30; put(lx + dx, ly + dy, a + (rnd() - 0.5) * 1.5, 4 + rnd() * 2.4, 1.5 + rnd() * 0.8, lit, 1 + Math.floor(rnd() * 254)); }
 }
-const faces = (c.faces || []).map((f) => { const l = []; fill(f.p, (n) => l.push(n)); return [Uint32Array.from(l), (f.az * Math.PI) / 180]; });
+const panes = (c.windows || []).map((P) => { const l = [], Y = P.map((q) => q[1]), top = Math.min(...Y), tall = Math.max(...Y) - top || 1; fill(P, (n) => l.push(n)); return [Uint32Array.from(l), top, tall]; }), faces = (c.faces || []).map((f) => { const l = []; fill(f.p, (n) => l.push(n)); return [Uint32Array.from(l), (f.az * Math.PI) / 180]; });
 const solid = new Uint8Array(w * h); for (const P of c.solid || []) fill(P, (n) => { solid[n] = 1; });
-return { zone, solid, house: blur(blur(small(2), 1), 1), roof: blur(blur(small(1), 1), 1), trees: trees.length ? blur(shade, 1) : null, low: low && blur(blur(low, 1), 1), W, H, tex, leaf, cover, kind, faces };
+return { zone, solid, house: blur(blur(small(2), 1), 1), roof: blur(blur(small(1), 1), 1), trees: trees.length ? blur(shade, 1) : null, low: low && blur(blur(low, 1), 1), W, H, tex, leaf, cover, kind, faces, panes };
 }
 pools() {
 const [w, h] = this.c.size, { zone, solid } = this.gr, m = new Uint8Array(w * h), at = [], [vx, vy, vw, vh] = this.c.view || [0, 0, w, h]; let seed = 31; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647, dry = (x, y) => { const n = Math.round(y) * w + Math.round(x); return x < 0 || y < 0 || x >= w || y >= h || zone[n] || solid[n]; };
@@ -1423,8 +1426,11 @@ this.gr.pool = m; this.gr.poolAt = at; return m;
 }
 shadows([ox, oy]) {
 const { house, roof, trees, low, W, H } = this.gr, out = new Float32Array(W * H), n = Math.max(2, Math.ceil(Math.hypot(ox, oy) / 10)), m = n * 3, at = (a, x, y) => { const i = Math.round(x), j = Math.round(y); return i < 0 || j < 0 || i >= W || j >= H ? 0 : a[j * W + i]; };
-for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { let s = 0; for (let k = 0; k <= n && s < 0.99; k++) s = Math.max(s, at(house, x - (ox * k) / n / 4, y - (oy * k) / n / 4)); if (low) for (let k = 0; k <= m && s < 0.99; k++) s = Math.max(s, at(low, x - (ox * k) / m / 4, y - (oy * k) / m / 4)); s = Math.max(s, at(roof, x - (ox * 0.85) / 4, y - (oy * 0.85) / 4)); if (trees) s = 1 - (1 - s) * (1 - 0.8 * at(trees, x - (ox * 1.1) / 4, y - (oy * 1.1) / 4)); out[y * W + x] = s; }
-return out;
+for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { let s = 0; for (let k = 0; k <= n && s < 0.99; k++) s = Math.max(s, at(house, x - (ox * k) / n / 4, y - (oy * k) / n / 4)); if (low) for (let k = 0; k <= m && s < 0.99; k++) s = Math.max(s, at(low, x - (ox * k) / m / 4, y - (oy * k) / m / 4)); out[y * W + x] = Math.max(s, at(roof, x - (ox * 0.85) / 4, y - (oy * 0.85) / 4)); }
+const near = (a, pick) => { for (const d of [1, W]) { const o = new Float32Array(W * H); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const c = d === 1 ? x : y, e = d === 1 ? W : H, q = y * W + x; let v = a[q]; for (let k = Math.max(-5, -c); k <= 5 && c + k < e; k++) v = pick(v, a[q + k * d]); o[q] = v; } a = o; } return a; };
+const whole = near(near(out, (a, b) => (b > a ? b : a)), (a, b) => (b < a ? b : a));
+if (trees) for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const q = y * W + x; whole[q] = 1 - (1 - whole[q]) * (1 - 0.8 * at(trees, x - (ox * 1.1) / 4, y - (oy * 1.1) / 4)); }
+return whole;
 }
 wallLight() {
 const s = this.sky, G = this.gr, T = (this.c.people || {}).trailer; if (!s || !G || !T || !this.sh) return null; const key = [s.off, s.sun, s.k, s.sh].join(); if (this.wl && this.wl.key === key) return this.wl;
@@ -1433,7 +1439,7 @@ if (face) for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const u = cl
 return (this.wl = { key, w, h, lit, k: s.k, base: 1 - s.sh * at(this.sh, ax + 14, (ay + by) / 2) });
 }
 outdoors(px, sky, away, box) {
-const [w, h] = this.c.size, [vx, vy, vw, vh] = this.c.view || [0, 0, w, h], { zone, solid, W, H, tex, leaf, cover, kind, faces } = (this.gr = this.gr || this.ground()), key = sky.off.join(), S = this.shKey === key ? this.sh : (this.sh = this.shadows(sky.off)); this.shKey = key; this.sky = sky;
+const [w, h] = this.c.size, [vx, vy, vw, vh] = this.c.view || [0, 0, w, h], { zone, solid, W, H, tex, leaf, cover, kind, faces, panes } = (this.gr = this.gr || this.ground()), key = sky.off.join(), S = this.shKey === key ? this.sh : (this.sh = this.shadows(sky.off)); this.shKey = key; this.sky = sky;
 const shade = (x, y) => { const a = x / 4, b = y / 4, i = Math.min(W - 2, Math.floor(a)), j = Math.min(H - 2, Math.floor(b)), u = Math.min(1, a - i), v = Math.min(1, b - j), k = j * W + i; return (S[k] * (1 - u) + S[k + 1] * u) * (1 - v) + (S[k + W] * (1 - u) + S[k + W + 1] * u) * v; };
 const lum = sky.g[0] * 0.3 + sky.g[1] * 0.55 + sky.g[2] * 0.15, bright = clamp((lum - 25) / 60), cool = [1 - 0.1 * sky.k, 1, 1 + 0.16 * sky.k], warm = [1.03, 1, 0.92], wet = sky.wet || 0, pool = wet ? this.gr.pool || this.pools() : null, water = [0.78, 0.86, 0.95].map((v) => v * lum + 8), Y = SEASONS[sky.season] || SEASONS.summer, [green, gold, bloom] = [Y.tone, Y.mixed || Y.tone, (Y.bloom || [0, 0, 0]).map((v) => v / 190)].map((c) => c.map((v, j) => v * (lum * 0.93 + 9) * (0.6 + 0.4 * (sky.g[j] / Math.max(lum, 1)))));
 const [bx, by, bw, bh] = box || [0, 0, w, h], ex = bx + bw, ey = by + bh;
@@ -1444,6 +1450,8 @@ if (z === 1) { const l = (1 - s) * sky.k * 0.62; for (let j = 0; j < 3; j++) px[
 else { const k = (1 - sky.sh * s) * edge * t; const f = 1 - clamp((Math.max(px[i], px[i + 1], px[i + 2]) - 16) / 60), day = 1 + (1 - f) * sky.k * (0.75 - 0.6 * s); for (let j = 0; j < 3; j++) px[i + j] = px[i + j] * day + sky.g[j] * k * (1 + (cool[j] - 1) * s) * f; if (wet) { const d = 1 - 0.34 * wet, o = clamp((pool[n] / 255 - (1 - wet) * 0.8) * 5) * 0.8 * f; for (let j = 0; j < 3; j++) { const v = px[i + j] * (1 - (1 - d * [0.98, 1, 1.04][j]) * f); px[i + j] = v + (water[j] * (1 - 0.35 * sky.k * s) * edge * (pool[n] < 70 + (1 - wet) * 200 ? 0.86 : 1) - v) * o; } } }
 if (leaf && cover[n]) { const c = kind[n] / 255; if (!(Y.thin && c < 0.3)) { const q = Y.bloom && c < 0.22 ? bloom : Y.mixed && c < 0.38 ? gold : green, v = (leaf[n] / 128) * (0.55 + 0.45 * edge), o = cover[n] / 255; for (let j = 0; j < 3; j++) px[i + j] += (px[i + j] * 0.22 + q[j] * v - px[i + j]) * o; } }
 }
+if (panes.length) { const day = clamp((lum - 30) / 90), low = clamp((sky.g[0] - sky.g[2] - 34) / 40) * (1 - clamp(sky.k * 2)), blue = [120 + 62 * sky.k, 158 + 44 * sky.k, 192 + 38 * sky.k], dusk = [236, 158, 110], up = Math.min(1, day * 4);
+for (const [list, top, tall] of panes) for (const n of list) { const x = n % w, y = (n - x) / w; if (box && (x < bx || x >= ex || y < by || y >= ey)) continue; const i = n * 4, was = (px[i] + px[i + 1] + px[i + 2]) / 3, v = 1.12 - 0.3 * ((y - top) / tall), o = 0.14 + 0.62 * day; for (let j = 0; j < 3; j++) { const sk = (blue[j] + (dusk[j] - blue[j]) * low) * v * (0.25 + 0.75 * day) * (0.82 + was / 420); px[i + j] = px[i + j] * (0.72 + 0.28 * up) * (1 - o) + sk * o * (0.5 + 0.5 * up); } } }
 const [sx, sy, sk] = sky.sun;
 if (sk > 0) for (const [list, az] of faces) { const l = (Math.sin(az) * sx - Math.cos(az) * sy) * sk; if (l > 0.02) for (const n of list) if (!box || (n % w >= bx && n % w < ex && n >= by * w && n < ey * w)) for (let j = 0; j < 3; j++) { const p = px[n * 4 + j]; px[n * 4 + j] = p + (196 - p) * l * [0.6, 0.52, 0.42][j] * (p > 196 ? 0 : 1); } }
 }
@@ -1522,7 +1530,7 @@ g.save(); g.translate(-x, -y); G.current(g, C, t); g.restore();
 this.flowT = setTimeout(step, still ? 30000 : off() ? 1500 : beat(83));
 }; step();
 }
-floors(here, rooms) { if (!this.floorEl || !this.ready) return []; const F = (this.floor = this.floor || new Floors(this)); if (this.maskPic) F.mask = this.maskPic; F.clean(here, rooms); F.draw(this.floorEl.getContext("2d"), this.sky); return F.patches(this.sky).filter(([, m]) => F.carpet(...m)).map(([, m]) => m); }
+floors(here, rooms, area = null) { if (!this.floorEl || !this.ready) return []; const F = (this.floor = this.floor || new Floors(this)); if (this.maskPic) F.mask = this.maskPic; F.clean(here, rooms, Date.now(), area); F.draw(this.floorEl.getContext("2d"), this.sky); return F.patches(this.sky).filter(([, m]) => F.carpet(...m)).map(([, m]) => m); }
 party(night, idle) { if (!this.festEl) return; if (!this.fest) { this.fest = new Fest(this.c, this.festEl); this.fest.under = this.els.filter((e) => e !== this.festEl); } this.fest.go(night, idle); }
 load() {
 if (this.ready || this.busy || Date.now() < (this.again || 0)) return;
@@ -1898,7 +1906,7 @@ _around(map, modes) {
 const yes = (t) => Boolean(t && this._truthy(t)), out = this._outside() || {}, plan = modes.map((x) => ((this._config.sheets || {})[x.sheet] || {}).plan).find((x) => x && x.on_map), T = map.truck || {}, temp = this._cold(), h = new Date(nowMs()).getHours();
 const on = plan && plan.home_t && !this._truthy(plan.home_t) && !(plan.off_t && this._truthy(plan.off_t)), here = on && plan.here_t ? String(this._tv(plan.here_t) || "").toLowerCase().trim() : "", rooms = plan ? (plan.rooms || []).filter((r) => r.map).map((r) => ({ clean: r.clean, points: r.map.points })) : [];
 const N = Object.keys((map.cats || {}).nodes || {}).filter((id) => map.cats.nodes[id][2] !== "out" && !/^door/.test(id)), near = ([x, y]) => N.reduce((a, b) => (Math.hypot(map.cats.nodes[a][0] - x, map.cats.nodes[a][1] - y) <= Math.hypot(map.cats.nodes[b][0] - x, map.cats.nodes[b][1] - y) ? a : b));
-this._sunny = map.floor && !this._past ? this._map.floors(rooms.some((r) => String(r.clean).toLowerCase() === here) ? here : "", rooms).filter(() => N.length).map((xy) => ({ at: near(xy), xy, do: ["sleep", "loaf"], face: 40 })) : this._sunny || [];
+this._sunny = map.floor && !this._past ? this._map.floors(rooms.some((r) => String(r.clean).toLowerCase() === here) ? here : "", rooms, map.floor.area_t ? this._tv(map.floor.area_t) : null).filter(() => N.length).map((xy) => ({ at: near(xy), xy, do: ["sleep", "loaf"], face: 40 })) : this._sunny || [];
 const F = map.flights && this._st(map.flights.entity), fa = (F && F.attributes) || {}, g = ((this._hass || {}).config) || {}, men = (this._map.men || {}).all || [], own = men.some((q) => q.errand || (q.on && (q.leaving || (q.act === "walk" && this._map.men.outdoors && this._map.men.outdoors(q.x, q.y)))));
 this._map.around({ truck: !yes(map.away_t), tail: yes(T.back_t), plug: yes(T.plug_t), charge: !this._past && yes(T.charge_t), frost: temp <= 34 && (h >= 20 || h < 9), night: Boolean(out.night), sun: out.k || 0, wind: this._past ? 0 : Number(this._wind()[1]) || 0, hot: temp >= 105 && !out.night, season: out.season, bow: this._bow(out), sunAt: out.sun, clear: /^(clear-night|sunny|partlycloudy)$/.test((this._wx() || {}).state || ""), shower: map.sky && map.sky.showers ? showerOn(new Date(nowMs())) : 0, quick: Boolean(this._past), here: Number.isFinite(g.latitude) ? [g.latitude, g.longitude] : null, planes: this._past ? [] : fa.planes || [], planesAt: Number(fa.at) || 0 }, () => Boolean(this._live));
 if (this._map.go) { if (map.wild) this._map.go.guest(this._past || own ? [] : (map.cams || []).filter((x) => x.sees && this._sees(x)).map((x) => x.name)); if (this._map.kick) this._map.kick(); }
