@@ -1,0 +1,11 @@
+// The trailer's window in the evening: lit from sundown until 10 when its owner is home, dim once she sleeps, dark when she is out. Sample data only.
+"use strict";
+const assert = require("assert"), fs = require("fs"), path = require("path"), src = fs.readFileSync(path.join(__dirname, "../cards/scene-cards.js"), "utf8"), from = src.indexOf("  let nowMs"), to = src.indexOf("  class HouseMap {");
+let clock = new Date(2027, 0, 11, 19, 0).getTime(); class D extends Date { constructor(...x) { super(...(x.length ? x : [clock])); } static now() { return clock; } }
+let bad = 0, fills = [], light = 0; const g = new Proxy({}, { get: (t, k) => (k in t ? t[k] : /^create\w+Gradient$/.test(k) ? () => ({ addColorStop: (o, c) => { if (/^rgba\(255,20[06],1/.test(c)) light++; } }) : (...v) => { for (const x of v) if (typeof x === "number" && !Number.isFinite(x)) bad++; }), set: (t, k, v) => { t[k] = v; if (k === "fillStyle" && typeof v === "string") { fills.push(v); if (/NaN|undefined/.test(v)) bad++; } return true; } });
+const { PeopleLife } = new Function("Date", `${src.match(/  const mix3 = .*\n/)[0]}${src.slice(from, to)};return { PeopleLife };`)(D);
+const conf = { door: "door", outside: [], road: { node: "street", xy: [-40, 260] }, trailer: { foot: [[90, 300], [60, 700]], wide: 80, who: "n" }, spots: {}, list: [{ name: "n", hair: [[220, 220, 220], "crop"] }] }, nodes = { door: [0, 0], street: [-40, 200, "out"] };
+const see = (home, night, h) => { clock = new Date(2027, 0, 11, h, 0).getTime(); const L = new PeopleLife(conf, { nodes, links: ["door street"] }, () => (night ? [0.3, 0.3, 0.35] : [1, 1, 1]), () => 0.5); L.set([{ home }], { night }); for (const q of L.all) { q.home = home; q.on = false; } L.boxes = []; fills = []; light = 0; L.trailer(g); return { lit: fills.includes("rgb(255,222,156)"), light, n: fills.length }; };
+const eve = see(true, true, 19), bed = see(true, true, 22), out = see(false, true, 19), day = see(true, false, 12), early = see(true, true, 6);
+assert.ok(eve.lit && eve.light > 6, "lit, with light on the ground"); for (const [n, x] of Object.entries({ bed, out, day, early })) assert.ok(!x.lit && x.light < eve.light, n); assert.ok(see(true, true, 21).lit, "until 10"); assert.ok(eve.n > out.n, "she is in it"); assert.strictEqual(bad, 0);
+console.log("ok");
