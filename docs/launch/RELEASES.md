@@ -137,6 +137,7 @@ The log fell 5 days behind once (Dec 24-29). From now on step 10 happens in the 
 | 2027-01-01 | All 3 | Google Play (closed testing) | Siphon 1.0.12 / 12, Corkbark 1.0 / 9, Leaflitter 1.0 / 10 | - | Play Console check (read only): all 3 live to testers; Leaflitter published Dec 31 11:10 AM, not in review. Nothing waiting for review, no policy issues on the apps or the account, no rejection emails |
 | 2027-01-01 | Siphon | Apple Ads | Siphon Search Test | - | Discovery group: exact negatives added (draw aquarium, drawaquarium, drawquarium, vivarium) so game and reptile searches stop using the budget; nothing else changed. Results check Jan 5 |
 | 2027-01-01 | Siphon | Apple Ads | Siphon Search Test | - | Discovery group: fish compatibility and water change reminder added as exact negatives; all 17 Exact keywords are now Discovery negatives (21 in all); nothing else changed |
+| 2027-01-01 | All 3 | Google Play + Apple | checks | - | Play: 12 testers opted in on each app (Siphon 8 days, Corkbark and Leaflitter 2 days; 14 days ~Jan 7 and ~Jan 13), no spares. No pre-launch reports generated. Payments profile fine. Apple: Paid Apps Agreement, bank, tax and DSA active; Small Business Program request from Dec 24 still pending. No TestFlight feedback |
 
 ## After Duet R11 (Stephen, Dec 27 2026)
 - Split the GitHub test run across 3 machines (a matrix in .github/workflows/test.yml, each running a third of test/run.js),
