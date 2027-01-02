@@ -74,7 +74,7 @@ for (const k of [kit, null]) {
   assert.ok(/Off Target Now/.test(h) && /data-act="animal" data-id="s1"/.test(h) && /data-act="animal" data-id="v1"/.test(h) && !/data-id="g1"/.test(h), h);
   assert.ok(/Snakey/.test(text(h)) && /Too Cold · 71\.0°F/.test(text(h)), text(h));
 }
-assert.ok(/🌡️ Snakey: Too Cold · 71°F/.test(text(D.todayInner([snakey], null))), "without the kit: the name and what is off on one line");
+assert.ok(/🌡️ Snakey: Too Cold · 71\.0°F/.test(text(D.todayInner([snakey], null))), "without the kit: the name and what is off on one line");
 // all in range (or old): nothing at all
 ha.s1 = { t: 80, rh: 60, at: NOW, error: "", stale: false }; gv.v1 = { ...gv.v1, stale: true };
 assert.strictEqual(D.todayInner([verde, snakey, gus], kit), "", "nothing off target: nothing shown");
