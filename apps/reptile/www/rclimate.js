@@ -104,7 +104,9 @@
       return out.sort((x, y) => (x.st.k === y.st.k ? 0 : x.st.k === "bad" ? -1 : 1));
     }
     // "Too Cold · 71°F · Too Dry · 40%": what is off, with its reading
-    const offText = (x) => [x.st.t && x.st.t.k !== "ok" ? `${x.st.t.word} · ${Math.round(x.r.t)}°F` : "", x.st.h && x.st.h.k !== "ok" ? `${x.st.h.word} · ${fmtH(x.r.rh)}` : ""].filter(Boolean).join(" · ");
+    // (with the target it is judged by now, Stephen Jan 2 2027: "No targets?"): "A Bit Dry · 46% (Target 50–70%)"
+    const tgtOf = (r, u) => (Array.isArray(r) && isNum(r[0]) && isNum(r[1]) ? ` (Target ${Math.round(r[0])}–${Math.round(r[1])}${u})` : "");
+    const offText = (x) => [x.st.t && x.st.t.k !== "ok" ? `${x.st.t.word} · ${Math.round(x.r.t)}°F${tgtOf(x.st.tr, "°F")}` : "", x.st.h && x.st.h.k !== "ok" ? `${x.st.h.word} · ${fmtH(x.r.rh)}${tgtOf(x.st.hr, "%")}` : ""].filter(Boolean).join(" · ");
     function todayInner(list, kit) {
       const off = offTarget(list); if (!off.length) return "";
       const row = (x) => kit

@@ -66,8 +66,8 @@ gv.v1 = { t: 89.5, rh: 40, at: NOW, error: "", stale: false, label: "Govee Cloud
 gv.g1 = { t: 82, rh: 60, at: NOW, error: "", stale: false };
 const off = D.offTarget([verde, snakey, gus]);
 assert.deepStrictEqual(off.map((x) => x.a.name), ["Verde", "Snakey"], "Gus is in range; the clearly off first");
-assert.strictEqual(D.offText(off[0]), "A Bit Warm · 90°F · Too Dry · 40%");
-assert.strictEqual(D.offText(off[1]), "Too Cold · 71°F");
+assert.strictEqual(D.offText(off[0]), "A Bit Warm · 90°F (Target 78–88°F) · Too Dry · 40% (Target 50–75%)");
+assert.strictEqual(D.offText(off[1]), "Too Cold · 71°F (Target 78–88°F)");
 const kit = { icon: () => "<svg></svg>" };
 for (const k of [kit, null]) {
   const h = D.todayInner([verde, snakey, gus], k);
